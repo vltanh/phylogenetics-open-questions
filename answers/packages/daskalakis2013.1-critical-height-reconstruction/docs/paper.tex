@@ -11,7 +11,7 @@
 \newcommand{\Var}{\operatorname{Var}}
 \newcommand{\N}{\mathbb N}
 \title{Polynomial-length reconstruction with critical indels\ on trees of arbitrary height}
-\author{The-Anh Vu-Le\thanks{Research draft developed with OpenAI agents. Novelty and all mathematical claims require specialist review. Formalization status is described in the companion verification record.}}
+\author{The-Anh Vu-Le\thanks{Research direction. OpenAI Codex contributed the arguments, implementation and Lean formalization.}}
 \date{November 30, 2026}
 \begin{document}
 \maketitle
@@ -25,7 +25,7 @@ The bounded-rates theorem of Daskalakis and Roch \cite{DR} uses logarithmic diam
 
 Let $T$ be a rooted binary tree with $n\ge2$ leaves. An edge $e$ has duration $t_e$. Each current site is deleted at rate $\lambda_e$ and independently gives birth to a new site immediately to its right at the same rate $\lambda_e$. The inserted state is sampled independently from a fixed distribution $\pi$ on a finite alphabet. We allow either no immortal source, or a source before the first site that inserts at rate $\lambda_e$. Write $\iota=0$ or $1$ for these two choices. The root consists of at least $K$ independent $\pi$-distributed sites. All indel clocks are independent of states. New branches evolve independently given their ancestral sequence.
 
-At a surviving site the substitution process on edge $e$ has stationary distribution $\pi$. We assume a known contrast $w$ and numbers $r_e\ge0$ satisfy
+Conditional on the states at their starts, substitutions at distinct sites and in distinct branches use independent clocks. At a surviving site the substitution process on edge $e$ has stationary distribution $\pi$. We assume a known contrast $w$ and numbers $r_e\ge0$ satisfy
 \[
  \E_\pi w=0,\qquad \E_\pi w^2=1,\qquad
  P_e(s)w=e^{-r_es}w\quad(0\le s\le t_e).
@@ -224,7 +224,7 @@ Indeed, after deleting an edge, the distance in edges from either endpoint to a 
 \[
  M=4g\bigl(1+2\lceil\log_2n\rceil\bigr)+6\tau.
 \]
-Then $\tau<f/4$ and $M>2\Delta_c+5\tau$. Theorem~\ref{thm:main} and Lemma~\ref{lem:distortion}, with $\varepsilon=\rho$ and $\delta=n^{-\beta}$, provide the required distorted metric. Theorem~1 and Corollaries~1--2 of \cite{DMR} reconstruct the complete topology in polynomial time. Because $D\le\max\{1,ng\}$, $M=O_g(\log n)$, and $\rho^{-1}=n^{O_g(1)}O_f(1)$, the root-prefix bound is polynomial in $n$. This step requires no positive correlation estimate for all distant pairs and no discretization of edges.
+Let $D_c=2g(1+2\lceil\log_2 n\rceil)$ be the displayed chord-depth bound and take $m=D_c+5\tau/4$. Then $\tau<f/4$, $M>2\Delta_c+5\tau$, and $\Delta_c+\tau<m<(M-3\tau)/2$. Theorem~\ref{thm:main} and Lemma~\ref{lem:distortion}, with $\varepsilon=\rho$ and $\delta=n^{-\beta}$, provide the required distorted metric. Theorem~1 and Corollaries~1--2 of \cite{DMR} reconstruct the complete topology in polynomial time. Because $D\le\max\{1,ng\}$, $M=O_g(\log n)$, and $\rho^{-1}=n^{O_g(1)}O_f(1)$, the root-prefix bound is polynomial in $n$. This step requires no positive correlation estimate for all distant pairs and no discretization of edges.
 \end{proof}
 
 \section{Explicit marking laws and countable certificates}
@@ -341,12 +341,11 @@ deterministic center. Its contribution to the centered second moment is then
 zero; on $G_0$ every required prefix exists, so none of the geometric statements
 changes. Unbounded existing prefix counts are never clipped.
 
-The global CTMC-to-descriptor construction and its observed-state projection
-identity are \emph{not formalized} in this package. In
-Theorem~\ref{thm:countable} that identity is an explicit distributional hypothesis,
-not an assumed conditional-moment conclusion. The updated Lean proof discharges
-the full marking calculation and infinite-support probability calculation, but
-does not thereby establish an end-to-end formal CTMC reconstruction theorem.
+Theorem~\ref{thm:countable} assumes the projected law of the observed
+letters. The continuous-time argument supplies this identification from the
+independent substitutions and the homology pattern. Lean verifies the finite
+marking calculation and the countable probability bound under the displayed
+hypotheses.
 
 \section{Scope, prior work, and formalization}
 
@@ -354,13 +353,13 @@ The use of blockwise contrast correlations, conditional indel analysis, and four
 
 Criticality is a substantive restriction. With net deletion, a deep ancestral population may lose essentially all root-derived sites, and immigration alone can leave only bounded information at the tips. With net growth, reading entire observed strings can itself be exponentially expensive. No general unrestricted-rate resolution is asserted here. Root location, unknown contrast estimation, and long-fragment indels are also not addressed.
 
-The companion Lean project separates deterministic interval and homology
-certificates, actual finite kernel/product marking laws, countably supported
-history mixtures, scalar error budgets, and the exponential-to-distance
-conversion. Its coverage record identifies the remaining CTMC projection and
-published distorted-tree reconstruction bridges. The project is a
-source-reviewed, uncompiled proof draft. It is not a claim of kernel verification
-or a completed external Palomar submission.
+Lean, NanoDa, and verified Con-Ron accepted all 43 targets. They cover
+deterministic interval and homology certificates, finite kernel and product
+laws, countable mixtures, error budgets and the conversion from correlations
+to distorted distances. The continuous-time realization of the history
+moments and the global state projection are given in the preceding
+mathematical argument. Topology assembly uses the published theorem of
+Daskalakis, Mossel and Roch.
 
 \begin{thebibliography}{9}
 \bibitem{DR} C.~Daskalakis and S.~Roch. Alignment-free phylogenetic reconstruction: Sample complexity via a branching process analysis. \emph{Annals of Applied Probability} 23(2):693--721, 2013. \href{https://doi.org/10.1214/12-AAP852}{doi:10.1214/12-AAP852}.

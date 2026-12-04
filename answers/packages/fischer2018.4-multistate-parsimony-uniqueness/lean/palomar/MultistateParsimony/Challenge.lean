@@ -2,6 +2,8 @@ import Mathlib
 
 namespace MultistateParsimonyChallenge
 
+universe u v w
+
 /-!
 Oriented split systems: A and its complement represent the two orientations of
 one unrooted split.  The erasure deck retains the identity of the deleted taxon.
@@ -9,11 +11,12 @@ The score interface supports the finite counting argument. The Multicut modules
 construct it from an unrestricted minimum over finite sets of displayed cuts;
 the low-score facts are proved rather than assumed in the concrete theorem.
 -/
+
 open Finset
 
-variable {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
+variable {α : Type u} {β : Type v} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
 
-abbrev SplitSystem (α : Type*) := Finset (Finset α)
+abbrev SplitSystem (α : Type u) := Finset (Finset α)
 
 def complement (A : Finset α) : Finset α := univ \ A
 
@@ -47,7 +50,7 @@ The map from singleton witnesses to positive ternary partitions has fibers at mo
 Its validity and that of `binaryScore`/`ternaryScore` are classical parsimony
 representation facts, explicitly listed in the paper and README.
 -/
-structure ScoreInterface (S U : SplitSystem α) (γ : Type*) [DecidableEq γ] where
+structure ScoreInterface (S U : SplitSystem α) (γ : Type w) [DecidableEq γ] where
   B : Finset (Finset α)
   C : Finset γ
   binaryScore : Finset α → ℕ
@@ -61,18 +64,18 @@ structure ScoreInterface (S U : SplitSystem α) (γ : Type*) [DecidableEq γ] wh
   witness_fiber : ∀ P ∈ C,
     ((witnesses U S).filter (fun w => witnessMap w = P)).card ≤ 2
 
-def binaryDifference {S U : SplitSystem α} {γ : Type*} [DecidableEq γ]
+def binaryDifference {S U : SplitSystem α} {γ : Type w} [DecidableEq γ]
     (p : ScoreInterface S U γ) : ℤ :=
   ∑ A ∈ p.B, ((p.binaryScore A : ℤ) - 2)
 
-def ternaryDifference {S U : SplitSystem α} {γ : Type*} [DecidableEq γ]
+def ternaryDifference {S U : SplitSystem α} {γ : Type w} [DecidableEq γ]
     (p : ScoreInterface S U γ) : ℤ :=
   ∑ P ∈ p.C, ((p.ternaryScore P : ℤ) - 2)
 
 /-- Difference for the alignment containing every labelled r-state score-two
 character once. The binary sum uses both orientations, the ternary sum uses
 unordered partitions; hence the explicit factor 2 before the ternary term. -/
-def labelledDifference {S U : SplitSystem α} {γ : Type*} [DecidableEq γ]
+def labelledDifference {S U : SplitSystem α} {γ : Type w} [DecidableEq γ]
     (p : ScoreInterface S U γ) (r : ℕ) : ℤ :=
   (r.choose 2 : ℤ) *
     (binaryDifference p + 2 * ((r : ℤ) - 2) * ternaryDifference p)
@@ -115,7 +118,7 @@ def localLabelledDifference {S U : SplitSystem α} (s : LocalScores S U)
       2 * ((r : ℤ) - 2) *
         (∑ P ∈ sourceTernaryColumns s, ((s.targetTernary P : ℤ) - 2)))
 
-def weightedExtensionDifference {β : Type*} [DecidableEq β]
+def weightedExtensionDifference {β : Type v} [DecidableEq β]
     (L : Finset β) (weight : β → ℝ) (source target : β → ℕ) : ℝ :=
   ∑ i ∈ L, weight i * ((target i : ℝ) - (source i : ℝ))
 
@@ -255,24 +258,24 @@ theorem witness_card_symmetry (S U : SplitSystem α)
     (witnesses S U).card = (witnesses U S).card := by
   sorry
 
-theorem binary_loss_bound {S U : SplitSystem α} {γ : Type*} [DecidableEq γ]
+theorem binary_loss_bound {S U : SplitSystem α} {γ : Type w} [DecidableEq γ]
     (p : ScoreInterface S U γ) :
     -((missing S U).card : ℤ) ≤ binaryDifference p := by
   sorry
 
-theorem ternary_gain_bound {S U : SplitSystem α} {γ : Type*} [DecidableEq γ]
+theorem ternary_gain_bound {S U : SplitSystem α} {γ : Type w} [DecidableEq γ]
     (p : ScoreInterface S U γ) :
     ((witnesses U S).card : ℤ) ≤ 2 * ternaryDifference p := by
   sorry
 
-theorem score_gap_bound {S U : SplitSystem α} {γ : Type*} [DecidableEq γ]
+theorem score_gap_bound {S U : SplitSystem α} {γ : Type w} [DecidableEq γ]
     (p : ScoreInterface S U γ) (r : ℕ) (hr : 3 ≤ r) :
     (r.choose 2 : ℤ) *
       (((r : ℤ) - 2) * (witnesses U S).card - (missing S U).card) ≤
       labelledDifference p r := by
   sorry
 
-theorem multistate_unique_six {S U : SplitSystem α} {γ : Type*} [DecidableEq γ]
+theorem multistate_unique_six {S U : SplitSystem α} {γ : Type w} [DecidableEq γ]
     (p : ScoreInterface S U γ) (r : ℕ) (hr : 3 ≤ r)
     (hS : PairwiseCompatible S) (hn : 6 ≤ Fintype.card α)
     (hi : ∀ A ∈ missing S U, Internal A)
@@ -281,7 +284,7 @@ theorem multistate_unique_six {S U : SplitSystem α} {γ : Type*} [DecidableEq �
     0 < labelledDifference p r := by
   sorry
 
-theorem multistate_unique_four_states {S U : SplitSystem α} {γ : Type*}
+theorem multistate_unique_four_states {S U : SplitSystem α} {γ : Type w}
     [DecidableEq γ] (p : ScoreInterface S U γ) (r : ℕ) (hr : 4 ≤ r)
     (hS : PairwiseCompatible S) (hn : 5 ≤ Fintype.card α)
     (hi : ∀ A ∈ missing S U, Internal A)
@@ -304,7 +307,7 @@ theorem five_split_and_deck_counts :
       (fiveSystem P).card = 14 ∧ (deck (fiveSystem P)).card = 60 := by
   sorry
 
-theorem multistate_unique_five {γ : Type*} [DecidableEq γ]
+theorem multistate_unique_five {γ : Type w} [DecidableEq γ]
     (P Q : Finset (Finset (Fin 5))) (hP : P ∈ fiveCherries) (hQ : Q ∈ fiveCherries)
     (p : ScoreInterface (fiveSystem P) (fiveSystem Q) γ)
     (hd : 0 < (missing (fiveSystem P) (fiveSystem Q)).card)
@@ -342,7 +345,7 @@ theorem canonical_interface_exists {S U : SplitSystem α} (s : LocalScores S U) 
       p.witnessMap = singletonPartition := by
   sorry
 
-theorem multistate_unique_all {S U : SplitSystem α} {γ : Type*} [DecidableEq γ]
+theorem multistate_unique_all {S U : SplitSystem α} {γ : Type w} [DecidableEq γ]
     (p : ScoreInterface S U γ) (r : ℕ) (hr : 3 ≤ r)
     (hS : PairwiseCompatible S) (hn : 5 ≤ Fintype.card α)
     (hi : ∀ A ∈ missing S U, Internal A)
@@ -364,7 +367,7 @@ theorem multistate_recovery_local {S U : SplitSystem α}
     0 < localLabelledDifference s r := by
   sorry
 
-theorem low_score_additions_nonnegative {β : Type*} [DecidableEq β]
+theorem low_score_additions_nonnegative {β : Type v} [DecidableEq β]
     (L : Finset β) (weight : β → ℝ) (source target : β → ℕ)
     (hw : ∀ i ∈ L, 0 ≤ weight i)
     (hs : ∀ i ∈ L, source i ≤ 1)
@@ -372,7 +375,7 @@ theorem low_score_additions_nonnegative {β : Type*} [DecidableEq β]
     0 ≤ weightedExtensionDifference L weight source target := by
   sorry
 
-theorem positive_gap_with_additions {β : Type*} [DecidableEq β]
+theorem positive_gap_with_additions {β : Type v} [DecidableEq β]
     (D : ℤ) (hD : 0 < D)
     (L : Finset β) (weight : β → ℝ) (source target : β → ℕ)
     (hw : ∀ i ∈ L, 0 ≤ weight i)
@@ -381,7 +384,7 @@ theorem positive_gap_with_additions {β : Type*} [DecidableEq β]
     0 < (D : ℝ) + weightedExtensionDifference L weight source target := by
   sorry
 
-theorem multistate_unique_with_additions {S U : SplitSystem α} {γ β : Type*}
+theorem multistate_unique_with_additions {S U : SplitSystem α} {γ : Type w} {β : Type v}
     [DecidableEq γ] [DecidableEq β]
     (p : ScoreInterface S U γ) (r : ℕ) (hr : 3 ≤ r)
     (hS : PairwiseCompatible S) (hn : 5 ≤ Fintype.card α)

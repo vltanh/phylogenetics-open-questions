@@ -6,6 +6,9 @@ open scoped BigOperators
 def baseDisplays (a b c : ℕ) : Prop :=
   (a = b ∧ a ≠ c) ∨ (a ≠ b ∧ c < a ∧ c < b)
 
+instance (a b c : ℕ) : Decidable (baseDisplays a b c) :=
+  inferInstanceAs (Decidable ((a = b ∧ a ≠ c) ∨ (a ≠ b ∧ c < a ∧ c < b)))
+
 noncomputable def baseKernel (a b c : ℕ) : ℝ :=
   if baseDisplays a b c then 1 else 0
 
@@ -94,8 +97,8 @@ open scoped BigOperators
 theorem base_cyclic (a b c : ℕ) :
     baseKernel a b c + baseKernel b c a + baseKernel c a b =
       if a = b ∧ b = c then 0 else 1 := by
-  unfold baseKernel baseDisplays
-  split_ifs <;> simp_all <;> omega
+  unfold baseKernel
+  split_ifs <;> simp only [baseDisplays] at * <;> norm_num at * <;> omega
 
 theorem base_symmetric (a b c : ℕ) : baseKernel a b c = baseKernel b a c := by
   have h : baseDisplays a b c ↔ baseDisplays b a c := by
@@ -148,8 +151,15 @@ theorem base_moment {k : ℕ} (p : Fin k → ℝ) :
   unfold mean
   simp only [mul_sub, mul_one, Finset.sum_sub_distrib]
   have htotal : (∑ a, ∑ b, ∑ c, p a * p b * p c) = (∑ i, p i)^3 := by
-    simp_rw [← Finset.mul_sum, ← Finset.sum_mul]
-    ring
+    calc
+      _ = (∑ a, ∑ b, p a * p b) * ∑ c, p c := by
+        simp_rw [Finset.sum_mul, Finset.mul_sum]
+      _ = (∑ i, p i)^3 := by
+        rw [pow_succ, pow_two]
+        have hpair : (∑ a, ∑ b, p a * p b) = (∑ a, p a) * (∑ b, p b) := by
+          rw [Finset.sum_mul]
+          simp only [Finset.mul_sum]
+        rw [hpair]
   have hdiag : (∑ a, ∑ b, ∑ c,
       p a * p b * p c * (if a = b ∧ b = c then (1 : ℝ) else 0)) =
       ∑ i, (p i)^3 := by
@@ -195,6 +205,13 @@ theorem even_moment (h : ℕ) (c a b : ℝ) (hsum : h*c+a+b=1) :
     unfold mean
     simp_rw [mul_assoc, ← Finset.mul_sum]
     simp_rw [push]
+    calc
+      _ = ∑ s, evenMass h c a b s * ∑ j, P j * ∑ k, P k *
+          baseKernel (macroIndex s) j.val k.val := by
+        apply Finset.sum_congr rfl
+        intro s _
+        rw [push (fun t => ∑ k, P k * baseKernel (macroIndex s) t k.val)]
+      _ = _ := push (fun s => ∑ j, P j * ∑ k, P k * baseKernel s j.val k.val)
   have hbonus : mean (evenMass h c a b)
       (fun s t u => if s = Sum.inr true ∧ t = Sum.inr true ∧
           u = Sum.inr false then 1 else 0) = a*b^2 := by
@@ -207,7 +224,9 @@ theorem even_moment (h : ℕ) (c a b : ℝ) (hsum : h*c+a+b=1) :
   have hPc : (∑ i, (P i)^3) = h*c^3+(a+b)^3 := by
     rw [Fin.sum_univ_castSucc]
     simp [P]
-  simp only [evenKernel]
+  change 3 * mean (evenMass h c a b) (fun s t u =>
+    baseKernel (macroIndex s) (macroIndex t) (macroIndex u) +
+      if s = Sum.inr true ∧ t = Sum.inr true ∧ u = Sum.inr false then 1 else 0) = _
   rw [mean_add, hbase, hbonus, mul_add, hm, hP,hPc]
   ring
 
@@ -254,7 +273,7 @@ theorem optimal_even_moment (h : ℕ) :
       _ = 1-((h : ℝ)*(Real.sqrt 5)^3+15)/denominator h^3 := by
         field_simp [hd] <;> ring
       _ = 1-(5*denominator h)/denominator h^3 := by rw [hnum]
-      _ = _ := by field_simp [hd]; ring
+      _ = _ := by field_simp [hd] <;> ring
   rw [hu] at hm
   unfold evenRatio
   linarith
@@ -317,18 +336,20 @@ theorem local_update_average {α σ : Type*} [Fintype σ] [DecidableEq α]
   by_cases hr : r.right=x
   · subst x
     have ho : r.out ≠ r.right := r.right_ne_out.symm
-    simp only [localMean,Function.update_of_ne hl,Function.update_of_ne ho,
-      Function.update_self,dirac]
-    simp only [mul_ite,ite_mul,mul_one,mul_zero,zero_mul,
-      Finset.sum_ite_eq,Finset.sum_ite_eq',Finset.mem_univ,if_true]
+    unfold localMean
     simp_rw [Finset.mul_sum]
     rw [Finset.sum_comm]
     apply Finset.sum_congr rfl
     intro a _
+    rw [Finset.sum_comm]
     apply Finset.sum_congr rfl
     intro b _
+    rw [Finset.sum_comm]
     apply Finset.sum_congr rfl
     intro c _
+    simp only [Function.update_of_ne hl, Function.update_of_ne ho, Function.update_self, dirac]
+    simp only [mul_ite, ite_mul, mul_one, mul_zero, zero_mul,
+      Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
     ring
   by_cases ho : r.out=x
   · subst x
@@ -409,7 +430,7 @@ theorem fix_set {α σ ι : Type*} [Fintype σ] [Fintype ι]
     refine ⟨d',hd',hs.trans hval,?_,?_⟩
     · intro y hy
       rcases Finset.mem_insert.mp hy with rfl | hy
-      · exact ⟨s,by rw [houtside x hx]; simp [e]⟩
+      · exact ⟨s,by rw [houtside y hx]; simp [e]⟩
       · exact hfixed y hy
     · intro y hy
       have hyS : y ∉ S := fun h => hy (Finset.mem_insert_of_mem h)
@@ -605,12 +626,16 @@ theorem even_laminar {α : Type*} [Fintype α] [DecidableEq α]
         apply Finset.disjoint_left.mpr
         intro x hx hy
         simp only [C,Finset.mem_filter,Finset.mem_univ,true_and] at hx
-        simp [bucket,Function.comp_apply,hx,macroIndex,heq.symm] at hy
+        change x ∈ Finset.univ.filter (fun z => macroIndex (f z) = i) at hy
+        have he := (Finset.mem_filter.mp hy).2
+        rw [hx] at he
+        exact heq he.symm
     · left
       intro x hx
       have hi' : i<h := by simpa using hi
       simp only [C,Finset.mem_filter,Finset.mem_univ,true_and] at hx
-      simp [suffix,Function.comp_apply,hx,macroIndex,hi'.le]
+      change x ∈ Finset.univ.filter (fun z => i ≤ macroIndex (f z))
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, by rw [hx]; exact hi'.le⟩
   intro A hA B hB
   change A ∈ insert C _ at hA
   change B ∈ insert C _ at hB
@@ -659,8 +684,15 @@ theorem even_display_iff {α : Type*} [Fintype α] [DecidableEq α]
   all_goals simp only [macroIndex,Sum.inl_ne_inr,Sum.inr_ne_inl,Sum.inr.injEq,
     reduceCtorEq,not_false_eq_true,and_true,true_and,
     and_false,false_and,if_true,if_false,zero_add,add_zero]
+  all_goals try have hi := i.isLt
+  all_goals try have hj := j.isLt
+  all_goals try have hk := k.isLt
   all_goals unfold baseDisplays
-  all_goals split_ifs <;> simp_all <;> omega
+  all_goals split_ifs <;> simp_all <;> try omega
+  have display_eq_one (p : Prop) [Decidable p] : p ↔ (if p then (1 : ℝ) else 0) = 1 := by
+    by_cases hp : p <;> simp [hp]
+  exact display_eq_one (baseDisplays (macroIndex (Sum.inl i : EvenSlot h))
+    (macroIndex (Sum.inl j : EvenSlot h)) (macroIndex (Sum.inr c : EvenSlot h)))
 
 theorem even_kernel_binary {h : ℕ} (a b c : EvenSlot h) :
     evenKernel a b c=0 ∨ evenKernel a b c=1 := by
@@ -715,6 +747,8 @@ theorem odd_hierarchy_guarantee {α ι : Type*} [Fintype α] [Fintype ι]
     intro i _
     congr 1
     rw [base_display_iff k g hg]
-    rfl
+    dsimp only [g]
+    unfold baseKernel
+    split_ifs <;> rfl
 
 end WeightedSmallChallenge

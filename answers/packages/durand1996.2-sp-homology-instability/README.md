@@ -1,6 +1,6 @@
 # Near-optimal SP alignments can lose all reference homology
 
-**Question:** `durand1996.2`, Durand–Farach-Colton's smoothness question (1996 technical report; 2002 chapter). **Status: partial progress; source-reviewed, uncompiled Lean draft.**
+**Question:** `durand1996.2`, Durand–Farach-Colton's smoothness question (1996 technical report; 2002 chapter). **Status: Partial, AI reviewed and Lean verified.**
 
 For every number of rows `k ≥ 2` and integer precision `r ≥ 1`, this package constructs distinct words over the fixed binary DNA alphabet `{C,G}` with a **unique** unit-cost sum-of-pairs optimum, and another alignment with:
 
@@ -55,7 +55,7 @@ The Lean challenge uses exact cross-multiplied integer identities for the ratios
 
 Completed: mathematical and source review, exact independent DP on six small instances (including the number of optimal alignment paths), matrix score/homology checks, and exact shared-definition/theorem-signature synchronization. The library and Solution contain no `sorry`, `admit`, or problem-specific axioms. The Challenge's 16 intentional holes are the independent submission specification.
 
-**Lean compilation, kernel checking, Comparator, and NanoDa were not run.** A complete draft proof is supplied; kernel acceptance is not claimed. No external Palomar submission has been made.
+The pinned Lean build and enforcing axiom audit passed. All 16 theorem targets passed Comparator with Lean, NanoDa, and verified con-ron.
 
 ```sh
 python3 checks/independent_dp.py
@@ -63,7 +63,7 @@ python3 lean/scripts/package_targets.py --check
 python3 checks/package_check.py
 ```
 
-Subsequent verification, in `lean/`, is configured for pinned Lean/Mathlib `v4.37.0-rc1`:
+To reproduce formal verification, run these commands in `lean/` using the pinned toolchain.
 
 ```sh
 lake exe cache get

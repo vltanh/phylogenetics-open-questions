@@ -1,0 +1,127 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Counting supertree topologies under conflicting rooted triples and fans}
+\author{Formal Phylogenetics research project\\\small AI-assisted literature and implementation note}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Moore and Prosser extended the min-ultrametric constraint program of Gent
+et al.\ to hard fans and to incompatible collections. Their exact optimization
+proposal minimizes the number of suppressed observations. A numerical
+labelling of the same tree may satisfy the program more than once. We show
+how to use cardinalities of lowest-common-ancestor clusters to retain exactly
+one assignment per topology, including multifurcating optima. This supplies
+a parsimonious version of the published optimization model.
+\end{abstract}
+
+\section{The source question and its published answer}
+Gent, Prosser, Smith and Wei~\cite[\S3, p.~841]{gent} propose extending
+their model to unresolved triples and to inconsistent inputs. Their
+equation~(7) already permits an unresolved output; the additional requirement
+is to express unresolved input evidence. Moore and Prosser~\cite[\S4.2,
+Eqs.~(3)--(4), pp.~919--920]{moore} post, for three distinct labels,
+\[
+  ab|c:\ D_{ab}>D_{ac}=D_{bc}, \qquad
+  abc\text{ (hard fan)}:\ D_{ab}=D_{ac}=D_{bc}.
+\]
+The first relation says the common ancestor of $a,b$ is below the common
+ancestor of all three. A hard fan requires the three pairwise ancestors to
+coincide. A soft, unresolved observation permits any resolution and imposes
+no constraint on those three leaves by itself. Their distinction between
+hard and soft breakup is explicit in Section~4.1.
+
+Moore and Prosser~\cite[\S6.4, pp.~931--934, Fig.~23]{moore} use one binary
+switch per input relation to permit suppression. GreedyBuild fixes the
+switches in a prescribed order, producing a consistent subset.
+On p.~933 they describe OptBuild, full backtracking minimizing the sum of
+the switches. These two constructions cover both parts of the original
+question, including data with no displaying tree. Weights on repeated
+observations are discussed on the same page. For positive suppression costs,
+an optimum suppresses exactly the relations its tree violates. A switch
+defined by equivalence to violation fixes the value uniquely even at zero
+cost. The calculations below use that convention. We assume rooted
+leaf-labelled trees, with all internal vertices of outdegree at least two,
+and make no degree bound.
+
+\section{One assignment per optimum}
+Write $X$ for the leaf set, $n=|X|\ge2$, and $C_T(i,j)$ for the descendant
+leaf set of the lowest common ancestor, with $C_T(i,i)=\{i\}$.
+The distance $|C_T(i,j)|-1$ and its bijection with a class of ultrametrics
+were studied by Roy and Pokutta~\cite[Corollary~8]{roy}. Use the
+order-reversed similarity $D^T_{ij}=n-|C_T(i,j)|$. In our convention the
+diagonal is $n-1$. The CP triple comparisons involve distinct leaves and
+therefore do not use the source's diagonal-zero convention.
+
+Call $D$ admissible if it is a symmetric integer matrix with diagonal
+$n-1$, off-diagonal entries between $0$ and $n-2$, and
+$D_{ik}\ge \min(D_{ij},D_{jk})$ for all $i,j,k$. For any admissible $D$
+and $i,j$, let
+\[
+ B_{ij}(D)=\{k\in X:D_{ik}\ge D_{ij}\}.
+\]
+\begin{theorem}\label{t:rank}
+The assignments encoding each rooted topology exactly once are the admissible
+matrices that satisfy
+\[
+                D_{ij}=\#\{k:D_{ik}<D_{ij}\}\quad(i,j\in X).
+\]
+More precisely, normalization $N(D)_{ij}=n-|B_{ij}(D)|$ preserves every
+resolved-triple and hard-fan outcome. Its fixed points are exactly the
+matrices $D^T$, each representing a unique leaf-labelled tree.
+\end{theorem}
+\begin{proof}
+At any common threshold $h$, the relation $D_{ij}\ge h$ is an equivalence
+relation for $0\le h\le n-1$. Increasing $h$ refines its partition. Thus
+the distinct classes over all thresholds form a laminar family containing
+all singletons and $X$. Their Hasse tree has no unary vertex: the maximal
+proper subclusters partition a nonsingleton class. The minimal class
+containing $i,j$ is its class at $h=D_{ij}$, namely $B_{ij}(D)$.
+Conversely, every nonsingleton class is such a minimal class by choosing
+leaves in two different maximal proper subclusters. The LCA clusters in the
+constructed tree are therefore exactly these balls. Taking $n$ minus their
+sizes reconstructs $N(D)$. Properly nested clusters have strictly different
+sizes, so every triple and fan has its former outcome. Conversely in a
+tree $T$, the leaves $k$ with $D^T_{ik}\ge D^T_{ij}$ are exactly
+$C_T(i,j)$: the LCA clusters containing $i$ form a chain. This proves both
+inverse identities. Finally, the right side of the displayed row equation
+is precisely $n-|B_{ij}(D)|$.
+\end{proof}
+
+\begin{corollary}\label{c:counts}
+Use the row equations in the CP model and fully reify each violation.
+Maximizing total satisfied weight then counts each optimal topology once.
+If all observations are required, satisfying assignments count exactly the
+displaying topologies.
+\end{corollary}
+\begin{proof}
+Each topology has one normalized matrix, and that matrix determines one
+switch vector. The score is preserved term by term by Theorem~\ref{t:rank}.
+This gives a bijection on every score fibre. Hard requirements restrict the
+same bijection to the zero-violation fibre.
+\end{proof}
+
+For example, on three taxa all four topologies---three binary resolutions
+and the star---satisfy the unrestricted matrix constraints. If $ab|c$ and
+the hard fan $abc$ each carry unit weight, precisely two topologies attain
+score one. In the unrestricted depth encoding a choice of different numeric
+levels for the same topology can change how often it appears in an assignment
+count. The row equation uses $O(n^3)$ elementary comparison indicators for
+the whole matrix. This count concerns the encoding size and makes no
+polynomial-time claim for optimizing over inconsistent profiles.
+
+\begin{thebibliography}{9}
+\bibitem{gent} I. P. Gent, P. Prosser, B. M. Smith and W. Wei. Supertree
+construction with constraint programming. \emph{CP 2003}, LNCS 2833,
+837--841. \href{https://doi.org/10.1007/978-3-540-45193-8_63}{DOI}.
+\bibitem{moore} N. C. A. Moore and P. Prosser. The ultrametric constraint
+and its application to phylogenetics. \emph{JAIR} 32 (2008), 901--938.
+\href{https://doi.org/10.1613/jair.2580}{DOI}.
+\bibitem{roy} A. Roy and S. Pokutta. Hierarchical clustering via spreading
+metrics. \emph{JMLR} 18(88) (2017), 1--35.
+\href{https://jmlr.org/papers/v18/17-081.html}{Article}.
+\end{thebibliography}
+\end{document}

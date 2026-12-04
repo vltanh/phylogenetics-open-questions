@@ -89,9 +89,8 @@ Completed checks:
 - Static absence of `sorry`, `admit`, `native_decide`, or new axiom declarations in the library
   and Solution. The Challenge contains exactly 22 intentional theorem holes.
 
-These checks do not establish that Lean accepts the proof scripts. No Lean build, elaborated
-axiom audit, Comparator, or NanoDa run was performed, as requested. The following mechanical
-steps remain available to the maintainer:
+The pinned Lean build and axiom audit passed, as did the original Comparator
+replay. The checks can be reproduced with these commands.
 
 ```sh
 python3 checks/verify.py
@@ -103,11 +102,10 @@ lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/CentralAdmixture/comparator.json
 ```
 
-The last four commands have not been run. Lean and Mathlib are pinned to `v4.37.0-rc1`, with
+Lean and Mathlib are pinned to `v4.37.0-rc1`, with
 the dependency revisions recorded in `lean/lake-manifest.json`. The supplied configuration
-permits only the usual standard axioms; the actual elaborated dependencies have not been
-audited. Exact rational examples supplement the algebraic proof rather than establish the
-universal statement.
+permits only the usual standard axioms; the elaborated declarations use only those axioms. Exact rational examples
+supplement the algebraic proof.
 
 ## Palomar package
 

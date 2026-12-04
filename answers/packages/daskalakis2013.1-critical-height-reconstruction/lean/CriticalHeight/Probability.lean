@@ -23,7 +23,8 @@ theorem mean_sub (p : Law Ω) (X Y : Ω → ℝ) :
 
 theorem mean_mul_const (p : Law Ω) (X : Ω → ℝ) (c : ℝ) :
     mean p (fun ω => X ω * c) = mean p X * c := by
-  simp [mean, ← Finset.sum_mul, mul_assoc]
+  rw [mean, mean, Finset.sum_mul]
+  simp only [mul_assoc]
 
 theorem mean_mono (p : Law Ω) {X Y : Ω → ℝ} (h : ∀ ω, X ω ≤ Y ω) :
     mean p X ≤ mean p Y := by
@@ -79,17 +80,14 @@ theorem mass_exists_le {J : Type*} [Fintype J] (p : Law Ω) (A : J → Ω → Pr
   apply Finset.sum_le_sum
   intro ω _
   by_cases h : ∃ j, A j ω
-  · obtain ⟨j, hj⟩ := h
-    simp only [if_pos ⟨j, hj⟩]
+  · rw [if_pos h]
+    obtain ⟨j, hj⟩ := h
     calc
       p.weight ω = (if A j ω then p.weight ω else 0) := by simp [hj]
-      _ ≤ ∑ i, if A i ω then p.weight ω else 0 := by
-        apply Finset.single_le_sum
-        · intro i _
-          split_ifs
-          · exact p.nonneg ω
-          · exact le_rfl
-        · exact Finset.mem_univ j
+      _ ≤ ∑ i, if A i ω then p.weight ω else 0 :=
+        Finset.single_le_sum (f := fun i => if A i ω then p.weight ω else 0)
+          (fun i _ => by split_ifs <;> first | exact p.nonneg ω | exact le_rfl)
+          (Finset.mem_univ j)
   · simp only [if_neg h]
     exact Finset.sum_nonneg fun i _ => by
       split_ifs
@@ -147,10 +145,10 @@ theorem finite_union_concentration {J : Type*} [Fintype J]
       finite_shifted_chebyshev p (X j) (m j) (target j) a s v ha hs (hbias j) (hv j)
     _ = (Fintype.card J : ℝ) * (v / s ^ 2) := by simp
 
-theorem finite_mixture_concentration {Η Σ J : Type*}
-    [Fintype Η] [Fintype Σ] [Fintype J]
-    (p : Law Η) (q : Η → Law Σ) (good : Η → Prop)
-    (X : Η → J → Σ → ℝ) (m : Η → J → ℝ) (target : J → ℝ)
+theorem finite_mixture_concentration {Η Ξ J : Type*}
+    [Fintype Η] [Fintype Ξ] [Fintype J]
+    (p : Law Η) (q : Η → Law Ξ) (good : Η → Prop)
+    (X : Η → J → Ξ → ℝ) (m : Η → J → ℝ) (target : J → ℝ)
     (a s v : ℝ) (ha : 0 ≤ a) (hs : 0 < s) (hv0 : 0 ≤ v)
     (hbias : ∀ h, good h → ∀ j, |m h j - target j| ≤ a)
     (hv : ∀ h, good h → ∀ j, moment2 (q h) (X h j) (m h j) ≤ v) :
@@ -179,9 +177,9 @@ theorem finite_mixture_concentration {Η Σ J : Type*}
       intro h _
       by_cases hg : good h <;> simp [hg]
 
-theorem finite_mixture_event_bound {Η Σ : Type*} [Fintype Η] [Fintype Σ]
-    (p : Law Η) (q : Η → Law Σ) (good : Η → Prop)
-    (A : Η → Σ → Prop) (b : ℝ) (hb : 0 ≤ b)
+theorem finite_mixture_event_bound {Η Ξ : Type*} [Fintype Η] [Fintype Ξ]
+    (p : Law Η) (q : Η → Law Ξ) (good : Η → Prop)
+    (A : Η → Ξ → Prop) (b : ℝ) (hb : 0 ≤ b)
     (hgood : ∀ h, good h → mass (q h) (A h) ≤ b) :
     mixtureMass p q A ≤ mass p (fun h => ¬ good h) + b := by
   classical

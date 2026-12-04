@@ -20,13 +20,7 @@ stronger than excluding deterministic state lumping. An explicit determinant
 shows that the obstruction survives small positive resolutions into binary
 trees.
 
-**Verification status:** the mathematical argument and Lean source have been
-reviewed by agents, and independent exact computations pass. The Lean proof
-draft has **not been compiled or checked by Lean's kernel**. Comparator,
-NanoDa, and the runtime axiom audit are also pending. The proof library and
-Solution have no source-level admissions or added axioms. Challenge holes are
-intentional. The package is prepared for submission; no Palomar submission or
-acceptance is claimed.
+**Verification status:** the mathematical review and independent exact checks passed. The pinned Lean build and standard-axiom audit checked 104 declarations. Lean, NanoDa and verified con-ron accepted all 16 Solution targets through Comparator.
 
 ## Scope of the answer
 
@@ -143,7 +137,7 @@ proof.
 
 Lean is pinned to `leanprover/lean4:v4.37.0-rc1`, with Mathlib commit
 `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` and its dependency lockfile.
-The following formal checks are prepared but **have not been run**:
+Run the pinned build and proof checks from the Lean project.
 
 ```sh
 cd lean
@@ -153,11 +147,7 @@ lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/PomoReduction/comparator.json
 ```
 
-The last command requires the Palomar/Comparator runner and its sandbox
-dependencies. Its configuration requests NanoDa checking and permits only
-`propext`, `Classical.choice`, and `Quot.sound`. The actual dependency axiom
-set must be measured by the pending runtime audit. A source-level absence
-of added axioms is not a substitute for that audit.
+The axiom audit checks the library and Solution against `propext`, `Classical.choice`, and `Quot.sound`. Comparator can also run the NanoDa and verified con-ron kernels.
 
 Rebuild the manuscript with `latexmk -pdf paper.tex` from `docs/`. The
 included PDF is generated from the included TeX and visually reviewed.

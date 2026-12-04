@@ -4,6 +4,23 @@
 
 For binary trees, the paper gives a nonrecursive finite sum using the positions where marked leaves in a perfect tree first separate. This is the same binary enumeration as the Sackin-minimum problem. The full proof is included here. [Companion PR #602](https://github.com/vltanh/phylogenetics-open-questions/pull/602) · [Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex)
 
-Run `python -B checks/verify.py` from this directory. The independent tests evaluated all 32,516 arbitrary shapes through twelve leaves and all 100,409 binary shapes through eighteen leaves. They also compared the finite-difference evaluator with direct matrix and permutation enumeration for up to four marks. The [calculator](checks/counts.py) supports arbitrary counts with an optional height cutoff and the binary count.
+## Evaluate the counts
 
-The Lean draft has 14 targets and 13 explicit proof holes. The remaining proof script has yet to be compiled. The [audit](docs/REPORT.md) maps the manuscript to the draft and lists the checks performed. [Lean code](lean/B2Max/Results.lean) · [Palomar sources](lean/palomar/B2Max/)
+```sh
+python3 -c 'from checks.counts import arbitrary, binary; print(arbitrary(12), binary(1027))'
+```
+
+This prints `13 45`. The optional `height` argument to `arbitrary` gives a maximum height in edges.
+
+## Lean and Palomar
+
+Lean proves that the leaf probabilities sum to one and that entropy attains its upper bound exactly for the unit-leaf orderless same-trees. It also verifies the complete attainable-height interval, the height and leaf count of the levelwise construction, and uniqueness for a single leaf or a prime leaf count. The manuscript proves the divisor and bounded-height counting recurrences and gives the binary matrix-orbit formula shared with the Sackin package.
+
+```sh
+cd lean
+lake build
+```
+
+[Entropy](lean/B2Max/Entropy.lean) · [Heights and uniqueness](lean/B2Max/Heights.lean) · [Palomar metadata](lean/palomar/B2Max/formalization.yaml) · [Standalone archive](submission.zip)
+
+The-Anh Vu-Le directed the work. OpenAI Codex contributed the proofs, evaluator and Lean formalization. [Apache-2.0](LICENSE)

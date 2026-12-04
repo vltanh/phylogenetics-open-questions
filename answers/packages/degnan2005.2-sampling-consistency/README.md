@@ -3,9 +3,7 @@
 **Question:** degnan2005.2, posed in Degnan–Salter (2005), Discussion,
 “Generalizations,” p. 35.
 
-**Status:** partial structural result; paper and source-reviewed Lean draft.
-**Lean has not been compiled.** No executed kernel, axiom, Comparator, or NanoDa
-verification is claimed. The Palomar package has not been submitted.
+The pinned build and standard-axiom audit pass for the 14 theorem targets in the finite rate model. Lean, NanoDa and verified con-ron accepted all 14 targets through Comparator. The concrete model declarations are shared by Challenge and Solution.
 
 ## Result
 
@@ -87,7 +85,7 @@ lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/PairRates/comparator.json
 ~~~
 
-These commands are supplied for subsequent verification and were **not run**.
+These commands reproduce the project checks.
 The Challenge deliberately contains fourteen theorem placeholders. The
 library and Solution contain none. The independent Challenge imports only
 Mathlib and repeats the definitions verbatim; the Solution imports the proof

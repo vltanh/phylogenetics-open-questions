@@ -85,7 +85,7 @@ def scalarProfile (M : ℝ) (a x : ι → ℝ) (i : ι) : Fin 3 → ℝ :=
     (a i - 1) / M * (1 - x i)]
 
 def mainEvidence (s : Finset ι) (M : ℝ) (a : ι → ℝ) : ℝ :=
-  ∏ i ∈ s, M + 2 - a i
+  ∏ i ∈ s, (M + 2 - a i)
 
 end
 

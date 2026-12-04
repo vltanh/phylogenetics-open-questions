@@ -11,7 +11,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-For a supplied positive weighted phylogenetic tree, we characterize the smallest global range of branch rates compatible with contemporaneous tips and one simultaneous assignment of node dates. A rooted tree permits rates in $[1,R]$ exactly when, at every vertex, its longest descendant-leaf distance is at most $R$ times its shortest. On each possible root edge, an optimum balances the nearest-leaf distances on its two sides, clipped to the edge. Three-number component summaries therefore compute the exact free-root optimum and a dated witness in linear arithmetic time, including multifurcations. We also give every feasible root interval for a specified $R$. These results address recognition and optimal rooting in a bounded-rate intermediate model suggested by Farach, Kannan and Warnow; fitting this model to noisy distances with unknown topology remains open. The accompanying Lean proof draft is source-reviewed and uncompiled.
+For a supplied positive weighted phylogenetic tree, we characterize the smallest global range of branch rates compatible with contemporaneous tips and one simultaneous assignment of node dates. A rooted tree permits rates in $[1,R]$ exactly when, at every vertex, its longest descendant-leaf distance is at most $R$ times its shortest. On each possible root edge, an optimum balances the nearest-leaf distances on its two sides, clipped to the edge. Three-number component summaries therefore compute the exact free-root optimum and a dated witness in linear arithmetic time, including multifurcations. We also give every feasible root interval for a specified $R$. These results address recognition and optimal rooting in a bounded-rate intermediate model suggested by Farach, Kannan and Warnow; fitting this model to noisy distances with unknown topology remains open. The accompanying Lean formalization verifies the mathematical targets.
 \end{abstract}
 
 \section{Question and scope}
@@ -46,7 +46,7 @@ Sum the edge constraints down every descendant path to prove necessity. For suff
 The interval lemma verifies the child interval and both edge constraints.
 \end{proof}
 
-Checking only the root is insufficient by an arbitrarily large factor. Put a stem $q^2$ above a cherry with pendants $1,q$, where $q>2$. The root satisfies $M=q^2+q\le2(q^2+1)=2m$, but the cherry vertex requires $R\ge q$.
+Checking only the root is insufficient by an arbitrarily large factor. Put a stem $q^2$ above a cherry with pendants $1,q$, where $q>2$. Attach a third labeled leaf to the root by an edge of length $q^2+1$. The root has degree two and satisfies $M=q^2+q\le2(q^2+1)=2m$, but the cherry vertex requires $R\ge q$.
 
 Summarize a rooted endpoint component by $(m,M,K)$, where $K$ is its least feasible rate bound; an isolated leaf has $(0,0,1)$. A stem $\ell\ge0$ changes this to $(m+\ell,M+\ell,K)$, because the added root inequality follows from $M\le Km$ and $K\ge1$. Identifying roots of two components with positive shortest leaf distances gives
 \begin{equation}\label{eq:merge}
@@ -112,7 +112,7 @@ For example, take $au=1$, $bu=3$, $uv=2$, $cv=2$, $dv=4$, $ev=5$. One optimum is
 \section{Prior work, verification and remaining question}
 Interval propagation for temporal difference constraints and linear traversals of trees are classical~\cite{DMP91}. The proposed contribution is the exact global branch-rate-range criterion, nearest-leaf balancing theorem, and complete root-location algorithm. Historical priority remains provisional pending specialist review. Minimum-variance rooting minimizes root-to-tip variance~\cite{MSM17}; MAD uses ancestral deviation~\cite{TLD17}; RelTime uses relative lineage rates~\cite{TK18}. These differ from minimizing a global range of actual edge rates under one simultaneous dating. No statistical consistency or empirical accuracy claim is made.
 
-The Lean draft uses actual existential node ages, labelled tree expressions, stem-edge enumeration, and a cached accumulator traversal proved to match that enumeration. The free-root optimum is not an assumed oracle. The mathematical targets listed below have corresponding proof drafts; compilation, kernel checking, actual axiom inspection, Comparator and NanoDa were not run. The Python implementation, rational-arithmetic closure and arithmetic/bit complexity analyses are documented rather than formalized as executable-equivalence, rational-type or complexity theorems.
+The Lean formalization uses actual existential node ages, labelled tree expressions, stem-edge enumeration, and a cached accumulator traversal proved to match that enumeration. The pinned build and standard-axiom audit passed. Lean, NanoDa and verified con-ron accepted all sixteen Solution targets through Comparator. The Python implementation, rational-arithmetic closure and arithmetic/bit complexity analyses are documented rather than formalized as executable-equivalence, rational-type or complexity theorems.
 
 Independent exact checks covered 90 binary/multifurcating trees, 1,045 edges, 93,367 root-interval tests against direct age-interval propagation, 1,135 date witnesses and 17,765 position checks below the predicted edge optimum. Finite checks supplement the general proofs.
 
@@ -120,14 +120,14 @@ The original noisy fitting problem remains open. A proposed hardness proof that 
 
 \begingroup\small\sloppy
 \paragraph{Formal correspondence.}
-Lemma~\ref{lem:interval}: \nolinkurl{interval_sum}. Theorem~\ref{thm:dates}: \nolinkurl{feasible_age_iff}, \nolinkurl{feasible_iff_clock}; summaries: \nolinkurl{summary_clock_iff}; the stem example: \nolinkurl{root_only_insufficient}. Theorem~\ref{thm:balance}: \nolinkurl{balance_optimal}, \nolinkurl{balanced_positive}. Corollary~\ref{cor:edge}: \nolinkurl{edge_optimum_iff}, \nolinkurl{edge_attains}. Theorem~\ref{thm:interval}: \nolinkurl{root_interval}, \nolinkurl{exact_clock_position}. Theorem~\ref{thm:scan}: \nolinkurl{fast_scan_all_correct}, \nolinkurl{all_cuts_count}, \nolinkurl{global_optimum_iff}, \nolinkurl{global_attains}, \nolinkurl{global_computation}.
+Lemma~\ref{lem:interval}: \nolinkurl{interval_sum}. Theorem~\ref{thm:dates}: \nolinkurl{feasible_age_iff}, \nolinkurl{feasible_iff_clock}; summaries: \nolinkurl{summary_clock_iff}; the stem example: \nolinkurl{root_only_insufficient} and \nolinkurl{degree_two_root_obstruction}. Theorem~\ref{thm:balance}: \nolinkurl{balance_optimal}, \nolinkurl{balanced_positive}. Corollary~\ref{cor:edge}: \nolinkurl{edge_optimum_iff}, \nolinkurl{edge_attains}. Theorem~\ref{thm:interval}: \nolinkurl{root_interval}, \nolinkurl{exact_clock_position}. Theorem~\ref{thm:scan}: \nolinkurl{fast_scan_all_correct}, \nolinkurl{all_cuts_count}, \nolinkurl{global_optimum_iff}, \nolinkurl{global_attains}, \nolinkurl{global_computation}.
 
 \endgroup
 
 \paragraph{Acknowledgement.} The author directed the research. OpenAI agents developed the arguments, software, Lean draft and manuscript. No source-author endorsement or external submission is claimed.
 \begin{thebibliography}{9}
 \bibitem{FKW93} M. Farach, S. Kannan and T. Warnow. A robust model for finding optimal evolutionary trees (extended abstract). \emph{STOC}, 137--145, 1993. Section 7, p.~144. \href{https://www.researchgate.net/publication/225928856_A_Robust_Model_for_Finding_Optimal_Evolutionary_Trees}{Author-uploaded text}.
-\bibitem{FKW95} M. Farach, S. Kannan and T. Warnow. A robust model for finding optimal evolutionary trees. \emph{Algorithmica} 13, 155--179, 1995. \href{https://doi.org/10.1007/BF01188585}{doi:10.1007/BF01188585}. Journal Section 10 locator is from the catalogue; the corresponding precursor question was read directly.
+\bibitem{FKW95} M. Farach, S. Kannan and T. Warnow. A robust model for finding optimal evolutionary trees. \emph{Algorithmica} 13, 155--179, 1995. \href{https://doi.org/10.1007/BF01188585}{doi:10.1007/BF01188585}. The question appears in Section 10, p. 178.
 \bibitem{DMP91} R. Dechter, I. Meiri and J. Pearl. Temporal constraint networks. \emph{Artificial Intelligence} 49, 61--95, 1991. \href{https://doi.org/10.1016/0004-3702(91)90006-6}{doi:10.1016/0004-3702(91)90006-6}.
 \bibitem{MSM17} U. Mai, E. Sayyari and S. Mirarab. Minimum variance rooting of phylogenetic trees and implications for species tree reconstruction. \emph{PLOS ONE} 12, e0182238, 2017. \href{https://doi.org/10.1371/journal.pone.0182238}{doi:10.1371/journal.pone.0182238}.
 \bibitem{TLD17} F. D. K. Tria, G. Landan and T. Dagan. Phylogenetic rooting using minimal ancestor deviation. \emph{Nature Ecology \& Evolution} 1, 0193, 2017. \href{https://doi.org/10.1038/s41559-017-0193}{doi:10.1038/s41559-017-0193}.

@@ -111,9 +111,9 @@ def construct(data):
 def check_small(result):
     """Check the emitted DAG and score by independent switchings/LCA code."""
     if __package__:
-        from .dag_audit import displayed, topology
+        from .graph_display import displayed, topology
     else:
-        from dag_audit import displayed, topology
+        from graph_display import displayed, topology
 
     if result["network"] is None:
         assert not result["triplets"] and not result["taxa"]
@@ -145,7 +145,7 @@ def check_small(result):
     assert actual == result["summary"]["predicted_canonical_score"]
     return {"status": "passed", "method": "actual DAG switchings and rooted-tree LCA depths",
             "displayed_input_triplets": actual, "reticulations": reticulations,
-            "scope": "this emitted example only; no Lean compilation"}
+            "scope": "literal network emitted by this command"}
 
 
 def main():

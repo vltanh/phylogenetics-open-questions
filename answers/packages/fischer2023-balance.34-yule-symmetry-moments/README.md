@@ -1,12 +1,28 @@
-# Exact Yule symmetry-node moments
+# Exact symmetry-node moments for Yule trees
 
-**Claimed for fischer2023-balance.34.** For every positive leaf count the integer recurrence gives the mean and variance of the symmetry nodes index under Yule growth. It computes all sizes through (N) in quadratic arithmetic time for each fixed moment order. The limiting variance per leaf is at least (68/945). At 256 leaves the mean is 157.835367099787 and the variance is 29.359979873288, rounded from exact fractions. [Source question, Chapter 18](https://doi.org/10.1007/978-3-031-39800-1_18)
+The symmetry nodes index counts internal vertices whose two child shapes differ. This package gives the exact mean and variance under the Yule model for every positive leaf count. A recurrence for powers of ranked-history counts computes all sizes through (N) in (O(N^2)) integer arithmetic operations at fixed moment order.
 
-The finite algorithm uses powers of the number of ranked histories per unordered tree shape. Earlier fringe limit theorems give the asymptotic Gaussian law and linear variance limit. The note proves a quantitative nondegeneracy bound and gives a threshold separating Yule from uniform labelled trees with error of order (1/n). [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Verification report](docs/REPORT.md) · [Uniform variance](https://github.com/vltanh/phylogenetics-open-questions/pull/601) · [Exact uniform moments](https://github.com/vltanh/phylogenetics-open-questions/pull/603)
+The mean index grows at a rate between 0.6204354 and 0.6204507 per leaf. The limiting variance per leaf is at least (68/945). A threshold at two thirds of the leaf count distinguishes Yule from uniform leaf-labelled trees with error of order (1/n) under either model.
+
+[Manuscript](docs/paper.pdf) · [LaTeX source](docs/paper.tex)
+
+## Evaluate the moments
 
 ```sh
-python3 checks/yule.py 256
-python3 checks/verify.py
+python3 checks/yule.py 4
 ```
 
-The evaluator prints exact fractions. The [Lean draft](lean/YuleSymmetry/Main.lean) has twelve implementation proofs with explicit holes. The [standalone Palomar metadata](lean/palomar/YuleSymmetry/formalization.yaml) records the compared targets. Compilation and kernel verification are pending.
+This prints the exact mean (4/3) and variance (8/9).
+
+## Lean
+
+Lean verifies the unordered tree codes, the factorial count of literal histories, exact moments from grouped history masses, the fuelled evaluator under the recurrence, the weighted visit bound and the local symmetry identity used for protected fringes. The manuscript proves the history recurrence, asymptotic slope, variance bound and classification result.
+
+```sh
+cd lean
+lake build
+```
+
+[History model](lean/YuleSymmetry/Histories.lean) · [Finite moments](lean/YuleSymmetry/Moments.lean) · [Palomar metadata](lean/palomar/YuleSymmetry/formalization.yaml) · [Standalone archive](submission.zip)
+
+The-Anh Vu-Le directed the work. OpenAI Codex contributed the arguments, evaluator and Lean formalization. [Apache-2.0](LICENSE)

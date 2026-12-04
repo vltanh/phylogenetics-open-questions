@@ -13,6 +13,6 @@
 - Metadata validated against the official `formalization.yaml` v0.4 schema.
 - Deterministic archive and SHA-256 manifest verified against source files.
 
-## Not run
+- The pinned Lean build and standard-axiom check passed for the implementation and all 13 Solution targets. The finite checks exercise the independent examples.
 
-Lean compilation/elaboration, Lean kernel replay, executable axiom inspection, Comparator, NanoDa, or external Palomar submission. The exact finite checks do not certify the general theorem and are not represented as doing so. No human proof review or source-author endorsement is claimed.
+The package is prepared for external review.

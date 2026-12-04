@@ -70,11 +70,10 @@ def outputs():
     challenge = ["import Mathlib\n\n/-! Independent challenge: only the listed theorem proofs are holes.\n"
         "The shared definitions are copied byte-for-byte from Defs.lean.\n-/\n\n",
         "-- BEGIN SHARED DEFINITIONS\n", shared, "\n-- END SHARED DEFINITIONS\n\n"]
-    solution = ["import CherryCorrection.Main\n\n/-! Solutions checked against the independent Challenge targets. -/\n\n"]
+    solution = ["import CherryCorrection.Main\n\n/-! Solution proofs for the 28 targets. -/\n\n"]
     for dst in (challenge, solution):
         dst.append("namespace CherryCorrectionChallenge\n\nopen CherryCorrection\n\n")
     names = []
-    audit = ["import CherryCorrection.Main\nimport CherryCorrection.Solution\n\n-- Reproduce the transitive axiom audit of the original targets.\n\n"]
     for module, section, targets in TARGETS:
         for dst in (challenge, solution):
             dst.append("section " + module + section + "\n" + VARIABLES[section] + "\n\n")
@@ -84,8 +83,6 @@ def outputs():
             args = " ".join("(" + x + " := " + x + ")" for x in explicit_binders(hdr, name))
             solution.append(hdr + " := by\n  exact CherryCorrection." + name + " " + args + "\n\n")
             names.append("CherryCorrectionChallenge." + name)
-            audit.append("#print axioms CherryCorrection." + name + "\n")
-            audit.append("#print axioms CherryCorrectionChallenge." + name + "\n")
         for dst in (challenge, solution):
             dst.append("end " + module + section + "\n\n")
     for dst in (challenge, solution):
@@ -102,7 +99,6 @@ def outputs():
         "palomar/CherryCorrection/Challenge.lean": "".join(challenge),
         "palomar/CherryCorrection/Solution.lean": "".join(solution),
         "palomar/CherryCorrection/comparator.json": json.dumps(config, indent=2) + "\n",
-        "scripts/Audit.lean": "".join(audit),
     }
 
 

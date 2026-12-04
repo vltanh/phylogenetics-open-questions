@@ -1,0 +1,85 @@
+version: "v0.4"
+
+project:
+  name: "Exact RNA folding and alignment with relaxed loop correspondence"
+  description: >-
+    Exact dynamic programming with Sankoff's marked base-pair correspondence,
+    thermodynamic loop energy and column alignment cost, and without a
+    correspondence restriction inside intervening loop regions.
+  authors: ["Formal Phylogenetics Project"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["cs.DS", "q-bio.PE"]
+  msc2020: ["68W40", "92D20"]
+
+sources:
+  - title: "Exact RNA folding and alignment with relaxed loop correspondence"
+    authors: ["Formal Phylogenetics Project"]
+    type: original-proof
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/5be8a89311b4948955c1741eb78dc981590a3f5b/answers/packages/sankoff1985.2-relaxed-loop-alignments"
+    relationship: other
+    note: "Draft manuscript in the accompanying standalone source package."
+  - title: "Simultaneous solution of the RNA folding, alignment and protosequence problems"
+    authors: ["David Sankoff"]
+    id: "doi:10.1137/0145048"
+    type: article
+    location: "SIAM Journal on Applied Mathematics 45 (1985), 810–825"
+    relationship: background
+    note: "Equations (12) and (16)–(17) and Sections 4–6 define the model and ask for relaxation of the loop constraints."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: "Proves table existence, exact optimization over admissible folds and alignments, attainment, arithmetic bounds, per-column ancestral assignments, and the structural example."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "Source search, mathematical argument, Python recurrence comparison, manuscript and Lean and Palomar source preparation."
+      prompting_notes: "Preserve the frozen target signatures while formalizing the manuscript decomposition and recurrences."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+  spend_usd: "not tracked"
+
+fidelity:
+  divergences: >-
+    The arithmetic budget uses the stated counts of recurrence alternatives and
+    table entries. The manuscript derives those counts and describes traceback.
+    The ancestral assignment target assumes each column score is the supplied
+    minimum. Energies use WithTop Real, including forbidden choices, and intervals
+    are inclusive.
+
+review:
+  status: agent-reviewed
+  reviewers: ["OpenAI Codex"]
+  notes: "The four target statements were preserved and proved. The pinned build and Comparator verify the library and target proofs."
+
+alignment:
+  namespace: "SankoffLoopsChallenge"
+  statements:
+    - source: "Theorem 1, optimum over eligible folds and alignments"
+      lean: "SankoffLoopsChallenge.tables_exact"
+      module: "SankoffLoops.Solution"
+      status: proved
+    - source: "Theorem 1, arithmetic and space counts"
+      lean: "SankoffLoopsChallenge.recurrence_exponents"
+      module: "SankoffLoops.Solution"
+      status: proved
+    - source: "Theorem 1, assignments on the supplied phylogeny"
+      lean: "SankoffLoopsChallenge.reconstruct_ancestral_columns"
+      module: "SankoffLoops.Solution"
+      status: proved
+    - source: "Section 4, two 16-position folds"
+      lean: "SankoffLoopsChallenge.identity_crosses_loops"
+      module: "SankoffLoops.Solution"
+      status: proved

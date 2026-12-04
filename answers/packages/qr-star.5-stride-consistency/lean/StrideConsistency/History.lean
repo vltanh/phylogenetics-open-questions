@@ -180,9 +180,9 @@ theorem noLoss_detected_clade_general {s g : Tree α} (history : NoLoss s g)
       have memO := outside_mem cover.1
         (cover.2 _ (Tree.fork s₁ s₂).taxa_mem_clades).2 outside
       cases call with
-      | here local =>
-          simp only [LocalCall, eq₁, eq₂] at local
-          rcases local with h | h | h
+      | here localCall =>
+          simp only [LocalCall, eq₁, eq₂] at localCall
+          rcases localCall with h | h | h
           · exact False.elim (no_pair_disjoint mem₁ mem₂ disj h)
           · exact False.elim (no_pair_outside mem₁ memO
               Finset.subset_union_left outside h)
@@ -204,9 +204,9 @@ theorem noLoss_detected_clade_general {s g : Tree α} (history : NoLoss s g)
       have memS := (cover.2 _ s.taxa_mem_clades).1
       have memO := outside_mem cover.1 (cover.2 _ s.taxa_mem_clades).2 outside
       cases call with
-      | here local =>
-          simp only [LocalCall, eq₁, eq₂] at local
-          rcases local with h | h | h
+      | here localCall =>
+          simp only [LocalCall, eq₁, eq₂] at localCall
+          rcases localCall with h | h | h
           · rw [(pair_call_exact memS memS h).1]
             exact s.taxa_mem_clades
           · exact False.elim (no_pair_outside memS memO (Finset.Subset.refl _) outside h)
@@ -265,7 +265,7 @@ theorem child_taxa_properties (s : Tree α) {C : Finset α}
       subst C
       exact ⟨⟨a, by simp⟩, Finset.Subset.refl _⟩
   | fork l r =>
-      simp only [Tree.childTaxa, List.mem_cons, List.mem_singleton] at hC
+      simp only [Tree.childTaxa, List.mem_cons, List.not_mem_nil, or_false] at hC
       rcases hC with rfl | rfl
       · exact ⟨l.taxa_nonempty, Finset.subset_union_left⟩
       · exact ⟨r.taxa_nonempty, Finset.subset_union_right⟩

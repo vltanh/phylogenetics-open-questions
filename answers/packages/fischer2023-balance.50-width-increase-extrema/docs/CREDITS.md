@@ -1,1 +1,0 @@
-The-Anh Vu-Le requested this investigation. OpenAI Codex (GPT-6) derived the general threshold, checked the root and level conventions, developed the cycle-index sum, and produced the manuscript, exact enumerations and uncompiled Lean draft. Another agent independently checked the threshold and completeness argument. Source attributions appear in the manuscript and audit.

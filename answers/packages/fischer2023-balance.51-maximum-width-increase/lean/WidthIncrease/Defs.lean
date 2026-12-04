@@ -93,16 +93,15 @@ def pdaError (n : ℕ) : ℝ :=
 def yuleError (n : ℕ) : ℝ :=
   average .yule n (fun t => if Real.sqrt n < (t.gain : ℝ) then 0 else 1)
 
+/-- Offspring signs at a fixed depth, from left to right. -/
+def Tree.signs : Tree → ℕ → List ℤ
+  | .leaf, 0 => [-1]
+  | .leaf, _+1 => []
+  | .fork _ _, 0 => [1]
+  | .fork l r, e+1 => l.signs e ++ r.signs e
+
 def bfsWord (t : Tree) : List ℤ :=
-  ((List.range (t.height+1)).flatMap fun d =>
-    -- Words are ordered vertex-by-vertex within a generation; collecting signs
-    -- recursively preserves the left-to-right order of the plane tree.
-    let rec signs : Tree → ℕ → List ℤ
-      | .leaf, 0 => [-1]
-      | .leaf, _+1 => []
-      | .fork _ _, 0 => [1]
-      | .fork l r, e+1 => signs l e ++ signs r e
-    signs t d)
+  (List.range (t.height+1)).flatMap t.signs
 
 def blockScale (w : List ℤ) : ℝ :=
   sSup {x | ∃ i k : ℕ, 0 < k ∧ i+k ≤ w.length ∧

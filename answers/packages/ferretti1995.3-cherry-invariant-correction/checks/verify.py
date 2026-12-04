@@ -156,10 +156,8 @@ def main():
         'rational_completion_roundtrips':done,
         'positive_normalized_perturbations':positive_cases,
         'c2_t_1_over_1000_Q5':str(vals(Fr(2),altered)[0][4]),
-        'formal_verification':'recorded separately in VERIFICATION.md; this checker does not invoke Lean',
         'scope':'exact cross-checks, not a substitute for the proofs'
     }
-    Path(__file__).with_name('results.json').write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps(report,indent=2))
 
 

@@ -7,7 +7,7 @@ open Kernel
 theorem subdividedMarginal_eq_joint {n : ℕ} (T : Tree n) (A : Kernel)
     (m : Fin n → ℕ) (ρ : Bool → ℝ) :
     subdividedMarginal T A m ρ = joint T (fun e => A.power (m e)) ρ := by
-  induction T generalizing m with
+  induction T with
   | root => rfl
   | add T p ih =>
       funext h
@@ -15,7 +15,7 @@ theorem subdividedMarginal_eq_joint {n : ℕ} (T : Tree n) (A : Kernel)
 
 theorem joint_nonneg {n : ℕ} (T : Tree n) (M : Fin n → Kernel) (ρ : Bool → ℝ)
     (hM : ∀ e, (M e).Stochastic) (hρ : RootLaw ρ) : ∀ h, 0 ≤ joint T M ρ h := by
-  induction T generalizing M with
+  induction T with
   | root => intro h; exact hρ.1 h.2
   | @add n T p ih =>
       intro h
@@ -24,8 +24,11 @@ theorem joint_nonneg {n : ℕ} (T : Tree n) (M : Fin n → Kernel) (ρ : Bool �
 
 theorem joint_sum {n : ℕ} (T : Tree n) (M : Fin n → Kernel) (ρ : Bool → ℝ)
     (hM : ∀ e, (M e).Stochastic) (hρ : RootLaw ρ) : ∑ h, joint T M ρ h = 1 := by
-  induction T generalizing M with
-  | root => simpa [History, joint, Fintype.sum_prod_type] using hρ.2
+  induction T with
+  | root =>
+      change (∑ h : PUnit × Bool, ρ h.2) = 1
+      rw [Fintype.sum_prod_type]
+      simpa using hρ.2
   | @add n T p ih =>
       change (∑ h : History (n + 1) × Bool,
         joint T (fun e => M e.castSucc) ρ h.1 *
@@ -50,6 +53,7 @@ theorem row_error_le {A B : Kernel} {δ : ℝ}
   · rw [show (1 - A.b) - (1 - B.b) = -(A.b - B.b) by ring, abs_neg]
     linarith [h.2]
 
+set_option maxHeartbeats 1000000 in
 /-- Adding a child increases total variation by at most its worst conditional row error. -/
 theorem extension_tv_le {X : Type*} [Fintype X] (P Q : X → ℝ) (g : X → Bool)
     (A B : Kernel) (δ : ℝ) (hA : A.Stochastic)
@@ -71,13 +75,13 @@ theorem extension_tv_le {X : Type*} [Fintype X] (P Q : X → ℝ) (g : X → Boo
               |(P x - Q x) * A.entry (g x) b +
                 Q x * (A.entry (g x) b - B.entry (g x) b)| := by congr 1; ring
           _ ≤ |(P x - Q x) * A.entry (g x) b| +
-              |Q x * (A.entry (g x) b - B.entry (g x) b)| := abs_add _ _
+              |Q x * (A.entry (g x) b - B.entry (g x) b)| := abs_add_le _ _
           _ = _ := by rw [abs_mul, abs_mul, abs_of_nonneg (entry_nonneg hA _ _),
             abs_of_nonneg (hQ x)]
       _ = |P x - Q x| + Q x * (∑ b, |A.entry (g x) b - B.entry (g x) b|) := by
         rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, row_sum, mul_one]
       _ ≤ |P x - Q x| + Q x * (2 * δ) :=
-        add_le_add_left (mul_le_mul_of_nonneg_left (row_error_le hδ _) (hQ x)) _
+        add_le_add (le_refl _) (mul_le_mul_of_nonneg_left (row_error_le hδ (g x)) (hQ x))
   have hsum := Finset.sum_le_sum (s := Finset.univ) (fun x _ => pointwise x)
   rw [Finset.sum_add_distrib, ← Finset.sum_mul, hQsum, one_mul] at hsum
   unfold totalVariation
@@ -89,7 +93,7 @@ theorem joint_tv_le {n : ℕ} (T : Tree n) (M N : Fin n → Kernel) (ρ : Bool �
     (δ : Fin n → ℝ) (hδ : ∀ e, |(M e).a - (N e).a| ≤ δ e ∧
       |(M e).b - (N e).b| ≤ δ e) :
     totalVariation (joint T M ρ) (joint T N ρ) ≤ ∑ e, δ e := by
-  induction T generalizing M N δ with
+  induction T with
   | root => simp [joint, totalVariation]
   | @add n T p ih =>
       have hprev := ih (fun e => M e.castSucc) (fun e => N e.castSucc)
@@ -142,7 +146,7 @@ theorem approximable_distribution {n : ℕ} (T : Tree n) (M : Fin n → Kernel)
   rw [hsum] at hb
   apply hb.trans_lt
   dsimp [δ]
-  rw [mul_div_assoc]
+  rw [← mul_div_assoc]
   exact (div_lt_iff₀ (by positivity : (0 : ℝ) < n + 1)).2 (by nlinarith)
 
 end SubdivisionClosure

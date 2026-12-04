@@ -16,9 +16,9 @@ Eickmeyer et al. (2008), Equation (4) and Theorem 4.2, print a five-taxon radius
 
 ## Scope and status
 
-This is a **mathematically reviewed, source-reviewed, uncompiled Lean draft**. No Lean kernel, axiom-audit execution, Comparator, NanoDa, external Palomar submission, publication or human peer review is claimed. The open question remains **partial** because the unrestricted radius for more than six taxa is not determined.
+The pinned Lean build and standard-axiom audit passed for 597 declarations, including all 14 Solution targets. Lean, NanoDa and verified con-ron accepted all 14 targets through Comparator. The radius for seven or more taxa remains open.
 
-The formal model uses the literal NJ Q-criterion, standard reduction, every pair-choice trace, and bit-mask output splits. It quantifies over all real edge and error coordinates in the canonical split models. Binary tree shape classification and relabelling identify those canonical forms with every five-/six-taxon binary tree, as explained in the paper; no general graph datatype is imported. The first-selection certificates and complete trace coverage are finite rational assertions with `decide` proof drafts. The real separation proof is an explicit sum-of-squares calculation.
+The formal model uses the literal NJ Q-criterion, standard reduction, every pair-choice trace, and bit-mask output splits. It quantifies over all real edge and error coordinates in the canonical split models. Binary tree shape classification and relabelling identify those canonical forms with every five-/six-taxon binary tree, as explained in the paper; no general graph datatype is imported. Lean checks the rational certificates on their relevant trace prefixes and proves that each witness extends to its full trace. The real separation proof is an explicit sum-of-squares calculation.
 
 ## Contents
 
@@ -26,6 +26,7 @@ The formal model uses the literal NJ Q-criterion, standard reduction, every pair
 - `lean/NJRadius/Defs.lean`: canonical metrics, actual NJ transitions/traces, safety and rational-certificate predicates.
 - `lean/NJRadius/Linear.lean`: the real sum-of-squares separation argument.
 - `lean/NJRadius/Certificates.lean`: generated sparse rational certificates.
+- `lean/NJRadius/Coverage.lean` and `lean/NJRadius/Coverage/`: checked prefix extension and finite certificate coverage.
 - `lean/NJRadius/Main.lean`: complete finite coverage, first-selection bounds, literal counterexamples, and greatest safe squared-radius statements.
 - `lean/palomar/NJRadius/`: independent Challenge, Solution, comparator configuration and v0.4 metadata.
 - `checks/`: deterministic certificate generation and an independent literal NJ replay.
@@ -53,18 +54,18 @@ The exact checker passed **1,900 trace cases**, including **1,869 incorrect trac
 
 ```sh
 python3 checks/generate.py
+python3 checks/generate_coverage.py --check
 python3 checks/verify.py
 python3 lean/scripts/sync_interfaces.py --check
 ```
 
-The following are prepared and **unrun**, as compilation was not requested:
+Run the pinned build and axiom audit from the Lean project.
 
 ```sh
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/NJRadius/comparator.json
 ```
 
 Lean and Mathlib are pinned at `v4.37.0-rc1`; the reference layout's dependency manifest is included. The axiom audit permits only `propext`, `Classical.choice`, and `Quot.sound`.
@@ -75,7 +76,7 @@ Repository: `vltanh/phylogenetics-open-questions`.
 
 Branch: `research/distance-eickmeyer2008-radius-20261129`.
 
-Project: `eickmeyer2008.2-euclidean-radius/lean`.
+Archive project: `eickmeyer2008.2-euclidean-radius/lean`. Catalogue project: `answers/packages/eickmeyer2008.2-euclidean-radius/lean`.
 
 Comparator: `palomar/NJRadius/comparator.json`.
 

@@ -1,0 +1,6 @@
+module
+import ClockLikelihood.Solution
+#print axioms ClockLikelihoodChallenge.age_representation
+#print axioms ClockLikelihoodChallenge.same_likelihood_values
+#print axioms ClockLikelihoodChallenge.dimension_difference
+#print axioms ClockLikelihoodChallenge.globin_comparison

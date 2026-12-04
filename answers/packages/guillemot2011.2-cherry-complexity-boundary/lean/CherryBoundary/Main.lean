@@ -95,7 +95,8 @@ theorem minimum_transfer (E : α → α → Prop) (hl : ∀ u, ¬ E u u)
   have hpos := colorable_pos hq.1
   constructor
   · apply (common_anchor_iff E hl (q - 1)).mpr
-    simpa only [Nat.sub_add_cancel (Nat.succ_le_iff.mpr hpos)] using hq.1
+    rw [Nat.sub_add_cancel (Nat.succ_le_iff.mpr hpos)]
+    exact hq.1
   · intro k hk
     have hcolor := (common_anchor_iff E hl k).mp hk
     have hle : q ≤ k + 1 := hq.2 hcolor

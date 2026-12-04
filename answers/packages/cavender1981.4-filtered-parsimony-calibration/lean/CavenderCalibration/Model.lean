@@ -39,6 +39,7 @@ theorem site_total (m : Params) : (∑ x : Pattern, siteProb m x) = 1 := by
   simp [siteProb, transition, stationary, Fintype.sum_prod_type, Fintype.sum_bool]
   ring
 
+set_option maxHeartbeats 3000000 in
 /-- Direct finite expansion of the five affine transition factors. -/
 theorem site_corner_expansion (m : Params) (x : Pattern) :
     siteProb m x = ∑ z : Corner, cornerWeight m z * siteProb (cornerParams m z) x := by
@@ -61,6 +62,7 @@ theorem corner_weight_nonneg {m : Params} (h : Valid m) (z : Corner) :
       (hb _ hc0 hc1 _))
     (hb _ hd0 hd1 _)
 
+set_option maxHeartbeats 3000000 in
 /-- The only nontrivial corner gap is 2u(2-7u), with 0≤u≤1/4. -/
 theorem corner_gap_nonneg (m : Params) (hp0 : 0 ≤ m.p) (hp1 : m.p ≤ 1)
     (z : Corner) :
@@ -170,7 +172,7 @@ theorem law_split (s : Site) (A B : ℝ) :
         (law s x - (if wrongPattern x then law s x else 0)) * B := by
     cases h : wrongPattern x <;> simp [h] <;> ring
   simp_rw [hid]
-  rw [Finset.sum_add_distrib, Finset.sum_mul, Finset.sum_mul,
+  rw [Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.sum_mul,
     Finset.sum_sub_distrib, law_total]
   rfl
 
@@ -182,7 +184,7 @@ theorem worst_rate : wrongRate worstSite = 1 / 3 := by
 theorem worst_support (x : Pattern) (h : ¬ Allowed x) : law worstSite x = 0 := by
   rcases x with ⟨a, b, c, d⟩
   cases a <;> cases b <;> cases c <;> cases d <;>
-    norm_num [Allowed, supportTrue, supportB] at h ⊢ <;>
+    norm_num [Allowed, supportTrue, supportB] at h <;>
     norm_num [law, worstSite, worstParams, variablePattern, variableMass,
       siteProb, transition, stationary, Fintype.sum_prod_type, Fintype.sum_bool]
 

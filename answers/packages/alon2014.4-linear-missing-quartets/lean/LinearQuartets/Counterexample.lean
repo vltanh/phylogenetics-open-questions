@@ -7,18 +7,13 @@ open Finset
 set_option autoImplicit false
 
 @[simp] theorem cell6Code_cell (i : Fin 15) : cell6Code (cell6 i) = i := by
+  unfold cell6Code
+  rw [cell6, taxa_order]
   fin_cases i <;> decide
 
 @[simp] theorem counterPartial_cell (i : Fin 15) :
     counterPartial (cell6 i) = if i ∈ counterDomain then some (counterValues i) else none := by
   simp [counterPartial]
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem counter_all_triples :
-    ∀ a ∈ counterDomain, ∀ b ∈ counterDomain, ∀ c ∈ counterDomain,
-      ∃ r : Fin 105, sixRows r a = counterValues a ∧
-        sixRows r b = counterValues b ∧ sixRows r c = counterValues c := by decide +kernel
 
 theorem counter_threeCompatible : ThreeCompatible counterPartial := by
   intro a b c x y z ha hb hc
@@ -26,17 +21,14 @@ theorem counter_threeCompatible : ThreeCompatible counterPartial := by
     rw [← cell6_index a,counterPartial_cell] at ha
     split_ifs at ha with hi
     · exact ⟨hi,Option.some.inj ha⟩
-    · contradiction
   have hib : index6 b ∈ counterDomain ∧ counterValues (index6 b) = y := by
     rw [← cell6_index b,counterPartial_cell] at hb
     split_ifs at hb with hi
     · exact ⟨hi,Option.some.inj hb⟩
-    · contradiction
   have hic : index6 c ∈ counterDomain ∧ counterValues (index6 c) = z := by
     rw [← cell6_index c,counterPartial_cell] at hc
     split_ifs at hc with hi
     · exact ⟨hi,Option.some.inj hc⟩
-    · contradiction
   obtain ⟨r,hr⟩ := counter_all_triples _ hia.1 _ hib.1 _ hic.1
   exact ⟨ofRow6 r,ofRow6_treeLike r,hr.1.trans hia.2,
     hr.2.1.trans hib.2,hr.2.2.trans hic.2⟩
@@ -53,12 +45,21 @@ theorem counter_not_compatible : ¬ ∃ Q : System 6, TreeLike Q ∧ Extends Q c
 theorem counter_missing_supports (c : Cell 6) :
     counterPartial c = none ↔ c = cell6 0 ∨ c = cell6 5 := by
   rw [← cell6_index c,counterPartial_cell]
+  have he (i j : Fin 15) : cell6 i = cell6 j ↔ i = j := by
+    constructor
+    · intro h
+      simpa using congrArg index6 h
+    · rintro rfl
+      rfl
+  rw [he, he]
   have hi : ∀ i : Fin 15,
-      (if i ∈ counterDomain then some (counterValues i) else none) = none ↔
-        cell6 i = cell6 0 ∨ cell6 i = cell6 5 := by decide +kernel
+      (if i ∈ counterDomain then some (counterValues i) else none) = none ↔ i = 0 ∨ i = 5 :=
+    by decide
   exact hi _
 
-theorem counter_overlap_two : (taxa (cell6 0) ∩ taxa (cell6 5)).card = 2 := by decide
+theorem counter_overlap_two : (taxa (cell6 0) ∩ taxa (cell6 5)).card = 2 := by
+  rw [cell6, taxa_order, cell6, taxa_order]
+  decide
 
 /-- The overlap-one hypothesis cannot be relaxed to overlap-two. -/
 theorem overlap_two_counterexample :

@@ -1,6 +1,6 @@
 module
 public import Mathlib
-public section
+@[expose] public section
 noncomputable section
 
 namespace SharpDominance
@@ -131,12 +131,31 @@ def profileGain (E : List (Edge k α)) (P Q A B : Aln k α) :=
 def typeCol (m : Nat) (g : List Nat) : Col (4*m) Unit :=
   fun i => if i.val % 4 ∈ g then some () else none
 
-def copies (m : Nat) : List (Edge (4*m) Unit) := (List.finRange (4*m)).flatMap fun i =>
-  (List.finRange (4*m)).filterMap fun j =>
-    if h : i.val % 4 < 2 ∧ 2 ≤ j.val % 4 then
-      some { i := i, j := j, i_ne_j := by intro he; subst j; omega,
-             leftOpen := 1, rightOpen := 1, left_nonneg := by norm_num,
-             right_nonneg := by norm_num, atom := fun _ => 0 }
-    else none
+def copyRow (m : Nat) (i : Fin m) (t : Fin 4) : Row (4*m) :=
+  ⟨4 * i.val + t.val, by omega⟩
+
+theorem copyRow_type (m : Nat) (i : Fin m) (t : Fin 4) :
+    (copyRow m i t).val % 4 = t.val := by
+  change (4 * i.val + t.val) % 4 = t.val
+  omega
+
+def copyEdge (m : Nat) (i j : Fin m) (s t : Fin 4) (hst : s ≠ t) : Edge (4*m) Unit where
+  i := copyRow m i s
+  j := copyRow m j t
+  i_ne_j := by
+    intro hij
+    apply hst
+    apply Fin.ext
+    simpa only [copyRow_type] using congrArg (fun q : Row (4*m) => q.val % 4) hij
+  leftOpen := 1
+  rightOpen := 1
+  left_nonneg := by norm_num
+  right_nonneg := by norm_num
+  atom := fun _ => 0
+
+def copies (m : Nat) : List (Edge (4*m) Unit) :=
+  (List.finRange m).flatMap fun i => (List.finRange m).flatMap fun j =>
+    [copyEdge m i j 0 2 (by decide), copyEdge m i j 0 3 (by decide),
+     copyEdge m i j 1 2 (by decide), copyEdge m i j 1 3 (by decide)]
 
 end SharpDominance

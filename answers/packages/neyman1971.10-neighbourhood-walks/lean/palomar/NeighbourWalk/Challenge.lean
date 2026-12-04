@@ -2,7 +2,7 @@ module
 public import Mathlib
 @[expose] public noncomputable section
 namespace NeighbourWalk
-open scoped BigOperators Classical
+open scoped BigOperators
 abbrev M (s : ℕ) := Matrix (Fin s) (Fin s) ℝ
 abbrev Root (s : ℕ) := Fin s → ℝ
 def rootLaw {s : ℕ} (r : Root s) := (∀ i,0≤r i) ∧ ∑ i,r i=1
@@ -46,16 +46,18 @@ def Spectrum.coeff {s : ℕ} (S : Spectrum s) (x y : ℝ) :=
   else 0
 
 abbrev V := ZMod 4 × ZMod 4
-def rook (i j : V) := i≠j ∧ (i.1=j.1 ∨ i.2=j.2)
-def shrikhande (i j : V) := j-i ∈ ({(1,0),(-1,0),(0,1),(0,-1),(1,1),(-1,-1)}:Finset V)
-def graphMatrix (A : V → V → Prop) : Matrix V V ℝ := fun i j => if A i j then 1/6 else 0
+abbrev rook (i j : V) := i≠j ∧ (i.1=j.1 ∨ i.2=j.2)
+abbrev shrikhande (i j : V) := j-i ∈ ({(1,0),(-1,0),(0,1),(0,-1),(1,1),(-1,-1)}:Finset V)
+def graphMatrix (A : V → V → Prop) : Matrix V V ℝ :=
+  fun i j => @ite ℝ (A i j) (Classical.propDecidable _) (1/6) 0
 noncomputable def vertexIndex : Fin 16 ≃ V := Fintype.equivOfCardEq (by decide)
 def relabel (A : V → V → Prop) : M 16 := fun i j => graphMatrix A (vertexIndex i) (vertexIndex j)
 
 structure Coord where
   size : ℕ
   rate : ℝ
-deriving DecidableEq
+
+noncomputable instance : DecidableEq Coord := Classical.decEq _
 def Coord.good (c : Coord) := 2≤c.size ∧ 0<c.rate
 def Coord.factor (c : Coord) (t : ℝ) :=
   (1+((c.size:ℝ)-1)*Real.exp (-c.rate*t))/c.size
@@ -76,7 +78,7 @@ def complete (c : Coord) (t : ℝ) : M c.size := fun i j =>
 def coordTrip (c : Coord) (T t : ℝ) (r i j k : Fin c.size) :=
   complete c T r i*∑ h,complete c (T-t) r h*complete c t h j*complete c t h k
 def directProductCells (C : List Coord) (T t : ℝ) (pi : Tuple C → ℝ) (v : Fin 5) :=
-  ∑ r,pi r*∑ i,∑ j,∑ k, if outcome i j k=v then
+  ∑ r,pi r*∑ i : Tuple C,∑ j : Tuple C,∑ k : Tuple C, if outcome i j k=v then
     ∏ e,coordTrip (C.get e) T t (r e) (i e) (j e) (k e) else 0
 def subsetRates (C : List Coord) :=
   ((Finset.univ : Finset (Fin C.length)).powerset.image (fun S => ∑ i∈S,(C.get i).rate))
@@ -85,7 +87,7 @@ end NeighbourWalk
 
 namespace NeighbourWalkChallenge
 open NeighbourWalk Set Filter
-open scoped BigOperators Topology Classical
+open scoped BigOperators Topology
 
 theorem cell_sum (H D J : ℝ) : ∑ i,fromMoments H D J i=1 := by
   sorry
@@ -111,13 +113,13 @@ theorem gap_vanishes_iff {s : ℕ} (pi : Root s) (U K : M s)
 
 theorem strict_outgroup {s : ℕ} (pi : Root s) (R : M s) (hp : rootLaw pi)
     (hR : stochastic R) (noLoop : ∀ i,R i i=0) (lambda T t : ℝ)
-    (hλ : 0<lambda) (ht : 0<t) (hT : t<T) :
+    (hRate : 0<lambda) (ht : 0<t) (hT : t<T) :
     walkCells R pi lambda T t 2<walkCells R pi lambda T t 1 ∧
     walkCells R pi lambda T t 2=walkCells R pi lambda T t 3 := by
   sorry
 
 theorem truncation_bound {s : ℕ} (R : M s) (pi : Root s) (hr : stochastic R) (hp : rootLaw pi)
-    (lambda T t : ℝ) (hλ : 0<lambda) (ht : 0≤t) (hT : t≤T) (a b d : ℕ) :
+    (lambda T t : ℝ) (hRate : 0<lambda) (ht : 0≤t) (hT : t≤T) (a b d : ℕ) :
     cellTV (walkCells R pi lambda T t)
       (cells pi (cutoff R (lambda*(T-t)) a) (cutoff R (lambda*t) b) (cutoff R (lambda*T) d)) ≤
       1-poissonCDF (lambda*(T-t)) a*poissonCDF (lambda*t) b^2*poissonCDF (lambda*T) d := by
@@ -170,8 +172,8 @@ theorem curve_identifies (C D : List Coord) (hc : ∀ c∈C,c.good) (hd : ∀ d�
   sorry
 
 theorem hankel_rank (C : List Coord) (hc : ∀ c∈C,c.good) (d : ℝ) (hd : 0<d) :
-    let r := (subsetRates C).card
-    (∀ m,0<m → m≤r → (hankel (curve C) d m).det≠0) ∧
+    let r := (subsetRates C).card;
+    (∀ m : ℕ, 0 < m → m ≤ r → (hankel (curve C) d m).det ≠ 0) ∧
     (hankel (curve C) d (r+1)).det=0 := by
   sorry
 

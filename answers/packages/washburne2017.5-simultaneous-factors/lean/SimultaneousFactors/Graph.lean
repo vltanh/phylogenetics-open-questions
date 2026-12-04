@@ -125,7 +125,7 @@ lemma sum_graph_features (R : Finset ι) :
       simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib,
         ← Finset.mul_sum, Finset.sum_const, nsmul_eq_mul]
       rw [hcancel, hed]
-      simp only [← Finset.mul_sum, hd]
+      simp only [hd, Finset.card_univ]
       ring
 
 lemma graph_energy (R : Finset ι) :
@@ -133,7 +133,12 @@ lemma graph_energy (R : Finset ι) :
   unfold energy
   rw [Finset.sum_comm]
   have hsingle (i : ι) : (∑ c, graphFeatures G i c ^ 2) = 2 * (Fintype.card ι : ℝ) := by
-    simpa [directedEdges] using sum_graph_features G ({i} : Finset ι)
+    have he : ({i} : Finset ι).filter (G.Adj i) = ∅ := by
+      ext j
+      simp only [Finset.mem_filter, Finset.mem_singleton, Finset.notMem_empty, iff_false]
+      rintro ⟨rfl, hj⟩
+      exact G.irrefl hj
+    simpa [directedEdges, he] using sum_graph_features G ({i} : Finset ι)
   simp_rw [hsingle]
   simp
 

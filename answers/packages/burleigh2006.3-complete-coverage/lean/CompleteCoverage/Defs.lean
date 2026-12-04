@@ -7,15 +7,17 @@ have exactly two nonempty children at every internal vertex.
 -/
 namespace CompleteCoverage
 
+universe u v
+
 noncomputable section
 
-inductive Tree (α : Type*) where
+inductive Tree (α : Type u) where
   | empty : Tree α
   | leaf : α → Tree α
   | fork : Tree α → Tree α → Tree α
   deriving DecidableEq
 
-variable {α : Type*} [DecidableEq α]
+variable {α : Type u} [DecidableEq α]
 
 def join : Tree α → Tree α → Tree α
   | .empty, t => t
@@ -73,7 +75,7 @@ variable [Fintype α]
 
 def sign (b : α → Bool) : ℝ := ∏ x, factor (b x)
 
-def denominator (α : Type*) [Fintype α] : ℝ := 2 ^ Fintype.card α
+def denominator (α : Type u) [Fintype α] : ℝ := 2 ^ Fintype.card α
 
 /-- s is either 1 or -1; the two choices are uniform parity laws. -/
 def maskMass (s : ℝ) (b : α → Bool) : ℝ :=

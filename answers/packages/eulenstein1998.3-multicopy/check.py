@@ -40,7 +40,7 @@ def check_trees(species_count, gene_count):
                 support = {g: {labels[i] for i in g} for g in genes}
                 root_support = support[genes[-1]]
                 host = {}
-                losses = intermediates = one_sided = duplications = 0
+                losses = intermediates = one_sided = duplications = path_total = 0
                 crossings = frontier = 0
                 for g in genes:
                     if g not in children:
@@ -49,6 +49,7 @@ def check_trees(species_count, gene_count):
                     a, b = children[g]
                     parent = host[g] = image[host[a], host[b]]
                     distances = [depth[host[k]] - depth[parent] for k in (a, b)]
+                    path_total += sum(distances)
                     equal = distances.count(0)
                     losses += sum(distances) - 2 * (equal == 0)
                     intermediates += sum(max(d - 1, 0) for d in distances)
@@ -63,6 +64,29 @@ def check_trees(species_count, gene_count):
                                     for side in sides
                                 )
                 origin = host[genes[-1]]
+                # Replay the clade predicates in Lean independently of the
+                # distance and LCA calculations above.
+                gene_forks = [(support[g], support[a], support[b])
+                              for g, (a, b) in children.items()]
+                formal_paths = formal_dups = formal_crossings = 0
+                for s in (clade for clade in species if clade <= origin):
+                    daughters = splits.get(s, ())
+                    for whole, left, right in gene_forks:
+                        if not whole <= s:
+                            formal_paths += int(left <= s) + int(right <= s)
+                        at_s = whole <= s and not any(whole <= side for side in daughters)
+                        dup_at_s = at_s and (
+                            not any(left <= side for side in daughters)
+                            or not any(right <= side for side in daughters)
+                        )
+                        formal_dups += dup_at_s
+                        if daughters and (dup_at_s or (
+                            not whole <= s and left & s and right & s
+                        )):
+                            formal_crossings += 1
+                assert (formal_paths, formal_dups, formal_crossings) == (
+                    path_total, duplications, crossings
+                )
                 empty_siblings = sum(
                     bool(a & root_support) != bool(b & root_support)
                     for s, (a, b) in splits.items() if s <= origin

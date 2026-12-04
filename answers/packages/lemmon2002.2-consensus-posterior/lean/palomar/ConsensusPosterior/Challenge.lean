@@ -2,7 +2,7 @@ import Mathlib
 
 /-! Definitions shared verbatim with the independent Palomar challenge. -/
 noncomputable section
-open scoped BigOperators
+open scoped BigOperators Topology
 open Filter
 
 namespace ConsensusPosterior
@@ -68,6 +68,9 @@ def posterior0 (x : ℝ) : ℝ :=
   goodLikelihood x / (goodLikelihood x + 2 * badLikelihood x)
 
 def mono {n : ℕ} (x : State n) : Prop := ∃ a : Quartet, x = fun _ => a
+
+instance {n : ℕ} (x : State n) : Decidable (mono x) :=
+  inferInstanceAs (Decidable (∃ a : Quartet, x = fun _ => a))
 
 def hit {n : ℕ} (a : Quartet) (x : State n) : ℝ :=
   if x = (fun _ => a) then 1 else 0

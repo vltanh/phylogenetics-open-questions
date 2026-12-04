@@ -33,7 +33,8 @@ theorem sameRatios_iff_profile_eq (A : Finset T) (x y : T → ℝ)
     · simp [localProfile, hij]
   · intro h i hi j hj
     have he := congrFun (congrFun h i) j
-    simp only [localProfile, if_pos ⟨hi, hj⟩] at he
+    have hij : i ∈ A ∧ j ∈ A := ⟨hi, hj⟩
+    simp only [localProfile, if_pos hij] at he
     exact (div_eq_div_iff (ne_of_gt (hx j)) (ne_of_gt (hy j))).1 he
 
 /-- Lemma 2: projective equality is precisely equality of positive compositions. -/
@@ -83,8 +84,7 @@ theorem cut_subset_disagreements (S : G → Finset T) (x y : T → ℝ)
     obtain ⟨⟨i, hi⟩, ⟨j, hj⟩⟩ := (mem_filter.mp hg).2
     obtain ⟨his, hia⟩ := mem_inter.mp hi
     obtain ⟨hjs, hja⟩ := mem_sdiff.mp hj
-    apply mem_filter.mpr
-    refine ⟨mem_univ g, ?_⟩
+    simp only [disagreements, mem_filter, mem_univ, true_and]
     intro heq
     have hr := (sameRatios_iff_profile_eq (S g) x y hx hy).2 heq
     have hcross := hr i his j hjs

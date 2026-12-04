@@ -90,7 +90,7 @@ theorem displays_fork_swap (l r : BTree α) (x y z : α) :
 theorem chain_mult_word (s : List α) (a b : α) :
     (BTree.chain s (.leaf a)).mult b = (s ++ [a]).count b := by
   rw [BTree.chain_mult]
-  simp [BTree.mult, List.count_append, List.count_cons, eq_comm]
+  by_cases h : a=b <;> simp [BTree.mult,List.count_append,List.count_cons,h,Ne.symm]
 
 theorem chain_contains_word (s : List α) (a b : α) :
     0 < (BTree.chain s (.leaf a)).mult b ↔ b ∈ s ++ [a] := by
@@ -104,11 +104,15 @@ theorem chain_display_iff_word (s : List α) (a x y z : α) (hxy : x ≠ y) :
   | nil => simp [BTree.chain, display_leaf_false, WordTriplet]
   | cons b s ih =>
     rw [BTree.chain, displays_fork_iff]
-    have hx := chain_contains_word s a x
-    have hy := chain_contains_word s a y
-    have hz := chain_contains_word s a z
-    by_cases hbx : b = x <;> by_cases hby : b = y <;> by_cases hbz : b = z <;>
-      simp_all [display_leaf_false, BTree.mult, WordTriplet]
+    have hl (v : α) : 0 < (BTree.leaf b).mult v ↔ b=v := by
+      by_cases hv : b=v <;> simp [BTree.mult,hv]
+    have hleft : ¬ (0 < (BTree.leaf b).mult x ∧ 0 < (BTree.leaf b).mult y ∧
+        0 < (BTree.chain s (.leaf a)).mult z) := by
+      rintro ⟨hx,hy,_⟩
+      exact hxy (((hl x).mp hx).symm.trans ((hl y).mp hy))
+    simp only [display_leaf_false, false_or, hleft, chain_contains_word s a x,
+      chain_contains_word s a y, hl z, ih, List.cons_append, WordTriplet]
+    tauto
 
 theorem caterpillar_pair_encoding {α : Type} [DecidableEq α] (s : List α) (a x y z : α) (hxy : x ≠ y) :
     (BTree.chain s (.leaf a)).Displays x y z ↔

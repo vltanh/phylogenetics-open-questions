@@ -47,7 +47,7 @@ theorem central_square_step (m p q : ℝ) (hm : 0 ≤ m)
       _ = (4*m+5)*((2*m+2)*q)^2 := by ring
       _ = (4*m+5)*((2*m+1)*p)^2 := by rw [hrec]
       _ = _ := by ring
-  apply (mul_le_mul_left hd).mp
+  apply le_of_mul_le_mul_left _ hd
   calc
     (2*m+2)^2 * 1 ≤ (2*m+2)^2 * ((4*m+1)*p^2) :=
       mul_le_mul_of_nonneg_left hbound hd.le
@@ -123,7 +123,7 @@ theorem central_ratio_factor (N M J : ℝ) (hN : 0 < N) (hM : 0 ≤ M) (hJ : 0 �
       _ ≤ _ := by nlinarith [sq_nonneg J]
   have hdiv : (4*(J+1)/N)*N = 4*(J+1) := div_mul_cancel₀ _ hN.ne'
   have hid := congrArg (fun x : ℝ => x*(M+J+1)) hdiv
-  apply (mul_le_mul_right hN).mp
+  apply le_of_mul_le_mul_right _ hN
   nlinarith
 
 /-- One exact upward step from the mode, with a numerical relative lower bound. -/
@@ -135,14 +135,16 @@ theorem fairBinomial_upper_step (n j : ℕ) (hn : 0 < n) (hj : 8*(j+1) ≤ n) :
   have hden : 0 < ((n/2+j+1 : ℕ) : ℝ) := by positivity
   have hcoeff : (1-4*((j : ℝ)+1)/(n : ℝ))*((n/2+j+1 : ℕ) : ℝ) ≤
       ((n-(n/2+j) : ℕ) : ℝ) := by
-    rw [Nat.cast_sub hk]
-    push_cast
+    have hlo : (2 * (n / 2 : ℕ) : ℕ) ≤ n := by omega
+    have hhi : n ≤ 2 * (n / 2) + 2 := by omega
+    have hloReal := (Nat.cast_le (α := ℝ)).2 hlo
+    have hhiReal := (Nat.cast_le (α := ℝ)).2 hhi
+    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] at hloReal hhiReal
+    simp only [Nat.cast_sub hk, Nat.cast_add, Nat.cast_one, sub_add_eq_sub_sub]
     exact central_ratio_factor (n : ℝ) ((n/2 : ℕ) : ℝ) (j : ℝ)
-      hnr (Nat.cast_nonneg _) (Nat.cast_nonneg _)
-      (by exact_mod_cast (show 2*(n/2) ≤ n by omega))
-      (by exact_mod_cast (show n ≤ 2*(n/2)+2 by omega))
+      hnr (Nat.cast_nonneg _) (Nat.cast_nonneg _) hloReal hhiReal
   have hrec := fairBinomial_ratio n (n/2+j)
-  apply (mul_le_mul_right hden).mp
+  apply le_of_mul_le_mul_right _ hden
   calc
     ((1-4*((j : ℝ)+1)/(n : ℝ))*fairBinomial n (n/2+j)) *
         ((n/2+j+1 : ℕ) : ℝ) =
@@ -295,12 +297,13 @@ theorem fairBinomial_sqrt_lower (n r : ℕ) (C : ℝ) (hC : 0 ≤ C)
   have hrReal : (r : ℝ) ≤ (n : ℝ) := by
     have hu := (abs_le.mp hcenter).2
     linarith
-  have hr : r ≤ n := by exact_mod_cast hrReal
+  have hr : r ≤ n := (Nat.cast_le (α := ℝ)).1 hrReal
   have hd : (binomialRadius n r : ℝ) ≤ C*Real.sqrt (n : ℝ)+1 :=
     (binomialRadius_le n r hr).trans (by linarith)
   have hrad : 8*binomialRadius n r ≤ n := by
     have h : 8*(binomialRadius n r : ℝ) ≤ (n : ℝ) := by linarith
-    exact_mod_cast h
+    apply (Nat.cast_le (α := ℝ)).1
+    simpa only [Nat.cast_mul, Nat.cast_ofNat] using h
   have hd0 : 0 ≤ (binomialRadius n r : ℝ) := Nat.cast_nonneg _
   have hdu : (binomialRadius n r : ℝ) ≤ (C+1)*Real.sqrt (n : ℝ) := by nlinarith
   have hdv : (binomialRadius n r : ℝ)+1 ≤ (C+2)*Real.sqrt (n : ℝ) := by nlinarith
@@ -318,7 +321,8 @@ theorem fairBinomial_sqrt_lower (n r : ℕ) (C : ℝ) (hC : 0 ≤ C)
           _ = 4*(C+1)*(C+2)*(Real.sqrt (n : ℝ))^2 := by ring
           _ = _ := by rw [hs2]
       _ ≤ _ := mul_le_mul_of_nonneg_right hcoef hnr.le
-  exact fairBinomial_uniform_lower n r n (16*(C+1)^2) hn hr hrad le_rfl hpen
+  simpa only [binomialLower, neg_mul] using
+    fairBinomial_uniform_lower n r n (16*(C+1)^2) hn hr hrad le_rfl hpen
 
 /-- The manuscript's central-binomial estimate, now proved for every admissible size. -/
 theorem fairBinomial_paper_lower (n r : ℕ) (C : ℝ) (hC : 0 ≤ C)

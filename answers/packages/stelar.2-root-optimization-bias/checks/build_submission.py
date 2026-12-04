@@ -26,7 +26,7 @@ def outputs():
         payload.append((rel.as_posix(), p.read_bytes()))
     manifest = {
         "package": ROOT.name,
-        "verification": "Source-reviewed, uncompiled Lean draft; no external submission.",
+        "verification": "Source reviewed and kernel verified locally.",
         "files": [{"path": name, "bytes": len(data),
                    "sha256": hashlib.sha256(data).hexdigest()} for name, data in payload],
     }

@@ -49,8 +49,11 @@ theorem auto_image_cylinder (bs : List ℕ) (S : Finset (Leaves bs))
     · obtain ⟨p,e,he,hform⟩ := hg
       right
       refine ⟨p i,A.image (e i),ih A hA (e i) (he i),?_⟩
+      change ((A.image fun x : Leaves bs => (i,x)).image
+        (fun z : Fin b × Leaves bs => (g z : Fin b × Leaves bs))) =
+        (A.image (e i)).image (fun x : Leaves bs => (p i,x))
       rw [Finset.image_image,Finset.image_image]
-      apply Finset.image_congr rfl
+      apply Finset.image_congr
       intro x hx
       exact hform (i,x)
 
@@ -65,11 +68,13 @@ theorem orbit_clade_iff_cylinder (bs : List ℕ) (S : Finset (Leaves bs))
 /-- The complete source hierarchy itself is invariant. -/
 theorem source_hierarchy_invariant (bs : List ℕ) :
     Hierarchy (sourceClades bs) ∧ InvariantHierarchy bs (sourceClades bs) := by
+  classical
+  have listed (S : Finset (Leaves bs)) : S ∈ sourceClades bs ↔ Cylinder bs S := by
+    simp [sourceClades]
   constructor
   · intro S hS T hT
-    exact cylinders_compatible bs S T (Finset.mem_filter.mp hS).2 (Finset.mem_filter.mp hT).2
+    exact cylinders_compatible bs S T ((listed S).mp hS) ((listed T).mp hT)
   · intro g hg S hS
-    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,
-      auto_image_cylinder bs S (Finset.mem_filter.mp hS).2 g hg⟩
+    exact (listed (S.image g)).mpr (auto_image_cylinder bs S ((listed S).mp hS) g hg)
 
 end SymmetricMean

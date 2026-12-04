@@ -63,21 +63,31 @@ For $n\ge2$ set $m=\lfloor n/2\rfloor$. For $1\le i\le m$ let $p_i=(F_M(n,i)-F_M
 \]
 \end{theorem}
 \begin{proof}
-Adjacent differences select exactly the trees with $I=i$. Divide by the total weight and use $W=2I$. At a single leaf the moments are one and zero.
+Adjacent differences select exactly the trees with $I=i$. Divide by the total weight and use $W=2I$. At a single leaf the mean is one and the variance is zero.
 \end{proof}
 
-\section{Published asymptotics and finite checks}
+\section{Published asymptotics}
 Deleting the external leaves in the uniform plane law gives an ordinary ordered binary tree with $m=n-1$ vertices. A node with one child has two possible child positions. After forgetting unary orientation this is a simply generated tree with weights $(1,2,1)$, since the number of representations is two per unary vertex. In Drmota and Gittenberger's Theorem~2 \cite[p.~389]{gw}, $\phi(t)=(1+t)^2$ has critical point $\tau=1$ and critical offspring variance $1/2$. Its support is aperiodic. Their first two moment constants are $\sigma\sqrt{\pi/2}$ and $\sigma^2\pi^2/6$ (use the removable limit at the zeta pole in the first). Multiplication by two for $W$ gives
 \[
  \mathbb E_U W\sim \sqrt{\pi m},\qquad
  \operatorname{Var}_U W\sim (\pi^2/3-\pi)m .
 \]
-In the Yule case the internal skeleton has the random binary search tree law: the root sizes split uniformly into $a,b$ with $a+b=n$, by dividing the interleaving product $K_Y(a,b)(a-1)!(b-1)!$ by $(n-1)!$, and the two sides have independent recursive laws. This is also the random-permutation search-tree split, by the uniform rank of the first key. Chauvin, Drmota and Jabbour-Hattab \cite[p.~1042]{bst} give almost sure internal width asymptotic to $m/\sqrt{4\pi\log m}$ in the search-tree growth coupling. Consequently the all-vertex width is asymptotic there to $m/\sqrt{\pi\log m}$. These asymptotic statements are consequences of the cited results. The integer recurrences above are finite distribution calculations.
+In the Yule case the internal skeleton has the random binary search tree law: the root sizes split uniformly into $a,b$ with $a+b=n$, by dividing the interleaving product $K_Y(a,b)(a-1)!(b-1)!$ by $(n-1)!$, and the two sides have independent recursive laws. For the growth coupling, each insertion rank among independent continuous keys is uniform over the current gaps conditional on previous relative ranks. The gaps correspond to the leaves available for expansion. Chauvin, Drmota and Jabbour-Hattab \cite[p.~1042]{bst} give almost sure internal width asymptotic to $m/\sqrt{4\pi\log m}$ in the search-tree growth coupling. Consequently the all-vertex width is asymptotic there to $m/\sqrt{\pi\log m}$. These asymptotic statements are consequences of the cited results. The integer recurrences above are finite distribution calculations.
 
-At four leaves the mean and variance are $(12/5,16/25)$ under uniform sampling and $(8/3,8/9)$ under Yule sampling. The supplied checks construct each plane tree directly by leaf expansion through eleven leaves, using weight one per distinct plane shape in one comparison and the number of growth histories in the other. They also compare the two uniform transfers at every feasible cap through twenty leaves.
+\section{Lean formalization}
+Lean verifies the level identity, the sharp leaf-count bound on the
+internal width, and the recovery of moments from differences of the
+actual weighted cumulative counts. It also verifies both recurrences at
+four leaves and the implication from any internal-width limit of the
+specified form to the corresponding all-vertex limit. The general
+transfer equalities, normalizing constants and the source laws behind
+the limits are established in the manuscript.
+
+The-Anh Vu-Le directed the work. OpenAI Codex contributed the
+arguments, implementation and Lean formalization.
 
 \begin{thebibliography}{9}
-\bibitem{survey} M. Fischer et al., \emph{Tree Balance Indices}, \href{https://doi.org/10.1007/978-3-031-39800-1_23}{Chapter 23}, Springer, 2023.
+\bibitem{survey} M. Fischer, L. Herbst, S. Kersting, A. L. K\"uhn and K. Wicke, \emph{Tree Balance Indices}, \href{https://doi.org/10.1007/978-3-031-39800-1_23}{Chapter 23}, Springer, 2023.
 \bibitem{models} S. J. Kersting et al., \emph{Tree balance in phylogenetic models}, Phil. Trans. R. Soc. B 380 (2025), 20230303. \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC11867160/}{Full text}.
 \bibitem{gw} M. Drmota and B. Gittenberger, \emph{The width of Galton--Watson trees conditioned by the size}, DMTCS 6 (2004), 387--400. \href{https://dmtcs.episciences.org/articles/323}{Full text}.
 \bibitem{bst} B. Chauvin, M. Drmota and J. Jabbour-Hattab, \emph{The profile of binary search trees}, Ann. Appl. Probab. 11 (2001), 1042--1062. \href{https://doi.org/10.1214/aoap/1015345394}{Article}.

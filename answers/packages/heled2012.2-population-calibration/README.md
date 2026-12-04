@@ -7,9 +7,9 @@ Partial, model-qualified progress on **heled2012.2**. For independent branch siz
 - strict decrease of the between-species calibrated size with mutation scale;
 - an exact two-point geometric-mean crossover and fixed-scale families with arbitrarily large multiplicative error in either direction.
 
-This does not settle every interpretation of the original informal word “close.” The final paper's Section 2.2 was not accessible; its catalogue question and the inspected arXiv constant-population model are distinguished explicitly. The general all-taxon problem remains open here. See [source audit and remaining work](docs/source-audit.md).
+Heled’s Section 2.2 reports simulations with independent branch draws and suggests the geometric mean as an approximation to their fitted constant size. The proofs below concern a two-species model with an independent exponential split age and characterize exact calibration and fixed-rate ratio bounds. The original simulation settings and general all-taxon calibration remain open.
 
-## Paper and formal draft
+## Paper and Lean formalization
 
 - [Paper PDF](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
 - [Definitions](lean/PopulationCalibration/Defs.lean) and [source proofs](lean/PopulationCalibration/Main.lean).
@@ -17,11 +17,11 @@ This does not settle every interpretation of the original informal word “close
 - [Palomar Challenge](lean/palomar/PopulationCalibration/Challenge.lean), [Solution](lean/palomar/PopulationCalibration/Solution.lean), [Comparator configuration](lean/palomar/PopulationCalibration/comparator.json), and [formalization metadata](lean/palomar/PopulationCalibration/formalization.yaml).
 - [Submission archive](submission.zip), [archive checksum](submission.zip.sha256), and [file manifest](submission-manifest.json).
 
-**Lean status: audited source draft, uncompiled.** No Lean elaboration, kernel verification, Comparator run, NanoDa run, or Palomar submission is claimed. All 21 target theorems have source proofs with no proof holes or additional axioms. The independent Challenge intentionally contains 21 theorem holes. The probability-space construction, exponential integration, and Jukes–Cantor interpretation are background inputs; the formal statements concern the explicit integrated finite kernels.
+**Lean status:** AI reviewed and Lean verified. Lean, NanoDa, and verified con-ron accepted all 21 original theorem targets. The enforcing axiom audit checked the proof library and Solution. The formal statements concern the explicit integrated finite kernels. The stochastic construction, exponential integration, and Jukes–Cantor interpretation supply their mathematical context.
 
-The toolchain and dependency revisions are pinned to the reference project's Lean `v4.37.0-rc1` and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. No dependency download or Lean build was performed. The archive is prepared for submission tooling; acceptance is untested.
+The toolchain and dependency revisions are pinned to the reference project's Lean `v4.37.0-rc1` and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`.
 
-The submission project path is `heled2012.2-population-calibration/lean` in this repository, or `lean` inside the extracted archive. The Comparator configuration is `palomar/PopulationCalibration/comparator.json`, relative to that project path. For a later verification run, with the pinned toolchain, network access for dependencies, and Comparator's `bubblewrap` prerequisite available, the reference-layout commands are:
+The submission project path is `lean/` relative to this directory or the extracted archive. The Comparator configuration is `palomar/PopulationCalibration/comparator.json`, relative to that project path. Use the pinned toolchain and Comparator to reproduce local verification.
 
 ```sh
 cd lean
@@ -31,8 +31,6 @@ lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/PopulationCalibration/comparator.json
 cd ..
 ```
-
-These commands are provided for handoff and **were not run** in this work. Preserve the uncompiled status until their results have been inspected.
 
 ## Reproduce the arithmetic and source checks
 

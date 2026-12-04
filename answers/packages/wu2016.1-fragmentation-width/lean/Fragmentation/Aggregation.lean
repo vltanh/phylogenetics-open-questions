@@ -95,6 +95,7 @@ theorem fineStep_lift (f : Counts → ℝ) (F : Forest) :
             (t.hist : ℝ) * fineStep (lift (fun r => f (t.size :: r))) F := by
         simp only [lift, weight_cons, counts_cons, fineStep]
         simp only [mul_assoc, sumR_mul_left]
+        rfl
       simp only [fineStep, nextForest, sumR_append, sumR_map]
       change sumR t.next (fun u => (u.hist : ℝ) * weight F * f (u.size :: counts F)) +
         sumR (nextForest F) (fun H => lift f (t :: H)) = _
@@ -132,7 +133,7 @@ theorem history_weight_unique (w : Shape → ℝ) (hbase : w .tip = 1)
   have aux : ∀ n : ℕ, ∀ u : Shape, u.rank = n → w u = (u.hist : ℝ) := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
         intro u hu
         by_cases ht : u = .tip
         · subst u

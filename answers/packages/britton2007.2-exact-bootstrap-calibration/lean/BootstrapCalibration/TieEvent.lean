@@ -15,7 +15,6 @@ theorem bootstrap_binary_formula (p q : ℝ) (n i j k : ℕ) :
     rw [ih,ih]
     have hsplit := Finset.sum_choose_succ_mul
       (fun a b => p^a*q^b*vote0 (i+a) (j+b) k) n
-    dsimp only at hsplit
     rw [show n+1+1=n+2 by omega,hsplit]
     rw [Finset.mul_sum,Finset.mul_sum,add_comm]
     congr 1
@@ -77,11 +76,12 @@ theorem binary_failure_bounds {p : ℝ} (hp : 0 ≤ p) (hp1 : p ≤ 1) (n : ℕ)
   · apply sum_nonneg
     intro j hj
     exact mul_nonneg (hw j) (by linarith [(vote_bounds j (n-j) 0).2])
-  · rw [← binomial_normalized n p]
-    apply sum_le_sum
-    intro j hj
-    have hv := (vote_bounds j (n-j) 0).1
-    nlinarith [hw j]
+  · calc
+      _ ≤ ∑ j ∈ range (n+1), binomialWeight n j p := by
+        apply sum_le_sum
+        intro j _
+        exact mul_le_of_le_one_right (hw j) (sub_le_self 1 (vote_bounds j (n-j) 0).1)
+      _ = 1 := binomial_normalized n p
 
 theorem central_binomial_lower (n : ℕ) :
     (2:ℝ)^(2*n) ≤ (2*n+1:ℕ) * ((2*n).choose n : ℝ) := by
@@ -111,7 +111,7 @@ theorem tie_event_lower {m : ℕ} (hm : 0 < m) :
   have hpos : 0 < 3*m := by omega
   have hvote : vote0 (3*m) (3*m) 0 = 1/2 := by
     have hz : 0 ≠ 3*m := ne_of_lt hpos
-    simp [vote0,hz]
+    norm_num [vote0,hz]
   change _ ≤ ∑ j ∈ range (6*m+1), _
   rw [hn,hvote] at he
   have hid : binomialWeight (6*m) (3*m) (2/3) * (1-1/2) =
@@ -128,7 +128,8 @@ theorem tie_event_lower {m : ℕ} (hm : 0 < m) :
       _ = (1/2:ℝ)*((6*m).choose (3*m):ℝ)*(2/9:ℝ)^(3*m) := by
         rw [← mul_pow]
         norm_num
-  simpa [hid] using he
+  rw [hid] at he
+  exact he
 
 theorem tie_polynomial_lower {m : ℕ} (hm : 0 < m) :
     (8/9:ℝ)^(3*m) / (2*(6*m+1:ℕ)) ≤ binaryFailure (6*m) (2/3) := by

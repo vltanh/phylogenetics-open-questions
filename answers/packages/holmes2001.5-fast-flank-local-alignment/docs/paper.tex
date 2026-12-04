@@ -1,0 +1,133 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\TV}{d_{\mathrm{TV}}}
+\newcommand{\Geom}{\mathrm{Geom}_0}
+\title{Fast evolutionary flanks for local TKF91 alignment}
+\author{Formal Phylogenetics project\\Research draft}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A binary phylogenetic tree evolves three ordered TKF91 zones, with a slow core and two fast flanks. The boundaries are latent. Three copies of a leaf-emitting hidden Markov model compute the raw likelihood and boundary posteriors in a single prefix lattice. We bound the error of replacing the full fast flank words by independent stationary backgrounds, and use a joint length generating function to give a matching mixing scale as the flank lengths grow. In a concrete regime with diverging flank means and a shorter slowly evolving core, unsegmented leaf words still distinguish shared ancestry from independent background.
+\end{abstract}
+
+\section{Regional model}
+
+Holmes and Bruno propose on p.~818 to place a slow, alignable zone between two very fast zones \cite{holmes}. They refer to Thorne et al.'s regional fragment model. In that model the fast and slow fragments differ in substitution rates and share the fragment-size distribution. The authors suggest faster regional insertions and deletions as a separate improvement \cite[pp.~5--6 and Appendix]{thorne92}. E2pair later places independently generated background flanks around an evolutionary core \cite[Figs.~11--13]{rivas}. Sammut and Huttley connect fast and slow pair-HMMs at alignment positions cite[Figs.~1--5]{sammut}. GeoPIP uses Poisson-transmitted segments with separate insertion and deletion regimes cite[Methods]{zhai}. The three-zone model here uses a fixed order and the TKF91 link process on every edge. We give its finite-time likelihood and quantify when the flank approximation holds.
+
+Let a fixed rooted binary tree have \(k\ge2\) leaves, finite edge times \(t_e>0\), and a finite alphabet \(\mathcal A\). In each of three zones \(L,C,R\), run TKF91 with birth and death rates \(0<\lambda_j<\mu_j\) and a reversible substitution generator with stationary distribution \(\pi_j\). The root zone words are independent at equilibrium, and the branches are independent conditional on their inputs. A zone has marked boundaries and its own immortal link, even when it is empty. All births on a zone's links stay inside that zone. Region marks are inherited, and the observed leaf word is the concatenation \(W_i=W_{i,L}W_{i,C}W_{i,R}\) with its boundaries hidden. TKF91 equilibrium and the mortality formulas used below follow from the original link probabilities \cite[Eqs.~(3)--(4) and (9)--(10)]{thorne91}. The model allows distinct baseline rates by zone and multiplies all event rates in flank \(j\) by \(c_j>0\) without changing its equilibrium distribution. This is equivalent to using flank edge times \(c_jt_e\).
+
+\section{Likelihood and local boundaries}
+
+Let \(P_j\) denote the raw leaf word law for zone \(j\). For each leaf let \(m_i=|W_i|\), and use \(W_i[a:b]\) for the half-open subword from \(a\) to \(b\). All vector inequalities here are coordinatewise.
+
+\begin{theorem}[Likelihood and boundaries]\label{thm:dp}
+The raw likelihood and joint boundary weights are
+\begin{equation}\label{eq:dp}
+ P(W)=\sum_{0\le a\le b\le m}
+ P_L(W[0:a])P_C(W[a:b])P_R(W[b:m]).
+\end{equation}
+A leaf-emitting HMM formed from the three TKF91 HMMs in succession computes \(P(W)\) and the posterior probability of each entry or exit prefix vector for the core, for \(P(W)>0\). For fixed tree, alphabet, and parameters the cost is \(O(\prod_i(m_i+1))\) arithmetic operations and space.
+\end{theorem}
+
+\begin{proof}
+Conditional on the splits \(a,b\), the three subvectors of zone words are prescribed. Distinct split pairs correspond to disjoint events on zone words. This gives \eqref{eq:dp} by independence.
+
+Use the finite leaf-emitting HMM of Hein, Jensen and Pedersen for each zone \cite[Eqs.~(15)--(22)]{hein}. It emits zero or one residue per leaf per step and higher internal insertion multiplicities are already encoded in its state transitions. Link the end of each of the first two machines to the start of the next by a deterministic silent transition. The weight of every complete path is the product of its zone path weights. A prefix vector at a connector gives the relevant split. The two connectors occur exactly once, including when both occur at the same vector.
+
+At each lattice cell all strictly advancing successors have been evaluated in backward order, and the remaining internal silent transitions have a fixed-size transient matrix. The block order of the connectors preserves transience. A fixed inverse sums any sequence of silent transitions. The forward calculation has the same property. A forward weight at a connector times the backward weight after it gives the joint probability of the observed words and that connector's index. Dividing by \(P(W)\) gives its marginal posterior. There are \(\prod_i(m_i+1)\) cells and a fixed number of states and transitions per cell. Formula \eqref{eq:dp} specifies joint boundary weights, whereas the stated cost includes the two marginal tables.
+\end{proof}
+
+The posterior on core alignments follows from ordinary stochastic traceback in this HMM. The flanks can be left unreported while retaining the slow-zone homology. This operation performs local alignment with a normalized global observation probability.
+
+\section{When fast flanks are independent}
+
+For a single stationary zone, suppress its subscript. Put \(\rho=\lambda/\mu\in(0,1)\), \(\gamma=\mu-\lambda\), \(z_s=e^{-\gamma s}\), and \(d_s=(1-z_s)/(1-\rho z_s)\). An initial mortal link has no descendant at time \(s\) with probability \(d_s\). Its descendant word is a contiguous block that evolves independently of all other initial-link blocks. The immortal link contributes a separate block from its births. These are the TKF91 finite-edge link probabilities, with both surviving and replacement descendants of an initial mortal link included \cite[Eqs.~(9)--(10)]{thorne91}. The stationary length \(N\) has law \(\Geom(\rho)\) with mass \((1-\rho)\rho^n\), and its letters conditional on length are independent with law \(\pi\).
+
+Write \(\mathcal P\) for the full three-zone leaf-word law before concatenation, and \(\mathcal P_{\rm loc}\) for the law obtained by replacing each flank at every leaf by an independent draw from its stationary word law while leaving the core law unchanged. Let \(e_i\) be the pendant edge to leaf \(i\), and let \(z_{ji}=\exp[-(\mu_j-\lambda_j)c_j t_{e_i}]\) for \(j=L,R\).
+
+\begin{theorem}[Independence bound]\label{thm:upper}
+The two laws satisfy
+\begin{equation}\label{eq:upper}
+ \TV(\mathcal P,\mathcal P_{\rm loc})
+ \le \sum_{j=L,R}\sum_{i=1}^k
+       \{1-(1-\rho_j z_{ji})^2\}
+ \le 2\sum_{j=L,R}\sum_{i=1}^k \rho_j z_{ji}.
+\end{equation}
+The same bound applies after concatenation, even if the split indices are included. In the evolutionary model, the probability that some flank letter descends along a pendant edge from a mortal link at the parent is at most \(\sum_{j=L,R}\sum_i\rho_j z_{ji}\), where descent here includes all replacement descendants.
+\end{theorem}
+
+\begin{proof}
+For a pendant edge with parent word \(x\), couple its evolutionary output to a fresh stationary word \(y\) also evolved for time \(s\). Generate the shared immortal block independently of both starting words and of all mortal-block histories. Generate the mortal descendant words independently for the initial links in each process. The outputs coincide if all mortal blocks in both processes are empty. The parent length \(N\) and the fresh starting length \(M\) are independent stationary lengths. For one word the probability of this empty-mortal event is
+\[
+ \mathbb E[d_s^N]=\frac{1-\rho}{1-\rho d_s}=1-\rho z_s.
+\]
+Thus failure of this sufficient agreement event has probability \(1-(1-\rho z_s)^2\). Fresh words and shared immortal blocks are independent across pendant edges and across flank zones, and independent of the internal-node data and the core. Each fresh output is stationary. The resulting joint coupling gives the first inequality by a union bound, and \(1-(1-x)^2\le2x\) gives the second. Applying concatenation and reading split lengths are deterministic functions. The last assertion is the one-word version of the same union bound.
+\end{proof}
+
+The fresh background in a flank has geometric length and iid letters. For a pair of leaves with matching parameters this is the same flank construction as the one-core local E2pair architecture. E2pair has additional options, including multiple cores. Mitrophanov and Borodovsky established the exponent \(\mu-\lambda\) for convergence of the one-sequence length process in a weighted norm \cite[Theorems 3--4]{mitro}. The bound above concerns entire words and their joint stationary dependence across leaves.
+
+\begin{lemma}[Two stationary lengths]\label{lem:pgf}
+For a pair of leaves at total evolutionary path time \(s\) in one zone, let \(N_1,N_2\) be their lengths. For \(0\le u,v\le1\),
+\begin{equation}\label{eq:pgf}
+ \mathbb E[u^{N_1}v^{N_2}]
+ =\frac{(1-\rho)^2}{(1-\rho u)(1-\rho v)-\rho z_s(1-u)(1-v)}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The length process is reversible with rates \(\lambda(n+1)\) upward and \(\mu n\) downward, since \(\rho=\lambda/\mu\). Under a stationary root, detailed balance at the most recent common ancestor and the semigroup property give the same two-length law as first drawing a stationary \(N_1\) and then evolving for time \(s\) to \(N_2\). Specifically, if the two ancestor-to-leaf times are \(s_1,s_2\) and the length kernel is \(K\), sum \(\sum_n q(n)K_{s_1}(n,i)K_{s_2}(n,j)=q(i)K_{s_1+s_2}(i,j)\), where \(q\) is the stationary mass.
+Put \(B=\rho d_s\). The conditional probability generating function of the contribution from the immortal link is \(h(v)=(1-B)/(1-Bv)\). For a mortal link it is \(g(v)=d_s+(1-d_s)vh(v)\), since the positive block sizes have geometric tail \(B\). Consequently the joint generating function is \((1-\rho)h(v)/(1-\rho u g(v))\). Substituting \(d_s\) and simplifying yields \eqref{eq:pgf}.
+\end{proof}
+
+\begin{theorem}[The long-flank scale]\label{thm:lower}
+For two leaves at unscaled path time \(D>0\) in a flank accelerated by \(c\), let \(z=\exp[-D c(\mu-\lambda)]\). The total variation distance from independent stationary flank words at those leaves is at least
+\begin{equation}\label{eq:lower}
+ \frac{\rho z}{(1+\rho)^2((1+\rho)^2-\rho z)}.
+\end{equation}
+In a family with \(\mu=1\) and with the mean flank length \(n\) tending to infinity, so \(\rho=n/(n+1)\), the stationary flank law on a fixed tree with positive pendant times converges in total variation to the product of its one-leaf laws if and only if \(c/(n+1)\) tends to infinity. For any fixed error tolerance, a sufficiently large constant times \(n+1\) suffices.
+\end{theorem}
+
+\begin{proof}
+At \(u=v=\rho\), \eqref{eq:pgf} is \(1/((1+\rho)^2-\rho z)\). For independent lengths the corresponding expectation is \(1/(1+\rho)^2\). The difference gives \eqref{eq:lower}, using the \([0,1]\)-valued function \(\rho^{N_1+N_2}\) and projecting the word law to lengths. If \(c/(n+1)\) fails to tend to infinity, it is bounded on a subsequence. The lower bound there stays bounded away from zero. Conversely, \(\gamma=1/(n+1)\), and the one-zone version of \eqref{eq:upper} tends to zero when \(c/(n+1)\) tends to infinity. For tolerance \(\epsilon\in(0,1)\), a sufficient value is \(c=(n+1)\log(2k/\epsilon)/\min_i t_{e_i}\).
+\end{proof}
+
+If only the substitution rates increase, the length kernel is unchanged and \eqref{eq:lower} stays positive even for fixed \(\rho>0\). For the full word law an independent background approximation thus requires suitable indel rates as well. Fan, Legried and Roch study a different limitation of lengths, the lack of consistent discrimination between two distinct finite evolutionary distances in a long-sequence regime \cite[Theorem 1 and Section 3]{fan}.
+
+\section{A detectable core under growing flanks}
+
+The random boundaries need not be given to a likelihood procedure. A question about the raw words is whether a short core can still create evidence as the flanks grow arbitrarily long. Here is one regime with an explicit distinguisher.
+
+\begin{theorem}[Observable separation]\label{thm:separate}
+Fix the tree with positive pendant times, a stationary letter law \(\pi\) giving positive mass to at least two letters, and a finite reversible substitution generator \(Q\) with stationary law \(\pi\). Take both flanks to have mean \(n\), baseline \(\mu=1\), and acceleration \(c_n=(n+1)\log\log n\) for integers \(n\ge3\). Take the core to have mean \(M_n=(\log n)^2\), baseline \(\mu=1\), and rate multiplier \(s_n=M_n^{-2}\). Put \(\kappa=\sum_a\pi(a)^2\) and \(h_n=\lceil3\log n/(-\log\kappa)\rceil\). On any two fixed leaves, consider the event that their unsegmented words share an exact substring of length \(h_n\). Its probability under the model tends to one. Under independent words with the same one-leaf marginal laws it tends to zero. The joint distribution of the two fast flank vectors tends to the product of their stationary word laws in total variation.
+\end{theorem}
+
+\begin{proof}
+Theorem~\ref{thm:lower} gives the flank assertion for each side, and the zones are independent. Both the core and flank birth rates are chosen from their means via \(\lambda=M/(1+M)\) when the baseline death rate is one.
+
+The probability that a stationary core length is below \(h_n\) is \(1-(M_n/(1+M_n))^{h_n}\le h_n/(1+M_n)\). The total departure rate of the core process at a word of length \(N\) is at most \(s_n[(2+q_*)N+1]\), with \(q_*=\max_a(-Q_{aa})\). If the sum of unscaled tree edge times is \(T_\Sigma\), the expected number of events on the core tree is at most \(T_\Sigma s_n[(2+q_*)M_n+1]\) by stationarity at all edge positions. The probability of any core event is at most that expectation. When the length is at least \(h_n\) and no event occurs, both leaves contain the same core word, hence share a substring of that length. The two failure bounds tend to zero.
+
+Under the independent null, conditional on the leaf lengths, the letters in each concatenated word are iid with law \(\pi\), because all zones share \(\pi\). For a given start in each word, the two substrings agree with probability \(\kappa^{h_n}\). A union bound over all pairs of starts, averaged over the independent marginal word lengths, gives a probability at most \((2n+M_n)^2\kappa^{h_n}\). This tends to zero since \(\kappa^{h_n}\le n^{-3}\).
+\end{proof}
+
+The example uses a particular separation of time scales and supplies no empirical parameter estimates. It gives an explicit local signal when long flank words can be treated as independent with vanishing error. The exact recursion remains available at finite rates and integrates rather than prescribes the region boundaries.
+
+\section*{Credits}
+The Formal Phylogenetics project directed the question audit and draft. OpenAI Codex assisted with the mathematics, primary-source comparison, exact arithmetic checks and draft Lean statements. The cited model and recursion are attributed to their original authors.
+
+\begin{thebibliography}{9}
+\bibitem{holmes} I. Holmes and W. J. Bruno. Evolutionary HMMs: a Bayesian approach to multiple alignment. Bioinformatics 17 (2001), 803--820. \url{https://doi.org/10.1093/bioinformatics/17.9.803}
+\bibitem{thorne91} J. L. Thorne, H. Kishino and J. Felsenstein. An evolutionary model for maximum likelihood alignment of DNA sequences. J. Mol. Evol. 33 (1991), 114--124. \url{https://doi.org/10.1007/BF02193625}
+\bibitem{thorne92} J. L. Thorne, H. Kishino and J. Felsenstein. Inching toward reality: an improved likelihood model of sequence evolution. J. Mol. Evol. 34 (1992), 3--16. \url{https://doi.org/10.1007/BF00163848}
+\bibitem{hein} J. Hein, J. L. Jensen and C. N. S. Pedersen. Recursions for statistical multiple alignment. Proc. Natl. Acad. Sci. USA 100 (2003), 14960--14965. \url{https://doi.org/10.1073/pnas.2036252100}
+\bibitem{rivas} E. Rivas and S. R. Eddy. Parameterizing sequence alignment with an explicit evolutionary model. BMC Bioinformatics 16 (2015), 406. \url{https://doi.org/10.1186/s12859-015-0832-5}
+\bibitem{sammut} R. Sammut and G. Huttley. Regional context in the alignment of biological sequence pairs. J. Mol. Evol. 72 (2011), 147--159. \url{https://doi.org/10.1007/s00239-010-9409-0}
+\bibitem{zhai} Y. Zhai and A. Bouchard-Côté. A Poissonian model of indel rate variation for phylogenetic tree inference. Syst. Biol. 66 (2017), 698--714. \url{https://doi.org/10.1093/sysbio/syx033}
+\bibitem{mitro} A. Y. Mitrophanov and M. Borodovsky. Convergence rate estimation for the TKF91 model of biological sequence length evolution. Math. Biosci. 209 (2007), 470--485. \url{https://doi.org/10.1016/j.mbs.2007.02.011}
+\bibitem{fan} W.-T. L. Fan, B. Legried and S. Roch. Impossibility of consistent distance estimation from sequence lengths under the TKF91 model. Bull. Math. Biol. 82 (2020), 123. \url{https://doi.org/10.1007/s11538-020-00801-3}
+\end{thebibliography}
+\end{document}

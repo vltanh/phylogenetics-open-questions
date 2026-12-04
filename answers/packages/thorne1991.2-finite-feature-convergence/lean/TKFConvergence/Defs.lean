@@ -50,7 +50,7 @@ def Block.atom : Block → Fin 8
   | .replaced _ _ _ => 5
 
 structure History where
-  prefix : List Letter
+  «prefix» : List Letter
   blocks : List Block
   deriving DecidableEq
 

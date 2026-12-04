@@ -1,13 +1,13 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+# yaml-language-server: $schema=../../../checks/schema/formalization-v0.4.schema.json
 version: v0.4
 project:
   name: The exact reach of homogeneous binary edge subdivision
-  description: 'Source-reviewed, uncompiled Lean proof draft giving the exact uniform closure of families
-    of positive integer powers of one binary stochastic matrix. The criterion has a common stationary
-    parameter and three cases: nonnegative determinants, symmetric stationary law with arbitrary admissible
-    determinants, or zero and exact powers of one admissible negative eigenvalue. It includes constructive
-    geometric/parity approximation, literal hidden path sums, a whole-tree total-variation error budget,
-    positive-parent fully observed distribution necessity, and a positive commuting three-vertex obstruction.'
+  description: 'Lean formalization of the exact uniform closure of families of positive integer powers of one
+    binary stochastic matrix. The criterion has a common stationary parameter and three cases: nonnegative
+    determinants, symmetric stationary law with arbitrary admissible determinants, or zero and exact powers
+    of one admissible negative eigenvalue. It includes constructive geometric/parity approximation, literal
+    hidden path sums, a whole-tree total-variation error budget, positive-parent fully observed distribution
+    necessity, and a positive commuting three-vertex obstruction.'
   authors:
   - The-Anh Vu-Le
   responsible_maintainers:
@@ -26,13 +26,11 @@ sources:
 - title: The exact reach of homogeneous binary edge subdivision
   authors:
   - The-Anh Vu-Le
-  id: docs/paper.pdf
   type: original-proof
-  location: Theorem 1.1, Lemmas 2.1–2.3, Corollary 4.1, Proposition 4.2, and Section 5 of the accompanying
-    manuscript
+  location: ../../../docs/paper.pdf
   relationship: formalizes
-  note: AI-assisted research draft. All main mathematical claims and the model/distribution bridges have
-    matching source-reviewed, uncompiled proof scripts. No kernel or human peer-review claim is made.
+  note: The formalization covers Theorem 1.1, Lemmas 2.1–2.3, Corollary 4.1, Proposition 4.2 and the finite
+    distribution arguments in Section 5.
   license: Apache-2.0
   author_endorsement: n/a
 - title: Toric ideals of homogeneous phylogenetic models
@@ -42,10 +40,10 @@ sources:
   type: article
   location: ISSAC 2004, 149–154, Section 1; author PDF https://www.nickeriksson.com/pdf/phylogenetic-paper.pdf
   relationship: background
-  note: Proposes approximation of the general Markov model by homogeneous edge subdivision. The source
-    does not fix the approximation mode and relaxes row sums for algebraic calculations. This project
-    explicitly solves the stochastic interpretation with newly inserted vertices marginalized and original
-    root law fixed. It does not claim a classification for arbitrary real unnormalized weights.
+  note: Proposes approximation of the general Markov model by homogeneous edge subdivision. The source does
+    not fix the approximation mode and relaxes row sums for algebraic calculations. This project explicitly
+    solves the stochastic interpretation with newly inserted vertices marginalized and original root law fixed.
+    It does not claim a classification for arbitrary real unnormalized weights.
   author_endorsement: not-contacted
 - title: Embedding of Markov matrices for d ≤ 4
   authors:
@@ -56,8 +54,8 @@ sources:
   location: Journal of Mathematical Biology 89 (2024), article 23, Theorem 2.4
   relationship: background
   note: Credits Kendall for the classical single-binary-matrix embeddability criterion. The positive semigroup
-    ingredient is prior work; the claimed contribution is the simultaneous discrete-power closure and
-    its precise tree-distribution consequence.
+    ingredient is prior work; the claimed contribution is the simultaneous discrete-power closure and its precise
+    tree-distribution consequence.
   author_endorsement: not-contacted
 related_formalizations: []
 automation:
@@ -70,20 +68,13 @@ automation:
       bridges, manuscript, Lean draft, rational computations, and package. A coordinating agent independently
       derived the classification, reviewed all core source and mathematical scope, checked relevant pinned
       Mathlib APIs, refreshed prior-work searches, and visually reviewed the PDF.
-    prompting_notes: Continue on an untouched theoretical algebraic phylogenetics question; prioritize
-      a complete useful result, explicit author-intended scope, matched manuscript and uncompiled Lean
-      proof, and an independent Palomar package.
-  notes: The user directed the work. AI agents wrote and source-reviewed the mathematical proof and artifacts.
-    No human line-by-line review, Lean compilation, axiom-audit execution, Comparator/NanoDa run, or Palomar
-    submission is claimed. Costs were not tracked.
+    prompting_notes: Continue on an untouched theoretical algebraic phylogenetics question; prioritize a complete
+      useful result, explicit author-intended scope, matched manuscript and uncompiled Lean proof, and an independent
+      Palomar package.
+  notes: Lean, NanoDa and verified Con-Ron accepted all 18 original targets.
 status:
-  scope: Proof-draft-uncompiled. Exact uniform approximation for arbitrary indexed binary stochastic matrix
-    families; explicit constructive grids; literal subdivision path sums; finite-tree total variation
-    and marginal contraction; full observed distribution iff criterion under positive parent-state masses;
-    a positive commuting observed-star obstruction. Leaf-only necessity, zero-parent joint-law boundary,
-    and arbitrary real unnormalized weights are outside the theorem. The exploratory rational recognition
-    procedure in the research log is excluded from all claimed results. Zero admission counts are source
-    scans, not elaboration or axiom-audit results.
+  scope: Binary stochastic transition families, literal hidden subdivisions on finite rooted trees, and necessity
+    for fully observed original vertices under positive parent marginals.
   sorry_count: 0
   sorry_in_definitions: 0
   main_results:
@@ -177,120 +168,114 @@ status:
     sorry_count: 0
     comparator_config: palomar/SubdivisionClosure/comparator.json
     literature_dependencies: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 fidelity:
-  divergences: The original open-ended proposal is specialized explicitly to stochastic transitions with
-    hidden new subdivision vertices and a fixed original root law. Within that formulation the matrix
-    criterion is necessary and sufficient, including every stochastic boundary case, and even applies
-    to arbitrary uniformly approximated index families. The fully observed distribution necessity has
-    the stated positive-parent-marginal hypothesis. Definitions retain literal matrices, integer powers,
-    hidden-label path sums, full tree histories, and finite probability sums. Every main paper claim is
-    proved by the same argument in the source draft; successful elaboration remains unexecuted.
+  divergences: The result specializes Eriksson’s proposal to binary stochastic transitions, hidden new subdivision
+    vertices and a fixed root law. The necessity statement for joint laws assumes positive parent-state marginals.
 review:
-  status: agent-reviewed; proof-draft-uncompiled
+  status: source reviewed and kernel verified
   reviewers:
   - OpenAI ChatGPT/Codex research agent
   - OpenAI ChatGPT/Codex coordinating agent
-  notes: Independent review checked the compact shared-base subsequence, bounded nonzero exponents, negative/symmetric
-    boundary, constructive grids, all original-model assumptions, path summation, total-variation bound,
-    conditional recovery, and positive commuting star. All seven PDF pages were visually checked. Rational
-    computation passed 225 matrix-power/normal-form, 600 literal hidden-path, 56 constructive-coordinate,
-    84 tree/marginal-TV, and 1,344 conditional checks. Package validation checks exact target headers,
-    shared definitions, source admissions, metadata schema, pins, manifest name, and archive hashes. No
-    executed used-axiom list is asserted; comparator permitted axioms are only policy.
+  notes: Lean, NanoDa and verified Con-Ron accepted all 18 original targets. Independent rational probability
+    checks passed.
 alignment:
   namespace: SubdivisionClosureChallenge
-  status: proof-draft-uncompiled
+  status: kernel verified
   statements:
   - source: Lemma 2.1
     lean: SubdivisionClosureChallenge.stochastic_spectral
     module: SubdivisionClosure.Solution
     library_module: SubdivisionClosure.Kernels
-    status: proof-draft-uncompiled
+    status: proved
   - source: Lemma 2.1; Corollary 4.1
     lean: SubdivisionClosureChallenge.stationary_iff_spectral
     module: SubdivisionClosure.Solution
     library_module: SubdivisionClosure.Kernels
-    status: proof-draft-uncompiled
+    status: proved
   - source: Lemma 2.1
     lean: SubdivisionClosureChallenge.spectral_power
     module: SubdivisionClosure.Solution
     library_module: SubdivisionClosure.Kernels
-    status: proof-draft-uncompiled
+    status: proved
   - source: Lemma 2.1; model definition
     lean: SubdivisionClosureChallenge.matrix_power
     module: SubdivisionClosure.Solution
     library_module: SubdivisionClosure.Kernels
-    status: proof-draft-uncompiled
+    status: proved
   - source: Lemma 2.2(a)
     lean: SubdivisionClosureChallenge.geometric_grid
     module: SubdivisionClosure.Solution
     library_module: SubdivisionClosure.Grids
-    status: proof-draft-uncompiled
+    status: proved
   - source: Lemma 2.2(b)
     lean: SubdivisionClosureChallenge.signed_grid
     module: SubdivisionClosure.Solution
     library_module: SubdivisionClosure.Grids
-    status: proof-draft-uncompiled
+    status: proved
   - source: Lemma 2.3
     lean: SubdivisionClosureChallenge.nonzero_power_limit
     module: SubdivisionClosure.Solution
     library_module: SubdivisionClosure.Limits
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 1.1
     lean: SubdivisionClosureChallenge.subdivision_approx_iff
     module: SubdivisionClosure.Solution
     library_module: SubdivisionClosure.Closure
-    status: proof-draft-uncompiled
+    status: proved
   - source: Corollary 4.1
     lean: SubdivisionClosureChallenge.nonnegative_approx_iff
     module: SubdivisionClosure.Solution
     library_module: SubdivisionClosure.Closure
-    status: proof-draft-uncompiled
+    status: proved
   - source: Proposition 4.2
     lean: SubdivisionClosureChallenge.commuting_obstruction
     module: SubdivisionClosure.Solution
     library_module: SubdivisionClosure.Closure
-    status: proof-draft-uncompiled
+    status: proved
   - source: Lemma 5.1
     lean: SubdivisionClosureChallenge.subdividedMarginal_eq_joint
     module: SubdivisionClosure.Solution
     library_module: SubdivisionClosure.Trees
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 5.2
     lean: SubdivisionClosureChallenge.joint_tv_le
     module: SubdivisionClosure.Solution
     library_module: SubdivisionClosure.Trees
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 5.2
     lean: SubdivisionClosureChallenge.marginal_tv_le
     module: SubdivisionClosure.Solution
     library_module: SubdivisionClosure.Trees
-    status: proof-draft-uncompiled
+    status: proved
   - source: Lemma 5.3
     lean: SubdivisionClosureChallenge.pairMass_formula
     module: SubdivisionClosure.Solution
     library_module: SubdivisionClosure.Observation
-    status: proof-draft-uncompiled
+    status: proved
   - source: Lemma 5.3
     lean: SubdivisionClosureChallenge.conditional_entry_error
     module: SubdivisionClosure.Solution
     library_module: SubdivisionClosure.Observation
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 5.4
     lean: SubdivisionClosureChallenge.nondegenerate_iff
     module: SubdivisionClosure.Solution
     library_module: SubdivisionClosure.Observation
-    status: proof-draft-uncompiled
+    status: proved
   - source: Theorem 5.4
     lean: SubdivisionClosureChallenge.distribution_approx_iff
     module: SubdivisionClosure.Solution
     library_module: SubdivisionClosure.Observation
-    status: proof-draft-uncompiled
+    status: proved
   - source: Corollary 5.5
     lean: SubdivisionClosureChallenge.star_obstruction
     module: SubdivisionClosure.Solution
     library_module: SubdivisionClosure.Observation
-    status: proof-draft-uncompiled
-  auxiliary_claims: Section 6 of docs/paper.pdf and README.md map every numbered main and auxiliary claim
-    to the substantive source.
+    status: proved
+  auxiliary_claims: Section 6 of docs/paper.pdf and README.md map every numbered main and auxiliary claim to
+    the substantive source.
 acknowledgements: Lean 4, Mathlib, and the reference repository layout fischer2025-perfect.3-fixing-taxon-extremum.

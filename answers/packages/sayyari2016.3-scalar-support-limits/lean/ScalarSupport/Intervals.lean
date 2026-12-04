@@ -106,13 +106,12 @@ theorem interval_posterior (s : Finset ι) (u : ℝ) (r l h x : ι → ℝ)
     rw [observed_prob_formula _ _ _ (interval_profile_sum _ _ _ _ _ (hsum i hi))]
     simp only [intervalProfile, Matrix.cons_val_zero]
     dsimp [b, c]
-    field_simp [hbase i hi]
-    ring
+    field_simp [hbase i hi] <;> ring
   have h1 : ∀ i ∈ s, observedProb u (intervalProfile r l h x i) 1 =
       b i * factor (a i) (x i) := by
     intro i hi
     rw [observed_prob_formula _ _ _ (interval_profile_sum _ _ _ _ _ (hsum i hi))]
-    simp only [intervalProfile, Matrix.cons_val_succ, Matrix.cons_val_zero]
+    change ((1 - u) + 3 * u * (l i + (h i - l i) * x i)) / 3 = _
     dsimp [b, a, factor]
     field_simp [hbase i hi]
     unfold baseline
@@ -121,7 +120,7 @@ theorem interval_posterior (s : Finset ι) (u : ℝ) (r l h x : ι → ℝ)
       b i * factor (a i) (1 - x i) := by
     intro i hi
     rw [observed_prob_formula _ _ _ (interval_profile_sum _ _ _ _ _ (hsum i hi))]
-    simp only [intervalProfile, Matrix.cons_val_succ, Matrix.cons_val_zero]
+    change ((1 - u) + 3 * u * (l i + (h i - l i) * (1 - x i))) / 3 = _
     dsimp [b, a, factor]
     field_simp [hbase i hi]
     unfold baseline
@@ -140,8 +139,7 @@ theorem interval_posterior (s : Finset ι) (u : ℝ) (r l h x : ι → ℝ)
     exact Finset.prod_congr rfl h2
   have hD : (∏ i ∈ s, b i) ≠ 0 := ne_of_gt (Finset.prod_pos (fun i hi =>
     div_pos (baseline_pos hu0 hu1 (hl i hi)) (by norm_num : (0 : ℝ) < 3)))
-  unfold localPosterior
-  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero, p0, p1, p2]
+  rw [localPosterior, Fin.sum_univ_three, p0, p1, p2, add_assoc]
   rw [← mul_add, ← mul_add, mul_div_mul_left _ _ hD]
   rfl
 

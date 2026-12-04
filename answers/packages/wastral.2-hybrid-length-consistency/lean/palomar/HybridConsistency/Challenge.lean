@@ -4,6 +4,8 @@ public import Mathlib
 
 @[expose] public section
 
+noncomputable section
+
 namespace HybridConsistency
 
 open scoped BigOperators

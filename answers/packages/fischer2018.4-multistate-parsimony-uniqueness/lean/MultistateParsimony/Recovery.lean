@@ -1,8 +1,10 @@
 import MultistateParsimony.Small
 
 namespace MultistateParsimony
+
+universe u v w
 open Finset
-variable {α : Type*} [Fintype α] [DecidableEq α]
+variable {α : Type u} [Fintype α] [DecidableEq α]
 
 /-- The interface uses the actual source-score-two filters and the literal
 singleton partition map. Its fiber bound is proved, not a model premise. -/
@@ -50,7 +52,7 @@ theorem canonical_interface_exists {S U : SplitSystem α} (s : LocalScores S U) 
 
 /-- Unified n≥5 representation theorem. The five-taxon premise is the literal
 finite certificate after relabelling; all other hypotheses are general. -/
-theorem multistate_unique_all {S U : SplitSystem α} {γ : Type*} [DecidableEq γ]
+theorem multistate_unique_all {S U : SplitSystem α} {γ : Type w} [DecidableEq γ]
     (p : ScoreInterface S U γ) (r : ℕ) (hr : 3 ≤ r)
     (hS : PairwiseCompatible S) (hn : 5 ≤ Fintype.card α)
     (hi : ∀ A ∈ missing S U, Internal A)
@@ -94,7 +96,7 @@ theorem multistate_recovery_local {S U : SplitSystem α}
 
 /-- A constant or source-score-one column, with any nonnegative real weight,
 cannot lower the competitor-source score difference. -/
-theorem low_score_additions_nonnegative {β : Type*} [DecidableEq β]
+theorem low_score_additions_nonnegative {β : Type v} [DecidableEq β]
     (L : Finset β) (weight : β → ℝ) (source target : β → ℕ)
     (hw : ∀ i ∈ L, 0 ≤ weight i)
     (hs : ∀ i ∈ L, source i ≤ 1)
@@ -114,7 +116,7 @@ theorem low_score_additions_nonnegative {β : Type*} [DecidableEq β]
 
 /-- Any positive integer score gap survives the stated weighted low-score
 additions. This is the exact abstract statement of the paper's Corollary 5.2. -/
-theorem positive_gap_with_additions {β : Type*} [DecidableEq β]
+theorem positive_gap_with_additions {β : Type v} [DecidableEq β]
     (D : ℤ) (hD : 0 < D)
     (L : Finset β) (weight : β → ℝ) (source target : β → ℕ)
     (hw : ∀ i ∈ L, 0 ≤ weight i)
@@ -127,7 +129,7 @@ theorem positive_gap_with_additions {β : Type*} [DecidableEq β]
 
 /-- The unified recovery theorem survives any weighted low-score additions.
 The assumptions on the added columns are exactly their elementary score facts. -/
-theorem multistate_unique_with_additions {S U : SplitSystem α} {γ β : Type*}
+theorem multistate_unique_with_additions {S U : SplitSystem α} {γ : Type w} {β : Type v}
     [DecidableEq γ] [DecidableEq β]
     (p : ScoreInterface S U γ) (r : ℕ) (hr : 3 ≤ r)
     (hS : PairwiseCompatible S) (hn : 5 ≤ Fintype.card α)

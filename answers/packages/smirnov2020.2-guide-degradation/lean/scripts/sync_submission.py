@@ -55,7 +55,7 @@ def generated():
               'definition_names':[], 'permitted_axioms':['propext','Quot.sound','Classical.choice'],
               'enable_nanoda':True}
     mapping = [{'source':s,'lean':'GuideDegradationChallenge.'+n,'library':'GuideDegradation.'+n,
-                'module':'GuideDegradation.'+m,'proof_status':'source-reviewed, uncompiled draft'}
+                'module':'GuideDegradation.'+m,'proof_status':'verified'}
                for m,n,args,s in TARGETS]
     return {'palomar/GuideDegradation/Challenge.lean':challenge,
             'palomar/GuideDegradation/Solution.lean':solution,

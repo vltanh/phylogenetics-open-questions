@@ -52,12 +52,12 @@ of all optimal trees and conjecture co-Pareto/sub-Pareto for triplet fit*.
 The tied example in PR19 settles a different, unstarred issue; this example
 forces the unsupported edge in every optimum.
 
-The quartet counterpart is **already published**: Lafond and Scornavacca
-(2017), Theorem 14 and Appendix B.2, give a unique quartet optimum rejecting
-a unanimous quartet. That also refutes starred quartet co-Pareto/sub-Pareto.
-The catalogue's .4/.7 entries should credit this result. Our quartet search
-was stopped after finding it; [parked notes](docs/parked-quartets.md) preserve
-the independently found witness without claiming a new quartet resolution.
+Lafond and Scornavacca (2017), Theorem 14 and Appendix B.2, give the
+quartet counterpart. Their profile has nine binary optima with score 180.
+All nine contain the split `acef|bdgh`. Its restriction is `ac|bd`, while all
+four inputs display `ab|cd`. The split survives in strict consensus, so the
+published example also refutes starred quartet co-Pareto/sub-Pareto.
+The [parked notes](docs/parked-quartets.md) preserve a separate witness.
 
 No earlier resolution of the specific starred rooted-triplet conjecture was
 located in the sources examined. That is a search outcome, not a guarantee

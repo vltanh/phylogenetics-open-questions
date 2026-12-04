@@ -1,8 +1,6 @@
 # Maximum-likelihood consistency above the root-N edge scale
 
-**Status: Partial** for catalogue question **`susko2011.3`**.
-
-The completed scope now includes **arbitrary fitted single-class Markov matrices** and a **full-pattern quartet-witness theorem for any fixed number of taxa**. The original 2011 article's full text remains unavailable, and rate mixtures are outside the determinant argument, so the package does not claim the complete catalogue question is settled.
+A partial answer to catalogue question `susko2011.3`. Susko's limiting theorem treats finite $\sqrt{N}t_N$, and his discussion asks about consistency when that product diverges. The bounds here establish the single-class Markov case. Across-site rate mixtures remain open.
 
 ## Strongest result
 
@@ -24,7 +22,7 @@ For a full pattern alphabet of size $K$, the same bound holds with $r^4-1$ repla
 
 Applying the standard quartet-marginal and CTMC identities gives the following consequence. On any fixed binary $m$-taxon tree under a fixed irreducible reversible rate matrix, assume positive true pendant lengths and bounded total tree length. If the minimum internal length $s_N$ tends to zero and $Ns_N^2\to\infty$, every global ML selection in a single-class Markov fitting family containing truth recovers the whole topology with probability tending to one. Several internal edges may shrink. The fitted rate matrix and frequencies need not be fixed.
 
-The ordinary tree-marginal facts and CTMC construction are explicit background interfaces; the Lean witness theorem states their exact projection consequences as hypotheses. It does not contain a new graph-theoretic or matrix-exponential formalization.
+The Lean witness theorem assumes the projection consequences of quartet restriction and the CTMC determinant identity. The manuscript uses those facts to prove the fixed-taxon application.
 
 ## Sharper symmetric-quartet result
 
@@ -36,24 +34,15 @@ $$
 
 Thus $y_N=e^{-t_N}$, $t_N\to0$, $Nt_N^2\to\infty$, and a uniformly positive true pendant product suffice. No uniform minimum pattern-probability floor is needed.
 
-## Verification and files
+## Lean
 
-**The Lean proof draft is source-reviewed and uncompiled.** Its implementation and Solution contain no proof holes or new axioms. No elaboration, kernel check, Comparator, NanoDa, or external Palomar submission is claimed.
-
-- [Paper PDF](docs/paper.pdf), [LaTeX source](docs/paper.tex), and [complete submission archive](submission.zip).
-- [Theorem correspondence](docs/theorem-map.md), [verification record](docs/verification.md), [literature and remaining scope](docs/literature.md), and [selection record](docs/selection.md).
-- `lean/ShrinkingEdge/`: finite likelihood/sampling proofs, symmetric model, general Markov model, determinant separation, and full-pattern witnesses.
-- `lean/palomar/ShrinkingEdge/`: independent Challenge definitions, matching Solution, strict comparator, and v0.4 metadata.
-- `checks/targets.json`: **53** matching targets.
-- `checks/verify.py` and `checks/verify_general.py`: independent exact rational checks.
+Lean, NanoDa and verified Con-Ron accepted all 53 original targets. The targets cover the finite likelihood and sampling arguments, the symmetric-quartet bounds, the general Markov determinant identities and full-pattern witnesses.
 
 ```sh
-python3 checks/verify.py
-python3 checks/verify_general.py
-python3 lean/scripts/sync_challenge.py
-python3 lean/scripts/check_sources.py
+cd lean
+lake build
 ```
 
-The sources credit Steel's classical determinant/logDet mechanism, Allman–Rhodes quartet recovery, and Steel–Székely's earlier likelihood bounds and Pearson moment. The new checks include arbitrary root laws, singular fitted matrices, nonuniform stationary frequencies, and actual five-leaf full-pattern marginals. They do not certify Lean elaboration. Dependencies remain pinned to Lean `v4.37.0-rc1` and Mathlib `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`.
+[Paper](docs/paper.pdf) · [LaTeX source](docs/paper.tex) · [Palomar metadata](lean/palomar/ShrinkingEdge/formalization.yaml) · [Standalone archive](submission.zip)
 
-Rate mixtures, growing taxon counts, numerical algorithms guaranteed to find global ML, exact local limits at $t_N\asymp N^{-1/2}$, and a sharp necessity theorem remain outside scope.
+The-Anh Vu-Le directed the work. OpenAI Codex contributed the mathematical arguments and Lean formalization. [Apache-2.0](LICENSE)

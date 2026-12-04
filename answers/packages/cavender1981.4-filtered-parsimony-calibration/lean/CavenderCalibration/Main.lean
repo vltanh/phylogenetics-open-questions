@@ -60,7 +60,7 @@ theorem selected_error_bound {n : ℕ} (E : Experiment n) (k : ℕ) :
 theorem allowed_counts (xs : List Pattern) (h : ∀ x ∈ xs, Allowed x) :
     count supportTrue xs = 0 ∧ count supportB xs = 0 ∧
       count wrongPattern xs = count supportA xs := by
-  induction xs generalizing h with
+  induction xs with
   | nil => simp [count]
   | cons x xs ih =>
     have hx := h x (by simp)
@@ -137,8 +137,11 @@ theorem repeated_error (n : ℕ) (hn : 0 < n) : repeatedError n n = 1 / 3 := by
       unfold repeatedError wrongRate
       apply Finset.sum_congr rfl
       intro x _
-      rw [hi]
-      cases h : wrongPattern x <;> simp [h]
+      by_cases hw : wrongPattern x = true
+      · simp [hw, (hi x).mpr hw]
+      · have hselected : ¬ selectedError (List.replicate n x) n :=
+          fun h => hw ((hi x).mp h)
+        simp [hw, hselected]
     _ = 1 / 3 := worst_rate
 
 end CavenderCalibration

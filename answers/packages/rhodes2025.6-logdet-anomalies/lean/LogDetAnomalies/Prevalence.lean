@@ -74,6 +74,47 @@ theorem network_uniform_interval (c : Clock) (r : Rates) {s eps alpha : ℝ}
   apply (network_anomaly_iff c r hs (by linarith) (by linarith) ha0 ha1.le).mpr
   linarith
 
+private def sharedGap (c : Clock) (s shared ancestral : ℝ) : ℝ :=
+  let O := rootTransform s ancestral c.root
+  stage s shared c.donor c.root O - O
+
+private theorem eq_sharedGap (c : Clock) (r : Rates) (s : ℝ) :
+    (coefficients c r s).C - (coefficients c r s).O = sharedGap c s r.shared r.ancestral :=
+  rfl
+
+private theorem sharedGap_bounds (c : Clock) {s shared ancestral : ℝ}
+    (hs : 0 < s) (hshared : 0 < shared) (hancestral : 0 < ancestral) :
+    0 < sharedGap c s shared ancestral ∧ sharedGap c s shared ancestral ≤ 1 := by
+  obtain ⟨hO0, hOb⟩ := root_bounds hs hancestral (age := c.root)
+  have hU : 0 < c.donor := (c.tau_pos.trans c.tau_hybrid).trans c.hybrid_donor
+  obtain ⟨hOC,hCb,_⟩ := stage_bounds hs hshared hU.le c.donor_root hO0.le hOb.le
+  have hexp : Real.exp (-s * c.donor) ≤ 1 := by
+    simpa using Real.exp_le_exp.mpr (show -s * c.donor ≤ 0 by nlinarith only [mul_pos hs hU])
+  dsimp only [sharedGap]
+  exact ⟨sub_pos.mpr hOC, (sub_le_self _ hO0.le).trans (hCb.trans hexp)⟩
+
+private theorem weightedGap_bounds {g alpha eps : ℝ} (hg0 : 0 < g) (hg1 : g ≤ 1)
+    (ha0 : 0 ≤ alpha) (ha1 : alpha < 1) (heps0 : 0 < eps) (heps1 : eps < 1 / 2) :
+    0 < (1 - alpha) * g * eps * (1 - eps) ∧ (1 - alpha) * g * eps * (1 - eps) ≤ 1 := by
+  have hepslt : eps < 1 := by linarith only [heps1]
+  have htop := mul_pos (sub_pos.mpr ha1) hg0
+  refine ⟨mul_pos (mul_pos htop heps0) (sub_pos.mpr hepslt), ?_⟩
+  calc
+    (1 - alpha) * g * eps * (1 - eps) ≤ (1 - alpha) * g * eps := by
+      simpa only [mul_one] using
+        mul_le_mul_of_nonneg_left (sub_le_self 1 heps0.le) (mul_pos htop heps0).le
+    _ ≤ (1 - alpha) * g := by
+      simpa only [mul_one] using mul_le_mul_of_nonneg_left hepslt.le htop.le
+    _ ≤ g := by
+      simpa only [one_mul] using mul_le_mul_of_nonneg_right (sub_le_self 1 ha0) hg0.le
+    _ ≤ 1 := hg1
+
+private theorem low_rate_budget (c : Clock) {low shared ancestral : ℝ}
+    (hl : 0 < low) (hs : 0 < shared) (ha : 0 < ancestral) :
+    branchBudget c (lowRates low shared ancestral hl hs ha) = low * totalLowDuration c := by
+  dsimp [branchBudget, lowRates, totalLowDuration]
+  ring
+
 /-- The bound is constructive at every fixed positive clock and fixed shared/root rates.
 Only the three rates on the stem and two parental edges are chosen small. -/
 theorem arbitrary_conditional_coverage (c : Clock) {s shared ancestral eps alpha : ℝ}
@@ -84,49 +125,30 @@ theorem arbitrary_conditional_coverage (c : Clock) {s shared ancestral eps alpha
       (∀ q : ℝ, eps ≤ q → q ≤ 1 - eps →
         populationLogDet (crossTransform (coefficients c r s) q) <
           populationLogDet (sisterTransform (coefficients c r s) q alpha)) := by
-  let r0 := lowRates 1 shared ancestral (by norm_num) hshared hancestral
-  let p0 := coefficients c r0 s
-  let gap : ℝ := p0.C - p0.O
-  obtain ⟨hO0,hOC,hCD,hON,hCb,hDb,hNb,hv0,hv1,hE0,hE1,hK⟩ :=
-    physical_coefficients c r0 hs
-  have hg0 : 0 < gap := sub_pos.mpr hOC
-  have hU : 0 < c.donor := (c.tau_pos.trans c.tau_hybrid).trans c.hybrid_donor
-  have hexp : Real.exp (-s * c.donor) < 1 := by
-    simpa using Real.exp_lt_exp.mpr (show -s * c.donor < 0 by nlinarith)
-  have hg1 : gap ≤ 1 := by dsimp [gap,p0]; linarith
+  let gap := sharedGap c s shared ancestral
   let G : ℝ := (1 - alpha) * gap * eps * (1 - eps)
-  have hG0 : 0 < G := by
-    dsimp [G]
-    apply mul_pos
-    · exact mul_pos (mul_pos (sub_pos.mpr ha1) hg0) heps0
-    · linarith
-  have hG1 : G ≤ 1 := by
-    have hepsle : eps ≤ 1 := by linarith
-    have ha : (1 - alpha) * gap ≤ gap := by
-      have hm := mul_le_mul_of_nonneg_right (show 1 - alpha ≤ 1 by linarith) hg0.le
-      simpa using hm
-    have hb := mul_le_mul_of_nonneg_left hepsle
-      (mul_nonneg (sub_nonneg.mpr ha1.le) hg0.le)
-    have hc := mul_le_mul_of_nonneg_left (show 1 - eps ≤ 1 by linarith)
-      (mul_nonneg (mul_nonneg (sub_nonneg.mpr ha1.le) hg0.le) heps0.le)
-    dsimp [G]
-    nlinarith
-  have hL : 0 < totalLowDuration c := by
-    dsimp [totalLowDuration]
-    linarith [c.tau_hybrid, c.hybrid_donor, c.donor_root]
+  obtain ⟨hg0,hg1⟩ := sharedGap_bounds c hs hshared hancestral
+  obtain ⟨hG0,hG1⟩ : 0 < G ∧ G ≤ 1 := weightedGap_bounds hg0 hg1 ha0 ha1 heps0 heps1
+  have hL : 0 < totalLowDuration c :=
+    add_pos (add_pos (sub_pos.mpr c.tau_hybrid)
+      (sub_pos.mpr (c.hybrid_donor.trans c.donor_root))) (sub_pos.mpr c.hybrid_donor)
   let low : ℝ := G / (4 * totalLowDuration c)
   have hlow : 0 < low := div_pos hG0 (mul_pos (by norm_num) hL)
   let r := lowRates low shared ancestral hlow hshared hancestral
-  have hg : (coefficients c r s).C - (coefficients c r s).O = gap := rfl
+  have hg : (coefficients c r s).C - (coefficients c r s).O = gap := eq_sharedGap c r s
   have hbudget : branchBudget c r = G / 4 := by
-    dsimp [branchBudget,r,lowRates,low,totalLowDuration]
-    field_simp [ne_of_gt hL]
-    <;> ring
-  refine ⟨r,rfl,rfl,rfl,rfl,?_⟩
-  apply network_uniform_interval c r hs heps0 heps1 ha0 ha1
-  · rw [hbudget]
-    linarith
-  · rw [hbudget,hg]
-    exact le_rfl
+    calc
+      branchBudget c r = low * totalLowDuration c := low_rate_budget c hlow hshared hancestral
+      _ = G / 4 := by
+        dsimp only [low]
+        field_simp [ne_of_gt hL]
+  have hhalf : branchBudget c r ≤ 1 / 2 := by
+    rw [hbudget]
+    linarith only [hG1]
+  have hsmall : branchBudget c r ≤
+      (1 - alpha) * ((coefficients c r s).C - (coefficients c r s).O) * eps * (1 - eps) / 4 := by
+    rw [hbudget, hg]
+  exact ⟨r, rfl, rfl, rfl, rfl,
+    network_uniform_interval c r hs heps0 heps1 ha0 ha1 hhalf hsmall⟩
 
 end LogDetAnomalies

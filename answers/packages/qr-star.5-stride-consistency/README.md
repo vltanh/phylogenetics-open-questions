@@ -32,9 +32,9 @@ The second moment bound holds despite dependence between species. A genuine isol
 
 ## Lean and Palomar status
 
-The pinned Lean project follows `fischer2025-perfect.3-fixing-taxon-extremum`, using Lean/Mathlib `v4.37.0-rc1`. Its sixteen targets have independent [Challenge](lean/palomar/StrideConsistency/Challenge.lean) and [Solution](lean/palomar/StrideConsistency/Solution.lean) interfaces, a Comparator configuration, official v0.4 metadata, and an axiom-audit script.
+The pinned Lean project uses Lean/Mathlib `v4.37.0-rc1`. Its sixteen targets have independent [Challenge](lean/palomar/StrideConsistency/Challenge.lean) and [Solution](lean/palomar/StrideConsistency/Solution.lean) interfaces, a Comparator configuration, and official v0.4 metadata.
 
-**These are source-reviewed, uncompiled proof drafts.** No Lean elaboration, kernel verification, Comparator, NanoDa run, or external Palomar submission is claimed. Canonical definitions and theorem headers are synchronized, and proof sources contain no admissions or custom axioms. The Challenge's sixteen holes are intentional.
+Lean, NanoDa and verified Con-Ron accepted all sixteen targets. The Solution uses only the standard Lean axioms. The Challenge contains sixteen intentionally unproved statements.
 
 The formal source includes the actual recursive lossless genealogy induction, local witness, exact edge-certificate equivalence, candidate-count and duration bounds, integrals for the loss budget, signed score gap, explicit radius, Chebyshev/union bounds, and a call to Mathlib's strong law for actual score differences. See [PROOF_MAP.md](PROOF_MAP.md).
 
@@ -58,21 +58,19 @@ Inspected upstream commit: `4bc570b3a1efffe96215eab185ef89b4271c375c`. No upstre
 
 Passed checks: 2,748 literal lossless histories, 52,112 support subsets, 33 isolated root-child witnesses, and 377 original-detector output comparisons. A positive-loss numerical example verifies that the explicit sufficient region is nonempty. These checks supplement the uniform proofs.
 
-Future compilation and submission checks, not executed in this draft:
+Build the Lean project with the pinned toolchain.
 
 ```sh
 cd lean
 lake exe cache get
 lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/StrideConsistency/comparator.json
 ```
 
-The submission package is [submission.zip](submission.zip); [PALOMAR.md](PALOMAR.md) records the exact contents and review boundary.
+The [standalone archive](submission.zip) contains the manuscript, reproducibility checks and Lean project.
 
 ## Prior work and scope
 
-The source question is QR-STAR §6 ([2023](https://doi.org/10.1089/cmb.2023.0185)); the detector and objective are from Emms–Kelly ([2017](https://doi.org/10.1093/molbev/msx259)). This package does not replace those algorithms. [RESEARCH.md](RESEARCH.md) records the selection, prior-work search and stopped extensions.
+The source question is QR-STAR §6 ([2023](https://doi.org/10.1089/cmb.2023.0185)); the detector and objective are from Emms–Kelly ([2017](https://doi.org/10.1093/molbev/msx259)).
 
 Full arbitrary-rate GDL consistency, GDL+ILS, uncertain input topology, gene-tree error, STRIDE posterior calibration and DISCO+QR remain open in this package. The structural and positive-loss statements are new research drafts awaiting specialist review.
 

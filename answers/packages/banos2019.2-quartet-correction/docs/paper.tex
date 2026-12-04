@@ -1,0 +1,101 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\title{Sharp error correction for level-one quartet calls}
+\author{A draft for the phylogenetics open-question catalogue\\The-Anh Vu-Le (research direction), with OpenAI Codex}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Ba\~nos asked how to reconstruct a level-one network when some of its induced quartet networks are inferred incorrectly. Suppose each quartet call gives a tree split or an unmarked circular order and that at most $t$ calls are wrong and at most $e$ are erased. We recover the reduced semidirected topology identified in Ba\~nos's noiseless theorem whenever $2t+e<n-3$ for $n$ taxa. The algorithm uses four calls on five taxa to predict a fifth, then takes a local majority and reconstructs the network. An exchange at a tree edge proves the bound is sharp in general. A fixed number of errors and erasures gives a running time linear in the dense quartet input.
+\end{abstract}
+
+\section{Model and previous work}
+
+Ba\~nos~\cite[\S10, p.~529]{banos} asks how to reconstruct a level-one network from noisy quartet calls. The preceding Theorem~4 recovers a specific reduced semidirected topology from exact quartet concordance-factor orders under the network multispecies coalescent and generic numerical parameters. It contracts 2- and 3-cycles and forgets the direction of hybrid edges in 4-cycles. It retains the locations of hybrid vertices in cycles of length at least five. We target that same reduced topology, on a label set $X$ of size $n\geq4$.
+
+We call the unrooted topology on a subset of leaves obtained by semidirected restriction its \emph{induced network}. We use the simple-trek convention of~\cite[Definition~2.1]{plus}: take the union of the simple up-down paths between the selected leaves and suppress degree-two vertices. In an induced network on four leaves, contract all 2- and 3-cycles and suppress degree-two vertices. The \emph{reduced quartet call} is either the one tree split, or the circular order of a 4-cycle up to reversal and rotation. The latter is equivalently encoded by the pairing of the two opposite pairs. Hybrids in the original network still affect whether the quartet has a cycle in the first place. In particular, four taxa in four different blocks around a cycle do not produce a 4-cycle if none represents its hybrid block. Ba\~nos's Theorem~3 and Lemmas~11--12 describe how these two parts of a call are inferred from concordance factors in the generic model.
+
+We consider the calls as inputs after that statistical step. A substitution changes one call at one four-taxon support. An erasure marks a call missing. We assume an upper bound on each count, without requiring randomness or independence in which calls were changed. SNaQ and methods such as BROOQS work with empirical concordance factors and fit reticulation signals there~\cite{snaq,brooqs}. NANUQ$^+$~\cite[Algorithms~1--3 and Theorem~4.5]{plus} uses a least-squares fit of a quartet distance after inferring a tree of blobs. Its consistency theorem uses increasingly accurate calls from independent gene trees. Squirrel~\cite[Results, Simulation study, Fig.~2 and Theorem~1]{squirrel} directly aggregates weighted triangle-free quarnets, with hybrid marks available on the input 4-cycles. Its simulation study altered the topologies of uniformly selected calls, including a 50\% perturbation setting, and reported mean quarnet agreement scores above $0.91$ even at that setting. Its theorem guarantees exact recovery when the calls are correct. Frohn et al.~\cite[Theorem~5]{frohn} recover a tree of blobs from correct quarnet-splits in $O(n^3)$ time. For trees, Willson~\cite[Theorem~2.1, Theorem~3.1 and Corollary~3.2]{willson} already uses five-taxon completions for error correction and gives the sharp quartet distance and substitution radius. Huber et al.~\cite[Theorems~2 and~4]{huber} give inference and recognition rules for compatible undirected quarnet systems. We extend the five-taxon correction method to the reduced semidirected calls, with mixed substitutions and erasures, and recover the network from the resulting profile.
+
+\section{A missing quartet on five taxa}
+
+For a cycle, its \emph{ports} are its vertices, with one cut-edge block incident to each. Restriction to a subset keeps the order of the represented ports if the hybrid port is represented and the cycle survives. It then suppresses unoccupied degree-two ports. If the hybrid block is unrepresented, the incident hybrid edges are absent from all retained simple treks. The surviving part of that cycle blob is a path, with the occupied ports ordered along the nonhybrid arc. This follows directly by keeping the paths from sampled blocks along both sides of a represented hybrid, or along the unique nonhybrid arc when it is absent. In particular, the necessary-and-sufficient quartet witness is one sampled taxon in each of four distinct ports including the hybrid port~\cite[Lemma~12]{banos}.
+
+The unnormalized induced quarnets compose under nested restrictions~\cite[Observation~1]{frohn}. Contracting small cycles on an intermediate five-taxon subnetwork preserves its final reduced quartet calls. For a 2- or 3-cycle there are at most three occupied ports, so the reduced connection on these ports is the same point, path, or three-way junction irrespective of whether restriction prunes its hybrid. Such a cycle cannot produce a 4-cycle. The same reasoning addresses forgetting the hybrid of a 4-cycle on the five-taxon subnetwork. If all four ports are represented in the quartet, its circular order is independent of which is hybrid. If fewer than four are represented, the reduced connection on those ports is again independent of this choice. Thus we can count the shape of the reduced five-taxon subnetwork, using its hybrid label on any cycle of length five.
+
+\begin{lemma}[Five-taxon completion]\label{lem:five}
+For any five leaves with clean reduced calls, the four calls containing a specified anchor unique\-ly determine the remaining call. The clean profiles consist of 15 trees, 30 unmarked 4-cycle profiles with a pendant cherry, and 60 marked 5-cycle profiles. In particular the one missing call can be computed by a fixed finite lookup.
+\end{lemma}
+\begin{proof}
+Write $I$ for the number of internal vertices of the reduced five-taxon network and $r$ for its number of cycles. Since it is binary and its cycles are disjoint, the degree sum and cyclomatic count give $I=5-2+2r$ and $4r\leq I$. Thus $r\leq1$. For $r=0$ we have an unrooted binary tree. For $r=1$, $I=5$. A cycle on all five internal vertices has five singleton blocks. A cycle on four internal vertices has exactly one remaining trivalent vertex. It must lie off the cycle and serves as the parent of two leaves at one port. Accordingly the four blocks are a cherry and three singletons. This lists every possibility. A five-leaf binary tree has two cherries and a central singleton, giving $5\cdot3=15$ shapes. A 4-cycle shape has $\binom52\cdot3=30$ choices of cherry and order. A 5-cycle has $4!/2=12$ circular orders and five choices of hybrid, giving 60 possibilities.
+
+For a tree no anchored call is cyclic. The four anchored splits are the rooted triples on the other four leaves, rooted at the neighbor of the anchor. They determine the rooted tree by its clusters: the cluster at the least common ancestor of a pair consists of that pair and all leaves that do not resolve as being outside the pair in their triple. Reattaching the anchor determines the omitted quartet.
+
+In a 4-cycle with a cherry, a quartet is cyclic exactly when it omits a cherry leaf. If the anchor is in the cherry, exactly one anchored call is cyclic, and its omitted leaf is the other cherry leaf. If the anchor is not in the cherry, exactly two anchored calls are cyclic, and their two omitted leaves identify the cherry. Any cyclic call gives the order of the four blocks. The omitted call follows.
+
+In a 5-cycle the only tree call is the quartet omitting the hybrid. Its split is the first two versus the last two leaves on the open nonhybrid path. If the anchor is hybrid, all four anchored calls are cyclic. Cutting the circle at the anchor makes the other four leaves a linear order up to reversal. For any triple of these leaves, the member opposite the anchor in the quartet is the middle member in that order. These betweenness data recover the order: an endpoint never appears in the middle, and relative order from that endpoint is determined by every triple containing it. If the anchor is not hybrid, three anchored calls are cyclic and the unique tree call specifies the omitted hybrid. Use the anchor and hybrid to cut the circle into two arcs. Each quartet containing both of these leaves and two other leaves says whether the latter two are on the same arc. If so, it orders them along that arc from anchor to hybrid. The same-arc relation and these orders recover the circle up to interchange of arcs, which is reversal. Thus the omitted call is determined in every case, and the number of cyclic anchored calls distinguishes the three shape classes.
+\end{proof}
+
+\section{Correction and a sharp bound}
+
+\begin{theorem}[Correction under substitutions and erasures]\label{thm:repair}
+Given the full table on $n\geq4$ taxa with at most $t$ substituted calls and at most $e$ erased calls, the clean table is recovered in $O((2t+e+1)n^4)$ time and $O(n^4)$ space whenever $2t+e<n-3$.
+\end{theorem}
+\begin{proof}
+For each target support $Q$ take its direct observation as one vote. Take any fixed $2t+e$ distinct anchors from outside $Q$, possible by the integer bound. For each such anchor $x$, use the four observed calls of $Q\cup\{x\}$ containing $x$. Abstain if any is erased or the four calls are not a lookup key of Lemma~\ref{lem:five}. Otherwise vote with the prediction on $Q$. The input supports used by different votes for this fixed target are disjoint. An anchor vote uses only calls with the unique outside taxon $x$, and none uses the direct vote's support $Q$.
+
+A vote with clean inputs is correct. At most $t$ votes can use a substitution. At most $e$ additional votes can use an erasure. Among the $2t+e+1$ votes, at least $t+1$ are correct and at most $t$ can favor any wrong call. Thus the plurality recovers the target and is unique. Repeating independently on each target uses constant time per local lookup and the stated time and space. These are RAM bounds for stored four-set addresses and constant-size labels.
+\end{proof}
+
+\begin{corollary}[Sharp distance and decoding limit]\label{cor:sharp}
+The minimum Hamming distance between distinct reduced-call profiles on $n$ leaves is $n-3$. For any nonnegative integers $t,e$ with $2t+e\geq n-3$, some observed table is compatible with two different reduced networks under those budgets.
+\end{corollary}
+\begin{proof}
+If two profiles differ on $Q$, every anchor outside $Q$ must supply another differing call by Lemma~\ref{lem:five}; otherwise it would predict the same outcome on $Q$. These are distinct differences, together giving $1+(n-4)=n-3$. For equality, exchange the resolution of an internal tree edge with incident group sizes $1,1,1,n-3$, by a nearest-neighbor interchange. A call changes precisely when it represents each of the four groups. With fewer occupied groups, contracting empty branches gives the same connecting topology. Thus exactly $n-3$ calls change. Erase up to $e$ of the differing calls and divide the remaining differences into two parts of size at most $t$, copying one tree's calls on each part. The resulting table is within the budgets of both. Both networks are trees in the target class.
+\end{proof}
+
+\section{Reconstructing the network from the repaired table}
+
+The following clean decoder avoids a combinatorial search over networks. The tree of blobs $T$ is the unrooted tree obtained by contracting each cycle to a node and suppressing degree-two nodes. An induced quartet of $T$ is unresolved precisely when its four leaves are in four distinct ports at the same blob. This condition concerns the \emph{global} tree of blobs. A 4-taxon induced network can lose a cycle because the hybrid block was not sampled, a distinction emphasized in the definition of B-quartet inference in TINNiK~\cite[Theorems~1--3]{tinnik}.
+
+\begin{lemma}[Finding the unresolved quartets of the tree of blobs]\label{lem:stars}
+A four-set $Q$ is unresolved on $T$ if and only if its reduced call is cyclic or some five-set $Q\cup\{x\}$ has the profile of a marked 5-cycle. In the latter case all quartets within that five-set are unresolved on $T$.
+\end{lemma}
+\begin{proof}
+A cyclic quartet necessarily comes from four occupied ports at a blob. A five-set with that profile retains a 5-cycle, with its five leaves coming from five distinct ports at one original blob, so any four of them are unresolved on $T$. Conversely, if a quartet is unresolved on $T$, its four leaves occupy four ports at some blob. If the hybrid port is represented the call is cyclic. Otherwise add one leaf from the hybrid block. This yields five distinct represented ports and retains the cycle. No other cycle of size at least four can survive on five leaves by the count in Lemma~\ref{lem:five}. Thus the five-set is a marked 5-cycle as required. When no 4-port event occurs, every blob on the connecting subtree has at most three occupied ports. Restriction and contraction then give the same binary quartet split as restriction of $T$.
+\end{proof}
+
+\begin{theorem}[Reduced topology reconstruction]\label{thm:assemble}
+The repaired table determines the target reduced semidirected network, and an explicit $O(n^4)$ clean assembly yields it. With Theorem~\ref{thm:repair}, the overall runtime is $O((2t+e+1)n^4)$.
+\end{theorem}
+\begin{proof}
+Choose one root anchor $r\in X$. Only the status of quartets containing $r$ is needed for recovering $T$. Mark each directly cyclic such quartet as unresolved. Inspect only five-sets containing $r$ and mark their anchored quartets when the five-set has exactly four cyclic calls, which identifies a marked 5-cycle by Lemma~\ref{lem:five}. Lemma~\ref{lem:stars} gives every unresolved anchored quartet. All others have their true split on $T$.
+
+Remove $r$ and root the tree at its former neighbor. The anchored quartets now give rooted triples, which may be unresolved. For each pair $a,b$ of other leaves, form the set $C_{ab}$ of $a,b$ and all other $x$ for which the triple is unresolved or resolves with a pair other than $a,b$. This is exactly the cluster of the least common ancestor of $a,b$: a leaf outside that cluster gives the resolved triple with $a,b$ paired, and a leaf inside it gives one of the other patterns. Every nonsingleton cluster is obtained from two leaves in different children. Join each cluster and each singleton to its minimal proper containing cluster to obtain the rooted tree, then reattach $r$. This constructs $T$.
+
+For a node of $T$ of degree $k\geq4$, choose one taxon from each incident block. If $k=4$ their sole quartet gives the order. If $k\geq5$, the intersection of the cyclic four-sets on these representatives is just the hybrid representative: all contain it, and each other representative can be omitted while still selecting four. With the hybrid used as anchor, every triple of other representatives gives its middle member around the cycle cut at the hybrid, by the opposite pairing of its cyclic quartet. The construction in Lemma~\ref{lem:five} recovers the order and places the marked hybrid. Replace each such node by its ordered cycle, retaining the mark only for $k\geq5$, and join the ports by the tree's cut edges. This is the target network.
+
+There are $O(n^4)$ five-sets containing $r$, and the rooted clusters can be built and compared in $O(n^3)$ time using explicit membership sets and the laminarity of the resulting family. Finding hybrid representatives and ordering the ports costs $O(\sum_v k_v^4)$, where the sum of the degrees $k_v$ is $O(n)$ in $T$. This gives the claimed assembly bound.
+\end{proof}
+
+\paragraph{Verification and scope.}
+The independent checks enumerate 195 literal labelled semidirected five-leaf networks, retaining all four choices of hybrid on each 4-cycle with a cherry. They compute reduced calls from literal simple treks and verify all 105 normalized profiles and all five anchor tables. They also reconstruct two connected cycle blobs and verify the tree distance witnesses. The decoder assumes a binary level-one source and the stated table error and erasure budgets. It makes no sampling claim about reaching those budgets from noisy sequence estimates and does not infer the features excluded from Ba\~nos's noiseless target. Hector Ba\~nos posed the question. The-Anh Vu-Le directed the research. OpenAI Codex developed the decoder, proofs and reference checks. A separate Codex agent independently reviewed the proofs.
+
+\begin{thebibliography}{99}
+\bibitem{banos} H. Ba\~nos. Identifying species network features from gene tree quartets under the coalescent model. \emph{Bull. Math. Biol.} 81, 494--534, 2019. \href{https://doi.org/10.1007/s11538-018-0485-4}{DOI}.
+\bibitem{plus} E. S. Allman, H. Ba\~nos, J. A. Rhodes and K. Wicke. NANUQ$^+$: A divide-and-conquer approach to network estimation. \emph{Algorithms Mol. Biol.} 20, 14, 2025. \href{https://doi.org/10.1186/s13015-025-00274-w}{DOI}.
+\bibitem{tinnik} E. S. Allman, H. Ba\~nos, J. D. Mitchell and J. A. Rhodes. TINNiK: inference of the tree of blobs of a species network under the coalescent model. \emph{Algorithms Mol. Biol.} 19, 23, 2024. \href{https://doi.org/10.1186/s13015-024-00266-2}{DOI}.
+\bibitem{squirrel} N. Holtgrefe et al. Squirrel: Reconstructing semi-directed phylogenetic level-1 networks from four-leaved networks or sequence alignments. \emph{Mol. Biol. Evol.} 42, msaf067, 2025. \href{https://doi.org/10.1093/molbev/msaf067}{DOI}.
+\bibitem{frohn} M. Frohn et al. Reconstructing semi-directed level-1 networks using few quarnets. \emph{J. Comput. Syst. Sci.} 152, 103655, 2025. \href{https://doi.org/10.1016/j.jcss.2025.103655}{DOI}.
+\bibitem{snaq} C. Sol\'is-Lemus and C. An\'e. Inferring phylogenetic networks with maximum pseudolikelihood under incomplete lineage sorting. \emph{PLoS Genet.} 12, e1005896, 2016. \href{https://doi.org/10.1371/journal.pgen.1005896}{DOI}.
+\bibitem{brooqs} S. Arasti and S. Mirarab. BROOQS: Quartet-based resolution of level-1 hybridization cycles without tests of symmetry. \emph{bioRxiv}, 2026. \href{https://doi.org/10.64898/2026.08.31.748319}{DOI}.
+\bibitem{willson} S. J. Willson. An error-correcting map for quartets can improve the signals for phylogenetic trees. \emph{Mol. Biol. Evol.} 18, 344--351, 2001. \href{https://doi.org/10.1093/oxfordjournals.molbev.a003810}{DOI}.
+\bibitem{huber} K. T. Huber et al. Quarnet inference rules for level-1 networks. \emph{Bull. Math. Biol.} 80, 2137--2153, 2018. \href{https://doi.org/10.1007/s11538-018-0450-2}{DOI}.
+\end{thebibliography}
+\end{document}

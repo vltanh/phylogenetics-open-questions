@@ -2,7 +2,7 @@
 
 ## Catalogue and original question
 
-- Question: `thorne1991.2`, Statistical alignment, [questions.tsv](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv).
+- Question: `thorne1991.2`, Statistical alignment, [Catalogue entry](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions/thorne1991.2.json).
 - Primary article: Jeffrey L. Thorne, Hirohisa Kishino, Joseph Felsenstein, *An evolutionary model for maximum likelihood alignment of DNA sequences*, Journal of Molecular Evolution 33 (1991), 114–124, [DOI 10.1007/BF02193625](https://doi.org/10.1007/BF02193625).
 - Accessible original scan: [University of Wisconsin](https://pages.stat.wisc.edu/~larget/phylogeny/Thorne-Kishino-Felsenstein-JME-1991.pdf).
 
@@ -41,4 +41,4 @@ The original continuous-time transition formulas are concrete starting definitio
 
 The one-mismatch witness proves that a fixed-alignment fitting step can fail to attain a maximum on the finite-product domain. It is not a construction of cycling numerical iterates. The two `AA → A` histories prove that distinct literal alignments can tie for every parameter; no assertion that this witness alone forces a global alternating cycle is made.
 
-Selection history and unsuccessful parallel attempts are recorded separately in [research-selection.md](research-selection.md) and [checkpoint.md](checkpoint.md).
+The question selection is recorded in [research-selection.md](research-selection.md).

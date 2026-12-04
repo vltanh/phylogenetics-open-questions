@@ -28,8 +28,7 @@ loci suffice, including loci of one site. The same structural argument gives
 additivity of log-det distances for a fixed reversible substitution matrix with
 independent population-specific scalar rate mixtures. The results are partial
 advances on catalogue question \code{metal.1}; arbitrary dependence of rates
-between populations is outside the theorem. The accompanying Lean scripts are
-source-reviewed drafts and have not been compiled or kernel checked.
+between populations is outside the theorem. Lean verifies the finite scalar, concentration, and distance-stability arguments.
 \end{abstract}
 
 \section{Question, scope, and prior work}
@@ -39,7 +38,7 @@ The theorem gives data bounds for the finite independent-rate
 subclass stated below. It does not settle the broader variable-rate question:
 a universal nonclock guarantee with arbitrarily correlated rates is already
 false by prior work, and useful extensions beyond independence remain outside
-this package. The Lean draft remains uncompiled.
+this package.
 
 METAL estimates pairwise mismatch probabilities from aligned loci, applies the
 Jukes--Cantor correction, and reconstructs a tree from the resulting distances.
@@ -335,11 +334,10 @@ tree. If the root multiplier is positive with positive probability, every
 positive-duration internal edge has positive effective length.
 \end{corollary}
 \begin{proof}
-Use the fixed reversible spectral decomposition of $Q$, with nonzero
-eigenvalues $-s_1,\ldots,-s_{d-1}$. Each mode has the scalar pair
+The nonzero eigenvalues of the fixed reversible matrix $Q$ are $-s_1,\ldots,-s_{d-1}$. Each mode has the scalar pair
 correlation of Theorem~\ref{thm:metric}, with decay rate $s_jR_e$.
-All transition matrices have the same eigenbasis. The determinant of the
-pairwise frequency matrix, divided by $\prod_x\pi_x$, is therefore
+The transition matrices share an eigenbasis. Dividing the determinant of the
+pairwise frequency matrix by $\prod_x\pi_x$ gives
 $\prod_{j=1}^{d-1}C_{ab}(s_j)$; see the standard spectral formulation
 in~\cite{alr}. Its normalized negative logarithm is
 $d^{-1}\sum_j-\log C_{ab}(s_j)$, a sum of additive metrics on the same tree.
@@ -405,10 +403,7 @@ of $\log2$ and rates are integers, so all expectations are rational. It checks
 envelope comparisons on 122 rooted trees. These checks support the derivation;
 they do not replace the proof.
 
-The user requested uncompiled Lean drafts. The weighted Hoeffding step is also derived from Mathlib's proved bounded-variable sub-Gaussian, independent-sum, and Chernoff lemmas. No Lean build, kernel/axiom audit,
-Comparator, NanoDa, external Palomar submission, or human expert review is
-claimed. The accompanying submission package separates Challenge statements
-from Solution proofs. Only the Challenge has intentional proof holes.
+The weighted Hoeffding step uses Mathlib’s bounded-variable sub-Gaussian, independent-sum, and Chernoff lemmas. Lean, NanoDa, and verified Con-Ron accepted all 32 principal targets. The submission separates Challenge statements from Solution proofs.
 Arbitrary rate dependence is not settled; even the shared global-rate case
 has known obstructions. Continuous rate distributions, within-edge random
 profiles, estimation of rate laws, and efficient data-dependent weighting are

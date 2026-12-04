@@ -21,7 +21,7 @@ The exponent depends on `r*k`. This is a structural approximation result, not a 
 
 The mathematical argument and the source-level paper/Lean correspondence were reviewed by research agents. The exact rational checker passes **38,395 assertions**. Generated definitions and all **15 target theorem statements** match byte for byte, and the Solution is generated from the proof library. The library and Solution contain zero proof admissions or custom axiom declarations. Only the 15 intentional Challenge targets contain holes.
 
-**The Lean draft has not been compiled or kernel checked.** The axiom audit, Comparator, and NanoDa have not run. These are source-reviewed proof scripts, not a claim of machine verification. The package has not been submitted to Palomar. Ordinary bit-cost analysis and the compactness interpretation of the optimum are manuscript arguments; no Lean machine-cost semantics is asserted.
+The pinned Lean build passed. Lean, NanoDa and verified con-ron accepted all 15 targets. Ordinary bit-cost analysis and the compactness interpretation of the optimum are manuscript arguments; no Lean machine-cost semantics is asserted.
 
 The November 2026 preprint [arXiv:2611.15784](https://arxiv.org/abs/2611.15784) claims an unrestricted CFN PTAS and an obstruction to an unrestricted FPTAS. This package credits that development and claims only the bounded-pattern regime; historical novelty remains subject to full literature review.
 

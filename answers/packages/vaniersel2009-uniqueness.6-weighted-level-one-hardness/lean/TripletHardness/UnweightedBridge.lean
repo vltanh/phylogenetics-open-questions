@@ -81,7 +81,7 @@ lemma block_observation_score {n m : ℕ} (A : Arcs n m)
     (N : GallCode (Leaf n m)) (e : Fin m) :
     (∑ i : Fin 9, bit (TripletDisplayed N (observation A (e,i)))) = blockScore A N e := by
   simp only [Fin.sum_univ_succ,Fin.sum_univ_zero]
-  simp only [observation,tripletDisplayed_pair]
+  simp only [observation,Fin.val_succ,Fin.val_zero,Nat.reduceAdd,tripletDisplayed_pair]
   simp only [blockScore,anchorCount,guardCount,local_displays,localLabel]
   ring
 

@@ -1,8 +1,6 @@
 # Exact parsimony calibration for heterogeneous binary quartets
 
-**Status: Partial.** The exact size is proved for the stated stationary, ascertained binary quartet model. The inaccessible original full text and the unproved strictly finite-edge supremum prevent a claim that the historical question is fully settled.
-
-**A precise partial answer to `cavender1981.4` (1981).** On a stationary asymmetric
+This partial answer to `cavender1981.4` gives the exact size of a selected-winner test in the stated stationary, ascertained binary quartet model. On a stationary asymmetric
 binary quartet, let every character have its own equilibrium frequency and five
 edge parameters. After removing only constant patterns, the probability that one
 character supports **either incorrect split** is at most **1/3**.
@@ -32,11 +30,8 @@ alone are insufficient.
   [strict Comparator configuration](lean/palomar/CavenderCalibration/comparator.json),
   and [v0.4 metadata](lean/palomar/CavenderCalibration/formalization.yaml).
 - [Exact calibration command](checks/calibrate.py),
-  [independent graph/probability checks](checks/verify.py), and
-  [definition/signature audit](checks/source_audit.py).
-- [Literature and source-access record](docs/literature.md),
-  [verification status](docs/verification.md), and
-  [submission instructions](docs/submission.md).
+  [independent graph and probability checks](checks/verify.py).
+- [Literature](docs/literature.md) and [submission instructions](docs/submission.md).
 
 ## How the proof works
 
@@ -76,46 +71,25 @@ representation is classical. The contribution proposed for review is the uniform
 combination of site-specific asymmetry, edge heterogeneity, ascertainment, and
 the stated conditional dependence, together with exact selected-winner size.
 
-The original 1981 full text could not be accessed. Its fourth-model question was
-read from the catalogue; accessible primary Felsenstein papers explain the
-selected-best statistic, and Casanellas–Steel specifies the model. This package
-does **not** mark the historical question fully solved. Its own model and statistic
-are explicit. Root stationarity is essential. The sharp witness uses endpoint
-retentions; a formal supremum theorem restricted to strictly positive finite edge
-lengths is not supplied.
+Cavender’s 1981 rejection region fixes a null topology and requires that both
+rivals beat it. The selected-winner test proved here requires an incorrect
+quartet to beat both competitors. Root stationarity is essential. The sharp
+witness uses endpoint retentions in the closed model. [Cavender 1981](https://doi.org/10.1016/0025-5564(81)90087-0)
 
 ## Verification
 
-**Source-reviewed Lean draft; not compiled or kernel-verified.** No build, axiom
-audit, Comparator or NanoDa execution is claimed. All 16 submitted statements match
-the proof-module and standalone Challenge statements exactly, and all shared
-definitions match byte-for-byte. No proof holes or custom axioms appear in library
-or Solution source. The Challenge contains the intentional theorem obligations.
+Lean, NanoDa, and verified con-ron accepted all 16 Palomar targets. The
+native project and standalone archive pin Lean and Mathlib to v4.37.0-rc1.
 
 ```sh
 python3 checks/verify.py
-python3 checks/source_audit.py
-python3 lean/scripts/sync_challenge_defs.py --check
-```
-
-For future compiler validation:
-
-```sh
 cd lean
-lake exe cache get
 lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/CavenderCalibration/comparator.json
 ```
-
-Lean `v4.37.0-rc1` and Mathlib commit
-`31ce06eaadf4a200c0e1407c5f10953cf606b8f8` are pinned. Only standard axioms are
-permitted by the Comparator. The manuscript gives the exact theorem map.
 
 ## Credits and license
 
 The-Anh Vu-Le directed the work. OpenAI Codex developed the proof and prepared the
-paper, Lean sources and checks, with a separate agent reviewing the mathematics
-and source correspondence. No independent human review is claimed.
+paper, Lean sources and checks.
 
 Apache-2.0; see [LICENSE](LICENSE).

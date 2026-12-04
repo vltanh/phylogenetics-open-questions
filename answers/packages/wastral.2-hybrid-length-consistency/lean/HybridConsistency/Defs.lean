@@ -8,6 +8,8 @@ topology/length density, probability-integral weights, and calibrated quartet er
 @[expose] public section
 
 -- BEGIN SHARED DEFINITIONS
+noncomputable section
+
 namespace HybridConsistency
 
 open scoped BigOperators

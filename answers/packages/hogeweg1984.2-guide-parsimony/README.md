@@ -6,6 +6,8 @@ Run `python3 checks/quartet.py` with four aligned row strings supplied as a JSON
 
 Run `python3 -B checks/verify.py` to check 3,875 quartet profiles by independent Fitch scoring, 600 rational-weight profiles, exact progressive pair alignment and optional reweighting, and all designated competing trees for one to four groups. [Quartet calculation](checks/quartet.py) · [Checks](checks/verify.py)
 
-Earlier repository selection notes in the Gotoh 1993 and MUSCLE5 drafts deferred the question pending source recovery. Primary literature established UPGMA’s sensitivity to unequal evolutionary rates. The manuscript proves a score and rank comparison on the returned alignment and distinguishes it from recovery of an evolutionary generating tree. [DeBry 1992](https://doi.org/10.1093/oxfordjournals.molbev.a040740) · [Huelsenbeck and Hillis 1993](https://www.bio.utexas.edu/faculty/antisense/papers/HuelsenbeckHillis1993Four.pdf)
+## Lean formalization
 
-The [Palomar metadata](lean/palomar/GuideQuartet/formalization.yaml) lists 20 uncompiled Lean targets, including the multistate bound, strict examples, site-weight behavior, guard and rank theorem. Nine proof obligations remain explicit. Static validation covers the source layout, metadata, synchronized shared definitions and theorem names.
+The proofs cover the [quartet score identities and bounds](lean/GuideQuartet/Results.lean), [gapless alignment guard](lean/GuideQuartet/Alignment.lean), [average-linkage merge schedule](lean/GuideQuartet/OuterMerges.lean), and [distinct unrooted competitors](lean/GuideQuartet/Competitors.lean). The manuscript applies the guard to successive comparisons of ancestral state sets and uses the classical correctness of the Fitch recurrence.
+
+Run `lake build` from `lean/` with the pinned toolchain. Lean, NanoDa, and verified Con-Ron accepted all 20 targets. The [source archive](submission.zip) contains the manuscript, proofs and executable examples. [Formalization metadata](lean/palomar/GuideQuartet/formalization.yaml)

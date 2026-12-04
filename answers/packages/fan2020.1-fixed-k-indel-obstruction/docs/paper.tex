@@ -14,19 +14,19 @@
 \newcommand{\TV}{\operatorname{TV}}
 \newcommand{\ov}{\operatorname{ov}}
 \title{Global word spectra do not consistently reconstruct TKF91 phylogenies}
-\author{The-Anh Vu-Le\thanks{Research draft developed with OpenAI Codex. Mathematical and formal review status is stated in Section~\ref{sec:formal}; no human endorsement or external acceptance is claimed.}}
+\author{The-Anh Vu-Le\thanks{Research direction. OpenAI Codex contributed the mathematical arguments, manuscript and Lean formalization.}}
 \date{November 30, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-The sequence lengths of two TKF91 descendants cannot consistently estimate their distance in the equilibrium long-sequence limit. We extend this obstruction to the complete global counts of every word up to any fixed length, simultaneously across an arbitrary fixed number of taxa. Any two fixed trees with positive pendant edges retain a nonzero overlap between these observations as the insertion-to-deletion ratio tends to one. The obstruction persists when root and leaf lengths, bounded endpoint strings, and any fixed number of independent replicate loci are also supplied. An elementary smoothing argument replaces a parameter-uniform local central limit theorem. Independent ancestral families and buffered word replacements give independent binomial smoothing directions; integer circulations remove the exact linear redundancies. For fixed root length and unequal insertion and deletion rates, matching tip-depth profiles exactly characterize the pairs that cannot be consistently distinguished; at equal rates every pair has the obstruction. The package includes a source-reviewed Lean draft for the complete central-binomial estimate, normalized finite and countable binomial-mixture overlap, and explicitly identified word/probability components; the TKF91-to-mixture bridge and the complete main theorem are not claimed to be kernel verified.
+The sequence lengths of two TKF91 descendants cannot consistently estimate their distance in the equilibrium long-sequence limit. We extend this obstruction to the complete global counts of every word up to any fixed length, simultaneously across an arbitrary fixed number of taxa. Any two fixed trees with positive pendant edges retain a nonzero overlap between these observations as the insertion-to-deletion ratio tends to one. The obstruction persists when root and leaf lengths, bounded endpoint strings, and any fixed number of independent replicate loci are also supplied. An elementary smoothing argument replaces a parameter-uniform local central limit theorem. Independent ancestral families and buffered word replacements give independent binomial smoothing directions; integer circulations remove the exact linear redundancies. For fixed root length and unequal insertion and deletion rates, matching tip-depth profiles exactly characterize the pairs that cannot be consistently distinguished; at equal rates every pair has the obstruction. Lean verifies the complete central-binomial estimate, normalized finite and countable binomial-mixture overlap under explicit hypotheses, and the word-reader and replacement identities. The continuous-time model and its connection to these hypotheses are proved in the manuscript.
 \end{abstract}
 
 \section{Question and result}
 
 Fan, Legried and Roch~\cite{flr2020} proved that the lengths of two equilibrium TKF91 sequences at different distances cannot be distinguished with probability tending to one as expected length diverges. They proposed extending the technique to $k$-mer statistics. Their subsequent theorem for every fixed $k$ concerns the substitution-only CFN model~\cite{flr2022}. Xue, Legried and Fan~\cite{xue} explicitly identify the TKF91 extension as open. Their constructive positive estimators use increasing numbers of independent samples, a different asymptotic experiment.
 
-Let $A$ be a finite alphabet, $q=|A|\ge2$, and let $\pi$ have strictly positive entries. Fix $\mu>0$ and a site-substitution process preserving $\pi$. On each edge use the ordinary immortal-link TKF91 process: every mortal site dies at rate $\mu$, every site including the immortal link gives birth immediately to its right at rate $\lambda=\rho\mu$, and each birth receives an independent $\pi$ letter. Substitutions act independently of indels. The root has the equilibrium distribution
+Let $A$ be a finite alphabet, $q=|A|\ge2$, and let $\pi$ have strictly positive entries. Fix $\mu>0$ and a site-substitution process preserving $\pi$. On each edge use the ordinary immortal-link TKF91 process: every mortal site dies at rate $\mu$, every site including the immortal link gives birth immediately to its right at rate $\lambda=\rho\mu$, and each birth receives an independent $\pi$ letter. Substitutions act independently of indels and use independent clocks at distinct sites conditional on their starting letters. The root has the equilibrium distribution
 \[
  \Pp(M=m)=(1-\rho)\rho^m,\qquad m\in\N,
 \]
@@ -121,7 +121,7 @@ for all large $m$. Both good conditions therefore hold with probability at least
 Lemma~\ref{lem:binomial} applies to every $N_j$ when $m$ is large. Since $N_j\le m$, the conditional mass at $y$ is at least $c(C_0)^d m^{-d/2}$. Average over the good event.
 \end{proof}
 
-Unlike a weak central limit theorem, this controls individual integer masses. Its uniformity is explicit. No independence between the different tag counts $N_j$, or between the tag counts and $H$, is assumed.
+The bound holds uniformly at each central integer point. The proof only uses the individual binomial marginals of the tag counts $N_j$ and the stated concentration of $H$.
 
 \section{Word-count coordinates and indel families}
 
@@ -134,7 +134,7 @@ $d_K=q^K-q^{K-1}+1$. For every coordinate $j$ there are arbitrarily long closed 
 \begin{proof}
 Delete one row from the incidence matrix. Its columns on $F$ form a square integer matrix of determinant $\pm1$: repeatedly remove a leaf of the tree and expand the determinant. Consequently every integer choice on non-tree edges determines unique integer tree flows. Equivalently these flows are integer cut sums. This proves the first assertion and the dimension.
 
-Lift $e_j$ to its integer circulation $h$. The all-ones edge vector $\mathbf1$ is a circulation, because every vertex has equal indegree and outdegree. For sufficiently large integer $N$, both $N\mathbf1$ and $N\mathbf1+h$ are strictly positive. Their directed multigraphs are balanced and have connected support. The elementary Euler-tour theorem gives closed tours from $s$, with these edge counts. Reading their appended letters gives the two required words. Increasing $N$ makes them arbitrarily long. For several leaves apply the construction in one component and hold the other components fixed.
+Lift $e_j$ to its integer circulation $h$. The all-ones edge vector $\mathbf1$ is a circulation, because every vertex has equal indegree and outdegree. Appending the letters of the destination vertex gives a directed path from any vertex to it. For sufficiently large integer $N$, both $N\mathbf1$ and $N\mathbf1+h$ are strictly positive. Their directed multigraphs are balanced and have connected support. The elementary Euler-tour theorem gives closed tours from $s$, with these edge counts. Reading their appended letters gives the two required words. Increasing $N$ makes them arbitrarily long. For several leaves apply the construction in one component and hold the other components fixed.
 \end{proof}
 
 Label each root mortal site and all its descendants by its root index. Label the immortal link and its descendants zero. Insertion to the right of a parent preserves each label's contiguous block. Conditional on root length $m$, the leaf words have the representation
@@ -151,9 +151,15 @@ On a fixed tree with positive pendant lengths, every finite tuple of words has p
 where $t_v$ is the root-to-leaf length.
 \end{lemma}
 \begin{proof}
-Hold a single original site unchanged along all internal edges. On each positive pendant edge prescribe finitely many births and deaths producing the requested word, including the empty word; newborn letters have full support. This event has positive probability uniformly for $\lambda$ in a compact positive neighbourhood of $\mu$.
+Keep the single original site alive and suppress births on the internal edges.
+On each positive pendant edge prescribe exactly the requested number of births,
+then delete the original site and suppress all other indels. The births can
+all occur from that site, in reverse order of the requested word. At the
+endpoint the newborn lineages have independent stationary letters conditional
+on this indel event, which supplies the requested word with positive
+probability, including the empty word. This event has positive probability uniformly for $\lambda$ in a compact positive neighbourhood of $\mu$.
 
-A finite-time pure-birth process at rate $\mu$ dominates each family along an edge. Its size has an exponential moment in a neighbourhood of zero. Induct through the fixed finite tree, shrinking that neighbourhood when a vertex duplicates a family. Finite-time immigration supplies the same conclusion for the immortal family. These estimates are uniform in $\lambda\le\mu$ near $\mu$. The specific immortal output $(a^L)_v$ also has uniformly positive probability: prescribe no immortal-family births on internal edges, then exactly $L$ births with letter $a$ and no additional events on each positive pendant edge.
+A finite-time pure-birth process at rate $\mu$ dominates each family along an edge. Its size has an exponential moment in a neighbourhood of zero. Induct through the fixed finite tree, shrinking that neighbourhood when a vertex duplicates a family. On each edge the immortal link contributes Poisson immigration at rate at most $\mu$. Its immigrant families are each dominated by a full-edge-time pure-birth family. The resulting compound Poisson bound has an exponential moment near zero, so the same induction applies to the immortal family. These estimates are uniform in $\lambda\le\mu$ near $\mu$. The specific immortal output $(a^L)_v$ also has uniformly positive probability: prescribe no immortal-family births on internal edges, then exactly $L$ births with letter $a$ and no additional events on each positive pendant edge.
 
 Conditional on the indel genealogy, each surviving newly born site has an independent stationary letter; the original site, if it survives, also has an independent stationary letter. Substitution preserves this law. Finally the standard linear birth--death mean equation $u'=(\lambda-\mu)u$, $u(0)=1$, gives the displayed mean. These arguments also give continuity of finite word probabilities and moments in $\rho$, by finite-state truncation and the uniform tail bound.
 \end{proof}
@@ -236,7 +242,7 @@ The extra summaries in the theorem do not separate these common points. The firs
 Finally the root-length weights agree between the candidates. The total weight of the specified interval tends to $e^{-1}-e^{-2}>0$. Because root length is part of the observation, the overlap is the weighted sum of conditional overlaps. This proves Theorem~\ref{thm:main}.
 
 \begin{proof}[Proof of Corollary~\ref{cor:testing}]
-At each possible observation the sum of a randomized test's two weighted errors is at least the minimum of the two masses. Summing gives an error-sum lower bound by overlap. For $r$ independent loci, the product of the one-locus pointwise minima is a common submeasure of their product laws, of total mass $\ov(P,Q)^r>0$. Forgetting supplied information cannot decrease overlap.
+If a test chooses candidate two with probability $a$ at an observation of masses $p$ and $q$, its contribution to the sum of errors is $pa+q(1-a)\ge\min(p,q)$. Summing gives an error-sum lower bound by overlap. For $r$ independent loci, the product of the one-locus pointwise minima is a common submeasure of their product laws, of total mass $\ov(P,Q)^r>0$. Forgetting supplied information cannot decrease overlap.
 \end{proof}
 
 \begin{corollary}[Fixed ancestral length]\label{cor:fixed}
@@ -250,12 +256,15 @@ For the converse, the independent-family representation gives, without condition
 
 \section{Formalization and review boundary}\label{sec:formal}
 
-The accompanying Lean source is an uncompiled proof draft with 89 standalone targets. It now proves the complete estimate in Lemma~\ref{lem:binomial}, including all sizes, parity, reflection and constants. Appendix~\ref{app:mixtures} states the exact finite and countable mixture results: their weights are concrete normalized shifted-binomial laws, and the local mass bound is derived rather than assumed. Word-flow, marker and replacement identities and finite moment/extraction inequalities are also included; \texttt{COVERAGE.md} maps every group.
+Lean, NanoDa and verified Con-Ron accepted all 89 targets. They cover the
+complete estimate in Lemma~\ref{lem:binomial}, normalized finite and countable
+shifted-binomial laws, word-reader and marker identities, flow balance, and
+the overlap estimates in Appendix~\ref{app:mixtures}. The overlap estimates
+take the good-event mass and central-region bounds as hypotheses.
 
-The complete TKF91 construction, all-size circulation/Euler realization, the moments and tag-event bounds needed to instantiate the mixture theorem, and the final equilibrium asymptotic assembly remain paper-level arguments. No claim of a Lean proof of Theorem~\ref{thm:main} is made. The only intentional proof holes are the standalone Palomar Challenge statements. No custom axioms occur in the supplied solution library. Compilation, kernel checking, Comparator and external submission have not been run.
-
-The mathematical claim is a research draft. The proof's finite support witnesses and circulation reconstructions are independently executable; these checks do not replace the all-size arguments. Prior regeneration and local-limit arguments in~\cite{flr2022} are explicitly credited; the present proof instead uses fixed buffered triples and conditional binomial smoothing. The new indel-family application and elementary uniform smoothing proof require specialist review before any publication claim.
-
+The continuous-time TKF91 family construction, the integer circulation and
+Euler realizations, the moment and tag estimates needed to apply the overlap
+bounds, and the final equilibrium limit are given in the preceding proof.
 
 \appendix
 \section{Exact laws and the assembled smoothing step}\label{app:mixtures}

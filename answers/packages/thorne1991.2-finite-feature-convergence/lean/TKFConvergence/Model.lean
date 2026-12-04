@@ -21,20 +21,24 @@ theorem block_consumption (b : Block) :
   | kept a b tail =>
       fin_cases a <;> fin_cases b <;>
         simp [featureMass, restrictCounts, Block.counts, Block.atom, Block.tail,
-          Block.output, oneCount, tailCount, Fin.sum_univ_succ]
+          Block.output, oneCount, tailCount, Fin.sum_univ_succ] <;> omega
   | extinct a =>
       simp [featureMass, restrictCounts, Block.counts, Block.atom, Block.tail,
         Block.output, oneCount, tailCount, Fin.sum_univ_succ]
   | replaced a b tail =>
       simp [featureMass, restrictCounts, Block.counts, Block.atom, Block.tail,
-        Block.output, oneCount, tailCount, Fin.sum_univ_succ]
+        Block.output, oneCount, tailCount, Fin.sum_univ_succ] <;> omega
 
 theorem blockCounts_consumption (bs : List Block) :
     featureMass (restrictCounts (blockCounts bs)) + blockCounts bs 6 = bs.length ∧
     featureMass (restrictCounts (blockCounts bs)) + blockCounts bs 7 =
       (outputs bs).length := by
   induction bs with
-  | nil => simp [blockCounts, outputs, featureMass, restrictCounts]
+  | nil =>
+      have hzero : restrictCounts (0 : Counts) = 0 := by
+        funext i
+        fin_cases i <;> rfl
+      simp [blockCounts, outputs, featureMass, hzero]
   | cons b bs ih =>
       have hb := block_consumption b
       simp only [blockCounts, featureMass_add, Pi.add_apply, List.length_cons,
@@ -66,11 +70,10 @@ theorem feature_coordinate_le (h : History) (i : Fin 6) :
 theorem counts_recovered (h : History) :
     liftedCounts h.source.length h.output.length h.feature = h.counts := by
   have hc := history_consumption h
+  have hsource : h.source.length - featureMass h.feature = h.counts 6 := by omega
+  have houtput : h.output.length - featureMass h.feature = h.counts 7 := by omega
   funext i
-  fin_cases i <;>
-    simp [liftedCounts, History.feature, restrictCounts]
-  · omega
-  · omega
+  fin_cases i <;> first | exact hsource | exact houtput | rfl
 
 theorem monomial_add (w : Fin 8 → ℝ) (c d : Counts) :
     monomial w (c + d) = monomial w c * monomial w d := by
@@ -111,7 +114,8 @@ theorem wordMass_append (pi : Letter → ℝ) (x y : List Letter) :
 theorem rawBlock_factor (p : Parameters) (hp : ∀ a, p.pi a ≠ 0) (b : Block) :
     rawBlock p b =
       p.pi b.source * wordMass p.pi b.output * monomial (atomWeights p) b.counts := by
-  rw [Block.counts, monomial_add, monomial_one, monomial_tail]
+  have hbirth : atomWeights p 7 = p.indel.birth := rfl
+  rw [Block.counts, monomial_add, monomial_one, monomial_tail, hbirth]
   cases b with
   | kept a b tail =>
       rw [kept_atom_weight, rawBlock, f81_factor p.pi p.z a b (hp b)]
@@ -123,9 +127,10 @@ theorem rawBlock_factor (p : Parameters) (hp : ∀ a, p.pi a ≠ 0) (b : Block) 
       simp [rawBlock, Block.source, Block.output, Block.tail, Block.atom,
         atomWeights, wordMass]
   | replaced a b tail =>
-      simp only [rawBlock, Block.source, Block.output, Block.tail, Block.atom,
-        tailMass, wordMass, List.map_cons, List.prod_cons, atomWeights,
-        Matrix.cons_val_succ, Matrix.cons_val_zero]
+      have hatom : atomWeights p (Block.atom (.replaced a b tail)) = p.indel.replacement := rfl
+      rw [hatom]
+      simp only [rawBlock, Block.source, Block.output, Block.tail, tailMass,
+        wordMass, List.map_cons, List.prod_cons]
       ring
 
 theorem rawBlocks_factor (p : Parameters) (hp : ∀ a, p.pi a ≠ 0) (bs : List Block) :
@@ -145,7 +150,8 @@ theorem raw_grouped (rho : ℝ) (p : Parameters) (hp : ∀ a, p.pi a ≠ 0)
     rawLikelihood rho p h =
       groupedLikelihood rho p h.source h.output h.counts := by
   unfold rawLikelihood groupedLikelihood
-  rw [rawBlocks_factor p hp, History.counts, monomial_add, monomial_tail]
+  have hbirth : atomWeights p 7 = p.indel.birth := rfl
+  rw [rawBlocks_factor p hp, History.counts, monomial_add, monomial_tail, hbirth]
   simp only [History.output, wordMass_append, History.source, tailMass,
     atomWeights, Matrix.cons_val_succ, Matrix.cons_val_zero]
   ring
@@ -174,7 +180,7 @@ theorem jc_feature_collapse (rho z : ℝ) (q : Indel) (x y : List Letter)
   simp [featureLikelihood, groupedLikelihood, monomial, atomWeights, jcPi,
     liftedCounts, jcLift, featureMass, Fin.sum_univ_succ, Fin.prod_univ_succ,
     pow_add, Nat.add_assoc]
-  ring
+  ring <;> simp
 
 theorem jc_feature_budget (h : History) :
     (∑ i, JcFeature h i) ≤ min h.source.length h.output.length := by

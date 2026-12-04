@@ -20,7 +20,9 @@ abbrev eval (f : ExpPoly) (n : ℕ) : ℝ := evalHom n f
 
 @[simp] theorem eval_single (b c : ℝ) (n : ℕ) :
     eval (MonoidAlgebra.single b c) n = c * b ^ n := by
-  simp [evalHom, powerHom, Algebra.smul_def]
+  change MonoidAlgebra.lift ℝ ℝ ℝ (powerHom n) (MonoidAlgebra.single b c) = _
+  rw [MonoidAlgebra.lift_single]
+  rfl
 
 @[simp] theorem eval_add (f g : ExpPoly) (n : ℕ) :
     eval (f + g) n = eval f n + eval g n := map_add (evalHom n) f g
@@ -33,7 +35,9 @@ abbrev eval (f : ExpPoly) (n : ℕ) : ℝ := evalHom n f
 
  theorem eval_sum (f : ExpPoly) (n : ℕ) :
     eval f n = ∑ b ∈ f.coeff.support, f.coeff b * b ^ n := by
-  simp [evalHom, MonoidAlgebra.lift_apply', powerHom, Finsupp.sum]
+  change MonoidAlgebra.lift ℝ ℝ ℝ (powerHom n) f = _
+  rw [MonoidAlgebra.lift_apply]
+  rfl
 
 /-- The coefficient at each nonpositive base vanishes. -/
 def PositiveBases (f : ExpPoly) : Prop := ∀ b : ℝ, b ≤ 0 → f.coeff b = 0
@@ -65,8 +69,8 @@ def subsequence (step offset : ℕ) (f : ExpPoly) : ExpPoly :=
     eval (subsequence step offset f) n = eval f (step * n + offset) := by
   classical
   unfold subsequence
-  simp only [eval, map_sum, eval_single]
-  rw [eval_sum]
+  simp only [map_sum, eval_single]
+  rw [eval_sum f (step * n + offset)]
   apply Finset.sum_congr rfl
   intro b hb
   rw [pow_add, pow_mul]
@@ -117,7 +121,7 @@ def subsequence (step offset : ℕ) (f : ExpPoly) : ExpPoly :=
 
 /-- A finite alignment likelihood: positive fixed gap factor times substitution factors.
 Integer multiplicities include the cleared nonnegative rational SP weights. -/
-def productPoly {ι : Type*} (gap : ℝ) (factors : List ι) (table : ι → ExpPoly) : ExpPoly :=
+def productPoly.{u} {ι : Type u} (gap : ℝ) (factors : List ι) (table : ι → ExpPoly) : ExpPoly :=
   MonoidAlgebra.single 1 gap * (factors.map table).prod
 
  theorem eval_product {ι : Type*} (gap : ℝ) (factors : List ι)
@@ -133,14 +137,13 @@ def productPoly {ι : Type*} (gap : ℝ) (factors : List ι) (table : ι → Exp
       simpa only [List.map_map, Function.comp_def] using
         congrArg (fun z : ℝ => gap * (eval (table i) n * z)) hm
 
- def Optimal {A : Type*} (likelihood : A → ExpPoly) (n : ℕ) (a : A) : Prop :=
+ def Optimal.{u} {A : Type u} (likelihood : A → ExpPoly) (n : ℕ) (a : A) : Prop :=
   ∀ b : A, eval (likelihood b) n ≤ eval (likelihood a) n
 
 end IntegerPAM
 
 namespace IntegerPAM
 open scoped BigOperators Pointwise
-noncomputable section
 
  theorem nonnegative_single (b c : ℝ) (hb : 0 ≤ b) :
     NonnegativeBases (MonoidAlgebra.single b c) := by

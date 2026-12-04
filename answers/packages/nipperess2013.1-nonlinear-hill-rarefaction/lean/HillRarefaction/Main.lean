@@ -11,8 +11,10 @@ open scoped BigOperators
 /-- The count of observations is the sum of the leaf multiplicities. -/
 theorem card_obs {A : Type*} (t : Tree A) : Fintype.card (Obs t) = population t := by
   induction t with
-  | leaf n a => simp [Obs, population]
-  | node a l r il ir => simpa [Obs, population, Fintype.card_sum] using congrArg₂ (· + ·) il ir
+  | leaf n a => exact Fintype.card_fin n
+  | node a l r il ir =>
+      change Fintype.card (Obs l ⊕ Obs r) = population l + population r
+      rw [Fintype.card_sum, il, ir]
 
 /-- Splitting a labelled subset at a fork loses no information. -/
 def splitEquiv (α β : Type*) : Finset (α ⊕ β) ≃ Finset α × Finset β where
@@ -57,7 +59,9 @@ theorem delta_convolution {R : Type*} [CommSemiring R] (a b m : ℕ) (x y : R) :
           apply ha
           simp only [Finset.mem_range]
           omega
-      _ = x * y := by have hb : b = m - a := by omega; simp [hb]
+      _ = x * y := by
+        have hb : b = m - a := by omega
+        simp [hb]
   · rw [if_neg h]
     symm
     apply Finset.sum_eq_zero
@@ -105,10 +109,15 @@ theorem node_subset_sum {A R : Type*} [CommSemiring R] (f : A → ℕ → R)
       have hc : s.toLeft.card + s.toRight.card = s.card :=
         Finset.card_toLeft_add_card_toRight
       simp only [splitEquiv, weight, Equiv.coe_fn_mk]
-      rw [hc]
-      split_ifs with h
-      · rw [h]
-      · rfl
+      change (if @Finset.card (Obs l ⊕ Obs r) s = m then
+          f a s.card * weight f l s.toLeft * weight f r s.toRight else 0) =
+        if s.toLeft.card + s.toRight.card = m then
+          f a m * weight f l s.toLeft * weight f r s.toRight else 0
+      by_cases hs : s.card = m
+      · have ht : s.toLeft.card + s.toRight.card = m := hc.trans hs
+        simp only [if_pos ht, hs, if_true]
+      · have ht : s.toLeft.card + s.toRight.card ≠ m := fun h => hs (hc.symm.trans h)
+        simp only [if_neg hs, if_neg ht]
     _ = f a m * (∑ p : Finset (Obs l) × Finset (Obs r),
         if p.1.card + p.2.card = m then
           weight f l p.1 * weight f r p.2 else 0) := by
@@ -147,7 +156,7 @@ theorem normalizer_pos {A : Type*} (t : Tree A) (m : ℕ) (hm : m ≤ population
 theorem weight_exp_energy {A : Type*} (g : A → ℕ → ℝ) (r : ℝ)
     (t : Tree A) (s : Finset (Obs t)) :
     weight (fun a k => Real.exp (r * g a k)) t s = Real.exp (r * energy g t s) := by
-  induction t generalizing s with
+  induction t with
   | leaf n a => rfl
   | node a l rr il ir =>
       simp only [weight, energy]
@@ -191,7 +200,7 @@ theorem weight_nat_monomial {A : Type*} (g : A → ℕ → ℕ)
     (t : Tree A) (s : Finset (Obs t)) :
     weight (fun a k => (Polynomial.monomial (g a k) 1 : Polynomial ℕ)) t s =
       Polynomial.monomial (natEnergy g t s) 1 := by
-  induction t generalizing s with
+  induction t with
   | leaf n a => rfl
   | node a l r il ir =>
       simp only [weight, natEnergy]
@@ -224,7 +233,7 @@ theorem nat_response_exact {A : Type*} (g : A → ℕ → ℕ)
 theorem weight_score_monomial (t : Tree ℕ) (s : Finset (Obs t)) :
     weight (fun l k => (Polynomial.monomial (l * k ^ 2) 1 : Polynomial ℕ)) t s =
       Polynomial.monomial (score t s) 1 := by
-  induction t generalizing s with
+  induction t with
   | leaf n l => rfl
   | node l a b ia ib =>
       simp only [weight, score]
@@ -278,18 +287,18 @@ theorem hill_two_variance_exact (t : Tree ℕ) (H m : ℕ) :
 /-- Every sampled observation contributes exactly the common root-to-tip height. -/
 theorem clock_mass (t : Tree ℕ) (H : ℕ) (hc : Clock t H) (s : Finset (Obs t)) :
     mass t s = H * s.card := by
-  induction t generalizing H s with
+  induction t generalizing H with
   | leaf n l => simpa [Clock, mass] using congrArg (fun x => x * s.card) hc
   | node l a b ia ib =>
       obtain ⟨h, rfl, ha, hb⟩ := hc
       have hcard := Finset.card_toLeft_add_card_toRight (u := s)
       simp only [mass]
-      rw [ia h ha, ib h hb]
-      nlinarith
+      rw [ia h ha, ib h hb, Nat.add_mul, add_assoc, ← Nat.mul_add h, hcard]
+      rfl
 
 /-- Squaring a nonnegative integer count can only increase it. -/
 theorem mass_le_score (t : Tree ℕ) (s : Finset (Obs t)) : mass t s ≤ score t s := by
-  induction t generalizing s with
+  induction t with
   | leaf n l =>
       have hk : s.card ≤ s.card ^ 2 := by
         by_cases hz : s.card = 0
@@ -309,7 +318,7 @@ theorem mass_le_score (t : Tree ℕ) (s : Finset (Obs t)) : mass t s ≤ score t
 /-- Each descendant count is at most the whole sample count. -/
 theorem score_le_card_mass (t : Tree ℕ) (s : Finset (Obs t)) :
     score t s ≤ s.card * mass t s := by
-  induction t generalizing s with
+  induction t with
   | leaf n l => simp only [score, mass]; nlinarith
   | node l a b ia ib =>
       have ha := ia s.toLeft
@@ -319,7 +328,10 @@ theorem score_le_card_mass (t : Tree ℕ) (s : Finset (Obs t)) :
       have hma := Nat.mul_le_mul_right (mass a s.toLeft) hca
       have hmb := Nat.mul_le_mul_right (mass b s.toRight) hcb
       simp only [score, mass]
-      nlinarith
+      calc
+        _ ≤ l * s.card ^ 2 + s.card * mass a s.toLeft + s.card * mass b s.toRight :=
+          Nat.add_le_add (Nat.add_le_add (le_refl _) (ha.trans hma)) (hb.trans hmb)
+        _ = _ := by ring
 
 /-- Sharp score bounds justify finite dense storage and exclude zero denominators. -/
 theorem clock_score_bounds (t : Tree ℕ) (H : ℕ) (hc : Clock t H)
@@ -345,8 +357,14 @@ theorem work_bound {A : Type*} (t : Tree A) (m : ℕ) :
 theorem two_tip_distribution :
     scoreTable (.node 0 (.leaf 2 1) (.leaf 1 1)) 2 =
       Polynomial.monomial 4 1 + Polynomial.monomial 2 2 := by
-  norm_num [scoreTable, table, Finset.sum_range_succ, Polynomial.monomial_mul_monomial] <;>
-    simp [← Polynomial.monomial_add]
+  norm_num [scoreTable, table, Finset.sum_range_succ, Polynomial.monomial_mul_monomial]
+  have hprod : Polynomial.monomial 1 (1 : ℕ) *
+      (Polynomial.monomial 1 1 * (2 : Polynomial ℕ)) = Polynomial.monomial 2 2 := by
+    have htwo : (2 : Polynomial ℕ) = Polynomial.monomial 0 2 := by simp
+    rw [htwo, ← mul_assoc, Polynomial.monomial_mul_monomial,
+      Polynomial.monomial_mul_monomial] <;> norm_num
+  rw [show (2 : Polynomial ℕ) * Polynomial.monomial 1 1 * Polynomial.monomial 1 1 =
+    Polynomial.monomial 1 1 * (Polynomial.monomial 1 1 * 2) by ac_rfl, hprod, add_comm]
 
 /-- The order-one values in the same two-tip sample are exactly one and two. -/
 theorem two_tip_shannon_values :
@@ -355,7 +373,9 @@ theorem two_tip_shannon_values :
   constructor
   · norm_num [entropyTerm]
   · have h : entropyTerm 2 1 + entropyTerm 2 1 = Real.log 2 := by
-      norm_num [entropyTerm, one_div, Real.log_inv] <;> ring
+      norm_num [entropyTerm]
+      rw [show (1 / 2 : ℝ) = (2 : ℝ)⁻¹ by norm_num, Real.log_inv]
+      ring
     rw [h, Real.exp_log (by norm_num)]
 
 /-- Exponentiating the expected entropy also differs from the true mean. -/
@@ -368,7 +388,10 @@ theorem two_tip_shannon_gap : (2 : ℝ) ^ ((2 : ℝ) / 3) < 5 / 3 := by
   have hc : Real.exp ((2 / 3 : ℝ) * Real.log 2) ^ 3 = 4 := by
     rw [← Real.exp_mul_natCast]
     have hmul : ((2 / 3 : ℝ) * Real.log 2) * (3 : ℝ) = Real.log 2 * (2 : ℝ) := by ring
-    rw [hmul, Real.exp_mul_natCast, Real.exp_log (by norm_num)]
+    change Real.exp (((2 / 3 : ℝ) * Real.log 2) * (3 : ℝ)) = 4
+    rw [hmul]
+    change Real.exp (Real.log (2 : ℝ) * ((2 : ℕ) : ℝ)) = 4
+    rw [Real.exp_mul_natCast, Real.exp_log (by norm_num)]
     norm_num
   apply lt_of_pow_lt_pow_left₀ 3 (by norm_num)
   rw [hc]

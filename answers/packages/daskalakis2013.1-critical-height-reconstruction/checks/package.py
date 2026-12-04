@@ -1,48 +1,28 @@
 #!/usr/bin/env python3
-"""Create or verify a deterministic standalone submission ZIP."""
-import argparse
-import hashlib
-from io import BytesIO
+"""Rebuild deterministic Palomar source archive and SHA256 manifests."""
 from pathlib import Path
-import zipfile
-
+import hashlib,zipfile
 ROOT=Path(__file__).resolve().parents[1]
-OMIT={'submission.zip','submission.sha256','MANIFEST.sha256'}
-SUFFIXES={'.aux','.log','.out','.fls','.fdb_latexmk','.pyc'}
+EXCLUDE={'submission.zip','submission.sha256','MANIFEST.sha256'}
 
-
-def packaged_files():
-    files={}
+def files():
     for p in sorted(ROOT.rglob('*')):
-        relative=p.relative_to(ROOT)
-        if not p.is_file() or p.name in OMIT or p.suffix in SUFFIXES: continue
-        if any(part in {'.lake','__pycache__','.git'} for part in relative.parts): continue
-        files[relative.as_posix()]=p.read_bytes()
-    manifest=''.join(hashlib.sha256(b).hexdigest()+'  '+name+'\n' for name,b in files.items()).encode()
-    files['MANIFEST.sha256']=manifest
-    out=BytesIO()
-    with zipfile.ZipFile(out,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
-        for name,b in sorted(files.items()):
-            info=zipfile.ZipInfo(ROOT.name+'/'+name,(1980,1,1,0,0,0))
-            info.compress_type=zipfile.ZIP_DEFLATED
-            info.external_attr=0o644<<16
-            z.writestr(info,b)
-    archive=out.getvalue()
-    checksum=(hashlib.sha256(archive).hexdigest()+'  submission.zip\n').encode()
-    return {'MANIFEST.sha256':manifest,'submission.zip':archive,'submission.sha256':checksum},len(files)
-
+        r=p.relative_to(ROOT)
+        if not p.is_file() or p.name in EXCLUDE:continue
+        if any(x in {'.lake','__pycache__'} for x in r.parts):continue
+        if p.suffix in {'.pyc','.aux','.log','.out'}:continue
+        yield p
 
 def main():
-    parser=argparse.ArgumentParser()
-    parser.add_argument('--check',action='store_true')
-    args=parser.parse_args()
-    outputs,count=packaged_files()
-    for name,b in outputs.items():
-        path=ROOT/name
-        if args.check:
-            if not path.exists() or path.read_bytes()!=b: raise SystemExit(f'archive mismatch: {name}')
-        else: path.write_bytes(b)
-    print(f'{"Verified" if args.check else "Created"} deterministic archive with {count} files.')
-
-
-if __name__=='__main__': main()
+    fs=list(files())
+    (ROOT/'MANIFEST.sha256').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.relative_to(ROOT).as_posix()+'\n' for p in fs))
+    fs.append(ROOT/'MANIFEST.sha256')
+    with zipfile.ZipFile(ROOT/'submission.zip','w',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
+        for p in sorted(fs):
+            info=zipfile.ZipInfo(ROOT.name+'/'+p.relative_to(ROOT).as_posix(),(2026,11,29,0,0,0))
+            info.compress_type=zipfile.ZIP_DEFLATED;info.external_attr=0o100644<<16
+            z.writestr(info,p.read_bytes())
+    digest=hashlib.sha256((ROOT/'submission.zip').read_bytes()).hexdigest()
+    (ROOT/'submission.sha256').write_text(digest+'  submission.zip\n')
+    print('archive entries',len(fs),'sha256',digest)
+if __name__=='__main__':main()

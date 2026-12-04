@@ -2,7 +2,7 @@
 
 The paper and proof draft use the same finite scalar model. Each rate law has positive atom weights summing to one and nonnegative rate atoms. Population durations are nonnegative and coalescence rates positive. Environment laws may differ by population; their independent draws at different loci use the same laws.
 
-The proof draft has been inspected at source level. It has not been elaborated, compiled or kernel checked. All theorem bodies in the proof library and independent Solution are supplied, and no custom axioms are declared. The Challenge alone deliberately replaces theorem bodies with `sorry`.
+Lean, NanoDa, and verified Con-Ron accepted all 32 principal targets. The Challenge uses intentional exercises.
 
 ## Definitions and generative boundary
 
@@ -18,7 +18,7 @@ The proof draft has been inspected at source level. It has not been elaborated, 
 | Product of means | `pathAttenuation` | Product of the population attenuation means |
 | Effective edge length | `edgeLength` | Negative log attenuation plus the child/parent half-log potential difference |
 | Path construction | `decoratePath` | Assigns the actual internal factors and the terminal leaf potential one |
-| Normalized METAL distance | `jcDistance` | Negative logarithm of the scalar correlation |
+| JC69 METAL distance | `jcDistance` | Three quarters of the negative log of the scalar correlation |
 | NJ criterion and reduction | `njQ`, `njReduced` | Literal finite row sums and standard reduction formula |
 
 The source starts from the evaluated two-lineage exponential formulas. The identification of those formulas with the standard MSC pair marginal and the evaluation of its density integral are credited background, not formalized integral theorems. The independent finite expectation is defined and factorized explicitly; the core theorem does not assume a tree metric or the desired correlation factorization.
@@ -58,11 +58,9 @@ Atteson's all-edge safety-radius theorem is external. For an internal-edge-only 
 
 The formal source derives the row shift from the full sum, then proves that the literal NJ criterion changes by the same `−2Σs` for every distinct pair. It also proves that the reduction gives the old taxon's shift `s_k` when the new cluster is assigned shift zero. Induction with deterministic consistent tie handling preserves all joining choices. Applying the classical safety theorem to the shifted distances therefore yields the same topology for the original distances. The draft does not rely on an assumed row-sum transformation.
 
-## Submission-source identity
+## Comparator
 
-`lean/scripts/sync.py` constructs both independent submission modules from the library. It preserves all definitions, namespaces, open declarations and section binders. In Solution it preserves all proofs; in Challenge it replaces only theorem bodies by intentional placeholders. It selects 32 main declarations for Comparator and emits an axiom-audit script. The check mode verifies byte identity against regenerated sources.
-
-The independent Solution does not import the Challenge. Both import only Mathlib, so a future Comparator run will compare independently elaborated declarations. The actual compiler, standard-axiom audit, Comparator and NanoDa checks remain deferred and no successful result is inferred from the textual synchronization check.
+Challenge and Solution elaborate independently against the pinned Mathlib revision. The [Comparator configuration](../lean/palomar/RandomRates/comparator.json) lists the 32 targets.
 
 ## External background and excluded extensions
 

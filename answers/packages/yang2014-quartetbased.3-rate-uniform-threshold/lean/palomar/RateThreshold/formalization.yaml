@@ -2,10 +2,9 @@
 version: v0.4
 project:
   name: A sharp rate-uniform threshold for QuartetSuite
-  description: 'Source-reviewed uncompiled Lean drafts: the actual four-taxon QuartetSuite threshold succeeds
-    at every positive JC rate for paired-cherry pendant lengths (a,a,b,b) exactly when the percentage is 100/3
-    and s≥(a+b)/6. Literal source-rule minima, a positive polynomial certificate, finite mixtures with post-mixture
-    minima, robustness and an arbitrary-pendant obstruction are included. Overall catalogue question: Partial.'
+  description: Exact all-rate QuartetSuite threshold for positive paired-cherry JC quartets, literal source-rule
+    weights, switched-candidate sign certificate, and finite mixtures on the same split with minima taken
+    after mixing.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -23,9 +22,11 @@ sources:
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  location: docs/paper.tex in this directory
+  location: ../../../docs/paper.pdf
   relationship: other
-  note: AI-developed draft manuscript, not independently human-reviewed.
+  note: Exact all-rate QuartetSuite threshold for positive paired-cherry JC quartets, literal source-rule
+    weights, switched-candidate sign certificate, and finite mixtures on the same split with minima taken
+    after mixing.
 - title: Quartet-based methods to reconstruct phylogenetic networks
   authors:
   - Jialiang Yang
@@ -36,18 +37,14 @@ sources:
   type: article
   location: BMC Systems Biology 8:21 (2014)
   relationship: background
-  note: Algorithm QuartetA p.9 defines the exact percentage rule; p.10 poses the rate/length calibration question.
+  note: Algorithm QuartetA p.9 defines the exact percentage rule; p.10 poses the rate/length calibration
+    question.
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: 'All nine numbered manuscript results have explicit statement targets (36 targets total). The finite
-    four-state law and all actual trivial candidates are modeled. The sharp paired-cherry all-rate iff uses
-    real exponential limits, derivatives, and a common-right-slope lemma for the minimum. The switched-candidate
-    inequality has an explicit 299 positive-coefficient polynomial certificate. Mixtures are finite; their normalizer
-    takes minima after component candidates are summed. The broad source question remains Partial: arbitrary
-    pendant lengths beyond equal pairs, larger networks and non-JC models remain open. Robustness assumes summary-error
-    bounds; the Python calculator and runtime are outside formal targets. Lean compilation and kernel verification
-    have not run.'
+  scope: Exact all-rate QuartetSuite threshold for positive paired-cherry JC quartets, literal source-rule
+    weights, switched-candidate sign certificate, and finite mixtures on the same split with minima taken
+    after mixing.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -58,84 +55,162 @@ automation:
   methods:
   - method: agent
     framework: OpenAI Codex
-    tool_setup: Parallel question research with coordinating-agent independent algebraic and source review.
-      Exact finite-state rational checks and static statement synchronization. No Lean build.
-    prompting_notes: Find untouched theoretical quartet/quintet network inference questions; prioritize older
-      useful results; package one question per PR.
-  notes: Proof scripts are reviewed drafts. Standard axioms are permitted, not established by a runtime audit.
-    No Palomar submission or acceptance.
+  notes: Lean, NanoDa and verified Con-Ron accepted all 36 original targets.
 fidelity:
-  divergences: The numbered mathematical statements match their targets. The mixture normalizer is defined
-    by the actual two distinct candidate sums at each cherry, followed by the minima; it is not replaced by
-    the sum of component minima. Literal candidate formulas supply the model bridge; event linearity under
-    mixing and the input-to-summary triangle inequality are explanatory mathematical steps. Finite mixtures
-    only. Python execution and runtime are not formalized. All declarations remain source-reviewed uncompiled
-    drafts.
+  divergences: The mixture normalizer sums the two candidate types before taking their minima. The deterministic
+    stability theorem uses three summary errors. The manuscript derives the summary errors from the input
+    bounds. The general source question remains open for arbitrary pendants, larger networks and other substitution
+    models.
 review:
-  status: self-assessed
+  status: source reviewed and kernel verified
   reviewers:
-  - OpenAI Codex coordinating agent
-  notes: No human expert review or original-author endorsement. Independent literal JC sums confirmed P, F,
-    D; the false-gap sign-changing derivative was checked and the proof uses two endpoint interpolation. The
-    extension derives both trivial candidate types, handles candidate switching with exact integer coefficients,
-    and tests the literal law in cross, same and tie regimes. Exact mixtures include noncommuting minima. The
-    overall question is Partial.
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted all 36 original targets.
 alignment:
   namespace: RateThresholdChallenge
-  verification_status: uncompiled draft
   statements:
-  - source: 'Lemma 1: literal quartet and actual trivial weights'
-    lean:
-    - raw_true_formula
-    - raw_false_formula
-    - raw_other_false_formula
-    - actual_pendant_formula
-    - actual_mean_pendant_formula
-    - quartet_gap
-    - pendant_positive
-  - source: 'Proposition 2: exact successful interval'
-    lean:
-    - exact_threshold_interval
-  - source: 'Theorem 3: sharp all-rate classification'
-    lean:
-    - separation
-    - rate_uniform_iff
-    - no_other_percentage
-    - saturation_limits
-    - true_derivative
-    - pendant_derivative
-  - source: 'Lemma 4: literal paired-cherry weights and actual normalizer'
-    lean:
-    - balanced_true_formula
-    - balanced_false_formulas
-    - balanced_actual_pendant_formula
-    - balanced_actual_mean_formula
-    - balanced_cross_mean_formula
-  - source: 'Theorem 5: complete paired-cherry all-rate iff'
-    lean:
-    - balanced_separation
-    - balanced_rate_strict
-    - balanced_rate_uniform_iff
-    - balanced_percentage_iff
-    - balanced_saturation_limits
-    - balanced_true_derivative
-    - balanced_cross_derivative
-    - balanced_same_derivative
-    - balanced_mean_right_slope
-  - source: 'Theorem 6: finite equal-pendant mixtures'
-    lean:
-    - finite_mixture_separation
-    - finite_mixture_pendant
-  - source: 'Theorem 7: finite paired-cherry mixtures with actual post-mixture minima'
-    lean:
-    - balanced_mixture_bounds
-    - balanced_finite_mixture_separation
-  - source: 'Proposition 8: deterministic robustness'
-    lean:
-    - robust_threshold
-  - source: 'Proposition 9: arbitrary unequal-pendant boundary'
-    lean:
-    - unequal_pendant_obstruction
-    - unequal_geometry_certificate
-    - unequal_length_certificate
+  - source: Lemma 1 with literal quartet and actual trivial weights
+    lean: RateThresholdChallenge.raw_true_formula
+    module: RateThreshold.Solution
+    status: proved
+  - source: Lemma 1 with literal quartet and actual trivial weights
+    lean: RateThresholdChallenge.raw_false_formula
+    module: RateThreshold.Solution
+    status: proved
+  - source: Lemma 1 with literal quartet and actual trivial weights
+    lean: RateThresholdChallenge.raw_other_false_formula
+    module: RateThreshold.Solution
+    status: proved
+  - source: Lemma 1 with literal quartet and actual trivial weights
+    lean: RateThresholdChallenge.actual_pendant_formula
+    module: RateThreshold.Solution
+    status: proved
+  - source: Lemma 1 with literal quartet and actual trivial weights
+    lean: RateThresholdChallenge.actual_mean_pendant_formula
+    module: RateThreshold.Solution
+    status: proved
+  - source: Lemma 1 with literal quartet and actual trivial weights
+    lean: RateThresholdChallenge.quartet_gap
+    module: RateThreshold.Solution
+    status: proved
+  - source: Lemma 1 with literal quartet and actual trivial weights
+    lean: RateThresholdChallenge.pendant_positive
+    module: RateThreshold.Solution
+    status: proved
+  - source: Proposition 2 with exact successful interval
+    lean: RateThresholdChallenge.exact_threshold_interval
+    module: RateThreshold.Solution
+    status: proved
+  - source: Theorem 3 with sharp all-rate classification
+    lean: RateThresholdChallenge.separation
+    module: RateThreshold.Solution
+    status: proved
+  - source: Theorem 3 with sharp all-rate classification
+    lean: RateThresholdChallenge.rate_uniform_iff
+    module: RateThreshold.Solution
+    status: proved
+  - source: Theorem 3 with sharp all-rate classification
+    lean: RateThresholdChallenge.no_other_percentage
+    module: RateThreshold.Solution
+    status: proved
+  - source: Theorem 3 with sharp all-rate classification
+    lean: RateThresholdChallenge.saturation_limits
+    module: RateThreshold.Solution
+    status: proved
+  - source: Theorem 3 with sharp all-rate classification
+    lean: RateThresholdChallenge.true_derivative
+    module: RateThreshold.Solution
+    status: proved
+  - source: Theorem 3 with sharp all-rate classification
+    lean: RateThresholdChallenge.pendant_derivative
+    module: RateThreshold.Solution
+    status: proved
+  - source: Theorem 6 with finite equal-pendant mixtures
+    lean: RateThresholdChallenge.finite_mixture_separation
+    module: RateThreshold.Solution
+    status: proved
+  - source: Theorem 6 with finite equal-pendant mixtures
+    lean: RateThresholdChallenge.finite_mixture_pendant
+    module: RateThreshold.Solution
+    status: proved
+  - source: Proposition 8 with deterministic robustness
+    lean: RateThresholdChallenge.robust_threshold
+    module: RateThreshold.Solution
+    status: proved
+  - source: Proposition 9 with arbitrary unequal-pendant boundary
+    lean: RateThresholdChallenge.unequal_pendant_obstruction
+    module: RateThreshold.Solution
+    status: proved
+  - source: Proposition 9 with arbitrary unequal-pendant boundary
+    lean: RateThresholdChallenge.unequal_geometry_certificate
+    module: RateThreshold.Solution
+    status: proved
+  - source: Proposition 9 with arbitrary unequal-pendant boundary
+    lean: RateThresholdChallenge.unequal_length_certificate
+    module: RateThreshold.Solution
+    status: proved
+  - source: Lemma 4 with literal paired-cherry weights and actual normalizer
+    lean: RateThresholdChallenge.balanced_true_formula
+    module: RateThreshold.Solution
+    status: proved
+  - source: Lemma 4 with literal paired-cherry weights and actual normalizer
+    lean: RateThresholdChallenge.balanced_false_formulas
+    module: RateThreshold.Solution
+    status: proved
+  - source: Lemma 4 with literal paired-cherry weights and actual normalizer
+    lean: RateThresholdChallenge.balanced_actual_pendant_formula
+    module: RateThreshold.Solution
+    status: proved
+  - source: Lemma 4 with literal paired-cherry weights and actual normalizer
+    lean: RateThresholdChallenge.balanced_actual_mean_formula
+    module: RateThreshold.Solution
+    status: proved
+  - source: Lemma 4 with literal paired-cherry weights and actual normalizer
+    lean: RateThresholdChallenge.balanced_cross_mean_formula
+    module: RateThreshold.Solution
+    status: proved
+  - source: Theorem 5 with complete paired-cherry all-rate iff
+    lean: RateThresholdChallenge.balanced_separation
+    module: RateThreshold.Solution
+    status: proved
+  - source: Theorem 5 with complete paired-cherry all-rate iff
+    lean: RateThresholdChallenge.balanced_rate_strict
+    module: RateThreshold.Solution
+    status: proved
+  - source: Theorem 5 with complete paired-cherry all-rate iff
+    lean: RateThresholdChallenge.balanced_rate_uniform_iff
+    module: RateThreshold.Solution
+    status: proved
+  - source: Theorem 5 with complete paired-cherry all-rate iff
+    lean: RateThresholdChallenge.balanced_percentage_iff
+    module: RateThreshold.Solution
+    status: proved
+  - source: Theorem 5 with complete paired-cherry all-rate iff
+    lean: RateThresholdChallenge.balanced_saturation_limits
+    module: RateThreshold.Solution
+    status: proved
+  - source: Theorem 5 with complete paired-cherry all-rate iff
+    lean: RateThresholdChallenge.balanced_true_derivative
+    module: RateThreshold.Solution
+    status: proved
+  - source: Theorem 5 with complete paired-cherry all-rate iff
+    lean: RateThresholdChallenge.balanced_cross_derivative
+    module: RateThreshold.Solution
+    status: proved
+  - source: Theorem 5 with complete paired-cherry all-rate iff
+    lean: RateThresholdChallenge.balanced_same_derivative
+    module: RateThreshold.Solution
+    status: proved
+  - source: Theorem 5 with complete paired-cherry all-rate iff
+    lean: RateThresholdChallenge.balanced_mean_right_slope
+    module: RateThreshold.Solution
+    status: proved
+  - source: Theorem 7 with finite paired-cherry mixtures with actual post-mixture minima
+    lean: RateThresholdChallenge.balanced_mixture_bounds
+    module: RateThreshold.Solution
+    status: proved
+  - source: Theorem 7 with finite paired-cherry mixtures with actual post-mixture minima
+    lean: RateThresholdChallenge.balanced_finite_mixture_separation
+    module: RateThreshold.Solution
+    status: proved
 acknowledgements: Lean 4, Mathlib and the authors of QuartetSuite.

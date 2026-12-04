@@ -5,6 +5,8 @@ namespace EdgeLaws
 open scoped BigOperators
 noncomputable section
 
+universe u
+
 def minimum {I : Type*} [Fintype I] [Nonempty I] (f : I → ℕ) : ℕ :=
   (Finset.univ.image f).min' (Finset.univ_nonempty.image f)
 
@@ -37,20 +39,20 @@ inductive Tree (K : Type*) where
       (costL : K → K → ℕ) (left : Tree K)
       (transitionR : K → K → ℝ) (costR : K → K → ℕ) (right : Tree K)
 
-def Data {K : Type*} : Tree K → Type _
+abbrev Data {K : Type*} : Tree K → Type _
   | .tip _ => K
   | .unary _ _ _ t => Data t
   | .fork _ _ _ l _ _ r => Data l × Data r
 
-def Tail {K : Type*} : Tree K → Type _
-  | .tip _ => Unit
+abbrev Tail {K : Type u} : Tree K → Type u
+  | .tip _ => PUnit
   | .unary _ _ _ t => K × Tail t
   | .fork _ _ _ l _ _ r => (K × Tail l) × (K × Tail r)
 
 abbrev Assignment {K : Type*} (t : Tree K) := K × Tail t
 
-instance tailFintype {K : Type*} [Fintype K] : (t : Tree K) → Fintype (Tail t)
-  | .tip _ => inferInstanceAs (Fintype Unit)
+instance tailFintype {K : Type u} [Fintype K] : (t : Tree K) → Fintype (Tail t)
+  | .tip _ => inferInstanceAs (Fintype (PUnit : Type u))
   | .unary _ _ _ t => by
       letI := tailFintype t
       exact inferInstanceAs (Fintype (K × Tail t))
@@ -59,8 +61,8 @@ instance tailFintype {K : Type*} [Fintype K] : (t : Tree K) → Fintype (Tail t)
       letI := tailFintype r
       exact inferInstanceAs (Fintype ((K × Tail l) × (K × Tail r)))
 
-instance tailNonempty {K : Type*} [Nonempty K] : (t : Tree K) → Nonempty (Tail t)
-  | .tip _ => inferInstanceAs (Nonempty Unit)
+instance tailNonempty {K : Type u} [Nonempty K] : (t : Tree K) → Nonempty (Tail t)
+  | .tip _ => inferInstanceAs (Nonempty (PUnit : Type u))
   | .unary _ _ _ t => by
       letI := tailNonempty t
       exact inferInstanceAs (Nonempty (K × Tail t))
@@ -77,20 +79,20 @@ def observations {K : Type*} : (t : Tree K) → Assignment t → Data t
 
 def rawCost {K : Type*} [DecidableEq K] (B : ℕ) :
     (t : Tree K) → Data t → Assignment t → ℕ
-  | .tip _, d, h => if h.1 = d then 0 else B + 1
+  | .tip _, d, h => if h.1 = (show K from d) then 0 else B + 1
   | .unary _ _ c t, d, h => rawCost B t d h.2 + c h.1 h.2.1
   | .fork _ _ c l _ d r, obs, h =>
       (rawCost B l obs.1 h.2.1 + c h.1 h.2.1.1) +
       (rawCost B r obs.2 h.2.2 + d h.1 h.2.2.1)
 
 def repair {K : Type*} : (t : Tree K) → Data t → Assignment t → Assignment t
-  | .tip _, d, _ => (d, ())
+  | .tip _, d, _ => (d, PUnit.unit)
   | .unary _ _ _ t, d, h => (h.1, repair t d h.2)
   | .fork _ _ _ l _ _ r, d, h =>
       (h.1, (repair l d.1 h.2.1, repair r d.2 h.2.2))
 
 def errors {K : Type*} [DecidableEq K] : (t : Tree K) → Data t → Assignment t → ℕ
-  | .tip _, d, h => if h.1 = d then 0 else 1
+  | .tip _, d, h => if h.1 = (show K from d) then 0 else 1
   | .unary _ _ _ t, d, h => errors t d h.2
   | .fork _ _ _ l _ _ r, d, h => errors l d.1 h.2.1 + errors r d.2 h.2.2
 
@@ -108,8 +110,9 @@ def hardMinimum {K : Type*} [DecidableEq K] [Fintype K] [Nonempty K]
     globalCost B l r d e c (repair l d h.1, repair r e h.2))
 
 def hardOptimalPairs {K : Type*} [DecidableEq K] [Fintype K] [Nonempty K]
-    (B : ℕ) (l r : Tree K) (d : Data l) (e : Data r) (c : K → K → ℕ) : Finset (K × K) :=
-  Finset.univ.filter (fun p => ∃ h : Assignment l × Assignment r,
+    (B : ℕ) (l r : Tree K) (d : Data l) (e : Data r) (c : K → K → ℕ) : Finset (K × K) := by
+  classical
+  exact Finset.univ.filter (fun p => ∃ h : Assignment l × Assignment r,
     (h.1.1, h.2.1) = p ∧ observations l h.1 = d ∧ observations r h.2 = e ∧
       globalCost B l r d e c h = hardMinimum B l r d e c)
 
@@ -126,7 +129,7 @@ def Bounded {K : Type*} (B : ℕ) : Tree K → Prop
 
 def compute {K : Type*} [DecidableEq K] [Fintype K] [Nonempty K]
     (B : ℕ) : (t : Tree K) → Data t → Signature K
-  | .tip _, d => normalize B (fun a => if a = d then 0 else B + 1)
+  | .tip _, d => normalize B (fun a => if a = (show K from d) then 0 else B + 1)
   | .unary _ _ c t, d => mergeUnary B c (compute B t d)
   | .fork _ _ c l _ d r, obs =>
       mergeBinary B c d (compute B l obs.1) (compute B r obs.2)
@@ -138,7 +141,7 @@ def combine {I J S : Type*} (f : I → J → S) (p : Dist I) (q : Dist J) : Dist
 
 def histories {K : Type*} [Fintype K] :
     (t : Tree K) → K → Dist (Assignment t)
-  | .tip f, a => Finsupp.single (a, ()) (f a)
+  | .tip f, a => Finsupp.single (a, PUnit.unit) (f a)
   | .unary f P _ t, a =>
       ∑ b, (f a * P a b) •
         (histories t b).mapDomain (fun h => (a, h))

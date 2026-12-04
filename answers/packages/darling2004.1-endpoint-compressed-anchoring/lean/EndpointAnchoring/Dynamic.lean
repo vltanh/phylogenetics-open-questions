@@ -14,6 +14,7 @@ theorem insert_last {M : Model} {a p b : ℕ} {C : Finset ℕ}
   have hn : b ∉ C := by
     intro h
     have hh := hC.2.2.2.1 b h
+    have hpb_lt := hpb.1
     omega
   refine ⟨⟨?_, Finset.mem_insert_of_mem hC.2.1, by simp, ?_, ?_⟩, ?_⟩
   · intro x hx
@@ -26,17 +27,19 @@ theorem insert_last {M : Model} {a p b : ℕ} {C : Finset ℕ}
     · have hh := hC.2.2.2.1 x hx
       exact ⟨hh.1, le_trans hh.2 (le_of_lt hpb.1)⟩
   · intro x hx y hy hxy
-    rcases Finset.mem_insert.mp hx with rfl | hx
-    · rcases Finset.mem_insert.mp hy with rfl | hy
-      · omega
-      · have hh := hC.2.2.2.1 y hy
-        omega
-    · rcases Finset.mem_insert.mp hy with rfl | hy
-      · have hxp := (hC.2.2.2.1 x hx).2
-        rcases lt_or_eq_of_le hxp with hlt | rfl
-        · exact before_trans (hC.2.2.2.2 x hx p hC.2.2.1 hlt) hpb
-        · exact hpb
-      · exact hC.2.2.2.2 x hx y hy hxy
+    have hpb_lt := hpb.1
+    by_cases hyb : y = b
+    · subst y
+      have hxC := (Finset.mem_insert.mp hx).resolve_left (ne_of_lt hxy)
+      have hxp := (hC.2.2.2.1 x hxC).2
+      rcases lt_or_eq_of_le hxp with hlt | heq
+      · exact before_trans (hC.2.2.2.2 x hxC p hC.2.2.1 hlt) hpb
+      · simpa only [heq] using hpb
+    · have hyC := (Finset.mem_insert.mp hy).resolve_left hyb
+      have hyle := (hC.2.2.2.1 y hyC).2
+      have hxb : x ≠ b := by omega
+      have hxC := (Finset.mem_insert.mp hx).resolve_left hxb
+      exact hC.2.2.2.2 x hxC y hyC hxy
   · simp [score, hn]
 
 /-- Feasibility does not require enumerating the finite support family. -/
@@ -142,7 +145,7 @@ theorem stepValue_congr {M : Model} {D F : Endpoint → ℚ} {a b : ℕ}
     exact h
   unfold stepValue
   split_ifs with hn
-  · rw [himage]
+  · simp [himage]
   · rfl
 
 /-- Any table computed from the stated base and predecessor recurrence is exact. -/
@@ -152,7 +155,7 @@ theorem recurrence_unique {M : Model} {D : Endpoint → ℚ}
   intro a b
   revert a
   induction b using Nat.strong_induction_on with
-  | h b ih =>
+  | ind b ih =>
       intro a h
       have hv := value_recurrence M a b h
       have hd := hD a b h
@@ -172,10 +175,7 @@ theorem preprocessing_loop_count (n g : ℕ) :
     ((Finset.range n) ×ˢ (Finset.range n)).card = n * n ∧
     ((Finset.range n) ×ˢ ((Finset.range n) ×ˢ (Finset.range n))).card = n ^ 3 ∧
     ((Finset.range g) ×ˢ ((Finset.range n) ×ˢ (Finset.range n))).card = g * n ^ 2 := by
-  simp only [Finset.card_product, Finset.card_range]
-  constructor
-  · rfl
-  · constructor <;> ring
+  simp [Finset.card_product, pow_succ, Nat.mul_assoc]
 
 end
 end EndpointAnchoring

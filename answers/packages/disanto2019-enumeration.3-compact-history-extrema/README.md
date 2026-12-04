@@ -20,9 +20,7 @@ and the classification of every shape attaining the second-largest count remain 
 ## Status and mathematical boundary
 
 The paper and Lean source were reviewed for matching definitions, statements and
-arguments. The Lean project is an **uncompiled draft**: no kernel, Comparator,
-NanoDa or Palomar acceptance is claimed. The library and Solution contain no
-`sorry`, `admit` or added axioms. Challenge placeholders are intentional.
+arguments. The pinned Lean build and standard-axiom audit passed. Lean, NanoDa and verified con-ron accepted all six Solution targets through Comparator. The Challenge contains the intentional target placeholders.
 
 The representation of compact histories by subtree-capacity vectors is the
 published Corollary 7 of Disanto–Rosenberg. Catalan numbers are defined in Lean
@@ -44,7 +42,7 @@ Exact checks cover 850 shapes (1–12 taxa), 341,446 direct labelings through ni
 taxa, 838 missing-label witnesses, 1,094 injected Catalan examples, and 35 sizes
 of the sharp balanced-core construction. See [recorded counts](checks/results.json).
 
-Future machine verification, **not performed in this draft**:
+Reproduce the Lean checks with the following commands.
 
 ```sh
 cd lean

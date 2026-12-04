@@ -17,7 +17,7 @@ Pinned dependencies, the PDF/TeX manuscript, exact tests, source audits, researc
 
 Prepared for submission review. The proof library and Solution have no admissions or new axioms;
 only Challenge targets are intentionally unproved. Independent agents reviewed the proof sources.
-Lean elaboration, compilation, kernel checks, the axiom audit, Comparator and NanoDa were not run.
+The pinned Lean build and standard-axiom audit passed. Lean, NanoDa and verified con-ron accepted all thirteen Solution targets through Comparator.
 No package has been sent to Palomar, and no acceptance is claimed.
 
 ## Reproduce checks
@@ -31,7 +31,7 @@ python3 lean/scripts/sync_challenge_defs.py --check
 python3 checks/package.py --check
 ```
 
-From `lean/`, for later execution of the formal checks:
+From `lean/`, reproduce the formal checks.
 
 ```sh
 lake exe cache get

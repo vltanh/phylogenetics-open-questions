@@ -6,12 +6,14 @@ namespace IntegerPAM
 
 /-- A verifiable diagonalization over the reals.  Algebraicity is an algorithmic
 input restriction, not needed for the mathematical identities. -/
-structure SpectralCertificate (ι : Type*) [Fintype ι] [DecidableEq ι] where
-  P U V : Matrix ι ι ℝ
+structure SpectralCertificate.{u} (ι : Type u) [Fintype ι] [DecidableEq ι] where
+  P : Matrix ι ι ℝ
+  U : Matrix ι ι ℝ
+  V : Matrix ι ι ℝ
   eigen : ι → ℝ
   stationary : ι → ℝ
   stationary_pos : ∀ i, 0 < stationary i
-  positive : ∀ i j, 0 < P i j
+  positive : ∀ (i j : ι), (0 : ℝ) < P i j
   UV : U * V = 1
   VU : V * U = 1
   reconstruct : P = U * Matrix.diagonal eigen * V
@@ -34,7 +36,8 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
           rw [mul_assoc c.U, Matrix.diagonal_mul_diagonal]
           simp only [pow_succ]
 
- def spectralTable (c : SpectralCertificate ι) (i j : ι) : ExpPoly :=
+ def spectralTable.{u} {ι : Type u} [Fintype ι] [DecidableEq ι]
+    (c : SpectralCertificate ι) (i j : ι) : ExpPoly :=
   ∑ r : ι, MonoidAlgebra.single (c.eigen r)
     (c.U i r * c.V r j / c.stationary j)
 
@@ -78,7 +81,6 @@ end IntegerPAM
 
 namespace IntegerPAM
 open scoped BigOperators
-noncomputable section
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
  theorem table_nonnegative (c : SpectralCertificate ι) (he : ∀ i, 0 ≤ c.eigen i)

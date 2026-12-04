@@ -10,4 +10,4 @@ The catalogue package for [PR 158](https://github.com/vltanh/phylogenetics-open-
 
 ## Attribution
 
-Gerton Lunter, István Miklós, Yun S. Song and Jotun Hein are responsible for the full-tree algorithm and quartet analysis. Jeffrey Thorne and Hirohisa Kishino developed the earlier distance method. OpenAI Codex traced both approaches for the Formal Phylogenetics catalogue. The package has no independent mathematical or fidelity assessment.
+Gerton Lunter, István Miklós, Yun S. Song and Jotun Hein are responsible for the full-tree algorithm and quartet analysis. Jeffrey Thorne and Hirohisa Kishino developed the earlier distance method. OpenAI Codex traced both approaches for the Formal Phylogenetics catalogue.

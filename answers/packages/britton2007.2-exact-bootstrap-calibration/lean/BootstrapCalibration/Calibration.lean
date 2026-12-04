@@ -83,7 +83,7 @@ theorem long_unanimous_gap {n : ℕ} (hn : 0 < n) {K : ℝ} (hK : 1 < K) :
   have hK0 : 0 < K := by linarith
   have hden : 0 < K*(n:ℝ) := mul_pos hK0 hnR
   have hx : 0 ≤ 1/(K*(n:ℝ)) := by positivity
-  have hncalc : (n:ℝ)*(1/(K*(n:ℝ))) = 1/K := by field_simp; ring
+  have hncalc : (n:ℝ)*(1/(K*(n:ℝ))) = 1/K := by field_simp
   have hsmall : (n:ℝ)*(1/(K*(n:ℝ))) < 1 := by
     rw [hncalc]
     exact (div_lt_iff₀ hK0).2 (by linarith)
@@ -92,7 +92,7 @@ theorem long_unanimous_gap {n : ℕ} (hn : 0 < n) {K : ℝ} (hK : 1 < K) :
   have hpow : 0 < (1+1/(K*(n:ℝ)))^n := by positivity
   have hA : (1+1/(K*(n:ℝ)))^n * (K-1) ≤ K := by
     have hh := mul_le_mul_of_nonneg_right hp (le_of_lt hK0)
-    have hid : (1-1/K)*K=K-1 := by field_simp; ring
+    have hid : (1-1/K)*K=K-1 := by field_simp
     calc
       (1+1/(K*(n:ℝ)))^n * (K-1) =
           ((1+1/(K*(n:ℝ)))^n * (1-1/K))*K := by rw [← hid]; ring
@@ -145,7 +145,7 @@ theorem exponential_failure_separation {r : ℝ} (hr : 0 < r)
   have hc : 0 ≤ (r/27)^m := by positivity
   have hh := mul_le_mul_of_nonneg_left hp hc
   have hid : (r/27)^m * (2/r^m) = 2*(1/27:ℝ)^m := by
-    rw [div_pow]
+    rw [div_pow, div_pow]
     field_simp
     <;> ring
   rw [hid] at hh

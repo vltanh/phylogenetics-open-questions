@@ -9,7 +9,6 @@ public import MuFingerprint.Defs
 
 The numerical estimate uses Mathlib's elementary Chebyshev lower bound. It
 does not assume the prime number theorem or a prime-generation oracle.
-Source-reviewed draft; no Lean compilation has been run.
 -/
 
 namespace MuFingerprint
@@ -22,8 +21,9 @@ theorem prime_supply_quadratic (M : ℕ) :
   let N : ℕ := 256 * (M + 1) ^ 2
   let k : ℝ := 16 * ((M : ℝ) + 1)
   have hN : 4 ≤ N := by
+    have hone : 1 ≤ (M + 1)^2 := Nat.one_le_pow _ _ (by omega)
     dsimp [N]
-    nlinarith
+    omega
   have hk : 0 < k := by
     dsimp [k]
     positivity
@@ -55,7 +55,7 @@ theorem prime_supply_quadratic (M : ℕ) :
   have hproduct : k * k ≤ k * (4 * (Nat.primeCounting N : ℝ)) := by
     nlinarith
   have hkBound : k ≤ 4 * (Nat.primeCounting N : ℝ) :=
-    (mul_le_mul_left hk).mp hproduct
+    le_of_mul_le_mul_left hproduct hk
   have hreal : (4 : ℝ) * ((M : ℝ) + 1) ≤ (Nat.primeCounting N : ℝ) := by
     dsimp [k] at hkBound
     linarith
@@ -69,7 +69,10 @@ theorem exists_small_prime_pool (M : ℕ) :
   classical
   let N := 256 * (M + 1) ^ 2
   let S := (Nat.primesLE N).erase 2
-  have hN : 2 ≤ N := by dsimp [N]; nlinarith
+  have hN : 2 ≤ N := by
+    have hone : 1 ≤ (M + 1)^2 := Nat.one_le_pow _ _ (by omega)
+    dsimp [N]
+    omega
   have htwo : 2 ∈ Nat.primesLE N := Nat.mem_primesLE.mpr ⟨hN, Nat.prime_two⟩
   have hcard : 4 * M + 3 ≤ S.card := by
     simp only [S, Finset.card_erase_of_mem htwo, Nat.primesLE_card_eq_primeCounting]
@@ -125,7 +128,7 @@ theorem prime_supply_quasilinear (M k : ℕ) (hk : 1 ≤ k)
   have hpiMul := (div_le_iff₀ hlogN).mp hpi
   have hreal : (N : ℝ) ≤
       (Nat.primeCounting N : ℝ) * (6 + 2 * (k : ℝ)) := by
-    apply (mul_le_mul_right hlogTwo).mp
+    apply le_of_mul_le_mul_right _ hlogTwo
     calc
       (N : ℝ) * Real.log 2 ≤
           (Nat.primeCounting N : ℝ) * Real.log (N : ℝ) := hpiMul
@@ -145,7 +148,7 @@ theorem prime_supply_bitlength (M : ℕ) :
     8 * (M + 1) ≤ Nat.primeCounting (64 * (M + 1) * Nat.size (M + 1)) := by
   exact prime_supply_quasilinear M (Nat.size (M + 1))
     (Nat.size_pos.mpr (Nat.succ_pos M)) (Nat.lt_size_self _).le
-    (Nat.lt_two_pow_self _).le
+    (Nat.lt_two_pow_self (n := Nat.size (M + 1))).le
 
 /-- Corollary 6.8: an actual O(M log M) bounded pool, including all small cases. -/
 theorem exists_fast_prime_pool (M : ℕ) :

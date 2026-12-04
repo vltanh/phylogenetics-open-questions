@@ -95,10 +95,18 @@ theorem potential_cell (n t : ℕ) (V : Point→ℤ) (c r : Point) (o : Order)
     (ht : 0<t) (hc : c.x<n ∧ c.y<n ∧ c.z<n)
     (hr : r.x≤t ∧ r.y≤t ∧ r.z≤t) (hs : sorted o r) :
     potential n t V ⟨c.x*t+r.x,c.y*t+r.y,c.z*t+r.z⟩ = affine V c r t o := by
-  rw [potential_permute n t V _ o]
-  cases o <;>
-    simp only [permute, inverse, sorted, affine] at * <;>
-    apply potential_cell012 <;> aesop
+  have hperm : permute o ⟨c.x*t+r.x,c.y*t+r.y,c.z*t+r.z⟩ =
+      ⟨(permute o c).x*t+(permute o r).x,
+        (permute o c).y*t+(permute o r).y,
+        (permute o c).z*t+(permute o r).z⟩ := by
+    cases o <;> rfl
+  rw [potential_permute n t V _ o, hperm]
+  unfold affine
+  have hc' : (permute o c).x < n ∧ (permute o c).y < n ∧ (permute o c).z < n := by
+    cases o <;> simp only [permute] <;> aesop
+  have hr' : (permute o r).x ≤ t := by
+    cases o <;> simp only [permute] <;> aesop
+  exact potential_cell012 n t _ (permute o c) (permute o r) ht hc' ⟨hs.1, hs.2, hr'⟩
 
 private theorem affine_step (V : Point→ℤ) (c r : Point) (o : Order) (m : Mask) (t : ℕ) :
     affine V c (plus r (maskPoint m)) t o - affine V c r t o = slope V c o m := by
@@ -148,8 +156,7 @@ private theorem letter_cell (f : ℕ→Bool) (p c : ℕ) (b : Bool)
     (h : δ b=1 → p=c) : letter f p b = letter f c b := by
   cases b
   · rfl
-  · simp only [δ, if_true] at h
-    rw [h rfl]
+  · rw [h (by rfl)]
 
 /-- Soundness of one simplex-gradient inequality for an actual alignment column. -/
 theorem certified_step (n t : ℕ) (mode : Mode) (w : Words) (V : Point→ℤ)
@@ -172,7 +179,7 @@ theorem certified_step (n t : ℕ) (mode : Mode) (w : Words) (V : Point→ℤ)
       ⟨cx*t+(rx+δ m.x),cy*t+(ry+δ m.y),cz*t+(rz+δ m.z)⟩ := by
     rw [pp]; simp only [advance,plus,maskPoint]; congr 1 <;> omega
   have h0 := potential_cell n t V c.point r o ht
-    ⟨hcx,hcy,hcz⟩ ⟨by omega,by omega,by omega⟩ ho
+    ⟨hcx,hcy,hcz⟩ (by dsimp [r]; exact ⟨by omega,by omega,by omega⟩) ho
   have h1 := potential_cell n t V c.point (plus r (maskPoint m)) o ht
     ⟨hcx,hcy,hcz⟩ ⟨hrx,hry,hrz⟩ ho'
   have hv := hV c o m
@@ -181,6 +188,7 @@ theorem certified_step (n t : ℕ) (mode : Mode) (w : Words) (V : Point→ℤ)
     rw [letter_cell w.x (p.x/t) cx m.x hix,
       letter_cell w.y (p.y/t) cy m.y hiy,
       letter_cell w.z (p.z/t) cz m.z hiz]
+    rfl
   rw [he]
   have hh : potential n t V (advance p m) - potential n t V p = slope V c.point o m := by
     rw [pq,pp]

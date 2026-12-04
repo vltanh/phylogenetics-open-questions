@@ -1,6 +1,6 @@
 # Manuscript–Lean correspondence
 
-All declarations below are in namespace `LogDetAnomalies`. They are complete source drafts, not compiled certificates. The numbered paper statements use the same explicit pair-law model as the Lean definitions.
+All declarations below are in namespace `LogDetAnomalies`. Lean, NanoDa and verified con-ron accepted all 34 targets. The numbered paper statements use the same explicit pair-law model as the Lean definitions.
 
 | Paper result | Declarations | Exact scope |
 |---|---|---|
@@ -21,5 +21,3 @@ The bounded-edge discounted densities are actual Lean interval integrals, and th
 ## What is not claimed
 
 The package does not classify all network topologies; establish a prevalence distribution over times, rates and network shapes; treat every model of correlated inheritance; prove the same one-interval theorem for arbitrary GTR mixtures; or supply a calibrated finite-sample test. It is a partial answer to `rhodes2025.6`.
-
-There is no claim of Lean kernel acceptance, executable axiom-audit success, Comparator/NanoDa acceptance, Palomar registration, peer review or source-author endorsement. The source audit is designed to expose statement mismatches before the later checking stage.

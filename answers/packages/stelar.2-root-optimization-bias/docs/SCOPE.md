@@ -2,7 +2,7 @@
 
 ## Question and selection
 
-Catalogue question `stelar.2`, Islam et al. (2020), asks to formalize and develop algorithms for triplet consensus from unrooted gene trees by optimizing their rootings jointly with the species tree. The original discussion is at [doi:10.1186/s12864-020-6519-y](https://doi.org/10.1186/s12864-020-6519-y). The exact catalogue row is preserved in `question.tsv`.
+Catalogue question `stelar.2`, Islam et al. (2020), asks to formalize and develop algorithms for triplet consensus from unrooted gene trees by optimizing their rootings jointly with the species tree. The original discussion is at [doi:10.1186/s12864-020-6519-y](https://doi.org/10.1186/s12864-020-6519-y).
 
 This question was selected after screening repository main, the existing PR index, and prior-session exclusions. The initially screened `stelar.3` route was dropped: the current authors' STELAR-X repository already supports polytomies during inference through `--keep-polytomy-during-inference` and preserves them in final scoring. That extension is not claimed here.
 
@@ -34,7 +34,7 @@ Targeted searches for root optimization, triplet agreement, caterpillar bias, an
 
 The paper's numbered Corollary 2 is the deterministic convergence implication exactly represented by the Lean targets. The following iid/SLLN inference is standard background outside this formal development. The Allman–Degnan–Rhodes identifiability theorem is cited background.
 
-The draft imports Mathlib but declares no additional axioms and has no proof admissions outside Challenge. This is a source scan, not an executed transitive-axiom inspection. `scripts/Audit.lean` prepares that later inspection. Challenge/Solution identities are checked textually; Comparator and NanoDa have not been run.
+Challenge and Solution share the same definitions. The pinned build and separate transitive axiom checks passed for the native library and independent Solution. Lean, NanoDa and verified con-ron accepted all 32 targets.
 
 ## Independent checks and reviews
 

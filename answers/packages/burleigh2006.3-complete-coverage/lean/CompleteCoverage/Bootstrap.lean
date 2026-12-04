@@ -1,8 +1,10 @@
 import CompleteCoverage.Laws
 
 namespace CompleteCoverage
+
+universe u v
 open scoped BigOperators
-variable {α : Type*} [DecidableEq α] [Fintype α]
+variable {α : Type u} [DecidableEq α] [Fintype α]
 
 @[simp] theorem bernoulli_const (p : ℝ) (m : ℕ) (a : ℝ) :
     bernoulliExpectation p m (fun _ => a) = a := by
@@ -51,7 +53,7 @@ theorem bernoulli_second (p : ℝ) (m : ℕ) :
   | zero => simp [bernoulliExpectation]
   | succ m ih =>
       have he : (fun k : ℕ => ((k+1 : ℕ) : ℝ)^2) =
-          (fun k => (k : ℝ)^2 + 2*(k : ℝ) + 1) := by
+          (fun k : ℕ => (k : ℝ)^2 + 2*(k : ℝ) + 1) := by
         funext k; push_cast; ring
       rw [bernoulliExpectation, ih, he, bernoulli_add, bernoulli_add,
         bernoulli_smul, ih, bernoulli_mean, bernoulli_const]
@@ -61,7 +63,7 @@ theorem bernoulli_second (p : ℝ) (m : ℕ) :
 theorem bernoulli_variance (p : ℝ) (m : ℕ) :
     bernoulliExpectation p m (fun k => ((k : ℝ)-m*p)^2) = m*p*(1-p) := by
   have he : (fun k : ℕ => ((k : ℝ)-m*p)^2) =
-      (fun k => (k : ℝ)^2 + (-2*m*p)*(k : ℝ) + (m*p)^2) := by
+      (fun k : ℕ => (k : ℝ)^2 + (-2*m*p)*(k : ℝ) + (m*p)^2) := by
     funext k; ring
   rw [he, bernoulli_add, bernoulli_add, bernoulli_smul, bernoulli_second,
     bernoulli_mean, bernoulli_const]
@@ -89,7 +91,7 @@ theorem majority_low_bound (m : ℕ) (hm : 0 < m) (p ε : ℝ)
       exact div_nonneg (sq_nonneg _) (le_of_lt hd)
   have hb := bernoulli_mono p hp m _ _ point
   have he : (fun k : ℕ => ((k : ℝ)-m*p)^2 / ((m : ℝ)*ε)^2) =
-      (fun k => (1/((m : ℝ)*ε)^2)*((k : ℝ)-m*p)^2) := by
+      (fun k : ℕ => (1/((m : ℝ)*ε)^2)*((k : ℝ)-m*p)^2) := by
     funext k; ring
   rw [he, bernoulli_smul, bernoulli_variance] at hb
   have hv : m*p*(1-p) ≤ m/4 := by
@@ -133,7 +135,7 @@ theorem majority_high_bound (m : ℕ) (hm : 0 < m) (p ε : ℝ)
     change 1+(-1)*majoritySupport m p = _
     ring
   have he : (fun k : ℕ => ((k : ℝ)-m*p)^2 / ((m : ℝ)*ε)^2) =
-      (fun k => (1/((m : ℝ)*ε)^2)*((k : ℝ)-m*p)^2) := by
+      (fun k : ℕ => (1/((m : ℝ)*ε)^2)*((k : ℝ)-m*p)^2) := by
     funext k; ring
   rw [hf, he, bernoulli_smul, bernoulli_variance] at hb
   have hv : m*p*(1-p) ≤ m/4 := by

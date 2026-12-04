@@ -28,25 +28,10 @@ variable {M N : Type*} [Fintype M] [Fintype N]
     [DecidableEq M] [DecidableEq N]
 '''
 def get(file): return (LIB/(file+'.lean')).read_text()
-def span(file,start,end):
-    s=get(file); return s[s.index(start):s.index(end)].rstrip()+'\n'
-def declaration(file,name):
-    s=get(file); m=re.search(r'^(?:noncomputable )?(?:def|abbrev|instance|theorem) '+re.escape(name)+r'\b',s,re.M)
-    if not m: raise ValueError((file,name))
-    end=re.search(r'\n(?:(?:/--|/-!)[\s\S]*?\n)?(?:noncomputable )?(?:def|abbrev|instance|theorem|end|variable)\b',s[m.start()+1:])
-    return s[m.start():m.start()+1+end.start()].rstrip()+'\n' if end else s[m.start():].rstrip()+'\n'
 def model():
     defs=get('Defs').removeprefix('import Mathlib\n').rstrip()
     defs=defs[:defs.rindex('end OneHotPruning')]
     out='import Mathlib\n\n/-! Independent challenge model, copied from canonical definitions. -/\n'+defs
-    out+='\n'+VARS+'\n'
-    for file,name in [
-      ('Execution','CoveredSignature'),('Execution','minimumCandidate'),('Execution','pruneCovered'),
-      ('Execution','prunedRun'),('Execution','unprunedRun'),('OneHot','signature_covers'),
-      ('Execution','coveredTimeSignature'),('Execution','advanceSignature'),('Execution','advanceTimes'),
-      ('LastMove','decodedMove'),('LastMove','newRowA'),('LastMove','newRowB'),
-      ('Main','signatureFinite'),('Main','terminalCandidates'),('Main','coveredBlockFamily')]:
-        out+='\n'+declaration(file,name)
     out+='\nend OneHotPruning\n'
     return out
 
@@ -55,7 +40,7 @@ def interfaces():
     challenge=model()+suffix
     solution='import OneHotPruning.Main\n\n/-! Same theorem statements as Challenge; no import of admitted challenges. -/\n'+suffix
     for file,name,args in TARGETS:
-        s=get(file); start=s.index('theorem '+name); stop=s.index(' := by',start)
+        s=get(file); start=re.search(r'^theorem '+re.escape(name)+r'\b',s,re.M).start(); stop=s.index(' := by',start)
         header=s[start:stop]
         challenge+=header+' := by\n  sorry\n\n'
         solution+=header+' := by\n  exact OneHotPruning.'+name+(' '+args if args else '')+'\n\n'

@@ -24,11 +24,11 @@ def main():
                         help="question directory (defaults to this script's parent package)")
     args = parser.parse_args()
     root = (args.package or Path(__file__).resolve().parents[1]).resolve()
-    licence = root.parent / "LICENSE"
-    if not licence.is_file():
-        licence = root.parent.parent / "docs" / "LICENSE"
-    if not licence.is_file():
-        raise SystemExit("The repository LICENSE is required beside the question directory or under docs/.")
+    candidates = [directory / "LICENSE" for directory in root.parents]
+    candidates.append(root.parent.parent / "docs" / "LICENSE")
+    licence = next((path for path in candidates if path.is_file()), None)
+    if licence is None:
+        raise SystemExit("The repository LICENSE is required in a package ancestor or under docs/.")
     files = {"LICENSE": licence.read_bytes()}
     for path in sorted(root.rglob("*")):
         rel = path.relative_to(root)
