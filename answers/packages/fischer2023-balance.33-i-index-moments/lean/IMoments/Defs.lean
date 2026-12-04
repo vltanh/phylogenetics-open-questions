@@ -3,7 +3,7 @@ module
 at 69ca9b02c30a9b7a2593288020e178e18f3c72f2 (Apache-2.0). -/
 public import Mathlib
 
-public noncomputable section
+@[expose] public noncomputable section
 namespace IMoments
 open scoped BigOperators
 inductive Model where | uniform | yule
@@ -88,9 +88,5 @@ def rootScore (c : Bool) : Tree → ℝ
 
 def rootMoment (M : Model) (c : Bool) (n r : ℕ) :=
   ∑ i ∈ Finset.Ico 1 n, split M n i*(toll c i (n-i))^r
-
-def yuleLimit (c : Bool) : ℝ := if c then 1/2 else 2*Real.log 2-5/6
-def uniformLimit (c : Bool) : ℝ :=
-  (8/5 : ℝ)*∑' j : ℕ, (cat (j+3) : ℝ)/4^(j+3)*rootMoment .uniform c (j+4) 1
 
 end IMoments

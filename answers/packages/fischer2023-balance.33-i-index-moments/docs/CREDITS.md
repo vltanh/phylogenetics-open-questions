@@ -1,1 +1,0 @@
-The-Anh Vu-Le requested the study. OpenAI Codex (GPT-6) derived and tested the five-leaf correction, the marked moments and the asymptotic bounds, and drafted the paper and Lean sources. The finite plane tree sampler is adapted under Apache-2.0 from fischer2023-balance.29, b44b99f2716f7c7cb2ee98424b0a6da4a2a9b6ce, with the earlier width-increase source notice retained.
