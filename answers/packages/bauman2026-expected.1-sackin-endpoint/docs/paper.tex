@@ -1,0 +1,102 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\E}{\mathbb E}
+\title{Sackin asymptotics near the caterpillar limit of biased speciation}
+\author{The-Anh Vu-Le \\ Draft prepared with OpenAI Codex}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The biased-speciation process of Bauman and Rosenberg is the external completion of a binary split tree with one item per occupied vertex. The split-tree path-length theorem of Broutin and Holmgren supplies the fixed-law asymptotic asked for by Bauman and Rosenberg. We prove a different limit when the split fraction approaches a caterpillar endpoint as the leaf count grows. If the smaller daughter fraction has mean asymptotic to $c/n$ and satisfies a second-moment condition, then the Sackin index divided by $n^2$ converges in mean to $(c-\log(1+c))/c^2$, with value $1/2$ at $c=0$. We give an explicit finite-size bound and show why the mean condition alone does not suffice.
+\end{abstract}
+
+\section{The fixed-law correspondence}
+Section 5 of Bauman and Rosenberg \cite{br} asks for large-$n$ asymptotics of Eqs.~(9), (11) and (21). In their model a leaf of mass $p$ is chosen to split with probability $p$. It becomes an internal vertex and its two new leaves have masses $pX$ and $p(1-X)$, with a fresh independent draw of $X\in[0,1]$ at each split. The process begins at a single unit-mass leaf. Its Sackin index $S(T_n)$ is the sum of the root-to-leaf edge depths, with zero for the single leaf.
+
+Distributing one item to the current chosen leaf per split gives the binary split tree of Devroye \cite{dev} and Broutin and Holmgren \cite[Section 2, Eq.~(1)]{bh} with $b=2$, $s=s_0=1$, $s_1=0$, and split vector $(X,1-X)$. Indeed, reaching a vacancy has probability equal to the product of the daughter fractions on its ancestral path. Upon occupying a vacancy, keep the new item there and expose two empty child positions. Whenever the Broutin--Holmgren description sends another item to an occupied vertex with two empty children, it may choose uniformly which item stays at the vertex. This choice affects labels only, and exactly one item moves to an empty child using the two indicated probabilities. Equivalently, the $m-1$ later items at the root allocate between its subtrees by a conditional binomial draw with parameters $m-1,X$; recursively each occupied node keeps one item and splits the rest by an independent draw of $X$. Thus the occupied positions after $m=n-1$ insertions are exactly the internal positions of $T_n$ in law. Let $\Psi_m$ be the sum of the depths of these $m$ items. The external completion has
+\[
+ S(T_{m+1})=\Psi_m+2m.                                               \tag{1}
+\]
+Both sides start at zero, and inserting at an empty position of depth $d$ increases the left side by $2(d+1)-d=d+2$ and the right side by the same amount.
+
+For fixed $X$ with $\Pr(0<X<1)>0$, let $h(x)=-x\log x-(1-x)\log(1-x)$, using $0\log0=0$. The speed $\mu$ in Broutin and Holmgren's Eq.~(2) is $\E h(X)$, since the logarithm of a daughter fraction is sampled with probability equal to that fraction. Their Theorem~3.1 gives
+\[
+ \E S(T_{m+1})=\frac{m\log m}{\mu}+m\bigl(2+\varpi(\log m)\bigr)+o(m),  \tag{2}
+\]
+where $\varpi$ is their continuous periodic function for the same split-vector law. It is constant in the nonlattice case. In particular, all three models have leading growth $n\log n/\mu$ for each fixed interior parameter choice. Under a fixed fraction $\lambda\in(0,1)$, $\mu=h(\lambda)$. For a beta law $X\sim\mathrm{Beta}(a,b)$ with $a,b>0$,
+\[
+ \mu=\psi(a+b+1)-\frac{a\psi(a+1)+b\psi(b+1)}{a+b},
+\]
+where $\psi$ is the logarithmic derivative of the gamma function. This follows by differentiating $\E X^z$ and $\E(1-X)^z$ at $z=1$ using the beta moments from \cite[Eq.~(12)]{br}. The beta laws are nonlattice. Blum--Fran\c{c}ois uses $a=b=\alpha+1$, and Sainudiin--V\'eber uses $(a,b)=(\alpha+1,\beta+1)$. If $X$ is supported on $\{0,1\}$, every split leaves exactly one positive-mass leaf, so the tree is the caterpillar with $S(T_n)=(n^2+n-2)/2$, as in \cite[Eq.~(10)]{br} for $\lambda=0$. The unlabeled model is invariant under replacing $X$ by $1-X$.
+
+\section{Split laws depending on tree size}
+Fix $m\ge1$. At all $m$ splits use iid draws of a law $X_m$ which may depend on the target size. Write $U_m=\min(X_m,1-X_m)$ for its smaller daughter fraction and set
+\[
+ a_m=m\E U_m, \qquad b_m=m^2\E U_m^2, \qquad q_m=1-\E U_m .
+\]
+Choose the larger daughter as the continuation of a designated path from the root, breaking ties consistently. Write $M_j$ for the number of occupied positions in the subtree rooted at depth $j$ on this path, setting $M_j=0$ at and after the first vacancy. Let $R_j$ be the internal size of the smaller daughter subtree at that depth, also zero after the path ends. We have $M_0=m$ and $R_j+M_{j+1}=M_j-1$ whenever $M_j>0$. Conditional on the path counts seen through $M_j>0$, the next split fraction has the fresh law $U_m$, and $R_j$ conditional on $U_m$ is $\operatorname{Bin}(M_j-1,U_m)$. This follows from the split-tree construction above. In particular, the local fraction used at a child is independent of the number of items routed to it.
+
+\begin{theorem}
+Define $y_0=m$ and $y_{j+1}=q_m(y_j-1)$ for $0\le j<m$, and put $y^+=\max(y,0)$. Then
+\[
+ \E\left|\frac{S(T_{m+1})}{m^2}
+   -\frac1{m^2}\sum_{j=1}^m y_j^+\right|
+ \le 4\sqrt{\frac{a_m+b_m}{m}}+\frac{2+a_m+b_m/2}{m}.                \tag{3}
+\]
+If $a_m\to c\in[0,\infty)$ and $m\E U_m^2\to0$, then the normalized Sackin index converges in $L^1$ to
+\[
+ g(c)=\begin{cases}
+ \dfrac{c-\log(1+c)}{c^2}, & c>0,\\[4pt]
+ \dfrac12, & c=0.
+ \end{cases}                                                       \tag{4}
+\]
+The same limit uses $(m+1)^2$ in the normalization.
+\end{theorem}
+\begin{proof}
+Let $\tau$ be the first depth with $M_\tau=0$, so $\tau\le m$. For $j<\tau$, the conditional mean of $M_{j+1}$ is $q_m(M_j-1)$. Let $\xi_{j+1}$ be its centered increment, and set $\xi_{j+1}=0$ if $j\ge\tau$. The conditional variance is at most $a_m+b_m$ by the conditional binomial variance formula and the variance of its random mean. The process $Z_k=\sum_{i=1}^k\xi_i$ is a martingale and $\E Z_m^2\le m(a_m+b_m)$. For $j\le\tau$,
+\[
+ M_j-y_j=\sum_{i=1}^j q_m^{j-i}\xi_i
+   =Z_j-(1-q_m)\sum_{i=1}^{j-1}q_m^{j-1-i}Z_i .
+\]
+The absolute value is at most $2\max_{k\le m}|Z_k|$ because the sum of the displayed geometric weights is at most one. Truncating $y_j$ to its positive part can only decrease the discrepancy when $M_j\ge0$. For $j>\tau$, $M_j=0$ and $y_j^+\le y_\tau^+$ since $q_m\in[1/2,1]$ and the positive part of the deterministic recursion is nonincreasing. Doob's $L^2$ inequality now gives
+\[
+ \E \max_{0\le j\le m}|M_j-y_j^+|\le 4\sqrt{m(a_m+b_m)}.
+\]
+
+Every edge contributes the number of internal vertices under it to $\Psi_m$. The designated path contributes $\sum_{j=1}^m M_j$. Its smaller daughter subtree at vertex $j$ contributes $R_j$ on the edge into that subtree and its own internal path length $\Psi(R_j)$ on its internal edges. Any tree with $R$ occupied positions has $\Psi(R)\le R(R-1)/2$ by counting distinct ordered ancestor pairs. Thus its contribution is at most $(R^2+R)/2$. The binomial mixture gives $\E R_j\le a_m$ and $\E[R_j(R_j-1)]\le b_m$ for every $j$. Adding the $m$ possible smaller-subtree contributions and $2m$ from (1) proves (3).
+
+The exact recursion reads
+\[
+ \frac{y_j}{m}=q_m^j-\frac1m\sum_{i=1}^j q_m^i .
+\]
+As $a_m\to c$, uniformly over $j\le m$, $q_m^j-e^{-cj/m}\to 0$. Hence the Riemann sum of $(y_j/m)^+$ converges to the integral over $[0,1]$ of the positive part of
+\[
+ f_c(t)=e^{-ct}-\int_0^t e^{-cs}\,ds.
+\]
+For $c>0$ this is $(1+1/c)e^{-ct}-1/c$, positive exactly before $\log(1+c)/c\le1$. Its positive-part integral gives (4). For $c=0$ it is $1-t$. The right side of (3) tends to zero when $a_m$ is bounded and $b_m/m\to0$. The bound $S(T_{m+1})\le m(m+3)/2$ permits $(m+1)^2$ in the normalization.
+\end{proof}
+
+For a deterministic fraction $\lambda_{m+1}$, the moment condition is automatic when $m\min(\lambda_{m+1},1-\lambda_{m+1})\to c$. Another example takes $X_m\sim\mathrm{Beta}(a,b_m')$ with $a>0$ fixed and $b_m'/m\to\rho>0$. The first two beta moments give $m\E X_m\to a/\rho$ and $\E X_m^2=O(m^{-2})$. As $0\le X_m-U_m\le 4X_m^2$, the smaller fraction has the same limiting scaled mean and satisfies the moment condition. This yields the coefficient $g(a/\rho)$ in the size-dependent asymmetric beta model.
+
+\begin{proposition}
+The scaled mean condition $a_m\to c$ does not by itself determine the coefficient of $m^2$ in $\E S(T_{m+1})$. For example, let $X_m=1/2$ with probability $2/m$ and zero otherwise, for $m\ge2$. Then $a_m=1$ but
+\[
+ \liminf_m \frac{\E S(T_{m+1})}{m^2}\ge\frac13>g(1).
+\]
+\end{proposition}
+\begin{proof}
+Of all $\binom m2$ pairs of internal vertices, those contributing to $\Psi_m$ are exactly the pairs with one a strict ancestor of the other. Every other pair has an internal least common ancestor and falls with one member in each daughter subtree. For the internal vertex created at split $i$, let $p_i$ be the mass of the chosen leaf just before its split. Given the split mass and $X_m$, the two daughter clades retain masses $p_iX_m$ and $p_i(1-X_m)$. The remaining $m-i$ events route to these two clades or outside them with fixed probabilities. Consequently the expected product of the two occupied subtree counts conditional on $p_i$ and $X_m$ is $(m-i)(m-i-1)p_i^2X_m(1-X_m)$. By independence of $X_m$ from the chosen leaf, $p_i^2\le1$, and $\E[X_m(1-X_m)]=1/(2m)$ in this example, the expected deficit of $\Psi_m$ from $\binom m2$ is at most $(m-1)(m-2)/6$. Apply (1) and divide by $m^2$. Finally $g(1)=1-\log2<1/3$, since $1/t$ is strictly convex on $[1,2]$ and $\int_1^2 t^{-1}\,dt>2/3$.
+\end{proof}
+
+\paragraph{Checks and scope.}
+Exact rational checks compare the tree recurrence and the path decomposition with Bauman and Rosenberg’s moment formula. They include the comb, fair splitting, symmetric and asymmetric two-point laws, and size-dependent near-endpoint laws. The fixed-law expansion (2) is a published split-tree result. The new bound (3) and its consequences concern size-dependent laws. The comparison example shows that the small second-moment assumption restricts the regime. General limits for size-dependent laws with rare macroscopic splits remain open here.
+
+\begin{thebibliography}{9}
+\bibitem{br} D. J. Bauman and N. A. Rosenberg. Expected value of the Sackin index under biased speciation models. \emph{Journal of Mathematical Biology} 93 (2026), article 55. \href{https://doi.org/10.1007/s00285-026-02465-4}{DOI}.
+\bibitem{bh} N. Broutin and C. Holmgren. The total path length of split trees. \emph{Annals of Applied Probability} 22 (2012), 1745--1777. \href{https://doi.org/10.1214/11-AAP812}{DOI}.
+\bibitem{dev} L. Devroye. Universal limit laws for depths in random trees. \emph{SIAM Journal on Computing} 28 (1998), 409--432. \href{https://doi.org/10.1137/S0097539795283954}{DOI}.
+\end{thebibliography}
+\end{document}
