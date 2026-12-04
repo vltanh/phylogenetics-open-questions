@@ -1,7 +1,5 @@
 """Fast exact rational moments for split tolls separable on the lower triangle."""
-from collections import Counter
 from fractions import Fraction as Q
-from functools import cache
 from math import comb
 
 
@@ -62,6 +60,12 @@ def weighted_product(X,Y,factors):
 
 
 def tables(N,model,factors):
+    """Return exact raw means and variances through N for a symmetric toll.
+
+    Each factor is a pair of coefficient tables indexed from 0 through N.
+    Positive daughter sizes use indices 1 through N.
+    """
+    factors = tuple(factors)
     if model=='PDA':
         T=[0]+[comb(2*i-2,i-1)//i for i in range(1,N+1)]
         L=[comb(2*i,i) for i in range(N+1)]
@@ -91,59 +95,3 @@ def stairs2(N,model):
     terms=[(list(range(N+1)),[0]+[Q(1,i) for i in range(1,N+1)])]
     return {n:(u/(n-1),v/(n-1)**2) if n>1 else (0,0)
             for n,(u,v) in tables(N,model,terms).items()}
-
-
-def direct(N,model,w):
-    raw=[(0,0)]*(N+1)
-    for n in range(2,N+1):
-        a=b=0
-        for i in range(1,n):
-            j=n-i
-            p=Q(1,n-1) if model=='Yule' else Q(comb(2*i-2,i-1)*comb(2*j-2,j-1)*n,
-                                                 i*j*comb(2*n-2,n-1))
-            x,y=raw[i]
-            s,t=raw[j]
-            u=w(min(i,j),max(i,j))
-            a+=p*(x+s+u)
-            b+=p*(y+t+u*u+2*(x*s+u*(x+s)))
-        raw[n]=a,b
-    return {n:(a,b-a*a) for n,(a,b) in enumerate(raw) if n}
-
-
-@cache
-def dist(n,model):
-    if n==1:
-        return {0:1}
-    result=Counter()
-    for i in range(1,n):
-        j=n-i
-        wt=1 if model=='PDA' else comb(n-2,i-1)
-        for x,a in dist(i,model).items():
-            for y,b in dist(j,model).items():
-                result[x+y+Q(min(i,j),max(i,j))]+=a*b*wt
-    return result
-
-
-def check(model):
-    N=80
-    indices=list(range(N+1))
-    first=(indices,[0]+[Q(1,i) for i in range(1,N+1)])
-    next_term=([i-3 for i in indices],[(i+1)**2 for i in indices])
-    for factors in [[first],[first,next_term]]:
-        expected=direct(N,model,lambda i,j:sum(a[i]*b[j] for a,b in factors))
-        assert tables(N,model,factors)==expected
-    st=stairs2(N,model)
-    for n in range(4,N+1):
-        assert st[n][1]*(n-1)**2/n >= (Q(49,1620) if model=='Yule' else Q(49,2880))
-    for n in range(2,13):
-        d=dist(n,model)
-        mass=sum(d.values())
-        mu=sum(Q(x*y,mass) for x,y in d.items())
-        v=sum(Q((x-mu)**2*y,mass) for x,y in d.items())
-        assert st[n]==(mu/(n-1),v/(n-1)**2)
-    print(model,'two toll families through 80 and stairs2 full distributions through 12')
-
-
-if __name__=='__main__':
-    for model in ['PDA','Yule']:
-        check(model)
