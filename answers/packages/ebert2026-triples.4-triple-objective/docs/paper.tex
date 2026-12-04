@@ -1,0 +1,284 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\lca}{\operatorname{lca}}
+\newcommand{\LCA}{\operatorname{LCA}}
+\title{Optimizing rooted and anchored triple display in phylogenetic networks}
+\author{Formal Phylogenetics Research Draft}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Ebert, Lindeberg and Hellmuth ask to maximize the number of
+displayed required triples while minimizing the number of displayed
+forbidden triples. For triples with a common close leaf, the
+displayed comparisons are exactly acyclic digraphs under their
+ordinary rooted definition, and strict partial orders under
+their anchored definition. These characterizations yield
+value-preserving reductions from Maximum Acyclic Subgraph for
+both conventions. A finite representation by active leaf-pair
+clusters gives a polynomial-size network certificate and a
+weighted MaxSAT formulation for arbitrary input. Varying a hard
+forbidden count gives the full discrete Pareto frontier.
+\end{abstract}
+
+\section{Question and definitions}
+Our input consists of a finite nonempty leaf set \(X\) and two sets \(R,F\)
+of triples on distinct leaves. The source uses \(X=X_{R,F}\); keeping
+an explicitly supplied finite superset does not change the construction.
+In a finite rooted network let \(\LCA(x,y)\) be the set of minimal
+common ancestors of leaves \(x,y\), and write \(\lca(x,y)\) if this
+set is singleton. Vertices are ordered by descendant relation, with
+\(u\prec v\) for a proper descendant. The ordinary rooted triple
+\(xy|z\) displays if all three pair LCAs are well-defined and
+\(\lca(x,y)\prec\lca(x,z)=\lca(y,z)\). The anchored triple \(xy|z\)
+with anchor \(x\) displays if the first two LCAs are well-defined and
+\(\lca(x,y)\prec\lca(x,z)\). These are condition (T1) and
+Definition 1.2 of Ebert, Lindeberg and Hellmuth~\cite{ehl}.
+The source's Section 7, p.~28, asks to maximize \(|R\cap D|\) and
+minimize \(|F\cap D|\), where \(D\) is the displayed set. The question
+uses the source's unrestricted phylogenetic network class, in which no
+vertex has outdegree one and indegree at most one. We give complexity,
+exact formalisms, and an algorithm for the Pareto problem.
+
+The source gives polynomial-time constructive consistency when the
+desired presence and absence of each listed triple is prescribed, in
+Theorems 4.4 and 5.16~\cite{ehl}. Those results yield an exhaustive
+optimizer by testing all display patterns on \(R\cup F\). They also
+imply the decision problem is in NP by guessing a score-achieving
+pattern and verifying it. Our construction gives a direct, polynomial
+size model of the choices, and a structural analysis of hardness. Dannenberg et al.~\cite{djll}
+study the analogous score with resolved, fan and forbidden triples
+when the witness is a tree and display means embedding a subtree.
+Our network witnesses allow ambiguities of pair LCAs.
+
+\section{A common close leaf}
+Fix a leaf \(x\) and identify each candidate triple \(xi|j\), with
+\(i,j\ne x\), with the arc \(i\to j\). In the rooted case \(x\)
+just belongs to the close pair. In the anchored case \(x\) is the
+anchor. We consider all such triples, separately from other patterns
+the network might display.
+
+\begin{theorem}[Common-leaf display sets]\label{thm:anchor}
+The arc sets realized by the ordinary rooted convention on one common
+close leaf are exactly the acyclic digraphs on the other leaves.
+For the anchored convention with one fixed anchor, they are exactly
+the strict partial orders on the other leaves.
+\end{theorem}
+
+\begin{proof}
+In both conventions every displayed arc forces the strict comparison
+\(\lca(x,i)\prec\lca(x,j)\). Any vertex incident with a displayed arc
+has a well-defined LCA with \(x\), so a directed cycle would give a
+cycle of strict comparisons. In the anchored convention, two successive
+displayed arcs give the required strict comparison for their composite,
+and all endpoint LCAs exist. Thus the relation is also transitive.
+
+For rooted display, take a topological order of any desired acyclic
+arc set \(A\), and make a rooted caterpillar with \(x\) at the base
+and the other leaves attached to its spine in that order, from below.
+This initially displays \(xi|j\) exactly when \(i\) precedes \(j\).
+For each unordered pair \(\{i,j\}\) other than \(x\)-pairs for
+which the forward arc is not in \(A\), add two private parents of
+exactly leaves \(i,j\) and connect both to the existing root. These
+vertices create two minimal common ancestors of \(i,j\) and affect
+no other leaf-pair LCAs. They are incomparable with one another and
+with old vertices below the root. This is the pair-specific
+extension of Ebert et al.~\cite[Observation 2.5 and Lemma 2.4]{ehl},
+with the root connection added directly. It switches off the chosen
+rooted triples while preserving all others queried on \(x\).
+
+For the anchored convention, let \(A\) be a strict partial order.
+For each \(i\ne x\) create a vertex \(u_i\) with leaf children \(x,i\);
+add \(u_j\to u_i\) whenever \(i\to j\) lies in \(A\). If
+there is more than one maximal vertex, attach a common root above
+them. The only old vertices that can reach \(i\) are \(u_i\) and
+its ancestors, besides the leaf \(i\) itself. Every \(x,i\)
+therefore has LCA \(u_i\). For two such vertices the proper
+descendant relation equals \(A\). This realizes the exact relation.
+The constructions have no vertices of outdegree one and can also
+handle isolated vertices with their prescribed leaf labels.
+\end{proof}
+
+\begin{theorem}[Complexity and common-leaf optimization]\label{thm:hard}
+For either convention it is NP-complete to decide whether some
+network displays at least \(r\) required and at most \(f\) forbidden
+triples. Hardness holds for one common close leaf and an empty
+forbidden set. It also holds in this class for \(f=0\) and a
+nonempty disjoint forbidden set. For ordinary rooted triples on
+one common close leaf with \(R\cap F=\varnothing\), an optimum for
+the number of required triples can always be attained with zero
+forbidden triples. For arbitrary signed arc weights in this rooted
+class, an exact maximum can be found in \(O(m2^m)\) arithmetic
+operations with \(m=|X|-1\).
+\end{theorem}
+
+\begin{proof}
+Use Maximum Acyclic Subgraph, the complement of the feedback arc
+set optimization in Karp~\cite{karp}. In any network the displayed
+requested arcs form an acyclic subset. Conversely any acyclic set
+can be realized exactly for rooted display and extended to a total
+order for anchored display by Theorem~\ref{thm:anchor}. With only
+positive rewards the extension cannot reduce the score. Thus the
+integer optimum agrees with Maximum Acyclic Subgraph. Removing isolated
+vertices does not affect that optimum. To make \(F\) nonempty,
+use two fresh leaves and forbid the common-leaf comparison between
+them in one direction. The rooted construction can leave that arc
+out, and the anchored construction can put the new leaves in
+incomparable positions relative to each other and the old labels.
+Membership follows from the source's feasibility algorithms or the
+polynomial certificate of Theorem~\ref{thm:clusters} below.
+
+For disjoint \(R,F\) in the rooted class, realize exactly a maximum
+acyclic subset of \(R\). This both maximizes the reward and incurs no
+forbidden penalty. For a signed weight matrix \(w_{ij}\) with zero
+weights for unlisted arcs, the optimal total is a maximum acyclic
+positive-weight arc score. Along any order, selecting every
+forward positive arc and no negative arc is optimal. For a subset
+\(S\) of the \(m\) non-anchor labels let \(V(S)\) be the optimal
+order score on it. With \(V(\varnothing)=0\), the recurrence is
+\[
+ V(S)=\max_{j\in S}\left(
+ V(S\setminus\{j\})+\sum_{i\in S\setminus\{j\}}\max(0,w_{ij})
+ \right).
+\]
+Precompute each column's subset sums and store a maximizing last
+vertex for each state. This takes \(O(m2^m)\) time and space and
+returns an optimal graph and witness by Theorem~\ref{thm:anchor}.
+For disjoint unweighted \(R,F\), one of an arbitrary order and its
+reverse also gives at least half the required arcs with no forbidden
+arcs. For anchored triples, by contrast, a path of required
+comparisons may force a forbidden comparison. For example
+\(xa|b\) and \(xb|c\) force \(xa|c\) under the fixed-anchor
+convention, whereas the rooted construction retains the first two
+without the third.
+\end{proof}
+
+\section{Active leaf-pair clusters for arbitrary input}
+Let \(P=\binom X2\) and let \(U\subseteq P\) be the set of pairs
+whose LCA is intended to be unique. For each \(p\in U\) let \(C_p\)
+be a subset of \(X\) with \(p\subseteq C_p\). Impose the closure
+conditions
+\begin{equation}\label{eq:closure}
+ p\subseteq C_q\quad\Longrightarrow\quad C_p\subseteq C_q
+ \qquad (p,q\in U).
+\end{equation}
+The pair-LCA framework of Lindeberg et al.~\cite{lamsh} and
+Ebert and Hellmuth~\cite{eh} gives a related canonical construction
+for prescribed comparisons. Our variables represent the choice
+of all relevant LCAs and their relative positions directly.
+
+\begin{theorem}[Finite cluster representation]\label{thm:clusters}
+Every network gives a cluster model \((U,(C_p)_{p\in U})\) satisfying
+\eqref{eq:closure}, in which the order and equality of all well-defined
+leaf-pair LCAs are given by cluster containment and equality.
+Conversely every such model is realized by a phylogenetic network
+with unique-pair set exactly \(U\). Its display decisions on every
+rooted or anchored triple agree with the corresponding cluster tests.
+The network can be constructed with at most
+\(|X|+|U|+2|P\setminus U|+1\) vertices.
+\end{theorem}
+
+\begin{proof}
+For a given network, take \(C_p\) as the descendant leaf set of
+\(\lca(p)\), for every pair whose LCA is unique. In any finite
+ancestor order, a unique minimal common ancestor lies below every
+common ancestor. Thus \(p\subseteq C_q\) implies
+\(\lca(p)\preceq\lca(q)\). The converse follows since
+\(p\subseteq C_p\), and the order implies inclusion. In particular
+\(\lca(p)\preceq\lca(q)\) is equivalent to each of
+\(p\subseteq C_q\) and \(C_p\subseteq C_q\). Equality in the
+cluster order is equality of the unique LCAs.
+
+Conversely take the inclusion poset of distinct sets in
+\(\{X\}\cup\{\{x\}:x\in X\}\cup\{C_p:p\in U\}\).
+Use arcs directed from supersets to proper subsets. Each
+non-singleton vertex has at least two outgoing edges to singleton
+leaves. The unique root is \(X\). For a pair \(p\in U\), each
+cluster containing \(p\) also contains \(C_p\) by
+\eqref{eq:closure} or is the top cluster \(X\). Hence \(C_p\)
+is its unique LCA and the required comparisons hold. For each
+\(p\notin U\), attach two private parents of its two leaves
+directly below the root. Each changes only its own pair and
+produces at least two distinct minimal common ancestors of that
+pair. This gives exactly the requested active set and preserves
+the comparisons between its LCAs. Active-set membership, proper
+containment and equality now determine all displayed triples.
+The vertex bound follows from the construction and the network
+has at most a quadratic number of arcs in that vertex bound.
+\end{proof}
+
+\section{A MaxSAT formulation and Pareto search}
+The cluster model yields an exact polynomial-size Boolean formulation.
+Represent \(p\in U\) by \(a_p\), and \(x\in C_p\) by \(b_{p,x}\).
+Require \(a_p\Rightarrow b_{p,x}\) for \(x\in p\) and
+\(b_{p,x}\Rightarrow a_p\) for all \(x\). For each \(p,q\in P\)
+and \(x\in X\) add the implication
+\[
+ a_p\wedge\bigwedge_{y\in p} b_{q,y}\wedge b_{p,x}
+       \ \Longrightarrow\ b_{q,x}.
+\]
+If \(q\) is inactive its membership variables are all false.
+These implications are precisely \eqref{eq:closure} on active
+pairs. Introduce comparison variables
+\[
+ \gamma_{p,q}\iff a_p\wedge a_q\wedge\bigwedge_{y\in p} b_{q,y}
+\]
+when they are needed by a queried triple. On its two relevant
+pairs \(p=xy,q=xz\), the anchored display bit is equivalent to
+\(\gamma_{p,q}\wedge\neg\gamma_{q,p}\). For rooted display also
+require \(\gamma_{q,yz}\wedge\gamma_{yz,q}\). Each equivalence
+has a constant-size CNF encoding, and there are
+\(O(|X|^5+|R\cup F|)\) clauses before cardinality constraints.
+The correspondence of optimum scores is exact in both directions
+by Theorem~\ref{thm:clusters}.
+
+For a fixed weighted tradeoff, add a positive soft clause on each
+required display bit and a negative soft clause on each forbidden
+display bit, with the desired nonnegative weights. Maximizing
+satisfied weight is equivalent up to an additive constant to
+rewarding displayed required triples and penalizing displayed
+forbidden triples. To obtain the entire Pareto frontier, for
+each integer \(f\in[0,|F|]\) enforce a hard cap of \(f\) on the
+forbidden display sum and maximize just the required sum.
+For each cap the circuit can use prefix threshold variables,
+with clauses propagating the conditions that at least \(j\) forbidden
+bits have appeared at each prefix for \(j\le f+1\), and requiring
+the final threshold \(f+1\) to be false. This takes
+\(O(|F|(f+1))\) additional clauses. A cap run may return any
+maximizing assignment. If a nondominated point has coordinates
+\((r_0,f_0)\), the run at cap \(f_0\) must return reward
+\(r_0\) and penalty \(f_0\); a better reward or smaller penalty
+would dominate it. Removing dominated and duplicate outputs
+therefore recovers all nondominated score pairs, including those
+that a weighted sum may miss. The Boolean model reconstructs a
+specific network at every reported score.
+
+\section*{Credits}
+Patricia A. Ebert, Anna Lindeberg and Marc Hellmuth formulated the
+optimization question and developed the LCA-based triple
+framework. The-Anh Vu-Le curates the question. OpenAI Codex
+assisted with the proofs, executable checks and draft formalization.
+\begin{thebibliography}{9}
+\bibitem{ehl} P. A. Ebert, A. Lindeberg and M. Hellmuth.
+Novel triple-based problems for the construction of phylogenetic networks
+via least common ancestors.
+\href{https://arxiv.org/abs/2606.24415}{arXiv:2606.24415}, 2026.
+\bibitem{eh} P. A. Ebert and M. Hellmuth.
+Inferring phylogenetic networks from required and forbidden LCA-constraints.
+\href{https://arxiv.org/abs/2605.03827}{arXiv:2605.03827}, 2026.
+\bibitem{lamsh} A. Lindeberg, A. Alfonsson, V. Moulton, G. E. Scholz and
+M. Hellmuth. Inferring DAGs and phylogenetic networks from least common
+ancestors. \href{https://arxiv.org/abs/2511.07965v3}{arXiv:2511.07965v3}, 2026.
+\bibitem{djll} K. Dannenberg, J. Jansson, A. Lingas and E.-M. Lundell.
+The approximability of maximum rooted triplets consistency with fan triplets
+and forbidden triplets. \emph{Discrete Applied Mathematics} 257, 101--114,
+2019. \href{https://www.sciencedirect.com/science/article/pii/S0166218X18304918}{Article}.
+\bibitem{karp} R. M. Karp. Reducibility among combinatorial problems.
+In \emph{Complexity of Computer Computations}, pp.~85--103, 1972.
+\href{https://doi.org/10.1007/978-1-4684-2001-2_9}{DOI}.
+\end{thebibliography}
+\end{document}
