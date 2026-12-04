@@ -132,7 +132,7 @@ theorem walk_projection_lower {N : ℕ} {C : Type*}
   induction w with
   | nil c u hu => simpa [walkCost] using le_of_eq (self u)
   | @segment c u v hu hv z tail ih =>
-      exact le_trans (triangle u v z.2) (add_le_add_left ih _)
+      exact le_trans (triangle u v z.2) (add_le_add le_rfl ih)
   | facet c d i u hu tie edge tail ih => exact ih
 
 theorem translated_l1 {N : ℕ} {a : ℝ} (ha : 0 ≤ a) (u : Clock N) :
@@ -174,7 +174,7 @@ theorem distance_in_one_chamber {N : ℕ} {C : Type*}
 
 theorem cone_translate {N : ℕ} {u : Clock N} (hu : Cone u)
     {a : ℝ} (ha : 0 ≤ a) : Cone (fun i => u i+a) := by
-  exact ⟨fun i => add_nonneg (hu.1 i) ha,fun i j hij => add_le_add_right (hu.2 hij) a⟩
+  exact ⟨fun i => add_nonneg (hu.1 i) ha,fun i j hij => add_le_add (hu.2 hij) le_rfl⟩
 
 /-- The dimension factor sqrt(N) is attained within every ranked chamber. -/
 theorem sharp_dimension_example {N : ℕ} {C : Type*}
@@ -232,12 +232,7 @@ theorem root_raise_cone {N : ℕ} {u : Clock (N+1)} (hu : Cone u) :
     · simpa [Function.update_apply,hi] using hu.1 i
   · intro i j hij
     by_cases hi : i = Fin.last N
-    · have hj : j = Fin.last N := by
-        apply Fin.ext
-        have ht := j.isLt
-        have hl : i.val ≤ j.val := hij
-        simp only [hi,Fin.val_last] at hl
-        omega
+    · have hj : j = Fin.last N := le_antisymm (Fin.le_last j) (hi ▸ hij)
       simp [hi,hj]
     · by_cases hj : j = Fin.last N
       · have h := hu.2 (show i ≤ Fin.last N by exact Fin.le_last i)
@@ -287,11 +282,11 @@ theorem no_scalar_conversion (N : ℕ) {C : Type*}
   rintro ⟨a,h⟩
   let u : Clock (N+2) := fun _ => 0
   have hu : Cone u := ⟨by intro i; simp [u],by intro i j hij; simp [u]⟩
-  have hs := sharp_single_coordinate c hu
+  have hs := sharp_single_coordinate (Adj := Adj) c hu
   have he := h u _ hu (root_raise_cone hu)
   rw [hs.1,hs.2] at he
   have ha : a = 1 := by linarith
-  have ht := sharp_dimension_example c hu
+  have ht := sharp_dimension_example (Adj := Adj) c hu
   have he' := h u (fun i => u i+1) hu (cone_translate hu (by norm_num))
   rw [ht.1,ht.2,ha,one_mul] at he'
   have hsq := Real.sq_sqrt (show (0:ℝ) ≤ N+2 by positivity)

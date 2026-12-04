@@ -36,8 +36,9 @@ theorem prependClockPath_cost {N : ℕ} {C : Type*}
   induction p with
   | nil a ha => simp [prependClockPath, unitClockLength]
   | @step a b ha hb move v tail ih =>
-      simp only [prependClockPath, unitGridCost, unitClockLength, ih,
-        Nat.cast_add, Nat.cast_one]
+      change 1 + unitGridCost (prependClockPath tail q) =
+        ((unitClockLength tail + 1 : ℕ) : ℝ) + unitGridCost q
+      rw [ih, Nat.cast_add, Nat.cast_one]
       ring
 
 def expandGridWalk {N : ℕ} {C : Type*} {Adj : Slot N → C → C → Prop}
@@ -58,7 +59,8 @@ theorem expandGridWalk_cost {N : ℕ} {C : Type*}
       simp only [expandGridWalk, gridCost, prependClockPath_cost, ih,
         Classical.choose_spec (integer_manhattan_expansion u v hu hv)]
   | @facet c d i u hu unit edge z tail ih =>
-      simp only [expandGridWalk, unitGridCost, gridCost, ih]
+      change 1 + unitGridCost (expandGridWalk tail) = 1 + gridCost tail
+      rw [ih]
 
 theorem unit_clock_step_l1 {N : ℕ} {u v : IClock N} (move : UnitClockStep u v) :
     il1 u v = 1 := by
@@ -71,7 +73,7 @@ theorem unit_clock_step_l1 {N : ℕ} {u v : IClock N} (move : UnitClockStep u v)
       intro j
       by_cases hj : j = i
       · subst j
-        simp only [Function.update_same, Int.cast_sub, Int.cast_one, if_pos rfl]
+        simp only [Function.update_self, Int.cast_sub, Int.cast_one, if_pos rfl]
         rw [show (u i : ℝ) - ((u i : ℝ) - 1) = 1 by ring]
         norm_num
       · simp [Function.update_of_ne hj, hj]
@@ -85,7 +87,7 @@ theorem unit_clock_step_l1 {N : ℕ} {u v : IClock N} (move : UnitClockStep u v)
       intro j
       by_cases hj : j = i
       · subst j
-        simp only [Function.update_same, Int.cast_add, Int.cast_one, if_pos rfl]
+        simp only [Function.update_self, Int.cast_add, Int.cast_one, if_pos rfl]
         rw [show (u i : ℝ) - ((u i : ℝ) + 1) = -1 by ring]
         norm_num
       · simp [Function.update_of_ne hj, hj]
@@ -105,9 +107,11 @@ theorem compressUnitGridWalk_cost {N : ℕ} {C : Type*}
   induction p with
   | nil c u hu => rfl
   | @time c u v hu hv move z tail ih =>
-      simp only [compressUnitGridWalk, gridCost, unitGridCost, unit_clock_step_l1 move, ih]
+      change il1 u v + gridCost (compressUnitGridWalk tail) = 1 + unitGridCost tail
+      rw [unit_clock_step_l1 move, ih]
   | @facet c d i u hu unit edge z tail ih =>
-      simp only [compressUnitGridWalk, gridCost, unitGridCost, ih]
+      change 1 + gridCost (compressUnitGridWalk tail) = 1 + unitGridCost tail
+      rw [ih]
 
 def UnitGridMinimum {N : ℕ} {C : Type*} (Adj : Slot N → C → C → Prop)
     (x y : C × IClock N) (D : ℝ) : Prop :=
