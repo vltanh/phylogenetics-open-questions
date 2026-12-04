@@ -1,0 +1,83 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Reconstructing normal phylogenetic networks from repeated character supports\thanks{An AI-assisted draft for question \texttt{willson2008.1}. Stephen J. Willson posed the question and proved the normal network results used here. The-Anh Vu-Le directed this work with OpenAI Codex assistance.}}
+\author{Formal Phylogenetics project contributors}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a polynomial-time replacement for the structural assumptions in Willson's unknown-network reconstruction under the binary Simple Homoplasy Model. It identifies complete descendant clusters by support multiplicity and uses normal paths to reconstruct every ancestral character, including characters with losses. The same algorithm recognizes exactly which observation tables admit a network in this class. A six-vertex ambiguity makes the strict multiplicity threshold sharp. A time-consistent network with losses shows that the result applies when assumptions (A5), (A6) and (A7) all fail.
+\end{abstract}
+
+\section{Model and comparison with earlier results}
+
+The base set $X$ of the rooted directed acyclic network $N$ contains the actual root $r$, all leaves, and all vertices of outdegree one. Arcs are nonredundant. A normal vertex has indegree one. A hybrid has indegree at least two. The network is normal if every vertex has a path to a base vertex on which every vertex after the first is normal. This is the definition in Willson \cite{willson08,willson10}, which allows sampled interior vertices. Write $u\preceq v$ for directed reachability, including equality. For $v$ put $C(v)=\{x\in X:v\preceq x\}$.
+
+The observed data consist of binary mutation indicators relative to the root genome. A site either has no origin, or originates once at a nonroot vertex $o$, where it is present. A normal vertex inherits the state of its parent unless it is the origin. At a hybrid, a site can be present only if it originates there or is present in a parent. When a parent is itself the origin, the hybrid must carry the site. These are the one-site rules of the Simple Homoplasy Model, SH1--SH5 in \cite{willson08}. Site losses at hybrids can otherwise be arbitrary. A support $S$ is the set of sampled base vertices at which the site is present.
+
+Willson's Theorem 4.1 \cite{willson08} gives reconstruction with binary hybrid indegree, node-wise origin conditions, parent and grandparent separation, mandatory losses from each hybrid parent, and absence of pseudocycles. Section 5 asks for weaker assumptions. Willson's later Theorem 3.4 \cite{willson10} shows that normal networks are regular for this base set. Thus cluster inclusion is the reverse of ancestry, and its strict covers are the arcs. In the loss-free Accumulation model his Theorem 3.1 addresses reconstruction with a root-and-leaf base set, using the earlier regular-network result of Baroni and Steel \cite{baroni}. Here observed columns can have losses and the base set can include internal samples. We replace the hidden-network structural conditions by a quantitative condition on observed supports. The original counterexamples motivate the need for some such information.
+
+\section{Origin and realized states on a known graph}
+
+\begin{lemma}[Site decoder]\label{lem:site}
+In a normal network under the Simple Homoplasy Model, a site with empty support has no origin. For a nonempty support $S$, its origin is the greatest common ancestor $o$ of $S$ in the reachability order. For each vertex $v$, choose any sampled endpoint $x_v$ of a normal path from $v$. Its state is
+\[
+ \mathbf 1\{o\preceq v\}\,\mathbf 1\{x_v\in S\}.
+\]
+\end{lemma}
+\begin{proof}
+Every positive vertex is reached from the origin by tracing positive parents backwards. A normal path starting at the origin retains the site, so a site with an origin has nonempty support. If $o\in X$, then $o\in S$ and is the greatest common ancestor. Otherwise $o$ has at least two children, at least one normal. Both children carry the site because normal children inherit and hybrid children retain newly originating parental sites. Choose normal paths from both children to sampled descendants $x,y$. The original Lemma 3.3 \cite{willson08} gives $o$ as the greatest common ancestor of $x,y$. To see it directly, any ancestor of a path endpoint either lies strictly along the path or is an ancestor of its first vertex, since each vertex after the first has a unique parent. If a common ancestor of $x,y$ is strictly along one of the paths, it cannot be on the other branch because the two normal chains can merge only by contradicting nonredundancy of one of the two outgoing arcs. If it is then ancestral to the first vertex of the other branch, the path through the first branch to the second also contradicts nonredundancy. Hence it is ancestral to both children. Ancestry of the normal child puts it at or ancestral to $o$, since equality with that child and ancestry of the other child again gives a redundant arc. Thus every common ancestor of $S$ is ancestral to $o$. Conversely $o$ is ancestral to all $S$.
+
+If $o\not\preceq v$, the state is zero. Otherwise, no new origin occurs after $v$ on its chosen normal path. Each edge on the path copies the state, so $v$ and $x_v$ have the same state. This proves the formula.
+\end{proof}
+
+The lemma yields a compatibility test. On a candidate graph, compute the greatest common ancestor of each nonempty support if it exists, calculate the states in Lemma~\ref{lem:site}, and check the one-site rules. Reject if there is no greatest common ancestor or the rules fail. If all rules hold, the calculated states realize the data, with each hybrid contribution defined as the intersection of the hybrid and parental genomes as in (SH5b).
+
+\section{Recovering and recognizing the hidden network}
+
+Let $f(S)$ count observed sites with support $S$, counting distinct coordinates separately. Suppose a supplied integer $b\geq0$ is such that
+\begin{enumerate}
+ \item for each nonroot $v$, at least $b+1$ sites originating at $v$ have support $C(v)$;
+ \item each nonempty support that is not a cluster of the network occurs at most $b$ times.
+\end{enumerate}
+The second assumption is a per-pattern bound. Distinct false supports can each occur up to the bound, so this does not bound the total number of lossy sites. A lossy site may even have full observed support if every base descendant retains it. Together with Lemma~\ref{lem:site} and $v=\mathrm{mrca}(C(v))$ from \cite[Theorem 3.3]{willson10}, the first condition is equivalent to $f(C(v))>b$ for every $v\ne r$.
+
+\begin{theorem}[Exact reconstruction and recognition]\label{thm:decoder}
+Under these multiplicity conditions the topology and every realized ancestral state are uniquely recoverable from the base genomes and $b$. This replaces (A3) and (A5)--(A8) of \cite[Theorem 4.1]{willson08}. The algorithm also decides whether any normal Simple Homoplasy network satisfies the multiplicity conditions for the given table.
+\end{theorem}
+\begin{proof}
+Form
+\[
+ \mathcal F=\{X\}\cup\{S\ne\varnothing:f(S)>b\}.
+\]
+The root cluster is $X$. The two conditions imply that $\mathcal F$ is precisely the cluster collection. By regularity of normal networks \cite[Theorem 3.4]{willson10}, distinct vertices have distinct clusters and the strict covers of reverse inclusion give exactly the network arcs. For every $x\in X$, its vertex is the unique least cluster containing $x$, since every vertex whose cluster contains $x$ precedes $x$. The least cluster rule permits interior labels and identifies the actual root. Apply Lemma~\ref{lem:site} for the states. Neither the topology step nor the state step uses hybrid indegree two, separation of parents or grandparents, mandatory losses, or a temporal representation. The richer per-vertex origin condition here implies (A4) and extends it to hybrids.
+
+For recognition, compute the same candidate from $\mathcal F$. Reject if some base label has no least cluster, distinct base labels map to the same cluster, the root label maps away from $X$, or a leaf or an outdegree-one vertex lacks a base label. Check normality by path reachability along normal child edges. Check all columns by Lemma~\ref{lem:site} and the one-site rules. If all tests pass, the candidate has exactly the sampled descendant clusters represented by its vertices: $x$ lies in $S$ precisely when its marked least cluster is contained in $S$. Thus the sample support counts give both multiplicity conditions. In particular, every true cluster with more than $b$ occurrences has that many sites originating at the corresponding vertex by Lemma~\ref{lem:site}. This proves completeness as well as soundness of recognition.
+\end{proof}
+
+For $m$ observed columns, $n$ base labels and $q=|\mathcal F|$, one can count supports with a binary trie in $O(mn)$ time. Direct inclusion and cover tests take $O(q^3+q^2n)$ time, using an inclusion table. Reachability and base labels can then be computed in polynomial time, and testing all states and site rules costs at most $O(m(qn+q^2))$ additional time. Within the promised class, $q\leq n+\binom{n}{2}$, since each unobserved vertex is the unique greatest common ancestor of a sampled pair \cite[Theorem 3.9]{willson10}. This bound is not needed for correctness.
+
+\section{Sharpness and scope}
+
+\begin{theorem}[Sharp threshold with one sampled internal parent]\label{thm:sharp}
+For every $b\geq1$, replacing $b+1$ by $b$ in the first condition permits two distinct normal networks on the same base set, both with the same observation table and every false support occurring at most $b$ times.
+\end{theorem}
+\begin{proof}
+Use vertices $r,u,s,v,h,y$ and base $\{r,s,h,y\}$. In both networks include $r\to u$, $u\to s$, $u\to v$, $v\to h$, and $v\to y$. Add $s\to h$ in the first network and $s\to y$ in the second. These are normal and time-consistent. The nonroot clusters in common are $\{s,h,y\},\{h,y\},\{h\},\{y\}$. The first has additional cluster $\{s,h\}$ and the second $\{s,y\}$. Put $b$ columns of every support in the union of these nonroot clusters in the observation table. Each actual cluster is realized by a site originating at its vertex and inherited by every descendant. In the first network the foreign support $\{s,y\}$ originates at $u$ and is lost only at the hybrid $h$. In the second the foreign support $\{s,h\}$ originates at $u$ and is lost only at the hybrid $y$. Neither loss is immediate. The same table therefore satisfies the lower threshold in both networks, yet the hybrid leaf labels differ.
+\end{proof}
+
+\paragraph{Example outside (A5)--(A7).}
+Start with $r\to u,v,w$. Give $u,v,w$ normal children $p,q,s$, respectively. Add upper hybrid leaves $e$ with parents $u,v$ and $f$ with parents $v,w$. Give $p,q,s$ normal leaves $a,b,c$ and add lower hybrid leaves $h$ with parents $p,q$ and $g$ with parents $p,s$. Sample the root and all seven leaves. The graph is normal and successive layers give increasing times with each hybrid's parents at equal times. Vertex $p$ has two hybrid children, violating (A5). At the upper hybrid $e$, neither alternate child of the parents' parent $r$ qualifies under (A6b): each is unobserved, has one normal child, and is not a leaf. Give every nonroot vertex $b+1$ complete-support markers. Add a site originating at $u$ that is inherited everywhere reachable except at $h$. Its support $\{e,a,g\}$ is a false support, so for $b\geq1$ both multiplicity conditions hold. Along the parental edge from $q$ into $h$ no character is lost, violating (A7). Theorem~\ref{thm:decoder} still recovers all states, including the loss.
+
+The multiplicity hypothesis replaces separation and loss witnesses by observed cluster coverage. It does not force the entire genome to follow loss-free accumulation. This conclusion applies within the binary Simple Homoplasy Model and the stated support multiplicities. A less redundant condition that also covers all of the original theorem's examples would need additional analysis.
+
+\begin{thebibliography}{9}
+\bibitem{willson08} S. J. Willson. Reconstruction of certain phylogenetic networks from the genomes at their leaves. \emph{Journal of Theoretical Biology} 252(2), 338--349, 2008. \href{https://doi.org/10.1016/j.jtbi.2008.02.015}{doi:10.1016/j.jtbi.2008.02.015}.
+\bibitem{willson10} S. J. Willson. Properties of normal phylogenetic networks. \emph{Bulletin of Mathematical Biology} 72, 340--358, 2010. \href{https://doi.org/10.1007/s11538-009-9449-z}{doi:10.1007/s11538-009-9449-z}.
+\bibitem{baroni} M. Baroni and M. Steel. Accumulation phylogenies. \emph{Annals of Combinatorics} 10, 19--30, 2006. \href{https://doi.org/10.1007/s00026-006-0271-0}{doi:10.1007/s00026-006-0271-0}.
+\end{thebibliography}
+\end{document}
