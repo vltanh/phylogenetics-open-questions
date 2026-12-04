@@ -1,0 +1,432 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Estimating departure from a molecular clock}
+\author{OpenAI Codex}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The minimum multiplicative stretch of Nakhleh, Roshan,
+Vawter, and Warnow is consistently estimable in the
+four-state GTR plus gamma model, including their K2P
+experiment. We give sequence-length bounds with known
+transition parameters. The bounds have the sharp dependence
+on very short or highly saturated path lengths on three
+taxa. If the site-rate law is unrestricted, even a known
+finite grid near rate one and a known tree can leave the
+degree of clock departure unidentified. Exact
+ultrametricity remains observable in that setting.
+\end{abstract}
+
+\section{The question}
+Nakhleh, Roshan, Vawter, and Warnow \cite[Definition 4,
+Problems 1--2, and \S7]{nrww} ask whether their molecular
+clock departure quantity can be estimated accurately.
+They compare the minimum stretch over ultrametric distance
+matrices with the minimum over clock reweightings of a
+given \emph{rooted} tree. Their experiments use K2P
+with gamma-distributed site rates and find substantial
+errors for midpoint-based procedures.
+
+For a positive off-diagonal distance matrix $D$ and a
+family $\mathcal U$ of positive ultrametric matrices,
+write
+\[
+ s_{\mathcal U}(D)
+   =\inf_{U\in\mathcal U}\max_{i<j}
+     \max(D_{ij}/U_{ij},U_{ij}/D_{ij}),\qquad
+ h_{\mathcal U}(D)=\log s_{\mathcal U}(D).
+\]
+The two families here are the full ultrametric class and
+the clock reweightings on a supplied rooted topology.
+Zero internal edges are allowed in a reweighting, or can
+be obtained in the limit of positive weights. These
+definitions use model distances in expected substitutions
+up to a common multiplicative constant. The algorithms
+in \cite[\S\S3--4]{nrww} compute the optima from the matrix.
+For either family, $h_{\mathcal U}$ is the sup-norm distance
+from $\log D$ to $\{\log U:U\in\mathcal U\}$, so
+\begin{equation}\label{eq:stable}
+ |h_{\mathcal U}(D)-h_{\mathcal U}(E)|
+ \le \|\log D-\log E\|_\infty.
+\end{equation}
+Both quantities are invariant under scaling the whole
+matrix. If the genealogy root is unobserved, the all-tree
+family, or a minimum over roots, defines a root-independent
+target.
+
+\section{What the site law identifies}
+
+\begin{theorem}\label{thm:ident}
+Under the four-state stationary GTR plus gamma model
+with a common generator, positive off-diagonal rates,
+positive tree edges, and independent sites, a strongly
+consistent estimator of $s_{\mathcal U}(D)$ exists for the
+all-tree family or a supplied rooted topology. The gamma
+shape and generator may be unknown. Without gamma mixing,
+a corrected LogDet estimate supplies a direct consistent
+procedure under a common unknown stationary reversible
+generator. The actual root-specific value may be
+unidentifiable if the rooted topology is unknown.
+\end{theorem}
+\begin{proof}
+Allman, An\'e, and Rhodes \cite[Theorem 1 and Lemma 1]{aar}
+identify the normalized GTR plus gamma parameters and
+all leaf-pair distances from triplet distributions for
+four states, including the eigenvalue multiplicities of
+K2P and JC. Their hypotheses include strictly positive
+off-diagonal generator entries, a stationary start,
+a mean-one gamma rate, and positive branches. This
+applies to the model in \cite[\S5]{nrww}.
+
+For completeness, identification gives a pointwise
+strongly consistent estimator without supplied compact
+parameter bounds. For fixed $n$, exhaust the parameter
+space by increasing compact sets with positive bounds
+on all rates, gamma shape and edge lengths and a
+stationary law bounded away from zero. Include the
+finitely many unrooted topologies. Normalize the
+generator by its mean substitution rate. Among these
+sets choose the first with some model whose vector of
+triplet probabilities is within $N^{-1/4}$ of the
+empirical vector in sup norm. Use any candidate there.
+Hoeffding's inequality and the Borel--Cantelli lemma put
+the truth within that tolerance eventually almost surely.
+Therefore candidates eventually lie in the fixed compact
+set that first contains the truth. Continuity of the
+triplet map and its identification property imply that
+all candidate distance matrices converge to $D$. Apply
+\eqref{eq:stable}. An arbitrary default on a sample
+where the search has no feasible model can be implemented
+by searching only the first $N$ sets.
+
+Without mixing, for each pair joint table $F_{ij}$ and
+stationary state frequency $\pi$,
+\[
+ -\log\det(F_{ij})+\log\det(\operatorname{diag}\pi)
+      = -\operatorname{tr}(Q)D_{ij}.
+\]
+This is the stationary common-generator specialization
+of the LogDet relation \cite[Eq.~(19)]{gu}. Empirical
+joint tables and state frequencies converge to these
+values, whose determinants are positive. Bad sample
+tables can be assigned an arbitrary positive default.
+The unknown global factor cancels in the stretch.
+
+For the last assertion, take an unrooted triplet with
+pendants of lengths $1,1,2$ and reversible stationary
+evolution. The leaf law does not depend on the location
+of the root. The distances are $(2,3,3)$. With the
+two short pendants as sisters the rooted stretch is
+one. With one short and the long pendant as sisters,
+its root has two cross distances $2,3$, so its stretch
+is at least $\sqrt{3/2}$. Reweighting all pairs to
+$\sqrt{6}$ attains this value, or approaches it if
+strict internal edge positivity is imposed. The same
+data law thus has two distinct root-specific targets.
+\end{proof}
+
+\section{Finite sequence-length bounds}
+Let $Q$ be known, stationary and reversible, and take a
+real eigenfunction $f$ of eigenvalue $-\lambda<0$,
+centered and normalized to have variance one under the
+stationary distribution. If the shared rate $R$ is
+independent at each site with known law, put
+\[
+ g(t)=1-\mathbb E e^{-\lambda Rt},\qquad
+ Z_{ij}=\tfrac12(f(X_i)-f(X_j))^2,\qquad
+ M=\tfrac12(\max f-\min f)^2.
+\]
+Then $\mathbb E Z_{ij}=g(D_{ij})$,
+$0\le Z_{ij}\le M$, and its variance is at most
+$Mg(D_{ij})$. This uses stationarity and
+$\mathbb E[f(X_i)f(X_j)\mid R]=e^{-\lambda R D_{ij}}$.
+Assume $R>0$ with positive probability, so $g$
+is strictly increasing. For $0<u\le D_{ij}\le v$,
+estimate $D_{ij}$ by the inverse of $g$ applied
+to the sample mean projected onto $[g(u),g(v)]$.
+
+\begin{theorem}\label{thm:upper}
+For any $0<\delta<1$ and $\varepsilon>0$, let
+\[
+ \Delta(t)=\min\{g(te^\varepsilon)-g(t),
+                         g(t)-g(te^{-\varepsilon})\}.
+\]
+It suffices for $|\widehat h_{\mathcal U}-h_{\mathcal U}|
+\le\varepsilon$ with probability at least $1-\delta$ that
+\[
+ N\ \ge\
+ \log(2\tbinom n2/\delta)\,
+ \max_{u\le t\le v}
+ \frac{2M(g(t)+\Delta(t)/3)}{\Delta(t)^2}.
+\]
+For homogeneous rates this is
+\[
+ O_{Q,f}\!\left(
+ \varepsilon^{-2}\log(n/\delta)
+ \max\{u^{-1},e^{2\lambda v}/v^2\}\right)
+\]
+when $u\le1\le v$ and $\varepsilon(1+\lambda v)\le1/2$.
+For mean-one gamma rates of known shape $\alpha>0$,
+it is
+\[
+ O_{Q,f,\alpha}\!\left(
+ \varepsilon^{-2}\log(n/\delta)\max\{u^{-1},v^{2\alpha}\}
+ \right)
+\]
+for $u\le1\le v$ and $0<\varepsilon\le1/(2(\alpha+1))$.
+\end{theorem}
+\begin{proof}
+An error at most $\Delta(D_{ij})$ in the sample mean
+gives a log-distance error at most $\varepsilon$ by
+monotonicity, including after projection. Apply the
+two-sided Bernstein bound to each pair and union bound
+over pairs. Their errors may be dependent at one site.
+Inequality \eqref{eq:stable} then gives the claim.
+
+For rate one, $g'(t)=\lambda e^{-\lambda t}$; for gamma
+rates, $g'(t)=\lambda(1+\lambda t/\alpha)^{-\alpha-1}$.
+In the specified accuracy ranges, integrating $g'$ from
+$t$ to $te^{\varepsilon}$ or from $te^{-\varepsilon}$
+to $t$ gives $\Delta(t)\ge C\varepsilon t g'(t)$ for an
+absolute positive $C$. Also $\Delta(t)\le g(t)$.
+For $t\le1$, $g(t)/(tg'(t))^2=O(1/t)$.
+For $t\ge1$ it is at most a constant times $e^{2\lambda t}/t^2$
+or $t^{2\alpha}$, respectively. In the homogeneous case
+the maximum of $e^{2\lambda t}/t^2$ on $[1,v]$ is at an
+endpoint by log convexity. This proves the stated bounds.
+\end{proof}
+
+\begin{theorem}\label{thm:lower}
+For stationary JC on three leaves, the dependence in
+Theorem~\ref{thm:upper} on a very small $u$ or a large $v$
+is necessary up to constants and the factor for multiple
+pairs. This holds for the all-tree or a fixed rooted
+target and constant confidence. Specifically, there are
+pairs of models with a log-stretch gap exceeding
+$2\varepsilon$ requiring
+$\Omega(\varepsilon^{-2}u^{-1})$ sites on pair distances
+of order $u$, and
+$\Omega(\varepsilon^{-2}e^{2\lambda v}/v^2)$ on pair
+distances in $[v-O(\varepsilon v),v]$ with
+$\varepsilon\lambda v$ sufficiently small. With a known
+mean-one gamma rate law of shape $\alpha$, the deep
+bound is $\Omega_\alpha(\varepsilon^{-2}v^{2\alpha})$
+for sufficiently small $\varepsilon$. With no distance
+bounds there is no uniform finite-sample guarantee even
+for homogeneous JC.
+\end{theorem}
+\begin{proof}
+Start from a triplet star with all pendant lengths $v/2$
+and shorten one pendant by $b=6\varepsilon v$.
+Take $\varepsilon\le1/24$ so the pendant stays positive.
+The two shorter distances become $v-b$ and the remaining
+one stays $v$. For a triple, the free stretch is the
+square root of the ratio of largest to second largest
+distance \cite[\S3]{nrww}. This follows also by fitting
+the two top distances to their geometric mean, with a
+smaller distance below the same value. Choose the fixed
+root topology in which one of the short pairs is the
+sister pair. Its stretch equals the free stretch in
+both models. Thus the gap of log stretches is at least
+$b/(2v)=3\varepsilon$.
+
+For shallow distances take $v=2u$. Reveal the stationary
+root and the site rate. The only changed transition is
+one terminal JC transition with change probability
+$3(1-e^{-\lambda R t})/4$ at pendant length $t$.
+For each fixed $R$ its KL divergence between lengths
+$t$ and $t-b$, $0<b\le t/2$, is bounded by $C\lambda R b^2/t$.
+Indeed use the chi-square bound for binary mismatch
+probabilities. With $x=\lambda R t$, their difference
+is at most $(\lambda R b)e^{-x/2}$ times an absolute
+constant, while the denominator probability times its
+complement is at least $C'\min(x,1)$. The bound follows
+using $x^2 e^{-x}/\min(x,1)\le C''x$. Taking
+$\mathbb E R=1$ and discarding the latent variables bounds
+the one-site KL by $O(\varepsilon^2u)$.
+
+For deep distances use Fourier coordinates of the
+four-element state group in JC. At a stationary star,
+each nonconstant observable Fourier coefficient is the
+Laplace transform of the rate law at
+$\lambda$ times the sum of the pendants carrying
+nontrivial characters, which includes at least two.
+This follows by conditioning on the uniform root and
+multiplying independent terminal characters; coefficients
+whose character labels do not sum to zero vanish.
+Every affected argument is at least $\lambda(v-b)$
+and changes by at most $\lambda b$. For homogeneous
+rates and $\lambda b\le1$ each coefficient therefore
+changes by $O(\varepsilon v e^{-\lambda v})$.
+For gamma rates, the same derivative estimate is
+$O_\alpha(\varepsilon v^{-\alpha})$ because
+$v-b\ge3v/4$. With only $4^3$ states and coefficients,
+Fourier inversion gives those same bounds on each
+pattern probability's change. The law in each model
+converges to independent uniform leaf states as
+$v\to\infty$, so every pattern probability is bounded
+below by a constant for sufficiently large $v$.
+The chi-square bound now gives one-site KL
+$O(\varepsilon^2v^2 e^{-2\lambda v})$ or
+$O_\alpha(\varepsilon^2v^{-2\alpha})$.
+
+Any estimator with log error at most $\varepsilon$
+with probability at least $3/4$ in both models
+distinguishes them with that success probability.
+The product KL bound and Pinsker's inequality
+yield the stated lower bounds. For fixed small
+$\varepsilon>0$ and $v\to\infty$, both homogeneous
+models still converge to the same independent uniform
+law and keep their positive gap. No fixed number of
+sites can give the guarantee over all such distances.
+\end{proof}
+
+\section{Unknown rate laws on a known grid}
+Steel, Sz\'ekely, and Hendy \cite[Theorem 3(2)]{ssh}
+give topology nonidentifiability under unknown arbitrary
+rate laws. Evans and Warnow \cite[\S3]{ew} give a
+relative-edge-length obstruction in a three-taxon,
+two-state model with a parametric rate family containing
+gamma. The next result concerns the stretch functional
+itself in the four-state JC model with a known rate grid.
+
+\begin{theorem}\label{thm:grid}
+For every $n\ge3$, every fixed unrooted binary topology
+on $n$ taxa, and every $0<\eta<1$, there is a known
+finite rate grid in $[1-\eta,1+\eta]$ on which two
+positive weight vectors of mean one give identical
+full site-pattern laws on two positive-length trees
+with that topology and different free stretches.
+There also exist such examples for the fixed
+rooted stretch.
+\end{theorem}
+\begin{proof}
+For any fixed JC tree, group Fourier coefficients of
+a site with uniform ancestral state are indexed by
+the labels on leaves. A coefficient vanishes if
+their sum is nonzero, and otherwise it is the
+Laplace transform at $\lambda$ times the total
+length of edges across which the summed label is
+nonzero. The zero total length gives coefficient one.
+This is the standard group Fourier product with the
+common rate integrated out. It follows by expressing
+each leaf state as the root state plus independent
+increments along its path.
+
+Choose all distinct relevant edge masks to have
+distinct positive sums $s_1,\ldots,s_j$, including
+$\lambda$ in the units. One can do this with widely
+separated pendant lengths and generic small
+positive lengths on internal edges, since distinct
+masks define different linear forms. Take $j+2$
+equally spaced rates $r_i=r_0+ti$ in
+$[1-\eta,1+\eta]$, symmetric around one, with
+positive uniform weights. Consider the linear map
+on its weight vector with rows $1$, $r_i$, and
+$e^{-s_a r_i}$ for the $j$ positive arguments.
+This square matrix is invertible. In its nullspace
+a vector of coefficients gives a polynomial
+$P(z)=\sum_{i=0}^{j+1}z^i w_i$ with a double root
+at one, from the first two rows, and the $j$
+distinct roots $e^{-ts_a}$ from the other rows.
+The root count forces $P=0$.
+Under a small tree perturbation the matrix remains
+invertible and the weights that reproduce the
+original vector vary continuously, so remain strictly
+positive, sum to one and have mean one. All original
+Fourier coefficients, including zeros and the
+constant term, are then reproduced exactly.
+
+To ensure a stretch change, first consider a star with
+a unique shortest pendant $l_1$, the others distinct.
+For distances $d_{ij}=l_i+l_j$, the greatest
+ultrametric bounded above by $D$ is
+$U_{ij}=l_1+\max(l_i,l_j)$. In fact any path between
+$j$ and $i$ requires an edge incident to its larger
+pendant with length at least $l_1+\max(l_i,l_j)$,
+and the path through leaf 1 realizes that bottleneck.
+By \cite[\S3]{nrww} the free stretch is
+$\sqrt{\max_{i<j}D_{ij}/U_{ij}}$.
+For pairs away from leaf 1 all ratios strictly
+decrease as $l_1$ increases, whereas its incident
+ratios stay one. Thus any increase small enough
+to preserve the unique minimum strictly changes
+stretch. Choose two such star length assignments with all
+pendants but the shortest fixed. A positive binary
+refinement with sufficiently small internal lengths
+still has a strict stretch change between these endpoints
+by \eqref{eq:stable}. The other fixed lengths can be
+chosen generically so that, as the shortest pendant varies,
+distinct mask sums coincide at only finitely many
+positions. By continuity, the stretch must vary in some
+open interval between those positions. Within that
+interval pick a point at which stretch is not locally
+constant. The linear inverse argument now applies to
+an arbitrarily short perturbation at that point,
+with the same known grid in both models. For the fixed-root target,
+the triplet pair pattern in Theorem~\ref{thm:lower}
+gives strict variation with positive pendant lengths
+and a common rooted topology. The same matrix
+argument applies there.
+\end{proof}
+
+There is a weaker quantity that survives an unknown rate
+law. In stationary JC, correlation is strictly decreasing
+in true distance for every common rate law with nonzero
+positive mass. The pair ordering alone determines exact
+ultrametricity, including consistency with a supplied
+root topology. Also, with a mean-one rate on
+$[1-\eta,1+\eta]$, let $D^{\rm eff}_{ij}$ be the
+homogeneous distance calculated from the limiting
+correlation. Jensen's inequality and the lower bound
+on the rate imply
+$(1-\eta)D_{ij}\le D^{\rm eff}_{ij}\le D_{ij}$.
+The map $t\mapsto-\log\mathbb E e^{-\lambda Rt}/\lambda$
+is increasing and concave with value zero at zero,
+so transforms all distance ratios toward one.
+Applying it to any feasible clock reweighting preserves
+that family and cannot increase stretch. Centering the
+two-sided log bound by a common scaling and applying
+\eqref{eq:stable} gives
+\[
+ 0\le h_{\mathcal U}(D)-h_{\mathcal U}(D^{\rm eff})
+   \le \tfrac12\log(1/(1-\eta)).
+\]
+Thus bounds on the unobserved rate variation still give
+a quantified interval for the degree of clock departure.
+
+\section*{Attribution}
+Luay Nakhleh, Usman Roshan, Lisa Vawter, and Tandy Warnow
+posed the question. OpenAI Codex developed the draft, exact
+checks, and Lean statements under vltanh's direction.
+Lean and Comparator compilation were deferred.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{nrww} L. Nakhleh, U. Roshan, L. Vawter, and T. Warnow.
+Estimating the deviation from a molecular clock.
+\emph{WABI}, LNCS 2452:287--299, 2002.
+\href{https://doi.org/10.1007/3-540-45784-4_22}{doi:10.1007/3-540-45784-4\_22}.
+\bibitem{aar} E. Allman, C. An\'e, and J. Rhodes.
+Identifiability of a Markovian model of molecular evolution
+with gamma-distributed rates. \emph{AAP} 40:229--249, 2008.
+\href{https://doi.org/10.1239/aap/1208358894}{doi:10.1239/aap/1208358894}.
+\bibitem{gu} X. Gu and W.-H. Li. Estimation of evolutionary
+distances under stationary and nonstationary models of
+nucleotide substitution. \emph{PNAS} 95:5899--5905, 1998.
+\href{https://doi.org/10.1073/pnas.95.11.5899}{doi:10.1073/pnas.95.11.5899}.
+\bibitem{ssh} M. Steel, L. Sz\'ekely, and M. Hendy.
+Reconstructing trees when sequence sites evolve at variable
+rates. \emph{JCB} 1:153--163, 1994.
+\href{https://doi.org/10.1089/cmb.1994.1.153}{doi:10.1089/cmb.1994.1.153}.
+\bibitem{ew} S. Evans and T. Warnow. Unidentifiable divergence
+times in rates-across-sites models, 2004.
+\href{https://arxiv.org/abs/q-bio/0408011v2}{arXiv:q-bio/0408011v2}.
+\end{thebibliography}
+\end{document}
