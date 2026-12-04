@@ -1,0 +1,437 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\KL}{KL}
+\DeclareMathOperator{\TV}{TV}
+\newcommand{\E}{\mathbb E}
+\title{Selecting the site-variance penalty for Jukes--Cantor phylogenetic fits}
+\author{The-Anh Vu-Le\\Formal Phylogenetics\\With assistance from OpenAI Codex}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Kim and Sanderson's penalized quartet likelihood connects the
+no-common-mechanism and homogeneous Jukes--Cantor fits by charging
+for site-to-site branch variation. Their held-out prediction curves
+often had small peaks and some numerical gaps. We profile the training
+objective through a single branch-mean vector, prove the exact
+pattern compression, and bound the error of finite joint-grid fitting.
+For prediction we average the fitted site distributions and use
+independent holdout sites to compare a finite menu of penalties with
+simultaneous paired risk intervals. The resulting rule selects a
+penalty, identifies unresolved choices, and bounds expected predictive
+regret. On a single-topology Jukes--Cantor quartet mixture a Fourier
+contrast gives an explicit separation bound against every wrong-topology
+predictor in the same mixture family.
+\end{abstract}
+
+\section{Training objective and predictive target}
+Kim and Sanderson \cite[Eq.~(3), pp.~666--667]{KimSanderson}
+fit a common tree topology $T$ and a separate vector of branch
+parameters for each site. Their finite-sample comparison used an
+unrooted Jukes--Cantor (JC) quartet. For each site $i$, let
+$\theta_i\in[0,M]^b$, where $M=3/4$, $b$ is the number of branches,
+and $\theta_{i,e}$ is the total probability of changing state on
+edge $e$. The diagonal transition entry is $1-\theta_{i,e}$ and
+each off-diagonal entry is $\theta_{i,e}/3$. The endpoint $M$ is
+the saturated transition in the closure of the model.
+Let $p_T(x;\theta_i)$ denote the normalized probability of the
+observed leaf pattern $x$ under this model with uniform
+ancestral distribution. Write $N$ for the number of training sites,
+$\bar\theta=N^{-1}\sum_i\theta_i$ and
+$V(\theta)=N^{-1}\sum_i\|\theta_i-\bar\theta\|_2^2$.
+
+Use the per-site objective
+\begin{equation}\label{eq:training}
+  F_{T,\eta}(\theta) = N^{-1}\sum_{i=1}^N\log p_T(x_i;\theta_i)-\eta V(\theta).
+\end{equation}
+For Eq.~(3) with scalar variance in the total change probability,
+$\eta=\lambda/N$. For the elementwise matrix variance in Eq.~(4),
+the JC variance on each branch is $\operatorname{Var}(\theta_e)/3$,
+so $\eta=\lambda/(3N)$ in that convention. This follows by adding
+four diagonal squared deviations and twelve off-diagonal squared
+deviations and dividing by sixteen. Other scalar parameter scales
+must be converted in the same way. Comparing $\eta$ across samples
+preserves the relative penalty on the mean log likelihood.
+At $\eta=0$ there is one independently fitted vector per site.
+Use $\eta=\infty$ to denote fitting the homogeneous constraint
+$\theta_i=\theta_j$ for all sites. Each topology has a finite
+attainable optimum, since the cube is compact, $\log 0=-\infty$
+gives upper semicontinuity, and a homogeneous uniform transition
+model gives finite likelihood.
+
+The authors tried 50 random half-splits, estimating the tree and its
+branch parameters on one half, then scoring the other under a
+probability model from the estimates \cite[Fig.~3 and pp.~668--669]{KimSanderson}.
+A simulation under a mixture and two homogeneous simulations, as well
+as one empirical comparison, showed small peaks. Some fits were
+missing due to numerical instability, and the authors also reported
+that a criterion based on topological congruence across random
+partitions gave no satisfactory choice. We make the probability law
+for a new whole site explicit, since a new site has no indexed
+fitted parameter. We compare this law on independent held-out sites.
+Topological accuracy and predictive loss are distinct targets even
+if all training optimizations are exact.
+
+\section{Profiling and a finite training certificate}
+\begin{theorem}[Centroid profile]\label{thm:profile}
+For finite $\eta\ge0$ and fixed $T$, the maximum of
+\eqref{eq:training} equals
+\[
+ \max_{c\in[0,M]^b}\sum_x f_x
+    \max_{u\in[0,M]^b}
+        \{\log p_T(x;u)-\eta\|u-c\|_2^2\},
+\]
+where $f_x$ is the training frequency as a fraction of $N$ and
+the sum is over observed patterns. A maximizing fit may use one
+vector per distinct probability function $p_T(x;\cdot)$. For
+$\eta>0$ every global maximizing fit has this equality of site
+vectors. These statements hold with a common finite set in place of
+the cube for the vectors $u$, provided the set contains a vector
+assigning all observed patterns positive probability and the centroid
+range stays the full cube.
+\end{theorem}
+\begin{proof}
+For any site vectors and any $c$,
+\[
+  N^{-1}\sum_i\|\theta_i-c\|_2^2 = V(\theta)+\|c-\bar\theta\|_2^2.
+\]
+Maximizing over $c$ and all site vectors, in either order,
+gives the displayed formula. At a maximizing centroid, all sites
+with identical probability functions can select the same individual
+maximizer. For $\eta>0$ a maximizing fit has no site with a tied
+alternative vector at its own centroid. If replacing that site's
+vector by a distinct tied vector left the objective with its old
+centroid unchanged, the new centroid would differ, increasing the
+profiled objective by $\eta$ times the squared centroid displacement.
+This contradicts global optimality. State relabelling under JC
+makes patterns with the same equality partition equivalent.
+There are fifteen equality partitions for a quartet with four states.
+\end{proof}
+
+For a grid with $m\ge1$ subdivisions, consider site vectors and
+centroids in $G_m^b$, where $G_m=\{0,h,\ldots,mh\}$ and $h=M/m$.
+Let $J_m(T,\eta)$ be the maximum joint grid objective in the
+profile proof. It is evaluated by the same separated formula, with
+both maxima on the grid. Let $S(T,\eta)$ be the exact maximum of
+\eqref{eq:training}. Use a single common grid vector at $\eta=\infty$.
+
+\begin{theorem}[Continuous objective bound]\label{thm:grid}
+For finite $\eta\ge0$,
+\begin{equation}\label{eq:bound}
+  0\le S(T,\eta)-J_m(T,\eta)\le
+  b\bigl[\log(1+4h)+\eta(Mh+h^2/4)\bigr].
+\end{equation}
+For $\eta=\infty$ the bound is $b\log(1+4h)$. The same bounds hold
+for maxima over any finite list of topologies with the same $b$.
+Taking the actual centroid of the returned grid site vectors can
+only raise their training score.
+\end{theorem}
+\begin{proof}
+The grid objective cannot exceed the full maximum. Round each
+site-vector coordinate upward to the next grid coordinate. For an
+edge increase $d\in[0,h]$, off-diagonal entries increase and
+the ratio of the new to old diagonal entry is at least
+$1/(1+4h)$, since the new diagonal is at least $1/4$.
+Each summand of the site probability is a product of $b$ such
+entries times a fixed root weight. Thus the rounded pattern
+probability is at least $(1+4h)^{-b}$ times its old probability,
+including at the boundary. This gives the mean log term in
+\eqref{eq:bound}.
+
+On one branch, site variance is half the mean squared difference
+between two independent uniform site indices. Rounding each
+coordinate upward changes any pair difference by at most $h$.
+Its old and new absolute values are at most $M$, so the
+absolute change in its square is at most $2Mh$. The rounded
+variance per branch rises by at most $Mh$. Choose the nearest
+grid point to the centroid of the rounded vectors. This adds
+at most $bh^2/4$ to the mean sum of squared deviations, by the
+centroid identity. For a common vector at $\eta=\infty$, upward
+rounding gives the same log bound without a variance term.
+Maximizing over topologies preserves a uniform additive bound.
+\end{proof}
+
+With $K$ distinct observed pattern functions and $L=(m+1)^b$ grid
+vectors, a direct computation uses $O(K L^2+b L^2)$ arithmetic
+operations per topology and finite penalty after site likelihood
+evaluation. It stores the $O(KL)$ site log table and one row of
+centroid-to-vector distances at a time. The exponent in $m+1$
+depends on branches, with the pattern count only as a prefactor.
+For comparison, direct enumeration over $K$ vectors and a
+centroid uses $(m+1)^{b(K+1)}$ choices. A likelihood table can
+be shared across penalties. In a certified implementation,
+rational transition parameters give exact grid pattern
+probabilities. Enclosing each finite log likelihood and the
+finite penalty in sufficiently narrow intervals bounds every
+joint objective, so maximizing the lower and upper endpoints
+gives a certified grid interval. The upper and lower bounds
+need no numerical decision between exactly tied values.
+The supplied reference code uses floating-point logs, so its
+reported optimization gap is the mathematical grid bound
+evaluated numerically.
+
+\section{Independent validation on a finite penalty menu}
+Fit any finite training-only menu of candidates $a$, each with
+a penalty $\eta_a$, a tree $T_a$ and site vectors
+$\widehat\theta_{a,i}$. The branch optimization may be approximate,
+and the topology search may use any training-only restriction.
+For an independent complete pattern $x$, use the predictive law
+\begin{equation}\label{eq:mixture}
+  q_a(x)=(1-\epsilon)\frac1N
+          \sum_{i=1}^N p_{T_a}(x;\widehat\theta_{a,i})
+               +\frac{\epsilon}{4^t},
+       \qquad 0<\epsilon<1,
+\end{equation}
+where $t$ is the number of taxa. This is the law of a new draw
+from the fitted empirical mixture, with a uniform smoothing
+component. It weights a pattern's fitted branch vectors in
+proportion to the pattern's training count. The held-out sites
+do not enter any of the fits or mixture weights. Their true law
+$P$ can be any distribution on complete patterns, and they are
+assumed iid conditional on the training fit. The target is
+$R_a=\E_P[-\log q_a(X)]=H(P)+\KL(P\|q_a)$.
+
+Let $n\ge2$ be the holdout size, $A$ the number of candidates,
+and $J=\binom{A}{2}$. For each unordered pair with an arbitrary
+orientation $(a,b)$, let $\bar d_{ab}$ and $s_{ab}^2$ be the sample
+mean and unbiased sample variance over held-out draws of
+$-\log q_a(X)+\log q_b(X)$. For the reverse orientation use
+the negative mean and the same variance. Put $B=\log(4^t/\epsilon)$
+and define, when $J>0$,
+\begin{align*}
+  h_{ab}^{\rm H} &= B\sqrt{2\log(4J/\alpha)/n},\\
+  h_{ab}^{\rm E} &= \sqrt{2s_{ab}^2\log(8J/\alpha)/n}
+       +\frac{14B\log(8J/\alpha)}{3(n-1)},\\
+  h_{ab} &= \min(h_{ab}^{\rm H},h_{ab}^{\rm E}).
+\end{align*}
+Identical predicted laws give an identically zero difference
+and can use radius zero. Keep $a$ if there is no $b$ with
+$\bar d_{ab}>h_{ab}$. Among the retained candidates select one
+with the largest $\eta_a$, and report all retained candidates
+and their paired bounds. A single candidate is automatically
+retained. The choice of the largest within the set expresses a
+preference for stronger smoothing when the comparison is
+unresolved.
+
+\begin{theorem}[Validation guarantee]\label{thm:validation}
+Conditional on training, with probability at least $1-\alpha$,
+all pairwise intervals $\bar d_{ab}\pm h_{ab}$ cover $R_a-R_b$.
+On this event the retained set contains every minimizer $a_*$ of
+$R_a$, and each retained $a$ satisfies
+\[
+    R_a-R_{a_*}\le 2h_{a a_*}
+\]
+when $a\ne a_*$. Thus the selected predictor has the corresponding
+regret bound even when the training optimum is approximate.
+\end{theorem}
+\begin{proof}
+Each loss is in $[0,B]$, so each paired difference is in $[-B,B]$.
+Hoeffding's bound \cite[Theorem 2]{Hoeffding} gives a two-sided
+probability at most $\alpha/(2J)$ of exceeding $h_{ab}^{\rm H}$.
+The empirical Bernstein bound of Maurer and Pontil
+\cite[Theorem 4]{MaurerPontil}, applied to the paired difference
+scaled to $[0,1]$ and to its negative with tail probability
+$\alpha/(4J)$ each, gives the same bound for $h_{ab}^{\rm E}$.
+A union bound over both methods and all pairs proves coverage for
+the minimum radius. No independence across pairwise contrasts
+is needed. On the coverage event a true risk minimizer cannot have
+a positive lower confidence bound for its risk relative to another
+candidate. Conversely $\bar d_{a a_*}\le h_{a a_*}$ for a retained
+candidate, and the upper confidence bound is at most twice that
+radius.
+\end{proof}
+
+This guarantee is for the fitted predictors entered in the comparison.
+A refit after reusing the validation data changes the prediction law.
+Independent sites are needed for the stated intervals, and the
+sampling argument does not cover arbitrary linked sites. Use a fixed
+holdout, or retain a clean test split for a candidate menu chosen
+using an earlier validation round. Scoring $q_a$ assures the
+smoothed target in \eqref{eq:mixture}. Relative to the unsmoothed
+predictive law, the added smoothing can increase log loss by at
+most $-\log(1-\epsilon)$ at each pattern where the unsmoothed
+predictor is positive.
+
+\section{When validation also protects the quartet topology}
+For the quartet let the leaf states be in $\mathbb Z_2^2$.
+Choose two distinct nontrivial characters $A,B$ on that group.
+For a split $s=ij\mid kl$, let
+$\psi_s(x)=A(x_i)A(x_j)B(x_k)B(x_l)$.
+Its expectation is a Fourier coordinate.
+At the true split $s_0$ suppose $P$ is an iid mixture of JC
+components on that split with corresponding change probabilities
+in $[0,3/4]$ and fidelities $u_e=1-4\theta_e/3$.
+Let
+\[
+        \Delta=\E_{\rm components}\!
+           \left[u_1u_2u_3u_4(1-u_5)\right],
+\]
+where $5$ is the internal branch in the component.
+
+\begin{proposition}[Quartet separation]\label{prop:quartet}
+The three expectations $\E_P\psi_s$ are largest at $s_0$, with
+the two others equal and smaller by $\Delta$. If $\Delta>0$,
+every site mixture $Q$ on a wrong split under the same JC
+family satisfies $\TV(P,Q)\ge\Delta/4$ and
+$\KL(P\|Q)\ge\Delta^2/8$. These conclusions apply to the
+smoothed wrong-split predictors in \eqref{eq:mixture}.
+\end{proposition}
+\begin{proof}
+Each edge in the group-based model has a zero-frequency
+eigenvalue of one and three nonzero-frequency eigenvalues
+$u_e$. For $\psi_s$, its four pendant frequencies are
+nonzero. Its internal frequency is the sum of the characters on
+one side, which is zero when the character pairs coincide with
+the split and nonzero on the other two pairings. The Fourier
+product over edges gives the asserted branch products
+\cite{SturmfelsSullivant}. Averaging these products yields
+the gap. This is a linear topology contrast of the type used
+by Lake and later work on mixtures
+\cite[Section 5.1]{StefVigoda}. For a wrong split $s_1$ let
+$s_2$ be the remaining split. Then the bounded function
+$\psi_{s_0}-\psi_{s_2}$ has expectation $\Delta$ under $P$ and
+zero under $Q$. Its absolute value is at most two, so the
+expectation difference is at most $4\TV(P,Q)$.
+Pinsker's inequality with natural logs gives the KL bound.
+The uniform pattern law is a JC component on every split,
+so smoothing preserves the wrong-split contrast equality.
+\end{proof}
+
+At $\Delta=0$ each positive-weight component has a zero internal
+length or a saturated pendant branch, up to a null set of components.
+A zero internal length gives a star. A saturated pendant branch
+separates that leaf with a uniform state, leaving a three-leaf
+JC model with a degree-two vertex suppressed. Multiplying
+the two corresponding fidelities gives its suppressed branch
+fidelity. This induced three-leaf model can be extended to
+any quartet topology by subdividing the appropriate edge
+with one zero-length segment and attaching the independent leaf.
+Thus the boundary case does not generally admit a unique topology.
+In the closed parameter cube each such component, and hence
+the mixture, belongs to the other split models as well.
+
+\begin{corollary}[Topology after validation]\label{cor:topology}
+Suppose some proposed predictor $q_j$ has
+$\KL(P\|q_j)\le \kappa<\Delta^2/8$. If the certified radii satisfy
+$2h_{aj}<\Delta^2/8-\kappa$ for every wrong-split candidate $a$,
+all retained candidates have the correct split on the coverage
+event of Theorem~\ref{thm:validation}.
+\end{corollary}
+\begin{proof}
+A wrong-split candidate satisfies
+$R_a-R_j\ge\Delta^2/8-\kappa$ by Proposition~\ref{prop:quartet}.
+On the simultaneous coverage event,
+$\bar d_{aj}\ge R_a-R_j-h_{aj}>h_{aj}$, so the rule drops it.
+\end{proof}
+
+The same character contrast gives a separate training-only screen
+under the quartet mixture assumption. In $N$ iid training sites,
+simultaneous Hoeffding radii $\sqrt{2\log(6/\alpha_0)/N}$ for
+the three mean characters give coverage $1-\alpha_0$. Commit
+to a split if its sample character mean exceeds both alternatives
+by more than twice the radius. Then the true split is retained
+with probability at least $1-\alpha_0$. If no split is certified,
+the fit can still use all three. The screen can reduce the
+cost of fitting a penalty menu. Validation remains conditional
+on training because the screen uses none of its sites.
+This screen alone cannot choose a penalty. In particular,
+when a true split is identifiable, a gap between predictive
+risks of penalties need not follow. Under a mixture the
+homogeneous candidate can also have positive misspecification
+loss. The corollary explicitly requires an adequate predictor
+to be present in the menu.
+
+\section{Synthetic check and scope}
+In a fixed-split two-component JC example the training size is
+450 and the independent validation size is 15,000. The two
+component vectors in total-change coordinates are
+$(.03,.03,.5,.5,.22)$ and $(.5,.5,.04,.03,.22)$ with masses
+$.52$ and $.48$. On the two-subdivision branch grid, with
+$\epsilon=.02$ and $\alpha=.05$, the candidates
+$\eta=0,.25,1$ have the same fitted predictor and are
+retained, and $4$ and $\infty$ are eliminated. The rule
+selects $1$ from the tie. This example illustrates reporting
+ambiguity within a finite fitted menu. The coarse grid does
+not resolve which penalty would be best with arbitrarily
+accurate continuous fitting. Exact small rational checks use
+direct summation over the two internal states and the Fourier
+formulas. Other checks enumerate small joint grids,
+check the rounding inequalities, and compare paired
+intervals against binomial probabilities on toy alphabets.
+
+Sanderson's divergence-time cross-validation and treePL
+\cite{Sanderson,TreePL} smooth branch rates over adjacent
+edges with calibration constraints and prune lineages for
+validation. The present method instead uses variance across
+sites and validates complete patterns. Bayesian NCM with
+integrated independent branch priors \cite{Huelsenbeck}, and
+regularization by distance to a species tree \cite[pp.~1506--1507 and Fig.~4]{Dinh},
+define different estimators. Dinh et al. select their penalty with three-fold
+cross-validation of mean log likelihood. Existing linear topology
+tests for equal-input mixtures \cite{StefVigoda,CasanellasSteel}
+supply the separation principle used above, rather than a
+rule for choosing a penalty. The current source audit found
+no later procedure for this same variance objective with
+a finite-sample held-out guarantee. The computational bound
+still scales rapidly with the number of branches. Consistent
+selection of a unique continuous penalty, unrestricted
+topology risk, linkage, and practical large-tree optimization
+remain outside the proved guarantees.
+
+\paragraph{Attribution.}
+Junhyong Kim and Michael J. Sanderson formulated the variance
+penalty and posed the selection question. \mbox{OpenAI Codex}
+assisted with the literature audit, proofs, prototype, checks,
+and Lean statements under The-Anh Vu-Le's direction.
+
+\begin{thebibliography}{10}
+\raggedright
+\bibitem{KimSanderson}
+J. Kim and M. J. Sanderson. Penalized likelihood phylogenetic inference:
+Bridging the parsimony-likelihood gap. \emph{Systematic Biology} 57 (2008),
+665--674. \href{https://doi.org/10.1080/10635150802422274}{DOI}.
+\bibitem{Hoeffding}
+W. Hoeffding. Probability inequalities for sums of bounded random variables.
+\emph{Journal of the American Statistical Association} 58 (1963), 13--30.
+\href{https://doi.org/10.1080/01621459.1963.10500830}{DOI}.
+\bibitem{MaurerPontil}
+A. Maurer and M. Pontil. Empirical Bernstein bounds and sample variance
+penalization. \emph{COLT} (2009). \href{https://arxiv.org/abs/0907.3740}{arXiv:0907.3740}.
+\bibitem{SturmfelsSullivant}
+B. Sturmfels and S. Sullivant. Toric ideals of phylogenetic invariants.
+\emph{Journal of Computational Biology} 12 (2005), 457--481.
+\href{https://doi.org/10.1089/cmb.2005.12.457}{DOI}.
+\bibitem{StefVigoda}
+D. \v{S}tefankovi\v{c} and E. Vigoda. Phylogeny of mixture models:
+Robustness of maximum likelihood and non-identifiable distributions.
+\emph{Journal of Computational Biology} 14 (2007), 156--189.
+\href{https://doi.org/10.1089/cmb.2006.0126}{DOI}.
+\bibitem{Sanderson}
+M. J. Sanderson. Estimating absolute rates of molecular evolution and
+divergence times: A penalized likelihood approach.
+\emph{Molecular Biology and Evolution} 19 (2002), 101--109.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a003974}{DOI}.
+\bibitem{TreePL}
+S. A. Smith and B. C. O'Meara. treePL: Divergence time estimation using
+penalized likelihood for large phylogenies. \emph{Bioinformatics} 28
+(2012), 2689--2690. \href{https://doi.org/10.1093/bioinformatics/bts492}{DOI}.
+\bibitem{Huelsenbeck}
+J. P. Huelsenbeck, C. An\'e, B. Larget and F. Ronquist. A Bayesian
+perspective on a non-parsimonious parsimony model. \emph{Systematic Biology}
+57 (2008), 406--419. \href{https://doi.org/10.1080/10635150802166046}{DOI}.
+\bibitem{Dinh}
+V. Dinh, L. S. T. Ho, M. A. Suchard and F. A. Matsen IV. Consistency and
+convergence rate of phylogenetic inference via regularization.
+\emph{Annals of Statistics} 46 (2018), 1481--1512.
+\href{https://doi.org/10.1214/17-AOS1592}{DOI}.
+\bibitem{CasanellasSteel}
+M. Casanellas and M. Steel. Phylogenetic mixtures and linear invariants
+for equal input models. \emph{Journal of Mathematical Biology} 74
+(2017), 1107--1138. \href{https://doi.org/10.1007/s00285-016-1055-8}{DOI}.
+\end{thebibliography}
+\end{document}
