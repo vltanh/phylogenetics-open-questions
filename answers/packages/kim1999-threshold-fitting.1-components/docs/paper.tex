@@ -1,0 +1,252 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Tree fitting with a fixed short-distance cutoff}
+\author{Research draft prepared by OpenAI Codex under vltanh's direction}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Kim and Warnow ask whether minimizing the largest tree-fitting error
+among pairs short in either the input or the fitted tree is tractable
+at a fixed threshold. The decision problem is NP-complete for every
+positive rational threshold. The ordinary nearest-tree approximation
+gap survives even when the fraction of short input pairs is arbitrarily
+small. We give exact component decomposition, a fixed-parameter
+algorithm by largest component size, and a quadratic algorithm when
+the graph of short input pairs is a forest. We distinguish minimizers
+from infima for strictly positive tree lengths.
+\end{abstract}
+
+\section{The short-distance objective}
+Kim and Warnow \cite[section~6.1, Lemma~4, p.~16, and section~8,
+Problem~3, p.~21]{tutorial} propose minimizing
+\[
+ E_q(d,D)=
+ \max\bigl(\{\,|d_{ij}-D_{ij}| : i<j,\ \min(d_{ij},D_{ij})<q\,\}
+               \cup\{0\}\bigr).
+\]
+The input is a positive off-diagonal symmetric rational dissimilarity
+matrix with zero diagonal. The output \(D\) is a path distance
+matrix on a leaf-labeled tree. Definition~1 in the tutorial uses
+strictly positive edge lengths. We first allow nonnegative weights,
+and then describe the strict case. Unary vertices can be suppressed.
+For the nonnegative version, binary refinement preserves the metric
+by assigning the newly inserted edges weight zero. For the strict
+version, enumeration includes all unresolved topologies as well;
+one may use a fixed-topology binary refinement to compute the infimum.
+For \(q=0\), the objective is zero on every tree.
+
+Let \(G_q\) be the graph on the input labels with edge \(ij\)
+precisely when \(d_{ij}<q\). We call its pairs short and all other
+pairs long. At a proposed budget \(r\ge0\), the short
+pairs require
+\[
+    d_{ij}-r\le D_{ij}\le d_{ij}+r,
+\]
+and the long pairs require
+\begin{equation}\label{eq:long}
+    D_{ij}\ge \min(q,d_{ij}-r).
+\end{equation}
+Indeed, if \(D_{ij}\ge q\) for a long pair, the pair is out
+of the objective. If \(D_{ij}<q\), then \(D_{ij}\le d_{ij}\) and
+the budget gives the other lower bound. At equality
+\(D_{ij}=q\), the strict cutoff is material. This is a one-sided
+interval fitting condition on long pairs. The objective differs
+from a fixed partial matrix where long pairs are simply omitted
+\cite{farach}.
+
+\section{Complexity at a constant threshold}
+Agarwala et al. \cite[Theorem~5.2 and Corollary~5.3]{agarwala}
+prove a rational input gap for ordinary \(L_\infty\) nearest-tree
+fitting on dissimilarity matrices. Their gap gives yes and no
+values respectively at most 2 and at least \(9/4\), and rules
+out approximation factors strictly less than \(9/8\) unless
+\(\mathsf{P}=\mathsf{NP}\). We transfer that result without any
+assumption about the fitted output magnitude.
+
+\begin{theorem}[Fixed threshold hardness]\label{thm:hard}
+For every fixed rational \(q>0\), deciding feasibility at a supplied
+rational error budget is NP-complete for both nonnegative and
+strictly positive lengths. The \(9/8\) lower bound on polynomial
+approximation for factors strictly smaller than \(9/8\) applies to
+the optimal value or infimum, respectively. These hardness claims
+also hold when the density of short input pairs is at most any
+prescribed positive constant, or at most \(O(N^{-\gamma})\) for
+any fixed \(0<\gamma<2\) in the padded input size \(N\).
+\end{theorem}
+\begin{proof}
+Scale every entry of an ordinary nearest-tree instance by
+\(q/(2d_{\max})\), where \(d_{\max}\) is the largest input entry.
+The scaling puts all input distances below \(q\).
+Every pair is then counted for every output. Tree scaling
+maps the optima, or infima, between the instances with
+exactly the same multiplicative factor. Allowing only strictly
+positive edges has the same ordinary infimum. Add small positive
+weights to the edges of a realizing tree, and add small labeled
+pendant edges at any internal label positions. Every pair distance
+converges to the original value. For the gap decision reduction,
+a rational budget strictly between the scaled yes and no bounds
+therefore works in the positive case as well.
+
+For density padding, append arbitrarily many extra labels with
+input distances \(2q\) for every pair touching an added label.
+Restriction to the original labels provides the same lower bound
+on any candidate. Conversely, attaching the new labels by
+edges of length \(2q\) to a vertex of the old tree realizes an
+extension with all added pairs outside the objective. If attachment
+uses the interior of an edge, split that edge into two positive
+parts. No original path length changes. The same optimum or
+infimum results. Adding polynomially many labels gives the
+density bounds. In particular, taking \(N\) of order \(n^a\)
+with \(a>2/(2-\gamma)\) suffices for \(O(N^{-\gamma})\).
+
+For membership in NP, guess an unresolved labeled tree topology
+with no degree-two vertices and at most \(2N-3\) edges.
+For a given rational budget, the displayed constraints have
+rational coefficients and all path distances are linear
+functions of the edge weights. Nonnegative feasibility is an LP.
+Strict positivity can be checked by imposing that every edge
+be at least a common slack, bounding the slack above by 1,
+and asking whether the maximum is positive. These computations
+are polynomial in the input bit length. This also supplies a
+verification procedure for the strict decision problem.
+\end{proof}
+
+\section{Exact structural regimes}
+\begin{theorem}[Components and exact fixed-parameter algorithm]\label{thm:fpt}
+For either type of edge weights, the feasible budgets are exactly
+the intersection of the feasible-budget sets for the connected
+components of \(G_q\). The global infimum is the maximum of
+the component infima. If every component has at most \(s\) labels,
+exact optimization of the nonnegative objective and exact strict
+feasibility are fixed-parameter tractable in \(s\). When a strictly
+positive minimizer exists, it can be returned at the exact infimum.
+\end{theorem}
+\begin{proof}
+Restriction to any component preserves its pairwise distances
+and inherits a subset of the objective. In the other direction,
+take a realizing tree for each component. Attach each to a common
+new vertex by a bridge of length \(q\) or greater. Within a
+component, create an attachment point by subdividing an edge
+or attaching to an existing internal vertex. A singleton can
+attach by its own pendant edge. If a component's tree with
+nonnegative weights has only zero edges, one can subdivide
+a zero edge. For the strict case any chosen subdivided edge
+already has positive weight, so the two pieces may be chosen
+positive. Every new intercomponent path has length at least
+\(q\), and all such pairs are long in the input. No new
+pair contributes to the error. In the degenerate case of a
+single component there is no bridge to add. This proves the
+budget equivalence and the infimum equality, since budgets
+are monotone and the components are finite in number.
+
+For an \(s\)-label component enumerate all unrooted
+binary topologies for the nonnegative case. For each such
+topology, the only nonlinear dependence on the unknown budget
+in the constraints arises in \eqref{eq:long}. Each right
+side changes formula at \(r=d_{ij}-q\). The breakpoints
+partition the nonnegative line into at most one more interval
+than the number of long pairs. In any closed interval
+the constraints are linear, including at a common endpoint.
+Minimize \(r\) by LP in each interval and take the least feasible
+value. The strict edge-weight infimum is also this value:
+adding a sufficiently small positive increment to each edge
+preserves or improves the contribution on long pairs, since
+their contribution decreases as the fitted distance increases,
+with a possible favorable drop at \(q\). It raises the error
+on each short pair by arbitrarily little. At the resulting
+global infimum, test all unresolved and binary topologies
+on each component by the strict-weight LP from
+Theorem~\ref{thm:hard}. This detects attainment and constructs
+an optimizer if it exists. For a given strict budget above
+the infimum, the same tests give an exact feasible witness.
+The enumeration and number of intervals depend only on \(s\),
+and the remaining work is polynomial.
+\end{proof}
+
+\begin{theorem}[Quadratic exact formula for forests]\label{thm:forest}
+If \(G_q\) is a forest, for each long pair \(ij\) in the
+same component let \(\ell_{ij}\) be the number of edges on their
+short-edge path and let \(S_{ij}\) be the sum of its input
+edge lengths. The nonnegative optimum and strict infimum are
+\[
+    \max\!\left(\left\{\max\!\left(0,
+      \min\!\left(\frac{q-S_{ij}}{\ell_{ij}},
+                   \frac{d_{ij}-S_{ij}}{\ell_{ij}+1}\right)
+                \right) : ij \text{ is long within a component}
+              \right\}\cup\{0\}\right).
+\]
+At a budget \(r\), a strictly positive realizing tree exists
+exactly when every such long pair satisfies
+\[
+      S_{ij}+\ell_{ij}r>\min(q,d_{ij}-r).
+\]
+The calculations and construction use \(O(n^2)\) rational operations.
+\end{theorem}
+\begin{proof}
+For any candidate tree at budget \(r\), the triangle inequality
+along the unique short-edge path gives
+\(D_{ij}\le S_{ij}+\ell_{ij}r\). Conversely, set each
+short-edge weight to \(d_e+r\) in the forest. Regard the
+vertices as labels by adding a zero-weight pendant copy at
+each. This realizes all the short pair upper bounds and
+simultaneously gives every within-component long pair its
+upper capacity \(S_{ij}+\ell_{ij}r\). Hence the budget is feasible
+if and only if this capacity exceeds or equals the right side
+of \eqref{eq:long}. Solving that inequality gives the formula
+because it is enough to exceed either argument of the minimum.
+
+In the positive case all distinct leaf triples satisfy the
+strict triangle inequality: each middle taxon is off the
+path between the other two by at least its positive pendant
+length. A long pair inside a component has \(\ell_{ij}\ge2\).
+Thus its distance is strictly less than the sum of the fitted
+short pair distances along its path, which proves necessity.
+For sufficiency set each pendant copy to weight \(\eta>0\),
+and set each underlying short-forest edge to \(d_e+r-2\eta\).
+Choose \(\eta\) small enough to keep these weights positive
+and preserve every strict long-pair inequality.
+Each short pair has unchanged length \(d_e+r\), while the
+capacity of a long pair decreases by only
+\(2\eta(\ell_{ij}-1)\). The required positive slack exists
+over the finite set of pairs. Suppress any remaining
+degree-two vertices and join components as above.
+A traversal from each vertex of the forest finds all its
+path lengths and counts in \(O(n^2)\) operations in total.
+\end{proof}
+
+For example, if \(d_{12}=d_{23}=1\), \(d_{13}=q=2\),
+the infimum is zero. A positive pendant for label 2 forces
+\(D_{13}<D_{12}+D_{23}\), so no strict minimizer attains zero.
+If the input \(d\) satisfies the triangle inequality and
+\(G_q\) is a forest, the infimum is always zero:
+for a long pair the input triangle inequality gives
+\(S_{ij}\ge d_{ij}\ge q\). Computing
+a constant-factor approximation for the general short-distance
+objective beyond the stated hardness bounds remains open in
+this draft.
+
+\section*{Attribution}
+Junhyong Kim and Tandy Warnow posed the question. OpenAI Codex
+developed the draft, exact checks and Lean statements under
+vltanh's direction. Lean and Comparator compilation were deferred.
+
+\begin{thebibliography}{9}
+\bibitem{tutorial} J. Kim and T. Warnow. Tutorial on phylogenetic
+tree estimation. ISMB, Heidelberg, 1999.
+\href{https://www.cs.utexas.edu/users/tandy/tutorial.pdf}{Author PDF}.
+\bibitem{agarwala} R. Agarwala, V. Bafna, M. Farach, M. Paterson,
+and M. Thorup. On the approximability of numerical taxonomy
+(fitting distances by tree metrics).
+\emph{SIAM Journal on Computing} 28(3):1073--1085, 1999.
+\href{https://doi.org/10.1137/S0097539795296334}{doi:10.1137/S0097539795296334}.
+\bibitem{farach} M. Farach, S. Kannan, and T. Warnow. A robust
+model for finding optimal evolutionary trees.
+\emph{Algorithmica} 13:155--179, 1995.
+\href{https://doi.org/10.1007/BF01188585}{doi:10.1007/BF01188585}.
+\end{thebibliography}
+\end{document}
