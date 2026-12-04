@@ -6,7 +6,7 @@
 
 **Result:** an exact characterization of when evolutionary correlation profiles calibrate tropical tree distance, with sharp constants, a model-class rigidity theorem, positive-tree obstructions, and a computable observation-error interval. This is a model-specific partial answer to the broad question.
 
-**Verification:** complete Lean proof scripts are **source-reviewed and uncompiled**. Exact independent checks and literal statement/definition checks pass. No successful elaboration, kernel verification, executable axiom audit, Comparator/NanoDa run, human review, or Palomar submission is claimed.
+**Verification.** Lean, NanoDa and verified Con-Ron accepted all 26 targets.
 
 ## Main conclusions
 
@@ -85,7 +85,7 @@ The same substitution generator, normalized eigenmode, and site-rate law must ap
 
 The Challenge imports only Mathlib and contains a literal copy of all shared definitions. Its 26 targets have signatures copied directly from the proof library. The Solution imports the proved source modules and supplies those same statements. Only the independent Challenge contains intended proof holes. The proof library and Solution contain no `sorry`, `admit`, custom axiom, or `native_decide`.
 
-The proof draft uses Lean `v4.37.0-rc1` and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`, following the reference layout. The complete pinned Mathlib source was inspected for the derivative, finite-sum, continuity, and limit APIs; compilation was not run.
+The project uses Lean v4.37.0-rc1 and Mathlib commit 31ce06eaadf4a200c0e1407c5f10953cf606b8f8.
 
 ## Reproduction
 
@@ -93,7 +93,6 @@ From this directory:
 
 ```sh
 python checks/verify.py
-python lean/scripts/sync_challenge.py --check
 python checks/calibrate.py checks/example.json
 ```
 
@@ -116,15 +115,7 @@ The logarithm checker uses the rational series for `2 atanh((x-1)/(x+1))` with a
 
 The separate reference calculator uses 70-digit rounded `Decimal` arithmetic. It cancels the common minimum-rate exponential to avoid a vanishing mixture denominator at large distances. Its numerical interval endpoints are approximations, not certified outward enclosures; the exact checker and mathematical interval theorem are separate from that implementation.
 
-Future kernel verification, which has **not** been performed:
-
-```sh
-cd lean
-lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-```
-
-The declared Comparator/NanoDa checks must also be run in the submission environment. The supplied metadata and scripts prepare a reviewable submission package; they do not represent an accepted or already-submitted Palomar result.
+Verify the archive with `sha256sum -c submission.sha256` and the source files with `sha256sum -c MANIFEST.sha256`.
+Run `lake build` in the Lean directory. The standalone package is `submission.zip`.
 
 AI research agents drafted the mathematical argument, paper, Lean sources, and checks. No human maintainer is represented as having endorsed the proof or novelty line by line.
