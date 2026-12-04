@@ -1,0 +1,347 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\setlength{\emergencystretch}{2em}
+\title{Certified tests for several kinds of heterogeneity in F81 tree mixtures}
+\author{Formal Phylogenetics research draft}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a finite-sample procedure for testing class- and lineage-specific
+retentions and compositions in finite rooted F81 mixtures. The nulls are
+sets of leaf-pattern distributions, so coincident classes, zero weights and
+label permutations are permitted. A shared predictive likelihood gives
+simultaneous error control across nulls and across inspection times using
+sequential universal inference. A stochastic pruning bound and subdivision
+of tied parameter boxes certify continuous null likelihood maxima. The
+pattern bound has a uniform width estimate and yields eventual rejection of
+Kullback--Leibler-separated nulls with sufficient refinement.
+\end{abstract}
+
+\section{Question and prior work}
+
+Kolaczkowski and Thornton \cite[Discussion, pp.\ 1064--1065]{kt} ask for a
+coherent mixed framework that can test which evolutionary model components
+vary among sites, lineages, or both. Their candidate components include
+topology, branch lengths, substitutions, frequencies, invariant sites and
+across-site rates. We address simultaneous testing for a specified family
+of rooted F81 mixtures of edge retentions and compositions.
+
+GHOST allows site classes with distinct branch lengths on a common tree.
+Its linked and unlinked variants hold fixed or release the sharing of
+substitution parameters and frequencies across classes. See equation~(1),
+Table~1 and the empirical comparisons of information criteria
+\cite{ghost}. CAT--BP combines site-specific composition profiles with
+changes across lineages and assesses fit with posterior predictive
+comparisons \cite{catbp}. GFmix rescales the composition of amino-acid groups by branch-specific
+multipliers shared among site profiles and rate categories. It compares
+selected nested models using likelihood-ratio statistics and
+parameter-count degrees of freedom
+\cite[Equations~(4)--(6), Table~5 and accompanying text]{gfmix}. These are direct precedents
+for mixed models covering more than one kind of heterogeneity. The
+asymptotic tests and posterior predictive assessments have different
+targets and calibration from the finite-sample simultaneous guarantee
+below. Comparing a supplied partition with a latent mixture introduces
+a further issue because the partition likelihood is conditional on the
+assignments \cite{crotty,susko}. Our nulls and predictive numerator all
+describe the same unlabelled leaf-pattern sample space.
+
+\section{Site laws and testable nulls}
+
+Let $\mathcal X=\{1,\dots,d\}^{L}$ be the finite alphabet of full patterns
+at $L$ named leaves. Sites are independent with a common distribution
+$p$ on $\mathcal X$. A finite rooted tree mixture draws a class $k$ with
+weight $w_k$, draws the root from $\rho_k$, and independently propagates
+states along outgoing edges conditional on the parent states. Each
+class has a specified rooted tree on the same leaves and its
+edge $e$ uses the F81 transition
+\[
+    P_{ke}(i,j)=a_{ke}\mathbf 1_{i=j}+(1-a_{ke})\pi_{ke}(j),
+    \qquad 0\le a_{ke}\le1.
+\]
+Here $\pi_{ke}$, $\rho_k$ and $w$ are simplex vectors. This is the
+F81 retention parameterization \cite{felsenstein}. The boundary
+$a=1$ copies, $a=0$ redraws, and a class with every edge copying produces
+constant patterns. Different $\pi$ along a rooted tree allow
+nonstationary compositions. Retention at an edge concerns its net
+transition. Rate and elapsed time are confounded without other
+assumptions.
+
+A parameter box specifies closed intervals for each scalar and each
+simplex coordinate, intersects simplex boxes with the simplex, and
+can tie any scalars or any same-sized simplex vectors by assigning
+their occurrences to the same block. Each box includes its specified
+tuple of rooted topologies. Each null $H$ is the set of observable
+pattern laws attained in a finite union of such boxes. For example,
+with a common labelled tree one can tie all $a_{ke}$ with the same $e$
+to test for class variation in those retentions, leaving site and
+lineage compositions free. Tying compositions by class but sharing
+within a tree asks about lineage variation. One common vector for
+all $\pi_{ke}$ and $\rho_k$ imposes common stationary composition
+throughout. Another null uses at most $k$ components. If class-specific
+ties refer to some class labels, their null means that \emph{some}
+allowed representation satisfies those ties. Relabelling the same
+mixture laws has no effect on testing. Zero weight classes are allowed.
+With unrestricted components, lower class counts are nested by
+zero-weight padding; with prescribed class roles that padding must be
+checked in the specified models.
+
+Reporting a rejection of a tie says that no allowed tied representation
+can produce the supported pattern law, conditional on the named model
+family. It takes the rest of that family's assumptions as given.
+When one law has both tied and untied representations, no test can
+distinguish them from leaf patterns alone. Rejecting the model with at
+most $k$ classes gives a lower bound on the smallest class count in this
+family that could represent $p$, provided the umbrella family contains
+$p$. It does not identify the number or the labels of generating classes.
+
+\section{A shared predictive certificate}
+
+Let $q_t(\cdot\mid X_{1:t-1})$ be any normalized predictive law chosen
+before observing site $t$ and shared across the tests. Put
+$Q_t=\prod_{s=1}^t q_s(X_s\mid X_{1:s-1})$. For every null $H$ inspected
+at time $t$ compute a valid upper bound
+\[
+ U_{H,t}\ \ge\ \sup_{r\in H}\ \prod_{s=1}^t r(X_s).
+\]
+At level $0<\alpha<1$ reject $H$ as soon as $U_{H,t}<\alpha Q_t$.
+This is the running universal likelihood ratio of Wasserman, Ramdas
+and Balakrishnan \cite[\S 8]{univ} with a certified denominator and a
+shared predictor.
+
+\begin{theorem}[Simultaneous and sequential validity]\label{t:valid}
+For every iid pattern law $p$, the probability that any true null
+is rejected at any time is at most $\alpha$. This includes null
+families selected or expanded after examining the data, provided
+all rejections use the same fixed predictable likelihood process and
+each reported denominator is a valid bound for its reported family.
+\end{theorem}
+\begin{proof}
+On the support of $p$ consider $R_t=Q_t/\prod_{s=1}^t p(X_s)$,
+with $R_0=1$. Its conditional expectation is at most its preceding
+value because the factor integrates to
+$\sum_{x:p(x)>0}q_t(x\mid X_{1:t-1})\le1$.
+Thus $R_t$ is a nonnegative supermartingale even when some true
+pattern probabilities are zero. If $p\in H$ then any rejection
+of $H$ implies $R_t>1/\alpha$. This single crossing event bounds
+the union of all true rejections over nulls and times. Ville's
+inequality bounds its probability by $\alpha$.
+\end{proof}
+
+Equivalently, one confidence sequence for the observable law consists of
+the $r$ such that each inspected prefix has likelihood at least
+$\alpha Q_t$. Each rejected null is disjoint from that set.
+Subdividing, pruning, or stopping computation on the current sample
+can only change the bound if the enclosure remains valid. A local fit satisfying the null constraints supplies a lower bound to the
+null likelihood supremum. Rejection requires an upper bound. Retrospectively
+choosing the best predictor on the same evaluation data invalidates
+the predictable-numerator proof. A prescribed order of iid sites is
+sufficient. For temporally dependent sites the iid null likelihood
+in this procedure is not applicable.
+
+\section{Stochastic box pruning}
+
+For a feasible interval-constrained simplex $S$ define
+$M_S(u)=\max_{\nu\in S}\langle\nu,u\rangle$. Set each coordinate to
+its lower bound, then distribute the remaining weight up to the
+upper bounds in descending order of $u$. This maximizes the linear
+functional. Moving any available weight from a lower-priority coordinate
+to an unsaturated higher-priority coordinate can only increase the
+objective, and iterating proves the formula including ties.
+
+At a leaf let $\overline u$ be the indicator vector of its observed
+state. For a child with upper conditional vector $\overline u$,
+an edge with retention interval $[a^-,a^+]$ and composition simplex
+box $S_\pi$ updates a parent's conditional vector by the factor
+\[
+       \overline v(i)=
+       \max_{a\in\{a^-,a^+\}}
+          \left\{a\,\overline u(i)+(1-a)M_{S_\pi}(\overline u)\right\}.
+       \tag{1}
+\]
+Multiply these factors for the children of an internal vertex.
+At each root apply $M_{S_\rho}$ to its vector, and at the mixture
+apply $M_{S_w}$ to the class bounds. Denote the result
+$\overline p_B(x)$ for parameter box $B$. Retentions and simplex
+vectors at tied occurrences use the same intervals. The maxima
+may choose different values at different occurrences, parent
+states or patterns, a relaxation used only for upper bounds.
+
+\begin{theorem}[Upper bound and uniform width]\label{t:prune}
+For any feasible point $\theta$ in $B$ and any pattern $x$,
+\[
+ 0\le p_\theta(x)\le\overline p_B(x)\le 1 .
+\]
+Write $\delta$ for the greatest interval width, $K$ for the number
+of classes and $E$ for the largest class edge count. Then
+\[
+ \overline p_B(x)-p_\theta(x)
+ \le \left[E(1+d/2)+d/2+K/2\right]\delta .
+ \tag{2}
+\]
+A subbox has no larger bound, and point boxes give exact probabilities.
+\end{theorem}
+\begin{proof}
+The edge conditional is an expectation of $\overline u$ under a
+normalized mixture of a point mass and a reset law. Optimizing the
+reset vector first, and then the affine scalar in $a$, gives (1).
+This operator is monotone in every entry of its child vector.
+It covers the actual edge, and never gives more than one. Products
+and the two simplex maximizations have the same properties, yielding
+the upper bound by induction.
+
+Compare an edge at fixed actual parameters using the upper child
+vector and the true child vector. Its difference is at most their
+sup norm. At fixed upper child vector in $[0,1]^d$, varying a
+retention coordinate changes its expectation by at most $\delta$.
+Varying its reset vector changes it by at most total variation
+distance, at most $d\delta/2$ by the coordinate-width bound.
+Therefore the edge contributes at most $(1+d/2)\delta$ in addition
+to the child error. A product of terms in $[0,1]$ adds their
+absolute errors at most. A root and then the mixture incur at most
+$d\delta/2$ and $K\delta/2$ respectively in addition to existing
+conditional errors. These bounds allow tied occurrences and
+different maximizing choices at different steps.
+\end{proof}
+
+\paragraph{Likelihood certificate.}
+For pattern counts $n_x$, bound the likelihood of the ordered sample
+in each box by $\prod_{x:n_x>0}\overline p_B(x)^{n_x}$.
+Take the maximum across all boxes covering the null. This upper
+bound decreases under subdivision. Evaluating at any feasible point
+gives a lower bound. All these operations are exact rational
+arithmetic for rational boxes. One algorithm repeatedly splits a
+currently largest-likelihood-bound box across its longest interval,
+discards infeasible children or boxes already dominated by a feasible
+likelihood, and stops once a sufficient upper bound is certified or
+the allotted splits are exhausted. Feasible simplex boxes are
+recognized by comparing the sums of lower and upper endpoints to one.
+Each computation has $O(d\log(2+d))$ arithmetic operations per class
+edge and observed pattern, plus sorting the class weights. Subdivision
+can be exponential in the number of free tied blocks' coordinates.
+
+For a fixed sample the likelihood envelope on any box differs from
+the likelihood at any feasible point in that box by at most a
+constant times $t\delta$. This follows by telescoping products and
+(2). For any fixed positive error tolerance only finitely many boxes
+in longest-side subdivision can have width larger than the
+corresponding threshold. Thus the greedy largest-upper-bound split
+converges as its budget grows, if a decision does not stop it
+earlier. An unfinished computation still gives a valid upper bound.
+
+\section{Separation and power}
+
+\begin{theorem}[Eventual rejection of separated families]\label{t:power}
+Fix a compact null $H$ given by finitely many model boxes. At time
+$t$ use covers with maximum width $\delta_t\to0$ and the upper
+likelihood above. Let $q_s(x)=(n_{x,s-1}+1)/(s-1+|\mathcal X|)$.
+If $\inf_{r\in H}D_{\rm KL}(p\Vert r)>0$, the procedure eventually
+rejects almost surely. The conclusion includes an infinite
+Kullback--Leibler separation.
+\end{theorem}
+\begin{proof}
+With $N=|\mathcal X|$ and empirical distribution $\hat p_t$, the
+predictive mass of the ordered sample is
+\[
+ Q_t=\left[
+   {t+N-1\choose N-1}{t\choose (n_x)_{x\in\mathcal X}}\right]^{-1}.
+\]
+The empirical law assigns total probability at most one to the observed
+type, so $Q_t\ge L_t(\hat p_t)/{t+N-1\choose N-1}$. The resulting
+per-site logarithmic penalty vanishes for fixed $N$.
+
+Choose a box attaining the upper likelihood at time $t$ and a
+feasible point within it. Along a subsequence realizing the limsup
+of $t^{-1}\log U_{H,t}$, a further subsequence of these laws converges
+to some $r\in H$ by compactness. Formula (2) makes its upper pattern
+values converge to $r(x)$. On the support of $p$, frequencies
+converge almost surely to $p(x)>0$. If any such $r(x)$ vanishes, the
+corresponding term of the normalized log likelihood tends to
+$-\infty$, and all other terms are nonpositive. Otherwise the upper
+limit is at most $\sum_{x:p(x)>0}p(x)\log r(x)$.
+Together with convergence of the empirical entropy this gives
+\[
+ \liminf_{t\to\infty}\frac{\log Q_t-\log U_{H,t}}{t}
+ \ \ge\ \inf_{r\in H} D_{\rm KL}(p\Vert r).
+\]
+Eventually this evidence crosses the stated threshold.
+\end{proof}
+
+\paragraph{Separated composition and class-count models.}
+Consider a four-leaf rooted binary-state star with two equally
+weighted classes and uniform binary root laws. Use retentions
+$(1,1,0,0)$ and $(0,0,1,1)$ in the two classes, respectively.
+Take uniform composition on every edge except edge four of the
+first class, whose reset state is zero. Writing observed states
+as $0,1$, the means are $(1/2,1/2,1/2,1/4)$. With $c_{ij}$ the
+leaf covariances, $c_{12}=c_{34}=1/8$ and $c_{13}=c_{24}=0$.
+A model with one composition shared by all roots and edges gives
+equal leaf means in every class. In every one-class F81 model on
+this star, regardless of the edge compositions, conditional
+independence and affine conditional means give
+$c_{ij}=a_i a_j\,\mathrm{Var}(\mathrm{root})$ for $i\ne j$.
+Thus $c_{12}c_{34}=c_{13}c_{24}$ under that null.
+The example violates both null invariants. The null images are
+compact and the differences persist under small perturbations to
+interior parameters. The one-class witness refers to this star.
+Other topologies in a null would have to be included in its
+likelihood bound.
+
+\paragraph{An exact nonidentifiability case.}
+On a two-leaf binary-state star with uniform root and reset laws, the
+observable pattern law depends only on the product $a_1a_2$.
+A mixture of such laws replaces that product by its weighted mean,
+which a single component can realize. Thus arbitrarily many
+nonidentical components may be indistinguishable from a one-class
+model, even before considering class labels. Valid testing cannot
+reject such a null with probability greater than its permitted size.
+
+\paragraph{Scope and credits.}
+We give a partial answer to \texttt{kolaczkowski2008.6}. Tied F81
+retention and composition blocks, finite topology unions, and
+boundary classes are included. General exchangeability matrices,
+proportional-rate constraints across classes, dependent sites and
+large-tree computational performance remain outside this draft.
+Bryan Kolaczkowski and Joseph W.~Thornton posed the question.
+The project lead directed the research. OpenAI Codex assisted with
+source review, proofs, code, checks and draft Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{kt} B.~Kolaczkowski and J.~W.~Thornton.
+A mixed branch length model of heterotachy improves phylogenetic accuracy.
+\emph{Mol. Biol. Evol.}, 25:1054--1066, 2008.
+\href{https://doi.org/10.1093/molbev/msn042}{doi:10.1093/molbev/msn042}.
+\bibitem{ghost} S.~M.~Crotty et al.
+GHOST: Recovering historical signal from heterotachously evolved sequence alignments.
+\emph{Syst. Biol.}, 69:249--264, 2020.
+\href{https://doi.org/10.1093/sysbio/syz051}{doi:10.1093/sysbio/syz051}.
+\bibitem{catbp} S.~Blanquart and N.~Lartillot.
+A site- and time-heterogeneous model of amino acid replacement.
+\emph{Mol. Biol. Evol.}, 25:842--858, 2008.
+\href{https://doi.org/10.1093/molbev/msn018}{doi:10.1093/molbev/msn018}.
+\bibitem{gfmix} C.~G.~P.~McCarthy, E.~Susko, R.~Harada and A.~J.~Roger.
+Modeling site-and-branch-heterogeneity with GFmix.
+\emph{Syst. Biol.}, syag040, 2026.
+\href{https://doi.org/10.1093/sysbio/syag040}{doi:10.1093/sysbio/syag040}.
+\bibitem{crotty} S.~M.~Crotty and B.~R.~Holland.
+Comparing partitioned models to mixture models: Do information criteria apply?
+\emph{Syst. Biol.}, 71:1541--1548, 2022.
+\href{https://doi.org/10.1093/sysbio/syac003}{doi:10.1093/sysbio/syac003}.
+\bibitem{susko} E.~Susko, R.~Lanfear and A.~J.~Roger.
+Comparing partition and mixture models with Akaike information criteria.
+\emph{Syst. Biol.}, 75:1207--1223, 2026.
+\href{https://doi.org/10.1093/sysbio/syag013}{doi:10.1093/sysbio/syag013}.
+\bibitem{felsenstein} J.~Felsenstein.
+Evolutionary trees from DNA sequences: A maximum likelihood approach.
+\emph{J. Mol. Evol.}, 17:368--376, 1981.
+\href{https://doi.org/10.1007/BF01734359}{doi:10.1007/BF01734359}.
+\bibitem{univ} L.~Wasserman, A.~Ramdas and S.~Balakrishnan.
+Universal inference. \emph{Proc. Natl. Acad. Sci. USA},
+117:16880--16890, 2020.
+\href{https://doi.org/10.1073/pnas.1922664117}{doi:10.1073/pnas.1922664117}.
+\end{thebibliography}
+\end{document}
