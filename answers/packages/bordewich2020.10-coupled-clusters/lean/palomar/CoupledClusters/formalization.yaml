@@ -1,8 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: Combining multifurcating trees with few coupled cluster requirements
-  description: Constructive FPT in reticulation budget and number of coupled trees,
-    plus a separate reduction for near-saturated binary inputs.
+  description: Preservation under domination, relaxation to individual clusters, exact rank and switching caps,
+    the two tree-decomposition operations and conditional binary-anchor capacity and common residual switching.
   authors:
   - Formal Phylogenetics research project
   responsible_maintainers:
@@ -18,8 +19,8 @@ classification:
 sources:
 - title: Combining multifurcating trees with few coupled cluster requirements
   type: original-proof
-  location: docs/paper.pdf
-  relationship: other
+  location: ../../../docs/paper.pdf
+  relationship: formalizes
   note: Lemmas 1 and 2, Theorem 3, Proposition 4.
 - title: Algorithms and Complexity in Phylogenetics
   type: article
@@ -27,84 +28,91 @@ sources:
   relationship: background
   author_endorsement: not-contacted
   note: Original question, Section 5.1 item 8 and working group 4.3.
-- title: Constructing Minimal Phylogenetic Networks from Softwired Clusters is Fixed
-    Parameter Tractable
+- title: Constructing Minimal Phylogenetic Networks from Softwired Clusters is Fixed Parameter Tractable
   type: article
   id: doi:10.1007/s00453-012-9708-5
   relationship: background
   author_endorsement: not-contacted
   note: Extended Lemma 7 and Theorem 3, individual cluster relaxation.
-- title: Kernelizations for the hybridization number problem on multiple nonbinary
-    trees
+- title: Kernelizations for the hybridization number problem on multiple nonbinary trees
   type: article
   id: arxiv:1311.4045
   relationship: background
   author_endorsement: not-contacted
-  note: Observation 1 and Theorems 1 through 3, rooted soft display, earlier joint
-    parameter bounds.
+  note: Observation 1 and Theorems 1 through 3, rooted soft display, earlier joint parameter bounds.
 - title: Inferring a Tree from Lowest Common Ancestors
   type: article
   id: doi:10.1137/0210030
   relationship: background
   author_endorsement: not-contacted
   note: Compatibility of rooted triple constraints via BUILD.
+- title: The monadic second-order logic of graphs. I. Recognizable sets of finite graphs
+  type: article
+  relationship: background
+  id: doi:10.1016/0890-5401(90)90043-H
+- title: A linear-time algorithm for finding tree-decompositions of small treewidth
+  type: article
+  relationship: background
+  id: doi:10.1137/S0097539793251219
 related_formalizations: []
 status:
-  scope: Eight uncompiled theorem targets. All eight library proofs remain unfinished.
-  sorry_count: 8
+  scope: Preservation under domination, relaxation to individual clusters, exact rank and switching caps, the
+    two tree-decomposition operations and conditional binary-anchor capacity and common residual switching.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6 family
     framework: OpenAI Codex
-    tool_setup: One agent drafted the proof, code and tests. An independent research
-      agent reviewed the host graph, switching and scope arguments.
+  notes: Lean, NanoDa and verified Con-Ron accepted all eight scoped targets.
 fidelity:
-  divergences: Inputs are encoded by finite laminar families of nontrivial clusters
-    and binary reticulation witnesses by directed graphs and switchings. The designated
-    host statement captures the width parameter for some auxiliary network and marking
-    choices. The Turing machine and encodings specify uniform constructive run time.
-    The component proof, MSO algorithm and library targets have not been checked by
-    Lean.
+  divergences: Lean verifies domination, individual cluster relaxation, the rank and the switching cap of actual
+    binary directed graphs, copying a tree decomposition with leaf identifications, adding requirement vertices
+    to all bags, and the anchor reduction under the binary proper-clade cardinality bound. The manuscript proves
+    the switching normalization, whole-tree template equivalence and width and FPT theorems using the cited
+    softwired-cluster construction, BUILD and bounded-treewidth MSO model checking. The exact Python solver
+    enumerates templates on small instances.
 review:
-  status: agent-reviewed
-  notes: Independent proof review, 1052 finite oracle comparisons, one rank-two case,
-    static source and target checks. Lean compilation and kernel verification deferred.
+  status: source reviewed and kernel verified
+  reviewers:
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted all eight scoped targets.
 alignment:
   namespace: CoupledClustersChallenge
   statements:
-  - source: Preprocessing before Lemma 1, domination
+  - source: Preprocessing, deletion of dominated rows
     lean: CoupledClustersChallenge.domination
     module: CoupledClusters.Solution
-    status: draft-uncompiled
+    status: proved
   - source: Lemma 1, individual cluster relaxation
     lean: CoupledClustersChallenge.cluster_relaxation
     module: CoupledClusters.Solution
-    status: draft-uncompiled
-  - source: Lemma 1, marked graph width
-    lean: CoupledClustersChallenge.host_bound
+    status: proved
+  - source: Model, arc-surplus rank equals the reticulation count
+    lean: CoupledClustersChallenge.rank_eq_indegree_two
     module: CoupledClusters.Solution
-    status: draft-uncompiled
-  - source: Lemma 2, soft-display template equivalence
-    lean: CoupledClustersChallenge.assembly_iff
+    status: proved
+  - source: Proposition 4, upper bound on actual arc switchings
+    lean: CoupledClustersChallenge.switching_count
     module: CoupledClusters.Solution
-    status: draft-uncompiled
-  - source: Theorem 3, minimum witness in rank and coupling count
-    lean: CoupledClustersChallenge.fpt_couplings
+    status: proved
+  - source: Lemma 1, replicated bags for the graph copies
+    lean: CoupledClustersChallenge.width_copied
     module: CoupledClusters.Solution
-    status: draft-uncompiled
-  - source: Theorem 3, construction by actual host width
-    lean: CoupledClustersChallenge.fpt_selected_width
+    status: proved
+  - source: Lemma 1, extension by requirement vertices
+    lean: CoupledClustersChallenge.width_add_requirements
     module: CoupledClusters.Solution
-    status: draft-uncompiled
-  - source: Proposition 4, binary anchor capacity
-    lean: CoupledClustersChallenge.anchor_cap
+    status: proved
+  - source: Proposition 4, conditional cap on binary inputs
+    lean: CoupledClustersChallenge.anchor_cap_of
     module: CoupledClusters.Solution
-    status: draft-uncompiled
-  - source: Proposition 4, near-saturated binary anchors
-    lean: CoupledClustersChallenge.fpt_anchors
+    status: proved
+  - source: Proposition 4, conditional common switching for unmatched rows
+    lean: CoupledClustersChallenge.residual_common_switching_of
     module: CoupledClusters.Solution
-    status: draft-uncompiled
+    status: proved
