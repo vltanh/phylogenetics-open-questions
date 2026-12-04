@@ -1,0 +1,122 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.93in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\emp}{\varepsilon}
+\newcommand{\Prob}{\mathbb{P}}
+\title{Arbitrary substitution, deletion and insertion composition\thanks{An AI-assisted draft for catalogue question \texttt{rivas2008.2}. Rivas and Eddy posed the question. Thorne, Kishino and Felsenstein introduced the immortal-link model. The repository team developed this draft with Codex. The present draft develops the ordered-branching route sketched in the repository's earlier question package (PR 256).}}
+\author{Formal Phylogenetics project contributors}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct sequence and alignment models with arbitrary finite substitution generators, state-dependent deletion, and arbitrary inserted-residue composition. A normalized endpoint kernel uses the gap-augmented matrix directly. It has the sequence semigroup property exactly when insertion is absent or when deletion is absent and the inserted composition is stationary. A continuous-time ordered branching process realizes the same instantaneous rates for every parameter choice. Its homology-tagged probability for a specified terminal word is given by a finite system on substrings, with no upper bound on the lengths of intermediate words. On a finite rooted tree we give a normalized ordered-alignment law and a deterministic absolute-error bound for finite history enumeration.
+\end{abstract}
+
+\section{Rates and the endpoint construction}
+
+Rivas and Eddy \cite{rivas} use an augmented single-column chain to specify the weights in a separate word law. Their Discussion (p.~18) asks to generalize beyond F84, common deletion and stationary insertion. Equation~(12) uses a geometric insertion run in each slot and chooses deletion or survival for each ancestral letter. Their Supplement~S1 already describes the differential equations for an arbitrary augmented matrix. The present problem is to develop the resulting sequence and tree laws, including compatibility of branch lengths with time subdivision.
+
+Let $A$ be a nonempty finite alphabet. Use a rate matrix $Q$ with row sums zero and $Q_{ab}\geq0$ for $a\ne b$, a vector $d_a\geq0$ of deletion rates, an insertion rate $\lambda\geq0$ and a probability row $p$ on $A$. Put
+\[
+ R=\begin{pmatrix}Q-\mathrm{diag}(d)&d\\ \lambda p&-\lambda\end{pmatrix},\qquad P_t=e^{tR},\qquad a_t=1-P_t(*,*).
+\]
+Here $*$ is the gap. Given a source word $x$ of length $n$, independently keep ancestor $x_i$ as $b$ with probability $P_t(x_i,b)$ or delete it with probability $P_t(x_i,*)$. Independently, in each of the $n+1$ slots, draw an insertion run of length $j$ with probability $(1-a_t)a_t^j$, using i.i.d. letters with law $z_t(b)=P_t(*,b)/a_t$ when $a_t>0$. When $a_t=0$ all runs are empty. The aligned result gives a homology annotation, and its descendant word law is $K_t$. Using the conditional gap-row composition extends the stationary composition in Equation~(12).
+
+\begin{theorem}[Endpoint law and exact time-consistency criterion]\label{thm:endpoint}
+The kernel $K_t$ is normalized for every choice of rates and $t\geq0$. Its instantaneous rates are substitution $Q_{ab}$ at a site, deletion $d_a$ at a site of type $a$, and insertion of $b$ at rate $\lambda p_b$ in each slot. The family $K_t$ on words is a semigroup if and only if
+\[
+ \lambda=0\qquad\text{or}\qquad (d=0\ \text{and}\ pQ=0).
+\]
+\end{theorem}
+\begin{proof}
+The augmented matrix is a finite Markov generator. A path from gap making no jump has probability $e^{-\lambda t}$, so $a_t<1$ at finite time. All the independent choices defining $K_t$ have mass one. Expanding $P_t=I+tR+O(t^2)$ identifies the claimed rates, summing rates when distinct events give the same word.
+
+For necessity when $\lambda>0$ and $d_x>0$, consider transition from the one-letter word $x$ to the empty word $\emp$. Its endpoint probability is $P_t(x,*)P_t(*,*)^2$. Its second derivative at $0$ is
+\[
+ K''_0(x,\emp)=(Qd)_x-d_x^2-5\lambda d_x.
+\]
+The generator $G$ on words with the stated single-event rates instead has $(G^2)_{x,\emp}=(Qd)_x-d_x^2-3\lambda d_x$. To compute the latter, sum over initial substitutions, deletion to the empty state (whose diagonal is $-\lambda$), and the diagonal at $x$ (whose insertion contribution is $-2\lambda$). A word of length at least two has zero instantaneous transition to $\emp$. Consequently
+\[
+ K_{2t}(x,\emp)-(K_tK_t)(x,\emp)=-2\lambda d_x t^2+O(t^3).
+\]
+The Taylor coefficient of the composition can be computed using intermediate lengths zero and one. Summing over all intermediate lengths at least two costs $O(t^3)$, since that event in the first transition has probability $O(t)$, and for any such word all its residues must be deleted, an event of probability at most $(\max_bP_t(b,*))^2=O(t^2)$.
+
+Suppose all deletion rates vanish and $\lambda>0$. Write $r=e^{-\lambda t}$, $a=1-r$ and $U=e^{tQ}$. Only intermediate lengths zero and one contribute to a one-letter descendant from the empty word. Conditioning on the two half-intervals of the single-column chain gives $z_{2t}=(rz_t+z_t U)/(1+r)$. Thus, as row vectors on the one-letter descendants,
+\[
+ K_{2t}(\emp,\cdot)-(K_tK_t)(\emp,\cdot)
+   =r^2a^2 z_t(U-I)=\lambda^2t^3 pQ+O(t^4).
+\]
+Hence $pQ=0$ is necessary. If $\lambda=0$, each initial residue evolves independently with generator $Q$ and killing rates $d$, after which it stays deleted. Its word projection is a semigroup.
+
+For sufficiency when $d=0$ and $pQ=0$, the pure birth word process inserts after each extant site and after the immortal link before the first site. Founder sites persist. Starting with one immortal or mortal link, the number of descendants besides that link has the geometric law $(1-a)a^j$ at time $t$, by the pure-birth equations with transition $j\mapsto j+1$ of rate $\lambda(j+1)$. Each link family occupies a consecutive block. Conditional on all birth times, the inserted letters at the endpoint are independent with law $p$, by stationarity and type-independent birth. The initial letters evolve independently under $Q$. This reproduces $K_t$ and proves sufficiency.
+\end{proof}
+
+For $A$ a singleton and $\lambda=d=1$, take $e^{-2t}=1/2$. Then $a_t=P_t(x,*)=1/4$. From the empty source, $K_{2t}(\emp,\emp)=5/8$, while $(K_tK_t)(\emp,\emp)=(1-a_t)^2/(1-a_t^2(1-a_t))=36/61$. Their difference in the order used in the proof is $17/488$. The comparison concerns word probabilities, so it does not depend on how incomparably ordered alignment columns are resolved.
+
+\section{An exact continuous-time extension}
+
+Start with an immortal link to the left of the word. It produces insertions at rate $\lambda$. Each living residue substitutes according to $Q$, disappears at its current deletion rate, and produces a new independently $p$-distributed residue immediately to its right at rate $\lambda$. The immortal link has no residue, mutation or deletion. Existing residues keep their identities on substitution. This is the single-letter rate grammar of a TKF91-type process \cite{tkf,miklos} with arbitrary rates here. We use it to recover the infinitesimal Rivas--Eddy word rates. It provides actual homology inheritance, so once an original residue has disappeared it cannot reappear with that identity.
+
+\begin{theorem}[Continuous process and family decomposition]\label{thm:process}
+For every allowed parameter choice the process exists for all finite times, its word kernel is a semigroup, and a word of length $n$ evolves as the concatenation of $n+1$ independent families, including the immortal family. Each mortal family can retain its founder's homology tag through substitution and lose it on death.
+\end{theorem}
+\begin{proof}
+Assign competing exponential clocks on each current finite state, preserving tags. The count of living residues plus the immortal link is dominated by the pure-birth chain with rate $\lambda j$ from size $j$, starting from $n+1$. One coupling allows all surviving births in a common Yule genealogy and retains deleted lineages in the dominating chain. Its finite-time mean is $(n+1)e^{\lambda t}$, and the pure-birth chain is nonexplosive, for example by summing its independent exponential holding times. Conditional on a finite birth bound, the total other event rate is bounded by the bound on living sites times $\max_a(d_a-Q_{aa})$. This proves nonexplosion of the word process. The exponential race restarts by the Markov property, giving the semigroup. Starting from adjacent founder families, every insertion is next to the producing link and therefore within its block, and mutation and deletion never move a site across a block boundary. Concatenating independent block processes has the same event rates and projects to exactly the stated process. A tag changes neither rates nor birth types.
+\end{proof}
+
+\section{Finite equations for a tagged target}
+
+On coefficients of finite words we use the ordered convolution
+\[
+(fg)[w]=\sum_{uv=w} f[u]g[v].
+\]
+Let $1$ be mass one at $\emp$. A family $F_a$ starts from one untagged founder of type $a$, and $H_{a,i}$ starts from a founder tagged $i$. Set $B=\sum_b p_b F_b$. Let $I$ describe the mortal offspring of an immortal link, including all their descendants. At time zero these distributions put mass one at $(a)$, $(a,i)$ and $\emp$, respectively. The symbols in an observed word retain tags only where a founder survives. All insertion offspring are untagged.
+
+\begin{theorem}[Exact substring algorithm]\label{thm:substring}
+The distributions satisfy
+\begin{align*}
+ F'_a &= \sum_b Q_{ab}F_b+d_a(1-F_a)+\lambda(F_a B-F_a),\\
+ H'_{a,i} &= \sum_b Q_{ab}H_{b,i}+d_a(1-H_{a,i})+\lambda(H_{a,i}B-H_{a,i}),\\
+ I' &= \lambda(IB-I).
+\end{align*}
+For fixed source $x$ and target tagged word $w$, the required branch probability is
+$\bigl[I H_{x_1,1}\cdots H_{x_n,n}\bigr][w]$. Untagged output uses $F$ instead of $H$ following $I$. It suffices to solve the finite equations for the distinct substrings of $w$, including $\emp$.
+\end{theorem}
+\begin{proof}
+First-event analysis of a single founder gives the substitution and death terms. Its first birth splits the rest of the experiment into the original founder family on the left and a new untagged family on the right. Their endpoint product gives the birth term, after subtracting the prior family law at that rate. The immortal family follows the same birth rule with neither substitution nor death. This yields the equations coefficient by coefficient, equivalently by differentiating each first-event integral equation in time. For every word, a convolution at that word uses its prefixes and suffixes, which are again substrings of the full target. This closes the finite system, with a locally Lipschitz polynomial field. Its probability solution exists globally by Theorem~\ref{thm:process}. Uniqueness makes the finite solution the exact coefficient system. No truncation of intermediate sequence lengths is involved. Finally, Theorem~\ref{thm:process} gives the convolution for the whole source. A tagged target with no repeated tag, in source order, determines the homology to the source; other tagged targets automatically have probability zero.
+\end{proof}
+
+For target length $m$, there are at most $1+m(m+1)/2$ substrings and at most $m+1$ cuts per substring. With $k$ alphabet letters and $n$ ancestral tags, a direct field evaluation uses $O((n+1)(k^2(m+1)^2+k(m+1)^3))$ arithmetic operations, and final convolution uses $O(n(m+1)^3)$ with substring coefficients. These are per-evaluation counts; numerical tolerance and integration time are separate. The implementation checks normalized finite Taylor coefficients against the forward word-event operator, which enumerates actual edit transitions without using the family equations.
+
+\section{Tree likelihood and a finite error certificate}
+
+Fix a finite rooted tree and a root word drawn with geometric length parameter $b\in[0,1)$ and i.i.d. root composition $\pi$. Edges may carry distinct rate parameters and positive or zero lengths $t_e$. Run independent edge histories conditional on the parent words. Preserve residue identities at bifurcations. To choose one ordered alignment representative, process edges in a fixed parent-before-child traversal. Keep a global list of identities, initially in root order. At an insertion, place the new identity immediately before its live right neighbor in the global list, or append it if there is no live right neighbor. Earlier identities keep their relative orders. Substitutions and copies of ancestry into a new branch retain identities, and deletions remove their occurrences from that branch. Finally traverse the global list, retaining identities that occur in any tip and assigning gaps to missing tip occurrences. This convention resolves relative order for independent insertions, and every tip row projects to its own word. Other deterministic conventions retaining the trace's ordering constraints can induce different ordered-alignment laws. The fixed convention here also retains the common law under inserting a unary subdivision with identical rates on the split edge, by using the same continuous trajectory and event order on the two halves.
+
+\begin{theorem}[Certified finite tree approximation]\label{thm:tree}
+The tree construction is a probability law on ordered tip alignments. For each edge $e$, let $L_e$ be the sum of $\lambda_f t_f$ along the path through $e$. Take $B_0\le B$ to cap the root length and use $B$ as the maximum length anywhere. Kill any history crossing the cap. On edge $e$ use uniformization rate $V_e=(B+1)\lambda_e+B\max_a(d_{e,a}-Q_{e,aa})$ and discard histories with more than $M_e$ proposals on that edge. The omitted probability is at most
+\[
+ b^{B_0+1}+\sum_e\frac{e^{L_e}}{(1-b)(B+2)}
+    +\sum_e\Prob\{\operatorname{Pois}(V_et_e)>M_e\}.
+\]
+The retained likelihood for any ordered alignment is a finite history sum. Adding the displayed bound to it gives an upper bound for the exact likelihood.
+\end{theorem}
+\begin{proof}
+Every edge history is finite almost surely by Theorem~\ref{thm:process}; the finite product construction and the deterministic alignment map have total probability one. Conditional on root length $n$, the maximum living size including the immortal link on the path through $e$ is bounded by the terminal size of a Yule chain of rates $\lambda_f j$ along that path. Its mean is $(n+1)e^{L_e}$. Crossing length $B$ forces size at least $B+2$ in this dominating process. Markov's inequality, the geometric mean $1/(1-b)$ for $n+1$, and a union bound yield the middle term. Restricting the root contributes the first term.
+
+On states with length at most $B$, the total rate is bounded by $V_e$. Independent Poisson proposals with this rate accept an indicated event with probability equal to its rate divided by $V_e$. A proposal with length exceeding $B$ is sent to a cemetery state. Other unsuccessful proposals are holding steps. With $V_e=0$ the edge only holds. The probability of more than $M_e$ proposals on any one edge is bounded by the last term after a union bound. Conditional on the retained proposal count, the discrete event choices determine the ordered alignment without their actual times. There are finitely many retained root words and finitely many proposals per edge, each with finitely many possible event choices. Sum their Poisson-weighted probabilities over histories mapping to the desired alignment. Choose first sufficiently large $B_0$ and $B$, then the $M_e$, to make the error arbitrarily small.
+\end{proof}
+
+\section{Scope and prior work}
+
+The original Discussion's three rate generalizations hold simultaneously in both constructions. The continuous-time process matches the original infinitesimal rates. The endpoint construction's exact time-consistency criterion specifies when finite-time agreement is possible. Holmes \cite{holmes} already identified the broader Chapman--Kolmogorov problem for the original sequence model. Mikl\'os, Lunter and Holmes \cite{miklos} give the general rate-grammar language for continuous-time indels. Here the separate contributions are the criterion for the explicitly defined augmented endpoint family, the tagged finite substring computation and its construction on arbitrary-rate ordered branching families, and the tree likelihood certificate with a specified interleaving. The earlier catalogue draft \cite{prior} proves a different obstruction in the published literal products of ordered columns and sketches multitype ordered families. The tree construction here uses the actual edge histories directly. Its finite enumeration can be expensive. It makes no claim of the original independent-column pruning complexity or of uniquely inferring numerical rates from a finite data set.
+
+\begin{thebibliography}{9}
+\bibitem{rivas} E. Rivas and S. R. Eddy. Probabilistic phylogenetic inference with insertions and deletions. \emph{PLoS Computational Biology} 4(9), e1000172, 2008. \href{https://doi.org/10.1371/journal.pcbi.1000172}{doi:10.1371/journal.pcbi.1000172}.
+\bibitem{tkf} J. L. Thorne, H. Kishino and J. Felsenstein. An evolutionary model for maximum likelihood alignment of DNA sequences. \emph{Journal of Molecular Evolution} 33, 114--124, 1991. \href{https://doi.org/10.1007/BF02193625}{doi:10.1007/BF02193625}.
+\bibitem{miklos} I. Mikl\'os, G. A. Lunter and I. Holmes. A ``long indel'' model for evolutionary sequence alignment. \emph{Molecular Biology and Evolution} 21(3), 529--540, 2004. \href{https://doi.org/10.1093/molbev/msh043}{doi:10.1093/molbev/msh043}.
+\bibitem{holmes} I. Holmes. Solving the master equation for indels. \emph{BMC Bioinformatics} 18, 255, 2017. \href{https://doi.org/10.1186/s12859-017-1665-1}{doi:10.1186/s12859-017-1665-1}.
+\bibitem{prior} Formal Phylogenetics project. Hidden-column correction and exact branching classification. Draft and research note for \texttt{rivas2008.2}, \href{https://github.com/vltanh/phylogenetics-open-questions/pull/256}{PR 256}, 2026.
+\end{thebibliography}
+\end{document}
