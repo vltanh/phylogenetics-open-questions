@@ -1,0 +1,336 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\usepackage[margin=1.05in]{geometry}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Qstar}{\(Q^*\)}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\diam}{\operatorname{diam}}
+\title{The worst-case sequence length of Buneman reconstruction from local JC69 quartets}
+\author{Formal Phylogenetics}
+\date{Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+Fix \(0<f<g\), and let \(n\ge5\). Over binary \(n\)-taxon Jukes--Cantor trees
+with edge lengths in \([f,g]\), the worst-case number of sites for exact
+Buneman reconstruction from locally inferred quartets is of order
+\(e^{8g(n-1)/3}\log(1/\delta)\) for failure probability at most
+\(0<\delta\le1/4\). A homogeneous caterpillar of maximal diameter
+contains a required quartet whose exact four-state observations give a
+lower bound for any estimator restricted to those four taxa. The upper
+bound uses corrected four-point comparisons and counts the relatively few
+leaf pairs near the maximum possible distance.
+\end{abstract}
+
+\section{Question and model}
+
+St.~John, Warnow, Moret and Vawter~\cite{stjohn} ask for a necessary
+sequence length for exact \Qstar{} reconstruction in Section~5.7. Their
+Theorem~3.1 gives an upper bound of the form
+\(c\log n\,\exp(O(g\,\diam(T)))\), where diameter counts edges.
+Section~2.5 defines \Qstar{} as the maximally resolved tree whose
+displayed quartets are all present in its input. Section~4.1 distinguishes
+local inference on a four-taxon restriction from global inference on
+the complete alignment. We consider one local call per four-subset.
+Each call may return one of the three quartet topologies or abstain.
+It may use the entire restricted four-taxon alignment, its labels and
+known bounds, and independent or shared randomness. For a particular
+four-subset, the call has access to its restriction and to random
+coins drawn from a fixed law. This includes local
+maximum likelihood as well as local neighbor joining.
+
+For a binary tree \(T\), let \(q_T(S)\) be its quartet on a four-subset
+\(S\). If \Qstar{} returns \(T\), the call on each \(S\) must have
+returned \(q_T(S)\). Conversely, if every call is correct, \(T\)
+is a fully resolved admissible tree and \Qstar{} returns it.
+Here we use the standard fact that the complete quartet set determines
+a binary tree, or equivalently uniqueness of the \Qstar{} output as
+given in Section~2.5 of~\cite{stjohn}.
+
+Sites are independent and identically distributed, with the uniform
+stationary root distribution. Length \(t\) is the expected number of
+changes, as in Section~2.1 of~\cite{stjohn}. The JC69 transition is
+\[
+ K_t=e^{-4t/3} I+(1-e^{-4t/3})U,
+ \qquad U_{ij}=1/4.
+\]
+The semigroup rule lets us sum lengths when suppressing degree-two
+vertices in a restriction. Define \(d(x,y)\) as the physical path
+length and \(h(x,y)\) as the number of path edges. For finite JC69
+corrected distances on four taxa, neighbor joining and the
+minimum pair-sum four-point rule are equivalent
+\cite[Section~4]{lacey}. In fact at four taxa the NJ scores of
+complementary pairs agree, and for \(xy\) its score is the pair sum
+\(d(x,y)+d(z,w)\) minus the sum of all six distances.
+
+\section{A lower bound using a quartet on a maximal-diameter tree}
+
+\begin{theorem}\label{thm:lower}
+For every \(n\ge5\) and \(g>0\), there are two binary \(n\)-taxon
+JC69 model trees with every edge of length \(g\) and graph diameter
+\(n-1\) such that a \Qstar{} procedure based on local calls has failure
+probability at most \(\delta\) on both trees, for \(0<\delta<1/2\),
+only if its site count \(k\) satisfies
+\[
+ k\ \ge\ \frac{1-\theta}{8\theta^2}
+        (1-2\delta)\log\frac{1-\delta}{\delta},
+ \qquad \theta=e^{-4g(n-4)/3}.
+\]
+In particular for \(\delta\le1/4\) this is
+\(\Omega_g(e^{8g(n-1)/3}\log(1/\delta))\).
+\end{theorem}
+
+\begin{proof}
+Take a vertex \(w\) joined to a leaf \(b\) and to vertices \(x,y\).
+Join \(x\) to a leaf \(c\), and join \(y\) to two leaves \(d,d'\).
+Complete the tree by adding a path of \(n-4\) edges from \(x\)
+to a leaf \(a\), with one filler leaf at each interior vertex of
+the path. There are four named focal leaves, one leaf \(d'\), and
+\(n-5\) path fillers. Every internal vertex has degree three, and
+the path from \(a\) to \(d\) has \(n-1\) edges, the maximum for
+an \(n\)-leaf binary tree. Let \(T_0\) be this model and let
+\(T_1\) be the same model with the labels \(c,d\) exchanged.
+The required quartet on \(S=\{a,b,c,d\}\) is \(ac\mid bd\) on
+\(T_0\) and \(ad\mid bc\) on \(T_1\). The marginal law \(M\) of the
+three short leaves is common to the two models. Their restriction
+is a star with lengths \(g,2g,2g\) at \(b,c,d\), respectively.
+
+For \(s=0,1\), write \(P_s\) for the four-leaf site law on \(T_s\).
+Given a short-leaf pattern \(z\), let \(\mu_s(\cdot\mid z)\) be the
+posterior law of the state at \(x\) on \(T_s\).
+Marginalizing the fillers leaves the transition \(K_{(n-4)g}\) from
+\(x\) to \(a\). Thus the conditional law of the state of \(a\) is
+\[
+ P_s(\cdot\mid z)=(1-\theta)u+\theta\mu_s(\cdot\mid z),
+ \qquad u(i)=1/4.
+\]
+For any probability vectors \(\mu,\nu\), one has
+\(\sum_i(\mu_i-\nu_i)^2\le 2\) by expanding the square and using
+\(\sum_i\mu_i^2\le 1\) and \(\sum_i\nu_i^2\le1\).
+By \(\log t\le t-1\), the relative entropy between probability
+vectors \(p,q\) with \(q>0\) is at most
+\(\sum_i(p_i-q_i)^2/q_i\). Each conditional law on \(T_1\)
+is bounded below coordinatewise by \((1-\theta)/4\). Therefore,
+averaging the conditional divergences over \(M\),
+\[
+ \KL(P_0\Vert P_1) \le \frac{8\theta^2}{1-\theta}.
+\]
+The divergence of the \(k\)-site laws is \(k\) times this divergence.
+Apply data processing to the event that the local call returns
+\(ac\mid bd\), including the call's randomization in the event
+kernel. Its probability is at least \(1-\delta\) under \(T_0\)
+and at most \(\delta\) under \(T_1\) if both full reconstructions
+succeed with probability at least \(1-\delta\).
+The divergence between these Bernoulli laws is at least
+\((1-2\delta)\log((1-\delta)/\delta)\).
+Indeed binary relative entropy increases in its first parameter
+and decreases in its second when the first exceeds the second,
+as follows by differentiation and extension to the boundary.
+Combining the inequalities proves the displayed bound.
+For the asymptotic form, \(1-\theta\ge1-e^{-4g/3}\),
+\(\theta^{-2}=e^{-8g}e^{8g(n-1)/3}\), and for
+\(\delta\le1/4\) the binary divergence bound is at least
+\(\tfrac14\log(1/\delta)\).
+\end{proof}
+
+\begin{proposition}\label{prop:side}
+For \(n\ge6\), the two model trees in Theorem~\ref{thm:lower}
+can be distinguished with failure at most \(\delta\) using
+\(O_g(\log(1/\delta))\) sites when the estimator is given the
+alignment of all taxa and the two candidate models.
+\end{proposition}
+\begin{proof}
+Use the fixed filler \(z\) adjacent to the first interior vertex
+of the path from \(x\) to \(a\). It is two edges from \(x\).
+The true quartet on \(\{z,b,c,d\}\) is \(zc\mid bd\) on \(T_0\)
+and \(zd\mid bc\) on \(T_1\). In the first model the path
+\(z\)--\(c\) has three edges, whereas in the second it has five.
+The two mismatch probabilities are separated by
+\(\tfrac34(e^{-4g}-e^{-20g/3})>0\). Threshold the empirical mismatch at their midpoint. If their
+separation is $\Delta$, Hoeffding's inequality gives failure at most
+$\exp(-k\Delta^2/2)$ under each model.
+\end{proof}
+
+Theorem~\ref{thm:lower} is an observation limit on a required local
+call. It holds for arbitrary saturation completion based on the
+four restricted sequences, even if the completed rule always
+returns a quartet. Proposition~\ref{prop:side} shows how the other
+taxa change the amount of information available. Completion using
+other taxa, a separate global NJ run, and partial tree recovery
+lie outside the lower bound.
+
+\section{A uniform upper bound at the maximal-diameter scale}
+
+\begin{lemma}\label{lem:pairs}
+In an unrooted binary tree on \(n\ge4\) leaves, for every integer
+\(j\ge0\), there are at most \(9(j+1)^2\) unordered distinct leaf
+pairs with \(h(x,y)\ge n-1-j\).
+\end{lemma}
+\begin{proof}
+Take a longest leaf path with \(D\) edges and number its vertices
+\(0,\ldots,D\). Each interior vertex has one branch off the path,
+containing at least one leaf. The endpoints are themselves leaves.
+In a tree these branches are disjoint, so \(D+1\le n\).
+Write \(r=n-1-D\). There are exactly \(r\) leaves in excess of one
+per interior coordinate and one per endpoint. If \(r>j\) there
+are no pairs of the required length.
+
+Project each leaf to its unique path coordinate. The depth of a leaf
+from its coordinate is at most \(1+r\). In fact a branch with
+\(b\) leaves has depth at most \(b\) from the path vertex, since
+along a deepest branch path each internal vertex off the diameter
+contributes a distinct additional leaf. Here \(b\le1+r\).
+Leaves whose projections are \(i\le t\) are at distance at most
+\(t-i+2+2r\), also when their projections coincide.
+A required pair thus satisfies
+\[
+ i+(D-t)\le j+2+r\le2j+2.
+\]
+In each endpoint neighborhood of radius \(2j+2\) there are
+at most \(2j+3\) coordinates and at most \(r\) surplus leaves,
+hence at most \(3(j+1)\) leaves in total. Each required pair can
+be ordered with its first projection in the first neighborhood
+and its second in the last. Multiplying the two bounds proves
+the claim.
+\end{proof}
+
+\begin{theorem}\label{thm:upper}
+Let \(n\ge4\), \(0<f\le g\), \(0<\delta<1\).
+Put \(A_f=\tfrac98(1-e^{-4f/9})^2\),
+\(s_g=\exp(1-e^{8g/3})\), and
+\(C_g=18(1+s_g)/(1-s_g)^3\).
+For every binary JC69 model tree with lengths in \([f,g]\),
+corrected four-point calls followed by \Qstar{} recover the tree
+with probability at least \(1-\delta\) if
+\[
+ k\ \ge\ A_f^{-1}e^{8g(n-1)/3}\log(C_g/\delta).
+\]
+The statement allows arbitrary local completion when a
+corrected distance is undefined or a comparison ties.
+\end{theorem}
+\begin{proof}
+Let \(d=d(x,y)\) and \(v=e^{-4d/3}\) for a pair of distinct leaves.
+Its site mismatch probability is \(p=\tfrac34(1-v)\).
+Let \(\widehat p\) be the empirical mismatch frequency. If
+\[
+ |\widehat p-p|\le \tfrac34 v(1-e^{-4f/9}),
+\]
+then \(1-\tfrac43\widehat p\in[v e^{-4f/9},v e^{4f/9}]\).
+For the upper endpoint use \(2-e^{-x}\le e^x\).
+Hence the corrected distance is finite and within \(f/3\) of \(d\).
+Hoeffding bounds the failure of this event by
+\(2\exp(-A_f k e^{-8d/3})\).
+If all pairs satisfy the event, the true pair sum on each quartet
+is below each alternative by at least \(2f\). The change in
+each pair-sum difference is at most \(4f/3\), so every
+quartet call is correct.
+
+For a pair with deficit \(j=n-1-h(x,y)\), we have
+\(d\le g(n-1-j)\). With \(u=A_f k e^{-8g(n-1)/3}\), the union
+probability over exceptional pairs is at most
+\[
+ 18 \sum_{j\ge0}(j+1)^2 \exp(-u e^{8gj/3}).
+\]
+Here Lemma~\ref{lem:pairs} bounds the count for each exact deficit.
+As \(C_g\ge18\), the assumed length gives \(u\ge1\).
+For \(\beta=e^{8g/3}-1>0\) we have
+\(e^{8gj/3}=(1+\beta)^j\ge1+\beta j\).
+Thus the sum is at most
+\(18e^{-u}\sum_{j\ge0}(j+1)^2e^{-\beta j}=C_g e^{-u}\le\delta\).
+\end{proof}
+
+Theorems~\ref{thm:lower} and~\ref{thm:upper} give the sharp worst-case
+order for the local \Qstar{} pipeline over all \(n\)-leaf trees.
+The comparison uses the maximum possible graph diameter \(n-1\).
+For a given smaller diameter the original union bound in terms of
+that tree's diameter can be tighter.
+
+The explicit constants use lengths on the unrooted edges. If the model
+specifies two separate lengths at a degree-two root before suppression,
+each leaf path uses at most one extra edge. In the upper bound replace
+$d\le g(n-1-j)$ by $d\le g(n-j)$ to obtain the same rate with an extra
+factor $e^{8g/3}$ in the sufficient sequence length. For the lower
+bound one may insert this root on the pendant edge to the unobserved
+leaf $d'$, with both new lengths equal to $g$. Under the stationary
+model this keeps the focal law and all the selected distances unchanged.
+
+\section{Published lower bound and the bounded-edge specialization}
+
+Martyn and Steel~\cite[Theorem~3.1, equation (2), and proof
+equations (11)--(16)]{martyn} study a common three-leaf star with
+arms of length at least \(\eta>0\). A fourth leaf is grafted at
+distance \(\ell_0\in(0,\eta)\) from the center along one of those arms.
+For independent sites under a stationary irreducible reversible
+finite-state chain they derive a lower bound of order
+\(e^{bL}/\ell_0^2\) at fixed error \(\delta<1/2\), where \(L\) is
+the length of the new pendant branch. Their proof already
+compares two possible attachments and chooses \(b=2a\) for
+a transition convergence bound of the form \(A e^{-at}\).
+In our JC69 units \(a=4/3\).
+
+To apply their theorem literally, in both constructed trees shorten
+the edges \(w x,w y\) to \(h=(f+g)/2\) and retain length \(g\)
+on every other edge. The short-leaf star now has lengths
+\(g,g+h,g+h\), with \(\eta=g\), \(\ell_0=h\), and
+\(L=(n-4)g\). All original edges remain in \([f,g]\).
+The induced long edge is the concatenation of short legal edges
+after removing the filler taxa. The two competing attachments
+are precisely the two required quartets. This gives the fixed-confidence
+exponential lower bound for local \Qstar{} via the published
+theorem. Theorem~\ref{thm:lower} supplies a direct JC69 proof on
+homogeneous trees with logarithmic confidence dependence.
+Theorem~\ref{thm:upper} gives a matching uniform upper bound at
+maximum diameter.
+
+Fischer and Steel~\cite[Theorem~3.1]{fischer} study a symmetric
+four-taxon construction with all four terminal arms long relative
+to the interior edge. Lacey and Calmes~\cite[Section~4]{lacey}
+give an error probability estimate for four-point inference at
+specified JC69 quartet lengths. Theorem~\ref{thm:lower} uses
+one long arm in the restricted quartet and the full local
+site-pattern law. Reconstruction strategies that use only
+selected short quartets have a different sequence-length analysis,
+as in Erd\H{o}s et al.~\cite{erdos}.
+
+\paragraph{Credits.}
+Katherine St.~John, Tandy Warnow, Bernard M.~E. Moret and Lisa
+Vawter posed the question. Iain Martyn and Mike Steel proved the
+published quartet lower bound. The-Anh Vu-Le directed this study.
+OpenAI Codex developed the draft argument, checks and formalization.
+
+\begin{thebibliography}{9}
+\bibitem{stjohn} K.~St.~John, T.~Warnow, B.~M.~E.~Moret, and L.~Vawter.
+Performance study of phylogenetic methods: (unweighted) quartet methods
+and neighbor-joining. \emph{Journal of Algorithms} 48(1), 173--193, 2003.
+\href{https://doi.org/10.1016/S0196-6774(03)00049-X}{DOI}.
+\href{https://www.cs.unm.edu/~moret/jalgs.pdf}{Author manuscript}.
+
+\bibitem{martyn} I.~Martyn and M.~Steel.
+The impact and interplay of long and short branches on phylogenetic
+information content. \emph{Journal of Theoretical Biology}, 2012.
+\href{https://doi.org/10.1016/j.jtbi.2012.08.040}{DOI}.
+\href{https://arxiv.org/abs/1206.3031}{Author preprint}.
+
+\bibitem{fischer} M.~Fischer and M.~Steel.
+Sequence length bounds for resolving a deep phylogenetic divergence.
+\emph{Journal of Theoretical Biology}, 2009.
+\href{https://doi.org/10.1016/j.jtbi.2008.09.031}{DOI}.
+\href{https://arxiv.org/abs/0806.2500}{Author preprint}.
+
+\bibitem{lacey} M.~R.~Lacey and J.~Calmes.
+A sharp error probability estimate for the reconstruction of
+phylogenetic quartets by the four-point method.
+\emph{Journal of Computational Biology} 16(3), 443--456, 2009.
+\href{https://doi.org/10.1089/cmb.2008.0123}{DOI}.
+
+\bibitem{erdos} P.~L.~Erd\H{o}s, M.~A.~Steel,
+L.~A.~Sz\'ekely, and T.~J.~Warnow.
+A few logs suffice to build (almost) all trees (I).
+\emph{Random Structures \& Algorithms} 14, 153--184, 1999.
+\href{https://doi.org/10.1002/(SICI)1098-2418(199903)14:2\%3C153::AID-RSA3\%3E3.0.CO;2-R}{DOI}.
+\end{thebibliography}
+\end{document}
