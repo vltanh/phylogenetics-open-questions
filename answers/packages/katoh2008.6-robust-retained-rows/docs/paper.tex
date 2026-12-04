@@ -1,0 +1,287 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\title{Retaining suspect alignment rows with certified profile matches}
+\author{The-Anh Vu-Le\\\small Research directed by the maintainer, with analysis and drafting by OpenAI Codex}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Given a fixed backbone alignment and a query, we compute the exact
+worst-case score advantage of a placement that omits each nominal
+match over the nominal placement, over a specified number of query
+letter substitutions. A negative advantage certifies that all
+score-optimal placements retain that match throughout the correction
+set. A forward and backward alignment sweep computes all these
+certificates. Private columns retain every unplaced query residue
+and make the result invariant under addition or removal of other
+queries. This supplies a conditional robustness guarantee for retaining
+fragments and suspect rows in the sense proposed by Katoh and Toh.
+\end{abstract}
+
+\section{Scope and prior work}
+Katoh and Toh~\cite{review}, p.~295, distinguish automatically choosing
+which sequences to include from retaining unusual rows to help identify
+misclassified or mispredicted sequences. Their examples include fragments,
+mistranslated proteins and nonhomologous sequences. We take a trusted
+backbone and keep every query and every letter. Protection of the
+backbone is unconditional with respect to the queries. Protection of
+an individual match is a guarantee about changes to that query under
+a specified scoring model.
+
+Katoh and Frith~\cite{mafftadd} add fragments to a fixed
+alignment using \texttt{--addfragments}. UPP~\cite{upp} inserts
+queries separately into a backbone using profile HMMs. The
+variable scoring matrix of Katoh and Standley~\cite{vsm},
+Section~2, uses global and local similarity to leave
+dissimilar segments of otherwise homologous pairs unaligned.
+Such segments can result from incorrect reading frames.
+MACSE~\cite{macse} models codon disruptions in coding
+nucleotide input. Lunter et al.~\cite{lunter} discuss
+conditional scores for requiring a pair at fixed input letters.
+We use the affine-gap framework of Gotoh~\cite{gotoh}.
+Our computation evaluates the omission of each match over all
+paths and admissible substitutions against one reference path.
+
+\section{Scoring and correction set}
+Fix an aligned backbone with \(m\) columns, a finite alphabet
+\(\Sigma\), and a rational score \(s_j(a)\) for placing a query
+letter \(a\) in backbone column \(j\). Backbone columns and
+positions are zero-indexed. The observed query is
+\(x=(x_0,\ldots,x_{n-1})\). A placement is a complete global
+alignment of the query against the backbone column sequence.
+Its match, insertion, and deletion steps are \(\mathsf M,\mathsf I,\mathsf D\).
+They consume one column and one letter, one letter alone, and
+one column alone, respectively. Write \(q_i\) for the backbone
+column matched to query position \(i\) by path \(Q\), or
+\(\bot\) for an insertion. Set \(s_\bot(a)=0\).
+The score on any same-length query \(y\) is
+\[
+ S_y(Q)=G(Q)+\sum_{i=0}^{n-1}s_{q_i}(y_i),
+\]
+where \(G(Q)\) charges a nonnegative opening penalty at the first
+step of each gap run and a nonnegative extension penalty thereafter.
+Both gap types have the same costs in the implementation. The
+last step is stored in the dynamic-programming state, including
+when one gap type follows the other. We also allow a rejection
+decision of score \(\rho\), with no matches. Rejection still
+retains the original letters in the output.
+
+Let \(P\) maximize \(S_x(P)\) among placement paths, with ties
+resolved deterministically. For a candidate \(i\) with \(p_i\ne\bot\),
+let \(\mathcal D_i\) consist of the rejection decision and all paths
+with \(q_i\ne p_i\). Write \(S_y(\mathrm{reject})=\rho\). For an integer
+\(t\geq 0\), define its omission regret by
+\begin{equation}\label{eq:regret}
+ R_i(t)=\max_{\substack{d_{\rm Ham}(x,y)\leq t\\Q\in\mathcal D_i}}
+        [S_y(Q)-S_y(P)] .
+\end{equation}
+The score compares both placements on the same corrected letters.
+The backbone profile and the rejection threshold stay fixed.
+An observed truncation can be placed without imputing missing ends.
+The perturbations model letter substitutions, including a portion
+of a corrupted translation when the modeled positions remain
+defined.
+
+\section{All omission regrets in one computation}
+\begin{theorem}\label{thm:cut}
+All \(R_i(t)\) can be computed together in
+\(O((n+1)(m+1)(t+|\Sigma|+1))\) arithmetic operations and
+\(O((n+1)(m+1)(t+1))\) stored numbers.
+If \(R_i(t)<0\), every optimal decision on every admissible
+correction \(y\) matches \(i\) to \(p_i\). At \(t=0\) this
+certificate is equivalent to that condition.
+\end{theorem}
+\begin{proof}
+Use nodes \((i,j,\ell)\) giving the two consumed prefix lengths
+and the last step. There are at most
+\(3(n+1)(m+1)\) nodes and a constant number of edges per node.
+The source is \((0,0,\mathsf M)\) and all terminal gap states
+are accepted. Standard longest-path scoring in this acyclic
+graph gives \(P\) on the observed letters.
+
+On an edge consuming query letter \(i\) with column \(c\) or
+insertion \(c=\bot\), let \(g\) be its gap contribution.
+It has a zero-correction option of weight
+\[
+ g+s_c(x_i)-s_{p_i}(x_i)
+\]
+and, if another letter is available, a one-correction option
+of weight
+\[
+ g+\max_{a\in\Sigma\setminus\{x_i\}}(s_c(a)-s_{p_i}(a)).
+\]
+A deletion has only its gap contribution and correction cost zero.
+Choosing exactly one option at each step computes the largest
+value of \(S_y(Q)-S_y(P)+G(P)\) for a fixed path and allowed
+correction budget. Indeed, each query index is used exactly once
+and no correction decision restricts the possible letters at
+another index.
+
+For budget \(b\), let \(F(v,b)\) be the best weight to reach node
+\(v\) using at most \(b\) corrections, and \(B(v,b)\) the best
+weight from \(v\) to a terminal node with at most \(b\)
+corrections. An unreachable entry has value \(-\infty\).
+Initialize \(F\) to zero at the source for all budgets and
+\(B\) to zero at all terminal nodes for all budgets. In topological
+or reverse topological order, respectively, relax each edge option
+of weight \(a\) and cost \(d\) from an entry with budget \(b-d\)
+to the entry with budget \(b\), adding \(a\).
+For each candidate query index \(i\), examine the edges
+\((u,v)\) consuming \(i\) with target different from \(p_i\).
+For each option \((a,d)\) on such an edge, their best full-path
+advantage is
+\begin{equation}\label{eq:cut}
+ \max_{0\leq b\leq t-d}
+    \bigl[F(u,b)+a+B(v,t-d-b)-G(P)\bigr].
+\end{equation}
+Every omitted match path crosses exactly one such edge.
+Any compatible prefix and suffix at this edge can be combined,
+because they share a boundary state and consume disjoint
+sets of query letters. Each admissible full correction gives
+one split of its budget. This proves both directions of
+Equation~\eqref{eq:cut}.
+
+Rejection contributes \(\rho-S_x(P)\) plus the sum of the \(t\)
+largest nonnegative losses
+\(s_{p_i}(x_i)-\min_{a\in\Sigma}s_{p_i}(a)\), taking an insertion
+loss as zero and stopping when these losses are exhausted.
+That expression is exact because the correction set permits
+choosing each position independently subject to its count.
+Take the maximum of the rejection advantage and the path
+values for each \(i\). Each edge belongs to the cut for at most
+one query position, so evaluating all cuts takes \(O(t+1)\) work
+per edge after \(O(|\Sigma|)\) precomputation of its options.
+There are at most \(\min(n,m)\) nonzero rejection losses, so
+sorting them fits the stated bound. The two tables dominate
+the space.
+
+If \(R_i(t)<0\), none of the decisions omitting the anchor can
+reach the score of the feasible reference path on any corrected
+query. All optima must keep the anchor.
+At zero budget \(P\) is a best ordinary path. If all optimal
+decisions contain a candidate match, rejection is suboptimal and
+\(P\) is a best decision. Every omission therefore has strictly
+lower score than \(P\). The finite maximum in
+Equation~\eqref{eq:regret} is then negative.
+\end{proof}
+
+\begin{proposition}\label{prop:conservative}
+At positive radius, an anchor can be universal even when its
+omission regret is strictly positive.
+\end{proposition}
+\begin{proof}
+Use alphabet \(\{A,B\}\), \(x=BBB\), and profile scores listed
+by column:
+\[
+ \begin{array}{c|rrr}
+  &0&1&2\\\hline
+ A&3&2&-4\\
+ B&4&-2&5
+ \end{array}
+\]
+Let both gap penalties be \(3\), let \(\rho=0\), and use
+radius \(1\). The nominal optimum is the diagonal \(P\).
+The candidate is the match of the first letter to column \(0\).
+For each allowed query, the score of \(P\), best containing
+placement and best omitting decision are
+\[
+ \begin{array}{c|rrr}
+ y & S_y(P) & \text{containing} & \text{omitting}\\\hline
+ ABB &6&6&3\\
+ BAB &11&11&2\\
+ BBA &-2&3&0\\
+ BBB &7&7&3
+ \end{array}
+\]
+The diagonal is the only placement with three matches.
+The two-match placements are determined by choosing two indices
+in each row, pairing them in order and subtracting \(6\).
+With at most one match the score is at most \(5-12\), so this
+enumeration gives the table. Each containing optimum exceeds
+all omissions. In case \(BBA\), rejection beats \(P\) by \(2\),
+which is the largest regret.
+\end{proof}
+
+\section{Retaining every input letter}
+Keep the certified matches of each query. They form an increasing
+partial injection into the backbone because they are a subset of
+\(P\). For each remaining letter create a column occupied only
+by its owning query. Place a run of these private columns before
+the next certified column, or after the backbone if the run has no
+following certified match. Use input row order to combine private
+runs before a given backbone column.
+
+\begin{proposition}\label{prop:retention}
+The resulting output retains all backbone columns and all query
+letters in their original row order. It creates no query-to-query
+match outside the shared backbone columns. Restricting the output
+to a subset of queries and discarding precisely the private columns
+of the removed rows gives the same aligned rows as running the
+method on just that subset.
+\end{proposition}
+\begin{proof}
+A certified match occupies its backbone column and every other
+letter occupies exactly one private column. The chosen insertion
+slots preserve the order of each query's letters. A private column
+has a single non-gap entry. All profile scores and all per-query
+decisions are independent of the other queries. The order of the
+remaining private runs is the induced order on the original query
+indices. Removing a query and its owned columns thus leaves the
+same sequence of shared and private columns and the same entries
+in the retained rows.
+\end{proof}
+
+The implementation compares all regrets with enumeration of corrected
+strings and all alignment paths on 440 small cases. In one synthetic
+FASTA example a fragment and a row with a substituted letter keep
+two and three certified anchors, respectively. A low-scoring decoy
+keeps none. Their lengths and the existing backbone are preserved.
+The certificates concern the supplied scores and correction radius.
+A mislabeled backbone, frameshifts that change positional
+correspondence, and biological discrimination of a high-scoring
+unrelated row require additional information.
+
+\begin{thebibliography}{9}
+\bibitem{review}
+K.~Katoh and H.~Toh, \emph{Recent developments in the MAFFT multiple
+sequence alignment program}, Briefings in Bioinformatics 9 (2008),
+286--298. \href{https://doi.org/10.1093/bib/bbn013}{doi:10.1093/bib/bbn013}.
+
+\bibitem{mafftadd}
+K.~Katoh and M.~C.~Frith, \emph{Adding unaligned sequences into an
+existing alignment using MAFFT and LAST}, Bioinformatics 28 (2012),
+3144--3146. \href{https://doi.org/10.1093/bioinformatics/bts578}{doi:10.1093/bioinformatics/bts578}.
+
+\bibitem{upp}
+N.-P.~Nguyen, S.~Mirarab, K.~Kumar, and T.~Warnow, \emph{Ultra-large
+alignments using phylogeny-aware profiles}, Genome Biology 16 (2015), 124.
+\href{https://doi.org/10.1186/s13059-015-0688-z}{doi:10.1186/s13059-015-0688-z}.
+
+\bibitem{vsm}
+K.~Katoh and D.~M.~Standley, \emph{A simple method to control
+over-alignment in the MAFFT multiple sequence alignment program},
+Bioinformatics 32 (2016), 1933--1942.
+\href{https://doi.org/10.1093/bioinformatics/btw108}{doi:10.1093/bioinformatics/btw108}.
+
+\bibitem{macse}
+V.~Ranwez et al., \emph{MACSE: Multiple Alignment of Coding SEquences
+Accounting for Frameshifts and Stop Codons}, PLoS ONE 6 (2011), e22594.
+\href{https://doi.org/10.1371/journal.pone.0022594}{doi:10.1371/journal.pone.0022594}.
+
+\bibitem{lunter}
+G.~Lunter et al., \emph{Uncertainty in homology inferences:
+Assessing and improving genomic sequence alignment}, Genome Research
+18 (2008), 298--309.
+\href{https://doi.org/10.1101/gr.6725608}{doi:10.1101/gr.6725608}.
+
+\bibitem{gotoh}
+O.~Gotoh, \emph{An improved algorithm for matching biological
+sequences}, J. Mol. Biol. 162 (1982), 705--708.
+\href{https://doi.org/10.1016/0022-2836(82)90398-9}{doi:10.1016/0022-2836(82)90398-9}.
+\end{thebibliography}
+\end{document}
