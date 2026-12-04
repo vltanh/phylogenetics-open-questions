@@ -1,0 +1,304 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\title{A heterotachous homolog profile with sharp search thresholds}
+\author{The-Anh Vu-Le \and OpenAI Codex (AI assistance)}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Eddy proposed evolutionary homolog models that extrapolate farther than
+the query sequences used to train a profile. We study a binary model
+where one branch-level rate regime assigns opposite rates to two
+blocks of the profile. Its predictive distribution and an
+independent pooled profile agree at every single position. Yet the
+rate-regime model retrieves an unseen homolog in a strictly larger
+exponential-size database than any method using only total matches
+in each candidate. We give the two critical exponents and the
+normal transition curves at their boundaries. A closer training
+branch identifies both rates and supports consistent prediction at
+a specified larger divergence time, preserving the exponent gap.
+\end{abstract}
+
+\section{The predictive homolog model}
+
+Eddy~\cite{eddy}, Discussion p.~13, asks for models \(H\) that
+extrapolate beyond a narrow training clade and mentions heterotachy,
+the variation of rates between branches. The statistical framework
+compares a normalized homolog law \(H\) with a background law \(R\)
+using the total likelihood ratio. We analyze a fixed-length,
+ungapped profile on predesignated search windows. This is one
+restricted homolog law within that framework. Using a common length prior under both hypotheses makes the same score length-conditional.
+
+Take an even query length \(L=2n\) and two labeled blocks of size \(n\).
+The known query letters are ancestral symbols in a symmetric binary
+substitution model. A descendant branch has two possible rate assignments
+with equal probability: the first block evolves at rate \(\mu_s\)
+and the second at \(\mu_f\), or the reverse. On each branch the
+assignment is shared across the profile, and \(0<\mu_s<\mu_f\).
+A site in a block with rate \(\mu\) matches its ancestral symbol at
+time \(t>0\) with probability
+\begin{equation}\label{eq:time}
+ p_\mu(t)=\frac{1+e^{-2\mu t}}2.
+\end{equation}
+Thus a site can have a different rate on another branch. Match
+indicators are independent conditional on the draw of the assignment.
+The ancestral query may be any binary word. A uniform independent
+null on binary letters gives identical independent
+Bernoulli-\(q\) match indicators with \(q=1/2\). The analysis below
+works for \(0<q<p_f<p_s<1\), where \(p_s,p_f\) are the tested
+match probabilities, with equality \(q=1/2\) for the clock
+in~\eqref{eq:time}.
+
+Put \(m=(p_s+p_f)/2\). Write \(H_+\) and \(H_-\) for the two
+ordered block product laws, \(H=(H_++H_-)/2\), and \(P\) for the
+independent product law with all match probabilities \(m\).
+At each position \(P\) and \(H\) have exactly the same marginal.
+For a candidate \(x\), define
+\[
+ S_H(x)=\log\frac{H(x)}{R(x)},\qquad
+ S_P(x)=\log\frac{P(x)}{R(x)},\qquad
+ D_u=D(\operatorname{Bern}(u)\,\|\,\operatorname{Bern}(q)).
+\]
+Let \(T_1,T_2\) be the two block match counts and \(T=T_1+T_2\).
+Then \(S_H\) is the log of the average of the two block likelihood
+ratios, computable in \(O(L)\) time, and \(S_P\) depends only on \(T\).
+The two-copy construction also applies to a finite profile HMM with
+background flanks by choosing the rate regime once at entry and
+inheriting it through the homologous core. Its Forward score sums
+each regime's normalized path mass. The performance results below
+use the two-block model.
+
+\begin{proposition}\label{prop:information}
+Define \(d_H=(D_{p_s}+D_{p_f})/2\) and \(d_P=D_m\). Then
+\(0<d_P<d_H\). If \(Z\) is the rate assignment and \(X\sim H\), then
+\begin{align*}
+ D(H\|R)&=L d_H-I(Z;X),\\
+ D(H\|P)&=L(d_H-d_P)-I(Z;X).
+\end{align*}
+Furthermore \(I(Z;X)\) tends to \(\log 2\) as \(L\) tends to infinity.
+\end{proposition}
+\begin{proof}
+Strict convexity of \(D(\operatorname{Bern}(u)\|\operatorname{Bern}(q))\)
+in \(u\) and the separated rates give the inequality. The expected log
+ratio \(H_Z(X)/R(X)\) is \(Ld_H\) and its difference from \(S_H(X)\)
+has expectation \(I(Z;X)\). Equality of the single-site marginals
+implies \(\mathbb E_H S_P=Ld_P\). Finally the relative order of the
+two block sample means recovers \(Z\) with probability tending to
+one by the law of large numbers. Its conditional entropy tends to
+zero, since a binary classification error with probability tending
+to zero has entropy tending to zero.
+\end{proof}
+
+\section{Exponent thresholds}
+
+Consider \(M_L\) independently generated null windows and one
+independent homologous window, put in a uniformly random
+position among them. Success means identifying that position.
+An algorithm may see all letters, or only \(T\) for each window.
+Let \(\log M_L/L\to\alpha\) and consider strict inequalities at the
+critical exponents.
+\begin{theorem}\label{thm:threshold}
+Ranking by \(S_H\) succeeds with probability tending to one for
+\(\alpha<d_H\). For \(\alpha>d_H\), every identification rule,
+including one with access to the full windows, succeeds with
+probability tending to zero. Ranking by the pooled score \(S_P\)
+succeeds with probability tending to one for \(\alpha<d_P\).
+For \(\alpha>d_P\) every rule using only the total match counts
+succeeds with probability tending to zero.
+\end{theorem}
+\begin{proof}
+Condition on the true assignment, say \(+\). Each block's empirical
+distribution converges to its own Bernoulli law. Hence the log
+ratio \(\log(H_+/R)/L\) tends to \(d_H\) and
+\[
+ \frac1L\log\frac{H_+(X)}{H_-(X)}
+ \longrightarrow \frac{D(\operatorname{Bern}(p_s)\|\operatorname{Bern}(p_f))
+                       +D(\operatorname{Bern}(p_f)\|\operatorname{Bern}(p_s))}{2}>0.
+\]
+The log of the two-term mixture has the same limit \(d_H\). Also
+\(S_P/L\to d_P\) under the true law. Both \(e^{S_H}\) and \(e^{S_P}\)
+have null expectation one. For \(\eta\) strictly between
+\(\alpha\) and the appropriate \(d\), the union bound places all
+null scores below \(L\eta\) with probability tending to one,
+whereas the true score exceeds \(L\eta\) with probability tending
+to one.
+
+For the converse let \(Q\) be the distribution in which all windows
+are null and the putative true index \(I\) is still independent and
+uniform. On the full observation and \(I\) the likelihood ratio for
+the planted experiment is \(H(X_I)/R(X_I)\). For any randomized
+rule with access to the windows, under \(Q\) its chance of selecting
+\(I\) is at most \(1/(M_L+1)\). Thus its success under planting is
+at most
+\[
+ \Pr_H(S_H>L(d_H+\epsilon))
+       +\frac{\exp(L(d_H+\epsilon))}{M_L+1},
+\]
+which tends to zero for small enough \(\epsilon>0\).
+
+For a rule observing only totals, let \(H_T,R_T\) be the induced
+count laws. For \(k=0,\ldots,L\), the binomial mass obeys
+\[
+ R_T(k)\ \ge\ \frac{1}{L+1}\exp(-L D_{k/L}).
+\]
+Indeed \(k\) is a mode of the binomial with parameter \(k/L\),
+so its mass there is at least \(1/(L+1)\). Changing the parameter
+to \(q\) gives the displayed factor. Since \(H_T(k)\le1\),
+\(\log(H_T(T)/R_T(T))/L\) is at most
+\(D_{T/L}+\log(L+1)/L\), and \(T/L\to m\) under the planted law.
+Apply the same success bound to the reduced observation with
+\(d_P\) in place of \(d_H\).
+\end{proof}
+
+\section{The critical scale and closer-branch training}
+
+For \(u\in(0,1)\), set
+\(\ell_u=\log\big(u(1-q)/(q(1-u))\big)\). The true standardized
+score deviations have limiting variances
+\begin{align*}
+ \sigma_H^2
+   &=\tfrac12[p_s(1-p_s)\ell_{p_s}^2+p_f(1-p_f)\ell_{p_f}^2],\\
+ \sigma_P^2
+   &=\tfrac12[p_s(1-p_s)+p_f(1-p_f)]\,\ell_m^2.
+\end{align*}
+These are positive under our hypotheses.
+\begin{theorem}\label{thm:window}
+For \(A=H\) or \(A=P\), suppose
+\(\log M_L=Ld_A+\beta\sqrt L+o(\sqrt L)\), with \(\beta\in\mathbb R\).
+Ranking with \(S_A\) and any fixed tie convention succeeds with
+limiting probability \(1-\Phi(\beta/\sigma_A)\), where \(\Phi\)
+is the standard normal distribution function.
+\end{theorem}
+\begin{proof}
+Under the actual homolog law \(H\), the centered score
+\((S_A-Ld_A)/\sqrt L\) tends to the centered normal with variance
+\(\sigma_A^2\) by the two independent block central limit theorems.
+For \(A=H\), the true component dominates the other with
+probability tending to one by the log-ratio separation used
+above. The mixture score differs from the larger component by
+at most \(\log 2\). For \(A=P\) the centered score is a multiple
+of the sum of the two centered match counts. Under model \(A\)
+itself the score has the same centering \(Ld_A\) and a nondegenerate
+normal limit, with \(m(1-m)\ell_m^2\) as variance in the pooled case.
+
+By the first moment bound, the maximum null score lies below
+\(Ld_A+(\beta+\epsilon)\sqrt L\) with probability tending to one.
+For a lower bound consider scores in the interval between
+\(Ld_A+(\beta-\epsilon)\sqrt L\) and
+\(Ld_A+(\beta-\epsilon/2)\sqrt L\) under model \(A\).
+Its probability tends to a positive normal mass. Changing measure
+from \(A\) to \(R\) shows its null probability is at least that mass
+divided by \(\exp(Ld_A+(\beta-\epsilon/2)\sqrt L)\). The
+independent null draws therefore include a score in or above
+this interval with probability tending to one. The centered
+maximum divided by \(\sqrt L\) tends in probability to \(\beta\).
+Comparing it with the true score and using continuity of the normal
+law proves the claim, including any tie convention.
+\end{proof}
+
+\begin{proposition}\label{prop:training}
+Observe a separate training branch at known time \(t_0>0\) with
+the same two rates and unknown assignment. Let each training
+block have \(b_L\) sites, with \(b_L\to\infty\). Estimate the two
+match probabilities at \(t_0\) by the sorted block proportions,
+clipped to a shrinking compact subinterval of \((1/2,1)\).
+Predict at known time \(t_1>t_0\) via
+\[
+ \widehat p_\mu(t_1)
+   =\frac{1+(2\widehat p_\mu(t_0)-1)^{t_1/t_0}}2 .
+\]
+The resulting plug-in scores retain both first-order ranking
+thresholds. If \(b_L/L\to\infty\), the same plug-in scores
+retain the critical curves in Theorem~\ref{thm:window}.
+\end{proposition}
+\begin{proof}
+The sorted estimates converge to the ordered pair of probabilities
+at \(t_0\). From \eqref{eq:time} the corresponding rate is
+\(-\log(2p-1)/(2t_0)\), so the prediction formula is consistent.
+Inside a compact neighborhood of the true probabilities, the
+per-site log probabilities are Lipschitz in the fitted probabilities.
+The log of a sum of positive exponentials changes by at most the
+largest absolute change of any exponent. Thus the score discrepancy
+is \(o_p(L)\) uniformly in every candidate simultaneously, including
+exponentially many null windows. This preserves the strict
+first-order comparisons. Above the pooled exponent the universal
+converse already applies to a pooled rule with independent
+training data, since it can condition on the training data under
+both experiments. If \(b_L/L\to\infty\), the training errors are
+\(o_p(L^{-1/2})\) by the usual variance bound and the smooth
+prediction map. The uniform score discrepancy is then
+\(o_p(\sqrt L)\), preserving the critical curves.
+\end{proof}
+
+Each fitted profile remains normalized conditional on the training,
+so the first-moment probability bound is also valid at finite
+length for the fitted likelihood ratio on new null windows. It
+does not rely on independence among those windows for a union bound.
+Exact recovery in Theorems~\ref{thm:threshold}--\ref{thm:window}
+uses the stated independent-window experiment rather than unknown
+overlapping boundaries.
+
+\section{Finite examples and prior work}
+
+For \((p_s,p_f,q)=(0.99,0.51,0.5)\), the thresholds are
+\(d_P=0.130812\) and \(d_H=0.318673\) nats per residue. For a
+fixed score, let \(a,b\) be its strict-lower and equal null
+probabilities. Its probability of beating \(M\) null windows
+under uniform tie-breaking is
+\[
+ \frac{(a+b)^{M+1}-a^{M+1}}{(M+1)b}
+\]
+for \(b>0\), obtained by conditioning on the number of tied
+windows, and \(a^M\) for \(b=0\). Grouping by \((T_1,T_2)\)
+lets us compute the exact finite distributions. At length 40 with
+6,634 null windows in this example, the pooled and mixture rankings
+succeed with probabilities about \(0.259\) and \(0.963\)
+respectively. These are synthetic laws fixed for illustration.
+
+Rehmsmeier and Vingron~\cite{rv} and Qian and Goldstein~\cite{qg}
+use phylogenetic information for distant homology searches and report
+benchmark gains. Kolaczkowski and Thornton~\cite{kt} use branch-length
+mixtures to infer trees under heterotachy. Rivas and Eddy~\cite{e2}
+test evolutionary parameters in pairwise alignment, including
+optimal and fixed long branches. They consider their use in
+iterative remote-homology search as a direction for further work.
+Here the homolog model predicts from a closer branch and the
+search advantage comes from joint behavior among sites with equal
+single-site marginals. The quantitative result is for the known
+two-block, ungapped binary profile and independent candidate windows.
+Protein benchmarks, fitting a hidden site partition, and extension
+of the recovery theorem to gapped local cores are separate tasks.
+
+\begin{thebibliography}{10}
+\bibitem{eddy} S. R. Eddy.
+A probabilistic model of local sequence alignment that simplifies
+statistical significance estimation. \emph{PLoS Comput Biol} 4,
+e1000069 (2008).
+\href{https://doi.org/10.1371/journal.pcbi.1000069}{doi:10.1371/journal.pcbi.1000069}.
+
+\bibitem{rv} M. Rehmsmeier and M. Vingron.
+Phylogenetic information improves homology detection.
+\emph{Proteins} 45, 360--371 (2001).
+\href{https://doi.org/10.1002/prot.1156}{doi:10.1002/prot.1156}.
+
+\bibitem{qg} B. Qian and R. A. Goldstein.
+Detecting distant homologs using phylogenetic tree-based HMMs.
+\emph{Proteins} 52, 446--453 (2003).
+\href{https://doi.org/10.1002/prot.10373}{doi:10.1002/prot.10373}.
+
+\bibitem{kt} B. Kolaczkowski and J. W. Thornton.
+A mixed branch length model of heterotachy improves phylogenetic accuracy.
+\emph{Mol Biol Evol} 25, 1054--1066 (2008).
+\href{https://doi.org/10.1093/molbev/msn042}{doi:10.1093/molbev/msn042}.
+
+\bibitem{e2} E. Rivas and S. R. Eddy.
+Parameterizing sequence alignment with an explicit evolutionary model.
+\emph{BMC Bioinformatics} 16, 406 (2015).
+\href{https://doi.org/10.1186/s12859-015-0832-5}{doi:10.1186/s12859-015-0832-5}.
+\end{thebibliography}
+\end{document}
