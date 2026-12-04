@@ -19,30 +19,41 @@ def graph_blocks(taxa, requirements):
             adj[y].add(x)
     seen, low, edges, blocks = {}, {}, [], []
 
-    def visit(u, parent):
-        seen[u] = low[u] = len(seen)
-        for v in sorted(adj[u]):
-            if v not in seen:
-                edges.append((u, v))
-                visit(v, u)
-                low[u] = min(low[u], low[v])
-                if low[v] >= seen[u]:
+    for root in sorted(adj):
+        if root in seen:
+            continue
+        seen[root] = low[root] = len(seen)
+        if not adj[root]:
+            blocks.append(frozenset([root]))
+            continue
+
+        stack = [(root, None, iter(sorted(adj[root])))]
+        while stack:
+            u, parent, neighbors = stack[-1]
+            try:
+                v = next(neighbors)
+            except StopIteration:
+                stack.pop()
+                if parent is None:
+                    continue
+                low[parent] = min(low[parent], low[u])
+                if low[u] >= seen[parent]:
                     block = set()
                     while True:
-                        e = edges.pop()
-                        block.update(e)
-                        if e == (u, v):
+                        edge = edges.pop()
+                        block.update(edge)
+                        if edge == (parent, u):
                             break
                     blocks.append(frozenset(block))
+                continue
+
+            if v not in seen:
+                edges.append((u, v))
+                seen[v] = low[v] = len(seen)
+                stack.append((v, u, iter(sorted(adj[v]))))
             elif v != parent and seen[v] < seen[u]:
                 edges.append((u, v))
                 low[u] = min(low[u], seen[v])
-
-    for u in sorted(adj):
-        if u not in seen:
-            visit(u, None)
-            if not adj[u]:
-                blocks.append(frozenset([u]))
     return blocks
 
 
@@ -81,17 +92,29 @@ def construct(taxa, requirements, dense):
         else:
             return None
 
-    visited = set()
-    def grow(i):
-        visited.add(i)
-        result = witnesses[i]
-        for x in sorted(blocks[i]):
-            for j in at[x]:
-                if j not in visited:
-                    result = Witness("substitute", (result, x, grow(j)))
-        return result
+    pending = set(range(len(blocks)))
+    trees = []
+    children = [[] for _ in blocks]
+    for root in range(len(blocks)):
+        if root not in pending:
+            continue
+        pending.remove(root)
+        order = [root]
+        for i in order:
+            for x in sorted(blocks[i]):
+                adjacent = at.pop(x, ())
+                for j in adjacent:
+                    if j in pending:
+                        pending.remove(j)
+                        order.append(j)
+                        children[i].append((x, j))
 
-    trees = [grow(i) for i in range(len(blocks)) if i not in visited]
+        for i in reversed(order):
+            result = witnesses[i]
+            for x, j in children[i]:
+                result = Witness("substitute", (result, x, witnesses[j]))
+            witnesses[i] = result
+        trees.append(witnesses[root])
     result = trees[0]
     for tree in trees[1:]:
         result = Witness("join", (result, tree))
