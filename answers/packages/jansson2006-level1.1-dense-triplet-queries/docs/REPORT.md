@@ -1,9 +1,0 @@
-# Evidence and scope
-
-**Literature + Claimed.** Jansson and Sung ask about the running time of their construction in §5, p. 68. Their Theorem 11 constructs a network from a dense collection in O(n⁶) time. Jansson, Nguyen and Sung use the same per-triplet display condition and allow several triplets per three-subset. Their FastGalledNetwork, Figure 6, Lemmas 14–15 and Theorem 6, constructs a consistent level-one witness or reports infeasibility in cubic time. A review of the corpus and its PR ledger located no prior dedicated manuscript on this row. The other closing questions concern nondense inputs, higher levels and maximization.
-
-**New result.** Lemma 1 combines five labelled leaves with the SN-set quotient theorem. Theorems 2 and 3 turn that obstruction into an explicit family of singly resolved inputs and give a cubic expected query bound on a positive input, for any constant error below one half. The coupling applies even under a one-edit promise. An independent reading checked the restriction, quotient and coupling steps.
-
-**Checks performed.** Python enumerated 1,530 different five-leaf display masks, identified the nontrivial proper SN-sets of both tables independently, and checked 1,000 planted edits. The manuscript was typeset twice. Static checks validated metadata, declared theorem alignment, matching challenge and solution statements, source layout and toolchain pin. Source enumeration and finite cases complement the proofs in the manuscript.
-
-**Formal gaps.** The six declarations in `TripletQueries/Results.lean` retain explicit `sorry` proofs. The Lean model uses labelled root splits and galls, subtree tests for a cherry, canonical three-subsets as queries, and finite mixtures of adaptive decision trees. The general random-tape argument and the cited RAM algorithm are covered in the paper. Lean elaboration, kernel checking, axiom audit and Comparator execution are deferred. The package is a source draft.

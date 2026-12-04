@@ -1,8 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: How many entries must a dense triplet consistency algorithm inspect?
-  description: Five-taxon obstruction and cubic randomized query lower bound for level-one
-    consistency.
+  description: Five-taxon witness and obstruction, the cross-block cell count, transcript agreement, and finite
+    randomized decision bounds conditional on a sensitive family.
   authors:
   - Formal Phylogenetics research project
   responsible_maintainers:
@@ -30,52 +31,52 @@ sources:
   id: doi:10.1137/S0097539704446529
 related_formalizations: []
 status:
-  scope: Six draft theorem targets covering the construction and finite-support randomized
-    lower bound.
-  sorry_count: 6
+  scope: Five-taxon witness and obstruction, the cross-block cell count, transcript agreement, and finite randomized
+    decision bounds conditional on a sensitive family.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6
     framework: OpenAI Codex
-    tool_setup: Small-gall enumeration, independent obstruction review and static
-      source checks.
+  notes: Lean, NanoDa and verified Con-Ron accepted all six scoped targets.
 fidelity:
-  divergences: The draft uses a recursive split/gall representation and finite mixtures
-    of finite adaptive decision trees. The manuscript coupling also allows general
-    random tapes and almost-sure termination. The published RAM upper bound is cited
-    in the paper.
+  divergences: The manuscript constructs and proves sensitivity of the planted family for each size and analyzes
+    random tapes and almost-sure stopping. The Lean proof verifies the finite obstruction, the count of cross-block
+    cells and the expected-query lower bound for a supplied family in finite mixtures.
 review:
-  status: agent-reviewed
-  notes: Independent proof review of the SN quotient, marker replication and coupling.
-    Compilation deferred.
+  status: source reviewed and kernel verified
+  reviewers:
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted all six scoped targets.
 alignment:
   namespace: TripletQueriesChallenge
   statements:
   - source: Lemma 1, positive five-taxon table
     lean: TripletQueriesChallenge.five_positive
     module: TripletQueries.Solution
-    status: draft
+    status: proved
   - source: Lemma 1, negative five-taxon table
     lean: TripletQueriesChallenge.five_negative
     module: TripletQueries.Solution
-    status: draft
-  - source: Theorem 2, sensitive family
-    lean: TripletQueriesChallenge.sensitive_family
-    module: TripletQueries.Solution
-    status: draft
+    status: proved
   - source: Theorem 3, transcript coupling
     lean: TripletQueriesChallenge.same_transcript
     module: TripletQueries.Solution
-    status: draft
+    status: proved
   - source: Theorem 3, one-edit promise
     lean: TripletQueriesChallenge.promised_query_bound
     module: TripletQueries.Solution
-    status: draft
-  - source: Theorem 3, randomized decision
-    lean: TripletQueriesChallenge.cubic_decision
+    status: proved
+  - source: Theorem 2, counts cells meeting the three disjoint blocks
+    lean: TripletQueriesChallenge.cross_block_cell_count
     module: TripletQueries.Solution
-    status: draft
+    status: proved
+  - source: Theorem 3, cubic lower bound given the sensitive family from Theorem 2
+    lean: TripletQueriesChallenge.cubic_decision_from_family
+    module: TripletQueries.Solution
+    status: proved
