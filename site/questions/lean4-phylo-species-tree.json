@@ -10348,42 +10348,48 @@
    "text": "Extend CASTER, which returns a species-tree topology only, to estimate species-tree branch lengths.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 7"
+   "at": "Discussion, p. 7",
+   "answer": "CASTER's expected weights depend on the lengths of the gene trees in substitution units (Proposition 2) and, through the coalescent, on the branch lengths of the species tree in coalescent units. Related estimators from site patterns: speciation times with a constant population size (Peng, Swofford, Kubatko 2022, doi:10.1093/bioinformatics/btac679); the identifiability of the branch lengths of three- and four-taxon species trees, with closed-form estimators (Kubatko, Leonard, Chifman 2024, doi:10.1016/j.jtbi.2024.111927); and maximum likelihood estimates of internal branch lengths in coalescent units from binary characters under a neutral infinite-sites model (Molloy, Gatesy, Springer 2022, doi:10.1093/sysbio/syab086). From gene trees, CASTLES estimates the branch lengths of a species tree (Tabatabaee, Zhang, Warnow, Mirarab 2023, doi:10.1093/bioinformatics/btad221)."
   },
   {
    "id": "caster.3",
    "text": "Determine whether CASTER remains statistically consistent under models more general than the MSC with stationary, time-reversible, neutral sequence evolution, and whether consistent site weights can be defined for such models.",
    "kind": "theoretical",
    "tag": "problem",
-   "at": "Discussion, p. 7"
+   "at": "Discussion, p. 7",
+   "answer": "Under the multispecies coalescent with recombination (Hudson's coalescent on a species tree), with recombination rates between adjacent sites bounded below, CASTER-site is statistically consistent along a genome, and so is CASTER-pair when the two sites of each pair share their substitution process, whatever the recombination inside a pair. Two sites with total recombination rate $R$ between them are within $C/R$ of independence, with $C$ depending only on the species tree. The Lean formalization lean4-caster proves these statements; the paper's sketch of the claim (pp. S5-S6), by bins of sites, has gaps. For CASTER-site the result follows in substance from Wiuf (2006, doi:10.1007/s00285-006-0031-0): under neutral coalescent models with recombination, whose demes may merge and split as species do, the data of consecutive regions form a stationary ergodic process. CASTER-pair needs the shared substitution process: with independent rates at the two sites of a pair, its expected weights can favour a wrong quartet tree (caster.7). Models with selection, gene flow, or non-stationary or non-reversible substitution remain open."
   },
   {
    "id": "caster.4",
    "text": "Find weights for single sites or site pairs that give statistical guarantees under the full GTR model without lumping characters, or show a fundamental limit that makes such weights impossible (generalizations beyond the lumpable LM models may need more than two sites).",
    "kind": "theoretical",
    "tag": "problem",
-   "at": "Discussion, p. 7; 'CASTER: site-based species tree estimation', p. 2"
+   "at": "Discussion, p. 7; 'CASTER: site-based species tree estimation', p. 2",
+   "answer": "Single-site weights of the form of Proposition 2, which give the two alternative quartet topologies of a gene tree equal expected weights and the true topology a positive excess, do not exist under K81, and so not under GTR, which contains it: with the same weight function for every quartet tree, the difference of the weights of the two alternatives would be a linear topology invariant, and the Kimura three-parameter model has none (Sturmfels, Sullivant 2005, doi:10.1089/cmb.2005.12.204; Casanellas, Fernández-Sánchez 2011, doi:10.1016/j.matpur.2010.11.002), as the report of the Lean formalization lean4-caster observes. Štefankovič and Vigoda (2007, doi:10.1089/cmb.2006.0126) show that the Kimura three-parameter model admits no linear test separating two quartet topologies, and that for a rate matrix drawn at random none exists, with probability one, even when every edge has that rate matrix and only the edge lengths vary. The unrooted species tree is generically identifiable from site patterns under the coalescent with GTR (Chifman, Kubatko 2015, doi:10.1016/j.jtbi.2015.03.006), so the question concerns weights, not identifiability. Weights for pairs, or larger groups, of sites under GTR without lumping remain open. The 2023 preprint of CASTER (doi:10.1101/2023.10.04.560884) presented its pair method as one for the GTR model and claimed that the pair weights extend its theoretical guarantees to GTR; the published paper restricts them to the LM models."
   },
   {
    "id": "caster.5",
    "text": "Determine whether CASTER's theoretical sample complexity is better or worse than that of the best current methods such as METAL.",
    "kind": "theoretical",
    "tag": "problem",
-   "at": "Discussion, p. 7"
+   "at": "Discussion, p. 7",
+   "answer": "On a gene tree $ab|cd$ the expected weight of $ab|cd$ exceeds those of the two alternatives by $\\gamma e^{-\\alpha(\\ell_a+\\ell_b+\\ell_c+\\ell_d)}(1-e^{-\\beta\\ell_x})$ (Proposition 2), with $\\gamma = 3/4$ under JC69 and $\\gamma = 8\\pi_A\\pi_C\\pi_G\\pi_T\\pi_R\\pi_Y$ under F84, six and four times the constants printed in eq. S30 and S33, and $\\gamma = 8\\pi_R^2\\pi_Y^2$ under LM1; the Lean formalization lean4-caster proves these constants. With substitution rates that vary across loci, as CASTER's model allows, Hill and Roch (2025, doi:10.1007/s11538-025-01533-y) show that, when the rates satisfy a growth condition, $\\Omega(f^{-2})$ loci are needed to distinguish two distances that differ by $f$, and so to resolve a three-species tree with Gamma distributed rates. The data requirement of METAL is analyzed by Dasarathy, Nowak and Roch (2015, doi:10.1109/TCBB.2014.2361685)."
   },
   {
    "id": "caster.6",
    "text": "Extend the site-based approach to amino acid evolution and to other data types such as binary characters and allele frequencies.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 7"
+   "at": "Discussion, p. 7",
+   "answer": "For binary characters, such as retroelement insertions, under the multispecies coalescent with a neutral infinite-sites model and a rate constant across the species tree, quartet scores summed over all quartets of species (SDPquartets, ASTRAL_BP) give a statistically consistent estimator of the unrooted species tree (Molloy, Gatesy, Springer 2022, doi:10.1093/sysbio/syab086)."
   },
   {
    "id": "caster.7",
    "text": "Understand how biological processes such as panmixture, heterotachy and non-stationary sequence evolution, and analysis artefacts such as alignment error, affect CASTER in practice.",
    "kind": "experimental",
    "tag": "direction",
-   "at": "Discussion, p. 7"
+   "at": "Discussion, p. 7",
+   "answer": "With rate multipliers drawn independently for the two sites of a pair, CASTER-pair's expected weights can favour a wrong quartet tree, so its guarantee needs the two sites to share their rate. On the JC69 gene tree $ab|cd$ with pendant lengths $0, 3/4, 0, 3/4$ at $a, b, c, d$, internal length $3/40$ and multipliers of law $\\mathrm{Exp}(1)$, $E[w(ab|cd)] - E[w(ac|bd)] = -59/2728$, against $1/96$ with one multiplier for the pair. Under the rate law of the paper's simulations (table S1) with $\\gamma = 1$, a balanced species tree with an internal path of $0.002$ and pendant branches of $0.02, 2, 0.02, 2$ substitutions gives an expected gap of about $-6.8 \\cdot 10^{-4}$, against $6.7 \\cdot 10^{-4}$ with a multiplier shared by the pair, on a tree beyond those of the simulations (table S2). These are computations reported by the Lean formalization lean4-caster, not proved in Lean. Rates may vary across sites for CASTER-site, and the guarantees of both methods hold with substitution rates that vary across genes, across the branches of the species tree and along each branch (Theorem 1, proved in Lean by lean4-caster)."
   }
  ],
  "lean4-phylo-species-tree/kubatko2025": [
