@@ -178,7 +178,7 @@
      "relation": "resolution",
      "scope": "Resolves the request for an automatic gene-tree-derived enlargement of $X$. ASTRAL-II constructs and tests such an enlargement, and ASTRAL-III gives a size-budgeted formulation and modifies it for polytomies. Accuracy gains depend on the empirical setting, and augmentation does not guarantee that every finite-sample global quartet maximizer is admitted.",
      "publication": "published",
-     "check": "independently_checked",
+     "check": "unchecked",
      "works": [
       {
        "title": "ASTRAL: Genome-Scale Coalescent-Based Species Tree Estimation",
@@ -213,7 +213,7 @@
         "note": "Checked the original constrained search, ASTRAL-II’s UPGMA and greedy-consensus split generation, and ASTRAL-III’s budgeted additions for polytomies. The finite candidate family is constructed from the gene trees, with coverage and accuracy evaluated on the tested inputs.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1172", "https://doi.org/10.1093/bioinformatics/btu462", "https://doi.org/10.1093/bioinformatics/btv234", "https://doi.org/10.1186/s12859-018-2129-y", "https://static-content.springer.com/esm/art:10.1186%2Fs12859-018-2129-y/MediaObjects/12859_2018_2129_MOESM1_ESM.pdf", "https://github.com/smirarab/ASTRAL/blob/9449b07115846599c6187181f80863cf69a889a4/main/phylonet/coalescent/WQDataCollection.java#L874-L898", "https://github.com/smirarab/ASTRAL/blob/9449b07115846599c6187181f80863cf69a889a4/main/phylonet/coalescent/WQDataCollection.java#L930-L961", "https://github.com/smirarab/ASTRAL/blob/9449b07115846599c6187181f80863cf69a889a4/main/phylonet/coalescent/WQDataCollection.java#L1034-L1058", "https://github.com/vltanh/phylogenetics-open-questions/blob/0c36ccd599f50fe692bc113cfe5886d80c821455/answers/packages/astral.1-data-derived-split-expansion/README.md"],
         "independent": true,
-        "earlier": false
+        "earlier": true
        }
       ]
      }
@@ -518,6 +518,32 @@
    "kind": "theoretical",
    "tag": "direction",
    "at": "Discussion, pp. 108-109"
+  }
+ ],
+ "lean4-phylo-species-tree/kane2017": [
+  {
+   "id": "kane2017.1",
+   "text": "Prove Theorem 7, that every $A \\subseteq \\{0,1\\}^n$ has additive energy $E(A) \\le |A|^{\\log_2 6}$, where $E(A)$ is the number of quadruples $(a_1, a_2, a_3, a_4) \\in A^4$ with $a_1 + a_2 = a_3 + a_4$, by the method of compressions.",
+   "kind": "theoretical",
+   "tag": "direction",
+   "at": "Remark 10, p. 12",
+   "answer": "No proof of Theorem 7 by compressions is known. Theorem 7 has other proofs, all by tensorization to a one-dimensional inequality: it is the case $k = 2$ of the bounds of de Dios Pont, Greenfeld, Ivanisvili and Madrid (Discrete Analysis 2023), of Kovač (J. Math. Anal. Appl. 2023) and of Beker, Crmarić and Kovač (Proc. Roy. Soc. Edinburgh A 2025)."
+  },
+  {
+   "id": "kane2017.2",
+   "text": "Refine the bound $E(A) \\le |A|^{\\log_2 6}$ on the additive energy of $A \\subseteq \\{0,1\\}^n$ when $|A|$ is not a power of two.",
+   "kind": "theoretical",
+   "tag": "direction",
+   "at": "Remark 10, p. 12",
+   "answer": "No refinement of $E(A) \\le |A|^{\\log_2 6}$ for $|A|$ not a power of two is known. Shao (Proc. Roy. Soc. Edinburgh A, 2024) bounds the best exponent $t_n$ for subsets of $\\{0, \\dots, n-1\\}^d$, of which Theorem 7 gives $t_2 = \\log_2 6$; the bound for each size is open."
+  },
+  {
+   "id": "kane2017.3",
+   "text": "Prove Theorem 1, $|\\{(A_1, A_2, A) \\in X \\times X \\times X : A = A_1 \\uplus A_2\\}| \\le |X|^{3/p}$ with $p = \\log_3(27/4)$ for a finite collection $X$ of sets, by the method of compressions.",
+   "kind": "theoretical",
+   "tag": "problem",
+   "at": "Remark 10, p. 12",
+   "answer": "No proof of Theorem 1 by compressions is known. Ivanisvili (Electron. J. Combin. 2017) proves its one-dimensional inequality, and the bound for any number of parts, by another argument, in dual coordinates."
   }
  ],
  "lean4-phylo-species-tree/astral-iii": [
@@ -19878,7 +19904,27 @@
    "text": "Extend ASTRAL-Pro to multifurcating input gene trees, so that low-support branches can be contracted.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussions, p. 3299"
+   "state": "partial",
+   "at": "Discussions, p. 3299",
+   "answer": "ASTRAL-Pro 2 accepts multifurcating gene trees by resolving each polytomy at random and tagging the nodes of the resolution as duplications, which ignores every quartet anchored at a polytomy. A per-locus score that keeps the quartets a polytomy does resolve is not known.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "ASTRAL-Pro 2 accepts multifurcating gene trees, so low-support branches can be contracted. It ignores every quartet anchored at a polytomy, including those whose topology the multifurcating tree determines, such as two leaves in one child of the polytomy and two in another. A per-locus score that counts these quartets remains open.",
+     "publication": "published",
+     "check": "unchecked",
+     "works": [
+      {
+       "title": "ASTRAL-Pro 2: Ultrafast Species Tree Reconstruction from Multi-Copy Gene Family Trees",
+       "url": "https://doi.org/10.1093/bioinformatics/btac620",
+       "authors": "Zhang, Mirarab",
+       "year": "2022",
+       "shows": "Unlike ASTRAL-Pro, which failed on non-binary input trees, ASTRAL-Pro 2 randomly resolves polytomies, tags the resolved nodes as duplication and hence ignores them."
+      }
+     ],
+     "stages": {}
+    }
+   ]
   },
   {
    "id": "astral-pro.6",
@@ -22199,7 +22245,7 @@
      "check": "independently_checked",
      "works": [
       {
-       "title": "Weighting by Gene Tree Uncertainty Improves Accuracy of Quartet-Based Species Trees",
+       "title": "Weighting by Gene Tree Uncertainty Improves Accuracy of Quartet-based Species Trees",
        "url": "https://doi.org/10.1093/molbev/msac215",
        "authors": "Zhang, Mirarab",
        "year": "2022",
