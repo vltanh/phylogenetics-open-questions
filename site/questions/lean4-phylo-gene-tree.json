@@ -12486,7 +12486,142 @@
    "text": "Overcome the $O(n^2)$ memory needed to store and process the balanced average distance matrix, for instance by out-of-core computing or sparse distance matrices, so that BME scales to even larger datasets.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 7 (lines 205–209)"
+   "state": "claimed",
+   "at": "Discussion, p. 7 (lines 205–209)",
+   "answer": "A draft gives linear working scalar storage for exact greedy BME and branch-length recovery with read-only access to complete dissimilarities.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Eliminates the quadratic balanced-average work table for exact greedy taxon addition and branch-length recovery on complete symmetric dissimilarities. A common insertion order and tie rule give identical exact choices. The raw distances are accessed through a read-only store or callback. The resource bounds count scalar locations and arithmetic and distance queries.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Parallel and scalable balanced minimum evolution algorithm for large-scale phylogenetic inference",
+       "url": "https://doi.org/10.64898/2026.07.27.740982",
+       "authors": "Tapo, Zhu",
+       "year": "2026",
+       "shows": "Identifies the quadratic balanced-average working table, gives the adjacent-edge insertion recurrence, and specifies preorder tie breaking."
+      },
+      {
+       "title": "Direct Calculation of a Tree Length Using a Distance Matrix",
+       "url": "https://doi.org/10.1007/s002390010065",
+       "authors": "Pauplin",
+       "year": "2000",
+       "shows": "Expresses tree length as a weighted sum of leaf distance entries with weights determined by path length."
+      },
+      {
+       "title": "Fast and Accurate Phylogeny Reconstruction Algorithms Based on the Minimum-Evolution Principle",
+       "url": "https://doi.org/10.1089/106652702761034136",
+       "authors": "Desper, Gascuel",
+       "year": "2002",
+       "shows": "Introduces the balanced taxon-addition recurrence and its cache of disjoint subtree averages."
+      },
+      {
+       "title": "Theoretical Foundation of the Balanced Minimum Evolution Method of Phylogenetic Inference and Its Relationship to Weighted Least-Squares Tree Fitting",
+       "url": "https://doi.org/10.1093/molbev/msh049",
+       "authors": "Desper, Gascuel",
+       "year": "2004",
+       "shows": "Gives the internal and pendant edge-length estimates in terms of balanced subtree averages."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/tapo2026.4-linear-bme",
+     "lean": [
+      {
+       "name": "LinearBME",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/tapo2026.4-linear-bme/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-07",
+          "note": "The registered statements express the insertion gain given the new path depths, retained-edge update given the cross-pair depths, branch estimate given the three-arm loads and work telescoping given the path lifetime hypotheses. The new-edge loads, tree traversals and storage bound are manuscript results.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/46ae50c26f5b929f9bbf28e837b3fbe43d956170/answers/packages/tapo2026.4-linear-bme/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/46ae50c26f5b929f9bbf28e837b3fbe43d956170/answers/packages/tapo2026.4-linear-bme/lean/LinearBME/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/46ae50c26f5b929f9bbf28e837b3fbe43d956170/answers/packages/tapo2026.4-linear-bme/lean/LinearBME/Weights.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/46ae50c26f5b929f9bbf28e837b3fbe43d956170/answers/packages/tapo2026.4-linear-bme/lean/palomar/LinearBME/Solution.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "failed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-07",
+          "note": "The pinned build reports an unbound endpoint variable in the unparenthesized branch-estimate sum. The frozen Solution contains admitted proofs.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/0d27c8b71785f191cf251a48133d559aaa502e8c/answers/packages/tapo2026.4-linear-bme/lean/palomar/LinearBME/Challenge.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/0d27c8b71785f191cf251a48133d559aaa502e8c/answers/packages/tapo2026.4-linear-bme/lean/palomar/LinearBME/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/0d27c8b71785f191cf251a48133d559aaa502e8c/formalizations/lean--tapo2026.4-linear-bme--lean.json"],
+          "independent": true,
+          "earlier": true
+         },
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-07",
+          "note": "The pinned Lake build and transitive axiom audit passed. Comparator accepted the Solution with Lean, NanoDa and verified Con-Ron. The extracted archive matches the source byte for byte, rebuilds to the same checksum and reproduces the Python checks, build, audit and Comparator replay.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/46ae50c26f5b929f9bbf28e837b3fbe43d956170/answers/packages/tapo2026.4-linear-bme/lean/LinearBME/Weights.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/46ae50c26f5b929f9bbf28e837b3fbe43d956170/answers/packages/tapo2026.4-linear-bme/lean/palomar/LinearBME/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/46ae50c26f5b929f9bbf28e837b3fbe43d956170/answers/packages/tapo2026.4-linear-bme/lean/palomar/LinearBME/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/46ae50c26f5b929f9bbf28e837b3fbe43d956170/answers/packages/tapo2026.4-linear-bme/lean/palomar/LinearBME/formalization.yaml", "https://github.com/vltanh/phylogenetics-open-questions/blob/46ae50c26f5b929f9bbf28e837b3fbe43d956170/answers/packages/tapo2026.4-linear-bme/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/46ae50c26f5b929f9bbf28e837b3fbe43d956170/answers/packages/tapo2026.4-linear-bme/submission.zip.sha256"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-07",
+          "note": "A unit path extension halves the Pauplin weight. The gain and retained-edge calculations distribute this factor over the prescribed finite sums. The branch proof substitutes the three-arm load equalities. The work proof exchanges sums, restricts each pair to its lifetime and telescopes its path increments.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/46ae50c26f5b929f9bbf28e837b3fbe43d956170/answers/packages/tapo2026.4-linear-bme/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/46ae50c26f5b929f9bbf28e837b3fbe43d956170/answers/packages/tapo2026.4-linear-bme/lean/LinearBME/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/46ae50c26f5b929f9bbf28e837b3fbe43d956170/answers/packages/tapo2026.4-linear-bme/lean/LinearBME/Weights.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/46ae50c26f5b929f9bbf28e837b3fbe43d956170/answers/packages/tapo2026.4-linear-bme/lean/palomar/LinearBME/Solution.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Crossing old paths lose half their weight when the selected edge is subdivided. The side averages give the new tip’s contribution. The two sums enter both the insertion gain and the retained-edge update. Direct computation gives the three new loads. Three-arm averages give each endpoint’s correction to the fitted length. Summing path increments by stage or pair proves the exact revisit count. The data retained per stage are linear in the number of current vertices. Independent Prüfer-labelled insertion families agree with the objective minima. The package checks exact normal equations, read counts and a seekable-file input.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/46ae50c26f5b929f9bbf28e837b3fbe43d956170/answers/packages/tapo2026.4-linear-bme/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/46ae50c26f5b929f9bbf28e837b3fbe43d956170/answers/packages/tapo2026.4-linear-bme/src/linear_bme.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/46ae50c26f5b929f9bbf28e837b3fbe43d956170/answers/packages/tapo2026.4-linear-bme/checks/verify.py", "https://doi.org/10.64898/2026.07.27.740982", "https://doi.org/10.1093/molbev/msh049"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Tapo and Zhu identify the quadratic work table for balanced subtree averages in Discussion lines 205–209. Methods Eqs. (1)–(4) give the length, adjacent-edge recurrence and cache update. Their implementation uses preorder ties. The prototype uses lexicographic ties and exact equivalence requires a common rule. The output estimates match Desper and Gascuel’s internal and pendant formulas.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/46ae50c26f5b929f9bbf28e837b3fbe43d956170/answers/packages/tapo2026.4-linear-bme/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/46ae50c26f5b929f9bbf28e837b3fbe43d956170/answers/packages/tapo2026.4-linear-bme/docs/RESEARCH.md", "https://doi.org/10.64898/2026.07.27.740982", "https://doi.org/10.1007/s002390010065", "https://doi.org/10.1089/106652702761034136", "https://doi.org/10.1093/molbev/msh049", "https://scikit.bio/docs/latest/generated/skbio.tree.bme.html"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "tapo2026.5",

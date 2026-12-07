@@ -1,0 +1,13 @@
+# Research record for tapo2026.4
+
+Chris Tapo and Qiyun Zhu pose the quadratic balanced-average memory problem in their July 29, 2026 preprint, Discussion p. 7, lines 205–209. Methods p. 8, Eqs. (1)–(4), specify Pauplin weights, three-tip initialization, adjacent-edge insertion scoring and the maintained disjoint-subtree average table. The results and benchmarks separate that working table from the raw input matrix. [Original preprint](https://doi.org/10.64898/2026.07.27.740982).
+
+The draft derives the source's Eq. (2) as the difference of two edge scores. Pay attention to the factor of one half on each arm when the facing side splits into two other arms. BME selects a minimum at each insertion. The source uses the first edge in preorder, and the prototype uses lexicographic endpoint order. Identical topologies follow under a shared tie rule. [Original greedy algorithm, Desper and Gascuel 2002](https://doi.org/10.1089/106652702761034136).
+
+Desper and Gascuel 2004, p. 588, Eqs. (2) and (3) and Fig. 1, give the four-arm and three-arm branch-length estimates. The split cache recovers their side means by the three-arm equal-weight identity. The scikit-bio public documentation describes greedy addition and optional mapping of negative lengths to zero. [Primary branch estimates](https://doi.org/10.1093/molbev/msh049), [scikit-bio implementation documentation](https://scikit.bio/docs/latest/generated/skbio.tree.bme.html).
+
+The preprint cites sparse neighbor joining and disk support in VeryFastTree-4 as possible directions for memory use. These papers describe their own inference procedures. [Sparse neighbor joining](https://doi.org/10.1093/bioinformatics/btae701) [VeryFastTree-4](https://doi.org/10.1093/gigascience/giae055)
+
+The exact checks use synthetic distance cases, including ties, rational distances and signed dissimilarities. For each stage they score every candidate from complete leaf paths, recalculate each cached pair-incidence sum, verify the ordinary unconstrained balanced-fit normal equations and account for every distance read. Another case accesses the same distances through a seekable binary file and a computed callback. The mathematical proof establishes correctness and complexity on arbitrary complete symmetric real dissimilarities. The prototype's exact rational bit complexity and external I/O latency depend on data representation and tree shape. Benchmarking a production implementation remains separate.
+
+Lean proves the insertion gain, retained-edge update, balanced branch estimate substitution and path-work identity given finite incidence, depth and stage hypotheses. The manuscript and Python source give the tree traversals, new split-edge updates and working storage argument.
