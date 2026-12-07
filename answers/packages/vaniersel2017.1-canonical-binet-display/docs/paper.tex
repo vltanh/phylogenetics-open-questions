@@ -1,0 +1,75 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,geometry,hyperref}
+\geometry{margin=1in}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Aut}{\operatorname{Aut}}
+\title{Canonical level-one displays of binets and the cost of breaking symmetry}
+\author{Formal Phylogenetics research draft}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A compatible partial collection of binary level-one binets has a level-one display which commutes with every change of taxon names. We give an explicit algorithm allowing multifurcations at ordinary tree vertices. If the output must be binary, a prescribed group of input symmetries can be preserved precisely when its order is a power of two. Among binary displays the minimum size of an orbit under input symmetries is the largest odd divisor of the order of the input automorphism group. A triple of leaves with three tree binets already obstructs a universal binary choice.
+\end{abstract}
+
+\section{The question and the display convention}
+Van Iersel, Moulton, de Swart and Wu ask in Section 8 whether the collection of level-one binets derived from a binary network has a canonical level-one display \cite{vm}. Their Theorem~3 gives a binary display for every thin collection compatible with some binary network. Their question leaves the meaning of canonical unspecified. We require commutation with every bijection of taxa, up to isomorphism of the output. This prevents taxon names from breaking ties. We also give a binary construction when an order on the taxa is part of the input.
+
+Section~2 of the source defines a network as a finite rooted simple directed acyclic graph without indegree-one, outdegree-one vertices, and assumes leaves have indegree one. Its definition of level is explicitly for binary networks. When permitting multifurcations we extend exactly its block condition and only relax the number of children of an ordinary branching vertex. The leaves are bijectively labelled by $X$ with $|X|\ge 2$. A binary network has root outdegree two and internal degree types $(1,2),(2,1)$. The root is the lowest stable ancestor of all leaves (recoverability). A vertex is stable for a leaf set when every root-to-leaf path to any of those leaves visits it. A network is level one when every biconnected component of its undirected graph contains at most one reticulation, including trivial components consisting of a bridge. Only binary reticulations occur in our construction. To restrict to a pair, retain the paths from its lowest stable ancestor to the two leaves, then suppress all unary vertices and coalesce parallel arcs until reduced. The result must equal the specified labelled binet. Display means containment of the given collection in the pair restrictions. Missing pairs may be filled.
+
+On each unordered pair we allow one of $T(x,y)$ (a tree), $R(x;y)$ ($y$ descends from the reticulation), $R(y;x)$, or no observation. Such a collection $B$ is thin. We allow isolated taxa during recursion, which includes restrictions of collections whose observed pairs originally cover $X$. Compatibility means display by some binary network of arbitrary level. In particular, extracting just the level-one binets of a binary input meets this hypothesis even when other pairs have more complex binets.
+
+Huber et al.\ \cite[Sec.~3, Thm.~1]{hs} already recognize compatible binets using connected components and arbitrary refinement. Van Iersel et al.\ \cite[Sec.~4, Lemma~3 and Thms.~2--3]{vm} give typed splits and the tree and triangle constructors used below. N{\o}jgaard et al.\ \cite[Thm.~4.2 and Algorithm~1 in the preprint]{dc} use components and topological sorting to complete partial directed cographs. For a dense profile, the reticulate arcs form a directed cograph by the typed-split decomposition. The unique reduced cotree \cite{mod} gives an equivariant multifurcating display by interpreting disjoint union as an unordered fork and order composition as a right-associated triangle chain. The dense counting problem uses the same series-parallel order \cite{pr}. With missing pairs, the reticulate-arc graph may fail to be a directed cograph even when a completion exists. Different topological orders or binary refinements can fail that requirement.
+
+\section{An equivariant display}
+For networks on disjoint taxa, an unordered fork adds an ordinary root with one arc to each child network. An ordered triangle $R(A;B)$ adds a root $s$, side vertex $t$ and reticulation $h$, with edges $st,sh,th$, and attaches $A$ at $t$ and $B$ at $h$ by single arcs. Singleton pieces are leaves. Cross-fork pairs display $T$, and cross-triangle pairs display $R(x;y)$ for $x\in A,y\in B$. For the latter restriction the three triangle vertices remain and the paths inside the attached components reduce to single leaf edges: below a cut arc a one-leaf restriction can contain internal cycles in general, but in these recursively built fork/triangle networks it reduces to one edge. Indeed, down a fork only one child remains, and down the low side of a triangle the two paths merge into parallel arcs after suppression. Down the high side only one path remains. Within a child the lowest stable ancestor belongs to that child. Induction proves the pair laws for these constructions. Each new cycle is a triangle separated from the others by cut arcs; each bridge has an ordinary endpoint. At a root joining distinct nonempty pieces no vertex below the root lies on every root-to-leaf path, so the result is recoverable.
+
+On a current set $Y$ form an undirected graph $U$ with edges for the reticulate observations, and a digraph $D$ with both directions for a tree observation and $x\to y$ for $R(x;y)$.
+\begin{enumerate}
+\item Return a leaf on a singleton. If $U$ is disconnected, recurse on its components and attach the results by an unordered fork.
+\item Otherwise compute the strongly connected components of $D$. If there is just one, reject. Give each vertex of the condensation DAG the length of a longest path ending there. For each integer layer fork the recursively computed displays of the components on that layer, omitting the fork for a singleton layer.
+\item Join the resulting layers $L_0,\ldots,L_d$ with the right-associated chain $R(L_0;R(L_1;\dots L_d))$. Reject at once if a recursive call fails.
+\end{enumerate}
+In the second step $d\ge1$: if the condensation had no arcs, each edge of the connected $U$ would lie within a component. Each layer through $d$ occurs by the longest-path recurrence.
+\begin{theorem}\label{canonical}
+The construction succeeds exactly for compatible data. On success it gives a recoverable level-one display equivariant under relabelling. With $n$ taxa and $m$ observations it takes $O(n(n+m))$ time using adjacency lists, indexed labels and constant-time marking operations.
+\end{theorem}
+\begin{proof}
+At a disconnected $U$ no crossing observation is reticulate. In the condensation no tree observation can cross components, and every crossing reticulate arc goes to a strictly higher layer. Thus all specified pairs are displayed by the pair laws, and replacing every multifurcation by any ordinary binary tree preserves them. If an induced input has a binary display and $|Y|>1$, Lemma~3 of \cite{vm} supplies a typed split. If the reticulate graph is connected, some reticulate observation crosses every split, excluding Types I and III. A Type II split has a nonempty proper sink side, so its digraph cannot be strongly connected. Compatibility passes to every recursive subset: globally it has a binary level-one fork/triangle display by Theorems 2--3 and their recursive proof in \cite{vm} on the covered taxa. Attach isolated taxa by additional ordinary forks; if the data are empty use an ordinary binary tree. Deleting unwanted leaves of that expression and suppressing a constructor with only one surviving child preserves surviving pair types. Hence no compatible branch rejects. Every decision uses only components and intrinsic layer numbers. The fork has unordered inputs and the triangle chain has prescribed layer order and bracketing. This proves equivariance. There are at most $2n-1$ recursive calls because each internal call divides its input into at least two nonempty blocks. Graph construction, connected and strongly connected components, and longest-path layering cost $O(n+m)$ per call. The output has linear size by charging its constructors to the reductions in the number of components.
+\end{proof}
+
+\section{Exactly which symmetries survive binary refinement?}
+Write $G=\Aut(B)$ for the permutations of $X$ preserving all observed pair types and their directions, including absence. A network $M$ preserves $H\le G$ if every $h\in H$ extends to a rooted digraph automorphism of $M$ inducing $h$ on leaf labels. Isomorphism classes throughout fix individual labels when comparing networks on the same $X$.
+\begin{lemma}\label{groups}
+The automorphism group of a finite rooted reachable digraph of outdegree at most two is a 2-group. Every action of a finite 2-group on a nonempty finite set $S$ preserves a rooted binary tree with leaf set $S$.
+\end{lemma}
+\begin{proof}
+Unfold the digraph to the tree of all rooted directed paths, for a DAG as here. For a general finite digraph use simple rooted paths instead. This rooted tree has branching at most two, and its automorphism group is a 2-group by induction: the kernel of its action on the children embeds in the product of the child-tree groups, and the image has order at most two. A digraph automorphism acts faithfully on the unfolding since every vertex is the endpoint of a simple rooted path. For the second assertion join separate orbits by any rooted binary tree on the orbit set, which is fixed pointwise. For a transitive orbit $H/K$, take a maximal chain from the stabilizer $K$ up to $H$. Every step has index two, since a maximal proper subgroup of a finite 2-group has index two. The levels of left cosets along this chain, ordered by inclusion, give a binary tree preserved by left multiplication. This is the usual permutation action on a binary structure forest \cite{luks}.
+\end{proof}
+\begin{theorem}\label{binary}
+For compatible thin data $B$ and $H\le G$, a binary level-one display preserving $H$ exists if and only if $|H|$ is a power of two (including one).
+\end{theorem}
+\begin{proof}
+For necessity, the permutations induced on leaves by the automorphism group of any binary displaying network form a quotient of a 2-group by Lemma~\ref{groups}. It contains $H$.
+For sufficiency act by $H$ on the canonical fork/triangle expression of Theorem~\ref{canonical}. This is a group action on positions in the expression: children of a fork have distinct, disjoint nonempty taxon sets, and the roles of a triangle are ordered. In each orbit of multifurcating forks choose one vertex $v$. Its stabilizer acts on the child set by a 2-group. Lemma~\ref{groups} supplies a binary tree on that set fixed up to child-labelled isomorphism by the stabilizer. Transport it to every fork in the orbit. Different transporting elements differ by a stabilizer element and thus give the same labelled tree class. Replace all such forks by the chosen binary trees. All input symmetries in $H$ now lift and the binets are unchanged. All resulting galls are triangles.
+\end{proof}
+\begin{corollary}\label{orbit}
+The smallest $G$-orbit of a binary level-one display has size $|G|_{\rm odd}$, its largest odd divisor. A binary choice commuting with relabelling on the isomorphism class of $B$ exists precisely when $G$ is a 2-group.
+\end{corollary}
+\begin{proof}
+The stabilizer of any binary display class in $G$ is a 2-group. Thus its index is a multiple of $|G|_{\rm odd}$. Apply Theorem~\ref{binary} to a Sylow 2-subgroup of $G$ to attain equality. A fixed display class can be transported to each relabelled input independently of the transporting permutation; conversely equivariance requires such a fixed class. On the three all-tree pairs $G=S_3$, so the minimum orbit has size three. This example actually comes from a binary tree, as required in the original question. If a total taxon order is supplied, sorting fork children by their least taxon and right-associating a binary fork always gives a canonical binary output for order-preserving bijections.
+\end{proof}
+\section*{Verification}
+The implementation computes the multifurcating display. Exhaustive four-taxon fixtures test compatibility against binary fork and triangle constructions, check pair restrictions by lowest stable ancestors, and compare output classes under taxon relabeling. The Lean development proves the finite graph automorphism bound, necessity in Theorem~\ref{binary}, the three-taxon obstruction, and the orbit divisibility in Corollary~\ref{orbit}. It also proves attainment conditional on a binary display lifting a Sylow subgroup. The construction of an equivariant multifurcating display and the existence of an equivariant binary refinement are established by the manuscript proofs.
+\begin{thebibliography}{9}
+\bibitem{vm} L. van Iersel, V. Moulton, E. de Swart and T. Wu. Binets: Fundamental building blocks for phylogenetic networks. Bull. Math. Biol. 79 (2017), 1135--1154. \href{https://doi.org/10.1007/s11538-017-0275-4}{doi:10.1007/s11538-017-0275-4}.
+\bibitem{hs} K. T. Huber, L. van Iersel, V. Moulton, C. Scornavacca and T. Wu. Reconstructing phylogenetic level-1 networks from nondense binet and trinet sets. Algorithmica 77 (2017), 173--200. \href{https://doi.org/10.1007/s00453-015-0069-8}{doi:10.1007/s00453-015-0069-8}.
+\bibitem{dc} N. N{\o}jgaard et al. Partial homology relations: satisfiability in terms of di-cographs. \href{https://arxiv.org/abs/1711.00504}{arXiv:1711.00504}.
+\bibitem{mod} M. Hellmuth, P. F. Stadler and N. Wieseke. The mathematics of xenology: di-cographs, symbolic ultrametrics, 2-structures and tree-representable systems of binary relations. J. Math. Biol. 75 (2017), 199--237. \href{https://doi.org/10.1007/s00285-016-1084-3}{doi:10.1007/s00285-016-1084-3}.
+\bibitem{luks} E. M. Luks. Lectures on polynomial-time computation in groups. \href{https://www.cs.uoregon.edu/Reports/TR-1990-021.pdf}{University of Oregon technical report (1990)}.
+\bibitem{pr} Formal Phylogenetics. Structural decompositions towards counting binary level-1 binet realizations. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/211}{PR 211}, dense profile and counting problem.
+\end{thebibliography}
+\end{document}
