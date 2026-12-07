@@ -1,0 +1,9 @@
+# Source algorithm and statistical context
+
+Jaffe’s Proposition 3.8 establishes a relative-log rate for the uncorrected open-book estimator under strict stickiness, nonlattice folds, and exponential moments beyond twice each Cramér root. Algorithm 1 resamples entire fold vectors by observation, subtracts the empirical mean shift in the fitted maximum, and clips the resulting probability at one. Section 3.4 illustrates this ordinary bootstrap correction. [Jaffe, arXiv version 1](https://arxiv.org/abs/2609.24816v1)
+
+The simulation uses the known-root log expression and keeps strictly sticky prefixes at its numerical tolerance. The proof controls the difference between this oracle and the exact conditional log probability. The numerical code uses tolerances for computing roots and deciding when to resample. The consistency and mean-bias statements concern the mathematical estimator with exact roots. [Pinned experiment](https://github.com/aqjaffe/PhyloStickyRW/blob/7c725fc0c8d8ab59df3a54c8ddf16657193180b5/scripts/compare_estimators.py#L114-L145) [Pinned estimator](https://github.com/aqjaffe/PhyloStickyRW/blob/7c725fc0c8d8ab59df3a54c8ddf16657193180b5/booktools/stickiness.py#L246-L359)
+
+Dümbgen analyzes the random-shift limit for ordinary resampling of a nondifferentiable functional. Fang and Santos characterize Gaussian bootstrap validity and give resampling schemes based on estimated directional derivatives. Here the conditional target depends on the observed prefix, so the direction contains a paired fitted-root and fixed-root influence vector and uses the same multiplier for both. [Dümbgen](https://doi.org/10.1007/BF01197342) [Fang and Santos](https://academic.oup.com/restud/article/86/1/377/5094886)
+
+The statements apply to fixed strictly sticky open-book laws. Uniform behavior under shrinking gaps, BHV localization, and absolute probability-scale error remain open in this package.

@@ -1,0 +1,11 @@
+# Source and review scope
+
+Suzuki's Section 2.2 defines the rooted almost-binary model, including vertices of indegree and outdegree two. Problem 2 fixes the root and original leaves. Section 7 asks for a structural characterization or useful necessary conditions. Theorems 12 and 14 give hardness at each fixed positive threshold. Section 3 states the rounded enumeration bound $O(m\cdot 1.3248^m)$. [Suzuki](https://doi.org/10.1007/s11538-026-01789-y)
+
+Suzuki and Hayamizu use the maximal zig-zag trail decomposition to enumerate minimal supports. Theorem 14 controls their number using the plastic number $\psi$. Theorem 19 gives the exact bound $O(m\psi^m)$, and Appendix A.4 justifies the level computation. The block-wise arborescence algorithm has a smaller worst-case exponent for the binary level-one decision problem. [Suzuki and Hayamizu](https://doi.org/10.4230/LIPIcs.WABI.2025.19)
+
+Suzuki's ILP preprint, Theorem 6 and Section 4.1, characterizes level at most one in a given support without degree-four vertices by a packing of vertex-disjoint directed reticulation cycles. The level-one ILP chooses the support and cycles jointly. The path-choice method fixes an arborescence, tests edge overlap, and recovers the general block rank from overlap components. [Suzuki, ILP preprint](https://arxiv.org/abs/2608.28659)
+
+The proof uses the mod-two cycle space of a spanning tree with chords and the rooted incidence tree of input blocks and vertices. Edge-disjoint cycle supports from different overlap components cannot combine to form one simple cycle. Each local input block has one entry, and the union of local support choices meets the global incoming and outgoing requirements. The binary bound follows from the handshaking identity and distinct degree-two entry and sink.
+
+The supplied exact checker compares induced-subgraph levels against the solver and tests forced rejections, articulation vertices and long block chains. Independent review also checked the Boolean assignments against exhaustive selection and the returned supports against exhaustive edge subsets with permuted labels and arc orders. Lean verifies the finite overlap constraints, support validity after adding the selected chords, deletion monotonicity and the arc budget from the degree identities. The full block theorem and complexity proof are in the manuscript.
