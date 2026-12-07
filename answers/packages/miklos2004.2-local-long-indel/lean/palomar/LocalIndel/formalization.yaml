@@ -1,0 +1,97 @@
+version: v0.4
+project:
+  name: Local alignment with the long-indel chop-zone likelihood
+  description: Local alignment of two unknown core intervals with long-indel chop
+    probabilities.
+  authors:
+  - Formal Phylogenetics
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - cs.DS
+  msc2020:
+  - 92D20
+  - 68W40
+sources:
+- title: Local alignment with the long-indel chop-zone likelihood
+  authors:
+  - Formal Phylogenetics
+  type: original-proof
+  relationship: other
+  location: ../../../docs/paper.pdf
+- title: A Long Indel Model for Evolutionary Sequence Alignment
+  authors:
+  - István Miklós
+  - Gerton A. Lunter
+  - Ian Holmes
+  id: doi:10.1093/molbev/msh043
+  type: article
+  relationship: background
+  location: Table 1, Eq. (13), and Discussion p. 537
+status:
+  scope: Lean verifies causal stabilization, the forward and reverse fixed-point equations,
+    convolution and likelihood monotonicity, finite endpoint partition, splitting
+    a marked path, the no-match ending convolution, and the posterior error bound.
+    The manuscript proves the full route-sum and marginal identities, finite inference
+    algorithm, and complexity.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+review:
+  status: self-assessed
+  notes: Primary source, exact path enumeration, and pinned Comparator replay.
+alignment:
+  namespace: LocalIndel
+  statements:
+  - source: Theorem 1, causal stabilization
+    lean: LocalIndel.fill_stabilizes
+    module: LocalIndel.Solution
+    status: formalized
+  - source: Theorem 1, forward fixed point
+    lean: LocalIndel.forward_fixed_on_rectangle
+    module: LocalIndel.Solution
+    status: formalized
+  - source: Theorem 1, reverse fixed point
+    lean: LocalIndel.backward_fixed_on_rectangle
+    module: LocalIndel.Solution
+    status: formalized
+  - source: Proposition 3, nonnegative convolution bracket
+    lean: LocalIndel.convolution_monotone
+    module: LocalIndel.Solution
+    status: formalized
+  - source: Proposition 3, recurrence bracket
+    lean: LocalIndel.fill_monotone
+    module: LocalIndel.Solution
+    status: formalized
+  - source: Theorem 1, endpoint partition
+    lean: LocalIndel.cut_masses_sum_to_total
+    module: LocalIndel.Solution
+    status: formalized
+  - source: Theorem 1, match path splitting
+    lean: LocalIndel.matchSuffix_split_at_mark
+    module: LocalIndel.Solution
+    status: formalized
+  - source: Theorem 1, no-match endpoint mass
+    lean: LocalIndel.no_match_end_mass
+    module: LocalIndel.Solution
+    status: formalized
+  - source: Proposition 3, likelihood bracket
+    lean: LocalIndel.dividedTotal_monotone
+    module: LocalIndel.Solution
+    status: formalized
+  - source: Proposition 3, posterior variation bound
+    lean: LocalIndel.bracket_variational_bound
+    module: LocalIndel.Solution
+    status: formalized
+acknowledgements: István Miklós, Gerton Lunter, Ian Holmes, and the authors of the
+  cited alignment methods.
+fidelity:
+  divergences: Lean proves local recurrence and path identities and the posterior
+    bound. The full path-sum recurrence, marginal equivalence, maximum traceback and
+    computational bounds are manuscript proofs.
