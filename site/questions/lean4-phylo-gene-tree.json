@@ -6188,7 +6188,118 @@
    "text": "Use caching carefully in the LvD updating approach to obtain substantial further improvements in running time.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 5 (Discussion), p. 19"
+   "state": "partial",
+   "at": "Section 5 (Discussion), p. 19",
+   "answer": "A bounded archive minimizes numerical recomputation at a fixed LvD frontier, order and slot size. A synthetic two-clade family reduces table updates by a factor linear in taxon count over every preceding-column order. Native performance on representative alignments remains open.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "Optimizes offline numerical reuse on a fixed LvD frontier and site order with equal-size archive slots and fixed recomputation costs. A synthetic clade-vector evaluator exhibits the work reduction and exact likelihood agreement. Native runtime on representative data and joint frontier and byte allocation remain open.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "LvD: A New Algorithm for Computing the Likelihood of a Phylogeny",
+       "url": "https://arxiv.org/abs/2601.19064",
+       "authors": "Bryant, Scornavacca, Swofford",
+       "year": "2026",
+       "shows": "Defines clade and segment likelihood tables and preceding-column updating, and asks for runtime improvements from careful caching."
+      },
+      {
+       "title": "Efficient Detection of Repeating Sites to Accelerate Phylogenetic Likelihood Calculations",
+       "url": "https://doi.org/10.1093/sysbio/syw075",
+       "authors": "Kobert, Stamatakis, Flouri",
+       "year": "2017",
+       "shows": "Identical subtree projections yield identical numerical partials under fixed factors."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/lvd.8-budgeted-cache",
+     "lean": [
+      {
+       "name": "BudgetedCache",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/lvd.8-budgeted-cache/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The scoped declarations cover half-open occupancy and finite peak load, monotonicity of the work expression, projection equality, Hamming separation, an active-slot allowance and conditional grid work. The archive coloring and exact grid capacity are manuscript arguments.",
+          "evidence": ["answers/packages/lvd.8-budgeted-cache/VERIFICATION.md", "answers/packages/lvd.8-budgeted-cache/lean/BudgetedCache/Model.lean", "answers/packages/lvd.8-budgeted-cache/lean/palomar/BudgetedCache/Solution.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The pinned Lean build and declaration audit passed with only propext, Classical.choice and Quot.sound. Lean, NanoDa and verified Con-Ron accepted Comparator exports. The standalone archive reproduced the build and audit.",
+          "evidence": ["answers/packages/lvd.8-budgeted-cache/lean/lean-toolchain", "answers/packages/lvd.8-budgeted-cache/lean/scripts/Audit.lean", "answers/packages/lvd.8-budgeted-cache/lean/palomar/BudgetedCache/comparator.json", "answers/packages/lvd.8-budgeted-cache/palomar-source.sha256"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The local proofs use interval containment and disjoint abutting endpoints, finite support for occupancy, monotonic subtraction, functional congruence, a differing grid coordinate and removal of at most one active key. They implement the corresponding manuscript arithmetic and set claims.",
+          "evidence": ["answers/packages/lvd.8-budgeted-cache/VERIFICATION.md", "answers/packages/lvd.8-budgeted-cache/lean/palomar/BudgetedCache/Solution.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "A repeat saves its fixed miss cost precisely when its displaced table survives to its next request. Half-open occupancy gives the interval packing problem and integral paths implement compatible retained intervals. The half-column Hamming distance and first retiring key give the grid work and capacity bounds. The frozen benchmark work counts reproduced, exhaustive subset checks agreed with the optimizer, and explicit state enumeration agreed with archived rational likelihoods.",
+        "evidence": ["https://arxiv.org/abs/2601.19064v1", "https://arxiv.org/abs/1711.03709", "https://doi.org/10.1093/sysbio/syw075", "answers/packages/lvd.8-budgeted-cache/docs/paper.pdf", "answers/packages/lvd.8-budgeted-cache/checks/verify.py", "answers/packages/lvd.8-budgeted-cache/checks/benchmark-example.json"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Sections 3.1 and 3.5 define the partial tables and preceding-column update. Section 5 asks about practical caching. The exact optimizer and synthetic evaluator address a fixed equal-size frontier, and native speed on representative alignments remains open.",
+        "evidence": ["https://arxiv.org/abs/2601.19064v1", "https://github.com/vltanh/phylogenetics-open-questions/pull/1938/commits/5463559073e1fbf569ca68c41a0cb8022c99accb", "answers/packages/lvd.8-budgeted-cache/docs/paper.pdf", "answers/packages/lvd.8-budgeted-cache/checks/benchmark-example.json"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-gene-tree/sokal1958": [

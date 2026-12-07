@@ -1,0 +1,10 @@
+import BudgetedCache.Solution
+
+#print axioms BudgetedCache.overwrite_interval_is_shorter
+#print axioms BudgetedCache.free_boundary_slot
+#print axioms BudgetedCache.capacity_to_retain_all
+#print axioms BudgetedCache.maximum_saving_minimizes_work
+#print axioms BudgetedCache.repeated_projection_gives_same_table
+#print axioms BudgetedCache.grid_transition_forces_changes
+#print axioms BudgetedCache.active_exemption_costs_at_most_one
+#print axioms BudgetedCache.grid_first_evaluation_work
