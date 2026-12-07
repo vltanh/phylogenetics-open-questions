@@ -1,0 +1,147 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=.92in]{geometry}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{A leaf-conditioned Markov chain for the TKF91 star alignment posterior}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Miklós proposed using Markov chain Monte Carlo to sample the multiple hidden Markov model for a TKF91 star with many observed leaves. We keep the ancestral word in the chain and use the conditional law given one chosen leaf as a Metropolis--Hastings proposal. TKF91 reversibility makes this proposal a draw from the original branch process. Evaluating it and refreshing branch histories requires only separate two-string recursions. The stationary projected law is the marked survivor--newborn alignment posterior on the original star. A minorization gives total variation convergence from every initial ancestral word.
+\end{abstract}
+
+\section{Source model and marked paths}
+
+In the Summary and Conclusions of \cite[pp.~777--778]{miklos}, the proposed MCMC algorithm is for a star with $k$ observed leaves and fixed model parameters. The state types of the multiple HMM are a survivor or a newborn column with any nonempty subset of leaves, plus Start and End. The paper describes rapid convergence to the maximum-likelihood alignment as a separate question. We target the ordinary posterior of the marked alignment. Here an edge may have any fixed positive length, and the star has a single internal vertex of arbitrary degree.
+
+Use the finite alphabet $\Sigma$, frequencies $\pi(a)>0$, the reversible substitution matrices $P_t$, and the TKF91 rates $0<\lambda<\mu$. Let $\rho=\lambda/\mu$ and let the root-word law be
+\[
+ p_0(x)=(1-\rho)\rho^{|x|}\prod_{j=1}^{|x|}\pi(x_j).
+\]
+Each observed leaf word $y_i$ is reached along a branch of length $t_i>0$. Conditional on $x$, the branches evolve independently. On a branch write
+\[
+ \theta=\lambda\beta(t),\quad
+ \delta=\mu\beta(t),\quad
+ \sigma=e^{-\mu t},\quad \kappa=1-\sigma-\delta,\quad
+ \beta(t)=\frac{1-e^{(\lambda-\mu)t}}{\mu-\lambda e^{(\lambda-\mu)t}}.
+\]
+Miklós's equations (3)--(7) give a representation by successive families of links. The immortal link outputs a geometric number $b\geq0$ of newborn letters, with probability $(1-\theta)\theta^b$. Each of the $|x|$ mortal families independently is empty with probability $\delta$, starts with a survivor and then $b\geq0$ newborns with probability $\sigma(1-\theta)\theta^b$, or starts with a newborn and then $b\geq0$ more newborns with probability $\kappa(1-\theta)\theta^b$. Survivors emit according to $P_t(x_j,\cdot)$ and newborns emit independently from $\pi$. A branch trace records the category and length of each family, including extinct families and the initial immortal family.
+
+Write $T_i(y_i,h_i\mid x)$ for the probability of such a trace and its output on branch $i$, and $\ell_i(x)=\sum_{h_i}T_i(y_i,h_i\mid x)$. The joint posterior on the ancestor $x$ and all $h_i$, at fixed $y=(y_1,\ldots,y_k)$, is proportional to
+\begin{equation}\label{joint}
+ p_0(x)\prod_{i=1}^k T_i(y_i,h_i\mid x).
+\end{equation}
+The words have positive evidence. In fact each $\ell_i(x)>0$ because all mortal families may be empty and the immortal link alone can generate the observed word.
+
+\begin{lemma}[Projection]\label{projection}
+Synchronizing the branch traces at the ancestor gives the joint law of the observations and the marked multiple-HMM path of Miklós's star after hiding ancestral letters and invisible families. The construction also returns the richer alignment with visible family boundaries retained.
+\end{lemma}
+\begin{proof}
+In a common family, first collect the surviving parental letters into a survivor column if any survive. For the newborn runs, emit the first newborn on every branch that has one, then the second newborn wherever one exists, continuing in this way through the longest run. Apply this rule to the immortal family and to each mortal family in ancestral order. It gives the ordering and marks in Fig.~1 of \cite{miklos}. A family with no output gives no column.
+
+Conditioning on the length and letters of $x$, the products of
+the branch family weights give the aligned family law of
+equations (3)--(10) and Fig.~1 in \cite{miklos}. Summing an ancestral
+letter replaces the survival emission factors by their
+equilibrium-weighted sum. Each invisible mortal family contributes
+$\rho\prod_i\delta_i$, so summing over the consecutive invisible
+families gives the geometric factor in equation (14). It applies
+before each new mortal family and at the end.
+
+For a visible family whose survivor column has leaf set $G$, let
+$H$ be the leaf set of its first newborn column. The same-family
+multiplier, apart from the newborn emissions, is
+\[
+ \prod_{i\in H\cap G}\theta_i\,
+ \prod_{i\in H\setminus G}\frac{\kappa_i(1-\theta_i)}{\delta_i}.
+\]
+A survivor branch extends its geometric run. A branch outside
+$G$ changes from an empty family to one with a first newborn.
+Later newborn sets are subsets of the preceding newborn set
+and use $\theta_i$ on each continuing branch. A newborn column
+can separately begin a mortal family with no survivors. The
+immortal family supplies the initial newborn run.
+
+In the printed equation (15), the two survivor summands
+correspond to a survivor and a newborn summand in the
+family model. In equation (17), the second product following
+a survivor has index $H\cap G$ in print. The first-newborn
+case uses $H\setminus G$, as the branch-family ratio above
+shows. The state-path law sums the new-family and continuation
+weights whenever they give the same marked path. This is the
+pushforward of the branch histories under the marking map.
+Conditioning on the observed words gives the stated posterior.
+\end{proof}
+
+\section{Separate branch recursions}
+
+For a branch with fixed $x$ of length $l$ and $y$ of length $n$, let $F_j(q)$ be the probability of emitting the remaining suffix of $y$ given that $q$ letters have been emitted and the next family is mortal family $j$. Let $G_j(q)$ be the probability of the suffix when a geometric newborn run precedes the same next family. With one-based letter indices and $j=1,\ldots,l$, the recursions are
+\begin{align}
+ F_{l+1}(q)&=\mathbf 1_{\{q=n\}},\\
+ G_j(q)&=(1-\theta)F_j(q)+\theta\pi(y_{q+1})G_j(q+1), \qquad 1\leq j\leq l+1,\\
+ F_j(q)&=\delta F_{j+1}(q) + \sigma P_t(x_j,y_{q+1})G_{j+1}(q+1)
+              +\kappa\pi(y_{q+1})G_{j+1}(q+1).
+\end{align}
+Terms that emit $y_{q+1}$ vanish at $q=n$. The likelihood $\ell(x)$ is $G_1(0)$.
+
+\begin{lemma}[Branch traceback]\label{branch}
+The recursion computes the exact branch likelihood in $O((l+1)(n+1))$ arithmetic operations. Starting from $G_1(0)>0$ and choosing each term proportional to its contribution produces the conditional trace distribution. Traceback takes $O(l+n+1)$ operations after storing the tables.
+\end{lemma}
+\begin{proof}
+The three terms in $F_j$ distinguish an empty, surviving, and newborn-only family. By the length probabilities above, the latter two are followed by a geometric newborn run. $G_j$ either stops with probability $1-\theta$ or emits another newborn with probability $\theta$. These cases partition the compatible histories, including when either word is empty. Fill in descending $j$ and $q$. In traceback, factors from the suffix probabilities telescope after each move. The choices therefore have joint probability equal to the chosen trace weight divided by $G_1(0)$. Each traceback move advances a family, emits a symbol, or ends a run. There are at most $l+1$ runs.
+\end{proof}
+
+\section{One-leaf independence proposals}
+
+Assume $k\geq1$ and choose a pivot branch $p$. Under detailed balance for TKF91 word transitions \cite[eqs.~(8)--(10)]{miklos}, the ancestor distribution conditional on just $y_p$ is
+\[
+ q_p(x)=\frac{p_0(x)\ell_p(x)}{p_0(y_p)}=P_{t_p}(x\mid y_p).
+\]
+One sample from $q_p$ can be produced by running the branch family simulator above from $y_p$, using its letters as the initial word. This simulation has expected time linear in $|y_p|+1$ for fixed branch parameters. In particular, an immortal link produces $\theta_p/(1-\theta_p)$ letters in expectation, and a mortal family produces $(1-\delta_p)/(1-\theta_p)$ on average.
+
+Define $w_p(x)=\prod_{i\ne p}\ell_i(x)$ and $Z_p=\sum_xq_p(x)w_p(x)=\Pr(y_{-p}\mid y_p)>0$. Use the following iteration at ancestor $x$.
+
+\begin{enumerate}
+\item Propose a fresh $z\sim q_p$ by branch simulation.
+\item Accept $z$ as the next ancestor with probability $\min(1,w_p(z)/w_p(x))$. Keep $x$ otherwise.
+\item Given the selected ancestor, resample independently on all branches by Lemma~\ref{branch} and project to the marked path of Lemma~\ref{projection}.
+\end{enumerate}
+
+\begin{theorem}[Posterior and convergence]\label{sampler}
+On the native $k$-leaf star, this algorithm gives a reversible chain on the augmented state of \eqref{joint}. Its stationary output is the exact marked multiple-HMM posterior. From any starting ancestor, after $s\geq1$ iterations the total variation distance of its augmented or projected law from the respective target is at most $(1-Z_p)^s$.
+
+Let $L=\max(|x|,|z|)$ in an iteration, where $x$ is current and $z$ is proposed. The deterministic scoring and traceback work is $O((L+1)\sum_i(|y_i|+1))$ arithmetic operations. Generation of the proposal costs expected $O(|y_p|+1)$ additional operations for fixed branch parameters. The bound on iteration count depends on the observations through $Z_p$.
+\end{theorem}
+
+\begin{proof}
+By \eqref{joint}, the ancestor posterior is $f(x)=q_p(x)w_p(x)/Z_p$. The off-diagonal detailed-balance flow for the ancestor kernel $K$ is
+\[
+ f(x)K(x,z)=\frac{q_p(x)q_p(z)}{Z_p}\min\{w_p(x),w_p(z)\}.
+\]
+It is symmetric. The full chain subsequently draws traces from their exact conditional distribution, which is a product over branches. Multiplying the preceding flow by the trace conditional probabilities at both endpoints proves augmented detailed balance.
+
+The proposal acceptance probability is at least $w_p(z)$, since each likelihood is at most one and $0<w_p(x)\leq1$. Hence for all $x,z$,
+\[
+ K(x,z)\ \geq\ q_p(z)w_p(z)\ =\ Z_pf(z).
+\]
+For $Z_p<1$ this writes $K$ as the sum of a refresh of weight $Z_p$ from $f$ and a residual kernel of weight $1-Z_p$ that also preserves $f$. The probability of no refresh for $s$ steps is $(1-Z_p)^s$. For $Z_p=1$, every step is a refresh. Drawing the traces and projecting cannot increase total variation. The arithmetic bound follows by summing the separate branch grid sizes for evaluating $w_p$ and computing the conditional traces. Build the marked columns sparsely by appending each newborn leaf index to a list for its ordinal within the family. Each index is appended once. Survivors are collected during the same pass, so this costs $O(k(L+1)+\sum_i |y_i|)$.
+\end{proof}
+
+The guaranteed constant $Z_p$ may be very small. Among single leaves it is maximized by the one with smallest $p_0(y_p)$, since $Z_p=\Pr(y)/p_0(y_p)$. This comparison ranks the minorization bounds. Realized autocorrelation and rapid optimization of the posterior mode remain separate questions.
+
+\section{Prior work}
+
+Holmes and Bruno \cite[eq.~(4) and sections 2.2--3]{holmes} factor the multiple-HMM likelihood into branch factors and construct the Handel sampler on fixed binary guide trees. Jensen and Hein \cite[sections 2--3, eqs.~(11)--(17)]{jensen} use an exact joint Gibbs move on a three-neighbor star. Their construction evaluates a joint three-dimensional table. Lunter et al.\ \cite[Theorem 1]{lunterexact} compute the leaf evidence on arbitrary trees with a dynamic program exponential in the number of leaves. Lunter et al.\ \cite[Sampling alignments, eqs.~(2)--(3)]{lunter} instead use indel peeling and corrected stochastic progressive window proposals to sample leaf homology structures, summing over internal histories and adjusting for different displays of a homology. The present chain retains root and branch histories during a move and provides exactly the marked star output, including newborn columns if desired. Its cost statement concerns one iteration. It gives no bound on a practical effective sample size for arbitrary data.
+
+\begin{thebibliography}{9}
+\bibitem{miklos} I.~Miklós. An Improved Algorithm for Statistical Alignment of Sequences Related by a Star Tree. \emph{Bulletin of Mathematical Biology} 64(4), 771--779, 2002. \href{https://doi.org/10.1006/bulm.2002.0300}{doi:10.1006/bulm.2002.0300}.
+\bibitem{holmes} I.~Holmes and W.~J.\ Bruno. Evolutionary HMMs: a Bayesian approach to multiple alignment. \emph{Bioinformatics} 17(9), 803--820, 2001. \href{https://doi.org/10.1093/bioinformatics/17.9.803}{doi:10.1093/bioinformatics/17.9.803}.
+\bibitem{jensen} J.~L.\ Jensen and J.~Hein. Gibbs sampler for statistical multiple alignment. \emph{Statistica Sinica} 15(4), 889--907, 2005. \href{https://www3.stat.sinica.edu.tw/statistica/oldpdf/A15n43.pdf}{journal PDF}.
+\bibitem{lunterexact} G.~A.\ Lunter, I.~Miklós, Y.~S.\ Song, and J.~Hein. An efficient algorithm for statistical multiple alignment on arbitrary phylogenetic trees. \emph{Journal of Computational Biology} 10(6), 869--889, 2003. \href{https://doi.org/10.1089/106652703322756122}{doi:10.1089/106652703322756122}.
+\bibitem{lunter} G.~Lunter, I.~Miklós, A.~Drummond, J.~L.\ Jensen, and J.~Hein. Bayesian coestimation of phylogeny and sequence alignment. \emph{BMC Bioinformatics} 6, 83, 2005. \href{https://doi.org/10.1186/1471-2105-6-83}{doi:10.1186/1471-2105-6-83}.
+\end{thebibliography}
+\end{document}
