@@ -1,0 +1,9 @@
+import QuartetCompletion.Solution
+
+#print axioms QuartetCompletion.copy_colors_balanced
+#print axioms QuartetCompletion.scaffold_colors_balanced
+#print axioms QuartetCompletion.largest_sector_count
+#print axioms QuartetCompletion.affected_copy_count
+#print axioms QuartetCompletion.representative_average
+#print axioms QuartetCompletion.exact_budget_threshold
+#print axioms QuartetCompletion.quadratic_taxa_quintic_budget
