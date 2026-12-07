@@ -1,0 +1,209 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\rf}{D}
+\newcommand{\sg}{\{\pm1\}}
+\title{The complexity of capped Robinson--Foulds consensus on independent splits}
+\author{Formal Phylogenetics project}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Huggins et al.\ proposed capping Robinson--Foulds distance to smooth
+posterior modes. Exact optimization of this loss is NP-complete in its
+decision form when the cap is part of the input. This holds for uniform
+profiles of fully resolved trees, even when the incompatibility graph of
+all observed splits is a matching with isolated vertices. The optimum is
+unchanged when unresolved decisions are admitted. On the hard family the
+gain over the cap is exactly the infinity-to-one norm of a sign matrix.
+This gives an exact algorithm exponential only in the smaller of two
+dimensions and returns an optimal binary decision.
+\end{abstract}
+
+\section{Question and scope}
+Huggins, Li, Haws, Friedrich, Liu and Yoshida \cite[p.~538, Discussion]{huggins}
+suggest replacing RF distance by the smaller of that distance and a
+positive ceiling. With nonuniform priors their mode interpretation refers
+to the posterior mode. Write $\Sigma(T)$ for the nontrivial splits of an
+unrooted leaf-labelled phylogenetic tree without degree-two vertices.
+Use raw RF distance $\rf(T,U)=|\Sigma(T)\mathbin{\triangle}\Sigma(U)|$.
+Halving both distance and cap divides the objective by two. For a list
+of $s$ observed trees, duplicates retain multiplicity, and total loss is
+$L_C(T)=\sum_{i=1}^s\min(C,\rf(T,T_i))$.
+Its division by $s$ is the uniform empirical Bayes risk. Equivalently
+one maximizes $\sum_i(C-\rf(T,T_i))_+$.
+At positive caps below the smallest nonzero decision-to-input distance
+the minimizers are posterior modes if every input is admissible. Once
+the cap covers all distances from admissible decisions to positive-weight
+observations, the minimizers are ordinary RF medians.
+
+The companion estimator manuscript \cite{prior} characterizes all optima
+when decisions may be unresolved and gives a polynomial-time algorithm
+for each fixed cap (with cap-dependent exponent). McMorris and Steel
+\cite[Lemma~2 and main theorem]{median} showed ordinary RF median
+hardness when the decision must be binary. With unresolved decisions,
+ordinary RF admits the efficient majority-split rule
+\cite{median}. Our reduction operates at an intermediate cap and applies
+to both decision domains. The source task is the theoretical local
+estimator. Predictive improvement on real data and the choice of a
+cap from data are different statistical questions.
+
+\section{A cube of binary trees}
+Let $d\ge1$. Take the $3d+2$ taxa $\infty,s$ and
+$a_j,b_j,c_j$ for $1\le j\le d$. Represent every nontrivial split by
+its side away from $\infty$. Such sides are compatible when they are
+nested or disjoint. Compatible sets of proper ingroup subsets of size
+at least two describe precisely the trees \cite[Sec.~1--2]{median}:
+the inclusion tree of the sets, singletons and full ingroup realizes
+them after attaching the outgroup. A binary tree has $3d-1$ nontrivial
+splits.
+
+Put $Q_j=\{a_j,b_j,c_j\}$ and retain the common backbone $B$ consisting
+of all $Q_j$ and the $d-1$ prefixes $\{s\}\cup Q_1\cup\cdots\cup Q_k$,
+$1\le k<d$. Choose one cherry at each position, $P_j=\{a_j,b_j\}$ or
+$N_j=\{a_j,c_j\}$. For $x\in\sg^d$, let $T(x)$ contain $B$ and the
+cherry indicated by each sign. These $2^d$ trees all have the same
+unlabelled shape. Their union of splits has exactly $d$ conflicting
+pairs $(P_j,N_j)$, and all other pairs are compatible.
+In particular, $T(x)$ is binary by the split count and
+$\rf(T(x),T(a))=2|\{j:x_j\ne a_j\}|=d-a^\top x$.
+The two antipodes are at distance $2d$.
+
+\begin{lemma}[Rounding arbitrary decisions]\label{lem:round}
+Let the observations be any weighted list of cube trees $T(a)$, with
+nonnegative weights. At every positive cap there exists a binary optimum
+in the cube for the problem over all phylogenetic trees on these taxa.
+\end{lemma}
+\begin{proof}
+Start with any tree, retain its observed-type cherries $P_j,N_j$, discard
+its other non-backbone splits and insert the entire common backbone.
+This can only decrease every raw distance since every observation
+contains the backbone and contains no discarded split. The resulting
+family is compatible. Encode a missing cherry by $y_j=0$ and either
+selected cherry by $y_j=\pm1$. Its distance to $T(a)$ is exactly
+$d-a^\top y$: a missing cherry costs one. Conditional on a missing
+coordinate, replacing it by either sign with equal probabilities
+preserves each expected raw distance. Capping is concave, hence one
+of these replacements has weighted total capped loss at most that
+before replacement. Repeat until every cherry is resolved.
+\end{proof}
+
+\section{Exact norm and complexity}
+Let $A$ be an $m$-by-$d$ sign matrix, with $m,d\ge1$. For every row
+$a_i$ observe $T(a_i)$ and $T(-a_i)$, with equal weight for all $2m$
+entries. The cap $C=d$ is half the support diameter.
+\begin{theorem}\label{th:norm}
+For either the binary or the unrestricted decision problem,
+\[
+\min_T L_d(T)=2md-\max_{x\in\sg^d}\sum_{i=1}^m |a_i^\top x|
+=2md-\max_{u\in\sg^m,x\in\sg^d} u^\top A x.
+\]
+A maximizer $x$ gives an optimal $T(x)$. Every cube decision has
+ordinary uncapped loss $2md$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:round} permits restricting to the cube. On a row pair
+the two raw distances are $d\pm a_i^\top x$. Their sum is $2d$ and
+their capped sum is $2d-|a_i^\top x|$. Sum over rows. The sign of
+each dot product maximizes its term independently over $u_i$.
+\end{proof}
+
+\begin{corollary}\label{cor:hard}
+Given a list of binary unrooted trees on the same taxa, positive
+integer raw cap and integer threshold, deciding whether a tree has
+total capped RF loss at most the threshold is NP-complete, with binary
+or unrestricted output. Hardness holds for uniform lists, with the
+incompatibility graph of the observed splits a matching plus isolates
+and the cap exactly half the support diameter.
+\end{corollary}
+\begin{proof}
+Gillis and Vavasis \cite[Theorem~1, decision problem P1]{gillis}
+prove NP-hardness of deciding whether a given \emph{sign} matrix has
+$\max u^\top A x\ge h$. Their rows and columns are unconstrained
+positive dimensions and entries are exactly $\pm1$. Encode the row
+pairs above. By Theorem~\ref{th:norm} the answer is yes precisely for
+loss threshold $2md-h$. Building $2m$ trees takes polynomial time,
+under standard explicit graph or split encodings. A candidate
+tree has polynomial size and direct split comparisons verify its score.
+The trees are allowed to repeat, as observations in a finite posterior
+sample can.
+\end{proof}
+
+\begin{corollary}\label{cor:algo}
+For the paired profile specified by $A$, an optimal binary tree and the
+minimum risk can be found in $O(md\,2^{\min(m,d)})$ arithmetic
+operations, allowing unresolved decisions as well.
+\end{corollary}
+\begin{proof}
+If $d\le m$, enumerate $x$, taking the absolute row sums of $Ax$.
+Otherwise enumerate $u$, choosing for each $j$ a sign of
+$(A^\top u)_j$ (arbitrary at zero). Retain a maximizing pair.
+\end{proof}
+
+\section{Binary output for arbitrary input profiles}
+For arbitrary observations, including polytomies, let $U=\bigcup_i\Sigma(T_i)$.
+Join two incompatible splits in $U$ by an edge. A vertex cover $H$ meets
+every such edge, so its complement is an independent set.
+
+\begin{theorem}\label{th:cover}
+For any cap $C>0$, finite nonnegatively weighted profile on common taxa,
+and vertex cover $H$ of its incompatibility graph, an optimal binary
+decision can be constructed in time $2^{|H|}p(N)$ for a fixed polynomial $p$,
+where $N$ is the input encoding length for rational weights and cap. If a cover of size $k$ exists, one of
+size at most $2k$ can be constructed by scanning the graph once built.
+\end{theorem}
+\begin{proof}
+For binary $T$, $|\Sigma(T)|=n-3$ is fixed, so its distances equal
+$n-3+|\Sigma(T_i)|-2|\Sigma(T)\cap\Sigma(T_i)|$. Every compatible
+observed split set can be extended to a maximal one in $U$, then to a
+binary tree by resolving remaining multifurcations. Starting with
+$\Sigma(T)\cap U$, extension thus weakly decreases every distance, even
+after clipping. For a maximal compatible $M\subseteq U$, every binary
+completion realizes precisely $M$ among the observed splits. Its exact
+score follows from the distance formula. Enumerate independent subsets
+$J$ of $H$ and take $J$ together with all outside vertices compatible
+with every member of $J$. This yields every maximal $M$ by choosing
+$J=M\cap H$. Discard nonmaximal candidates and return a binary refinement
+of a least-risk candidate. Each test, refinement and score evaluation
+is polynomial using the anchored cluster representation. Endpoints of
+a maximal matching give the stated cover since every cover must meet
+each matched edge.
+\end{proof}
+
+The cap grows with dimension in the reduction. The proof leaves open a
+fixed-parameter algorithm in the cap for general data. The norm identity
+concerns uniform antipodal pairs at their midpoint cap. Lemma~\ref{lem:round}
+also applies to nonuniform and unpaired cube observations. The companion
+solver takes a sign matrix and outputs an optimal split set for the paired
+case. A second solver implements Theorem~\ref{th:cover} for binary output on common-taxon profiles with nonnegative rational weights of positive total mass and a positive rational cap.
+
+\paragraph{Lean scope.}
+The Lean model uses finite anchored split systems. It proves binary
+feasibility of the cube corners, the literal RF distances, rounding from
+arbitrary compatible hierarchies, paired scores and the exact reduction
+for both output domains. For vertex-cover enumeration it proves the
+description of maximal observed families and the loss comparison for
+binary trees. The optimum statement takes binary completion of a
+hierarchy as a hypothesis. The inclusion-tree representation, binary
+completion, external matrix hardness and computational complexity
+arguments are manuscript results and cited dependencies.
+\begin{thebibliography}{9}
+\bibitem{huggins} P.~M. Huggins et al., Bayes estimators for phylogenetic
+reconstruction, \emph{Syst.\ Biol.} 60 (2011), 528--540.
+\href{https://doi.org/10.1093/sysbio/syr021}{doi:10.1093/sysbio/syr021}.
+\bibitem{prior} Formal Phylogenetics project, Exact local RF Bayes
+estimators, research draft, PR~111, revision
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/111}{1e6957a9}.
+\bibitem{median} F.~R. McMorris and M.~A. Steel, The complexity of the
+median procedure for binary trees, in \emph{New Approaches in Classification and Data Analysis}, Springer
+(1994), 136--140. \href{https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/complex-median.pdf}{Authors' manuscript}.
+\bibitem{gillis} N.~Gillis and S.~A. Vavasis, On the complexity of
+robust PCA and $\ell_1$-norm low-rank matrix approximation,
+\emph{Math.\ Oper.\ Res.} 43 (2018), 1072--1084.
+\href{https://doi.org/10.1287/moor.2017.0895}{doi:10.1287/moor.2017.0895}.
+\end{thebibliography}
+\end{document}
