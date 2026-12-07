@@ -1,6 +1,6 @@
 module
 public import Mathlib
-public section
+@[expose] public section
 -- BEGIN SHARED DEFINITIONS
 namespace TripletGuarantees
 open Finset
@@ -57,8 +57,9 @@ def profile (n : ℕ) : Finset Triple :=
 def displayed (N : Network) (t : Triple) : Prop :=
   ∃ S : Finset (ℕ × ℕ), S ⊆ N.arcs.toFinset ∧
     (∀ v ∈ N.V, v ≠ N.root → (S.filter (fun e => e.2 = v)).card = 1) ∧
-    ∃ v ∈ N.V, let reach := Relation.ReflTransGen (fun a b => (a,b) ∈ S)
-                reach v (N.leaf t.1) ∧ reach v (N.leaf t.2.1) ∧ ¬reach v (N.leaf t.2.2)
+    ∃ v ∈ N.V,
+      let reach := Relation.ReflTransGen (fun a b => (a,b) ∈ S)
+      reach v (N.leaf t.1) ∧ reach v (N.leaf t.2.1) ∧ ¬reach v (N.leaf t.2.2)
 
 noncomputable def score (N : Network) (T : Finset Triple) := (T.filter (displayed N)).card
 
