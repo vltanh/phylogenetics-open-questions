@@ -1,0 +1,115 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{example}{Example}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\mathbb{P}}
+\title{Sharp reliability bounds for an alignment column from its pair probabilities}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+ProbCons estimates the expected fraction of correct residue pairs in a reported column. We ask how often the entire column, or at least a specified fraction of its pairs, is correct under a law with the supplied marginal probabilities. A finite linear program over partitions gives the sharp interval and detects whether the marginals admit any common alignment law. For the lower all-correct probability, it suffices to maximize the mass of two-block cuts. When all pair probabilities agree, a polynomial dynamic program for attainable pair counts gives explicit sharp bounds for every threshold. The inputs need only report probabilities for pairs present in the column.
+\end{abstract}
+
+\section{Question and input}
+In \textit{Estimating column reliability}, p.~339, Do et al.~\cite{probcons} define a column score as the expected fraction of its residue pairs that co-occur in a correct alignment. They estimate the expectation by averaging Step~1 pairwise posterior probabilities, and ask what other reliability measures can be based on those probabilities. Fix the input sequences and one reported column. Let $V=\{1,\ldots,n\}$ index its nongap residue positions, with $n\ge1$ and at most one position in each sequence. All probabilities below are conditional on the fixed input, and all alignment columns are ordered, with residues appearing in their sequence order. Define $p_{ij}$ for $i<j$ as the supplied probability that those two selected positions are in the same true column. A true alignment can put additional residues from other rows alongside some of the selected ones. Our events concern only $V$, so they make no assertion about residue inclusion or gap placements in the other rows.
+
+Put $m=\binom n2$. Restricting an alignment to the selected residues yields a partition $P$ of $V$. Let $c_{ij}(P)=1$ when $i,j$ belong to the same block and $0$ otherwise. The number of correct pairs is
+\[
+ X(P)=\sum_{i<j}c_{ij}(P)=\sum_{B\in P}\binom{|B|}{2}.
+\]
+When $n\ge2$ ProbCons's score, under a single joint alignment law with these marginals, is $\E[X]/m=m^{-1}\sum_{i<j}p_{ij}$. A threshold score is $\Prb(X\ge t)$ for integer $t$, so a target fraction $\rho$ uses $t=\lceil\rho m\rceil$. An all-correct score is the mass on the partition with one block (for $n=1$, it is $1$). For any $n\ge1$, thresholds $t\le0$ have score $1$ and $t>m$ have score $0$. We use no pair fraction when $m=0$.
+
+\section{Sharp bounds using only the reported marginals}
+\begin{theorem}[Feasible laws and optimal bounds]\label{thm:lp}
+Let $\mathcal P(V)$ be the set of partitions of $V$. The supplied probabilities $p$ are the in-column marginals of some distribution on true alignments if and only if
+\begin{equation}\label{eq:lp}
+ q_P\ge0,\qquad\sum_{P\in\mathcal P(V)}q_P=1,\qquad
+ \sum_{P\in\mathcal P(V)}q_Pc_{ij}(P)=p_{ij}\quad(i<j)
+\end{equation}
+is feasible. For any fixed payoff $f(P)$, the minimum and maximum of $\sum_P q_P f(P)$ over \eqref{eq:lp} are sharp bounds on its expectation among all such distributions. Every value in the interval is attained. When feasible, each endpoint has a witness supported on at most $m+1$ partitions.
+\end{theorem}
+\begin{proof}
+Each alignment distribution pushes forward to its partition law. Conversely, any partition has an alignment realizing it. Emit the prefix in each selected row up to its selected position, excluding that position, using singleton columns. Then emit the blocks of the partition in any order, one column per block. Finish with the suffixes, again in singleton columns. Each selected row occurs in only one block, so the construction respects sequence order. Rows without a selected residue can be emitted separately in singleton columns. Applying this construction to every atom lifts any feasible $q$. The feasible region is a closed subset of the probability simplex and linear interpolation fills the interval between its attained extrema. For the support claim, choose an optimum with minimal support. If the constraint columns of its positive atoms are dependent, there is a nonzero vector supported there that leaves all constraints unchanged. Its objective derivative must vanish, since small perturbations of either sign are feasible. Following one direction to the first zero coefficient gives an optimum of smaller support. Thus its columns are independent in a matrix with $m+1$ rows.
+\end{proof}
+
+The feasible mean vectors form the clique-partitioning polytope studied by Gr\"otschel and Wakabayashi~\cite[\S4]{groetschel}. To compute a threshold score interval, enumerate partitions (for example, insert each next index into an existing block or a new block), build the $m+1$ equations, and optimize with payoff $f(P)=\mathbf 1\{X(P)\ge t\}$. As another example, the same program bounds the probability that some coherent block contains at least $s$ of the selected residues by taking $f(P)=\mathbf 1\{\max_{B\in P}|B|\ge s\}$. In general the partition count is a Bell number. No biological prior or pair marginals outside the selected column enter these bounds.
+
+\begin{example}[Separate pair probabilities and coherence]
+Take four single-letter rows with one hub $h$ and three other rows. Let $p_{hj}=1/2$ and $p_{ij}=0$ for pairs of other rows. Each triangle obeys $p_{ij}+p_{jk}-p_{ik}\le1$ in all three orientations. Yet the other rows are in distinct true blocks almost surely, so the hub has at most one partner, contradicting its expected $3/2$ partners. Thus even checking all triangles is insufficient. If \eqref{eq:lp} fails, these particular input probabilities admit no interval with the stated probabilistic interpretation.
+\end{example}
+\begin{example}[The smallest pair probability can overstate all-correct support]\label{ex:hub}
+For four rows let a partition put the hub and two uniformly chosen others together, leaving the fourth row out. Its hub-pair probabilities are $2/3$ and its other pair probabilities $1/3$. The partition statistic
+\[
+ W(P)=\sum_{j\ne h}c_{hj}(P)-\sum_{i<j:\, i,j\ne h}c_{ij}(P)
+\]
+is at most $1$. Indeed, if the hub has $s$ partners then $W\le s-\binom s2\le1$ for $0\le s\le3$. This is a special case of the 2-partition inequality~\cite[\S4]{groetschel}. The given marginals force $\E[W]=1$, and the one-block partition has $W=0$. Therefore every compatible law assigns probability zero to all-correct even though all the individual probabilities are positive.
+\end{example}
+
+\section{The lower all-correct endpoint needs only cuts}
+Let $n\ge2$ and $d_{ij}=1-p_{ij}$. For a nonempty proper subset $S\subset V$, write $\delta_S(i,j)=1$ if exactly one of $i,j$ belongs to $S$, and $0$ otherwise. Use one representative per pair $S,S^c$. For a coherent $p$ define
+\begin{equation}\label{eq:cut}
+ D(d)=\max\left\{\sum_S x_S:x_S\ge0,\quad
+                       \sum_S x_S\delta_S(i,j)=d_{ij}\ (i<j)\right\}.
+\end{equation}
+
+\begin{theorem}[Cut reduction]\label{thm:cut}
+For coherent $p$ the minimum all-correct probability is $\max(0,1-D(d))$. The program in \eqref{eq:cut} is feasible and attained, uses $2^{n-1}-1$ variables, and yields the simpler bound
+\[
+ \Prb(X=m)\,\ge\,\max\!\left(0,\,1-\frac{\sum_{i<j}(1-p_{ij})}{n-1}\right)
+\]
+for every compatible law.
+\end{theorem}
+\begin{proof}
+A partition with $r\ge2$ blocks has separation vector
+$\mathbf 1-c(P)=\tfrac12\sum_{B\in P}\delta_B$. Each separated pair is counted once at each of its two blocks. Replacing the mass $q_P$ by $q_P/2$ on the cut of each block, adding coincident cuts, preserves expected separation. The replacement has mass $rq_P/2\ge q_P$. The one-block partition contributes zero. This proves feasibility and bounds each law's failure probability by $D(d)$ and by $1$. Each cut separates at least $n-1$ pairs, which bounds $\sum_S x_S$ by $\sum d_{ij}/(n-1)$ and ensures attainment.
+
+If $D(d)\le1$, the optimizing cut weights are probabilities on nontrivial two-block partitions, completed by the one-block partition with mass $1-D(d)$. If $D(d)>1$, start with any coherent partition law and discard its one-block atom. This nonnegative measure has separation vector $d$ and mass at most $1$. View the cut weights as another nonnegative measure on nontrivial partitions, also with separation vector $d$, but with mass $D(d)>1$. A convex combination has mass exactly $1$ while preserving $d$. It is a compatible law with zero all-correct mass.
+\end{proof}
+
+This reduction concerns one endpoint. A feasible cut representation whose mass is at most one can also certify coherence via completion, but to use the formula in general one must establish coherence, for example with \eqref{eq:lp}.
+
+\section{Equal pair probabilities}
+Assume $n\ge2$ and all $p_{ij}=p\in[0,1]$. Let $\mu=mp$ and $\mathcal X_n$ be the set of attainable counts $X(P)$. For $1\le t\le m$, let
+\[
+ a=\max\{x\in\mathcal X_n:x<t\},\qquad b=\min\{x\in\mathcal X_n:x\ge t\}.
+\]
+The endpoints $0,m$ of $\mathcal X_n$ give $0\le a<t\le b\le m$.
+
+\begin{theorem}[Sharp threshold bounds with a common pair probability]\label{thm:equal}
+The sharp interval for $\Prb(X\ge t)$ is
+\begin{equation}\label{eq:equal}
+ \left[\max\left(0,\frac{\mu-a}{m-a}\right),\quad
+       \min\left(1,\frac{\mu}{b}\right)\right].
+\end{equation}
+All attainable counts, and hence $a,b$, can be computed in $O(n^2m)$ Boolean operations. For the all-correct event the interval is $[\max(0,1-n(1-p)/2),\ p]$.
+\end{theorem}
+\begin{proof}
+Write $Q=\Prb(X\ge t)$. On failure, $X\le a$; on success, $b\le X\le m$. Thus $bQ\le\mu\le a(1-Q)+mQ$. To attain the lower endpoint if $\mu\le a$, mix counts $0,a$ to give mean $\mu$; otherwise mix $a,m$. To attain the upper endpoint if $\mu\ge b$, mix $b,m$; otherwise mix $0,b$. If the two indicated counts coincide, use the single count. These mixtures are always supported on actual counts. For each count used choose a witnessing partition and relabel it uniformly. Each pair then has marginal equal to the overall mean count divided by $m$, giving precisely $p$.
+
+For the computation, let $R(j,x)$ say that $j$ residues can realize count $x$. Set $R(0,0)$ true, $R(0,x)$ false for $x\ne0$, and set negative counts false. For $j\ge1$, choose one block of size $\ell$ to obtain
+\[
+ R(j,x)=\bigvee_{\ell=1}^{j} R\left(j-\ell,x-\binom{\ell}{2}\right).
+\]
+Induction on $j$ proves the recurrence. Filling $0\le x\le m$ for each $j\le n$ gives the time bound. For $t=m$ we have $b=m$. The best count below $m$ is $\binom{n-1}{2}$: merging any two blocks increases the count, so a maximizer with multiple blocks can have only two, and $\binom s2+\binom{n-s}{2}=m-s(n-s)$ is maximized at $s=1,n-1$. Substitution gives the all-correct interval.
+\end{proof}
+
+For example, with four selected residues the attainable counts are $0,1,2,3,6$. For $p=1/2$ and $t=4$, formula \eqref{eq:equal} gives $[0,1/2]$. The lower endpoint uses a relabelled block of size three and a singleton. The upper endpoint gives equal mass to the all-correct and all-singleton partitions. ProbCons's expected fraction is $1/2$ in both cases.
+
+\section{Relation to published reliability measures}
+ZORRO uses a normalized guide-tree-weighted average of pair-HMM posterior matches~\cite[pp.~7--8]{zorro}. Divvier uses pair-HMM information to split a column into clusters of supported homology~\cite{divvier}. Given an ensemble of complete alignments, a threshold or all-correct event for the selected residues can be evaluated in every sample and averaged. Penn et al.~\cite[p.~1761]{guidance} distinguish identical-column agreement from pair agreement across their guide-tree perturbation ensemble. Redelings and Suchard~\cite[p.~408, Eq.~(13)]{bali} use samples from a joint alignment posterior to measure pairwise unalignment and derive letter-level annotations. A fixed joint model can specify a point probability; our endpoints are sharp over all laws agreeing with the supplied in-column summaries alone. Coherence is a condition on the supplied marginals. The bounds quantify the choice of joint law for those inputs. Position identity is preserved throughout, including in sequences with repeated letters.
+
+\begin{thebibliography}{9}
+\bibitem{probcons} C.~B. Do, M.~S.~P. Mahabhashyam, M.~Brudno, and S.~Batzoglou. ProbCons: Probabilistic consistency-based multiple sequence alignment. \emph{Genome Research} 15(2), 330--340, 2005. \href{https://doi.org/10.1101/gr.2821705}{doi:10.1101/gr.2821705}.
+\bibitem{groetschel} M.~Gr\"otschel and Y.~Wakabayashi. Facets of the clique partitioning polytope. \emph{Mathematical Programming} 47, 367--387, 1990. \href{https://doi.org/10.1007/BF01580870}{doi:10.1007/BF01580870}.
+\bibitem{zorro} M.~Wu, S.~Chatterji, and J.~A. Eisen. Accounting for alignment uncertainty in phylogenomics. \emph{PLoS ONE} 7(1), e30288, 2012. \href{https://doi.org/10.1371/journal.pone.0030288}{doi:10.1371/journal.pone.0030288}.
+\bibitem{divvier} R.~H. Ali, M.~Bogusz, and S.~Whelan. Identifying clusters of high confidence homologies in multiple sequence alignments. \emph{Molecular Biology and Evolution} 36(10), 2340--2351, 2019. \href{https://doi.org/10.1093/molbev/msz142}{doi:10.1093/molbev/msz142}.
+\bibitem{guidance} O.~Penn, E.~Privman, G.~Landan, D.~Graur, and T.~Pupko. An alignment confidence score capturing robustness to guide tree uncertainty. \emph{Molecular Biology and Evolution} 27(8), 1759--1767, 2010. \href{https://doi.org/10.1093/molbev/msq066}{doi:10.1093/molbev/msq066}.
+\bibitem{bali} B.~D. Redelings and M.~A. Suchard. Joint Bayesian estimation of alignment and phylogeny. \emph{Systematic Biology} 54(3), 401--418, 2005. \href{https://doi.org/10.1080/10635150590947041}{doi:10.1080/10635150590947041}.
+\end{thebibliography}
+\end{document}
