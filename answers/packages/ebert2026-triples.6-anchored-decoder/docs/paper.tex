@@ -1,0 +1,369 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\title{What anchored triples determine in rooted level-one networks}
+\author{The-Anh Vu-Le}
+\date{4 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A strict least-common-ancestor comparison anchored at one leaf
+does not determine an unrestricted rooted level-one network.
+It does determine every separated shortcut-free level-one
+network, including the binary shortcut-free subclass, by a
+recursive decoder using only such comparisons. For arbitrary
+level-one networks it determines exactly the result of first
+separating hybrid vertices and then removing shortcuts and
+suppressing unary tree vertices. This gives a positive result
+for regular level-one networks, an exact equivalence criterion
+for the binary class, and cubic reconstruction of the
+shortcut-free binary representative.
+\end{abstract}
+
+\section{Question, conventions, and counterexample}
+
+Ebert, Lindeberg and Hellmuth \cite[Definition~1.2 and
+Section~7, p.~28]{ebert} ask whether rooted level-one
+networks are encoded by their anchored triples. Write
+\[
+ A(N)=\{(x,y,z): x,y,z\text{ distinct and }
+      \operatorname{lca}_N(x,y)\prec_N\operatorname{lca}_N(x,z)\},
+\]
+where both LCAs must be unique and $\prec_N$ means proper
+descendancy. The leaf set is supplied separately. Equality and
+incomparability both fail a strict comparison. Hellmuth,
+Lindeberg and Moulton \cite[Sections~3 and~7]{lca}
+give results for full LCA comparisons and for non-strict
+comparisons on three leaves. In their Fig.~7 the strict
+three-leaf data coincide for two regular networks, one of which
+has several hybrids in a single block. Their positive
+non-strict results for level-one classes do not directly
+decide the present strict encoding problem.
+
+A network here is a finite simple rooted directed acyclic
+graph with labelled leaves and no vertex of indegree at most one
+and outdegree exactly one. A hybrid vertex has indegree
+at least two. Level one means that each undirected biconnected
+component contains at most one hybrid. We allow a single
+labelled vertex, and levels count as at most one. A network is
+separated when all hybrids have outdegree one. A shortcut is an
+arc for which there is another directed path from its tail
+to its head. In a binary network every tree internal vertex
+has two children, hybrids have indegree two and outdegree one,
+and leaves have indegree one, with the singleton convention.
+All level-one networks have unique pairwise LCAs
+\cite[Proposition~7.3]{lca}.
+
+The answer for the unrestricted class is negative even with
+three leaves, binary degrees, and no 3-cycle. Take split $s$,
+attachment vertices $u,v$, and hybrid $h$, with arcs
+\[
+ s\to u,\quad s\to h,\quad u\to v,\quad v\to h,
+ \quad u\to a,\quad v\to b,\quad h\to c.
+\]
+In a second network exchange $b$ and $c$. The hybrid child
+differs, so these are nonisomorphic labelled binary level-one
+networks. Their LCAs for the pairs $ab,ac$ are both $u$ and for
+$bc$ the LCA is $v$. In both networks the anchored triple set is
+$\{(b,c,a),(c,b,a)\}$. This example measures the source's strict
+LCA comparison independently of topological rooted-triple display.
+
+\section{Blocks and the root}
+
+A nontrivial block means an undirected biconnected component
+with at least three vertices. A bridge is an edge in no such
+block. In any rooted DAG, two incoming arcs at a hybrid
+belong to the same block: choose root paths ending with those
+arcs and take their two internally disjoint suffixes after
+their last common vertex. Thus all incoming arcs at a hybrid
+are in one block. An undirected cycle must contain a hybrid
+since an acyclic orientation of a cycle cannot give every
+vertex indegree one within the cycle.
+
+In a separated level-one network, each nontrivial block $B$
+contains a unique hybrid $h_B$. Its deletion leaves a
+connected tree: biconnectivity gives connectedness, and a
+cycle in the remainder would contain another hybrid.
+The edges of this tree are directed away from a unique
+vertex $s_B$, since all its vertices have indegree at most
+one. The only possible arc in $B$ out of $h_B$ would enter
+$s_B$, by indegree at most one for every other vertex.
+Such an arc would form a directed cycle through a parent
+of $h_B$. Therefore $B$ consists of the out-tree and arcs
+from vertices of that tree into $h_B$.
+
+If there are no shortcuts, the parents of $h_B$ are exactly
+the terminal vertices of the out-tree. In one direction,
+any nonterminal parent has a terminal descendant and that
+terminal must have an arc into $h_B$, making the parent's
+arc a shortcut. In the other direction, a terminal without
+an arc to $h_B$ would have undirected degree one in the
+block. Every terminal parent has at least one off-block
+outgoing arc, since otherwise it would be an ordinary
+unary vertex. Each such arc leads to some leaf. We call the
+out-tree formed by removing $h_B$ the skeleton of $B$.
+
+The block and articulation decomposition ensures that each
+component outside a nontrivial block meets that block at
+only one vertex. Otherwise an outside path would link two
+block vertices and enlarge the biconnected block. Only
+$s_B$ can have an incoming connection from outside $B$,
+as the incoming arcs at every other block vertex are already
+accounted for. Descendant material off the block thus
+attaches at a unique vertex. At $h_B$ there is one outgoing
+bridge to a nonempty leaf set $H_B$. At an ordinary skeleton
+vertex $v\ne s_B$, denote by $X_v$ the possibly empty set of
+leaves reached through outgoing arcs outside $B$.
+These sets are disjoint and are disjoint from $H_B$.
+
+At the root $r$, define a sector for each bridge leaving $r$
+and each nontrivial block with $s_B=r$. A bridge sector is
+the entire leaf set reached through the bridge. A block
+sector is $H_B$ together with its sets $X_v$ for $v\ne r$.
+The sectors partition the leaves. A block sector further
+partitions into $H_B$ and the sets $R_1,\ldots,R_d$ lying
+in the $d$ branches out of $r$ in the skeleton. Each $R_i$
+is nonempty because every terminal vertex has a nonempty
+attachment. A nontrivial block has $d\ge2$, since otherwise
+removing $s_B$'s unique skeleton child would separate
+$s_B$ from the rest of the block.
+
+\begin{lemma}[Root pairs]
+In a separated shortcut-free level-one network with root $r$,
+a pair $x,y$ has LCA $r$ if and only if no third leaf $z$
+satisfies $(x,y,z)\in A(N)$ or $(y,x,z)\in A(N)$.
+\end{lemma}
+\begin{proof}
+Root pairs have no such witnesses. Any pair meeting two
+different root sectors has LCA $r$. Any pair within a bridge
+sector has a common ancestor below $r$ and has a witness
+in another sector. Such a sector exists because the root
+has at least two outgoing arcs. Within a block sector,
+a pair in different $R_i,R_j$ has LCA $r$. A pair in the
+same $R_i$ has a common ancestor in that skeleton branch
+and either endpoint sees root LCA with a leaf of another
+branch. If $x\in R_i,y\in H_B$, their LCA is the attachment
+vertex of $x$ in the skeleton. The anchor $x$ sees root LCA
+with any leaf in another $R_j$. Finally, if both leaves
+are in $H_B$, their LCA lies at or below the child of
+$h_B$ and a leaf in any $R_i$ gives a strictly higher LCA
+with either endpoint.
+\end{proof}
+
+\section{Decoder for separated shortcut-free networks}
+
+\begin{theorem}[Strict anchored-triple encoding]
+A separated shortcut-free rooted level-one network is
+uniquely determined, up to leaf-preserving isomorphism,
+by $A(N)$ and its leaf set. A deterministic reconstruction
+takes polynomial time.
+\end{theorem}
+\begin{proof}
+Given $A(N)$, construct the graph of pairs without
+witnesses, as in the lemma. Its complement has one
+connected component for each root sector. A bridge sector
+is a clique in this complement, since it contains no root
+pair. A block sector has all pairs within $H_B$ and
+within each $R_i$, all pairs from $H_B$ to any $R_i$, and
+no pairs between different $R_i$. It is connected because
+$H_B$ is nonempty, and is not a clique because $d\ge2$.
+Its vertices adjacent to every other vertex of the
+component are exactly $H_B$. Thus distinguish all sectors
+and identify each hybrid-descendant set $H_B$.
+
+For a bridge sector or for $H_B$, the subnetwork reached
+by the bridge has the anchored triple set restricted to
+its leaf set. This follows because the bridge's head is a
+common ancestor of every leaf below it, and no exterior
+common ancestor is below that head. Reconstruct these
+subnetworks by recursion.
+
+It remains to reconstruct a block skeleton and its
+attachments. Fix a leaf $h\in H_B$. For $x\notin H_B$
+in the block sector, let $a(x)$ denote its attachment
+vertex. Its LCA with $h$ is $a(x)$. For two such leaves,
+the data $(h,x,y)$ and $(h,y,x)$ compare $a(x),a(y)$.
+If one holds then the attachment vertices are different
+and comparable. If neither holds, their attachment
+vertices are either equal or incomparable. When
+incomparable, $\operatorname{lca}(x,y)$ is their
+skeleton LCA, strictly above both vertices, so both
+$(x,h,y)$ and $(y,h,x)$ hold. If equal, the common
+attachment vertex is an ancestor of both leaves and
+neither holds. This recovers the attachment partition and
+the order of the occupied vertices.
+
+Choose one representative leaf per attachment block.
+On these representatives the ordinary rooted triples
+are detected by the conjunction of the two anchored
+statements with the same close pair. The ordinary triples
+are exactly the triples of the following tree. Start
+from the skeleton, replace each terminal vertex by its
+representative leaf, and attach a representative leaf at
+each occupied nonterminal vertex. Distinct representatives
+have LCAs at the corresponding skeleton ancestors, also
+when one occupied vertex is an ancestor of another.
+An unoccupied nonterminal vertex has at least two skeleton
+children, since it has no off-block children and may
+not be unary. Every occupied nonterminal vertex has its
+attached representative plus a skeleton child. The
+constructed tree is therefore phylogenetic. Its ordinary
+triples determine it, for example by recursively grouping
+the pairs occurring as a close pair with some third leaf
+\cite{aho}. In this tree a representative is terminal
+in the original skeleton exactly when its occupied vertex
+has no strictly lower occupied vertex. All terminal
+vertices are occupied. Replace each terminal representative
+by an ordinary vertex, remove the representative leaves
+at nonterminal vertices, and add one hybrid child of all
+terminal vertices. Connect that hybrid by a bridge to the
+reconstructed $H_B$.
+
+For an attachment block $X_v$, remove the arcs from $v$
+into $B$ and take the subnetwork of the remaining
+descendants. It either branches at $v$, or has a sole
+outgoing bridge from $v$ to its first branching vertex or
+leaf. In either case its normalized rooted subnetwork,
+after suppressing $v$ in the second case, has the
+restricted anchored set on $X_v$. To decide which case to
+restore, take any two leaves $x,y\in X_v$. Their LCA is at
+or below $v$. The condition $(x,y,h)$ holds exactly when
+it is below $v$. The first case has some pair whose LCA
+is $v$: across bridge or block sectors such a pair exists,
+and in a single block sector it exists between two
+nonempty skeleton branches. The second case has no such
+pair. Thus one recursively decodes $X_v$, identifies its
+root with $v$ in the first case, and attaches its root by
+a bridge in the second. For a singleton attachment the
+second case applies.
+
+Every recursive call is on a proper leaf subset. Its
+children partition the leaves into at least two nonempty
+parts. The singleton base case is the labelled leaf.
+The construction specifies the entire root block
+decomposition, attached subnetworks, and all arcs.
+\end{proof}
+
+For $n=|X|$, computing the witness graph at one call is
+cubic in its leaf count. An ordinary marker tree can
+also be constructed in cubic time: at each recursive
+child retain each close pair's witness count by
+subtracting witnesses outside that child. A triple of
+two endpoints and one witness is subtracted at most
+once, when the witness first separates from the endpoints.
+The ordinary tree work across all root block sectors in
+one call is then cubic in the size of that call.
+There are at most $2n-1$ calls, giving an $O(n^4)$ bound
+for the separated decoder in the abstract set-lookup
+model. In the binary shortcut-free case, the root-pair
+graph is complete bipartite, with no isolated leaves for a
+tree fork and the isolated set $H_B$ for one root gall.
+Within each gall side all attachments are comparable
+via $h$. Hence sorting and grouping each side, or
+evaluating its pairwise ranks, directly recovers its
+ordered attachments. Retain each pair's witness count
+at recursive descendants by the same subtraction.
+Subtraction costs $O(n^3)$ overall and assigning root
+graphs and side ranks costs $O(n^2)$ per call.
+This gives a cubic binary decoder. The input relation
+itself can have cubic size.
+
+\section{Exactly what is lost}
+
+For an arbitrary rooted level-one network, first
+\emph{separate} every hybrid that does not have one child.
+Insert a new single child of the hybrid and move the
+hybrid's outgoing arcs to it. If the hybrid was a leaf,
+move the leaf label to its new child. Next, repeatedly
+delete shortcuts and suppress ordinary vertices of
+outdegree one, promoting the root's only child if needed,
+until neither operation applies. Denote a result by
+$N^{\mathrm{sep}}$.
+
+\begin{theorem}[Equivalence under reduction]
+For rooted level-one networks $N,N'$ on the same leaf
+set, $A(N)=A(N')$ if and only if
+$N^{\mathrm{sep}}\simeq N'^{\mathrm{sep}}$.
+The separated shortcut-free result is independent of
+reduction order up to isomorphism. For binary inputs the
+initial separating step is unnecessary and shortcut
+removal collapses each gall with a direct split-to-hybrid
+arc into an ordinary branching path.
+\end{theorem}
+\begin{proof}
+Separating an internal hybrid creates a bridge to its new
+child. If a pair's old LCA was the hybrid it moves to the
+new child. Every other pair LCA stays put. Indeed, if the
+new child is a common ancestor then the hybrid was a
+common ancestor and the pair LCA was at or below it. The
+replacement preserves all comparisons among pair LCAs.
+Separating a hybrid leaf preserves its old ancestral
+lineage and does not change the LCA of any pair of
+distinct leaf labels. These operations preserve level one,
+as the incoming and outgoing block incident edges are
+redistributed across a bridge and no reticulation count of
+an existing nontrivial block increases.
+
+Deleting a shortcut preserves vertex reachability.
+An ordinary vertex with a sole child is never the LCA of
+distinct leaves, and its suppression preserves the
+ancestor order on all other vertices. These operations
+maintain labelled leaves, separation, and level one.
+Edge deletion cannot create a block with more hybrids.
+Suppressing a degree-two vertex contracts one edge of its
+unique path, which cannot join two nontrivial blocks.
+If the root has just one child, that child cannot have
+a second parent, because every root path then passes through
+the child, so promotion is valid. The reductions decrease
+the sum of the numbers of vertices and arcs and terminate.
+Their output is separated and shortcut-free and has
+exactly the original anchored triples. The preceding
+encoding theorem proves equivalence and uniqueness
+of the result.
+
+In a binary block the skeleton consists of two paths
+from the split to two parents of the hybrid, or a single
+path when the split itself has an arc to the hybrid.
+Only in the latter case is a shortcut possible, and it is
+the direct split-to-hybrid arc. Its deletion makes the
+split unary and the hybrid degree $(1,1)$, and preserving
+the pendant subtrees gives the stated branching path.
+\end{proof}
+
+\begin{corollary}
+Regular level-one networks are also encoded by strict
+anchored triples.
+\end{corollary}
+\begin{proof}
+A regular network is the Hasse diagram of its descendant
+leaf-set clusters, with no two vertices carrying the same
+cluster. It has no shortcuts. A vertex with a unique child
+would carry the child's cluster, so each hybrid is a leaf
+or has at least two children. Separating these vertices
+creates exactly one new bridge below each hybrid and
+preserves absence of shortcuts. The separated network is
+encoded by the first theorem. Contracting the new edge
+below each hybrid recovers the original regular network.
+\end{proof}
+
+The executable checks compare the binary decoder with an exhaustive enumeration through five labelled leaves. The general decoder is also checked against arc-level LCA signatures on mixed nonbinary blocks and skeleton attachments. Lean verifies the root-sector universality test, the attachment equality criterion, and transport of strict anchored comparisons. The manuscript proves block decomposition, graph normalization, recursive reconstruction, and the encoding and complexity theorems.
+
+\begin{thebibliography}{9}
+\bibitem{ebert} P. A. Ebert, A. Lindeberg, and M. Hellmuth.
+Novel triple-based problems for the construction of
+phylogenetic networks via least common ancestors.
+\href{https://arxiv.org/abs/2606.24415}{arXiv:2606.24415}, 2026.
+\bibitem{lca} M. Hellmuth, A. Lindeberg, and V. Moulton.
+Encoding phylogenetic networks with least common ancestor
+constraints. \href{https://arxiv.org/abs/2606.16963}{arXiv:2606.16963}, 2026.
+\bibitem{aho} A. V. Aho, Y. Sagiv, T. G. Szymanski, and J. D. Ullman.
+Inferring a tree from lowest common ancestors with
+an application to the optimization of relational expressions.
+\emph{SIAM J. Comput.} 10 (1981), 405--421.
+\href{https://doi.org/10.1137/0210030}{doi:10.1137/0210030}.
+\end{thebibliography}
+\end{document}
