@@ -1,0 +1,253 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\Tv}{d_{\mathrm{TV}}}
+\title{A periodic-tree counterexample to uniform boundary noise}
+\author{Formal Phylogenetics project}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Janson and Mossel ask whether the noise in their subcritical reconstruction theorem
+can be chosen uniformly over trees of bounded degree. For one strictly positive
+five-state Potts channel, every fixed positive symmetric reset signal
+leaves root information at every finite antichain of a suitable subcritical tree.
+The trees use only one or two children per vertex and have a periodic degree
+sequence. A two-child variance gain at criticality compensates for the unary
+levels. An output garbling makes the variance target uniform within each level phase
+and permits induction over antichains of mixed depths.
+\end{abstract}
+
+\section{Boundary experiments and the uniform question}
+Let the root have the uniform distribution on five states. The same positive
+transition kernel is used on every edge,
+\[
+ M=\theta I+(1-\theta)\Pi,\qquad \theta=1/\sqrt 2,\qquad
+ \Pi_{ij}=1/5.
+\]
+Children are conditionally independent given their parent. On a finite antichain \(S\)
+meeting every infinite root-to-end path, observe each state through the same
+channel \(N_h=h I+(1-h)\Pi\), independently conditional on the states. Write
+\(P_i^{S,h}\) for the joint observation law conditional on root state \(i\).
+Janson and Mossel's \(k\)-step boundary corresponds to \(N_{\theta^k}\), and
+their reset boundary with uniform reset law corresponds to \(N_{1-\varepsilon}\)
+\cite[\S\S1.1, 3]{janson}. The second eigenvalue in modulus is \(\theta\), since
+\(M\) is the identity on constants and scalar multiplication by \(\theta\) on
+the mean-zero subspace. Their Theorem~3.3 gives nonreconstruction with
+sufficient boundary noise for every fixed tree with
+\(\operatorname{br}(T)\theta^2<1\). The last paragraph of \S1.2,
+p.~2635, asks for noise parameters independent of the tree.
+We use their definition over all antichains.
+
+\begin{theorem}[Failure of uniform subcritical noise]\label{thm:main}
+For every \(0<h\le 1\) there are an integer \(L\ge 1\) and a constant \(c_h>0\)
+with the following property. The rooted tree \(T_L\) has \(L\) consecutive
+binary levels and one unary level in each period, starting at the root with
+the binary levels. It satisfies
+\[
+ \operatorname{br}(T_L)\theta^2=2^{-1/(L+1)}<1,\qquad
+ \Tv(P_i^{S,h},P_j^{S,h})\ \ge c_h
+\]
+for every finite antichain \(S\) and every \(i\ne j\). Thus, with this fixed
+\(M\) and child bound \(K=2\), no finite \(k\) or reset probability
+\(\varepsilon<1\) suffices for every subcritical tree. This holds for each
+reset law \(\nu\) and for each erasure probability less than one.
+The bound on the undirected degree is three.
+\end{theorem}
+
+\section{Experiments and a critical gain}
+An experiment about a uniform state \(X\) is a finite output \(Y\) generated
+by a channel conditional on \(X\). Outcomes of zero marginal probability
+can be discarded. Define the centered posterior
+\(w_i(Y)=5\Pr(X=i\mid Y)-1\). For vectors on the five states use
+\(\av{u,v}=5^{-1}\sum_i u_iv_i\) and \(\|u\|^2=\av{u,u}\).
+We have \(\av{w,\mathbf 1}=0\), \(\mathbb E w=0\), and
+\(w_i\in[-1,4]\). Define the variance and fourth moment
+\[
+ x=\mathbb E\|w\|^2,\qquad y=\mathbb E\|w\|^4.
+\]
+Call an experiment symmetric when its posterior vector under the marginal
+output law is invariant under permutations of its coordinates. The channel
+\(N_h\) is symmetric, with \(x=4h^2\) and \(y=x^2\).
+
+One useful operation replaces an output by a fresh draw from its marginal
+law with probability \(1-r\), for \(0\le r\le 1\). The replacement indicator
+is hidden. For each state \(i\) the new conditional law is \(r P_i+(1-r)P\),
+where \(P\) is the marginal. This squashes the posterior vector to \(r w\)
+and keeps the output marginal \(P\). The operation preserves symmetry,
+multiplies \(x\) by \(r^2\) and \(y\) by \(r^4\), and can reduce \(x\) to
+any target in \([0,x]\). Passing an experiment across one edge to its parent
+similarly multiplies \(w\) by \(\theta\), since
+\(\sum_j M_{ij}(1+w_j)=1+\theta w_i\).
+
+\begin{lemma}[Two-child gain for nonidentical experiments]\label{lem:gain}
+There exist \(R\ge1\) and \(\delta>0\) such that two symmetric experiments
+about distinct children, conditionally independent as channels given
+their separate states, each of variance \(0<x\le\delta\) and fourth
+moment at most \(R x^2\), combine across the two edges into a symmetric
+parent experiment with moments \(x_*,y_*\) satisfying
+\[
+ x_*\ge x+\tfrac1{32}x^2,\qquad y_*\le R x_*^2.
+\]
+The two child experiments may have different output spaces and distributions.
+\end{lemma}
+
+\begin{proof}
+Under the product of the two child marginal output laws, write
+\(a=\theta w_1\), \(b=\theta w_2\), \(s=\av{a,b}\), and
+\(A=\|a\|^2\), \(B=\|b\|^2\). Expectations in this proof use that product
+law. Both vectors are centered and the two vectors are independent.
+The actual joint marginal density relative to this product is \(1+s\),
+because the conditional likelihood ratio given parent state \(i\) is
+\((1+a_i)(1+b_i)\). In particular, \(1+s\) is bounded below by a positive
+constant since \(1+a_i,1+b_i\ge1-\theta\).
+Set \(u=a+b+a\odot b-s\mathbf 1\), with \(\odot\) denoting
+coordinatewise multiplication, and \(U=\|u\|^2\). Then
+\[
+ x_*=\mathbb E\frac{U}{1+s},\qquad
+ y_*=\mathbb E\frac{U^2}{(1+s)^3},\qquad
+ U=A+B+2s+2\av{a+b,a\odot b}+\av{a^2,b^2}-s^2.
+\]
+Invariance of the product law and of the marginal density under simultaneous
+permutation also proves symmetry of the combined experiment.
+
+For the fourth moment, \(F(a,b)=U^2/(1+s)^3\) has bounded derivatives on
+the compact product of the two scaled mean-zero posterior simplices.
+This includes all line segments toward zero. More precisely, \(F\) is
+smooth on a neighborhood of that compact set and its derivatives of
+order two in each variable are uniformly bounded there.
+For one variable apply the anchored remainder operator
+\(T_a F=F(a,b)-F(0,b)-D_aF(0,b)[a]\), and define \(T_b\) likewise.
+The iterated integral form of Taylor's theorem bounds
+\(\lvert T_aT_b F\rvert\le C AB\) for a finite constant \(C\ge 0\).
+Independence and the two zero vector means kill the linear pieces in the
+expectation of the remainders. With \(F(a,0)=A^2\), \(F(0,b)=B^2\),
+and \(F(0,0)=0\), this gives
+\[
+ y_*\le \mathbb E[A^2+B^2]+C\,(\mathbb E A)(\mathbb E B)
+ \le (R/2+C/4)x^2.
+\]
+Here \(\theta^4=1/4\). Fix \(R\ge\max(1,C/2)\), so the last
+coefficient is at most \(R\).
+
+For the variance use \(1/(1+s)=1-s+s^2/(1+s)\), whose last term is
+nonnegative. By independence,
+\(\mathbb E[(A+B)s]=0\) and
+\(\mathbb E\av{a+b,a\odot b}=0\). Thus
+\[
+ x_*\ \ge 2\theta^2 x+\mathbb E\av{a^2,b^2}-3\mathbb E s^2
+  -2\,\mathbb E\left[\av{a+b,a\odot b}s\right]
+  -\mathbb E\left[(\av{a^2,b^2}-s^2)s\right].
+\]
+Writing \(v=\theta^2 x\), each child has diagonal second moments \(v\).
+The off-diagonal second moments equal \(-v/4\), since the five coordinates
+sum to zero. Consequently \(\mathbb E\av{a^2,b^2}=v^2\) and
+\(\mathbb E s^2=v^2/4\). The net quadratic gain is \(x^2/16\).
+For the two remainders one has
+\[
+ \big|\av{a+b,a\odot b}s\big|\le
+ \sqrt5\,(A^{3/2}B+AB^{3/2}),\qquad
+ \big|(\av{a^2,b^2}-s^2)s\big|\le 6A^{3/2}B^{3/2}.
+\]
+For example, \(\|a\|_\infty\le\sqrt{5A}\),
+\(\lvert s\rvert\le\sqrt{AB}\), and
+\(\av{a^2,b^2}\le5AB\).
+Cauchy--Schwarz gives \(\mathbb E A^{3/2}\le\sqrt R\,v^{3/2}\),
+and likewise for \(B\). The errors are at most
+\(4\sqrt{5R}\,v^{5/2}+6R v^3\). Choose \(\delta>0\) so that this
+quantity is at most \(x^2/32\) for \(0<x\le\delta\). Then
+\(x_*\ge x+x^2/32\). The previously proved fourth-moment estimate gives
+\(y_*\le R x^2\le R x_*^2\).
+\end{proof}
+
+\section{The periodic tree and all its antichains}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix \(a_0\in(0,\min(\delta,4h^2)]\), and take an integer
+\(L\ge 64/a_0\). At phase \(j\in\{0,\ldots,L\}\) assign variance target
+\[
+ t_j=a_0\left(1-\frac{j}{2L}\right).
+\]
+The binary phases are \(0,\ldots,L-1\) and the unary phase is \(L\).
+The unary phase has child phase \(0\), so it maps \(t_0\) exactly to
+\(t_L=t_0/2\) and preserves \(y/x^2\). For a binary phase
+with child target \(z=t_{j+1}\), the increase required is
+\(t_j-z=a_0/(2L)\le a_0^2/128\le z^2/32\).
+Reduce each intermediate experiment to its target by using the hidden
+output replacement above whenever its variance exceeds its target.
+
+For any fixed antichain \(S\), start at its vertices by garbling \(N_h\)
+to the phase target there, with \(y/x^2=1\) at each such vertex.
+Induct on the height of the finite tree truncated at \(S\). The outgoing
+experiment at an interior vertex is its children's pair of processed
+outputs or its single child's output, garbled further if necessary.
+These are stochastic functions of the observations below the vertex.
+Conditional independence comes from the independent transitions and
+the independent local garbling choices in disjoint descendant subtrees.
+At binary vertices the processed child laws both have variance
+\(t_{j+1}\) and satisfy the fourth-moment hypothesis in Lemma~\ref{lem:gain}.
+They need not have the same law. The gain ensures the parent can be
+garbled to \(t_j\), and the fourth-moment ratio is preserved by garbling.
+At unary vertices the scalar transition suffices. This proves that after
+processing the root experiment is symmetric with variance \(t_0=a_0\),
+for every \(S\).
+
+For the processed root output with marginal \(P\) and conditional laws
+\(Q_i\), symmetry and the zero coordinate sum give
+\(\mathbb E w_i^2=a_0\) and \(\mathbb E w_iw_j=-a_0/4\) for \(i\ne j\).
+Thus \(\mathbb E(w_i-w_j)^2=5a_0/2\).
+As \(\lvert w_i-w_j\rvert\le5\), we have
+\(\Tv(Q_i,Q_j)=\tfrac12\mathbb E|w_i-w_j|\ge a_0/4\).
+Total variation cannot increase under a stochastic postprocessing,
+so \(c_h=a_0/4\) works for the original observations too.
+
+To check branching number, let \(b_n\) be the number of binary levels
+strictly above depth \(n\). The number of vertices at depth \(n\) is
+\(2^{b_n}\) and
+\(\lvert b_n-nL/(L+1)\rvert\le1\).
+The flow that divides equally at binary vertices gives each vertex
+of depth \(n\) mass \(2^{-b_n}\). These masses sum to one on every
+finite antichain since its cylinders partition the space of ends.
+For \(g\le 2^{L/(L+1)}\), this implies
+\(\sum_{v\in S}g^{-|v|}\ge \tfrac12\sum_{v\in S}2^{-b_{|v|}}
+=\tfrac12\).
+For \(g>2^{L/(L+1)}\), the cutsets of constant depth have sums
+\(2^{b_n}g^{-n}\) tending to zero. The cutset definition of branching
+number \cite[Definition 3.1]{janson} proves the stated value.
+
+Any proposed finite \(k\) induces positive \(h=\theta^k\).
+For an arbitrary reset law \(\nu\), use \(h=1-\varepsilon>0\) and write
+the reset channel as \(hI+(1-h)\mathbf{1}\nu\). Postprocess by the
+kernel \(r I+\mathbf{1}u\), where \(r=1/5\) and
+\(u=(1-hr)\pi-(1-h)r\nu\), with \(\pi\) uniform. Every coordinate of \(u\)
+is nonnegative since \(h/5+(1-h)\nu_i\le1\), and the coordinates sum
+to \(1-r\). Multiplying the two kernels gives \(N_{hr}\). For erasure
+probability \(e<1\), replace the erasure symbol by an independent uniform
+state to obtain \(N_{1-e}\). These reductions transfer the TV lower bound
+to the corresponding original boundary law. The same tree defeats
+any finite collection of such boundary laws by using the minimum of
+their positive symmetric signals to set \(a_0\).
+\end{proof}
+
+\section{Relation to earlier work}
+Sly's small-information expansion for the symmetric Potts model
+\cite[\S3]{sly} explains the sign change in the quadratic term at four
+states, in the study of ordinary reconstruction on a regular tree.
+We derive the two-child estimate uniformly over different finite
+experiment laws with a common variance and controlled fourth moment.
+The phase-dependent garbling is needed to get a witness against every
+finite antichain of a subcritical tree. The tree here depends on the
+boundary noise. Janson and Mossel's Theorem~3.3 allows the noise to depend on the fixed tree.
+
+\begin{thebibliography}{9}
+\bibitem{janson} S. Janson and E. Mossel. Robust reconstruction on trees is
+determined by the second eigenvalue. \emph{Annals of Probability} 32 (2004),
+2630--2649. \href{https://doi.org/10.1214/009117904000000153}{DOI}.
+\bibitem{sly} A. Sly. Reconstruction for the Potts model.
+\emph{Annals of Probability} 39 (2011), 1365--1406.
+\href{https://doi.org/10.1214/10-AOP584}{DOI}.
+\end{thebibliography}
+\end{document}
