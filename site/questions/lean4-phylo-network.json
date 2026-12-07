@@ -9938,7 +9938,139 @@
    "text": "Give a careful analysis of Algorithm A2 and a rigorous proof that the network it outputs always realizes the metric dS (only a proof sketch is claimed).",
    "kind": "theoretical",
    "tag": "problem",
-   "at": "Section 6 (Conclusion), p. 546; footnote 2 in Section 4"
+   "state": "claimed",
+   "at": "Section 6 (Conclusion), p. 546; footnote 2 in Section 4",
+   "answer": "A permitted greedy minimum partition returns distance 4 for a pair at target distance 2 with unit split weights. A different minimum partition realizes the same six-taxon metric. The exact inscription formula gives a test and yields a sufficient condition when each original gap’s endpoints remain together. The Java release’s tie-breaking is untested.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Refutes the universal correctness assertion for the published A2 procedure by a permitted greedy minimum partition and the single-split base case. A different minimum partition realizes this input. The Java release’s tie-breaking is untested.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Optimizing Phylogenetic Networks for Circular Split Systems",
+       "url": "https://doi.org/10.1109/tcbb.2011.109",
+       "authors": "Phipps, Bereg",
+       "year": "2012",
+       "shows": "Defines the split metric, boundary weights, chord endpoint ordering, legal partitions, recursive restriction, and pruning."
+      },
+      {
+       "title": "PhippsNetwork",
+       "url": "https://web.archive.org/web/20190724091910/http://www.utdallas.edu/~sxb027100/PhippsNetwork/",
+       "authors": "Paul Phipps, Sergey Bereg",
+       "year": "2019",
+       "shows": "Identifies the Java implementation. Its tie-breaking remains untested."
+      },
+      {
+       "title": "NeighborNet: improved algorithms and implementation",
+       "url": "https://doi.org/10.3389/fbinf.2023.1178600",
+       "authors": "David Bryant, Daniel H. Huson",
+       "year": "2023",
+       "shows": "Gives metric-faithful circular split graph constructions and contextualizes their relation to Phipps and Bereg."
+      },
+      {
+       "title": "Cut-Preserving Vertex Sparsifiers for Planar and Quasi-Bipartite Graphs",
+       "url": "https://doi.org/10.4230/LIPIcs.ICALP.2025.53",
+       "authors": "Yu Chen, Zihan Tan",
+       "year": "2025",
+       "shows": "Uses the split-face duality between planar terminal cuts and paths."
+      },
+      {
+       "title": "Paths and Intersections: Repelling Pairs",
+       "url": "https://arxiv.org/abs/2607.02883v2",
+       "authors": "Yu Chen, Pavlo Pylyavskyy, Zihan Tan",
+       "year": "2026",
+       "shows": "Constructs minimum-edge Okamura–Seymour realizations by a different method."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/phipps2012.4-coop-a2-correctness",
+     "lean": [
+      {
+       "name": "CoopInscription",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/phipps2012.4-coop-a2-correctness/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The formal statements cover the connected nonclique branch, globally minimum greedy partition, exact boundary and projected chord, symbolic shortest-path gap and safe pruning. The manuscript proves the leaf interpretation, successful alternative partition, general min-plus formula and intact-gap sufficient condition.",
+          "evidence": ["answers/packages/phipps2012.4-coop-a2-correctness/docs/REPORT.md", "answers/packages/phipps2012.4-coop-a2-correctness/lean/CoopInscription/Main.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The pinned Lean build and declaration axiom audit passed with only propext, Classical.choice and Quot.sound. Lean, NanoDa and verified Con-Ron accepted the Comparator exports. The extracted package reproduced the build and axiom audit.",
+          "evidence": ["answers/packages/phipps2012.4-coop-a2-correctness/lean/lean-toolchain", "answers/packages/phipps2012.4-coop-a2-correctness/lean/scripts/Audit.lean", "answers/packages/phipps2012.4-coop-a2-correctness/lean/palomar/CoopInscription/comparator.json", "answers/packages/phipps2012.4-coop-a2-correctness/submission/SHA256SUMS"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The shortest-path proof verifies a symbolic vertex potential against every edge. The two circular walks and one chord walk give the matching upper bound at the appropriate minimum weight. Edge replacement and deletion are proved by induction on walks.",
+          "evidence": ["answers/packages/phipps2012.4-coop-a2-correctness/docs/REPORT.md", "answers/packages/phipps2012.4-coop-a2-correctness/lean/CoopInscription/Main.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Independent symbolic enumeration gives the four simple paths and verifies that the other minimum partition realizes all terminal distances for arbitrary positive weights. The min-plus formula follows by retaining the first and last contacts. The intact-gap proof uses disjoint clean boundary legs, avoiding repeated payment of a split.",
+        "evidence": ["https://doi.org/10.1109/TCBB.2011.109", "answers/packages/phipps2012.4-coop-a2-correctness/checks/verify.py", "answers/packages/phipps2012.4-coop-a2-correctness/docs/paper.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Section 6 asks whether the output always realizes the metric. A2 Sections 4.3 and 4.4 admit the chosen minimum partition and its two-terminal projection. The single-split base case gives the required chord. The strict distance gap persists under the source pruning rules. The Java release’s tie-breaking remains untested.",
+        "evidence": ["https://doi.org/10.1109/TCBB.2011.109", "https://github.com/vltanh/phylogenetics-open-questions/pull/1902/commits/a54c8a41bd289b5baff6857e3c29ccde9863a03f", "answers/packages/phipps2012.4-coop-a2-correctness/docs/paper.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "phipps2012.5",
