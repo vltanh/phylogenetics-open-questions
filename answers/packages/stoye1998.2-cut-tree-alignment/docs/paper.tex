@@ -1,0 +1,112 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\gap}{\ensuremath{\mathtt{-}}}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\Opt}{\operatorname{Opt}}
+\title{A cut-constrained joint alignment and tree search at arbitrary arity}
+\author{The-Anh Vu-Le (research direction)}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We use Stoye's recursive divide-and-conquer cuts to restrict a generalized tree-alignment search. For any candidate topology, an exact dynamic program aligns all input rows subject to those cuts under additive tree parsimony. A leaf-pair path bound can eliminate candidates before multiway scoring. Strictly improving nearest-neighbor interchanges terminate at a local optimum for the common cut constraints. We give an example where a four-row search changes both the topology and the reconstructed alignment.
+\end{abstract}
+
+\section{Joint search and the original proposal}
+
+Stoye \cite[Section~4, p.~GC55]{stoye} reports an implementation of three-sequence divide-and-conquer alignment (DCA) in a joint alignment and tree method by Bergmann, Dress, Stoye and Vingron and proposes using the general DCA algorithm in an extension. His thesis \cite[Section~4.5.4]{thesis} relates the three-way integration to the method of Vingron and von Haeseler \cite{vh}. Stoye identifies repeated cubic three-way alignments during topology construction as the main bottleneck. We formulate an extension with a common set of Stoye cuts and actual optimization over neighboring tree topologies. Each candidate gets a fresh $k$-way alignment under the same cut constraints.
+
+The symbol cost $d$ is an integer metric on a finite alphabet $\Gamma$ that contains a designated gap \gap. Each of the $k\ge4$ observed rows is a sequence over $\Gamma\setminus\{\gap\}$. Let $T=(V,E)$ be an unrooted binary tree with those labeled leaves. For a leaf column $y$, write
+\[
+ f_T(y)=\min_{\substack{x:V\to\Gamma\\x_i=y_i\ \text{for each leaf }i}}
+           \,\sum_{uv\in E} d(x_u,x_v).
+\]
+An alignment of a tuple of rows is a list of leaf columns with at least one residue in each column, whose gap-erased rows give the input tuple. Its score on $T$ is $\sum_y f_T(y)$. Each minimizing extension provides one column of the aligned internal sequences. Costs are additive, and gaps in this score are states with a per-column metric cost. Sankoff gave the full fixed-tree simultaneous sequence recursion in this setting for unit costs \cite[Sections~4--5, Theorem~4 and Eq.~(7)]{sankoff}. We use that recurrence within DCA blocks during topology search.
+
+\section{Cut generation and exact scoring}
+
+Fix a positive block width $B$. For a current row tuple $s$, pick a longest row $r$. If $|s_r|\le B$, keep this block. Otherwise fix $c_r=\lfloor |s_r|/2\rfloor$. Choose all other cut coordinates $0\le c_i\le |s_i|$ by minimizing Stoye's pairwise additional cost \cite[Sections~2.2--2.3, pp.~GC46--49]{stoye}. Let $D$ be the optimal two-row alignment score for the column metric $d$. The additive version of the cut criterion is
+\[
+ \sum_{i<j}\!\bigl[D(s_i[1:c_i],s_j[1:c_j])
+       +D(s_i[c_i+1:],s_j[c_j+1:])-D(s_i,s_j)\bigr].
+\]
+The pair prefix and suffix scores can be precomputed by two pairwise dynamic programs per pair. The reference implementation enumerates cut vectors with the reference coordinate fixed. Recursive processing of the two children yields row blocks $s^{(1)},\ldots,s^{(q)}$. The same blocks are used throughout the topology search. They are an alignment restriction derived from a pairwise surrogate.
+
+\begin{proposition}\label{prop:cuts}
+At any accepted split, both child row tuples have strictly smaller total length than the parent. The recursion terminates with every row of every block of length at most $B$, and corresponding rows of successive blocks concatenate to the inputs.
+\end{proposition}
+\begin{proof}
+The cut coordinate in a longest row lies strictly between $0$ and its length whenever a split is needed. The prefix and suffix tuple lengths sum to the parent length and both contain a residue from this row. Induction on total length proves termination and concatenation. The terminal criterion bounds every row length.
+\end{proof}
+
+A cut-respecting alignment is a concatenation of alignments of the given ordered row blocks. Let $\Opt_T(s)$ be the unrestricted optimum of a single block and let $\Opt_T^{\mathrm{cut}}$ be the optimum over these concatenations.
+
+\begin{theorem}\label{thm:opt}
+For any tree $T$ and ordered row blocks, $\Opt_T^{\mathrm{cut}}=\sum_{j=1}^q\Opt_T(s^{(j)})$. A block optimum is attained by the following recurrence. At a vector $p$ of prefix lengths, let $F(p)$ be the optimal score of those prefixes. For a nonempty set $U\subseteq\{i:p_i>0\}$ write $1_U$ for its indicator vector and $y(p,U)$ for the column containing $s_i[p_i]$ at rows in $U$ and gaps elsewhere. Then $F(0)=0$ and for $p\ne0$,
+\[
+ F(p)=\min_{\varnothing\ne U\subseteq\{i:p_i>0\}}
+       \bigl[F(p-1_U)+f_T(y(p,U))\bigr].
+\]
+\end{theorem}
+\begin{proof}
+Each valid alignment has length bounded by the sum of the input lengths and the alphabet is finite, so a minimum is attained. For nonzero prefixes, the final column consumes exactly one final residue from each row in a nonempty set $U$. Removing it leaves an alignment of prefixes $p-1_U$. Conversely any such smaller alignment can be extended by that column. Taking the minimum gives the recurrence. Every alignment satisfying the cuts decomposes into block alignments, so its additive score is at least the sum of independent block minima. Concatenation of minimizers attains the sum.
+\end{proof}
+
+Compute $f_T$ by a postorder traversal after rooting $T$ at any internal vertex. Leaves have cost $0$ for their observed state and $+\infty$ elsewhere. For a vertex state $a$ add the best descendant score plus transition cost into each child, minimizing over its possible states. The child subtrees are independent given $a$, so induction gives the optimum for each root state. Minimizing over root states gives $f_T$. A traceback recovers each leaf alignment and, if desired, the internal sequences. With $g=|\Gamma|$, a new column costs $O(|E|g^2)$ to score. A block has at most $(B+1)^k$ states and each has at most $2^k-1$ transitions. The direct bound on candidate evaluation is $O(q(B+1)^k 2^k(k+|E|g^2))$. Caching identical columns avoids repeated postorder traversals. The cut search and the exact scoring step can both be expensive as $k$ grows.
+
+\section{Pruning and topology moves}
+
+\begin{proposition}\label{prop:bound}
+Choose nonnegative weights $w_{ij}$ for unordered leaf pairs. Let $P_{ij}$ be their unique path in $T$ and assume $\sum_{i<j:e\in P_{ij}}w_{ij}\le1$ for every edge $e$. Then
+\[
+ \Opt_T^{\mathrm{cut}}\ \ge\
+ \sum_{i<j}w_{ij}\sum_{b=1}^qD\bigl(s_i^{(b)},s_j^{(b)}\bigr).
+\]
+\end{proposition}
+\begin{proof}
+For an extended column, the triangle inequality gives $d(y_i,y_j)$ at most the sum of edge costs along $P_{ij}$. Weight the path inequalities and use the capacity constraint to bound the result by the entire tree cost. In each block, projecting onto the pair and deleting double-gap columns gives a valid pairwise alignment. Its cost is at least $D$ because double gaps contribute zero. Summing over block columns and leaf pairs gives the bound for every feasible alignment and hence for the optimum.
+\end{proof}
+
+Start at any unrooted binary leaf topology. At each step enumerate the two alternative nearest-neighbor interchanges (NNIs) at every internal edge. For each alternative, obtain the bound from a greedy packing of edge-disjoint pair paths, sorting pairs by decreasing $\sum_b D(s_i^{(b)},s_j^{(b)})$. A bound at least the current score rules out a strict improvement. Evaluate remaining candidates exactly by Theorem~\ref{thm:opt}, then move to a best candidate of strictly lower score. Keep the alignment given by the traceback at each accepted topology.
+
+\begin{theorem}\label{thm:search}
+The search from any supplied binary tree terminates after at most its starting score many accepted moves. It returns an optimal cut-respecting alignment on the returned tree. No NNI neighbor has strictly better optimal cut-respecting score.
+\end{theorem}
+\begin{proof}
+Each accepted move lowers a nonnegative integer by at least one. The block recurrences compute the optimum at every selected topology, and Proposition~\ref{prop:bound} excludes only candidates unable to improve. Thus the stopping rule exhausts the NNI neighborhood for strict improvements.
+\end{proof}
+
+\begin{example}\label{ex:four}
+With unit mismatch and gap costs, input rows $ABA,BAA,ABA,BAB$ and $B=2$, use the first longest row, then break cut ties by lexicographic order. The three blocks are $(A,\epsilon,A,\epsilon)$, $(B,B,B,B)$ and $(A,AA,A,AB)$, where $\epsilon$ is the empty string. On $01\mid23$ one optimum is
+\[
+ (\mathtt{ABA-},\mathtt{-BAA},\mathtt{ABA-},\mathtt{-BAB})
+\]
+with score $4$. The NNI to $02\mid13$ gives an optimum
+\[
+ (\mathtt{AB-A},\mathtt{-BAA},\mathtt{AB-A},\mathtt{-BAB})
+\]
+with score $3$. To verify the scores, the first two blocks cost $(2,0)$ and $(1,0)$ on the two trees. In the final block the pair of paths $0$--$1$, $2$--$3$ on the first tree gives a bound of $2$. On the second tree, a single change would require that all but one column are constant. Each constant column has a residue in all four rows because an all-gap column is inadmissible. The unequal row lengths then force one constant column and one variable column. The constant column must be all $A$, and the variable one has the three states $\gap,A,B$. A connected tree carrying three distinct states has at least two changed edges. Thus the minimum is at least $2$. The displayed alignments attain all these block bounds.
+\end{example}
+
+\section{Scope and prior work}
+
+Stoye uses recursive cuts in the coordinates of \emph{all} input rows and evaluates the cut quality by sum of pairs. Here the cut generator is his general method in its additive case, and block scoring uses the topology-dependent tree cost. The construction is a bounded-block heuristic for joint estimation and an exact procedure on each candidate under the stated cuts. The guarantee is local in topology and conditional on the cuts. Affine gaps would couple successive block choices through their gap histories.
+
+Nelesen et al.\ \cite[Section~2, pp.~28--29]{nelesen} apply DCA with three neighboring sequences to propose consensus medians in their fixed-tree heuristic. Yue et al.\ \cite[Methods]{yue} search topologies and use a divide-and-conquer three-sequence median solver. SAT\'e-II \cite[Materials and Methods]{sate} performs joint alignment and tree updates by recursively decomposing the \emph{taxon set}. These methods address related estimation problems. The common input-row cuts in this construction apply Stoye’s general DCA objective directly during topology search.
+
+\begin{thebibliography}{9}
+\bibitem{stoye} J. Stoye. Multiple sequence alignment with the divide-and-conquer method. \emph{Gene} 211 (1998), GC45--GC56. \href{https://doi.org/10.1016/S0378-1119(98)00097-3}{DOI}.
+\bibitem{thesis} J. Stoye. \emph{Divide-and-conquer multiple sequence alignment}. University of Bielefeld, Report 97-02, 1997. \href{https://www.techfak.uni-bielefeld.de/~stoye/files/report97-02.pdf}{Author copy}.
+\bibitem{vh} M. Vingron and A. von Haeseler. Towards integration of multiple alignment and phylogenetic tree construction. \emph{Journal of Computational Biology} 4 (1997), 23--34. \href{https://doi.org/10.1089/cmb.1997.4.23}{DOI}.
+\bibitem{sankoff} D. Sankoff. Minimal mutation trees of sequences. \emph{SIAM Journal on Applied Mathematics} 28 (1975), 35--42. \href{https://doi.org/10.1137/0128004}{DOI}.
+\bibitem{nelesen} S. Nelesen et al. The effect of the guide tree on multiple sequence alignments and subsequent phylogenetic analyses. \emph{Pacific Symposium on Biocomputing} 13 (2008), 25--36. \href{https://psb.stanford.edu/psb-online/proceedings/psb08/nelesen.pdf}{Proceedings PDF}.
+\bibitem{yue} F. Yue, J. Shi and J. Tang. Simultaneous phylogeny reconstruction and multiple sequence alignment. \emph{BMC Bioinformatics} 10 (2009), S11. \href{https://doi.org/10.1186/1471-2105-10-S1-S11}{DOI}.
+\bibitem{sate} K. Liu et al. SAT\'e-II: Very fast and accurate simultaneous estimation of multiple sequence alignments and phylogenetic trees. \emph{Systematic Biology} 61 (2012), 90--106. \href{https://doi.org/10.1093/sysbio/syr095}{DOI}.
+\end{thebibliography}
+\end{document}
