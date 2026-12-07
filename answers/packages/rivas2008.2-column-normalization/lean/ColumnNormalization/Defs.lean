@@ -1,11 +1,13 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 Canonical definitions for ordered column words and erasure of invisible columns.
 `none` is the invisible all-gap column; `some a` is a visible column.
 There are no stochastic-process or correctness assumptions in these definitions.
 -/
-noncomputable section
+@[expose] public noncomputable section
 open scoped BigOperators Classical
 
 namespace ColumnNormalization
@@ -35,11 +37,11 @@ def inflate {α : Type*} : (xs : List α) → GapRuns xs → List (Option α)
   | a :: xs, (n, r) => List.replicate n none ++ some a :: inflate xs r
 
 def addHidden {α : Type*} : (xs : List α) → GapRuns xs → GapRuns xs
-  | [], n => n + 1
+  | [], n => (show ℕ from n) + 1
   | _ :: _, (n, r) => (n + 1, r)
 
 def runWeight {α : Type*} (g : ℝ) : (xs : List α) → GapRuns xs → ℝ
-  | [], n => g ^ n
+  | [], n => g ^ (show ℕ from n)
   | _ :: xs, (n, r) => g ^ n * runWeight g xs r
 
 /-- The actual erasure fibre, including all positions of all invisible columns. -/

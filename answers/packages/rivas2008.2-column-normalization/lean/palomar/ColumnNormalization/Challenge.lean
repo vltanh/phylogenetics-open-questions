@@ -1,6 +1,8 @@
-import Mathlib
+module
 
-noncomputable section
+public import Mathlib
+
+@[expose] public noncomputable section
 open scoped BigOperators Classical
 
 namespace ColumnNormalizationChallenge
@@ -33,11 +35,11 @@ def inflate {α : Type*} : (xs : List α) → GapRuns xs → List (Option α)
   | a :: xs, (n, r) => List.replicate n none ++ some a :: inflate xs r
 
 def addHidden {α : Type*} : (xs : List α) → GapRuns xs → GapRuns xs
-  | [], n => n + 1
+  | [], n => (show ℕ from n) + 1
   | _ :: _, (n, r) => (n + 1, r)
 
 def runWeight {α : Type*} (g : ℝ) : (xs : List α) → GapRuns xs → ℝ
-  | [], n => g ^ n
+  | [], n => g ^ (show ℕ from n)
   | _ :: xs, (n, r) => g ^ n * runWeight g xs r
 
 /-- The actual erasure fibre, including all positions of all invisible columns. -/
@@ -256,7 +258,7 @@ theorem single_factor_mass_lt_one [Fintype α] (g : ℝ) (v : α → ℝ)
   sorry
 
 theorem single_factor_correct_iff [Fintype α] (C g : ℝ) (hC : 0 < C)
-    (hg0 : 0 ≤ g) (hg1 : g < 1) (v : α → ℝ) (hv : ∀ a, 0 ≤ v a) :
+    (hg0 : 0 ≤ g) (hg1 : g < 1) (v : α → ℝ) (_hv : ∀ a, 0 ≤ v a) :
     (∀ xs, erasedMass C g v xs = singleFactorMass C g v xs) ↔
       g = 0 ∨ ∀ a, v a = 0 := by
   sorry
@@ -357,7 +359,7 @@ def TreeColumn {α : Type*} : InsertionTree α → Type _
 
 instance treeColumnFintype {α : Type*} [Fintype α] :
     (t : InsertionTree α) → Fintype (TreeColumn t)
-  | .leaf => inferInstance
+  | .leaf => (show Fintype (Option α) from inferInstance)
   | .fork _ _ l r => @instFintypeProd _ _ (treeColumnFintype l) (treeColumnFintype r)
 
 def treeGap {α : Type*} : (t : InsertionTree α) → TreeColumn t

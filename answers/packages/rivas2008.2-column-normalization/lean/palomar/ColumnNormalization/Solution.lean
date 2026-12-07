@@ -1,6 +1,8 @@
-import Mathlib
+module
 
-noncomputable section
+public import Mathlib
+
+@[expose] public noncomputable section
 open scoped BigOperators Classical
 
 namespace ColumnNormalizationChallenge
@@ -33,11 +35,11 @@ def inflate {α : Type*} : (xs : List α) → GapRuns xs → List (Option α)
   | a :: xs, (n, r) => List.replicate n none ++ some a :: inflate xs r
 
 def addHidden {α : Type*} : (xs : List α) → GapRuns xs → GapRuns xs
-  | [], n => n + 1
+  | [], n => (show ℕ from n) + 1
   | _ :: _, (n, r) => (n + 1, r)
 
 def runWeight {α : Type*} (g : ℝ) : (xs : List α) → GapRuns xs → ℝ
-  | [], n => g ^ n
+  | [], n => g ^ (show ℕ from n)
   | _ :: xs, (n, r) => g ^ n * runWeight g xs r
 
 /-- The actual erasure fibre, including all positions of all invisible columns. -/
@@ -126,7 +128,7 @@ theorem wordWeight_scale (c : ℝ) (w : α → ℝ) (xs : List α) :
 /-- The fixed-length sum is over actual ordered words, not a supplied mass certificate. -/
 theorem word_sum_length [Fintype α] (C : ℝ) (w : α → ℝ) (n : ℕ) :
     (∑ x : Fin n → α, wordLaw C w (List.ofFn x)) = C * columnMass w ^ n := by
-  simp only [wordLaw, wordWeight, List.map_ofFn, List.prod_ofFn]
+  simp only [wordLaw, wordWeight, List.map_ofFn, List.prod_ofFn, Function.comp_apply]
   rw [← Finset.mul_sum, ← Fintype.sum_pow]
   rfl
 
@@ -145,13 +147,16 @@ theorem word_law_hasSum [Fintype α] (C : ℝ) (hC : 0 ≤ C)
       (C / (1 - columnMass w)) := by
     simpa only [div_eq_mul_inv] using
       (hasSum_geometric_of_lt_one hT0 hT).mul_left C
-  have hs : Summable (fun z : Σ n : ℕ, Fin n → α =>
-      wordLaw C w (List.ofFn z.2)) := by
-    apply (summable_sigma_of_nonneg (fun z =>
-      mul_nonneg hC (wordWeight_nonneg w hw (List.ofFn z.2)))).2
-    refine ⟨fun n => (word_length_hasSum C w n).summable, ?_⟩
-    simpa only [(word_length_hasSum C w _).tsum_eq] using hg.summable
-  have hh := hg.sigma_of_hasSum (word_length_hasSum C w) hs
+  let f : (Σ n : ℕ, Fin n → α) → ℝ := fun z => wordLaw C w (List.ofFn z.2)
+  have hnonneg (z : Σ n : ℕ, Fin n → α) : 0 ≤ f z :=
+    mul_nonneg hC (wordWeight_nonneg w hw (List.ofFn z.2))
+  have hslice (n : ℕ) :
+      HasSum (fun x : Fin n → α => f ⟨n, x⟩) (C * columnMass w ^ n) :=
+    word_length_hasSum C w n
+  have hs : Summable f := by
+    refine (summable_sigma_of_nonneg hnonneg).2 ⟨fun n => (hslice n).summable, ?_⟩
+    simpa only [(hslice _).tsum_eq] using hg.summable
+  have hh : HasSum f (C / (1 - columnMass w)) := hg.sigma_of_hasSum hslice hs
   exact (List.equivSigmaTuple (α := α)).symm.hasSum_iff.mp hh
 
 /-- Normalization has one possible constant; convergence is necessary, not assumed. -/
@@ -273,7 +278,9 @@ theorem inflate_injective (xs : List α) : Function.Injective (inflate xs) := by
   induction xs with
   | nil =>
       intro n m h
-      simpa [inflate] using congrArg List.length h
+      change List.replicate n (none : Option α) = List.replicate m none at h
+      exact List.length_replicate.symm.trans
+        ((congrArg (@List.length (Option α)) h).trans List.length_replicate)
   | cons a xs ih =>
       rintro ⟨n, r⟩ ⟨m, s⟩ h
       obtain ⟨hnm, hrs⟩ := run_prefix_injective a n m _ _ h
@@ -308,7 +315,7 @@ def inflateEquiv (xs : List α) : GapRuns xs ≃ ErasureFiber xs :=
 theorem runWeight_nonneg (g : ℝ) (hg : 0 ≤ g) (xs : List α) (r : GapRuns xs) :
     0 ≤ runWeight g xs r := by
   induction xs with
-  | nil => exact pow_nonneg hg r
+  | nil => simpa only [runWeight] using pow_nonneg hg (r : ℕ)
   | cons a xs ih => exact mul_nonneg (pow_nonneg hg r.1) (ih r.2)
 
 theorem wordWeight_replicate (w : α → ℝ) (n : ℕ) (a : α) :
@@ -331,11 +338,14 @@ theorem gap_runs_hasSum (g : ℝ) (hg0 : 0 ≤ g) (hg1 : g < 1) (xs : List α) :
     HasSum (runWeight g xs) ((1 - g)⁻¹ ^ (xs.length + 1)) := by
   have hg := hasSum_geometric_of_lt_one hg0 hg1
   induction xs with
-  | nil => simpa [runWeight] using hg
+  | nil =>
+      change HasSum (fun n : ℕ => g ^ n) ((1 - g)⁻¹ ^ (([] : List α).length + 1))
+      simpa only [List.length_nil, Nat.zero_add, pow_one] using hg
   | cons a xs ih =>
       have hh := product_hasSum_nonneg (fun n : ℕ => g ^ n) (runWeight g xs)
         (pow_nonneg hg0) (runWeight_nonneg g hg0 xs) hg ih
-      simpa only [runWeight, List.length_cons, pow_succ, mul_comm] using hh
+      change HasSum (fun r : ℕ × GapRuns xs => g ^ r.1 * runWeight g xs r.2) _
+      simpa only [List.length_cons, pow_succ, mul_comm] using hh
 
 /-- Exact sum over the actual erasure fibre, for every length, including all hidden placements. -/
 theorem erased_mass_hasSum (C g : ℝ) (v : α → ℝ)
@@ -383,7 +393,6 @@ theorem erased_mass_normalized [Fintype α] (g : ℝ) (v : α → ℝ)
   constructor
   · exact (div_lt_one hd).mpr (by linarith)
   · field_simp [ne_of_gt hd]
-    ring
 
 /-- Complete normalized repair for arbitrary finite nonnegative raw weights. -/
 theorem activity_erased_normalized [Fintype α] (g : ℝ) (v : α → ℝ)
@@ -438,7 +447,7 @@ theorem single_factor_mass_lt_one [Fintype α] (g : ℝ) (v : α → ℝ)
 
 /-- The single-denominator marginal is correct at all lengths only in the two degenerate cases. -/
 theorem single_factor_correct_iff [Fintype α] (C g : ℝ) (hC : 0 < C)
-    (hg0 : 0 ≤ g) (hg1 : g < 1) (v : α → ℝ) (hv : ∀ a, 0 ≤ v a) :
+    (hg0 : 0 ≤ g) (hg1 : g < 1) (v : α → ℝ) (_hv : ∀ a, 0 ≤ v a) :
     (∀ xs, erasedMass C g v xs = singleFactorMass C g v xs) ↔
       g = 0 ∨ ∀ a, v a = 0 := by
   constructor
@@ -453,8 +462,14 @@ theorem single_factor_correct_iff [Fintype α] (C g : ℝ) (hC : 0 < C)
         mul_one, List.length_singleton] at ha
       have hd : 1 - g ≠ 0 := ne_of_gt (sub_pos.mpr hg1)
       have heq : C * v a * g = 0 := by
-        field_simp [hd] at ha
-        nlinarith
+        have he : C * v a / (1 - g) ^ 2 = C * v a / (1 - g) := by
+          simpa only [Nat.reduceAdd, mul_div_right_comm] using ha
+        have hm : C * v a = C * v a * (1 - g) := by
+          apply (div_eq_div_iff (pow_ne_zero _ hd) hd).mp at he
+          rw [pow_two] at he
+          apply (mul_right_cancel₀ hd)
+          linear_combination he
+        linear_combination hm
       rcases mul_eq_zero.mp heq with hCv | hgz
       · exact (mul_eq_zero.mp hCv).resolve_left (ne_of_gt hC)
       · exact (hg hgz).elim
@@ -597,7 +612,7 @@ def TreeColumn {α : Type*} : InsertionTree α → Type _
 
 instance treeColumnFintype {α : Type*} [Fintype α] :
     (t : InsertionTree α) → Fintype (TreeColumn t)
-  | .leaf => inferInstance
+  | .leaf => (show Fintype (Option α) from inferInstance)
   | .fork _ _ l r => @instFintypeProd _ _ (treeColumnFintype l) (treeColumnFintype r)
 
 def treeGap {α : Type*} : (t : InsertionTree α) → TreeColumn t
@@ -722,7 +737,15 @@ theorem born_gap [Fintype α] (t : InsertionTree α) : bornColumn t (treeGap t) 
 theorem inherited_sum [Fintype α] (t : InsertionTree α) (ht : TreeValid t) (i : α) :
     (∑ u, inheritedColumn t i u) = ancestralMass t := by
   induction t generalizing i with
-  | leaf => simp [inheritedColumn, ancestralMass]
+  | leaf =>
+      have eq := @Finset.sum_ite_eq' (TreeColumn (.leaf : InsertionTree α)) ℝ _
+        (fun a b => Classical.propDecidable (a = b)) Finset.univ (some i) (fun _ => 1)
+      simp only [inheritedColumn, ancestralMass]
+      refine eq.trans ?_
+      split
+      · rfl
+      · rename_i notMem
+        exact (notMem (Finset.mem_univ _)).elim
   | fork e f l r ihl ihr =>
       obtain ⟨he, hf, hl, hr⟩ := ht
       have hleft : (∑ u, (1 - e.xi) * ∑ j, e.transition i j * inheritedColumn l j u) =
@@ -734,7 +757,10 @@ theorem inherited_sum [Fintype α] (t : InsertionTree α) (ht : TreeValid t) (i 
       change (∑ u : TreeColumn l × TreeColumn r,
         ((1 - e.xi) * ∑ j, e.transition i j * inheritedColumn l j u.1) *
         ((1 - f.xi) * ∑ j, f.transition i j * inheritedColumn r j u.2)) = _
-      rw [sum_separable, hleft, hright]
+      rw [sum_separable
+        (fun u : TreeColumn l => (1 - e.xi) * ∑ j, e.transition i j * inheritedColumn l j u)
+        (fun v : TreeColumn r => (1 - f.xi) * ∑ j, f.transition i j * inheritedColumn r j v)]
+      rw [hleft, hright]
       rfl
 
 theorem born_sum [Fintype α] (t : InsertionTree α) (ht : TreeValid t) :
@@ -743,21 +769,28 @@ theorem born_sum [Fintype α] (t : InsertionTree α) (ht : TreeValid t) :
   | leaf => simp [bornColumn, insertionMass]
   | fork e f l r ihl ihr =>
       obtain ⟨he, hf, hl, hr⟩ := ht
-      have hleft : (∑ u, e.xi * (∑ j, e.inserted j * inheritedColumn l j u) + bornColumn l u) =
+      have hleft : (∑ u, (e.xi * (∑ j, e.inserted j * inheritedColumn l j u) + bornColumn l u)) =
           e.xi * ancestralMass l + insertionMass l := by
         rw [Finset.sum_add_distrib, ← Finset.mul_sum,
           sum_mixture _ _ _ (inherited_sum l hl), he.2.2.2.2, one_mul, ihl hl]
-      have hright : (∑ u, f.xi * (∑ j, f.inserted j * inheritedColumn r j u) + bornColumn r u) =
+      have hright : (∑ u, (f.xi * (∑ j, f.inserted j * inheritedColumn r j u) + bornColumn r u)) =
           f.xi * ancestralMass r + insertionMass r := by
         rw [Finset.sum_add_distrib, ← Finset.mul_sum,
           sum_mixture _ _ _ (inherited_sum r hr), hf.2.2.2.2, one_mul, ihr hr]
       change (∑ u : TreeColumn l × TreeColumn r,
-        (e.xi * (∑ j, e.inserted j * inheritedColumn l j u.1) + bornColumn l u.1) *
+        ((e.xi * (∑ j, e.inserted j * inheritedColumn l j u.1) + bornColumn l u.1) *
           (if u.2 = treeGap r then 1 else 0) +
         (if u.1 = treeGap l then 1 else 0) *
-          (f.xi * (∑ j, f.inserted j * inheritedColumn r j u.2) + bornColumn r u.2)) = _
-      rw [Finset.sum_add_distrib, sum_separable, sum_separable, hleft, hright]
-      simp only [Finset.sum_ite_eq', Finset.mem_univ, if_true, mul_one, one_mul]
+          (f.xi * (∑ j, f.inserted j * inheritedColumn r j u.2) + bornColumn r u.2))) = _
+      rw [Finset.sum_add_distrib,
+        sum_separable
+          (fun u : TreeColumn l => e.xi * (∑ j, e.inserted j * inheritedColumn l j u) + bornColumn l u)
+          (fun v : TreeColumn r => if v = treeGap r then 1 else 0),
+        sum_separable
+          (fun u : TreeColumn l => if u = treeGap l then 1 else 0)
+          (fun v : TreeColumn r => f.xi * (∑ j, f.inserted j * inheritedColumn r j v) + bornColumn r v),
+        hleft, hright]
+      simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true, mul_one, one_mul]
       dsimp [insertionMass]
       ring
 
@@ -814,7 +847,10 @@ theorem labelled_deletion_mask [Fintype α] (pi : α → ℝ) (hpi : (∑ i, pi 
       ((if u.1.isSome = b then residueObservation d₁ P₁ i u.1 else 0) *
        (if u.2.isSome = c then residueObservation d₂ P₂ i u.2 else 0))) =
       pi i * (survivalWeight d₁ b * survivalWeight d₂ c) := by
-    rw [← Finset.mul_sum, sum_separable,
+    rw [← Finset.mul_sum,
+      sum_separable
+        (fun u : Option α => if u.isSome = b then residueObservation d₁ P₁ i u else 0)
+        (fun v : Option α => if v.isSome = c then residueObservation d₂ P₂ i v else 0),
       residue_observation_mask d₁ P₁ hP₁ i b, residue_observation_mask d₂ P₂ hP₂ i c]
   simp_rw [hrow]
   rw [← Finset.sum_mul, hpi, one_mul, deletion_site_independent]
@@ -827,6 +863,7 @@ theorem word_pushforward [Fintype α] (f : α → β) (w : α → ℝ) (n : ℕ)
   apply Finset.sum_congr rfl
   intro x _
   simp only [Fintype.prod_ite_zero, funext_iff]
+  by_cases h : ∀ j, f (x j) = y j <;> simp [h]
 
 /-- Hence the original-alphabet masked history law is exactly the same law used by the
 one-homology counterexample, for every root length and arbitrary stochastic substitutions. -/
@@ -838,10 +875,17 @@ theorem labelled_deletion_mask_word [Fintype α] (pi : α → ℝ) (hpi : (∑ i
       if (fun j => deletionMask (x j)) = y then
         ∏ j, labelledDeletionSite pi d₁ d₂ P₁ P₂ (x j) else 0) =
       ∏ j, deletionSite d₁ d₂ (deletionPattern (y j)) := by
-  rw [word_pushforward]
-  apply Finset.prod_congr rfl
-  intro j _
-  exact labelled_deletion_mask pi hpi d₁ d₂ P₁ P₂ hP₁ hP₂ (y j)
+  convert word_pushforward (@deletionMask α) (labelledDeletionSite pi d₁ d₂ P₁ P₂) n y using 1
+  · apply Finset.sum_congr rfl
+    intro x _
+    by_cases h : (fun j => deletionMask (x j)) = y <;> simp [h]
+  · apply Finset.prod_congr rfl
+    intro j _
+    refine (labelled_deletion_mask pi hpi d₁ d₂ P₁ P₂ hP₁ hP₂ (y j)).symm.trans ?_
+    unfold labelledMaskWeight
+    apply Finset.sum_congr rfl
+    intro a _
+    by_cases h : deletionMask a = y j <;> simp [h]
 
 theorem labelled_deletion_geometric_word [Fintype α] (pi : α → ℝ)
     (hpi : (∑ i, pi i) = 1) (p d₁ d₂ : ℝ) (P₁ P₂ : α → α → ℝ)
@@ -855,7 +899,7 @@ theorem labelled_deletion_geometric_word [Fintype α] (pi : α → ℝ)
         (List.ofFn (fun j => deletionPattern (y j))) := by
   rw [labelled_deletion_mask_word pi hpi d₁ d₂ P₁ P₂ hP₁ hP₂ n y,
     wordLaw, wordWeight_scale, List.length_ofFn]
-  simp only [wordWeight, List.map_ofFn, List.prod_ofFn]
+  simp only [wordWeight, List.map_ofFn, List.prod_ofFn, Function.comp_apply]
   ring
 
 end LetterMarginal

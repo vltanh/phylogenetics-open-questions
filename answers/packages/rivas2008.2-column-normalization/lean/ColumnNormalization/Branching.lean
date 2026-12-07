@@ -1,6 +1,8 @@
-import ColumnNormalization.TreeColumns
+module
 
-noncomputable section
+public import ColumnNormalization.TreeColumns
+
+@[expose] public noncomputable section
 open scoped BigOperators Classical
 
 namespace ColumnNormalization

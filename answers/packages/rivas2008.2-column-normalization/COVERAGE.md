@@ -1,6 +1,6 @@
 # Paper–Lean correspondence
 
-Status: complete proof **drafts** for all novel numbered results; source-reviewed and uncompiled. No kernel verification or Comparator result is claimed. Mathematical assumptions are the explicit finite nonnegative weights, finite stochastic branch kernels, and parameter ranges in the paper; no new mass formula or model-specific conclusion appears as a hypothesis.
+The formal statements use finite nonnegative weights, finite stochastic branch kernels and the parameter ranges in the manuscript.
 
 | Paper | Principal declarations | Meaning |
 |---|---|---|
@@ -16,7 +16,7 @@ Status: complete proof **drafts** for all novel numbered results; source-reviewe
 | Theorem 4.3 | `tree_ordered_normalized_iff`, `tree_ordered_mass`, `tree_ordered_diverges` | Assembled all-size law, actual tree recursions, complete ordered-alignment classification |
 | Example 4.4 | `two_tip_valid`, `two_tip_masses`, `two_tip_quarter_mass`, `two_tip_half_diverges` | Actual unary two-tip models; ordered mass `9/7` and divergence |
 
-All 76 declarations, including supporting elementary lemmas, are independent Palomar targets. Their source modules are listed in `lean/palomar/ColumnNormalization/target_modules.json`. The generated Solution copies the actual proofs, rather than importing Challenge or trusting a target assertion.
+The Comparator targets include the supporting lemmas. Their source modules are listed in `lean/palomar/ColumnNormalization/target_modules.json`. The generated Solution contains the proofs and imports Mathlib.
 
 ## Definitions and interpretation
 
