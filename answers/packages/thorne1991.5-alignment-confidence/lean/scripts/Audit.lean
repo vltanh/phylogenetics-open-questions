@@ -1,0 +1,7 @@
+import PathConfidence.Main
+
+#print axioms PathConfidence.equal_labeled_counts_equal_weight
+#print axioms PathConfidence.quota_bounds
+#print axioms PathConfidence.grouped_coverage
+#print axioms PathConfidence.conditional_path_coverage
+#print axioms PathConfidence.projection_preserves_mass
