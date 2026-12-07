@@ -1,0 +1,81 @@
+version: v0.4
+project:
+  name: Capped Robinson–Foulds consensus on independent splits
+  description: Literal RF distances, rounding and threshold reduction for finite anchored split families.
+  authors:
+    - Formal Phylogenetics Project
+  responsible_maintainers:
+    - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv: [cs.DS, math.CO, q-bio.PE]
+  msc2020: [05C05, 05C85, 68Q25]
+sources:
+  - title: The complexity of capped Robinson–Foulds consensus on independent splits
+    type: original-proof
+    location: ../../../docs/paper.pdf
+    relationship: formalizes
+  - title: Bayes estimators for phylogenetic reconstruction
+    type: article
+    id: doi:10.1093/sysbio/syr021
+    location: Discussion, p. 538
+    relationship: background
+  - title: On the complexity of robust PCA and ℓ1-norm low-rank matrix approximation
+    authors: [Nicolas Gillis, Stephen Vavasis]
+    type: article
+    id: doi:10.1287/moor.2017.0895
+    location: Theorem 1, decision problem P1
+    relationship: background
+related_formalizations: []
+status:
+  scope: Anchored split geometry, capped rounding, norm threshold equivalence, and binary cover enumeration.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Quot.sound, Classical.choice]
+automation:
+  methods:
+    - method: agent
+fidelity:
+  divergences: The maximal binary optimum uses binary completion of a hierarchy as a hypothesis. The manuscript establishes the graph representation, binary completion, complexity and runtime statements.
+review:
+  status: agent-reviewed
+  notes: The paired gain is the sum of absolute dot products. Projection to ternary choices decreases every RF distance, and concavity resolves missing choices. The two output spaces have the same threshold test.
+alignment:
+  namespace: CappedRF
+  statements:
+    - source: Each corner on the common backbone is a binary hierarchy
+      lean: CappedRF.cornerBinary
+      module: CappedRF.Solution
+      status: proved
+    - source: Literal raw RF distance agrees with the sign dot product formula
+      lean: CappedRF.cornerDistance
+      module: CappedRF.Solution
+      status: proved
+    - source: An unresolved variable position contributes one to raw RF distance
+      lean: CappedRF.partialCubeDistance
+      module: CappedRF.Solution
+      status: proved
+    - source: Any feasible split family has a cube corner of no greater capped risk
+      lean: CappedRF.roundDecision
+      module: CappedRF.Solution
+      status: proved
+    - source: The paired midpoint gain is the sum of absolute row dot products
+      lean: CappedRF.pairedScore
+      module: CappedRF.Solution
+      status: proved
+    - source: The integer threshold is equivalent to the sign-matrix threshold under either output rule
+      lean: CappedRF.decisionEquivalence
+      module: CappedRF.Solution
+      status: proved
+    - source: Each maximal observed family appears in the vertex-cover enumeration
+      lean: CappedRF.cover_recovers_maximal
+      module: CappedRF.Solution
+      status: proved
+    - source: Increasing the set of observed splits of a binary decision cannot increase its capped risk
+      lean: CappedRF.binary_risk_mono
+      module: CappedRF.Solution
+      status: proved
+    - source: A maximal observed split set occurs at a binary optimum given binary completion
+      lean: CappedRF.maximalOptimum_of_completion
+      module: CappedRF.Solution
+      status: proved
