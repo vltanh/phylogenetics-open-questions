@@ -1,0 +1,17 @@
+module
+
+import QuasiOctree.Solution
+
+#print axioms QuasiOctreeChallenge.suffix_attained
+#print axioms QuasiOctreeChallenge.empty_predecessor
+#print axioms QuasiOctreeChallenge.projected_consistency
+#print axioms QuasiOctreeChallenge.partition_consistency
+#print axioms QuasiOctreeChallenge.bound_admissible
+#print axioms QuasiOctreeChallenge.triplet_dominates_pairs
+#print axioms QuasiOctreeChallenge.terminal_order_preserved
+#print axioms QuasiOctreeChallenge.fresh_suffix_counterexample
+#print axioms QuasiOctreeChallenge.free_first_counterexample
+#print axioms QuasiOctreeChallenge.dependency_in_block_or_halo
+#print axioms QuasiOctreeChallenge.suffix_bellman
+#print axioms QuasiOctreeChallenge.regeneration_unique
+#print axioms QuasiOctreeChallenge.retained_surface_bound
