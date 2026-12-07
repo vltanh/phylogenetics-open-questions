@@ -1,0 +1,85 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Coeff}{\mathcal C}
+\title{A binary-partition formula for the total Sackin index of unordered tree shapes}
+\author{Formal Phylogenetics research draft}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For each leaf count we give a finite sum of rational products for the total external path length of rooted unordered unlabelled full binary trees. Its terms depend only on partitions into powers of two. It contains no smaller tree counts, recurrence values, or implicit coefficient extractions. A second formula gives the number of leaves at each depth across all shapes.
+\end{abstract}
+
+\section{The formula}
+Let $\mathcal T_n$ be the rooted, non-plane, unlabelled full binary tree shapes with $n$ leaves, and let
+$S_n=\sum_{T\in\mathcal T_n}\sum_{v\text{ leaf}}d_T(v)$ with the root at depth zero.
+Counting a leaf once per proper ancestor identifies this definition with Definition 1 of Goh, Fuchs and Zhang~\cite{goh}. They ask on p.~5 whether their recurrences (4)--(5) admit a closed formula. Here closed formula means an explicit finite sum of elementary products indexed by binary partitions, in the same enumerative sense as the formula for tree counts in~\cite{bkm}.
+Write $q_i=2^i$. For a finitely supported list $h=(h_i)_{i\ge0}$ of integers and a binary partition $m=(m_i)_{i\ge0}$, with $m_i$ parts of size $q_i$, put
+\[
+ E_i(h,m)=\frac{\sum_{a=0}^i q_a h_a+2\sum_{a<i}q_a m_a}{q_i},
+ \quad
+ W(m,h)=\prod_{i:m_i>0}\frac{\prod_{t=0}^{m_i-1}(E_i(h,m)+2t)}{m_i!}.
+\]
+For $s\ge0$, set $\Coeff_s(h)=\sum_{\sum q_i m_i=s} W(m,h)$, with $\Coeff_0(h)=1$. Denote by $e_i$ the $i$th unit vector and $h^j=\sum_{i=0}^j e_i$.
+\begin{theorem}\label{thm:total}
+For $n\ge1$,
+\[
+ S_n=\sum_{j:q_j\le n}\left(
+ \sum_{a=0}^j\Coeff_{n-q_j}(h^j+e_a)-\Coeff_{n-q_j}(h^j)\right).
+\]
+\end{theorem}
+For example $S_4=17$, from the balanced and the caterpillar shape with totals $8$ and $9$. The recurrence remains an efficient way to compute successive values.
+
+\section{Proof}
+Let $B(z)=\sum_{n\ge1}|\mathcal T_n|z^n$. The unordered pair of children gives $2B(z)=2z+B(z)^2+B(z^2)$, equation (3) of~\cite{goh}. Work with formal power series over $\mathbb Q$ and write $U_i=1-B(z^{q_i})$.
+\begin{lemma}\label{lem:product}
+For each finitely supported integer sequence $h$,
+\[
+ [z^s]\prod_{i\ge0}U_i^{-h_i}=\Coeff_s(h).
+\]
+\end{lemma}
+\begin{proof}
+The shape equation gives $U_i^2=U_{i+1}-2z^{q_i}$ and $U_i(0)=1$.
+Expand at levels $i=0,1,\ldots$ in that order. If the current exponent is $-E$, choosing $m_i$ factors of $z^{q_i}$ from the binomial expansion of
+$U_{i+1}^{-E/2}(1-2z^{q_i}/U_{i+1})^{-E/2}$
+produces the coefficient $\prod_{t=0}^{m_i-1}(E+2t)/m_i!$
+and adds $E/2+m_i$ to the next positive-sign exponent parameter.
+Thus the parameter at level $i$ equals $h_i+E_{i-1}/2+m_{i-1}$ for $i>0$ and $h_0$ for $i=0$. Unrolling gives exactly $E_i(h,m)$. Above level $\lfloor\log_2 s\rfloor$ all remaining series have constant term one and positive terms of degree exceeding $s$. Collecting terms of degree $s$ proves the lemma, including the constant term when $s=0$.
+\end{proof}
+For $h$ supported at level zero the lemma specializes Gessel's Theorem 6.1~\cite{gessel} by setting each power-sum variable $p_i=z^i$. The extra levels allow us to weight a distinguished path in a tree.
+
+Let $F(z,u)=\sum_T z^{|T|}\sum_{v\text{ leaf}}u^{d_T(v)}$, where $|T|$ is the number of leaves. An unordered pair of distinct children contributes both child profiles, represented exactly once by $BF$. For identical children $BF$ counts one copy of the profile, so add the second copy by $F(z^2,u)$. Raising all child depths by one gives
+\[
+ F(z,u)=z+u\bigl(B(z)F(z,u)+F(z^2,u)\bigr).
+\]
+At $u=1$, $F(z,1)=zB'(z)$. Differentiating at one gives precisely the generating equation of (4)--(5) of~\cite{goh}, with $S_1=0$. Instead solve the profile equation by repeated substitution:
+\begin{equation}\label{eq:profile}
+ F(z,u)=\sum_{j\ge0}z^{q_j}u^j\prod_{i=0}^j(1-uB(z^{q_i}))^{-1}.
+\end{equation}
+The discarded tail after level $j$ has degree at least $q_{j+1}$. Differentiating a summand at $u=1$ multiplies its value by $j+\sum_{i=0}^j(U_i^{-1}-1)=\sum_{i=0}^j U_i^{-1}-1$. Lemma~\ref{lem:product} now gives Theorem~\ref{thm:total}.
+
+\section{Leaf depths}
+\begin{theorem}\label{thm:depth}
+The number $N_{n,d}$ of leaves at depth $d$ summed over all shapes in $\mathcal T_n$, for $n\ge1$ and $d\ge0$, equals
+\[
+ \sum_{\substack{j\le d\\q_j\le n}}
+ \ \sum_{\substack{k_0+\cdots+k_j=d-j\\k_i\ge0}}
+ \ \sum_{0\le v_i\le k_i}
+ (-1)^{\sum_i v_i}\left(\prod_{i=0}^j\binom{k_i}{v_i}\right)
+ \Coeff_{n-q_j}\!\left(-\sum_{i=0}^j v_i e_i\right).
+\]
+\end{theorem}
+\begin{proof}
+In (\ref{eq:profile}), choosing $u^{k_i}$ from the $i$th geometric factor gives $B(z^{q_i})^{k_i}=(1-U_i)^{k_i}$. Expand each ordinary binomial, then apply Lemma~\ref{lem:product}.
+\end{proof}
+This yields the full law of the depth of a uniform leaf in a uniform shape: divide by $n|\mathcal T_n|=\sum_d N_{n,d}$. In particular $\sum_d d N_{n,d}=S_n$.
+
+\begin{thebibliography}{3}
+\bibitem{goh} G. Goh, M. Fuchs and L. Zhang. Two results about the Sackin and Colless indices for phylogenetic trees and their shapes. \emph{J. Math. Biol.} 85 (2022), 69. \href{https://doi.org/10.1007/s00285-022-01831-2}{doi:10.1007/s00285-022-01831-2}.
+\bibitem{bkm} S. Billey, M. Konvalinka and F. A. Matsen IV. On the enumeration of tanglegrams and tangled chains. \emph{J. Combin. Theory Ser. A} 146 (2017), 239--263. Theorem 2. \href{https://doi.org/10.1016/j.jcta.2016.10.003}{doi:10.1016/j.jcta.2016.10.003}.
+\bibitem{gessel} I. M. Gessel. Counting tanglegrams with species. \emph{J. Combin. Theory Ser. A} 184 (2021), 105498. Theorem 6.1 and equation (16). \href{https://doi.org/10.1016/j.jcta.2021.105498}{doi:10.1016/j.jcta.2021.105498}.
+\end{thebibliography}
+\end{document}
