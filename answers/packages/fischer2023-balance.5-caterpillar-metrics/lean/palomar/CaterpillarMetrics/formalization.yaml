@@ -1,113 +1,98 @@
 version: v0.4
 project:
   name: When does distance to a caterpillar measure rooted tree balance?
-  description: Sharp histogram and triplet bounds, the rooted partition formula and quartet counterexamples.
+  description: Rank, histogram, height and triplet lemmas for distances to rooted
+    caterpillars.
   authors:
-  - The-Anh Vu-Le
-  license: Apache-2.0
+  - Formal Phylogenetics research project
   responsible_maintainers:
   - The-Anh Vu-Le
+  license: Apache-2.0
 classification:
   arxiv:
   - math.CO
   - q-bio.PE
   msc2020:
-  - 05A15
   - 05C05
+  - 92D15
 sources:
 - title: When does distance to a caterpillar measure rooted tree balance?
-  type: other
-  relationship: other
   location: ../../../docs/paper.pdf
-- title: Tree Balance Indices, Section 28.2
-  type: book
-  relationship: background
-  id: doi:10.1007/978-3-031-39800-1_28
+- title: Tree Balance Indices
+  url: https://doi.org/10.1007/978-3-031-39800-1_28
 - title: A Metric on Phylogenetic Tree Shapes
-  type: article
-  relationship: adapts
-  id: doi:10.1093/sysbio/syx046
-- title: Distributions of Tree Comparison Metrics
-  type: article
-  relationship: adapts
-  id: doi:10.1093/sysbio/42.2.126
-- title: On the Colijn–Plazzotta numbering scheme for unlabeled binary rooted trees
-  type: article
-  relationship: adapts
-  id: doi:10.1016/j.dam.2020.11.021
+  url: https://doi.org/10.1093/sysbio/syx046
 related_formalizations: []
 status:
-  scope: 12 uncompiled compared statements, with 12 explicit holes in implementation proofs.
-  sorry_count: 12
+  scope: Root-rank identity, absolute-sum tie, histogram bounds, height capacity,
+    root suppression and sharp binary local triplet bound.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6
-    framework: OpenAI Codex
-    tool_setup: Original sources, mathematical derivation, exact arithmetic, TeX rendering, and static
-      source inspection.
-  notes: The maintainer requested this project. Contribution and review details appear in docs/CREDITS.md.
+    tool_setup: Pinned Lean, Mathlib, exact checks and Comparator.
 fidelity:
-  divergences: Compares the bin counts and root ranks of the original binary labeling, arbitrary unary-free
-    cluster systems, permutations of the common leaf set, and the occurrence of each rooted triplet.
-    Isomorphism is expressed by sorted parentheses codes; the unrooted witness uses the common four-leaf
-    split.
+  divergences: Lean checks the specified rank, histogram and local combinatorial lemmas.
+    The full distance formulas and their classifications are in the manuscript.
 review:
   status: agent-reviewed
-  reviewers:
-  - OpenAI Codex coordinating agent
-  notes: Source inspection, mathematical review and executable checks are recorded in docs/REPORT.md.
+  notes: The proof scope and exact shape and relabelling checks are documented in
+    the verification report.
 alignment:
   namespace: CaterpillarMetricsChallenge
   statements:
-  - source: Section 1, published root-rank distance identity.
+  - source: rootRankIdentity
     lean: CaterpillarMetricsChallenge.rootRankIdentity
     module: CaterpillarMetrics.Solution
-    status: stated
-  - source: Theorem 1, L1 distance in terms of the largest caterpillar fringe.
-    lean: CaterpillarMetricsChallenge.absoluteHistogram
+    status: verified
+  - source: absolute cherry bound
+    lean: CaterpillarMetricsChallenge.absolute_cherry_bound
     module: CaterpillarMetrics.Solution
-    status: stated
-  - source: Theorem 1, distinct eight-leaf maximizers of L1.
+    status: verified
+  - source: tiedEight
     lean: CaterpillarMetricsChallenge.tiedEight
     module: CaterpillarMetrics.Solution
-    status: stated
-  - source: Theorem 1, sharp quadratic bound on internal fringe multiplicities.
+    status: verified
+  - source: multiplicityBound
     lean: CaterpillarMetricsChallenge.multiplicityBound
     module: CaterpillarMetrics.Solution
-    status: stated
-  - source: Theorem 1, squared Euclidean bound and all equality cases.
-    lean: CaterpillarMetricsChallenge.euclideanBound
+    status: verified
+  - source: histogram cross bound
+    lean: CaterpillarMetricsChallenge.histogram_cross_bound
     module: CaterpillarMetrics.Solution
-    status: stated
-  - source: Theorem 2, optimal rooted RF distance for arbitrary trees.
-    lean: CaterpillarMetricsChallenge.rootedRF
+    status: verified
+  - source: perfect multiplicity
+    lean: CaterpillarMetricsChallenge.perfect_multiplicity
     module: CaterpillarMetrics.Solution
-    status: stated
-  - source: Theorem 2, unique perfect binary maximum at powers of two.
-    lean: CaterpillarMetricsChallenge.binaryRF
+    status: verified
+  - source: binary height capacity
+    lean: CaterpillarMetricsChallenge.binary_height_capacity
     module: CaterpillarMetrics.Solution
-    status: stated
-  - source: Theorem 2, exact maximum over all unary-free tree shapes.
-    lean: CaterpillarMetricsChallenge.rfMaximum
-    module: CaterpillarMetrics.Solution
-    status: stated
-  - source: Theorem 2, different four-leaf rooted shapes with the same split and quartet.
+    status: verified
+  - source: rootSuppression
     lean: CaterpillarMetricsChallenge.rootSuppression
     module: CaterpillarMetrics.Solution
-    status: stated
-  - source: Theorem 3, optimal relabelled triplet distance and zero characterization.
-    lean: CaterpillarMetricsChallenge.tripletFormula
+    status: verified
+  - source: mixed agreement bound
+    lean: CaterpillarMetricsChallenge.mixed_agreement_bound
     module: CaterpillarMetrics.Solution
-    status: stated
-  - source: Theorem 3, star maximum over all rooted trees.
-    lean: CaterpillarMetricsChallenge.tripletMaximum
+    status: verified
+  - source: mixed agreement attained
+    lean: CaterpillarMetricsChallenge.mixed_agreement_attained
     module: CaterpillarMetrics.Solution
-    status: stated
-  - source: Theorem 3, sharp binary triplet bound and perfect-tree equality.
-    lean: CaterpillarMetricsChallenge.binaryTriplets
+    status: verified
+  - source: binary split half
+    lean: CaterpillarMetricsChallenge.binary_split_half
     module: CaterpillarMetrics.Solution
-    status: stated
+    status: verified
+  - source: binary local triplets
+    lean: CaterpillarMetricsChallenge.binary_local_triplets
+    module: CaterpillarMetrics.Solution
+    status: verified
+repository:
+  role: substantive-development

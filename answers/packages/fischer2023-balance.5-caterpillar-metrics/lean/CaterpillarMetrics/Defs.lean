@@ -1,6 +1,6 @@
 module
 public import Mathlib
-public noncomputable section
+@[expose] public noncomputable section
 namespace CaterpillarMetrics
 open scoped BigOperators
 
@@ -28,7 +28,7 @@ def cat : ℕ → Tree
 def perfect : ℕ → Tree
   | 0 => .leaf
   | h+1 => fork (perfect h) (perfect h)
-def star (n : ℕ) : Tree := if n<2 then .leaf else .node n (fun _ => .leaf)
+def star (n : ℕ) : Tree := if n < 2 then .leaf else .node n (fun _ => .leaf)
 def code : Tree → List ℕ
   | .leaf => [1,0]
   | .node _ f => 1::(((List.ofFn fun i => code (f i)).mergeSort (·≤·)).flatten++[0])
@@ -55,7 +55,7 @@ def allClusters : Tree → ℕ → Clusters
   | .node d f,offset =>
     let total := (List.ofFn fun i => leaves (f i)).sum
     insert (below total offset) (Finset.univ.biUnion (fun i : Fin d =>
-      allClusters (f i) (offset+∑ j : Fin d, if j.val<i.val then leaves (f j) else 0)))
+      allClusters (f i) (offset+∑ j : Fin d, if j.val < i.val then leaves (f j) else 0)))
 def proper (t : Tree) := (allClusters t 0).erase (below (leaves t) 0)
 def orders (n : ℕ) := (List.range n).permutations
 def catClusters (xs : List ℕ) := (Finset.Ico 2 xs.length).image (fun j => (xs.take j).toFinset)
@@ -63,7 +63,7 @@ def delta (a b : Clusters) := (a\b).card+(b\a).card
 def rf (t : Tree) := (((orders (leaves t)).map (fun xs => delta (proper t) (catClusters xs))).min?).getD 0
 def sides (clusters : Clusters) (n : ℕ) := clusters.biUnion (fun s =>
   let complement := below n 0 \ s
-  if 2≤s.card ∧ 2≤complement.card then {s,complement} else ∅)
+  if 2 ≤ s.card ∧ 2 ≤ complement.card then {s,complement} else ∅)
 def maxRF (n : ℕ) :=
   let h := Nat.log2 (n-1)+1
   let cost := ((List.range h).map fun j => 2*(j+1)+((n+2^j-1)/2^j-2)).min?
@@ -88,4 +88,11 @@ def localTriplets : Tree → ℕ
   | .leaf => 0
   | .node _ f => toll (List.ofFn fun i => leaves (f i))+
       (List.ofFn fun i => localTriplets (f i)).sum
+
+/-- Number of mixed triples whose last letter is their singleton color.
+The list starts at the outer end of the caterpillar order. -/
+def mixedAgreement : List Bool → ℕ
+  | [] => 0
+  | q :: tail => (tail.count (!q)).choose 2 + mixedAgreement tail
+
 end CaterpillarMetrics
