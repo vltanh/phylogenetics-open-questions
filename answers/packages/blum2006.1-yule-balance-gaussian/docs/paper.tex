@@ -1,0 +1,354 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\emergencystretch}{2em}
+\title{A contraction proof of Gaussian limits for Yule balance scores}
+\author{Formal Phylogenetics research draft}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Blum, Fran\c{c}ois and Janson proposed using the contraction
+method to study Shao--Sokal's \(B_1\) index and the modified
+Fusco--Cronk indices under the Yule model.
+We give a direct bounded-toll contraction argument that allows the
+root contribution to depend on both realized subtrees. It proves
+a joint Gaussian limit with a convergent covariance series for the
+additive scores and for both Purvis corrections of the tree mean.
+A set of six equal-height eight-leaf trees proves positive
+definiteness by local replacements.
+\end{abstract}
+
+\section{Model and definitions}
+
+Remark 4 of Blum, Fran\c{c}ois and Janson~\cite[p.~2200]{blum}
+asks for Yule limiting distributions of additive balance statistics,
+particularly Shao and Sokal's \(B_1\)~\cite{ss} and the Fusco--Cronk
+statistic as modified by Purvis, Katzourakis and Agapow~\cite{pka}.
+This is catalogue question \texttt{blum2006.1}.
+We study the ordinary total and both corrected tree means.
+A fringe tree \(T_v\) consists of a vertex and its descendants.
+For \(B_1\) the contribution \(1/H(T_v)\) is summed over
+proper internal fringe trees, with height measured in edges.
+A leaf contributes zero. Let \(F_B\) denote the sum also including
+the root whenever it is internal, so \(|F_B-B_1|\le1\).
+
+At a vertex with daughter leaf counts \(i,j\) and \(m=i+j\ge4\),
+define
+\[
+ a(i,j)=\frac{\max(i,j)-\lceil m/2\rceil}{m-1-\lceil m/2\rceil},
+ \qquad
+ e_m=\begin{cases}(m-1)/m&m\text{ even},\\1&m\text{ odd}.\end{cases}
+\]
+Then the ordinary and prime node values are \(a\) and \(e_m a\).
+For the weighted correction take weight
+\(w=e_m(1+\boldsymbol1_{\{i=j\}})\);
+the numerator \(w a\) equals \(e_m a\).
+All these tolls are zero at vertices with fewer than four leaves.
+Let \(S,S',K,W\) be the sums of \(a,e_m a,
+\boldsymbol1_{\{m\ge4\}},w\), respectively.
+For \(n\ge4\), the ordinary, prime, and weighted tree means are
+\(S/K,S'/K,S'/W\), the last agreeing with the normalized
+weights on p.~102 of~\cite{pka}. Single-vertex root statistics
+have finite distributions from the uniform root split itself.
+
+Orient the daughters in a Yule tree using fair coins.
+For \(n\ge2\) the size \(I\) of the first daughter is uniform
+on \(1,\ldots,n-1\), and given \(I=i\) the daughters
+are independent Yule trees of sizes \(i,n-i\).
+Leaf labels play no role in these statistics.
+
+\section{A bounded-toll contraction lemma}
+
+Let \(b\) be any bounded real function of a plane binary tree,
+with \(b=0\) at a leaf, and set \(F_n=\sum_v b(T_v)\).
+Write \(a_n=\mathbb E F_n\), \(v_n=\operatorname{Var}F_n\), and
+\(\tau_n=\mathbb E b(T_n)\). The root toll may depend on the
+two realized daughters as well as on their sizes.
+
+\begin{theorem}\label{thm:bounded}
+For such a toll, there are \(\mu\in\mathbb R\) and \(\sigma^2\ge0\)
+such that
+\[
+ \mathbb E F_n=n\mu+O(1),\qquad
+ v_n/n\longrightarrow\sigma^2,\qquad
+ (F_n-n\mu)/\sqrt n\ \Rightarrow\ N(0,\sigma^2).
+\]
+For finitely many bounded tolls these conclusions hold jointly,
+with covariance obtained by polarizing the scalar variance limits.
+Let \(X_n=F_n-a_n\). In the usual coupled tree recursion write
+\(X_n=L_n+R_n\), where \(L_n=X_I+X'_{n-I}\) is the sum of
+the daughter scores centered at their own means. Then
+\[
+ \mu=2\sum_{m\ge1}\frac{\tau_m}{m(m+1)},\qquad
+ \sigma^2=2\sum_{m\ge1}
+       \frac{\mathbb E R_m^2+2\mathbb E(L_m R_m)}{m(m+1)} .
+\]
+Both sums are absolutely convergent, with the \(m=1\)
+terms interpreted as zero.
+\end{theorem}
+
+\begin{proof}
+A sequence satisfying \(u_1=t_1=0\) and
+\(u_n=t_n+2\sum_{i<n}u_i/(n-1)\) has
+\(u_n=t_n+2n\sum_{i<n}t_i/[i(i+1)]\), by induction.
+Apply this with \(u_n=a_n,t_n=\tau_n\).
+The tail of the displayed mean series is bounded by a
+constant times \(1/n\). Thus \(a_n=n\mu+O(1)\).
+The actual centered remainder
+\(R_n=b(T_n)+a_I+a_{n-I}-a_n\) is uniformly bounded by
+some \(C\). No independence of \(R_n\) from the two daughter
+scores is needed.
+
+Put \(w_n=\mathbb E L_n^2=2\sum_{i<n}v_i/(n-1)\),
+and define \(t_n=\mathbb E R_n^2+2\mathbb E(L_n R_n)\).
+Then \(v_n=w_n+t_n\) and \(|t_n|\le C^2+2C\sqrt{w_n}\).
+For \(M_{n-1}=\max_{i<n}v_i/i\) one has
+\(w_i\le iM_{n-1}\) for \(2\le i\le n\).
+The same recurrence solution for \(v_n\) therefore gives
+\(v_n/n\le C_0+C_1\sqrt{M_{n-1}}\) with finite constants
+independent of \(n\), using \(\sum i^{-3/2}<\infty\).
+A sufficiently large fixed upper bound is preserved by this
+inequality, so \(v_n=O(n)\) and \(t_n=O(\sqrt n)\).
+The recurrence solution now gives the stated variance limit.
+If the limit is zero, Chebyshev's inequality gives the
+degenerate normal.
+
+For positive \(\sigma^2\), first bound the fourth moments by
+\(\mathbb E X_n^4=O(n^2)\).
+Conditional on \(I=i\), writing \(j=n-i\),
+\[
+ \mathbb E[L_n^4\mid I=i]=\mathbb E X_i^4+\mathbb E X_j^4+6v_iv_j .
+\]
+For any \(\delta>0\), the elementary inequality
+\(|L_n+R_n|^4\le(1+\delta)|L_n|^4+C_\delta |R_n|^4\)
+follows from convexity. Since
+\(\mathbb E[I^2+(n-I)^2]\le2n^2/3\), choose
+\((1+\delta)2/3<1\) and use induction with a sufficiently
+large constant. This proves the fourth moment bound,
+including bounded third absolute moments after variance scaling.
+
+Use the ideal metric \(\zeta_3\) on laws with equal first two
+moments, defined by supremizing expectation differences over
+twice differentiable real functions whose second derivatives
+are Lipschitz with constant one. One may impose
+\(f(0)=f'(0)=f''(0)=0\) by subtracting a quadratic.
+Such tests satisfy \(|f'(x)|\le |x|^2/2\).
+Consequently, for a coupling of \(X,Y\) with equal first and
+second moments,
+\[
+ \zeta_3(X,Y)\le\tfrac12
+       \mathbb E\bigl[|X-Y|\max(|X|,|Y|)^2\bigr].
+\]
+Independently adding a common variable preserves the test class,
+and scaling by \(c\) multiplies the Lipschitz constant by
+\(|c|^3\). These are the contraction properties used below
+(see also~\cite{rr}).
+
+For large \(n\), let \(Y_n=X_n/\sqrt{v_n}\) and
+\(\widetilde Y_n=L_n/\sqrt{w_n}\).
+Both are centered with variance one.
+The \(L^2\) triangle inequality gives
+\(|\sqrt{v_n}-\sqrt{w_n}|\le C\).
+Their coupled difference is therefore \(O(n^{-1/2})\)
+times \(1+|\widetilde Y_n|\). The test-function bound
+and fourth moments give
+\(\zeta_3(Y_n,\widetilde Y_n)=O(n^{-1/2})\).
+
+Conditional on \(I=i\), replace the two independent standardized
+daughter laws in \(\widetilde Y_n\) by independent standard
+normals \(Z,Z'\), giving a mixture \(G_n\).
+If \(v_i=0\) the corresponding coefficient and term are zero.
+In an occupied term the coefficient is \(\sqrt{v_i/w_n}\);
+the conditional normal variance is
+\((v_i+v_j)/w_n\). It converges to one uniformly in \(i\),
+since \(v_i=\sigma^2 i+o(i)\).
+As \(G_n\) has unconditional variance one,
+coupling it to \(Z\) by scaling \(Z\) with the square root
+of this conditional variance yields
+\(\zeta_3(G_n,Z)\to0\).
+
+Write \(D_i=\zeta_3(Y_i,Z)\) for \(v_i>0\) and set \(D_i=0\)
+otherwise. These are bounded by the uniform third moment bounds.
+The conditional comparison and triangle inequality give
+\[
+ D_n\le o(1)+\mathbb E\left[
+              \left(\frac{v_I}{w_n}\right)^{3/2}D_I+
+              \left(\frac{v_{n-I}}{w_n}\right)^{3/2}D_{n-I}
+                          \right].
+\]
+The total expected coefficient tends to
+\(\int_0^1[x^{3/2}+(1-x)^{3/2}]\,dx=4/5\).
+The contribution of any fixed finite set of indices tends to
+zero. Hence \(\limsup D_n\le(4/5)\limsup D_n\), proving
+convergence in \(\zeta_3\). This implies weak convergence,
+for instance by testing appropriately rescaled sines and cosines.
+The change to the linear centering is negligible.
+Apply the argument to arbitrary linear combinations of a
+finite set of tolls and use Cram\'er--Wold for the joint law.
+\end{proof}
+
+\section{Nondegenerate limits of the source's indices}
+
+\begin{corollary}\label{cor:main}
+The vector \((B_1,S,S',K,W)\) has a joint \(\sqrt n\)-scale
+Gaussian limit around its linear means and a positive definite
+covariance matrix \(\Gamma\).
+In particular,
+\[
+ \sqrt n\left(\frac{B_1}{n}-\mu_B,\quad
+       \frac SK-\left(2\log2-\frac56\right),\
+       \frac{S'}K-\frac12,\
+       \frac{S'}W-\frac12\right)
+\]
+has a nondegenerate centered multivariate normal limit.
+Its covariance is obtained from \(\Gamma\) by the
+usual derivative of the three ratios. Here
+\(\mu_B=2\sum_{m\ge2}\mathbb E[1/H(T_m)]/[m(m+1)]\).
+\end{corollary}
+
+\begin{proof}
+All five associated root-included tolls are bounded.
+Removing the bounded \(B_1\) root toll has no effect at
+scale \(\sqrt n\). At any eligible size the corrected node
+mean is \(1/2\) by the uniform root split. The ordinary
+mean is \(1/2\) at odd size \(m\) and
+\(m/[2(m-1)]\) at even size. The average weight is one:
+at even \(m\) the balanced split occurs with probability
+\(1/(m-1)\), and at odd \(m\) the weights are always one.
+The mean series gives
+\[
+ (\mu_S,\mu_{S'},\mu_K,\mu_W)
+   =(\log2-5/12,\ 1/4,\ 1/2,\ 1/2).
+\]
+For the first coordinate here, the difference from \(1/4\)
+is \(\sum_{m\ge4,\ m\text{ even}}1/[(m-1)m(m+1)]
+=\log2-2/3\), by partial fractions.
+Apply the delta method. At the displayed means the derivative in coordinates
+\((B_1,S,S',K,W)\) has rows
+\[
+(1,0,0,0,0),quad
+(0,2,0,-4mu_S,0),quad
+(0,0,2,-1,0),quad
+(0,0,2,0,-1).
+\]
+The rows are independent.
+
+For positive definiteness, consider the six eight-leaf
+height-five trees in Table~\ref{tab:witnesses}.
+Their vectors of root-included scores have differences
+from the first row spanning \(\mathbb R^5\):
+the exact determinant in the displayed order is \(5/1728\).
+In a tree with \(n>8\) leaves, the eight-leaf fringe interiors
+are disjoint. Expose their exterior, and at each location
+reveal its full interior unless it belongs to the six witnesses.
+The recursive splitting law makes the remaining interiors
+independent, each with the size-eight Yule law restricted
+to those six trees. All six probabilities are positive.
+The exterior tolls are fixed: sizes and heights of the six
+options agree, so replacing an interior preserves all the
+ancestor sizes and heights used by the tolls.
+Each marked location thus contributes a strictly positive
+conditional variance in every nonzero linear direction.
+The expected number of all eight-leaf opportunities is
+\(2n/(8\cdot9)\), by the same expectation recurrence with
+toll \(\boldsymbol1_{\{m=8\}}\).
+Each opportunity is marked with the same positive probability.
+The law of total variance gives a strictly positive linear
+lower bound, in each fixed nonzero direction, for the full
+variance. This proves that \(\Gamma\) is positive definite.
+\end{proof}
+
+Use \(o\) for a leaf and parentheses for joining two children.
+For a shorter display set \(D=(oo)\), \(E=(Do)\), \(A=(DD)\),
+\(H=(AD)\), \(J=(Ao)\), and \(L=(Eo)\). Then
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrrrr}
+\toprule
+tree & \(F_B\)&\(S\)&\(S'\)&\(K\)&\(W\)\\
+\midrule
+\(((Ho)o)\) & \(257/60\)&\(5/2\)&\(55/24\)&\(4\)&\(101/24\)\\
+\(((JD)o)\) & \(257/60\)&\(5/2\)&\(19/8\)&\(4\)&\(35/8\)\\
+\(((Jo)D)\) & \(257/60\)&\(8/3\)&\(29/12\)&\(4\)&\(101/24\)\\
+\((((EE)o)o)\) & \(227/60\)&\(2\)&\(15/8\)&\(3\)&\(85/24\)\\
+\((((ED)D)o)\) & \(257/60\)&\(3/2\)&\(11/8\)&\(3\)&\(23/8\)\\
+\(((LE)o)\) & \(227/60\)&\(2\)&\(13/8\)&\(3\)&\(21/8\)\\
+\bottomrule
+\end{tabular}
+\caption{Equal-size and equal-height replacement witnesses.
+Each row has eight leaves and height five.}
+\label{tab:witnesses}
+\end{table}
+
+\section{Earlier results}
+
+Deleting the external leaves of a plane Yule tree on \(n\) leaves
+gives the random binary search tree on \(n-1\) keys. The two recursions
+have the same uniform split after subtracting one from each daughter
+leaf count, and they give independent daughters conditionally on that
+split. Bounded fringe tolls therefore satisfy the general Gaussian
+theorem of Holmgren and Janson~\cite[Theorem 1.14, Corollary 1.15
+and Remark 1.27]{hj}, whose proof uses truncation and Stein's method.
+Their Theorem 1.30 gives a variance series and a degeneracy criterion
+for size-only tolls.
+
+Hwang and Neininger~\cite[Section 4.3, Theorem 4]{hn} use the
+contraction method for small tolls that can depend on the split.
+The recurrence assumes that the daughter score sequences are
+independent of the split and toll pair. A size-based Fusco--Cronk
+toll meets this independence condition. A deterministic shift per
+internal vertex can make its mean bounded away from zero for the
+moment condition, without affecting fluctuations. In the positive
+linear-variance case the theorem applies to each scalar projection.
+The \(B_1\) root toll depends on the realized heights. For example, at
+the split \(4+1\), the balanced and comb daughters of size four have
+different root-included \(B_1\) scores and heights, so the parent toll
+varies with that daughter score even at a fixed split.
+
+The \(B_1\) catalogue study~\cite{b1} applies the fringe theorem under
+Yule and proves the corresponding limit under PDA. The Fusco--Cronk
+moment study~\cite{fc} treats the ordinary and prime scores. The
+dependent-toll contraction above and the common replacement
+witness yield a joint nondegenerate law for \(B_1\) and the Fusco--Cronk
+scores, including the weighted correction.
+
+\paragraph{Credits.}
+Michael G. B. Blum, Olivier Fran\c{c}ois and Svante Janson posed
+the question. The-Anh Vu-Le directed the research.
+
+\begin{thebibliography}{9}
+\bibitem{blum} M. G. B. Blum, O. Fran\c{c}ois and S. Janson.
+The mean, variance and limiting distribution of two statistics
+sensitive to phylogenetic tree balance. \emph{Ann. Appl. Probab.}
+16, 2195--2214 (2006). \href{https://doi.org/10.1214/105051606000000547}{DOI}.
+\bibitem{ss} K. Shao and R. Sokal. Tree balance.
+\emph{Syst. Zool.} 39, 266--276 (1990).
+\href{https://doi.org/10.2307/2992186}{DOI}.
+\bibitem{pka} A. Purvis, A. Katzourakis and P.-M. Agapow.
+Evaluating phylogenetic tree shape: Two modifications to
+Fusco \& Cronk's method. \emph{J. Theor. Biol.} 214, 99--103 (2002).
+\href{https://doi.org/10.1006/jtbi.2001.2443}{DOI}.
+\bibitem{rr} R. Neininger and L. R\"uschendorf.
+A general limit theorem for recursive algorithms and combinatorial
+structures. \emph{Ann. Appl. Probab.} 14, 378--418 (2004).
+\href{https://doi.org/10.1214/aoap/1075828056}{DOI}.
+\bibitem{hn} H.-K. Hwang and R. Neininger.
+Phase change of limit laws in the quicksort recurrence under varying
+toll functions. \emph{SIAM J. Comput.} 31, 1687--1722 (2002).
+\href{https://doi.org/10.1137/S009753970138390X}{DOI}.
+\bibitem{hj} C. Holmgren and S. Janson.
+Limit laws for functions of fringe trees for binary search trees
+and random recursive trees. \emph{Electron. J. Probab.} 20,
+paper 4 (2015). \href{https://doi.org/10.1214/EJP.v20-3627}{DOI}.
+\bibitem{b1} Formal Phylogenetics. Exact moments and Gaussian
+fluctuations of the \(B_1\) tree balance index. Catalogue draft,
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/597}{PR 597}.
+\bibitem{fc} Formal Phylogenetics. Exact moments of mean and total
+Fusco--Cronk scores. Catalogue draft, \href{https://github.com/vltanh/phylogenetics-open-questions/pull/622}{PR 622}.
+\end{thebibliography}
+\end{document}
