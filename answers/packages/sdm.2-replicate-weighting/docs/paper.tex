@@ -1,0 +1,143 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{\mathsf T}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\title{Weighting and correcting the SDM scale fit with repeated distance panels}
+\author{Formal Phylogenetics}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The SDM criterion penalizes differences between rescaled estimates of a common pair distance. Each scale multiplies noise as well as signal. We derive an exact condition under which fixed weighted least squares minimizes its population loss at the noiseless scales. For two sources with the same noiseless distances but unequal proportional noise covariances, every fixed positive weight biases that minimizer, even after fitting the SDM taxon shifts. We propose a covariance-weighted criterion that multiplies residual contrasts of independent repeats instead of squaring the residual from one panel. Its expectation equals the noiseless quadratic for every within-panel covariance. All cross-products can be accumulated without enumerating pairs of panels. A spectral condition gives a unique positive estimate and a finite scale-error bound. Covariance components within the span of the fitted pair means and taxon offsets drop out when those effects are profiled.
+\end{abstract}
+
+\section{The original weighted fit}
+Criscuolo, Berry, Douzery and Gascuel \cite{sdm}, Eqs.~(1)--(6), fit a scale $\alpha_p$ and taxon offsets $a_{ip}$ to the distance matrix for each source~$p$. Here a panel is a vector indexed by the observed source--pair combinations, with one slot $(p,e)$ per observed pair $e=\{i,j\}$ in source $p$. Let $k\ge2$ be the number of sources and let $y$ denote one panel. Define
+\[
+(A(y)\alpha)_{(p,e)}=\alpha_p y_{(p,e)},\qquad
+(Ba)_{(p,e)}=a_{ip}+a_{jp},\qquad
+(Sd)_{(p,e)}=d_e.
+\]
+The scales sum to $k$. The offsets are constrained to sum to zero across sources for each taxon and across taxa for each source, as in Eqs.~(5)--(6). Write $\mathcal A$ for the subspace of allowed offsets. One may include further homogeneous offset constraints, if needed for identifiability. In Eq.~(1), the objective for each pair is the weighted variance, with normalized weights $w_p/W_e$ where $W_e=\sum_{p:e\text{ observed in }p}w_p$. The within-pair weighted mean in Eq.~(2) arises by minimizing over $d_e$. Thus for diagonal precision $W$ with diagonal $w_p/W_e$, the objective is
+\[
+ \inf_{d,\,a\in\mathcal A}
+       (A(y)\alpha+Ba-Sd)^{\T}W(A(y)\alpha+Ba-Sd).
+\]
+In the original fit, the analyzed slots contain pairs observed in at least two sources. Offsets are constrained on the source taxa participating in those comparisons. If the offset space is held fixed, a pair observed only once contributes zero to the diagonal loss, since its own consensus absorbs the residual. A diagonal $W$ also allows pair-specific confidence weights. The question on p.~753 calls for new weighting inside this fit.
+
+For arbitrary symmetric positive definite precision $W=\Sigma^{-1}$, let $\mathcal N=\operatorname{im}(S)+B\mathcal A$ and choose a full-row-rank contrast matrix $C$ with kernel $\mathcal N$. We work in the informative case with at least one contrast. Define $L(y)=CA(y)$ and $G=(C\Sigma C^{\T})^{-1}$. In particular $C$ depends only on the observation pattern and constraints. Fixed positive choices of $G$ include identity weighting and the $G$ induced by the original diagonal precision.
+
+\begin{lemma}[Profiling the weights]\label{lem:profile}
+For every vector $z$ of observed entries,
+\[
+ \inf_{n\in\mathcal N}(z-n)^{\T}\Sigma^{-1}(z-n)
+       =(Cz)^{\T}(C\Sigma C^{\T})^{-1}(Cz).
+\]
+Replacing $\Sigma$ by $\Sigma+U K U^{\T}$ for a positive semidefinite $K$ and columns of $U$ in $\mathcal N$ leaves the profile loss unchanged.
+\end{lemma}
+\begin{proof}
+The possible residuals $q=z-n$ are exactly those satisfying $Cq=Cz$. The vector $q_0$ below satisfies that constraint.
+\[
+ q_0=\Sigma C^{\T}(C\Sigma C^{\T})^{-1}Cz.
+\]
+ Any other residual has the form $q_0+h$ with $Ch=0$, and $q_0^{\T}\Sigma^{-1}h=0$. The residual norm squared is minimized at $q_0$, where it equals the displayed expression. Finally $CU=0$, so the displayed contrast covariance is unchanged by the update.
+\end{proof}
+
+For any fixed covariance model in deformed slots, Lemma~\ref{lem:profile} describes its effective weighting. For example, diagonal entry noise plus random shifts entirely in the allowed offset span requires only the independent-entry precision for the scale fit. Random shifts outside that span need separate treatment. Under the stochastic model below, covariance in deformed slots can refer to a fixed chosen weight, or to its value at the true scales supplied externally. The results do not use a weight estimated from the noisy panel being fitted.
+
+\section{Population bias under fixed weighting}
+Let $y=\mu+\epsilon$, where $\mu$ is fixed, $\E\epsilon=0$ and $\epsilon$ has finite second moments. Assume there is a positive normalized scale vector $\alpha_*$ with $L(\mu)\alpha_*=0$. Assume also that $L(\mu)$ is injective on $\mathcal H=\{h:\one^{\T}h=0\}$. These hypotheses give existence and identifiability at the scale level and allow arbitrarily correlated entries within the panel. They do not force uniqueness of individual pair means or offsets.
+
+\begin{theorem}[Exact bias criterion]\label{thm:bias}
+Let $H_0=L(\mu)^{\T}G L(\mu)$ and $K=\E[L(\epsilon)^{\T}G L(\epsilon)]$ for fixed positive definite $G$. The expected ordinary profile loss is $\alpha^{\T}(H_0+K)\alpha$. Its minimizer equals $\alpha_*$ over positive normalized scales if and only if
+\[
+                     K\alpha_*\in\operatorname{span}\{\one\}.
+\]
+If the two sources cover identical pairs and have the same noiseless vector $m$, and their independent noise covariances are $\sigma_1^2 V$ and $\sigma_2^2 V$ for a common positive definite $V$, then $\alpha_*=(1,1)$. No fixed positive definite contrast precision recovers $\alpha_*$ in the population criterion when $\sigma_1^2\ne\sigma_2^2$.
+\end{theorem}
+\begin{proof}
+Expanding $L(y)=L(\mu)+L(\epsilon)$ and taking expectations gives the formula because the two mixed terms vanish. The matrix $K$ is positive semidefinite. The noiseless loss has zero gradient at $\alpha_*$. The expected loss has zero derivative at that point in every normalized direction $h\in\mathcal H$ exactly when $h^{\T}K\alpha_*=0$ for all such $h$. Positivity of each entry of $\alpha_*$ allows either sign of sufficiently small perturbations. Thus a nonzero derivative contradicts minimality. A zero derivative implies the unique minimum because $H_0$ is positive definite on $\mathcal H$.
+
+For the two-source case, order the slots source by source. Since $C$ kills every common vector $(d,d)$, it has the form $[D,-D]$. Put $s=(Dm)^{\T}G(Dm)>0$ and $t=\operatorname{tr}(G D V D^{\T})>0$. The first follows from injectivity on $\mathcal H$, and the second from positive definiteness and $D\ne0$. Independence of the source errors gives population loss
+\[
+ s(\alpha_1-\alpha_2)^2+t(\sigma_1^2\alpha_1^2+\sigma_2^2\alpha_2^2).
+\]
+Under $\alpha_2=2-\alpha_1$, its unconstrained minimum occurs at
+\[
+  \alpha_1=1+\frac{t(\sigma_2^2-\sigma_1^2)}
+                       {4s+t(\sigma_1^2+\sigma_2^2)}.
+\]
+This lies strictly between zero and two. Its deviation from one is nonzero for unequal variances. A positive binary quartet with either internal length nonzero is a valid choice for $m$ on four taxa: pendant shifts alone cannot generate its unequal complementary pair sums.
+\end{proof}
+
+\section{A corrected covariance-weighted criterion}
+Let $y_1,\ldots,y_R$ be $R\ge2$ independent panels with the same mean $\mu$, fixed observation pattern and finite second moments. They may have different covariances. The panel definition includes all loci, so independence is between entire repeats and no independence is required among loci or taxon pairs of a single repeat. We use
+\[
+ \widehat H_R=\frac{\sum_{r\ne s} L(y_r)^{\T}G L(y_s)}{R(R-1)}.
+\]
+The numerator includes both orders of each pair, so the resulting matrix is symmetric. The estimated scales minimize $\alpha^{\T}\widehat H_R\alpha$ subject to $\one^{\T}\alpha=k$ when the quadratic on the normalized affine space has a positive minimizer.
+
+\begin{theorem}[Unbiased quadratic and streaming computation]\label{thm:u}
+The expectation of $\widehat H_R$ equals $H_0$, and the expected loss has unique normalized minimizer $\alpha_*$. Moreover, for $M_r=L(y_r)$ and $M_+=\sum_r M_r$,
+\[
+ \widehat H_R=
+ \frac{M_+^{\T}G M_+-\sum_{r=1}^R M_r^{\T}G M_r}{R(R-1)}.
+\]
+Thus the rule needs $R+1$ weighted Gram computations and stores only the sum of the $M_r$ and the sum of the weighted Grams. The profile precision of Lemma~\ref{lem:profile} can be applied directly to slot data, which avoids materializing a contrast basis.
+\end{theorem}
+\begin{proof}
+For $r\ne s$, independence and linearity imply $\E[M_r^{\T}GM_s]=L(\mu)^{\T}G L(\mu)$. This gives the expectation and uniqueness on the affine space by injectivity on $\mathcal H$. The identity follows by expanding $M_+^{\T}G M_+$ and removing its same-panel terms. For the last assertion, its raw-profile form uses the precision $C^{\T}GC$ on columns of $A(y_r)$. With $G$ induced by $\Sigma$, solve for the best-fit vector in $\mathcal N$ in the $\Sigma^{-1}$ inner product and apply $\Sigma^{-1}$ to the residual. Lemma~\ref{lem:profile} and the orthogonality proof give exactly the same raw-profile precision action, using a fixed factorization of the nuisance normal system and repeated right-hand sides.
+\end{proof}
+
+This correction is an application of the general measurement-error principle of matching an expectation to the noiseless score \cite{naka}. The expectation statement concerns the criterion. Finite-sample scales obtained by minimizing it need not be unbiased. The empirical quadratic can be indefinite.
+
+\begin{theorem}[Finite error and a small certified solve]\label{thm:solve}
+Let $\widehat H$ be any symmetric estimate of $H_0$, $N$ have orthonormal columns spanning $\mathcal H$, and put $E=\widehat H-H_0$. If $\gamma=\lambda_{\min}(N^{\T}H_0N)>0$ and $\delta=\|E\|_2<\gamma$, the affine minimizer is unique and satisfies
+\[
+ \widehat\alpha=\one-N(N^{\T}\widehat H N)^{-1}N^{\T}\widehat H\one,
+ \qquad
+ \|\widehat\alpha-\alpha_*\|_2\le
+              \frac{\delta\|\alpha_*\|_2}{\gamma-\delta}.
+\]
+If the bound is smaller than $\min_p\alpha_{*p}$, this is also the positive normalized minimizer. The positive-definite tangent matrix and positivity of the resulting scales can be tested from $\widehat H$.
+\end{theorem}
+\begin{proof}
+The tangent quadratic has eigenvalues at least $\gamma-\delta$ by the quadratic form inequality $|v^{\T}N^{\T}ENv|\le\delta\|v\|_2^2$. Writing $\alpha=\one+Nu$ and solving the tangent normal equation gives the formula. Subtracting $N^{\T}H_0\alpha_*=0$ from the empirical normal equation yields
+\[
+ \widehat\alpha-\alpha_*=-N(N^{\T}\widehat H N)^{-1}N^{\T}E\alpha_*.
+\]
+The bound follows from the inverse eigenvalue estimate and the coordinate difference is at most the vector norm. A positive definite $(k-1)$-dimensional linear solve gives the displayed minimizer. An exact positive-pivot test and checking the signs of the resulting entries verify the two empirical conditions.
+\end{proof}
+
+For an exact rational implementation, take a full-column-rank rational tangent basis in place of $N$ and solve the corresponding same normal equation. The coefficients of the affine minimizer are independent of the basis. The spectral bound above uses orthonormal coordinates. If identically distributed panels have finite second moments, the strong law for the entries of $M_r$ and $M_r^{\T}G M_r$ in Theorem~\ref{thm:u} gives $\widehat H_R\to H_0$ almost surely. Theorem~\ref{thm:solve} then gives eventual positivity and convergence of the minimizers. This is a repeated-panel limit with a fixed mask and $k$. It gives no guarantee for a single noisy panel, shared repeated errors, a nonzero systematic bias in each distance, or an unidentifiable mask. If $h$ lies in $\ker L(\mu)\cap\mathcal H$, the corrected population objective is constant along $\alpha_*+th$ for sufficiently small $t$.
+
+\section{Relation to earlier weighting schemes}
+MinCV \cite{mincv} changes the influence of each pair's variance by dividing by its fitted mean squared. It is a scale-only common-taxon fit with a reference scale fixed. Criscuolo and Michel \cite{codon} fit the SDM* scales with ordinary length weights and then apply a separate arboricity weight when pooling the codon-position distances. The covariance-aware MVR* weighting in \cite{mvr} estimates variances of pooled distances for downstream tree agglomeration. Here the covariance weight enters the scale profile and independent repeats remove its population noise term.
+
+Lean verifies nuisance covariance cancellation, the expected noise
+Gram, the interior bias criterion, the scalar two-source solution,
+the corrected expectation and accumulation, and uniqueness from
+the tangent normal equations. The full profile minimization, the
+derivation of the two-source scalar coefficients, the spectral error
+bound and almost-sure consistency are manuscript arguments.
+
+\paragraph{Credits.}
+Criscuolo, Berry, Douzery and Gascuel posed the weighting question.
+The-Anh Vu-Le directed this work for Formal Phylogenetics.
+
+\begin{thebibliography}{9}
+\bibitem{sdm} A. Criscuolo, V. Berry, E. J. P. Douzery and O. Gascuel. SDM: A fast distance-based approach for (super)tree building in phylogenomics. \emph{Systematic Biology} 55 (2006), 740--755. \href{https://doi.org/10.1080/10635150600969872}{doi:10.1080/10635150600969872}.
+\bibitem{naka} T. Nakamura. Corrected score function for errors-in-variables models: Methodology and application to generalized linear models. \emph{Biometrika} 77 (1990), 127--137. \href{https://doi.org/10.1093/biomet/77.1.127}{doi:10.1093/biomet/77.1.127}.
+\bibitem{mincv} M. Abeysundera, C. Field and H. Gu. Phylogenetic analysis based on spectral methods. \emph{Molecular Biology and Evolution} 29 (2012), 579--597. \href{https://doi.org/10.1093/molbev/msr205}{doi:10.1093/molbev/msr205}.
+\bibitem{codon} A. Criscuolo and C. J. Michel. Phylogenetic inference with weighted codon evolutionary distances. \emph{Journal of Molecular Evolution} 68 (2009), 377--392. \href{https://doi.org/10.1007/s00239-009-9212-y}{doi:10.1007/s00239-009-9212-y}.
+\bibitem{mvr} A. Criscuolo and O. Gascuel. Fast NJ-like algorithms to deal with incomplete distance matrices. \emph{BMC Bioinformatics} 9 (2008), 166. \href{https://doi.org/10.1186/1471-2105-9-166}{doi:10.1186/1471-2105-9-166}.
+\end{thebibliography}
+\end{document}
