@@ -1,0 +1,291 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\tot}{W}
+\newcommand{\hyb}{\mathrm h}
+\newcommand{\cir}{\mathrm c}
+\title{Conditional medians and limitations of L1N consensus}
+\author{The-Anh Vu-Le}
+\date{December 2026 \\ Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a distance characterization for the level-1 network completion
+step of Wicke et al.'s L1N consensus. Conditional on the selected tree
+of blobs, L1N minimizes the sum of symmetric component distances for
+any constant positive reweighting of their four component types.
+This property fails globally even for binary networks with one cycle.
+We give one such counterexample family for every fixed type weighting.
+Two four-cycles suffice for a fixed-tree Jaccard counterexample, and the
+tree-only greedy step fails reinforcement. An edge-based rerooting
+algorithm reduces the unrooted hybrid selection phase to a linear scan
+once the support data are indexed by incident edges.
+\end{abstract}
+
+\section{Components and the two optimization stages}
+Wicke et al.~\cite[\S\S2.2--2.4, 2.6 and 4]{source} summarize input
+level-1 networks on a common leaf set $X$ in two stages. First select
+a tree of blobs using input frequencies of blob partitions and
+nonredundant splits. It is the strict majority-rule scaffold or its
+greedy extension, depending on the support threshold.
+Next expand each retained blob with a circular ordering and one
+hybrid clade, using the modal circular order and maximizing
+the sum of hybrid clade frequencies under the common-root test
+of their Supplementary Lemma~4.2. A specified outgroup must be
+outside all of the selected hybrid clades.
+
+We use the binary semi-directed level-1 networks studied by the
+source and allow the standard source completion on a scaffold without
+degree-two vertices. We exclude 2-cycles and use the component features
+after the chosen minimum-degree filter. Rooted claims below mean
+that a common outgroup is specified. The binary counterexamples
+retain cycles under the default filter at degree four. For a network $N$
+write $F_t(N)$ for its component sets of type $t$, namely blob
+partitions, circular partitions, hybrid clades, and nonredundant splits.
+Circular orders are invariant under rotation and reversal and retain
+the underlying unordered partition. These features and the
+compatibility criteria are as in the source. The true metric
+claim concerns the observed reduced network class on which these
+features determine the network.
+
+Let the profile have weights $w_i\ge0$ and $\tot=\sum_iw_i>0$.
+For a component $c$ of any type write $f(c)=\sum_{i:c\in F_t(N_i)}w_i$.
+For constants $\lambda_t>0$, use
+\begin{equation}
+ D(N)=\sum_i w_i\sum_t\lambda_t |F_t(N)\triangle F_t(N_i)|.
+ \label{eq:distance}
+\end{equation}
+Unnormalized source distances and any normalization by a positive
+constant for a whole component type are special cases.
+A normalization that changes with the candidate network need
+not satisfy the same calculation.
+
+\section{A conditional median theorem}
+\begin{lemma}[Distinct block owners]\label{lem:blocks}
+In a tree of blobs without degree-two vertices, a fixed nonempty
+proper taxon set can be an incident block of at most one blob.
+\end{lemma}
+\begin{proof}
+Every incident block is the taxon set on one side of the incident
+edge. Different edges give different splits, since between two
+consecutive different edges there is a branch containing a leaf.
+At the two ends of one edge, the incident blocks are complementary
+nonempty sets, so they cannot coincide.
+\end{proof}
+
+\begin{theorem}[Exact median on the chosen scaffold]\label{thm:conditional}
+Fix a feasible tree of blobs $T$ and an optional outgroup. Assume every
+retained blob has an observed circular order, with candidate hybrid
+blocks as in the source. Among all admissible level-1 completions of
+$T$, the L1N completion minimizes~\eqref{eq:distance}.
+This holds for arbitrary input profile weights and positive
+type weights. Choices of root-level tie scores affect only which
+minimum is selected.
+\end{theorem}
+\begin{proof}
+For any type $t$,
+\[
+ \sum_iw_i |F_t(N)\triangle F_t(N_i)|
+ =\sum_iw_i|F_t(N_i)|+\tot |F_t(N)|-2\sum_{c\in F_t(N)} f(c).
+\]
+The scaffold fixes the blob and split parts. Each completion
+selects one circular partition and one hybrid block per retained
+blob, so its feature counts in both remaining types are constant.
+The circular partitions are distinct because their underlying
+partitions differ. Lemma~\ref{lem:blocks} shows that the hybrid
+clades are distinct as well. Thus their total frequencies are
+exactly their sums over the blobs. For the circular order, the
+separate mode maximizes this sum. Orders with zero support cannot
+improve it, and circular orders do not constrain the compatible
+hybrid choices. For the hybrid blocks, the source's common-root
+criterion gives precisely the admissible selections. With an
+outgroup each blob's largest eligible frequency is optimal.
+Without one, maximizing this total over all eligible leaf
+rootings is exactly the source's final stage. The constant positive
+type weights only scale the two independent maximizations.
+\end{proof}
+
+There is also a whole-profile certificate that does not condition on
+$T$. Treat the four component kinds as disjoint types. In each type,
+the unconstrained component optimum takes every $c$ with
+$f(c)>\tot/2$, omits every $c$ with $f(c)<\tot/2$, and permits
+either choice when $f(c)=\tot/2$. Its value is
+\[
+ L=\sum_t\lambda_t\sum_c\min\{f(c),\tot-f(c)\},
+\]
+where it suffices to include every input or candidate feature.
+For a candidate $N$, the difference $D(N)-L$ is the sum of
+$\lambda_t|2f(c)-\tot|$ over its strict disagreements with the
+componentwise rule. This follows by subtracting the two possible
+losses at each component. It gives an upper bound on the gap
+to the best admissible network. If the candidate has no
+strict disagreement, it is a global median. For example, this
+happens on a common input scaffold when each selected circular
+order and compatible hybrid block has strict majority support.
+
+\section{Global failure, and Jaccard failure on a fixed scaffold}
+\begin{theorem}[Binary global counterexample family]\label{thm:global}
+For every fixed choice of positive $\lambda_t$, there is a profile
+of binary level-1 networks for which the L1N scaffold and
+completion have strictly greater distance~\eqref{eq:distance}
+than another binary network. This holds with a fixed outgroup
+and for both the strict-majority and ordinary greedy scaffolds.
+\end{theorem}
+\begin{proof}
+Take taxa $a,b,c,d,e,f$ and outgroup $a$. One scaffold $B$ is a
+single five-block blob with block $bc$ attached as a cherry; the
+other $B'$ is the same construction with block $de$ in place of
+$bc$. Each has no nonredundant internal split, since the only
+internal cut edge is incident to the blob. Their partitions
+are incompatible: four blocks from either partition cannot be
+contained in any one block of the other.
+
+The degree-five blob $B$ has twelve distinct circular orders,
+and four hybrid blocks that avoid $a$. Form $12r$ inputs with
+scaffold $B$ by using each order $r$ times and each hybrid block
+$3r$ times. Every combination used can be realized independently
+by expanding the cycle and rooting from $a$. Add $12r-1$ copies
+of one binary completion $N'$ of $B'$ in which the hybrid block
+is $de$. Therefore $B$ has strict majority support, and the
+scaffold algorithm cannot also take $B'$. No other component
+from the scaffold stage occurs. The output $N$ has frequencies
+$(12r,r,3r)$ for its blob, order and hybrid block. The block $de$
+is not one of its blocks. The three corresponding frequencies
+for $N'$ are $(12r-1,12r-1,12r-1)$. The candidates have the same
+feature counts by type. Thus
+\[
+ D(N)-D(N')=2\bigl((11r-1)\lambda_{\cir}
+                         +(9r-1)\lambda_{\hyb}-\lambda_{\mathrm{blob}}\bigr).
+\]
+This is strictly positive for sufficiently large positive integer
+$r$, including $r=1$ for equal type weights.
+\end{proof}
+
+\paragraph{A fixed-scaffold Jaccard witness.}
+Join two degree-four blobs by one edge. At each blob, three blocks
+are on its pendant branches, and the fourth consists of all leaves
+at the other blob. Replace one of the pendant leaves by a rooted
+three-leaf tree, supplying a nonredundant split that is shared by
+every witness. Choose the same
+outgroup and the same two hybrid clades throughout, with the hybrid
+of each blob in one of its own singleton blocks and distinct from
+the outgroup. Use two distinct orders per blob, labeled $0,1$.
+Take one input with order pair $00$, three with $01$, and three
+with $10$. The two strict component modes are both $0$, so L1N
+returns $00$. For the circular sets, whose sizes are two, the
+Jaccard distance is $0$ for both matches, $2/3$ for one match,
+and $1$ for no match. The aggregate circular Jaccard loss of
+$00$ is $4$, whereas $01$ gives $11/3$. The other three feature
+distances are identical. Consequently the fixed-scaffold analogue
+of Theorem~\ref{thm:conditional} fails for Jaccard distance.
+
+\paragraph{Failure of reinforcement on the tree submodel.}
+Reinforcement asks whether two profiles with the same consensus
+also have that consensus when pooled. Describe a five-leaf binary
+unrooted tree by its two disjoint cherries. Let $X_0=13$, $Y=12$,
+$Z=34$ denote three possible cherry splits. Consider the profiles
+below, where each pair gives one binary tree and its multiplicity.
+\[
+\begin{gathered}
+\begin{array}{c|rrrrrr}
+ & YZ & (Y,35)&(Y,45)&(X_0,24)&(X_0,25)&(X_0,45)\\ \hline
+ P_1 &3&2&1&2&2&1
+\end{array}\\[1mm]
+\begin{array}{c|rrrrrr}
+ &YZ &(Z,15)&(Z,25)&(X_0,24)&(X_0,45)&(X_0,25)\\ \hline
+ P_2&3&2&1&2&2&1
+\end{array}
+\end{gathered}
+\]
+There are eleven trees in each profile. The frequencies of $(X_0,Y,Z)$
+are $(5,6,3)$ and $(5,3,6)$. All filler splits have frequency at most
+two and do not affect the greedy selections. Since $X_0$ conflicts with
+both $Y$ and $Z$, each profile's initial majority split blocks $X_0$,
+and greedy completion returns $YZ$. In the pooled profile the three
+frequencies are $(10,9,9)$. There is no majority split. The greedy
+algorithm first selects $X_0$ and can no longer select $Y$ or $Z$.
+The example works with no frequency cutoff and with the fixed
+cutoff $1/4$. In particular, the greedy rule cannot always be the
+unique minimizer of an additive loss for a fixed dissimilarity:
+if a candidate uniquely minimizes each of two profile losses,
+it uniquely minimizes their sum. This argument only concerns
+unique minimization and allows the possibility of an unrelated
+profile-dependent selection among tied minimizers.
+
+\section{Linear-time optimization of the leaf rooting}
+The source's released \texttt{optimalhybridblocks} already restricts
+each blob's choices to the best and second-best blocks. It
+then scores each leaf against every blob~\cite{native}.
+Let $B$ be the number of blobs. That last scan uses $O(|X|B)$
+accesses to the block memberships.
+Instead, let each blob $b$ record its best incident edge $b u_b$,
+its second-best block, and its frequency loss
+$g_b=f(\mathrm{first})-f(\mathrm{second})\ge0$. When the root
+lies on the $u_b$ side of that edge, the first block is disallowed
+and the second is optimal. Otherwise the first is allowed.
+Only that edge separates root positions where the contribution
+changes.
+
+\begin{theorem}[Edge differences for all leaves]
+After the hybrid supports have been indexed by the scaffold's
+incident edges, all leaf-root scores and a maximizing leaf and
+hybrid assignment can be computed in $O(|V(T)|+|E(T)|)$
+arithmetic and comparison operations. This preserves the native
+lexicographic tie scores over all blobs, blobs of degree at least
+four, and blobs of degree at least five, with the same choices
+when the same deterministic tie orders are used.
+\end{theorem}
+\begin{proof}
+Take a temporary root in $T$. Scan incident supports once
+for the two largest scores at each blob. The initial score is
+the sum of the first scores, subtracting $g_b$ whenever the
+temporary root lies on the $u_b$ side.
+For a move across edge $v u$, subtract $g_v$ if $u=u_v$ for
+a blob at $v$ and add $g_u$ if $v=u_u$ for a blob at $u$.
+No other contribution changes. Propagate those differences
+in one tree traversal. For native tie scores use the same
+update on the vector $(g_b,[\deg b\ge4]g_b,[\deg b\ge5]g_b)$
+and compare attained scores lexicographically.
+Scan leaves in the desired deterministic order to choose the
+maximum. Along the path from the temporary root to the selected
+leaf, the relevant sides are determined by subtree membership;
+marking that path allows all blocks to be chosen in one more
+scan over the blobs. The sum of their degrees is $O(|E(T)|)$.
+\end{proof}
+
+The bound concerns the rooting and completion step. Counting
+profile features, producing the scaffold, and mapping bitset
+representations to edge indices have their own costs.
+The reference uses exact rational support comparisons. Native
+scores are computed in floating point. The reference uses the
+encoded block order and taxon names for ties. Exact matching of
+native choices uses the same first and second block tie order.
+
+\paragraph{Verification and credit.}
+The reference constructs rooted binary expansions for the
+examples, compares admissible completions and checks the
+edge-based scores against literal leaf scans. Lean proves the
+finite identities for the weighted symmetric difference,
+regret, score comparisons and witness values in a rational model.
+The network constructions, feasibility and traversal analysis
+appear in the manuscript.
+The authors of the source posed the question.
+The-Anh Vu-Le directed the research.
+
+\begin{thebibliography}{9}
+\bibitem{source}
+K. Wicke et al.
+\emph{Consensus methods for trees of blobs and level-1 phylogenetic networks}.
+bioRxiv, 2026.
+\href{https://doi.org/10.64898/2026.10.31.763369}{doi:10.64898/2026.10.31.763369}.
+
+\bibitem{native}
+C. An\'e and A. Sharma.
+PhyloSummaries.jl, implementation at
+\href{https://github.com/JuliaPhylo/PhyloSummaries.jl/blob/31e85d21c6889d990f2d4fd3a1fc2c95c2c5ce9a/src/consensusblobs.jl#L1475-L1541}{revision \texttt{31e85d2}}.
+\end{thebibliography}
+\end{document}
