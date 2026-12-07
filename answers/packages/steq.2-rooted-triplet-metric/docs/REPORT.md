@@ -25,4 +25,4 @@ The Lean model assumes the rooted MSC triplet probabilities and the three-point 
 
 ## Reproducibility
 
-The frozen [PR source](https://github.com/vltanh/phylogenetics-open-questions/tree/c105f23f72e1aa4ac2b4cb31d19fc2246d7079f7/answers/packages/steq.2-rooted-triplet-metric) passes its Python fixtures and archive hashes. Its Lean build elaborates statements with proof holes. The pinned Lean package builds with warnings treated as errors and its axiom audit allows `propext`, `Classical.choice`, and `Quot.sound`.
+The pinned Lean package builds with warnings treated as errors outside the Challenge, and its axiom audit allows `propext`, `Classical.choice`, and `Quot.sound`. The Comparator checks the exported Solution. The standalone archive includes the manuscript, estimator, exact tests and Lean project.

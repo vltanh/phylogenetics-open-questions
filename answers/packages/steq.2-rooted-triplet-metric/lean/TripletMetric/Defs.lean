@@ -21,7 +21,16 @@ structure CoalescentDepths (X : Type) where
       else (1 / 3 : ℝ) *
         Real.exp (height x y - max (height x z) (height y z))
 
-variable {X : Type} [DecidableEq X]
+variable {X : Type}
+
+/-- Retain the taxon with the smaller depth to the first anchor. -/
+noncomputable def keepShallower (M : CoalescentDepths X) (a x y : X) : X :=
+  if M.support a x y > M.support a y x then y else x
+
+noncomputable def selectAnchor (M : CoalescentDepths X) (a first : X) (others : List X) : X :=
+  others.foldl (keepShallower M a) first
+
+variable [DecidableEq X]
 
 noncomputable def witness (p : X → X → X → ℝ) (x y z : X) : ℝ :=
   if x = z ∨ y = z then (1 / 3 : ℝ) else p x y z

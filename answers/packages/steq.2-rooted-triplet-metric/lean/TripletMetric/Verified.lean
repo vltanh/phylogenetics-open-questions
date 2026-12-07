@@ -124,13 +124,6 @@ theorem anchor_comparison_orders_depth (M : CoalescentDepths X)
   · exact iff_of_false (not_lt.mpr (strict_support_order M hay hax hxy.symm h).le)
       (not_lt.mpr h.le)
 
-/-- Retain the taxon with the smaller depth to the first anchor. -/
-def keepShallower (M : CoalescentDepths X) (a x y : X) : X :=
-  if M.support a x y > M.support a y x then y else x
-
-def selectAnchor (M : CoalescentDepths X) (a first : X) (others : List X) : X :=
-  others.foldl (keepShallower M a) first
-
 private theorem keepShallower_mem (M : CoalescentDepths X) (a x y : X) :
     keepShallower M a x y ∈ [x, y] := by
   unfold keepShallower
