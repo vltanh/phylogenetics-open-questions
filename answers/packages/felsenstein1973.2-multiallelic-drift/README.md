@@ -8,16 +8,16 @@ The manuscript also bounds the differential bias of nearby founders, computes th
 
 ## Lean and Palomar
 
-The package builds. Nine of ten Challenge targets pass Lean, con-ron and nanoda. The manuscript proves the characteristic-function convergence for the independent branch contrast. Its aligned Lean theorem, `gaussian_contrast`, contains the single implementation `sorry`. Full Comparator verification and registry submission remain pending that proof. The Challenge uses the usual placeholders for all ten target statements. [Definitions](lean/Drift/Defs.lean) · [Proofs](lean/Drift/Main.lean) · [Challenge](lean/palomar/Drift/Challenge.lean) · [Solution](lean/palomar/Drift/Solution.lean) · [Metadata](lean/palomar/Drift/formalization.yaml)
+The Lean, NanoDa and verified Con-Ron checks cover the exact moments, the heritability limit, differential bias, the ancestry recurrence, the finite-horizon mean and the zero-drift criterion. These targets have separate Challenge and Solution modules. The manuscript proves the Gaussian contrast, whose Lean statement is in the optional `DriftDraft` target. [Definitions](lean/Drift/Defs.lean) · [Proofs](lean/Drift/Main.lean) · [Gaussian statement](lean/Drift/Gaussian.lean) · [Challenge](lean/palomar/Drift/Challenge.lean) · [Solution](lean/palomar/Drift/Solution.lean) · [Metadata](lean/palomar/Drift/formalization.yaml)
 
 | Manuscript | Compared Lean targets | Verification |
 | --- | --- | --- |
-| 1. Exact moments | `bias_component`, `sample_centered`, `exact_mean`, `exact_variance` | Three kernels |
-| 2. Heritability and differential bias | `heritability_limit`, `near_frequency` | Three kernels |
-| 3. Branch means and exact centering | `coalescence_step`, `finite_horizon`, `zero_drift_iff` | Three kernels |
+| 1. Exact moments | `bias_component`, `sample_centered`, `exact_mean`, `exact_variance` | Accepted |
+| 2. Heritability and differential bias | `heritability_limit`, `near_frequency` | Accepted |
+| 3. Branch means and exact centering | `coalescence_step`, `finite_horizon`, `zero_drift_iff` | Accepted |
 | 4. Independent short branches | `gaussian_contrast` | Lean statement elaborates, proof open |
 
-From the package directory, run these checks. The audit allows the designated open result and its Solution alias, and checks every other declaration against the three standard logical axioms.
+From the package directory, run these checks. The audit checks the verified library and Solution against Lean's standard logical axioms.
 
 ```sh
 python3 checks/verify.py
@@ -26,6 +26,6 @@ lake build
 lake env lean scripts/Audit.lean
 ```
 
-The Python check enumerates every count configuration for 30 combinations of population size, genotype matrix, and founding frequencies. It checks the one-generation mean and variance and iterates the full Wright–Fisher transition for two and three generations. Its cases include missing alleles, additive traits, one-allele populations and a population with zero additive variance and positive finite drift variance.
+The Python check enumerates every count configuration for combinations of population size, genotype matrix, and founding frequencies. It checks the one-generation mean and variance and iterates the full Wright–Fisher transition across successive generations. Its cases include missing alleles, additive traits, one-allele populations and a population with zero additive variance and positive finite drift variance.
 
-The standalone source branch is `packages/felsenstein1973.2`. From its root, the project path is `lean`, with `palomar/Drift/comparator.json` and `palomar/Drift/formalization.yaml` relative to that project. [Contributions](docs/CREDITS.md)
+Use `lean` as the Lean project path, with `palomar/Drift/comparator.json` and `palomar/Drift/formalization.yaml` relative to that project. [Contributions](docs/CREDITS.md)
