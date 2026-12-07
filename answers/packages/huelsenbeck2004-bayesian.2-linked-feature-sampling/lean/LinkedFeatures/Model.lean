@@ -1,0 +1,70 @@
+module
+
+public import Mathlib
+
+@[expose] public section
+
+-- BEGIN SHARED DEFINITIONS
+open scoped BigOperators ENNReal
+open MeasureTheory
+
+namespace LinkedFeatures
+
+noncomputable def acceptance (old new : ℝ) : ℝ :=
+  if old = 0 then 0 else min 1 (new / old)
+
+noncomputable def acceptedFlux {Θ : Type*} [MeasurableSpace Θ]
+    (prior : Measure Θ) (L : Θ → ℝ) : Measure (Θ × Θ) :=
+  (prior.prod prior).withDensity (fun xy =>
+    ENNReal.ofReal (L xy.1 * acceptance (L xy.1) (L xy.2)))
+
+/-- Accepted part of the full-prior independence proposal from one state. -/
+noncomputable def acceptedFrom {Θ : Type*} [MeasurableSpace Θ]
+    (prior : Measure Θ) (L : Θ → ℝ) (x : Θ) : Measure Θ :=
+  prior.withDensity (fun y => ENNReal.ofReal (acceptance (L x) (L y)))
+
+def IsPartition {α : Type*} [DecidableEq α] (S : Finset α)
+    (P : Finset (Finset α)) : Prop :=
+  (∀ B ∈ P, B.Nonempty ∧ B ⊆ S) ∧
+    (∀ B ∈ P, ∀ C ∈ P, B ≠ C → Disjoint B C) ∧
+    P.biUnion id = S
+
+noncomputable def partitions {α : Type*} [DecidableEq α] (S : Finset α) :
+    Finset (Finset (Finset α)) := by
+  classical
+  exact S.powerset.powerset.filter (IsPartition S)
+
+noncomputable def partitionWeight {α : Type*} (w : Finset α → ℝ)
+    (P : Finset (Finset α)) : ℝ :=
+  ∏ B ∈ P, w B
+
+noncomputable def normalizer {α : Type*} [DecidableEq α]
+    (w : Finset α → ℝ) (S : Finset α) : ℝ :=
+  ∑ P ∈ partitions S, partitionWeight w P
+
+noncomputable def rankedSubsetPoly {α : Type*} [DecidableEq α]
+    (w : Finset α → ℝ) (U : Finset α) : Polynomial ℝ := by
+  classical
+  exact ∑ B ∈ U.powerset.filter Finset.Nonempty, Polynomial.monomial B.card (w B)
+
+/-- Coefficient of the formal exponential when the input has constant term zero. -/
+noncomputable def exponentialCoeff (d : ℕ) (p : Polynomial ℝ) : ℝ :=
+  ∑ j ∈ Finset.range (d + 1), (p ^ j).coeff d / (j.factorial : ℝ)
+
+noncomputable def transformNormalizer {α : Type*} [DecidableEq α]
+    (w : Finset α → ℝ) (S : Finset α) : ℝ :=
+  ∑ U ∈ S.powerset, (-1 : ℝ) ^ (S.card - U.card) *
+    exponentialCoeff S.card (rankedSubsetPoly w U)
+
+noncomputable def chosenBlockMass {α : Type*} [DecidableEq α]
+    (w : Finset α → ℝ) (S B : Finset α) : ℝ := by
+  classical
+  exact ∑ P ∈ (partitions S).filter (fun P => B ∈ P), partitionWeight w P
+
+noncomputable def sharingMass {α : Type*} [DecidableEq α]
+    (w : Finset α → ℝ) (S R : Finset α) : ℝ := by
+  classical
+  exact ∑ P ∈ (partitions S).filter (fun P => ∃ B ∈ P, R ⊆ B), partitionWeight w P
+
+end LinkedFeatures
+-- END SHARED DEFINITIONS

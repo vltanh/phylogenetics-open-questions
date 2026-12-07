@@ -13917,9 +13917,107 @@
    "text": "Replace MCMC by a sequential Monte Carlo posterior approximation for joint tree and alignment inference under PIP.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "Section 4 (Experiments), last paragraphs, p. 1164",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "Theorem 3 gives the requested joint posterior approximation for the original ordered PIP process on unrooted nonclock binary trees with positive lengths and positive proper tree priors. It samples tree and alignment together from unaligned observations, with fixed or prior-sampled shared process parameters. Lemmas 1 and 2 give the exact alignment proposal and its predictive normalizer. The guarantee is consistency at fixed data as particle count grows. A finite-particle cost or accuracy advantage over MCMC remains open.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Sequential Monte Carlo for a Poisson indel tree and alignment",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/pip.2-joint-taxon-smc",
+       "shows": "A taxon-addition SMC for PIP attaches a leaf to each proposed positive-length tree and uses an exact length-indexed dynamic program to draw its new ordered alignment row. The dynamic-program normalizer and the tree prior-to-proposal ratio give the correct incremental importance weight. Unnormalized particle estimates are unbiased and consistent for fixed data.",
+       "draft": true
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "lean": [
+      {
+       "name": "JointPipSMC",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/pip.2-joint-taxon-smc/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Lean verifies the ordered extension decoder and duplicate-free finite path enumeration, path sums grouped by paired columns, the positive proposal normalizer and exact pathwise traceback probability, inverse edge coordinates and determinant, and pointwise density cancellation. The marked process and continuous integral, particle expectation, and consistency are established in the manuscript.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/0cde85ca4257e150feb006f040defd42cd71f31a/answers/packages/pip.2-joint-taxon-smc/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/0cde85ca4257e150feb006f040defd42cd71f31a/answers/packages/pip.2-joint-taxon-smc/docs/FORMAL_SCOPE.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/0cde85ca4257e150feb006f040defd42cd71f31a/answers/packages/pip.2-joint-taxon-smc/lean/JointPipSMC/Alignments.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/0cde85ca4257e150feb006f040defd42cd71f31a/answers/packages/pip.2-joint-taxon-smc/lean/JointPipSMC/Paths.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/0cde85ca4257e150feb006f040defd42cd71f31a/answers/packages/pip.2-joint-taxon-smc/lean/JointPipSMC/Table.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/0cde85ca4257e150feb006f040defd42cd71f31a/answers/packages/pip.2-joint-taxon-smc/lean/JointPipSMC/Geometry.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/0cde85ca4257e150feb006f040defd42cd71f31a/answers/packages/pip.2-joint-taxon-smc/lean/palomar/JointPipSMC/formalization.yaml"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The extracted archive reproduced byte for byte, passed both metadata and Lean source checks and built from its Lean project directory with the pinned dependencies. Each Solution theorem uses only standard axioms. Comparator accepted the archived exports in Lean, NanoDa and verified Con-Ron.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/0cde85ca4257e150feb006f040defd42cd71f31a/answers/packages/pip.2-joint-taxon-smc/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/0cde85ca4257e150feb006f040defd42cd71f31a/answers/packages/pip.2-joint-taxon-smc/lean/palomar/JointPipSMC/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/0cde85ca4257e150feb006f040defd42cd71f31a/answers/packages/pip.2-joint-taxon-smc/lean/palomar/JointPipSMC/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/0cde85ca4257e150feb006f040defd42cd71f31a/answers/packages/pip.2-joint-taxon-smc/submission/manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/0cde85ca4257e150feb006f040defd42cd71f31a/answers/packages/pip.2-joint-taxon-smc/submission/SHA256SUMS"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The decoder reads the old prefix and final symbol at each column. Enumerated paths have their prescribed counts and the last step distinguishes predecessor lists. Appending a step multiplies each predecessor score by that step weight. Grouping by the pair count gives the factorial and positivity follows from the all-single-step path. Traceback cancels the intermediate table mass on each reverse step. The edge split has determinant minus one and the positivity hypotheses justify the divisions in the weight identity.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/0cde85ca4257e150feb006f040defd42cd71f31a/answers/packages/pip.2-joint-taxon-smc/lean/JointPipSMC/Alignments.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/0cde85ca4257e150feb006f040defd42cd71f31a/answers/packages/pip.2-joint-taxon-smc/lean/JointPipSMC/Paths.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/0cde85ca4257e150feb006f040defd42cd71f31a/answers/packages/pip.2-joint-taxon-smc/lean/JointPipSMC/Table.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/0cde85ca4257e150feb006f040defd42cd71f31a/answers/packages/pip.2-joint-taxon-smc/lean/JointPipSMC/Geometry.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/0cde85ca4257e150feb006f040defd42cd71f31a/answers/packages/pip.2-joint-taxon-smc/lean/palomar/JointPipSMC/Solution.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The stationary marked process reverses along each edge by Poisson splitting and letter detailed balance. Suppressing the new vertex and deleting the new leaf leaves the old visible Poisson marks in order. Prefix consumption and the pair count identify the length factorial, and traceback telescopes through predecessor masses. The leaf deletion and row restriction are unique reverse operations. The attachment coordinates have absolute Jacobian one and the importance weight transports the target. Conditional multinomial resampling yields the expectation identity. Truncation and tightness give fixed-stage convergence without a bounded-weight hypothesis. The independent root and exact resampling checks and the frozen reference cases pass.",
+        "evidence": ["https://doi.org/10.1073/pnas.1220450110", "https://pmc.ncbi.nlm.nih.gov/articles/PMC5920340/", "https://github.com/vltanh/phylogenetics-open-questions/blob/0cde85ca4257e150feb006f040defd42cd71f31a/answers/packages/pip.2-joint-taxon-smc/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/8cbc2dc53a3715fd627e3362a1740862d33bfbd4/answers/packages/pip.2-joint-taxon-smc/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/0cde85ca4257e150feb006f040defd42cd71f31a/answers/packages/pip.2-joint-taxon-smc/checks/oracle.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "PIP Section 3 gives the Poisson-thinned likelihood of an ordered visible alignment, including its length factorial. Section 4 p. 1164 proposes an SMC posterior approximation for joint tree and alignment. Online tree SMC supplies the attachment coordinates on aligned data. Progressive PIP and ProPIP use a guide tree, and the separate TIPS PIP experiment concerns parameter estimation. This draft targets the ordered PIP posterior on positive-length unrooted binary trees with unaligned rows and full-support proper stage priors.",
+        "evidence": ["https://doi.org/10.1073/pnas.1220450110", "https://pmc.ncbi.nlm.nih.gov/articles/PMC5920340/", "https://doi.org/10.1186/s12859-018-2357-1", "https://doi.org/10.1186/s12859-021-04442-8", "https://proceedings.mlr.press/v32/hajiaghayi14.html", "https://github.com/vltanh/phylogenetics-open-questions/blob/0cde85ca4257e150feb006f040defd42cd71f31a/answers/packages/pip.2-joint-taxon-smc/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/0cde85ca4257e150feb006f040defd42cd71f31a/answers/packages/pip.2-joint-taxon-smc/RESEARCH.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "These methods provide the taxon-attachment proposal with aligned data and PIP alignment dynamic programming or stochastic backtracking on a guide tree. The joint PIP tree and ordered-alignment posterior from unaligned strings is a separate target.",
