@@ -1,0 +1,317 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\cfn}{\mathrm{CFN}}
+\newcommand{\tv}{\mathrm{TV}}
+\title{Fixed-locus inconsistency of MP-EST with a known outgroup}
+\author{Formal Phylogenetics contributors}
+\date{Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Chou et al.\ ask whether standard coalescent summaries are consistent as
+the number of loci grows with their sequence lengths bounded. For every
+positive bound \(B\), we construct a single four-species MSC+CFN model
+on which ASTRAL, NJst and outgroup-rooted MP-EST return the same wrong
+ingroup relationship with probability tending to one for every
+deterministic schedule of locus lengths in \(\{1,\ldots,B\}\). Each
+locus is analyzed by exact unrooted maximum likelihood with uniform
+ties. The construction preserves the finite-locus likelihood bias of
+Roch, Nute and Warnow while placing the species root on a prescribed
+outgroup edge. It applies to the MP-EST objective with the outgroup
+pruned or retained. We also give a sharp stability threshold for
+arbitrary errors in the estimated quartet topology.
+\end{abstract}
+
+\section{Question and scope}
+
+Chou et al.\ \cite[p.~8, Conclusions]{chou} ask whether standard
+gene-tree summary methods are consistent with bounded sequence length
+per locus. They study violations of the strict molecular clock. Their
+empirical gene-tree program was FastTree-2 with nucleotide GTR and
+gamma rate variation \cite[p.~9]{chou}. Here the data evolve under the
+multispecies coalescent (MSC) with symmetric two-state CFN substitution,
+with one sequence per species per locus and no within-locus
+recombination. At each locus we estimate an unrooted binary quartet
+by exact CFN maximum likelihood over independently varying edge
+lengths, using the profile likelihood and drawing uniformly among
+topologies tied for its maximum. The flip parameters range over the
+closed cube \([0,1/2]^5\), the closure of the attainable CFN
+transition probabilities on independently varying branches. Likelihood
+is continuous on this cube, so each topology attains its profile there
+and has the same supremum over strictly positive finite branch lengths.
+Loci and tie draws are independent.
+The question concerns consistency of the resulting two-step estimators. The counterexample permits branch-specific
+mutation rates and leaves a strict-clock model, other inference
+rules, and the empirical FastTree-2 pipeline outside its scope.
+
+Roch, Nute and Warnow's Theorem~2 \cite[p.~283]{roch} establishes
+inconsistency for unrooted methods choosing the modal quartet from
+maximum-likelihood gene trees, including ASTRAL. NJst has the same
+four-leaf mode rule by its internode distances \cite[p.~662, Eq.~(1)]{njst}.
+Their theorem does not treat rooted MP-EST as a separate estimator.
+Liu, Yu and Edwards describe known-outgroup rooting after likelihood
+inference, identify the three-taxon maximum-pseudolikelihood tree with
+the most frequent triplet, and anticipate a possible long-branch
+attraction failure \cite[pp.~6, 9 and 12]{mpest}. We construct the
+rooted counterexample under the MSC itself. The prescribed outgroup
+is a true outgroup in the species tree.
+
+\section{Quartet laws and rooting}
+
+Write \(T_0=ab|cd\), \(T_*=ac|bd\) and \(T_1=ad|bc\). Rooting
+each unrooted quartet at the pendant edge of \(d\) and removing \(d\)
+takes these topologies bijectively to the rooted triplets
+\(ab|c,ac|b,bc|a\), respectively.
+
+\begin{lemma}[Modal topology]\label{lem:mode}
+Suppose the empirical frequency of one estimated quartet \(q_*\)
+strictly exceeds that of each competitor. On these four leaves ASTRAL
+and NJst return \(q_*\). Rooting the input on \(d\), the MP-EST
+objective has the unique corresponding ingroup topology. This holds
+both on the three-leaf ingroup and when retaining \(d\) in the
+pseudolikelihood with all four triples. In the latter case, its
+unique profiled topology places \(d\) at the root.
+\end{lemma}
+
+The MP-EST estimator here optimizes the exact pseudolikelihood profile
+from Equation~(8) of \cite{mpest}. The profile uses a supremum over
+nonnegative branch lengths. A unanimity term can approach its supremum
+as the stem length tends to infinity. The published software description
+uses nearest-neighbor interchanges for the topology search and reports
+99 for an unestimable length \cite[p.~6]{mpest}. The theorem concerns
+the exact objective.
+
+\begin{proof}
+ASTRAL scores each candidate by its number of matching input quartets
+on these four leaves \cite[p.~283]{roch}. For NJst, an internode
+distance is one for a cherry and two otherwise. Thus for each pair
+\(i,j\), the averaged distance is \(D_{ij}=2-p(q_{ij})\), with
+\(q_{ij}\) the split having \(i,j\) as a cherry and \(p\) the empirical
+frequencies. Every row sum is five. The neighbor-joining criterion
+\(2D_{ij}-10=-6-2p(q_{ij})\) is minimized only by the two cherries
+of \(q_*\). Choosing either gives \(q_*\).
+
+For MP-EST, for a three-leaf candidate whose internal branch length
+is \(t\ge 0\) in coalescent units, put
+\[
+  u(t)=1-\tfrac23 e^{-t},\qquad v(t)=\tfrac13 e^{-t}.
+\]
+The displayed triplet has probability \(u\) and each other triplet
+has probability \(v=(1-u)/2\). For empirical frequency \(p\) of the
+displayed triplet, the normalized log-pseudolikelihood, with the
+common multinomial constant omitted, is
+\(p\log u+(1-p)\log((1-u)/2)\). Its supremum over
+\(1/3\le u<1\) is
+\[
+ F(p)=
+ \begin{cases}
+ -\log 3,&0\le p\le 1/3,\\
+ p\log p+(1-p)\log((1-p)/2),&1/3<p\le 1,
+ \end{cases}
+\]
+with \(0\log 0=0\). The derivative on \((1/3,1)\) is
+\(\log(2p/(1-p))>0\); the same strict ordering extends to \(p=1\)
+by continuity. The unique mode has frequency greater than \(1/3\).
+
+If \(d\) is retained, each input triple containing \(d\) displays
+the two ingroup leaves as a pair. In a candidate with \(d\) as the
+outgroup, each of these three triple lengths is at least the stem
+length from the ingroup ancestor to the root. For any fixed ingroup
+branch length we can send the stem length to infinity so that the
+three unanimous log terms tend to zero, their common upper bound.
+This makes the profile of each outgroup-rooted topology \(F(p)\).
+Any topology lacking \(d\) as an outgroup groups \(d\) with at least
+one ingroup leaf on a triple. Its observed triplet there has
+probability at most \(1/3\) for every branch length. Its total
+profile is at most \(\max_q F(p(q))-\log3\).
+\end{proof}
+
+\section{Prescribing a true outgroup in the coalescent}
+
+\begin{lemma}[Positive lengths and fast coalescence]\label{lem:near}
+Let \(U\) be a four-leaf binary unrooted CFN tree with positive finite
+substitution lengths. Root it at any interior point of the pendant
+edge of a specified leaf \(d\), splitting its length into two positive
+parts. Denote the resulting six edge lengths by \(\lambda\).
+There is a family of MSC+CFN models with this rooted species
+topology, with those substitution lengths on their finite branches,
+and with a common pairwise coalescence rate \(\kappa>0\) in mutation
+units. Write \(P_{\kappa,L}\) for its locus law and \(D_L\) for the
+length-\(L\) alignment law from \(U\) alone. For any \(h>0\) shorter
+than both finite internal branch lengths in mutation units,
+\[
+ \tv(P_{\kappa,L},D_L)\ \le\ 3e^{-\kappa h}+12Lh .
+\]
+The singleton outgroup is the gene-tree outgroup with probability
+at least \(1-3e^{-\kappa h}\) in these models.
+\end{lemma}
+
+\begin{proof}
+Choose any strictly ordered divergence times in the rooted topology.
+Each finite branch's mutation rate is its chosen positive length
+divided by its calendar duration. Choose its positive effective
+population size so the pairwise coalescence rate in mutation units
+is \(\kappa\), and make the same choice in the ancestral population
+above the root using any positive mutation rate there. This is the
+independent branch parameterization used in the proof of Claim~5 of
+\cite[p.~296]{roch}.
+
+At each binary divergence going backward in time, require the two
+arriving lineages to coalesce within \(h\) mutation units after the
+divergence in its ancestral population. Conditional on the previous
+successes, precisely two lineages arrive, so the conditional failure
+probability is \(e^{-\kappa h}\). There are three divergences,
+including the root, and on success the genealogy has the rooted
+species topology. Each gene edge then covers the corresponding
+species edge with only its endpoints shifted into the immediately
+ancestral branches. The added or removed mutation-unit lengths at
+the endpoints are bounded by \(h\) each. The difference between a
+gene edge length and its prescribed length is therefore at most
+\(2h\), including the two edges incident to the root.
+
+The rooted fixed tree has the same leaf law as \(U\) since the CFN
+transition matrices on the two new edges multiply to that on the
+original pendant edge. Conditional on a good genealogy, couple site
+root states and use a common uniform random variable for each site
+and edge to choose a flip. The CFN flip probability
+\((1-e^{-2x})/2\) has derivative at most one for \(x\ge 0\), so each
+coupled edge flip disagrees with probability at most \(2h\). A union
+bound over \(6L\) flips and the bad genealogies gives the inequality.
+\end{proof}
+
+\begin{theorem}[One counterexample for every bounded schedule]\label{thm:counter}
+For every integer \(B\ge 1\), there are a positive-length rooted
+species tree with true topology \((d,(c,(a,b)))\), positive
+mutation rates and positive population sizes under the MSC+CFN
+model, and a number \(\delta>0\) with this property. For every
+deterministic sequence of lengths \(1\le L_j\le B\), the probability
+that ASTRAL and NJst both select \(ac|bd\) and MP-EST selects
+\(ac|b\) in the ingroup after \(m\) loci is at least
+\[
+    1-2\exp(-m\delta^2/2).
+\]
+If the outgroup is retained in MP-EST, the profiled topology is
+\((d,(b,(a,c)))\). All choices are eventually wrong almost surely.
+\end{theorem}
+
+\begin{proof}
+Use the CFN tree on \(T_0\) with pendant flip probabilities
+\(p_a=p_c=\rho\) and \(p_b=p_d=\rho^3\), and internal probability
+\(p_{\mathrm{int}}=\rho^3\). For every fixed \(L\ge2\), Roch, Nute
+and Warnow's Lemma~7 \cite[pp.~294--295]{roch} and its proof give
+\[
+  \Pr_{D_L}(\widehat Q=T_*)>
+  \max_{q\ne T_*}\Pr_{D_L}(\widehat Q=q)
+\]
+for all sufficiently small \(\rho>0\). The leading difference is
+\(2LQ_{12}\), with \(Q_{12}\) of order \(\rho^2\) and residual of
+order \(\rho^3\). For \(L=1\), constant and singleton patterns tie
+uniformly. A constant pattern has maximum probability $1/2$ by
+root-state symmetry, attained when all flips vanish. A singleton
+pattern has maximum probability $1/4$ because the mismatch
+probability for any two leaves is at most $1/2$ and the complementary
+pattern is equally likely. This is attained by making only the
+singleton edge flip with probability $1/2$. Every topology attains
+these maxima. Each informative pattern uniquely supports its split
+by the single-site likelihood calculation in
+\cite[Lemma~2(b), pp.~286--287]{roch}. The two flips on \(a,c\)
+and none elsewhere give an informative \(ac|bd\) pattern of
+probability \(\rho^2(1-\rho^3)^3\). Any informative pattern for
+another split requires at least one flip on \(b,d\) or the internal
+edge and has aggregate probability at most \(3\rho^3\).
+A sufficiently small common \(\rho\) works for the finitely many
+lengths \(1,\ldots,B\). Let \(g>0\) be their minimum pairwise
+wrong-topology gap under these fixed-tree laws.
+
+Apply Lemma~\ref{lem:near} with root on the \(d\) edge. Choose
+\(h\) and then \(\kappa\) so that \(3e^{-\kappa h}+12Bh<g/4\).
+Using common ML tie draws for identical data, each quartet
+probability changes by at most the total variation distance.
+Hence \(T_*\) has a population gap at least \(\delta=g/2\) over
+each competitor at every allowed length.
+
+For a competitor \(q\), let
+\(X_j=\mathbf{1}\{\widehat Q_j=T_*\}-\mathbf{1}\{\widehat Q_j=q\}\).
+The \(X_j\) are independent in \([-1,1]\), each with mean at least
+\(\delta\). Hoeffding's inequality \cite[Theorem~2]{hoeffding}
+gives \(\Pr(\sum_{j=1}^m X_j\le0)\le e^{-m\delta^2/2}\).
+A union bound over two competitors and Lemma~\ref{lem:mode} give
+the asserted probability. The failure probabilities are summable,
+so the eventual conclusion follows by Borel--Cantelli.
+\end{proof}
+
+\section{A condition for recovery at bounded length}
+
+\begin{theorem}[Sharp topological error margin]\label{thm:margin}
+Suppose the true quartet law is the MSC law on a resolved quartet
+with internal branch length \(t>0\) in coalescent units, and use
+its known species outgroup for MP-EST if a rooted estimate is desired.
+At each independent locus let \(Q_j\) be its true unrooted gene quartet and
+\(\widehat Q_j\) the estimated one. If
+\(\Pr(\widehat Q_j\ne Q_j)\le e\) uniformly and
+\(2e<\Delta=1-e^{-t}\), the same summaries recover the true quartet
+and the corresponding outgroup-rooted triplet except with
+probability at most \(2\exp(-m(\Delta-2e)^2/2)\). The threshold
+\(\Delta/2\) is sharp over arbitrary stochastic errors on the
+quartet topology.
+\end{theorem}
+
+\begin{proof}
+The true split probability is \(1-\frac23 e^{-t}\), versus
+\(\frac13 e^{-t}\) for each competitor
+\cite[Section~4.1]{allman}. A coupling error of at most \(e\)
+can reduce a pairwise population margin by at most \(2e\).
+Use the same two Hoeffding bounds with positive gap
+\(\Delta-2e\) and apply Lemma~\ref{lem:mode}. For sharpness,
+move probability mass \(\Delta/2\) from the true split to one
+competitor, leaving the third unchanged. The coupling has error
+\(\Delta/2\) and ties the top two; iid replicates make either strict
+sample order equally likely. Moving any sufficiently small
+additional mass makes the competitor uniquely modal. Sharpness is
+about arbitrary topology errors and does not require the error
+kernel to come from finite-site maximum likelihood.
+\end{proof}
+
+\noindent\textbf{Credits.}
+Jed Chou and colleagues posed the question. S\'ebastien Roch,
+Michael Nute and Tandy Warnow proved the finite-locus CFN quartet
+bias and the unrooted inconsistency theorem. Liang Liu and
+coauthors supplied MP-EST and NJst. The-Anh Vu-Le directed the
+project work.
+
+{\small
+\begin{thebibliography}{9}
+\bibitem{chou} J.~Chou et al.
+A comparative study of SVDquartets and other coalescent-based species
+tree estimation methods. \emph{BMC Genomics} 16(Suppl.~10), S2, 2015.
+\href{https://doi.org/10.1186/1471-2164-16-S10-S2}{doi:10.1186/1471-2164-16-S10-S2}.
+\bibitem{roch} S.~Roch, M.~Nute, and T.~Warnow.
+Long-branch attraction in species tree estimation: inconsistency of
+partitioned likelihood and topology-based summary methods.
+\emph{Systematic Biology} 68(2), 281--297, 2019.
+\href{https://doi.org/10.1093/sysbio/syy061}{doi:10.1093/sysbio/syy061}.
+\bibitem{njst} L.~Liu and L.~Yu.
+Estimating species trees from unrooted gene trees.
+\emph{Systematic Biology} 60(5), 661--667, 2011.
+\href{https://doi.org/10.1093/sysbio/syr027}{doi:10.1093/sysbio/syr027}.
+\bibitem{mpest} L.~Liu, L.~Yu, and S.~V.~Edwards.
+A maximum pseudo-likelihood approach for estimating species trees
+under the coalescent model. \emph{BMC Evolutionary Biology} 10, 302, 2010.
+\href{https://doi.org/10.1186/1471-2148-10-302}{doi:10.1186/1471-2148-10-302}.
+\bibitem{allman} E.~S.~Allman, J.~H.~Degnan, and J.~A.~Rhodes.
+Identifying the rooted species tree from the distribution of unrooted
+gene trees under the coalescent. \emph{Journal of Mathematical Biology}
+62, 833--862, 2011.
+\href{https://doi.org/10.1007/s00285-010-0355-7}{doi:10.1007/s00285-010-0355-7}.
+\bibitem{hoeffding} W.~Hoeffding. Probability inequalities for sums of
+bounded random variables.
+\emph{Journal of the American Statistical Association} 58, 13--30, 1963.
+\href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
+\end{thebibliography}
+}
+\end{document}

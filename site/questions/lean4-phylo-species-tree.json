@@ -347,7 +347,119 @@
    "text": "Coalescent-based summary methods (such as ASTRAL, MP-EST and NJst) are statistically consistent under the multi-species coalescent when given true gene trees, or when the sequence length per locus grows. Are they statistically consistent when the number of loci grows but the sequence length of every locus is bounded, so that the estimated gene trees retain estimation error?",
    "kind": "theoretical",
    "tag": "problem",
-   "at": "Conclusions, p. 8"
+   "state": "claimed",
+   "at": "Conclusions, p. 8",
+   "answer": "Roch, Nute and Warnow give fixed-length CFN counterexamples for modal-quartet summaries of maximum-likelihood gene trees, including ASTRAL and, by the four-taxon distance identity, NJst. With a true prescribed outgroup the construction also applies to the exact MP-EST objective. A single model can serve all deterministic length schedules up to a given bound.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The universal bounded-locus consistency guarantee fails under the standard MSC with non-clock CFN sites and exact unrooted ML gene trees with uniform ties. ASTRAL and NJst use unrooted trees. The exact MP-EST objective roots those inputs with a known true outgroup and can either prune or retain it. For any positive length bound a single model works across deterministic schedules.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Fixed-locus inconsistency of MP-EST with a known outgroup",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/chou2015.4-outgroup-short-loci",
+       "shows": "For every positive bound $B$ there is a single four-species MSC+CFN model under which exact CFN maximum likelihood with independent uniform ties followed by ASTRAL, NJst, or known-outgroup-rooted MP-EST selects the same erroneous ingroup relationship with probability tending to one for every deterministic schedule of locus lengths in $\\{1,\\ldots,B\\}$. MP-EST gives that ingroup estimate with the outgroup pruned or retained. With locuswise quartet error at most $e$, a true MSC quartet gap $\\Delta=1-\\exp(-t)>2e$ instead suffices for consistency and gives failure probability at most $2\\exp(-m(\\Delta-2e)^2/2)$. The threshold $\\Delta/2$ is sharp over arbitrary topological errors.",
+       "draft": true
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "lean": [
+      {
+       "name": "ShortLocusSummary",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/chou2015.4-outgroup-short-loci/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-07",
+          "note": "The Lean interface gives the full quartet objective comparisons, root subdivision, ML tie normalization, numerical schedule transfer with explicit fixed-gap and variation hypotheses, finite-sample tail, eventual mode and sharp recovery. The manuscript establishes the finite-locus source bias and matching MSC realization and window estimate.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/31e4a1fdba661e21218421a6046ae1f9f68df70c/answers/packages/chou2015.4-outgroup-short-loci/README.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/31e4a1fdba661e21218421a6046ae1f9f68df70c/answers/packages/chou2015.4-outgroup-short-loci/lean/palomar/ShortLocusSummary/Challenge.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "failed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-07",
+          "note": "The frozen Lean source does not elaborate: omit and the lambda token are parsed as reserved syntax in the definition module. The advertised Solution declarations also refer to unfinished proofs.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/1084058008c128c5414746d96de6ce3007aa5028/answers/packages/chou2015.4-outgroup-short-loci/lean/ShortLocusSummary/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/1084058008c128c5414746d96de6ce3007aa5028/answers/packages/chou2015.4-outgroup-short-loci/lean/ShortLocusSummary/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/1084058008c128c5414746d96de6ce3007aa5028/answers/packages/chou2015.4-outgroup-short-loci/lean/palomar/ShortLocusSummary/Solution.lean"],
+          "independent": true,
+          "earlier": true
+         },
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-07",
+          "note": "The immutable source archive at SHA-256 69bc77f1b40685f0293c971539cbfee9bc035732f105bae5ee3f140b769a805f was extracted and rebuilt byte for byte. The pinned Lake build, transitive axiom audit and Comparator through Lean, NanoDa and verified Con-Ron passed. Public solutions use only propext, Classical.choice and Quot.sound.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/31e4a1fdba661e21218421a6046ae1f9f68df70c/answers/packages/chou2015.4-outgroup-short-loci/submission/SHA256SUMS", "https://github.com/vltanh/phylogenetics-open-questions/blob/31e4a1fdba661e21218421a6046ae1f9f68df70c/answers/packages/chou2015.4-outgroup-short-loci/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/31e4a1fdba661e21218421a6046ae1f9f68df70c/answers/packages/chou2015.4-outgroup-short-loci/lean/palomar/ShortLocusSummary/comparator.json"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-07",
+          "note": "Root subdivision is a state bijection followed by bit convolution. The full MP-EST profile treats all roots, and a wrong root loses at least log 3 on a unanimous triple. The independent categorical tail uses a finite product of single-locus moment bounds, and the sharp margin uses an explicit joint law.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/31e4a1fdba661e21218421a6046ae1f9f68df70c/answers/packages/chou2015.4-outgroup-short-loci/lean/ShortLocusSummary/Rooting.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/31e4a1fdba661e21218421a6046ae1f9f68df70c/answers/packages/chou2015.4-outgroup-short-loci/lean/ShortLocusSummary/RootedProfile.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/31e4a1fdba661e21218421a6046ae1f9f68df70c/answers/packages/chou2015.4-outgroup-short-loci/lean/ShortLocusSummary/Concentration.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/31e4a1fdba661e21218421a6046ae1f9f68df70c/answers/packages/chou2015.4-outgroup-short-loci/lean/ShortLocusSummary/Main.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "The exact profiled MP-EST objective retains the prescribed true outgroup and has the same wrong ingroup mode as ASTRAL and NJst. The review checked the root subdivision, mutation-time coalescence window, finite minimum of the Roch, Nute and Warnow gaps, and the sharp coupling transfer. An independent state-sum and count-distribution oracle checked the finite calculations.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/31e4a1fdba661e21218421a6046ae1f9f68df70c/answers/packages/chou2015.4-outgroup-short-loci/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/31e4a1fdba661e21218421a6046ae1f9f68df70c/answers/packages/chou2015.4-outgroup-short-loci/docs/SOURCES.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/31e4a1fdba661e21218421a6046ae1f9f68df70c/answers/packages/chou2015.4-outgroup-short-loci/checks/independent.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Chou et al. pose bounded-locus consistency in their Conclusions on p. 8. The counterexample resolves the universal guarantee for the named exact objectives under nonclock MSC+CFN, uniform ML ties and deterministic length schedules. The MP-EST objective and the software search and reporting conventions have explicit scopes.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/31e4a1fdba661e21218421a6046ae1f9f68df70c/answers/packages/chou2015.4-outgroup-short-loci/docs/SOURCES.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/31e4a1fdba661e21218421a6046ae1f9f68df70c/answers/packages/chou2015.4-outgroup-short-loci/docs/paper.pdf", "https://doi.org/10.1186/1471-2164-16-S10-S2"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "chou2015.5",
