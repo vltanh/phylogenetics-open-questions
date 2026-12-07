@@ -17,4 +17,4 @@ The solver reads a JSON object with an integer `vertices`, an undirected edge li
 
     python3 checks/weighted_paths.py input.json
 
-Peter J. Waddell, Rissa Ota, and David Penny posed the question. Christian Arnold and Peter F. Stadler solved the published pairing problem. Robert E. Tarjan supplied the disjoint-set background. The-Anh Vu-Le directed the refinement, with help from OpenAI Codex.
+Peter J. Waddell, Rissa Ota, and David Penny posed the question. Christian Arnold and Peter F. Stadler solved the published pairing problem. Robert E. Tarjan supplied the disjoint-set background. The-Anh Vu-Le directed the refinement.

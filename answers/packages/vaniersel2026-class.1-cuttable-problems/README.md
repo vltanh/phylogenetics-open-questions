@@ -10,4 +10,4 @@ The manuscript gives a many-one hardness reduction for Unrooted Tree-Basedness o
 
 Run `python -B checks/verify.py` from the package directory. The draft consists of the manuscript and executable checks.
 
-The-Anh Vu-Le directed the research, with help from OpenAI Codex.
+The-Anh Vu-Le directed the research.
