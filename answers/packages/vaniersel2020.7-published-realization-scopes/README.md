@@ -1,0 +1,5 @@
+# Published reconstruction and optimal realization scopes
+
+Van Iersel, Moulton and Murakami prove that the complete inter-leaf path-length multisets determine an unweighted unrooted binary level-two network. Unit edge weights let path lengths identify cherries and other substructures for recursive reductions. Their Discussion asks whether minimizing total weight still identifies a unique realization under complete weighted multisets. [Theorem 5.1 and Discussion](https://doi.org/10.1016/j.aam.2020.102075)
+
+For shortest distances, Hayamizu and colleagues prove that a cactus metric has a unique total-weight minimizer among graph realizations. Their label sites may include internal vertices. Althöfer's six-point shortest-metric example has a continuum of optimal weighted graphs. That example also uses the model in which a metric point may be an internal vertex. [Hayamizu et al., Theorem 5](https://doi.org/10.1016/j.ipl.2020.105916) · [Althöfer, Theorem 5.2](https://doi.org/10.1007/BF02187901)
