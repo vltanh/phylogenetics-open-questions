@@ -1,0 +1,101 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Minimum network level with one rooted triplet per taxon triple}
+\author{Formal Phylogenetics research project}
+\date{}
+\begin{document}\maketitle
+\begin{abstract}
+Choosing exactly one rooted resolution on every three taxa leaves minimum-level reconstruction NP-hard and APX-hard. A deterministic polynomial expansion preserves both minimum level and minimum total reticulation count on prime dense inputs. A uniformly random singly resolved table requires level between $n-O(\log n)$ and $n-1$ with high probability. We give efficiently checkable lower bounds for individual tables. In contrast, a singly resolved table is the exact triplet profile of a network precisely when it is the profile of a binary tree; this can be tested in cubic time.
+\end{abstract}
+\section{Two density assumptions}
+Van Iersel et al. \cite[\S5, item 6, p.~679]{original} ask about minimal density (one resolution per three taxa) and extreme density (the table is the entire profile of a network). We distinguish positive display, which allows extra resolutions, from equality. Network degrees are binary and each nontrivial block has at least three outgoing arcs as in the original paper. A switching retains one parent at each reticulation. Level is the maximum number of reticulations in one biconnected component; total rank counts all reticulations. Write $ab|c$ for the triplet with outgroup $c$. On a dense input, an SN-set is a taxon set $C$ such that every request on two insiders and one outsider has the outsider as outgroup. Say the table is \emph{prime} when it has no proper SN-set of size at least two.
+
+Van Iersel and Kelk \cite[Theorems 1--3, Corollaries 3--4]{war} give positive-display hardness on dense unions of two binary tree profiles. Their hard cluster-restricted inputs are prime, but some taxon triples carry two resolutions. The single-instance decision reduction for that promise is detailed in \cite[Corollary 3]{comp}. Habib and To \cite{ht} give polynomial construction for each fixed level. The objective here is variable level. Original Proposition~2 of \cite{ikm} forces level $n-1$ by requiring \emph{all three} resolutions on each triple. Neither result yields the corresponding conclusion for one resolution per triple.
+
+\section{An exact deterministic expansion}
+\begin{lemma}\label{lem:dot}
+Let $M=3^d$, and identify copy indices with the vectors of $\mathbb F_3^d$. If $A,B$ are subsets with $|A||B|>4M$, then $\{a\cdot b:a\in A,b\in B\}=\mathbb F_3$.
+\end{lemma}
+\begin{proof}
+For each nontrivial additive character $\chi$, the $M\times M$ matrix with entries $\chi(a\cdot b)$ has pairwise orthogonal rows of squared norm $M$, by summing characters of a nonzero linear functional. Its bilinear sum on $A,B$ has magnitude at most $\sqrt{M|A||B|}$. Character orthogonality writes each colour count as $|A||B|/3$ plus an error of magnitude at most $2\sqrt{M|A||B|}/3$, strictly smaller than the main term.
+\end{proof}
+\begin{theorem}\label{th:reduction}
+Every prime positive dense table $T$ on $n\ge3$ labels has a polynomial-time, singly resolved expansion $S$ on fewer than $1200n^5$ labels with the same minimum level and the same minimum total rank. From any fitting witness for the expansion, a witness for $T$ with no larger level or total rank can be obtained in polynomial time.
+\end{theorem}
+\begin{proof}
+Let $M$ be the least power of three at least $16(5n^2)^2$. Replace each type $x$ by a block of $M$ indexed labels. Inside one block prescribe a fixed caterpillar. On two copies of one type and one of another type prescribe the two equal types as the pair. On three distinct types take their increasing type order and the dot product of the first two copy indices. Apply a fixed surjection from its three possible values onto the resolutions required by $T$ on these types. Exactly one resolution is assigned to every triple. Generating its cubic table takes polynomial time. Grafting the copy caterpillars onto a source witness displays every assigned resolution, with its old rank and level.
+
+For the reverse direction, a satisfying network of level at least $n-1$ may be replaced by the source's universal network of total rank and level $n-1$ \cite[Fig.~3, Proposition~1]{ikm}. Assume henceforth the supplied witness has level $k<n-1$. The copy blocks are SN-sets of $S$. SN-sets of a dense table are laminar: a leaf from the intersection and one from each difference of crossing sets would require two distinct unique insider pairs on the same triple. The leaves below any bridge form an SN-set. If a bridge clade meets more than one type, laminarity therefore makes it a union of whole copy blocks. Since each requested source resolution occurs in the expanded table, the projected types form an SN-set of $T$. A nontrivial proper union is excluded by primeness. In the reduced convention a bridge below the root block has a proper descendant set; contracting blobs leaves a tree in which every nonleaf has at least two children. An ordinary root split into two pure parts is impossible for $n\ge3$. Consequently the root is in a nontrivial blob and each exit from it leads only to leaves of one type.
+
+Contract the exits to leaves. The resulting simple root component of level at most $k$ consists of a binary generator with at most $5k$ sides. Indeed, delete its leaves and suppress unary vertices. With $r$ reticulations, of which $b$ become sinks, there are $r+b-2$ nonroot tree vertices, $3r+b-2$ edge sides and $b$ sink sides, using indegree and outdegree totals. Allowing a stem also gives the looser bound $5k$ \cite[Lemma~4]{sides}. Each sink side carries one pure exit; along each edge side the exits have a linear attachment order.
+
+Give each copy its exit's side. For each type select a side carrying at least $M/(5n)$ copies of that type. On each selected edge side sort copies by exit order, breaking ties arbitrarily within their monochromatic exit. Put $b_0=\lfloor M/(5n^2)\rfloor$. From the remaining word take the shortest prefix in which some remaining selected type has $b_0$ occurrences, retain these occurrences, discard the prefix and retire that type. Every other remaining type loses fewer than $b_0$ occurrences in this prefix. Each started with at least $nb_0$ occurrences and there are at most $n$ types, so the procedure finishes. On a sink side keep $b_0$ copies of the one selected type. Each resulting block of indices has size at least $b_0>2\sqrt M$. Different types assigned to one side have disjoint ordered intervals of exits; an endpoint tie between types is impossible by purity.
+
+Fix one representative from each retained group. On any three distinct types the displayed resolutions are invariant under the choice of the three representatives. Indeed, their pure exits are distinct. For a fixed switching of the root generator, deleting all other exits and suppressing unary vertices leaves a tree determined by the sides and the relative order along each side. Below each of the three distinct exits only a single path to a leaf survives. Varying copies in their designated side intervals thus leaves the restricted triple unchanged for every fixed generator switching. For any requested source resolution, Lemma~\ref{lem:dot} selects first and second copy indices giving its colour; take any retained copy of the third type. The given network fits this expanded observation. The representative triple therefore displays it as well. Restrict to the selected leaves, trim and suppress, and replace any one- or two-exit superfluous blob by a wire or fork. This preserves all requested switching restrictions and cannot increase level or total rank. These steps, including bridge and side identification and thinning, are polynomial in the supplied graph. The two directions prove equality of optima.
+\end{proof}
+
+\begin{corollary}
+Variable-cap positive triplet feasibility is NP-complete for singly resolved tables. Minimizing level and minimizing total reticulations remain APX-hard on this class.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{th:reduction} to the prime hard instances of \cite{war,comp}. Its constructive solution transfer incurs no loss. For NP membership cap the requested level at $n-1$ by \cite{ikm}. A reduced blob tree has at most $n-1$ internal nodes, so a witness of this level has $O(n^2)$ total reticulations and vertices. Guess its arcs and one switching for each requested triplet. The binary degrees, blocks, exits, level and displayed triples can all be checked in polynomial time. Under a total-rank cap the size bound is smaller. The expansion is a complexity reduction; its explicit table is far larger than a practical input.
+\end{proof}
+
+\section{Typical minimum level}
+Let each of the $\binom n3$ outgroups be chosen independently and uniformly. We give a near-maximal lower bound even though mutually contradictory observations on the same triple are impossible.
+\begin{lemma}\label{lem:deletions}
+A network of total rank $r$ fitting a singly resolved table admits a sequence of at least $n-1-r$ free leaf deletions, interspersed with other deletions. At each free deletion $i$ there is a removed leaf $a_i$ and a surviving mate $b_i$ such that $a_i b_i|z$ is the observation for every other leaf $z$ then present.
+\end{lemma}
+\begin{proof}
+A binary network has a cherry or a reticulation leaf: use a last internal vertex in a topological order \cite[proof of Theorem~1]{war}. If there is a cherry, remove one of its two leaves for free; every switching pairs them against each third leaf. Otherwise remove a reticulation leaf and its parent, decreasing total rank at least once. After either step restrict the witness, pruning dead ends and tidying without rank increase. All requested triples among surviving labels persist. At most $r$ paid steps occur before only one leaf remains.
+\end{proof}
+\begin{theorem}\label{th:random}
+With probability tending to one, every reduced network fitting a uniformly random singly resolved table is simple, and its minimum level is at least $n-\lceil4\log_3 n+5\rceil$. In particular the worst and typical minimum levels divided by $n$ both tend to one.
+\end{theorem}
+\begin{proof}
+For each possible outgroup $z$, make a graph on the other taxa with edge $ab$ whenever $ab|z$ is requested. For fixed $z$ this is an independent-edge random graph with edge probability $1/3$. If all these graphs are connected then the table is prime. Indeed, for an SN-set containing $z$ and another taxon, every graph neighbour of that other taxon is also inside the set. A union bound for a disconnected graph gives failure probability at most
+\[
+ n\sum_{j=1}^{\lfloor(n-1)/2\rfloor}\binom{n-1}{j}(2/3)^{j(n-1-j)}=o(1).
+\]
+For example, bound the sum by a geometric series of ratio $(n-1)(2/3)^{(n-1)/2}$. Primeness forces every fitting witness to be simple by the cut-clade argument of Theorem~\ref{th:reduction}; in particular its total rank equals its level.
+
+Suppose there are $q$ free deletions and consider their first $q$ ordered pairs, ignoring the paid steps. For $i<j$ the original cell $\{a_i,b_i,a_j\}$ must prescribe outgroup $a_j$, unless $b_i=a_j$. There are at most $q$ exceptions. All counted cells are distinct: $a_i$ is their earliest removed free leaf (the mate survives $i$), and for fixed $i$ the third leaf determines $j$. There are at most $n^{2q}$ possible lists. The probability that any such list occurs is at most
+\[
+ n^{2q}\,3^{-\binom q2+q}.
+\]
+For $q=\lceil4\log_3 n+5\rceil$ this is at most $3^{-q}$. On the complement Lemma~\ref{lem:deletions} gives $r\ge n-q$. The universal level bound $n-1$ applies to every table. This proves the limit statements.
+\end{proof}
+
+\section{Certificates and the intersection of the density promises}
+Write $W_{ab}=\{z:ab|z \text{ is requested}\}$. For any $t\ge1$ up to the number of pairs let $M_t$ be the largest intersection size of $t$ distinct such sets.
+\begin{corollary}
+Every witness has total rank at least $n-1-2t-M_t$. This also bounds minimum level from below on prime inputs. For fixed $t$ the certificate is polynomial-time computable.
+\end{corollary}
+\begin{proof}
+If at least $t$ free deletions occur, take their first $t$ different pairs. All future free victims, except possibly the at most $t$ mates, lie in the common intersection of the corresponding $W$. Thus at most $2t+M_t$ deletions are free. Fewer than $t$ free deletions gives the same bound. Apply Lemma~\ref{lem:deletions}. The sets are directly read from the table.
+\end{proof}
+A stronger finite computation minimizes paid deletions on all subsets: at a nontrivial subset $S$, minimize over removing $a$ the value for $S-\{a\}$ plus zero if some $b\in S-\{a\}$ satisfies $S-\{a,b\}\subseteq W_{ab}$, and one otherwise. The singleton cost is zero. Any actual leaf-removal sequence is allowed, so this is a lower bound. On the seeded 64-taxon example the $t=2$ certificate alone proves level at least 39. The checker also compares with exact four-taxon network ranks.
+
+\begin{theorem}
+A singly resolved table is the exact profile of a binary network if and only if it is the full profile of a binary tree. It can be recognized and the tree constructed in $O(n^3)$ time.
+\end{theorem}
+\begin{proof}
+Each switching induces a binary tree on the full label set after trimming unlabelled leaves and suppressing unary vertices. Its one resolution on each triple is included in the network profile, hence equals the prescribed one. Conversely the tree itself is a witness. One can use tree compatibility \cite{build}. An explicit implementation inserts one new leaf at a time. At a node with children represented by $a,b$, consult their triple with the new leaf $x$. If $x$ is outgroup, insert it above the node; otherwise descend to the child paired with $x$. At a singleton form a cherry. On a consistent complete table this follows the unique insertion edge. Finally compute pair-LCA depths from the candidate tree by assigning depths to cross-child pairs at each internal node. Verify every input triple against these depths and reject on a mismatch. Even a fresh linear search for child representatives at every visited node takes at most cubic total time.
+\end{proof}
+The final theorem concerns tables satisfying \emph{both} promises. For an extremely dense network profile with ambiguous cells, positive minimum level and exact reflection are different tasks. The fixed-cap reflection algorithm \cite[Thm.~4]{reflect} and the uncapped partial bound in \cite{prev} provide relevant context; a general tight complexity classification on that separate promise remains open.
+\begin{thebibliography}{9}
+\bibitem{original} L. van Iersel, J. Keijsper, S. Kelk, L. Stougie, F. Hagen and T. Boekhout. Constructing level-2 phylogenetic networks from triplets. TCBB (2009). \href{https://doi.org/10.1109/TCBB.2009.22}{Article}.
+\bibitem{war} L. van Iersel and S. Kelk. When two trees go to war. J. Theor. Biol. (2011). \href{https://doi.org/10.1016/j.jtbi.2010.10.032}{Article}.
+\bibitem{comp} Project manuscript. One simple dense triplet instance encodes two-tree hybridization, Lemma 1 and Corollary 3. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/671}{Source and checks}.
+\bibitem{ikm} L. van Iersel, S. Kelk and M. Mnich. Uniqueness, intractability and exact algorithms. JBCB (2009). \href{https://doi.org/10.1142/S0219720009004308}{Article}.
+\bibitem{ht} M. Habib and T.-H. To. Constructing a minimum phylogenetic network from a dense triplet set (2012). \href{https://doi.org/10.1142/S0219720012500138}{Article}.
+\bibitem{sides} L. van Iersel and S. Linz. A quadratic kernel for computing the hybridization number of multiple trees. IPL (2013). \href{https://doi.org/10.1016/j.ipl.2013.02.010}{Article}.
+\bibitem{build} A. Aho, Y. Sagiv, T. Szymanski and J. Ullman. Inferring a tree from lowest common ancestors. \href{https://doi.org/10.1137/0210030}{Article}.
+\bibitem{reflect} L. van Iersel and S. Kelk. Constructing the simplest possible phylogenetic network from triplets. \href{https://doi.org/10.1007/s00453-009-9333-0}{Article}.
+\bibitem{prev} Project manuscript. Unbounded recognition for exact triplet profiles. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/639}{Source and checks}.
+\end{thebibliography}
+\end{document}
