@@ -1,0 +1,118 @@
+version: v0.4
+project:
+  name: Exact blocks for gap-aware posterior multiple alignment
+  description: Exact signed posterior alignment decomposition, certified omission and a coherent-posterior
+    hardness reduction.
+  authors:
+  - Formal Phylogenetics project
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - cs.DS
+  msc2020:
+  - 92D15
+  - 68W32
+sources:
+- title: Exact blocks for gap-aware posterior multiple alignment
+  authors:
+  - Formal Phylogenetics project
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: other
+- id: doi:10.1093/bioinformatics/btl311
+  title: Multiple alignment by sequence annealing
+  authors:
+  - Ariel S. Schwartz
+  - Lior Pachter
+  type: article
+  location: Section 2.1 and Eq. (1)
+  relationship: background
+  note: Defines the multiple alignment posterior objective.
+- id: doi:10.1101/gr.2821705
+  title: 'ProbCons: Probabilistic consistency-based multiple sequence alignment'
+  type: article
+  relationship: background
+  location: Discussion p. 336
+- id: doi:10.1016/j.tcs.2014.05.002
+  title: On the parameterized complexity of consensus clustering
+  type: article
+  relationship: background
+  location: Section 1 and Theorem 2
+related_formalizations: []
+status:
+  scope: Finite labelled alignments, exact gap identity, feasibility and global optimality under
+    valid local optima on ordered blocks, mutual reachability and ranks, omission and penalty
+    bounds, and the empirical one-residue pair identity.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+  compilation: Pinned Lean and Mathlib project build.
+automation:
+  methods:
+  - method: agent
+    tool_setup: Pinned Lean build, exact rational and independent checks, Comparator and axiom
+      audit.
+fidelity:
+  divergences: Lean takes a block rank weakly increasing on each row, nonpositive cross-block
+    weights and local alignment optima as hypotheses. The graph algorithm supplying these ranks,
+    the prefix DP and its operation count, the monotone-pair certificate construction, and polynomial-time
+    transfer of the hardness result appear in the manuscript.
+review:
+  status: not-reviewed
+alignment:
+  namespace: ExactAMAChallenge
+  statements:
+  - source: Equation (1)
+    lean: ExactAMAChallenge.gap_baseline
+    module: ExactAMA.Solution
+    status: verified
+    note: Exact all-unpaired baseline and signed increments.
+  - source: Theorem 1
+    lean: ExactAMAChallenge.paired_after_concat
+    module: ExactAMA.Solution
+    status: verified
+    note: Exactly the within-block matches survive projection and concatenation.
+  - source: Theorem 1
+    lean: ExactAMAChallenge.concat_preserves_order
+    module: ExactAMA.Solution
+    status: verified
+    note: Weakly increasing block ranks preserve every row.
+  - source: Theorem 1
+    lean: ExactAMAChallenge.split_score_ge
+    module: ExactAMA.Solution
+    status: verified
+    note: Cross-block matches of nonpositive increment can be discarded.
+  - source: Theorem 1
+    lean: ExactAMAChallenge.block_optimum
+    module: ExactAMA.Solution
+    status: verified
+    note: The concatenated valid local optima form a valid global optimum.
+  - source: Theorem 1
+    lean: ExactAMAChallenge.strongly_connected_same_rank
+    module: ExactAMA.Solution
+    status: verified
+    note: Mutually reachable components have equal feasible ranks.
+  - source: Theorem 1
+    lean: ExactAMAChallenge.forced_rank_eq_iff
+    module: ExactAMA.Solution
+    status: verified
+    note: Rank equality in every feasible ordering is equivalent to mutual reachability.
+  - source: Theorem 2
+    lean: ExactAMAChallenge.omission_bound
+    module: ExactAMA.Solution
+    status: verified
+    note: Score loss is bounded by any valid omitted-weight upper bound less the retained match
+      contribution of the omitted pairs.
+  - source: Section 4
+    lean: ExactAMAChallenge.false_pairs_monotone
+    module: ExactAMA.Solution
+    status: verified
+    note: Increasing the false-match penalty weakly decreases false predictions in expectation.
+  - source: Theorem 3
+    lean: ExactAMAChallenge.one_letter_mirkin
+    module: ExactAMA.Solution
+    status: verified
+    note: The one-residue AMA gain is one minus the empirical disagreement frequency.

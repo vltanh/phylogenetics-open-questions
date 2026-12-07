@@ -20695,10 +20695,152 @@
    "text": "Pursue higher-accuracy alignment by specifying other decomposable quality measures (e.g. one penalizing overprediction of matches) and deriving algorithms that maximize their expected value under the model.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "Discussion, p. 336",
-   "answer": "AMAP and generalized centroid estimation give exact pairwise decoders for alternative posterior gains. AMAP and Fast Statistical Alignment use greedy approaches to the gap-aware multirow objective.",
+   "answer": "AMAP and generalized centroid estimation give exact pairwise decoders for alternative posterior gains. AMAP and Fast Statistical Alignment use greedy approaches to the gap-aware multirow objective. A draft on GitHub uses positive pair increments and row precedence to derive exact ordered blocks for supplied marginals.",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "Specifies decomposable gap-aware and direct false-match objectives and an exact optimizer for multiple alignments under fixed supplied marginals. It gives a certified loss after omitting positive gains and a hardness reduction for coherent posteriors supported on one-residue-row alignments. Hardness for one fixed pair-HMM and empirical effects on alignment accuracy and block sizes remain open.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "ProbCons: Probabilistic Consistency-Based Multiple Sequence Alignment",
+       "url": "https://doi.org/10.1101/gr.2821705",
+       "authors": "Do et al.",
+       "year": "2005",
+       "shows": "Proposes other decomposable expected quality measures including a penalty for overpredicting matches."
+      },
+      {
+       "title": "Alignment Metric Accuracy",
+       "url": "https://arxiv.org/abs/q-bio/0510052",
+       "authors": "Ariel S. Schwartz, Eugene W. Myers and Lior Pachter",
+       "year": "2005",
+       "shows": "Defines AMA, gives the exact pairwise dynamic program with a gap factor, and describes progressive multiple decoding."
+      },
+      {
+       "title": "Multiple alignment by sequence annealing",
+       "url": "https://doi.org/10.1093/bioinformatics/btl311",
+       "authors": "Ariel S. Schwartz and Lior Pachter",
+       "year": "2007",
+       "shows": "Gives the multirow posterior score, obtains AMA at gap factor one half and optimizes by heuristic sequence annealing."
+      },
+      {
+       "title": "Fast Statistical Alignment",
+       "url": "https://doi.org/10.1371/journal.pcbi.1000392",
+       "authors": "Bradley et al.",
+       "year": "2009",
+       "shows": "Uses pair-HMM gap and match probabilities in a greedy sequence-annealing and refinement algorithm."
+      },
+      {
+       "title": "Generalized Centroid Estimators in Bioinformatics",
+       "url": "https://doi.org/10.1371/journal.pone.0016450",
+       "authors": "Michiaki Hamada, Hisanori Kiryu, Wataru Iwasaki and Kiyoshi Asai",
+       "year": "2011",
+       "shows": "Derives decomposable gamma-centroid gains with true-positive and true-negative rewards and gives the pairwise alignment decoder."
+      },
+      {
+       "title": "On the parameterized complexity of consensus clustering",
+       "url": "https://doi.org/10.1016/j.tcs.2014.05.002",
+       "authors": "Martin Dörnfelder, Jiong Guo, Christian Komusiewicz and Mathias Weller",
+       "year": "2014",
+       "shows": "Proves Consensus Clustering NP-hard under total Mirkin distance for a list of input partitions with at most two blocks and an arbitrary output partition."
+      },
+      {
+       "title": "Compositional Properties of Alignments",
+       "url": "https://doi.org/10.1007/s11786-020-00496-8",
+       "authors": "Sarah J. Berkemer, Christian Höner zu Siederdissen and Peter F. Stadler",
+       "year": "2021",
+       "shows": "Establishes induced alignment projections and decomposition and recombination of given alignments into ordered blocks."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/probcons.7-exact-ama-blocks",
+     "lean": [
+      {
+       "name": "ExactAMA",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/probcons.7-exact-ama-blocks/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The original statement types agree with the frozen signatures. Theorem 1 also has a kernel statement for global optimality given a weakly increasing block rank, nonpositive cross-block weights and valid optimal local alignments. The converse rank theorem identifies exactly the pairs any feasible ranking must identify. The omission theorem uses a supplied bound on the omitted score and the hardness declaration gives the one-residue row-pair identity. The executable SCC and prefix algorithms, construction of the chain upper bound, and polynomial hardness transfer remain manuscript results.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/fb1837e4fd8b24093c4a9bcbb9ac301d97f8e38e/answers/packages/probcons.7-exact-ama-blocks/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/fb1837e4fd8b24093c4a9bcbb9ac301d97f8e38e/answers/packages/probcons.7-exact-ama-blocks/docs/paper_routes.tsv", "https://github.com/vltanh/phylogenetics-open-questions/blob/fb1837e4fd8b24093c4a9bcbb9ac301d97f8e38e/answers/packages/probcons.7-exact-ama-blocks/lean/palomar/ExactAMA/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/fb1837e4fd8b24093c4a9bcbb9ac301d97f8e38e/formalizations/lean--probcons.7-exact-ama-blocks.json"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The standalone ZIP reproduced byte for byte and its extracted checksums passed. The extracted project built with pinned Lean 4 v4.37.0-rc1 and Mathlib at 31ce06eaadf4a200c0e1407c5f10953cf606b8f8. The Solution targets depend at most on propext, Classical.choice and Quot.sound. Comparator accepted the exact exported Solution in the Lean kernel, NanoDa and verified Con-Ron. The original PR revision 6269b24f2c519a15c6582a29510b814ca67f9770 audits to sorryAx in its Solution targets.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/fb1837e4fd8b24093c4a9bcbb9ac301d97f8e38e/answers/packages/probcons.7-exact-ama-blocks/palomar-source.zip.sha256", "https://github.com/vltanh/phylogenetics-open-questions/blob/fb1837e4fd8b24093c4a9bcbb9ac301d97f8e38e/answers/packages/probcons.7-exact-ama-blocks/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/fb1837e4fd8b24093c4a9bcbb9ac301d97f8e38e/answers/packages/probcons.7-exact-ama-blocks/lean/palomar/ExactAMA/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/fb1837e4fd8b24093c4a9bcbb9ac301d97f8e38e/answers/packages/probcons.7-exact-ama-blocks/lean/palomar/ExactAMA/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/pull/1126"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Unique labels and the one-per-row condition give at most one partner in a target row, allowing the signed gap correction by finite sums. Filtering and grouped row sorting show that valid block projections concatenate in input order. The grouped score sum and per-block optimality inequalities prove the global result. The rank converse uses the reachability indicator from a vertex. The remaining claims are the finite omission and optimality inequalities and the empirical disagreement identity.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/fb1837e4fd8b24093c4a9bcbb9ac301d97f8e38e/answers/packages/probcons.7-exact-ama-blocks/docs/paper_routes.tsv", "https://github.com/vltanh/phylogenetics-open-questions/blob/fb1837e4fd8b24093c4a9bcbb9ac301d97f8e38e/answers/packages/probcons.7-exact-ama-blocks/lean/ExactAMA/Score.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/fb1837e4fd8b24093c4a9bcbb9ac301d97f8e38e/answers/packages/probcons.7-exact-ama-blocks/lean/ExactAMA/Projection.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/fb1837e4fd8b24093c4a9bcbb9ac301d97f8e38e/answers/packages/probcons.7-exact-ama-blocks/lean/ExactAMA/Bounds.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "A predicted pair replaces precisely the two unpaired rewards for its row pair. A feasible ordering keeps positive components together and assigns equal ranks along cycles. Removing cross-block matches loses only nonpositive weight and preserves within-block pairs. The prefix lattice enumerates the possible next columns. On omitted increments a row projection is a monotone partial matching, so its pairwise chain optimum supplies the bound. The uniform multiset of at-most-two-column one-residue references converts row-pair AMA to one minus mean Mirkin disagreement. Dörnfelder et al. Section 1 counts unordered pairs in a multiset of partitions, and Section 3 Theorem 2 supplies unrestricted-output hardness. The exact rational and independent signed-table, rank, and penalty oracles passed.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/fb1837e4fd8b24093c4a9bcbb9ac301d97f8e38e/answers/packages/probcons.7-exact-ama-blocks/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/fb1837e4fd8b24093c4a9bcbb9ac301d97f8e38e/answers/packages/probcons.7-exact-ama-blocks/checks/independent.py", "https://doi.org/10.1016/j.tcs.2014.05.002", "https://www.uni-marburg.de/de/fb12/arbeitsgruppen/algorith/paper/consensus-clustering-tcs.pdf/@@download/file/consensus-clustering-tcs.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "ProbCons Discussion p. 336 proposes maximizing other decomposable expected accuracy measures, including a penalty for overpredicting matches. The draft optimizes the AMAP posterior gain and the direct false-pair loss over feasible multirow alignments at supplied marginals. Schwartz and Pachter Equation (1) and Hamada et al. Example 3 give the corresponding objectives and their published algorithmic contexts. Empirical accuracy and small-block prevalence remain application questions.",
+        "evidence": ["https://doi.org/10.1101/gr.2821705", "https://doi.org/10.1093/bioinformatics/btl311", "https://doi.org/10.1371/journal.pone.0016450", "https://github.com/vltanh/phylogenetics-open-questions/blob/fb1837e4fd8b24093c4a9bcbb9ac301d97f8e38e/answers/packages/probcons.7-exact-ama-blocks/docs/paper.tex"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "For pair alignments Hamada and colleagues optimize expected weighted true matches plus true negatives by dynamic programming. Subtracting the constant all-unpredicted true-negative contribution leaves a weighted correct-match reward minus a false-match penalty. The decoder is pairwise.",
