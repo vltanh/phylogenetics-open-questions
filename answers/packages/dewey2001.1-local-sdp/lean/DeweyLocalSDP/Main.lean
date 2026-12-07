@@ -693,7 +693,7 @@ private def splitBudget (mulCost : ℕ → ℕ) (fuel width : ℕ) : ℕ :=
 
 private theorem split_work_interval (mulCost : ℕ → ℕ) (hmono : Monotone mulCost)
     (fuel a c : ℕ) (hac : a ≤ c) :
-    ((splits fuel a c).map (fun (a, _, c) => mulCost (c - a))).sum ≤
+    ((splits fuel a c).map (fun block : ℕ × ℕ × ℕ => mulCost (block.2.2 - block.1))).sum ≤
       splitBudget mulCost fuel (c - a) := by
   induction fuel generalizing a c with
   | zero => simp [splits]
@@ -705,7 +705,7 @@ private theorem split_work_interval (mulCost : ℕ → ℕ) (hmono : Monotone mu
         have hbc : b ≤ c := by dsimp [b]; omega
         rw [splits, ite_eq_right hsmall]
         change (( (a,b,c) :: (splits fuel a b ++ splits fuel b c)).map
-          (fun (a, _, c) => mulCost (c - a))).sum ≤ _
+          (fun block : ℕ × ℕ × ℕ => mulCost (block.2.2 - block.1))).sum ≤ _
         rw [List.map_cons, List.sum_cons, List.map_append, List.sum_append]
         let remaining : ℕ := ∑ r ∈ Finset.range (fuel + 1),
           2 ^ r * mulCost ((c - a) ⌈/⌉ 2 ^ (r + 1))
@@ -747,6 +747,11 @@ theorem split_work_bound (mulCost : ℕ → ℕ) (hmono : Monotone mulCost)
     (fuel : ℕ) (hn : 0 < n) (hfuel : n ≤ 2 ^ fuel) :
     ((splits fuel 0 n).map (fun (a, _, c) => mulCost (c - a))).sum ≤
       ∑ r ∈ Finset.range (fuel + 1), 2 ^ r * mulCost ((n + 2 ^ r - 1) / 2 ^ r) := by
+  have he : ((fun (a, _, c) => mulCost (c - a)) : ℕ × ℕ × ℕ → ℕ) =
+      (fun block : ℕ × ℕ × ℕ => mulCost (block.2.2 - block.1)) := by
+    funext ⟨a, b, c⟩
+    rfl
+  rw [he]
   simpa [splitBudget, Nat.ceilDiv_eq_add_pred_div] using
     split_work_interval mulCost hmono fuel 0 n (Nat.zero_le _)
 
