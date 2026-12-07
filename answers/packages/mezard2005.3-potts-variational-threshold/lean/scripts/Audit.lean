@@ -1,0 +1,7 @@
+import PottsVariational.Solution
+
+#print axioms PottsVariational.scaling_preserves_negativity
+#print axioms PottsVariational.rare_trial_valid
+#print axioms PottsVariational.negative_discriminant_curvature
+#print axioms PottsVariational.negative_discriminant_contracts
+#print axioms PottsVariational.five_state_witness
