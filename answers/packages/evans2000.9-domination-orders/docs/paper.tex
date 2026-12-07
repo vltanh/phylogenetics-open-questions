@@ -1,0 +1,273 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\PP}{\succeq_{\rm P}}
+\newcommand{\BW}{\succeq_{{\rm B},\theta}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\title{Path-event and broadcast-channel domination of rooted trees}
+\author{Formal Phylogenetics project\\
+\small Research directed by The-Anh Vu-Le}
+\date{Research draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Evans, Kenyon, Peres and Schulman asked how their domination
+of root-to-leaf broadcast channels relates to Pemantle and Peres's
+domination of path events. Neither comparison implies the other.
+Two four-leaf trees of height two are ordered by path events and
+have incomparable binary broadcast experiments at every common
+nondegenerate flip rate. The reverse implication also fails at a
+common flip rate for two eight-leaf trees with every leaf at depth two.
+A lengthening of one independent arm gives a converse example
+simultaneously at all common rates, with the same number of leaves and
+the same height. Both orders make the same comparison between a
+finite tree and its stringy tree, which dominates it in either order
+even with leaves at mixed depths.
+\end{abstract}
+
+\section{The two orders}
+
+The question is in \S9, p.~431 of Evans, Kenyon, Peres and Schulman
+\cite{ekps}; it refers to their Theorem~6.1, p.~423, and to
+Pemantle and Peres \cite{pp}, their reference~[30].
+
+The trees here are finite and rooted. For a rooted tree $T$, a probability
+law $\mu$ on $\mathbb R$, a level $n\ge1$, and a Borel set
+$B\subseteq\mathbb R^n$, write $H_T(\mu,n,B)$ for the
+probability that some root-to-level-$n$ path has its successive
+nonroot labels in $B$. The labels are independent with law $\mu$.
+A tree $A$ satisfies $A\PP B'$ when $H_A\ge H_{B'}$ for every such
+triple. This is Definition~1 of \cite{pp}. The endpoint may be an
+internal vertex, and a level above the height gives probability zero.
+
+In a binary broadcast, each edge independently flips the
+parent spin with probability $(1-\theta_e)/2$.
+The experiment is the conditional distribution of the vector $Y_T$ of
+\emph{all leaf spins} given the root spin $S\in\{-1,1\}$.
+We write $A\BW B'$ for common edge correlation $\theta$
+when a single stochastic kernel maps the conditional law of $Y_A$ to
+that of $Y_{B'}$ for both values of $S$. The same definition applies to
+arbitrary specified edge correlations on the two trees and specializes to
+the channel comparison in Theorem~6.1 of \cite{ekps}.
+The kernel may depend on the trees and the noise parameters.
+It has no access to the root spin.
+
+\section{Shared stringy-tree comparison}
+
+For a tree $T$, write $\widehat T$ for the tree formed by copying each
+root-to-leaf path so that the copies share only the root.
+
+\begin{theorem}
+For every finite rooted tree $T$, $\widehat T\PP T$. With arbitrary
+correlations in $[0,1]$ assigned to the edges of $T$ and copied to
+corresponding edges of $\widehat T$, the broadcast experiment of
+$\widehat T$ also garbles to that of $T$.
+\end{theorem}
+\begin{proof}
+Fix $n\ge1$ for the path comparison. If $T$ has a level $n$, prune every
+vertex that is outside the prefixes of paths to level $n$, and truncate at
+that level. The event is unchanged. The relevant part of $\widehat T$
+consists of $K$ disjoint length-$n$ arms joined at the root, where $K$ is the
+number of original leaves of depth at least $n$. Each level of the pruned
+tree up to $n$ contains at most $K$ vertices. Indeed, a vertex at that
+level has a descendant at depth $n$ and hence a descendant leaf of $T$,
+and those descendant-leaf sets are disjoint at a fixed level.
+Apply Pemantle and Peres's Theorem~1, which compares a spherically
+symmetric candidate to an arbitrary competitor when its level sizes
+are all at least as large. Above the height the hit probabilities both
+vanish. The channel comparison is Evans et al.'s Theorem~6.1 with the
+edge-wise correspondence stated there.
+\end{proof}
+
+\section{Path domination can leave broadcast experiments incomparable}
+
+Use a positive integer vector $d$ to denote a height-two tree whose root
+children each have $d_i$ leaf children, and put $P=(2,2)$ and
+$Q=(1,3)$.
+
+\begin{lemma}\label{lem:stop}
+With a uniform prior on $S$, put $M_T=\E[S\mid Y_T]$ and
+$F_T(t)=\E[(|M_T|-t)_+]$, $t\ge0$.
+A garbling from $A$ to $B'$ implies $F_A(t)\ge F_{B'}(t)$
+for every $t$. For the finite spin-flip symmetric experiments here,
+these inequalities also suffice.
+\end{lemma}
+\begin{proof}
+The garbling gives $M_{B'}=\E[M_A\mid Y_{B'}]$ in the coupled
+experiments. Jensen's inequality applies to $(|m|-t)_+$.
+For sufficiency, every finite decision problem with the uniform root
+prior has optimal conditional payoff equal to the maximum of finitely
+many affine functions of the posterior mean $m$. Both posterior laws are
+sign symmetric, so averaging this payoff function with its reflection
+preserves the expected payoff. The resulting even convex piecewise linear
+function on $[-1,1]$ is a constant plus a nonnegative combination of
+$(|m|-t)_+$ with $t\ge0$, by its nondecreasing slopes on $[0,1]$.
+The hinge inequalities therefore give every decision-value comparison.
+The finite comparison theorem of \cite{blackwell} then gives a kernel.
+To see that implication directly, write the experiments as matrices
+$P_0,Q_0$. If $Q_0$ were outside the compact convex set of matrices
+$P_0K$ for stochastic $K$, a separating functional with coefficients
+$w_{sb}$ would satisfy
+$\langle w,Q_0\rangle>\max_K\langle w,P_0K\rangle$.
+With actions indexed by the outcomes $b$ of $Q_0$ and payoff $2w_{sb}$
+in state $s$, choosing action $b$ at the matching outcome in $Q_0$
+would beat the optimal expected payoff under $P_0$ for the fair prior.
+This contradicts the decision comparisons.
+\end{proof}
+
+\begin{theorem}\label{thm:first}
+$P\PP Q$, while $P$ and $Q$ are Blackwell-incomparable for every common
+$\theta\in(0,1)$. All four leaves of each tree are at depth two.
+\end{theorem}
+\begin{proof}
+Fix $\mu$ and a level-two hit set. Given the first label $X\sim\mu$, let
+$Z\in[0,1]$ be the conditional probability that pairing this label with one
+independent second label misses the set. The no-hit probabilities on $P,Q$
+are respectively $(\E Z^2)^2$ and $(\E Z)(\E Z^3)$, because the root
+children have independent labels and disjoint descendant families.
+Cauchy--Schwarz gives the inequality in the needed direction. Level one
+has two vertices in both trees and higher levels are empty.
+This instance also follows from \cite[Theorem~1 or Proposition~6]{pp}.
+
+Set $r=\theta^2$. For a single root-child family of $j$ leaves, let
+$a=|\E[S\mid \text{that family}]|$ under a fair root prior. Its
+marginal distribution for $j=1,2,3$ is
+\[
+\begin{array}{c|l}
+j & \text{magnitudes and probabilities} \\ \hline
+1 & r\text{ with probability }1 \\
+2 & s=2r/(1+r)\text{ with probability }p=(1+r)/2,
+     \quad 0\text{ with probability }1-p \\
+3 & u=r(3+r)/(1+3r)\text{ with probability }q=(1+3r)/4,
+     \quad r\text{ with probability }1-q.
+\end{array}
+\]
+For example a family of $j$ equal observed signs has posterior of the
+intermediate spin with magnitude
+$((1+\theta)^j-(1-\theta)^j)/((1+\theta)^j+(1-\theta)^j)$.
+Multiplying by $\theta$ gives the root posterior magnitude.
+Two unequal signs cancel, and three nonunanimous signs have one
+sign left after cancellation. The unconditional probabilities $p,q$
+are the corresponding unanimity probabilities
+$((1+\theta)/2)^j+((1-\theta)/2)^j$.
+
+For two families of magnitudes $a,b$, conditioning on $S$ makes
+the observations independent. Under the fair prior, multiplying the
+two marginal observation weights by $1+m_1m_2$, where $m_1,m_2$
+are signed marginal posterior means, gives their joint observation
+weight. Bayes's formula gives $M=(m_1+m_2)/(1+m_1m_2)$.
+Thus the magnitude pair itself has the product law, and the two
+combined magnitudes $(a+b)/(1+ab)$ and $|a-b|/(1-ab)$ occur with
+conditional probabilities $(1+ab)/2$ and $(1-ab)/2$.
+When one magnitude is zero, the two displayed outcomes coincide.
+
+At $t=s$, only the agreeing case with both positive magnitudes contributes
+for $P$. For $Q$, both agreeing cases contribute since
+$2r/(1+r^2)>s$ and $u>r$, whereas even the larger disagreeing magnitude
+$(u-r)/(1-ur)=2r/(1+4r+r^2)$ is below $s$. Consequently
+\begin{align*}
+F_P(s)&=\frac{p^2}{2}(s-s^3)
+       =\frac{r(1-r)(1+3r)}{4(1+r)},\\
+F_Q(s)&=\frac12\left[r-s+(1-sr)\frac{r(3-r)}2\right],\\
+F_P(s)-F_Q(s)&=-\frac{r^2(1-r)^2}{2(1+r)}<0 .
+\end{align*}
+Here $r(3-r)/2=qu+(1-q)r$.
+In the other direction, the largest magnitudes on $P,Q$ are respectively
+$w=4r(1+r)/(1+2r+5r^2)$ and $v=4r/(1+r)^2$. These are attained by
+unanimous and agreeing families. The difference
+\[
+w-v=\frac{4r^2(1-r)^2}{(1+r)^2(1+2r+5r^2)}
+\]
+is positive. Therefore $F_P(v)>0=F_Q(v)$. Lemma~\ref{lem:stop}
+rules out both garblings.
+\end{proof}
+
+\section{Broadcast domination can fail to order path events}
+
+\begin{theorem}
+There are trees of height two with the same number of leaves for which
+broadcast domination holds for every common $\theta\in[0,1]$ but path
+domination in that direction fails. There is also a pair with the same
+leaf count and every leaf at depth two with this failure at
+$\theta=1/2$.
+\end{theorem}
+
+\begin{proof}
+For the simultaneous comparison, let $C$ have independent arms of lengths
+one and two and let $D$ have two independent arms of length two.
+Keep the depth-two observation in $C$ and apply one extra binary
+symmetric flip to its depth-one observation. The flip is independent
+and has correlation $\theta$, so the resulting conditional law is
+exactly the experiment on $D$. At depth two, label with fair
+independent bits and require the second label to be one. The path-event
+probabilities are $1/2$ for $C$ and $3/4$ for $D$.
+
+Now let $U=(3,1,1,1,1,1)$ and $V=(2,2,2,2)$.
+The decreasing-order tail after removing the largest child family is
+$5$ for $U$ and $6$ for $V$, so $U$ does not path-dominate $V$ by
+\cite[Proposition~6, Eq.~(4)]{pp}. A direct witness uses uniform labels on $[0,1]$ and
+the complement of the set
+$([0,\delta^2]\times[0,1])\cup([0,1]\times[0,\delta])$ as the hit set,
+where $\delta=1/16$. For a family of size $d$ the no-hit
+probability is $h_d=\delta^2+(1-\delta^2)\delta^d$.
+Here $h_3h_1^5>h_2^4$, so $U$ has the smaller hit probability.
+For $\theta=1/2$, the following calculation uses integer counts and
+rational arithmetic. For a family of $d$ leaves let $k$ be the number of
+plus signs. Set $x=(3/4)^k(1/4)^{d-k}$ and
+$y=(1/4)^k(3/4)^{d-k}$. The count likelihoods under the two
+root signs are respectively
+\[
+\binom{d}{k}(3x+y)/4 \qquad\text{and}\qquad
+\binom{d}{k}(x+3y)/4.
+\]
+For each count vector multiply the likelihoods over families to obtain
+$L_+,L_-$. Counts suffice since each configuration of the given counts
+has the same likelihood under either root sign. Its contribution to
+$F_T(t)$ is
+$\max\{0,|L_+-L_-|-t(L_++L_-)\}/2$.
+Table~\ref{tab:knots} lists $F_U-F_V$ at zero and every breakpoint.
+The difference is affine between these points and zero above them.
+Lemma~\ref{lem:stop} gives $U\BW V$.
+
+An explicit rational kernel can also be checked on the signed posterior classes. For each target class of prior mass $w$ and mean $y$, take a slice of mass $w$ and first moment $wy$ from the available source quantiles. The resulting coupling can be verified by its marginals and first moments. Dividing each coupling entry by its source mass gives a kernel preserving both conditional rows. The full-leaf conditional law within a target class is the same for either root sign because the likelihood ratio is constant there. The exact check restores the individual target observations with this conditional law and verifies both full-leaf rows.
+\end{proof}
+
+\begin{table}[h]
+\centering
+\caption{Exact hinge differences at the union of posterior-magnitude
+supports for $U=(3,1,1,1,1,1)$ and $V=(2,2,2,2)$ at $\theta=1/2$.}
+\label{tab:knots}
+\begin{tabular}{rr@{\qquad}rr}
+\toprule
+$t$ & $F_U(t)-F_V(t)$ & $t$ & $F_U(t)-F_V(t)$ \\ \midrule
+$0$ & $1431/65536$ & $20/29$ & $174069/15204352$ \\
+$8/33$ & $12699/1441792$ & $272/353$ & $49329/46268416$ \\
+$128/497$ & $625455/65142784$ & $472/553$ & $250533/144965632$ \\
+$2/5$ & $129357/5242880$ & $158/185$ & $173097/96993280$ \\
+$8/17$ & $29187/4456448$ & $7448/8177$ & $339309/2143551488$ \\
+$16/25$ & $31239/6553600$ & $1160/1241$ & $101655/325320704$ \\
+$6152/9473$ & $14729553/2483290112$ & $12448/13177$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+\bibitem{ekps} W. Evans, C. Kenyon, Y. Peres, and L. J. Schulman.
+Broadcasting on trees and the Ising model.
+\emph{Annals of Applied Probability} 10(2), 410--433, 2000.
+\href{https://doi.org/10.1214/aoap/1019487349}{doi:10.1214/aoap/1019487349}.
+\bibitem{pp} R. Pemantle and Y. Peres.
+Domination between trees and application to an explosion problem.
+\emph{Annals of Probability} 22(1), 180--194, 1994.
+\href{https://doi.org/10.1214/aop/1176988855}{doi:10.1214/aop/1176988855}.
+\bibitem{blackwell} D. Blackwell.
+Equivalent comparisons of experiments.
+\emph{Annals of Mathematical Statistics} 24(2), 265--272, 1953.
+\href{https://doi.org/10.1214/aoms/1177729032}{doi:10.1214/aoms/1177729032}.
+\end{thebibliography}
+\end{document}

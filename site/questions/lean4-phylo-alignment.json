@@ -29453,9 +29453,147 @@
    "text": "Parallelize the final optimal alignment step of the complete sequences in OMA by parallelizing the A* priority queue (e.g. with shared-memory methods of Brodal 1999), which the current implementation does not do.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "Implementation, Parallelization, p. 812",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "An external shared-memory implementation of the unrestricted final OMA pass with the archived quasi-natural score, fully charged terminal gaps, and fixed nonnegative pair weights. It gives serial equivalence for the specified priority and parent tie rule. Performance measurements cover synthetic frontiers and archive replay checks interoperability with the archived score format.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "An iterative method for faster sum-of-pairs multiple sequence alignment",
+       "url": "https://doi.org/10.1093/bioinformatics/16.9.808",
+       "authors": "Reinert, Stoye, Will",
+       "year": "2000",
+       "shows": "Gives quasi-natural scoring, previous-edge states, the DCA incumbent, and the exact parallel queue request for the final pass on the complete sequences."
+      },
+      {
+       "title": "Priority queues on parallel machines",
+       "url": "https://doi.org/10.1016/S0167-8191(99)00032-0",
+       "authors": "Gerth Stølting Brodal",
+       "year": "1999",
+       "shows": "The original suggests using this parallel priority queue. Its CREW operations concern a single data structure. The new implementation batches full alignment expansions."
+      },
+      {
+       "title": "Sequential and parallel algorithms for Frontier A* with delayed duplicate detection",
+       "url": "https://cdn.aaai.org/AAAI/2006/AAAI06-163.pdf",
+       "authors": "Robert Niewiadomski, José Nelson Amaral, and Robert C. Holte",
+       "year": "2006",
+       "shows": "Published parallel complete-sequence alignment with minimum-f buckets, frontier records and dynamically balanced intervals."
+      },
+      {
+       "title": "Evaluations of Hash Distributed A* in Optimal Sequence Alignment",
+       "url": "https://doi.org/10.5591/978-1-57735-516-8/IJCAI11-105",
+       "authors": "Yoshikazu Kobayashi, Akihiro Kishimoto, and Osamu Watanabe",
+       "year": "2011",
+       "shows": "Uses asynchronous node ownership, reopening and a fixed gap penalty. The new queue is synchronous with a consistent quasi-natural suffix bound."
+      },
+      {
+       "title": "An Improved Search Algorithm for Optimal Multiple-Sequence Alignment",
+       "url": "https://doi.org/10.1613/jair.1534",
+       "authors": "Stefan Schroedl",
+       "year": "2005",
+       "shows": "Discusses gap opening at the prefix/suffix boundary and uses topological order in iterative-deepening dynamic programming."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/reinert2000.1-parallel-queue",
+     "lean": [
+      {
+       "name": "OmaParallel",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/reinert2000.1-parallel-queue/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-07",
+          "note": "The Lean interface proves the actual weighted suffix consistency and strict OMA key increase, generic prefix-bound and successor-priority facts, and label reduction order independence. Full search optimality, complete settled-set equivalence and physical queue behavior are established in the manuscript.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/38655a04122f71df2f9b310cc4a0d84b7f1c1a2b/answers/packages/reinert2000.1-parallel-queue/lean/palomar/OmaParallel/formalization.yaml", "https://github.com/vltanh/phylogenetics-open-questions/blob/38655a04122f71df2f9b310cc4a0d84b7f1c1a2b/answers/packages/reinert2000.1-parallel-queue/docs/paper.pdf"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "failed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-07",
+          "note": "The frozen Lake build elaborates the files with admitted solution proofs. Its proposed theorem list does not establish any of the admitted claims.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/c26a51b63c50c6e17f399d352db141ec569edd30/answers/packages/reinert2000.1-parallel-queue/lean/OmaParallel/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c26a51b63c50c6e17f399d352db141ec569edd30/answers/packages/reinert2000.1-parallel-queue/lean/palomar/OmaParallel/Solution.lean"],
+          "independent": true,
+          "earlier": true
+         },
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-07",
+          "note": "The byte-reproducible extracted archive passed the pinned Lake build, permitted-axiom audit, and Comparator in Lean, NanoDa and verified Con-Ron.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/38655a04122f71df2f9b310cc4a0d84b7f1c1a2b/answers/packages/reinert2000.1-parallel-queue/palomar-source.zip.sha256", "https://github.com/vltanh/phylogenetics-open-questions/blob/38655a04122f71df2f9b310cc4a0d84b7f1c1a2b/answers/packages/reinert2000.1-parallel-queue/lean/palomar/OmaParallel/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/38655a04122f71df2f9b310cc4a0d84b7f1c1a2b/answers/packages/reinert2000.1-parallel-queue/lean/scripts/Audit.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-07",
+          "note": "The suffix proof attains the finite pair optimum, prepends each legal nonempty projected step or compares the neutral lane on an empty projection, and sums inequalities with nonnegative pair weights. The priority proof connects that inequality to actual progress rank. Candidate reduction is proved associative and commutative for the same state.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/38655a04122f71df2f9b310cc4a0d84b7f1c1a2b/answers/packages/reinert2000.1-parallel-queue/lean/OmaParallel/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/38655a04122f71df2f9b310cc4a0d84b7f1c1a2b/answers/packages/reinert2000.1-parallel-queue/lean/OmaParallel/Consistency.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Checked the archive's opening transitions, exact suffix recurrence, parent tie rule, serial equivalence argument, heap ownership and bounds. An independent enumerator reproduced optimum scores, tracebacks across shard counts, historical scoring cases and rejection of malformed incumbents. Both synthetic benchmark shapes reproduced the expected frontier behavior.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/38655a04122f71df2f9b310cc4a0d84b7f1c1a2b/answers/packages/reinert2000.1-parallel-queue/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/38655a04122f71df2f9b310cc4a0d84b7f1c1a2b/answers/packages/reinert2000.1-parallel-queue/checks/parallel_oma.cpp", "https://github.com/vltanh/phylogenetics-open-questions/blob/38655a04122f71df2f9b310cc4a0d84b7f1c1a2b/answers/packages/reinert2000.1-parallel-queue/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/38655a04122f71df2f9b310cc4a0d84b7f1c1a2b/answers/packages/reinert2000.1-parallel-queue/checks/benchmark.json"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "The external exact final pass keeps the weighted quasi-natural objective and uses an OMA or DCA incumbent without preserving earlier cuts. The performance comparison is for the specified serial tie rule on synthetic inputs. The published parallel queues cover different scoring and scheduling choices.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/38655a04122f71df2f9b310cc4a0d84b7f1c1a2b/answers/packages/reinert2000.1-parallel-queue/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/38655a04122f71df2f9b310cc4a0d84b7f1c1a2b/answers/packages/reinert2000.1-parallel-queue/README.md", "https://doi.org/10.1093/bioinformatics/16.9.808", "https://cdn.aaai.org/AAAI/2006/AAAI06-163.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "The papers parallelize exact A* over complete sequences. Their implementations use different alignment objectives and queue protocols from the weighted quasi-natural OMA final pass.",
