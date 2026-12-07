@@ -19,7 +19,7 @@ assert all("theorem " not in signature for signature in signatures)
 
 header = (f"module\n\npublic import {NAMESPACE}.Model\n\n@[expose] public section\n\n"
           f"namespace {NAMESPACE}\n\nopen MeasureTheory\nopen scoped BigOperators\n\n"
-          "variable {F T J X Y : Type*}\n\n")
+          "universe uF uT uJ uX uY\n\nvariable {F : Type uF} {T : Type uT} {J : Type uJ} {X : Type uX} {Y : Type uY}\n\n")
 stubs = "\n\n".join(f"theorem {signature} := by\n  sorry" for signature in signatures)
 solution = "module\n\n" + "".join(f"public import {NAMESPACE}.{module}\n" for module in MODULES)
 config = {

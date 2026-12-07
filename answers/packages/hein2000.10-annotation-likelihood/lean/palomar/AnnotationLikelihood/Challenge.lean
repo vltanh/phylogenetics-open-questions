@@ -9,7 +9,9 @@ namespace AnnotationLikelihood
 open MeasureTheory
 open scoped BigOperators
 
-variable {F T J X Y : Type*}
+universe uF uT uJ uX uY
+
+variable {F : Type uF} {T : Type uT} {J : Type uJ} {X : Type uX} {Y : Type uY}
 
 theorem reversible_branches [Fintype F]
     (π : F → ℝ) (Left Right Total : F → F → ℝ) (u v : F → ℝ)

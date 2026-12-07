@@ -9,7 +9,9 @@ open scoped BigOperators
 
 namespace AnnotationLikelihood
 
-variable {T J : Type*}
+universe uF uT uJ uX uY
+
+variable {F : Type uF} {T : Type uT} {J : Type uJ} {X : Type uX} {Y : Type uY}
 
 private theorem integrated_posterior_mul [MeasurableSpace T]
     (ξ : Measure T) (L k : T → ℝ) :
