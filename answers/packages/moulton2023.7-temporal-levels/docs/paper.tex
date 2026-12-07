@@ -1,0 +1,90 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Drawing phylogenetic networks at their prescribed times}
+\author{Research draft for Moulton and Wu's Section 6 question}
+\date{}
+\begin{document}\maketitle
+\begin{abstract}
+Every compatible assignment of real times to a rooted binary level-one network admits a crossing-free straight-line drawing, using integer horizontal coordinates of width at most four times the number of leaves. A six-leaf normal level-two network is upward planar yet has no such drawing for any clock making its leaves contemporaneous, even allowing curved edges. Its drawable clocks are exactly those with distinct hybrid times and all leaves at the earlier event ending before the later event. General fixed-clock recognition follows from track planarity. An unspecified clock can be sought by enumerating compatible orders of the mandatory equality classes.
+\end{abstract}
+
+\section{The question and the clock}
+Moulton and Wu ask how a natural vertical time axis interacts with upward planarity \cite[Sec.~6, p.~1296]{MW}. They allow nondecreasing heights along upward arcs \cite[Sec.~2]{MW}. A binary network here is a finite, simple, rooted acyclic digraph, with every vertex reachable from the root. Its root has outdegree two, its leaves have indegree one, each tree vertex has degrees $(1,2)$ and each reticulation has degrees $(2,1)$. We also allow the singleton. Its level is the largest number of reticulations in a biconnected component of the underlying undirected graph (ignoring bridges). A tree-child network gives every internal vertex a child of indegree one. A normal network is tree-child and has no arc with a parallel longer directed path.
+
+A clock assigns each vertex $v$ a real $t(v)$. On an arc entering a reticulation it takes equal endpoint values, and on each other arc it strictly increases, as in \cite[Sec.~2]{B}. Leaves may be required to have the same time. A \emph{time drawing} places each $v$ at height $t(v)$. Unequal-height edges have strictly increasing height along their Jordan arcs. Equal-height edges are horizontal segments, as any vertically monotone arc with equal endpoint heights must be. Vertices are distinct, interiors avoid all vertices and different edges meet only at shared endpoints. An ordinary upward embedding leaves all heights free. The separate issue of realizing fixed Euclidean lengths belongs to the preceding question in \cite[Sec.~6]{MW}.
+
+Moulton and Wu's Theorem~4.1(i),(ii) gives ordinary outer planarity at level one and upward planarity at level two. Their Theorem~3.1 relates terminal planarity to upward planarity of a completion. The preprint of Miyaji et al.\ \cite[Thm.~5.14]{M} characterizes terminal planarity by six forbidden cut-labeled families. Liu, Wu and Yu prove that a galled network is planar precisely when upward planar \cite[Thm.~3]{L}, a statement appearing earlier in Tollis and Kakoulis \cite{TK}. Their galled class can have several reticulations in a block. Tollis and Kakoulis give linear-time DAGmap algorithms using regions. Ranked galled trees and the horizontal drawing of the two parent arcs already occur in enumerative work \cite{R,F}. The constructions here preserve every supplied event height and draw each vertex as a point.
+
+\section{Arbitrary networks}
+\begin{proposition}[Track planarity with fixed levels]\label{tracks}
+Let a simple DAG have any prescribed real levels weakly increasing on arcs. Subdivide each strictly rising edge at every distinct intervening input level, using a private dummy. A time drawing exists exactly when the vertices of each row can be put in a linear order satisfying both conditions:
+\begin{enumerate}
+\item The endpoints of every same-row edge are consecutive.
+\item For any two edges crossing the strip between consecutive rows, if the orders of their lower endpoints and upper endpoints are both strict, those orders agree.
+\end{enumerate}
+A certificate yields a polygonal time drawing. Recognition and embedding are linear in the size of the subdivided input after the times have been ranked.
+\end{proposition}
+\begin{proof}
+In a drawing, read the intersections with each level in horizontal order. A strict edge meets each intervening level once. In a strip, strictly increasing disjoint curves cannot exchange horizontal order without meeting. Conversely, put each item at its horizontal rank and its row's actual height. Two segments between consecutive rows cross in their interiors only if their endpoint orders invert. Horizontal edges join neighbors and have empty interiors apart from points of the edge. Suppress the private dummies. These are precisely the proper track orders of Bachmaier, Brandenburg and Forster \cite[Sec.~1, Thm.~1, Algorithm~1]{BBF}, who already give the recognition algorithm. With $h$ levels the subdivided graph has size $O(|V|+h|E|)$. The simple permutation implementation accompanying this paper checks small certificates independently.
+\end{proof}
+
+\begin{proposition}[Choosing a clock]\label{unknown}
+Contract each connected component of the undirected equality arcs. A clock exists precisely when the remaining strict arcs on the quotient have no directed cycle or loop. A drawable clock exists precisely when one of the topological total orders of the quotient passes Proposition~\ref{tracks}, putting one whole component per level. Every drawable clock also yields a strictly upward drawing once vertex heights are released.
+\end{proposition}
+\begin{proof}
+Each strict quotient arc must increase time. Conversely its topological order supplies a clock. For the drawing assertion, replace any time drawing by the finite straight-segment subdivision of Proposition~\ref{tracks}. At a tied height assign each equality component a distinct sufficiently small vertical translation, with identical translation at the vertices of that component. Dummies can stay at their original height. Connect the displaced endpoints of every subdivided edge by straight lines. Disjoint nonincident compact segments have positive separation, as do nonincident vertices and edges. At a shared endpoint, outgoing rays are distinct, and sufficiently small displacements preserve that separation in angle. Keep perturbations smaller than every original positive interrow gap divided by three. Thus all nonhorizontal segments still increase, every equality segment stays horizontal and the drawing survives. Compress the resulting original vertex times to their ranks by a height homeomorphism. The converse evaluates the certified total order as a clock. For the last assertion instead perturb original vertices inside ties in a topological order of the full DAG, leaving dummies fixed. Now each original equality edge rises as well. Additional required equalities, such as contemporaneous leaves, must remain grouped in the clock search.
+\end{proof}
+
+\section{A straight drawing for every level-one clock}
+\begin{theorem}\label{gall}
+For a rooted binary level-one network with $n$ leaves, one set of integer horizontal coordinates in $[0,4n]$ gives a straight-line time drawing for \emph{every} compatible clock. Given the network, the coordinates can be computed in linear time.
+\end{theorem}
+\begin{proof}
+If no compatible clock exists, the drawing condition is vacuous. Assume a compatible clock exists. In a binary level-one network every nontrivial biconnected block is a cycle. To see this, the entry of a rooted block is its unique highest vertex: in the block-cut tree all directed root paths enter through the articulation closest to the root, or start at the root itself. Every other vertex is reachable within the block and has at least one incoming block edge. Summing indegrees shows that a connected block containing at most one reticulation has cycle rank at most one. A nontrivial biconnected block with that bound is a cycle. It consists of two directed routes from the entry $s$ to the unique reticulation $r$: all other cycle vertices have within-block indegree and outdegree one. Distinct cycles cannot share a vertex because the maximum undirected degree is three. The entry has no other outgoing edge, $r$ has one continuing child, and every intermediate side vertex has one child outside the cycle. A direct $s r$ side is impossible under a clock: on the other side the first step strictly increases time, while $s r$ would require equality. Thus each side has at least one intermediate vertex.
+
+Recursively order the attachments at a fork left then right. At a cycle, use the attachments of the left side from entry towards $r$, the continuing attachment below $r$, then the attachments of the right side in reverse (from $r$ back towards the entry). This orders the leaves. Number them from one and put leaf $i$ at column $4i$. For an ordinary fork put its root one column to the right of the last leaf of its left child. At a cycle put each left side vertex one column to the right of the last leaf of its own attachment. Put each right side vertex two columns to the right of the last leaf preceding its own attachment. Put both $s$ and $r$ in the column of the root of the continuing attachment. Use the input heights throughout.
+
+Here are the separation details. Each attached subdrawing lies between its extreme leaf columns, by induction. A fork-to-child segment starts in the gap and ends at the child root before the rest of that child's subdrawing begins in time. In a cycle the segment from $s$ to the first left side vertex can overfly later left attachments only before their roots' times, since the side times strictly increase. It stays strictly to the left of the central column after leaving $s$. From the first side vertex onwards the left side moves strictly inwards in $x$. The segment to the next side vertex goes past the next attachment before the side vertex's time, hence before its attachment starts, and cannot re-enter any earlier strip. The segment from each side vertex to its attached child goes outwards into its strip, ending at that child before descendants begin. The reflected argument holds on the right. The two arm segments entering $r$ are horizontal, one on either side. At this height the outer attachments lie outside their span and the central attachment has yet to start. The central continuing edge stays in that strip. These statements also cover a side having only one vertex. Within any attachment the root can share its time with a descendant only along an initial chain of equality arcs; in this decomposition the first edges from an attachment root are strict, since a single-arc cycle side is excluded. All nontrivial attachments consequently start strictly after their parent. The construction yields a plane drawing for every supplied clock, including ties between unrelated vertices.
+
+Block decomposition and the two traversals for leaf intervals and coordinates take $O(|V|+|E|)$ operations. The columns depend only on the network and choices of side orders.
+\end{proof}
+
+\section{Exactly which clocks draw a six-leaf level-two network}
+Let $s$ have children $x,y$, let $x$ have children $a,b$ and $y$ have children $c,d$. Give $r$ parents $a,c$ and $z$ parents $b,d$. Give every $v\in\{a,b,c,d,r,z\}$ its own leaf $v'$. Write $A=\{a,c,r\}$ and $B=\{b,d,z\}$ for the two hybrid events, with times $t_A,t_B$.
+
+\begin{theorem}\label{theta}
+This binary normal network has level two. A compatible clock admits a time drawing exactly when its hybrid times differ and \emph{each} of the three leaves attached to the earlier event ends strictly before the later event. Whenever the condition holds there is a straight-line drawing. No compatible clock with contemporaneous leaves has a time drawing, while the underlying directed network is upward planar.
+\end{theorem}
+\begin{proof}
+The main block comprises three internally disjoint paths from $x$ to $y$, through $s$, $a,r,c$, and $b,z,d$. It contains exactly two reticulations. Every nonleaf has a tree child. The two parents of a hybrid lie in separate root lineages, so neither hybrid arc admits a bypass. The other arcs lead to vertices of indegree one.
+
+After both $x$ and $y$ have split and before either hybrid event, their four rising arcs occur in two contiguous pairs. Indeed, each branching replaces a single frontier intersection by two adjacent ones. Between events there is no vertex that could change their order, including when the two forks have equal times. At a simultaneous hybrid event each horizontal three-vertex path must occupy a consecutive block. After erasing $r,z$, each pair $a,c$ and $b,d$ would have to join adjacent members of different frontier pairs. There is only one boundary between the two pairs, so this is impossible.
+
+Suppose $B$ occurs first. To connect $b,d$ horizontally they must be the two inner frontier members, on opposite sides of the single boundary separating the descendants of $x,y$. All three paths from $b,z,d$ towards their private leaves start between the two remaining frontier arcs to $a,c$. As long as one of these leaf paths reaches height $t_A$, its point at that height lies between $a,c$. This follows from order preservation for disjoint curves whose heights strictly increase. The point is either a leaf vertex or a strict edge intersection. Both obstruct the required horizontal path $a,r,c$. The same argument applies with $A,B$ interchanged.
+
+For sufficiency, if $B$ is first, use the columns
+\[
+\begin{array}{c|rrrrrrrrr}
+ v&s&x&y&a&b&c&d&r&z\\\hline
+ X(v)&6&3&9&2&4&10&8&6&6 .
+\end{array}
+\]
+Give each private leaf its parent's column and its actual assigned time. Until $B$ the two root lineages lie on opposite sides, and each fork sends its outer branch away from its inner branch. The horizontal $B$ path at columns $4$ through $8$ lies between the outer arcs. Its three outgoing segments are vertical and all end before the later horizontal path from 2 through 10. The latter and its three vertical leaf segments consequently meet no earlier inner segments. Reflection of the event names covers $A$ first. For instance $t(s)=0$, $t(x)=t(y)=1$, $t_B=2$, earlier leaves at 3, $t_A=4$, and later leaves at 5 yield a drawing. This proves ordinary upward planarity and proves sharpness when common terminal time is required.
+\end{proof}
+
+Theorem~\ref{theta} gives the exact level at which universal fixed-clock drawability fails in the binary hierarchy. Fixed-clock recognition applies at every level. A complexity bound that avoids enumerating total orders is open in this treatment. The companion study for \href{https://github.com/vltanh/phylogenetics-open-questions/pull/672}{the first question of Moulton and Wu} supplies temporal normal networks whose underlying graphs are themselves nonplanar.
+
+\begin{thebibliography}{9}
+\bibitem{MW} V. Moulton and T. Wu, Planar rooted phylogenetic networks, \emph{IEEE/ACM Trans. Comput. Biol. Bioinform.} 20 (2023), 1289--1297. \href{https://doi.org/10.1109/TCBB.2022.3185670}{doi:10.1109/TCBB.2022.3185670}.
+\bibitem{B} S. Borst, L. van Iersel, M. Jones and S. Kelk, New FPT algorithms for finding the temporal hybridization number for sets of phylogenetic trees, \href{https://arxiv.org/abs/2007.13615}{arXiv:2007.13615}, Sec.~2.
+\bibitem{BBF} C. Bachmaier, F. J. Brandenburg and M. Forster, Track planarity testing and embedding, \emph{SOFSEM 2004}, vol.~2, MatFyzPress, 3--17. \href{https://www.infosun.fim.uni-passau.de/~chris/down/TrackPlanarity.pdf}{Authors' manuscript}.
+\bibitem{TK} I. G. Tollis and K. G. Kakoulis, Algorithms for visualizing phylogenetic networks, \emph{Theoret. Comput. Sci.} 835 (2020), 31--43. \href{https://doi.org/10.1016/j.tcs.2020.05.047}{Publisher}.
+\bibitem{R} S. Mathur and N. A. Rosenberg, All galls are divided into three or more parts: recursive enumeration of labeled histories for galled trees (2023). \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC9926779/}{Article}.
+\bibitem{F} L. Agranat-Tamir, M. Fuchs, B. Gittenberger, N. A. Rosenberg and K. V. Seetharaman, Combinatorial comparison of general galled trees, time-consistent galled trees, and simplex time-consistent galled trees (2026). \href{https://web.math.nccu.edu.tw/mfuchs/gen-galled-trees-sub.pdf}{Authors' manuscript, Sec.~2, Fig.~1B}.
+\bibitem{M} H. Miyaji et al., A characterization of terminal planar networks by forbidden structures, \href{https://arxiv.org/abs/2603.16657}{arXiv:2603.16657v1} (2026), preprint.
+\bibitem{L} H. Liu, T. Wu and G.-R. Yu, Characterisations of planar galled networks, \href{https://arxiv.org/abs/2609.28597}{arXiv:2609.28597v2} (2026), preprint.
+\end{thebibliography}
+\end{document}
