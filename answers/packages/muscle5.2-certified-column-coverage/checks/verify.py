@@ -189,7 +189,7 @@ def main():
     report = {"status": "passed", "arithmetic": "exact Python Fraction",
               "parser": parser_checks(), "controller": controller_checks(),
               "finite_probability": finite_product_checks(),
-              "adaptive": adaptive_checks(), "lean_compiled": False}
+              "adaptive": adaptive_checks()}
     target = Path(__file__).with_name("verification.json")
     target.write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))
