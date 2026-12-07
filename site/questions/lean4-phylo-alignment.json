@@ -10293,7 +10293,149 @@
    "text": "Apply BLAST's heuristics for accelerating Smith/Waterman to profile HMM searches, and modify nonprobabilistic aligners such as BLAST to accommodate the probabilistic parameterization.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 11"
+   "state": "claimed",
+   "at": "Discussion, p. 11",
+   "answer": "HMMERHEAD implements BLAST-style filters for profile HMMs. A draft on GitHub gives exact normalization and candidate rescoring for marked, ordered affine hits against a prescribed independent null. Native integration and calibration after candidate selection remain open.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "HMMERHEAD supplies the published profile-HMM acceleration. The affine rescoring draft assumes a finite alphabet, independent residue backgrounds and marked collinear paths. It preserves path scores up to a common offset under a geometric null when the series converge, or under a fixed-query or fixed-length null. Candidate selection, native BLAST integration, E-values for screened databases and rearranged or overlapping paths remain outside this model.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A Probabilistic Model of Local Sequence Alignment That Simplifies Statistical Significance Estimation",
+       "url": "https://doi.org/10.1371/journal.pcbi.1000069",
+       "authors": "Eddy",
+       "year": "2008",
+       "shows": "Proposes adapting BLAST acceleration to profile HMMs and using generative scoring in traditional local aligners. The multihit profile includes background before, between and after aligned regions."
+      },
+      {
+       "title": "Hidden Markov model speed heuristic and iterative HMM search procedure",
+       "url": "https://doi.org/10.1186/1471-2105-11-431",
+       "authors": "L. Steven Johnson, Sean R. Eddy, Elon Portugaly",
+       "year": "2010",
+       "shows": "Derives four-residue words from match log odds, finds them with a finite automaton, extends ungapped with a drop rule, requires two qualifying extended hits, and filters by local gapped Viterbi before full Viterbi or Forward."
+      },
+      {
+       "title": "Accelerated Profile HMM Searches",
+       "url": "https://doi.org/10.1371/journal.pcbi.1002195",
+       "authors": "Sean R. Eddy",
+       "year": "2011",
+       "shows": "MSV computes ungapped profile-segment evidence by dynamic programming in place of BLAST word hits and extensions. The Discussion explains the BLOSUM62 and gap-probability construction used in single-query HMMER3 searches."
+      },
+      {
+       "title": "How sequence alignment scores correspond to probability models",
+       "url": "https://doi.org/10.1093/bioinformatics/btz576",
+       "authors": "Martin C. Frith",
+       "year": "2020",
+       "shows": "Relates local affine scores and single-segment generative models and explains the need to specify a Forward topology and the distinction from a likelihood ratio against a specified unrelated-sequences law."
+      },
+      {
+       "title": "Parameterizing sequence alignment with an explicit evolutionary model",
+       "url": "https://doi.org/10.1186/s12859-015-0832-5",
+       "authors": "Elena Rivas and Sean R. Eddy",
+       "year": "2015",
+       "shows": "Develops a reversible probabilistic affine indel model and an approximate context-independent mapping to BLAST gap scores."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/eddy2008.12-probabilistic-blast",
+     "lean": [
+      {
+       "name": "LocalHitOdds",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/eddy2008.12-probabilistic-blast/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The statements cover the independent word-pair null, gap-run and count series, the combined parameter inequality and common shift threshold, the exact generator-to-marked-mass relation under the stated core-mass and length assumptions, and empty-word and one-letter cases of the Forward normalizer. Deriving grouped weights from all marked paths and taking fixed-length expectations for arbitrary word lengths remain manuscript arguments.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/de3e41687b5b3ae95c5cc3bea43bee6718e96952/answers/packages/eddy2008.12-probabilistic-blast/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/de3e41687b5b3ae95c5cc3bea43bee6718e96952/answers/packages/eddy2008.12-probabilistic-blast/lean/LocalHitOdds/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/de3e41687b5b3ae95c5cc3bea43bee6718e96952/answers/packages/eddy2008.12-probabilistic-blast/lean/LocalHitOdds/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/de3e41687b5b3ae95c5cc3bea43bee6718e96952/answers/packages/eddy2008.12-probabilistic-blast/lean/palomar/LocalHitOdds/formalization.yaml"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "failed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The frozen pinned Lake build rejects the reserved Cell field name prefix and its projections in Defs and Challenge. The frozen Main and Solution also contain admitted proofs for the registered statements.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/64e4f6b07738cab7bd6f015d166722ca1a9b7246/answers/packages/eddy2008.12-probabilistic-blast/lean/LocalHitOdds/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/64e4f6b07738cab7bd6f015d166722ca1a9b7246/answers/packages/eddy2008.12-probabilistic-blast/lean/LocalHitOdds/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/64e4f6b07738cab7bd6f015d166722ca1a9b7246/answers/packages/eddy2008.12-probabilistic-blast/lean/palomar/LocalHitOdds/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/64e4f6b07738cab7bd6f015d166722ca1a9b7246/formalizations/lean--eddy2008.12-probabilistic-blast--lean.json"],
+          "independent": true,
+          "earlier": true
+         },
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The extracted archive rebuilds byte for byte and passes the Palomar schema, CLI examples, the synthetic reference and independent checks, the pinned Lean build and transitive Solution axiom audit. Comparator accepts the registered declarations in Lean, NanoDa and verified Con-Ron.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/de3e41687b5b3ae95c5cc3bea43bee6718e96952/answers/packages/eddy2008.12-probabilistic-blast/lean/LocalHitOdds/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/de3e41687b5b3ae95c5cc3bea43bee6718e96952/answers/packages/eddy2008.12-probabilistic-blast/lean/LocalHitOdds/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/de3e41687b5b3ae95c5cc3bea43bee6718e96952/answers/packages/eddy2008.12-probabilistic-blast/lean/palomar/LocalHitOdds/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/de3e41687b5b3ae95c5cc3bea43bee6718e96952/answers/packages/eddy2008.12-probabilistic-blast/lean/palomar/LocalHitOdds/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/de3e41687b5b3ae95c5cc3bea43bee6718e96952/answers/packages/eddy2008.12-probabilistic-blast/lean/palomar/LocalHitOdds/formalization.yaml", "https://github.com/vltanh/phylogenetics-open-questions/blob/de3e41687b5b3ae95c5cc3bea43bee6718e96952/answers/packages/eddy2008.12-probabilistic-blast/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/de3e41687b5b3ae95c5cc3bea43bee6718e96952/answers/packages/eddy2008.12-probabilistic-blast/submission/SHA256SUMS"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Words are indexed by length and coordinate functions, so normalized residue sums yield powers of the continuation. Geometric series give normalized word laws and the product gives the pair null. The scalar cutoff rearrangement uses the positive denominator and the common-score shift is a real exponential scaling. The path identity separates the products over matched cores and intervening spacers, then cancels the core normalizer against the count power. The singleton finite expectation sums over the unique coordinate.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/de3e41687b5b3ae95c5cc3bea43bee6718e96952/answers/packages/eddy2008.12-probabilistic-blast/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/de3e41687b5b3ae95c5cc3bea43bee6718e96952/answers/packages/eddy2008.12-probabilistic-blast/lean/LocalHitOdds/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/de3e41687b5b3ae95c5cc3bea43bee6718e96952/answers/packages/eddy2008.12-probabilistic-blast/lean/LocalHitOdds/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/de3e41687b5b3ae95c5cc3bea43bee6718e96952/answers/packages/eddy2008.12-probabilistic-blast/lean/palomar/LocalHitOdds/Solution.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Positive gap extensions, repeated match blocks and unrestricted core counts each give a separate geometric series. A divergent series has a corresponding positive subfamily of marked paths. Every fixed marked path uses each matched coordinate at most once, so averaging independent letters factors across matches at fixed lengths. The dynamic program partitions paths by the last step and uses a strict prefix rectangle for a fresh core. Synthetic coordinate chains with independent cut placements corroborate the Forward and Viterbi recurrences under both gap topologies, conditional normalizers for asymmetric alphabets and equality at all cutoffs. The exact rational parser accepts normalized JSON literals without a binary-float conversion. The Forward ratio has unit mean under the prescribed unscreened null. Selection can change that mean.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/de3e41687b5b3ae95c5cc3bea43bee6718e96952/answers/packages/eddy2008.12-probabilistic-blast/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/de3e41687b5b3ae95c5cc3bea43bee6718e96952/answers/packages/eddy2008.12-probabilistic-blast/checks/local_odds.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/de3e41687b5b3ae95c5cc3bea43bee6718e96952/answers/packages/eddy2008.12-probabilistic-blast/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/de3e41687b5b3ae95c5cc3bea43bee6718e96952/answers/packages/eddy2008.12-probabilistic-blast/checks/verify_independent.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Eddy p. 11 proposes both heuristic transfer to profile HMMs and probabilistic parameterization of traditional alignment. Johnson, Eddy and Portugaly describe the direct HMMERHEAD implementation in Methods. Eddy 2011 Figure 1 and the MSV text give the later ungapped dynamic program. Frith discusses affine single-segment models, topology-dependent Forward scores and the independent null distinction. Rivas and Eddy give a time-dependent affine model with an approximate mapping to context-independent BLAST scores. The draft gives exact normalization for a prescribed paired null and marked collinear paths. Candidate rescoring is supplied by the prototype. Native search, seed sensitivity and calibration after selection remain open.",
+        "evidence": ["https://pmc.ncbi.nlm.nih.gov/articles/PMC2396288/", "https://link.springer.com/article/10.1186/1471-2105-11-431", "https://pmc.ncbi.nlm.nih.gov/articles/PMC3197634/", "https://academic.oup.com/bioinformatics/article/36/2/408/5536873", "https://link.springer.com/article/10.1186/s12859-015-0832-5", "https://github.com/vltanh/phylogenetics-open-questions/blob/de3e41687b5b3ae95c5cc3bea43bee6718e96952/answers/packages/eddy2008.12-probabilistic-blast/docs/paper.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-alignment/prank": [
