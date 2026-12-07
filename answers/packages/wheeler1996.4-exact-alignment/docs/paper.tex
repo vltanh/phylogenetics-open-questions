@@ -1,0 +1,259 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Direct optimization can score above fixed-alignment parsimony}
+\author{Formal Phylogenetics Project}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Exact tree alignment with one nonnegative linear cost table equals
+the minimum of fixed-alignment parsimony over all alignments. It
+therefore scores no higher than any fixed alignment with the same
+costs. Wheeler's 1996 down-pass nevertheless can score strictly higher.
+Three 15-letter DNA strings give cost $16$ on every rooted tree and
+every locally optimal traceback, whereas their unique minimum
+sum-of-pairs alignment scores $15$ by ordinary parsimony. Four distinct
+strings extend the separation to all fifteen rooted quartet trees.
+\end{abstract}
+
+\section{The exact comparison}
+Let $T$ be a finite tree with prescribed ungapped leaf strings
+$s_1,\ldots,s_k$ over a finite alphabet $\Sigma$. Put
+$\Gamma=\Sigma\cup\{-\}$ where $-$ is the gap. Let
+$c\colon\Gamma^2\to[0,\infty)$ be symmetric with $c(-,-)=0$.
+For two strings, define $e$ to be the minimum cost of a global
+pair alignment with column costs from $c$. This includes unit
+insertion, deletion and substitution costs and general metric
+cost tables. For a fixed alignment $A$ of the leaf strings,
+$P_T(A)$ is the minimum of the sum of per-edge, per-column costs
+over assignments of a state in $\Gamma$ to each internal vertex
+in each column. Gaps are explicit states in this computation.
+Define $E_T$ to be the infimum, over all choices of ungapped
+strings for the internal vertices, of the sum of $e$ on the edges.
+
+\begin{theorem}\label{t:exact}
+For each tree and the same cost table in both methods,
+\[
+                       E_T=\min_A P_T(A).
+\]
+In particular exact tree alignment scores at most $P_T(A)$ for
+every fixed leaf alignment. The comparison also holds after
+minimizing over any common nonempty finite set of trees.
+\end{theorem}
+\begin{proof}
+Take an optimal internal state assignment for $A$, and erase
+the gaps in each row to obtain a string at each vertex. The
+projection to an edge is a global pair alignment for those
+strings after removing double gaps. Its cost is unchanged
+because $c(-,-)=0$. Each edge's optimal pair cost is at most
+this projected cost, proving $E_T\le P_T(A)$.
+
+For the reverse direction, assign any strings to the internal
+vertices and choose one optimal pair alignment on every edge.
+Root $T$ for the construction. Extend from a one-row alignment
+of the root by adding one child at a time. The parent row in
+the current matrix and that in the pair alignment have the
+same ordered nongap positions. Synchronize their residue
+columns and refine the two gap runs before, between and after
+these columns. For example, concatenate the old matrix's
+columns in a parent gap run and the pair alignment's columns
+in the corresponding run, padding the other rows on each side
+with gaps. This preserves the edge alignment to the child
+and all previously installed edge alignments up to double
+gaps. It realizes all pair costs simultaneously on the tree.
+
+Project this enlarged matrix to the leaves and delete any
+columns consisting entirely of leaf gaps. Their deleted edge
+costs are nonnegative. The remaining internal entries give
+a feasible assignment for the resulting leaf alignment, so
+$\min_A P_T(A)$ is at most the initial edge sum. The set of
+leaf alignments with no all-gap column is finite because each
+column consumes at least one of the finitely many leaf
+residues. Moreover its minimizing alignment yields a
+minimizing internal-string assignment by the first
+construction. Taking minima over the common tree set
+preserves the comparison.
+\end{proof}
+
+Sankoff's frame construction \cite[Theorems~1--2]{sankoff}
+establishes the common-column representation and its
+edge-cost identity in the unit-mutation model. The explicit
+refinement here uses that same principle with the stated
+column costs.
+
+\section{Wheeler's down-pass in the equal-cost regime}
+Wheeler's algorithm \cite[pp.~2--4,8]{wheeler} starts with
+observed strings as sequences of singleton state sets. At an
+internal vertex align the two child profiles by a minimum-cost
+pair alignment. In this section $c(x,y)=1$ for $x\ne y$ and zero
+otherwise, including globally penalized terminal gaps. A
+profile column contains a nonempty subset of $\Gamma$.
+An inserted gap supplies the singleton $\{-\}$. The cost of
+a paired column of sets $U,V$ is $q(U,V)=\mathbf{1}_{U\cap V=\varnothing}$.
+The new profile column is $U\cap V$ if this is nonempty,
+and $U\cup V$ otherwise. Only a singleton gap is removed.
+An optional gap in an ancestral set is retained for the next
+alignment. The total down-pass score is the sum of all the
+locally minimized pair costs. This agrees with the equal-cost
+procedure in Wheeler's original description and the linear
+direct-optimization algorithm of Var\'{o}n and Wheeler
+\cite[Algorithm DO]{varon}.
+
+At each vertex we allow every minimizing traceback. The
+original \texttt{contig} choice selects among tied paths
+\cite[p.~8]{wheeler}; retaining all ties covers any such
+selection. An up-pass restricted to the down-pass
+correspondences does not replace the down-pass choice by
+a different alignment. The following comparisons concern the
+1996 score. Later sequence reoptimization procedures are
+different algorithms \cite{iterative}.
+
+\section{All roots and all locally optimal traces can lose}
+Consider the independent synthetic strings
+\[
+\begin{array}{ll}
+A&\texttt{AACCCGTTATGGCCA},\\
+B&\texttt{AGTTCCATGGAACCC},\\
+C&\texttt{CCAGTTAACCCTGGA}.
+\end{array}
+\]
+Here is a leaf alignment with all three ungapped rows as given.
+\begin{verbatim}
+AACCCGTT----ATGG--CCA
+----AGTT--CCATGGAACCC
+--CCAGTTAACCCTGG----A
+\end{verbatim}
+Its twenty-one columns consist of six constant columns and
+fifteen columns with exactly two states. Thus every rooted
+tree for these three leaves has ordinary parsimony score $15$,
+and the sum-of-pairs score is $30$.
+
+\begin{theorem}\label{t:counterexample}
+The alignment above is the unique global minimum of the unit
+sum-of-pairs score. Its parsimony score $15$ also equals exact
+tree alignment. Every rooted binary tree on the three strings,
+under every locally optimal traceback, has Wheeler down-pass
+score $16$.
+\end{theorem}
+
+\begin{proof}
+The starting cherry may be any of the three pairs. For profiles
+$U_1\cdots U_a$ and $V_1\cdots V_b$, compute the pair minimum
+from $(0,0)$ to $(a,b)$ by the three steps consuming one
+position of the first profile, the second, or both. Charge
+$q$ on the consumed sets and the inserted singleton gap, if
+applicable. At each cell retain every profile produced by a
+minimum-score predecessor. Appending the new column and
+omitting a singleton gap gives exactly the set of all
+locally optimal resulting profiles, by induction on
+the number of consumed positions. Apply this method to each
+starting cherry and then compare all its profiles with the
+remaining singleton row. The complete counts and scores are
+\[
+\begin{array}{lrrl}
+\hline
+\text{cherry} & \text{cost} & \text{distinct profiles} &
+      \text{root costs}\\
+\hline
+AB&9&8&7\\
+AC&9&8&7\\
+BC&9&2&7\\
+\hline
+\end{array}
+\]
+
+For the static computations, use a prefix vector
+$(i_1,\ldots,i_k)$ of consumed symbols, with $k=3$ here.
+Each transition consumes the next residue from a nonempty
+subset of available rows and emits gaps in the other
+rows. These paths are in bijection with no-all-gap leaf
+alignments. Add the number of unlike row pairs in the emitted
+column for sum of pairs. For exact parsimony add the minimum
+unit Fitch cost for that column in a separate copy of the
+recurrence. Sum the numbers of paths on tied minimum
+sum-of-pairs predecessors. The $16^3=4{,}096$ states give a
+sum-of-pairs minimum of $30$ with count $1$, and a minimum
+parsimony of $15$. The displayed alignment attains both.
+The recurrence, the table and the aligned witness can all
+be checked by the accompanying integer-only source.
+\end{proof}
+
+\section{Four distinct leaves}
+Add $D=\texttt{GACCCGTTATGGCCA}$. Append the aligned row
+\verb|GACCCGTT----ATGG--CCA| to the matrix above. The
+sum-of-pairs score of this alignment is $51$. It has parsimony
+score $16$ on the unrooted split $AD\mid BC$.
+
+\begin{theorem}\label{t:quartet}
+With these four strings, the minimum of the Wheeler down-pass
+over all fifteen rooted binary trees and all locally optimal
+tracebacks is $17$. A globally minimum sum-of-pairs alignment
+has parsimony score $16$. The optimum exact tree alignment score
+is $16$.
+\end{theorem}
+\begin{proof}
+For each root split, combine every possible child profile
+with every possible other child profile. At a fixed pair of
+profiles compute the locally optimal alignments as above.
+Retain the minimum accumulated down-pass score per resulting
+profile. Any higher score for that exact profile could only
+increase the eventual sum, because the subsequent pair
+optimization depends on the profiles alone. Recursing over
+all fifteen rooted trees, the minimum scores per tree are:
+\[
+\begin{array}{c|ccc}
+\text{unrooted split}&17&18&19\\\hline
+AB\mid CD&0&3&2\\
+AC\mid BD&0&3&2\\
+AD\mid BC&5&0&0
+\end{array}
+\]
+The minimum over this relaxation of traceback choices is
+already larger than the static score. Apply the same
+prefix-vector recurrence on $16^4=65{,}536$ states. It
+gives $51$ as the minimum sum-of-pairs value, attained by
+six alignments. Their three possible parsimony score vectors
+in the displayed split order are $(18,18,18)$, $(19,19,17)$,
+and $(20,20,16)$. The displayed four-row alignment has
+the last vector. Separate exact parsimony minimizations over
+all alignments give $(18,18,16)$. Theorem~\ref{t:exact} then
+gives the stated exact optimum.
+\end{proof}
+
+\section{Scope of the comparison}
+The 1996 comparison \cite[pp.~5--8]{wheeler} aligned one
+example by a particular sequential procedure, used a fixed
+cost regime, and then optimized parsimony for each returned
+alignment. Wheeler gives a fixed-root down-pass score of $5$ against an exact score of $4$, and a rerooting that attains $4$ \cite[Figures~12--13]{wheelererrors}. Ford and Wheeler \cite[Table~2]{ford} report improved parsimony scores when searching on some POY implied alignments. Their comparison with separate multiple aligners concerns later heuristic implementations. The
+theorems here address the universal comparison with an
+independent, exactly specified sum-of-pairs alignment stage.
+Both methods use the same unit cost table and the full tree
+space. Reproducing a particular MALIGN or NONA build or
+analyzing later iterations that revisit ancestor states
+would require a separate comparison.
+
+\begin{thebibliography}{9}
+\bibitem{wheelererrors} W. C. Wheeler. Optimization Alignment: Down, Up, Error, and Improvements.
+In \emph{Techniques in Molecular Systematics and Evolution}, pp.~55--69, 2002.
+\href{https://doi.org/10.1007/978-3-0348-8125-8_3}{DOI}.
+\bibitem{wheeler} W. Wheeler. Optimization alignment: the end of
+multiple sequence alignment in phylogenetics? \emph{Cladistics} 12,
+1--9, 1996. \href{https://doi.org/10.1111/j.1096-0031.1996.tb00189.x}{DOI}.
+\bibitem{sankoff} D. Sankoff. Minimal mutation trees of sequences.
+\emph{SIAM Journal on Applied Mathematics} 28, 35--42, 1975.
+\href{https://doi.org/10.1137/0128004}{DOI}.
+\bibitem{varon} A. Var\'{o}n and W. C. Wheeler. The tree alignment
+problem. \emph{BMC Bioinformatics} 13, 293, 2012.
+\href{https://doi.org/10.1186/1471-2105-13-293}{DOI}.
+\bibitem{iterative} W. Wheeler. Iterative pass optimization of
+sequence data. \emph{Cladistics} 19, 254--260, 2003.
+\href{https://doi.org/10.1016/S0748-3007(03)00047-1}{DOI}.
+\bibitem{ford} E. Ford and W. C. Wheeler. Comparison of heuristic
+approaches to the generalized tree alignment problem.
+\emph{Cladistics} 32, 452--460, 2016.
+\href{https://doi.org/10.1111/cla.12142}{DOI}.
+\end{thebibliography}
+\end{document}

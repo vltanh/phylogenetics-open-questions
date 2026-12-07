@@ -31327,9 +31327,123 @@
    "text": "Does optimization alignment always yield cladograms more parsimonious than multiple sequence alignment followed by parsimony analysis? The author has not demonstrated it, though he has never seen a counterexample.",
    "kind": "theoretical",
    "tag": "problem",
-   "state": "partial",
+   "state": "claimed",
    "at": "Discussion and Conclusions, p. 8",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "The universal score comparison fails for the original equal-cost down-pass with globally penalized gaps. The examples compare every rooted binary topology and every locally optimal traceback against an exact sum-of-pairs alignment with gap-as-state parsimony and the same unit costs. The matched-cost inequality holds for globally optimized exact tree alignment.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Optimization Alignment: The End of Multiple Sequence Alignment in Phylogenetics?",
+       "url": "https://doi.org/10.1111/j.1096-0031.1996.tb00189.x",
+       "authors": "Wheeler",
+       "year": "1996",
+       "shows": "Defines the gap-optional down-pass and poses the comparison with fixed-alignment parsimony."
+      },
+      {
+       "title": "Minimal Mutation Trees of Sequences",
+       "url": "https://doi.org/10.1137/0128004",
+       "authors": "David Sankoff",
+       "year": "1975",
+       "shows": "The unit-cost edit tree optimum is realized by scored frame columns."
+      },
+      {
+       "title": "Optimization Alignment: Down, Up, Error, and Improvements",
+       "url": "https://doi.org/10.1007/978-3-0348-8125-8_3",
+       "authors": "Ward C. Wheeler",
+       "year": "2002",
+       "shows": "Gives a fixed-root greedy score of 5, exact score of 4, and a rerooting attaining 4."
+      },
+      {
+       "title": "The tree alignment problem",
+       "url": "https://doi.org/10.1186/1471-2105-13-293",
+       "authors": "Andrés Varón and Ward C. Wheeler",
+       "year": "2012",
+       "shows": "Formalizes the profile down-pass and relates its cost to feasible ancestral assignments."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/wheeler1996.4-exact-alignment",
+     "lean": [
+      {
+       "name": "ExactAlignment",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/wheeler1996.4-exact-alignment/lean",
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The exact comparison uses a finite parent-indexed tree, nonnegative symmetric column costs with zero double-gap cost, and one feasible fixed leaf alignment. The kernel verifies the two explicit static witness scores, the minimum first-cherry scores, the all-root all-trace triple score and the all-root all-trace quartet lower bound. The reverse gluing theorem, global sum-of-pairs optimality and the exact minima grouped by quartet split are manuscript claims with finite executable checks for the synthetic instances.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/833d90abace01a389911984de26570cc8790ae92/answers/packages/wheeler1996.4-exact-alignment/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/833d90abace01a389911984de26570cc8790ae92/answers/packages/wheeler1996.4-exact-alignment/lean/ExactAlignment/Core.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/833d90abace01a389911984de26570cc8790ae92/answers/packages/wheeler1996.4-exact-alignment/lean/palomar/ExactAlignment/Challenge.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The exact extracted archive builds with Lean 4.37.0-rc1 and Mathlib 31ce06eaadf4a200c0e1407c5f10953cf606b8f8. Comparator accepts the registered declarations in the default Lean kernel, NanoDa and verified Con-Ron. The axiom audit includes only permitted axioms. The archive checksum, schema and both exact executable replays pass.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/833d90abace01a389911984de26570cc8790ae92/answers/packages/wheeler1996.4-exact-alignment/palomar-source.zip.sha256", "https://github.com/vltanh/phylogenetics-open-questions/blob/833d90abace01a389911984de26570cc8790ae92/answers/packages/wheeler1996.4-exact-alignment/lean/palomar/ExactAlignment/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/833d90abace01a389911984de26570cc8790ae92/answers/packages/wheeler1996.4-exact-alignment/lean/palomar/ExactAlignment/Solution.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "For the exact inequality, filtering double gaps preserves each projected sequence and its column cost, and summing the optimal pair bounds gives the infimum comparison. The pair dynamic program covers the gap-left, gap-right and two-position steps of the inductive trace relation. Every optimal prefix can use only a minimum tail at its chosen step, so the recursive profile lists cover every optimal trace median. Closed arithmetic tests evaluate the synthetic profiles. The triple shape classification covers any ordered root. The quartet shape proof covers balanced and caterpillar roots, transporting scores under child swaps and checking the bound for each distinct label placement.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/833d90abace01a389911984de26570cc8790ae92/answers/packages/wheeler1996.4-exact-alignment/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/833d90abace01a389911984de26570cc8790ae92/answers/packages/wheeler1996.4-exact-alignment/lean/ExactAlignment/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/833d90abace01a389911984de26570cc8790ae92/answers/packages/wheeler1996.4-exact-alignment/lean/palomar/ExactAlignment/Solution.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The exact inequality follows by removing double gaps from each projected edge. The reverse combines pair alignments one child at a time by matching the shared nongap parent positions and refining its gap runs. Tree order prevents cyclic constraints. Deleting all-leaf-gap columns loses only nonnegative costs, and finitely many remaining leaf alignments ensure attainment. The independent implementation records every equal-cost predecessor in a forward edit lattice and every score of its resulting profiles. It inserts roots directly into the unrooted quartet edges. A separate shortest-path alignment search with exhaustive ancestral assignments reproduces both sum-of-pairs minima, the unique triple optimum and the witnessed quartet optimum.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/833d90abace01a389911984de26570cc8790ae92/answers/packages/wheeler1996.4-exact-alignment/docs/paper.tex", "https://doi.org/10.1137/0128004", "https://link.springer.com/article/10.1186/1471-2105-13-293", "https://github.com/vltanh/phylogenetics-open-questions/blob/833d90abace01a389911984de26570cc8790ae92/answers/packages/wheeler1996.4-exact-alignment/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/833d90abace01a389911984de26570cc8790ae92/answers/packages/wheeler1996.4-exact-alignment/checks/review.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Wheeler 1996 pages 2–4 score overlaps by intersection and empty intersections by a change under equal costs. An optional gap can be matched at zero cost and a pure ancestral gap is removed. Page 8 asks whether the preliminary favorable comparison generalizes. The two-step comparator here uses exact sum of pairs and gap-as-state parsimony with globally penalized gaps under matched unit costs. The tie-relaxation includes the locally tied choices described in MALIGN. Wheeler 2002 independently illustrates one fixed-root greedy loss. Later iterative methods and software comparisons have their own alignment and search rules.",
+        "evidence": ["https://www.amnh.org/content/download/55264/866116/file/optimization-alignment-the-end-of-multiple-sequence-alignment-in-phylogenetics-cladistics-12-1-9.pdf", "https://www.amnh.org/content/download/61089/1019199/file/malign-2.7-documentation.pdf#page=19", "https://doi.org/10.1007/978-3-0348-8125-8_3", "https://doi.org/10.1111/cla.12142", "https://github.com/vltanh/phylogenetics-open-questions/blob/833d90abace01a389911984de26570cc8790ae92/answers/packages/wheeler1996.4-exact-alignment/docs/paper.tex"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "Wheeler’s later fixed-tree example gives a down-pass score of 5 and an exact tree-alignment score of 4. The published frame construction realizes exact unit-edit tree alignment in common columns. The specific comparison with independent sum-of-pairs alignment over all topologies has a separate scope.",
@@ -31365,7 +31479,7 @@
         "by": "OpenAI Codex",
         "type": "ai",
         "date": "2026-12-06",
-        "note": "Figure 12 of Wheeler 2002 gives strict greedy overestimation on a fixed root and Section 5.2 identifies the discarded locally more expensive ancestor. Figure 13 attains the exact optimum after rerooting. Sankoff’s Theorems 1–2 give the unit-cost common-column representation. The 1996 question concerns an independently aligned input and an unrestricted cladogram search, so the published example gives a fixed-tree partial comparison rather than the all-topology result.",
+        "note": "Figure 12 of Wheeler 2002 gives strict greedy overestimation on a fixed root and Section 5.2 identifies the discarded locally more expensive ancestor. Figure 13 attains the exact optimum after rerooting. Sankoff’s Theorems 1–2 give the unit-cost common-column representation. The published fixed-root comparison is a partial answer to the 1996 question about independent alignment and unrestricted cladogram search.",
         "evidence": ["https://www.amnh.org/content/download/55264/866116/file/optimization-alignment-the-end-of-multiple-sequence-alignment-in-phylogenetics-cladistics-12-1-9.pdf#page=8", "https://www.amnh.org/content/download/55201/865442/file/optimization-alignment-down-up-error-and-improvements.pp.-55-69.-in-r.-desalle-g.-giribet-and-w.-wheeler-eds.-techniques-in-molecular-systematics-and-evolution.-birkhaeuser-verlag-basel-switzerland.pdf", "https://doi.org/10.1137/0128004"],
         "independent": true,
         "earlier": false
