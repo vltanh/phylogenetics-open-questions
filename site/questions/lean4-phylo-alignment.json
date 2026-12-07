@@ -8630,7 +8630,46 @@
    "text": "Extend the pair HMM to an indel length distribution that is any mixture of geometric distributions, by duplicating the insertion and deletion nodes per mixture component, trading possible accuracy gains against computational cost.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Implementation, 'Probability model of sequence evolution', p. 5"
+   "state": "partial",
+   "at": "Implementation, 'Probability model of sequence evolution', p. 5",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "Documents duplicate gap states in published alignment models and design-specific simulation evidence for the double-affine alternative. Arbitrary mixtures, evolutionary-time integration and displayed-alignment MAP for MCALIGN2 are outside these comparisons.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "ProbCons: Probabilistic Consistency-Based Multiple Sequence Alignment",
+       "url": "https://doi.org/10.1101/gr.2821705",
+       "authors": "Do et al.",
+       "year": "2005",
+       "shows": "Reports the extra insertion-state pair for long or terminal gaps and describes expected-accuracy decoding."
+      },
+      {
+       "title": "Enredo and Pecan: Genome-Wide Mammalian Consistency-Based Multiple Alignment with Paralogs",
+       "url": "https://doi.org/10.1101/gr.076554.108",
+       "authors": "Paten et al.",
+       "year": "2008",
+       "shows": "Compares simulated sequence pairs with single-affine and double-affine gap-state options at every matched anchoring and consistency setting."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "ProbCons reports its extra insertion-state pair in the BAliBASE Results and uses expected-accuracy alignment after posterior inference. Pecan Table 4 compares matched anchoring and consistency settings. Double-affine gaps improve both measures in the simulated human–mouse comparison. Default anchoring and consistency give 0.844 sensitivity and 0.830 specificity, compared with 0.803 and 0.802 for single-affine gaps. Equal values and a sensitivity decrease occur in other cells. The comparison supplies scoped empirical evidence for duplicate gap states.",
+        "evidence": ["https://doi.org/10.1186/1471-2105-7-292", "https://doi.org/10.1101/gr.2821705", "https://doi.org/10.1101/gr.076554.108", "https://github.com/vltanh/phylogenetics-open-questions/pull/1472/commits/924b59910d18a04d2ad8f3d1fc41c849a3093862"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "mcalign2.2",
@@ -29499,7 +29538,131 @@
    "text": "Add a recursive (iterative) refinement step to StrAl in addition to its purely progressive alignment approach.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 5 (Discussion), p. 1597"
+   "state": "claimed",
+   "at": "Section 5 (Discussion), p. 1597",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Supplies a terminating refinement step after any supplied StrAl-style alignment. It uses the original vector score with exact pair-projected affine gaps and certifies the requested split neighborhood at sufficient lookback. Historical StrAl integration, unrestricted multiple-alignment optimality, and biological speed and accuracy comparisons remain open.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "StrAl: progressive alignment of non-coding RNA using base pairing probability vectors in quadratic time",
+       "url": "https://doi.org/10.1093/bioinformatics/btl142",
+       "authors": "Dalli et al.",
+       "year": "2006",
+       "shows": "Defines StrAl's vector match scoring, approximate group-gap terms and progressive alignment. Proposes recursive refinement."
+      },
+      {
+       "title": "Optimal alignment between groups of sequences and its application to multiple sequence alignment",
+       "url": "https://doi.org/10.1093/bioinformatics/9.3.361",
+       "authors": "Osamu Gotoh",
+       "year": "1993",
+       "shows": "Uses iterative split realignment with weighted sum-of-pairs gap handling, providing the general refinement framework."
+      },
+      {
+       "title": "Aligning alignments",
+       "url": "https://doi.org/10.1007/BFb0030790",
+       "authors": "John Kececioglu, Weiqing Zhang",
+       "year": "1998",
+       "shows": "Introduces fast gap-count approximations for alignments of profiles, the antecedent for using affine score bounds."
+      },
+      {
+       "title": "Aligning alignments exactly",
+       "url": "https://doi.org/10.1145/974614.974626",
+       "authors": "John Kececioglu, Dean Starrett",
+       "year": "2004",
+       "shows": "Gives exact affine shape states and uses optimistic suffix bounds in the search."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/dalli2006.2-certified-refinement",
+     "lean": [
+      {
+       "name": "StrAlRefine",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/dalli2006.2-certified-refinement/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Lean proves the original opening bounds, prefix and suffix sufficiency, sufficient and necessary per-event depth, per-path score sandwich, remaining gain and termination. The model isolates charged events and takes exact match and extension scores as a base term. The manuscript and tests cover the grid traversal, its arithmetic complexity, the score comparator and the synthetic surrogate witness.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/0ab64ba275e59e58795632a53a63eae08c1d24c0/answers/packages/dalli2006.2-certified-refinement/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/0ab64ba275e59e58795632a53a63eae08c1d24c0/answers/packages/dalli2006.2-certified-refinement/lean/StrAlRefine/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/0ab64ba275e59e58795632a53a63eae08c1d24c0/answers/packages/dalli2006.2-certified-refinement/README.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/0ab64ba275e59e58795632a53a63eae08c1d24c0/answers/packages/dalli2006.2-certified-refinement/lean/palomar/StrAlRefine/formalization.yaml"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The extracted standalone archive regenerated byte for byte and passed the metadata and module checks, exact synthetic replay, pinned Lake build and solution axiom audit. Comparator accepted the archived solution in Lean, NanoDa and verified Con-Ron.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/0ab64ba275e59e58795632a53a63eae08c1d24c0/answers/packages/dalli2006.2-certified-refinement/lean/StrAlRefine/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/0ab64ba275e59e58795632a53a63eae08c1d24c0/answers/packages/dalli2006.2-certified-refinement/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/0ab64ba275e59e58795632a53a63eae08c1d24c0/answers/packages/dalli2006.2-certified-refinement/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/0ab64ba275e59e58795632a53a63eae08c1d24c0/answers/packages/dalli2006.2-certified-refinement/lean/palomar/StrAlRefine/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/0ab64ba275e59e58795632a53a63eae08c1d24c0/answers/packages/dalli2006.2-certified-refinement/submission/SHA256SUMS"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "A last retained move is unchanged by prepending older observations. Observation of a move suffix starts after the consumed row prefixes, making equal prefix coordinates and suffixes agree. If both rows have occurred, a wholly blank suffix consumes only trailing gaps. Opposite orders of the final occupied input columns with the same blank moves yield different opening charges. A strict chain would inject the natural numbers into the finite alignment state type.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/0ab64ba275e59e58795632a53a63eae08c1d24c0/answers/packages/dalli2006.2-certified-refinement/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/0ab64ba275e59e58795632a53a63eae08c1d24c0/answers/packages/dalli2006.2-certified-refinement/lean/StrAlRefine/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/0ab64ba275e59e58795632a53a63eae08c1d24c0/answers/packages/dalli2006.2-certified-refinement/lean/StrAlRefine/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/0ab64ba275e59e58795632a53a63eae08c1d24c0/answers/packages/dalli2006.2-certified-refinement/lean/palomar/StrAlRefine/Solution.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Within-profile projections are invariant under a legal merge. A visible last retained pair column fixes the opening decision. A suffix can hide at most the combined trailing lengths, and swapping the last occupied columns before a common blank tail proves sharpness. Exact rescoring makes accepted moves strictly improve a finite objective domain. The synthetic replay checks the source surrogate descent, a capped positive certificate, two-sided trailers and irrational score comparisons.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/0ab64ba275e59e58795632a53a63eae08c1d24c0/answers/packages/dalli2006.2-certified-refinement/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/b1116acce3a421b21fb29b1a154248543977c2e9/answers/packages/dalli2006.2-certified-refinement/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/0ab64ba275e59e58795632a53a63eae08c1d24c0/answers/packages/dalli2006.2-certified-refinement/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/6f47a117fef579efd60637263e4f123686b40619/answers/packages/dalli2006.1-arc-certified-hybrid/checks/radicals.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Dalli et al. propose recursive refinement after their progressive alignment. The construction uses the vector match formula from Equation (1) and a fixed pair-projected affine gap objective. The published group surrogate scales gap charges by profile occupancy. Gotoh supplies split realignment, and Kececioglu and coauthors supply optimistic gap counts and exact shape search. The certificate applies to the specified split family. The executable checks use synthetic inputs.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/btl142", "https://doi.org/10.1093/bioinformatics/9.3.361", "https://doi.org/10.1007/BFb0030790", "https://doi.org/10.1145/974614.974626", "https://github.com/vltanh/phylogenetics-open-questions/blob/0ab64ba275e59e58795632a53a63eae08c1d24c0/answers/packages/dalli2006.2-certified-refinement/SOURCE_AUDIT.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-alignment/will2007": [
