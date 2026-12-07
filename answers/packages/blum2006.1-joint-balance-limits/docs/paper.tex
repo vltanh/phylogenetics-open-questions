@@ -1,0 +1,120 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\V}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\title{A joint normal law for three Yule tree balance statistics}
+\author{Formal Phylogenetics research project}
+\date{}
+\begin{document}\maketitle
+\begin{abstract}
+Blum, Fran\c{c}ois and Janson proposed studying the $B_1$ index and the modified Fusco--Cronk imbalance by the contraction method. We prove joint convergence to a nonsingular Gaussian law for $B_1$ and both of the alternatives proposed by Purvis, Katzourakis and Agapow. The latter two tree means use different random denominators. Their limiting covariance matrix has explicit entries in $\log 2$, $\zeta(2)$ and $\zeta(3)$. A four-shape fringe substitution proves positive definiteness of the three-dimensional limit. The variance limits use the bounded-toll theorem of Holmgren and Janson.
+\end{abstract}
+\section{Models and definitions}
+Blum, Fran\c{c}ois and Janson \cite[Remark~4, p.~2200]{B} ask about these statistics in the Yule model. We use rooted binary trees with $n$ leaves. At each root with $k$ leaves the ordered split $i,k-i$ is uniform over $1\le i<k$, and conditional on the sizes the children are independent Yule trees. This gives the binary search tree on $n-1$ keys after deleting the external leaves. The height $H(v)$ of a fringe tree measures edges to its most distant leaf. Shao and Sokal's $B_1$ is the sum of inverse heights over internal nonroot vertices \cite{S}. Let $F$ include the root as well and assign zero toll to leaves.
+
+At a fork with $k\ge4$ write $m=\lceil k/2\rceil$ and
+\[
+ I=\frac{\max(i,k-i)-m}{k-1-m},\qquad
+ c=\begin{cases}1&k\text{ odd},\\(k-1)/k&k\text{ even},\end{cases}
+ \qquad w=c(1+\mathbf1_{\{2i=k\}}).
+\]
+Use the sums over these \emph{eligible} forks
+\[
+ K=\sum1,\quad W=\sum w,\quad S=\sum cI=\sum wI,\qquad R=S/K,\quad T=S/W .
+\]
+The shared numerator follows since $I=0$ at an equal split. These are the separate tree summaries prescribed by Purvis et al.\ \cite[pp.~101--102]{P}: $R$ averages the rescaled scores and $T$ uses the actual weighted mean of the original scores. Set them to zero if $n<4$. Directly averaging over the ordered split at each eligible size gives $\E w=1$ and $\E(cI)=1/2$. These node statements do not imply exact finite-sample tree means of $1/2$. The companion for Fischer question 33 treats the finite unweighted denominator and its mean limit \cite{I}. The companion for Fischer question 18 gives the separate $B_1$ CLT under both Yule and PDA \cite[Thm.~3]{H}. Holmgren and Janson \cite[Cor.~1.15, published numbering]{HJ} already prove a Gaussian theorem and variance limit for every bounded additive binary-search-tree toll, possibly degenerate.
+
+\section{Joint limit and covariance}
+\begin{theorem}\label{main}
+On Yule trees let $\alpha=2\sum_{k=2}^\infty \E(1/H(T_k))/[k(k+1)]$. Then
+\[
+ Z_n=\left(\frac{B_1-\alpha n}{\sqrt n},
+           \sqrt n(R-\tfrac12),\sqrt n(T-\tfrac12)\right)
+       \ \Rightarrow\ \mathcal N_3(0,\Gamma)
+\]
+and $\Cov Z_n\to\Gamma$. The matrix $\Gamma$ is positive definite. Its lower $2$-by-$2$ principal block has entries
+\begin{align*}
+ C_{11}&=55/27-(16/9)\log2-\zeta(2)/3,\\
+ C_{12}&=(2/9)\log2-7/54+\zeta(2)/6,\\
+ C_{22}&=(74/9)\log2-224/27+(13/6)\zeta(2)-\zeta(3)/2 .
+\end{align*}
+\end{theorem}
+\begin{proof}
+Let $g_1=cI-1/2$ and $g_2=w(I-1/2)$ at eligible forks, both zero otherwise. Their tree sums are $G_1=S-K/2$ and $G_2=S-W/2$. For every scalar projection of $(F,G_1,G_2)$ the root toll is bounded, even though the height depends on both subtrees. For any bounded toll with mean $b_k$ at size $k$ (zero at leaves), its additive sum has mean
+\[
+ \mu_n=b_n+2n\sum_{k=2}^{n-1}\frac{b_k}{k(k+1)}
+       =\alpha_b n+O(1),\qquad \alpha_b=2\sum_{k\ge2}\frac{b_k}{k(k+1)} .
+\]
+This follows by substituting into the uniform-split mean recurrence. The expected number of size-$k$ fringes is $2n/[k(k+1)]$ for $2\le k<n$. Boundedness meets the $\alpha<1/2$ growth condition of \cite[Cor.~1.15]{HJ} with exponent zero. The variance divided by $n$ consequently converges in every scalar direction, with polarization giving a covariance matrix $\Sigma$. A contraction proof of normality is provided in Lemma~\ref{contract}.
+
+Here is a direct certificate that $\Sigma$ has full rank. Write $o$ for a leaf, $D=(o,o)$, $E=(o,D)$, $P=(D,D)$. Four seven-leaf trees of height four have the following root-included totals:
+\[
+\begin{array}{l|rrr}
+ &F&G_1&G_2\\\hline
+(o,(D,P))&49/12&-1/12&-1/4\\
+(o,(E,E))&43/12&0&-1/3\\
+(D,(o,P))&49/12&0&-1/4\\
+(D,(D,E))&49/12&-1/2&-1/2
+\end{array}
+\]
+The determinant of the three difference rows relative to the first is $1/96$. Expose the tree outside its disjoint size-seven fringe trees. By recursive independence their interiors are independent Yule trees on seven leaves. Reveal each interior unless it belongs to this list, in which case reveal only membership. The conditional distribution inside an unrevealed fringe gives every listed shape positive probability. Switching between those shapes preserves size and height, so all outside root tolls remain fixed. Conditional variances in any nonzero scalar direction add over these fringes, with a strictly positive variance per occurrence. The expected number of size-seven fringes is $n/28$ for $n>7$, and the probability of membership has no $n$ dependence. Total variance gives a positive linear lower bound in each nonzero direction. Hence $\Sigma$ is positive definite.
+
+Both $K$ and $W$ have mean $n/2-1$ for $n\ge4$ by the mean identity, and variance $O(n)$ by the bounded-toll theorem. Hence $K/n,W/n\to1/2$ in probability. Cutting into maximal subtrees with at most three leaves gives $K+1\ge n/3$, and $W\ge3K/4$. In $Z_n$ the last coordinates equal $(n/K)G_1/\sqrt n$ and $(n/W)G_2/\sqrt n$. The omitted root toll in $B_1$ is bounded by one. The joint limit follows from Cram\'er--Wold and Slutsky, with $\Gamma=\operatorname{diag}(1,2,2)\Sigma\operatorname{diag}(1,2,2)$. The fourth-moment estimate in Lemma~\ref{contract} and the deterministic lower bounds for the denominators give uniform integrability of all coordinate products. This proves convergence of the finite covariance matrices.
+
+For the displayed entries, reveal forks successively after their sizes are determined. The vector $\mathbf g=(g_1,g_2)$ has conditional mean zero at each eligible size, so distinct revealed increments are orthogonal. Equivalently one can condition at the root and use zero subtree means. Put $V_k=\E[\mathbf g\mathbf g^{\mathsf T}\mid k]$. The finite covariance of $(G_1,G_2)$ is $V_n+2n\sum_{4\le k<n}V_k/[k(k+1)]$, and the required block is
+\[
+ C=8\sum_{k=4}^\infty\frac{V_k}{k(k+1)}.
+\]
+For $k=2r+1$ the three entries $11,12,22$ of $V_k$ all equal $(r+1)/[12(r-1)]$. For $k=2r$ they are
+\[
+ \frac{r^2-r+1}{12r(r-1)},\qquad
+ \frac{(r+1)(2r-1)}{24r(r-1)},\qquad
+ \frac{(2r-1)(r^2+4r-3)}{24r^2(r-1)}.
+\]
+Indeed the integer $(r-1)I$ ranges from $0$ to $r-1$. Each value occurs twice at odd $k$, and only zero occurs once at even $k$. To detail the series evaluation, pair sizes $2r,2r+1$ for $r\ge2$. The three summands in $C$ have the following partial-fraction coefficients in the column basis shown:
+\[
+\begin{array}{c|rrrrr}
+ &(2r+1)^{-1}&(r-1)^{-1}&r^{-1}&r^{-2}&r^{-3}\\\hline
+11&-16/9&2/9&2/3&-1/3&0\\
+12&2/9&2/9&-1/3&1/6&0\\
+22&74/9&2/9&-13/3&13/6&-1/2
+\end{array}
+\]
+Writing $\sum_{r=2}^N(2r+1)^{-1}=H_{2N+1}-H_N/2-4/3$ cancels all divergent harmonic terms and gives the three constants.
+\end{proof}
+
+\section{Contraction for bounded tolls}
+\begin{lemma}\label{contract}
+Let $A_n$ be any additive functional with bounded real root toll on a Yule tree, zero at a leaf. Suppose $\V A_n/n\to\sigma^2$. Then $(A_n-\E A_n)/\sqrt n\Rightarrow N(0,\sigma^2)$ and its fourth moments are bounded uniformly. The conclusion permits dependence of the toll on the full fringe shape.
+\end{lemma}
+\begin{proof}
+Write $Y_n=A_n-\mu_n$, $\sigma_n^2=\E Y_n^2$, and condition on the root split $i+j=n$. There is a coupling
+\[
+ Y_n=Y_i+Y'_j+D_n,\qquad |D_n|\le M,
+\]
+since the toll is bounded and $\mu_n=\alpha_b n+O(1)$. The two child terms are conditionally independent and centered. First $\sigma_n^2\le Cn$. We show $m_n=\E Y_n^4\le Bn^2$. The fourth moment of $Y_i+Y'_j$ is $m_i+m_j+6\sigma_i^2\sigma_j^2$. Given the induction hypothesis on $m_i,m_j$, average over the split. The coefficient of $Bn^2$ from their fourth moments tends to $2/3$, while the mixed second moments contribute at most $6C^2 n^2$. For any $\varepsilon>0$, $|u+v|^4\le(1+\varepsilon)|u|^4+C_\varepsilon |v|^4$. Choose $\varepsilon$ with $(1+\varepsilon)2/3<1$, then $B$ sufficiently large, enlarging it for the finitely many small sizes. This proves the induction. If $\sigma^2=0$ the normalized variable already tends to zero in $L^2$.
+
+For $\sigma^2>0$ use the Zolotarev distance $\zeta_3$ on laws with two matching moments, the supremum over twice differentiable $f$ with $1$-Lipschitz second derivative. Let $d_n=\zeta_3(Y_n/\sigma_n,N(0,1))$ when $\sigma_n>0$ and set $d_n=0$ otherwise; a child of zero variance has zero coefficient. With matched moments we may subtract a quadratic and set $f(0)=f'(0)=f''(0)=0$. Then $|f'(x)|\le x^2/2$, so a coupling with $L^3$ error tending to zero and bounded third moments gives $\zeta_3\to0$ by H\"older. This also bounds the $d_n$ uniformly.
+
+Put $c_n=\E(\sigma_i^2+\sigma_j^2)/\sigma_n^2\to1$. The standardized tree and $Q_n=(Y_i+Y'_j)/(\sigma_n\sqrt{c_n})$ are centered with unit variance. Their $L^3$ difference tends to zero by the bounded $D_n$ and the fourth-moment bound. In $Q_n$ replace each centered child with an independent normal of the same variance. Conditional on $i,j$, rescaling multiplies $\zeta_3$ by the cube of the absolute scale, and adding any independent variable cannot increase it (translate and average the test function). The resulting normal mixture can be coupled to a standard normal multiplied by $\sqrt{(\sigma_i^2+\sigma_j^2)/(c_n\sigma_n^2)}$. This bounded factor tends to one in probability by $\sigma_m^2/m\to\sigma^2$ and the uniform split. Both unconditional laws have two matching moments, so their $\zeta_3$ distance vanishes. Consequently
+\[
+ d_n\le o(1)+\E\frac{\sigma_i^3 d_i+\sigma_j^3 d_j}{(c_n\sigma_n^2)^{3/2}} .
+\]
+The total coefficient converges to $\int_0^1[u^{3/2}+(1-u)^{3/2}]du=4/5$, while any finite set of child sizes has vanishing coefficient. Taking upper limits forces $d_n\to0$. Smooth compactly supported tests have finite Lipschitz constants for their second derivatives, giving weak convergence. This supplies the requested contraction argument even when the random root toll and child scores are correlated.
+\end{proof}
+
+The covariance formulas use the uniform ordered Yule split. The contraction lemma applies to any bounded shape toll with the stated variance limit. Lean verifies the deterministic denominator bounds, the exact fringe determinant and the algebra of the covariance partial fractions.
+
+\begin{thebibliography}{9}
+\bibitem{B} M. G. B. Blum, O. Fran\c{c}ois and S. Janson, The mean, variance and limiting distribution of two statistics sensitive to phylogenetic tree balance, \emph{Ann. Appl. Probab.} 16 (2006), 2195--2214. \href{https://doi.org/10.1214/105051606000000547}{Original, Remark~4}.
+\bibitem{S} K. Shao and R. Sokal, Tree balance, \emph{Syst. Zool.} (1990). \href{https://doi.org/10.2307/2992186}{Article}.
+\bibitem{P} A. Purvis, A. Katzourakis and P.-M. Agapow, Evaluating phylogenetic tree shape: two modifications to Fusco and Cronk's method, \emph{J. Theoret. Biol.} 214 (2002), 99--103. \href{https://doi.org/10.1006/jtbi.2001.2443}{Article}.
+\bibitem{HJ} C. Holmgren and S. Janson, Limit laws for functions of fringe trees for binary search trees and random recursive trees, \emph{Electron. J. Probab.} 20 (2015), paper 4. \href{https://doi.org/10.1214/EJP.v20-3627}{Corollary~1.15}.
+\bibitem{H} Formal Phylogenetics Catalogue, \href{https://github.com/vltanh/phylogenetics-open-questions/pull/597}{Finite moments and limiting laws for the $B_1$ index}, Theorem~3.
+\bibitem{I} Formal Phylogenetics Catalogue, \href{https://github.com/vltanh/phylogenetics-open-questions/pull/622}{Fusco--Cronk moments and the five-leaf correction}, Section~3.
+\end{thebibliography}
+\end{document}
