@@ -1,0 +1,329 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Enumerating parametric near-optimal multiple alignments}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Shibuya and Imai asked to combine their separate suboptimal and
+parametric multiple-alignment methods. We give an exact enumeration
+of all paths qualifying within a score tolerance somewhere in a
+compact polytope of affine scoring parameters. The vertices of the
+optimality cells suffice to test whether any completion of a path
+prefix qualifies. A traceback tree keeps track of common parameter
+witnesses and has polynomial delay after the optimality diagram and
+suffix tables are available. Each returned alignment comes with its
+complete validity polytope. The same test finds all possible and
+forced columns without listing alignments.
+\end{abstract}
+
+\section{Problem and prior work}
+
+Shibuya and Imai use an alignment graph whose paths are feasible
+multiple alignments. Their Section~3 enumerates suboptimal alignments
+at fixed scores. Definition~2 and Section~3.5 measure deviations
+from a reference optimum by the number of branches away from its
+physical path. Section~4 divides a varying score parameter into
+regions of unchanged optima. The conclusion asks to combine the
+two approaches through parametric analysis of suboptimal solutions
+\cite[\S5, p.~412]{shibuya}.
+
+Consider a finite directed acyclic graph with source and sink.
+Every edge has an affine cost with rational coefficients in
+$\theta\in\mathbb R^d$. The feasible parameter set $P$ is a nonempty compact rational
+polytope. For path $A$, write $c_A(\theta)$ for its summed cost.
+The baseline optimum is
+\[
+      f(\theta)=\min_B c_B(\theta),
+\]
+where $B$ ranges over complete paths in the baseline graph,
+which has at least one such path. Complete paths in a candidate
+graph are judged against this same optimum. The candidate graph
+can be the original graph, a subgraph, or a state expansion
+encoding admissible alignments. For a constant $\kappa\ge 0$
+and an affine slack $\tau$, a candidate qualifies at $\theta$ if
+\[
+              c_A(\theta)\le\kappa f(\theta)+\tau(\theta).
+              \tag{1}
+\]
+Take $\kappa=1$ and $\tau\ge0$ on $P$ for an additive
+tolerance. A fractional lower score threshold $1-\varepsilon$
+for maximizing alignment scores uses cost equal to negative
+score, $\kappa=1-\varepsilon$ with $0\le\varepsilon\le1$, and $\tau=0$, assuming the
+maximum score is nonnegative. The geometry below uses (1)
+directly.
+
+This is an affine score model. For example, substitution entries
+or gap penalties can vary linearly with parameters, with the row
+weights held fixed. Alternatively, fixed pair scores can have
+affine pair weights. When edge costs use an affine gap penalty
+for a run, last-gap history can be included in the state so that
+successive costs are affine functions of the opening and extension
+parameters. The reference implementation builds the linear-gap
+grid and also accepts a supplied acyclic affine-cost graph.
+
+Waterman propagates pairwise alignment score hyperplanes and
+shows that a prefix hyperplane which fails the tolerance
+throughout the parameter range can be discarded
+\cite[\S3.3 and eq.~(18)]{waterman}. Fern\'andez-Baca,
+Sepp\"al\"ainen and Slutzki bound and construct optimum
+decompositions for integer-parametric multiple-alignment models
+\cite[\S\S3--4]{fernandez}. Pachter and Sturmfels'
+Theorem~4 gives Newton polytope propagation for optimal summaries
+\cite{pachter}. Huggins and Yoshida's Theorem~3 instead finds
+regions of ordered or unordered $k$-best summaries for a
+specified rank $k$ \cite{huggins}. A fixed score tolerance can
+include any number of paths with the same summary, including paths
+that never optimize. The result below returns each such path
+once and determines all its qualifying parameters. To enumerate
+distinct physical alignments, use a graph in which each alignment
+has one path, as in the grid or a deterministic state expansion.
+The catalogue
+packages for Shibuya and Imai's neighboring questions give exact
+affine-gap optimization in one parameter and the one-tariff
+version of the breakpoint test for resource-constrained routes
+\cite{affine,routes}.
+
+\section{Certifying the optimality diagram}
+
+Let $F$ contain some affine cost forms of feasible baseline
+paths and put $g(\theta)=\min_{p\in F}p(\theta)$. For each
+$p\in F$, form the closed candidate cell
+\[
+      C_p=P\cap\{\theta:p(\theta)\le q(\theta)\text{ for every }q\in F\}.
+\]
+The nonempty cells cover $P$. To construct $F$, initialize with
+one shortest path at any vertex of $P$. Check each vertex of
+each $C_p$ using an exact shortest-path oracle on the baseline
+graph. Whenever the oracle cost is below $p$ at a vertex,
+add the lower path's cost form. Repeat until no violation
+remains.
+
+\begin{lemma}[Finite certificate]\label{diagram}
+The procedure terminates with $f=g$ on all of $P$. At
+termination $f=p$ on $C_p$, and the vertices of these
+cells can be enumerated with exact rational operations.
+\end{lemma}
+\begin{proof}
+Every violation adds a new form, since $p$ is already minimal
+among the retained forms at the queried point. There are
+finitely many distinct full-path forms. At termination, fix
+a cell and an arbitrary baseline path $B$. At each vertex
+of the cell, $c_B\ge p$. The difference is affine. Every
+point of a compact polytope is a convex combination of its
+vertices, so $c_B\ge p$ throughout the cell. Taking the
+minimum over $B$ gives $f\ge p$, while $f\le p$ because $p$
+itself comes from a path. The cells are given by rational
+linear inequalities, which suffice even for degenerate
+cells of lower dimension.
+\end{proof}
+
+The reference solves the small system from each subset of
+$d$ independent active inequalities, keeping feasible
+solutions and deduplicating them. At a vertex of a bounded
+polyhedron the tight normals span the whole ambient
+space, since an orthogonal nonzero direction would allow
+motion both ways while retaining all tight inequalities.
+The enumeration works on lower-dimensional cells with
+implicit equalities. Geometry preprocessing can be costly
+when the parameter dimension or number of cost forms
+grows. The algorithms below use any certified finite
+optimality diagram.
+
+The solver requires a domain vertex and checks boundedness
+by intersecting the recession cone with $[-1,1]^d$.
+A nonzero recession direction can be scaled into that box.
+The intersection contains a nonzero point exactly when it
+has a nonzero vertex.
+
+\section{A finite set of parameter witnesses}
+
+Let $V$ be the union of the vertices of the nonempty final
+cells. For each $v\in V$, compute exact candidate suffix
+distances $D_v(u)$ from every node $u$ to the candidate sink,
+using $+\infty$ when no suffix exists. Let
+$K_v=\kappa f(v)+\tau(v)$.
+
+\begin{theorem}[Exact prefix feasibility]\label{prefix}
+A candidate prefix $R$ ending at node $u$ has a qualifying
+completion at some $\theta\in P$ if and only if
+\[
+            c_R(v)+D_v(u)\le K_v
+            \quad\text{for some }v\in V.              \tag{2}
+\]
+The same finite set $V$ works for all prefixes and for each
+fixed restricted candidate graph.
+\end{theorem}
+\begin{proof}
+If an entire path $A$ qualifies at a parameter in $C_p$, restrict
+the difference $c_A-\kappa p-\tau$ to that cell. It is affine,
+so if it is nonpositive at one point it is nonpositive at some
+vertex of that cell. At this vertex the shortest candidate suffix
+after $R$ costs no more than the suffix of $A$, hence (2).
+Conversely, when (2) holds any shortest suffix at that vertex
+extends $R$ to a qualifying complete path.
+\end{proof}
+
+Start a depth-first search at the empty prefix. Maintain, for
+each prefix, the vertices satisfying (2) and the cost of the
+prefix at them. Test each child by adding its edge cost at
+these vertices and looking up the suffix distance. The witness
+set cannot grow, since the existence of a completion first
+using a particular edge already implies the existence of a
+completion before choosing that edge. Discard a child when no
+witness remains. This carries the same parameter all the way
+through the prefix. For example, if two special edges have
+costs $x$ and $1-x$ in consecutive stages, each with a free
+parallel alternative, each special edge participates in an
+optimal path for some $x\in[0,1]$. A path containing both
+special edges costs one at every parameter. It never qualifies
+at zero tolerance.
+
+Every retained prefix has an output descendant. For $N$
+reported paths of length at most $L$ and maximum outdegree
+$B$, the number of retained prefixes is at most $1+NL$ and
+the number of tested children is at most $B(1+NL)$.
+With edge values at $V$ precomputed, a witness update takes
+$O(|V|)$ arithmetic operations. A depth-first traversal backs
+up and descends at most $2L$ edges between outputs, hence
+the search has $O(LB(|V|+d))$ delay including updates to the
+affine prefix form, apart from producing the
+parametric region for an individual path. Suffix and edge
+preprocessing is linear in the explicit candidate graph size
+per vertex after edge evaluation. Each forced-column query
+costs one additional suffix sweep per vertex. The alignment graph can
+itself be large in the number of rows.
+
+\begin{theorem}[Exact region of each reported path]\label{region}
+The full set of parameters at which $A$ qualifies is
+\[
+ P_A=P\cap\bigcap_{p\in F}
+       \{\theta:c_A(\theta)-\kappa p(\theta)-\tau(\theta)\le0\}.
+                                                               \tag{3}
+\]
+In particular the region of one alignment is a single compact
+polytope, including the possibilities of an empty or
+lower-dimensional region.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{diagram}, $\kappa f+\tau$ is the minimum of
+$\kappa p+\tau$ over $p\in F$ because $\kappa\ge0$.
+Comparison to all of these affine functions is equivalent to
+(1). Each comparison contributes one halfspace. The solver
+can return the halfspaces or enumerate the vertices to display
+the region.
+\end{proof}
+
+\section{Supported columns and fixed-reference classes}
+
+Give each alignment edge the label of its residue-coordinate
+column. Multiple edges can have the same label when additional
+state is tracked. At each $v\in V$, compute the shortest
+candidate prefix $P_v(u)$ for each node $u$.
+
+\begin{theorem}[Possible and forced columns]\label{columns}
+A label is possible if and only if some edge $e:u\to w$
+with that label and some $v\in V$ satisfy
+\[
+          P_v(u)+c_e(v)+D_v(w)\le K_v
+\]
+with both distances finite. A possible label is forced if the
+graph formed by removing every edge with that label has no
+qualifying path at any $v\in V$.
+\end{theorem}
+\begin{proof}
+A qualifying path with the edge has a witness in $V$ by
+Theorem~\ref{prefix}. At that witness the optimal prefix and
+suffix attain the least cost through the edge. They concatenate
+to a valid path because the graph is acyclic. For the forced
+test, a qualifying path avoiding the label exists exactly when
+the restricted graph has such a path at some vertex, by the
+same theorem applied to its empty prefix.
+\end{proof}
+
+To evaluate Shibuya and Imai's $D_i$ class relative to a
+specified reference alignment, augment the physical grid
+with a departure count. Increment it when a path takes a
+different next edge at a reference vertex, and accept only paths
+with count $i$ at the sink. After a branch leaves the reference,
+the shared endpoint of that differing region is its next return
+to a reference vertex. The augmented graph thus counts the
+original branch-off regions \cite[Definition~2 and
+\S3.5]{shibuya}. The baseline diagram can use all paths
+while the candidate search uses the augmented graph. To use an
+optimal reference throughout a parameter region, restrict to the
+part of $P$ on which the chosen reference is optimal, obtained
+from (3) with unit multiplier and zero slack.
+
+\section{Three-row example}
+
+Consider the rows \texttt{AC}, \texttt{BC}, and \texttt{BB}.
+Use gap cost one and the following substitution costs on
+$P=[0,2]^2$ with parameters $(x,y)$.
+\[
+\begin{array}{c|rrrrr}
+\text{pair}&AB&AC&BB&BC&CC\\ \hline
+\text{cost}&1+2x-y&4+x&-2+2x+y&2+x-y&-3-2x+2y
+\end{array}
+\]
+The alignment with advances $(1,1,4,6,2)$, where the
+bits select the rows, has cost $8+2x+y$. Its best excess
+above the baseline is $5$, attained for example at $(1,1)$.
+On the domain boundary the excess is always at least $6$.
+At tolerance $11/2$ its validity polygon lies wholly in the
+interior of $P$ and has vertices
+\[
+  (3/4,1/2),\ (3/4,3/4),\ (5/4,7/4),\ (11/8,7/4),\
+  (17/12,7/6),\ (3/2,3/2).
+\]
+The exact checker enumerates all paths and intersects their
+inequalities independently. It checks the optimum forms, all
+qualifying regions and the possible and forced columns on
+random rational graphs and alignment grids, including
+fixed-reference classes and degenerate domains. A
+three-parameter constructed example has an interior-only
+qualifying region and just one vertex witness.
+
+The method assumes affine path costs on a compact parameter
+domain. It applies separately to any affine segment of a score
+interpolation. Biological performance and large-instance runtimes
+were outside this calculation.
+
+Shibuya and Imai proposed the question and the two constituent
+analyses. Waterman supplied the closely related pairwise
+hyperplane tolerance criterion. The-Anh Vu-Le directed
+the research.
+
+\begin{thebibliography}{9}
+\bibitem{shibuya} T. Shibuya and H. Imai.
+New flexible approaches for multiple sequence alignment.
+\emph{Journal of Computational Biology} 4 (1997), 385--413.
+\href{https://doi.org/10.1089/cmb.1997.4.385}{DOI}.
+\bibitem{waterman} M. S. Waterman.
+Parametric and ensemble sequence alignment algorithms.
+\emph{Bulletin of Mathematical Biology} 56 (1994), 743--767.
+\href{https://doi.org/10.1016/S0092-8240(05)80311-8}{DOI}.
+\bibitem{fernandez} D. Fern\'andez-Baca, T. Sepp\"al\"ainen,
+and G. Slutzki. Parametric multiple sequence alignment and
+phylogeny construction. \emph{Journal of Discrete Algorithms}
+2 (2004), 271--287.
+\href{https://doi.org/10.1016/S1570-8667(03)00078-9}{DOI}.
+\bibitem{pachter} L. Pachter and B. Sturmfels.
+Parametric inference for biological sequence analysis.
+\emph{PNAS} 101 (2004), 16138--16143.
+\href{https://doi.org/10.1073/pnas.0406011101}{DOI}.
+\bibitem{huggins} P. Huggins and R. Yoshida.
+Parametric $k$-best alignment. \emph{arXiv:0809.1473} (2008).
+\href{https://arxiv.org/abs/0809.1473}{Preprint}.
+\bibitem{affine} Catalogue draft, \texttt{shibuya1997.3}.
+Exact affine-gap enumeration and parametric multiple alignment.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/941}{PR 941}.
+\bibitem{routes} Catalogue draft, \texttt{shibuya1997.4}.
+Lagrangian A* and parametric enumeration for budgeted routes.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/945}{PR 945}.
+\end{thebibliography}
+\end{document}

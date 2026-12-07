@@ -5623,7 +5623,68 @@
    "text": "Extend the Bayesian alignment method to multiple sequence alignment through Gibbs sampling, where the exact summations, and hence exact Bayesian inference, are not practically available.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 5 (Discussion), pp. 37–38"
+   "state": "partial",
+   "at": "Section 5 (Discussion), pp. 37–38",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "Exact blocked Gibbs conditionals under the phylogenetic TKF91 model on a fixed tree.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Gibbs Sampler for Statistical Multiple Alignment",
+       "url": "https://www3.stat.sinica.edu.tw/statistica/J15N4/J15N43/J15N43.html",
+       "authors": "Jens Ledet Jensen, Jotun Hein",
+       "year": "2005",
+       "shows": "Jensen and Hein jointly sample a definite ancestral string and its three incident alignments conditional on the neighboring strings in a specified binary TKF91 tree."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Jensen and Hein derive an exact conditional for the ancestral node and its incident alignments. Its TKF likelihood is defined on a supplied binary tree.",
+        "evidence": ["https://pubmed.ncbi.nlm.nih.gov/9520499/", "https://www3.stat.sinica.edu.tw/statistica/J15N4/J15N43/J15N43.html"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "Gibbs alignment with a local position-specific motif model. The Zhu substitution family and its two-row block-count prior define a different posterior.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Bayesian Models for Multiple Local Sequence Alignment and Gibbs Sampling Strategies",
+       "url": "https://courses.cs.duke.edu/spring11/cps262/pdf/liu.1995.pdf",
+       "authors": "Jun S. Liu, Andrew F. Neuwald, and Charles E. Lawrence",
+       "year": "1995",
+       "shows": "Derives Bayesian conditional sequence placement and motif fragmentation updates."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Sections 2–4 give Gibbs placement and fragmentation under a local motif profile. Zhu and colleagues' Discussion proposes a separate extension that keeps the adaptive Bayes block pair likelihood.",
+        "evidence": ["https://pubmed.ncbi.nlm.nih.gov/9520499/", "https://courses.cs.duke.edu/spring11/cps262/pdf/liu.1995.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-alignment/eddy1998": [
@@ -5641,9 +5702,161 @@
    "text": "Find heuristics that speed up the slow Bayesian sampling of the large space of alignments (and trees) with the tree-HMM.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "Conclusions, p. 21",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "Provides an exact acceleration of the leaf Gibbs calculation under the original fixed-profile star-rule model. The result applies to the joint sampler by substituting an identical leaf path kernel; its internal and tree transitions can be used unchanged. The strict gain is in expected per-leaf arithmetic for the specified short-branch family after profile construction. Whole-chain timings and the original experiments remain empirical.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A Probabilistic Treatment of Phylogeny and Sequence Alignment",
+       "url": "https://doi.org/10.1007/pl00006524",
+       "authors": "Mitchison",
+       "year": "1999",
+       "shows": "Defines the fixed match/delete profile and star-rule factors, gives the conditional leaf Gibbs move, describes the internal and tree moves, and asks for faster sampling."
+      },
+      {
+       "title": "Evolutionary HMMs: A Bayesian Approach to Multiple Alignment",
+       "url": "https://doi.org/10.1093/bioinformatics/17.9.803",
+       "authors": "Holmes, Bruno",
+       "year": "2001",
+       "shows": "Derives Gibbs sampling moves for a TKF91 tree model using local multiple HMMs."
+      },
+      {
+       "title": "Bayesian Coestimation of Phylogeny and Sequence Alignment",
+       "url": "https://doi.org/10.1186/1471-2105-6-83",
+       "authors": "Lunter et al.",
+       "year": "2005",
+       "shows": "Uses a windowed stochastic progressive proposal with a Hastings correction for a TKF91 homology-structure and tree posterior."
+      },
+      {
+       "title": "Joint Bayesian Estimation of Alignment and Phylogeny",
+       "url": "https://doi.org/10.1080/10635150590947041",
+       "authors": "Redelings, Suchard",
+       "year": "2005",
+       "shows": "Couples topology moves with local alignment resampling under its own branch indel model and documents improved mixing."
+      },
+      {
+       "title": "The Cumulative Indel Model: Fast and Accurate Statistical Evolutionary Alignment",
+       "url": "https://doi.org/10.1093/sysbio/syaa050",
+       "authors": "De Maio",
+       "year": "2021",
+       "shows": "Gives adaptive pair-HMM banding to approximate alignment probabilities by excluding low-weight cells."
+      },
+      {
+       "title": "A short note on dynamic programming in a band",
+       "url": "https://doi.org/10.1186/s12859-018-2228-9",
+       "authors": "Jean-François Gibrat",
+       "year": "2018",
+       "shows": "Uses the best possible outside-band score to certify an optimal semi-global alignment."
+      },
+      {
+       "title": "Exact Sampling and Decoding in High-Order Hidden Markov Models",
+       "url": "https://aclanthology.org/D12-1103/",
+       "authors": "Simon Carter, Marc Dymetman, Guillaume Bouchard",
+       "year": "2012",
+       "shows": "Gives an adaptive rejection approach based on refining a lower-order upper envelope for high-order HMM weights."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/mitchison1999.1-exact-banded-gibbs",
+     "lean": [
+      {
+       "name": "BandGibbs",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/mitchison1999.1-exact-banded-gibbs/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-07",
+          "note": "Lean covers star-rule factorization, row sums, restricted start, forward and terminal conditions, the first-exit inequality, the early threshold, the mixture law, expected cost and the sister refresh identity. Full flagged traceback and the short-branch realization remain in the manuscript.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/2575e8cc0ea860af6a8ef489e3e34a2c4ce13501/answers/packages/mitchison1999.1-exact-banded-gibbs/lean/palomar/BandGibbs/formalization.yaml", "https://github.com/vltanh/phylogenetics-open-questions/blob/2575e8cc0ea860af6a8ef489e3e34a2c4ce13501/answers/packages/mitchison1999.1-exact-banded-gibbs/docs/paper.pdf"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "failed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-07",
+          "note": "The frozen Lake build elaborates with admissions in the registered solution proofs.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/dd733fc96677cf42aa8963396b34cf3cb1690704/answers/packages/mitchison1999.1-exact-banded-gibbs/lean/BandGibbs/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/dd733fc96677cf42aa8963396b34cf3cb1690704/answers/packages/mitchison1999.1-exact-banded-gibbs/lean/palomar/BandGibbs/Solution.lean"],
+          "independent": true,
+          "earlier": true
+         },
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-07",
+          "note": "The byte-reproducible extracted archive passed pinned Lake, the permitted-axiom audit and Comparator in Lean, NanoDa and verified Con-Ron.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/2575e8cc0ea860af6a8ef489e3e34a2c4ce13501/answers/packages/mitchison1999.1-exact-banded-gibbs/submission/archive.sha256", "https://github.com/vltanh/phylogenetics-open-questions/blob/2575e8cc0ea860af6a8ef489e3e34a2c4ce13501/answers/packages/mitchison1999.1-exact-banded-gibbs/lean/palomar/BandGibbs/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/2575e8cc0ea860af6a8ef489e3e34a2c4ce13501/answers/packages/mitchison1999.1-exact-banded-gibbs/lean/scripts/Audit.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-07",
+          "note": "The restricted recurrence reindexes prefixes by the last edge, the outside mass is bounded by cumulative first exits via the row sums, and the mixture proof handles classes of zero accepting mass.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/2575e8cc0ea860af6a8ef489e3e34a2c4ce13501/answers/packages/mitchison1999.1-exact-banded-gibbs/lean/BandGibbs/Forward.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/2575e8cc0ea860af6a8ef489e3e34a2c4ce13501/answers/packages/mitchison1999.1-exact-banded-gibbs/lean/BandGibbs/Boundary.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/2575e8cc0ea860af6a8ef489e3e34a2c4ce13501/answers/packages/mitchison1999.1-exact-banded-gibbs/lean/BandGibbs/Sampling.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Checked Mitchison's factorization, substochastic bound, unique first-exit partition, shared-uniform draw, flagged traceback, exact kernel substitution and positive close-leaf regime. Independent exact enumeration reproduced inside and outside laws and exercised actual fallbacks.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/2575e8cc0ea860af6a8ef489e3e34a2c4ce13501/answers/packages/mitchison1999.1-exact-banded-gibbs/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/2575e8cc0ea860af6a8ef489e3e34a2c4ce13501/answers/packages/mitchison1999.1-exact-banded-gibbs/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/2575e8cc0ea860af6a8ef489e3e34a2c4ce13501/answers/packages/mitchison1999.1-exact-banded-gibbs/checks/band_gibbs.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "The first-exit certificate accelerates the original leaf Gibbs update under its match/delete model. Joint kernel equality follows at each state, while the strict arithmetic improvement concerns the stated short-branch family after profile construction.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/2575e8cc0ea860af6a8ef489e3e34a2c4ce13501/answers/packages/mitchison1999.1-exact-banded-gibbs/docs/paper.pdf", "https://doi.org/10.1007/PL00006524"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "Published acceleration strategies for joint Bayesian alignment and tree sampling. They target their respective evolutionary models and supply no first-exit certificate for the Mitchison leaf Gibbs conditional.",
@@ -5687,9 +5900,165 @@
    "text": "Devise new tree-HMM architectures, such as a chain-of-blocks architecture that assigns new states to insertions and makes deletion-insertion transitions irreversible, so that the tree-HMM behaves more correctly as an evolutionary model.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "Conclusions, pp. 21–22 (Fig. 9)",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "Realizes the Fig. 9 architecture with insertion into the ordered block chain, persistent offset identities and irreversible trimming at block ends. Exact likelihood assumes independent spatially uniform birth anchors, stationary site priors, and erosion independent of substitution on a fixed rooted tree. The tractability claim fixes leaf count and maximum template length. Empirical structural performance is outside the mathematical result.",
+     "publication": "draft",
+     "check": "checked",
+     "works": [
+      {
+       "title": "A Probabilistic Treatment of Phylogeny and Sequence Alignment",
+       "url": "https://doi.org/10.1007/pl00006524",
+       "authors": "Mitchison",
+       "year": "1999",
+       "shows": "Proposes insertion of new match-state blocks and deletion only from the ends of consensus blocks to keep replacement from reusing deleted states."
+      },
+      {
+       "title": "An Evolutionary Model for Maximum Likelihood Alignment of DNA Sequences",
+       "url": "https://doi.org/10.1007/BF02193625",
+       "authors": "Thorne, Kishino, Felsenstein",
+       "year": "1991",
+       "shows": "Distinguishes newly inserted residues from surviving residue homology in a birth–death links model."
+      },
+      {
+       "title": "Inching Toward Reality: An Improved Likelihood Model of Sequence Evolution",
+       "url": "https://doi.org/10.1007/BF00163848",
+       "authors": "Thorne, Kishino, Felsenstein",
+       "year": "1992",
+       "shows": "Uses a birth–death model on indivisible fragments."
+      },
+      {
+       "title": "Evolutionary HMMs: A Bayesian Approach to Multiple Alignment",
+       "url": "https://doi.org/10.1093/bioinformatics/17.9.803",
+       "authors": "Holmes, Bruno",
+       "year": "2001",
+       "shows": "Derives tree-composed HMMs for TKF91 and discusses why an insertion after deletion is assigned new homology."
+      },
+      {
+       "title": "A “Long Indel” Model for Evolutionary Sequence Alignment",
+       "url": "https://doi.org/10.1093/molbev/msh043",
+       "authors": "Miklós, Lunter, Holmes",
+       "year": "2004",
+       "shows": "Permits contiguous edits in a long-indel generator and evaluates local trajectory sums."
+      },
+      {
+       "title": "A Model of Indel Evolution by Finite-State, Continuous-Time Machines",
+       "url": "https://doi.org/10.1534/genetics.120.303630",
+       "authors": "Holmes",
+       "year": "2020",
+       "shows": "Approximates finite-time alignments under contiguous, multiresidue insertion and deletion."
+      },
+      {
+       "title": "Evolutionary Inference via the Poisson Indel Process",
+       "url": "https://doi.org/10.1073/pnas.1220450110",
+       "authors": "Bouchard-Côté, Jordan",
+       "year": "2013",
+       "shows": "Gives independent Poisson birthplace sampling, independent ordering of births, and likelihood by thinning sites absent from all leaves."
+      },
+      {
+       "title": "A Poissonian Model of Indel Rate Variation for Phylogenetic Tree Inference",
+       "url": "https://doi.org/10.1093/sysbio/syx033",
+       "authors": "Zhai, Bouchard-Côté",
+       "year": "2017",
+       "shows": "Uses alignment segments with their own rate categories, each evolving by a character PIP."
+      },
+      {
+       "title": "Nested birth-death processes are competitive with neural networks as time-dependent models of protein evolution",
+       "url": "https://proceedings.mlr.press/v306/large26a.html",
+       "authors": "Annabel Large and Ian Holmes",
+       "year": "2026",
+       "shows": "Models whole-domain births and deaths with an outer TKF91 process and site evolution inside each domain with an inner TKF92 process."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/mitchison1999.2-poisson-end-erosion",
+     "lean": [
+      {
+       "name": "EndErosion",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/mitchison1999.2-poisson-end-erosion/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The registered statements retain the frozen scopes for generator normalization and composition, interval support, age integration across a split edge, interval and site factorization, descendant support, the interval assignment bound, origin integration and the ordered thinning sum. The measure-level marked process, almost sure distinctness of anchors, joint retained-state kernel, stationary birth prior, visibility normalization, and exact raw-prefix recurrence and complexity are manuscript results.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/0dddf93f47d25c9237ee0a17afbb2f194438d9df/answers/packages/mitchison1999.2-poisson-end-erosion/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/0dddf93f47d25c9237ee0a17afbb2f194438d9df/answers/packages/mitchison1999.2-poisson-end-erosion/lean/EndErosion/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/0dddf93f47d25c9237ee0a17afbb2f194438d9df/answers/packages/mitchison1999.2-poisson-end-erosion/lean/palomar/EndErosion/Challenge.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The exact standalone archive builds with pinned Lean 4.37.0-rc1 and Mathlib 31ce06eaadf4a200c0e1407c5f10953cf606b8f8. Comparator accepts the registered statements in Lean, NanoDa and verified Con-Ron. The solution imports only the permitted axioms. The schema, archive checksum and exact arithmetic checks pass.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/0dddf93f47d25c9237ee0a17afbb2f194438d9df/answers/packages/mitchison1999.2-poisson-end-erosion/submission/archive.sha256", "https://github.com/vltanh/phylogenetics-open-questions/blob/0dddf93f47d25c9237ee0a17afbb2f194438d9df/answers/packages/mitchison1999.2-poisson-end-erosion/lean/palomar/EndErosion/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/0dddf93f47d25c9237ee0a17afbb2f194438d9df/answers/packages/mitchison1999.2-poisson-end-erosion/lean/palomar/EndErosion/Solution.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Matrix exponential composition uses commuting scalar multiples. A diagonal shift proves positivity and the zero generator row sums give normalized transition rows. Support induction uses subset transitivity. Occupation subdivision splits an interval integral and applies composition. Exact leaf intervals partition the finite histories and the product of independent site sums matches the direct readout. Intervals of fixed cardinality inject through their least offsets. The initial-row integral interchanges finite sums, and the binomial factorial cancels against the hidden exponential series.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/0dddf93f47d25c9237ee0a17afbb2f194438d9df/answers/packages/mitchison1999.2-poisson-end-erosion/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/0dddf93f47d25c9237ee0a17afbb2f194438d9df/answers/packages/mitchison1999.2-poisson-end-erosion/lean/EndErosion/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/0dddf93f47d25c9237ee0a17afbb2f194438d9df/answers/packages/mitchison1999.2-poisson-end-erosion/lean/palomar/EndErosion/Solution.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Inclusion is transitive along each erosion path. Normalized substitution chains can continue on a latent copy after an offset is lost. Conditioning on leaf intervals exposes independent site observations, and length and least offset determine each nonempty interval. The age integral is linear in the initial row. Marking and thinning Poisson births retain a Poisson visible count, and sorting independent anchors preserves the conditional independent mark law for ordered lists, including repeated marks. The last mark uniquely determines a legal prefix increment and its emitted suffixes. Exact rational checks compare joint inheritance with pruning and independently test a pure-death semigroup, its occupation row, and hidden interleaving weights.",
+        "evidence": ["https://doi.org/10.1007/PL00006524", "https://doi.org/10.1073/pnas.1220450110", "https://github.com/vltanh/phylogenetics-open-questions/blob/0dddf93f47d25c9237ee0a17afbb2f194438d9df/answers/packages/mitchison1999.2-poisson-end-erosion/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/0dddf93f47d25c9237ee0a17afbb2f194438d9df/answers/packages/mitchison1999.2-poisson-end-erosion/checks/review.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/0dddf93f47d25c9237ee0a17afbb2f194438d9df/answers/packages/mitchison1999.2-poisson-end-erosion/checks/verify.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Mitchison specifies fresh match-state blocks and truncation at block boundaries in Figure 9 and its discussion. The manuscript realizes that rule through continuous independent anchors, marked Poisson births and finite end trimming. Its likelihood and arithmetic bound assume a fixed tree, independent interval and offset dynamics, and supplied finite transition kernels and age integrals. PIP supplies the single-site special case. MixDom supplies a related whole-domain process.",
+        "evidence": ["https://doi.org/10.1007/PL00006524", "https://doi.org/10.1073/pnas.1220450110", "https://proceedings.mlr.press/v306/large26a.html", "https://github.com/vltanh/phylogenetics-open-questions/blob/0dddf93f47d25c9237ee0a17afbb2f194438d9df/answers/packages/mitchison1999.2-poisson-end-erosion/docs/paper.tex"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "MixDom implements whole-block birth and deletion through outer TKF91 domain links. Each new domain has its own class and contents, and surviving domains use class-specific inner transducers. This describes whole-block ancestry with potentially multiresidue contents. The requested partial loss from ends of persistent blocks has a different state law.",
@@ -19664,9 +20033,137 @@
    "text": "Develop a more flexible method combining the two approaches, such as parametric analysis of suboptimal multiple alignments.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "Section 5 (Conclusions), p. 412",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "Threshold-qualified paths in a finite acyclic graph with affine costs on a compact rational polytope. The method gives exact validity regions, possible and forced labels, and fixed-reference departure classes. The delay bound uses the explicit graph and a precomputed diagram and suffix tables, and excludes validity-region attachment. The alignment interpretation assumes a unique path per alignment.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "New Flexible Approaches for Multiple Sequence Alignment",
+       "url": "https://doi.org/10.1089/cmb.1997.4.385",
+       "authors": "Shibuya, Imai",
+       "year": "1997",
+       "shows": "Separates fixed-score suboptimal enumeration and parametric optimum analysis, then asks to combine them through parametric suboptimal solutions."
+      },
+      {
+       "title": "Parametric and ensemble sequence alignment algorithms",
+       "url": "https://doi.org/10.1016/S0092-8240(05)80311-8",
+       "authors": "Michael S. Waterman",
+       "year": "1994",
+       "shows": "Gives prefix pruning for near-optimal pairwise score hyperplanes across a parameter range. A score hyperplane can represent multiple alignments."
+      },
+      {
+       "title": "Parametric inference for biological sequence analysis",
+       "url": "https://doi.org/10.1073/pnas.0406011101",
+       "authors": "Lior Pachter and Bernd Sturmfels",
+       "year": "2004",
+       "shows": "Computes the geometry of optimal summaries by polytope propagation."
+      },
+      {
+       "title": "Parametric k-best alignment",
+       "url": "https://arxiv.org/abs/0809.1473",
+       "authors": "Peter Huggins and Ruriko Yoshida",
+       "year": "2008",
+       "shows": "Describes rank-defined pairwise summary regions and their oracle construction."
+      },
+      {
+       "title": "Parametric multiple sequence alignment and phylogeny construction",
+       "url": "https://www.sciencedirect.com/science/article/pii/S1570866703000789",
+       "authors": "David Fernández-Baca, Timo Seppäläinen and Giora Slutzki",
+       "year": "2004",
+       "shows": "Constructs the optimum parameter decomposition and bounds its complexity for the stated integer-parametric multiple-alignment objectives."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/shibuya1997.2-parametric-suboptimal",
+     "lean": [
+      {
+       "name": "ParametricAlignments",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/shibuya1997.2-parametric-suboptimal/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The formal statements cover corner certificates, fixed-path and suffix-minimum witnesses, the exact validity region, pruning under extension, occurrence and avoidance of labels, and reference departure counts. The geometry assumes a finite certified cell cover. The diagram refinement, the rational vertex enumerator and the time bounds are manuscript results.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/7a9bed81884d8f40c78e590e15bfc7948699c44b/answers/packages/shibuya1997.2-parametric-suboptimal/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/7a9bed81884d8f40c78e590e15bfc7948699c44b/answers/packages/shibuya1997.2-parametric-suboptimal/LEAN.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/7a9bed81884d8f40c78e590e15bfc7948699c44b/answers/packages/shibuya1997.2-parametric-suboptimal/lean/ParametricAlignments/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/7a9bed81884d8f40c78e590e15bfc7948699c44b/answers/packages/shibuya1997.2-parametric-suboptimal/lean/palomar/ParametricAlignments/formalization.yaml"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The standalone archive passed detached and internal SHA-256 verification, byte-identical reconstruction, metadata validation and Lean source checks. The extracted project passed the pinned Lake build and Solution axiom audit. Comparator accepted the solution in Lean, NanoDa and verified Con-Ron.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/7a9bed81884d8f40c78e590e15bfc7948699c44b/answers/packages/shibuya1997.2-parametric-suboptimal/palomar-source.zip.sha256", "https://github.com/vltanh/phylogenetics-open-questions/blob/7a9bed81884d8f40c78e590e15bfc7948699c44b/answers/packages/shibuya1997.2-parametric-suboptimal/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/7a9bed81884d8f40c78e590e15bfc7948699c44b/answers/packages/shibuya1997.2-parametric-suboptimal/lean/palomar/ParametricAlignments/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/7a9bed81884d8f40c78e590e15bfc7948699c44b/answers/packages/shibuya1997.2-parametric-suboptimal/lean/palomar/ParametricAlignments/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/7a9bed81884d8f40c78e590e15bfc7948699c44b/answers/packages/shibuya1997.2-parametric-suboptimal/lean/palomar/ParametricAlignments/formalization.yaml"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Convex-combination weights connect the affine corner certificates to the cells, and a nonnegative multiplier permits the minimum-envelope halfspace characterization. A ranked finite graph admits only bounded-length walks, so a reachable suffix has an attained minimum. Splitting around a labelled edge gives its exact through-edge test. Filtering all edges with one label is equivalent to avoiding that label. Departure arithmetic folds the indicator along the path.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/7a9bed81884d8f40c78e590e15bfc7948699c44b/answers/packages/shibuya1997.2-parametric-suboptimal/lean/ParametricAlignments/Geometry.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/7a9bed81884d8f40c78e590e15bfc7948699c44b/answers/packages/shibuya1997.2-parametric-suboptimal/lean/ParametricAlignments/Routes.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/7a9bed81884d8f40c78e590e15bfc7948699c44b/answers/packages/shibuya1997.2-parametric-suboptimal/lean/palomar/ParametricAlignments/Solution.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Optimality at a cell corner extends to its convex hull by affine differences. For a fixed path, the tolerance margin is affine on each cell, so a qualifying point gives a qualifying corner. A shortest reachable suffix minimizes cost at a single corner shared by the prefix. Through-edge and forbidden-label shortest paths give support and avoidance, and a layered graph counts departures from the reference. The validity halfspaces use a nonnegative multiplier. The delay analysis uses precomputed tables and excludes region attachment. Independent rational region vertices, exhaustive path replay, an interior-only witness, an unbounded half-line, exact parallel-transition identity and a point domain exercise the hypotheses.",
+        "evidence": ["https://doi.org/10.1089/cmb.1997.4.385", "https://dornsife.usc.edu/msw/wp-content/uploads/sites/236/2023/09/msw-117.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/7a9bed81884d8f40c78e590e15bfc7948699c44b/answers/packages/shibuya1997.2-parametric-suboptimal/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/0db7a737a957ce2031020a6c955e2a16ab35321c/answers/packages/shibuya1997.2-parametric-suboptimal/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/7a9bed81884d8f40c78e590e15bfc7948699c44b/answers/packages/shibuya1997.2-parametric-suboptimal/checks/oracle.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Shibuya and Imai ask for combined parametric and suboptimal multiple-alignment analysis. Waterman supplies near-optimal pairwise score hyperplanes, Fernández-Baca and coauthors supply multiple-alignment optimal-region construction, and Huggins and Yoshida describe rank-based pairwise summary regions. The draft solves the exact affine score-tolerance problem for individual paths on a compact rational domain. A physical alignment has a unique path in the alignment grid.",
+        "evidence": ["https://doi.org/10.1089/cmb.1997.4.385", "https://dornsife.usc.edu/msw/wp-content/uploads/sites/236/2023/09/msw-117.pdf", "https://www.sciencedirect.com/science/article/pii/S1570866703000789", "https://www.pnas.org/doi/10.1073/pnas.0406011101", "https://arxiv.org/abs/0809.1473", "https://github.com/vltanh/phylogenetics-open-questions/blob/7a9bed81884d8f40c78e590e15bfc7948699c44b/answers/packages/shibuya1997.2-parametric-suboptimal/docs/paper.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "Published results combine score tolerance and varying parameters for pairwise score summaries, and give parametric optimum regions for multiple alignments. Enumerating each distinct qualifying multiple-alignment path with its full parameter validity region remains a separate scope.",
