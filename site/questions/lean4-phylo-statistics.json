@@ -2915,9 +2915,93 @@
    "text": "Conjecture 1: for the reconstruction problem on the $k$-ary tree with a reversible channel $\\pi(y|x) = \\pi(x|y)$, if some consistent distribution $Q_{\\mathrm{tr}}$ over $M_q$ has negative complexity $\\Sigma(Q_{\\mathrm{tr}}) < 0$, then reconstruction is solvable; it is proved only for frustrated kernels (Proposition 3), and proving it for the ferromagnetic Potts channel would give $\\varepsilon_r(k, q) > \\varepsilon_{\\mathrm{KS}}(k, q)$ where the variational bound exceeds the KS one.",
    "kind": "theoretical",
    "tag": "problem",
-   "state": "partial",
+   "state": "claimed",
    "at": "Section 3.2 (Implications on Reconstructibility), pp. 1328–1329; Section 3.3, p. 1331; Section 8, p. 1346",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "The strictly subcritical binary symmetric channel and uniform-barycenter trial law refute the stated implication for reversible kernels. For binary color-invariant trial laws the implication follows from the published frustrated-kernel result and the alternating-level spin flip.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A binary counterexample to the negative-complexity reconstruction criterion",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/mezard2005.2-negative-complexity",
+       "shows": "A reversible binary symmetric broadcast on the four-ary tree has vanishing root information at flip probability $101/400$. A consistent trial law with interior magnetizations $9/10$ and $-9/100$ and masses $1/11$ and $10/11$ has strictly negative complexity. A sixth-order expansion gives a corresponding counterexample at each branching degree of at least two.",
+       "draft": true
+      }
+     ],
+     "lean": [
+      {
+       "name": "NegativeComplexity",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/mezard2005.2-negative-complexity/lean",
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Lean checks both normalized overlaps, a sharp logarithm enclosure, the explicit negativity and interior consistency, the information recurrence on actual finite binary boundaries, strict subcritical nonreconstruction, and the explicit counterexample. It also proves the color-invariant equality of complexity for opposite eigenvalues. The all-branching skew asymptotic and the use of Proposition 3 for invariant trials are mathematical manuscript scope.",
+          "evidence": ["answers/packages/mezard2005.2-negative-complexity/docs/FORMALIZATION.md", "answers/packages/mezard2005.2-negative-complexity/lean/NegativeComplexity/Defs.lean", "answers/packages/mezard2005.2-negative-complexity/lean/palomar/NegativeComplexity/Challenge.lean", "answers/packages/mezard2005.2-negative-complexity/lean/palomar/NegativeComplexity/formalization.yaml"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The standalone archive passes its checksum, Palomar v0.4 metadata, exact executable checks, pinned Lake build and target axiom audit. Comparator accepts the extracted Challenge and Solution through Lean, NanoDa and verified Con-Ron. The Solution uses propext, Quot.sound and Classical.choice.",
+          "evidence": ["answers/packages/mezard2005.2-negative-complexity/lean/lean-toolchain", "answers/packages/mezard2005.2-negative-complexity/lean/scripts/Audit.lean", "answers/packages/mezard2005.2-negative-complexity/lean/palomar/NegativeComplexity/formalization.yaml", "answers/packages/mezard2005.2-negative-complexity/lean/palomar/NegativeComplexity/comparator.json", "answers/packages/mezard2005.2-negative-complexity/submission/SHA256SUMS"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The normalized odds simplify by the binary channel identities. The atanh-tail bound follows from a derivative comparison, then finite exact rational sums prove negativity. The entropy curvature difference bounds single-edge information, and a product marginal entropy inequality bounds the sum over the child branches. Induction gives the geometric finite-boundary upper bound. Grouping weights by magnetization proves the invariant sign equality.",
+          "evidence": ["answers/packages/mezard2005.2-negative-complexity/lean/NegativeComplexity/Main.lean", "answers/packages/mezard2005.2-negative-complexity/lean/NegativeComplexity/Entropy.lean", "answers/packages/mezard2005.2-negative-complexity/lean/NegativeComplexity/Information.lean", "answers/packages/mezard2005.2-negative-complexity/lean/NegativeComplexity/Witness.lean", "answers/packages/mezard2005.2-negative-complexity/lean/scripts/Audit.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The two posterior atoms have zero mean magnetization. Exact finite likelihood weights and independently bounded logarithms give the sign. The binary entropy contraction and conditional independence give geometric decay, as also follows from Evans et al. Theorem 1.1(ii). The fourth-order coefficient vanishes at Kesten–Stigum. At sixth order triple edges and triangles supply the terms, and increasing skew dominates the positive term. The channel sign flip and odd-level spin change give the color-invariant implication.",
+        "evidence": ["https://doi.org/10.1007/s10955-006-9162-3", "https://doi.org/10.1214/aoap/1019487349", "https://github.com/vltanh/phylogenetics-open-questions/pull/1324/commits/aea43abdeb2ecfcb267e80522b2ed0fbeca7da90", "answers/packages/mezard2005.2-negative-complexity/docs/paper.pdf", "answers/packages/mezard2005.2-negative-complexity/checks/verify.py", "answers/packages/mezard2005.2-negative-complexity/checks/independent.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Conjecture 1 applies to consistent laws for reversible channels. Consistency after Eq. (18) is uniform barycenter. The edge and vertex weights are the normalized overlaps in Eqs. (24)–(26) and Appendix Eq. (A1). The positive-eigenvalue witness is a symmetric binary channel and has an interior trial of negative complexity strictly below Kesten–Stigum. Proposition 3 supplies the distinct frustrated-kernel implication.",
+        "evidence": ["https://doi.org/10.1007/s10955-006-9162-3", "https://doi.org/10.1214/aoap/1019487349", "https://github.com/vltanh/phylogenetics-open-questions/pull/1324/commits/aea43abdeb2ecfcb267e80522b2ed0fbeca7da90", "answers/packages/mezard2005.2-negative-complexity/docs/SOURCES.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "Proposition 3 establishes Conjecture 1 for frustrated kernels, including antiferromagnetic Potts channels. The ferromagnetic or general reversible form requires separate analysis.",
