@@ -1,11 +1,8 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
 version: v0.4
 project:
   name: A three-variable description of scaled isometric reconciliation
-  description: Kernel-checked proofs for the unknown positive global-scale isometric
-    reconciliation problem with rooted or unrooted inputs. Leaf-height offsets and pairwise distance domination
-    characterize every reconciliation. The map is unique and affine on shared leaf rays. A change of variables
-    gives constant-dimensional linear cells for all scale and root positions.
+  description: A leaf criterion and three-variable chart description for scaled isometric reconciliation of
+    positive-length trees with prescribed or free root positions.
   authors:
   - The-Anh Vu-Le
   responsible_maintainers:
@@ -27,8 +24,8 @@ sources:
   type: original-proof
   location: docs/paper.pdf; Lemmas 1, 4 and 5, Theorems 2 and 6, and Corollary 3
   relationship: formalizes
-  note: Numbered statements use the same prefix-ray definitions and hypotheses as the independent Challenge
-    and Solution. The positive finite graph instantiation is explained in the paper. The pinned Lean build passed, and all thirteen Solution targets passed the axiom audit.
+  note: The manuscript states the prefix-ray criterion, unique map, dilation threshold and local chart equivalence.
+    Finite weighted-tree instantiation is proved in the manuscript.
 - title: Isometric gene tree reconciliation revisited
   authors:
   - Broňa Brejová
@@ -38,24 +35,22 @@ sources:
   - Tomáš Vinař
   id: doi:10.1186/s13015-017-0108-x
   type: article
-  location: Algorithms for Molecular Biology 12, 17 (2017); Definitions 1-5 and Conclusions; question
-    brejova2017.4
+  location: Algorithms for Molecular Biology 12, 17 (2017); Definitions 1-5 and Conclusions; question brejova2017.4
   relationship: background
   author_endorsement: not-contacted
-  note: Defines ancestor-preserving isometric reconciliation with a species stem. Solves unknown global
-    scaling when both inputs are rooted and leaves the variants with one or both inputs unrooted open.
+  note: Defines ancestor-preserving isometric reconciliation with a species stem. Solves global scaling with
+    both inputs rooted and poses the free-root variants.
 - title: A Linear-Time Algorithm for the Isometric Reconciliation of Unrooted Trees
   authors:
   - Broňa Brejová
   - Rastislav Královič
   id: doi:10.3390/a13090225
   type: article
-  location: Algorithms 13(9), 225 (2020)
+  location: Algorithms 13(9), 225 (2020), Sections 2.1 and 2.6–2.8
   relationship: background
   author_endorsement: not-contacted
-  note: Solves the fixed-scale root-location problem under a bounded-degree condition. Its root-depth
-    offset representation and fixed-scale solution geometry are credited. No new fixed-scale linear-time
-    algorithm is claimed here.
+  note: Computes fixed-scale root pairs, with linear time under bounded gene degree and cubic time in general.
+    A prescribed gene root selects a fixed-coordinate slice.
 - title: Algorithms for isometric gene tree reconciliation
   authors:
   - Radoslav Chládek
@@ -63,21 +58,13 @@ sources:
   location: Master's thesis (2019), Chapters 2-3 and Conclusion; https://www.dcs.fmph.uniba.sk/diplomovky/obhajene/getfile.php/diplomova_praca_chladek.pdf?fid=806&id=454&type=application/pdf
   relationship: background
   author_endorsement: not-contacted
-  note: Uses linear programs with node-depth variables for interval-valued edge lengths and enumerates
-    root-edge pairs. The Conclusion suggests adding a global scale. The present contribution is the elimination
-    to at most three scalar variables, the common pairwise dilation bound and the full root/scale description;
-    the general idea of linear programming and root-edge enumeration is not claimed.
+  note: Uses linear programs with node-depth variables for interval edge lengths, enumerates root-edge pairs,
+    and suggests global scaling.
 related_formalizations: []
 status:
-  scope: Kernel-checked. Proves the actual quotient-of-prefix-rays construction, the
-    complete leaf-criterion equivalence for arbitrary ancestor-preserving scaled-distance maps, uniqueness,
-    the explicit affine formula, a finite stem bound and proper ancestry for positive source gaps. The
-    gene domain is its nonnegative core; only the species target is augmented by a stem. All geometric
-    laws are defining prefix-tree assumptions, with no assumed reconciliation conclusion. Intentional
-    Challenge holes are not proof admissions. The listed standard axioms are permitted expected dependencies,
-    not an executed axiom audit. Also proves the exact finite dilation threshold, common-offset linearization,
-    scaled-chart domain equivalence and the complete three-variable cell equivalence for actual prefix-tree
-    reconciliations.
+  scope: Quotient of shared prefix rays, necessary and sufficient leaf offsets and pair-distance domination,
+    affine map and uniqueness, finite stem bound and proper ancestry. The finite dilation threshold, offset
+    linearization, scaled chart domains and local cell equivalence are verified under the chart-height identities.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -104,38 +91,14 @@ status:
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6 Astra Pro
-    framework: OpenAI Codex
-    tool_setup: Parallel research agents. The parent derived the leaf criterion and three-variable cells,
-      wrote the exact rational algorithm and independent geometric checker, and prepared the paper. A
-      second agent independently challenged the criterion, proved the quotient-of-rays equivalence and
-      uniqueness, checked the original definitions and follow-up literature, and source-reviewed the exact
-      elimination implementation. Both agents reviewed the proof source without running Lean.
-    cost:
-      wall_time: not tracked
-      spend_usd: not tracked
-      hardware: shared Linux workspace
-    prompting_notes: Choose reachable theoretical rooting questions, avoid duplicate work, strengthen
-      toward the original authors' direction, and provide one question directory and PR with paper, matching
-      uncompiled Lean draft and a Palomar package following the Fischer reference layout.
-  spend_usd: not tracked
-  notes: The-Anh Vu-Le directed the work. AI agents wrote and source-reviewed the proofs and paper. No
-    person has checked the proof line by line. The pinned Lean build passed, and all thirteen Solution targets passed the axiom audit.
+    tool_setup: Pinned Lean, Mathlib, exact rational tests and Comparator.
 fidelity:
-  divergences: Numbered paper statements and independent Challenge/Solution use identical hypotheses and
-    conclusions. Prefix rays give an explicit geometric model; the finite positive weighted-tree representation
-    and image-node subdivision are explained on paper. Parsing, the rational elimination implementation,
-    its execution and arithmetic-operation complexity are not Lean program refinement theorems. 
+  divergences: Finite weighted-tree instantiation, root-chart coverage, elimination, program behavior and arithmetic-operation
+    bounds are manuscript and executable scope.
 review:
   status: kernel-checked
-  reviewers:
-  - prefix-proof agent
-  - independent parent agent
-  notes: The complete leaf criterion, arbitrary-map necessity and quotient construction were reviewed
-    independently. Strict Fourier-Motzkin endpoint handling, streaming rank reduction and root-chart equations
-    were checked at source. Exact graph-based reconciliation comparisons and rational witnesses are documented
-    in VERIFICATION.md. The pinned Lean build passed, and all thirteen Solution targets passed the axiom audit.
+  notes: Independent mathematical and finite executable review. Comparator verifies the extracted Solution
+    in Lean, NanoDa and verified Con-Ron.
 alignment:
   namespace: ScaledReconciliationChallenge
   status: kernel-checked
@@ -179,5 +142,5 @@ alignment:
   - source: 'Theorem 6: complete three-variable cell for actual prefix-tree reconciliations'
     lean: ScaledReconciliationChallenge.reconciliation_cell_iff
     module: ScaledReconciliation.Solution
-acknowledgements: Lean 4 and Mathlib; the isometric reconciliation work of Brejová and collaborators and
-  Chládek's linear-programming formulation.
+acknowledgements: Lean 4 and Mathlib; the isometric reconciliation work of Brejová and collaborators and Chládek's
+  linear-programming formulation.

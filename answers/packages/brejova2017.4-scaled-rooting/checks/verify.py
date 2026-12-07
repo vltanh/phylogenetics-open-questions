@@ -155,7 +155,7 @@ def check_case(data, counts, dense=False):
                 assert a > 0 and bottom_up(g, s, mapping, c['gene_chart'], c['species_chart'],
                                            z / a, y, a)
             counts['scale_projection_probes'] += 1
-    scales = [F(1, 2), F(1), F(3, 2), F(2), F(3)]
+    scales = [alg.frac(data['scale'])] if 'scale' in data else [F(1, 2), F(1), F(3, 2), F(2), F(3)]
     for gc in g.charts():
         for sc in s.charts():
             cell = by_pair.get((gc, sc))
@@ -167,6 +167,40 @@ def check_case(data, counts, dense=False):
                 encoded = cell is not None and alg.holds(cell['inequalities'], [a, a*x, y])
                 assert geometric == algebraic == encoded, (data, gc, sc, x, y, a)
                 counts['geometric_criterion_cell_comparisons'] += 1
+
+
+def fixed_root_cases(counts):
+    gene = {'edges': [['a', 'q', '2'], ['q', 'b', '2']],
+            'leaves': {'a': 'A', 'b': 'B'}, 'root': 'q'}
+    species = {'edges': [['a', 'm', '1'], ['m', 'b', '1'], ['m', 'n', '1'], ['n', 'u', '1']],
+               'leaves': {'a': 'A', 'b': 'B', 'u': 'unsampled'}}
+    data = {'gene': gene, 'species': species, 'leaf_map': {'A': 'A', 'B': 'B'}, 'scale': '1'}
+    check_case(data, counts, True)
+    _, _, _, _, cells, _ = alg.solve(data)
+    vertices = {c['species_chart'].u for c in cells if c['species_chart'].v is None}
+    edges = {(c['species_chart'].u, c['species_chart'].v)
+             for c in cells if c['species_chart'].v is not None}
+    assert vertices == {'m', 'n'}
+    assert edges == {('m', 'n'), ('n', 'u')}
+    g, host, mapping, _, _, _ = alg.solve(data)
+    by_root = {c['species_chart'].u: c for c in cells if c['species_chart'].v is None}
+    assert alg.construct_mapping(g, host, mapping, by_root['m'])['leaf_height_offset'] == '1'
+    assert alg.construct_mapping(g, host, mapping, by_root['n'])['leaf_height_offset'] == '0'
+    distal_cell = next(c for c in cells if c['species_chart'].u == 'n' and c['species_chart'].v == 'u')
+    assert F(alg.construct_mapping(g, host, mapping, distal_cell)['leaf_height_offset']) < 0
+
+    free = dict(data, gene={'edges': gene['edges'], 'leaves': gene['leaves']})
+    check_case(free, counts, True)
+    assert any(c['gene_chart'] == alg.Chart('q', None, F(0)) for c in alg.solve(free)[4])
+
+    # A high-degree fixed gene root remains feasible on a one-point species slice.
+    high = star('x', (2, 2, 2, 2, 2, 2), True)
+    host = star('y', (1, 1, 1, 1, 1, 1), False)
+    data = {'gene': high, 'species': host,
+            'leaf_map': dict(zip(high['leaves'].values(), host['leaves'].values())), 'scale': '1'}
+    check_case(data, counts, True)
+    _, _, _, _, cells, _ = alg.solve(data)
+    assert len(cells) == 1 and cells[0]['species_chart'].v is None
 
 
 def main():
@@ -210,11 +244,12 @@ def main():
            'species': star('s', (3,3,3), True),
            'leaf_map': {'a':'S0','b':'S1','c':'S2'}, 'scale':'1'}
     assert not alg.solve(bad)[4]
+    fixed_root_cases(counts)
     counts['special_cases'] = ['two-leaf boundary alpha=3/2', 'singleton gene and species',
                                'repeated labels', 'missing species', 'polytomies',
-                               'fixed roots', 'fixed scale', 'offset-only false positive']
+                               'fixed roots', 'fixed scale', 'offset-only false positive',
+                               'degree-two vertices and unsampled branches']
     counts['arithmetic'] = 'fractions.Fraction throughout'
-    counts['lean_executed'] = False
     (ROOT / 'checks/results.json').write_text(json.dumps(counts, indent=2) + '\n')
     print(json.dumps(counts, indent=2))
 

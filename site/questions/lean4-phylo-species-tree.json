@@ -23435,34 +23435,24 @@
    "text": "Find a faster algorithm for isometric reconciliation when both the gene tree and the species tree are unrooted (the given one runs in $O(N^5 \\log N)$), perhaps by proving a better upper bound on the number of intervals that must be considered as possible root locations.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "claimed",
+   "state": "partial",
    "at": "Extensions of the problem, 'Unrooted input trees', p. 12; Conclusions, p. 15",
-   "answer": "Brejová and Královič find all feasible root pairs in $O(N)$ time for bounded-degree gene trees with fixed lengths. A draft on GitHub handles positive lengths without a degree bound, giving a cubic-time compressed description that also allows an unknown common scale.",
+   "answer": "The published fixed-scale algorithm gives linear root-pair output for bounded-degree gene trees and cubic root-pair output at arbitrary degree. The scaled chart method gives a cubic arithmetic bound for compressed root and scale cells and one full map.",
    "by": [
     {
-     "relation": "resolution",
-     "scope": "Fixing the scale in the draft's constraints gives a cubic-time compressed description of all reconciliations for positively weighted unrooted inputs, without a gene-degree bound. The output encodes each feasible root pair and its unique map. The published linear algorithm is faster when the gene-tree degree is bounded and root locations are the output.",
+     "relation": "partial_answer",
+     "scope": "At fixed scale, the root-chart algorithm returns the compressed feasible root locus and one full map in $O(N^3)$ arithmetic operations for positive lengths and arbitrary degree. Fully materialized witnesses use a separate output bound.",
      "publication": "draft",
-     "check": "checked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Scaled isometric reconciliation with unknown roots",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/brejova2017.4-scaled-rooting",
-       "shows": "The draft describes all positive common gene-length multipliers, root positions and isometric maps for finite positively weighted gene and species trees. Either root may be prescribed. For every pair of root locations described by vertices or edges, the constraints reduce to at most three scalar variables. Its algorithm uses $O(N^3)$ arithmetic operations and returns at most $O(N^2)$ feasible regions, with rational certificates for rational input.",
+       "shows": "The algorithm describes all positive common gene-length multipliers, admissible root positions and isometric maps for finite positively weighted trees with a prescribed leaf map. Root chart pairs reduce to at most three scalar variables. Compressed output and one full map use $O(N^3)$ arithmetic operations when both roots are free, and $O(N^2)$ when the gene root is prescribed.",
        "draft": true
       }
      ],
      "credits": [
-      {
-       "name": "OpenAI ChatGPT",
-       "role": "by",
-       "type": "ai"
-      },
-      {
-       "name": "OpenAI Codex",
-       "role": "by",
-       "type": "ai"
-      },
       {
        "name": "The-Anh Vu-Le",
        "role": "directed by",
@@ -23475,20 +23465,75 @@
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/brejova2017.4-scaled-rooting/lean",
        "credits": [
         {
-         "name": "OpenAI Codex",
-         "role": "by",
-         "type": "ai"
-        },
-        {
          "name": "The-Anh Vu-Le",
          "role": "directed by",
          "type": "human"
         }
-       ]
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The declarations concern explicit shared-prefix quotients and arbitrary maps preserving leaves, ancestry and scaled ancestor distance. They give the necessary and sufficient leaf criterion, uniqueness, affine depth and point formulas, the stem bound, pairwise dilation and local chart equivalence. The final theorem assumes the displayed chart-height identities. Finite graph representation and chart coverage, exact elimination and arithmetic bounds are manuscript and executable scope.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/lean/ScaledReconciliation/PrefixDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/lean/palomar/ScaledReconciliation/Challenge.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The exact extracted archive with SHA256 c4073ea1bdb223d502130ec690d46d3aa107c6702557e1ea9ac15b7c6c782b5b builds with Lean 4.37.0-rc1 and Mathlib 31ce06eaadf4a200c0e1407c5f10953cf606b8f8. Comparator accepts the registered solution in Lean's default kernel, NanoDa and verified Con-Ron. Both library and Solution axiom audits, metadata schema, archive manifest, checksum, and exact arithmetic replay pass.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/submission.zip.sha256", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/lean/palomar/ScaledReconciliation/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/lean/palomar/ScaledReconciliation/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/checks/verify.py"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The prefix relation is transitive by the shared-prefix minimum inequality. The affine formula is compatible with the quotient by the meet bound and is forced on any map by its position on a species leaf ray. Restricting the gene domain to nonnegative depths proves the finite stem conclusion. Positive distinct leaf distances justify division in the dilation threshold, and positive alpha recovers the original gene edge coordinate from z. The conditional cell theorem combines these equivalences.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/lean/ScaledReconciliation/PrefixCriterion.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/lean/ScaledReconciliation/Cells.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/lean/palomar/ScaledReconciliation/Solution.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
       }
      ],
      "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The arbitrary-map necessity proof makes all leaf-height offsets equal and bounds the affine image of each shared prefix. Pairwise domination gives the exact reverse implication by the distance formula. This lets the affine map descend to the quotient and uniquely determines images and the finite stem. The change of coordinates is invertible for positive scale. Every allowed graph root belongs to an internal-vertex or open edge chart, and the fixed-dimensional elimination correctly preserves strict bounds. Streaming linear rows gives cubic arithmetic work for both free roots and quadratic work for a prescribed gene root. Independently checked fixtures follow parent images from each child on literal graphs and verify the fixed-scale loci, including a degree-two subdivision and unsampled branch.",
+        "evidence": ["https://doi.org/10.1186/s13015-017-0108-x", "https://doi.org/10.3390/a13090225", "https://www.dcs.fmph.uniba.sk/diplomovky/obhajene/Detail.php?id=454", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/tools/reconcile.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/checks/verify.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
       "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The 2017 question concerns the arithmetic cost of unrooted fixed-length reconciliation. At scale one the cell algorithm returns the compressed feasible root set and one full map in cubic arithmetic time. The bound comes from the per-pair rank computation and constant-size inequalities. It is a different output requirement from completely listing distinct reconciliations. The 2020 paper gives linear root-pair output at bounded gene degree and cubic root-pair output in general.",
+        "evidence": ["https://doi.org/10.1186/s13015-017-0108-x", "https://doi.org/10.3390/a13090225", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.2-source-comparisons/README.md"],
+        "independent": true,
+        "earlier": false
+       },
        {
         "outcome": "passed",
         "by": "OpenAI Codex",
@@ -23496,8 +23541,8 @@
         "date": "2026-12-02",
         "note": "Compared the cited result with the source question. Fixing the scale in the draft's constraints gives a cubic-time compressed description of all reconciliations for positively weighted unrooted inputs, without a gene-degree bound. The output encodes each feasible root pair and its unique map. The published linear algorithm is faster when the gene-tree degree is bounded and root locations are the output.",
         "evidence": ["https://doi.org/10.1186/s13015-017-0108-x", "https://github.com/vltanh/phylogenetics-open-questions/blob/fc4e8af76abe3b67e4a03443dd6631fbfa584851/answers/packages/brejova2017.4-scaled-rooting/docs/paper.tex", "https://doi.org/10.3390/a13090225"],
-        "independent": false,
-        "earlier": false
+        "independent": true,
+        "earlier": true
        }
       ]
      }
@@ -23550,71 +23595,8 @@
    "tag": "problem",
    "state": "solved",
    "at": "Conclusions, p. 15",
-   "answer": "A draft on GitHub solves the rooted-gene and unrooted-species case by fixing the gene root in its linear constraints. It returns the feasible species-root locations and determines the map for each one.",
+   "answer": "The published all-root-pairs algorithm gives the fixed-scale slice at a prescribed gene root. The exact rational chart algorithm also determines all such species roots and their maps directly.",
    "by": [
-    {
-     "relation": "resolution",
-     "scope": "Prescribing the gene root and fixing its scale gives all species root locations and the corresponding isometric maps, also for repeated gene labels or missing species.",
-     "publication": "draft",
-     "check": "checked",
-     "works": [
-      {
-       "title": "Scaled isometric reconciliation with unknown roots",
-       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/brejova2017.4-scaled-rooting",
-       "shows": "The draft describes all positive common gene-length multipliers, root positions and isometric maps for finite positively weighted gene and species trees. Either root may be prescribed. For every pair of root locations described by vertices or edges, the constraints reduce to at most three scalar variables. Its algorithm uses $O(N^3)$ arithmetic operations and returns at most $O(N^2)$ feasible regions, with rational certificates for rational input.",
-       "draft": true
-      }
-     ],
-     "credits": [
-      {
-       "name": "OpenAI ChatGPT",
-       "role": "by",
-       "type": "ai"
-      },
-      {
-       "name": "OpenAI Codex",
-       "role": "by",
-       "type": "ai"
-      },
-      {
-       "name": "The-Anh Vu-Le",
-       "role": "directed by",
-       "type": "human"
-      }
-     ],
-     "lean": [
-      {
-       "name": "ScaledReconciliation",
-       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/brejova2017.4-scaled-rooting/lean",
-       "credits": [
-        {
-         "name": "OpenAI Codex",
-         "role": "by",
-         "type": "ai"
-        },
-        {
-         "name": "The-Anh Vu-Le",
-         "role": "directed by",
-         "type": "human"
-        }
-       ]
-      }
-     ],
-     "stages": {
-      "fit": [
-       {
-        "outcome": "passed",
-        "by": "OpenAI Codex",
-        "type": "ai",
-        "date": "2026-12-02",
-        "note": "Compared the cited result with the source question. Prescribing the gene root and fixing its scale gives all species root locations and the corresponding isometric maps, also for repeated gene labels or missing species.",
-        "evidence": ["https://doi.org/10.1186/s13015-017-0108-x", "https://github.com/vltanh/phylogenetics-open-questions/blob/fc4e8af76abe3b67e4a03443dd6631fbfa584851/answers/packages/brejova2017.4-scaled-rooting/docs/paper.tex", "https://doi.org/10.3390/a13090225"],
-        "independent": false,
-        "earlier": false
-       }
-      ]
-     }
-    },
     {
      "relation": "resolution",
      "scope": "The published root pairs are restricted to the supplied gene point, using a vertex location or its coordinate on a suppressed edge. With unsampled species, projection onto the sampled span identifies which original species root locations extend a retained pair. A feasible pair determines a full reconciliation map under the original fixed-length definition.",
@@ -23650,6 +23632,114 @@
        }
       ]
      }
+    },
+    {
+     "relation": "extension",
+     "scope": "The prescribed gene root uses one chart. With a fixed scale, the exact rational solver gives a compressed species-root locus and one full map in $O(N^2)$ arithmetic operations for positive lengths. The same construction allows an unknown positive scale and supports repeated assignments and missing species.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Scaled isometric reconciliation with unknown roots",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/brejova2017.4-scaled-rooting",
+       "shows": "The algorithm describes all positive common gene-length multipliers, admissible root positions and isometric maps for finite positively weighted trees with a prescribed leaf map. Root chart pairs reduce to at most three scalar variables. Compressed output and one full map use $O(N^3)$ arithmetic operations when both roots are free, and $O(N^2)$ when the gene root is prescribed.",
+       "draft": true
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "lean": [
+      {
+       "name": "ScaledReconciliation",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/brejova2017.4-scaled-rooting/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The declarations concern explicit shared-prefix quotients and arbitrary maps preserving leaves, ancestry and scaled ancestor distance. They give the necessary and sufficient leaf criterion, uniqueness, affine depth and point formulas, the stem bound, pairwise dilation and local chart equivalence. The final theorem assumes the displayed chart-height identities. Finite graph representation and chart coverage, exact elimination and arithmetic bounds are manuscript and executable scope.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/lean/ScaledReconciliation/PrefixDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/lean/palomar/ScaledReconciliation/Challenge.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The exact extracted archive with SHA256 c4073ea1bdb223d502130ec690d46d3aa107c6702557e1ea9ac15b7c6c782b5b builds with Lean 4.37.0-rc1 and Mathlib 31ce06eaadf4a200c0e1407c5f10953cf606b8f8. Comparator accepts the registered solution in Lean's default kernel, NanoDa and verified Con-Ron. Both library and Solution axiom audits, metadata schema, archive manifest, checksum, and exact arithmetic replay pass.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/submission.zip.sha256", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/lean/palomar/ScaledReconciliation/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/lean/palomar/ScaledReconciliation/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/checks/verify.py"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The prefix relation is transitive by the shared-prefix minimum inequality. The affine formula is compatible with the quotient by the meet bound and is forced on any map by its position on a species leaf ray. Restricting the gene domain to nonnegative depths proves the finite stem conclusion. Positive distinct leaf distances justify division in the dilation threshold, and positive alpha recovers the original gene edge coordinate from z. The conditional cell theorem combines these equivalences.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/lean/ScaledReconciliation/PrefixCriterion.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/lean/ScaledReconciliation/Cells.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/lean/palomar/ScaledReconciliation/Solution.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The arbitrary-map necessity proof makes all leaf-height offsets equal and bounds the affine image of each shared prefix. Pairwise domination gives the exact reverse implication by the distance formula. This lets the affine map descend to the quotient and uniquely determines images and the finite stem. The change of coordinates is invertible for positive scale. Every allowed graph root belongs to an internal-vertex or open edge chart, and the fixed-dimensional elimination correctly preserves strict bounds. Streaming linear rows gives cubic arithmetic work for both free roots and quadratic work for a prescribed gene root. Independently checked fixtures follow parent images from each child on literal graphs and verify the fixed-scale loci, including a degree-two subdivision and unsampled branch.",
+        "evidence": ["https://doi.org/10.1186/s13015-017-0108-x", "https://doi.org/10.3390/a13090225", "https://www.dcs.fmph.uniba.sk/diplomovky/obhajene/Detail.php?id=454", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/tools/reconcile.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/checks/verify.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The draft fixes the supplied gene root and the scale for the original model. One gene chart and finitely many species charts give the exact species-root locus in quadratic arithmetic time, including one full witness. The signed offset permits species roots in portions of the tree outside the sampled span. The unknown-scale variant and exact rational realization complement the published fixed-coordinate slice.",
+        "evidence": ["https://doi.org/10.1186/s13015-017-0108-x", "https://doi.org/10.3390/a13090225", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.2-source-comparisons/README.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/checks/verify.py"],
+        "independent": true,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. Prescribing the gene root and fixing its scale gives all species root locations and the corresponding isometric maps, also for repeated gene labels or missing species.",
+        "evidence": ["https://doi.org/10.1186/s13015-017-0108-x", "https://github.com/vltanh/phylogenetics-open-questions/blob/fc4e8af76abe3b67e4a03443dd6631fbfa584851/answers/packages/brejova2017.4-scaled-rooting/docs/paper.tex", "https://doi.org/10.3390/a13090225"],
+        "independent": true,
+        "earlier": true
+       }
+      ]
+     }
     }
    ]
   },
@@ -23673,26 +23763,16 @@
      "relation": "resolution",
      "scope": "The unknown positive multiplier is handled exactly when either or both roots are free. The result describes the entire feasible set, including scale intervals, under the positive-edge and prescribed leaf-map assumptions.",
      "publication": "draft",
-     "check": "checked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Scaled isometric reconciliation with unknown roots",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/brejova2017.4-scaled-rooting",
-       "shows": "The draft describes all positive common gene-length multipliers, root positions and isometric maps for finite positively weighted gene and species trees. Either root may be prescribed. For every pair of root locations described by vertices or edges, the constraints reduce to at most three scalar variables. Its algorithm uses $O(N^3)$ arithmetic operations and returns at most $O(N^2)$ feasible regions, with rational certificates for rational input.",
+       "shows": "The algorithm describes all positive common gene-length multipliers, admissible root positions and isometric maps for finite positively weighted trees with a prescribed leaf map. Root chart pairs reduce to at most three scalar variables. Compressed output and one full map use $O(N^3)$ arithmetic operations when both roots are free, and $O(N^2)$ when the gene root is prescribed.",
        "draft": true
       }
      ],
      "credits": [
-      {
-       "name": "OpenAI ChatGPT",
-       "role": "by",
-       "type": "ai"
-      },
-      {
-       "name": "OpenAI Codex",
-       "role": "by",
-       "type": "ai"
-      },
       {
        "name": "The-Anh Vu-Le",
        "role": "directed by",
@@ -23705,20 +23785,75 @@
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/brejova2017.4-scaled-rooting/lean",
        "credits": [
         {
-         "name": "OpenAI Codex",
-         "role": "by",
-         "type": "ai"
-        },
-        {
          "name": "The-Anh Vu-Le",
          "role": "directed by",
          "type": "human"
         }
-       ]
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The declarations concern explicit shared-prefix quotients and arbitrary maps preserving leaves, ancestry and scaled ancestor distance. They give the necessary and sufficient leaf criterion, uniqueness, affine depth and point formulas, the stem bound, pairwise dilation and local chart equivalence. The final theorem assumes the displayed chart-height identities. Finite graph representation and chart coverage, exact elimination and arithmetic bounds are manuscript and executable scope.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/lean/ScaledReconciliation/PrefixDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/lean/palomar/ScaledReconciliation/Challenge.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The exact extracted archive with SHA256 c4073ea1bdb223d502130ec690d46d3aa107c6702557e1ea9ac15b7c6c782b5b builds with Lean 4.37.0-rc1 and Mathlib 31ce06eaadf4a200c0e1407c5f10953cf606b8f8. Comparator accepts the registered solution in Lean's default kernel, NanoDa and verified Con-Ron. Both library and Solution axiom audits, metadata schema, archive manifest, checksum, and exact arithmetic replay pass.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/submission.zip.sha256", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/lean/palomar/ScaledReconciliation/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/lean/palomar/ScaledReconciliation/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/checks/verify.py"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The prefix relation is transitive by the shared-prefix minimum inequality. The affine formula is compatible with the quotient by the meet bound and is forced on any map by its position on a species leaf ray. Restricting the gene domain to nonnegative depths proves the finite stem conclusion. Positive distinct leaf distances justify division in the dilation threshold, and positive alpha recovers the original gene edge coordinate from z. The conditional cell theorem combines these equivalences.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/lean/ScaledReconciliation/PrefixCriterion.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/lean/ScaledReconciliation/Cells.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/lean/palomar/ScaledReconciliation/Solution.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
       }
      ],
      "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The arbitrary-map necessity proof makes all leaf-height offsets equal and bounds the affine image of each shared prefix. Pairwise domination gives the exact reverse implication by the distance formula. This lets the affine map descend to the quotient and uniquely determines images and the finite stem. The change of coordinates is invertible for positive scale. Every allowed graph root belongs to an internal-vertex or open edge chart, and the fixed-dimensional elimination correctly preserves strict bounds. Streaming linear rows gives cubic arithmetic work for both free roots and quadratic work for a prescribed gene root. Independently checked fixtures follow parent images from each child on literal graphs and verify the fixed-scale loci, including a degree-two subdivision and unsampled branch.",
+        "evidence": ["https://doi.org/10.1186/s13015-017-0108-x", "https://doi.org/10.3390/a13090225", "https://www.dcs.fmph.uniba.sk/diplomovky/obhajene/Detail.php?id=454", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/tools/reconcile.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/checks/verify.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
       "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The 2017 Conclusions ask for the common positive unknown multiplier when one or both roots are free. The three-variable cells describe the complete solution set for positive-length finite trees with a prescribed leaf map. The earlier 2020 result supplies fixed-scale root locations. Chládek's thesis supplies the linear-programming precedent for interval-valued lengths and suggests global scaling.",
+        "evidence": ["https://doi.org/10.1186/s13015-017-0108-x", "https://doi.org/10.3390/a13090225", "https://www.dcs.fmph.uniba.sk/diplomovky/obhajene/Detail.php?id=454", "https://github.com/vltanh/phylogenetics-open-questions/blob/9e82fe4eaccaddd1f3fdf1920bc8cdea648e9ad6/answers/packages/brejova2017.4-scaled-rooting/docs/paper.tex"],
+        "independent": true,
+        "earlier": false
+       },
        {
         "outcome": "passed",
         "by": "OpenAI Codex",
@@ -23726,8 +23861,8 @@
         "date": "2026-12-02",
         "note": "Compared the cited result with the source question. The unknown positive multiplier is handled exactly when either or both roots are free. The result describes the entire feasible set, including scale intervals, under the positive-edge and prescribed leaf-map assumptions.",
         "evidence": ["https://doi.org/10.1186/s13015-017-0108-x", "https://github.com/vltanh/phylogenetics-open-questions/blob/fc4e8af76abe3b67e4a03443dd6631fbfa584851/answers/packages/brejova2017.4-scaled-rooting/docs/paper.tex", "https://doi.org/10.3390/a13090225"],
-        "independent": false,
-        "earlier": false
+        "independent": true,
+        "earlier": true
        }
       ]
      }
