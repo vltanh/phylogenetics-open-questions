@@ -13860,7 +13860,73 @@
    "text": "Find further problems, besides Closest String, whose fixed-parameter tractability follows from an integer linear program with a number of variables bounded by the parameter; the author conjectures that such problems exist.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 5.1.3, p. 60; Section 9.1, pp. 156–157"
+   "state": "solved",
+   "at": "Section 5.1.3, p. 60; Section 9.1, pp. 156–157",
+   "answer": "Bartholdi, Tovey and Trick’s bounded-variable Dodgson-score ILP predates the thesis. Cordasco, Gargano and Rescigno give the method for equitable coloring parameterized by neighborhood diversity.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Dodgson score and equitable coloring are two examples of the variable-count method. The parameters are the candidate count and neighborhood diversity, respectively. The equitable-coloring argument uses disjoint-clique padding for the unequal-size case.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Fixed-Parameter Algorithms for the Consensus Analysis of Genomic Data",
+       "url": "https://d-nb.info/973911271/34",
+       "authors": "Gramm",
+       "year": "2003",
+       "shows": "Asks for further fixed-parameter algorithms obtained by bounding the number of ILP variables."
+      },
+      {
+       "title": "Voting schemes for which it can be difficult to tell who won the election",
+       "url": "https://doi.org/10.1007/BF00303169",
+       "authors": "John J. Bartholdi III, Craig A. Tovey, Michael A. Trick",
+       "year": "1989",
+       "shows": "Counts ballots by preference type and upward move length, and uses the minimum number of votes needed to defeat each opponent as its pairwise deficit. The resulting program has at most $m\\,m!$ variables and explicitly invokes Lenstra."
+      },
+      {
+       "title": "Iterated Type Partitions",
+       "url": "https://doi.org/10.1007/978-3-030-48966-3_15",
+       "authors": "Gennaro Cordasco, Luisa Gargano, Adele A. Rescigno",
+       "year": "2020",
+       "shows": "Counts colors and vertex allocations by independent supports in the type graph. The equal-class-size formulation uses $O(d2^d)$ variables. To handle unequal sizes with this formulation, add a disjoint clique of size $k\\lceil n/k\\rceil-n$ before testing equal classes in $k$ colors."
+      },
+      {
+       "title": "Integer Programming with a Fixed Number of Variables",
+       "url": "https://doi.org/10.1287/moor.8.4.538",
+       "authors": "Hendrik W. Lenstra Jr.",
+       "year": "1983",
+       "shows": "Solves the integer feasibility problem with fixed dimension and polynomial dependence on input bit length."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "The Dodgson program groups strict ballots by type and upward move length. One upward crossing gives one additional vote against that opponent, and the lower bound is the number needed for a strict majority. The ballot frequencies appear in the type-count constraints. The coloring ILP counts independent supports in the type graph and contributes each type’s vertices to compatible supports. Equal class sizes are recovered by cycling colors through successive blocks of vertices of each type. For unequal sizes add a disjoint clique with k times the ceiling of n/k minus n vertices, one new neighborhood type. Each padded vertex takes a distinct color, so removing the clique leaves sizes floor(n/k) and ceiling(n/k). The preprint’s stated padding cardinality does not always make the expanded order divisible by k.",
+        "evidence": ["https://d-nb.info/973911271/34", "https://doi.org/10.1007/BF00303169", "https://doi.org/10.1007/978-3-030-48966-3_15", "https://arxiv.org/abs/2001.08122", "https://doi.org/10.1287/moor.8.4.538", "https://github.com/vltanh/phylogenetics-open-questions/blob/9638d78c989d6136a4bedd9f94707ed8292023e5/answers/answer--gramm2003-consensus.2-dodgson-equitable-ilp.json"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Gramm’s Sections 5.1.3 and 9.1 ask for examples where a parameter bounds the number of ILP variables. Bartholdi, Tovey and Trick’s §3, Eq. (3.1), explicitly uses Lenstra for the candidate-parameterized Dodgson program. Cordasco, Gargano and Rescigno, Theorem 4 and §2.2, use the same approach for neighborhood diversity.",
+        "evidence": ["https://d-nb.info/973911271/34", "https://doi.org/10.1007/BF00303169", "https://doi.org/10.1007/978-3-030-48966-3_15", "https://arxiv.org/abs/2001.08122", "https://doi.org/10.1287/moor.8.4.538", "https://github.com/vltanh/phylogenetics-open-questions/blob/9638d78c989d6136a4bedd9f94707ed8292023e5/answers/answer--gramm2003-consensus.2-dodgson-equitable-ilp.json"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "gramm2003-consensus.3",
@@ -15320,8 +15386,56 @@
    "tag": "direction",
    "state": "solved",
    "at": "Section 10.1.1, p. 169",
-   "answer": "Humrich, Gärtner and Garriga give exact fixed-parameter algorithms in the total input width. For the decision version, test width-s subsets in row-induced orders and count the rows that increase strictly.",
+   "answer": "Trapp and Prokopyev give exact fixed-parameter algorithms in either total input dimension. The row-parameter algorithm enumerates row subsets and finds longest chains of columns. Humrich, Gärtner and Garriga also give exact algorithms in the total input width.",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "The input-row parameter gives a separate exact algorithm for the same strict decision model. For a nonempty fixed row subset the common comparison is a strict partial order. A chain of the desired size and the chosen rows give a witness. The column-parameter algorithm is also available from Trapp and Prokopyev and from Humrich et al.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Fixed-Parameter Algorithms for the Consensus Analysis of Genomic Data",
+       "url": "https://d-nb.info/973911271/34",
+       "authors": "Gramm",
+       "year": "2003",
+       "shows": "Defines the strict OPSM decision problem with prescribed positive dimensions and asks for tractable parameters."
+      },
+      {
+       "title": "Solving the Order-Preserving Submatrix Problem via Integer Programming",
+       "url": "https://doi.org/10.1287/ijoc.1090.0358",
+       "authors": "Andrew C. Trapp, Oleg A. Prokopyev",
+       "year": "2010",
+       "shows": "Proposition 2 enumerates subsets of rows and takes a longest path in the directed graph of common strict comparisons. Proposition 1 enumerates ordered subsets of columns. Both parameters count the full input dimensions."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "For each retained row set of the prescribed positive size, the common strict comparison relation on columns is transitive and irreflexive, including when the input has ties. A longest directed path gives the maximum attainable width for those rows, and may be trimmed to the required width. The number of row sets depends only on input height and construction and path finding take polynomial time in the input. Proposition 1 similarly counts strictly compatible rows for each ordered subset of columns. The prescribed dimensions are checked separately.",
+        "evidence": ["https://d-nb.info/973911271/34", "https://doi.org/10.1287/ijoc.1090.0358", "https://users.wpi.edu/~atrapp/docs/Preprint_Solving_the_Order-Preserving_Submatrix_Problem_via_Integer_Programming.pdf", "https://doi.org/10.1109/ICDM.2011.10", "https://github.com/vltanh/phylogenetics-open-questions/blob/c6aede2b95562d1f2c068cae75d3e720eeb292e3/answers/answer--gramm2003-consensus.31-input-dimensions.json"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Gramm’s Sections 3.2 and 10.1.1 ask for exact feasible submatrices at separately prescribed positive dimensions. Trapp and Prokopyev define the same strict problem in §2 and give exact algorithms in either full input dimension in Propositions 1 and 2. Proposition 2 supplies the input-height parameter alongside the published width parameter already in the catalogue.",
+        "evidence": ["https://d-nb.info/973911271/34", "https://doi.org/10.1287/ijoc.1090.0358", "https://users.wpi.edu/~atrapp/docs/Preprint_Solving_the_Order-Preserving_Submatrix_Problem_via_Integer_Programming.pdf", "https://doi.org/10.1109/ICDM.2011.10", "https://github.com/vltanh/phylogenetics-open-questions/blob/c6aede2b95562d1f2c068cae75d3e720eeb292e3/answers/answer--gramm2003-consensus.31-input-dimensions.json"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "resolution",
      "scope": "The full input width is a fixed-parameter tractable parameter for the strict, prescribed-dimension decision problem. Every feasible selection has a common column order contained in a sorted order of a selected row. The algorithm tests strict increase in every candidate row, including the anchor, and accepts whenever the fixed-width row-count optimum meets the prescribed height.",
