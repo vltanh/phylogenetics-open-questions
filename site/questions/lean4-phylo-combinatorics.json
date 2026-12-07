@@ -9010,7 +9010,125 @@
    "text": "Let $S$ be a set of $n$ species and $c_1, \\dots, c_k$ characters, where $c_j$ maps $S$ to a set $R_{c_j}$ of states and $r = \\max_j |R_{c_j}|$. A phylogeny for the input is a tree whose nodes are labeled by vectors in $R_{c_1} \\times \\dots \\times R_{c_k}$ so that every species of $S$ labels some node; it is an $\\ell$-phylogeny if, for every character $c_j$ and every state $i$, the nodes in state $i$ of $c_j$ induce at most $\\ell$ connected components (a 1-phylogeny is a perfect phylogeny). Perfect phylogeny is solvable in polynomial time when $r$ is fixed; when the tree topology with its leaf labels is given, the least such $\\ell$ can be computed in polynomial time for fixed $r$; and when every node must be labeled by a species of $S$ (the restricted problem), deciding whether an $\\ell$-phylogeny exists is NP-hard for fixed $r \\ge 2$ and fixed $\\ell \\ge 3$. When the number $r$ of states per character is a constant, can an $\\ell$-phylogeny (with no restriction on the labels of internal nodes or on the topology) be found in polynomial time?",
    "kind": "theoretical",
    "tag": "problem",
-   "at": "Section 7 (Conclusions), p. 135 (PDF p. 25)"
+   "state": "claimed",
+   "at": "Section 7 (Conclusions), p. 135 (PDF p. 25)",
+   "answer": "A draft on GitHub proves NP-completeness for unrestricted $\\ell$-phylogeny with at most three states per character and $\\ell$ supplied with the input. It uses a saturated binary projection and ternary constraints from unrestricted perfect phylogeny. Binary-only inputs and jointly fixed state and component bounds remain outside the theorem.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Resolves the general fixed-alphabet tractability question by proving NP-completeness at three states per character with the component budget supplied with the input. The topology is unrestricted and ancestral vectors may lie outside the input. Binary-only inputs and jointly fixed state and component bounds remain outside the theorem.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Minimizing phylogenetic number to find good evolutionary trees",
+       "url": "https://doi.org/10.1016/s0166-218x(96)00060-1",
+       "authors": "Goldberg et al.",
+       "year": "1996",
+       "shows": "Poses the unrestricted fixed-state tractability question and gives Hamming-budget saturation with an alphabet that grows with the budget."
+      },
+      {
+       "title": "Two Strikes Against Perfect Phylogeny",
+       "url": "https://doi.org/10.1007/3-540-55719-9_80",
+       "authors": "Bodlaender, Fellows, Warnow",
+       "year": "1992",
+       "shows": "Proves NP-completeness of unrestricted perfect phylogeny with an unbounded state alphabet."
+      },
+      {
+       "title": "A Polynomial-Time Algorithm for the Perfect Phylogeny Problem When the Number of Character States Is Fixed",
+       "url": "https://doi.org/10.1137/S0097539793244587",
+       "authors": "Agarwala, Fernández-Baca",
+       "year": "1994",
+       "shows": "Gives a polynomial-time perfect phylogeny algorithm for a fixed state alphabet at component budget one."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/goldberg1996.2-three-state-hardness",
+     "lean": [
+      {
+       "name": "PhylogeneticNumber",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/goldberg1996.2-three-state-hardness/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The propositions capture the component sum, binary Hamming bound and saturated fiber conclusion for a finite rooted parent array. The marker obstruction assumes a long visited set and pairwise disconnected witnesses. Constructing those witnesses from a hypothetical path and the full polynomial reduction are manuscript results.",
+          "evidence": ["answers/packages/goldberg1996.2-three-state-hardness/docs/REPORT.md", "answers/packages/goldberg1996.2-three-state-hardness/lean/PhylogeneticNumber/Model.lean", "answers/packages/goldberg1996.2-three-state-hardness/lean/palomar/PhylogeneticNumber/Challenge.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The checksummed extracted archive passed the exact executable checks, Lean build, axiom audit and Comparator through Lean, NanoDa and verified Con-Ron. The Solution depends on propext, Quot.sound and Classical.choice.",
+          "evidence": ["answers/packages/goldberg1996.2-three-state-hardness/lean/lean-toolchain", "answers/packages/goldberg1996.2-three-state-hardness/lean/scripts/Audit.lean", "answers/packages/goldberg1996.2-three-state-hardness/lean/palomar/PhylogeneticNumber/comparator.json", "answers/packages/goldberg1996.2-three-state-hardness/submission/SHA256SUMS"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Coordinate entry counts sum to projected Hamming length. Every vertex reaches an entry representative with the same code along monochromatic parent edges. Saturation forces the entry-label map to be bijective onto the prescribed codes and every changing edge to have Hamming length one. Each pairwise disconnected state witness requires a distinct entry representative of that state; the marker count supplies more witnesses than the component cap.",
+          "evidence": ["answers/packages/goldberg1996.2-three-state-hardness/lean/PhylogeneticNumber/Main.lean", "answers/packages/goldberg1996.2-three-state-hardness/docs/REPORT.md", "answers/packages/goldberg1996.2-three-state-hardness/docs/paper.pdf"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Hamming saturation forces connected projected fibers. The two binary prefix blocks and pendant flips reach both per-state caps with distinct codes. Each monochromatic path between markers forces too many disconnected state-two witnesses. The all-two hubs lift a perfect assignment within budget, and pairwise disjoint state spans on the main fiber yield the reverse assignment by flooding. The construction is polynomial, its output size is cubic in the component budget, and Goldberg et al. Fact 1 supplies NP membership. Literal small-tree assignment enumeration checks the pair-state tests and recovered labels.",
+        "evidence": ["https://doi.org/10.1016/S0166-218X(96)00060-1", "https://doi.org/10.1007/3-540-55719-9_80", "answers/packages/goldberg1996.2-three-state-hardness/docs/paper.pdf", "answers/packages/goldberg1996.2-three-state-hardness/checks/verify.py", "answers/packages/goldberg1996.2-three-state-hardness/checks/independent.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Goldberg et al. Section 7(ii), p. 135, asks about unrestricted inference with a fixed state bound, matching the stable goldberg1996.2 record. Section 2 uses growing alphabets, Theorem 13 assumes topology supplied, and Corollary 15 restricts all node labels to input states. The draft proves hardness at three states with variable component budget using unrestricted perfect phylogeny as the source. The fixed-budget-one algorithm and the binary-only and jointly fixed higher-budget regimes retain their distinct scopes.",
+        "evidence": ["https://doi.org/10.1016/S0166-218X(96)00060-1", "https://doi.org/10.1007/3-540-55719-9_80", "https://doi.org/10.1137/S0097539793244587", "https://github.com/vltanh/phylogenetics-open-questions/pull/1514/commits/42448735ef52afea51bc78b35a5441825d097311", "answers/packages/goldberg1996.2-three-state-hardness/SOURCE_AUDIT.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "goldberg1996.3",
