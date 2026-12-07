@@ -1,0 +1,13 @@
+module
+import IndelRounding.Solution
+
+#print axioms IndelRoundingChallenge.printed_infeasible
+#print axioms IndelRoundingChallenge.anchor_bound
+#print axioms IndelRoundingChallenge.mismatch_upper_cost
+#print axioms IndelRoundingChallenge.shared_threshold_mismatch_mass
+#print axioms IndelRoundingChallenge.asymmetric_affine_charge
+#print axioms IndelRoundingChallenge.threshold_cost_expectation
+#print axioms IndelRoundingChallenge.finite_threshold_bound
+#print axioms IndelRoundingChallenge.symmetric_interval_prices
+#print axioms IndelRoundingChallenge.weighted_cover_step
+#print axioms IndelRoundingChallenge.star_opening_lower
