@@ -21129,7 +21129,132 @@
    "text": "Relax the model's assumptions in future versions of SimPhy, for example by allowing migration of individuals between species and/or recombination within loci.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Simulation of Gene, Locus, and Species Trees with SimPhy, subsection Evolutionary Processes Implemented, p. 336"
+   "state": "claimed",
+   "at": "Simulation of Gene, Locus, and Species Trees with SimPhy, subsection Evolutionary Processes Implemented, p. 336",
+   "answer": "A standalone companion uses dated SimPhy locus trees to simulate lineage migration and crossover within a locus. It conditions jointly on the exported daughter bounds and recovers the original fixed-locus gene law at zero rates with matched parameters. Native integration remains outside the prototype.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "A standalone finite-site companion for the gene stage on fixed dated locus histories, with caller-specified population contacts and crossover rates. The joint acceptance event imposes at most one carrier per designated daughter origin. With no migration or crossover and with matched sample allocations and rates, it reduces to the original bounded gene stage. Native integration remains outside the prototype.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "SimPhy: Phylogenomic Simulation of Gene, Locus, and Species Trees",
+       "url": "https://doi.org/10.1093/sysbio/syv082",
+       "authors": "Mallo, De Oliveira Martins, Posada",
+       "year": "2016",
+       "shows": "Asks for migration and recombination at the gene stage and specifies the original dated locus stage and bounded daughter gene-tree law."
+      },
+      {
+       "title": "Unified Modeling of Gene Duplication, Loss, and Coalescence Using a Locus Tree",
+       "url": "https://doi.org/10.1101/gr.123901.111",
+       "authors": "Rasmussen, Kellis",
+       "year": "2012",
+       "shows": "Defines the locus-tree gene law as the multispecies coalescent with complete daughter coalescence."
+      },
+      {
+       "title": "Efficient ancestry and mutation simulation with msprime 1.0",
+       "url": "https://doi.org/10.1093/genetics/iyab229",
+       "authors": "Franz Baumdicker et al.",
+       "year": "2022",
+       "shows": "Provides the ordinary structured ancestry framework and event simulation with recombination and migration."
+      },
+      {
+       "title": "The multilocus multispecies coalescent: a flexible new model of gene family evolution",
+       "url": "https://doi.org/10.1093/sysbio/syaa084",
+       "authors": "Qiuyi Li, Celine Scornavacca, Nicolas Galtier, Yao-Ban Chan",
+       "year": "2021",
+       "shows": "Models recombination between linked loci in a gene family and provides related published background."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/simphy.1-structured-arg",
+     "lean": [
+      {
+       "name": "BoundedARG",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/simphy.1-structured-arg/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The finite targets cover carrier capacity under partitioned material, conservation under crossover, coherence under merging and moving, geometric conditioning and survival, and the represented founder threshold. The continuous-time path construction and native distributional bridge are manuscript results.",
+          "evidence": ["answers/packages/simphy.1-structured-arg/docs/FORMALIZATION.md", "answers/packages/simphy.1-structured-arg/lean/BoundedARG/Main.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The checksummed source archive reproduces the executable and pinned native checks, Lake build, axiom audit, and Comparator replay under Lean, NanoDa and verified Con-Ron. The Solution targets use propext, Classical.choice and Quot.sound.",
+          "evidence": ["answers/packages/simphy.1-structured-arg/lean/lean-toolchain", "answers/packages/simphy.1-structured-arg/lean/scripts/Audit.lean", "answers/packages/simphy.1-structured-arg/lean/palomar/BoundedARG/comparator.json", "answers/packages/simphy.1-structured-arg/submission/SHA256SUMS"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The capacity proof injects each carrier into a sampled-site witness using disjointness. The crossover proof splits at the cut, and coherence follows from material union and unchanged material on moves. Finite geometric conditioning follows by sum induction, survival by the strict power bound, and the represented daughter threshold by integer arithmetic.",
+          "evidence": ["answers/packages/simphy.1-structured-arg/docs/paper.pdf", "answers/packages/simphy.1-structured-arg/lean/BoundedARG/Main.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The per-site partition bounds the active population of carriers. Uniformly positive blocks of coalescences imply almost-sure completion in the final population. Rejection gives the joint conditional law, and Bayes weights for daughter branch counts give the native zero-rate law. Independent matrix exponentiation checks joint acceptance over multiple boundaries. The pinned native replay reproduces the exported locus and daughter row. Independent clade frequencies and MRCA-age distributions agree with the companion.",
+        "evidence": ["https://doi.org/10.1093/sysbio/syv082", "https://github.com/adamallo/SimPhy/blob/b36f07aa20291f371d972c6644773f2e1813fb8c/src/trees.c", "answers/packages/simphy.1-structured-arg/docs/paper.pdf", "answers/packages/simphy.1-structured-arg/checks/results.json", "answers/packages/simphy.1-structured-arg/checks/native-results.json"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The paper proposes migration of individuals and intralocus recombination on p. 336 and specifies bounded daughter ancestry on pp. 337 to 338. The companion covers both processes on fixed exported locus histories. SimPhy v1.0.2 samples branch counts and coalescent histories conditioned on its designated founders. At zero rates the same law applies for matching sample allocations, generation times and pairwise rates. The prototype is standalone.",
+        "evidence": ["https://doi.org/10.1093/sysbio/syv082", "https://github.com/adamallo/SimPhy/blob/b36f07aa20291f371d972c6644773f2e1813fb8c/src/trees.c", "https://github.com/adamallo/SimPhy/releases/tag/v1.0.2", "https://github.com/vltanh/phylogenetics-open-questions/pull/1808/commits/437eb1cf6b10f23da6057d0571e4452e7016c216", "answers/packages/simphy.1-structured-arg/docs/SOURCE_AUDIT.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-species-tree/daskalakis2016": [
