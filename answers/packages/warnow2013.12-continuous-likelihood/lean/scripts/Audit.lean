@@ -1,0 +1,9 @@
+import ContinuousLikelihood.Solution
+
+#print axioms ContinuousLikelihoodSolution.rounded_row_dominates
+#print axioms ContinuousLikelihoodSolution.likelihood_factors_dominate
+#print axioms ContinuousLikelihoodSolution.separated_log_determinants
+#print axioms ContinuousLikelihoodSolution.affinity_upper_bound
+#print axioms ContinuousLikelihoodSolution.probability_determinant_lipschitz
+#print axioms ContinuousLikelihoodSolution.continuous_likelihood_union_bound
+#print axioms ContinuousLikelihoodSolution.continuous_likelihood_supremum_union_bound

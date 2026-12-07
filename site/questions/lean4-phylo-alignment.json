@@ -1484,10 +1484,108 @@
    "text": "Is maximum likelihood an absolute fast converging method? Its best published upper bound on the sequence-length requirement is no better than that of neighbor joining, and is likely loose.",
    "kind": "theoretical",
    "tag": "problem",
-   "state": "partial",
+   "state": "claimed",
    "at": "§6.5.2.2, p. 127",
-   "answer": "Likelihood is polynomial-sample consistent for the bounded, discretized symmetric model class treated by Roch and Sly, and logarithmic below their short-branch threshold. Warnow's definition also asks for an estimator that works over continuous branch lengths without supplied bounds.",
+   "answer": "Roch and Sly give polynomial sample bounds for bounded-grid symmetric likelihood and logarithmic bounds in the short-branch regime. A constructive draft proves a polynomial sample bound for exact continuous Jukes–Cantor likelihood without supplying the true branch-length bounds to the estimator.",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "Proves the original absolute fast convergence quantifiers of Definition 2 for exact continuous Jukes–Cantor topology likelihood, without supplied generating bounds or a fixed discretization. Extends the argument to the stated general Markov generating class. Polynomial-time likelihood optimization and the exact continuous logarithmic sample regime are separate questions.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Absolute fast convergence of continuous maximum likelihood",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/warnow2013.12-continuous-likelihood",
+       "shows": "Exact Jukes–Cantor likelihood is absolute fast converging on continuous branch lengths and requires no supplied bounds on the generating lengths. The draft proves a uniform polynomial sample bound also for continuous general Markov likelihood when the generating paralinear edge lengths have a fixed upper bound, internal lengths have a positive lower bound, and generating leaf state probabilities stay positive uniformly. Short decisive quartets give inverse-polynomial total variation separation from wrong topologies, including candidates with degenerate parameters. Pointwise upward rounding of stochastic rows yields a finite probability bound while leaving the estimator continuous.",
+       "draft": true
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "lean": [
+      {
+       "name": "ContinuousLikelihood",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/warnow2013.12-continuous-likelihood/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Lean covers normalized row and hidden-factor domination, entrywise determinant and log-determinant stability, affinity and the competitive probability bound for individual laws or an unattained likelihood supremum. The latter bounds assume candidate probability laws and a finite separated envelope. The graph separation, topology counts and model specialization are manuscript claims.",
+          "evidence": ["answers/packages/warnow2013.12-continuous-likelihood/docs/FORMALIZATION.md", "answers/packages/warnow2013.12-continuous-likelihood/lean/palomar/ContinuousLikelihood/Challenge.lean", "answers/packages/warnow2013.12-continuous-likelihood/lean/ContinuousLikelihood/Defs.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The checksummed extracted archive passed the exact executable checks, pinned Lake build, target axiom audit and Comparator through Lean, NanoDa and verified Con-Ron. The Solution targets depend only on propext, Classical.choice and Quot.sound.",
+          "evidence": ["answers/packages/warnow2013.12-continuous-likelihood/lean/lean-toolchain", "answers/packages/warnow2013.12-continuous-likelihood/lean/scripts/Audit.lean", "answers/packages/warnow2013.12-continuous-likelihood/lean/palomar/ContinuousLikelihood/comparator.json", "answers/packages/warnow2013.12-continuous-likelihood/continuous-likelihood-palomar.zip.sha256"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The determinant proof compares the permutation sum with the product of column norms and telescopes column replacements. A log tangent bounds multiplicative perturbation, and Cauchy–Schwarz for square-root coordinates gives the affinity estimate. The finite mass proof sums a pointwise square-root likelihood inequality on the competitive event. Candidate nonnegativity is essential for multiplication of factors; signed functions can violate envelope domination after taking products. A largest rounded likelihood controls the supremum on every sample.",
+          "evidence": ["answers/packages/warnow2013.12-continuous-likelihood/lean/ContinuousLikelihood/Determinant.lean", "answers/packages/warnow2013.12-continuous-likelihood/lean/ContinuousLikelihood/Inequalities.lean", "answers/packages/warnow2013.12-continuous-likelihood/lean/ContinuousLikelihood/Likelihood.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Nearest-leaf witnesses propagate across adjacent internal vertices and give a decisive quartet set with logarithmic diameter. At each witnessed wrong quartet, determinant perturbation transfers true nonsingularity, and nonnegative additivity forces incompatible four-point inequalities. Upward row rounding gives the stated finite envelope and a common domination factor for the supremum. Affinity tensorization and a union bound yield the exponent. Exact independent general Markov examples check nonstationary transitions, singular candidates, latent-factor domination and the finite likelihood comparison.",
+        "evidence": ["https://doi.org/10.1007/978-1-4471-5298-9_6", "https://arxiv.org/abs/1405.2464", "answers/packages/warnow2013.12-continuous-likelihood/docs/paper.pdf", "answers/packages/warnow2013.12-continuous-likelihood/checks/verify.py", "answers/packages/warnow2013.12-continuous-likelihood/checks/independent.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Warnow Definition 2 and Section 6.5.2.2 concern unrooted topology with bounds used in the sample polynomial and omitted from the fitting algorithm. Roch–Sly bound the generating and fitted grid classes; Le and colleagues cite that theorem in their exact likelihood AFC assertion. Dinh and colleagues use related quartet separation for bounded regularized likelihood. The continuous proof fits within the original quantifiers without requiring input branch bounds or a discretized estimator.",
+        "evidence": ["https://doi.org/10.1007/978-1-4471-5298-9_6", "https://doi.org/10.1007/s00440-017-0793-x", "https://doi.org/10.1109/tcbb.2020.2990867", "https://arxiv.org/abs/1606.03059", "https://arxiv.org/abs/1405.2464", "https://github.com/vltanh/phylogenetics-open-questions/pull/1561/commits/4372482bda46d547b741cd930942dc9c92a5fe5d", "answers/packages/warnow2013.12-continuous-likelihood/docs/SOURCE_AUDIT.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "The theorem restricts the likelihood search and the data-generating class using branch bounds and discretization. It does not establish absolute fast convergence in the source's full definition.",
