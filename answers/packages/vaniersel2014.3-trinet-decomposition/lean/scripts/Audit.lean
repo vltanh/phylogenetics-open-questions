@@ -1,0 +1,7 @@
+import TrinetDecomposition.Solution
+
+#print axioms TrinetDecomposition.saturation_least_closed
+#print axioms TrinetDecomposition.pair_closures_enumerate
+#print axioms TrinetDecomposition.nested_path_hull
+#print axioms TrinetDecomposition.shortest_trace_recovers
+#print axioms TrinetDecomposition.trim_longest_genuine_suffix
