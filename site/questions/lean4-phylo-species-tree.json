@@ -31191,9 +31191,101 @@
    "text": "Develop supertree methods that output a collection of trees listing all competing inferences (option 3), with the realistic aim of describing the set of all minimally resolved parent trees of a compatible collection, a set that can nevertheless grow exponentially.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "Limitations on Supertree Methods, p. 366",
+   "answer": "Published results describe particular unrooted parent families and binary stands. A draft on GitHub gives a disjoint representation and exact count of general contraction-minimal parents, parameterized by the number of distinct partial input splits.",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "The representation describes all contraction-minimal soft-display parents on the union of the source taxa, including multifurcating sources and parents. Its preprocessing bound is parameterized by the distinct nontrivial partial splits and its count is zero on incompatible profiles.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Describing every minimally resolved unrooted parent tree",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/steel2000-supertrees.4-minimal-parents",
+       "shows": "For an unrooted profile with $s$ distinct nontrivial partial splits and explicit input length $L$, a disjoint representation by labelled internal trees and taxon assignments describes all contraction-minimal parents. The representation and its exact count take $2^{O(s\\log(s+1))}L^{O(1)}$ bit operations and space to construct. Rank access and enumeration have polynomial time per output after preprocessing, and a uniform rank samples a uniform parent.",
+       "draft": true
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "lean": [
+      {
+       "name": "MinimalParents",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/steel2000-supertrees.4-minimal-parents/lean",
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The Lean declarations formalize the private-split characterization and edge bound, exact single-split count, sound frame decoding with distinct edge splits, and counting of state traces. The manuscript proves reconstruction and uniqueness of the complete encoding and the identification of accepting state traces with it, as well as the bit, rank and sampling bounds.",
+          "evidence": ["answers/packages/steel2000-supertrees.4-minimal-parents/CLAIM_MAP.md", "answers/packages/steel2000-supertrees.4-minimal-parents/lean/MinimalParents/Defs.lean", "answers/packages/steel2000-supertrees.4-minimal-parents/lean/palomar/MinimalParents/Challenge.lean", "answers/packages/steel2000-supertrees.4-minimal-parents/lean/palomar/MinimalParents/formalization.yaml"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The extracted archive with SHA-256 e740ed4450970b76996d97d674386809bbf4c9897a40730513950ee0c4990c3a passes the v0.4 schema, exact executable checks, pinned Lake build and target axiom audit. Lean, NanoDa and verified Con-Ron accept the Comparator solution. The target axioms are among propext, Classical.choice and Quot.sound.",
+          "evidence": ["answers/packages/steel2000-supertrees.4-minimal-parents/palomar-source.zip.sha256", "answers/packages/steel2000-supertrees.4-minimal-parents/lean/lean-toolchain", "answers/packages/steel2000-supertrees.4-minimal-parents/lean/scripts/Audit.lean", "answers/packages/steel2000-supertrees.4-minimal-parents/lean/palomar/MinimalParents/comparator.json", "answers/packages/steel2000-supertrees.4-minimal-parents/lean/palomar/MinimalParents/formalization.yaml"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The split-system proofs identify private witnesses by erasing individual edges, use a powerset bijection for free taxa in the single-split case, and derive admissible frame soundness from its path tests. Prefixes starting at different locations have disjoint continuation lists, which justifies the state recurrence.",
+          "evidence": ["answers/packages/steel2000-supertrees.4-minimal-parents/lean/MinimalParents/Defs.lean", "answers/packages/steel2000-supertrees.4-minimal-parents/lean/MinimalParents/Main.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Contracting an edge removes a full split, so a minimal parent has a private input witness for each edge. Rooting the internal tree at the anchor and taking the least private witness makes labels canonical. The unique path between the disjoint placement hulls contains exactly the extending edges, and the finite states record whether the required hull endpoints have been reached. Counting labelled suffix arcs permits rank access and exact uniform sampling. Independent graph enumeration and contraction agree with the solver on multifurcating, incompatible and published examples.",
+        "evidence": ["https://doi.org/10.1093/sysbio/49.2.363", "https://doi.org/10.1186/1748-7188-9-13", "https://github.com/vltanh/phylogenetics-open-questions/pull/725/commits/12afa413936113616b81e2821bf2f17f527b6377", "answers/packages/steel2000-supertrees.4-minimal-parents/docs/paper.pdf", "answers/packages/steel2000-supertrees.4-minimal-parents/checks/verify.py", "answers/packages/steel2000-supertrees.4-minimal-parents/checks/graph_oracle.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The original option (3) allows contractions and seeks the entire family of minimally resolved parents on the taxon union. The manuscript describes that family under soft display for arbitrary overlapping unrooted sources, including unresolved topologies. The published exponential families, uniqueness criterion and Gentrius binary stands retain their own scopes.",
+        "evidence": ["https://doi.org/10.1093/sysbio/49.2.363", "https://doi.org/10.1007/978-1-4020-2330-9_16", "https://doi.org/10.1093/molbev/msae219", "https://github.com/vltanh/phylogenetics-open-questions/pull/725/commits/12afa413936113616b81e2821bf2f17f527b6377", "answers/packages/steel2000-supertrees.4-minimal-parents/docs/paper.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "The published results give complete descriptions for particular unrooted families and an exhaustive algorithm for the binary stand. The general question concerns contraction-minimal parents, including multifurcating parents.",
