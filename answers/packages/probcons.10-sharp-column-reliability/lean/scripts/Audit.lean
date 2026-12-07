@@ -1,0 +1,11 @@
+module
+
+import ColumnReliability.Solution
+
+#print axioms ColumnReliabilityChallenge.lifts_partition
+#print axioms ColumnReliabilityChallenge.coherence_iff_alignment_law
+#print axioms ColumnReliabilityChallenge.pair_count_expectation
+#print axioms ColumnReliabilityChallenge.sharp_attained_range
+#print axioms ColumnReliabilityChallenge.partition_separation_by_cuts
+#print axioms ColumnReliabilityChallenge.attainable_uniform_law
+#print axioms ColumnReliabilityChallenge.equal_marginal_threshold
