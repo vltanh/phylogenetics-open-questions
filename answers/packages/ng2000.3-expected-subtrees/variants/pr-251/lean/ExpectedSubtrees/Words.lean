@@ -35,17 +35,18 @@ theorem lcp_of_lt (x y z : List Bool) (h : lcp x z < lcp y z) :
   | nil => simp [lcp]
   | cons a xs ih =>
     cases z with
-    | nil => simp [lcp] at h
+    | nil => cases y <;> simp [lcp] at h
     | cons c zs =>
       cases y with
       | nil => simp [lcp] at h
       | cons b ys =>
         by_cases hac : a = c
         · by_cases hbc : b = c
-          · have hab : a = b := hac.trans hbc.symm
+          · subst c
+            subst b
             have h' : lcp xs zs < lcp ys zs := by
-              simpa [lcp, hac, hbc] using h
-            simpa [lcp, hab, hac] using
+              simpa [lcp] using h
+            simpa [lcp] using
               congrArg (fun v : ℕ => v + 1) (ih ys zs h')
           · simp [lcp, hac, hbc] at h
         · by_cases hbc : b = c
@@ -87,7 +88,7 @@ theorem end_queries_disjoint {n : ℕ} (T : LeafTree n) (t : BetweenConstraint n
   intro h
   have h₁ := h.1.1
   have h₂ := h.2.2
-  simp only [Displays, firstQuery, lastQuery] at h₁ h₂
+  simp only [firstQuery, lastQuery] at h₁ h₂
   rw [lcp_comm (T.address (some t.last)) (T.address (some t.middle))] at h₂
   omega
 
