@@ -19,10 +19,10 @@ The code accepts incomplete input as a separate implementation feature.
 
 | Proposal in STELAR-X | In the released ASTRAL-X implementation |
 | --- | --- |
-| Compact data representation | Section 2.4, pp. 5–6, represents ordinary taxon clusters as intervals or complemented intervals in the gene leaf-order arrays. It encodes gene tripartitions using two such child regions and the remaining leaves. The release's `Cluster` also stores several disjoint ranges where one interval is insufficient. [Source](https://github.com/aaniksahaa/ASTRAL-X/blob/8db67d6730322b7c84d2cac52fae5e16721716c6/src/astralx/cluster/Cluster.java) |
-| Tailored double hashing | Section 2.7, pp. 11–13, explicitly derives the seeded sum-and-XOR cluster signature from STELAR-X. ASTRAL-X uses the signatures for deduplication, hashes all three gene partition sides, and reuses the algebra for hash subtraction in Section 2.8, Algorithm 1. [TaxonHasher](https://github.com/aaniksahaa/ASTRAL-X/blob/8db67d6730322b7c84d2cac52fae5e16721716c6/src/astralx/hash/TaxonHasher.java) [ClusterHash](https://github.com/aaniksahaa/ASTRAL-X/blob/8db67d6730322b7c84d2cac52fae5e16721716c6/src/astralx/cluster/ClusterHash.java) |
-| Efficient weight aggregation | Sections 2.7 and 2.10.1, Eqs. (4)–(5), compute the local agreement from nine intersections and sum it over unique gene tripartitions weighted by their observed frequencies. Sections 2.10.4–2.10.7 give four equivalent intersection methods. The postorder variant accumulates each occurrence directly. [PartitionTable](https://github.com/aaniksahaa/ASTRAL-X/blob/8db67d6730322b7c84d2cac52fae5e16721716c6/src/astralx/partition/PartitionTable.java) [WeightTable](https://github.com/aaniksahaa/ASTRAL-X/blob/8db67d6730322b7c84d2cac52fae5e16721716c6/src/astralx/weight/WeightTable.java) |
-| GPU-accelerated precomputation | Section 2.10, Theorem 2.5 and Fig. 1 give up-front tripartition weight computation in parallel before the species-tree dynamic program. Section 2.8, Algorithm 1 also gives a GPU path for cross-tree transitions. The release implements both and includes CPU fallback. [GPUWeightCalculator](https://github.com/aaniksahaa/ASTRAL-X/blob/8db67d6730322b7c84d2cac52fae5e16721716c6/src/astralx/gpu/GPUWeightCalculator.java) [GPUDPBuilder](https://github.com/aaniksahaa/ASTRAL-X/blob/8db67d6730322b7c84d2cac52fae5e16721716c6/src/astralx/gpu/GPUDPBuilder.java) |
+| Compact data representation | Section 2.4, pp. 5–6, represents ordinary taxon clusters as intervals or complemented intervals in the gene leaf-order arrays. It encodes gene tripartitions using two such child regions and the remaining leaves. The release's `Cluster` also stores several disjoint ranges where one interval is insufficient. [Source](https://github.com/aaniksahaa/ASTRAL-X/blob/8909e8be7f89fd5eb7467027628f21eccc4fd586/src/astralx/cluster/Cluster.java) |
+| Tailored double hashing | Section 2.7, pp. 11–13, explicitly derives the seeded sum-and-XOR cluster signature from STELAR-X. ASTRAL-X uses the signatures for deduplication, hashes all three gene partition sides, and reuses the algebra for hash subtraction in Section 2.8, Algorithm 1. [TaxonHasher](https://github.com/aaniksahaa/ASTRAL-X/blob/8909e8be7f89fd5eb7467027628f21eccc4fd586/src/astralx/hash/TaxonHasher.java) [ClusterHash](https://github.com/aaniksahaa/ASTRAL-X/blob/8909e8be7f89fd5eb7467027628f21eccc4fd586/src/astralx/cluster/ClusterHash.java) |
+| Efficient weight aggregation | Sections 2.7 and 2.10.1, Eqs. (4)–(5), compute the local agreement from nine intersections and sum it over unique gene tripartitions weighted by their observed frequencies. Sections 2.10.4–2.10.7 give four equivalent intersection methods. The postorder variant accumulates each occurrence directly. [PartitionTable](https://github.com/aaniksahaa/ASTRAL-X/blob/8909e8be7f89fd5eb7467027628f21eccc4fd586/src/astralx/partition/PartitionTable.java) [WeightTable](https://github.com/aaniksahaa/ASTRAL-X/blob/8909e8be7f89fd5eb7467027628f21eccc4fd586/src/astralx/weight/WeightTable.java) |
+| GPU-accelerated precomputation | Section 2.10, Theorem 2.5 and Fig. 1 give up-front tripartition weight computation in parallel before the species-tree dynamic program. Section 2.8, Algorithm 1 also gives a GPU path for cross-tree transitions. The release implements both and includes CPU fallback. [GPUWeightCalculator](https://github.com/aaniksahaa/ASTRAL-X/blob/8909e8be7f89fd5eb7467027628f21eccc4fd586/src/astralx/gpu/GPUWeightCalculator.java) [GPUDPBuilder](https://github.com/aaniksahaa/ASTRAL-X/blob/8909e8be7f89fd5eb7467027628f21eccc4fd586/src/astralx/gpu/GPUDPBuilder.java) |
 
 The authors' synthetic scaling evaluation, Figure 6a, reports ASTRAL-X
 at 300,000 taxa with 1,000 true gene trees using 94.25 GB CPU RAM,
@@ -34,7 +34,8 @@ tree-local mode in that experiment.
 
 The Linux x86-64 archive SHA-256 is
 `0b42bd27ee37a183ac950e87dd21c43ba60d9b370d7f256e8bffa692c20e7169`.
-The release tag resolves to source commit
+The Linux archive's build metadata identifies source commit
+`8909e8be7f89fd5eb7467027628f21eccc4fd586`. The release tag points to
 `8db67d6730322b7c84d2cac52fae5e16721716c6`.
 The small CPU replay runs the bundled executable on unrooted input
 with one incomplete gene. Each search preset S1–S3 and each
@@ -55,12 +56,7 @@ for search in 1 2 3; do
 done
 ```
 
-This replay checks inference and the CPU scoring outputs. CUDA
-execution and the large-scale benchmarks were checked through the
-source and preprint, respectively. Repository and all-state PR
-searches found no existing exact answer for `stelar-x.2`.
-PR #1847 concerns fixed-input-tree scoring of a different question.
-[Related PR](https://github.com/vltanh/phylogenetics-open-questions/pull/1847)
+The replay exercises CPU inference and scoring. The CUDA path uses the GPU weight calculator and dynamic program builder listed above.
 
 Anik Saha and Md. Shamsuzzoha Bayzid posed and implemented the design
 transfer. The-Anh Vu-Le and OpenAI Codex curated the record and

@@ -20,9 +20,9 @@ Both packages accept one Newick gene tree per line and use `-c species.tre` to s
 
 ## Reproduction and scope
 
-The accompanying [check](check_releases.py) runs the original binary releases in CPU mode. Pass it paths to the two unpacked launchers and a scratch directory. It enumerates tuples independently on small inputs with missing taxa, within-gene multifurcations and an unresolved candidate. The matching rooted triplet and unrooted quartet counts are respectively 43 and 32 for the binary candidate, and 41 and 27 for the unresolved candidate. On 1,000 identical synthetic binary trees with 500 tips, their scores are 20,708,500,000 triplets and 2,573,031,125,000 quartets. The latter counts both exceed signed 32-bit range and match exactly in normal mode and when the test forces the wide integer branch. Both archive SHA-256 digests were checked against the published checksums.
+The accompanying [check](check_releases.py) runs the original binary releases in CPU mode. Pass it paths to the two unpacked launchers and a scratch directory. It enumerates tuples independently on small inputs with missing taxa, within-gene multifurcations and an unresolved candidate. The matching rooted triplet and unrooted quartet counts are respectively 43 and 32 for the binary candidate, and 41 and 27 for the unresolved candidate. On 1,000 identical synthetic binary trees with 500 tips, their scores are 20,708,500,000 triplets and 2,573,031,125,000 quartets. Both counts exceed signed 32-bit range and fit signed 64-bit range. Normal mode and an explicitly selected Int128 mode produce the same exact counts. Both archive SHA-256 digests were checked against the published checksums.
 
-This reproduces the count at the cited input dimensions with synthetic trees. The two large test counts fit signed 64-bit, so the check exercises the wider path by explicitly selecting it. The older failing run and its immediate cause were outside this comparison. The result applies to the supported rooted and unrooted scoring modes of the released successors.
+The large fixture uses synthetic trees with the dimensions reported by Zaman and colleagues. The checks cover supported rooted and unrooted scoring modes in the listed releases.
 
 | Linux x86-64 archive | SHA-256 |
 |---|---|
