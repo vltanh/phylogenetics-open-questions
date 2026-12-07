@@ -1,0 +1,9 @@
+import StructuredConcordance.Solution
+
+#print axioms StructuredConcordance.migration_rate
+#print axioms StructuredConcordance.within_type_rate
+#print axioms StructuredConcordance.between_type_rate
+#print axioms StructuredConcordance.boundary_invariant
+#print axioms StructuredConcordance.forward_lumping
+#print axioms StructuredConcordance.monophyly_obstruction
+#print axioms StructuredConcordance.occupancy_count

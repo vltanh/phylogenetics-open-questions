@@ -12925,9 +12925,123 @@
    "text": "Extend concordance probability calculations under population structure (many demes per species, migration) to larger sample sizes or other forms of population structure.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "Sect. 5.6 (Extensions: Expanding the Model), p. 244",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "Finite demographic epochs use constant within-deme coalescence and backward migration rates with independent boundary assignments and eventual terminal absorption. The three-species collapsed topology and Takahata events and arbitrary rooted binary monophyletic concordance are computed. General nonmonophyletic collapsed topology probabilities for more species lie outside this calculation.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "The Probability of Topological Concordance of Gene Trees and Species Trees",
+       "url": "https://doi.org/10.1006/tpbi.2001.1568",
+       "authors": "Rosenberg",
+       "year": "2002",
+       "shows": "Defines the outcomes, computes the unstructured three-species probabilities, and requests structured extensions."
+      },
+      {
+       "title": "Consistency and inconsistency of consensus methods for inferring species trees from gene trees in the presence of ancestral population structure",
+       "url": "https://doi.org/10.1016/j.tpb.2016.02.002",
+       "authors": "DeGiorgio, Rosenberg",
+       "year": "2016",
+       "shows": "Gives a finite-deme ancestral population structure model and studies resulting consensus behavior."
+      },
+      {
+       "title": "The probability of reciprocal monophyly of gene lineages in three and four species",
+       "url": "https://doi.org/10.1016/j.tpb.2018.04.004",
+       "authors": "Rohan S. Mehta and Noah A. Rosenberg",
+       "year": "2019",
+       "shows": "Corrects unstructured three-species monophyletic concordance by allowing complete sister clades to merge before the third species coalesces completely."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/rosenberg2002.5-structured-concordance",
+     "lean": [
+      {
+       "name": "StructuredConcordance",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/rosenberg2002.5-structured-concordance/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The declarations state the single-lineage and pair intensity identities, equality of independent boundary assignment sums for equal source counts, preservation of the finite forward operator assuming compatible block rates, a clade laminarity obstruction, and the bounded weak-composition count. The manuscript supplies generator instantiation, complete pathwise acceptance, continuous-time propagation, the absorption formula, uniformization and the combined state bounds.",
+          "evidence": ["answers/packages/rosenberg2002.5-structured-concordance/docs/CLAIM_MAP.md", "answers/packages/rosenberg2002.5-structured-concordance/lean/StructuredConcordance/Defs.lean", "answers/packages/rosenberg2002.5-structured-concordance/lean/palomar/StructuredConcordance/Challenge.lean", "answers/packages/rosenberg2002.5-structured-concordance/lean/palomar/StructuredConcordance/formalization.yaml"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The extracted source archive with SHA-256 cbe94ee361827723238918b42ebde7474025e50920636c98ce787babe450a4a3 passes the Palomar v0.4 schema, the pinned Lake build, the target axiom audit, and the synthetic executable checks. Comparator accepts the Solution through Lean, NanoDa and verified Con-Ron. The Solution uses only propext, Quot.sound and Classical.choice.",
+          "evidence": ["answers/packages/rosenberg2002.5-structured-concordance/submission/palomar-source.zip.sha256", "answers/packages/rosenberg2002.5-structured-concordance/lean/lean-toolchain", "answers/packages/rosenberg2002.5-structured-concordance/lean/scripts/Audit.lean", "answers/packages/rosenberg2002.5-structured-concordance/lean/palomar/StructuredConcordance/formalization.yaml", "answers/packages/rosenberg2002.5-structured-concordance/lean/palomar/StructuredConcordance/comparator.json"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Finite-set cardinality gives the rate identities. Equal source counts yield bijections of each source fiber and hence a relabeling preserving both source demes and lineage types. Transporting assignments along it preserves destination counts and probability products. Reordering finite sums gives the forward projection. The clade obstruction excludes nesting and disjointness from the three membership witnesses. A slack coordinate bijects bounded occupancies with multisets of fixed cardinality, yielding the binomial count.",
+          "evidence": ["answers/packages/rosenberg2002.5-structured-concordance/lean/StructuredConcordance/Core.lean", "answers/packages/rosenberg2002.5-structured-concordance/lean/palomar/StructuredConcordance/Solution.lean", "answers/packages/rosenberg2002.5-structured-concordance/lean/scripts/Audit.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Exchangeability within each deme and type gives the aggregate single-lineage and unordered-pair rates. The independent assignment weights are constant under relabelings that preserve the source types and positions. The first cross-species merger settles the collapsed three-species topology. Laminarly compatible gene clades force complete species before a cross-species merge, and two complete active types can merge in the target exactly when they are siblings. Matrix exponentials and the transient inverse give the probabilities under eventual terminal absorption. The separate labeled-history check gives exact monophyletic probability 1/9 for the (1,1,2) star, with half its accepted mass merging AB first. For (2,2,2) and T3=T2=0.5 the reduced solver, labeled-history oracle, and direct evaluation of Mehta and Rosenberg Eq. (22) give 0.131847407700; Table 3 prints 0.131.",
+        "evidence": ["https://doi.org/10.1006/tpbi.2001.1568", "https://doi.org/10.1016/j.tpb.2018.04.004", "https://github.com/vltanh/phylogenetics-open-questions/pull/1093/commits/1ba378831957f7be7ce0b9a1c88767f126d0c46a", "answers/packages/rosenberg2002.5-structured-concordance/docs/paper.pdf", "answers/packages/rosenberg2002.5-structured-concordance/docs/SOURCES.md", "answers/packages/rosenberg2002.5-structured-concordance/checks/concordance.py", "answers/packages/rosenberg2002.5-structured-concordance/checks/verify.py", "answers/packages/rosenberg2002.5-structured-concordance/checks/check_monophyly.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The first interspecies merger identifies all collapsed topologies for three species. The Takahata event uses the same merger with the oldest species split as cutoff. The clade rule gives monophyletic concordance on a supplied rooted binary species tree. The finite migration model and terminal absorption conditions bound the scope. Long and Kubatko cover a one-sample migratory special case. Mehta and Rosenberg give the corrected unstructured multi-sample reference.",
+        "evidence": ["https://doi.org/10.1006/tpbi.2001.1568", "https://doi.org/10.1093/sysbio/syy020", "https://doi.org/10.1016/j.tpb.2018.04.004", "https://doi.org/10.1016/j.tpb.2016.02.002", "https://github.com/vltanh/phylogenetics-open-questions/pull/1093/commits/1ba378831957f7be7ce0b9a1c88767f126d0c46a", "answers/packages/rosenberg2002.5-structured-concordance/docs/paper.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "The corrected monophyletic concordance calculation supplies the no-migration three-species reference with multiple sampled lineages. The arbitrary-tree joint monophyly calculation allows all collapsed topologies and is also unstructured.",
