@@ -1,0 +1,10 @@
+module
+
+import QuartetTheta.Solution
+
+#print axioms QuartetThetaChallenge.quartet_two_terminal_replacement
+#print axioms QuartetThetaChallenge.quartet_diamond_replacement
+#print axioms QuartetThetaChallenge.anchor_profile_multiplicities
+#print axioms QuartetThetaChallenge.template_at_least_two
+#print axioms QuartetThetaChallenge.template_unique_insertion
+#print axioms QuartetThetaChallenge.variable_pair_constraint
