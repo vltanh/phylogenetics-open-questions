@@ -1,0 +1,11 @@
+import PolytopeCalibration.Solution
+
+#print axioms PolytopeCalibration.cornerWinner
+#print axioms PolytopeCalibration.posteriorInterval
+#print axioms PolytopeCalibration.evaluationCoverage
+#print axioms PolytopeCalibration.reportCoverage
+#print axioms PolytopeCalibration.affinityExclusion
+#print axioms PolytopeCalibration.falseFractionBound
+#print axioms PolytopeCalibration.abstentionBound
+#print axioms PolytopeCalibration.regenerativeLaw
+#print axioms PolytopeCalibration.regenerativeDecoders
