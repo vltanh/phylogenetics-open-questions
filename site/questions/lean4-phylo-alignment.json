@@ -141,7 +141,52 @@
    "text": "Design other SIMD-based homology search algorithms with the sensitivity of NCBI BLAST v.2 but significantly higher speed.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 1652"
+   "state": "solved",
+   "at": "Discussion, p. 1652",
+   "answer": "DIAMOND v2.0.7 ultra-sensitive uses SIMD protein database search and achieved mean AUC1 of 0.623 versus 0.622 for BLASTP v2.10.0 in a published SCOPe benchmark. The reported speedup is 82-fold, with BLASTP workstation time estimated from a query subsample.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Rognes asks for a SIMD protein homology search algorithm that reaches BLAST v2 sensitivity at a higher speed. The reported comparison of DIAMOND ultra-sensitive and BLASTP v2.10.0 gives a substantially faster search at comparable mean AUC1 on the SCOPe-annotated protein benchmark. The runtime ratio uses a BLASTP workstation baseline estimated from a random query subsample. The input and BLASTP version differ from Rognes’s 2001 test.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Sensitive protein alignments at tree-of-life scale using DIAMOND",
+       "url": "https://doi.org/10.1038/s41592-021-01101-x",
+       "authors": "Benjamin Buchfink, Klaus Reuter, Hajk-Georg Drost",
+       "year": "2021",
+       "shows": "The source workbook gives AUC1 values 0.622 for BLASTP v2.10.0 and 0.249, 0.543, 0.601, and 0.623 for DIAMOND v2.0.7 default, sensitive, very-sensitive and ultra-sensitive respectively. Figure 1b compares family coverage across mean false-positive rates. The ultra-sensitive mode took 49,469 seconds, compared with a BLASTP workstation estimate of 4,055,210 seconds. Methods describe an SSE Hamming filter, AVX2 ungapped extension and a vectorized SWIPE-derived banded gapped extension."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Figure 1a source data give mean AUC1 of 0.623 and 0.622 and the elapsed-time ratio 4,055,210 / 49,469 = 81.97477, using the estimated BLASTP denominator. The ROC worksheet compares average family coverage at varying errors per query. Methods specify that AUC1 averages domain coverage before the first different-fold hit, and identify the SSE filter, AVX2 ungapped extension and vectorized banded SWIPE extension. The published v2.0.7 Linux binary in ultra-sensitive mode returned the intended gapped alignment against seeded random amino-acid strings. That fixture checks execution of the mode. The full-workload numbers come from the published benchmark.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/91335d8c6f891a1c527c0471e73298d88f9f9bcb/answers/literature--paralign.5--diamond-simd-sensitivity.json", "https://doi.org/10.1038/s41592-021-01101-x", "https://media.springernature.com/full/springer-static/esm/art%3A10.1038%2Fs41592-021-01101-x/MediaObjects/41592_2021_1101_MOESM3_ESM.xlsx", "https://media.springernature.com/full/springer-static/esm/art%3A10.1038%2Fs41592-021-01101-x/MediaObjects/41592_2021_1101_MOESM1_ESM.pdf", "https://github.com/bbuchfink/diamond/releases/tag/v2.0.7"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Rognes's Discussion asks for a faster SIMD search with BLAST v2 sensitivity, following empirical protein-search experiments. DIAMOND uses SIMD in several stages and meets that objective on the later SCOPe protein benchmark. The comparison uses BLASTP v2.10.0 and a workload distinct from the ParAlign experiment. The reported speedup uses an estimated BLASTP workstation runtime.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/91335d8c6f891a1c527c0471e73298d88f9f9bcb/answers/literature--paralign.5--diamond-simd-sensitivity.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/91335d8c6f891a1c527c0471e73298d88f9f9bcb/relationships/paralign.5--literature--paralign.5--diamond-simd-sensitivity.json", "https://doi.org/10.1093/nar/29.7.1647", "https://doi.org/10.1038/s41592-021-01101-x", "https://media.springernature.com/full/springer-static/esm/art%3A10.1038%2Fs41592-021-01101-x/MediaObjects/41592_2021_1101_MOESM3_ESM.xlsx", "https://media.springernature.com/full/springer-static/esm/art%3A10.1038%2Fs41592-021-01101-x/MediaObjects/41592_2021_1101_MOESM1_ESM.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "paralign.6",
