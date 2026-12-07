@@ -1,0 +1,6 @@
+import CanonicalConflicts.Results
+
+#print axioms CanonicalConflictsDraft.canonical_kept_is_greatest
+#print axioms CanonicalConflictsDraft.proof_core_blocks_residual_subsets
+#print axioms CanonicalConflictsDraft.fixed_edge_core_exists
+#print axioms CanonicalConflictsDraft.conflict_branch_exact
