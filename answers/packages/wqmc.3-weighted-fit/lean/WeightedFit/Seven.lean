@@ -31,15 +31,18 @@ lemma catSevenSame_submul {l m : Seven} (h : catSevenSame l m) (r : ℝ) :
 
 lemma deleteD_submul (l m : Seven) (r : ℝ) (i : Fin 9) :
     deleteD (fun j => m j-r*l j) i = deleteD m i-r*deleteD l i := by
-  fin_cases i <;> simp [deleteD] <;> ring
+  fin_cases i <;> simp [deleteD]
+  ring
 
 lemma deleteA_submul (l m : Seven) (r : ℝ) (i : Fin 9) :
     deleteA (fun j => m j-r*l j) i = deleteA m i-r*deleteA l i := by
-  fin_cases i <;> simp [deleteA] <;> ring
+  fin_cases i <;> simp [deleteA]
+  ring
 
 lemma deleteG_submul (l m : Seven) (r : ℝ) (i : Fin 9) :
     deleteG (fun j => m j-r*l j) i = deleteG m i-r*deleteG l i := by
-  fin_cases i <;> simp [deleteG] <;> ring
+  fin_cases i <;> simp [deleteG]
+  ring
 
 /-- Exact inversion of the suppressed edges after deleting leaf D.
     The difference vector is arbitrary signed: no positivity is assumed for it. -/
