@@ -1,0 +1,5 @@
+import OccurrenceSketch.Main
+
+#print axioms OccurrenceSketch.occurrence_distance
+#print axioms OccurrenceSketch.network_multiset_distance
+#print axioms OccurrenceSketch.simultaneous_failure_count
