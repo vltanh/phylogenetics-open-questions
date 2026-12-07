@@ -1,6 +1,6 @@
 # Exact error of a generation-calibrated Kingman genealogy
 
-For each fixed sample in a homogeneous haploid Cannings population, the pair-scaled genealogy converges to Kingman’s coalescent precisely when the probability that three specified lineages merge in one generation is negligible relative to the pair-merger probability. [Original question, p. 236](https://doi.org/10.1016/0304-4149(82)90011-4), [Möhle’s criterion](https://doi.org/10.1239/aap/1013540343)
+In a homogeneous haploid Cannings population, convergence to Kingman’s coalescent on the pair-merger time scale holds for every fixed sample size precisely when the probability that three specified lineages merge in one generation is negligible relative to the pair-merger probability. [Original question, p. 236](https://doi.org/10.1016/0304-4149(82)90011-4), [Möhle’s criterion](https://doi.org/10.1239/aap/1013540343)
 
 For a haploid Wright–Fisher population of size $N$ and a sample of size $2\le n\le N$, the total variation distance to the pair-calibrated Kingman law equals the probability of a multiple or simultaneous merger anywhere in the ranked genealogy. The record contains the full merger path and stage durations. Each Kingman holding duration is rounded upward separately. The comparator attains the minimum distance among the stated binary comparators with geometric stage durations. The [manuscript](docs/paper.pdf) gives the corresponding criterion for general exchangeable stage laws, the Hellinger affinity, finite truncation bounds and the growing-sample limit.
 
