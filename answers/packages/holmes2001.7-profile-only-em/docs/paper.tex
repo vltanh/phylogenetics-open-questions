@@ -1,0 +1,128 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\title{Learning only equilibrium profiles in unaligned TKF91 models}
+\author{Formal Phylogenetics project\\Research draft}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a frequency-only expectation maximization algorithm for stationary TKF91 evolution with F81 residue replacement at fixed redraw clock rates. It applies to raw leaf words, including a model with hidden classes on persistent scaffold sites and true TKF91 insertions between them. Only the equilibrium draws that have observable descendants enter the sufficient statistic. A polynomial leaf likelihood gives the exact E-step, and positive pseudocounts give a closed-form MAP update. For a one-site model, known class-specific spacer length laws make the hidden profiles identifiable and give an explicit finite-sample error bound.
+\end{abstract}
+
+\section{Model and scope}
+
+Holmes and Bruno suggest restricting training on sparse data to the equilibrium residue distribution, with Bruno's 1996 method as an example \cite[p.~818]{hb}. Bruno uses a redraw-count EM on aligned columns, accounting for shared residues on a supplied tree \cite[pp.~1369--1371]{bruno}. Crooks and Brenner relate redraw dynamics to local amino acid backgrounds and prior mixtures \cite{cb}. Holmes gives EM for TKF91 indel rates and rate-matrix substitution statistics \cite[\S\S3.2--3.3]{holmes}. Large and Holmes train models with multiple F81 profiles using nested pair transducers. Their training objectives are scores for supplied pair alignments \cite[\S\S4.1--4.2]{large}. We retain Bruno's constrained substitution family and work with the joint likelihood of raw unaligned leaf words on a given tree.
+
+Let \(\mathcal A\) be a finite alphabet of size \(d\), and let \(c\in\{1,\ldots,r\}\) name a residue class. Only the positive probability vectors \(\pi_c\) on \(\mathcal A\) are fitted. Branch times, indel parameters, class probabilities and substitution clock rates \(\nu_c\) are fixed. In class \(c\), the finite-time F81 rule for a surviving residue over time \(t\) is
+\begin{equation}\label{eq:f81}
+ P_{c,t}(a,b)=e^{-\nu_c t}1_{\{a=b\}}+(1-e^{-\nu_c t})\pi_c(b).
+\end{equation}
+Every root or newly inserted residue is initially drawn from its class equilibrium \(\pi_c\). A residue retains its class along its homology lineage. This fixes the redraw clock \(\nu_c\), an event-rate unit. The mean rate of actual letter changes under equilibrium can vary with \(\pi_c\).
+
+The first architecture is homogeneous stationary TKF91 on a fixed rooted binary tree, with \(r=1\) and \(0<\lambda<\mu\). The second uses a persistent match/delete scaffold with a fixed or geometric number of sites, and a fixed Markov class law for the scaffold. It has a leading spacer and one spacer after every scaffold site, read even if the site is hidden. Each spacer follows stationary TKF91 with fixed parameters. Its frequency vector may be fixed or tied to the class of the preceding scaffold site. The leading spacer has supplied parameters. Both match and delete signals are independent of the residue processes given the site class, with supplied bit generators. Here a site starts in the incoming track, emits its residue if in the match track, and flips or retains the track according to its signal. The initial track is match. These choices give the finite-state tree-HMM extension described in the companion draft \cite{scaffold}. Both architectures emit only unsegmented leaf words. In each, indel, signal and class weights are independent of the frequency vectors. The complete leaf-emission states use stationary F81 residue trees conditional on their visible homology.
+
+\section{Counting observable equilibrium draws}
+
+Decompose each transition in \eqref{eq:f81} into a copy with fixed probability \(e^{-\nu_c t}\) and an independent redraw with the complementary probability. Conditional on an indel, class and signal history, each homology component of residues has a birth at the root or at an insertion. One can start a newly born homology at its first node after insertion. Stationarity makes its letter a draw from \(\pi_c\) independently of the prior substitutions and birth time. For a scaffold component the start is its root residue. Obtain a forest of equilibrium draws by cutting all redraw edges of these residue trees. Every component has one independently chosen letter. If its observed letters disagree its weight is zero. A component without observed letters integrates to one. Each remaining component requires precisely one draw from the appropriate \(\pi_c\), even if its letter appears at several leaves.
+
+\begin{theorem}[Visible-draw polynomial]\label{thm:poly}
+For either architecture, let \(W\) be the raw leaf words and \(m\) their total number of observed letters. The observation likelihood \(L(\pi)\) has a polynomial extension
+\begin{equation}\label{eq:poly}
+ L(\pi)=\sum_{\mathbf n:\ |\mathbf n|\le m} a_{\mathbf n}
+         \prod_{c,a} \pi_c(a)^{n_{ca}},\qquad a_{\mathbf n}\ge0,
+\end{equation}
+where \(n_{ca}\) counts visible components of class \(c\) and required letter \(a\). Counts for supplied profiles may be left out of \(\mathbf n\). The coefficients are independent of the fitted profiles. If \(L(\pi)>0\), then
+\begin{equation}\label{eq:counts}
+ \E_\pi[n_{ca}\mid W]
+  =\frac{\pi_c(a)\partial_{ca} L(\pi)}{L(\pi)} .
+\end{equation}
+The derivatives use the extension \eqref{eq:poly} after integrating out invisible draws.
+\end{theorem}
+
+\begin{proof}
+An indel, class and signal history fixes the homology forest and all its copy probabilities. Conditional on copy or redraw outcomes, the observed-draw factors are exactly those in \eqref{eq:poly}; all draw origins at the root or an insertion are already included. Each visible component contains an observed letter, so at most \(m\) of them occur. Weighting by the history probabilities and collecting equal exponent vectors gives the coefficients. There are finitely many exponent vectors. Since all terms are nonnegative, evaluating at one strictly positive frequency vector and using \(L\le1\) also bounds each coefficient. This argument accommodates infinitely many histories with entirely unobserved ancestral residues. The derivative of a monomial, multiplied by its coordinate, multiplies its weight by the corresponding count. Division by \(L(\pi)\) gives the conditional expectation.
+\end{proof}
+
+For an explicit polynomial site computation, use messages \(U_v,V_v(a)\) at a vertex \(v\). \(U_v\) counts outcomes with no observation carrying the current mark. \(V_v(a)\) counts outcomes with some observation carrying the current mark, conditional on that mark being \(a\). Both integrate any other marks. At an observed leaf \(U_v=0\) and \(V_v(a)=1_{\{a=y_v\}}\). At a leaf without evidence take \(U_v=1\) and \(V_v(a)=0\). If \(u\) is a child with copy probability \(s_u\), the contributions that do and do not carry the parent mark to an observation are
+\[
+ B_u(a)=s_uV_u(a),\qquad
+ A_u=U_u+(1-s_u)\sum_a \pi_c(a)V_u(a).
+\]
+A copy into an invisible child contributes \(s_uU_u\). A redraw into that child contributes \((1-s_u)U_u\), since the unused draw integrates to one. For a binary vertex with children \(1,2\), the update is
+\begin{equation}\label{eq:tree}
+ U_v=A_1A_2,\qquad V_v(a)=A_1B_2(a)+B_1(a)A_2+B_1(a)B_2(a).
+\end{equation}
+For a unary vertex use \(U_v=A_1\) and \(V_v(a)=B_1(a)\). At the root of this residue tree the total is \(U_v+\sum_a\pi_c(a)V_v(a)\). Evaluating the reduced polynomial at supplied profiles by this pruning takes \(O(d)\) arithmetic operations per tree edge. The normalization of the profiles was used to integrate invisible draws. Differentiating an expression that still contains factors \(\sum_a\pi_c(a)\) would instead count those invisible draws.
+
+For TKF91, use the finite leaf-emitting HMM with a separate state for each needed pattern of homology and survival \cite[Eqs.~(15)--(22)]{hein}. The scaffold model alternates between the fixed signal/residue factors and these spacer HMMs. Indel and class weights are supplied. Every emission tree uses \eqref{eq:tree}. A silent step emits no observed letters, so all its marks integrate to one and its weight is independent of \(\pi\). The reachable silent-state matrix \(Q\) is transient because the generating machine terminates almost surely. Its inverse \((I-Q)^{-1}\) can be reused for all profile iterates.
+
+To evaluate \eqref{eq:counts}, carry a value and its vector of derivatives through pruning and the leaf-prefix recurrence. For weights and derivative vectors \((w,u),(v,z)\) the product is \((wv,wz+vu)\), as in the expectation semiring \cite[\S2]{eisner}. The same silent linear solve applies to both values and derivatives. For fixed architecture, alphabet, and leaf count the evaluation takes \(O(\prod_i(L_i+1))\) arithmetic operations on the leaf lattice. There are \(rd\) derivative coordinates per weight in this direct implementation. The calculation integrates alignments and their root and insertion marks before the update.
+
+\section{The frequency-only update}
+
+For independent training families let \(L_f(\pi)\) be their raw likelihoods and let \(N_{ca}\) be the sum of their posterior visible-draw counts at the current \(\pi\). Choose strictly positive pseudocounts \(\beta_{ca}\), for example a background frequency vector multiplied by a chosen strength. The Dirichlet prior for class \(c\) has parameters \(1+\beta_{ca}\). The penalized objective is
+\[
+ J(\pi)=\sum_f \log L_f(\pi)+\sum_{c,a}\beta_{ca}\log\pi_c(a).
+\]
+
+\begin{theorem}[Exact penalized EM]\label{thm:em}
+If all training families have positive likelihood under the current positive profiles, the update
+\begin{equation}\label{eq:update}
+ \pi_c^{+}(a)=\frac{N_{ca}+\beta_{ca}}{\sum_b(N_{cb}+\beta_{cb})}
+\end{equation}
+uniquely maximizes the penalized complete-data surrogate on the product of simplices. It preserves positive profiles and gives \(J(\pi^+)\ge J(\pi)\). The inequality is strict unless all profiles are unchanged.
+\end{theorem}
+
+\begin{proof}
+For each family, normalize the summands of \eqref{eq:poly} at the current \(\pi\) to posterior weights. Jensen's inequality on the likelihood ratio bounds \(\log L_f(\pi')-\log L_f(\pi)\) below by \(\sum_{c,a}\E_\pi[n_{ca}\mid W_f]\log(\pi'_c(a)/\pi_c(a))\). Add the fixed prior penalty. The resulting increase is bounded below by the change in a sum of logarithms with coefficients \(N_{ca}+\beta_{ca}>0\). Its unique maximizing vector in each simplex is given by \eqref{eq:update}, either by Lagrange multipliers or the strict entropy inequality. If this vector differs from the starting vector the surrogate strictly improves. All likelihoods stay positive because the same monomials remain available at positive profiles.
+\end{proof}
+
+This update depends on families through the histories supported by their observed words. A class with no visible expected counts returns to its pseudocount background. The monotonicity concerns the stated penalized likelihood and permits multiple optima.
+
+\section{Identification with hidden class and visible length}
+
+Consider the one-site specialization of the scaffold model. Draw the class \(c\) with known weight \(w_c>0\), once for each independent family. The site is always read because the initial track is match and the scaffold has only one site. Let the leading spacer have a supplied stationary geometric length ratio \(q_0\in(0,1)\) and supplied letter law. The trailing spacer of class \(c\) has a supplied ratio \(q_c\in(0,1)\), and its word and the scaffold residue share the frequency vector \(\pi_c\). Assume the \(q_c\) are pairwise distinct and all rate ratios and class weights are known. Use the raw word on one prespecified leaf per family.
+
+Write \(L\) for the observed length and \(A_{\rm last}\) for the last letter. Conditional on the class and on spacer lengths, that letter belongs either to the trailing spacer or to the scaffold. In both cases it has distribution \(\pi_c\). Since there is always one scaffold residue, define for \(s=0,\ldots,r-1\)
+\begin{equation}\label{eq:ident}
+ u_{s,a}=\Pp(L=1+s,A_{\rm last}=a)
+       =\sum_c D_{sc}\pi_c(a),\qquad
+ D_{sc}=w_c(1-q_0)(1-q_c)\sum_{j=0}^{s}q_0^{s-j}q_c^j.
+\end{equation}
+
+\begin{theorem}[Identifiable profiles and a finite-sample bound]\label{thm:ident}
+Under these assumptions \(D\) is invertible, so the raw-word law identifies every named profile. From \(F\ge1\) independent families, let \(\widehat u_a\) be the empirical vector of the \(r\) events in \eqref{eq:ident}, and take \(\widehat\pi^{\,\rm lin}_a=D^{-1}\widehat u_a\). This is unbiased before projection. If each row is projected to any closest probability vector in the maximum norm, producing \(\widehat\pi\), then for \(0<\delta<1\) the following holds with probability at least \(1-\delta\):
+\[
+ \max_{c,a}|\widehat\pi_c(a)-\pi_c(a)|
+ \le 2\|D^{-1}\|_\infty\sqrt{\frac{\log(2rd/\delta)}{2F}},
+\]
+where \(\|D^{-1}\|_\infty\) is its maximum absolute row sum.
+\end{theorem}
+
+\begin{proof}
+Conditional lengths of the two spacers are independent geometrics. Summing over how many of the \(s\) spacer letters occur in the trailing spacer gives \eqref{eq:ident}. The leading geometric convolution is a lower triangular matrix with diagonal one after excluding its fixed prefactor. The remaining matrix has entries \(q_c^s\), the Vandermonde matrix, with column multipliers \(w_c(1-q_0)(1-q_c)>0\). Distinct \(q_c\) give invertibility and the claimed identification. Empirical event frequencies are unbiased. Apply the two tails of Hoeffding's bound \cite[Theorem 2]{hoe} to each of the \(rd\) event frequencies and take a union bound. Multiplication by \(D^{-1}\) gives the row-sum factor. The true row is a feasible simplex point, so any closest row is within the same error of the linear row. The triangle inequality doubles the bound.
+\end{proof}
+
+This example uses a known distinct length signature to anchor the class names. A poorly conditioned \(D\) makes the displayed guarantee weak. Identification for arbitrary hidden class chains with unknown rates and selection of pseudocount strengths are separate problems. The finite-sample bound uses independent families, with no independence assumption across leaves of the same family.
+
+\section*{Credits}
+Bruno supplied aligned-column redraw-count EM. Thorne, Kishino and Felsenstein supplied the stationary link process. Hein, Jensen and Pedersen supplied the raw leaf likelihood recurrences.
+
+\begin{thebibliography}{12}
+\bibitem{hb} I. Holmes and W. J. Bruno. Evolutionary HMMs: a Bayesian approach to multiple alignment. Bioinformatics 17 (2001), 803--820. \url{https://doi.org/10.1093/bioinformatics/17.9.803}
+\bibitem{bruno} W. J. Bruno. Modeling residue usage in aligned protein sequences via maximum likelihood. Mol. Biol. Evol. 13 (1996), 1368--1374. \url{https://doi.org/10.1093/oxfordjournals.molbev.a025583}
+\bibitem{cb} G. E. Crooks and S. E. Brenner. An alternative model of amino acid replacement. Bioinformatics 21 (2005), 975--980. \url{https://doi.org/10.1093/bioinformatics/bti109}
+\bibitem{holmes} I. Holmes. Using evolutionary Expectation Maximization to estimate indel rates. Bioinformatics 21 (2005), 2294--2300. \url{https://doi.org/10.1093/bioinformatics/bti177}
+\bibitem{large} A. Large and I. Holmes. Nested birth-death processes are competitive with neural networks as time-dependent models of protein evolution. Proceedings of ICML, PMLR 306 (2026), 62677--62705. \url{https://proceedings.mlr.press/v306/large26a.html}
+\bibitem{scaffold} Formal Phylogenetics project. TKF91 insertion processes between sites of a tree HMM. Research draft. \url{https://github.com/vltanh/phylogenetics-open-questions/commit/44a88a99f28320c362473e5a0eb3613c144aaa5c}
+\bibitem{hein} J. Hein, J. L. Jensen and C. N. S. Pedersen. Recursions for statistical multiple alignment. Proc. Natl. Acad. Sci. USA 100 (2003), 14960--14965. \url{https://doi.org/10.1073/pnas.2036252100}
+\bibitem{eisner} J. Eisner. Parameter estimation for probabilistic finite-state transducers. Proceedings of ACL (2002), 1--8. \url{https://aclanthology.org/P02-1001/}
+\bibitem{hoe} W. Hoeffding. Probability inequalities for sums of bounded random variables. J. Am. Stat. Assoc. 58 (1963), 13--30. \url{https://doi.org/10.1080/01621459.1963.10500830}
+\end{thebibliography}
+\end{document}
