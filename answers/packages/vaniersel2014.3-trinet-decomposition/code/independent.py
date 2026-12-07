@@ -138,6 +138,12 @@ def main():
             graph = attach_unary(graph, edge, 3)
             graph = attach_unary(graph, (edge[0], entry), 2)
             check_graph(graph)
+    cherry = Network(0, {(0, 1), (0, 2), (1, 3), (1, 4)}, {'x': 3, 'y': 4, 'z': 2})
+    with_unary = attach_unary(cherry, (0, 1), 2)
+    _, _, internal, _ = independent_blocks(restrict(with_unary, ('x', 'y')))
+    assert not internal
+    _, _, internal, _ = independent_blocks(restrict(with_unary, ('x', 'z')))
+    assert len(internal) == 1
     odd, even = parity_network(1), parity_network(0)
     for graph in (odd, even):
         check_graph(graph)
