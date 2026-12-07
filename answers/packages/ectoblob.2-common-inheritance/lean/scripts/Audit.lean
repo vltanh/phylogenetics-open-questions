@@ -1,0 +1,6 @@
+import InheritanceQuartets.Solution
+
+#print axioms InheritanceQuartetsChallenge.correlated_discordant_equality
+#print axioms InheritanceQuartetsChallenge.common_inheritance_strict_order
+#print axioms InheritanceQuartetsChallenge.sign_free_entry_is_unique
+#print axioms InheritanceQuartetsChallenge.explicit_anomalous_cut
