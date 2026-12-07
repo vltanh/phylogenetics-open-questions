@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 /-! Independent statement file. Intentional proof holes occur only here. -/
 noncomputable section
