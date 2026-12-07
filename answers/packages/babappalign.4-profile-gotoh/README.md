@@ -15,4 +15,4 @@ print(result.score, result.path)
 
 Run `python -B checks/verify.py` for the exact synthetic checks. The Lean project proves singleton scaling, affine table optimality and reachability, the score-equality certificate and the projected gap witness. [Lean and archive replay](SUBMISSION.md)
 
-The-Anh Vu-Le directed the research, with help from OpenAI Codex.
+The-Anh Vu-Le directed the research.
