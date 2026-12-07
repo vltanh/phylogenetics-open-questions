@@ -1,4 +1,8 @@
-import PointwiseML.Defs
+module
+
+public import PointwiseML.Defs
+
+@[expose] public section
 
 namespace PointwiseML
 
@@ -9,7 +13,7 @@ theorem agreement_polynomial (a b c d e : ℝ) :
     agreement a b c d e = agreementPolynomial a b c d e := by
   simp [agreement, jcTransition, Fin.sum_univ_succ, agreementPolynomial,
     quadraticCoefficient, cubicCoefficient, quarticCoefficient]
-  <;> ring
+  ring
 
 theorem agreement_positive {a b c d e : ℝ}
     (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) (he : 0 < e) :
@@ -22,6 +26,7 @@ theorem agreement_le_one {a b c d e : ℝ}
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hd : 0 ≤ d) (he : 0 ≤ e)
     (ha1 : a ≤ 1) (hb1 : b ≤ 1) (hc1 : c ≤ 1) (hd1 : d ≤ 1) (he1 : e ≤ 1) :
     agreement a b c d e ≤ 1 := by
+  have : 0 ≤ e := he
   rw [agreement_polynomial]
   unfold agreementPolynomial quadraticCoefficient cubicCoefficient quarticCoefficient
   calc
@@ -40,7 +45,7 @@ lemma transition_nonnegative {a : ℝ} (ha : 0 ≤ a) (ha1 : a ≤ 1) (x y : DNA
 
 lemma fidelity_le_diagonal {a : ℝ} (ha1 : a ≤ 1) :
     a ≤ jcTransition a 0 0 := by
-  simp only [jcTransition, if_pos rfl]
+  simp [jcTransition]
   linarith
 
 /-- The all-retained-edge term lower bounds agreement. -/
@@ -60,6 +65,11 @@ theorem agreement_retention_bound {a b c d e : ℝ}
   have hdc := fidelity_le_diagonal hc1
   have hdd := fidelity_le_diagonal hd1
   have hde := fidelity_le_diagonal he1
+  have : 0 ≤ jcTransition a 0 0 := ha.trans hda
+  have : 0 ≤ jcTransition b 0 0 := hb.trans hdb
+  have : 0 ≤ jcTransition c 0 0 := hc.trans hdc
+  have : 0 ≤ jcTransition d 0 0 := hd.trans hdd
+  have : 0 ≤ jcTransition e 0 0 := he.trans hde
   calc
     a * b * e * c * d ≤
       jcTransition a 0 0 * jcTransition b 0 0 * jcTransition e 0 0 *
