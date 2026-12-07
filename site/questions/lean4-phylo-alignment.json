@@ -5693,9 +5693,109 @@
    "text": "Relax the alignment model so that each aligned pair has its own scoring matrix, reflecting different degrees of conservation at different sites, at the cost of one more order of computational complexity.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "Section 5 (Discussion), pp. 36–37",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "The normalized conditional model adds pair-specific matrices and local labels to Zhu’s Bayesian block prior, keeps the finite global index, and yields exact posterior masses under the stated positive-support conditions. The supplied coordinate covariates and emission tables determine the local models. Calibration and parameter identification from one pair remain outside the result.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Bayesian adaptive sequence alignment algorithms",
+       "url": "https://doi.org/10.1093/bioinformatics/14.1.25",
+       "authors": "Zhu, Liu, Lawrence",
+       "year": "1998",
+       "shows": "Defines the shared matrix index, associated background probabilities, uniform matching prior within block count and the three-move recurrence. Proposes a separate score matrix per matched pair."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/zhu1998.3-local-pair-matrix-priors",
+     "lean": [
+      {
+       "name": "LocalPairMatrices",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/zhu1998.3-local-pair-matrix-priors/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Lean covers conditional emission normalization, the background-times-odds identity, normalization using the grid’s block counts, the backward terminal weight as a path sum, independent-label collapse of total and local match weights, and the equal-input identity formula. The local weight identity uses cross multiplication and applies before posterior division. The graph-to-matching bijection, general forward and through-match enumeration, global mixing and table complexity are manuscript arguments.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/b9799ae5a878a73a3c6a796a36c5b19867b6b45e/answers/packages/zhu1998.3-local-pair-matrix-priors/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/b9799ae5a878a73a3c6a796a36c5b19867b6b45e/answers/packages/zhu1998.3-local-pair-matrix-priors/lean/LocalPairMatrices/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/b9799ae5a878a73a3c6a796a36c5b19867b6b45e/answers/packages/zhu1998.3-local-pair-matrix-priors/lean/palomar/LocalPairMatrices/Challenge.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The exact standalone archive builds with pinned Lean 4.37.0-rc1 and Mathlib 31ce06eaadf4a200c0e1407c5f10953cf606b8f8. Comparator accepted the registered declarations in the default Lean kernel, NanoDa and verified Con-Ron. The solution uses only the permitted axioms. The metadata schema, archive checksum and exact executable checks pass.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/b9799ae5a878a73a3c6a796a36c5b19867b6b45e/answers/packages/zhu1998.3-local-pair-matrix-priors/submission/archive.sha256", "https://github.com/vltanh/phylogenetics-open-questions/blob/b9799ae5a878a73a3c6a796a36c5b19867b6b45e/answers/packages/zhu1998.3-local-pair-matrix-priors/lean/palomar/LocalPairMatrices/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/b9799ae5a878a73a3c6a796a36c5b19867b6b45e/answers/packages/zhu1998.3-local-pair-matrix-priors/lean/palomar/LocalPairMatrices/Solution.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Nodup coordinate projections split symbol assignments into matched pairs and unmatched positions. The resulting independent sums give normalization and the factorization into background and odds. The block factors cancel the computed counts under the prior support condition. The backward proof unfolds path extensions and their last-state weight. For independent labels a single row sum applies to every previous label, so label-summed forward and backward weights agree with their collapsed versions. Splitting the last match’s fixed-label factor gives the local cross-multiplied identity.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/b9799ae5a878a73a3c6a796a36c5b19867b6b45e/answers/packages/zhu1998.3-local-pair-matrix-priors/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/b9799ae5a878a73a3c6a796a36c5b19867b6b45e/answers/packages/zhu1998.3-local-pair-matrix-priors/lean/LocalPairMatrices/Results.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/b9799ae5a878a73a3c6a796a36c5b19867b6b45e/answers/packages/zhu1998.3-local-pair-matrix-priors/lean/palomar/LocalPairMatrices/Solution.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Unique ordered unmatched runs give a canonical path for each monotone matching. The count changes exactly on the first move of each diagonal run. Every symbol is emitted once under a fixed matching and label vector, and conditioning on positive background allows a product of local odds. Forward and backward sums factor along a single visit to any match state. Independent label summation factors into cellwise mixtures. Posterior division requires positive predictive evidence, and the conditional label formula also requires positive joint match and global-model mass. An independent finite calculation tests both support requirements and retention of a label across two gap steps.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/14.1.25", "https://github.com/vltanh/phylogenetics-open-questions/blob/b9799ae5a878a73a3c6a796a36c5b19867b6b45e/answers/packages/zhu1998.3-local-pair-matrix-priors/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/b9799ae5a878a73a3c6a796a36c5b19867b6b45e/answers/packages/zhu1998.3-local-pair-matrix-priors/checks/local_pair_priors.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/b9799ae5a878a73a3c6a796a36c5b19867b6b45e/answers/packages/zhu1998.3-local-pair-matrix-priors/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/b9799ae5a878a73a3c6a796a36c5b19867b6b45e/answers/packages/zhu1998.3-local-pair-matrix-priors/checks/review.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The source proposes pair-specific score matrices and preserves the alignment prior conditional on block count. This draft supplies normalized joint matched emissions and both-coordinate label probabilities with the original finite global-index mixture and block prior. Equal-input matrices give variable conservation probabilities. The query-profile follow-up retains that prior with one-coordinate profile odds, while the regional HMM and SSALN supply different placement mechanisms.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/14.1.25", "https://cdn.aaai.org/ISMB/1999/ISMB99-034.pdf", "https://link.springer.com/article/10.1007/s00239-010-9409-0", "https://www.cs.cornell.edu/ron/references/2005/structural_alignment.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/b9799ae5a878a73a3c6a796a36c5b19867b6b45e/answers/packages/zhu1998.3-local-pair-matrix-priors/docs/paper.tex"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "The published follow-up obtains site-specific match odds under the block prior for profile-to-sequence alignment. The matrix information is indexed by the query column. Zhu’s question also asks for matrix variation across pairs of two raw sequence coordinates.",

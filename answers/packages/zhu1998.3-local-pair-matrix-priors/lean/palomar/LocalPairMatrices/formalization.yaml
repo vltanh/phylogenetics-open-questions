@@ -1,0 +1,92 @@
+version: v0.4
+project:
+  name: Coordinate-specific substitution matrices in Zhu's block-prior aligner
+  description: A finite Bayesian extension of the Zhu block prior with coordinate-specific
+    local substitution regimes. Markov labels use augmented states and independent
+    labels collapse exactly to local odds.
+  authors:
+  - Formal Phylogenetics project
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.QM
+  - stat.CO
+  msc2020:
+  - 92D20
+  - 62F15
+  - 68W40
+sources:
+- title: Coordinate-specific substitution matrices in Zhu's block-prior aligner
+  type: original-proof
+  location: docs/paper.pdf, Sections 2–4
+  relationship: other
+  note: Sections 2–4 define the normalized model, inference, and collapse.
+- title: Bayesian adaptive sequence alignment algorithms
+  authors:
+  - Jun Zhu
+  - Jun S. Liu
+  - Charles E. Lawrence
+  id: doi:10.1093/bioinformatics/14.1.25
+  type: article
+  location: Bioinformatics 14(1), §§2, 3.1–3.2, 4.2.2 and 5
+  relationship: background
+  note: Original block prior, shared matrix label, recurrence and per-pair matrix
+    proposal.
+related_formalizations: []
+status:
+  scope: Matched and unmatched emission normalization, the background-times-odds identity,
+    block-prior normalization, exact backward enumeration, independent-label collapse
+    of total and local match weights, and equal-input identity probability.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    tool_setup: Pinned Lean, Mathlib, exact arithmetic and Comparator.
+fidelity:
+  divergences: The canonical path bijection, the forward total equality for arbitrary
+    Markov labels, the general forward–backward match identity, global-index mixing,
+    and the table complexity analysis are manuscript results.
+review:
+  status: agent-reviewed
+  notes: The registered rational weighted path and emission statements have kernel-checked
+    proofs and a standalone Comparator challenge.
+alignment:
+  namespace: LocalPairMatricesChallenge
+  statements:
+  - source: Section 2, normalized conditional emissions
+    lean: LocalPairMatricesChallenge.likelihood_normalized
+    module: LocalPairMatrices.Solution
+    status: verified
+  - source: Section 2, joint background and local odds
+    lean: LocalPairMatricesChallenge.likelihood_eq_background_mul_odds
+    module: LocalPairMatrices.Solution
+    status: verified
+  - source: Section 3, normalization of the count-weighted terminal sum
+    lean: LocalPairMatricesChallenge.block_prior_is_normalized
+    module: LocalPairMatrices.Solution
+    status: verified
+  - source: Theorem 2, integrated total for independent labels
+    lean: LocalPairMatricesChallenge.independent_total_collapse
+    module: LocalPairMatrices.Solution
+    status: verified
+  - source: Theorem 2, independent-label match weights before division
+    lean: LocalPairMatricesChallenge.local_label_collapse
+    module: LocalPairMatrices.Solution
+    status: verified
+  - source: Section 2, equal-input identity probability
+    lean: LocalPairMatricesChallenge.equal_input_identity
+    module: LocalPairMatrices.Solution
+    status: verified
+  - source: Theorem 1, equality of backward start weight and enumerated terminal mass
+    lean: LocalPairMatricesChallenge.backward_total
+    module: LocalPairMatrices.Solution
+    status: verified
+repository:
+  role: substantive-development
