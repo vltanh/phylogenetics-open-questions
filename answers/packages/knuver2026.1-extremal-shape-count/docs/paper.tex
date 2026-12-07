@@ -1,0 +1,301 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\CT}{\operatorname{CT}}
+\newcommand{\pop}{\operatorname{pop}}
+\newcommand{\NN}{\mathbb N}
+
+\title{Direct counts for Colless--Sackin extremal tree shapes}
+\author{The-Anh Vu-Le}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Kn\"uver and Fischer ask for a nonrecursive expression for the number
+of rooted binary tree shapes minimizing Colless minus Sackin. We give a
+finite constant-term product and an equivalent multinomial sum. The
+factors use only binary digit sums and the target leaf count. We also
+show that, for each fixed positive \(t\), the counts at \(2^k+t\) and
+\(2^k-t\) are eventually polynomials in \(k\) of respective degrees
+\(2t-1\) and \(t-1\). We give explicit starting exponents and a method
+for obtaining these polynomials from seed counts with \(O(t)\) leaves.
+\end{abstract}
+
+\section{The score and its optimal root splits}
+
+We use unordered, unlabelled rooted binary tree shapes. At an internal
+vertex with child subtrees of sizes \(a\ge b\), the contributions to the
+Colless and Sackin indices are \(a-b\) and \(a+b\), respectively. Thus
+\(\Delta_{CS}=C-S=-2N_b\), where \(N_b\) sums the smaller child size at
+each internal vertex. Let \(a(n)\) count the shapes maximizing \(N_b\)
+among shapes with \(n\) leaves. It also counts the \(\Delta_{CS}\)
+minimizers and the \(\Delta_{SC}\) maximizers. Kn\"uver and Fischer
+\cite[Lemma 1, Corollary 2 and Section 4]{knuver} give an exact
+recurrence and ask for a direct formula for \(a(n)\).
+
+For integers \(s\ge 0\), put
+\[
+ B(s)=\sum_{j=0}^{s-1}\pop(j),
+\]
+where \(\pop(j)\) counts the ones in the binary expansion of \(j\) and
+\(B(0)=0\). The explicit evaluation uses the lengths of runs of ones:
+\[
+ B(s)=\sum_{0\le i\le\lfloor\log_2 s\rfloor}
+ \left(2^i\left\lfloor\frac{s}{2^{i+1}}\right\rfloor
+       +\max(0,(s\bmod 2^{i+1})-2^i)\right)\qquad(s\ge1).
+\]
+This is the maximum \(N_b\) by the echelon-tree result of Kn\"uver and
+Fischer~\cite[Proposition 4 and Remark 3]{knuver}. In detail, a full
+binary tree with \(2^k\) leaves has \(k2^{k-1}\) smaller-child sum when
+fully balanced, which equals \(B(2^k)\), with value zero at \(k=0\).
+For \(0<t<2^k\), the echelon split of \(2^k+t\) gives its two echelon
+child scores plus \(t\); the binary expansion of \(2^k+j\) for
+\(0\le j<t\) gives \(B(2^k+t)=B(2^k)+t+B(t)\). This verifies the
+digit sum from the optimum characterization.
+
+The set of root sizes that can attain the optimum is therefore
+\[
+ M(s)=\{(u,v): u\ge v\ge1,\ u+v=s,\ B(u)+B(v)+v=B(s)\}.
+ \tag{1}\label{eq:split}
+\]
+Indeed, optimal child trees are available at both sizes and replace
+any suboptimal child without changing the root contribution. By
+Kn\"uver and Fischer's Theorem 3, this set is exactly the union of the
+Colless and echelon partitions in their Corollary 2. In particular
+their count recurrence uses \(a(u)a(v)\) if \(u>v\) and
+\(\binom{a(u)+1}{2}\) at an equal size. The unique optimum at a power
+of two is the fully balanced shape~\cite[Proposition 5]{knuver}.
+
+\section{A finite product for every leaf count}
+
+If \(n\) is a power of two, \(a(n)=1\). Otherwise put
+\(S_n=\{s: 2\le s\le n,\ s\text{ is not a power of two}\}\).
+For \(s\in S_n\), each split in \(M(s)\) gives one or two weighted
+rules. If \(u>v\), take the ordered child slots \(u,v\) with weight
+one. If \(u=v\), take the two separate slots \(v,v\) and the single
+slot \(v\), each with weight \(1/2\). The first equal-size rule sums
+over ordered pairs, while the second counts fixed pairs. Their sum
+implements \(\binom{a(v)+1}{2}=(a(v)^2+a(v))/2\). Delete all slots
+whose sizes are powers of two, since they contribute multiplicative
+value one. Keep the rules as a finite list \(R_s\), with weight
+\(w_{sr}\) and multiplicity \(d_{sr,t}\) of each child size \(t\in S_n\).
+Every retained child size is strictly smaller than its parent's size.
+Define
+\[
+ P_s(\mathbf z)=\sum_{r\in R_s} w_{sr}
+                     \prod_{t\in S_n}z_t^{d_{sr,t}} .
+\]
+
+\begin{theorem}\label{thm:ct}
+For non-power-of-two \(n\) the following is a nonrecursive formula:
+\[
+ a(n)=\CT_{\mathbf z}
+     \left[z_n^{-1}\prod_{s\in S_n}
+          \sum_{j=0}^{\lfloor n/s\rfloor}
+          \bigl(z_s P_s(\mathbf z^{-1})\bigr)^j\right].
+ \tag{2}\label{eq:ct}
+\]
+Equivalently, sum over nonnegative integers \(c_{sr}\) satisfying
+\[
+ m_s:=\sum_{r\in R_s}c_{sr}
+ =\mathbf1_{s=n}+\sum_{\substack{t\in S_n\\t>s}}
+           \sum_{r\in R_t}c_{tr}d_{tr,s},
+ \qquad m_s\le\lfloor n/s\rfloor .
+ \tag{3}\label{eq:flow}
+\]
+The summand is
+\[
+   \prod_{s\in S_n}\left(
+       \frac{m_s!}{\prod_{r\in R_s}c_{sr}!}
+       \prod_{r\in R_s} w_{sr}^{c_{sr}}\right).
+ \tag{4}\label{eq:weight}
+\]
+\end{theorem}
+
+\begin{proof}
+Start with one size-\(n\) slot. Expand each slot by one of its
+rules, weighting by the product of all selected rule weights. Since
+sizes strictly decrease, the total expansion weight obeys the
+source recurrence and consequently equals \(a(n)\). The weight of a
+power-of-two slot is one, so it is legitimate to omit it entirely.
+After all slots of larger sizes are expanded, the \(m_s\) different
+positions of size \(s\) are distinguished by their paths of slot
+indices. Given a choice of \(c_{sr}\) applications of each size-\(s\)
+rule, their assignment to those positions gives the multinomial
+factor in~\eqref{eq:weight}. Equation~\eqref{eq:flow} is exactly the
+condition of using all positions, including the original root. Thus
+each feasible assignment of rule multiplicities contributes the
+displayed weight.
+
+The two-slot rules preserve the sum of declared sizes before
+power-of-two slots are removed. The one-slot rule and omissions can
+only decrease the sum. Slots of one size form an antichain in the
+expansion; their total declared size is at most \(n\). This gives the
+truncation \(m_s\le\lfloor n/s\rfloor\) without losing any
+expansions. Finally, the exponent of \(z_s\) in the product of selected
+monomials in~\eqref{eq:ct} is its outgoing count minus the incoming
+count in~\eqref{eq:flow}. It is zero at every size precisely for feasible
+multiplicities. The multinomial theorem therefore gives~\eqref{eq:ct}.
+\end{proof}
+
+The product uses only \(n\), integer arithmetic on sizes and the
+explicit bit formula for \(B\). It can be evaluated by contracting
+the factors in decreasing size, combining terms with identical
+pending multiplicities. The small-size recurrence remains a
+practical option when there are many distinct multiplicities.
+Weighted trees and
+multinomial enumeration have a standard generating-function precedent
+\cite[Section 4.4]{gessel}. Here the strict decrease of size means that
+each multinomial assigns rules to already determined positions.
+
+\section{Polynomials on either side of a power of two}
+
+For \(t\ge1\), write \(A_t^{+}(k)=a(2^k+t)\) and
+\(A_t^{-}(k)=a(2^k-t)\) when the argument is positive. Put
+\(A_0^{+}(k)=A_0^{-}(k)=1\) and
+\[
+ L_+(t)=1+\lfloor\log_2 t\rfloor,
+ \qquad L_-(t)=1+\lceil\log_2 t\rceil .
+\]
+
+\begin{theorem}\label{thm:dyadic}
+For every fixed \(t\ge1\), there are rational polynomials \(Q_t^+\)
+and \(Q_t^-\) such that
+\[
+ \begin{aligned}
+ A_t^+(k)&=Q_t^+(k) \quad(k\ge L_+(t)), & \deg Q_t^+&=2t-1,\\
+ A_t^-(k)&=Q_t^-(k) \quad(k\ge L_-(t)), & \deg Q_t^-&=t-1.
+ \end{aligned}
+\]
+Both leading coefficients are positive.
+\end{theorem}
+
+\begin{proof}
+Put \(H=2^{k-1}\). We first determine the root splits using the
+Colless and echelon types of Theorem 3 in~\cite{knuver}. If a tree
+with \(N\) leaves minimizes Colless, its split is a Sackin
+partition~\cite[Proposition 9]{coronado}. For \(D=\lceil\log_2N\rceil\)
+its child size difference is at most
+\(\min\{N-2^{D-1},2^D-N\}\)
+\cite[Section 2.2.3]{knuver}. We use this bound to locate every possible
+Colless partition; equation~\eqref{eq:split} then decides all optima in
+that interval.
+
+Suppose \(k\ge L_+(t)+1\), so \(t<H\). For \(N=2H+t\) the
+bound is \(t\); the sizes of a Colless split must be \(H+u,H+v\) with
+\(u+v=t,\ u\ge v\ge0\). The echelon split \((2H,t)\) lies outside
+this interval. By the binary digit formula,
+\[
+ \begin{split}
+ B(H+u)&=B(H)+u+B(u),\\
+ B(2H+t)&=2B(H)+H+t+B(t).
+ \end{split}
+\]
+Substitution in~\eqref{eq:split} shows that the shifted split is
+optimal if and only if \(B(t)=B(u)+B(v)+v\). This includes \((t,0)\);
+the positive offset pairs are exactly \(M(t)\).
+
+Suppose next that \(k\ge L_-(t)+1\), so \(t\le H/2\).
+For \(N=2H-t\) the Sackin bound is again \(t\); both child
+sizes must lie in \([H-t,H]\). The echelon split \((H,H-t)\) is
+also in this interval. Write all candidate sizes as \(H-v,H-u\)
+with \(u+v=t,\ u\ge v\ge0\). Complementing the \(k-1\) binary
+digits of \(0,\ldots,u-1\) gives
+\[
+ B(H-u)=B(H)-(k-1)u+B(u),
+ \qquad
+ B(2H-t)=2B(H)+H-kt+B(t).
+\]
+Here the smaller child is \(H-u\). The optimality equation reduces
+to \(B(t)=B(u)+B(v)+v\) again. Thus there is one zero-offset
+split plus precisely the reflected positive splits from \(M(t)\).
+
+For a vector of values \(x=(x_1,\ldots,x_{t-1})\), put
+\[
+ T_t(x)=
+  \sum_{\substack{(u,v)\in M(t)\\ u>v}} x_u x_v
+  +\begin{cases}
+      (x_{t/2}^2+x_{t/2})/2,& t\text{ even},\\
+       0,&t\text{ odd}.
+    \end{cases}
+\]
+With the shifts we have proved,
+\[
+ \begin{split}
+ A_t^+(k)-A_t^+(k-1)&=a(t)+T_t\bigl((A_j^+(k-1))_{1\le j<t}\bigr),\\
+ A_t^-(k)-A_t^-(k-1)&=T_t\bigl((A_j^-(k-1))_{1\le j<t}\bigr).
+ \end{split}
+ \tag{5}\label{eq:increments}
+\]
+The threshold for either sign is \(k\ge L_\pm(t)+1\).
+The zero-offset split in each case contributes \(A_t^\pm(k-1)\).
+On the plus side the separate echelon split contributes \(a(t)\).
+
+For \(t=1\), \(T_1=0\) and \(a(1)=1\). The plus polynomial has
+degree one and the minus polynomial is the constant one. For \(t>1\),
+induct on \(t\). Every positive pair has \(u+v=t\). The corresponding
+quadratic term has degree \(2t-2\) in the plus case, and \(t-2\)
+in the minus case, including the quadratic term for equal offsets.
+The equal-offset linear term has no higher degree. Every term has
+positive leading coefficient and there is at least one positive
+pair, by the existence of an optimum on \(t\ge2\) leaves. Their
+leading coefficients add. The thresholds are monotone with \(t\), so all
+smaller-offset polynomials apply at \(k-1\). Discrete summation
+increases degree by one and preserves a positive leading
+coefficient. The initial value at \(k=L_\pm(t)\) sets the
+constant. For example, writing the increment polynomial in the
+binomial basis \(\binom{k-L_\pm(t)-1}{j}\) and summing shifts each
+basis term to \(\binom{k-L_\pm(t)}{j+1}\). This proves both claims.
+\end{proof}
+
+For example, for exponents in the corresponding ranges,
+\[
+ \begin{array}{c|cc}
+ t & a(2^k+t) & a(2^k-t)\\ \hline
+ 1 & k & 1\\
+ 2 & k-1+\binom{k+1}{3} & k-1 .
+ \end{array}
+\]
+For fixed maximum offset \(t\), choose the common base \(L=L_\pm(t)\).
+The seed counts \(a(2^L\pm j)\) for \(1\le j\le t\) involve at most
+\(4t\) leaves. Compute them by~\eqref{eq:ct} or small-size dynamic
+programming. Using~\eqref{eq:increments} in increasing order of
+offset obtains the polynomials by sampling the increment at
+\(O(j)\) integer exponents and taking finite differences.
+Once the coefficients are available, evaluation at large \(k\)
+uses \(O(t)\) arithmetic operations on integers with incremental
+binomial coefficients. Its seed table stays at \(O(t)\) leaves for
+every requested exponent.
+
+\paragraph{Reproducibility.}
+The accompanying Python checks compare the constant-term formula with
+the source recurrence and an independent listing of unordered shapes,
+and test the dyadic identity against exact integer counts. Lean
+verifies the shape encoding, the score identity, the equal-child
+weight and finite score, count and partition comparisons. The
+general counting formula and dyadic polynomial degrees are proved
+above. Linda Kn\"uver and Mareike Fischer posed the question.
+
+\begin{thebibliography}{9}
+\bibitem{knuver}
+L. Kn\"uver and M. Fischer.
+Revealing the building blocks of tree balance: fundamental units of
+the Sackin and Colless indices. \emph{Annals of Combinatorics}, 2026.
+\href{https://doi.org/10.1007/s00026-026-00860-8}{doi:10.1007/s00026-026-00860-8}.
+\bibitem{coronado}
+T. M. Coronado, M. Fischer, L. Herbst, F. Rossell\'o and K. Wicke.
+On the minimum value of the Colless index and the bifurcating trees
+that achieve it. \emph{Journal of Mathematical Biology},
+80:1993--2054, 2020.
+\href{https://doi.org/10.1007/s00285-020-01488-9}{doi:10.1007/s00285-020-01488-9}.
+\bibitem{gessel}
+I. M. Gessel. Lagrange inversion.
+\emph{Journal of Combinatorial Theory, Series A}, 144:212--249, 2016.
+\href{https://doi.org/10.1016/j.jcta.2016.06.018}{doi:10.1016/j.jcta.2016.06.018}.
+\end{thebibliography}
+\end{document}
