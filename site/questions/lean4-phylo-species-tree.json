@@ -13552,14 +13552,160 @@
    "text": "Enable Hamiltonian Monte Carlo inference for structured coalescent approximations through efficient analytic gradients of the log-likelihood with respect to effective population sizes and migration rates.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Conclusion, p. 10"
+   "state": "solved",
+   "at": "Conclusion, p. 10",
+   "answer": "BEAST X 10.6.0 supplies BASTA/SISCO adjoint gradients for continuous migration rates and constant effective population sizes. Separate gradient providers expose the parameter blocks to Hamiltonian Monte Carlo.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The analytic providers apply to the BASTA/SISCO interval likelihood on a supplied tree with one supported generator decomposition and effective sizes constant across intervals. The XML parser permits one subinterval per tree interval. The migration provider acts on a continuous rate parameterization. The size adapter handles a shared parameter or separate deme sizes.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Parallel algorithms for phylogenetic inference under a structured coalescent approximation",
+       "url": "https://doi.org/10.1073/pnas.2602412123",
+       "authors": "Shao et al.",
+       "year": "2026",
+       "shows": "The target propagates each lineage by the interval matrix exponential, normalizes a two-lineage coalescence product by its event density, and includes the no-coalescence terms formed from E, F, G and H. The Conclusion asks for the reverse traversal gradients in population sizes and migration rates."
+      },
+      {
+       "title": "AdjointGenericBastaLikelihoodDelegate.reverse",
+       "url": "https://github.com/beast-dev/beast-mcmc/blob/8691cf47e94334cb0548aed45da269955d78422c/src/dr/evomodel/coalescent/basta/AdjointGenericBastaLikelihoodDelegate.java#L789-L901",
+       "authors": "BEAST X development team",
+       "year": "2026",
+       "shows": "The reverse traversal follows the interval reductions and the normalized coalescent recursion. It accumulates effective-size derivatives for the survival and event terms and propagates transition-matrix adjoints into derivatives of the migration generator through the real-spectral or complex-block exponential."
+      },
+      {
+       "title": "StructuredCoalescentLikelihoodGradient parameter dispatch",
+       "url": "https://github.com/beast-dev/beast-mcmc/blob/8691cf47e94334cb0548aed45da269955d78422c/src/dr/evomodel/coalescent/basta/StructuredCoalescentLikelihoodGradient.java#L135-L254",
+       "authors": "BEAST X development team",
+       "year": "2026",
+       "shows": "The migration adapter maps generator derivatives to rate parameters under the generator diagonal constraint. The size adapter applies the inverse-size chain rule and returns either individual deme derivatives or their sum for a shared size parameter. Each provider returns the selected block."
+      },
+      {
+       "title": "Structured coalescent and gradient parsers",
+       "url": "https://github.com/beast-dev/beast-mcmc/blob/8691cf47e94334cb0548aed45da269955d78422c/src/dr/evomodel/coalescent/basta/StructuredCoalescentLikelihoodGradientParser.java#L34-L46",
+       "authors": "BEAST X development team",
+       "year": "2026",
+       "shows": "The likelihood parser selects the adjoint delegate when gradientImplementation is adjoint. The gradient parser chooses the migration or population-size parameter block."
+      },
+      {
+       "title": "HamiltonianMonteCarloOperatorParser",
+       "url": "https://github.com/beast-dev/beast-mcmc/blob/8691cf47e94334cb0548aed45da269955d78422c/src/dr/inferencexml/operators/hmc/HamiltonianMonteCarloOperatorParser.java#L93-L104",
+       "authors": "BEAST X development team",
+       "year": "2026",
+       "shows": "The HMC operator consumes a GradientWrtParameterProvider, the interface implemented by the released structured-coalescent gradient for both parameter types."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The reverse code differentiates the interval reductions and normalized event term and maps matrix-exponential adjoints to the generator. The size adapter applies the inverse-size chain rule and sums across demes for a shared parameter. The checksum-matched release JAR passed the upstream migration-rate finite-difference regression and additional synthetic checks for separate and shared constant sizes through the Java adjoint.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/76f67d60383acc13a311d7cb30fe766a8346e730/answers/literature--shao2026.4--beast-basta-adjoint.json", "https://github.com/beast-dev/beast-mcmc/blob/8691cf47e94334cb0548aed45da269955d78422c/src/dr/evomodel/coalescent/basta/AdjointGenericBastaLikelihoodDelegate.java#L789-L901", "https://github.com/beast-dev/beast-mcmc/blob/8691cf47e94334cb0548aed45da269955d78422c/src/dr/evomodel/coalescent/basta/StructuredCoalescentLikelihoodGradient.java#L135-L254", "https://github.com/beast-dev/beast-mcmc/blob/8691cf47e94334cb0548aed45da269955d78422c/src/test/dr/evomodel/coalescent/BastaMigrationRateGradientTest.java", "https://github.com/beast-dev/beast-mcmc/releases/download/v10.6.0/BEAST_X_v10.6.0.tgz"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Shao et al. ask for analytic population-size and migration gradients of the BASTA/SISCO interval likelihood. The released adjoint follows the coalescent and survival contributions of equations 1 to 3. The annotated v10.6.0 tag peels to the cited source commit. The parser selects the adjoint explicitly, and the HMC interface accepts each block provider.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/76f67d60383acc13a311d7cb30fe766a8346e730/answers/literature--shao2026.4--beast-basta-adjoint.json", "https://doi.org/10.1073/pnas.2602412123", "https://github.com/beast-dev/beast-mcmc/releases/tag/v10.6.0", "https://github.com/beast-dev/beast-mcmc/blob/8691cf47e94334cb0548aed45da269955d78422c/src/dr/evomodel/coalescent/basta/StructuredCoalescentLikelihoodParser.java#L104-L177", "https://github.com/beast-dev/beast-mcmc/blob/8691cf47e94334cb0548aed45da269955d78422c/src/dr/inferencexml/operators/hmc/HamiltonianMonteCarloOperatorParser.java#L93-L104"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "shao2026.5",
    "text": "Incorporate predictor-driven (log-linear) migration rates into the structured coalescent approximation, expressing demographic parameters as functions of observable covariates to reduce parameter proliferation.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Conclusion, p. 10"
+   "state": "solved",
+   "at": "Conclusion, p. 10",
+   "answer": "MASCOT-GLM gives log-linear predictors for forward migration and effective sizes in the marginal approximation. BEAST X 10.6.0 supports a fixed predictor design for a single BASTA backward generator.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "MASCOT-GLM supplies time-dependent forward migration predictors and effective-size predictors for the marginal structured-coalescent approximation, with a backward-rate conversion. In the BASTA/SISCO implementation, fixed predictors parameterize one backward generator across intervals. A direct log-linear formula for its off-diagonal entries uses disabled frequency scaling and normalization. Coefficient sharing reduces the number of fitted migration parameters when the predictor coefficient vector is smaller than the directed rate vector.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Parallel algorithms for phylogenetic inference under a structured coalescent approximation",
+       "url": "https://doi.org/10.1073/pnas.2602412123",
+       "authors": "Shao et al.",
+       "year": "2026",
+       "shows": "The question asks to replace independently parameterized migration rates by covariate functions. The BASTA interval likelihood propagates each lineage through the matrix exponential of the backward migration generator."
+      },
+      {
+       "title": "Inferring time-dependent migration and coalescence patterns from genetic sequence and predictor data in structured populations",
+       "url": "https://doi.org/10.1093/ve/vez030",
+       "authors": "Nicola F. Müller, Gytis Dudas and Tanja Stadler",
+       "year": "2019",
+       "shows": "Equations 1 and 2 model effective sizes and forward migration with log-linear predictor sums, shared coefficients and inclusion indicators. Under the stated effective-size approximation, the following equation converts the oppositely directed forward rate to a backward lineage rate using an effective-size ratio. Section 4.3 identifies BEAST 2 MASCOT."
+      },
+      {
+       "title": "LogAdditiveCtmcRateProvider and GLM generator",
+       "url": "https://github.com/beast-dev/beast-mcmc/blob/8691cf47e94334cb0548aed45da269955d78422c/src/dr/evomodel/substmodel/LogAdditiveCtmcRateProvider.java#L34-L46",
+       "authors": "BEAST X development team",
+       "year": "2026",
+       "shows": "The CTMC rate provider exponentiates the linear predictor. The GLM substitution model uses those relative rates. When frequency scaling and normalization are disabled, they are the backward off-diagonal entries of the generator, with row sums set to zero."
+      },
+      {
+       "title": "StructuredCoalescentLikelihoodParser",
+       "url": "https://github.com/beast-dev/beast-mcmc/blob/8691cf47e94334cb0548aed45da269955d78422c/src/dr/evomodel/coalescent/basta/StructuredCoalescentLikelihoodParser.java#L151-L177",
+       "authors": "BEAST X development team",
+       "year": "2026",
+       "shows": "The BASTA parser passes a GeneralSubstitutionModel to the likelihood as its deme generator. GlmSubstitutionModel inherits from that class through ComplexSubstitutionModel. The likelihood consumes its eigendecomposition to compute lineage transition matrices."
+      },
+      {
+       "title": "StructuredCoalescentLikelihoodGradient.GLM_COEFFICIENT",
+       "url": "https://github.com/beast-dev/beast-mcmc/blob/8691cf47e94334cb0548aed45da269955d78422c/src/dr/evomodel/coalescent/basta/StructuredCoalescentLikelihoodGradient.java#L258-L312",
+       "authors": "BEAST X development team",
+       "year": "2026",
+       "shows": "The coefficient adapter multiplies the continuous-rate adjoint by the rate, the predictor value and the inclusion indicator, then sums over the affected entries. The derivative is for the continuous coefficient at the current indicator setting."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The GLM substitution model supplies the exponentiated predictor to the BASTA generator. The direct backward rate interpretation uses disabled frequency scaling and normalization. The coefficient chain rule on the released JAR agreed with central finite differences on a synthetic structured tree with fixed predictors, including an inactive predictor.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/76f67d60383acc13a311d7cb30fe766a8346e730/answers/literature--shao2026.5--structured-coalescent-glm.json", "https://github.com/beast-dev/beast-mcmc/blob/8691cf47e94334cb0548aed45da269955d78422c/src/dr/evomodel/substmodel/LogAdditiveCtmcRateProvider.java#L34-L46", "https://github.com/beast-dev/beast-mcmc/blob/8691cf47e94334cb0548aed45da269955d78422c/src/dr/evomodelxml/substmodel/GlmSubstitutionModelParser.java#L58-L88", "https://github.com/beast-dev/beast-mcmc/blob/8691cf47e94334cb0548aed45da269955d78422c/src/dr/evomodel/coalescent/basta/StructuredCoalescentLikelihoodGradient.java#L258-L312", "https://github.com/beast-dev/beast-mcmc/releases/download/v10.6.0/BEAST_X_v10.6.0.tgz"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "MASCOT-GLM equations 1 and 2 use shared coefficients for effective sizes and forward migration, with backward lineage rates obtained through the stated size-ratio approximation. The BASTA release evidence concerns fixed predictors and one backward CTMC generator shared across intervals.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/76f67d60383acc13a311d7cb30fe766a8346e730/answers/literature--shao2026.5--structured-coalescent-glm.json", "https://doi.org/10.1073/pnas.2602412123", "https://doi.org/10.1093/ve/vez030", "https://github.com/beast-dev/beast-mcmc/releases/tag/v10.6.0", "https://github.com/beast-dev/beast-mcmc/blob/8691cf47e94334cb0548aed45da269955d78422c/src/dr/evomodel/coalescent/basta/StructuredCoalescentLikelihoodParser.java#L113-L177"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "shao2026.6",
