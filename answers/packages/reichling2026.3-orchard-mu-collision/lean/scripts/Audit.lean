@@ -1,0 +1,6 @@
+import OrchardMu.Solution
+
+#print axioms OrchardMuChallenge.valid_network_pair
+#print axioms OrchardMuChallenge.complete_orchard_certificates
+#print axioms OrchardMuChallenge.vertexwise_path_counts
+#print axioms OrchardMuChallenge.distinguish_fixed_leaf_parents
