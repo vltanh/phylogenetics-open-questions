@@ -1,0 +1,91 @@
+version: v0.4
+project:
+  name: Consistent multidimensional overlap weights for DIALIGN diagonals
+  description: Exact feasible overlap bonuses via interval chaining and a greedy bundle-based
+    multiple alignment.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - q-bio.PE
+  - cs.DS
+  msc2020:
+  - 92B05
+  - 68W25
+  - 05C85
+sources:
+- title: Consistent multidimensional overlap weights for DIALIGN diagonals
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: other
+- title: Multiple DNA and protein sequence alignment based on segment-to-segment comparison
+  authors:
+  - Burkhard Morgenstern
+  - Andreas Dress
+  - Thomas Werner
+  type: article
+  id: doi:10.1073/pnas.93.22.12098
+  location: Section 5.1, Eqs. (12)–(14), p. 12101, and Conclusions, p. 12102
+  relationship: background
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Simultaneous feasibility, rowwise optima, chain realization, conflict cuts,
+    sharp retention bound and acyclic quotient criterion.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+fidelity:
+  divergences: The interval-component compression theorem, Fenwick recurrence, clipping
+    algorithm and executable greedy bundle assembly are covered by the manuscript
+    and independent checks.
+review:
+  status: independently-verified
+  notes: The extracted source builds and passes Lean, NanoDa and verified Con-Ron.
+alignment:
+  namespace: ConsistentOverlapChallenge
+  statements:
+  - source: Theorem 1, simultaneous embedding if and only if each row is ordered
+    lean: ConsistentOverlapChallenge.per_row_feasibility
+    module: ConsistentOverlap.Solution
+    status: proved
+  - source: Theorem 1, independent row maxima give the full overlap maximum
+    lean: ConsistentOverlapChallenge.separate_row_optima
+    module: ConsistentOverlap.Solution
+    status: proved
+  - source: Theorem 2, chain scores are attained by consistent witnesses
+    lean: ConsistentOverlapChallenge.blocks_realize_weights
+    module: ConsistentOverlap.Solution
+    status: proved
+  - source: Theorem 2, intersecting feasible witnesses in one row have the same displacement
+    lean: ConsistentOverlapChallenge.overlapping_witness_displacements
+    module: ConsistentOverlap.Solution
+    status: proved
+  - source: Proposition 3, retained feasibility is equivalent to a complementary vertex
+      cover
+    lean: ConsistentOverlapChallenge.bipartite_conflict_cover
+    module: ConsistentOverlap.Solution
+    status: proved
+  - source: Proposition 3, a penalty above total reward gives an exact minimizing
+      cut
+    lean: ConsistentOverlapChallenge.minimum_cut_cost_is_cover_weight
+    module: ConsistentOverlap.Solution
+    status: proved
+  - source: Proposition 3, sharp half retention lower bound
+    lean: ConsistentOverlapChallenge.sharp_half_bound
+    module: ConsistentOverlap.Solution
+    status: proved
+  - source: Proposition 3, sharp retention instance with a one-column anchor
+    lean: ConsistentOverlapChallenge.one_column_sharp_witness
+    module: ConsistentOverlap.Solution
+    status: proved
+  - source: Section 5, acyclic quotient and strict column ranking
+    lean: ConsistentOverlapChallenge.acyclic_quotient_gives_alignment
+    module: ConsistentOverlap.Solution
+    status: proved
