@@ -234,7 +234,6 @@ theorem symmetric_kernel {α : Type*} [Fintype α] [DecidableEq α]
     by_cases hab : a = b
     · simp only [generator, uniformDestination, Matrix.smul_apply, smul_eq_mul, Matrix.sub_apply,
         hP_apply, Matrix.one_apply, hab, ite_true, x]
-      change t * (rate * (0 - 1)) = -(rate * t * n / (n - 1)) * (1 - 1 / n)
       field_simp
       ring
     · simp only [generator, uniformDestination, Matrix.smul_apply, smul_eq_mul, Matrix.sub_apply,
