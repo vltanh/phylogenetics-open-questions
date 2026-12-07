@@ -1,0 +1,88 @@
+version: v0.4
+project:
+  name: Parallel offspring evaluation with ordered acceptance in MSAbyGA
+  description: Finite proposal tapes with first-appearance acceptance preserve accepted
+    children and stopping indices under contiguous parallel batches. Scheduling bounds
+    quantify the cost of speculative work.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.QM
+  msc2020:
+  - 68W10
+  - 92D20
+sources:
+- title: Parallel offspring evaluation with ordered acceptance in MSAbyGA
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  relationship: other
+  location: ../../../docs/paper.pdf
+- title: Aligning multiple sequences by genetic algorithm
+  authors:
+  - Li-fang Liu
+  - Hong-wei Huo
+  - Bao-shu Wang
+  id: doi:10.1109/icccas.2004.1346346
+  type: article
+  relationship: background
+  location: Section III pp. 995–997 and Section V p. 997
+  author_endorsement: not-contacted
+status:
+  scope: Lean proves the first-fresh characterization and stopping index, serial replay
+    across contiguous batches, the tight speculative-work bound, trajectory congruence,
+    the finite worker load bound, and preservation of ungapped rows by a shared cut.
+    The reference implementation supplies the profile operators and synthetic timing
+    measurements.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+review:
+  status: self-assessed
+  notes: Primary source review, exhaustive ordered scans, process-pool replay, synthetic
+    timing and pinned Comparator replay.
+fidelity:
+  divergences: The Lean scheduling theorem gives an assignment on finite lists of
+    integer job costs. The manuscript explains the greedy bound for nonnegative real
+    job durations. The synthetic process-pool trace and timing are executable checks.
+alignment:
+  namespace: OrderedParallelGA
+  statements:
+  - source: Theorem 1, first-appearance list and stopping attempt
+    lean: OrderedParallelGA.first_fresh_characterization
+    module: OrderedParallelGA.Solution
+    status: formalized
+  - source: Theorem 1, serial replay across contiguous blocks
+    lean: OrderedParallelGA.batch_replay
+    module: OrderedParallelGA.Solution
+    status: formalized
+  - source: Theorem 1, bound on speculative attempts
+    lean: OrderedParallelGA.batch_overhead
+    module: OrderedParallelGA.Solution
+    status: formalized
+  - source: Theorem 1, exact worst-case speculation
+    lean: OrderedParallelGA.batch_overhead_tight
+    module: OrderedParallelGA.Solution
+    status: formalized
+  - source: Theorem 2, induction over equal generation transitions
+    lean: OrderedParallelGA.trajectory_congr
+    module: OrderedParallelGA.Solution
+    status: formalized
+  - source: Theorem 3, finite worker load bound
+    lean: OrderedParallelGA.block_worker_load
+    module: OrderedParallelGA.Solution
+    status: formalized
+  - source: Matrix operators, shared-cut crossover
+    lean: OrderedParallelGA.splice_preserves_ungapped_row
+    module: OrderedParallelGA.Solution
+    status: formalized
