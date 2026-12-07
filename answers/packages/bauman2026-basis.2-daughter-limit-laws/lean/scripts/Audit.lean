@@ -1,0 +1,9 @@
+import YuleDaughterLimits.Solution
+
+#print axioms YuleDaughterLimitsChallenge.solve_transfer
+#print axioms YuleDaughterLimitsChallenge.expectation_split
+#print axioms YuleDaughterLimitsChallenge.expectation_one
+#print axioms YuleDaughterLimitsChallenge.expectation_total
+#print axioms YuleDaughterLimitsChallenge.covariance_total
+#print axioms YuleDaughterLimitsChallenge.transfer_tail
+#print axioms YuleDaughterLimitsChallenge.four_leaves
