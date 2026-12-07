@@ -1,0 +1,409 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\title{Adaptive skeletons for finite posterior surveys}
+\author{Formal Phylogenetics research draft}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give an adaptive support-selection algorithm for the posterior
+surveys of Bhatnagar and Maneva. A local simplex constructed from
+the atoms in each cell yields an explicit barycentric survey. A
+tree dynamic program selects a partition minimizing the Jensen
+gap under a support-slot budget. Occupied-cell bounds make the
+guarantee sensitive to concentrated support, and a fixed-grid
+fallback preserves its certified bound. For binary posteriors
+a Monge chord cost gives a faster dynamic program, with exact
+global optimization for quadratic and convex piecewise-linear
+objectives. Exact arithmetic examples illustrate both methods.
+\end{abstract}
+
+\section{Survey objective and related results}
+
+Bhatnagar and Maneva~\cite[p.~865, Section 3.3, remark 3]{bm}
+ask for a strategy that chooses the survey skeleton from the
+current posterior distribution. Their numerical examples use
+manually selected supports, changed during the recursion.
+This is catalogue question \texttt{bhatnagar2011.4}.
+At one step the input is a finite law
+$\mu=\sum_{p}w_p\delta_p$ on the probability simplex
+$\Delta_{q-1}$. A survey consists of a finite set of vertices
+$S$ and conditional probabilities $\alpha_v(p)$ satisfying
+$\sum_v\alpha_v(p)v=p$. Its law at $v$ is
+$\sum_p w_p\alpha_v(p)$. Such a survey always gives
+upper bounds for convex posterior losses. Its relation
+to the exact posterior is preserved under further surveys by
+Theorem 3.1 of~\cite{bm}, and under the normalized
+belief-propagation update with independent child inputs by
+Theorem 3.3.
+
+For a chosen convex function $g$ on the simplex,
+we minimize the extra amount charged to the bound,
+\[
+ D_g=\E[g(C)]-\E[g(P)].
+\]
+Examples include posterior total variation, squared Euclidean
+or prior-weighted posterior deviation, and the complementary
+Doeblin loss $1-\min_i p_i/\pi_i$. The last two occur in
+related survey certificates~\cite{certificate,erasure}.
+A convex combination of losses is also permitted.
+
+Barycentric approximation under a martingale constraint
+is known as dual quantization. Pagès and
+Wilbertz~\cite{pw} study intrinsic stationarity and
+optimal designs under distance costs. For a fixed
+support and squared error their optimization uses
+Delaunay cells. Kartowsky and Tal~\cite[Section V,
+Theorem 14]{kt} prove exact optimal binary upgrading
+for mutual information using a contiguous-interval
+dynamic program. Our higher-dimensional result
+chooses local supports under a certifiable finite budget.
+Our binary result identifies the Monge structure and a
+complete candidate set for the quadratic and
+piecewise-linear survey losses.
+
+\section{An adaptive simplex in each cell}
+
+For a nonempty subset $U$ of the observed atoms let
+$a_i(U)=\min_{p\in U}p_i$ and $r_U=1-\sum_i a_i(U)$.
+If $r_U=0$, all points equal $a(U)$ and the local
+skeleton has the single point $a(U)$. Otherwise
+let $J_U$ consist of coordinates that exceed $a_i(U)$
+at some observed atom in $U$. Use the vertices
+\begin{equation}\label{eq:vertices}
+  v_{U,i}=a(U)+r_Ue_i\quad(i\in J_U),\qquad
+  \alpha_{U,i}(p)=\frac{p_i-a_i(U)}{r_U}.
+\end{equation}
+The vertices are normalized probability vectors,
+the weights are nonnegative and sum to one, and
+the weighted mean is $p$. The local cost is
+\begin{equation}\label{eq:local}
+ d_g(U)=\sum_{p\in U}w_p\left(
+             \sum_i\alpha_{U,i}(p)g(v_{U,i})-g(p)\right).
+\end{equation}
+For squared Euclidean loss (and any fixed translation
+of its center) the slack at an atom is exactly
+\begin{equation}\label{eq:quad}
+  r_U^2-\|p-a(U)\|_2^2.
+\end{equation}
+Indeed the conditional deviation of $C-a(U)$ has
+norm $r_U$, and its mean is $p-a(U)$. The contribution
+is always between zero and one.
+
+The convex hull of the local vertices describes
+the vectors satisfying coordinate lower bounds
+$a_i(U)$, equalities on the inactive coordinates,
+and the unit sum. If $V\subseteq U$, the hull of
+the child vertices is contained in the hull of
+the parent vertices. The parent linear interpolant
+of $g$ is affine on its simplex and upper bounds
+$g$ there by convexity. Interpolating $g$ at the
+child vertices and averaging over any child atom
+therefore weakly decreases the Jensen bound.
+This compares the parent and refined estimates for
+every convex objective, with no assumption on how the
+cells were chosen.
+
+\section{Exact budget selection within a sparse hierarchy}
+
+Construct a finite hierarchical partition of the observed
+atoms. For example, for a depth bound $H$, take the
+occupied dyadic cubes of side $2^{-j}$ for
+$0\le j\le H$, with a consistent half-open convention.
+Compress unary nodes if convenient and stop splitting
+singleton cells. One can instead split each cell at
+the median distinct value of a coordinate of largest
+span. The algorithm below is the same on either hierarchy.
+
+Charge a selected cell $U$ for its number $k_U$ of
+local vertices in~\eqref{eq:vertices}, or one for
+a singleton. If local vertices agree across cells,
+combine their masses in the final survey. Hence the
+sum of charges bounds the number of distinct vertices.
+
+\begin{theorem}\label{thm:dp}
+For any finite hierarchy and budget $B$, an exact tree
+dynamic program minimizes $D_g$ among its pruning
+partitions with total charge at most $B$.
+The resulting survey is valid and has at most $B$
+distinct vertices. Given the local costs, it uses
+$O(NB^2)$ arithmetic operations for a hierarchy with
+$N$ occupied nodes. The best of several such designs and
+any supplied feasible fixed-grid survey is again valid and
+has gap at most that of the fixed-grid survey.
+\end{theorem}
+
+\begin{proof}
+For a cell $U$ and exact slot count $b$, let
+$V_U(b)$ be the optimal cost for the subtree under
+$U$. The update takes the minimum of:
+\begin{itemize}
+\item $d_g(U)$ if $b=k_U$, corresponding to stopping;
+\item the minimum of $\sum_{V}V_V(b_V)$ with
+$\sum_V b_V=b$, over the children $V$ of $U$.
+\end{itemize}
+An unavailable option has infinite cost.
+Every pruning takes exactly one of these actions.
+The leaf costs are additive across disjoint atoms,
+so induction proves exactness over the charged
+prunings. Make the second update by merging one
+child array at a time with a min-plus convolution
+truncated at $B$. The number of merges is bounded
+by the number of edges, yielding the stated time.
+Keeping backpointers for minimizing choices recovers
+the partition. For dyadic preprocessing one can
+compute the local coordinate bounds and atom lists
+in $O(H q |\mathrm{supp}\,\mu|)$ coordinate operations,
+besides the arithmetic for the chosen $g$.
+All local rounding functions combine into a single
+compound survey on the union of the vertices.
+The partitions specify the barycentric functions
+on input atoms. At other points of the hull they
+can be extended by any convex decomposition, as required
+by the definition of a skeleton. Since each candidate
+design is feasible, taking the smallest certified gap
+also gives the comparison guarantee.
+\end{proof}
+
+The optimization is over charged prunings of the
+given hierarchies. Sharing vertices is accounted
+for after the optimization only. This distinction
+allows a polynomial-time budget rule and makes its
+scope explicit in dimension above one. The comparison
+grid can be constructed by ordinary simplex lattice
+rounding. For a denominator $M$, round each $M p_i$
+to either its floor or ceiling while preserving
+the total $M$ and the coordinate means. One procedure
+forms cumulative sums of fractional parts, adds the
+same uniform number in $[0,1)$ to each, and differences
+successive floors. There are at most $q$ distinct
+rounding outcomes for each input point. Their
+probabilities are lengths of the corresponding
+subintervals of $[0,1)$. Rational atoms and rational
+objectives yield exact rational costs and weights.
+The implementation accepts a chosen denominator whose
+full lattice fits the budget. Its default is the largest
+denominator satisfying this condition.
+
+\section{Instance-sensitive bounds and a fixed-grid separation}
+
+At dyadic depth $j$, let $N_j(G)$ count the occupied
+cells intersecting a subset $G$ of the observed atoms.
+For a cell of side $h=2^{-j}$,
+$r_U=\sum_i(p_i-a_i(U))\le qh$ for every $p\in U$.
+Thus the error in~\eqref{eq:quad} is at most $q^2h^2$.
+
+\begin{corollary}\label{cor:cover}
+If $qN_j(\operatorname{supp}\mu)\le B$, the selected
+quadratic slack is at most $q^2 2^{-2j}$. If a subset
+$G$ has mass at least $1-\eta$, the bound
+$\eta+q^2 2^{-2j}$ holds once
+\begin{equation}\label{eq:cover}
+ B\ge q\left(1+(2^q-1)\sum_{i=0}^{j-1}N_i(G)\right).
+\end{equation}
+These statements use a hierarchy at least as deep as $j$.
+In particular, an occupied-cell estimate
+$N_i(G)\le K2^{ri}$ with $r>0$ gives a bound of order
+$\eta+B^{-2/r}$, with constants depending on $q,K,r$.
+\end{corollary}
+
+\begin{proof}
+The first comparison uses the cut at depth $j$.
+For the second, refine cells intersecting $G$ until
+depth $j$ and make every other cell terminal.
+Each refined cell adds at most $2^q-1$ terminal
+cells relative to stopping there. The total charge
+is bounded by~\eqref{eq:cover}. Atoms of $G$
+use cells of depth $j$ or singleton cells. All
+other atoms have error at most one by~\eqref{eq:quad}.
+The optimal cut can only improve this error.
+The last assertion follows by the geometric-series
+bound on the sum in~\eqref{eq:cover} and choosing
+the largest dyadic level certified by the resulting
+geometric bound. The hierarchy must reach that level.
+\end{proof}
+
+The possible difference from a uniform fixed mesh is
+unbounded even with three states. Give equal mass
+to the three cyclic permutations of
+$(1/3+\epsilon,1/3-\epsilon,1/3)$. Its mean is the
+uniform prior. At the root the adaptive envelope has
+three vertices, radius $3\epsilon$, and each
+$\|p-a\|_2^2=5\epsilon^2$. Its gap is $4\epsilon^2$.
+By contrast a fixed simplex lattice of
+denominator $M$ divisible by three with
+$0<\epsilon<1/M$ forces gap at least
+$2\epsilon(1/M-\epsilon)$ for every barycentric survey.
+For a single lattice coordinate with mean $x$
+between consecutive lattice values $l,u$,
+$(y-l)(y-u)\ge0$ for every lattice value $y$.
+Taking the expectation gives
+$\E(y-x)^2\ge (x-l)(u-x)$. Apply it in the
+two shifted coordinates. The adjacent lattice
+rounding just described attains this lower bound.
+The adaptive gap divided by the fixed-grid optimum
+tends to zero as $\epsilon\downarrow0$ at fixed
+$M$.
+
+The accompanying program compares the designs on
+an exact posterior from a three-state Potts
+broadcast. With two children, uniform prior,
+eigenvalue $1/3$ and boundary depth three,
+at budget $15$ the median-split hierarchy gives a gap below
+$14/1000$, while the full simplex grid of
+denominator four has gap above $35/1000$.
+The program selects the smaller certified gap,
+so other laws may simply keep the baseline.
+These examples concern the compression error at
+a survey step. Each compressed survey can be
+passed to the next update without changing
+the direction of the reconstruction bound.
+
+\section{A faster optimal binary rule}
+
+Represent a binary posterior by its first coordinate in
+$[0,1]$. For a set of scalar knots containing the support
+in its span, any atom obtains the least convex cost by
+mixing between its adjacent bracketing knots. To see this,
+linearly interpolate $g$ at the ordered knots. The
+interpolant is convex and equals $g$ at the knots.
+Jensen's inequality gives its pointwise value as a lower
+bound for any mixture on those knots.
+
+Let $c(a,b)$ be the sum over observations in $[a,b]$
+of their masses times the gap between the chord of $g$
+on $[a,b]$ and $g$. Endpoints have zero gap.
+For any ordered candidate collection covering the
+support, these chord costs give the exact interval
+dynamic program for selecting knots.
+
+\begin{theorem}\label{thm:binary}
+For convex $g$, the chord costs satisfy
+the Monge inequality
+\[
+ c(a,b)+c(a',b')\le c(a,b')+c(a',b)
+     \qquad(a\le a'\le b\le b').
+\]
+There is consequently an $O(Bs\log s)$ arithmetic
+algorithm for selecting the best at most $B$ knots
+from $s$ ordered candidates, after prefix-sum
+preprocessing. For quadratic $g$ the observed
+coordinates suffice as candidates for a global optimum.
+For convex piecewise-linear $g$ the observed coordinates
+and the breakpoints of $g$ suffice.
+\end{theorem}
+
+\begin{proof}
+For one observation $x$, write $L_{u,v}(x)$ for the
+affine chord on $[u,v]$. Extending an endpoint raises
+the chord on the original interval. Indeed the extended
+chord agrees with $g$ at the unchanged endpoint and is
+at least $g$ at the other endpoint by convexity. The
+chord gap, extended by zero outside its interval,
+therefore also increases under interval extension.
+
+For $x<a'$ or $x>b$ the pointwise Monge inequality
+is just an interval extension. When $a'<b$ and
+$x\in[a',b]$, subtract the left chord sum from the
+right chord sum. The result is affine in $x$. At $a'$
+the chords starting at $a'$ both equal $g(a')$,
+and the difference of the other chords is nonnegative
+by extension to the right. At $b$ the chords ending
+at $b$ agree, and extension to the left gives
+nonnegativity again. The difference is thus nonnegative
+throughout $[a',b]$. If $a'=b=x$ the gaps on the two
+left intervals vanish. Equal outer and inner ends give
+equality directly. Summing the pointwise inequality with
+the observation weights proves the Monge inequality.
+
+For a candidate array $z_1<\cdots<z_s$, use
+candidate prefix sums of observation mass, weighted
+coordinate, and weighted $g$ to evaluate the cost of
+each edge $(z_i,z_j)$ in constant arithmetic time.
+The minimum price of a prefix ending at $j$ with one
+more knot is the minimum over $i<j$ of its previous
+price at $i$ plus $c(z_i,z_j)$. The earliest
+minimizing predecessor is nondecreasing in $j$:
+if two choices cross, the Monge inequality either
+improves their sum by uncrossing or makes the
+earlier predecessor a minimizer for the first column.
+Both swapped entries are eligible since the indices
+of the alleged crossing precede the first column.
+A divide-and-conquer search takes the middle column
+first and restricts the two recursive predecessor
+ranges to either side of its minimizer. The total
+range lengths on each recursion level are $O(s)$,
+giving $O(s\log s)$ per layer. The closest candidates enclosing the observation range
+may be used as outer knots, since moving an outer
+knot inward cannot increase any chord gap. In the
+unrestricted problem these are the observed extrema.
+Additional knots never increase cost.
+
+For global optimality over unrestricted positions,
+fix a knot $z$ between its two neighboring knots
+and vary it through a gap between observations.
+For a quadratic objective, the contribution of
+every observation to its left or right is affine
+in $z$, since chord slack for $x^2$ is
+$(x-a)(b-x)$. The minimum occurs at a gap
+endpoint or a neighboring knot. For a piecewise-linear
+objective also split the gap at its breakpoints.
+On one resulting interval $g(z)=mz+c$.
+The portion of the chord costs depending on $z$ has
+the form $A/(z-a)+B/(b-z)$ plus a constant,
+where $a,b$ are the neighboring knots.
+The constants $A,B$ are nonpositive, because the
+affine extension of an active linear segment of
+a convex function lies below it at $a,b$, and the
+observation masses and distance factors are
+nonnegative. Thus the objective is concave in $z$
+between consecutive candidate events. Again move
+the knot to an endpoint, merging a duplicate if
+necessary. The total cost extends continuously
+at merging knots, since a shrinking interval
+contains no fixed observation with a nonvanishing
+chord gap. Repeating this operation removes every
+off-candidate knot without increasing cost.
+\end{proof}
+
+The objective breakpoints can be essential. For
+$g(x)=|x-1/2|$ and equal masses at $0$, $1/4$, $3/4$, and $1$,
+three knots suffice for zero gap if they include
+$1/2$. Keeping three observed atoms can only use
+$1/4$ or $3/4$ as the internal knot and has strictly
+positive gap, even though the candidate that gives zero
+is just the uniform prior. The objective is binary
+total variation about that prior.
+
+\begin{thebibliography}{9}
+\bibitem{bm} N. Bhatnagar and E. Maneva. A computational method
+for bounding the probability of reconstruction on trees.
+\emph{SIAM Journal on Discrete Mathematics} 25(2), 854--871, 2011.
+\url{https://doi.org/10.1137/090751244}.
+
+\bibitem{pw} G. Pagès and B. Wilbertz. Intrinsic stationarity
+for vector quantization: Foundation of dual quantization.
+\emph{SIAM Journal on Numerical Analysis} 50(2), 747--780, 2012.
+\url{https://doi.org/10.1137/110827041}.
+
+\bibitem{kt} A. Kartowsky and I. Tal. Greedy-merge degrading has
+optimal power-law. \emph{IEEE Transactions on Information Theory}
+65(2), 917--934, 2019.
+\url{https://doi.org/10.1109/TIT.2018.2879802}.
+
+\bibitem{certificate} Formal Phylogenetics research draft.
+A finite survey certificate for tree nonreconstruction.
+Formal Phylogenetics draft, \texttt{bhatnagar2011.5}.
+\url{https://github.com/vltanh/phylogenetics-open-questions/pull/1356}.
+
+\bibitem{erasure} Formal Phylogenetics research draft.
+From posterior surveys to independent erasure on trees.
+Formal Phylogenetics draft, \texttt{bhatnagar2011.6}.
+\url{https://github.com/vltanh/phylogenetics-open-questions/pull/1359}.
+\end{thebibliography}
+\end{document}

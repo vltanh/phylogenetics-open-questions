@@ -6893,9 +6893,117 @@
    "text": "Develop local versions of the (global) long indel alignment algorithms.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "Discussion, p. 537",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "Constructs a local version of the global long-indel alignment procedure in the original Discussion, preserving the distinct leading, interior, trailing and no-match tables of Table 1 and Eq. 13. It infers unknown beginning and end positions in both words and provides a local maximum, score and posterior. The method is exact conditional on exact supplied tables, and certificates are available when valid enclosures are supplied. Calculating those table entries from a continuous-time generator is the separate global model step. The draft uses one homologous core per pair and makes no approximation claim about statistical significance beyond its conditional null model.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Local alignment with long-indel chop-zone likelihoods",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/miklos2004.2-local-long-indel",
+       "shows": "A normalized local model puts one potentially homologous pair of long-indel core windows inside independent background flanks. Causal forward and reverse convolutions using the original four chop-zone tables sum every placement and alignment, and give posterior homology and endpoint probabilities. Length conditioning gives a background likelihood ratio, and a sparse maximum recurrence gives local traceback. Divide-and-conquer convolution accelerates inference with unbounded length tables, and entrywise table brackets certify total variation error in the posterior.",
+       "draft": true
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "lean": [
+      {
+       "name": "LocalIndel",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/miklos2004.2-local-long-indel/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-07",
+          "note": "The formal statements cover finite stabilization and forward and reverse fixed-point equations, cut partition, marked-path splitting, the no-match ending convolution, and monotonicity and posterior variation. The full cut-and-path reindexing, matched marginals and traceback and work bounds are manuscript results.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/4b8de53333bb0e18237a77507042405da2829163/answers/packages/miklos2004.2-local-long-indel/lean/LocalIndel/Results.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/4b8de53333bb0e18237a77507042405da2829163/answers/packages/miklos2004.2-local-long-indel/docs/paper.pdf"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "failed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-07",
+          "note": "The pinned frozen Lake build elaborates the registered declarations. Each frozen theorem in Solution is admitted and depends on sorryAx.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/060adb7c644c9ce184aca5a250ffabab5587d793/answers/packages/miklos2004.2-local-long-indel/lean/palomar/LocalIndel/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/060adb7c644c9ce184aca5a250ffabab5587d793/answers/packages/miklos2004.2-local-long-indel/lean/LocalIndel/Results.lean"],
+          "independent": true,
+          "earlier": true
+         },
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-07",
+          "note": "The extracted deterministic archive passed the pinned Lake build, transitive axiom audit, and Comparator in Lean, NanoDa and verified Con-Ron. Archive SHA-256 e341a85e5cf7574723b36da27f5c34f5b9d7713582a8de25b25a5c43750767b5.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/4b8de53333bb0e18237a77507042405da2829163/answers/packages/miklos2004.2-local-long-indel/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/4b8de53333bb0e18237a77507042405da2829163/answers/packages/miklos2004.2-local-long-indel/lean/palomar/LocalIndel/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/4b8de53333bb0e18237a77507042405da2829163/answers/packages/miklos2004.2-local-long-indel/submission/SHA256SUMS"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-07",
+          "note": "Strict row displacement gives finite stabilization. The marked route proof factors before and after its matching position, and the no-match endpoint proof reindexes its full rectangle into a convolution. Nonnegative products preserve input bounds, and finite mass algebra gives total variation. Independent tests compare arbitrary small table inputs and exact rational contracts.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/4b8de53333bb0e18237a77507042405da2829163/answers/packages/miklos2004.2-local-long-indel/lean/LocalIndel/Results.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/4b8de53333bb0e18237a77507042405da2829163/answers/packages/miklos2004.2-local-long-indel/checks/verify.py"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Strict consuming match offsets make the recurrence causal. The four chop laws determine nonnegative path weights, and cutting marked paths and grouping cut events gives the forward and reverse marginals. Polynomial packing and row splitting preserve cross contributions. The lower-table normalized law is a component of the true law at relative mass at least the lower-to-upper likelihood ratio. Literal cut and matching enumeration agrees for zero likelihoods, empty rows and tied traceback scores.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/4b8de53333bb0e18237a77507042405da2829163/answers/packages/miklos2004.2-local-long-indel/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/4b8de53333bb0e18237a77507042405da2829163/answers/packages/miklos2004.2-local-long-indel/checks/verify.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Miklós, Lunter and Holmes Discussion p. 537 asks for local versions, and Table 1 and equations (13) and (16)–(17) distinguish leading, interior, trailing and no-match chops. Lunter et al. Figure 5 supplies the padded pair-HMM precedent. SimBa-SAl estimates those chops for supplied sequence pairs and Ezawa R8-1 gives factorization of correctly enumerated histories. The draft extends table-based inference to an unknown homologous window with specified flanks.",
+        "evidence": ["https://doi.org/10.1093/molbev/msh043", "https://doi.org/10.1101/gr.6725608", "https://doi.org/10.1093/sysbio/syy059", "https://doi.org/10.1186/s12859-016-1105-7", "https://github.com/vltanh/phylogenetics-open-questions/blob/4b8de53333bb0e18237a77507042405da2829163/answers/packages/miklos2004.2-local-long-indel/docs/paper.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "The padded pair HMM localizes a homologous core for mixture-geometric gaps. SimBa-SAl supplies the different long-indel chop law for a fixed sequence pair. Joint inference of unknown core endpoints with all four of the specific chop-zone laws is outside these papers.",

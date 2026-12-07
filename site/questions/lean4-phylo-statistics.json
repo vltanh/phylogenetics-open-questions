@@ -3913,7 +3913,123 @@
    "text": "Design a general-purpose strategy for choosing the skeleton of the survey at each iteration, for instance from the current distribution by sampling a few probability vectors from it, that gives good bounds.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 3.3, remark 3, p. 865"
+   "state": "partial",
+   "at": "Section 3.3, remark 3, p. 865",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "The draft gives budgeted, distribution-adaptive survey skeletons for finite posterior laws, occupied-cell loss bounds and an exact rational reference implementation. Global binary knot optimization covers quadratic and convex piecewise-linear losses. Higher-dimensional optimization is over the charged hierarchy.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Adaptive skeletons for finite posterior surveys",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/bhatnagar2011.4-adaptive-skeleton",
+       "shows": "Local barycentric simplexes and a budgeted dynamic program minimize Jensen slack over charged prunings of a finite hierarchy. Occupied-cell estimates bound the quadratic slack, and comparison with a supplied feasible grid preserves its certified bound. Binary Monge chord costs give an exact knot algorithm for quadratic and convex piecewise-linear losses.",
+       "draft": true
+      }
+     ],
+     "lean": [
+      {
+       "name": "AdaptiveSurvey",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/bhatnagar2011.4-adaptive-skeleton/lean",
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Lean covers the local martingale representation, including zero mass on inactive coordinates, the quadratic slack and occupied-cell bound, convex refinement monotonicity, exact capped option sets, the binary Monge inequality and the breakpoint example. It models hierarchy options as finite-depth child-list recursion. Minimizing arrays, timing, covering rates, unrestricted binary candidate reductions, lattice comparison and recursive survey propagation are manuscript results.",
+          "evidence": ["answers/packages/bhatnagar2011.4-adaptive-skeleton/docs/FORMALIZATION.md", "answers/packages/bhatnagar2011.4-adaptive-skeleton/lean/AdaptiveSurvey/Defs.lean", "answers/packages/bhatnagar2011.4-adaptive-skeleton/lean/palomar/AdaptiveSurvey/Challenge.lean", "answers/packages/bhatnagar2011.4-adaptive-skeleton/lean/palomar/AdaptiveSurvey/formalization.yaml"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The standalone archive passes its checksum, Palomar v0.4 metadata, exact executable checks, pinned Lake build and target axiom audit. Comparator accepts the extracted Challenge and Solution through Lean, NanoDa and verified Con-Ron. The Solution uses propext, Quot.sound and Classical.choice.",
+          "evidence": ["answers/packages/bhatnagar2011.4-adaptive-skeleton/lean/lean-toolchain", "answers/packages/bhatnagar2011.4-adaptive-skeleton/lean/scripts/Audit.lean", "answers/packages/bhatnagar2011.4-adaptive-skeleton/lean/palomar/AdaptiveSurvey/formalization.yaml", "answers/packages/bhatnagar2011.4-adaptive-skeleton/lean/palomar/AdaptiveSurvey/comparator.json", "answers/packages/bhatnagar2011.4-adaptive-skeleton/submission/SHA256SUMS"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The local decomposition rewrites the sum of coordinate differences as the simplex radius. The variance proof separates zero radius and expands squares in the positive case. Finite Jensen and affine barycentric averaging compare child and parent costs. The pruning proof commutes budget caps through pair addition using nonnegative natural charges. The Monge proof uses nested intervals and interpolates the affine difference between the endpoints of the overlap.",
+          "evidence": ["answers/packages/bhatnagar2011.4-adaptive-skeleton/lean/AdaptiveSurvey/Main.lean", "answers/packages/bhatnagar2011.4-adaptive-skeleton/lean/scripts/Audit.lean", "answers/packages/bhatnagar2011.4-adaptive-skeleton/docs/paper.pdf"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Coordinate minima give nonnegative barycentric weights, and the conditional variance identity gives exact quadratic slack. Child simplexes are nested and the parent affine interpolant majorizes the loss on them. The cut recurrence covers every charged pruning and the occupied-cell bound charges each expanded node. The lattice variance lower bound is attained by systematic rounding. Pointwise chord extension and affine interpolation on the overlapping interval give Monge costs. Endpoint movement reduces quadratic and piecewise-linear knot positions to their respective finite candidates. Independent rational enumeration covers pruning and posterior likelihoods, alongside binary and lattice witnesses.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1363/commits/50f18580c0fbba1e6cf2880208a4ead9f35acd26", "answers/packages/bhatnagar2011.4-adaptive-skeleton/docs/paper.pdf", "answers/packages/bhatnagar2011.4-adaptive-skeleton/checks/adaptive.py", "answers/packages/bhatnagar2011.4-adaptive-skeleton/checks/verify.py", "answers/packages/bhatnagar2011.4-adaptive-skeleton/checks/independent.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Section 3.3, remark 3 asks for an effective skeleton selected from the current posterior law. The draft gives such a construction under a charged pruning budget. The covering estimate is conditional on support concentration and available refinement depth. Its unrestricted binary optimization covers quadratic and convex piecewise-linear losses. Published binary negative-entropy upgrading is a distinct objective and general Euclidean dual quantization supplies related geometry.",
+        "evidence": ["https://doi.org/10.1137/090751244", "https://doi.org/10.1137/110827041", "https://doi.org/10.1109/TIT.2018.2879802", "https://github.com/vltanh/phylogenetics-open-questions/pull/1363/commits/50f18580c0fbba1e6cf2880208a4ead9f35acd26", "answers/packages/bhatnagar2011.4-adaptive-skeleton/docs/SOURCES.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "Binary channel upgrading gives barycentric surveys for finite binary posterior laws. The mutual-information increase is their Jensen slack for negative entropy, so the published dynamic program answers this objective at a survey step. Higher-dimensional posterior laws and other losses require separate results.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Greedy-Merge Degrading Has Optimal Power-Law",
+       "url": "https://doi.org/10.1109/TIT.2018.2879802",
+       "authors": "Assaf Kartowsky and Ido Tal",
+       "year": "2019",
+       "shows": "Proves exact binary channel upgrading and its dynamic program for the mutual-information increase."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Bhatnagar and Maneva ask for efficient survey skeleton selection after Section 3.3. A channel upgrade factors as input to upgraded output to original output. Conditioning on the original output makes the upgraded posterior a mean-preserving split of the original posterior. Conversely, a survey coupling defines this channel factorization for the prior given by the mean posterior. The increase in mutual information is the Jensen loss for negative entropy. Theorem 14 and Section V-D select a budgeted binary knot set exactly. The result covers the binary negative-entropy objective.",
+        "evidence": ["https://doi.org/10.1137/090751244", "https://doi.org/10.1109/TIT.2018.2879802", "https://arxiv.org/abs/1703.04923"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "bhatnagar2011.5",
