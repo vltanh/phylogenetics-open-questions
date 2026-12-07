@@ -1,0 +1,74 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}\newtheorem{corollary}[theorem]{Corollary}\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Comp}{\operatorname{Comp}}
+\title{Compression preserves terminal planarity and terminal orders}
+\author{Formal Phylogenetics research project}\date{}
+\begin{document}\maketitle
+\begin{abstract}
+Moulton and Wu ask whether terminal planarity of a normal rooted network is preserved and reflected by contracting arcs with outdegree one at their tail and indegree one at their head. We prove this for every finite simple rooted acyclic digraph with all sinks labelled. More precisely, the augmented graphs have canonically corresponding sphere rotation systems, preserving the order of the terminals at the added vertex. An embedding of the compressed graph lifts in linear time. Together with the known criterion for regular networks, this proves that a normal network is terminal planar precisely when its hardwired clusters form a pyramid.
+\end{abstract}
+
+\section{Networks, terminal faces and the compression}
+Moulton and Wu \cite[Sec.~6, p.~1296]{mw} define $\Comp(N)$ by collapsing each arc $(u,v)$ for which $u$ has outdegree one and $v$ has indegree one. They ask if a normal rooted phylogenetic network $N$ is terminal planar precisely when $\Comp(N)$ is. A terminal-planar drawing is an ordinary crossing-free planar drawing with the root and every named leaf incident to the outer face. A normal network is tree-child and shortcut-free. The paper's Theorem~3.1 characterizes terminal planarity by upward planarity of the completion with a new sink receiving an arc from each leaf. In proving this result the authors also add an arc from the root to the new sink. Their Theorem~3.3 gives linear-time terminal-planarity recognition and drawing. We will use the underlying undirected graph of that augmented digraph, keeping its directed incidences to lift embeddings. Terminal planarity of the compression and preservation of individual terminal orders are the issues here.
+
+Let $N$ be a finite simple directed acyclic graph with unique source $s$. Every sink is a distinct named taxon. Degree-one roots, reticulate sinks, and vertices of indegree and outdegree both one are allowed. The journal network convention excludes the last kind; including it permits chains of eligible arcs. Every vertex is reached by $s$ and reaches some sink. Let $A(N)$ be the simple digraph obtained by adding a new sink $t$ and the arcs $s t$ and $x t$ for every named sink $x$, using just one copy if $s=x$. Miyaji et al. \cite[Def.~4.1, Thm.~4.2]{miyaji} explicitly characterize terminal planarity by planarity of this fresh-apex augmentation for networks with a unary stem and ordinary sinks. The same topological equivalence holds here, including arbitrary source and sink degrees: $N$ is terminal planar if and only if $U(A(N))$ is planar. To see this, place $t$ in the common face and draw a star to the terminals. This is possible even at repeated boundary incidences by picking one occurrence of each terminal on a regularized facial boundary. In reverse, delete $t$ and the incident arcs. All their old neighbors border the merged face, which can be chosen outer on the sphere. A \emph{terminal order} specifies a cyclic order of the distinct terminal incidences at $t$ in such an augmented embedding. It includes the root as well as the named sinks.
+
+The eligible arcs form vertex-disjoint directed paths, counting singleton vertices as paths when necessary. All external incoming arcs of a path enter its head, and all external outgoing arcs leave its tail. The quotient by these paths is acyclic, since any directed cycle in the quotient could be expanded through the paths. It is simple: between two classes a directed arc can only join the tail of the first to the head of the second. Two oppositely directed arcs are excluded by acyclicity. The incoming degree at the head and outgoing degree at the tail are unchanged in the quotient. Consequently an initially ineligible external arc remains ineligible. This quotient computes all successive contractions independently of their order. The root transfers to its path's class, and any sink label transfers to its terminal class.
+
+\section{Lifting an embedding}
+A sphere rotation system assigns a cyclic list of neighbors at every vertex, with a common orientation, giving a cellular embedding in the oriented sphere. The graphs here are connected. Reversing every rotation simultaneously gives the mirror. The following elementary form of bimodality explains why an arbitrary embedding of the augmented compressed network is enough.
+\begin{lemma}\label{bimodal}
+In any spherical embedding of a finite simple acyclic digraph with one source and one sink, the incoming arcs at a vertex are consecutive in cyclic order, and the outgoing arcs are consecutive as well.
+\end{lemma}
+\begin{proof}
+There is nothing to check at a pure source or sink. The strict ancestors of a mixed vertex $v$ induce a connected subgraph: their paths from the source stay strictly ancestral. It contains all incoming neighbors. Similarly, the strict descendants connect all outgoing neighbors to the sink. These two subgraphs are disjoint by acyclicity. Take a disk about $v$ meeting just its incident arc stubs. If two incoming and two outgoing stubs alternate around its rim, the complementary disk contains a connector joining the incoming pair through ancestors and a disjoint connector joining the outgoing pair through descendants. Two arcs in a disk whose distinct boundary endpoints alternate must meet, a contradiction. Absence of alternation is exactly the asserted cyclic interval property.
+\end{proof}
+This argument also follows from standard plane $st$-graph embeddings and bimodality of upward drawings \cite{bettayeb,upward}; the proof uses only the two connected neighborhoods.
+
+\begin{theorem}\label{main}
+For at least two taxa, contraction induces a bijection between the sphere rotation systems of $U(A(N))$ and $U(A(\Comp(N)))$. The bijection fixes the cyclic root-and-taxon order, and commutes with simultaneous mirror reversal. In particular,
+\[
+ N\text{ is terminal planar}\quad\Longleftrightarrow\quad \Comp(N)\text{ is terminal planar}.
+\]
+The same statements apply with a single taxon when the compressed root and sink are distinct. For a chain whose compression identifies root and sink, terminal planarity still holds on both sides.
+\end{theorem}
+\begin{proof}
+Augmentation commutes with contraction of each network path, transferring the root and sink incidences at $t$ to the corresponding path classes. Distinct neighbors of a compressed vertex correspond to distinct external arcs. Contracting a path in a sphere embedding splices the cyclic orders at its ends and preserves planarity. The rotation at $t$ has the same terminal names.
+
+For the inverse, draw disjoint disks around the compressed vertices. At a nonroot nonsingleton path class $c$, all incoming arcs of $A(\Comp(N))$ belong at the old head and all outgoing arcs belong at the old tail. This includes the arc to $t$ if the tail was a labelled sink. Both classes of darts are nonempty. By Lemma~\ref{bimodal} these darts consist of a head interval and a tail interval on the rim. Split $c$ into head and tail connected by the path, attaching the incoming stubs in their given order to the head and the outgoing stubs in their given order to the tail. One can draw each fan in its own half of the disk, meeting only the joining path at its appropriate endpoint.
+
+At the compressed root the special arc to $t$ attaches to the old root (the head) and the original outgoing network arcs attach to the tail. When the class has multiple vertices and its tail is not a sink, the head interval is just this one special incidence and its complement is nonempty. This handles a unary root, although all its compressed arcs point outwards. Singleton classes keep their original rotation. The construction does not need an indegree restriction on a labelled sink.
+
+More explicitly, start each rim list at its unique tail-to-head boundary. The rim list and the restored head and tail rotations are
+\[
+(a_1,\ldots,a_i,b_1,\ldots,b_j),\qquad
+(a_1,\ldots,a_i,\mathrm{next}),\qquad
+(b_1,\ldots,b_j,\mathrm{prev}),
+\]
+respectively. Each intermediate vertex has its sole two-entry cyclic order. Contracting the joining path recovers the rim list. Conversely, splicing an original path's head and tail rotations then applying this rule recovers the original rotations up to cyclic shifts. Thus the construction is an inverse on labelled-dart rotation systems. Reversing every list exchanges the orientation consistently. The apex is outside all disks and every dart incident to it keeps its corresponding terminal identity. Finally, only a graph consisting of a directed path from source to sole sink can place both in one class. Its two augmented graphs are a cycle (or a single edge in the singleton case) and a single edge after compression; both are planar. When the two terminal incidences merge into one, the cyclic-order claim has the distinct-terminal qualification stated above.
+\end{proof}
+
+\begin{corollary}\label{normal}
+Let $N$ be normal. Then $N$ is terminal planar if and only if its hardwired cluster system is a pyramid. The same criterion holds whenever $\Comp(N)$ is regular.
+\end{corollary}
+\begin{proof}
+The hardwired cluster at a vertex is the set of named sinks reachable from it. The vertices of each eligible path have identical clusters since its nonterminal vertices have no alternative outgoing arc. Contracting it preserves reachability between classes, as directed paths lift through the chains. Thus the set of clusters is unchanged. Moulton and Wu state regularity of the compressed normal network in the formulation of the question \cite[Sec.~6]{mw}; the semi-regular criterion in \cite[Thm.~2, Cor.~14]{clusters} also explains this reduction. A regular network is the Hasse diagram of its hardwired cluster family; Moulton and Wu's Theorem~5.1 characterizes its terminal planarity by the pyramid property. Apply that theorem and Theorem~\ref{main}. Concretely this property asks that the clusters are intervals in a single linear taxon order and that every nonempty pairwise cluster intersection is present.
+\end{proof}
+
+\section{Recognition and drawing certificates}
+Compute parent and child counts and find the disjoint chains in $O(|V|+|E|)$ time. Apply any linear-time planarity algorithm with an embedding output to $U(A(\Comp(N)))$; the source's linear-time algorithm already recognizes terminal-planar networks. The contribution here is the exact transfer of compressed embeddings and their orders. Each normalization, splicing and local fan construction uses a constant amount of work per incidence or restored vertex. Thus obtaining both augmented rotation systems costs linear time from a compressed embedding. A negative certificate can combine the contraction classes with a Kuratowski subdivision in the compressed augmentation, a nonplanar minor of the original graph.
+
+The implementation outputs a dictionary of clockwise neighbors for each expanded vertex together with the terminal order. Starting from a dart $(u,v)$, the next face dart is $(v,w)$ where $w$ follows $u$ around $v$. Each dart occurs in one facial orbit. Checking all darts and $|V|-|E|+f=2$ verifies a connected spherical rotation system in linear time. To obtain explicit curves, draw the augmented rotation on an integer grid and let $a$ denote the apex point. Remove the apex and its incident arcs; apply inversion $I(y)=(y-a)/\|y-a\|^2$ to every remaining vertex and straight edge. The parametric arc for edge $uv$ is $I((1-t)p_u+tp_v)$ for $0\le t\le1$. No such segment meets $a$. The old merged face contains $a$ and becomes the outer face under inversion. This gives exact crossing-free terminal drawings from the stored integer coordinates. The orientation reversal under inversion leaves the labelled cyclic order available in the original augmented certificate.
+
+In Lemma~\ref{bimodal}, directing all sinks to the same apex supplies the descendant connector. The companion Lean development proves preservation of the hardwired cluster family and distinct terminal classes when there are at least two sinks. It checks the immediate apex-list projection and the inverse identities for local splicing. The bimodality and spherical embedding correspondence are established by the manuscript proofs.
+
+\begin{thebibliography}{9}
+\bibitem{mw} V. Moulton and T. Wu. Planar rooted phylogenetic networks. \emph{IEEE/ACM TCBB} 20 (2023), 1289--1297. \href{https://doi.org/10.1109/TCBB.2022.3185670}{Article}.
+\bibitem{miyaji} H. Miyaji, Y. Noguchi, H. Liu, T. Suzuki, K. Watanabe, T. Wu and M. Hayamizu. A characterization of terminal planar networks by forbidden structures. Preprint (2026). \href{https://arxiv.org/abs/2603.16657}{arXiv:2603.16657}.
+\bibitem{clusters} M. Hellmuth, D. Schaller and P. F. Stadler. Clustering systems of phylogenetic networks. \emph{Theory in Biosciences} 142 (2023). \href{https://doi.org/10.1007/s12064-023-00398-w}{Article}.
+\bibitem{bettayeb} G. Di Battista and R. Tamassia. Algorithms for plane representations of acyclic digraphs. \emph{Theor. Comput. Sci.} 61 (1988), 175--198. \href{https://doi.org/10.1016/0304-3975(88)90123-5}{Article}.
+\bibitem{upward} W. Didimo. Upward planar drawings and switch-regularity heuristics. \emph{JGAA} 10 (2006), 259--285. \href{https://doi.org/10.7155/jgaa.00127}{Article}.
+\end{thebibliography}\end{document}
