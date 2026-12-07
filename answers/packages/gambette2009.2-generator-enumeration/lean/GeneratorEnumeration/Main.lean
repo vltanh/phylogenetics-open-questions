@@ -1,0 +1,5 @@
+module
+
+public import GeneratorEnumeration.Size
+public import GeneratorEnumeration.Decorations
+public import GeneratorEnumeration.Numerator

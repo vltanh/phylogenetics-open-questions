@@ -1,0 +1,13 @@
+import GeneratorEnumeration.Solution
+
+#print axioms GeneratorEnumeration.degree_balance
+#print axioms GeneratorEnumeration.exact_vertex_count
+#print axioms GeneratorEnumeration.vertex_bound
+#print axioms GeneratorEnumeration.moving_side_empty
+#print axioms GeneratorEnumeration.leaf_labels_on_side_cycle
+#print axioms GeneratorEnumeration.fixed_count_average
+#print axioms GeneratorEnumeration.two_sink_core_swap
+#print axioms GeneratorEnumeration.fixed_sink_count
+#print axioms GeneratorEnumeration.two_sink_head_coefficient
+#print axioms GeneratorEnumeration.reduced_head_rank_bound
+#print axioms GeneratorEnumeration.rank_three_cleared_numerator
