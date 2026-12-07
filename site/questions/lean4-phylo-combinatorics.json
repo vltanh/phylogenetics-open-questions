@@ -15245,7 +15245,73 @@
    "text": "Develop further heuristic reduction rules for Cluster Editing, especially with weighted edges, and refined fixed-parameter algorithms for other forbidden-subgraph modification problems such as Directed Perfect Phylogeny.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 10.1.1, pp. 168–169"
+   "state": "solved",
+   "at": "Section 10.1.1, pp. 168–169",
+   "answer": "Published optimum-preserving reductions for weighted Cluster Editing use heavy-pair and almost-clique tests, with heuristic candidate selection and budget bounds. Directed perfect phylogeny editing on complete binary data has an $O^*(3.24^k)$ algorithm and an $O(k^3)$-vertex kernel for $k$ entry flips. The same newer algorithm paper gives $O^*(2.22^k)$ for bipartite $P_4$ editing.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "This answers both concrete requests in §10.1.1. The weighted reductions apply to the sum of insertion and deletion penalties on all unordered pairs, with no prescribed number of clusters. The phylogeny editing algorithms preserve the taxa–characters bipartition, allow both kinds of unit-cost flip in a complete binary matrix, and measure the budget by the total number of flips. Bipartite $P_4$ editing supplies a second forbidden-subgraph example. Completion with missing data and editing known entries in such a matrix are separate models. The original research direction prescribes no single running time for every possible forbidden graph.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Exact Algorithms for Cluster Editing: Evaluation and Experiments",
+       "url": "https://doi.org/10.1007/s00453-009-9339-7",
+       "authors": "Sebastian Böcker, Sebastian Briesemeister, Gunnar W. Klau",
+       "year": "2011",
+       "shows": "The model assigns a signed edit cost to every vertex pair. The rules preserve the optimum and can be run with a heuristic choice of almost-clique candidates and an upper bound from a feasible clustering. Section 7 reports reductions on genuinely weighted instances."
+      },
+      {
+       "title": "Incomplete Directed Perfect Phylogeny",
+       "url": "https://doi.org/10.1137/S0097539702406510",
+       "authors": "Itsik Pe’er, Tal Pupko, Ron Shamir, Roded Sharan",
+       "year": "2004",
+       "shows": "A complete binary matrix has a directed perfect phylogeny exactly when its incidence graph contains no induced $P_5$ with taxon endpoints. The corresponding incomplete-data completion problem is a graph sandwich problem."
+      },
+      {
+       "title": "Faster parameterized algorithms for Bicluster Editing and Flip Consensus Tree",
+       "url": "https://doi.org/10.1016/j.tcs.2023.113796",
+       "authors": "Dekel Tsur",
+       "year": "2023",
+       "shows": "The abstract states bounds of $O^*(2.22^k)$ for bipartite $P_4$ editing and $O^*(3.24^k)$ for editing to exclude induced $P_5$ paths with endpoints in the designated part. Both problems permit up to $k$ cross-part edge toggles."
+      },
+      {
+       "title": "A Cubic-Vertex Kernel for Flip Consensus Tree",
+       "url": "https://doi.org/10.1007/s00453-012-9663-1",
+       "authors": "Christian Komusiewicz, Johannes Uhlmann",
+       "year": "2014",
+       "shows": "For the same bipartite editing problem, Theorem 1 supplies the $O(k^3)$-vertex kernel and Corollary 1 gives $O(3.68^k+|V_c|^2|V_t||E|)$ running time."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Böcker et al., §3, use the sum of positive incident weights to certify a nonedge, signed perturbation bounds to force a heavy edge, and an internal minimum cut to certify an almost clique. The safe Rule 3 as stated compares the edge with the sum of the other positive weights at both ends. In the incremental score display the second sum has a plus sign. With signed weights 1 on uv, −10 on uw and 5 on vw, that score is nonnegative for uv although every optimum separates u and v. The safe inequalities passed an exhaustive small weighted-graph check. The test for two nonnested overlapping column supports produces exactly the induced path with taxon endpoints. Tsur’s published abstract supports the bipartite path editing bounds. Komusiewicz and Uhlmann’s Theorem 1 and Corollary 1 give the kernel and additive bound.",
+        "evidence": ["https://d-nb.info/973911271/34", "https://doi.org/10.1007/s00453-009-9339-7", "https://www.tau.ac.il/~talp/publications/siamJ2004.pdf", "https://www.sciencedirect.com/science/article/abs/pii/S0304397523001093", "https://www.uni-marburg.de/de/fb12/arbeitsgruppen/algorith/paper/flip-tree-algorithmica.pdf/@@download/file/flip-tree-algorithmica.pdf", "https://hdl.handle.net/11368/3019970", "https://arxiv.org/abs/1112.4536", "https://github.com/vltanh/phylogenetics-open-questions/blob/3ff325c30506388056b50381aab7d6701c87b49a/answers/packages/gramm2003-consensus.30-forbidden-subgraph-editing/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Gramm, §10.1.1, pp. 168–169, treats minimum total edit weight to a disjoint union of cliques. His request for heuristic reductions follows the separate joint-parameter question. The published safe reductions and heuristic candidate search address his weighted objective without fixing the cluster count. In the requested directed perfect phylogeny example, one matrix flip changes one incidence edge while preserving the taxa and character parts. The Tsur result therefore covers the named complete-data editing example. Pe’er et al., Proposition 7, identifies completion as a sandwich problem in which every observed entry remains fixed.",
+        "evidence": ["https://d-nb.info/973911271/34", "https://doi.org/10.1007/s00453-009-9339-7", "https://www.tau.ac.il/~talp/publications/siamJ2004.pdf", "https://www.sciencedirect.com/science/article/abs/pii/S0304397523001093", "https://www.uni-marburg.de/de/fb12/arbeitsgruppen/algorith/paper/flip-tree-algorithmica.pdf/@@download/file/flip-tree-algorithmica.pdf", "https://hdl.handle.net/11368/3019970", "https://arxiv.org/abs/1112.4536", "https://github.com/vltanh/phylogenetics-open-questions/blob/3ff325c30506388056b50381aab7d6701c87b49a/answers/packages/gramm2003-consensus.30-forbidden-subgraph-editing/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "gramm2003-consensus.31",

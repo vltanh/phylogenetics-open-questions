@@ -209,14 +209,132 @@
    "text": "Identify orthologous regions between species automatically, a step LAGAN and MLAGAN assume done and which is challenging in a whole-genome alignment pipeline.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 726"
+   "state": "solved",
+   "at": "Discussion, p. 726",
+   "answer": "The automated LAGAN pipeline selects putative orthologous regions before global alignment. Progressive Cactus also reports orthology-specific intervals and represents multiple orthology after lineage-specific duplication.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The LAGAN pipeline supplies automated upstream selection of putatively orthologous genomic windows. A region can have multiple candidates. Agreement with the predicted-exon synteny map is an empirical check on placement. Progressive Cactus supplies model-based orthology predictions, including multiple copies after a lineage-specific duplication. Its duplication history is restricted to the guide tree, with duplications assigned to branches and unordered within each branch. Local gene-tree discordance from incomplete lineage sorting or horizontal transfer falls outside that representation.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "LAGAN and Multi-LAGAN: Efficient Tools for Large-Scale Multiple Alignment of Genomic DNA",
+       "url": "https://doi.org/10.1101/gr.926603",
+       "authors": "Brudno et al.",
+       "year": "2003",
+       "shows": "Starts from apparent orthologous regions and identifies automated selection of those regions as a whole-genome alignment problem."
+      },
+      {
+       "title": "Automated Whole-Genome Multiple Alignment of Rat, Mouse, and Human",
+       "url": "https://doi.org/10.1101/gr.2067704",
+       "authors": "Michael Brudno, Alexander Poliakov, Asaf Salamov, Gregory M. Cooper, Arend Sidow, Edward M. Rubin, Victor Solovyev, Serafim Batzoglou, Inna Dubchak",
+       "year": "2004",
+       "shows": "Groups local matches into candidate regions before LAGAN global alignment. Reports agreement with a three-way map built independently from predicted exons, with lower agreement for shorter alignments."
+      },
+      {
+       "title": "Progressive Cactus is a multiple-genome aligner for the thousand-genome era",
+       "url": "https://doi.org/10.1038/s41586-020-2871-y",
+       "authors": "Joel Armstrong, Glenn Hickey, Mark Diekhans, Ian T. Fiddes, Adam M. Novak, Alden Deran, Qi Fang, Duo Xie, Shaohong Feng, Josefin Stiller, Diane Genereux, Jeremy Johnson, Voichita Dana Marinescu, Jessica Alföldi, Robert S. Harris, Kerstin Lindblad-Toh, David Haussler, Elinor Karlsson, Erich D. Jarvis, Guojie Zhang, Benedict Paten",
+       "year": "2020",
+       "shows": "Reconstructs ancestral assemblies on a guide tree with outgroups and resolves duplications to species branches. The model retains multiple orthologous copies after lineage-specific duplication. The comparison evaluates duplication-timing predictions from two filters."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "The Brudno strategy permits several candidate windows and assesses placement by concordance with an independently constructed synteny map. Its agreement is weaker for short windows. Progressive Cactus uses ancestral reconstructions to assign duplications to guide-tree branches, with the HAL orthologue export exposed in the archived source. The named best-hit comparison commit separates primary and secondary inputs. Its default secondary filter checks whether both existing blocks contain multiple distinct species; Methods describes rejecting a shared outgroup species. The implementation and published evaluations support model-based predictions.",
+        "evidence": ["https://pmc.ncbi.nlm.nih.gov/articles/PMC383314/", "https://www.nature.com/articles/s41586-020-2871-y", "https://github.com/ComparativeGenomicsToolkit/cactus/blob/450da744ae7375dd2b5cfb4b304fdf582beb62e3/src/cactus/cactus_progressive_config.xml#L97", "https://github.com/ComparativeGenomicsToolkit/cactus/blob/450da744ae7375dd2b5cfb4b304fdf582beb62e3/caf/impl/filtering.c#L125-L142", "https://github.com/ComparativeGenomicsToolkit/hal/blob/68db41d49123eee9dbe0c88da5bd989493019836/maf/impl/hal2maf.cpp#L61-L62", "https://github.com/vltanh/phylogenetics-open-questions/blob/faad8ccda330252d8dfdde36a7a948808e7195c8/answers/literature--lagan.2--automatic-orthologous-regions.json"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "The LAGAN Discussion p. 726 asks for automated selection of apparent orthologous regions. Brudno et al. 2004 Figure 1 and Methods group and filter BLAT hits to choose candidate regions before global alignment. Their independent exon-synteny comparison confirms the empirical scope. Progressive Cactus supplies a separate assembly-to-alignment method with orthology-specific output under its guide-tree model.",
+        "evidence": ["https://pmc.ncbi.nlm.nih.gov/articles/PMC430158/", "https://pmc.ncbi.nlm.nih.gov/articles/PMC383314/", "https://www.nature.com/articles/s41586-020-2871-y", "https://github.com/vltanh/phylogenetics-open-questions/pull/1240"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "lagan.3",
    "text": "Align genomic sequences in the presence of genome rearrangements, which LAGAN and MLAGAN assume absent.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 726"
+   "state": "solved",
+   "at": "Discussion, p. 726",
+   "answer": "Shuffle-LAGAN uses a one-sided monotone conservation map for pairwise alignment across rearrangements. progressiveMauve gives multiple genome alignments as sets of locally collinear blocks with different relative orders or orientations.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The methods provide base-level alignments through changes in genomic order and orientation. Shuffle-LAGAN marks consistent segments in a pairwise map, with directional reuse of positions at duplicated regions. ProgressiveMauve uses a guide tree to select anchors and report a multiple alignment in locally collinear blocks. Its positional homology objective chooses correspondences among duplicated positions; enumerating all homologous copies requires a different alignment objective.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "LAGAN and Multi-LAGAN: Efficient Tools for Large-Scale Multiple Alignment of Genomic DNA",
+       "url": "https://doi.org/10.1101/gr.926603",
+       "authors": "Brudno et al.",
+       "year": "2003",
+       "shows": "Identifies rearranged sequence alignment as an open direction and constructs a rough map using anchors ordered in both sequences."
+      },
+      {
+       "title": "Glocal alignment: finding rearrangements during alignment",
+       "url": "https://doi.org/10.1093/bioinformatics/btg1005",
+       "authors": "Michael Brudno, Sanket Malde, Alexander Poliakov, Chuong B. Do, Olivier Couronne, Inna Dubchak, Serafim Batzoglou",
+       "year": "2003",
+       "shows": "Chooses a conservation map monotone on the first input, permits rearrangement on the second, and applies LAGAN to consistent parts. The one-sided constraint makes reported duplication relationships depend on argument order."
+      },
+      {
+       "title": "progressiveMauve: Multiple Genome Alignment with Gene Gain, Loss and Rearrangement",
+       "url": "https://doi.org/10.1371/journal.pone.0011147",
+       "authors": "Aaron E. Darling, Bob Mau, Nicole T. Perna",
+       "year": "2010",
+       "shows": "Projects anchors onto genome pairs, scores locally collinear blocks by anchors and breakpoints, and aligns the selected blocks separately. The algorithm seeks positional homology across differing gene content and rearrangement."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Disjoint first-input anchors can map to out-of-order, opposite-strand or overlapping intervals in the second input, explaining both rearrangement support and directional duplication treatment. ProgressiveMauve’s Eq. (3) scores projected blocks and Eq. (6) combines pairwise contributions. Replaying the Debian progressiveMauve build on synthetic sequences yielded the expected relative block swap and reversed strand in the same multiple alignment. The pinned LAGAN mirror invokes the later SuperMap workflow. It emitted XMFA on the swapped pair and stopped with an empty SuperMap output on the independently inverted pair. The original Shuffle-LAGAN result is checked from its paper.",
+        "evidence": ["https://ai.stanford.edu/~chuongdo/papers/glocal.pdf", "https://doi.org/10.1371/journal.pone.0011147", "https://doi.org/10.1101/gr.081778.108", "https://github.com/incertae-sedis/lagan/blob/ecd616008f9c830c91f90ac2f49c4c9788d3e8f2/slagan.pl#L94-L102", "https://deb.debian.org/debian/pool/main/p/progressivemauve/progressivemauve_1.2.0+4713+dfsg-5+b3_amd64.deb", "https://github.com/vltanh/phylogenetics-open-questions/blob/02a7f854326d083c3721750bfcf876ac675a680d/answers/literature--lagan.3--rearranged-genomes.json"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "The LAGAN Discussion p. 726 asks for genomic sequence alignments when rearrangements invalidate genome-wide collinearity. Shuffle-LAGAN Sections 2.1 through 2.2.3 and Figure 2 give the pairwise method. progressiveMauve’s pairwise projections and anchored profile alignment give a separate multiple-genome method. The published methods address the rearrangement scope.",
+        "evidence": ["https://pmc.ncbi.nlm.nih.gov/articles/PMC430158/", "https://ai.stanford.edu/~chuongdo/papers/glocal.pdf", "https://doi.org/10.1371/journal.pone.0011147", "https://github.com/vltanh/phylogenetics-open-questions/pull/1239"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "lagan.4",
