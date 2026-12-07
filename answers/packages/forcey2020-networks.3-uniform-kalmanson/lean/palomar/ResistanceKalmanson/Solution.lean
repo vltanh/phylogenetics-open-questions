@@ -1,4 +1,8 @@
-import ResistanceKalmanson.Main
+module
+
+public import ResistanceKalmanson.Main
+
+@[expose] public section
 
 /-! The Challenge's declarations, with exactly matching types. -/
 noncomputable section

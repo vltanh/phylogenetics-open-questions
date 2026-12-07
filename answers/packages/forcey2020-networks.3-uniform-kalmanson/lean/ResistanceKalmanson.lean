@@ -1,1 +1,3 @@
-import ResistanceKalmanson.Main
+module
+
+public import ResistanceKalmanson.Main
