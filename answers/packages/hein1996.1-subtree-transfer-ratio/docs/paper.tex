@@ -1,0 +1,69 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,hyperref}
+\usepackage[margin=1in]{geometry}
+\newtheorem{result}{Theorem}
+\newtheorem{proposition}[result]{Proposition}
+\newtheorem{corollary}[result]{Corollary}
+\title{Approximating rooted subtree transfer and placing the root marker in an agreement forest}
+\author{Formal Phylogenetics research catalogue\\\small Literature and algorithm note for \texttt{hein1996.1}}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Hein, Jiang, Wang and Zhang asked to improve an approximation factor of three.
+For rooted binary trees, Olver and coauthors achieve two in quadratic time using a corrected agreement forest.
+A linear-time traversal lists every component of a given agreement forest to which a fresh root label can be added without an extra cut. Its characterization determines exactly when the optimal unmarked and marked costs coincide.
+\end{abstract}
+
+\section{Which objective is approximated?}
+Let $T,U$ be rooted, unordered binary trees with the same nonempty leaf set $X$ and one leaf per label. A rooted subtree prune and regraft (rSPR) detaches a proper pendant subtree, suppresses the resulting unary vertex, and attaches the subtree to a subdivided edge of the remainder, possibly above the residual root. All moves cost one. Let $d$ be their minimum number. Equivalently, two different trees are adjacent when both have the same pendant leaf block, the subtrees on that block agree and removing that block gives the same residual topology. Pruning gives these conditions. In the converse direction the subtree can be reinserted at its site in the second tree.
+
+For $B\subseteq X$, $B\ne\varnothing$, its span in $T$ is the minimal connected subgraph containing its leaves, including all vertices on the connecting paths. The rooted restriction $T|B$ suppresses unary vertices in this span. A partition $P$ of $X$ is an agreement forest when $T|B=U|B$ for every block $B$ and the spans of different blocks are vertex-disjoint in each tree. Write $m$ for the minimum of $|P|-1$. Add a new root whose two children are the old root and a fresh leaf $\rho$ to both trees. Write $m_\rho$ for the same minimum on the enlarged instance.
+
+Hein et al.\ specify rooted trees on p.~154 and illustrate the transfer in Fig.~1(c). Their Lemma~7 on p.~165 equates $d$ and $m$. Their Theorem~9 analyzes a sibling-pair procedure on binary trees and the last paragraph of Sect.~5.2, p.~169, asks for a better ratio~\cite{hein}. Allen and Steel exhibit a counterexample to the unmarked identity in their Fig.~3~\cite{allen}. Rodrigues, Sagot and Wakabayashi prove a tight factor of four for the original greedy rule on their forest objective (Theorem~12)~\cite{rodrigues}. Bordewich and Semple's Theorem~2.1 gives the correct identity $d=m_\rho$~\cite{bordewich}. The marker may be a singleton.
+
+\begin{result}[Published rooted resolution]\label{thm:published}
+For every such pair of trees, in $O(|X|^2)$ word-RAM time one can produce a marked agreement forest $P$ whose cut count $c=|P|-1$ satisfies
+\[
+                      d\ \le c\ \le 2d .
+\]
+\end{result}
+\begin{proof}
+Use the fresh leaf construction of the remark following Definition~2 in Olver et al.~\cite{olver}. Their Red-Blue algorithm gives a feasible partition (Theorem~8) of cut cost at most twice the minimum (Theorem~17). The matching certificate in their proof is a feasible dual solution of objective at least half the returned cut count. Feasibility gives the lower bound. Substitute $d=m_\rho$ and apply their Appendix~A with $|X|+1$ leaves and word size $\Omega(\log(|X|+1))$. If $|X|=1$, return the single component. The proof of the upper bound in Bordewich and Semple's Theorem~2.1 constructs a sequence of at most $c$ transfers from a given agreement forest by merging components successively. The quadratic time claim here concerns the forest output and the numeric estimate.
+\end{proof}
+The same result answers the first of the two directions proposed by Shi et al.\ in Sect.~5, p.~142, namely improvement over $2.5$ on rooted binary inputs~\cite{shi}. Their separate request to improve the quadratic running time at factor $2.5$ requires a different argument.
+
+\section{A test on an unmarked output}
+For a feasible unmarked partition $P$, call $B\in P$ visible in $T$ if the path from the old root to the least common ancestor of $B$ avoids the spans of all other blocks. This includes both endpoints. A singleton has its leaf as its least common ancestor. Write $P_B$ for the partition obtained by adding $\rho$ to $B$.
+
+\begin{proposition}\label{prop:visible}
+$P_B$ is a marked agreement forest if and only if $B$ is visible in both trees. All such $B$ can be listed in linear time and space, given the trees as adjacency lists and the block index of each leaf.
+\end{proposition}
+\begin{proof}
+In either tree the enlarged span adds the ancestral path above the old span and the two edges incident to the new root leading to the old root and $\rho$. Every other block keeps its old span. The new induced tree on $B\cup\{\rho\}$ has children $\rho$ and the old restriction to $B$, after suppression. Thus agreement of the restrictions persists and disjointness holds precisely when the two ancestral paths avoid other spans.
+
+For the algorithm, count the leaves of each block. In a bottom-up traversal a child reports the block and count of its leaves whose span must continue above that child. At a leaf, paint its vertex with its block and pass a count of one unless the block is complete. At an internal vertex with a report, paint it with the reported block, sum the counts, and propagate the sum unless it equals that block's total. Two reports from different blocks would force both spans through the vertex, which feasibility excludes. A vertex without reports from its children stays unpainted. Inductively, a block is propagated across an edge precisely when the subtree below the edge contains a nonempty proper part of that block. This paints exactly the spans, including the singleton leaves and the vertex at which the counts meet their total. Starting at the root, explore each unpainted vertex and stop each branch at its first painted vertex. Its block is visible. Every visible block is found on the path to its highest painted vertex. Intersect the two lists using the integer block indices. Accounting for every edge a constant number of times gives the stated bounds.
+\end{proof}
+
+\begin{corollary}\label{cor:gap}
+$m\le d\le m+1$. Equality $d=m$ holds if and only if some optimal unmarked forest has a block visible in both trees.
+\end{corollary}
+\begin{proof}
+Deleting $\rho$ from a marked forest and dropping an empty block gives an unmarked forest. Conversely, adding a singleton $\{\rho\}$ to any unmarked forest preserves feasibility. These operations prove the inequalities by $d=m_\rho$. A common visible block in an optimal forest gives a cost-preserving lift by Proposition~\ref{prop:visible}. If $d=m$, an optimal marked forest cannot have singleton $\{\rho\}$, since its deletion would give cost smaller than $m$. Remove $\rho$ from its block. The resulting optimal unmarked forest lifts back, so that block is visible in both trees.
+\end{proof}
+The example of Bordewich and Semple, Figs.~2--3, has $m=1$ and $d=2$. The code accompanying this note checks every feasible partition of each unordered pair of labelled trees on up to five leaves by adjoining $\rho$ to every block and comparing the actual spans. The implementation tests marker placements against direct span computation. The proofs use arbitrary finite $X$.
+
+\section{The unrooted qualification}
+Hein et al.\ also assert on p.~154 that their results extend to unrooted trees. Two interpretations then diverge. Unrooted cut-and-reconnect agreement forests measure tree bisection and reconnection (TBR) exactly, by Allen and Steel's Theorem~2.13. The literal subtree move, unrooted SPR, keeps one endpoint of the connection fixed. Fig.~3 of the same paper distinguishes this distance from the number of forest cuts. Dempsey et al.\ discuss the linear-time factor three for TBR on \emph{two} trees and explicitly seek a factor below three in their concluding discussion~\cite{dempsey}. Their factor four applies to multiple unrooted binary trees. Proposition~\ref{prop:visible} depends on the ancestral paths in the rooted input trees. The two unrooted approximation problems lie outside its scope.
+
+\begin{thebibliography}{9}
+\bibitem{hein} J. Hein, T. Jiang, L. Wang, and K. Zhang. On the complexity of comparing evolutionary trees. \emph{Discrete Appl. Math.} 71 (1996), 153--169. \href{https://doi.org/10.1016/S0166-218X(96)00062-5}{DOI}.
+\bibitem{allen} B. L. Allen and M. Steel. Subtree transfer operations and their induced metrics on evolutionary trees. \emph{Ann. Comb.} 5 (2001), 1--15. \href{https://doi.org/10.1007/s00026-001-8006-8}{DOI}.
+\bibitem{rodrigues} E. M. Rodrigues, M.-F. Sagot, and Y. Wakabayashi. The maximum agreement forest problem: approximation algorithms and computational experiments. \emph{Theoret. Comput. Sci.} 374 (2007), 91--110. \href{https://doi.org/10.1016/j.tcs.2006.12.011}{DOI}.
+\bibitem{bordewich} M. Bordewich and C. Semple. On the computational complexity of the rooted subtree prune and regraft distance. \emph{Ann. Comb.} 8, 409--423. \href{https://doi.org/10.1007/s00026-004-0229-z}{DOI}.
+\bibitem{olver} N. Olver, F. Schalekamp, S. van der Ster, L. Stougie, and A. van Zuylen. A duality based 2-approximation algorithm for maximum agreement forest. \emph{Math. Program.} 198 (2023), 811--853. \href{https://doi.org/10.1007/s10107-022-01790-y}{DOI}.
+\bibitem{shi} F. Shi, Q. Feng, J. You, and J. Wang. Improved approximation algorithm for maximum agreement forest of two rooted binary phylogenetic trees. \emph{J. Comb. Optim.} 32 (2016), 111--143. \href{https://doi.org/10.1007/s10878-015-9921-7}{DOI}.
+\bibitem{dempsey} J. Dempsey, L. van Iersel, M. Jones, and N. Zeh. A simple 4-approximation algorithm for maximum agreement forests on multiple unrooted binary trees. \emph{Inform. Process. Lett.} 190 (2025), 106572. \href{https://doi.org/10.1016/j.ipl.2025.106572}{DOI}.
+\end{thebibliography}
+\end{document}
