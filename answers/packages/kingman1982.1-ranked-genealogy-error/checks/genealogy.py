@@ -58,10 +58,10 @@ def wf_error_float(population, sample):
 def floor_attained(stages):
     """Exact when inputs are rational: whether the timed and shape-only TV errors agree."""
     data = tuple(stages)
-    if any(not 0 < a <= q <= 1 or not 0 < p < 1 for a, q, p in data):
-        raise ValueError(
-            "require positive binary probability, exit probability and interior comparator"
-        )
+    if any(not 0 <= a <= q <= 1 or not 0 < q or not 0 < p < 1 for a, q, p in data):
+        raise ValueError("require valid finite-stage probabilities")
+    if any(a == 0 for a, _, _ in data):
+        return True
     return all(p <= q for a, q, p in data) and prod(a for a, q, p in data) <= prod(
         p for a, q, p in data
     )
