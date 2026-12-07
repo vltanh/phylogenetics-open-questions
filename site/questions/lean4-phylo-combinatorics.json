@@ -12400,6 +12400,42 @@
        }
       ]
      }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The published exact algorithm establishes the logarithmic excess regime. The published hardness theorem applies when excess is unrestricted, including radius-two terminals. The squared-logarithmic promise requires an additional argument.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Fixed Parameter Tractability of Binary Near-Perfect Phylogenetic Tree Reconstruction",
+       "url": "https://www.cs.cmu.edu/~guyb/papers/BDHRSS06.pdf",
+       "authors": "Guy E. Blelloch, Kedar Dhamdhere, Eran Halperin, R. Ravi, Russell Schwartz, and Srinath Sridhar",
+       "year": "2006",
+       "shows": "Penalty is the unit-edge cost above the number of nonconstant characters. The derandomized algorithm takes $O(72^q+8^q n d^2)$ time."
+      },
+      {
+       "title": "The Steiner Problem in the Hypercube",
+       "url": "https://doi.org/10.1002/net.3230220102",
+       "authors": "Zevi Miller and Manley Perkel",
+       "year": "1992",
+       "shows": "The terminal vectors encode the origin and all graph edges. A minimum cover yields a smallest connected set with $m+1+\\tau$ vertices."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The question in Section 5 of Awasthi et al. asks for efficiency beyond the logarithmic excess regime. The excess in the Blelloch et al. unit-edge model agrees after constant columns are removed. Lemma 8 gives the stated deterministic parameter dependence. Miller and Perkel construct radius-two terminals. Their connected-set normalization gives an optimum vertex count of one plus the number of terminal edge vectors plus the minimum cover size. Subtracting one gives the unit-edge optimum.",
+        "evidence": ["https://www.cs.cmu.edu/~avrim/Papers/phylogeny.pdf", "https://www.cs.cmu.edu/~guyb/papers/BDHRSS06.pdf", "https://sites.miamioh.edu/millerz/files/2022/01/Steiner192.pdf#page=15"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -13228,35 +13264,96 @@
    "tag": "problem",
    "state": "claimed",
    "at": "Section 8 (Discussion), p. 22",
-   "answer": "A draft on GitHub gives a sharp quadratic worst case for the smaller-component totals of both algorithms and a finer upper bound in terms of the initial cycle rank.",
+   "answer": "A draft on GitHub gives a sharp quadratic worst case across legal HDT(0) processing orders and a finer upper bound in the initial cycle rank. Published halving bounds control genuine splits. A replacement search may stop before visiting the entire smaller forest tree.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "This gives a sharp asymptotic worst-case answer across the permissible processing orders for both algorithms. The bound counts component sizes at the cut. A search that finds a replacement early can inspect fewer vertices or edges.",
+     "scope": "This gives a sharp worst-case asymptotic answer over the legal HDT(0) processing orders for both algorithms. The charge is the smaller forest-tree size before replacement, and the lower bounds use orders that can follow the current spanning forest. The constant-row PPSS family retains repeated character columns.",
      "publication": "draft",
-     "check": "checked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Quadratic worst-case smaller-component totals in BuildNT and PPSS",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/fernandezbaca2019.1-quadratic-splits",
-       "shows": "For BuildNT and PPSS the total smaller-component size is at most $mN/2$ on an initial graph with $N$ vertices and $m$ edges. Sparse compatible inputs attain quadratic growth under legal processing orders. A second upper bound is $N\\lfloor\\log_2 N\\rfloor+rN/2$, where $r$ is the initial cycle rank.",
+       "shows": "For BuildNT and PPSS with HDT(0), the total of smaller forest-tree sizes immediately after cuts is at most $m\\lfloor N/2\\rfloor$ and at most $N\\lfloor\\log_2 N\\rfloor+r\\lfloor N/2\\rfloor$, for an initial graph with $N$ vertices, $m$ edges and cycle rank $r$. Compatible binary profiles and compatible constant-row matrices attain quadratic growth under legal processing orders.",
        "draft": true
       }
      ],
      "credits": [
-      {
-       "name": "OpenAI Codex",
-       "role": "by",
-       "type": "ai"
-      },
       {
        "name": "The-Anh Vu-Le",
        "role": "directed by",
        "type": "human"
       }
      ],
+     "lean": [
+      {
+       "name": "SmallerCuts",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/fernandezbaca2019.1-quadratic-splits/lean",
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The Lean declarations bound aggregate cut sizes, per-vertex charges and rank transitions, and give the selected-cut lower bound from its side-size hypotheses. The manuscript proves the graph and algorithm hypotheses and analyzes explicit prepared input sizes.",
+          "evidence": ["answers/packages/fernandezbaca2019.1-quadratic-splits/CLAIM_MAP.md", "answers/packages/fernandezbaca2019.1-quadratic-splits/lean/SmallerCuts/Defs.lean", "answers/packages/fernandezbaca2019.1-quadratic-splits/lean/palomar/SmallerCuts/Challenge.lean", "answers/packages/fernandezbaca2019.1-quadratic-splits/lean/palomar/SmallerCuts/formalization.yaml"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The extracted archive with SHA-256 87468d6d1cdbde9e982c28ce2f66038ecefd0be1ce943c34e1065c2cea8980b4 passes the v0.4 schema, exact executable checks, pinned Lake build and target axiom audit. Lean, NanoDa and verified Con-Ron accept the Comparator solution. The target axioms are among propext, Classical.choice and Quot.sound.",
+          "evidence": ["answers/packages/fernandezbaca2019.1-quadratic-splits/palomar-source.zip.sha256", "answers/packages/fernandezbaca2019.1-quadratic-splits/lean/lean-toolchain", "answers/packages/fernandezbaca2019.1-quadratic-splits/lean/scripts/Audit.lean", "answers/packages/fernandezbaca2019.1-quadratic-splits/lean/palomar/SmallerCuts/comparator.json", "answers/packages/fernandezbaca2019.1-quadratic-splits/lean/palomar/SmallerCuts/formalization.yaml"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Induction on the component trajectory gives a factor of two for each charge. Finite double counting sums these charges over the vertices. A rank trace pays at most its initial rank. The remaining upper and lower bounds sum the pointwise inequalities for cut sizes.",
+          "evidence": ["answers/packages/fernandezbaca2019.1-quadratic-splits/lean/SmallerCuts/Defs.lean", "answers/packages/fernandezbaca2019.1-quadratic-splits/lean/SmallerCuts/Main.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
      "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Only genuine disconnections charge a halving component. Each successful replacement decreases cycle rank because an edge disappears without a component split. In the lower-bound families the current forest path chooses an intact connector. The two flanking attachments stay on opposite sides after its first edge cut. Exact forest traces exercise both constructions, and an independent connectivity calculation checks both upper bounds over complete small deletion-order families.",
+        "evidence": ["https://doi.org/10.3390/a12030053", "https://doi.org/10.1137/S0097539702406510", "https://github.com/vltanh/phylogenetics-open-questions/pull/756/commits/ed6e3a6544197c2d2fe251ace1c8e6478a49fdac", "answers/packages/fernandezbaca2019.1-quadratic-splits/README.md", "answers/packages/fernandezbaca2019.1-quadratic-splits/checks/verify.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
       "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The bound answers the Section 8 question in the worst case over permitted HDT(0) orders. The quantity is the smaller forest-tree size before replacement. Root and character batches admit the chosen deletion orders. The constant-row PPSS family survives trivial-column filtering and retains repeated columns as Section 6.1 permits.",
+        "evidence": ["https://doi.org/10.3390/a12030053", "https://doi.org/10.1137/S0097539702406510", "https://doi.org/10.1007/978-3-030-83508-8_13", "https://github.com/vltanh/phylogenetics-open-questions/pull/756/commits/ed6e3a6544197c2d2fe251ace1c8e6478a49fdac", "answers/packages/fernandezbaca2019.1-quadratic-splits/README.md"],
+        "independent": true,
+        "earlier": false
+       },
        {
         "outcome": "passed",
         "by": "OpenAI Codex",
@@ -13264,8 +13361,8 @@
         "date": "2026-12-02",
         "note": "Compared the cited result with the source question. This gives a sharp asymptotic worst-case answer across the permissible processing orders for both algorithms. The bound counts component sizes at the cut. A search that finds a replacement early can inspect fewer vertices or edges.",
         "evidence": ["https://doi.org/10.3390/a12030053", "https://github.com/vltanh/phylogenetics-open-questions/blob/b4292b6ed5649e41d3ca9956bce1d485a45f6f23/answers/packages/fernandezbaca2019.1-quadratic-splits/README.md"],
-        "independent": false,
-        "earlier": false
+        "independent": true,
+        "earlier": true
        }
       ]
      }
