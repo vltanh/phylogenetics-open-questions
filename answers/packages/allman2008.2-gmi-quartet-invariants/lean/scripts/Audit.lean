@@ -1,0 +1,12 @@
+module
+import GMIQuartet.Solution
+
+#print axioms GMIQuartetChallenge.cyclic_centralizer
+#print axioms GMIQuartetChallenge.normalized_rank_completion
+#print axioms GMIQuartetChallenge.projectedIdeal_prime
+#print axioms GMIQuartetChallenge.completion_of_projection
+#print axioms GMIQuartetChallenge.generators_vanish
+#print axioms GMIQuartetChallenge.auxiliary_elimination
+#print axioms GMIQuartetChallenge.saturation_containment
+#print axioms GMIQuartetChallenge.example_observed_minors_zero
+#print axioms GMIQuartetChallenge.three_state_minors_insufficient
