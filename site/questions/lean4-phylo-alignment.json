@@ -7411,9 +7411,130 @@
    "text": "Use the star-tree likelihood algorithm as the basis of local optimization algorithms, such as that of Sankoff et al. (1976), that need triplewise alignments.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "Section 3 (Summary and Conclusions), p. 777",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "Implements the stated Sankoff-style local optimization under the TKF91 three-star likelihood. Each update keeps the three neighboring words and all off-star data fixed and exactly optimizes one internal word and its three ordered pair traces. Positive-time TKF91 with reversible substitutions, fixed tree and fixed parameters supplies the complete-data objective. The local optimum concerns that objective. Globally optimal leaf homology after marginalizing the interior and large empirical benchmarks remain separate.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "An Improved Algorithm for Statistical Alignment of Sequences Related by a Star Tree",
+       "url": "https://doi.org/10.1006/bulm.2002.0300",
+       "authors": "Miklós",
+       "year": "2002",
+       "shows": "Uses the TKF91 star recursion to sum alignments and proposes using the three-sequence calculation for local optimization."
+      },
+      {
+       "title": "Frequency of insertion-deletion, transversion, and transition in the evolution of 5S ribosomal RNA",
+       "url": "https://doi.org/10.1007/BF01732471",
+       "authors": "David Sankoff, Robert J. Cedergren and Guy Lapalme",
+       "year": "1976",
+       "shows": "Optimizes a concrete central protosequence and its three incident alignments on each overlapping star under mutation costs."
+      },
+      {
+       "title": "Gibbs Sampler for Statistical Multiple Alignment",
+       "url": "https://www3.stat.sinica.edu.tw/statistica/oldpdf/A15n43.pdf",
+       "authors": "Jens Ledet Jensen and Jotun Hein",
+       "year": "2005",
+       "shows": "Gives the joint pair and three-star kernels, including center-only states, and uses suffix probabilities to draw the center and its incident alignments. The simulations use banding. The Discussion suggests keeping the best draw."
+      },
+      {
+       "title": "Evolutionary HMMs: A Bayesian Approach to Multiple Alignment",
+       "url": "https://doi.org/10.1093/bioinformatics/17.9.803",
+       "authors": "Holmes, Bruno",
+       "year": "2001",
+       "shows": "Gives an ordered path inversion with adjusted alternating insertions and deletions. The greedy node move keeps the relative alignment of the neighbors fixed."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/miklos2002.4-three-neighbor-passes",
+     "lean": [
+      {
+       "name": "ThreeNeighbor",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/miklos2002.4-three-neighbor-passes/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The pair-trace model preserves ordered gap blocks and the concrete emission weights. Its edge identity uses a reversible substitution kernel and the branch probability factors. The center-only results bound the number of repeated silent steps at one prefix, and the summable mass proof counts strict accepted changes. Full stochastic model normalization, compilation of the whole star optimization and traceback, and the sweep iteration remain manuscript results.",
+          "evidence": ["answers/packages/miklos2002.4-three-neighbor-passes/LEAN.md", "answers/packages/miklos2002.4-three-neighbor-passes/lean/ThreeNeighbor/Defs.lean", "answers/packages/miklos2002.4-three-neighbor-passes/lean/palomar/ThreeNeighbor/Challenge.lean", "answers/packages/miklos2002.4-three-neighbor-passes/lean/palomar/ThreeNeighbor/formalization.yaml"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The extracted source archive with SHA-256 e0ec8b60a03b49875dc51dee5b4fbce146157d0b010a2d2884a0f00ca58d2ec4 passes the Palomar v0.4 schema, synthetic executable replays, pinned Lake build and target axiom audit. Comparator accepts the Solution through Lean, NanoDa and verified Con-Ron. The Solution uses only propext, Quot.sound and Classical.choice.",
+          "evidence": ["answers/packages/miklos2002.4-three-neighbor-passes/palomar-source.zip.sha256", "answers/packages/miklos2002.4-three-neighbor-passes/lean/lean-toolchain", "answers/packages/miklos2002.4-three-neighbor-passes/lean/scripts/Audit.lean", "answers/packages/miklos2002.4-three-neighbor-passes/lean/palomar/ThreeNeighbor/formalization.yaml", "answers/packages/miklos2002.4-three-neighbor-passes/lean/palomar/ThreeNeighbor/comparator.json"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Lean first proves the list transformation properties. The transition products reverse between mirrored gap endpoints. Each intervening gap contributes the stationary factors from both word prefixes, and each matched pair uses substitution reversibility in the induction. Same-prefix maximization uses the geometric-factor bound and an attaining zero or one silent step. Injectivity and summability give the mass bound, and positive initial mass gives the floor bound.",
+          "evidence": ["answers/packages/miklos2002.4-three-neighbor-passes/lean/ThreeNeighbor/Path.lean", "answers/packages/miklos2002.4-three-neighbor-passes/lean/ThreeNeighbor/Gap.lean", "answers/packages/miklos2002.4-three-neighbor-passes/lean/ThreeNeighbor/Balance.lean", "answers/packages/miklos2002.4-three-neighbor-passes/lean/ThreeNeighbor/Bound.lean", "answers/packages/miklos2002.4-three-neighbor-passes/lean/scripts/Audit.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The ordered gap inverse combines reversal with insertion and deletion exchange. Equal within-symbol transition factors and the mirrored boundary factors preserve the score, with reversible substitution at matched anchors. Shifted geometric newborn queues give the stated complete-star weight. At a fixed neighbor prefix only the center-only state can repeat, with a factor bounded above by rho. Removing repetitions preserves downstream feasibility. The fixed exterior factor converts strict block gains to global gains. Positive initial mass and normalized total observed mass bound the distinct states reached. The independent oracle checks the synthetic inverse scores and optimal star traces by direct newborn queues.",
+        "evidence": ["https://www3.stat.sinica.edu.tw/statistica/oldpdf/A15n43.pdf", "https://doi.org/10.1093/bioinformatics/17.9.803", "https://github.com/vltanh/phylogenetics-open-questions/pull/1117/commits/41375ad24063554af2f3bf3d2b7d94ec6d3f0e7c", "answers/packages/miklos2002.4-three-neighbor-passes/docs/paper.pdf", "answers/packages/miklos2002.4-three-neighbor-passes/checks/verify.py", "answers/packages/miklos2002.4-three-neighbor-passes/checks/independent.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Miklós proposes a three-neighbor local optimizer. The manuscript uses the full neighborhood from the Jensen and Hein conditional kernel, keeps the three neighbor words and the off-star data fixed, and maximizes over a concrete center word and ordered incident traces. Earlier edit-cost passes, constrained Handel Viterbi moves and Viterbi alignments with ancestral letters integrated have their published scopes stated separately.",
+        "evidence": ["https://doi.org/10.1006/bulm.2002.0300", "https://doi.org/10.1007/BF01732471", "https://www3.stat.sinica.edu.tw/statistica/oldpdf/A15n43.pdf", "https://doi.org/10.1093/bioinformatics/17.9.803", "https://doi.org/10.1073/pnas.2036252100", "https://github.com/vltanh/phylogenetics-open-questions/pull/1117/commits/41375ad24063554af2f3bf3d2b7d94ec6d3f0e7c", "answers/packages/miklos2002.4-three-neighbor-passes/docs/paper.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "Jensen and Hein’s fifteen-state TKF91 kernel and suffix recursion give an exact joint conditional draw for a center and all three edges with neighbor words fixed. The conditional sampler supplies the full neighborhood and likelihood; the deterministic complete-data maximum and strict-pass argument are separate.",
