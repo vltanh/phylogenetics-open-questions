@@ -19330,10 +19330,105 @@
  "lean4-phylo-statistics/hill2025": [
   {
    "id": "hill2025.1",
-   "text": "When the mutation rate $\\theta$ is bounded below by a positive constant $a > 0$ (for instance uniform on $[1, 2]$), does distinguishing two 2-leaf species trees whose distances differ by $f$ still require $\\Omega(f^{-2})$ loci? The heuristic argument suggests so, but the Hellinger-distance proof of Theorem 2 fails since $H^2(P, Q) = \\Theta(-f^2 \\log f)$.",
+   "text": "When the mutation rate $\\theta$ has a strictly positive lower endpoint, does distinguishing two two-leaf species trees of heights $d$ and $d-f$ still require $\\Omega(f^{-2})$ loci in the scaled gene-tree observation model?",
    "kind": "theoretical",
    "tag": "problem",
-   "at": "Section 3.4 (A note on more general mutation distributions), pp. 21–26"
+   "state": "claimed",
+   "at": "Section 3.4 (A note on more general mutation distributions), pp. 21–26",
+   "answer": "A draft on GitHub gives the sharp order $d/(f^2\\log(1/f))$ for a known strictly positive Lipschitz rate density on compact positive support. This includes the uniform example in Section 3.4 and disproves the proposed universal bound. A fixed finite Jukes–Cantor locus length gives the quadratic order at fixed baseline height.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Refutes the proposed general $\\Omega(f^{-2})$ bound for mutation rates bounded positively in the original scaled gene tree observation model. Gives the sharp order for the uniform example and strictly positive Lipschitz densities with compact positive support. The comparison uses two specified hypotheses and a known shared rate law. Fixed finite sequence length changes the answer for fixed baseline height.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Sharp endpoint testing for two-leaf species trees with variable rates",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/hill2025.1-endpoint-testing",
+       "shows": "With a shared known positive Lipschitz rate density $g$ on compact support $[a,b]$, $a>0$, the squared Hellinger distance between the two scaled-height laws equals $a g(a) f^2\\log(1/f)/(4d)+O(f^2/d)$ uniformly over baseline heights $d$ bounded below. The optimal fixed-error locus order is $\\Theta(d/(f^2\\log(1/f)))$ and is achieved by a clipped score. For fixed finite Jukes–Cantor locus length and fixed $d$ the order is $\\Theta(f^{-2})$.",
+       "draft": true
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "lean": [
+      {
+       "name": "formalizations",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/formalizations/hill2025.1-endpoint-kernel",
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-07",
+          "note": "Equation (2) uses the reciprocal squared sum of the two square roots. The bound is the uniform integral estimate for that kernel, with gap equal to the product of the rate endpoint and height separation. The fixed cutoff contributes the constant logarithmic offset. The density estimates and statistical conclusions have separate manuscript arguments.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/bba431938c893f2357543071db6a115880de44f1/answers/packages/hill2025.1-endpoint-testing/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/tree/d8d5b02eded49878396b775e3fdd5956534bce3d/formalizations/hill2025.1-endpoint-kernel"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-07",
+          "note": "The pinned Lean 4.37.0-rc1 library and Solution built and passed the standard-axiom audit. Comparator accepted the exported Challenge and Solution in Lean, nanoda and verified con-ron.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/d8d5b02eded49878396b775e3fdd5956534bce3d/formalizations/hill2025.1-endpoint-kernel"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-07",
+          "note": "The proof splits at the positive gap as in the manuscript. Bounding the kernel between shifted and unshifted reciprocal functions on the larger interval gives the logarithmic term, and the interval below the gap has a bounded integral.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/bba431938c893f2357543071db6a115880de44f1/answers/packages/hill2025.1-endpoint-testing/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/tree/d8d5b02eded49878396b775e3fdd5956534bce3d/formalizations/hill2025.1-endpoint-kernel"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "The lower endpoint density is linear in the excess height with slope $g(a)/(as)$. A uniform relative control of the density difference allows rationalization and integrates to the leading logarithm. The support strip and the remaining Fisher integral contribute $O(f^2/d)$. Product affinity and total variation give the sample order, and clipped score moments give the same upper bound. For fixed finite site count, Lipschitz positive masses give the lower bound and bounded mismatch fractions with a nonzero mean derivative give the upper bound. The synthetic numerical replay passed.",
+        "evidence": ["https://doi.org/10.1007/s11538-025-01533-y", "https://github.com/vltanh/phylogenetics-open-questions/tree/bba431938c893f2357543071db6a115880de44f1/answers/packages/hill2025.1-endpoint-testing/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/tree/bba431938c893f2357543071db6a115880de44f1/answers/packages/hill2025.1-endpoint-testing/checks", "https://github.com/vltanh/phylogenetics-open-questions/tree/54a36fd9f804c09d6ba6a4229e5da0866c22eae9/answers/packages/hill2025.1-endpoint-testing"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "The original observations are scaled two-leaf gene-tree heights with one independent latent rate per locus and a shared known rate law. The uniform [1,2] example at height one is included. The sharp fixed-error order disproves a universal quadratic lower bound in that experiment, even along slowly diverging heights. Fixed finite Jukes–Cantor sequence length at fixed baseline height is a separate observation model.",
+        "evidence": ["https://doi.org/10.1007/s11538-025-01533-y", "https://github.com/vltanh/phylogenetics-open-questions/tree/bba431938c893f2357543071db6a115880de44f1/answers/packages/hill2025.1-endpoint-testing/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/tree/54a36fd9f804c09d6ba6a4229e5da0866c22eae9/answers/packages/hill2025.1-endpoint-testing"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "hill2025.2",
