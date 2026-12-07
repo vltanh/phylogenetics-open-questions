@@ -1,0 +1,5 @@
+# Minimum-weight realization of complete path multisets
+
+The source asks whether an edge-weighted level-two network is determined by minimizing total edge weight subject to complete path-length multisets. Its published reconstruction assumes unit edges. The weighted cactus and optimal-graph comparisons use shortest distances. [Source question, Discussion, p. 29](https://doi.org/10.1016/j.aam.2020.102075) · [Published scope](../../../answers/packages/vaniersel2020.7-published-realization-scopes/README.md)
+
+The draft gives a three-leaf example whose path multiplicities force a single graph. The only nonnegative real edge weightings are both positive and both have cost 39. The finite real fibre and concrete witness have Lean proofs, and the manuscript proves topology forcing and the extensions to more leaves. The related selected-path result takes one prescribed length per pair. [Draft and exact solver](../../../answers/packages/vaniersel2020.7-weighted-path-multisets/README.md) · [Lean claim map](../../../answers/packages/vaniersel2020.7-weighted-path-multisets/CLAIM_MAP.md) · [Selected paths](../../../answers/packages/vaniersel2020.6-prescribed-paths/README.md)

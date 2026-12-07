@@ -1,0 +1,16 @@
+import Centrality.Solution
+
+#print axioms Centrality.vertex_enumeration
+#print axioms CentralityChallenge.vertex_enumeration
+#print axioms Centrality.exact_closeness_witnesses
+#print axioms CentralityChallenge.exact_closeness_witnesses
+#print axioms Centrality.exactClosenessTies
+#print axioms CentralityChallenge.exactClosenessTies
+#print axioms Centrality.realClosenessFails
+#print axioms CentralityChallenge.realClosenessFails
+#print axioms Centrality.positiveWeightedClosenessFails
+#print axioms CentralityChallenge.positiveWeightedClosenessFails
+#print axioms Centrality.minimumOneFails
+#print axioms CentralityChallenge.minimumOneFails
+#print axioms Centrality.positive_eigenvalue_bounds
+#print axioms CentralityChallenge.positive_eigenvalue_bounds
