@@ -1,0 +1,88 @@
+\documentclass[10pt]{article}
+\usepackage[margin=.85in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\Var}{\mathop{\rm Var}}
+\title{Conditional balance laws and estimation throughout the beta-splitting family}
+\author{Research draft for Fischer et al., Section 28.2}
+\date{}
+\begin{document}\maketitle
+\begin{abstract}
+A four-leaf clade is either balanced or a caterpillar. Given the observed number of such clades, their balanced count has an exact binomial distribution on any Markov-branching tree. We prove that this supplies order-$n$ disjoint trials in probability at every finite Aldous parameter $\beta>-2$, giving a consistent linear-time estimate and a self-normalized central limit theorem from a single growing tree. We also obtain finite moments of a family of binary balance indices throughout this parameter range.
+\end{abstract}
+
+Fischer et al.\ [1, p.~373] ask for balance laws beyond the Yule and uniform models. Use Aldous' original model [2, Section 4]. At size $s$ the two ordered daughter sizes are $i,s-i$, $1\le i<s$, with probabilities
+\[
+ q_s(i)=\frac{a_i a_{s-i}}{\sum_{j=1}^{s-1} a_j a_{s-j}},\qquad
+ a_j=\frac{\Gamma(j+\beta+1)}{\Gamma(j+1)},\qquad \beta>-2 .
+\]
+Conditional daughter shapes are independent with the indicated sizes. Yule and PDA correspond to $0$ and $-3/2$. A clade is the entire descendant subtree at a vertex. Let $M$ count four-leaf clades and $B$ count those with a $2+2$ root split. The probability at size four, derived by Coronado et al.\ [3, author manuscript, Lemma~4], is
+\begin{equation}\label{p}
+ p_\beta=q_4(2)=\frac{3\beta+6}{7\beta+18}.
+\end{equation}
+Their journal Corollaries~4 and 7 give the mean and variance for the sum over \emph{all induced} four-leaf subtrees. Those subtrees can overlap. The trials here are disjoint complete fringe clades. Full split likelihood estimators for one or more trees use the factors $q_s(i)$ [4, Section~2.3]. The conditional estimate uses the size-four decisions and the observed trial count. At $\beta=-1$, Aldous and Pittel [5, Thm.~1.9] prove a limiting distribution for the size of the fringe at a uniform vertex. Bauman and Rosenberg [6, Thm.~5.11, Eq.~(5.23)] give the corresponding mean--variance decomposition for individual Yule daughter counts in a 2026 preprint.
+
+\begin{theorem}\label{bin}
+For any Markov-branching family, stop splitting on reaching a subtree of size at most $k$. Conditional on this entire stopped skeleton and its size marks, the retained size-$k$ shapes are independent with their original size-$k$ law; the same holds given only their number. In particular $B\mid M=m\sim\mathrm{Bin}(m,p_\beta)$. Writing $H_n(z)=\E z^M$,
+\[
+ H_s=1\ (s<4),\quad H_4=z,\qquad H_s=\sum_{i=1}^{s-1}q_s(i) H_i H_{s-i}\ (s>4),
+ \qquad \E[x^M y^B]=H_n\big(x(1-p_\beta+p_\beta y)\big).
+\]
+Thus $\E B=p_\beta\E M$, $\Var B=p_\beta(1-p_\beta)\E M+p_\beta^2\Var M$, and $\mathrm{Cov}(B,M)=p_\beta\Var M$.
+\end{theorem}
+\begin{proof}
+Every size-$k$ clade is a terminal of the stopped recursion: proper daughter sizes strictly decrease. Independently sampling terminal shapes completes the tree with its original law by Markov branching. The product law of those of size $k$ depends on the skeleton only through their number (in any order fixed by the skeleton). Marking each such clade gives the displayed recursions.
+\end{proof}
+
+\begin{theorem}\label{frontier}
+Let a binary Markov-branching family assign positive probability to every ordered split. Suppose there are $c>0$, $0\le\alpha<1$ such that for all sufficiently large $s$,
+\[
+ \Pr\{s/3\le i\le2s/3\}\ge c s^{-\alpha}.
+\]
+For any fixed $k\ge2$ the number $M_{n,k}$ of size-$k$ clades is $\Theta_p(n)$. Precisely, it is at most $n/k$, and for each $\varepsilon>0$ there is $d>0$ with $\liminf_{n\to\infty}\Prob(M_{n,k}\ge dn)\ge1-\varepsilon$. The hypothesis holds at every fixed $\beta>-2$.
+\end{theorem}
+\begin{proof}
+Follow a uniform tagged leaf down the tree. Conditional on its path to a clade, the leaf is uniform within that clade, so at its next split it chooses a daughter proportionally to size. In a dyadic band $(b,2b]$ two splits in the specified middle third suffice to leave the band since $(2/3)^2 2b<b$. Until leaving, each split has success probability at least $c(2b)^{-\alpha}$. The expected number of visits is at most $2(2b)^\alpha/c$, by the geometric tail bound for the waiting time to each success (exiting sooner only shortens the count). At each visit in this band the chance of following a child of size less than $k$ is at most $2k/b$, even conditional on the split. Stop at the first vertex of size at most $K$, for large fixed $K\ge2k$. Summing over $b=K,2K,4K,\ldots$, the probability to first enter a size smaller than $k$ is at most $C k K^{\alpha-1}$ uniformly for $n>K$.
+
+Consequently this also bounds the expected fraction of leaves in frontier components of size less than $k$. Choose $K$ so that, with probability at least $1-\varepsilon/2$, at least half the leaves are in components of sizes $k,\ldots,K$. There are then at least $n/(2K)$ such components. Conditional on this frontier, their completions are independent. In each there is probability at least $\eta_K>0$ to contain a $k$-clade, by full split support and the finite list of sizes. Independent Bernoulli domination or a Chernoff bound gives at least $\eta_K n/(4K)$ such components except with probability tending to zero. Distinct size-$k$ clades are disjoint, proving the upper bound.
+
+For the stated beta law, gamma ratios give $a_j\asymp j^\beta$ for $j\ge1$ at each fixed parameter. The central-third numerator has order $s^{2\beta+1}$, and by symmetry the full denominator has order $s^\beta\sum_{j\le s/2}j^\beta$. Thus the desired split probability has order $1$ if $\beta>-1$, $1/\log s$ if $\beta=-1$, and $s^{\beta+1}$ if $-2<\beta<-1$. In every case an exponent strictly below one suffices.
+\end{proof}
+
+\begin{corollary}\label{infer}
+Set $\hat p=B/M$ when $M>0$, and zero otherwise. At each fixed finite $\beta>-2$, define $g(x)=(18x-6)/(3-7x)$, and use $\hat\beta=g(\hat p)$ when $\hat p<3/7$, or any finite fallback when $\hat p\ge3/7$. The estimator is consistent and
+\[
+ \sqrt{M}(\hat\beta-\beta)\ \Longrightarrow\ \mathcal N\left(0,\ p_\beta(1-p_\beta)(7\beta+18)^4/144\right),
+ \qquad \hat\beta-\beta=O_p(n^{-1/2}).
+\]
+Exact conditional binomial confidence sets for $p$, intersected with $(0,3/7)$ and mapped through $g$, have at least the stated coverage for $\beta$ at every $n$; for $M=0$ take the full parameter range. The counts and estimates take one postorder traversal.
+\end{corollary}
+\begin{proof}
+$M\to\infty$ in probability. Conditional binomial concentration and the binomial central limit theorem give $\hat p\to p_\beta$ and a standard Gaussian limit for $(B-Mp_\beta)/\sqrt{Mp_\beta(1-p_\beta)}$ by mixing over $M$. The fallback probability tends to zero. Use $p'_\beta=12/(7\beta+18)^2$ and the delta method, then Theorem~\ref{frontier} to replace the rate by $n^{-1/2}$. Conditioning and averaging preserve the confidence guarantee. At the excluded endpoint $\beta=-2$ every tree is a caterpillar and $M=1$ for $n\ge4$.
+\end{proof}
+
+\paragraph{Binary balance indices and finite moments.}
+Let $S$ denote Sackin's sum of leaf depths in edges, and for $\lambda\ge0$, $0\le\eta<1$ take
+$J=-S+\lambda B+\eta M$.
+This is a binary balance index under [1, Definition~4.1]. The Sackin extrema [1, Theorems~5.1 and 5.2] give a unique caterpillar minimum of $-S$, with an integer gap of at least one. The caterpillar has $B=0$ and $M\le1$. At a power of two the perfect tree uniquely maximizes $-S$; it also attains the two upper bounds $B,M\le n/4$ for $n\ge4$. Smaller sizes have one shape. Thus three members of this family, with parameters $(0,0),(1,0),(0,1/2)$, recover both observed counts by differences.
+For $u_s=\E J_s$, $v_s=\Var J_s$, set $u_1=v_1=0$, and for $j=s-i$ write $a_{s,i}=u_i+u_j-s+\lambda\mathbf{1}_{i=j=2}+\eta\mathbf{1}_{s=4}$. Then
+\[
+ u_s=\sum_i q_s(i)a_{s,i},\qquad
+ v_s=\sum_i q_s(i)\big[v_i+v_{s-i}+(a_{s,i}-u_s)^2\big].
+\]
+These identities follow by conditional variance and independence. They take $O(N^2)$ arithmetic for all $s\le N$, since all $a_j$ for the split weights can be generated up to a constant multiplier by $a_{j+1}/a_j=(j+\beta+1)/(j+1)$. The recurrence specializes the Markov-branching split-toll method [7, Lemma~1.31] to these marks.
+
+\begin{thebibliography}{9}\small
+\bibitem{f} M. Fischer et al., \emph{Tree Balance Indices}, \href{https://doi.org/10.1007/978-3-031-39800-1_28}{Section 28.2}, 2023.
+\bibitem{a} D. Aldous, \href{https://doi.org/10.1007/978-1-4612-0719-1_1}{Probability distributions on cladograms}, 1996.
+\bibitem{q} T. M. Coronado, A. Mir, F. Rossell\'o and G. Valiente, \href{https://doi.org/10.1007/s00285-019-01377-w}{A balance index for phylogenetic trees based on rooted quartets}, J. Math. Biol. (2019).
+\bibitem{est} A. Soewongsono, B. Holland and M. O'Reilly, \href{https://doi.org/10.1007/s11538-022-01072-w}{The shape of phylogenies under phase-type distributed times to speciation and extinction}, Bull. Math. Biol. (2022).
+\bibitem{crit} D. Aldous and B. Pittel, \href{https://doi.org/10.1214/24-AAP2112}{The critical beta-splitting random tree I}, Ann. Appl. Probab. (2025).
+\bibitem{br} D. J. Bauman and N. A. Rosenberg, \href{https://arxiv.org/abs/2610.40894v1}{Basis statistics for phylogenetic tree shape}, unreviewed preprint (2026).
+\bibitem{thesis} T. Mart\'inez Coronado, \href{https://repositori.uib.cat/items/a6cef9fb-3c0f-44ff-83fd-93c675fb5708}{New results on old and new balance indices}, doctoral thesis (2022).
+\end{thebibliography}
+\end{document}
