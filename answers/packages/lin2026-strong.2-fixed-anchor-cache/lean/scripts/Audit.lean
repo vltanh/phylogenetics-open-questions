@@ -1,0 +1,6 @@
+import AnchorQuartets.Solution
+
+#print axioms AnchorQuartetsChallenge.symmetric_fiber_mass
+#print axioms AnchorQuartetsChallenge.collision_after_excluding_anchor
+#print axioms AnchorQuartetsChallenge.one_round_soundness
+#print axioms AnchorQuartetsChallenge.anchored_cache_count
