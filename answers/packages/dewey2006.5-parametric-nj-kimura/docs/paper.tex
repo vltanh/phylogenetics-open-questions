@@ -1,0 +1,267 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=.85in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Certified parametric neighbor joining with corrected distances}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Pairwise alignment summaries change with the score parameters, which can
+change the topology inferred by neighbor joining. We extend the
+Minkowski-sum approach to the Kimura two- and three-substitution-type
+distance corrections. A shared lexicographic tie rule gives an exact
+description using vertices of the sum and decides which vertices are
+realizable on a restricted parameter region. Neighbor joining can be
+run with rigorous comparisons of rational logarithms, including exact
+decision ties. A rational score-line algorithm computes every interval
+and boundary point. Synthetic DNA inputs exhibit both a topology limited
+to a score boundary and a difference between two corrected distances.
+\end{abstract}
+
+\section{Source and earlier result}
+
+Dewey et al.~\cite{plos}, pp.~0612--0614, attach a Jukes--Cantor (JC)
+distance to each optimal summary for a common alignment score, propose
+using the Minkowski sum of pairwise alignment polytopes for tree
+reconstruction, and ask to extend the approach to other evolutionary
+models (\texttt{dewey2006.5}). Their Figures~1--2 already separate
+transition and transversion counts in expanded alignment scoring models.
+This permits using those sufficient statistics in a corrected distance.
+
+Dewey's 2006 dissertation~\cite{thesis} addresses the reconstruction
+proposal directly. Chapter~5, \S\S5.1--5.2, uses a shared score and
+calculates the pairwise mismatch fraction among aligned residues
+without a multiple-hit correction. Sections~5.3--5.4 and Figure~5.2 report the guide trees at all vertices
+of the sum of pairwise polytopes for a four-species intron. Table~5.1
+reports the highest-weight vertices. The Bayesian weighting in that
+chapter uses samples over alignment-model parameters. All three
+unrooted guide-tree topologies occur among the four highest-weight
+vertices. The published thesis therefore supplies the original
+Minkowski-sum and NJ pipeline. We add two corrected Kimura distances,
+certify the actual NJ comparisons, and specify the behavior at
+restricted score sets and ties. The underlying polytope construction
+can use established methods~\cite{pachter}; catalogue PR~591 gives
+an exact polyhedral algorithm for a separate local pairwise model.
+
+\section{Which alignments are simultaneously optimal?}
+
+Index the unordered taxon pairs by \(i\). Let \(S_i\subset\mathbb Z^d\)
+be a finite nonempty set of alignment summaries and
+\(P_i=\operatorname{conv}(S_i)\). Let
+\(P=\sum_i P_i\).
+We use the same primary linear score \(c\cdot x\) for all pairs.
+As a shared tie rule take the lexicographically smallest optimal
+summary using one fixed coordinate order. Summaries with identical
+vectors always give the same corrected distance. For a finite input one
+can obtain the summaries from a polytope algorithm. If there are
+several independent anchored blocks in a given pair, add their
+summary sets before taking the convex hull. This assumes the score and
+the sufficient statistics add across those blocks.
+
+\begin{theorem}[Vertices, restrictions, and ties]
+\label{thm:vertices}
+The sum of the selected summaries is a vertex of \(P\) and determines
+the entire ordered tuple of selected pair summaries. Conversely,
+every vertex of \(P\) arises for some score in the unrestricted
+score space. For a vertex \(v\in P\) and a permitted score
+region \(C\), the vertex is realized exactly when some \(c\in C\)
+satisfies, for each other vertex \(u\),
+\[
+ c\cdot(v-u)\geq0,
+ \qquad\text{with strict inequality whenever }u<_{\rm lex}v.
+\]
+If \(C\) is specified by linear constraints, these are strict and weak
+linear feasibility conditions even when \(C\) lies in a
+lower-dimensional affine subspace.
+\end{theorem}
+
+\begin{proof}
+For a fixed primary score \(c\), perturb it by
+\(-\epsilon e_1-\epsilon^2 e_2-\cdots-\epsilon^d e_d\).
+Because the sets are finite, for sufficiently small positive
+\(\epsilon\) this preserves all strict primary preferences and
+orders each tie by the first differing coordinate. The new score
+uniquely exposes the selected point in every summand. The sum is
+then exposed uniquely, so it is a vertex. Conversely, if a score
+exposes a vertex \(v\) uniquely in \(P\), every summand has a
+singleton exposed face. Otherwise, choosing two different points
+in that face and fixing the points in the other faces would create
+two exposed sums. Every decomposition of \(v\) therefore uses these
+same summand points. The lexicographic rule on the sum gives the
+same exposed vertex as the pairwise lexicographic choices.
+The displayed inequalities express exactly the condition that no
+other vertex is a better primary or secondary choice.
+\end{proof}
+
+The proof uses one secondary convention for all summaries. Independent
+choices among optimal points of each face, or a consensus over all
+ties, can produce different tuples. If exact alignment scores are
+restricted to a rational line \(c=c_0+t c_1\), each pair has a
+finite family of affine score lines. Its upper envelope is computable
+by sorting slopes, keeping the greatest intercept at each slope,
+then stripping lines whose putative intersections occur before the
+previous switch. Take the union of these breakpoints over the
+pairs, along with the endpoints of the requested closed interval.
+Inside each open interval the optimal summary is constant under
+the fixed tie rule. At each breakpoint, select among all input
+summaries, including lines that touch the envelope only at a
+single parameter. This recovers the exact restriction of the
+vertex construction. The unrestricted perturbed score used in the
+proof can leave the line or domain, so boundary trees can differ
+from the trees on both neighboring open intervals.
+
+\section{Kimura summaries and certified NJ}
+
+Count the aligned pairs of each of the four possible XOR
+differences under the coding \(A,C,G,T=0,1,2,3\), as well as gap
+letters and gap runs. Let \(p,q,r\) be the proportions of the
+three nonzero types among aligned pairs, so \(q\) is the transition
+proportion, and \(p+r\) is the transversion proportion.
+Use the ordinary distance formulas of
+Kimura~\cite{kimura80,kimura81}. On the positive-log domain set
+\[
+ \begin{aligned}
+ W_{\rm JC}&=1-\tfrac43(p+q+r),\\
+ W_{\rm K80}&=(1-2q-p-r)^2(1-2(p+r)),\\
+ W_{\rm K81}&=(1-2(p+q))(1-2(p+r))(1-2(q+r)).
+ \end{aligned}
+\]
+The distance is \(-3\log W_{\rm JC}/4\) for JC and
+\(-\log W/4\) for each Kimura model. To see the last expression,
+the three nontrivial characters of the four-state group give the
+three eigenvalues in the product. Under the model, their product
+is the exponential of minus four times the distance, by summing
+the three single-edge log eigenvalues. Under K80 the two
+transversion proportions are pooled; two eigenvalues agree and
+the product reduces to the middle formula.
+The distance formulas require a positive count of aligned pairs and
+positive values for every logarithm argument. The formulas can be
+evaluated on that domain without fitting a common substitution model. When a score cell violates either
+condition for any taxon pair, the algorithm reports that the
+corrected tree on that cell is undefined.
+
+\begin{theorem}[Exact corrected-distance decisions]
+\label{thm:nj}
+For JC, K80 or K81 with rational summary frequencies and positive
+log factors, all deterministic NJ comparisons can be made exactly
+from integer powers and rational bounds. The method returns the
+same chosen join sequence as NJ with the real corrected distances.
+\end{theorem}
+
+\begin{proof}
+For any one model the common positive scale of the log terms is
+irrelevant to the standard NJ score and update~\cite{nj,studier}. Use \(\log R_i\) with \(R_i=1/W_i\).
+Each reduction
+\[
+ d_{(a b),k}=(d_{a,k}+d_{b,k}-d_{a,b})/2
+\]
+and each score
+\(Q_{a,b}=(m-2)d_{a,b}-\sum_k d_{a,k}-\sum_k d_{b,k}\)
+is linear in the original logs. To compare two candidates, multiply
+their coefficient difference by a common denominator. The sign
+is the sign of \(\log(\prod_i R_i^{u_i})\) for integer exponents
+\(u_i\).
+
+Equality can be tested using gcd splits of the integer bases
+in numerators and denominators, with their signed exponents,
+as in standard algorithms on products of powers~\cite{products}.
+A split replaces two noncoprime distinct bases \(a,b\) by
+\(g=\gcd(a,b)\), \(a/g\), and \(b/g\), adding exponents as
+necessary and combining identical factors. The product of the
+distinct remaining bases strictly decreases at every split. At
+termination the remaining bases are pairwise coprime. Their
+nonzero exponents imply the product differs from one, unless
+all factors have canceled.
+
+For strict comparisons, scale each integer by a power of two so
+that its normalized value lies in \([3/4,3/2]\). Combine the
+powers of two before bounding their total logarithm.
+For a positive rational \(z\ge1\) in the normalized calculation
+use the atanh series with \(y=(z-1)/(z+1)\),
+\[
+ \log z=2\sum_{j\geq0}\frac{y^{2j+1}}{2j+1},
+ \qquad
+ 0\leq \log z-2\sum_{j=0}^{N-1}\frac{y^{2j+1}}{2j+1}
+ \leq\frac{2y^{2N+1}}{(2N+1)(1-y^2)}.
+\]
+For values below one, first invert and negate. Use the same series
+for \(\log 2\). Rational interval arithmetic therefore yields
+bounds converging to the log of the product, and a nonzero sign
+is eventually distinguished. Exact zero detections trigger the
+same pair ordering as the real-valued NJ tie rule. Induction over
+joins proves the result.
+\end{proof}
+
+The reference search operates on exact affine count vectors
+and takes user-supplied summary sets or enumerates summaries of all
+global gap paths for small strings over the four-letter alphabet. The pair envelope requires
+sorting the lines, and the prototype rescans the given summaries
+at score endpoints. It caches the NJ outcome for each selected
+tuple. The precision loop uses no assumed tolerance. Its running
+time can depend on the precision needed to separate distinct
+products, and the method does not assert polynomial running time
+for strict product comparison with a growing number of bases.
+
+\section{Checks}
+
+Independent rational testing computes NJ using positive products
+themselves. It starts with factors \(R_i\); at reduction it
+multiplies and divides factors for the new cluster and squares
+surviving factors to maintain a common log scale. This can grow
+much larger integers than Theorem~\ref{thm:nj}, and serves as
+an independent reference on small data.
+
+For a synthetic short sequence quartet, the K80 topology on
+both sides of an isolated boundary is \(01\mid23\), whereas at
+the boundary it is \(02\mid13\). The sequences are
+\texttt{AGTTTCA}, \texttt{ATTCTTA}, \texttt{ATTTGTA} and
+\texttt{ATTTTTA}. The common score weights in count order are
+\((2,-3,-2+t,-3,-2,-1)\), and the distinct boundary is \(t=-1\)
+between \((-4,-1)\) and \((-1,1)\).
+A second quartet with the same scoring rule shows differing
+corrected topologies for JC/K80 and K81 at \(t=-2\).
+Literal alignment enumeration and the opposite-pair product test
+independently reproduce the two quartet results. The synthetic
+checks also verify empty aligned counts, nonpositive logarithm
+arguments, a large exact translation of the score parameter, and
+ties in the join comparisons. Genome-scale corrected runs and
+posterior reweighting across the corrected cells remain separate
+from these finite results.
+
+\begin{thebibliography}{9}
+\bibitem{plos} C. N. Dewey, P. M. Huggins, K. Woods, B. Sturmfels and
+L. Pachter. Parametric alignment of Drosophila genomes.
+\emph{PLoS Comput. Biol.} 2(6), e73 (2006).
+\href{https://doi.org/10.1371/journal.pcbi.0020073}{DOI}.
+\bibitem{thesis} C. N. Dewey. Whole-genome alignments and polytopes for
+comparative genomics. Ph.D. dissertation, UC Berkeley, 2006.
+\href{https://eecs.berkeley.edu/Pubs/TechRpts/2006/EECS-2006-104.pdf\#page=78}{Chapter 5}.
+\bibitem{pachter} L. Pachter and B. Sturmfels. Parametric inference for
+biological sequence analysis. \emph{PNAS} 101, 16138--16143 (2004).
+\href{https://doi.org/10.1073/pnas.0406011101}{DOI}.
+\bibitem{kimura80} M. Kimura. A simple method for estimating evolutionary
+rates of base substitutions through comparative studies of nucleotide
+sequences. \emph{J. Mol. Evol.} 16, 111--120 (1980).
+\href{https://doi.org/10.1007/BF01731581}{DOI}.
+\bibitem{kimura81} M. Kimura. Estimation of evolutionary distances between
+homologous nucleotide sequences. \emph{PNAS} 78, 454--458 (1981).
+\href{https://doi.org/10.1073/pnas.78.1.454}{DOI}.
+\bibitem{nj} N. Saitou and M. Nei. The neighbor-joining method.
+\emph{Mol. Biol. Evol.} 4, 406--425 (1987).
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a040454}{DOI}.
+\bibitem{studier} J. A. Studier and K. J. Keppler. A note on the
+neighbor-joining algorithm of Saitou and Nei.
+\emph{Mol. Biol. Evol.} 5, 729--731 (1988).
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a040527}{DOI}.
+\bibitem{products} K. Etessami, A. Stewart and M. Yannakakis.
+A note on the complexity of comparing succinctly represented integers,
+with an application to maximum probability parsing.
+\emph{ACM Trans. Comput. Theory} 6(2), 9 (2014).
+\href{https://arxiv.org/abs/1304.5429}{Author manuscript}.
+\end{thebibliography}
+\end{document}
