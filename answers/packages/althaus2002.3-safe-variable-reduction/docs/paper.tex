@@ -1,0 +1,285 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref,geometry}
+\geometry{margin=1in}
+\newtheorem{theorem}{Theorem}
+\newcommand{\OPT}{\mathrm{OPT}}
+\title{Safe variable reduction for gapped-trace alignment}
+\author{Formal Phylogenetics catalogue research contributors}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An initial candidate set can omit match or gap variables needed by
+an optimal multiple alignment. For the gapped-trace integer program,
+we give an exact pairwise dynamic program that bounds the score
+conditional on any match or gap variable being one. A shared-cut bound for
+arbitrary gap costs accounts for each maximal gap that can
+cross the cut. For further working-set
+reductions, a full-column dual certificate and finite row and column
+addition rule detect relevant omissions.
+\end{abstract}
+
+\section{Source and scoring}
+
+Althaus, Caprara, Lenhof and Reinert \cite[pp.~S5--S11]{ACLR02}
+give a gapped-trace ILP with a match variable \(x_e\) for a pair
+of residues from two different rows, and a gap variable \(y_{[l,u],ij}\)
+for each maximal consecutive interval \([l,u]\) of row \(i\)
+with no match to row \(j\). This gap definition uses the residue
+order of row \(i\). Residues of row \(j\) may occur in intervening
+alignment columns. An alignment score is the sum of the projected
+pair scores. Each match weight and each maximal gap interval
+weight can be specified independently, including by position.
+We use the same weights when evaluating a substring, even if a
+run becomes terminal in the substring.
+
+The 2002 implementation used the sum of pairwise optimal scores
+minus 20 as a threshold for selecting variables. The authors state
+that this value can fail to be a lower bound on the multiple
+optimum. In the reported scans of BAliBASE Reference 2 and Reference
+4, they attributed some failures to the small initial ILP.
+Section 3.2 of their journal sequel \cite{ACLR06} uses conditional
+upper bounds for exact pruning with a feasible incumbent and a
+separate threshold heuristic for finding that incumbent. Section
+4.1 reports that the tested pricing strategies eventually put
+back all variables surviving preprocessing and took longer on
+their tests. Table 3 reports the variables eliminated and
+retained in the selected BAliBASE groups V1, V2, and V3.
+A certificate for the full model permits an arbitrary candidate
+set augmented by the support of a feasible incumbent.
+
+\section{Exact conditional pair bounds}
+
+For rows \(i,j\), let \(n_i,n_j\) be their lengths and \(P_{ij}\)
+their unconstrained pair optimum. A pair gapped trace consists of
+an increasing list of matched index pairs. Between consecutive
+matches and at the ends, each row contributes one gap run if its
+unmatched interval there is nonempty. When both unmatched
+intervals are nonempty, write the row-\(i\) run first. Their order
+does not affect the two gap variables.
+
+\begin{theorem}[Conditional scores from one pair graph]\label{thm:pair}
+For every match or gap variable of the pair, its exact best pairwise
+score with that variable fixed to one can be computed together
+with \(P_{ij}\) in
+\[
+ O\bigl((n_i+1)(n_j+1)(n_i+n_j+1)\bigr)
+\]
+arithmetic operations. Adding the unconstrained optima of all
+other pairs gives a valid upper bound \(U_v\) for every multiple
+trace containing variable \(v\).
+\end{theorem}
+\begin{proof}
+Use grid cells of consumed residue counts with three states.
+State \(0\) follows a match or starts the path, state \(1\) follows
+a gap run of row \(i\), and state \(2\) follows a gap run of
+row \(j\). A match is available from any state, consumes one
+residue of each row and resets the state to \(0\). A positive-length
+run of row \(i\) is available from state \(0\) and changes the
+state to \(1\). A positive-length run of row \(j\) is available
+from either \(0\) or \(1\) and changes the state to \(2\).
+Any state can finish at the final cell. Each arc has the exact
+match or gap weight and the corresponding variable as its label.
+
+This acyclic graph represents every pair gapped trace exactly
+once, by the chosen order of its two private runs in each
+between-match interval. Compute the best prefix and suffix at
+all states. For each arc \(u\to v\), combine the best prefix at
+\(u\), its own weight, and the best suffix from \(v\). Taking the
+maximum over arcs with the same label gives the exact forced
+score of that variable. Include the complete run weight in the
+arc, including for terminal or whole-row runs. There are
+\(O((n_i+1)(n_j+1))\) states and
+\(O(n_i+n_j+1)\) outgoing arcs per state. Each scan is linear in
+the graph size. Any multiple trace containing a given variable
+projects to a pair trace containing it, which proves the sum bound.
+\end{proof}
+
+The accessible journal manuscript's graph description in
+\S3.2 disallows consecutive red arcs, where both gap directions are
+red. Under general scores, both directions can be required between
+the same two matches. For a pair of length three, give the first
+and last diagonal matches weight 5, every other match weight
+\(-100\), and every gap run weight \(-1\). The optimum is 8,
+using both profitable matches with one private middle residue in
+each row. Its two intervening runs are consecutive red arcs.
+An optimum using both matches is excluded by forbidding those arcs.
+Theorem~\ref{thm:pair} covers this case and makes the forced-gap
+weight explicit.
+
+\section{A safe shared-cut bound}
+
+For a pair of rows \(h,i\), let \(L_{hi}(p,a)\) be the optimum for
+their prefixes of lengths \(p,a\), and \(R_{hi}(p,a)\) the optimum
+for the remaining suffixes. Both use the original interval
+weights at their original residue indices. These tables are
+obtained by the graph scans in Theorem~\ref{thm:pair}, taking a
+maximum over ending modes for prefixes and using a fresh start
+mode for suffixes. For the direction of gaps in \(i\) relative
+to \(h\), let \(g_{ih}(l,u)\) denote the weight of its gap interval
+\([l,u]\). For a cut after position \(a\) define
+\[
+ \Delta_{ih}(a)=\max\left(\{0\}\cup
+    \{g_{ih}(l,u)-g_{ih}(l,a)-g_{ih}(a+1,u):l\le a<u\}\right).
+\tag{1}
+\]
+Boundary cuts have premium zero. Define
+\[
+ C_{hi}(p,a)=\min\bigl(P_{hi},L_{hi}(p,a)+R_{hi}(p,a)
+                   +\Delta_{hi}(p)+\Delta_{ih}(a)\bigr).
+\tag{2}
+\]
+
+\begin{theorem}[Shared-cut improvement]\label{thm:cut}
+Suppose an alignment contains the match \(e=(i_a,j_b)\).
+Let \(P_{ij}(e)\) be the forced pair optimum and let \(T\) sum
+unconstrained optima of pairs disjoint from \(\{i,j\}\). Then
+\[
+ U_e^{\rm cut}=T+P_{ij}(e)+
+   \sum_{h\notin\{i,j\}}\max_{0\le p\le n_h}
+       \bigl(C_{hi}(p,a)+C_{hj}(p,b)\bigr)
+\tag{3}
+\]
+is a valid upper bound. It is at most the independent pair bound
+of Theorem~\ref{thm:pair}, with strict improvement possible.
+\end{theorem}
+\begin{proof}
+Use any multiple alignment realizing \(e\). Cut its columns
+immediately after the column of \(e\). It has consumed \(a\)
+residues of row \(i\) and \(b\) of row \(j\). For each other row
+\(h\), denote its consumed count by \(p\). In a pair projection
+on \(h,i\), no match is split and at most one maximal gap
+interval in each row straddles the cut. Every such interval
+adds at most the corresponding premium in (1) to the sum
+of the two fragment scores. This gives bound (2) on the
+original projected pair. The projection on \(h,j\) uses the
+same \(p\). Maximizing over \(p\) and adding the disjoint-pair
+bounds proves (3). The cap by individual pair optima proves
+the comparison to the independent bound.
+
+For strictness use three rows of length three, force the match
+\((i_2,j_2)\), and give all gaps and matches weight zero except
+\((i_3,h_1)\) and \((j_1,h_3)\), both of weight 1. The first
+profitable match requires \(p=0\), while the second requires
+\(p=3\). No shared cut realizes both. Equation (3) has bound 1
+and the independent bound is 2.
+\end{proof}
+
+The premium is needed in general. Give all gap intervals weight
+\(-1\) and all matches to a third row \(h\) weight \(-100\).
+Let rows \(i,j\) have three positions with diagonal match weight
+1 and all other matches weight \(-100\). Force the middle diagonal
+match. The multiple optimum is \(-1\), obtained by aligning
+\(i,j\) fully and keeping \(h\) entirely unmatched. The projections
+on \(h,i\) and \(h,j\) each score \(-2\). Cutting after the middle
+match and taking independent fragment optima, without the premium,
+gives at most \(-3\) in either pair, because the gap of row \(i\)
+or \(j\) is split across two fragments. The resulting bound on
+the multiple score would be \(-3\), below its realizable value.
+This example uses the abbreviated prefix-plus-suffix argument of
+\cite[\S3.2, author manuscript]{ACLR06} with exact fragment optima.
+The published implementation used its own benchmark scoring function.
+
+Equation (1) can be prepared by enumerating all cut and interval
+triples, in \(O(\sum_{i\ne h}n_i^3)\) arithmetic operations. The
+additional maxima in (3) take
+\(O(\sum_{i<j}n_in_j\sum_{h\notin\{i,j\}}(n_h+1))\) operations
+for all match variables. This is an optional tightening. The
+independent bound requires no gap-splitting table and still
+applies to all match and gap variables.
+
+\section{Certificates for a restricted working set}
+
+Let \(L\) be the score of a retained feasible complete alignment.
+If a valid bound \(U_v\le L\) holds for all complete alignments
+using variable \(v\), fixing \(v=0\) excludes no strict improvement.
+Keep the incumbent even when its own variables are pruned at
+equality. To retain every optimum in the reduced integer model,
+use strict inequality \(U_v<L\).
+
+An additional certificate is available from a restricted LP.
+In a finite bounded linear relaxation write \(A x\le b\) and
+\(E x=d\) for its active rows, with \(0\le x\le1\) on all
+original match and gap variables. All rows are valid for the full
+relaxation, and every row has a specified coefficient for each
+original variable. The vectors or matrices in this section
+include only explicit box-constrained coordinates and active
+rows of the original formulation. For multipliers
+\(\lambda\ge0\) on inequalities and free \(\nu\) on equations put
+\[
+ r=c-A^\top\lambda-E^\top\nu,\qquad
+ U=b^\top\lambda+d^\top\nu+\sum_v\max(0,r_v).
+\tag{4}
+\]
+
+\begin{theorem}[Full-column LP certificate]\label{thm:price}
+For every feasible point of the full LP, \(c^\top x\le U\).
+If variable \(v\) is required to equal one, the bound is
+\(U-\max(0,-r_v)\). Suppose an optimal restricted LP solution
+uses only columns in \(S\), extended by zeros, and its optimal
+row multipliers are used in (4). If exact separation finds no
+violated row in the full formulation and \(r_v\le0\) for every
+omitted column, then the restricted value is the full LP optimum.
+
+From any initial column set containing the support of a feasible
+complete alignment, repeatedly solve on the active rows and
+columns. Add a violated full row or a column with positive
+residual whenever one exists. Retaining additions gives finite
+termination at the full LP optimum.
+\end{theorem}
+\begin{proof}
+For feasible \(x\),
+\[
+ c^\top x=\lambda^\top Ax+\nu^\top Ex+r^\top x
+       \le b^\top\lambda+d^\top\nu+\sum_v\max(0,r_v).
+\]
+Fixing \(x_v=1\) substitutes \(r_v\) for its maximum in this
+sum, giving the forced bound. For optimal restricted multipliers,
+duality gives the restricted optimum as the same expression
+with the sum over \(S\), because the box constraints were kept.
+If omitted residuals are nonpositive, adding their terms leaves
+the bound unchanged. Exact separation gives full primal
+feasibility, proving optimality. Feasible incumbent support
+keeps every restricted LP feasible because rows are valid for
+the full problem. Until the stopping conditions hold, at least
+one previously absent row or column is added. Both sets are
+finite, and no additions are deleted.
+\end{proof}
+
+This rule can start with any heuristic candidate set augmented
+by a feasible incumbent's support. A starting alignment with
+disjoint rows already supplies such an incumbent. Every added
+cut must be stored with its coefficients on omitted variables
+as well as current variables. Standard box duality gives the
+certificate even if a scan adds columns that never enter a
+primal solution. Formula (4) can also certify an integer
+incumbent whenever \(U\le L\), even before full LP convergence.
+The exact pricing and separation checks rule out a failure
+caused solely by omitting variables or constraints. Runtime on
+BAliBASE Reference 2 and Reference 4 remains unmeasured.
+The journal timing improvements for LP solving and the later
+Lagrangian approach \cite{ACLR06,AC08} concern alternative
+solver and bound choices for this application.
+
+\section*{Credits}
+Ernst Althaus, Alberto Caprara, Hans-Peter Lenhof and Knut Reinert
+posed the question and developed the gapped-trace ILP, pairwise
+bounds and experimental reductions. The-Anh Vu-Le directed the
+research.
+
+\begin{thebibliography}{9}
+\bibitem{ACLR02} E. Althaus, A. Caprara, H.-P. Lenhof and K. Reinert.
+Multiple sequence alignment with arbitrary gap costs.
+\emph{Bioinformatics} 18, S4--S16, 2002.
+\href{https://doi.org/10.1093/bioinformatics/18.suppl_2.s4}{DOI}.
+\bibitem{ACLR06} E. Althaus, A. Caprara, H.-P. Lenhof and K. Reinert.
+A branch-and-cut algorithm for multiple sequence alignment.
+\emph{Math. Program.} 105, 387--425, 2006.
+\href{https://doi.org/10.1007/s10107-005-0659-3}{DOI}.
+\bibitem{AC08} E. Althaus and S. Canzar.
+A Lagrangian relaxation approach for the multiple sequence alignment problem.
+\emph{J. Comb. Optim.} 16, 127--154, 2008.
+\href{https://doi.org/10.1007/s10878-008-9139-z}{DOI}.
+\end{thebibliography}
+\end{document}

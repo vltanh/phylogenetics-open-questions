@@ -28660,7 +28660,39 @@
    "text": "Use the multiple-sequence generating-function recursion as a starting point for computationally efficient approximations to multiple alignment, such as a mean-field alignment of each sequence against the average of the others, with a self-consistent-field iteration needed when sequence lengths vary.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 6 (Multiple Sequence Alignments), p. 188"
+   "state": "partial",
+   "at": "Section 6 (Multiple Sequence Alignments), p. 188",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "This gives a published multiple-alignment approximation built from pair partition recursions. Its fields are transformed pair match probabilities and its refinement operates on the progressive alignment. Dewey’s coupled row-field iteration and arbitrary gap-run weights require a separate result.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Probalign: Multiple Sequence Alignment Using Partition Function Posterior Probabilities",
+       "url": "https://doi.org/10.1093/bioinformatics/btl472",
+       "authors": "Roshan, Livesay",
+       "year": "2006",
+       "shows": "Pair Gibbs weights give residue match probabilities for a practical multiple-alignment pipeline. The recurrence uses affine gap penalties."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Dewey §6 asks for efficient multiple alignment approximations starting from pair generating functions. Probalign §§2.2–2.3 derive match posteriors by a pair partition recurrence, transform them by consistency, and refine the guide-tree profile alignment. Equations (4)–(9) use affine gap weights. The method has a distinct objective from the coupled mean-field law.",
+        "evidence": ["https://www.phylo.org/tools/obsolete/bioinf2006.pdf#page=2", "https://academic.oup.com/bioinformatics/article/22/22/2715/197384", "https://github.com/vltanh/phylogenetics-open-questions/commit/7dfd2036d077c119148098489c58edfe668ee624"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-alignment/just2001": [
@@ -29294,6 +29326,120 @@
    "state": "partial",
    "at": "Conclusion, p. S11; limitation discussed in Computational Experiments, p. S11",
    "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "The result supplies certified reduction for arbitrary positional gap scores and a means to restore needed variables and constraints. Runtime and alignment quality on BAliBASE References 2 and 4 remain unmeasured.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Multiple sequence alignment with arbitrary gap costs: Computing an optimal solution using polyhedral combinatorics",
+       "url": "https://doi.org/10.1093/bioinformatics/18.suppl_2.s4",
+       "authors": "Althaus et al.",
+       "year": "2002",
+       "shows": "The setup used pairwise upper bound minus 20 for its initial variables and acknowledged that it is generally unsafe as a lower bound. Reference sets 2 and 4 exposed a limit of this selection."
+      },
+      {
+       "title": "A branch-and-cut algorithm for multiple sequence alignment",
+       "url": "https://doi.org/10.1007/s10107-005-0659-3",
+       "authors": "Ernst Althaus, Alberto Caprara, Hans-Peter Lenhof and Knut Reinert",
+       "year": "2006",
+       "shows": "Distinguishes conditional upper bounds from a heuristic incumbent search, describes shared cut positions for the third rows, and reports variable screening and pricing outcomes for the selected BAliBASE groups V1–V3."
+      },
+      {
+       "title": "A Lagrangian relaxation approach for the multiple sequence alignment problem",
+       "url": "https://doi.org/10.1007/s10878-008-9139-z",
+       "authors": "Ernst Althaus and Stefan Canzar",
+       "year": "2008",
+       "shows": "The later Lagrangian method uses different bounds and compares LASA with COSA on short, medium and long Reference 1 instances."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/althaus2002.3-safe-variable-reduction",
+     "lean": [
+      {
+       "name": "SafeTrace",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/althaus2002.3-safe-variable-reduction/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The declarations cover the canonical indexed arc walk and forced label split, both directional gap premiums, the pair cap with supplied fragment score bounds, the common-cut finite sum, and the box-dual and pricing inequalities. The manuscript gives the grid longest-path implementation and complexity, the construction from full multiple alignments, and the finite active-set iteration.",
+          "evidence": ["answers/packages/althaus2002.3-safe-variable-reduction/docs/CREDITS.md", "answers/packages/althaus2002.3-safe-variable-reduction/lean/SafeTrace/Defs.lean", "answers/packages/althaus2002.3-safe-variable-reduction/lean/palomar/SafeTrace/Challenge.lean", "answers/packages/althaus2002.3-safe-variable-reduction/lean/palomar/SafeTrace/formalization.yaml"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The extracted source archive with SHA-256 5b841fa0c0bdeb32224d8d3867a6bf298faca41476c46e9ed8e9d864fa0da72e passes the Palomar v0.4 schema, the pinned Lake build, the target axiom audit and both exact Python checks. Comparator accepts the Solution through Lean, NanoDa and verified Con-Ron. The Solution uses only propext, Quot.sound and Classical.choice.",
+          "evidence": ["answers/packages/althaus2002.3-safe-variable-reduction/submission/archive.sha256", "answers/packages/althaus2002.3-safe-variable-reduction/lean/lean-toolchain", "answers/packages/althaus2002.3-safe-variable-reduction/lean/scripts/Audit.lean", "answers/packages/althaus2002.3-safe-variable-reduction/lean/palomar/SafeTrace/formalization.yaml", "answers/packages/althaus2002.3-safe-variable-reduction/lean/palomar/SafeTrace/comparator.json"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Factoring a walk at its first match separates the canonical gap prefix from the next fresh state. Reading match labels gives uniqueness. The forced path split uses list membership and walk composition. Induction through the matched pairs reduces any split trace to a single split interval in each direction. The finite max covers each interval premium, and the same-cut bound is summed row by row. In the LP proof the row inequalities feed the Lagrangian estimate and the explicit box terms account for every column, with exact replacement at the forced coordinate.",
+          "evidence": ["answers/packages/althaus2002.3-safe-variable-reduction/lean/SafeTrace/Path.lean", "answers/packages/althaus2002.3-safe-variable-reduction/lean/SafeTrace/Cut.lean", "answers/packages/althaus2002.3-safe-variable-reduction/lean/SafeTrace/Dual.lean", "answers/packages/althaus2002.3-safe-variable-reduction/lean/palomar/SafeTrace/Solution.lean", "answers/packages/althaus2002.3-safe-variable-reduction/lean/scripts/Audit.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "A pair trace’s increasing match list uniquely determines its two possible unmatched intervals between matches. Ordering the private runs makes the grid automaton canonical. Forward and reverse acyclic optima plus the complete forced arc weight give the conditional score, including for an opposing-run sequence. The common cut through the forced match has one height on each third row. Splitting the maximal gap in either projected row increases the needed upper bound by at most the specified positional premium. The cap by the unrestricted pair optimum preserves the independent bound. The box-dual certificate expands by residuals and maximizes separately over each box coordinate. The fixed-one correction replaces its maximum by the actual residual. Finite permanent additions maintain feasibility from incumbent support and certify the full LP when primal violations and positive omitted prices are exhausted. Independent synthetic column enumeration verifies the gap cases and rational endpoint checks verify both bound forms.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/18.suppl_2.s4", "https://www.researchgate.net/publication/220589088_A_Branch-and-Cut_Algorithm_for_Multiple_Sequence_Alignment", "https://github.com/vltanh/phylogenetics-open-questions/pull/1050/commits/8da1ef6fc89278ee963dd3563699332fda03d50f", "answers/packages/althaus2002.3-safe-variable-reduction/docs/paper.pdf", "answers/packages/althaus2002.3-safe-variable-reduction/checks/verify.py", "answers/packages/althaus2002.3-safe-variable-reduction/checks/independent.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The source calls for better variable reduction and identifies inadequate initial coverage among the limitations on BAliBASE References 2 and 4. The draft retains the indexed maximal intervals and sum-of-pairs score. Its certificate addresses omitted variables theoretically. Runtime and alignment quality on those reference sets remain unmeasured. The separate published record covers the journal COSA benchmark groups and its incumbent workflow.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/18.suppl_2.s4", "https://doi.org/10.1007/s10107-005-0659-3", "https://www.researchgate.net/publication/220589088_A_Branch-and-Cut_Algorithm_for_Multiple_Sequence_Alignment", "https://github.com/vltanh/phylogenetics-open-questions/pull/1050/commits/8da1ef6fc89278ee963dd3563699332fda03d50f", "answers/packages/althaus2002.3-safe-variable-reduction/docs/paper.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "The journal sequel gives an implemented variable-screening workflow and tests on BAliBASE groups V1–V3. The initial cutoff is used to find a feasible incumbent, with permanent fixing requiring a valid conditional upper bound. Performance on the larger instances in the original reference sets 2 and 4 remains outside these experiments.",
