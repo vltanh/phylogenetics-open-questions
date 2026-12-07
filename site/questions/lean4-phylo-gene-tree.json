@@ -23345,7 +23345,59 @@
    "text": "How should one choose the best partitioning scheme for partitioned data: whether a parameter such as the gamma shape should be shared by all partitions, estimated independently for each, or shared by some but not all?",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Results and Discussion, pp. 1131–1132"
+   "state": "solved",
+   "at": "Results and Discussion, pp. 1131–1132",
+   "answer": "Bayes factors compare prespecified sharing patterns, from all-linked to all-independent. Brown and Lemmon test the full set of 15 such patterns for four input classes, and steppingstone sampling provides a published marginal-likelihood estimator.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "For the gamma-shape example, assign a common shape parameter to each proposed block group and compare the models' marginal likelihoods for the same observations. The resulting Bayes factors update prior odds on the candidate sharing patterns. Brown and Lemmon's simulation evaluates shared substitution-model blocks. The marginal-likelihood criterion applies to a specification that changes just the gamma-shape linkage.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "The Importance of Data Partitioning and the Utility of Bayes Factors in Bayesian Phylogenetics",
+       "url": "https://doi.org/10.1080/10635150701546249",
+       "authors": "Jeremy M. Brown, Alan R. Lemmon",
+       "year": "2007",
+       "shows": "Compares all 15 sharing patterns on four prespecified data classes, including complete linkage, full independence and partial linkage. The experiment estimates marginal likelihood with the harmonic mean of posterior likelihood samples. Section III reports recovery of the generating partition in simulations."
+      },
+      {
+       "title": "Improving Marginal Likelihood Estimation for Bayesian Phylogenetic Model Selection",
+       "url": "https://doi.org/10.1093/sysbio/syq085",
+       "authors": "Xie et al.",
+       "year": "2011",
+       "shows": "Power-posterior normalizing-constant ratios estimate marginal likelihood under a proper prior. The published comparison documents the upward bias of harmonic-mean estimates in its examples."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Checked the sharing patterns in Table 2, simulation outcomes in Table 4, and the distinction between Brown and Lemmon's estimator and Xie et al.'s steppingstone method. An exact proper-prior toy example independently confirms the posterior-odds calculation for complete, partial and absent linkage.",
+        "evidence": ["https://doi.org/10.1093/molbev/msh123", "https://doi.org/10.1080/10635150701546249", "https://doi.org/10.1093/sysbio/syq085"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Comparison of marginal likelihoods on the same alignment supplies a criterion for the requested complete, partial and absent linkage. For a single family of parameters, the remaining model specification can be held fixed.",
+        "evidence": ["https://doi.org/10.1093/molbev/msh123", "https://doi.org/10.1080/10635150701546249", "https://doi.org/10.1093/sysbio/syq085"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "huelsenbeck2004-bayesian.2",
@@ -23437,7 +23489,51 @@
    "text": "Expand the universe of phylogenetic models by relaxing the assumption of a process homogeneous over the history of a group, for example letting nucleotide composition change discretely over time and integrating over its histories by Markov chain Monte Carlo.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Recommendations, p. 912"
+   "state": "solved",
+   "at": "Recommendations, p. 912",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The authors model discrete changes in nucleotide composition along a rooted tree. Pruning propagates probabilities through the segment transitions in chronological order. Posterior summaries average across sampled histories and can condition on a fixed topology or include topology moves.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A Bayesian Compound Stochastic Process for Modeling Nonstationary and Nonhomogeneous Sequence Evolution",
+       "url": "https://doi.org/10.1093/molbev/msl091",
+       "authors": "Samuel Blanquart, Nicolas Lartillot",
+       "year": "2006",
+       "shows": "A Poisson process places shifts in equilibrium composition along the branches. Each segment uses base frequencies inherited from its latest ancestral breakpoint and a generator with global relative exchangeabilities. The PhyloBayes implementation samples the breakpoint count with birth and death proposals and also samples positions and profile parameters."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Checked the Poisson shift process, shared exchangeabilities, conditional likelihood calculation, and dimension-changing birth and death updates. A rational transition example verifies that segment propagation preserves stochasticity and can depend on chronology. The published empirical settings include fixed-topology summaries and free-topology chains.",
+        "evidence": ["https://doi.org/10.1080/10635150490522634", "https://doi.org/10.1093/molbev/msl091"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "The model implements the authors' specific proposal to let composition change discretely through time and average over unknown histories by MCMC.",
+        "evidence": ["https://doi.org/10.1080/10635150490522634", "https://doi.org/10.1093/molbev/msl091"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "huelsenbeck2004-frequentist.4",

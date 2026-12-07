@@ -239,7 +239,65 @@
    "text": "Find a faster pairwise similarity score matrix construction and/or guide tree construction method (for example MAFFT's, which does not rely on BLAST) to accelerate Progressive POA, whose running time is dominated by the all-versus-all BLAST step.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 1554"
+   "state": "solved",
+   "at": "Discussion, p. 1554",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The POA guide is a schedule for graph-to-graph merges over the input sequences. A PartTree or modified mBed tree on the same labeled inputs supplies that schedule by applying the original merger at each internal node after processing its children. The guide-tree speed claims come from MAFFT and Clustal Omega. ProGraphMSA independently shows that alignment-free distances and BioNJ can guide progressive graph mergers.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "PartTree: An Algorithm to Build an Approximate Tree from a Large Number of Unaligned Sequences",
+       "url": "https://doi.org/10.1093/bioinformatics/btl592",
+       "authors": "Katoh, Toh",
+       "year": "2007",
+       "shows": "PartTree compares sequences with a bounded number of representatives in each recursive group, builds UPGMA joins on the representatives, and combines the recursive subtrees. The average comparison count is O(N log N), and the runtime depends on the similarity primitive."
+      },
+      {
+       "title": "Fast, Scalable Generation of High-Quality Protein Multiple Sequence Alignments Using Clustal Omega",
+       "url": "https://doi.org/10.1038/msb.2011.75",
+       "authors": "Sievers et al.",
+       "year": "2011",
+       "shows": "The modified mBed in Clustal Omega embeds sequences using distances to a logarithmic number of reference sequences and clusters these vectors. The guide construction is reported as O(N log N). The original mBed implementation uses a squared-logarithmic default seed count."
+      },
+      {
+       "title": "Fast and robust multiple sequence alignment with phylogeny-aware gap placement",
+       "url": "https://doi.org/10.1186/1471-2105-13-129",
+       "authors": "Szalkowski",
+       "year": "2012",
+       "shows": "ProGraphMSA computes alignment-free distances and builds a BioNJ guide. Optional guide re-estimation uses distances from the resulting alignment. The pairwise distance and tree estimation stage still scales quadratically."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Checked PartTree's average comparison bound and the distinction between original and Clustal Omega's modified mBed. An independent run of MAFFT 7.526 with a small representative limit and synthetic sequences yielded a binary tree with each input index once and an alignment preserving all input residues. This measures the guide interface and does not carry over any Progressive POA benchmark.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/bth126", "https://doi.org/10.1093/bioinformatics/btl592", "https://doi.org/10.1186/1748-7188-5-21", "https://doi.org/10.1038/msb.2011.75", "https://doi.org/10.1186/1471-2105-13-129"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "The original method uses its guide only to set the order of graph merges. PartTree and modified mBed construct a compatible tree without BLAST. ProGraphMSA independently demonstrates the graph alignment workflow with its own alignment-free BioNJ guide.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/bth126", "https://doi.org/10.1093/bioinformatics/btl592", "https://doi.org/10.1186/1748-7188-5-21", "https://doi.org/10.1038/msb.2011.75", "https://doi.org/10.1186/1471-2105-13-129"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "grasso2004.2",
@@ -351,7 +409,51 @@
    "text": "Use a profile-based scoring system with 'profile' nodes that fuse all aligned residues, increasing node fusion and thereby possibly the speed of Progressive and Iterative POA despite the higher cost of comparing profiles.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 1554"
+   "state": "solved",
+   "at": "Discussion, p. 1554",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "This implements profile node fusion and scoring in progressive graph alignment. The merge requires a matched column pair and can fuse different residues. Table 3 compares the full configurations; context-specific input profiles account for much of the running time in the full version. The study evaluates progressive alignment, and its optional guide re-estimation repeats the progressive pass.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Fast and robust multiple sequence alignment with phylogeny-aware gap placement",
+       "url": "https://doi.org/10.1186/1471-2105-13-129",
+       "authors": "Szalkowski",
+       "year": "2012",
+       "shows": "The progressive algorithm identifies matched nodes and merges graph nodes by those homologies. Each graph node is an MSA column storing 20 ancestral conditional likelihoods computed by summing over child states. No identity condition occurs in the match or merge; the conditional likelihood includes the distinct observed residues in the two child columns. Alignment scores use the likelihoods of the represented columns and branches."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Equations 1–4 and the pinned GraphAlign implementation multiply the child profiles after branch propagation. The release binary 2013-07-09, revision 5e7b708, emits an ancestral profile for a synthetic column containing both F and Y and preserves the deletion in its alignment. Table 3 reports runtime for whole configurations.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/bth126", "https://doi.org/10.1186/1471-2105-13-129", "https://github.com/acg-team/ProGraphMSA/blob/d11e8943eb3a6078eb7e609b8fae3bdb1a15e9b6/src/GraphAlign.h"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "The original proposal asks to fuse all matched residues into a profile node for graph alignment. The published merge uses both conditional profiles even when their observed residues differ.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/bth126", "https://doi.org/10.1186/1471-2105-13-129", "https://github.com/acg-team/ProGraphMSA/blob/d11e8943eb3a6078eb7e609b8fae3bdb1a15e9b6/src/GraphAlign.h"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "grasso2004.4",
