@@ -213,8 +213,9 @@ private theorem append_pools_disjoint (p : LocalProblem n m) (v : Point n m) (k 
   exact hne (Prod.ext (Option.some.inj (hm1.2.2.2.1.symm.trans hm2.2.2.2.1))
     (hm1.2.2.2.2.symm.trans hm2.2.2.2.2))
 
+set_option linter.unusedVariables false in
 theorem partition_count (p : LocalProblem n m) (v : Point n m) (k : ℕ)
-    (_hk : k ∈ Finset.Icc 1 p.minimum) :
+    (hk : k ∈ Finset.Icc 1 p.minimum) :
     count p v k = bases p v k +
       ∑ z ∈ predecessorStates p v k, count p z.1 z.2 := by
   classical
@@ -232,8 +233,9 @@ private theorem weighted_appendPool (p : LocalProblem n m) (v : Point n m) (z : 
   intro path hp
   exact weight_append p ((pool_membership _ _ _ _).mp hp).2.2.2.1
 
+set_option linter.unusedVariables false in
 theorem partition_sum (p : LocalProblem n m) (v : Point n m) (k : ℕ)
-    (_hk : k ∈ Finset.Icc 1 p.minimum) :
+    (hk : k ∈ Finset.Icc 1 p.minimum) :
     total p v k = p.pair v * ((bases p v k : ℝ) +
       ∑ z ∈ predecessorStates p v k, p.gap z.1 v * total p z.1 z.2) := by
   classical
@@ -514,9 +516,10 @@ private theorem row_split_range (kernel input : ℕ → ℝ) (fuel a c row : ℕ
           simp only [blockContribution, hbr, hc, and_self, ite_true, zero_add]
           exact Finset.sum_Ico_consecutive _ hab.le hbr
 
+set_option linter.unusedVariables false in
 theorem row_split_convolution (kernel input : ℕ → ℝ) (length fuel row : ℕ)
     (hrow : row < length) (hfuel : length ≤ 2 ^ fuel)
-    (_h0 : kernel 0 = 0) (h1 : kernel 1 = 0) :
+    (h0 : kernel 0 = 0) (h1 : kernel 1 = 0) :
     ((splits fuel 0 length).map (blockContribution kernel input row)).sum =
       shiftedSum kernel input row := by
   classical
@@ -739,8 +742,9 @@ private theorem split_work_interval (mulCost : ℕ → ℕ) (hmono : Monotone mu
             simp only [pow_succ' (2 : ℕ)]
             omega
 
+set_option linter.unusedVariables false in
 theorem split_work_bound (mulCost : ℕ → ℕ) (hmono : Monotone mulCost)
-    (fuel : ℕ) (_hn : 0 < n) (_hfuel : n ≤ 2 ^ fuel) :
+    (fuel : ℕ) (hn : 0 < n) (hfuel : n ≤ 2 ^ fuel) :
     ((splits fuel 0 n).map (fun (a, _, c) => mulCost (c - a))).sum ≤
       ∑ r ∈ Finset.range (fuel + 1), 2 ^ r * mulCost ((n + 2 ^ r - 1) / 2 ^ r) := by
   simpa [splitBudget, Nat.ceilDiv_eq_add_pred_div] using
