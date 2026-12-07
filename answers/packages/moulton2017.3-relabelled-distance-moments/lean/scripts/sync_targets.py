@@ -28,8 +28,8 @@ GROUPS = [
 def generated():
     definitions = (LIB/"Defs.lean").read_text().split("namespace NetworkMoments",1)[1]
     definitions = "namespace NetworkMoments" + definitions
-    challenge = "import Mathlib\n\n-- BEGIN SHARED DEFINITIONS\n" + definitions + "\n-- END SHARED DEFINITIONS\n"
-    solution = "import NetworkMoments.Graph\n"
+    challenge = "module\n\npublic import Mathlib\n\n@[expose] public section\n\n-- BEGIN SHARED DEFINITIONS\n" + definitions + "\n-- END SHARED DEFINITIONS\n"
+    solution = "module\n\npublic import NetworkMoments.Graph\n\n@[expose] public section\n"
     shared = "\nnamespace NetworkMomentsChallenge\nopen Finset NetworkMoments\nnoncomputable section\n"
     challenge += shared
     solution += shared
@@ -68,15 +68,40 @@ def main():
     for p in [*LIB.glob("*.lean"),PAL/"Solution.lean"]:
         assert not re.search(r"\b(sorry|admit|sorryAx)\b",p.read_text()),p
         assert not re.search(r"(?m)^\s*(axiom|opaque)\s",p.read_text()),p
-    audit="import NetworkMoments.Graph\n\n"+"\n".join(
-        "#print axioms NetworkMoments."+n.split(".")[-1] for n in names)+"\n"
+    audit = """module
+
+public meta import Lean.Elab.Command
+import all NetworkMoments.Defs
+import all NetworkMoments.Fibres
+import all NetworkMoments.Threshold
+import all NetworkMoments.Moments
+import all NetworkMoments.Histograms
+import all NetworkMoments.Main
+import all NetworkMoments.Graph
+import all NetworkMoments.Solution
+
+open Lean Elab Command
+
+run_cmd do
+  let env ← getEnv
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut checked : Nat := 0
+  for m in env.header.moduleNames, d in env.header.moduleData do
+    if (`NetworkMoments).isPrefixOf m && m != `NetworkMoments.Challenge then
+      for c in d.constNames do
+        for ax in (← liftCoreM <| Lean.collectAxioms c) do
+          unless ax ∈ allowed do throwError m!"{c} depends on {ax}"
+        checked := checked + 1
+  unless checked > 0 do throwError "No package declarations found"
+  logInfo m!"Audited {checked} declarations in the library and its Solution."
+"""
     p=ROOT/"scripts/Audit.lean"
     if args.check:
         assert p.read_text()==audit
     else:
         p.write_text(audit)
     print(json.dumps({"targets":len(names),"shared_definitions":"literal match",
-        "solution_and_library_admissions":0,"status":"source checks only; Lean uncompiled"}))
+        "solution_and_library_admissions":0}))
 
 
 if __name__=="__main__":

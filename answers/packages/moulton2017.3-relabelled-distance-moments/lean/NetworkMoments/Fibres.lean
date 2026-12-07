@@ -1,4 +1,8 @@
-import NetworkMoments.Defs
+module
+
+public import NetworkMoments.Defs
+
+@[expose] public section
 
 namespace NetworkMoments
 
@@ -39,20 +43,21 @@ theorem fibre_card [Fintype α] [DecidableEq κ] (f : α → κ) (c : κ) :
   simp [colourProfile, Fintype.card_subtype]
 
 /-- The factorial count is derived by an explicit equivalence, not supplied as an assumption. -/
-theorem colour_preserving_card [Fintype α] [Fintype κ] [DecidableEq κ]
+theorem colour_preserving_card [Fintype α] [DecidableEq α] [Fintype κ] [DecidableEq κ]
     (f g : α → κ) :
     Fintype.card (colourPreserving f g) =
       if colourProfile f = colourProfile g then
         ∏ c, (colourProfile g c).factorial else 0 := by
   classical
   by_cases h : colourProfile f = colourProfile g
-  · rw [if_pos h, Fintype.card_congr (fibresEquiv f g), Fintype.card_pi]
+  · simp only [h, ite_true]
+    rw [ Fintype.card_congr (fibresEquiv f g), Fintype.card_pi]
     apply Finset.prod_congr rfl
     intro c hc
     let e : {a // g a = c} ≃ {a // f a = c} := Fintype.equivOfCardEq (by
       rw [fibre_card, fibre_card, h])
     rw [Fintype.card_equiv e, fibre_card]
-  · rw [if_neg h]
+  · simp only [h, ite_false]
     apply Fintype.card_eq_zero_iff.mpr
     refine ⟨fun e => h ?_⟩
     funext c
@@ -61,10 +66,10 @@ theorem colour_preserving_card [Fintype α] [Fintype κ] [DecidableEq κ]
 theorem sum_indicator {Ω : Type*} [Fintype Ω] (p : Ω → Prop) [DecidablePred p] :
     (∑ ω, if p ω then (1 : ℚ) else 0) = Fintype.card {ω // p ω} := by
   classical
-  simp [Fintype.card_subtype, Finset.sum_ite]
+  simp [Fintype.card_subtype]
 
 /-- Exact matching probability for arbitrary finite colourings, including empty fibres. -/
-theorem average_colour_match [Fintype α] [Fintype κ] [DecidableEq κ]
+theorem average_colour_match [Fintype α] [DecidableEq α] [Fintype κ] [DecidableEq κ]
     (f g : α → κ) :
     average (fun e : Equiv.Perm α => if (∀ a, f (e a) = g a) then 1 else 0) =
       colourProbability f g := by
