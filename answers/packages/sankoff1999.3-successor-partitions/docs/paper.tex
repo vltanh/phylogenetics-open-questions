@@ -1,0 +1,84 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\Pp}{\mathbb P}
+\title{Partition and quartet decompositions of breakpoint invariants\thanks{Research draft for catalogue question \texttt{sankoff1999.3}.}}
+\author{The Phylogenetics Open Questions contributors}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We specialize linear invariants and induced-quartet tests to the Sankoff--Blanchette successor-slot model. The basis uses M\"obius inversion on equality partitions and contains 114 invariants at six species when the successor alphabet has at least six states. An exact recursive calculation stores the leaf set in the component meeting each subtree root, together with its completed blocks. A separate quartet decomposition reconstructs the binary species tree from expected successor-slot frequencies without constructing the full invariant basis. We verify that the eleven printed five-species relations vanish, and that the corresponding homogeneous linear invariant space has dimension eighteen.
+\end{abstract}
+
+\section{The breakpoint successor model}
+Sankoff and Blanchette \cite{original}, Section~3, treat a particular gene's successor as a multistate character. In their mixed signed rearrangement model for $g$ genes, $K=2g-2$ possible successors exclude the focal signed gene and its opposite. In the unsigned reversal case the state set has $K=g-1$. Their edge matrix has all off-diagonal entries $a_e$ and diagonal entry $1-(K-1)a_e$. With $u_e=1-Ka_e$, it is
+\[
+ M_e=u_e I+(1-u_e)J/K,qquad 0\le u_e\le1,
+\]
+where $J$ is the all-ones matrix. A finite positive length in the semigroup has $0<u_e<1$. This is the model on gene successors and has no fixed four-state alphabet. It does not assume the states come from a group operation, and does not assert that every exact signed reversal or transposition process has these marginal transition matrices.
+
+For $N$ species, let $\sigma$ be the partition of the $N$ leaf labels by equality of successors. If $\sigma$ has $b$ blocks, the source divides its probability by $(K)_b=K(K-1)\cdots(K-b+1)$ to obtain the normalized configuration probability $p(\sigma)$. If the root is uniform this is the likelihood of any one assignment of distinct state labels to the blocks. For a nonuniform or fixed root state, the distribution of the equality partition is unchanged: any two root states are exchanged by a simultaneous permutation of all states, which leaves each edge matrix and the equality pattern unchanged. Thus the normalized class probability is the same. We keep $K$ fixed while allowing an arbitrary mixture of the edge parameters across successor slots. Linearity preserves invariant expectations under this mixture. Dependence among different slots does not affect linear expectations.
+
+\section{An explicit basis and its recursion}
+Retain edge $e$ independently with probability $u_e$. A retained edge copies the parent's state and a removed edge draws its endpoint's state uniformly from $K$ states. Start with a uniform root. This is the random-cluster representation of the equal-input model \cite{equal}. Conditional on the forest, each component independently has a uniform color. Let $w_T(\pi)$ be the probability that the forest induces leaf partition $\pi$ on $T$. Components with no leaves can be ignored. Write $\pi\preceq\sigma$ when $\pi$ refines $\sigma$.
+
+\begin{theorem}[Explicit complete basis]\label{thm:basis}
+Assume $K\ge N$. Let $\mu$ be the M\"obius function of the refinement order of set partitions. The normalized successor law and its inverse satisfy
+\[
+ p(\sigma)=\sum_{\pi\preceq\sigma}K^{-|\pi|}w_T(\pi),\qquad
+ L_\pi(p)=\sum_{\sigma\preceq\pi}\mu(\sigma,\pi)p(\sigma)
+          =K^{-|\pi|}w_T(\pi).
+\]
+The linear forms $L_\pi$ for partitions $\pi$ whose block spans in $T$ are not pairwise vertex disjoint form a basis of all homogeneous linear invariants in these normalized configuration coordinates. For an unrooted binary $T$, the number of forms is $B_N-F_{2N-1}$, where $B_N$ is the Bell number and $F_1=F_2=1$ starts the Fibonacci sequence.
+\end{theorem}
+\begin{proof}
+For a concrete assignment realizing $\sigma$, every forest component with leaves has to copy its specified state. This is impossible unless $\pi\preceq\sigma$, and otherwise has conditional probability $K^{-|\pi|}$. This proves the first identity. Inversion on the finite partition lattice proves the second. Equivalently, for $\sigma\preceq\pi$ the coefficient $\mu(\sigma,\pi)$ is the product over blocks $B$ of $\pi$ of $(-1)^{r_B-1}(r_B-1)!$, where $r_B$ is the number of $\sigma$ blocks in $B$. The interval is the product of partition lattices on these $r_B$ objects. The coefficient for $r$ objects follows from the signed cycle sum over permutations of $r$ objects, since all partitions into cycle sets have weights $\prod_B(-1)^{|B|-1}(|B|-1)!$ and the sum is zero for $r\ge2$ by pairing permutations of opposite sign.
+
+A leaf partition occurs in a forest exactly when its block spans are disjoint. In one direction its spans lie in distinct components. In the other, retain only the edges of all block spans, with single-leaf spans allowed. Such forests can be forced by setting $u_e=0$ or $u_e=1$, or approached by semigroup parameters with positive finite lengths. Any linear invariant must vanish at each limit. In the $L_\pi$ coordinates, each such limit is a nonzero scalar multiple of the corresponding coordinate vector. Therefore an invariant is a linear combination of just the remaining coordinates, which are linearly independent by invertibility. The number of compatible partitions on a binary tree is $F_{2N-1}$, as recorded by Casanellas and Steel \cite[Section~4]{equal}, following Steel and Fu \cite{steelfu}.
+\end{proof}
+
+\begin{theorem}[Subtree recursion]\label{thm:recursion}
+The forest weights $w_T(\pi)$ can be computed by combining rooted subtrees using their completed leaf blocks and the leaf set of the component meeting the root. This recursion with Boolean feasibility in place of weights generates exactly the compatible partitions.
+\end{theorem}
+\begin{proof}
+The state of a subtree is $(C,A)$, where $C$ is the collection of its completed nonempty blocks and $A$ is the possibly empty leaf set of the component meeting its root. At a leaf $i$ the state is $(\emptyset,\{i\})$. Start an unlabelled internal root with both sets empty. Suppose the parent has already combined some children and has state $(C,A)$. Attach its next child, with state $(D,B)$, across edge $e$. If retained, replace the state by $(C\cup D,A\cup B)$ with factor $u_e$. If removed, replace it by $(C\cup D\cup\{B\},A)$ with factor $1-u_e$, omitting $B$ if empty. Multiply the independent subtree weights and accumulate equal states. These are precisely the two ways in which the component meeting the child root can connect upward. Induction over child combination proves the state law. At the final root, add $A$ to $C$ unless empty. Keeping both transitions without their weights gives the equivalent feasibility recursion.
+\end{proof}
+
+This recursion avoids bookkeeping with individual $K^N$ state patterns or likelihood polynomials. Enumeration of a full basis still grows with its output. At six leaves there are $203$ partitions, of which $89$ are compatible on each binary tree, so the basis has $114$ elements. At five leaves the corresponding numbers are $52$, $34$ and $18$. The eleven formulas printed by Sankoff and Blanchette \cite[Section~4]{original} and repeated in the later accounts \cite{journal,follow} all vanish in this model. Exact rational row reduction in the supplement gives rank $11$ at $K=72$, and rank $14$ even after taking all eight automorphisms of the five-leaf tree. These counts refer to homogeneous linear equations in normalized equality coordinates. In the same coordinate space there are no nonzero universal homogeneous linear model invariants: each partition is compatible on some binary tree, and the corresponding limit supplies its own coordinate vector after inversion. Equalities between concrete assignments within a configuration have already been used in passing to these coordinates. Thus the eleven valid displayed formulas do not exhaust the linear invariants for their stated $K=72$ model.
+
+\section{Polynomial-size decomposition into quartet tests}
+A full basis is useful for examining one tree model, but recovering its topology needs fewer coordinates. For four leaves $a,b,c,d$ and $K\ge4$, restrict each observed successor pattern to the quartet. There is one contrast for each pairing into two blocks. For instance, the contrast for $ab\mid cd$ is
+\[
+ p(ab\mid cd)-p(ab\mid c\mid d)-p(a\mid b\mid cd)+p(a\mid b\mid c\mid d),
+\]
+where vertical bars separate equality blocks, and probabilities are normalized as above.
+
+\begin{theorem}[Quartet reconstruction]\label{thm:quartet}
+Under the successor model, the contrast is zero when the induced binary quartet is different from $ab\mid cd$. On the matching quartet it is
+\[
+ K^{-2}u_a u_b u_c u_d(1-u_{\mathrm{int}}).
+\]
+Here the four $u$ values are those of the pendant edges of the induced quartet. On an edge formed by suppressing a path, its $u$ is the product along the path. In a mixture of successor processes on the same binary tree, if each quartet's matching expression has positive mean, the expected contrasts recover the entire tree on arbitrarily many leaves with $K\ge4$.
+\end{theorem}
+\begin{proof}
+Restricting to the quartet drops side branches. The identity $M(u)M(v)=M(uv)$ gives the induced edge parameters. The four-term contrast is exactly $L_{ab\mid cd}$ by Theorem~\ref{thm:basis} on these four leaves. The partition is incompatible on either wrong quartet. On the matching quartet it requires all its pendant edges retained and its internal edge removed, proving the formula. Mixtures preserve the formula in expectation. Hence each quartet has precisely one positive pairing in the asserted regime. To reconstruct the binary tree, find a cherry $x,y$, identified by $xy\mid ab$ on all quartets with two other leaves $a,b$. If $x,y$ are not a cherry, the first and last interior vertices on the path $x$ to $y$ each have a branch off that path. Taking one leaf from each branch exhibits a contrary quartet. Delete one leaf of a cherry, recurse on the remaining quartet labels down to three leaves, and reinsert it on the surviving cherry leaf's pendant edge. Restriction preserves the smaller quartet data and the reinsertion is forced.
+\end{proof}
+
+With $S$ observed successor slots, forming all quartet frequencies directly uses $O(SN^4)$ operations. Combinatorial reconstruction can use $O(N^4)$ additional operations. For each leaf pair store the number of active quartets violating its cherry condition. Initially scan each quartet once and update all six pair counts. When deleting a leaf, remove every still-active quartet containing it and decrement its contributions. Each quartet is removed at most once. Scan the remaining pairs for a zero violation count at each stage. This uses $O(N^3)$ such pair operations in total. The reference code accepts exact compatible quartet data and can report empirical contrasts separately. If the matching expectation is zero or empirical quartet scores conflict, the theorem makes no inference about the resulting split. Slot dependence and small genome size can affect statistical estimation even though the expectations have these identities.
+
+These quartet tests do not span the full invariants in general. For $K\ge6$ each four-leaf restriction has only two independent topology invariants. Six taxa therefore give at most $2\binom64=30$ independent unconditional lifts of those quartet invariants, versus $114$ full topology invariants. The subtree recursion handles full configuration bookkeeping, while the quartet decomposition is sufficient for population topology identification under the positivity hypothesis.
+
+\section{Relation to the source and prior work}
+The 1999 journal article \cite[Sections~6, 10 and 11]{journal} and the 2000 chapter \cite[Sections~6 and~10]{follow} use the same five-leaf invariant list. Table~5 of the chapter combines overlapping five-leaf analyses into candidate supertrees. Its six-leaf comparisons of adjacency parsimony and breakpoint distance are not a six-leaf invariant basis. Casanellas and Steel \cite[Theorem~2 and Corollaries~1--2]{equal} characterize the equal-input mixture space and give basis algorithms for arbitrary numbers of leaves, including the full successor alphabets here. Their random-cluster construction supplies the dimension. Their quartet contrasts in Corollary~3 specialize to the four-term contrasts here after uniform scaling, and their introduction explains reconstruction from induced quartets. The explicit inverse and root-component recursion give a direct implementation for successor configurations. The rank calculation identifies the span of the printed five-leaf formulas. The induced-edge expression makes the population condition for quartet reconstruction explicit. They do not choose a finite-genome statistical threshold or extend the source model to mechanistically exact signed inversion and transposition processes.
+
+\begin{thebibliography}{5}
+\bibitem{original} D. Sankoff and M. Blanchette. Probability models for genome rearrangement and linear invariants for phylogenetic inference. RECOMB (1999), 302--309. \url{https://doi.org/10.1145/299432.299506}.
+\bibitem{journal} D. Sankoff and M. Blanchette. Phylogenetic invariants for genome rearrangements. \emph{J. Comput. Biol.} 6, 431--445 (1999). \url{https://doi.org/10.1089/106652799318373}.
+\bibitem{follow} D. Sankoff and M. Blanchette. Comparative genomics via phylogenetic invariants for Jukes--Cantor semigroups. \emph{Stochastic Models}, CMS Conf. Proc. 26, 399--418 (2000). \url{https://assets.uniweb.app/dist/4Hq5nhbioWNLfwLNPaSDSr/base.pdf}.
+\bibitem{equal} M. Casanellas and M. Steel. Phylogenetic mixtures and linear invariants for equal input models. \emph{J. Math. Biol.} 74, 1107--1138 (2017). \url{https://doi.org/10.1007/s00285-016-1055-8}.
+\bibitem{steelfu} M. A. Steel and Y. X. Fu. Classifying and counting linear phylogenetic invariants for the Jukes--Cantor model. \emph{J. Comput. Biol.} 2, 39--47 (1995). \url{https://doi.org/10.1089/cmb.1995.2.39}.
+\end{thebibliography}
+\end{document}
