@@ -1,0 +1,107 @@
+version: v0.4
+project:
+  name: Collapsed Gibbs windows for TKF91 leaf homologies
+  description: An exact extant-only window Gibbs update using normalized event histories
+    and observable homology batches.
+  authors:
+  - Formal Phylogenetics
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.ST
+  msc2020:
+  - 65C40
+  - 92D15
+sources:
+- title: Collapsed Gibbs windows for TKF91 leaf homologies
+  authors:
+  - Formal Phylogenetics
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: other
+- title: Bayesian coestimation of phylogeny and sequence alignment
+  authors:
+  - Gerton Lunter
+  - István Miklós
+  - Alexei Drummond
+  - Jens Ledet Jensen
+  - Jotun Hein
+  type: article
+  id: doi:10.1186/1471-2105-6-83
+  location: BMC Bioinformatics 6:83 (2005)
+  relationship: background
+  note: Pages 2 through 4 define the extant homology structure and pose the Gibbs
+    problem.
+  author_endorsement: not-contacted
+- title: An efficient algorithm for statistical multiple alignment on arbitrary phylogenetic trees
+  authors:
+  - Gerton Lunter
+  - István Miklós
+  - Yun S. Song
+  - Jotun Hein
+  type: article
+  id: doi:10.1089/106652703322756122
+  location: Journal of Computational Biology 10(6), 869–889 (2003)
+  relationship: background
+  note: Section 7.1, Appendix A and Appendix C give the canonical history equivalence
+    and normalized event model.
+  author_endorsement: not-contacted
+status:
+  scope: Lean verifies the lock criterion, summation under an event-history equivalence,
+    silent matrix closure, normalized batch probabilities, heat-bath balance, prefix
+    encoding and connectivity of legal partitions. The manuscript supplies the canonical
+    TKF91 event-model application and the positive-support argument.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+fidelity:
+  divergences: The event-history correspondence enters Lean as an equivalence. The
+    TKF91 decoration, emission weights and existence of a positive history for each
+    legal homology are manuscript arguments.
+review:
+  status: self-assessed
+  notes: Exact conditional window checks, independent source likelihood recurrence,
+    and pinned Comparator replay.
+alignment:
+  namespace: CollapsedHomology
+  statements:
+  - source: Section 3, complete locked-class filter
+    lean: CollapsedHomology.exact_lock_criterion
+    module: CollapsedHomology.Solution
+    status: formalized
+  - source: Section 2, projection of canonical event probabilities
+    lean: CollapsedHomology.canonical_projection
+    module: CollapsedHomology.Solution
+    status: formalized
+  - source: Section 3, summing silent event segments
+    lean: CollapsedHomology.silent_closure
+    module: CollapsedHomology.Solution
+    status: formalized
+  - source: Equation 1, normalization of the next observable batch
+    lean: CollapsedHomology.normalize_next_batches
+    module: CollapsedHomology.Solution
+    status: formalized
+  - source: Theorem 1 proof, probability of the complete batch transcript
+    lean: CollapsedHomology.batch_probability
+    module: CollapsedHomology.Solution
+    status: formalized
+  - source: Theorem 1, heat-bath detailed balance
+    lean: CollapsedHomology.heat_bath_balance
+    module: CollapsedHomology.Solution
+    status: formalized
+  - source: Section 4, encoding the reachable lattice positions
+    lean: CollapsedHomology.prefix_record_injective
+    module: CollapsedHomology.Solution
+    status: formalized
+  - source: Section 4, local windows with at most one residue per row connectivity
+    lean: CollapsedHomology.local_window_connectivity
+    module: CollapsedHomology.Solution
+    status: formalized
+acknowledgements: The authors of the original TKF91 indel peeling and canonical event
+  model, the Formal Phylogenetics catalogue, Lean and Mathlib.
