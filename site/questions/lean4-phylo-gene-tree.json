@@ -3114,6 +3114,18 @@
       }
      ],
      "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Theorem 5.13 maps bounded-degree vertex-cover gap instances to a separated ordinary likelihood threshold for the two-state Neyman common mechanism. Section 5.4 transfers the comparison to four-state Jukes–Cantor by restricting observed symbols to two and accounting for the additional hidden states. The proof concerns explicit sequence inputs and optimization over both edge parameters and topology.",
+        "evidence": ["https://doi.org/10.1109/MC.2002.1016902", "https://www.cs.unm.edu/~moret/computer.pdf#page=4", "https://www.cs.tau.ac.il/~tamirtul/Selected_publications/JACM2006.pdf#page=21"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
       "fit": [
        {
         "outcome": "passed",
@@ -24148,7 +24160,80 @@
    "text": "Which other loss functions for reporting a tree, for example ones derived from other measures of tree-to-tree dissimilarity, are appropriate, and for which of them is the tree of highest posterior probability guaranteed to be an MPELT?",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, pp. 819–820"
+   "state": "solved",
+   "at": "Discussion, pp. 819–820",
+   "answer": "Lambert and Shoham’s Proposition 7.2, applied to topology labels, shows that scaled all-or-nothing loss plus a truth-only term is the only general way to guarantee that every posterior mode minimizes expected loss. Huggins et al. give quartet and path-distance objectives when the decision instead values partial topological agreement.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Proposition 7.2 of Lambert and Shoham applies when the outcomes and available reports are the same finite set of tree topologies. Negating the payoff gives the loss for which each posterior mode minimizes expected loss, including ties. Published alternatives use explicit costs for split incidence, quartet disagreement or leaf path differences.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A justification for reporting the majority-rule consensus tree in Bayesian phylogenetics",
+       "url": "https://doi.org/10.1080/10635150802422308",
+       "authors": "Holder, Sukumaran, Lewis",
+       "year": "2008",
+       "shows": "Defines posterior expected topology loss, identifies applications of per-split costs, and asks when the posterior mode is guaranteed to minimize it."
+      },
+      {
+       "title": "Eliciting Truthful Answers to Multiple-Choice Questions",
+       "url": "https://doi.org/10.1145/1566374.1566391",
+       "authors": "Nicolas Lambert and Yoav Shoham",
+       "year": "2009",
+       "shows": "Characterizes all finite-outcome payoffs for which all modes maximize expected reward, including the weak and strict cases."
+      },
+      {
+       "title": "When is the mode functional the Bayes classifier?",
+       "url": "https://doi.org/10.1002/sta4.148",
+       "authors": "Tilmann Gneiting",
+       "year": "2017",
+       "shows": "Derives the same nondegenerate classification in the loss-matrix formulation, up to outcome offsets and positive scale."
+      },
+      {
+       "title": "Bayes Estimators for Phylogenetic Reconstruction",
+       "url": "https://doi.org/10.1093/sysbio/syr021",
+       "authors": "Huggins et al.",
+       "year": "2011",
+       "shows": "Gives concrete dissimilarity objectives based on split incidence, quartet incidence and leaf path distances, and their posterior average estimators."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The equal-mode face forces the expected loss difference between any two reports to vanish where their posterior masses tie for largest. Their row difference is a multiple of the difference of the corresponding basis vectors. Comparing three reports makes these multiples share one coefficient, and a point mass forces the coefficient to be nonnegative. Thus subtracting an outcome-only term leaves constant misclassification loss. A positive coefficient reproduces all modal ties exactly.",
+        "evidence": ["https://doi.org/10.1080/10635150802422308", "https://ai.stanford.edu/~nlambert/papers/Lambert_Shoham_%28EC_2009%29.pdf#page=9", "https://arxiv.org/abs/1704.08979", "https://doi.org/10.1093/sysbio/syr021"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Holder and colleagues Eq. (4) and Discussion ask when maximum posterior topology minimizes posterior expected loss. Proposition 7.2 applies with the same finite set for the reports and outcomes. Huggins and colleagues give concrete losses that measure partial agreement.",
+        "evidence": ["https://doi.org/10.1080/10635150802422308", "https://ai.stanford.edu/~nlambert/papers/Lambert_Shoham_%28EC_2009%29.pdf#page=9", "https://arxiv.org/abs/1704.08979", "https://doi.org/10.1093/sysbio/syr021"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-gene-tree/hohna2008": [
@@ -24222,14 +24307,152 @@
    "text": "Designing more sophisticated proposal biases than the extension mechanism, such as favouring new topologies with good parsimony or likelihood scores (likelihood-based Gibbs samplers, parsimony- or likelihood-based Metropolis samplers).",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 100"
+   "state": "solved",
+   "at": "Discussion, p. 100",
+   "answer": "Published nonclock Metropolis–Hastings proposals use parsimony-weighted regrafts in MrBayes or posterior-weighted regrafts in ExaBayes. The proposal probabilities are corrected in the acceptance step. Related true conditional posterior updates are available for rooted trees with fixed node heights.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "ExaBayes weights nonclock SPR reattachments by the conditional posterior, and MrBayes weights SPR and TBR reattachments by transformed parsimony scores. The Metropolis–Hastings calculation uses the forward and reverse proposal probabilities. Höhna and Drummond give a conditional Gibbs construction for fixed-height rooted trees. Runtime depends on the candidate radius, branch update and data.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Efficiency of Markov Chain Monte Carlo Tree Proposals in Bayesian Phylogenetics",
+       "url": "https://doi.org/10.1080/10635150801886156",
+       "authors": "Lakner et al.",
+       "year": "2008",
+       "shows": "Distinguishes the original distance-like extension mechanism from proposed likelihood Gibbs or score-informed Metropolis moves, for a study focused on nonclock trees."
+      },
+      {
+       "title": "An Efficient Independence Sampler for Updating Branches in Bayesian Markov chain Monte Carlo Sampling of Phylogenetic Trees",
+       "url": "https://doi.org/10.1093/sysbio/syv051",
+       "authors": "Andre J. Aberer, Alexandros Stamatakis and Fredrik Ronquist",
+       "year": "2016",
+       "shows": "Evaluates ordinary and hybrid lnPostSPR in ExaBayes; the switch hybrid computes a posterior score at each candidate after optimizing the remapped branch."
+      },
+      {
+       "title": "Algorithmic Advancements and Massive Parallelism for Large-Scale Datasets in Phylogenetic Bayesian Markov Chain Monte Carlo",
+       "url": "https://publikationen.bibliothek.kit.edu/1000054328",
+       "authors": "Andre J. Aberer",
+       "year": "2015",
+       "shows": "Derives parsimony-weighted SPR and describes using conditional posterior values at reattachment candidates with other parameters held fixed, distinguishing the local-radius proposal from a full Gibbs update."
+      },
+      {
+       "title": "Guided Tree Topology Proposals for Bayesian Phylogenetic Inference",
+       "url": "https://doi.org/10.1093/sysbio/syr074",
+       "authors": "Höhna, Drummond",
+       "year": "2012",
+       "shows": "Uses a discrete move set in rooted fixed-node-height trees and describes the conditional posterior Gibbs and Metropolized Gibbs kernels with their Hastings correction."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Aberer Section 3.3.2 fixes the other parameters while using the conditional posterior as the SPR guide. The switch hybrid separately optimizes the remapped branch at each candidate. With the old and proposed attachments excluded from the corresponding forward and reverse normalizers, transformed parsimony weights give the topology proposal ratio in Zhang and colleagues Eq. (2). The Hastings correction uses that ratio with the posterior target.",
+        "evidence": ["https://pages.stat.wisc.edu/~larget/Papers/Lakner-etal-SysBio-2008.pdf#page=15", "https://cme.h-its.org/exelixis/pubs/dissAberer.pdf#page=62", "https://pmc.ncbi.nlm.nih.gov/articles/PMC4678251/", "https://doi.org/10.1093/sysbio/syaa002", "https://doi.org/10.1093/sysbio/syr074"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The original Discussion names likelihood-guided or parsimony-guided topology moves. ExaBayes and MrBayes supply these alternatives for nonclock trees. Höhna and Drummond Figure 2 concerns fixed-height rooted moves.",
+        "evidence": ["https://pages.stat.wisc.edu/~larget/Papers/Lakner-etal-SysBio-2008.pdf#page=15", "https://cme.h-its.org/exelixis/pubs/dissAberer.pdf#page=62", "https://pmc.ncbi.nlm.nih.gov/articles/PMC4678251/", "https://doi.org/10.1093/sysbio/syaa002", "https://doi.org/10.1093/sysbio/syr074"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "lakner2008.8",
    "text": "Improving the branch lengths (and topologies) proposed by tree moves, balancing precision against computational cost and proposal ratios, which the authors call a high-priority research area.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, pp. 100–101"
+   "state": "solved",
+   "at": "Discussion, pp. 100–101",
+   "answer": "Aberer, Stamatakis and Ronquist (2016) give data-informed branch draws for new nonclock topologies using fitted Gamma densities and a reverse proposal correction. Branch-only sampling generally improves per unit time, while gains for joint topology and branch updates depend on the data and the set of branches updated.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Aberer and colleagues construct and evaluate reversible nonclock topology proposals that fit the branch lengths affected by a rearrangement. They measure branch-length sampling efficiency on fixed topologies and topological convergence in separate experiments. Hybrid convergence depends on the data and the update strategy.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Efficiency of Markov Chain Monte Carlo Tree Proposals in Bayesian Phylogenetics",
+       "url": "https://doi.org/10.1080/10635150801886156",
+       "authors": "Lakner et al.",
+       "year": "2008",
+       "shows": "Identifies poor proposed lengths as a possible source of topology rejections and asks for data-informed proposals that account for computation and the proposal ratio."
+      },
+      {
+       "title": "An Efficient Independence Sampler for Updating Branches in Bayesian Markov chain Monte Carlo Sampling of Phylogenetic Trees",
+       "url": "https://doi.org/10.1093/sysbio/syv051",
+       "authors": "Andre J. Aberer, Alexandros Stamatakis and Fredrik Ronquist",
+       "year": "2016",
+       "shows": "Uses Newton–Raphson and posterior curvature to fit a proposal for positive lengths, specifies reversible branch sets and reverse-optimization correction, benchmarks the four hybrid strategies, and reports both where the extra work helped and where it did not."
+      },
+      {
+       "title": "ExaBayes User’s Manual",
+       "url": "https://cme.h-its.org/exelixis/web/software/exabayes/manual/manual.html",
+       "authors": "ExaBayes developers",
+       "shows": "Documents the available branch-only sampler and optional joint topology/branch-length kernels in the nonclock software."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The affected branch sets permit the reverse move to restore the current state. Conditional on a fixed optimized parameter vector, the independent length draws give a product density, with a separate fit for the reverse move. The exponential fallback estimates its rate from the first derivative. Fig. 5 reports median 2.72-fold branch ESS per CPU time against the multiplier and roughly 10–20% added runtime at fixed generations. The hybrid slows convergence on dat-354.",
+        "evidence": ["https://pages.stat.wisc.edu/~larget/Papers/Lakner-etal-SysBio-2008.pdf#page=16", "https://pmc.ncbi.nlm.nih.gov/articles/PMC4678251/", "https://cme.h-its.org/exelixis/web/software/exabayes/manual/manual.html"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Lakner and colleagues ask about both the fit of lengths after a topology move and the cost and proposal-density calculation. Aberer and colleagues address all three for nonclock trees. Fig. 5 measures branch sampling at fixed topology and Fig. 8 measures split-frequency agreement in the hybrid chains.",
+        "evidence": ["https://pages.stat.wisc.edu/~larget/Papers/Lakner-etal-SysBio-2008.pdf#page=16", "https://pmc.ncbi.nlm.nih.gov/articles/PMC4678251/", "https://cme.h-its.org/exelixis/web/software/exabayes/manual/manual.html"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-gene-tree/reis2011": [
@@ -27892,6 +28115,18 @@
       }
      ],
      "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Theorem 5.13 maps bounded-degree vertex-cover gap instances to a separated ordinary likelihood threshold for the two-state Neyman common mechanism. Section 5.4 transfers the comparison to four-state Jukes–Cantor by restricting observed symbols to two and accounting for the additional hidden states. The proof concerns explicit sequence inputs and optimization over both edge parameters and topology.",
+        "evidence": ["https://doi.org/10.1109/MC.2002.1016902", "https://www.cs.unm.edu/~moret/computer.pdf#page=4", "https://www.cs.tau.ac.il/~tamirtul/Selected_publications/JACM2006.pdf#page=21"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
       "fit": [
        {
         "outcome": "passed",
@@ -28963,7 +29198,51 @@
    "text": "Conjecture: maximum likelihood phylogeny reconstruction (finding the tree and model parameters that maximize the probability of the observed sequences under a stochastic model of evolution) is NP-hard, as maximum parsimony is.",
    "kind": "theoretical",
    "tag": "problem",
-   "at": "Reconstruction data and methods (Current methods), p. 58 (PDF p. 4)"
+   "state": "solved",
+   "at": "Reconstruction data and methods (Current methods), p. 58 (PDF p. 4)",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Moret, Wang and Warnow's Current methods discussion, p. 58 (author PDF p. 4), conjectures that the ordinary maximum-likelihood tree optimization is NP-hard. Chor and Tuller's Definition 3.4 and Eqs. (1)–(2), pp. 727–728, use the same objective, summing ancestral assignments for explicit input sequences before maximizing jointly over topologies and a shared edge-parameter vector. Their Theorem 5.13, p. 742, proves the conjecture for a fixed Neyman model, and §5.4 pp. 742–743 extends the reduction to four-state Jukes–Cantor. These are hardness results even with a fixed substitution family.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Finding a maximum likelihood tree is hard",
+       "url": "https://doi.org/10.1145/1183907.1183909",
+       "authors": "Chor, Tuller",
+       "year": "2006",
+       "shows": "Chor and Tuller reduce the bounded-degree vertex-cover gap problem to common-mechanism likelihood optimization. They prove hardness first for the two-state Neyman model and give the extension to the four-state Jukes–Cantor model."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Theorem 5.13 maps bounded-degree vertex-cover gap instances to a separated ordinary likelihood threshold for the two-state Neyman common mechanism. Section 5.4 transfers the comparison to four-state Jukes–Cantor by restricting observed symbols to two and accounting for the additional hidden states. The proof concerns explicit sequence inputs and optimization over both edge parameters and topology.",
+        "evidence": ["https://doi.org/10.1109/MC.2002.1016902", "https://www.cs.unm.edu/~moret/computer.pdf#page=4", "https://www.cs.tau.ac.il/~tamirtul/Selected_publications/JACM2006.pdf#page=21"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Moret, Wang and Warnow page 58 describe ordinary likelihood of the observed data and conjecture hardness of the joint tree optimization. Chor and Tuller Definition 3.4 and Eqs. (1)–(2) match this objective, with an ancestral-state sum and shared edge probabilities.",
+        "evidence": ["https://doi.org/10.1109/MC.2002.1016902", "https://www.cs.unm.edu/~moret/computer.pdf#page=4", "https://www.cs.tau.ac.il/~tamirtul/Selected_publications/JACM2006.pdf#page=21"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "moret2002-software.6",

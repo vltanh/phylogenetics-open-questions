@@ -11375,7 +11375,73 @@
    "text": "Use AUGIST's resampling approach with other optimality criteria relating gene trees to species trees, such as minimizing gene duplication and extinction events instead of deep coalescences.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 3 (Extentions), p. 2933"
+   "state": "solved",
+   "at": "Section 3 (Extentions), p. 2933",
+   "answer": "Cotton and Page (2003), Figure 4A, and Katz et al. (2012), pp. 655–657, infer replicate species trees from one bootstrap tree per gene family under duplication–loss parsimony. AUGIST's with-replacement resampling can supply the same kind of gene-tree collections.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Keep every locus in each replicate and independently draw one gene topology from its own uncertainty distribution with replacement, as in AUGIST. Run a duplication-plus-loss search for that collection and summarize repeated species trees. Cotton and Page and Katz et al. give published implementations of the per-locus bootstrap-profile version. AUGIST's independent Bayesian locus samples can supply the same inputs. The evidence establishes the criterion substitution with a heuristic species-tree search.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Turning the Crown Upside Down: Gene Tree Parsimony Roots the Eukaryotic Tree of Life",
+       "url": "https://doi.org/10.1093/sysbio/sys026",
+       "authors": "Laura A. Katz, Jessica R. Grant, Laura Wegener Parfrey, and J. Gordon Burleigh",
+       "year": "2012",
+       "shows": "Generates separate site-bootstrap tree collections per locus, chooses one random bootstrap tree from each gene for each of 100 replicates per data set, and applies the same iGTP duplication-plus-loss search protocol to each input. Outgroup roots are fixed where supplied and other gene trees are root-optimized during the search."
+      },
+      {
+       "title": "Gene tree parsimony vs. uninode coding for phylogenetic reconstruction",
+       "url": "https://doi.org/10.1016/S1055-7903(03)00109-X",
+       "authors": "James A. Cotton and Roderic D. M. Page",
+       "year": "2003",
+       "shows": "Pairs successive bootstrap-profile entries across gene families, obtains replicate species-tree searches, and reports a duplication-plus-loss consensus in Figure 4A and a duplication-only consensus in Figure 4B. Section 2 also proposes Bayesian credible sets as an alternative source of uncertain gene trees."
+      },
+      {
+       "title": "Supertree Bootstrapping Methods for Assessing Phylogenetic Variation among Genes in Genome-Scale Data Sets",
+       "url": "https://doi.org/10.1080/10635150500541722",
+       "authors": "Burleigh, Driskell, Sanderson",
+       "year": "2006",
+       "shows": "Defines the with-replacement stratified draw of one tree from each gene's own profile, retaining every locus in every replicate. Its empirical species-tree estimator uses matrix representation with parsimony."
+      },
+      {
+       "title": "iGTP: A Software Package for Large-Scale Gene Tree Parsimony Analysis",
+       "url": "https://doi.org/10.1186/1471-2105-11-574",
+       "authors": "Chaudhary et al.",
+       "year": "2010",
+       "shows": "Provides binary-gene-tree input and species-tree searches under duplication-plus-loss. The No. of Replicates option repeats heuristic searches on the same input collection, so new resampled inputs are prepared separately."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "An empirical distribution per locus defines the independent draw, including repeated topology entries. On each collection the search minimizes the sum of duplications and losses over gene reconciliations. The Katz study uses local rooted SPR searches, optimizes gene roots for input without outgroups, and summarizes the results by a greedy majority-rule consensus. Burleigh and colleagues give the explicit with-replacement bootstrap protocol.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/btn556", "https://www.zoology.ubc.ca/~parfrey/parfrey_lab/wp-content/uploads/2017/06/Katz_euk_root_SysBio_2012.pdf#page=5", "https://doi.org/10.1016/S1055-7903(03)00109-X", "https://doi.org/10.1080/10635150500541722"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "AUGIST Section 2.1.1 draws a separate tree per locus with replacement across replicates and Section 3 proposes replacing deep coalescences with duplication and loss. Katz and colleagues use the proposed scoring criterion with one random bootstrap gene tree per locus. Cotton and Page use indexed bootstrap collections for the same criterion.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/btn556", "https://www.zoology.ubc.ca/~parfrey/parfrey_lab/wp-content/uploads/2017/06/Katz_euk_root_SysBio_2012.pdf#page=5", "https://doi.org/10.1016/S1055-7903(03)00109-X", "https://doi.org/10.1080/10635150500541722"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "augist.2",
@@ -16063,7 +16129,73 @@
    "text": "Develop the exhaustive exploration algorithm for the maximum likelihood cost.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 6 (Conclusion), p. 12"
+   "state": "solved",
+   "at": "Section 6 (Conclusion), p. 12",
+   "answer": "Doyon, Hamel and Chauve (2012) adapt the exhaustive reconciliation traversal to the birth–death duplication and loss likelihood. An update along one nearest mapping change takes $O(m+n)$, and full traversal finds all maximum-likelihood reconciliations for the fixed trees and rates.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The follow-up uses the same nearest-mapping-change tree with a birth–death score for reconciliations between supplied rooted binary trees. Branch durations and duplication and loss rates are fixed. Full traversal finds every global maximizer. A traversal with a depth cutoff finds the best reconciliation among candidates at or below that depth.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "An efficient method for exploring the space of gene tree/species tree reconciliations in a probabilistic framework",
+       "url": "https://doi.org/10.1109/tcbb.2011.64",
+       "authors": "Doyon, Hamel, Chauve",
+       "year": "2012",
+       "shows": "Defines the same vertex-and-edge reconciliation family and its exploration tree, and gives the per-move likelihood update and exact posterior complexity under a birth–death model."
+      },
+      {
+       "title": "Algorithms for Exploring the Space of Gene Tree/Species Tree Reconciliations",
+       "url": "https://doi.org/10.1007/978-3-540-87989-3_1",
+       "authors": "Doyon, Chauve, Hamel",
+       "year": "2008",
+       "shows": "Defines the rooted binary gene–species tree reconciliations and exhaustive nearest-mapping-change exploration and proposes extending it to likelihood."
+      },
+      {
+       "title": "The Gene Evolution Model and Computing Its Associated Probabilities",
+       "url": "https://doi.org/10.1145/1502793.1502796",
+       "authors": "Lars Arvestad, Jens Lagergren and Bengt Sennblad",
+       "year": "2009",
+       "shows": "Computes the score for a supplied reconciliation and the normalizing probability of the gene tree under the birth–death model."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Theorem 1 and Lemma 1 in the published paper give the exact normalized time and space bound and linear per-move update from saved recursion components. The Arvestad normalizer depends on the fixed gene tree and model, so its positive value preserves the joint ordering and the full set of maximizers. A cutoff restricts the explored subtree and its maximizers.",
+        "evidence": ["https://www.cecm.sfu.ca/~cchauve/Publications/RCG08b.pdf", "https://doi.org/10.1109/TCBB.2011.64", "https://www.cecm.sfu.ca/~cchauve/Publications/LIRMM_RR-10002.pdf#page=5"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The 2008 conclusion asks for a likelihood cost on the exhaustive nearest-mapping-change exploration. The 2012 follow-up uses the same rooted binary inputs and vertex-or-edge mappings, gives the birth–death score, and handles a duplication above the species root by adding a stem edge.",
+        "evidence": ["https://www.cecm.sfu.ca/~cchauve/Publications/RCG08b.pdf", "https://doi.org/10.1109/TCBB.2011.64", "https://www.cecm.sfu.ca/~cchauve/Publications/LIRMM_RR-10002.pdf#page=5"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-species-tree/duptree": [
