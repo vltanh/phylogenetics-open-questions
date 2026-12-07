@@ -1,0 +1,15 @@
+import DenseLevelTwo.Solution
+
+#print axioms DenseLevelTwo.rank_injective
+#print axioms DenseLevelTwo.pairing_support
+#print axioms DenseLevelTwo.ordered_fillers_dense
+#print axioms DenseLevelTwo.reduction_is_dense
+#print axioms DenseLevelTwo.two_cell_reduction_is_dense
+#print axioms DenseLevelTwo.two_crossing_paths_impossible
+#print axioms DenseLevelTwo.bridge_crossing_paths_meet
+#print axioms DenseLevelTwo.anchor_layout_enumeration
+#print axioms DenseLevelTwo.thin_anchor_table_layouts
+#print axioms DenseLevelTwo.thin_anchor_accepted
+#print axioms DenseLevelTwo.thin_anchor_pairs
+#print axioms DenseLevelTwo.intended_anchor_layout
+#print axioms DenseLevelTwo.thin_anchor_cell_multiplicity
