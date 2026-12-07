@@ -1,0 +1,261 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Fast Neighbor Joining in absolutely fast-converging incremental reconstruction}
+\author{The-Anh Vu-Le}
+\date{December 2026 \enspace\textnormal{Research draft}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Elias and Lagergren asked for a practical, fast-converging use of
+Fast Neighbor Joining (FNJ) and its optimal reconstruction radius.
+We use FNJ on disjoint cliques of short estimated distances and
+assemble the subtrees by constrained incremental reconstruction.
+The substitution removes the upper bound on clique sizes in the
+quadratic-time version of constrained INC. For $n$ taxa the
+algorithm uses $O(n^2)$ time and space after distance estimation.
+The inherited deterministic guarantee requires accuracy only on
+short pairs, and an explicit Jukes--Cantor bound gives absolute
+fast convergence for every binary topology with positive bounded
+edge lengths. A synthetic caterpillar tests reconstruction with saturated and distorted long distances.
+\end{abstract}
+
+\section{Source question and earlier results}
+The catalogue question \texttt{elias2009.2} comes from the
+Introduction of Elias and Lagergren \cite{fnj}, p.~1994. They
+propose using FNJ and its optimal radius as a foundation for
+practical, fast-converging reconstruction. The ICALP version
+\cite[pp.~1264--1265]{conf} defines fast convergence using sequence
+length polynomial in the number of leaves and names a disk-covering
+variant as an example. Its Theorem 2 proves FNJ's half-shortest-edge
+radius. The journal version gives the quadratic algorithm in Section 3 and proves correctness in Theorem 4.
+
+Theorems 6--7 of Huson, Nettles and Warnow \cite{huson} establish
+fast convergence for DCM--Buneman. Section 4.1 specifies the
+generic two-phase DCM construction. The exact minimum-bottleneck
+triangulation in the original analysis can be computationally
+expensive. Lagergren \cite[Abstract, p.~481]{lag} establishes
+polynomial reconstruction time and fast convergence for the improved
+DCM when using NJ, Buneman or Agarwala. A local FNJ substitution
+uses the same sufficient radius as NJ on every correctly estimated
+clique. The per-clique speedup is quadratic versus cubic in clique
+size. Global speed must also account for threshold selection,
+triangulation, merging and scoring.
+
+Zhang, Rao and Warnow \cite[Theorems 2--3 and 6--8]{inc} give
+a quadratic constrained incremental alternative using $O(\sqrt n)$
+sized cliques and NJ. We give the FNJ instantiation with no
+clique-size bound, including the projection algorithm and an
+explicit JC4 sample guarantee. FastPhylo \cite{fastphylo} implements
+ordinary FNJ. Kurt, Bouchard-C\^{o}t\'e and Lagergren
+\cite[Theorems 1--2 and Fig.~1]{snj} prove a global reconstruction
+radius and consistency for Sparse Neighbor Joining and benchmark it
+against FastPhylo. Their fixed-tree consistency theorem gives a
+different guarantee from absolute fast convergence.
+
+\section{Local FNJ and incremental assembly}
+Let $T$ be an unrooted binary tree on a set $X$ of $n\ge3$ leaves.
+Every edge has length at least $f>0$. Write $D$ for its additive
+distance and $d$ for a nonnegative symmetric observed matrix
+with zero diagonal. Entries of $d$ may be $+\infty$ when a
+distance estimate saturates. Assume the finite entries connect
+$X$. Let $q_0$ be the largest edge weight in a minimum spanning
+tree $S$ of $d$. Define
+\[
+ {\cal E}(R,f)=
+ \left\{(D,d):\
+ \min(D_{ab},d_{ab})\le R\ \Longrightarrow\
+ d_{ab}<\infty \ \text{and}\ |D_{ab}-d_{ab}|<f/2
+ \quad\text{for distinct }a,b\right\}.
+\]
+A subset is a clique at $q$ if all its distinct estimated
+distances are finite and at most $q$. Set $q=8q_0$ and
+use any partition into such cliques. In the reference partition,
+start a clique at the smallest unused label and repeatedly add the
+first eligible label, removing from the candidate set every label
+which fails the pairwise bound with the new member. A linear scan
+per chosen vertex gives quadratic total partition time. A user
+may also set an upper size cap.
+
+\begin{lemma}[Local correctness and work]
+If $(D,d)\in{\cal E}(q,f)$, FNJ on each clique $A$ yields
+$T|A$. For any partition $(A_i)_i$ of $X$,
+$\sum_i |A_i|^2\le n^2$.
+\end{lemma}
+\begin{proof}
+The inducing path of each edge in the restricted tree is nonempty,
+so the shortest edge of $T|A$ is at least $f$. Its entire distance
+submatrix is within $f/2$ by the observed side of the event.
+Theorem 2 of \cite{conf} gives the topology for $|A|\ge4$.
+Smaller topologies are unique. Since the sizes sum to $n$,
+expanding their squared sum gives the work bound.
+\end{proof}
+
+Start with the star on the first three taxa in a Prim order of $S$.
+Every prefix is connected in $S$. For each internal node of the
+current tree, retain one taxon from each of its three incident
+directions, chosen as the endpoint of an $S$ edge crossing the
+corresponding leaf cut. After adjoining a taxon $x$ by subdividing
+an edge, its new node inherits witnesses from a crossing of the old
+edge cut and from $x$ itself, using the Prim parent of $x$.
+Other witnesses persist because the old crossing edges remain
+available and the directions on the old leaf set are unchanged.
+
+For a new taxon, the three directional witnesses at one node
+form a quartet with that taxon. If its six distances are at most
+$q$, use the four-point rule and give one vote to all edges in the
+direction that pairs with the new taxon. The total support
+difference of adjacent edges depends only on the vote at their
+shared node. Starting at any leaf edge thus suffices to score all
+edges in linear time as in \cite[Theorem 3]{inc}. Among permissible
+edges, choose the edge with highest support. Resolve ties by a
+fixed order.
+
+\paragraph{Testing permissibility.}
+In the local constraint on the clique of $x$, restrict to $x$
+and the earlier leaves of that clique. If fewer than three
+clique leaves have arrived, every global edge is permissible.
+Otherwise dropping $x$ gives a restricted tree on $A$ of
+earlier clique taxa. The edge in that tree on which $x$ belongs
+defines a bipartition $L\mid R$ of $A$. Find it in one traversal
+of the original clique tree rooted at $x$. Count earlier leaves
+in every branch, and follow the unique nonempty branch until
+there are two. Their earlier leaves are the two parts.
+
+\begin{lemma}[Linear projection]
+Choose $a\in L$ and $b\in R$. In the current global tree $t$,
+index the vertices on the path from $a$ to $b$. Project any
+vertex to the first vertex of this path it meets. Let $i$ be the
+largest index of a projection from $L$ and $j$ the smallest from
+$R$. If $t|A$ displays $L\mid R$, then $i<j$.
+The admissible edges are the path edges between $i$ and $j$
+and the off-path edges with both endpoints projecting strictly
+between $i$ and $j$.
+\end{lemma}
+\begin{proof}
+The spanning subtrees of $L$ and $R$ are disjoint because
+$t|A$ displays their split. The last point of the $L$ subtree
+and the first point of the $R$ subtree on the path are their
+respective extreme projection points. The segment joining them
+collapses to the edge for $L\mid R$ in $t|A$. Every branch
+from its interior that does not meet the segment has no leaf
+of $A$. An attachment there or on the segment yields the
+required restriction. At an endpoint incident to an off-path branch used by the spanning subtree of its side, binary degree leaves no additional branch at that endpoint. If the endpoint is a labelled leaf there is no branch off the path. Attaching beyond either endpoint therefore puts the new leaf on that side of $t|A$. A traversal from the path
+computes every projection and a scan tests every edge.
+\end{proof}
+
+\begin{theorem}[Deterministic reconstruction]
+If $q_0\ge f/2$ and $(D,d)\in{\cal E}(8q_0,f)$, the
+procedure recovers $T$. It uses $O(n^2)$ arithmetic operations and
+comparisons and $O(n^2)$ words given $d$, with unrestricted clique
+sizes.
+\end{theorem}
+\begin{proof}
+The local constraints equal the induced trees by Lemma 1.
+Inductively the existing tree agrees with the true restriction.
+The true insertion edge is permissible. The proof of
+\cite[Theorem 2]{inc} applies to the Prim prefix and directional
+witnesses above. Every valid quartet votes for the true location
+because the separation of the true matching pair sum from either
+alternative is at least $2f$, while the difference of their
+estimation errors is strictly less than $2f$. Each internal
+endpoint of the true edge has a valid distinguishing query.
+For such an endpoint $u$, its witnesses have true distance
+less than $q_0+f/2$ from $u$. The new leaf is within
+$2q_0+f$ of $u$: its Prim parent is within $q_0+f/2$
+and the path to that parent passes through one endpoint of
+the true insertion edge. If it first passes through the other
+endpoint, the edge length is bounded by a witness on that
+side. Hence all true distances in this query are below
+$3q_0+3f/2<8q_0$ and all estimated ones are below
+$3q_0+2f\le7q_0$. The endpoint votes uniquely determine
+the true edge, with the single internal endpoint sufficient
+for a pendant edge. Restricting the choices cannot remove
+this unique maximizer.
+
+Dense Prim and greedy partitioning each take $O(n^2)$ time.
+A clique of size $k$ costs $O(k^2)$ by FNJ and the partition
+bound applies. Each insertion traverses the prefix tree and
+the relevant clique tree a bounded number of times, costing
+$O(n)$ time. The witness update uses one scan of the parent
+edges in the prefix. The dense matrix and local FNJ workspaces
+give the $O(n^2)$ space bound.
+\end{proof}
+
+\section{Uniform Jukes--Cantor guarantee}
+\begin{theorem}[Absolute fast convergence]
+Let the sites be independent under JC4 with all edge
+lengths in $[f,g]$, where $0<f\le g<\infty$. Put
+$W=g(3+2\lceil\log_2 n\rceil)$,
+$R=8(W+f/2)+f/2$, and take $0<\delta<1$. If the site
+count $m$ satisfies
+\[
+ m\ \ge\ \frac{8e^{8R/3}}{9(1-e^{-2f/3})^2}
+                 \log\!\frac{n(n-1)}{\delta},
+\]
+then the procedure returns $T$ with probability at least
+$1-\delta$, uniformly over all such trees. It is not given
+$f$, $g$, or $\delta$.
+\end{theorem}
+\begin{proof}
+From an internal vertex, start in any adjacent component. At each depth where every vertex is internal, each vertex has two forward branches. Their descendant leaf sets are disjoint. There can be at most $n$ such branches at a depth, so a nearest leaf lies within $1+\lceil\log_2 n\rceil$ edges.
+Map each vertex to a nearest leaf. Adjacent vertices project
+to leaves of distance at most $W$, so the true threshold
+graph at $W$ is connected.
+
+For one pair at distance $D$, put $s=e^{-4D/3}$. Its observed
+correlation is $\hat s=1-4H/3$, where $H$ is the sample
+mismatch frequency. The corrected distance is
+$-\tfrac{3}{4}\log \hat s$ for $\hat s>0$, and $+\infty$
+otherwise. If the smaller of the true and observed distances
+is at most $R$, the larger of the two correlations is at least
+$e^{-4R/3}$. A difference less than
+$\eta=e^{-4R/3}(1-e^{-2f/3})$ then makes the smaller
+correlation positive and their ratio strictly below $e^{2f/3}$.
+Consequently the absolute distance error is less than $f/2$.
+Hoeffding's inequality and a union bound give
+$\Pr\{(D,d)\notin{\cal E}(R,f)\}\le
+n(n-1)\exp(-9m\eta^2/8)$.
+
+On this event the threshold graph for $d$ at $W+f/2$ contains
+the true threshold graph at $W$. Thus $q_0\le W+f/2$.
+A spanning-tree edge has $D_{ab}\ge2f$ and lies in the event,
+so $q_0\ge f/2$. Since $8q_0<R$, Theorem 1 gives the result.
+For fixed $f,g,\delta$ the displayed length is polynomial
+in $n$. The concentration and assembly also apply to CFN
+using the empirical CFN distance and the event from
+\cite[Theorems 5--6]{inc}.
+\end{proof}
+
+\section{Checks and scope}
+The Python checks exercise labelled binary trees, explicit edge-insertion comparisons, saturated and distorted long distances, and synthetic JC4 alignments. The single-clique case compares the local score work of FNJ with full neighbor joining. The native comparisons feed FNJ constraints to the published constrained-INC executable on finite additive matrices. These are controlled tests. Empirical accuracy under model misspecification requires a separate evaluation. The method reconstructs unrooted topologies.
+
+\begin{thebibliography}{8}\small
+\bibitem{fnj} I. Elias and J. Lagergren.
+Fast neighbor joining. \emph{Theor. Comput. Sci.} 410, 1993--2000 (2009).
+\href{https://doi.org/10.1016/j.tcs.2008.12.040}{DOI}.
+\bibitem{conf} I. Elias and J. Lagergren.
+Fast Neighbor Joining. \emph{ICALP}, LNCS 3580, 1263--1274 (2005).
+\href{https://citeseerx.ist.psu.edu/document?doi=fc80df4469c8556fed45357cea8ba65f0c97535e}{Author text}.
+\bibitem{huson} D. H. Huson, S. M. Nettles and T. J. Warnow.
+Disk-covering, a fast-converging method for phylogenetic tree reconstruction.
+\emph{J. Comput. Biol.} 6, 369--386 (1999).
+\href{https://doi.org/10.1089/106652799318337}{DOI}.
+\bibitem{lag} J. Lagergren.
+Combining polynomial running time and fast convergence for the disk-covering method.
+\emph{J. Comput. Syst. Sci.} 65, 481--493 (2002).
+\href{https://doi.org/10.1016/S0022-0000(02)00006-5}{DOI}.
+\bibitem{inc} Q. Zhang, S. Rao and T. Warnow.
+Constrained incremental tree building. \emph{Algorithms Mol. Biol.} 14, 2 (2019).
+\href{https://doi.org/10.1186/s13015-019-0136-9}{DOI}.
+\bibitem{fastphylo} M. A. Khan et al.
+Fastphylo: Fast tools for phylogenetics.
+\emph{BMC Bioinformatics} 14, 334 (2013).
+\href{https://doi.org/10.1186/1471-2105-14-334}{DOI}.
+\bibitem{snj} S. Kurt, A. Bouchard-C\^{o}t\'e and J. Lagergren.
+Sparse Neighbor Joining. \emph{Bioinformatics} 40, btae701 (2024).
+\href{https://doi.org/10.1093/bioinformatics/btae701}{DOI}.
+\end{thebibliography}
+\end{document}
