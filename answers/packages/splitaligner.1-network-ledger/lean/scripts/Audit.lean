@@ -1,0 +1,11 @@
+import NetworkLedger.Solution
+
+#print axioms NetworkLedger.cross_blob_cut_is_bridge
+#print axioms NetworkLedger.optional_vocabularies_disjoint
+#print axioms NetworkLedger.occupancy_zero
+#print axioms NetworkLedger.unique_iff_other_blobs_absent
+#print axioms NetworkLedger.occupancy_pgf_product
+#print axioms NetworkLedger.rf_local_sum
+#print axioms NetworkLedger.exact_display_iff_local_matches
+#print axioms NetworkLedger.product_probability_local_matches
+#print axioms NetworkLedger.two_gall_multiplicity
