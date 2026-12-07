@@ -26,7 +26,7 @@ assert len(set(names)) == len(names)
 assert all("theorem " not in signature for signature in signatures)
 
 header = (f"module\n\npublic import {NAMESPACE}.Defs\n\n@[expose] public section\n\n"
-          f"set_option autoImplicit false\n\nnamespace {NAMESPACE}\n\nopen scoped BigOperators\n\n")
+          f"set_option autoImplicit false\n\nopen MeasureTheory ProbabilityTheory\n\nnamespace {NAMESPACE}\n\nopen scoped BigOperators\n\n")
 stubs = [f"theorem {signature} := by\n  sorry" for signature in signatures]
 solution = f"module\n\npublic import {NAMESPACE}.Main\n"
 config = {

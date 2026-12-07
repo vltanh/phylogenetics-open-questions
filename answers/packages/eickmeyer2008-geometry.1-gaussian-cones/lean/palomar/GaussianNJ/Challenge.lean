@@ -6,6 +6,8 @@ public import GaussianNJ.Defs
 
 set_option autoImplicit false
 
+open MeasureTheory ProbabilityTheory
+
 namespace GaussianNJ
 
 open scoped BigOperators
