@@ -1,0 +1,78 @@
+version: v0.4
+project:
+  name: Constrained BNNI for ASTRID and hardness of exact optimization
+  description: Local BME refinement with protected splits and the finite algebra of the degree-four MaxCut reduction.
+  authors: [The-Anh Vu-Le]
+  responsible_maintainers: [The-Anh Vu-Le]
+  license: Apache-2.0
+classification:
+  arxiv: [q-bio.PE, cs.DS]
+  msc2020: [92D15, 68Q17, 05C85]
+sources:
+- title: An efficient constrained BNNI search for ASTRID and hardness of exact optimization
+  authors: [The-Anh Vu-Le]
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: other
+  note: The manuscript contains the constrained search, consistency corollary and exact decision reduction.
+- title: Scalable species tree inference with external constraints
+  authors: [Baqiao Liu, Tandy Warnow]
+  type: article
+  id: doi:10.1089/cmb.2021.0543
+  location: Journal of Computational Biology 29 (2022), pp. 664–678
+  relationship: background
+  author_endorsement: not-contacted
+  note: Section 7 p. 676 poses the question. Theorem 2 gives NJst-J consistency.
+related_formalizations: []
+status:
+  scope: Single-split legality, branch score delta, iteration and seed-event bounds, the allowed and excluded port scores, affine BME normalization and orbit replacement.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+fidelity:
+  divergences: The Lean statements take the split update, branch averages, row normalization, population events and finite orbit bijections as premises where used. Graph factorization, the internode-mean construction and assembly of the complexity reduction are manuscript results.
+review:
+  status: self-assessed
+  notes: The pinned scope is checked by the Lean build, target axiom audit and Comparator.
+alignment:
+  namespace: ConstrainedBME
+  statements:
+  - source: Theorem 1, legality given a central split replacement
+    lean: ConstrainedBME.legal_nni_iff
+    module: ConstrainedBME.Solution
+    status: proved
+  - source: Equation (1), branch-average delta
+    lean: ConstrainedBME.nni_delta
+    module: ConstrainedBME.Solution
+    status: proved
+  - source: Theorem 2, logarithmic iteration bound
+    lean: ConstrainedBME.relative_step_bound
+    module: ConstrainedBME.Solution
+    status: proved
+  - source: Corollary 3, probability of disagreement
+    lean: ConstrainedBME.seeded_consistency_event
+    module: ConstrainedBME.Solution
+    status: proved
+  - source: Equation (2), allowed-state MaxCut score
+    lean: ConstrainedBME.maxcut_cost
+    module: ConstrainedBME.Solution
+    status: proved
+  - source: Theorem 4, inequality excluding the third state
+    lean: ConstrainedBME.bad_port_strictly_improvable
+    module: ConstrainedBME.Solution
+    status: proved
+  - source: Theorem 2, total coefficient weight given row sums
+    lean: ConstrainedBME.unordered_mass
+    module: ConstrainedBME.Solution
+    status: proved
+  - source: Theorem 4, affine transformation of scores given the coefficient weight
+    lean: ConstrainedBME.affine_bme
+    module: ConstrainedBME.Solution
+    status: proved
+  - source: Lemma 5, replacing one member of a bijective orbit
+    lean: ConstrainedBME.orbit_replacement
+    module: ConstrainedBME.Solution
+    status: proved
