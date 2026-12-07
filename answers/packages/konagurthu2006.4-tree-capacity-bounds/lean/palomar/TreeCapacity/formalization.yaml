@@ -1,0 +1,102 @@
+version: v0.4
+project:
+  name: Incremental alignment bounds for fixed trees and sequence weights
+  description: Projection capacities and budget preservation under fixed-tree and weighted sum-of-pairs
+    scoring.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.QM
+  msc2020:
+  - 68W40
+  - 90C39
+  - 92D20
+sources:
+- title: Incremental alignment bounds for fixed trees and sequence weights
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.pdf
+  relationship: other
+  note: The paper and exact synthetic checks are bundled.
+- title: Optimal Sum-of-Pairs Multiple Sequence Alignment Using Incremental Carrillo and Lipman
+    Bounds
+  authors:
+  - Arun S. Konagurthu
+  - Peter J. Stuckey
+  type: article
+  id: doi:10.1089/cmb.2006.13.668
+  location: Section 9, p. 684
+  relationship: background
+  note: Proposes a tree model and sequence weighting.
+status:
+  scope: Finite resource packing, overlap conditioning and budget preservation, star certificates,
+    weighted projection multiplicity, and linear emission offsets.
+  sorry_count: 0
+  sorry_in_definitions: 0
+automation:
+  methods:
+  - method: agent
+    tool_setup: Pinned Lean, exact rational alignment checks and Comparator.
+fidelity:
+  divergences: The finite resource proof assumes projected costs bounded by their original charges.
+    Stage preservation assumes the local implication. The ancestral scoring, path compatibility
+    and sparse lattice algorithms are manuscript and executable scope.
+review:
+  status: self-assessed
+  notes: Primary-source audit, independent synthetic checks, and an axiom audit of the pinned
+    Solution.
+alignment:
+  namespace: TreeCapacity
+  statements:
+  - source: Lemma 1, bounds from resource capacities
+    lean: TreeCapacity.resourcePackingBound
+    module: TreeCapacity.Solution
+    status: proved
+  - source: Section 2, sharp capacity constraint witness
+    lean: TreeCapacity.overloadedConcentratedResource
+    module: TreeCapacity.Solution
+    status: proved
+  - source: Equation (3), through costs conditional on shared coordinates
+    lean: TreeCapacity.overlapConditioning
+    module: TreeCapacity.Solution
+    status: proved
+  - source: Theorem 2, bound on a feasible projected vertex
+    lean: TreeCapacity.packedCandidateWithinBudget
+    module: TreeCapacity.Solution
+    status: proved
+  - source: Theorem 2, induction over projection stages
+    lean: TreeCapacity.stagePreservation
+    module: TreeCapacity.Solution
+    status: proved
+  - source: Theorem 2, the unrestricted optimum survives
+    lean: TreeCapacity.exactBudgetRestriction
+    module: TreeCapacity.Solution
+    status: proved
+  - source: Proposition 3, every pair bound is at most three
+    lean: TreeCapacity.starAnyPairPacking
+    module: TreeCapacity.Solution
+    status: proved
+  - source: Proposition 3, feasible triples yield 11/3
+    lean: TreeCapacity.starUniformTriples
+    module: TreeCapacity.Solution
+    status: proved
+  - source: Section 4, nonrepresentation by weighted pair mismatch
+    lean: TreeCapacity.binaryStarHasNoFixedPairWeights
+    module: TreeCapacity.Solution
+    status: proved
+  - source: Section 4, exact pair multiplicities for weighted projections
+    lean: TreeCapacity.weightedProjectionMultiplicity
+    module: TreeCapacity.Solution
+    status: proved
+  - source: Section 4, constant shift for signed linear costs
+    lean: TreeCapacity.linearEmissionShift
+    module: TreeCapacity.Solution
+    status: proved
+acknowledgements: Konagurthu, Stuckey, Altschul, Lipman, Sankoff, Colbourn, Kumar, Wheeler, Kececioglu,
+  Lean and Mathlib.
