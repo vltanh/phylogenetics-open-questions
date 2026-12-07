@@ -1,0 +1,11 @@
+# Exact rooted triplet optimization
+
+Van Iersel, Kelk and Mnich ask whether Wu's \(O((n^2+m)3^n)\) algorithm for maximum consistent trees can be improved. The input is a set of rooted triplets on \(n\) labels, with \(m\) observed resolutions and one point per displayed input resolution. [Question in §7, p. 620](https://doi.org/10.1142/S0219720009004308) · [Wu's exact algorithm](https://doi.org/10.1023/B:JOCO.0000021936.04215.68)
+
+The unrestricted draft evaluates the two crossing terms at each root split using rectangular subset-weight queries. The initial transforms take \(O(n2^n+m)\) word operations. Each split gives each label one of three roles, including absence from the current set. Thus the full dynamic program and traceback use \(O(3^n+m)\) word operations and \(O(2^n)\) working words. [Theorem 2 and rectangular query proof](../../../answers/packages/vaniersel2009-uniqueness.4-optimal-weighted-networks/docs/paper.pdf)
+
+When the weight of a pair depends on its outgroup only through a bounded number of classes, fixing both child profiles makes the split score a sum of two separate subset scores. The union convolution over fixed profiles contains only disjoint pairs at a parent with the summed profile. The algorithm finds a minimum compatible partition and constructs an optimal tree. For a fixed number of classes and unit inputs, the bound is \(2^n\operatorname{poly}(n)\) bit time. [Outgroup-class proof and exact checks](../../../answers/packages/vaniersel2009-uniqueness.3-outgroup-types/README.md)
+
+The [Lean claim map](../../../answers/packages/vaniersel2009-uniqueness.3-outgroup-types/CLAIM_MAP.md) covers the class coefficients, profile split formula, disjointness, zeta product and score decoding. The unrestricted draft's complexity analysis uses its rectangular sum lemma and finite exact executable comparisons.
+
+The withdrawn unrestricted base-two preprint treats a crossing coefficient as constant across subsets in a Möbius sum. The [explicit counterexample](../../../answers/packages/vaniersel2009-uniqueness.3-outgroup-types/README.md#sources-and-verification) evaluates that identity on a single triplet. [Preprint §4](https://arxiv.org/pdf/0901.3299v1) · [Withdrawal notice](https://arxiv.org/abs/0901.3299v2)
