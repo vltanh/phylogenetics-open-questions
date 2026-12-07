@@ -14,7 +14,9 @@ theorem queryList_length {n : ℕ} (I : Finset (BetweenConstraint n)) :
     intro l
     induction l with
     | nil => simp
-    | cons t l ih => simp [localQueries, ih, Nat.mul_add, Nat.add_comm]
+    | cons t l ih =>
+      simp [localQueries, ih, Nat.mul_add, Nat.add_comm]
+      omega
   simpa [queryList] using h I.toList
 
 theorem queryList_spec {n : ℕ} (I : Finset (BetweenConstraint n)) (q : Query n) :

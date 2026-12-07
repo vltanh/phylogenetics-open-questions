@@ -1,19 +1,13 @@
-# Verification record
+# Verification
 
-## Completed
+## Mathematics
 
-- The mathematical reduction was reviewed independently by the coordinating agent. The review checked the exact-probability interpretation, LCA-depth geometry, paired-event support forcing, the endpoint expectation argument, the sparse local-query scheme and tie-breaking.
-- Ordinary nested rooted trees give 120,078 exact restriction/LCA comparisons and 23,724 support-inequality comparisons, covering every rooted binary tree on three through six leaves.
-- All 4,096 betweenness families on four labels were compared through actual tree-depth witnesses and all linear orders. The 127 satisfiable families supplied 384 exact half/half tree-pair witnesses, all passing literal induced-tree restrictions.
-- `lean/scripts/check_sources.py` checks 11 target signatures, byte-identical copied definitions, independent Challenge/Solution imports, module headers, matching metadata copies, and absence of admissions/custom axioms outside the Challenge.
-- The four-page manuscript was typeset twice to resolve references and rendered for visual inspection.
+The reduction targets the exact-probability problem in Section 4 of Ng, Steel and Wormald and uses Opatrný's NP-completeness theorem for Betweenness. The anchor taxon translates rooted-triple constraints into depth comparisons. Disjoint half-probability events exhaust the positive support. The expectation of the sum of the two endpoint indicators is one, which forces exactly one endpoint to precede the middle at each positive atom. A satisfying order and its reversal supply the two caterpillars. The manuscript proves the rational certificate bound by restricting to linearly independent incidence columns and applying Cramer's rule.
 
-The finite checks do not enumerate all distributions, and are not the proof of NP-hardness; the unrestricted reduction is the mathematical proof.
+The exact Python checks use nested binary trees and literal induced restrictions. They test the LCA comparison and support inequalities on rooted binary trees through six leaves and check every betweenness family on four labels. They also test the caterpillar witnesses with rational probabilities.
 
-## Explicitly not executed
+## Lean
 
-Lean elaboration/compilation; Lean kernel proof replay; the executable axiom audit; Comparator; NanoDa; Palomar submission or external acceptance. The sources are a reviewed draft, not a kernel-verified formalization.
+The pinned Lean project builds. Comparator accepts the Solution against the Challenge with Lean, NanoDa and verified Con-Ron. The axiom audit covers the library and Solution and permits `propext`, `Classical.choice` and `Quot.sound`. The static source checker matches the Challenge and Solution signatures and the shared definitions.
 
-## Paper-to-Lean boundary
-
-The main exact reduction, concrete word geometry, finite real-distribution support argument, raw query count, proper queries and two-tree witness characterization have complete Lean proof drafts. The paper's standard NP-membership argument, bit complexity and the invocation of published BETWEENNESS hardness are outside Lean scope. No theorem is claimed to formalize complexity classes or a Turing machine.
+Lean verifies the prefix-address geometry, finite mixtures, exact reduction equivalences, two-caterpillar construction and proper-query and raw-record bounds. The manuscript supplies the prefix-trie interpretation in terms of ordinary rooted binary trees, the NP membership argument, the polynomial bit-complexity bound and the use of published Betweenness hardness.
