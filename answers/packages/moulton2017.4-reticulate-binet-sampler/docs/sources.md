@@ -1,0 +1,13 @@
+# Source comparison
+
+Moulton, Oldman and Wu, §2 and Fig. 3 fix rooted, leaf-bijectively-labelled, simple binary networks with vertex-disjoint undirected cycles. Their oriented reticulate binet has a triangle and their two-leaf classes have no artificial unary root. The simulations in §5 include a leaf-insertion generator. The request in §6, p. 40, concerns a specified law on completed networks. [Original article](https://doi.org/10.1016/j.ipl.2017.03.002)
+
+Stufler's §1 definition permits a block with two outgoing bridge sources. Every simple gall in the original network has a distinct bottom reticulation and a lateral bridge source. Its graph therefore satisfies Stufler's condition, and at level one every nontrivial block is such a gall. Lemma 2.1 identifies the decorated-tree model, equation (2.2) transfers its uniform law and Proposition 2.2 gives the generator. The uniform answer is published. [Research paper](https://doi.org/10.1002/rsa.21065) · [Author's preprint](https://arxiv.org/abs/2102.10329)
+
+Bouvel, Gambette and Mansouri, §5.1, Fig. 3 and Proposition 7 give the rooted fork-and-gall specification and total counts. The conditioned recurrence marks a pairwise restriction statistic depending on the descendant sizes of the bottom and lateral exits. The full oriented binet system contains more information than this count. Van Iersel, Moulton, de Swart and Wu give a graph criterion for individual binets and prove their full system determines reticulation number. [Rooted enumeration](https://arxiv.org/abs/1909.10460) · [Binet criterion and Theorem 4](https://doi.org/10.1007/s11538-017-0275-4)
+
+Open and closed PR titles and bodies were searched for the question ID, galled trees, level-one sampling and binets. The closest packages give relabelled RF moments, counting under prescribed pair identities and fixed-cap triplet sampling. None of those is used as a uniform sampler for the prescribed number of reticulate pair restrictions. [Relabelled RF moments #264](https://github.com/vltanh/phylogenetics-open-questions/pull/264) · [Binet-counting checkpoint #211](https://github.com/vltanh/phylogenetics-open-questions/pull/211) · [Fixed-cap triplet enumeration #644](https://github.com/vltanh/phylogenetics-open-questions/pull/644)
+
+## Lean scope
+
+The constant-fiber theorem identifies the uniform law after erasing an orientation when every output has the same presentation multiplicity. The trace theorem verifies the multiplication and cancellation of the local probabilities. The stratum-mass theorem assumes a positive coefficient count and a positive weight. The manuscript identifies coefficients with network classes and constructs traces from the rooted graph decomposition.
