@@ -8329,7 +8329,53 @@
    "text": "Adapt the simultaneous alignment-and-phylogeny method to more realistic evolution models: rate heterogeneity (site-specific substitution rates or a covarion model) and fragment lengths drawn from a mixture of geometric distributions.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion and Outlook, p. 559"
+   "state": "partial",
+   "at": "Discussion and Outlook, p. 559",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "The thesis and ICML paper establish geometric fragment mixtures in pair TKF models, and the ICML pair model also includes static site classes. The multi-taxon rate-heterogeneity example uses an affine-gap indel model.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Sequence Alignment and Phylogenetic Inference",
+       "url": "https://d-nb.info/971844704/34",
+       "authors": "Roland Fleißner",
+       "year": "2004",
+       "shows": "The equilibrium TKF2 pair HMM draws each fragment's length from a finite geometric mixture and marginalizes fragment classes."
+      },
+      {
+       "title": "Nested birth-death processes are competitive with neural networks as time-dependent models of protein evolution",
+       "url": "https://proceedings.mlr.press/v306/large26a.html",
+       "authors": "Annabel Large and Ian Holmes",
+       "year": "2026",
+       "shows": "The TKF92 pair HMM combines a class-specific geometric length mixture with static site classes shared by matched residues. Its substitution mixture may depend on the fragment class."
+      },
+      {
+       "title": "Joint Bayesian Estimation of Alignment and Phylogeny",
+       "url": "https://doi.org/10.1080/10635150590947041",
+       "authors": "Benjamin D. Redelings and Marc A. Suchard",
+       "year": "2005",
+       "shows": "Discrete-gamma and invariant substitutions are part of simultaneous tree and alignment inference with an affine-gap indel model."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Fleißner's Appendix C.2 and Table C.1 give the geometric mixture on a single branch. The pair model of Large and Holmes conditions the static site-class mixture on the fragment class. The Redelings and Suchard example uses discrete gamma and invariant sites in joint tree and alignment inference with an affine-gap model.",
+        "evidence": ["https://d-nb.info/971844704/34", "https://raw.githubusercontent.com/mlresearch/v306/main/assets/large26a/large26a.pdf", "https://doi.org/10.1080/10635150590947041"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "fleissner2005.2",
@@ -10116,7 +10162,124 @@
    "text": "Develop better explicit probabilistic models of nonhomologs (the null hypothesis R), not only of homologs.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 13"
+   "state": "claimed",
+   "at": "Discussion, p. 13",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The draft supplies an explicit dependent null and exact finite-length calibration for a fixed Forward score. The upper certificate is valid when the specified law matches the actual conditional target law, or in the composite mode under the stated Markov mixtures. Background model fitting to empirical databases and production HMMER integration remain open.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A Probabilistic Model of Local Sequence Alignment That Simplifies Statistical Significance Estimation",
+       "url": "https://doi.org/10.1371/journal.pcbi.1000069",
+       "authors": "Eddy",
+       "year": "2008",
+       "shows": "Identifies composition bias and repeats as limitations of the iid null and asks for explicit nonhomolog models."
+      },
+      {
+       "title": "Accelerated Profile HMM Searches",
+       "url": "https://doi.org/10.1371/journal.pcbi.1002195",
+       "authors": "Sean R. Eddy",
+       "year": "2011",
+       "shows": "Describes the two-state composition bias filter, the distinct late null2 correction, and the need for an improved formal background model."
+      },
+      {
+       "title": "Exact Goodness-of-Fit Tests for Markov Chains",
+       "url": "https://doi.org/10.1111/biom.12009",
+       "authors": "Julian Besag, Debashis Mondal",
+       "year": "2013",
+       "shows": "Conditions on the initial state and transition counts, giving the uniform law on the compatible state sequences and a determinant count."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/eddy2008.10-dependent-null",
+     "lean": [
+      {
+       "name": "DependentNull",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/eddy2008.10-dependent-null/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Lean checks the stated normalized switching law, recursive Markov weights and mixture invariance, exact finite suffix sums, propagated envelopes, prefix tests and interval, inclusive p-value validity, e-value inequality and the alternating ratio. The Euler determinant, legal traversal, complexity and conditional optimality remain manuscript results.",
+          "evidence": ["answers/packages/eddy2008.10-dependent-null/docs/FORMALIZATION.md", "answers/packages/eddy2008.10-dependent-null/lean/DependentNull/Defs.lean", "answers/packages/eddy2008.10-dependent-null/lean/palomar/DependentNull/Challenge.lean", "answers/packages/eddy2008.10-dependent-null/lean/palomar/DependentNull/formalization.yaml"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The Palomar v0.4 metadata, archive checksum, extracted exact Python checks, pinned Lake build and target axiom audit pass. Comparator accepts the extracted targets through Lean, NanoDa and verified Con-Ron. The Solution uses propext, Quot.sound and Classical.choice.",
+          "evidence": ["answers/packages/eddy2008.10-dependent-null/lean/lean-toolchain", "answers/packages/eddy2008.10-dependent-null/lean/scripts/Audit.lean", "answers/packages/eddy2008.10-dependent-null/lean/palomar/DependentNull/formalization.yaml", "answers/packages/eddy2008.10-dependent-null/lean/palomar/DependentNull/comparator.json", "answers/packages/eddy2008.10-dependent-null/submission/SHA256SUMS"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Positivity follows by backwards induction from a positive outgoing mass for every symbol. Recursive context updates map to consecutive word windows, so equality of counts gives equality of products. Nonnegative matrix multiplication bounds every legal suffix. A minimum score among accepted positive-null-mass words gives the inclusive tail containing all accepted mass. The likelihood-ratio expectation is bounded by the normalized alternative mass.",
+          "evidence": ["answers/packages/eddy2008.10-dependent-null/lean/DependentNull/Main.lean", "answers/packages/eddy2008.10-dependent-null/lean/scripts/Audit.lean", "answers/packages/eddy2008.10-dependent-null/docs/paper.pdf"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Joint transition weights are constant on a type even after mixing. The last-exit arborescence count treats loops and endpoints through the reduced cofactor and divides out the parallel labels. Nonnegative matrices propagate the suffix bounds and preserve disjoint mass at expansion. Weighted inclusive ranks stay superuniform with ties and arbitrary per-word budgets. Zero-null-mass words drop out of the conditional expectation. Exact synthetic checks cover hidden-state path sums, weighted ties, zero support, adaptive budgets and the inflation example.",
+        "evidence": ["https://doi.org/10.1111/biom.12009", "https://doi.org/10.1111/j.2517-6161.1955.tb00197.x", "https://github.com/vltanh/phylogenetics-open-questions/pull/1410/commits/dab4c1f2be3fc5dba7572704dd76c7d03d02daf9", "answers/packages/eddy2008.10-dependent-null/docs/paper.pdf", "answers/packages/eddy2008.10-dependent-null/checks/verify.py", "answers/packages/eddy2008.10-dependent-null/checks/independent.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Eddy’s Discussion on pp. 12–13 motivates explicit nonhomolog laws from composition bias and repeats. The proposed switching-and-copying law and Forward tail certificates address that scope. Eddy’s HMMER3 bias filter and the pinned native null2 and null3 corrections are credited for their separate meanings. Besag and Mondal and Whittle supply conditional Markov calibration and counts. The draft’s guarantees require the actual conditional target law to match the specified null or to belong to the fixed-order mixture class.",
+        "evidence": ["https://doi.org/10.1371/journal.pcbi.1000069", "https://doi.org/10.1371/journal.pcbi.1002195", "https://doi.org/10.1111/biom.12009", "https://doi.org/10.1111/j.2517-6161.1955.tb00197.x", "https://github.com/vltanh/phylogenetics-open-questions/pull/1410/commits/dab4c1f2be3fc5dba7572704dd76c7d03d02daf9", "answers/packages/eddy2008.10-dependent-null/docs/SOURCES.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "eddy2008.11",
