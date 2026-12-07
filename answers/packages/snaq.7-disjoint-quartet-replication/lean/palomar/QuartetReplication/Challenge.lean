@@ -9,19 +9,19 @@ open Finset
 
 namespace QuartetReplicationChallenge
 
-noncomputable def energy {Ω : Type*} [Fintype Ω] (p x : Ω → ℝ) : ℝ :=
+noncomputable def energy {Ω : Type*} [finiteΩ : Fintype Ω] (p x : Ω → ℝ) : ℝ :=
   ∑ ω, p ω * (x ω) ^ 2
 
-noncomputable def mean {Ω : Type*} [Fintype Ω] (p x : Ω → ℝ) : ℝ :=
+noncomputable def mean {Ω : Type*} [finiteΩ : Fintype Ω] (p x : Ω → ℝ) : ℝ :=
   ∑ ω, p ω * x ω
 
-noncomputable def totalWeight {I : Type*} [Fintype I] (w : I → ℝ) : ℝ :=
+noncomputable def totalWeight {I : Type*} [finiteI : Fintype I] (w : I → ℝ) : ℝ :=
   ∑ i, w i
 
-noncomputable def weightSquares {I : Type*} [Fintype I] (w : I → ℝ) : ℝ :=
+noncomputable def weightSquares {I : Type*} [finiteI : Fintype I] (w : I → ℝ) : ℝ :=
   ∑ i, (w i) ^ 2
 
-noncomputable def weightedScore {I Ω : Type*} [Fintype I]
+noncomputable def weightedScore {I Ω : Type*} [finiteI : Fintype I]
     (w : I → ℝ) (x : I → Ω → ℝ) (ω : Ω) : ℝ := ∑ i, w i * x i ω
 
 noncomputable def mixtureMass {K Ω : Type*} (r : ℝ) (p : K → ℝ) (q : Ω → ℝ) :
@@ -67,7 +67,7 @@ def BTree.prune {α : Type*} (keep : α → Bool) : BTree α → Option (BTree �
   | .leaf a => if keep a then some (.leaf a) else none
   | .branch l r => joinTrees (l.prune keep) (r.prune keep)
 
-variable {I K Ω : Type*} [Fintype I] [Fintype K] [Fintype Ω]
+variable {I K Ω : Type*} [finiteI : Fintype I] [finiteK : Fintype K] [finiteΩ : Fintype Ω]
 
 theorem energy_nonneg (p x : Ω → ℝ) (hp : ∀ ω, 0 ≤ p ω) : 0 ≤ energy p x := by
   sorry
@@ -195,7 +195,7 @@ theorem four_stem_weighted_bounds (b : Fin 4 → ℝ) (n : Fin 4 → ℕ) (T : �
         (totalWeight w) ^ 2 * energy p f := by
   sorry
 
-theorem mixture_mass_nonneg (r : ℝ) (p : K → ℝ) (q : Ω → ℝ)
+omit finiteK finiteΩ in theorem mixture_mass_nonneg (r : ℝ) (p : K → ℝ) (q : Ω → ℝ)
     (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (hp : ∀ k, 0 ≤ p k) (hq : ∀ ω, 0 ≤ q ω) :
     ∀ z, 0 ≤ mixtureMass r p q z := by
   sorry
@@ -205,24 +205,24 @@ theorem mixture_mass_one (r : ℝ) (p : K → ℝ) (q : Ω → ℝ)
     (∑ z, mixtureMass r p q z) = 1 := by
   sorry
 
-theorem mixture_coordinate_energy (r : ℝ) (p : K → ℝ) (q : Ω → ℝ)
+omit finiteI in theorem mixture_coordinate_energy (r : ℝ) (p : K → ℝ) (q : Ω → ℝ)
     (f : K → ℝ) (x : I → Ω → ℝ) (v : ℝ)
     (hp : energy p f = v) (hx : ∀ i, energy q (x i) = v) (i : I) :
     energy (mixtureMass r p q) (mixtureScore f x i) = v := by
   sorry
 
-theorem mixture_coordinate_mean (r : ℝ) (p : K → ℝ) (q : Ω → ℝ)
+omit finiteI in theorem mixture_coordinate_mean (r : ℝ) (p : K → ℝ) (q : Ω → ℝ)
     (f : K → ℝ) (x : I → Ω → ℝ)
     (hp : mean p f = 0) (hx : ∀ i, mean q (x i) = 0) (i : I) :
     mean (mixtureMass r p q) (mixtureScore f x i) = 0 := by
   sorry
 
-theorem test_mixture_error (r a b : ℝ) (hr0 : 0 ≤ r) (hr1 : r ≤ 1)
+theorem test_mixture_error (r a b : ℝ) (_hr0 : 0 ≤ r) (hr1 : r ≤ 1)
     (ha0 : 0 ≤ a) (ha1 : a ≤ 1) (hb0 : 0 ≤ b) (hb1 : b ≤ 1) :
     |(r * a + (1 - r) * b) - a| ≤ 1 - r := by
   sorry
 
-theorem simultaneous_coupling (ε : ℝ) (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) (L : ℕ) :
+theorem simultaneous_coupling (ε : ℝ) (_hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) (L : ℕ) :
     1 - (L : ℝ) * ε ≤ (1 - ε) ^ L := by
   sorry
 
