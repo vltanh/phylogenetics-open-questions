@@ -1,0 +1,107 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathcal E}
+\newcommand{\Ptn}{\mathcal P}
+\title{Direct profile-count priors and exact allocation updates for CAT}
+\author{Formal Phylogenetics project}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Lartillot and Philippe proposed controlling the prior on the number of occupied site-profile classes in CAT directly. We construct such a prior by conditioning a symmetric finite Dirichlet allocation on its occupancy and mixing over the desired occupied count. We also give the distinct finite-mixture model with a prior on the total number of components. One count recursion yields exact proposals for reallocating a given group of sites under either prior. A Metropolis--Hastings correction evaluates the original CAT pruning likelihood only on the selected sites. The method allows nonconsecutive prior support and varying numbers of class profiles, and retains the original profile-specific rate normalization. A triangular criterion distinguishes occupied-count laws that can be induced by a prior on finite total counts under a stated cap.
+\end{abstract}
+
+\section{The two meanings of the count}
+Lartillot and Philippe \cite{CAT}, Discussion, p.~1106, propose replacing the induced prior on $K$ by a prior specified directly. Their Eq.~(8) and the Gibbs update on pp.~1098--1099 use $K$ for the number of occupied classes among $N$ sites. Each class in that representation has at least one site. Their reference to Green and Richardson's 1998 report points to a distinct count in a finite Dirichlet allocation, which may include empty components. Its journal version \cite{GR}, \S2.2, and Miller and Harrison \cite{MH}, Eq.~(2.1) and Theorem~3.1, give a prior on that total. We spell out both constructions for CAT. The finite-dimensional CAT--BP model of Blanquart and Lartillot \cite{CATBP} fixes the number of potential profile categories in its CAT part, while reversible jumps affect time heterogeneity. The PhyloBayes-MPI manual \cite{Manual}, \S5.1.2.3, likewise documents a fixed count under \texttt{-ncat} and a Dirichlet process under \texttt{-cat}. The occupied count in Eq.~(8) is directly controlled by the first construction below.
+
+Let $N\ge1$. Fix or condition on the shared CAT parameters $\theta$, including the tree, branch lengths, site rates and exchangeabilities. For a site $i$ with profile $\pi$, let $\ell_i(\pi;\theta)$ be the ordinary CAT site likelihood, with gaps treated as missing. Concretely, its shared exchangeability matrix has rates $r_{ab}=r_{ba}\ge0$ with at least one positive off-diagonal entry, and the off-diagonal generator entries are
+\[
+ Q_{ab}(\pi)=r_{ab}\pi_b/Z(\pi),\qquad
+ Z(\pi)=\sum_a\sum_{b\ne a} r_{ab}\pi_a\pi_b .
+\]
+Take the usual diagonal row-sum correction. This normalizer sets the equilibrium substitution rate to one. It keeps the units of branch lengths common across profiles as in Eqs.~(4)--(6) of \cite{CAT}. The exchangeabilities can all be equal, or use a shared reversible matrix. Integration over ancestral letters is by pruning with the stationary root distribution and with the original site rate multiplying each branch length. Thus $0\le\ell_i\le1$. No multinomial emission approximation or profile-independent rate rescaling is needed.
+
+The allocation is an unordered partition $\Ptn$ of $[N]$, with distinct physical profiles $\pi_B$ drawn independently from the original $G_0=\operatorname{Dirichlet}(1,\ldots,1)$ for every block $B$. The continuous prior gives distinct vectors almost surely. The profile vectors lie in the interior of the frequency simplex, so $Z(\pi)>0$ with the stated exchangeability assumption. The conditional likelihood is $\prod_{B\in\Ptn}\prod_{i\in B}\ell_i(\pi_B;\theta)$. A proper prior on shared parameters can be used as in \cite{CAT}, independently of the new allocation law.
+
+\section{Priors with the class count specified directly}
+Fix a weight parameter $\gamma>0$, and write $w_j=(\gamma)^{\overline j}=\gamma(\gamma+1)\cdots(\gamma+j-1)$ with $w_0=1$. For a partition $\Ptn$, write $h=|\Ptn|$ and $w(\Ptn)=\prod_{B\in\Ptn}w_{|B|}$. Define
+\[
+ S_{n,h}=\sum_{\substack{\Ptn\text{ partition of }[n]\\|\Ptn|=h}}w(\Ptn),\qquad
+ S_{n+1,h}=(n+\gamma h)S_{n,h}+\gamma S_{n,h-1}.
+\tag{1}\label{eq:stirling}
+\]
+Use $S_{0,0}=1$ and zero off $0\le h\le n$. Delete the last item of a partition of $[n+1]$. Joining an existing block of size $b$ supplies $b+\gamma$. Summing that multiplier over $h$ blocks gives $n+\gamma h$. A singleton supplies $\gamma$. These are the two terms of \eqref{eq:stirling}, a generalized Stirling recursion in the Gibbs-partition family of \cite{GP}.
+
+For a chosen probability mass function $d_h$ on $1,\ldots,N$, put
+\[
+ \Pr(\Ptn)=a_h w(\Ptn),\qquad a_h=d_h/S_{N,h}.
+\tag{2}\label{eq:direct}
+\]
+Then $|\Ptn|$ has exactly the specified prior $d$. Conditional on $h$, this is also the partition law of $h$ potential components with symmetric Dirichlet$(\gamma,\ldots,\gamma)$ weights and iid categorical allocations, conditioned on all $h$ components being used. In fact, for $k$ potential components the integrated mass of one labelled allocation is $w(\Ptn)/(k\gamma)^{\overline N}$. There are $(k)_{\underline h}=k(k-1)\cdots(k-h+1)$ injections from its blocks into the labels, so the unlabelled mass is that ratio times $(k)_{\underline h}$. Given $h\le k$, its count-dependent factor cancels. Green and Richardson \cite{GR}, \S2.4, derive the no-empty-component conditional weights for comparison with the DP. Here the conditioning applies to the joint allocation law after integrating the weights, and the mixing probabilities $d_h$ are set directly.
+
+Alternatively let $K$ be the total finite number of components, with a prescribed finite-support law $p_k$. Integrating its symmetric Dirichlet weights gives the MFM law of \cite{MH} with
+\[
+ a_h=\sum_{k\ge h}p_k\,\frac{(k)_{\underline h}}{(k\gamma)^{\overline N}} .
+\tag{3}\label{eq:mfm}
+\]
+Either model uses the same CAT likelihood. Under \eqref{eq:mfm}, given the occupied partition and its profiles, the posterior law of $K$ is proportional to the summands in \eqref{eq:mfm}. Indeed, at fixed partition and profiles the pruning likelihood is independent of empty labels and all their unused profiles have integrated mass one. Thus the total count can be sampled separately or averaged over explicitly.
+
+\begin{theorem}[When a capacity prior induces a specified occupied law]\label{thm:occupation}
+For total counts supported on $1,\ldots,J$ with $1\le J\le N$, a target occupied law $d$ on $1,\ldots,J$ is inducible under \eqref{eq:mfm} exactly when the unique solution $p$ to
+\[
+ d_h=\sum_{k=h}^J A_{hk}p_k,\qquad A_{hk}=\frac{(k)_{\underline h}S_{N,h}}{(k\gamma)^{\overline N}}
+\tag{4}\label{eq:triangle}
+\]
+has nonnegative entries. A deterministic occupancy above one is impossible with any law on finite total counts, whereas \eqref{eq:direct} permits it.
+\end{theorem}
+\begin{proof}
+For a given $k$, multiply the unlabelled allocation weight by $S_{N,h}$ to obtain its occupied-count probability. These columns sum to one. The matrix in \eqref{eq:triangle} is upper triangular with positive diagonal, since $h\le N$ allows a partition into $h$ nonempty blocks. Back substitution gives the unique solution, and the column sums imply $\sum_k p_k=1$. Every finite $k$ assigns strictly positive probability to occupancy one. A probability mixture over finite $k$ retains that strictly positive mass.
+\end{proof}
+
+Law \eqref{eq:direct} is specified for the stated alignment length. If working at different lengths and requiring restriction to agree, the coefficient tables must satisfy $a_{n,h}=(n+\gamma h)a_{n+1,h}+\gamma a_{n+1,h+1}$. To see this, sum extensions of each partition by one labelled item, exactly as above. Hence choosing each occupied law independently by \eqref{eq:direct} need not define a projective model. The MFM construction with one common law on $K$ is projective because its categorical allocations are iid conditional on $K$ and the weights.
+
+\section{Exact conditional allocation proposals}
+Both priors have the form $a_h w(\Ptn)$. Set $H_{N,h}=a_h$ and compute backwards
+\[
+ H_{n,h}=(n+\gamma h)H_{n+1,h}+\gamma H_{n+1,h+1}.
+\tag{5}\label{eq:back}
+\]
+Allow $h=0$ at $n=0$ and set out-of-range table entries to zero. The bound on $h$ is the largest occupied count supported by the chosen prior. Equation \eqref{eq:back} is the Gibbs-partition consistency recursion applied to a prescribed terminal law at $N$. Under the MFM it agrees with Miller and Harrison's Proposition~3.2 at the lower sample sizes. One table handles all subsets of a given alignment at fixed allocation prior.
+
+Fix a set $D$ of sites to update, chosen independently of the current state. Condition on the partition $\E$ of its complement and the profiles of every block represented there. Erase assignments to $D$ and remove profiles of blocks occurring only in $D$. Introduce the sites of $D$ in any fixed order. When $n$ sites are assigned to $h$ blocks with sizes $b_j$, add the next site to existing block $j$ with weight $(b_j+\gamma)H_{n+1,h}$, or create a new singleton with weight $\gamma H_{n+1,h+1}$. Normalize by $H_{n,h}$. Draw profiles for new blocks independently from $G_0$ and retain those represented in the complement.
+
+\begin{theorem}[Conditional prior and exact MH update]\label{thm:move}
+For any exterior partition of positive prior probability, this procedure draws from the regular conditional prior on assignments and profiles given that partition and its retained profiles. At fixed $\theta$, accepting an independent such proposal for $D$ with probability
+\[
+ \min\left\{1,\prod_{i\in D}\frac{\ell_i(\pi'_{B_{\Ptn'}(i)};\theta)}
+                                         {\ell_i(\pi_{B_{\Ptn}(i)};\theta)}\right\}
+\tag{6}\label{eq:mh}
+\]
+leaves the CAT posterior invariant and is reversible, when the conditional evidence is positive and the current likelihood is positive. Here $B_{\Ptn}(i)$ and $B_{\Ptn'}(i)$ are the old and new blocks of site $i$. A proposal of zero likelihood is rejected. A state with zero terminal occupied prior weight is never proposed.
+\end{theorem}
+\begin{proof}
+A completion of the exterior partition fixes a unique sequence of actions. The first added member of any block absent from the exterior creates that block, and all its later added members join it. Removing the exterior factors $w(\E)$ leaves products of the incremental factors $b_j+\gamma$ for joins and $\gamma$ for births. Each final product is multiplied by its terminal $a_h$. Summing all extensions from any partial partition with $n$ sites and $h$ blocks yields \eqref{eq:back} because the sum of all join multipliers is $n+\gamma h$. This suffix sum depends only on the counts. Multiplying the displayed choice probabilities telescopes to the conditional prior weight of a completed partition. Given its partition, the prior law on the new profiles is the independent base law, while the exterior profiles are fixed.
+
+Given the frozen exterior and $\theta$, the posterior on the block is the conditional prior tilted by $L_D=\prod_{i\in D}\ell_i$. At sites outside $D$ the profile and other likelihood inputs stay fixed. Consequently the prior proposal cancels exactly with the prior factor in the Hastings ratio. More explicitly, for conditional prior measure $q$, the accepted posterior transition has symmetric joint measure proportional to
+$q(dx)q(dy)\min\{L_D(x),L_D(y)\}$.
+This proof applies across configurations of different numbers of profiles.
+\end{proof}
+
+Both the normalizer and suffix tables use $O(Nh_{\max})$ arithmetic operations and entries once the terminal coefficients are given. For a finite total-count cap $K_{\max}$, the sums in Eq.~\eqref{eq:mfm} can additionally be filled in $O(K_{\max}(N+h_{\max}))$ operations by successive rising and falling products. At a sampled step, the existing-versus-new decision uses the two terms of \eqref{eq:back}. Existing blocks are chosen proportional to $b_j+\gamma$. A cumulative-weight tree gives $O(\log(h_{\max}+1))$ update and draw work per added site after initializing from the exterior counts. Equation \eqref{eq:mh} uses at most $|D|$ new site likelihood evaluations, with old evaluations cached. The costs are conditional on fixed supplied probabilities, without bit-complexity or wall-time claims. Other CAT kernels can update $\theta$ or retained profiles in separate steps using their full conditional likelihoods.
+
+For example, a prior supported on occupied counts one and three cannot be traversed by single-site updates that change the count by at most one. The full-set proposal $D=[N]$ reaches any subset of positive conditional posterior probability. In fact let $Z_\theta>0$ be the integrated likelihood at fixed $\theta$. Since $L_D\le1$ for $D=[N]$, the full-set chain on the positive posterior support minorizes the posterior by $Z_\theta$. This follows from $\min\{1,L_D(y)/L_D(x)\}\ge L_D(y)$. Including a fixed positive probability of a full-set draw gives the same bound multiplied by that probability. The bound may be too small for practical prediction of mixing. The partial-block moves are exact without an empirical speed guarantee.
+
+\paragraph{Credits.} Nicolas Lartillot and Hervé Philippe posed the question and developed CAT. The-Anh Vu-Le directs the catalogue research. The cited partition recursions and finite-mixture law are prior work.
+
+\begin{thebibliography}{9}
+\bibitem{CAT} N. Lartillot and H. Philippe. A Bayesian mixture model for across-site heterogeneities in the amino-acid replacement process. \emph{Mol. Biol. Evol.} 21 (2004), 1095--1109. \href{https://doi.org/10.1093/molbev/msh112}{doi:10.1093/molbev/msh112}.
+\bibitem{GR} P. J. Green and S. Richardson. Modelling heterogeneity with and without the Dirichlet process. \emph{Scand. J. Stat.} 28 (2001), 355--375. \href{https://doi.org/10.1111/1467-9469.00242}{doi:10.1111/1467-9469.00242}.
+\bibitem{MH} J. W. Miller and M. T. Harrison. Mixture models with a prior on the number of components. \emph{J. Am. Stat. Assoc.} 113 (2018), 340--356. \href{https://doi.org/10.1080/01621459.2016.1255636}{doi:10.1080/01621459.2016.1255636}.
+\bibitem{CATBP} S. Blanquart and N. Lartillot. A site- and time-heterogeneous model of amino acid replacement. \emph{Mol. Biol. Evol.} 25 (2008), 842--858. \href{https://doi.org/10.1093/molbev/msn018}{doi:10.1093/molbev/msn018}.
+\bibitem{Manual} PhyloBayes-MPI user manual, v1.8, \S5.1.2.3, p.~20. \href{https://gensoft.pasteur.fr/docs/phylobayes/mpi-1.8b/pb_mpiManual1.8.pdf}{Manual PDF}.
+\bibitem{GP} A. Gnedin and J. Pitman. Exchangeable Gibbs partitions and Stirling triangles. \emph{J. Math. Sci.} 138 (2006), 5674--5685. \href{https://arxiv.org/abs/math/0412494}{arXiv:math/0412494}.
+\end{thebibliography}
+\end{document}
