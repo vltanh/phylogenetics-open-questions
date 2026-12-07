@@ -12,3 +12,5 @@ cd lean
 lake build
 lake env lean -DwarningAsError=true scripts/Audit.lean
 ```
+
+[Comparator configuration](lean/palomar/HardPolytomy/comparator.json) · [Palomar metadata](lean/palomar/HardPolytomy/formalization.yaml) · [Standalone source archive](palomar-source.zip) · [SHA-256](palomar-source.sha256)

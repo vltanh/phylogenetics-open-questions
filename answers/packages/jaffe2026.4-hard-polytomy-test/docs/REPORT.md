@@ -30,3 +30,5 @@ The prototype compares each observed tree's squared radius and accumulates fold 
 ## Reproducibility
 
 The frozen [PR source](https://github.com/vltanh/phylogenetics-open-questions/tree/144d4cb56defab45e2adb773e2735fced9ab57a0/answers/packages/jaffe2026.4-hard-polytomy-test) passes its Python fixtures and archive hash. Its Lean build elaborates statements with proof holes. The pinned Lean package builds with warnings treated as errors and the axiom audit allows `propext`, `Classical.choice`, and `Quot.sound`.
+
+The standalone package contains Challenge statements and a proved Solution importing the verified module. The archive preserves the reviewed proof scope in its Comparator configuration and Palomar metadata.
