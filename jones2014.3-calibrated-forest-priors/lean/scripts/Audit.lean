@@ -1,0 +1,36 @@
+import ForestPrior.Main
+
+#print axioms ForestPrior.pattern_feasible_iff
+#print axioms ForestPrior.universal_patterns_iff_forest
+#print axioms ForestPrior.corrected_fiber_mass
+#print axioms ForestPrior.corrected_nonnegative
+#print axioms ForestPrior.corrected_normalized
+#print axioms ForestPrior.corrected_expectation
+#print axioms ForestPrior.corrected_unique
+#print axioms ForestPrior.uncorrected_fiber_mass
+#print axioms ForestPrior.bernoulli_normalized
+#print axioms ForestPrior.bernoulli_marginal
+#print axioms ForestPrior.forest_prior_pattern_law
+#print axioms ForestPrior.forest_prior_nonnegative
+#print axioms ForestPrior.forest_prior_positive
+#print axioms ForestPrior.forest_prior_normalized
+#print axioms ForestPrior.forest_prior_marginal
+#print axioms ForestPrior.forest_prior_unique
+#print axioms ForestPrior.deterministic_marginals_realizable
+#print axioms ForestPrior.forest_iff_universal_marginals
+#print axioms ForestPrior.positive_product_law_iff_forest
+#print axioms ForestPrior.history_cardinality
+#print axioms ForestPrior.unrank_completion_bijective
+#print axioms ForestPrior.rank_old_interval
+#print axioms ForestPrior.rank_new_interval
+#print axioms ForestPrior.completion_transition_normalized
+#print axioms ForestPrior.sequential_mass_uniform
+#print axioms ForestPrior.sequential_mass_normalized
+#print axioms ForestPrior.tree_completion_count
+#print axioms ForestPrior.extension_cardinality
+#print axioms ForestPrior.parent_extension_cardinality
+#print axioms ForestPrior.weighted_extension_sum
+#print axioms ForestPrior.completed_cardinality
+#print axioms ForestPrior.actual_completion_uniform
+#print axioms ForestPrior.actual_completion_normalized
+#print axioms ForestPrior.fiber_count_contraction
