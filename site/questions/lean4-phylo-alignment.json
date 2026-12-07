@@ -24804,7 +24804,109 @@
    "text": "Exploit the high occurrence of singleton segments by first aligning only longer segments with the MSAS algorithm to fix a skeleton, then aligning the singletons independently in each region; this would cut running time dramatically but is not guaranteed optimal, and is left for future work.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 4.2 (Example MSAs), p. 417"
+   "state": "claimed",
+   "at": "Section 4.2 (Example MSAs), p. 417",
+   "answer": "A draft on GitHub partitions fixed-skeleton singleton completion into exact strongly connected subproblems. Its global search uses the independent long and singleton optimum values and branches on mixed-cycle witnesses. Freezing the long-only optimum can lose an arbitrarily large fraction of the score, and the fixed-skeleton problem remains NP-complete under a common anchor.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Gives exact independent singleton completion for a fixed long skeleton and a globally exact correction procedure with a skeleton upper-bound certificate. Proves a vanishing frozen-skeleton ratio and restricted completion hardness inside the original compressed MSAS model. Original-data runtime and preprocessing remain empirical questions.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Exact singleton completion and skeleton search for MSAS",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/bilu2006.1-singleton-skeletons",
+       "shows": "A fixed long-segment MSAS skeleton has an exact independent-region completion after contracting its long columns and computing strongly connected regions of eligible singleton matches and precedences. A globally exact hybrid combines separate length-class optima or branches on concrete witnesses of a mixed precedence cycle. Freezing the best long-only skeleton can lose an arbitrarily large fraction of score. Exact singleton completion remains NP-complete with one common anchor and two singleton segments per row.",
+       "draft": true
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "lean": [
+      {
+       "name": "SegmentSkeletons",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/bilu2006.1-singleton-skeletons/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The checked compressed alignment model uses integral column scores. It formalizes the class bounds and compatible merge, SCC fineness, optimum composition from valid projections and concatenation, cyclic rank obstruction, exhaustive branch coverage, singleton column score, and the symmetric supersequence identity. The graph contractions and concrete cycle extraction, gap family and reduction to fixed-skeleton NP-completeness are manuscript results.",
+          "evidence": ["answers/packages/bilu2006.1-singleton-skeletons/docs/FORMALIZATION.md", "answers/packages/bilu2006.1-singleton-skeletons/lean/SegmentSkeletons/Model.lean", "answers/packages/bilu2006.1-singleton-skeletons/lean/palomar/SegmentSkeletons/Challenge.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The extracted and checksummed archive passed the v0.4 metadata schema, manifest, exact synthetic checks, pinned Lake build, target axiom audit and Comparator through Lean, NanoDa and verified Con-Ron. The Solution uses only propext, Quot.sound and Classical.choice.",
+          "evidence": ["answers/packages/bilu2006.1-singleton-skeletons/lean/lean-toolchain", "answers/packages/bilu2006.1-singleton-skeletons/lean/scripts/Audit.lean", "answers/packages/bilu2006.1-singleton-skeletons/lean/palomar/SegmentSkeletons/formalization.yaml", "answers/packages/bilu2006.1-singleton-skeletons/lean/palomar/SegmentSkeletons/comparator.json", "answers/packages/bilu2006.1-singleton-skeletons/submission/SHA256SUMS"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Homogeneous columns project into the corresponding class, preserving occurrences and splitting the score. Column permutation and the class bound certify a feasible merge. Mutual monotonicity along coupled walks implies equal region ranks. A maximal arrival rank proves the cycle obstruction, and finite supremum inclusions prove exact branch coverage. Filtering a supersequence to two adjacent labels forces repetition when both orders occur; the cover word proves the reverse inequality.",
+          "evidence": ["answers/packages/bilu2006.1-singleton-skeletons/lean/SegmentSkeletons/Results.lean", "answers/packages/bilu2006.1-singleton-skeletons/lean/SegmentSkeletons/Scores.lean", "answers/packages/bilu2006.1-singleton-skeletons/lean/SegmentSkeletons/Supersequence.lean", "answers/packages/bilu2006.1-singleton-skeletons/docs/paper.pdf"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Contraction of incomparable permitted singleton vertices preserves acyclicity. Strong components confine every feasible column and condensation order permits concatenation. Deleting one length class preserves the other class score and its row order. A mixed cycle cannot retain all arrival-departure identifications, so exclusions cover each feasible alignment. The two-row family gives the sharp stated score ratio for that family. Both edge orders force repeated vertices to cover the graph, and the cover-complement-cover word realizes the threshold. Independent literal alignment and short-supersequence enumeration reproduce the formulas.",
+        "evidence": ["https://doi.org/10.1109/TCBB.2006.53", "https://doi.org/10.1145/267521.267845", "https://doi.org/10.1007/978-3-540-89097-3_25", "answers/packages/bilu2006.1-singleton-skeletons/docs/paper.pdf", "answers/packages/bilu2006.1-singleton-skeletons/checks/verify.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Bilu, Agarwal and Kolodny Section 4.2 proposes filling singleton regions after a long-only MSAS skeleton. The construction preserves equal-length clique columns and row precedence, with the Section 5 uniform saving in the gap and hardness examples. Prior trace work establishes mixed cycles and strong-component decomposition. Short-supersequence work supplies the symmetric vertex-cover precedent. Fixed-skeleton completion and exact global search are scoped to the supplied segment graph and column scores.",
+        "evidence": ["https://doi.org/10.1109/TCBB.2006.53", "https://doi.org/10.1145/267521.267845", "https://doi.org/10.1007/978-3-540-89097-3_25", "https://doi.org/10.1109/TCBB.2022.3191848", "https://github.com/vltanh/phylogenetics-open-questions/pull/1507/commits/467faf780bbd2ee60b0cba9cb6f7b445cc57fcf9", "answers/packages/bilu2006.1-singleton-skeletons/docs/SOURCES.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "bilu2006.2",
@@ -24827,7 +24929,142 @@
    "text": "The method uses linear gap penalties; extending it to affine gap penalties faces an exponential number of help-lattices and undetermined gap initiation, and extending the implementation to quasi-affine penalties (for which the optimality bound holds) faces several problems, which the authors list as a direction for future investigation.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 8 (Discussion), pp. 680–684; Section 9 (Conclusions), p. 684"
+   "state": "partial",
+   "at": "Section 8 (Discussion), pp. 680–684; Section 9 (Conclusions), p. 684",
+   "answer": "A draft on GitHub implements exact quasi-affine incremental shadows using projected resets and mask-conditioned prefix and suffix costs. It preserves every optimum and evaluates dense mask transitions in $O(k3^k)$ arithmetic operations.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "Implements the quasi-affine extension in Equation (4) using projected resets, shared-state path costs and an exact dense mask transform. The construction preserves every tied optimum. The natural affine case requires a different history state and is outside this result.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Optimal Sum-of-Pairs Multiple Sequence Alignment Using Incremental Carrillo and Lipman Bounds",
+       "url": "https://doi.org/10.1089/cmb.2006.13.668",
+       "authors": "Konagurthu, Stuckey",
+       "year": "2006",
+       "shows": "Gives the incremental projection and quasi-affine bound, then identifies reset, path joining and implementation obstacles."
+      },
+      {
+       "title": "Gap Costs for Multiple Sequence Alignment",
+       "url": "https://doi.org/10.1016/S0022-5193(89)80196-1",
+       "authors": "Altschul",
+       "year": "1989",
+       "shows": "Defines the previous-edge gap convention and gives the quadratic-in-mask-count transition cost."
+      },
+      {
+       "title": "An iterative method for faster sum-of-pairs multiple sequence alignment",
+       "url": "https://doi.org/10.1093/bioinformatics/16.9.808",
+       "authors": "Reinert, Stoye, Will",
+       "year": "2000",
+       "shows": "Uses adjacent-edge gap costs and exact A* with suffix bounds for the quasi-natural criterion."
+      },
+      {
+       "title": "Improving the practical space and time efficiency of the shortest-paths approach to sum-of-pairs multiple sequence alignment",
+       "url": "https://doi.org/10.1089/cmb.1995.2.459",
+       "authors": "Sanjeev K. Gupta, John D. Kececioglu and Alejandro A. Schäffer",
+       "year": "1995",
+       "shows": "Uses previous-edge gap costs and explains the need to retain multiple labels at a coordinate."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/konagurthu2006.2-quasi-affine-shadows",
+     "lean": [
+      {
+       "name": "QuasiShadows",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/konagurthu2006.2-quasi-affine-shadows/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-07",
+          "note": "The registered statements give the split on a free row, the proper-subassignment recurrence, the exact finite transform, additivity at the endpoint and the finite minimum for supplied compatible prefix and suffix sets, and reset erasure preserving legal paths and admitted vertices while weakly decreasing the score. Lean uses integral costs and nonnegative opening charges. The manuscript supplies the complete path split, projection slack, induction over pruning dimensions, running time and explicit examples.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/6d5d1e2d4e6c3c2b56bf6830c64a886c1a7e3a75/answers/packages/konagurthu2006.2-quasi-affine-shadows/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/6d5d1e2d4e6c3c2b56bf6830c64a886c1a7e3a75/answers/packages/konagurthu2006.2-quasi-affine-shadows/lean/QuasiShadows/Model.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/6d5d1e2d4e6c3c2b56bf6830c64a886c1a7e3a75/answers/packages/konagurthu2006.2-quasi-affine-shadows/lean/QuasiShadows/Results.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/6d5d1e2d4e6c3c2b56bf6830c64a886c1a7e3a75/answers/packages/konagurthu2006.2-quasi-affine-shadows/lean/palomar/QuasiShadows/formalization.yaml"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "failed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-07",
+          "note": "The pinned Lake build fails to elaborate unparenthesized sums in freshCost, slack and restrictedSlack. The frozen Solution declarations contain admitted proofs.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/32e2acd1a22ce31fb4627c7d8c9fa13d627dc3b8/answers/packages/konagurthu2006.2-quasi-affine-shadows/lean/QuasiShadows/Model.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/32e2acd1a22ce31fb4627c7d8c9fa13d627dc3b8/answers/packages/konagurthu2006.2-quasi-affine-shadows/lean/palomar/QuasiShadows/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/32e2acd1a22ce31fb4627c7d8c9fa13d627dc3b8/formalizations/lean--konagurthu2006.2-quasi-affine-shadows--lean.json"],
+          "independent": true,
+          "earlier": true
+         },
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-07",
+          "note": "The standalone source archive rebuilds byte for byte. Its exact synthetic checks, Palomar schema, pinned Lean build and transitive Solution axiom audit pass. Comparator accepts the registered declarations in Lean, NanoDa and verified Con-Ron.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/6d5d1e2d4e6c3c2b56bf6830c64a886c1a7e3a75/answers/packages/konagurthu2006.2-quasi-affine-shadows/lean/QuasiShadows/Model.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/6d5d1e2d4e6c3c2b56bf6830c64a886c1a7e3a75/answers/packages/konagurthu2006.2-quasi-affine-shadows/lean/QuasiShadows/Results.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/6d5d1e2d4e6c3c2b56bf6830c64a886c1a7e3a75/answers/packages/konagurthu2006.2-quasi-affine-shadows/lean/palomar/QuasiShadows/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/6d5d1e2d4e6c3c2b56bf6830c64a886c1a7e3a75/answers/packages/konagurthu2006.2-quasi-affine-shadows/lean/palomar/QuasiShadows/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/6d5d1e2d4e6c3c2b56bf6830c64a886c1a7e3a75/answers/packages/konagurthu2006.2-quasi-affine-shadows/lean/palomar/QuasiShadows/formalization.yaml", "https://github.com/vltanh/phylogenetics-open-questions/blob/6d5d1e2d4e6c3c2b56bf6830c64a886c1a7e3a75/answers/packages/konagurthu2006.2-quasi-affine-shadows/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/6d5d1e2d4e6c3c2b56bf6830c64a886c1a7e3a75/answers/packages/konagurthu2006.2-quasi-affine-shadows/submission/SHA256SUMS"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-07",
+          "note": "The free-bit proof partitions complete assignments, the downward pass covers every proper subassignment by deleting an assigned row, and monotone opening credit gives the exact mask transform. The product minimum uses compatible endpoint costs with the same labelled state. Cost additivity and reset legal-path and vertex assertions proceed by list induction.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/6d5d1e2d4e6c3c2b56bf6830c64a886c1a7e3a75/answers/packages/konagurthu2006.2-quasi-affine-shadows/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/6d5d1e2d4e6c3c2b56bf6830c64a886c1a7e3a75/answers/packages/konagurthu2006.2-quasi-affine-shadows/lean/QuasiShadows/Model.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/6d5d1e2d4e6c3c2b56bf6830c64a886c1a7e3a75/answers/packages/konagurthu2006.2-quasi-affine-shadows/lean/QuasiShadows/Results.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/6d5d1e2d4e6c3c2b56bf6830c64a886c1a7e3a75/answers/packages/konagurthu2006.2-quasi-affine-shadows/lean/palomar/QuasiShadows/Solution.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "A run of projected all-gap columns is equivalent to one admitted zero-coordinate reset. Removing reset vertices from a fixed path can save nonnegative openings while preserving the remaining coordinates and incoming masks. Every pair occurs equally often in the projected terms in the slack sum, and each local deficit is nonnegative by reset erasure. Induction admits projections of every larger optimum and retains all ties by using a weak inequality at the shadow boundary. The transform minimizes over completions and then partial assignments. Nonnegative directed opening weights maximize the credit at the full mask agreement, and symmetry in the two mask arguments permits the same transform in reverse. An independent rational relaxation checks the separate directed distances and a zero-cost model checks every tied projection across intermediate dimensions. The solver bytes match the backend pinned by the anchor-cut package.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/6d5d1e2d4e6c3c2b56bf6830c64a886c1a7e3a75/answers/packages/konagurthu2006.2-quasi-affine-shadows/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/6d5d1e2d4e6c3c2b56bf6830c64a886c1a7e3a75/answers/packages/konagurthu2006.2-quasi-affine-shadows/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/6d5d1e2d4e6c3c2b56bf6830c64a886c1a7e3a75/answers/packages/konagurthu2006.2-quasi-affine-shadows/checks/verify_independent.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/6d5d1e2d4e6c3c2b56bf6830c64a886c1a7e3a75/answers/packages/konagurthu2006.2-quasi-affine-shadows/checks/solver.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/6d5d1e2d4e6c3c2b56bf6830c64a886c1a7e3a75/answers/packages/konagurthu2006.5-certified-anchor-cuts/checks/quasi_affine_core.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Konagurthu and Stuckey Sections 8 and 9 and Equation (4) give the quasi-affine score bound and identify the three implementation issues. Altschul Table 2 distinguishes quasi-natural and natural openings, and Reinert et al. give an earlier exact A* algorithm with adjacent-edge gap costs. The draft implements projected reset preservation, same-state joining and faster dense updates for the quasi-affine objective. The compound question also discusses natural affine gaps.",
+        "evidence": ["https://doi.org/10.1089/cmb.2006.13.668", "https://doi.org/10.1016/S0022-5193(89)80196-1", "https://doi.org/10.1093/bioinformatics/16.9.808", "https://github.com/vltanh/phylogenetics-open-questions/blob/6d5d1e2d4e6c3c2b56bf6830c64a886c1a7e3a75/answers/packages/konagurthu2006.2-quasi-affine-shadows/docs/SOURCES.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/6d5d1e2d4e6c3c2b56bf6830c64a886c1a7e3a75/answers/packages/konagurthu2006.2-quasi-affine-shadows/docs/paper.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "konagurthu2006.3",
