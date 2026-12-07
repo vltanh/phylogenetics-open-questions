@@ -1,7 +1,10 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: Exact extremal Colijn–Plazzotta ranks
-  description: All-index rounding formulas, finite coefficient sums and odd-modulus automaticity.
+  description: Extremal recurrences and attaining trees, the dyadic identity, quadratic escape and comparison
+    bounds, both exact floor identities and additive bounds under the published asymptotic scale hypotheses,
+    and the exact odd-modulus residue automaton.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -16,81 +19,94 @@ classification:
   - 05C05
 sources:
 - title: Exact extremal Colijn–Plazzotta ranks
-  type: other
-  relationship: other
-  location: ../../../docs/paper.pdf
+  type: original-proof
+  relationship: formalizes
+  location: docs/paper.pdf
 - title: Tree Balance Indices, Chapter 21
   type: book
   relationship: background
   id: doi:10.1007/978-3-031-39800-1_21
+  location: Chapter 21, p. 243
 - title: On the Colijn–Plazzotta numbering scheme for unlabeled binary rooted trees
   type: article
   relationship: adapts
   id: doi:10.1016/j.dam.2020.11.021
+  location: Theorems 6 and 9, Proposition 11, and Corollary 14
 - title: Periodic Behavior of the Minimal Colijn–Plazzotta Rank
   type: article
   relationship: adapts
   id: doi:10.4230/LIPIcs.AofA.2024.18
+  location: Proposition 3 and Corollary 10
 - title: Some doubly exponential sequences
   type: article
   relationship: adapts
   id: doi:10.1080/00150517.1973.12430815
+  location: pp. 433–434
 related_formalizations: []
 status:
-  scope: 8 uncompiled compared statements, with 8 explicit holes in implementation proofs.
-  sorry_count: 8
+  scope: Extremal recurrences and attaining trees, the dyadic identity, quadratic escape and comparison
+    bounds, both exact floor identities and additive bounds under the published asymptotic scale hypotheses,
+    and the exact odd-modulus residue automaton.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6
-    framework: OpenAI Codex
-    tool_setup: Original sources, mathematical derivation, exact arithmetic, TeX rendering, and static
-      source inspection.
-  notes: The maintainer requested this project. Contribution and review details appear in docs/CREDITS.md.
 fidelity:
-  divergences: The comparison uses the extremal rank on all binary trees, the published periodic and
-    constant scales specified by their asymptotic characterizations, bounded coefficient paths and the
-    explicit residue-pair automaton.
+  divergences: The published minimum and maximum scales enter as named hypotheses. The additive estimate
+    uses the explicit coordinate-squaring bound in the manuscript. The paper proves the finite multinomial
+    identities and discusses their evaluation cost.
 review:
-  status: agent-reviewed
-  reviewers:
-  - OpenAI Codex coordinating agent
-  notes: Source inspection, mathematical review and executable checks are recorded in docs/REPORT.md.
+  status: source reviewed and kernel verified
+  notes: Lean, NanoDa and verified Con-Ron accept the aligned statements.
 alignment:
   namespace: CPExtremaChallenge
   statements:
-  - source: Theorem 1, quadratic escape limit and functional equation.
+  - source: Rosenberg, Theorem 6, and the attained minimum
+    lean: CPExtremaChallenge.low_recurrence
+    module: CPExtrema.Solution
+    status: proved
+  - source: Rosenberg, Theorem 9, and the attained maximum
+    lean: CPExtremaChallenge.high_recurrence
+    module: CPExtrema.Solution
+    status: proved
+  - source: Rosenberg, Proposition 11
+    lean: CPExtremaChallenge.max_low_power
+    module: CPExtrema.Solution
+    status: proved
+  - source: Theorem 1, telescoping quadratic escape limit and conjugacy
     lean: CPExtremaChallenge.escapeLimit
     module: CPExtrema.Solution
-    status: stated
-  - source: Theorem 1, all-index rounding gap on the two relevant ranges.
+    status: proved
+  - source: Theorem 1, shifted squaring comparison
+    lean: CPExtremaChallenge.coordinate_shift_le
+    module: CPExtrema.Solution
+    status: proved
+  - source: Theorem 1, strict rounding gap
     lean: CPExtremaChallenge.roundingGap
     module: CPExtrema.Solution
-    status: stated
-  - source: Theorem 1, exact floor of the periodic scale at every positive leaf count.
+    status: proved
+  - source: Theorem 1, explicit inverse-coordinate bound
+    lean: CPExtremaChallenge.coordinate_inverse_error
+    module: CPExtrema.Solution
+    status: proved
+  - source: Theorem 1, exact floor of the published periodic scale
     lean: CPExtremaChallenge.minimumFloor
     module: CPExtrema.Solution
-    status: stated
-  - source: Theorem 1, exact floor of the doubly exponential scale from two leaves.
+    status: proved
+  - source: Theorem 1, exact floor of the published maximum scale
     lean: CPExtremaChallenge.maximumFloor
     module: CPExtrema.Solution
-    status: stated
-  - source: Theorem 1, both additive asymptotic expansions with cubic error.
+    status: proved
+  - source: Theorem 1, additive expansions with cubic error bounds
     lean: CPExtremaChallenge.additiveCorrections
     module: CPExtrema.Solution
-    status: stated
-  - source: Theorem 2, finite coefficient sum for the minimum.
-    lean: CPExtremaChallenge.minimumSum
-    module: CPExtrema.Solution
-    status: stated
-  - source: Theorem 2, finite coefficient sum for the maximum.
-    lean: CPExtremaChallenge.maximumSum
-    module: CPExtrema.Solution
-    status: stated
-  - source: Theorem 2, bounded residue-pair automaton for odd moduli.
+    status: proved
+  - source: Theorem 2, bounded consecutive-minimum residues
     lean: CPExtremaChallenge.modularState
     module: CPExtrema.Solution
-    status: stated
+    status: proved
