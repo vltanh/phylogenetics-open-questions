@@ -23504,7 +23504,7 @@
     },
     {
      "relation": "partial_answer",
-     "scope": "The speedup covers the root-location stage for bounded-degree gene trees, including binary inputs. It leaves unbounded degrees and the runtime for outputting full maps outside its linear bound.",
+     "scope": "The linear root-location speedup applies to bounded-degree gene trees. For unbounded degree the published algorithm gives a cubic root-location bound. A full map for a selected pair can be recovered with the earlier $O(N\\log N)$ algorithm. The complexity of completely listing all distinct reconciliations is a separate output question raised in the Conclusions.",
      "publication": "published",
      "check": "independently_checked",
      "works": [
@@ -23513,7 +23513,7 @@
        "url": "https://doi.org/10.3390/a13090225",
        "authors": "Broňa Brejová and Rastislav Královič",
        "year": "2020",
-       "shows": "Brejová and Královič represent all feasible root pairs in two unrooted trees in $O(N)$ time when the gene-tree degree is bounded. The locus of feasible species roots is connected. Given a root pair, the earlier $O(N\\log N)$ algorithm recovers the full reconciliation map."
+       "shows": "Validations and interval correspondence give the full fixed-scale root-pair locus. Bounded gene degree gives linear running time. The general degree bound is cubic, and recovery of a full map for a selected root pair uses the earlier algorithm."
       }
      ],
      "stages": {
@@ -23522,11 +23522,21 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
+        "date": "2026-12-06",
+        "note": "Sections 1.2 and 2.6–2.8 give validated feasible root pairs and recover a selected map by the 2017 rooted-tree procedure. Section 2.1 states the bounded-degree assumptions for linear time and the cubic bound at high degree. The Conclusions distinguish outputting root locations from completely listing all distinct reconciliations.",
+        "evidence": ["https://doi.org/10.1186/s13015-017-0108-x", "https://doi.org/10.3390/a13090225", "https://www.mdpi.com/1999-4893/13/9/225"],
+        "independent": true,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
         "date": "2026-12-02",
         "note": "Compared the cited result with the source question. The speedup covers the root-location stage for bounded-degree gene trees, including binary inputs. It leaves unbounded degrees and the runtime for outputting full maps outside its linear bound.",
         "evidence": ["https://doi.org/10.1186/s13015-017-0108-x", "https://doi.org/10.3390/a13090225"],
         "independent": true,
-        "earlier": false
+        "earlier": true
        }
       ]
      }
@@ -23538,7 +23548,7 @@
    "text": "Solve isometric reconciliation of a rooted gene tree with an unrooted species tree.",
    "kind": "theoretical",
    "tag": "problem",
-   "state": "claimed",
+   "state": "solved",
    "at": "Conclusions, p. 15",
    "answer": "A draft on GitHub solves the rooted-gene and unrooted-species case by fixing the gene root in its linear constraints. It returns the feasible species-root locations and determines the map for each one.",
    "by": [
@@ -23600,6 +23610,42 @@
         "note": "Compared the cited result with the source question. Prescribing the gene root and fixing its scale gives all species root locations and the corresponding isometric maps, also for repeated gene labels or missing species.",
         "evidence": ["https://doi.org/10.1186/s13015-017-0108-x", "https://github.com/vltanh/phylogenetics-open-questions/blob/fc4e8af76abe3b67e4a03443dd6631fbfa584851/answers/packages/brejova2017.4-scaled-rooting/docs/paper.tex", "https://doi.org/10.3390/a13090225"],
         "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "resolution",
+     "scope": "The published root pairs are restricted to the supplied gene point, using a vertex location or its coordinate on a suppressed edge. With unsampled species, projection onto the sampled span identifies which original species root locations extend a retained pair. A feasible pair determines a full reconciliation map under the original fixed-length definition.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Isometric gene tree reconciliation revisited",
+       "url": "https://doi.org/10.1186/s13015-017-0108-x",
+       "authors": "Brejová et al.",
+       "year": "2017",
+       "shows": "Defines the ancestor-distance model, permits a stem above the species root, and asks for the case of a prescribed gene root."
+      },
+      {
+       "title": "A Linear-Time Algorithm for the Isometric Reconciliation of Unrooted Trees",
+       "url": "https://doi.org/10.3390/a13090225",
+       "authors": "Broňa Brejová and Rastislav Královič",
+       "year": "2020",
+       "shows": "The algorithm validates root pairs and gives the complete edgewise correspondence of root coordinates. A specified gene point can be matched to the species coordinate from each corresponding interval."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Forget the gene root while retaining its metric position. Section 2.6 validates preliminary pairs, and Section 2.7 gives corresponding intervals with the distance-preserving coordinate map. Restricting to the prescribed gene point returns precisely the desired fixed-scale slice. Degree-two suppression preserves its coordinate. For a species root outside the sampled span, the path from its projection to the root extends the available species stem, so the selected pair lifts to the original tree. Repeated gene leaves are represented by Section 2.8 zero-length copies. A unary gene root path, if present, is restored along the species ancestor ray.",
+        "evidence": ["https://doi.org/10.1186/s13015-017-0108-x", "https://doi.org/10.3390/a13090225", "https://www.mdpi.com/1999-4893/13/9/225"],
+        "independent": true,
         "earlier": false
        }
       ]
