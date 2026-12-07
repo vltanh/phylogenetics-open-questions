@@ -27,7 +27,7 @@ theorem negative_discriminant_curvature (q k : ℕ) (lam : ℝ) (hk : 2 ≤ k)
   sorry
 
 theorem negative_discriminant_contracts (q k : ℕ) (lam : ℝ) (hq : 2 ≤ q)
-    (hk : 2 ≤ k) (hlam : lam ∈ Ioo (0 : ℝ) 1)
+    (hk : 2 ≤ k) (hlam : lam ∈ Set.Ioo (0 : ℝ) 1)
     (hd : curvatureDiscriminant q k lam < 0) :
     entropyContracts q k lam := by
   sorry
