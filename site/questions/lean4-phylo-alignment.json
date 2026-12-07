@@ -29757,9 +29757,140 @@
    "text": "Computing all slicing sites first and calling MSA only once with them as fixed zero-length alignment constraints, which requires extending MSA and would carry over its quasi-natural gap costs and end-gap-free scoring to the divide-and-conquer procedure.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "Section 5 (Further improvements), p. 70",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "Implements the proposed predetermined zero-length slicing constraints on archived MSA 2.1 and computes the exact constrained optimum under the original quasi-natural score with end options. Adds literal free-terminal scoring as an optional convention. Positive-length residue fixed blocks and slicing are separate CLI modes, and the guarantee is relative to the prescribed sites.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Improving the divide-and-conquer approach to sum-of-pairs multiple sequence alignment",
+       "url": "https://doi.org/10.1016/s0893-9659(97)00013-x",
+       "authors": "Stoye, Perrey, Dress",
+       "year": "1997",
+       "shows": "Proposes feeding all predetermined slicing sites as zero-length constraints into one MSA call to retain quasi-natural gap scoring and endpoint treatment."
+      },
+      {
+       "title": "MSA 2.1 source distribution",
+       "url": "https://www.ncbi.nlm.nih.gov/research/staff/schaffer/msa/",
+       "authors": "John D. Kececioglu, Stephen F. Altschul, David J. Lipman, Robert Miner, Sandeep K. Gupta, and Alejandro A. Schäffer",
+       "year": "2005",
+       "shows": "The original fixed-block loop treats a zero length as empty, and the original terminal flags change the opening table while retaining one-column residue costs. The draft applies an adapter to this exact archive."
+      },
+      {
+       "title": "Gap costs for multiple sequence alignment",
+       "url": "https://doi.org/10.1016/S0022-5193(89)80196-1",
+       "authors": "Stephen F. Altschul",
+       "year": "1989",
+       "shows": "Introduces the gap-cost approximation based on successive columns of the full alignment."
+      },
+      {
+       "title": "An iterative method for faster sum-of-pairs multiple sequence alignment",
+       "url": "https://doi.org/10.1093/bioinformatics/16.9.808",
+       "authors": "Knut Reinert, Jens Stoye, and Torsten Will",
+       "year": "2000",
+       "shows": "Uses DCA to construct upper bounds for A* and enlarges the exact regions to unrestricted alignment. This differs from enforcing a prescribed chain as hard constraints in MSA."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/stoye1997.1-msa-required-slices",
+     "lean": [
+      {
+       "name": "SlicedMSA",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/stoye1997.1-msa-required-slices/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-07",
+          "note": "The Lean declarations state the alignment path and cut equivalence, active edges and projected faces, history-preserving score split and safe pruning, including a cross-cut counterexample. Integer limits, input parsing and C implementation are tested at package scope.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/53cca86ddd66f6fc1611e7958eae2e2354bcd55e/answers/packages/stoye1997.1-msa-required-slices/lean/SlicedMSA/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/53cca86ddd66f6fc1611e7958eae2e2354bcd55e/answers/packages/stoye1997.1-msa-required-slices/lean/SlicedMSA/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/53cca86ddd66f6fc1611e7958eae2e2354bcd55e/answers/packages/stoye1997.1-msa-required-slices/lean/palomar/SlicedMSA/comparator.json"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "failed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-07",
+          "note": "The frozen PR solution contains admitted proofs in its main module. An elaborating build does not verify those declarations.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/8b6fe823071e512bd884a226da3e8b152efb7bd7/answers/packages/stoye1997.1-msa-required-slices/lean/SlicedMSA/Main.lean"],
+          "independent": true,
+          "earlier": true
+         },
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-07",
+          "note": "The fresh standalone extraction built with the pinned dependencies and passed the axiom audit and Comparator with Lean, NanoDa and verified Con-Ron. The independently compiled C replay reproduced the archived result byte for byte.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/53cca86ddd66f6fc1611e7958eae2e2354bcd55e/answers/packages/stoye1997.1-msa-required-slices/palomar-source.zip.sha256", "https://github.com/vltanh/phylogenetics-open-questions/blob/53cca86ddd66f6fc1611e7958eae2e2354bcd55e/answers/packages/stoye1997.1-msa-required-slices/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/53cca86ddd66f6fc1611e7958eae2e2354bcd55e/answers/packages/stoye1997.1-msa-required-slices/lean/palomar/SlicedMSA/comparator.json"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-07",
+          "note": "The proofs reconstruct the visiting path, derive connected pair-face rows from ordered boxes, and use additive nonnegative increments for prefix pruning. The example detects an incorrect reset of the boundary mask.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/53cca86ddd66f6fc1611e7958eae2e2354bcd55e/answers/packages/stoye1997.1-msa-required-slices/lean/SlicedMSA/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/53cca86ddd66f6fc1611e7958eae2e2354bcd55e/answers/packages/stoye1997.1-msa-required-slices/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/53cca86ddd66f6fc1611e7958eae2e2354bcd55e/answers/packages/stoye1997.1-msa-required-slices/checks/results.json"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Reconstructed the cut-box equivalence, projected face intervals, and quasi-natural score argument. Checked actual C search, whole-input gap-end treatment, incumbent pruning, and CLI under the pinned NCBI archive.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/53cca86ddd66f6fc1611e7958eae2e2354bcd55e/answers/packages/stoye1997.1-msa-required-slices/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/53cca86ddd66f6fc1611e7958eae2e2354bcd55e/answers/packages/stoye1997.1-msa-required-slices/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/53cca86ddd66f6fc1611e7958eae2e2354bcd55e/answers/packages/stoye1997.1-msa-required-slices/checks/slices.inc", "https://github.com/vltanh/phylogenetics-open-questions/blob/53cca86ddd66f6fc1611e7958eae2e2354bcd55e/answers/packages/stoye1997.1-msa-required-slices/lean/SlicedMSA/Main.lean"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Stoye, Perrey and Dress request predetermined zero-length cuts in one MSA run. The archived optimizer with the added slicing input carries scoring history across each cut and attains the conditional score optimum.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/53cca86ddd66f6fc1611e7958eae2e2354bcd55e/answers/packages/stoye1997.1-msa-required-slices/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/53cca86ddd66f6fc1611e7958eae2e2354bcd55e/answers/packages/stoye1997.1-msa-required-slices/README.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/53cca86ddd66f6fc1611e7958eae2e2354bcd55e/answers/packages/stoye1997.1-msa-required-slices/checks/prepare_msa.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "The published methods incorporate positive-length segments. The question's zero-length prefix vectors in one quasi-natural MSA run require a different constraint and score treatment.",
