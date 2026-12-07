@@ -1,0 +1,10 @@
+import TreeDomination.Solution
+
+#print axioms TreeDomination.blackwell_hinge_monotone
+#print axioms TreeDomination.no_hit_moment_bound
+#print axioms TreeDomination.short_arm_garbling
+#print axioms TreeDomination.short_arm_path_witness
+#print axioms TreeDomination.hinge_crossing_formula
+#print axioms TreeDomination.equal_depth_posterior_kernel
+#print axioms TreeDomination.equal_depth_path_witness
+#print axioms TreeDomination.first_posterior_incomparable
