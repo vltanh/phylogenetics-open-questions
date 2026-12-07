@@ -21833,9 +21833,137 @@
    "text": "Replacing the Dirichlet process prior by more general mixture models that put a prior directly on the number of classes K (as in Green and Richardson 1998).",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "Discussion, Sensitivity to the Prior Distribution and to the Model's Assumptions, p. 1106",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "Supplies a direct occupied-count prior for a specified number of alignment sites and a separate finite-capacity prior with exact posterior updates under CAT. The original profile-specific normalization and conditional site likelihood are retained. The occupied law is finite-sample, and consistency across lengths requires the displayed Gibbs recursion. Native program integration, empirical mixing and sensitivity benchmarks remain open.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A Bayesian Mixture Model for Across-Site Heterogeneities in the Amino-Acid Replacement Process",
+       "url": "https://doi.org/10.1093/molbev/msh112",
+       "authors": "Lartillot, Philippe",
+       "year": "2004",
+       "shows": "Defines class-specific normalized CAT generators and the Dirichlet profile base. The DP count in Eq. (8) counts occupied classes, and the Discussion proposes a direct prior."
+      },
+      {
+       "title": "Modelling Heterogeneity With and Without the Dirichlet Process",
+       "url": "https://doi.org/10.1111/1467-9469.00242",
+       "authors": "Peter J. Green and Sylvia Richardson",
+       "year": "2001",
+       "shows": "The journal version of the cited 1998 report gives the finite Dirichlet-multinomial allocation with a total count prior and compares its no-empty-component conditioning with the DP."
+      },
+      {
+       "title": "Mixture Models With a Prior on the Number of Components",
+       "url": "https://doi.org/10.1080/01621459.2016.1255636",
+       "authors": "Jeffrey W. Miller and Matthew T. Harrison",
+       "year": "2018",
+       "shows": "Gives the random finite total-count model, occupied partition weights and conditional total count law."
+      },
+      {
+       "title": "Exchangeable Gibbs Partitions and Stirling Triangles",
+       "url": "https://arxiv.org/abs/math/0412494",
+       "authors": "Alexander Gnedin and Jim Pitman",
+       "year": "2006",
+       "shows": "Gives the consistency recursion and the weight-product conditional partition law at a fixed occupied count."
+      },
+      {
+       "title": "A Site- and Time-Heterogeneous Model of Amino Acid Replacement",
+       "url": "https://doi.org/10.1093/molbev/msn018",
+       "authors": "Samuel Blanquart and Nicolas Lartillot",
+       "year": "2008",
+       "shows": "Uses fixed total CAT dimensionality in the CAT–BP construction while retaining reversible jumps in the time-heterogeneous part."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/lartillot2004.2-direct-profile-count",
+     "lean": [
+      {
+       "name": "DirectProfileCount",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/lartillot2004.2-direct-profile-count/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The least-site labels model unlabelled partitions. The proved statements give the weighted count recursion, occupied-degree marginal, zero support above capacity and positive capacity diagonal and occupancy-one entries. The remaining statements verify the pointwise backward weight, product of completion weights, symmetric accepted flow and full-set pointwise lower bound. The global kernel, matrix inversion and CTMC pruning are established in the manuscript.",
+          "evidence": ["answers/packages/lartillot2004.2-direct-profile-count/LEAN.md", "answers/packages/lartillot2004.2-direct-profile-count/lean/DirectProfileCount/Defs.lean", "answers/packages/lartillot2004.2-direct-profile-count/lean/palomar/DirectProfileCount/Challenge.lean", "answers/packages/lartillot2004.2-direct-profile-count/lean/palomar/DirectProfileCount/formalization.yaml"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The extracted source archive with SHA-256 85e5516b01d6dba65687595c74424f125f6e7a24a17139e1a9194af14c3ac3ef passes the Palomar v0.4 schema, synthetic executable replays, pinned Lake build and target axiom audit. Comparator accepts the Solution through Lean, NanoDa and verified Con-Ron. The Solution uses only propext, Quot.sound and Classical.choice.",
+          "evidence": ["answers/packages/lartillot2004.2-direct-profile-count/palomar-source.zip.sha256", "answers/packages/lartillot2004.2-direct-profile-count/lean/lean-toolchain", "answers/packages/lartillot2004.2-direct-profile-count/lean/scripts/Audit.lean", "answers/packages/lartillot2004.2-direct-profile-count/lean/palomar/DirectProfileCount/formalization.yaml", "answers/packages/lartillot2004.2-direct-profile-count/lean/palomar/DirectProfileCount/comparator.json"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The finite equivalence splits each canonical extension according to whether the last site joins an occupied block or starts a singleton. Summing occupied block sizes gives the join coefficient, and a singleton contributes the rising weight at one. An explicit first-site witness gives positivity for each feasible occupied count. The acceptance proofs use product cancellation and the symmetric minimum of the old and new likelihoods.",
+          "evidence": ["answers/packages/lartillot2004.2-direct-profile-count/lean/DirectProfileCount/Recurrence.lean", "answers/packages/lartillot2004.2-direct-profile-count/lean/DirectProfileCount/Occupancy.lean", "answers/packages/lartillot2004.2-direct-profile-count/lean/DirectProfileCount/Update.lean", "answers/packages/lartillot2004.2-direct-profile-count/lean/scripts/Audit.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Deleting the final site divides the weighted partition sum into existing-block extensions and a singleton. Conditioning the integrated finite assignment on occupancy cancels the capacity coefficient. The finite cap gives a triangular stochastic matrix with positive diagonal and every capacity contributes positive occupancy-one mass. A completion path through the backward table has its conditional prior mass by telescoping. Retained outside profiles cancel their likelihood in the conditional MH update. Independent labelled predictive sums agree with the completion law in all tested addition orders, and reversible two-branch calculations confirm the synthetic pruning arithmetic.",
+        "evidence": ["https://doi.org/10.1093/molbev/msh112", "https://doi.org/10.1111/1467-9469.00242", "https://doi.org/10.1080/01621459.2016.1255636", "https://github.com/vltanh/phylogenetics-open-questions/pull/1129/commits/9774c9dc90ad5a5e5464e408daad4a2980be3e30", "answers/packages/lartillot2004.2-direct-profile-count/docs/paper.pdf", "answers/packages/lartillot2004.2-direct-profile-count/checks/verify.py", "answers/packages/lartillot2004.2-direct-profile-count/checks/independent.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "CAT Eq. (8) counts occupied classes. The manuscript specifies that marginal at a fixed alignment length and distinguishes the total-component prior and unused labels. It keeps the original source normalization for class-specific stationary profiles and prunes on a fixed supplied tree and site-rate configuration. The projective restriction condition links different alignment lengths. Native integration and empirical mixing comparisons remain open.",
+        "evidence": ["https://doi.org/10.1093/molbev/msh112", "https://doi.org/10.1111/1467-9469.00242", "https://doi.org/10.1080/01621459.2016.1255636", "https://arxiv.org/abs/math/0412494", "https://github.com/vltanh/phylogenetics-open-questions/pull/1129/commits/9774c9dc90ad5a5e5464e408daad4a2980be3e30", "answers/packages/lartillot2004.2-direct-profile-count/docs/paper.pdf", "answers/packages/lartillot2004.2-direct-profile-count/LEAN.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "This supplies the direct prior on all potential components cited in the CAT discussion and the fixed-count conditional allocation weights for completely occupied components. The occupied count in CAT Eq. (8) has a separate marginal. Choosing it directly and using the original CAT likelihood in an exact blocked update are additional constructions.",
