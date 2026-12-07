@@ -17730,7 +17730,39 @@
    "text": "Improve the initialization of the PSO–EA hybrid population by incorporating more biological background knowledge or by seeding it with other known partial alignments.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 8 (Discussion), p. 15"
+   "state": "partial",
+   "at": "Section 8 (Discussion), p. 15",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "Supplies a concrete initial profile HMM when a subset of sequences has a known alignment. The source describes further single-model fitting. A PSO–EA population policy and a guarantee for its initial or final score require additional arguments.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Hidden Markov Models in Computational Biology: Applications to Protein Modeling",
+       "url": "https://doi.org/10.1006/jmbi.1994.1104",
+       "authors": "Krogh et al.",
+       "year": "1994",
+       "shows": "Describes converting a known aligned subset into an initial model by frequencies and reports trial training on larger unaligned sets."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Rasmussen and Krink Section 8 propose starting particles from known partial alignments. Krogh et al. p. 1508 specify using position-wise transition and emission frequencies from an aligned subset. Their p. 1528 describes experiments starting from such a model and continuing on a larger unaligned set. The paper leaves the detailed comparison for future reporting. Its procedure is a published constituent seed construction.",
+        "evidence": ["https://doi.org/10.1016/S0303-2647(03)00131-X", "https://doi.org/10.1006/jmbi.1994.1104", "https://web.stanford.edu/class/sbio228/public/readings/Bioinformatics_II_Lecture7/Krogh_JMB_94_Hidden_Markov_Models.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "rasmussen2003.4",
@@ -27262,9 +27294,107 @@
    "text": "Characterize the inference functions for sequence alignment, i.e. the maps from pairs of sequences to alignments that correspond to vertices of the Newton polytope of the pair HMM.",
    "kind": "theoretical",
    "tag": "problem",
-   "state": "partial",
+   "state": "claimed",
    "at": "Sect. 4 Parametric Sequence Alignment, p. 16141",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "Characterizes a supplied full map for the independent parameters of Eq. (4), using exposed exponent-vector winners or a specified lexicographic path rule. The bounds are polynomial in the size of the explicitly supplied map. Stochastic constraints on the row sums of transition and emission weights are a separate parameter domain.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Bounded detour certificates for pair-HMM inference functions",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/pachter2004-parametric.1-detour-certificates",
+       "shows": "For the Eq. (4) free-parameter pair HMM on an alphabet of size $\\ell$, the exponent vectors chosen by a fixed-length alignment map sum to a vertex of the map's Newton polytope exactly when its local detours admit no positive integer combination whose transition and emission differences sum to zero. A failed map has a certificate of at most $\\ell^2+9$ distinct detours with bounded integer multiplicities. A two-distinct-summary dynamic program gives a separation oracle, and an explicit polynomial-size linear system recognizes a supplied map. A marked-detour criterion also characterizes lexicographic choices at tied parameters.",
+       "draft": true
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "lean": [
+      {
+       "name": "packages",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/pachter2004-parametric.1-detour-certificates",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Lean certifies the arc rank, projection and coordinate recovery given conserved totals, stateful detour splicing and certificate obstruction, strict finite separation and its application to realizability given the additive path decomposition, two-best translation, and the sufficient direction of the coordinate-potential criterion. The manuscript gives the path decomposition, bounded integer certificate existence, marked feasibility converse, the shortest-distance construction and runtime.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/2b95151873d9fcf1dbe41e4680cb62dbaec8a789/answers/packages/pachter2004-parametric.1-detour-certificates/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/2b95151873d9fcf1dbe41e4680cb62dbaec8a789/answers/packages/pachter2004-parametric.1-detour-certificates/lean/AlignmentDetours/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/2b95151873d9fcf1dbe41e4680cb62dbaec8a789/answers/packages/pachter2004-parametric.1-detour-certificates/lean/AlignmentDetours/Results.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/2b95151873d9fcf1dbe41e4680cb62dbaec8a789/answers/packages/pachter2004-parametric.1-detour-certificates/docs/FORMAL_SCOPE.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/2b95151873d9fcf1dbe41e4680cb62dbaec8a789/answers/packages/pachter2004-parametric.1-detour-certificates/lean/palomar/AlignmentDetours/formalization.yaml"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The extracted archive reproduced byte for byte, passed the metadata and Lean source contract and built with the pinned toolchain and dependencies. Each Solution theorem uses only standard axioms. Comparator accepted the archived exports in Lean, NanoDa and verified Con-Ron.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/2b95151873d9fcf1dbe41e4680cb62dbaec8a789/answers/packages/pachter2004-parametric.1-detour-certificates/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/2b95151873d9fcf1dbe41e4680cb62dbaec8a789/answers/packages/pachter2004-parametric.1-detour-certificates/lean/palomar/AlignmentDetours/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/2b95151873d9fcf1dbe41e4680cb62dbaec8a789/answers/packages/pachter2004-parametric.1-detour-certificates/lean/palomar/AlignmentDetours/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/2b95151873d9fcf1dbe41e4680cb62dbaec8a789/answers/packages/pachter2004-parametric.1-detour-certificates/submission/palomar-source.tar.gz.sha256"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The splice proof decomposes the count along concatenations and cancels matching joining arc labels. Finite convex separation uses a real linear functional expressed in the coordinate basis. A realizable chosen path gives positive cost on each nonzero detour. An additive decomposition gives the reverse implication. Cost and lexicographic ordering commute with translations, and the coordinate lift follows by induction on the walk.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/2b95151873d9fcf1dbe41e4680cb62dbaec8a789/answers/packages/pachter2004-parametric.1-detour-certificates/lean/AlignmentDetours/Splice.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/2b95151873d9fcf1dbe41e4680cb62dbaec8a789/answers/packages/pachter2004-parametric.1-detour-certificates/lean/AlignmentDetours/Separation.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/2b95151873d9fcf1dbe41e4680cb62dbaec8a789/answers/packages/pachter2004-parametric.1-detour-certificates/lean/AlignmentDetours/Results.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/2b95151873d9fcf1dbe41e4680cb62dbaec8a789/answers/packages/pachter2004-parametric.1-detour-certificates/lean/AlignmentDetours/Order.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/2b95151873d9fcf1dbe41e4680cb62dbaec8a789/answers/packages/pachter2004-parametric.1-detour-certificates/lean/AlignmentDetours/Potentials.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/2b95151873d9fcf1dbe41e4680cb62dbaec8a789/answers/packages/pachter2004-parametric.1-detour-certificates/lean/palomar/AlignmentDetours/Solution.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Conserved letter totals and the length relation recover omitted coordinates. Stateful splicing and decomposition at common vertices identify strict competitor inequalities with local detour inequalities. Minimal support and signed cofactors yield the bounded integer strict certificate. Farkas's lemma and a minimal conic representation retain a marked witness for the lexicographic alternative. The two-best step preserves order under translation. Reachable augmented path potentials are sufficient by telescoping and necessary by shortest-path distances. The frozen checks and an independent full-path enumeration and rational feasibility replay agree on synthetic examples, including empty alignments and tied summaries.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/2b95151873d9fcf1dbe41e4680cb62dbaec8a789/answers/packages/pachter2004-parametric.1-detour-certificates/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/b515c180fefd035caf749f712bfc6b4ea09c9094/answers/packages/pachter2004-parametric.1-detour-certificates/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/2b95151873d9fcf1dbe41e4680cb62dbaec8a789/answers/packages/pachter2004-parametric.1-detour-certificates/checks/oracle.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Section 4, p. 16141, poses the global problem for one common parameter vector. Equation (4) and Table 1 count an emission at each move and a transition at each adjacent pair of moves. The companion paper's Proposition 6 identifies the jointly exposed exponent-vector tuples with vertices of the map Newton polytope. The draft characterizes a supplied map under the independent parameter convention and gives the distinct boundary lexicographic criterion. Its complexity is in the explicitly represented map.",
+        "evidence": ["https://doi.org/10.1073/pnas.0406011101", "https://doi.org/10.1073/pnas.0406010101", "https://doi.org/10.1137/050632634", "https://www3.stat.sinica.edu.tw/statistica/oldpdf/A17n47.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/2b95151873d9fcf1dbe41e4680cb62dbaec8a789/answers/packages/pachter2004-parametric.1-detour-certificates/RESEARCH.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/2b95151873d9fcf1dbe41e4680cb62dbaec8a789/answers/packages/pachter2004-parametric.1-detour-certificates/docs/paper.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "The common normal-fan refinement identifies generic simultaneous winners geometrically, and the counting theorem restricts the number of inference functions for fixed parameter count. Paths with the same exponent vector require a representative convention. The membership test for a supplied full pair-HMM alignment map is a separate combinatorial result.",
