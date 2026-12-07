@@ -1,0 +1,6 @@
+import ComponentHistories.Solution
+
+#print axioms ComponentHistoriesChallenge.edge_path_forward
+#print axioms ComponentHistoriesChallenge.normalized_reticulation_split
+#print axioms ComponentHistoriesChallenge.glue_then_integrate
+#print axioms ComponentHistoriesChallenge.coefficient_of_history
