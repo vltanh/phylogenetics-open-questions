@@ -14196,6 +14196,18 @@
      ],
      "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/yamada2006.3-prime-mea-literature",
      "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The merge reward is the sum of fixed posterior match probabilities for cross-profile residue pairs in aligned columns. With zero gap-move score the dynamic program maximizes that expected count. The benchmark separates MEA initialization with piecewise refinement from the MEA-at-both-stages settings, and the inconsistent affine-hybrid description is excluded.",
+        "evidence": ["https://doi.org/10.1186/1471-2105-7-524", "https://www.jstage.jst.go.jp/article/ipsjtbio/1/0/1_0_2/_pdf/-char/en"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
       "fit": [
        {
         "outcome": "passed",
@@ -25663,7 +25675,79 @@
    "text": "Because CONTRAlign defines a conditional probability distribution over pairwise alignments, the ProbCons methodology offers a straightforward extension of CONTRAlign to multiple alignment.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 4 (Discussion), p. 172"
+   "state": "solved",
+   "at": "Section 4 (Discussion), p. 172",
+   "answer": "Published CONTRAlign releases implement the proposed extension. They compute pair-CRF match marginals, apply a probabilistic consistency transform, and use the transformed library in progressive multiple alignment. Version 2.01 implements the normalized ProbCons transform on the support of its sparse library.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "This implements the specific multiple-alignment construction proposed in CONTRAlign §4. It takes match probabilities from the CONTRAlign pair CRF and uses the ProbCons consistency and progressive alignment stages. The update gives a match-score library for decoding. The source proposal does not require a joint multiple-alignment posterior, all of ProbCons's optional steps, or an empirical advantage over other aligners.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "CONTRAlign: Discriminative Training for Protein Sequence Alignment",
+       "url": "https://doi.org/10.1007/11732990_15",
+       "authors": "Do, Gross, Batzoglou",
+       "year": "2006",
+       "shows": "Defines CONTRAlign's conditional pair-CRF model and proposes using the ProbCons methodology to extend it to multiple alignment."
+      },
+      {
+       "title": "ProbCons: Probabilistic Consistency-Based Multiple Sequence Alignment",
+       "url": "https://doi.org/10.1101/gr.2821705",
+       "authors": "Do et al.",
+       "year": "2005",
+       "shows": "Defines a match-posterior library, the probabilistic consistency update with identity self terms, and progressive profile alignment by summing transformed scores."
+      },
+      {
+       "title": "CONTRAlign 1.04 C++ source release",
+       "url": "https://contra.stanford.edu/contralign/contralign_v1_04.tar.gz",
+       "authors": "Chuong B. Do",
+       "shows": "Computes the pair-CRF match marginals, runs sequence-weighted sparse consistency, and feeds the resulting tables into progressive profile merges, followed by optional iterative refinement."
+      },
+      {
+       "title": "CONTRAlign 2.01 C++ source release",
+       "url": "https://contra.stanford.edu/contralign/contralign_v2_01.tar.gz",
+       "authors": "Chuong B. Do",
+       "shows": "Implements the uniform ProbCons update on sparse support, then builds a guide tree and runs a profile dynamic program with transformed residue-pair scores."
+      },
+      {
+       "title": "CONTRAlign 2.01 User Manual",
+       "url": "https://www.phylo.org/tools/obsolete/contralignManual.pdf",
+       "authors": "Chuong B. Do",
+       "year": "2008",
+       "shows": "Documents the protein build, multiple-alignment prediction, the standard progressive dynamic program, and the option controlling the number of probabilistic consistency iterations."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/contralign.2-published-consistency",
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The 2.01 archived source averages two direct contributions and the cross-sequence posterior matrix product on the retained support. An independent calculation reproduced the printed transformation within rounding tolerance. Changing consistency iterations changed the gap placement on an independent synthetic replay. The 1.04 executable returned multiple alignments in both consistency modes.",
+        "evidence": ["https://doi.org/10.1007/11732990_15", "https://doi.org/10.1101/gr.2821705", "https://contra.stanford.edu/contralign/contralign_v1_04.tar.gz", "https://contra.stanford.edu/contralign/contralign_v2_01.tar.gz"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "CONTRAlign Section 4 proposes a multiple alignment method driven by pair CRF marginals. The checksum-matched archived releases compute those marginals and transform them before progressive profile merging.",
+        "evidence": ["https://doi.org/10.1007/11732990_15", "https://doi.org/10.1101/gr.2821705", "https://contra.stanford.edu/contralign/contralign_v1_04.tar.gz", "https://contra.stanford.edu/contralign/contralign_v2_01.tar.gz"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "contralign.3",

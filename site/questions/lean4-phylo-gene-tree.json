@@ -30130,7 +30130,66 @@
    "text": "How can the set of best trees found during a phylogenetic analysis, which can run into the thousands for moderate datasets and possibly the millions for larger ones, be stored space-efficiently in a form to which consensus methods and other data mining techniques can be applied?",
    "kind": "theoretical",
    "tag": "problem",
-   "at": "Section 1.4.4 (Special challenges involved in large-scale phylogenetics), p. 1-28 (PDF p. 28)"
+   "state": "solved",
+   "at": "Section 1.4.4 (Special challenges involved in large-scale phylogenetics), p. 1-28 (PDF p. 28)",
+   "answer": "TASPI and TreeZip compress shared tree structure and support consensus directly from the archive. TreeZip also extracts subcollections and computes set operations; a later extension handles trees on differing taxon sets.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "For the collections of candidate trees in Linder and Warnow's Section 1.4.4, the published formats store repeated phylogenetic structure once and retain the information required for direct strict and majority consensus as defined in Section 1.3.6, p. 1-16. TRZ also supports duplicate removal, subcollection extraction and comparisons between archives. Compression savings depend on shared structure. The answer concerns the specified tree content and queries, with branch lengths at the chosen encoding precision and a separate clade-based convention for collections on differing taxon sets.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A Compressed Format for Collections of Phylogenetic Trees and Improved Consensus Performance",
+       "url": "https://doi.org/10.1007/11557067_29",
+       "authors": "Robert S. Boyer, Warren A. Hunt Jr., Serita M. Nelesen",
+       "year": "2005",
+       "shows": "Stores repeated subtrees once, then counts clade fringes with their multiplicities to construct strict and majority consensus. Benchmarks use the topology of tree-search output."
+      },
+      {
+       "title": "An efficient and extensible approach for compressing phylogenetic trees",
+       "url": "https://doi.org/10.1186/1471-2105-12-S10-S16",
+       "authors": "Suzanne J. Matthews and Tiffani L. Williams",
+       "year": "2011",
+       "shows": "Describes the TRZ split encoding and direct consensus, unique-tree extraction and set operations, including the precision used to store branch lengths."
+      },
+      {
+       "title": "Heterogeneous Compression of Large Collections of Evolutionary Trees",
+       "url": "https://doi.org/10.1109/TCBB.2014.2366756",
+       "authors": "Suzanne J. Matthews",
+       "year": "2015",
+       "shows": "Extends TRZ and the supported analyses to heterogeneous leaf sets and reports how heterogeneity affects compression and query time."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Shared subtree fringes recover frequencies of clades in TASPI. The TreeZip split-to-tree index with tree multiplicities gives exact split counts for strict and majority consensus without expanding the entire collection. Its branch-length encoding has fixed precision. For differing leaf sets the later representation indexes descendant clades and applies its stated heterogeneous consensus convention.",
+        "evidence": ["https://tandy.cs.illinois.edu/LinderWarnowCRC.pdf#page=28", "https://www.cs.utexas.edu/~tandy/hunt-wabi.pdf", "https://www.suzannejmatthews.com/docs/Matthews2011.pdf", "https://www.suzannejmatthews.com/docs/Matthews2015.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Linder and Warnow ask how to store good candidate trees and compute consensus and other summaries. TASPI and TreeZip give separate compressed representations with direct consensus operations. TreeZip also implements subcollection extraction and set operations.",
+        "evidence": ["https://tandy.cs.illinois.edu/LinderWarnowCRC.pdf#page=28", "https://www.cs.utexas.edu/~tandy/hunt-wabi.pdf", "https://www.suzannejmatthews.com/docs/Matthews2011.pdf", "https://www.suzannejmatthews.com/docs/Matthews2015.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "linder2005.18",
@@ -30158,14 +30217,144 @@
    "text": "What is the computational complexity of computing the transposition distance between two genomes, the minimum number of transpositions (each moving a segment to another location in the same chromosome) needed to transform one gene order into the other? In particular, is it NP-hard?",
    "kind": "theoretical",
    "tag": "problem",
-   "at": "Section 1.6 (Special topic: Genomic phylogeny reconstruction), p. 1-31 (PDF p. 31)"
+   "state": "solved",
+   "at": "Section 1.6 (Special topic: Genomic phylogeny reconstruction), p. 1-31 (PDF p. 31)",
+   "answer": "Bulteau, Fertin and Rusu prove that computing the transposition distance is NP-hard even for single linear chromosomes with distinct genes. The bounded-distance decision problem is NP-complete. A published distance-preserving reduction extends the classification to the circular model.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Linder and Warnow's Section 1.6 assumes one chromosome and one copy of each gene. Moving a segment without reversal swaps two adjacent nonempty blocks. Relabeling all genes by their ranks in the target order turns the problem into sorting a permutation; adding fixed endpoint markers gives Definition 1 of Bulteau, Fertin and Rusu. Their Theorem 21, p. 1179, gives NP-hardness for the bounded-distance decision problem. Moving one entry at a time gives polynomial-length certificates and NP-completeness. The all-positive hard instances preserve orientations. Hartman and Shamir's Theorem 1, p. 278, transfers the same decision bound to circular permutations under rotation.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Sorting by Transpositions Is Difficult",
+       "url": "https://doi.org/10.1137/110851390",
+       "authors": "Laurent Bulteau, Guillaume Fertin, Irena Rusu",
+       "year": "2012",
+       "shows": "Bulteau, Fertin and Rusu reduce SAT to sorting a permutation by the minimum number of adjacent block transpositions. Relabeling the target makes this the two-permutation distance problem. A sequence of transpositions is a polynomial-size certificate because one can always sort by moving one entry at a time."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Target-rank relabeling and fixed markers preserve legal transpositions. For matching gene signs there is a polynomial-length certificate by inserting one entry at a time, giving the decision classification. The distinguished marker in the circular reduction gives the same shortest distance. Correctly ordered run contraction in Whidden’s thesis gives an exact fixed-parameter method.",
+        "evidence": ["https://tandy.cs.illinois.edu/LinderWarnowCRC.pdf#page=31", "https://igm.univ-mlv.fr/~bulteau/pdf/BFR-sidma12.pdf#page=32", "https://acgt.cs.tau.ac.il/wp-content/uploads/2017/02/transpositions-IC06.pdf#page=4", "https://web.cs.dal.ca/~whidden/HThesis07.pdf#page=29"],
+        "independent": true,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Theorem 21 proves hardness for ordinary adjacent-block sorting. Each ordinary move lifts by moving intact paired markers after an existing marker. Projection deletes one marker per pair and sends a move to an ordinary transposition or the identity. Theorem 1 of Hartman and Shamir allows the circular case to be opened at the retained sentinel.",
+        "evidence": ["https://www.cs.unm.edu/~moret/dcaf.pdf#page=2", "https://igm.univ-mlv.fr/~bulteau/pdf/BFR-sidma12.pdf#page=32", "https://acgt.cs.tau.ac.il/wp-content/uploads/2017/02/transpositions-IC06.pdf#page=4"],
+        "independent": true,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Relabelling the endpoint permutation makes it the identity while preserving all moves. The sentinel linearizes a circular block transposition, and the doubled instance projects back to the original problem. Exact short-permutation replay agrees for the ordinary and lifted move rules.",
+        "evidence": ["https://cdn.aaai.org/ISMB/2000/ISMB00-011.pdf#page=2", "https://igm.univ-mlv.fr/~bulteau/pdf/BFR-sidma12.pdf#page=32", "https://acgt.cs.tau.ac.il/wp-content/uploads/2017/02/transpositions-IC06.pdf#page=4"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The source considers transposition distance on one chromosome with distinct gene labels. A cut and reinsert move preserving internal order exchanges adjacent blocks. Bulteau, Fertin and Rusu Theorem 21 gives hardness in that precise model. Hartman and Shamir Theorem 1 supplies the circular equivalence.",
+        "evidence": ["https://tandy.cs.illinois.edu/LinderWarnowCRC.pdf#page=31", "https://igm.univ-mlv.fr/~bulteau/pdf/BFR-sidma12.pdf#page=32", "https://acgt.cs.tau.ac.il/wp-content/uploads/2017/02/transpositions-IC06.pdf#page=4", "https://web.cs.dal.ca/~whidden/HThesis07.pdf#page=29"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "linder2005.22",
    "text": "Develop stochastic models of genome evolution that include the events changing gene content (insertions, deletions, duplications), and whole genome phylogeny methods for genomes with unequal gene content, instead of preprocessing datasets to remove duplicate genes, which cannot always be done rigorously and discards data.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 1.6, Research questions in whole genome phylogeny, p. 1-32 (PDF p. 32)"
+   "state": "solved",
+   "at": "Section 1.6, Research questions in whole genome phylogeny, p. 1-32 (PDF p. 32)",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Linder and Warnow §1.6 (p. 1-32) ask for a stochastic model incorporating insertions, deletions and duplications and a whole-genome phylogeny method accepting unequal contents without first retaining a single copy of every gene. MLWD develops both and explicitly encodes adjacencies from inputs with repeated markers. The original binary encoding collapses feature multiplicities. VLWD3 subsequently retains both gene and adjacency copy counts through a variable-length encoding. These reconstruction methods optimize a working character likelihood rather than exact likelihood on complete rearrangement histories; the original question asks for models and usable methods.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Maximum Likelihood Phylogenetic Reconstruction from High-Resolution Whole-Genome Data and a Tree of 68 Eukaryotes",
+       "url": "https://psb.stanford.edu/psb-online/proceedings/psb13/lin.pdf",
+       "authors": "Yu Lin, Fei Hu, Jijun Tang, and Bernard M. E. Moret",
+       "year": "2013",
+       "shows": "Section 3.1.2 gives a branchwise probability mixture over rearrangement, segmental duplication, two alternatives for insertion or creation of a novel marker, and single-marker deletion. Section 2 illustrates repeated marker labels in a genome represented by a multiset of adjacencies; the binary encoding then records which adjacencies and marker types occur. It estimates topology from those characters with RAxML. Section 3.3 evaluates inputs generated by the full event model and §3.5 reports a whole-genome reconstruction with unequal content."
+      },
+      {
+       "title": "MLGO: phylogeny reconstruction and ancestral inference from gene-order data",
+       "url": "https://doi.org/10.1186/s12859-014-0354-6",
+       "authors": "Fei Hu, Yu Lin, and Jijun Tang",
+       "year": "2014",
+       "shows": "Implements the MLWD-style topology workflow on signed gene orders using binary gene-content and adjacency characters and allows the model to include duplication, insertion, deletion and rearrangement. The ancestral reconstruction part is a separate calculation conditional on a given or inferred tree."
+      },
+      {
+       "title": "Phylogeny analysis from gene-order data with massive duplications",
+       "url": "https://doi.org/10.1186/s12864-017-4129-0",
+       "authors": "Lingxi Zhou, Yu Lin, Bing Feng, Jieyi Zhao, and Jijun Tang",
+       "year": "2017",
+       "shows": "For a feature with maximum copy count t, the encoding gives a genome with k copies a block with t−k zeros and k ones. Version 3 does this for both gene and adjacency features; VLWD3 uses those encodings to estimate a tree. The study compares it on simulations including genome duplication with rearrangements, insertions, and deletions."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Sections 2.1–2.3 encode adjacency presence and gene content as input characters for binary-model likelihood. Section 3.1.2 specifies the simulation mixture. The likelihood used in reconstruction is defined over the encoded characters. The 2017 method adds copy counts for genes and adjacent pairs.",
+        "evidence": ["https://tandy.cs.illinois.edu/LinderWarnowCRC.pdf#page=32", "https://psb.stanford.edu/psb-online/proceedings/psb13/lin.pdf", "https://doi.org/10.1186/s12864-017-4129-0"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Linder and Warnow ask for a model and a phylogeny method on unequal gene orders with duplicated markers. Lin and colleagues implement an encoded-character approach on repeated labels and evaluate it under a stochastic model combining the requested operations and rearrangements.",
+        "evidence": ["https://tandy.cs.illinois.edu/LinderWarnowCRC.pdf#page=32", "https://psb.stanford.edu/psb-online/proceedings/psb13/lin.pdf", "https://doi.org/10.1186/s12864-017-4129-0"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "linder2005.23",
@@ -36480,6 +36669,16 @@
         "by": "OpenAI Codex",
         "type": "ai",
         "date": "2026-12-06",
+        "note": "Target-rank relabeling and fixed markers preserve legal transpositions. For matching gene signs there is a polynomial-length certificate by inserting one entry at a time, giving the decision classification. The distinguished marker in the circular reduction gives the same shortest distance. Correctly ordered run contraction in Whidden’s thesis gives an exact fixed-parameter method.",
+        "evidence": ["https://tandy.cs.illinois.edu/LinderWarnowCRC.pdf#page=31", "https://igm.univ-mlv.fr/~bulteau/pdf/BFR-sidma12.pdf#page=32", "https://acgt.cs.tau.ac.il/wp-content/uploads/2017/02/transpositions-IC06.pdf#page=4", "https://web.cs.dal.ca/~whidden/HThesis07.pdf#page=29"],
+        "independent": true,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
         "note": "Theorem 21 proves hardness for ordinary adjacent-block sorting. Each ordinary move lifts by moving intact paired markers after an existing marker. Projection deletes one marker per pair and sends a move to an ordinary transposition or the identity. Theorem 1 of Hartman and Shamir allows the circular case to be opened at the retained sentinel.",
         "evidence": ["https://www.cs.unm.edu/~moret/dcaf.pdf#page=2", "https://igm.univ-mlv.fr/~bulteau/pdf/BFR-sidma12.pdf#page=32", "https://acgt.cs.tau.ac.il/wp-content/uploads/2017/02/transpositions-IC06.pdf#page=4"],
         "independent": true,
@@ -36567,6 +36766,16 @@
      ],
      "stages": {
       "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Target-rank relabeling and fixed markers preserve legal transpositions. For matching gene signs there is a polynomial-length certificate by inserting one entry at a time, giving the decision classification. The distinguished marker in the circular reduction gives the same shortest distance. Correctly ordered run contraction in Whidden’s thesis gives an exact fixed-parameter method.",
+        "evidence": ["https://tandy.cs.illinois.edu/LinderWarnowCRC.pdf#page=31", "https://igm.univ-mlv.fr/~bulteau/pdf/BFR-sidma12.pdf#page=32", "https://acgt.cs.tau.ac.il/wp-content/uploads/2017/02/transpositions-IC06.pdf#page=4", "https://web.cs.dal.ca/~whidden/HThesis07.pdf#page=29"],
+        "independent": true,
+        "earlier": false
+       },
        {
         "outcome": "passed",
         "by": "OpenAI Codex",

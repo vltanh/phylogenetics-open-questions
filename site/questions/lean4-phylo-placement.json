@@ -1828,7 +1828,59 @@
    "text": "Speed up the computation of query alignments to the reference alignment while maintaining high accuracy.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section VII, Conclusion, p. 1604"
+   "state": "solved",
+   "at": "Section VII, Conclusion, p. 1604",
+   "answer": "UPP2 accelerates profile selection for query alignment to a supplied backbone. Its 16S.B.ALL alignment benchmark reports comparable alignment error to exhaustive adjusted-score search at lower runtime.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The evidence covers query alignment and profile selection. UPP2 accepts a supplied backbone alignment and tree. Its 16S.B.ALL comparison measures alignment error and runtime under its own backbone and sampling setup. BSCAMPP uses a different filtered split and fragment construction and evaluates phylogenetic placement delta error.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "BSCAMPP: Batch-Scaled Phylogenetic Placement on Large Trees",
+       "url": "https://doi.org/10.1109/TCBBIO.2025.3562281",
+       "authors": "Wedell, Shen, Warnow",
+       "year": "2025",
+       "shows": "The placement experiments include the cost of using UPP to add fragmentary queries to the backbone; the conclusion calls for speeding up this alignment while maintaining accuracy. The placement tool takes a completed query alignment."
+      },
+      {
+       "title": "UPP2: Fast and Accurate Alignment of Datasets with Fragmentary Sequences",
+       "url": "https://doi.org/10.1093/bioinformatics/btad007",
+       "authors": "Park et al.",
+       "year": "2023",
+       "shows": "Both alignment configurations use a MAGUS backbone, a FastTree guide and adjusted bit scores. The comparison changes the profile search. Figures 5 and 6 report alignment error and alignment runtime on the CRW RNA datasets."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Algorithm inspection and execution with synthetic raw scores through the pinned search confirm root scoring, binary child evaluation, adjusted scores, stopping at an incumbent tied for first and selecting an improving child. An unvisited descendant can have a higher score. Figures 5 and 6 and Section 4.2 report alignment error and runtime for the published benchmark. The review did not rerun the full RNA benchmark.",
+        "evidence": ["https://pmc.ncbi.nlm.nih.gov/articles/PMC9846425/", "https://github.com/gillichu/sepp/blob/969bab8d1f9d70b00c2d9d64190a927ad1e358d6/sepp/hmm_concurrent.py#L1444", "https://github.com/vltanh/phylogenetics-open-questions/blob/7e270d18f5a82c71208b97bcaf356da840bed804/answers/literature--bscampp.4--upp2.json"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "BSCAMPP Sections IV and VII use UPP for fragmentary query alignment and request a faster accurate alignment step. The UPP2 paper and pinned interface address that step and allow a supplied reference alignment and tree. The published 16S.B.ALL experiment compares UPP2 with exhaustive adjusted-score UPP under comparable backbone settings. BSCAMPP deduplicates the common source dataset, uses a different backbone and fragment construction and measures placement delta error.",
+        "evidence": ["https://pmc.ncbi.nlm.nih.gov/articles/PMC9846425/", "https://github.com/gillichu/sepp/blob/969bab8d1f9d70b00c2d9d64190a927ad1e358d6/README.UPP2.md", "https://github.com/vltanh/phylogenetics-open-questions/pull/1497"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "bscampp.5",
