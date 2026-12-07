@@ -1,0 +1,101 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsthm,amsmath,amssymb,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\B}{\mathcal B}
+\title{Counting leaf-labelled minimum-Colless trees at every dyadic offset}
+\author{Research draft on Coronado et al., Remark 3}
+\date{}
+\begin{document}\maketitle
+\begin{abstract}
+Coronado et al.\ asked for the number of binary phylogenetic trees on a given label set that minimize the Colless index. A public manuscript of Korea Superintelligence Labs gives a root recurrence. A closed fixed-offset formula gives the plane and labelled counts. If $n=2^h+s$, the plane count is a rational polynomial in the slot count $2^h$ of exact degree $s$, for positive fixed $s$. A bivariate extension counts every Colless excess amongst minimum-Sackin trees. It yields exact limiting proportions and a finite-height error bound, whose order is attained already at offset four.
+\end{abstract}
+\section{The original question}
+For a rooted full binary tree, the Colless index $C$ sums the absolute differences between the daughter leaf counts over all internal nodes. The Sackin index sums leaf depths. Daughters are unordered in a phylogenetic tree, and the leaf names are the fixed set $[n]$. Write $c_n$ for the global minimum Colless value, $L_n$ for the number of these labelled minimizers and $A_n$ for the number of plane (ordered, unlabelled) minimizers.
+
+Coronado et al.\ ask for a recurrence for $L_n$ in Remark~3, p.~2022. Remark~6 gives labelled counts at dyadic boundaries and their neighbors \cite{C}. Their Proposition~4 counts unordered shapes, and Proposition~9 puts every Colless minimizer among the Sackin minimizers. Fischer characterizes the latter by their two neighboring leaf depths \cite{F}. Fix $x=2^h$ and $0\le s\le x$, and write $n=x+s$. Every plane minimum-Sackin tree is represented uniquely by marking $s$ slots of the complete ordered tree of height $h$ and growing one cherry at each marked leaf.
+
+A public, unrefereed manuscript by Korea Superintelligence Labs \cite[Thm.~3.3, Cor.~3.5]{K} gives the all-size recurrence of Remark~3. Let $Q(n)$ contain all $a\in[1,n-1]$ satisfying $c_a+c_{n-a}+|n-2a|=c_n$. Then
+\[
+ A_1=1,\qquad A_n=\sum_{a\in Q(n)} A_a A_{n-a},
+ \qquad 2^{n-1} L_n=n!A_n.                                      \tag{1}
+\]
+The recurrence decomposes at the root. The last identity counts labelled plane trees by labelling a shape or ordering the two distinguishable child label sets at each internal vertex. Equivalently $L_n$ is the sum of $\binom na L_aL_{n-a}$ over $a\in Q(n)$ with $a<n/2$, plus $\frac12\binom{n}{n/2}L_{n/2}^2$ for even $n$. The cited manuscript explicitly distinguishes the proved plane recurrence from the labelled transport in its Lean coverage. Section~7(2) asks for a closed formula for $A_n$. The companion manuscript for Fischer question~21 gives a polynomial in $h$ for \emph{unordered} shape counts \cite{U}. It gives the optimal marking criterion and reflection for unordered shapes.
+
+\section{A polynomial in the number of slots}
+For $j\ge0$, put $D(j)=\sum_{i=0}^{j-1}\operatorname{popcount}(i)$. If an internal skeleton node has $a,b$ marks in its daughter regions, put $G=\sum\min(a,b)$ over all such nodes. Every mark contributes to $a+b$ once per depth, so $C=hs-2G$. Graham's digit-sum inequality says $D(a)+D(b)+\min(a,b)\le D(a+b)$ \cite{G,U}. Induction gives $G\le D(s)$. Balanced splitting of the marks attains equality at every node, since $D(2m)=2D(m)+m$ and $D(2m+1)=D(m)+D(m+1)+m$. Each balanced allocation fits in the available slots. In view of Proposition~9 of \cite{C}, the global minimum is $hs-2D(s)$. The excess divided by two is the integer $d=D(s)-G$. Complementing every slot reverses the signed daughter differences, so it preserves the whole Colless spectrum of the minimum-Sackin trees, with the same minima on both sides. One may use $s=\min(n-x,2x-n)$ in the plane spectrum when $x\le n\le2x$, keeping the original $n$ in the labelled conversion.
+
+\begin{theorem}\label{poly}
+There is a unique sequence $P_s(X,z)\in\mathbb Q[z][X]$ starting with $P_0=1$, $P_1=X$ such that, for $s\ge2$, $P_s(1,z)=0$ and
+\[
+ P_s(2X,z)-2P_s(X,z)=\sum_{a=1}^{s-1}z^{D(s)-D(a)-D(s-a)-\min(a,s-a)}
+                               P_a(X,z)P_{s-a}(X,z).                   \tag{2}
+\]
+The $X$-degree is at most $s$. For $X=2^h$, $[z^d]P_s(2^h,z)$ counts plane trees on $2^h+s$ leaves minimizing Sackin with Colless value $c_{2^h+s}+2d$, for $0\le s\le 2^h$. If $s>2^h$, the polynomial evaluates to zero. In particular
+\[
+ L_{2^h+s}=\frac{(2^h+s)!}{2^{2^h+s-1}}P_s(2^h,0),\qquad
+ P_s(X,1)=\binom Xs .                                                  \tag{3}
+\]
+More generally the same factor transports every coefficient to labelled counts.
+\end{theorem}
+\begin{proof}
+A root with $a,b$ marks incurs new half-excess $D(s)-D(a)-D(b)-\min(a,b)$ in addition to its two child excesses. Either all marks are on one side, yielding $2P_s(X,z)$ for $s>0$, or $a,b$ are both positive, as in (2). For a one-slot skeleton only zero or one marks fit. This proves the functional recurrence on dyadic arguments, including impossible placements. Induct on $s$. All positive-index polynomials constructed so far vanish at $X=0$, hence the right side is $\sum_{r=2}^s b_r(z)X^r$. Inverting the dilation relation and setting the one-slot value to zero gives explicitly
+\[
+ P_s(X,z)=\sum_{r=2}^s b_r(z)\,\frac{X^r-X}{2^r-2}.                  \tag{4}
+\]
+The only kernel of $f(2X)-2f(X)$ among polynomials consists of multiples of $X$, so the boundary condition gives uniqueness. Evaluation now agrees with the combinatorial recurrence at every height. Summing over all $d$ counts all $s$-subsets of $X$ slots. Infinitely many dyadic arguments give the binomial identity as polynomials. Labelling uses (1) within each index class.
+\end{proof}
+There is also a finite expression with no recursively defined counts. For $s\ge1$ and $0\le i\le s$ let $W_i$ be the $2^i$ binary words of length $i$ and $G_i(S)$ the sum of the smaller daughter counts over their proper prefixes for a subset $S\subseteq W_i$. Then interpolation gives
+\[
+ P_s(X,z)=\sum_{i=0}^s
+   \prod_{\substack{0\le j\le s\\j\ne i}}\frac{X-2^j}{2^i-2^j}
+    \sum_{\substack{S\subseteq W_i\\ |S|=s}} z^{D(s)-G_i(S)}.        \tag{5}
+\]
+For $s=1$ this holds with $P_1=X$. The coefficient cost of this closed expression depends only on $s$. For computing the optimal count, (4) with $z=0$ is cheaper: for each total $t\le s$ and admissible positive $a+b=t$, ordinary convolution costs $O((a+1)(b+1))$ rational arithmetic operations. Summing gives $O(s^4)$ operations and $O(s^2)$ rational coefficient storage. A later query with a different $h$ uses $O(s)$ operations on exact rationals, given $X$. Constructing the factorial and writing the labelled integer incur their own bit costs.
+
+\section{The fraction of minimum-Sackin trees that minimize Colless}
+\begin{theorem}\label{prob}
+Fix $s\ge1$. Let $U_{h,s}$ be the distribution of half-excess on a uniform plane minimum-Sackin tree with $2^h+s$ leaves, for $2^h\ge s$. The distribution is identical for uniform leaf-labelled minimum-Sackin trees. There is a finite limiting law $\mu_s$ given by
+\[
+ \mu_s(d)=s!\,[z^d X^s] P_s(X,z),\qquad
+ d_{\rm TV}(U_{h,s},\mu_s)\le 1-\frac{(2^h)_s}{(2^h)^s}
+                       \le \frac{\binom s2}{2^h},                     \tag{6}
+\]
+where $(x)_s=x(x-1)\cdots(x-s+1)$. Its optimal mass $p_s=\mu_s(0)>0$ gives the exact $X$-degree $s$ of $P_s(X,0)$. It equals one precisely for $s\le3$. For $s=4$ the finite optimal mass is
+\[
+ \frac37+\frac{4}{7(2^h-3)} ,
+\]
+so the $2^{-h}$ order in (6) is sharp.
+\end{theorem}
+\begin{proof}
+Independently sample $s$ infinite fair binary strings. They become pairwise distinguishable at some finite depth almost surely. In their prefix trie sum the smaller child occupancies. Only genuine splits contribute, at most $s-1$ of them; continuing the prefixes once all are distinct leaves the sum unchanged. Its half-excess defines $\mu_s$. Conditional on distinct prefixes at depth $h$, their unordered set is a uniform $s$-subset of the slots, and its half-excess agrees exactly with that of the infinite strings. The unconditional law differs from the conditional one by at most the probability that a collision occurred. This gives the two bounds, the second by a union bound on pairs. Dividing the polynomial counts by $\binom{2^h}{s}$ and taking the limit yields the leading-coefficient formula.
+
+A balanced split pattern in a fixed finite prefix has positive probability and attains $G=D(s)$. Thus $p_s>0$. For $s\le3$ every binary branching pattern has $G=D(s)$. For each $s\ge4$ a comb pattern has $G=s-1<D(s)$, since $D(4)=4$ and subsequent positive summands are at least one. A finite set of distinct prefixes forces this pattern with positive probability. For $s=4$ only the positive split $2+2$ is admissible at zero excess. Equations (2)--(4) give $P_4(X,0)=X(X-1)(X-2)(3X-5)/168$. Division by $\binom X4$ gives the stated expression. Transport through the common labelling factor in (3) proves the corresponding labelled law.
+\end{proof}
+In particular $p_1=1$, and for $s>1$,
+\[
+ (2^s-2)p_s=\sum_{\substack{1\le a<s\\D(a)+D(s-a)+\min(a,s-a)=D(s)}}
+                     \binom sa p_a p_{s-a}.
+\]
+This is obtained by taking the top $X$-coefficient in (2) at $z=0$. It evaluates each limiting probability with no height parameter. For offsets tending to infinity, (6) still bounds the approximation error whenever $s^2/2^h$ is small. The asymptotics of $p_s$ as $s$ grows are a separate question.
+
+\section{Formalization}
+Lean proves existence and uniqueness of the polynomial family and the
+degree bound. Evaluation at dyadic slot counts agrees with a finite
+root-split recursion. The library also proves the exact offset-four
+recurrence value and the collision and finite mixture inequalities.
+The total-variation and finite-tree mass targets state their sampling
+and tree-to-slot identifications as premises. The manuscript supplies
+those identifications, the full labelling transport and the limit-law
+interpretation. The independent checks compare polynomial interpolation,
+trie scores, fixed-label counts and exact variation distances.
+
+\begin{thebibliography}{9}
+\bibitem{C} T. M. Coronado, M. Fischer, L. Herbst, F. Rossell\'o and K. Wicke, On the minimum value of the Colless index and the bifurcating trees that achieve it, \emph{J. Math. Biol.} 80 (2020), 1993--2054. \href{https://doi.org/10.1007/s00285-020-01488-9}{doi:10.1007/s00285-020-01488-9}.
+\bibitem{F} M. Fischer, Extremal values of the Sackin tree balance index, \emph{Ann. Comb.} (2021). \href{https://doi.org/10.1007/s00026-021-00539-2}{doi:10.1007/s00026-021-00539-2}.
+\bibitem{G} R. L. Graham, On primitive graphs and optimal vertex assignments, \emph{Ann. N.Y. Acad. Sci.} 175 (1970), 170--186. \href{https://doi.org/10.1111/j.1749-6632.1970.tb56468.x}{doi:10.1111/j.1749-6632.1970.tb56468.x}.
+\bibitem{K} Korea Superintelligence Labs, Counting the minimal-Colless trees: a recurrence for the number of leaf-labelled binary trees of minimum Colless index, and its first 40 values, \href{https://lean.up.railway.app/papers/colless-min-count-v1.pdf}{online manuscript v1}, Thm.~3.3, Cor.~3.5 and Sec.~7.
+\bibitem{U} Formal Phylogenetics Catalogue, Counting minimum-Colless tree shapes by dyadic offset, \href{https://github.com/vltanh/phylogenetics-open-questions/tree/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/drafts/fischer2023-balance.21-colless-minimizer-count}{Fischer question 21 manuscript}, Secs.~1--3.
+\end{thebibliography}
+\end{document}
