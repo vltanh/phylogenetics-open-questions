@@ -3756,14 +3756,180 @@
    "text": "Implement in RAxML the model features it lacks: protein sequence data, estimation of the proportion of invariable sites, and the Γ model of rate heterogeneity.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 462"
+   "state": "solved",
+   "at": "Discussion, p. 462",
+   "answer": "RAxML-VI-HPC supports protein data and discrete gamma rates. RAxML 7.0.3 documents Gamma+I for nucleotide and protein data, and RAxML 8.2.12 optimizes the gamma shape and invariant-site mass for both.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "RAxML implements amino-acid input and discrete gamma rate variation. Both nucleotide and protein Gamma+I options estimate an invariant-site mixture mass with the gamma shape.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "RAxML-III: a fast program for maximum likelihood-based inference of large phylogenetic trees",
+       "url": "https://doi.org/10.1093/bioinformatics/bti191",
+       "authors": "Stamatakis, Ludwig, Meier",
+       "year": "2005",
+       "shows": "Specifies all three unfinished RAxML features: handling protein sequences, estimating the proportion of invariable sites, and gamma-distributed rates among sites."
+      },
+      {
+       "title": "RAxML-VI-HPC: Maximum Likelihood-Based Phylogenetic Analyses with Thousands of Taxa and Mixed Models",
+       "url": "https://doi.org/10.1093/bioinformatics/btl446",
+       "authors": "Stamatakis",
+       "year": "2006",
+       "shows": "Reports comparisons with GTR and gamma rates. The v2.2.3 manual documents discrete gamma options for DNA and protein and identifies an estimated invariant-site fraction as unavailable in that version."
+      },
+      {
+       "title": "The RAxML 7.0.3 Manual and source archive",
+       "url": "https://trex.uqam.ca/documents/RAxML-Manual.7.0.3.pdf",
+       "authors": "Alexandros Stamatakis",
+       "shows": "Documents GTRGAMMAI and PROTGAMMAImatrixName. The source parser enables the invariant-site component for both and the optimizer estimates its mass."
+      },
+      {
+       "title": "RAxML Version 8: A Tool for Phylogenetic Analysis and Post-Analysis of Large Phylogenies",
+       "url": "https://doi.org/10.1093/bioinformatics/btu033",
+       "authors": "Stamatakis",
+       "year": "2014",
+       "shows": "Describes the extended data and substitution model support and points to the public implementation and manual."
+      },
+      {
+       "title": "The RAxML v8.2.X Manual",
+       "url": "https://gensoft.pasteur.fr/docs/RAxML/8.2.12/NewManual.pdf",
+       "authors": "Alexandros Stamatakis",
+       "year": "2016",
+       "shows": "GTRGAMMA and PROTGAMMA estimate the Gamma shape. GTRGAMMAI and PROTGAMMAI add an estimated invariant-site mixture proportion. WAG is a documented amino-acid matrix."
+      },
+      {
+       "title": "Standard RAxML v8.2.12 tagged source",
+       "url": "https://github.com/stamatak/standard-RAxML/tree/v8.2.12",
+       "authors": "Alexandros Stamatakis and RAxML contributors",
+       "year": "2018",
+       "shows": "The parser enables the invariant class for DNA and amino-acid data. The likelihood combines the invariant component with four discrete gamma rates, and the optimizer fits the gamma shape and invariant-site mass."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "The annotated v8.2.12 tag peels to the cited source commit. The DNA and protein parsers enable the invariant component. The likelihood combines a four-category gamma sum with the invariant term, and the GAMMA_I optimizer updates the gamma shape and invariant proportion separately during model fitting. A fresh build from the tag ran GTRGAMMAI and PROTGAMMAIWAG on fixed topologies with synthetic DNA and protein alignments and reported fitted values for both parameters.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/c01d03ad9a58b5352a6a0671e99a22e2d730a86f/answers/literature--raxml-iii.1--raxml-protein-gamma-invariant.json", "https://codeload.github.com/stamatak/standard-RAxML/tar.gz/refs/tags/v8.2.12", "https://github.com/stamatak/standard-RAxML/blob/a33ff40640b4a76abd5ea3a9e2f57b7dd8d854f6/axml.c#L4074-L4079", "https://github.com/stamatak/standard-RAxML/blob/a33ff40640b4a76abd5ea3a9e2f57b7dd8d854f6/axml.c#L4621-L4630", "https://github.com/stamatak/standard-RAxML/blob/a33ff40640b4a76abd5ea3a9e2f57b7dd8d854f6/optimizeModel.c#L3518-L3528", "https://github.com/stamatak/standard-RAxML/blob/a33ff40640b4a76abd5ea3a9e2f57b7dd8d854f6/evaluateGenericSpecial.c#L2650-L2689"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "The RAxML-III Discussion asks for protein input, gamma rate heterogeneity and invariant-site estimation. The VI-HPC paper and v2.2.3 manual document gamma support for nucleotide and protein data. The v7.0.3 manual and author source archive document or implement Gamma+I for both data types.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/c01d03ad9a58b5352a6a0671e99a22e2d730a86f/answers/literature--raxml-iii.1--raxml-protein-gamma-invariant.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/c01d03ad9a58b5352a6a0671e99a22e2d730a86f/relationships/raxml-iii.1--literature--raxml-iii.1--raxml-protein-gamma-invariant.json", "https://cme.h-its.org/exelixis/pubs/BIOINFORMATICS2005.pdf", "https://doi.org/10.1093/bioinformatics/btl446", "https://www.phylo.org/sub_sections/RAxML-Manual.2.2.3.pdf", "https://trex.uqam.ca/documents/RAxML-Manual.7.0.3.pdf", "https://cme.h-its.org/exelixis/php/r703-source.php"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "raxml-iii.2",
    "text": "Couple traditional maximum likelihood and Bayesian inference, for instance using fast ML trees as starting trees and reference points for MCMC runs that may reach apparent stationarity far from the optimum, to circumvent the intrinsic problems of either approach.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Results, Real data and fixed model, pp. 460–461; Discussion, p. 462"
+   "state": "solved",
+   "at": "Results, Real data and fixed model, pp. 460–461; Discussion, p. 462",
+   "answer": "RAxML-III compared maximum-likelihood and random starts for MrBayes under fixed HKY85. Later studies use likelihood-derived starting topologies in MrBayes and BEAST and compare posterior summaries with likelihood-based references.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "An attained maximum-likelihood search result supplies a starting topology and a likelihood or topology reference for posterior MCMC under the study's model. The reference comparisons measure particular traces, split frequencies and consensus trees. Claims about finite-run posterior mixing require further evidence.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "RAxML-III: a fast program for maximum likelihood-based inference of large phylogenetic trees",
+       "url": "https://doi.org/10.1093/bioinformatics/bti191",
+       "authors": "Stamatakis, Ludwig, Meier",
+       "year": "2005",
+       "shows": "Figures 4 and 5 compare MrBayes likelihood traces from RAxML-III and random starting trees on 101_SC and 500_ARB under HKY85 with a fixed transition/transversion ratio. Figure 4 shows an apparently stable random-start likelihood trace below the trace from the RAxML start. Figures 6 and 7 use a common random start to compare the two programs."
+      },
+      {
+       "title": "New Ichthyophis species from Indochina (Gymnophiona, Ichthyophiidae): 1. The unstriped forms with descriptions of three new species and the redescriptions of I. acuminatus Taylor, 1960, I. youngorum Taylor, 1960 and I. laosensis Taylor, 1969",
+       "url": "https://doi.org/10.1007/s13127-014-0190-6",
+       "authors": "Peter Geissler, Nikolay A. Poyarkov Jr., Lee Grismer, Truong Q. Nguyen, Hang T. An, Thy Neang, Alexander Kupfer, Thomas Ziegler, Wolfgang Böhme and Hendrik Müller",
+       "year": "2015",
+       "shows": "Uses the full-data Treefinder maximum-likelihood tree to start MrBayes 3.1. AWTY compares two independent four-chain runs. The results compare separately inferred ML and Bayesian topologies."
+      },
+      {
+       "title": "Museum archives revisited: Central Asiatic hawkmoths reveal exceptionally high late Pliocene species diversification (Lepidoptera, Sphingidae)",
+       "url": "https://doi.org/10.1111/zsc.12235",
+       "authors": "Anna K. Hundsdoerfer, Martin Päckert, Christian Kehlmaier, Patrick Strutzenberger and Ian J. Kitching",
+       "year": "2017",
+       "shows": "Uses an ML tree computed by RAxML as the starting tree for the BEAST 1.8.2 analysis. The study examines the BEAST log in Tracer and summarizes the sampled trees."
+      },
+      {
+       "title": "MrBayes 3.2: Efficient Bayesian Phylogenetic Inference and Model Choice Across a Large Model Space",
+       "url": "https://doi.org/10.1093/sysbio/sys029",
+       "authors": "Ronquist et al.",
+       "year": "2012",
+       "shows": "Describes split-frequency comparison across independent runs and recommends distinct random starts for that diagnostic."
+      },
+      {
+       "title": "Systematic Exploration of the High Likelihood Set of Phylogenetic Tree Topologies",
+       "url": "https://doi.org/10.1093/sysbio/syz047",
+       "authors": "Whidden et al.",
+       "year": "2020",
+       "shows": "Explores topology neighborhoods from likelihood-optimized trees. Figure 8 compares split frequencies with long MrBayes reference runs, and Table 2 compares majority-rule consensus trees. The agreement depends on the data and posterior concentration."
+      },
+      {
+       "title": "Efficiency of Markov Chain Monte Carlo Tree Proposals in Bayesian Phylogenetics",
+       "url": "https://doi.org/10.1080/10635150801886156",
+       "authors": "Lakner et al.",
+       "year": "2008",
+       "shows": "Compares posterior-drawn starts from reference runs with overdispersed random starts using split frequencies. Starting likelihood among the overdispersed trees was not predictive of convergence success in the tested runs."
+      },
+      {
+       "title": "Quantifying MCMC Exploration of Phylogenetic Tree Space",
+       "url": "https://doi.org/10.1093/sysbio/syv006",
+       "authors": "Whidden, Matsen",
+       "year": "2015",
+       "shows": "The first crossing of an average standard deviation of split frequencies threshold can precede exploration of an alternative topological peak in the empirical experiments."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "An attained likelihood is a score reference. Posterior topology mass integrates likelihood against conditional parameter priors. A fixed posterior-invariant kernel retains its invariant law under a new starting state. A tagged MrBayes 3.2.7a build completed short synthetic runs initialized with a topology inferred by tagged RAxML 8.2.12. Removing the terminal root-length suffix made the Newick acceptable to MrBayes, and both generation-zero samples matched the unrooted RAxML splits. The benchmark likelihood and posterior diagnostics come from the published comparisons.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/c01d03ad9a58b5352a6a0671e99a22e2d730a86f/answers/literature--raxml-iii.2--ml-starts.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/c01d03ad9a58b5352a6a0671e99a22e2d730a86f/answers/packages/raxml-iii.2-ml-starts/README.md", "https://cme.h-its.org/exelixis/pubs/BIOINFORMATICS2005.pdf", "https://github.com/NBISweden/MrBayes/tree/0176ac2d0bfed53a5bc0aaf3f5a3def71f23575f", "https://raw.githubusercontent.com/NBISweden/MrBayes/0176ac2d0bfed53a5bc0aaf3f5a3def71f23575f/doc/manual/Manual_MrBayes_v3.2.pdf", "https://pmc.ncbi.nlm.nih.gov/articles/PMC7682726/", "https://pmc.ncbi.nlm.nih.gov/articles/PMC4395846/"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "RAxML-III Figures 4 and 5 use fixed-HKY85 ML and random starts for MrBayes. The author's downloaded benchmark archive contains the 101_SC and 500_ARB alignments and both fixed-HKY85 reference trees. Geissler et al. use a Treefinder topology to initialize MrBayes, and Hundsdoerfer et al. use RAxML to initialize BEAST. Whidden et al. compare likelihood-based split and consensus summaries with long reference runs.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/c01d03ad9a58b5352a6a0671e99a22e2d730a86f/answers/literature--raxml-iii.2--ml-starts.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/c01d03ad9a58b5352a6a0671e99a22e2d730a86f/relationships/raxml-iii.2--literature--raxml-iii.2--ml-starts.json", "https://cme.h-its.org/exelixis/pubs/BIOINFORMATICS2005.pdf", "https://cme.h-its.org/exelixis/resource/download/oldPage/BENCHMARK.TGZ", "https://www.gfbs-home.de/fileadmin/user_upload/ode2mods/ode/ode15/ode15_0143/article.pdf#page=5", "https://nhm.openrepository.com/bitstream/10141/622761/3/Hundsdoerfer%20et%20al%20Central%20Asiatic%20hawkmoths%20manuscript_v25.pdf#page=15", "https://pmc.ncbi.nlm.nih.gov/articles/PMC7682726/"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-gene-tree/chor2006": [
