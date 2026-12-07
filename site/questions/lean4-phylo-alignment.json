@@ -24841,7 +24841,131 @@
    "text": "The incremental approach could be combined with a divide-and-conquer technique to align large protein sequences simultaneously in reasonably fast time.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 9 (Conclusions), p. 684"
+   "state": "claimed",
+   "at": "Section 9 (Conclusions), p. 684",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Constructs an exact divide-and-conquer implementation of the incremental Carrillo–Lipman algorithm for the source's quasi-affine gap costs. Certified all-row cuts are computed from a feasible incumbent, with full exact search as the fallback. Bounded residual blocks reduce the high-dimensional search for long inputs. General protein runtime, identification of additional anchors, and models with free terminal gaps remain open.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Optimal Sum-of-Pairs Multiple Sequence Alignment Using Incremental Carrillo and Lipman Bounds",
+       "url": "https://doi.org/10.1089/cmb.2006.13.668",
+       "authors": "Konagurthu, Stuckey",
+       "year": "2006",
+       "shows": "Develops the incremental Carrillo–Lipman method, describes quasi-affine projection, and proposes combining that method with divide-and-conquer."
+      },
+      {
+       "title": "Multiple Sequence Alignment with the Divide-and-Conquer Method",
+       "url": "https://doi.org/10.1016/S0378-1119(98)00097-3",
+       "authors": "Stoye",
+       "year": "1998",
+       "shows": "Gives the secondary split criterion and the use of MSA for small slices."
+      },
+      {
+       "title": "An iterative method for faster sum-of-pairs multiple sequence alignment",
+       "url": "https://doi.org/10.1093/bioinformatics/16.9.808",
+       "authors": "Knut Reinert, Jens Stoye, Torsten Will",
+       "year": "2000",
+       "shows": "Uses DCA alignments as upper bounds for exact A* on successively larger quasi-natural subproblems. Removing cuts and disabling heuristic face bounds permits unrestricted exact search."
+      },
+      {
+       "title": "A simple min-cut algorithm",
+       "url": "https://doi.org/10.1145/263867.263872",
+       "authors": "Mechthild Stoer, Frank Wagner",
+       "year": "1997",
+       "shows": "Provides the dense global cut solver used as a cheap first test."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/konagurthu2006.5-certified-anchor-cuts",
+     "lean": [
+      {
+       "name": "AnchorCuts",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/konagurthu2006.5-certified-anchor-cuts/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The Lean targets capture local and entire projected reset deletion, the conditioned pair sum and cut comparison, strict forcing, the partition block recurrence, the distinct partner minimum, the numeric witness and block score identities. The manuscript supplies the state-graph pair tables, subset traversal and costs, and integration with the exact incremental solver. The package uses synthetic inputs and the native terminal-gap convention.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/cddaf5eb16cd5a659a9bb00604ee7057f40284c2/answers/packages/konagurthu2006.5-certified-anchor-cuts/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/cddaf5eb16cd5a659a9bb00604ee7057f40284c2/answers/packages/konagurthu2006.5-certified-anchor-cuts/lean/AnchorCuts/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/cddaf5eb16cd5a659a9bb00604ee7057f40284c2/answers/packages/konagurthu2006.5-certified-anchor-cuts/lean/palomar/AnchorCuts/formalization.yaml"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The extracted standalone archive rebuilt byte for byte and passed Palomar metadata and module checks, the pinned Lake build, the solution axiom audit and exact synthetic replay. Comparator accepted the archived solution in Lean, NanoDa and verified Con-Ron.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/cddaf5eb16cd5a659a9bb00604ee7057f40284c2/answers/packages/konagurthu2006.5-certified-anchor-cuts/lean/AnchorCuts/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/cddaf5eb16cd5a659a9bb00604ee7057f40284c2/answers/packages/konagurthu2006.5-certified-anchor-cuts/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/cddaf5eb16cd5a659a9bb00604ee7057f40284c2/answers/packages/konagurthu2006.5-certified-anchor-cuts/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/cddaf5eb16cd5a659a9bb00604ee7057f40284c2/answers/packages/konagurthu2006.5-certified-anchor-cuts/lean/palomar/AnchorCuts/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/cddaf5eb16cd5a659a9bb00604ee7057f40284c2/answers/packages/konagurthu2006.5-certified-anchor-cuts/submission/SHA256SUMS"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Induction on the projected columns applies the one-reset inequality to each deleted entry. A chosen partition class gives a binary cut whose cost is pointwise no greater than the conditioned loss. Membership in the first block and its complement accounts for each pair in the recurrence. List induction uses the full column to match the initial state for every ensuing pair gap charge. The strict witness is checked by finite kernel reduction.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/cddaf5eb16cd5a659a9bb00604ee7057f40284c2/answers/packages/konagurthu2006.5-certified-anchor-cuts/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/cddaf5eb16cd5a659a9bb00604ee7057f40284c2/answers/packages/konagurthu2006.5-certified-anchor-cuts/lean/AnchorCuts/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/cddaf5eb16cd5a659a9bb00604ee7057f40284c2/answers/packages/konagurthu2006.5-certified-anchor-cuts/lean/AnchorCuts/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/cddaf5eb16cd5a659a9bb00604ee7057f40284c2/answers/packages/konagurthu2006.5-certified-anchor-cuts/lean/palomar/AnchorCuts/Solution.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Nonnegative openings make deletion of pairwise empty projected columns optimistic. An omitted all-row column determines a nontrivial partition whose pairs impose exact require-or-avoid lower bounds. The subset recurrence counts cross-block avoidance once. A complete anchor initializes all subsequent gap directions and gives independent block costs. Exact replay checked the strict witness, equality with slack, a cheap-cut early exit, projected resets and exhaustive small paths. The incremental core matches its pinned source byte for byte.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/cddaf5eb16cd5a659a9bb00604ee7057f40284c2/answers/packages/konagurthu2006.5-certified-anchor-cuts/docs/paper.pdf", "https://doi.org/10.1145/263867.263872", "https://github.com/vltanh/phylogenetics-open-questions/blob/54075fd324c7af0c4ba3a2518b56ac7679586b38/answers/packages/konagurthu2006.5-certified-anchor-cuts/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/cddaf5eb16cd5a659a9bb00604ee7057f40284c2/answers/packages/konagurthu2006.5-certified-anchor-cuts/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/32e2acd1a22ce31fb4627c7d8c9fa13d627dc3b8/answers/packages/konagurthu2006.2-quasi-affine-shadows/checks/solver.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Konagurthu and Stuckey propose combining incremental Carrillo–Lipman search, quasi-affine gaps and divide-and-conquer in Sections 8 and 9. Stoye uses cut costs and exact slice alignment. OMA uses DCA to bound exact A* on larger subproblems and permits an unrestricted A* solve once cuts and heuristic face bounds are disabled. The proposed strict certificate allows some cuts to be kept under the original objective. Runtime evidence is confined to synthetic search-volume measurements.",
+        "evidence": ["https://doi.org/10.1089/cmb.2006.13.668", "https://doi.org/10.1016/S0378-1119(98)00097-3", "https://doi.org/10.1093/bioinformatics/16.9.808", "https://github.com/vltanh/phylogenetics-open-questions/blob/cddaf5eb16cd5a659a9bb00604ee7057f40284c2/answers/packages/konagurthu2006.5-certified-anchor-cuts/SOURCE_AUDIT.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/cddaf5eb16cd5a659a9bb00604ee7057f40284c2/answers/packages/konagurthu2006.5-certified-anchor-cuts/docs/paper.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-alignment/dewey2006": [

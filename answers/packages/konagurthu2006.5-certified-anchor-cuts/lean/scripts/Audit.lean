@@ -1,0 +1,14 @@
+module
+
+import AnchorCuts.Solution
+
+#print axioms AnchorCutsChallenge.eraseProjectedReset
+#print axioms AnchorCutsChallenge.eraseAllProjectedResets
+#print axioms AnchorCutsChallenge.conditionedPairSum
+#print axioms AnchorCutsChallenge.cutLowerBoundsPartition
+#print axioms AnchorCutsChallenge.strictAnchorForcing
+#print axioms AnchorCutsChallenge.partitionBlockRecurrence
+#print axioms AnchorCutsChallenge.differentPartnerMinimum
+#print axioms AnchorCutsChallenge.allRowAnchorScoreSplit
+#print axioms AnchorCutsChallenge.independentBlockOptima
+#print axioms AnchorCutsChallenge.singletonStrictWitness
