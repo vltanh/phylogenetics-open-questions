@@ -1,0 +1,205 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Library consistency in progressive partial-order graph alignment}
+\author{The-Anh Vu-Le}
+\date{Research draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We combine T-Coffee's extended pair library and CLUSTAL W's
+sequence weighting and position-dependent gaps with progressive
+partial-order graph merging. Sparse library contributions can be
+assigned once to the guide node where their two sequences first meet.
+For an individual graph merge the two predecessor choices separate,
+avoiding a product of the two edge counts. Merging along the chosen
+paths preserves acyclicity and the input sequence threads.
+\end{abstract}
+
+\section{Source and inputs}
+Grasso and Lee \cite[Discussion, p.~1555]{poa} ask to use the
+initial pairwise alignments themselves at intermediate POA stages.
+In their Methods, p.~1548, Eq.~(1) aligns any directed path in
+one child graph with any directed path in the other.
+T-Coffee \cite[Figs.~1--2 and pp.~208--210]{coffee} reweights
+each residue pair via two-link paths through a third sequence and
+uses the average library score to align two prealigned columns.
+CLUSTAL W \cite{clustal} uses sequence weights, position-specific
+gap costs and substitution scores that depend on alignment stage.
+Our construction keeps these inputs at graph-merge boundaries.
+SeqAn's segment alignment applies a triplet extension to the
+segment match graph and aligns strings of vertex sets progressively
+by a heaviest common subsequence~\cite[\S\S2.1,3.1]{seqan}.
+M-Coffee combines alignment evidence, including output from POA,
+as input to T-Coffee~\cite{mcoffee}.
+
+Let each input residue have a unique identifier \((i,j)\),
+where \(i\) is the input sequence and \(j\) its position.
+The primary library \(w(a,b)\) is a nonnegative symmetric weight
+on residue pairs from different sequences, zero for missing pairs.
+Combine evidence for identical endpoint pairs before extension,
+as in the original T-Coffee construction. The once-extended library is
+\[
+ C(a,b)=w(a,b)+\sum_z\min\{w(a,z),w(z,b)\}.
+\]
+For two different sequences, nonzero terms automatically have
+\(z\) in a third sequence. The formula uses the primary library
+throughout the extension. It is independent of the guide and
+does not iterate extension through its own output.
+
+Fix a rooted binary guide tree. At each node a finite directed
+acyclic graph represents a partial alignment, initially a path
+for one sequence. Each vertex \(u\) representing an alignment
+column carries a nonempty set \(O(u)\) of original residue
+identifiers. The vertices collectively partition the residues
+of that subtree. Each input sequence is a marked directed
+thread, and contributes at most one residue to any column.
+We retain those threads after any merge. Let \(\alpha_i>0\)
+be the chosen sequence weight. Define
+\(\nu(u)=\sum_{a\in O(u)}\alpha_{\mathrm{seq}(a)}\).
+For a vertex \(u\) in one child and \(v\) in the other, use
+\[
+ S(u,v)=\frac{1}{\nu(u)\nu(v)}
+ \sum_{a\in O(u)}\sum_{b\in O(v)}
+ \alpha_{\mathrm{seq}(a)}\alpha_{\mathrm{seq}(b)} C(a,b).
+\]
+Equal weights yield the ordinary column average, with the
+column supports now on a graph. A fixed additional substitution
+score per vertex pair may be included for the particular guide node.
+
+\section{Assign library contributions once}
+\begin{theorem}\label{thm:library}
+The direct library entries and the centered two-link contributions
+can be assigned to guide-tree nodes so that one pass over the entries
+for a merge computes exactly its full consistency numerator.
+Every cross-sequence contribution is assigned once.
+\end{theorem}
+\begin{proof}
+A pair \(a,b\) first has its two sequences in opposite children
+at their least common ancestor in the guide. At that merge only,
+look up the current vertices containing \(a,b\) and add its
+weighted contribution to their numerator. Send both \(w(a,b)\)
+and each nonzero term with center \(z\) to the same bucket for
+those endpoints. No other merge can need that cross-child pair.
+Summing contributions for that merge then gives the numerator
+for each vertex pair. In particular, the witness \(z\) need
+not lie in either child or even in the current guide subtree.
+\end{proof}
+
+With \(M\) nonzero weighted primary pairs and \(d_z\) neighbors of
+a residue \(z\), there are at most \(M+\sum_z\binom{d_z}{2}\)
+positive direct and two-link contributions before aggregation.
+Thus the preprocessing uses that many adjacency visits and
+least-common-ancestor lookups. It can use an ordinary sparse
+map to aggregate residues first, or retain the contributions in
+the buckets. Numerators for an individual merge are computed
+from the assigned bucket and then normalized on lookup. If the
+all-pairs library is dense, neither this scheme nor the original
+extension guarantees a small representation.
+
+\section{An exact graph merge}
+Write \(G,H\) for the two child graphs in topological order.
+An alignment follows a path in each graph, with moves consuming
+a vertex in \(G\), in \(H\), or in both. Synthetic starts and
+ends encode admissible boundaries. Let \(D_t(u,v)\) be the best
+score after consuming the two prefixes through \((u,v)\) in
+state \(t\). The fixed set of \(r\) states can encode affine gaps
+or a finite counter up to the point where a gap penalty stays
+constant, as in the truncated-cost schedule described on
+p.~1549 of \cite{poa}. A state determines which graph or graphs
+are advanced. Transition penalties between states may depend
+on the destination pair, allowing position-dependent gap scores.
+Optional scores on individual edges of \(G\) and \(H\) have
+values \(g(p,u)\) and \(h(q,v)\). All scores are fixed before
+computing the merge.
+
+\begin{theorem}\label{thm:merge}
+For fixed child graphs and these score tables, a pair of paths
+and an alignment of them with maximum score can be found in
+\[
+ O\!\left(r(|E_G||V_H|+|V_G||E_H|)
+       +r^2|V_G||V_H|\right)
+\]
+arithmetic and comparison operations after setting up the
+match scores. Identifying the selected matched vertex pairs
+gives a directed acyclic graph with the original marked
+threads embedded, and with the matched columns coalesced.
+\end{theorem}
+
+\begin{proof}
+For each row \(u\) and previous state \(t\), compute
+\[
+ U_t(u,q)=\max_{p\to u}\{D_t(p,q)+g(p,u)\}
+\]
+across all \(q\). The entries use earlier rows. This supplies
+all predecessor choices advancing only in \(G\). For a move
+advancing both graphs the exact predecessor maximum is
+\[
+ \max_{q\to v}\{U_t(u,q)+h(q,v)\},
+\]
+since the two edge scores separate. For advancing only in \(H\)
+use \(\max_{q\to v}\{D_t(u,q)+h(q,v)\}\) in the current row.
+Process \(v\) in topological order to ensure those earlier
+columns have been filled. Now add the destination-state score
+and take the maximum over previous states. If the move matches
+two real vertices, add \(S(u,v)\) once. Boundary initialization,
+termination, and traceback are the usual maximum-path operations
+on acyclic states. Each individual edge scan contributes
+\(O(r(|E_G||V_H|+|V_G||E_H|))\), and summing over state
+transitions gives the other term. Store maximizers at each
+stage for traceback.
+
+The identifications match distinct vertices of the chosen paths
+in the same order. Any directed path between two matched vertices
+in one child respects this order. The chosen child path already
+has a directed path forward between them, so a reverse path
+would be a cycle in that child. A cycle in the quotient would
+have to stay inside one child or pass between children at
+identified matched vertices. The first case is impossible.
+In the second case, each nontrivial segment from one identified
+vertex to another goes strictly forward in the shared order.
+A segment returning to the same matched vertex would itself
+be a child cycle. No cycle can therefore close. Distinct
+vertices of a given child are never identified with one
+another, so each original directed thread remains a directed
+thread. A joined column retains the union of the two support sets.
+\end{proof}
+
+The progressive procedure applies each exact merge to the child
+graphs selected by the guide tree. Finite gap counters give exact
+scores for a fixed truncation and decay schedule. The optimization
+is over the paths and move sequences for the given child graphs.
+
+\section*{Credits}
+Catherine Grasso and Christopher Lee proposed the integration.
+C\'edric Notredame, Desmond G. Higgins and Jaap Heringa
+developed T-Coffee. Julie D. Thompson, Higgins and Toby J. Gibson
+developed CLUSTAL W. The-Anh Vu-Le directed the investigation.
+
+\begin{thebibliography}{9}
+\bibitem{poa} C. Grasso and C. Lee.
+Combining partial order alignment and progressive multiple sequence
+alignment increases alignment speed and scalability to very large
+alignment problems. \emph{Bioinformatics} 20:1546--1556, 2004.
+\href{https://doi.org/10.1093/bioinformatics/bth126}{DOI}.
+\bibitem{coffee} C. Notredame, D. G. Higgins and J. Heringa.
+T-Coffee: a novel method for fast and accurate multiple sequence alignment.
+\emph{J. Mol. Biol.} 302:205--217, 2000.
+\href{https://doi.org/10.1006/jmbi.2000.4042}{DOI}.
+\bibitem{clustal} J. D. Thompson, D. G. Higgins and T. J. Gibson.
+CLUSTAL W: improving the sensitivity of progressive multiple sequence
+alignment through sequence weighting, position-specific gap penalties and
+weight matrix choice. \emph{Nucleic Acids Res.} 22:4673--4680, 1994.
+\href{https://doi.org/10.1093/nar/22.22.4673}{DOI}.
+\bibitem{seqan} T. Rausch, A.-K. Emde, D. Weese, A. D\"oring,
+C. Notredame and K. Reinert. Segment-based multiple sequence alignment.
+\emph{Bioinformatics} 24:i187--i192, 2008.
+\href{https://doi.org/10.1093/bioinformatics/btn281}{DOI}.
+\bibitem{mcoffee} I. M. Wallace, O. O'Sullivan, D. G. Higgins and C. Notredame.
+M-Coffee: combining multiple sequence alignment methods with T-Coffee.
+\emph{Nucleic Acids Res.} 34:1692--1699, 2006.
+\href{https://doi.org/10.1093/nar/gkl091}{DOI}.
+\end{thebibliography}
+\end{document}
