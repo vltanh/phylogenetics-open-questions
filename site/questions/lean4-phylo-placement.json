@@ -1011,7 +1011,80 @@
    "text": "Explore novel approaches for handling increasingly large reference trees, such as trees comprising all known bacteria.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Conclusions and Future Work, p. 368"
+   "state": "solved",
+   "at": "Conclusions and Future Work, p. 368",
+   "answer": "SCAMPP and BSCAMPP use EPA-ng on small subtrees of a large reference. SCAMPP was tested up to 200,000 reference leaves. In BSCAMPP's 180,000-leaf benchmark, batched EPA-ng used 2.8 GB versus 270.5 GB for EPA-ng on the full tree. C-DEPP gives a separate learned placement workflow on the approximately 331,000-tip Greengenes2 backbone. The published Greengenes2 tree combines genome and marker data and contains about 21 million sequences after insertion and quality control.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "SCAMPP and BSCAMPP scale EPA-ng placement by restricting likelihood evaluation to chosen subtrees. The selected subtree can exclude parts of the original search space, and the accuracy evidence comes from the reported benchmarks. C-DEPP provides a separate placement approach based on learned distances. In the Greengenes2 application the mixed genome and marker backbone was the search reference. The larger published tree includes sequences inserted into that backbone. The studies demonstrate scaling to their tested reference sizes and sampled coverage.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "EPA-ng: Massively Parallel Evolutionary Placement of Genetic Sequences",
+       "url": "https://doi.org/10.1093/sysbio/syy054",
+       "authors": "Barbera et al.",
+       "year": "2019",
+       "shows": "Distinguishes a large query-throughput run on a 3,748-taxon reference from the problem of scaling the reference itself."
+      },
+      {
+       "title": "SCAMPP: Scaling Alignment-Based Phylogenetic Placement to Large Trees",
+       "url": "https://doi.org/10.1109/TCBB.2022.3170386",
+       "authors": "Wedell, Cai, Warnow",
+       "year": "2023",
+       "shows": "Chooses a size-limited subtree around a nearby reference leaf and lifts placement coordinates onto the corresponding paths of the full tree. Tests simulated backbones as large as 200,000 leaves."
+      },
+      {
+       "title": "BSCAMPP: Batch-Scaled Phylogenetic Placement on Large Trees",
+       "url": "https://doi.org/10.1109/TCBBIO.2025.3562281",
+       "authors": "Wedell, Shen, Warnow",
+       "year": "2025",
+       "shows": "Shares placement subtrees among query batches. In the estimated 180,000-leaf simulation with 20,000 queries, BSCAMPP with EPA-ng used 2.8 GB peak memory versus 270.5 GB for full-tree EPA-ng. The separate 50,000-leaf experiment reports subtree counts."
+      },
+      {
+       "title": "Scaling DEPP Phylogenetic Placement to Ultra-Large Reference Trees: A Tree-Aware Ensemble Approach",
+       "url": "https://doi.org/10.1093/bioinformatics/btae361",
+       "authors": "Jiang et al.",
+       "year": "2024",
+       "shows": "Describes a tree-aware ensemble and two-level router. Its reported Greengenes2 application used an earlier ensemble variant to place about 20 million aligned 16S fragments on the 331,270-tip backbone in 41 hours."
+      },
+      {
+       "title": "Greengenes2 unifies microbial data in a single reference tree",
+       "url": "https://doi.org/10.1038/s41587-023-01845-1",
+       "authors": "Daniel McDonald et al.",
+       "year": "2024",
+       "shows": "Reports 21,074,442 sequences in the expanded mixed genome and marker tree after insertion, deduplication and quality control."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "An induced-tree edge stands for a full-tree path after suppression of degree-two vertices. Cumulative branch lengths recover an interior attachment point on that path, as checked independently on a weighted synthetic path. The restricted score search does not establish a full-tree likelihood optimum. The 180,000-leaf RNASim experiment supports the 2.8 GB versus 270.5 GB comparison; the 18,590 versus 300 subtree counts come from the separate 50,000-leaf experiment. Greengenes2 used an earlier learned placement ensemble.",
+        "evidence": ["https://doi.org/10.1109/TCBB.2022.3170386", "https://doi.org/10.1109/TCBBIO.2025.3562281", "https://doi.org/10.1093/bioinformatics/btae361", "https://github.com/ewedell/BSCAMPP/blob/ea75e981438d787361c50f49200b3ba52fef39ec/bscampp/functions.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/58d21051fea600b228efd29691f13ea1199e3081/answers/literature--epa-ng.2-large-reference-placement.json"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "EPA-ng p. 368 distinguishes scaling query count from scaling the reference itself. SCAMPP and BSCAMPP supply whole-reference placement results while running the likelihood engine on selected subtrees. C-DEPP supplies a separate learned placement approach. The 331,270-tip Greengenes2 placement backbone and the 21,074,442-sequence expanded tree measure different stages of the reported application.",
+        "evidence": ["https://doi.org/10.1093/sysbio/syy054", "https://doi.org/10.1109/TCBB.2022.3170386", "https://doi.org/10.1109/TCBBIO.2025.3562281", "https://doi.org/10.1093/bioinformatics/btae361", "https://pmc.ncbi.nlm.nih.gov/articles/PMC10818020/", "https://github.com/vltanh/phylogenetics-open-questions/pull/1194"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-placement/apples": [

@@ -8148,7 +8148,81 @@
    "text": "Simultaneously proposing an alignment update of one leaf sequence and an NNI topology change across the internal branch of a 4-taxon subtree may further improve MCMC mixing.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Appendix, p. 418"
+   "state": "partial",
+   "at": "Appendix, p. 418",
+   "answer": "BAli-Phy 4.3 implements the five-edge NNI update with three boundary rows fixed and the fourth free, controlled by A5_fraction. A short synthetic quartet run exercises the update. The published convergence comparison studies alignment-aware SPR. The comparative effect of the five-edge NNI on mixing remains unresolved.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "The released one-free-boundary move supplies the proposed construction and implementation. A synthetic quartet exercises the sampler with and without the A5 setting. The published comparative convergence study changes the SPR move. The effect of the five-edge NNI on mixing remains unresolved.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Joint Bayesian Estimation of Alignment and Phylogeny",
+       "url": "https://doi.org/10.1080/10635150590947041",
+       "authors": "Redelings, Suchard",
+       "year": "2005",
+       "shows": "Defines the original five-way NNI with all four boundary rows fixed and proposes holding only three of those rows fixed."
+      },
+      {
+       "title": "BAli-Phy 4.3: three-way topology and two-dimensional five-edge alignment proposal",
+       "url": "https://github.com/bredelings/BAli-Phy/blob/80b0402eed0157f31ecb57e0efc34c03ed83050c/src/mcmc/sample-topology-NNI.cc#L686-L727",
+       "authors": "Benjamin D. Redelings, Marc A. Suchard and BAli-Phy contributors",
+       "year": "2026",
+       "shows": "Constructs both alternative resolutions and keeps the same actual node free across candidates. Dispatches the five-edge move through A5_fraction."
+      },
+      {
+       "title": "BAli-Phy 4.3: two-dimensional five-edge alignment sampling",
+       "url": "https://github.com/bredelings/BAli-Phy/blob/80b0402eed0157f31ecb57e0efc34c03ed83050c/src/mcmc/sample-A5-2D.cc#L54-L207",
+       "authors": "Benjamin D. Redelings, Marc A. Suchard and BAli-Phy contributors",
+       "year": "2026",
+       "shows": "Projects the fixed rows to ordered column masks and samples the free row against them. Traceback replaces all local edge alignments. Selection and acceptance account for path and internal sequence-length probabilities."
+      },
+      {
+       "title": "BAli-Phy 3.6.1: three-way topology and alignment proposal",
+       "url": "https://github.com/bredelings/BAli-Phy/blob/898b7c99a1d29eccf2756b407bd5ff714d2886f1/src/mcmc/sample-topology-NNI.cc#L599-L639",
+       "authors": "Benjamin D. Redelings, Marc A. Suchard and BAli-Phy contributors",
+       "year": "2021",
+       "shows": "Combines NNI with a boundary connection update in a three-edge rather than five-edge alignment sampler."
+      },
+      {
+       "title": "Incorporating Indel Information into Phylogeny Estimation for Rapidly Emerging Pathogens",
+       "url": "https://doi.org/10.1186/1471-2148-7-40",
+       "authors": "Redelings, Suchard",
+       "year": "2007",
+       "shows": "Compares convergence with and without the alignment-aware SPR transition using a tree-distance diagnostic."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/redelings2005.6-bali-phy-joint-nni",
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "For each candidate, remapping preserves the same free actual node and the ordered column masks of the retained three rows. Every consuming DP transition matches its projected column mask. The sampler restores the concrete path, multiplies its sampling factors and writes the five edge alignments. Candidate weights and the final accept step use internal length corrections. The official 4.3 Linux asset replay dispatched A5 with A5_fraction enabled and A3 with its default, and both runs returned quartet trees and alignments retaining all input residues.",
+        "evidence": ["https://github.com/bredelings/BAli-Phy/blob/80b0402eed0157f31ecb57e0efc34c03ed83050c/src/mcmc/sample-topology-NNI.cc#L686-L727", "https://github.com/bredelings/BAli-Phy/blob/80b0402eed0157f31ecb57e0efc34c03ed83050c/src/mcmc/sample-A5-2D.cc#L54-L207", "https://github.com/bredelings/BAli-Phy/blob/80b0402eed0157f31ecb57e0efc34c03ed83050c/src/dp/5way.cc#L113-L138", "https://github.com/bredelings/BAli-Phy/releases/tag/4.3", "https://github.com/vltanh/phylogenetics-open-questions/blob/4e5e46b6c8c76b4530db103ceeb7b3aa9f9eae5a/answers/literature--redelings2005.6--bali-phy-joint-nni.json"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Redelings and Suchard p. 418 propose an NNI coupled with realignment of one boundary row while the alignment of the others is fixed, and raise an open question about mixing. BAli-Phy 4.3 contains the proposed sampler. Redelings and Suchard 2007 Figure 7 instead evaluates an SPR intervention. The relation is partial because the effect of the one-free-boundary NNI on mixing remains open.",
+        "evidence": ["https://www.bali-phy.org/Redelings_and_Suchard_2005.pdf#page=18", "https://github.com/bredelings/BAli-Phy/releases/tag/4.3", "https://doi.org/10.1186/1471-2148-7-40", "https://github.com/vltanh/phylogenetics-open-questions/pull/1136"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-alignment/fleissner2005": [
