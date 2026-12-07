@@ -31,7 +31,7 @@ counts. In IQ-TREE, `EX_EHO+R4` uses this form with 24 terms and
 with a fixed pairing between matrices and freely fitted rates. It
 uses four terms. [Le, Dang and Gascuel, 2012](https://doi.org/10.1093/molbev/mss112) · [ModelFinder, p. 587 and Online Methods](https://doi.org/10.1038/nmeth.4285) · [IQ-TREE 2.3.6 model definitions](https://github.com/iqtree/iqtree2/blob/v2.3.6/model/modelmixture.cpp)
 
-A newer preprint combines 59 selected profiles, 28
+Harada and colleagues' preprint combines 59 selected profiles, 28
 exchangeability matrices and discrete gamma rates. This provides an
 additional example of the refinements enabled by larger matrix
 classes. [Harada et al., 2026 preprint, Table 2](https://doi.org/10.64898/2026.06.18.729217)
