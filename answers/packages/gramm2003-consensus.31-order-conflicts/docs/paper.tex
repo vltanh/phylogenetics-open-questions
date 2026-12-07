@@ -1,0 +1,79 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,hyperref}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\title{Deleting rows and columns for a strict order-preserving submatrix}
+\author{Formal Phylogenetics research catalogue\\\small A note on \texttt{gramm2003-consensus.31}}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Given an $n$-by-$m$ real matrix and target dimensions $k,s$, we seek a $k$-by-$s$ submatrix whose rows strictly increase in one common permutation of its columns. We give an exact witness algorithm parameterized by the sum of the row and column deletion budgets. Parameterizing by either budget alone is W[1]-hard, even for rank permutations whose disagreements form disjoint adjacent column pairs. On that same class we give a second exact algorithm parameterized by a vertex cover of the bipartite graph recording which rows disagree on which pairs. The algorithms accept tied measurements under strict increase.
+\end{abstract}
+
+\section{Question and earlier answers}
+Write $r=n-k$ and $c=m-s$. Assume $1\le k\le n$ and $1\le s\le m$; invalid upper thresholds return NO. Keeping more rows or columns is allowed because a witness can be trimmed. The decision problem imposes both dimension thresholds separately.
+
+Gramm~\cite{gramm}, Sect.~3.2 (pp.~27--28) and Sect.~10.1.1 (p.~169), asks for parameters or special cases giving exact algorithms. The exposition explicitly distinguishes the input column count from the output dimensions. Its hardness discussion concerns the latter. The strict problem permits equal entries in the input; they cannot occur together in a selected row of the output. Ben-Dor et al., Theorem~3.1~\cite{bendor}, already use repeated entries in their NP-hardness construction.
+
+Trapp and Prokopyev~\cite{trapp}, Propositions~1--2, answer the input-dimension version. Enumerate ordered subsets of the $m$ columns and count supporting rows. Alternatively enumerate subsets of the $n$ rows and find a longest chain of columns in their common strict partial order. Both arguments enforce $k$ and $s$ directly. Humrich, G\"artner and Garriga~\cite{humrich}, Sect.~III.D, also give an input-column FPT mixed-integer method with a prescribed column count and row bounds. These published algorithms already satisfy Gramm's existence request. The deletion results below address separate row and column budgets and the structure of disputed column pairs.
+
+\section{Joint deletion budgets}
+Fix a reference row $p$ and sort the column indices by $(A_{pj},j)$, giving order $\pi_p$. For any row retained along with $p$, a valid set of retained columns must be strictly increasing in the subsequence of $\pi_p$. Ties in $p$ cannot both survive. Hochbaum and Levin~\cite{hoch}, Sect.~2, already use the constraint
+$r_i+c_j+c_\ell\ge 1$ for a forbidden comparison $j<_{\pi_p}\ell$ in row $i$, where the variables indicate deletions. We use this observation with separate row and column budgets.
+
+\begin{theorem}\label{thm:search}
+There is a deterministic witness algorithm using
+\[
+ O\big((r+1)\,[\,m\log(m+1)+3^{r+c}nm\,]\big)
+\]
+time in the comparison and index RAM model. In particular strict OPSM is fixed-parameter tractable in $r+c$.
+\end{theorem}
+\begin{proof}
+At least one of the first $r+1$ input rows belongs to a witness. Try each as $p$, requiring it to stay. Begin with every row and the entire sorted column list. Scan adjacent retained columns within each retained row. If every comparison strictly increases, the current rows and ordered columns form a witness. Otherwise there are adjacent columns $x,y$ in a retained row $i$ with $A_{ix}\ge A_{iy}$. Every completion with this reference must remove $i$, $x$ or $y$. Branch on each permitted deletion, preserving $p$ and at least $k$ rows and $s$ columns. Failure at a leaf is conclusive for that branch, and a solution of larger dimensions can be trimmed.
+
+The depth is at most $r+c$ and the full ternary tree has $(3^{r+c+1}-1)/2$ nodes. Discovering the first violated comparison and copying the lists for the children costs $O(nm)$ per node. The input order is sorted just once for each of the $r+1$ references. This proves the stated bound, including the case of tied entries.
+\end{proof}
+
+\section{Hardness with only one deletion budget}
+A \emph{swapped-pair row} is a permutation of the ranks $0,\dots,2h-1$ obtained from the identity by transposing an arbitrary subset of the fixed pairs $(0,1),(2,3),\dots,(2h-2,2h-1)$. With an identity row retained, a pair can contribute one column freely. It can contribute both exactly when every retained row keeps that pair in identity order. Comparisons across pairs are always strict and unanimous.
+
+\begin{theorem}\label{thm:hard}
+On matrices entirely composed of swapped-pair rows, strict OPSM is W[1]-hard parameterized by $r$ alone and W[1]-hard parameterized by $c$ alone. In the column-budget construction each nonidentity row swaps just two pairs.
+\end{theorem}
+\begin{proof}
+Reduce from parameterized Clique on a simple graph with $v$ vertices and $e$ edges, with target $t$. We may assume $2\le t\le v$ and $e\ge\binom t2$; other cases have an immediate answer. Write $b=\binom t2$. A YES or NO fixed instance suffices in the preprocessed cases.
+
+\emph{Row budget.} Use one pair per edge. Make $t+1$ identity rows, then one row per vertex, swapping exactly the pairs for its incident edges. Set $k=v+1$ and $s=e+b$, so at most $t$ rows can be removed. Some identity row survives. If $D$ is the set of vertices whose rows were removed, exactly the edges of $G[D]$ can contribute both columns. Thus at most $e+|E(G[D])|$ columns survive, and that bound is attained with one representative from every remaining pair. Reaching $e+b$ forces $|D|=t$ and every possible edge inside $D$. Conversely delete the rows of a $t$-clique to attain the thresholds.
+
+\emph{Column budget.} Use one pair per vertex. Make $e+1$ identity rows and add one row per edge, swapping the two endpoint pairs. Require at least $k=e+1+b$ rows and $s=2v-t$ columns. The row threshold exceeds the number of nonidentity rows. For any feasible deletion of columns, let $D$ consist of the vertex pairs touched by at least one deletion. Then $|D|\le t$. An edge row is compatible with the surviving identity order precisely if both endpoint pairs were touched. A feasible solution therefore has $|E(G[D])|\ge b$, forcing a $t$-clique. Conversely, deleting one column in each clique-vertex pair allows all identity rows and the $b$ internal edge rows to survive.
+
+The matrices can be written in polynomial time. In each reduction the indicated deletion parameter equals $t$. Clique parameterized by $t$ is W[1]-complete~\cite{df}.
+\end{proof}
+
+\section{A structural parameter on disjoint disputed pairs}
+Call an unordered column pair \emph{disputed} if all rows do not agree on one strict orientation. This includes a pair tied in any row. Suppose the set $Q$ of disputed pairs is a matching, with $q=|Q|$. For a fixed reference order $\pi_p$ construct a bipartite graph $B_p$ on row vertices and pair vertices $Q$. There is an edge $i\,e$ exactly when row $i$ fails to strictly increase across pair $e$ in $\pi_p$ order. Both an inversion and a tie give an edge.
+
+\begin{theorem}\label{thm:cover}
+A $k$-by-$s$ OPSM exists if and only if for some reference $p$ among the first $r+1$ rows, $B_p$ has an independent set with $p$ among at least $k$ row vertices and with at least $s-(m-q)$ pair vertices. If $h$ is the largest minimum vertex-cover number of these reference graphs, the decision and witness problems on this class take $O(nm^2+(r+1)[m\log(m+1)+4^h(n+q+nq+m)])$ time.
+\end{theorem}
+\begin{proof}
+For a solution containing $p$, take its rows and every disputed pair whose two endpoints survive. These vertices form an independent set; at most $m-q$ surviving columns can be obtained without counting the second endpoint of a full pair. Conversely, for an independent set as described, keep both endpoints of its pair vertices and one endpoint from each other disputed pair. Keep every column in no disputed pair. In reference order the rows increase on all retained pairs, since pairs outside $Q$ are strictly unanimous in the whole input. The number of retained columns is $m-q$ plus the number of selected pair vertices.
+
+Detect $Q$ directly in $O(nm^2)$. In each $B_p$, form a maximal matching by a greedy edge scan. Its endpoints form a vertex cover $C$ of size at most $2h$: every vertex cover meets each matched edge, and maximality leaves no edge outside the endpoints. Enumerate the at most $4^h$ subsets $S$ of $C$. Discard those with an internal edge. Add \emph{all} vertices outside $C$ having no neighbor in $S$. The result is independent because the outside vertices have no mutual edges. Any independent set with trace $S$ on $C$ is contained in this one. Checking the two cardinalities and membership of $p$ thus suffices. Sorting and the graph scans give the displayed bound. The procedure allows a tied anchor, which simply forbids selecting both endpoints of the tied pair.
+\end{proof}
+Theorem~\ref{thm:hard} shows why bounding the degree of the column-disagreement graph alone cannot replace the hypothesis on the row--pair graphs: all the hard instances have column-disagreement degree at most one. Theorem~\ref{thm:cover} allows arbitrary target dimensions and arbitrarily many disputed pairs when the row--pair covers stay small.
+
+\section*{Verification}
+The software returns explicit row and ordered column witnesses. Finite tests compare the solvers with direct permutation enumeration and longest-chain enumeration, and check both Clique constructions. The Lean Solution verifies the row and matrix scans and the search-tree visit bound. The manuscript gives the full algorithm and hardness and vertex-cover arguments. The-Anh Vu-Le directed the research.
+
+\begin{thebibliography}{8}
+\bibitem{gramm} J. Gramm. \emph{Fixed-Parameter Algorithms for the Consensus Analysis of Genomic Data}. Doctoral dissertation, 2003, Sects.~3.2 and 10.1.1. \href{https://d-nb.info/973911271/34}{Full text}.
+\bibitem{bendor} A. Ben-Dor, B. Chor, R. Karp, and Z. Yakhini. Discovering local structure in gene expression data: the order-preserving submatrix problem. \emph{J. Comput. Biol.} 10 (2003), 373--384. \href{https://doi.org/10.1089/10665270360688075}{DOI}.
+\bibitem{trapp} A. C. Trapp and O. A. Prokopyev. Solving the order-preserving submatrix problem via integer programming. \emph{INFORMS J. Comput.} 22 (2010), 387--400. \href{https://doi.org/10.1287/ijoc.1090.0358}{DOI}.
+\bibitem{humrich} J. Humrich, T. G\"artner and G. C. Garriga. A fixed parameter tractable integer program for finding the maximum order preserving submatrix. \emph{ICDM}, 2011, 1098--1103. \href{https://doi.org/10.1109/ICDM.2011.10}{DOI}.
+\bibitem{hoch} D. S. Hochbaum and A. Levin. Approximation algorithms for a minimization variant of the order-preserving submatrices and for biclustering problems. \emph{ACM Trans. Algorithms} 9 (2013), article 19. \href{https://doi.org/10.1145/2438645.2438651}{DOI}.
+\bibitem{df} R. G. Downey and M. R. Fellows. Fixed-parameter tractability and completeness II: On completeness for W[1]. \emph{Theoret. Comput. Sci.} 141 (1995), 109--131. \href{https://doi.org/10.1016/0304-3975(94)00097-3}{DOI}.
+\end{thebibliography}
+\end{document}
