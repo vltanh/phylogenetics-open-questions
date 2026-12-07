@@ -1,0 +1,275 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\title{Local MCMC for multiple alignment under the long-indel model}
+\author{Formal Phylogenetics}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct a fixed-tree sampler for the multiple alignment posterior of the
+long-indel model of Mikl\'os, Lunter and Holmes. An endpoint proposal whose
+density has at most two terms assigns positive mass to every finite trajectory.
+We integrate event times by the original trajectory likelihood and sum out the
+letters of the updated ancestral sequence. A positive series gives certified
+acceptance decisions even when exit rates coincide. The chain is reversible and
+irreducible for the exact alignment posterior, with overlapping insertions and
+deletions of unbounded sizes and counts.
+\end{abstract}
+
+\section{Model and posterior}
+Mikl\'os, Lunter and Holmes \cite[Discussion, p.~537]{mlh} propose a
+multiple-sequence MCMC extension that uses their Appendix A trajectory
+likelihood while sampling in local tree neighborhoods.
+Fix a finite rooted tree, positive branch times and model parameters. The root
+chooses a direction for each trajectory. We infer the alignment and internal
+sequences. Let \(q\) be a positive stationary law on a finite alphabet, and
+\(P_t\) be the known stationary substitution matrix, positive when \(t>0\).
+The source uses an independent reversible substitution process.
+
+An indel \(e=(\pm,j,k)\) inserts \(k\ge1\) residues at gap \(j\) or deletes
+\(k\) consecutive residues from position \(j\), with zero-based positions.
+The finite-sequence long-indel model \cite[Eqs.~(7)--(8)]{mlh} assigns
+a positive deletion rate \(d_k\) per allowable site and a reverse insertion
+rate \(\gamma^k d_k\), where \(0<\gamma<1\). Inserted letters have law \(q\).
+The reference code uses \(d_k=\mu(1-r)^2r^{k-1}\), with \(\mu>0\) and
+\(0<r<1\). We also support the end-adjusted deletion rates of Eq.~(11):
+multiply by \((1-r)^{-b}\), where \(b\in\{0,1,2\}\) is the number of ends
+touched. For reverse insertion use the same end factor and the
+detailed-balance ratio
+\(\upsilon(n+k)/\upsilon(n)=\gamma^k\), for the geometric length prior
+\(\upsilon(n)=(1-\gamma)\gamma^n\).
+Equation~(12) of the source prints an exponent of \(-k\) under
+the same geometric length convention. Detailed balance requires
+the factor \(\gamma^k\) above. The end-adjusted kernel here uses
+that factor and evaluates full branches without chop-zone
+factorization. We allow any positive rate family whose induced process is
+conservative and whose embedded jump can be sampled and evaluated.
+
+Write \(a(n,e)\) for the unlabelled event rate and
+\(b(n)=\sum_e a(n,e)\) for the exit rate. For the displayed geometric
+family \(b(n)\le C(n+1)\), since the per-site insertion mass and the
+sum over deletion lengths are finite and the end factors are bounded.
+Here is one proof of conservativity. The geometric law satisfies detailed
+balance for each event and its reversal. Reversing each finite timed
+path shows it is subinvariant for the chain killed at explosion.
+Thus the expected number of jumps before time \(t\) and before any
+explosion, when started in that law, is bounded by
+\(t\sum_n\upsilon(n)b(n)<\infty\), by integrating the jump intensity.
+Explosion has probability zero from every length, because every length
+has positive prior mass. This also gives stationarity.
+
+Let \(\tau=(e_1,\ldots,e_N)\) be a marked event path on a branch of
+time \(t\), with lengths \(n_0,\ldots,n_N\).
+Marks specify positions, so two paths with the same lengths can give
+different residue homologies. Write \(a_i=a(n_{i-1},e_i)\) and
+\(\zeta_i=b(n_i)\). The weight in Appendix A \cite[Eqs.~(19)--(21)]{mlh}
+is
+\begin{equation}\label{eq:traj}
+ W_t(\tau)=
+ \left(\prod_{i=1}^N a_i\right)
+ \int_{\substack{u_0,\ldots,u_{N-1}\ge0\\\sum_{i<N}u_i\le t}}
+ \exp\!\left(-\sum_{i=0}^{N}\zeta_i u_i\right)\,du_0\cdots du_{N-1},
+ \qquad u_N=t-\sum_{i<N}u_i .
+\end{equation}
+For \(N=0\) the integral denotes \(e^{-\zeta_0t}\). Follow ancestral
+residue indices through the events. This gives a partial increasing
+injection of ancestor positions into descendant positions. If \(s(j)\)
+is the ancestor of descendant position \(j\) when defined, the
+conditional letter factor for endpoint words \(x,y\) is
+\begin{equation}\label{eq:letter}
+ G_t(x,y;\tau)=
+ \prod_{j:s(j)\ {\rm defined}} P_t(x_{s(j)},y_j)
+ \prod_{j:s(j)\ {\rm undefined}} q(y_j).
+\end{equation}
+A survivor evolves for the full time \(t\), and a surviving insertion
+has stationary law at any age. Deleted letters integrate to one.
+This supplies the source's residue factors \cite[Eq.~(13)]{mlh}
+without a gap-product approximation.
+
+The state consists of vertex words and endpoint-compatible
+trajectories, with the observed leaf words fixed. Its unnormalized
+mass is the root prior \(\upsilon(|x_0|)\prod_j q((x_0)_j)\)
+and the following product over edges.
+\[
+\prod_e W_{t_e}(\tau_e)G_{t_e}(x_{\mathrm{pa}(e)},x_e;\tau_e).
+\]
+The normalizer is positive by taking empty words at internal nodes and
+inserting each nonempty leaf word on its terminal branch.
+For a one-vertex tree the observation is already the complete state.
+Trajectories induce an alignment by joining surviving residue pairs
+across edges. To see that these classes are valid alignment columns,
+add rows from the root in parent-first order. The child matches
+the columns containing its homologous parent positions in increasing
+order. Insert columns for the new letters between successive matched
+columns, or at the ends. Deleting the internal rows and their
+empty columns gives a multiple alignment of observed residues.
+The order among incomparable columns can be set by a fixed convention.
+
+\section{A proposal with prescribed endpoint lengths}
+Let \(p_n(e)=a(n,e)/b(n)\). To propose a path from \(a\) to \(z\),
+draw \(\Pr(K=k)=(1-\rho)\rho^k\), \(0<\rho<1\), and perform \(K\)
+embedded jumps. If the resulting length \(n\) differs from \(z\), use
+one indel of length \(|z-n|\) at a uniform allowable site to reach \(z\).
+This proposal always has a finite number of events and does not need
+the finite-time transition probability between lengths.
+
+\begin{lemma}[Endpoint proposal mass]\label{lem:bridge}
+For a valid \(N\)-event path ending at \(z\), the proposal probability
+equals
+\[
+ Q_{a,z}(\tau)
+ =(1-\rho)\rho^N\prod_{i=1}^N p_{n_{i-1}}(e_i)
+ +\mathbf 1_{\{N>0,\ n_{N-1}\ne z\}}
+ \frac{(1-\rho)\rho^{N-1}}{\min(n_{N-1},z)+1}
+ \prod_{i=1}^{N-1}p_{n_{i-1}}(e_i).
+\]
+The second term is understood to be zero when \(N=0\).
+The proposal is normalized and positive on every finite valid path.
+\end{lemma}
+\begin{proof}
+The sampler can draw the whole path, or draw all but the last event
+and use it as the length adjustment. The last event then has the
+required type and length, with \(\min(n_{N-1},z)+1\) allowable
+positions. These are the only two possibilities. The procedure
+terminates almost surely and always reaches \(z\).
+\end{proof}
+
+\section{Updating an ancestral sequence and its incident paths}
+Choose an internal vertex \(v\) and keep all outside words and paths
+fixed. Propose a center length from a full-support distribution
+depending only on its neighbors' words. The code mixes the geometric
+root length distribution with the uniform distribution on the list
+of neighboring lengths, with equal weights. Propose all incident
+trajectories independently by Lemma~\ref{lem:bridge}. The proposal
+mass \(Q(s)\) is the product of the center length and bridge masses.
+
+\begin{theorem}[Collapsed local update]\label{thm:star}
+The center letter law conditional on its length and incident paths
+factors over positions. Metropolis--Hastings on the center length
+and paths, followed by conditional redrawing of its letters, is
+reversible for the full alignment posterior. The random scan over
+all internal vertices with positive scan weights is irreducible and
+aperiodic on the posterior support.
+\end{theorem}
+\begin{proof}
+For center position \(j\) and candidate letter \(a\), the incoming
+factor is \(q(a)\) at the root or for a newly inserted letter, and
+\(P_t(x_i,a)\) when inherited from parental position \(i\).
+Multiply by \(P_t(a,y_\ell)\) for each child position \(\ell\)
+descended from \(j\). Factors \(q(y_\ell)\) for child insertions
+are independent of the center. There are no factors using two
+center positions. Thus one sum over letters per position gives
+the collapsed mass \(C(s)\), with the corresponding normalized
+factor giving the independent conditional draw.
+
+Use acceptance \(\min\{1,C(s')Q(s)/(C(s)Q(s'))\}\).
+The collapsed detailed-balance identity multiplied by both
+center letter conditionals gives the full identity, including
+when the collapsed state stays the same. All conditional letters
+and all valid finite bridge proposals have positive probability.
+To connect any two states, set each internal word to its target
+once, setting each incident path to its target when both endpoint
+words have been set or are fixed leaves. Otherwise use any valid
+bridge. A path whose target endpoints are set requires no later
+revision. Each prescribed update has positive probability. There
+is positive holding probability by proposing the current local
+lengths and paths and redrawing the same word.
+\end{proof}
+
+\section{Certified numerical decisions}
+Set \(B=\max_i\zeta_i\), \(d_i=B-\zeta_i\), and
+\(h_m(d)=\sum_{k_0+\cdots+k_N=m}\prod_i d_i^{k_i}\).
+\begin{proposition}[Positive series enclosure]\label{prop:series}
+The integral in \eqref{eq:traj} is
+\[
+ e^{-Bt}\frac{t^N}{N!}
+ \sum_{m\ge0} h_m(d)\frac{N!t^m}{(N+m)!}.
+\]
+With \(x=t\max_i d_i\), the tail after degree \(M\) of the scaled sum
+is at most
+\[
+ \frac{x^{M+1}}{(M+1)!}\frac{1}{1-x/(M+2)}
+ \qquad (x<M+2).
+\]
+For rational rates, times and branch substitution matrices, rational
+enclosures and a binary expansion of an independent uniform variable
+give an exact acceptance decision almost surely.
+\end{proposition}
+\begin{proof}
+Expand \(\prod_i e^{d_i u_i}\) using nonnegative terms.
+Repeated beta integrals give the following value for the integral
+of \(\prod_i u_i^{k_i}\) on the simplex.
+\[
+ \frac{t^{N+\sum_i k_i}\prod_i k_i!}{(N+\sum_i k_i)!}.
+\]
+This proves the series. There are \(\binom{N+m}{m}\)
+terms of degree \(m\), each bounded by \((\max d_i)^m\).
+The degree \(m\) term of the scaled sum is therefore at most
+\(x^m/m!\); the remaining ratios are bounded by \(x/(M+2)\).
+The coefficients can be computed by successively multiplying
+the truncated geometric series \(\prod_i(1-d_i t z)^{-1}\),
+in \(O((N+1)(M+1))\) arithmetic operations and \(O(M+1)\) storage.
+Apply the same tail bound to \(e^{Bt}\) and take reciprocals.
+
+Multiply positive enclosures for the incident trajectories by
+the exact factors in \(C\) and \(Q\). Compare the cross-multiplied
+acceptance inequality against a nested binary interval for the uniform
+variable. The enclosures converge and the exact acceptance threshold
+has probability zero of equaling the draw, so a strict comparison
+is eventually certified. The same argument works for branch
+substitution matrices with certified convergent enclosures if the
+categorical draws also use those enclosures.
+\end{proof}
+
+\section{Relationship to earlier methods}
+Holmes and Bruno \cite{hb} propose local multiple-alignment moves for
+the single-residue TKF91 model. StatAlign \cite[Model]{stat} uses a
+modified TKF92 model. Shim and Larget's BayesCAT \cite[Sections 2.3 and 3]{cat}
+uses the same reversible finite-word rate relation, with a more general
+deletion-size law. It proposes histories on the three branches incident
+to an internal vertex, changes the ancestral length, and samples a length bridge
+by appending at most one adjustment to a timed prefix. Its proposal density
+has one term for each way of obtaining the final event. The event times
+are part of the BayesCAT state and its local update can also change the
+incident branch lengths. The estimator here uses a geometrically distributed
+jump count for its untimed prefix and integrates the event times on each
+fixed branch.
+
+De Maio \cite{de} and Holmes \cite{holmes} develop pairwise approximations
+to long-indel dynamics. Holmes's reference software evaluates individual
+integrated paths and enumerates truncated internal chop-zone trajectories.
+The update here uses the Appendix A weight on the full branch
+without a factorization across the gaps separated by conserved residues
+\cite{ezawa}. The sampler concerns alignments at fixed tree and parameters.
+Mixing times and inference of the topology are outside the result.
+
+\begin{thebibliography}{9}
+\bibitem{mlh} I. Mikl\'os, G. A. Lunter and I. Holmes. A Long Indel
+model for evolutionary sequence alignment. \emph{Mol. Biol. Evol.}
+21 (2004), 529--540. \href{https://doi.org/10.1093/molbev/msh043}{doi:10.1093/molbev/msh043}.
+\bibitem{hb} I. Holmes and W. J. Bruno. Evolutionary HMMs: a Bayesian approach
+to multiple alignment. \emph{Bioinformatics} 17 (2001), 803--820.
+\href{https://doi.org/10.1093/bioinformatics/17.9.803}{doi:10.1093/bioinformatics/17.9.803}.
+\bibitem{stat} \'A. Nov\'ak, I. Mikl\'os, R. Lyngs\o{} and J. Hein. StatAlign.
+\emph{Bioinformatics} 24 (2008), 2403--2404.
+\href{https://doi.org/10.1093/bioinformatics/btn457}{doi:10.1093/bioinformatics/btn457}.
+\bibitem{cat} H. Shim and B. Larget. BayesCAT: Bayesian co-estimation of
+alignment and tree. \emph{Biometrics} 74 (2018), 270--279.
+\href{https://doi.org/10.1111/biom.12640}{doi:10.1111/biom.12640}.
+\bibitem{de} N. De Maio. The cumulative indel model. \emph{Syst. Biol.}
+70 (2021), 236--257.
+\href{https://doi.org/10.1093/sysbio/syaa050}{doi:10.1093/sysbio/syaa050}.
+\bibitem{holmes} I. Holmes. A model of indel evolution by finite-state,
+continuous-time machines. \emph{Genetics} 216 (2020), 1187--1204.
+\href{https://doi.org/10.1534/genetics.120.303630}{doi:10.1534/genetics.120.303630}.
+\bibitem{ezawa} K. Ezawa. General continuous-time Markov model of sequence
+evolution via insertions/deletions: are alignment probabilities factorable?
+\emph{BMC Bioinformatics} 17 (2016), 304.
+\href{https://doi.org/10.1186/s12859-016-1105-7}{doi:10.1186/s12859-016-1105-7}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,297 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\emergencystretch=2em
+\title{An unrooted general Markov model with hidden site-rate classes}
+\author{Formal Phylogenetics}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We extend the Barry--Hartigan model to correlated site-rate classes
+without imposing a common composition, a homogeneous substitution
+matrix, or continuous-time embeddability. A rate class chooses an
+odd number of alternating conditional steps across every edge.
+The number of expected state changes scales with that count, and
+the edge marginals and unrooted likelihood are preserved. Pruning
+and forward--backward give the exact likelihood and expected
+microtransition counts. A max-sum pass supplies a feasible
+generalized EM direction that strictly improves the likelihood
+whenever a first-order improving direction exists at an interior
+edge fit.
+\end{abstract}
+
+\section{Original model and extension}
+Jayaswal, Jermiin and Robinson \cite[Section~8, p.~77]{jjr}
+ask to add site-rate variation to the Barry--Hartigan (BH)
+model, suggesting Felsenstein and Churchill's hidden Markov
+chain \cite{fc}. The Felsenstein--Churchill program uses a
+stick-or-redraw rate transition with a fixed equilibrium class law
+\cite[Eq.~(17)]{fc}. The Jayaswal et al. BH fit works
+on a fixed unrooted topology and uses arbitrary joint
+probability tables on edges with consistent marginals at each
+vertex \cite[Section~2]{jjr}, following Barry and Hartigan \cite{bh}.
+Jayaswal, Robinson and Jermiin \cite[pp.~155--162]{inv}
+subsequently give the invariant-site extension with its own
+nucleotide composition for invariant sites. Here the variable
+classes all use BH tables, with a scalar change in the expected
+number of state changes at every edge.
+
+Fix a finite unrooted tree and a finite alphabet of size \(q\).
+At each vertex \(v\) let \(\mu_v\) be its positive marginal.
+Write \(Q_{uv}\) for a positive joint table with row marginal
+\(\mu_u\) and column marginal \(\mu_v\). Consistency means the
+marginal at a vertex is shared by all incident tables. Choose an
+orientation on the edge temporarily and write
+\[
+ D_v=\operatorname{diag}(\mu_v),\quad
+ P=D_u^{-1}Q_{uv},\quad R=D_v^{-1}Q_{uv}^{\mathsf T}.
+\]
+These conditional matrices send \(\mu_u\) to \(\mu_v\) and back.
+For class \(c\) choose \(r_c\ge0\) integer, and replace
+\(P\) by the effective transition \(T_c=(PR)^{r_c}P\).
+The power comes from an alternating path of \(2r_c+1\)
+microtransitions from \(u\) to \(v\). This path is latent and
+uses the same edge table at every microtransition. The class
+index along sites is an arbitrary finite-state Markov chain with
+initial distribution \(\alpha\) and stochastic matrix \(A\).
+Conditional on the class sequence, the sites are independent.
+The rate grid \(r_c\) is supplied, while the edge tables and
+hidden chain are fitted.
+
+\begin{theorem}[Unrooted site-rate classes]\label{thm:root}
+The effective table \(Q_{uv}^{(r)}=D_u (PR)^rP\) has the original
+marginals at \(u,v\) and obeys
+\(Q_{vu}^{(r)}=(Q_{uv}^{(r)})^{\mathsf T}\).
+On any fixed tree, the conditional site law given its rate class,
+and thus the full alignment law, are independent of computational
+root. The single-class case \(r_c=0\) is precisely the positive
+interior of BH. Under class \(r\), the expected number of microstep
+state changes on an edge is
+\[
+ (2r+1)\left(1-\sum_{a=1}^q Q_{uv}(a,a)\right).
+\]
+The standardized effective joint matrices have the same singular
+vectors as \(D_u^{-1/2}Q_{uv}D_v^{-1/2}\), with singular values
+\(s_i^{2r+1}\) in place of \(s_i\).
+\end{theorem}
+\begin{proof}
+Alternating the conditional matrices alternates the two marginals.
+One forward microtransition satisfies
+\(\mu_u(a)P(a,b)=\mu_v(b)R(b,a)=Q_{uv}(a,b)\).
+Multiplying path probabilities, the ratios across intermediate
+states telescope. Summing reversed paths gives the transpose identity.
+For a full assignment on a tree, the joint probability is the product
+of effective edge joint entries divided by each vertex marginal raised
+to its degree minus one. The expression follows by cancellation of
+parent probabilities in the rooted product, and has no root choice.
+Marginalizing hidden vertices and mixing site classes preserve this fact.
+At every microtransition, the adjacent pair law is \(Q_{uv}\) or
+its transpose, and the probability of differing is the same for
+both. This gives the expected count by additivity.
+
+Set \(M=D_u^{-1/2}Q_{uv}D_v^{-1/2}\).
+Standardization of \(Q_{uv}^{(r)}\) yields
+\((MM^{\mathsf T})^r M\). The claimed formula follows by singular
+value decomposition. The top value is one and the remaining
+values lie in \([0,1)\) for strictly positive \(Q\).
+Indeed, \(M\) represents conditional expectation between the two
+weighted Euclidean spaces. Jensen's inequality bounds its norm by
+one, and equality on a nonconstant vector would require equal
+values at all states with positive weight in a conditional row.
+Every row has positive weight at every state, so the only vectors
+attaining equality are constants after undoing the standardization.
+\end{proof}
+
+The rate scale counts substitution opportunities, and the expected
+number of actual changes has the same relative scale. The effective
+joint tends to \(\mu_u\otimes\mu_v\) as \(r\) increases.
+For a real mean multiplier \(2r+1+2p\), \(0\le p\le1\), one can
+choose the two consecutive odd step counts independently on each
+edge with mixture probabilities \(1-p,p\). The theorem's marginal
+and root properties are unchanged, and the standardized singular
+values become \((1-p)s_i^{2r+1}+p s_i^{2r+3}\).
+The implementation uses fixed integer depths.
+
+There is an obstruction to requiring a continuous-time Markov
+semigroup at the same time as preserving all baseline BH tables.
+For a positive stochastic matrix with negative determinant, no
+real matrix exponential equals that matrix. Such BH transitions
+exist: mix a one-transposition permutation matrix with a strictly
+positive uniform matrix with any mixing weight strictly between
+zero and one. On the constant subspace the eigenvalue is one.
+On its complement the eigenvalues are the scaled signs of the
+permutation, with one negative value. Giving this edge uniform
+marginals makes a valid positive BH joint. Thus the extension
+keeps discrete transition opportunities rather than requiring a
+continuous-time branch clock.
+
+\paragraph{Identifiability scope.}
+With \(Q_{uv}=\mu_u\otimes\mu_v\) on every edge, each forward
+conditional has rows \(\mu_v\) and each reverse conditional has rows
+\(\mu_u\). The effective tables are independent of depth. Every hidden
+class therefore has the same emission, so distinct positive initial
+and transition probabilities induce the same observed distribution.
+When a vertex is unobserved, permuting its marginal and its incident
+joint-table coordinates preserves all observed probabilities: the
+alternating factors transform by the corresponding endpoint
+permutations, and the latent vertex index is summed out. The diagonal
+sum of an incident joint can change under this permutation. Thus
+the latent microchange count depends on a shared labeling convention
+for states at the unobserved vertices.
+
+A further equivalence applies if the depth grid is a free parameter.
+Replacing a baseline by its odd exponent \(d=2s+1\) transform replaces
+\(P,R\) by \((PR)^sP,(RP)^sR\). Their product is \((PR)^d\), so a class
+of odd exponent \(m=2r+1\) on that baseline has the same transition
+as exponent \(dm\) on the initial baseline. If all the supplied odd
+exponents share an odd factor \(d\), absorbing \(d\) into the baseline
+and dividing each exponent by \(d\) leaves the alignment distribution
+unchanged. The finite grid in the fitting theorem is fixed.
+
+\section{Expected microstep counts}
+Let \(E_i(c)\) be the probability of column \(i\) with effective
+transition \(T_c\) on each edge, calculated by standard tree pruning. Forward--backward
+on the rate chain gives the observed likelihood and the posterior
+class weights \(w_i(c)\), as in \cite{fc}. A second pruning
+pass gives \(\xi_{i,e,c}(a,b)\), the endpoint posterior at edge \(e\)
+given column \(i\) and class \(c\). Define
+\[
+ G_{e,c}(a,b)=\sum_i
+  w_i(c)\frac{\xi_{i,e,c}(a,b)}{T_{e,c}(a,b)}.
+\]
+Here \(T_{e,c}\) is positive so the denominators are defined.
+
+\begin{proposition}[Microstep bridge counts]\label{prop:counts}
+At one step with transition \(B\), before which the product of all
+microsteps is \(L\), and after which it is \(R'\), the expected
+number of \(x\) to \(y\) transitions attributable to class \(c\)
+over the full dataset is
+\[
+ B(x,y)\,\big(L^{\mathsf T}G_{e,c}(R')^{\mathsf T}\big)_{xy}.
+\]
+Transposing the counts on reverse steps gives oriented joint-cell
+counts on \(Q_{uv}\). Taking row sums in the source orientation gives
+the departure count for each source vertex and state.
+\end{proposition}
+\begin{proof}
+Conditional on the observed endpoints \(a,b\) of this edge, an
+internal \(x,y\) transition at the specified step has probability
+\(L(a,x)B(x,y)R'(y,b)/T_{e,c}(a,b)\).
+Multiply by the posterior joint probability of the class and those
+endpoints, then sum over sites and endpoints. This yields the
+displayed matrix formula and the specified bookkeeping of reverse
+steps. The same argument works for the interpolated class after
+conditioning on the chosen step count.
+\end{proof}
+
+The edge products and bridge adjoints require
+\(O(|E|q^3\sum_c(2r_c+1))\) arithmetic operations, with dense
+matrix multiplication and a linear pass along a microstep list.
+For \(L_s\) sites and \(K\) classes, pruning and accumulation of the
+endpoint scores take \(O(L_sK|E|q^2)\), while the unconstrained rate
+chain takes \(O(L_sK^2)\) for forward--backward. Shared products or
+prefix products across siblings give the stated pruning bound on
+trees of any degree.
+
+\section{A feasible likelihood-increasing step}
+Let \(C_e(a,b)\) be the expected microstep numerator count on
+\(Q_e(a,b)\), \(D_v(a)\) the expected departures from \((v,a)\),
+and \(R_0(a)\) the expected computational root count. Apart from
+terms in the hidden chain, the expected complete log likelihood is
+\begin{equation}\label{eq:aux}
+ B(Q,\mu)=
+ \sum_{e,a,b}C_e(a,b)\log Q_e(a,b)
+ +\sum_a R_0(a)\log\mu_0(a)
+ -\sum_{v,a}D_v(a)\log\mu_v(a).
+\end{equation}
+All counts here are evaluated at the current parameters and held
+fixed for this step. The signs follow from the conditional rows
+being joint entries divided by the source marginal.
+
+\begin{theorem}[Max-sum feasible direction]\label{thm:gem}
+Let \((Q,\mu)\) be a positive fit, and take the partial derivatives
+of \eqref{eq:aux} with respect to all the table and marginal
+entries. A max-sum recursion on the tree finds a full assignment
+maximizing this linear objective over all consistent edge and vertex
+marginals, including the boundary. If its score is above the
+current score, moving a sufficiently small positive fraction toward
+its point-mass tables strictly increases the observed likelihood.
+If the scores agree, no feasible first-order improving direction
+exists for the edge and vertex parameters with the rate chain fixed.
+\end{theorem}
+\begin{proof}
+Any probability law on full assignments supplies consistent
+marginals. Conversely, any consistent vertex and edge marginals
+including zeros are realized by a tree distribution. Root the tree,
+use \(\mu_0\), and form stochastic conditional rows with
+\(Q_{uv}(a,b)/\mu_u(a)\) on positive-marginal states. At a zero state
+choose any normalized row, since the state has zero probability.
+Induction down the tree establishes the marginals. Thus every feasible
+linear objective value is an average of its values on complete
+assignments. The maximum is attained on a point assignment, found
+by maximizing each child subtree score separately given its
+parent's state.
+
+The observed log-likelihood gradient at the current fit equals
+the gradient of \eqref{eq:aux}, by differentiating the finite sum over latent
+states and holding its posterior at the current fit for the
+auxiliary expression. The hidden-chain part is constant when the
+chain is held fixed. Hence score improvement is exactly a positive
+directional derivative in the direction of the maximizing point.
+A segment of length parameter less than one stays positive and
+keeps all consistency equalities. Backtracking along it therefore
+eventually gives a strict increase. If the scores agree, the
+linear maximum bounds every feasible directional derivative above by zero.
+\end{proof}
+
+Max-sum takes \(O(|E|q^2)\) arithmetic operations.
+One can equivalently minorize each negative logarithm in
+\eqref{eq:aux} by its tangent and maximize the resulting concave
+surrogate over the consistent tables. The code uses the max-sum
+direction and exact likelihood comparisons for rational inputs.
+After an edge step it recomputes the class posterior and fits the
+initial probability and the transition rows with posterior counts,
+using the usual Baum--Welch step \cite{bw}. This is monotone.
+The result establishes an explicit fit for a supplied topology and
+a chosen finite class grid. The optimization is local and the class grid is supplied.
+
+\paragraph{Exact checks and formal scope.}
+Exact synthetic enumeration verifies tree emissions and posterior
+root, class-switch, edge and departure counts. It also verifies the
+likelihood derivative along a segment to a point assignment, the
+product-joint degeneracy, and label and grid equivalences.
+The Lean package proves the effective edge identities, the bridge
+count identity, and the arithmetic of the expected change and
+linear assignment arguments under the stated hypotheses, and the
+directional derivative of the fixed-posterior auxiliary function. Full
+tree realization, likelihood evaluation and the local optimization
+argument are manuscript scope.
+
+\begin{thebibliography}{9}
+\bibitem{bh} D. Barry and J. A. Hartigan. Statistical analysis of
+hominoid molecular evolution. \emph{Statistical Science} 2(2), 191--207 (1987).
+\href{https://doi.org/10.1214/ss/1177013353}{doi:10.1214/ss/1177013353}.
+\bibitem{jjr} V. Jayaswal, L. S. Jermiin and J. Robinson.
+Estimation of phylogeny using a general Markov model.
+\emph{Evolutionary Bioinformatics} 1 (2005).
+\href{https://doi.org/10.1177/117693430500100005}{doi:10.1177/117693430500100005}.
+\bibitem{fc} J. Felsenstein and G. A. Churchill. A hidden Markov model
+approach to variation among sites in rate of evolution.
+\emph{Mol. Biol. Evol.} 13 (1996), 93--104.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a025575}{doi:10.1093/oxfordjournals.molbev.a025575}.
+\bibitem{inv} V. Jayaswal, J. Robinson and L. Jermiin.
+Estimation of phylogeny and invariant sites under the general Markov
+model of nucleotide sequence evolution. \emph{Syst. Biol.}
+56 (2007), 155--162.
+\href{https://doi.org/10.1080/10635150701247921}{doi:10.1080/10635150701247921}.
+\bibitem{bw} L. E. Baum, T. Petrie, G. Soules and N. Weiss.
+A maximization technique occurring in the statistical analysis
+of probabilistic functions of Markov chains.
+\emph{Ann. Math. Stat.} 41 (1970), 164--171.
+\href{https://doi.org/10.1214/aoms/1177697196}{doi:10.1214/aoms/1177697196}.
+\end{thebibliography}
+\end{document}
