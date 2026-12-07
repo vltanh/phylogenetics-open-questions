@@ -1,0 +1,7 @@
+import QuartetSpanning.Solution
+
+#print axioms QuartetSpanning.crossing_iff_no_strict_quartet
+#print axioms QuartetSpanning.greedy_iff_intervals
+#print axioms QuartetSpanning.triple_greedy_max_iff
+#print axioms QuartetSpanning.stable_greedy
+#print axioms QuartetSpanning.nearest_region_cut
