@@ -1,0 +1,231 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\DeclareMathOperator{\diag}{diag}
+\title{Silent codon rates and the limits of minimum mutation distances}
+\author{Formal Phylogenetics Project}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Fitch and Margoliash proposed calibrating protein-derived minimum mutation
+distances using the frequencies of codons scored as having one, two, or three
+nucleotide changes. On the standard genetic code, we construct a
+sixteen-parameter family of irreducible, reversible single-nucleotide
+substitution models with the same amino-acid data law on every finite tree,
+including at prescribed branch times. All nonsynonymous instantaneous rates
+are fixed. The total expected number of fixed nucleotide changes is
+unbounded over this family. When a codon model and durations are supplied
+independently, we give the corresponding conditional mean correction from the
+four-class histogram.
+\end{abstract}
+
+\section{The original distance}
+Fitch and Margoliash \cite[pp.\ 280 and 283]{fitch} compared cytochrome \(c\)
+proteins. For an observed pair of amino acids \(a,b\), the site score is
+\[
+   d_{\min}(a,b)=\min_{\gamma(c)=a,\,\gamma(d)=b} h(c,d),
+\]
+where \(\gamma\) is translation under the standard code and \(h\) is the
+number of differing nucleotide positions. The sum of these scores is a
+minimum mutation distance. On p.\ 283 they propose using the relative
+frequencies of the scores \(1,2,3\) and reliable information about amino-acid
+substitution probabilities to correct the scale. We include score zero and
+study the expected number of fixed nucleotide substitutions along a branch
+or between observed tips. This count concerns substitutions represented by
+the evolutionary chain.
+
+Let \(C\) be the set of 61 standard sense codons, with the DNA alphabet
+\(\{T,C,A,G\}\). An edge of the codon graph joins two sense codons at Hamming
+distance one. The graph is connected. From any codon, first change its third
+base to \(T\). Change the first two bases to the target prefix, then move
+from the third base \(T\) to the target's third base. All codons with third
+base \(T\) are sense codons. Finite rooted trees in the main result can have
+arbitrary degrees, and the length of each oriented edge is a fixed
+nonnegative elapsed time.
+
+\section{An unbounded invisible component}
+Seo and Kishino's SK-P1 model \cite[Eqs.\ (2), (3), and (5)]{seo}
+holds the translated amino-acid generator fixed while varying a
+synonymous rate multiplier. Their rate matrix permits instantaneous
+changes at more than one nucleotide position. Summing the rates into
+each target amino acid gives its fixed amino-acid generator entry, so
+the observed protein law is invariant under the multiplier. The mean
+count grows with the multiplier, including when each jump is weighted
+by its number of differing positions.
+
+The construction below imposes strictly positive single-nucleotide
+edges and forbids instantaneous multiple-nucleotide changes. For a
+two-base prefix \(u\), the codons \(uT,uC\) are synonymous in the
+standard code \cite[Fig.\ 1]{code}. Define a partition \(q\) of \(C\) with
+these sixteen pairs and singleton blocks for every other sense codon.
+Write \(S_{cB}=\mathbf 1\{q(c)=B\}\) for its \(61\)-by-\(45\) indicator
+matrix. In particular, translation factors through \(q\).
+
+For positive real numbers \(r=(r_u)\) indexed by prefixes, set
+\[
+ (Q_r)_{cd}=
+ \begin{cases}
+  r_u,&\{c,d\}=\{uT,uC\},\\
+  1,&h(c,d)=1\text{ and the preceding case does not apply},\\
+  0,&h(c,d)>1
+ \end{cases}
+ \qquad(c\ne d).
+\]
+Choose each diagonal to give row sum zero. Write \(\pi_c=1/61\) for the
+uniform stationary distribution.
+
+\begin{theorem}\label{thm:family}
+For every \(r>0\), \(Q_r\) is irreducible, reversible with respect to
+\(\pi\), and strictly positive on every one-nucleotide edge. The full
+amino-acid pattern law of a tree with fixed branch times and a fixed root
+codon distribution is independent of \(r\). The same holds for every
+distribution of minimum mutation distance scores and for the joint law
+of any number of independent sites. All instantaneous nonsynonymous
+rates are independent of \(r\).
+
+Under the stationary root distribution \(\pi\), the expected number of
+nucleotide substitutions on an edge of time \(t\) is
+\[
+              \frac{2t}{61}\left(247+\sum_u r_u\right).
+\]
+For \(t>0\), its possible values over the family fill exactly
+\((494t/61,\infty)\). For a common rate vector, the same formula gives the mean along the
+path between two tips with \(t\) equal to the sum of its edge times.
+\end{theorem}
+
+\begin{proof}
+The positive-edge support is the connected codon graph. Symmetry of
+\(Q_r\) yields stationarity and detailed balance with \(\pi\). Only
+synonymous edges vary.
+
+For \(c=uT,d=uC\) and any other block \(B\), the rates out of \(c\) and
+\(d\) into \(B\) have the same sum. If \(B\) is a pair with another
+prefix, each of \(c,d\) has exactly one neighbor in \(B\) when those
+prefixes differ in one base and zero otherwise. If \(B\) is a singleton,
+both have a neighbor there exactly when it has prefix \(u\).
+For the block containing \(c,d\), the same equality follows from the
+zero row sums. The rates into all blocks are independent of \(r\) because
+the two changes in a row of \(Q_r\) from varying \(r_u\) cancel in their
+common block. Write \(\bar Q\) for the resulting quotient generator.
+Equivalently, for every \(r\),
+\[
+  Q_r S=S\bar Q,\qquad (Q_r)^k S=S\bar Q^k,\qquad
+  e^{tQ_r}S=S e^{t\bar Q}.
+\]
+The power identity follows by induction and the exponential identity
+by the absolutely convergent matrix exponential series. This is the
+ordinary lumpability calculation \cite[\S 2]{gornerup}.
+
+For a specified tree pattern, a leaf likelihood is the indicator of an
+amino acid and is constant on each block. At each internal node, evolve
+each child's likelihood toward its parent by multiplying the column
+vector by \(e^{tQ_r}\), then multiply the results pointwise over children.
+The exponential identity shows inductively that all such vectors are
+lifted from the same quotient vectors for every \(r\). Averaging the root
+vector with the given root law proves the assertion. Taking deterministic
+functions and independent products proves the assertions about scores and
+sites. The same induction permits any choice of \(r\) separately on each
+edge because \(\bar Q\) is common. The path count expectation for such
+an edge-specific model is the sum of the corresponding edge means.
+
+For the expectation in stationarity, the exit intensity averaged over
+the current state is constant in time and equals
+\[ \sum_c \pi_c \sum_{d\ne c}(Q_r)_{cd}. \] The 64-codon graph has \(64\cdot 9/2=288\) edges.
+Removing the three stop codons deletes \(3\cdot9-2=25\) edges because
+exactly two edges join pairs of stops. The 263 remaining edges consist
+of the sixteen variable edges and 247 unit edges. Summing both
+directions and integrating yields the stated mean. For every positive
+sum of the rates, equal positive values realize it. The path expectation
+follows by addition.
+\end{proof}
+
+In particular, knowing the tree, elapsed times, finite-time
+amino-acid replacement probabilities, and all nonsynonymous
+instantaneous codon rates still allows an unbounded range of expected fixed nucleotide
+changes. This rules out a universal correction based on the proposed
+statistics. Models tying synonymous and nonsynonymous transitions to
+shared parameters may recover a model-specific distance from proteins.
+An example with fitted amino-acid selective constraints is Miyazawa
+\cite{miyazawa}. Such constraints restrict the allowable silent motion.
+
+\section{Correction with an independently calibrated model}
+Suppose a finite single-nucleotide codon generator \(Q\), an initial
+distribution \(\mu\), and an elapsed time \(t\) are supplied. Define
+\(P(t)=e^{tQ}\) and \(J=Q-\diag(Q_{cc})\). For the jump count \(N_t\),
+the matrix of unnormalized first moments is
+\[
+ M_{cd}(t)=\mathbb E_c[N_t\mathbf 1\{X_t=d\}],\qquad
+ M(t)=\int_0^t P(s)JP(t-s)\,ds .
+\]
+This is the labelled jump formula of Minin and Suchard
+\cite[Eq.\ (2.3)]{minin}, with every off-diagonal transition counted.
+Goldman and Yang \cite[Eqs.\ (2)--(3)]{goldman} give a codon generator
+calibrated from coding sequences, with branch lengths expressed in
+expected nucleotide substitutions per codon.
+
+For \(k\in\{0,1,2,3\}\) define the endpoint mask \(H_k(c,d)\) to be
+one if \(d_{\min}(\gamma(c),\gamma(d))=k\) and zero otherwise. Then
+\[
+ p_k=\sum_{c,d}\mu_c P_{cd}(t)H_k(c,d),\qquad
+ m_k=\sum_{c,d}\mu_c M_{cd}(t)H_k(c,d).
+\]
+\begin{proposition}\label{prop:histogram}
+For independent identically distributed sites with positive-probability
+histogram \(n=(n_k)\) of Fitch--Margoliash scores, the conditional expected
+total number of branch substitutions is
+\[
+         \sum_{\{k:p_k>0\}} n_k\,\frac{m_k}{p_k}.
+\]
+\end{proposition}
+\begin{proof}
+The conditional mean at a site given class \(k\) is \(m_k/p_k\) by
+the two endpoint sums. On conditioning first on the full sequence of
+classes, independence makes each site's conditional mean depend only
+on its class. Summing the means gives the same sum for every ordering
+with histogram \(n\). Averaging over those orderings proves the result.
+\end{proof}
+
+For two tips of a stationary reversible homogeneous model, reverse one
+path from the common ancestor and concatenate it with the other, using
+the sum of both branch times as \(t\). Reversibility gives the same joint
+path law as one stationary traversal and preserves its jump count.
+Full amino-acid endpoint observations can use an indicator for the
+particular two endpoint amino acids in place of \(H_k\). The correction
+requires an external calibration of the silent rates or a restriction
+strong enough to determine them. Its histogram formula also uses site
+homogeneity.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{fitch} W. M. Fitch and E. Margoliash. Construction of phylogenetic
+trees. \emph{Science}, 155:279--284, 1967.
+\href{https://doi.org/10.1126/science.155.3760.279}{doi:10.1126/science.155.3760.279}.
+\bibitem{code} M. H. Saier Jr. Understanding the genetic code.
+\emph{Journal of Bacteriology}, 201:e00091-19, 2019.
+\href{https://doi.org/10.1128/JB.00091-19}{doi:10.1128/JB.00091-19}.
+\bibitem{gornerup} O. G\"ornerup and M. N. Jacobi. A model-independent
+approach to infer hierarchical codon substitution dynamics.
+\emph{BMC Bioinformatics}, 11:201, 2010.
+\href{https://doi.org/10.1186/1471-2105-11-201}{doi:10.1186/1471-2105-11-201}.
+\bibitem{seo} T.-K. Seo and H. Kishino. Synonymous substitutions
+substantially improve evolutionary inference from highly diverged proteins.
+\emph{Systematic Biology}, 57:367--377, 2008.
+\href{https://doi.org/10.1080/10635150802158670}{DOI}.
+\bibitem{goldman} N. Goldman and Z. Yang. A codon-based model of
+nucleotide substitution for protein-coding DNA sequences.
+\emph{Molecular Biology and Evolution}, 11:725--736, 1994.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a040153}{[DOI]}.
+\bibitem{miyazawa} S. Miyazawa. Selective constraints on amino acids
+estimated by a mechanistic codon substitution model with multiple
+nucleotide changes. \emph{PLoS ONE}, 6:e17244, 2011.
+\href{https://doi.org/10.1371/journal.pone.0017244}{doi:10.1371/journal.pone.0017244}.
+\bibitem{minin} V. N. Minin and M. A. Suchard.
+Fast, accurate and simulation-free stochastic mapping.
+\emph{Philosophical Transactions of the Royal Society B}, 363:3985--3995, 2008.
+\href{https://doi.org/10.1098/rstb.2008.0176}{doi:10.1098/rstb.2008.0176}.
+\end{thebibliography}
+\end{document}
