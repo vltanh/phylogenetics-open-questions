@@ -1,0 +1,95 @@
+version: v0.4
+project:
+  name: Exact banded Gibbs draws for Mitchison's tree-HMM
+  description: An exact posterior-preserving first-exit certificate for banded leaf Gibbs sampling.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+repository:
+  role: substantive-development
+sources:
+- title: Exact banded Gibbs draws for Mitchison's tree-HMM
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: other
+- title: A probabilistic treatment of phylogeny and sequence alignment
+  authors:
+  - Graeme J. Mitchison
+  id: doi:10.1007/PL00006524
+  type: article
+  location: Equation (6), Fig. 1, pp. 16–17 and Conclusions, p. 21
+  relationship: background
+  author_endorsement: not-contacted
+- title: 'The Cumulative Indel Model: Fast and Accurate Statistical Evolutionary Alignment'
+  authors:
+  - Nicola De Maio
+  id: doi:10.1093/sysbio/syaa050
+  type: article
+  location: 'Fast Dynamic Programming Approximation: Adaptive Banding'
+  relationship: background
+  author_endorsement: not-contacted
+classification:
+  arxiv:
+  - q-bio.QM
+  - cs.DS
+related_formalizations: []
+automation:
+  methods:
+  - method: agent
+status:
+  scope: Star-rule factorization, subprobability rows, restricted forward recurrence, first
+    exits, early threshold, exact mixture, and cost and refresh identities.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+fidelity:
+  divergences: The manuscript establishes the flagged traceback, the equality of joint transition
+    kernels, and the short-branch family and full-grid cost.
+review:
+  status: independently-verified
+  notes: The extracted archive is checked by Lean, NanoDa and verified Con-Ron.
+alignment:
+  namespace: BandGibbsChallenge
+  statements:
+  - source: Theorem 1, frozen star-rule factors cancel in leaf conditioning
+    lean: BandGibbsChallenge.original_factorization
+    module: BandGibbs.Solution
+    status: proved
+  - source: Theorem 1, sums of outgoing edge weights are at most one
+    lean: BandGibbsChallenge.profile_rows_bounded
+    module: BandGibbs.Solution
+    status: proved
+  - source: Theorem 3, expected cost is linear under the certificate
+    lean: BandGibbsChallenge.expected_cost_linear
+    module: BandGibbs.Solution
+    status: proved
+  - source: Theorem 3, two-leaf posterior kernel realizes the close-guide family
+    lean: BandGibbsChallenge.sister_refresh_kernel
+    module: BandGibbs.Solution
+    status: proved
+  - source: Equation (2), the restricted start row
+    lean: BandGibbsChallenge.band_forward_zero
+    module: BandGibbs.Solution
+    status: proved
+  - source: Equation (2), the restricted forward recurrence
+    lean: BandGibbsChallenge.band_forward_step
+    module: BandGibbs.Solution
+    status: proved
+  - source: Equation (2), summing terminal weights gives the inside mass
+    lean: BandGibbsChallenge.terminal_band_forward
+    module: BandGibbs.Solution
+    status: proved
+  - source: Theorem 2, first-exit prefix bound on outside weight
+    lean: BandGibbsChallenge.first_exit_upper
+    module: BandGibbs.Solution
+    status: proved
+  - source: Theorem 2, the early threshold is a lower bound on the posterior inside probability
+    lean: BandGibbsChallenge.early_threshold_below_posterior
+    module: BandGibbs.Solution
+    status: proved
+  - source: Theorem 2, equality of returned and original Gibbs path probabilities
+    lean: BandGibbsChallenge.exact_draw_mass
+    module: BandGibbs.Solution
+    status: proved
