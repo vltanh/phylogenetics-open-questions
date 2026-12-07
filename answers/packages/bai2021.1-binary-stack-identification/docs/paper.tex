@@ -1,0 +1,90 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\DeclareMathOperator{\id}{id}
+\DeclareMathOperator{\supp}{supp}
+\title{Binary ancestral profiles determine\protect\\the stack identification against arbitrary binary rivals}
+\author{Formal Phylogenetics research draft}
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Bai, Erdős, Semple and Steel asked whether an orchard network and an arbitrary network with the same ancestral profile must have isomorphic stack identifications. The unrestricted statement is false by a published three-leaf pair of stack-free networks, one binary and the other semi-binary. The statement holds for two binary networks even when the rival is nonorchard. The multiplicities of path-count vectors determine the in-degrees after stack identification, and an orchard reduction argument rules out parallel arcs in the rival identification. A published two-leaf binary pair shows that the profile can still admit a nonorchard realization.
+\end{abstract}
+
+\section{Definitions and the published obstruction}
+
+The networks follow the convention of Bai et al.~\cite[Section 2]{bai}. The root has in-degree zero and out-degree two. Leaves have in-degree one, out-degree zero, and distinct labels in $X$. An internal vertex other than the root is either a tree vertex of in-degree one and out-degree two or a reticulation of in-degree at least two and out-degree one. There are no parallel arcs. We call the root and tree vertices \emph{branching vertices}. Binary networks require every reticulation to have in-degree two. A single labeled vertex is allowed as a network on one leaf.
+
+A cherry consists of two leaves with the same parent. A reticulated cherry $(a,b)$ has a branching parent of $a$ with another child, the reticulation parent of $b$. Reduce a cherry by deleting one leaf and suppressing its parent. Cut a reticulated cherry by deleting the arc between the parents and suppressing every resulting in-degree-one out-degree-one vertex. A network is orchard if these operations can reduce it to one vertex. The stack identification $\id(N)$ contracts every arc between two reticulations, retaining multiplicities if a parallel arc results. Bai et al.~\cite[Corollary 4.2]{bai} show that for orchard networks this is again a phylogenetic orchard network.
+
+The ancestral profile is the multiset of vectors $\mu(v)=(\#\{v\leadsto x\})_{x\in X}$ for nonleaves, with a fixed ordering of the leaf labels. Adjoining one unit vector $e_x$ per leaf gives the equivalent full $\mu$-multiset. We include these leaf vectors below. The profile of a reticulation equals its child's profile. At a branching vertex the vector is the sum of its two children's vectors, each nonzero.
+
+Theorem 3.2 of Bai et al. assumes $N$ and $N'$ are orchard and asserts $\id(N)\cong\id(N')$ if the profiles coincide. Section 5 asks whether one can drop the assumption on $N'$, including when both networks are binary. Reichling, van Iersel and Murakami~\cite[Fig.~1, p.~2 and Fig.~2, p.~3]{rim} already give a counterexample under the unrestricted in-degree convention. Their left network is a binary stack-free orchard, and their right network is a semi-binary stack-free network with two in-degree-three reticulations. The profiles agree and the reticulation counts differ. Since both networks are stack-free, their stack identifications are the networks themselves. Thus the figure directly refutes the unrestricted conclusion. The binary proof uses cherry reductions and vector multiplicities. Its reconstruction step uses the indegree-augmented theorem of Reichling et al.~\cite[Theorem 1, p.~14]{rim}.
+
+\section{The binary conclusion}
+
+\begin{lemma}[Branching vectors in an orchard]\label{lem:branch}
+Every branching vertex of an orchard network has paths to at least two distinct leaves. For any branching vertex $u$ and any other vertex $v$, $\mu(u)\ne 2\mu(v)$. No two distinct branching vertices have equal $\mu$-vectors.
+\end{lemma}
+\begin{proof}
+Every surviving branching vertex still has two children. A cherry reduction suppresses the branching parent of the deleted leaf. A reticulated cherry cut suppresses the branching parent of the nonreticulate leaf. That parent cannot be the root, since the root would then have the nonreticulate leaf and the reticulate parent as children, leaving no route to the other parent of the reticulation. Any shortcut replaces an arc on a route to a leaf whose unique incoming arc was deleted, so it does not identify two children of a surviving branching vertex. When removed, it is the parent of a cherry, or the branching parent of a reticulated cherry. In either case it has paths to two different current leaves. Suppression replaces directed paths by arcs, so these leaves were reachable from the vertex before any operations.
+
+Under a cherry reduction the remaining vectors are restricted to the remaining leaf set. Under a reticulated cherry cut $(a,b)$ they are updated by replacing the $b$ coordinate by $\mu_b-\mu_a$~\cite[Lemma 4.3]{bai}. For the second operation every path to $a$ from a surviving vertex reaches the branching parent of $a$. Exactly that many paths to $b$ used the deleted arc. Thus both operations are linear updates on vectors for surviving vertices.
+
+Suppose two distinct branching vertices have equal vectors. Follow a complete reduction sequence until the first is removed. Just before that move its vector is $e_a+e_b$ for the two leaves in the move, and so is the other's vector. Deleting $b$ in a cherry reduction with that deletion order, or performing the coordinate subtraction in a reticulated cut with leaf $b$ reticulate, leaves the other vertex with just one leaf in its support. If the cherry reduction deletes $a$, the same argument leaves $b$ as the only supported leaf. This contradicts the first claim in the remaining orchard network.
+
+For $\mu(u)=2\mu(v)$, follow reticulation children from $v$ until reaching a nonreticulation vertex with the same vector. A leaf is impossible by the first claim for $u$, so this yields a branching vertex $w$. It differs from $u$ because their nonzero vectors differ. Until either is removed, the relation $\mu(u)=2\mu(w)$ holds. Vertex $u$ cannot be removed first because its vector at removal would have two coordinates equal to one. When $w$ is removed first, its vector is $e_a+e_b$, so $u$ survives the move with a vector supported on one leaf, again impossible.
+\end{proof}
+
+\begin{theorem}[Binary competitors]\label{thm:binary}
+Let $N$ and $N'$ be binary phylogenetic networks on the same labeled leaves. If $N$ is orchard and their ancestral profiles agree, then $\id(N')$ is a phylogenetic network and $\id(N)\cong\id(N')$. The rival need not be orchard.
+\end{theorem}
+
+\begin{proof}
+A vector class consists of the vertices with the same full $\mu$-vector. Every class in any network contains at least one nonreticulation vertex, by following reticulation children in the finite acyclic graph. In $N$ there is exactly one: two leaves have different vectors, a leaf's vector has just one nonzero entry, and the branching vertices have distinct vectors by Lemma~\ref{lem:branch}. With $m$ nonleaves and $n$ leaves, a binary network has $(m-n+1)/2$ reticulations, by equating the sum of in-degrees with the sum of out-degrees. The two networks have the same $m$ and $n$. They have the same number of nonreticulations, and hence every class in $N'$ also contains exactly one nonreticulation. The single-leaf case with an orchard source has no internal vertices and is immediate. The nonreticulation in a class will be called its terminal vertex.
+
+In a class of size $g>1$, each of its $g-1$ reticulations has a unique path using only reticulation arcs until its last arc to the terminal. The terminal cannot be the root, and it has just one parent. Thus all the class's reticulations are joined by reticulation arcs and collapse to one vertex. The class has $g-1$ internal arcs and its incoming in-degrees total $2(g-1)+1$, so it has exactly $g$ arcs entering from outside. After identification its two vertices are one reticulation of in-degree $g$ and the terminal of in-degree one. A singleton class has just its nonreticulation, of in-degree one unless it is the root.
+
+Any parallel arcs created by the collapse of $N'$ must arise from a branching vertex that sent both children into the same reticulation class. Its original vector would be $2q$ for the common vector $q$ of that class. This cannot occur as the same two vectors occur in $N$, where every vector is the vector of its own terminal class representative. A leaf cannot have vector $2q$, and a branching vertex cannot have it by Lemma~\ref{lem:branch}. The quotient is acyclic. The sum of the original path counts on every arc from a branching vertex strictly decreases, and the value on a quotient reticulation equals its terminal's value. Every quotient reticulation has a nonreticulation child, so a cycle would have an edge from a branching vertex. The collapse preserves path counts because for each incoming arc to an identified component there is exactly one directed suffix inside it to the terminal. This gives a path bijection with the original network. In particular, the identified rival is stack-free and semi-binary.
+
+The common full multiset now determines the modified multiset of $(\mu,\text{in-degree})$ pairs of either identification. For a class of multiplicity $g>1$ emit $(q,g)$ for its collapsed reticulation and $(q,1)$ for its terminal. For a singleton emit $(q,1)$, except that the root contributes $(q,0)$. The root has the unique largest coordinate sum because all vertices are reachable and the first arc out of the root strictly decreases that sum. The identified $N$ remains orchard by~\cite[Corollary 4.2]{bai}. Theorem 1 of Reichling et al.~\cite{rim} applies to these two stack-free semi-binary networks with the same modified multiset and proves the isomorphism.
+\end{proof}
+
+This gives an input transformation for binary profiles known to come from an orchard network. Count the multiplicity of each vector, append the leaf unit vectors if needed, and emit the modified classes above. The transformation requires only sorting or hashing vectors and scanning their coordinate sums. With a comparison sort, $s$ input vectors on $n$ labels cost $O(ns\log s)$ coordinate operations. It supplies the in-degree-augmented input for reconstruction of the common stack identification.
+
+\section{Collapse identification and orchard membership}
+
+Fig.~7, p.~13, of Reichling et al.~\cite{rim} gives a two-leaf binary
+example in which only one network is orchard. To compare it to the
+collapse conclusion, its left network has child lists
+\[
+ \rho:(V,R),\qquad V:(A,R),\qquad A:(a,S),\qquad R:(S),\qquad S:(b).
+\]
+Both networks have reticulations $R,S$. The right network has the same
+lists except $\rho:(V,S)$ and $A:(a,R)$. In both networks the ordered
+nonleaf rows are $(1,3),(1,2),(1,1),(0,1),(0,1)$. In the left network
+two successive cuts of $(a,b)$ leave the tree cherry. In the right
+network no leaf pair is a cherry or reticulated cherry. Both collapses
+replace $R,S$ with one in-degree-three vertex and otherwise have the
+same arcs. Thus the published example prevents strengthening the new
+binary conclusion to identification of the rival's orchard membership.
+
+\paragraph{Credits.}
+Bai, Erdős, Semple and Steel posed the question. Reichling, van Iersel and Murakami published the counterexample in the unrestricted class and the in-degree-augmented theorem. The-Anh Vu-Le directed the research.
+
+\begin{thebibliography}{9}
+\bibitem{bai} A. Bai, P. L. Erdős, C. Semple, and M. Steel.
+Defining phylogenetic networks using ancestral profiles.
+\emph{Mathematical Biosciences} 332, 108537, 2021.
+\href{https://doi.org/10.1016/j.mbs.2021.108537}{DOI}.
+\bibitem{rim} C. Reichling, L. van Iersel, and Y. Murakami.
+Metrics for classes of semi-binary phylogenetic networks using $\mu$-representations.
+\emph{Advances in Applied Mathematics} 172, 102953, 2026.
+\href{https://doi.org/10.1016/j.aam.2025.102953}{DOI}.
+\end{thebibliography}
+\end{document}
