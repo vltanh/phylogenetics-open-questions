@@ -9100,10 +9100,138 @@
    "text": "Use the FID model in methods that estimate multiple alignments and phylogenies simultaneously, to bring them closer to reality.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "Section 6 (Discussion), p. 498",
-   "answer": "Metzler and colleagues give a fixed-tree FID likelihood with globally homologous flanks. Fleißner, Metzler and von Haeseler jointly search trees and alignment histories under stationary TKF2.",
+   "answer": "Metzler and colleagues give a fixed-tree FID likelihood with globally homologous flanks. Fleißner, Metzler and von Haeseler jointly search trees and alignment histories under stationary TKF2. A draft on GitHub uses separately conditioned FID edge bridges and a proper internal-length prior for joint tree and alignment updates.",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "Gives a theoretical co-estimation method using the Table 1 conditional FID bridge on each edge. The model fixes observed leaf lengths, uses a specified proper prior for internal lengths, and redraws affected matchings in topology and length updates. This edgewise conditioning supplies a separate joint law. Empirical mixing and performance under a selected length prior remain open.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Statistical alignment based on fragment insertion and deletion models",
+       "url": "https://doi.org/10.1093/bioinformatics/btg026",
+       "authors": "Metzler",
+       "year": "2003",
+       "shows": "Defines the critical fragment model and fixed-length homologous flanks. It states homology reversal after gap order is forgotten, gives the pair transition laws and proposes joint inference."
+      },
+      {
+       "title": "Stochastic Insertion-Deletion Processes and Statistical Sequence Alignment",
+       "url": "https://doi.org/10.1007/3-540-27110-4_11",
+       "authors": "Metzler et al.",
+       "year": "2005",
+       "shows": "Constructs a variable-fragmentation FID likelihood on a supplied tree, and discusses joint search heuristics associated with the subcritical implementation."
+      },
+      {
+       "title": "Simultaneous Statistical Multiple Alignment and Phylogeny Reconstruction",
+       "url": "https://doi.org/10.1080/10635150590950371",
+       "authors": "Fleissner, Metzler, von Haeseler",
+       "year": "2005",
+       "shows": "Uses subcritical TKF2 with a stationary length law and variable fragmentation in a joint tree and indel history optimization."
+      },
+      {
+       "title": "StatAlign: An Extendable Software Package for Joint Bayesian Estimation of Alignments and Evolutionary Trees",
+       "url": "https://doi.org/10.1093/bioinformatics/btn457",
+       "authors": "Novák et al.",
+       "year": "2008",
+       "shows": "Implements joint posterior sampling for a modified TKF92 model."
+      },
+      {
+       "title": "Simultaneous Bayesian Estimation of Alignment and Phylogeny under a Joint Model of Protein Sequence and Structure",
+       "url": "https://doi.org/10.1093/molbev/msu184",
+       "authors": "Joseph L. Herman, Christopher J. Challis, Ádám Novák, Jotun Hein and Scott C. Schmidler",
+       "year": "2014",
+       "shows": "Uses the TKF92 branch law with stationary length factors, plus ancestral-structure marginalization."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/metzler2003.4-critical-fid-tree",
+     "lean": [
+      {
+       "name": "CriticalFID",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/metzler2003.4-critical-fid-tree/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The verified Challenge preserves the original theorem statements. Additional declarations cover the Table 1 row sums, positive flanked word weights, their reversal after swapping gap roles, and unit mass of the finite conditional word law. The proof map distinguishes this word normalization from the manuscript argument identifying the matching-fibre product. Tree construction and pruning, the forward and traceback algorithms, continuous proposal measures and convergence conditions remain manuscript results.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/a9bd95916e80d127fa5b27aa3e4e219e3a1e5779/answers/packages/metzler2003.4-critical-fid-tree/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/a9bd95916e80d127fa5b27aa3e4e219e3a1e5779/answers/packages/metzler2003.4-critical-fid-tree/docs/paper_routes.tsv", "https://github.com/vltanh/phylogenetics-open-questions/blob/a9bd95916e80d127fa5b27aa3e4e219e3a1e5779/answers/packages/metzler2003.4-critical-fid-tree/lean/palomar/CriticalFID/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a9bd95916e80d127fa5b27aa3e4e219e3a1e5779/formalizations/lean--metzler2003.4-critical-fid-tree.json"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The separately extracted deterministic ZIP passed its file checksums and built under Lean 4 v4.37.0-rc1 with Mathlib at 31ce06eaadf4a200c0e1407c5f10953cf606b8f8. Every registered Solution axiom audit uses only propext, Classical.choice and Quot.sound. Comparator accepted the exact exported Solution under the Lean kernel, NanoDa and verified Con-Ron. The frozen revision 7437b0a3aa5541eb88416a79a2663850da654da7 has sorryAx in its original Solution targets.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/a9bd95916e80d127fa5b27aa3e4e219e3a1e5779/answers/packages/metzler2003.4-critical-fid-tree/palomar-source.zip.sha256", "https://github.com/vltanh/phylogenetics-open-questions/blob/a9bd95916e80d127fa5b27aa3e4e219e3a1e5779/answers/packages/metzler2003.4-critical-fid-tree/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a9bd95916e80d127fa5b27aa3e4e219e3a1e5779/answers/packages/metzler2003.4-critical-fid-tree/lean/palomar/CriticalFID/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/a9bd95916e80d127fa5b27aa3e4e219e3a1e5779/answers/packages/metzler2003.4-critical-fid-tree/lean/palomar/CriticalFID/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/pull/1099"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The Lean transition proof validates the exact exponential table and its gauge identity. Reversing and swapping flanked words is a finite involution. The permutation proof yields symmetry of all words with given endpoint counts and of gap-only paths. A path with all first-row gaps followed by all second-row gaps witnesses positive normalization. The matched-letter and bridge factors reverse by detailed balance and the computed finite identities, and the labelled swap and cancellation reduce to exact algebra.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/a9bd95916e80d127fa5b27aa3e4e219e3a1e5779/answers/packages/metzler2003.4-critical-fid-tree/docs/paper_routes.tsv", "https://github.com/vltanh/phylogenetics-open-questions/blob/a9bd95916e80d127fa5b27aa3e4e219e3a1e5779/answers/packages/metzler2003.4-critical-fid-tree/lean/CriticalFID/Transitions.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a9bd95916e80d127fa5b27aa3e4e219e3a1e5779/answers/packages/metzler2003.4-critical-fid-tree/lean/CriticalFID/Bridges.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a9bd95916e80d127fa5b27aa3e4e219e3a1e5779/answers/packages/metzler2003.4-critical-fid-tree/lean/CriticalFID/Inference.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The Table 1 transition gauge telescopes between homologous flanks. It reverses the order within a gap run path and swaps the gap roles, leaving the weight of the interval and its corresponding homology unchanged. The finite grid sums all admissible words of given endpoints. Independent coefficient extraction and complete backward-trace enumeration agree with the reference. The edge product is root independent by stationary substitution detailed balance. Increasing matchings on a tree give an acyclic residue graph and a feasible joint display. An independently summed synthetic joint law is normalized. The binary NNI witness swaps arm times, the reciprocal witness reverses it, and independent affected-edge draws cancel in the Hastings ratio.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/a9bd95916e80d127fa5b27aa3e4e219e3a1e5779/answers/packages/metzler2003.4-critical-fid-tree/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/a9bd95916e80d127fa5b27aa3e4e219e3a1e5779/answers/packages/metzler2003.4-critical-fid-tree/checks/independent.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/a9bd95916e80d127fa5b27aa3e4e219e3a1e5779/answers/packages/metzler2003.4-critical-fid-tree/checks/critical_fid.py", "https://doi.org/10.1093/bioinformatics/btg026"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Metzler 2003 Section 6 p. 498 proposes using FID for simultaneous alignment and phylogeny inference. Sections 2.1–2.3 and Table 1 supply the flank-conditioned pair law and state homology-level reversibility. Metzler et al. 2005, Section 3.6 and Equation (18), use globally homologous flanks on a fixed tree. The proposed method instead conditions each edge separately on its two lengths and uses its own proper internal-length prior. It supplies a joint theoretical method and leaves empirical performance open.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/btg026", "https://doi.org/10.1007/3-540-27110-4_11", "https://github.com/vltanh/phylogenetics-open-questions/blob/a9bd95916e80d127fa5b27aa3e4e219e3a1e5779/answers/packages/metzler2003.4-critical-fid-tree/docs/paper.tex"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "Metzler and colleagues Sections 3.4 and 3.6 use FID fragment dynamics to evaluate observed-word probabilities on a fixed binary tree under common homologous flanks. The tree-indexed recursion is a likelihood component for joint alignment and topology inference. It computes the globally conditioned model.",
