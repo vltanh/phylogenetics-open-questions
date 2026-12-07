@@ -5,8 +5,9 @@
   score and the nucleotide substitution term. Equations (2a)–(2d)
   give the affine pair grid. Section 3.3 gives a profile sum score
   and occupancy-scaled profile-gap charges. Section 4.1.1 describes
-  the variant with full-weight sequence similarity and §4.1.2
-  records the simple substitution matrix and default gap costs.
+  the variant with full-weight sequence similarity. Section 4.1.2
+  records the simple substitution matrix, and §4.1.4 gives the default
+  gap costs.
   Section 5 p. 1597 asks for a recursive step after the originally
   progressive method. [StrAl](https://doi.org/10.1093/bioinformatics/btl142)
 - Gotoh, Comput. Appl. Biosci. 9(3), 361–370 (1993), System and Methods
