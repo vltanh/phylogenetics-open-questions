@@ -1,0 +1,96 @@
+version: v0.4
+project:
+  name: Local MCMC for multiple alignment under the long-indel model
+  description: Endpoint bridge proposals and exact local posterior updates on a fixed
+    tree.
+  authors:
+  - Formal Phylogenetics
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - stat.CO
+  msc2020:
+  - 92D20
+  - 60J22
+sources:
+- title: Local MCMC for multiple alignment under the long-indel model
+  authors:
+  - Formal Phylogenetics
+  type: original-proof
+  relationship: other
+  location: docs/paper.tex
+- title: A Long Indel Model for Evolutionary Sequence Alignment
+  authors:
+  - István Miklós
+  - Gerton A. Lunter
+  - Ian Holmes
+  id: doi:10.1093/molbev/msh043
+  type: article
+  relationship: background
+  location: Eqs. (7)–(13), Discussion p. 537, and Appendix A Eqs. (19)–(21)
+status:
+  scope: Event balance, length and embedded-jump normalization, positive bridge support,
+    endpoint adjustments and ancestry lengths, conditional product sums, local balance,
+    acceptance comparisons and the factorial majorant.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+review:
+  status: self-assessed
+  notes: The pinned scope is checked by Lake, its target axiom audit and Comparator.
+alignment:
+  namespace: TrajectoryMCMC
+  statements:
+  - source: Section 1, finite and end-adjusted event balance
+    lean: TrajectoryMCMC.longRate_detailedBalance
+    module: TrajectoryMCMC.Solution
+    status: proved
+  - source: Section 1, normalization of the geometric length law
+    lean: TrajectoryMCMC.normalized_length_prior
+    module: TrajectoryMCMC.Solution
+    status: proved
+  - source: Section 2, normalization of the embedded jump law
+    lean: TrajectoryMCMC.embedded_jump_normalizes
+    module: TrajectoryMCMC.Solution
+    status: proved
+  - source: Lemma 1, positive endpoint support
+    lean: TrajectoryMCMC.bridge_positive
+    module: TrajectoryMCMC.Solution
+    status: proved
+  - source: Lemma 1, number of endpoint correction sites
+    lean: TrajectoryMCMC.adjustment_sites
+    module: TrajectoryMCMC.Solution
+    status: proved
+  - source: Section 1, endpoint length of the ancestry row
+    lean: TrajectoryMCMC.owner_length
+    module: TrajectoryMCMC.Solution
+    status: proved
+  - source: Theorem 1, normalized product given a site-factor decomposition
+    lean: TrajectoryMCMC.independent_site_conditional
+    module: TrajectoryMCMC.Solution
+    status: proved
+  - source: Theorem 1, detailed balance given positive collapsed marginals
+    lean: TrajectoryMCMC.star_balance_of_positive_marginals
+    module: TrajectoryMCMC.Solution
+    status: proved
+  - source: Proposition 1, comparison of acceptance bounds
+    lean: TrajectoryMCMC.acceptance_certificate
+    module: TrajectoryMCMC.Solution
+    status: proved
+  - source: Proposition 1, geometric bound on the factorial tail
+    lean: TrajectoryMCMC.exponential_tail_bound
+    module: TrajectoryMCMC.Solution
+    status: proved
+acknowledgements: The-Anh Vu-Le directed research. OpenAI Codex drafted the manuscript
+  and formalization.
+fidelity:
+  divergences: The concrete star balance assumes positive collapsed marginals. Normalization
+    of the full bridge and posterior, extraction of the site's factorization, graph
+    reachability, and equality of the integral and simplex series are manuscript results.
+related_formalizations: []

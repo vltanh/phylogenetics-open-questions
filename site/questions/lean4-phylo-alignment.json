@@ -6900,9 +6900,116 @@
    "text": "Construct a multiple-sequence MCMC version of the long indel alignment algorithm by sampling alignments in local neighborhoods on a phylogenetic tree, using the trajectory likelihood algorithm.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "Discussion, p. 537",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "The draft constructs the local multiple-sequence sampler using the whole-branch integrated likelihood of Appendix A. It covers the finite-sequence model and the reversible counterpart of the source's end-adjusted deletion rates. The theorem assumes a fixed tree and parameters, positive branch times and event support, and a conservative process. Topology inference and mixing rates lie outside the scope.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A “Long Indel” Model for Evolutionary Sequence Alignment",
+       "url": "https://doi.org/10.1093/molbev/msh043",
+       "authors": "Miklós, Lunter, Holmes",
+       "year": "2004",
+       "shows": "Gives the Long Indel rates and integrated trajectory weight and proposes an MCMC sampler using local tree neighborhoods."
+      },
+      {
+       "title": "BayesCAT: Bayesian co-estimation of alignment and tree",
+       "url": "https://doi.org/10.1111/biom.12640",
+       "authors": "Heejung Shim and Bret Larget",
+       "year": "2018",
+       "shows": "Implements exact local proposals for full timed indel histories, including an endpoint correction event."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/miklos2004.3-local-trajectory-mcmc",
+     "lean": [
+      {
+       "name": "TrajectoryMCMC",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/miklos2004.3-local-trajectory-mcmc/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Lean covers event detailed balance, geometric and embedded jump normalization, positive bridge mass and exact adjustment-site cardinality, ancestor-row lengths, conditional product and star-balance algebra, and acceptance and factorial-tail inequalities. The full bridge and posterior normalization, tree reachability, concrete site-factor extraction and the simplex integral identity are manuscript results.",
+          "evidence": ["answers/packages/miklos2004.3-local-trajectory-mcmc/docs/FORMALIZATION.md", "answers/packages/miklos2004.3-local-trajectory-mcmc/lean/TrajectoryMCMC/Defs.lean", "answers/packages/miklos2004.3-local-trajectory-mcmc/lean/palomar/TrajectoryMCMC/Challenge.lean", "answers/packages/miklos2004.3-local-trajectory-mcmc/lean/palomar/TrajectoryMCMC/formalization.yaml"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The Palomar v0.4 metadata, archive checksum, extracted exact Python checks, pinned Lake build and target axiom audit pass. Comparator accepts the extracted challenge and solution through Lean, NanoDa and verified Con-Ron. The Solution uses propext, Quot.sound and Classical.choice.",
+          "evidence": ["answers/packages/miklos2004.3-local-trajectory-mcmc/lean/lean-toolchain", "answers/packages/miklos2004.3-local-trajectory-mcmc/lean/scripts/Audit.lean", "answers/packages/miklos2004.3-local-trajectory-mcmc/lean/palomar/TrajectoryMCMC/formalization.yaml", "answers/packages/miklos2004.3-local-trajectory-mcmc/lean/palomar/TrajectoryMCMC/comparator.json", "answers/packages/miklos2004.3-local-trajectory-mcmc/submission/SHA256SUMS"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Opposite marked events share their endpoint factor and their length powers agree by addition. The bridge has a positive complete-prefix term and its single adjustment is indexed by the feasible sites. The collapsed flow uses the minimum of the two proposal flows, and site sums factor over the full finite assignment space. Interval inequalities certify each decision. Successive exponential-series terms obey the geometric bound used in the tail majorant.",
+          "evidence": ["answers/packages/miklos2004.3-local-trajectory-mcmc/lean/TrajectoryMCMC/Results.lean", "answers/packages/miklos2004.3-local-trajectory-mcmc/lean/scripts/Audit.lean", "answers/packages/miklos2004.3-local-trajectory-mcmc/docs/paper.pdf"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Each compatible finite path arises from its complete jump prefix or its prefix without the last event followed by a uniform length adjustment. The geometric indel rates satisfy event balance and a linear exit-rate bound. Conditional letter factors separate by their unique parent or insertion, and the collapsed Metropolis ratio followed by the conditional draw preserves the augmented posterior. Positivity gives reachability by successively setting final vertex words and edge paths. Independent rational uniformization and binary test draws verify the numerical bounds and decisions. The nested-simplex coefficient calculation yields a factorial majorant.",
+        "evidence": ["https://doi.org/10.1093/molbev/msh043", "https://doi.org/10.1111/biom.12640", "https://github.com/vltanh/phylogenetics-open-questions/pull/1386/commits/a85dab4124c8e7c7d2101cdee933522410205a9e", "answers/packages/miklos2004.3-local-trajectory-mcmc/docs/paper.pdf", "answers/packages/miklos2004.3-local-trajectory-mcmc/checks/verify.py", "answers/packages/miklos2004.3-local-trajectory-mcmc/checks/independent.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The Discussion on p. 537 explicitly couples local alignment MCMC to Appendix A's integration of event times. Equations (7)–(8) give the finite-word rates and Eq. (11) gives the terminal deletion multipliers. The positive exponent in the geometric detailed-balance ratio determines the corresponding insertion rate. BayesCAT already uses an exact timed local sampler and a bridge with a final forced event; the draft uses an untimed jump-count prefix, whole-branch integration, and a collapsed center word at fixed parameters.",
+        "evidence": ["https://doi.org/10.1093/molbev/msh043", "https://doi.org/10.1111/biom.12640", "https://github.com/ihh/trajectory-likelihood/tree/ec1528ed1f4b4e98924c9283dd9a10da90a2978d", "https://github.com/vltanh/phylogenetics-open-questions/pull/1386/commits/a85dab4124c8e7c7d2101cdee933522410205a9e", "answers/packages/miklos2004.3-local-trajectory-mcmc/docs/SOURCES.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "BayesCAT implements an exact history-augmented sampler for the reversible finite-sequence long-indel setting. Its proposals can update the ancestral length and histories of the three incident branches. The likelihood and proposals carry event times as latent variables. The requested Appendix A calculation integrates those event times, which is a separate part of the question.",
