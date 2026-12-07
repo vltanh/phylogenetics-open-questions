@@ -9375,7 +9375,74 @@
    "text": "Improve the approximation ratios of the steps of the algorithm, whose overall ratio 8 for MAF on k binary trees is worse than the ratio k + 1 of Hein et al. for small k.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 4 (Conclusion), p. 244"
+   "state": "partial",
+   "at": "Section 4 (Conclusion), p. 244",
+   "answer": "The later rooted agreement-forest algorithm gives a factor-three overall guarantee for binary inputs. Chataigner’s conflict-cut and separation step bounds remain a separate question.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "The polynomial-time replacement improves the overall binary-input guarantee from eight to three and analyzes its own edge-removal steps. The literal question about sharper bounds for Chataigner’s original conflict-cut and separation steps remains open here.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Approximating the Maximum Agreement Forest on k trees",
+       "url": "https://doi.org/10.1016/j.ipl.2004.11.004",
+       "authors": "Chataigner",
+       "year": "2005",
+       "shows": "Defines rooted binary inputs without a root taxon, uses the component count minus one in its factor-eight proof, and asks for better ratios for its individual steps."
+      },
+      {
+       "title": "Approximating Maximum Agreement Forest on Multiple Binary Trees",
+       "url": "https://doi.org/10.1007/s00453-015-0087-6",
+       "authors": "Jianer Chen, Feng Shi, and Jianxin Wang",
+       "year": "2016",
+       "shows": "A polynomial-time algorithm achieves ratio $3$ on an arbitrary collection of rooted binary trees on the same label set, improving Chataigner's ratio $8$."
+      },
+      {
+       "title": "Approximation Algorithms for Maximum Agreement Forest on Multiple Trees",
+       "url": "https://doi.org/10.1007/978-3-319-08783-2_33",
+       "authors": "Feng Shi, Jianer Chen, Qilong Feng, and Jianxin Wang",
+       "year": "2014",
+       "shows": "Gives a factor-three approximation for rooted binary inputs. The related proof treats rooted forests and telescopes the increase in the optimum. If the starting forest order is $b$, the output order $A$ and optimum $O$ satisfy $A-b\\le 3(O-b)$."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/chataigner2005.1-three-approximation-literature",
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "The proof of Theorem 5.2 telescopes the optimum increases to A−O ≤ (2/3)(A−b), where b is the starting order, O the original optimal order and A the output order. Rearranging gives A−b ≤ 3(O−b). The fresh root marker is isolated in every input forest, so adding or removing that singleton gives a bijection with Chataigner’s rooted agreement forests. Starting order b=2 converts both shifted orders into cut counts on the original trees.",
+        "evidence": ["https://doi.org/10.1016/j.ipl.2004.11.004", "https://doi.org/10.1007/s00453-015-0087-6", "https://arxiv.org/pdf/1411.0062#page=19", "https://github.com/vltanh/phylogenetics-open-questions/blob/dfecf4eaaa0aa4874f5f69d081e8d1e405c9a644/answers/packages/chataigner2005.1-three-approximation-literature/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Chataigner’s full §2 and §§3–4 were checked in the local primary copy. The original rooted convention has no root taxon, its cost is component count minus one, and its literal question concerns the conflict-cut and separation steps. COCOON Theorem 3 and the Algorithmica paper give a factor-three replacement. Theorem 5.2 of the companion rooted-forest proof gives the shifted cut count bound; a compulsory isolated root marker preserves the feasible forests on the original taxa. This improves the overall factor and leaves the original step-by-step question open.",
+        "evidence": ["https://doi.org/10.1016/j.ipl.2004.11.004", "https://doi.org/10.1007/978-3-319-08783-2_33", "https://doi.org/10.1007/s00453-015-0087-6", "https://arxiv.org/pdf/1411.0062#page=19", "https://github.com/vltanh/phylogenetics-open-questions/blob/dfecf4eaaa0aa4874f5f69d081e8d1e405c9a644/answers/literature--chataigner2005.1--three-approximation.json"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "chataigner2005.2",
@@ -13591,7 +13658,73 @@
    "text": "Extend the computation of gene tree probabilities under the MSC and network MSC, and hence pSTD, from a single sampled lineage per species to more complex sampling schemes with several lineages per species.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 205"
+   "state": "solved",
+   "at": "Discussion, p. 205",
+   "answer": "Published exact algorithms compute rooted gene-tree topology probabilities for multiple labelled samples per species on trees (CompactCH) and networks (allele-mapping and coalescent-history sums). Applying the original pSTD formulas to the two resulting laws gives the requested extension.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Use the same set of distinctly labelled, contemporaneous haploid copies for the two models and enumerate each rooted binary unranked topology once. Evaluate its probability with each model's own sample-to-population assignment, so different assignments can represent alternative delimitations of the same sampled individuals. Within-population coalescence can make terminal branch lengths relevant. In a network, lineages still distinct at a hybridization can choose different parents. Arrays of topology probabilities must use matching topology keys. For zero probabilities the divergences use their usual extended-real conventions. The published PSTDistanceR wrapper passes a species tree and an output prefix to HYBRID-COAL. Applying the formulas with repeated samples requires a probability routine that accepts the copy assignments.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Probabilistic Species Tree Distances: Implementing the Multispecies Coalescent to Compare Species Trees Within the Same Model-Based Framework Used to Estimate Them",
+       "url": "https://doi.org/10.1093/sysbio/syz031",
+       "authors": "Adams, Castoe",
+       "year": "2020",
+       "shows": "Defines pSTD as a comparison of gene-tree topology laws. The discussion identifies single-copy sampling as a restriction of the probability calculation used."
+      },
+      {
+       "title": "An algorithm for computing the gene tree probability under the multispecies coalescent and its application in the inference of population tree",
+       "url": "https://doi.org/10.1093/bioinformatics/btw261",
+       "authors": "Wu",
+       "year": "2016",
+       "shows": "CompactCH computes rooted gene-tree topology probabilities through compatible compact coalescent histories. Figure 1 assigns distinct sample labels to each sampled copy and puts their lineages in their assigned terminal populations."
+      },
+      {
+       "title": "The Probability of a Gene Tree Topology within a Phylogenetic Network with Applications to Hybridization Detection",
+       "url": "https://doi.org/10.1371/journal.pgen.1002660",
+       "authors": "Yu, Degnan, Nakhleh",
+       "year": "2012",
+       "shows": "Valid allele mappings assign each labelled copy to a compatible leaf of the unfolded tree. Figure 1 samples two copies from the hybrid species. The formula combines lineage counts on shared network branches and weights parental choices."
+      },
+      {
+       "title": "Displayed Trees Do Not Determine Distinguishability Under the Network Multispecies Coalescent",
+       "url": "https://doi.org/10.1093/sysbio/syw097",
+       "authors": "Sha Zhu and James H. Degnan",
+       "year": "2017",
+       "shows": "Gives an explicit pair of networks that have equal gene topology laws from one sample per species and distinct laws when an additional sample is taken from the hybrid species."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "The inputs to the pSTD sums are probability measures indexed by the same unranked rooted topologies on the labelled copies. Yu et al. Eqs. (3) through (6) combine lineage counts on shared population branches. Zhu and Degnan’s Figure 2 analysis gives different probabilities for the same gene topology under repeated hybrid-species sampling. An independent three-copy tree calculation gives probabilities 1 minus two thirds of exp(-t), and exp(-t)/3 for each other topology when two copies share a terminal population of length t. This verifies terminal-length dependence and the three pSTD formulas on a repeated-sample case.",
+        "evidence": ["https://doi.org/10.1093/sysbio/syz031", "https://doi.org/10.1093/bioinformatics/btw261", "https://doi.org/10.1371/journal.pgen.1002660", "https://pmc.ncbi.nlm.nih.gov/articles/PMC5837799/", "https://github.com/vltanh/phylogenetics-open-questions/blob/48a1210485bce2f24b5f7a5a07050d0dab58666f/answers/literature--adams2020.2--multilineage-probabilistic-distances.json"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Adams and Castoe p. 205 identify the singleton restriction in their probability routine and discuss competing species delimitations. CompactCH Figure 1 and Yu et al. Figure 1 specify compatible tree and network calculations with distinctly labelled copies. The original PSTDistanceR wrapper passes a species tree and output prefix to HYBRID-COAL. The result gives the requested computation as a mathematical composition of published formulas.",
+        "evidence": ["https://doi.org/10.1093/sysbio/syz031", "https://doi.org/10.1093/bioinformatics/btw261", "https://doi.org/10.1371/journal.pgen.1002660", "https://github.com/radamsRHA/PSTDistanceR/blob/ddb543edae68ad36566fcbc0dfeee33c7579863f/R/RunHybridCoal.R", "https://github.com/vltanh/phylogenetics-open-questions/pull/1314"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "adams2020.3",
