@@ -1,25 +1,19 @@
 # Verification and scope
 
-The first rule implements the exact BUILD-based tree consensus definition named by the original authors and extends it to the full compressed 1-nested network convention. In particular, hybrid leaves require expansion before taking induced subnetworks. The implementation returns the first minimizing restricted input if a connected block needs a medoid and several tie. Taking the entire set of medoids gives the permutation-invariant mathematical correspondence.
+The manuscript uses fully expanded rooted cacti for stable-ancestor restrictions. The input and output of the polynomial solver use the compressed source convention, including hybrid leaves. When a lock crosses an ordinary graft, its two-label branch retains the prescribed binet. At a connected block the executable breaks medoid ties by profile order. The mathematical correspondence retains all medoids.
 
-An informative trinet with a cycle-free root and root partition 2+1 requires that the two labels retain their actual binet. A nontrivial binet cannot cross an ordinary graft. The proof passes these lower-dimensional requirements to every recursive block. A three-leaf star is outside the informative locks. The second rule caps rank at the minimum rank among the input networks. On tree profiles it therefore returns exactly the MinILC optimizers. Protecting all unanimous stars supplies a separate variant with an algorithm parameterized by disputed cells. The paper distinguishes that variant and the ordinary rule's weaker bound in the same parameter.
+The minimum-information rule caps the candidate rank at the smallest input rank. The ordinary rule fixes unanimous informative trinets, and the strict rule also fixes unanimous stars. The MinILC equivalence and NP-completeness apply to the ordinary rule. The strict free-cell algorithm is parameterized by the disputed cells. The ordinary rule also has an XP bound in that parameter.
 
-| Lean target | Scope |
+| Registered Lean result | Scope |
 | --- | --- |
-| `projection` | Lemma 1, nested induced restriction in the fully expanded class |
-| `local_exists`, `local_preserves` | Theorem 2, existence and preservation of all informative locks |
-| `local_unanimous` | Theorem 2, unanimous inputs |
-| `tree_build` | Theorem 2, equality with graph-based Aho construction on trees |
-| `minimum_tree` | Theorem 3, equivalence with the MinILC optimization on trees |
-| `bounded_extra` | Theorem 3, existence and upper bound by the number of disputed cells |
-| `finite_tables` | Theorem 3, injection up to isomorphism into free-cell encodings |
+| `unanimous_local` | The common branch of the local recursion returns the shared graph up to isomorphism, given uniqueness of the full-block restriction of one voter. |
+| `input_admissible`, `optimal_exists` | A least-rank voter is feasible in either mode, and the score attains a minimum. |
+| `optimal_extras_le_disputed` | Every optimum has at most as many extra informative cells as disputed cells, given that a voter's induced trinet has a well-defined star status. |
+| `resolvedCount_eq_extras_add_locks`, `minimum_tree_of_feasible_equivalence` | The informative count is the sum of the extra count and the fixed lock count. This identifies minimizers with MinILC minimizers when the two tree feasibility predicates coincide. |
+| `finite_tables_of_encoding` | Free cells determine admissible networks up to label-preserving isomorphism, given a compatible complete coding by `Fin 84` that determines each valid network. |
 
-The Lean graph model directly uses the canonical fully expanded networks, with unary reticulations and labelled indegree-one leaves, or an isolated root for a singleton. The compressed-to-expanded conversion and its inverse are given in the paper and in Python. Isomorphisms fix taxon labels. Dense reconstruction is a primary-source algorithm used in the proof of the time bound. The executable optimization verifier enumerates the complete finite network space for small inputs. The time bounds and the application of published NP-hardness are documented in the paper; their combinatorial content is represented by the tree specialization and table injection targets.
+The structural proof of nested restriction and uniqueness, the local recursion's existence and lock preservation, its BUILD specialization, the equality of the tree feasibility predicates, the complete trinet coding, and the hardness and running-time claims are manuscript results.
 
-## Checks performed
+The finite executable checks cover complete four-taxon tables, nested restrictions, independent tree BUILD, informative locks, and minimum-information and protected-star optima. The independent path oracle computes stable ancestors by intersecting every directed path to each selected leaf. It uses labelled graph isomorphism to compare direct and nested restrictions on generated cacti and to inspect the local rule. A crossing-lock fixture requires a reticulate binet at an ordinary graft, and small-profile fixtures check unanimous and conflicting binets.
 
-- Tectonic compiled the four-page PDF. PDF metadata and text extraction were checked.
-- The oracle generated all 1,508 compatible network encodings on four named taxa. Their expanded graphs have distinct complete trinet tables. All 18,096 nested restrictions from four labels through three labels to two agreed with direct restriction.
-- All 325 unordered pairs of distinct four-taxon trees matched a separate implementation of classical triplet BUILD. In 120 network profiles, the returned graph preserved all 118 unanimous informative cells encountered. Forty additional tree profiles agreed with direct MinILC optimization; the hard-star objective was also tested.
-- Both command-line solvers were exercised on the example with a reticulate leaf. The exact solver uses network enumeration and the polynomial solver uses the block rule.
-- The registry metadata and static Lean source checks passed. The Challenge, library and Solution declare eight identical signatures. Eight substantive library proofs and the separate Challenge placeholders are unfinished. Lean compilation, kernel proof checking and comparator execution were deferred.
+The standalone archive builds with the pinned Lean and Mathlib revisions. The audit verifies the library and Solution axioms. The registration uses the Lean kernel, NanoDa and verified Con-Ron.
