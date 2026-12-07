@@ -1,0 +1,112 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.88in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\title{Balanced cluster sizes in Bayesian concordance analysis}
+\author{Formal Phylogenetics}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+An\'e et al. ask for concordance priors that predict comparable sizes for two competing gene-tree clusters and for the two minor clusters of a three-history model. We give a finite-cohort prior on their original topology base. It preserves the distribution of the number of topologies, optionally together with the largest cluster size, while stochastically decreasing the requested size gaps. Conditional likelihood updates use a count-level formula and exact coefficient recursions. There is a tradeoff between preserving the original cluster-count law at all cohort sizes and achieving strict balance. We also give a size-consistent finite-mixture alternative when this exact count-law calibration can be relaxed.
+\end{abstract}
+
+\section{The comparison at the same number of histories}
+An\'e et al. \cite[Discussion, p.~423]{ane} discuss two predictions of their Dirichlet process (DP) concordance prior. Given two histories, the larger cluster is usually much larger. Given three histories, even the two smaller clusters can be quite unequal. The authors cite hybrid speciation and lineage sorting as settings in which the respective sizes could be closer. For example, the three-species coalescent with one lineage per species gives equal probabilities to the two discordant histories on a resolved species tree \cite[pp.~570--571]{pamilo}. Equality of underlying probabilities still allows unequal realized counts. The comparisons below concern the distribution of those counts. The distinct question about priors on topological similarity is outside our scope.
+
+Use their uniform finite base with $T$ distinct topologies, $G\ge1$ labelled loci, and $a=\alpha/T>0$. A gene-to-tree map $z$ assigns each locus a topology. Write $n_t=n_t(z)$ for its cluster sizes, $K=|\{t:n_t>0\}|$, and $M=\max_t n_t$. The DP prior is proportional to
+\[
+ W_1(z)=\prod_{t=1}^T(a)_{n_t},\qquad (a)_k=\prod_{j=0}^{k-1}(a+j).
+\]
+The omitted normalizer is $(Ta)_G$. We work on the same labelled topology space and define the count of agreeing locus pairs
+\[
+ D(z)=\sum_{t=1}^T\binom{n_t}{2}.
+\]
+For $0<\gamma\le1$ let $w_\gamma(n)=(a)_n\gamma^{\binom n2}$ and $W_\gamma(z)=\prod_t w_\gamma(n_t)$. Choose $H(z)=K(z)$, or $H(z)=(K(z),M(z))$. Calibrate the law of $H$ by retaining its original DP probabilities. With
+\[
+ Z_\gamma(h)=\sum_{z:H(z)=h} W_\gamma(z),
+\]
+the new prior is
+\begin{equation}\label{eq:prior}
+ P_\gamma(z)=\frac{W_\gamma(z)}{(Ta)_G}\,
+                    \frac{Z_1(H(z))}{Z_\gamma(H(z))}.
+\end{equation}
+Each stratum in the sum has positive normalizing mass. This symmetric construction treats topology labels and loci exchangeably and has a uniform single-locus marginal. An exponential tilt of a baseline partition law appears in the centered partition framework of Paganin et al. \cite[Eq.~(3.1)]{paganin}. For the singleton center, a pair-disagreement loss counts $D$. Here we calibrate the distribution of $H$ before tilting and exploit the sizes to compute normalizers.
+
+\begin{theorem}[Balance, calibration and the coalescent-motivated gap]\label{thm:balance}
+For $0<\gamma'<\gamma\le1$, conditional on a given $H$ the variable $D$ is stochastically smaller at $\gamma'$ than at $\gamma$. The inequality is strict at every threshold with probability strictly between zero and one. With $H=K$ it follows that, conditional on $K=2$, the difference of the two sizes is stochastically smaller. With $H=(K,M)$ it follows that, conditional on $K=3$, the difference of the two smaller sizes is stochastically smaller, and the distribution of the largest size is unchanged. The conditional orderings within each stratum also hold after multiplying both laws by a common nonnegative likelihood with positive conditional evidence there.
+\end{theorem}
+\begin{proof}
+In any stratum the probability ratio for the two laws is proportional to $(\gamma'/\gamma)^{D(z)}$, including after multiplying by the same likelihood. Thus the probability of $D\ge d$ decreases for every threshold $d$. To see strictness, multiply an increasing indicator of that event by the strictly decreasing likelihood ratio. The covariance is strictly negative whenever both the event and its complement have positive mass, by evaluating its usual two-independent-copies expression.
+
+If $K=2$ let $d=n_{(1)}-n_{(2)}\ge0$. Then $D=(G^2+d^2-2G)/4$, strictly increasing in $d$ on its support. If $K=3$ and $M=m$, write $d=n_{(2)}-n_{(3)}$. Then
+\[
+ D=\binom m2+\frac{(G-m)^2+d^2-2(G-m)}4.
+\]
+Thus the conditional minor-gap ordering applies at each feasible $m$. Eq.~\eqref{eq:prior} gives both priors the same distribution of $M$ conditional on $K=3$, so mixing over $m$ gives the marginal ordering in that stratum. The posterior ordering within each $(K,M)$ need not yield the same posterior distribution of $M$.
+\end{proof}
+
+In any stratum with more than one possible $D$, differentiating its expectation with respect to $\log\gamma$ gives $\operatorname{Var}_\gamma(D)>0$. Thus any target conditional mean strictly between the minimum $D$ and the original mean has a unique tuning parameter in $(0,1)$. As $\gamma\downarrow0$ the within-stratum law approaches the baseline law restricted to the minimum-$D$ assignments. This specifies the extent of the predictive change without choosing a universal parameter.
+
+\section{Collapsed likelihood updates}
+Let $F_{\gamma,m}(x)=\sum_{r=1}^m w_\gamma(r)x^r/r!$. The normalizing masses are
+\begin{align}
+ Z_\gamma(k)&=\binom Tk G!\,[x^G]F_{\gamma,G}(x)^k,\
+ Z_\gamma(k,m)&=\binom Tk G!\,[x^G]\bigl(F_{\gamma,m}(x)^k-F_{\gamma,m-1}(x)^k\bigr).
+ \label{eq:coefficient}
+\end{align}
+For each choice of $k$ distinct topology labels, the multinomial coefficient counts assignments with a given size for each label. The cap limits their largest size, and subtraction removes smaller maxima. With $C_{0,0}=1$ and other entries in row zero equal to zero, coefficients for each cap follow
+\[
+ C_{k,n}=\sum_{r=1}^{\min(m,n)}
+              \frac{w_\gamma(r)}{r!} C_{k-1,n-r}.
+\]
+This computes all $K$ precomputations in $O(K_{\max}G^2)$ arithmetic, where $K_{\max}=\min(G,T)$, or all $(K,M)$ precomputations in $O(K_{\max}G^3)$ by sweeping the caps. The latter cost is for all caps. The shared combinatorial factors cancel in the calibration ratios. These bounds omit rational bit complexity.
+
+\begin{theorem}[Full conditional]\label{thm:gibbs}
+Given the other assignments, let $n_t^-$ count loci at $t$. Let $H_t$ denote the stratum after adding the focal locus to $t$. If the likelihood factors across loci at their assigned topologies and the conditional evidence is positive, the full conditional at locus $i$ has unnormalized weight
+\[
+ L_i(t)\,(a+n_t^-)\gamma^{n_t^-}
+       \frac{Z_1(H_t)}{Z_\gamma(H_t)}.
+\]
+Here $L_i(t)$ may be obtained either from the integrated locus likelihood or from the first-stage posterior divided by its topology prior.
+\end{theorem}
+\begin{proof}
+The other locus likelihoods and the other cluster weights cancel in normalization. For any $n\ge0$, $w_\gamma(n+1)/w_\gamma(n)=(a+n)\gamma^n$. Apply this identity in Eq.~\eqref{eq:prior}. The prior correction restates the original concordance likelihood \cite[Eq.~(1)]{ane}, when the first-stage topology prior is positive at the weights used and the locus nuisance priors match.
+\end{proof}
+
+For an occupied topology the post-addition $K$ is unchanged and $M$ changes to the greater of the existing maximum and the new size. Every unoccupied topology has the same prior multiplier after adding the locus. Its likelihood may depend on its identity. This formula therefore provides a collapsed update without needing to estimate new continuous cluster weights. It can score all topologies in a finite candidate model. Keeping these weights while excluding labels conditions the original posterior on the retained assignments.
+
+\section{A size-consistency tradeoff}
+Any exchangeable law on $G\ge2$ loci satisfies $\Prb(z_1=z_2)=\E[D]/\binom G2$. If a calibrated prior preserves $H$ and strictly decreases $\E[D]$ in a positive-probability stratum, then its induced distribution on two loci gives different concordance probability than the baseline. Consequently its restriction cannot coincide with the two-locus member of a family that preserves the original count law at every cohort size. The two-locus count law already fixes that pair probability.
+
+More generally, the product weights for fixed $0<\gamma<1$ cannot form, for two or more possible topologies, a size-consistent family of strictly positive priors with coefficients depending only on $G,K$. Indeed, summing over one additional locus from any assignment with $K=2$ would require
+\[
+ (a+u)\gamma^u+(a+v)\gamma^v
+\]
+to depend only on $u+v$, since the contributions from the unused topology labels have no dependence on the two positive sizes $u,v$. Comparing $(u,v)$ and $(u+1,v-1)$ forces successive differences of $(a+u)\gamma^u$ to be constant for all $u\ge1$. A positive sequence converging to zero has no such affine representation. This is the direct consistency calculation behind the Gibbs-partition restriction in Gnedin and Pitman \cite[Lemma~2]{gp}. Finite-cohort calibration is appropriate when the cohort size and the distribution of its number of occupied topologies are the elicited quantities.
+
+\section{A size-consistent alternative on the same base}
+A different option is a finite mixture with a random number $C$ of available topologies, in the spirit of Miller and Harrison \cite[Theorem~3.1]{mfm}. Choose $C\in\{1,\dots,T\}$, select a uniform subset of that size, draw a symmetric Dirichlet vector with parameter $\beta>0$ for its frequencies, and generate loci independently given this vector. We choose distinct labels, so different available components cannot collide into the same topology. If full finite assignment support is needed, give $C=T$ positive probability. This model is consistent as loci are added or removed, and every individual locus has the original uniform topology marginal. Giving $C<T$ positive probability places some mass on proper simplex faces, unlike the full-base DP with $a>0$.
+
+For a fixed assignment with $K=k$, its mass under this model is
+\[
+ \left[\sum_{c\ge k}P(C=c)\frac{c(c-1)\cdots(c-k+1)}{T(T-1)\cdots(T-k+1)}
+                  \frac{1}{(c\beta)_G}\right]\prod_t(\beta)_{n_t}.
+\]
+The bracket depends only on $K$ and supplies the collapsed multiplier in place of the calibration ratio. For $\beta>a$ the ratio to the original law conditional on $K$ is proportional to $\prod_{n_t>0}R(n_t)$ where $R(n)=(\beta)_n/(a)_n$. Its successive log increments strictly decrease since $R(n+1)/R(n)=(\beta+n)/(a+n)$ decreases with $n$. For any sizes $u<v-1$, transferring one locus from $v$ to $u$ increases the probability ratio. At $K=2$ this gives decreasing likelihood ratio in the two-cluster gap, and at $K=3$ with a fixed maximum, it gives decreasing likelihood ratio in the minor gap. This yields the same two conditional stochastic comparisons as in Theorem~\ref{thm:balance}. The marginal laws of $K$ and $M$ here are those induced by $C,\beta$, while the finite-cohort model calibrates them to the original prior.
+
+\section{Example at 100 loci}
+In the limit $a\to0$ with a fixed number $k$ of occupied labels, a positive size's coefficient $(a)_r/r!$ divided by $a$ tends to $1/r$. Thus the conditional probability of an ordered positive size vector is proportional to $\prod_j 1/n_j$. For $G=100$ the reference checker averages exact rational weights over these compositions. At $k=2$ the original mean profile is $(86.7081,13.2919)$, and $\gamma=0.95$ changes it to $(52.4797,47.5203)$. At $k=3$ the original limiting profile is $(76.5440,18.8206,4.6354)$. The source reports approximately $(76.5,18.8,4.7)$. Preserving the largest-size law while using $\gamma=0.95$ gives $(76.5440,13.9455,9.5105)$. The expected minor gap shrinks from $14.1853$ to $4.4351$ loci. These examples concern prior predictions and do not evaluate fit to a particular evolutionary history.
+
+\paragraph{Credits.} C\'ecile An\'e, Bret Larget, David A. Baum, Stacey D. Smith and Antonis Rokas posed the question. The-Anh Vu-Le directed the work.
+\begin{thebibliography}{9}
+\bibitem{ane} C. An\'e, B. Larget, D. A. Baum, S. D. Smith and A. Rokas. Bayesian estimation of concordance among gene trees. \emph{Mol. Biol. Evol.} 24, 412--426 (2007). doi:10.1093/molbev/msl170.
+\bibitem{pamilo} P. Pamilo and M. Nei. Relationships between gene trees and species trees. \emph{Mol. Biol. Evol.} 5, 568--583 (1988). doi:10.1093/oxfordjournals.molbev.a040517.
+\bibitem{paganin} S. Paganin, A. H. Herring, A. F. Olshan and D. B. Dunson. Centered partition processes: Informative priors for clustering (with discussion). \emph{Bayesian Analysis} 16, 301--370 (2021). doi:10.1214/20-BA1197.
+\bibitem{gp} A. Gnedin and J. Pitman. Exchangeable Gibbs partitions and Stirling triangles. \emph{J. Math. Sci.} 138, 5674--5685 (2006). doi:10.1007/s10958-006-0335-z.
+\bibitem{mfm} J. W. Miller and M. T. Harrison. Mixture models with a prior on the number of components. \emph{J. Am. Stat. Assoc.} 113, 340--356 (2018). doi:10.1080/01621459.2016.1255636.
+\end{thebibliography}
+\end{document}
