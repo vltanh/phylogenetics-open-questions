@@ -1,5 +1,6 @@
 module
 public import InheritanceQuartets.Defs
+public section
 
 open InheritanceQuartets
 open scoped BigOperators
