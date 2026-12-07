@@ -1,0 +1,13 @@
+import DLCoalPosterior.Solution
+
+#print axioms DLCoalPosterior.bridge_order_statistic_density
+#print axioms DLCoalPosterior.branch_configuration_probability
+#print axioms DLCoalPosterior.independent_module_normalization
+#print axioms DLCoalPosterior.projected_traceback_law
+#print axioms DLCoalPosterior.rare_copy_pattern
+#print axioms DLCoalPosterior.posterior_is_probability
+#print axioms DLCoalPosterior.step_minorization
+#print axioms DLCoalPosterior.rejection_waiting_time
+#print axioms DLCoalPosterior.traceback_posterior_law
+#print axioms DLCoalPosterior.posterior_stationary
+#print axioms DLCoalPosterior.independence_metropolis_tv

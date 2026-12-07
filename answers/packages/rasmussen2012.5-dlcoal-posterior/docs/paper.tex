@@ -1,0 +1,443 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Exp}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\zero}{\boldsymbol 0}
+\newcommand{\ct}{\boldsymbol c}
+\newcommand{\vt}{\boldsymbol v}
+\newcommand{\wt}{\boldsymbol w}
+\title{Sampling the DLCoal reconciliation posterior\\given a gene-tree topology}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+DLCoalRecon estimates a single reconciliation for a given gene-tree topology.
+We condition the duplication--loss prior on the observed locus counts by a
+finite coefficient recursion and a reconstructed birth--death bridge on each
+species edge. A second recursion sums over coalescent reconciliations in each
+dated locus history, respecting daughter-edge completion. Together these
+give independent posterior samples by rejection, an independence Metropolis
+chain with an explicit convergence bound, and draws of the gene-to-locus
+mapping by backward sampling. In a three-copy example the proposal removes
+an arbitrarily rare copy-count event and retains an acceptance probability
+of at least one third.
+\end{abstract}
+
+\section{The target and the observations}
+
+Rasmussen and Kellis \cite[Discussion, p.~763]{rk} proposed sampling the
+locus-tree posterior as an extension of DLCoalRecon. We use their three-tree
+model. Fix a rooted binary dated species tree \(S\) with branch population
+sizes \(N_e>0\) and constant duplication and loss rates \(\lambda,\mu\ge0\).
+A single founding locus starts above or at the species root, with a specified
+stem length \(d_0\) or an independent proper law for that length. The mother
+coalescent has an unbounded ancestral population above the oldest required
+boundary. At each species split each existing locus enters both descendants.
+Within a species branch the independent birth--death processes have rates
+\(\lambda,\mu\) per locus, and at each retained duplication one child is
+uniformly designated the daughter. As in DLCoal we keep the locus history
+reconstructed from the extant loci. We record species boundaries on its
+edges to evaluate population sizes and then suppress any additional
+subdivision vertices when reporting the reconciliation.
+
+There is one sampled allele for each surviving locus in each species, in
+one haploid sample per species. The observed rooted binary gene topology
+\(G\) has distinct tip labels and a supplied tip-to-species map. This map
+determines the observed nonempty vector of locus counts \(\ct\).
+Within each species we assign the observed labels by a uniform bijection
+to the retained endpoint lineage slots, using temporary order to distinguish
+the slots before suppressing that order. For a fixed unlabelled, unoriented
+topology with its species reconciliation, each distinct labelling occurs
+with probability \(|\mathrm{Aut}|/\prod_i c_i!\), where
+\(\mathrm{Aut}\) preserves the rooted shape and species reconciliation.
+Indeed each orbit of slot assignments on the same labelled tree has
+\(|\mathrm{Aut}|\) members. This is the relabelling factor in Rasmussen
+and Kellis \cite[p.~279, Eq.~(12) and the final \(1/N_1\) correction]{spimap},
+whose birth--death topology prior is used in the DLCoal factorization
+\cite[Eq.~(5)]{rk}. We choose daughter flags independently after labelling,
+as in \cite[Eq.~(6)]{rk}. This order accounts for topological symmetries
+before introducing daughter designations. This sampling scheme treats an
+observed zero as absence of any extant locus for the family in that species. The bounded coalescent in
+\cite[Eq.~(3)]{rk} permits more than one sampled allele per locus.
+When a complete partition of the observed genes into extant loci is supplied,
+the same construction counts loci and assigns the known sets of alleles,
+rather than single labels, to the endpoint slots. The coalescent then receives
+all alleles of a locus at its sampled endpoint. Sampling models with unknown
+locus assignments or unobserved surviving loci would require a corresponding
+observation law.
+
+Let \(H=(T^L,t^L,R^L,\delta^L)\) be the dated locus history. A random stem
+length may be kept as an auxiliary coordinate. The DLCoal multilocus
+coalescent occurs conditional on \(H\). A daughter locus has complete
+coalescence by its origin. The reconciliation variable in
+\cite[Eqs.~(4a)--(6), pp.~763--764]{rk} is
+\(R=(T^L,R^G,R^L,\delta^L)\). Here \(R^G\) records the population edge
+of the locus tree for each gene coalescence. We target the law of \(R\)
+conditional on \(G,S,N,\lambda,\mu\) and the specified stem convention.
+Drawing \(H\) and \(R^G\) conditional on the observations and dropping the
+locus times gives this law. Also dropping both mappings and daughter
+designations gives the marginal locus topology posterior. Conditioning the
+presentation on \(\ct\) only divides all prior masses with these labels
+by the same positive constant. We work when the observed counts and the
+given topology have positive joint probability.
+
+The model keeps the source assumptions on independent, unlinked daughter
+loci, absence of gene conversion, and fixation of surviving duplications and
+losses. In particular, observed copy counts and the rooted topology are fixed.
+Zhang and Wu \cite[\S2.2--2.3]{zw} instead use an alignment to search for a
+joint point estimate of a gene tree and reconciliation. Du et al.\
+\cite[\S3.2]{du} sample uniformly from parsimony optima in a DLC model.
+Arvestad et al.\ \cite{arv} use posterior MCMC in a duplication--loss model,
+with no separate coalescent gene tree.
+
+\section{Conditioning the locus proposal on the copy counts}
+
+Write \([\vt]g\) for the coefficient associated with descendant count vector
+\(\vt\) in a probability generating function \(g\). Leaf \(i\) has endpoint
+function \(z_i\) for one locus. At an internal species endpoint multiply the
+two downstream daughter-edge functions for one incoming locus. Their leaf
+coordinates are disjoint. Keep only coordinates \(0\le v_i\le c_i\).
+Zeros and truncated positive coefficients are carried with their absolute
+probabilities throughout.
+
+\begin{theorem}[A count-conditioned locus bridge]\label{t:bridge}
+For an edge of length \(d\), let \(g\) be its downstream endpoint generating
+function and \(s=1-[\zero]g\). Define
+\[
+ D(r)=1+\lambda s\int_0^r e^{(\lambda-\mu)u}\,du,\qquad
+ v(r)=\frac{s e^{(\lambda-\mu)r}}{D(r)},\qquad B=\log D(d).
+\]
+If \(K\) is the number of loci at the edge's downstream endpoint with
+nonempty extant descendants, then
+\[
+ p_0=\Pp(K=0)=1-v(d),\qquad
+ p_k=\Pp(K=k)=v(d)e^{-B}(1-e^{-B})^{k-1}\quad (k\ge1).
+\]
+For \(s>0\), put \(h=(g-[\zero]g)/s\). The edge function \(f\) satisfies
+\begin{equation}
+ [\vt]f=p_0\ind_{\vt=\zero}
+       +\sum_{k=1}^{|\vt|}p_k[\vt]h^k .
+ \label{eq:coeff}
+\end{equation}
+For \(s=0\) it is concentrated at zero.
+
+At a given \(\vt\ne\zero\), draw \(k\) with masses proportional to
+\(p_k[\vt]h^k\) and split the counts across those \(k\) terminal loci with
+ordered joint masses proportional to \(\prod_{j=1}^k[\wt_j]h\) for
+\(\sum_j\wt_j=\vt\). The reconstructed edge history with \(k\) terminal
+loci has the following independent bridge conditional on \(k\).
+Draw \(k-1\) independent uniforms \(U_i\), sort the corresponding times
+\(\log(1+(e^B-1)U_i)\), and convert back to forward edge time by inverting
+\(x(t)=\log D(d)-\log D(d-t)\). At each such time choose one of the current
+loci uniformly to branch. For \(k=1\) there are no branch times. Recursive
+application at the species boundaries and uniformly assigning tip labels
+and daughter flags gives an exact proposal \(\nu(dH)=\Pp(dH\mid\ct)\).
+\end{theorem}
+
+\begin{proof}
+Mark an endpoint locus if it has any sampled descendant. The endpoint marks
+are independent with probability \(s\) conditional on the endpoint
+population. Over a residual duration \(r\), one starting locus has a
+marked descendant with probability \(v(r)\). By a first-event decomposition,
+\(v'(r)=(\lambda-\mu)v(r)-\lambda v(r)^2\), \(v(0)=s\).
+The displayed formula solves it, including the critical case
+\(\lambda=\mu\).
+
+Conditional on a marked descendant, a continuing lineage at time \(t\)
+has probability \(\lambda\,dt\,v(d-t)+o(dt)\) of a reconstructed split in
+the next \(dt\): a birth must occur with both children having marked
+descendants, giving \(\lambda\,dt\,v(d-t)^2+o(dt)\) before conditioning.
+Events with one surviving child give a continuation. Subtrees of distinct
+continuing lineages remain independent given survival. The time change
+\(x(t)=\int_0^t \lambda v(d-u)\,du\) makes this a unit-rate Yule process
+starting with one lineage. Its size at \(B\) has law
+\(e^{-B}(1-e^{-B})^{k-1}\), by the forward equations with initial size one.
+Multiplication by the starting survival probability gives \(p_k\).
+Conditional on size \(k\), the density of the ordered birth times
+\(0<x_1<\cdots<x_{k-1}<B\) is
+\[
+ (k-1)!\,\prod_{i=1}^{k-1}\frac{e^{x_i}}{e^B-1}.
+\]
+Indeed, the waiting factors for successive sizes \(1,\ldots,k\) have
+product \(\exp(\sum_i x_i-kB)\), and the rate factors are
+\(\prod_{j=1}^{k-1} j\). The density is that of the stated order statistics.
+The choice of the splitting lineage is uniform from the equal hazards.
+If \(B=0\), a positive-probability bridge has \(k=1\).
+
+Given the edge history up to the endpoint and the marks, downstream
+subtrees of marked loci have independent nonzero descendant count laws \(h\).
+Unmarked subtrees disappear in the reconstructed tree. This gives
+\eqref{eq:coeff}, since a nonzero contribution per marked lineage implies
+\(K\le|\vt|\). It also proves that conditional on \(k\) the bridge shape and
+times are independent of the allocation of the downstream counts. The
+assigned counts specify independent subproblems. At a species split their
+restriction to the two disjoint descendant coordinate sets is deterministic.
+For a zero vector no retained edge is drawn. At every visible duplication
+the two surviving children have the same survival law and the model's
+independent daughter designation is uniform. The recursive joint law is
+therefore the reconstructed duplication--loss law conditional on the
+observed counts, with the required leaf labeling.
+\end{proof}
+
+The single-branch time change concerns a familiar reconstructed
+birth--death process \cite{gernih}. The recursion here composes those
+bridges for a specified vector across a species tree. If \(n=|\ct|\),
+\(M=\prod_i(1+c_i)\), and \(E\) is the number of species edges including the
+stem, naive truncated convolutions use \(O(EnM^2)\) arithmetic operations
+to build the tables at a fixed stem length. Counts assigned at nested
+subproblems may use only the coordinates below that edge. Sampling an
+ordered count vector for a given \(k\) can use the stored coefficients of
+\(h^{k-j}\) at step \(j\). Every edge and subproblem uses finite tables.
+This count-vector bound allows growth with the number of species retained
+in the vector.
+
+If the founder stem length has a law \(\xi(dt)\), first sample it from
+\(\xi(dt)[\ct] f_t\), normalized, where \(f_t\) is the stem-edge function.
+There is an exact rejection step using \(\xi\). With \(h\) computed once at
+the species root, set \(a_1=1\) and \(a_k=(k-1)^{k-1}/k^k\) for \(k\ge2\).
+The inequality \(p_k(t)\le a_k\) follows by maximizing
+\((1-q)q^{k-1}\) over \(0\le q\le1\). Thus a valid constant envelope
+is \(\min(1,\sum_{k=1}^n a_k[\ct]h^k)\).
+For a positive-probability observation it is positive. Acceptance is
+\([\ct]f_t\) divided by that envelope. After acceptance use the fixed-length
+bridge. This includes a specified exponential founder prior. With a fixed
+stem there is no rejection for copy counts.
+
+\section{Integrating the coalescent and sampling its mapping}
+
+The original multilocus coalescent splits the locus tree at the daughter edges
+\cite[Methods, p.~763]{rk}. Each daughter module owns its cut edge.
+It is an ordinary multispecies coalescent in that module conditioned to
+have exactly one lineage at its top. The remaining mother module has an
+unbounded ancestral population. Below, a terminating daughter module supplies
+one lineage to its parent module at the duplication time. This is a fixed
+arrival along the mother branch, so we subdivide there as well as at species
+boundaries. All durations and the effective population size in each resulting
+segment are determined by \(H\). We may retain a zero-duration subdivision,
+for which the lineage transition is the identity.
+
+Let \(D_j\) be the extant gene labels descended from the cut edge of
+a daughter module \(j\). They are a clade in any realized gene tree under
+complete coalescence at that edge. If some \(D_j\) is not a clade of \(G\),
+the target probability \(W(H)=\Pp(G\mid H)\) is zero. Otherwise the cut
+clades are nested or disjoint. The target topology for module \(j\) is the
+subtree on \(D_j\) with each child cut clade contracted to a leaf token.
+For the unbounded module use \(G\) and make the same contractions of its
+child cut clades. These tokens enter their parent module at the ends of
+their cut edges. Extant labels in the module are the usual leaf inputs, entering together
+if several supplied alleles belong to the same locus.
+Using one token for each child means that the birth time and identity of a
+parent's entering lineages are fixed once \(H\) and the target cut clades are
+fixed. The histories inside different modules are independent conditional on
+\(H\) with those deterministic inputs.
+
+\begin{theorem}[A coalescent weight and traceback]\label{t:coal}
+For a dated history \(H\) of positive prior density, the weight
+\(W(H)=\Pp(G\mid H)\) and the conditional distribution of \(R^G\) given
+\(G,H\) can be computed by finite ancestral-configuration tables. For each
+module the numerator is the probability of its contracted target topology
+together with completion, computed using the unconditioned coalescent
+on that module. Its denominator for a daughter module is the
+unconditioned probability of completion, computable by lineage counts
+alone. The unbounded module has denominator one.
+The product of the normalized weights is \(W(H)\). If \(W(H)>0\), a
+stochastic traceback in each numerator table yields a conditional draw
+of \(R^G\) on the full gene tree.
+\end{theorem}
+
+\begin{proof}
+Write \(G_j\) for the contracted target topology in a module.
+An ancestral configuration is the set of currently active clade nodes in
+\(G_j\), an antichain. Any realization of \(G_j\) merges only two current
+siblings, replacing them by their parent. Conversely a complete sequence of
+such merges starting with all the prescribed arriving inputs, and ending in
+the root node, has exactly the required topology. This is the
+ancestral-configuration idea for the standard coalescent \cite{wu},
+applied here separately within each cut module.
+
+Consider a single population segment of length \(d\) and effective size \(N\).
+Let \(g_{ij}(d,N)\) be the transition probability of the pure death count
+process with rate \(\binom{k}{2}/(2N)\) from \(k\) to \(k-1\). A population
+with fewer than two active lineages has no merger. For configurations \(A,B\)
+with \(i=|A|\) and \(j=|B|\le i\), let \(L(A,B)\) count the ordered
+sequences of \(i-j\) legal sibling merges taking \(A\) to \(B\). The
+branch transition probability for a compatible realization into \(B\) is
+\begin{equation}
+ g_{ij}(d,N)\,\frac{L(A,B)}{\prod_{k=j+1}^{i}\binom{k}{2}} .
+ \label{eq:branch}
+\end{equation}
+For no mergers use the empty product. An impossible count transition has
+weight zero, in particular \(j=0<i\). The number of mergers is independent
+of the identities of the pairs because all current pairs have equal rates.
+For a fixed count path the pair choice at each step is uniform among the
+\(\binom{k}{2}\) available pairs. This gives \eqref{eq:branch}.
+The merge graph strictly reduces cardinality, so the integers \(L(A,B)\)
+are computed by finite path counting, including the length-zero path.
+The count kernel is a finite matrix exponential. For the unbounded
+ancestral segment use \(g_{i1}=1\) for \(i\ge1\) and \(g_{00}=1\), with
+the other entries zero.
+
+Work backwards in time. At a species vertex take the union of the two
+child configurations and multiply their weights. Their extant and token
+input sets are disjoint. At a daughter attachment insert its one token,
+and at a contemporary sample insert the prescribed extant leaf. Between
+these boundaries use \eqref{eq:branch}. Sum weights arriving at the module
+root configuration \(\{r(G_j)\}\). The scalar denominator uses the same
+boundaries, with addition of counts, insertion by incrementing the count,
+all coalescent pair choices allowed, and completion with count one.
+Retained duplications lie in the branch interiors almost surely. The top
+segment of a daughter module after all arrivals has positive duration
+almost surely, so it admits complete coalescence with positive probability.
+Any exceptional history can be assigned zero weight. For the unbounded
+module eventual completion is certain.
+
+For any compatible dated history, the clade test and contractions are
+necessary by the single exit lineage at each cut. Gluing any compatible
+module genealogies together along those tokens recovers exactly \(G\),
+so the tests are sufficient when all the normalized numerator
+probabilities are positive. Independence of the source modules gives the
+product. To sample the mapping, at each table entry select a contributing
+input configuration, or contributing pair of child configurations, with
+probability proportional to its summand. For a segment transition select
+a uniform compatible path from \(A\) to \(B\), using the path counts
+in the merge graph as completion weights. The merger times within a
+segment are unnecessary for the mapping. Assign each created coalescence
+to the corresponding original locus edge. Gluing the module mappings
+and reinstating their cut clades assigns every gene internal vertex
+exactly once. The endpoint labels determine the gene tips' locus mapping.
+Each traceback choice is a conditional probability from the summed law,
+so the resulting mapping has the required distribution.
+\end{proof}
+
+The tables can have exponentially many configurations, even in one module.
+If a module has \(b\) inputs and \(F\) reachable compatible configurations,
+then \(F\le 2^{2b-1}\). One can compute all path counts in \(O(bF^2)\)
+merge-graph operations by propagating from each initial configuration.
+Each branch kernel and each binary-boundary convolution uses at most
+\(F^2\) pairs, apart from set and matrix arithmetic. The clade test often
+avoids constructing these tables when daughter subtrees already disagree
+with \(G\). Small modules permit separate, smaller tables.
+
+\section{An exact posterior chain}
+
+\begin{theorem}[Posterior and convergence]\label{t:chain}
+Set \(Z=\int W(H)\,\nu(dH)>0\). With \(H\) in the positive-weight region,
+propose \(H'\sim\nu\) and move with probability
+\[
+ a(H,H')=\min\{1,W(H')/W(H)\}.
+\]
+The chain has invariant law
+\(\pi(dH)=W(H)\nu(dH)/Z\) and is \(\pi\)-irreducible. After \(k\) updates
+its total-variation error from any state with \(W(H)>0\) is at most
+\((1-Z)^k\). Drawing \(R^G\) conditionally from Theorem~\ref{t:coal}
+and dropping dates gives the specified posterior for \(R\), with the same
+convergence bound. Independent exact draws are also available by repeatedly
+drawing \(H'\sim\nu\) and accepting with probability \(W(H')\), then performing
+the traceback. The expected number of locus proposals per such draw is
+\(1/Z\).
+\end{theorem}
+
+\begin{proof}
+Bayes' rule gives the displayed law. In the source's representation,
+integrating the dates \(t^L\) after weighting by
+\(\Pp(G,R^G\mid H)\) gives the unnormalized posterior score of
+\cite[Eq.~(5)]{rk}, up to the common conditioning constant for counts
+and labels. The off-diagonal flow measure of the chain is
+\(\nu(dH)\nu(dH')\min\{W(H),W(H')\}/Z\), which is symmetric.
+The diagonal hold preserves this symmetry. Since \(0<W(H)\le1\),
+\(a(H,H')\ge W(H')\) for all proposals. Therefore the transition kernel
+dominates \(Z\pi\), which gives irreducibility on every set of positive
+posterior mass. If \(Z=1\) all positive-probability proposals have unit weight
+and a single step is stationary. Otherwise write the transition as
+\(Z\pi+(1-Z)Q\), where \(Q\) is a Markov kernel preserving \(\pi\).
+The minorization is the standard independence Metropolis bound \cite[Theorem~2.1]{mt}.
+The distance bound follows by contraction of total variation under a
+Markov kernel. Conditional traceback and projection are also Markov kernels.
+Finally, accepting with probability \(W(H')\) yields the same law by the
+definition of conditional probability, with geometric waiting time of
+mean \(1/Z\).
+\end{proof}
+
+A first independent draw provides a stationary initialization when desired.
+An undated reconciliation may have substantial mass split across dated
+histories, all of which contribute through projection. The error bound
+can be weak when the fixed topology itself is rare under the count-conditioned
+prior. It concerns exact probability evaluation and random draws in the
+mathematical algorithms. A floating-point implementation would also need
+numerical error control for matrix exponentials, convolutions, and acceptance
+tests.
+
+\begin{example}[A rare observed copy pattern]\label{e:triple}
+Take species \(A,B\) with edge durations \(d>0\) from their split to the present,
+no founder stem, no losses, and duplication rate \(\lambda>0\). Observe
+two labeled copies \(a_1,a_2\) in \(A\) and one \(b\) in \(B\).
+The count probability is
+\(e^{-2\lambda d}(1-e^{-\lambda d})\), which tends to zero as
+\(\lambda\downarrow0\). The conditioned bridge proposes exactly one birth in
+\(A\) and none in \(B\). Before the species split the two \(A\)-lineages
+can merge in the mother population only after they rejoin backwards at
+the duplication. If that duration in the mother population is \(r\), write
+\(u=e^{-r/(2N_A)}\). For the observed topology \(G=((a_1,a_2),b)\),
+\(W(H)=1-u+u/3=1-2u/3\). The term \(u/3\) is the mass of the
+compatible merger above the species split, where each pair is equally likely
+to merge first. Thus \(W(H)\ge1/3\) at every dated history. Rejection
+proposals that are conditioned on the observed counts have mean waiting
+time at most three. Unconditioned simulation followed by rejection on the
+counts and topology has expected waiting time at least the reciprocal of
+the count probability. The conditional probability of the sister merger
+occurring above the species split given \(H,G\) is
+\((u/3)/(1-2u/3)\), which the traceback also gives.
+\end{example}
+
+\begin{thebibliography}{9}
+\bibitem{rk}
+M. D. Rasmussen and M. Kellis.
+Unified modeling of gene duplication, loss, and coalescence using a locus tree.
+\emph{Genome Research} 22 (2012), 755--765.
+\href{https://doi.org/10.1101/gr.123901.111}{doi:10.1101/gr.123901.111}.
+\bibitem{spimap}
+M. D. Rasmussen and M. Kellis.
+A Bayesian approach for fast and accurate gene tree reconstruction.
+\emph{Molecular Biology and Evolution} 28 (2011), 273--290.
+\href{https://doi.org/10.1093/molbev/msq189}{doi:10.1093/molbev/msq189}.
+\bibitem{zw}
+B. Zhang and Y.-C. Wu.
+Coestimation of gene trees and reconciliations under a duplication-loss-coalescence model.
+\emph{ISBRA 2017}, LNBI 10330, 196--210.
+\href{https://doi.org/10.1007/978-3-319-59575-7_18}{doi:10.1007/978-3-319-59575-7\_18}.
+\bibitem{du}
+H. Du, Y. S. Ong, M. Knittel, R. Mawhorter, N. Liu, G. Gross,
+R. Tojo, R. Libeskind-Hadas, and Y.-C. Wu.
+Multiple optimal reconciliations under the duplication-loss-coalescence model.
+\href{https://doi.org/10.1109/TCBB.2019.2922337}{doi:10.1109/TCBB.2019.2922337}.
+\bibitem{arv}
+L. Arvestad, A.-C. Berglund, J. Lagergren, and B. Sennblad.
+Bayesian gene/species tree reconciliation and orthology analysis using MCMC.
+\emph{Bioinformatics} 19, suppl.\ 1 (2003), i7--i15.
+\href{https://doi.org/10.1093/bioinformatics/btg1000}{doi:10.1093/bioinformatics/btg1000}.
+\bibitem{gernih}
+A. Ignatieva, J. Hein, and P. A. Jenkins.
+A characterisation of the reconstructed birth--death process through time rescaling.
+\emph{Theoretical Population Biology} 134 (2020), 61--76.
+\href{https://doi.org/10.1016/j.tpb.2020.05.001}{doi:10.1016/j.tpb.2020.05.001}.
+\bibitem{wu}
+Y. Wu.
+Coalescent-based species tree inference from gene tree topologies under incomplete lineage sorting by maximum likelihood.
+\emph{Evolution} 66 (2012), 763--775.
+\href{https://doi.org/10.1111/j.1558-5646.2011.01476.x}{doi:10.1111/j.1558-5646.2011.01476.x}.
+\bibitem{mt}
+K. L. Mengersen and R. L. Tweedie.
+Rates of convergence of the Hastings and Metropolis algorithms.
+\emph{Annals of Statistics}, 24(1):101--121, 1996.
+\newblock \url{https://doi.org/10.1214/aos/1033066201}.
+
+\end{thebibliography}
+\end{document}
