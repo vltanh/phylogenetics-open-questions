@@ -1,0 +1,7 @@
+# Random-local BioNJ with exact output frequencies and a quartet guard
+
+The [draft paper](docs/paper.pdf) applies Zhang and Sun's reciprocal row minima to Gascuel's BioNJ reduction. Seed frequencies measure reproducibility on a fixed distance matrix. The sharp first-step bound is \((n-4)/n\) on a positive additive binary tree, and a caterpillar assigns at least this frequency to one false split. A quartet guard using the original distances gives a topology guarantee below half the shortest internal edge length. A margin of four times a supplied distance error gives a certificate when the guard accepts every join.
+
+Run `python3 checks/verify.py` and `python3 checks/independent.py` for exact checks. Pipe JSON to `python3 checks/solve.py` with `labels` and `distances` triples `[label_a, label_b, "rational distance"]`. `variances` accepts the same format and defaults to the distance matrix. Choose `method` as `bionj` or `nj`. Omit `quartet_margin` for the unchecked rule, or provide zero for strict original-distance quartets. Set `runs` and optionally `seed` to estimate frequencies by random starts. The default computes exact frequencies. Each outcome lists its splits, whether all joins used the guard, and its frequency.
+
+The [source audit](SOURCE_AUDIT.md) and [formalization correspondence](docs/FORMALIZATION.md) describe the argument and checked scope. Build and audit the [standalone package](submission/palomar-submission.tar.gz) with `lake build` and `lake env lean scripts/Audit.lean` from `lean/`.

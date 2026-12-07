@@ -1,0 +1,4 @@
+# Sources for multistate reconstruction
+
+- Willson, Section 2, specifies SH1 to SH5, including the retention of events that originate at a hybrid's parents. Theorem 3.1 and Lemmas 3.5 to 3.8 recover the carriers in a known normal network. Theorem 4.1 gives the additional hypotheses for topology discovery, and the Discussion asks for multistate reconstruction. The injective lift imposes those conditions on the event columns and checks that the recovered columns encode allowable states. [Willson](https://doi.org/10.1016/j.jtbi.2008.02.015)
+- SPhyR uses state-tree encodings in a different bounded-loss model. Thuillard and Fraix-Burnet use binary pairwise encodings for perfect outer-planar networks. The admissibility criterion here uses Willson's immediate-retention and witness conditions. [SPhyR](https://doi.org/10.1093/bioinformatics/bty589) [Binary reductions](https://doi.org/10.4137/EBO.S28158)
