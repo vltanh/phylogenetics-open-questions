@@ -17,4 +17,4 @@ The original paper describes the collapse of a branch to a fixed earlier observa
 
 ## Related likelihood models
 
-Truell et al. give a closed-form optimum over all tree structures in their one-sample Gaussian model, with known mean and freely varying edge variances. The optimizer corresponds to a path graph. The catalogue answer for `felsenstein1973.1` gives certificates for the unrooted Brownian contrast likelihood with free branch variances. [Truell et al., §2 and Appendix A.1](https://arxiv.org/abs/2112.00816), [Earlier draft, PR #394](https://github.com/vltanh/phylogenetics-open-questions/pull/394)
+Truell et al. give a closed-form optimum over all tree structures in their one-sample Gaussian model, with known mean and freely varying edge variances. The optimizer corresponds to a path graph. The catalogue answer for `felsenstein1973.1` gives certificates for the unrooted Brownian contrast likelihood with free branch variances. [Truell et al., §2 and Appendix A.1](https://arxiv.org/abs/2112.00816), [Brownian contrast certificates](https://github.com/vltanh/phylogenetics-open-questions/pull/394)
