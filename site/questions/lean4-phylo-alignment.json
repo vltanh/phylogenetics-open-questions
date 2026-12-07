@@ -8630,9 +8630,110 @@
    "text": "Extend the pair HMM to an indel length distribution that is any mixture of geometric distributions, by duplicating the insertion and deletion nodes per mixture component, trading possible accuracy gains against computational cost.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "Implementation, 'Probability model of sequence evolution', p. 5",
+   "answer": "A draft on GitHub gives exact fixed-time forward and displayed-alignment MAP methods with arbitrary geometric-mixture gaps, and finite-input moment reduction for general mixing measures. ProbCons-ext and Pecan provide published duplicate-state precedents, and Pecan reports scoped simulation comparisons.",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "Constructs duplicate gap states for arbitrary finite mixtures and gives exact weight-preserving finite representations of general mixing measures on fixed observed lengths. The forward and displayed-alignment MAP algorithms use fixed divergence time and an explicit End hazard in the no-opposite-gap grammar. Evolutionary-time integration, historical software integration and empirical accuracy gains remain outside this result.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "MCALIGN2: Faster, accurate global pairwise alignment of non-coding DNA sequences based on explicit models of indel evolution",
+       "url": "https://doi.org/10.1186/1471-2105-7-292",
+       "authors": "Wang, Keightley, Johnson",
+       "year": "2006",
+       "shows": "Specifies the gap hazards, the prohibition on consecutive opposite gaps, the End approximation and the mixture-state extension."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/mcalign2.1-marginal-mixture-gaps",
+     "lean": [
+      {
+       "name": "MixtureGapMAP",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/mcalign2.1-marginal-mixture-gaps/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The declarations cover head hazards, independent finite label sums, completed duration and survival identities, component convolution, log convexity, recrossing, finite moment equality and Hankel nonsingularity. The finite index of labels uses decidable equality for function-space enumeration. The full dynamic programs and traceback, state-count lower bound and continuous quadrature construction are manuscript results.",
+          "evidence": ["answers/packages/mcalign2.1-marginal-mixture-gaps/docs/FORMALIZATION.md", "answers/packages/mcalign2.1-marginal-mixture-gaps/lean/MixtureGapMAP/Defs.lean", "answers/packages/mcalign2.1-marginal-mixture-gaps/lean/palomar/MixtureGapMAP/Challenge.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The Palomar v0.4 schema, archive checksum, exact extracted synthetic tests, pinned Lean build and target axiom audit passed. Comparator accepts through Lean, NanoDa and verified Con-Ron. The Solution depends on propext, Quot.sound and Classical.choice.",
+          "evidence": ["answers/packages/mcalign2.1-marginal-mixture-gaps/lean/lean-toolchain", "answers/packages/mcalign2.1-marginal-mixture-gaps/lean/scripts/Audit.lean", "answers/packages/mcalign2.1-marginal-mixture-gaps/lean/palomar/MixtureGapMAP/formalization.yaml", "answers/packages/mcalign2.1-marginal-mixture-gaps/lean/palomar/MixtureGapMAP/comparator.json", "answers/packages/mcalign2.1-marginal-mixture-gaps/submission/SHA256SUMS"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The head identity subtracts the emitted mass, range sums give the geometric convolution update, and finite sum-product expansion marginalizes labels. Cauchy–Schwarz gives log convexity after rescaling the component rates and masses. Positive ratios then preserve pairwise candidate dominance. Two adjacent survival moments determine the completed weight, and the weighted Vandermonde product gives a nonzero Hankel determinant.",
+          "evidence": ["answers/packages/mcalign2.1-marginal-mixture-gaps/lean/MixtureGapMAP/Recurrences.lean", "answers/packages/mcalign2.1-marginal-mixture-gaps/lean/MixtureGapMAP/Envelope.lean", "answers/packages/mcalign2.1-marginal-mixture-gaps/lean/MixtureGapMAP/Rank.lean", "answers/packages/mcalign2.1-marginal-mixture-gaps/docs/paper.pdf"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Head hazard induction and first-component selection realize the duration law. End in a gap uses its surviving mass, and each emitted position survives one common hazard. Component labels sum blockwise before max over complete displays. Block multiplicativity yields the forward and MAP recurrences, and log convexity gives monotone candidate dominance with the stated tie rule. A Vandermonde factorization and Gaussian quadrature give the rank and finite-moment assertions. Exact independent enumeration verifies the strict Viterbi and displayed-MAP disagreement through literal hidden-state transitions.",
+        "evidence": ["https://doi.org/10.1186/1471-2105-7-292", "https://doi.org/10.1016/S0092-8240(88)80016-8", "https://dlmf.nist.gov/3.5.v", "answers/packages/mcalign2.1-marginal-mixture-gaps/docs/paper.pdf", "answers/packages/mcalign2.1-marginal-mixture-gaps/checks/verify.py", "answers/packages/mcalign2.1-marginal-mixture-gaps/checks/independent.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "MCALIGN2 Implementation pp. 4–6 proposes duplicate states for geometric-mixture gap durations and uses the no-opposite-gap grammar. The draft preserves that grammar with an explicit common End hazard and solves the fixed-time displayed-alignment problem. Published ProbCons, Pecan and GRAPe cover duplicate-state precedents. GRAPe optimizes the product of column posteriors, while the displayed objective sums full joint alignment weights. Time integration and empirical accuracy remain separate.",
+        "evidence": ["https://doi.org/10.1186/1471-2105-7-292", "https://doi.org/10.1101/gr.6725608", "https://doi.org/10.1016/S0092-8240(88)80016-8", "https://github.com/vltanh/phylogenetics-open-questions/pull/1472/commits/924b59910d18a04d2ad8f3d1fc41c849a3093862", "answers/packages/mcalign2.1-marginal-mixture-gaps/docs/SOURCES.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "Documents duplicate gap states in published alignment models and design-specific simulation evidence for the double-affine alternative. Arbitrary mixtures, evolutionary-time integration and displayed-alignment MAP for MCALIGN2 are outside these comparisons.",
@@ -29531,7 +29632,135 @@
    "text": "Combine the 'perfect' pairwise alignments computed from full base-pairing probability matrices (as in PMmulti's pairwise mode) with StrAl's fast vector-based scoring for the multiple alignment step(s).",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 5 (Discussion), p. 1597"
+   "state": "claimed",
+   "at": "Section 5 (Discussion), p. 1597",
+   "answer": "A draft maps full-matrix pairwise arc witnesses into StrAl vector-profile merges. A quadratic certificate bounds the fixed-profile optimum, and a bounded-width solver can certify it exactly.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The draft supplies a runnable combination of exact full-matrix pairwise arc traces and the StrAl vector match score in progressive profile merges. The fast mode gives a certified objective bracket and the bounded-width solver recovers a fixed-profile optimum. Historical StrAl integration and testing for biological accuracy or runtime advantage remain open.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "StrAl: progressive alignment of non-coding RNA using base pairing probability vectors in quadratic time",
+       "url": "https://doi.org/10.1093/bioinformatics/btl142",
+       "authors": "Dalli et al.",
+       "year": "2006",
+       "shows": "Defines StrAl's condensed match score and profile use and proposes carrying rigorous full-matrix pairwise alignments into the multiple-alignment steps."
+      },
+      {
+       "title": "Alignment of RNA base pairing probability matrices",
+       "url": "https://doi.org/10.1093/bioinformatics/bth229",
+       "authors": "Ivo L. Hofacker, Stephan H. Bernhart, Peter F. Stadler",
+       "year": "2004",
+       "shows": "Defines the full-matrix objective, its optimal arc traceback and the structure-only vector score. The source wrapper can use full-pair similarities for the guide tree and a vector score for its profile merges."
+      },
+      {
+       "title": "R-Coffee: a method for multiple alignment of non-coding RNA",
+       "url": "https://doi.org/10.1093/nar/gkn174",
+       "authors": "Andreas Wilm, Desmond G. Higgins, Cédric Notredame",
+       "year": "2008",
+       "shows": "Uses structural pair alignments in a T-Coffee-derived assembly with a different scoring function."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/dalli2006.1-arc-certified-hybrid",
+     "lean": [
+      {
+       "name": "ArcCertified",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/dalli2006.1-arc-certified-hybrid/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-07",
+          "note": "Lean verifies positive factor comparisons, endpoint certificates and continuation of prefixes with the same grid, affine and live mask state. The full pair recurrence, progressive orchestration and runtime remain manuscript scope.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/bd71030be1705bd8a64ac20e095bdce7c79a49f9/answers/packages/dalli2006.1-arc-certified-hybrid/lean/ArcCertified/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/bd71030be1705bd8a64ac20e095bdce7c79a49f9/answers/packages/dalli2006.1-arc-certified-hybrid/lean/palomar/ArcCertified/formalization.yaml"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "failed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-07",
+          "note": "The frozen declarations fail on reserved parameter names and noncomputable real instances, and the Solution contains proof placeholders.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/6f47a117fef579efd60637263e4f123686b40619/answers/packages/dalli2006.1-arc-certified-hybrid/lean/ArcCertified/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/6f47a117fef579efd60637263e4f123686b40619/answers/packages/dalli2006.1-arc-certified-hybrid/lean/palomar/ArcCertified/Solution.lean"],
+          "independent": true,
+          "earlier": true
+         },
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-07",
+          "note": "The source archive reproduced byte for byte. Its extracted declarations passed pinned Lake, transitive axiom audit and Comparator in Lean, NanoDa and verified Con-Ron.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/bd71030be1705bd8a64ac20e095bdce7c79a49f9/answers/packages/dalli2006.1-arc-certified-hybrid/submission/SHA256SUMS", "https://github.com/vltanh/phylogenetics-open-questions/blob/bd71030be1705bd8a64ac20e095bdce7c79a49f9/answers/packages/dalli2006.1-arc-certified-hybrid/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/bd71030be1705bd8a64ac20e095bdce7c79a49f9/answers/packages/dalli2006.1-arc-certified-hybrid/lean/palomar/ArcCertified/comparator.json"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-07",
+          "note": "Checked the logarithmic score scaling and binary endpoint identity, all left-cut cases for an arc and the affine append decomposition.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/bd71030be1705bd8a64ac20e095bdce7c79a49f9/answers/packages/dalli2006.1-arc-certified-hybrid/lean/ArcCertified/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/bd71030be1705bd8a64ac20e095bdce7c79a49f9/answers/packages/dalli2006.1-arc-certified-hybrid/lean/scripts/Audit.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Checked the additive binary-log pair score, noncrossing interval decomposition, endpoint relaxation and state sufficiency for live arcs. Independent path enumeration agreed with the fixed-profile exact optimizer.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/bd71030be1705bd8a64ac20e095bdce7c79a49f9/answers/packages/dalli2006.1-arc-certified-hybrid/SOURCE_AUDIT.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/bd71030be1705bd8a64ac20e095bdce7c79a49f9/answers/packages/dalli2006.1-arc-certified-hybrid/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/bd71030be1705bd8a64ac20e095bdce7c79a49f9/answers/packages/dalli2006.1-arc-certified-hybrid/checks/verify.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "The construction supplies full-matrix pair witnesses to a StrAl vector-profile merge. Checked the distinct purposes of the two PMmulti flags at the publisher's author-hosted release. Historical integration and biological benchmarks remain open.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/bd71030be1705bd8a64ac20e095bdce7c79a49f9/answers/packages/dalli2006.1-arc-certified-hybrid/SOURCE_AUDIT.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/bd71030be1705bd8a64ac20e095bdce7c79a49f9/answers/packages/dalli2006.1-arc-certified-hybrid/docs/paper.tex", "https://doi.org/10.1093/bioinformatics/btl142", "https://www.tbi.univie.ac.at/RNA/PMcomp/pmmulti.pl"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "dalli2006.2",

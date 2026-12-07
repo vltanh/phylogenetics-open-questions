@@ -1,0 +1,327 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=.85in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Mixture gaps and exact displayed-alignment decoding in MCALIGN2}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Duplicating a gap state implements a finite mixture of geometric
+durations. For MCALIGN2, this introduces hidden labels with multiple
+paths for one displayed alignment. We give exact forward and
+maximum-posterior displayed-alignment algorithms, retaining the
+original prohibition on consecutive opposite gaps. The algorithms
+allow arbitrary short-length masses followed by a shifted geometric
+mixture and explicitly distinguish a completed gap from an observed
+terminal gap. On the positive mixture tail the log weight is convex.
+An ordered envelope of possible gap starts gives exact marginal
+decoding in near-quadratic arithmetic time after duration
+precomputation. A synthetic example gives a strict disagreement
+between hidden-path Viterbi and displayed-alignment MAP.
+\end{abstract}
+
+\section{Source and precedents}
+
+Wang, Keightley and Johnson~\cite{mcalign}, Figure~1 and
+Implementation p.~5, give a separate chain for gaps in either
+sequence and forbid direct transitions between those two kinds.
+They fit the one- and two-residue length probabilities independently,
+then use a geometric tail. The same page proposes extending the
+chain to any mixture of geometric durations by duplicating states
+(\texttt{mcalign2.1}). The Alignment Algorithm on p.~6 uses a
+fixed-divergence best-alignment calculation inside an approximate
+divergence-time treatment. Here we leave the match emission table
+and the gap opening probabilities fixed at the chosen time, and
+solve that inner displayed-alignment problem exactly.
+
+ProbCons-ext already duplicates the two insertion states, using
+short and long gap components in a protein alignment pipeline
+with expected-accuracy decoding~\cite{probcons}, Methods,
+Parameter Estimation. Pecan~\cite{pecan} compares a double-affine model with the single-affine
+version in Table~4. Both metrics improve at simulated human--mouse
+distance for each matched configuration. Lunter et al.~\cite{grape}
+duplicate insertion and deletion states for a two-geometric mixture
+in GRAPe. Their marginalized posterior decoder optimizes a product of
+column posterior probabilities. The displayed-alignment objective here
+sums the joint path weights for a complete alignment.
+Bradley and Holmes~\cite{holmes} describe compact transducers based on
+geometric mixtures. Miklós et al.~\cite{miklos} use geometric mixtures
+for individual indel events of a continuous-time evolutionary model.
+Here the mixture models the duration of a displayed gap run at fixed time.
+The general concave-gap candidate list method of Miller and
+Myers~\cite{miller}, implemented for other gap penalties in
+Ngila~\cite{ngila}, supplies the algorithmic precedent for the
+envelope used here. The catalogue's PR~1250 addresses finite
+chop-zone approximations to a different evolutionary indel law.
+
+\section{Exact gap weights and termination}
+
+At a fixed divergence time let \(g_X,g_Y\) be the probabilities of
+starting a gap, with \(g_X+g_Y\leq1\). Let
+\(a=1-g_X-g_Y\) be the ordinary match-to-match probability. The
+Begin state uses the same outgoing choices. Each gap-kind law has
+nonnegative weights \(b_k\) for lengths \(1\leq k<h\), and
+nonnegative tail masses \(\alpha_j\) with continuation probabilities
+\(r_j\in[0,1)\) for lengths \(h,h+1,\ldots\).
+The head and tail masses sum to one. For either kind write
+\[
+ f(k)=\begin{cases}
+ b_k,&1\leq k<h,\\
+ \displaystyle\sum_j\alpha_j(1-r_j)r_j^{k-h},&k\geq h,
+ \end{cases}
+ \qquad H(k)=\Pr(L\geq k).
+\]
+We interpret \(r^0=1\) even if \(r=0\). The original short-length
+treatment corresponds to \(h=3\) with one tail component.
+
+\begin{theorem}[State duplication and endpoint weights]
+For each orientation, the head phase can implement the hazards
+\(f(k)/H(k)\) while it is reachable. When the head is passed,
+allocate the remaining probability among the duplicate geometric
+states in proportion to \(\alpha_j\). The state machine reproduces
+the duration law. With an independent common End probability
+\(\varepsilon\in(0,1)\) before each emission choice and survival
+\(s=1-\varepsilon\), a completed run of length \(k\) contributes
+\(g s^k f(k)\) before the transition that emits the next match.
+An observed terminal run contributes \(g s^k H(k)\varepsilon\).
+\end{theorem}
+\begin{proof}
+The probability of reaching head length \(k\) conditional on opening
+is \(H(k)\), by induction using the complementary continuation
+probability. A component receives its unconditional mass
+\(\alpha_j\) and survives \(k-h\) steps with probability
+\(r_j^{k-h}\). Its contribution to closure multiplies this by
+\(1-r_j\). The End transition can occur before that ordinary
+closure, in which case only the probability of reaching the last
+observed gap emission is charged. Each emitted gap character
+has survived one common hazard, and a terminating path includes
+the final End factor.
+\end{proof}
+
+This placement of the small End probability is explicit. The
+paper motivates ignoring it in its approximation. A displayed
+alignment determines the orientation and length of each run.
+Its hidden-component weight is the product of the above
+marginalized run factors. Background gap emissions cancel
+from comparisons after dividing the sequence pair's weight by
+the fixed product of background probabilities of all observed
+residues. Each match then has the joint emission divided by the
+two background factors. The model may instead use the original
+emission probabilities and multiply the appropriate gap
+emissions back into each run.
+
+\begin{lemma}[Exact state count for an unshifted mixture]
+An unshifted completed-run law with \(K\) positive weights and
+distinct continuation probabilities requires at least \(K\) states
+in any homogeneous finite-state realization of its one-orientation
+gap block with entry and exit weights and one emission per
+transition step. The duplicate-state construction uses \(K\).
+\end{lemma}
+\begin{proof}
+In a block with \(s'\) states the duration sequence has the form
+\(u^{\mathsf T}A^{k-1}v\), so its Hankel matrix
+\((f(i+j+1))_{i,j=0}^{K-1}\) has rank at most \(s'\).
+The mixture factors the same matrix as \(V D V^{\mathsf T}\),
+with Vandermonde columns in \(r_j\) and diagonal entries
+\(\alpha_j(1-r_j)>0\). Its rank is \(K\). Equal components can
+be combined before the construction. The positive common survival factor rescales rows and columns by
+nonzero factors and preserves the rank.
+\end{proof}
+
+\section{Forward score and displayed-alignment MAP}
+
+Write \(M_{ij}\) for the weight of reaching prefixes \(i,j\) just
+after a match, with \(M_{00}=1\) at Begin and zero elsewhere
+along the boundary. Let \(e_{ij}\) be the match emission ratio.
+For the forward score the recurrence is
+\[
+M_{ij}=s e_{ij}\left(
+ aM_{i-1,j-1}
+ +g_X\sum_{u<i-1} M_{u,j-1}s^{i-1-u} f_X(i-1-u)
+ +g_Y\sum_{v<j-1} M_{i-1,v}s^{j-1-v} f_Y(j-1-v)
+\right).
+\]
+For displayed-alignment MAP, replace both inner sums and the sum
+over the three predecessor types by maxima. The sums over
+components remain in each \(f\). This is valid because without
+opposite consecutive gaps, every completed displayed run begins
+after Begin or a match and ends at a match. The three choices
+therefore describe disjoint possibilities, and a fixed predecessor
+prefix can be optimized independently of the marginalized current
+run. At the end, use \(\varepsilon M_{nm}\) or sum/maximize the
+options with terminal runs, using \(s^k H(k)\) from the last
+match or Begin. Include the empty path when both strings are empty. The posterior MAP
+is defined for a pair of positive forward weight.
+
+The forward convolution over tail starts has a recurrence for
+each component with fixed multiplier \(s r_j\) and insertion
+weight \(\alpha_j(1-r_j)s^h\) at the first tail length. Keeping
+the last \(h-1\) possible head lengths separately gives
+\(O((1+h_X+h_Y+K_X+K_Y)(n+1)(m+1))\) arithmetic operations.
+This is the expanded pair-HMM recurrence with a retained short
+prefix. Its total includes each hidden component path and each
+displayed path's full marginalized weight.
+
+\begin{theorem}[Exact displayed MAP from a tail envelope]
+After tabulating completed and terminal weights through the
+sequence lengths, the displayed-alignment MAP with traceback
+takes
+\[
+ O\big((n+1)(m+1)(1+h_X+h_Y+\log(n+1)+\log(m+1))\big)
+\]
+arithmetic operations. The bound assumes rational comparisons
+at unit arithmetic cost. Precomputing the weights takes
+\(O((K_X+1)(n+1)+(K_Y+1)(m+1))\) arithmetic operations.
+\end{theorem}
+
+\begin{proof}
+A positive mixture tail \(W(k)=s^k f(k)\), \(k\geq h\), is a
+positive sum of exponentials of the length. Its weights satisfy
+\(W(k+1)^2\leq W(k)W(k+2)\) by Cauchy--Schwarz. If every positive-mass component has continuation probability zero,
+include the first tail length in the finite head.
+Consider any gap line in the recurrence. A feasible start
+\(a\) contributes \(B_a W(k-a)\) for end \(k\geq a+h\)
+and positive prefix weight \(B_a\).
+For an older start \(a<b\), the ratio
+\(W(k-a)/W(k-b)\) is nondecreasing with \(k\) where both
+are allowed, by the monotonicity of consecutive ratios of
+\(W\). With an earliest-start tie rule, a newly admitted start
+can therefore beat the old maximum only on a prefix of the
+remaining end positions.
+
+Keep the maximum on the remaining suffix as a deque of consecutive
+winner intervals. Insert each start when its first tail length
+becomes available. Drop any first intervals entirely won by
+the newcomer. If the new start wins only part of the next
+interval, locate the last winning position by binary search.
+If it loses at the first unprocessed position, it loses for
+all further positions. An insertion adds at most one interval
+and each removed interval is charged once to its insertion.
+This gives logarithmic amortized work per start in a row or
+column. Scan the fixed short-length head directly. Each terminal
+option uses a table lookup and only the final row or column is
+needed, so its cost is linear in the two sequence lengths.
+Standard backtracking from the chosen end records the gaps
+and matches. Precomputation multiplies one stored component
+value by its continuation probability as each length increases.
+\end{proof}
+
+\section{Exact reduction of continuous mixtures for finite inputs}
+
+An arbitrary mixture can be specified by a finite nonnegative
+measure on \([0,1)\), with total mass equal to the desired tail
+mass. Let \(m_j=\int r^j\,d\mu(r)\).
+At an observed tail length \(h+j\), the survival probability is
+\(m_j\) and the completed-run probability is \(m_j-m_{j+1}\).
+For a sequence of length \(L\) with \(L\ge h\), matching the
+moments through degree \(J=L-h+1\) thus preserves every
+visible run factor, including terminal factors. For \(L<h\)
+only head probabilities and its total surviving tail mass matter.
+
+\begin{theorem}[Finite reproduction of any observed mixture]
+By Gaussian quadrature~\cite[Section 3.5(v)]{dlmf}, for a nonzero tail measure
+there exists a positive atomic mixture with at most
+\(\lceil(J+1)/2\rceil\) components in \([0,1)\) matching all
+moments through degree \(J\). For each orientation choose
+\(L\) to be the length of the sequence that the gap emits.
+Replacing the law separately in the two orientations preserves
+every displayed-alignment weight for the observed pair.
+\end{theorem}
+
+\begin{proof}
+Write \(d=\lceil(J+1)/2\rceil\). A zero measure or a measure
+on at most \(d\) points needs no new representation.
+Otherwise choose the degree-\(d\) monic polynomial orthogonal
+to all polynomials of degree less than \(d\) for \(\mu\).
+The lower-degree moment form is positive definite since a
+nonzero polynomial of degree less than \(d\) cannot vanish
+on the support. If the monic orthogonal polynomial had fewer
+than \(d\) distinct sign-changing roots in \((0,1)\), multiplying
+by the product of its sign-changing linear factors would give
+constant sign on the support and be nonzero on a set of
+positive measure. This contradicts orthogonality. Thus the
+\(d\) roots are simple and in \((0,1)\).
+
+For any polynomial of degree at most \(2d-1\), division by
+the monic polynomial leaves a remainder of degree less than
+\(d\), without changing its integral. Interpolate that remainder
+at the roots. The quadrature weights are integrals of the
+cardinal interpolation polynomials. Each such integral also
+equals the integral of the square of that cardinal polynomial,
+by applying the same formula to its square. Hence all weights
+are positive. The construction matches moments through degree
+\(2d-1\ge J\). The run-factor equality proves the statement
+for the two observed sequences.
+\end{proof}
+
+A tail measure of infinite support needs arbitrarily many
+homogeneous gap states to reproduce unbounded run lengths.
+For every size its completed-run Hankel quadratic form
+integrates the square of a nonzero polynomial against
+\((1-r)\,d\mu(r)\), which is positive. This agrees with the
+finite-state rank argument above. The implementation accepts
+explicit rational components. Quadrature is a mathematical
+finite-input reduction and can have algebraic nodes.
+
+\section{Exact synthetic checks}
+
+Exact synthetic checks compare the algorithms with literal enumeration
+of displayed paths and expanded hidden-state transitions. They compare
+tail-envelope queries with exhaustive start maxima, including shifted
+mixtures, zero continuations and atoms in the head. A rational check
+using the Gaussian quadrature rule for the uniform continuation law
+verifies its moments and preserves all path weights on its observed strings.
+
+For \texttt{AACC} versus \texttt{AAA}, use opening probabilities
+\(1/5\) in both directions, hazard \(1/10\), match emission
+ratios \(3/2\) for identical letters and \(1/2\) for distinct
+letters, and equal weights on continuations \(1/10\) and \(4/5\).
+Displayed MAP uniquely chooses \texttt{MMMX}; hidden-state
+Viterbi uniquely chooses \texttt{MMXM}. The marginalized scores
+for those two alignments are \(1594323/500000000\) and
+\(5845851/2000000000\), respectively. Comparing these sums
+uses the full gap distribution even though the log-convex
+tail yields the faster exact decoding rule.
+
+The fixed-time solver can serve as the inner calculation in the
+source's divergence search. Continuous divergence integration, component estimation and a controlled
+accuracy comparison on biological data remain outside the fixed-time theorem.
+
+\begin{thebibliography}{9}
+\bibitem{mcalign} J. Wang, P. D. Keightley and T. Johnson. MCALIGN2:
+Faster, accurate global pairwise alignment of non-coding DNA sequences
+based on explicit models of indel evolution. \emph{BMC Bioinformatics}
+7, 292 (2006). \href{https://doi.org/10.1186/1471-2105-7-292}{DOI}.
+\bibitem{probcons} C. B. Do, M. S. P. Mahabhashyam, M. Brudno and
+S. Batzoglou. ProbCons: Probabilistic consistency-based multiple sequence
+alignment. \emph{Genome Res.} 15, 330--340 (2005).
+\href{https://doi.org/10.1101/gr.2821705}{DOI}.
+\bibitem{pecan} B. Paten et al. Enredo and Pecan: Genome-wide mammalian
+consistency-based multiple alignment with paralogs.
+\emph{Genome Res.} 18, 1814--1828 (2008).
+\href{https://doi.org/10.1101/gr.076554.108}{DOI}.
+\bibitem{grape} G. Lunter, A. Rocco, N. Mimouni, A. Heger, A. Caldeira and J. Hein.
+Uncertainty in homology inferences: Assessing and improving genomic sequence alignment.
+\emph{Genome Res.} 18, 298--309 (2008).
+\href{https://doi.org/10.1101/gr.6725608}{DOI}.
+\bibitem{miklos} I. Miklós, G. A. Lunter and I. Holmes. A “long indel” model for
+evolutionary sequence alignment. \emph{Mol. Biol. Evol.} 21, 529--540 (2004).
+\href{https://doi.org/10.1093/molbev/msh043}{DOI}.
+\bibitem{dlmf} NIST Digital Library of Mathematical Functions, Section 3.5(v),
+\href{https://dlmf.nist.gov/3.5.v}{Gauss quadrature}.
+\bibitem{holmes} R. K. Bradley and I. Holmes. Transducers: an emerging probabilistic
+framework for modeling indels on trees. \emph{Bioinformatics}
+23, 3258--3262 (2007). \href{https://doi.org/10.1093/bioinformatics/btm402}{DOI}.
+\bibitem{miller} W. Miller and E. W. Myers. Sequence comparison with
+concave weighting functions. \emph{Bull. Math. Biol.}
+50, 97--120 (1988). \href{https://doi.org/10.1016/S0092-8240(88)80016-8}{DOI}.
+\bibitem{ngila} R. A. Cartwright. Ngila: global pairwise alignments
+with logarithmic and affine gap costs. \emph{Bioinformatics}
+23, 1427--1428 (2007). \href{https://doi.org/10.1093/bioinformatics/btm095}{DOI}.
+\end{thebibliography}
+\end{document}
