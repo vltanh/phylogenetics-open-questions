@@ -1,0 +1,355 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,geometry}
+\usepackage[hidelinks]{hyperref}
+\geometry{margin=1in}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\title{Certified Forward-score tails under dependent sequence nulls}
+\author{Formal Phylogenetics research draft}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Eddy proposed explicitly modeling unrelated target sequences with
+composition changes and repeats. We give an exact finite-length
+calibration for a hidden-regime null with regime-dependent
+composition and previous-residue copying. We also treat every
+mixture of homogeneous finite-order Markov models by conditioning
+on the initial context and transition counts. For a fixed
+nonnegative Forward automaton, a prefix algorithm bounds the score
+of all its completions and sums their exact null masses. Its
+upper endpoint is a valid tail probability bound at every
+computational budget. A conditional likelihood-ratio e-value is
+available from the same backward recursion. A synthetic alternating
+background gives exponential inflation of false-positive probability
+under composition-matched iid calibration.
+\end{abstract}
+
+\section{The null model in sequence search}
+
+The end of the discussion on pp.~12--13 of Eddy~\cite{eddy08}
+identifies biased residue composition, repeated regions and
+heterogeneity as sources of high scores under an iid,
+one-composition background. It asks for an explicit model of the
+nonhomolog hypothesis $R$, alongside the homolog hypothesis $H$.
+In Eddy~\cite{eddy11}, Fig.~4 and the acceleration-pipeline
+description, HMMER3 already uses a two-state HMM for its MSV
+bias filter. The emission distributions are the standard protein
+composition and the mean query profile composition, and the
+switching probabilities are fixed by hand. This filter modifies
+which targets reach the next stage. Late in HMMER3, the
+envelope-specific null2 correction averages emission odds using
+posterior state occupancy, as specified in HMMER~3.4's
+\texttt{p7\_GNull2\_ByExpectation}~\cite{hmmer}. The distinct
+Infernal null3 correction estimates residue composition from a
+candidate region and mixes the composition correction with
+its default null~\cite{infernal}. The present result concerns an
+explicit distribution on words and certifies the probability of
+a fixed Forward score under that distribution.
+
+Conditioning on observed di- and trinucleotide usage in
+alignment significance goes back to Altschul and Erickson~\cite{ae}.
+Jiang et al.~\cite{ushuffle}, Sec.~2, sample uniformly from words
+preserving $k$-let counts via Euler walks. Besag and Mondal~\cite{besag},
+Sec.~3, give exact tests of homogeneous Markov chains using their
+conditional uniform law, including arbitrary statistics. Whittle's
+Eq.~(8)~\cite{whittle} is the corresponding determinant count.
+We use these results and give a score-specific way to sum whole
+sets of unresolved words, also under a nonuniform latent-regime
+background. Exact pattern-count calibration under a fixed HMM
+can use a product of automata~\cite{patterns}. A threshold on
+the sum over all homolog paths is a different event from the
+occurrence of a fixed pattern. The paired affine-score draft~\cite{related}
+normalizes an alternative under an independent background. This
+paper develops fixed-length significance under a dependent word law.
+
+\section{Two dependent word laws}
+
+All words have a fixed observed length $n$ over a finite alphabet
+$\mathcal A$. For an explicit null, choose an initial distribution
+on latent regimes, a stochastic regime transition matrix $T$, a
+positive residue distribution $q_i$ for each regime $i$ and a
+copy probability $0\leq\rho_i<1$. If the current regime is $i$ and
+the preceding residue was $a$, the next residue is drawn with law
+\[
+ e_i(b\mid a)=\rho_i\mathbf1_{b=a}+(1-\rho_i)q_i(b).
+\]
+For the initial residue use $q_i$. Move the latent regime
+according to $T$ after each emission. Sticky regimes create
+composition tracts, and copying makes repeated letters plausible.
+The null is positive on every word. It is a finite automaton with
+state $(i,a)$, including a sentinel predecessor for the first
+emission. Its matrix labeled $b$ has entry
+$e_i(b\mid a)T_{ij}$ from $(i,a)$ to $(j,b)$ and zero to other
+destinations. The terminal vector is the all-ones vector. This
+defines a normalized word law at every fixed length. More
+generally a fixed nonnegative word law can be specified by
+finite matrices and normalized at the desired length.
+
+An alternative calibration is robust to arbitrary unknown
+transition probabilities. Fix $k\geq0$ and condition on the first
+$k$ letters and the counts of each $(k+1)$-let, for $n\geq k$.
+For $k=0$ only composition is fixed. Equivalently the data fix a
+starting vertex and the edge multiplicities in a directed
+de Bruijn multigraph of order $k$. Let $\mathcal T$ be the
+finite nonempty set of words in the observed type. One can instead
+choose $\mathcal T=\mathcal A^n$ for length-only calibration under
+a specified null.
+
+\begin{proposition}\label{prop:markov}
+For every homogeneous order-$k$ Markov law with arbitrary initial
+context distribution, and every probabilistic mixture of such
+laws, the conditional word law given a type of positive mass is
+uniform on that type. Under a fixed hidden-regime null $R$ its
+conditional law is instead $R(x)/R(\mathcal T)$ on the type.
+\end{proposition}
+\begin{proof}
+Every word of the type has the same initial context and contributes
+the same product of transition probabilities, with multiplicities
+specified by the type. This equality persists on mixing the word
+laws. Conditioning divides all these masses by their sum.
+For a fixed hidden-regime word law, ordinary conditioning
+renormalizes the individual word weights.
+\end{proof}
+
+The two modes have different assumptions. A hidden-regime law
+with switching need not be exchangeable within a type. For example,
+with initial regime probabilities $(1/2,1/2)$, transition rows
+$(19/20,1/20)$ and $(1/10,9/10)$, $A$ emission probabilities
+$3/4$ and $1/4$, and copy rates $1/5$ and $2/5$, the two words
+\texttt{AACAC} and \texttt{ACAAC} have the same initial symbol and
+the same dinucleotide counts. Their probabilities are respectively
+$49473621/5120000000$ and $50344089/5120000000$.
+
+\section{An exact weighted tail and finite-budget bounds}
+
+For a fixed query, let $H$ be a nonnegative Forward word weight
+given by row vector $\pi_H$, nonnegative symbol matrices $M_a^H$
+and terminal column $t_H$:
+\[
+ H(x)=\pi_H M^H_{x_1}\cdots M^H_{x_n}t_H.
+\]
+A finite-state profile HMM in emission-step form is an instance.
+Silent transitions can be summed into the surrounding matrices
+when their closure is finite. The reference program supplies an
+ungapped local profile and accepts arbitrary nonnegative
+automata. The null weight $R$ has its own matrices and vectors.
+In the uniform conditional mode take $R(x)=1$ on $\mathcal T$.
+Multiplicative constants common to a type cancel. Require
+$R(\mathcal T)>0$ and $R(x)>0$ for the observed word. Define
+\begin{equation}
+ p(x)=\frac{\sum_{y\in\mathcal T:
+            H(y)R(x)\,\geq\,H(x)R(y)}R(y)}
+             {\sum_{y\in\mathcal T}R(y)}.
+ \label{eq:p}
+\end{equation}
+This includes ties. Any zero-null-weight word contributes zero.
+
+\paragraph{Completion counts.}
+Given a prefix in the type, the current context $c$ and the
+remaining edge counts $N$ determine the allowed suffixes. The
+end context $t$ is fixed by the original type. For a compatible
+degree balance, the number of suffixes in the uniform case is
+\begin{equation}
+ C(c,N)=\tau_t\,
+  \frac{\prod_v (d_v-1+\mathbf1_{v=t})!}{\prod_e N_e!},
+ \label{eq:count}
+\end{equation}
+where $d_v$ is the outgoing degree and $\tau_t$ counts directed
+arborescences toward $t$ on all active vertices and the two
+endpoints. A degree mismatch or a disconnected remainder gives
+zero. An empty remainder contributes one if $c=t$ and zero
+otherwise. Use the cofactor of the out-degree Laplacian
+$\operatorname{diag}(d)-A$ obtained by deleting row and column
+$t$ to compute $\tau_t$. The last used outgoing edge of each
+nonterminal vertex is part of a tree toward $t$. Conversely,
+choose that tree and order the other edges at each vertex.
+The walk taking the first unused edge in each order cannot
+stop before using every edge, since an unused edge in any
+nonterminal vertex would leave an unused last-exit edge toward
+$t$. Stopping at $t$ leaves a balanced remainder, so every unused incoming
+edge forces an unused outgoing edge at its destination. Following
+last-exit edges would give an unused outgoing edge at $t$. Original
+balance precludes stopping at any other vertex. This
+counts edge-labeled trails by the numerator. Permuting the
+labels of occurrences of a given edge type does not change
+the word and gives the denominator. For $k=0$, edge types
+are letters on the single loop vertex, so the formula becomes
+a multinomial count.
+
+\paragraph{Backward masses and envelopes.}
+Write $s=(c,N)$ for a suffix state and $s_a$ for the child after
+consuming $a$. Use only children with positive completion count.
+Under length-only calibration the state is just the remaining
+length. For either machine $G$, its total suffix column is
+$B_G(s)=\sum_a M^G_a B_G(s_a)$ with terminal column $t_G$.
+Under the weighted null the prefix cylinder has exact unnormalized
+mass
+\[
+ m(p)=\pi_R M^R_{p_1}\cdots M^R_{p_{|p|}}B_R(s).
+\]
+In the uniform case use Eq.~\eqref{eq:count} instead. Starting
+from $t_G$ at the leaves, also form componentwise lower and
+upper columns
+\begin{equation}
+ \ell_G(s)=\min_a M^G_a\ell_G(s_a),\qquad
+ u_G(s)=\max_a M^G_a u_G(s_a).
+ \label{eq:bounds}
+\end{equation}
+Nonnegative matrix entries preserve the inequalities. Thus each
+compatible suffix column is between these two columns. The
+inequality remains valid if the extrema are taken over every
+suffix of the same length. Taking the dot product with the
+prefix Forward row gives scalar bounds $L_G(p),U_G(p)$.
+
+\begin{theorem}\label{thm:certificate}
+A prefix belongs entirely to the inclusive score tail if
+$L_H(p)R(x)\geq H(x)U_R(p)$. It has no positive-null-mass
+completion in the tail if $U_H(p)R(x)<H(x)L_R(p)$.
+In the uniform case use both null score bounds equal to one.
+Starting from the initial prefix, maintain the mass $A$ of
+prefixes certified to be in the tail and the mass $U$ of
+unresolved prefixes. At every finite work budget,
+\[
+ \frac{A}{R(\mathcal T)}\leq p(x)\leq
+ \frac{A+U}{R(\mathcal T)} .
+\]
+The endpoints coincide with \eqref{eq:p} when all prefixes
+are resolved. Under the stated null assumptions, the upper endpoint
+is a conservative p-value even if the budget depends on the
+observed word or on preceding certificate bounds.
+\end{theorem}
+\begin{proof}
+For each completion, the Forward score inequalities follow from
+\eqref{eq:bounds} and from the nonnegative prefix row. Comparing the
+two possible extreme cross-products gives the first two claims.
+When a prefix remains ambiguous, its children form a disjoint
+partition of its mass. A leaf has exact scalar bounds, including
+zero-null-weight ties, so resolves. Induction over expansions
+shows that the certified-in, certified-out and unresolved prefixes
+form a disjoint partition of $\mathcal T$. Equation~\eqref{eq:p}
+lies in the interval at every step.
+
+For the null law conditional on the type, the inclusive
+upper-tail rank of a fixed statistic is superuniform. To see this,
+order its distinct scores from largest to smallest and cumulate
+their probability masses. The set whose inclusive rank is at
+most $\gamma$ is an initial segment with cumulative mass at most
+$\gamma$. This argument allows ties and nonuniform masses. Since
+the numerical upper endpoint dominates that rank pointwise, it
+is superuniform for any budget rule. In the composite Markov
+case Proposition~\ref{prop:markov} gives the same conclusion
+unconditionally by averaging over the type.
+\end{proof}
+
+If $H(\mathcal T)>0$, the same exact backward recursion gives the
+conditional likelihood ratio
+\begin{equation}
+ E(x)=\frac{H(x)R(\mathcal T)}{R(x)H(\mathcal T)}.
+ \label{eq:e}
+\end{equation}
+It has null expectation one when $R$ is positive over the
+type. If the null has zeros, its expectation on its support
+is at most one. The conditional Neyman--Pearson lemma makes
+thresholding this ratio most powerful against the specified
+conditional $H$ at a given conditional size, with randomization
+at a boundary if needed. The test can additionally include
+positive-alternative-mass words of null mass zero at no cost. Markov's inequality also gives
+$p(x)\leq 1/E(x)$ for $E(x)>0$. The implementation can
+intersect the prefix interval with this upper bound.
+For a fixed database of comparisons and a fixed set of
+per-comparison cutoffs, reporting a hit only when its upper
+endpoint passes the cutoff bounds the expected total number of
+false positives by the sum of the null-comparison cutoffs.
+This uses linearity of expectation, even with dependent targets
+and earlier screening. The guarantee conditions on any training data used to choose a
+score or supplied null. In the weighted mode it requires the target's
+conditional law to equal the supplied law on the type or length
+class. In the uniform mode it requires the distribution to belong
+to the stated mixture of homogeneous Markov laws.
+
+Let $D$ count reachable suffix states and let $d$ be a bound on
+the automaton dimensions. Exact backward columns use
+$O(D|\mathcal A|d^2)$ arithmetic operations after enumerating
+legal children, with $D\leq |\mathcal A|^k\prod_e(N_e+1)$ for
+a given type. For length-only calibration there are $n+1$ states.
+Length-only envelopes also compute in a single sweep by length
+when conditioning on a type. In the uniform mode with only these
+envelopes, no table of weighted type masses is needed, and
+each expanded prefix uses a polynomial number of integer
+operations in the graph size to count each child via
+Eq.~\eqref{eq:count}. The budget limits prefix expansions. Exact
+weighted type masses or tighter type-specific envelopes can
+require substantial preprocessing. Complete tail enumeration
+can be exponential. No polynomial bound on the number of
+expanded prefixes is assumed.
+
+\section{Quantified inflation from a repeated background}
+
+Let $n=2m$ and take a homolog score supported only on the two
+strictly alternating words on $\{A,C\}$ of length $n$, with
+equal positive weights. Under the uniform iid null the p-value
+for each alternating word is $2^{1-n}$. Conditioning only on
+its balanced composition gives $2/\binom{2m}{m}$. Take the
+actual null to be a homogeneous first-order Markov chain with
+uniform initial letter and switching probability $q$ in both
+states, where $1/2<q<1$. It is positive and has uniform
+stationary composition, but the probability of the alternating
+event is $q^{n-1}$. Thus the false-positive probability at the
+iid p-value cutoff is inflated by $(2q)^{n-1}$ relative to that
+cutoff, and conditioning only on composition still gives
+exponential inflation up to a polynomial factor. Conditioning
+on the initial letter and transition counts gives a singleton
+type with p-value one. If the switching law is specified,
+the exact length-only null instead assigns p-value $q^{n-1}$.
+The conditional test has discarded the alternation itself as
+evidence, so detecting real homology from this statistic alone
+would require a more specific alternative or null assumption.
+
+The result supplies a model and finite-sample calibration under
+explicit assumptions. Empirical background fit, training data
+selection, and performance on protein databases require
+independent validation.
+
+\begin{thebibliography}{99}
+\bibitem{eddy08} S. R. Eddy. A probabilistic model of local sequence
+alignment that simplifies statistical significance estimation.
+\emph{PLoS Comput. Biol.} 4 (2008), e1000069.
+\href{https://doi.org/10.1371/journal.pcbi.1000069}{DOI}.
+\bibitem{eddy11} S. R. Eddy. Accelerated profile HMM searches.
+\emph{PLoS Comput. Biol.} 7 (2011), e1002195.
+\href{https://doi.org/10.1371/journal.pcbi.1002195}{DOI}.
+\bibitem{hmmer} Eddy and Rivas laboratories. HMMER 3.4,
+\texttt{src/generic\_null2.c}.
+\href{https://github.com/EddyRivasLab/hmmer/blob/9acd8b6758a0ca5d21db6d167e0277484341929b/src/generic_null2.c}{Release source}.
+\bibitem{infernal} E. P. Nawrocki and S. R. Eddy. Infernal 1.1.5
+User's Guide, section on biased composition and the null3 model.
+\href{https://github.com/EddyRivasLab/infernal/blob/f80cd7618636e44e3963f65625cea78c38a8d823/documentation/userguide/pipeline.tex}{Release source}.
+\bibitem{ae} S. F. Altschul and B. W. Erickson. Significance of
+nucleotide sequence alignments: a method for random sequence
+permutation that preserves dinucleotide and codon usage.
+\emph{Mol. Biol. Evol.} 2 (1985), 526--538.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a040370}{DOI}.
+\bibitem{ushuffle} M. Jiang, J. Anderson, J. Gillespie, and M. Mayne.
+uShuffle: a useful tool for shuffling biological sequences while
+preserving the k-let counts. \emph{BMC Bioinformatics} 9 (2008), 192.
+\href{https://doi.org/10.1186/1471-2105-9-192}{DOI}.
+\bibitem{besag} J. Besag and D. Mondal. Exact goodness-of-fit tests
+for Markov chains. \emph{Biometrics} 69 (2013), 488--496.
+\href{https://doi.org/10.1111/biom.12009}{DOI}.
+\bibitem{whittle} P. Whittle. Some distribution and moment formulae
+for the Markov chain. \emph{J. R. Stat. Soc. B} 17 (1955), 235--242.
+\href{https://doi.org/10.1111/j.2517-6161.1955.tb00197.x}{DOI}.
+\bibitem{related} Formal Phylogenetics. Probabilistic parameterization
+of BLAST-style local scores. Draft PR 1405, revision \texttt{4f03ade2851a}.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1405/commits/4f03ade2851a}{GitHub}.
+\bibitem{patterns} M. R\'egnier, E. Furletova, V. Yakovlev, and M. Roytberg. Analysis of pattern overlaps
+and exact computation of P-values of pattern occurrences numbers:
+case of Hidden Markov Models. \emph{Algorithms Mol. Biol.} 9 (2014), 25.
+\href{https://doi.org/10.1186/s13015-014-0025-1}{DOI}.
+\end{thebibliography}
+\end{document}
