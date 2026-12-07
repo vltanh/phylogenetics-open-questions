@@ -21038,9 +21038,100 @@
    "text": "Use the low-scoring segments algorithm for end-trimming of alignments, since protein termini are often poorly conserved.",
    "kind": "experimental",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "Discussion, 'Further uses for the low scoring segments', p. 4882",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "For supplied Clustal X residue marks or marks from the specified rational weighted profile, the exact sweep optimizes row-residue or shared-column end trimming with anchor and retention constraints. The optional calibration requires exchangeable complete-null scores. Structural correspondence and downstream phylogenetic accuracy remain empirical.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Clustal X low-scoring segments for constrained terminal trimming",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/thompson1997.3-exact-terminal-trimming",
+       "shows": "Clustal X low-scoring segment marks define additive terminal gains for clipping individual biological termini or deleting shared alignment columns. A monotone prefix sweep finds the exact tie-resolved optimum under core anchors and per-row minima in linear arithmetic work in the size of the alignment. A weak upper rank bounds the probability of any clip under the exchangeable complete reliable-end null.",
+       "draft": true
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "lean": [
+      {
+       "name": "TerminalTrim",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/thompson1997.3-exact-terminal-trimming/lean",
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The formalization reads the same occupancy indicators and per-row minima, uses the same lexicographic gain, retained-width and left-boundary preferences, and specifies the pointer sweep on supplied rational gains. Calibration uses the integer weak upper-rank threshold and a permutation-invariant rational score law. Operation counts belong to the prefix-array algorithm.",
+          "evidence": ["answers/packages/thompson1997.3-exact-terminal-trimming/docs/CLAIM_MAP.md", "answers/packages/thompson1997.3-exact-terminal-trimming/lean/TerminalTrim/Defs.lean", "answers/packages/thompson1997.3-exact-terminal-trimming/lean/palomar/TerminalTrim/Challenge.lean", "answers/packages/thompson1997.3-exact-terminal-trimming/lean/palomar/TerminalTrim/formalization.yaml"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The extracted archive with SHA-256 7b5cc288a72c733fde909e4f9600cc7fdc42e5046449a135fe95d54c022f3665 passes the v0.4 schema, rational executable checks, pinned Lake build and theorem axiom audit. Comparator accepts the Solution through Lean, NanoDa and verified Con-Ron. The proof dependencies are propext, Quot.sound and Classical.choice.",
+          "evidence": ["answers/packages/thompson1997.3-exact-terminal-trimming/palomar-source.zip.sha256", "answers/packages/thompson1997.3-exact-terminal-trimming/lean/lean-toolchain", "answers/packages/thompson1997.3-exact-terminal-trimming/lean/scripts/Audit.lean", "answers/packages/thompson1997.3-exact-terminal-trimming/lean/palomar/TerminalTrim/comparator.json", "answers/packages/thompson1997.3-exact-terminal-trimming/lean/palomar/TerminalTrim/formalization.yaml"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Monotonicity of occupancy counts gives the per-row cap invariant. Combining caps by minima and maintaining the earliest tied left endpoint gives the global cut invariant. Strictly improving the retained width or gain by restoring a nonpositive end yields the charge result. A minimal score among qualifying indices proves the deterministic rank count. Integrating the sum of event indicators and using pairwise swaps gives the exchangeable probability bound.",
+          "evidence": ["answers/packages/thompson1997.3-exact-terminal-trimming/lean/TerminalTrim/Results.lean", "answers/packages/thompson1997.3-exact-terminal-trimming/lean/TerminalTrim/Defs.lean", "answers/packages/thompson1997.3-exact-terminal-trimming/docs/CLAIM_MAP.md"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The admissible left coordinates at a fixed right endpoint form an initial segment. Their cap and running left optimum advance monotonically. Lexicographic comparison at the right endpoints enforces both tie rules. Restoring an end preserves every minimum and anchor; any charged end at the optimum therefore earns positive gain. The finite weak-tail ranks give a permutation-invariant complete-null bound, including ties. Exhaustive feasible-interval, direct interval-sum profile and permutation tests check the executable on synthetic cases.",
+        "evidence": ["https://doi.org/10.1093/nar/25.24.4876", "https://www.jmlr.org/papers/v9/shafer08a.html", "https://github.com/vltanh/phylogenetics-open-questions/pull/944/commits/bc0949d6aeaaab62cca327aed6b409aea60589a7", "answers/packages/thompson1997.3-exact-terminal-trimming/docs/paper.pdf", "answers/packages/thompson1997.3-exact-terminal-trimming/checks/verify.py", "answers/packages/thompson1997.3-exact-terminal-trimming/checks/independent.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Thompson et al. p. 4882 proposes terminal trimming from row-specific negative-profile segments. The archived 1.83 release resets at gaps, uses an occupancy-dependent column factor, clears nonnegative directional edges and filters short display runs. The exact cut procedure accepts the historical mask; its optional rational profile scorer has separately specified preprocessing. CIAlign and trimAl provide the distinct per-row and shared-column published precedents.",
+        "evidence": ["https://doi.org/10.1093/nar/25.24.4876", "https://archive.debian.org/debian/pool/non-free/c/clustalx/clustalx_1.83.orig.tar.gz", "https://doi.org/10.7717/peerj.12983", "https://trimal.readthedocs.io/en/v1.5.0/usage.html#cmdoption-terminalonly", "https://github.com/vltanh/phylogenetics-open-questions/pull/944/commits/bc0949d6aeaaab62cca327aed6b409aea60589a7", "answers/packages/thompson1997.3-exact-terminal-trimming/docs/paper.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "The historical implementation supplies the row-specific marking component of the proposed end trim. The displayed low-scoring segments and interactive realignment leave the choice of automatic terminal cuts open.",
