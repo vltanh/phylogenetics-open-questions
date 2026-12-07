@@ -1,7 +1,6 @@
 module
 public import Mathlib
-public section
--- BEGIN SHARED DEFINITIONS
+@[expose] public section
 namespace RelativeTriplets
 open Finset
 open scoped Classical BigOperators
@@ -57,8 +56,9 @@ def profile (n : ℕ) : Finset Triple :=
 def displayed (N : Network) (t : Triple) : Prop :=
   ∃ S : Finset (ℕ × ℕ), S ⊆ N.arcs.toFinset ∧
     (∀ v ∈ N.V, v ≠ N.root → (S.filter (fun e => e.2 = v)).card = 1) ∧
-    ∃ v ∈ N.V, let reach := Relation.ReflTransGen (fun a b => (a,b) ∈ S)
-                reach v (N.leaf t.1) ∧ reach v (N.leaf t.2.1) ∧ ¬reach v (N.leaf t.2.2)
+    ∃ v ∈ N.V,
+      let reach := Relation.ReflTransGen (fun a b => (a,b) ∈ S)
+      reach v (N.leaf t.1) ∧ reach v (N.leaf t.2.1) ∧ ¬reach v (N.leaf t.2.2)
 
 noncomputable def score (N : Network) (T : Finset Triple) := (T.filter (displayed N)).card
 
@@ -67,7 +67,7 @@ noncomputable def full (k n : ℕ) : ℕ :=
 
 noncomputable def fraction (k n : ℕ) : ℝ := (full k n : ℝ) / (profile n).card
 noncomputable def tau (k : ℕ) : ℝ := sInf {v | ∃ n ≥ 3, fraction k n = v}
-def levelOne : ℝ := 2*(Real.sqrt 3 - 1)/3
+noncomputable def levelOne : ℝ := 2*(Real.sqrt 3 - 1)/3
 
 structure Instance where
   n : ℕ
@@ -127,6 +127,32 @@ def compressed {s} (A : Automaton s) (t : Term) (sel : Finset ℕ) (η : ℝ) : 
        (c x,h x) = (c x',h x') → (c y,h y) = (c y',h y') →
        (c z,h z) = (c z',h z') → answer A t x y z = answer A t x' y' z'
 
+inductive Piece (h : ℕ)
+  | slot (i : Fin h)
+  | leaf (id lab : ℕ)
+  | up (lab : ℕ) (t : Piece h)
+  | fork (lab : ℕ) (l r : Piece h)
+
+def Piece.plug {h : ℕ} (trees : Fin h → Term) : Piece h → Term
+  | .slot i => trees i
+  | .leaf id lab => .leaf id lab
+  | .up lab t => .up lab (t.plug trees)
+  | .fork lab l r => .fork lab (l.plug trees) (r.plug trees)
+
+def Piece.run {s h : ℕ} (A : Automaton s) (marks : ℕ → Fin 4) (states : Fin h → Fin s) :
+    Piece h → Fin s
+  | .slot i => states i
+  | .leaf id lab => A.leaf lab (marks id)
+  | .up lab t => A.up lab (t.run A marks states)
+  | .fork lab l r => A.fork lab (l.run A marks states) (r.run A marks states)
+
+abbrev MarkedType (s h : ℕ) := Fin 3 → (Fin h → Fin s) → Fin s
+
+def Piece.markedType {s h : ℕ} (piece : Piece h) (A : Automaton s)
+    (marked : ℕ) : MarkedType s h :=
+  fun i states =>
+    piece.run A (fun id => if id = marked then i.succ else 0) states
+
 abbrev Vec (p : ℕ) := Fin 4 → ZMod p
 def sampler (p j : ℕ) [NeZero p] (x y : Vec p) :=
   (∑ i, x i * y i).val < j
@@ -136,8 +162,12 @@ abbrev Bits := List Bool
 def enc (xs : List ℕ) : Bits :=
   xs.flatMap fun x => ((Nat.digits 2 x).flatMap fun b => [true, decide (b = 1)]) ++ [false]
 def tripCode (t : Triple) : List ℕ := [t.1,t.2.1,t.2.2]
-noncomputable def codeI (I : Instance) := enc (I.n :: List.range I.n ++ (I.obs.sort (· ≤ ·)).flatMap tripCode)
-noncomputable def codeW (I : Weighted) := enc (I.n :: List.range I.n ++ (I.obs.sort (· ≤ ·)).flatMap
+def tripLe (a b : Triple) : Bool :=
+  decide (a.1 < b.1 ∨ (a.1 = b.1 ∧
+    (a.2.1 < b.2.1 ∨ (a.2.1 = b.2.1 ∧ a.2.2 ≤ b.2.2))))
+
+noncomputable def codeI (I : Instance) := enc (I.n :: List.range I.n ++ (I.obs.toList.mergeSort tripLe).flatMap tripCode)
+noncomputable def codeW (I : Weighted) := enc (I.n :: List.range I.n ++ (I.obs.toList.mergeSort tripLe).flatMap
   (fun t => tripCode t ++ [(I.w t).num.natAbs,(I.w t).den]))
 noncomputable def codeN (N : Network) (n : ℕ) := enc (N.root :: N.arcs.length ::
   (N.arcs.flatMap fun (a,b) => [a,b]) ++ (List.range n).map N.leaf)
@@ -214,17 +244,16 @@ def uniformTerm {m : ℕ} (k C : ℕ) (η : ℝ) (π : Equiv.Perm (Fin m))
     (displayed N ((mark a).val,(mark b).val,(mark c).val) ↔
       displayed N ((mark a').val,(mark b').val,(mark c').val))
 
-def gadgetWeight (d a b c : ℕ) : ℝ :=
+noncomputable def gadgetWeight (d a b c : ℕ) : ℝ :=
   ∑ j ∈ range d, let h := 3^j
                  if a/(3*h) = b/(3*h) ∧ b/(3*h) = c/(3*h) ∧
                     a/h%3 = 0 ∧ b/h%3 = 1 ∧ c/h%3 = 2 then
                    1 / ((d : ℝ)*3^(d-j-1)*(h:ℝ)^3) else 0
 
 noncomputable def orderValue (k C d : ℕ) (η : ℝ) (π : Equiv.Perm (Fin (3^d))) : ℝ :=
-  sSup (insert 0 {v | ∃ (n : ℕ) (N : Network) (mark : Fin (3^d) → Fin n),
+  sSup (insert (0 : ℝ) {v | ∃ (n : ℕ) (N : Network) (mark : Fin (3^d) → Fin n),
     uniformTerm k C η π N n mark ∧ v =
     ∑ a : Fin (3^d), ∑ b : Fin (3^d), ∑ c : Fin (3^d),
       if displayed N ((mark a).val,(mark b).val,(mark c).val) then
         gadgetWeight d a.val b.val c.val else 0})
-\nend RelativeTriplets
--- END SHARED DEFINITIONS
+end RelativeTriplets
