@@ -1,0 +1,10 @@
+import DinucleotideChanges.Solution
+
+#print axioms DinucleotideChanges.coefficient_counts
+#print axioms DinucleotideChanges.extended_reversible
+#print axioms DinucleotideChanges.reversible_strand_invariance
+#print axioms DinucleotideChanges.pair_ratio_cancellation
+#print axioms DinucleotideChanges.incommensurate_lag_identification
+#print axioms DinucleotideChanges.recover_strand_block
+#print axioms DinucleotideChanges.exp_period_of_cube
+#print axioms DinucleotideChanges.commensurate_double_alias
