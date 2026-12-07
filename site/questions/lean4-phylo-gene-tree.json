@@ -11654,7 +11654,132 @@
    "text": "Use FNJ and its optimal-reconstruction-radius proof as a basis for reconstruction algorithms that are both practically useful and fast-converging.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 1 (Introduction), p. 1994"
+   "state": "claimed",
+   "at": "Section 1 (Introduction), p. 1994",
+   "answer": "A draft on GitHub combines FNJ with constrained incremental reconstruction. It allows unrestricted short-distance cliques in quadratic time and proves absolute fast convergence under bounded-edge JC4 on all unrooted binary tree shapes.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Gives a prototype with quadratic topology assembly after distance estimation and a uniform polynomial JC4 sequence-length bound on positive bounded-edge binary trees. Uses arbitrary-sized short-distance cliques within constrained INC. Executable comparisons use synthetic inputs.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Fast Neighbor Joining",
+       "url": "https://doi.org/10.1016/j.tcs.2008.12.040",
+       "authors": "Elias, Lagergren",
+       "year": "2009",
+       "shows": "Poses the construction question, gives quadratic FNJ and proves the half-shortest-edge radius."
+      },
+      {
+       "title": "Constrained incremental tree building: new absolute fast converging phylogeny estimation methods with improved scalability and accuracy",
+       "url": "https://doi.org/10.1186/s13015-019-0136-9",
+       "authors": "Qiuyi Zhang, Satish Rao and Tandy Warnow",
+       "year": "2019",
+       "shows": "Proves correctness of short-quartet votes and develops leaf-disjoint constraints, with a square-root clique-size cap for quadratic INC–NJ."
+      },
+      {
+       "title": "Combining polynomial running time and fast convergence for the disk-covering method",
+       "url": "https://doi.org/10.1016/S0022-0000(02)00005-3",
+       "authors": "Jens Lagergren",
+       "year": "2002",
+       "shows": "Establishes polynomial reconstruction time and fast convergence for an improved disk-covering framework, including the NJ base solver."
+      },
+      {
+       "title": "Sparse Neighbor Joining: rapid phylogenetic inference using a sparse distance matrix",
+       "url": "https://doi.org/10.1093/bioinformatics/btae701",
+       "authors": "Semih Kurt, Alexandre Bouchard-Côté and Jens Lagergren",
+       "year": "2024",
+       "shows": "Proves global-radius correctness and fixed-tree consistency for a different NJ-based insertion algorithm and tests it against FastPhylo FNJ."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/elias2009.2-inc-fnj",
+     "lean": [
+      {
+       "name": "IncFnj",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/elias2009.2-inc-fnj/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Lean checks the clique cost and local fit, threshold-path transfer, strict JC4 correction, Hoeffding, the unordered pair union bound, and deterministic assembly given explicit FNJ and constrained-INC subroutine properties. The mismatch mean is an explicit JC4 premise. The manuscript derives the binary nearest-leaf bound, minimum-spanning-tree threshold, projection implementation and runtime.",
+          "evidence": ["answers/packages/elias2009.2-inc-fnj/docs/FORMALIZATION.md", "answers/packages/elias2009.2-inc-fnj/lean/IncFnj/Defs.lean", "answers/packages/elias2009.2-inc-fnj/lean/IncFnj/Probability.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The extracted archive passed exact graph and synthetic checks, pinned native C comparison, pinned Lake build, standard-axiom audit, and Comparator under Lean, NanoDa and verified Con-Ron. The Solution uses propext, Classical.choice and Quot.sound.",
+          "evidence": ["answers/packages/elias2009.2-inc-fnj/lean/lean-toolchain", "answers/packages/elias2009.2-inc-fnj/lean/scripts/Audit.lean", "answers/packages/elias2009.2-inc-fnj/lean/palomar/IncFnj/comparator.json", "answers/packages/elias2009.2-inc-fnj/submission/SHA256SUMS"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Cardinality of the disjoint union gives the linear sum of clique sizes. Relation closure transports each projected edge and each estimated short path. The correlation margin bounds the smaller correlation below by a positive multiple of the larger and bounds the log difference. Hoeffding uses the centered mismatch indicator and its negative. The finite pair count and explicit exponential budget bound the union of failures.",
+          "evidence": ["answers/packages/elias2009.2-inc-fnj/docs/paper.pdf", "answers/packages/elias2009.2-inc-fnj/lean/IncFnj/Main.lean", "answers/packages/elias2009.2-inc-fnj/lean/IncFnj/Probability.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The restriction of a positively weighted binary tree maintains the lower bound on inducing path lengths. Disjoint clique costs sum quadratically. The two spanning sides delimit the admissible graft segment and its interior off-path branches. Short valid quartets identify the true graft edge from the Prim witnesses. A nearby-leaf projection connects the true threshold graph. The JC4 ratio proof uses the smaller of the true and estimated distances, and Hoeffding combines across unordered pairs without assuming independence between pairs. Exact rational checks compare independent branch votes and distorted-distance trees.",
+        "evidence": ["https://doi.org/10.1016/j.tcs.2008.12.040", "https://doi.org/10.1186/s13015-019-0136-9", "answers/packages/elias2009.2-inc-fnj/docs/paper.pdf", "answers/packages/elias2009.2-inc-fnj/checks/independent.py", "https://github.com/steven-le-thien/constraint_inc/tree/b814168ea5733ed8b9d487a62d757ef53bbde908"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Elias and Lagergren propose applying FNJ and its optimal radius to a practically useful fast-converging method. Zhang, Rao and Warnow already give quadratic constrained INC with a clique-size cap for local NJ. The manuscript composes the established parts with unrestricted short-distance FNJ cliques, a direct linear projection test and a bounded-edge JC4 sample estimate. Synthetic and native comparisons concern the prototype under controlled inputs.",
+        "evidence": ["https://doi.org/10.1016/j.tcs.2008.12.040", "https://doi.org/10.1186/s13015-019-0136-9", "https://doi.org/10.1016/S0022-0000(02)00005-3", "https://github.com/vltanh/phylogenetics-open-questions/pull/1748/commits/583639401b5901a50f12e930f10dea30df9af74f", "answers/packages/elias2009.2-inc-fnj/docs/SOURCE_AUDIT.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "elias2009.3",
