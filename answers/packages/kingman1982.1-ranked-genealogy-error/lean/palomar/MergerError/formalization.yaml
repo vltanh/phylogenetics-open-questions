@@ -1,179 +1,113 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
-  name: Exact error of a generation-calibrated Kingman genealogy
-  description: Finite total variation of ranked genealogy and integer holding durations, a pointwise optimality
-    characterization and growing Wright–Fisher sample limits.
+  name: Exact finite genealogy error with separately rounded Kingman holding times
+  description: Ranked and timed total variation and Hellinger affinity for geometric stages, with the finite Wright–Fisher comparison.
   authors:
   - The-Anh Vu-Le
-  license: Apache-2.0
   responsible_maintainers:
   - The-Anh Vu-Le
+  license: Apache-2.0
 classification:
   arxiv:
   - math.PR
   - q-bio.PE
   msc2020:
-  - 60J27
+  - 60J28
   - 92D25
 sources:
+- title: Exact error of a generation-calibrated Kingman genealogy
+  type: original-proof
+  relationship: other
+  location: ../../../docs/paper.pdf
 - title: The coalescent
-  authors:
-  - J. F. C. Kingman
+  type: article
+  relationship: background
   id: doi:10.1016/0304-4149(82)90011-4
+- title: Single and simultaneous binary mergers in Wright–Fisher genealogies
   type: article
-  location: https://doi.org/10.1016/0304-4149(82)90011-4
-  relationship: adapts
-  note: Original robustness question on page 236.
-  author_endorsement: not-contacted
-- title: On the genealogy of large populations
-  authors:
-  - J. F. C. Kingman
-  id: doi:10.2307/3213548
-  type: article
-  location: https://doi.org/10.2307/3213548
   relationship: background
-  note: Population model follow-up.
-  author_endorsement: not-contacted
-- title: Total variation distances and rates of convergence for ancestral coalescent processes in exchangeable
-    population models
-  authors:
-  - Martin Möhle
-  id: doi:10.1239/aap/1013540343
-  type: article
-  location: https://doi.org/10.1239/aap/1013540343
-  relationship: adapts
-  note: Necessary and sufficient fixed-sample Cannings criterion.
-  author_endorsement: not-contacted
-- title: A classification of coalescent processes for haploid exchangeable population models
-  authors:
-  - Martin Möhle
-  - Serik Sagitov
-  id: doi:10.1214/aop/1015345761
-  type: article
-  location: https://doi.org/10.1214/aop/1015345761
-  relationship: background
-  note: Classification of possible exchangeable limits.
-  author_endorsement: not-contacted
-- title: Single and simultaneous binary mergers in Wright-Fisher genealogies
-  authors:
-  - Andrew Melfi
-  - Divakar Viswanath
   id: doi:10.1016/j.tpb.2018.04.001
-  type: article
-  location: https://doi.org/10.1016/j.tpb.2018.04.001
-  relationship: adapts
-  note: Uniform parent model single-binary paths and growing sample threshold.
-  author_endorsement: not-contacted
-- title: The Wright–Fisher site frequency spectrum as a perturbation of the coalescent’s
-  authors:
-  - Andrew Melfi
-  - Divakar Viswanath
-  id: doi:10.1016/j.tpb.2018.09.005
-  type: article
-  location: https://doi.org/10.1016/j.tpb.2018.09.005
-  relationship: adapts
-  note: Critical Poisson estimate with mean c cubed over twelve.
-  author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: 18 uncompiled compared targets and 7 direct proof holes. The paper gives the general mathematical
-    arguments. Finite parent allocations and timing likelihoods were independently tested.
-  sorry_count: 7
+  scope: Finite-stage comparison, Hellinger affinity, and finite pair-calibrated Wright–Fisher distance and optimality in the rate model.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
-automation:
-  methods:
-  - method: agent
-    models:
-    - GPT-6
-    framework: OpenAI Codex
-    tool_setup: Original and later primary papers, independent manuscript review, exact rational occupancy
-      and genealogy checks, TeX rendering, source policy and schema validation. No Lean build.
-  notes: The maintainer requested this project. Contribution and review details appear in docs/CREDITS.md.
+  axioms:
+  - Classical.choice
+  - propext
+  - Quot.sound
 fidelity:
-  divergences: Uniform pair histories and all waiting durations are retained. Nonbinary history forms
-    may be aggregated because the comparator assigns every one zero mass. Rounding acts separately on
-    each holding duration. The original fixed-sample result is credited as literature; the model-level
-    convergence theorem is not newly formalized.
+  divergences: >-
+    The model takes homogeneous stage rates and encodes the binary history by pair choices and geometric waits.
+    The manuscript identifies these rates with the parent occupancy and separately rounded Kingman models.
+    The finite-box bound and the critical and supercritical limits are manuscript results.
 review:
   status: agent-reviewed
-  reviewers:
-  - OpenAI Codex coordinating agent
-  notes: The coordinating agent reviewed the independent path factors, both stage inequalities, critical
-    coefficient and remainder, and the role of rounding. Lean is uncompiled.
+  notes: Source and mathematical review, parent-occupancy checks and a transitive axiom audit accompany the scoped Solution.
 alignment:
   namespace: MergerErrorChallenge
   statements:
-  - source: Section 1, exact three-lineage triple-jump fraction and inversion
+  - source: Section 1, triple merger at the first jump
     lean: MergerErrorChallenge.three_jump
     module: MergerError.Solution
-    status: stated
-  - source: Theorem 1, likelihood of the shortest durations
+    status: proved
+  - source: Theorem 1, finite-stage path law
     lean: MergerErrorChallenge.zero_wait
     module: MergerError.Solution
-    status: stated
-  - source: Theorem 1, pointwise condition suffices
+    status: proved
+  - source: Theorem 1, finite-stage path law
     lean: MergerErrorChallenge.path_domination
     module: MergerError.Solution
-    status: stated
-  - source: Theorem 1, necessary and sufficient timing condition
+    status: proved
+  - source: Theorem 1, finite-stage path law
     lean: MergerErrorChallenge.domination_iff
     module: MergerError.Solution
-    status: stated
-  - source: Theorem 1, whole-record variation from binary overlap
+    status: proved
+  - source: Theorem 1, finite-stage path law
     lean: MergerErrorChallenge.timed_overlap
     module: MergerError.Solution
-    status: stated
-  - source: Theorem 1, ranked-only distance
+    status: proved
+  - source: Theorem 1, finite-stage path law
     lean: MergerErrorChallenge.ranked_distance
     module: MergerError.Solution
-    status: stated
-  - source: Theorem 1, equality in the ranked lower bound
+    status: proved
+  - source: Theorem 1, finite-stage path law
     lean: MergerErrorChallenge.floor_iff
     module: MergerError.Solution
-    status: stated
-  - source: Theorem 1, zero binary probability at one level
+    status: proved
+  - source: Theorem 1, finite-stage path law
     lean: MergerErrorChallenge.zero_binary
     module: MergerError.Solution
-    status: stated
-  - source: Theorem 1, exact Hellinger affinity
+    status: proved
+  - source: Theorem 1, finite-stage path law
     lean: MergerErrorChallenge.affinity_product
     module: MergerError.Solution
-    status: stated
-  - source: Theorem 1, certified finite truncations
-    lean: MergerErrorChallenge.box_bound
+    status: proved
+  - source: Theorem 1, finite-stage path law
+    lean: MergerErrorChallenge.timed_lower_bound
     module: MergerError.Solution
-    status: stated
-  - source: Theorem 2, no-collision recursion
+    status: proved
+  - source: Theorem 2, finite Wright–Fisher rate model
     lean: MergerErrorChallenge.wfNo_succ
     module: MergerError.Solution
-    status: stated
-  - source: Theorem 2, two-lineage calibration
+    status: proved
+  - source: Theorem 2, finite Wright–Fisher rate model
     lean: MergerErrorChallenge.wf_pair
     module: MergerError.Solution
-    status: stated
-  - source: Theorem 2, both Wright–Fisher stage inequalities
+    status: proved
+  - source: Theorem 2, finite Wright–Fisher rate model
     lean: MergerErrorChallenge.wf_sandwich
     module: MergerError.Solution
-    status: stated
-  - source: Theorem 2, finite positive uniform-parent rates
+    status: proved
+  - source: Theorem 2, finite Wright–Fisher rate model
     lean: MergerErrorChallenge.wf_valid
     module: MergerError.Solution
-    status: stated
-  - source: Theorem 2, exact duration-recorded finite-population total variation
+    status: proved
+  - source: Theorem 2, finite Wright–Fisher rate model
     lean: MergerErrorChallenge.wf_exact
     module: MergerError.Solution
-    status: stated
-  - source: Theorem 2, optimality among binary comparators
+    status: proved
+  - source: Theorem 2, finite Wright–Fisher rate model
     lean: MergerErrorChallenge.wf_optimal
     module: MergerError.Solution
-    status: stated
-  - source: Theorem 3, growing-sample critical error including the subcritical limit
-    lean: MergerErrorChallenge.wf_critical
-    module: MergerError.Solution
-    status: stated
-  - source: Theorem 3, growing-sample saturation
-    lean: MergerErrorChallenge.wf_supercritical
-    module: MergerError.Solution
-    status: stated
+    status: proved
