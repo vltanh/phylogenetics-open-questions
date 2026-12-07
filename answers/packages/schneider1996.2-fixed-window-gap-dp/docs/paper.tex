@@ -1,0 +1,278 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\gap}{\texttt{-}}
+\title{Exact gap placement in fixed-width entropy alignments}
+\author{The-Anh Vu-Le}
+\date{Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+Schneider and Mastronarde proposed using dynamic programming to handle
+the many gap configurations of their information-based motif alignment.
+For a fixed window and fixed other rows, we give an exact update over
+every gap mask. A word of length \(\ell\) and \(g\) gaps uses at most
+\((\ell+1)(g+1)\) states, even though there are \(\binom{\ell+g}{g}\)
+masks. The update also gives conditional gap probabilities in the same
+arithmetic bound. A small group of rows can be updated together. For a
+global update with an unbounded number of rows, reaching the binomial
+gap penalty with zero conditional base entropy is NP-complete even
+for a binary alphabet. A three-row example shows why singleton
+refinement can miss a better alignment.
+\end{abstract}
+
+\section{The fixed-window objective}
+
+Malign maximizes the sum of the information across a specified
+window. Its equations (3)--(5) use empirical nucleotide entropy with
+a small-sample correction. Each shuffle holds all but one row fixed,
+and equations (9)--(13) exploit the resulting change in column counts.
+The discussion proposes several entropy-based treatments of gaps and
+asks how to search their configurations efficiently
+\cite[\S2 and \S5, pp.~261--263 and 266--267]{malign}.
+
+Fix a width \(W\), an alphabet \(\A\) of size \(d\), and \(r\ge1\)
+labelled words \(x_i\) of lengths \(\ell_i\le W\). An aligned row has
+\(W\) symbols in \(\A\cup\{\gap\}\); deleting its gaps gives \(x_i\).
+A column can be allowed to be empty or required to contain a letter.
+The number of gaps in row \(i\) is \(g_i=W-\ell_i\).
+For a column with letter counts \(c=(c_a)_{a\in\A}\) and
+\(N=\sum_a c_a\), let
+\[
+ B(c)=-\sum_{a:c_a>0}(c_a/N)\log_2(c_a/N),\qquad
+ P(c)=H_2(N/r),
+\]
+with \(B(0)=0\). Here \(H_2\) is binary entropy. We minimize
+\[
+ \sum_{j=1}^{W} C_j(c^{(j)})+
+       \frac1r\sum_{i=1}^{r}\log_2\binom{W}{g_i}.
+ \tag{1}
+\]
+The row term is the binomial mask penalty proposed on p.~267.
+Examples of \(C_j\) include \(B\), \(B+P\), and \(B+e(N)\) with a
+specified correction and empty-column convention. The mask entropy
+\(P\) can be used with the row term or on its own. The proposed
+substitution of a background distribution for each gap also fits:
+compute entropy after replacing \(c\) by \(c+(r-N)q_j\) for a fixed
+probability vector \(q_j\). When there are no gaps, \(B+e(N)\)
+has exactly the same comparisons as the negative of the original
+information for the fixed window. The dynamic programs use a supplied
+column cost with constant-time access after tabulation in the
+singleton case.
+
+\section{Exact conditional placement}
+
+Fix all but one row. For each column \(j\), let \(c^0_j\) denote the
+fixed letter counts. Tabulate
+\(d_j=C_j(c^0_j)\) and \(m_j(a)=C_j(c^0_j+e_a)\), where \(e_a\)
+adds a single occurrence of \(a\). If empty columns are forbidden
+and \(c^0_j=0\), mark \(d_j\) infeasible. The binomial term in (1)
+is fixed because all widths and word lengths are fixed.
+
+\begin{theorem}[Singleton update]\label{row}
+For a moving word \(x\) of length \(\ell\le W\), write \(g=W-\ell\).
+At coordinates \((u,v)\), where \(u\) letters and \(v\) gaps have
+been used, set \(D(0,0)=0\) and use
+\[
+ D(u,v)=\min\left\{
+ \begin{array}{ll}
+ D(u-1,v)+m_{u+v}(x_u) & (u>0),\\
+ D(u,v-1)+d_{u+v} & (v>0).
+ \end{array}
+ \right.
+ \tag{2}
+\]
+Use only feasible terms and give an unreachable state value \(+\infty\).
+Then \(D(\ell,g)\) is the exact best column cost. A traceback yields
+an optimal aligned row whenever one exists. After tabulation there
+are \(O((\ell+1)(g+1))\) operations and traceback cells, or
+\(O(\min(\ell,g)+1)\) working cells for the value only.
+\end{theorem}
+\begin{proof}
+Every mask is a path from \((0,0)\) to \((\ell,g)\) taking one
+letter or one gap at each step. The \(u\)-th letter has the same
+identity whenever placed. Every visited endpoint \((u,v)\) determines
+its column \(u+v\), so the cost of either incoming step is
+independent of the path up to that predecessor. The recurrence
+partitions the paths by last step and hence gives their minimum.
+The state rectangle has exactly the stated number of cells, each
+with at most two incoming terms. A sweep in either coordinate needs
+only the previous slice and current slice of the other coordinate.
+\end{proof}
+
+For the listed entropy options, tabulation takes \(O(W(r+d^2))\)
+arithmetic operations by scanning the fixed rows once per column
+and evaluating \(d+1\) candidates on \(d\) counts. A running count
+table can be shared across shuffles. The scan portion of (2) for
+a 995-letter word in a width-1000 window visits at most 5,976 states.
+
+\begin{proposition}[Conditional gap probabilities]\label{posterior}
+Given any \(\beta>0\), assign each legal mask a weight
+\(2^{-\beta\sum_j C_j(c^{(j)})}\). Its total normalizing weight and
+the conditional probability of a gap at each column are computable
+in \(O((\ell+1)(g+1))\) arithmetic operations after edge weights
+are tabulated. A positive total also permits exact weighted
+traceback in the arithmetic model.
+\end{proposition}
+\begin{proof}
+Give the two edges in (2) weights \(2^{-\beta m_j(x_u)}\) and
+\(2^{-\beta d_j}\). Omit prohibited edges. A forward recurrence
+sums the products of incoming edge weight and predecessor mass.
+A backward recurrence sums the products of outgoing edge weight
+and successor mass. They count every feasible path with its
+product weight. Let \(Z\) be the forward value at \((\ell,g)\).
+The product of forward mass, edge weight, and backward mass
+is the total weight of full paths using that edge. For a column
+sum these products over its gap edges and divide by \(Z\).
+A traceback from the terminal vertex chooses an incoming edge
+proportionally to its weight times predecessor mass, which gives
+each path its product weight divided by \(Z\).
+\end{proof}
+
+For \(B\) and \(B+P\) the values can be checked without
+logarithmic roundoff. With \(s=\operatorname{lcm}(1,\ldots,r)\),
+\[
+ 2^{s B(c)} =
+ \frac{N^s}{\prod_{a:c_a>0} c_a^{\,c_a s/N}}\quad(N>0).
+ \tag{3}
+\]
+The factor for \(N=0\) is one. Use counts \((N,r-N)\) for \(P\).
+Multiplying these positive rationals and minimizing their product
+gives exactly the entropy order. Their reciprocals give the weights
+in Proposition~\ref{posterior} at \(\beta=s\). These arithmetic
+counts do not bound the bit complexity of the potentially large
+rationals. The binomial penalty is constant throughout the update.
+
+\section{Joint updates and the global obstruction}
+
+\begin{proposition}[Small blocks]\label{block}
+Select \(h\) rows for simultaneous replacement. At layer \(j\),
+keep the vector \(u\) of word prefixes already consumed, with
+\[
+ \max(0,j-g_i)\le u_i\le\min(\ell_i,j)\qquad(1\le i\le h).
+ \tag{4}
+\]
+An exact update is obtained by relaxing transitions that advance
+each selected row by zero or one. The number of possible states is
+\[
+ S=\sum_{j=0}^W
+       \prod_{i=1}^{h}\bigl(\min(\ell_i,j)-\max(0,j-g_i)+1\bigr).
+ \tag{5}
+\]
+There are at most \(2^hS\) candidate transitions. After computing
+fixed-row counts in \(O(W(r+d))\), the recurrence for the stated
+entropy options uses \(O((h+d)2^h S)\) additional arithmetic
+operations.
+\end{proposition}
+\begin{proof}
+Every legal alignment of the selected rows determines a unique
+path. The resulting column counts equal the fixed-row counts
+plus the letters from advancing rows. These increments follow
+from the source state and the advancing subset alone. Forbid
+empty columns when required. Minimizing over all paths in the
+resulting layered directed acyclic graph gives the exact update.
+At layer \(j\), a row can use at most \(j\) letters and \(g_i\)
+gaps and cannot exceed its total length, yielding (4). The
+simultaneous bounds give (5), and a transition requires
+\(O(h+d)\) work to form and score its column.
+\end{proof}
+
+Use exact singleton or block updates in repeated sweeps and
+accept only strict decreases. This terminates because the
+number of fixed-width alignments is finite. With a fixed family
+of blocks, a final complete sweep with no move proves that no
+block in that family has a better replacement. A singleton
+local optimum can be strictly suboptimal. For width 3 and
+words \(\texttt{A},\texttt{AA},\texttt{AC}\), consider rows
+\(\texttt{-A-},\texttt{-AA},\texttt{AC-}\). Only the middle
+column has positive base entropy. Moving row one can at
+best leave that entropy unchanged. Moving row two either
+keeps a mixed middle column or leaves a larger entropy there.
+Moving row three must keep its first letter in the first
+column to avoid an empty column, and can only move its
+second letter to the third column, where the mixed column
+is balanced. Moving the first two rows together to
+\(\texttt{--A},\texttt{A-A}\) gives three unanimous columns.
+
+\begin{theorem}[Unbounded global update]\label{scs}
+With \(C_j=B\) and the binomial penalty in (1), deciding
+whether a fixed-width alignment attains the gap penalty
+alone is NP-complete for a binary alphabet. This holds when
+all-gap columns are permitted. It also holds when they are
+forbidden, even if \(W\le \sum_i\ell_i\).
+\end{theorem}
+\begin{proof}
+Each base-entropy term is nonnegative and vanishes exactly
+when the column has at most one distinct letter. Thus a
+certificate requires only verification of row subsequences
+and column unanimity, without numerical entropy comparisons.
+If a zero-base-entropy alignment exists, reading its nonempty
+columns gives a common supersequence of length at most \(W\).
+Conversely, embed each word in any common supersequence of
+length at most \(W\). Ignore unused columns. The resulting
+alignment has unanimous nonempty columns. If all-gap columns
+are allowed, pad it to \(W\). If they are forbidden and
+the width is still below \(W\le\sum_i\ell_i\), some column
+contains multiple letters in different rows. Splitting that
+column into two adjacent, occupied columns keeps all
+subsequences and unanimity. Repeat to reach \(W\).
+The unanimous occupied columns are the threads in
+R\"aih\"a and Ukkonen's formulation. Their Section 3
+proves binary Shortest Common Supersequence NP-complete
+\cite[\S\S2--3]{scs}.
+A width exceeding the total length gives an immediate decision.
+One can pad the concatenation if empty columns are allowed, and
+otherwise the occupied columns cannot fill the window. For the
+remaining widths the alignment certificate has polynomial size. Words longer than the target width
+may be retained as immediate negative instances or mapped
+to a fixed negative binary instance of width one.
+\end{proof}
+
+\section{Published precedents and scope}
+
+Bipad uses entropy minimization for two motif blocks
+separated by a variable spacer, with a learned spacing
+distribution \cite[eqs.~(2)--(4) and Methods]{bipad}.
+GLAM2 implements one-row dynamic programming and
+stochastic traceback for motif discovery with general
+insertions and deletions. Its marginal score uses
+Dirichlet-mixture residue terms and beta gap terms, and
+its column moves can change the set of key positions
+\cite[Scoring Scheme, Site Sampling and Column Sampling]{glam}.
+The present calculation applies the site-update principle
+directly to the Malign discussion's fixed-window entropy
+scores, counts states using the number of gaps, and gives
+the complexity obstruction for the conditional-base-entropy
+and binomial-mask objective. It leaves model choice, window
+selection, and comparative biological accuracy to separate
+work.
+
+The exact Python checker compares singleton and joint updates,
+forward partitions and gap marginals with independent gap-mask
+enumeration. It compares the zero-entropy criterion to direct
+binary supersequence enumeration and checks the singleton trap.
+The-Anh Vu-Le directed the research.
+
+\begin{thebibliography}{9}
+\bibitem{malign} T. D. Schneider and D. N. Mastronarde.
+Fast multiple alignment of ungapped DNA sequences using
+information theory and a relaxation method.
+\emph{Discrete Applied Mathematics} 71 (1996), 259--268.
+\href{https://doi.org/10.1016/S0166-218X(96)00068-6}{DOI}.
+\bibitem{scs} K.-J. R\"aih\"a and E. Ukkonen.
+The shortest common supersequence problem over binary alphabet is NP-complete.
+\emph{Theoretical Computer Science} 16 (1981), 187--198.
+\href{https://doi.org/10.1016/0304-3975(81)90075-X}{DOI}.
+\bibitem{bipad} C. Bi and P. K. Rogan.
+Bipartite pattern discovery by entropy minimization-based multiple local
+alignment. \emph{Nucleic Acids Research} 32 (2004), 4979--4991.
+\href{https://doi.org/10.1093/nar/gkh825}{DOI}.
+\bibitem{glam} M. C. Frith, N. F. W. Saunders, B. Kobe, and T. L. Bailey.
+Discovering sequence motifs with arbitrary insertions and deletions.
+\emph{PLoS Computational Biology} 4 (2008), e1000071.
+\href{https://doi.org/10.1371/journal.pcbi.1000071}{DOI}.
+\end{thebibliography}
+\end{document}

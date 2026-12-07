@@ -1,0 +1,12 @@
+import WindowGaps.Main
+
+#print axioms WindowGapsChallenge.mask_gap_count
+#print axioms WindowGapsChallenge.rowDP_optimum
+#print axioms WindowGapsChallenge.forward_partition
+#print axioms WindowGapsChallenge.prescribed_gap_path_weight
+#print axioms WindowGapsChallenge.blockDP_optimum
+#print axioms WindowGapsChallenge.entropy_factor_exact
+#print axioms WindowGapsChallenge.entropy_zero_iff_unanimous
+#print axioms WindowGapsChallenge.zero_entropy_gives_supersequence
+#print axioms WindowGapsChallenge.singleton_trap_feasible
+#print axioms WindowGapsChallenge.singleton_trap_pair_improves
