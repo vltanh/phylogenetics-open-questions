@@ -1,0 +1,267 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.13in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\D}{\operatorname{d}}
+\newcommand{\Events}{\mathcal E}
+
+\title{Counting distinct displayed trees in a tree-child network is \(\#\mathrm{P}\)-complete}
+\author{Formal Phylogenetics research draft}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Semple and Wicke ask whether counting distinct rooted binary trees displayed
+by a binary tree-child network is \(\#\mathrm{P}\)-complete. We prove
+completeness under polynomial-time oracle reductions, even for triangle-free,
+partner-free networks whose reticulations all have leaf children.
+For any simple graph \(G\) we build a tree-child
+network whose number of displayed trees is a scaled evaluation of the
+independence polynomial of \(G\) at a negative dyadic rational. Padding sets
+the denominator so that one exact count determines every coefficient by
+signed base expansion. Membership follows from polynomial-time tree
+containment and a unique encoding of each rooted leaf-labelled tree.
+\end{abstract}
+
+\section{The counting problem}
+
+A rooted binary phylogenetic network on \(X\) is a finite simple directed
+acyclic graph with one root of indegree zero and outdegree two, leaves
+bijectively labelled by \(X\) of indegree one, and other vertices of
+indegree and outdegree \((1,2)\) or \((2,1)\). Vertices of the latter
+type are reticulations. A singleton labelled root has the usual separate
+convention. A network is tree-child if each nonleaf has a child of
+indegree one. A switching retains one incoming arc at each reticulation.
+After deleting the other incoming arcs and suppressing vertices of
+indegree one and outdegree one and any unary root, its result is a
+rooted binary tree with the original leaves. To see this, the switching
+gives every nonroot exactly one parent and leaves each nonleaf with at
+least one child. A finite acyclic graph with these parent counts is
+connected to the root. Conversely, a subgraph that is a subdivision of a
+rooted \(X\)-tree uses at most one parent per reticulation, so it extends
+to a switching. The switched graph has only the original \(X\)-leaves,
+so the spanning binary tree it yields equals the displayed tree.
+Let \(\D(N)\) count these results up to root- and leaf-label-preserving
+isomorphism.
+
+This is the count in Semple and Wicke~\cite[Sections 1 and 5]{semple}.
+Linz, St.~John and Semple~\cite[Theorem 1.1]{linz} prove
+\(\#\mathrm{P}\)-completeness for unrestricted binary networks. Their
+reduction also applies to temporal binary networks. Basire's
+thesis~\cite[Theorems 4.2 and 4.3]{basire} gives an exact
+inclusion--exclusion formula for tree-child networks and leaves their
+polynomial-time counting complexity open in Chapter~5, including the
+possibility of a faster method for partner-free inputs.
+
+\begin{theorem}\label{thm:main}
+Computing \(\D(N)\) for a binary tree-child network is
+\(\#\mathrm{P}\)-complete under polynomial-time oracle reductions,
+even if \(N\) has no undirected triangle, is partner-free in the
+sense of Basire~\cite[Definition 14]{basire}, and every reticulation has
+a leaf child. There is a polynomial-time
+one-query metric reduction that recovers the entire independence
+polynomial of a simple graph from one such count.
+\end{theorem}
+
+\section{Construction from a graph}
+
+Let \(G=(V,E)\) be simple, with \(m=|V|\ge 1\) and maximum degree
+\(\Delta\). Select an integer \(K\ge \max(2,\Delta+1)\). For each
+\(v\in V\), create \(p_v=K-1-\deg(v)\) private markers associated with
+\(v\). Write \(p=\sum_vp_v\). Start with a rooted binary scaffold having
+\(m+p\) placeholder tips, one for each graph vertex and one for each
+private marker. Any fixed binary shape works. There are at least two
+placeholder tips because \(K\ge 2\) if \(m=1\).
+
+At the placeholder for \(v\) put a spine from \(a_v\) to \(b_v\) with
+\(K-1\) interior tree vertices, followed by a fixed leaf \(x_v\).
+The interior vertices are indexed by the incident edges and private
+markers of \(v\), in any fixed order. Put a reticulation \(r_v\) with
+parents \(a_v,b_v\) and sole child \(y_v\), a leaf. For each graph edge
+\(e=vw\) add a reticulation \(s_e\) whose two parents are the interior
+vertices indexed by \(e\) on the \(v\)- and \(w\)-spines, and whose sole
+child is a leaf \(z_e\). For each marker \(h\) of \(v\), replace the
+private placeholder for \(h\) with a tree vertex whose children are a
+fixed leaf \(x_h\) and a reticulation \(s_h\). The other parent of
+\(s_h\) is the interior vertex indexed by \(h\) on the \(v\)-spine. Its
+sole child is a leaf \(z_h\). Use pairwise distinct leaf labels.
+Call the graph \(N(G,K)\). Call \(r_v\) local reticulations and
+\(s_e,s_h\) connector reticulations. There are \(q=|E|+p\) connectors.
+
+\begin{lemma}\label{lem:network}
+The network \(N(G,K)\) is binary, tree-child, triangle-free and
+partner-free. Its number of vertices is \(O(mK+|E|)\).
+\end{lemma}
+\begin{proof}
+The scaffold and spines are directed away from the root. The remaining
+arcs go from branches through reticulations to leaves. Every scaffold
+vertex has two indegree-one children, every branch tree vertex has one
+reticulation child and one indegree-one child, and every reticulation
+has one leaf child. These observations give acyclicity and the required
+degrees and tree-child property. In an acyclic orientation of a triangle,
+one vertex has two incoming triangle arcs. Thus a triangle would have
+to contain a reticulation with adjacent parents. The local parents are
+separated by \(K-1\ge 1\) vertices and the connector parents lie in
+different scaffold branches.
+
+The only shortcuts (arcs with a second directed route of length at least
+two between their endpoints) are \(a_v\to r_v\). Each has a unique
+alternate path along its spine and then to \(r_v\). Each interior vertex before the final parent $b_v$ is the parent
+of a separate connector, and $b_v$ is a parent of $r_v$.
+Hence Basire's characterization~\cite[Theorem 2.8]{basire} makes
+exactly the \(r_v\) weakening reticulations. The weakening set of
+\(r_v\) consists of itself and the connector reticulations having a
+parent along the \(v\)-spine~\cite[Definition 12]{basire}. In particular
+it contains no other weakening reticulation, so the network is
+partner-free. The number of scaffold and private-branch vertices is
+\(O(m+p)\), there are \(O(mK)\) spine vertices, and \(m+q\) reticulations
+with one leaf child apiece.
+\end{proof}
+
+\section{The display-count identity}
+
+A connector assignment \(\sigma\) chooses one parent of each of the
+\(q\) connectors. Let \(E_v(\sigma)\) mean that none of the connectors
+chooses the \(v\)-spine. The rooted triple \(ab\mid c\) denotes that
+\(a,b\) have a lower common ancestor than \(a,c\) or \(b,c\).
+
+\begin{lemma}\label{lem:fiber}
+The displayed trees from different connector assignments are disjoint.
+A fixed assignment \(\sigma\) yields exactly
+\(\prod_{v\in V}(2-\mathbf{1}_{E_v(\sigma)})\) distinct displayed trees.
+\end{lemma}
+\begin{proof}
+For a connector with tip \(z\), let \(x,x'\) denote the fixed leaves
+on the branches of its two possible parents. If it attaches to the
+first branch, the resulting rooted triple is \(xz\mid x'\). If it
+attaches to the second, the triple is \(x'z\mid x\). The fixed leaves
+are always retained and the branches meet above the scaffold
+placeholders, so the test is independent of every other switch. It
+recovers the connector assignment from the displayed tree.
+
+Under a fixed assignment, the leaf \(y_v\) can attach to \(a_v\) or
+to \(b_v\). If no connected tip attaches inside, both choices suppress
+to the same rooted cherry \(\{x_v,y_v\}\). If a tip \(z\) attaches
+inside, then the top choice yields \(x_v z\mid y_v\), and the bottom
+choice yields \(x_v y_v\mid z\). Thus the two choices yield distinct
+trees whenever \(E_v\) fails. Changes at other vertices leave this
+triple alone, while changes at vertices where \(E_v\) holds preserve
+their entire branch tree. This proves the product formula.
+\end{proof}
+
+Write \(I_G(t)=\sum_{W\subseteq V\ {\rm independent}}t^{|W|}\).
+
+\begin{theorem}\label{thm:identity}
+For all \(K\ge\max(2,\Delta+1)\),
+\[
+    \D\bigl(N(G,K)\bigr)=2^{m+q} I_G(-2^{-K}).
+\]
+\end{theorem}
+\begin{proof}
+Expand the product in Lemma~\ref{lem:fiber} and exchange the finite
+sums. A subset \(W\subseteq V\) yields the term
+\[
+ (-1)^{|W|}2^{m-|W|}
+       \big|\{\sigma:E_v(\sigma)\ \text{for every }v\in W\}\big|.
+\]
+If \(W\) contains adjacent vertices, the connector for their edge
+must choose the branch of one of them, so the cardinality is zero.
+If \(W\) is independent, the associated sets of constrained connectors
+are disjoint. Each \(v\in W\) forbids one parent choice at exactly
+\(K-1\) connectors. The other connector choices are all free, so the
+cardinality is \(2^{q-(K-1)|W|}\). The sum yields the asserted evaluation.
+\end{proof}
+
+In Basire's formula, compatibility of a set of local reticulations
+means disjointness of their weakening sets. In our construction an
+edge connector lies in the sets of its two incident graph vertices
+and each private connector lies in just one set. The compatible
+families are exactly independent sets, with each local weakening set
+of size \(K\). Theorem~\ref{thm:identity} thus also specializes
+Basire's Theorem~4.2. The argument above directly derives the identity
+by distinguishing displayed trees with rooted triples.
+
+\section{One exact count and membership in \(\#\mathrm{P}\)}
+
+Choose \(K=m+2\), put \(B=2^K\), and write \(I_G(t)=\sum_{j=0}^m a_j t^j\).
+From the count construct the integer
+\[
+ Z=\frac{B^m\D(N(G,K))}{2^{m+q}}
+   =\sum_{j=0}^m(-1)^j a_j B^{m-j}.
+\]
+Every \(a_j\le 2^m<B/2\). In decreasing order \(j=m,\ldots,0\),
+take the unique representative \(d\in[-B/2,B/2)\cap\mathbb Z\) of
+\(Z\) modulo \(B\), set \(a_j=(-1)^j d\), and replace \(Z\) by
+\((Z-d)/B\). Induction on the number of extracted digits gives
+every coefficient. The graph and network have explicit finite encodings,
+the network has \(O(m^2)\) vertices, and all arithmetic uses
+\(O(m^2)\)-bit integers. Graphs with no vertices have one independent
+set and can be handled directly.
+
+Counting independent sets of a simple graph is \(\#\mathrm{P}\)-hard
+under polynomial-time oracle reductions. In Valiant's proof of
+\(\#\mathrm{MONOTONE\ 2\text{-}SAT}\) hardness
+\cite[Theorem 1, problem 7 and its incoming reduction]{valiant}, the
+variables encode absences of graph edges, and each clause forbids a
+pair of distinct variables to both be false. In any such positive
+two-literal CNF, the false variables form an independent set of the
+simple graph whose vertices are variables and whose edges are the
+pairs in clauses. Retaining unused variables as isolated vertices
+preserves the number exactly. The one-query construction above
+therefore yields hardness for the promised network class.
+
+For membership, nondeterministically guess the canonical encoding of
+a rooted binary phylogenetic \(X\)-tree. For example, use preorder with
+an internal/leaf tag and a fixed-width leaf label where appropriate,
+order children at each internal vertex by their least descendant
+label, and reject other encodings. The length is fixed by \(|X|\)
+and the label width, and every \(X\)-tree has one encoding. Test
+containment in polynomial time by van Iersel, Semple and
+Steel~\cite[Theorem 2]{locating}. Thus each distinct displayed tree
+accounts for exactly one accepting computation. Non-network inputs
+can be rejected in polynomial time. The structural restrictions are polynomially recognizable.
+To find weakening reticulations, test each incoming arc after
+deleting it and count remaining directed paths to its head using
+a topological traversal, with all counts truncated at two.
+When the alternate path is unique, retrieve it and check the
+tree-path and parent conditions in Basire's Theorem~2.8. Test
+for partners by comparing weakening-set memberships. This proves
+Theorem~\ref{thm:main}.
+
+\paragraph{Verification.}
+The companion Python code builds the network, decodes the count, and
+compares the formula with complete switching enumeration on small
+labelled graphs. The Lean development verifies the finite counting
+and radix arguments with their graph-specific hypotheses.
+
+\begin{thebibliography}{9}
+\bibitem{basire}
+S. Basire. \emph{Enumerating Displayed Trees in Tree-Child Phylogenetic
+Networks}. Master's thesis, University of Canterbury, 2025.
+\href{https://doi.org/10.26021/15954}{doi:10.26021/15954}.
+\bibitem{linz}
+S. Linz, K. St.\ John, and C. Semple. Counting trees in a phylogenetic
+network is \(\#\mathrm{P}\)-complete.
+\emph{SIAM Journal on Computing}, 42(4):1768--1776, 2013.
+\href{https://doi.org/10.1137/12089394X}{doi:10.1137/12089394X}.
+\bibitem{semple}
+C. Semple and K. Wicke. A sharp lower bound for the number of
+phylogenetic trees displayed by a tree-child network.
+\emph{Annals of Combinatorics}, 2026.
+\href{https://doi.org/10.1007/s00026-026-00825-x}{doi:10.1007/s00026-026-00825-x}.
+\bibitem{valiant}
+L. G. Valiant. The complexity of enumeration and reliability problems.
+\emph{SIAM Journal on Computing}, 8(3):410--421, 1979.
+\href{https://doi.org/10.1137/0208032}{doi:10.1137/0208032}.
+\bibitem{locating}
+L. van Iersel, C. Semple, and M. Steel. Locating a tree in a
+phylogenetic network. \emph{Information Processing Letters},
+110(23):1037--1043, 2010.
+\href{https://doi.org/10.1016/j.ipl.2010.07.013}{doi:10.1016/j.ipl.2010.07.013}.
+\end{thebibliography}
+\end{document}
