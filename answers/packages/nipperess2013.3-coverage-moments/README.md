@@ -1,19 +1,10 @@
-# Rarefied PD at equal estimated sample coverage
+# Rarefied phylogenetic diversity at equal estimated sample coverage
 
-Nipperess and Matsen's final discussion asks to extend their fixed-size rarefaction moments to the Chao–Jost coverage framework. Their original sample consists of marks placed on a tree, and their moments are conditional on these marks. Chao, Chiu, Hsieh, Davis, Nipperess and Faith subsequently published a coverage-based accumulation curve for rooted phylogenetic diversity, together with a bootstrap for uncertainty and an extrapolation method. This answers the rooted, tip-abundance standardization directly. The fixed-mark formulas below give exact conditional moments for rooted or unrooted PD on the same coverage axis, including with multiple marks at an interior position. [Original discussion, p. 571](https://doi.org/10.1111/2041-210X.12042) · [Chao et al., Table 1 and “Coverage-based rarefaction and extrapolation”](https://doi.org/10.1111/2041-210X.12247)
+The conditional mean and variance of rooted or unrooted phylogenetic diversity are computable for uniform subsamples of a fixed marked tree. The method pairs each depth with estimated expected coverage and supplies a randomized interpolation when adjacent depths have distinct coverage coordinates.
 
-## Coverage axis and rarefaction distribution
+- [Mathematical statement and proof](docs/paper.md)
+- [Exact reference implementation](checks/coverage.py)
+- [Independent path and held-out enumeration](checks/verify.py)
+- [Lean statements, proofs and reproducibility scope](lean/palomar/PDCoverage/formalization.yaml)
 
-Give each of the `n` observed marks a sampling category, ordinarily its species, of count `x_i`. Choose a uniform size-`m` subset without replacement. For `m<n`, Chao and Jost give the coordinate
-`c_m = 1 − Σ_i (x_i/n) binom(n−x_i,m)/binom(n−1,m)`.
-It estimates the expected population coverage of a sample of that size under multinomial sampling. It is nondecreasing, since the ratio is the chance of avoiding the other marks of that category when sampling from the remaining `n−1`. For the reference point `m=n`, use their separate reference-coverage estimate (Eq. 4a), and set PD equal to its observed full-sample value. When the true frequencies are known, the corresponding axis is `1−Σ_i p_i(1−p_i)^m`. [Chao and Jost, Eqs. 2 and 4a–b, Appendix B](https://doi.org/10.1890/11-1952.1)
-
-Subdivide the tree at every mark so each open edge segment has no internal mark. For segment `e` of length `l_e`, write `R_e` for the following list of mark sets that must each be hit. For rooted PD use the one set of marks below the segment, relative to the fixed root. For unrooted PD use the marks on both sides of the segment as two required sets. Empty required sets automatically prevent inclusion of that edge. This convention gives zero unrooted length with just one mark, as in the original source.
-
-For any list `R` of required mark sets, define
-`H_m(R) = Σ_{J ⊆ indices(R)} (−1)^|J| binom(n−|⋃_{j∈J}R_j|,m)/binom(n,m)`,
-with a zero numerator for insufficient population size. Inclusion–exclusion shows this is the probability every member of `R` is hit. Thus the mean PD at the coverage coordinate `c_m` is `μ_m=Σ_e l_e H_m(R_e)`, and its second moment is `s_m=Σ_{e,f}l_e l_f H_m(R_e concatenated with R_f)`, over ordered pairs. The conditional variance is `s_m−μ_m²`. These computations use at most four required sets at a time. They recover the original size-conditioned statistics with coverage supplying the standardization coordinate. Using a species-coverage axis requires observed category labels in addition to geometrical mark positions.
-
-At a coverage target strictly between two consecutive distinct coordinates, one explicit interpolation design draws the larger sample size with probability `t=(c−c_m)/(c_(m+1)−c_m)` and the smaller size otherwise. Its mean is `(1−t)μ_m+tμ_(m+1)`. Its variance is `(1−t)s_m+ts_(m+1)−((1−t)μ_m+tμ_(m+1))²` by total expectation. The design reaches the target in the interpolation of the estimated expected-coverage axis. It does not condition on the realized sample coverage or stop sampling when a threshold is crossed. On a flat section retain each size-labelled point and specify the desired size, since a single horizontal coordinate can correspond to different PD moments. A data-dependent plug-in coordinate is not a confidence bound for unknown true coverage.
-
-The rooted literature answer is registered separately from this extension to exact conditional moments. PR 383, attached to `nipperess2013.4`, studies a different question about variation across reference samples. OpenAI Codex derived the conditional interpolation and checked it against the original, the published extension and the live PR history through #729. The exact conditional equations here use the original authors' edge-indicator argument. [PR 383](https://github.com/vltanh/phylogenetics-open-questions/pull/383)
+Run `python checks/verify.py` for the finite checks. Run `lake build` from `lean/` for the library and the Palomar interfaces. `submission.sha256` identifies the standalone archive.
