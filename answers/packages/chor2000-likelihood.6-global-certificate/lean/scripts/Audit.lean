@@ -1,0 +1,16 @@
+import CFNCertificate.Localization
+import CFNCertificate.Pinsker
+import CFNCertificate.Optimization
+
+#print axioms CFNCertificate.entropyLoss_le_chiSquared
+#print axioms CFNCertificate.competitor_distance_of_pinsker
+#print axioms CFNCertificate.correlation_le_distance
+#print axioms CFNCertificate.correlation_abs_le_one
+#print axioms CFNCertificate.quartet_margin_retained
+#print axioms CFNCertificate.positive_correlation_retained
+#print axioms CFNCertificate.log_path_distance_error
+#print axioms CFNCertificate.competitor_distance
+#print axioms CFNCertificate.curvature_from_centre_and_drift
+#print axioms CFNCertificate.value_gap_from_quadratic_bound
+#print axioms CFNCertificate.rounded_contraction_bound
+#print axioms CFNCertificate.projection_nonexpansive_coordinate
