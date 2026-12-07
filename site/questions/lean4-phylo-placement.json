@@ -2018,7 +2018,66 @@
    "text": "Improve the computational efficiency of RAPPAS through tailored k-mer indexing techniques and by reducing the memory footprint of the phylo-kmer database to the most discriminant phylo-kmers.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 4.3 (Conclusion), p. 3311"
+   "state": "solved",
+   "at": "Section 4.3 (Conclusion), p. 3311",
+   "answer": "IPK builds a phylo-k-mer index ordered by each word’s information about the placement branch, with an external-memory construction option. EPIK loads a prefix for query placement. The published pruning experiments report lower mean top-placement node distance for information ranking than for random retention at the same nominal retention fractions.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The external-memory IPK builder addresses preprocessing RAM. The information ranking and EPIK prefix loader reduce the index resident during placement. For the ordered file format, EPIK v0.2.0 counts branch-score entries that pass the placement threshold. It tests the target after processing an entire word, so the count can exceed the target. The RAM option estimates entry storage. Hash-table and process overhead are additional. The paper evaluates the information score over tree edges. IPK v0.5.1 counts indexed vertices and imputes the threshold in the extra root slot. Accuracy measurements concern the tested datasets and nominal retention fractions.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "EPIK: Precise and Scalable Evolutionary Placement with Informative k-Mers",
+       "url": "https://doi.org/10.1093/bioinformatics/btad692",
+       "authors": "Romashchenko et al.",
+       "year": "2023",
+       "shows": "For each word $w$, IPK stores branch scores $S_y(w)$ above the inference threshold. To rank $w$, let $S_w$ be the sum over branches after imputing the threshold for unstored scores, and put $p_y=S_y(w)/S_w$. Under a uniform branch prior, the presence contribution to mutual information is proportional to $S_w(\\log |E(T)|-H(p))$. Supplementary §S1 derives the same expression as the leading term for short queries under its presence model. IPK serializes encoded words in descending information order. Its on-disk builder groups disjoint sets of word keys, assembles all their branch scores, and externally merges the sorted groups. EPIK uses the loaded index for the branch log-score rule in Eq. (3), with a floor for missing entries."
+      },
+      {
+       "title": "EPIK: Precise and Scalable Evolutionary Placement with Informative k-Mers",
+       "url": "https://doi.org/10.1093/bioinformatics/btad692",
+       "authors": "Romashchenko et al.",
+       "year": "2023",
+       "shows": "On D218 at one-sixteenth nominal retention, mean top-placement node distance was 4.85 with information ranking, 8.12 with random retention, and 4.65 with the full index. On HCV the mean distance increased by 3.2% at half size and about 83% at one-sixteenth. For a full tara index, Supplementary Table S2 reports peak build RAM of 1.55 GB on disk and 30.42 GB in memory. Table 2 reports 46 min 10 s and 30 min 56 s, respectively. Peak placement RAM is a separate measurement in Supplementary Table S3."
+      },
+      {
+       "title": "Rapid Alignment-Free Phylogenetic Identification of Metagenomic Sequences",
+       "url": "https://doi.org/10.1093/bioinformatics/btz068",
+       "authors": "Linard, Swenson, Pardi",
+       "year": "2019",
+       "shows": "RAPPAS queries precomputed phylo-k-mer scores during placement. Its conclusion proposes specialized indexing and retaining discriminating words to reduce the database footprint. It cites CLARK for the retention idea. CLARK selects target-specific genomic words. IPK ranks words by probabilistic placement scores across branches."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Checked the uniform-prior presence contribution and short-query expansion, ranking direction, word-partition merge, and placement score floor. IPK v0.5.1 includes the root as an imputed threshold slot in the information calculation and can change the edge-only ranking. EPIK v0.2.0 accepts qualifying entries for a complete word before testing the target count. The published protocol describes stopping before exceeding the selected size. Checked the D218 and HCV filtering measurements and distinguished the full-index build memory and time from placement memory.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/btad692", "https://pmc-oa-opendata.s3.amazonaws.com/PMC10701097.1/btad692_supplementary_data.pdf", "https://github.com/phylo42/IPK/blob/588ed02b4e4c13d5637a247b20db680cf300c83e/ipk/src/filter.cpp#L59-L116", "https://github.com/phylo42/IPK/blob/588ed02b4e4c13d5637a247b20db680cf300c83e/ipk/src/db_builder.cpp#L254-L284", "https://github.com/phylo42/IPK/blob/588ed02b4e4c13d5637a247b20db680cf300c83e/ipk/src/db_builder.cpp#L355-L454", "https://github.com/phylo42/IPK/blob/588ed02b4e4c13d5637a247b20db680cf300c83e/ipk/src/extended_tree.cpp#L103-L148", "https://github.com/phylo42/i2l/blob/43805ff20710cf8c253dc4703d1ec72de7757129/include/i2l/serialization.h#L545-L589", "https://github.com/phylo42/EPIK/blob/a63077805f50cbccae51770142b6b6549b81a43a/epik/src/epik/main.cpp#L243-L264", "https://github.com/phylo42/EPIK/blob/a63077805f50cbccae51770142b6b6549b81a43a/epik/src/epik/place.cpp#L417-L424", "https://github.com/vltanh/phylogenetics-open-questions/blob/14906546d726fb564f5a5a2970c2e2e6e5fe40ee/answers/literature--rappas.5-informative-prefix-index.json"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "RAPPAS §4.3 proposes specialized indexing and retaining the most discriminating words to reduce the database footprint. IPK’s ordered sparse index and external builder implement the indexing part. The per-word score and EPIK’s prefix loader give a concrete retention rule. The published pruning comparisons establish the reported accuracy tradeoffs for the tested datasets.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/btz068", "https://doi.org/10.1093/bioinformatics/btad692", "https://doi.org/10.1186/s12864-015-1419-2", "https://pmc-oa-opendata.s3.amazonaws.com/PMC10701097.1/btad692_supplementary_data.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/14906546d726fb564f5a5a2970c2e2e6e5fe40ee/questions/rappas.5.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/14906546d726fb564f5a5a2970c2e2e6e5fe40ee/relationships/rappas.5--literature--rappas.5-informative-prefix-index.json"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-placement/skmer": [
