@@ -1762,7 +1762,132 @@
    "text": "Why does pplacer have numeric problems when placing into large placement trees with RAxML numeric parameters but not with FastTree numeric parameters?",
    "kind": "theoretical",
    "tag": "problem",
-   "at": "Section 4 (Conclusion), p. 8"
+   "state": "partial",
+   "at": "Section 4 (Conclusion), p. 8",
+   "answer": "In stock pplacer, an exactly zero rate block can inhibit rescaling of surviving blocks under a shared gamma threshold. On a synthetic nucleotide fixture the gPlace surviving-category policy restores finite scores, consistent with independent log-space pruning. Historical failures require their own input and failure traces.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "Identifies a reproducible shared-exponent failure on fixed synthetic nucleotide input and verifies the effect of the surviving-category policy. The cause of the historical failures and other numerical or memory limits remain open.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "SCAMPP+FastTree: Improving Scalability for Likelihood-Based Phylogenetic Placement",
+       "url": "https://doi.org/10.1093/bioadv/vbad008",
+       "authors": "Chu, Warnow",
+       "year": "2023",
+       "shows": "Poses the numerical contrast and specifies GTRGAMMA versus CAT20 with one fixed category per site. The RNASim branch lengths came from FastTree in the RAxML model pipeline."
+      },
+      {
+       "title": "pplacer: Linear Time Maximum-Likelihood and Bayesian Phylogenetic Placement of Sequences onto a Fixed Reference Tree",
+       "url": "https://doi.org/10.1186/1471-2105-11-538",
+       "authors": "Matsen, Kodner, Armbrust",
+       "year": "2010",
+       "shows": "Defines placement likelihood and the rate models. The source shows the gamma exponent choice, the CAT alternative, the quantile cutoff and the reference recursion threshold."
+      },
+      {
+       "title": "gPlace: fast, memory-bounded phylogenetic placement with results identical to pplacer",
+       "url": "https://doi.org/10.64898/2026.11.23.768714",
+       "authors": "Chaumeil, Parks",
+       "year": "2026",
+       "shows": "Identifies the exact zero-exponent failure and documents the corrected rule and a WAG+gamma rescue."
+      },
+      {
+       "title": "Algorithms, data structures, and numerics for likelihood-based phylogenetic inference of huge trees",
+       "url": "https://doi.org/10.1186/1471-2105-12-470",
+       "authors": "Izquierdo-Carrasco, Smith, Stamatakis",
+       "year": "2011",
+       "shows": "Explains how discrete rate mixtures strain shared per-site scaling on large trees."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/scampp-fasttree.1-gamma-underflow",
+     "lean": [
+      {
+       "name": "GammaScaling",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/scampp-fasttree.1-gamma-underflow/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The declarations express the two exponent decisions, exact propagation and rescaling, positivity of one pruning message and the centered finite mixture identity. Gamma discretization and binary64 results are outside the formal statements.",
+          "evidence": ["answers/packages/scampp-fasttree.1-gamma-underflow/docs/REPORT.md", "answers/packages/scampp-fasttree.1-gamma-underflow/lean/GammaScaling/Main.lean", "answers/packages/scampp-fasttree.1-gamma-underflow/lean/palomar/GammaScaling/Solution.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "Pinned Lean and Mathlib build the Solution. The declaration audit uses only propext, Classical.choice and Quot.sound. Comparator exports are accepted by Lean, NanoDa and verified Con-Ron. The extracted standalone archive also builds and passes the axiom audit.",
+          "evidence": ["answers/packages/scampp-fasttree.1-gamma-underflow/lean/lean-toolchain", "answers/packages/scampp-fasttree.1-gamma-underflow/lean/scripts/Audit.lean", "answers/packages/scampp-fasttree.1-gamma-underflow/lean/palomar/GammaScaling/comparator.json", "answers/packages/scampp-fasttree.1-gamma-underflow/submission/SHA256SUMS"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The proofs use the zero exponent and strict negative threshold, a live-category witness, finite nonnegative sums, the exponent law and factorization of a positive weighted exponential sum. These agree with the corresponding manuscript arguments.",
+          "evidence": ["answers/packages/scampp-fasttree.1-gamma-underflow/docs/REPORT.md", "answers/packages/scampp-fasttree.1-gamma-underflow/lean/palomar/GammaScaling/Solution.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The threshold argument, power-of-two scaling, absorbing zero vector, positive JC69 pruning and centered finite-mixture calculation hold under the stated hypotheses. The CDF bound explains the zero rate in exact arithmetic. Pinned executables reproduced the controlled contrast, and the repaired 1,024-tip scores agree with log-space evaluation at the reported coordinates within 5e-8.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1970/commits/1733e5b6c1f421e042b02ecfe7a6c1425ea64f3a", "https://github.com/cmc-aau/gPlace/blob/3221b7d891da08e4c2c562bd461430a666eda25e/gplace/engine/csrc/xp.c", "answers/packages/scampp-fasttree.1-gamma-underflow/docs/paper.pdf", "answers/packages/scampp-fasttree.1-gamma-underflow/checks/verify.py", "answers/packages/scampp-fasttree.1-gamma-underflow/checks/native-results.txt"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Chu and Warnow ask about numerical failures under RAxML estimates, and their supplement distinguishes a four-rate mixture from site-specific CAT input. The matching-branch-length synthetic replay identifies a concrete mechanism and leaves the individual historical failures and other limits open.",
+        "evidence": ["https://doi.org/10.1093/bioadv/vbad008", "https://github.com/matsen/pplacer/tree/807f6f3b396a1722da38d4670849b3999e41a173/pplacer_src", "https://cmc-aau.github.io/gPlace/models.html#pplacer-s-gamma-underflow-on-large-trees", "answers/packages/scampp-fasttree.1-gamma-underflow/docs/paper.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "scampp-fasttree.2",
