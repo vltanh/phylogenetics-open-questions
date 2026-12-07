@@ -1,0 +1,100 @@
+version: v0.4
+project:
+  name: Consistency and retention indices for inferred homology traces
+  description: Replay decomposition, conditional score bounds, and exact quartet indices.
+  authors:
+  - Formal Phylogenetics Project
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - cs.DS
+  msc2020:
+  - 92D20
+  - 68W32
+sources:
+- title: Consistency and retention indices for inferred homology traces
+  authors:
+  - Formal Phylogenetics Project
+  type: original-proof
+  location: https://github.com/vltanh/phylogenetics-open-questions/blob/d7f979be27a4c76a1ba6fc114747d040a7fe232a/answers/packages/wheeler1996.3-trace-indices/docs/paper.tex
+  relationship: other
+  note: Draft manuscript.
+- title: 'Optimization alignment: the end of multiple sequence alignment in phylogenetics?'
+  authors:
+  - Ward C. Wheeler
+  id: doi:10.1111/j.1096-0031.1996.tb00189.x
+  type: article
+  location: Cladistics 12 (1996), p. 8
+  relationship: background
+  note: Proposal for indices on correspondence traces.
+  author_endorsement: not-contacted
+- title: 'Implied alignment: a synapomorphy-based multiple-sequence alignment method
+    and its use in cladogram search'
+  authors:
+  - Ward C. Wheeler
+  id: doi:10.1016/S0748-3007(03)00049-5
+  type: article
+  location: Cladistics 19 (2003), pp. 262–263
+  relationship: background
+  note: Trace-based implied alignments.
+  author_endorsement: not-contacted
+- title: The retention index and the rescaled consistency index
+  authors:
+  - James S. Farris
+  id: doi:10.1111/j.1096-0031.1989.tb00573.x
+  type: article
+  location: Cladistics 5 (1989), pp. 417–418
+  relationship: background
+  note: Ensemble minima, maxima and ratio conventions.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Trace-component uniqueness, replay decomposition, the conditional score bound,
+    the star maximum, index range, and the quartet's index values.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+fidelity:
+  divergences: Lean uses an indexed rooted presentation of the unrooted tree and unit
+    character weights for replay and conditional scores. The manuscript proves the
+    Steiner minimum, simultaneous column ordering, exact-history equality, general
+    equality criterion, binary unit extrema, and global optimality of the concrete
+    histories. Lean's metric type allows zero distance between distinct states.
+review:
+  status: agent-reviewed
+  notes: The manuscript and statement scope receive mathematical review. Main results
+    in the stated scope run through the local build, axiom audit and Comparator.
+alignment:
+  namespace: TraceIndicesChallenge
+  statements:
+  - source: Lemma 1, each component contains at most one residue at a vertex
+    lean: TraceIndicesChallenge.one_position_per_vertex
+    module: TraceIndices.Solution
+    status: proved
+  - source: Lemma 1, trace cost equals the cost of the inferred columns
+    lean: TraceIndicesChallenge.replay_decomposes
+    module: TraceIndices.Solution
+    status: proved
+  - source: Theorem 2, retained columns have conditional cost bounded by replay
+    lean: TraceIndicesChallenge.conditional_le_replay
+    module: TraceIndices.Solution
+    status: proved
+  - source: Theorem 1, the maximum is attained on the star
+    lean: TraceIndicesChallenge.maximum_is_star
+    module: TraceIndices.Solution
+    status: proved
+  - source: Theorem 1, the two ensemble indices range between zero and one
+    lean: TraceIndicesChallenge.index_range
+    module: TraceIndices.Solution
+    status: proved
+  - source: Section 3, both quartet sets have distinct index pairs
+    lean: TraceIndicesChallenge.witness_indices
+    module: TraceIndices.Solution
+    status: proved
+automation:
+  methods:
+  - method: agent
+    tool_setup: Lean, Comparator, finite reference checks and manuscript review.
