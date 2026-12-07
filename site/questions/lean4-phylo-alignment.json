@@ -25484,7 +25484,66 @@
    "text": "Uncertainty in an alignment should be explored and eventually made part of the estimates of phylogenetic support, probably by a Bayesian method like that of Redelings and Suchard (2005).",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "'An Example of Accuracy and Repeatability', p. 135"
+   "state": "solved",
+   "at": "'An Example of Accuracy and Repeatability', p. 135",
+   "answer": "Joint Bayesian alignment–tree models make the posterior frequencies of topologies and splits integrate over alignment uncertainty. Redelings and Suchard compare these supports with analyses conditional on one fixed alignment. Later work propagates alignment uncertainty through a weighted alignment DAG and demonstrates its effect on topology posterior probabilities.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The source asks for alignment uncertainty to enter estimates of phylogenetic support, with the cited Bayesian approach as an example. The cited joint model directly estimates posterior support for a topology or split from the marginal tree distribution, integrating over latent alignment and model parameters, and compares it to support conditional on a fixed alignment. The result is statistical support under the stated evolutionary model and priors.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Joint Bayesian Estimation of Alignment and Phylogeny",
+       "url": "https://doi.org/10.1080/10635150590947041",
+       "authors": "Redelings, Suchard",
+       "year": "2005",
+       "shows": "Samples trees, latent alignments and indel/substitution parameters jointly. On the same 5S data the listed topology has posterior mass 0.308 with joint estimation and 0.996 with the same model constrained to the ClustalW alignment; a listed split changes from 0.998 under fixed alignment to 0.553 in the joint analysis."
+      },
+      {
+       "title": "BAli-Phy Version 3: Model-Based Co-Estimation of Alignment and Phylogeny",
+       "url": "https://doi.org/10.1093/bioinformatics/btab129",
+       "authors": "Redelings",
+       "year": "2021",
+       "shows": "Implements joint posterior inference and displays a majority-rule tree with the estimated alignment on ITS1 data."
+      },
+      {
+       "title": "Efficient representation of uncertainty in multiple sequence alignments using directed acyclic graphs",
+       "url": "https://doi.org/10.1186/s12859-015-0516-1",
+       "authors": "Herman et al.",
+       "year": "2015",
+       "shows": "Sums alignment likelihood contributions over a DAG distribution constructed from sampled alignments. The four-globin example reports variable topology support conditional on individual alignments, and an approximate DAG-based marginal estimate under the downstream model."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Posterior topology and split indicators are marginalized by averaging across joint posterior draws. The independent-sites DAG calculation sums weighted alignment likelihood contributions and compares the results to fixed-alignment estimates in Figure 16.",
+        "evidence": ["https://www.academia.edu/112604145/Structural_and_Evolutionary_Considerations_for_Multiple_Sequence_Alignment_of_Rna_and_the_Challenges_for_Algorithms_That_Ignore_Them", "https://www.bali-phy.org/Redelings_and_Suchard_2005.pdf#page=11", "https://academic.oup.com/bioinformatics/article/37/18/3032/6156619", "https://link.springer.com/article/10.1186/s12859-015-0516-1"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The p. 135 discussion explicitly names Redelings and Suchard's joint Bayesian model. Table 2 compares joint posterior support with the same model constrained to the ClustalW alignment. The topology and split probabilities agree with the catalogue.",
+        "evidence": ["https://www.academia.edu/112604145/Structural_and_Evolutionary_Considerations_for_Multiple_Sequence_Alignment_of_Rna_and_the_Challenges_for_Algorithms_That_Ignore_Them", "https://www.bali-phy.org/Redelings_and_Suchard_2005.pdf#page=11", "https://academic.oup.com/bioinformatics/article/37/18/3032/6156619", "https://link.springer.com/article/10.1186/s12859-015-0516-1"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "kjer2009.6",
@@ -25498,14 +25557,125 @@
    "text": "For molecules whose function depends on structure, alignment programs should make conservation of the structure part of the optimality criterion.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Conclusion, p. 137"
+   "state": "solved",
+   "at": "Conclusion, p. 137",
+   "answer": "Published structural RNA alignment methods use conservation directly in the objective. LocARNA jointly scores aligned residues, gaps and corresponding base pairs in a pseudoknot-free consensus structure, and mLocARNA uses that structural score in progressive multiple alignment.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "For the structurally constrained RNA setting of the chapter, the objective explicitly rewards aligned stem endpoints with a shared pairing relation, in addition to sequence and gap terms. This establishes the requested inclusion of structural conservation. The pairwise optimization is over the eligible pseudoknot-free alternatives, and the multiple algorithm makes progressive profile merges.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Simultaneous Solution of the RNA Folding, Alignment and Protosequence Problems",
+       "url": "https://doi.org/10.1137/0145048",
+       "authors": "Sankoff",
+       "year": "1985",
+       "shows": "Establishes the joint alignment and RNA secondary-structure problem in a dynamic-programming framework."
+      },
+      {
+       "title": "Inferring Noncoding RNA Families and Classes by Means of Genome-Scale Structure-Based Clustering",
+       "url": "https://doi.org/10.1371/journal.pcbi.0030065",
+       "authors": "Will et al.",
+       "year": "2007",
+       "shows": "Specifies the conserved base-pair quadruple with both endpoints aligned, the probability-derived structure score alongside substitution and gap scores, and the construction of multiple alignments using the structure-aware recurrence at successive profile merges."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The pairwise recurrence includes a structure-match subproblem for two pairs with corresponding aligned endpoints. Pair-probability thresholds delimit the eligible pseudoknot-free structures, and profile merges propagate consensus base-pair probabilities.",
+        "evidence": ["https://www.academia.edu/112604145/Structural_and_Evolutionary_Considerations_for_Multiple_Sequence_Alignment_of_Rna_and_the_Challenges_for_Algorithms_That_Ignore_Them", "https://doi.org/10.1137/0145048", "https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.0030065"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The p. 137 conclusion asks for structural conservation as part of the alignment objective. LocARNA and mLocARNA explicitly score conserved base pairing in pairwise and progressive alignment.",
+        "evidence": ["https://www.academia.edu/112604145/Structural_and_Evolutionary_Considerations_for_Multiple_Sequence_Alignment_of_Rna_and_the_Challenges_for_Algorithms_That_Ignore_Them", "https://doi.org/10.1137/0145048", "https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.0030065"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "kjer2009.8",
    "text": "A program could be developed to locate covarying sites in a multiple alignment, for example by computing minimum free energy structures shared among taxa and confirming them by compensatory base changes, and to align such sites together.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Conclusion, p. 137"
+   "state": "solved",
+   "at": "Conclusion, p. 137",
+   "answer": "Published RNAsalsa supplies the workflow anticipated on p. 137. Starting from an aligned set of homologous RNAs and one structural seed, it uses covariation-aware consensus folds to infer supported structure and realigns the structure-annotated sequences. R-scape subsequently supplied an explicit phylogeny-aware significance test for covariation on a fixed alignment.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The chapter asks for a program that detects evidence of shared RNA secondary structure in an initial alignment and uses the structure to align corresponding residues across taxa. RNAsalsa is the program named by the chapter and the published workflow meets that request on homologous RNA with a supplied seed structure. Its folding stage uses comparative support and carries the inferred stem partners into the realignment score. An explicit phylogeny-aware significance test is available separately through R-scape.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Accurate and efficient reconstruction of deep phylogenies from structured RNAs",
+       "url": "https://doi.org/10.1093/nar/gkp600",
+       "authors": "Roman R. Stocsits, Harald Letsch, Jana Hertel, Bernhard Misof, and Peter F. Stadler",
+       "year": "2009",
+       "shows": "Publishes the RNAsalsa program named in the source chapter. It starts from an input alignment and a structural constraint on one contained sequence, uses constrained pairwise RNAalifold consensus folds and cross-sequence support to infer structural annotations, then uses same-side pairing information in progressive realignment and returns a consensus structure."
+      },
+      {
+       "title": "RNAalifold: improved consensus structure prediction for RNA alignments",
+       "url": "https://doi.org/10.1186/1471-2105-9-474",
+       "authors": "Stephan H. Bernhart, Ivo L. Hofacker, Sebastian Will, Andreas R. Gruber, and Peter F. Stadler",
+       "year": "2008",
+       "shows": "Documents how pairwise compensatory variation contributes an explicit covariance term to the consensus folding objective used by RNAalifold."
+      },
+      {
+       "title": "A statistical test for conserved RNA structure shows lack of evidence for structure in lncRNAs",
+       "url": "https://doi.org/10.1038/nmeth.4066",
+       "authors": "Elena Rivas, Jody Clements, and Sean R. Eddy",
+       "year": "2017",
+       "shows": "Detects pairs with significant covariation above phylogenetic expectation, including compensatory changes, on a supplied alignment. This is a separate inferential test from the structure-aware RNAsalsa realignment."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "RNAsalsa constructs constrained pairwise consensus folds from the supplied alignment, pools supported pairs, and brings stem partners and orientation into the progressive realignment score. R-scape supplies a separate phylogeny-aware covariation test on a fixed alignment.",
+        "evidence": ["https://www.academia.edu/112604145/Structural_and_Evolutionary_Considerations_for_Multiple_Sequence_Alignment_of_Rna_and_the_Challenges_for_Algorithms_That_Ignore_Them", "https://academic.oup.com/nar/article-pdf/37/18/6184/16753874/gkp600.pdf", "https://link.springer.com/article/10.1186/1471-2105-9-474", "https://pmc.ncbi.nlm.nih.gov/articles/PMC5554622/"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The p. 137 conclusion names RNAsalsa as a way to identify and align corresponding structural sites. The published algorithm acts on homologous RNA with a supplied seed structure and uses inferred pairing information in realignment.",
+        "evidence": ["https://www.academia.edu/112604145/Structural_and_Evolutionary_Considerations_for_Multiple_Sequence_Alignment_of_Rna_and_the_Challenges_for_Algorithms_That_Ignore_Them", "https://academic.oup.com/nar/article-pdf/37/18/6184/16753874/gkp600.pdf", "https://link.springer.com/article/10.1186/1471-2105-9-474", "https://pmc.ncbi.nlm.nih.gov/articles/PMC5554622/"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "kjer2009.9",
@@ -25533,7 +25703,59 @@
    "text": "An alignment program could combine a data-exclusion criterion with an assessment of alignment uncertainty.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Conclusion, p. 138"
+   "state": "solved",
+   "at": "Conclusion, p. 138",
+   "answer": "GUIDANCE2 implements alignment and uncertainty assessment together with a data-exclusion rule. It scores a base alignment from alternative alignments that vary guide trees, gap opening and co-optimal choices. Its interface can mask low-confidence residues, remove columns or sequences, and export the filtered alignment.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The chapter proposes a program that uses alignment uncertainty to decide which alignment data to exclude. GUIDANCE2 couples an explicit alternative-alignment procedure to residue, column and sequence masking or removal. Its scores measure reliability under the alignment perturbations. How filtering affects a downstream analysis depends on the task.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "An Alignment Confidence Score Capturing Robustness to Guide Tree Uncertainty",
+       "url": "https://doi.org/10.1093/molbev/msq066",
+       "authors": "Penn et al.",
+       "year": "2010",
+       "shows": "Defines alignment confidence by recurrence of homology assertions across realignments on perturbed guide trees."
+      },
+      {
+       "title": "GUIDANCE2: Accurate Detection of Unreliable Alignment Regions Accounting for the Uncertainty of Multiple Parameters",
+       "url": "https://doi.org/10.1093/nar/gkv318",
+       "authors": "Sela et al.",
+       "year": "2015",
+       "shows": "Varies guide tree, gap-opening and co-optimal choices, summarizes reliability of positions, and implements residue masking and column or sequence exclusion in the same pipeline. Filtered alignments can be exported for downstream analysis."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The reference alignment is scored by the recurrence of aligned residues across guide-tree, gap-opening and co-optimality perturbations. The reported confidence is robustness under this ensemble and feeds the masking and filtering operations.",
+        "evidence": ["https://www.academia.edu/112604145/Structural_and_Evolutionary_Considerations_for_Multiple_Sequence_Alignment_of_Rna_and_the_Challenges_for_Algorithms_That_Ignore_Them", "https://academic.oup.com/nar/article-pdf/43/W1/W7/17435633/gkv318.pdf#page=5"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The conclusion on p. 138 requests alignment uncertainty and an exclusion rule in one program. GUIDANCE2 provides uncertainty scores and exports the alignment after user-selected masking or removal.",
+        "evidence": ["https://www.academia.edu/112604145/Structural_and_Evolutionary_Considerations_for_Multiple_Sequence_Alignment_of_Rna_and_the_Challenges_for_Algorithms_That_Ignore_Them", "https://academic.oup.com/nar/article-pdf/43/W1/W7/17435633/gkv318.pdf#page=5"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-alignment/angiuoli2010": [
