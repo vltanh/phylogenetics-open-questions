@@ -4292,14 +4292,131 @@
    "text": "Develop rules for SPR-based tree searches on gappy multi-gene alignments that use the proposed data structures to determine on the fly which per-gene partial likelihood vectors an SPR move affects.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 5 (Conclusions and Future Work), p. 3983; the need is set out in Section 2, p. 3978"
+   "state": "solved",
+   "at": "Section 5 (Conclusions and Future Work), p. 3983; the need is set out in Section 2, p. 3978",
+   "answer": "Stamatakis and Alachiotis (2010), Sections 4.1 and 4.2, give dynamic SPR updates for the fixed-tree pointer meshes. The rules update affected partition edges and reuse likelihoods within a lazy SPR cycle. Section 5 identifies mesh.c in the sequential SSE3 RAxML v7.2.5 implementation. The publisher article gives v7.2.6 for source availability.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "This supplies the requested rules for the pointer-mesh data structure of Stamatakis and Ott (2008), Sections 2 and 5. The missing entries are entire taxon-by-gene sequences, and the original and follow-up methods use independent branch lengths for each partition. The published implementation evaluates lazy SPR candidates in a bounded-radius cycle. Its score reuse is for the corresponding induced edge in the paper's partition model and local optimization scheme.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Time and memory efficient likelihood-based tree searches on phylogenomic alignments with missing data",
+       "url": "https://doi.org/10.1093/bioinformatics/btq205",
+       "authors": "Alexandros Stamatakis, Nikolaos Alachiotis",
+       "year": "2010",
+       "shows": "Section 3 defines the partition pointers and conditional-vector validity flags. Sections 4.1 and 4.2 update the meshes at pruning and regrafting, reuse the current likelihood for unaffected partitions, and cache lazy insertion scores by induced edge. Section 5 identifies the sequential SSE3 implementation in RAxML v7.2.5. The availability statement names v7.2.6. Table 1 gives phase-specific speedups of 16.08 for fast lazy SPR and 10.26 for slow lazy SPR on d2177_68."
+      },
+      {
+       "title": "Consequences of Common Topological Rearrangements for Partition Trees in Phylogenomic Inference",
+       "url": "https://doi.org/10.1089/cmb.2015.0146",
+       "authors": "Olga Chernomor, Bui Quang Minh, Arndt von Haeseler",
+       "year": "2015",
+       "shows": "An SPR changes an induced partition topology exactly when its taxa occur in the pruned subtree and at least three of the other subtrees along the move path. The last occupied subtree specifies one side of the induced regraft split after pruning, and the earlier occupied subtrees specify the other side."
+      },
+      {
+       "title": "RAxML v7.2.5 source release",
+       "url": "https://cme.h-its.org/exelixis/resource/download/software/RAxML-7.2.5.tar.bz2",
+       "shows": "The pruning and insertion routines detect unchanged partitions and map candidate edges into the induced trees. The per-partition cache uses unordered endpoint pairs and resets for each prune."
+      },
+      {
+       "title": "RAxML v7.2.6 source release",
+       "url": "https://cme.h-its.org/exelixis/resource/download/software/RAxML-7.2.6.tar.bz2",
+       "shows": "The pruning and insertion routines detect unchanged partitions and map candidate edges into the induced trees. The per-partition cache uses unordered endpoint pairs and resets for each prune."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The archived pruning and insertion routines skip unaffected partitions, locate induced insertion edges, and reuse scores cached by endpoint pair for a fixed prune. Fast lazy SPR completed in mesh and standard modes on a synthetic partitioned input. The modes selected different best lazy candidates on that input. The published timing comparison covers its local scoring and search phases.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/cce4aedb35d9a0e557017f17cd2de1c0d14312da/answers/literature--stamatakis2008.1--partition-mesh.json", "https://doi.org/10.1093/bioinformatics/btq205", "https://doi.org/10.1089/cmb.2015.0146", "https://cme.h-its.org/exelixis/resource/download/software/RAxML-7.2.5.tar.bz2", "https://cme.h-its.org/exelixis/resource/download/software/RAxML-7.2.6.tar.bz2"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The original Section 5 asks for dynamic SPR rules for sampling-induced missing whole sequences. The 2010 paper gives the pruning and regrafting rules and identifies the experimental SSE3 v7.2.5 implementation. The archive also carries the mesh implementation in v7.2.6. Proposition 2 of Chernomor, Minh and von Haeseler characterizes the induced topology and regraft edge.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/cce4aedb35d9a0e557017f17cd2de1c0d14312da/answers/literature--stamatakis2008.1--partition-mesh.json", "https://pmc.ncbi.nlm.nih.gov/articles/PMC2607410/", "https://doi.org/10.1093/bioinformatics/btq205", "https://doi.org/10.1089/cmb.2015.0146", "https://cme.h-its.org/exelixis/resource/download/software/RAxML-7.2.5.tar.bz2", "https://cme.h-its.org/exelixis/resource/download/software/RAxML-7.2.6.tar.bz2"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "stamatakis2008.2",
    "text": "Implement the memory-footprint reduction for gappy alignments, allocating inner likelihood vectors only for the partitions present below each node, which the proof-of-concept implementation does not yet exploit.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 2(b) (Computing a tree traversal), p. 3980; also Section 1, p. 3977"
+   "state": "solved",
+   "at": "Section 2(b) (Computing a tree traversal), p. 3980; also Section 1, p. 3977",
+   "answer": "Stamatakis and Alachiotis (2010), Section 3.2, implement a conditional-vector block for each internal node of the induced partition tree. The allocation is in mesh.c in the archived RAxML source. Table 3 reports total memory, which includes the pointer metadata and other allocations.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "This implements the allocation deferred in Section 2(b) of Stamatakis and Ott (2008) for sampling-induced absence of complete taxon-by-gene sequences. For a partition with at least three retained taxa in an unrooted binary tree, its induced tree suppresses degree-two vertices and needs one internal-vector block per retained taxon minus two, compared with one per total taxon minus two in the dense allocation. This count describes the conditional-vector blocks. The paper's measured total memory also includes other allocations.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Time and memory efficient likelihood-based tree searches on phylogenomic alignments with missing data",
+       "url": "https://doi.org/10.1093/bioinformatics/btq205",
+       "authors": "Alexandros Stamatakis, Nikolaos Alachiotis",
+       "year": "2010",
+       "shows": "Section 3.2 gives the per-gene traversal and the allocation of ancestral conditional vectors only at internal nodes of the induced tree. Section 5 identifies RAxML v7.2.5 as the experimental implementation, and the availability statement names v7.2.6. Table 3 reports total program memory of 9.0 GB and 1.1 GB for the standard and mesh cases on d2177_68, and 44.0 GB and 14.0 GB on d37831_6."
+      },
+      {
+       "title": "RAxML v7.2.5 source release",
+       "url": "https://cme.h-its.org/exelixis/resource/download/software/RAxML-7.2.5.tar.bz2",
+       "shows": "The code starts a traversal for each gene through the partition back pointers. It allocates an aligned single- or double-precision conditional-vector block at each visited internal node, with length determined by that partition’s patterns, states and rate categories."
+      },
+      {
+       "title": "RAxML v7.2.6 source release",
+       "url": "https://cme.h-its.org/exelixis/resource/download/software/RAxML-7.2.6.tar.bz2",
+       "shows": "The code starts a traversal for each gene through the partition back pointers. It allocates an aligned single- or double-precision conditional-vector block at each visited internal node, with length determined by that partition’s patterns, states and rate categories."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The archive code follows the partition back pointers and allocates numeric conditional-vector blocks at visited internal nodes. A binary unrooted partition tree on m retained tips with m at least three has m minus two such nodes. Array indexing and other allocations contribute to total footprint. Table 3 gives 9.0 GB and 1.1 GB on d2177_68 for the standard and mesh programs.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/cce4aedb35d9a0e557017f17cd2de1c0d14312da/answers/literature--stamatakis2008.2--partition-mesh.json", "https://doi.org/10.1093/bioinformatics/btq205", "https://cme.h-its.org/exelixis/resource/download/software/RAxML-7.2.5.tar.bz2", "https://cme.h-its.org/exelixis/resource/download/software/RAxML-7.2.6.tar.bz2"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The original Section 2(b) defers conditional-vector allocation. Section 3.2 of the follow-up implements it for the induced partition trees, and Table 3 reports total memory. The allocation routines are present in the archived experimental v7.2.5 and the v7.2.6 availability release.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/cce4aedb35d9a0e557017f17cd2de1c0d14312da/answers/literature--stamatakis2008.2--partition-mesh.json", "https://pmc.ncbi.nlm.nih.gov/articles/PMC2607410/", "https://doi.org/10.1093/bioinformatics/btq205", "https://cme.h-its.org/exelixis/resource/download/software/RAxML-7.2.5.tar.bz2", "https://cme.h-its.org/exelixis/resource/download/software/RAxML-7.2.6.tar.bz2"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-gene-tree/kim2008": [
