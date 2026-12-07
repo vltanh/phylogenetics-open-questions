@@ -1,0 +1,310 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\infC}{\overline{\mathbb N}}
+\title{Exact time-sliced DTL reconciliation of two multifurcating trees}
+\author{The-Anh Vu-Le}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We extend dated duplication--transfer--loss parsimony to simultaneous
+multifurcations of the species tree and arbitrary multifurcations of the
+input gene tree. For a soft gene vertex of degree \(k\), a
+daughter-by-daughter subset allocation computes the optimum in
+\(O(N3^k)\) operations, where \(N\) is the size of the time-sliced
+species tree. A hard gene vertex of degree \(k>2\) can instead be
+required to remain a single simultaneous speciation, giving a
+polynomial-time assignment problem. The algorithms recover an optimum
+history with explicit events and agree with Doyon et al.'s Algorithm 1
+when both trees are binary.
+\end{abstract}
+
+\section{Source and event model}
+Section 4, page 104 of Doyon et al.~\cite{doyon} asks for their exact
+dated DTL model to allow multifurcating gene and species trees.
+Definitions 2--3 subdivide species edges at every divergence date,
+permit transfers between distinct contemporary branches, and couple
+unobserved lineages to losses. Algorithm 1 starts the gene lineage on
+the artificial species-root stem. We use those conventions. In the
+extension every species vertex of outdegree \(d\) is one hard event at
+the specified date, producing \(d\) daughter species simultaneously.
+All species leaves have date zero. Dates strictly increase toward the
+root. Incomparable vertices can share a date. A stem is added above the
+root. Let \(N\) be the number of subdivided species segments including
+that stem. A slice is the open time interval between two successive
+dates, and every segment is identified with its slice and its lower
+endpoint. The species leaves have distinct taxon labels. Each gene
+leaf is mapped to one species leaf, with repeated taxa allowed.
+
+Gene vertices with outdegree \(k>2\) can be marked soft or hard. At a
+soft vertex, a rooted local tree can group its indexed child subtrees.
+Contracting the inserted local internal edges recovers the input
+vertex. Local splits of arity two are possible at duplications,
+transfers, or speciations. Splits of larger arity are possible at
+simultaneous species divergences. A hard vertex of degree \(k>2\)
+must stay as a single simultaneous speciation with all \(k\) child
+subtrees and no inserted splits. An input binary vertex retains
+Doyon et al.'s original event possibilities.
+
+A lineage on a segment can undergo a binary duplication (D) at cost
+\(\delta\), or a binary transfer (T) at cost \(\tau\), with one child
+continuing on the donor segment and one entering a distinct segment
+in the same slice. In the same slice it can also move to another
+segment by a transfer followed by the loss of the donor (TL), at
+cost \(\tau+\lambda\). Crossing a subdivision point along the same
+species edge is free. At the lower boundary of a true species
+divergence, an incoming lineage may leave one continuing lineage in
+each of \(q\) chosen distinct daughters, \(1\le q\le d\), at cost
+\((d-q)\lambda\). This is unary speciation-loss (SL) if \(q=1\)
+and an observed gene split if \(q\ge2\). A sampled lineage can end
+only on its mapped species leaf. All costs are nonnegative, uniform
+across locations, and we use integers in the proofs and code.
+The minimization and its recurrence work equally with finite
+nonnegative real costs in the arithmetic-operation model. The
+algorithm takes the dated species tree as given.
+
+An equivalent completion adds a lost daughter at each unused
+species branch and at the donor of each TL event. Conversely, an
+unobserved child lineage of a divergence must eventually be lost.
+Pruning its entire history and taking a loss at its origin costs no
+more. A duplication with only one surviving child can be removed.
+A transfer with only a surviving donor can be removed, and a
+transfer with only a surviving recipient becomes TL. This gives the
+reduced syntax above and preserves the observed topology and
+contemporaneity. A finite reduced history has continuous dates:
+choose positions for its interior events in each open slice in
+ancestral order, and assign its species boundary events the given
+dates. Conversely every dated history reduces to the segment events
+by recording its contemporaneous segments.
+
+\section{Exact subset recurrence}
+Process gene vertices in postorder. At a leaf its profile is the
+least cost of delivering one lineage to the labeled species. At a
+soft internal or binary vertex with indexed children \([k]\), write
+\(C_x(A)\) for the minimum cost starting on segment \(x\) and
+eventually producing the child subtrees indexed by a nonempty
+\(A\subseteq[k]\). Finite costs live in \(\infC\) with
+\(+\infty\) for impossible requests. For a singleton \(\{i\}\)
+the state just reuses the already computed profile of child \(i\).
+For the entire input vertex use \(A=[k]\).
+
+For fixed \(A\), let \(E_x(A)\) be the minimum over first events
+other than TL. On an artificial boundary include \(C_y(A)\) for
+its continuation \(y\). At a true divergence with daughters
+\(y_1,\dots,y_d\), allow assigning a subset \(A_j\) to daughter
+\(j\), with the \(A_j\) disjoint and with union \(A\). An empty
+\(A_j\) costs \(\lambda\); a nonempty one costs \(C_{y_j}(A_j)\).
+This calculation includes unary SL when there is only one nonempty
+group. At the present boundary only a matching leaf has a zero
+termination. For \(|A|\ge2\) also include the alternatives
+\[
+\begin{split}
+ \delta+C_x(B)+C_x(A\setminus B),\
+ \tau+C_x(B)+\min_{z\sim x,\ z\ne x} C_z(A\setminus B),
+\end{split}
+\]
+over \(\varnothing\subsetneq B\subsetneq A\), where \(z\sim x\)
+means that the two segments lie in one slice. This allows either side
+of a split to be transferred. The leaf profile follows the same
+unary and terminal rules with no observed splits.
+
+At a divergence, set \(F_0(\varnothing)=0\) and \(F_0(B)=+\infty\)
+for nonempty \(B\). For the first \(j\) daughters the recurrence is
+\begin{equation}
+ F_j(B)=\min_{D\subseteq B}\bigl(F_{j-1}(B\setminus D)+w_j(D)\bigr),
+ \qquad
+ w_j(D)=
+ \begin{cases}
+ \lambda&D=\varnothing,\\
+ C_{y_j}(D)&D\ne\varnothing.
+ \end{cases}
+ \label{eq:prefix}
+\end{equation}
+Thus the boundary alternative for request \(A\) is \(F_d(A)\).
+
+\begin{lemma}
+The minimum over same-slice TL prefixes followed by a non-TL exit is
+\begin{equation}
+ C_x(A)=\min\left\{E_x(A),\ \tau+\lambda+
+                 \min_{z\sim x,\ z\ne x}E_z(A)\right\}.
+ \label{eq:move}
+\end{equation}
+There is an optimum in which every same-slice TL prefix has length at
+most one, including when \(\tau+\lambda=0\).
+\end{lemma}
+\begin{proof}
+A TL prefix with the same endpoints can be dropped. A nonempty
+prefix with distinct endpoints can be replaced by the direct TL
+between them. Both operations keep its continuation and never
+increase cost. Each option on the right of \eqref{eq:move} is a
+valid prefix followed by an exit. This argument is Doyon et al.'s
+Appendix A, Property 1, with the tie case made explicit.
+\end{proof}
+
+\begin{theorem}
+For any rooted dated hard species tree and soft gene vertices of
+degrees \(k_u\), with binary vertices using the same recurrence,
+the root profile gives the minimum DTL cost and yields an optimum
+reconciliation or detects infeasibility. After time subdivision
+the algorithm uses the following time and space, with \(\ell\) gene leaves:
+\[
+ O\!\left(N\left(\ell+\sum_{u\text{ internal}}3^{k_u}\right)\right)
+ \text{ time and }
+ O\!\left(N\left(\ell+\sum_{u\text{ internal}}2^{k_u}\right)\right)
+ \text{ space}.
+\]
+There is no exponential dependence on the maximum species outdegree.
+With both inputs binary the recurrence is Doyon et al.'s Algorithm 1.
+With a binary species tree the local refinement of each soft gene
+vertex is binary.
+\end{theorem}
+\begin{proof}
+Induct first on the gene postorder. At a vertex, sweep slices from
+the youngest to the oldest, and within each slice process requests
+in any order in which every proper nonempty subset occurs first.
+At a true boundary all referencing states are on younger slices,
+including those of the same subset at a unary SL. At a binary
+interior split both continuation requests are proper subsets, so
+the recurrence can use finalized values in the current slice.
+Each right-hand side is the cost of legal first events and their
+optimal continuation histories. Every admissible history has one
+of these first events after its optional shortened TL prefix.
+For a true boundary, deleting the last daughter yields
+\eqref{eq:prefix}, with the converse obtained by appending a new
+daughter receiving only the specified subset or its loss. This
+proves equality with the optimal cost at each state by induction.
+The indexed child groups partition at every split, hence the
+recovered local topology contracts to the supplied vertex. The
+root state begins on the artificial species-root stem.
+
+For fixed size \(k\), a pair \(D\subseteq B\subseteq[k]\) is
+specified by assigning each index to \(D\), to \(B\setminus D\),
+or to neither. This gives \(3^k\) pairs in each daughter update,
+and also bounds the total ordered binary split alternatives per
+segment. Given two cheapest distinct segments for any request in
+a slice, the best receiver excluding the current segment takes
+constant time. The same precomputation for the exits evaluates
+\eqref{eq:move}. These scans cost \(O(N2^k)\). The sum of daughter
+counts is the number of edges in the subdivided species tree
+apart from the stem. The running time follows. Scores and selected
+first events are stored for at most \(N2^k\) states at a vertex.
+Retain one selected predecessor for each species-prefix mask;
+their total size is bounded by \(2^k\) times the sum of daughter
+counts. Recursively following these pointers outputs the event
+history. The bounds count arithmetic operations and mask
+indices, with masks represented in words large enough to address
+the table. Sorting input tree dates, if it is needed to construct
+the subdivision, adds \(O(|S|\log|S|+N)\) preprocessing.
+
+For binary inputs the boundary choices are the two speciation
+assignments or one occupied daughter with one loss. The other
+four nontrivial rules are D, T, empty continuation and TL.
+These are exactly Definition 3 and lines 8--24 of Algorithm 1,
+including the fixed root placement. For binary species trees
+there is no event of arity above two.
+\end{proof}
+
+\section{Hard gene polytomies}
+\begin{theorem}
+At a hard gene vertex of degree \(k>2\), its exact profile can be
+computed in \(O(Nk^2)\) time, given the profiles of its children,
+by replacing the subset transitions with minimum weight bipartite
+assignment at true species boundaries. In particular all-hard
+inputs have a polynomial-time optimum or infeasibility verdict.
+Hard and soft vertices may be interleaved.
+\end{theorem}
+\begin{proof}
+Before the hard gene vertex splits, its full request can only
+continue through an artificial boundary, cross a speciation
+using one daughter (SL), or use TL. At a species boundary of
+degree \(d\ge k\) it may instead split into its \(k\) supplied
+children. Match each of the \(k\) child subtrees to a distinct
+daughter species. The weight of pair \((i,j)\) is child \(i\)'s
+profile at \(y_j\), omitting infeasible pairs. The constant
+\((d-k)\lambda\) handles the unused daughters. There is a
+bijection between such local choices and covering matchings.
+Apply the same chronological induction and \eqref{eq:move}.
+The rectangular Hungarian algorithm \cite{kuhn} can use at most
+\(k\) augmentations, at most \(k\) updated columns on each
+alternating path, and a scan of \(d\) columns at each update.
+It takes \(O(k^2d)\) operations and detects a failure to augment.
+Summing over the true boundaries gives \(O(Nk^2)\).
+\end{proof}
+
+\section{Prior results and checks}
+Jacox et al.~\cite{jacox}, Problem 2 and Theorem 2.2,
+solve the soft-gene problem on dated \emph{binary} species trees
+by amalgamation. Their Proposition 2.4 already gives a
+single-exponential dependence on gene degree in that setting.
+Kordi and Bansal~\cite{kordi}, Section 2 and the algorithms in
+Section 3, likewise fix a binary species tree. Stolzer et
+al.~\cite{stolzer}, Sections 2--3, reconcile a \emph{binary}
+gene tree against a nonbinary species tree with an additional
+incomplete-lineage-sorting event and a separate temporal feasibility
+stage. N\o jgaard et al.~\cite{nojgaard}, Theorems 4--6, decide
+time consistency for event-labelled inputs via auxiliary DAGs.
+Vernot et al.~\cite{vernot}, Sections 3 and 5, distinguish hard and
+soft species divergences in duplication--loss reconciliation.
+The catalogue's hard-polytomy profiles~\cite{catalogue} use a
+related missing-daughter cost for transfer-free counting and
+exploration under a different root convention.
+The joint case studied here keeps a fixed date assignment and
+minimizes DTL events for both trees, with a partition of the
+gene child subtrees among simultaneous daughters. Estimating
+dates or optimizing over unknown resolutions of the species
+tree would change the optimization problem.
+
+The standalone Python implementation accepts dated species
+vertices in postorder and outputs JSON events with their start
+segments and costs. The finite verifier compares against exhaustive
+local tree refinements, explicit daughter injections, and
+same-slice arc relaxation. It independently checks the time,
+event cost, and observed topology of every emitted history.
+The Lean project proves same-slice transfer shortening, the binary
+daughter-boundary formula, the subset transition count, and attainment
+and infeasibility for the minimum over feasible history costs.
+The allocation and matching reductions and global table correctness
+are proved in the manuscript.
+
+\paragraph{Credit}
+The source question and original binary algorithm are due to
+Jean-Philippe Doyon, Celine Scornavacca, K. Yu. Gorbunov,
+G. J. Sz\"oll\H osi, Vincent Ranwez, and Vincent Berry.
+The-Anh Vu-Le directed the work and is responsible for the contribution.
+
+\begin{thebibliography}{9}
+\bibitem{doyon} J.-P. Doyon et al.
+An Efficient Algorithm for Gene/Species Trees Parsimonious Reconciliation
+with Losses, Duplications and Transfers.
+RECOMB-CG, LNCS 6398, pp.~93--108, 2010.
+\href{https://doi.org/10.1007/978-3-642-16181-0_9}{doi:10.1007/978-3-642-16181-0\_9}.
+\bibitem{jacox} E. Jacox, M. Weller, E. Tannier, and C. Scornavacca.
+Resolution and reconciliation of non-binary gene trees with transfers,
+duplications and losses. Bioinformatics 33, pp.~980--987, 2017.
+\href{https://doi.org/10.1093/bioinformatics/btw778}{doi:10.1093/bioinformatics/btw778}.
+\bibitem{kordi} M. Kordi and M. S. Bansal.
+Exact Algorithms for Duplication-Transfer-Loss Reconciliation with
+Non-Binary Gene Trees. IEEE/ACM TCBB 16(4), pp.~1077--1090, 2019.
+\href{https://doi.org/10.1109/TCBB.2017.2710342}{doi:10.1109/TCBB.2017.2710342}.
+\bibitem{stolzer} M. Stolzer et al.
+Inferring duplications, losses, transfers and incomplete lineage sorting
+with nonbinary species trees. Bioinformatics 28, pp.~i409--i415, 2012.
+\href{https://doi.org/10.1093/bioinformatics/bts386}{doi:10.1093/bioinformatics/bts386}.
+\bibitem{nojgaard} N. N\o jgaard et al.
+Time-consistent reconciliation maps and forbidden time travel.
+Algorithms for Molecular Biology 13, article 2, 2018.
+\href{https://doi.org/10.1186/s13015-018-0121-8}{doi:10.1186/s13015-018-0121-8}.
+\bibitem{vernot} B. Vernot, M. Stolzer, A. Goldman, and D. Durand.
+Reconciliation with Non-Binary Species Trees.
+Journal of Computational Biology 15, pp.~981--1006, 2008.
+\href{https://doi.org/10.1089/cmb.2008.0092}{doi:10.1089/cmb.2008.0092}.
+\bibitem{catalogue} Formal Phylogenetics.
+Hard-polytomy reconciliation profiles and order structure.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/40}{Pull request \#40}, 2026.
+\bibitem{kuhn} H. W. Kuhn. The Hungarian method for the assignment problem.
+Naval Research Logistics Quarterly 2, pp.~83--97, 1955.
+\href{https://doi.org/10.1002/nav.3800020109}{doi:10.1002/nav.3800020109}.
+\end{thebibliography}
+\end{document}
