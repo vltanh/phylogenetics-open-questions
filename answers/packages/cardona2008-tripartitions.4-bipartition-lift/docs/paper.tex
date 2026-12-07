@@ -1,0 +1,254 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Extending the rooted bipartition distance to phylogenetic networks}
+\author{Formal Phylogenetics research draft}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The rooted arc-bipartition pseudodistance extends to a true
+integer-valued metric on all rooted leaf-labelled DAGs while preserving
+each positive distance. The extension is the pointwise least
+integer-valued metric majorizing the pseudodistance. We characterize
+all metrics preserving its positive distances, including an extension
+that uses bipartition multiplicities to distinguish some pairs with
+equal support. Exact evaluation is polynomial-time equivalent to
+Graph Isomorphism in general and fixed-parameter tractable in the
+number of invisible vertices.
+\end{abstract}
+
+\section{The source distance and its extension}
+
+Fix a nonempty finite taxon set \(X\). Work with isomorphism classes
+of finite rooted DAGs, with each sink carrying exactly one label from
+\(X\) and each label used once. The root reaches every vertex.
+Isomorphisms preserve the leaf labels and arcs. This class includes all
+tree-sibling networks of \cite{mu,isomorphism} and all reduced rooted phylogenetic trees.
+For \(v\) a vertex of \(N\), let \(C_N(v)\) be its set of reachable
+leaf labels, including its own label if it is a leaf. Put
+\[
+ B(N)=\{C_N(v): v\text{ is the head of an arc}\},
+ \qquad p(N,M)=|B(N)\mathbin{\triangle}B(M)|.
+\]
+In \cite[Sec.~3, pp.~358--359]{trip}, an arc with head \(v\) has the
+bipartition \((C_N(v),X\setminus C_N(v))\). Its first part
+determines the pair. In particular, \(B(N)\) counts a cluster once
+when any arc head has it. The root supplies no arc occurrence.
+The set difference formula above is the original rooted
+Bourque--Robinson--Foulds pseudodistance \(d_\pi\).
+The question \cite[Sec.~10, p.~369]{trip} asks for a true
+generalization on a broader class, with all tree-sibling networks
+as the stated target.
+
+\begin{theorem}\label{thm:metric}
+On the fixed-label rooted DAG space,
+\[
+ D(N,M)=\max\bigl(p(N,M),\ \mathbf 1_{\{N\not\cong M\}}\bigr)
+\]
+is a metric and equals \(p\) on every pair with \(p>0\).
+It also agrees with \(p\) on any subclass where \(B\) is injective
+up to isomorphism. It is the pointwise least integer-valued metric
+that majorizes \(p\).
+\end{theorem}
+
+\begin{proof}
+Symmetric difference cardinality is a metric on finite sets, whose
+pullback along \(B\) gives the pseudometric \(p\). The indicator
+is the discrete metric on network isomorphism classes. The maximum
+of two functions that satisfy the triangle inequality also
+satisfies it, since each individual sum is at most the sum of
+the two maxima. This maximum separates isomorphism classes.
+If \(p>0\), integrality gives \(p\ge1\). If \(B\) is injective
+on a subclass, the only pairs with \(p=0\) there have indicator
+zero. Any majorizing integer-valued metric is at least \(p\)
+and also at least one on each pair of distinct classes.
+\end{proof}
+
+On reduced rooted phylogenetic trees, \(D\) is exactly the
+rooted Robinson--Foulds distance in the source convention.
+Here a reduced tree has no vertex of outdegree one
+\cite[Sec.~2.2]{comparison}. Subdividing an edge repeats its
+cluster and preserves \(B\), and \(D\) distinguishes the
+subdivided tree. The lift also agrees with \(p\) on all
+weakly time-consistent tree-child networks of
+\cite[Sec.~9, Theorem~8 and Corollary~9]{trip}. The latter
+class has incomparable hybrid parents as in the source's
+condition (4.3.a).
+
+\section{All choices within equal bipartition sets}
+
+Let \(Q\) be the collection of realized sets \(B(N)\), with their
+symmetric-difference metric \(d_Q\). For each \(q\in Q\) prescribe
+a metric \(\delta_q\) on its fibre, the isomorphism classes \(N\)
+for which \(B(N)=q\).
+
+\begin{theorem}\label{thm:all}
+Use \(d_Q\) between different fibres and \(\delta_q\) inside each
+fibre. This defines a metric if and only if
+\[
+ \delta_q(N,M)\le 2d_Q(q,r)
+ \quad\text{for all } N,M\in B^{-1}(q)
+ \text{ and all } r\ne q \text{ realized by a network}.
+\]
+Every metric agreeing with the positive values of \(p\) on
+all pairs arises by this construction.
+\end{theorem}
+
+\begin{proof}
+If \(N,M\) are in one fibre and the third point is in a different
+fibre \(r\), the triangle inequality bounds their distance by
+\(2d_Q(q,r)\). Conversely, the stated bound gives this inequality.
+When the endpoints of a triangle inequality are in different
+fibres, it follows from the triangle inequality on \(Q\), since
+distance within a fibre is nonnegative. Within one fibre it
+follows from that fibre's metric. Every metric preserving the
+positive values restricts to a metric on each fibre.
+\end{proof}
+
+For example, let \(p_{\rm mult}\) be the symmetric-difference
+cardinality of multisets of arc-head clusters. This is an
+integer pseudometric. One may take
+\[
+ \delta_q(N,M)=
+ \max\!\left(\mathbf 1_{\{N\not\cong M\}},\,\min(2,p_{\rm mult}(N,M))\right)
+\]
+within every fibre. Truncation at a positive constant preserves
+the pseudometric inequality, and the maximum gives a metric.
+The bound in Theorem~\ref{thm:all} holds because distinct
+bipartition sets are at distance at least one. This choice can
+distinguish more pairs inside a fibre by how many repeated arc
+descriptors change. Both choices preserve every positive
+bipartition distance.
+
+\section{Exact evaluation}
+
+Let \(s\) be the total number of vertices and arcs in the two
+networks and \(i\) the larger number of invisible vertices in
+either network. A vertex is visible if it lies on every
+root-to-leaf path for at least one leaf. Let \(A_N(v)\) be its
+set of such leaves.
+
+\begin{theorem}\label{thm:algorithm}
+Both metrics can be evaluated in \(O(s^2+s\,i!)\) time and
+\(O(s^2)\) space. For \(D\), unequal bipartition sets can
+be handled without an isomorphism test.
+\end{theorem}
+
+\begin{proof}
+Calculate all \(C\)-sets in reverse topological order by unioning
+child sets. For the \(A\)-sets, calculate the dominators of each
+vertex in topological order. For a nonroot vertex they consist
+of itself and the intersection of the dominator sets of its
+parents, since every root path ends at one of those parents.
+Reading the entries for the leaves gives \(A_N(v)\).
+Membership vectors and a binary trie allow grouping sets or
+pairs of sets in polynomial time within the \(O(s^2)\) budget.
+
+When \(B(N)\ne B(M)\), both metrics return \(p\).
+Otherwise, test for a label-preserving isomorphism as follows.
+An isomorphism preserves the pair \((C_N(v),A_N(v))\).
+In any class with a common nonempty \(A\)-set, every vertex is
+on every root-to-\(x\) path for any \(x\) in this set. They form
+a chain in reachability and their order is the same in every
+topological ordering. Matching equal pairs and matching ranks
+inside these visible chains therefore forces the images of all
+visible vertices.
+If the profile class sizes or the numbers of vertices differ,
+there is no isomorphism. Otherwise enumerate the bijections on
+the invisible vertices that preserve \(C\). There are at most
+\(i!\). Each full candidate can be checked in \(O(s)\) time using
+an adjacency matrix, equality of arc counts and preservation
+of the root and all leaf labels. The matrix and the previous
+set computations use \(O(s^2)\) space and preprocessing time.
+\end{proof}
+
+If every vertex is visible, the forced comparison is polynomial.
+For instance, every vertex of a tree-child network has a path
+to a leaf in which each subsequent vertex has indegree one
+\cite[Lemma~2]{comparison}. On unrestricted rooted DAGs,
+exact evaluation of either distance reduces in polynomial time to
+Graph Isomorphism. Compute \(p\) and make an isomorphism query
+only in the zero case. Leaf-labelled directed isomorphism
+reduces to ordinary graph isomorphism
+\cite[Proposition~2]{isomorphism}. Babai's algorithm consequently
+gives a quasipolynomial worst-case bound \cite{babai}.
+
+Conversely, either distance is zero exactly for
+label-preserving isomorphism. Cardona et al. prove this
+isomorphism problem is GI-complete already on tree-sibling
+time-consistent networks on a fixed label set of size at least
+three \cite[Corollary~5, for bijectively labelled leaves]{isomorphism}.
+This class allows hybrid indegrees larger than two. Thus polynomial evaluation of a true metric
+on that class is possible only if Graph Isomorphism is in
+polynomial time. That condition is sufficient for both distances.
+
+\section{Comparison with published metrics}
+
+The \(\mu\)-distance agrees with rooted RF on reduced trees and is a
+metric on semibinary tree-sibling time-consistent networks
+\cite[Sec.~5, Theorem~6]{mu}, with hybrid indegree two.
+The rooted-subnetwork metric \(\sigma\) separates all
+phylogenetic networks with the same labels by using the multiset
+of whole rooted descendant subnetworks
+\cite[Sec.~5, Theorem~3 and Corollary~4]{nakhleh}.
+For example, \(((a,b),(c,d))\) and \(((a,c),(b,d))\) have
+bipartition distance \(4\) and \(\sigma=3\) under the respective
+unscaled and half-symmetric-difference conventions. The four proper
+nonsingleton clusters differ, and the full rooted subtrees
+at the roots also differ. The generalized RF measure of
+\cite[Secs.~3.4 and 3.5]{grf} uses differences between
+overlapping clusters and has different distances even on
+trees. The extensions here preserve all positive values
+of the original arc-bipartition comparison.
+
+\paragraph{Credits.}
+Gabriel Cardona, Francesc Rossell\'o, and Gabriel Valiente posed
+the question. The-Anh Vu-Le directed the Formal Phylogenetics
+investigation.
+
+\raggedright
+\begin{thebibliography}{10}
+\bibitem{trip}
+G.~Cardona, F.~Rossell\'o, and G.~Valiente.
+Tripartitions do not always discriminate phylogenetic networks.
+\emph{Math.\ Biosci.}, 211:356--370, 2008.
+\href{https://doi.org/10.1016/j.mbs.2007.11.003}{doi:10.1016/j.mbs.2007.11.003}.
+\bibitem{mu}
+G.~Cardona, M.~Llabr\'es, F.~Rossell\'o, and G.~Valiente.
+A distance metric for a class of tree-sibling phylogenetic networks.
+\emph{Bioinformatics}, 24:1481--1488, 2008.
+\href{https://doi.org/10.1093/bioinformatics/btn231}{doi:10.1093/bioinformatics/btn231}.
+\bibitem{isomorphism}
+G.~Cardona, M.~Llabr\'es, F.~Rossell\'o, and G.~Valiente.
+The comparison of tree-sibling time consistent phylogenetic networks
+is graph isomorphism-complete.
+\emph{The Scientific World Journal}, 2014:254279, 2014.
+\href{https://doi.org/10.1155/2014/254279}{doi:10.1155/2014/254279}.
+\href{https://arxiv.org/abs/0902.4640}{Preprint}.
+\bibitem{nakhleh}
+G.~Cardona, M.~Llabr\'es, F.~Rossell\'o, and G.~Valiente.
+On Nakhleh's metric for reduced phylogenetic networks.
+\emph{IEEE/ACM Trans.\ Comput.\ Biol.\ Bioinform.}, 6:629--638, 2009.
+\href{https://doi.org/10.1109/TCBB.2009.33}{doi:10.1109/TCBB.2009.33}.
+\bibitem{comparison}
+G.~Cardona, F.~Rossell\'o, and G.~Valiente.
+Comparison of tree-child phylogenetic networks.
+\emph{IEEE/ACM Trans.\ Comput.\ Biol.\ Bioinform.}, 6:552--569, 2009.
+\href{https://doi.org/10.1109/TCBB.2007.70270}{doi:10.1109/TCBB.2007.70270}.
+\bibitem{grf}
+M.~Llabr\'es, F.~Rossell\'o, and G.~Valiente.
+A generalized Robinson-Foulds distance for clonal trees,
+mutation trees, and phylogenetic trees and networks.
+\emph{ACM-BCB}, 2020.
+\href{https://doi.org/10.1145/3388440.3412479}{doi:10.1145/3388440.3412479}.
+\bibitem{babai}
+L.~Babai. Graph isomorphism in quasipolynomial time.
+\emph{STOC}, pp.~684--697, 2016.
+\href{https://doi.org/10.1145/2897518.2897542}{doi:10.1145/2897518.2897542}.
+\end{thebibliography}
+\end{document}
