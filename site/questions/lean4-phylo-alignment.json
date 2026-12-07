@@ -23194,7 +23194,175 @@
    "text": "A cooperative, knowledge-based, diagnostic process is envisaged that would detect the presence of specific alignment problems and select the most appropriate algorithm for the alignment task.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Conclusions, p. 134"
+   "state": "solved",
+   "at": "Conclusions, p. 135 (section begins on p. 134)",
+   "answer": "AlexSys implements diagnostic pre-alignment selection among six protein aligners using supervised knowledge of their strengths on different input sets, with empirical evaluation on BAliBASE 3.0 and OXBench. PAcAlCI predicts continuous accuracy, AQUA selects among computed alignments and refinements, and adaptive Opal advising chooses parameters for low-confidence regions.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The source asks for a diagnostic process for a given alignment task. AlexSys operationalizes diagnosis by predicting which methods are likely to be weak on a protein set from its problem attributes, then makes and executes a choice from a panel covering local, global and other strategies. Probability-based selection favors the estimated chance of a strong result, and rule-based selection also uses running-time knowledge. This fulfills the proposed workflow. The evaluation gives empirical panel performance, and the paper leaves within-alignment combination of different aligners for later work.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "AlexSys: a knowledge-based expert system for multiple sequence alignment construction and analysis",
+       "url": "https://doi.org/10.1093/nar/gkq526",
+       "authors": "Mohamed Radhouene Aniba, Olivier Poch, Aron Marchler-Bauer and Julie Dawn Thompson",
+       "year": "2010",
+       "shows": "The knowledge base learns a classifier for each aligner, with labels defined by reference sum-of-pairs score around the 0.5 threshold. The inference engine uses attributes such as pairwise identity, lengths and low-complexity content to select before alignment. The pooled dataset consists of 218 BAliBASE 3.0 alignments from reference sets 1–5 and 672 extended OXBench alignments, randomly partitioned into 712 training and 178 test alignments. The article reports that the recommended aligner ranked highest in 80 tests and second highest in 81. The probability-based workflow averaged 0.891 SP versus 0.903 for ProbCons, with total CPU times of 180 and about 480 minutes, respectively."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "The primary paper reports author-evaluated rank and runtime on its held-out pooled benchmark. The probability and rule-based engines use different decision rules. The rank counts refer to the reported highest and second-highest scoring programs, while the SP and CPU comparison refers to the probability workflow.",
+        "evidence": ["https://doi.org/10.1002/prot.20527", "https://academic.oup.com/nar/article/38/19/6338/2409758"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "BAliBASE 3.0 asks for a process that diagnoses an input and selects an aligner. AlexSys runs such a process on input protein-set attributes before executing a recommended aligner.",
+        "evidence": ["https://doi.org/10.1002/prot.20527", "https://academic.oup.com/nar/article/38/19/6338/2409758"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "AQUA gives a cooperative alternative with initial aligners and a realignment stage, then diagnoses the candidate outputs with NorMD. Its selection is made after the candidates have been computed. The chosen output is one complete candidate, including a possible RASCAL refinement.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "AQUA: automated quality improvement for multiple sequence alignments",
+       "url": "https://doi.org/10.1093/bioinformatics/btp651",
+       "authors": "Jean Muller, Christopher J. Creevey, Julie D. Thompson, Detlev Arendt and Peer Bork",
+       "year": "2010",
+       "shows": "The workflow joins initial alignment, refinement and reference-free assessment. Figure 1b uses reference column scores for 217 BAliBASE 3.0 inputs. Figure 1c instead uses sum-of-pairs scores for 100 manually curated alignments, and the full meNOG analysis uses the internal NorMD score."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Sections 2 and 3 confirm MAFFT and MUSCLE as the initial runs, RASCAL as the refinement, and maximum NorMD as the selection criterion. Figure 1 uses reference column scores on BAliBASE and sum-of-pairs scores on a separate curated benchmark.",
+        "evidence": ["https://doi.org/10.1002/prot.20527", "https://academic.oup.com/bioinformatics/article/26/2/263/210254"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "AQUA extends the proposal by generating competing alignments and refinements, then choosing a whole candidate from its reference-free score.",
+        "evidence": ["https://doi.org/10.1002/prot.20527", "https://academic.oup.com/bioinformatics/article/26/2/263/210254"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "This takes diagnosis from whole sets to intervals in an initial alignment. The method adapts Opal’s scoring parameters to the interval and accepts a replacement when it improves the estimated accuracy. The published comparison measures changes in reference score across difficulty bins.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Adaptive Local Realignment of Protein Sequences",
+       "url": "https://doi.org/10.1089/cmb.2018.0045",
+       "authors": "Dan DeBlasio and John Kececioglu",
+       "year": "2018",
+       "shows": "The Facet-based workflow was implemented in Opal. Experiments use 12-fold cross-validation on 861 reference alignments from BENCH and PALI, with equal bin weights for reported cross-bin accuracy. Section 4.1 compares local, global and combined advising in each difficulty bin, including reported improvements in the two hardest bins."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "The Facet sliding-window, seed and barrier procedure and replacement rule follow Section 3. Sections 4 and 5 describe the BENCH and PALI evaluation, stratified folds and Opal implementation. The optimization criterion is estimated accuracy.",
+        "evidence": ["https://doi.org/10.1002/prot.20527", "https://pmc.ncbi.nlm.nih.gov/articles/PMC6067105/"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Adaptive local advising operationalizes diagnosis inside an alignment by selecting realignment settings for low-score intervals.",
+        "evidence": ["https://doi.org/10.1002/prot.20527", "https://pmc.ncbi.nlm.nih.gov/articles/PMC6067105/"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "The continuous accuracy estimate extends the binary diagnostic so that a user can compare predicted accuracy differences across candidate methods. The evaluations use observation-level folds as described in the paper, with no stated requirement to keep all ten observations from the same input together. Table 4’s set-based success statistic is distinct from AlexSys’s single best-aligner rate.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Predicting the accuracy of multiple sequence alignment algorithms by using computational intelligent techniques",
+       "url": "https://doi.org/10.1093/nar/gks919",
+       "authors": "Francisco M. Ortuño, Olga Valenzuela, Hector Pomares, Fernando Rojas, Javier P. Florido, Jose M. Urquiza and Ignacio Rojas",
+       "year": "2013",
+       "shows": "The 218 BAliBASE 3.0 inputs span RV11, RV12, RV20, RV30, RV40 and RV50. The described ten-fold split is over the 2,180 input–aligner observations. The relative score and error rule can recommend multiple methods, and its success measures concern the agreement of eligible sets under a specified threshold."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "The method identity is an input feature and the score is the regression target. The published folds divide input–method observations. The eligible-set evaluation in Table 4 uses a relative-score criterion and therefore measures a different outcome from AlexSys rank.",
+        "evidence": ["https://doi.org/10.1002/prot.20527", "https://academic.oup.com/nar/article/41/1/e26/1176087"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "PAcAlCI extends pre-alignment diagnosis by predicting continuous reference SP scores for each candidate workflow and selecting a suitable method from the predicted scores.",
+        "evidence": ["https://doi.org/10.1002/prot.20527", "https://academic.oup.com/nar/article/41/1/e26/1176087"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-alignment/ahola2006": [

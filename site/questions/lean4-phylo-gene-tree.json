@@ -3028,7 +3028,59 @@
    "text": "Develop a new version of RAxML that starts from a single parsimony tree and uses an altered rearrangement process applying several topological changes within one rearrangement cycle.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 5 (Current & Future Work), p. 200"
+   "state": "solved",
+   "at": "Section 5 (Current & Future Work), p. 200",
+   "answer": "The original paper reports the implementation in Table 4. The follow-up gives the single dnapars start and successive within-cycle topology updates explicitly in Section 2.1.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "This covers the two requested features in one sequential RAxML search, a single randomized parsimony starting tree and immediate application of successive successful moves before the sweep finishes. Several independent runs can each have their own single starting tree. The later parallel implementation is separate from the requested features.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A fast program for maximum likelihood-based inference of large phylogenetic trees",
+       "url": "https://doi.org/10.1145/967900.967940",
+       "authors": "Stamatakis, Ludwig, Meier",
+       "year": "2004",
+       "shows": "The new single-start, multiple-rearrangement version already has measured runs, from 101 through 1000 taxa. The remaining work specified there concerns parallel execution and integration."
+      },
+      {
+       "title": "DRAxML@home: a distributed program for computation of large phylogenetic trees",
+       "url": "https://doi.org/10.1016/j.future.2004.05.013",
+       "authors": "Alexandros Stamatakis, Martin Lindermeier, Michael Ott, Thomas Ludwig, and Harald Meier",
+       "year": "2005",
+       "shows": "Section 2.1 describes the randomized dnapars start, local optimization of the three branches adjacent to an insertion, and global branch-length optimization for the 20 retained topologies after each sweep. It applies improvements successively during the initial optimization phase. Figure 2 reports multiple improvements within early sweeps from a parsimony start."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "The local prescore optimizes three insertion-adjacent branches. The sequential algorithm can apply a successful early move before visiting the remaining subtrees, and global branch optimization follows the sweep on the retained shortlist. Figure 2 illustrates the early phase.",
+        "evidence": ["https://cme.h-its.org/exelixis/pubs/SAC2004.pdf", "https://cme.h-its.org/exelixis/pubs/FGCS2005.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Section 5 and Table 4 document runs of the new sequential algorithm. Section 2.1 of the companion paper details one start per run and incorporation of improvements within a single rearrangement sweep.",
+        "evidence": ["https://cme.h-its.org/exelixis/pubs/SAC2004.pdf", "https://cme.h-its.org/exelixis/pubs/FGCS2005.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "stamatakis2004.3",
@@ -29802,7 +29854,66 @@
    "text": "Enhance DCM-GRAPPA (gene-order phylogeny) by using a version of Rec-I-DCM3, that is, by adding iteration on the guide tree to its recursive decomposition.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 7 (Related Work and Discussion), PDF p. 6"
+   "state": "solved",
+   "at": "Section 7 (Related Work and Discussion), PDF p. 6",
+   "answer": "Kang et al. (2011) ran Rec-I-DCM3 with GRAPPA on gene-order data using a FastME initial guide, three iterations and a maximum of eight genomes per subproblem. Their tests include cases where iteration did not improve guide-tree accuracy.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The publication tests the proposed use of iterative guide-tree decomposition with GRAPPA. Its accuracy and completion rates are specific to the simulated gene orders, guide-tree settings, and time limit.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Rec-I-DCM3: A Fast Algorithmic Technique for Reconstructing Large Phylogenetic Trees",
+       "url": "https://doi.org/10.1109/CSB.2004.1332422",
+       "authors": "Roshan et al.",
+       "year": "2004",
+       "shows": "Describes repeated guide-tree decomposition and proposes coupling it with GRAPPA on gene orders."
+      },
+      {
+       "title": "Scaling up accurate phylogenetic reconstruction from gene-order data",
+       "url": "https://doi.org/10.1093/bioinformatics/btg1042",
+       "authors": "Jijun Tang and Bernard M. E. Moret",
+       "year": "2003",
+       "shows": "Original DCM-GRAPPA already recurses on large threshold-based disks. Recursive disk subdivision is the baseline to which iterative guide-tree decomposition was proposed as an addition."
+      },
+      {
+       "title": "Rec-DCM-Eigen: Reconstructing a Less Parsimonious but More Accurate Tree in Shorter Time",
+       "url": "https://doi.org/10.1371/journal.pone.0022483",
+       "authors": "Sungwon Kang, Jijun Tang, Stephen W. Schaeffer, and David A. Bader",
+       "year": "2011",
+       "shows": "The comparison takes the FastME result as the guide and runs three iterations with at most eight genomes per subproblem. Table 1 reports no completed Rec-I-DCM3 runs for 320 or 640 genomes under the 24-hour limit. Figure 8 compares reconstruction errors for the tested models and finished runs."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Tang and Moret's threshold-based recursive DCM-GRAPPA is the baseline. Kang et al. give EDE distances to FastME, run three guide-tree iterations with subsets of at most eight genomes, and mark timeouts at 24 hours. Figure 8 and the result tables distinguish topology errors for completed runs from the completion rates.",
+        "evidence": ["https://doi.org/10.1109/CSB.2004.1332422", "https://doi.org/10.1093/bioinformatics/btg1042", "https://doi.org/10.1371/journal.pone.0022483"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "The original Section 7 proposes iterative guide-tree decomposition with the GRAPPA base method. Kang et al. use that combination and identify the guide, subset size and iteration budget.",
+        "evidence": ["https://doi.org/10.1109/CSB.2004.1332422", "https://doi.org/10.1093/bioinformatics/btg1042", "https://doi.org/10.1371/journal.pone.0022483"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "rec-i-dcm3.4",
