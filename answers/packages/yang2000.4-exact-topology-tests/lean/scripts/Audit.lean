@@ -1,0 +1,14 @@
+import YangExactTriples.Main
+import YangExactTriples.Coupling
+
+#print axioms YangExactTriplesChallenge.chart_exact
+#print axioms YangExactTriplesChallenge.chart_likelihood_order
+#print axioms YangExactTriplesChallenge.conditioning_identity
+#print axioms YangExactTriplesChallenge.total_countOn
+#print axioms YangExactTriplesChallenge.uniform_tail_count
+#print axioms YangExactTriplesChallenge.exact_star_size
+#print axioms YangExactTriplesChallenge.star_profile_positive
+#print axioms YangExactTriplesChallenge.profile_order_from_optimization
+#print axioms YangExactTriplesChallenge.named_ratio_order
+#print axioms YangExactTriplesChallenge.named_tail_antitone_of_profile_order
+#print axioms YangExactTriplesChallenge.uniformly_valid_cherry_of_profile_order

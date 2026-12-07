@@ -1,0 +1,136 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Exact finite-sample likelihood tests for Yang's clock triple}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For the three-species binary clock model of Yang (2000), we calibrate the full profile likelihood ratio for a star and for each specified cherry against the best of the three resolutions. Conditioning on the number of nonconstant sites makes the star law uniform across the three variable patterns. The same uniform law is least favorable for testing a fixed cherry, by a monotone coupling. Inverting the tests gives a finite-sample topology confidence set after tree selection. We give an exact integer tail count with a moving binomial threshold. Yang's human, chimpanzee and gorilla example retains the star and all three resolutions at level \(0.05\).
+\end{abstract}
+
+\section{Model and competing likelihoods}
+
+Yang \cite[\S\S 1--2 and Eq.~(15)]{yang} treats point estimation and asks about the significance of the estimated tree. The model has iid sites, stationary symmetric binary substitution and a strict clock on three labeled leaves. Complementary site patterns share probabilities and are pooled. The observed counts are \(n_0,n_1,n_2,n_3\), where \(0\) is constant and the other labels support cherries \(12,23,31\). Put \(m=n_1+n_2+n_3\), \(N=n_0+m\), and \(M=\max_i n_i\). We compare a star \(H_0\) and the three specified cherry models \(H_i\), each including its unresolved boundary. Using a supremum over finite lengths gives the same likelihood as maximizing on the probability closure. The actual sampling law can have finite lengths, including zero, or belong to that closure.
+
+For cherry \(i\) with cherry age \(t_1\) and internal branch length \(t_0\), put \(x=e^{-4t_1}\) and \(y=e^{-4(t_0+t_1)}\). Yang's Eq.~(15) gives the grouped probabilities in order constant, favored, and each of the other two:
+\begin{equation}\label{eq:chart}
+ (a,b,c,c)=\tfrac14(1+x+2y,\ 1+x-2y,\ 1-x,\ 1-x),
+ \qquad 0\le y\le x\le1.
+\end{equation}
+The image is the triangle \(a\ge b\ge c\ge0,\ a+b+2c=1\). The star edge has \(b=c\), the zero cross-fidelity edge has \(a=b\), and the zero nonfavored probability edge has \(c=0\). The interior requires finite, positive \(t_0,t_1\). On the closure, write
+\[
+ P(h)=\max_{(a,b,c)} a^{n_0}b^h c^{m-h},\qquad
+ P_\star=\max_{b=c} a^{n_0}c^m .
+\]
+We use \(0^0=1\). The multinomial coefficient is the same in all likelihoods on a sample and cancels. Thus \(P(n_i)\) is the full profile for \(H_i\), and \(P_\star\) is the full star profile.
+
+\begin{lemma}[Rational profile]\label{lem:profile}
+For \(N>0\), \(P(h)\) is the largest product among the following candidates:
+\[
+\begin{array}{ll}
+(a,b,c)=(A,(1-A)/3,(1-A)/3), & A=\max(1/4,n_0/N),\\
+(a,b,c)=(B,B,1/2-B), & B=\max(1/4,(n_0+h)/(2N)),\\
+(a,b,c)=(D,1-D,0), & D=\max(1/2,n_0/N),\\
+(a,b,c)=(n_0/N,h/N,(m-h)/(2N)), & \text{if feasible}.
+\end{array}
+\]
+The first candidate gives \(P_\star\). If \(N=0\), all profiles equal one. The table \(P(h)\) is positive and nondecreasing in \(h\), so \(\max_i P(n_i)=P(M)\).
+\end{lemma}
+
+\begin{proof}
+The pooled constant, favored and combined-other masses are \(a,b,2c\). Their unrestricted likelihood is maximized by their pooled empirical masses. If the optimum is in the relative interior of the probability triangle, all three probabilities are positive. At a stationary point the derivative under the sum constraint forces the pooled probabilities to equal the empirical masses, including the condition that an interior optimum needs all three counts positive. On the star and zero-cross edges, substitution gives a binomial likelihood restricted to \(a\in[1/4,1]\) and \(a\in[1/4,1/2]\), respectively. Their maxima give \(A\) and \(B\). The third edge has product zero everywhere if \(m>h\). Otherwise its restricted binomial maximum gives \(D\). This includes corners and zero counts and is the probability-coordinate version of Yang's Tables 2--3. The uniform point supplies a positive product. At any triangle point with \(c>0\), increasing \(h\) multiplies the product by \(b/c\ge1\). The inequality extends by continuity to the closed triangle, so it also holds for the maxima.
+\end{proof}
+
+\section{Exact tests and a confidence set}
+
+Use the inclusive upper tail of the likelihood ratios
+\begin{equation}\label{eq:ratios}
+ R_0(n)=P(M)/P_\star,\qquad R_i(n)=P(M)/P(n_i).
+\end{equation}
+These compare to the best topology after profiling branch lengths. For fixed \(m,n_0\), let \(Y=(Y_1,Y_2,Y_3)\) have the multinomial law of \(m\) independent uniform cherry labels. For each \(j=0,1,2,3\) define
+\begin{equation}\label{eq:pval}
+ p_j(n)=\Pr\bigl\{R_j(n_0,Y)\ge R_j(n)\bigr\}.
+\end{equation}
+
+\begin{theorem}[Sharp conditional calibration]\label{thm:calibration}
+For every possible value of \(m\), \(p_0\) is the exact inclusive conditional null tail under any star law. For any specified \(i\), \(p_i\) is the supremum conditional tail of its full profile likelihood ratio over \(H_i\). Every threshold has this least favorable law at the star. If the null is restricted to positive finite resolved branch lengths, the supremum is approached by positive internal lengths tending to zero. The claims include the degenerate case \(m=0\). For \(0\le\alpha<1\), the set
+\[
+ C_\alpha(n)=\{j\in\{0,1,2,3\}:p_j(n)>\alpha\}
+\]
+covers the true topology with probability at least \(1-\alpha\), conditional on \(m\) and unconditionally. Declaring the selected ML resolution only when this set consists of that one resolution has probability at most \(\alpha\) of a false resolution under any true topology.
+\end{theorem}
+
+\begin{proof}
+Under \(H_i\), conditional on \(m>0\) the variable pattern counts are multinomial with probabilities \(u,(1-u)/2,(1-u)/2\), with \(u=b/(b+2c)\ge1/3\) for cherry \(i\). This follows by summing the binomial positions of nonconstant sites in the iid multinomial law. If conditioning has positive probability and \(m=0\), all ratios equal one. Under \(H_0\), \(u=1/3\) whenever \(m>0\).
+
+Generate the conditional sample at \(u\) with an independent uniform number on \([0,1]\) per site and an independent fair choice of rival. A site receives label \(i\) when its number is at most \(u\), and the fair rival otherwise. Increasing \(u\) only replaces a rival by \(i\). Thus \(h=Y_i\) can only increase and \(g=\max_{k\ne i}Y_k\) can only decrease. By Lemma~\ref{lem:profile},
+\[
+ R_i=\max\{1,P(g)/P(h)\}
+\]
+can only decrease. This gives domination of each tail by its value at \(u=1/3\). A positive finite star with \(0<b+2c<1\) attains the bound for every \(m\). Conditional probabilities are polynomials in \(u\), so the bound also holds as the supremum for positive finite resolved lengths, by approaching that star. For the star test the entire conditional law is the reference law, including the profiled score with the same \(n_0\).
+
+For any finite reference law and inclusive upper-tail function \(p\), the event \(p\le\alpha\) is empty or is a single upper tail of reference mass at most \(\alpha\), using the smallest attainable statistic in the event. The stochastic domination transfers the bound to each specified topology. Averaging over \(m\) gives unconditional validity. Failure to include the true label and declaration of a wrong single label imply rejection of the true label. Coverage thus already accounts for selecting the best of the competing resolutions in the likelihood ratio.
+\end{proof}
+
+\begin{theorem}[Consistency at identifiable resolved laws]\label{thm:consistency}
+For every fixed grouped law \(p\) in a resolved model with \(p_i>p_k\) for each other variable label \(k\), and every \(0<\alpha<1\), the probability that \(C_\alpha=\{i\}\) tends to one. This includes valid boundary laws with some zero pattern probabilities.
+\end{theorem}
+
+\begin{proof}
+The empirical law \(f\) converges almost surely to \(p\) and is supported on the support of \(p\). For a competing closed triangle, including the star, the normalized log profile tends to
+\[ \max_q\sum_{k:p_k>0}p_k\log q_k. \]
+For the lower bound, evaluate at an optimizer for \(p\), which must be positive on its support since the uniform law is feasible. For the upper bound, take a convergent subsequence of sample optimizers. If any limiting coordinate on the support of \(p\) is zero, the criterion tends to minus infinity, contradicting the uniform likelihood. Otherwise each term converges on that support. The identical argument applies to the true topology's profile. The true law is absent from each other closed triangle because its uniquely largest variable probability is \(p_i\). Strict positivity of relative entropy and compactness therefore give a positive limiting log likelihood ratio per site against each competing null.
+
+For the conditional reference at the observed \(m\), the empirical frequencies converge in probability to \(p^\ast=(p_0,(1-p_0)/3,(1-p_0)/3,(1-p_0)/3)\) along any count sequence with \(n_0/N\to p_0\). Here \(1/4\le p_0<1\), since \(p_i>p_k\), so \(p^\ast\) is a full-support star in every null triangle. Under the reference law, each normalized log ratio is bounded above by the saturated profile minus the likelihood at \(p^\ast\), per site. This is the empirical relative entropy to \(p^\ast\), which tends to zero in probability. Consequently the exact reference tails for the observed competitor ratios tend to zero almost surely. Eventually \(n_i\) is the uniquely largest cherry count, so \(R_i=1\) and \(p_i(n)=1\).
+\end{proof}
+
+\section{A linear scan for the exact tail count}
+
+With \(m,n_0\) fixed, write \(R>1\) for the observed ratio. If \(R=1\), the tail is one. Use one distinguished label, the null label for \(R_i\), and any label for \(R_0\). For a fixed count \(h\) of that label, put \(s=m-h\). The tail is on
+\(P(g)\ge R P(h)\) for the named-cherry test. For the star test the condition is \(P(\max(h,g))\ge R P_\star\), so all rows with \(P(h)\ge R P_\star\) qualify and the rest test \(P(g)\ge R P_\star\). In either case the cutoff \(r\) is the first index with \(P(r)\) at or above the indicated target. As \(h\) increases, the target stays fixed for the star and is nondecreasing for a named cherry. Once the cutoff exceeds \(s\), the row contributes no rival labelings. With \(S_s(r)=\sum_{v=r}^s\binom{s}{v}\), a row requires
+\begin{equation}\label{eq:rows}
+ \#\{\text{rival labelings}\}=
+ \begin{cases}
+ 2^s & r\le\lceil s/2\rceil,\\
+ 2S_s(r)& \lceil s/2\rceil<r\le s,\\
+ 0 & r>s .
+ \end{cases}
+\end{equation}
+The first case holds because the larger rival count is always at least \(\lceil s/2\rceil\). In the second case the two binomial tails are disjoint. Multiply each row count by \(\binom{m}{h}\), sum, and divide by \(3^m\).
+
+\begin{theorem}[Exact arithmetic scan]\label{thm:scan}
+After evaluating the \(m+1\) rational profile values, the four p-values require \(O(m+1)\) exact rational comparisons and \(O(m+1)\) integer arithmetic operations. The table uses \(O(m+1)\) stored rationals. With rational exponentiation by squaring, table construction uses \(O((m+1)\log(N+2))\) rational arithmetic operations, counting arithmetic operations separately from the bit sizes of their operands.
+\end{theorem}
+
+\begin{proof}
+Start at \(h=0,s=m,r=0\), holding both \(S_s(r)\) and \(\binom{s}{r}\). Move \(r\) upwards while its probability score misses the row target, up to \(s+1\). For a threshold increment subtract \(\binom{s}{r}\) from \(S_s(r)\) and update the boundary coefficient using \(\binom{s}{r+1}=\binom{s}{r}(s-r)/(r+1)\) when \(r\le s\). A row decrement uses Pascal's identity
+\[
+  2S_{s-1}(r)=S_s(r)-\binom{s-1}{r-1}.
+\]
+Compute the latter coefficient from \(\binom{s-1}{r}=\binom{s}{r}(s-r)/s\) for \(r\le s,\ s>0\), using Pascal's identity and zero outside the binomial range. Out-of-range coefficients and tails above \(s\) remain zero as \(s\) decreases. The comparator may stop at \(r>s\) since any skipped higher threshold cannot occur in any subsequent rival row. Star rows that are fully accepted by \(h\) are still included. The scan makes at most \(m+1\) threshold increments and \(m\) row decrements. Compute \(\binom{m}{h+1}\) recursively and maintain powers of two by shifts. Equation~\eqref{eq:rows} therefore counts the exact tail in a linear scan. Lemma~\ref{lem:profile} uses a constant number of rational powers per entry.
+\end{proof}
+
+\section{Original example and related work}
+
+Yang's Table 1 gives \(n=(762,54,41,38)\). His Table 3 fits cherry \(12\) with positive internal length, with cherries \(23\) and \(31\) both on the star boundary. Equation~\eqref{eq:pval} gives
+\[0.1423027357,\qquad 1,\qquad 0.0905457852,\qquad 0.0905457852,\]
+respectively, for star, \(12\), \(23\), \(31\). At level 0.05 the confidence set retains all four labels. The equality of the last two p-values follows because their denominator likelihoods are the same star profile.
+
+Newton \cite[\S4]{newton} studies a symmetric three-taxon bootstrap and topology error via large deviations. Yang and Rannala \cite[Eq.~(3), pp.~457--459]{yr} use the same pooled sequence likelihood and study Bayesian sensitivity to branch-length priors. Mitchell, Allman and Rhodes \cite[Example~2.3 and \S\S4--5]{mar} analyze likelihood-ratio inference near the analogous union of three coalescent trinomial segments. The coalescent favored-label probability \(1-2e^{-t}/3\) has the same range as the conditional family used here. Their comparisons use coalescent counts and asymptotic distributions. Sayyari and Mirarab \cite[\S2.1]{sm} test equal quartet frequencies for a coalescent polytomy by Pearson's statistic. Shimodaira and Terada \cite{st} study selection and topology testing using bootstrap and asymptotic theory. The result here is finite calibration of Yang's full, branch-length-profiled sequence ratios, including their dependence on \(n_0\), a least favorable proof for each candidate model, and the exact count.
+
+\paragraph{Credits.} Ziheng Yang formulated the problem and supplied the exact point-estimation likelihood and published counts. The-Anh Vu-Le directed the research.
+
+\begin{thebibliography}{9}\small
+\bibitem{yang} Z. Yang. Complexity of the simplest phylogenetic estimation problem. \emph{Proc. R. Soc. Lond. B} 267 (2000), 109--116. \href{https://doi.org/10.1098/rspb.2000.0974}{doi:10.1098/rspb.2000.0974}.
+\bibitem{newton} M. A. Newton. Bootstrapping phylogenies: large deviations and dispersion effects. \emph{Biometrika} 83 (1996), 315--328. \href{https://doi.org/10.1093/biomet/83.2.315}{doi:10.1093/biomet/83.2.315}.
+\bibitem{yr} Z. Yang and B. Rannala. Branch-length prior influences Bayesian posterior probability of phylogeny. \emph{Systematic Biology} 54 (2005), 455--470. \href{https://doi.org/10.1080/10635150590945313}{doi:10.1080/10635150590945313}.
+\bibitem{mar} J. D. Mitchell, E. S. Allman and J. A. Rhodes. Hypothesis testing near singularities and boundaries. \emph{Electronic Journal of Statistics} 13 (2019), 2150--2193. \href{https://doi.org/10.1214/19-EJS1576}{doi:10.1214/19-EJS1576}.
+\bibitem{sm} E. Sayyari and S. Mirarab. Testing for polytomies in phylogenetic species trees using quartet frequencies. \emph{Genes} 9 (2018), 132. \href{https://doi.org/10.3390/genes9030132}{doi:10.3390/genes9030132}.
+\bibitem{st} H. Shimodaira and Y. Terada. Selective inference for testing trees and edges in phylogenetics. \emph{Front. Ecol. Evol.} 7 (2019), 174. \href{https://doi.org/10.3389/fevo.2019.00174}{doi:10.3389/fevo.2019.00174}.
+\end{thebibliography}
+\end{document}
