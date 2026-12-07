@@ -1,29 +1,13 @@
-# Sources and novelty review
+# Quartet weighting and fit
 
-Research date: 29 November 2026. No historical priority claim is made from a search alone.
+On an additive quartet, the ordered four-point sums are `d_l=P` and `d_m=d_h=P+2I`, where `I` is the internal length and `P` is the pendant sum. Equation (1) of Avni, Cohen and Snir therefore gives `2I/(P+2I)`. They describe the same simplification at the start of p. 236. Their conclusion on p. 241 asks for properties of weighted quartet fit.
 
-## Original question and precise attribution boundary
+[Avni, Cohen and Snir, pp. 235–236 and 241](https://doi.org/10.1093/sysbio/syu087)
 
-The repository row `wqmc.3` identifies Avni, Cohen, and Snir, *Weighted Quartets Phylogenetics*, Systematic Biology 64(2), 233–242 (2015), DOI [10.1093/sysbio/syu087](https://doi.org/10.1093/sysbio/syu087), “Summary and Conclusion, p. 241.” It asks for a deeper understanding of weighted quartet fit.
+The printed Eq. (2) repeats the first quartet weight. The product of the two quartet weights agrees with the formula below Eq. (4), the symmetry of the comparison, and the TREE-QMC study implementation. Substituting the product into Eq. (3) gives the score analyzed here. The study implementation supplies empirical quartet weights. The metric theorems use the additive case of Eq. (1).
 
-The [primary bibliographic/abstract record](https://pubmed.ncbi.nlm.nih.gov/25414175/) and [publisher abstract](https://academic.oup.com/sysbio/article-abstract/64/2/233/1630954) confirm the authors' weighted-tree comparison objective. The subscription full text was not obtained. The [author Dryad deposit](https://datadryad.org/dataset/doi:10.5061/dryad.r9k57) lists the wQMC test package; archive download attempts failed.
+[TREE-QMC study score implementation](https://github.com/molloy-lab/tree-qmc-study/blob/9beae6f195c5cf0226364b22b477e3649f432899/han2023improving/tools/wQfit.py)
 
-A [publicly indexed PDF](https://pdfs.semanticscholar.org/1071/47f03d3d498b65d41cf31f322611b984573e.pdf) is **Ashu Gupta's presentation**, not the original paper. Slide 14 gives `(d_h−d_l)/(exp(d_h−d_m)*d_h)`. For an additive quartet, the four-point sums are `P,P+2I,P+2I`, so this reduces algebraically to `2I/(P+2I)`. This secondary source suggested the metric specialization; it is not used as primary authority for original-paper attribution. The draft explicitly defines the weighting and records the remaining attribution check.
+Grünewald, Huber, Moulton and Semple recover internal edge lengths from unnormalized quartet internal lengths. Yourdkhani and Rhodes use such internal lengths to reconstruct a metric tree with pendant lengths set by convention. The normalization in Eq. (1) couples internal and pendant lengths and removes the common scale.
 
-## Primary score implementation
-
-[Yunheng Han and Erin Molloy, TREE-QMC study `wQfit.py`](https://github.com/molloy-lab/tree-qmc-study/blob/9beae6f195c5cf0226364b22b477e3649f432899/han2023improving/tools/wQfit.py), immutable commit `9beae6f195c5cf0226364b22b477e3649f432899`, contains the primary study implementation. Its code computes the numerator coefficient 2 for matching resolutions and −1 for different resolutions, and normalizes by the two sums of squared weights. It explicitly attributes the score to Avni et al.
-
-This implementation first derives weights from one shared empirical quartet-count table. It therefore verifies the **score formula**, not this draft's independent metric weights for two input trees. That distinction is retained in the manuscript and metadata. The related [TREE-QMC supplementary material](https://genome.cshlp.org/content/suppl/2023/08/08/gr.277629.122.DC1/Supplemental_Materials.pdf) uses weighted fit in its evaluation framework.
-
-## Closest metric reconstruction literature
-
-- Grünewald, Huber, Moulton, and Semple, *Encoding phylogenetic trees in terms of weighted quartets*, Journal of Mathematical Biology 56 (2008), 465–477, DOI [10.1007/s00285-007-0125-3](https://doi.org/10.1007/s00285-007-0125-3). The [primary author manuscript](https://ir.canterbury.ac.nz/server/api/core/bitstreams/245e91ce-9ca3-4a6d-b476-a6f9f0106ec0/content), Section 1 and Theorem 1, treats unnormalized internal quartet lengths and determines a tree up to its pendant lengths. The observation map differs from `2I/(P+2I)`, which includes pendant information and removes common scale.
-- Yourdkhani and Rhodes, *Inferring Metric Trees from Weighted Quartets via an Intertaxon Distance*, Bulletin of Mathematical Biology 82 (2020), 97, DOI [10.1007/s11538-020-00773-4](https://doi.org/10.1007/s11538-020-00773-4), [primary full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC7654726/). This also reconstructs using unnormalized quartet internal lengths. The present six-fibre and seven-caterpillar results concern a different map.
-- The generic perfect-fit identity is elementary normalized inner-product/Dice-type algebra. It is not presented as the new contribution. The proposed new contribution is the finite metric rigidity/ambiguity boundary and its explicit positive fibre.
-
-## Searches and assessment
-
-Queries included exact `wQfit`, weighted quartet fit metric/injectivity, normalized quartet branch-length identifiability, and the original title/DOI. Both search engines and the primary TREE-QMC code were checked. No exact match to the displayed family or the universal positive balanced-six/seven-caterpillar rigidity statements was found.
-
-The question was unworked in the repository at selection. Literature searches cannot prove novelty or absence of prior unpublished work. Before a journal submission, obtain the original Avni full text or author source, confirm the intended normalization, and have a domain expert review the novelty and mathematical statements. No author was contacted and no author endorsement is implied.
+[Grünewald et al., Theorem 1](https://doi.org/10.1007/s00285-007-0125-3) and [Yourdkhani and Rhodes, Theorem 4.2](https://doi.org/10.1007/s11538-020-00773-4)

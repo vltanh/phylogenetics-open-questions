@@ -11,12 +11,12 @@
 \newcommand{\ip}{I_q}
 \newcommand{\pp}{P_q}
 \title{Metric rigidity and ambiguity of normalized quartet profiles\\on six and seven taxa}
-\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\author{The-Anh Vu-Le}
 \date{29 November 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-A weighted quartet comparison can attain its maximum while forgetting metric information. For the normalized additive quartet weight $2I/(P+2I)$, where $I$ is the induced internal length and $P$ is the sum of its four pendant lengths, we give an explicit interval of positive six-leaf caterpillars with identical quartet weights and pairwise nonproportional edge lengths. We also prove exact rigidity for every positive balanced six-leaf tree and every positive seven-leaf caterpillar: their complete normalized profiles determine all edge lengths up to a common scale. The seven-leaf argument uses three explicit leaf deletions, local six-leaf rigidity, and exact inversion of the suppressed edges. Thus universal rigidity fails at six taxa but holds at seven within caterpillars. The paper is accompanied by matching Lean proof source and exact graph-derived checks. The pinned Lean build and the local axiom audit pass for all fifteen formal targets.
+A weighted quartet comparison can attain its maximum while forgetting metric information. For the normalized additive quartet weight $2I/(P+2I)$, where $I$ is the induced internal length and $P$ is the sum of its four pendant lengths, we give an explicit interval of positive six-leaf caterpillars with identical quartet weights and pairwise nonproportional edge lengths. We also prove exact rigidity for every positive balanced six-leaf tree and every positive seven-leaf caterpillar: their complete normalized profiles determine all edge lengths up to a common scale. The seven-leaf argument uses three explicit leaf deletions, local six-leaf rigidity, and exact inversion of the suppressed edges. Thus universal rigidity fails at six taxa but holds at seven within caterpillars. The paper is accompanied by matching Lean proof source and exact graph-derived checks. The Lean project and the independent Comparator verification pass.
 \end{abstract}
 
 \section{Question, weighting, and scope}
@@ -24,7 +24,7 @@ Avni, Cohen, and Snir introduced weighted quartet tree comparison as part of the
 \begin{equation}\label{eq:weight}
  w_q=\frac{2I_q}{P_q+2I_q}.
 \end{equation}
-In particular, $0<w_q<1$, and multiplying all edge lengths by one positive constant preserves every weight. The three four-point distance sums are $P_q,P_q+2I_q,P_q+2I_q$, so \eqref{eq:weight} is their difference divided by their maximum.
+In particular, $0<w_q<1$, and multiplying all edge lengths by one positive constant preserves every weight. The three four-point distance sums are $P_q,P_q+2I_q,P_q+2I_q$, so Eq.~(1) of Avni, Cohen, and Snir \cite[pp.~235--236]{avni} reduces to \eqref{eq:weight}.
 
 For two positive profiles $(a_q,u_q)$ and $(b_q,v_q)$, where $a_q,b_q$ specify one of the three quartet resolutions, the fit formula considered here is
 \begin{equation}\label{eq:fit}
@@ -33,7 +33,11 @@ For two positive profiles $(a_q,u_q)$ and $(b_q,v_q)$, where $a_q,b_q$ specify o
  \qquad
  c(a,b)=\begin{cases}2,&a=b,\\-1,&a\ne b.\end{cases}
 \end{equation}
-This is the formula in the primary TREE-QMC study implementation, which attributes it to Avni et al. \cite{treeqmc-code}. That implementation supplies empirical quartet weights; here the weights are explicitly \eqref{eq:weight}. The original Avni full text was not obtained during this draft. Its abstract confirms the weighted-tree comparison objective, but the attribution of this particular metric weighting still requires checking against the original full text or author software. The mathematical statements below depend only on the displayed definitions.
+The printed Eq.~(2) of Avni, Cohen, and Snir repeats the first quartet weight.
+The displayed product below their Eq.~(4) and the TREE-QMC implementation use one
+weight from each quartet \cite[p.~236]{avni}\cite{treeqmc-code}. With that product,
+their Eq.~(3) gives \eqref{eq:fit}. The TREE-QMC implementation takes its weights
+from a common empirical quartet table.
 
 Our claims concern the literal six- and seven-taxon models defined below. They do not require a hypothesis that a useful restriction exists: the seven-taxon restriction cover is proved explicitly. A proposed route to arbitrary binary trees, including the outstanding graph-normalization bridge, is recorded in \texttt{RESEARCH.md}. It is not a theorem of this manuscript.
 
@@ -249,11 +253,11 @@ and fix one positive edge to one. The rigidity theorems give a unique solution w
 
 The independent check \texttt{checks/verify.py} builds the literal adjacency graphs, verifies every explicit quartet table, verifies the affine family identities coefficient by coefficient over rational numbers, and checks representative positive rigidity instances. The latter checks are diagnostic; they do not establish a universal theorem. The Lean source proves the universal finite-coordinate statements using the same arguments as this paper. The accompanying Palomar Challenge contains independent definitions and intentional target holes; the Solution imports the proof library, never the Challenge.
 
-Every numbered result has a direct named Lean counterpart in \texttt{docs/proof-map.md}. The pinned Lean build and local axiom audits passed. Comparator and NanoDa validation are pending. Prior work on weighted quartet reconstruction, including Gr\"unewald et al. \cite{encoding} and Yourdkhani and Rhodes \cite{rhodes}, treats unnormalized internal quartet lengths and a different observation map. A targeted literature search found no matching six-fibre/seven-caterpillar statement; historical novelty remains a review question. The broader catalogue question remains open beyond the precise results above.
+Every numbered result has a direct named Lean counterpart in \texttt{docs/proof-map.md}. The pinned Lean project builds, the axiom audit covers the library and Solution, and Comparator accepts the Solution with Lean, NanoDa and verified Con-Ron. Prior work on weighted quartet reconstruction, including Gr\"unewald et al. \cite{encoding} and Yourdkhani and Rhodes \cite{rhodes}, treats unnormalized internal quartet lengths and a different observation map. A targeted literature search found no matching six-fibre/seven-caterpillar statement; historical novelty remains a review question. The broader catalogue question remains open beyond the precise results above.
 
 \begin{thebibliography}{9}
 \raggedright
-\bibitem{avni} E.~Avni, R.~Cohen, and S.~Snir. Weighted quartets phylogenetics. \emph{Systematic Biology} 64(2), 233--242, 2015. \href{https://doi.org/10.1093/sysbio/syu087}{doi:10.1093/sysbio/syu087}. Abstract and bibliographic record inspected; original full text pending.
+\bibitem{avni} E.~Avni, R.~Cohen, and S.~Snir. Weighted quartets phylogenetics. \emph{Systematic Biology} 64(2), 233--242, 2015. \href{https://doi.org/10.1093/sysbio/syu087}{doi:10.1093/sysbio/syu087}.
 \bibitem{treeqmc-code} Y.~Han and E.~K.~Molloy. TREE-QMC study software, \texttt{wQfit.py}, commit \texttt{9beae6f195c5}. \href{https://github.com/molloy-lab/tree-qmc-study/blob/9beae6f195c5cf0226364b22b477e3649f432899/han2023improving/tools/wQfit.py}{Primary study implementation}, accessed 29 November 2026.
 \bibitem{encoding} S.~Gr\"unewald, K.~T.~Huber, V.~Moulton, and C.~Semple. Encoding phylogenetic trees in terms of weighted quartets. \emph{Journal of Mathematical Biology} 56, 465--477, 2008. \href{https://doi.org/10.1007/s00285-007-0125-3}{doi:10.1007/s00285-007-0125-3}. Theorem~1 identifies the tree up to pendant-edge lengths from unnormalized internal quartet lengths.
 \bibitem{rhodes} S.~Yourdkhani and J.~A.~Rhodes. Inferring metric trees from weighted quartets via an intertaxon distance. \emph{Bulletin of Mathematical Biology} 82, 97, 2020. \href{https://doi.org/10.1007/s11538-020-00773-4}{doi:10.1007/s11538-020-00773-4}.

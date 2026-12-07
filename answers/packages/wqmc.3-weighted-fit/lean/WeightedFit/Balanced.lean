@@ -61,20 +61,25 @@ lemma balanced_reduced_kernel
   have hp : 0<x₀+x₁-(s₀+s₁)*a₀ :=
     pair_coefficient_positive x₀ x₁ s₀ s₁ s₂ hx₀ hx₁ hs₀ hs₁ hs₂
   have hq : 0<x₀+x₁-(s₀+s₁)*a₁ := by
-    convert pair_coefficient_positive x₁ x₀ s₁ s₀ s₂ hx₁ hx₀ hs₁ hs₀ hs₂ using 1 <;>
-      dsimp [a₁] <;> ring
+    convert pair_coefficient_positive x₁ x₀ s₁ s₀ s₂ hx₁ hx₀ hs₁ hs₀ hs₂ using 1
+    dsimp [a₁]
+    ring
   have hr : 0<x₁+x₂-(s₁+s₂)*a₁ := by
-    convert pair_coefficient_positive x₁ x₂ s₁ s₂ s₀ hx₁ hx₂ hs₁ hs₂ hs₀ using 1 <;>
-      dsimp [a₁] <;> ring
+    convert pair_coefficient_positive x₁ x₂ s₁ s₂ s₀ hx₁ hx₂ hs₁ hs₂ hs₀ using 1
+    dsimp [a₁]
+    ring
   have hs : 0<x₁+x₂-(s₁+s₂)*a₂ := by
-    convert pair_coefficient_positive x₂ x₁ s₂ s₁ s₀ hx₂ hx₁ hs₂ hs₁ hs₀ using 1 <;>
-      dsimp [a₂] <;> ring
+    convert pair_coefficient_positive x₂ x₁ s₂ s₁ s₀ hx₂ hx₁ hs₂ hs₁ hs₀ using 1
+    dsimp [a₂]
+    ring
   have ht : 0<x₂+x₀-(s₂+s₀)*a₂ := by
-    convert pair_coefficient_positive x₂ x₀ s₂ s₀ s₁ hx₂ hx₀ hs₂ hs₀ hs₁ using 1 <;>
-      dsimp [a₂] <;> ring
+    convert pair_coefficient_positive x₂ x₀ s₂ s₀ s₁ hx₂ hx₀ hs₂ hs₀ hs₁ using 1
+    dsimp [a₂]
+    ring
   have hu : 0<x₂+x₀-(s₂+s₀)*a₀ := by
-    convert pair_coefficient_positive x₀ x₂ s₀ s₂ s₁ hx₀ hx₂ hs₀ hs₂ hs₁ using 1 <;>
-      dsimp [a₀] <;> ring
+    convert pair_coefficient_positive x₀ x₂ s₀ s₂ s₁ hx₀ hx₂ hs₀ hs₂ hs₁ using 1
+    dsimp [a₀]
+    ring
   have hAB : (x₀+x₁-(s₀+s₁)*a₀)*D₀+(x₀+x₁-(s₀+s₁)*a₁)*D₁=0 := by
     rw [he₀,he₁] at h₀₁
     nlinarith only [h₀₁]

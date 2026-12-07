@@ -4,6 +4,17 @@ public import WeightedFit.Defs
 namespace WeightedFit
 open scoped BigOperators
 
+/-- Equation (1) of Avni, Cohen and Snir on an additive quartet. The two
+larger four-point sums are equal, and the smaller sum is the pendant sum. -/
+theorem avni_weight_of_additive (internal pendant : ℝ) :
+    ((pendant + 2 * internal) - pendant) /
+      (Real.exp ((pendant + 2 * internal) - (pendant + 2 * internal)) *
+        (pendant + 2 * internal)) =
+    2 * internal / (pendant + 2 * internal) := by
+  rw [sub_self, Real.exp_zero, one_mul]
+  congr 1
+  ring
+
 lemma ratio_eq_iff (i p j q : ℝ) (hi : 0 < i) (hp : 0 < p)
     (hj : 0 < j) (hq : 0 < q) :
     2*i/(p+2*i) = 2*j/(q+2*j) ↔ i*q = j*p := by
