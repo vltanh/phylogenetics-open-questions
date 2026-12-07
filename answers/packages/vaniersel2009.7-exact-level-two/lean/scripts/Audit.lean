@@ -12,6 +12,7 @@ public meta import Lean.DocString
 -- With several papers (references/multi-paper.md), `find ProjectName` in place of `find PaperName`
 -- lists every paper's modules and `Common/`, and the second `find` every paper's Solution.
 import all ExactLevelTwo.Defs
+import all ExactLevelTwo.Certificate
 import all ExactLevelTwo.Results
 import all ExactLevelTwo.Solution
 
@@ -58,26 +59,30 @@ meta def externalResults : List (String × Name) :=
 
 /-- The numbered results of the paper, in the order of the paper. -/
 meta def paperResults : List (String × Name) :=
-  [("Lemma 1, reduction of the absolute input guarantee to generator ratios", ``ExactLevelTwo.absolute_reduction),
-   ("Lemma 2, uniqueness of the interior critical parameter", ``ExactLevelTwo.critical_parameter),
-   ("Lemma 2, isolation of the degree-six guarantee", ``ExactLevelTwo.root_isolation),
-   ("Lemma 2, exact four-side core maximum", ``ExactLevelTwo.core_maximum),
-   ("Lemma 3, four excluded generator types", ``ExactLevelTwo.noncandidate_certificate),
-   ("Lemma 3, remaining generator and all its recursive-side choices", ``ExactLevelTwo.candidate_certificate),
-   ("Theorem 4, value of the universal level-two guarantee", ``ExactLevelTwo.exact_constant),
-   ("Theorem 4, arbitrary finite input at the sharp absolute fraction", ``ExactLevelTwo.finite_guarantee)]
+  [("Lemma 2, uniqueness of the critical parameter on the interior interval", ``ExactLevelTwo.critical_parameter),
+   ("Lemma 2, isolation of the sextic root", ``ExactLevelTwo.root_isolation),
+   ("Lemma 2, rational bracket for the decimal approximation", ``ExactLevelTwo.sharp_root_bracket),
+   ("Lemma 2, rational test point above the noncandidate upper bound", ``ExactLevelTwo.rational_core_witness),
+   ("Lemma 2, maximizing side allocation for fixed normalized mass and sink weight", ``ExactLevelTwo.core_side_optimization),
+   ("Lemma 1, convex bound for the child masses on one side", ``ExactLevelTwo.side_convex_bound),
+   ("Lemma 3, the nonpositive Bernstein leaf condition for a homogeneous cubic", ``ExactLevelTwo.bernstein_cubic_nonpositive),
+   ("Lemma 3, bounding the ratios by a homogeneous generator certificate", ``ExactLevelTwo.ratio_bound_of_certificate),
+   ("Theorem 4, identification given the network reduction, an upper bound and attainment", ``ExactLevelTwo.exact_constant_of_ratio_certificate),
+   ("Theorem 4, attainment of a positive guarantee for finite input", ``ExactLevelTwo.finite_guarantee_of_positive)]
 
 /-- The theorems that Palomar's comparator checks (`theorem_names` of
 `palomar/PaperName/comparator.json`), as the Solution restates them. -/
 meta def solutionResults : List Name :=
-  [``ExactLevelTwoChallenge.absolute_reduction,
-   ``ExactLevelTwoChallenge.critical_parameter,
+  [``ExactLevelTwoChallenge.critical_parameter,
    ``ExactLevelTwoChallenge.root_isolation,
-   ``ExactLevelTwoChallenge.core_maximum,
-   ``ExactLevelTwoChallenge.noncandidate_certificate,
-   ``ExactLevelTwoChallenge.candidate_certificate,
-   ``ExactLevelTwoChallenge.exact_constant,
-   ``ExactLevelTwoChallenge.finite_guarantee]
+   ``ExactLevelTwoChallenge.sharp_root_bracket,
+   ``ExactLevelTwoChallenge.rational_core_witness,
+   ``ExactLevelTwoChallenge.core_side_optimization,
+   ``ExactLevelTwoChallenge.side_convex_bound,
+   ``ExactLevelTwoChallenge.bernstein_cubic_nonpositive,
+   ``ExactLevelTwoChallenge.ratio_bound_of_certificate,
+   ``ExactLevelTwoChallenge.exact_constant_of_ratio_certificate,
+   ``ExactLevelTwoChallenge.finite_guarantee_of_positive]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
@@ -186,7 +191,7 @@ elab "#audit" : command => do
     if axs.any (!standardAxioms.contains ·) then bad := bad.push n
     let (uses, deps') := externalUses env library deps n
     deps := deps'
-    let usesStr := if uses.isEmpty then "–" else ", ".intercalate (uses.map fun u => s!"`{u}`")
+    let usesStr := if uses.isEmpty then "None" else ", ".intercalate (uses.map fun u => s!"`{u}`")
     let axStr := ", ".intercalate (axs.toList.map toString)
     rows := rows.push s!"| {label} | `{n}` | {usesStr} | {axStr} |"
   for n in solutionResults ++ externalResults.map (·.2) do
