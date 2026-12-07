@@ -1,7 +1,7 @@
 {
   "id": "literature--shao2026.4--beast-basta-adjoint",
   "title": "Released reverse-mode population-size and migration gradients for BASTA",
-  "statement": "BEAST X 10.6.0 implements an adjoint of the BASTA/SISCO structured-coalescent approximation and exposes analytic derivatives for the continuous migration and effective population-size parameter blocks to Hamiltonian Monte Carlo.",
+  "statement": "The BEAST X 10.6.0 BASTA/SISCO adjoint supplies analytic log-likelihood gradients for continuous migration rates and effective population sizes. Both parameter blocks have gradient providers for Hamiltonian Monte Carlo.",
   "publication": "published",
   "standing": "current",
   "sources": [
@@ -19,7 +19,7 @@
         "url": "https://github.com/beast-dev/beast-mcmc/blob/8691cf47e94334cb0548aed45da269955d78422c/src/dr/evomodel/coalescent/basta/AdjointGenericBastaLikelihoodDelegate.java#L789-L901"
       },
       "location": "v10.6.0, commit 8691cf47e94334cb0548aed45da269955d78422c, lines 789–901",
-      "shows": "One reverse sweep accumulates the effective-size derivatives of the interval survival contribution and of the normalized event contribution. It also accumulates transition-matrix adjoints across all lineages, then applies the spectral or complex-block matrix-exponential adjoint to obtain generator derivatives. The terms match the interval reductions in Eq. 2, the survival and event terms in Eq. 3, and the normalized coalescent recursion in Eq. 1 of Shao et al."
+      "shows": "The reverse traversal follows the interval reductions and the normalized coalescent recursion. It accumulates effective-size derivatives for the survival and event terms and propagates transition-matrix adjoints into derivatives of the migration generator through the real-spectral or complex-block exponential."
     },
     {
       "citation": {
@@ -30,7 +30,7 @@
         "url": "https://github.com/beast-dev/beast-mcmc/blob/8691cf47e94334cb0548aed45da269955d78422c/src/dr/evomodel/coalescent/basta/StructuredCoalescentLikelihoodGradient.java#L135-L254"
       },
       "location": "v10.6.0, WrtParameter.MIGRATION_RATE and WrtParameter.POPULATION_SIZE",
-      "shows": "The rate case maps generator derivatives back to the migration parameters, including the rate-generator diagonal constraint. The effective-size case uses the chain rule for inverse effective size and supports one shared size or a vector of deme sizes. These are two gradient providers for the same BASTA likelihood."
+      "shows": "The migration adapter maps generator derivatives to rate parameters under the generator diagonal constraint. The size adapter applies the inverse-size chain rule and returns either individual deme derivatives or their sum for a shared size parameter. Each provider returns the selected block."
     },
     {
       "citation": {
@@ -41,7 +41,7 @@
         "url": "https://github.com/beast-dev/beast-mcmc/blob/8691cf47e94334cb0548aed45da269955d78422c/src/dr/evomodel/coalescent/basta/StructuredCoalescentLikelihoodGradientParser.java#L34-L46"
       },
       "location": "v10.6.0, gradient parser lines 34–46, and adjoint likelihood dispatch in the pinned StructuredCoalescentLikelihoodParser",
-      "shows": "The gradient parser constructs the provider with either parameter selection; the likelihood parser chooses the adjoint delegate independently of the parameter choice."
+      "shows": "The likelihood parser selects the adjoint delegate when gradientImplementation is adjoint. The gradient parser chooses the migration or population-size parameter block."
     },
     {
       "citation": {
@@ -55,12 +55,7 @@
       "shows": "The HMC operator consumes a GradientWrtParameterProvider, the interface implemented by the released structured-coalescent gradient for both parameter types."
     }
   ],
-  "credits": [
-    {
-      "contributor": "codex",
-      "role": "curator"
-    }
-  ],
+  "credits": [],
   "attribution_note": "Shao et al. formulate the requested gradient for their interval-reorganized likelihood. The BEAST X development team provides the released adjoint and operator support.",
   "dependencies": [],
   "references": [
@@ -68,6 +63,8 @@
     "https://github.com/beast-dev/beast-mcmc/blob/8691cf47e94334cb0548aed45da269955d78422c/src/dr/evomodel/coalescent/basta/StructuredCoalescentLikelihoodParser.java#L151-L177",
     "https://github.com/beast-dev/beast-mcmc/blob/8691cf47e94334cb0548aed45da269955d78422c/src/dr/evomodel/coalescent/basta/BastaLikelihood.java#L568-L583",
     "https://github.com/beast-dev/beast-mcmc/blob/8691cf47e94334cb0548aed45da269955d78422c/src/dr/evomodel/coalescent/basta/AdjointGenericBastaLikelihoodDelegate.java#L304-L336",
-    "https://github.com/beast-dev/beast-mcmc/blob/8691cf47e94334cb0548aed45da269955d78422c/src/dr/evomodel/coalescent/basta/AdjointGenericBastaLikelihoodDelegate.java#L654-L661"
+    "https://github.com/beast-dev/beast-mcmc/blob/8691cf47e94334cb0548aed45da269955d78422c/src/dr/evomodel/coalescent/basta/AdjointGenericBastaLikelihoodDelegate.java#L654-L661",
+    "https://github.com/beast-dev/beast-mcmc/releases/download/v10.6.0/BEAST_X_v10.6.0.tgz",
+    "https://github.com/beast-dev/beast-mcmc/blob/8691cf47e94334cb0548aed45da269955d78422c/src/test/dr/evomodel/coalescent/BastaMigrationRateGradientTest.java"
   ]
 }
