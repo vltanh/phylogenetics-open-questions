@@ -1,0 +1,10 @@
+import SplitDecorations.Main
+
+#print axioms SplitDecorations.generator_bounds
+#print axioms SplitDecorations.name_injective
+#print axioms SplitDecorations.theta_multiplicity
+#print axioms SplitDecorations.branch_factors_at_three
+#print axioms SplitDecorations.elementary_path_step
+#print axioms SplitDecorations.two_taxon_coefficient_even
+#print axioms SplitDecorations.two_taxon_coefficient_odd
+#print axioms SplitDecorations.directed_bridge
