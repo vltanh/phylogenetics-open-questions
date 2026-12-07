@@ -18420,7 +18420,80 @@
    "text": "Develop and implement more efficient optimization algorithms for the mixed branch length model, whose computation time may otherwise limit analyses to smaller data sets.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 1064"
+   "state": "solved",
+   "at": "Discussion, p. 1064",
+   "answer": "Crotty et al. implement the shared-substitution mixed branch-length likelihood in IQ-TREE using weighted EM and stochastic NNI. Published linked GHOST fits include a 16-taxon, 187,026-site data set. Performance depends on the model and search settings.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Answers the request for an implemented optimizer that makes the original shared-substitution mixed branch-length likelihood practical on larger alignments. The fixed-topology fitting and NNI search are distinct optimization stages. The empirical scale and fixed-tree smoke check support performance in the stated settings. They do not establish a global ML guarantee or a uniform timing advantage over all M3L optimizers.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A Mixed Branch Length Model of Heterotachy Improves Phylogenetic Accuracy",
+       "url": "https://doi.org/10.1093/molbev/msn042",
+       "authors": "Kolaczkowski, Thornton",
+       "year": "2008",
+       "shows": "Uses a latent discrete mixture of independent branch-length sets on a fixed topology and simulated annealing to optimize the likelihood and topology, and asks to make optimization more efficient."
+      },
+      {
+       "title": "GHOST: Recovering Historical Signal from Heterotachously Evolved Sequence Alignments",
+       "url": "https://doi.org/10.1093/sysbio/syz051",
+       "authors": "Stephen M. Crotty, Bui Quang Minh, Nigel G. Bean, Barbara R. Holland, Jonathan Tuke, Lars S. Jermiin and Arndt von Haeseler",
+       "year": "2020",
+       "shows": "Derives the responsibility-weighted EM update, Newton–Raphson branch optimization and modified stochastic NNI, gives the linked and unlinked model options, and reports fits on a 187,026-site alignment."
+      },
+      {
+       "title": "M3L archived source, version 179M",
+       "url": "https://storage.googleapis.com/google-code-archive-source/v2/code.google.com/m3l/source-archive.zip",
+       "authors": "M3L developers",
+       "shows": "Documents the later PhyML-based M3L extension with the matching mixture class count, Brent, BFGS and simulated-annealing options used to check prior implementations."
+      },
+      {
+       "title": "IQ-TREE 2.3.6 Linux Intel release",
+       "url": "https://github.com/iqtree/iqtree2/releases/tag/v2.3.6",
+       "authors": "IQ-TREE developers",
+       "year": "2024",
+       "shows": "Confirms native linked two-class fits on 8- and 32-taxon synthetic inputs, with independent JC rescoring for the archival comparison."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/kolaczkowski2008.3-ghost-optimizer",
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The pinned IQ-TREE release and archived M3L executable reproduce the synthetic fixed-tree scores. Direct Jukes–Cantor pruning gives the archival mixture's reported score from the returned class trees. The experimental comparison uses distinct optimizer and run settings.",
+        "evidence": ["https://pmc.ncbi.nlm.nih.gov/articles/PMC3299401/", "https://eprints-dev5.cs.univie.ac.at/6298/1/syz051.pdf", "https://github.com/iqtree/iqtree2/releases/tag/v2.3.6", "https://github.com/vltanh/phylogenetics-open-questions/blob/d6dee02967c644554c6e36fe100a6247605ca5a4/answers/packages/kolaczkowski2008.3-ghost-optimizer/checks/score_mixture.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Linked GHOST fits the original fixed-topology mixture objective with per-class lengths and shared substitution parameters. Crotty and colleagues specify the responsibility-weighted optimizer and the local topology search used in IQ-TREE.",
+        "evidence": ["https://pmc.ncbi.nlm.nih.gov/articles/PMC3299401/", "https://eprints-dev5.cs.univie.ac.at/6298/1/syz051.pdf", "https://github.com/iqtree/iqtree2/releases/tag/v2.3.6", "https://github.com/vltanh/phylogenetics-open-questions/blob/d6dee02967c644554c6e36fe100a6247605ca5a4/answers/packages/kolaczkowski2008.3-ghost-optimizer/checks/score_mixture.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "kolaczkowski2008.4",
@@ -18450,7 +18523,52 @@
    "text": "With real data, where the true number of branch length sets is unknown, overparameterisation of the branch-length-set mixture may be hard to detect; the authors are developing a reversible-jump method to identify which branches in a branch length set make the important contributions to the likelihood.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 2.8 (Discussion), p. 40"
+   "state": "solved",
+   "at": "Section 2.8 (Discussion), p. 40",
+   "answer": "Pagel and Meade developed the proposed reversible-jump method in 2008. Their mixture samples split and merge moves for the lengths at a given edge on the shared topology and estimates posterior support for distinct lengths on individual edges. BayesPhylogenies implements it with a user-specified bound on the number of sets.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The proposal in Section 2.8, p. 40 of Meade and Pagel's chapter asks how to identify the individual edges that warrant additional fitted lengths, in the setting of possible redundancy when complete sets are fitted. The follow-up gives that edge-wise algorithm and empirical examples. The BayesPhylogenies manual, pp. 5–7, documents RJBLS as a user-set cap, with the posterior deciding which edges need extra lengths within it. The question's request for branch-level localization is distinct from inferring an unrestricted number of mixture components.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Modelling heterotachy in phylogenetic inference by reversible-jump Markov chain Monte Carlo",
+       "url": "https://doi.org/10.1098/rstb.2008.0178",
+       "authors": "Mark Pagel and Andrew Meade",
+       "year": "2008",
+       "shows": "The reversible-jump sampler operates on the same shared-topology branch-length mixture as the original chapter. Moves split one shared length into two distinct lengths at an edge or merge two lengths at that edge. The posterior frequency of multiple lengths provides an edge-specific measure, illustrated by Figure 5. The reported real-data fits allow up to two lengths."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The likelihood sums over branch-length sets at each site on a common topology. Edge-local split and merge moves determine ties between the branch-length sets, and the posterior frequency of distinct lengths supplies the requested edge-level summary.",
+        "evidence": ["https://doi.org/10.1007/978-3-540-78993-2_2", "https://pmc.ncbi.nlm.nih.gov/articles/PMC2607421/", "https://www.evolution.reading.ac.uk/Files/HeterotachyManual.pdf#page=5"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Pagel and Meade's reversible-jump method identifies edges for which a site mixture uses distinct branch lengths. The implementation allows the user to cap the number of distinct lengths per edge.",
+        "evidence": ["https://doi.org/10.1007/978-3-540-78993-2_2", "https://pmc.ncbi.nlm.nih.gov/articles/PMC2607421/", "https://www.evolution.reading.ac.uk/Files/HeterotachyManual.pdf#page=5"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-gene-tree/le2008": [
@@ -18473,7 +18591,67 @@
    "text": "Improving the estimation method by using the standard expression of tree likelihood (equation (6) in place of equation (10)), which leads to multiple local optima and a hard optimization problem.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 1317"
+   "state": "solved",
+   "at": "Discussion, p. 1317",
+   "answer": "Minh et al.'s QMaker fits the shared matrix with the full rate-mixture likelihood. The published Q.LG matrix trained on the original Pfam set outperformed LG on 281 of 500 original test families.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Resolves the requested practical replacement of Eq. (10) by Eq. (6) inside Eq. (8) for a single empirical amino-acid rate matrix. QMaker estimates 208 free parameters while retaining per-family rate mixtures; the discrete-gamma option gives the exact form of Eq. (6). The published evidence concerns the original empirical training and test split. Global optimization and improvement for arbitrary inputs remain outside the claim.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "An Improved General Amino Acid Replacement Matrix",
+       "url": "https://doi.org/10.1093/molbev/msn067",
+       "authors": "Le, Gascuel",
+       "year": "2008",
+       "shows": "The proposed change replaces a hard assignment of each site to one rate category by summation over all rate categories in its tree likelihood. The authors report that they tried the full objective but struggled with local optima."
+      },
+      {
+       "title": "QMaker: Fast and Accurate Method to Estimate Empirical Models of Protein Evolution",
+       "url": "https://doi.org/10.1093/sysbio/syab010",
+       "authors": "Bui Quang Minh, Cuong Cao Dang, Le Sy Vinh and Robert Lanfear",
+       "year": "2021",
+       "shows": "Implements the requested rate-mixture likelihood in direct matrix fitting, specifies the BFGS and branch-length updates, and evaluates the method and the rate-model ablation on the original Pfam split."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/le2008.3-qmaker-full-likelihood",
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The IQ-TREE workflow replay fits the per-family initial models, then links matrix exchangeabilities and frequencies in the joint fit. The joint score and family-specific gamma parameters match the supplied fixture. The primary paper reports empirical comparisons for both the original LG benchmark and its site-partition ablation.",
+        "evidence": ["https://doi.org/10.1093/molbev/msn067", "https://academic.oup.com/sysbio/article/70/5/1046/6146362", "https://github.com/iqtree/iqtree2/releases/tag/v2.3.6", "https://github.com/vltanh/phylogenetics-open-questions/blob/d6dee02967c644554c6e36fe100a6247605ca5a4/answers/packages/le2008.3-qmaker-full-likelihood/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "QMaker implements the full site-rate mixture objective requested by Le and Gascuel. It shares the reversible matrix while retaining family-level branch lengths and rate mixtures.",
+        "evidence": ["https://doi.org/10.1093/molbev/msn067", "https://academic.oup.com/sysbio/article/70/5/1046/6146362", "https://github.com/iqtree/iqtree2/releases/tag/v2.3.6", "https://github.com/vltanh/phylogenetics-open-questions/blob/d6dee02967c644554c6e36fe100a6247605ca5a4/answers/packages/le2008.3-qmaker-full-likelihood/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "le2008.4",
@@ -18912,7 +19090,88 @@
    "text": "Refining the mixture models, for example with more site categories or nonparametric rate distributions.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "§7 Discussion, p. 3975"
+   "state": "solved",
+   "at": "§7 Discussion, p. 3975",
+   "answer": "The published EX_EHO model uses six replacement matrices and LG4X fits four free rates. IQ-TREE also crosses the EX_EHO or UL3 matrix classes with a common freely fitted discrete site-rate distribution.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Resolves both suggested model refinements. The six-matrix model preserves the two-level pattern-by-rate structure of Eq. (3.5), and replacing the equally weighted gamma discretization by fitted rate weights and locations preserves this structure in IQ-TREE. LG4X provides a published alternative with one free rate per matrix. Model fit and the appropriate number of components still depend on the alignment.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Phylogenetic mixture models for proteins",
+       "url": "https://doi.org/10.1098/rstb.2008.0180",
+       "authors": "Le, Lartillot, Gascuel",
+       "year": "2008",
+       "shows": "Uses one discrete-gamma rate distribution across replacement-matrix classes and proposes both more site classes and nonparametric rate distributions."
+      },
+      {
+       "title": "Accounting for Solvent Accessibility and Secondary Structure in Protein Phylogenetics Is Clearly Beneficial",
+       "url": "https://doi.org/10.1093/sysbio/syq002",
+       "authors": "Si Quang Le and Olivier Gascuel",
+       "year": "2010",
+       "shows": "Estimates the six EX_EHO matrices from the crossed exposure and secondary-structure classes, includes shared gamma-distributed rates and evaluates the mixture on 300 HSSP test alignments."
+      },
+      {
+       "title": "Modeling Protein Evolution with Several Amino Acid Replacement Matrices Depending on Site Rates",
+       "url": "https://doi.org/10.1093/molbev/mss112",
+       "authors": "Si Quang Le, Cuong Cao Dang and Olivier Gascuel",
+       "year": "2012",
+       "shows": "Defines a four-matrix alternative with an alignment-specific mean-one distribution of four rates and four probabilities, six free numbers after normalization."
+      },
+      {
+       "title": "ModelFinder: Fast Model Selection for Accurate Phylogenetic Estimates",
+       "url": "https://doi.org/10.1038/nmeth.4285",
+       "authors": "Subha Kalyaanamoorthy, Bui Quang Minh, Thomas K. F. Wong, Arndt von Haeseler and Lars S. Jermiin",
+       "year": "2017",
+       "shows": "Defines the finite distribution-free rate model and fits category rates and weights with mean-one and normalization constraints."
+      },
+      {
+       "title": "IQ-TREE 2.3.6 source release",
+       "url": "https://github.com/iqtree/iqtree2/releases/tag/v2.3.6",
+       "authors": "IQ-TREE developers",
+       "year": "2024",
+       "shows": "Runs the two-level models with the alternative shared FreeRate distribution. Native weighted per-site terms distinguish the crossed and the fused models."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/le2008-mixture.5-flexible-rates",
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The checksum-pinned IQ-TREE replay recovers the documented crossed and paired term counts. Log-sum-exp of the printed weighted component likelihoods reproduces all site likelihoods within their reported rounding precision.",
+        "evidence": ["https://pmc.ncbi.nlm.nih.gov/articles/PMC2607422/", "https://doi.org/10.1093/sysbio/syq002", "https://doi.org/10.1038/nmeth.4285", "https://doi.org/10.1093/molbev/mss112", "https://github.com/vltanh/phylogenetics-open-questions/blob/d6dee02967c644554c6e36fe100a6247605ca5a4/answers/packages/le2008-mixture.5-flexible-rates/verify.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The EX_EHO model increases matrix categories and FreeRate allows estimated rates and weights under the original crossed mixture structure. LG4X is an additional design pairing its matrices with fitted rates.",
+        "evidence": ["https://pmc.ncbi.nlm.nih.gov/articles/PMC2607422/", "https://doi.org/10.1093/sysbio/syq002", "https://doi.org/10.1038/nmeth.4285", "https://doi.org/10.1093/molbev/mss112", "https://github.com/vltanh/phylogenetics-open-questions/blob/d6dee02967c644554c6e36fe100a6247605ca5a4/answers/packages/le2008-mixture.5-flexible-rates/verify.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "le2008-mixture.6",
