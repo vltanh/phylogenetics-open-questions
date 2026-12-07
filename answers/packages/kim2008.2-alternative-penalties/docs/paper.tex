@@ -1,0 +1,504 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\KL}{KL}
+\DeclareMathOperator{\TV}{TV}
+\newcommand{\E}{\mathbb E}
+\title{Entropy and moment penalties for site-specific phylogenetic likelihoods}
+\author{The-Anh Vu-Le\\Formal Phylogenetics}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Kim and Sanderson proposed replacing their site-variance penalty
+by an entropy term, or using penalties to connect more general
+site-specific models to shared branch profiles and gamma rate
+mixtures. A centered row entropy penalty has exactly the common
+site model as its zero set. A closed-form projection penalty has
+exactly the Olsen proportional branch profiles as its zero set.
+Matching moments of fitted site rates, even the whole limiting
+gamma law, does not give the integrated gamma likelihood. We
+prove the obstruction in the two-leaf Jukes--Cantor model and
+derive an entropy identity distinguishing the two objectives.
+A quadratic moment penalty on marginal mixing weights instead
+gives a strictly concave fixed-rate-grid fit, with a quantitative
+limit at the target gamma-grid law. We give a finite optimization
+certificate and a discretization bound.
+\end{abstract}
+
+\section{The alternatives in the original proposal}
+Kim and Sanderson \cite[pp.~669--670]{KimSanderson} propose an
+entropy-like replacement for their branchwise variance across
+sites. They also propose restricting site-specific branch
+lengths to a shared branch profile with site multipliers,
+referred to as the Olsen model, and imposing a moment
+penalty on these multipliers to approximate gamma rate
+heterogeneity. We treat the three constructions in order.
+The log likelihoods below are averaged over observed sites,
+so multiplying the entire objective by the number of sites
+translates to the corresponding sum convention.
+
+A transition matrix on a fixed branch and site has stochastic
+rows. For a single such row $p$, use $H(p)=-\sum_z p_z\log p_z$,
+with $0\log0=0$. The raw expression on p.~669 is a positive
+multiple of the sum of $p_z\log p_z$ over rows and sites.
+For a deterministic row its value is zero, while for a uniform
+row on $k$ states it is $-\log k$. Subtracting the expression
+as in Eq.~(3) rewards uniformity of transition rows. In particular,
+repeating any one shared row across all sites makes the true
+site variance vanish, but gives different raw entropy penalties
+depending on that row. Reversing the sign still assigns different
+penalties to homogeneous fits.
+
+\section{A centered entropy penalty}
+Fix a branch and a source state and write $p_i$ for its transition
+row at site $i$, with site weights $a_i>0$ summing to one. Write
+$\bar p=\sum_i a_i p_i$. Define
+\begin{equation}\label{eq:js}
+  J(p_1,\ldots,p_n)=H(\bar p)-\sum_i a_i H(p_i).
+\end{equation}
+This is the weighted Jensen--Shannon divergence of the site rows
+\cite{Lin}. Sum it over branches and over source states with
+fixed strictly positive row weights.
+
+\begin{theorem}[Entropy profile and its zero set]\label{thm:entropy}
+The penalty $J$ is nonnegative and vanishes exactly when all site
+rows are the same. For any candidate center row $c$,
+\[
+    \sum_i a_i\KL(p_i\|c)
+       =J(p_1,\ldots,p_n)+\KL(\bar p\|c).
+\]
+Consequently $\bar p$ uniquely minimizes the average divergence
+to a center, and $J$ is its minimum. The identity holds at zero
+coordinates with the extended-real convention.
+\end{theorem}
+\begin{proof}
+If $c$ is positive wherever $\bar p$ is positive, expand both
+divergences and collect the terms in $\log c$. Substituting
+$c=\bar p$ identifies $J$ as $\sum_i a_i\KL(p_i\|\bar p)$.
+Nonnegativity and the equality conditions follow from strict
+nonnegativity of relative entropy. If $c$ misses any positive
+coordinate of $\bar p$, at least one site gives infinite
+divergence to $c$, so both sides are infinite. The centroid
+calculation is also a special case of the Bregman mean
+\cite[Proposition 1]{Banerjee}.
+\end{proof}
+
+Subtracting a positive multiple of this penalty from the
+site-parameter log likelihood is an entropy version of the
+centroid profile. For fixed auxiliary center rows, the likelihood
+and these divergences split by site. The centers range over all
+stochastic rows, even when a site's matrices are constrained to
+arise from a specified continuous-time model. Their means need
+only be valid auxiliary rows. If maximum likelihood values are
+finite and the penalty weight is positive, two sites with
+the same likelihood function and the same site parameter
+space must have identical matrices at a global optimum.
+Indeed, if they had two different maximizing choices at
+the same center, replacing one with the other would leave
+the fixed-center objective unchanged. The changed mean row
+on some branch is different, and reoptimizing the centers
+strictly improves the score by the identity above. This extends
+the exact compression of the quadratic site-variance profile to
+the entropy penalty.
+
+\section{An exact Olsen endpoint}
+Let $B_i$ be site $i$'s vector of nonnegative edge exposures
+on a fixed tree, in continuous-time substitution units, and
+$s_i=\sum_e B_{i,e}$. For site weights $a_i>0$ summing to one,
+define
+\begin{equation}\label{eq:olsen}
+  P(B)=\min_{v\in\Delta_b}\sum_i a_i\|B_i-s_i v\|_2^2 ,
+\end{equation}
+where $\Delta_b$ denotes the probability simplex on the $b$
+branches. The common profile is normalized to have sum one,
+and the total exposure $s_i$ becomes the site's scalar
+multiplier when the penalty vanishes.
+
+\begin{theorem}[Rank-one penalty with fixed site totals]\label{thm:olsen}
+Put $W=\sum_i a_i s_i^2$. If $W>0$, the unique minimizing profile
+in \eqref{eq:olsen} is
+\[
+     v_* = W^{-1}\sum_i a_i s_i B_i
+\]
+and for any $v\in\Delta_b$ its objective exceeds $P(B)$ by
+$W\|v-v_*\|_2^2$. If $W=0$, every row is zero and the penalty is
+zero. The penalty vanishes precisely on matrices of Olsen form
+$B_{i,e}=s_i v_e$ with a common normalized profile $v$.
+\end{theorem}
+\begin{proof}
+The displayed $v_*$ is nonnegative with sum one because
+$\sum_e B_{i,e}=s_i$. Expand the square and complete it
+using $Wv_*=\sum_i a_i s_i B_i$. This proves uniqueness
+and the excess identity. If the penalty is zero, every
+positive-weight squared residual is zero. Conversely a
+common profile yields zero loss. If $W=0$ all site
+totals and hence all rows vanish.
+\end{proof}
+
+The penalty $P$ is the weighted variation of the relative
+site edge profiles multiplied by $W$, with profile weights
+$a_i s_i^2/W$ on sites with $s_i>0$. Formula \eqref{eq:olsen}
+remains well-defined and continuous at the zero-exposure
+matrix. This follows by minimizing a continuous function on
+the compact simplex, or by bounding it above by the value
+at a fixed profile. Add a second penalty
+$V_s=\sum_i a_i(s_i-\sum_j a_j s_j)^2$ to shrink the multipliers
+toward a common rate. The pair $P,V_s$ has zero set exactly
+the common model with identical exposures at every site.
+For fixed $V_s$ weight and infinite $P$ weight, the resulting
+estimator fits the Olsen constraint with that remaining
+site-rate penalty.
+
+\begin{proposition}[Penalty limits]\label{prop:limits}
+Suppose the allowed site parameter space is compact and the
+per-site-mean log likelihood is upper semicontinuous, bounded
+above and finite at a jointly feasible zero-penalty point.
+For continuous nonnegative penalties, as their weights
+all diverge, every accumulation point of global penalized
+maximizers maximizes the log likelihood on their common zero
+set. The optimized objective values converge to the constrained
+maximum. The same assertion holds for one diverging weight
+with a fixed nonnegative weighted penalty already included
+in the upper semicontinuous base objective, provided the
+base objective is finite at some zero of the diverging penalty.
+\end{proposition}
+\begin{proof}
+Compare a penalized maximizer with a maximizer on the zero
+set. The total weighted penalty is bounded by the difference
+between an upper bound on the base score and the constrained
+optimum. Thus every penalty with a diverging weight tends
+to zero. Compactness and continuity put each limit point
+in the zero set. The base objective is always at least the
+constrained optimum and is upper semicontinuous, so its
+limit superior along a convergent subsequence cannot exceed
+that optimum. The same bound applies to the penalized score,
+which is no greater than the base score.
+\end{proof}
+
+This applies to the centered entropy penalty on compact
+matrix spaces and to the Olsen penalty on bounded exposures.
+The inference statement concerns global optima, and the
+compactness or existence hypotheses matter for unbounded
+branch lengths.
+
+\section{Why profiling assigned rates does not integrate them}
+Let $G$ be the mean-one Gamma rate law of shape $\alpha>0$
+and scale $1/\alpha$. Its raw moments are
+\[
+   \E_G R^j = \prod_{k=0}^{j-1}(1+k/\alpha).
+\]
+For example the first two are $1$ and $1+1/\alpha$.
+The sequence $(1,1/\alpha,2/\alpha^2,6/\alpha^3)$ on p.~670
+of \cite{KimSanderson} is the sequence of the first four
+cumulants, obtained by differentiating
+$-\alpha\log(1-t/\alpha)$ at zero. Eq.~(5) uses moment
+differences of the rates assigned to the individual sites.
+Even after correcting the targets, finite moments do not
+identify a continuous mixing law. Observing which rates
+fit each individual site also changes the objective from the
+integrated likelihood \cite{Yang,Rodrigue}.
+
+\begin{proposition}[Finite moments and two-leaf probabilities]\label{prop:finite}
+For every finite $q\ge0$, there is a positive rate density
+different from the mean-one Gamma density with the same
+moments of orders $0,\ldots,q$. It gives different two-leaf
+JC probabilities at some positive total branch exposure.
+\end{proposition}
+\begin{proof}
+Choose $q+2$ disjoint bounded intervals of positive Gamma
+mass in $(0,\infty)$. The $q+1$ linear moment equations for
+a multiplier that is constant on each of these intervals
+have a nonzero kernel vector. Let $h$ be the associated
+bounded function, zero off the intervals. Then $1+\varepsilon h$
+is positive for sufficiently small $|\varepsilon|>0$, and
+multiplying the original density by it preserves the stated
+moments, including total mass. The signed difference is
+a nonzero finite measure of compact support. Its Laplace
+transform cannot vanish for every positive argument, since
+then differentiation at zero would give all zero moments,
+and polynomial approximation on its compact support would
+give the zero measure. For a specified matching leaf pair
+the JC probability at total exposure $t$ is
+$(1+3\E e^{-tR})/16$, so the predicted probabilities differ
+for some $t>0$.
+\end{proof}
+
+\begin{proposition}[Hard and marginal scores at an identical histogram]\label{prop:hard}
+The exact rate histogram, even when feasible for the individual
+assignments, does not equate a profiled site-assignment score
+with the marginal log likelihood. Either ordering can occur
+on two leaves.
+\end{proposition}
+\begin{proof}
+Use two rates with fidelities $1/2$ and $1/4$ on two leaves
+and a target weight $1/2$ each. These are attained by rates
+$2/3$ and $4/3$ at total exposure $3\log(2)/2$. A specified
+matching pair has likelihoods $10/64,7/64$, and a specified
+different pair has likelihoods $2/64,3/64$. For two
+matching observations the best hard assignment with one
+site at each rate has likelihood product $280/16384$,
+while the marginal product is $289/16384$. For one
+matching and one different pair the best hard assignment
+uses the slow rate for the match and the fast rate for the
+difference. Its product is $120/16384$ versus the marginal
+product $85/16384$. These strict comparisons also order
+the respective log likelihoods.
+\end{proof}
+
+The obstruction extends to a genuine Gamma limit. Take any
+positive two-leaf exposure and a sample consisting of the
+same specified matching pattern. If the empirical law of
+assigned rates tends weakly to $G$, the per-site assigned
+log likelihood tends to $\E_G\log ((1+3e^{-tR})/16)$ by
+bounded continuity. The marginal counterpart is
+$\log\E_G ((1+3e^{-tR})/16)$, which is strictly larger by
+Jensen's inequality. Thus even exact convergence to the
+desired mixing law cannot make the site assignment
+criterion an integrated likelihood.
+
+A finite-grid calculation gives the precise distinction.
+Let $\pi_k>0$ be the target masses at the fixed rate
+categories and $p_{xk}>0$ the probabilities of each
+observed pattern $x$ at category $k$. Write $f_x>0$ for
+the pattern frequencies, summing to one. Let
+$q_x^*(k)=\pi_k p_{xk}/\sum_j \pi_j p_{xj}$ be the model's
+posterior rate row at that pattern. For any trial probability
+rows $q_x$,
+\begin{equation}\label{eq:free_energy}
+ \begin{split}
+ \sum_x f_x\log\Bigl(\sum_k\pi_k p_{xk}\Bigr)
+ &- \sum_x f_x\Bigl(\sum_k q_x(k)\log p_{xk}
+                       -\KL(q_x\|\pi)\Bigr)\\
+ &=\sum_x f_x\KL(q_x\|q_x^*).
+ \end{split}
+\end{equation}
+This follows by expanding $\log q_x^*(k)$ and is the
+finite EM variational identity \cite{NealHinton}. Maximizing
+the second term over all trial rows recovers the exact
+marginal score. If these rows must additionally have
+empirical aggregate $\sum_x f_x q_x=\pi$, the loss is the
+minimum of the right-hand divergence over that constrained
+set. It vanishes exactly when the posterior rows already
+aggregate to $\pi$. Under model-generated $X$ this
+aggregation is true in expectation over $X$. It can
+fail for a finite sample. The entropy correction and
+the choice of whether to constrain the posterior aggregate
+therefore both matter.
+
+\section{Moment penalties on marginal mixing weights}
+A way to approach the intended gamma endpoint is to
+penalize the \emph{mixing weights before observing the
+individual sites}, inside the marginal likelihood. For
+distinct fixed rates $r_1,\ldots,r_K$ let $w$ range over
+their simplex and let $\pi$ be a target discrete Gamma
+approximation on the same grid. The unpenalized model
+uses one shared but freely fitted rate distribution.
+This fixed-grid likelihood is the basis of the
+discrete estimate of Susko and colleagues
+\cite[Discrete Estimate, p.~595]{Susko}.
+They impose mean one on their rate weights. With branch
+exposures fixed here we include the first moment in the
+penalty and may also impose that mean exactly if desired.
+
+For moment orders $1,\ldots,q$ let $A_{jk}=r_k^j$ and use
+\begin{equation}\label{eq:obj}
+ \ell(w)=\sum_x f_x\log\sum_k w_k p_{xk},\qquad
+ L_\lambda(w)=\ell(w)-\lambda\|A(w-\pi)\|_2^2.
+\end{equation}
+Weights $\pi$ should be those of the actual gamma-grid
+law of interest. Using the continuous raw moments directly
+as grid targets can be infeasible.
+
+\begin{theorem}[Moment criterion and convergence rate]\label{thm:mix}
+For $K\ge2$, the moment map isolates every target on the
+simplex exactly when $q\ge K-1$. For $q<K-1$ each interior
+target has distinct weight vectors with equal moments.
+Assume $q\ge K-1$ and $p_{xk}>0$ at all observed patterns
+and rates. Then each $L_\lambda$ with $\lambda>0$ has a
+unique maximizer $w_\lambda$. With $H$ the orthogonal
+projection onto the zero-sum subspace and
+$\sigma=\min_{z\in\operatorname{im} H,\|z\|_2=1}\|Az\|_2>0$,
+\begin{equation}\label{eq:rate}
+   \|w_\lambda-\pi\|_2
+       \le \frac{\|H\nabla\ell(\pi)\|_2}{\lambda\sigma^2}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+The constant row and the first $K-1$ power rows form
+a nonsingular Vandermonde matrix. With fewer moments
+there is a nonzero vector in the joint nullspace of
+the moment rows and the constant row. Small moves in
+that direction remain inside the simplex from every
+interior target. Concavity of the log sum and strict
+convexity of the squared moment norm on the simplex
+give strict concavity of the total objective. Its
+maximum exists by compactness and positivity. Put
+$z=w_\lambda-\pi$. Comparing with the feasible $\pi$
+and applying the log-likelihood tangent bound,
+\[
+   \lambda\sigma^2\|z\|_2^2
+       \le \ell(w_\lambda)-\ell(\pi)
+       \le \nabla\ell(\pi)\cdot z
+       \le \|H\nabla\ell(\pi)\|_2\|z\|_2.
+\]
+This gives the displayed bound, including the zero case.
+\end{proof}
+
+The same proof applies on the simplex intersected
+with the mean-one constraint if the target also has
+mean one. For a well-conditioned full moment penalty,
+one can instead use a polynomial basis whose
+evaluations at the nodes are an orthonormal basis
+of the zero-sum subspace. Such evaluations are possible
+by interpolation of degree at most $K-1$. Then the
+penalty is exactly $\|w-\pi\|_2^2$ and $\sigma=1$.
+The resulting regularization path can differ from
+that of raw moments. It has the same target endpoint.
+
+\begin{proposition}[Finite optimization certificate]\label{prop:cert}
+For any feasible $w$ and $g=\nabla L_\lambda(w)$,
+the global maximum of \eqref{eq:obj} lies at most
+$\max_k g_k-g\cdot w$ above $L_\lambda(w)$.
+Choosing a largest-gradient vertex and maximizing along
+the segment to it attains a gap at most any specified
+positive tolerance after finitely many exact iterations.
+\end{proposition}
+\begin{proof}
+By concavity the directional derivative bounds the gain,
+and its maximum over the simplex is attained at a vertex.
+The gradient is Lipschitz on the simplex because the
+finitely many likelihood entries are strictly positive
+and the moment term is quadratic. If the gap exceeds
+$\epsilon>0$, a sufficiently small fixed step depending
+only on the Lipschitz bound and $\epsilon$ improves the
+objective by a uniform positive amount by the quadratic
+remainder bound. Exact line search improves at least that
+much. A bounded objective precludes infinitely many such
+iterations. This is the conditional-gradient certificate
+\cite[Section 2]{Jaggi}.
+\end{proof}
+
+The conditional-gradient step is one-dimensional and the
+derivative is nonincreasing. Bisection or an endpoint
+comparison therefore suffices. The prototype also tries
+a transfer from the worst-gradient occupied category to
+the best-gradient category and keeps the better step.
+It reports the same certificate evaluated in floating
+point. The optimization guarantee assumes fixed tree,
+branch exposures and rate nodes, and concerns the
+mixture weights.
+
+\begin{proposition}[Approximating the continuous Gamma law]\label{prop:discrete}
+For a JC tree let $t_e\ge0$ be the branch exposure so that
+the JC fidelity at rate $r$ is $e^{-t_e r}$. Take
+bounded rate bins of diameter at most $h$ up to $R_0>0$
+and one tail bin beyond $R_0$. Let $\pi$ consist of their
+Gamma masses and take each bin's conditional mean as
+its representative rate. The discretization preserves
+mean one, and the site laws obey
+\[
+   \TV(P_G,P_\pi)
+           \le h\sum_e t_e+\Pr_G(R>R_0).
+\]
+In particular the tail term is at most $1/R_0$.
+If $P_{w_\lambda}$ is the regularized fitted law, an
+additional error at most $\frac12\|w_\lambda-\pi\|_1$
+suffices to bound $\TV(P_G,P_{w_\lambda})$.
+\end{proposition}
+\begin{proof}
+Couple a rate and its representative using its bin.
+Conditional on both, generate a uniform root state.
+On each edge use the same independent uniform threshold
+for keeping or refreshing the state, and use the
+same uniform state for refreshment. The no-refresh
+probabilities are the respective fidelities. The
+chance of different decisions on an edge is at most
+$t_e$ times the rate gap. If all decisions agree, all
+tip states agree. A union bound on the bounded bins
+and the trivial bound of one on the tail prove the
+TV statement. Conditional means preserve the overall
+mean by averaging over the bins, and the tail probability
+bound is Markov's inequality. The difference between
+two mixtures with the same fixed component laws has
+TV at most half the $\ell_1$ distance between their
+weights. The final claim follows by the triangle inequality.
+\end{proof}
+
+Using conditional bin means follows the discrete-gamma
+integration approach of Yang \cite{Yang}, with arbitrary
+bounded-width bins and one tail bin in this bound.
+It makes explicit which limit gives the continuous
+Gamma prediction and how the regularization error
+is distinct from the binning error.
+
+\section{Scope and checks}
+The unpenalized proportional-profile model and the rate-grid
+marginal likelihood are established constructions
+\cite{Olsen,Yang,Susko}. Site-rate estimates can also be
+used to approximate computation under an evolutionary model,
+as in RAxML's rate-category method \cite{Stamatakis}.
+The results here address the penalty paths proposed in
+\cite{KimSanderson}. They give entropy and proportionality
+penalties with exact zero sets, identify the obstruction to
+the hard moment route, and supply an alternative marginal
+moment route with a fixed-tree convergence certificate.
+The source's goal of robust performance across broad
+evolutionary settings would require a separate study.
+The supplied checks use synthetic rows, exact rational
+rate-profile identities, a two-leaf likelihood comparison,
+and a small positive-rate simplex with checked dual gaps.
+
+\begin{thebibliography}{10}
+\raggedright
+\bibitem{KimSanderson}
+J. Kim and M. J. Sanderson. Penalized likelihood phylogenetic inference:
+Bridging the parsimony-likelihood gap. \emph{Systematic Biology} 57 (2008),
+665--674. \href{https://doi.org/10.1080/10635150802422274}{DOI}.
+\bibitem{Lin}
+J. Lin. Divergence measures based on the Shannon entropy.
+\emph{IEEE Transactions on Information Theory} 37 (1991), 145--151.
+\href{https://doi.org/10.1109/18.61115}{DOI}.
+\bibitem{Banerjee}
+A. Banerjee, S. Merugu, I. S. Dhillon and J. Ghosh.
+Clustering with Bregman divergences. \emph{Journal of Machine Learning
+Research} 6 (2005), 1705--1749.
+\href{https://www.jmlr.org/papers/v6/banerjee05b.html}{Article}.
+\bibitem{Yang}
+Z. Yang. Maximum likelihood phylogenetic estimation from DNA sequences
+with variable rates over sites: Approximate methods.
+\emph{Journal of Molecular Evolution} 39 (1994), 306--314.
+\href{https://doi.org/10.1007/BF00160154}{DOI}.
+\bibitem{Rodrigue}
+N. Rodrigue. On the statistical interpretation of site-specific variables
+in phylogeny-based substitution models.
+\emph{Genetics} 193 (2013), 557--564.
+\href{https://doi.org/10.1534/genetics.112.145722}{Article}.
+\bibitem{NealHinton}
+R. M. Neal and G. E. Hinton. A view of the EM algorithm that justifies
+incremental, sparse, and other variants.
+In \emph{Learning in Graphical Models} (1998), pp.~355--368.
+\href{https://doi.org/10.1007/978-94-011-5014-9_12}{DOI}.
+\bibitem{Susko}
+E. Susko, C. Field, C. Blouin and A. J. Roger. Estimation of rates-across-sites distributions
+in phylogenetic substitution models. \emph{Systematic Biology} 52 (2003),
+594--603. \href{https://doi.org/10.1080/10635150390235395}{Article}.
+\bibitem{Jaggi}
+M. Jaggi. Revisiting Frank--Wolfe: Projection-free sparse convex optimization.
+\emph{Proceedings of Machine Learning Research} 28 (2013), 427--435.
+\href{https://proceedings.mlr.press/v28/jaggi13.html}{Article}.
+\bibitem{Olsen}
+G. J. Olsen, H. Matsuda, R. Hagstrom and R. Overbeek. fastDNAml:
+A tool for construction of phylogenetic trees of DNA sequences
+using maximum likelihood. \emph{Computational Applications in the Biosciences}
+10 (1994), 41--48. \href{https://doi.org/10.1093/bioinformatics/10.1.41}{DOI}.
+\bibitem{Stamatakis}
+A. Stamatakis. Phylogenetic models of rate heterogeneity:
+A high performance computing perspective. \emph{IPDPS} (2006).
+\href{https://doi.org/10.1109/IPDPS.2006.1639535}{DOI}.
+\end{thebibliography}
+\end{document}
