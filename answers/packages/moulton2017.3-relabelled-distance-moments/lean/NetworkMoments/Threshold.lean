@@ -1,4 +1,8 @@
-import NetworkMoments.Defs
+module
+
+public import NetworkMoments.Defs
+
+@[expose] public section
 
 namespace NetworkMoments
 
@@ -33,16 +37,16 @@ theorem card_features (c : Finset α → ℕ) :
   simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one] at h
   exact_mod_cast h
 
+omit [Fintype α] in
 theorem matching_iff_partner (e : Equiv.Perm α) (x y : Feature α) :
     matching e x y ↔ y = (x.1.map e.symm.toEmbedding, x.2) := by
   constructor
   · rintro ⟨hk, hA⟩
     apply Prod.ext
-    · have h := congrArg (fun A : Finset α => A.map e.symm.toEmbedding) hA
-      simpa using h.symm
+    · exact e.finsetCongr.eq_symm_apply.mpr hA.symm
     · exact hk.symm
   · rintro rfl
-    simp [matching]
+    exact ⟨rfl, (e.finsetCongr.apply_symm_apply x.1).symm⟩
 
 theorem overlap_features (c d : Finset α → ℕ) (e : Equiv.Perm α) :
     overlap (featureFamily c) (featureFamily d) e =
@@ -60,7 +64,7 @@ theorem overlap_features (c d : Finset α → ℕ) (e : Equiv.Perm α) :
       Finset.range (min (c A) (d (A.map e.symm.toEmbedding))) := by
     ext k
     simp [lt_min_iff]
-  rw [hf, Finset.card_range]
+  rw [hf, Finset.card_range, Nat.cast_min]
 
 theorem abs_sub_nat (a b : ℕ) :
     |(a : ℚ) - b| = a + b - 2 * (min a b : ℕ) := by
@@ -82,7 +86,7 @@ theorem distance_is_multiset_RF (c d : Finset α → ℕ) (e : Equiv.Perm α) :
   simp_rw [abs_sub_nat]
   rw [distance, card_features, card_features, overlap_features]
   simp only [Nat.cast_sum, Finset.sum_sub_distrib, Finset.sum_add_distrib,
-    Finset.mul_sum, hs]
+    Finset.mul_sum, hs, Nat.cast_min]
 
 end
 end NetworkMoments
