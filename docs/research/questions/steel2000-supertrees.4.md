@@ -1,0 +1,5 @@
+# Minimally resolved unrooted parent trees
+
+Option (3) asks for all competing parent trees of a compatible collection and proposes describing its contraction-minimal parents. The original example has exactly two parents. Böcker describes an exponential family by independent binary amalgamation choices, and Gentrius enumerates compatible binary stands. [Original, pp. 364–367](https://doi.org/10.1093/sysbio/49.2.363) · [Published scope](../../../answers/packages/steel2000-supertrees.4-published-parent-families/README.md)
+
+A draft describes the general contraction-minimal parents by small labelled internal trees and layered states recording leaf attachments. It gives exact counts, unranking, enumeration and uniform sampling with preprocessing exponential in the number of distinct partial input splits. Lean verifies the private-split criterion, the exact single-split count, sound admissible-frame decoding and the state-trace recurrence. [Draft, solver and exact checks](../../../answers/packages/steel2000-supertrees.4-minimal-parents/README.md) · [Lean scope](../../../answers/packages/steel2000-supertrees.4-minimal-parents/CLAIM_MAP.md)
