@@ -18192,7 +18192,125 @@
    "text": "Exploit the loss models of Section 5 in algorithms that reconstruct a species tree from a set of gene trees by loss parsimony.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 8 (Discussion), p. 1003"
+   "state": "claimed",
+   "at": "Section 8 (Discussion), p. 1003",
+   "answer": "A draft on GitHub decomposes the exact combined-loss score by species child partition and gives a dynamic program to find and count minimum-loss species trees. A hard star is optimal for complete gene families, including repeated species. Incomplete families can favor a resolved tree.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Reconstructs a minimum-loss species tree under the exact Section 5.2 combined-loss criterion for arbitrary hard polytomies, repeated species and incomplete gene families. The subset search is exponential in species count. The hard star is optimal for complete families under the unit combined-loss convention.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Reconciliation with Non-Binary Species Trees",
+       "url": "https://doi.org/10.1089/cmb.2008.0092",
+       "authors": "Vernot et al.",
+       "year": "2008",
+       "shows": "Defines required duplications, skipped and combined losses, exact optimization on a fixed species tree, and asks for species-tree reconstruction using that rule."
+      },
+      {
+       "title": "EXACT SOLUTIONS FOR SPECIES TREE INFERENCE FROM DISCORDANT GENE TREES",
+       "url": "https://doi.org/10.1142/s0219720013420055",
+       "authors": "Chang, Górecki, Eulenstein",
+       "year": "2013",
+       "shows": "Gives local contributions and exact subset search for binary species trees under conventional LCA-based gene-tree parsimony."
+      },
+      {
+       "title": "Gene tree parsimony for incomplete gene trees: addressing true biological loss",
+       "url": "https://doi.org/10.1186/s13015-017-0120-1",
+       "authors": "Bayzid, Warnow",
+       "year": "2018",
+       "shows": "Optimizes incomplete-family parsimony with binary species subtree-bipartitions, including a true-loss convention."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/vernot2008.6-loss-species-dp",
+     "lean": [
+      {
+       "name": "LossSpecies",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/vernot2008.6-loss-species-dp/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Lean verifies the exact rooted graph source decomposition and LCA criterion, literal PCC attainment, the partition minima and tie algebra, conversion of flattened capacities, and conditional addition over complete families. The full topology enumeration and backtracking, graph-to-capacity expansion and contraction of single-species star exits are manuscript and executable scope.",
+          "evidence": ["answers/packages/vernot2008.6-loss-species-dp/docs/FORMALIZATION.md", "answers/packages/vernot2008.6-loss-species-dp/lean/LossSpecies/Decomposition.lean", "answers/packages/vernot2008.6-loss-species-dp/lean/LossSpecies/CapacityProof.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The extracted checksummed archive passed the executable oracles, package alignment check, pinned Lake build, axiom audit and Comparator under Lean, NanoDa and verified Con-Ron. The Solution uses only propext, Classical.choice and Quot.sound.",
+          "evidence": ["answers/packages/vernot2008.6-loss-species-dp/lean/lean-toolchain", "answers/packages/vernot2008.6-loss-species-dp/lean/scripts/Audit.lean", "answers/packages/vernot2008.6-loss-species-dp/lean/palomar/LossSpecies/comparator.json", "answers/packages/vernot2008.6-loss-species-dp/submission/SHA256SUMS"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Unique predecessor paths make ancestors of a shared labelled species comparable. Child-index cardinality turns a single occupied part into a strict lower LCA. Summing the resulting skip and endpoint identities yields the full score. Capacity intersection preserves all observed supports, compresses or preserves each removal group, and turns needless duplications into legal splits. The Bellman steps use attained child minima and the product of their minimizing witnesses.",
+          "evidence": ["answers/packages/vernot2008.6-loss-species-dp/docs/paper.pdf", "answers/packages/vernot2008.6-loss-species-dp/lean/LossSpecies/TreeFacts.lean", "answers/packages/vernot2008.6-loss-species-dp/lean/LossSpecies/Decomposition.lean", "answers/packages/vernot2008.6-loss-species-dp/lean/LossSpecies/CapacityProof.lean", "answers/packages/vernot2008.6-loss-species-dp/lean/LossSpecies/Main.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Nonempty descendant supports identify the mapped LCA by their occupied child parts. Along a gene edge the strict skipped species nodes are exactly those whose sole occupied branch receives the child support while the parent support extends outside. Independent subtrees give the partition optimum and tie product. Flattening expands existing removals, and restriction converts disjoint-support duplications into splits without cost increase. A multi-species family rooted below the species root can add one group at the star origin. Published Fig. 7, direct subset histories, retained-capacity histories, and exhaustive candidate trees independently agree with the corresponding executable calculations.",
+        "evidence": ["https://doi.org/10.1089/cmb.2008.0092", "answers/packages/vernot2008.6-loss-species-dp/docs/paper.pdf", "answers/packages/vernot2008.6-loss-species-dp/checks/verify.py", "answers/packages/vernot2008.6-loss-species-dp/checks/independent.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Vernot and colleagues ask for species-tree inference under their Section 5 loss model. The exact scoring follows strict intermediate losses and binary required-duplication endpoint losses from the semantic definitions in Section 5.1, and every PCC with the root complement from Definition 5.2 and Algorithm 3. The first-pass prose transposes the test names. Conventional binary-tree subset parsimony supplies separate related work, and the fixed-tree PCC compression supplies the local scorer.",
+        "evidence": ["https://doi.org/10.1089/cmb.2008.0092", "https://www.cs.cmu.edu/~durand/papers/vernotStolzerGD.pdf", "https://doi.org/10.1142/S0219720013420055", "https://doi.org/10.1186/s13015-017-0120-1", "https://github.com/vltanh/phylogenetics-open-questions/pull/40", "https://github.com/vltanh/phylogenetics-open-questions/pull/1724/commits/63a0c5f56b7bdeb52fb13c82d57808705d6b1faa", "answers/packages/vernot2008.6-loss-species-dp/SOURCE_AUDIT.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-species-tree/akerborg2009": [
