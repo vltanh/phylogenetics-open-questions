@@ -6181,7 +6181,132 @@
    "text": "Update the LvD structures after a change in the underlying phylogeny, and in particular decide whether the cached partial likelihood values can practically be updated after such a change.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 5 (Discussion), p. 19"
+   "state": "partial",
+   "at": "Section 5 (Discussion), p. 19",
+   "answer": "A draft on GitHub gives exact logarithmic topology and factor updates using conditional likelihood caches. Prior adaptive exact inference gives logarithmic updates via a width-one specialization. Comparative timings on phylogenetic alignments remain open.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "Maintains exact boundary likelihood tables through supplied topology and factor edits with a worst-case arithmetic bound and a rooted prototype. The synthetic checks measure correctness and structural work. Comparative running time on phylogenetic alignments remains open.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "LvD: A New Algorithm for Computing the Likelihood of a Phylogeny",
+       "url": "https://arxiv.org/abs/2601.19064",
+       "authors": "Bryant, Scornavacca, Swofford",
+       "year": "2026",
+       "shows": "Defines the conditional likelihood tables and fixed-tree updates, and asks whether the decomposition and cache can be updated practically after topology edits."
+      },
+      {
+       "title": "Maintaining Information in Fully Dynamic Trees with Top Trees",
+       "url": "https://doi.org/10.1145/1103963.1103966",
+       "authors": "Stephen Alstrup, Jacob Holm, Kristian de Lichtenberg, Mikkel Thorup",
+       "year": "2005",
+       "shows": "Maintains a bounded-boundary decomposition with logarithmically many cluster updates per forest edit."
+      },
+      {
+       "title": "Adaptive Exact Inference in Graphical Models",
+       "url": "https://jmlr.org/papers/v12/sumer11a.html",
+       "authors": "Özgür Sümer, Umut A. Acar, Alexander T. Ihler, Ramgopal R. Mettu",
+       "year": "2011",
+       "shows": "Maintains exact conditional sums after changes to factors or the supplied elimination tree. A width-one specialization gives cubic alphabet dependence for supplied phylogenetic edits."
+      },
+      {
+       "title": "Self-Adjusting Binary Search Trees",
+       "url": "https://doi.org/10.1145/3828.3835",
+       "authors": "Daniel D. Sleator, Robert E. Tarjan",
+       "year": "1985",
+       "shows": "Proves amortized logarithmic costs for rooted splay-based link-cut operations."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/lvd.7-dynamic-likelihood",
+     "lean": [
+      {
+       "name": "DynamicLikelihood",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/lvd.7-dynamic-likelihood/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The statements cover unary-factor ownership, exact sums with retained and eliminated boundary states, the number of join assignments, and the conditional preferred-path recurrence. The join-work theorem takes a bound on the number of affected joins as a hypothesis. Data structure implementation, edit complexity and wall-clock performance are outside the Lean statements.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/6308c35be3ace4b3108fb4ba327058cf84c8333e/answers/packages/lvd.7-dynamic-likelihood/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/6308c35be3ace4b3108fb4ba327058cf84c8333e/answers/packages/lvd.7-dynamic-likelihood/docs/REPORT.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/6308c35be3ace4b3108fb4ba327058cf84c8333e/answers/packages/lvd.7-dynamic-likelihood/lean/DynamicLikelihood/Verified.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The pinned Lean project built with warnings treated as errors. The axiom audit allows propext, Classical.choice and Quot.sound.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/6308c35be3ace4b3108fb4ba327058cf84c8333e/answers/packages/lvd.7-dynamic-likelihood/lean/DynamicLikelihood/Verified.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/6308c35be3ace4b3108fb4ba327058cf84c8333e/answers/packages/lvd.7-dynamic-likelihood/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/6308c35be3ace4b3108fb4ba327058cf84c8333e/answers/packages/lvd.7-dynamic-likelihood/lean/lake-manifest.json"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Finite distributivity factors the two children at fixed boundary states. Matrix multiplication preserves preferred-path order, identity aggregates the root prior, and recasting an outgoing suffix as a virtual message preserves the same conditional vector by multiplication. The cardinality and bounded finite sum prove the stated arithmetic subclaims.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/6308c35be3ace4b3108fb4ba327058cf84c8333e/answers/packages/lvd.7-dynamic-likelihood/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/6308c35be3ace4b3108fb4ba327058cf84c8333e/answers/packages/lvd.7-dynamic-likelihood/docs/REPORT.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/6308c35be3ace4b3108fb4ba327058cf84c8333e/answers/packages/lvd.7-dynamic-likelihood/lean/DynamicLikelihood/Verified.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Pendant-factor ownership preserves each original unary contribution. A legal top-tree join enumerates at most three state coordinates and sums the states eliminated from its parent boundary. The top-tree update theorem bounds the structural work. In the rooted cache, decorated path products reproduce pruning, and a splice moves the outgoing and incoming contributions between the path and virtual-child vectors. The bounded-degree path work costs cubic arithmetic per splay primitive. The published factor-elimination construction has width one on the subdivided factor forest and handles corresponding constant-sized supplied changes. The frozen rational, exhaustive and independent pruning checks and rollback example passed.",
+        "evidence": ["https://www.cs.uoi.gr/~loukas/courses/grad/Data_Structures_and_Algorithms/papers/p243-alstrup.pdf#page=5", "https://www.cs.cmu.edu/~sleator/papers/self-adjusting.pdf#page=26", "https://proceedings.neurips.cc/paper_files/paper/2007/file/8757150decbd89b0f5442ca3db4d0e0e-Paper.pdf#page=7", "https://jmlr.org/papers/volume12/sumer11a/sumer11a.pdf#page=24", "https://github.com/vltanh/phylogenetics-open-questions/blob/6308c35be3ace4b3108fb4ba327058cf84c8333e/answers/packages/lvd.7-dynamic-likelihood/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/6308c35be3ace4b3108fb4ba327058cf84c8333e/answers/packages/lvd.7-dynamic-likelihood/docs/REPORT.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/4b979f353cee124c2398aedd987cffe9bffb80c7/answers/packages/lvd.7-dynamic-likelihood/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/4b979f353cee124c2398aedd987cffe9bffb80c7/answers/packages/lvd.7-dynamic-likelihood/examples/nni.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "LvD Section 5 asks whether its decomposition and cached conditional likelihoods can be updated practically after topology changes. The draft supplies a worst-case top-tree update bound and an amortized rooted splay prototype. The evidence establishes exactness and structural work for supplied edits. Comparative timing on alignment workloads remains open. Earlier adaptive inference gives the same cubic worst-case asymptotic result through a width-one specialization.",
+        "evidence": ["https://arxiv.org/pdf/2601.19064v1#page=19", "https://arxiv.org/pdf/2601.19064v1#page=6", "https://jmlr.org/papers/volume12/sumer11a/sumer11a.pdf#page=24", "https://github.com/vltanh/phylogenetics-open-questions/blob/6308c35be3ace4b3108fb4ba327058cf84c8333e/answers/packages/lvd.7-dynamic-likelihood/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/6308c35be3ace4b3108fb4ba327058cf84c8333e/answers/packages/lvd.7-dynamic-likelihood/docs/REPORT.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "lvd.8",
