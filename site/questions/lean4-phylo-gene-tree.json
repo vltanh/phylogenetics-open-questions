@@ -29888,14 +29888,118 @@
    "text": "Extend the gene- and species-rate model from distance-based reconstruction to character-based reconstruction, using it as a prior on gene-tree branch lengths in place of the uniform prior of maximum likelihood and Bayesian methods.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Results, p. 1936; Discussion, p. 1939"
+   "state": "solved",
+   "at": "Results, p. 1936; Discussion, p. 1939",
+   "answer": "SPIMAP is the published character-based extension. Its sequence likelihood is combined with a learned gene- and species-rate branch-length prior on a supplied dated species tree.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The same authors extend SPIDIR’s rate decomposition to sequence characters in SPIMAP. The Felsenstein sequence likelihood in Eq. (5), pp. 277–278, uses the branch-length prior constructed from the shared gene rate and species-specific gamma rates in Eqs. (14)–(19), pp. 280–281. The empirical Bayes method supplies a dated species tree and learns rate prior parameters from known orthologs before gene-tree MAP reconstruction.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A Bayesian Approach for Fast and Accurate Gene Tree Reconstruction",
+       "url": "https://doi.org/10.1093/molbev/msq189",
+       "authors": "Rasmussen, Kellis",
+       "year": "2011",
+       "shows": "An alignment, a supplied species tree and duplication–loss parameters determine the posterior score used to search gene-tree topologies, branch lengths and reconciliations. The model fits duplication and loss rates from counts across gene families."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Equation (18) scales each segment’s species-specific Gamma draw by its duration and the family-wide rate. The prior integrates over the shared rate and unknown duplication times, and Eq. (19) sums segments when a gene edge crosses species branches. The published implementation approximates the rate integral by a discrete sum and the time integral by Monte Carlo.",
+        "evidence": ["https://doi.org/10.1101/gr.7105007", "https://doi.org/10.1093/molbev/msq189", "https://compbio.mit.edu/spimap/index.shtml"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Rasmussen and Kellis ask to use their distance-based substitution model as a branch-length prior in a character-based analysis. SPIMAP Eq. (5) multiplies a character likelihood by branch-length and reconciliation priors on a dated species tree. The first factor uses Felsenstein pruning.",
+        "evidence": ["https://doi.org/10.1101/gr.7105007", "https://doi.org/10.1093/molbev/msq189", "https://compbio.mit.edu/spimap/index.shtml"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "rasmussen2007.2",
    "text": "Model lineage-specific variation in the gene rate, which larger evolutionary distances and more diverse species groups than flies and fungi may require.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 1939"
+   "state": "solved",
+   "at": "Discussion, p. 1939",
+   "answer": "Shapiro and Alm (2008, equation 1) explicitly multiply the gene-family and shared lineage rates by a gene-by-lineage residual and estimate it on terminal branches. Smith and Eyre-Walker (2003) used the interaction in a mammalian variance decomposition. Carruthers, Sanderson and Scotland (2020, Figure 1(c–d)) model the residual as a distinct lognormal multiplier for each gene and branch.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The source asks for lineage-specific variation in the gene rate. The effective gene factor $\\rho_g\\nu_{gb}$ can vary by lineage within a gene family while the lineage background is shared across genes. The direct follow-up estimates these factors on topology-compatible orthologs and terminal branches, with time and lineage background estimated as a product. Incorporating this residual into a reconciliation search over unconstrained gene topologies is a separate task.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Comparing Patterns of Natural Selection across Species Using Selective Signatures",
+       "url": "https://doi.org/10.1371/journal.pgen.0040023",
+       "authors": "B. Jesse Shapiro, Eric J. Alm",
+       "year": "2008",
+       "shows": "Equation (1) has distance $d_{gb}=\\rho_g\\,\\beta_b\\,\\nu_{gb}\\,t_b$. A residual $\\nu_{gb}$ can vary among branches of the same gene family after accounting for overall gene rate $\\rho_g$ and the shared lineage background $\\beta_b$. The paper cites Rasmussen and Kellis (2007) as reference 25. It fits individual branch lengths on the common topology restricted to available species, normalizes each gene tree's total length, divides by the corresponding species-tree branch length to remove the combined background $\\beta_b t_b$, and median-centers within each genome. The measured residuals concern terminal branches."
+      },
+      {
+       "title": "Partitioning the Variation in Mammalian Substitution Rates",
+       "url": "https://doi.org/10.1093/oxfordjournals.molbev.a004231",
+       "authors": "Nick G. C. Smith, Adam Eyre-Walker",
+       "year": "2003",
+       "shows": "The multiplicative model $R_{ij}=R G_i L_j O_{ij}$ assigns an explicit gene-by-lineage interaction $O_{ij}$. The authors use replicated log-rate estimates in a two-way ANOVA on orthologous genes in approximate star phylogenies or independently diverged taxon pairs."
+      },
+      {
+       "title": "The Implications of Lineage-Specific Rates for Divergence Time Estimation",
+       "url": "https://doi.org/10.1093/sysbio/syz080",
+       "authors": "Tom Carruthers, Michael J. Sanderson, Robert W. Scotland",
+       "year": "2020",
+       "shows": "The simulations distinguish a locus-wide multiplier, a lineage multiplier shared across all loci, and a lognormal residual multiplier drawn separately at each locus and lineage. The design includes a scenario with residual and shared lineage variation together."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Shapiro and Alm match the total gene length to its covered species subtree, divide each branch length by its genomic-background counterpart, and median-normalize residuals across genes within a lineage. Elapsed time and lineage-wide background enter as one product. The residual can vary by branch even when the global family multiplier is held fixed. Carruthers and colleagues distinguish residual draws from the lineage effect shared across loci.",
+        "evidence": ["https://doi.org/10.1101/gr.7105007", "https://journals.plos.org/plosgenetics/article?id=10.1371/journal.pgen.0040023", "https://doi.org/10.1371/annotation/fced1166-1825-485c-88b9-d6ec950326c8", "https://doi.org/10.1093/oxfordjournals.molbev.a004231", "https://pmc.ncbi.nlm.nih.gov/articles/PMC7302051/"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "SPIDIR’s discussion asks about lineage variation in the gene-family effect. Shapiro and Alm Eq. (1) has both a gene-wide effect and a gene–lineage residual. Their observations concern rates on terminal branches of a common topology. The related papers provide independent interaction analyses and simulation models.",
+        "evidence": ["https://doi.org/10.1101/gr.7105007", "https://journals.plos.org/plosgenetics/article?id=10.1371/journal.pgen.0040023", "https://doi.org/10.1371/annotation/fced1166-1825-485c-88b9-d6ec950326c8", "https://doi.org/10.1093/oxfordjournals.molbev.a004231", "https://pmc.ncbi.nlm.nih.gov/articles/PMC7302051/"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "rasmussen2007.3",
@@ -29909,7 +30013,66 @@
    "text": "Jointly model deep coalescence (incomplete lineage sorting) and gene duplication and loss, uniting species-tree inference from gene trees and gene-tree reconstruction.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 1939"
+   "state": "solved",
+   "at": "Discussion, p. 1939",
+   "answer": "Rasmussen and Kellis (2012) introduced DLCoal. Markin and Eulenstein (2021, Theorems 4.1 and 5.1) establish unrooted species-topology inference from independent DLCoal gene-family trees. Zhang and Wu (2017, Sections 2.1–2.3) extend the shared model to alignment-based gene-topology inference and reconciliation given a dated species tree.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The original asks for joint modeling of duplication, loss and deep coalescence for both inference directions. A shared DLCoal generative model supports unrooted species-topology inference from true independent gene-family trees and gene-topology reconstruction from alignments conditional on a dated species tree. A single fit jointly estimating an unknown species tree and all gene histories from alignments, and guarantees under erroneous input gene trees, are outside these results.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Unified Modeling of Gene Duplication, Loss, and Coalescence Using a Locus Tree",
+       "url": "https://doi.org/10.1101/gr.123901.111",
+       "authors": "Rasmussen, Kellis",
+       "year": "2012",
+       "shows": "The locus tree records the birth–death process of locus duplication and loss. The gene genealogy evolves by a coalescent within the locus tree. Lineages from a daughter locus must coalesce to one by the duplication that created it, while incomplete sorting can cause discordance elsewhere."
+      },
+      {
+       "title": "Quartet-Based Inference Is Statistically Consistent Under the Unified Duplication-Loss-Coalescence Model",
+       "url": "https://doi.org/10.1093/bioinformatics/btab414",
+       "authors": "Markin, Eulenstein",
+       "year": "2021",
+       "shows": "For independent true gene-family trees generated under the planted binary DLCoal model with positive edge lengths and fixed duplication and loss rates in section 2, ASTRAL-one and ASTRAL-multi are consistent for unrooted species topology. ASTRAL-one selects one copy uniformly from each represented species in each family. ASTRAL-multi uses all gene quartets with distinct species labels. Their quartet theorems establish the matching quartet's strict probability or expected count advantage under the corresponding sampling scheme."
+      },
+      {
+       "title": "Coestimation of Gene Trees and Reconciliations Under a Duplication-Loss-Coalescence Model",
+       "url": "https://doi.org/10.1007/978-3-319-59575-7_18",
+       "authors": "Zhang, Wu",
+       "year": "2017",
+       "shows": "DLC-Coestimation retains the DLCoal duplication–loss and bounded-coalescent factors and adds the alignment likelihood conditional on the dated gene tree. It searches alternative gene topologies and reconciliations for a fixed rooted dated species tree with supplied population and rate parameters. Its reported estimate uses numerical time integration and heuristic search for the joint posterior mode."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Theorems 4.1 and 5.1 give convergence in probability and almost sure convergence, respectively, for ASTRAL-one and ASTRAL-multi on independent gene trees from DLCoal. Daughter-edge complete coalescence bounds the genealogy within the locus tree. Holding sequence length and leaf set fixed, the substitution probabilities in Eq. (2) sum to one at each dated gene tree, so their sum removes the alignment term from the joint law.",
+        "evidence": ["https://doi.org/10.1101/gr.7105007", "https://pmc.ncbi.nlm.nih.gov/articles/PMC3561873/", "https://doi.org/10.1093/bioinformatics/btab414", "https://doi.org/10.1007/978-3-319-59575-7_18"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The original discussion asks for a shared model of coalescence, duplication and loss in gene-tree and species-tree inference. The three-tree DLCoal model supplies that law. Markin and Eulenstein address species topology given gene families, and Zhang and Wu address gene topology given a dated species tree and a sequence alignment.",
+        "evidence": ["https://doi.org/10.1101/gr.7105007", "https://pmc.ncbi.nlm.nih.gov/articles/PMC3561873/", "https://doi.org/10.1093/bioinformatics/btab414", "https://doi.org/10.1007/978-3-319-59575-7_18"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "rasmussen2007.5",
@@ -32737,7 +32900,74 @@
    "text": "Extend the approach to more than four taxa, for example with transformer-based architectures that are not constrained by fixed input sizes and might infer larger phylogenies directly.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 9"
+   "state": "solved",
+   "at": "Discussion, p. 9",
+   "answer": "NeuralNJ directly decodes larger DNA tree topologies from whole alignments, and Phyloformer 2 directly decodes larger weighted trees through learned merges. Both demonstrate variable taxon counts. Direct inference after training on IQ-NET's empirical EvoNAPS data remains to be tested.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Answers the architectural question with published variable-taxon methods that directly decode whole alignments. NeuralNJ supplies DNA topology evidence and Phyloformer 2 supplies joint topology and branch-length evidence for protein alignments. Direct larger-tree inference under IQ-NET's empirical DNA training scheme remains outside these demonstrations.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "IQ-NET: fast and accurate quartet phylogenetic inference using deep learning trained on empirical DNA alignments",
+       "url": "https://doi.org/10.1016/j.ympev.2026.108744",
+       "authors": "Yang et al.",
+       "year": "2027",
+       "shows": "Proposes variable-input architectures for direct inference beyond quartets, after a separate proposal for quartet-based assembly."
+      },
+      {
+       "title": "Accurate and Efficient Phylogenetic Inference through End-To-End Deep Learning",
+       "url": "https://doi.org/10.1093/molbev/msaf260",
+       "authors": "Xinru Zhang, Shizhe Ding, Chungong Yu, Jianquan Zhao and Dongbo Bu",
+       "year": "2025",
+       "shows": "An MSA Transformer and learned greedy subtree joins yield an entire DNA topology. The model trained on 50-taxon simulations is evaluated on 20-, 50-, and 100-taxon simulated inputs."
+      },
+      {
+       "title": "Likelihood-free inference of phylogenetic tree posterior distributions",
+       "url": "https://arxiv.org/abs/2510.12976v4",
+       "authors": "Luc Blassel, Noémie Sauvage, Pierre Barrat-Charlaix, Bastien Boussau, Nicolas Lartillot and Laurent Jacob",
+       "year": "2026",
+       "shows": "Learned recursive pair selection and continuous branch-length sampling yield a weighted unrooted binary tree from a full alignment. Greedy point inference is demonstrated on simulated protein alignments from 10 to 200 taxa."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/iq-net.1-direct-larger-trees-literature",
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "NeuralNJ uses the encoder and learned pair selection on the full alignment, with the simple greedy variant choosing without a likelihood search. Phyloformer 2 factors a weighted tree distribution over conditioned pair merges and continuous edge lengths. Section 4.1 reports fine-tuning at 10–170 taxa and testing at 10–200 under its simulated protein setup.",
+        "evidence": ["https://doi.org/10.1016/j.ympev.2026.108744", "https://pmc.ncbi.nlm.nih.gov/articles/PMC12622301/", "https://arxiv.org/html/2510.12976v4", "https://neurips.cc/virtual/2026/poster/153620"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The IQ-NET Discussion distinguishes constructing a large tree from predicted quartets and using a variable-input architecture for direct inference. NeuralNJ decodes larger DNA alignments into topologies. Phyloformer 2 decodes simulated larger protein alignments into weighted trees. Neither benchmark is a direct test of the IQ-NET training scheme.",
+        "evidence": ["https://doi.org/10.1016/j.ympev.2026.108744", "https://pmc.ncbi.nlm.nih.gov/articles/PMC12622301/", "https://arxiv.org/html/2510.12976v4", "https://neurips.cc/virtual/2026/poster/153620"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "iq-net.2",

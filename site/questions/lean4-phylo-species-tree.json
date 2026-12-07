@@ -12230,7 +12230,67 @@
    "text": "Replace the neutral Wright–Fisher within-population model by alternative models, in some cases by modifying the allele-frequency transition formula (15), in others by a new approach.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 1930"
+   "state": "solved",
+   "at": "Discussion, p. 1930",
+   "answer": "PoMoSelect and PoMoBalance implement alternative nonneutral within-population dynamics using finite Moran frequency chains with boundary mutation, directional selection and, for PoMoBalance, frequency-dependent balancing selection.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The published models realize the alternative-method route on a finite Moran allele-frequency state space. The study uses PoMoSelect for tree inference and studies PoMoBalance parameters on fixed trees. The model scope is separate from an exact replacement of SNAPP Equation (15) on its ancestral lineage-count states.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Inferring Species Trees Directly from Biallelic Genetic Markers: Bypassing Gene Trees in a Full Coalescent Analysis",
+       "url": "https://doi.org/10.1093/molbev/mss086",
+       "authors": "Bryant et al.",
+       "year": "2012",
+       "shows": "The question allows either a replacement of SNAPP's transition formula or a different approach to substitute alternate within-population dynamics."
+      },
+      {
+       "title": "PoMo: An Allele Frequency-Based Approach for Species Tree Estimation",
+       "url": "https://doi.org/10.1093/sysbio/syv048",
+       "authors": "De Maio, Schrempf, Kosiol",
+       "year": "2015",
+       "shows": "The original PoMo framework describes within-population drift by a virtual finite Moran population rather than SNAPP's neutral lineage-count states."
+      },
+      {
+       "title": "Polymorphism-Aware Models in RevBayes: Species Trees, Disentangling Balancing Selection, and GC-Biased Gene Conversion",
+       "url": "https://doi.org/10.1093/molbev/msae138",
+       "authors": "Svitlana Braichenko, Rui Borges and Carolin Kosiol",
+       "year": "2024",
+       "shows": "Defines the boundary-mutation model, directional and balancing selection rates, and sampling option. PoMoSelect is used to infer topology. PoMoBalance analyses include parameter inference on fixed trees."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/snapp.5-pomo-selection",
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The state chain changes a polymorphic allele count by one, with mutation from monomorphic boundaries. The Moran term, fitness multiplier and frequency-dependent multiplier in Equation (1) yield nonnegative off-diagonals and Equation (2) sets the diagonal by row sum. Its finite branch semigroup is a matrix exponential. The author archive identifies the development branch used in the studies. The matching development source implements nonreversible four-nucleotide balancing, and RevBayes v1.2.5 source includes PoMoSelect and reversible four-nucleotide balancing.",
+        "evidence": ["https://research-repository.st-andrews.ac.uk/bitstream/10023/30290/1/Braichenko-2024-Polymorphism-aware-models-41-7-msae138-CCBY.pdf", "https://github.com/revbayes/revbayes/blob/6843172f85332862d9f52169b3c40abd688270f3/src/core/datatypes/phylogenetics/ratematrix/RateMatrix_PoMoBalance4N.cpp", "https://github.com/revbayes/revbayes/blob/355a8da4a24c5520d7fe30670672053abe6dbfc3/src/core/datatypes/phylogenetics/ratematrix/RateMatrix_revPoMoBalance4N.cpp", "https://github.com/revbayes/revbayes/blob/355a8da4a24c5520d7fe30670672053abe6dbfc3/src/core/datatypes/phylogenetics/ratematrix/RateMatrix_PoMoKN.cpp", "https://github.com/vltanh/phylogenetics-open-questions/blob/e57e00cb3ecc250b93a5f587d382e46b802d4135/answers/literature--snapp.5--pomo-selection.json"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "SNAPP Discussion p. 1930 permits a changed branch formula or a different approach. Equation (15) indexes ancestral lineage and red-allele counts and couples those counts by coalescence and mutation. Braichenko et al. Methods, Table 2 and Fig. 4 instead use finite virtual-population frequencies, binomial tip sampling, and nonneutral Moran transitions. The experimental discussion distinguishes PoMoSelect topology inference from fixed-tree PoMoBalance analyses.",
+        "evidence": ["https://web.stanford.edu/group/rosenberglab/papers/BryantEtAl2012-MolBiolEvol.pdf", "https://research-repository.st-andrews.ac.uk/bitstream/10023/30290/1/Braichenko-2024-Polymorphism-aware-models-41-7-msae138-CCBY.pdf", "https://github.com/vltanh/phylogenetics-open-questions/pull/1810"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "snapp.6",
@@ -13927,6 +13987,18 @@
       }
      ],
      "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Equation (18) scales each segment’s species-specific Gamma draw by its duration and the family-wide rate. The prior integrates over the shared rate and unknown duplication times, and Eq. (19) sums segments when a gene edge crosses species branches. The published implementation approximates the rate integral by a discrete sum and the time integral by Monte Carlo.",
+        "evidence": ["https://doi.org/10.1101/gr.7105007", "https://doi.org/10.1093/molbev/msq189", "https://compbio.mit.edu/spimap/index.shtml"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
       "fit": [
        {
         "outcome": "passed",
@@ -17757,7 +17829,59 @@
    "text": "Expand the DLCoalRecon reconciliation method to incorporate uncertainty in the gene tree.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, pp. 762–763"
+   "state": "solved",
+   "at": "Discussion, pp. 762–763",
+   "answer": "Zhang and Wu (2017, Sections 2.1–2.3, pp. 198–202) extend DLCoal by modeling sequence evolution on the coalescent gene tree. Their DLC-Coestimation program searches alternative gene-tree topologies and associated reconciliations using the alignment and a fixed dated species tree, and returns a single heuristic point estimate.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Rasmussen and Kellis (2012) Eq. (4a) takes the gene topology as fixed and Eq. (5) integrates over unknown times. Summing Zhang and Wu (2017) Eq. (2) over alignments of a fixed length removes the substitution likelihood and recovers the DLCoal prior for the topology and reconciliation. With alignment data, the method searches alternative rooted gene trees under the same duplication, loss and coalescent model. Its alternating search uses a locus-stage surrogate and a tunable alignment weight in the gene stage.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Coestimation of Gene Trees and Reconciliations Under a Duplication-Loss-Coalescence Model",
+       "url": "https://doi.org/10.1007/978-3-319-59575-7_18",
+       "authors": "Zhang, Wu",
+       "year": "2017",
+       "shows": "The model uses a known rooted binary species tree with divergence times and branch population sizes, constant duplication and loss rates, and one haploid sample per species, allowing different sampled loci within that haploid sample. New loci are unlinked, gene conversion is excluded, and duplication and loss are modeled without hemiplasy. Coalescence is complete by the origin of each daughter locus. Alignments evolve along the resulting dated gene tree under a substitution model."
+      },
+      {
+       "title": "Coestimation of Gene Trees and Reconciliations Under a Duplication-Loss-Coalescence Model",
+       "url": "https://doi.org/10.1007/978-3-319-59575-7_18",
+       "authors": "Zhang, Wu",
+       "year": "2017",
+       "shows": "Equations (2)–(5) specify the exact joint target after integration over gene and locus times. The implementation uses Monte Carlo and alternates a DLCoalRecon locus stage with a gene-tree stage that proposes subtree prune-and-regraft changes and mapping changes, weighted by sequence evidence."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "In the generative model only, summing all fixed-length alignments in Eq. (2) drops the normalized substitution factor, producing the DLCoal marginal. During inference the conditional distribution of gene times depends on the reconciliation, so fixing the topology alone does not cancel the alignment factor. The pinned search uses a DLCoalRecon surrogate for the locus stage, caps large lineage counts and applies a tunable multiplier to the log sequence likelihood in the gene stage.",
+        "evidence": ["https://pmc.ncbi.nlm.nih.gov/articles/PMC3561873/", "https://doi.org/10.1007/978-3-319-59575-7_18", "https://github.com/wutron/dlccoestimation/blob/c9d17dfa767abf04a0d476e493363c8126c5bc68/python/dlc_coest/recon.py#L219-L279", "https://github.com/wutron/dlccoestimation/blob/c9d17dfa767abf04a0d476e493363c8126c5bc68/python/dlc_coest/reconprob.py#L330-L369"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The Rasmussen and Kellis Discussion asks for reconciliation that admits uncertainty about the supplied gene topology. Zhang and Wu vary that topology while keeping the species tree and population parameters fixed. The method returns a heuristic estimated topology and reconciliation.",
+        "evidence": ["https://pmc.ncbi.nlm.nih.gov/articles/PMC3561873/", "https://doi.org/10.1007/978-3-319-59575-7_18", "https://github.com/wutron/dlccoestimation/blob/c9d17dfa767abf04a0d476e493363c8126c5bc68/python/dlc_coest/recon.py#L219-L279", "https://github.com/wutron/dlccoestimation/blob/c9d17dfa767abf04a0d476e493363c8126c5bc68/python/dlc_coest/reconprob.py#L330-L369"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "rasmussen2012.5",
