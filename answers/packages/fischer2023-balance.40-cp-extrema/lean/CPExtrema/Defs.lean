@@ -1,6 +1,6 @@
 module
 public import Mathlib
-public noncomputable section
+@[expose] public noncomputable section
 namespace CPExtrema
 open Filter Topology
 open scoped BigOperators
