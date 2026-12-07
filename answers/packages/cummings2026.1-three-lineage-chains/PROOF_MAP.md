@@ -1,6 +1,6 @@
 # Paper-to-proof map
 
-Status: source-reviewed Lean draft, uncompiled. All definitions and target signatures are synchronized.
+The table maps the manuscript claims to the Lean library. The Challenge and Solution signatures are generated from these declarations.
 
 | Paper statement | Lean declaration | Module |
 | --- | --- | --- |
@@ -50,6 +50,6 @@ Status: source-reviewed Lean draft, uncompiled. All definitions and target signa
 
 ## Semantic boundaries
 
-The source primitive probabilities are exactly the finite Kingman edge formulas and independent parental routing sums derived in the paper. The `RTree` completion enumerator derives the actual unrooted quintet observation weights through finite rooted mergers. The arbitrary continuation theorem is the formal interface for embedding a chain in a surrounding network. Continuous-time probability measures, general species-network graph semantics, Python program refinement and RAM cost are not claimed as Lean theorems.
+The source primitive probabilities are exactly the finite Kingman edge formulas and independent parental routing sums derived in the paper. The `RTree` completion enumerator derives the actual unrooted quintet observation weights through finite rooted mergers. The arbitrary continuation theorem is the formal interface for embedding a chain in a surrounding network. The manuscript supplies the continuous-time NMSC interpretation, general network application, and operation-cost argument.
 
 The open-set results concern the explicit strict polynomial parameter regions. The equality criterion is for complete rooted-history kernels; a particular observed network may identify less.

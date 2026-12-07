@@ -1,28 +1,30 @@
 # Verification record
 
-## Completed
+## Mathematical scope
 
-- Mathematical derivation of all routing coefficients, the complete seven-state rooted-history kernel, product formula, positive mimic family, cancellation, half-inheritance image/inverse, and open count-collision witness, plus an independent continuity argument giving a nonempty open collision region for every finite cycle count.
-- Independent coordinating-agent review of the three-lineage kernel and half-inheritance inverse.
-- A separate genealogy oracle, independently written by the coordinating agent, derives pure-death transition probabilities, enumerates all 105 rooted five-taxon topologies, explicitly suppresses the root in an adjacency graph, and reproduces the rational four-lineage/quintet difference.
-- `checks/verify.py`: 1,323 independent routing comparisons; 3,969 composition comparisons; 28 positive mimic forest laws; 81 exact half-inheritance image/inverse cases; the open count witness; all 15 full positive quintet probabilities.
-- Complete source drafts, independent Mathlib-only Challenge, literal statement/definition synchronization, and a local enforcing axiom audit are supplied.
-- Final synchronization check passes for all 43 targets. The synchronized Challenge is 522 lines and 20,435 bytes. Metadata validates against the official formalization v0.4 JSON schema.
-- The PDF was rebuilt from the updated TeX source.
+The result uses the independently routed network multispecies coalescent from [Cummings et al., Sections 2.2 and 3](https://arxiv.org/abs/2608.03544). The chain has two terminals and no other entrance or exit. The rooted forest retains the identity of each merged pair. Equal kernels give equal topological gene tree laws by conditioning on that forest and applying the same continuation above the chain.
 
-## Lean build and audit
+The independent review checked the routing polynomials, kernel composition, ordinary-edge criterion, positive mimicry and cancellation, fixed half-inheritance image and inverse, and the open overlap of chain counts at every finite length. The four-lineage review checked the shape aggregation and its positive level-1 quintet witness. Reversing the cycles changes the event that taxon E is the middle leaf by `4705859/206158430208`. Each labeled quintet with E as its middle leaf changes by `4705859/618475290624` by symmetry of the difference in the four singleton entry condition. The direct labeled-forest oracles reproduce the event gap and the individual differences.
 
-The pinned build and local axiom audit passed for all 43 configured Solution targets. Comparator, NanoDa and external Palomar submission are pending.
+## Lean scope
 
-## Model and formalization boundary
+Lean proves the finite rooted-history kernel results and arbitrary finite continuation identity, the open count overlap and its inverse certificate, and the exact arithmetic and finite rooted merger computation for the quintet event. The manuscript supplies the continuous-time coalescent interpretation and the network application. The Python code evaluates exact fractions and compares labeled genealogy outcomes independently of Lean.
 
-The finite Lean definitions are exact NMSC parent-assignment and coalescent edge formulas, not empirical approximations. Rooted history is retained. For the quintet observation, a finite executable rooted-tree completion defines the event using internal root-suppressed splits and computes all six observation weights.
+## Checks
 
-The continuous-time stochastic construction and its standard exponential holding-time laws are established mathematical background, derived/cited in the manuscript rather than formalized as probability measures. The general species-network graph interface is the finite arbitrary-continuation theorem. The Python implementation is an independent mathematical oracle and calculator, not code extracted from Lean.
+The pinned Lake build, project-wide standard-axiom audit, and source synchronization checks pass. Comparator accepts the scoped Solution in the Lean kernel, NanoDa, and Con-Ron in verified mode. Con-Ron uses the same Comparator target list with the `con-ron --verified --jobs=1` checker enabled. The v0.4 metadata and standalone archive have their own checksum and build checks.
 
-## Remaining mathematical gates
+```sh
+cd lean
+lake exe cache get
+lake build
+lake env lean scripts/Audit.lean
+python3 scripts/sync_targets.py --check
+PATH="$(dirname "$(elan which lean)"):$PATH" lake env lake comparator --config=palomar/TwoCycleChains/comparator.json
+```
+
+## Open questions
 
 - Full stochastic image for arbitrary inheritance.
-- Arbitrary four- and five-lineage serial 2-cycle classification.
+- Classification of arbitrary serial chains with four or five entering lineages.
 - General quintet feature identifiability and reconstruction with 2-cycles.
-- Comparison with the original authors' announced forthcoming work.

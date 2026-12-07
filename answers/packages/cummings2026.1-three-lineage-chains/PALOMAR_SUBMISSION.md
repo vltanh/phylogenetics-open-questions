@@ -1,10 +1,8 @@
-# Palomar submission draft
-
-The locally checked package is prepared for external review.
+# Palomar package coordinates
 
 - Repository: `https://github.com/vltanh/phylogenetics-open-questions`
 - Question directory: `cummings2026.1-three-lineage-chains`
-- Project path in a repository checkout: `drafts/cummings2026.1-three-lineage-chains/lean`
+- Project path in a repository checkout: `answers/packages/cummings2026.1-three-lineage-chains/lean`
 - Project path in the isolated package snapshot: `lean`
 - Metadata: `lean/formalization.yaml`
 - Challenge module: `TwoCycleChains.Challenge`
@@ -14,4 +12,4 @@ The locally checked package is prepared for external review.
 
 The Challenge imports only Mathlib and reproduces the source definitions. Every theorem signature matches the Solution literally. The intentional Challenge admissions are the only proof admissions; no extra axioms are introduced. The audit rejects nonstandard theorem dependencies.
 
-The pinned build and local axiom audit passed for all 43 Solution targets. Comparator and NanoDa verification are pending. The `submission/` directory contains the refreshed source archive, checksums, and original revision details.
+The [verification record](VERIFICATION.md) states the checked scope. The [`submission/` directory](submission/) contains the source archive, checksums, and provenance.
