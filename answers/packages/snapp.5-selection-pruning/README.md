@@ -6,4 +6,4 @@ The Python reference implements the coefficient transformations, the degree-cap 
 
 The Lean project proves the Bernstein split product, the per-pattern bound from a total likelihood mass deficit, and the conditional ascertainment interval. [Standalone source and replay](SUBMISSION.md)
 
-Bryant et al. posed the question and derived the neutral recursion. Cordero, Hummel, Schertzer, and Véchambre supplied the Bernstein duality results. The-Anh Vu-Le directed the research, with help from OpenAI Codex.
+Bryant et al. posed the question and derived the neutral recursion. Cordero, Hummel, Schertzer, and Véchambre supplied the Bernstein duality results. The-Anh Vu-Le directed the research.
