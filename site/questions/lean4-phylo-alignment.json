@@ -8087,7 +8087,73 @@
    "text": "Apply sequence annealing to DNA multiple alignment, possibly extending it with melting steps (revisiting annealing steps) to avoid local maxima of the scoring function.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 4.4 (Summary and Future Directions), p. 72"
+   "state": "solved",
+   "at": "Section 4.4 (Summary and Future Directions), p. 72",
+   "answer": "Fast Statistical Alignment applies AMAP-derived sequence annealing to DNA using the gap-aware expected-accuracy objective. It can refine the result by moving residues between admissible columns, revisiting previous merges. Its published simulated mammalian DNA benchmark compares runs with refinement enabled and disabled.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Settles the requested DNA application with a published implementation and DNA benchmarks. FSA's optional local residue shifts also implement the proposed revisiting of previous placements. The refinement is an improving local search. Global optimization, descent moves and the broader landscape question are outside this resolution.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Posterior decoding methods for optimization and accuracy control of multiple alignments",
+       "url": "https://www2.eecs.berkeley.edu/Pubs/TechRpts/2007/EECS-2007-39.html",
+       "authors": "Schwartz",
+       "year": "2007",
+       "shows": "Defines the gap-weighted expected-accuracy objective and proposes applying sequence annealing to DNA, with an optional suggestion to revisit earlier merges."
+      },
+      {
+       "title": "Fast Statistical Alignment",
+       "url": "https://doi.org/10.1371/journal.pcbi.1000392",
+       "authors": "Bradley et al.",
+       "year": "2009",
+       "shows": "Documents DNA input and AMAP-derived column merges on pair-HMM posteriors. Refinement revisits earlier placements using admissible objective-improving residue moves. Table 3 benchmarks DNA alignment. Table 9 compares exonerate-anchored runs with refinement enabled and disabled, reporting accuracies of 0.83 and 0.82, respectively."
+      },
+      {
+       "title": "Fast Statistical Alignment: Text S1 (Supplementary Information)",
+       "url": "https://doi.org/10.1371/journal.pcbi.1000392.s001",
+       "authors": "Robert K. Bradley, Adam Roberts, Michael Smoot, Sudeep Juvekar, Jaeyoung Do, Colin Dewey, Ian Holmes, Lior Pachter",
+       "year": "2009",
+       "shows": "Specifies the refinement option and the weighted pairwise terms. A predicted match contributes twice its posterior and a predicted gap contributes its posterior times the gap factor, as in Schwartz's Eq. (4.2). FSA sums over pairs."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The two per-residue terms for a predicted match combine to twice the match posterior. Each predicted gap contributes its posterior weighted by the gap factor. FSA sums these pair terms and refines by score-increasing admissible single-residue moves. With exonerate anchors Table 9 gives accuracy 0.83 with refinement and 0.82 without it.",
+        "evidence": ["https://www2.eecs.berkeley.edu/Pubs/TechRpts/2007/EECS-2007-39.html", "https://doi.org/10.1371/journal.pcbi.1000392", "https://doi.org/10.1371/journal.pcbi.1000392.s001"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Schwartz asks to apply sequence annealing to DNA and revisit earlier greedy merges. FSA credits AMAP and supplies both a nucleotide mode and residue-moving refinement. The simulated mammalian comparison in Table 9 includes a run with refinement disabled.",
+        "evidence": ["https://www2.eecs.berkeley.edu/Pubs/TechRpts/2007/EECS-2007-39.html", "https://doi.org/10.1371/journal.pcbi.1000392", "https://doi.org/10.1371/journal.pcbi.1000392.s001"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "pachter2007.5",
@@ -8129,7 +8195,80 @@
    "text": "Set the pair-HMM parameters separately for each pair of sequences, adjusted to the evolutionary distance of the compared sequences.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Chapter 6 (Conclusions), p. 109"
+   "state": "solved",
+   "at": "Chapter 6 (Conclusions), p. 109",
+   "answer": "Rivas and Eddy's e2msa fits an evolutionary time for each sequence comparison by the likelihood summed over alignments, then uses the time-specific pair HMM for posterior decoding. FSA independently demonstrates query-specific model fitting in the AMAP sequence-annealing pipeline.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Resolves the distance-dependent pair posterior calculation as proposed in Chapter 6. For each requested pair, optimize its evolutionary time in the published model and obtain match probabilities from the resulting pair-HMM posterior. A residue's pair-specific gap probability is one minus the sum of its mutually exclusive match probabilities against that partner. These are the terms consumed by Schwartz's objective. The published e2msa assembly is progressive. FSA separately implements pair-specific fitting before AMAP-derived annealing. No uniform accuracy improvement or jointly consistent evolutionary-distance matrix is claimed.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Posterior decoding methods for optimization and accuracy control of multiple alignments",
+       "url": "https://www2.eecs.berkeley.edu/Pubs/TechRpts/2007/EECS-2007-39.html",
+       "authors": "Schwartz",
+       "year": "2007",
+       "shows": "Proposes adjusting model parameters to each compared pair's evolutionary distance before computing its posterior table. The annealing score uses pair match and gap probabilities."
+      },
+      {
+       "title": "Parameterizing sequence alignment with an explicit evolutionary model",
+       "url": "https://doi.org/10.1186/s12859-015-0832-5",
+       "authors": "Rivas, Eddy",
+       "year": "2015",
+       "shows": "Uses time-dependent transition and emission probabilities, and fits the time parameter separately by the raw paired-sequence likelihood summed over possible alignments and hidden histories. Implements both fixed- and variable-time settings in e2msa."
+      },
+      {
+       "title": "Sequence alignments and pair hidden Markov models using evolutionary history",
+       "url": "https://doi.org/10.1016/j.jmb.2003.08.015",
+       "authors": "Bjarne Knudsen, Michael M. Miyamoto",
+       "year": "2003",
+       "shows": "Earlier pair-HMM method fits evolutionary time, indel rate and geometric gap-length parameter by maximum likelihood from the compared sequences and estimates alignment-region reliability."
+      },
+      {
+       "title": "Fast Statistical Alignment",
+       "url": "https://doi.org/10.1371/journal.pcbi.1000392",
+       "authors": "Bradley et al.",
+       "year": "2009",
+       "shows": "Fits distinct pairwise transition parameters for nucleotide or amino acid inputs with sufficient data. It can also fit nucleotide pair emissions separately and shares protein emissions. It computes fitted match and gap posteriors for sequence annealing. The pair-specific fitting is query-specific EM, without a required explicit evolution-time parameter."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The pinned E2 optimization evaluates the negative Forward log likelihood in the non-Viterbi mode, and Forward–Backward decodes the fitted model. For a fixed residue, match events to the different residues of the other sequence are disjoint. Subtracting their total posterior from one gives the unpaired posterior in the induced pair alignment. This supplies the pair terms in Schwartz Eq. (4.2).",
+        "evidence": ["https://www2.eecs.berkeley.edu/Pubs/TechRpts/2007/EECS-2007-39.html", "https://doi.org/10.1186/s12859-015-0832-5", "https://github.com/eddyrivaslab/r-scape/blob/4e746a740c13ee3a8a80ac0b191863386bf368ea/src/e2_msa.c#L460-L486", "https://github.com/eddyrivaslab/r-scape/blob/4e746a740c13ee3a8a80ac0b191863386bf368ea/src/e2_pipeline.c#L213-L236"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The dissertation’s proposed change is to compute each pair’s posterior under a model calibrated to its evolutionary distance. Rivas and Eddy estimate a variable time for each comparison and use the resulting pair model to compute posterior alignments.",
+        "evidence": ["https://www2.eecs.berkeley.edu/Pubs/TechRpts/2007/EECS-2007-39.html", "https://doi.org/10.1186/s12859-015-0832-5", "https://github.com/eddyrivaslab/r-scape/blob/4e746a740c13ee3a8a80ac0b191863386bf368ea/src/e2_msa.c#L460-L486", "https://github.com/eddyrivaslab/r-scape/blob/4e746a740c13ee3a8a80ac0b191863386bf368ea/src/e2_pipeline.c#L213-L236"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "pachter2007.11",

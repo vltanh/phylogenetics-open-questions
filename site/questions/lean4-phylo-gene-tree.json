@@ -4226,7 +4226,73 @@
    "text": "How should 'nearly optimal' be defined quantitatively when the result is presented as a consensus of nearly optimal trees (perhaps one per island) instead of a bootstrap consensus?",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Conclusions, p. 1008"
+   "state": "solved",
+   "at": "Conclusions, p. 1008",
+   "answer": "Published high-likelihood-set analyses use an explicit log-likelihood offset and weighted consensus. Published island procedures also give a consensus per component and equal total island weighting.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The published high-likelihood set provides an explicit user-chosen quantitative definition, tested across multiple offsets, followed by consensus. An island summary can be calculated for each component of the selected set. A dataset-independent offset and complete enumeration are separate guarantees that these publications do not provide.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Increasing the Efficiency of Searches for the Maximum Likelihood Tree in a Phylogenetic Analysis of up to 150 Nucleotide Sequences",
+       "url": "https://doi.org/10.1080/10635150701779808",
+       "authors": "Morrison",
+       "year": "2007",
+       "shows": "Asks for a quantitative definition of nearly optimal trees for clade-robustness consensus, optionally one consensus per island."
+      },
+      {
+       "title": "Systematic Exploration of the High Likelihood Set of Phylogenetic Tree Topologies",
+       "url": "https://doi.org/10.1093/sysbio/syz047",
+       "authors": "Whidden et al.",
+       "year": "2020",
+       "shows": "Specifies the additive threshold below the best log likelihood found, a multi-start NNI exploration, normalization of exponentiated topology log likelihoods over the retained set, and majority-rule summaries. Figure 2 compares multiple offsets on empirical datasets."
+      },
+      {
+       "title": "Majority-Rule Consensus of Phylogenetic Trees Obtained by Maximum-Likelihood Analysis",
+       "url": "https://doi.org/10.1093/oxfordjournals.molbev.a025739",
+       "authors": "Lars S. Jermiin, Gary J. Olsen, Kerrie L. Mengersen, Simon Easteal",
+       "year": "1997",
+       "shows": "Retains trees whose standardized likelihood loss does not exceed a Kishino–Hasegawa cutoff at a chosen significance level, and applies five consensus weighting schemes."
+      },
+      {
+       "title": "On Defining and Finding Islands of Trees and Mitigating Large Island Bias",
+       "url": "https://doi.org/10.1093/sysbio/syab015",
+       "authors": "Ana Serra Silva, Mark Wilkinson",
+       "year": "2021",
+       "shows": "Defines islands by distance-cutoff connectivity and reports a consensus for each component. For a set of distinct topologies, weighting each tree by the reciprocal of its island size gives each island unit weight. The treatment of multisets also accounts for topology multiplicity."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Exponentiating each retained optimized log likelihood and normalizing gives weights on the discovered set. Summing the weights of trees sharing a split gives its consensus support. Equal-island weights give each island total weight one when each distinct topology occurs once. Jermiin and colleagues use a different standardized cutoff with its stated approximation.",
+        "evidence": ["https://doi.org/10.1080/10635150701779808", "https://doi.org/10.1093/sysbio/syz047", "https://research-information.bris.ac.uk/ws/portalfiles/portal/286406976/Full_text_PDF_final_published_version_.pdf", "https://doi.org/10.1093/oxfordjournals.molbev.a025739"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Morrison asks for a quantitative near-optimal set and a consensus, potentially by tree island. Phylogenetic Topographer uses a likelihood loss threshold and computes weighted split frequencies. Serra Silva and Wilkinson give compatible methods for a consensus within each connectivity-defined island.",
+        "evidence": ["https://doi.org/10.1080/10635150701779808", "https://doi.org/10.1093/sysbio/syz047", "https://research-information.bris.ac.uk/ws/portalfiles/portal/286406976/Full_text_PDF_final_published_version_.pdf", "https://doi.org/10.1093/oxfordjournals.molbev.a025739"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "morrison2007.7",
@@ -4247,7 +4313,66 @@
    "text": "Develop faster and/or more accurate versions of the GARLI and Ratchet (Nixon) search algorithms.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Conclusions, p. 1008"
+   "state": "partial",
+   "at": "Conclusions, p. 1008",
+   "answer": "Later GARLI releases improve constrained-search speed and parameter optimization and execute search replicates in parallel. A revised PAUP* ratchet protocol is documented separately, with its comparative speed and accuracy still open.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "The GARLI releases address parameter optimization and speed on constrained inputs. OpenMP and independent grid replicates offer different ways to parallelize the search. PRAP 2.0 reports an applied likelihood ratchet. A matched comparison of speed or topological accuracy with Morrison’s ratchet baseline remains open.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "GARLI 2.0 release README",
+       "url": "https://github.com/zwickl/garli/blob/65fb3e7e967109d1c0a3a9b3fa5eeb0df89285ff/garli/tags/2.0-release/README.txt#L42-L81",
+       "authors": "Derrick J. Zwickl",
+       "year": "2011",
+       "shows": "Identifies optimizer improvements in 2.0 and earlier speed gains under backbone constraints plus more thorough parameter optimization at the end of 1.0 searches. This is a release claim about scoped improvements."
+      },
+      {
+       "title": "A Gateway for Phylogenetic Analysis Powered by Grid Computing Featuring GARLI 2.0",
+       "url": "https://doi.org/10.1093/sysbio/syu031",
+       "authors": "Adam L. Bazinet, Derrick J. Zwickl, Michael P. Cummings",
+       "year": "2014",
+       "shows": "Presents the actual GARLI 2.0 parallel workflow for independent searches, the retained stochastic likelihood search and analysis of observed best-topology recurrence. The replicate throughput and within-search improvements are separate."
+      },
+      {
+       "title": "GARLI FAQ, Program versions",
+       "url": "https://github.com/zwickl/garli/wiki/FAQ#should-i-use-a-multi-threaded-openmp-version-of-garli-if-im-using-a-computer-with-multiple-processorscores",
+       "authors": "Derrick J. Zwickl",
+       "year": "2015",
+       "shows": "Reports an often-observed 1.2–1.8-fold faster within-replicate execution on suitable multicore hardware, with the same search algorithm. It identifies cases with little or no performance benefit."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The GARLI records distinguish parameter fitting, within-replicate OpenMP improvement and concurrent independent grid replicates. The grid recurrence measure concerns rediscovering the highest-scoring topology observed so far. The applied PRAP procedure alternates original and upweighted data and limits its weighted searches.",
+        "evidence": ["https://doi.org/10.1080/10635150701779808", "https://github.com/zwickl/garli/blob/65fb3e7e967109d1c0a3a9b3fa5eeb0df89285ff/garli/tags/2.0-release/README.txt#L42-L81", "https://github.com/zwickl/garli/wiki/FAQ", "https://doi.org/10.1093/sysbio/syu031", "https://d-nb.info/1027453422/34#page=94"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Morrison asks for improved GARLI and likelihood-ratchet searches. The pinned GARLI release notes give concrete search and parameter changes. The PRAP 2.0 case applies a capped likelihood ratchet in PAUP. A matched ratchet comparison remains open.",
+        "evidence": ["https://doi.org/10.1080/10635150701779808", "https://github.com/zwickl/garli/blob/65fb3e7e967109d1c0a3a9b3fa5eeb0df89285ff/garli/tags/2.0-release/README.txt#L42-L81", "https://github.com/zwickl/garli/wiki/FAQ", "https://doi.org/10.1093/sysbio/syu031", "https://d-nb.info/1027453422/34#page=94"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-gene-tree/ott2007": [

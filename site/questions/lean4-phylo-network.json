@@ -4168,7 +4168,59 @@
    "text": "Investigate the maximum parsimony criterion for phylogenetic networks under models that incorporate correlation among neighboring sites instead of site independence.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 6 (Conclusions and future work), p. e128"
+   "state": "solved",
+   "at": "Section 6 (Conclusions and future work), p. e128",
+   "answer": "Althaus and Naujoks extend the original network score with a cost for changing the chosen parent at a reticulation between adjacent sites. Their criterion reduces to Jin’s score at zero penalty. They give an exact algorithm for one reticulation.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "For any fixed Jin network with binary reticulations, conditioning on all parental choices makes ancestral labels minimize the same sitewise unit-mutation cost as in Definition 1. The published additional penalty couples these switching vectors across adjacent sites. Setting it to zero leaves the original independent site minima. The linked score applies to any number of binary reticulations, while the published exact evaluator and reconstruction algorithm are for one reticulation. The scoring recurrence can evaluate a candidate with Jin’s temporal and backbone restrictions. The published global search is over the topology class of Althaus and Naujoks.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Efficient parsimony-based methods for phylogenetic network reconstruction",
+       "url": "https://doi.org/10.1093/bioinformatics/btl313",
+       "authors": "Jin et al.",
+       "year": "2007",
+       "shows": "Defines the sum of independent sitewise best parsimony scores over network switchings and asks for a version with linked neighboring sites."
+      },
+      {
+       "title": "Reconstructing Phylogenetic Networks with One Recombination",
+       "url": "https://doi.org/10.1007/978-3-540-68552-4_21",
+       "authors": "Althaus, Naujoks",
+       "year": "2008",
+       "shows": "Defines a parent-choice sequence at each recombination node with a positive cost for a jump, explicitly identifies Jin’s objective as the zero-penalty limit, gives the one-reticulation recurrence, and searches one-reticulation topologies by enumeration with pruning."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Fixing the parent history separates the optimization of ancestral states by site. Taking the sitewise tree costs gives the switching objective, and penalty zero recovers Jin’s independent-site score. The two-state recurrence carries the previous optimal costs and charges the change cost only on a transition. Exhaustive synthetic histories agreed with independent recurrence calculations.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/btl313", "https://doi.org/10.1007/978-3-540-68552-4_21"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Jin Definition 1 uses a separate switching minimum at each site and Section 6 asks for dependence between neighboring sites. Althaus and Naujoks give a cost for changes of parent with an exact fixed-network calculation for one reticulation.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/btl313", "https://doi.org/10.1007/978-3-540-68552-4_21"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "jin2007.3",
@@ -4182,7 +4234,59 @@
    "text": "Establish relationships between the maximum parsimony criterion and other phylogenetic network reconstruction criteria.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 6 (Conclusions and future work), p. e128"
+   "state": "solved",
+   "at": "Section 6 (Conclusions and future work), p. e128",
+   "answer": "Bryant, Fischer, Linz and Semple prove that the symmetric no-common-mechanism softwired pseudo-likelihood induces the same rankings and ties as Jin’s sitewise parsimony score. A fixed-weight maximum over displayed-tree likelihoods can favor a different displayed tree.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Jin’s sitewise minimum is the softwired criterion in Theorem 7, using the switching formula in Theorem 4. Suppressing unary vertices or deleting unobserved pendant parts of a switching preserves its minimum number of changes. For a fixed alignment the identity orders every candidate network in reverse parsimony-score order, including ties and restrictions to a given backbone and reticulation count. It uses a uniform root, equal off-diagonal transition probabilities in $[0,1/r]$, independent per-site substitution parameters, and an unweighted maximum over the site’s trees. With a shared mechanism, fixed inheritance weights or a sum over displayed trees, this identity gives no equivalence. The paper’s example explicitly refutes the analogous weighted-maximum sitewise identity.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Efficient parsimony-based methods for phylogenetic network reconstruction",
+       "url": "https://doi.org/10.1093/bioinformatics/btl313",
+       "authors": "Jin et al.",
+       "year": "2007",
+       "shows": "Defines the parsimony score of a network as the sum of independent sitewise minimum scores over its switchings. The question asks how that reconstruction criterion relates to other criteria."
+      },
+      {
+       "title": "On the quirks of maximum parsimony and likelihood on phylogenetic networks",
+       "url": "https://doi.org/10.1016/j.jtbi.2017.01.013",
+       "authors": "Bryant et al.",
+       "year": "2017",
+       "shows": "Theorem 4 permits scoring each character on switchings, while Theorem 6 gives the optimized one-site tree likelihood $r^{-1-PS(\\chi,T)}$. Maximizing this over the switching family and multiplying across sites proves Theorem 7. Fig. 5 gives one character with tree parsimony scores 1 and 2 for which fixed weights $1/4$ and $3/4$ favor the tree of score 2."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "For each character, Theorem 6 gives the profiled likelihood as the state count raised to minus one minus the tree score. Maximizing over displayed trees and multiplying over sites preserves rankings and ties. The likelihood sums ancestral assignments. Independent rational fixtures verified the formula on binary quartets, and Figure 5 shows why adding fixed unequal tree weights can reverse the preference.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/btl313", "https://doi.org/10.1016/j.jtbi.2017.01.013", "https://simonelinz.wordpress.com/wp-content/uploads/2017/01/bfls172.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Jin asks how the sum of independent switching parsimony minima relates to other criteria. Bryant and colleagues Theorems 4 and 7 identify its relationship to an unweighted maximum of displayed-tree likelihoods under no common mechanism.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/btl313", "https://doi.org/10.1016/j.jtbi.2017.01.013", "https://simonelinz.wordpress.com/wp-content/uploads/2017/01/bfls172.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "jin2007.5",
