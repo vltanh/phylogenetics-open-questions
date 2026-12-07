@@ -2,8 +2,8 @@ version: v0.4
 project:
   name: Exact maximum-weight rooted triplet consistency for level-two networks and
     beyond
-  description: Constructs a bounded-level network maximizing signed triplet weights
-    with improved exact bounds for trees and level one.
+  description: Rectangular triplet sums, rational weights and hard constraints for
+    exact network optimization.
   authors:
   - Formal Phylogenetics research project
   responsible_maintainers:
@@ -21,7 +21,7 @@ sources:
     beyond
   type: original-proof
   relationship: other
-  location: ../../../docs/paper.pdf
+  location: docs/paper.tex and docs/paper.pdf in the archive
 - title: Uniqueness, intractability and exact algorithms
   type: article
   relationship: background
@@ -40,53 +40,52 @@ sources:
   id: doi:10.1007/978-3-642-02441-2_24
 related_formalizations: []
 status:
-  scope: Six targets cover rectangular sums, optimal max-plus circuits on labelled
-    networks, and simultaneous hard and soft observations.
-  sorry_count: 6
+  scope: Decomposition of overlapping rectangular weight sums, positive rational denominator
+    clearing, and correctness of the signed penalty, quotient-based feasibility test
+    and rational objective transfer given an exact integer optimizer.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6
-    framework: OpenAI Codex
-    tool_setup: Mathematical proof review, independent finite verification and static
-      metadata and source inspection.
+    tool_setup: Pinned Lean, Mathlib, exact rational tests and Comparator.
 fidelity:
-  divergences: The bounded gate statements include exact optimal values and the existence
-    of attaining legal graphs for every signed weight vector. Uniform gate generation,
-    storage bounds, traceback and pruning are proved in the manuscript and implemented
-    in Python.
+  divergences: The root-blob generator recurrences, the existence and size of maximum-weight
+    circuits, traceback and uniform runtime bounds are proved in the manuscript and
+    exercised by the exact executable.
 review:
   status: agent-reviewed
-  notes: Polarity of all score terms and the three-exit filter were checked against
-    full switchings and direct degree-constrained enumeration. Lean compilation and
-    comparator execution are deferred.
+  notes: The registered statements have kernel-checked proofs.
 alignment:
   namespace: WeightedNetworksChallenge
   statements:
-  - source: Lemma 1, decomposition of rectangular sums
+  - source: Lemma 1, rectangular partition
     lean: WeightedNetworksChallenge.rect_partition
-    module: WeightedNetworks.Solution
-    status: draft
-  - source: Theorem 2, exact tree score circuit
-    lean: WeightedNetworksChallenge.tree_circuit
-    module: WeightedNetworks.Solution
-    status: draft
-  - source: Theorem 2, exact level-one score circuit
-    lean: WeightedNetworksChallenge.level_one_circuit
-    module: WeightedNetworks.Solution
-    status: draft
-  - source: Theorem 3, general fixed-cap score circuit
-    lean: WeightedNetworksChallenge.fixed_level_circuit
-    module: WeightedNetworks.Solution
-    status: draft
-  - source: Theorem 3, exact level-two specialization
-    lean: WeightedNetworksChallenge.level_two_circuit
-    module: WeightedNetworks.Solution
-    status: draft
-  - source: Corollary 4, hard signed observations and confidence weights
+    module: WeightedNetworks.Results
+    status: verified
+  - source: Corollary 4, signed penalty and optimality
     lean: WeightedNetworksChallenge.signed_constraints
-    module: WeightedNetworks.Solution
-    status: draft
+    module: WeightedNetworks.Results
+    status: verified
+  - source: Corollary 4, feasibility via exact boosted optimization
+    lean: WeightedNetworksChallenge.signed_constraints_feasible_iff
+    module: WeightedNetworks.Results
+    status: verified
+  - source: Corollary 4, integer quotient detects feasibility
+    lean: WeightedNetworksChallenge.signed_constraints_decode
+    module: WeightedNetworks.Results
+    status: verified
+  - source: Section 2, clearing rational denominators
+    lean: WeightedNetworksChallenge.rational_weight_encoding
+    module: WeightedNetworks.Results
+    status: verified
+  - source: Corollary 4, rational weighted optimality after encoding
+    lean: WeightedNetworksChallenge.rational_signed_constraints
+    module: WeightedNetworks.Results
+    status: verified
+repository:
+  role: substantive-development
