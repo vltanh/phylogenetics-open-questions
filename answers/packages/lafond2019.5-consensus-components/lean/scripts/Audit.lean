@@ -1,0 +1,12 @@
+import QuartetComponents.Solution
+
+#print axioms QuartetComponents.missed_eq_zero_iff
+#print axioms QuartetComponents.projected_candidate_of_score_sum
+#print axioms QuartetComponents.allSplits_of_projection_bound
+#print axioms QuartetComponents.scoreParts_of_partition
+#print axioms QuartetComponents.proxy_marginal_sum
+#print axioms QuartetComponents.additiveOptimal_iff_coordinates
+#print axioms QuartetComponents.additiveOptimal_count
+#print axioms QuartetComponents.recurrence
+#print axioms QuartetComponents.accumulate_tripCount
+#print axioms QuartetComponents.doubleScore_of_two_anchors
