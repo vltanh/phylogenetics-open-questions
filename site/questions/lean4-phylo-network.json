@@ -3563,7 +3563,79 @@
    "text": "Develop new phylogenetic network reconstruction algorithms, targeted at hybrid speciation, based on the model/reconstructible network framework, and test and compare them within the framework using the tripartition-based metric.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 6 (Conclusions and Future Work), p. 22"
+   "state": "partial",
+   "at": "Section 6 (Conclusions and Future Work), p. 22",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "Moret et al. §6 asks for hybrid-speciation reconstruction and a comparison under their model and reconstructible-network framework. SpNet covers the earlier simulator and scores splits. PhyNEST provides a hybrid-speciation application and a separate known-network tripartition study in a binary level-1 coalescent setting. Equivalence to Moret et al.'s network reduction and to their edge-normalized Definition 10 remains unverified. In PhyloNet commit 153d202b83ebc2f1421c70048f81452fc8038e98, the distance counts distinct unmatched internal tripartitions. Definition 10 counts unmatched edges, including both incoming edges of a hybrid with an unmatched tripartition, and normalizes by all edges. The exact scoring revision for the PhyNEST comparisons is unknown.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Reconstructing Reticulate Evolution in Species—Theory and Practice",
+       "url": "https://doi.org/10.1089/cmb.2005.12.796",
+       "authors": "Luay Nakhleh, Tandy Warnow, C. Randal Linder, and Katherine St. John",
+       "year": "2005",
+       "shows": "Theorem 5 gives a minimum gt-network displaying two binary trees when feasible. SpNet takes strict consensuses of candidate maximum-likelihood trees, searches their refinements for a single-reticulation network, and uses neighbor joining when no network is returned. Its comparison on the earlier simulator scores splits, since NeighborNet returns a split system."
+      },
+      {
+       "title": "Inference of Phylogenetic Networks From Sequence Data Using Composite Likelihood",
+       "url": "https://doi.org/10.1093/sysbio/syae054",
+       "authors": "Sungsik Kong, David L. Swofford, and Laura S. Kubatko",
+       "year": "2025",
+       "shows": "PhyNEST searches binary level-1 networks directly from site patterns using hill climbing or simulated annealing. The model places a reticulation vertex at the age of the more recent of its parental tree vertices. Figure 5 compares inferred Heliconius hybrid origins. The main-text simulation in Fig. 3 uses hardwired clusters. The JC69 comparison is in Supplementary Material S1."
+      },
+      {
+       "title": "Supplemental data from: Inference of phylogenetic networks from sequence data using composite likelihood",
+       "url": "https://doi.org/10.5061/dryad.bg79cnpkm",
+       "authors": "Sungsik Kong, David L. Swofford, and Laura S. Kubatko",
+       "year": "2024",
+       "shows": "The deposited data dictionary describes separate known-network JC69 simulations for SNaQ, PhyloNet, PhyNEST hill climbing and PhyNEST simulated annealing. The dictionary identifies inferred topologies in column x2 and directional and average tripartition errors in tp1–tp3."
+      },
+      {
+       "title": "A scalability study of phylogenetic network inference methods using empirical datasets and simulations involving a single reticulation",
+       "url": "https://doi.org/10.1186/s12859-016-1277-1",
+       "authors": "Hussein A. Hejase and Kevin J. Liu",
+       "year": "2016",
+       "shows": "Tripartition comparisons from PhyloNet cover five inference methods on simulated networks with one reticulation. The simulated event is directional gene flow, so this benchmark alone covers a different biological process from hybrid speciation."
+      },
+      {
+       "title": "Tripartitions do not always discriminate phylogenetic networks",
+       "url": "https://doi.org/10.1016/j.mbs.2007.11.003",
+       "authors": "Gabriel Cardona, Francesc Rosselló, and Gabriel Valiente",
+       "year": "2008",
+       "shows": "The paper gives networks inequivalent under reconstruction that tripartition scores fail to separate. A reported tripartition error of zero alone does not certify reconstruction across the original classes."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Checked the distinction between Theorem 5 and the SpNet heuristic, PhyNEST Fig. 3 and its JC69 data dictionary, and the pinned PhyloNet implementation against Moret Definition 10. An independent four-leaf synthetic example gives directional rates 5/9 and 1/3 under the edge formula versus 1 and 1 for distinct internal tripartitions. The supplementary CSV download was unavailable for replay, and the benchmark's exact scoring revision remains unverified.",
+        "evidence": ["https://doi.org/10.1109/tcbb.2004.10", "https://doi.org/10.1089/cmb.2005.12.796", "https://doi.org/10.1093/sysbio/syae054", "https://datadryad.org/dataset/doi%3A10.5061/dryad.bg79cnpkm", "https://github.com/NakhlehLab/PhyloNet/blob/153d202b83ebc2f1421c70048f81452fc8038e98/src/edu/rice/cs/bioinfo/programs/phylonet/structs/network/util/Networks.java"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "The primary sources supply hybrid-speciation reconstruction and related benchmark comparisons. SpNet evaluates splits, and the published PhyNEST article and data dictionary identify a distinct tripartition study. Exact fidelity to the Moret comparison framework remains unresolved.",
+        "evidence": ["https://doi.org/10.1109/tcbb.2004.10", "https://doi.org/10.1089/cmb.2005.12.796", "https://doi.org/10.1093/sysbio/syae054", "https://datadryad.org/dataset/doi%3A10.5061/dryad.bg79cnpkm", "https://github.com/NakhlehLab/PhyloNet/blob/153d202b83ebc2f1421c70048f81452fc8038e98/src/edu/rice/cs/bioinfo/programs/phylonet/structs/network/util/Networks.java"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-network/huson2005": [
@@ -15774,7 +15846,48 @@
    "text": "How could the exhaustive-search part of the algorithm HybridNumber, which completes the computation after the three reductions, be sped up?",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Sect. 2 (Reduction Algorithm for Hybridization), p. 88"
+   "state": "solved",
+   "at": "Sect. 2 (Reduction Algorithm for Hybridization), p. 88",
+   "answer": "HybridInterleave interleaves reductions with a budgeted exact search for the same weighted acyclic agreement-forest minimum. Its authors benchmarked it against HybridNumber on the same Poaceae tree pairs.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The bounded search optimizes the same weighted acyclic agreement-forest cost on reduced pairs from two rooted binary trees with the same leaf set. A top-level result below the budget certifies the optimum. The benchmarks compare HybridInterleave and HybridNumber on common Poaceae tree pairs.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A Reduction Algorithm for Computing The Hybridization Number of Two Trees",
+       "url": "https://doi.org/10.1177/117693430700300017",
+       "authors": "Bordewich et al.",
+       "year": "2007",
+       "shows": "Asks for a speed-up of the final exhaustive search and defines its weighted acyclic agreement-forest objective after reductions."
+      },
+      {
+       "title": "Quantifying Hybridization in Realistic Time",
+       "url": "https://doi.org/10.1089/cmb.2009.0166",
+       "authors": "Joshua Collins, Simone Linz and Charles Semple",
+       "year": "2011",
+       "shows": "Establishes weighted reductions and the singleton branching alternatives, proves correctness of the budgeted algorithm, and compares observed run times with HybridNumber on the same data."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/bordewich2007-reduction.1-hybridinterleave-literature",
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Bordewich et al. §2 and Appendix A locate the search after the weighted reductions. Collins et al. §4, Lemma 2 and Corollary 4 preserve the legitimate forest cost. Lemmas 5–6 justify both singleton branching costs; recursive subproblems are reduced and Theorem 7 gives the truncated optimum. Table 1 verifies the ndhF and ITS benchmark at 46 taxa, hybridization number 19, 258 seconds, and the HybridNumber timeout.",
+        "evidence": ["https://doi.org/10.1177/117693430700300017", "https://doi.org/10.1089/cmb.2009.0166", "https://www.math.canterbury.ac.nz/~c.semple/papers/CLS11.pdf#page=23", "https://www.math.canterbury.ac.nz/~c.semple/papers/CLS11.pdf#page=33", "https://github.com/vltanh/phylogenetics-open-questions/blob/f689fc193e59e7176e2c152b97eda28968342b36/answers/literature--bordewich2007-reduction.1--hybridinterleave.json"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "bordewich2007-reduction.2",
@@ -15850,7 +15963,40 @@
    "text": "Extend the computation of the hybridization number to inputs of more than two trees.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Sect. 4 (Conclusion), p. 94"
+   "state": "solved",
+   "at": "Sect. 4 (Conclusion), p. 94",
+   "answer": "Van Iersel and Linz give an exact fixed-parameter method for arbitrary finite collections of rooted binary trees on one taxon set. The reduced candidate networks are checked for display of each input tree.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Van Iersel and Linz, Theorem 1 and Lemmas 2 and 5, give an exact fixed-parameter decision algorithm for a finite set of rooted binary trees on one taxon set. For positive threshold $k$, common pendant-subtree reduction and truncation of common chains to at most $5k$ taxa preserve feasibility, and the reduced yes-instance has at most $20k^2$ taxa. Section 4 tests candidate networks for display of every complete input tree. Zero cost is decided by tree equality; searching positive thresholds yields the minimum. Lemma 1 gives a binary network with the same excess-indegree cost, which in the original network convention counts reticulation vertices.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A quadratic kernel for computing the hybridization number of multiple trees",
+       "url": "https://doi.org/10.1016/j.ipl.2013.02.010",
+       "authors": "Leo van Iersel and Simone Linz",
+       "year": "2013",
+       "shows": "For any number of rooted binary input trees, the decision problem reduces in polynomial time to an equivalent instance with at most $20k^2$ taxa. This proves fixed-parameter tractability in $k$."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Bordewich et al. §§1 and 4 ask for exact hybridization across more than two trees. Van Iersel and Linz Theorem 1 and Lemmas 2 and 5 give the positive-budget reduction and its quadratic taxon bound. Section 4 filters candidate networks by display of every complete input tree. Lemma 1 preserves excess-indegree cost in a binary network, where it equals the original count of hybridization vertices. Equality checks zero cost and the least accepted threshold gives the exact optimum. Albrecht’s implementation independently confirms the multiple-tree domain.",
+        "evidence": ["https://doi.org/10.1177/117693430700300017", "https://doi.org/10.1016/j.ipl.2013.02.010", "https://arxiv.org/pdf/1203.4067#page=6", "https://arxiv.org/pdf/1203.4067#page=10", "https://doi.org/10.1186/s12859-015-0660-7", "https://github.com/vltanh/phylogenetics-open-questions/blob/366436fa0067a9ebb3f2b3dfd58979f0f0ec0f2f/answers/literature--piovesan2013.1--binary-kernel.json"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-network/bordewich2007-computing": [
