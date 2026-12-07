@@ -8373,7 +8373,147 @@
    "text": "How can alignments be Gibbs-sampled under the TKF91 indel peeling likelihood, which does not augment the tree with missing data? No corresponding Gibbs alignment sampler exists, so the authors resort to a partial Metropolized independence sampler.",
    "kind": "theoretical",
    "tag": "problem",
-   "at": "Background, p. 2; Results (A partial Metropolized independence sampler), p. 4"
+   "state": "claimed",
+   "at": "Background, p. 2; Results (A partial Metropolized independence sampler), p. 4",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Provides an acceptance-one Gibbs update of the unordered leaf residue partition at fixed tree and TKF91 parameters, with no ancestral augmentation in the state or sampling step. The rational reference implementation uses the original positive event model; its compiled state count and prefix lattice can limit scale.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Collapsed Gibbs windows for TKF91 leaf homologies",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/lunter2005.2-collapsed-gibbs",
+       "shows": "An exact fixed-tree Gibbs transition samples the TKF91 leaf homology structure conditional on complete classes touching the exterior of a state-independent extant residue window. The sampler marginalizes canonical evolutionary histories using silent closure and draws only observable homology batches, with no sampled ancestral sequence, alignment or hidden event path.",
+       "draft": true
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "lean": [
+      {
+       "name": "CollapsedHomology",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/lunter2005.2-collapsed-gibbs/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-07",
+          "note": "Lean covers the lock criterion, event-history reindexing, the silent matrix sum, batch choice and transcript probabilities, detailed balance, prefix encoding and connectivity under windows with at most one residue per row. The model-specific event correspondence and positivity bridge are supplied by the cited model and the manuscript.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/3c1701b27c7dda28a86fa9a730021fcccd7ddfa2/answers/packages/lunter2005.2-collapsed-gibbs/lean/CollapsedHomology/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/3c1701b27c7dda28a86fa9a730021fcccd7ddfa2/answers/packages/lunter2005.2-collapsed-gibbs/docs/paper.pdf"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "failed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-07",
+          "note": "The frozen package elaborates with admitted proofs throughout Main and Solution, so its Lake build does not establish the advertised declarations.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/1327cab4b9c8bd4fa92666a040a0a5a6ac8c691c/answers/packages/lunter2005.2-collapsed-gibbs/lean/CollapsedHomology/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/1327cab4b9c8bd4fa92666a040a0a5a6ac8c691c/answers/packages/lunter2005.2-collapsed-gibbs/lean/palomar/CollapsedHomology/Solution.lean"],
+          "independent": true,
+          "earlier": true
+         },
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-07",
+          "note": "The reproducible standalone archive passed the pinned Lake build, the declaration axiom audit and Comparator in Lean, NanoDa and verified Con-Ron. Archive SHA256 0db84bf18afd27a736be8e635251ba26b53f0354a214b736eaa60dac34c92208.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/3c1701b27c7dda28a86fa9a730021fcccd7ddfa2/answers/packages/lunter2005.2-collapsed-gibbs/submission/SHA256SUMS", "https://github.com/vltanh/phylogenetics-open-questions/blob/3c1701b27c7dda28a86fa9a730021fcccd7ddfa2/answers/packages/lunter2005.2-collapsed-gibbs/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/3c1701b27c7dda28a86fa9a730021fcccd7ddfa2/answers/packages/lunter2005.2-collapsed-gibbs/lean/palomar/CollapsedHomology/comparator.json"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-07",
+          "note": "Lean derives geometric entry bounds and the silent fixed point, proves the exact transcript telescope and heat-bath equality, and constructs connected refinements through the discrete legal partition. Substitution and event compiler correctness are reviewed against Appendix C and the independent exact tests.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/3c1701b27c7dda28a86fa9a730021fcccd7ddfa2/answers/packages/lunter2005.2-collapsed-gibbs/lean/CollapsedHomology/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/3c1701b27c7dda28a86fa9a730021fcccd7ddfa2/answers/packages/lunter2005.2-collapsed-gibbs/checks/tkf91.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/3c1701b27c7dda28a86fa9a730021fcccd7ddfa2/answers/packages/lunter2005.2-collapsed-gibbs/checks/verify.py", "https://doi.org/10.1089/106652703322756122"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Checked the source canonical path weights and equivalence, H-edge identity components, nonempty batch projection, complete-class lock filter, strict silent row contraction, suffix telescoping and detailed balance. The all-root-birth construction assigns positive mass to legal partitions under the stated factors. Exact tests compare constrained fibers, the published one-state recursion and independently enumerated legal support.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/3c1701b27c7dda28a86fa9a730021fcccd7ddfa2/answers/packages/lunter2005.2-collapsed-gibbs/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/3c1701b27c7dda28a86fa9a730021fcccd7ddfa2/answers/packages/lunter2005.2-collapsed-gibbs/checks/verify.py", "https://doi.org/10.1089/106652703322756122"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Lunter et al. 2005 pp. 2 and 4 use leaf homology as the state and ask how to Gibbs-update it without ancestral augmentation. The sampler chooses extant observable batches with exact posterior weights under complete exterior locks and sums over every ancestral sequence and event path.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/3c1701b27c7dda28a86fa9a730021fcccd7ddfa2/answers/packages/lunter2005.2-collapsed-gibbs/README.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/3c1701b27c7dda28a86fa9a730021fcccd7ddfa2/answers/packages/lunter2005.2-collapsed-gibbs/docs/paper.pdf", "https://pmc.ncbi.nlm.nih.gov/articles/PMC1087833/"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "Provides the complete-history probability law whose projection gives leaf homology masses. A direct Gibbs draw conditional on extant window locks requires summation over compatible silent paths and observable emission batches.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "An Efficient Algorithm for Statistical Multiple Alignment on Arbitrary Phylogenetic Trees",
+       "url": "https://doi.org/10.1089/106652703322756122",
+       "authors": "Lunter et al.",
+       "year": "2003",
+       "shows": "Canonical histories, the eligibility set update, and the normalization of the finite positive event model."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Section 7.1 and Appendix A establish the canonical history law. Appendix C pp. 887–888 give the eligibility-state graph and scalar normalization for exact sampling of full paths. Lunter et al. 2005 p. 4 ask how to update extant homologies without augmenting the tree.",
+        "evidence": ["https://doi.org/10.1089/106652703322756122", "https://pmc.ncbi.nlm.nih.gov/articles/PMC1087833/"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "lunter2005.3",
