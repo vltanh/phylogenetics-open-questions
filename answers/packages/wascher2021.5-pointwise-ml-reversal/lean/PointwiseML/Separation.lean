@@ -1,4 +1,8 @@
-import PointwiseML.Decision
+module
+
+public import PointwiseML.Decision
+
+@[expose] public section
 
 namespace PointwiseML
 
@@ -21,20 +25,20 @@ theorem witness_sequence_bound {ε : ℝ} {S : ℕ} (hS : 0 < S) :
   have hS' : (S : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hS)
   norm_num [witnessRate, totalLengthBound, postRootLengthBound]
   field_simp [hS']
-  <;> ring
+  ring
 
 theorem witness_gene_bound {ε : ℝ} (hε : 0 < ε) {m : ℕ} (hm : 0 < m) :
     1 - ε < geneRisk 1 (witnessDuration ε m) (witnessDuration ε m) m := by
   have hm' : (0 : ℝ) < m := by exact_mod_cast hm
   have hδ : 0 ≤ witnessDuration ε m := by unfold witnessDuration; positivity
-  have hlow := gene_risk_late_lower (λ := 1) (η := witnessDuration ε m)
+  have hlow := gene_risk_late_lower (rate := 1) (η := witnessDuration ε m)
     (Δ := witnessDuration ε m) m (by norm_num) hδ
   have he : lateMass 1 (witnessDuration ε m) (witnessDuration ε m) m =
       Real.exp (-ε / 2) := by
     unfold lateMass witnessDuration
     congr 1
     field_simp [ne_of_gt hm']
-    <;> ring
+    ring
   rw [he] at hlow
   have hexp := Real.add_one_le_exp (-ε / 2)
   linarith

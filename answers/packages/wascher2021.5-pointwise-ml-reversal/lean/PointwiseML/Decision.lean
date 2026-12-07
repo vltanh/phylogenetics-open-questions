@@ -1,4 +1,8 @@
-import PointwiseML.Coalescent
+module
+
+public import PointwiseML.Coalescent
+
+@[expose] public section
 
 namespace PointwiseML
 
@@ -23,7 +27,7 @@ theorem ml_error_is_support {Ω : Type*} [MeasurableSpace Ω]
     by_contra hnot
     have := hzero x hnot
     have := h₀ x
-    simp only [Set.mem_setOf_eq] at hx
+    simp only [Set.mem_ofPred_eq] at hx
     linarith
   · exact hwin x
 
@@ -103,9 +107,9 @@ theorem locus_failure_bound {Ω : Type*} [MeasurableSpace Ω]
     (hL : Integrable L P) (hq : Integrable (fun x => q x ^ k) P)
     (hretain : ∀ x, Real.exp (-ν * L x) ≤ q x) :
     1 - (∫ x, q x ^ k ∂P) ≤ ν * (k : ℝ) * (∫ x, L x ∂P) := by
-  have hi := integral_mono
-    ((integrable_const (1 : ℝ)).sub hq) (hL.const_mul (ν * (k : ℝ)))
-    (fun x => conditional_locus_failure_bound k (hretain x))
+  have hi : (∫ x, 1 - q x ^ k ∂P) ≤ ∫ x, ν * (k : ℝ) * L x ∂P :=
+    integral_mono ((integrable_const (1 : ℝ)).sub hq) (hL.const_mul (ν * (k : ℝ)))
+      (fun x => conditional_locus_failure_bound k (hretain x))
   simpa only [integral_sub (integrable_const (1 : ℝ)) hq,
     integral_const, probReal_univ, smul_eq_mul, one_mul,
     integral_const_mul] using hi
@@ -162,9 +166,7 @@ theorem ml_error_lower_on_losing_constant {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P] (C : Set Ω)
     (f₀ f₁ : Ω → ℝ) (hwin : ∀ x ∈ C, f₁ x < f₀ x) :
     P.real C ≤ P.real {x | f₁ x < f₀ x} := by
-  apply measureReal_mono
-  intro x hx
-  exact hwin x hx
+  exact measureReal_mono (fun x hx => hwin x hx) (measure_ne_top P _)
 
 end
 end PointwiseML
