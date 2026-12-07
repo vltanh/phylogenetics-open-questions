@@ -1,0 +1,325 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\DeclareMathOperator{\sep}{sep}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\title{Quartet separation distances for multicopy gene trees}
+\author{Formal Phylogenetics project}
+\date{4 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+STEQ counts the resolved quartets that separate two focal species.
+For a multilabeled gene tree, choosing one copy uniformly per represented
+species gives an exact extension of this count. We compute its conditional
+expectation in $O(Lm^2)$ arithmetic operations for a binary locus with $L$
+copy leaves and $m$ species, and compute the three support weights for a
+queried quartet in $O(L)$ time. Across loci, raw averaged separations can
+favor an incorrect species split even in the one-copy multispecies
+coalescent model. Aggregating the support weights by their modal split
+gives a consistent construction under a conditional modal-gap
+assumption. An adaptive search uses $O(n\log n)$ quartet queries and
+outputs the ordinary STEQ distance of the inferred tree.
+\end{abstract}
+
+\section{Input and target}
+Saha et al.\ \cite[Sections 2.1--2.2 and 5]{steq} define raw STEQ
+separation counts on single-copy gene trees and ask to extend the framework
+to multi-copy gene trees. We use unrooted trees with distinct leaves and
+a map from the leaves to their species labels. We suppress degree-two
+vertices. A resolved induced quartet separates $s,t$ when they lie on
+opposite sides of its internal edge. An unresolved quartet contributes
+zero. Every quartet uses four distinct species.
+
+For a gene tree $G$ and each represented species $r$, let $X_r$ be an
+independent uniform choice from its leaves. The induced tree on these
+representatives is $G_X$. We define
+\[
+D_G(s,t)=\E[\sep_{G_X}(s,t)\mid G],
+\]
+where $\sep$ is the raw single-copy STEQ count. For each pair, use the mean
+over loci containing both species, with the entry absent when no such
+locus exists. This is STEQ's pairwise coverage convention and agrees with
+its raw distance for single-copy input. The definition is for the raw
+count in Saha et al.\ Section 2.1.
+
+The product of inverse within-locus multiplicities is also the uniform
+importance weighting in TREE-QMC, with the labels taken as species
+\cite[Eq.~2 and normalization section]{treeqmc}\cite[Appendix A]{weighted}.
+The formulas below compute the raw separation statistic directly, and
+compute a queried quartet without constructing a quartet graph. The
+statistical use of modal quartets follows Markin and Eulenstein
+\cite{markin} and the quartet-distance construction of Rhodes \cite{rhodes}.
+
+\section{Direct raw distances and queried supports}
+Fix an internal vertex $v$. Its incident arms are the leaf sets in the
+components of $G-v$. For any union $U$ of arms let $a_U(r)$ be the
+fraction of copies of species $r$ in $U$. For a pair of distinct arms $X,Y$
+let $Z$ be the union of the remaining arms and put $b_r=a_Z(r)$.
+Set $B=\sum_r b_r$, $C=\sum_r b_r^2$ and
+$B'=B-b_s-b_t$, $C'=C-b_s^2-b_t^2$.
+
+\begin{theorem}[Raw separation]
+If $G$ represents $m$ species, sum
+\begin{equation}
+\frac12\left[a_X(s)a_Y(t)+a_X(t)a_Y(s)\right]
+\left[B'(m-3-B')+C'\right]
+\label{eq:raw}
+\end{equation}
+over unordered distinct arm pairs $X,Y$ at every internal $v$. For each
+distinct $s,t$ this sum equals $D_G(s,t)$. All entries can be computed in
+$O(Lm+m^2\sum_v\deg(v)^2)$ arithmetic operations and $O(Lm+m^2)$
+space. For a binary tree the time bound is $O(Lm^2)$.
+\end{theorem}
+
+\begin{proof}
+For a realized four-leaf restriction with $s,t$ separated, both branch
+vertices have $s,t$ in distinct arms $X,Y$, exactly one witness in their
+union and the other witness in $Z$. Conversely, these conditions give
+the $2,1,1$ occupancy of three arms at a branch vertex of a resolved
+separating quartet. The two branch vertices are distinct and each is
+counted once. Unresolved restrictions have a single degree-four branch
+vertex, and such a vertex cannot have occupancy $2,1,1$.
+
+For fixed $v,X,Y,s,t$, the first bracket is the probability that $s,t$
+occupy the two specified arms. To count the witness in $Z$, choose a
+species $u$ other than $s,t$ with weight $b_u$, and independently choose
+a different witness outside $Z$ with weight $1-b_w$. The unrestricted
+product is $B'(m-2-B')$. Subtract the equal-species choices of total
+weight $B'-C'$. The result is the second bracket. Independence among
+different representatives yields the product, and halving accounts for
+the two counted vertices. The formula follows by linearity of
+expectation.
+
+Use a postorder pass to obtain the vector of copy masses under every
+edge in one direction and subtract from the all-ones vector for the
+other direction. The vectors cost $O(Lm)$ time and space. Per unordered
+arm pair, form $B,C$ in $O(m)$ work and update each of the $\binom m2$
+species pairs in constant arithmetic time. Stream the vectors of each
+node's incident arms and accumulate an $m$-by-$m$ matrix. Loci can be
+processed separately and averaged with pair-specific occupancy counts.
+\end{proof}
+
+For a covered quartet $q=\{a,b,c,d\}$, let
+$p_G(ab|cd)=\Prb(G_X|q=ab|cd\mid G)$, and relabel for the other
+two splits. At an internal node write $a_i(r)$ for its arm masses and
+$Q_{st}=\sum_i a_i(s)a_i(t)$.
+
+\begin{theorem}[Linear-time quartet support]
+For each of the three splits, sum the following terms with its labels
+in the positions $ab|cd$:
+\begin{equation}
+\begin{aligned}
+\frac12\sum_i\bigg[& a_i(a)a_i(b)\left((1-a_i(c))(1-a_i(d))-Q_{cd}+a_i(c)a_i(d)\right)\\
+ &+a_i(c)a_i(d)\left((1-a_i(a))(1-a_i(b))-Q_{ab}+a_i(a)a_i(b)\right)
+\bigg].
+\end{aligned}
+\label{eq:quartet}
+\end{equation}
+The outer sum over internal nodes gives exactly $p_G(ab|cd)$.
+All three probabilities take $O(L)$ time and space, also for
+multifurcating input.
+\end{theorem}
+
+\begin{proof}
+At each branch vertex the two copies on one side of the split occupy
+one common arm $i$. The other two copies occupy distinct arms outside
+$i$. Their mass on the arms outside $i$ is the product of the two
+complements minus $(Q_{cd}-a_i(c)a_i(d))$ or its analog for $a,b$.
+The two branch vertices account for the two choices of which cherry is
+together. An unresolved restriction has no such vertex. Halving gives
+the claimed probability. Each node requires two passes over its arm
+vectors of length four per split. The total degree of the graph is
+linear in its size, which is $O(L)$ after suppressing degree-two vertices.
+\end{proof}
+
+\section{Modal aggregation and the output distance}
+For each queried $q$, average the three $p_G$ values over loci that
+contain all four species. Report a split with maximum average, breaking
+ties by a fixed ordering. The resulting quartet oracle may be used
+adaptively.
+
+\begin{theorem}[Conditional recovery and arithmetic cost]
+Let $S$ be a binary unrooted species tree on $n\ge4$ labels and let
+$k$ independent identically distributed gene trees have total $N$
+copy leaves. Write $s_q$ for the true split on $q$. Suppose
+\begin{align*}
+ \Prb(q\subseteq \operatorname{species}(G)) &\ge \rho>0,\\
+ \E[p_G(s_q)-p_G(s)\mid q\subseteq \operatorname{species}(G)] &\ge \delta>0
+ \qquad(s\ne s_q)
+\end{align*}
+for every quartet $q$. Then a procedure using
+$O(n\log n)$ quartet queries and $O(n\log n\,N+n^2)$ arithmetic
+operations returns $S$ with probability at least
+\[
+ 1-\binom n4\left[e^{-k\rho/8}+2e^{-k\rho\delta^2/4}\right].
+\]
+Its output distance can be the raw STEQ separation of the returned
+tree, which is additive on that tree.
+\end{theorem}
+
+\begin{proof}
+The probability of fewer than $k\rho/2$ covering loci for $q$ is at most
+$e^{-k\rho/8}$ by the binomial lower-tail bound. Conditional on the
+occupancy indicators, the covered loci are independent with the fixed
+conditional law, so their differences for either competitor have mean
+at least $\delta$ and lie in $[-1,1]$. Given $b\ge k\rho/2$ covered
+loci, Hoeffding's inequality bounds the probability that a competing
+empirical mean reaches the true mean by $e^{-b\delta^2/2}$.
+Union bound over two competitors and all $q$ gives the displayed
+probability, also for an adaptive sequence of queries.
+
+Use the vertex-search principle of Q-RAND
+\cite[Theorem 2]{wu}. Begin with the unique three-tip topology. To insert
+a species, all edges of the current tree are initially candidate
+attachment edges. At a centroid of the candidate subtree, take a
+representative from each of the three arms of the full current tree and
+query their quartet with the new species. The representative paired
+with the new species specifies the only arm containing its true
+attachment. Keep that arm of the candidate subtree including the
+incident edge. A centroid for $h$ candidate edges leaves at most
+$\lfloor(h+1)/2\rfloor$ candidates in the chosen arm, by the vertex
+separator property and by counting the incident edge. When $h>1$ the
+centroid has candidate degree at least two and is trivalent in the full
+tree. The remaining candidate edges form a subtree and $h-1$ at least
+halves per step. A single edge then fixes the insertion. Induction shows
+that correct queried modes recover the restriction of $S$ at every step.
+
+Two linear tree passes at the start of each insertion can store one leaf
+on each oriented edge side. Finding centroids and restricting successive
+candidate subtrees costs a geometric sum of their sizes. Thus the
+bookkeeping takes $O(n^2)$ time in all. Scanning the loci for each
+quartet query costs $O(N)$ by the preceding theorem. The output distance
+cost stated below contributes $O(n^2)$ more.
+\end{proof}
+
+For the unrooted DLCoal model of Markin and Eulenstein
+\cite[Section 2, Theorems 4.1--4.2]{markin}, sampled gene trees are the
+true gene-tree topologies, with one sampled lineage per extant locus-tree
+copy under their assumptions. Their uniform representative theorem and
+the four-species argument in their proof of Theorem 4.1 give the strict
+conditional gap. A finite number of quartets and positive coverage give
+uniform positive $\rho,\delta$. For the MSC with multiple individuals
+per species, projection to a uniformly sampled representative per
+species gives the ordinary quartet MSC law by coalescent sampling
+consistency. This requires sampling independent of the quartet outcome
+given the covered species, and finite positive quartet internal lengths.
+The argument applies when the independently sampled loci obey these
+assumptions. In the DLCoal application, coverage is the existence of the
+four sampled species under the model. Other copy-generating or missingness
+mechanisms are covered
+whenever they give the stipulated conditional modal gaps. Estimated
+gene trees may violate the condition.
+
+\begin{proposition}[Computing the output distance]
+At a trivalent vertex with incident arm sizes $a,b,c$, assign the half of
+the edge toward arm $a$ length $[(b-1)(c-1)+a-1]/2$. Do the same for the
+other directions. Sum the two endpoint contributions per edge, using
+zero at a leaf. Then path distances are exactly the raw STEQ
+separations of that binary tree.
+\end{proposition}
+
+\begin{proof}
+For a path through the arms of sizes $a,b$, the local count in
+\eqref{eq:raw} is $c(a+b-2)/2$. The two half-edge formulas at this
+vertex sum to that quantity. Each vertex on the path contributes
+precisely these two halves and all other vertices contribute zero.
+Every internal edge has positive length, since an arm containing the
+opposite side of an internal edge has size at least two. A positive
+constant can be added to every off-diagonal distance by adding half
+that constant to every pendant length. A cherry pair can have distance
+zero in the raw dissimilarity. The positive shift produces a metric with
+the same internal edge lengths. An initial subtree-size pass and a
+distance pass per leaf take $O(n^2)$ total time. Equivalently, the
+distance is an affine transform
+of the quartet metrization in Rhodes \cite[Theorem 2]{rhodes}.
+\end{proof}
+
+\section{Finite positive-edge counterexample to raw averaging}
+With complete single-copy gene trees the expectation of raw STEQ
+cannot in general be the additive metric of the true species topology.
+On a binary tree, Rhodes's Theorem 2 relates his quartet metrization to the raw
+separation by $d_Q(s,t)=2\sep(s,t)+2n-4$, for $s\ne t$.
+His Remark 17 demonstrates the failure at a limiting species-tree
+caterpillar. A finite, positive-edge instance uses the same rooted
+caterpillar
+$(((((a,b):x,c):y,d):z,e):w,f)$ under the ordinary MSC. Set
+$e^{-x}=e^{-z}=e^{-w}=1/64$ and $e^{-y}=63/64$ in coalescent units.
+Unspecified pendant lengths may be positive and do not affect the
+unrooted quartet probabilities. The rooted species tree may also be
+made ultrametric by suitable choice of its pendant lengths.
+
+Let $r_{ij}$ be the product of coalescent survivals on the species path
+from $i$ to $j$. For each four-set, form $v_{ij|uv}=r_{ij}r_{uv}$.
+The unique largest $v$ corresponds to the species split and the other
+two are equal. The internal-edge survival is $s=\sqrt{v_{\rm other}/v_{\rm max}}$,
+since the internal edge enters each opposite-side path. The MSC
+probabilities are $1-2s/3,s/3,s/3$. Each split's probability contributes
+to the four pairs it separates. Summing over fifteen four-sets gives the
+following table for $\overline D=\E[D_G]$:
+\[
+\begin{array}{lc}
+\toprule
+\text{Sum for the four-set }\{a,c,d,e\}&\text{Exact value}\\
+\midrule
+\overline D(a,c)+\overline D(d,e)&8821/1024\\
+\overline D(a,d)+\overline D(c,e)&26657/3072\\
+\overline D(a,e)+\overline D(c,d)&6574145/786432\\
+\bottomrule
+\end{array}
+\]
+This calculation is reproduced using rational arithmetic in the companion
+check. The species split is $ac|de$, but the third sum is strictly
+smaller than the first and all three sums differ. The population mean
+fails additivity on $S$, contradicting the raw-distance assertion in
+Saha et al.\ \cite[Theorem 2]{steq}. The effect of their Section 2.4
+normalization remains open here.
+
+\section{Scope and credit}
+The extension computes a raw count for every pair and every multilabeled
+tree, with a consistent inference rule under the specified distributional
+assumption. The algorithm may encounter a missing quartet or incompatible
+choices at finite sample size. The prototype uses rational arithmetic and
+its checks use synthetic trees. The complexity claims count arithmetic
+operations. Software integration, empirical accuracy comparisons, and
+likelihood branch-length estimation require separate evaluation.
+Lean verifies the distinct-witness and distinct-arm identities, the
+weighted count given two-branchpoint incidence, and the local half-edge sum.
+The incidence, complexity, reconstruction, and probability arguments
+appear in the manuscript.
+
+Prottoy Saha and colleagues formulated the problem. The uniform
+weighting, DLCoal modal quartet theorem, quartet metrization, and
+centroid search are credited to their authors in the references.
+The-Anh Vu-Le directed the project.
+
+\begin{thebibliography}{9}
+\bibitem{steq} P. Saha et al. STEQ: A statistically consistent quartet
+distance based species tree estimation method. bioRxiv, v1, 2026.
+\href{https://doi.org/10.64898/2026.02.27.708511}{doi:10.64898/2026.02.27.708511}.
+\bibitem{rhodes} J. A. Rhodes. Topological metrizations of trees, and new
+quartet methods of tree inference. IEEE/ACM TCBB 17(6), 2020.
+\href{https://doi.org/10.1109/TCBB.2019.2917204}{doi:10.1109/TCBB.2019.2917204}.
+\bibitem{markin} A. Markin and O. Eulenstein.
+Quartet-based inference is statistically consistent under the unified
+duplication-loss-coalescence model. Bioinformatics 37(22), 2021.
+\href{https://doi.org/10.1093/bioinformatics/btab414}{doi:10.1093/bioinformatics/btab414}.
+\bibitem{treeqmc} Y. Han and E. K. Molloy.
+Improving quartet graph construction for scalable and accurate species
+tree estimation from gene trees. Genome Research 33, 2023.
+\href{https://doi.org/10.1101/gr.277629.122}{doi:10.1101/gr.277629.122}.
+\bibitem{weighted} Y. Han and E. K. Molloy.
+Improved robustness to gene tree incompleteness, estimation errors, and
+systematic homology errors with weighted TREE-QMC. Systematic Biology 74(5), 2025.
+\href{https://doi.org/10.1093/sysbio/syaf009}{doi:10.1093/sysbio/syaf009}.
+\bibitem{wu} G. Wu, M.-Y. Kao, G. Lin and J.-H. You.
+Reconstructing phylogenies from noisy quartets in polynomial time with
+a high success probability. Algorithms for Molecular Biology 3, 2008.
+\href{https://doi.org/10.1186/1748-7188-3-1}{doi:10.1186/1748-7188-3-1}.
+\end{thebibliography}
+\end{document}
