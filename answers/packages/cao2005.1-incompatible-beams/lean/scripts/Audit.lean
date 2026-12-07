@@ -1,0 +1,9 @@
+module
+import BeamDependence.Solution
+
+#print axioms BeamDependenceChallenge.source_pair_optima
+#print axioms BeamDependenceChallenge.kept_beams_order
+#print axioms BeamDependenceChallenge.strongest_unpadded
+#print axioms BeamDependenceChallenge.incompatible_completions
+#print axioms BeamDependenceChallenge.padded_completions
+#print axioms BeamDependenceChallenge.stage_zero_changes_output
