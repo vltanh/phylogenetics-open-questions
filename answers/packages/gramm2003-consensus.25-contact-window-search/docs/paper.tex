@@ -1,0 +1,199 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{A bounded search tree for contact-map overlap with sparse candidate windows}
+\author{The-Anh Vu-Le}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Contact-map overlap maximizes the number of edges preserved by a strictly
+increasing partial bijection between the vertices of two ordered graphs.
+If the required overlap misses few contacts in either graph, a rank argument
+confines every useful match to a narrow position window. We branch on the
+source contacts with more than two possible partners in these windows.
+The remaining choice problem reduces to Vertex Cover with a perfect matching
+and a small budget above the linear-programming optimum. This gives an exact
+bounded search tree on a structural class that permits both crossing and nested
+contacts and an exact fixed-parameter algorithm under a measure of departures
+from that class.
+\end{abstract}
+
+\section{Model and prior work}
+
+Gramm asks whether the bounded search tree idea of his Sec.~8.2 can be applied
+to exact Contact Map Overlap, possibly under a structural restriction
+\cite[Sec.~8.4, Question~4, p.~154]{gramm}. A contact map is an undirected
+simple graph on an ordered vertex set. A contact is represented once as
+$(i,j)$ with $i<j$. An overlap witness is a strictly increasing bijection
+between subsets of the two vertex sets. Its score is the number of contacts
+of the first map whose endpoints are matched to a contact of the second.
+The decision version specifies a required score $M$. The alphabet is unary,
+so the order and contact constraints are the only constraints on the map.
+
+Goldman, Istrail and Papadimitriou give polynomial-time optimization
+for two degree-at-most-two maps when one is a stack or staircase
+\cite[Sec.~C, Theorem~3]{gip}. Gramm gives a polynomial test for
+preserving every contact of a pattern whose contacts are pairwise disjoint
+or crossing \cite{crossing}. Strickland, Barnes and Sokol give a maximum-clique formulation
+using candidate contact correspondences \cite{strickland}. Andonov,
+Malod-Dognin and Yanev achieve exact branch-and-bound via a Lagrangian
+relaxation \cite{andonov}. The contribution here is an input-derived window
+and a bound on the search tree in terms of the missed contacts and local
+candidate counts, using the contact compatibility formulation.
+
+\section{Windows from the contact deficit}
+
+Begin by dropping isolated vertices and renumbering each graph in order.
+This preserves the decision problem. Every match used by a scored contact has
+a nonisolated endpoint on each side. A witness may therefore be restricted to
+the endpoints of its scored contacts before deleting isolated vertices.
+The inverse renumbering embeds any resulting witness into the original maps.
+
+Write $G,H$ for the two reduced maps. If $M=0$ return yes, and if
+$M>\min(|E(G)|,|E(H)|)$ return no. Otherwise define
+\[
+a=|E(G)|-M,\qquad b=|E(H)|-M,\qquad k=a+b .
+\]
+A candidate of $e=(i,j)\in E(G)$ is an edge $f=(p,q)\in E(H)$ for which
+\[
+i-2a\le p\le i+2b,\qquad j-2a\le q\le j+2b .
+\]
+The inequalities here use signed differences. A candidate takes both endpoint
+matches $i\mapsto p$ and $j\mapsto q$.
+
+\begin{lemma}\label{lem:window}
+There is an overlap witness of score at least $M$ if and only if one can
+choose candidates for $M$ distinct source contacts with every two endpoint
+matches consistent and strictly order-preserving.
+\end{lemma}
+
+\begin{proof}
+Given a witness, retain exactly $M$ scored contacts and restrict its
+domain and range to their endpoints. Because the witness is injective,
+these $M$ contacts use $M$ distinct contacts on each side. Every discarded
+vertex in $G$ is incident to an unretained contact since it was not isolated.
+Each such contact can account for at most two discarded vertices, so at most
+$2a$ vertices of $G$ are outside the restricted domain. At most $2b$ are outside
+the restricted range in $H$. Counting vertices from zero, let $r$ be the
+rank of a matched endpoint $i\mapsto p$ in the restricted bijection. Then
+$0\le i-r\le2a$ and $0\le p-r\le2b$, which yields the window bound.
+The selected candidates inherit pairwise consistency and order.
+
+Conversely, the endpoint matches of a family satisfying these pairwise
+conditions define an increasing bijection between their union of source
+vertices and union of target vertices. A shared source endpoint is given
+one target, a shared target has one source, and all strict inequalities
+agree. This map preserves every chosen contact. Two different sources
+cannot map to the same target contact.
+\end{proof}
+
+Every window contains at most $(2k+1)^2$ possible ordered endpoint pairs;
+let $B=(2k+1)^2$. Compute every candidate list in polynomial time by tests
+against the target contacts. Let $t$ be the number of source contacts whose
+candidate list has more than two entries. Both counts are for this instance
+and this required score.
+
+\section{Reducing the remaining choices to a bounded search}
+
+Branch on each of the $t$ source contacts, choosing either one of its
+candidates or omission. A branch is discarded if its chosen candidates
+conflict. Delete every remaining candidate incompatible with any already
+chosen one. If a remaining source contact has an empty list it must be
+omitted. Let $d$ be the number of these forced omissions and the explicit
+omissions in the branch. If $d>a$ discard the branch and otherwise let
+$h=a-d$. The undecided source contacts have one or two options.
+One option can be duplicated to make two slots for each contact.
+
+\begin{lemma}\label{lem:cover}
+Suppose $r$ source contacts remain with two slots each and the budget is to
+omit at most $h$ of them. Make a graph with one vertex for every slot.
+Join the two slots of each contact by an edge, and join slots of different
+contacts exactly when their candidates are incompatible. Then the remaining
+choice problem is equivalent to a vertex cover of size at most $r+h$ in this
+graph. The vertex cover relaxation has optimum $r$.
+\end{lemma}
+
+\begin{proof}
+The complement of a vertex cover is an independent set. Each edge joining the
+two slots of one contact allows at most one of them in an independent set.
+The other edges enforce pairwise compatibility. Thus an independent set of
+size at least $r-h$ keeps all but at most $h$ contacts, and every such compatible
+choice extends to an independent set by choosing one slot per kept contact.
+Complementation gives the stated bound even if $h\ge r$. For the relaxation,
+the $r$ disjoint slot edges give $r$ lower bounds of one on the sum of the two
+variables for each contact. Assigning $1/2$ to every slot attains their sum.
+\end{proof}
+
+\begin{theorem}\label{thm:algorithm}
+Contact Map Overlap at threshold $M$ has a bounded search tree with running time
+\[
+  ((2k+1)^2+1)^t\,2.3146^a\,\operatorname{poly}(\text{input size}).
+\]
+In particular, it is fixed-parameter tractable in $k+t$. On instances with
+at most two candidates in every source contact's rectangle it is
+fixed-parameter tractable in $k$ alone.
+\end{theorem}
+
+\begin{proof}
+There are at most $(B+1)^t$ branches. At each leaf, Lemma~\ref{lem:cover}
+allows the branching algorithm for Vertex Cover above LP of Lokshtanov et al.
+\cite[Theorem~2 in the authors' full text]{lnrrs}, with its parameter exactly
+$h\le a$. The complement of the returned cover supplies enough remaining
+candidates to form a compatible family of at least \(M\) contacts.
+Taking any \(M\) of them and applying Lemma~\ref{lem:window} gives the
+required witness.
+For completeness, run the branch matching the retained $M$ contacts of a
+witness. The additional forced omissions never include one of those contacts
+because all its preserved candidates are compatible with that branch.
+\end{proof}
+
+The two-choice class is testable directly on the input. A sufficient
+condition is that every target rectangle with at most $2k+1$ integer positions in both
+coordinates contains at most two contacts. This can hold even if the
+contact map has both nested and crossing pairs. For example, split $2L^2$
+vertices into halves, and match $uL+v$ in the first half to $L^2+vL+u$
+in the second for $0\le u,v<L$. Take $L\ge2k+2$ and $L\ge2$. Two distinct
+contacts cannot differ by at most $2k$ in both coordinates. If either of
+$|\Delta u|,|\Delta v|$ is at least two, one coordinate differs by at
+least $L+1$. Otherwise any nonzero one forces a difference of at least
+$L-1$. A pair sharing $u$ with increasing $v$ crosses, whereas the
+contacts indexed by $(0,1)$ and $(1,0)$ are nested. All vertices are incident
+to a contact in this example. No restriction is imposed on the degrees
+or ordering patterns of the source map. The proof gives a positive answer
+for the restricted class, with the deficit-only complexity of general maps
+outside the result.
+
+\section*{Credits}
+Jens Gramm posed the search-tree question. The ordered-graph model,
+compatibility formulation, and Vertex Cover branching subroutine come from
+the references below. The-Anh Vu-Le directed the work.
+
+\begin{thebibliography}{9}
+\bibitem{gramm} Jens Gramm. \emph{Fixed-Parameter Algorithms for the Consensus Analysis of
+Genomic Data}. Dissertation, Universit\"at T\"ubingen, 2003.
+\href{https://d-nb.info/973911271/34}{German National Library}.
+\bibitem{gip} Deborah Goldman, Sorin Istrail and Christos H. Papadimitriou. Algorithmic
+Aspects of Protein Structure Similarity. \emph{FOCS 1999}, 512--521.
+\href{https://doi.org/10.1109/SFFCS.1999.814624}{Proceedings}.
+\bibitem{crossing} Jens Gramm. A Polynomial-Time Algorithm for the Matching
+of Crossing Contact-Map Patterns. \emph{IEEE/ACM Trans.\ Comput.\ Biol.\ Bioinform.}
+1(4), 171--180, 2004. \href{https://doi.org/10.1109/TCBB.2004.35}{DOI}.
+\bibitem{strickland} Dawn M. Strickland, Earl R. Barnes and Joel S. Sokol. Optimal
+Protein Structure Alignment Using Maximum Cliques.
+\emph{Operations Research} 53(3), 389--402, 2005.
+\href{https://doi.org/10.1287/opre.1040.0189}{DOI}.
+\bibitem{andonov} Rumen Andonov, No\"el Malod-Dognin and Nicola Yanev.
+Maximum Contact Map Overlap Revisited.
+\emph{Journal of Computational Biology} 18(1), 27--41, 2011.
+\href{https://doi.org/10.1089/cmb.2009.0196}{DOI}.
+\bibitem{lnrrs} Daniel Lokshtanov, N. S. Narayanaswamy, Venkatesh Raman,
+M. S. Ramanujan and Saket Saurabh. Faster Parameterized Algorithms Using
+Linear Programming. \emph{ACM Transactions on Algorithms} 11(2),
+15:1--15:31, 2014. \href{https://arxiv.org/abs/1203.0833}{Authors' full text}. \href{https://doi.org/10.1145/2566616}{DOI}.
+\end{thebibliography}
+\end{document}
