@@ -1,0 +1,8 @@
+# Scope of the Lean proofs
+
+| Manuscript result | Lean coverage |
+| --- | --- |
+| Theorem 1, projection | `missed_eq_zero_iff` identifies when no cross-split quartet is missed. `proxy_marginal_sum` gives the finite replication identity for the two proxy marginals. `projected_candidate_of_score_sum` chooses a repair at least as good as its mean bound, and `allSplits_of_projection_bound` derives preservation of every shared split from the quantitative repair bound. The manuscript constructs each glued proxy tree and establishes the score inputs to these lemmas. |
+| Theorem 2, local decomposition | `scoreParts_of_partition` proves the score formula given the centered-four-set partition and agreement on fixed four-sets. `additiveOptimal_iff_coordinates` and `additiveOptimal_count` verify the optimization and multiplicity under independent local choices. The manuscript establishes the partition and gluing bijection for unrooted trees. |
+| Tripartition score | `accumulate_tripCount` exchanges accumulation over nodes with the sum over weighted quartets. `doubleScore_of_two_anchors` gives the score normalization from the stated anchor multiplicities. The manuscript proves the geometric two-anchor rule. |
+| Theorem 3, local recurrence | `recurrence` proves that the exact attainable subtree optimum is the largest sum of its two optimal child scores and its tripartition contribution. The Python solver stores ties and a traceback in the subset dynamic program. The manuscript gives the complexity bound and the graph checks compare score, traceback and counts against unrestricted enumeration. |
