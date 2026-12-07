@@ -1,0 +1,5 @@
+import AnchoredDecoder.Solution
+
+#print axioms AnchoredDecoder.hybrid_iff_universal
+#print axioms AnchoredDecoder.attachment_equal_from_comparisons
+#print axioms AnchoredDecoder.anchored_transport
