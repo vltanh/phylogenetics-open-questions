@@ -1,11 +1,9 @@
-# Final source review
+# Mathematical source review
 
-Reviewed on 29 November 2026 by the primary research agent and an independent parallel research agent.
+Definition 10 gives NC1–NC5 and requires exactly one of the alternatives in NC4. Lemma 20 states the ordinary and reticulate quota bounds independently. Its NC3 argument transfers support from a reticulate pair to its required ordinary pair. Support greater than the reticulate quota only ensures that the ordinary pair also passes when the ordinary quota is no larger. [Published source](https://doi.org/10.7155/jgaa.00633)
 
-The independent reviewer read the manuscript and all four proof modules. The review found the universal quota characterization, all three four-taxon necessity witnesses, the four-distinct-ballot NC3 counterexample, and the inclusion-least/greatest repairs mathematically sound. It checked that strict threshold equality, zero weights, repeated-index NC5 quantification, and vacuous empty-type cases do not change the stated result. No blocking source-level proof or interface issue was found.
+The distinct compatible encodings at `(3/4, 2/3)` give support `3/4` to a reticulate pair and its required ordinary pair. The strict inequalities admit the former and omit its prerequisite. The default `(1/2, 2/3)` satisfies the cross-quota condition. The ordinary crossing pairs and the reticulate triple give the separate lower bounds.
 
-The primary agent independently checked the literal published definitions and Lemma 20 against the journal PDF, verified the missing cross-quota condition, and inspected the four graph witnesses. The independent executable checker recomputes their encodings by reachability and vertex deletion, rather than reading the asserted set-pair systems as its answer.
+For the addition repair, every added ordinary pair has support above the reticulate quota. The common-ballot arguments establish pair and triple compatibility for the repaired systems. In any compatible extension the missing prerequisites are forced, and every compatible subsystem must omit reticulate pairs whose prerequisites are absent. The conclusion describes inclusion extrema.
 
-The final four-page PDF was built twice with LaTeX. Every rendered page was visually inspected: formulas, theorem map, references, margins, and page breaks are legible and unclipped. An initial orphaned bibliography page was eliminated before this final review.
-
-This is mathematical and source review, not Lean elaboration or kernel checking. No Lean compiler, runtime axiom audit, Comparator, NanoDa, external submission, or human peer review was run. The publication claim is Partial for the broad original question, with the exact rational weighted quota subclass and its canonical repairs fully claimed in the draft.
+The finite graph oracle recomputes the witness encodings through directed reachability and vertex deletion. The general identification of compatible encodings with compressed 1-nested networks uses the source's Theorem 12. General consensus axioms, including methods on different taxon sets and trinets, remain open here. [Verification and proof map](verification.md)

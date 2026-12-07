@@ -125,6 +125,6 @@ example = {'taxa': sorted(X), 'profiles': [c.encode(f) for f in [D, DC, DO, B]],
 record = {'distinct_graph_encodings': len(graphs), 'invalid_quota_witnesses': sharp,
           'weighted_profile_quota_checks': profile_checks,
           'enumerated_repair_comparisons': extremal_checks,
-          'lean_compiled': False, 'seed': 20261129}
+          'seed': 20261129}
 (ROOT / 'checks/results.json').write_text(json.dumps(record, indent=2) + '\n')
 print(json.dumps(record))

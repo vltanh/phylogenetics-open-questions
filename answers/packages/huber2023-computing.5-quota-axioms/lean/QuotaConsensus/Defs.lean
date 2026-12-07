@@ -67,4 +67,30 @@ def Universal (p q : ℚ) : Prop :=
   ∀ (n m : ℕ) (P : Fin m → System (Fin n)) (w : Fin m → ℚ),
     Weights w → (∀ i, Compatible (P i)) → Compatible (consensus P w p q)
 
+open Finset
+
+def base : System (Fin 4) :=
+  {(univ, ∅), ({0}, ∅), ({1}, ∅), ({2}, ∅), ({3}, ∅)}
+def ta : SP (Fin 4) := ({0, 1}, ∅)
+def tb : SP (Fin 4) := ({1, 2}, ∅)
+def ra : SP (Fin 4) := ({0}, {3})
+def rb : SP (Fin 4) := ({1}, {3})
+def rc : SP (Fin 4) := ({2}, {3})
+def dep : SP (Fin 4) := ({0}, {1, 2})
+def depOther : SP (Fin 4) := ({3}, {1, 2})
+def depCluster : SP (Fin 4) := ({0, 1, 2}, ∅)
+def treeA : System (Fin 4) := insert ta base
+def treeB : System (Fin 4) := insert tb base
+def omitA : System (Fin 4) := insert rb (insert rc base)
+def omitB : System (Fin 4) := insert ra (insert rc base)
+def omitC : System (Fin 4) := insert ra (insert rb base)
+def dependency : System (Fin 4) := insert dep (insert (stem dep) base)
+def dependencyCluster : System (Fin 4) := insert depCluster dependency
+def dependencyOther : System (Fin 4) := insert depOther dependency
+
+def distinctProfile (i : Fin 4) : System (Fin 4) :=
+  if i = 0 then dependency else if i = 1 then dependencyCluster
+  else if i = 2 then dependencyOther else base
+def quarters (_ : Fin 4) : ℚ := 1 / 4
+
 end QuotaConsensus
