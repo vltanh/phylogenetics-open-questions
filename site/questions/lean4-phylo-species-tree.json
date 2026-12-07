@@ -11174,7 +11174,53 @@
    "text": "Develop methods for estimating the posterior probability of specific tree topologies that are measured as 0 in standard single-gene Bayesian analyses.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, Computation, p. 422"
+   "state": "solved",
+   "at": "Discussion, Computation, p. 422",
+   "answer": "Larget’s conditional clade estimator assigns positive mass to unsampled topologies assembled from observed local splits. His single-gene example gives an estimate of about $1.1\\times10^{-6}$ for a topology with zero whole-tree count.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Directly meets the request for a method that estimates probabilities of specified single-gene topologies with zero whole-tree sample frequency. The method uses a conditional clade approximation on a fixed taxon set. It can still return zero for absent local clade splits and can be biased when the conditional independence approximation fails. It does not supply a universal finite-sample accuracy guarantee or an automatic modification to BUCKy.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "The Estimation of Tree Posterior Probabilities Using Conditional Clade Probability Distributions",
+       "url": "https://doi.org/10.1093/sysbio/syt014",
+       "authors": "Bret Larget",
+       "year": "2013",
+       "shows": "Identifies the single-gene zero-count problem in Bayesian concordance analysis, gives the conditional clade estimator and its unrooted form, computes a positive estimate for a tree with zero count, and describes how separate target trees can be queried."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/ane2007.3-conditional-clade-posterior",
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The probability product uses joint child-pair counts within each parent clade. An independent exact fixture verified positive mass for an unseen combination and normalization over its supported combinations. In concordance analysis the first-stage posterior weight must be divided by its positive prior mass. The conditional-clade assumption controls how well separated subtree probabilities factor.",
+        "evidence": ["https://doi.org/10.1093/molbev/msl170", "https://academic.oup.com/sysbio/article-pdf/62/4/501/24578474/syt014.pdf#page=3", "https://pmc.ncbi.nlm.nih.gov/articles/PMC3676676/", "https://doi.org/10.1093/sysbio/syt029"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Ané and colleagues ask for a probability estimate of a specified tree absent from a finite single-gene posterior sample. Larget Eq. (5) provides a conditional-clade estimator for such targets. Eq. (4) and Figure 2 show a positive estimate for the unsampled target and the Software section accepts a separate target-tree file.",
+        "evidence": ["https://doi.org/10.1093/molbev/msl170", "https://academic.oup.com/sysbio/article-pdf/62/4/501/24578474/syt014.pdf#page=3", "https://pmc.ncbi.nlm.nih.gov/articles/PMC3676676/", "https://doi.org/10.1093/sysbio/syt029"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "ane2007.4",
@@ -23942,7 +23988,65 @@
    "text": "Instead of only adding missing species to an estimated gene tree, collapse its low-support branches and then seek a binary gene tree on the full species set that refines the collapsed tree and is as close as possible to the reference tree. Formulate this refinement-and-completion problem and give an algorithm for it.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Conclusions, p. 16"
+   "state": "solved",
+   "at": "Conclusions, p. 16",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Theorem 3 solves the exact refinement-and-completion problem proposed for OCTAL's unweighted Robinson–Foulds objective. It accepts any collapse-induced unresolved input, so the confidence threshold may be chosen before optimization. The objective minimizes distance to the supplied reference, independent of its statistical accuracy.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "OCTAL: Optimal Completion of gene trees in polynomial time",
+       "url": "https://doi.org/10.1186/s13015-018-0124-5",
+       "authors": "Christensen et al.",
+       "year": "2018",
+       "shows": "The paper asks to collapse weak edges before completing the remaining tree, allowing a binary refinement of the resulting partial topology. The preceding optimization task uses the Robinson–Foulds distance to a binary reference."
+      },
+      {
+       "title": "Non-parametric correction of estimated gene trees using TRACTION",
+       "url": "https://doi.org/10.1186/s13015-019-0161-8",
+       "authors": "Christensen et al.",
+       "year": "2020",
+       "shows": "The feasible set is exactly the set of binary full-leaf trees whose restriction refines the unresolved, singly labeled input tree. The optimality lemma proves the two-step construction solves this problem, and Theorem 3 proves both runtime bounds."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Since all binary refinements add the same number of splits, adding every compatible reference split is exactly the local optimum in Theorem 1. The completion formula and superleaf argument show that exact completion of such a refinement reaches the global optimum. Theorem 3 gives the respective running times with Bansal’s algorithm and OCTAL.",
+        "evidence": ["https://doi.org/10.1186/s13015-018-0124-5", "https://doi.org/10.1186/s13015-019-0161-8"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The OCTAL conclusion proposes allowing a partially resolved gene tree obtained by collapsing low-support edges. TRACTION uses that tree and a binary singly labeled reference on the full leaf set and minimizes the stated Robinson–Foulds distance.",
+        "evidence": ["https://doi.org/10.1186/s13015-018-0124-5", "https://doi.org/10.1186/s13015-019-0161-8"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "octal.5",
