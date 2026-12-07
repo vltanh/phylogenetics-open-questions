@@ -72,8 +72,7 @@ private theorem point_mass_failure {R : Type} {J : R → Type} [∀ r, Fintype (
     · by_cases eq : s = r
       · subst s
         simp [rowMass, own, point]
-      · haveI := hne s
-        have pos : 0 < Fintype.card (J s) := Fintype.card_pos
+      · have pos : 0 < Fintype.card (J s) := Fintype.card_pos_iff.mpr (hne s)
         simp [rowMass, other _ _ eq, base, ne_of_gt pos]
   have hjk : j ≠ k := by
     intro eq
