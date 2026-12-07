@@ -1,5 +1,7 @@
 # Catalogue
 
+The [December 1 theoretical research checkpoint](research/README.md) records the literature leads and outcome classifications at its pinned catalogue revision.
+
 ## Records
 
 The catalogue is a set of JSON records, one to a file, each named `<collection>/<id>.json`. The [schemas](../schemas/) give their fields.
