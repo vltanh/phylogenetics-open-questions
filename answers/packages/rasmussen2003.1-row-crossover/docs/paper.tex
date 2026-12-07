@@ -1,0 +1,246 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\setlength{\emergencystretch}{2em}
+\title{Row crossovers for the Rasmussen--Krink profile-HMM swarm}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We specify uniform and multiple-point replacements for the position
+crossover in a particle-swarm HMM trainer. The masks copy complete
+probability rows between the two raw particle vectors. They commute
+with the row normalization used to evaluate the particles. We show
+that constancy on each row is necessary for this guarantee for all
+parent vectors. For transition rows with zeros, we also give a
+linear-time test of whether every possible mask preserves almost-sure
+termination, together with a failing mask if one exists.
+\end{abstract}
+
+\section{Where crossover acts}
+
+Rasmussen and Krink \cite{rk}, \S4.2, ask whether multiple-point or
+uniform crossover could replace arithmetic position crossover.
+The fixed profile-HMM topology in \S3 and Fig.~1 includes match,
+insert and silent delete states. The search coordinates consist of
+the allowed transition probabilities and the emission probabilities
+of emitting states. For each nonterminal state there is a row of
+outgoing transition weights. For each emitting state there is an
+emission row on the alphabet. The topology and these row memberships
+are shared across particles.
+
+The distinction between a search position and the evaluated model
+matters here. In \S5 and Fig.~3, the population is copied and the copy
+is normalized for fitness evaluation. The original population is
+moved and bred using its raw positions. We use nonnegative raw
+coordinates and require positive row totals, the domain on which
+division by a row total is defined. We do not assume that a raw
+position has row totals one. We replace position crossover only.
+The existing velocity rule, the PSO movement step, and the
+evaluation copy apply as in Fig.~3.
+
+Write \(R\) for the finite set of row labels and \(J_r\) for the
+nonempty coordinate set in row \(r\). A raw position is
+\(x=(x_{rj})\), and the evaluated model is
+\[
+ N(x)_{rj}=x_{rj}/\Bigl(\sum_{k\in J_r}x_{rk}\Bigr).
+\]
+A row mask selects \(x\) or \(y\) independently of the coordinates
+within each row. The second child uses the complementary mask.
+For uniform crossover, draw one independent fair bit per row.
+For \(n\)-point crossover, require at least \(n\) available boundaries,
+order the rows once, draw \(n\) distinct
+boundaries between consecutive rows, and alternate the parent on
+successive intervals, with a fair bit for the first interval.
+For example, ordering rows by profile position and placing boundaries
+only between profile positions also keeps the local transition and
+emission rows together. This restriction is optional. When both
+parents and a mask are available, the children are assembled in
+linear time in the number of stored coordinates. This directly
+replaces the position crossover at the breeding call.
+
+\section{Characterization of valid masks}
+
+A scalar mask selects one parent at each entry, with no mixing
+arithmetic. It is fixed when we compare breeding before and after
+normalization. Write \(C_M(x,y)\) for the first child and use the
+complementary mask for the other child.
+
+\begin{theorem}\label{thm:rows}
+For a fixed scalar mask \(M\) the following are equivalent.
+\begin{enumerate}
+\item \(M\) is constant on every row.
+\item For all parents with nonnegative coordinates and positive
+row totals, the raw child has positive row totals and
+\(N(C_M(x,y))=C_M(N(x),N(y))\).
+\item For any two row-stochastic parents, the child is row-stochastic.
+\end{enumerate}
+When (1) holds, it also holds for the complementary mask. Each raw child stays inside any shared coordinatewise box. In the
+evaluated children, prescribed zeros outside the topology, fixed
+entries, and shared coordinate bounds are preserved.
+\end{theorem}
+
+\begin{proof}
+A row selected from one parent inherits its positive total before
+normalization and exactly its distribution after normalization.
+This proves both (2) and (3) and all the preservation claims.
+Applying (2) to normalized parents proves (3). If a row splits
+the mask, choose a coordinate \(j\) supplied by the first parent
+and a coordinate \(k\) supplied by the second. Let the two parents
+have point masses at \(j\) and \(k\) in this row and use the same
+feasible distributions in all other rows. The first child has
+row sum 2 and the complementary child has row sum 0. This
+contradicts (3) and shows why evaluation-time normalization alone
+does not provide unconditional feasibility.
+\end{proof}
+
+The failure also occurs with strictly positive entries. Add the
+same uniform distribution in proportion \(1-\epsilon\) to each
+parent and keep its point mass in proportion \(\epsilon\), where
+\(0<\epsilon<1\). The raw sums become \(1+\epsilon\) and
+\(1-\epsilon\). Row-wise normalization is then defined, but there
+is no universal commutation identity. For instance, for a split
+row let both parents represent the same uniform distribution
+\(u\) by raw vectors \(u/2\) and \(u\). The mixed raw row
+normalizes to a nonuniform distribution, while mixing the
+normalized rows leaves \(u\) unchanged. Even arithmetic crossover
+with a single mixing coefficient on the row can depend on raw
+row scales when the parents represent different distributions.
+The result concerns the breeding step. A subsequent PSO move
+may take a raw position to a zero row if the movement and bounds
+permit zeros.
+
+HMM crossover has published precedents at several scales.
+Won et al.~\cite{won} exchange blocks of states in a
+topology-evolving GA--HMM. Kumar
+et al.~\cite{kumar}, Eqs.~(3)--(4), exchange corresponding
+stochastic transition and emission rows in a different HMM
+application. Here the fixed topology, raw position and evaluation
+copy determine the placement of those operations. The theorem
+characterizes scalar masks that are valid for every parent pair
+in this representation.
+
+\section{Checking termination for every child}
+
+Row normalization alone does not enforce that the terminal
+state is eventually reached from the start. We give a check
+that handles zeros, including zero exit weights at a reachable
+insert state. The result applies to the independently selectable
+transition rows. A successful test also suffices for the
+more restricted set of multiple-point masks.
+
+Fix two valid raw positions with a common state set \(V\),
+start \(b\), terminal state \(t\), and outgoing transition
+rows for all states except \(t\). Treat \(t\) as absorbing and
+ignore its outgoing edge when discussing reachability.
+Let \(S_i(s)\) be the support of the parent \(i\)'s outgoing
+row at \(s\), for \(i=0,1\). Dividing a row by its positive
+total does not change its support. Draw a union graph with
+edges to \(S_0(s)\cup S_1(s)\) at each \(s\ne t\). Call
+\(A\subseteq V\setminus\{t\}\) a trap if every \(s\in A\)
+has at least one parent row whose support is contained in \(A\).
+The empty set is a trap. Any union of traps is a trap, as a
+row certifying membership in one set also certifies it in
+the union. Denote the greatest trap by \(A^*\).
+
+\begin{theorem}\label{thm:trap}
+Every row-mask child reaches \(t\) almost surely from \(b\)
+if and only if \(b\) cannot reach \(A^*\) in the union graph.
+The greatest trap and this reachability test can be computed
+in time linear in the state and support-edge counts. On failure
+one can recover an explicit mask in the same time.
+\end{theorem}
+
+\begin{proof}
+For a fixed child, almost-sure termination is equivalent to
+every reachable state having a positive-edge route to \(t\).
+For sufficiency choose one such route from each reachable state.
+They have a common length bound \(d\) (at least 1) and a positive
+minimum probability \(\eta\) of following the chosen route.
+The probability of avoiding \(t\) after \(jd\) steps is at most
+\((1-\eta)^j\) by the Markov property. For necessity a
+reachable state with no route to \(t\) gives a positive
+probability of nontermination.
+
+For any nonterminating child, the set of states with no route
+to \(t\) is closed under its selected transition rows and
+avoids \(t\). It is therefore a trap. It contains a reachable
+state, so the union graph reaches \(A^*\). Conversely take a
+simple union path from \(b\) to its first vertex in \(A^*\).
+Choose the parent supporting each edge on the path. Before
+entry, its source states are distinct and outside \(A^*\).
+Within \(A^*\) choose any contained support row at each state.
+These assignments do not conflict. The resulting child
+follows the path with positive probability and then stays
+in \(A^*\).
+
+To compute \(A^*\), start with \(V\setminus\{t\}\) and remove
+any state for which both parent rows have a successor outside
+the current set. No trap can contain that state while being
+a subset of the current set, so the removal preserves every
+trap. The final set is itself a trap. Each parent row needs
+only one flag recording whether it reaches outside. Initialize
+by deleting \(t\) and updating its incoming edges. Queue a
+state when both flags become true, then on removal update
+its incoming edges. Each labelled edge is processed at most
+once. A graph search finds a path to the resulting set, if
+reachable, and the recorded flags identify admissible rows
+inside it. The linear bound counts an edge shared by both
+parents twice.
+\end{proof}
+
+This check specializes the usual closed-set argument for
+finite Markov decision processes \cite[\S3.3]{dealfaro}, with
+the two parental rows as choices. It considers masks fixed
+for an entire child rather than selecting a parent again at
+each visit to a state. For instance, let there be three states
+\(b,i,t\) with allowed edges \(b\to i\), \(b\to t\),
+\(i\to i\), and \(i\to t\). The first parent uses
+\(b\to i\to t\), and the second uses \(b\to t\) and an
+unreachable self-loop at \(i\). Both terminate from \(b\).
+A child taking the first parent's row at \(b\) and the
+second parent's row at \(i\) never terminates. In a
+left-to-right topology where every non-self transition
+advances a fixed rank, having a positive non-self outgoing
+weight at every nonterminal state of both parents suffices.
+That condition guarantees a route to \(t\) by choosing
+successive advancing edges.
+
+These guarantees concern feasibility of the offspring,
+not the quality of their learned alignments. The test
+checks the whole uniform-mask family. In the case
+that it identifies a failing mask, a restricted run can
+retain a child only after checking both chosen children
+by reachability, or skip that mating.
+
+\begin{thebibliography}{9}
+\bibitem{rk}
+T. K. Rasmussen and T. Krink.
+Improved hidden Markov model training for multiple sequence
+alignment by a particle swarm optimization--evolutionary
+algorithm hybrid.
+\emph{BioSystems} 72, 5--17, 2003.
+\href{https://doi.org/10.1016/S0303-2647(03)00131-X}{doi:10.1016/S0303-2647(03)00131-X}.
+
+\bibitem{won}
+K.-J. Won, T. Hamelryck, A. Pr\"ugel-Bennett and A. Krogh.
+An evolutionary method for learning HMM structure: prediction
+of protein secondary structure.
+\emph{BMC Bioinformatics} 8, 357, 2007.
+\href{https://doi.org/10.1186/1471-2105-8-357}{doi:10.1186/1471-2105-8-357}.
+
+\bibitem{kumar}
+S. Kumar, S. Jimenez Celorrio, F. Py, D. Khemani and K. Rajan.
+Optimizing hidden Markov models for ocean feature detection.
+\emph{Proc. FLAIRS-24}, 2011.
+\href{https://serjice.webs.upv.es/publications/sandeep-flairs11/sandeep-flairs11.pdf}{Author's copy}.
+
+\bibitem{dealfaro}
+L. de Alfaro.
+\emph{Formal Verification of Probabilistic Systems}.
+PhD thesis, Stanford University, 1997.
+\end{thebibliography}
+\end{document}
