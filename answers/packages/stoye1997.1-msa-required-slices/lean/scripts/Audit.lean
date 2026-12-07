@@ -1,0 +1,10 @@
+import SlicedMSA.Main
+
+#print axioms SlicedMSAChallenge.active_box_edge_cap
+#print axioms SlicedMSAChallenge.face_no_pruning
+#print axioms SlicedMSAChallenge.score_preserves_boundary_mask
+#print axioms SlicedMSAChallenge.prefix_cost_le
+#print axioms SlicedMSAChallenge.cross_cut_example
+#print axioms SlicedMSAChallenge.path_cut_equivalence
+#print axioms SlicedMSAChallenge.nonnegative_incumbent_is_safe
+#print axioms SlicedMSAChallenge.face_row_interval
