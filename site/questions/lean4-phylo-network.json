@@ -19397,21 +19397,170 @@
    "text": "Implement algorithms that optimize species-tree branch lengths, analogous to those for maximum-likelihood branch lengths on single-gene phylogenies, to replace the grid search when the model is applied to trees with more taxa.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 5 (Discussion), p. 42"
+   "state": "solved",
+   "at": "Section 5 (Discussion), p. 42",
+   "answer": "Gerard, Gibbs and Kubatko replace the original likelihood grid with iterative bounded Brent searches in HybTree. Yu et al. use the same coordinate strategy for fixed general phylogenetic networks in PhyloNet.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The requested change is a numerical optimizer in place of the original grid. HybTree retains the fixed hybrid topology and parental-mixture objective and demonstrates the optimizer on the four-species model with additional individuals. The network implementation gives the corresponding procedure as the number of species and coordinates grows. Both are numerical heuristics. Gerard et al. report flat coordinate likelihoods and boundary estimates, so a convergence criterion does not certify a global optimum or a finite unconstrained estimate.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Estimating hybridization in the presence of coalescence using phylogenetic intraspecific sampling",
+       "url": "https://doi.org/10.1186/1471-2148-11-291",
+       "authors": "Gerard, Gibbs, Kubatko",
+       "year": "2011",
+       "shows": "For a specified hybrid species topology and observed independent locus gene-tree topologies, Equation (2) gives the product of two-parental-tree coalescent mixtures. The published HybTree implementation cycles through the inheritance probability and three times with Brent optimization on bounded intervals until its convergence criteria hold."
+      },
+      {
+       "title": "Maximum Likelihood Inference of Reticulate Evolutionary Histories",
+       "url": "https://doi.org/10.1073/pnas.1407950111",
+       "authors": "Yu et al.",
+       "year": "2014",
+       "shows": "For a fixed general species-network topology and input gene genealogies, the implemented heuristic optimizes individual branch lengths and inheritance probabilities by repeated Brent searches. Under a single hybrid taxon and one lineage traversing the reticulation per locus, the topology likelihood is the two-parental-tree mixture."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The single-reticulation two-tree likelihood follows by conditioning when exactly one lineage traverses the reticulation. The algorithms update scalar time and inheritance parameters with Brent searches. These updates optimize conditional coordinates.",
+        "evidence": ["https://best.phylolab.net/papers/2009Meng_Kubatko.pdf", "https://link.springer.com/article/10.1186/1471-2148-11-291", "https://pmc.ncbi.nlm.nih.gov/articles/PMC4246314/"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Meng and Kubatko's Equation (2) combines the independent-locus topology probabilities and their discussion proposes replacing the small-tree grid. HybTree uses bounded coordinate optimization and PhyloNet extends the approach to a supplied general network topology.",
+        "evidence": ["https://best.phylolab.net/papers/2009Meng_Kubatko.pdf", "https://link.springer.com/article/10.1186/1471-2148-11-291", "https://pmc.ncbi.nlm.nih.gov/articles/PMC4246314/"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "meng2009.2",
    "text": "Explore the model in more complicated settings, such as taxa formed by hybridization that subsequently participate in further hybridization events.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 5 (Discussion), p. 44"
+   "state": "solved",
+   "at": "Section 5 (Discussion), p. 44",
+   "answer": "Yu, Degnan and Nakhleh extend the parental-tree likelihood to general binary phylogenetic networks. Text S1 treats hybrids of hybrids explicitly and tests dependent two-event scenarios.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The nested-hybrid examples match the structure requested in the original Discussion. With one sampled lineage at a terminal hybrid in a single-reticulation network, conditioning on the two parental choices gives the original two-tree topology mixture. In the general model, distinct surviving lineages at one event can choose different parents. The likelihood formula and simulation study address the requested extension, with identifiability depending on topology, parameters and sampling.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "The Probability of a Gene Tree Topology within a Phylogenetic Network with Applications to Hybridization Detection",
+       "url": "https://doi.org/10.1371/journal.pgen.1002660",
+       "authors": "Yu, Degnan, Nakhleh",
+       "year": "2012",
+       "shows": "Equation (2) sums mapped topology probabilities, with the shared-branch coalescent factors in Equations (3)–(6). The supplement describes the unfolding and gives explicit inheritance path weights for two networks in which previously hybrid populations become parents of a later hybrid. Its simulation section evaluates dependent two-reticulation scenarios."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The topology probability sums allele mappings over the unfolded network and combines coalescent counts on shared branches. The four path weights are products of successive parental probabilities. In the one-lineage, one-reticulation case conditioning on the parental choice gives the two-tree mixture.",
+        "evidence": ["https://best.phylolab.net/papers/2009Meng_Kubatko.pdf", "https://journals.plos.org/plosgenetics/article?id=10.1371/journal.pgen.1002660", "https://doi.org/10.1371/journal.pgen.1002660.s001"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The network model permits an earlier hybrid lineage to contribute to a later reticulation. Text S1 Figure S3 gives the nested configuration with two hybrid parents, and Figure S5 includes dependent events in the simulations.",
+        "evidence": ["https://best.phylolab.net/papers/2009Meng_Kubatko.pdf", "https://journals.plos.org/plosgenetics/article?id=10.1371/journal.pgen.1002660", "https://doi.org/10.1371/journal.pgen.1002660.s001"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "meng2009.3",
    "text": "Develop a Bayesian method that estimates simultaneously the location of hybridization events, the gene tree topologies (with their error) and the gene tree branch lengths, instead of assuming the first two known and ignoring the third.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 5 (Discussion), p. 44"
+   "state": "solved",
+   "at": "Section 5 (Discussion), p. 44",
+   "answer": "Wen and Nakhleh sample the network and each locus genealogy jointly from sequence alignments in PhyloNet MCMC_SEQ. The posterior includes both reticulation locations and gene tree topologies and coalescence times.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "A sampled network topology specifies the location of each hybridization. A sampled clocklike genealogy specifies its topology and its branch lengths through differences of node times. Sampling these genealogies from the sequence likelihood propagates their estimation uncertainty. The method assumes no recombination within loci and free recombination across loci under the network coalescent and chosen substitution model.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Coestimating Reticulate Phylogenies and Gene Trees from Multilocus Sequence Data",
+       "url": "https://doi.org/10.1093/sysbio/syx085",
+       "authors": "Wen, Nakhleh",
+       "year": "2018",
+       "shows": "Equation (1) marginalizes latent locus genealogies. Equation (2) is their joint posterior with the network and inheritance probabilities. The RJMCMC sampler adds and removes reticulations and updates their locations and network parameters, and samples both the topology and times of each gene tree."
+      },
+      {
+       "title": "Inferring Phylogenetic Networks Using PhyloNet",
+       "url": "https://doi.org/10.1093/sysbio/syy015",
+       "authors": "Dingqiao Wen, Yun Yu, Jiafan Zhu, and Luay Nakhleh",
+       "year": "2018",
+       "shows": "The documented MCMC_SEQ command jointly samples species networks, their divergence times, population and inheritance parameters, and ultrametric gene trees with their coalescence times from multilocus alignments. Gene tree times are in expected mutations per site."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The likelihood integrates latent genealogies across unlinked loci. The joint Metropolis–Hastings sampler includes network topology and reticulation moves and changes to gene-tree topology and coalescence times. The PhyloNet MCMC_SEQ implementation uses the dated ultrametric genealogy model.",
+        "evidence": ["https://best.phylolab.net/papers/2009Meng_Kubatko.pdf", "https://academic.oup.com/sysbio/article-pdf/67/3/439/24621391/syx085.pdf#page=5", "https://pmc.ncbi.nlm.nih.gov/articles/PMC6005058/"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The three quantities in Meng and Kubatko's discussion are components of the Wen and Nakhleh joint posterior. Network reticulation edges locate hybridizations and differences between dated gene-tree node times give branch lengths.",
+        "evidence": ["https://best.phylolab.net/papers/2009Meng_Kubatko.pdf", "https://academic.oup.com/sysbio/article-pdf/67/3/439/24621391/syx085.pdf#page=5", "https://pmc.ncbi.nlm.nih.gov/articles/PMC6005058/"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-network/snir2009": [
