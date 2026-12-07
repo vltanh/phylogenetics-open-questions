@@ -1,0 +1,6 @@
+module
+
+public import TemporalAugmentation.Projection
+public import TemporalAugmentation.Extraction
+public import TemporalAugmentation.Construction
+public import TemporalAugmentation.Results
