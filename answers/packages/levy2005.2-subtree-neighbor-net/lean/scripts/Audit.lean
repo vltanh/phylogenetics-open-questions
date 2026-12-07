@@ -6,6 +6,6 @@ run_cmd do
   let permitted := [`Classical.choice, `propext, `Quot.sound]
   for (name, _) in env.constants.toList do
     if (`SubtreeNet).isPrefixOf name then
-      for axiom in ← liftCoreM (collectAxioms name) do
-        unless permitted.contains axiom do
-          throwError "{name} depends on {axiom}"
+      for axiomName in ← liftCoreM (collectAxioms name) do
+        unless permitted.contains axiomName do
+          throwError "{name} depends on {axiomName}"
