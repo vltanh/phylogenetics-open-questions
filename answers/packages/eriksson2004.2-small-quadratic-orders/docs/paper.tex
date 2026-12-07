@@ -1,0 +1,240 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\QQ}{\mathbb Q}
+\title{Quadratic Gr\"obner bases at seven vertices and a\\binary tree counterexample at nineteen}
+\author{The-Anh Vu-Le}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Eriksson reported that a search over more than one thousand orders failed
+to find quadratic Gr\"obner bases for the two fully observed seven-vertex
+binary trees. We give explicit weights and reduced Gr\"obner bases of
+degree at most two for both trees. The verification uses a finite cone
+test that covers relations of all degrees and retains all 128 state
+variables in each model. A 19-vertex full binary tree requires a
+cubic generator and refutes the conjecture for arbitrary size.
+\end{abstract}
+
+\section{The model and the certificates}
+
+Use Eriksson's fully observed, rooted model with a common $2\times 2$
+transition matrix of four algebraically independent entries. Equation~(1)
+in \cite{eriksson} omits the constant uniform-root factor. For a labelling
+$\sigma \in \{0,1\}^{V(T)}$, let $a(\sigma)\in\NN^4$ count transitions
+in the order $00,01,10,11$. The toric ideal is the kernel of
+$p_\sigma\mapsto t^{a(\sigma)}$ over $\mathbb C$. The same proof
+works over any field.
+
+Number the root $0$ and write a parent list in child order $1,\ldots,6$.
+The balanced tree has parent list $(0,0,1,1,2,2)$ and the caterpillar has
+$(0,0,1,1,3,3)$. Up to permutation of children these are all rooted
+binary trees on seven vertices in which every internal vertex has two
+children. There are three internal vertices. The root's proper subtrees
+contain either one internal vertex each or two and zero.
+
+For each distinct column $a_i$, take the lexicographically first
+labelling with that column as its representative. Write $x_i$ for that
+representative's variable and index columns in ascending lexicographic
+order using all four counts. The weight lists, in that order, are
+\[\begin{aligned}
+w_{\rm bal}=\big(&13653,13669,13613,12631,12688,6807,6815,6726,\\
+&5793,5987,2612,10318,10068,9825,4943,4002,\\
+&4018,13677,13670,12745,6831,6783,7330,1,\\
+&10166,10166,8752,3400,10166,6791,10166,13533\big),\\
+w_{\rm cat}=\big(&27680,22778,17711,12825,7908,20546,15184,10266,\\
+&5199,1,8082,3196,21106,16172,11861,6514,\\
+&4036,14250,8626,3838,16304,11026,7892,14367,\\
+&9154,3940,7691,14351,8743,3873,7758,7892,\\
+&7892,7809,7892,7860\big).
+\end{aligned}\]
+All variables with the same column get the same weight. Order monomials
+by total degree, then by increasing total weight, then lexicographically,
+giving all nonrepresentative variables higher priority than all
+representatives. Within either block order the variables by the labels.
+This is a monomial order since the components are additive and every
+degree has finitely many monomials.
+
+For each quadratic grade $b=a_i+a_j$ let $m_b$ be the unique
+minimum-weight representative monomial with that grade. Form $G$ of
+the binomials $p_\sigma-x_i$ for every nonrepresentative $\sigma$ with
+$a(\sigma)=a_i$ and $x_ix_j-m_b$ for every nonminimum pair $i\le j$.
+
+\section{A finite certificate for relations of arbitrary degree}
+
+A standard representative monomial contains only minimum pairs.
+For example, a variable with a nonminimum square can occur only once.
+Call a nonempty support $U$ allowable if each pair of distinct members
+is a minimum pair. Let $R(U)$ be its subset with minimum squares, and
+write $b(U)=\sum_{i\in U} a_i$.
+
+\begin{theorem}\label{thm:supports}
+For both displayed lists the minimum-weight pair of each quadratic
+grade is unique. For any disjoint nonempty allowable supports $U,V$,
+\[
+ b(V)-b(U)\notin
+ \operatorname{cone}_{\mathbb Q_{\geq0}}
+ \big(\{a_i:i\in R(U)\}\cup\{-a_j:j\in R(V)\}\big).
+\]
+\end{theorem}
+
+\begin{proof}
+For each parent list, enumerate all $2^7$ vertex labellings, count
+transitions and sort the set of columns. Enumerate every pair $i\le j$
+and track the number of minimizers for its grade. Enumerate allowable
+supports by appending strictly increasing compatible indices, discarding
+the empty support. For each disjoint pair, check the displayed cone
+membership by considering all subsets of at most four signed columns.
+A nonnegative rational representation can be chosen with independent
+columns. Indeed, if the positively used columns are dependent, a
+rational dependence can be given a sign with a positive coefficient.
+Subtract the largest nonnegative multiple of that dependence that keeps
+all coefficients nonnegative. This deletes at least one positively used
+column while preserving the sum. Iterate. Independence bounds the
+remaining number by four, and the empty representation handles
+the zero offset.
+
+For each subset of size $r$ take the first nonzero $r$-row minor.
+Cramer's rule gives the only candidate rational coefficients. Check
+their signs and all four coordinates after multiplying by the minor.
+A subset without a nonzero minor is dependent and can be discarded.
+The bundled C++17 verifier implements the loops and the determinant
+computations directly. It gives the following counts, with one
+orientation tested per support pair since exchanging the supports
+negates both sides.
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Tree & Columns & Quadratic grades & Nonempty supports & Disjoint pairs\\
+\midrule
+Balanced & 32 & 183 & 1051 & 263760\\
+Caterpillar & 36 & 197 & 1067 & 301122\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every quadratic grade has one minimizer, and none of the disjoint
+pairs admits the stated membership. The candidate weights were found
+by a separate search using pair and cubic-grade constraints. The cone
+test verifies the witnesses without that search or an SMT solver.
+\end{proof}
+
+\begin{theorem}\label{thm:gb}
+For each rooted seven-vertex binary tree, $G$ is a reduced Gr\"obner
+basis of the fully observed homogeneous binary toric ideal under the
+given order. The balanced basis has $96$ linear and $345$ quadratic
+binomials. The caterpillar basis has $92$ linear and $469$ quadratic
+binomials.
+\end{theorem}
+
+\begin{proof}
+Each rule decreases the monomial order and preserves the grade. Every
+monomial therefore reduces to a standard monomial. The linear rules
+remove nonrepresentatives, and the quadratic rules enforce the minimum
+pairs. If distinct standard monomials had the same grade, cancel their
+common factor. The remaining monomials are standard with disjoint
+supports. The sum of all four coordinates of every column equals six,
+so equality of their grades gives equal total degree. Both remaining
+supports are consequently nonempty. Subtract one copy of each used
+variable from its exponent. Only a member of $R(U)$ or $R(V)$ can
+retain a positive exponent. Equality of the original grades now gives
+the cone membership ruled out by Theorem~\ref{thm:supports}. This proves
+uniqueness of the standard monomial of every attainable grade.
+
+An element of the toric ideal has coefficients summing to zero within
+each grade, by linear independence of the target monomials. If its
+leading monomial were standard, some smaller term of the same grade
+would reduce to it. Every reduction weakly decreases the order, which
+is impossible. The leads of $G$ thus generate the initial ideal.
+All elements of $G$ are monic and their tails are standard. No two
+leading monomials divide one another. This makes $G$ reduced.
+
+For $c$ columns and $q$ quadratic grades there are $128-c$ linear
+binomials and $c(c+1)/2-q$ quadratic binomials. These counts also give
+the totals of 441 and 561 reported for these two trees in Eriksson's
+Table~1 for minimal generating sets.
+\end{proof}
+
+\section{A 19-vertex counterexample to the universal statement}
+
+The root has two internal children, one with two leaf children and
+the other the root of a perfect binary subtree of height three.
+In child order $1,\ldots,18$ the parent list is
+\[ (0,0,2,2,3,3,4,4,1,1,5,5,6,6,7,7,8,8). \]
+
+\begin{theorem}\label{thm:negative}
+For this tree the original toric ideal is not generated by any set of
+polynomials of total degree at most two. In particular it has no
+Gr\"obner basis of degree at most two under any monomial order.
+\end{theorem}
+\begin{proof}
+Group the state variables with identical transition-count columns.
+The full toric ideal maps onto the grouped ideal, since a grouped
+relation lifts by taking one representative labelling per column.
+
+The grouped cubic fiber of transition grade $(42,0,3,9)$ has exactly
+the two monomials $x_A^2x_C$ and $x_B^3$, where
+\[
+ A=(18,0,0,0),\qquad B=(14,0,1,3),\qquad C=(6,0,3,9).
+\]
+Each column in the fiber has zero $01$ count because the total $01$
+count is zero. On this face the ones form an ancestor-closed set.
+If $k$ internal vertices and $j$ edges of type $11$ are selected, the
+column is $(18-2k,0,2k-j,j)$. For a nonempty choice of $k$ internal
+vertices, $k-1$ internal edges already have type $11$. Each leaf
+whose parent is selected can add one.
+For a fixed size, maximize the count of these leaves over the
+ancestor-closed selections. At a selected internal node, add its
+original leaf children to the sum of the corresponding maxima for
+its two child subtrees, maximizing over ways to split the remaining
+size between them. The resulting maxima for $j$, starting at $k=0$,
+are $0,0,3,4,5,8,11,12,15,18$ \cite[Theorem~1]{companion}.
+
+The sorted triples of internal counts that sum to six are
+$(0,0,6)$, $(0,1,5)$, $(0,2,4)$, $(0,3,3)$,
+$(1,1,4)$, $(1,2,3)$, and $(2,2,2)$.
+Their respective upper sums for $j$ are $11,8,8,8,5,7,9$.
+Only the first and last can attain $j=9$. In the first, the
+single positive column must have $j=9$, which is available by
+choosing four leaves among the six leaves of a maximizing internal
+selection. In the last, every column must attain its upper bound
+$j=3$. The check in \path{checks/verify_obstruction.py} counts
+transitions in all $2^{19}$ labellings and recovers the same fiber.
+
+Any relation is a sum of homogeneous same-grade binomial differences,
+by coefficient cancellation at each image monomial. A quadratic or
+linear binomial multiple in this cubic fiber would join two monomials
+sharing a variable from the multiplier. Here the two monomials have
+disjoint supports. Their difference is in the ideal and cannot come
+from generators of degree at most two. The same lower bound holds in
+the full ideal by the surjection. A Gr\"obner basis generates its
+ideal, so the obstruction holds for every monomial order.
+\end{proof}
+
+Theorem~\ref{thm:gb} covers the two cases left unresolved by Eriksson's
+reported term-order search \cite[Section~2, p.~150]{eriksson}.
+Theorem~\ref{thm:negative} gives a negative answer to Conjecture~2.
+In this model distinct vertex labellings can have identical transition
+counts, giving linear binomials in the full ring. After identifying
+these labellings, the seven-vertex bases are entirely quadratic and
+the cubic obstruction at nineteen vertices persists.
+
+\paragraph{Credit.}
+Nicholas Eriksson posed the conjecture and defined the model.
+The-Anh Vu-Le directed the work.
+
+\begin{thebibliography}{2}
+\bibitem{eriksson} N.~Eriksson.
+Toric ideals of homogeneous phylogenetic models.
+\emph{Proceedings of ISSAC 2004}, pp.~149--154.
+\href{https://doi.org/10.1145/1005285.1005308}{doi:10.1145/1005285.1005308}.
+\bibitem{companion}
+T.-A. Vu-Le.
+Cubic obstructions on regular rooted trees in the homogeneous binary model.
+Draft (2026), Theorems 1 and 3.
+\href{https://github.com/vltanh/phylogenetics-open-questions/blob/f1f2e689e1093feee14f50ec8c79ead0a8e793f3/answers/packages/eriksson2004.1-regular-cubic-obstruction/docs/paper.pdf}{Pinned companion draft}.
+\end{thebibliography}
+\end{document}
