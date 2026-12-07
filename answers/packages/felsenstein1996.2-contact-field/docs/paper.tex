@@ -1,0 +1,298 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\DeclareMathOperator{\tw}{tw}
+\title{Exact likelihood for phylogenetic rates on a protein contact graph}
+\author{The-Anh Vu-Le}
+\date{December 2, 2026 \quad Working draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+We combine a hidden Markov model along alignment columns with contact
+potentials on a supplied protein contact map. The hidden state at a column
+specifies its structural class and phylogenetic substitution rate. Two
+evaluations by variable elimination give the normalized tree likelihood in
+time singly exponential in the induced width of the union of the sequence
+path and the contact graph, after tree pruning. Noncrossing contacts admit
+width at most two even at arbitrary sequence separation. Exact likelihood
+on arbitrary supplied graphs is \(\#\mathrm{P}\)-hard with strictly positive
+rational contacts and two positive rates of one reversible amino-acid model.
+\end{abstract}
+
+\section{Model}
+Felsenstein and Churchill \cite[p.~100]{fc} ask whether structural HMMs
+can be joined with their rate HMM so spatial proximity can couple hidden
+states. They discuss coupled substitution events separately. We retain
+conditional independence of columns given the hidden states and put the
+spatial dependence in the prior. The contact map is supplied, for example
+from a representative structure whose residue coordinates have been
+mapped to alignment columns. Both the sequence and spatial factors act
+on one finite hidden alphabet \(H\), a nonempty set of allowed
+pairs \(h=(s,r)\) of a structural class and a regional rate.
+
+Let \([n]=\{1,\ldots,n\}\), where \(n\ge1\). Let \(\pi\) be an initial
+distribution, \(A_i\) stochastic transition matrices on \(H\), and
+\(E\) a set of unordered contacts on \([n]\). Use the smaller index
+first to evaluate each contact factor \(B_{ij}:H^2\to\mathbb R_{>0}\).
+The factors can depend only on the structural components when desired.
+They can also act on the combined state. Define
+\[
+ W(z)=\pi(z_1)\prod_{i=1}^{n-1} A_i(z_i,z_{i+1})
+                \prod_{\{i,j\}\in E,\,i<j}B_{ij}(z_i,z_j),
+ \qquad Z_0=\sum_{z\in H^n} W(z).
+\]
+Use a supplied phylogeny \(T\) and aligned observations \(D_1,\ldots,D_n\).
+For state \(h=(s,r)\), a structural substitution generator \(Q_s\) and
+its root distribution determine the pruning likelihood
+\(\ell_i(h)=\Pr(D_i\mid T,Q_s,r)\), using transition
+\(\exp(t_e r Q_s)\) on edge \(e\). Each state specifies an ordinary
+tree model on amino acids. The arithmetic below uses the resulting
+emissions as input. It applies equally to any supplied single-column tree likelihoods in \( [0,1] \).
+
+\begin{theorem}[Normalized likelihood and chain case]\label{thm:model}
+The prior normalizer \(Z_0\) is positive. Conditional independence of the
+columns given \(z\) gives
+\[
+ \Pr(D\mid T,\pi,A,B)=
+ \frac{Z_D}{Z_0}, \qquad
+ Z_D=\sum_{z\in H^n}W(z)\prod_{i=1}^n\ell_i(z_i).
+\]
+If all contacts are neutral, meaning \(B_{ij}=1\) identically, then
+\(Z_0=1\) and \(Z_D\) is the forward likelihood of the chain with
+emissions \(\ell_i\).
+\end{theorem}
+\begin{proof}
+Stochasticity makes the sum of the initial and path terms equal to one
+by summing the path backwards. At least one path term is positive and
+every contact factor is positive, so \(Z_0>0\). Dividing \(W(z)\) by
+\(Z_0\) gives the prior, and summing over \(z\) gives the displayed
+likelihood. Neutral contacts leave precisely the normalized chain
+prior and its forward sum.
+\end{proof}
+
+For example, under the uniform independent chain on two hidden states,
+put a single factor of weight \(b>1\) on equal endpoints of a long
+contact and weight one on unequal endpoints. The endpoints have
+marginal probability \(1/2\) for each state and joint probability
+\(b/(2(b+1))\) of both being in state zero. Distinct scalar rates for
+the two states therefore have positive covariance at these endpoints.
+The effect can hold at every sequence separation.
+
+\section{Exact evaluation}
+The interaction graph \(G\) is the union of the sequence path and all
+supplied contact edges. If an edge is both a path edge and a contact,
+it supports two factors. Unary factors are the initial distribution
+and, for \(Z_D\), the pruning likelihoods. Let \(K=|H|\). For a factor
+with scope \(F\subseteq[n]\), store a table on \(H^F\). Eliminate a
+vertex \(i\) by removing its bucket of current factors, namely all
+factors whose scopes contain \(i\). Let \(U_i\) be the union of
+\(\{i\}\) with the bucket scopes and let \(b_i\) count these factors.
+Replace the bucket by a factor on \(U_i\setminus\{i\}\). For each
+assignment \(u\) on this set, its value is
+\begin{equation}\label{eq:bucket}
+   g_i(u)=\sum_{a\in H}\ \,\prod_{f\text{ in the bucket}} f((u,a)|_{\operatorname{scope}(f)}).
+\end{equation}
+An empty bucket contributes the scalar \(K\). After eliminating every
+vertex, multiply the scalars.
+
+\begin{theorem}[Variable elimination]\label{thm:ve}
+For any permutation of the sites, the elimination algorithm computes
+the partition sum of the input factors exactly. If \(m\) factors are
+given, then \(\sum_i b_i\le m+n\). If \(|U_i|\le w+1\) for every
+step, at most \((m+2n)K^{w+1}\) additions and multiplications are used
+in the replacement tables. At most \(m+n\) further multiplications
+combine the scalars. In particular, an elimination order of width
+\(w\) in the graph \(G\) gives an \(O((n+|E|)K^{w+1})\)
+arithmetic bound for the two partition sums together.
+\end{theorem}
+\begin{proof}
+Fix the other active variables. The factors outside the bucket are
+independent of \(i\) and can be pulled out of the sum over its value.
+The result of summing out \(i\) is exactly the replacement factor
+times the product of the outside factors. Apply this argument
+successively and multiply the final scalars. Each original or
+replacement factor can enter at most one eliminated bucket, and
+there is one replacement per site. The replacement rule computes
+\(K^{|U_i|-1}\) entries, each a sum over \(K\) states. For each
+summand the product uses at most \(b_i\) multiplications, and the
+sum uses at most \(K\) additions total. The resulting cost is
+bounded by \((b_i+1)K^{|U_i|}\). A graph elimination order adds all
+missing edges among the remaining neighbors of the eliminated
+vertex and then deletes that vertex. Each current factor scope is
+a clique in the corresponding filled graph, so the active neighbors
+contain \(U_i\setminus\{i\}\). The message bound follows.
+\end{proof}
+
+An elimination order achieving the treewidth has width \(\tw(G)\)
+\cite{csh}. The bound counts scalar operations with precomputed
+likelihoods and indexed tables, separately from obtaining the order
+and pruning the phylogeny. For fixed width a decomposition can
+also be found in linear time in graph size with a width-dependent
+constant \cite{bodlaender}. In ordinary pruning with transition
+matrices already given, computing all emissions for \(a\) amino
+acids costs \(O(nK |E(T)|a^2+nKa)\) arithmetic operations.
+
+\begin{theorem}[Noncrossing contacts]\label{thm:outer}
+Suppose no two contacts have endpoints \(i<j<k<l\) with
+\(\{i,k\},\{j,l\}\in E\). Then the union graph admits an elimination
+order of width at most two, even when a contact spans arbitrarily
+many columns.
+\end{theorem}
+\begin{proof}
+For \(n\le2\) the bound is direct. Otherwise place the sites on a
+convex polygon in order. The contacts are noncrossing chords and
+the path is on the boundary. Add the closing side and extend
+these chords to a triangulation by triangulating the faces.
+Repeatedly remove an ear vertex. Its two remaining neighbors
+are joined by a side or diagonal. Each removal leaves a
+triangulated polygon, with the last triangle and final smaller
+graphs also having degrees at most two. In the subgraph \(G\)
+the same order introduces only fill already in the current
+triangulated polygon, so its width is at most two.
+\end{proof}
+
+\section{Hardness on unrestricted supplied graphs}
+The normalized likelihood could be easier than its prior partition
+function because it is a ratio. The following reduction directly
+uses an oracle for the ratio. It uses rational branch transition
+matrices as input encodings of rates. The logarithms specifying
+their equivalent continuous-time rates need not be rational.
+
+\begin{theorem}[A positive two-rate hardness instance]\label{thm:hard}
+Exact evaluation of the normalized likelihood of
+Theorem~\ref{thm:model} on arbitrary supplied contact graphs is
+\(\#\mathrm{P}\)-hard under a polynomial-time reduction with one
+oracle call. This holds for a uniform independent hidden chain on
+two structure--rate states, strictly positive symmetric contact
+factors, one uniform reversible 20-state amino-acid generator
+scaled by two positive rates, and a fixed two-tip tree. The column
+likelihoods are strictly positive and all informative columns have
+the same pair of distinct amino acids.
+\end{theorem}
+\begin{proof}
+Let \(G_0\) be an arbitrary simple graph with \(n\ge1\) vertices.
+Use the vertices as sites and edges as contacts. Assign state 1
+to vertices chosen in a subset \(S\). Every prior path has the same
+chain weight \(2^{-n}\). Every contact gets weight one except that
+two endpoints in state 1 get
+\(\lambda=2^{-(n+3)}\). Thus the rescaled prior normalizer is
+\[
+ F=2^n Z_0=\sum_{S\subseteq[n]}\lambda^{e(S)},
+\]
+where \(e(S)\) counts edges induced by \(S\). If \(I\) is the
+number of independent sets, then \(I\le F\le I+1/8\): every
+dependent subset has weight at most \(\lambda\), and there are
+at most \(2^n\) such subsets.
+
+Let \(J\) be the \(20\)-by-\(20\) all-ones matrix and set
+\(Q=J/20-I_{20}\). Both terminal edges have length one and the
+root distribution is uniform. The transition matrix at rate
+\(-\log u>0\) is \(uI_{20}+(1-u)J/20\), with \(0<u<1\).
+For two distinct observed tip amino acids the likelihood is
+\((1-u^2)/400\), by reversibility and multiplication of the two
+edge matrices. Use \(u=1/2\) in state 0 to get
+\(c=3/1600\) and \(u=1-q\) in state 1, where
+\(q=2^{-(12n+3)}\). The latter emission \(d=(2q-q^2)/400\)
+is positive and at most \(q\).
+
+Set \(a=c^n\) and \(N=2^nZ_D\). The empty set contributes \(a\)
+to \(N\) and each nonempty subset contributes at most \(q\), since
+the other factors and emissions are at most one. Consequently
+\[
+ 0\le F-\frac{a}{\Pr(D\mid T,\pi,A,B)}
+   = F\,\frac{N-a}{N}
+   \le \frac{2^{2n}q}{a}\le 2^{12n}q=\frac18,
+\]
+where \(F\le2^n\), \(N\ge a\), and \(c>2^{-10}\).
+Thus \(I\) is the unique nearest integer to \(a/\Pr(D\mid
+T,\pi,A,B)\). The rational transition entries and contact
+weights have polynomial bit length. To bound the oracle output,
+the denominators of each contact and emission product divide
+the product of the two emission denominators raised to \(n\)
+and the contact denominator raised to \(|E|\). This common
+denominator can be taken to be
+\[
+ (1600\cdot 400\cdot 2^{2(12n+3)})^n\cdot (2^{n+3})^{|E|}.
+\]
+Since both rescaled sums are at most \(2^n\), their ratio can be
+written with nonnegative integer numerator and positive integer
+denominator each at most \(2^{24n^2+27n+(n+3)|E|+1}\).
+The exact division and rounding therefore take polynomial time. Counting independent sets is \(\#\mathrm{P}\)-hard
+by the complement bijection with satisfying assignments of
+monotone 2-CNF \cite[problem 7, p.~414]{valiant}.
+
+If contacts are required between nonadjacent alignment columns,
+insert a dummy column with all data missing between every two
+original columns. The dummy columns have no contacts, independent
+uniform states, and both emissions one. Their prior sums cancel so
+the ratio is unchanged. The theorem concerns abstract contact
+graphs supplied to the model and does not require a three-dimensional
+realization of the input graphs.
+\end{proof}
+
+\section{Relation to earlier work}
+Thorne, Goldman and Jones \cite[pp.~667--669]{thorne} model hidden
+protein classes with class-specific phylogenetic emissions and
+transitions along adjacent columns. Huang and Golding \cite{huang} give a Gaussian-process prior for
+continuous log substitution rates with covariance determined by tertiary
+structure distances, coupled to pruning likelihoods on a supplied tree.
+Marsh \cite{marsh} reports spatial autocorrelation in replacement rates in one receptor family
+and compares phylogenetic fits with fixed spatial rate partitions.
+Yang et al. \cite[STAR Methods, Eqs.~(8)--(9)]{phylohmrf} combine
+hidden spatial states with phylogenetic continuous-trait emissions
+for chromatin contact-frequency data and use approximate fitting.
+Bordner and Mittelmann \cite{bordner} use a spatial Markov random field on
+residue identities in a protein evolution model. The present field
+acts on column-level structural classes and rates. Variable elimination is classical \cite{ls,csh}. It
+evaluates the normalized rate likelihood conditional on the supplied
+contact map and model parameters.
+
+\section*{Credit}
+The historical question is due to Joseph Felsenstein and Gary A. Churchill.
+The-Anh Vu-Le directed the catalogue research.
+
+\begin{thebibliography}{9}
+\bibitem{fc} J. Felsenstein and G. A. Churchill.
+  A hidden Markov model approach to variation among sites in rate of evolution.
+  \emph{Mol. Biol. Evol.} 13 (1996), 93--104.
+  \href{https://doi.org/10.1093/oxfordjournals.molbev.a025575}{DOI}.
+\bibitem{thorne} J. L. Thorne, N. Goldman and D. T. Jones.
+  Combining protein evolution and secondary structure.
+  \emph{Mol. Biol. Evol.} 13 (1996), 666--673.
+  \href{https://doi.org/10.1093/oxfordjournals.molbev.a025627}{DOI}.
+\bibitem{huang} Y.-F. Huang and G. B. Golding.
+  Phylogenetic Gaussian process model for the inference of functionally
+  important regions in protein tertiary structures.
+  \emph{PLOS Comput. Biol.} 10 (2014), e1003429.
+  \href{https://doi.org/10.1371/journal.pcbi.1003429}{DOI}.
+\bibitem{marsh} L. Marsh.
+  Spatial autocorrelation of amino acid replacement rates in the vasopressin receptor family.
+  \emph{J. Mol. Evol.} 68 (2009), 28--39.
+  \href{https://doi.org/10.1007/s00239-008-9183-4}{DOI}.
+\bibitem{phylohmrf} Y. Yang et al.
+  Comparing 3D genome organization in multiple species using Phylo-HMRF.
+  \emph{Cell Syst.} 8 (2019), 494--505.e14.
+  \href{https://doi.org/10.1016/j.cels.2019.05.011}{DOI}.
+\bibitem{bordner} A. J. Bordner and H. D. Mittelmann
+  A new formulation of protein evolutionary models that account for structural constraints.
+  \emph{Mol. Biol. Evol.} 31 (2014), 736--749.
+  \href{https://doi.org/10.1093/molbev/mst240}{DOI}.
+\bibitem{ls} S. L. Lauritzen and D. J. Spiegelhalter.
+  Local computations with probabilities on graphical structures and their application to expert systems.
+  \emph{J. R. Stat. Soc. B} 50 (1988), 157--194.
+  \href{https://doi.org/10.1111/j.2517-6161.1988.tb01721.x}{DOI}.
+\bibitem{csh} V. Chandrasekaran, N. Srebro and P. Harsha.
+  Complexity of inference in graphical models.
+  In \emph{UAI} (2008), 70--78.
+  \href{https://proceedings.mlr.press/r6/chandrasekaran08a.html}{Proceedings}.
+\bibitem{bodlaender} H. L. Bodlaender.
+  A linear-time algorithm for finding tree-decompositions of small treewidth.
+  \emph{SIAM J. Comput.} 25 (1996), 1305--1317.
+  \href{https://doi.org/10.1137/S0097539793251219}{DOI}.
+\bibitem{valiant} L. G. Valiant.
+  The complexity of enumeration and reliability problems.
+  \emph{SIAM J. Comput.} 8 (1979), 410--421.
+  \href{https://doi.org/10.1137/0208032}{DOI}.
+\end{thebibliography}
+\end{document}

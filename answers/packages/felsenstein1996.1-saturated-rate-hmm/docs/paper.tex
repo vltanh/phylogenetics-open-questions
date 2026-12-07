@@ -1,0 +1,243 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Identifying a saturating combination of fixed and regional phylogenetic rates}
+\author{The-Anh Vu-Le}
+\date{December 2, 2026 \quad Working draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+Felsenstein and Churchill proposed saturating the product of a known
+site multiplier and a hidden regional rate before evaluating the
+phylogenetic likelihood. We evaluate both of their links in the original
+forward recursion and identify the saturation parameter, rates and
+transition parameters from a finite observable law in a two-rate
+calibrated Jukes--Cantor model. Two distinct known multipliers in a
+periodic design suffice. Every truly saturated law in this model is at
+positive distance from the product family. With multipliers in a
+two-to-one ratio and two positive hidden rates, the exponential and
+rational links are also distinguishable.
+\end{abstract}
+
+\section{The bounded link}
+Felsenstein and Churchill \cite[Regional and Site-Specific Rates,
+p.~100]{fc} distinguish the known multiplier \(p_i\) of alignment
+column \(i\) from a rate \(r_{C_i}\) selected by a hidden regional
+chain. Their Eqs.~(31)--(32) saturate \(x=p_i r_{C_i}\). Let
+\[
+ R_\gamma(x)=\frac{x}{1+\gamma x},\qquad
+ E_\gamma(x)=
+ \begin{cases}(1-e^{-\gamma x})/\gamma&\gamma>0,\\x&\gamma=0.\end{cases}
+\]
+At \(\gamma=1\), \(E_\gamma\) and \(R_\gamma\) are the published
+suggestions. Both equal the product link \(x\) at \(\gamma=0\).
+For \(x\ge0,\gamma>0\) they are strictly increasing, vanish at zero,
+have derivative one at zero and approach \(1/\gamma\) as
+\(x\to\infty\). An invariant hidden class can retain \(r_c=0\).
+
+The original transition kernel, Eq.~(17), is
+\(A_{cd}=\lambda\delta_{cd}+(1-\lambda)f_d\) for stationary
+frequencies \(f_d\) and persistence \(0\le\lambda\le1\).
+For a fixed tree \(T\) and generator \(Q\), prune at effective
+rate \(v_{ic}=g_\gamma(p_i r_c)\), where \(g\) denotes the selected link.
+The edge kernel for length \(t_e\) is \(\exp(t_e v_{ic}Q)\).
+Write \(\ell_i(c)\) for the resulting single-column likelihood.
+
+\begin{theorem}[Forward evaluation and rate compression]\label{thm:forward}
+The saturated likelihood is the sum of the final entries of the
+recursion initialized with \(a_1(c)=f_c\ell_1(c)\) and continued as
+\[
+ a_{i+1}(c)=\ell_{i+1}(c)
+ \left(\lambda a_i(c)+(1-\lambda)f_c\sum_d a_i(d)\right).
+\]
+This requires \(O(nK)\) arithmetic after pruning for \(n\) columns and
+\(K\) rate states. If \(0<p<q\) and \(\gamma>0\), then for either link
+the effective-rate ratio \(g_\gamma(qr)/g_\gamma(pr)\) strictly
+decreases in \(r>0\) from \(q/p\) to one.
+\end{theorem}
+\begin{proof}
+The forward entry sums the joint probabilities of all paths through
+column \(i\) ending in \(c\). Splitting its extension into the
+persistence and refresh terms in \(A\) gives the recursion. Only
+one sum over all \(K\) entries is needed per column.
+For the rational link, the ratio is
+\((q/p)(1+\gamma pr)/(1+\gamma qr)\). For the exponential link,
+write \(z=\gamma r\). The log derivative of the ratio is
+\(q/(e^{qz}-1)-p/(e^{pz}-1)<0\), because \(u/(e^u-1)\)
+strictly decreases for \(u>0\). Its derivative has numerator
+\(e^u(1-u)-1<0\), since \(e^u(1-u)\) decreases from one.
+The endpoints follow from the slopes at zero and limits at infinity.
+\end{proof}
+
+The ratio is between instantaneous rate multipliers. Even with
+\(g_0(x)=x\), observed mismatch probabilities become similar near
+the stationary limit of a long branch. Here the bound acts on
+\(g_\gamma(p_i r_c)\) before ordinary substitution saturation.
+
+\section{Finite-law recovery with a calibrated pair}
+Use two tips with known positive patristic length \(d\). The nucleotide
+model is the stationary Jukes--Cantor model with mean substitution
+rate one before multiplication. Write \(Y_i=1\) for a difference
+between the observed tip bases and \(Y_i=0\) for a match. Conditional
+on \(C_i=c\), the mismatch probability is
+\begin{equation}\label{eq:jc}
+ u_{ic}=\frac34(1-e^{-4d v_{ic}/3}),
+ \qquad v_{ic}=-\frac{3}{4d}\log(1-4u_{ic}/3).
+\end{equation}
+This uses reversibility to combine the two paths into the patristic
+length and the Jukes--Cantor kernel for two observed bases
+\cite{jc}. There are two states with \(0\le r_0<r_1\), high-rate
+stationary probability \(\pi=f_1\in(0,1)\), and \(0<\lambda<1\).
+Assume the known multipliers are positive and periodic with period
+\(m\), and that two phases \(j<k\) in the first period have different
+multipliers. The law of the first \(3m\) match indicators contains
+three observations from each of these phases.
+
+\begin{theorem}[Identifiability and reconstruction]\label{thm:recover}
+For either specified link, the joint law of the first \(3m\)
+observations identifies \((\pi,\lambda,r_0,r_1,\gamma)\), including
+\(\gamma=0\). The two marginal triple laws at the selected phases
+suffice. With only one site multiplier, \(\gamma\) is not
+identified even from the full sequence law.
+\end{theorem}
+\begin{proof}
+Fix one phase and use \(Y_0,Y_1,Y_2\) for observations one period apart.
+Let \(M=\mathbb E Y_0\), \(C_1=\mathbb E[(Y_0-M)(Y_1-M)]\),
+\(C_2=\mathbb E[(Y_0-M)(Y_2-M)]\), and
+\(T_3=\mathbb E[(Y_0-M)(Y_1-M)(Y_2-M)]\). The phase chain has
+persistence \(\theta=\lambda^m\) because the refresh kernel is a
+projection. If \(\Delta=u_1-u_0>0\) and \(X_t\) is the phase's
+state indicator centered at \(\pi\), then
+\(\mathbb E[X_{t+1}\mid X_t]=\theta X_t\) and
+\(X_t^2=\pi(1-\pi)+(1-2\pi)X_t\). Centered conditional emission
+means are \(\Delta X_t\) and emissions are independent given the
+hidden path. Consequently
+\[
+  M=u_0+\pi\Delta,\quad C_\ell=\pi(1-\pi)\Delta^2\theta^\ell
+  \ (\ell=1,2),\quad
+  T_3=\pi(1-\pi)(1-2\pi)\Delta^3\theta^2 .
+\]
+For the triple, condition on the middle state for the last observation,
+then use the identity for \(X_t^2\) and the lag-one covariance.
+These equations are the Bernoulli specialization of the two-state
+inversion in Abraham, Gassiat and Naulet
+\cite[Remark 3 and Proposition 1]{agn}. The explicit inverse is
+\[
+ \theta=C_2/C_1,\qquad V=C_1/\theta,\qquad B=T_3/(\theta^2V),
+ \qquad \Delta=\sqrt{B^2+4V},\qquad
+ \pi=\tfrac12(1-B/\Delta).
+\]
+Recover \(\lambda=\theta^{1/m}\), \(u_0=M-\pi\Delta\),
+and \(u_1=u_0+\Delta\). Then \eqref{eq:jc} gives the two effective
+rates. In both phases the higher emission identifies state 1
+because the link is increasing, so labels agree between phases.
+
+Let \(p<q\) be the two multipliers, and use the recovered effective
+rates \(v_p,v_q>0\) in state 1. For the rational link,
+\[
+ \gamma=\frac{q/v_q-p/v_p}{q-p},\qquad
+ r_c=\frac{v_{p,c}}{p(1-\gamma v_{p,c})}.
+\]
+For the exponential link, the ratio \(v_q/v_p=q/p\) is the product
+case and gives \(\gamma=0\) and \(r_c=v_{p,c}/p\).
+Otherwise the ratio is in \((1,q/p)\) and uniquely determines
+\(z=\gamma r_1>0\) by Theorem~\ref{thm:forward}. This is a
+one-dimensional monotone equation. Recover
+\(\gamma=(1-e^{-pz})/v_p\), then
+\[
+ r_c=-\log(1-\gamma v_{p,c})/(\gamma p).
+\]
+These formulas include \(r_0=0\) through \(v_{p,0}=0\).
+With only one multiplier \(p\), any new cap parameter
+\(0\le\gamma'<1/\max_c v_{p,c}\) can be paired with the rates found
+by inverting its link at the same effective rates. This preserves
+all emissions and the hidden chain, so the full law is unchanged.
+\end{proof}
+
+If the physical length \(d\) is unknown, the scaling identity
+\(d\,g_\gamma(pr)=g_{\gamma/d}(p\,dr)\) holds for both links.
+It leaves identifiability of \(\gamma/d\) and \(dr_c\), with the
+absolute scale requiring calibration. Theorem~\ref{thm:recover}
+takes a population law as input. Estimation from a short or nearly
+uncorrelated alignment can be ill-conditioned.
+
+\begin{theorem}[Observable separation]\label{thm:separate}
+With the design and interior-chain assumptions of
+Theorem~\ref{thm:recover}, a law with \(\gamma>0\) has strictly
+positive total variation distance from the family of product-link
+laws for the same two-state design. If in addition \(q=2p\) and
+\(r_0>0\), two fits with different choices of link cannot yield the
+same law unless both use \(\gamma=0\).
+\end{theorem}
+\begin{proof}
+Recover the ordered effective rates at both phases by the common
+inversion preceding the final link inversion. The recovered rates
+are continuous functions of the finite law near a true model, since
+the relevant covariances, \(\Delta\) and logarithm arguments are
+strictly positive. Along every product law with nondegenerate
+moments, \(v_{q,1}=(q/p)v_{p,1}\). A sequence of product laws
+converging to a genuinely saturated law would eventually have
+nondegenerate moments and would pass this equality to the limit.
+That contradicts the strict inequality from
+Theorem~\ref{thm:forward}. Failure of convergence implies positive
+distance to the product family. By Pinsker's inequality the expected
+log likelihood of the finite block under its true law exceeds that
+under every fixed product law by a common positive amount.
+
+For \(q=2p\), let \(x>0\) be a class's effective rate at \(p\), and
+write \(\alpha,\beta\) for the rational and exponential cap
+parameters respectively. The effective rate at \(2p\) is
+\(2x/(1+\alpha x)\) for the rational link and \(2x-\beta x^2\) for
+the exponential link. Equality for \(x>0\) forces
+\(\beta=2\alpha/(1+\alpha x)\). If \(\alpha>0\), this is strictly
+decreasing in \(x\), so it cannot hold for both distinct positive
+effective rates \(v_{p,0}\) and \(v_{p,1}\). If \(\alpha=0\), the
+equality implies \(\beta=0\).
+\end{proof}
+
+\section{Implementation and prior work}
+For numerical evaluation the program uses \texttt{expm1} near zero
+for the exponential link, \texttt{log1p} for the mismatch inversion,
+and forward rescaling per column. It also recovers parameters from
+two triple laws. The reference implementation evaluates match and
+mismatch observations on a calibrated pair. For larger trees the
+forward calculation accepts arbitrary pruning likelihood vectors.
+Codon phase is an observed multiplier, so this is a site model
+with periodic covariates.
+
+The DNAML manual describes multiplication
+\cite{phylip}. The rate-table lines in the audited DNAML and DNAMLK
+source likewise multiply the hidden rate by the observed category
+rate. Applying \(g_\gamma\) at that lookup would leave the HMM
+recurrence unchanged. If rates are standardized by their marginal
+mean and branch lengths are estimated, that normalization changes
+the cap's numerical units, as the scaling identity shows. The
+reference implementation runs independently of PHYLIP. Earlier
+work gives recovery from two-state HMM triple laws. The cross-phase
+inversion and the model comparisons concern the proposed phylogenetic
+links.
+
+\section*{Credit}
+The question is due to Joseph Felsenstein and Gary A. Churchill.
+The-Anh Vu-Le directed the research.
+
+\begin{thebibliography}{9}
+\bibitem{fc} J. Felsenstein and G. A. Churchill.
+  A hidden Markov model approach to variation among sites in rate of evolution.
+  \emph{Mol. Biol. Evol.} 13 (1996), 93--104.
+  \href{https://doi.org/10.1093/oxfordjournals.molbev.a025575}{DOI}.
+\bibitem{phylip} J. Felsenstein. \emph{PHYLIP DNAML manual}, v3.69.
+  \href{https://phylipweb.github.io/phylip/doc/dnaml.html}{Documentation}.
+  Rate-table assignments in the source repository at revision
+  \texttt{bc7a67f7}, \href{https://github.com/felsenst/phylip/blob/bc7a67f7b525baf74b488085043996e1b45e1782/dnaml.c#L829}{DNAML}
+  and \href{https://github.com/felsenst/phylip/blob/bc7a67f7b525baf74b488085043996e1b45e1782/dnamlk.c#L755}{DNAMLK}.
+\bibitem{agn} K. Abraham, E. Gassiat and Z. Naulet.
+  Fundamental limits for learning hidden Markov model parameters.
+  \emph{IEEE Trans. Inf. Theory} 69 (2023), 1777--1794.
+  \href{https://doi.org/10.1109/TIT.2022.3213429}{DOI}.
+\bibitem{jc} T. H. Jukes and C. R. Cantor. Evolution of protein molecules.
+  In H. N. Munro (ed.), \emph{Mammalian Protein Metabolism}, vol. 3
+  (1969), 21--132. \href{https://doi.org/10.1016/B978-1-4832-3211-9.50009-7}{DOI}.
+\end{thebibliography}
+\end{document}
