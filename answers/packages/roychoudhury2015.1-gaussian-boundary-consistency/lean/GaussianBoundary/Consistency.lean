@@ -1,12 +1,16 @@
-import GaussianBoundary.Matrix
+module
+
+public import GaussianBoundary.Matrix
+
+@[expose] public section
 
 noncomputable section
-open scoped BigOperators Matrix MatrixOrder Matrix.Norms.L2Operator
+open scoped Topology BigOperators Matrix MatrixOrder Matrix.Norms.L2Operator
 open Filter Matrix
 
 namespace GaussianBoundary
 
-variable {I : Type*} [Fintype I] [DecidableEq I]
+variable {I : Type*} [finiteI : Fintype I] [decI : DecidableEq I]
 
 theorem excess_at_truth_tendsto {S : ℕ → Matrix I I ℝ} {m : ℕ → I → ℝ}
     {C₀ : Matrix I I ℝ} (hC₀ : C₀.PosDef) (u₀ : I → ℝ)
@@ -41,9 +45,10 @@ theorem inverse_tendsto {A : ℕ → Matrix I I ℝ} {A₀ : Matrix I I ℝ}
 theorem sqrt_tendsto {S : ℕ → Matrix I I ℝ} {S₀ : Matrix I I ℝ}
     (hS : ∀ n, (S n).PosDef) (hS₀ : S₀.PosDef) (hlim : Tendsto S atTop (𝓝 S₀)) :
     Tendsto (fun n => CFC.sqrt (S n)) atTop (𝓝 (CFC.sqrt S₀)) := by
-  apply (CFC.continuousOn_sqrt S₀ hS₀.posSemidef.nonneg).comp_tendsto
-  exact tendsto_nhdsWithin_iff.mpr ⟨hlim,
-    Eventually.of_forall (fun n => (hS n).posSemidef.nonneg)⟩
+  have hsqrt : Tendsto CFC.sqrt (𝓝[{a : Matrix I I ℝ | 0 ≤ a}] S₀)
+      (𝓝 (CFC.sqrt S₀)) := CFC.continuousOn_sqrt S₀ hS₀.posSemidef.nonneg
+  exact hsqrt.comp (tendsto_nhdsWithin_iff.mpr
+    ⟨hlim, Eventually.of_forall (fun n => (hS n).posSemidef.nonneg)⟩)
 
 theorem whitened_tendsto {S C : ℕ → Matrix I I ℝ} {m u : ℕ → I → ℝ}
     {C₀ : Matrix I I ℝ} (hS : ∀ n, (S n).PosDef) (hC : ∀ n, (C n).PosDef)
@@ -101,7 +106,7 @@ theorem mean_consistency {S C : ℕ → Matrix I I ℝ} {m u : ℕ → I → ℝ
     simpa using hcii.mul hd
   have hsqrt : Tendsto (fun n => Real.sqrt (C n i i *
       (gaussianExcess (S n) (m n) C₀ u₀ + η n))) atTop (𝓝 0) := by
-    simpa using (Real.continuous_sqrt.tendsto 0).comp hprod
+    simpa [Function.comp_def] using (Real.continuous_sqrt.tendsto 0).comp hprod
   have habs : Tendsto (fun n => |m n i - u n i|) atTop (𝓝 0) := by
     apply squeeze_zero (fun n => abs_nonneg _) (fun n => ?_) hsqrt
     apply Real.le_sqrt_of_sq_le

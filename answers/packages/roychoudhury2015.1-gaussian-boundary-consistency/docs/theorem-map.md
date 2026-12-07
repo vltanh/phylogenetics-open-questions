@@ -1,6 +1,6 @@
-# Paper–Lean theorem map
+# Manuscript and Lean theorem map
 
-**Question status: Partial.** Every numbered assertion in the manuscript is covered below. The draft has 43 targets and has not been compiled.
+**Partial answer for `roychoudhury2015.1`.** The targets cover the numbered assertions in the manuscript.
 
 Definitions are copied verbatim from `lean/GaussianBoundary/Defs.lean` into the independent Challenge. The generated theorem headers are identical across library, Challenge, and Solution. The Challenge namespace is `GaussianBoundaryChallenge`; the library namespace is `GaussianBoundary`.
 
@@ -8,49 +8,49 @@ Definitions are copied verbatim from `lean/GaussianBoundary/Defs.lean` into the 
 
 | Target | Paper assertion |
 | --- | --- |
-| `scalar_gap_nonneg` | Lemma 1: scalar barrier — scalar gap nonneg |
-| `scalar_gap_zero_iff` | Lemma 1: scalar barrier — scalar gap zero iff |
-| `sqrt_gap` | Lemma 1: scalar barrier — sqrt gap |
-| `sqrt_deviation` | Lemma 1: scalar barrier — sqrt deviation |
-| `eigenvalue_deviation` | Lemma 1: scalar barrier — eigenvalue deviation |
-| `eigenvalue_interval` | Lemma 1: scalar barrier — eigenvalue interval |
-| `scalar_sublevel_bounds` | Lemma 1: scalar barrier — scalar sublevel bounds |
-| `spectral_bound_tendsto` | Lemma 1: scalar barrier — spectral bound tendsto |
-| `stein_spectral` | Lemma 2: exact Gaussian algebra and approximate minima — stein spectral |
-| `stein_nonneg` | Lemma 2: exact Gaussian algebra and approximate minima — stein nonneg |
-| `eigenvalue_gap_le` | Lemma 2: exact Gaussian algebra and approximate minima — eigenvalue gap le |
-| `sqrt_positive` | Lemma 2: exact Gaussian algebra and approximate minima — sqrt positive |
-| `whitened_positive` | Lemma 2: exact Gaussian algebra and approximate minima — whitened positive |
-| `whitened_trace` | Lemma 2: exact Gaussian algebra and approximate minima — whitened trace |
-| `whitened_det` | Lemma 2: exact Gaussian algebra and approximate minima — whitened det |
-| `quadratic_nonneg` | Lemma 2: exact Gaussian algebra and approximate minima — quadratic nonneg |
-| `excess_decomposition` | Lemma 2: exact Gaussian algebra and approximate minima — excess decomposition |
-| `gaussian_excess_nonneg` | Lemma 2: exact Gaussian algebra and approximate minima — gaussian excess nonneg |
-| `approximate_minimum_exists` | Lemma 2: exact Gaussian algebra and approximate minima — approximate minimum exists |
-| `likelihood_certificate` | Theorem 3: observable likelihood certificate — likelihood certificate |
-| `likelihood_eigenvalue_certificate` | Theorem 3: observable likelihood certificate — likelihood eigenvalue certificate |
-| `likelihood_eigenvalue_sublevel` | Theorem 3: observable likelihood certificate — likelihood eigenvalue sublevel |
-| `spectral_entry_bound` | Theorem 3: observable likelihood certificate — spectral entry bound |
-| `likelihood_entry_certificate` | Theorem 3: observable likelihood certificate — likelihood entry certificate |
-| `covariance_reconstruction` | Theorem 3: observable likelihood certificate — covariance reconstruction |
-| `mean_coordinate_bound` | Theorem 3: observable likelihood certificate — mean coordinate bound |
-| `excess_at_truth_tendsto` | Theorem 4: deterministic and almost-sure moment consistency — excess at truth tendsto |
-| `inverse_tendsto` | Theorem 4: deterministic and almost-sure moment consistency — inverse tendsto |
-| `sqrt_tendsto` | Theorem 4: deterministic and almost-sure moment consistency — sqrt tendsto |
-| `whitened_tendsto` | Theorem 4: deterministic and almost-sure moment consistency — whitened tendsto |
-| `covariance_consistency` | Theorem 4: deterministic and almost-sure moment consistency — covariance consistency |
-| `mean_consistency` | Theorem 4: deterministic and almost-sure moment consistency — mean consistency |
-| `ae_moment_consistency` | Theorem 4: deterministic and almost-sure moment consistency — ae moment consistency |
-| `clade_covariance_psd` | Theorem 5: concrete covariance-cone and tree-distance geometry — clade covariance psd |
-| `clade_trace` | Theorem 5: concrete covariance-cone and tree-distance geometry — clade trace |
-| `weight_le_trace` | Theorem 5: concrete covariance-cone and tree-distance geometry — weight le trace |
-| `clade_covariance_continuous` | Theorem 5: concrete covariance-cone and tree-distance geometry — clade covariance continuous |
-| `clade_distance_identity` | Theorem 5: concrete covariance-cone and tree-distance geometry — clade distance identity |
-| `covariance_from_augmented_distance` | Theorem 5: concrete covariance-cone and tree-distance geometry — covariance from augmented distance |
-| `augmented_distance_tendsto` | Theorem 5: concrete covariance-cone and tree-distance geometry — augmented distance tendsto |
-| `clade_cone_closed` | Theorem 5: concrete covariance-cone and tree-distance geometry — clade cone closed |
-| `finite_clade_family_closed` | Theorem 5: concrete covariance-cone and tree-distance geometry — finite clade family closed |
-| `eventual_topology` | Theorem 5: concrete covariance-cone and tree-distance geometry — eventual topology |
+| `scalar_gap_nonneg` | Lemma 1: scalar barrier / scalar gap nonneg |
+| `scalar_gap_zero_iff` | Lemma 1: scalar barrier / scalar gap zero iff |
+| `sqrt_gap` | Lemma 1: scalar barrier / sqrt gap |
+| `sqrt_deviation` | Lemma 1: scalar barrier / sqrt deviation |
+| `eigenvalue_deviation` | Lemma 1: scalar barrier / eigenvalue deviation |
+| `eigenvalue_interval` | Lemma 1: scalar barrier / eigenvalue interval |
+| `scalar_sublevel_bounds` | Lemma 1: scalar barrier / scalar sublevel bounds |
+| `spectral_bound_tendsto` | Lemma 1: scalar barrier / spectral bound tendsto |
+| `stein_spectral` | Lemma 2: exact Gaussian algebra and approximate minima / stein spectral |
+| `stein_nonneg` | Lemma 2: exact Gaussian algebra and approximate minima / stein nonneg |
+| `eigenvalue_gap_le` | Lemma 2: exact Gaussian algebra and approximate minima / eigenvalue gap le |
+| `sqrt_positive` | Lemma 2: exact Gaussian algebra and approximate minima / sqrt positive |
+| `whitened_positive` | Lemma 2: exact Gaussian algebra and approximate minima / whitened positive |
+| `whitened_trace` | Lemma 2: exact Gaussian algebra and approximate minima / whitened trace |
+| `whitened_det` | Lemma 2: exact Gaussian algebra and approximate minima / whitened det |
+| `quadratic_nonneg` | Lemma 2: exact Gaussian algebra and approximate minima / quadratic nonneg |
+| `excess_decomposition` | Lemma 2: exact Gaussian algebra and approximate minima / excess decomposition |
+| `gaussian_excess_nonneg` | Lemma 2: exact Gaussian algebra and approximate minima / gaussian excess nonneg |
+| `approximate_minimum_exists` | Lemma 2: exact Gaussian algebra and approximate minima / approximate minimum exists |
+| `likelihood_certificate` | Theorem 3: observable likelihood certificate / likelihood certificate |
+| `likelihood_eigenvalue_certificate` | Theorem 3: observable likelihood certificate / likelihood eigenvalue certificate |
+| `likelihood_eigenvalue_sublevel` | Theorem 3: observable likelihood certificate / likelihood eigenvalue sublevel |
+| `spectral_entry_bound` | Theorem 3: observable likelihood certificate / spectral entry bound |
+| `likelihood_entry_certificate` | Theorem 3: observable likelihood certificate / likelihood entry certificate |
+| `covariance_reconstruction` | Theorem 3: observable likelihood certificate / covariance reconstruction |
+| `mean_coordinate_bound` | Theorem 3: observable likelihood certificate / mean coordinate bound |
+| `excess_at_truth_tendsto` | Theorem 4: deterministic and almost-sure moment consistency / excess at truth tendsto |
+| `inverse_tendsto` | Theorem 4: deterministic and almost-sure moment consistency / inverse tendsto |
+| `sqrt_tendsto` | Theorem 4: deterministic and almost-sure moment consistency / sqrt tendsto |
+| `whitened_tendsto` | Theorem 4: deterministic and almost-sure moment consistency / whitened tendsto |
+| `covariance_consistency` | Theorem 4: deterministic and almost-sure moment consistency / covariance consistency |
+| `mean_consistency` | Theorem 4: deterministic and almost-sure moment consistency / mean consistency |
+| `ae_moment_consistency` | Theorem 4: deterministic and almost-sure moment consistency / ae moment consistency |
+| `clade_covariance_psd` | Theorem 5: concrete covariance-cone and tree-distance geometry / clade covariance psd |
+| `clade_trace` | Theorem 5: concrete covariance-cone and tree-distance geometry / clade trace |
+| `weight_le_trace` | Theorem 5: concrete covariance-cone and tree-distance geometry / weight le trace |
+| `clade_covariance_continuous` | Theorem 5: concrete covariance-cone and tree-distance geometry / clade covariance continuous |
+| `clade_distance_identity` | Theorem 5: concrete covariance-cone and tree-distance geometry / clade distance identity |
+| `covariance_from_augmented_distance` | Theorem 5: concrete covariance-cone and tree-distance geometry / covariance from augmented distance |
+| `augmented_distance_tendsto` | Theorem 5: concrete covariance-cone and tree-distance geometry / augmented distance tendsto |
+| `clade_cone_closed` | Theorem 5: concrete covariance-cone and tree-distance geometry / clade cone closed |
+| `finite_clade_family_closed` | Theorem 5: concrete covariance-cone and tree-distance geometry / finite clade family closed |
+| `eventual_topology` | Theorem 5: concrete covariance-cone and tree-distance geometry / eventual topology |
 
 ## Scope and interfaces
 
