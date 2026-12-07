@@ -17195,7 +17195,7 @@
    "tag": "problem",
    "state": "solved",
    "at": "Section 1 (Introduction), p. 306",
-   "answer": "Fu and Lou give the exact finite distribution for independent words with i.i.d. letters from the same law. The uniform equal-length case gives the finite upper tail of the original uniform model. A Gaussian limit holds when the variance has a linear lower bound, which is known for sufficiently biased independent Bernoulli words. The equiprobable limit remains open.",
+   "answer": "Fu and Lou give the exact finite distribution for independent words with i.i.d. letters from the same law. The uniform equal-length case gives the finite upper tail of the original uniform model. A Gaussian limit holds when the variance has a linear lower bound, which is known for sufficiently biased independent Bernoulli words. An unconditional fluctuation limit in the equiprobable case remains open.",
    "by": [
     {
      "relation": "resolution",
@@ -17209,6 +17209,50 @@
        "authors": "James C. Fu, W.Y. Wendy Lou",
        "year": "2008",
        "shows": "For independent words of finite lengths with the same i.i.d. letter law, the distribution of the gapped longest common subsequence length is obtained by averaging, over the shorter word, the probability that none of its length-$\\ell$ subsequences has occurred in the longer word. This gives the strict cumulative probability $\\Pr(L<\\ell)$ and hence the exact upper-tail probability."
+      }
+     ],
+     "lean": [
+      {
+       "name": "formalizations",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/formalizations/chvatal1975.3-finite-null-cdf",
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-07",
+          "note": "The target counts ordered pairs that have no common subsequence of length $\\ell$. The right side sums the surviving word count for each shorter word, and a division by $q^{n+N}$ gives the strict CDF in equation (4.3). The target is the integer-count specialization to the common uniform letter law.",
+          "evidence": ["https://www.academia.edu/33468725/Distribution_of_the_length_of_the_longest_common_subsequence_of_two_multi_state_biological_sequences", "https://github.com/vltanh/phylogenetics-open-questions/blob/af73a5525e00fd2ffe23b950f0626dee536bc9fc/answers/packages/chvatal1975.3-lcs-null-tail/lean/LcsNullTail/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/tree/3dcb363c13e2a730ba83d8659765c994a3159c84/formalizations/chvatal1975.3-finite-null-cdf"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-07",
+          "note": "The pinned Lean 4.37.0-rc1 project built. Its library and Solution audit allowed only propext, Classical.choice and Quot.sound. The exported Challenge and Solution passed Comparator with the Lean default kernel, nanoda and con-ron in verified mode.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/3dcb363c13e2a730ba83d8659765c994a3159c84/formalizations/chvatal1975.3-finite-null-cdf"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-07",
+          "note": "For each pattern, consuming the first letter of the longer word gives exactly its residual subsequence test on the remaining letters. The proof iterates this invariant over the compound pattern and then sums over the shorter word, matching the survival and averaging steps of Theorems 4 and 3.",
+          "evidence": ["https://www.academia.edu/33468725/Distribution_of_the_length_of_the_longest_common_subsequence_of_two_multi_state_biological_sequences", "https://github.com/vltanh/phylogenetics-open-questions/tree/3dcb363c13e2a730ba83d8659765c994a3159c84/formalizations/chvatal1975.3-finite-null-cdf"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
       }
      ],
      "stages": {
@@ -17290,6 +17334,46 @@
         "date": "2026-12-02",
         "note": "Compared the cited result with the source question. This gives an asymptotic distribution under a variance hypothesis. It leaves the variance hypothesis open for the original uniform model.",
         "evidence": ["https://albuquerque.bioinformatics.uottawa.ca/Papers/JournalPublication/1975_Chvatal_Sankoff.pdf", "https://doi.org/10.1214/22-EJP894", "https://arxiv.org/abs/1408.1559v6"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "extension",
+     "scope": "Near-perfect scores admit a fixed-deficit exact computation in the uniform model, with a finite recurrence and mean ball asymptotic at radius two. The ball allows deletions and insertions at arbitrary positions. The asymptotic result concerns fixed alphabet size and fixed radius.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Bounded-deficit LCS upper tails and radius-two mean ball size",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/chvatal1975.3-lcs-null-tail",
+       "shows": "For two independent uniform length-$n$ words over an alphabet of size $q$, the ordered pair count for LCS at least $n-d$ has a finite transfer with state bound depending only on $d$ and a rational generating function. At $d=2$ it obeys the order-$15$ recurrence with denominator $(1-qz)^5(1-z)^5(1+z)(1+z+z^2)^2$ for each integer $q\\ge 1$. For fixed $q\\ge2$ the uniform mean radius-two fixed-length Levenshtein ball size is $(q-1)^4n^4/(4q^2)+O_q(n^3)$.",
+       "draft": true
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "The path imbalance is bounded by its total deletions and insertions in each direction. The arm recurrence and restricted-growth labelling preserve counts by assigning each ordered extension its exact orbit weight. At radius two, the graph stabilizes for alphabet size at least six and the matrix annihilation vector has degree at most thirty. The claimed root checks and direct small alphabet cases passed. The cleared dominant-pole identity has degree at most twenty-eight and the exact evaluations passed. The transfer, recurrence and asymptotic are manuscript results.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/d2f43453be18f474548eeb8e3938a568dc8d1bb5/answers/packages/chvatal1975.3-lcs-null-tail/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/tree/d2f43453be18f474548eeb8e3938a568dc8d1bb5/answers/packages/chvatal1975.3-lcs-null-tail/checks", "https://arxiv.org/html/2206.07995", "https://arxiv.org/abs/2506.07817"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Dividing the accepted pair count by $q^{2n}$ gives the exact high-score upper tail in the original uniform model. Dividing by $q^n$ gives the mean fixed-length Levenshtein ball size for arbitrary deletion and insertion positions. The result concerns bounded deficit and the explicit recurrence and asymptotic concern radius two.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/d2f43453be18f474548eeb8e3938a568dc8d1bb5/answers/packages/chvatal1975.3-lcs-null-tail/docs/paper.pdf", "https://doi.org/10.2307/3212444", "https://arxiv.org/html/2206.07995"],
         "independent": true,
         "earlier": false
        }
