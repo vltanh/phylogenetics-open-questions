@@ -33,13 +33,8 @@ def main():
                 or any(p in {".lake", "__pycache__", ".git"} for p in name.parts)):
             continue
         files[name.as_posix()] = path.read_bytes()
-    manifest = {"question":"rivas2008.2", "record_date":"2026-11-29",
-        "format":"complete-normalization-result-with-uncompiled-formal-draft",
-        "formal_targets":len(config["theorem_names"]),
-        "all_new_numbered_results_have_complete_proof_drafts":True,
-        "broader_arbitrary_rate_ctmc_question_solved":False,
-        "lean_compiled":False, "kernel_verified":False, "comparator_run":False,
-        "external_submission":False, "metadata_schema":schema["$id"],
+    manifest = {"question":"rivas2008.2", "format":"column-normalization",
+        "formal_targets":len(config["theorem_names"]), "metadata_schema":schema["$id"],
         "metadata_schema_valid":True, "archive_timestamp":"1980-01-01T00:00:00",
         "files":[{"path":n,"bytes":len(d),"sha256":digest(d)} for n,d in files.items()]}
     data = (json.dumps(manifest,indent=2,ensure_ascii=False)+"\n").encode()
@@ -60,7 +55,7 @@ def main():
     sha = digest(archive.read_bytes())
     (ROOT/"submission.sha256").write_text(sha+"  submission.zip\n")
     print(json.dumps({"metadata_schema_valid":True,"formal_targets":len(config["theorem_names"]),
-        "archive_files":len(files),"archive_sha256":sha,"lean_compiled":False},indent=2))
+        "archive_files":len(files),"archive_sha256":sha},indent=2))
 
 
 if __name__ == "__main__":

@@ -1,34 +1,21 @@
-# Verification record
+# Verification and reproduction
 
-Recorded 29 November 2026, user-local date.
+The mathematical review covers the weighted-word partition, the actual erasure fibres, the finite-letter deletion marginal and the pure-insertion classification. The deletion-only counterexample applies to equations (25) through (29) of Rivas and Eddy and uses the geometric root law. The branching classification is for literal ordered words. [Rivas and Eddy, equations (12) and (20) through (29)](https://doi.org/10.1371/journal.pcbi.1000172)
 
-## Executed
+The exact rational checks enumerate complete words, gap-run fibres, ordered deletion histories with letter kernels and finite leaf-column patterns. They compare the test for one active lineage with containment in a root-to-leaf path. The paper gives the analytical proofs, including the infinite sums.
 
-- Read the original paper's equations (12), (25)–(29), discussion and Appendices 1–3; audited later primary criticism and related work.
-- Independent mathematical review of the true erasure fibre, geometric sums, pure-insertion branching defect, and exact one-homology event.
-- Source/API review against Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. Relevant APIs include `List.equivSigmaTuple`, `List.filterMap_eq_cons_iff`, `List.reduceOption_eq_nil_iff`, `List.eq_replicate_of_mem`, `Fintype.sum_pow`, `Fintype.sum_prod_type`, `Function.Bijective.sum_comp`, `HasSum.sigma_of_hasSum`, `summable_sigma_of_nonneg`, `summable_prod_of_nonneg`, and the geometric-series theorems.
-- Exact independent Python enumerations reported in `checks/results.json`: 23,065 histories, 3,414 erasure fibres, 7,401 tree parameter cases, 184 actual column models and 17,692 column patterns.
-- Explicit arbitrary-alphabet mask marginalization and every-length pushforward: 34,192 labelled history words across four models; all exact checks passed.
-- Challenge/Solution regeneration and exact signature/definition comparison. No definition holes; only the intended Challenge theorem holes.
-- v0.4 metadata schema validation and deterministic archive integrity checks.
-- PDF generation and visual layout review.
+Build the pinned Lean project and combine the package's axiom audit and Comparator with the reference checks.
 
-An independent review corrected an initial numerical factor-of-two error before packaging. The final exact event probabilities are `4/49` and `1/14`; the six-history mass is `83/1024`. The checker derives them from the generative coin law. The structural formulas and proofs were unchanged.
+```sh
+python3 checks/verify.py
+python3 checks/check_sources.py
+python3 checks/package.py
+cd lean
+lake build
+lake env lean scripts/Audit.lean
+lake env lake comparator --config=palomar/ColumnNormalization/comparator.json
+```
 
-The coordinating agent and an independent indel-model agent reviewed the full mathematics and source. The latter checked the concrete tree recursion against the original equations (20)–(29), the actual erasure fibre and infinite-sum APIs, and the final `LetterMarginal` bridge. No further concrete source defect was found. These are source reviews, not compiler results.
+The axiom audit includes the library and Solution. Comparator compares the complete theorem signatures of the Solution and Challenge. To regenerate their synchronized source and configuration, run `python3 lean/scripts/package_sources.py` from the package directory.
 
-## Not executed
-
-- No Lean compilation or elaboration.
-- No Lean kernel or NanoDa verification.
-- No compiled axiom report.
-- No official Comparator run.
-- No external Palomar submission or original-author contact.
-
-The proof source contains no custom axioms, `sorry`, `admit`, `unsafe`, or `native_decide` outside the intentional Challenge holes. This is a source assertion, not a compiled axiom audit. `lean/scripts/Audit.lean` is prepared for later use.
-
-## Reproduction
-
-From the question directory, run `python3 checks/verify.py`, `python3 lean/scripts/package_sources.py`, `python3 checks/check_sources.py`, then `python3 checks/package.py`. These commands never invoke Lean. The latter uses the exact versions in `checks/requirements.txt`.
-
-To rebuild the PDF, run `pdflatex -interaction=nonstopmode -halt-on-error paper.tex` twice from `docs/`, directing temporary output to a task-specific temporary directory if desired. Lean and Comparator checks are future gates, and no unverified Comparator command is prescribed.
+The PDF builds from [paper.tex](docs/paper.tex) using Tectonic or PDFLaTeX. The archive contains the paper, the reference checks and the pinned Lean project.

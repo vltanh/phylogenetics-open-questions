@@ -1,6 +1,8 @@
-import ColumnNormalization.Erasure
+module
 
-noncomputable section
+public import ColumnNormalization.Erasure
+
+@[expose] public noncomputable section
 open scoped BigOperators Classical
 
 namespace ColumnNormalization

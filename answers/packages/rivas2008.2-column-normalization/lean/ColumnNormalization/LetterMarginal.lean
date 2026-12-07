@@ -1,7 +1,9 @@
-import ColumnNormalization.Deletion
-import ColumnNormalization.TreeColumns
+module
 
-noncomputable section
+public import ColumnNormalization.Deletion
+public import ColumnNormalization.TreeColumns
+
+@[expose] public noncomputable section
 open scoped BigOperators Classical
 
 namespace ColumnNormalization
@@ -37,7 +39,10 @@ theorem labelled_deletion_mask [Fintype α] (pi : α → ℝ) (hpi : (∑ i, pi 
       ((if u.1.isSome = b then residueObservation d₁ P₁ i u.1 else 0) *
        (if u.2.isSome = c then residueObservation d₂ P₂ i u.2 else 0))) =
       pi i * (survivalWeight d₁ b * survivalWeight d₂ c) := by
-    rw [← Finset.mul_sum, sum_separable,
+    rw [← Finset.mul_sum,
+      sum_separable
+        (fun u : Option α => if u.isSome = b then residueObservation d₁ P₁ i u else 0)
+        (fun v : Option α => if v.isSome = c then residueObservation d₂ P₂ i v else 0),
       residue_observation_mask d₁ P₁ hP₁ i b, residue_observation_mask d₂ P₂ hP₂ i c]
   simp_rw [hrow]
   rw [← Finset.sum_mul, hpi, one_mul, deletion_site_independent]
@@ -50,6 +55,7 @@ theorem word_pushforward [Fintype α] (f : α → β) (w : α → ℝ) (n : ℕ)
   apply Finset.sum_congr rfl
   intro x _
   simp only [Fintype.prod_ite_zero, funext_iff]
+  by_cases h : ∀ j, f (x j) = y j <;> simp [h]
 
 /-- Hence the original-alphabet masked history law is exactly the same law used by the
 one-homology counterexample, for every root length and arbitrary stochastic substitutions. -/
@@ -61,10 +67,17 @@ theorem labelled_deletion_mask_word [Fintype α] (pi : α → ℝ) (hpi : (∑ i
       if (fun j => deletionMask (x j)) = y then
         ∏ j, labelledDeletionSite pi d₁ d₂ P₁ P₂ (x j) else 0) =
       ∏ j, deletionSite d₁ d₂ (deletionPattern (y j)) := by
-  rw [word_pushforward]
-  apply Finset.prod_congr rfl
-  intro j _
-  exact labelled_deletion_mask pi hpi d₁ d₂ P₁ P₂ hP₁ hP₂ (y j)
+  convert word_pushforward (@deletionMask α) (labelledDeletionSite pi d₁ d₂ P₁ P₂) n y using 1
+  · apply Finset.sum_congr rfl
+    intro x _
+    by_cases h : (fun j => deletionMask (x j)) = y <;> simp [h]
+  · apply Finset.prod_congr rfl
+    intro j _
+    refine (labelled_deletion_mask pi hpi d₁ d₂ P₁ P₂ hP₁ hP₂ (y j)).symm.trans ?_
+    unfold labelledMaskWeight
+    apply Finset.sum_congr rfl
+    intro a _
+    by_cases h : deletionMask a = y j <;> simp [h]
 
 theorem labelled_deletion_geometric_word [Fintype α] (pi : α → ℝ)
     (hpi : (∑ i, pi i) = 1) (p d₁ d₂ : ℝ) (P₁ P₂ : α → α → ℝ)
@@ -78,7 +91,7 @@ theorem labelled_deletion_geometric_word [Fintype α] (pi : α → ℝ)
         (List.ofFn (fun j => deletionPattern (y j))) := by
   rw [labelled_deletion_mask_word pi hpi d₁ d₂ P₁ P₂ hP₁ hP₂ n y,
     wordLaw, wordWeight_scale, List.length_ofFn]
-  simp only [wordWeight, List.map_ofFn, List.prod_ofFn]
+  simp only [wordWeight, List.map_ofFn, List.prod_ofFn, Function.comp_apply]
   ring
 
 end ColumnNormalization
