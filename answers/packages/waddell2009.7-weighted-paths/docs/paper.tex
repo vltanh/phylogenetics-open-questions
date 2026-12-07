@@ -1,0 +1,235 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\DeclareMathOperator{\lca}{lca}
+\title{Maximum-weight disjoint tree paths from endpoint pairs}
+\author{The-Anh Vu-Le}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For \(m\) prescribed weighted endpoint pairs in a tree on \(N\) vertices,
+we give a nearly linear algorithm that returns a maximum-weight
+vertex-disjoint set of paths and a matching vertex-price certificate.
+The cost is \(O((N+m)\alpha(N))\) arithmetic operations and comparisons
+and \(O(N+m)\) space. For leaf pairs in an unrooted binary tree, this
+also gives an optimal edge-disjoint set. The arbitrary-degree
+edge-disjoint problem has a published dynamic program with local
+weighted matchings.
+\end{abstract}
+
+\section{Source and problem}
+
+Waddell, Ota and Penny~\cite{Waddell}, Table 1 and Discussion,
+sum symmetry and stationarity statistics for nonoverlapping paths
+in a fixed maximum-likelihood tree. They ask for an efficient
+algorithm to compute a maximum-weight collection of these paths.
+Take the pair-specific weights as supplied and fix the tree.
+A path is uniquely determined by its endpoints.
+For leaf-to-leaf paths in an unrooted binary tree, vertex disjointness
+and edge disjointness coincide. If two such paths meet at a leaf,
+they share its sole incident edge. If they meet at an interior
+vertex of degree at most three, each uses two incident edges, so they
+share an edge.
+At a degree-four vertex two paths may use disjoint edge pairs.
+
+Arnold and Stadler~\cite{Arnold}, Eq.~(1), define the same
+optimization for edge disjointness. Their binary algorithm gives
+a postorder dynamic program, Eqs.~(2)--(3), with a traceback
+and a stated cubic time bound. Their general algorithm interleaves
+subtree optimization with maximum-weight matching among child subtrees
+and has a stated \(O(n^4\log n)\) bound for an \(n\)-leaf tree
+with no degree-two internal vertices. The paper reports an
+implementation in \emph{TARGETING}. That is a published resolution of
+the original algorithmic question for edge-disjoint leaf paths.
+The price algorithm runs in nearly linear time in the tree and request
+list and handles vertex disjointness on any tree. An approach through
+the explicit intersection graph can have quadratically many
+edges even if the endpoint list is sparse relative to all leaf pairs.
+The algorithm below works from that list and the host tree.
+
+\section{Vertex prices and an optimal packing}
+
+Let \(T=(V,E)\) be a finite tree, rooted at an arbitrary vertex.
+Each request \(i\) has two distinct vertices \(a_i,b_i\) and a real
+weight \(w_i\). Let \(P_i\) denote its vertex path and
+\(u_i=\lca(a_i,b_i)\) its vertex closest to the root.
+Parallel requests and negative weights are allowed.
+A packing is a subset of request indices whose paths are pairwise
+vertex-disjoint. An assignment \(\gamma:V\to\mathbb R_{\geq0}\)
+is a price certificate if
+\[
+ \sum_{x\in P_i}\gamma(x)\ge w_i\quad\text{for every request }i .
+\]
+For every packing, summing this inequality and using disjointness
+bounds its weight by \(\sum_{x\in V}\gamma(x)\).
+
+Process vertices in postorder. At a vertex \(v\) set
+\begin{equation}
+ \gamma(v)=
+ \max\left(\{0\}\cup
+   \left\{w_i-\sum_{x\in P_i\setminus\{v\}}\gamma(x)
+       : u_i=v\right\}\right).
+ \label{eq:price}
+\end{equation}
+All summands in this expression have already been chosen, since
+they are strict descendants of \(v\). When \(\gamma(v)>0\),
+record one request attaining its maximum and call it \(I(v)\).
+
+\begin{theorem}[Exact certificate]
+The prices in \eqref{eq:price} are feasible. There is a packing of
+tight paths that covers every vertex with positive price. Its weight
+is \(\sum_{v\in V}\gamma(v)\), so it is optimum and the prices give an
+optimal certificate.
+\end{theorem}
+\begin{proof}
+The inequality for each request follows at its own highest vertex,
+and the path has no strict ancestor of that vertex. Each recorded
+request is tight. Process vertices in preorder. If \(v\) has not
+already been occupied and \(\gamma(v)>0\), select \(I(v)\) and
+occupy its vertices.
+
+To see disjointness, let an earlier selected path meet the subtree
+at \(v\). Its own highest vertex precedes \(v\) in preorder. If the
+two highest vertices are in different branches, the earlier path
+cannot reach the subtree at \(v\). If the earlier one is a strict
+ancestor of \(v\), its path must pass through \(v\) to enter
+that subtree. Thus no previously selected path meets the new path
+when \(v\) is unoccupied. Each positive-price vertex is either
+occupied at its visit or becomes occupied there. By tightness
+and disjointness, the packing has the sum of all prices.
+\end{proof}
+
+As in the earlier binary recurrence, a vertex's contribution can
+also be understood as the increase in the optimum when paths are
+allowed through that vertex. Let \(S(v)\) be the optimum in the
+subtree at \(v\). Restricting the construction to this subtree
+preserves all its prices and gives
+\[
+ S(v)-\sum_{x\text{ child of }v} S(x)=\gamma(v).
+\]
+If a path from \(v\) to its descendant \(a\) is reserved, the
+remaining pieces are subtrees rooted at children off that path.
+Their unrestricted optima sum to the cost of leaving that path
+free. Since \(S(v)\) sums all its subtree prices, the difference
+between these two optima is exactly
+\(\sum_{x\in P(v,a)}\gamma(x)\). This identifies the path-sum
+form of \eqref{eq:price} with the ordinary reserved-path
+recurrence on binary trees.
+
+\section{Near-linear implementation}
+
+Use Tarjan's offline least-common-ancestor procedure
+\cite{Tarjan}, Section 4, to group all requests by \(u_i\).
+For each request in the group of \(v\), the sum subtracted in
+\eqref{eq:price} is the sum of two downward-route price totals,
+one for each endpoint, excluding \(v\). A total is zero when that
+endpoint equals \(v\).
+
+Maintain disjoint sets with real-valued additive potentials.
+Each finished child subtree is one set, and each of its members
+has a value equal to the sum of prices along the path to the
+highest vertex of that subtree, inclusive. The unfinished
+vertex \(v\) is a singleton of value zero. For each request
+with highest vertex \(v\), read the two endpoint values.
+They are the required strict-descendant route sums. After
+computing \(\gamma(v)\), join its set with the sets for all
+children, preserving the point values, and increase the whole
+joined set by \(\gamma(v)\). This establishes the invariant
+for the next vertex.
+
+Use union by size and path compression. Represent a point's
+value as a root total plus the sum of stored offsets to that
+root. When a root \(y\) attaches below \(x\), store the
+difference between their old totals on the new link.
+Path compression replaces successive offsets by their sum.
+Changing the root total increases all member values together.
+Each changed union--find link takes a constant number of
+arithmetic operations. The standard amortized bound therefore
+also applies to this second postorder pass. Tarjan~\cite{Tarjan},
+Sections 2 and 7, also treats path aggregates with
+EVAL, LINK and UPDATE. Here the aggregate is the sum of prices
+determined during the optimization.
+
+Traceback can visit each vertex once. At an occupied vertex
+propagate the endpoint of the reserved route into its containing
+child. At an unoccupied positive-price vertex select the recorded
+request and propagate its endpoints into their respective children.
+An endpoint equal to the current vertex has no child. Depth-first
+subtree intervals tell in constant time whether an endpoint lies
+in a given child. The scan of all child lists is linear.
+
+\begin{theorem}[Complexity and dense bound]
+For \(N=|V|\) and \(m\) requests, a packing and its price certificate
+can be found in \(O((N+m)\alpha(N))\) time and \(O(N+m)\) space,
+where \(\alpha\) denotes the inverse Ackermann function.
+On an \(n\)-leaf phylogenetic tree without degree-two interior
+vertices, a dense matrix of all \(m=\binom n2\) leaf-pair weights
+can also be processed in \(O(n^2)\) time and space.
+\end{theorem}
+\begin{proof}
+There are \(O(N+m)\) operations in each disjoint-set pass and
+\(O(N)\) traceback operations. For the dense bound, maintain a
+path sum separately for every leaf in each processed subtree.
+Updating all such entries costs \(O(Nn)\), which is \(O(n^2)\)
+because \(N=O(n)\). At each vertex enumerate leaf pairs in
+different child subtrees. If the root is itself a leaf, also
+enumerate the pairs including that root there.
+Each pair is visited exactly once, at its highest vertex, and
+its stored path-sum lookups take constant time. Thus the dense work
+and space are quadratic. In the dense weight-query model, an
+exact method must inspect every weight in the worst case. On an
+all-zero input any uninspected entry can be changed to a sole
+positive request, changing the optimum.
+\end{proof}
+
+The verifier can check a supplied price certificate using
+ordinary root-to-vertex prefix sums and the already computed
+least common ancestors. It can check that the selected requests
+are vertex-disjoint by tracing their paths, stopping at the first
+repeated vertex. A valid witness visits at most \(N\) vertices.
+The prices, the packing and their matching totals establish
+optimality independently of the priority or tie choices.
+
+\section{Checks and scope}
+
+The Python implementation uses exact rational weights.
+An independent subset oracle checks small trees with leaf-only and
+unrestricted endpoints, signed weights, repeated requests and different
+roots. The checker compares disjoint-set point values with an explicit
+simulation and verifies the small price certificates. The dense
+binary-caterpillar fixture has prescribed high-weight cherries, and a
+four-leaf star distinguishes the two disjointness interpretations.
+
+The tree and weights are fixed inputs. Lean proves the upper bound for a
+feasible price vector and certifies optimality when a packing attains that
+bound. The price equations imply feasibility, and the union offset preserves
+point values. The postorder and traceback constructions, reserved-path
+recurrence and running times are manuscript results.
+
+\paragraph{Credit.}
+Peter J. Waddell, Rissa Ota and David Penny posed the optimization.
+Christian Arnold and Peter F. Stadler solved the published
+maximal pairing problem. Robert E. Tarjan supplied the
+disjoint-set algorithmic background.
+
+\begin{thebibliography}{9}
+\bibitem{Waddell} P. J. Waddell, R. Ota, D. Penny.
+Measuring Fit of Sequence Data to Phylogenetic Model:
+Gain of Power Using Marginal Tests.
+\emph{J. Mol. Evol.} 69, 289--299, 2009.
+\href{https://doi.org/10.1007/s00239-009-9268-8}{doi:10.1007/s00239-009-9268-8}.
+\bibitem{Arnold} C. Arnold, P. F. Stadler.
+Polynomial algorithms for the Maximal Pairing Problem:
+efficient phylogenetic targeting on arbitrary trees.
+\emph{Algorithms Mol. Biol.} 5, 25, 2010.
+\href{https://doi.org/10.1186/1748-7188-5-25}{doi:10.1186/1748-7188-5-25}.
+\bibitem{Tarjan} R. E. Tarjan.
+Applications of Path Compression on Balanced Trees.
+\emph{J. ACM} 26(4), 690--715, 1979.
+\href{https://doi.org/10.1145/322154.322161}{doi:10.1145/322154.322161}.
+\end{thebibliography}
+\end{document}
