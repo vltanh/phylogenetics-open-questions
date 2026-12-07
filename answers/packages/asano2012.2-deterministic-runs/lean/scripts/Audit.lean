@@ -1,0 +1,10 @@
+module
+
+import IntervalMoments.Solution
+
+#print axioms IntervalMomentsChallenge.separator_degree
+#print axioms IntervalMomentsChallenge.separator_sign
+#print axioms IntervalMomentsChallenge.signature_separates
+#print axioms IntervalMomentsChallenge.reference_bucket_exact
+#print axioms IntervalMomentsChallenge.prefix_interval
+#print axioms IntervalMomentsChallenge.signature_intersection

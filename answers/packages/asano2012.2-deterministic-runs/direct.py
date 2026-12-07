@@ -1,23 +1,19 @@
-"""Direct exact RF by spanning-tree subtractions of duplicate reachability."""
+"""Direct exact RF from disjoint spanning-tree subtree summaries."""
 from fractions import Fraction
 from itertools import groupby
 from distance import radix_signatures
+from native import validate
 
 
 def prepare(network):
     children, leaves = network
-    if not children or set(leaves) != {i for i, row in enumerate(children) if not row}:
-        raise ValueError("Label precisely the sinks of a nonempty network")
-    if len(set(leaves.values())) != len(leaves):
-        raise ValueError("Duplicate leaf label")
+    validate(children, leaves)
     n = len(children)
     parent = [None] * n
     tree = [[] for _ in children]
     extra = set()
     for v, row in enumerate(children):
         for w in row:
-            if not v < w < n:
-                raise ValueError("Supply a topologically ordered DAG")
             if parent[w] is None:
                 parent[w] = v
                 tree[v].append(w)
