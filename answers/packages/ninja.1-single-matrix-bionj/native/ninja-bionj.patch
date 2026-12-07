@@ -1,0 +1,151 @@
+--- a/src/bin/ninja.rs
++++ b/src/bin/ninja.rs
+@@ -37,0 +38,4 @@
++
++    /// Use BioNJ variance weighting with the external-memory search.
++    #[arg(long, conflicts_with = "collapse_identical")]
++    bionj: bool,
+@@ -203,0 +208 @@
++    nj.bionj = cli.bionj;
+--- a/src/nj/mod.rs
++++ b/src/nj/mod.rs
+@@ -95,0 +96,2 @@
++    /// Use Gascuel's BioNJ reduction on the external-memory engine.
++    pub bionj: bool,
+@@ -121,0 +124 @@
++            bionj: false,
+--- a/src/nj/inmem.rs
++++ b/src/nj/inmem.rs
+@@ -43,0 +44,3 @@
++    if params.bionj {
++        return Err(crate::error::Error::options("BioNJ requires the external-memory engine"));
++    }
+--- a/src/nj/extmem/mod.rs
++++ b/src/nj/extmem/mod.rs
+@@ -120,0 +121,2 @@
++    /// Off-diagonal variance V(i,j) equals D(i,j) plus both row offsets.
++    variance_offset: Vec<f64>,
+@@ -187,0 +190 @@
++            variance_offset: if params.bionj { vec![0.0; k] } else { Vec::new() },
+@@ -240,0 +244,14 @@
++    }
++
++    fn stored_distance(&mut self, i: usize, j: usize, ri: usize, rj: usize) -> Result<f32> {
++        if i >= self.m.first_mem_col {
++            Ok(self.m.mem_get(rj, i))
++        } else if j >= self.m.first_mem_col {
++            Ok(self.m.mem_get(ri, j))
++        } else {
++            self.m.read_disk_one(ri, j)
++        }
++    }
++
++    fn prefer_pair(&self, q: f64, i: i32, j: i32, best: f64, a: i32, b: i32) -> bool {
++        q < best || (q == best && (!self.params.bionj || (i.min(j), i.max(j)) < (a.min(b), a.max(b))))
+@@ -466 +483,5 @@
+-                        let d = old.distance(qp, ri as usize, rj as usize);
++                        let d = if self.params.bionj {
++                            self.stored_distance(i as usize, j as usize, ri as usize, rj as usize)?
++                        } else {
++                            old.distance(qp, ri as usize, rj as usize)
++                        };
+@@ -554 +575 @@
+-                    if q <= min_q {
++                    if self.prefer_pair(q, self.cand_i[xu], self.cand_j[xu], min_q, min_i, min_j) {
+@@ -626,0 +648,6 @@
++                    let mut key = qp as f64;
++                    if self.params.bionj {
++                        // Frozen keys round to f32. Round their bound outward and
++                        // use the actual matrix entry when accepting a candidate.
++                        key -= key.abs() * f32::EPSILON as f64 + f32::from_bits(1) as f64;
++                    }
+@@ -628,2 +655,2 @@
+-                        self.cand_heaps[c].k_over_kprime * qp as f64 + self.cand_heaps[c].min_delta_sum;
+-                    if bound >= min_q {
++                        self.cand_heaps[c].k_over_kprime * key + self.cand_heaps[c].min_delta_sum;
++                    if bound > min_q || (!self.params.bionj && bound == min_q) {
+@@ -639 +666,5 @@
+-                    let d = self.cand_heaps[c].distance(qp, ri as usize, rj as usize);
++                    let d = if self.params.bionj {
++                        self.stored_distance(i as usize, j as usize, ri as usize, rj as usize)?
++                    } else {
++                        self.cand_heaps[c].distance(qp, ri as usize, rj as usize)
++                    };
+@@ -642 +673 @@
+-                    if q <= min_q {
++                    if self.prefer_pair(q, i, j, min_q, min_i, min_j) {
+@@ -670 +701,5 @@
+-                            let d = h.distance(qp, ri as usize, rj as usize);
++                            let d = if self.params.bionj {
++                                self.stored_distance(i as usize, j as usize, ri as usize, rj as usize)?
++                            } else {
++                                h.distance(qp, ri as usize, rj as usize)
++                            };
+@@ -709 +744 @@
+-                        if q <= min_q {
++                        if self.prefer_pair(q, h_i, h_j, min_q, min_i, min_j) {
+@@ -733 +768,2 @@
+-            let min_d = min_d as f64;
++            let d_ij = self.stored_distance(mi, mj, ri, rj)?;
++            let min_d = if self.params.bionj { d_ij as f64 } else { min_d as f64 };
+@@ -742 +778,17 @@
+-            if len_i < 0.0 {
++            let bio_weight = if self.params.bionj && new_k > 2 {
++                let a = self.variance_offset[ri];
++                let b = self.variance_offset[rj];
++                let variance = min_d + a + b;
++                let weight = if variance == 0.0 {
++                    0.5
++                } else {
++                    let difference = self.r[rj] - self.r[ri] + nk2 * (b - a);
++                    (0.5 + difference / (2.0 * nk2 * variance)).clamp(0.0, 1.0)
++                };
++                self.variance_offset[ri] = weight * (a + len_i)
++                    + (1.0 - weight) * (b + len_j) - weight * (1.0 - weight) * variance;
++                Some(weight)
++            } else {
++                None
++            };
++            if !self.params.bionj && len_i < 0.0 {
+@@ -745 +797 @@
+-            } else if len_j < 0.0 {
++            } else if !self.params.bionj && len_j < 0.0 {
+@@ -751 +803 @@
+-            if len_i < 0.0 {
++            if !self.params.bionj && len_i < 0.0 {
+@@ -755 +807 @@
+-            if len_j < 0.0 {
++            if !self.params.bionj && len_j < 0.0 {
+@@ -775 +827 @@
+-            // D(i, j), then new distances to every active node.
++            // New distances to every active node.
+@@ -777,7 +828,0 @@
+-            let d_ij = if mi >= first {
+-                self.m.mem_get(rj, mi)
+-            } else if mj >= first {
+-                self.m.mem_get(ri, mj)
+-            } else {
+-                self.m.read_disk_one(ri, mj)?
+-            };
+@@ -799 +844,5 @@
+-                let tmp = (d_xi + d_xj - d_ij) / 2.0;
++                let tmp = match bio_weight {
++                    Some(weight) => (weight * (d_xi as f64 - len_i)
++                        + (1.0 - weight) * (d_xj as f64 - len_j)) as f32,
++                    None => (d_xi + d_xj - d_ij) / 2.0,
++                };
+--- a/src/pipeline.rs
++++ b/src/pipeline.rs
+@@ -122,0 +123,3 @@
++    if opts.nj.bionj && (opts.method == Method::InMem || opts.output_kind != OutputKind::Tree) {
++        return Err(Error::options("BioNJ requires tree output and the external-memory engine"));
++    }
+@@ -151 +154 @@
+-            let (aln, groups, all_names) = if opts.collapse_identical && opts.output_kind == OutputKind::Tree
++            let (aln, groups, all_names) = if opts.collapse_identical && !opts.nj.bionj && opts.output_kind == OutputKind::Tree
+@@ -346,0 +350 @@
++    let input_bytes = input_bytes.saturating_add(if opts.nj.bionj { 8 * k as u64 } else { 0 });
+@@ -450,0 +455,3 @@
++    if opts.nj.bionj {
++        return Method::ExtMem;
++    }
