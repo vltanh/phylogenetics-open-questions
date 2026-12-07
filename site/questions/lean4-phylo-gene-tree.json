@@ -11752,7 +11752,128 @@
    "text": "Incorporate the variance-minimization calculations of BioNJ, shown to improve accuracy over canonical neighbor-joining, into NINJA's algorithm.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 7 (Conclusion), p. 388"
+   "state": "claimed",
+   "at": "Section 7 (Conclusion), p. 388",
+   "answer": "A draft proves that BioNJ needs only one matrix and row offsets in NINJA, audits both filters, and supplies an external-memory Rust patch.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Integrates the BioNJ reduction into the exact-arithmetic NINJA search and supplies a prototype for the external-memory Rust engine. The ideal search uses the two least distinct frozen corrections. The patch retains the upstream floating-point storage and the represented distance matrix.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Large-Scale Neighbor-Joining with NINJA",
+       "url": "https://doi.org/10.1007/978-3-642-04241-6_31",
+       "authors": "Wheeler",
+       "year": "2009",
+       "shows": "Defines the filter score identities and external store and proposes incorporating BioNJ in NINJA."
+      },
+      {
+       "title": "BIONJ: An Improved Version of the NJ Algorithm Based on a Simple Model of Sequence Data",
+       "url": "https://doi.org/10.1093/oxfordjournals.molbev.a025808",
+       "authors": "Olivier Gascuel",
+       "year": "1997",
+       "shows": "Defines the unchanged pair score, raw limb estimates, clipped weight and the two common-coefficient reductions."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/ninja.1-single-matrix-bionj",
+     "lean": [
+      {
+       "name": "NinjaBioNJ",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/ninja.1-single-matrix-bionj/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-07",
+          "note": "The registered declarations use rational entries and a finite active set. They prove initialization and preservation of the offset, the exact numerator from current row sums, equal clipped weights, the distance bound, frozen rescaling, the lower bound from two distinct minima and the arithmetic of the counterexample. The merge-trace induction is a manuscript argument and the native floating-point behavior is tested separately.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/1c53760cf15350662f4666c56b7990c26e1b1606/answers/packages/ninja.1-single-matrix-bionj/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c53760cf15350662f4666c56b7990c26e1b1606/answers/packages/ninja.1-single-matrix-bionj/lean/NinjaBioNJ/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c53760cf15350662f4666c56b7990c26e1b1606/answers/packages/ninja.1-single-matrix-bionj/lean/NinjaBioNJ/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c53760cf15350662f4666c56b7990c26e1b1606/answers/packages/ninja.1-single-matrix-bionj/lean/palomar/NinjaBioNJ/formalization.yaml"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "failed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-07",
+          "note": "Pinned Lake succeeds with admissions. The transitive axiom audit detects sorryAx in the frozen Solution.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/da00d3156657d44682517a584e9f431319b7b01d/answers/packages/ninja.1-single-matrix-bionj/lean/palomar/NinjaBioNJ/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/da00d3156657d44682517a584e9f431319b7b01d/formalizations/lean--ninja.1-single-matrix-bionj--lean.json"],
+          "independent": true,
+          "earlier": true
+         },
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-07",
+          "note": "The extracted archive matches the committed bytes and rebuilds to the identical checksum. Replays pass both exact and native checkers, including disk-window flushes, and the pinned Lake build and transitive axiom audit. Comparator accepts the Solution with Lean, NanoDa and verified Con-Ron. The Rust 1.85.1 binaries build in release mode with the dependency lock from the pinned upstream archive.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/1c53760cf15350662f4666c56b7990c26e1b1606/answers/packages/ninja.1-single-matrix-bionj/lean/NinjaBioNJ/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c53760cf15350662f4666c56b7990c26e1b1606/answers/packages/ninja.1-single-matrix-bionj/lean/NinjaBioNJ/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c53760cf15350662f4666c56b7990c26e1b1606/answers/packages/ninja.1-single-matrix-bionj/lean/palomar/NinjaBioNJ/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c53760cf15350662f4666c56b7990c26e1b1606/answers/packages/ninja.1-single-matrix-bionj/lean/palomar/NinjaBioNJ/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c53760cf15350662f4666c56b7990c26e1b1606/answers/packages/ninja.1-single-matrix-bionj/lean/palomar/NinjaBioNJ/formalization.yaml", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c53760cf15350662f4666c56b7990c26e1b1606/answers/packages/ninja.1-single-matrix-bionj/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c53760cf15350662f4666c56b7990c26e1b1606/answers/packages/ninja.1-single-matrix-bionj/submission/SHA256SUMS", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c53760cf15350662f4666c56b7990c26e1b1606/answers/packages/ninja.1-single-matrix-bionj/native/ninja-bionj.patch", "https://github.com/TravisWheelerLab/NINJA/blob/96240cfa04f10b6bffcd09461307e0a57a4b9745/Cargo.lock"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-07",
+          "note": "The algebraic reduction cancels the common retained-cluster offset. Erasing the two chosen nodes removes equal cross terms and zero diagonals from the distance row difference. The distance bound multiplies a nonnegative scale, and the frozen bound rescales the old score and adds a lower bound on the pair of corrections. The concrete fixture computes the coefficient, old key and new pair score directly from rational matrix entries.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/1c53760cf15350662f4666c56b7990c26e1b1606/answers/packages/ninja.1-single-matrix-bionj/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c53760cf15350662f4666c56b7990c26e1b1606/answers/packages/ninja.1-single-matrix-bionj/lean/NinjaBioNJ/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c53760cf15350662f4666c56b7990c26e1b1606/answers/packages/ninja.1-single-matrix-bionj/lean/NinjaBioNJ/Main.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Subtracting the common-coefficient reductions leaves a new row offset and the unchanged retained offset. Excluding the selected pair from the two variance sums cancels the retained offsets and gives the distance row-sum formula. The two filters are lower bounds in exact arithmetic; equal scores participate in the common tie order. An exact six-taxon metric gives a false freeze stop under the printed maximum at the specified incumbent. An independent covariance-form recurrence reproduces the weighted trees from the rational implementation. The native patch uses the existing distance matrix and preserves the upstream floating point representation. Native replay covers ordinary NJ output, patristic lengths, frozen heaps and a disk-window flush.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/1c53760cf15350662f4666c56b7990c26e1b1606/answers/packages/ninja.1-single-matrix-bionj/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c53760cf15350662f4666c56b7990c26e1b1606/answers/packages/ninja.1-single-matrix-bionj/checks/check.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c53760cf15350662f4666c56b7990c26e1b1606/answers/packages/ninja.1-single-matrix-bionj/checks/verify_independent.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c53760cf15350662f4666c56b7990c26e1b1606/answers/packages/ninja.1-single-matrix-bionj/native/ninja-bionj.patch", "https://github.com/TravisWheelerLab/NINJA/blob/96240cfa04f10b6bffcd09461307e0a57a4b9745/src/nj/extmem/candidate_heap.rs"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Wheeler §7 proposes the BioNJ integration. Section 3 treats the external distance store and distance filter, and §4 gives the frozen score identity and prints a maximum correction in Equations (6) and (7). Gascuel keeps the NJ score and gives the common-coefficient distance and variance reductions. The zero-variance convention agrees with the ape C source. The pinned Rust candidate heap uses the sum of the two least corrections. The draft implements BioNJ within that external-memory search.",
+        "evidence": ["https://doi.org/10.1007/978-3-642-04241-6_31", "https://doi.org/10.1093/oxfordjournals.molbev.a025808", "https://sources.debian.org/src/r-cran-ape/5.4-1-1/src/BIONJ.c", "https://github.com/TravisWheelerLab/NINJA/blob/96240cfa04f10b6bffcd09461307e0a57a4b9745/src/nj/extmem/candidate_heap.rs", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c53760cf15350662f4666c56b7990c26e1b1606/answers/packages/ninja.1-single-matrix-bionj/native/ninja-bionj.patch", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c53760cf15350662f4666c56b7990c26e1b1606/answers/packages/ninja.1-single-matrix-bionj/docs/paper.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-gene-tree/mihaescu2009": [
