@@ -1,0 +1,7 @@
+import MultifurcatingDTL.Solution
+
+#print axioms MultifurcatingDTL.shortcuts_same_slice
+#print axioms MultifurcatingDTL.binary_species_boundary
+#print axioms MultifurcatingDTL.subset_operation_count
+#print axioms MultifurcatingDTL.cheapest_attained
+#print axioms MultifurcatingDTL.cheapest_infeasible
