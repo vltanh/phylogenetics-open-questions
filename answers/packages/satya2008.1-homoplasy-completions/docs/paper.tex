@@ -1,0 +1,246 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Exact imperfect phylogenies from incomplete haplotypes and genotypes}
+\author{The-Anh Vu-Le}
+\date{December 2026 \enspace\textnormal{Research draft}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Satya and Mukherjee asked to extend incomplete perfect-phylogeny
+and haplotyping to imperfect phylogenies. We minimize the
+number of changes over completions, phases and unrooted trees.
+Before completion, we join two columns if some admissible assignment
+realizes all four gametes on them. A 16-state dynamic program
+detects these pairs. Optimization separates exactly over the
+connected components, also when every column is required to
+mutate. Cube search and Buneman lifting provide an explicit
+optimal tree and phase. Runtime is fixed-parameter tractable
+in the largest component size.
+\end{abstract}
+
+\section{Problem and prior work}
+Question \texttt{satya2008.1} comes from Satya and Mukherjee
+\cite[Section 6.3, p.~628]{satya}. Their inputs are binary
+haplotypes or unphased diploid genotypes with missing entries.
+Section 2 defines an undirected perfect phylogeny with one
+single-change edge per column. Section 6.3 asks to handle
+imperfect phylogenies with the same inputs.
+
+A haploid entry is 0, 1, or unknown. A diploid dosage \(t=0,1,2\)
+requires the alleles to sum to \(t\). This interchanges 1 and 2
+in Satya and Mukherjee's genotype notation. An unknown dosage
+allows all four ordered pairs. The copy order labels the two
+haplotypes for the proof. Several observations can occupy
+the same vertex. There are no cross-site linkage or pedigree
+constraints.
+
+We optimize the number of single-site changes. We also solve
+the version requiring at least one change in each column.
+Under this convention a score of \(m\) for \(m\) sites is
+equivalent to an original one-change-per-site tree. An invariant
+site can change on an edge leading to an unobserved state.
+When every site is necessarily polymorphic the objectives
+agree, and subtracting \(m\) gives the excess over perfection.
+
+Sridhar et al.\ \cite[Theorem 3]{lp} prove additivity over
+conflict components for complete binary haplotypes. Their
+later direct genotype solver takes complete dosage vectors.
+In their LPL evaluation, missing data were pre-imputed
+\cite[Methods, Branch and Bound and Data Generation]{direct}.
+Their earlier constant-budget result addresses imperfect
+diploid phylogeny \cite{near}. Here, components are computed
+before completion or phase is chosen. Deciding whether the mandatory-mutation optimum is \(m\)
+recovers the NP-complete IPP and IPPH decisions \cite[Section 2]{satya}.
+The parameter here is the size of potential conflict components.
+
+\section{Potential conflicts}
+For two sites put \(F=\{00,01,10,11\}\). One haploid row
+contributes a singleton. One diploid row contributes
+the gametes obtained by combining the two allele pairs
+copy by copy. Let \(\mathcal A_r\subseteq2^F\) be the family
+of permitted gamete sets for row \(r\). Compute
+\[
+ U_0=\{\varnothing\},\qquad
+ U_r=\{B\cup A:B\in U_{r-1},\ A\in\mathcal A_r\}.
+\]
+Put an edge between the sites if \(F\in U_n\).
+
+\begin{lemma}[Exact edge test]
+An edge exists exactly when some allowed full phasing realizes
+all four gametes on the two sites. Computing the graph
+takes \(O(nm^2)\) time.
+\end{lemma}
+\begin{proof}
+Inductively \(U_r\) lists the combined gamete sets after
+the first \(r\) rows. Every allowed two-site assignment
+extends to the other sites independently. There are 16
+masks and constantly many row choices. A witness needs
+at most one contributing row per gamete, so the edge test
+can retain only four copies of each equal two-site observation.
+\end{proof}
+
+The test requires one assignment that realizes all four
+gametes. One completely unknown haploid row can realize
+each individual gamete but never realizes all four together.
+
+\section{Exact decomposition and local search}
+Let \(H\) be a completed ordered haplotype matrix, with
+unrooted parsimony optimum \(L(H)\) and \(a(H)\) invariant
+sites. Each edge in the binary cube flips one coordinate.
+Subdivide multi-change tree edges. The image in the cube
+is a connected graph whose spanning tree has no greater
+cost. Conversely a cube tree containing the sample words
+is an evolutionary tree. Repeated sample labels can be
+attached by zero-cost edges. Hence parsimony equals
+cube Steiner cost.
+
+\begin{lemma}[Mutation at every site]
+For fixed \(H\), the minimum cost when every column must
+change is \(L(H)+a(H)\).
+\end{lemma}
+\begin{proof}
+Projection away from invariant columns gives cost at least
+\(L(H)\), while one additional change is needed in each
+removed coordinate. For the upper bound append a chain
+that flips each invariant coordinate once.
+\end{proof}
+
+\begin{theorem}[Incomplete-data decomposition]
+Let \(\mathcal P\) be the connected components of the
+potential-conflict graph. For \(\eta\in\{0,1\}\),
+\[
+ \min_{H\ {\rm allowed}}\big(L(H)+\eta a(H)\big)
+ =
+ \sum_{C\in\mathcal P}
+ \min_{H_C\ {\rm allowed}}\big(L(H_C)+\eta a(H_C)\big).
+\]
+Any combination of optimal local completions gives
+an optimal full completion.
+\end{theorem}
+\begin{proof}
+For fixed \(H\), actual conflict edges are potential
+edges. The complete-data decomposition
+\cite[Theorem 3]{lp} gives additivity over actual components,
+including one change for each isolated variable site and
+none for constant sites. Conflict depends only on its two
+columns, so the actual graph on \(H|C\) is induced by \(C\).
+Grouping gives \(L(H)=\sum_C L(H|C)\). Repeated splits
+carry their multiplicities \cite[Section 3.3]{lp}.
+Invariant-site counts also add. Allowed completions form
+a Cartesian product across components. Independent phases
+use the same ordered copy positions and still satisfy
+every dosage. Minimizing over the product proves the claim.
+\end{proof}
+
+For \(k\) sites, enumerate connected subsets of the
+\(k\)-cube by cardinality. Feasibility requires a permitted
+word in each haploid row and both words of a permitted
+pair in each diploid row. When \(\eta=1\), require both
+states among the set's vertices at every site. The first
+feasible cardinality minus one is the optimum. Seed the
+search from any possible first-copy word of one row.
+Each feasible set contains such a word. Generate each
+layer by adjoining one neighbor and deduplicating.
+
+A degree-\(k\) graph has at most \(\binom{kt}{t-1}\)
+connected \(t\)-vertex subsets containing a given root.
+Canonical breadth-first exploration in fixed neighbor
+order encodes each set by its \(t-1\) discovery slots
+among at most \(kt\) slots. The bound is at most
+\((2ek)^{t-1}\) for \(t\ge2\). A \(k\)-cube also has
+at most \(2^{2^k}\) vertex subsets. Feasibility takes
+\(\operatorname{poly}(n,2^k)\) work per set. Together
+with the construction below this proves fixed-parameter
+tractability in \(w=\max_{C\in\mathcal P}|C|\).
+
+\section{Constructing the completed tree}
+Remove constants temporarily. Orient each surviving split
+using the first sample and merge repeated splits with
+weights equal to their multiplicities. A fixed topology
+has the same optimum labelling cost for copies of one
+split. The weighted sum preserves the parsimony optimum.
+
+Compute the actual components after this compression.
+For a component \(C\) and outside column \(j\), its pair
+with a column \(i\in C\) has exactly three gametes, so
+there is one \(j\)-value occurring with both \(i\)-values.
+If incompatible \(i,i'\in C\) picked different values
+of \(j\), then the two \(j\)-sides would make \(i\) and
+\(i'\) respectively constant. The pair could realize at
+most three gametes. Connectivity makes the prescribed
+outside value independent of \(i\). Two prescribed outside
+values occur together, since the rows with the first
+value show both \(i\)-states and cannot all lie on the
+other column's side where \(i\) is constant. Therefore every
+projected Buneman vertex lifts by filling these outside
+values. Every full Buneman edge of \(C\) has exactly those
+outside values.
+
+A Buneman vertex has every pair of states observed
+together in \(H\). For two vertices \(x,y\), a shortest
+cube path lies in this graph. For two differing coordinates,
+a missing pair \((y_i,x_j)\) requires changing \(j\)
+before \(i\). The rows carrying \(y_i\) are then a strict
+subset of those carrying \(y_j\), with strictness due to
+the split compression. Such constraints are acyclic.
+Following them changes each differing coordinate once.
+The path uses the edges of any component contiguously,
+because changing an outside value prevents returning
+to the component's fixed outside assignment. Its component
+segment connects lifts of the projections of \(x,y\).
+
+For each actual component, minimize weighted Steiner length
+in its projected Buneman graph. The weighted Buneman theorem
+\cite[Sections 2.3--2.5]{buneman} guarantees the unrestricted
+weighted optimum. The reference enumerates connected
+subsets containing all local terminal words and checks a
+minimum weighted spanning tree in each. These components
+have at most \(w\) distinct coordinates. Lift the local
+trees. For every full terminal pair, a shortest Buneman
+path connects them, and each segment can be replaced by
+a path in the lifted local tree. The lifted union
+therefore connects the full terminals. Its length is
+optimal by the complete-data decomposition. Take a
+spanning tree and expand each compressed vertex to its full haplotype.
+An edge of weight \(r\) can be subdivided into \(r\) edges, one per
+changed site. Append the
+invariant-site chain when required.
+
+\section{Checks and scope}
+The reference is checked against exhaustive full-cube optimization,
+and an independent oracle enumerates labeled binary tree topologies
+and optimizes the permitted assignments at each site.
+Both scoring conventions include sparse observations, forced
+invariant sites and duplicate or complementary splits.
+Witness checks verify dosage, phase, connectivity and mutation totals.
+Dense potential conflicts can produce one component containing every
+site. The optimization criterion concerns parsimony of the admissible
+completions and tree, so historical phase or topology can remain
+ambiguous.
+
+\begin{thebibliography}{8}\small
+\bibitem{satya} R. V. Satya and A. Mukherjee.
+The undirected incomplete perfect phylogeny problem.
+\emph{IEEE/ACM Trans. Comput. Biol. Bioinform.} 5, 618--629 (2008).
+\href{https://doi.org/10.1109/TCBB.2007.70218}{DOI}.
+\bibitem{lp} S. Sridhar, F. Lam, G. E. Blelloch, R. Ravi and R. Schwartz.
+Efficiently finding the most parsimonious phylogenetic tree via linear
+programming. \emph{ISBRA}, LNBI 4463, 37--48 (2007).
+\href{https://doi.org/10.1007/978-3-540-72031-7_4}{DOI}.
+\bibitem{direct} S. Sridhar, F. Lam, G. E. Blelloch, R. Ravi and R. Schwartz.
+Direct maximum parsimony phylogeny reconstruction from genotype data.
+\emph{BMC Bioinformatics} 8, 472 (2007).
+\href{https://doi.org/10.1186/1471-2105-8-472}{DOI}.
+\bibitem{near} S. Sridhar, G. E. Blelloch, R. Ravi and R. Schwartz.
+Optimal imperfect phylogeny reconstruction and haplotyping (IPPH).
+\emph{CSB}, 199--210 (2006).
+\href{https://pubmed.ncbi.nlm.nih.gov/17369638/}{Publication record}.
+\bibitem{buneman} N. Misra, G. E. Blelloch, R. Ravi and R. Schwartz.
+Generalized Buneman pruning for inferring the most parsimonious
+multi-state phylogeny. \emph{J. Comput. Biol.} 18, 445--457 (2011).
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC3123839/}{Full text}.
+\end{thebibliography}
+\end{document}
