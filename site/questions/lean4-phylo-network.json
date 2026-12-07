@@ -23962,7 +23962,143 @@
    "text": "Develop other algorithms for inferring the tree of blobs of a species network from biological data.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Conclusions, last paragraph, p. 20"
+   "state": "solved",
+   "at": "Conclusions, last paragraph, p. 20",
+   "answer": "Published alternatives recover the reduced tree of blobs from gene trees via TOB-QMC or from a binary alignment via Dyadic Closure followed by blob contraction, with level-one guarantees under the stated models. ECToBlob is also implemented using quartet concordance counts and a refinement. Other exact reconstruction procedures use population genetic distances or quarnet-split queries.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The source asks for another algorithm from biological data. TOB-QMC supplies one from gene trees and Dyadic Closure followed by blob contraction supplies one from binary CFN site alignments satisfying the sample-size bound. For TOB-QMC, exact WQC optima on iid NMSC gene trees eventually give a valid refinement under binary-network and T-quartet nonanomaly hypotheses. The implementation uses TREE-QMC for this step. The level-one contraction theorem conditions on a valid refinement and a treelikeness oracle. Its statistical argument requires model assumptions for the chosen quartet test, including generic parameters with non-cut expected concordance factors on quartets inducing a 4-blob and no uniform expected quartet concordance factors, and a first test level tending to zero. The separate exact quarnet algorithm takes induced-network cut splits as input at arbitrary level.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Quartet-based species tree methods enable fast and consistent tree of blobs reconstruction under the network multispecies coalescent",
+       "url": "https://doi.org/10.1101/gr.282203.126",
+       "authors": "Junyan Dai, Yunheng Han, Erin K. Molloy",
+       "year": "2026",
+       "shows": "Theorem 1 assumes independent identically distributed, error-free unrooted NMSC gene trees, a binary network, positive nonreticulation edge lengths, nonnegative reticulation edge lengths, strictly interior inheritance proportions and T-quartet nonanomaly. Under these conditions every exact weighted-quartet optimum is eventually a refinement almost surely. Theorem 2 uses a binary level-one network, a valid refinement and a treelikeness oracle on a disjoint cover. The implemented refinement step uses TREE-QMC."
+      },
+      {
+       "title": "Bounds on the Sequence Length Sufficient to Reconstruct Binary Level-1 Phylogenetic Networks Under the CFN Model",
+       "url": "https://doi.org/10.1007/s00026-026-00830-0",
+       "authors": "Frohn et al.",
+       "year": "2026",
+       "shows": "Dyadic Closure estimates quartet profiles from a binary CFN alignment. Under Eq. (10), it returns the mixed graph of Proposition 2.5 with probability $1-o(1)$. This graph contracts 2- and 3-cycles and removes only the reticulation-edge directions in 4-cycles. Those operations preserve the underlying reduced bridge-split tree. Contracting remaining cycles and suppressing degree-two vertices produces the reduced unrooted tree of blobs."
+      },
+      {
+       "title": "Reconstructing Semi-Directed Level-1 Networks Using Few Quarnets",
+       "url": "https://doi.org/10.1016/j.jcss.2025.103655",
+       "authors": "Frohn et al.",
+       "year": "2025",
+       "shows": "Theorem 5 and Algorithm 1 add taxa by querying which nontrivial cut split, if any, is shown by each selected induced four-taxon subnetwork. They reconstruct the tree of blobs of a binary semidirected network in $O(n^3)$ time and $O(n^3)$ queries without a bound on level. For level-one networks Theorem 13 recovers a canonical network in $O(n\\log n)$ quarnet-split queries, from which its reduced tree of blobs follows by blob contraction."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The WQC refinement result applies to exact optima, and the three-fixed, one-varying procedure invokes the disjoint cover theorem at level one. Dyadic Closure returns the mixed reduction of Proposition 2.5. Suppressing those short cycles and removing four-cycle arrowheads preserve the reduced bridge-split tree. The exact quarnet-split oracle is a different input.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1193", "https://doi.org/10.1101/gr.282203.126", "https://doi.org/10.1007/s00026-026-00830-0", "https://doi.org/10.1016/j.jcss.2025.103655"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The TINNiK conclusion asks for alternative biological-data estimators. TOB-QMC uses unrooted gene trees, and Dyadic Closure followed by blob contraction uses binary CFN alignments. Their model, estimation and oracle assumptions differ as stated.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1193", "https://doi.org/10.1186/s13015-024-00266-2", "https://doi.org/10.1101/gr.282203.126", "https://doi.org/10.1007/s00026-026-00830-0"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "Documents a second gene-tree algorithm with successful empirical use in the authors' study and an implementation in MSCquartets 3.3. The proof applies to a starting refinement with topology-specific quartet identifiability and iid gene trees, with varying test levels. An input missing true splits cannot regain those splits by contractions. The analysis is from the authors' preprint.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Statistical Inference of the Tree of Blobs of a Phylogenetic Network from Quartet Concordance Factors",
+       "url": "https://doi.org/10.64898/2026.05.28.728501",
+       "authors": "Rhodes, Allman, Ané, Baños",
+       "year": "2026",
+       "shows": "Algorithm 7.1 takes quartet counts and a supplied refinement. Assumption 1 is a topology-specific equivalence for the uniform star and strict $T_1$ concordance-factor patterns, at generic parameters. Theorem 8.2 proves consistency under this assumption, using chi-square upper tails at $\\log n$ for the two test levels. Proposition 5.1 verifies the assumption for nonanomalous NMSC when vertices in nontrivial blobs have degree two or three."
+      },
+      {
+       "title": "MSCquartets 3.3: Fast Inference of Species Networks and Trees of Blobs under the Multispecies Coalescent",
+       "url": "https://doi.org/10.1093/bioinformatics/btag775",
+       "authors": "Rhodes et al.",
+       "year": "2026",
+       "shows": "Reports the released implementation and comparisons of the two tree-of-blobs algorithms."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Algorithm 7.1 starts from a supplied tree. Both the star and strict-cut patterns enter Assumption 1. Theorem 8.2 proves convergence in probability given a true refinement, and its proof exhibits the two chi-square tail thresholds. The software article documents the implementation.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1193", "https://doi.org/10.64898/2026.05.28.728501", "https://doi.org/10.1093/bioinformatics/btag775"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The published implementation supplies an additional gene-tree workflow. Its consistency guarantee in the preprint assumes a valid starting refinement and the topology-specific quartet conditions.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1193", "https://doi.org/10.1186/s13015-024-00266-2", "https://doi.org/10.64898/2026.05.28.728501", "https://doi.org/10.1093/bioinformatics/btag775"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "Rhodes et al. (2025), Proposition 6.2, construct the exact reduced unrooted tree of blobs as the distance split tree for outer-labeled planar rooted binary networks. The average genetic distance models are DT, common-inheritance NMSC and independent-inheritance NMSC with NoAnomAD. Propositions 6.9–6.10 and Corollary 6.12 recover the reduced rooted target by combining rooted triple trees of blobs decoded from population pairwise logDet. That result assumes binary ultrametric networks, a constant mutation rate, generic parameters and the displayed-tree or common-inheritance model, or independent inheritance with NoAnomLD as stated in the corollary. These are reconstruction mechanisms on population summaries; a general noisy-distance algorithm is a separate statistical question.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Identifying circular orders for blobs in phylogenetic networks",
+       "url": "https://doi.org/10.1016/j.aam.2024.102804",
+       "authors": "Rhodes et al.",
+       "year": "2025",
+       "shows": "For generic parameters on a rooted binary ultrametric network, logDet distances identify the reduced rooted tree of blobs under displayed trees or common-inheritance coalescence, or under independent inheritance with the stated no-logDet-anomaly condition. In the outer-labeled planar binary class, average genetic distances identify the reduced unrooted tree under the corresponding average-distance model assumptions."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Proposition 6.2 uses population average distances in the outer-labeled planar class for the unrooted target. Propositions 6.9 and 6.10 and Corollary 6.12 give the rooted logDet target under their model assumptions. These identification constructions supply a population-summary route.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1193", "https://doi.org/10.1186/s13015-024-00266-2", "https://doi.org/10.1016/j.aam.2024.102804"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "tinnik.8",
