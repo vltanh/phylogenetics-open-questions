@@ -1,0 +1,97 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\title{A quartet median can miss every plurality on any number of taxa}
+\author{Formal Phylogenetics project research draft}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Lafond and Scornavacca gave a five-taxon profile whose unique weighted quartet consensus tree displays the second-most frequent resolution on every four taxa. They asked whether the phenomenon persists at larger orders. We construct such a profile for every $n\ge5$. One construction gives positive multiplicity to every binary topology. A second produces an explicit list of $O(n^{17})$ input trees using restrictions of trees along affine images of the moment curve. The underlying realization lemma applies to arbitrary integral quartet score tables.
+\end{abstract}
+
+\section{The consensus question}
+A tree is an unrooted binary tree on the common label set $[n]=\{0,\ldots,n-1\}$, up to label-preserving isomorphism. For a four-set $Q=\{a<b<c<d\}$, number the resolutions $ab|cd$, $ac|bd$, $ad|bc$ by $0,1,2$. Write $r_T(Q)$ for the resolution displayed by $T$. A profile $P$ is a finite multiset of trees. Put $f_P(Q,j)=\#\{T\in P:r_T(Q)=j\}$, counting multiplicities. A weighted quartet consensus tree maximizes $\sum_Q f_P(Q,r_T(Q))$. A resolution is strictly dominant when its count exceeds each competing count.
+
+Lafond and Scornavacca give a five-taxon profile with counts $17,16,11$ on each four-set and ask whether examples missing all strictly dominant quartets exist for every larger order \cite[Appendix B.2, Theorem 13, Figure 1 and pp.~28:17--18]{ls}. The journal version is \cite{journal}. Our input trees contain all labels and each four-set has a strict plurality.
+
+\begin{theorem}\label{main}
+For each $n\ge5$ there is a profile whose unique optimum is the ordered caterpillar $C_n$, and $r_{C_n}(Q)$ is strictly second on every four-set $Q$. One can give every topology positive multiplicity. Alternatively one can construct a profile of at most $393216 n^{17}$ trees in polynomial time, counting repeated trees separately.
+\end{theorem}
+The profile-size bound concerns the second construction. The first construction necessarily lists at least $(2n-5)!!$ trees.
+
+\section{Forcing the middle resolution}
+The caterpillar $C_n$ displays resolution 0 on every four-set. Begin with the five labels $0,1,2,3,4$. Enumerate the five four-sets lexicographically. Give resolution 0 weight 0, the resolution in the respective position of $(1,2,1,1,2)$ weight $-5$, and the remaining resolution weight $+1$. The following table lists every possible restriction word and its total weight. To reproduce it, choose the singleton middle leaf (five choices), then one of the three pairings of the other four leaves as cherries. Deleting a leaf in a cherry pairs its former partner with the middle leaf.
+\[
+\begin{array}{cr|cr|cr}
+00000&0&00011&-4&00022&-4\\
+01122&-8&02222&-8&10211&-8\\
+11000&-4&11102&-14&11201&-2\\
+12221&-7&20111&-8&21112&-13\\
+22000&-4&22110&-14&22220&-2
+\end{array}
+\]
+For $1\le i\le n-4$ apply that table to $B_i=\{0,i,i+1,i+2,i+3\}$ in increasing order and sum the local weights. Adjacent blocks intersect in the four-set occupying position 4 on the earlier list and position 1 on the later list (positions start at 1). Both positions have forbidden resolution 1. Other distinct blocks meet in at most three labels. Thus on each covered four-set the aggregate gives resolution 0 the middle weight.
+
+If a tree has total local score zero, it attains the maximum in every block. The displayed restrictions imply $0\,i\mid i+1, i+2$ for each $1\le i\le n-3$, including the last triple furnished by $B_{n-4}$. Root the remaining tree at the old neighbor of leaf 0 after deleting that leaf. With $u_i=\operatorname{lca}(i,i+1)$, these quartets make $u_{i+1}$ a strict descendant of $u_i$. The $n-2$ vertices $u_1,\ldots,u_{n-2}$ exhaust the internal vertices of this rooted binary tree on $n-1$ leaves. The two child branches of $u_i$ respectively contain $i$ and $i+1$; the latter contains $u_{i+1}$ when $i<n-2$. The former is therefore the single leaf $i$, and the last vertex carries leaves $n-2,n-1$. This determines $C_n$. Every competitor consequently loses at least one unit of total local score.
+
+Put $H=\bin n4$, $M=H+1$. Multiply the local weights by $M$. On uncovered four-sets give resolutions $0,1,2$ weights $0,1,-1$. A competitor gains at most $H$ there, so the unique winner persists. Call the resulting table $w$. It has strict middle value at $r_{C_n}(Q)=0$ everywhere, and satisfies
+\begin{equation}
+\label{budget}
+ \sum_{Q,j}|w(Q,j)|\le30(n-4)M+2H\le32n^5.
+\end{equation}
+Indeed a block has five four-sets and contributes absolute weight $6M$ to each, and $M\le n^4$ for $n\ge5$.
+
+\section{From weights to tree profiles}
+\begin{lemma}\label{isol}
+For any four-set $Q$ and resolution $j$ there exists a signed multiset of three positive and three negative complete trees whose quartet count vector is zero on every other four-set and equals $3e_j-\mathbf1$ on $Q$.
+\end{lemma}
+\begin{proof}
+For $j=0$ take the following rooted trees on $a,b,c,d$. The four middle columns record the paired leaves of the rooted triples on $abc,abd,acd,bcd$. The last column is the unrooted resolution.
+\begin{center}
+\begin{tabular}{clccccc}\toprule
+ sign & rooted tree & $abc$ & $abd$ & $acd$ & $bcd$ & $Q$\\\midrule
+ $+$ & $(a,(b,(c,d)))$ & $bc$ & $bd$ & $cd$ & $cd$ & 0\\
+ $+$ & $(((a,b),c),d)$ & $ab$ & $ab$ & $ac$ & $bc$ & 0\\
+ $+$ & $(((a,b),d),c)$ & $ab$ & $ab$ & $ad$ & $bd$ & 0\\
+ $-$ & $((a,b),(c,d))$ & $ab$ & $ab$ & $cd$ & $cd$ & 0\\
+ $-$ & $((a,(b,c)),d)$ & $bc$ & $ab$ & $ac$ & $bc$ & 2\\
+ $-$ & $((a,(b,d)),c)$ & $ab$ & $bd$ & $ad$ & $bd$ & 1\\\bottomrule
+\end{tabular}
+\end{center}
+Attach each root to the root of a fixed binary tree on the outside leaves by an edge (a single outside leaf is its own attachment vertex). The restrictions with exactly three inside labels cancel by the middle columns. With two inside labels, those two form a pair. With one inside label its position toward the outside tree is fixed, and with zero inside labels the restrictions coincide. Cancellation in these three cases follows from zero total mass. Relabeling gives the other two choices of $j$.
+\end{proof}
+
+\begin{lemma}\label{balance}
+For $n\ge5$ and any complete tree $T$ there is an explicit multiset of at most $(2n)^{12}$ complete trees, containing $T$, with all three quartet counts equal on every four-set.
+\end{lemma}
+\begin{proof}
+Take a prime $n\le q<2n$ (Bertrand's postulate), label the $n$ taxa by distinct elements $x\in\mathbb F_q$, and identify them with the points $p_x=(x,x^2,x^3)$ of $V=\mathbb F_q^3$. Enlarge $T$ to a binary tree $U$ on all points of $V$, adding each missing leaf by subdividing any edge. For each invertible affine map $g$ of $V$, restrict $U$ to the leaves $gp_x$ and pull the labels back to $x$. The identity contributes $T$.
+
+Any four distinct $p_x$ form an ordered affine basis, by the Vandermonde determinant of their augmented rows $(1,x,x^2,x^3)$. Thus any permutation of these four points extends to an invertible affine map $h$ of $V$. The bijection $g\mapsto g h$ permutes the quartet counts by that label permutation, independently of the other leaves since tree restriction commutes with further restriction. These permutations act transitively on resolutions. There are $q^3(q^3-1)(q^3-q)(q^3-q^2)<q^{12}$ affine maps. Trial division finds $q$, and enumerating translations and matrices and restricting $U$ use polynomial time in $n$.
+\end{proof}
+
+\begin{theorem}\label{realize}
+For any integer table $w(Q,j)$ on $n\ge5$ taxa there is a profile $P$ with
+\[
+ f_P(Q,j)=b+3w(Q,j)-\sum_{k=0}^2 w(Q,k)
+\]
+for a common integer $b$. One can choose $|P|\le3(2n)^{12}\sum_{Q,j}|w(Q,j)|$. Separately one can require full support.
+\end{theorem}
+\begin{proof}
+Sum $w(Q,j)$ signed copies of the multiset of Lemma~\ref{isol}, reversing signs for negative coefficients. The result has mass zero, the stated deviations, and at most $D=3\sum|w(Q,j)|$ negative copies before combining like terms. For each negative copy of tree $T$ add a balanced multiset from Lemma~\ref{balance}. It includes the required $T$ and therefore cancels that debt. Each added multiset contributes one third of its size to every resolution on every four-set. By zero initial mass the final size is the total size added, at most $D(2n)^{12}$. For full support instead add equally many copies of every topology, taking the common multiplicity larger than the largest debt. Label symmetry makes this addition balanced.
+\end{proof}
+For $w$ in Section 2 the formula preserves the three ranks and multiplies each difference between tree scores by three. Equation~\eqref{budget} gives $3\cdot2^{12}\cdot32 n^{17}=393216 n^{17}$ as claimed in Theorem~\ref{main}. In particular, an explicit list of unweighted desired quartets reduces to an actual consensus profile in polynomial time by taking $w$ to be their multiplicities. Every difference of objective values is multiplied by three, so the complete set of optimal trees is preserved. For the zero table the empty profile suffices in the size-bounded part of Theorem~\ref{realize}.
+
+\paragraph{Verification.}
+Lean checks the rooted gadget margins, the finite block score, the Vandermonde determinant condition and the transfer of ranks and scores. The complete-tree construction and polynomial bound follow from the proofs above. The tree enumeration and affine orbit computations give exact finite checks. The overlapping blocks and signed gadget are credited to the project checkpoint~\cite{checkpoint}.
+
+\begin{thebibliography}{9}
+\bibitem{ls} M. Lafond and C. Scornavacca. On the Weighted Quartet Consensus Problem. CPM 2017, LIPIcs 78, article 28. \href{https://doi.org/10.4230/LIPIcs.CPM.2017.28}{Conference article}; \href{https://arxiv.org/abs/1610.00505}{author version}.
+\bibitem{journal} M. Lafond and C. Scornavacca. On the Weighted Quartet Consensus problem. \emph{Theoretical Computer Science} 769 (2019), 1--17. \href{https://doi.org/10.1016/j.tcs.2018.10.005}{doi:10.1016/j.tcs.2018.10.005}.
+\bibitem{checkpoint} Formal Phylogenetics. \emph{Quartet-consensus extension: exploratory checkpoint}, \href{https://github.com/vltanh/phylogenetics-open-questions/pull/48}{PR 48}, preserved at \href{https://github.com/vltanh/phylogenetics-open-questions/tree/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/drafts/lafond2019.1-extension}{revision f1b72f2}.
+\end{thebibliography}
+\end{document}
