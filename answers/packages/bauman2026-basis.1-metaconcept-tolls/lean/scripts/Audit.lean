@@ -1,0 +1,11 @@
+import MetaconceptTolls.Solution
+
+#print axioms MetaconceptTolls.telescope_size_potential
+#print axioms MetaconceptTolls.fixed_size_kernel
+#print axioms MetaconceptTolls.padded_fork_unit_contrast
+#print axioms MetaconceptTolls.quadratic_colless_clade_formula
+#print axioms MetaconceptTolls.fixed_size_metaconcept_intersection
+#print axioms MetaconceptTolls.fixed_size_coefficients_unique
+#print axioms MetaconceptTolls.small_metaconcepts_representable
+#print axioms MetaconceptTolls.all_sizes_metaconcept_intersection
+#print axioms MetaconceptTolls.universal_clade_toll_without_size_correction
