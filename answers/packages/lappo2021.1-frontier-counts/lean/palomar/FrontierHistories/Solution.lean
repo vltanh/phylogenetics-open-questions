@@ -1,8 +1,9 @@
+import FrontierHistories.Fronts
 import FrontierHistories.Forest
 
 namespace FrontierHistoriesChallenge
 
-open FrontierHistories
+open FrontierHistories FrontierHistories.GeneTree
 
 variable {α : Type*} [PartialOrder α] [DecidableEq α]
 variable {events completed : Finset α}
@@ -38,5 +39,20 @@ theorem through_forest_formula (ideal : IsCompleted events completed) (preForest
       (preForest.size.factorial / preForest.hookProduct) *
       (postForest.size.factorial / postForest.hookProduct) := by
   exact FrontierHistories.through_forest_formula ideal preForest postForest pre post
+
+theorem full_front_count (t : GeneTree) : Nat.card t.totalChoices = t.frontCount := by
+  exact FrontierHistories.full_front_count t
+
+theorem pure_clade_factorization (side : Finset ℕ) (t : GeneTree) :
+    Nat.card (t.sideChoices side) = ((t.maximalPure side).map frontCount).prod := by
+  exact FrontierHistories.pure_clade_factorization side t
+
+theorem configuration_count (left right : Finset ℕ) (t : GeneTree) :
+    Nat.card (t.sideChoices left × t.sideChoices right) =
+      ((t.maximalPure left).map frontCount).prod * ((t.maximalPure right).map frontCount).prod := by
+  exact FrontierHistories.configuration_count left right t
+
+theorem caterpillar_front_count (n : ℕ) : (caterpillar n).frontCount = n + 1 := by
+  exact FrontierHistories.caterpillar_front_count n
 
 end FrontierHistoriesChallenge

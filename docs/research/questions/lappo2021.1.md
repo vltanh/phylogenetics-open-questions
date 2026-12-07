@@ -1,0 +1,5 @@
+# Root configurations and maximal paths for nonmatching trees
+
+For a labelled gene tree and species tree on the same taxa, Lappo and Rosenberg identify the nonmatching root lattice with a principal interval in the matching lattice of the gene tree. Its top completes the gene mergers contained within a side of the species-root split. [Theorem 11 and Section 10.1](https://rosenberglab.stanford.edu/papers/LappoRosenberg2024-DiscrApplMath.pdf)
+
+The configurations factor over maximal pure gene clades. The eligible mergers form a rooted forest, and the number of minimal-to-maximal paths is the forest hook-length count. The crossed caterpillar family with two $m$-leaf subtrees gives $m^2$ configurations and $\binom{2m-2}{m-1}$ paths. Lean proves the choice count and factorization, the caterpillar count, and the forest schedule identity. The realization of the lineage choices as coalescent configurations is a mathematical argument. Exact lineage-merger enumeration checks the identification on the tested inputs. [Construction and replay](../../../answers/packages/lappo2021.1-frontier-counts/README.md)
