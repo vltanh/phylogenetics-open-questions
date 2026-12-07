@@ -1,0 +1,9 @@
+# Source and certificate scope
+
+Chvátal and Sankoff, Section 1, ask for finite LCS significance probabilities. Fu and Lou, Section 4, Theorems 3 and 4, give the count after conditioning on the shorter word and counting survival in a compound subsequence waiting-time chain. The finite uniform specialization has its own Lean theorem. Bar-Lev, Etzion and Yaakobi, Theorem 13, give the uniform mean ball at radius one for lengths and alphabets exceeding one. Xi, Sun and Ge require consecutive bursts. Here the positions of the deletions and insertions are arbitrary.
+
+The band uses cumulative costs of individual deletions and insertions and has width equal to the deficit target. On an accepted path to an equal-length pair, there are at most as many deletions and as many insertions as the target deficit. Every prefix therefore stays within the band. A pair extension can match at most one additional symbol, so rejection persists. The orbit transfer retains enough recent symbols to compute the next band arms, and the multiplicities count concrete ordered letter pairs under uniform sampling.
+
+The recurrence certificate checks each live state. For alphabet sizes at least six the graph is independent of alphabet size, and its edge weights have degree at most two in that size. Polynomial interpolation therefore extends the checked annihilating identity to the full stable regime. Smaller alphabets use their own live graphs. A separate bounded-degree polynomial identity gives the leading coefficient after evaluating the numerator at the dominant pole. The checks replay in exact integer and rational arithmetic.
+
+The source archive contains Lean statements for the transfer, recurrence, asymptotic and numerical example. These statements have unfinished proofs. The verified finite uniform CDF identity concerns the published conditional waiting-time formula.
