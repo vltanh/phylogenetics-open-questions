@@ -3471,7 +3471,59 @@
    "text": "Develop a probability-based method that evaluates the positional homology of the multiple sequence alignment, so that masking can be fully automated.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Results and discussion, Future issues: Additional markers, p. R151.8"
+   "state": "solved",
+   "at": "Results and discussion, Future issues: Additional markers, p. R151.8",
+   "answer": "Wu, Chatterji, and Eisen's ZORRO combines pair-HMM positional-homology probabilities into column confidence scores for automated masking. Wu and Scott report in AMPHORA2 Section 2.2 and Table 1 that ZORRO generated all reference marker stencils, replacing the manually curated seed masks.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The 2008 proposal asks for a probability-based method to automate creation of the alignment masks, because AMPHORA already applied its manually curated marker seed stencils automatically. ZORRO supplies the method and AMPHORA2 applies it to its own reference marker alignments. This establishes an automated mask for a given marker alignment. The confidence score is a weighted average of pairwise posteriors. Downstream tree accuracy is a separate empirical question.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Accounting for Alignment Uncertainty in Phylogenomics",
+       "url": "https://doi.org/10.1371/journal.pone.0030288",
+       "authors": "Wu, Chatterji, Eisen",
+       "year": "2012",
+       "shows": "The forward–backward algorithm sums pair-HMM alignment weights over paths aligning the designated residues and divides by the total path weight. The column confidence is a normalized weighted sum of these pairwise posteriors, with weights based on a neighbor-joining guide tree. The published masking experiments retain columns scoring at or above a specified cutoff."
+      },
+      {
+       "title": "Phylogenomic Analysis of Bacterial and Archaeal Sequences with AMPHORA2",
+       "url": "https://doi.org/10.1093/bioinformatics/bts079",
+       "authors": "Wu, Scott",
+       "year": "2012",
+       "shows": "The application paper explicitly compares hand-created AMPHORA seed stencils with fully automated ZORRO masking and says that ZORRO generated every stencil in the AMPHORA2 reference marker database. Column scores support threshold trimming or weighting."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The pair posterior sums path weights carrying the residue match and divides by the total weight. The normalized guide-tree-weighted column score aggregates pair posteriors. In the pinned Perl routine, a column with a stored score of exactly 0.4 survives the default cutoff, and a missing column or lower score is removed when Trim is enabled. A direct synthetic replay covered the threshold and optional trimming.",
+        "evidence": ["https://doi.org/10.1186/gb-2008-9-10-r151", "https://doi.org/10.1371/journal.pone.0030288", "https://doi.org/10.1093/bioinformatics/bts079", "https://github.com/wu-lab-uva/AMPHORA2/blob/9fb9ce8917a5facdc45bd667d82f641a028707a3/Scripts/MarkerAlignTrim.pl#L94-L175"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "AMPHORA requests an automated probabilistic positional-homology mask. The ZORRO paper defines the pair and column quantities, and AMPHORA2 Table 1 and Section 2.2 say the database stencils are generated with ZORRO.",
+        "evidence": ["https://doi.org/10.1186/gb-2008-9-10-r151", "https://doi.org/10.1371/journal.pone.0030288", "https://doi.org/10.1093/bioinformatics/bts079", "https://github.com/wu-lab-uva/AMPHORA2/blob/9fb9ce8917a5facdc45bd667d82f641a028707a3/Scripts/MarkerAlignTrim.pl#L94-L175"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "amphora.2",
