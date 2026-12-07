@@ -16569,9 +16569,110 @@
    "text": "Can a bounded search tree approach be applied to Contact Map Overlap, possibly restricted to certain structural patterns?",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "Section 8.4, Question 4, p. 154",
+   "answer": "Published algorithms give exact polynomial overlap for certain stack and staircase maps and exact branch-and-bound in general. A draft bounds the search by the total deficit and the number of source contact windows with more than two target candidates.",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "Affirmative under the structural restriction allowed by the question. When each source contact has at most two candidates in its deficit-implied window, the total deficit parameterizes the exact search tree. Branching on wider windows gives a joint parameterization by the deficit and the number of source contacts with more than two candidates.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Fixed-Parameter Algorithms for the Consensus Analysis of Genomic Data",
+       "url": "https://d-nb.info/973911271/34",
+       "authors": "Gramm",
+       "year": "2003",
+       "shows": "The ordered contact overlap objective uses a unary alphabet and asks for a bounded search tree with an optional structural restriction."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/gramm2003-consensus.25-contact-window-search",
+     "lean": [
+      {
+       "name": "packages",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/gramm2003-consensus.25-contact-window-search",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The Lean model uses ordered simple contacts, increasing partial endpoint pairs, and the scored overlap threshold. The exact window equivalence assumes isolate-free maps, and the remaining statements give the candidate count, the integral and fractional cover problem and the sparse transpose grid. Isolate removal and the branching runtime are manuscript results.",
+          "evidence": ["answers/packages/gramm2003-consensus.25-contact-window-search/docs/FORMALIZATION.md", "answers/packages/gramm2003-consensus.25-contact-window-search/lean/ContactWindow/Defs.lean", "answers/packages/gramm2003-consensus.25-contact-window-search/lean/palomar/ContactWindow/Challenge.lean", "answers/packages/gramm2003-consensus.25-contact-window-search/lean/palomar/ContactWindow/formalization.yaml"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The extracted archive with SHA-256 0458ce8a06fa1e6ed04a54a95664a82f9366489ac0723e7808dbaee2f7e25464 passes the Palomar v0.4 schema, exact Python replays, pinned Lake build, and target axiom audit. Comparator accepts the extracted Solution through Lean, NanoDa and verified Con-Ron. Its proofs depend on propext, Quot.sound and Classical.choice.",
+          "evidence": ["answers/packages/gramm2003-consensus.25-contact-window-search/submission/palomar-source.tar.gz.sha256", "answers/packages/gramm2003-consensus.25-contact-window-search/lean/lean-toolchain", "answers/packages/gramm2003-consensus.25-contact-window-search/lean/scripts/Audit.lean", "answers/packages/gramm2003-consensus.25-contact-window-search/lean/palomar/ContactWindow/formalization.yaml", "answers/packages/gramm2003-consensus.25-contact-window-search/lean/palomar/ContactWindow/comparator.json"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The window proof extracts exactly the selected contacts using injective projections and bounds omitted vertices by the endpoint sets of unselected contacts. Counts of endpoint positions before a match establish equal ranks. Boolean slots pair a complement cover with the retained choices, and the all-half assignment attains the matched-pair fractional bound. The grid proof bounds differences between transposed coordinates and supplies explicit crossing and nesting contacts.",
+          "evidence": ["answers/packages/gramm2003-consensus.25-contact-window-search/lean/ContactWindow/Window.lean", "answers/packages/gramm2003-consensus.25-contact-window-search/lean/ContactWindow/Cover.lean", "answers/packages/gramm2003-consensus.25-contact-window-search/lean/ContactWindow/Grid.lean", "answers/packages/gramm2003-consensus.25-contact-window-search/lean/scripts/Audit.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Retaining exactly the threshold number of contacts discards at most twice the deficit in vertices on each side after isolate removal. Equal endpoint ranks give the sharp asymmetric position window. Branching on wider source windows leaves a two-slot conflict graph whose perfect matching makes the fractional cover optimum equal to the number of remaining contacts. The published above-LP cost gives the running time. Independent enumeration checks isolate removal, the window endpoints, and the finite reduction.",
+        "evidence": ["https://d-nb.info/973911271/34", "https://arxiv.org/abs/1203.0833", "https://github.com/vltanh/phylogenetics-open-questions/pull/1238/commits/669fd5ead69681621d8881e173ef71006e76910b", "answers/packages/gramm2003-consensus.25-contact-window-search/docs/paper.pdf", "answers/packages/gramm2003-consensus.25-contact-window-search/checks/verify.py", "answers/packages/gramm2003-consensus.25-contact-window-search/checks/independent.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Section 8.4 asks for a bounded search tree for the maximum number of preserved contacts under an increasing partial position matching. The sparse-window condition is a structural restriction of the kind allowed there. The cited stack or staircase case and complete crossing-pattern containment are separate restrictions. The draft derives a deficit-only bound for sparse windows and a joint parameter bound on all ordered maps.",
+        "evidence": ["https://d-nb.info/973911271/34", "https://doi.org/10.1109/SFFCS.1999.814624", "https://doi.org/10.1109/TCBB.2004.35", "https://github.com/vltanh/phylogenetics-open-questions/pull/1238/commits/669fd5ead69681621d8881e173ef71006e76910b", "answers/packages/gramm2003-consensus.25-contact-window-search/RESEARCH.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "Polynomial special cases cover stack or staircase overlap and complete containment of a disjoint-or-crossing pattern. The general published branch-and-bound uses relaxation bounds. The question's parameter-dependent search size for arbitrary allowed omissions is a further requirement.",
