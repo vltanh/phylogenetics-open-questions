@@ -1,0 +1,104 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\title{Exact search with a host-switch budget for undated cophylogeny}
+\author{Research direction: The-Anh Vu-Le}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give an exact bounded-switch algorithm for the undated Generalized Cophylogeny Reconstruction Problem with a reticulate host and a parasite tree. A switch signature records switched child arcs, donor and receiver host edges, and whether arrival is at the receiver's endpoint. A timing check on the host events and switching parents suffices. All other parasite events can be placed along their host edges when the local embedding conditions hold, so an ordinary tree dynamic program optimizes each feasible signature. For every switch budget the search also gives a lower bound on the unrestricted optimum and sometimes certifies it.
+\end{abstract}
+
+\section{Model and scope}
+Libeskind-Hadas and Charleston formulate reticulate cophylogeny using host and parasite networks. Their fixed-date dynamic program permits a reticulate host and a parasite tree, and their heuristic searches orderings of the host events. They propose bounding the number of switches as an alternative direction~\cite[\S\S3,5,6]{lhc}.
+We retain an arbitrary host network \(H\) of bounded degree, with a stem edge above the host crown, and take the parasite network \(P\) to be a tree of bounded outdegree. We assume the events have no given date windows. Host and parasite arcs point forward in time and impose strict precedence. Simultaneous host events on incomparable lineages are allowed, as in the relative-time formulation. The output dates can be integers by ranking their distinct values. Leaves are assigned by the original extant host map.
+
+Each parasite event \(p\) is assigned a host edge \(e=(a,b)\) and a placement type. An interior placement has time strictly between the endpoints and denotes duplication. An endpoint placement has time \(\tau_b\). For an internal parasite event this is a codivergence at a host divergence. For a parasite tip it is the tip time on its assigned host edge. The original lifetime convention includes the upper endpoint. At a switch the source event is an interior duplication, while the receiving edge \(f=(x,y)\) may be entered in the interior or at time \(\tau_y\). This distinction affects the loss count~\cite[\S3.1, cases 1--2]{lhc}.
+
+A vertical parasite child of an interior duplication is associated with the same host edge or a descendant edge whose tail is reachable from \(b\). At a codivergence the child is associated with an edge whose tail is reachable from \(b\). The paths for children must admit distinct initial edges out of \(b\). At a switch the child is on a host edge that is vertically unreachable from the donor placement but vertically reachable from the receiver placement. In particular, arrival inside an edge permits staying in that edge, and arrival at its endpoint requires a later descendant edge. As in the source, at least one child of a duplication must be vertical. The costs use the per-child codivergence, duplication, switch and loss terms of \S3.1. For losses we use its explicit shortest-distance terms and its independent distinct-first-edge requirement at a codivergence. A convention that charges the shortest paths subject to those first-edge choices has the same timing result and changes only a local term computed by enumeration over first edges of bounded degree.
+
+\section{The information needed for timing}
+A signature specifies a subset of switched parasite child arcs. For each such arc \((p,q)\) it specifies the donor and receiver edges and whether arrival uses the receiver endpoint. The donor is the same for all switched children of a parent. The entry specifies a switch time \(s_p\), shared by all switches leaving \(p\). It leaves all other parasite dates unspecified.
+Build the following constraints on host event times \(\tau_b\) and switching-parent times \(s_p\).
+\begin{enumerate}
+\item Every host arc \((a,b)\) gives \(\tau_a<\tau_b\).
+\item A donor \((a,b)\) gives \(\tau_a<s_p<\tau_b\). A receiver \((x,y)\) gives \(\tau_x<s_p<\tau_y\) for interior arrival and \(\tau_x<s_p=\tau_y\) for endpoint arrival.
+\item For switching parents \(p,p'\) with \(p\) a proper ancestor of \(p'\) in the parasite tree, require \(s_p<s_{p'}\).
+\end{enumerate}
+Checking feasibility consists of contracting specified equalities and checking the resulting strict directed graph for a cycle. Any topological ordering of its equivalence classes gives a solution over integers. In the proof we use real dates to allow extra insertions, then rank the distinct dates.
+
+\begin{lemma}[Timing extension]
+Fix a signature and locally valid assignments of host edges and placement types for every parasite event. There exists a joint timing realizing them if and only if the reduced constraints above are feasible.
+\end{lemma}
+\begin{proof}
+A realization satisfies all the listed constraints. For sufficiency, fix any solution of the reduced constraints. Give each codivergence and tip its fixed host event time. Fix the time of every switching parent to its value in the solution. The remaining events are interior duplication placements.
+
+For each host edge \(e=(a,b)\), consider all parasite events whose placement is interior to \(e\). First, impose chronological order along the vertical parasite arcs having both endpoints in this group. For a switch that enters the interior of \(e\) and whose child is in the group, include the parent switch time as a fixed lower bound preceding that child. All fixed times used in this problem lie strictly between \(\tau_a\) and \(\tau_b\). Every constraint follows an actual parasite arc. A directed path between distinct fixed switching-parent times in this group therefore gives a proper parasite ancestry, for which the reduced constraints already imposed the required strict order.
+
+A finite partial order in an open interval with some fixed points extends to the unfilled points whenever every ordered pair of fixed points respects strict precedence. To see this, group fixed points with equal times, which have no precedence path between them. Add their weak-to-strong group ordering as strict precedence between different groups and contract each group. A directed cycle would contain a path from a higher fixed group to a lower or equal group in the original partial order, which is forbidden. A topological order can now be dated by placing its free vertices in the gaps between successive fixed groups or the interval endpoints. This dates all interior events on \(e\).
+
+It remains to check arcs between the groups. A vertical path that progresses to another host edge follows the host chronology. If the parent is at a host event and the child follows an outgoing edge, that child is strictly later. If an interior parent has an endpoint child on the same edge, the parent is strictly earlier. After an interior arrival, a child on the receiver endpoint or on a subsequent edge is also strictly later. After an endpoint arrival, local validity requires a strictly subsequent edge. These cases exhaust the arcs. The dates are therefore feasible, and their number of distinct values is at most \(|V(H)|+|V(P)|\). Ranking them produces dates in the source's finite relative-time set without altering any placement or endpoint arrival.
+\end{proof}
+
+\section{Optimization and a stopping certificate}
+Let \(k\) be the maximum number of switched child arcs, \(n_P=|V(P)|\), \(m_P=|E(P)|\), \(m_H=|E(H)|\), and let \(d\) be the parasite maximum outdegree. For every candidate signature of size at most \(k\), first perform the reduced feasibility test. At each parasite vertex the states of a dynamic program are the at most \(2m_H\) host edges and placement types. At a switching parent the signature fixes the donor and the interior type. Leaves are restricted by the tip map. At each internal parasite vertex consider the joint states of its children and test the local rules from \S1. The admissible combinations use the source's event and shortest-path costs and the original type restrictions. Add the optimal child values, minimize over admissible joint states, and store a witness.
+
+\begin{theorem}[Exact capped optimum]
+For an undated reticulate host and parasite tree as defined above, this procedure computes a least-cost feasible reconciliation among those with at most \(k\) host switches, or reports infeasibility. Its running time is at most
+\[
+ \left(\sum_{j=0}^{\min(k,m_P)}\binom{m_P}{j}(2m_H^2)^j\right)
+ \operatorname{poly}(n_P,m_H)
+\]
+for bounded degrees. Given a feasible output, it also computes dates. The exponent of the polynomial in this bound may depend on the fixed bound on degree but is independent of \(k\).
+\end{theorem}
+\begin{proof}
+The signature list contains every realization's selected arcs, both endpoint identities and arrival type. The existential cost minimization over a receiver in the source is represented by enumerating the receiver. For a fixed admissible signature, costs and topology depend only on the chosen local states. Since the parasite is a tree, subtrees of its children are independent except for the local state compatibility tests, so the usual induction gives the optimum over these states. The timing lemma shows that all such locally valid states can attain actual dates, and accounts for timing conditions shared by different subtrees. Taking the minimum over signatures yields the capped optimum. A witness is reconstructed by following the recorded states and dating the full resulting precedence constraints, or by the insertion procedure of the lemma.
+
+There are at most \(2m_H^2\) choices for one switched arc's donor, receiver and arrival type. Host reachability and shortest distances are precomputed. Each local state considers at most \((2m_H)^d\) child state tuples and a bounded number of first-edge choices. The timing checks use ordinary directed graphs. These bounds give the stated running time.
+\end{proof}
+
+\begin{corollary}[Global bounds]
+Suppose costs are nonnegative, the capped score \(C_k\) is finite and \(d\geq2\). Write
+\[
+ B_{k+1}=(k+1)(\tau_D+\tau_S)+
+          \left\lceil\frac{k+1}{d-1}\right\rceil\tau_D.
+\]
+Then the unrestricted optimum lies in
+\([\,\min(C_k,B_{k+1}), C_k\,]\).
+In particular \(C_k\leq B_{k+1}\) certifies the unrestricted optimum. With a positive lower bound the ratio of the two reported bounds certifies a solution-specific approximation factor.
+\end{corollary}
+\begin{proof}
+Each of \(j\) switched arcs costs \(\tau_D+\tau_S\) before accounting for losses. At most \(d-1\) can leave any one parent. Each switching parent has at least one unswitched child, which also pays the original per-child duplication cost. Therefore \(j\) switches imply cost at least \(j(\tau_D+\tau_S)+\lceil j/(d-1)\rceil\tau_D\). Its value at \(k+1\) bounds the cost of every excluded map. The allowed maps have optimal cost \(C_k\).
+\end{proof}
+For a binary parasite the off-budget bound becomes \((k+1)(2\tau_D+\tau_S)\). The procedure can increase \(k\) until the bounds meet or use a fixed small budget and report the optimal score within it. The running time has an exponent depending on \(k\), so this is an XP result. It gives no data-independent approximation factor at a small fixed budget.
+
+\section{Related work and checks}
+Jane searches host event timings with a genetic algorithm and supports limiting host-switch distance. Its published input has a host and a parasite tree, and distance is a different constraint from the total switch count~\cite{jane}. CoRe-ILP works on trees and uses a lexicographic objective prioritizing cospeciations over fewer switches~\cite{ilp}. DTL reconciliation repair starts with an undated tree reconciliation and uses its score as a temporal lower bound~\cite{repair}. The present search instead pins the switched events and characterizes when all vertical events can be inserted for a given signature. It permits reticulate hosts. Given dates or narrow time windows can prevent those insertions, and reticulate parasites need a different local optimization method. These settings remain outside the capped theorem.
+
+The Python checker compares the capped optima with exhaustive
+complete placements, using the full dating graph for each candidate.
+It also validates the reconstructed dates. Lean proves the real
+interval extension, both directions of the signature timing reduction,
+and the arithmetic of the off-budget certificate. The finite search,
+tree dynamic program and running time have manuscript proofs.
+
+\begin{thebibliography}{9}
+\bibitem{lhc} R. Libeskind-Hadas and M. A. Charleston.
+On the computational complexity of the reticulate cophylogeny reconstruction problem. \emph{J. Comput. Biol.} 16 (2009), 105--117.
+\href{https://doi.org/10.1089/cmb.2008.0084}{doi:10.1089/cmb.2008.0084}.
+\bibitem{jane} C. Conow, D. Fielder, Y. Ovadia and R. Libeskind-Hadas.
+Jane: a new tool for the cophylogeny reconstruction problem. \emph{Algorithms Mol. Biol.} 5 (2010), 16.
+\href{https://doi.org/10.1186/1748-7188-5-16}{doi:10.1186/1748-7188-5-16}.
+\bibitem{ilp} N. Wieseke, T. Hartmann, M. Bernt and M. Middendorf.
+Cophylogenetic reconciliation with ILP. \emph{IEEE/ACM Trans. Comput. Biol. Bioinf.} 12 (2015), 1227--1235.
+\href{https://doi.org/10.1109/TCBB.2015.2430336}{doi:10.1109/TCBB.2015.2430336}.
+\bibitem{repair} W. Ma, D. Smirnov and R. Libeskind-Hadas.
+DTL reconciliation repair. \emph{BMC Bioinformatics} 18 (Suppl. 3) (2017), 76.
+\href{https://doi.org/10.1186/s12859-017-1463-9}{doi:10.1186/s12859-017-1463-9}.
+\end{thebibliography}
+\end{document}
