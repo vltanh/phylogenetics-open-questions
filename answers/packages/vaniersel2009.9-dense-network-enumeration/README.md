@@ -18,4 +18,4 @@ print(family.count)  # 18256
 root, arcs = materialize(family.unrank(0), leaves)
 ```
 
-`unrank` uses zero-based ranks. Iterating over `family` yields one graph expression at a time. `family.sample(rng)` uses a random generator with `randrange`. An optional fourth argument supplies forbidden rooted triplets. Run `python3 checks/verify.py` from the package root to replay the comparisons. Seven Lean targets are explicitly unfinished; compilation is deferred.
+`unrank` uses zero-based ranks. Iterating over `family` yields one graph expression at a time. `family.sample(rng)` uses a random generator with `randrange`. An optional fourth argument supplies forbidden rooted triplets. Run `python3 checks/verify.py` from the package root to replay the comparisons. Lean verifies SN-set laminarity and the cardinality bounds for the SN-set, home-choice, and suffix-candidate families. The localization and rank-access statements have proof placeholders. See the [verification report](docs/REPORT.md).
