@@ -1,0 +1,396 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Ex}{\mathbb E}
+\title{Nonunit Gumbel slopes for probabilistic local Viterbi scores}
+\author{Formal Phylogenetics}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct normalized local profiles in Eddy's architecture whose
+Viterbi scores converge, after centering, to Gumbel distributions
+with any prescribed slope above $\log z$ in base-$z$ score units.
+The counterexamples work in both unihit and multihit modes. A fixed
+two-match family uses one biased insert. A growing homogeneous family
+keeps positive information in every match column and uses only
+background insert emissions.
+For homogeneous ungapped profiles with long queries and nonlattice
+letter log-odds, the same analysis gives the conjectured slope.
+\end{abstract}
+
+\section{The Viterbi score in the source model}
+The first conjecture on p.~3 of Eddy~\cite{eddy}, catalogued as
+\texttt{eddy2008.1}, asks for a Gumbel distribution with slope
+$\log z$ for optimal alignments in a full probabilistic model
+of local sequence alignment. Eddy's statistic on p.~2 maximizes
+the joint probability of the target and one alignment path
+before dividing by the null target probability. We use that
+statistic and the implicit model in Figure~1C. The base-$z$ score
+is $V_L/\log z$, where $V_L$ below uses natural logarithms.
+
+Each domain independently chooses a nonempty query fragment
+uniformly. The target has observed length $L\ge1$ and under the
+null its letters are independent with law $R$. Let $q=0$ or
+$q=1/2$ be the probability of another domain, and use the
+background loop probabilities in Eddy (pp.~4--5 and 8--9)
+\[
+ p_L=\frac{L}{L+2+q/(1-q)},\qquad r_L=\frac{L}{L+1}.
+\]
+The corresponding normalized generative word models put mass on
+all lengths. This parameterization depends on observed length.
+If one further conditions both generative laws on producing
+exactly $L$, the Viterbi scores shift by a deterministic
+length-dependent constant. Every limit below holds after applying
+the same shift to the centering.
+
+Write $W_L(I)$ for the maximum over all domain paths on a nonempty
+target interval $I$ of the joint domain path-and-letter
+probability divided by the null letter probability, including the
+query fragment prior. Set $c_L=q(1-p_L)$ and
+\[
+ \gamma_L=\frac{(1-q)(1-p_L)^2p_L^L}{(1-r_L)r_L^L}.
+\]
+For disjoint nonempty target intervals in their natural order,
+\begin{equation}\label{eq:max}
+ e^{V_L}=
+ \gamma_L\max_{h\ge1,\ I_1<\cdots<I_h}
+   c_L^{h-1}\prod_{j=1}^h p_L^{-|I_j|} W_L(I_j).
+\end{equation}
+Each complete path has $h+1$ geometric background segments
+possibly of length zero, and the domain count has probability
+$(1-q)q^{h-1}$. This gives~\eqref{eq:max} after optimizing within
+each interval. Use $0^0=1$ for unihit mode. For
+$U_L=\max_I p_L^{-|I|}W_L(I)$, on the event $c_L U_L\le1$
+the optimum in~\eqref{eq:max} equals $\gamma_L U_L$.
+Indeed the $h\ge2$ products are at most $U_L(c_LU_L)^{h-1}$.
+A one-domain path attains $U_L$. Also $-\log p_L=O(L^{-1})$
+and $c_L=O(L^{-1})$.
+
+The source discusses the classical maximal segmental score and
+Bundschuh's central conjecture for optimal gapped sequence
+comparisons~\cite[pp.~2--3]{eddy}. Bundschuh's proposed root
+uses the endpoint score of two random sequences of equal length,
+with zero-initialized boundaries~\cite[Section 2.3.1, equations (13)--(15)]{bundschuh}. Karlin and Altschul's
+Theorem 1 and Eq.~1~\cite{ka} use the positive exponential
+moment root of additive letter scores. In the example below the
+additive increment is a letter log-odds plus an insertion-loop
+log probability. That increment has a different moment root.
+The maximal segment problem applies to the Viterbi score here
+through the explicit path reduction, even when multihit paths
+are allowed.
+
+\section{A maximal segment estimate}
+
+\begin{lemma}\label{lem:scan}
+Let $Y_i$ be independent copies of a bounded nonlattice random
+variable $Y$ with negative mean and
+$\phi(\alpha):=\Ex e^{\alpha Y}=1$ for some $\alpha>0$.
+Here nonlattice means the law is supported on no translate of a
+positive-span lattice. Assume $Y$ has both positive and negative values
+with positive probability. Let $M_L$ be the largest sum along a
+contiguous nonempty interval of $Y_1,\dots,Y_L$. There is $K>0$
+such that, for every real $x$,
+\begin{equation}\label{eq:scan}
+ \Prb\left(M_L-\frac{\log L}{\alpha}\le x\right)
+    \longrightarrow\exp(-K e^{-\alpha x}).
+\end{equation}
+The same holds for a maximum restricted to intervals of length
+at least a fixed positive integer and at most $a_L$ when
+$a_L/\log L\to\infty$. These maxima, including the unrestricted
+one, change by $o_{\Prb}(1)$ when every increment is increased by
+a deterministic $d_L=O(L^{-1})$.
+\end{lemma}
+
+\begin{proof}
+Let $S_n=\sum_{i=1}^n Y_i$ and let $T_j$ be successive strict
+descending ladder times starting at $T_0=0$. The excursions
+between them are independent and identically distributed, with
+heights $H_j=\max_{T_{j-1}\le n<T_j}(S_n-S_{T_{j-1}})$. The
+maximum of the walk reflected at its running minimum equals
+the maximum segmental sum with the empty interval also allowed.
+It is squeezed between the maxima of all completed excursion
+heights and of all excursions that have started, including
+the incomplete one. Cram\'er's estimate for these excursions
+(Doney and Griffin~\cite[p.~3630, equations (1.1)--(1.3)]{dg},
+crediting Iglehart~\cite{iglehart}) gives
+$\Prb(H_1>u)\sim C e^{-\alpha u}$, with
+$C=\Gamma(1-\Ex e^{-\alpha |S_{T_1}|})$ and
+$\Gamma=\lim_{u\to\infty}e^{\alpha u}\Prb(\sup_n S_n>u)$.
+The bounded increment assumption verifies integrability under
+the exponential tilt. For positivity of $\Gamma$, tilt by
+$e^{\alpha Y}$. The tilted walk has positive drift by strict
+convexity. Its first passage above $u$ is almost surely finite,
+with overshoot at most an upper bound $B$ on $Y$. Changing measure
+at that passage, by summing over finite passage times, gives
+$\Prb(\sup_n S_n>u)\ge e^{-\alpha(u+B)}$. Thus $C>0$ since
+$S_{T_1}<0$.
+
+For any $0<\beta<\alpha$, strict convexity gives
+$\phi(\beta)<1$ and
+$\Prb(T_1>n)\le\Prb(S_n\ge0)\le\phi(\beta)^n$.
+In particular $m=\Ex T_1$ is finite and positive. The
+strong law for the independent ladder-time increments shows
+that the number of completed excursions by $L$ divided by $L$
+converges to $1/m$. Sandwiching the maximum by those over
+the first $\lfloor (1-\epsilon)L/m\rfloor$ and
+$\lceil (1+\epsilon)L/m\rceil$ full heights works with probability
+tending to one, including the incomplete excursion for the
+upper bound. At threshold $u_L=(\log L)/\alpha+x$, the two
+independent-sample maxima have distribution limits
+$\exp(-(1\mp\epsilon)C e^{-\alpha x}/m)$.
+Letting $\epsilon$ tend to zero gives~\eqref{eq:scan}
+with $K=C/m$. The limiting maximum tends to infinity in
+probability before centering, so the inclusion of an empty
+interval has no effect.
+
+For the restrictions and the perturbation, both $\phi(\beta)$
+and $e^{\beta d_L}\phi(\beta)$ are at most a constant $v<1$
+for large $L$. By a union bound, the probability that any
+interval of length at least $b\log L$ has nonnegative sum
+is at most $L\sum_{k\ge b\log L}v^k=o(1)$ for sufficiently
+large $b$, whether using the original or the perturbed increments.
+Any interval with length bounded by a fixed constant has
+a bounded score. With probability tending to one the unrestricted
+winning score diverges and its length falls within the proposed
+restrictions. Also both unrestricted optimizers have length
+at most $b\log L$ with probability tending to one, since the
+unperturbed winning interval supplies a positive competing
+perturbed score. Their scores differ by at most
+$b\log L\,|d_L|=o(1)$ on that event. This also bounds the
+change for the restricted maxima.
+\end{proof}
+
+\section{Local profiles with any slope above the unit slope}
+
+\begin{theorem}\label{thm:negative}
+For every $\alpha>1$ there is a positive-emission local
+profile with two match states and one intervening insert
+whose centered natural-log Viterbi score at target length
+$L\to\infty$ converges to a Gumbel law of slope $\alpha$.
+The limit holds in both of Eddy's hit modes. It also holds
+for the following extensions with $2\le N_L$ and uniform fragments.
+
+\begin{enumerate}
+\item Append $N_L-2$ null-emitting match states with deterministic
+progression, and take $N_L=o(L)$.
+\item Append $N_L-2$ informative match states. Between each appended match
+and its predecessor, choose direct progression or one background-emitting
+insert with equal probabilities. The limit holds for any $N_L\ge2$.
+\end{enumerate}
+
+Its slope in base-$z$ score units is
+$\alpha\log z$.
+\end{theorem}
+
+\begin{proof}
+Use alphabet of size three and let
+\[
+ R=(1/4,1/4,1/2),\qquad
+ t=(7/5,1/5,1)^{2/\alpha},\qquad
+ \rho=\sum_a R(a)t(a),\qquad Q(a)=R(a)t(a)/\rho .
+\]
+The vector power is componentwise. We have
+$\Ex_R t^\alpha=1$ by direct evaluation and
+$0<\rho<1$ by strict convexity of
+$u\mapsto \Ex_R (7/5,1/5,1)^u$ between $u=0$ and $u=2$.
+Thus $Q$ is a positive probability law.
+A domain visiting both match states enters the insert with
+probability $1/2$ and skips it with probability $1/2$.
+The insert self-loop has probability $\rho$ and otherwise
+exits to the second match. Both the insert and the first
+two matches emit from $Q$. All appended matches emit from
+$R$ and progress deterministically. Every fragment starts
+and ends in its selected match states. This is a normalized
+special case of the underlying fragment model. For example,
+at $\alpha=2$ the values are $\rho=9/10$ and
+$Q=(7/18,1/18,5/9)$. Splitting the third letter into
+positive-probability subletters with identical odds realizes
+the same increments on alphabets of size four or twenty.
+
+Let $Y_i=\log t(X_i)$ for null samples $X_i$.
+Its mean is at most $\log\rho<0$, its positive root is
+$\alpha$, and its support contains $0$. A positive lattice
+span would imply that $\log(7/5)/\log5$ was rational,
+contradicting unique factorization of positive integers.
+Lemma~\ref{lem:scan} therefore applies, including for $Y_i+d_L$
+with $d_L=-\log p_L$ in the stated sense of score perturbation.
+
+Let $w_N=2/[N(N+1)]$ and
+$A_\rho=(1-\rho)/(2\rho^3)$. A fragment using the insert
+emits a block of $\ell\ge3$ biased residues, including both
+matches. In the first extension, it then emits $j\ge0$ background matches. The conditional
+insertion length factor is $(1-\rho)\rho^{\ell-3}/2$.
+Consequently its contribution to $p_L^{-|I|}W_L(I)$ is
+\[
+ w_N A_\rho\,
+  \exp\left(\sum_{i\text{ in biased block}}(Y_i+d_L)+jd_L\right).
+\]
+The fragment consisting of the first two match states realizes
+every such block with $j=0$. For the first extension, every background
+suffix satisfies $jd_L\le N_Ld_L=o(1)$. A path skipping the biased
+insert has at most two biased emissions and its contribution divided
+by $w_N$ is bounded by
+$\max(1,\max_a Q(a)/R(a))^2\exp(N_Ld_L)=O(1)$.
+
+In the second extension, all appended matches have emission odds
+$Q_0/R=(3/2,1/2,1)$. These odds normalize to a law distinct from
+$R$. Between an appended match and its predecessor, a path pays
+probability $1/2$ for either choice and emits one or two residues.
+The inserted residue, when present, has letter odds one. Thus each
+appended match after the initial match in a fragment multiplies its
+contribution by at most $3/(4p_L^2)<1$ for all sufficiently large $L$.
+For a fragment that uses the biased insertion, deleting the appended
+matches increases its odds and leaves a path on a shorter admissible
+target interval, with the same query-fragment prior. A fragment
+that starts in the appended portion has odds at most $3/(2p_L)$
+after division by $w_N$. A fragment that starts in the first two
+positions and skips the biased insert has at most two biased match
+emissions and therefore also has bounded odds after division by
+$w_N$. These bounds hold independently of $N_L$.
+
+By the lemma, the adjusted maximum segment sum diverges
+in probability. The insert paths therefore dominate with
+probability tending to one, and
+\[
+ \log U_L=\log(w_{N_L}A_\rho)+M_L+o_{\Prb}(1).
+\]
+Equation~\eqref{eq:scan} gives $U_L=O_{\Prb}(w_{N_L}L^{1/\alpha})$.
+Since $\alpha>1$, $c_LU_L$ tends to zero in probability.
+Thus the full Viterbi maximum is achieved with one domain
+with probability tending to one, including in multihit mode.
+After centering by
+\[
+ \log(\gamma_L w_{N_L} A_\rho)+\frac{\log L}{\alpha},
+\]
+the limit of the CDF at $x$ is $\exp(-Ke^{-\alpha x})$.
+The constant $K>0$ can be absorbed into the centering. Any other
+centering giving a nondegenerate limit differs by a bounded shift, by
+tightness of the two centered sequences. Along a convergent subsequence
+of shifts the limiting law is a translate and has the same slope.
+\end{proof}
+
+Taking $N_L=\lfloor L^{3/4}\rfloor$ for large $L$ permits long
+queries and keeps the mean number of core emissions $o(L)$,
+as in the source's background length approximation. With
+the second extension, the average match information converges
+to the positive relative entropy of $Q_0$ against $R$. The full
+nonlattice limit also holds for the fixed two-match profile.
+
+\section{Nonunit slopes with background insert emissions}
+
+\begin{theorem}\label{thm:background}
+For every $\alpha>1$, there is a homogeneous match law $Q\ne R$
+and a fixed transition probability $0<\rho<1$ with the following
+property. Let $N_L/\log L\to\infty$. Between adjacent match states,
+advance directly with probability $\rho$, or emit a single
+background residue and then advance with probability $1-\rho$.
+Use uniform fragments and Eddy's length model in either hit mode.
+Then the natural-log Viterbi score centered by
+$\log(\gamma_L w_{N_L}/\rho)+(\log L)/\alpha$ converges to
+a Gumbel law of slope $\alpha$.
+\end{theorem}
+
+\begin{proof}
+Use $t=(7/5,1/5,1)^{2/\alpha}$ as above but change the null law.
+Set $b=\min_a t(a)$, $\delta=b/[2(1+b)]$,
+$R=(\delta/2,\delta/2,1-\delta)$, $\rho=\Ex_R t$,
+and $Q(a)=R(a)t(a)/\rho$. The exponential moment
+$\Ex_R t^\alpha=1$ still holds, as the two nonunit multipliers
+have mean $\alpha$th power one under equal weights.
+Strict convexity gives $\rho<1$, while $\rho>1-\delta$ and
+\[
+  \frac{1-\rho}{\rho}<\frac{\delta}{1-\delta}< b.
+\]
+All match and insert emission laws remain positive, and the homogeneous
+match law has strictly positive relative entropy from $R$. The increments
+$Y_i=\log t(X_i)$ satisfy the hypotheses of Lemma~\ref{lem:scan}.
+
+A path covering target interval $I$ with $m$ matches and $k$
+insertions has letter odds $Q/R$ at the match positions and
+unit odds at the insertion positions. It uses $m-1-k$ direct
+transitions and $k$ transitions through an insert. The hypothetical
+all-match path on the same target interval would have $m+k-1$
+direct transitions. Including the common uniform fragment weight,
+its odds equal $w_{N_L}\rho^{-1}\prod_{i\in I}t(X_i)$.
+The ratio of the actual path odds to these hypothetical odds
+is the product, over inserted residues with letters $a$, of
+$(1-\rho)/(\rho t(a))$. Each factor is less than one.
+When $|I|\le N_L$ the hypothetical path is admissible,
+so it attains $W_L(I)$. For longer intervals the hypothetical
+score still bounds $W_L(I)$ above.
+
+It follows that $\log U_L-\log (w_{N_L}/\rho)$ is
+squeezed between the maximum of $\sum_{i\in I}(Y_i+d_L)$
+over all intervals of length at most $N_L$ and its maximum
+over unrestricted intervals. These maxima coincide with
+probability tending to one by the length argument in
+Lemma~\ref{lem:scan}. Also $c_L U_L\to0$ in probability
+because $\alpha>1$. Apply~\eqref{eq:max} and the
+Gumbel limit~\eqref{eq:scan}.
+\end{proof}
+
+\section{A class with the conjectured slope}
+
+\begin{theorem}\label{thm:positive}
+In the same architecture, use a homogeneous ungapped profile
+with $N_L/\log L\to\infty$. Let every match emit from a positive
+law $Q\ne R$ on a finite alphabet on which $R$ has full support.
+Suppose the null law of $\log(Q(X)/R(X))$ is nonlattice.
+For both hit modes the natural-log Viterbi score centered by
+$\log(\gamma_L w_{N_L})+\log L$ converges to a Gumbel law
+of slope $1$.
+\end{theorem}
+
+\begin{proof}
+Apply Lemma~\ref{lem:scan} to $Y_i=\log(Q(X_i)/R(X_i))$.
+Its mean is strictly negative by Jensen's inequality, both
+signs occur, and $\Ex_R e^Y=1$. Here $U_L$ is the query
+fragment weight $w_{N_L}$ times the exponential of the
+maximum segment sum with interval length at most $N_L$
+and per-residue shift $d_L$. The lemma gives
+$\log U_L=\log w_{N_L}+M_L+o_{\Prb}(1)$, with
+$M_L-\log L$ tight. Consequently $c_LU_L=O_{\Prb}(w_{N_L})$
+tends to zero. Apply~\eqref{eq:max} and~\eqref{eq:scan}.
+\end{proof}
+
+The counterexamples use the match and insert architectures allowed
+on pp.~4--5 of Eddy~\cite{eddy}. The source fits distributions
+using finite targets and discusses model information content
+and short-query effects (Figures 2 and 5 and pp.~10--12).
+The results here give an exact limiting distribution with a different
+slope. The transition cost matters even with uniformly local entry and exit,
+positive match information, and background-only insert emissions.
+The limits hold in the stated profile families and query growth regimes.
+
+\begin{thebibliography}{9}
+\bibitem{eddy} S. R. Eddy. A probabilistic model of local sequence
+alignment that simplifies statistical significance estimation.
+\emph{PLoS Computational Biology} 4(5), e1000069, 2008.
+\url{https://doi.org/10.1371/journal.pcbi.1000069}.
+
+\bibitem{ka} S. Karlin and S. F. Altschul. Methods for assessing
+the statistical significance of molecular sequence features by
+using general scoring schemes. \emph{Proceedings of the National
+Academy of Sciences} 87, 2264--2268, 1990.
+\url{https://doi.org/10.1073/pnas.87.6.2264}.
+
+\bibitem{bundschuh} R. Bundschuh. Rapid significance estimation
+in local sequence alignment with gaps. \emph{Journal of Computational
+Biology} 9(2), 243--260, 2002.
+\url{https://doi.org/10.1089/10665270252935449}.
+
+\bibitem{dg} R. A. Doney and P. S. Griffin. Cram\'er's estimate
+for the reflected process revisited. \emph{The Annals of Applied
+Probability} 28(6), 3629--3651, 2018.
+\url{https://doi.org/10.1214/18-AAP1399}.
+
+\bibitem{iglehart} D. L. Iglehart. Extreme values in the
+GI/G/1 queue. \emph{The Annals of Mathematical Statistics}
+43(2), 627--635, 1972.
+\url{https://doi.org/10.1214/aoms/1177692642}.
+\end{thebibliography}
+\end{document}

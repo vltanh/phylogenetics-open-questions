@@ -1,0 +1,283 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\dist}{d}
+\newcommand{\cost}{W}
+\title{Worst-case initialization of FastTree's top-hit lists}
+\author{Formal Phylogenetics research draft}
+\date{Draft, December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The original FastTree initializer can perform a full leaf scan for every
+sequence, even on distinct, gap-free nucleotide sequences. The resulting
+distance work is \(\Theta(N^2L)\) for \(N\) rows and \(L\) columns. The
+number of full scans is the size of a greedy covering set in a directed
+graph of eligible transfers. We give instances at both ends of that count.
+A separate family admits an eligible transfer whose resulting list misses
+all of the recipient's actual top hits under the neighbor-joining criterion.
+\end{abstract}
+
+\section{Published rule and the released initializer}
+
+Price, Dehal and Arkin~\cite[pp. 1644--1645, Selecting the Best Join]{ft}
+set \(m\) near \(\sqrt N\) and use the first \(2m\) hits of a seed to
+estimate lists for eligible hits among its first \(m\). A seed with no
+previously assigned list first compares itself to all leaves. The paper
+gives the ideal distance work \(O(N^2L/m+NmL)\) and asks whether the
+close-neighbor restriction permits this bound for initialization.
+
+We analyze distinct, gap-free alignments in the nucleotide mode without a
+distance matrix. At initialization, \(\dist(i,j)\) is the fraction of
+mismatches. Let \(R_i=\sum_j \dist(i,j)\). Smaller values of
+\[
+ Q(i,j)=(N-2)\dist(i,j)-R_i-R_j
+\]
+rank earlier. FastTree's code uses a positive multiple of this expression
+and computes \(R_i\) from the average profile, which gives the same value
+on gap-free leaves by averaging mismatches across rows. Ties can be broken
+arbitrarily in the exact model.
+
+In \texttt{SetAllLeafTopHits} of versions 1.0.0 and 1.0.5~\cite{code1,code105},
+the full ranked array includes the seed itself. Its entry at zero-based
+index \(2m-1\) supplies a raw distance \(r_i\). The seed saves the first
+\(m\) nonself hits. A saved candidate \(j\) can receive a transferred
+list if
+\[
+ \dist(i,j) \leq \alpha r_i,\qquad \alpha=3/4\text{ by default},
+\]
+and an overlap or coverage check succeeds. Both coverage conditions
+permit full overlap. There is also an exception for a zero-distance pair
+with equal full coverage. In our distinct gap-free inputs this exception
+is unavailable. The implementation orders potential seeds by gap count
+first and then by \(R_i\). Each accepted transfer rescans the first
+\(2m\) entries of the seed's full array against the recipient and
+retains its first \(m\) nonself hits using the same criterion. All arrays
+here are computed before any tree joins.
+
+\section{Counting full scans}
+
+Fix the order of potential seeds and all choices for ranking ties.
+Let \(E(i)\) be the set of candidates that would pass the transfer
+test from \(i\) before excluding candidates already assigned.
+There are at most \(m\) elements of each \(E(i)\), and \(i\notin E(i)\).
+
+\begin{proposition}\label{cover}
+The full seeds are the greedy set \(S\) formed by adding the first
+unassigned vertex \(i\) and assigning \(\{i\}\cup E(i)\), until every
+vertex is assigned. Equivalently, each vertex outside \(S\) has an
+earlier seed in \(S\) pointing to it, and no earlier seed in \(S\)
+points to a later seed in \(S\). For \(s=|S|\), the number of leaf
+distance evaluations, including self evaluations, is
+\[
+ Ns+2m(N-s), \qquad \left\lceil \frac N{m+1}\right\rceil\leq s\leq N.
+\]
+\end{proposition}
+
+\begin{proof}
+The code skips an assigned seed, and when it performs a full scan it
+assigns the seed and every still-unassigned eligible recipient. This
+inductively gives the greedy description and the two order properties.
+Conversely, those properties determine the scan decision at each step
+from the earlier decisions. Each full scan evaluates \(N\) entries.
+With high-verbosity diagnostic comparisons disabled, each other vertex receives one list by scoring \(2m\) entries against it.
+Every scanned vertex assigns at most \(m+1\) vertices including itself.
+\end{proof}
+
+In the historical nucleotide routine each evaluation visits all \(L\) sites.
+For \(m=\Theta(\sqrt N)\), the paper's distance-work bound is equivalent
+to \(s=O(N/m)\). If most eligible sets overlap, even a large eligible count
+need not give that bound on the abstract graph. For example, take a
+distinguished set of \(m\) vertices, let every vertex point to it except
+to itself, and order the other vertices first. Every out-degree is at
+least \(m-1\), yet every vertex outside the distinguished set is scanned.
+
+\begin{proposition}\label{attain}
+For every integer \(m\geq4\), there are \(N=m(m+1)\) distinct gap-free
+sequences with exactly \(m\) full scans and the default
+\(m=\operatorname{round}(\sqrt N)\) of the historical initializer,
+for every seed order and every ranking tie order.
+\end{proposition}
+
+\begin{proof}
+Use \(m\) groups of \(m+1\) leaves. Give each group four private
+columns with a one on precisely its members and give each leaf
+one private column with a one on just that leaf. The unnormalized
+distances are two within groups and ten between groups. Row sums
+are equal, so rankings agree with raw distance. Each seed sees
+all \(m\) other members of its group before any outside vertex in
+its nonself ranking, and its cutoff lies between the within-group
+and between-group distances because \(2\leq (3/4)10<10\).
+Each group is covered by its first seed.
+\end{proof}
+
+\section{No eligible transfers}
+
+\begin{theorem}\label{walsh}
+For every \(k\geq 4\), there is a distinct gap-free nucleotide
+alignment with \(N=L=2^k\) such that every leaf is a full seed for
+any \(0<\alpha<1\) and any ties. Its initialization performs \(N^2L\)
+leaf-site visits.
+\end{theorem}
+
+\begin{proof}
+Index rows and columns by \(\mathbb F_2^k\). In column \(b\) of row
+\(a\) put the binary value \(a\cdot b\), represented by \(\mathtt{A}\)
+or \(\mathtt{C}\). For \(a\ne a'\) the nonzero linear form
+\((a-a')\cdot b\) takes the value one at exactly half the columns.
+To see this, translate by a vector on which the form equals one
+to biject the zeros with the ones. Thus every off-diagonal
+distance is \(1/2\). Row sums are equal and the self hit ranks
+first. Rank \(2m\) therefore has distance \(1/2\), and every
+distinct candidate has distance greater than \(\alpha/2\).
+The identical-pair exception cannot apply. Proposition~\ref{cover}
+now gives \(N^2\) distance evaluations.
+\end{proof}
+
+The obstruction remains under distance variation and for much
+shorter alignments.
+
+\begin{theorem}\label{short}
+Suppose \(m\geq4\), \(2m<N\) and \(0<\alpha<1\).
+Put \(\epsilon=(1-\alpha)/8\).
+For every integer \(L\geq \epsilon^{-2}\ln N\) there exist
+\(N\) gap-free binary sequences of length \(L\) whose
+initialization cannot transfer a list. In fact every
+off-diagonal distance belongs to
+\([1/2-\epsilon,1/2+\epsilon]\).
+\end{theorem}
+
+\begin{proof}
+Choose all entries independently and uniformly in \(\{0,1\}\).
+For each pair, the mismatch count is a sum of independent
+Bernoulli variables. Hoeffding's bound~\cite[Theorem 2]{hoeffding}
+and a union bound put the probability of any distance outside
+the interval at at most \(N(N-1)e^{-2\epsilon^2 L}<1\).
+The interval is positive, so the rows are distinct.
+Since \(1/2-\epsilon>\alpha(1/2+\epsilon)\), every nonself
+candidate fails the distance gate even if the NJ ranking
+orders the distances nonmonotonically.
+\end{proof}
+
+For fixed \(\alpha\), Theorem~\ref{short} applies with
+\(L=O(\log N)\). Version 1.1.0 changed the default to
+\(\alpha=\log_2 N/(\log_2 N+2)\)~\cite{code11}, giving
+\(L=O(\log^3 N)\). The same distance gate occurs in the
+published FastTree 2.0 release~\cite{code20,ft2} and the
+default initializer in FastTree 2.2.0~\cite{code22}.
+The 2010 paper states \(O(N^{1.5}La)\) for the 2.0 neighbor-joining
+phase and reports improved scaling for 2.1. The all-scan examples
+exclude that bound as a universal initializer guarantee for the
+close-gated 2.0 default. The 2.2.0 default
+still admits the full-scan obstruction. In that source \texttt{-fastest}
+can explicitly bypass the close-neighbor gate in the first few
+ranks, so its worst-case scan count needs a separate analysis.
+
+\section{A transferred list can miss the entire exact neighborhood}
+
+\begin{theorem}\label{miss}
+For every \(m\geq4\), there are \(N=m^2\) distinct gap-free nucleotide
+sequences where the first full seed transfers a list under the
+historical default gate to a recipient, and the transferred list
+shares no entry with that recipient's exact first \(m\) nonself
+hits under \(Q\). This holds for all ties.
+\end{theorem}
+
+\begin{proof}
+Use leaves \(A,B\), a set \(C\) of \(m\) leaves, and a set \(Z\)
+of \(q=N-m-2\) leaves. Take three split lengths:
+\(q-1\) for \(Y=\{B\}\cup C\), \(q-1\) for \(C\), and
+\(m+1\) for \(Z\), each against its complement. In addition
+give each leaf a private split of length one, except for the
+leaves of \(Z\), whose private split length is \(4q\).
+The cuts are tree compatible. To make the alignment,
+repeat the indicator column of each cut according to its length.
+The raw mismatch counts are the weighted cut distances, and
+normalization by their common column count leaves all comparisons
+unchanged. Positive private lengths ensure distinct leaves.
+
+For a cut of length \(w\), the negative half of its contribution
+to \(Q\), with the same \(w\) subtracted for every pair, is
+zero on crossing pairs and \((b-1)w\) on pairs in a side whose
+opposite side has size \(b\). Private cuts contribute the same
+score to all nonself pairs. The rewards for \(A\) and \(B\)
+from the three nonprivate cuts, in units of \(q-1\), are
+\[
+\begin{array}{c|ccc}
+  & B\text{ or }A & C & Z\\ \hline
+  A & 2m & m+1 & 2m-1\\
+  B & 2m & q+m+1 & m-1
+\end{array}
+\]
+Larger rewards rank earlier. Thus \(B\) comes first for \(A\),
+all \(Z\) leaves come before every \(C\) leaf for \(A\), and
+the exact first \(m\) for \(B\) are precisely \(C\).
+
+The row sum at \(A\) is strictly smallest. Relative to \(A\),
+the row sum at \(B\) gains \((q-m)(q-1)\) from the \(Y\) cut.
+At any \(C\) leaf it gains this plus \((q+2-m)(q-1)\) from the
+\(C\) cut. At a \(Z\) leaf the change is
+\((N-2)(4q-1)+(m+2-q)(m+1)>0\). The private-cut contribution
+to a row sum difference is \((N-2)\) times the difference in its
+private length. Since there are no gaps, \(A\) is the first seed.
+
+There are at least \(2m\) leaves in \(Z\). Thus the prefix used
+for transfer contains \(B\), no member of \(C\), and a \(Z\)
+leaf at rank \(2m\), whether the self hit is included or omitted.
+The unnormalized distances satisfy
+\[
+ d(A,B)=q+1 < \tfrac{3}{4}(4q+m+2)=\tfrac{3}{4}d(A,z),
+ \qquad z\in Z.
+\]
+The overlap is complete and \(B\) receives a list from this
+prefix. Rescoring it cannot insert any member of \(C\).
+\end{proof}
+
+The runtime result answers the initialization question as a worst-case
+bound. Empirical coverage and final-tree error after later joins and
+refinement remain separate questions.
+
+\begin{thebibliography}{9}
+\bibitem{ft}
+M. N. Price, P. S. Dehal, and A. P. Arkin.
+FastTree: Computing large minimum evolution trees with profiles instead
+of a distance matrix. \emph{Mol. Biol. Evol.}, 26:1641--1650, 2009.
+\href{https://doi.org/10.1093/molbev/msp077}{DOI 10.1093/molbev/msp077}.
+
+\bibitem{code1}
+M. N. Price. FastTree 1.0.0 release source, 2008.
+\href{https://microbesonline.org/fasttree/FastTree-1.0.0.c}{Author's release archive}.
+
+\bibitem{code105}
+M. N. Price. FastTree 1.0.5 release source, 2009.
+\href{https://microbesonline.org/fasttree/FastTree-1.0.5.c}{Author's release archive}.
+
+\bibitem{code11}
+M. N. Price. FastTree 1.1.0 release source, 2009.
+\href{https://microbesonline.org/fasttree/FastTree-1.1.0.c}{Author's release archive}.
+
+\bibitem{code20}
+M. N. Price. FastTree 2.0.0 release source, 2009.
+\href{https://microbesonline.org/fasttree/FastTree-2.0.0.c}{Author's release archive}.
+
+\bibitem{ft2}
+M. N. Price, P. S. Dehal, and A. P. Arkin.
+FastTree 2: Approximately maximum-likelihood trees for large alignments.
+\emph{PLoS ONE}, 5(3):e9490, 2010.
+\href{https://doi.org/10.1371/journal.pone.0009490}{DOI 10.1371/journal.pone.0009490}.
+
+\bibitem{code22}
+M. N. Price. FastTree 2.2.0 release source.
+\href{https://github.com/morgannprice/fasttree/blob/29c5e62fbcd93230ee325f9c6a17b81f00e3c72a/FastTree.c}{Git revision 29c5e62}.
+
+\bibitem{hoeffding}
+W. Hoeffding. Probability inequalities for sums of bounded random variables.
+\emph{J. Amer. Statist. Assoc.}, 58(301):13--30, 1963.
+\href{https://doi.org/10.1080/01621459.1963.10500830}{DOI 10.1080/01621459.1963.10500830}.
+\end{thebibliography}
+\end{document}
