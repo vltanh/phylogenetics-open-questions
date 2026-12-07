@@ -1,0 +1,7 @@
+# Source and verification record
+
+Whelan’s refinement section on pp. 730 to 732 and Figure 2 specify node and branch centres with integer depth or evolutionary distance. The depth-two node implementation has up to six orphan subtrees and 105 unrestricted reconnections. At depth d, a binary node has three initial slots with at most 2^(d−1) leaves each. A branch has four such slots. The paper prints 2 × 3^(d−1) for nodes, which agrees with the implemented depth-two case. Page 732 describes binomial plucking, residual refinement and stepwise insertion. The Conclusion on p. 739 asks about maximum parsimony, Bayesian inference and SNAP at any radius. [Whelan](https://doi.org/10.1080/10635150701611134)
+
+Zhang, Huelsenbeck and Ronquist give Hastings ratios for parsimony-weighted SPR and TBR. Meyer gives target-corrected stochastic NNI and extending SPR proposals. The present setting samples marked connectors for a centre ball and retains ordered traces for multi-taxon reattachment. [Zhang et al.](https://doi.org/10.1093/sysbio/syaa002) [Meyer](https://doi.org/10.1093/sysbio/syab004)
+
+Sankoff’s recursion supplies the minimum cost vectors at the orphan stems. The synthetic checks compare the connector score with full-tree parsimony. They compare the ordered-slot counts with exhaustive legal marked connectors and verify stochasticity and detailed balance for synthetic SNAP and PSA proposals. [Sankoff](https://doi.org/10.1137/0128004)
