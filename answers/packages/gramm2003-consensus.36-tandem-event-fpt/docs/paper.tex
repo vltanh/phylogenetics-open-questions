@@ -1,0 +1,301 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Event and block-size parameters for tandem duplication parsimony}
+\author{The-Anh Vu-Le}
+\date{Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+For tandem-duplication histories starting from one copy, minimum-cost
+reconstruction with sitewise substitution costs is fixed-parameter
+tractable in a bound on the number of events. The algorithm takes
+\(2^{O(k^2)}\) times a polynomial in the input length and permits
+unbounded block size. The block-size parameter alone inherits
+single-copy parsimony hardness, even for binary Hamming cost. The
+event bound alone is insufficient if the only assumption on the edge
+cost is a polynomially computable metric on the complete words. A
+fixed such metric encodes satisfiability with three extant copies.
+\end{abstract}
+
+\section{Question and model}
+
+Gramm \cite[\S10.1.3, p.~174]{gramm} asks whether Gene Duplication,
+as formulated by Tang, Waterman and Yooseph \cite[\S\S2--3]{tang},
+is fixed-parameter tractable in the number of duplication events
+or the maximum block size. Tang et al.'s exact algorithm for singleton
+blocks is exponential in the length of each sequence, a different
+parameter. We use their chronological tandem-copy operation and
+additive cost. The input is an ordered list of \(n\ge1\) aligned
+words \(x_1,\ldots,x_n\in\Sigma^\ell\), with the positions treated as
+distinct copies even when their words agree.
+
+There is initially one copy. At each event choose a nonempty
+contiguous block of \(b\) living copies. Replace it by its two adjacent
+daughter blocks, in the same order in each block. This makes each
+parent split into two children in the underlying rooted binary
+gene tree. The chromosome order at the end is used to assign the
+input words to the leaves. For \(b>1\) this order can differ from the
+leaf order of a planar drawing of the gene tree. The \(b\) parents
+are one event, and each nonleaf parent belongs to precisely one event.
+In Tang et al.\ \cite[\S2]{tangconf}, the adjacent duplication of an
+in-situ unit gives precisely this interval replacement. The corresponding
+block groups the split parents, and only the right-child and left-child
+edges crossing within that event are allowed to cross. We enumerate
+histories realized by these chronological operations. Copy number only increases. The model has no losses, relocations or
+inversions.
+
+An event of size \(b\) costs \(C_d(b)\). On each gene-tree edge
+\((u,v)\) there is a cost \(d(z_u,z_v)\), for words
+\(z_u,z_v\) of length \(\ell\). We minimize the sum of event and edge
+costs over words at the internal vertices and over admissible
+histories. We allow an input bound \(B\ge1\) on block size and an
+event budget \(k\ge0\). One can require that the maximum block
+size equal \(B\) by checking the event sizes at the end.
+For the algorithm we use explicitly tabulated site-additive
+costs \(d(z,z')=\sum_{j=1}^{\ell}c_j(z_j,z_j')\) with nonnegative
+integer entries. This includes Hamming distance and extends to
+nonnegative rational costs by clearing denominators. The site tables and block charges are supplied as input. Tang et al. allow a wider class of triangular
+word distances, so we separately examine the metric assumption.
+
+\section{Algorithm with an event budget}
+
+\begin{theorem}
+Under the site-additive scoring model, the minimum cost among
+histories with at most \(k\) events and block sizes at most \(B\)
+can be computed in \(2^{O(k^2)}\) times a polynomial in the input
+size. An optimal history and its ancestral words can be recovered.
+The same bound applies if a prescribed maximum block size is required
+to be attained.
+\end{theorem}
+
+\begin{proof}
+For each partial history keep the current list of living vertices
+in chromosome order, the parent-child arcs that have been created,
+and the list of event sizes. Start with one living root. At a step
+choose an interval in the list of size at most \(B\), allocate two
+children to each selected vertex, and replace the interval by the
+list of left children followed by the list of right children.
+This is the tandem-copy operation. Thus the recursion gives all
+valid chronological histories by induction on their number of
+events. The recursion may include different chronological orderings
+of independent events, each of which is a valid history. Retain a
+candidate whenever the number of living copies is \(n\). Since it
+increases at every step, prune counts larger than \(n\), and stop
+after \(k\) events. If \(n>2^k\) there is no feasible history.
+
+After \(j\) events there are at most \(2^j\) living copies, since
+one event can at most double the list. A list of \(m\) copies offers
+at most \(m(m+1)/2\le m^2\) intervals, so the number of nodes in
+the entire search is at most
+\[
+ \sum_{j=0}^{k}\prod_{i=0}^{j-1}4^i
+ \ \le\ (k+1)2^{k(k-1)}.
+\]
+Constructing the associated tree from the arcs and assigning the
+leaves costs polynomial time in \(n\).
+
+For each feasible history the event charges are already determined.
+Compute the minimum edge cost for each site independently. In a site,
+let \(D_v(a)\) be the minimum edge cost of the subtree of \(v\)
+given its state \(a\). At a leaf this is zero when \(a\) is observed
+and \(+\infty\) otherwise. At an internal vertex with children \(u,w\),
+\[
+ D_v(a)=
+ \min_{r\in\Sigma}\bigl[c_j(a,r)+D_u(r)\bigr]
+ +\min_{s\in\Sigma}\bigl[c_j(a,s)+D_w(s)\bigr].
+\]
+Minimize at the root and sum over the sites. This is the
+fixed-tree parsimony recurrence \cite{sankoff}. It minimizes over
+all assignments of words, since each site can choose its own
+ancestral states. Backtracking independently at the sites gives
+optimal words. The recurrence takes \(O(n\ell|\Sigma|^2)\) arithmetic
+operations per history. Summing the charges and minimizing over the
+search gives the claim. The bound for exact maximum block size uses
+the same search with the stated check.
+\end{proof}
+
+\section{Block-size hardness under binary Hamming costs}
+
+For \(B=1\), a chronological history yields an ordered rooted
+binary tree, and every such tree arises by executing its parent
+splits before its descendants. The total number of events is
+then \(n-1\), so a constant charge \(C_d(1)\) shifts the objective by
+the same amount for all histories. This is the ordered parsimony
+problem in Tang et al. \cite[\S3.1]{tangconf}.
+Jaitly et al. \cite[\S\S1,3, Theorem~1]{jaitly} state NP-hardness
+for the restricted single-copy problem with an edge edit distance.
+Their Max-Cut reduction takes its cost column by column. The
+fixed-column Hamming proof below gives the split constraints and
+conditional root-state costs. Elemento and Gascuel's polynomial
+single-copy algorithm \cite{elemento} uses the
+least-squares minimum-evolution objective.
+
+\begin{theorem}
+For binary Hamming edge costs, the decision version of ordered
+tandem duplication parsimony is NP-complete already at \(B=1\) and
+\(C_d(1)=0\) without an event cap. Thus block size is not an FPT
+parameter unless \(\mathrm{P}=\mathrm{NP}\).
+\end{theorem}
+
+\begin{proof}
+Reduce from Max-Cut on graphs of maximum degree at most three
+\cite[Theorem~4.2]{alimontikann}. For \(v\) vertices and \(e\) edges, use \(N=6v+4\)
+leaves. Put six consecutive leaves \(U_i\) for vertex \(i\), split
+into the first triple \(L_i\) and the last triple \(R_i\). Put two
+additional leaves at each end, forming pairs \(D_0,D_1\).
+For each of these \(3v+2\) groups, add \(M\) copies of the binary
+column with ones on precisely that group. Choose
+\(M=1+2N(8v+e)\), which exceeds the maximum possible score of all
+remaining \(8v+e\) columns. A binary column with both states has
+cost one precisely when its split occurs, since one changed edge
+must separate exactly the two states. All designated splits can
+occur together in an ordered tree. Thus all are present at the
+optimum. Each group \(U_i,L_i,R_i\) is a clade: the complementary
+side contains the two extreme leaves and omits an intervening
+interval, so cannot be a clade in an ordered rooted tree.
+For scoring, suppress the degree-two root of the whole tree.
+This does not change a Hamming optimum, by the triangle inequality
+and the possibility of giving the root one neighbor's label. The
+two dummy pairs can now be treated as pendant cherries.
+
+Each triple can have either binary shape \(((1,2),3)\) or
+\((1,(2,3))\), called \(A\) and \(B\), respectively. On the six
+ordered leaves of \(U_i\), use the strings of bits
+\(p=011001\), \(q=110100\), and \(u=000111\).
+The cost at fixed root state 0 or 1, omitting the edge to the
+remainder of the tree, is
+\[
+\begin{array}{c|ccc}
+\text{shapes on }(L_i,R_i)&p&q&u\\\hline
+(A,A)&(3,2)&(2,3)&(1,1)\\
+(B,B)&(2,3)&(3,2)&(1,1)\\
+(A,B)&(3,3)&(2,2)&(1,1)\\
+(B,A)&(2,2)&(3,3)&(1,1).
+\end{array}
+\]
+The entries follow by the two-state parsimony recurrence.
+A complement of a column swaps the two costs. Each dummy
+cherry receives bits \(01\) in all remaining columns and has
+cost one at either root state.
+
+For each \(i\), add four copies of \(p\) and four of \(q\) at
+\(U_i\), using \(u\) at every other group. At these columns,
+only the active group's root preference can matter. Its
+minimum can be met by giving the rest of the tree that state.
+Thus mixed shapes incur four additional changes in these
+columns. For each edge \(i<j\), add one column using \(p\)
+at \(U_i\), the complement of \(p\) at \(U_j\), and \(u\)
+elsewhere. Replacing a mixed shape by a matched shape increases
+the cost with any specified root state by at most one at each
+incident edge column, and changes nothing in the other edge
+columns. In the other vertices' shaping columns its cost is
+unchanged. The degree bound makes the increase at most three.
+Therefore every optimum uses only \((A,A)\) or \((B,B)\).
+
+At an edge column the two active roots have the same preferred
+state precisely when their matched shapes differ. If they prefer
+different states, at least one excess change is needed, because
+a zero excess would meet all local minima and give identical
+states along the path linking the roots. One additional change
+suffices by taking the preferred state of either root everywhere
+outside its opposite active group. All the unforced backbone
+choices have the same achievable score. The total optimal cost is
+\[
+ M(3v+2)+8v(v+3)+e(v+5)-\operatorname{MaxCut}(G).
+\]
+Here each shaping column contributes \(2+(v-1)+2=v+3\),
+and each edge column has base \(4+(v-2)+2=v+4\) before any
+extra change. The construction has polynomial size. An ordered
+tree and its labels form a certificate for membership in NP.
+\end{proof}
+
+\section{A metric obstruction for the event parameter}
+
+\begin{theorem}
+There is one fixed polynomial-time computable metric on binary
+words with distances in \(\{0,1,2\}\) for which the reconstruction
+decision problem is NP-hard with \(B=1\), \(k=2\), three extant words
+and \(C_d(1)=0\).
+\end{theorem}
+
+\begin{proof}
+Choose a polynomially decodable binary encoding of CNF formulas
+with variables numbered consecutively and at most as many variables
+as bits in the formula code. A word of length \(2+2m\) has
+a two-bit tag, a formula field of length \(m\) and an assignment
+field of length \(m\). Three tags denote terminal words, with
+an all-zero assignment field. The last tag denotes a candidate
+witness. To define \(d\), assign distance zero to identical
+words. A distinct pair has distance one exactly when it consists of
+a terminal and a witness with the same valid formula field and the
+witness assignment satisfies that formula. Every other distinct pair has distance two, including pairs of
+unequal lengths and pairs with malformed encodings. The distance is symmetric and can be evaluated
+in polynomial time. Every triangle with three distinct endpoints
+satisfies the triangle inequality because each nonzero distance lies
+between one and two.
+
+Given a formula, use its three terminal encodings as the extant
+words. The block-size-one histories with two events give the two
+ordered binary trees on three leaves. On either tree, suppression
+of the degree-two root leaves a three-edge star, and the minimum
+is unchanged by the same triangle-inequality argument. In a
+satisfiable instance a witness labels the center with cost three.
+An unsatisfiable instance has no distance-one neighbor of any
+terminal. The center can be one terminal with cost four, and
+every other center costs six. Thus threshold three is equivalent
+to satisfiability.
+\end{proof}
+
+The first two theorems give a yes answer for the event budget and
+a no answer for the block-size parameter under Hamming scoring,
+conditional on \(\mathrm P\ne\mathrm{NP}\) for the latter. The third
+theorem gives a no answer for the event budget if a polynomial-time
+triangle-inequality oracle on the full words is the only scoring
+assumption. It concerns an encoding metric and leaves other
+specific word distances as separate cases. These reconstruction
+results concern one ordered array. Bansal and Shamir's
+\(\mathrm{W}[2]\)-hardness result \cite{bansal} concerns inferring a
+species tree given gene trees, and Lafond et al. \cite{lafond}
+study exact copies of substrings between two specified strings.
+
+\begin{thebibliography}{10}
+\bibitem{gramm} J. Gramm. \emph{Fixed-Parameter Algorithms for the Consensus Analysis of Genomic Data}.
+PhD thesis, Universit\"at T\"ubingen, 2003.
+\href{https://d-nb.info/973911271/34}{Thesis}.
+\bibitem{tang} M. Tang, M. S. Waterman and S. Yooseph.
+Zinc finger gene clusters and tandem gene duplication.
+\emph{J. Comput. Biol.} 9(2), 429--446, 2002.
+\href{https://doi.org/10.1089/10665270252935557}{DOI}.
+\bibitem{tangconf} M. Tang, M. S. Waterman and S. Yooseph.
+Zinc finger gene clusters and tandem gene duplication.
+\emph{RECOMB 2001}, pp.~297--304.
+\href{https://doi.org/10.1145/369133.369241}{DOI}.
+\bibitem{sankoff} D. Sankoff. Minimal mutation trees of sequences.
+\emph{SIAM J. Appl. Math.} 28(1), 35--42, 1975.
+\href{https://doi.org/10.1137/0128004}{DOI}.
+\bibitem{jaitly} D. Jaitly, P. Kearney, G. Lin and B. Ma.
+Methods for reconstructing the history of tandem repeats and their
+application to the human genome.
+\emph{J. Comput. Syst. Sci.} 65(3), 494--507, 2002.
+\href{https://doi.org/10.1016/S0022-0000(02)00006-5}{DOI}.
+\bibitem{elemento} O. Elemento and O. Gascuel.
+An exact and polynomial distance-based algorithm to reconstruct single copy tandem duplication trees.
+\emph{J. Discrete Algorithms} 3, 362--374, 2005.
+\href{https://doi.org/10.1016/j.jda.2004.08.013}{DOI}.
+\bibitem{alimontikann} P. Alimonti and V. Kann.
+Some APX-completeness results for cubic graphs.
+\emph{Theor. Comput. Sci.} 237(1--2), 123--134, 2000.
+\href{https://doi.org/10.1016/S0304-3975(98)00158-3}{DOI}.
+\bibitem{bansal} M. S. Bansal and R. Shamir.
+A note on the fixed parameter tractability of the gene-duplication problem.
+\emph{IEEE/ACM Trans. Comput. Biol. Bioinform.} 8(3), 848--850, 2011.
+\href{https://pubmed.ncbi.nlm.nih.gov/20733245/}{Journal record}.
+\bibitem{lafond} M. Lafond, B. Zhu and P. Zou.
+The tandem duplication distance is NP-hard.
+\emph{STACS 2020}, LIPIcs 154, article 15.
+\href{https://doi.org/10.4230/LIPIcs.STACS.2020.15}{DOI}.
+\end{thebibliography}
+\end{document}
