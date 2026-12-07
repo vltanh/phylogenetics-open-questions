@@ -1,0 +1,254 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\DeclareMathOperator{\Bin}{Bin}
+\DeclareMathOperator{\Mult}{Mult}
+\DeclareMathOperator{\Pois}{Pois}
+\DeclareMathOperator{\KL}{KL}
+\title{Null calibration of Goldman's likelihood discrepancy near zero branch length}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+The null law of Goldman's refitted likelihood discrepancy depends strongly
+on branch lengths even under his simplest clock model. For one site on
+\(m\) tips its total variation diameter is at least \(1-4^{1-m}\).
+For two tips, a branch separation of order \(1/N\) in an \(N\)-site
+alignment gives an explicit compound Poisson and chi-square limit,
+while a fixed positive finite separation gives a chi-square limit.
+The fitted-null bootstrap fails to approximate the law uniformly over
+positive branch lengths. An exact six-site example exceeds the nominal
+5\% level at a positive finite separation. We give an exact nuisance-free conditional
+test for the part of the discrepancy associated with nucleotide labels
+and an exact unconditional composite test for two tips.
+\end{abstract}
+
+\section{The statistic and null family}
+Goldman \cite[Eqs.\ (6b), (7), (9), (11), and p.\ 196]{goldman}
+asks whether the distribution of the likelihood discrepancy \(\Delta\)
+is weakly dependent on the fitted null model. Each data set, including
+a bootstrap replicate, gets its own fits. Let \(D=2\Delta\), the difference
+of twice the maximized saturated and phylogenetic log likelihoods.
+We use the SREQU family of his hypothesis (17), with independent sites,
+a uniform root, and the equal-rate four-state process on a clock tree.
+The transition on an edge with fidelity \(0<z\le 1\) is
+\[
+             P_z(a,b)=z\mathbf 1\{a=b\}+(1-z)/4.
+\]
+Fidelity is an exponential of minus a common positive rate times the
+edge duration. Clock trees have equal root-to-tip times. Supremum
+fits can be taken in the closure of the set of site-pattern laws. A
+closure point gives the same supremum by continuity of the likelihood.
+
+\begin{theorem}\label{thm:onesite}
+For one site and \(m\ge 2\) tips, the supremum total variation distance
+between the laws of \(D\) under two SREQU null fits is at least
+\(1-4^{1-m}\). Both generating fits can have strictly positive,
+finite edge lengths on the same clock topology.
+\end{theorem}
+\begin{proof}
+For a constant pattern, the largest admissible probability is \(1/4\)
+by the uniform tip marginal, attained in the limit with all edge
+lengths zero. The saturated probability is one, so \(D=2\log 4\).
+For a nonconstant pattern, a pair of tips has different labels.
+Their joint probability for the specified ordered pair is
+\((1-z_{\rm path})/16\le 1/16\), where \(z_{\rm path}\) is the
+product of fidelities along the path. The full pattern probability is
+at most this pair probability for every fitted topology and set of
+lengths. Thus \(D\ge 2\log 16\) for every nonconstant pattern.
+The event \(D=2\log 4\) consequently has probability tending to one
+as all clock lengths shrink together to zero and tending to \(4^{1-m}\)
+as they grow together without bound. In the latter limit the positive
+pendant edges make the tips independent and uniform. Either limit
+is approached along the same fixed clock topology.
+\end{proof}
+
+\section{Exact two-tip law and the local bootstrap}
+For two tips let \(p\in[0,3/4]\) be the probability of a difference.
+The four matching ordered pairs each have probability \((1-p)/4\)
+and the twelve differing pairs each have probability \(p/12\).
+Every \(0<p<3/4\) is a positive finite separation. The closed range
+includes its endpoints as limits. Write \(U,V\) for the count
+vectors of matching and differing pairs, \(N=\sum U_i+\sum V_j>0\),
+and \(K=\sum V_j\). The phylogenetic maximum is attained in the
+closure at \(\widehat p=\min(K/N,3/4)\).
+For \(v\) a count vector of \(s\) categories and \(h=\sum v_i\), put
+\[
+  G_s(v)=2\sum_{i:v_i>0}v_i\log(sv_i/h),\qquad G_s(0)=0 .
+\]
+This is twice the saturated likelihood gain over a uniform
+\(s\)-category model. The statistic separates exactly as
+\begin{equation}\label{eq:decomp}
+       D=G_4(U)+G_{12}(V)+2N\KL\bigl(K/N\,\|\,\widehat p\bigr),
+\end{equation}
+where \(\KL\) is the divergence of two Bernoulli laws. Maximizing the
+null likelihood fits only the group mass; maximizing the saturated
+likelihood fits both group mass and category counts within each
+group. Splitting those likelihoods proves \eqref{eq:decomp}.
+Under every two-tip null, \(K\sim\Bin(N,p)\). Given \(K=k\), \(U,V\) are
+independent uniform multinomial draws with totals \(N-k,k\) respectively.
+
+\begin{theorem}\label{thm:boundary}
+At every fixed \(0<p<3/4\), \(D\) converges in law to \(\chi^2_{14}\).
+At \(p_N=\lambda/N\), \(\lambda>0\) fixed, \(D\) instead converges in law to
+\[
+     Z+G_{12}(V_M),\qquad Z\sim\chi^2_3,\quad M\sim\Pois(\lambda),
+     \quad V_M\mid M\sim\Mult(M;1/12,\ldots,1/12),
+\]
+where \(Z\) is independent of \(M,V_M\). Along this positive-length
+sequence the fitted-null bootstrap law of \(D\), with both fits repeated,
+is inconsistent for the null sampling law.
+\end{theorem}
+\begin{proof}
+For fixed \(p\), the fitted mass equals \(K/N\) with probability
+tending to one, and both group totals tend to infinity in probability.
+The uniform multinomial likelihood gains converge to \(\chi^2_3\)
+and \(\chi^2_{11}\), respectively \cite{wilks}. For completeness,
+for a fixed uniform law on \(s\) categories the Taylor expansion of
+the log likelihood gives the usual Pearson quadratic form up to a
+term tending to zero in probability, with \(s-1\) limiting independent
+standard normal coordinates by the multinomial central limit theorem.
+Conditional independence, followed by averaging the conditional
+characteristic functions over \(K\), gives the first limit.
+
+For \(p_N=\lambda/N\), the binomial masses converge to the Poisson
+masses and their tails are uniformly tight. Given any fixed \(K=k\),
+the last term of \eqref{eq:decomp} vanishes for sufficiently large \(N\).
+The matching gain converges to \(\chi^2_3\) and the differing gain has
+the same distribution as \(G_{12}(V_k)\) for every \(N\ge k\).
+Truncating the sum over \(k\) and using tightness proves the second
+limit. On the observed event \(K=0\), the fitted-null bootstrap uses
+\(\widehat p=0\) and its reference statistic converges to \(\chi^2_3\).
+This event has limiting probability \(e^{-\lambda}>0\).
+The true limit has a strictly smaller distribution function at every
+\(x>0\) than \(\chi^2_3\). The added gain is nonnegative, and on
+\(M=1\) it equals \(2\log 12\), shifting a strictly positive part of
+the \(\chi^2_3\) probability at \(x\). The error of the fitted
+reference distribution function therefore stays bounded away from
+zero with positive probability. This proves inconsistency without
+Monte Carlo simulation error.
+\end{proof}
+
+
+\begin{proposition}\label{prop:size}
+For \(N=6\) and generating mismatch probability \(p=18/25\),
+the exact fitted-null tail test at nominal level \(1/20\) has
+rejection probability \(514305787/10^{10}\), about \(0.05143\).
+\end{proposition}
+\begin{proof}
+For a given observed \(D=d,K=k\), compute the upper tail at
+\(p=\min(k/6,3/4)\) by the binomial mixture of the two conditional
+multinomial laws. Compare the ratios on the exponential scale
+\(e^{D/2}\), which are rational. Using the count probabilities in
+the next section and accepting exact tail ties at the threshold,
+the rejection probabilities conditional on \(K=0,\ldots,6\) are
+\[
+ \left(\frac{19}{1024},\frac{1}{16},\frac{1}{32},
+       \frac{43}{2304},\frac{71}{2304},\frac{211}{3456},
+       \frac{1669}{13824}\right).
+\]
+These seven numbers are obtained by summing the two multinomial
+profile probabilities over every observed profile with fitted
+upper-tail probability at most \(1/20\). The accompanying verifier
+also enumerates all labelled counts of six sites to check them
+independently. Weighting the seven values by the
+\(\Bin(6,18/25)\) masses gives the claimed fraction.
+\end{proof}
+
+\section{Exact alternatives to a fitted reference law}
+\begin{proposition}\label{prop:conditional}
+On a SREQU tree of any size, condition on the counts of site equality
+patterns. An equality pattern records which tips have identical
+nucleotides without retaining their labels. Within each such class,
+conditional site-pattern counts follow a uniform multinomial law,
+independently across the classes. The resulting conditional tail of
+\(D\) is a valid finite-sample \(p\)-value for every tree and set of edge
+lengths in the null.
+\end{proposition}
+\begin{proof}
+Simultaneously permuting the four labels everywhere preserves the
+root law and all transitions. It acts transitively on site patterns
+with the same equality relations. With the class sequence fixed,
+the label variants are independently uniform and their count vectors
+have the indicated law, which depends only on the class counts.
+Averaging over the class sequence preserves that law. On the
+conditioning event, the fitted null likelihood depends only on class
+counts because each null pattern probability is its class mass
+divided by the class size. Thus conditional tails of \(D\) can be
+computed from the saturated term alone. The upper-tail probability
+including equality is superuniform on every conditioning event of
+positive probability. Averaging gives the unconditional validity.
+\end{proof}
+
+The conditional test tests the within-class label distribution.
+Alternatives preserving uniform labels within every equality class
+have the same conditional reference law. The class counts can carry
+separate evidence about tree structure and saturation.
+
+For two tips the class counts consist solely of \(K\) and \(N-K\).
+An unconditional version retaining this information uses
+\begin{equation}\label{eq:poly}
+       p_{\rm comp}(D_{\rm obs})=
+       \max_{0\le p\le 3/4}
+       \sum_{k=0}^N {N\choose k}p^k(1-p)^{N-k}w_k,\qquad
+       w_k=\Pr(D\ge D_{\rm obs}\mid K=k).
+\end{equation}
+All \(w_k\) can be calculated exactly by the two uniform multinomial
+count laws in \eqref{eq:decomp}, even for endpoints at which some
+\(K=k\) have zero unconditional mass. For ordering \(D\) use the
+rational saturated-to-fitted likelihood ratio, with zero counts
+contributing a factor of one. For a group with total \(h\) spread
+over \(s\) categories, aggregate by sorted count vectors \(v\).
+Their probability is
+\[
+ \frac{s!}{\prod_j b_j!}\frac{h!}{s^h\prod_i v_i!},
+ \qquad b_j=\#\{i:v_i=j\}.
+\]
+This counts equiprobable permutations of the labelled counts and
+uses the standard uniform multinomial likelihood \cite{good,resin}.
+The maximum in \eqref{eq:poly} is a univariate rational-polynomial
+optimization. Its endpoints and real roots of the derivative in the
+interval suffice. To bound it without root isolation, subdivide the
+interval and use the largest Bernstein coefficient on each subinterval
+as a certified upper bound. Exact multinomial enumeration can be
+expensive at large \(N\). The exact composite tail is superuniform
+because it is at least the true generating tail on every observation.
+
+Loh \cite{loh}, cited by Goldman, studies nuisance dependence in
+tests of separate families. Berger and Boos \cite{bb} give a general
+valid alternative using a confidence set for nuisance parameters and
+a coverage allowance. Our explicit calculation concerns Goldman's
+nested saturated-model comparison. It establishes a failure of
+uniform fitted-null approximation in SREQU and supplies exact
+options in that model. Model-specific accuracy away from the
+boundary and the historical primate rejection require separate
+data and model checks.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{goldman} N. Goldman. Statistical tests of models of DNA
+substitution. \emph{Journal of Molecular Evolution} 36:182--198, 1993.
+\href{https://doi.org/10.1007/BF00166252}{doi:10.1007/BF00166252}.
+\bibitem{loh} W.-Y. Loh. A new method for testing separate families of
+hypotheses. \emph{JASA} 80:362--368, 1985.
+\href{https://doi.org/10.1080/01621459.1985.10478124}{[DOI]}.
+\bibitem{bb} R. L. Berger and D. D. Boos. \(P\) values maximized over a
+confidence set for the nuisance parameter. \emph{JASA} 89:1012--1016, 1994.
+\href{https://doi.org/10.1080/01621459.1994.10476836}{[DOI]}.
+\bibitem{wilks} S. S. Wilks. The large-sample distribution of the likelihood
+ratio for testing composite hypotheses. \emph{Annals of Mathematical
+Statistics} 9:60--62, 1938.
+\href{https://doi.org/10.1214/aoms/1177732360}{[DOI]}.
+\bibitem{good} I. J. Good. Exact distributions for \(\chi^2\) and for the
+likelihood-ratio statistic for the equiprobable multinomial distribution.
+\emph{JASA} 65:267--283, 1970.
+\href{https://doi.org/10.1080/01621459.1970.10481078}{[DOI]}.
+\bibitem{resin} J. Resin. A simple algorithm for exact multinomial tests.
+\emph{Journal of Computational and Graphical Statistics} 32:539--550, 2023.
+\href{https://doi.org/10.1080/10618600.2022.2102026}{[DOI]}.
+\end{thebibliography}
+\end{document}
