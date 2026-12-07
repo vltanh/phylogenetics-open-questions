@@ -20287,9 +20287,140 @@
    "text": "How to introduce the many possible combinations of gaps and non-gaps into the alignment without impossibly large computations, likely by dynamic programming.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "Section 5 (Discussion), p. 267",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "Handles every gap placement in a fixed-window shuffle for the proposed columnwise entropy scores and binomial mask penalty. Gives an exact multirow recurrence and a global NP-completeness boundary for the conditional base entropy and binomial objective. Window and word selection and comparative biological performance remain separate.",
+     "publication": "draft",
+     "check": "checked",
+     "works": [
+      {
+       "title": "Fast multiple alignment of ungapped DNA sequences using information theory and a relaxation method",
+       "url": "https://doi.org/10.1016/s0166-218x(96)00068-6",
+       "authors": "Schneider, Mastronarde",
+       "year": "1996",
+       "shows": "Defines a fixed-width entropy objective and one-row shuffle, proposes several columnwise gap scores and a binomial row penalty, and explicitly asks how dynamic programming can search the gapped configurations."
+      },
+      {
+       "title": "The shortest common supersequence problem over binary alphabet is NP-complete",
+       "url": "https://doi.org/10.1016/0304-3975(81)90075-X",
+       "authors": "Kari-Jouko Räihä and Esko Ukkonen",
+       "year": "1981",
+       "shows": "Identifies same-symbol ordered threads as a supersequence and proves NP-completeness over two letters. The draft relates these threads to the zero of the entropy objective and handles exact width."
+      },
+      {
+       "title": "Discovering sequence motifs with arbitrary insertions and deletions",
+       "url": "https://doi.org/10.1371/journal.pcbi.1000071",
+       "authors": "Martin C. Frith, Neil F. W. Saunders, Bostjan Kobe, and Timothy L. Bailey",
+       "year": "2008",
+       "shows": "Implements dynamic programming and stochastic traceback for one row under an integrated-likelihood score, with separate variable-key-position moves."
+      },
+      {
+       "title": "Bipartite pattern discovery by entropy minimization-based multiple local alignment",
+       "url": "https://doi.org/10.1093/nar/gkh825",
+       "authors": "Chengpeng Bi and Peter K. Rogan",
+       "year": "2004",
+       "shows": "Uses entropy and gap-length surprisal for two motif blocks separated by one spacer."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/schneider1996.2-fixed-window-gap-dp",
+     "lean": [
+      {
+       "name": "WindowGaps",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/schneider1996.2-fixed-window-gap-dp/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-07",
+          "note": "The declared theorem scope includes exact singleton and block minima, forward weights and marked-gap path factorization, the entropy factor and zero criterion, supersequence extraction and a feasible pair improvement. Full gap marginal aggregation, the exact-width converse, complexity and the local singleton condition have manuscript and executable evidence.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/71bff827ae0e6dec346b4610a3a13fcd92972dd2/answers/packages/schneider1996.2-fixed-window-gap-dp/lean/WindowGaps/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/71bff827ae0e6dec346b4610a3a13fcd92972dd2/answers/packages/schneider1996.2-fixed-window-gap-dp/lean/WindowGaps/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/71bff827ae0e6dec346b4610a3a13fcd92972dd2/answers/packages/schneider1996.2-fixed-window-gap-dp/lean/palomar/WindowGaps/comparator.json"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "failed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-07",
+          "note": "The original PR builds with admitted statements. That build does not verify the frozen declarations.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/117a4f929b2a90eba2f1bc582dbb7c2c4fe09447/answers/packages/schneider1996.2-fixed-window-gap-dp/lean/WindowGaps/Main.lean"],
+          "independent": true,
+          "earlier": true
+         },
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-07",
+          "note": "The deterministic extracted archive passed the pinned build, theorem axiom audit and Comparator in Lean, NanoDa and verified Con-Ron. The exact checker reproduced the recorded results byte for byte.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/71bff827ae0e6dec346b4610a3a13fcd92972dd2/answers/packages/schneider1996.2-fixed-window-gap-dp/palomar-source.zip.sha256", "https://github.com/vltanh/phylogenetics-open-questions/blob/71bff827ae0e6dec346b4610a3a13fcd92972dd2/answers/packages/schneider1996.2-fixed-window-gap-dp/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/71bff827ae0e6dec346b4610a3a13fcd92972dd2/answers/packages/schneider1996.2-fixed-window-gap-dp/lean/palomar/WindowGaps/comparator.json"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-07",
+          "note": "The placement proofs split on the final mask or step and transport actual real minima through optional costs. The entropy proof uses positive factors and logarithmic identities, and the forward soundness direction takes each unanimous column’s letter.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/71bff827ae0e6dec346b4610a3a13fcd92972dd2/answers/packages/schneider1996.2-fixed-window-gap-dp/lean/WindowGaps/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/71bff827ae0e6dec346b4610a3a13fcd92972dd2/answers/packages/schneider1996.2-fixed-window-gap-dp/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/71bff827ae0e6dec346b4610a3a13fcd92972dd2/answers/packages/schneider1996.2-fixed-window-gap-dp/checks/verify.py"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Checked the conditional column objective, sparse placement lattice, gap weights and unanimous-thread reduction. The exact independent oracle covers singleton and pair moves, occupied and empty-column rules, gap marginals and the fixed-width supersequence decision.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/71bff827ae0e6dec346b4610a3a13fcd92972dd2/answers/packages/schneider1996.2-fixed-window-gap-dp/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/71bff827ae0e6dec346b4610a3a13fcd92972dd2/answers/packages/schneider1996.2-fixed-window-gap-dp/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/71bff827ae0e6dec346b4610a3a13fcd92972dd2/answers/packages/schneider1996.2-fixed-window-gap-dp/checks/results.json"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "The Malign discussion proposes a fixed-window gapped update and a binomial mask penalty. The exact conditional lattice computes the requested placement optimization, and the reduction establishes the obstruction for an unbounded row set.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/71bff827ae0e6dec346b4610a3a13fcd92972dd2/answers/packages/schneider1996.2-fixed-window-gap-dp/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/71bff827ae0e6dec346b4610a3a13fcd92972dd2/answers/packages/schneider1996.2-fixed-window-gap-dp/README.md"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "The hardness theorem covers the all-rows unanimous-thread problem underlying zero conditional base entropy. Connecting the result to the fixed window and binomial penalty uses the entropy identity and an exact-width construction.",
@@ -20386,7 +20517,97 @@
    "text": "Develop multiple-alignment methods that use consistent multidimensional overlaps of diagonals, rather than overlap weights of two-dimensional diagonals that random non-consistent overlaps can also inflate.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Conclusions, p. 12102"
+   "state": "partial",
+   "at": "Conclusions, p. 12102",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "The published optimization supplies exact joint consistency across weighted segments. The focal-diagonal overlap method additionally computes each diagonal’s reward from mutually compatible clipped witnesses.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "An exact solution for the segment-to-segment multiple sequence alignment problem",
+       "url": "https://doi.org/10.1093/bioinformatics/15.3.203",
+       "authors": "Hans-Peter Lenhof, Burkhard Morgenstern, and Knut Reinert",
+       "year": "1999",
+       "shows": "The Generalized Maximum Trace formulation selects a globally consistent set of weighted segments. A branch-and-cut algorithm solves the integer program for the supplied segment library."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The paper uses a generalized maximum trace and enforces the segment consistency inequalities by branch and cut.",
+        "evidence": ["https://doi.org/10.1093/bioinformatics/15.3.203"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The method groups matches into mutually usable partial columns through graph cuts and ordering. Its cuts select residue clusters across the alignment, while focal-diagonal overlap scoring selects complete clipped witnesses.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A min-cut algorithm for the consistency problem in multiple sequence alignment",
+       "url": "https://doi.org/10.1093/bioinformatics/btq082",
+       "authors": "Eduardo Corel, Florian Pitschi, and Burkhard Morgenstern",
+       "year": "2010",
+       "shows": "Residue matches define a weighted incidence graph. Recursive min-cuts separate components with repeated sequences, and a succession graph is used to remove order conflicts. The resulting partial columns can anchor a DIALIGN run."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Sections 3.1 through 3.5 describe the incidence graph, repeated-sequence conflicts, succession cycles and the final DIALIGN extension.",
+        "evidence": ["https://gobics.de/burkhard/papers/corel_10.pdf", "https://doi.org/10.1093/bioinformatics/btq082"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The graph represents multidimensional support among refined segment fragments. It accumulates transitive support before progressive assembly.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Segment-based multiple sequence alignment",
+       "url": "https://doi.org/10.1093/bioinformatics/btn281",
+       "authors": "Tobias Rausch, Anne-Katrin Emde, David Weese, Andreas Döring, Cedric Notredame, and Knut Reinert",
+       "year": "2008",
+       "shows": "SeqAn refines gapless pair segments into alignment-graph vertices and reweights matches using triplet support through a third sequence. A progressive stage assembles the alignment from the weighted graph."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Section 2.1 and Figure 1 describe edge refinement and transitive triplet support before progressive alignment.",
+        "evidence": ["https://pure.mpg.de/rest/items/item_1584659_1/component/file_1584658/content"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "morgenstern1996.2",
