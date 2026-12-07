@@ -1,0 +1,16 @@
+import TrinetLocal.Solution
+
+#print axioms TrinetLocal.unanimous_local
+#print axioms TrinetLocalChallenge.unanimous_local
+#print axioms TrinetLocal.input_admissible
+#print axioms TrinetLocalChallenge.input_admissible
+#print axioms TrinetLocal.optimal_exists
+#print axioms TrinetLocalChallenge.optimal_exists
+#print axioms TrinetLocal.optimal_extras_le_disputed
+#print axioms TrinetLocalChallenge.optimal_extras_le_disputed
+#print axioms TrinetLocal.resolvedCount_eq_extras_add_locks
+#print axioms TrinetLocalChallenge.resolvedCount_eq_extras_add_locks
+#print axioms TrinetLocal.minimum_tree_of_feasible_equivalence
+#print axioms TrinetLocalChallenge.minimum_tree_of_feasible_equivalence
+#print axioms TrinetLocal.finite_tables_of_encoding
+#print axioms TrinetLocalChallenge.finite_tables_of_encoding
