@@ -1,12 +1,16 @@
-import GaussianBoundary.Consistency
+module
+
+public import GaussianBoundary.Consistency
+
+@[expose] public section
 
 noncomputable section
-open scoped BigOperators Matrix MatrixOrder
+open scoped Topology BigOperators Matrix MatrixOrder
 open Filter Matrix
 
 namespace GaussianBoundary
 
-variable {I E : Type*} [Fintype I] [DecidableEq I] [Fintype E]
+variable {I E : Type*} [finiteI : Fintype I] [decI : DecidableEq I] [finiteE : Fintype E]
 
 theorem clade_covariance_psd (clade : E → I → ℝ) {weight : E → ℝ}
     (hw : nonnegativeWeights weight) : (cladeCovariance clade weight).PosSemidef := by
@@ -91,6 +95,8 @@ theorem clade_cone_closed (clade : E → I → ℝ) (hne : ∀ e, ∃ i, clade e
     IsClosed {A : Matrix I I ℝ | ∃ weight, nonnegativeWeights weight ∧
       cladeCovariance clade weight = A} := by
   classical
+  letI : FirstCountableTopology (Matrix I I ℝ) :=
+    inferInstanceAs (FirstCountableTopology (I → I → ℝ))
   apply IsSeqClosed.isClosed
   intro A A₀ hA hlim
   choose weight hw heq using hA
