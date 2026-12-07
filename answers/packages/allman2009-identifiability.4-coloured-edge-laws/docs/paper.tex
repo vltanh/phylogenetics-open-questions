@@ -1,0 +1,268 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\emergencystretch}{2em}
+\title{Identifying finite edge-colour block models from short star moments}
+\author{}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A stochastic block model with \(r\) hidden groups and \(s\) edge
+colours is generically identifiable from the law on \(2d+2\) vertices,
+where \(\binom{d+s-1}{s-1}\ge r\). Star probabilities identify the
+group-wise colour signatures by joint diagonalization, and joined
+pairs of stars recover the full edge distributions in the same
+group labeling. This includes four-vertex identification whenever
+\(s\ge r\), and requires no independent edge-law vectors or distinct
+group weights. We also verify directly the transfer of the source's
+binary Kruskal rank construction to any finite colour set.
+\end{abstract}
+
+\section{Model and source}
+
+Allman, Matias and Rhodes~\cite[Remark 1 following
+Lemma 16, p.~3125]{amr09} propose extending their random-graph
+Kruskal argument from binary edges to \(s>2\) states.
+This is catalogue question \texttt{allman2009-identifiability.4}.
+Their 2011 follow-up~\cite[Theorem 14 and Lemma 21]{amr11}
+proves identification on nine vertices for arbitrary \(r\),
+provided the \(\binom{r+1}{2}\) group-pair probability vectors are
+linearly independent. That condition implies
+\(s\ge\binom{r+1}{2}\). Here the available colour count
+can be any \(s\ge2\), and the number of vertices decreases
+when more colours give more independent star moments.
+
+Let \(r\ge2\) and \(s\ge2\) be fixed. Each vertex independently
+gets a group \(a\in[r]\) with probability \(\pi_a>0\).
+Conditional on all groups, the unordered edges are independent.
+For endpoints in groups \(a,b\), the edge colour has probabilities
+\[
+ P^{(c)}_{ab}=\Pr(X_{ij}=c\mid Z_i=a,Z_j=b),\qquad c\in[s].
+\]
+These matrices are symmetric, nonnegative, and sum entrywise to one.
+The colours are named and their labels are kept. The identification
+ambiguity is one common permutation of the hidden groups. Data in the
+theorems consist of the exact probability law on a fixed complete graph
+with colored edges, rather than one estimate of that law.
+
+Write \(v_a(c)=\sum_b P^{(c)}_{ab}\pi_b\) for the vector of colours
+on a spoke from a vertex in group \(a\).
+For a vector \(u=(u_1,\ldots,u_s)\) of nonnegative exponents
+with \(\sum_c u_c=d\), set \(V_{u,a}=\prod_c v_a(c)^{u_c}\).
+There is one row per unordered colour multiset. We evaluate
+the product for a prescribed order of colours on distinct,
+labeled spokes.
+
+\begin{theorem}\label{thm:ident}
+If \(V\) has column rank \(r\), the law on \(2d+2\) vertices
+identifies all probabilities \(\pi\) and \(P^{(c)}\), up to a
+single permutation of the \(r\) groups. It rules out all
+models with fewer groups. The same law determines enough
+star and joined-star probabilities to carry out the inversion.
+\end{theorem}
+
+\begin{proof}
+For exponent vectors \(u,w\) of degree \(d\), observe the event
+specifying \(u\) and \(w\) on two disjoint sets of \(d\) spokes
+from the same center. Only these \(2d\) edges are constrained.
+Given the center's group the spokes are independent, since the
+endpoint groups are independent. The matrix of these probabilities is
+\[
+ G=V\operatorname{diag}(\pi)V^{\mathsf T}.
+\]
+Add another spoke with colour \(c\), to a fresh vertex. The
+corresponding matrix is
+\[
+ G_c^+=V\operatorname{diag}(\pi_av_a(c))V^{\mathsf T}.
+\]
+Every needed event uses at most \(2d+2\) vertices.
+The rank of \(G\) is \(r\) because the weights are positive.
+This immediately excludes a representation with fewer groups.
+
+Choose a row set \(J\) of size \(r\) for which \(G_{JJ}\) is
+invertible. Then \(V_J\) is invertible. The observable matrices
+\[
+ M_c=(G_c^+)_{JJ}(G_{JJ})^{-1}
+      =V_J\operatorname{diag}(v_a(c))V_J^{-1}
+\]
+have common eigenvectors. The \(v_a\) are pairwise distinct:
+equal vectors would give identical \(V\) columns. One can use
+a linear combination \(\sum_{c=1}^s t^{c-1}M_c\) with simple
+spectrum. Every pair of distinct vectors excludes at most \(s-1\)
+choices of \(t\), by the polynomial root bound.
+Thus testing \((s-1)\binom r2+1\) distinct integers suffices.
+In the resulting common eigenbasis, the diagonal entries of
+the \(M_c\) give all \(v_a(c)\) in a common order, unchanged
+by the arbitrary scalings of eigenvectors. Form \(V_J\)
+anew from these vectors. The vector of probabilities of
+the \(d\)-spoke events indexed by \(J\) is \(V_J\pi\);
+inverting it recovers \(\pi\).
+
+Finally take two centers, one edge of colour \(c\) joining them,
+and a disjoint set of \(d\) fresh neighbors at each center.
+The joint matrix of the two prescribed spoke events and the
+center-edge event is
+\[
+ L_c=V\operatorname{diag}(\pi)P^{(c)}
+              \operatorname{diag}(\pi)V^{\mathsf T}.
+\]
+The conditional factorization uses the distinct neighbor groups
+on the two stars and the fact that the joining edge is independent
+of the other edges given both centers' groups. Again there are
+\(2d+2\) vertices. Restrict to \(J\) and invert both sides with
+the same \(V_J\) and \(\pi\) to recover \(P^{(c)}\).
+All output matrices therefore use the same hidden permutation.
+\end{proof}
+
+The computation reads only marginal probabilities on two
+families of small trees. It uses at most
+\(O(s\binom{d+s-1}{s-1}^2)\) such probabilities and polynomially
+many matrix operations and eigenvalue tests in that count and \(r\).
+This is a recovery algorithm supplied the marginal probabilities.
+Creating those marginals from a dense explicit complete-graph law
+has the cost of reading that input.
+
+\begin{corollary}\label{cor:generic}
+For every fixed positive \(\pi\) and \(d\) with
+\(\binom{d+s-1}{s-1}\ge r\), the rank condition of
+Theorem~\ref{thm:ident} holds outside a proper algebraic
+subset in the edge probabilities. In particular four vertices
+suffice generically whenever \(s\ge r\).
+If the signatures \(v_a\) are merely assumed distinct, with
+no genericity assumption, taking \(d=r-1\) always works.
+\end{corollary}
+
+\begin{proof}
+The homogeneous monomials of degree \(d\) are linearly independent
+when restricted to any open subset of the interior of the
+probability simplex. A homogeneous polynomial vanishing there
+vanishes on the open cone of positive multiples of that subset,
+so all of its coefficients vanish. It follows that one can choose
+\(r\) points in an arbitrarily small open neighborhood of the
+uniform distribution giving rank \(r\): all evaluation vectors
+span the monomial space, so select \(r\) independent evaluations.
+For any such choices \(v_a\), put
+\[
+ P^{(c)}_{ab}= v_a(c)+v_b(c)-\sum_j\pi_j v_j(c).
+\]
+The matrices are symmetric and sum entrywise to one,
+and their entries are positive if the neighborhood is sufficiently
+small. Their spoke signatures are exactly the chosen \(v_a\).
+This gives a nonzero minor for each fixed positive \(\pi\),
+proving genericity. When \(s\ge r\) take \(d=1\).
+
+For the last claim choose a linear form \(\ell\) with distinct
+values on the \(v_a\), as in the eigenvalue argument.
+Univariate Lagrange interpolation in \(\ell\) gives a selector
+for each \(v_a\), of degree at most \(r-1\).
+Multiplying monomials of lower degree by suitable powers of
+\(\sum_c v(c)=1\) homogenizes the selectors to degree \(r-1\)
+without changing their evaluations. Thus \(V\) has rank \(r\).
+\end{proof}
+
+In a three-group example with equal weights take signatures
+\((1/2,1/4,1/4)\), \((1/4,1/2,1/4)\), and \((1/4,1/4,1/2)\).
+No single colour separates all groups. The additive realization
+in the proof gives strictly positive edge probabilities and
+the three signatures are linearly independent.
+Theorem~\ref{thm:ident} applies with \(d=1\).
+In contrast, if two groups have identical conditional edge-law
+rows across every colour, merging those groups and summing their
+weights preserves the whole observable law. No identification
+result with arbitrary repeated rows can separate their weights.
+
+\section{The original rank argument and prior work}
+
+For \(m\) vertices let \(A_s\) have columns indexed by
+assignments of \(s\) colours to the \(\binom m2\) edges,
+and rows indexed by the \(r^m\) group assignments. Its entries
+are the products of edge probabilities. For any split of the
+colours into two nonempty classes, the binary conditional matrix
+is \(A_s C\), where \(C\) is the zero-one matrix that sends a
+colouring to its binary coarsening. Thus a full-row-rank
+binary matrix implies full row rank of \(A_s\).
+For each class, dividing its binary probability among its
+colours in fixed positive proportions realizes every strictly
+interior binary probability matrix. Therefore a generic
+full-row-rank binary result transfers to the coloured
+parameterization. In the two-group case this applies to
+\(m=4\) by Lemma 15 of~\cite{amr09}; for more groups one
+can use the base case of~\cite[Section 5.2]{amr11}.
+The three edge-disjoint unions of cliques in
+Lemma 16 of~\cite{amr09} are unchanged. Their conditional
+matrices still factor as tensor powers of \(A_s\), giving
+three full Kruskal ranks.
+
+The binary identification theorem also gives a common
+group labelling for recovering the individual colours.
+First identify the priors and the binary group-pair probabilities
+from the coarsened complete-graph law using
+Theorem 2 of~\cite{amr11}. Work on the open set where its
+conditional matrix for the first clique view has full row rank.
+Choose an edge in the second view. For each colour, form the
+joint vector of that edge's colour and the binary patterns in
+the first view. Conditional on the full group assignment,
+the first-view edges and the chosen edge are independent.
+The joint vector is the first-view conditional matrix transposed
+applied to the vector of chosen-edge probabilities multiplied
+by the positive group-assignment priors. The matrix and the priors
+are known from the binary model, and full row rank recovers the
+vector in a common labelling. Every possible group pair occurs
+at the chosen edge, so the resulting vector determines the
+group-pair probability for that colour. The star method uses
+smaller marginal events when the profile matrix has full rank
+at small depth.
+
+Bickel, Chen and Levina~\cite[Theorem 2]{bcl} use wheel
+moments to identify the normalized binary block model under
+a linear independence condition on the iterates of the block operator.
+Celisse, Daudin and Pierre~\cite[Theorem 2.1]{cdp}
+identify the binary model from \(2r\) vertices under distinct
+group-wise degrees, using a univariate star Vandermonde matrix
+and two-center moments. Barbillon et al.~\cite[Theorem A.1]{bdlb}
+state a related identification theorem for multiplex edge
+types, with distinct conditional degrees within each edge type. In
+Theorem~\ref{thm:ident}, using one joint multicolour star matrix
+allows overlapping degree coordinates and equal group
+proportions, and the binomial size potentially reduces the
+vertex bound. Group-pair laws need not have the full
+linear independence required by the nine-vertex result of
+Allman et al.~\cite{amr11}. The degree-profile rank condition
+also leaves input cases, such as constant degree profiles,
+where other results may apply.
+
+\paragraph{Credits.}
+Elizabeth S. Allman, Catherine Matias and John A. Rhodes
+posed the colour extension. The-Anh Vu-Le directed the research.
+
+\begin{thebibliography}{9}
+\bibitem{amr09} E. S. Allman, C. Matias and J. A. Rhodes.
+Identifiability of parameters in latent structure models with
+many observed variables. \emph{Ann. Statist.} 37, 3099--3132 (2009).
+\href{https://doi.org/10.1214/09-AOS689}{DOI}.
+\bibitem{amr11} E. S. Allman, C. Matias and J. A. Rhodes.
+Parameter identifiability in a class of random graph mixture models.
+\emph{J. Statist. Plann. Inference} 141, 1719--1736 (2011).
+\href{https://doi.org/10.1016/j.jspi.2010.11.022}{DOI}.
+\bibitem{bcl} P. J. Bickel, A. Chen and E. Levina.
+The method of moments and degree distributions for network models.
+\emph{Ann. Statist.} 39, 2280--2301 (2011).
+\href{https://doi.org/10.1214/11-AOS904}{DOI}.
+\bibitem{cdp} A. Celisse, J.-J. Daudin and L. Pierre.
+Consistency of maximum-likelihood and variational estimators
+in the stochastic block model.
+\emph{Electron. J. Stat.} 6, 1847--1899 (2012).
+\href{https://doi.org/10.1214/12-EJS729}{DOI}.
+\bibitem{bdlb} P. Barbillon, S. Donnet, E. Lazega and A. Bar-Hen.
+Stochastic block models for multiplex networks:
+an application to a multilevel network of researchers.
+\emph{J. R. Stat. Soc. Ser. A} 180, 295--314 (2017).
+\href{https://doi.org/10.1111/rssa.12193}{DOI}.
+\end{thebibliography}
+\end{document}
