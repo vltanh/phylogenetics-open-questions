@@ -1,0 +1,264 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Four-slot Tail$_1$ proposals and their endpoint multiplicities}
+\author{Formal Phylogenetics Research Draft}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Van Iersel et al. propose drawing a moving edge and one of four
+directions for a distance-one tail move. We give an exact
+interpretation of the four slots using incidences at the old
+parent and the remaining child. Each valid non-null move
+descriptor occurs once, and each has a unique reverse descriptor
+of equal probability. Distinct descriptors can reach the same
+fully labelled network. We prove a sharp multiplicity bound of
+two and identify the local configurations responsible for it.
+The resulting multigraph proposal kernel gives the same
+automorphism correction on leaf-labelled networks as the
+long-range tail proposals.
+\end{abstract}
+
+\section{Definitions}
+A planted rooted binary network is a finite simple directed
+acyclic graph with one root of indegree zero and outdegree
+one. Its other vertices are tree vertices of degrees
+\((1,2)\), reticulations of degrees \((2,1)\), or leaves of
+degrees \((1,0)\). All internal vertices and leaves are
+distinctly labelled until the quotient is taken. We use the
+source model in van Iersel et al.~\cite[Definitions 7--10]{mh},
+which retains the label of a moved tree vertex.
+
+Let \(e=u\to v\) be the moving arc, with \(u\) a tree
+vertex, \(p\) its sole parent, and \(c\) its child other
+than \(v\). For a target arc \(a\to b\) distinct from
+\(p\to u,u\to c,e\), the tail move keeps \(e\) and
+replaces the arc multiset
+\[
+ \{p\to u,\ u\to c,\ a\to b\}
+ \quad\text{by}\quad
+ \{p\to c,\ a\to u,\ u\to b\}.
+\]
+A result with parallel edges or a cycle is rejected.
+When the result equals the input we call the move null.
+A descriptor is the pair of arcs \((e,a\to b)\) with the
+current network understood. A destination is the resulting
+fully labelled state.
+
+In the distance convention of Janssen et
+al.~\cite[Definition 2.6]{tail}, delete the moving arc, then
+subdivide the target by a fresh intermediate point. The
+distance is one less than the shortest undirected distance
+between the old tail and this point, before suppressing the
+old tail. Van Iersel et al.~\cite[Section 4, p.~21]{mh}
+ask if four direction slots can generate Tail\(_1\) moves
+uniquely and equiprobably.
+
+\section{Exact proposal and reversal}
+\begin{lemma}[The four slots]\label{lem:slots}
+A distinct eligible target \(f\) has distance one exactly
+when it is incident with \(p\) or \(c\). Use two slots on
+the \(p\) side and two on the \(c\) side, assigning the
+eligible incident arcs on each side in a fixed order of
+labels. Reject absent slots, arcs based at non-tree vertices,
+and the null target \(p\to c\). Reject moves with invalid
+outputs. Every valid non-null Tail\(_1\) descriptor then
+appears exactly once.
+\end{lemma}
+
+\begin{proof}
+In the intermediate graph used in the definition, the only
+neighbors of \(u\) are \(p,c\), and the two neighbors of
+the subdivision point are the endpoints of \(f\). The
+distance between these vertices is two exactly when one of
+\(p,c\) is an endpoint of \(f\). There is no direct edge
+between \(u\) and the subdivision point because the target
+is distinct from the three incident arcs at \(u\). Each side
+has at most two candidates by the rooted binary degrees.
+A target that occurs on both sides joins \(p\) to \(c\).
+The reverse orientation \(c\to p\) would form a cycle in
+the input. The forward orientation \(p\to c\) gives the
+identity by the multiset replacement, and is rejected on
+both sides. This resolves the slot overlap. For example, it
+occurs when the remaining child \(c\) is a reticulation with
+parents \(p,u\). If some other target is chosen in this
+triangle, the suppressed arc \(p\to c\) duplicates an
+existing arc and makes that result invalid.
+\end{proof}
+
+The \(p\) side and \(c\) side give precise meanings to
+\emph{up} and \emph{down}. Within a side the two positions encode
+incidences regardless of direction; this also covers an
+incoming arc at a reticulation on the \(c\) side.
+Rejections contribute to the usual holding probability.
+With \(m=|E(N)|=2n+3k-1\) for \(n\) leaves and \(k\)
+reticulations, a uniform draw among edges and the four slots
+assigns each non-null descriptor probability \(1/(4m)\).
+For a descriptor of a fixed type, this is \(m/4\) times
+the probability under the source's uniform two-edge sampler
+followed by a distance-one rejection.
+
+\begin{lemma}[Unique reverse descriptor]\label{lem:inverse}
+The reverse of a valid non-null descriptor \((e,f)\) is
+\((e,p\to c)\) in its destination. It is a valid non-null
+Tail\(_1\) descriptor and the correspondence is an
+involution.
+\end{lemma}
+
+\begin{proof}
+In the destination the moved vertex \(u\) has parent
+\(a\) and other child \(b\), where \(f=a\to b\).
+The new arc \(p\to c\) exists. Using it as target and
+suppressing \(u\) using \(a,b\) restores the original
+network with its labels. At least one of \(p,c\) is an
+endpoint of \(f\), hence at least one of \(a,b\) is an
+endpoint of \(p\to c\). The inverse therefore meets the
+same distance-one test. Its newly suppressed target is
+\(a\to b\), so reversing twice gives the original
+descriptor.
+\end{proof}
+
+\section{Multiplicity of a destination}
+\begin{theorem}\label{thm:mult}
+For any two distinct fully labelled rooted binary networks
+\(N,N'\), at most two valid Tail\(_1\) descriptors take
+\(N\) to \(N'\). The bound is attained on a three-leaf
+tree. The possible descriptors can be recovered from the
+removed and added arcs and the incident arcs at a bounded
+number of vertices.
+\end{theorem}
+
+\begin{proof}
+Use the labels \(p,u,c,v,a,b\) from the move definition.
+After excluding the null target, the distance-one targets
+have the following four forms. The table displays the arc
+differences after deleting common arcs.
+\[
+\begin{array}{c|l|l}
+\text{target} & \text{removed} & \text{added}\\\hline
+g\to p & g\to p,\ p\to u,\ u\to c&
+             g\to u,\ u\to p,\ p\to c\\
+c\to d & p\to u,\ u\to c,\ c\to d&
+             p\to c,\ c\to u,\ u\to d\\
+p\to d & u\to c,\ p\to d& u\to d,\ p\to c\\
+g\to c & p\to u,\ g\to c& p\to c,\ g\to u
+\end{array}
+\]
+In the first two rows, the removed arcs form a directed
+path on four distinct vertices, and the added arcs exchange
+the middle two in the path. Distinctness follows from
+acyclicity of \(N\). The changed arcs identify the edge
+between the middle vertices and the moved vertex must be
+one of those two vertices. Given that vertex the moving and
+target arcs are fixed. The moving arc is the original
+outgoing arc that is kept and the target is the appropriate
+end arc of the removed path. A middle vertex that is a
+reticulation cannot be the moved vertex.
+
+In the last two rows the differences are the two matchings
+of a rectangle with two distinct tail labels and two
+distinct head labels, and the two sides are disjoint. The
+third row requires an arc between the two tail labels in
+\(N\), namely \(p\to u\). Its head is the moved vertex.
+There cannot be a second arc between those labels in a simple
+DAG. Given this connecting arc, the deletions identify the
+target and the retained child arc at the moved vertex
+uniquely. In the fourth row the required connecting arc
+joins the two head labels, namely \(u\to c\). Its tail is
+the moved vertex. There is again at most one such arc, and
+the deleted arcs and the retained child arc identify the
+descriptor. Thus each of the two possible types contributes
+at most one descriptor. These cases exhaust the possible
+numbers of removed arcs for a non-null move.
+
+For sharpness, let \(N\) have root \(\rho\), two tree
+vertices \(p,u\), and leaves \(c,v,w\), with arcs
+\(\rho\to p,p\to u,p\to w,u\to c,u\to v\).
+Moving \(u\to v\) to \(\rho\to p\) and moving \(p\to w\)
+to \(u\to c\) both yield the labelled arcs
+\(\rho\to u,u\to p,u\to v,p\to c,p\to w\).
+Both are valid and have distance one. A rectangle can also
+attain two. Take arcs
+\(\rho\to p,p\to u,p\to b,u\to c,u\to v,c\to b,c\to w,b\to z\),
+where \(b\) is a reticulation and \(v,w,z\) are leaves.
+Moving \(u\to v\) to \(p\to b\) and moving \(c\to w\)
+to \(p\to b\) both replace \(u\to c,p\to b\) by
+\(u\to b,p\to c\).
+
+Every moved vertex is incident to a removed arc, since a
+non-null move changes its parent or one of its outgoing
+arcs. Given the differences, there are at most six
+endpoints of removed arcs. Try both outgoing arcs of any
+tree vertex among these and the four slots. This gives at
+most 48 checks of local arc changes. When the target state
+\(N'\) is known valid, compare the replacement's
+deleted and added arcs with the given differences.
+After computing the differences, the reconstruction
+uses a bounded number of local tests.
+\end{proof}
+
+\section{Fully labelled and quotient kernels}
+Write \(\mu(N,N')\) for the number of descriptors from \(N\)
+to \(N'\), with \(N\ne N'\). The transition probability
+is
+\[
+ Q(N,N')=\frac{\mu(N,N')}{4m}.
+\]
+Theorem~\ref{thm:mult} shows why a single probability per
+descriptor differs from a single probability per distinct
+destination. Lemma~\ref{lem:inverse} pairs descriptors
+bijectively with the reverse ones and leaves \(m\) unchanged.
+Thus \(Q(N,N')=Q(N',N)\) after summing them. A self-transition
+collects the rejected proposals.
+
+Permuting internal labels preserves exactly the set of
+valid descriptors, and hence preserves the labelled
+transition kernel. The deterministic slot order may change
+under a permutation, while the uniform descriptor
+probabilities are preserved. Let \(U,V\) be the orbits of
+two leaf-labelled states under this permutation action.
+For \(N\in U\), let \(q(U,V)=\sum_{N'\in V}Q(N,N')\).
+Equivariance makes this independent of the representative
+\(N\). Symmetry gives \(|U|q(U,V)=|V|q(V,U)\).
+At fixed leaf set, reticulation tier, and label pool,
+the fully labelled orbit size is the common number of
+allowed label assignments divided by the automorphism
+count, so for a proposed change
+\[
+ \frac{q(V,U)}{q(U,V)}
+   =\frac{|U|}{|V|}=\frac{|\operatorname{Aut}(V)|}
+                            {|\operatorname{Aut}(U)|}.
+\]
+The ordinary Metropolis--Hastings acceptance ratio multiplies
+this by \(\pi(V)/\pi(U)\) for leaf-labelled target
+distribution \(\pi\). Thus the automorphism correction of
+van Iersel et al.~\cite[Theorem 3]{mh} applies to the
+four-slot proposal even when fully labelled destinations
+have multiplicity two. The quotient can combine
+additional labelled destinations and descriptors.
+
+\paragraph{Verification.}
+The executable compares the four-slot generator with the
+delete-and-subdivide definition, reconstructs proposals from the
+changed arcs, and checks reversal and quotient balance.
+The Lean development verifies the distance criterion, slot
+existence and uniqueness, valid reversal, the three-leaf collision,
+and the quotient identities. The general multiplicity upper bound
+uses the changed-arc analysis above.
+
+\begin{thebibliography}{9}
+\bibitem{mh} L. van Iersel, R. Janssen, M. Jones, Y. Murakami and
+C. Reichling. Metropolis--Hastings sampling of phylogenetic
+networks: correcting for symmetries.
+\href{https://arxiv.org/abs/2608.12430v1}{arXiv:2608.12430v1}, 2026.
+\bibitem{tail} R. Janssen, M. Jones, P. L. Erd\H{o}s,
+L. van Iersel and C. Scornavacca. Exploring the tiers of
+rooted phylogenetic network space using tail moves.
+\emph{Bulletin of Mathematical Biology} 80, 2177--2208, 2018.
+\href{https://doi.org/10.1007/s11538-018-0452-0}{DOI}.
+\end{thebibliography}
+\end{document}
