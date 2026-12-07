@@ -59,7 +59,12 @@ def canonicalActivity (T : ℝ) : ℝ := 1 / (1 + T)
 /-- Three possible visible homology columns for a unary alphabet on two leaves. -/
 inductive DeletionColumn
   | leftOnly | rightOnly | both
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+instance : Fintype DeletionColumn :=
+  Fintype.ofList [.leftOnly, .rightOnly, .both] (by
+    intro column
+    cases column <;> simp)
 
 def deletionPattern : Bool × Bool → Option DeletionColumn
   | (false, false) => none

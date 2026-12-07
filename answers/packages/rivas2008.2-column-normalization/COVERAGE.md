@@ -1,4 +1,4 @@
-# Paper–Lean correspondence
+# The paper and its Lean statements
 
 The formal statements use finite nonnegative weights, finite stochastic branch kernels and the parameter ranges in the manuscript.
 
