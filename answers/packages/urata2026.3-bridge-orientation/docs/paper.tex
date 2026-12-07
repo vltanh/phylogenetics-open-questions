@@ -1,0 +1,91 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newcommand{\Or}{\textsc{Orientation}}
+\newcommand{\Cl}{\mathcal C}
+\title{Cycle-basis-free orientation of binary phylogenetic networks and a limit of reticulation-only parameterization}
+\author{The-Anh Vu-Le}
+\date{December 4, 2026. Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+To orient an unrooted binary phylogenetic network into any fixed polynomial-time recognizable class, we enumerate reticulation placements separately in the components obtained by deleting bridges. For a component with \(b_B\) vertices and cycle rank \(r_B\), exactly \(r_B\) vertices must be reticulations. A root edge and the chosen indegrees then determine a candidate orientation in linear time. The product of the componentwise binomial factors is at most \((eL)^r\) for total cycle rank \(r\geq 1\) and largest cycle length \(L\) in any cycle basis consisting of simple cycles. The algorithm needs neither the basis nor its maximum length. We also construct a fixed label-independent polynomial-time recognizable class for which orientation parameterized by \(r\) is \(\mathrm{W}[1]\)-complete, even on level-one cactus inputs.
+\end{abstract}
+
+\section{Question and conventions}
+Let \(U=(V,E)\) be a connected undirected binary phylogenetic network with no loops or parallel edges, labelled leaves of degree one, and internal vertices of degree three. Insert a new root of degree two on an edge and orient the resulting graph as an acyclic digraph. Every vertex except the root has indegree one, with the exception of reticulations, which have indegree two and outdegree one. The root has indegree zero. These conditions imply reachability from the root, by following incoming arcs backwards. Reticulation number equals the cycle rank \(r=|E|-|V|+1\). We ask if the result belongs to a fixed class \(\Cl\), with membership cost \(T_{\Cl}(N)\) on an orientation of size \(N\).
+
+Urata, Yokoyama, Miyaji, and Hayamizu \cite{urata}, Conclusion and future work (p.~14), ask for alternative FPT algorithms avoiding a cycle basis. Their Theorem~4 and Algorithm~1 use a cycle basis to constrain placement, and select a minimum weight cycle basis for the parameter bound. Their Theorem~1 summarizes the earlier prescribed-indegree orientation result of Huber et al.~\cite{huber}. Schestag and Zeh \cite{schestag}, Lemma~3.3 and Theorems~4.2, 4.3, 4.6, 5.2, 5.4, and 5.5, obtain faster generator-based algorithms for several specified classes or objectives, using ways to complete a generator orientation within each setting. Here the class enters only through its membership test.
+
+\section{Orientation by bridge components}
+In the graph obtained by deleting the bridges of \(U\), let \(B\) range over the nontrivial connected components, and put \(b_B=|V(B)|\) and \(r_B=|E(B)|-b_B+1\).
+
+\begin{lemma}[Local reticulation budget]\label{lem:budget}
+In every rooted orientation of \(U\), the reticulations of \(B\) number \(r_B\). No singleton component has a reticulation.
+\end{lemma}
+\begin{proof}
+Deleting bridges in the subdivided graph gives a component tree. Every bridge points away from the root component, since a root-to-vertex path must cross the bridge towards the side of the endpoint it reaches. If the root is in a component, its contribution to total indegree is zero, and all arcs with heads in that component are internal. If it is outside, exactly one bridge enters, and every vertex in the component contributes its indegree. Writing \(a\) for the reticulation count, in both cases the internal edge count equals the vertex count plus \(a-1\). Inserting the root on a nonbridge adds one vertex and one edge to its component, leaving its rank unchanged. Inserting it on a bridge instead adds a singleton and subdivides an edge of the component tree. The same equation gives zero reticulations in each singleton.
+\end{proof}
+
+\begin{lemma}[Prescribed indegrees]\label{lem:forcing}
+A root edge and a chosen set of internal reticulation vertices determine at most one rooted orientation. It can be found or ruled out in \(O(N)\) time.
+\end{lemma}
+\begin{proof}
+Assign each vertex its required indegree and store the unmet part. The root initially has zero unmet indegree, and all other vertices require one or two incoming arcs. Whenever a vertex has zero unmet indegree, every unused incident edge is forced outward. Remove those edges, decrement the unmet counts at their other endpoints, and add new zero-count vertices to a queue. A negative count rules out an orientation. If unused edges remain when no source is available, a putative acyclic orientation of the remaining graph would have a source there, a contradiction. The order in which vertices are processed witnesses acyclicity, and checking all counts at the end gives the desired degrees. Each edge is processed at most once.
+\end{proof}
+
+\begin{theorem}[Class-generic bound]\label{thm:algorithm}
+With \(A=\prod_B\binom{b_B}{r_B}\) and \(N=|V|+|E|\), \(\Cl\)-\Or{} can be solved in \(O(|E| A (N+T_{\Cl}(N)))\) time, with no computation of a cycle basis. If \(r\geq1\), and \(L\) is the largest length in any simple-cycle basis, then
+\[
+ A\leq \binom{b}{r}\leq\binom{rL}{r}\leq(eL)^r,
+ \qquad b=\sum_B b_B.
+\]
+If \(U\) is a tree, \(A=1\).
+\end{theorem}
+\begin{proof}
+Find bridges by a depth-first search with low links and compute the resulting components and their ranks. Enumerate one \(r_B\)-element subset of \(V(B)\) per component and every root edge. For each pair of choices, apply Lemma~\ref{lem:forcing} and accept if the resulting orientation exists and passes the membership test. Lemma~\ref{lem:budget} ensures that every possible orientation is considered. The placements fit in linear space and require at most \(O(N)\) work between trials using an iterator over combinations in each component and a stack for their product.
+
+Each vertex incident to a nonbridge is on a cycle and is incident to at least two nonbridges. Consequently \(b\) is at most the number of nonbridges. Each nonbridge is in some cycle and therefore in the union of the basis cycles: otherwise every sum of basis vectors has zero coordinate on that edge. The union has at most \(rL\) edges. The product counts only the \(r\)-element subsets of the \(b\) vertices that have the prescribed sizes in each component. The remaining bound is the usual binomial estimate. In particular the bound applies to the basis used by Urata et al., although the algorithm receives only \(U\) and a membership test.
+\end{proof}
+
+When a network has many separated cyclic components, the product uses each component's individual rank and size. For example, a chain of \(r\) triangles with bridge attachments has \(A=3^r\). The bound in Theorem~\ref{thm:algorithm} measures placement trials for bridge components.
+
+\section{Reticulation-only hardness}
+\begin{theorem}\label{thm:hard}
+There exists one isomorphism-invariant, leaf-label-independent class \(\Cl_*\) of rooted binary networks with polynomial-time membership such that \(\Cl_*\)-\Or{} is \(\mathrm{W}[1]\)-complete parameterized by \(r\) and NP-complete. Hardness holds for level-one cacti with no loops or parallel edges, and for each fixed \(q\geq 1\) it holds on inputs that are also \(q\)-cuttable.
+\end{theorem}
+
+\begin{proof}
+We give a reduction from \(k\)-\textsc{Clique}, using its \(\mathrm{W}[1]\)-completeness \cite{downey} and classical NP-completeness \cite{karp}. We may take \(2\leq k\leq m\), where the graph \(G\) has vertex set \(\{1,\dots,m\}\).
+
+Create \(k\) vertex-disjoint cycles. Cycle \(i\) consists of adjacent entry and exit vertices \(e_i,f_i\), and the other path from \(e_i\) to \(f_i\) has \(m\) interior vertices in order, one option per vertex of \(G\). Give every option its own pendant leaf, and join \(f_i\) to \(e_{i+1}\) by a bridge. Join \(f_k\) by a bridge to the base of a cherry, and \(e_1\) by a bridge to the base of a tree that stores the adjacency bits of \(G\). All vertices have degree one or three, with the two attachment bases having degree three after adding the bridges.
+
+Use the order of pairs \(1\leq a<b\leq m\) to write the adjacency bits. The storage tree is a rooted spine with one vertex per bit. Each such vertex has two downward branches: a four-leaf marker and the continuation. Use a balanced marker for zero and a four-leaf caterpillar for one, and terminate the spine with a five-leaf tree whose children are a cherry and a three-leaf caterpillar. The continuation always has at least five leaves. The tree stores \(\binom m2\) bits with \(O(m^2)\) vertices.
+
+The undirected construction is recognizable in polynomial time. Delete the bridges and check that the nontrivial components are cycles of the same size linked directly in a path, with exactly the specified attachments. The end with the nontrivial storage tree differs from the cherry end. Thus the order, entry, exit, and ordered options are determined without leaf labels. The cycle sizes determine \(m\), and subtree counts determine the spine and its bits. Verify the marker shapes and the terminator. The total size is \(O(km+m^2)\).
+
+Define \(\Cl_*\) by the following membership test on rooted binary networks. Suppress the root in the underlying graph and parse the pattern above. Require the root to subdivide the storage attachment bridge, and require exactly one reticulation per cycle and that it be an option. Require that the option indices from all cycles form a \(k\)-clique in the stored graph. This is a fixed polynomial-time test independent of leaf names. Its tests on adjacency include pairwise distinctness since the stored graph has no loops.
+
+If \(G\) has a clique, choose its vertices in any order as the cycle options. Root on the storage attachment bridge. In each cycle orient the two paths from the entry to the selected option towards that option. The exit is an ordinary tree vertex, and the selected option points to its pendant leaf. Direct bridge and pendant tree edges away from the root. Every vertex has the required degrees, the arcs are acyclic, and membership holds. Conversely, an accepted orientation supplies a clique by its options. The rank of the constructed graph is exactly \(k\). To reduce the orientation problem back to \textsc{Clique}, parse the underlying graph, reject via a fixed no instance if parsing fails, and otherwise ask for a clique of order equal to the number of cycles. The same argument proves correctness, with parameter bound \(\max(2,r)\). Ordinary NP membership follows from an orientation certificate or from this reverse reduction.
+
+Each cycle has rank one and every vertex on it meets a bridge. For fixed \(q\), adding isolated vertices to \(G\) preserves the answer for \(k\geq2\) and can ensure \(m+2\geq q\). Each cycle then contains a path of at least \(q\) vertices incident to bridges, as required by van Iersel et al.~\cite{cuttable}, Definition~1.
+\end{proof}
+
+The reduction uses a membership constraint involving options from distinct components. Class-specific orientation algorithms that exploit locality can have different parameter dependence.
+
+\section{Executable checks}
+The companion Python implementation runs the bridge-component algorithm for a supplied predicate and implements the selector construction and recognition. The check suite compares prescribed-indegree orientation with exhaustive edge-direction enumeration and tests the storage decoder, selector assignments, and invariance under vertex relabelling. The Lean development proves the component indegree count, uniqueness, placement completeness from the component hypotheses, finite union and binomial bounds, and the selector equivalence given orientation witnesses. The selector rank calculation uses the vertex and edge formulas of the construction.
+
+\begin{thebibliography}{9}
+\bibitem{urata} T. Urata, M. Yokoyama, H. Miyaji, and M. Hayamizu, Orientability of undirected phylogenetic networks to a desired class: practical algorithms and application to tree-child orientation, \emph{Algorithms for Molecular Biology} 21, 2 (2026). \href{https://doi.org/10.1186/s13015-025-00282-w}{doi:10.1186/s13015-025-00282-w}.
+\bibitem{huber} K. T. Huber, L. van Iersel, R. Janssen, M. Jones, V. Moulton, Y. Murakami, and C. Semple, Orienting undirected phylogenetic networks, \emph{Journal of Computer and System Sciences} 140, 103480 (2024), Theorems 1--2. \href{https://doi.org/10.1016/j.jcss.2023.103480}{doi:10.1016/j.jcss.2023.103480}.
+\bibitem{schestag} J. Schestag and N. Zeh, Orienting Unrooted Binary Networks Faster: Focus on the Generator, \href{https://arxiv.org/abs/2606.31597v2}{arXiv:2606.31597v2}, revised December 2, 2026.
+\bibitem{downey} R. G. Downey and M. R. Fellows, Fixed-parameter tractability and completeness II: On completeness for \(\mathrm{W}[1]\), \emph{Theoretical Computer Science} 141, 109--131 (1995). \href{https://doi.org/10.1016/0304-3975(94)00097-3}{doi:10.1016/0304-3975(94)00097-3}.
+\bibitem{karp} R. M. Karp, Reducibility among combinatorial problems, in \emph{Complexity of Computer Computations}, 85--103 (1972), Main Theorem. \href{https://doi.org/10.1007/978-1-4684-2001-2_9}{doi:10.1007/978-1-4684-2001-2\_9}.
+\bibitem{cuttable} L. van Iersel, M. Jones, S. Linz, and N. Zeh, A Class of Unrooted Phylogenetic Networks Inspired by the Properties of Rooted Tree-Child Networks, \href{https://arxiv.org/abs/2603.07000}{arXiv:2603.07000}, Definition 1.
+\end{thebibliography}
+\end{document}
