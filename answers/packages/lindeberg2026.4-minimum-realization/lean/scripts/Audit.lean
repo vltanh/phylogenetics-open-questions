@@ -1,0 +1,16 @@
+import MinimumRealization.Solution
+
+#print axioms MinimumRealization.dagSupportBound
+#print axioms MinimumRealizationChallenge.dagSupportBound
+#print axioms MinimumRealization.networkSupportBound
+#print axioms MinimumRealizationChallenge.networkSupportBound
+#print axioms MinimumRealization.extractColoring
+#print axioms MinimumRealizationChallenge.extractColoring
+#print axioms MinimumRealization.coloredTree
+#print axioms MinimumRealizationChallenge.coloredTree
+#print axioms MinimumRealization.exactChromaticValue
+#print axioms MinimumRealizationChallenge.exactChromaticValue
+#print axioms MinimumRealization.fixedBudgetTransfer
+#print axioms MinimumRealizationChallenge.fixedBudgetTransfer
+#print axioms MinimumRealization.saturationIff
+#print axioms MinimumRealizationChallenge.saturationIff
