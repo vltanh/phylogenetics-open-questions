@@ -1,0 +1,156 @@
+module
+
+public import Mathlib
+
+@[expose] public section
+
+namespace IndelRounding
+
+/-- The oriented edges of a rooted tree on a finite set of vertices. -/
+structure Tree where
+  order : ℕ
+  root : Fin order
+  edges : Finset (Fin order × Fin order)
+  noLoop : ∀ e ∈ edges, e.1 ≠ e.2
+  noOpposite : ∀ e ∈ edges, (e.2, e.1) ∉ edges
+  connected : ∀ v, Relation.ReflTransGen (fun a b => (a,b) ∈ edges) root v
+  size : edges.card + 1 = order
+
+def Tree.Adj (T : Tree) (a b : Fin T.order) : Prop :=
+  (a,b) ∈ T.edges ∨ (b,a) ∈ T.edges
+
+def Tree.Leaf (T : Tree) (v : Fin T.order) : Prop :=
+  ∀ w, (v,w) ∉ T.edges
+
+def Tree.OnPath (T : Tree) (v a b : Fin T.order) : Prop :=
+  v = a ∨ v = b ∨ ¬Relation.ReflTransGen
+    (fun x y => T.Adj x y ∧ x ≠ v ∧ y ≠ v) a b
+
+abbrev Site (L : ℕ) := Fin (L + 2)
+
+def RealSite {L : ℕ} (i : Site L) : Prop := 0 < i.val ∧ i.val ≤ L
+
+instance {L : ℕ} : DecidablePred (@RealSite L) := fun i =>
+  inferInstanceAs (Decidable (0 < i.val ∧ i.val ≤ L))
+
+def previous {L : ℕ} (i : Site L) : Site L := ⟨i.val - 1, by omega⟩
+
+abbrev Direction := Bool
+
+/-- False is the ordered mismatch 01. True is 10. -/
+def mismatch (d l r : Bool) : Prop := l = d ∧ r = !d
+
+def bit (x : Bool) : ℝ := if x then 1 else 0
+
+structure Instance where
+  tree : Tree
+  width : ℕ
+  observations : Fin tree.order → Site width → Bool
+  slope : (Fin tree.order × Fin tree.order) → Direction → ℝ
+  opening : (Fin tree.order × Fin tree.order) → Direction → ℝ
+  slope_nonneg : ∀ e d, 0 ≤ slope e d
+  opening_nonneg : ∀ e d, 0 ≤ opening e d
+
+def Instance.Forced (P : Instance) (i : Site P.width) (v : Fin P.tree.order) : Prop :=
+  i.val = 0 ∨ i.val = P.width + 1 ∨
+    ∃ a b, P.tree.Leaf a ∧ P.tree.Leaf b ∧
+      P.observations a i = true ∧ P.observations b i = true ∧ P.tree.OnPath v a b
+
+abbrev Extension (P : Instance) := Fin P.tree.order → Site P.width → Bool
+
+def Admissible (P : Instance) (B : Extension P) : Prop :=
+  (∀ v i, P.tree.Leaf v → RealSite i → B v i = P.observations v i) ∧
+    (∀ v i, P.Forced i v → B v i = true)
+
+def AnchorAt (P : Instance) (B : Extension P) (e : Fin P.tree.order × Fin P.tree.order)
+    (i : Site P.width) : Prop := B e.1 i = true ∧ B e.2 i = true
+
+def Starts (P : Instance) (B : Extension P) (e : Fin P.tree.order × Fin P.tree.order)
+    (d : Direction) (i : Site P.width) : Prop :=
+  mismatch d (B e.1 i) (B e.2 i) ∧
+    ∃ a < i, AnchorAt P B e a ∧
+      ∀ j, a < j → j < i →
+        ¬AnchorAt P B e j ∧ ¬mismatch d (B e.1 j) (B e.2 j)
+
+noncomputable def extensionCost (P : Instance) (B : Extension P) : ℝ := by
+  classical
+  exact ∑ e ∈ P.tree.edges, ∑ d : Direction, ∑ i : Site P.width,
+    if RealSite i then
+      (if mismatch d (B e.1 i) (B e.2 i) then P.slope e d else 0) +
+        (if Starts P B e d i then P.opening e d else 0)
+    else 0
+
+structure Fractional (P : Instance) where
+  x : Fin P.tree.order → Site P.width → ℝ
+  anchor : (Fin P.tree.order × Fin P.tree.order) → Site P.width → ℝ
+  u : (Fin P.tree.order × Fin P.tree.order) → Direction → Site P.width → ℝ
+  v : (Fin P.tree.order × Fin P.tree.order) → Direction → Site P.width → ℝ
+  w : (Fin P.tree.order × Fin P.tree.order) → Direction → Site P.width → ℝ
+
+def Conjunction (z s t : ℝ) : Prop := s+t-1 ≤ z ∧ z ≤ s ∧ z ≤ t
+
+def Fractional.Base {P : Instance} (Q : Fractional P) : Prop :=
+  (∀ v i, 0 ≤ Q.x v i ∧ Q.x v i ≤ 1) ∧
+  (∀ v i, P.tree.Leaf v → RealSite i → Q.x v i = bit (P.observations v i)) ∧
+  (∀ v i, P.Forced i v → Q.x v i = 1) ∧
+  (∀ e ∈ P.tree.edges, ∀ i, 0 ≤ Q.anchor e i ∧
+    Conjunction (Q.anchor e i) (Q.x e.1 i) (Q.x e.2 i)) ∧
+  (∀ e ∈ P.tree.edges, ∀ d i,
+    0 ≤ Q.u e d i ∧ 0 ≤ Q.v e d i ∧ Q.v e d i ≤ 1 ∧
+      0 ≤ Q.w e d i ∧ Q.w e d i ≤ 1 ∧
+      (i.val = 0 → Q.v e d i = 0) ∧
+      Conjunction (Q.u e d i)
+        (if d then Q.x e.1 i else 1-Q.x e.1 i)
+        (if d then 1-Q.x e.2 i else Q.x e.2 i))
+
+/-- Table 1 with the inequality signs and indices obtained from its Boolean clauses. -/
+def Fractional.Corrected {P : Instance} (Q : Fractional P) : Prop :=
+  Q.Base ∧ ∀ e ∈ P.tree.edges, ∀ d i, 0 < i.val →
+    let u := Q.u e d i
+    let v := Q.v e d i
+    let prior := Q.v e d (previous i)
+    let w := Q.w e d i
+    let a := Q.anchor e i
+    u ≤ v ∧ prior-a ≤ v ∧ v ≤ u+prior ∧ v ≤ u+1-a ∧
+      w ≤ v ∧ w ≤ 1-prior ∧ v-prior ≤ w
+
+/-- The literal inequalities in the journal's Table 1. -/
+def Fractional.Printed {P : Instance} (Q : Fractional P) : Prop :=
+  Q.Base ∧ ∀ e ∈ P.tree.edges, ∀ d i, 0 < i.val →
+    let u := Q.u e d i
+    let v := Q.v e d i
+    let prior := Q.v e d (previous i)
+    let w := Q.w e d i
+    let a := Q.anchor e i
+    u ≤ v ∧ prior-a ≤ v ∧ v ≤ u+prior ∧ v ≤ u+a ∧
+      w ≤ prior ∧ w ≤ 1-v ∧ v-prior ≤ w
+
+noncomputable def Fractional.objective {P : Instance} (Q : Fractional P) : ℝ := by
+  classical
+  exact ∑ e ∈ P.tree.edges, ∑ d : Direction, ∑ i : Site P.width,
+    if RealSite i then P.slope e d * Q.u e d i + P.opening e d * Q.w e d i else 0
+
+noncomputable def openingBudget {L : ℕ} (W : Site L → ℝ) (a b : ℕ) : ℝ :=
+  ∑ j ∈ (Finset.univ.filter fun j : Site L => a < j.val ∧ j.val ≤ b), W j
+
+noncomputable def mismatchUpperCost (P : Instance) (B : Extension P) : ℝ := by
+  classical
+  exact ∑ e ∈ P.tree.edges, ∑ d : Direction, ∑ i : Site P.width,
+    if RealSite i ∧ mismatch d (B e.1 i) (B e.2 i) then P.slope e d + P.opening e d else 0
+
+noncomputable def fractionalMismatchCharge {P : Instance} (Q : Fractional P) : ℝ := by
+  classical
+  exact ∑ e ∈ P.tree.edges, ∑ d : Direction, ∑ i : Site P.width,
+    if RealSite i then (P.slope e d + P.opening e d) * Q.u e d i else 0
+
+noncomputable def thresholdAssignment {P : Instance} (Q : Fractional P) (t : ℝ) :
+    Extension P := by
+  classical
+  exact fun v i => decide (t ≤ Q.x v i)
+
+noncomputable def thresholdLevels {P : Instance} (Q : Fractional P) : Finset ℝ := by
+  classical
+  exact insert 1 (((Finset.univ : Finset (Fin P.tree.order × Site P.width)).image
+    (fun p => Q.x p.1 p.2)).filter fun t => 0 < t)
+
+end IndelRounding

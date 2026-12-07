@@ -1,0 +1,5 @@
+# Sources
+
+- Chindelevitch, Li, Blais and Blanchette, Definitions 2 to 4 in Section 3, give the anchor-based asymmetric affine objective and admissibility. Section 6 Table 1, journal p. 730, contains the Boolean recurrences and inconsistent inequalities for the memory and opening variables. The objective display assigns the slope to mismatch indicators and the opening penalty to start indicators, whereas the explanatory prose below exchanges them. Section 7 gives the conditional optimum certificate. Section 10, p. 735, poses the fractional approximation question. [Published Indel Parsimony Problem formulation](https://doi.org/10.1142/S0219720006002168)
+- Chvátal bounds weighted greedy set cover using prices for newly covered elements. The cover reduction here constructs fractional certificates from the indel relaxation. [Weighted greedy set cover](https://doi.org/10.1287/moor.4.3.233)
+- Moutet, Rivals and Pardi, Definition 6 and Theorem 1, give an exact algorithm for the deletion-only problem. Section 8 describes how to recover a single optimum in polynomial time. [Deletion-only parsimony](https://doi.org/10.1371/journal.pcbi.1012585)
