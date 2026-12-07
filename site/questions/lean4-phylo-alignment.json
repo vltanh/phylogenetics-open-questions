@@ -6858,7 +6858,60 @@
    "text": "Incorporate structure information into the evolutionary model underlying statistical multiple alignment.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 9 (Discussion), p. 883"
+   "state": "solved",
+   "at": "Section 9 (Discussion), p. 883",
+   "answer": "Herman et al. jointly infer protein multiple alignments and phylogenies from amino-acid sequences and three-dimensional backbone coordinates. StructAlign implements their evolutionary likelihood, with comparisons on simulated and empirical multiple-sequence data.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The evolutionary likelihood uses tertiary protein structure when estimating unknown multiple alignments on trees. The model treats amino-acid substitution and structural drift as conditionally separate given the alignment and tree. The reported alignment comparisons use known homologies in the simulations and HOMSTRAD references for the tested empirical groups.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "An Efficient Algorithm for Statistical Multiple Alignment on Arbitrary Phylogenetic Trees",
+       "url": "https://doi.org/10.1089/106652703322756122",
+       "authors": "Lunter et al.",
+       "year": "2003",
+       "shows": "Proposes incorporating structural information into statistical multiple alignment."
+      },
+      {
+       "title": "Simultaneous Bayesian Estimation of Alignment and Phylogeny under a Joint Model of Protein Sequence and Structure",
+       "url": "https://doi.org/10.1093/molbev/msu184",
+       "authors": "Herman et al.",
+       "year": "2014",
+       "shows": "Defines the substitution, indel and structural likelihoods on a shared alignment and tree. Integrates ancestral coordinates and samples the joint posterior in simulated and empirical multiple-protein studies."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/lunter2003.2-structalign",
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Analytic integration yields the Gaussian covariance restricted to the observed leaves of each column. Composing OU transition means gives a negative branch-weighted exponent. The positive exponent printed in Eq. (10) can make a two-leaf covariance indefinite and disagrees with the negative exponent in calcFullCovar. The v3.4 StructAlign replay on ungapped example globins and their bundled coordinates emitted aligned samples preserving input residues, finite sequence and joint likelihoods, and structural parameter and tree output.",
+        "evidence": ["https://pmc.ncbi.nlm.nih.gov/articles/PMC4137710/", "https://github.com/statalign/statalign/blob/fe1b618e6607ef51c1c7e1d25aed10d53a474641/src/statalign/model/ext/plugins/StructAlign.java#L1006-L1024", "https://github.com/statalign/statalign/releases/tag/v3.4", "https://github.com/vltanh/phylogenetics-open-questions/blob/d2be76173befd1788525fe9146f50a8afc717001/answers/literature--lunter2003.2--structalign.json"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Lunter et al. Discussion p. 883 calls for incorporating structural information in the evolutionary multiple-alignment model. Herman et al. Eq. (2) integrates the structural likelihood with the sequence and indel terms on the same unknown tree and alignment. Figure 2 compares simulations and empirical reference alignments, and Figures 6 and 7 demonstrate the larger globin applications. The result addresses tertiary coordinate information.",
+        "evidence": ["https://people.eecs.berkeley.edu/~yss/Pub/JCB-10-869.pdf#page=15", "https://pmc.ncbi.nlm.nih.gov/articles/PMC4137710/", "https://github.com/vltanh/phylogenetics-open-questions/pull/1267"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "lunter2003.3",
@@ -6921,7 +6974,60 @@
    "text": "Develop practical statistical alignment on trees under an evolutionary model with ‘long’ insertions and deletions, the authors' full-likelihood pairwise method for such a model not being directly extendable to trees; they expect MCMC with data augmentation to be the key.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 5 (Discussion), p. 241"
+   "state": "solved",
+   "at": "Section 5 (Discussion), p. 241",
+   "answer": "Shim and Larget’s BayesCAT implements data-augmented MCMC for statistical alignment and phylogeny under a reversible continuous-time process with potentially overlapping, arbitrary-length indels. Their model uses finite-word endpoints and the implementation is demonstrated on a small data set.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "BayesCAT provides practical data-augmented statistical alignment on trees with overlapping long indels. Its model uses finite-word endpoint rates and its MCMC targets the exact augmented history distribution. The published 5S rRNA experiment evaluates the implementation with a geometric deletion-length law.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Bayesian Phylogenetic Inference under a Statistical Insertion-Deletion Model",
+       "url": "https://doi.org/10.1007/978-3-540-39763-2_18",
+       "authors": "Lunter et al.",
+       "year": "2003",
+       "shows": "Proposes practical data-augmented MCMC for long-indel statistical alignment on trees."
+      },
+      {
+       "title": "BayesCAT: Bayesian co-estimation of alignment and tree",
+       "url": "https://doi.org/10.1111/biom.12640",
+       "authors": "Heejung Shim and Bret Larget",
+       "year": "2018",
+       "shows": "Gives the reversible finite-word process, exact augmented history density, tree and history MCMC, and the 5S rRNA analysis."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/lunter2003-bayesian.3-bayescat",
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "The per-position rates in BayesCAT imply the normalized geometric length law and the same positive geometric insertion-rate tilt as the rate relation accompanying Miklós et al. Eqs. (7) and (8). Under that stated equilibrium, the negative exponent printed in Eq. (12) fails detailed balance. BayesCAT Eq. (1) uses rates and waiting-time survival factors over timed histories. Figure 1 shows deletion of an inserted residue and its ancestral neighbors. A short run of the author binary using the published 5S rRNA inputs and priors produced trees, residue-covering alignments, finite history scores, and multi-residue events of both types.",
+        "evidence": ["https://doi.org/10.1111/biom.12640", "https://academic.oup.com/mbe/article/21/3/529/1079559", "https://github.com/heejungshim/BayesCAT/tree/28ba7c9b427e5e70a00ba72ed9c9fab0f717da55", "https://github.com/vltanh/phylogenetics-open-questions/blob/f60a08cc84a16a21a224fa5fd2efef76ae75bf23/answers/literature--lunter2003-bayesian.3--bayescat.json"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Lunter et al. Section 5 p. 241 proposes practical tree alignment with long indels and augmented MCMC. The motivating pairwise algorithm pools events through infinite flanks. BayesCAT supplies the proposed sampler on trees with a finite-word convention and demonstrates it on the published 5S rRNA inputs.",
+        "evidence": ["https://doi.org/10.1007/978-3-540-39763-2_18", "https://doi.org/10.1111/biom.12640", "https://doi.org/10.1093/molbev/msh043", "https://github.com/vltanh/phylogenetics-open-questions/pull/1259"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-alignment/hein2003": [
