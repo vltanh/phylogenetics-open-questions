@@ -1,0 +1,13 @@
+import TreeCapacity.Solution
+
+#print axioms TreeCapacity.resourcePackingBound
+#print axioms TreeCapacity.overloadedConcentratedResource
+#print axioms TreeCapacity.overlapConditioning
+#print axioms TreeCapacity.packedCandidateWithinBudget
+#print axioms TreeCapacity.stagePreservation
+#print axioms TreeCapacity.exactBudgetRestriction
+#print axioms TreeCapacity.weightedProjectionMultiplicity
+#print axioms TreeCapacity.linearEmissionShift
+#print axioms TreeCapacity.starAnyPairPacking
+#print axioms TreeCapacity.starUniformTriples
+#print axioms TreeCapacity.binaryStarHasNoFixedPairWeights
