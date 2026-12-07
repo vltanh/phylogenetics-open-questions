@@ -4270,7 +4270,73 @@
    "text": "Execute an appropriate fraction of the likelihood computations at the master processes to further improve parallel efficiency.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 5 (Conclusion and Future Work), p. 10 of the PDF"
+   "state": "solved",
+   "at": "Section 5 (Conclusion and Future Work), p. 10 of the PDF",
+   "answer": "RAxML-Light 1.0.5 gives the MPI coordinator a share of the alignment and combines its local likelihood contributions with those from the other ranks. ExaML distributes the search itself across ranks.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "A master-coordinated MPI implementation performs rank-zero work according to its pattern or partition assignment. The reported scalability measures the complete implementation.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Large-scale maximum likelihood-based phylogenetic analysis on the IBM BlueGene/L",
+       "url": "https://doi.org/10.1145/1362622.1362628",
+       "authors": "Ott et al.",
+       "year": "2007",
+       "shows": "Describes the search coordinator and the workers' assigned pattern slices. The conclusion proposes including the coordinator in the likelihood computation."
+      },
+      {
+       "title": "RAxML-Light: a tool for computing terabyte phylogenies",
+       "url": "https://doi.org/10.1093/bioinformatics/bts309",
+       "authors": "Alexandros Stamatakis, Andre J. Aberer, Christian Goll, Stephen A. Smith, Simon A. Berger, Fernando Izquierdo-Carrasco",
+       "year": "2012",
+       "shows": "Describes the production MPI implementation, load balancing and measured end-to-end scalability."
+      },
+      {
+       "title": "RAxML-Light 1.0.5 fine-grained MPI source",
+       "url": "https://github.com/stamatak/RAxML-Light-1.0.5/blob/e5dd31477c79cac6edc6ca8000dc8a37afe988c2/fineGrainMpi.c",
+       "authors": "Alexandros Stamatakis and RAxML-Light contributors",
+       "year": "2012",
+       "shows": "Assigns compressed patterns cyclically over all ranks or assigns whole partitions to selected ranks. Rank zero runs local pruning, likelihood and branch derivative kernels and supplies its local values to the reductions."
+      },
+      {
+       "title": "Novel Parallelization Schemes for Large-Scale Likelihood-based Phylogenetic Inference",
+       "url": "https://doi.org/10.1109/IPDPS.2013.70",
+       "authors": "Alexandros Stamatakis, Andre J. Aberer",
+       "year": "2013",
+       "shows": "Describes ExaML's decentralized search, with a copy of the search algorithm on each rank and collective likelihood and derivative reductions."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The cyclic allocation assigns rank zero the multiples of the rank count among the zero-based compressed pattern indices. Whole-partition allocation gives it the partitions owned by rank zero. The master runs the local pruning, likelihood and first and second branch derivative kernels, and supplies its local likelihood and derivative values to MPI_Reduce. This is a source review.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/a199f7c3f60d6ccbccdafe3f7b8b034232c58e36/answers/literature--ott2007.3-master-site-work.json", "https://github.com/stamatak/RAxML-Light-1.0.5/blob/e5dd31477c79cac6edc6ca8000dc8a37afe988c2/fineGrainMpi.c#L1151-L1174", "https://github.com/stamatak/RAxML-Light-1.0.5/blob/e5dd31477c79cac6edc6ca8000dc8a37afe988c2/fineGrainMpi.c#L1233-L1301", "https://github.com/stamatak/RAxML-Light-1.0.5/blob/e5dd31477c79cac6edc6ca8000dc8a37afe988c2/fineGrainMpi.c#L1470-L1503", "https://github.com/stamatak/RAxML-Light-1.0.5/blob/e5dd31477c79cac6edc6ca8000dc8a37afe988c2/fineGrainMpi.c#L1527-L1549"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Ott et al. section 5 proposes evaluating a share of the likelihood at the master. The RAxML-Light 1.0.5 source implements that division within master-coordinated MPI. Its paper reports whole-program scaling. ExaML section III.B documents an independent search copy on each rank.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/a199f7c3f60d6ccbccdafe3f7b8b034232c58e36/answers/literature--ott2007.3-master-site-work.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/a199f7c3f60d6ccbccdafe3f7b8b034232c58e36/relationships/ott2007.3--literature--ott2007.3-master-site-work.json", "https://cme.h-its.org/exelixis/pubs/SC2007.pdf", "https://pmc.ncbi.nlm.nih.gov/articles/PMC3400957/pdf/", "https://github.com/stamatak/RAxML-Light-1.0.5/blob/e5dd31477c79cac6edc6ca8000dc8a37afe988c2/fineGrainMpi.c#L1233-L1301", "https://github.com/stamatak/RAxML-Light-1.0.5/blob/e5dd31477c79cac6edc6ca8000dc8a37afe988c2/fineGrainMpi.c#L1470-L1503", "https://cme.h-its.org/exelixis/pubs/Exelixis-RRDR-2012-11.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "ott2007.4",
@@ -4291,7 +4357,73 @@
    "text": "Devise a method that, given a dataset, automatically determines the optimal number of workers for fine-grained parallelism.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 5 (Conclusion and Future Work), p. 10 of the PDF"
+   "state": "partial",
+   "at": "Section 5 (Conclusion and Future Work), p. 10 of the PDF",
+   "answer": "RAxML-NG gives a dataset-specific recommendation that ParGenes uses for scheduling. IQ-TREE 2 selects a thread count using a timed likelihood pilot. These heuristics leave open the optimal count for a complete run.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "The methods recommend or select fine-grained worker counts automatically. Selection of an optimal count for a specified complete likelihood run and platform remains open.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Large-scale maximum likelihood-based phylogenetic analysis on the IBM BlueGene/L",
+       "url": "https://doi.org/10.1145/1362622.1362628",
+       "authors": "Ott et al.",
+       "year": "2007",
+       "shows": "Measures scalability across alignments and platforms. The conclusion asks for automatic determination of an optimal fine-grained worker count."
+      },
+      {
+       "title": "RAxML-NG: A Fast, Scalable and User-Friendly Tool for Maximum Likelihood Phylogenetic Inference",
+       "url": "https://doi.org/10.1093/bioinformatics/btz305",
+       "authors": "Kozlov et al.",
+       "year": "2019",
+       "shows": "Documents fine-grained MPI and hybrid MPI/Pthreads likelihood computation and thread-count recommendation."
+      },
+      {
+       "title": "ParGenes: a tool for massively parallel model selection and phylogenetic tree inference on thousands of genes",
+       "url": "https://doi.org/10.1093/bioinformatics/bty839",
+       "authors": "Morel, Kozlov, Stamatakis",
+       "year": "2019",
+       "shows": "Obtains a per-alignment RAxML-NG parse recommendation, rounds core counts down to powers of two and gives extra cores to alignments with the highest taxon counts."
+      },
+      {
+       "title": "IQ-TREE 2: New Models and Efficient Methods for Phylogenetic Inference in the Genomic Era",
+       "url": "https://doi.org/10.1093/molbev/msaa015",
+       "authors": "Bui Quang Minh, Heiko A. Schmidt, Olga Chernomor, Dominik Schrempf, Michael D. Woodhams, Arndt von Haeseler, Robert Lanfear",
+       "year": "2020",
+       "shows": "Documents automatic thread selection. The pinned source times branch-length optimization at successive thread counts and applies runtime and efficiency thresholds."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The pinned IQ-TREE code uses single-thread time divided by measured time and thread count for efficiency and updates the incumbent only at a runtime reduction of at least 5%. Early exit and the improvement threshold make the pilot a heuristic. The checksum-matched RAxML-NG 2.0.1 Linux archive printed a per-alignment recommendation in a synthetic GTR+G parse. With 79,952 conditional likelihood elements, the archive printed eight for the balanced recommendation and the tag's static estimator gives five. The check establishes the archive's recommendation behavior and the source review establishes the tagged code's formula.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/a199f7c3f60d6ccbccdafe3f7b8b034232c58e36/answers/literature--ott2007.6-fine-grain-autotuning.json", "https://github.com/iqtree/iqtree2/blob/a00094e03d1ae984e1497e16738f91514df8c366/tree/iqtree.cpp#L4545-L4636", "https://github.com/amkozlov/raxml-ng/releases/tag/2.0.1", "https://github.com/amkozlov/raxml-ng/blob/a7d61b56d2e0e6e263e4686bcbd0017659b37711/src/autotune/ResourceEstimator.cpp#L44-L78", "https://github.com/amkozlov/raxml-ng/blob/a7d61b56d2e0e6e263e4686bcbd0017659b37711/src/main.cpp#L3405-L3423", "https://pmc.ncbi.nlm.nih.gov/articles/PMC6513153/"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Ott et al. section 5 asks for the optimal fine-grained worker count. RAxML-NG gives a workload-dependent recommendation, ParGenes adjusts it for its scheduling policy and IQ-TREE 2 selects through a bounded timing pilot. Their operational selection rules leave the complete-run optimum open.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/a199f7c3f60d6ccbccdafe3f7b8b034232c58e36/answers/literature--ott2007.6-fine-grain-autotuning.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/a199f7c3f60d6ccbccdafe3f7b8b034232c58e36/relationships/ott2007.6--literature--ott2007.6-fine-grain-autotuning.json", "https://cme.h-its.org/exelixis/pubs/SC2007.pdf", "https://doi.org/10.1093/bioinformatics/btz305", "https://pmc.ncbi.nlm.nih.gov/articles/PMC6513153/", "https://doi.org/10.1093/molbev/msaa015", "https://github.com/iqtree/iqtree2/blob/a00094e03d1ae984e1497e16738f91514df8c366/tree/iqtree.cpp#L4545-L4636"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "ott2007.7",
@@ -18277,7 +18409,59 @@
    "text": "Make tree topology search feasible under the general covarion model: PROCOV can only compare a few given topologies because of the computation required by the large number of amino acid states and switching rates.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Results, 'Estimating a Tree Topology', p. 302"
+   "state": "solved",
+   "at": "Results, 'Estimating a Tree Topology', p. 302",
+   "answer": "PROCOV 2.0 implements and benchmarks an SPR topology search under the original general protein covarion model.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "A likelihood-guided SPR search over protein tree topologies under the general covarion model, with optional bootstrap-based branch restrictions. The search uses local rearrangements from a supplied starting tree.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Testing for Covarion-like Evolution in Protein Sequences",
+       "url": "https://doi.org/10.1093/molbev/msl155",
+       "authors": "Wang et al.",
+       "year": "2007",
+       "shows": "Defines the general protein covarion model and describes comparison of supplied candidate topologies."
+      },
+      {
+       "title": "PROCOV: maximum likelihood estimation of protein phylogeny under covarion models and site-specific covarion pattern analysis",
+       "url": "https://doi.org/10.1186/1471-2148-9-225",
+       "authors": "Huai-Chun Wang, Edward Susko, Andrew J. Roger",
+       "year": "2009",
+       "shows": "Matches the general model specification, describes SPR candidate evaluation and selective refitting, and reports topology recovery and computation time in the simulated example."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The release's SPR implementation evaluates candidates with inherited model parameters, refits an improving candidate, and accepts it when its refitted likelihood exceeds the incumbent. The paper's Table 1 reports the simulation result and BLAS timing. A build of the author archive with compatibility declarations and the internal matrix routines ran the bundled COX2 sample in general-model SPR mode and produced an output tree with a finite likelihood. The archive binary requires a historical BLAS soname, and the source build emits a buffer-size warning on an improving-candidate path.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/a199f7c3f60d6ccbccdafe3f7b8b034232c58e36/answers/literature--wang2007.1-procov-spr.json", "https://pmc.ncbi.nlm.nih.gov/articles/PMC2758850/", "https://www.mathstat.dal.ca/~hcwang/Procov/", "https://www.mathstat.dal.ca/~hcwang/Procov/v2.0src/procov_2.0.tar.gz"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The original general model permits both on/off switching and switching among positive rates. The PROCOV 2.0 paper links that model directly to the SPR search, and the author archive supplies general.opt and the -S search mode from a rooted protein tree.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/a199f7c3f60d6ccbccdafe3f7b8b034232c58e36/answers/literature--wang2007.1-procov-spr.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/a199f7c3f60d6ccbccdafe3f7b8b034232c58e36/relationships/wang2007.1--literature--wang2007.1-procov-spr.json", "https://doi.org/10.1093/molbev/msl155", "https://pmc.ncbi.nlm.nih.gov/articles/PMC2758850/", "https://www.mathstat.dal.ca/~hcwang/Procov/", "https://www.mathstat.dal.ca/~hcwang/Procov/v2.0src/procov_2.0.tar.gz"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "wang2007.2",
