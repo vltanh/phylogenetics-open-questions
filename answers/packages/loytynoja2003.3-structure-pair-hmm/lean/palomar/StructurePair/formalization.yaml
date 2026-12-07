@@ -1,0 +1,94 @@
+version: v0.4
+project:
+  name: A structure-state extension of phylogenetic pair alignment
+  description: A class-dependent pair-alignment model with factored forward, backward
+    and max-product transitions.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 62M05
+  - 92D15
+sources:
+- title: A structure-state extension of phylogenetic pair alignment
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  relationship: other
+  location: ../../../docs/paper.pdf
+- title: A hidden Markov model for progressive multiple alignment
+  authors:
+  - Ari Löytynoja
+  - Michel C. Milinkovitch
+  id: doi:10.1093/bioinformatics/btg193
+  type: article
+  relationship: background
+  location: Methods pp. 1506–1507 and Discussion p. 1513
+  author_endorsement: not-contacted
+- title: 'MUMMALS: multiple sequence alignment improved by using hidden Markov models
+    with local structural information'
+  authors:
+  - Jimin Pei
+  - Nick V. Grishin
+  id: doi:10.1093/nar/gkl514
+  type: article
+  relationship: background
+  location: Fig. 1d, pp. 4365–4366, Table 2
+  author_endorsement: not-contacted
+status:
+  scope: Lean verifies match-law normalization and a stationary marginal, forward
+    and backward structural contractions, the max-product identity, and the equality
+    of the forward grid with the explicit finite path sum. The manuscript gives stage
+    inference algorithms and arithmetic bounds.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+review:
+  status: self-assessed
+  notes: Primary-source scope, exact path checks and independent kernel replay.
+fidelity:
+  divergences: Lean uses finite classes and precomputed nonnegative cell weights.
+    The manuscript treats the construction of those weights from supplied branch substitution
+    matrices, backward and Viterbi recursion and traceback, and the complexity bounds.
+alignment:
+  namespace: StructurePair
+  statements:
+  - source: Product hidden state, normalization of the match law
+    lean: StructurePair.match_total
+    module: StructurePair.Solution
+    status: formalized
+  - source: Product hidden state, stationarity and a child marginal
+    lean: StructurePair.match_marginal
+    module: StructurePair.Solution
+    status: formalized
+  - source: Inference theorem, forward contraction
+    lean: StructurePair.forward_reset
+    module: StructurePair.Solution
+    status: formalized
+  - source: Inference theorem, backward contraction
+    lean: StructurePair.backward_reset
+    module: StructurePair.Solution
+    status: formalized
+  - source: Inference theorem, max-product contraction
+    lean: StructurePair.viterbi_reset
+    module: StructurePair.Solution
+    status: formalized
+  - source: Inference theorem, dense and factored forward recurrences
+    lean: StructurePair.grid_equivalent
+    module: StructurePair.Solution
+    status: formalized
+  - source: Inference theorem, finite path-sum exactness
+    lean: StructurePair.path_sum_exact
+    module: StructurePair.Solution
+    status: formalized
