@@ -28255,7 +28255,121 @@
    "text": "Reduce MXSCARNA's time complexity from $O(N^3L^3)$ to $O(N^3L^2)$ by restricting the maximum base-pair distance to a constant $W$ in the base-pairing probability computation and the effective width of the probability consistency transformation.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Results and Discussion, 'Time and memory', pp. 13–14"
+   "state": "claimed",
+   "at": "Results and Discussion, 'Time and memory', pp. 13–14",
+   "answer": "Bounded-span folding and fixed positive posterior cutoffs give quadratic sequence-length dependence. Sparse base-pair projection preserves the dense average on gapped profiles.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "This gives the requested quadratic dependence on input sequence length for the fixed-span folding ensemble and a fixed positive cutoff on effective consistency width. The implementation uses the support-masked two-pass MXSCARNA transform and an exact profile projection. The arithmetic bound assumes fixed profile stem-search width, fragment length and a bounded number of refinement passes. The reference code verifies the changed kernels. Accuracy at particular width settings is empirical.",
+     "publication": "draft",
+     "check": "checked",
+     "works": [
+      {
+       "title": "A fast structural multiple alignment method for long RNA sequences",
+       "url": "https://doi.org/10.1186/1471-2105-9-33",
+       "authors": "Tabei et al.",
+       "year": "2008",
+       "shows": "Defines probability consistency and asks for bounded folding and consistency time."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/tabei2008.1-bounded-consistency",
+     "lean": [
+      {
+       "name": "BoundedConsistency",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/tabei2008.1-bounded-consistency/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-07",
+          "note": "Lean covers the width, substochastic preservation, exact masked join and the profile projection. The source posterior argument, native implementation and whole-pipeline bounds have manuscript and executable scope.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/3cda8823727124e6aa64ecf313586e24de3c13e1/answers/packages/tabei2008.1-bounded-consistency/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/3cda8823727124e6aa64ecf313586e24de3c13e1/answers/packages/tabei2008.1-bounded-consistency/lean/BoundedConsistency/Main.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "failed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-07",
+          "note": "The frozen Solution elaborates with admitted proofs in its width, product, join and projection declarations.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/c054e67a69b5e4f7935a806bbcf92ec40ebb0d1d/answers/packages/tabei2008.1-bounded-consistency/lean/palomar/BoundedConsistency/Solution.lean"],
+          "independent": true,
+          "earlier": true
+         },
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-07",
+          "note": "The extracted archive regenerated exactly and passed the pinned Lean build, transitive standard-axiom audit and Comparator on Lean, NanoDa and verified Con-Ron.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/3cda8823727124e6aa64ecf313586e24de3c13e1/answers/packages/tabei2008.1-bounded-consistency/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/3cda8823727124e6aa64ecf313586e24de3c13e1/answers/packages/tabei2008.1-bounded-consistency/lean/palomar/BoundedConsistency/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/3cda8823727124e6aa64ecf313586e24de3c13e1/answers/packages/tabei2008.1-bounded-consistency/SHA256SUMS"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-07",
+          "note": "Verified the exact nonnegative row and column sums, product and convex mass, prior-support nesting, sparse join evaluation and equality under the inverse projection maps.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/3cda8823727124e6aa64ecf313586e24de3c13e1/answers/packages/tabei2008.1-bounded-consistency/lean/BoundedConsistency/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/3cda8823727124e6aa64ecf313586e24de3c13e1/answers/packages/tabei2008.1-bounded-consistency/lean/BoundedConsistency/Main.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Checked the posterior mass argument, uniform row and column support, dense overhead, gapped-profile projection, and progressive time and working-space bounds. The exact dense-reference comparisons passed, as did the pinned native smoke fixture.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/3cda8823727124e6aa64ecf313586e24de3c13e1/answers/packages/tabei2008.1-bounded-consistency/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/3cda8823727124e6aa64ecf313586e24de3c13e1/answers/packages/tabei2008.1-bounded-consistency/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/3cda8823727124e6aa64ecf313586e24de3c13e1/answers/packages/tabei2008.1-bounded-consistency/code/bounded.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "The pinned MXSCARNA source implements the direct-self contributions, third-sequence products, normalization, mask and cutoff of the reviewed operator. The manuscript distinguishes the profile search span and the Rfold folding span and addresses the stated quadratic dependence on sequence length.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/3cda8823727124e6aa64ecf313586e24de3c13e1/answers/packages/tabei2008.1-bounded-consistency/SOURCE_AUDIT.md", "https://doi.org/10.1186/1471-2105-9-33", "https://doi.org/10.1093/bioinformatics/btm591", "https://mafft.cbrc.jp/alignment/software/source.html"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "tabei2008.2",

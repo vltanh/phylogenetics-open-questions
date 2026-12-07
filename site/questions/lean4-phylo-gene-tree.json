@@ -11758,7 +11758,132 @@
    "text": "Use FNJ and its optimal-reconstruction-radius proof as a basis for reconstruction algorithms that are both practically useful and fast-converging.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 1 (Introduction), p. 1994"
+   "state": "claimed",
+   "at": "Section 1 (Introduction), p. 1994",
+   "answer": "A draft on GitHub combines FNJ with constrained incremental reconstruction. It allows unrestricted short-distance cliques in quadratic time and proves absolute fast convergence under bounded-edge JC4 on all unrooted binary tree shapes.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Gives a prototype with quadratic topology assembly after distance estimation and a uniform polynomial JC4 sequence-length bound on positive bounded-edge binary trees. Uses arbitrary-sized short-distance cliques within constrained INC. Executable comparisons use synthetic inputs.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Fast Neighbor Joining",
+       "url": "https://doi.org/10.1016/j.tcs.2008.12.040",
+       "authors": "Elias, Lagergren",
+       "year": "2009",
+       "shows": "Poses the construction question, gives quadratic FNJ and proves the half-shortest-edge radius."
+      },
+      {
+       "title": "Constrained incremental tree building: new absolute fast converging phylogeny estimation methods with improved scalability and accuracy",
+       "url": "https://doi.org/10.1186/s13015-019-0136-9",
+       "authors": "Qiuyi Zhang, Satish Rao and Tandy Warnow",
+       "year": "2019",
+       "shows": "Proves correctness of short-quartet votes and develops leaf-disjoint constraints, with a square-root clique-size cap for quadratic INC–NJ."
+      },
+      {
+       "title": "Combining polynomial running time and fast convergence for the disk-covering method",
+       "url": "https://doi.org/10.1016/S0022-0000(02)00005-3",
+       "authors": "Jens Lagergren",
+       "year": "2002",
+       "shows": "Establishes polynomial reconstruction time and fast convergence for an improved disk-covering framework, including the NJ base solver."
+      },
+      {
+       "title": "Sparse Neighbor Joining: rapid phylogenetic inference using a sparse distance matrix",
+       "url": "https://doi.org/10.1093/bioinformatics/btae701",
+       "authors": "Semih Kurt, Alexandre Bouchard-Côté and Jens Lagergren",
+       "year": "2024",
+       "shows": "Proves global-radius correctness and fixed-tree consistency for a different NJ-based insertion algorithm and tests it against FastPhylo FNJ."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/elias2009.2-inc-fnj",
+     "lean": [
+      {
+       "name": "IncFnj",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/elias2009.2-inc-fnj/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Lean checks the clique cost and local fit, threshold-path transfer, strict JC4 correction, Hoeffding, the unordered pair union bound, and deterministic assembly given explicit FNJ and constrained-INC subroutine properties. The mismatch mean is an explicit JC4 premise. The manuscript derives the binary nearest-leaf bound, minimum-spanning-tree threshold, projection implementation and runtime.",
+          "evidence": ["answers/packages/elias2009.2-inc-fnj/docs/FORMALIZATION.md", "answers/packages/elias2009.2-inc-fnj/lean/IncFnj/Defs.lean", "answers/packages/elias2009.2-inc-fnj/lean/IncFnj/Probability.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The extracted archive passed exact graph and synthetic checks, pinned native C comparison, pinned Lake build, standard-axiom audit, and Comparator under Lean, NanoDa and verified Con-Ron. The Solution uses propext, Classical.choice and Quot.sound.",
+          "evidence": ["answers/packages/elias2009.2-inc-fnj/lean/lean-toolchain", "answers/packages/elias2009.2-inc-fnj/lean/scripts/Audit.lean", "answers/packages/elias2009.2-inc-fnj/lean/palomar/IncFnj/comparator.json", "answers/packages/elias2009.2-inc-fnj/submission/SHA256SUMS"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Cardinality of the disjoint union gives the linear sum of clique sizes. Relation closure transports each projected edge and each estimated short path. The correlation margin bounds the smaller correlation below by a positive multiple of the larger and bounds the log difference. Hoeffding uses the centered mismatch indicator and its negative. The finite pair count and explicit exponential budget bound the union of failures.",
+          "evidence": ["answers/packages/elias2009.2-inc-fnj/docs/paper.pdf", "answers/packages/elias2009.2-inc-fnj/lean/IncFnj/Main.lean", "answers/packages/elias2009.2-inc-fnj/lean/IncFnj/Probability.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The restriction of a positively weighted binary tree maintains the lower bound on inducing path lengths. Disjoint clique costs sum quadratically. The two spanning sides delimit the admissible graft segment and its interior off-path branches. Short valid quartets identify the true graft edge from the Prim witnesses. A nearby-leaf projection connects the true threshold graph. The JC4 ratio proof uses the smaller of the true and estimated distances, and Hoeffding combines across unordered pairs without assuming independence between pairs. Exact rational checks compare independent branch votes and distorted-distance trees.",
+        "evidence": ["https://doi.org/10.1016/j.tcs.2008.12.040", "https://doi.org/10.1186/s13015-019-0136-9", "answers/packages/elias2009.2-inc-fnj/docs/paper.pdf", "answers/packages/elias2009.2-inc-fnj/checks/independent.py", "https://github.com/steven-le-thien/constraint_inc/tree/b814168ea5733ed8b9d487a62d757ef53bbde908"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Elias and Lagergren propose applying FNJ and its optimal radius to a practically useful fast-converging method. Zhang, Rao and Warnow already give quadratic constrained INC with a clique-size cap for local NJ. The manuscript composes the established parts with unrestricted short-distance FNJ cliques, a direct linear projection test and a bounded-edge JC4 sample estimate. Synthetic and native comparisons concern the prototype under controlled inputs.",
+        "evidence": ["https://doi.org/10.1016/j.tcs.2008.12.040", "https://doi.org/10.1186/s13015-019-0136-9", "https://doi.org/10.1016/S0022-0000(02)00005-3", "https://github.com/vltanh/phylogenetics-open-questions/pull/1748/commits/583639401b5901a50f12e930f10dea30df9af74f", "answers/packages/elias2009.2-inc-fnj/docs/SOURCE_AUDIT.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "elias2009.3",
@@ -12107,7 +12232,128 @@
    "text": "Since the additivity and consistency conditions hold for most quartets even when they fail for some, an averaging argument like the one in the edge-radius proof may give 'on average' conditions that explain even more of the cases where neighbor-joining succeeds.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 6 (Simulation Results and Conclusion), p. 23"
+   "state": "claimed",
+   "at": "Section 6 (Simulation Results and Conclusion), p. 23",
+   "answer": "A draft gives sharp deterministic error-magnitude bounds for complete neighbor-joining recovery, including a family with quadratically many inconsistent quartets.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Gives deterministic sufficient row-budget and single-outlier conditions for complete neighbor-joining recovery when individual quartet tests can fail. The bounds use error magnitudes and structural restrictions on the errors.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Why Neighbor-Joining Works",
+       "url": "https://doi.org/10.1007/s00453-007-9116-4",
+       "authors": "Mihaescu, Levy, Pachter",
+       "year": "2009",
+       "shows": "Asks for sufficient averaging conditions beyond pointwise quartet consistency and additivity. Theorem 25 proves a specified split under edge-specific input-error conditions."
+      },
+      {
+       "title": "Fast Neighbor Joining",
+       "url": "https://doi.org/10.1016/j.tcs.2008.12.040",
+       "authors": "Elias, Lagergren",
+       "year": "2009",
+       "shows": "Gives the visibility and additive score geometry used for the shared and disjoint cherry comparisons."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/mihaescu2009.2-nj-averages",
+     "lean": [
+      {
+       "name": "NJAverages",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/mihaescu2009.2-nj-averages/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-07",
+          "note": "The Lean statements verify the shift and pair-score identities, finite absolute averaging and half-weight bounds, the exact single-entry reduction formula, and two nonnegative perturbation inequalities. The witnessed positive step assumes at least five active groups, symmetric zero-diagonal true and error matrices, nonnegative errors, the strict row threshold, a cherry cap and a shared or disjoint true-margin witness for each noncherry. The tree construction, reduction histories, terminal quartet comparison, signed and single-outlier full recovery, sharpness and the LP are manuscript results.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/aebdfe64947236ec4e4d08e03e7f7294cb0ddbc0/answers/packages/mihaescu2009.2-nj-averages/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/aebdfe64947236ec4e4d08e03e7f7294cb0ddbc0/answers/packages/mihaescu2009.2-nj-averages/lean/NJAverages/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/aebdfe64947236ec4e4d08e03e7f7294cb0ddbc0/answers/packages/mihaescu2009.2-nj-averages/lean/NJAverages/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/aebdfe64947236ec4e4d08e03e7f7294cb0ddbc0/answers/packages/mihaescu2009.2-nj-averages/lean/palomar/NJAverages/formalization.yaml"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "failed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-07",
+          "note": "The pinned Lake build fails on spectator variables outside unparenthesized sums in both margin definitions. The frozen Solution consists of admitted theorem bodies.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/5b56258fa199b18c808770c9f7228b9bf8e83e5a/answers/packages/mihaescu2009.2-nj-averages/lean/NJAverages/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/5b56258fa199b18c808770c9f7228b9bf8e83e5a/answers/packages/mihaescu2009.2-nj-averages/lean/palomar/NJAverages/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/5b56258fa199b18c808770c9f7228b9bf8e83e5a/formalizations/lean--mihaescu2009.2-nj-averages--lean.json"],
+          "independent": true,
+          "earlier": true
+         },
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-07",
+          "note": "The extracted archive matches the source payload and rebuilds to the same checksum. Both exact executable checks and the Palomar schema validate. The pinned Lake build and Solution transitive axiom audit pass, with Comparator acceptance by Lean, NanoDa and verified Con-Ron.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/aebdfe64947236ec4e4d08e03e7f7294cb0ddbc0/answers/packages/mihaescu2009.2-nj-averages/lean/NJAverages/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/aebdfe64947236ec4e4d08e03e7f7294cb0ddbc0/answers/packages/mihaescu2009.2-nj-averages/lean/NJAverages/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/aebdfe64947236ec4e4d08e03e7f7294cb0ddbc0/answers/packages/mihaescu2009.2-nj-averages/lean/palomar/NJAverages/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/aebdfe64947236ec4e4d08e03e7f7294cb0ddbc0/answers/packages/mihaescu2009.2-nj-averages/lean/palomar/NJAverages/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/aebdfe64947236ec4e4d08e03e7f7294cb0ddbc0/answers/packages/mihaescu2009.2-nj-averages/lean/palomar/NJAverages/formalization.yaml", "https://github.com/vltanh/phylogenetics-open-questions/blob/aebdfe64947236ec4e4d08e03e7f7294cb0ddbc0/answers/packages/mihaescu2009.2-nj-averages/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/aebdfe64947236ec4e4d08e03e7f7294cb0ddbc0/answers/packages/mihaescu2009.2-nj-averages/submission.zip.sha256"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-07",
+          "note": "The Lean score identities split each row into distinguished endpoints and spectators. The weighted triangle inequality and reordered finite sums transfer the row bound from the original rows, and restriction to one unordered entry picks the two ordered support terms. Restricted spectator sums and the cherry cap bound the adverse score terms. The witnessed step contradicts minimization by combining those bounds with strict positivity of the remaining gap.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/aebdfe64947236ec4e4d08e03e7f7294cb0ddbc0/answers/packages/mihaescu2009.2-nj-averages/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/aebdfe64947236ec4e4d08e03e7f7294cb0ddbc0/answers/packages/mihaescu2009.2-nj-averages/lean/NJAverages/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/aebdfe64947236ec4e4d08e03e7f7294cb0ddbc0/answers/packages/mihaescu2009.2-nj-averages/lean/NJAverages/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/aebdfe64947236ec4e4d08e03e7f7294cb0ddbc0/answers/packages/mihaescu2009.2-nj-averages/lean/palomar/NJAverages/Solution.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Pendant shifts preserve every minimizing pair. Disjoint nonnegative group weights preserve the absolute row budget after correct joins. A merged group halves the cap on errors at new cherries. The shared and disjoint true score gaps dominate the adverse terms in all the stated error classes, with a separate paired-sum argument at four groups. The metric examples verify failure at or past the thresholds and the LP slack is equivalent to a strict certificate. An independent split-metric and standard-reduction implementation checks the score witnesses and all minimizing ties across the labelled-tree census.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/aebdfe64947236ec4e4d08e03e7f7294cb0ddbc0/answers/packages/mihaescu2009.2-nj-averages/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/aebdfe64947236ec4e4d08e03e7f7294cb0ddbc0/answers/packages/mihaescu2009.2-nj-averages/src/row_budget.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/aebdfe64947236ec4e4d08e03e7f7294cb0ddbc0/answers/packages/mihaescu2009.2-nj-averages/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/aebdfe64947236ec4e4d08e03e7f7294cb0ddbc0/answers/packages/mihaescu2009.2-nj-averages/checks/verify_independent.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Mihaescu, Levy and Pachter, Section 6 p. 23, ask whether averaging can extend neighbor-joining guarantees past their pointwise quartet tests. The draft gives deterministic row-budget and single-outlier conditions under which the algorithm recovers every split even when the strict quartet consistency inequality fails. The draft bounds error magnitudes, and a criterion based on the fraction of inconsistent quartets alone remains outside its scope. Elias and Lagergren supply the visibility and cherry geometry in Lemmas 3 and 5.",
+        "evidence": ["https://doi.org/10.1007/s00453-007-9116-4", "https://doi.org/10.1016/j.tcs.2008.12.040", "https://github.com/vltanh/phylogenetics-open-questions/blob/aebdfe64947236ec4e4d08e03e7f7294cb0ddbc0/answers/packages/mihaescu2009.2-nj-averages/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/aebdfe64947236ec4e4d08e03e7f7294cb0ddbc0/answers/packages/mihaescu2009.2-nj-averages/docs/RESEARCH.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-gene-tree/tria2010": [
