@@ -1,0 +1,119 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref,microtype}
+\newtheorem{theorem}{Theorem}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\emptyword}{\varepsilon}
+\newcommand{\allgap}{\boldsymbol{\varepsilon}}
+\title{An end-erosion block process for Mitchison's tree-HMM}
+\author{Formal Phylogenetics project}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Mitchison's chain-of-blocks proposal calls for new match states at insertion and irreversible deletion from block ends. We give a rooted continuous-time model realizing these rules. A Poisson process supplies ordered, independently evolving blocks, and a finite-state interval chain governs erosion within each block. An interval and site pruning factorization evaluates a given ordered block alignment. A prefix recurrence also sums over block alignments for unaligned leaf words in polynomial time for fixed leaf count and maximum template length.
+\end{abstract}
+
+\section{Question and antecedents}
+Mitchison's closing example treats a deletion followed by an insertion as substitution when the inserted segment is assigned the deleted match states again. His proposed alternative interpolates new blocks in a chain of match states and lets deletion remove states at block ends (pp.~21--22, Fig.~9 of \cite{mitchison}). A block can represent a structural element with a shared identity and position-specific match emissions. Our model makes this proposal precise as a tree Markov process with unobserved lists of labelled blocks. The ordered list at a node specifies its match-state path.
+
+TKF91 distinguishes newly inserted residues from homologous survivors, and Mitchison explicitly cites it in that connection. TKF92 uses a birth--death process on indivisible fragments \cite[pp.~115--117]{tkf91}\cite[pp.~4--6]{tkf92}. Holmes and Bruno build exact finite-state multiple HMMs for the TKF91 links model and explicitly discuss loss followed by reinsertion in that model \cite[pp.~808--809, 818]{holmesbruno}. Miklós, Lunter and Holmes allow arbitrary contiguous indels in their instantaneous long-indel model and calculate local trajectory sums \cite[pp.~530--535]{longindel}. Holmes approximates finite-time transition probabilities of general geometric indels with finite-state machines \cite[pp.~1190--1195]{holmes}. These models provide residue-level or whole-fragment ancestry, or general sequence edits, respectively. Our prescribed edit sites are the current boundaries of persistent blocks.
+
+The Poisson indel process (PIP) is the closest precedent for the likelihood machinery. Its global construction generates characters at Poisson birth points and orders them independently, and its probability for a supplied alignment thins invisible births \cite[\S\S~2.2, 3]{pip}. We use that construction on blocks with end erosion and factor their larger mark likelihood into an interval calculation and separate site calculations. The word likelihood below also sums over block boundaries and within-block offsets. The geometric PIP of Zhai and Bouchard-Côté uses a sequence of segments that each follow a character PIP with their own indel rates \cite[pp.~701--702]{geopip}. MixDom models whole-domain gains and losses with an outer TKF91 process and residue indels within each surviving domain with an inner TKF92 process \cite[\S~3.1.2 and Appendix A.7]{mixdom}.
+
+\section{A labelled continuous-time block process}
+Fix a finite rooted tree with $r\geq 1$ leaves, nonnegative finite edge times $t_e$, and a finite nonempty residue alphabet $\mathcal A$. Let $\mathcal B$ be a finite nonempty set of block templates. Template $b$ has length $d_b\in\{1,\ldots,L\}$ and offsets $\{1,\ldots,d_b\}$. Root blocks arise with mean $\rho\geq 0$. Along each edge $e$, births have a finite constant rate $\lambda_e\geq 0$ per unit edge time. A root birth chooses its template according to a distribution $p_0$, and one on edge $e$ according to $p_e$. All Poisson births are independent across the root and the edges.
+
+Each birth draws an independent uniform anchor $u\in[0,1]$, labels its offset $j$ by $(u,j)$, and starts with the full interval $F_b=[1,d_b]$. The anchor remains fixed. Every branch inherits the block's current interval and residues, and evolves them independently in its child lineage. Multiple blocks at a node are ordered by their anchors. An insertion creates a full block between its current neighbours (with the two outside gaps allowed). The set of possible intervals is $\mathcal I_b=\{\varnothing\}\cup\{[l,h]:1\leq l\leq h\leq d_b\}$. The erosion generator $R_b$ has finite nonnegative off-diagonal rates $R_b(I,J)$ only for the empty interval or a proper subinterval $J\subsetneq I$ sharing at least one endpoint with $I$. Each jump removes material from one end or removes the whole block. Its diagonal entries enforce zero row sums. The empty interval is absorbing and contributes no match states. Write $K_b(t)=\exp(tR_b)$.
+
+Independently of erosion, template offset $j$ uses a finite substitution generator $Q_{b,j}$ on $\mathcal A$ with a specified stationary law $\pi_{b,j}$. At birth the residues are independent draws from these stationary laws. At a branch point each daughter receives its parent's surviving residues before evolving independently. This allows a different substitution profile at every offset, while retaining independence before conditioning on observed residues. A surviving offset emits the current residue. The leaf word is the concatenation of the surviving blocks in anchor order, with offsets within each block read increasingly.
+
+\begin{theorem}[Labels and branch subdivision]\label{thm:labels}
+Almost surely every match label belongs to one birth. Along any one lineage the labels of each extant block are a contiguous subinterval of its original offsets, and a lost label never recurs on that lineage. The process is normalized. Splitting an edge into consecutive pieces with the same template law, birth rate and total elapsed time preserves the joint law on all the original nodes, including the surviving labels and residues.
+\end{theorem}
+
+\begin{proof}
+The root and all finite edges have finitely many births almost surely, so their independent continuous anchors are pairwise distinct almost surely. Every erosion jump takes a subinterval and each template remains fixed, which establishes the claims about labels. The construction uses normalized Poisson draws, template distributions, finite Markov transition laws and independent substitution chains and thus defines a probability law. For edge subdivision, the two Poisson processes concatenate to the original one by independent increments, including their anchors and template marks. For each block that travels across the new node, the semigroup law composes its interval transition. Substitution chains have the same semigroup property on every offset. Given the interval at the old child, every offset still present there must have been present at the new node, and other offsets can be discarded by marginalizing their normalized chains. This gives the original joint law through the old child for each block and therefore for their lists.
+\end{proof}
+Two independently born blocks may occupy the same gap along a path at different times or have identical emitted words. Their labels are distinct. The no-return statement applies to identity along a lineage, while a sister lineage can retain a label deleted elsewhere.
+
+\section{The law of one block}
+Let $Y=(y_1,\ldots,y_r)$ denote the residue words left by one block at each leaf. A block can contribute the empty word $\emptyword$ in any leaf. For template $b$, node $v$ and an initial interval distribution $\eta$ there, let $H_{b,v,\eta}(Y)$ be the probability of these words from the block on the subtree rooted at $v$, with its initial independent site residues drawn from the stationary laws. Leaves outside the subtree contribute empty words.
+
+For a compatible observation $Y$, let $\mathcal J_b(Y,v)$ be the set of assignments of intervals $J_i\in\mathcal I_b$ to leaves $i$ below $v$, with $|J_i|=|y_i|$. Here length zero forces $J_i=\varnothing$. For $j\in J_i$ assign $y_i$'s residue at offset $j-\min(J_i)+1$ to that site. Define $A_{b,v,\eta}(J)$ as the interval-chain leaf probability of $J$, obtained by pruning on $\mathcal I_b$ from $\eta$. Let $B_{b,v,j}(Y,J)$ be the substitution-chain probability of the specified residues for offset $j$, with stationarity at $v$, ignoring all leaves with $j\notin J_i$ and applying the usual finite-state tree recursion. With no observation at offset $j$, this factor is 1.
+
+\begin{theorem}[Interval and site pruning]\label{thm:prune}
+For every $b,v,\eta$ and $Y$ with empty words outside the subtree,
+\begin{equation}\label{eq:prune}
+H_{b,v,\eta}(Y)
+=\sum_{J\in\mathcal J_b(Y,v)}
+ A_{b,v,\eta}(J)\prod_{j=1}^{d_b} B_{b,v,j}(Y,J).
+\end{equation}
+If any leaf outside the subtree has a nonempty word, $H_{b,v,\eta}(Y)=0$. Given the transition matrices and distribution $\eta$, evaluating the right side requires at most $L^r$ assignments of leaf intervals. Each assignment uses $O(|V|(|\mathcal I_b|^2+d_b|\mathcal A|^2))$ arithmetic operations on a tree with node set $V$.
+\end{theorem}
+
+\begin{proof}
+For the calculation, generate an independent full substitution tree for each original offset and read only those residues whose offsets survive. Marginalizing the artificially continued chains at lost offsets preserves the construction, because intervals only shrink. Given the exact leaf intervals, at each observed leaf and offset the readout takes the specified character from that offset's tree. Erosion is independent of these trees, and the independent site factors therefore multiply. Summing disjoint interval events proves \eqref{eq:prune}. For a nonempty word of length $\ell$, there are at most $d_b-\ell+1\leq L$ possible intervals when $\ell\leq d_b$, and none when $\ell>d_b$. Empty words contribute one choice each. The cost per assignment follows from summing over child states for every parent state, once per edge and per chain.
+\end{proof}
+
+Write $\delta_{F_b}$ for the full-interval row. For one insertion on edge $e=(u,v)$ with age $s$ at the child $v$, arriving at $v$ gives interval law $\delta_{F_b}K_b(s)$ and independent stationary residues. Thus the intensity of births yielding $Y$, including $Y=\allgap$, is
+\begin{equation}\label{eq:weight}
+w(Y)=
+\rho\sum_b p_0(b)H_{b,\mathrm{root},\delta_{F_b}}(Y)
++\sum_{e=(u,v)}\lambda_e\sum_b p_e(b)
+    \int_{0}^{t_e} H_{b,v,\delta_{F_b}K_b(s)}(Y)\,ds .
+\end{equation}
+Equation \eqref{eq:prune} is linear in the initial row $\eta$. One can use the integrated row $\delta_{F_b}\int_0^{t_e} K_b(s)\,ds$ in it, with the same linear interpretation for a finite measure. The integral is the upper-right block of $\exp(t_e\,\left[\begin{smallmatrix}R_b&I\\0&0\end{smallmatrix}\right])$, by its exponential series. This step works for singular $R_b$. The total visible intensity is
+\begin{equation}\label{eq:visible}
+\Lambda=\rho+\sum_e\lambda_e t_e-w(\allgap).
+\end{equation}
+One evaluation of the empty mark suffices for this correction.
+
+\section{The ordered likelihood and the unaligned-word recurrence}
+Each visible block has at least one nonempty component in $Y$. A list of $k$ visible marks describes a proposed block alignment of the leaf words, with no within-block coordinate alignment specified. The number and contents of the unobserved blocks are marginalized.
+
+\begin{theorem}[Ordered visible likelihood]\label{thm:ordered}
+For any $k\geq 0$ and any specified ordered list $(Y_1,\ldots,Y_k)$ of nonempty marks, its probability is
+\begin{equation}\label{eq:ordered}
+\Prob(Y_1,\ldots,Y_k)=\frac{e^{-\Lambda}}{k!}\prod_{j=1}^k w(Y_j).
+\end{equation}
+The same formula applies if visible marks also record each leaf's surviving offsets or the birth template, provided $w$ is computed for the refined mark and visibility is still defined by the presence of at least one residue.
+\end{theorem}
+
+\begin{proof}
+For each root or edge source, independent Poisson marking with the distributions in \eqref{eq:weight} gives independent Poisson counts of marks. This follows by conditioning on each Poisson count and using multinomial splitting, and adding independent counts gives the combined rates $w(Y)$. Keep only nonempty marks. The total count is Poisson of mean $\Lambda$. Conditional on that count, the visible marks at unordered births are independent draws with probabilities $w(Y)/\Lambda$ when $\Lambda>0$. The continuous anchor order is independent of their values, so sorting by anchor gives the same independent distribution in the ordered list. Multiplying by the count probability proves \eqref{eq:ordered}, including repeated marks and the empty list. When $\Lambda=0$, all visible weights are zero and the list is empty almost surely. Equivalently, with $j$ hidden marks of aggregate intensity $h=w(\allgap)$, there are $\binom{k+j}{j}$ ways to place them in the list. The unthinned Poisson weight of each list has denominator $(k+j)!$. Summing over $j$ replaces the unthinned exponential $e^{-(\Lambda+h)}$ by $e^{-\Lambda}$. Recording other variables of one block refines its mark without changing the argument.
+\end{proof}
+
+For target leaf words $X=(x_1,\ldots,x_r)$ let $n_i=|x_i|$, $n=(n_1,\ldots,n_r)$, and $N=\sum_i n_i$. For prefix lengths $0\leq m_i\leq n_i$ and a vector $0\leq d_i\leq\min(L,m_i)$ with $d\ne 0$, let $Y(m,d)_i$ consist of residues $m_i-d_i+1$ through $m_i$ in $x_i$, taking the empty word if $d_i=0$. Put $F_0(m)=\one\{m=0\}$, and for $k\geq 1$ use
+\begin{equation}\label{eq:dp}
+F_k(m)=\sum_{\substack{0\leq d_i\leq\min(L,m_i)\\ d\ne0}}F_{k-1}(m-d)\,w\big(Y(m,d)\big).
+\end{equation}
+
+\begin{theorem}[Prefix likelihood]\label{thm:dp}
+The probability of the unaligned leaf words is
+\begin{equation}\label{eq:raw}
+\Prob(X)=e^{-\Lambda}\sum_{k=0}^{N}\frac{F_k(n)}{k!}.
+\end{equation}
+Given the intensity weights, the recurrence requires at most $N\prod_i(n_i+1)((L+1)^r-1)$ candidate transitions. It uses two prefix tables of size $\prod_i(n_i+1)$ when processing successive counts $k$. Each weight can be computed once per prefix and vector using \eqref{eq:prune}--\eqref{eq:weight}, including cases with no possible offsets. The computation is polynomial in input lengths for fixed $r,L$, measured in arithmetic operations after computing the transition and integrated matrices.
+\end{theorem}
+
+\begin{proof}
+Each visible list giving the prefixes with $k$ marks has a unique last mark. Its component lengths are some vector $d$ from \eqref{eq:dp}. Conversely, appending that mark to any list giving the shorter prefixes yields the given prefixes. Induction therefore shows that $F_k(m)$ is the sum of products of intensities for all such lists. Every mark consumes at least one residue across the leaves, so $k\leq N$. Equation \eqref{eq:raw} follows by summing their disjoint probabilities in \eqref{eq:ordered}. The number of states and candidate lengths gives the bound. Each intensity uses finitely many template and origin terms, with at most $L^r$ interval assignments per term by Theorem~\ref{thm:prune}.
+\end{proof}
+
+\section{Model choices}
+The construction admits correlated offset survival within a block and independent structural histories for different births. For example, if a template has length three, the first two offsets can remain while the last one dies. The first and last offsets cannot survive together without the middle one. The case $L=1$ with constant $\lambda_e=\lambda$, death rate $\mu>0$, common site generator and $\rho=\lambda/\mu$ is the original PIP. The larger block model uses a fixed spatial birth intensity over anchors, position-specific substitutions independent of erosion, and irreversible trimming without interior splits. Each deletion event acts within one block. The fixed-tree recurrence is intended for a small number of leaves. The complexity bound holds in an arithmetic model after computing the transition and integrated matrices. Structural performance and the accuracy of root or template inference remain empirical questions.
+
+\begin{thebibliography}{9}
+\bibitem{mitchison} G. J. Mitchison. A probabilistic treatment of phylogeny and sequence alignment. \emph{J. Mol. Evol.} 49:11--22, 1999. \href{https://doi.org/10.1007/PL00006524}{doi:10.1007/PL00006524}.
+\bibitem{tkf91} J. L. Thorne, H. Kishino and J. Felsenstein. An evolutionary model for maximum likelihood alignment of DNA sequences. \emph{J. Mol. Evol.} 33:114--124, 1991. \href{https://doi.org/10.1007/BF02193625}{doi:10.1007/BF02193625}.
+\bibitem{tkf92} J. L. Thorne, H. Kishino and J. Felsenstein. Inching toward reality: an improved likelihood model of sequence evolution. \emph{J. Mol. Evol.} 34:3--16, 1992. \href{https://doi.org/10.1007/BF00163848}{doi:10.1007/BF00163848}.
+\bibitem{holmesbruno} I. Holmes and W. J. Bruno. Evolutionary HMMs: a Bayesian approach to multiple alignment. \emph{Bioinformatics} 17:803--820, 2001. \href{https://doi.org/10.1093/bioinformatics/17.9.803}{doi:10.1093/bioinformatics/17.9.803}.
+\bibitem{longindel} I. Miklós, G. A. Lunter and I. Holmes. A long indel model for evolutionary sequence alignment. \emph{Mol. Biol. Evol.} 21:529--540, 2004. \href{https://doi.org/10.1093/molbev/msh043}{doi:10.1093/molbev/msh043}.
+\bibitem{holmes} I. Holmes. A model of indel evolution by finite-state, continuous-time machines. \emph{Genetics} 216:1187--1204, 2020. \href{https://doi.org/10.1534/genetics.120.303630}{doi:10.1534/genetics.120.303630}.
+\bibitem{pip} A. Bouchard-Côté and M. I. Jordan. Evolutionary inference via the Poisson indel process. \emph{Proc. Natl. Acad. Sci. USA} 110:1160--1166, 2013. \href{https://doi.org/10.1073/pnas.1220450110}{doi:10.1073/pnas.1220450110}.
+\bibitem{geopip} Y. Zhai and A. Bouchard-Côté. A Poissonian model of indel rate variation for phylogenetic tree inference. \emph{Syst. Biol.} 66:698--714, 2017. \href{https://doi.org/10.1093/sysbio/syx033}{doi:10.1093/sysbio/syx033}.
+\bibitem{mixdom} A. Large and I. Holmes. Nested birth-death processes are competitive with neural networks as time-dependent models of protein evolution. \emph{Proceedings of ICML}, PMLR 306:62677--62705, 2026. \url{https://proceedings.mlr.press/v306/large26a.html}.
+\end{thebibliography}
+\end{document}
