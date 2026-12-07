@@ -1,0 +1,60 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Sharp side-count criteria for shortest-distance reconstruction at level two}
+\author{Formal Phylogenetics research project}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We classify all predicates on the three counts of attachments to a level-two blob that suffice for unique reconstruction from shortest distances. The maximal universally sufficient set excludes $(1,1,1)$, $(0,1,2)$ and $(0,1,3)$. Each individual exclusion is necessary. In a six-taxon ambiguity example every structural pendantization of the only rank-two blob distribute their leaves across two sides. Thus excluding the single-chain pendant form alone fails. The published reduced-network theorem and the macaron-suppression manuscript supply the individual reconstruction criterion.
+\end{abstract}
+
+\section{Source question}
+Van Iersel, Moulton and Murakami ask which unrooted level-two networks are determined by their shortest-path matrix. They suggest enough incident cut edges on at least two sides to avoid the one-chain form $(k,0,0,0)$ on pendant reduction~\cite[Section~6, p.~28]{vim}. A network is finite, connected, simple and unweighted. Its degree-one vertices are its labelled taxa; all internal vertices have degree three. A blob is a maximal biconnected subgraph on at least three vertices. Every blob has cycle rank at most two. Identification compares with \emph{all} such labelled networks, including competitors outside a proposed sufficient class.
+
+Write $C(N)$ for suppression of every maximal bridge-connected string of two-port rank-two blobs (macarons), replacing the string by one bridge. Huber et al.~\cite[Section~5.1, Lemma~8, Corollary~3 and Theorem~4]{huber} proved that in the reduced class identifiability is equivalent to absence of an alt-path structure. They give the unrestricted version as Conjecture~1 on p.~160. The companion catalogue manuscript~\cite[Corollary following the count-recovery theorem]{mac} proves that suppression induces a bijection between the original and reduced shortest-distance fibres. Together these give the individual criterion
+\[
+ N\text{ is identifiable}\quad\Longleftrightarrow\quad C(N)\text{ contains no alt-path structure}.
+\]
+The unrestricted lifting step is an unpublished repository result. The following classification uses it to characterize universal side-count promises.
+
+\section{Side counts}
+A rank-two blob has two vertices of internal degree three, by the degree sum and cycle rank. Biconnectivity forces three internally disjoint paths between these poles. Every other vertex in the blob lies on one of these strands. It has degree two in the blob and is incident to one cut edge in the network, because distinct cyclic blocks in a subcubic graph cannot share a vertex. Call these vertices ports. For a rank-two blob $B$, let $p(B)=(a,b,c)$ be its three port counts, sorted in nondecreasing order. The two-port macaron has profile $(0,1,1)$, since at most one strand can be a bare edge. Suppression preserves the side counts of each remaining rank-two blob by replacing a bridge at the same port.
+
+Call a set $S$ of sorted triples sufficient if every network with $p(B)\in S$ at every rank-two blob is identifiable. Define
+\[
+ \mathcal F=\{(1,1,1),(0,1,2),(0,1,3)\}.
+\]
+\begin{lemma}
+Any network whose reduced graph contains an alt-path structure has a rank-two blob with profile in $\mathcal F$.
+\end{lemma}
+\begin{proof}
+An alt-path structure comes from a properly two-coloured binary tree with at least one edge~\cite[Section~5.1, pp.~150--151]{huber}. It has a black vertex. A black internal vertex becomes a theta with one port per strand. A black leaf becomes a pendant theta of form $(2,0,0,0)$ or $(3,0,0,0)$. In the notation of~\cite[Section~5.2.2, Fig.~6]{vim} its chain lies on one strand and the nontrivial bridge meets another, giving $(0,1,2)$ or $(0,1,3)$. Each embedded theta is an entire blob. A strictly larger biconnected supergraph would have larger cycle rank: contracting the theta and retaining every outside edge would, at equal rank, leave a tree. Any nonempty extension would then contain a bridge, contradicting biconnectivity. Restoring suppressed diamonds leaves the profile intact.
+\end{proof}
+\begin{theorem}
+$S$ is sufficient if and only if $S\cap\mathcal F=\varnothing$. Each forbidden profile occurs as the only rank-two blob of an ambiguous network.
+\end{theorem}
+\begin{proof}
+Sufficiency follows from Lemma~1 and the individual criterion. For sharpness we specialize the published colour-swap family~\cite[Lemma~8]{huber}, giving direct distance checks.
+
+For $k=2,3$ use two kinds of $k$-leaf module with socket $s$. The cycle module is $s,p_1,\dots,p_k,s$ with a leaf $x_i$ adjacent to each $p_i$. The theta module has poles $u,v$ and strands $uv$, $usv$ and $up_1\dots p_kv$, with identical leaf attachments. Its profile is $(0,1,k)$. Within either module the distance of distinct leaves is $2+|i-j|$ since $k\le3$. Distances to the socket in the cycle are $1+\min(i,k+1-i)$, and in the theta are one larger. Join a theta socket to a cycle socket by an edge and compare with the graph interchanging the module types at the fixed label groups. Every cross distance is the sum of the two socket distances plus one, so all distances agree. The first taxon's neighbor belongs to a rank-two blob in one graph and a cycle in the other. Both have exactly one rank-two blob.
+
+For $(1,1,1)$ take three two-leaf cycle modules. Join each socket by a bridge to a different port of a central theta with one port per strand. In the second graph take three two-leaf theta modules and join each socket to an ordinary central vertex. Each within-group distance is three. In the first graph a leaf is three edges from its central port and distinct central ports are two edges apart. In the second each leaf is four edges from the central vertex. All cross distances are eight. The first graph has one rank-two blob and the second has three. Consequently allowing any one of the three profiles invalidates the universal guarantee.
+\end{proof}
+\begin{corollary}
+Two strands with at least two ports each in every rank-two blob suffice. The pendant form $(k,0,0,0)$ can be absent under every structural pendantization of a rank-two blob in an ambiguous network.
+\end{corollary}
+\begin{proof}
+The first condition excludes all three profiles. For the second, in the six-taxon central-theta example retain any one incident bridge as the nontrivial attachment and reduce the two other branches to single leaves. They occupy different nonattachment strands, giving form $(1,1,0,0)$ for every choice. The source assigns no numerical value to ``enough'' beyond its proposed pendant-shape motivation. The example concerns this specific pendant-shape condition. The two-port-per-side bound makes a numerical promise.
+\end{proof}
+The universal certificate takes linear time to test on an explicit network. Use a linear-time bridge traversal to extract components, then follow each of the three strands from one pole in each rank-two component. Every edge is examined a bounded number of times. Failure of this local certificate leaves individual identifiability to the full suppressed alt-path test. The Python checkers compute the witness matrices, verify the level bound and distinguish the paired graphs. Lean derives the classification from explicit obstruction and witness premises. For the listed witness graphs, it verifies the distance matrices and the difference in vertex orders of the six-taxon graphs. The manuscript supplies the graph-level obstruction argument, the block and profile proofs for the witnesses, and the pendantization analysis.
+\begin{thebibliography}{9}
+\bibitem{vim} L. van Iersel, V. Moulton and Y. Murakami, Reconstructibility of unrooted level-$k$ phylogenetic networks from distances, \emph{Adv. Appl. Math.} 120 (2020), 102075. \href{https://doi.org/10.1016/j.aam.2020.102075}{doi:10.1016/j.aam.2020.102075}.
+\bibitem{huber} K. Huber, L. van Iersel, R. Janssen, M. Jones, V. Moulton and Y. Murakami, Level-2 networks from shortest and longest distances, \emph{Discrete Appl. Math.} 306 (2022), 138--165. \href{https://doi.org/10.1016/j.dam.2021.09.026}{doi:10.1016/j.dam.2021.09.026}.
+\bibitem{mac} Formal Phylogenetics Catalogue Project, Recovering two-attachment blobs from shortest inter-taxon distances in level-two networks, \href{https://github.com/vltanh/phylogenetics-open-questions/tree/2b251263fd852bebe337fac1150d232635b4c5f3/answers/packages/huber2022.3-macaron-suppression}{unpublished manuscript and source bridge}, 2026.
+\end{thebibliography}
+\end{document}
