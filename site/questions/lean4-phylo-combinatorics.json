@@ -36541,10 +36541,101 @@
    "text": "Use the canonical tree decomposition of level-k networks into generators to count, or efficiently generate exhaustively, level-k phylogenetic networks, extending the known counts of unicyclic networks and galled trees.",
    "kind": "theoretical",
    "tag": "problem",
-   "state": "partial",
+   "state": "claimed",
    "at": "Section 3, p. 297",
-   "answer": "Generator decompositions give exact and asymptotic counts for rooted and unrooted level-one and level-two networks. For every fixed positive $k$, the rooted binary class with at least two outgoing bridges per nontrivial block has asymptotic count $a_k n^{-3/2}\\rho_k^{-n}n!$ for positive constants depending on $k$.",
+   "answer": "A draft on GitHub counts rooted multigraph networks exactly by leaves and total hybrids. Leaf count alone gives infinitely many in the original model. The simple rooted two-exit model has finite exact counts at every fixed level by a corrected head series. Published results give low-level rooted and unrooted counts and fixed-level rooted asymptotics.",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "The canonical generators give exact finite counts in the original rooted multigraph convention after adding total hybrids as a size parameter. The leaf-only cardinality there is infinite for positive level. The simple rooted two-exit specialization gives finite leaf-only counts and corrects the unused-side symmetry and degree-one cutoff in the printed head sum.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Exact rooted network counts from generator side actions",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/gambette2009.2-generator-enumeration",
+       "shows": "In the original directed multigraph convention a fixed set of leaf labels admits infinitely many networks at positive level, even at level one. Fixing the total hybrid count gives finite bivariate orbit counts computable in polynomial time in the budgets at fixed level. In the simple rooted two-exit convention the side-action sum corrects the labeled-generator head formula and gives exact counts at every fixed level, including an explicit strict rank-three numerator.",
+       "draft": true
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "lean": [
+      {
+       "name": "GeneratorEnumeration",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/gambette2009.2-generator-enumeration/lean",
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The types use directed arc copies for degree counting and the actual six-arc graph in the rank-two witness. The finite group and disjoint-label theorems cover ingredients of the side-orbit argument. The hybrid bound is on abstract reduced head trees. The polynomial identity takes an explicit signature table and the executable checks connect it to the enumerated graph catalogue. Graph decomposition, infinite families, complete coefficient recurrences and analytic asymptotics have manuscript proofs.",
+          "evidence": ["answers/packages/gambette2009.2-generator-enumeration/CLAIM_MAP.md", "answers/packages/gambette2009.2-generator-enumeration/lean/GeneratorEnumeration/Defs.lean", "answers/packages/gambette2009.2-generator-enumeration/lean/palomar/GeneratorEnumeration/Challenge.lean", "answers/packages/gambette2009.2-generator-enumeration/lean/palomar/GeneratorEnumeration/formalization.yaml"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The extracted source archive with SHA-256 5db1585a37f5d358d24b8ff3794c02295066d3a2c845ec6fe6583f08e0df3d02 passes the v0.4 schema, exact executable checks, pinned Lake build and target axiom audit. Lean, NanoDa and verified Con-Ron accept the Comparator solution. The target axioms are among propext, Classical.choice and Quot.sound.",
+          "evidence": ["answers/packages/gambette2009.2-generator-enumeration/palomar-source.zip.sha256", "answers/packages/gambette2009.2-generator-enumeration/lean/lean-toolchain", "answers/packages/gambette2009.2-generator-enumeration/lean/scripts/Audit.lean", "answers/packages/gambette2009.2-generator-enumeration/lean/palomar/GeneratorEnumeration/comparator.json", "answers/packages/gambette2009.2-generator-enumeration/lean/palomar/GeneratorEnumeration/formalization.yaml"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Both sums of directed degrees equal the arc-list length. The vertex identities follow by summing the degree cases and counting the labelled ordinary leaves. An invariant side with a moved index has a label set disjoint from itself. Burnside averaging and the finite product symmetry give the corrected two-sink contribution. The arity bound gives the rank inequality on head trees. Polynomial normalization verifies the signature-level numerator.",
+          "evidence": ["answers/packages/gambette2009.2-generator-enumeration/lean/GeneratorEnumeration/Size.lean", "answers/packages/gambette2009.2-generator-enumeration/lean/GeneratorEnumeration/Decorations.lean", "answers/packages/gambette2009.2-generator-enumeration/lean/GeneratorEnumeration/Numerator.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Removing bridges gives the subcubic blobs, with ordered sequences on arc sides and optional children at sink hybrids. Nontrivial side cycles require repeated taxonless components, which explains the bivariate substitution and fixed-degree iteration. The reduced calculation requires nonempty-labelled children at sinks, forbids both parallel sides being empty, and applies the two-exit cutoff. For the symmetric two-sink generator, a tree-side interchange fixes the decoration with both labeled sink children and empty arcs, so the full coefficient is one half and the identity-only coefficient is one quarter. The general corrected head sum has the rationality and positive singularity properties needed for the published asymptotic. Exact executable checks verify the original recurrence, direct labelled heads, the signature table, Lagrange coefficients and the reported numerical constants.",
+        "evidence": ["https://doi.org/10.1007/978-3-642-02441-2_26", "https://doi.org/10.1007/s00285-020-01543-5", "https://doi.org/10.1002/rsa.21065", "https://github.com/vltanh/phylogenetics-open-questions/pull/677/commits/82b6aa3d7d0e33b71a3cd914ee017fb120c5289f", "answers/packages/gambette2009.2-generator-enumeration/docs/paper.pdf", "answers/packages/gambette2009.2-generator-enumeration/checks/verify.py", "answers/packages/gambette2009.2-generator-enumeration/checks/independent.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The question uses the rooted multigraph and permits unlabelled hybrid sinks. The parallel-arc chain shows why total hybrids are necessary for finite counts. The later simple rooted two-exit class has separately defined finite counts. The draft uses the generator decomposition and Stufler's head composition, distinguishes the printed head formula from the asymptotic result, and keeps the constrained dense-triplet and unrooted results separate.",
+        "evidence": ["https://doi.org/10.1007/978-3-642-02441-2_26", "https://doi.org/10.1007/s00285-020-01543-5", "https://doi.org/10.1002/rsa.21065", "https://github.com/vltanh/phylogenetics-open-questions/pull/677/commits/82b6aa3d7d0e33b71a3cd914ee017fb120c5289f", "answers/packages/gambette2009.2-generator-enumeration/docs/paper.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "The composition and fixed-level asymptotic concern simple rooted networks whose nontrivial blocks have at least two outgoing bridge sources. Lemma 1.1 gives the asymptotic form with level-dependent constants.",
@@ -42220,7 +42311,46 @@
    "text": "Develop new algorithms that produce planar phylogenetic networks from biological data.",
    "kind": "experimental",
    "tag": "direction",
-   "at": "Section 6 (Discussion), p. 1296"
+   "state": "partial",
+   "at": "Section 6 (Discussion), p. 1296",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "Existing-network recognition and split-based planar visualization are published. The rooted full-tree and positive-triplet display problem requires a distinct inference construction.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Planar Rooted Phylogenetic Networks",
+       "url": "https://doi.org/10.1109/tcbb.2022.3185670",
+       "authors": "Moulton, Wu",
+       "year": "2023",
+       "shows": "The completion criterion and algorithms for testing the planarity categories of a given network."
+      },
+      {
+       "title": "Visualizing incompatibilities in phylogenetic trees using consensus outlines",
+       "url": "https://doi.org/10.3389/fbinf.2023.1155286",
+       "authors": "Daniel H. Huson and Banu Cetinkaya",
+       "year": "2023",
+       "shows": "Greedy selection of circular splits and construction of a planar outline from empirical tree collections."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "The published completion theorem tests an existing graph. Consensus outlines construct planar visualizations of chosen circular splits from data, without claiming rooted switching-tree display.",
+        "evidence": ["https://doi.org/10.1109/TCBB.2022.3185670", "https://pmc.ncbi.nlm.nih.gov/articles/PMC10267324/"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-combinatorics/markin2024": [
