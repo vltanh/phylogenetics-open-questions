@@ -1,0 +1,288 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Exact breakpoint labelling on a fixed phylogenetic tree}
+\author{The-Anh Vu-Le\\Formal Phylogenetics}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give an exact algorithm for the minimum total
+breakpoint score on a supplied tree with leaf-labelled
+signed orders. Deleting a marker is nonexpansive for
+breakpoint distance, which lets us contract all
+adjacencies unanimous across the leaves. If the optimal
+score is at most $K$, the reduced instance has at most
+$K$ circular markers or $K+1$ linear markers, with a
+separate zero-score case. A tree dynamic program finds
+the global minimum and labels its internal vertices.
+A subset transform reduces the number of comparisons
+in each message from quadratic in the number of
+candidate orders to linear in that number times
+$2^m$, where $m$ is the number of reduced markers.
+\end{abstract}
+
+\section{Fixed-tree objective}
+Let $T=(V,E)$ be a supplied tree whose leaf labels are
+signed orders on the same $n$ markers, each appearing
+once. All orders are circular, or all are linear. A
+signed order is identified with its reverse complement.
+Circular orders are also identified under rotation.
+Represent each marker by a head and a tail. The signed
+adjacency from entry $a$ to entry $b$ is the unordered
+pair of the exit end of $a$ and the entry end of $b$.
+Write $A(G)$ for the set of adjacencies of an order
+$G$. Include the wrap adjacency for a circle and
+omit both external ends of a linear order.
+For two orders $G,H$ on the same support let
+\[
+   d(G,H)=|A(G)\setminus A(H)|
+          =a_n-|A(G)\cap A(H)| ,
+   \qquad
+   a_n=\begin{cases}n &\text{circular},\\ n-1 &\text{linear}.\end{cases}
+\]
+The sets have equal cardinality, so $d$ is symmetric.
+Minimize the sum $\sum_{uv\in E}d(G_u,G_v)$
+over all single-chromosome labels of the internal vertices.
+
+A circular example distinguishes the global minimum
+from the result of strict nodewise median updates.
+On the quartet with cherries labelled
+$(1,-3,-2),(1,-2,3)$ and $(1,3,2),(1,-3,-2)$,
+start with both internal labels $(1,2,3)$. The
+score is nine and no single-vertex relabelling lowers
+it. Labelling both internal vertices $(1,-3,-2)$
+gives the global minimum six. The eight possible
+three-marker circular states at either vertex verify
+these scores by direct enumeration.
+
+Moret et al. give this definition and ask for an exact
+method for trees with more than three leaves
+\cite[\S2 and \S5]{GRAPPA}. The iterated median approach
+can stop at a local optimum. Gramm and Niedermeier
+give fixed-parameter exact medians and use a heuristic
+to build larger trees \cite{GN}. Grappa also uses
+unanimous strip condensation before tree search and
+within median calls \cite[\S5]{GRAPPA}. The results
+below prove its exactness for the global fixed-tree
+breakpoint optimum.
+
+Liu, Tang and Moret formulate quartet optimization
+with paired tours \cite[\S3]{LTM}. For two feasible
+ancestral tours with adjacency sets $U,V$, their four
+pendant edges cost $\sum_{e\in U}(2-u_1(e))+
+\sum_{e\in V}(2-u_2(e))$, where $u_i$ counts the
+adjacency in the corresponding leaf pair. Adding
+$n-|U\cap V|$ gives the exact quartet score. The
+Qedge discussion includes that internal contribution.
+Its local choice rule leaves the completeness of the
+tour search unspecified. The Qtsp weights printed in
+Section 3.1 account only for the pendant terms.
+For the circular leaves $(1,2,3),(1,2,3)$ on one
+cherry and $(1,2,-3),(1,-2,3)$ on the other, the
+smallest pendant score is three. Every pair attaining
+three has full score at least five. Assigning $(1,2,3)$
+to both internal vertices gives score four, the global
+minimum. Direct enumeration of the circular states
+checks these claims.
+
+\section{Contracting adjacencies unanimous at the leaves}
+\begin{lemma}\label{lem:deletion}
+Deleting the same marker from two signed orders cannot
+increase their breakpoint distance, provided the two
+resulting orders are nonempty.
+\end{lemma}
+\begin{proof}
+Deleting a marker removes its incident adjacencies
+and splices its surviving neighbors when there are
+two. At most two common adjacencies can be lost.
+If both were common, their other endpoints coincide
+in the two orders, so the splice creates a common
+adjacency that did not occur before. Otherwise at
+most one common adjacency is lost. The maximum
+possible adjacency count falls by one, so the
+distance cannot increase. This proof applies if
+a deleted linear marker is terminal and if a
+two-marker circle becomes a one-marker circle.
+\end{proof}
+
+\begin{lemma}\label{lem:expansion}
+Suppose all leaves contain a fixed adjacency between
+two distinct markers $u,v$. Delete $v$ from the
+leaf orders. The optimum on the fixed tree is
+unchanged. An optimal compressed labelling expands
+by inserting $v$ at the same signed side of $u$ and
+with the orientation prescribed by the fixed adjacency.
+\end{lemma}
+\begin{proof}
+Project any labelling by deleting $v$ everywhere.
+Lemma~\ref{lem:deletion} weakly decreases every edge
+distance. For the converse, expand an arbitrary
+compressed labelling. The expanding side of $u$
+is the same marker end in each order. The old
+adjacency there, if any, is replaced by the fixed
+$uv$ adjacency and an adjacency at the far end of
+$v$. On two labels the displaced adjacency was
+common exactly when the new far-end adjacency is
+common. This includes the terminal case when it is
+missing from one or both labels. Hence exactly one
+common edge, the fixed $uv$ edge, is added in net.
+The distance is unchanged after adjusting the total
+number of adjacencies.
+\end{proof}
+
+In the reference leaf, maximal consecutive runs of
+unanimous adjacencies make fixed signed strips. In a
+circle cut at a nonunanimous adjacency to extract
+the strips. Repeated application of
+Lemma~\ref{lem:expansion} contracts each strip to
+a representative. Every occurrence of that
+representative expands to the strip in its prescribed
+orientation or to its reverse complement. If every
+circular adjacency is unanimous the score is zero
+and every internal vertex can take the reference
+label.
+
+\begin{lemma}\label{lem:budget}
+Let $u$ be the number of adjacencies of the reference
+leaf absent from one or more other leaves. Every
+labelling of the tree has score at least $u$.
+Consequently the number of compressed markers is
+$u$ in the nonzero circular case and $u+1$ in the
+linear case.
+\end{lemma}
+\begin{proof}
+Root the tree at the reference leaf. For each of the
+$u$ adjacencies choose a leaf lacking it, and along
+the path to that leaf choose an edge on which it
+disappears. An edge can be charged at most the number
+of its lost parent adjacencies, which is its breakpoint
+distance. Summing proves the lower bound. Cutting a
+path of $n$ markers at $u$ internal gaps makes
+$u+1$ strips. Cutting a circle at $u>0$ gaps makes $u$.
+\end{proof}
+
+\section{Exact tree dynamic program}
+Let $\mathcal H$ be the states of signed orders on the
+$m$ compressed markers. For linear orders choose
+the sign of a designated marker positive to represent
+the reverse-complement pair, giving
+$|\mathcal H|=2^{m-1}m!$. For circular orders also
+write that marker first, giving
+$|\mathcal H|=2^{m-1}(m-1)!$.
+Root $T$ at an internal vertex when one exists.
+Trees with only leaf labels have a fixed score.
+This finite-state tree recurrence also appears in the local history search of
+Kov\'a\v{c}, Brejov\'a and Vina\v{r} \cite[\S3]{KBV}.
+Here every state on the exact compressed alphabet is
+included. At node $v$, let $F_v(H)$ be
+the minimum subtotal below $v$ subject to state
+$H$ at $v$. Leaves fix their given state. At
+internal nodes sum the child messages
+\[
+   M_v(G)=\min_{H\in\mathcal H}
+          \{F_v(H)+a_m-|A(H)\cap A(G)|\}
+\]
+with one message per child $v$. At the root take
+the minimum, and backtrack through stored minimizers.
+This is exact by independent optimization below each
+child conditional on its parent label. Expand the
+resulting node labels using Lemma~\ref{lem:expansion}.
+
+\begin{lemma}\label{lem:subset}
+Define
+$B_v(S)=\min\{F_v(H):S\subseteq A(H), H\in\mathcal H\}$,
+where an empty feasible set has value infinity. Then
+\[
+ M_v(G)=a_m+\min_{S\subseteq A(G)}\{B_v(S)-|S|\}.
+\]
+\end{lemma}
+\begin{proof}
+For each fixed $H,G$,
+$-|A(H)\cap A(G)|$ is the minimum of $-|S|$
+over subsets of the intersection. Interchanging the
+two finite minima gives the identity. For a
+minimizing $S$, a witness $H$ for $B_v(S)$ is a
+minimizer of the original message, since taking its
+actual intersection could only further decrease the
+already minimal value.
+\end{proof}
+
+Compute $B_v$ by enumerating all subsets of each
+state's adjacency set, updating the minimum and its
+witness. Compute all message entries by a second
+subset enumeration per parent state. Thus each
+message uses $O(|\mathcal H|2^{a_m})$ table operations.
+A deterministic binary trie can index the sets using
+incidence bit vectors over the $O(m^2)$ possible
+adjacencies, giving an additional polynomial factor
+in $m$. Leaf messages can simply compare every state
+to the known leaf label. One can also choose the
+smaller of the subset transform and naive pairwise
+comparison for small state spaces.
+Backpointers need $O(|V||\mathcal H|)$ entries and
+the subset table may be shared by processing the
+children one at a time.
+
+\begin{theorem}
+The fixed-tree minimum breakpoint labelling problem
+has an exact algorithm for any supplied topology and
+distinct signed marker set. The threshold decision
+problem is fixed-parameter tractable in the total
+breakpoint budget $K$ for both linear and circular
+orders. When $u\le K$, the exponential part of
+the algorithm depends on at most $K+1$ markers.
+\end{theorem}
+\begin{proof}
+Compute the common adjacencies and $u$ in time
+polynomial in the input size. Reject the threshold
+instance if $u>K$ by Lemma~\ref{lem:budget}. Otherwise
+compress, run the exact dynamic program, and return
+the labels if their cost is within the bound.
+The number of states and table cost then depend
+on $K$ and $|V|$ as proved above. Without a supplied
+budget the algorithm returns the unrestricted optimum.
+\end{proof}
+
+\section{Scope and attribution}
+The exact reduction may greatly shrink a large number
+of markers with a small global set of disagreements.
+The problem can still be expensive when few adjacencies
+are shared across the leaves. The state space includes all orders on the
+compressed alphabet. The exact checks compare
+the compressed method with exhaustive internal-node
+labellings on small instances and test message
+transforms and expansion on larger synthetic instances.
+
+The source question was posed by Bernard Moret,
+Stacia Wyman, David Bader, Tandy Warnow and Mi Yan.
+The-Anh Vu-Le directed the research.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{GRAPPA}
+B. Moret, S. Wyman, D. Bader, T. Warnow and M. Yan.
+A new implementation and detailed study of breakpoint analysis.
+\emph{Biocomputing 2001}, pp.~583--594.
+\href{https://doi.org/10.1142/9789814447362_0056}{Publisher}.
+\bibitem{GN}
+J. Gramm and R. Niedermeier.
+Breakpoint medians and breakpoint phylogenies.
+\emph{Bioinformatics} 18, S128--S139, 2002.
+\href{https://doi.org/10.1093/bioinformatics/18.suppl_2.S128}{Publisher}.
+\bibitem{LTM}
+T. Liu, J. Tang and B. Moret. Quartet-based phylogeny
+reconstruction from gene orders.
+\emph{COCOON}, pp.~63--73, 2005.
+\href{https://doi.org/10.1007/11533719_9}{Publisher}.
+\bibitem{KBV}
+J. Kov\'a\v{c}, B. Brejov\'a and T. Vina\v{r}.
+A practical algorithm for ancestral rearrangement reconstruction.
+\emph{WABI}, pp.~163--174, 2011.
+\href{https://doi.org/10.1007/978-3-642-23038-7_15}{Publisher}.
+\end{thebibliography}
+\end{document}
