@@ -2,6 +2,11 @@ module
 
 public meta import Lean.Elab.Command
 import all CaterpillarMetrics.Defs
+import all CaterpillarMetrics.Rank
+import all CaterpillarMetrics.Absolute
+import all CaterpillarMetrics.Histogram
+import all CaterpillarMetrics.Height
+import all CaterpillarMetrics.Orders
 import all CaterpillarMetrics.Main
 import all CaterpillarMetrics.Solution
 
