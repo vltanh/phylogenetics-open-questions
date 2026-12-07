@@ -1,0 +1,13 @@
+module
+import JointPipSMC.Solution
+
+#print axioms JointPipSMCChallenge.unique_extension_path
+#print axioms JointPipSMCChallenge.mem_pathsWithPairs
+#print axioms JointPipSMCChallenge.paths_nodup
+#print axioms JointPipSMCChallenge.table_is_path_sum
+#print axioms JointPipSMCChallenge.extension_mass_is_likelihood_sum
+#print axioms JointPipSMCChallenge.extension_mass_positive
+#print axioms JointPipSMCChallenge.traceback_probability
+#print axioms JointPipSMCChallenge.split_join_inverse
+#print axioms JointPipSMCChallenge.split_jacobian
+#print axioms JointPipSMCChallenge.joint_density_cancellation
