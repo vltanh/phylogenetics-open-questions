@@ -1,0 +1,87 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\EE}{\mathbb E}
+\title{Extending the uniform edge insertion calculation to split statistics}
+\author{Formal Phylogenetics research project}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a fixed starting tree, summing a split statistic over all single-leaf insertions gives a linear operator on its local score. For every symmetric polynomial score this operator diagonalizes on a space of dimension independent of tree size. We give a conditional mean after any number of insertions and specialize to the quadratic and quartic imbalance scores.
+\end{abstract}
+
+\section{Uniform edge insertion}
+Goh, Fuchs and Zhang~\cite[Sec.~5, p.~13]{goh} ask whether their proof of Theorem 6 applies to other balance indices. Section 4 inserts a new, distinctly labelled leaf on any edge, including a stem above the root. A tree $T$ on $n\ge1$ leaves has $2n-1$ choices indexed by its vertices $u$; write $T^u$ for the result of inserting on the edge entering $u$. Deleting the newest leaf and suppressing its parent uniquely reverses the operation, with the remaining branch becoming the root when necessary. Thus choosing uniformly at each step from the one-leaf tree yields the uniform law on non-plane binary trees with distinct leaf labels (PDA). We also allow any fixed starting tree as a seed. Each occurrence of an edge is counted separately even when the resulting unlabelled shapes coincide.
+
+For any rational-valued score on pairs of positive integers with $f(a,b)=f(b,a)$, set $F_f(T)=\sum_{v}f(a_v,b_v)$ over internal vertices, where $a_v,b_v$ count leaves of their children. For $x=(f,c,b)$ put $H_x(T)=F_f(T)+c n+b$. Define
+\begin{align*}
+ (Lf)(a,b)={}&(2a-1)\big(f(a+1,b)-f(a,b)\big)\\
+             &+(2b-1)\big(f(a,b+1)-f(a,b)\big)+f(a+b,1),\\
+ A(f,c,b)={}&(Lf,\ f(1,1)+2c,\ -c).
+\end{align*}
+\begin{theorem}\label{thm:one}
+For any such $x$ and fixed tree $T$,
+\[
+ \sum_{u\in V(T)}H_x(T^u)=(2n-1)H_x(T)+H_{Ax}(T).
+\]
+\end{theorem}
+\begin{proof}
+At an existing split $(a,b)$, only insertions in one of its two child subtrees change the score. There are $2a-1$ and $2b-1$ eligible edges, respectively, including their entering edges. Inserting above a vertex subtending $k$ leaves creates the split $(k,1)$. Across all insertions, new-vertex scores from old internal vertices therefore sum to $F_{(a,b)\mapsto f(a+b,1)}(T)$, and old leaves contribute $nf(1,1)$. This proves the formula for $F_f$. The linear leaf-count term gains $(2n-1)c=2cn-c$ in the sum; the constant term has zero increment.
+\end{proof}
+This identity applies directly to absolute split differences (Colless), squared split differences (quadratic Colless), and the indicator of an unequal split (Rogers' index). The last two go beyond Sackin and the total cophenetic index discussed by the original authors.
+
+\section{A finite formula for any starting tree}
+Let $V_D$ consist of the triples $(f,c,b)$ for which $f$ is a symmetric polynomial over $\mathbb Q$ of total degree at most $D$. Put $J=\max(2,2D+1)$ and, for $0\le\lambda\le J$, define
+\[
+ P_\lambda x=\prod_{\substack{0\le\mu\le J\\\mu\ne\lambda}}
+ \frac{A-\mu I}{\lambda-\mu}\,x,
+ \qquad R_\lambda(n,m)=\prod_{r=n}^{m-1}\frac{2r-1+\lambda}{2r-1}.
+\]
+\begin{theorem}\label{thm:many}
+The operator $A$ preserves $V_D$ and is diagonalizable there with eigenvalues in $\{0,\dots,J\}$. Let $T$ be any seed on $n$ leaves, and grow it to $m\ge n$ leaves by uniform insertions. Then
+\[
+ \EE[H_x(T_m)\mid T_n=T]=\sum_{\lambda=0}^J R_\lambda(n,m)H_{P_\lambda x}(T)
+ \qquad(x\in V_D).
+\]
+\end{theorem}
+\begin{proof}
+The finite difference of a polynomial lowers degree by at least one, so each product in $L$ has degree at most $D$. Filter the triples by degree, placing the two affine coordinates before degree zero. On the affine subspace $(c,b)\mapsto(2c,-c)$ has distinct eigenvalues $2,0$. The degree-zero quotient has eigenvalue $1$. On the homogeneous quotient of degree $d\ge1$, write $g$ for the top part. The difference terms give $2a\partial_a g+2b\partial_b g=2dg$. The last term gives $g(1,0)(a+b)^d$. The map $g\mapsto g(1,0)(a+b)^d$ is a projection. Accordingly the eigenvalues on this quotient are $2d+1$ and, on its kernel, $2d$. For $d=1$ the projection is the identity on the one-dimensional symmetric space; the potentially repeated eigenvalue $2$ is absent. All diagonal blocks have pairwise disjoint spectra. To lift an eigenvector in a quotient with eigenvalue $\lambda$, correct a representative by solving $(A-\lambda I)y$ in the previous invariant subspace, where this operator is invertible. Inducting over the filtration gives an eigenbasis. The displayed $P_\lambda$ act as its spectral projections.
+
+By Theorem~\ref{thm:one} the one-step conditional mean is $H_{(I+A/(2n-1))x}(T)$. Iterating by conditional expectation multiplies these commuting factors from $r=n$ to $m-1$. On the $\lambda$-eigenspace the product is $R_\lambda(n,m)I$.
+\end{proof}
+Once the projected seed scores are known there are at most $J+1$ scalar terms to evaluate for any future size. This formula retains the dependence on the initial tree. In particular one can compare two seeds by subtracting their projected scores.
+
+\begin{corollary}\label{cor:powers}
+Write $R_\lambda=R_\lambda(1,m)$. For the quadratic and quartic scores $f_p(a,b)=(a-b)^p$ under PDA,
+\[
+ \EE F_{f_2}=\tfrac12 R_2-\tfrac32 R_4+R_5,
+\]
+\[
+ \EE F_{f_4}=\tfrac12R_2-6R_4+\tfrac52R_5+15R_6-9R_7-\tfrac{21}{2}R_8+\tfrac{15}{2}R_9.
+\]
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:many} with $x=(f_p,0,0)$ and the one-leaf seed, whose value on $(g,c,b)$ is $c+b$. To detail the finite arithmetic, write $g=\sum c_{ij}a^ib^j$. Each monomial $a^ib^j$ contributes to $Lg$ the three polynomials
+\[
+ (2a-1)b^j\sum_{k<i}\binom ik a^k,\quad
+ (2b-1)a^i\sum_{k<j}\binom jk b^k,\quad
+ \sum_{k=0}^i\binom ik a^kb^{i-k}.
+\]
+Starting with coefficients $c_{p-i,i}=(-1)^i\binom pi$, the affine coordinates of $(A-\mu I)x$ are $\sum c_{ij}+(2-\mu)c,-c-\mu b$. Multiplying the remaining factors for each $\lambda$ and dividing by $\prod_{\mu\ne\lambda}(\lambda-\mu)$ gives the following values of $2H_{P_\lambda x}$:
+\[
+\begin{array}{c|rrrrrrrrrr}
+ \lambda&0&1&2&3&4&5&6&7&8&9\\\hline
+ p=2&0&0&1&0&-3&2&&&&\\
+ p=4&0&0&1&0&-12&5&30&-18&-21&15
+\end{array}
+\]
+\end{proof}
+Bartoszek et al. give the unconditional quadratic mean~\cite[Theorem 5(a)]{qc} using root splits. The quartic statistic sums the fourth power of each local clade imbalance. Lean verifies the insertion count and transfer formula, the expectation identity for finite collections of exact eigenmodes, and the quadratic and quartic specializations. The general filtered diagonalization and the uniform labelled-tree interpretation are proved in the manuscript.
+\begin{thebibliography}{3}
+\bibitem{goh} G. Goh, M. Fuchs and L. Zhang. Two results about the Sackin and Colless indices for phylogenetic trees and their shapes. \emph{J. Math. Biol.} 85 (2022), 69. \href{https://doi.org/10.1007/s00285-022-01831-2}{Article}.
+\bibitem{qc} K. Bartoszek, T. M. Coronado, A. Mir and F. Rossell\'o. Squaring within the Colless index yields a better balance index. \emph{Math. Biosci.} 331 (2021), 108503. \href{https://doi.org/10.1016/j.mbs.2020.108503}{Article}.
+\end{thebibliography}
+\end{document}
