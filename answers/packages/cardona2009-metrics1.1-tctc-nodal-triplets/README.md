@@ -36,13 +36,5 @@ Both metrics are studied beyond separation. Section 6, p. 462, gives
 algorithms bounded by $O(n^4)$ and $O(n^5)$ time respectively, where $n$
 is the number of leaves. Sections 4–5 study extremal distances. That
 includes the triplets diameter $2\binom{n}{3}$ in Proposition 6 and
-the positive minimum of two for $n\ge3$ in Theorem 4. These results
-fulfill Part I’s request to define and study both extensions.
+the positive minimum of two for $n\ge3$ in Theorem 4.
 [Part II](https://doi.org/10.1109/TCBB.2008.127)
-
-The source was screened against repository packages and open and closed
-pull requests by ID and metric terminology. The related path-length
-preprint covers the nodal component. The later rooted-triplet distance
-of Jansson et al. uses tree triplets consistent with a network, a
-different construction from Part II’s semistrict-ancestor diagrams.
-[Path-length preprint](https://arxiv.org/abs/0807.0087) · [Jansson et al., 2021](https://doi.org/10.1007/s00453-021-00802-1)
