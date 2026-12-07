@@ -149,8 +149,8 @@ theorem history_invariants {n : ℕ} (d : Matrix n) (s : State n)
     (hd : Coherent d) (h : Refines (initial d) s) :
     (∀ a ∈ s.roots, ∀ b ∈ s.roots, a ≠ b →
         s.dist a b = cross d a b - offset d a - offset d b) ∧
-      s.settled = ∑ a ∈ s.roots, settledNode d a :=
-  (reachable_invariants d s hd h).2
+      s.settled = ∑ a ∈ s.roots, settledNode d a := by
+  exact (reachable_invariants d s hd h).2
 
 private theorem reduced_symm {n : ℕ} {s : State n} (sym : ∀ x y, s.dist x y = s.dist y x)
     (a b x y : Node n) : (reduced s a b).dist x y = (reduced s a b).dist y x := by

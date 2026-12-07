@@ -7,6 +7,8 @@ lean = Path(__file__).resolve().parents[1] / "lean"
 theory = "SimilarityMNJ"
 main = (lean / theory / "Main.lean").read_text()
 declarations = re.findall(r"^theorem .*? := by", main, re.MULTILINE | re.DOTALL)
+assert all("\n\n" not in statement for statement in declarations)
+assert len(declarations) == len(re.findall(r"^theorem ", main, re.MULTILINE))
 names = [f"{theory}.{statement.split()[1]}" for statement in declarations]
 header = f"""module
 
