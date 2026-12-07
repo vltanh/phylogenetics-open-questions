@@ -2578,7 +2578,59 @@
    "text": "Search species-tree space (topologies and branch lengths, which grow quickly with the number of taxa) with approximations such as importance sampling, which might also let the coalescent-based approach include other biological realities such as branch-specific effective population sizes.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, 'Considerations for Modeling Species Trees Probabilistically from Gene Trees', p. 409"
+   "state": "solved",
+   "at": "Discussion, 'Considerations for Modeling Species Trees Probabilistically from Gene Trees', p. 409",
+   "answer": "STELLS searches rooted species topologies and coalescent branch lengths using the original product likelihood. STELLS2 uses compact ancestral configurations to approximate the scores during the search. The branch parameters combine duration and effective size in coalescent units.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Practical search of the rooted species topology and coalescent branch lengths under the original product likelihood. A branch of duration $t_e$ and constant effective size $N_{e,e}$ enters through $t_e/(2N_{e,e})$. Separate estimates of chronological duration and population size require additional information. The search returns the best tree found by its heuristic.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Coalescent-Based Species Tree Inference from Gene Tree Topologies Under Incomplete Lineage Sorting by Maximum Likelihood",
+       "url": "https://doi.org/10.1111/j.1558-5646.2011.01476.x",
+       "authors": "Wu",
+       "year": "2012",
+       "shows": "Uses the same product likelihood and directly addresses the restricted tree grid of Carstens and Knowles. It evaluates nearest-neighbor interchange candidates and varies individual branch lengths in coalescent units by Brent coordinate search. An optional approximation retains the ancestral configurations with highest probability."
+      },
+      {
+       "title": "STELLS2: Fast and Accurate Coalescent-Based Maximum Likelihood Inference of Species Trees from Gene Tree Topologies",
+       "url": "https://doi.org/10.1093/bioinformatics/btx079",
+       "authors": "Pei, Wu",
+       "year": "2017",
+       "shows": "Approximates the product likelihood during topology and branch-length search by grouping ancestral configurations. The reported scaling experiments separate a 40-species design with one allele per species and a multiple-allele design with up to 15 species."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The search uses multiple starts, nearest-neighbor interchange candidates and iterative Brent branch optimization. Conditional locus independence yields the product of topology probabilities. Rescaling the branch process into coalescent units makes the transition kernel depend on duration divided by twice the population size. The author's archived Linux executable completed tree searches in both modes on the bundled single-allele and repeated-species-label fixtures. In the latter fixture the modes returned different topologies, consistent with the scope of approximate search.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/3ee4de5a7b5bebb017792bf2a83b06c1129d7e6c/answers/literature--carstens2007.5-stells-species-tree-search.json", "https://doi.org/10.1111/j.1558-5646.2011.01476.x", "https://academic.oup.com/bioinformatics/article/33/12/1789/2982054", "https://github.com/yufengwudcs/STELLS2/blob/37062d9ac0776bfbcc6e176dd5ba9e4043b66d1e/STELLS-UserManual.pdf", "https://github.com/yufengwudcs/STELLS2/blob/37062d9ac0776bfbcc6e176dd5ba9e4043b66d1e/STELLSv2.1.0.1.tar.gz", "https://github.com/yufengwudcs/STELLS2/blob/37062d9ac0776bfbcc6e176dd5ba9e4043b66d1e/stells-v2-1-0-1-linux64", "https://github.com/yufengwudcs/STELLS2/blob/37062d9ac0776bfbcc6e176dd5ba9e4043b66d1e/example-gene.trees", "https://github.com/yufengwudcs/STELLS2/blob/37062d9ac0776bfbcc6e176dd5ba9e4043b66d1e/example-dup-gene.trees"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Carstens and Knowles use rooted gene-tree topology probabilities and ask for approximate search over species topologies and lengths. Wu's equation 8 is the same objective, and STELLS and STELLS2 support the requested search. RevBayes-IS equation 5 uses a Bayesian sequence-data target that integrates gene-tree uncertainty.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/3ee4de5a7b5bebb017792bf2a83b06c1129d7e6c/answers/literature--carstens2007.5-stells-species-tree-search.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/3ee4de5a7b5bebb017792bf2a83b06c1129d7e6c/relationships/carstens2007.5--literature--carstens2007.5-stells-species-tree-search.json", "https://carstenslab.osu.edu/Publication_files/Carstens%2BKnowles.2007.SystBiol.pdf", "https://doi.org/10.1111/j.1558-5646.2011.01476.x", "https://academic.oup.com/bioinformatics/article/33/12/1789/2982054", "https://academic.oup.com/evolinnean/article/4/1/kzaf018/8250116"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "carstens2007.6",
@@ -2632,7 +2684,87 @@
    "text": "Study critically how the modelling of the species tree affects inference, as the effect of the model of sequence evolution on gene-tree accuracy has been studied.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, 'Considerations for Modeling Species Trees Probabilistically from Gene Trees', p. 410"
+   "state": "solved",
+   "at": "Discussion, 'Considerations for Modeling Species Trees Probabilistically from Gene Trees', p. 410",
+   "answer": "Studies of ESP–COAL and later coalescent methods quantify effects of omitted migration, ancestral population structure, within-locus recombination and dependence between loci. Posterior-predictive checks assess genealogy and sequence model fit, and reanalysis measures sensitivity to individual loci.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Critical studies of species-tree model assumptions in specified estimators and sampling designs. The direct ESP–COAL study varies omitted migration while holding the generating species tree fixed and using true simulated gene trees. The other studies assess topology recovery, demographic bias, uncertainty or model fit under their stated conditions.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Does gene flow destroy phylogenetic signal? The performance of three methods for estimating species phylogenies in the presence of gene flow",
+       "url": "https://doi.org/10.1016/j.ympev.2008.09.008",
+       "authors": "Andrew J. Eckert and Bryan C. Carstens",
+       "year": "2008",
+       "shows": "Evaluates the original ESP–COAL workflow on true gene topologies from a rooted ingroup trio with an outgroup and five sampled sequences per species. At ten loci, $N_e m=0.10$, $N_e=100{,}000$, species-tree depth $2N_e$ generations and $d=0.10$, the correct-identification frequencies in Table 1 are 0.61 for island migration, 0.98 for stepping-stone migration, and 1.00 for each historical model. Identification uses the study's likelihood-ratio comparisons."
+      },
+      {
+       "title": "The Influence of Gene Flow on Species Tree Estimation: A Simulation Study",
+       "url": "https://doi.org/10.1093/sysbio/syt049",
+       "authors": "Adam D. Leaché, Rebecca B. Harris, Bruce Rannala and Ziheng Yang",
+       "year": "2014",
+       "shows": "Fits coalescent methods that assume no migration to simulations with known species trees. Under ten-species deep paraphyly, the *BEAST 95% species-tree credible set has zero empirical coverage at both tested migration rates, $M=0.1$ and $M=1$. Omitted migration can also reduce inferred divergence times and inflate inferred effective sizes for lineages exchanging migrants."
+      },
+      {
+       "title": "Consistency and inconsistency of consensus methods for inferring species trees from gene trees in the presence of ancestral population structure",
+       "url": "https://doi.org/10.1016/j.tpb.2016.02.002",
+       "authors": "DeGiorgio, Rosenberg",
+       "year": "2016",
+       "shows": "Under the specified ancestral-deme model and independent loci, GLASS/Maximum Tree is consistent given true coalescence times. Neighbor joining of mean coalescence times can converge to an incorrect topology. Short-alignment simulations show sensitivity of GLASS/Maximum Tree to coalescence-time estimation error."
+      },
+      {
+       "title": "A simulation study to examine the impact of recombination on phylogenomic inferences under the multispecies coalescent model",
+       "url": "https://doi.org/10.1111/mec.16433",
+       "authors": "Tianqi Zhu, Tomáš Flouri and Ziheng Yang",
+       "year": "2022",
+       "shows": "BPP topology recovery changes little across the tested within-locus recombination rates on two five-species trees. A separate analysis supplies the species backbone and introgression model. High recombination can bias inferred introgression times and some ancestral sizes and reduce credible-interval coverage."
+      },
+      {
+       "title": "The effect of gene tree dependence on summary methods for species tree inference",
+       "url": "https://doi.org/10.24072/pcjournal.694",
+       "authors": "Wanting He, Celine Scornavacca and Yao-ban Chan",
+       "year": "2026",
+       "shows": "With input tree count held fixed, stronger linkage between loci increases topology error in their ASTRAL simulations. In a separate 37-taxon simulation, thinning dependent gene trees increases the mean error relative to using the full set at each tested recombination rate."
+      },
+      {
+       "title": "Poor Fit to the Multispecies Coalescent is Widely Detectable in Empirical Data",
+       "url": "https://doi.org/10.1093/sysbio/syt057",
+       "authors": "Noah M. Reid, Sarah M. Hird, Jeremy M. Brown, Tara A. Pelletier, John D. McVay, Jordan D. Satler and Bryan C. Carstens",
+       "year": "2014",
+       "shows": "Applies posterior prediction to the coalescent and sequence levels of empirical analyses, using gene-tree probabilities and deep-coalescence counts among the coalescent diagnostics. Topology is sensitive to removal of the flagged Tamias Cyt b locus and changes little on removal of the Cheirogaleidae ABCA1 locus."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Eckert and Carstens Table 1 uses correct-identification frequencies from likelihood-ratio comparisons, and Leaché et al. Table 1 reports empirical credible-set coverage. DeGiorgio and Rosenberg Proposition 11 uses minimum coalescence times across independent loci, and Corollary 6 concerns neighbor joining of mean times. Zhu et al. separate species-topology estimation from parameter estimation with fixed introgression structure. He et al. compare linkage at fixed input count and thinning in distinct experiments. Reid et al. measure sensitivity to locus removal, with different empirical outcomes for Tamias and Cheirogaleidae.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/3ee4de5a7b5bebb017792bf2a83b06c1129d7e6c/answers/literature--carstens2007.8-species-model-effects.json", "https://carstenslab.osu.edu/Publication_files/Eckert%2BCarstens.2008.pdf", "https://faculty.washington.edu/leache/wordpress/wp-content/uploads/2014/06/2014SystematicBiology.pdf", "https://rosenberglab.stanford.edu/papers/DeGiorgioRosenberg2016-TPB.pdf", "https://discovery.ucl.ac.uk/id/eprint/10146134/", "https://peercommunityjournal.org/item/10.24072/pcjournal.694.pdf", "https://carstenslab.osu.edu/Publication_files/Reid.etal.2014.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Carstens and Knowles p. 410 ask for critical study of how modeling affects species-tree inference. Eckert and Carstens apply the original ESP–COAL workflow to a controlled omitted-migration comparison. The related studies cover ancestral demes and recombination, and Reid et al. study hierarchical model fit in empirical data. Each result is tied to its estimator and design.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/3ee4de5a7b5bebb017792bf2a83b06c1129d7e6c/answers/literature--carstens2007.8-species-model-effects.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/3ee4de5a7b5bebb017792bf2a83b06c1129d7e6c/relationships/carstens2007.8--literature--carstens2007.8-species-model-effects.json", "https://carstenslab.osu.edu/Publication_files/Carstens%2BKnowles.2007.SystBiol.pdf", "https://carstenslab.osu.edu/Publication_files/Eckert%2BCarstens.2008.pdf", "https://faculty.washington.edu/leache/wordpress/wp-content/uploads/2014/06/2014SystematicBiology.pdf", "https://rosenberglab.stanford.edu/papers/DeGiorgioRosenberg2016-TPB.pdf", "https://discovery.ucl.ac.uk/id/eprint/10146134/", "https://peercommunityjournal.org/item/10.24072/pcjournal.694.pdf", "https://carstenslab.osu.edu/Publication_files/Reid.etal.2014.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-species-tree/degnan2009": [
