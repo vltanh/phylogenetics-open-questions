@@ -1,0 +1,9 @@
+# Source and verification scope
+
+Bordewich and Semple, Theorem 2.1, identify the rooted subtree prune and regraft distance with the marked agreement forest optimum. Olver and coauthors, Remark after Definition 2, construct the marked input by making the old root and fresh label children of a new root. The published rooted approximation concerns this marked instance.
+
+For an unmarked feasible forest, adding the marker to a block extends its span from its least common ancestor to the new root. It preserves agreement of the restricted topologies. Feasibility holds exactly when the added ancestral path in each tree misses every other span. Each bottom-up report crosses an edge only if it represents a nonempty proper part of a block. This paints precisely the spans. A traversal that stops at the first painted vertex on each path finds precisely the visible blocks. With dense block indices, the traversals and intersection use linear time and space.
+
+Deleting the marker never increases the cut count, and adding it as a singleton increases that count by one. A cost-preserving lift exists exactly when an optimal unmarked partition contains a common visible block. The code compares the visibility traversal with all direct marked lifts of all feasible partitions through five taxa. An independent shortest-path check through the same scope also compares rooted prune and regraft distances with marked optimum cut counts.
+
+The [archived Lean project](https://github.com/vltanh/phylogenetics-open-questions/tree/59a7f2dea624438a78243cbebd496cd101396a72/answers/packages/hein1996.1-subtree-transfer-ratio/lean) builds with unfinished proofs. The axiom report includes `sorryAx` for the marked distance, approximation, marker visibility, optimum gap and runtime targets. The manuscript and executable carry the marker result.
