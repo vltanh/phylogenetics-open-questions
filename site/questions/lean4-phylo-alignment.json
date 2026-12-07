@@ -20483,9 +20483,100 @@
    "text": "Iteratively refine a score (SP or WSP) that incorporates modulatory factors such as position- and residue-specific gap penalties, divergence-dependent substitution matrices and site-specific substitution preferences, which is likely to improve alignment quality further.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "Discussion, pp. 833–834",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "Fixed divergence-selected matrices, site substitutions, pair weights and residue-coordinate gap openings and extensions define one projected sum-of-pairs objective. Exact singleton reinsertions improve this objective until every singleton neighborhood is locally optimal. Structural alignment accuracy remains empirical.",
+     "publication": "draft",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Exact singleton refinement for residue-annotated sum-of-pairs alignment",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/gotoh1996.4-residue-annotated-refinement",
+       "shows": "With fixed pair weights, divergence-specific base matrices, per-site substitution terms and residue-coordinate gap opening and extension costs, a range-add maximum sweep exactly aligns a query of length $m$ to $r$ retained aligned rows of width $L$ in $O((r+1)(L+1)(m+1)\\log(L+2))$ arithmetic operations. Strict reinsertion improvements terminate at a local optimum for every singleton neighborhood of the full weighted projected sum-of-pairs score.",
+       "draft": true
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "lean": [
+      {
+       "name": "AnnotatedWSP",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/gotoh1996.4-residue-annotated-refinement/lean",
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "The formal interfaces cover the projected gap and run identities, optimality of the scalar recurrence on rational scores, retained-pair score invariance, finiteness, strict termination and local optimality under exact nonimproving singleton updates. The manuscript gives the segment-tree acceleration, its complexity and the implemented traceback.",
+          "evidence": ["answers/packages/gotoh1996.4-residue-annotated-refinement/docs/CLAIM_MAP.md", "answers/packages/gotoh1996.4-residue-annotated-refinement/lean/AnnotatedWSP/Defs.lean", "answers/packages/gotoh1996.4-residue-annotated-refinement/lean/palomar/AnnotatedWSP/Challenge.lean", "answers/packages/gotoh1996.4-residue-annotated-refinement/lean/palomar/AnnotatedWSP/formalization.yaml"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-06",
+          "note": "The extracted archive with SHA-256 a827a338bc2f3f11586fc754f05ff428a8bd52f4ba74b8ff962577fa2a8e861d passes the v0.4 schema, standard-library executable checks, pinned Lake build and target axiom audit. Comparator accepts the Solution through Lean, NanoDa and verified Con-Ron. The target proofs use propext, Quot.sound and Classical.choice.",
+          "evidence": ["answers/packages/gotoh1996.4-residue-annotated-refinement/palomar-source.zip.sha256", "answers/packages/gotoh1996.4-residue-annotated-refinement/lean/lean-toolchain", "answers/packages/gotoh1996.4-residue-annotated-refinement/lean/scripts/Audit.lean", "answers/packages/gotoh1996.4-residue-annotated-refinement/lean/palomar/AnnotatedWSP/comparator.json", "answers/packages/gotoh1996.4-residue-annotated-refinement/lean/palomar/AnnotatedWSP/formalization.yaml"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-06",
+          "note": "Induction over profile-only runs gives the last projected event and the exact accumulated scores. Induction on the query layer gives a legal witness for each retained optimum and bounds every legal query prefix. The last profile run yields the exact final maximum. Removing a row preserves all retained projections. An alignment has length bounded by its total input residue count and entries taken from finite row alphabets.",
+          "evidence": ["answers/packages/gotoh1996.4-residue-annotated-refinement/lean/AnnotatedWSP/Projection.lean", "answers/packages/gotoh1996.4-residue-annotated-refinement/lean/AnnotatedWSP/Dynamic.lean", "answers/packages/gotoh1996.4-residue-annotated-refinement/lean/AnnotatedWSP/Refinement.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "For a candidate with last query step at k, the final projected event is a profile event exactly when an occupied column follows k. Otherwise the last event is determined by the query-step mode and occupancy at k. The resulting opening intervals give the exact range updates. The recurrence partitions every legal path at its query-consuming steps. Retained pair projections preserve their scores and strict improvement can visit only finitely many alignments. Independent column-placement enumeration, grouping of projected runs and range-tree checks verify the executable on synthetic inputs.",
+        "evidence": ["https://doi.org/10.1006/jmbi.1996.0679", "https://doi.org/10.1007/BFb0030790", "https://github.com/vltanh/phylogenetics-open-questions/pull/937/commits/5152d77202fd3aefc74273d65308d8f2622f9b5f", "answers/packages/gotoh1996.4-residue-annotated-refinement/docs/paper.pdf", "answers/packages/gotoh1996.4-residue-annotated-refinement/checks/verify.py", "answers/packages/gotoh1996.4-residue-annotated-refinement/checks/independent.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Gotoh’s discussion proposes residue-dependent gap costs, divergence-dependent substitutions and site-specific preferences during iterative SP or WSP refinement. The draft realizes these in one objective fixed in residue coordinates. Kececioglu and Zhang give the uniform affine update. The mixed-context model in Kececioglu, Kim and Wheeler Eq. (6) fits the coordinate score. Their reported Opal study uses BLOSUM62 and leaves the modified merge algorithm outside its analysis.",
+        "evidence": ["https://doi.org/10.1006/jmbi.1996.0679", "https://doi.org/10.1007/BFb0030790", "https://doi.org/10.1089/cmb.2009.0222", "https://github.com/vltanh/phylogenetics-open-questions/pull/937/commits/5152d77202fd3aefc74273d65308d8f2622f9b5f", "answers/packages/gotoh1996.4-residue-annotated-refinement/docs/paper.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "COFFEE and SAGA use position-specific match support and percent-identity pair weights from a fixed CLUSTAL W library. The library reflects the pairwise local gap choices indirectly. Explicit residue-coordinate gap charges fall outside the COFFEE score.",
