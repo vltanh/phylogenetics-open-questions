@@ -7459,10 +7459,70 @@
  "lean4-phylo-alignment/loytynoja2005": [
   {
    "id": "loytynoja2005.1",
-   "text": "Extend the pair-HMM model of progressive alignment with insertions, for example to take multiple evolutionary processes into account, and use standard HMM tools to estimate its parameters and compute posterior probabilities for the solutions obtained.",
+   "text": "Extend the pair-HMM model of progressive alignment with insertions, for example to handle multiple evolutionary processes, and use standard HMM tools to estimate model parameters or compute posterior probabilities for the resulting alignments.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 10562"
+   "state": "solved",
+   "at": "Discussion, p. 10562",
+   "answer": "Löytynoja and Goldman (2008) extended the insertion-aware algorithm to multiple evolutionary regimes and derived class probabilities and alignment reliability from forward–backward recursions. WebPRANK implements both posterior outputs.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Satisfies the source’s multiple-process extension and posterior-inference application. The reported posterior quantities are defined at individual pair stages under the specified model, with the selected alignment fixed for the structure calculation. General joint parameter fitting and marginalization over earlier alignments are beyond the reported result.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "An Algorithm for Progressive Multiple Alignment of Sequences with Insertions",
+       "url": "https://doi.org/10.1073/pnas.0409137102",
+       "authors": "Löytynoja, Goldman",
+       "year": "2005",
+       "shows": "Original insertion-aware progressive pair alignment and the alternative applications of parameter fitting or posterior inference."
+      },
+      {
+       "title": "A model of evolution and structure for multiple sequence alignment",
+       "url": "https://doi.org/10.1098/rstb.2008.0170",
+       "authors": "Ari Löytynoja and Nick Goldman",
+       "year": "2008",
+       "shows": "The evolutionary regimes, structure-class posterior conditional on a selected path, support marginalized over pair-alignment paths, and CAPZA2 examples."
+      },
+      {
+       "title": "webPRANK: a phylogeny-aware multiple sequence aligner with interactive alignment browser",
+       "url": "https://doi.org/10.1186/1471-2105-11-579",
+       "authors": "Ari Löytynoja and Nick Goldman",
+       "year": "2010",
+       "shows": "Operational progressive alignment with multiple processes and per-internal-node posterior output for reliability and structure."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/loytynoja2005.1-prank-posteriors",
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Equations (2.6) through (2.9) sum hidden class paths for a selected alignment. Section 2e sums alignment paths conditional on the child inputs to support the selected pair-stage transition. The v.140110 archive, built from source, emitted distinct state and support tracks at each internal node on synthetic DNA with the documented FAST/SLOW model. Their assessed class entries summed to 100 up to rounding. The paper’s CAPZA2 results establish the published cases.",
+        "evidence": ["https://doi.org/10.1098/rstb.2008.0170", "https://doi.org/10.1186/1471-2105-11-579", "https://github.com/ariloytynoja/prank-msa/blob/10c09e42cf298057cebbc539cf1536f2f86b6daf/binaries/previous_version/prank.source.140110.tgz", "https://ariloytynoja.github.io/prank-msa/docs/prank_structure_models.html", "https://github.com/vltanh/phylogenetics-open-questions/blob/0db35f8e4d0a1497092568c4c2def15d42e5aa94/answers/packages/loytynoja2005.1-prank-posteriors/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "The 2005 Discussion gives parameter estimation or posterior inference as alternative uses of the extendable pair HMM. The 2008 model realizes the multiple-process extension and posterior application, including CAPZA2 pair and progressive examples. WebPRANK describes the separate reliability and structure tracks in its Results and Figure 2.",
+        "evidence": ["https://pmc.ncbi.nlm.nih.gov/articles/PMC1180752/", "https://doi.org/10.1098/rstb.2008.0170", "https://doi.org/10.1186/1471-2105-11-579", "https://github.com/vltanh/phylogenetics-open-questions/pull/1448"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-alignment/lunter2005": [
@@ -13567,7 +13627,74 @@
    "text": "Apply to multiple protein alignment the ideas of recent genomic alignment algorithms that handle non-order-preserving evolutionary events such as duplications and translocations.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Results and discussion, p. 12"
+   "state": "solved",
+   "at": "Results and discussion, p. 12",
+   "answer": "ABA represents repeated and reordered protein domains in a directed graph, demonstrating both in one four-protein example. ProDA returns local multiple alignments of repeated and shuffled protein domains from unaligned sequences, with evaluation on BAliBASE 2.0 reference set 6.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The question asks for protein alignment methods handling homologies when domains occur in multiple copies or at different relative positions. ABA demonstrates both features on one set of proteins, and ProDA implements automated local block multiple alignment across repeat and shuffled configurations. Their outputs express present-day correspondences in a graph or a collection of local alignments.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "DIALIGN-T: An improved algorithm for segment-based multiple sequence alignment",
+       "url": "https://doi.org/10.1186/1471-2105-6-66",
+       "authors": "Subramanian et al.",
+       "year": "2005",
+       "shows": "Proposes adapting methods that handle duplications and translocations in genomes to multiple protein alignment."
+      },
+      {
+       "title": "A novel method for multiple alignment of sequences with repeated and shuffled elements",
+       "url": "https://doi.org/10.1101/gr.2657504",
+       "authors": "Raphael et al.",
+       "year": "2004",
+       "shows": "Defines a cyclic graph alignment that retains different observed domain orders and within-protein copies. Figure 8 represents domain shuffles, and Table 1 row 4 gives a GGDEF self-alignment spanning two occurrences in Q7MD98."
+      },
+      {
+       "title": "Multiple alignment of protein sequences with repeats and rearrangements",
+       "url": "https://doi.org/10.1093/nar/gkl511",
+       "authors": "Tu Minh Phuong, Chuong B. Do, Robert C. Edgar, Serafim Batzoglou",
+       "year": "2006",
+       "shows": "Implements automated blockwise multiple alignment of unaligned proteins and evaluates repeated and shuffled domains in BAliBASE 2.0 reference set 6."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/dialign-t.4-protein-rearrangements",
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "The ABA graph preserves input order along each walk and allows different walks to visit shared edges in different orders. Table 1 identifies the duplicated GGDEF edge within the Figure 8 graph. ProDA Table 1 reports residue sensitivity for its shared filtered BAliBASE 2.0 reference set 6 sample. A build of ProDA 1.0 with the Debian 1.0-14 patches reproduced the predicted opposite block orders and distinct repeated intervals on synthetic proteins. The ABA case was checked from the published graph and table.",
+        "evidence": ["https://pmc.ncbi.nlm.nih.gov/articles/PMC525693/", "https://ai.stanford.edu/~chuongdo/papers/proda.pdf", "https://deb.debian.org/debian/pool/main/p/proda/proda_1.0.orig.tar.gz", "https://deb.debian.org/debian/pool/main/p/proda/proda_1.0-14.dsc", "https://github.com/vltanh/phylogenetics-open-questions/blob/d95ef4f2f438002b20c42f628137ac5affad6237/answers/packages/dialign-t.4-protein-rearrangements/README.md"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "DIALIGN-T p. 12 proposes adapting non-order-preserving genomic alignment ideas to protein aligners and cites ABA. ABA Figure 8B and Table 1 row 4 give a combined protein case with reordered domains and a GGDEF repeat in Q7MD98. ProDA supplies an independent automated protein method with BAliBASE repeats and shuffled-domain comparisons.",
+        "evidence": ["https://doi.org/10.1186/1471-2105-6-66", "https://pmc.ncbi.nlm.nih.gov/articles/PMC525693/", "https://ai.stanford.edu/~chuongdo/papers/proda.pdf", "https://github.com/vltanh/phylogenetics-open-questions/pull/1435"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-alignment/hga-coffee": [
