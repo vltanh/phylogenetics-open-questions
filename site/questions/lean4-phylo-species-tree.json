@@ -27006,14 +27006,111 @@
    "text": "Increase the computational efficiency of the heuristic algorithm for the matrix representation with flipping (MRF) supertree problem, which is much slower than MC, MMC and MRP.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 306"
+   "state": "solved",
+   "at": "Discussion, p. 306",
+   "answer": "Chen et al. find the best rooted NNI, SPR and TBR neighbors for the minimum-flip score in $O(nm)$, $O(n^2m)$ and $O(n^3m)$ time, respectively, for $n$ taxa and $m$ character columns.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The follow-up accelerates complete neighborhood scans for the same rooted MRF criterion and branching operations. For each column the score minimizes, over candidate tree clades, flips of specified zero and one states. Unobserved states contribute no cost. The hill climber ends at a local optimum for its chosen neighborhood.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Improved Heuristics for Minimum-Flip Supertree Construction",
+       "url": "https://doi.org/10.1177/117693430600200003",
+       "authors": "Chen et al.",
+       "year": "2006",
+       "shows": "With $n$ taxa and $m$ matrix columns, a complete rooted NNI, SPR or TBR scan by rescoring every neighbor from scratch takes $O(n^2m)$, $O(n^3m)$ or $O(n^4m)$ time, respectively. The improved bounds are $O(nm)$, $O(n^2m)$ and $O(n^3m)$. Tables 1 and 2 report the rSPR and rTBR implementations on marsupial, cetartiodactyl and legume profiles."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Equation (1) counts known zeros in a clade and known ones outside it. Equations (2) and (3) minimize by column and sum. The Appendix reuses subtree and outside minima after one clade changes under rNNI. The rSPR recurrence updates the outside minimum while moving the graft point, with a linear pass per prune choice. rTBR factors the extra rerooting choices via three-way assignments. These counts yield the three complete-scan bounds. A small enumeration of ternary columns and rooted trees agreed with direct score recomputation for rNNI and the rSPR graft update, including grafts of rerooted subtrees. Tables 1 and 2 give the empirical CPU timings and source-tree agreement, with no known true topology for those profiles.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/4bbf9a4b3745987ff1030123fe9f223fb2d94da0/answers/literature--eulenstein2004.1--accelerated-mrf.json", "https://doi.org/10.1080/10635150490423719", "https://pmc.ncbi.nlm.nih.gov/articles/PMC2674677/"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Eulenstein et al. p. 306 seek to accelerate the rooted MRF heuristic. Chen et al. retain the known-state flip objective and rooted swap operations. Their bounds apply to finding the best neighbor of a single tree. The old and improved heuristics use different starting-tree and move-selection details.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/4bbf9a4b3745987ff1030123fe9f223fb2d94da0/answers/literature--eulenstein2004.1--accelerated-mrf.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/4bbf9a4b3745987ff1030123fe9f223fb2d94da0/relationships/eulenstein2004.1--literature--eulenstein2004.1--accelerated-mrf.json", "https://doi.org/10.1080/10635150490423719", "https://pmc.ncbi.nlm.nih.gov/articles/PMC2674677/"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "eulenstein2004.2",
    "text": "Develop new supertree algorithms that are both accurate and tractable.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 307"
+   "state": "solved",
+   "at": "Discussion, p. 307",
+   "answer": "Bad Clade Deletion is a polynomial-time rooted supertree heuristic with measured accuracy in the SMIDGen Outgroup simulations. FastRFS exactly optimizes the unrooted binary Robinson–Foulds objective in polynomial time given an allowed split set, and reports accuracy on simulated model trees.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The Discussion calls for tractable methods with good recovery of the underlying topology. BCD supplies a rooted example with an explicit polynomial bound and measured accuracy under the reported simulation and weighting conditions. FastRFS supplies an unrooted example with an exact optimization bound within the allowed split set and separate accuracy evidence from simulations. The reported comparisons concern the tested scaffold densities, weights and competing methods.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Bad Clade Deletion Supertrees: A Fast and Accurate Supertree Algorithm",
+       "url": "https://doi.org/10.1093/molbev/msx191",
+       "authors": "Fleischauer, Böcker",
+       "year": "2017",
+       "shows": "BCD uses minimum-weight character deletion cuts at recursive steps and computes a rooted supertree in $O(mn^3)$ time from a matrix with $n$ taxa and $m$ input character columns. In the 1,000-taxon SMIDGen Outgroup simulations, the bootstrap-weighted variant using greedy strict consensus merger (GSCM) preprocessing had the best $F_1$ score among the evaluated supertree methods at each tested scaffold factor. The branch-length-weighted variant had the best $F_1$ in all replicates of the separate 5,500-taxon study."
+      },
+      {
+       "title": "FastRFS: Fast and Accurate Robinson-Foulds Supertrees Using Constrained Exact Optimization",
+       "url": "https://doi.org/10.1093/bioinformatics/btw600",
+       "authors": "Vachaspati, Warnow",
+       "year": "2017",
+       "shows": "For $n$ taxa and $k$ source trees with a supplied allowed split set $X$ admitting a binary supertree, the dynamic program minimizes the summed Robinson–Foulds distances to the source trees in $O(|X|^2nk)$ time among unrooted binary supertrees using only splits in $X$. Each distance uses the candidate supertree restricted to the source leaf set. FastRFS-enhanced ranked first or tied for first by topological error in five of twelve simulated conditions and completed the 2,228-taxon legume dataset in 3,282 seconds in the study."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "BCD permits finite capacities only on the character-deletion arcs in the cut construction. The rooted greedy recursion inherits the stated O(m n^3) matrix bound from FlipCut. Figures 1 and 3 distinguish weighting, GSCM preprocessing and the simulation conditions. FastRFS Theorem 3 precomputes split support over disjoint pairs of allowed clades and finds an optimal binary tree by dynamic programming. Summed RF differs from twice the negative agreed-split count by a constant because the restricted candidate remains binary. Exhaustive small-tree scoring verified the recurrence on constrained profiles with missing taxa and polytomous sources. FastRFS Table 2 measures simulated topological error. The reported 3,282-second time in Section 3.5 includes enhanced split-set generation, with most of it spent computing the MRL tree.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/4bbf9a4b3745987ff1030123fe9f223fb2d94da0/answers/literature--eulenstein2004.2--tractable-supertrees.json", "https://doi.org/10.1093/molbev/msx191", "https://doi.org/10.1007/s00453-012-9698-3", "https://doi.org/10.1093/bioinformatics/btw600"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Eulenstein et al. p. 307 distinguish fast objective optimization from recovery of simulated ancestry. BCD addresses the rooted setting and reports both polynomial running time and measured F1 against known model trees. FastRFS gives an unrooted counterpart. Its exact optimization concerns a supplied feasible split set, and topological accuracy is assessed separately against simulated model trees.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/4bbf9a4b3745987ff1030123fe9f223fb2d94da0/answers/literature--eulenstein2004.2--tractable-supertrees.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/4bbf9a4b3745987ff1030123fe9f223fb2d94da0/relationships/eulenstein2004.2--literature--eulenstein2004.2--tractable-supertrees.json", "https://doi.org/10.1080/10635150490423719", "https://doi.org/10.1093/molbev/msx191", "https://doi.org/10.1093/bioinformatics/btw600"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-species-tree/chen2004": [
