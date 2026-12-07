@@ -1,0 +1,10 @@
+module
+
+import RareTransfer.Solution
+
+#print axioms RareTransferChallenge.worst_margin
+#print axioms RareTransferChallenge.sharp_radius
+#print axioms RareTransferChallenge.rate_threshold
+#print axioms RareTransferChallenge.finite_sample_bound
+#print axioms RareTransferChallenge.one_site_probability_gaps
+#print axioms RareTransferChallenge.one_site_filtered_radius
