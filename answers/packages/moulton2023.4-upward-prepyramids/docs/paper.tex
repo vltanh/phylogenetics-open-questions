@@ -1,0 +1,51 @@
+\documentclass[10pt]{article}
+\usepackage[margin=.87in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref,booktabs}
+\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
+\newtheorem{theorem}{Theorem}
+\title{Non-upward-planar prepyramids and the width of interval cover graphs}
+\author{Research draft for Moulton and Wu, Section 6}
+\date{}
+\begin{document}\maketitle
+\begin{abstract}
+Five taxa suffice for the Hasse network of a prepyramid to admit no upward drawing. Six suffice for ordinary nonplanarity, and both thresholds are sharp. We classify all failures on five taxa, construct arbitrary complete bipartite subgraphs, and show that worst-case treewidth and pathwidth grow linearly in the number of taxa.
+\end{abstract}
+Moulton and Wu [1, Sec.~6, p.~1296] ask whether the Hasse network $H(\mathcal C)$ of a prepyramid can fail upward planarity. A cluster system contains the full nonempty set $X$ and its singletons. In a prepyramid all its clusters are intervals in some common ordering of $X$. In $H(\mathcal C)$ one draws an arc from a cluster to each maximal proper subcluster. This is the regular network itself, with one vertex per cluster. Upward means consistently monotone in one vertical direction, so drawings may equivalently orient arcs downward from the root. Theorem~5.1 of [1] characterizes terminal planarity of regular networks by the stronger pyramid condition (closure under nonempty intersection). Their Figure~8 shows an upward-planar prepyramid which fails terminal planarity. The biclique in Hellmuth, Schaller and Stadler [2, Fig.~6] has multiple vertices representing the same cluster; its cluster family is a hierarchy, with a tree as Hasse diagram. Our vertices below all correspond to distinct intervals.
+\begin{theorem}\label{five}
+On $[5]$, add $A=[1,4]$, $B=[2,5]$, $C=[2,3]$, $D=[3,4]$ to the full set and the five singletons. Its Hasse network is not upward planar. More generally, in the fixed order on $[5]$, exactly those systems that contain $A,B,C,D$ and omit $[2,4]$ fail upward planarity. All five-taxon prepyramid Hasse networks are planar. Every prepyramid with at most four taxa is upward planar.
+\end{theorem}
+\begin{proof}
+The directed subgraph from $X$ to $\{3\}$ has layers $X; A,B; C,D;\{3\}$, with every possible arc between consecutive layers. If $[1,3]$ is added, the arc from $A$ to $C$ is replaced by a directed two-edge path; $[3,5]$ has the symmetrical effect between $B$ and $D$. Optional $[1,2]$ and $[4,5]$ do not interfere with the selected paths. Thus every listed family contains a directed subdivision of the same obstruction.
+In an upward drawing of this subgraph, all vertices are reachable from its unique source and can reach its unique sink. These two vertices lie on the outer face: they are its lowest and highest points. They could therefore be joined around the outer face. After suppressing the two-edge paths, the resulting undirected graph is $K_{3,3}$ on parts $\{A,B,\{3\}\}$ and $\{X,C,D\}$. This is impossible, proving the negative instances without computation.
+
+We give finite drawing certificates for the converse and both small thresholds. A horizontal line meeting the directed arcs of an upward drawing records, from left to right, a word of their upper endpoints. Start with the word consisting of the root alone, treating it as if it had one incoming arc. At a vertex all its incoming arcs arrive consecutively. Thus if the word contains a consecutive block of $\deg^-(v)$ copies of $v$, replace that block by the list of children of $v$ in any order. A complete sequence of such replacements ending in the empty word certifies an upward drawing. Indeed, use one horizontal strip per replacement, collapse its consecutive incoming arcs to $v$, and fan out the new arcs. All other arcs preserve horizontal order across the strip and can be joined without crossings. The word is sufficient because the endpoint identifies the required absorption, and the order transports each individual arc from its original emission. For necessity one may perturb the vertex heights of an upward straight-line drawing to be distinct [1, Sec.~2]. A common endpoint's arcs must form the stated block immediately below it.
+
+Enumerate every subset of the intervals of lengths $2,\ldots,n-1$, add the required full set and singletons, and compute covers by strict inclusion with no intermediate member. Starting from the root word, try each available block and every permutation of its successors, stopping on an empty word. Each move processes a vertex once. The companion checker independently replays every successful word sequence. Results in a fixed taxon order are
+\[
+\begin{array}{c|rrrrr}
+ n&1&2&3&4&5\\\hline
+ \text{upward certificates}&1&1&4&32&496\\
+ \text{directed obstructions}&0&0&0&0&16 .
+\end{array}
+\]
+The sixteen systems in the last cell vary in the four optional intervals listed above, chosen independently, while $[2,4]$ is absent. For each of them the package gives cyclic neighbour orders for an ordinary plane embedding. Verify that the orders exhaust the incident darts once per vertex, follow each directed edge $(u,v)$ by $(v,w)$ with $w$ next after $u$ around $v$, and count the resulting cycles as faces. Each of the sixteen connected graphs has $|V|-|E|+|F|=2$. The rotation system therefore embeds it in the sphere. Every prepyramid is represented by at least one of the fixed-order cases after relabelling.
+\end{proof}
+\begin{theorem}\label{k}
+For $p\ge2$ and $q\ge3$ there is a prepyramid on $2p+q-3$ taxa whose Hasse diagram contains $K_{p,q}$ as a subgraph. The least number of taxa admitting a nonplanar prepyramid Hasse diagram is six.
+\end{theorem}
+\begin{proof}
+Set $n=2p+q-3$. In addition to $[n]$ and its singletons take $I_i=[i,i+p+q-3]$, $1\le i\le p$. The $p$ intervals are distinct, incomparable and maximal proper clusters. They share $[p,p+q-2]$, which supplies $q-1$ singletons. Every $I_i$ is adjacent both to the root and to each shared singleton, giving the biclique. At $p=q=3$ the intervals are $[1,4],[2,5],[3,6]$. Use Theorem~\ref{five} for the lower threshold. More generally one obtains the same biclique on every larger ground set by adding exterior taxa as singleton children of the enlarged root.
+\end{proof}
+\begin{theorem}\label{width}
+On $n$ taxa every prepyramid Hasse graph has pathwidth at most $n$. For every $n\ge6$ some such graph has treewidth at least $\lfloor(n+3)/3\rfloor$. Thus worst-case treewidth and pathwidth are $\Theta(n)$; the orientable genera are also unbounded.
+\end{theorem}
+\begin{proof}
+Order intervals $[a,b]$ by increasing $a$, breaking ties by decreasing $b$. This is a linear extension from larger to smaller clusters. Fix a prefix and call a processed interval active if it has an unprocessed neighbour. For any end $b$ only the most recently processed interval with that end can be active. Otherwise, suppose that $[a,b]$ precedes processed $[a',b]$ and has a later, unprocessed cover neighbour $[c,d]$. Then $a<a'\le c$ and $d\le b$, so $[a',b]$ is strictly intermediate, contrary to cover adjacency. There are at most $n$ active vertices. A bag consisting of the next interval and the preceding active set has size at most $n+1$. These bags cover all edges, and each vertex is present consecutively until its last later neighbour, proving the pathwidth bound.
+
+Take $t=\lfloor(n+3)/3\rfloor$. By Theorem~\ref{k} there is a $K_{t,t}$ subgraph, enlarging the taxon set if necessary. It has a $K_{t+1}$ minor by contracting $t-1$ independent matching edges and retaining the two uncontracted endpoints. Treewidth is minor-monotone, and a clique on $t+1$ vertices has treewidth $t$. Pathwidth dominates treewidth. Finally Euler's inequality for a simple bipartite graph in orientable genus $g$ gives $pq\le 2(p+q)-4+4g$. The balanced bicliques force arbitrarily large genus.
+\end{proof}
+\begin{thebibliography}{9}\small
+\bibitem{mw} V. Moulton and T. Wu, \href{https://doi.org/10.1109/TCBB.2022.3185670}{Planar rooted phylogenetic networks}, IEEE/ACM Trans. Comput. Biol. Bioinform. 20 (2023), Secs.~2, 5--6.
+\bibitem{cl} M. Hellmuth, D. Schaller and P. F. Stadler, \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC10564800/}{Clustering systems of phylogenetic networks}, Theory Biosci. (2023), Fig.~6 and accompanying construction.
+\end{thebibliography}
+\end{document}
