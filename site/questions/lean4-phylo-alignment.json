@@ -20613,7 +20613,105 @@
    "text": "Pursue higher-accuracy alignment by specifying other decomposable quality measures (e.g. one penalizing overprediction of matches) and deriving algorithms that maximize their expected value under the model.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 336"
+   "state": "partial",
+   "at": "Discussion, p. 336",
+   "answer": "AMAP and generalized centroid estimation give exact pairwise decoders for alternative posterior gains. AMAP and Fast Statistical Alignment use greedy approaches to the gap-aware multirow objective.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "For pair alignments Hamada and colleagues optimize expected weighted true matches plus true negatives by dynamic programming. Subtracting the constant all-unpredicted true-negative contribution leaves a weighted correct-match reward minus a false-match penalty. The decoder is pairwise.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Generalized Centroid Estimators in Bioinformatics",
+       "url": "https://doi.org/10.1371/journal.pone.0016450",
+       "authors": "Hamada, Kiryu, Iwasaki, Asai",
+       "year": "2011",
+       "shows": "Generalized centroid estimators use a parameter to weight predictive gains and can target different evaluation measures, including for alignments."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Generalized Centroid Estimators, Theorems 2–3 and Example 3, Equation (9), gives a pairwise dynamic program with gain (gamma + 1) times the marginal match probability minus one. This equals gamma times the expected true-positive gain minus the expected false positives, and the all-unpredicted true-negative contribution is constant. The result applies directly to the alternative pairwise objective proposed in ProbCons p. 336.",
+        "evidence": ["https://doi.org/10.1101/gr.2821705", "https://doi.org/10.1371/journal.pone.0016450", "https://github.com/vltanh/phylogenetics-open-questions/blob/0a507fd165794d5cdeb8bf313c95e173efb3b4ba/relationships/probcons.7--literature--probcons.4--centroid.json"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The distance-based objective rewards correct matches and correct unpaired positions from pair-HMM posteriors. The Methods describe greedy sequence annealing and iterative refinement for multiple rows.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Fast Statistical Alignment",
+       "url": "https://doi.org/10.1371/journal.pcbi.1000392",
+       "authors": "Bradley et al.",
+       "year": "2009",
+       "shows": "Fast Statistical Alignment uses gap-aware expected accuracy and reports effects of its default and maximum-sensitivity settings on recall and positive predictive value."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Fast Statistical Alignment, Methods, gives the posterior expected distance objective and greedy sequence annealing. Its Iterative refinement section states why the greedy alignment can miss the global optimum. The gap rewards address the ProbCons question about the expected gain while the multirow search is heuristic.",
+        "evidence": ["https://doi.org/10.1101/gr.2821705", "https://doi.org/10.1371/journal.pcbi.1000392", "https://github.com/vltanh/phylogenetics-open-questions/blob/0a507fd165794d5cdeb8bf313c95e173efb3b4ba/relationships/probcons.7--literature--probcons.4--fsa.json"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "Directly implements one decomposable score discouraging excess matches. The pairwise decoder has an exact optimum. The multirow method uses greedy column merges, leaving exact multirow maximization open.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Multiple alignment by sequence annealing",
+       "url": "https://doi.org/10.1093/bioinformatics/btl311",
+       "authors": "Ariel S. Schwartz and Lior Pachter",
+       "year": "2007",
+       "shows": "Defines the match and gap rewards, identifies the gap factor for expected AMA, refers to exact pairwise dynamic programming and gives greedy multiple-sequence annealing."
+      },
+      {
+       "title": "Alignment Metric Accuracy",
+       "url": "https://arxiv.org/abs/q-bio/0510052",
+       "authors": "Ariel S. Schwartz, Eugene W. Myers and Lior Pachter",
+       "year": "2005",
+       "shows": "Defines the sum of projected alignment distances and supplies the exact pairwise optimization for the gap-weighted posterior score."
+      }
+     ],
+     "stages": {
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "ProbCons p. 336 asks for decomposable posterior quality measures that penalize excessive matches. Alignment Metric Accuracy Section 3.2 Equation (18) optimizes a sum of expected matches and gap rewards for a pair. Multiple alignment by sequence annealing Section 2.1 Equation (1) applies the sum over row pairs. Its greedy column merges leave exact multirow decoding open.",
+        "evidence": ["https://doi.org/10.1101/gr.2821705", "https://arxiv.org/abs/q-bio/0510052", "https://academic.oup.com/bioinformatics/article/23/2/e24/202846", "https://github.com/vltanh/phylogenetics-open-questions/blob/0a507fd165794d5cdeb8bf313c95e173efb3b4ba/relationships/probcons.7--literature--probcons.7--amap-gap-factor-decoding.json"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "probcons.8",
