@@ -10369,7 +10369,66 @@
    "text": "Tuning the top-hits heuristic might reduce the projected 2–4 weeks needed to infer a tree for a million rRNA sequences.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, Scaling to a Million Sequences, p. 1649"
+   "state": "solved",
+   "at": "Discussion, Scaling to a Million Sequences, p. 1649",
+   "answer": "Author benchmarks show that FastTree's aggressive top-hit mode speeds the top-hit and neighbor-joining phases. Published single-precision runs on the 1,075,170-row Greengenes alignment take 17.2 hours with VeryFastTree 4.0.3 and 57.7 hours with FastTree 2.1.11, with 858,234 distinct input sequences retained for inference.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Author documentation confirms tuning the top-hit and neighbor-joining phase, and published tree-inference runs are substantially below the original weeks-scale projection for a million-row empirical rRNA alignment. Timings are hardware- and input-specific. The run on one million nucleotide rows and 989,109 unique sequences is a separate benchmark. The 2024 speed gains also use parallelization of other stages, so the full-run gains cannot be attributed to top hits alone.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "FastTree: Computing Large Minimum Evolution Trees with Profiles Instead of a Distance Matrix",
+       "url": "https://doi.org/10.1093/molbev/msp077",
+       "authors": "Price, Dehal, Arkin",
+       "year": "2009",
+       "shows": "Forecasts 2–4 weeks for million-sequence rRNA inference and proposes tuning top hits."
+      },
+      {
+       "title": "FastTree 2.2: Approximately-Maximum-Likelihood Trees for Large Alignments",
+       "url": "https://morgannprice.github.io/fasttree/#speed",
+       "authors": "Morgan N. Price",
+       "year": "2026",
+       "shows": "Documents -fastest, more aggressive top hits and skipped local neighbor-joining hill climbing, and reports about fourfold combined phase speedup on about 237,000 16S rRNAs."
+      },
+      {
+       "title": "Efficient phylogenetic tree inference for massive taxonomic datasets: harnessing the power of a server to analyze 1 million taxa",
+       "url": "https://doi.org/10.1093/gigascience/giae055",
+       "authors": "César Piñeiro, Juan C. Pichel",
+       "year": "2024",
+       "shows": "Reports both row and unique-sequence counts, matched software versions and hardware, and measured tree-inference times 17.2 and 57.7 hours for Greengenes and 35.8 hours and 4.8 days for the one-million-row nucleotide benchmark."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "The roughly fourfold result covers the two stages jointly under the documented faster mode. The GigaScience table and running-time section give matched software versions, inputs and platform for the full inference benchmarks.",
+        "evidence": ["https://pmc.ncbi.nlm.nih.gov/articles/PMC2693737/", "https://morgannprice.github.io/fasttree/#speed", "https://academic.oup.com/gigascience/article/doi/10.1093/gigascience/giae055/7730000"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Price, Dehal and Arkin ask about both tuning the top-hits phase and scaling to million-row rRNA input. The FastTree documentation specifies the tuning and Piñeiro and Pichel report the full runs. The empirical dataset's distinct sequences are distinguished from its input rows.",
+        "evidence": ["https://pmc.ncbi.nlm.nih.gov/articles/PMC2693737/", "https://morgannprice.github.io/fasttree/#speed", "https://academic.oup.com/gigascience/article/doi/10.1093/gigascience/giae055/7730000"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-gene-tree/ninja": [
@@ -34875,7 +34934,65 @@
    "text": "BPAnalysis computes the breakpoint phylogeny by enumerating all tree topologies and labelling the internal nodes of each by iterated breakpoint medians, each solved exactly through a reduction to the Travelling Salesman Problem; on the 13 Campanulaceae genomes with 105 gene segments it would take centuries. Implement the method more effectively, by hill climbing or branch-and-bound through tree space and by fast heuristic TSP solvers in place of exact ones, so that it applies to datasets of that size.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 5 (Conclusions), p. 118"
+   "state": "solved",
+   "at": "Section 5 (Conclusions), p. 118",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "The published implementation reaches the requested practical regime under the same signed circular breakpoint score on the same input. It replaces exhaustive topology search with a greedy choice among recursive bipartitions, and replaces median-via-TSP with a direct exact algorithm. GRAPPA separately tested heuristic TSP substitutions. The measured score 89 is feasible and is the best returned by the bipartition run. Global optimality and runtime on arbitrary datasets of these dimensions remain open in the cited experiment.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Breakpoint medians and breakpoint phylogenies: a fixed-parameter approach",
+       "url": "https://doi.org/10.1093/bioinformatics/18.suppl_2.s128",
+       "authors": "Jens Gramm, Rolf Niedermeier",
+       "year": "2002",
+       "shows": "Algorithm BM replaces TSP with exact branching on the breakpoint budget. The reconstruction starts with a virtual root labelled by a median. Candidate bipartitions are ranked by the summed optimum median costs of each side with the current root label included, and the algorithm recurses on chosen bipartitions. On the original 13-genome dataset the displayed score-89 reconstruction admits 216 binary refinements with the same score, by assigning the repeated ancestral label along edges of length zero. For the metric correspondence, rotate every circular signed order to begin at a chosen positive marker, reversing the order and negating all signs first if needed, and replace that marker by the two terminal sentinels of a linear order. This represents the two extremities of that marker separately and preserves every adjacency match, including the last-to-first match, so the breakpoint scores coincide."
+      },
+      {
+       "title": "A New Implementation and Detailed Study of Breakpoint Analysis",
+       "url": "https://doi.org/10.1142/9789814447362_0056",
+       "authors": "Moret et al.",
+       "year": "2001",
+       "shows": "GRAPPA implemented greedy and simple and chained Lin–Kernighan breakpoint-median heuristics. On the 13/105 rate benchmark its exact TSP variant processed about 6,600 tree candidates per second, from the reported greedy rate of 23,100 divided by 3.5, whereas simple and chained Lin–Kernighan were slower. The greedy solver was faster and tended to yield poorer labels. The table reports measured processing rates, from which completion times can be extrapolated."
+      },
+      {
+       "title": "An Empirical Comparison of Phylogenetic Methods on Chloroplast Gene Order Data in Campanulaceae",
+       "url": "https://doi.org/10.1007/978-94-011-4309-7_11",
+       "authors": "Cosner et al.",
+       "year": "2000",
+       "shows": "The original BPAnalysis run on these circular orders reported score 96 after 43 hours without completion. The authors proposed reducing the topology search and accelerating the median solver to make comparable datasets practical."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Cutting a signed circle at a marker and putting its extremities at the two sentinel positions preserves adjacency matches. The dissertation establishes how labelling the inserted vertices along contracted zero-cost edges preserves the displayed score. The heuristic supplies a feasible reconstruction.",
+        "evidence": ["https://www.cs.unm.edu/~moret/dcaf.pdf#page=5", "https://academic.oup.com/bioinformatics/article/18/suppl_2/S128/190554", "https://d-nb.info/973911271/34#page=147", "https://psb.stanford.edu/psb-online/proceedings/psb01/moret.pdf#page=11"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-06",
+        "note": "Gramm and Niedermeier's recursive tree search processes the same Campanulaceae input and reports a feasible lower score. The GRAPPA comparison measures exact and heuristic median throughput separately on the same benchmark.",
+        "evidence": ["https://www.cs.unm.edu/~moret/dcaf.pdf#page=5", "https://academic.oup.com/bioinformatics/article/18/suppl_2/S128/190554", "https://d-nb.info/973911271/34#page=147", "https://psb.stanford.edu/psb-online/proceedings/psb01/moret.pdf#page=11"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "cosner2000-empirical.6",
