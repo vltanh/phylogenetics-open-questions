@@ -1,0 +1,162 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{example}{Example}
+\title{Shared environmental responses and identification of Brownian phylogenies}
+\author{Formal Phylogenetics research project}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Cavalli-Sforza and Edwards asked how to include similar selective responses in different populations when their Brownian model assumes independent evolution on branches. We add shared random directional responses to the branch increments of that Gaussian approximation. The resulting covariance supports exact likelihood evaluation and also describes lineages attracted to shared, randomly varying optima under a common Ornstein--Uhlenbeck pull. For a clock tree, we give a linear-programming test for compatibility with a fixed candidate topology and for possible confusion between two candidate topologies. We prove a recovery criterion from tip variances and show that it covers every single nonnegative exposure profile. With several profiles, two distinct positive-length quartet topologies can have exactly the same law even when the profiles and the common tree height are known.
+\end{abstract}
+
+\section{Question and model}
+Cavalli-Sforza and Edwards~\cite{CE} use a Gaussian approximation for transformed allele frequencies, with variance proportional to time and branchwise independence in the absence of shared selective effects (pp.~554--555). Their discussion (p.~568) asks how to handle convergence and parallelism driven by similar environmental stimuli. They already distinguish a directional effect acting equally in all populations from effects acting in different populations. We retain the Gaussian approximation. In the model below, disjoint branches can share a random component even conditional on their starting values when these are fixed, as for daughter branches at the root.
+
+Gaussian mixed models already combine independent structured covariance components~\cite[Section II, equations (2)--(5)]{HHY}. Hansen's model and the development by Butler and King give different branches potentially shared, specified adaptive optima~\cite[Equation (1) and Appendix A]{BK}. Hansen, Pienaar and Orzack derive regression and covariance with stochastic
+Brownian predictors of the optimum~\cite{HPO}. Manceau, Lambert and Morlon allow direct interactions among lineages through the current trait values of other populations~\cite[Equations (2)--(7)]{MLM}. Here the same latent responses act on the branches according to known
+exposures. The covariance separates these responses from an unknown tree
+under a diagonal-contrast condition.
+
+Let $T$ be a rooted binary tree with $n\ge 2$ labeled tips, no stem, and positive edge variance lengths $b_e$. With a common Brownian rate, a variance length is the product of that rate and the duration. For the inference results we assume a clock, so every root-to-tip path has the same sum $h$ of variance lengths. The root trait is the fixed scalar $\mu$. For each edge $e$ and stimulus $g=1,\ldots,r$, let $w_{eg}\ge 0$ be the accumulated effect per unit of response. Write $v_{ig}=\sum_{e\in P(i)}w_{eg}$ for the cumulative exposure at tip $i$. The inference results take the entire matrix $V=(v_{ig})$ as known and common to the candidate trees. Nonnegative designs can always be realized by placing $v_{ig}$ on the terminal edge for tip $i$.
+
+Independently over edges draw $D_e\sim N(0,b_e)$, and independently over stimuli draw $R_g\sim N(0,\lambda_g)$, with $\lambda_g\ge0$ and all $D_e$ independent of all $R_g$. The increment on $e$ is $D_e+\sum_g w_{eg}R_g$. Each trait replicate has fresh independent draws from these same laws. A nonzero mean of $R_g$ would only add a fixed mean term $v_g \mathbb E[R_g]$. Zero mean represents variation across traits in the direction of a shared response. Two edges after a root split exposed to the same stimulus have correlated increments if their exposure coefficients and its variance are positive. This correlation survives conditioning on their fixed common starting state.
+
+\begin{proposition}[Tip law]
+Let $\boldsymbol{1}_e$ indicate the tips descended from edge $e$ and $v_g$ be column $g$ of $V$. The trait vector has law $N(\mu\boldsymbol{1},\Sigma)$, where
+\begin{equation}
+ B_T(b)=\sum_e b_e\boldsymbol{1}_e\boldsymbol{1}_e^{\mathsf T},
+ \qquad
+ E_V(\lambda)=\sum_g\lambda_g v_gv_g^{\mathsf T},
+ \qquad
+ \Sigma=B_T(b)+E_V(\lambda).                                      \label{eq:cov}
+\end{equation}
+The matrix is positive definite. In the clock case $B_T(b)_{ii}=h$, and $B_T(b)_{ij}$ for $i\ne j$ is the depth of the most recent common ancestor of $i,j$ in variance units.
+\end{proposition}
+\begin{proof}
+The tip vector is $\mu\boldsymbol{1}+\sum_e D_e\boldsymbol{1}_e+\sum_gR_gv_g$. Independence gives the covariance of this linear image of a Gaussian vector. The sum of the terminal-edge contributions is positive diagonal, and all other terms are positive semidefinite. The shared edges of $P(i)$ and $P(j)$ end at their most recent common ancestor.
+\end{proof}
+For $m$ independent observations $y_k$ and known $\mu$, put $S=m^{-1}\sum_k(y_k-\mu\boldsymbol 1)(y_k-\mu\boldsymbol 1)^{\mathsf T}$. Up to a constant, the log likelihood is
+\[
+ -\frac m2\bigl(\log\det\Sigma+\operatorname{tr}(\Sigma^{-1}S)\bigr).
+\]
+This can be evaluated using a Cholesky factor of the $n\times n$ matrix. The same model permits estimation of $\mu$ by generalized least squares for fixed $\Sigma$.
+
+\section{Convergence toward shared optima}
+The covariance analysis also applies when selection drives absolute trait values toward the same optimum. Let $H$ be the common time from the root to the tips, $\alpha>0$ a common strength of mean reversion, and $\sigma>0$ a common diffusion scale. On edge $e$ at time $s$ from the root, set
+\[
+ dX=\alpha\left(\theta_0+\sum_g q_{eg}(s)R_g-X\right)ds+\sigma\,dW_e(s).
+\]
+Here $\theta_0$ is fixed, $W_e$ are independent Brownian motions, and $q_{eg}$ are known bounded piecewise continuous nonnegative exposure intensities. The $R_g$ are independent of the Brownian motions and shared as above. During an interval on which two lineages have the same exposure functions, their conditional mean difference given the environmental draws and both starting states decays exponentially at rate $\alpha$. Their increments can remain correlated after averaging over the shared draws.
+
+\begin{proposition}[Effective clock under common pull] \label{prop:ou}
+With fixed root value $\mu$, the tip mean is $(\theta_0+e^{-\alpha H}(\mu-\theta_0))\boldsymbol{1}$ and the covariance is \eqref{eq:cov} with
+\[
+ b_e=\sigma^2\int_{s_e}^{t_e} e^{-2\alpha(H-s)}\,ds,\qquad
+ v_{ig}=\alpha\sum_{e\in P(i)}\int_{s_e}^{t_e} e^{-\alpha(H-s)}q_{eg}(s)\,ds.
+\]
+Here $s_e,t_e$ are the parent and child times of $e$. These positive $b_e$ are clock lengths. If $\alpha,\sigma,H$ are known, identifying the effective depths also identifies the times of all vertices.
+\end{proposition}
+\begin{proof}
+On a root-to-tip path, solve the linear equation by the integrating factor $e^{\alpha s}$. The terminal coefficient of an innovation at time $s$ is $e^{-\alpha(H-s)}$. The stochastic integrals over different edges are independent centered Gaussians with the displayed variances by the It\^{o} isometry. The remaining random contribution is linear in the $R_g$ with the displayed coefficients. A complete path partitions $[0,H]$, so its variance length is the same integral over that interval for every tip. The map from a vertex time $t$ to its depth in variance units is $\sigma^2\int_0^t e^{-2\alpha(H-s)}ds$, strictly increasing. This proves the final claim by inversion.
+\end{proof}
+
+\section{Identification from the exact tip law}
+The pure clock covariance $B=B_T(b)$ uniquely gives $T$ and its variance lengths. For $0<s\le h$, the condition $B_{ij}\ge s$ on different tips means they belong to the same component at depth $s$ in the tree traced from the root. With equality to itself included, this partitions the tips. As $s$ varies, the blocks are exactly the descendant sets of the edges together with the full tip set at depth zero. Strict positivity ensures each proper clade occurs over a nonempty depth interval. The depth of a nonsingleton clade is the minimum $B_{ij}$ over its distinct members, the root depth is zero, and singleton depths are $h$. Subtracting parent depth gives each variance length. Since the root has two children, $\min_{i<j}B_{ij}=0$.
+
+\begin{theorem}[Recovery from diagonal contrasts] \label{thm:restore}
+Fix a reference tip $1$. Define the linear map $D_V$ by
+\[
+ (D_V u)_i=\sum_g (v_{ig}^2-v_{1g}^2)u_g.
+\]
+Suppose that every $u\in\ker D_V$ satisfies $E_V(u)\in\mathbb R\,\boldsymbol{1}\boldsymbol{1}^{\mathsf T}$, where $E_V$ is extended linearly to signed coefficients. Then the law identifies the rooted labeled tree, all edge variance lengths, and the environmental covariance matrix. In particular, it suffices that $D_V$ have full column rank, or that $V$ consist of just one nonnegative column. Individual environmental variances are identified when the matrices $v_gv_g^{\mathsf T}$ are linearly independent.
+\end{theorem}
+\begin{proof}
+Given $\Sigma$, solve $D_V\hat\lambda=(\Sigma_{ii}-\Sigma_{11})_i$ for any real $\hat\lambda$. The true $\lambda$ solves these equations because the Brownian diagonal is constant. Under the hypothesis, $M=\Sigma-E_V(\hat\lambda)$ is $B$ plus a scalar multiple of the all-ones matrix. Subtract $\min_{i<j}M_{ij}$ from every entry of $M$ to recover $B$, hence also $E_V(\lambda)=\Sigma-B$. Linear independence gives uniqueness of the coefficients.
+
+Full column rank makes the kernel zero. With one column, either some squared exposures differ, giving full column rank, or every squared exposure agrees. Nonnegativity then makes the column constant, so its outer product is a scalar multiple of the all-ones matrix. With one nonconstant column, any distinct pair of squared exposures determines its variance by dividing the corresponding observed variance difference by the squared exposure difference. With a constant column, the minimum off-diagonal subtraction recovers the tree directly.
+\end{proof}
+
+\begin{theorem}[Exact linear feasibility tests] \label{thm:lp}
+For fixed $V$ and a candidate clock topology $T$, a symmetric matrix $S$ is a covariance in the model if and only if the linear conditions
+\begin{equation}
+ \begin{gathered}
+ S=B_T(b)+E_V(\lambda),\qquad \sum_{e\in P(i)}b_e=h\ \ (\text{all }i),\\
+ \lambda_g\ge0,\qquad b_e\ge\epsilon\ \ (\text{all }e).
+ \end{gathered} \label{eq:point}
+\end{equation}
+admit a solution with $\epsilon>0$. Maximizing $\epsilon$ subject to the displayed constraints and $0\le\epsilon\le1$ tests this condition. For two specified clock topologies $T$ and $T'$, they are observationally indistinguishable at some parameters if and only if
+\begin{equation}
+ B_T(b)+E_V(\lambda)=B_{T'}(b')+E_V(\lambda'),\qquad
+ \lambda,\lambda'\ge0,\qquad b_e,b'_{e'}\ge1                       \label{eq:pair}
+\end{equation}
+is feasible, with separate clock equations on the two trees. The test in \eqref{eq:pair} is for the model with unknown height. At prescribed heights one keeps those heights and maximizes a shared $\epsilon$ as in \eqref{eq:point}.
+\end{theorem}
+\begin{proof}
+For \eqref{eq:point}, take $\epsilon$ to be the minimum of 1 and the positive lengths. Conversely a positive $\epsilon$ enforces admissible lengths. The feasible set is a polyhedron and a finite linear optimum is attained when feasible, so the linear program is an exact test. Equal covariance in \eqref{eq:pair} yields equal distributions by taking the same root mean, and equality of the laws implies equal covariance. In the unknown-height model both sides of the equations are homogeneous in the lengths, heights and variances. Divide a pair of strictly positive solutions by the smallest of all their edge lengths to obtain the displayed normalization. The other direction follows since lengths at least one are positive. Each test has $O(n^2)$ equality rows and $O(n+r)$ variables per candidate. For rational input these are polynomial-time tests in the usual bit model of linear programming. Searching the space of all topologies by repeated tests may take exponential time.
+\end{proof}
+
+\begin{example}[Two indistinguishable quartet topologies] \label{ex:quartet}
+Choose the rooted quartet topologies
+\[
+T_A=((1,2),(3,4)),\qquad T_B=((1,3),(2,4)).
+\]
+The internal edges have length $a$ and the pendant edges have length
+$h-a$, with $0<a<h$. Let $A$ be the sum of the outer products of the
+indicators of $\{1,2\}$ and $\{3,4\}$, and let $C$ be the corresponding
+sum for $\{1,3\}$ and $\{2,4\}$. Take these indicator columns as the common
+$V$. The Brownian parts are $(h-a)I+aA$ and $(h-a)I+aC$, respectively.
+For any $\eta>0$, choose the variance vectors
+\[
+ \lambda=(\eta,\eta,\eta+a,\eta+a),\qquad
+ \lambda'=(\eta+a,\eta+a,\eta,\eta).
+\]
+Both laws have covariance
+\[
+ (h-a)I+(a+\eta)(A+C).
+\]
+All edge lengths and environmental variances are positive. Every design column can be placed entirely on the pendant edges of either candidate, so the same measured tip exposures are compatible with either branching order. The ambiguity holds with the same prescribed height $h$. It persists with arbitrarily many independent observations.
+\end{example}
+
+The recovery statements assume known cumulative exposures, clock variance lengths, and no unknown tip-specific residual variances. Unknown exposure histories, unequal Brownian rates across lineages, and data-driven exposure estimation require additional hypotheses. The model treats short-scale Gaussian changes in transformed frequencies and does not assert that an unconstrained Gaussian process remains inside the allele simplex.
+
+\paragraph{Attribution.}
+Cavalli-Sforza and Edwards formulated the question and supplied the baseline Brownian approximation. The-Anh Vu-Le directed the catalogue research.
+
+\begin{thebibliography}{9}
+\bibitem{CE}
+L.~L. Cavalli-Sforza and A.~W.~F. Edwards.
+Phylogenetic analysis: models and estimation procedures.
+\emph{Evolution}, 21(3):550--570, 1967.
+\href{https://doi.org/10.1111/j.1558-5646.1967.tb03411.x}{DOI}.
+
+\bibitem{BK}
+M.~A. Butler and A.~A. King.
+Phylogenetic comparative analysis: a modeling approach for adaptive evolution.
+\emph{American Naturalist}, 164(6):683--695, 2004.
+\href{https://doi.org/10.1086/426002}{DOI}.
+
+\bibitem{HPO}
+T.~F. Hansen, J. Pienaar and S.~H. Orzack.
+A comparative method for studying adaptation to a randomly evolving environment.
+\emph{Evolution}, 62(8):1965--1977, 2008.
+\href{https://doi.org/10.1111/j.1558-5646.2008.00412.x}{DOI}.
+
+\bibitem{MLM}
+M.~Manceau, A.~Lambert and H.~Morlon.
+A unifying comparative phylogenetic framework including traits coevolving across interacting lineages.
+\emph{Systematic Biology}, 66(4):551--568, 2017.
+\href{https://doi.org/10.1093/sysbio/syw115}{DOI}.
+
+\bibitem{HHY}
+B.~Halliwell, B.~R. Holland and L.~A. Yates.
+Multi-response phylogenetic mixed models: concepts and application.
+\emph{Biological Reviews}, 100:1294--1316, 2025.
+\href{https://doi.org/10.1111/brv.70001}{DOI}.
+\end{thebibliography}
+\end{document}
