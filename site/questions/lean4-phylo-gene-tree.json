@@ -7274,15 +7274,16 @@
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "The draft implements the source variance objective for site-by-edge JC fidelities and verifies practical fixed-tree sweeps and conditional topology scans at 100 taxa and 10,000 distinct sites. The stationary bound is restricted to a fixed topology; general substitution models, global topology likelihood, and complete convergence at that scale remain outside the result.",
+     "scope": "The draft implements the source variance objective for site-by-edge JC fidelities and verifies practical fixed-tree sweeps and conditional topology scans at 100 taxa and 10,000 distinct sites. The stationary bound is restricted to a fixed topology. General substitution models, global topology likelihood, and complete convergence at that scale remain outside the result.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "checked",
      "works": [
       {
-       "title": "Scalable fitting of the site-variance phylogenetic likelihood",
-       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/kim2008.4-penalized-scale",
-       "shows": "The Kim–Sanderson Jukes–Cantor matrix-variance objective admits monotone generalized EM with independent scalar updates and an exact M-step of one mean search per edge. Conditional NNI profiles use the same reduction and an explicit concavity gap. A synthetic 100-taxon, 10,000-site run with 1.97 million fidelity parameters demonstrates scalable fixed-tree sweeps and a full conditional NNI scan. The draft proves exact frequency compression, a cutoff loss bound, and fixed-tree stationary residual bounds.",
-       "draft": true
+       "title": "Penalized Likelihood Phylogenetic Inference: Bridging the Parsimony-Likelihood Gap",
+       "url": "https://doi.org/10.1080/10635150802422274",
+       "authors": "Kim, Sanderson",
+       "year": "2008",
+       "shows": "Gives the matrix variance penalty and the computational question for site-by-edge estimation."
       }
      ],
      "credits": [
@@ -7297,6 +7298,7 @@
        "type": "ai"
       }
      ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/kim2008.4-penalized-scale",
      "lean": [
       {
        "name": "PenalizedScale",
@@ -7306,11 +7308,6 @@
          "name": "The-Anh Vu-Le",
          "role": "directed by",
          "type": "human"
-        },
-        {
-         "name": "OpenAI Codex",
-         "role": "by",
-         "type": "ai"
         }
        ],
        "stages": {
@@ -7319,17 +7316,52 @@
           "outcome": "failed",
           "by": "Lean CI",
           "type": "machine",
+          "date": "2026-12-13",
+          "note": "The proof of `jc_variance_identity` depends on `sorryAx`. The statements elaborate, and the registered targets still include admissions. The cutoff product, box gap and conditional residual estimates have separate proofs. The residual bound follows by summing the supplied per-step inequality and choosing a minimal residual. Establishing the per-step guarantee for the likelihood iteration is a separate requirement.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1737", "https://github.com/vltanh/phylogenetics-open-questions/blob/e344c5ed075bfa5c84bbaddb43f27480de6a5f2d/answers/packages/kim2008.4-penalized-scale/lean/palomar/PenalizedScale/Solution.lean#L10", "https://github.com/vltanh/phylogenetics-open-questions/blob/e344c5ed075bfa5c84bbaddb43f27480de6a5f2d/answers/packages/kim2008.4-penalized-scale/lean/palomar/PenalizedScale/Solution.lean#L26"],
+          "independent": true,
+          "earlier": false
+         },
+         {
+          "outcome": "failed",
+          "by": "Lean CI",
+          "type": "machine",
           "date": "2026-12-12",
           "note": "The declaration `jc_variance_identity` in palomar/PenalizedScale/Solution.lean at line 10 uses `sorry` according to Lean. The admission introduces `sorryAx`, which is outside the permitted axioms.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1737", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/kim2008.4-penalized-scale/lean/palomar/PenalizedScale/Solution.lean#L10", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/kim2008.4-penalized-scale/lean/palomar/PenalizedScale/Solution.lean#L16", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/kim2008.4-penalized-scale/lean/palomar/PenalizedScale/Solution.lean#L22"],
           "independent": true,
-          "earlier": false
+          "earlier": true
          }
         ]
        }
       }
      ],
-     "stages": {}
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-13",
+        "note": "The Frobenius norm of the centered JC channel gives the source's penalty normalization. Profiling the weighted mean explains exact tying at positive penalty and a separable lower bound at a fixed center. Scalar curvature gives a contraction for the exact EM mean. For conditional NNI, affine site likelihoods give a concave log profile and an explicit supporting upper gap. Positive weights and a positive step within the smoothness bound yield the projected stationarity estimate over a positive iteration horizon. The seeded benchmark replay reproduced the score trajectory and conditional gap.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1737", "https://doi.org/10.1080/10635150802422274", "https://github.com/vltanh/phylogenetics-open-questions/blob/e344c5ed075bfa5c84bbaddb43f27480de6a5f2d/answers/packages/kim2008.4-penalized-scale/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/e344c5ed075bfa5c84bbaddb43f27480de6a5f2d/answers/packages/kim2008.4-penalized-scale/lean/PenalizedScale/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/e344c5ed075bfa5c84bbaddb43f27480de6a5f2d/answers/packages/kim2008.4-penalized-scale/lean/palomar/PenalizedScale/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/e344c5ed075bfa5c84bbaddb43f27480de6a5f2d/answers/packages/kim2008.4-penalized-scale/checks/verify.py"],
+        "independent": false,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-13",
+        "note": "The synthetic 100-taxon, 10,000-site run supports practical fixed-tree updates and conditional NNI scans for the JC matrix-variance penalty. It starts at the generating topology. Global search, convergence at this scale and arbitrary substitution models remain open.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1737", "https://doi.org/10.1080/10635150802422274", "https://github.com/vltanh/phylogenetics-open-questions/blob/e344c5ed075bfa5c84bbaddb43f27480de6a5f2d/answers/packages/kim2008.4-penalized-scale/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/e344c5ed075bfa5c84bbaddb43f27480de6a5f2d/answers/packages/kim2008.4-penalized-scale/lean/PenalizedScale/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/e344c5ed075bfa5c84bbaddb43f27480de6a5f2d/answers/packages/kim2008.4-penalized-scale/lean/palomar/PenalizedScale/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/e344c5ed075bfa5c84bbaddb43f27480de6a5f2d/answers/packages/kim2008.4-penalized-scale/checks/verify.py"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -18550,7 +18582,7 @@
      "relation": "partial_answer",
      "scope": "Gives an FNJ-based quadratic BioNJ method including a sharp safety radius and matching ordinary BioNJ choices there. Its unrestricted output may differ from all-pairs BioNJ. The published Weighbor uses a different score and a quadratic guarantee for the full method remains open in this draft.",
      "publication": "draft",
-     "check": "unchecked",
+     "check": "checked",
      "works": [
       {
        "title": "Fast Neighbor Joining",
@@ -18596,15 +18628,32 @@
          "name": "The-Anh Vu-Le",
          "role": "directed by",
          "type": "human"
-        },
-        {
-         "name": "OpenAI Codex",
-         "role": "by",
-         "type": "ai"
         }
        ],
        "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-13",
+          "note": "The Lean comparison requires a symmetric zero-diagonal input with the stated quartet contrasts. It covers terminal shifts, cherry visibility, candidate retention and tie selection, row updates, distance and variance reductions, positivity under the effective limb bounds and an error bound for varying weights. Elias and Lagergren's Lemma 5, the tree induction, complexity and counterexample remain manuscript arguments.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1741", "https://doi.org/10.1016/j.tcs.2008.12.040", "https://github.com/vltanh/phylogenetics-open-questions/blob/e344c5ed075bfa5c84bbaddb43f27480de6a5f2d/answers/packages/elias2009.1-fast-bionj/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/e344c5ed075bfa5c84bbaddb43f27480de6a5f2d/answers/packages/elias2009.1-fast-bionj/lean/FastBioNJ/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/e344c5ed075bfa5c84bbaddb43f27480de6a5f2d/answers/packages/elias2009.1-fast-bionj/lean/palomar/FastBioNJ/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/e344c5ed075bfa5c84bbaddb43f27480de6a5f2d/answers/packages/elias2009.1-fast-bionj/checks/check.py"],
+          "independent": false,
+          "earlier": false
+         }
+        ],
         "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-13",
+          "note": "The pinned Lake build succeeded. A separate Lean audit traced the axioms of the library and Solution declarations, checked that each registered target was present and allowed only propext, Classical.choice and Quot.sound. The Challenge was excluded from the proof audit. Comparator accepted the solution with Lean, NanoDa and verified Con-Ron.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1741", "https://github.com/vltanh/phylogenetics-open-questions/blob/e344c5ed075bfa5c84bbaddb43f27480de6a5f2d/answers/packages/elias2009.1-fast-bionj/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/e344c5ed075bfa5c84bbaddb43f27480de6a5f2d/answers/packages/elias2009.1-fast-bionj/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/e344c5ed075bfa5c84bbaddb43f27480de6a5f2d/answers/packages/elias2009.1-fast-bionj/lean/palomar/FastBioNJ/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/e344c5ed075bfa5c84bbaddb43f27480de6a5f2d/answers/packages/elias2009.1-fast-bionj/lean/palomar/FastBioNJ/Solution.lean"],
+          "independent": true,
+          "earlier": false
+         },
          {
           "outcome": "failed",
           "by": "Lean CI",
@@ -18613,13 +18662,50 @@
           "note": "The declaration `terminal_shift` in palomar/FastBioNJ/Solution.lean at line 8 uses `sorry` according to Lean. The admission introduces `sorryAx`, which is outside the permitted axioms.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1741", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/elias2009.1-fast-bionj/lean/palomar/FastBioNJ/Solution.lean#L8", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/elias2009.1-fast-bionj/lean/palomar/FastBioNJ/Solution.lean#L12", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/elias2009.1-fast-bionj/lean/palomar/FastBioNJ/Solution.lean#L18"],
           "independent": true,
+          "earlier": true
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-13",
+          "note": "Expanding row sums off the compared triple isolates a nonempty sum of positive contrasts. Algebraic cancellation separates the contracted error from the new shift, and the bound on the product of complementary weights controls the variance correction. The comparator and independent kernels accept the solutions using standard axioms. Exact rational checks and the pinned native APE comparison reproduced the reported results.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1741", "https://doi.org/10.1016/j.tcs.2008.12.040", "https://github.com/vltanh/phylogenetics-open-questions/blob/e344c5ed075bfa5c84bbaddb43f27480de6a5f2d/answers/packages/elias2009.1-fast-bionj/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/e344c5ed075bfa5c84bbaddb43f27480de6a5f2d/answers/packages/elias2009.1-fast-bionj/lean/FastBioNJ/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/e344c5ed075bfa5c84bbaddb43f27480de6a5f2d/answers/packages/elias2009.1-fast-bionj/lean/palomar/FastBioNJ/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/e344c5ed075bfa5c84bbaddb43f27480de6a5f2d/answers/packages/elias2009.1-fast-bionj/checks/check.py"],
+          "independent": false,
           "earlier": false
          }
         ]
        }
       }
      ],
-     "stages": {}
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-13",
+        "note": "Terminal shifts cancel in Q comparisons. Within the strict internal half-edge radius every true cherry wins its own row by summing positive quartet contrasts. Increasing pendants allows the global NJ cherry lemma to apply, so storing surviving cherries and the best partner of the new cluster preserves the full-search tie choice. A convex reduction preserves shifted errors. The variance recurrence gives a positive new effective limb. Row sums and a candidate per owner give quadratic arithmetic work. The quartet midpoint proves sharpness and the six-label metric separates unrestricted outputs.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1741", "https://doi.org/10.1016/j.tcs.2008.12.040", "https://github.com/vltanh/phylogenetics-open-questions/blob/e344c5ed075bfa5c84bbaddb43f27480de6a5f2d/answers/packages/elias2009.1-fast-bionj/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/e344c5ed075bfa5c84bbaddb43f27480de6a5f2d/answers/packages/elias2009.1-fast-bionj/lean/FastBioNJ/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/e344c5ed075bfa5c84bbaddb43f27480de6a5f2d/answers/packages/elias2009.1-fast-bionj/lean/palomar/FastBioNJ/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/e344c5ed075bfa5c84bbaddb43f27480de6a5f2d/answers/packages/elias2009.1-fast-bionj/checks/check.py"],
+        "independent": false,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-13",
+        "note": "The method applies FNJ visibility to BioNJ and matches all-pairs BioNJ inside the radius. The exact counterexample prevents extension to unrestricted equivalence. Weighbor's score requires a separate analysis.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1741", "https://doi.org/10.1016/j.tcs.2008.12.040", "https://github.com/vltanh/phylogenetics-open-questions/blob/e344c5ed075bfa5c84bbaddb43f27480de6a5f2d/answers/packages/elias2009.1-fast-bionj/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/e344c5ed075bfa5c84bbaddb43f27480de6a5f2d/answers/packages/elias2009.1-fast-bionj/lean/FastBioNJ/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/e344c5ed075bfa5c84bbaddb43f27480de6a5f2d/answers/packages/elias2009.1-fast-bionj/lean/palomar/FastBioNJ/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/e344c5ed075bfa5c84bbaddb43f27480de6a5f2d/answers/packages/elias2009.1-fast-bionj/checks/check.py"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -38617,6 +38703,16 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
+        "date": "2026-12-13",
+        "note": "Condition the stationary product law on all replicas occupying the peak of cold mass at most one half. Swaps preserve this event. A local exit passes through an intermediate topology in exactly one coordinate. Stationarity and the union bound give a t-step escape bound by t times the sum of the heated intermediate-to-peak mass ratios, exponentially small for a fixed positive temperature floor.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/823", "https://doi.org/10.1214/105051600000000538", "https://doi.org/10.1126/science.1123622", "https://doi.org/10.1126/science.1124180", "https://doi.org/10.1093/sysbio/syv006"],
+        "independent": false,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
         "date": "2026-12-02",
         "note": "Checked the peak neighborhood, local exit and stationary cold-marginal bounds for fixed positive ladders. The likelihood estimate and representation of the phylogenetic examples are handled in the source and manuscript.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/e50ea8208e3fc111dbd3d0e82224837210e700cc/answers/packages/mossel2005.1-tempering-barriers", "https://github.com/vltanh/phylogenetics-open-questions/pull/60"],
@@ -39440,6 +39536,16 @@
      ],
      "stages": {
       "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-13",
+        "note": "Condition the stationary product law on all replicas occupying the peak of cold mass at most one half. Swaps preserve this event. A local exit passes through an intermediate topology in exactly one coordinate. Stationarity and the union bound give a t-step escape bound by t times the sum of the heated intermediate-to-peak mass ratios, exponentially small for a fixed positive temperature floor.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/823", "https://doi.org/10.1214/105051600000000538", "https://doi.org/10.1126/science.1123622", "https://doi.org/10.1126/science.1124180", "https://doi.org/10.1093/sysbio/syv006"],
+        "independent": false,
+        "earlier": false
+       },
        {
         "outcome": "passed",
         "by": "OpenAI Codex",
