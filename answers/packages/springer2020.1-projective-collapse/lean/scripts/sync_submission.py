@@ -8,6 +8,7 @@ def arguments(sig):
     result=[];i=sig.index(' ')+1
     while i<len(sig):
         c=sig[i]
+        if c==':':break
         if c not in '({[':i+=1;continue
         closing={'(':')','{':'}','[':']'}[c];depth=1;j=i+1
         while depth:
@@ -33,8 +34,11 @@ def generate():
     challenge=defs+'\n/- Independent targets: intentional proof holes only below. -/\n'+head
     solution='import ProjectiveCollapse.Carriers\nnoncomputable section\n'+head
     for name,sig,fn in decl:
+        if name=="root_score_equal":
+            challenge+='set_option maxHeartbeats 900000 in\n'
+            solution+='set_option maxHeartbeats 900000 in\n'
         challenge+=sig+' := by\n  sorry\n\n'
-        solution+=sig+' := by\n  exact ProjectiveCollapse.'+name+' '+ ' '.join(arguments(sig))+'\n\n'
+        solution+=sig+' := by\n  exact ProjectiveCollapse.'+name+''.join(' '+a for a in arguments(sig))+'\n\n'
     challenge+='end ProjectiveCollapseChallenge\n';solution+='end ProjectiveCollapseChallenge\n'
     comp={'challenge_module':'ProjectiveCollapse.Challenge','solution_module':'ProjectiveCollapse.Solution','theorem_names':['ProjectiveCollapseChallenge.'+n for n,_,_ in decl],'definition_names':[],'permitted_axioms':['propext','Quot.sound','Classical.choice'],'enable_nanoda':True}
     inventory=[{'name':n,'source_module':f,'statement':s} for n,s,f in decl]

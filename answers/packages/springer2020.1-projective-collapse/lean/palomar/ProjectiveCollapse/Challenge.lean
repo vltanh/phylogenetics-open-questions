@@ -101,7 +101,7 @@ def balancedScore (s t : ℝ) (q : Fin 3) (h : Weight) : ℝ≥0∞ :=
   if q = 0 then balancedEarly s t h else 0
 
 def thresholdWeight (τ : ℝ) : Weight := fun l => if τ ≤ l then 1 else 0
-def poissonWeight (λ : ℝ) : Weight := fun l => ENNReal.ofReal (1 - Real.exp (-λ*l))
+def poissonWeight (rate : ℝ) : Weight := fun l => ENNReal.ofReal (1 - Real.exp (-rate*l))
 
 def tailPositive (h : Weight) : Prop :=
   ∃ K : ℝ, 0 ≤ K ∧ ∃ η : ℝ≥0∞, 0 < η ∧ ∀ l : ℝ, K ≤ l → η ≤ h l
@@ -110,7 +110,7 @@ def rootWitness (K : ℝ) (η : ℝ≥0∞) : ℝ≥0∞ :=
   (1/3 : ℝ≥0∞) * (η * ProbabilityTheory.expMeasure 1 (Ioo (K+1) (K+2))) *
     ProbabilityTheory.expMeasure 3 (Ioo 0 1)
 
-def collapseProbability (λ l : ℝ) : ℝ := Real.exp (-λ*l)
+def collapseProbability (rate l : ℝ) : ℝ := Real.exp (-rate*l)
 def pathUnresolved (c : ℝ → ℝ) (ls : List ℝ) : ℝ := (ls.map c).prod
 def subdivisionCompatible (c : ℝ → ℝ) : Prop :=
   ∀ ls : List ℝ, (∀ l ∈ ls, 0 ≤ l) → pathUnresolved c ls = c ls.sum
@@ -203,6 +203,7 @@ theorem early_ab_topology (j : Fin 3) : (geneHistory 0 j).quartet = 0 := by
 theorem early_cd_topology (j : Fin 3) : (geneHistory 5 j).quartet = 0 := by
   sorry
 
+set_option maxHeartbeats 900000 in
 theorem root_score_equal (q : Fin 3) (h : Weight) :
     rootScore q h = rootScore 0 h := by
   sorry
@@ -264,7 +265,7 @@ theorem caterpillar_early_positive (s t : ℝ) (hs : 0 < s) (ht : 0 ≤ t)
 theorem threshold_tail_positive (τ : ℝ) : tailPositive (thresholdWeight τ) := by
   sorry
 
-theorem poisson_tail_positive (λ : ℝ) (hλ : 0 < λ) : tailPositive (poissonWeight λ) := by
+theorem poisson_tail_positive (rate : ℝ) (hrate : 0 < rate) : tailPositive (poissonWeight rate) := by
   sorry
 
 theorem balanced_strict (s t : ℝ) (hs : 0 < s) (q : Fin 3) (hq : q ≠ 0)
@@ -278,16 +279,16 @@ theorem caterpillar_strict (s t : ℝ) (hs : 0 < s) (ht : 0 ≤ t)
     caterpillarScore s t q h < caterpillarScore s t 0 h := by
   sorry
 
-theorem path_exponential (λ : ℝ) (ls : List ℝ) :
-    pathUnresolved (collapseProbability λ) ls = collapseProbability λ ls.sum := by
+theorem path_exponential (rate : ℝ) (ls : List ℝ) :
+    pathUnresolved (collapseProbability rate) ls = collapseProbability rate ls.sum := by
   sorry
 
-theorem collapse_probability_bounds (λ l : ℝ) (hλ : 0 ≤ λ) (hl : 0 ≤ l) :
-    0 < collapseProbability λ l ∧ collapseProbability λ l ≤ 1 := by
+theorem collapse_probability_bounds (rate l : ℝ) (hrate : 0 ≤ rate) (hl : 0 ≤ l) :
+    0 < collapseProbability rate l ∧ collapseProbability rate l ≤ 1 := by
   sorry
 
-theorem poisson_path_retention (λ : ℝ) (ls : List ℝ) :
-    1 - pathUnresolved (collapseProbability λ) ls = 1 - Real.exp (-λ * ls.sum) := by
+theorem poisson_path_retention (rate : ℝ) (ls : List ℝ) :
+    1 - pathUnresolved (collapseProbability rate) ls = 1 - Real.exp (-rate * ls.sum) := by
   sorry
 
 theorem subdivision_iff (c : ℝ → ℝ) : subdivisionCompatible c ↔
@@ -355,7 +356,7 @@ theorem caterpillar_wrong_finite (s t : ℝ) (hs : 0 ≤ s) (ht : 0 ≤ t)
 theorem threshold_bounded (τ l : ℝ) : thresholdWeight τ l ≤ 1 := by
   sorry
 
-theorem poisson_bounded (λ l : ℝ) : poissonWeight λ l ≤ 1 := by
+theorem poisson_bounded (rate l : ℝ) : poissonWeight rate l ≤ 1 := by
   sorry
 
 theorem strict_quartet_signal (s t : ℝ) (hs : 0 < s) (ht : 0 ≤ t)
@@ -370,10 +371,10 @@ theorem threshold_signal (s t τ : ℝ) (hs : 0 < s) (ht : 0 ≤ t)
     caterpillarScore s t q (thresholdWeight τ) < caterpillarScore s t 0 (thresholdWeight τ) := by
   sorry
 
-theorem poisson_signal (s t λ : ℝ) (hs : 0 < s) (ht : 0 ≤ t) (hλ : 0 < λ)
+theorem poisson_signal (s t rate : ℝ) (hs : 0 < s) (ht : 0 ≤ t) (hrate : 0 < rate)
     (q : Fin 3) (hq : q ≠ 0) :
-    balancedScore s t q (poissonWeight λ) < balancedScore s t 0 (poissonWeight λ) ∧
-    caterpillarScore s t q (poissonWeight λ) < caterpillarScore s t 0 (poissonWeight λ) := by
+    balancedScore s t q (poissonWeight rate) < balancedScore s t 0 (poissonWeight rate) ∧
+    caterpillarScore s t q (poissonWeight rate) < caterpillarScore s t 0 (poissonWeight rate) := by
   sorry
 
 theorem carrier_count_rename (p : Equiv.Perm (Fin 4)) (t : CarrierTree) :
@@ -449,6 +450,26 @@ theorem full_threshold_carrier_invariant (τ : ℝ)
 
 theorem full_threshold_of_long_edge (τ l : ℝ) (ls : List ℝ)
     (hl : l ∈ ls) (hτ : τ ≤ l) : fullThresholdWeight τ ls = 1 := by
+  sorry
+
+theorem coupling_margin {Ω : Type*} [Fintype Ω]
+    (p : Ω → ℝ) (a b : Ω → Fin 4) (j : Fin 4) (hp : ∀ i, 0 ≤ p i)
+    (δ ε : ℝ)
+    (hgap : δ ≤ ∑ i, p i * ((if a i = 0 then 1 else 0 : ℝ) - (if a i = j then 1 else 0)))
+    (herr : (∑ i, if a i = b i then 0 else p i) ≤ ε) :
+    δ - 2 * ε ≤ ∑ i, p i * ((if b i = 0 then 1 else 0 : ℝ) - (if b i = j then 1 else 0)) := by
+  sorry
+
+theorem bootstrap_loss {Ω : Type*} [Fintype Ω]
+    (p f : Ω → ℝ) (hp : ∀ i, 0 ≤ p i) (hf : ∀ i, 0 ≤ f i)
+    (b η : ℝ) (hb : b < 1) (he : (∑ i, p i * f i) ≤ η) :
+    (∑ i, if 1 - f i ≤ b then p i else 0) ≤ η / (1 - b) := by
+  sorry
+
+theorem four_point_stable (a b c d A B C D γ : ℝ) (hg : 0 < γ)
+    (hgap : a + b + 2 * γ ≤ c + d)
+    (ha : |A - a| ≤ γ/4) (hb : |B - b| ≤ γ/4)
+    (hc : |C - c| ≤ γ/4) (hd : |D - d| ≤ γ/4) : A + B < C + D := by
   sorry
 
 end ProjectiveCollapseChallenge

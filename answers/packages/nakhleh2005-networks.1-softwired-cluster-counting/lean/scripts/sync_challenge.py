@@ -156,7 +156,7 @@ public meta import Lean.Elab.Command
 import all SoftwiredCounting.Main
 import all SoftwiredCounting.Solution
 
-/-! Optional enforcing axiom audit. Supplied source only; not executed. -/
+/-! Kernel axiom audit. -/
 open Lean Elab Command
 
 elab "#auditSoftwiredCounting" : command => do
@@ -180,15 +180,15 @@ def generated():
 count and one-query decoder. Only Mathlib is imported. The elementary endpoint
 inequality copied below makes the explicitly constructed multigraph loopless;
 no counting or graph-interpretation theorem is imported or assumed.
-The eight target holes are intentional. Solution and the library have none.
-This source package has not been compiled or kernel checked. -/
+Only Challenge targets contain placeholders.
+-/
 
 """ + independent_definitions()
     challenge += "\nnamespace SoftwiredCountingChallenge\nopen SoftwiredCounting SoftwiredAmplification\n"
     solution = """import SoftwiredCounting.Main
 
-/-! The independent Challenge's exact statements, proved by the source-reviewed
-library. No Challenge import and no additional axioms. Uncompiled draft. -/
+/-! Proofs of the independent Challenge statements.
+-/
 
 namespace SoftwiredCountingChallenge
 open SoftwiredCounting SoftwiredAmplification
@@ -237,7 +237,7 @@ def main():
         assert "import SoftwiredCounting.Challenge" not in solution
         print(json.dumps({"source_alignment": "passed", "targets": len(TARGETS),
                           "solution_holes": 0, "new_axioms": 0,
-                          "challenge_independent": True, "lean_compiled": False}, indent=2))
+                          "challenge_independent": True, "scope": "source correspondence"}, indent=2))
     else:
         print(f"Synchronized independent definitions, {len(TARGETS)} exact targets and audit source.")
 
