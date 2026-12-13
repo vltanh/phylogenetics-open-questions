@@ -1,9 +1,9 @@
 import LocusSymmetry.Main
 
-/- Source-reviewed proof draft; compilation and axiom audit have not been run. -/
+/- Proofs of the locus symmetry statements. -/
 
 noncomputable section
-attribute [local instance] Classical.propDecidable
+open scoped Classical
 open scoped BigOperators
 namespace LocusSymmetryChallenge
 open LocusSymmetry

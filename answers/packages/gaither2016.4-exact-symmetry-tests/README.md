@@ -1,8 +1,12 @@
 # Finite-alphabet symmetry tests and consistent rooted inference
 
-**Partial — claimed finite results; source-reviewed, uncompiled Lean draft.**
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
-This directory addresses [`gaither2016.4`](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv): extending the T-based quartet methods of [Gaither and Kubatko (2016)](https://doi.org/10.1016/j.jtbi.2016.08.013) to binary, amino-acid and codon data. It supplies exact calibration of their **raw absolute-difference statistic**, a polynomial-time conservative certificate, and a complete rooted-triplet/BUILD inference procedure. The procedure is consistent under the explicit separated bounded-locus model below. Broader model coverage keeps the original question **Partial**.
+The finite targets use actual alignments and probability masses, with a separate calculation for grouped independent sites. Runtime and executable refinement are outside the probability theorem. Independent swap-invariant loci can have internal dependence. Alphabet size alone supplies neither invariance nor separation of rooted-triplet means. The consistency application needs both and a compatible reconstruction step.
+
+**Partial result.**
+
+This directory addresses [`gaither2016.4`](../../../questions/gaither2016.4.json): extending the T-based quartet methods of [Gaither and Kubatko (2016)](https://doi.org/10.1016/j.jtbi.2016.08.013) to binary, amino-acid and codon data. It supplies exact calibration of their **raw absolute-difference statistic**, a polynomial-time conservative certificate, and a complete rooted-triplet/BUILD inference procedure. The procedure is consistent under the explicit separated bounded-locus model below. Broader model coverage keeps the original question **Partial**.
 
 ## Results
 
@@ -59,9 +63,9 @@ The first example gives locus p-value `1`; the second, deliberately using the st
 
 ## Proof and verification status
 
-The Lean project is pinned to Lean/Mathlib `v4.37.0-rc1`. The source starts with actual finite site patterns and alignment laws. Full proof terms are supplied for all targets; the library and Solution contain no `sorry`, `admit`, or custom axioms. **Lean was not compiled.** API/source review, mathematical review, finite exhaustive comparisons and schema checks are the completed verification activities; kernel checking, the prospective axiom audit and Comparator/NanoDa have not been run. See [VERIFICATION.md](VERIFICATION.md).
+The Lean project is pinned to Lean/Mathlib `v4.37.0-rc1`. The source starts with actual finite site patterns and alignment laws. Full proof terms are supplied for all targets; the library and Solution contain no `sorry`, `admit`, or custom axioms. See [VERIFICATION.md](VERIFICATION.md).
 
-The independent [Challenge](lean/palomar/LocusSymmetry/Challenge.lean) imports Mathlib alone and copies the shared definitions literally. Its intentional proof holes state the targets. The [Solution](lean/palomar/LocusSymmetry/Solution.lean) restates all 43 target signatures literally and proves them through the library. The [paper correspondence](PAPER_LEAN_MAP.md) separates finite formal statements from the derived iid/asymptotic reasoning and external model, BUILD and complexity inputs.
+The independent [Challenge](lean/palomar/LocusSymmetry/Challenge.lean) imports Mathlib alone and copies the shared definitions literally. Its intentional proof holes state the targets. The [Solution](lean/palomar/LocusSymmetry/Solution.lean) restates the target signatures literally and proves them through the library. The [paper correspondence](PAPER_LEAN_MAP.md) separates finite formal statements from the derived iid/asymptotic reasoning and external model, BUILD and complexity inputs.
 
 ```sh
 python3 checks/verify.py
@@ -72,7 +76,7 @@ python3 checks/audit_sources.py
 python3 lean/scripts/sync_targets.py --check
 ```
 
-Prospective commands, **not executed in this submission**:
+Local proof checks
 
 ```sh
 cd lean
@@ -84,12 +88,12 @@ lake env lake comparator --config=palomar/LocusSymmetry/comparator.json
 
 ## Palomar package
 
-[SUBMISSION.md](SUBMISSION.md) records the project path, targets and submission status. Metadata follows the official `formalization.yaml` v0.4 schema. The package is prepared for submission as a **draft**, not represented as a compiled accepted submission. `checks/package.py` creates a deterministic archive with a per-file SHA-256 manifest; no submission has been sent.
+[SUBMISSION.md](SUBMISSION.md) records the project path, targets and submission status. Metadata follows the official `formalization.yaml` v0.4 schema.
 
-The layout follows `fischer2025-perfect.3-fixing-taxon-extremum`: `docs/paper.tex` and PDF; `lean/LocusSymmetry/` proof modules; `lean/palomar/LocusSymmetry/` Challenge, Solution, metadata and Comparator configuration; `lean/scripts/` prospective audit and literal-signature synchronization; `checks/` executable verification; `tools/` exact CLI; and `examples/` working inputs.
+The command-line tools live in `tools/`. Example inputs live in `examples/`.
 
 ## Remaining work and credits
 
-The procedure now supplies power, rooted inference and assembly in the stated model. Remaining questions concern broader model-specific coverage, dependence between loci, and sharper finite-sample power guarantees. A nonclocklike coalescent model does not automatically satisfy the swap null. The polynomial certificate avoids exact linked-locus enumeration but may be conservative.
+The procedure supplies power, rooted inference and assembly in the stated model. Remaining questions concern broader model-specific coverage, dependence between loci, and sharper finite-sample power guarantees. A nonclocklike coalescent model does not automatically satisfy the swap null. The polynomial certificate avoids exact linked-locus enumeration but may be conservative.
 
-The user directed question selection, parallel research and packaging. OpenAI Codex (GPT-6 Astra Pro) wrote the draft, Lean source and executable implementation; separate collaborating agents reviewed the mathematics, source APIs and actual-alignment enumeration. No external author has endorsed the result, and no human review is claimed. Apache-2.0; see [LICENSE](LICENSE).
+[Apache-2.0](LICENSE)
