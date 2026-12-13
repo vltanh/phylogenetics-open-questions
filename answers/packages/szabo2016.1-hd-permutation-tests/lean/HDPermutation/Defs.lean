@@ -6,20 +6,31 @@ public import Mathlib
 
 /-! Finite definitions for conditional HD-motif tests. -/
 
+noncomputable section
+
+open scoped Classical
+
 namespace HDPermutation
 
 open scoped BigOperators
-noncomputable section
 
 inductive Letter where
   | h | d | a | gap
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+instance : Fintype Letter where
+  elems := {.h, .d, .a, .gap}
+  complete := by intro a; cases a <;> decide
 
 inductive Memory where
   | clear | pending | seen
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
 
-/-- `pending` records a final nongap H; `seen` is absorbing. -/
+instance : Fintype Memory where
+  elems := {.clear, .pending, .seen}
+  complete := by intro a; cases a <;> decide
+
+/-- `pending` records a final nongap H. `seen` is absorbing. -/
 def step : Memory → Letter → Memory
   | .seen, _ => .seen
   | .pending, .d => .seen
