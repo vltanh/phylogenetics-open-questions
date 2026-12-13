@@ -56,11 +56,11 @@ theorem emergent_guides :
   · change Run emergentMatrix fourLeaves
       [({0}, {1}), ({0, 1}, {2}), ({0, 1, 2}, {3})]
     refine Run.cons ?_ (Run.cons ?_ (Run.cons ?_ (Run.done ?_)))
-    all_goals norm_num [Minimum, average, emergentMatrix, emergentEntry, fourLeaves, join]
+    all_goals first | (unfold Minimum; decide +kernel) | decide +kernel
   · change Run emergentMatrix fourLeaves
       [({0}, {1}), ({0, 1}, {3}), ({0, 1, 3}, {2})]
     refine Run.cons ?_ (Run.cons ?_ (Run.cons ?_ (Run.done ?_)))
-    all_goals norm_num [Minimum, average, emergentMatrix, emergentEntry, fourLeaves, join]
+    all_goals first | (unfold Minimum; decide +kernel) | decide +kernel
   · decide
 
 /-- Failure on any selected complete run has a complete counterexample run. -/

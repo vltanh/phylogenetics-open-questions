@@ -79,6 +79,76 @@ def matrix(n, entries):
     return d
 
 
+@lru_cache(None)
+def optimal_by_enumeration(p, q):
+    from profile_witness import paths, materialize
+    scored = [materialize(p, q, path) for path in paths(len(p[0][1]), len(q[0][1]))]
+    maximum = max(score for score, _ in scored)
+    return {rows for score, rows in scored if score == maximum}
+
+
+def alignment_oracle(d, words):
+    """Enumerate complete traces and every optimal intermediate alignment."""
+    def walk(current, trace):
+        if len(current) == 1:
+            yield trace, next(iter(current.values()))
+            return
+        pairs = tuple(combinations(sorted(current), 2))
+        least = min(mean(d, a, b) for a, b in pairs)
+        for a, b in pairs:
+            if mean(d, a, b) != least:
+                continue
+            nxt = dict(current)
+            p, q = nxt.pop(a), nxt.pop(b)
+            for output in optimal_by_enumeration(p, q):
+                nxt[tuple(sorted(a + b))] = output
+                yield from walk(nxt, trace + ((a, b),))
+
+    return set(walk({(i,): ((i, w),) for i, w in enumerate(words)}, ()))
+
+
+def check_alignment(d, words):
+    from detect import alignment_test
+
+    def key(trace):
+        return frozenset(tuple(sorted(a + b)) for a, b in trace)
+
+    oracle = alignment_oracle(d, words)
+    report = alignment_test([[str(t) for t in row] for row in d], words)
+    assert report["stable"] == (len({y for _, y in oracle}) == 1)
+    mixed = any(key(s) != key(t) and x != y for s, x in oracle for t, y in oracle)
+    assert report["distinct_guides_and_outputs"] == mixed
+    for name in ("reference", "alternative", "other_guide"):
+        if name in report:
+            item = report[name]
+            assert (tuple(item["trace"]), item["rows"]) in oracle, (words, item)
+    if not report["stable"]:
+        assert report["reference"]["rows"] != report["alternative"]["rows"]
+    if mixed:
+        p, q = (report[k] for k in report["witness_pair"])
+        assert key(p["trace"]) != key(q["trace"]) and p["rows"] != q["rows"]
+    return report
+
+
+def check_profiles():
+    count = 0
+    for n in (1, 2, 3):
+        for entries in product((1, 2), repeat=n*(n-1)//2):
+            for words in product(("", "A", "B", "AA", "AB", "BA"), repeat=n):
+                check_alignment(matrix(n, entries), words)
+                count += 1
+    for entries in ([4, 16, 17, 19, 18, 24], [0]*6, [1, 3, 3, 3, 3, 1]):
+        for words in product(("A", "AB", "BA"), repeat=4):
+            check_alignment(matrix(4, entries), words)
+            count += 1
+    tied = matrix(3, [0]*3)
+    assert check_alignment(tied, ("AABBB", "ABABB", "ABBAB"))["stable"]
+    assert check_alignment(tied, ("AABBB", "ABABB", "BABBA"))["distinct_guides_and_outputs"]
+    two = check_alignment(matrix(2, [1]), ("A", "AA"))
+    assert not two["stable"] and not two["distinct_guides_and_outputs"]
+    return count + 3
+
+
 def main():
     report = {"exhaustive_matrices": 0, "random_rational_matrices": 0,
               "large_replay_certificates": 0, "named_regressions": 0}
@@ -108,6 +178,7 @@ def main():
     for n in [20, 50, 100]:
         check(matrix(n, [rng.randrange(1, 50) for _ in range(n * (n - 1) // 2)]), False)
         report["large_replay_certificates"] += 1
+    report["alignment_oracle_cases"] = check_profiles()
     output = Path(__file__).with_name("verification.json")
     output.write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))
