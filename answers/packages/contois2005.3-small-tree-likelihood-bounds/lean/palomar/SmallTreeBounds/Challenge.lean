@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 open scoped BigOperators
 
 namespace SmallTreeBoundsChallenge

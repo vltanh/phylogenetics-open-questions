@@ -30,12 +30,12 @@ theorem bounded_representatives {k B r : ℕ} {width : Layout k}
 /-- A maximizer among the local optimum extensions attains the 1/B bound. -/
 theorem projected_optima {k B : ℕ} {width : Layout k}
     (library : Fin B → Backbone width) (hB : 0 < B)
-    (local : Fin B → Trace width)
+    («local» : Fin B → Trace width)
     (hlocal : ∀ b (other : Trace width),
-      score (contribution (library b)) other ≤ score (contribution (library b)) (local b)) :
+      score (contribution (library b)) other ≤ score (contribution (library b)) («local» b)) :
     ∃ b : Fin B, ∀ other : Trace width,
       (score (libraryWeights library) other : ℚ) / (B : ℚ) ≤
-        (score (libraryWeights library) (local b) : ℚ) := by
+        (score (libraryWeights library) («local» b) : ℚ) := by
   sorry
 
 /-- One backbone can realize arbitrary integer weights if the sample counts are unbounded. -/

@@ -1,5 +1,7 @@
 import SurveyCertificate.Defs
 
+open scoped Topology
+
 set_option autoImplicit false
 
 namespace SurveyCertificate

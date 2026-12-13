@@ -62,33 +62,33 @@ structure StageSystem (d : ℕ) where
   choices : List ℕ → List (Candidate d)
 
 def StageSystem.Valid (S : StageSystem d) : Prop :=
-  ∀ prefix, prefix.length < S.steps →
-    S.choices prefix ≠ [] ∧ ((S.choices prefix).map Candidate.id).Nodup
+  ∀ «prefix», «prefix».length < S.steps →
+    S.choices «prefix» ≠ [] ∧ ((S.choices «prefix»).map Candidate.id).Nodup
 
 def StageSystem.Feasible (S : StageSystem d) (trace : List ℕ) : Prop :=
   trace.length = S.steps ∧
-  ∀ i, i < S.steps → ∃ id ∈ (S.choices (trace.take i)).map Candidate.id, trace[i]? = some id
+  ∀ i, i < S.steps → ∃ id ∈ (S.choices (trace.take i)).map Candidate.id, «trace»[i]? = some id
 
 def StageSystem.Runs (S : StageSystem d) (trace : List ℕ) (x : Parameter d) : Prop :=
   trace.length = S.steps ∧
-  ∀ i, i < S.steps → ∃ id, trace[i]? = some id ∧ Wins (S.choices (trace.take i)) id x
+  ∀ i, i < S.steps → ∃ id, «trace»[i]? = some id ∧ Wins (S.choices (trace.take i)) id x
 
 def StageSystem.constraints (S : StageSystem d) (trace : List ℕ) : List (Constraint d) :=
   (List.range S.steps).flatMap (fun i =>
-    winConstraints (S.choices (trace.take i)) (trace[i]?.getD 0))
+    winConstraints (S.choices (trace.take i)) («trace»[i]?.getD 0))
 
 def BoundedRegion (region : List (Constraint d)) : Prop :=
   ∃ B : ℝ, ∀ x, inside region x → ∀ i, |x i| ≤ B
 
 /-- Oracles answer the same deterministic comparison at rational points. -/
 def OracleCorrect (S : StageSystem d) (pick : List ℕ → RationalParameter d → ℕ) : Prop :=
-  ∀ prefix x, prefix.length < S.steps → Wins (S.choices prefix) (pick prefix x) (realPoint x)
+  ∀ «prefix» x, «prefix».length < S.steps → Wins (S.choices «prefix») (pick «prefix» x) (realPoint x)
 
 /-- All syntactically legal trace extensions, before checking parameters. -/
 def StageSystem.possible (S : StageSystem d) : ℕ → List ℕ → List (List ℕ)
-  | 0, prefix => [prefix]
-  | remaining + 1, prefix =>
-    (S.choices prefix).flatMap (fun p => S.possible remaining (prefix ++ [p.id]))
+  | 0, «prefix» => [«prefix»]
+  | remaining + 1, «prefix» =>
+    (S.choices «prefix»).flatMap (fun p => S.possible remaining («prefix» ++ [p.id]))
 
 noncomputable def realizedTraceCount (S : StageSystem d) (domain : List (Constraint d)) : ℕ := by
   classical
@@ -101,13 +101,13 @@ def RelativePoint (face : Set (Parameter d)) (x : Parameter d) : Prop :=
     x = (fun j => (1 - t) * y j + t * z j)
 
 structure Probe (d : ℕ) where
-  prefix : List ℕ
+  «prefix» : List ℕ
   point : RationalParameter d
 
 def ReportsTrace {d : ℕ} (pick : List ℕ → RationalParameter d → ℕ)
     (queries : List (Probe d)) (trace : List ℕ) : Prop :=
   ∀ i, i < trace.length → ∃ query ∈ queries,
-    query.prefix = trace.take i ∧ trace[i]? = some (pick query.prefix query.point)
+    query.«prefix» = trace.take i ∧ «trace»[i]? = some (pick query.«prefix» query.point)
 
 inductive GuideTree (Alphabet : Type)
   | input (row : ℕ) (word : List Alphabet)

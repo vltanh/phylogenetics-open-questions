@@ -2,9 +2,6 @@ import Mathlib
 
 /-!
 # Verifying minimum-face realizations with small plane cores
-
-The-Anh Vu-Le directed this work with OpenAI Codex assistance.
-The statements below are drafts with unfinished proofs.
 -/
 
 namespace CoopVerify
@@ -55,7 +52,7 @@ theorem singleton_bound (G : Graph) {t v a b : Vertex} {e : Edge}
   sorry
 
 /-- Lemma 1, the pre-suppression leaf count bounds the core via degree excess. -/
-theorem kernel_size_bound (G : Graph) (f h : ℕ) (hf : 0 < f)
+theorem kernel_size_bound (G : Graph) (f h : ℕ)
     (hRank : G.length + 1 = (vertices G).card + f)
     (hDegree : ∀ v ∈ vertices G, degree G v = 1 ∨ 3 ≤ degree G v)
     (hLeaves : ((vertices G).filter (fun v => degree G v = 1)).card ≤ h) :
@@ -95,7 +92,8 @@ def Repels {α : Type} (D : α → α → ℝ≥0) (s t u v : α) : Prop :=
 theorem repelling_paths_disjoint (G : Graph) (D : Vertex → Vertex → ℝ≥0)
     {s t u v z : Vertex} {p q r k : ℝ≥0}
     (h : Repels D s t u v)
-    (hDist : ∀ a b, IsDistance G a b (D a b))
+    (hsu : IsDistance G s u (D s u)) (htv : IsDistance G t v (D t v))
+    (hsv : IsDistance G s v (D s v)) (htu : IsDistance G t u (D t u))
     (h1 : PathWeight G s z p) (h2 : PathWeight G z t q)
     (h3 : PathWeight G u z r) (h4 : PathWeight G z v k)
     (hP : p + q = D s t) (hQ : r + k = D u v) :
@@ -166,7 +164,7 @@ def figureEight (r k : ℕ) (labeled : Bool) : Unweighted :=
   else
     cyclePairs (9 :: word.take k) ++ cyclePairs (9 :: word.drop k)
 
-/-- The finite certificate rules out the 298 cycle, theta, and figure-eight placements. -/
+/-- The finite certificate rules out the cycle, theta, and figure-eight placements. -/
 theorem no_low_face_selection :
     ¬ HasRepellingSelection (cyclePairs (List.range 9)) ∧
     (∀ i j, i ≤ j → j < 18 → (i = j → i % 2 = 1) →

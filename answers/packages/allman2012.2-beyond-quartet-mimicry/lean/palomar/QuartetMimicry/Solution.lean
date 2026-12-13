@@ -2,6 +2,9 @@ module
 
 public import QuartetMimicry.Results
 
+noncomputable section
+open scoped Classical
+
 public section
 
 namespace QuartetMimicryChallenge

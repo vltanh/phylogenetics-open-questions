@@ -2,6 +2,8 @@ module
 
 public import Mathlib
 
+open scoped Classical
+
 @[expose] public section
 
 open scoped BigOperators

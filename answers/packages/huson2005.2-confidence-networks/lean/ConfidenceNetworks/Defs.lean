@@ -12,21 +12,21 @@ abbrev Covariance (p : ℕ) := Fin p → Fin p → ℝ
 
 variable {Ω : Type*} [MeasurableSpace Ω] {n p : ℕ}
 
-def covarianceForm (Σ : Covariance p) (v : Fin p → ℝ) : ℝ :=
-  ∑ j, ∑ k, v j * Σ j k * v k
+def covarianceForm («Σ» : Covariance p) (v : Fin p → ℝ) : ℝ :=
+  ∑ j, ∑ k, v j * «Σ» j k * v k
 
 /-- The joint Gaussian characteristic function, with covariance Σ / wᵢ on row i.
-    The law allows positive semidefinite, singular Σ. -/
+    The law allows positive semidefinite, singular «Σ». -/
 def PrecisionGaussian
     (μ : Measure Ω) (W : Ω → Readings n p) (θ : Fin p → ℝ)
-    (Σ : Covariance p) (w : Fin n → ℝ) : Prop :=
+    («Σ» : Covariance p) (w : Fin n → ℝ) : Prop :=
   Measurable W ∧ (∀ i, 0 < w i) ∧
-  (∀ j k, Σ j k = Σ k j) ∧ (∀ v, 0 ≤ covarianceForm Σ v) ∧
-  (∀ j, 0 < Σ j j) ∧
+  (∀ j k, «Σ» j k = «Σ» k j) ∧ (∀ v, 0 ≤ covarianceForm «Σ» v) ∧
+  (∀ j, 0 < «Σ» j j) ∧
   ∀ h : Readings n p,
     (∫ ω, Complex.exp (Complex.I *
       ((∑ i, ∑ j, h i j * (W ω i j - θ j) : ℝ) : ℂ)) ∂μ) =
-      Complex.exp ((-(∑ i, covarianceForm Σ (h i) / w i) / 2 : ℝ) : ℂ)
+      Complex.exp ((-(∑ i, covarianceForm «Σ» (h i) / w i) / 2 : ℝ) : ℂ)
 
 def precision (w : Fin n → ℝ) (b : ℕ) : ℝ :=
   ∑ i, if i.val < b then w i else 0
@@ -81,8 +81,8 @@ def marginalAverage (μ : Measure Ω) (W : Ω → Readings n p)
   ∑ k : Fin (n+1), rankMass α k *
     (∫ ω, marginalResponse ratio (threshold (W ω) w a S k) ∂μ)
 
-def ratio (Σ : Covariance p) (a : Fin p → ℝ) (j : Fin p) : ℝ :=
-  Real.sqrt (Σ j j) / a j
+def ratio («Σ» : Covariance p) (a : Fin p → ℝ) (j : Fin p) : ℝ :=
+  Real.sqrt («Σ» j j) / a j
 
 def previous {t : ℕ} (i : Fin t) : Fin t :=
   ⟨(i.val + t - 1) % t, Nat.mod_lt _ (Nat.zero_lt_of_lt i.isLt)⟩

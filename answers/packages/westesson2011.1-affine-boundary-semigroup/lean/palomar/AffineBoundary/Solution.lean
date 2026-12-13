@@ -1,5 +1,7 @@
 import AffineBoundary.Defs
 
+noncomputable section
+
 open scoped BigOperators ENNReal Topology
 
 namespace AffineBoundaryChallenge

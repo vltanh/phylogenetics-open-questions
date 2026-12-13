@@ -1,5 +1,7 @@
 import HoldoutCertificate.Defs
 
+noncomputable section
+
 set_option autoImplicit false
 
 namespace HoldoutCertificateChallenge
@@ -17,10 +19,10 @@ theorem minimizerRadius {d nt : ℕ} (training : Fin nt → AlignmentExample d)
   sorry
 
 /-- Odds bound on the path mass excluded by the annotation. -/
-theorem excludedMass {d : ℕ} (example : AlignmentExample d)
-    (width : Widths example) (R : ℝ) (w : Vec d)
+theorem excludedMass {d : ℕ} («example» : AlignmentExample d)
+    (width : Widths «example») (R : ℝ) (w : Vec d)
     (hR : 0 ≤ R) (hw : euclideanNorm w ≤ R) :
-    1 - partition example example.allowed w / partition example Finset.univ w ≤
+    1 - partition «example» «example».allowed w / partition «example» Finset.univ w ≤
       badMassUpper width R := by
   sorry
 

@@ -14,8 +14,8 @@ def emptyMask (k : ℕ) : Mask k := fun _ => false
 
 def fullMask (k : ℕ) : Mask k := fun _ => true
 
-def advance {k : ℕ} (prefix : Prefix k) (h : Mask k) : Prefix k :=
-  fun i => prefix i + if h i then 1 else 0
+def advance {k : ℕ} («prefix» : Prefix k) (h : Mask k) : Prefix k :=
+  fun i => «prefix» i + if h i then 1 else 0
 
 def setBit {k : ℕ} (mask : Mask k) (i : Fin k) (bit : Bool) : Mask k :=
   fun j => if j = i then bit else mask j

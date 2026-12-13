@@ -1,5 +1,7 @@
 import Smuve.Defs
 
+noncomputable section
+
 set_option autoImplicit false
 
 open scoped BigOperators
@@ -46,9 +48,9 @@ theorem product_domination (w v : ℕ → ℝ) (A : ℝ) (hA : 0 ≤ A ∧ A ≤
   sorry
 
 theorem first_exit_aggregation {F I : Type} [Fintype F] [Fintype I] [DecidableEq I]
-    (p : F → ℝ) (exit : F → I) (bound prefix : I → ℝ)
-    (h : ∀ i, (∑ f : F, if exit f = i then p f else 0) ≤ prefix i * bound i) :
-    totalWeight p ≤ ∑ i, prefix i * bound i := by
+    (p : F → ℝ) (exit : F → I) (bound «prefix» : I → ℝ)
+    (h : ∀ i, (∑ f : F, if exit f = i then p f else 0) ≤ «prefix» i * bound i) :
+    totalWeight p ≤ ∑ i, «prefix» i * bound i := by
   sorry
 
 theorem corridor_certificate {F : Type} [Fintype F]

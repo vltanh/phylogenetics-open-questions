@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 namespace PairedMetricRooting
 
 /-- Integrated lengths of the three ancestral paths at one locus. -/

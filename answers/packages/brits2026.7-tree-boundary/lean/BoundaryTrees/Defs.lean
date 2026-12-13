@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 namespace BoundaryTrees
 
 abbrev Character := ZMod 2 × ZMod 2

@@ -2,6 +2,9 @@ module
 
 public import QuartetMimicry.Model
 
+noncomputable section
+open scoped Classical
+
 public section
 
 namespace QuartetMimicry

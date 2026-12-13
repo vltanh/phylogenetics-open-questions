@@ -47,16 +47,16 @@ theorem projection_bound {α : Type*} (block : α → Block) (A S : Finset α)
     Value (fun a => (block a).score) S ≤ min U V := by
   sorry
 
-theorem unordered_columns {V R : Type*} (row : V → R) (matches : V → V → Prop) :
-    ResidueUnique row matches ↔ ∃ same : V → V → Prop,
-      Equivalence same ∧ (∀ a b, matches a b → same a b) ∧
+theorem unordered_columns {V R : Type*} (row : V → R) («matches» : V → V → Prop) :
+    ResidueUnique row «matches» ↔ ∃ same : V → V → Prop,
+      Equivalence same ∧ (∀ a b, «matches» a b → same a b) ∧
         (∀ a b, row a = row b → same a b → a = b) := by
   sorry
 
 theorem ordered_columns {V R : Type*} [Fintype V]
-    (row : V → R) (matches next : V → V → Prop) :
-    (ResidueUnique row matches ∧ Acyclic (ComponentOrder matches next)) ↔
-      ∃ rank : V → ℕ, ColumnRank row matches next rank := by
+    (row : V → R) («matches» next : V → V → Prop) :
+    (ResidueUnique row «matches» ∧ Acyclic (ComponentOrder «matches» next)) ↔
+      ∃ rank : V → ℕ, ColumnRank row «matches» next rank := by
   sorry
 
 theorem joint_score_bound {I A : Type*} [Fintype I] (score : I → A → ℚ)

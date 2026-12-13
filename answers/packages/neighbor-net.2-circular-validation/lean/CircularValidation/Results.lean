@@ -1,5 +1,7 @@
 import CircularValidation.Core
 
+noncomputable section
+
 namespace CircularValidation
 
 theorem circular_coordinates {n : ℕ} (d : Distance n) (hd : isDissimilarity d) :

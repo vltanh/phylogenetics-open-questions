@@ -2,6 +2,9 @@ module
 
 public import Mathlib
 
+noncomputable section
+open scoped Classical
+
 public section
 
 namespace QuartetMimicry

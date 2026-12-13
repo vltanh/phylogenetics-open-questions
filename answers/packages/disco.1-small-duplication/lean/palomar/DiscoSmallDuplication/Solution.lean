@@ -2,6 +2,8 @@ module
 
 public import DiscoSmallDuplication.Main
 
+open scoped Topology
+
 @[expose] public section
 
 open MeasureTheory Filter

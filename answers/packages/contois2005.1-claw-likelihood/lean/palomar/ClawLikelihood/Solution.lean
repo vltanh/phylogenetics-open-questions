@@ -1,5 +1,7 @@
 import ClawLikelihood.Challenge
 
+noncomputable section
+
 namespace ClawLikelihoodSolution
 open ClawLikelihoodChallenge
 

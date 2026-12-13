@@ -1,5 +1,7 @@
 import ComplexityInformation.Defs
 
+open scoped Topology
+
 set_option autoImplicit false
 
 namespace ComplexityInformationChallenge

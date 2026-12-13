@@ -1,5 +1,7 @@
 import SameSite.ChallengeDefs
 
+open scoped Classical
+
 noncomputable section
 
 open scoped BigOperators

@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 namespace CircularValidation
 
 open scoped BigOperators

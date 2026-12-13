@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 set_option autoImplicit false
 
 open scoped BigOperators
@@ -49,8 +51,8 @@ def splitFidelity (side : Fin 4 → Bool) (a : Fin 4 → ℝ) (b : ℝ)
 def pairContrast (r : Fin 4 → Fin 4 → ℝ) : ℝ :=
   r 0 3 * r 1 2 - r 0 1 * r 2 3
 
-def perturbationBound (κ λ ω : ℝ) : ℝ :=
-  let far := κ * λ ^ 2 / 8
-  min (κ * λ * ω / 4) (far / (far + 1 / λ))
+def perturbationBound (κ «λ» ω : ℝ) : ℝ :=
+  let far := κ * «λ» ^ 2 / 8
+  min (κ * «λ» * ω / 4) (far / (far + 1 / «λ»))
 
 end CfnProjection

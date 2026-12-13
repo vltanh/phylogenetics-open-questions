@@ -2,6 +2,8 @@ module
 
 public import MixtureRegions.Main
 
+noncomputable section
+
 @[expose] public section
 
 namespace MixtureRegionsChallenge

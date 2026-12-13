@@ -59,8 +59,8 @@ def crossRatio (b : Parameters) (z w : ℝ) : ℝ :=
 
 def odds (x : ℝ) : ℝ := x / (1 - x)
 
-def clocks (b : Parameters) (t : Fin 2 → ℝ) (δ λ : ℝ) : Prop :=
-  ∀ i, b.p i = Real.exp (-δ * t i) ∧ b.u i = 1 - Real.exp (-λ * t i)
+def clocks (b : Parameters) (t : Fin 2 → ℝ) (δ «λ» : ℝ) : Prop :=
+  ∀ i, b.p i = Real.exp (-δ * t i) ∧ b.u i = 1 - Real.exp (-«λ» * t i)
 
 def fraction (b : Parameters) : ℝ :=
   Real.log (b.p 0) / (Real.log (b.p 0) + Real.log (b.p 1))

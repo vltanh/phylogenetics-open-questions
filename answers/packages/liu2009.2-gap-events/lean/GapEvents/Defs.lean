@@ -13,17 +13,17 @@ namespace GapEvents
 local instance (priority := low) (p : Prop) : Decidable p := Classical.propDecidable p
 
 def residueMass {X : Type} [Fintype X] (site : X → ℝ) {k : ℕ}
-    (matches : Fin k → X → Prop) (j : Fin k) : ℝ :=
-  ∑ x, if matches j x then site x else 0
+    («matches» : Fin k → X → Prop) (j : Fin k) : ℝ :=
+  ∑ x, if «matches» j x then site x else 0
 
 def blockMass {X : Type} [Fintype X] (mask : ℝ) (site : X → ℝ) {k : ℕ}
-    (matches : Fin k → X → Prop) : ℝ :=
+    («matches» : Fin k → X → Prop) : ℝ :=
   ∑ x : Fin k → X,
-    if ∀ j, matches j (x j) then mask * ∏ j, site (x j) else 0
+    if ∀ j, «matches» j (x j) then mask * ∏ j, site (x j) else 0
 
 def columnProduct {X : Type} [Fintype X] (mask : ℝ) (site : X → ℝ) {k : ℕ}
-    (matches : Fin k → X → Prop) : ℝ :=
-  ∏ j, mask * residueMass site matches j
+    («matches» : Fin k → X → Prop) : ℝ :=
+  ∏ j, mask * residueMass site «matches» j
 
 def constantSuffix {M : Type} (masks : List M) (length : ℕ) : Prop :=
   (masks.drop (masks.length - length)).Pairwise fun x y => x = y

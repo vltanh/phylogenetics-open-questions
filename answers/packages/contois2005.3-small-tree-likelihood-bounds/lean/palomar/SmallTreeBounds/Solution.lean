@@ -1,5 +1,7 @@
 import SmallTreeBounds.Challenge
 
+noncomputable section
+
 open scoped BigOperators
 
 namespace SmallTreeBoundsSolution

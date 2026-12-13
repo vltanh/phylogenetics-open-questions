@@ -2,6 +2,8 @@ module
 
 public import Mathlib
 
+open scoped Classical
+
 @[expose] public section
 
 open scoped BigOperators
@@ -139,8 +141,8 @@ def cyclePath (e : Addition) : Finset (Fin 16) :=
 def plateauCompatible (F : Finset Addition) : Prop :=
   ∀ e ∈ F, ∀ f ∈ F, e ≠ f → Disjoint (cyclePath e) (cyclePath f)
 
-def survivalMixture (λ x y : ℝ) : ℝ :=
-  (1 - λ) * Real.exp (-x) + λ * Real.exp (-(x+y))
+def survivalMixture («λ» x y : ℝ) : ℝ :=
+  (1 - «λ») * Real.exp (-x) + «λ» * Real.exp (-(x+y))
 
 def stemLaw {Ω : Type*} (joined separate : Ω → ℝ) (survival : ℝ) (ω : Ω) : ℝ :=
   (1 - survival) * joined ω + survival * separate ω

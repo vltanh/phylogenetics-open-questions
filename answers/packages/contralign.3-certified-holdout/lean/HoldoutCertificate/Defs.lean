@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 set_option autoImplicit false
 
 namespace HoldoutCertificate
@@ -34,9 +36,9 @@ def partition {d : ℕ} (e : AlignmentExample d)
     (paths : Finset (Fin e.pathCount)) (w : Vec d) : ℝ :=
   ∑ a ∈ paths, Real.exp (dot w (e.features a))
 
-def exampleLoss {d : ℕ} (example : AlignmentExample d) (w : Vec d) : ℝ :=
-  Real.log (partition example Finset.univ w) -
-    Real.log (partition example example.allowed w)
+def exampleLoss {d : ℕ} («example» : AlignmentExample d) (w : Vec d) : ℝ :=
+  Real.log (partition «example» Finset.univ w) -
+    Real.log (partition «example» «example».allowed w)
 
 def totalLoss {d n : ℕ} (examples : Fin n → AlignmentExample d) (w : Vec d) : ℝ :=
   ∑ i, exampleLoss (examples i) w
@@ -54,14 +56,14 @@ def grad {d : ℕ} (f : Vec d → ℝ) (w : Vec d) : Vec d := fun j =>
 def second {d : ℕ} (f : Vec d → ℝ) (w v : Vec d) : ℝ :=
   deriv (deriv (fun t : ℝ => f (plus w (smul t v)))) 0
 
-structure Widths {d : ℕ} (example : AlignmentExample d) where
+structure Widths {d : ℕ} («example» : AlignmentExample d) where
   full : Vec d
   valid : Vec d
   fullNonneg : ∀ j, 0 ≤ full j
   validNonneg : ∀ j, 0 ≤ valid j
-  fullBound : ∀ a b j, |example.features a j - example.features b j| ≤ full j
-  validBound : ∀ a ∈ example.allowed, ∀ b ∈ example.allowed, ∀ j,
-    |example.features a j - example.features b j| ≤ valid j
+  fullBound : ∀ a b j, |«example».features a j - «example».features b j| ≤ full j
+  validBound : ∀ a ∈ «example».allowed, ∀ b ∈ «example».allowed, ∀ j,
+    |«example».features a j - «example».features b j| ≤ valid j
 
 def oddsUpper {d : ℕ} {e : AlignmentExample d} (width : Widths e) (R : ℝ) : ℝ :=
   ((e.pathCount : ℝ) - (e.allowed.card : ℝ)) / (e.allowed.card : ℝ) *

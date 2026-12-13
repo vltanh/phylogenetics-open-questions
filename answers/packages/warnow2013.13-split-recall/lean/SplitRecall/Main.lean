@@ -2,6 +2,8 @@ module
 
 public import SplitRecall.Defs
 
+open scoped Classical
+
 @[expose] public section
 
 namespace SplitRecallResult

@@ -1,5 +1,7 @@
 import BlobLevels.Defs
 
+noncomputable section
+
 open BlobLevels
 
 namespace BlobLevelsSolution

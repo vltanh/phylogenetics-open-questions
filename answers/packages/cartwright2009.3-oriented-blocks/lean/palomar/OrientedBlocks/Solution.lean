@@ -46,10 +46,10 @@ theorem support_separated_identifiability (count : Mass) (hc : probabilityMass c
     (heq : sameLengthPgf count b c) : b = c := by
   sorry
 
-theorem recover_fraction (b : Parameters) (t : Fin 2 → ℝ) (δ λ : ℝ)
-    (ht : ∀ i, 0 < t i) (hδ : 0 < δ) (hλ : 0 < λ) (hclock : clocks b t δ λ) :
+theorem recover_fraction (b : Parameters) (t : Fin 2 → ℝ) (δ «λ» : ℝ)
+    (ht : ∀ i, 0 < t i) (hδ : 0 < δ) («hλ» : 0 < «λ») (hclock : clocks b t δ «λ») :
     fraction b = t 0 / (t 0 + t 1) ∧
-    ∀ i : Fin 2, Real.log (1 - b.u i) / Real.log (b.p i) = λ / δ := by
+    ∀ i : Fin 2, Real.log (1 - b.u i) / Real.log (b.p i) = «λ» / δ := by
   sorry
 
 theorem minimal_pair_mixture {σ : Type} [Fintype σ] [DecidableEq σ]

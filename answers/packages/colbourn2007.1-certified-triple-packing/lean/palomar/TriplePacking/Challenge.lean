@@ -9,10 +9,10 @@ theorem before_arc_characterization (words : Fin 2 → List ℕ)
     (a : Alignment 2) (r s : ℕ) (ha : valid words a)
     (hr : r < (words 0).length) (hs : s < (words 1).length) :
     timeOf a 0 r < timeOf a 1 s ↔
-      ∃ (prefix suffix : Alignment 2) (arc : Column 2),
-        a = prefix ++ (arc :: suffix) ∧
-        (present prefix 0).length = r ∧ arc 0 ≠ none ∧
-        (present (prefix ++ [arc]) 1).length ≤ s := by
+      ∃ («prefix» suffix : Alignment 2) (arc : Column 2),
+        a = «prefix» ++ (arc :: suffix) ∧
+        (present «prefix» 0).length = r ∧ arc 0 ≠ none ∧
+        (present («prefix» ++ [arc]) 1).length ≤ s := by
   sorry
 
 /-- The actual column comparison induces a weak pattern of three residues. -/

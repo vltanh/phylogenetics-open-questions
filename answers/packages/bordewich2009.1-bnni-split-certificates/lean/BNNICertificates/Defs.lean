@@ -8,12 +8,12 @@ abbrev Side := Finset ℕ
 abbrev Topology := Finset Side
 abbrev Matrix := ℕ → ℕ → ℝ
 
-def universe (n : ℕ) : Side := Finset.range n
+def «universe» (n : ℕ) : Side := Finset.range n
 
 /-- Orient each internal split away from taxon 0. -/
 def binary (n : ℕ) (T : Topology) : Prop :=
   3 ≤ n ∧ T.card = n - 3 ∧
-  (∀ s ∈ T, s ⊆ universe n ∧ 0 ∉ s ∧ 2 ≤ s.card ∧ s.card ≤ n - 2) ∧
+  (∀ s ∈ T, s ⊆ «universe» n ∧ 0 ∉ s ∧ 2 ≤ s.card ∧ s.card ≤ n - 2) ∧
   ∀ s ∈ T, ∀ t ∈ T, s ⊆ t ∨ t ⊆ s ∨ Disjoint s t
 
 def neighbor (n : ℕ) (W V : Topology) : Prop :=
@@ -26,7 +26,7 @@ noncomputable def weight (W : Topology) (i j : ℕ) : ℝ :=
   1 / (2 : ℝ) ^ (1 + (W.filter (fun s => ¬ (i ∈ s ↔ j ∈ s))).card)
 
 noncomputable def score (n : ℕ) (W : Topology) (D : Matrix) : ℝ :=
-  ∑ i ∈ universe n, ∑ j ∈ (universe n).filter (fun j => i < j),
+  ∑ i ∈ «universe» n, ∑ j ∈ («universe» n).filter (fun j => i < j),
     weight W i j * D i j
 
 noncomputable def gain (n : ℕ) (W V : Topology) (D : Matrix) : ℝ :=
@@ -38,10 +38,10 @@ noncomputable def trueDistance (T : Topology) (length : Side → ℝ)
 
 /-- Only the upper triangle is observed by the score. -/
 def close (n : ℕ) (D D' : Matrix) (δ : ℝ) : Prop :=
-  ∀ i ∈ universe n, ∀ j ∈ universe n, i < j → |D i j - D' i j| ≤ δ
+  ∀ i ∈ «universe» n, ∀ j ∈ «universe» n, i < j → |D i j - D' i j| ≤ δ
 
 def clusters (n : ℕ) (T W : Topology) : Topology :=
-  let rest := (universe n).erase 0
+  let rest := («universe» n).erase 0
   insert rest ((T ∩ W) ∪ rest.image (fun i => ({i} : Side)))
 
 noncomputable def children (C : Topology) (s : Side) : Topology := by

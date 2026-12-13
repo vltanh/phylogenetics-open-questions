@@ -33,7 +33,7 @@ def WellFormed {X : Type} [DecidableEq X] {n : ℕ}
 def columnAt {X : Type} [DecidableEq X] (A : Alignment X) (x : X) : Finset X :=
   (A.find? fun c => decide (x ∈ c)).getD ∅
 
-def prefix {X : Type} {n : ℕ} (rows : Rows X n) (pre : Alignment X) (i : Fin n) : ℕ :=
+def «prefix» {X : Type} {n : ℕ} (rows : Rows X n) (pre : Alignment X) (i : Fin n) : ℕ :=
   (pre.map fun c => (c.filter fun x => rows.row x = i).card).sum
 
 /-- The predecessor prefix and bare column specify the emitted-column vertex.
@@ -43,7 +43,7 @@ def SupportedPath {X : Type} [DecidableEq X] {n : ℕ} (rows : Rows X n)
   WellFormed rows A ∧
   ∀ (pre post : Alignment X) (c : Finset X), A = pre ++ (c :: post) →
     ∃ sample ∈ samples, ∃ before after : Alignment X,
-      sample = before ++ (c :: after) ∧ prefix rows pre = prefix rows before
+      sample = before ++ (c :: after) ∧ «prefix» rows pre = «prefix» rows before
 
 noncomputable def frequency {X : Type} [DecidableEq X] (samples : List (Alignment X))
     (c : Finset X) : ℝ :=

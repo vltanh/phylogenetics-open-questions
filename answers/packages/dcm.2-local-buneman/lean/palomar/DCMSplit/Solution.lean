@@ -2,6 +2,8 @@ module
 
 public import DCMSplit.Defs
 
+noncomputable section
+
 @[expose] public section
 
 open scoped BigOperators

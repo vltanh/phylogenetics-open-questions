@@ -1,5 +1,7 @@
 import PairedMetricRooting.Defs
 
+noncomputable section
+
 open PairedMetricRooting
 open scoped BigOperators
 

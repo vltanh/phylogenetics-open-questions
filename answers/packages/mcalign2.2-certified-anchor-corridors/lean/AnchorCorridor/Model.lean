@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 namespace AnchorCorridor
 open scoped BigOperators
 

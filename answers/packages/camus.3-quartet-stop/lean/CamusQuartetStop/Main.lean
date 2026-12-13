@@ -2,6 +2,9 @@ module
 
 public import CamusQuartetStop.Defs
 
+noncomputable section
+open scoped Classical
+
 @[expose] public section
 
 open scoped BigOperators
@@ -73,20 +76,20 @@ theorem caterpillar_plateau :
 
 theorem hidden_gall
     {Ω : Type*} (joined separate : Ω → ℝ)
-    (λ x y : ℝ) (hλ : 0 < λ ∧ λ < 1) (hx : 0 < x) (hy : 0 < y) :
+    («λ» x y : ℝ) («hλ» : 0 < «λ» ∧ «λ» < 1) (hx : 0 < x) (hy : 0 < y) :
     ∃ stem : ℝ, 0 < stem ∧
-      ∀ ω, (1 - λ) * stemLaw joined separate (Real.exp (-x)) ω +
-            λ * stemLaw joined separate (Real.exp (-(x+y))) ω =
+      ∀ ω, (1 - «λ») * stemLaw joined separate (Real.exp (-x)) ω +
+            «λ» * stemLaw joined separate (Real.exp (-(x+y))) ω =
           stemLaw joined separate (Real.exp (-stem)) ω := by
   sorry
 
 theorem rare_reticulation
     {Ω : Type*} [Fintype Ω] (base altered : Ω → ℝ)
-    (hbase : isLaw base) (halt : isLaw altered) (λ : ℝ)
-    (hλ : 0 ≤ λ ∧ λ ≤ 1) (ℓ : ℕ) :
+    (hbase : isLaw base) (halt : isLaw altered) («λ» : ℝ)
+    («hλ» : 0 ≤ «λ» ∧ «λ» ≤ 1) (ℓ : ℕ) :
     totalVariation
-      (productLaw ℓ (fun ω => (1-λ) * base ω + λ * altered ω))
-      (productLaw ℓ base) ≤ 1 - (1 - λ)^ℓ := by
+      (productLaw ℓ (fun ω => (1-«λ») * base ω + «λ» * altered ω))
+      (productLaw ℓ base) ≤ 1 - (1 - «λ»)^ℓ := by
   sorry
 
 end CamusQuartetStop

@@ -63,8 +63,8 @@ def blockProjection {B : Type*} (U : Partial R C) (block : C → B) (b : B) :
   fun r i => U r i.1
 
 def glued {B : Type*} (block : C → B)
-    (local : ∀ b : B, Complete R {i : C // block i = b}) : Complete R C :=
-  fun r i => local (block i) r ⟨i, rfl⟩
+    («local» : ∀ b : B, Complete R {i : C // block i = b}) : Complete R C :=
+  fun r i => «local» (block i) r ⟨i, rfl⟩
 
 def rowProjection (U : Partial R C) (K : Finset R) : Partial {r : R // r ∈ K} C :=
   fun r i => U r.1 i

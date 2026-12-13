@@ -19,12 +19,12 @@ def setMass (law : FiniteLaw (Word State n)) (event : Set (Word State n)) : ℝ 
   classical
   exact ∑ x ∈ Finset.univ.filter (fun x => x ∈ event), law.probability x
 
-def prefix (t : Fin (n + 1)) (x : Word State n) : Word State t := fun i =>
+def «prefix» (t : Fin (n + 1)) (x : Word State n) : Word State t := fun i =>
   x (Fin.castLT i (i.isLt.trans_le (Nat.le_of_lt_succ t.isLt)))
 
 def prefixMass (law : FiniteLaw (Word State n)) (t : Fin (n + 1))
     (observed : Word State t) : ℝ :=
-  ∑ x ∈ Finset.univ.filter (fun x => prefix t x = observed), law.probability x
+  ∑ x ∈ Finset.univ.filter (fun x => «prefix» t x = observed), law.probability x
 
 def upperProfile (model : Edge → Param → FiniteLaw (Word State n))
     (upper : Edge → (t : Fin (n + 1)) → Word State t → ℝ) : Prop :=
@@ -33,14 +33,14 @@ def upperProfile (model : Edge → Param → FiniteLaw (Word State n))
 def excludedBy (predictor : FiniteLaw (Word State n)) (alpha : ℝ)
     (upper : Edge → (t : Fin (n + 1)) → Word State t → ℝ)
     (edge : Edge) : Set (Word State n) :=
-  {x | ∃ t, upper edge t (prefix t x) < alpha * prefixMass predictor t (prefix t x)}
+  {x | ∃ t, upper edge t («prefix» t x) < alpha * prefixMass predictor t («prefix» t x)}
 
 theorem fixed_time_coverage (model : Edge → Param → FiniteLaw (Word State n))
     (predictor : FiniteLaw (Word State n)) (alpha : ℝ) (hAlpha : 0 < alpha ∧ alpha < 1)
     (upper : Edge → (t : Fin (n + 1)) → Word State t → ℝ)
     (hUpper : upperProfile model upper) (edge : Edge) (theta : Param) (t : Fin (n + 1)) :
     setMass (model edge theta)
-      {x | upper edge t (prefix t x) < alpha * prefixMass predictor t (prefix t x)} ≤ alpha := by
+      {x | upper edge t («prefix» t x) < alpha * prefixMass predictor t («prefix» t x)} ≤ alpha := by
   sorry
 
 theorem prefix_coverage (model : Edge → Param → FiniteLaw (Word State n))

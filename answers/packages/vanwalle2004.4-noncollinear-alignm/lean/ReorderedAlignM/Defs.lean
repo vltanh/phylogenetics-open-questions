@@ -87,21 +87,21 @@ def Value {α : Type*} (w : α → ℚ) (S : Finset α) : ℚ :=
 def ExactFamily {α X Y : Type*} (edge : α → DomainPair X Y) (S : Finset α) : Prop :=
   ∀ a ∈ S, ∀ b ∈ S, a ≠ b → (edge a).1 ≠ (edge b).1 ∧ (edge a).2 ≠ (edge b).2
 
-def Reach {V : Type*} (matches : V → V → Prop) : V → V → Prop :=
-  Relation.EqvGen matches
+def Reach {V : Type*} («matches» : V → V → Prop) : V → V → Prop :=
+  Relation.EqvGen «matches»
 
-def ResidueUnique {V R : Type*} (row : V → R) (matches : V → V → Prop) : Prop :=
-  ∀ a b, row a = row b → Reach matches a b → a = b
+def ResidueUnique {V R : Type*} (row : V → R) («matches» : V → V → Prop) : Prop :=
+  ∀ a b, row a = row b → Reach «matches» a b → a = b
 
-def ComponentOrder {V : Type*} (matches next : V → V → Prop) (a b : V) : Prop :=
-  ∃ i j, Reach matches a i ∧ next i j ∧ Reach matches j b
+def ComponentOrder {V : Type*} («matches» next : V → V → Prop) (a b : V) : Prop :=
+  ∃ i j, Reach «matches» a i ∧ next i j ∧ Reach «matches» j b
 
 def Acyclic {V : Type*} (arc : V → V → Prop) : Prop :=
   ∀ v, ¬Relation.TransGen arc v v
 
-def ColumnRank {V R : Type*} (row : V → R) (matches next : V → V → Prop)
+def ColumnRank {V R : Type*} (row : V → R) («matches» next : V → V → Prop)
     (rank : V → ℕ) : Prop :=
-  (∀ a b, matches a b → rank a = rank b) ∧
+  (∀ a b, «matches» a b → rank a = rank b) ∧
   (∀ a b, row a = row b → rank a = rank b → a = b) ∧
   (∀ a b, next a b → rank a < rank b)
 

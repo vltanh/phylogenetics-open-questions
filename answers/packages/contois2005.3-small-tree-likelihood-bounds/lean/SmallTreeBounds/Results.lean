@@ -1,5 +1,7 @@
 import SmallTreeBounds.Model
 
+noncomputable section
+
 open scoped BigOperators
 
 namespace SmallTreeBounds

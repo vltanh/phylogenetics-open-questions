@@ -2,6 +2,8 @@ module
 
 public import BurnInCertificates.Main
 
+open scoped Classical
+
 @[expose] public section
 
 open scoped BigOperators

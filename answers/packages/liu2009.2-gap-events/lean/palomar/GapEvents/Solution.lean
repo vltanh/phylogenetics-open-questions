@@ -12,10 +12,10 @@ open GapEvents
 
 /-- Theorem 1: one common mask factor and independent residue marginals. -/
 theorem one_mask_factor {X : Type} [Fintype X] (mask : ℝ) (site : X → ℝ)
-    {k : ℕ} (matches : Fin k → X → Prop) :
-    blockMass mask site matches = mask * (∏ j, residueMass site matches j) ∧
-      columnProduct mask site matches = mask^k * (∏ j, residueMass site matches j) := by
-  exact GapEvents.one_mask_factor mask site matches
+    {k : ℕ} («matches» : Fin k → X → Prop) :
+    blockMass mask site «matches» = mask * (∏ j, residueMass site «matches» j) ∧
+      columnProduct mask site «matches» = mask^k * (∏ j, residueMass site «matches» j) := by
+  exact GapEvents.one_mask_factor mask site «matches»
 
 /-- Theorem 2: the suffix recurrence sums all compatible segmentations. -/
 theorem latent_boundaries {M : Type} (maskMass : M → ℝ) (duration : ℕ → ℝ)

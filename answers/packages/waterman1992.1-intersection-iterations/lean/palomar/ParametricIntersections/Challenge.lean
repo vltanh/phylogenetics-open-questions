@@ -10,7 +10,7 @@ public import Mathlib
 namespace ParametricIntersections
 
 structure Counts where
-  matches : ℕ
+  «matches» : ℕ
   mismatches : ℕ
   indels : ℕ
 
@@ -18,14 +18,14 @@ structure Counts where
 inductive TraceCounts {α : Type*} : List α → List α → Counts → Prop where
   | empty : TraceCounts [] [] ⟨0, 0, 0⟩
   | matchStep (a : α) {as bs : List α} {c : Counts} (tail : TraceCounts as bs c) :
-      TraceCounts (a :: as) (a :: bs) ⟨c.matches + 1, c.mismatches, c.indels⟩
+      TraceCounts (a :: as) (a :: bs) ⟨c.«matches» + 1, c.mismatches, c.indels⟩
   | mismatchStep {a b : α} {as bs : List α} {c : Counts} (different : a ≠ b)
       (tail : TraceCounts as bs c) :
-      TraceCounts (a :: as) (b :: bs) ⟨c.matches, c.mismatches + 1, c.indels⟩
+      TraceCounts (a :: as) (b :: bs) ⟨c.«matches», c.mismatches + 1, c.indels⟩
   | deleteStep (a : α) {as bs : List α} {c : Counts} (tail : TraceCounts as bs c) :
-      TraceCounts (a :: as) bs ⟨c.matches, c.mismatches, c.indels + 1⟩
+      TraceCounts (a :: as) bs ⟨c.«matches», c.mismatches, c.indels + 1⟩
   | insertStep (b : α) {as bs : List α} {c : Counts} (tail : TraceCounts as bs c) :
-      TraceCounts as (b :: bs) ⟨c.matches, c.mismatches, c.indels + 1⟩
+      TraceCounts as (b :: bs) ⟨c.«matches», c.mismatches, c.indels + 1⟩
 
 /-- A local path consumes a contiguous substring of each input. -/
 def localCounts {α : Type*} (a b : List α) : Set Counts :=
@@ -54,7 +54,7 @@ def ScaledPoint.bounded (p : ScaledPoint) (n : ℕ) : Prop :=
   0 < p.denom ∧ p.denom ≤ 2 * n ^ 2 ∧ p.numer.bounded (2 * n ^ 2)
 
 def Counts.score (f : Counts) (p : Point) : ℚ :=
-  (f.matches : ℚ) - (f.mismatches : ℚ) * p.x - (f.indels : ℚ) * p.y
+  (f.«matches» : ℚ) - (f.mismatches : ℚ) * p.x - (f.indels : ℚ) * p.y
 
 def Counts.gradientDiff (f ref : Counts) (d : Direction) : ℤ :=
   (Int.ofNat ref.mismatches - Int.ofNat f.mismatches) * d.x +
@@ -88,7 +88,7 @@ structure PositiveRun (s : Set Form) (q : ℕ) where
 
 def rayForms (s : Set Counts) (ref : Counts) (p : ScaledPoint) (u : Direction) : Set Form :=
   (fun f : Counts => Form.mk
-    ((p.denom : ℤ) * (Int.ofNat ref.matches - Int.ofNat f.matches) -
+    ((p.denom : ℤ) * (Int.ofNat ref.«matches» - Int.ofNat f.«matches») -
       f.gradientDiff ref p.numer)
     ((p.denom : ℤ) * f.gradientDiff ref u)) '' s
 

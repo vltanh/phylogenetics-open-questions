@@ -1,5 +1,7 @@
 import CfnProjection.Defs
 
+noncomputable section
+
 set_option autoImplicit false
 
 open scoped BigOperators
@@ -55,11 +57,11 @@ theorem separation_by_contrast (r q : Fin 4 → Fin 4 → ℝ) (d : ℝ)
   sorry
 
 theorem positive_perturbation_gap (p h best rival : Pattern → ℝ)
-    (κ λ ω α : ℝ)
+    (κ «λ» ω α : ℝ)
     (hp : positiveLaw p) (hb : positiveLaw best) (hr : positiveLaw rival)
     (hh : (∀ x, 0 ≤ h x) ∧ (∑ x, h x) = 1)
-    (hκ : 0 < κ) (hλ : 0 < λ ∧ ∀ x, λ ≤ best x) (hω : 0 < ω)
-    (hα : 0 ≤ α ∧ α < perturbationBound κ λ ω)
+    (hκ : 0 < κ) («hλ» : 0 < «λ» ∧ ∀ x, «λ» ≤ best x) (hω : 0 < ω)
+    (hα : 0 ≤ α ∧ α < perturbationBound κ «λ» ω)
     (hsep : ω ≤ l1Distance best rival)
     (hgap : κ / 2 * (l1Distance best rival) ^ 2 ≤ score p best - score p rival) :
     score (mixedData p h α) rival < score (mixedData p h α) best := by

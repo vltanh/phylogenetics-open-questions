@@ -1,5 +1,8 @@
 import OperatorFlow.Challenge
 
+noncomputable section
+open scoped Classical
+
 
 open MeasureTheory
 open scoped BigOperators

@@ -1,5 +1,7 @@
 import Mathlib
 
+open scoped Classical
+
 noncomputable section
 
 open scoped BigOperators Classical

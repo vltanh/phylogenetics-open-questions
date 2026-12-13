@@ -1,5 +1,7 @@
 import CompactPropagation.Defs
 
+noncomputable section
+
 namespace CompactPropagation
 
 /-- Theorem 1: the simultaneous gate-flow formulation projects to the root. -/

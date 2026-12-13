@@ -100,8 +100,8 @@ def MatchList.Valid (m n i j : ℕ) : List (ℕ × ℕ) → Prop
   | (p, q) :: rest => i < p ∧ j < q ∧ MatchList.Valid m n p q rest
 
 structure Skeleton (m n : ℕ) where
-  matches : List (ℕ × ℕ)
-  valid : MatchList.Valid m n 0 0 matches
+  «matches» : List (ℕ × ℕ)
+  valid : MatchList.Valid m n 0 0 «matches»
 
 def zonesFrom (m n i j : ℕ) (start : Bool) : List (ℕ × ℕ) → List Zone
   | [] => [⟨if start then .ie else .me, m - i, n - j⟩]
@@ -110,7 +110,7 @@ def zonesFrom (m n i j : ℕ) (start : Bool) : List (ℕ × ℕ) → List Zone
       zonesFrom m n p q false rest
 
 def Skeleton.zones {m n : ℕ} (o : Skeleton m n) : List Zone :=
-  zonesFrom m n 0 0 true o.matches
+  zonesFrom m n 0 0 true o.«matches»
 
 def inCap {m n : ℕ} (c : ℕ) (o : Skeleton m n) : Prop :=
   ∀ z ∈ o.zones, z.first ≤ c ∧ z.second ≤ c

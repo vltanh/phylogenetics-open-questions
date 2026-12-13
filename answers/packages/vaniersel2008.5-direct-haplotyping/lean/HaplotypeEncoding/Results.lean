@@ -2,6 +2,8 @@ module
 
 public import HaplotypeEncoding.Model
 
+noncomputable section
+
 public section
 
 namespace HaplotypeEncoding

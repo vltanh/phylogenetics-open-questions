@@ -1,5 +1,7 @@
 import GenotypeLengths.Defs
 
+noncomputable section
+
 open scoped BigOperators
 
 namespace GenotypeLengthsChallenge

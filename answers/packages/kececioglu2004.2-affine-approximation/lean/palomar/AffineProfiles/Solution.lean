@@ -10,7 +10,7 @@ open AffineProfiles
 
 theorem extension_approx {α ι κ : Type*} [Fintype ι] [Fintype κ]
     (P : Profiles α ι κ) (costs : Costs α) (hP : CorrectWidths P)
-    (hnonnegative : Nonnegative costs) (hλ : 0 < costs.extension)
+    (hnonnegative : Nonnegative costs) («hλ» : 0 < costs.extension)
     (hw : ∀ i j, 0 ≤ P.weight i j) (x : List Move)
     (hx : endAt x = (P.widthA, P.widthB))
     (best : ∀ z, endAt z = (P.widthA, P.widthB) →
@@ -18,7 +18,7 @@ theorem extension_approx {α ι κ : Type*} [Fintype ι] [Fintype κ]
     (y : List Move) (hy : endAt y = (P.widthA, P.widthB)) :
     costs.extension * score P costs x ≤
       (costs.extension + costs.initiation) * score P costs y := by
-  exact AffineProfiles.extension_approx P costs hP hnonnegative hλ hw x hx best y hy
+  exact AffineProfiles.extension_approx P costs hP hnonnegative «hλ» hw x hx best y hy
 
 theorem cut_cost {n : ℕ} (edges : Edges n) (h : SimpleWithoutIsolates edges)
     (cut : Fin n → Bool) :

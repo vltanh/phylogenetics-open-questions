@@ -1,5 +1,7 @@
 import NineFacets.Defs
 
+noncomputable section
+
 set_option autoImplicit false
 
 namespace NineFacetsChallenge

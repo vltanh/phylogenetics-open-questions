@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 namespace BlobLevels
 
 def starSurvives (p beta : ℝ) : Prop := p ≤ beta

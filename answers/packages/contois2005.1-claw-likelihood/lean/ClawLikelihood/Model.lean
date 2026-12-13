@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 namespace ClawLikelihood
 
 abbrev Fidelity := Fin 3 → ℝ
@@ -59,7 +61,7 @@ def boundaryCounts : Counts := ⟨1, 10, 10, 10, 1⟩
 
 def saddleCounts : Counts := ⟨34, 207, 207, 207, 180⟩
 
-def faceEstimate (matches mismatches : ℝ) : ℝ :=
-  (3 * matches - mismatches) / (3 * (matches + mismatches))
+def faceEstimate («matches» mismatches : ℝ) : ℝ :=
+  (3 * «matches» - mismatches) / (3 * («matches» + mismatches))
 
 end ClawLikelihood

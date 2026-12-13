@@ -2,6 +2,8 @@ module
 
 public import Mathlib
 
+noncomputable section
+
 @[expose] public section
 
 namespace MixtureRegions

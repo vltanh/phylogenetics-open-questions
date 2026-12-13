@@ -72,13 +72,13 @@ def shape {k : ℕ} (x : Site k) : Shape := by
 
 def supportedShape (t : Shape) : Prop := t = .twoPairs ∨ t = .onePair
 
-def matches {k : ℕ} (x : Site k) (s : Split) : Prop :=
+def «matches» {k : ℕ} (x : Site k) (s : Split) : Prop :=
   let y := arranged x s
   y 0 = y 1 ∨ y 2 = y 3
 
 def preferred {k : ℕ} (x : Site k) : Split := by
   classical
-  exact if matches x 0 then 0 else if matches x 1 then 1 else 2
+  exact if «matches» x 0 then 0 else if «matches» x 1 then 1 else 2
 
 def recoded {k : ℕ} (x : Site k) : Fin 4 → Fin 2 :=
   fun i => if countState x (x i) = 2 then 1 else 0

@@ -1,5 +1,7 @@
 import Mathlib
 
+open scoped Classical
+
 -- BEGIN SHARED DEFINITIONS
 namespace OperatorFlow
 

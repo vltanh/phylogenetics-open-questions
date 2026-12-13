@@ -1,5 +1,7 @@
 import OptimalQuartetRates.Defs
 
+noncomputable section
+
 open OptimalQuartetRates Filter
 open scoped BigOperators Topology
 

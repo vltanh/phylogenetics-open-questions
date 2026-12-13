@@ -2,6 +2,8 @@ module
 
 public import Mathlib
 
+noncomputable section
+
 @[expose] public section
 
 namespace DCMSplit
@@ -107,16 +109,16 @@ For a common backbone edge, cuts with the same overlap restriction form
 a chain. The collision rule keeps only its outermost cuts, extending them
 on the side determined by that endpoint. -/
 noncomputable def insertSCM {X : Type*} [DecidableEq X]
-    (Y Z : Finset X) (anchor leaf : X) (suffix local : Splits X) : Splits X :=
+    (Y Z : Finset X) (anchor leaf : X) (suffix «local» : Splits X) : Splits X :=
   let fibre := fun (A B : Finset X) => A ∈ suffix ∧ A ∩ Z = B
   let out := fun (C : Finset X) =>
     C = Y ∨ ∃ A ∈ suffix, anchor ∈ A ∧
       let B := A ∩ Z
       if B = Z then C = insert leaf A else
-        (insert leaf B ∈ local ∧ C = insert leaf A ∧
-          (B ∉ local ∨ ∀ D, fibre D B → D ⊆ A)) ∨
-        (B ∈ local ∧ C = A ∧
-          (insert leaf B ∉ local ∨ ∀ D, fibre D B → A ⊆ D))
+        (insert leaf B ∈ «local» ∧ C = insert leaf A ∧
+          (B ∉ «local» ∨ ∀ D, fibre D B → D ⊆ A)) ∨
+        (B ∈ «local» ∧ C = A ∧
+          (insert leaf B ∉ «local» ∨ ∀ D, fibre D B → A ⊆ D))
   {C | out C ∨ out (insert leaf Y \ C)}
 
 def earlier {X : Type*} (order : List X) (a b : X) : Prop :=

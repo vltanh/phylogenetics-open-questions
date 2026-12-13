@@ -1,5 +1,7 @@
 import BoundaryTrees
 
+noncomputable section
+
 open BoundaryTrees
 
 namespace BoundaryTreesChallenge

@@ -11,13 +11,13 @@ inductive SpeciesType where
   | A | B
   deriving DecidableEq
 
-def birthRate (λ₀ μ : ℝ) : SpeciesType → SpeciesType → ℝ
-  | .A, .B => λ₀
+def birthRate («λ₀» μ : ℝ) : SpeciesType → SpeciesType → ℝ
+  | .A, .B => «λ₀»
   | .B, .B => μ
   | _, .A => 0
 
-def deathRate (λ₀ μ : ℝ) : SpeciesType → ℝ
-  | .A => λ₀
+def deathRate («λ₀» μ : ℝ) : SpeciesType → ℝ
+  | .A => «λ₀»
   | .B => μ
 
 def weight (ρ : ℝ) : ℕ → ℝ
@@ -49,12 +49,12 @@ def noOlderClone (ρ μ t r : ℝ) : ℝ :=
   Real.rpow ((1 + μ * r) / (1 + μ * t)) ρ
 
 /-- Density conditional on A surviving, indexed by its and the oldest clone's sizes. -/
-def oldestDensity (λ₀ μ t r : ℝ) (i j : ℕ) : ℝ :=
-  λ₀ * noOlderClone (λ₀ / μ) μ t r * cloneMass μ r j *
-    immigrantMass (λ₀ / μ) μ r (i - 1)
+def oldestDensity («λ₀» μ t r : ℝ) (i j : ℕ) : ℝ :=
+  «λ₀» * noOlderClone («λ₀» / μ) μ t r * cloneMass μ r j *
+    immigrantMass («λ₀» / μ) μ r (i - 1)
 
-def rootWeight (λ₀ μ t : ℝ) (n i : ℕ) : ℝ :=
-  ∫ r in (0 : ℝ)..t, oldestDensity λ₀ μ t r i (n - i)
+def rootWeight («λ₀» μ t : ℝ) (n i : ℕ) : ℝ :=
+  ∫ r in (0 : ℝ)..t, oldestDensity «λ₀» μ t r i (n - i)
 
 inductive Shape where
   | leaf

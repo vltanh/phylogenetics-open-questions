@@ -1,5 +1,7 @@
 import ConsensusConservation.Defs
 
+noncomputable section
+
 set_option autoImplicit false
 
 namespace ConsensusConservationChallenge

@@ -2,6 +2,8 @@ module
 
 public import HaplotypeEncoding.Results
 
+noncomputable section
+
 public section
 
 namespace HaplotypeEncodingChallenge

@@ -63,9 +63,9 @@ def maxBalancedFraction (q Q : ℕ) : ℝ :=
 def imbalanceFactor (q Q : ℕ) : ℝ :=
   (q : ℝ) * maxBalancedFraction q Q
 
-def admissibleReset (q Q : ℕ) (λ η : ℝ) : Prop :=
-  0 ≤ λ / η ∧ λ / η ≤ 1 ∧
-  (λ / η) * (1 - η) * maxBalancedFraction q Q ≤ (1 - λ) / (q : ℝ)
+def admissibleReset (q Q : ℕ) («λ» η : ℝ) : Prop :=
+  0 ≤ «λ» / η ∧ «λ» / η ≤ 1 ∧
+  («λ» / η) * (1 - η) * maxBalancedFraction q Q ≤ (1 - «λ») / (q : ℝ)
 
 def recoderLaw {Q q : ℕ} (B : Recoder Q q) : Prop :=
   ∀ x, (∀ j, 0 ≤ B x j) ∧ ∑ j, B x j = 1
@@ -86,34 +86,34 @@ def natConvolutionPower (law : ℕ → ℝ) : ℕ → ℕ → ℝ
 def bernoulliMass (p : ℝ) (k : ℕ) : ℝ :=
   if k = 0 then 1 - p else if k = 1 then p else 0
 
-def indicatorTransition (λ p : ℝ) (i : Bool) : ℝ :=
-  (if i then λ else 0) + (1 - λ) * p
+def indicatorTransition («λ» p : ℝ) (i : Bool) : ℝ :=
+  (if i then «λ» else 0) + (1 - «λ») * p
 
-def blockFlagMass (b : ℕ) (λ p a c : ℝ) : ℕ → Bool → ℕ → ℝ
+def blockFlagMass (b : ℕ) («λ» p a c : ℝ) : ℕ → Bool → ℕ → ℝ
   | 0, i, k => bernoulliMass (if i then a else c) k
   | n + 1, i, k =>
-      let childOne := indicatorTransition λ p i
+      let childOne := indicatorTransition «λ» p i
       let childMass := fun j =>
-        (1 - childOne) * blockFlagMass b λ p a c n false j +
-          childOne * blockFlagMass b λ p a c n true j
+        (1 - childOne) * blockFlagMass b «λ» p a c n false j +
+          childOne * blockFlagMass b «λ» p a c n true j
       natConvolutionPower childMass b k
 
-def positiveFlag (b L s : ℕ) (λ p a c : ℝ) (i : Bool) : ℝ :=
-  ∑ k ∈ Finset.Icc s (b ^ L), blockFlagMass b λ p a c L i k
+def positiveFlag (b L s : ℕ) («λ» p a c : ℝ) (i : Bool) : ℝ :=
+  ∑ k ∈ Finset.Icc s (b ^ L), blockFlagMass b «λ» p a c L i k
 
-def verifiesCertificate (b Q L s : ℕ) (λ a c : ℝ) : Prop :=
-  a ≤ positiveFlag b L s λ 0 a 0 true ∧
-  positiveFlag b L s λ (1 / (Q : ℝ)) 1 c false ≤ c
+def verifiesCertificate (b Q L s : ℕ) («λ» a c : ℝ) : Prop :=
+  a ≤ positiveFlag b L s «λ» 0 a 0 true ∧
+  positiveFlag b L s «λ» (1 / (Q : ℝ)) 1 c false ≤ c
 
-def openMomentBound (b : ℕ) (λ : ℝ) : ℝ :=
-  let m := (b : ℝ) * λ
-  1 + ((b : ℝ) * λ * (1 - λ)) / (m * (m - 1))
+def openMomentBound (b : ℕ) («λ» : ℝ) : ℝ :=
+  let m := (b : ℝ) * «λ»
+  1 + ((b : ℝ) * «λ» * (1 - «λ»)) / (m * (m - 1))
 
-def cutoffTrueRate (b : ℕ) (λ : ℝ) : ℝ :=
-  1 / (8 * openMomentBound b λ)
+def cutoffTrueRate (b : ℕ) («λ» : ℝ) : ℝ :=
+  1 / (8 * openMomentBound b «λ»)
 
-def cutoffFalseRate (b L : ℕ) (λ : ℝ) : ℝ :=
-  min (cutoffTrueRate b λ / 2) (1 / (2 * (Nat.choose (b ^ L) 2 : ℝ)))
+def cutoffFalseRate (b L : ℕ) («λ» : ℝ) : ℝ :=
+  min (cutoffTrueRate b «λ» / 2) (1 / (2 * (Nat.choose (b ^ L) 2 : ℝ)))
 
 def blockEdges (b L : ℕ) : ℕ :=
   ∑ j ∈ Finset.range L, b ^ (j + 1)

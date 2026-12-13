@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 open Filter MeasureTheory
 open scoped BigOperators Topology
 

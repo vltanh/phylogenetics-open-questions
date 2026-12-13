@@ -1,5 +1,7 @@
 import AnchorCorridor.Model
 
+noncomputable section
+
 namespace AnchorCorridor
 
 theorem equal_pair_bound {Alphabet : Type*} [DecidableEq Alphabet] [Fintype Alphabet]

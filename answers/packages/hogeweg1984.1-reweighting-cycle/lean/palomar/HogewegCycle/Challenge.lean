@@ -96,15 +96,15 @@ def rawColumns : List (List ℕ) :=
    [3,0,3,3,3,3,1,3], [0,3,3,1,3,1,1,1], [1,0,2,3,0,3,2,3],
    [3,0,1,0,3,2,3,0]]
 
-def example : List Column :=
+def «example» : List Column :=
   rawColumns.map (fun col i => col.getD i.val 0)
 
 def guardedRow (i : Taxon) : List ℕ :=
-  (((example.map fun x => [x i]).intersperse (List.replicate 20 4))).flatten
+  (((«example».map fun x => [x i]).intersperse (List.replicate 20 4))).flatten
 
-def initialDistance : Distance := mismatchDistance example (fun _ => 1)
+def initialDistance : Distance := mismatchDistance «example» (fun _ => 1)
 
-def updateDistance (t : Tree) : Distance := mismatchDistance example (siteWeight t)
+def updateDistance (t : Tree) : Distance := mismatchDistance «example» (siteWeight t)
 
 def quartetCluster : Tree :=
   .join (.leaf 2) (.join (.leaf 1) (.join (.leaf 3) (.leaf 7)))

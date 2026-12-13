@@ -1,5 +1,7 @@
 import MinimaxSplits.Defs
 
+noncomputable section
+
 open scoped BigOperators
 open MinimaxSplits
 

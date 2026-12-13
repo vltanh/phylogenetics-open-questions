@@ -25,10 +25,10 @@ theorem feasible_by_blocks {B : Type*} (U : Partial R C) (block : C → B)
 theorem optimum_by_blocks {B : Type*} [Fintype B] [DecidableEq B]
     (U : Partial R C) (block : C → B)
     (hblock : ∀ i j, PossibleConflict U i j → block i = block j)
-    (local : ∀ b : B, Complete R {i : C // block i = b})
-    (hlocal : ∀ b, Optimal (blockProjection U block b) (local b)) :
-    Optimal U (glued block local) ∧
-      gallCount (glued block local) = ∑ b, gallCount (local b) := by
+    («local» : ∀ b : B, Complete R {i : C // block i = b})
+    (hlocal : ∀ b, Optimal (blockProjection U block b) («local» b)) :
+    Optimal U (glued block «local») ∧
+      gallCount (glued block «local») = ∑ b, gallCount («local» b) := by
   sorry
 
 /-- A row core may keep one representative per maximal observed partial type. -/

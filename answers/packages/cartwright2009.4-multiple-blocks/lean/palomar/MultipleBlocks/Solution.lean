@@ -16,16 +16,16 @@ theorem survival_pruning {n k : ℕ} (t : Guide n k) (p : Vertex n → ℝ)
           p c * profile t p c (S ∩ leafSet t c)) := by
   sorry
 
-theorem subdivision_mean (δ λ x y : ℝ) (hδ : 0 < δ) (hλ : 0 < λ)
+theorem subdivision_mean (δ «λ» x y : ℝ) (hδ : 0 < δ) («hλ» : 0 < «λ»)
     (hx : 0 ≤ x) (hy : 0 ≤ y) :
-    insertionMean δ λ x * survival δ y + insertionMean δ λ y =
-      insertionMean δ λ (x + y) := by
+    insertionMean δ «λ» x * survival δ y + insertionMean δ «λ» y =
+      insertionMean δ «λ» (x + y) := by
   sorry
 
-theorem telescope_path (δ λ : ℝ) (hδ : 0 < δ) (hλ : 0 < λ) (times : List ℝ) :
+theorem telescope_path (δ «λ» : ℝ) (hδ : 0 < δ) («hλ» : 0 < «λ») (times : List ℝ) :
     (∑ i ∈ Finset.range times.length,
-      insertionMean δ λ ((times[i]?).getD 0) * survival δ (times.drop (i + 1)).sum) =
-      insertionMean δ λ times.sum := by
+      insertionMean δ «λ» ((times[i]?).getD 0) * survival δ (times.drop (i + 1)).sum) =
+      insertionMean δ «λ» times.sum := by
   sorry
 
 theorem cross_root_ratio {n k : ℕ} (t : Guide n k) (time : Vertex n → ℝ)

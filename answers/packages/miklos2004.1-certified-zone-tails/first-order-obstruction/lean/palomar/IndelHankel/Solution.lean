@@ -1,5 +1,7 @@
 import IndelHankel.Defs
 
+noncomputable section
+
 open MeasureTheory
 open scoped BigOperators
 set_option autoImplicit false

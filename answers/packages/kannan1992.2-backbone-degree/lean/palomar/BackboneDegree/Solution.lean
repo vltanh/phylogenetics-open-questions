@@ -1,5 +1,7 @@
 module
 public import BackboneDegree.Results
+
+noncomputable section
 public section
 
 namespace BackboneDegreeChallenge

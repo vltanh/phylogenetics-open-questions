@@ -1,5 +1,7 @@
 import GTRQuarnets
 
+noncomputable section
+
 open GTRQuarnets
 
 namespace GTRQuarnetsChallenge

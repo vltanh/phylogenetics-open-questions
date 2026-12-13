@@ -1,5 +1,7 @@
 import LinkedConcordance.Defs
 
+noncomputable section
+
 open scoped BigOperators
 open MeasureTheory LinkedConcordance
 

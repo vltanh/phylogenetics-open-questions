@@ -27,7 +27,7 @@ def pathsOfLength : Nat → List (List Step)
 structure GridState where
   i : Nat
   j : Nat
-  matches : Nat
+  «matches» : Nat
   horizontal : Nat
 
 def advance {n q : Nat} (s t : Word n q) (state : GridState) : Step → GridState
@@ -40,13 +40,13 @@ def advance {n q : Nat} (s t : Word n q) (state : GridState) : Step → GridStat
             if s ⟨state.i, hi⟩ = t ⟨state.j, hj⟩ then 1 else 0
           else 0
         else 0
-      { state with i := state.i + 1, j := state.j + 1, matches := state.matches + agree }
+      { state with i := state.i + 1, j := state.j + 1, «matches» := state.«matches» + agree }
 
 def summaries {n q : Nat} (s t : Word n q) : Finset Summary :=
   ((List.range (2 * n + 1)).flatMap fun k =>
     (pathsOfLength k).filterMap fun path =>
       let state := path.foldl (advance s t) ⟨0, 0, 0, 0⟩
-      if state.i = n ∧ state.j = n then some (state.matches, state.horizontal) else none).toFinset
+      if state.i = n ∧ state.j = n then some (state.«matches», state.horizontal) else none).toFinset
 
 def score (t : ℝ) (s : ChainSummary) : ℝ := (s.1 : ℝ) - t * s.2
 

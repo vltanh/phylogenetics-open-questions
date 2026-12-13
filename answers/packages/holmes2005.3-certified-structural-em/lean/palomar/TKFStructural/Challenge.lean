@@ -1,5 +1,7 @@
 import Mathlib
 
+open scoped Classical
+
 namespace TKFStructural
 
 open Classical
@@ -11,10 +13,10 @@ def geomMass (ρ : ℝ) (k : ℕ) : ℝ := (1 - ρ) * ρ ^ k
 
 def meanLen (ρ : ℝ) : ℝ := ρ / (1 - ρ)
 
-def allDeleted (λ μ t : ℝ) : ℝ :=
-  (1 - Real.exp ((λ - μ) * t)) / (1 - (λ / μ) * Real.exp ((λ - μ) * t))
+def allDeleted («λ» μ t : ℝ) : ℝ :=
+  (1 - Real.exp ((«λ» - μ) * t)) / (1 - («λ» / μ) * Real.exp ((«λ» - μ) * t))
 
-def insertContinuation (λ μ t : ℝ) : ℝ := (λ / μ) * allDeleted λ μ t
+def insertContinuation («λ» μ t : ℝ) : ℝ := («λ» / μ) * allDeleted «λ» μ t
 
 def residueProduct {α : Type} (π : α → ℝ) (w : List α) : ℝ :=
   (w.map π).prod
@@ -36,11 +38,11 @@ def mortalLinks {α : Type} (s b d : ℝ) (π : α → ℝ) (sub : α → α →
   | [] => fun w => if w.length = 0 then 1 else 0
   | x :: w => convolve (mortalWeight s b d π sub x) (mortalLinks s b d π sub w)
 
-def wordKernel {α : Type} (λ μ t : ℝ) (π : α → ℝ) (sub : α → α → ℝ)
+def wordKernel {α : Type} («λ» μ t : ℝ) (π : α → ℝ) (sub : α → α → ℝ)
     (x y : List α) : ℝ :=
-  convolve (immortalWeight (insertContinuation λ μ t) π)
-    (mortalLinks (Real.exp (-μ * t)) (insertContinuation λ μ t)
-      (allDeleted λ μ t) π sub x) y
+  convolve (immortalWeight (insertContinuation «λ» μ t) π)
+    (mortalLinks (Real.exp (-μ * t)) (insertContinuation «λ» μ t)
+      (allDeleted «λ» μ t) π sub x) y
 
 def observedMass {Ω : Type} (p : Ω → ℝ) (observe : Ω → Prop) : ℝ :=
   ∑' x, if observe x then p x else 0
@@ -78,11 +80,11 @@ structure Counts where
   mortal : ℝ
   immortal : ℝ
 
-def rateQ (s : Counts) (λ μ : ℝ) : ℝ :=
-  let r := λ / μ
+def rateQ (s : Counts) («λ» μ : ℝ) : ℝ :=
+  let r := «λ» / μ
   s.rootLength * Real.log r + s.loci * Real.log (1 - r) +
-    s.insertions * Real.log λ + s.deletions * Real.log μ -
-    λ * (s.mortal + s.immortal) - μ * s.mortal
+    s.insertions * Real.log «λ» + s.deletions * Real.log μ -
+    «λ» * (s.mortal + s.immortal) - μ * s.mortal
 
 def quadratic (s : Counts) (r : ℝ) : ℝ :=
   let A := s.rootLength + s.insertions
@@ -104,11 +106,11 @@ namespace TKFStructuralChallenge
 
 open TKFStructural
 
-theorem word_kernel_lower {α : Type} (λ μ t : ℝ) (hλ : 0 < λ)
-    (hμ : λ < μ) (ht : 0 < t) (π : α → ℝ) (hπ : ∀ a, 0 < π a)
+theorem word_kernel_lower {α : Type} («λ» μ t : ℝ) («hλ» : 0 < «λ»)
+    (hμ : «λ» < μ) (ht : 0 < t) (π : α → ℝ) (hπ : ∀ a, 0 < π a)
     (sub : α → α → ℝ) (hsub : ∀ a b, 0 ≤ sub a b) (x y : List α) :
-    allDeleted λ μ t ^ x.length * immortalWeight (insertContinuation λ μ t) π y ≤
-      wordKernel λ μ t π sub x y := by
+    allDeleted «λ» μ t ^ x.length * immortalWeight (insertContinuation «λ» μ t) π y ≤
+      wordKernel «λ» μ t π sub x y := by
   sorry
 
 theorem structural_jensen {Ω : Type} [Countable Ω]
@@ -162,20 +164,20 @@ theorem length_refinement {Ω : Type} [Countable Ω] (old H : Ω → ℝ)
       moment old H (fun x => lengths x ∧ inner x) + U := by
   sorry
 
-theorem bridge_scores (λ μ t Gλ Gμ I D Z delta : ℝ) (hλ : 0 < λ) (hμ : λ < μ)
-    (hI : Gλ = I / λ - Z - t) (hD : Gμ = D / μ - Z) (hdelta : I - D = delta) :
-    Z = (λ * t + λ * Gλ - μ * Gμ - delta) / (μ - λ) ∧
-    I = λ * (Gλ + Z + t) ∧ D = μ * (Gμ + Z) := by
+theorem bridge_scores («λ» μ t «Gλ» Gμ I D Z delta : ℝ) («hλ» : 0 < «λ») (hμ : «λ» < μ)
+    (hI : «Gλ» = I / «λ» - Z - t) (hD : Gμ = D / μ - Z) (hdelta : I - D = delta) :
+    Z = («λ» * t + «λ» * «Gλ» - μ * Gμ - delta) / (μ - «λ») ∧
+    I = «λ» * («Gλ» + Z + t) ∧ D = μ * (Gμ + Z) := by
   sorry
 
 theorem constrained_rate (s : Counts) (hR : 0 < s.loci) (hZ : 0 < s.mortal)
     (hT : 0 ≤ s.immortal) (hA : 0 < s.rootLength + s.insertions)
     (hC : 0 < s.insertions + s.deletions) :
     ∃! r : ℝ, r ∈ Set.Ioo (0 : ℝ) 1 ∧ quadratic s r = 0 ∧
-      (∀ λ μ : ℝ, 0 < λ → λ < μ →
-        rateQ s λ μ ≤ rateQ s (r * optimumMu s r) (optimumMu s r) ∧
-        (rateQ s λ μ = rateQ s (r * optimumMu s r) (optimumMu s r) →
-          λ = r * optimumMu s r ∧ μ = optimumMu s r)) := by
+      (∀ «λ» μ : ℝ, 0 < «λ» → «λ» < μ →
+        rateQ s «λ» μ ≤ rateQ s (r * optimumMu s r) (optimumMu s r) ∧
+        (rateQ s «λ» μ = rateQ s (r * optimumMu s r) (optimumMu s r) →
+          «λ» = r * optimumMu s r ∧ μ = optimumMu s r)) := by
   sorry
 
 end TKFStructuralChallenge

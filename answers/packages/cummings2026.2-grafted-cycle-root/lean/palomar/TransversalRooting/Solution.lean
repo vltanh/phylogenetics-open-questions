@@ -1,5 +1,7 @@
 import TransversalRooting.Defs
 
+noncomputable section
+
 open TransversalRooting
 
 namespace TransversalRootingSolution

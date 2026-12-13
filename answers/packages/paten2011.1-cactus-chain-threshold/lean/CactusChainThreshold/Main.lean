@@ -1,5 +1,7 @@
 import CactusChainThreshold.Defs
 
+noncomputable section
+
 namespace CactusChainThreshold
 
 variable {Row Col : Type} [Fintype Row] [Fintype Col] [DecidableEq Row] [DecidableEq Col]

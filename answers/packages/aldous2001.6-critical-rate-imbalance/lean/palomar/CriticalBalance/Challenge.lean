@@ -6,29 +6,29 @@ noncomputable section
 
 open scoped BigOperators
 
-theorem critical_birth_death (λ₀ μ : ℝ) (x : SpeciesType) :
-    deathRate λ₀ μ x = birthRate λ₀ μ x .A + birthRate λ₀ μ x .B := by
+theorem critical_birth_death («λ₀» μ : ℝ) (x : SpeciesType) :
+    deathRate «λ₀» μ x = birthRate «λ₀» μ x .A + birthRate «λ₀» μ x .B := by
   sorry
 
-theorem oldest_density_factor (λ₀ μ t r : ℝ) (i j : ℕ)
-    (hλ : 0 < λ₀) (hμ : 0 < μ) (hr : 0 ≤ r) (hrt : r ≤ t)
+theorem oldest_density_factor («λ₀» μ t r : ℝ) (i j : ℕ)
+    («hλ» : 0 < «λ₀») (hμ : 0 < μ) (hr : 0 ≤ r) (hrt : r ≤ t)
     (hi : 1 ≤ i) (hj : 1 ≤ j) :
-    oldestDensity λ₀ μ t r i j =
-      λ₀ * Real.rpow (survivorProbability μ t) (λ₀ / μ) *
-        weight (λ₀ / μ) (i - 1) * survivorProbability μ r ^ 2 * q μ r ^ (i + j - 2) := by
+    oldestDensity «λ₀» μ t r i j =
+      «λ₀» * Real.rpow (survivorProbability μ t) («λ₀» / μ) *
+        weight («λ₀» / μ) (i - 1) * survivorProbability μ r ^ 2 * q μ r ^ (i + j - 2) := by
   sorry
 
-theorem root_weight_integral (λ₀ μ t : ℝ) (n i : ℕ)
-    (hλ : 0 < λ₀) (hμ : 0 < μ) (ht : 0 < t) (hi : 1 ≤ i) (hin : i < n) :
-    rootWeight λ₀ μ t n i =
-      λ₀ * Real.rpow (survivorProbability μ t) (λ₀ / μ) *
-        weight (λ₀ / μ) (i - 1) * (q μ t ^ (n - 1) / (μ * ((n : ℝ) - 1))) := by
+theorem root_weight_integral («λ₀» μ t : ℝ) (n i : ℕ)
+    («hλ» : 0 < «λ₀») (hμ : 0 < μ) (ht : 0 < t) (hi : 1 ≤ i) (hin : i < n) :
+    rootWeight «λ₀» μ t n i =
+      «λ₀» * Real.rpow (survivorProbability μ t) («λ₀» / μ) *
+        weight («λ₀» / μ) (i - 1) * (q μ t ^ (n - 1) / (μ * ((n : ℝ) - 1))) := by
   sorry
 
-theorem founder_root_split (λ₀ μ t : ℝ) (n i : ℕ)
-    (hλ : 0 < λ₀) (hμ : 0 < μ) (ht : 0 < t) (hi : 1 ≤ i) (hin : i < n) :
-    rootWeight λ₀ μ t n i / (∑ j ∈ orientations n, rootWeight λ₀ μ t n j) =
-      splitMass (λ₀ / μ) n i := by
+theorem founder_root_split («λ₀» μ t : ℝ) (n i : ℕ)
+    («hλ» : 0 < «λ₀») (hμ : 0 < μ) (ht : 0 < t) (hi : 1 ≤ i) (hin : i < n) :
+    rootWeight «λ₀» μ t n i / (∑ j ∈ orientations n, rootWeight «λ₀» μ t n j) =
+      splitMass («λ₀» / μ) n i := by
   sorry
 
 theorem second_difference (ρ : ℝ) (k : ℕ) :

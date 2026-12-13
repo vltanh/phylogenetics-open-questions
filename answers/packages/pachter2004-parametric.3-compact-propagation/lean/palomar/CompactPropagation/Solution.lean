@@ -1,5 +1,7 @@
 import CompactPropagation.Results
 
+noncomputable section
+
 namespace CompactPropagationSolution
 
 open CompactPropagation

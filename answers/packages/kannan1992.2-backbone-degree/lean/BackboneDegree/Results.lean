@@ -1,6 +1,8 @@
 module
 public import BackboneDegree.Defs
 
+noncomputable section
+
 public section
 namespace BackboneDegree
 

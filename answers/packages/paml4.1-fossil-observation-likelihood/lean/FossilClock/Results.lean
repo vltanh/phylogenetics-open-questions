@@ -1,5 +1,7 @@
 import FossilClock.Model
 
+noncomputable section
+
 open FossilClock
 open scoped BigOperators
 

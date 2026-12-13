@@ -12,9 +12,9 @@ theorem terminal_shift {α : Type} [DecidableEq α] (A : Finset α)
   sorry
 
 /-- Lemma 1, a convex distance reduction preserves the pointwise bound. -/
-theorem convex_error {ei ej λ ε : ℝ}
-    (hi : |ei| ≤ ε) (hj : |ej| ≤ ε) (hl : 0 ≤ λ) (hu : λ ≤ 1) :
-    |convexError ei ej λ| ≤ ε := by
+theorem convex_error {ei ej «λ» ε : ℝ}
+    (hi : |ei| ≤ ε) (hj : |ej| ≤ ε) (hl : 0 ≤ «λ») (hu : «λ» ≤ 1) :
+    |convexError ei ej «λ»| ≤ ε := by
   sorry
 
 /-- Lemma 2, the visibility comparison from additive quartet contrasts. -/
@@ -58,17 +58,17 @@ theorem row_update {α : Type} [DecidableEq α] (A : Finset α)
   sorry
 
 /-- End of Section 2, effective variance limb after removal of a true cherry. -/
-theorem variance_shift (common wi wj eij ei ej λ : ℝ) :
-    reducedVariance (common + wi + ei) (common + wj + ej) (wi + wj + eij) λ =
-      common + (λ ^ 2 * wi + (1 - λ) ^ 2 * wj - λ * (1 - λ) * eij) +
-      convexError ei ej λ := by
+theorem variance_shift (common wi wj eij ei ej «λ» : ℝ) :
+    reducedVariance (common + wi + ei) (common + wj + ej) (wi + wj + eij) «λ» =
+      common + («λ» ^ 2 * wi + (1 - «λ») ^ 2 * wj - «λ» * (1 - «λ») * eij) +
+      convexError ei ej «λ» := by
   sorry
 
 /-- Proposition 1, a column-dependent convex weight pays an extra error term. -/
-theorem varying_weight_error {ei ej left right λ mean Δ ε : ℝ}
-    (hl : 0 ≤ λ) (hu : λ ≤ 1) (hi : |ei| ≤ ε) (hj : |ej| ≤ ε)
-    (hdifference : |left - right| ≤ 2 * ε) (hspread : |λ - mean| ≤ Δ / 2) :
-    |convexError ei ej λ + (λ - mean) * (left - right)| ≤ (1 + Δ) * ε := by
+theorem varying_weight_error {ei ej left right «λ» mean Δ ε : ℝ}
+    (hl : 0 ≤ «λ») (hu : «λ» ≤ 1) (hi : |ei| ≤ ε) (hj : |ej| ≤ ε)
+    (hdifference : |left - right| ≤ 2 * ε) (hspread : |«λ» - mean| ≤ Δ / 2) :
+    |convexError ei ej «λ» + («λ» - mean) * (left - right)| ≤ (1 + Δ) * ε := by
   sorry
 
 end FastBioNJ

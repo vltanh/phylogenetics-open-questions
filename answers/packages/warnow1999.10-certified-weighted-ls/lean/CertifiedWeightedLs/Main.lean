@@ -1,5 +1,7 @@
 import CertifiedWeightedLs.Defs
 
+noncomputable section
+
 open scoped BigOperators
 open CertifiedWeightedLs
 
@@ -60,16 +62,16 @@ theorem count_certificate {Q : Type*} [DecidableEq Q]
 /-- Section 3, pair packing gives the h-smallest cost bound in subset form. -/
 theorem packing_certificate {P Q : Type*} [DecidableEq P] [DecidableEq Q]
     (pairs : Finset P) (quartets wrong : Finset Q) (localPairs : Q → Finset P)
-    (loss cost λ : Q → ℝ) (pairLoss : P → ℝ) (lower : ℝ) (h : ℕ)
+    (loss cost «λ» : Q → ℝ) (pairLoss : P → ℝ) (lower : ℝ) (h : ℕ)
     (hsubset : wrong ⊆ quartets) (hcard : h ≤ wrong.card)
     (hpairs : ∀ q ∈ quartets, localPairs q ⊆ pairs)
     (hloss : ∀ p ∈ pairs, 0 ≤ pairLoss p)
     (hcost : ∀ q ∈ quartets, 0 ≤ cost q)
     (hlocal : ∀ q ∈ quartets, loss q = ∑ p ∈ localPairs q, pairLoss p)
     (hlower : ∀ q ∈ wrong, cost q ≤ loss q)
-    (hnonneg : ∀ q ∈ quartets, 0 ≤ λ q)
-    (hpacking : ∀ p ∈ pairs, ∑ q ∈ quartets.filter (fun q => p ∈ localPairs q), λ q ≤ 1)
-    (hsmallest : ∀ s ⊆ quartets, s.card = h → lower ≤ ∑ q ∈ s, λ q * cost q) :
+    (hnonneg : ∀ q ∈ quartets, 0 ≤ «λ» q)
+    (hpacking : ∀ p ∈ pairs, ∑ q ∈ quartets.filter (fun q => p ∈ localPairs q), «λ» q ≤ 1)
+    (hsmallest : ∀ s ⊆ quartets, s.card = h → lower ≤ ∑ q ∈ s, «λ» q * cost q) :
     lower ≤ ∑ p ∈ pairs, pairLoss p := by
   sorry
 

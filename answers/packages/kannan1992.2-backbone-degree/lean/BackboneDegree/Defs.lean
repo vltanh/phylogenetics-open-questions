@@ -1,6 +1,8 @@
 module
 public import Mathlib
 
+noncomputable section
+
 public section
 namespace BackboneDegree
 

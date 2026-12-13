@@ -5,11 +5,11 @@ open scoped BigOperators
 namespace GallCoverageDraft
 
 theorem last_pair_swap_invisible {X : Type*} [DecidableEq X]
-    (prefix other : List X) (h x y : X) (selected : Finset X)
-    (distinct : (h :: (prefix ++ [x,y] ++ other)).Nodup)
+    («prefix» other : List X) (h x y : X) (selected : Finset X)
+    (distinct : (h :: («prefix» ++ [x,y] ++ other)).Nodup)
     (missing : ¬ (h ∈ selected ∧ x ∈ selected ∧ y ∈ selected)) :
-    observeGall ⟨h, prefix ++ [x,y], other⟩ selected =
-      observeGall ⟨h, prefix ++ [y,x], other⟩ selected := by
+    observeGall ⟨h, «prefix» ++ [x,y], other⟩ selected =
+      observeGall ⟨h, «prefix» ++ [y,x], other⟩ selected := by
   sorry
 
 theorem fixed_hybrid_uniform_coverage {X : Type*} [DecidableEq X]

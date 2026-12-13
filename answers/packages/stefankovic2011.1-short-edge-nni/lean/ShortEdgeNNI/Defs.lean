@@ -1,5 +1,7 @@
 import Mathlib
 
+open scoped Topology
+
 open scoped BigOperators Classical
 open Filter Set MeasureTheory
 

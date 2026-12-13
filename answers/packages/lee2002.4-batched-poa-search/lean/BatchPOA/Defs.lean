@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 namespace BatchPOA
 
 variable {d n m r : ℕ}

@@ -1,5 +1,7 @@
 import SameSite.Core
 
+open scoped Classical
+
 noncomputable section
 
 open scoped BigOperators

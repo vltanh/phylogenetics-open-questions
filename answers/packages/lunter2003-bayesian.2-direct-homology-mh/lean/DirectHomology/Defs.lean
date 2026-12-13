@@ -78,7 +78,7 @@ noncomputable def enumerateDisplays : ℕ → Homology lengths → List (List (B
   | 0, i => if i = ∅ then [[]] else []
   | fuel + 1, i => if i = ∅ then [[]]
       else (maximalBlocks i).toList.flatMap fun a =>
-        (enumerateDisplays fuel (i.erase a)).map fun prefix => prefix ++ [a]
+        (enumerateDisplays fuel (i.erase a)).map fun «prefix» => «prefix» ++ [a]
 
 section Projection
 variable {X H : Type} [Fintype X] [Fintype H] [DecidableEq H]

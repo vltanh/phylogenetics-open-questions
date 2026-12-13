@@ -26,12 +26,12 @@ theorem pair_tail_limit (c r t : ℝ) (hc : 0 < c) (hr : 0 < r) (ht : 0 ≤ t) :
   sorry
 
 /-- The number of loci eligible for averaging is controlled by the usual rare-event limit. -/
-theorem all_finite_limit (p : ℕ → ℝ) (m : ℕ → ℕ) (λ : ℝ)
+theorem all_finite_limit (p : ℕ → ℝ) (m : ℕ → ℕ) («λ» : ℝ)
     (hprob : ∀ k, 0 ≤ p k ∧ p k < 1)
     (small : Filter.Tendsto p Filter.atTop (nhds 0))
-    (productLimit : Filter.Tendsto (fun k => (m k : ℝ) * p k) Filter.atTop (nhds λ)) :
+    (productLimit : Filter.Tendsto (fun k => (m k : ℝ) * p k) Filter.atTop (nhds «λ»)) :
     Filter.Tendsto (fun k => (1 - p k) ^ (m k))
-      Filter.atTop (nhds (Real.exp (-λ))) := by
+      Filter.atTop (nhds (Real.exp (-«λ»))) := by
   sorry
 
 /-- Whole-locus retention is invariant under the exchange of labels B and C. -/

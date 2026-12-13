@@ -11,12 +11,12 @@ abbrev Contact := ℕ → ℕ → ℝ
 abbrev Match := ℕ × ℕ
 abbrev Matching := Finset Match
 
-def Live (length : ℕ) (a : Contact) (prefix u : ℕ) : Prop :=
-  u < prefix ∧ ∃ endpoint, prefix ≤ endpoint ∧ endpoint < length ∧ a u endpoint ≠ 0
+def Live (length : ℕ) (a : Contact) («prefix» u : ℕ) : Prop :=
+  u < «prefix» ∧ ∃ endpoint, «prefix» ≤ endpoint ∧ endpoint < length ∧ a u endpoint ≠ 0
 
-noncomputable def liveSet (length : ℕ) (a : Contact) (prefix : ℕ) : Finset ℕ := by
+noncomputable def liveSet (length : ℕ) (a : Contact) («prefix» : ℕ) : Finset ℕ := by
   classical
-  exact (Finset.range prefix).filter (Live length a prefix)
+  exact (Finset.range «prefix»).filter (Live length a «prefix»)
 
 noncomputable def memory (m n : ℕ) (a b : Contact) (i j : ℕ) (P : Matching) :
     Matching := by

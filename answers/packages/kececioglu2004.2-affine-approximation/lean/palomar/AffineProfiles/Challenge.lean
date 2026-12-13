@@ -138,7 +138,7 @@ open AffineProfiles
 
 theorem extension_approx {α ι κ : Type*} [Fintype ι] [Fintype κ]
     (P : Profiles α ι κ) (costs : Costs α) (hP : CorrectWidths P)
-    (hnonnegative : Nonnegative costs) (hλ : 0 < costs.extension)
+    (hnonnegative : Nonnegative costs) («hλ» : 0 < costs.extension)
     (hw : ∀ i j, 0 ≤ P.weight i j) (x : List Move)
     (hx : endAt x = (P.widthA, P.widthB))
     (best : ∀ z, endAt z = (P.widthA, P.widthB) →

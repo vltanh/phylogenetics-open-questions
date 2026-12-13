@@ -1,5 +1,7 @@
 import ClockDepth.Defs
 
+noncomputable section
+
 namespace ClockDepthSolution
 open ClockDepth
 

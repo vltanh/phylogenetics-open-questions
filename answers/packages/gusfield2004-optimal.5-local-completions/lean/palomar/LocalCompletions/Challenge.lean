@@ -63,8 +63,8 @@ def blockProjection {B : Type*} (U : Partial R C) (block : C → B) (b : B) :
   fun r i => U r i.1
 
 def glued {B : Type*} (block : C → B)
-    (local : ∀ b : B, Complete R {i : C // block i = b}) : Complete R C :=
-  fun r i => local (block i) r ⟨i, rfl⟩
+    («local» : ∀ b : B, Complete R {i : C // block i = b}) : Complete R C :=
+  fun r i => «local» (block i) r ⟨i, rfl⟩
 
 def rowProjection (U : Partial R C) (K : Finset R) : Partial {r : R // r ∈ K} C :=
   fun r i => U r.1 i
@@ -102,10 +102,10 @@ theorem feasible_by_blocks {B : Type*} (U : Partial R C) (block : C → B)
 theorem optimum_by_blocks {B : Type*} [Fintype B] [DecidableEq B]
     (U : Partial R C) (block : C → B)
     (hblock : ∀ i j, PossibleConflict U i j → block i = block j)
-    (local : ∀ b : B, Complete R {i : C // block i = b})
-    (hlocal : ∀ b, Optimal (blockProjection U block b) (local b)) :
-    Optimal U (glued block local) ∧
-      gallCount (glued block local) = ∑ b, gallCount (local b) := by
+    («local» : ∀ b : B, Complete R {i : C // block i = b})
+    (hlocal : ∀ b, Optimal (blockProjection U block b) («local» b)) :
+    Optimal U (glued block «local») ∧
+      gallCount (glued block «local») = ∑ b, gallCount («local» b) := by
   sorry
 
 /-- A row core may keep one representative per maximal observed partial type. -/

@@ -1,5 +1,7 @@
 import BranchTests.Defs
 
+noncomputable section
+
 set_option autoImplicit false
 
 open MeasureTheory

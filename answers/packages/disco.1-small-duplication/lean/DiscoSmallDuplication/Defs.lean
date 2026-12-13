@@ -2,6 +2,8 @@ module
 
 public import Mathlib
 
+open scoped Topology
+
 @[expose] public section
 
 namespace DiscoSmallDuplication

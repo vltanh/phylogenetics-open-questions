@@ -77,7 +77,7 @@ def valid (θ : Parameters) : Prop :=
 
 def survival (δ t : ℝ) : ℝ := Real.exp (-δ * t)
 
-def insertionMean (δ λ t : ℝ) : ℝ := λ / δ * (1 - survival δ t)
+def insertionMean (δ «λ» t : ℝ) : ℝ := «λ» / δ * (1 - survival δ t)
 
 def rootTime {n k : ℕ} (t : Guide n k) (time : Vertex n → ℝ) (i : Fin k) : ℝ :=
   ∑ v ∈ path t (t.leaf i), time v
@@ -89,10 +89,10 @@ def singleBlockPgf {n k : ℕ} (t : Guide n k) (p : Vertex n → ℝ)
     (v : Vertex n) (d : Mass) (z : Fin k → ℝ) : ℝ :=
   ∑ S : Finset (Fin k), profile t p v S * pgf d (∏ i ∈ S, z i)
 
-def insertionFactor (mode : Mode) (δ λ time J : ℝ) : ℝ :=
+def insertionFactor (mode : Mode) (δ «λ» time J : ℝ) : ℝ :=
   match mode with
-  | .bernoulli => survival λ time + (1 - survival λ time) * J
-  | .poisson => Real.exp (insertionMean δ λ time * (J - 1))
+  | .bernoulli => survival «λ» time + (1 - survival «λ» time) * J
+  | .poisson => Real.exp (insertionMean δ «λ» time * (J - 1))
 
 def cyclePgf {n k : ℕ} (t : Guide n k) (time : Vertex n → ℝ) (mode : Mode)
     (θ : Parameters) (z : Fin k → ℝ) : ℝ :=

@@ -2,6 +2,8 @@ module
 
 public import MixtureRegions.Defs
 
+noncomputable section
+
 @[expose] public section
 
 namespace MixtureRegions

@@ -1,5 +1,7 @@
 import FixedTaxonLikelihood.Defs
 
+noncomputable section
+
 open scoped BigOperators
 open FixedTaxonLikelihood
 

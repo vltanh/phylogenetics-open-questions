@@ -1,5 +1,7 @@
 import AnnealScore.Defs
 
+noncomputable section
+
 set_option autoImplicit false
 
 open scoped BigOperators

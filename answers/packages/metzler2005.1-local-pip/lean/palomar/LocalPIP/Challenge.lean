@@ -64,8 +64,8 @@ noncomputable def edgeContribution {S : Type*} [Fintype S] (π : S → ℝ)
     (1 - es.survive) * (gapIndicator g.absent * avg π f.alive +
       gapIndicator f.absent * avg π g.alive)
 
-noncomputable def poisson (λ A : ℝ) (m : ℕ) (product : ℝ) : ℝ :=
-  Real.exp (-λ * A) * λ^m * product / (m.factorial : ℝ)
+noncomputable def poisson («λ» A : ℝ) (m : ℕ) (product : ℝ) : ℝ :=
+  Real.exp (-«λ» * A) * «λ»^m * product / (m.factorial : ℝ)
 
 noncomputable def phi (m : ℕ) : ℝ :=
   Real.exp (-(m : ℝ)) * (m : ℝ)^m / (m.factorial : ℝ)
@@ -133,9 +133,9 @@ theorem reversible_edge {S : Type*} [Fintype S] (π : S → ℝ)
   sorry
 
 /-- Equation (3), maximizing the global insertion rate. -/
-theorem insertion_profile (A product λ : ℝ) (m : ℕ)
-    (hA : 0 < A) (hprod : 0 ≤ product) (hn : 0 < m) (hλ : 0 ≤ λ) :
-    poisson λ A m product ≤ poisson ((m : ℝ) / A) A m product ∧
+theorem insertion_profile (A product «λ» : ℝ) (m : ℕ)
+    (hA : 0 < A) (hprod : 0 ≤ product) (hn : 0 < m) («hλ» : 0 ≤ «λ») :
+    poisson «λ» A m product ≤ poisson ((m : ℝ) / A) A m product ∧
       poisson ((m : ℝ) / A) A m product = phi m * (product / A^m) := by
   sorry
 

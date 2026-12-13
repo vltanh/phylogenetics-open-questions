@@ -81,11 +81,11 @@ theorem midpoint_upper_bound {Pair : Type*}
   sorry
 
 /-- Lemma 7. A common scalar shift disappears from the post-reduction error. -/
-theorem convex_reduction_preserves_error (a b estA estB λ c ε : ℝ)
-    (nonneg : 0 ≤ λ) (atMostOne : λ ≤ 1)
+theorem convex_reduction_preserves_error (a b estA estB «λ» c ε : ℝ)
+    (nonneg : 0 ≤ «λ») (atMostOne : «λ» ≤ 1)
     (errorA : |estA - a| ≤ ε) (errorB : |estB - b| ≤ ε) :
-    |(λ * estA + (1 - λ) * estB - c) -
-      (λ * a + (1 - λ) * b - c)| ≤ ε := by
+    |(«λ» * estA + (1 - «λ») * estB - c) -
+      («λ» * a + (1 - «λ») * b - c)| ≤ ε := by
   sorry
 
 end

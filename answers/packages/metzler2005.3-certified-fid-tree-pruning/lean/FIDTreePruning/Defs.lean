@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 set_option autoImplicit false
 
 namespace FIDTreePruning

@@ -52,9 +52,9 @@ inductive Factor (A : Type*) where
   | terminal (word : List A)
   deriving DecidableEq
 
-def traceFactors (prefix : List A) : List A → List (Factor A)
-  | [] => [.terminal prefix]
-  | a :: tail => .edge prefix a :: traceFactors (prefix ++ [a]) tail
+def traceFactors («prefix» : List A) : List A → List (Factor A)
+  | [] => [.terminal «prefix»]
+  | a :: tail => .edge «prefix» a :: traceFactors («prefix» ++ [a]) tail
 
 def allFactors (words : List (List A)) : List (Factor A) :=
   words.flatMap (traceFactors [])

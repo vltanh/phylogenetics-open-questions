@@ -1,5 +1,7 @@
 import ClawLikelihood.Model
 
+noncomputable section
+
 namespace ClawLikelihood
 
 /-- Zero length on a chosen branch gives a separable two-coordinate objective. -/

@@ -64,8 +64,8 @@ noncomputable def edgeContribution {S : Type*} [Fintype S] (π : S → ℝ)
     (1 - es.survive) * (gapIndicator g.absent * avg π f.alive +
       gapIndicator f.absent * avg π g.alive)
 
-noncomputable def poisson (λ A : ℝ) (m : ℕ) (product : ℝ) : ℝ :=
-  Real.exp (-λ * A) * λ^m * product / (m.factorial : ℝ)
+noncomputable def poisson («λ» A : ℝ) (m : ℕ) (product : ℝ) : ℝ :=
+  Real.exp (-«λ» * A) * «λ»^m * product / (m.factorial : ℝ)
 
 noncomputable def phi (m : ℕ) : ℝ :=
   Real.exp (-(m : ℝ)) * (m : ℝ)^m / (m.factorial : ℝ)

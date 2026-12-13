@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 namespace ClockDepth
 
 noncomputable def quartetDiameter {L : Type*} (d : L → L → ℝ) (q : Fin 4 → L) : ℝ :=

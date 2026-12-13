@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 namespace FiveCycleImages
 
 abbrev Obs8 := Fin 8 → ℝ

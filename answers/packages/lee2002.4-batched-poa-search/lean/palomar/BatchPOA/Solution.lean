@@ -1,5 +1,7 @@
 import BatchPOA.Defs
 
+noncomputable section
+
 namespace BatchPOAChallenge
 
 open BatchPOA

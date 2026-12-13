@@ -1,5 +1,7 @@
 import Mathlib
 
+open scoped Classical
+
 -- BEGIN SHARED DEFINITIONS
 namespace TKFStructural
 
@@ -12,10 +14,10 @@ def geomMass (ρ : ℝ) (k : ℕ) : ℝ := (1 - ρ) * ρ ^ k
 
 def meanLen (ρ : ℝ) : ℝ := ρ / (1 - ρ)
 
-def allDeleted (λ μ t : ℝ) : ℝ :=
-  (1 - Real.exp ((λ - μ) * t)) / (1 - (λ / μ) * Real.exp ((λ - μ) * t))
+def allDeleted («λ» μ t : ℝ) : ℝ :=
+  (1 - Real.exp ((«λ» - μ) * t)) / (1 - («λ» / μ) * Real.exp ((«λ» - μ) * t))
 
-def insertContinuation (λ μ t : ℝ) : ℝ := (λ / μ) * allDeleted λ μ t
+def insertContinuation («λ» μ t : ℝ) : ℝ := («λ» / μ) * allDeleted «λ» μ t
 
 def residueProduct {α : Type} (π : α → ℝ) (w : List α) : ℝ :=
   (w.map π).prod
@@ -37,11 +39,11 @@ def mortalLinks {α : Type} (s b d : ℝ) (π : α → ℝ) (sub : α → α →
   | [] => fun w => if w.length = 0 then 1 else 0
   | x :: w => convolve (mortalWeight s b d π sub x) (mortalLinks s b d π sub w)
 
-def wordKernel {α : Type} (λ μ t : ℝ) (π : α → ℝ) (sub : α → α → ℝ)
+def wordKernel {α : Type} («λ» μ t : ℝ) (π : α → ℝ) (sub : α → α → ℝ)
     (x y : List α) : ℝ :=
-  convolve (immortalWeight (insertContinuation λ μ t) π)
-    (mortalLinks (Real.exp (-μ * t)) (insertContinuation λ μ t)
-      (allDeleted λ μ t) π sub x) y
+  convolve (immortalWeight (insertContinuation «λ» μ t) π)
+    (mortalLinks (Real.exp (-μ * t)) (insertContinuation «λ» μ t)
+      (allDeleted «λ» μ t) π sub x) y
 
 def observedMass {Ω : Type} (p : Ω → ℝ) (observe : Ω → Prop) : ℝ :=
   ∑' x, if observe x then p x else 0
@@ -79,11 +81,11 @@ structure Counts where
   mortal : ℝ
   immortal : ℝ
 
-def rateQ (s : Counts) (λ μ : ℝ) : ℝ :=
-  let r := λ / μ
+def rateQ (s : Counts) («λ» μ : ℝ) : ℝ :=
+  let r := «λ» / μ
   s.rootLength * Real.log r + s.loci * Real.log (1 - r) +
-    s.insertions * Real.log λ + s.deletions * Real.log μ -
-    λ * (s.mortal + s.immortal) - μ * s.mortal
+    s.insertions * Real.log «λ» + s.deletions * Real.log μ -
+    «λ» * (s.mortal + s.immortal) - μ * s.mortal
 
 def quadratic (s : Counts) (r : ℝ) : ℝ :=
   let A := s.rootLength + s.insertions

@@ -8,7 +8,7 @@ variable {R X : Type} [Fintype R] [DecidableEq R]
 abbrev Positions (R X : Type) := R → X → ℤ
 
 structure Library (R X : Type) where
-  matches : R → R → Finset (X × X)
+  «matches» : R → R → Finset (X × X)
   weight : R → R → ℚ
 
 abbrev Body (lo hi x : ℤ) : Prop :=
@@ -16,18 +16,18 @@ abbrev Body (lo hi x : ℤ) : Prop :=
 
 def SymmetricLibrary {X : Type} [DecidableEq X] (L : Library R X) : Prop :=
   (∀ i j, L.weight i j = L.weight j i) ∧
-    ∀ i j x y, (x,y) ∈ L.matches i j ↔ (y,x) ∈ L.matches j i
+    ∀ i j x y, (x,y) ∈ L.«matches» i j ↔ (y,x) ∈ L.«matches» j i
 
 def numerator (L : Library R X) (p : Positions R X) : ℚ :=
   (∑ i : R, ∑ j : R, if i = j then 0 else
-    L.weight i j * ∑ xy ∈ L.matches i j,
+    L.weight i j * ∑ xy ∈ L.«matches» i j,
       (if p i xy.1 = p j xy.2 then 1 else 0)) / 2
 
 def displacementCount (M : Finset (X × X)) (f g : X → ℤ) (lo hi d : ℤ) : ℕ :=
   (M.filter (fun xy => Body lo hi (f xy.1) ∧ f xy.1 - g xy.2 = d)).card
 
 def coefficient (L : Library R X) (p : Positions R X) (lo hi shift : ℤ) (i j : R) : ℚ :=
-  let M := L.matches i j
+  let M := L.«matches» i j
   L.weight i j * ((displacementCount M (p i) (p j) lo hi (-shift) : ℚ) -
     (displacementCount M (p i) (p j) lo hi 0 : ℚ))
 

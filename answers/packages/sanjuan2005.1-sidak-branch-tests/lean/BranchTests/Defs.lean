@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 set_option autoImplicit false
 
 open scoped BigOperators
@@ -10,10 +12,10 @@ namespace BranchTests
 abbrev Space (m : ℕ) := EuclideanSpace ℝ (Fin m)
 
 /-- A whitened path design after eliminating the positive nuisance columns. -/
-def fitCone {m k : ℕ} (V : Fin k → Space m) (omit : Option (Fin k)) :
+def fitCone {m k : ℕ} (V : Fin k → Space m) («omit» : Option (Fin k)) :
     Set (Space m) :=
   {z | ∃ a : Fin k → ℝ, (∀ j, 0 ≤ a j) ∧
-    (∀ j, omit = some j → a j = 0) ∧ ∑ j, a j • V j = z}
+    (∀ j, «omit» = some j → a j = 0) ∧ ∑ j, a j • V j = z}
 
 def residualSS {m : ℕ} (C : Set (Space m)) (z : Space m) : ℝ :=
   sInf ((fun y : Space m => ‖z - y‖ ^ 2) '' C)

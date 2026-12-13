@@ -23,9 +23,9 @@ theorem reversible_edge {S : Type*} [Fintype S] (π : S → ℝ)
   sorry
 
 /-- Equation (3), maximizing the global insertion rate. -/
-theorem insertion_profile (A product λ : ℝ) (m : ℕ)
-    (hA : 0 < A) (hprod : 0 ≤ product) (hn : 0 < m) (hλ : 0 ≤ λ) :
-    poisson λ A m product ≤ poisson ((m : ℝ) / A) A m product ∧
+theorem insertion_profile (A product «λ» : ℝ) (m : ℕ)
+    (hA : 0 < A) (hprod : 0 ≤ product) (hn : 0 < m) («hλ» : 0 ≤ «λ») :
+    poisson «λ» A m product ≤ poisson ((m : ℝ) / A) A m product ∧
       poisson ((m : ℝ) / A) A m product = phi m * (product / A^m) := by
   sorry
 

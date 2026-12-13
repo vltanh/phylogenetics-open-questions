@@ -53,17 +53,17 @@ def signedThird {Y : Type*} [Fintype Y] (E : Channel 4 Y) : ℝ :=
 def reset {q : ℕ} (ε : ℝ) (ν : Fin q → ℝ) : Channel q (Fin q) :=
   fun i j => (1 - ε) * (if i = j then 1 else 0) + ε * ν j
 
-def potts (q : ℕ) (λ : ℝ) : Channel q (Fin q) :=
-  reset (1 - λ) (fun _ => 1 / (q : ℝ))
+def potts (q : ℕ) («λ» : ℝ) : Channel q (Fin q) :=
+  reset (1 - «λ») (fun _ => 1 / (q : ℝ))
 
 def erasure (q : ℕ) (e : ℝ) : Channel q (Option (Fin q)) :=
   fun i y => match y with
     | none => e
     | some j => if i = j then 1 - e else 0
 
-def combine {B q : ℕ} {Y : Fin B → Type*} (λ : ℝ)
+def combine {B q : ℕ} {Y : Fin B → Type*} («λ» : ℝ)
     (children : (j : Fin B) → Channel q (Y j)) : Channel q ((j : Fin B) → Y j) :=
-  fun i obs => ∏ j, ∑ k, potts q λ i k * children j k (obs j)
+  fun i obs => ∏ j, ∑ k, potts q «λ» i k * children j k (obs j)
 
 def LevelObs (B : ℕ) (Y : Type*) : ℕ → Type _
   | 0 => Y
@@ -76,51 +76,51 @@ instance levelObsFintype (B : ℕ) (Y : Type*) [Fintype Y] :
       letI : Fintype (LevelObs B Y n) := levelObsFintype B Y n
       inferInstanceAs (Fintype (Fin B → LevelObs B Y n))
 
-def levelChannel (B : ℕ) (λ : ℝ) {q : ℕ} {Y : Type*} (leaf : Channel q Y) :
+def levelChannel (B : ℕ) («λ» : ℝ) {q : ℕ} {Y : Type*} (leaf : Channel q Y) :
     (n : ℕ) → Channel q (LevelObs B Y n)
   | 0 => leaf
-  | n+1 => combine (Y := fun _ : Fin B => LevelObs B Y n) λ
-      (fun _ => levelChannel B λ leaf n)
+  | n+1 => combine (Y := fun _ : Fin B => LevelObs B Y n) «λ»
+      (fun _ => levelChannel B «λ» leaf n)
 
 def pairTV {q : ℕ} {Y : Type*} [Fintype Y]
     (E : Channel q Y) (i j : Fin q) : ℝ :=
   (∑ y, |E i y - E j y|) / 2
 
-def SeparatesAtDepths {q : ℕ} {Y : Type*} [Fintype Y] (B : ℕ) (λ : ℝ)
+def SeparatesAtDepths {q : ℕ} {Y : Type*} [Fintype Y] (B : ℕ) («λ» : ℝ)
     (leaf : Channel q Y) : Prop :=
   ∀ i j : Fin q, i ≠ j →
-    ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, ∀ n ≥ N, c ≤ pairTV (levelChannel B λ leaf n) i j
+    ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, ∀ n ≥ N, c ≤ pairTV (levelChannel B «λ» leaf n) i j
 
-def VanishesAtDepths {q : ℕ} {Y : Type*} [Fintype Y] (B : ℕ) (λ : ℝ)
+def VanishesAtDepths {q : ℕ} {Y : Type*} [Fintype Y] (B : ℕ) («λ» : ℝ)
     (leaf : Channel q Y) : Prop :=
   ∀ (i j : Fin q) (c : ℝ), 0 < c →
-    ∃ N : ℕ, ∀ n ≥ N, pairTV (levelChannel B λ leaf n) i j < c
+    ∃ N : ℕ, ∀ n ≥ N, pairTV (levelChannel B «λ» leaf n) i j < c
 
-def IsCritical (B q : ℕ) (λ : ℝ) : Prop :=
-  2 ≤ B ∧ 2 ≤ q ∧ -(1 / ((q : ℝ) - 1)) ≤ λ ∧ λ ≤ 1 ∧ (B : ℝ) * λ^2 = 1
+def IsCritical (B q : ℕ) («λ» : ℝ) : Prop :=
+  2 ≤ B ∧ 2 ≤ q ∧ -(1 / ((q : ℝ) - 1)) ≤ «λ» ∧ «λ» ≤ 1 ∧ (B : ℝ) * «λ»^2 = 1
 
-def PositiveCase (B q : ℕ) (λ : ℝ) : Prop :=
-  5 ≤ q ∨ (q = 4 ∧ λ < 0 ∧ 9 ≤ B ∧ B ≤ 24)
+def PositiveCase (B q : ℕ) («λ» : ℝ) : Prop :=
+  5 ≤ q ∨ (q = 4 ∧ «λ» < 0 ∧ 9 ≤ B ∧ B ≤ 24)
 
-def PositiveOutcome (B q : ℕ) (λ : ℝ) : Prop :=
-  (∀ k : ℕ, SeparatesAtDepths B λ (potts q (λ^k))) ∧
+def PositiveOutcome (B q : ℕ) («λ» : ℝ) : Prop :=
+  (∀ k : ℕ, SeparatesAtDepths B «λ» (potts q («λ»^k))) ∧
   (∀ (ν : Fin q → ℝ), FullSupport ν → ∀ ε : ℝ, 0 ≤ ε → ε < 1 →
-    SeparatesAtDepths B λ (reset ε ν)) ∧
-  (∀ e : ℝ, 0 ≤ e → e < 1 → SeparatesAtDepths B λ (erasure q e))
+    SeparatesAtDepths B «λ» (reset ε ν)) ∧
+  (∀ e : ℝ, 0 ≤ e → e < 1 → SeparatesAtDepths B «λ» (erasure q e))
 
-def NegativeOutcome (B q : ℕ) (λ : ℝ) : Prop :=
-  (∃ k₀ : ℕ, ∀ k ≥ k₀, VanishesAtDepths B λ (potts q (λ^k))) ∧
+def NegativeOutcome (B q : ℕ) («λ» : ℝ) : Prop :=
+  (∃ k₀ : ℕ, ∀ k ≥ k₀, VanishesAtDepths B «λ» (potts q («λ»^k))) ∧
   (∀ (ν : Fin q → ℝ), FullSupport ν →
     ∃ ε₀ : ℝ, 0 ≤ ε₀ ∧ ε₀ < 1 ∧ ∀ ε : ℝ, ε₀ < ε → ε < 1 →
-      VanishesAtDepths B λ (reset ε ν)) ∧
+      VanishesAtDepths B «λ» (reset ε ν)) ∧
   (∃ e₀ : ℝ, 0 ≤ e₀ ∧ e₀ < 1 ∧ ∀ e : ℝ, e₀ < e → e < 1 →
-    VanishesAtDepths B λ (erasure q e))
+    VanishesAtDepths B «λ» (erasure q e))
 
-def potential (B : ℕ) (λ x A m : ℝ) : ℝ :=
+def potential (B : ℕ) («λ» x A m : ℝ) : ℝ :=
   let pairs : ℝ := (B.choose 2 : ℝ)
-  let kA := 6 * pairs * λ^6
-  let km := -24 * pairs * λ^5
-  x + kA / (1 - (B : ℝ) * λ^4) * (x / 3) * A
-    + km / (1 - λ) * (x / 3) * m
+  let kA := 6 * pairs * «λ»^6
+  let km := -24 * pairs * «λ»^5
+  x + kA / (1 - (B : ℝ) * «λ»^4) * (x / 3) * A
+    + km / (1 - «λ») * (x / 3) * m
 
 end CriticalPotts

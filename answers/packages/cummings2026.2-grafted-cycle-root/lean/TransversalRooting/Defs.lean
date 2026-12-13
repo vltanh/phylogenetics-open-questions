@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 namespace TransversalRooting
 
 def clockwise {m : ℕ} (a b : Fin m) : ℕ :=
