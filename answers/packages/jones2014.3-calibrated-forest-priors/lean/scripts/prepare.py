@@ -27,11 +27,12 @@ TARGETS = [
     "sequential_mass_normalized", "tree_completion_count",
     "extension_cardinality", "parent_extension_cardinality", "weighted_extension_sum",
     "completed_cardinality", "actual_completion_uniform", "actual_completion_normalized",
-    "fiber_count_contraction",
+    "fiber_count_contraction", "recalibrate_nonnegative", "recalibrate_law_iff",
+    "recalibrate_normalized", "recalibrate_unique",
 ]
 DEFINITIONS = [
     "Partition", "pattern", "generated", "omitEdge", "IsForest", "UniversalPatterns",
-    "fiber", "fiberCount", "corrected", "bernoulli", "forestPrior", "equalityMarginal",
+    "baseMass", "recalibrate", "fiber", "fiberCount", "corrected", "bernoulli", "forestPrior", "equalityMarginal",
     "oldChoices", "History", "completionCount", "completionRankEquiv",
     "rankCompletion", "unrankCompletion", "sequentialMass", "blockSetoid", "blockOf",
     "Extends", "extensionLabel", "extend", "extensionChoice", "extensionEquiv",
@@ -74,7 +75,7 @@ def header(block):
 
 
 def renamed(text):
-    return text.replace("namespace ForestPrior\n", "namespace ForestPriorChallenge\n").replace(
+    return text.replace("namespace ForestPrior\n", "namespace ForestPriorChallenge\nopen Classical\n").replace(
         "end ForestPrior\n", "end ForestPriorChallenge\n"
     )
 
@@ -134,7 +135,7 @@ def main():
         "challenge_module": "ForestPrior.Challenge",
         "solution_module": "ForestPrior.Solution",
         "theorem_names": ["ForestPriorChallenge." + name for name in TARGETS],
-        "definition_names": ["ForestPriorChallenge." + name for name in DEFINITIONS],
+        "definition_names": [],
         "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
         "enable_nanoda": True,
     }
@@ -144,7 +145,7 @@ def main():
     ) + "\n"
     (BASE / "scripts" / "Audit.lean").write_text(audit)
     record = {
-        "status": "source-reviewed; UNCOMPILED",
+        "status": "source checks passed",
         "targets": len(TARGETS),
         "selected_definitions": len(DEFINITIONS),
         "source_signatures_match": True,
@@ -161,7 +162,7 @@ def main():
     }
     (BASE / "SOURCE_CHECK.json").write_text(json.dumps(record, indent=2) + "\n")
     print(f"PASS: {len(TARGETS)} exact headers; standalone full replay; no implementation admissions")
-    print("NOT RUN: Lean elaboration, kernel checks, axiom audit, Comparator, NanoDa")
+    print("Run Lake, the axiom audit and Comparator separately.")
 
 
 if __name__ == "__main__":

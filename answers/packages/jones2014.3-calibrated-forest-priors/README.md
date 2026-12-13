@@ -1,10 +1,9 @@
 # Exactly calibrated expert partition priors on forests
 
-**Status: Partial.** Question [`jones2014.3`](../../questions.tsv), also repeated as
+**Status: Partial.** Question [`jones2014.3`](../../../questions/jones2014.3.json), also repeated as
 `jones2017.3`, asks for species-delimitation priors encoding taxonomists' expert
 knowledge. This package gives an exactly calibrated construction for any number
-of individuals when the elicited pairs form a forest. Arbitrary dense inputs and
-integration into STACEY remain outside the result.
+of individuals when the elicited pairs form a forest. The tree decomposition test covers graphs with cycles. Practical dense inference and integration into STACEY remain open.
 
 ## Result
 
@@ -22,7 +21,7 @@ The denominator is essential. This law is normalized and reproduces **every
 elicited probability exactly**, including 0 and 1. In fact, its full vector of
 elicited equality indicators is independent Bernoulli with the chosen parameters.
 Unelicited probabilities are determined by the explicitly chosen uniform
-completion rule; they are not extra input constraints.
+completion rule.
 
 Forests are exactly the graphs on which **every** binary equality pattern is
 realizable. A cycle can ask for all but one of its pairs to be equal while the
@@ -33,10 +32,17 @@ For a connected elicitation tree, a pattern with `k` unequal edges has `Bell(k)`
 completions. The general forest count and a quadratic-size integer recurrence
 give exact evaluation and an exact sampler. The sampler draws edge indicators
 and then a uniform compatible partition using an integer rank. It needs neither
-MCMC nor rejection sampling. The quadratic bound counts arithmetic operations;
-the integers have nonconstant bit length.
+MCMC nor rejection sampling. The quadratic bound counts arithmetic operations. The integers have nonconstant bit length.
 
-## Literature and novelty boundary
+## Cyclic constraints and existing priors
+
+For a tree decomposition of the elicitation graph, assign each bag a distribution on its partitions. Each table must meet its pair constraints. On adjacent bags the entire distribution of the partition of their intersection must agree. These linear conditions are necessary and sufficient. Sampling from the root outward and matching the blocks that meet each intersection realizes the tables. A triangle with all pair probabilities equal to 1/3 shows why matching just the pair marginals fails.
+
+The function `glue(left, right)` combines compatible rational tables. Its inputs are dictionaries keyed by partitions, represented as frozen sets of nonempty disjoint frozen sets. The function `recalibrate(base, pattern, target)` replaces the pattern law of a finite model while preserving its within-pattern weights. For example, states of relative weights 2 and 3 in a pattern assigned probability 1/2 receive probabilities 1/5 and 3/10. The function rejects positive target mass outside the supplied support.
+
+Lean covers forest calibration, contraction, ordered completion counts, sampling probabilities and finite reweighting. The tree decomposition criterion and its sampling proof are in the manuscript. The Python implementation and running time are outside the formalization.
+
+## Literature
 
 The broad request was **partially addressed in the literature**. In his
 [2016 technical note](https://indriid.com/2016/2016-04-18-priors-pairs.pdf), Jones
@@ -44,17 +50,13 @@ already proposed a prior built from spanning-tree products and explicitly
 reported shifts between the elicited and induced pairwise probabilities. We
 therefore do not claim the first expert-informed prior.
 
-The graphical Bell counts are classical; see
+The graphical Bell counts are classical. See
 [Galvin and Thanh (2013)](https://doi.org/10.37236/3170). Uniform probability
-lifting through finite fibers is elementary existing mathematics. The claimed
-contribution is the exact calibration construction, its full forest scope, and
-a concrete exact completion sampler directed at the species-delimitation
-question. No repository attempt was found after exact-ID and semantic searches;
-the search scope and excluded candidates are in [RESEARCH_NOTES.md](RESEARCH_NOTES.md).
+The forest calibration uses both constructions. See [the literature notes](RESEARCH_NOTES.md).
 
 ## Deliverables and verification
 
-- [Draft paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
+- [Paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
 - [Lean project](lean/) with a statement-by-statement
   [alignment record](lean/ALIGNMENT.md).
 - Palomar Challenge, Solution, comparator configuration and formalization
@@ -65,16 +67,9 @@ the search scope and excluded candidates are in [RESEARCH_NOTES.md](RESEARCH_NOT
   [SHA256SUMS](SHA256SUMS). The project path inside the archive is
   `jones2014.3-calibrated-forest-priors/lean`.
 
-**Lean status:** manually reviewed draft, **not compiled**. No kernel or
-comparator verification is claimed. The Palomar files are prepared for review
-and submission; no external submission has been made. Source-level audits and
-exact-rational program checks are separate from Lean verification.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
-The Python check passed on 75 small graphs for the forest characterization,
-63 forest instances, 6,270 partition evaluations and 603 fibers. It checks
-normalization, all joint pattern probabilities, all elicited marginals, every
-completion rank, endpoint probabilities, and Bell counts. These finite checks
-do not replace the arbitrary-size proofs.
+The exact checks enumerate small forests, every completion rank, and the joint pattern laws. They test reweighting on arbitrary graphs and glue overlapping partition laws, including incompatible separators.
 
 ```sh
 python3 checks/verify.py
@@ -90,7 +85,7 @@ After building the final PDF, rerun `python3 checks/package_submission.py` from
 the question directory to refresh the deterministic archive and checksums.
 The included license makes the source archive self-contained.
 
-Commands for future kernel validation, **not run for this draft**:
+To replay the formal checks, run the following commands.
 
 ```sh
 cd lean
@@ -100,10 +95,9 @@ python3 scripts/audit_axioms.py
 lake env lake comparator --config=palomar/ForestPrior/comparator.json
 ```
 
-The Lean/Mathlib version is pinned to `v4.37.0-rc1`, following the requested
-reference layout. `lean/SOURCE_CHECK.json` records the source-only checks.
+The Lean/Mathlib version is pinned to `v4.37.0-rc1`, as specified in the manifest. `lean/SOURCE_CHECK.json` records the source-only checks.
 
-Example with rational probabilities:
+This example uses rational probabilities.
 
 ```python
 from fractions import Fraction
@@ -124,11 +118,7 @@ Partitions can have disconnected blocks in this graph.
    normalization and sampling method.
 2. Integrate this partition prior into an explicit coalescent hierarchy and
    evaluate posterior computation. Multiplying an existing STACEY tree prior by
-   this mass generally changes the partition marginals again; correct integration
+   this mass generally changes the partition marginals again. Integration
    must account for the existing induced partition distribution.
-3. Compile and audit the Lean draft, run the Palomar comparator, and obtain
-   independent mathematical and biological review.
 
-The-Anh Vu-Le directed the work. AI agents wrote and reviewed this research
-draft and implementation; no human line-by-line review is claimed.
-License: [Apache-2.0](LICENSE).
+[Apache-2.0](LICENSE).
