@@ -1,0 +1,116 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Detecting an unsampled basal donor from pairwise coalescence times}
+\author{Formal Phylogenetics contributors}
+\date{Research draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A species tree with incomplete lineage sorting has a common conditional survival curve for every pairwise coalescence time after the species root, even with arbitrary time-varying population sizes. In a model with one basal unsampled donor and a pulse into one sampled terminal lineage, the resulting cross-pair invariant detects introgression from three or more sampled taxa. The pairwise marginal distributions identify the recipient, inheritance probability, sampled tree and donor divergence time. The pulse time itself is unidentifiable with one lineage per sampled species. An empirical test controls both errors with explicit bounds, allowing calibrated perturbations of the observed gene-tree times.
+\end{abstract}
+
+\section{Question and model}
+Warnow \cite[Sec.~6.5.2.4, p.~129]{warnow} asks how to distinguish reticulation from incomplete lineage sorting, duplication and loss, and gene-tree estimation error. We address one ghost-introgression alternative to a species tree under the multispecies coalescent (MSC). Ghost introgression here means inheritance from one unsampled donor. We use the true marginal distributions of dated pairwise gene coalescences for identification, then quantify sampling and date error.
+
+Each locus supplies one neutral lineage per sampled species. The loci are independent, with no within-locus recombination. The ordinary sampled species history is a rooted tree with contemporaneous tips. Its root age is $b$, and its pairwise species common-ancestor ages are $\tau_{ij}\le b$. Branch ages increase into the past. Equal internal ages can be treated as a polytomy. Each population on an ancestral branch is panmictic, with possibly time-varying, locally integrable pairwise coalescence hazard that is positive almost everywhere. Past the common root the integrated pair hazard is infinite. On each branch the pair hazard is the same for all pairs actually in that population. Alternatively the result below may be read as an identification theorem for these conditional survival laws.
+
+Under the ghost alternative, the unsampled donor joins the ancestor of the entire sampled tree at time $g>b$. One terminal recipient $v$ has an introgression pulse at a time strictly between sampling and the end of its isolated terminal population. With probability $0<\gamma<1$, a locus's recipient lineage follows the ghost from the pulse backward, remaining isolated from all sampled lineages until time $g$. Otherwise it follows the ordinary tree. At and above $g$ the two routes are in the same ancestral population. Gene coalescences are timed on one common scale. The pure null allows all rooted species trees with arbitrary branch ages and all panmictic hazards of the stated form.
+
+For a pair $P=\{i,j\}$ write $S_P(t)=\Pr(T_{ij}>t)$ for its gene-time survival, and $S^0_P$ for the pure survivor on the baseline sampled tree. Given a routing choice, the two-lineage marginal evolves as a two-lineage coalescent: other lineages can change the block identity of a tracked ancestor, and the hazard for joining the two blocks is still the same pair hazard once they share a population. The marginal therefore depends on the population path above their first shared population. As it is possible to follow the baseline route, which has positive probability, the onset age $\inf\{t:S_P(t)<1\}$ is $\tau_{ij}$ under both hypotheses. Thus the largest onset is $b$ even in the ghost model.
+
+\section{Exact contrasts and identification}
+Write $J(t)=\exp(-\int_b^t \lambda(u)\,du)$ for $t\ge b$, where $\lambda$ is the shared pair hazard along the ordinary ancestral branch above $b$, including its continuation past $g$. Also write $c_P=S^0_P(b)>0$. Let
+\[
+  G(t)=\begin{cases}1&t\le g,\\J(t)/J(g)&t\ge g.\end{cases}
+\]
+For $t\ge b$, the pairwise survivors are
+\begin{equation}\label{curves}
+  S_P(t)=
+  \begin{cases}
+    c_P J(t) & v\notin P,\\
+    (1-\gamma)c_P J(t)+\gamma G(t) & v\in P.
+  \end{cases}
+\end{equation}
+The formula follows by conditioning on ghost ancestry, with probability $\gamma$ for the recipient lineage. On that route the pair cannot coalesce before $g$, after which its integrated hazard equals the baseline increment from $g$.
+
+\begin{theorem}[Post-root invariants and exact ghost parameters]\label{identify}
+For any pure species tree and all pairs $P,Q$, the determinant
+\begin{equation}\label{det}
+D_{P,Q}(s,t)=S_P(s)S_Q(t)-S_P(t)S_Q(s)
+\end{equation}
+vanishes for all $b\le s\le t$. In the ghost alternative with at least three sampled taxa, the marginal curves determine the baseline sampled species tree with its divergence ages, the recipient $v$, the inheritance probability $\gamma$, and the donor divergence age $g$. They also determine all baseline pure pairwise survivors. This holds for any of the stated time-varying hazards. For every nonrecipient pair $P$ and every recipient pair $Q$,
+\[
+  D_{P,Q}(s,t)=c_P\gamma\bigl(J(s)-J(t)\bigr)>0
+       \qquad(b\le s<t\le g).
+\]
+\end{theorem}
+\begin{proof}
+Under a pure MSC, all surviving pairs after $b$ are in the same ancestral population, and $S_P(t)=c_P J(t)$ yields the zero determinant for every $P,Q$. Under the ghost model, substituting \eqref{curves} gives the displayed positive determinant on the specified interval.
+
+The onset matrix gives the baseline nested clusters through $\tau_{ij}\le a$ for each age threshold $a$. It therefore gives the sampled tree with all positive-length chronological branching edges and simultaneous merges represented by polytomies. Fix any $t>b$. In \eqref{curves} the normalized survivor $S_P(t)/S_P(b)$ equals $J(t)$ for every nonrecipient pair, and is strictly larger for every recipient pair because $G(t)>J(t)$. The smallest value gives $J(t)$, and the pairs with a larger value are precisely all pairs containing $v$. There is a nonrecipient pair because there are at least three sampled taxa. The recipient is the common label of the affected pairs.
+
+Some affected pair $Q$ spans the sampled species root, so $c_Q=1$. Its ratio $S_Q(t)/J(t)$ equals $(1-\gamma)+\gamma/J(t)$ on $b<t\le g$, and equals the constant $(1-\gamma)+\gamma/J(g)$ for $t\ge g$. The ratio increases strictly up to $g$, then is constant, so $g$ is identified as the first age of the constant tail. The displayed ratio gives $\gamma$ at any $b<t<g$. For $t<b$ a ghost route still has survival $1$. Thus at any age the baseline pure marginal for an affected pair is recovered by subtracting $\gamma G$ and dividing by $1-\gamma$. Unaffected marginals equal the baseline.
+\end{proof}
+
+Strictly increasing common transformations of the time axis preserve the determinant criterion and the identification of the recipient and $\gamma$. The ages $b,g$ and sampled divergence ages are then recovered in that transformed time scale. Different time transformations for different pairs do not share this property.
+
+\begin{proposition}[What the main assumptions permit]\label{boundary}
+With a single sample from each of two species, the entire dated gene-tree law of the ghost alternative can be matched by a pure MSC with arbitrary time-varying ancestral population size. In the three-taxon model with $g=b$, the entire dated gene-tree law can also be matched by a pure tree. In the stated model with $g>b$, the age of the terminal introgression pulse is unidentifiable even from the full dated gene-tree law.
+\end{proposition}
+\begin{proof}
+For two species, the gene tree carries only their coalescence time. The ghost survivor is $1$ below its first possible age $\tau$, absolutely continuous afterward, and positive for finite ages, with positive hazard for almost every $t>\tau$. An ordinary species tree separating at $\tau$ and using hazard $-(\log S)'$ above $\tau$ gives exactly that survivor, with a proper eventual coalescence.
+
+For the three-taxon boundary, prior to $b$ at most the ordinary sister pair can coalesce. If its lineage membership includes the recipient, replace the sister branch's pure survival by the mixture of its native survival and the constant survivor $1$. This has a legitimate time-varying hazard. If the recipient is the other leaf, the early coalescence law needs no modification. At and after $b$, every lineage is in the same population under either route, and the original pair hazards can be used above that age. The early coalescence and the identities of its participating leaves determine the state entering that common population. The entire dated gene-tree law agrees.
+
+Finally, varying the pulse within the terminal isolation interval preserves the routes' first contacts with all other sampled lineages and preserves their routing probabilities. A single tracked recipient lineage cannot coalesce during that interval. Conditioning on the routing event therefore gives the same timed genealogy law for every pulse age in the interval.
+\end{proof}
+
+A rooted topology-only example illustrates the role of the dates. For a sampled triple $(AB)C$, let the ghost recipient be $C$. In both routes, $A,B$ are the only lineages that can coalesce before first sharing a population with $C$. Let $z_0,z_1$ be their probabilities of surviving until that first contact, conditional on the route. Subsequent topology outcomes, conditional on survival, are exchangeable among the three possible first coalescences. Thus the two discordant rooted-topology probabilities both equal $[(1-\gamma)z_0+\gamma z_1]/3$, exactly as for pure ILS with effective internal coalescent length $-\log[(1-\gamma)z_0+\gamma z_1]$. The dated marginals still have the nonzero contrast in Theorem~\ref{identify} when $g>b$.
+
+\section{A finite-locus test}
+For $n\ge3$ species let $K=\binom n2$. Suppose $m$ independent loci supply dated pair coalescences, and an event $E$ of probability at least $1-\beta$ guarantees that for each pair at most $u$ reported dates differ from their actual times by more than $h$, where $0\le 2u<m$. The errors can depend arbitrarily across pairs and loci. For $h>0$, assume the model hazards are bounded above by a supplied $\Lambda$, so each marginal survivor is $\Lambda$-Lipschitz. At $h=0$ no hazard cap is required. Let $\widehat S_P$ be the empirical survivor of the reported dates, put
+\[
+ \varepsilon=\delta+\Lambda h+u/m,\qquad
+ s=\max_P \widehat T_{P,(u+1)}+h ,
+\]
+where $\widehat T_{P,(u+1)}$ is the $(u+1)$-st smallest reported date for pair $P$, and $\Lambda h=0$ when $h=0$. The test rejects the pure null if some $P,Q$ and some $t\ge s$ have $|\widehat D_{P,Q}(s,t)|>4\varepsilon$. It suffices to evaluate $t=s$ and the reported dates at or above $s$.
+
+\begin{theorem}[Finite-sample error control]\label{sample}
+The pure-tree false-positive probability is at most $2K e^{-2m\delta^2}+\beta$. In the ghost model assume all hazards on the baseline population after $b$ are at least $\lambda_0>0$ up to $g$. Choose $2h<d<g-b$, one nonrecipient pair $P$, and set
+\[
+ p_*=(1-\gamma)(1-e^{-\lambda_0(d-2h)}), \qquad
+ \kappa=c_P\gamma\bigl(J(b+d)-J(g)\bigr).
+\]
+If $\kappa>8\varepsilon$, the false-negative probability is at most
+$2K e^{-2m\delta^2}+\beta+K\Pr(\mathrm{Bin}(m,p_*)\le2u)$. The binomial term is at most $K e^{-m p_*}$ when $u=0$.
+Consequently the test is pointwise consistent if $\delta\to0$, $m\delta^2\to\infty$, $h\to0$, $u/m\to0$ and $\beta\to0$, with a fixed hazard cap when dates have nonzero error.
+\end{theorem}
+\begin{proof}
+By the Dvoretzky--Kiefer--Wolfowitz inequality with Massart's constant \cite{massart}, simultaneously across all $K$ pairs the empirical true survivors lie within $\delta$ of their respective population curves except with probability at most $2K e^{-2m\delta^2}$. Dependence between pairwise times at the same locus does not affect this union bound. On $E$, the estimated empirical survivor at $t$ lies between the empirical true survivor at $t+h$ minus $u/m$ and the empirical true survivor at $t-h$ plus $u/m$. The Lipschitz bound gives discrepancy at most $\varepsilon$. When all values are in $[0,1]$, replacing the four components of a determinant by $\varepsilon$-accurate values changes it by at most $4\varepsilon$. This bound is uniform in the choice of times.
+
+On $E$ one has $s\ge b$, since at least one pair has true onset $b$ and at most $u$ of its reported dates can fall below $b-h$. This prevents false positives on the intersection of the two good events. Under the alternative every pair has baseline shared population by $b$ on at least a $1-\gamma$ fraction of loci. Thus its true time is at most $b+d-2h$ with probability at least $p_*$. For every pair to have at least $2u+1$ such loci costs failure probability at most $K\Pr(\mathrm{Bin}(m,p_*)\le2u)$. On that event and $E$, each pair has at least $u+1$ eligible reported dates at most $b+d-h$, giving $s\le b+d$. Evaluating at $t=g$ and any affected pair $Q$ then yields $D_{P,Q}(s,g)\ge\kappa$. Empirical discrepancy of at most $4\varepsilon$ proves rejection on that event.
+
+For pointwise consistency, positivity of the integrated hazard on $(b+d,g)$ already gives $\kappa>0$, and the actual probability of each true pair coalescing by $b+d-2h$ is bounded below by a positive constant for all sufficiently small $h$. The argument then works even without a uniform lower hazard bound, as long as the positive survival gaps in the model are fixed.
+\end{proof}
+
+\section{Prior work and scope}
+Joly, McLenachan and Lockhart \cite{joly} use minimum genetic distance to test against an ILS model. Yu, Degnan and Nakhleh \cite[Discussion, Fig.~3A]{yu} show that coalescence-time mixtures can distinguish networks that have the same topology distribution. Hibbins and Hahn \cite{hibbins} work out how coalescence times convey timing and direction in a triplet. Pang and Zhang \cite[Network Identifiability of Full-Likelihood Methods, Fig.~1d]{pang} analyze ghost introgression and nonsister introgression on a species trio, including cases in which they have the same topology frequencies, using coalescence-time distributions under population-size parameters. Forsythe et al.\ \cite{forsythe} use divergence patterns in a four-taxon model. These sources motivate using dated genealogies. The results here give a cross-pair invariant, its exact parameter inversion for the specified basal-donor family with unknown time-varying hazards, and a finite test with date-error bounds.
+
+Ancestral population structure, multiple transfers, paralogy and gene loss can invalidate the pure null without belonging to this ghost family. The test's interpretation as ghost introgression requires the two model classes above. The theorem uses dated pair coalescences, or external bounds on their errors. It leaves open obtaining those bounds from finite sequence alignments with unknown mutation rates and jointly distinguishing other types of incongruence.
+
+Tandy Warnow posed the question. The-Anh Vu-Le directed the research, and OpenAI Codex contributed mathematical drafting, finite checks and Lean and Palomar sources. Lean and Comparator compilation were deferred.
+
+\begin{thebibliography}{9}
+\bibitem{warnow} T. Warnow. Large-scale multiple sequence alignment and phylogeny estimation. In \emph{Models and Algorithms for Genome Evolution}, Springer, 2013. \href{https://doi.org/10.1007/978-1-4471-5298-9_6}{doi:10.1007/978-1-4471-5298-9\_6}.
+\bibitem{joly} S. Joly, P. A. McLenachan and P. J. Lockhart. A statistical approach for distinguishing hybridization and incomplete lineage sorting. \emph{Am. Nat.} 174, E54--E70 (2009). \href{https://doi.org/10.1086/600082}{doi:10.1086/600082}.
+\bibitem{yu} Y. Yu, J. H. Degnan and L. Nakhleh. The probability of a gene tree topology within a phylogenetic network with applications to hybridization detection. \emph{PLoS Genet.} 8, e1002660 (2012). \href{https://doi.org/10.1371/journal.pgen.1002660}{doi:10.1371/journal.pgen.1002660}.
+\bibitem{hibbins} M. S. Hibbins and M. W. Hahn. The timing and direction of introgression under the multispecies network coalescent. \emph{Genetics} 211, 1059--1073 (2019). \href{https://doi.org/10.1534/genetics.118.301831}{doi:10.1534/genetics.118.301831}.
+\bibitem{pang} X.-X. Pang and D.-Y. Zhang. Detection of ghost introgression requires exploiting topological and branch length information. \emph{Syst. Biol.} 73, 207--222 (2024). \href{https://doi.org/10.1093/sysbio/syad077}{doi:10.1093/sysbio/syad077}.
+\bibitem{forsythe} E. S. Forsythe, B. S. Pappa, D. A. Clavette and D. Y. Mendoza. Detecting cryptic ghost lineage introgression in four-taxon genomic datasets. \emph{Appl. Plant Sci.} 14, e70045 (2026). \href{https://doi.org/10.1002/aps3.70045}{doi:10.1002/aps3.70045}.
+\bibitem{massart} P. Massart. The tight constant in the Dvoretzky--Kiefer--Wolfowitz inequality. \emph{Ann. Probab.} 18, 1269--1283 (1990). \href{https://doi.org/10.1214/aop/1176990746}{doi:10.1214/aop/1176990746}.
+\end{thebibliography}
+\end{document}

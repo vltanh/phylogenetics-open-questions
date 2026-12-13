@@ -1,0 +1,221 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Approximation guarantees for alignment merging with backbone libraries}
+\author{Codex (OpenAI), directed by vltanh}
+\date{3 December 2026 \quad Draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+The maximum weight trace alignment merging problem of Zaharias, Smirnov,
+and Warnow is approximation-equivalent to ordinary maximum weight trace
+when arbitrary weights are allowed. For the backbone-generated weights
+used in their experiments, we give two deterministic approximation
+guarantees. Choosing and aligning one representative per participating
+constraint gives an explicit score certificate based on the full support
+counts. Solving smaller projected subproblems gives a $1/B$-approximation
+for a library of $B$ backbone alignments when each backbone meets only a fixed
+number of constraints. We show that a single backbone can still encode any
+unweighted trace instance if its representative counts are unrestricted.
+\end{abstract}
+
+\section{Problem and source}
+A constraint alignment has a list of columns, each of which contains at least
+one nongap letter. The underlying sequence sets of different constraints are
+disjoint. The letter in a given sequence means its position together with its
+symbol. A merge is an ordered partition of all constraint columns. Each output
+column uses at most one column per constraint, and restriction to the columns of
+any constraint recovers its order. With a nonnegative weight $w_e$ for each
+unordered pair $e$ of columns from different constraints, the score is the sum
+of $w_e$ for pairs assigned to the same output column.
+
+Zaharias et al.\ \cite[§2.1, Definitions 1--2 and Theorem 1, author manuscript
+p.\ 2]{zaharias} introduce this maximum weight trace alignment merging problem
+(MWT-AM) and ask about polynomial-time constant-factor approximability of MWT
+and MWT-AM \cite[§5, manuscript p.\ 11]{zaharias}. Their formal definition allows
+arbitrary nonnegative weights. Their experiments construct weights from a library
+of backbone alignments on sampled subsets of sequences. The two cases have
+different available information. We use the sampled sequences and their given
+backbone alignments as part of our algorithm's input.
+
+\begin{proposition}[Exact equivalence for arbitrary weights]\label{prop:eq}
+MWT and MWT-AM with arbitrary nonnegative weights admit mutually inverse
+polynomial-time reductions at the level of the ordered partitions of positions.
+Both preserve every score and therefore approximation ratios.
+\end{proposition}
+\begin{proof}
+As noted by Zaharias et al., a maximum weight trace instance is a merge
+instance in which each constraint alignment has one row. Conversely, replace
+each constraint alignment by a dummy sequence with one position for each
+column. Transfer the weights between those positions in the inter-constraint
+pairs. Their symbols can all agree, because the weights are supplied separately
+and positions distinguish occurrences. A cluster of dummy positions uses at
+most one per row exactly when the corresponding output column uses at most one
+per constraint. The same order restrictions apply, and expanding the dummy
+positions back to original columns recovers the merge and the same score.
+\end{proof}
+
+Kececioglu's original question is \cite[§6, p.\ 118]{kececioglu}.
+Kececioglu and Myers use trees of pairwise traces to obtain a fast heuristic
+\cite[§5.2]{myers}. On $k\ge2$ constraints, taking exact pairwise optima and then a
+maximum-weight spanning tree gives at least $2/k$ of the total of those pairwise
+optima, by averaging over the $k$ stars. The pairwise total is an upper bound on
+the global optimum. A repository draft gives complementary row-length bounds
+\cite{draft}. Neither guarantee is uniform when both the number and lengths of
+constraints grow.
+
+\section{Derandomized representative selection}
+Use the following weight definition from the authors' experiment
+\cite[§2.3.1, manuscript pp.\ 4--5]{zaharias}. A backbone $b$ aligns a set of
+samples from the constraint alignments. Two sampled letters that appear in
+the same backbone column and come from distinct constraints witness the
+pair $e$ of their original constraint columns. Let $w_{b,e}$ count such letter
+pairs, $w_e=\sum_b w_{b,e}$, and let $m_{b,i}$ be the number of sequences sampled
+from constraint $i$ on backbone $b$. The sum counts each support occurrence,
+even when the same pair of letters is used by different backbones.
+
+\begin{theorem}[A certificate from the library]\label{th:rep}
+Set
+\[
+ C_b=\sum_{e=\{(i,x),(j,y)\}:\,w_{b,e}>0}
+       \frac{w_e w_{b,e}}{m_{b,i}m_{b,j}},\qquad
+ D_b=\max_{e=\{(i,x),(j,y)\}:\,w_{b,e}>0} m_{b,i}m_{b,j}.
+\]
+Ignore backbones with no support and take their $C_b=D_b=0$. In polynomial
+time a merge of the original constraints can be found scoring at least
+\[
+ \max_b C_b
+ \ \ge\ \frac{\sum_e w_e^2}{\sum_b D_b}
+ \ \ge\ \frac{\sum_e w_e}{\sum_b D_b}.
+\]
+If $\sum_b D_b=0$ every merge has score zero. In particular, if the library has
+$B$ backbones each sampling at most $r$ representatives per constraint, the
+algorithm attains at least $\mathrm{OPT}/(Br^2)$.
+\end{theorem}
+\begin{proof}
+First consider one backbone and independently choose one of its sampled
+sequences uniformly per participating constraint. Restrict the backbone
+alignment to the chosen sequences. Each retained position of a chosen
+sequence maps to a different column of its constraint alignment in the same
+order. Replace those positions by their constraint columns. This gives an
+ordered partial trace. Complete it by inserting unmatched constraint columns
+between their predecessor and successor among the chosen positions. For
+different constraints the unmatched columns can use separate new locations.
+There is always a slot after the last selected predecessor and before the next
+selected successor, and the columns from one constraint can be inserted
+there in order. A constraint with no selected positions can be added separately.
+The expansion can only add realized pairs.
+
+For a pair $e$ of original columns, distinct support occurrences on a fixed
+backbone come from distinct ordered choices of representatives for its two
+constraints. A representative sequence contributes at most one letter in each
+of its original columns, and two letters occupy a single backbone column or
+else do not witness the pair. Thus the events that these choices witness $e$
+are disjoint, and their combined probability is $w_{b,e}/(m_{b,i}m_{b,j})$.
+The expected score from just these witnesses is $C_b$.
+
+Fix each constraint's representative in turn to maximize its conditional
+expected witnessed score. The average over that constraint's choices is
+the old conditional expectation, so the value never decreases. It can be
+computed from the witness list. A witness contributes $w_e$ multiplied by
+zero or one for a fixed endpoint and by $1/m_{b,i}$ for an unfixed endpoint $i$.
+In choosing a representative for $i$, sum the contribution of every incident
+witness into the accumulator for its proposed sequence, weighted by the current
+factor for its other endpoint. Nonincident witnesses contribute equally
+to every choice. Each occurrence is touched at most twice over the selections.
+Even if rational arithmetic is implemented by common denominators, a product
+of the input representative counts has polynomial bit length. Evaluate the
+candidates from each backbone and return the best.
+
+Finally $D_b C_b\ge\sum_e w_e w_{b,e}$. The weighted average of $C_b$ with
+weights $D_b$ is at least $\sum_e w_e^2/\sum_bD_b$. Integer counts give
+$\sum_e w_e^2\ge\sum_e w_e\ge\mathrm{OPT}$. A guarantee using the given
+instance's support therefore applies even if the total number of constraints
+and their lengths are unbounded.
+\end{proof}
+
+\section{Optimization on projected constraints}
+For each backbone $b$, mark every original column appearing in a positive
+support pair witnessed by $b$. Discard the other columns temporarily. Let
+$k_b$ be the number of constraints that still have a marked column, and
+$n_{b,i}$ the marked column counts. Preserve the remaining orders.
+
+\begin{theorem}[Few participating constraints per backbone]\label{th:local}
+In time polynomial in the input and
+\[
+ \sum_b 2^{k_b} k_b^2 \prod_{i=1}^{k_b}(1+n_{b,i})
+\]
+one can find a merge of score at least $\mathrm{OPT}/B$ when $B\ge1$.
+In particular, for bounded $k_b$ this is a polynomial-time factor-$1/B$
+approximation, even with unbounded numbers of representatives for those
+constraints and unbounded lengths. Purely feasible positive support for
+backbone $b$ can be recognized and optimized without the exponential table.
+\end{theorem}
+\begin{proof}
+For each $b$, use only weights $w_{b,e}$ on its marked columns. At a vector
+of consumed prefixes of the participating constraints, choose a nonempty
+subset of rows having remaining columns. The next output column consumes
+the next marked column from each chosen row, with immediate gain given by the
+sum over pairs of chosen positions. This recurrence searches all traces on
+the marked columns. There are $\prod_i(1+n_{b,i})$ states, and each transition
+uses at most $k_b^2$ operations to look up and add its score. Complete the
+optimum partial trace by inserting the unmatched columns as before.
+
+Write $T^*$ for a global optimum. Its restriction to the marked columns is a
+candidate for the local problem and retains its $w_b$ score. Hence the local
+optimum scores sum to at least $\sum_b \operatorname{score}_{w_b}(T^*)
+=\operatorname{OPT}$. The highest local score is at least their average and
+its expanded trace has at least that global score because all weights are
+nonnegative. If the full support of one local problem is feasible, merge
+the endpoints of all its positive edges. Return feasibility if no class
+contains two columns of one constraint and the precedence graph of classes
+is acyclic; a topological ordering then realizes every local weight.
+\end{proof}
+
+\begin{proposition}[One unrestricted library member]\label{prop:rep}
+Every unweighted MWT instance is representable with the same pair weights
+using a single backbone, one-letter sampled sequences, and no repeated
+selection of a sequence on that backbone. The construction also works for
+integer-weight instances with size polynomial in the sum of the weights.
+\end{proposition}
+\begin{proof}
+In the constraint alignment for each input row, use one column per input
+position. For each requested unit witness $e$ between two rows, give each
+endpoint its own one-letter sequence with that letter in the endpoint column
+and gaps everywhere else. Add a private one-letter sequence in each otherwise
+empty column, so the original constraint columns are all nonempty. Sample
+the endpoint sequences on one backbone. Assign one backbone column to each
+witness, placing its two dedicated letters there. These are distinct sequences
+with one letter each, so any ordering of the witness columns is a valid
+backbone alignment. Each column contributes exactly its desired unit occurrence
+to the induced pair weights. Summing over any repeated witness yields its
+integer weight. All disjoint row orders and all target pairs have the stipulated
+trace semantics.
+\end{proof}
+
+The practical source construction uses a small library, with ten backbones
+of 200 sequences in its main comparisons. Each of the new bounds uses this
+available library, unlike Proposition~\ref{prop:eq}. The prefix-vector
+algorithm has high polynomial degree when many constraints are represented.
+The representative-selection rule has much lower processing cost and gives
+an explicit per-instance lower bound from the weights. These results leave
+constant-factor approximation for unrestricted MWT and MWT-AM open.
+
+\begin{thebibliography}{9}
+\bibitem{zaharias} P. Zaharias, V. Smirnov, and T. Warnow.
+Large-scale multiple sequence alignment and the maximum weight trace alignment
+merging problem. \emph{IEEE/ACM TCBB} 20(3), 1700--1712, 2023.
+\href{https://doi.org/10.1109/TCBB.2022.3191848}{DOI}.
+\bibitem{kececioglu} J. Kececioglu. The maximum weight trace problem in
+multiple sequence alignment. \emph{CPM 1993}, 106--119.
+\href{https://www2.cs.arizona.edu/~kece/Research/papers/K93a.pdf}{Author copy}.
+\bibitem{myers} J. Kececioglu and E. Myers. Combinatorial algorithms for
+DNA sequence assembly. \emph{Algorithmica} 13, 7--51, 1995.
+\href{https://doi.org/10.1007/BF01188580}{DOI}.
+\bibitem{draft} Earlier repository draft on approximation by row length and
+displacement. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/560}{Pull request 560}.
+\end{thebibliography}
+\end{document}

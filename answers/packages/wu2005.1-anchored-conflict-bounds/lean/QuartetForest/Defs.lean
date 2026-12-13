@@ -1,0 +1,103 @@
+import Mathlib
+
+open scoped BigOperators Classical ENNReal
+
+namespace QuartetForest
+
+abbrev State := Fin 3
+abbrev Row := Fin 5 → State
+abbrev Cost := ℝ≥0∞
+
+structure PanelSystem (q p : ℕ) where
+  slot : Fin p → Fin 5 ↪ Fin q
+  rows : Fin p → Finset Row
+
+abbrev Node (q p : ℕ) := Fin q ⊕ Fin p
+
+def PanelSystem.incident {q p : ℕ} (F : PanelSystem q p) (v : Fin q) (f : Fin p) : Prop :=
+  ∃ j, F.slot f j = v
+
+def PanelSystem.Adj {q p : ℕ} (F : PanelSystem q p) : Node q p → Node q p → Prop
+  | .inl v, .inr f => F.incident v f
+  | .inr f, .inl v => F.incident v f
+  | _, _ => False
+
+def PanelSystem.graph {q p : ℕ} (F : PanelSystem q p) : SimpleGraph (Node q p) where
+  Adj := F.Adj
+  symm := by
+    intro u v
+    cases u <;> cases v <;> simp [PanelSystem.Adj]
+  loopless := by
+    intro u
+    cases u <;> simp [PanelSystem.Adj]
+
+def PanelSystem.Satisfies {q p : ℕ} (F : PanelSystem q p) (x : Fin q → State) : Prop :=
+  ∀ f, (fun j => x (F.slot f j)) ∈ F.rows f
+
+noncomputable def totalCost {q : ℕ} (c : Fin q → State → Cost) (x : Fin q → State) : Cost :=
+  ∑ v, c v (x v)
+
+noncomputable def PanelSystem.optimum {q p : ℕ} (F : PanelSystem q p)
+    (c : Fin q → State → Cost) : Cost :=
+  sInf {a | ∃ x, F.Satisfies x ∧ totalCost c x = a}
+
+noncomputable def PanelSystem.pinned {q p : ℕ} (F : PanelSystem q p)
+    (c : Fin q → State → Cost) (v : Fin q) (t : State) : Cost :=
+  sInf {a | ∃ x, F.Satisfies x ∧ x v = t ∧ totalCost c x = a}
+
+noncomputable def PanelSystem.message {q p : ℕ} (F : PanelSystem q p)
+    (c : Fin q → State → Cost) : ℕ → Node q p → Node q p → State → Cost
+  | 0, _, _, _ => 0
+  | fuel + 1, .inl v, .inr f, t =>
+      c v t + ∑ g ∈ (Finset.univ.filter fun g => g ≠ f ∧ F.incident v g),
+        F.message c fuel (.inr g) (.inl v) t
+  | fuel + 1, .inr f, .inl v, t =>
+      sInf {z | ∃ a ∈ F.rows f, (∀ j, F.slot f j = v → a j = t) ∧
+        z = ∑ j ∈ (Finset.univ.filter fun j => F.slot f j ≠ v),
+          F.message c fuel (.inl (F.slot f j)) (.inr f) (a j)}
+  | _ + 1, _, _, _ => ⊤
+
+noncomputable def PanelSystem.localCost {q p : ℕ} (F : PanelSystem q p)
+    (c : Fin q → State → Cost) (v : Fin q) (t : State) : Cost :=
+  c v t + ∑ f ∈ (Finset.univ.filter fun f => F.incident v f),
+    F.message c (q + p) (.inr f) (.inl v) t
+
+noncomputable def PanelSystem.localMin {q p : ℕ} (F : PanelSystem q p)
+    (c : Fin q → State → Cost) (v : Fin q) : Cost :=
+  sInf (Set.range (F.localCost c v))
+
+def PanelSystem.IsComponentRootMap {q p : ℕ} (F : PanelSystem q p)
+    (rootOf : Fin q → Fin q) : Prop :=
+  (∀ u, F.graph.Reachable (.inl u) (.inl (rootOf u))) ∧
+    ∀ u v, rootOf u = rootOf v ↔ F.graph.Reachable (.inl u) (.inl v)
+
+def roots {q : ℕ} (rootOf : Fin q → Fin q) : Finset (Fin q) :=
+  Finset.univ.image rootOf
+
+def PanelSystem.Agrees {q p : ℕ} (F : PanelSystem q p)
+    (reference : Finset (Fin q)) (privatePlace : Fin p → Fin 5) : Prop :=
+  (∀ f j, F.slot f j ∈ reference ↔ j ≠ privatePlace f) ∧
+    (∀ v ∉ reference, ∃! f, F.slot f (privatePlace f) = v)
+
+def AnchoredAssignment {q : ℕ} (reference : Finset (Fin q))
+    (partial : Fin q → State) (x : Fin q → State) : Prop :=
+  ∀ v ∈ reference, x v = partial v
+
+def compatibleRows5 : Finset Row :=
+  {![0, 0, 0, 0, 0],
+   ![0, 0, 0, 1, 1],
+   ![0, 0, 0, 2, 2],
+   ![0, 1, 1, 2, 2],
+   ![0, 2, 2, 2, 2],
+   ![1, 0, 2, 1, 1],
+   ![1, 1, 0, 0, 0],
+   ![1, 1, 1, 0, 2],
+   ![1, 1, 2, 0, 1],
+   ![1, 2, 2, 2, 1],
+   ![2, 0, 1, 1, 1],
+   ![2, 1, 1, 1, 2],
+   ![2, 2, 0, 0, 0],
+   ![2, 2, 1, 1, 0],
+   ![2, 2, 2, 2, 0]}
+
+end QuartetForest

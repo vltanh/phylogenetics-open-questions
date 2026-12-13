@@ -1,0 +1,286 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\title{Quadratic BioNJ with the neighbor-joining safety radius}
+\author{The-Anh Vu-Le \and OpenAI Codex (AI assistance)}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We combine the visible-pair search of Fast Neighbor Joining with the
+variance-weighted distance reduction of BioNJ.
+The resulting method uses \(O(n^2)\) time and space for a dense matrix
+and recovers every positive binary tree when each distance is within
+half its shortest internal edge. Under this condition, its merge
+sequence agrees with full-search BioNJ under the same tie order.
+Outside the safety radius, a six-taxon metric gives different choices
+and different topologies.
+\end{abstract}
+
+\section{The two pieces of the algorithm}
+
+Elias and Lagergren~\cite{FNJ}, Introduction, p.~1994, ask how far
+the running time of BioNJ and Weighbor can be improved by the ideas
+behind Fast Neighbor Joining (FNJ). We give a quadratic method for
+BioNJ. The input is an \(n\times n\) symmetric zero-diagonal
+dissimilarity matrix. All statements on running time count arithmetic
+operations and comparisons. The input variance matrix is initialized
+to the dissimilarity matrix, as in Gascuel~\cite{Bio}, Fig.~1.
+Use the same \(Q\)-criterion with \(m\) active taxa,
+\[
+ r_i=\sum_{k}d_{ik},\qquad q(i,j)=(m-2)d_{ij}-r_i-r_j .
+\]
+BioNJ computes the branch estimates at a selected pair \(i,j\) by
+\[
+ a_i=\tfrac12\left(d_{ij}+\frac{r_i-r_j}{m-2}\right),
+ \qquad a_j=d_{ij}-a_i.
+\]
+The variance model gives the clipped weight
+\[
+ \lambda=\left[\tfrac12+
+   \frac{\sum_{k\ne i,j}(V_{jk}-V_{ik})}{2(m-2)V_{ij}}\right]_{[0,1]}.
+\]
+Use \(1/2\) if the denominator vanishes, as in the original C
+implementation. Gascuel's Eq.~(4) and Eq.~(10) update the rows for the
+new cluster \(u\) by
+\[
+ \begin{split}
+ d_{uk}&=\lambda(d_{ik}-a_i)+(1-\lambda)(d_{jk}-a_j),\\
+ V_{uk}&=\lambda V_{ik}+(1-\lambda)V_{jk}-\lambda(1-\lambda)V_{ij}.
+ \end{split}
+\]
+All other entries between surviving old taxa stay fixed. Generalizing
+the correctness argument to arbitrary \(\lambda\in[0,1]\) will allow
+the variance matrix to depend on the entire input and merge history.
+
+For each initial taxon, store its minimizing partner in the \(Q\)
+row and add that pair to the candidate set. At each stage, minimize
+\(q\) over this set, recalculate the score using the current row sums,
+and apply the BioNJ merge above. Delete any stored pair touching a
+merged taxon and add the best partner of the new cluster using the
+current \(Q\) row. These are the FNJ visibility updates of
+Elias and Lagergren~\cite{FNJconf}. All comparisons use a fixed
+order of cluster identifiers for ties. Stop at three active taxa and
+produce the three incident edges by the three-point formulas.
+
+\section{Safety radius}
+
+Write \(D_T\) for the metric of the underlying unrooted binary
+tree \(T\). For a quartet or larger tree \(T\), let \(\mu\) be the
+length of its shortest internal edge. Consider the representation
+for distinct active taxa
+\[
+ d_{ij}=D_T(i,j)+s_i+s_j+e_{ij},\qquad |e_{ij}|\leq\varepsilon<\mu/2 .
+ \tag{1}
+\]
+The \(s_i\) are arbitrary real numbers. In applying the theorem to
+an initial matrix near \(D_T\), take \(s_i=0\).
+
+\begin{lemma}[Terminal shifts]
+Adding \(s_i+s_j\) to off-diagonal entries changes every \(Q\)-score
+by the same amount. If \(i,j\) form a true cherry, contraction with
+a common weight \(0\leq\lambda\leq1\) preserves (1), with the same
+error bound, on the tree whose new leaf is the former cherry node.
+\end{lemma}
+\begin{proof}
+With \(S=\sum_i s_i\), row \(i\) increases by
+\((m-2)s_i+S\), so each score changes by \(-2S\).
+Let \(b_i,b_j\) be the true cherry limbs. For old surviving \(k\),
+the true original distances to \(i,j\) are respectively
+\(b_i+D_{T'}(u,k)\) and \(b_j+D_{T'}(u,k)\). The new shift is
+\[
+ s_u=\lambda(b_i+s_i-a_i)+(1-\lambda)(b_j+s_j-a_j),
+\]
+and the new error is \(\lambda e_{ik}+(1-\lambda)e_{jk}\).
+Its magnitude is bounded by \(\varepsilon\).
+Old surviving entries retain their shifts and errors.
+Every internal edge of \(T'\) was an internal edge of \(T\).
+\end{proof}
+
+\begin{lemma}[Visibility of each true cherry]
+Under (1), \(j\) is the unique best partner of \(i\) in its \(Q\)
+row whenever \(i,j\) form a true cherry and \(m\geq4\).
+\end{lemma}
+\begin{proof}
+Terminal shifts cancel in score differences. For every other \(k\),
+expansion gives
+\[
+ q(i,k)-q(i,j)
+ = \sum_{\ell\notin\{i,j,k\}}
+ (d_{ik}-d_{ij}-d_{k\ell}+d_{j\ell}).
+\]
+For the exact tree distances, each summand is
+\(D_T(u,k)+D_T(u,\ell)-D_T(k,\ell)\), where \(u\) is the cherry node.
+The two paths from \(u\) to \(k,\ell\) share the internal edge
+leaving the cherry, so each summand is at least \(2\mu\).
+Its possible change under the errors is bounded by
+\(4\varepsilon<2\mu\).
+\end{proof}
+
+\begin{theorem}
+Suppose all internal edge lengths are positive and
+\(\max_{i\neq j}|d_{ij}-D_T(i,j)|<\mu/2\).
+Then the visible-pair BioNJ algorithm returns the topology of \(T\)
+and makes the same joins as the full-search algorithm under the same
+tie order. It uses \(O(n^2)\) arithmetic operations and comparisons
+and \(O(n^2)\) space. The radius constant \(1/2\) cannot be increased
+for all binary trees.
+\end{theorem}
+\begin{proof}
+After removing the shifts in (1), apply the ordinary near-additive
+\(Q\)-selection lemma in Elias and Lagergren~\cite{FNJconf},
+Lemma~3. Its usual bound uses the shortest edge including pendant
+edges. To apply it with the shortest internal edge, first increase
+all pendant lengths by a common constant so they have length at
+least \(\mu\). Add the corresponding terminal shifts to the
+dissimilarities. This step leaves all score comparisons unchanged.
+Thus every global minimizer is a true cherry on the reduced tree.
+
+Initially all true cherries are stored by visibility. A cherry
+surviving a merge keeps its stored pair. A newly formed cherry must
+contain the new leaf \(u\), so the new row's best partner stores it.
+By induction the candidate set contains all true cherries. Hence it
+contains every global minimum, with the same minimum under a fixed
+tie order. The contraction lemma preserves the hypothesis until
+the final three taxa.
+
+Store both distance and variance row sums. In either matrix the
+new sum for an old row is its former sum minus the two removed
+entries plus the new entry. The new row total is computed while
+generating its entries. The difference of variance row sums already
+equals the numerator in the formula for \(\lambda\) because \(V\)
+is symmetric. Rechecking and removing candidate pairs and finding the
+new best partner cost \(O(m)\), since only \(O(m)\) stored pairs are
+needed. The initialization uses \(O(n^2)\) and the subsequent work
+sums to \(O(n^2)\).
+
+For the upper bound on the radius, take four leaves, constant
+positive pendant lengths, and internal length \(\mu\). Two different
+quartet topologies have distances differing by \(\mu\) on the
+pairs whose status changes between cherry and cross-cherry.
+Their entrywise average is within \(\mu/2\) of both tree metrics.
+The same input cannot specify both topologies, so any larger strict
+radius constant fails.
+\end{proof}
+
+The variance recurrence also stays well-defined inside this
+radius when the initial distances between distinct taxa are
+strictly positive. To see this, represent \(V\) as in (1) with
+its own shifts \(t_i\) and errors \(\eta_{ij}\) and let
+\(w_i=b_i+t_i\) be its effective pendant length. Initially \(t_i=0\)
+and \(w_i\geq0\). The effective shift after a true cherry contraction
+is
+\[
+ t_u=\lambda^2 w_i+(1-\lambda)^2 w_j-\lambda(1-\lambda)\eta_{ij},
+ \qquad
+ \eta_{uk}=\lambda\eta_{ik}+(1-\lambda)\eta_{jk}.
+\]
+The new true pendant is the internal edge formerly leaving the
+cherry. It has length at least \(\mu\). Therefore \(w_u\geq
+\mu-\varepsilon/4>0\), and the error bound persists. A variance
+entry involving a created leaf is at least
+\(\mu-5\varepsilon/4>0\). Pairs of original surviving leaves
+retain their strictly positive initial entries. This verifies
+positivity of all variance denominators used by BioNJ on these
+inputs.
+
+\section{What fails away from the radius}
+
+Consider the six-leaf metric below with row and column labels \(0\)
+through \(5\).
+\[
+ \begin{pmatrix}
+0&23&32&26&24&24\\
+23&0&27&26&23&32\\
+32&27&0&34&22&30\\
+26&26&34&0&21&38\\
+24&23&22&21&0&36\\
+24&32&30&38&36&0
+\end{pmatrix}.
+\]
+Both selectors first choose \((0,5)\) at \(-193\), with variance weight
+\(127/192\). Label their new cluster \(6\). For the next merge, full
+search chooses \((2,4)\) at \(-46421/384\), which is absent from the
+restricted set. The latter instead chooses \((3,4)\) at
+\(-46321/384\). The returned topologies differ. This example shows
+that the quadratic algorithm's guarantees are topological recovery
+and matched joins inside the radius, with unrestricted equivalence
+requiring more information than the retained candidate list.
+
+The source also names Weighbor~\cite{Weighbor}. Its search compares
+a variance-weighted fit to additivity and a positivity criterion
+instead of the \(Q\)-score, and its published search already uses a
+row candidate followed by extra quartet computations. Its
+distance-dependent weights prevent a direct application of the
+\(Q\)-visibility argument. A quadratic bound for that full scoring
+rule remains unresolved here. The following elementary extension
+quantifies the separate effect of varying the reduction weight between
+surviving taxa.
+
+\begin{proposition}
+Suppose the same NJ branch estimates are used in a true-cherry
+reduction, with the convex weight \(\lambda_k\) allowed to depend on
+the remaining taxon \(k\). If
+\(\Delta=\max_k\lambda_k-\min_k\lambda_k\), the reduced matrix is
+within \((1+\Delta)\varepsilon\) of a terminally shifted version of
+the true reduced tree.
+\end{proposition}
+\begin{proof}
+Let \(A=b_i+s_i-a_i\), \(B=b_j+s_j-a_j\), and \(\bar\lambda\) the
+midpoint of the range of the \(\lambda_k\). Use
+\(s_u=\bar\lambda A+(1-\bar\lambda)B\).
+Then the new error in position \(u,k\) is
+\[
+ \lambda_k e_{ik}+(1-\lambda_k)e_{jk}+(\lambda_k-\bar\lambda)(A-B).
+\]
+The branch-estimate difference is
+\((r_i-r_j)/(m-2)\). In a true cherry this equals
+\(b_i-b_j+s_i-s_j+(m-2)^{-1}\sum_{k\ne i,j}(e_{ik}-e_{jk})\),
+so \(|A-B|\leq2\varepsilon\). The displayed error is bounded by
+\(\varepsilon+\Delta\varepsilon\).
+\end{proof}
+
+\section{Checks and authorship}
+
+The exact Python checks cover 2,136 instances on every labelled
+binary tree with four through seven leaves. They include short
+pendant limbs, independently perturbed entries near the internal
+radius, and clipped weights. The check compares every merge with
+an all-pairs implementation under the same tie order.
+Among the checked joins, 1,223 used an endpoint of the weight interval.
+On the 256-taxon workload, the restricted search evaluates \(Q\)
+107,882 times, compared with 2,796,156 for the full scan.
+The original BioNJ C code distributed in APE 5.4-1 independently
+reproduced the ordinary all-pairs topology and distances on 40
+inputs, including the disagreement example.
+The pinned Lean draft states the algebraic invariants and the
+candidate-set comparison, with the full algorithm and its complexity
+in the paper and Python.
+
+Isaac Elias and Jens Lagergren posed the question and developed the
+visibility method. Olivier Gascuel developed BioNJ. The-Anh Vu-Le
+directed this study, and OpenAI Codex developed the proof and drafted
+the implementation, manuscript, and Lean statements with AI assistance.
+
+\begin{thebibliography}{9}
+\bibitem{FNJ} I. Elias and J. Lagergren. Fast neighbor joining.
+\emph{Theor. Comput. Sci.} 410, 1993--2000, 2009.
+\href{https://doi.org/10.1016/j.tcs.2008.12.040}{doi:10.1016/j.tcs.2008.12.040}.
+\bibitem{FNJconf} I. Elias and J. Lagergren. Fast Neighbor Joining.
+\emph{ICALP}, LNCS 3580, 1263--1274, 2005.
+\href{https://www.csc.kth.se/~isaac/publications/FNJ_final_icalp.pdf}{Author's manuscript}.
+\bibitem{Bio} O. Gascuel. BIONJ: An Improved Version of the NJ
+Algorithm Based on a Simple Model of Sequence Data.
+\emph{Mol. Biol. Evol.} 14, 685--695, 1997.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a025808}{doi:10.1093/oxfordjournals.molbev.a025808}.
+\bibitem{Weighbor} W. J. Bruno, N. D. Socci, and A. L. Halpern.
+Weighted Neighbor Joining: A Likelihood-Based Approach to
+Distance-Based Phylogeny Reconstruction.
+\emph{Mol. Biol. Evol.} 17, 189--197, 2000.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a026231}{doi:10.1093/oxfordjournals.molbev.a026231}.
+\end{thebibliography}
+\end{document}

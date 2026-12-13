@@ -1,0 +1,209 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\nni}{d_{\mathrm{NNI}}}
+
+\title{Recognizing and certifying the split-count lower bound for unrooted NNI distance}
+\author{OpenAI Codex\\Draft for the Formal Phylogenetics catalogue}
+\date{}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+An NNI changes one split of an unrooted binary tree. If two trees differ in \(k\) splits
+on each side, this gives the lower bound \(k\) on their NNI distance.
+We characterize equality by a unique perfect matching in a bipartite split incompatibility
+graph. Peeling degree-one target vertices recognizes this case and constructs a shortest
+sequence. For general pairs, a matching without an alternating cycle gives a stronger
+lower bound through its maximum possible cardinality. The results address a restricted
+case of the constant-factor approximation question of Li, Tromp and Zhang.
+\end{abstract}
+
+\section{Problem and definitions}
+
+Let \(X\) be a set of \(n\ge 3\) distinct taxa. All trees are unrooted, have leaf
+set \(X\), and have degree three at each internal vertex. An internal edge induces a
+split of \(X\) with at least two taxa in each part. Write \(\Sigma(T)\) for the set
+of the \(n-3\) internal splits of \(T\). Two splits are incompatible when all four
+intersections of their two parts are nonempty. Equivalently, represent a split by
+the side omitting a fixed leaf \(x_0\). The representatives are compatible exactly
+when they are disjoint or one contains the other. The split families of binary trees
+are the pairwise compatible families of \(n-3\) distinct internal splits
+\cite[Ch.~3]{semple}. We use either the trees or these equivalent representations.
+
+An NNI interchanges two of the four subtrees around an internal edge. The central
+split is removed and an incompatible split is inserted. The remaining splits are
+preserved. Define \(\nni(T,R)\) to be the minimum length of an NNI path from \(T\)
+to \(R\). Put
+\[
+ A=\Sigma(T)\setminus\Sigma(R),\qquad B=\Sigma(R)\setminus\Sigma(T),\qquad
+ k=|A|=|B|.
+\]
+Let \(G\) be the bipartite graph on \(A,B\) with edge \(ab\) when \(a\) and \(b\)
+are incompatible. A matching \(M\) of \(G\) is \emph{uniquely restricted} if its
+edges form the unique perfect matching of the subgraph induced by its endpoints
+\cite[Theorem~2.1]{golumbic}. Equivalently, its pairs can be ordered
+\((a_1,b_1),\ldots,(a_m,b_m)\) with \(a_j\) compatible with \(b_i\) whenever
+\(i<j\). Indeed, draw a directed arc \(j\to i\) for each incompatibility \(a_jb_i\)
+with \(i\ne j\). A directed cycle is an alternating cycle of \(G\). Switching along
+such a cycle gives a second perfect matching on the endpoints. Conversely, a second
+perfect matching produces an alternating cycle. If there is no directed cycle,
+a topological ordering supplies the claimed pair ordering.
+
+Li, Tromp and Zhang give a \(\log_2 n+O(1)\) path approximation and ask whether a
+constant factor is attainable \cite[Lemma~4 and Conclusion]{li}. DasGupta et al.
+prove the exact threshold problem NP-complete \cite[Theorem~1]{dasgupta}.
+This leaves approximability open. Collienne and Matsen give weakly RF-monotone
+paths and show that some pairs lack strictly RF-decreasing paths
+\cite[Theorems~1--2]{collienne}. We give a test for individual pairs and a
+distance lower bound. Our results use ordinary unweighted moves.
+
+\section{A lower bound from the endpoint splits}
+
+\begin{theorem}
+\label{thm:lower}
+Let \(\nu_{\rm ur}(G)\) be the maximum size of a uniquely restricted matching
+of \(G\). Then
+\[
+                \nni(T,R)\ \ge\ 2k-\nu_{\rm ur}(G).
+\]
+More precisely, a path of length \(L\) gives a uniquely restricted matching
+with at least \(2k-L\) edges.
+\end{theorem}
+
+\begin{proof}
+On a path of length \(L\), mark the first deletion time \(D(a)\) for each
+\(a\in A\) and the last insertion time \(I(b)\) for each \(b\in B\). The \(k\)
+deletion times are distinct, as are the \(k\) insertion times. Their intersection
+therefore contains at least \(2k-L\) moves. Pair the deletion and insertion at
+each common time. They occur in a single NNI and hence are incompatible. The
+pairs form a matching.
+
+Whenever \(a\) and \(b\) are incompatible, \(D(a)\le I(b)\), since \(a\) is
+present before its first deletion and \(b\) is present at and after its last
+insertion. Order the matched pairs by their common move times. A later source
+split and an earlier target split are compatible by this inequality. The pair
+ordering makes the matching uniquely restricted.
+\end{proof}
+
+The bound includes \(k\) because \(\nu_{\rm ur}(G)\le k\). An ordinary maximum
+matching number upper bounds \(\nu_{\rm ur}(G)\) and can be used in the same
+formula for a polynomial-time lower bound. Computing the maximum uniquely
+restricted matching is NP-hard in general bipartite graphs \cite{golumbic}.
+That hardness result does not address which bipartite graphs arise from split
+systems.
+
+\section{An exact algorithm when the split-count bound is attained}
+
+\begin{lemma}
+\label{lem:flip}
+If a missing internal split \(b\) is incompatible with exactly one split \(a\)
+of the current binary tree, a single NNI replaces \(a\) with \(b\).
+\end{lemma}
+
+\begin{proof}
+Deleting \(a\) and adding \(b\) yields a compatible family of cardinality \(n-3\);
+it is the split set of a binary tree. Contracting the edge \(a\) in the current
+tree and the edge \(b\) in the new tree gives the same tree by split uniqueness.
+Its one degree-four vertex has three binary resolutions. The two trees are
+distinct resolutions and adjacent by NNI.
+\end{proof}
+
+\begin{theorem}
+\label{thm:equality}
+The following are equivalent.
+\begin{enumerate}
+\item \(\nni(T,R)=k\).
+\item \(G\) has a unique perfect matching.
+\item Repeatedly selecting a degree-one vertex of \(B\) in the remaining graph
+and removing it with its neighbor deletes all vertices.
+\end{enumerate}
+Every successful peeling order lifts to a shortest NNI path. With input split
+lists and membership represented by length-\(n\) bit vectors, graph construction
+takes \(O(k^2 n)\) elementary bit operations after finding the endpoint differences.
+A queue of degree-one target vertices implements the peeling in \(O(k+|E(G)|)\)
+graph operations.
+\end{theorem}
+
+\begin{proof}
+A path of length \(k\) gives a uniquely restricted matching of size \(k\) by
+Theorem~\ref{thm:lower}, which is a unique perfect matching. If the graph has
+a unique perfect matching, the pair ordering above starts with a target vertex
+whose sole neighbor is its partner. Any degree-one target vertex forces its
+partner in every perfect matching. Deleting any such pair gives a bijection
+between perfect matchings before and after the deletion. Induction proves
+that a unique perfect matching is equivalent to complete peeling, including
+the empty graph.
+
+The common splits and those already inserted from \(B\) are compatible with every
+remaining target split. At each peeling step the selected target is thus
+incompatible with only its neighbor \(a\) in the current tree. Apply
+Lemma~\ref{lem:flip}. Every successful sequence inserts the \(k\) target splits,
+preserves the common splits and finishes at \(R\). Its length is optimal
+because an NNI inserts at most one of the \(k\) missing target splits. The
+running time follows by testing each candidate pair for incompatibility and
+updating adjacency lists as vertices are deleted.
+\end{proof}
+
+A failed peeling run certifies that at least one extra move is necessary.
+For example, suppose \(X=\{0,1,2,3,4\}\). Take the two trees represented by
+their disjoint cherries \(\{1,2\},\{3,4\}\) and \(\{1,3\},\{2,4\}\), with
+the fifth leaf \(0\) attached between the cherries. Then \(G=K_{2,2}\),
+\(\nu_{\rm ur}=1\), and Theorem~\ref{thm:lower} gives \(3\), improving \(k=2\).
+The three moves through the intermediate cherry pairs
+\((\{0,3\},\{1,2\})\) and \((\{0,3\},\{2,4\})\) attain this bound.
+
+\section{Scope of the approximation question}
+
+Cutting shared edges yields a constructive upper bound by solving separated
+regions, as in Li et al.\ \cite[Lemma~4]{li}. When all regions have bounded
+size, the sum of their diameters is at most a fixed multiple of \(k\), giving
+a constant factor for that restriction. The unrestricted distance can be
+strictly smaller than the cost of preserving every shared split
+\cite[Lemma~3]{li}. A general constant-factor path algorithm and the use of
+these endpoint incompatibility constraints in such an algorithm remain open
+here. Our graph certificate is exact only in the stated equality case, and
+its lower bound is always at most \(2k\).
+
+\paragraph{Computational checks.}
+The accompanying Python check enumerates labelled trees by leaf insertion,
+constructs neighbors by explicit subtree swaps, and compares breadth-first
+distances with the matching lower bound and peeling. The manuscript supplies
+the proofs. The draft Lean package records the finite split definitions and
+the three main statements with unfinished proofs. Lean compilation is deferred.
+
+\paragraph{Credit.}
+Li, Tromp and Zhang posed the approximation question. Prior algorithms and
+the matching terminology are credited below. OpenAI Codex derived the new
+results and prepared this draft, the checks and the Lean statement package.
+
+\begin{thebibliography}{9}
+\bibitem{li}
+Ming Li, John Tromp, and Louxin Zhang.
+On the nearest neighbour interchange distance between evolutionary trees.
+\emph{J. Theoret. Biol.} 182 (1996), 463--467.
+\href{https://doi.org/10.1006/jtbi.1996.0188}{DOI: 10.1006/jtbi.1996.0188}.
+\bibitem{dasgupta}
+Bhaskar DasGupta, Xin He, Tao Jiang, Ming Li, John Tromp, and Louxin Zhang.
+On computing the nearest neighbor interchange distance.
+\emph{DIMACS Series} 55 (2000), 125--143.
+\href{https://ir.cwi.nl/pub/1119}{Author copy}.
+\bibitem{collienne}
+Lena Collienne and Frederick A. Matsen IV.
+Tree rearrangement graphs admit paths of decreasing Robinson--Foulds distance.
+\emph{Bull. Math. Biol.} (2026).
+\href{https://doi.org/10.1007/s11538-026-01748-7}{DOI: 10.1007/s11538-026-01748-7}.
+\bibitem{golumbic}
+Martin C. Golumbic, Tirza Hirst, and Moshe Lewenstein.
+Uniquely restricted matchings.
+\emph{Algorithmica} 31 (2001), 139--154.
+\href{https://doi.org/10.1007/s00453-001-0004-z}{DOI: 10.1007/s00453-001-0004-z}.
+\bibitem{semple}
+Charles Semple and Mike Steel.
+\emph{Phylogenetics}. Oxford University Press, 2003.
+\end{thebibliography}
+\end{document}

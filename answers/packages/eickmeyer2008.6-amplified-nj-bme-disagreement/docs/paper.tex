@@ -1,0 +1,119 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\RF}{RF}
+\title{Large topological disagreements between neighbor joining and balanced minimum evolution}
+\author{Formal Phylogenetics}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give an explicit construction of dissimilarity maps on which neighbor joining and balanced minimum evolution disagree on a linear number of splits. Starting from an arbitrary stable pair of outputs, one may replace any selected taxa by independent seven-leaf blocks. Neighbor joining assembles each block in a prescribed order, and balanced minimum evolution picks a different rooted topology with no common proper nontrivial clusters. Each replacement adds six leaves and ten to the full Robinson--Foulds distance. For every $n\ge34$ this gives open sets of strict metrics with $\RF\ge(5/3)(n-33)$. The normalized lower bound tends to $5/6$. The construction establishes support for large disagreements under spherical sampling. The frequencies of those disagreements remain a separate question.
+\end{abstract}
+
+\section{Comparison and conventions}
+Eickmeyer, Huggins, Pachter, and Yoshida~\cite[Figure 4 and Question 6.4]{ehpy} ask what tree topologies neighbor joining (NJ) is likely to select when it misses the balanced minimum evolution (BME) optimum. Figure 4 groups five-taxon disagreement pairs under relabeling and reports conditional relative volumes of the three types on the positive-orthant sphere. The reported most frequent type accounts for about two thirds of the disagreements. The displayed types on the right and at the bottom of the published figure share neither cherry with the reference, so both have maximum full RF distance four on five leaves. The type at the upper left preserves one cherry and has full RF distance two. The arXiv version labels these three estimates $67.006\%$, $32.989\%$, and $0.005\%$, respectively. This paper asks how far the possible outputs can be apart as the taxon count grows. An open neighborhood in dissimilarity space establishes a positive measure set of such pairs without estimating their frequencies. The separate agreement comparison in~\cite{previous} uses a cherry expansion that preserves an existing strict disagreement. Our replacement adds a prescribed new disagreement at each chosen leaf.
+
+Let $D$ be symmetric with zero diagonal. NJ on $N$ active objects minimizes $Q_{ij}=(N-2)D_{ij}-R_i-R_j$, where $R_i=\sum_tD_{it}$, joins the selected pair, and assigns new distances $D_{(ij),t}=(D_{it}+D_{jt}-D_{ij})/2$. At three objects it joins them at a vertex. An output is stable if every permissible minimizer history results in the same labeled binary topology. We will require and construct stability on a neighborhood. This accommodates the unavoidable ties between opposite pairs at the four-object stage.
+
+For an unrooted binary tree $T$ put
+\[
+ L(T,D)=\sum_{i<j} 2^{-b_T(i,j)}D_{ij},
+\]
+where $b_T(i,j)$ counts internal vertices on the path between the leaves. This is the half-perimeter convention for BME, the expectation of half the sum of distances around a uniformly chosen compatible cyclic leaf order~\cite[eq.~(1)]{ehpy}; see also Semple and Steel~\cite{ss}. The weight row sums are one. The full RF distance is the size of the symmetric difference of the internal split sets. For binary trees on $n$ leaves we divide it by $2(n-3)$ to obtain the normalized distance.
+
+Adding $s_i+s_j$ to each off-diagonal entry preserves both procedures' optima. For BME, every tour contributes $\sum_i s_i$ to the half-perimeter. For NJ, the addition subtracts $2\sum_i s_i$ from every $Q_{ij}$. After a merge the shifts of the other active objects are preserved and the new object's shift is zero under the usual reduction. We may therefore reapply pendant shifts after any reduction.
+
+\section{A seven-leaf block}
+Use leaves $0,\ldots,6$ with the following within-block distances in lexicographic pair order:
+\begin{equation}\label{eq:block}
+ (61,85,16,95,23,37,\quad29,23,43,53,53,\quad19,75,95,89,\quad72,20,100,\quad32,51,\quad34).
+\end{equation}
+There is one additional anchor leaf at distance zero from each of these seven leaves. Removing the anchor from an unrooted binary tree on eight leaves gives a rooted binary tree on the seven leaves: its root is the neighbor of the anchor. A proper cluster below always means a proper nonsingleton subset separated from the root in this rooted representation. Where useful, subsets are encoded by their bit masks.
+
+\begin{lemma}\label{lem:block}
+On the eight-leaf matrix including the anchor, the unique BME tree has rooted form
+\[
+ B = ((((0,6),5),4),(1,(2,3)))
+\]
+and proper cluster masks $\{12,14,65,97,113\}$. The minimum-distance agglomeration on the seven-leaf block with equal-weight averaging of the merged objects' distances has rooted form
+\[
+ J = ((1,2),(((0,3),5),(4,6)))
+\]
+and proper cluster masks $\{6,9,41,80,121\}$. At every block state along this order and any total active count $N\ge28$, the same next merge uniquely minimizes $(N-2)D_{ij}-R_i-R_j$ among pairs of that block when the outside distance contributions to $R_i$ are constant across it.
+\end{lemma}
+\begin{proof}
+The BME comparison enumerates the $11!!=10395$ rooted binary trees on seven leaves by splitting the leaf set into two parts with the smallest label in the first part and recursing on each part. Attach the anchor at the root. The first and second BME scores, multiplied by 64, are $7108$ and $7110$. The minimum is unique. In computing each score the anchor terms are zero. For a leaf pair with most recent common ancestor $v$ and depths $a,b$ measured from $v$, its number of internal path vertices is $a+b-1$, which gives the dyadic weight used in the finite certificate.
+
+For the agglomeration, write $p$ for the unique minimum-distance pair at the current block state. For another pair $q$ let $\Delta d=d_q-d_p>0$ and let $\Delta R$ be the sum of its two within-block row sums minus the analogous sum for $p$. The $Q$ comparison is strict if $N>2+\Delta R/\Delta d$. The following table gives the largest right-hand side over competing pairs, with each formed object assigned the next unused new label starting at 7. The final merge has only one candidate.
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+Chosen pair & New object & Cluster mask & Maximum threshold \\
+\midrule
+$0,3$ & 7 & 9 & 27 \\
+$5,7$ & 8 & 41 & $48/5$ \\
+$1,2$ & 9 & 6 & $319/89$ \\
+$4,6$ & 10 & 80 & 9 \\
+$8,10$ & 11 & 121 & 3 \\
+\bottomrule
+\end{tabular}
+\end{center}
+The update is $D_{(ij),t}=(D_{it}+D_{jt})/2$ for this table. The attached exact checker reproduces the enumeration and each threshold.
+\end{proof}
+
+\section{Independent replacements}
+\begin{lemma}[Split penalty]\label{lem:cut}
+For the dissimilarity $\delta_A$ equal to one across $A\mid A^c$ and zero otherwise, $L(T,\delta_A)=1$ if $T$ displays the split and $L(T,\delta_A)\ge3/2$ if it does not. Both sides of the bipartition are nonempty.
+\end{lemma}
+\begin{proof}
+Every compatible cyclic leaf order crosses the split at least twice, and exactly twice if it is displayed. If the split is absent, there exist $a,a'\in A$ and $b,b'\in A^c$ whose quartet does not have split $aa'\mid bb'$. Indeed, if the minimal subtrees spanning $A$ and $A^c$ are disjoint, any edge on the connecting path separates them. Otherwise the two subtrees must share an edge, since intersecting paths at a trivalent vertex use a common incident edge. Choose a pair from each side whose path contains the shared edge. These paths cannot be the disjoint pair paths of $aa'\mid bb'$. Uniform independent cyclic orientations at the internal vertices give the uniform compatible cyclic order, and its restriction to these four leaves is uniform on the compatible quartet orders. The two surviving trivalent rotations remain independent and uniform after deleting the other leaves and suppressing degree-two vertices. Exactly half the quartet orders for a wrong split alternate the two sides. In those full orders there are at least four crossings. Taking half the expected crossing count gives the bound. This is a quantitative form of the clade penalty used in constructing clade faces~\cite[Lemma 2]{hhy}.
+\end{proof}
+
+\begin{theorem}[Block replacement]\label{thm:lift}
+Let $D$ be a nonnegative dissimilarity on $r\ge28$ labels with a unique BME optimum and a stable NJ output on a neighborhood of $D$. Select $e$ labels for replacement. There is an explicit nonnegative dissimilarity on $n=r+6e$ labels that attaches $B$ at each selected position in the BME tree and attaches $J$ at each selected position in the NJ tree. Both conclusions hold throughout a neighborhood, including some strict metrics. The full RF distance of the output pair is its distance on $D$ plus $10e$.
+\end{theorem}
+\begin{proof}
+Partition the new labels into $r$ blocks, the selected ones of size seven and the others singletons. Write $A$ for both a block and its label in $D$. Let $D^0$ use~\eqref{eq:block} within each expanded block and $D_{AB}$ between blocks. Put $M=\max(100,\max_{A,B}D_{AB})$ and $K=(n+4)M$. The lifted dissimilarity is
+\begin{equation}\label{eq:lift}
+ \widetilde D=D^0+K\sum_A\delta_A .
+\end{equation}
+Thus it has within-block distances unchanged and between-block distances $D_{AB}+2K$, also for singleton blocks.
+
+For BME, all block splits can be displayed simultaneously and the sum of their penalties then equals $r$. Any competitor missing a block split incurs at least $r+1/2$ by Lemma~\ref{lem:cut}. The residual $L(T,D^0)$ lies between zero and $nM/2$. Since $K>nM$, all BME optima display the blocks. In a tree displaying them the half-perimeter calculation decomposes exactly into one BME score on the quotient tree with labels $A$ and one BME score per expanded block with the zero-distance anchor. Indeed each block is an interval in a compatible tour. Transitions between the intervals make the quotient tour and carry exactly $D_{AB}$. The consecutive pairs within an interval carry the block costs and give precisely the non-anchor part of its local tour. Uniform orientation bits at the trivalent vertices induce uniform local and quotient tours. Consequently the expected half-perimeters add. The rooted minimizer is $B$ by Lemma~\ref{lem:block}, and the quotient minimizer is the unique original BME tree by hypothesis.
+
+For NJ, suppose all earlier merges occurred within blocks. After any such merge $ij$ we add the shift $D_{ij}/2$ to the resulting object, using the current gauged distance in this formula. This cancels the subtraction in the reduction and means the gauged update is equal-weight averaging. Hence cross-block distances retain their common values and within-block distances evolve independently by the averaging rule. In particular the residual distances are still in $[0,M]$.
+
+When there are $N$ active objects, let $s_A$ be the active size of block $A$. The baseline $2K$ on cross-block pairs contributes $-4K(N-s_A)$ to $Q$ for a within-block pair in $A$, and $-2K(N+2-s_C-s_E)$ for a cross-block pair in distinct blocks $C,E$. Their difference, cross minus within, is at least $2K(N-14)\ge KN$, since $s_A\le7$ and $N\ge r\ge28$ until all blocks have collapsed. For any pair the residual contribution to $Q$ is between $-2(N-1)M$ and $(N-2)M$, so it cannot reverse the comparison. Thus NJ performs a within-block merge whenever one is available. Within that block the outside contribution to row sums is constant. Lemma~\ref{lem:block} forces its next prescribed merge, regardless of how merges across different blocks are interleaved. Once each block is one object, the gauged dissimilarity is $D_{AB}+2K$, a pendant shift of $D$. The NJ topology is the original quotient NJ tree with the prescribed rooted attachments.
+
+The same topologies persist on a neighborhood. For BME all competing losses have a strict positive gap on the finite set of topologies. For NJ there are finitely many possible interleavings of the within-block orders. At every state reached by such an interleaving, the inequalities forbidding cross-block or wrongly ordered merges are strict, and the compressed matrix of each completed interleaving lies in the stable neighborhood of the quotient input after undoing its common shift. Each reduction and gauge is continuous. Taking a finite intersection preserves the conclusions, independently of ties between different blocks. A common off-diagonal shift greater than $\max_{i,j}\widetilde D_{ij}$ makes all triangle inequalities strict while preserving the outputs and their stability.
+
+Finally each nontrivial split comes from a quotient split, the attachment split of a nontrivial block, or a proper cluster inside one such block. These classes are disjoint and different blocks encode distinct cluster splits. All attachment splits agree, and the local cluster sets in Lemma~\ref{lem:block} are disjoint and contain five splits each. This proves the claimed RF increment.
+\end{proof}
+
+\begin{corollary}\label{cor:large}
+For every $n\ge34$ there is an open set of strict metrics on which the NJ and BME outputs are stable and have full RF distance at least $\frac53(n-33)$. The resulting lower bound on normalized RF tends to $5/6$ as $n$ tends to infinity.
+\end{corollary}
+\begin{proof}
+Choose $r_0\in\{28,29,30,31,32,33\}$ congruent to $n$ modulo six. Start with any binary additive metric on $r_0$ leaves with all branches of length one. Its BME optimum is unique by summing Lemma~\ref{lem:cut} over the edge splits. Its NJ output is stable on a neighborhood by the standard NJ safety radius~\cite{atteson,mlp}. The outputs agree. Apply Theorem~\ref{thm:lift} until the number of leaves is $n$, expanding any number of taxa at each step so the total number of replacements is $(n-r_0)/6$. This yields full RF $10(n-r_0)/6$, giving the result. One can expand all available taxa whenever the target size permits, requiring only logarithmically many stages.
+\end{proof}
+
+Each such open set meets the positive orthant and gives positive conditional probability of that particular NJ output given its BME output and their disagreement, under the spherical convention of~\cite{ehpy}. Projection to the pendant-shift quotient is open, and both output maps descend to it, so there are open disagreement sets for the isotropic spherical convention there as well. The measures and conditioning must still be specified separately. Neither statement supplies a lower bound on the relative frequency of these large discrepancies as $n$ grows. In particular the construction does not characterize the most likely output under the conditional law in Figure 4. Empirical comparisons such as~\cite{evolution} use different input generation and heuristic BME optimization.
+
+\paragraph{Credits.}
+Kord Eickmeyer, Peter Huggins, Lior Pachter, and Ruriko Yoshida posed the question. The-Anh Vu-Le directed the catalogue research. OpenAI Codex developed the explicit block, the simultaneous NJ and BME lift, the exact checks, and the manuscript and Lean draft for Formal Phylogenetics.
+
+\begin{thebibliography}{9}
+\bibitem{ehpy} K. Eickmeyer, P. Huggins, L. Pachter, and R. Yoshida. On the optimality of the neighbor-joining algorithm. \emph{Algorithms Mol. Biol.} 3:5, 2008. \href{https://doi.org/10.1186/1748-7188-3-5}{DOI}, \href{https://arxiv.org/abs/0710.5142}{arXiv version}.
+\bibitem{ss} C. Semple and M. Steel. Cyclic permutations and evolutionary trees. \emph{Adv. Appl. Math.} 32 (2004), 669--680. \href{https://doi.org/10.1016/S0196-8858(03)00098-8}{DOI}.
+\bibitem{hhy} D. Haws, T. Hodge, and R. Yoshida. Optimality of the neighbor joining algorithm and faces of the balanced minimum evolution polytope. \emph{Bull. Math. Biol.} 73 (2011), 2627--2648. \href{https://doi.org/10.1007/s11538-011-9640-x}{DOI}.
+\bibitem{atteson} K. Atteson. The performance of neighbor-joining methods of phylogenetic reconstruction. \emph{Algorithmica} 25 (1999), 251--278. \href{https://doi.org/10.1007/PL00008277}{DOI}.
+\bibitem{mlp} R. Mihaescu, D. Levy, and L. Pachter. Why neighbor-joining works. \emph{Algorithmica} 54 (2009), 1--24. \href{https://arxiv.org/abs/cs/0602041}{Author preprint}.
+\bibitem{previous} Formal Phylogenetics. Bound spherical NJ agreement for caterpillars and all tree shapes. Draft, \href{https://github.com/vltanh/phylogenetics-open-questions/pull/1321}{PR 1321}.
+\bibitem{evolution} A. Gasparin, F. J. Camerota Verd\`u, D. Catanzaro, and L. Castelli. An evolution strategy approach for the balanced minimum evolution problem. \emph{Bioinformatics} 39 (2023), btad660. \href{https://doi.org/10.1093/bioinformatics/btad660}{DOI}.
+\end{thebibliography}
+\end{document}

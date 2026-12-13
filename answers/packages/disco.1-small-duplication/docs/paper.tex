@@ -1,0 +1,328 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\title{A small-duplication consistency guarantee for ASTRAL-DISCO}
+\author{Formal Phylogenetics contributors}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For each fixed binary species tree with positive internal branch lengths
+and each finite loss rate, we give an explicit positive interval of
+duplication rates where ASTRAL-DISCO recovers the unrooted topology from
+independent exact DLCoal gene families. The bound admits incorrect
+duplication tags and root choices on duplicated families, subject to
+DISCO's leaf-disjoint single-copy output property. We give a finite-locus
+error bound and exhibit a five-copy family in which correct tagging
+still changes the quartet distribution through genealogical selection.
+\end{abstract}
+
+\section{The question and the estimator}
+
+Willson et al.~\cite[p.~614, after Theorem~1]{willson} ask about
+ASTRAL-DISCO and ASTRAL-Pro when both gene duplication and loss (GDL)
+and incomplete lineage sorting (ILS) occur. Their Theorem~1 assumes
+GDL-only evolution, correct rooting and tagging, and positive probability
+of the species topology in the gene-family distribution. Both methods
+reduce to the ordinary ASTRAL objective on single-copy input with no
+duplication tags. We consider the unrooted topology under the joint
+duplication--loss--coalescence (DLCoal) model of Rasmussen and
+Kellis~\cite{rk}. The input gene genealogies have exact topologies.
+
+DISCO first roots and tags each gene family. At a duplication tag it
+detaches the smaller current child subtree in postorder (Algorithm~1,
+p.~612 of~\cite{willson}). If the children tie, either may be detached.
+The resulting trees have disjoint gene-copy leaves and at most one
+copy per species in each tree. For a set of four species \(Q\), each
+output tree containing \(Q\) contributes one vote for its induced
+unrooted quartet. ASTRAL-DISCO maximizes total quartet agreement with
+the multiset of these trees, counting whole gene families as the
+independent draws.
+
+We allow any choice of roots, tags and ties that produces disjoint
+single-copy fragments and preserves the whole unrooted gene tree when
+its locus history has no duplications. The published species-overlap
+tagging rule meets these conditions. When there is no birth each species
+has at most one copy, so the rooting choice cannot create a duplication
+tag. The guarantee also holds for correct roots and the conservative
+paralog-based tags of Parsons et al.~\cite[Definition~1]{parsons}. In
+that rule the most recent common ancestor of any pair of copies of the
+same species is tagged as a duplication. Cutting at such tags
+separates the two copies unless an earlier cut already did so.
+
+\section{A positive interval and a finite-locus bound}
+
+For a fixed planted species tree let \(L\) be the sum of all finite
+species edge lengths, including the planted stem from the founder,
+and \(h\) the largest founder-to-tip length. The constant rates per
+unit of branch length are \(\lambda\) (duplication) and \(\mu\) (loss).
+Write \(t_*>0\) for the shortest internal branch of any induced
+unrooted species quartet, in coalescent units, and \(\Delta=1-e^{-t_*}\).
+Let \(n\ge4\) be the number of species and put
+\[
+  \delta=e^{-\lambda L}(1+e^{-\mu L}\Delta)-e^{\lambda h},
+  \qquad M_2=2e^{2\lambda h}-e^{\lambda h}.
+\]
+
+\begin{theorem}\label{thm:rates}
+Suppose independent families are generated from this DLCoal model.
+For every
+\[
+ 0\le\lambda < \frac{\log(1+e^{-\mu L}\Delta)}{L+h}
+\]
+the species tree is the unique optimum of the ASTRAL-DISCO score
+eventually almost surely. On \(m\ge1\) families, the probability that
+it fails to be the unique unrestricted optimum is at most
+\[
+ \frac{2\binom n4 M_2}{m\delta^2}.
+\]
+The same conclusion holds for exact optimization over a search that
+includes all input splits. Its finite bound adds
+\((1-\beta)^m\), where
+\(\beta=e^{-(\lambda+\mu)L}\Prob_{\rm MSC}(G=S)>0\) is the
+probability of a no-birth, no-loss genealogy with species topology
+\(S\).
+\end{theorem}
+
+\begin{proof}
+Couple the duplication--loss process to a pure-birth process by
+retaining killed lineages and allowing their descendants to give birth
+in the dominating process. At a speciation each copy is inherited
+by both child species. Let \(B\) be the event of no births anywhere
+in the dominating process. Until its first birth that process has
+exactly one lineage per extant species branch, so
+\(\Prob(B)=e^{-\lambda L}\). For any species \(x\), the dominating
+copy count \(Y_x\) follows a Yule process along its founder-to-tip
+path. Its mean is \(e^{\lambda h_x}\) and its second moment is
+\(2e^{2\lambda h_x}-e^{\lambda h_x}\), where \(h_x\le h\).
+These moments follow from the birth rates \(j\lambda\) in states
+\(j\ge1\), or from the geometric distribution on
+\(\{1,2,\ldots\}\) with success probability \(e^{-\lambda h_x}\).
+In particular, \(Y_x=1\) on \(B\). Loss clocks, drawn independently
+of the dominating process, kill lineages in the observed locus tree
+only. Conditional on \(B\), the probability of no losses anywhere
+is \(e^{-\mu L}\).
+
+Fix \(Q\), write \(q_0\) for its species quartet and \(q\ne q_0\)
+for a rival, and let \(D\) be the difference in their vote counts
+from a single family. Each fragment scoring on \(Q\) uses a distinct
+copy of any one species \(x\in Q\). Thus \(|D|\le Y_x\).
+On \(B\) the preserved family is single copy. If all four species
+survive, the genealogy on them is the ordinary multispecies
+coalescent (MSC) on the induced species tree. The surviving species
+are determined by the independent loss clocks. Sampling consistency
+of the MSC and its three quartet probabilities give expected
+true-minus-rival difference \(1-e^{-t_Q}\ge\Delta\).
+A family on \(B\) missing a member of \(Q\) gives zero. Consequently
+\[
+  \E[D\ind_B]\ge e^{-\lambda L-\mu L}\Delta
+\]
+when the no-birth score is used. Define an independent per-family
+lower bound \(Z\) that equals this no-birth score on \(B\) and equals
+\(-Y_x\) on \(B^c\). This definition gives \(D\ge Z\) even if
+tagging or tie rules on duplicated trees were chosen using other
+families. We have
+\[
+ \E Z\ge e^{-\lambda L-\mu L}\Delta
+            -\bigl(e^{\lambda h_x}-e^{-\lambda L}\bigr)
+          \ge\delta,
+ \qquad \E Z^2\le M_2.
+\]
+The displayed rate interval is equivalent to \(\delta>0\).
+
+The strong law applied to each of the finitely many score comparisons
+gives eventual strict true-quartet dominance. Chebyshev's inequality
+bounds the probability of a nonpositive sum of \(m\) independent
+lower bounds by \(M_2/(m\delta^2)\). The union bound is over
+\(2\binom n4\) comparisons. A competing tree differs on at least
+one quartet and loses the total score when all the comparisons hold.
+If the search includes all input splits, the entire true tree is
+admissible as soon as a full no-birth, no-loss family displays it.
+This occurs in one draw with probability \(\beta\). The MSC
+probability is positive by allowing each compatible internal
+coalescence to occur before the corresponding positive edge ends.
+\end{proof}
+
+The proof also allows i.i.d. sampling conditional on a surviving
+species set in a fixed collection that includes the full set, such
+as the nonempty-family convention. If the acceptance probability
+is \(p\), the lower expectation and upper second moment become
+\(\delta/p\) and \(M_2/p\). The intact no-birth, no-loss event
+is always accepted, and other accepted no-birth events have
+nonnegative expected score. The resulting finite bound uses
+\(pM_2/(m\delta^2)\) and \((1-\beta/p)^m\). The proof assumes
+exact gene topologies and a quartet-count optimizer with the
+specified split coverage. It makes no assumption that fragments of
+one family are independent.
+
+\section{Genealogy-dependent fragment selection}
+
+Hakim, Ratul and Bayzid~\cite[\S3, Theorem~3]{hakim} assert
+ASTRAL-DISCO consistency under DLCoal with correct roots and tags.
+Their proof assigns the attached and detached children to the
+mother and daughter loci, respectively, and treats the resulting
+single-copy fragments as bounded-MSC draws. Algorithm~1 uses the
+surviving leaf counts to choose the detached child. For instance, a
+stem duplication with one surviving mother copy and four bounded
+daughter copies can make the algorithm detach the mother copy. Even
+when it detaches the actual daughter, the probability of retaining a whole
+mother quartet can depend on the genealogy. Markin and
+Eulenstein~\cite[Theorems~4.1--4.2 and 5.1--5.2]{markin} analyze
+uniform copy selection from each intact family (ASTRAL-one) and
+counting all four-species copy combinations (ASTRAL-multi).
+The following calculation isolates the missing selection step.
+It compares the law of a retained quartet to the sampling law
+on the underlying mother locus.
+
+\begin{proposition}\label{prop:five}
+Start with species quartet \(AB\mid CD\). Condition on a locus
+history with exactly one duplication on the branch above the
+\(A,B\) speciation and below the root, one surviving mother copy
+per species \(a,b,c,d\), and just one surviving daughter copy
+\(a'\) in \(A\). Condition additionally on all five lineages
+entering the population above the species root uncoalesced.
+Use the true root and the conservative tags of
+\cite[Definition~1]{parsons}. Among the 180 equally likely
+ranked gene genealogies above the root, DISCO retains
+\(AB\mid CD, AC\mid BD, AD\mid BC\) in \(13,8,8\) of them,
+respectively. The induced mother quartet has probability
+\(1/3\) for each topology under the same conditioning.
+\end{proposition}
+
+\begin{proof}
+The only paralogous pairs are \((a',a)\) and \((a',b)\).
+The daughter has one leaf, so its bounded coalescence imposes no
+merger below the duplication. Once all five lineages reach the
+same population, each ranked history has probability
+\((\binom52\binom42\binom32\binom22)^{-1}=1/180\).
+The mother quartet marginal is uniform by exchangeability.
+
+Conservative tagging puts a duplication tag at the most recent
+common ancestor of each of the two paralogous pairs. A surviving
+fragment containing all four species can only be the mother
+leaf set. To retain it, both tag placements must coincide and their
+only cut must remove the singleton \(a'\). If the placements
+are distinct, the lower cut either removes a mother leaf or removes
+\(a'\). In the second case the higher tagged node still has
+mother leaves in both children, and its cut removes at least one
+of them from the fragment. When the tags coincide and the
+daughter side is a singleton, the other side contains both \(a\)
+and \(b\); the algorithm therefore chooses the daughter side.
+Thus successful histories attach the singleton \(a'\) directly
+to a lineage already ancestral to both \(a\) and \(b\).
+\[
+\begin{array}{c|rrr}
+\text{rank of that merger} & AB\mid CD & AC\mid BD & AD\mid BC\\\hline
+2 & 3 & 0 & 0\\
+3 & 4 & 2 & 2\\
+4 & 6 & 6 & 6
+\end{array}
+\]
+At rank~2 the first merger was \(a,b\), and three mergers are
+possible at rank~3. At rank~3 the first two mother mergers either
+form the cherries \(ab\) and \(cd\) in either order, or combine
+\(a,b\) and one of \(c,d\) into a triple. For each choice of
+triple its three first-pair choices give the three quartet topologies.
+At rank~4 each of the 18 ranked four-copy mother trees is possible.
+This yields the counts.
+\end{proof}
+
+The locus event has positive probability with positive duplication
+and loss rates and positive species branch lengths. Conditional on
+that locus history, the probability of no merger below the species
+root tends to one as its descending edges shrink to zero. Only five
+lineages are present and the daughter bound is vacuous. The same
+uniform estimate holds over the compatible duplication and loss times
+on those edges. Thus for sufficiently short \emph{positive} branches,
+the conditional retained true-quartet probability is close to
+\(13/29\) while the mother's is close to \(1/3\), even without
+conditioning on no merger. This witness concerns conditional
+selection. Its score favors the true split, and an unrestricted
+DLCoal consistency argument still needs control of all locus
+histories. There is also a simpler difference in the scores:
+when a stem duplication leaves child clades with species sets
+\(\{A,B,C\}\) and \(\{A,B,D\}\) in separate rooted clades,
+a single correct cut emits two three-species fragments and zero
+DISCO votes, while ASTRAL-one always has a copy of each species.
+
+\section{The ASTRAL-Pro branch}
+
+ASTRAL-Pro filters speciation-driven quartets and counts equivalence
+classes with the same species labels and anchor
+(\cite[Definitions~2--5]{zhang}). ASTRAL-DISCO sums fragment
+quartets. Willson et al.~\cite[Fig.~S6]{willson} already give an
+example of a quartet counted by Pro and omitted by DISCO.
+Parsons et al.~\cite[pp.~7--14]{parsons} give the conservative
+tagging definition used above. Their April 2026 version leaves
+oracle-tagged Pro consistency as Conjecture~1. Its partial quartet
+analysis omits the agglomeration step; it identifies a swap of
+coalescent lineages that changes speciation-quartet eligibility.
+An earlier Formal Phylogenetics draft~\cite{propr} gives a
+small-duplication interval for the actual Pro score and
+rooting procedure. Theorem~\ref{thm:rates} gives the corresponding
+DISCO guarantee with a per-species copy count replacing the
+bound on Pro quartet-class multiplicities. General DLCoal
+consistency for the two pipelines, and consistency under other
+joint GDL--ILS models in \texttt{disco.1}, remain outside the
+guarantee proved here.
+
+\paragraph{Credits.}
+Question and DISCO algorithm by James Willson, Mrinmoy Saha
+Roddur, Baqiao Liu, Paul Zaharias, and Tandy Warnow~\cite{willson}. This draft was prepared by OpenAI Codex
+with GPT-6.2 under the direction of The-Anh Vu-Le for Formal
+Phylogenetics.
+
+\begin{thebibliography}{9}
+\bibitem{willson}
+James Willson, Mrinmoy Saha Roddur, Baqiao Liu, Paul Zaharias,
+and Tandy Warnow.
+DISCO: Species tree inference using multicopy gene family tree
+decomposition. \textit{Systematic Biology} 71(3), 610--629,
+2022. \href{https://doi.org/10.1093/sysbio/syab070}{doi:10.1093/sysbio/syab070}.
+See also the \href{https://tandy.cs.illinois.edu/disco-suppl.pdf}{supplement}.
+
+\bibitem{rk}
+Matthew D. Rasmussen and Manolis Kellis.
+Unified modeling of gene duplication, loss, and coalescence using a
+locus tree. \textit{Genome Research} 22(4), 755--765, 2012.
+\href{https://doi.org/10.1101/gr.123901.111}{doi:10.1101/gr.123901.111}.
+
+\bibitem{zhang}
+Chao Zhang, Celine Scornavacca, Erin K. Molloy, and Siavash Mirarab.
+ASTRAL-Pro: Quartet-based species-tree inference despite paralogy.
+\textit{Molecular Biology and Evolution} 37(11), 3292--3307, 2020.
+\href{https://doi.org/10.1093/molbev/msaa139}{doi:10.1093/molbev/msaa139}.
+
+\bibitem{markin}
+Alexey Markin and Oliver Eulenstein.
+Quartet-based inference is statistically consistent under the unified
+duplication-loss-coalescence model.
+\textit{Bioinformatics} 37(22), 4064--4074, 2021.
+\href{https://doi.org/10.1093/bioinformatics/btab414}{doi:10.1093/bioinformatics/btab414}.
+
+\bibitem{hakim}
+Sheikh Azizul Hakim, Md Rownok Zahan Ratul, and Md Shamsuzzoha Bayzid.
+wQFM-DISCO: DISCO-enabled wQFM improves phylogenomic analyses
+despite the presence of paralogs. \textit{Bioinformatics Advances}
+4(1), vbae189, 2024.
+\href{https://doi.org/10.1093/bioadv/vbae189}{doi:10.1093/bioadv/vbae189}.
+
+\bibitem{parsons}
+Rachel Parsons, Yunzhuo Liu, Parth Dua, Alexey Markin, and Erin K. Molloy.
+On the correctness of gene tree tagging under a unified model of gene
+duplication, loss, and coalescence. bioRxiv, April 12, 2026 version.
+\href{https://doi.org/10.64898/2026.01.20.700722}{doi:10.64898/2026.01.20.700722}.
+
+\bibitem{propr}
+Formal Phylogenetics contributors.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1195}{Small-duplication DLCoal consistency for original ASTRAL-Pro}.
+Draft for \texttt{astral-pro.6}, 2026.
+\end{thebibliography}
+\end{document}

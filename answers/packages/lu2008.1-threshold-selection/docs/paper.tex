@@ -1,0 +1,307 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\title{Adaptive selection of intermediate sequences by local-alignment identity}
+\author{The-Anh Vu-Le\\\small Research directed by the maintainer, with analysis and drafting by OpenAI Codex}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Lu and Sze propose stopping farthest-first selection of intermediate
+sequences once each unselected candidate is closer than a threshold
+to an original or added sequence. We implement this rule with a
+priority queue of stale bounds that preserves the full order of
+selections and needs no triangle inequality. With \(m\) candidates
+and \(k\) selections, its worst-case number of new candidate-pair
+alignments in the score-oracle model is exactly
+\(k(m-k)+\binom{k}{2}\), and constructed instances save a factor of
+order \(k\) compared with eager updating. A separate set-cover
+rule gives a harmonic bound on the number of additional sequences.
+A BLOSUM local-alignment example shows why global identity filtering
+does not restore the triangle inequality or ensure that farthest-first
+uses the fewest candidates.
+\end{abstract}
+
+\section{The finite candidate pool}
+Lu and Sze~\cite{lu}, Section~3 and Figure~1, maintain for each
+candidate its minimum dissimilarity to any original or selected
+sequence. The next selected candidate maximizes that minimum.
+Section~6 defines the dissimilarity for selection as one minus
+the identity in an optimal local SSEARCH alignment. The earlier
+eligibility test uses SSEARCH E-values, and a CD-HIT filter removes
+close candidates before selection. Section~8, p.~776, proposes
+letting the count grow with the number of original sequences or
+selecting until each remaining candidate has minimum dissimilarity
+strictly below a threshold. We analyze the latter proposal on
+the finite pool delivered to Figure~1. The pair score, the
+eligibility and filtering rules, and the downstream profile
+alignment remain as in the source.
+
+Let \(P\) be a pool of \(m\) candidates with a fixed total
+tie-breaking order and let \(S\ne\varnothing\) be the original
+sequences. Denote the dissimilarity used by the implementation
+by \(d(u,v)\in[0,1]\), where \(u\) is a candidate and \(v\) is a
+selected or original sequence. Fix any tie convention for each
+pair's alignment. Assume the initial scores
+\(b_0(u)=\min_{s\in S}d(u,s)\) have been computed.
+After the ordered prefix \(C=(c_1,\ldots,c_j)\), define
+\[
+ b_C(u)=\min\{b_0(u),d(u,c_1),\ldots,d(u,c_j)\}.
+\]
+The reference rule stops when all unselected candidates have
+\(b_C(u)<\tau\). Otherwise it chooses a candidate maximizing
+\(b_C(u)\), with the fixed tie order. We count new pair queries
+after the initialization. The algorithm and upper bounds
+allow directed scores, so preexisting alignment tie conventions
+can also be used when they make pair scoring directional.
+Symmetry suffices for the lower bounds.
+
+Upper-bound priority queues are used in the accelerated greedy
+method of Minoux~\cite{minoux}. Our refinement uses only the
+monotonicity of the minimum under additional candidates and
+supports early threshold elimination. Standard metric
+farthest-first approximation results, such as Gonzalez~\cite{gonzalez},
+require a triangle inequality. We give an explicit obstruction
+to that assumption under the local scoring used here.
+
+\section{An exact implementation and query bounds}
+Maintain a maximum heap of live candidates with key
+\((B(u),-\operatorname{rank}(u))\), where \(B(u)\) is the exact
+minimum at the last fully processed prefix of length \(t(u)\).
+Initially \(t=0\), \(B=b_0\), and candidates with \(B<\tau\)
+are excluded. Pop the top candidate. If its stamp equals the
+current length \(j\), select it and append it to the prefix.
+Otherwise evaluate its outstanding scores to
+\(c_j,c_{j-1},\ldots,c_{t(u)+1}\) in that order, taking the
+minimum with its cached value. Discard it immediately once
+the minimum is below \(\tau\). If the batch ends above or at
+the threshold, set \(t(u)=j\) and reinsert it with the new key.
+The heap becoming empty is the stopping condition.
+
+\begin{theorem}\label{thm:query}
+The heap algorithm gives exactly the reference selection
+and stopping point. It uses \(O(m)\) working storage besides
+the score evaluator. For an output of length \(k\) it uses at
+most
+\begin{equation}\label{eq:bound}
+  k(m-k)+\binom{k}{2} = \sum_{i=1}^{k}(m-i)
+\end{equation}
+new candidate-pair scores, with \(O(m+(m+q)\log(m+1))\)
+time overhead for \(q\) score queries. For any \(1\le k\le m\)
+and any \(0<\tau<1\), there is a symmetric score-oracle instance
+with output length \(k\) on which every exact algorithm has to
+query all the pairs counted in \eqref{eq:bound}.
+\end{theorem}
+
+\begin{proof}
+New pivots only decrease each minimum, so every cached key is
+a lexicographic upper bound on the corresponding true key.
+Discarded candidates remain below the threshold for every
+later prefix. When the top candidate is current, its key is
+exact and dominates all other live upper bounds, hence it is
+the reference choice including ties. If none remains, each
+unselected candidate has been certified below the threshold.
+Every stale pop evaluates at least one previously unevaluated
+pair for that candidate. If it survives, the entire batch is
+processed. If it is discarded, no additional pairs involving
+it as a target will be queried. All queried pairs have an earlier
+selected candidate as pivot and a later selected or unselected
+candidate as target. There are at most \(m-i\) distinct queries
+from the \(i\)-th pivot. One heap entry per live candidate and
+one list of selected pivots suffice. Heap operations cost
+\(O(\log(m+1))\) each and occur at most \(O(m+q)\) times.
+
+For the lower bound, prescribe intended winners
+\(v_1,\ldots,v_k\) and let \(U\) be the other \(m-k\) candidates.
+Choose real numbers in \((0,1)\) with interleaving order
+\[
+ e_1>r_0>e_2>r_1>\cdots>e_k>r_{k-1}>\tau>r_k .
+\]
+Set the initial scores of \(v_i\) to \(e_i\) and those of
+\(u\in U\) to \(r_0\). Distances between distinct intended
+winners are one, and set \(d(u,v_i)=d(v_i,u)=r_i\).
+Distances within \(U\) can be one. These initial values can
+be given by a single seed with the indicated distances.
+The rule selects \(v_1,\ldots,v_k\) in that order and stops.
+
+If an algorithm omits a pair between \(v_i\) and \(v_j\)
+with \(i<j\), changing just that distance to a value below
+\(\tau\) removes \(v_j\) from the reference output after \(v_i\).
+If the omitted pair is \(u,v_i\) with \(i<k\), changing it
+to one makes the score of \(u\) immediately after \(v_i\) equal
+\(r_{i-1}>e_{i+1}\). The next choice changes.
+If the omitted pair is \(u,v_k\), changing it to one leaves
+\(u\) uncovered at the old stopping point. Thus each such
+change gives a different reference output with the same
+queried values. An exact algorithm must query all these pairs
+on the baseline instance.
+\end{proof}
+
+\begin{proposition}\label{prop:savings}
+There are instances with \(m\) candidates and \(k\) selections
+on which eager updating of just the still-uncovered rows
+queries \(k(m-k)+\binom{k}{2}\) pairs and the heap algorithm
+queries only \((m-k)+\binom{k}{2}\).
+\end{proposition}
+\begin{proof}
+Give the \(k\) pivots decreasing initial scores, all strictly
+above the common initial score of the other \(m-k\) candidates,
+itself strictly above \(\tau\). Put distances between pivots
+equal to one, and distances from the first \(k-1\) pivots to
+each of the other candidates equal to one. The last pivot is
+within the threshold of all the other candidates. Eager updates
+score those candidates after every selection. In the heap,
+their initial upper bounds are smaller than the exact score of
+each of the \(k\) pivots at its turn, so their entries are first
+refined after all \(k\) pivots have been selected. Newest-first
+refinement discards each after one comparison with the last pivot.
+Each new pivot was refined against all its predecessors before
+selection, accounting for the remaining \(\binom{k}{2}\) queries.
+\end{proof}
+
+These savings are instance dependent. For three candidates
+with initial scores (1,0.9,0.6), threshold (0.5), and
+pairwise scores (d(1,2)=d(2,3)=1, d(1,3)=0),
+both methods choose candidates 1 and 2. Eager updating
+discards candidate 3 immediately after choosing 1, whereas
+the heap first checks both 2 and 1 against candidate 3
+after they have been selected. It uses three comparisons
+where eager updating uses two.
+
+\section{A cardinality alternative at the same threshold}
+The reference can use more additions than needed for the
+final stopping threshold.
+For cardinality, consider the initially uncovered set
+\(U_0=\{u:b_0(u)\ge\tau\}\). For each \(v\in P\) define
+\[
+ N(v)=\{u\in U_0:u=v\text{ or }d(u,v)<\tau\}.
+\]
+An added set meets exactly the same threshold on its remaining
+candidates if and only if these sets \(N(v)\) cover \(U_0\).
+Allowing a candidate already close to a seed to serve as a
+representative gives the unrestricted minimum cardinality problem.
+On arbitrary symmetric input matrices its decision version is
+NP-complete: with all candidates initially uncovered, encode the
+edges of a Dominating Set instance by distance \(1/4\),
+nonedges by distance \(3/4\), and use \(\tau=1/2\).
+This is the graph reduction underlying graph threshold methods
+for \(k\)-center~\cite{hs}. Membership in NP follows by checking
+the stated coverage condition.
+
+For an inexpensive choice when scores have been precomputed,
+choose each time a set \(N(v)\) covering the most currently
+uncovered points. The standard set-cover charging argument
+of Chv\'atal~\cite{chvatal} bounds its size by
+\(H_{\lvert U_0\rvert}\) times the optimal size, for nonempty
+\(U_0\). For completeness, charge each point covered in a round
+the reciprocal of the number covered in that round. For any
+one set \(N(v)\), when \(j\) of its points remain, a greedy round
+covers at least \(j\) points. Ordering charges on that set
+from first to last gives a total at most \(H_{\lvert N(v)\rvert}\).
+Summing over the sets of an optimal cover bounds all charges.
+The cover itself certifies the stopping inequality without
+assuming the distance is a metric. Scoring all needed pairs
+for this version can cost quadratic time in the pool.
+
+In the oracle model, farthest-first can choose arbitrarily
+more candidates than a minimum cover. Use a star where the
+center is within the threshold of all leaves and the leaves
+are mutually above threshold. Give every leaf a larger initial
+score than the center and put the center at or above
+\(\tau\). After the first chosen leaf the center is covered.
+The algorithm selects every leaf, while adding the center alone
+covers the full pool.
+
+\section{A local-alignment witness with global filtering}
+For any integer \(L\ge 6\), use the symbolic protein-alphabet
+strings
+\[
+ X=I^L W^L,\qquad B=W^L I^L V^L,\qquad Z=V^L Y^L .
+\]
+Use ordinary local alignment with BLOSUM62~\cite{blosum} and strictly
+positive affine gap costs. This is a scoring configuration
+available in the FASTA SSEARCH implementation~\cite{pearson}.
+For \(X,B\), positive columns for the \(I\) block of \(X\)
+require the \(I\) or \(V\) blocks of \(B\), and positive
+columns for the \(W\) block require its \(W\) block. Both
+types cannot occur in one alignment since the blocks have
+opposite order. The two upper bounds on raw alignment score
+are \(4L\) for the first type and \(11L\) for the second.
+The all-\(W\) alignment attains \(11L\), and no negative column
+or positive-cost gap can occur in any maximizer. Its local
+identity is one. Likewise, in \(B,Z\) the positive columns
+pair either \(I\) or \(V\) with \(V\), or \(W\) with \(Y\).
+Those types also have opposite order, with upper bounds
+\(4L\) and \(2L\). Only the all-\(V\) alignment reaches \(4L\).
+The strings \(X,Z\) share no symbols and have a positive-scoring
+ungapped alignment using \(I\)--\(V\) and \(W\)--\(Y\)
+columns. Thus every optimum for \(X,Z\) has zero identity.
+In particular \(d(X,B)=d(B,Z)=0\) and \(d(X,Z)=1\).
+The same signs and ordering hold for BLOSUM50, with scores
+\(15L\) and \(5L\) for the two matched blocks.
+
+Under the default global CD-HIT denominator, the number of
+identical residues in the chosen alignment is divided by
+the full length of the shorter sequence~\cite{cdhit}.
+All three pairs have global identity at most \(1/2\).
+For \(X,B\) the common \(I\) and \(W\) blocks have opposite
+order, so at most \(L\) positions match. Only the \(V\) block
+can match for \(B,Z\), and no symbols match for \(X,Z\).
+Hence none of the pairs can cross the \(85\%\) global identity
+filter on the given pool. The strings \(L_{\rm sym}^L A\)
+and \(F^L A\) can serve as score seeds, where \(L_{\rm sym}\)
+denotes the leucine symbol. Neither shares any symbol with the
+candidates. Each seed--candidate pair has a positive alignment
+from at least one favorable mismatch block, using
+\(L_{\rm sym}\)--\(I\), \(L_{\rm sym}\)--\(V\), \(F\)--\(W\)
+or \(F\)--\(Y\). Thus all initial dissimilarities are one.
+For \(0<\tau<1\) and an order picking \(X\) first, the greedy
+rule adds \(X,Z\), while \(B\) alone suffices.
+
+These examples concern the score and filter on a supplied pool.
+The constructed strings do not model the separate PSI-BLAST
+retrieval, E-value eligibility or masking assumptions. The
+algorithmic guarantees apply to whatever pool those stages
+produce. The threshold controls nearest local-alignment identity
+on that pool. It leaves the downstream alignment-accuracy
+question and a universally useful count law in the number of
+original sequences open.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{lu} Y.~Lu and S.-H.~Sze, \emph{Multiple sequence alignment based
+on profile alignment of intermediate sequences}, Journal of Computational
+Biology 15 (2008), 767--777.
+\href{https://doi.org/10.1089/cmb.2007.0132}{doi:10.1089/cmb.2007.0132}.
+\bibitem{minoux} M.~Minoux, \emph{Accelerated greedy algorithms for
+maximizing submodular set functions}, Optimization Techniques,
+Lecture Notes in Control and Information Sciences 7 (1978), 234--243.
+\href{https://doi.org/10.1007/BFb0006528}{doi:10.1007/BFb0006528}.
+\bibitem{gonzalez} T.F.~Gonzalez, \emph{Clustering to minimize the maximum
+intercluster distance}, Theoretical Computer Science 38 (1985), 293--306.
+\href{https://doi.org/10.1016/0304-3975(85)90224-5}{doi:10.1016/0304-3975(85)90224-5}.
+\bibitem{hs} D.S.~Hochbaum and D.B.~Shmoys, \emph{A best possible heuristic
+for the \(k\)-center problem}, Mathematics of Operations Research 10
+(1985), 180--184.
+\href{https://doi.org/10.1287/moor.10.2.180}{doi:10.1287/moor.10.2.180}.
+\bibitem{chvatal} V.~Chv\'atal, \emph{A greedy heuristic for the
+set-covering problem}, Mathematics of Operations Research 4 (1979), 233--235.
+\href{https://doi.org/10.1287/moor.4.3.233}{doi:10.1287/moor.4.3.233}.
+\bibitem{blosum} S.~Henikoff and J.G.~Henikoff, \emph{Amino acid
+substitution matrices from protein blocks}, Proceedings of the National
+Academy of Sciences 89 (1992), 10915--10919.
+\href{https://doi.org/10.1073/pnas.89.22.10915}{doi:10.1073/pnas.89.22.10915}.
+\bibitem{pearson} W.R.~Pearson, \emph{Finding protein and nucleotide
+similarities with FASTA}, Current Protocols in Bioinformatics 53
+(2016), Unit 3.9.
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC5072362/}{Primary text}.
+\bibitem{cdhit} W.~Li and A.~Godzik, \emph{Cd-hit: a fast program for
+clustering and comparing large sets of protein or nucleotide sequences},
+Bioinformatics 22 (2006), 1658--1659.
+\href{https://doi.org/10.1093/bioinformatics/btl158}{doi:10.1093/bioinformatics/btl158}.
+Identity convention from the \href{https://github.com/weizhongli/cdhit/blob/master/doc/cdhit-user-guide.wiki}{CD-HIT user guide}, option \texttt{-G}.
+\end{thebibliography}
+\end{document}

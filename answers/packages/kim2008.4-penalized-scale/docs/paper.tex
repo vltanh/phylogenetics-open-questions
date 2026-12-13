@@ -1,0 +1,416 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\DeclareMathOperator{\E}{\mathbb E}
+\DeclareMathOperator{\KL}{KL}
+\title{Scalable fitting of the site-variance phylogenetic likelihood}
+\author{The-Anh Vu-Le\\Formal Phylogenetics\\With assistance from OpenAI Codex}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We fit the original Kim--Sanderson matrix-variance penalty
+for Jukes--Cantor site-by-edge parameters by a generalized
+EM iteration with independent scalar updates. Pruning in
+both directions supplies all expected endpoint matches.
+The exact M-step reduces to one scalar mean search per
+edge, and the generalized step uses the previous means.
+The same reduction profiles the central edge of every
+nearest-neighbor interchange while keeping the other
+branches fixed. On a synthetic 100-taxon, 10,000-site tree,
+six iterations update 1.97 million fidelities and all
+alternative central-edge profiles are evaluated. We also
+prove exact pattern compression at global optima, a
+finite cutoff bound, and a stationarity bound for the
+fixed-topology iteration.
+\end{abstract}
+
+\section{The original variance objective}
+Kim and Sanderson \cite[pp.~666 and 672]{KS} penalize
+the average elementwise variance of the site-specific
+transition matrices on each branch, retaining a separate
+branch parameter for each site. Their discussion asks
+whether fitting problems of 100 taxa and 10,000 characters
+can be practical. We take the Jukes--Cantor (JC) model
+used in their original example. It has $q\ge2$ states and
+uniform root frequencies. On every edge $e$ and site $i$,
+write its transition matrix as
+\[
+ M(z_{ei})=z_{ei}I+(1-z_{ei})J/q,\qquad 0\le z_{ei}\le1 ,
+\]
+where $J$ is the all-ones matrix. The fidelity $z_{ei}$
+is an exponential in the site-specific length. The
+endpoint $z_{ei}=0$ is the infinite-length limit. With
+fixed topology write $L_i(z_{\cdot i})$ for the site
+likelihood given all its branch parameters.
+
+Allow patterns to be weighted by multiplicities $w_i$
+summing to $N$. Without compression take $w_i=1$.
+Let $\bar z_e=N^{-1}\sum_i w_i z_{ei}$. Since
+$\|I-J/q\|_{\mathrm F}^2=q-1$, the exact objective in
+Equations (3)--(4) is
+\[
+    F(z)=\sum_i w_i\log L_i(z_{\cdot i})
+           -\gamma\sum_{e,i}w_i(z_{ei}-\bar z_e)^2,
+    \qquad \gamma=\frac{\lambda(q-1)}{Nq^2}.                 \tag{1}
+\]
+The objective is nonpositive. We use a positive matrix
+cutoff $0\le z\le u<1$ to keep every site likelihood
+and derivative well defined during numerical fitting.
+
+\begin{proposition}[Cost of the cutoff]\label{prop:cut}
+Let $E$ be the number of edges. For $a,b\ge0$ with
+$0<a+b<1$, replace each fidelity by
+$a+(1-a-b)z_{ei}$. The loss in the objective from
+any finite value is at most $NE[-\log(1-a-b)]$.
+In particular this bounds the difference of the
+global suprema on $[0,1]$ and $[a,1-b]$, uniformly
+over topologies with $E$ edges. A choice $a,b>0$
+also approximates the supremum with only strictly
+positive finite branch lengths.
+\end{proposition}
+\begin{proof}
+The new transition is $(1-a-b)M(z)+aI+bJ/q$.
+Every product of $E$ transition entries in a site
+likelihood retains at least $(1-a-b)^E$ times its
+previous value, so the likelihood has the same lower
+bound after summing states. All centered fidelity
+differences shrink by $1-a-b$. Summing over
+sites and using $\gamma\ge0$ gives the result.
+\end{proof}
+
+\begin{proposition}[Exact frequency compression]\label{prop:compress}
+On each fixed topology, there is a global optimum with
+one shared fidelity vector for all occurrences of each
+site pattern, even when sites were initially allowed to
+have distinct vectors. Under $\lambda>0$ every global
+optimum has this property. In JC the pattern may be
+identified up to a permutation of the alphabet. This
+result holds on the cutoff box and on its full closure.
+\end{proposition}
+\begin{proof}
+The negative centered squared error in (1) is
+the maximum, over branch centers $m_e$, of
+$-\gamma\sum_{e,i} w_i(z_{ei}-m_e)^2$, attained
+at the means. Work with distinct occurrences before
+compression. At a global optimum and its mean,
+each site's fidelity vector separately maximizes its
+site log likelihood minus its squared distance from
+that mean. Occurrences of the same pattern have
+identical objective functions in this subproblem.
+A global state permutation also gives the same
+site likelihood function because it commutes with
+the uniform JC channel. Thus one may replace all
+vectors of a given pattern class by one of its previous
+vectors without reducing the joint objective at the
+old mean, then reprofile the mean. This gives a shared
+global optimum. If $\gamma>0$ and two such vectors
+were distinct, replacing just one by the other would
+strictly change the mean. Reprofiling would strictly
+increase the objective, contradicting optimality.
+For a fixed topology a maximizer exists on the
+closure by upper semicontinuity with $\log 0=-\infty$
+and by the finite value at the uniform law.
+\end{proof}
+
+\section{Monotone updates and exact M-steps}
+At each site compute the posterior probability $p_{ei}$
+that the states at the endpoints of edge $e$ agree
+under the current fidelities. Pruning from both sides
+of an edge gives its two conditional leaf-likelihood
+vectors $U,V$, computed including all adjacent
+branches other than the edge. Absorb any harmless
+scalar normalization of each vector. With
+$a=\sum_jU_jV_j$ and $b=(\sum_jU_j)(\sum_jV_j)/q$,
+\[
+ p_{ei}=\frac{[z_{ei}+(1-z_{ei})/q]\,a}
+               {z_{ei}a+(1-z_{ei})b}.
+\]
+The factor of $1/q$ from the uniform root cancels.
+A pass from the leaves and a reverse pass give all
+directed messages. Multiplying a vector by $M(z)$
+requires $O(q)$ work by its affine form. Thus all
+posterior matches require $O(Eq)$ operations per
+pattern. Normalizations can be handled by accumulating
+log scale factors in the likelihood pass.
+
+The EM auxiliary function, ignoring constants
+independent of its candidate argument, is
+\[
+ Q(x\mid z)=\sum_{ei}w_i h_{ei}(x_{ei})
+            -\gamma\sum_{ei}w_i(x_{ei}-\bar x_e)^2,
+ \qquad
+ h_{ei}(t)=p_{ei}\log(1+(q-1)t)+(1-p_{ei})\log(1-t).
+\]
+This follows by taking the conditional expected
+complete-data log likelihood, with the penalty passed
+through unchanged. Jensen's inequality gives
+$F(x)-F(z)\ge Q(x\mid z)-Q(z\mid z)$.
+These are standard EM and two-pass constructions
+\cite{Dempster,Felsenstein,Ji}. The scalar reduction
+below uses the exact variance normalization in (1).
+For one edge and a given center $m$, the independent
+responses are
+\[
+ x_i(m)=\mathop{\arg\max}_{0\le t\le u}
+                \{h_i(t)-\gamma(t-m)^2\}.
+\]
+The derivative
+\[
+ \frac{(q-1)p_i}{1+(q-1)t}-\frac{1-p_i}{1-t}
+          -2\gamma(t-m)
+\]
+is strictly decreasing. Endpoint tests and bisection
+compute the maximizer to any prescribed accuracy.
+Indeed $-h_i''(t)\ge\mu=(q-1)^2/q^2$ on the box,
+because $1+(q-1)t\le q$ and $1-t\le1$.
+
+\begin{theorem}[Mean reduction for EM]\label{thm:em}
+For each edge the exact joint M-step has one unique
+optimal fidelity vector. For $\gamma>0$ its mean is the
+unique fixed point
+\[
+                   m=\frac1N\sum_i w_i x_i(m).
+\]
+The right side is nondecreasing and Lipschitz with
+constant $2\gamma/(2\gamma+\mu)<1$, so one scalar
+bracket per edge suffices to find the mean. For
+$\gamma=0$ the site update is the box projection of
+$(q p_i-1)/(q-1)$.
+Using only the current mean $m=\bar z_e$ gives a
+separable generalized EM iteration that increases (1)
+unless the variance-augmented surrogate has no
+improving response.
+\end{theorem}
+\begin{proof}
+The edge's centered quadratic is the minimum of the
+quadratic about a free center. Jointly optimizing the
+negative quadratic and the concave logarithms over
+coordinates and center gives the same maximum as
+profiling the center first. Given the coordinates the
+center is their mean. Conversely a fixed point is a
+joint maximum by the first-order conditions of a
+concave differentiable problem on a box.
+The fixed-point map sends $[0,u]$ to itself, and the
+curvature in the coordinate problem implies that its
+response is increasing with slope at most
+$2\gamma/(2\gamma+\mu)$, by comparing the scalar
+first-order inequalities for two centers. The same
+bound holds at clipped responses. This proves
+uniqueness, also following from the strictly concave
+profiled coordinate objective. For $\gamma=0$ the
+derivative zero gives the claimed projection.
+Finally fixing the old mean gives a minorizing
+surrogate with equality at the current iterate.
+Its exact coordinated responses raise that surrogate
+unless it is already maximized, so Jensen's
+inequality proves ascent. With approximate responses,
+a check of the scalar auxiliary value against the old
+value suffices to preserve ascent.
+\end{proof}
+
+\begin{proposition}[A stationary residual bound]\label{prop:resid}
+For the exact generalized iteration, let
+$G_\eta(z)=(\Pi(z+\eta\nabla_w F(z))-z)/\eta$,
+where $\Pi$ is box projection and $\nabla_w$ divides
+each coordinate derivative by its weight $w_i$.
+For $\eta\le 1/((q-1)^2+(1-u)^{-2}+2\gamma)$,
+\[
+  \min_{0\le t<T}\|G_\eta(z^t)\|_w^2
+      \le \frac{2[-F(z^0)]}{\eta T},
+ \qquad \|x\|_w^2=\sum_{ei}w_i x_{ei}^2 .
+\]
+If each maximization is within $\delta_t$ of the
+exact surrogate optimum, add $\sum_{t<T}\delta_t$
+to $-F(z^0)$.
+\end{proposition}
+\begin{proof}
+The fixed-center surrogate has the same derivative
+as $F$ at the current point, by differentiation of
+the log marginal and of the centered quadratic.
+Its weighted gradient is Lipschitz with the constant
+in the denominator by its scalar second derivatives.
+One projected ascent step therefore raises the
+surrogate by at least
+$\eta\|G_\eta(z)\|_w^2/2$, from the box projection
+first-order inequality and the quadratic smoothness
+bound. The exact GEM update attains at least this
+increase. An inexact update loses at most $\delta_t$.
+Sum the objective increments and use $F\le0$.
+\end{proof}
+
+At tolerance fixed independently of the data size,
+each generalized sweep is linear in $E$ times the
+number of observed patterns and in alphabet size for
+the likelihood pass. There is no dense matrix of
+second derivatives. Pattern blocks can be processed
+independently after computing the edge means, retaining
+only the blocks of conditional likelihoods and the
+site fidelity table. The residual result is for a
+fixed topology and gives stationary accuracy, with
+global maximization remaining a different task.
+
+\section{Exact conditional profiles for NNI}
+At each internal edge use the incoming messages from
+its four incident subtrees. Keep all their site
+parameters, including their entering edges, fixed.
+For a given pairing of the four subtrees let $U,V$
+be the products of the two message pairs. With
+$a,b$ defined as above, the central edge site likelihood
+is proportional to $b(1+r_i t)$ with
+$r_i=a/b-1\in[-1,q-1]$. The omitted scalar product
+of the four subtree normalizations is common to all
+three pairings. Hence, up to the constant from fixed
+branches and that scalar product, the exact profile for
+the central edge is
+\[
+ \max_{0\le t_i\le u}\left(
+  \sum_i w_i[\log b_i+\log(1+r_i t_i)]
+       -\gamma\sum_i w_i(t_i-\bar t)^2\right).                \tag{2}
+\]
+Here $b_i>0$ from the positive transitions and nonempty
+observations. When $\gamma>0$, the inner response about
+center $m$ has the closed form
+\[
+  \Pi\left(m+\frac{r_i}{\gamma\left(1+r_i m+
+                      \sqrt{(1+r_i m)^2+2r_i^2/\gamma}\right)}\right),
+                                                               \tag{3}
+\]
+obtained by solving the scalar quadratic condition.
+If $r_i=0$ this returns $m$. With $\gamma=0$ use an
+endpoint in the direction of the sign of $r_i$.
+
+\begin{theorem}[Certified conditional topology profiles]\label{thm:nni}
+The objective in (2) is concave. Averaging the
+responses in (3) and solving for a fixed point by
+bisection gives a global conditional maximum. There
+may be more than one maximizing center. From any
+inexact coordinate vector $t$ a global conditional
+upper bound is its achieved value plus
+\[
+     \sum_i w_i\max\{g_i(u-t_i),-g_i t_i\},
+     \qquad g_i=\frac{r_i}{1+r_i t_i}-2\gamma(t_i-\bar t).
+\]
+Keeping the shared branch fidelities and accepting a
+profiled alternative only when its achieved score
+exceeds the incumbent score makes a valid monotone
+NNI step for (1).
+\end{theorem}
+\begin{proof}
+Affine positive likelihoods have concave logarithms,
+and the centered squared term is convex before
+negation. The scalar response at $\gamma>0$ is
+nondecreasing and nonexpansive in $m$ by its first
+order inequality, so mean response minus center
+is nonincreasing and has opposite weak signs at the
+ends of the interval. Every fixed point obeys the
+joint first-order conditions and gives a global
+conditional optimum. The bound is concavity's
+supporting-hyperplane inequality maximized over the
+box, independently in each coordinate. For the
+accepted move the compared score contains the same
+fixed branches and original sum of penalties. Only
+the center is fitted during the conditional scan,
+so its achieved increase is a true increase in (1).
+\end{proof}
+
+The two-pass data support the three pairings of every
+internal edge. In particular profile scoring needs no
+full tree traversal for each candidate. Re-optimizing
+every branch after a chosen move is optional and
+can use the same generalized EM procedure.
+
+\section{Checks and scope}
+The prototype verifies the posterior probabilities by
+state enumeration, derivatives by finite differences,
+multiplicity-preserving pattern compression, and
+central profiles by complete recomputation of each
+NNI candidate. A deliberately incorrect four-taxon
+topology gives a test of a strict profiled improvement.
+The larger benchmark uses one fixed synthetic tree,
+four states, $197$ edges, and $10{,}000$ distinct
+observed equality patterns. The penalty is
+$\lambda=70{,}000$ in (1) and the fidelity cap is
+$0.999$. The reference implementation evaluates
+$1{,}970{,}000$ separate site-edge parameters per
+sweep, using NumPy with 512 sites per likelihood
+block. In the recorded run, six generalized steps
+and a final observed-score pass took $3.058$ seconds
+on an AMD Ryzen 9 9955HX3D. The observed penalized
+objective rose from $-1{,}095{,}778.242$ to
+$-704{,}312.167$. Evaluation of all $194$ alternative
+central-edge NNI profiles took $1.208$ seconds,
+with maximum conditional gap $3.19\times10^{-8}$.
+The initial tree in this benchmark is the generating
+topology and its tested alternatives did not improve
+after these fixed-topology updates. The timings are
+for these finite runs and give neither an iteration
+bound to a global optimum nor a comparison on
+empirical alignments.
+
+Published inside--outside work quantifies the cost
+of branch-specific derivatives and latent-history EM
+\cite{Ji,Siepel}. The current reduction concerns
+the site-specific JC variance penalty of the source
+instead of the separate calendar-time penalties in
+large-tree dating programs \cite{treePL} or the
+integration of site-like branch parameters under a
+prior in no-common-mechanism gene-tree methods
+\cite{INCM}. Arbitrary edge generators and topology
+global search remain beyond the present fit. The
+companion penalty-selection and alternative-penalty
+drafts address different parts of the original
+paper's program.
+
+\paragraph{Attribution.}
+Junhyong Kim and Michael J. Sanderson formulated
+the estimator and proposed computational approaches
+for it. OpenAI Codex assisted with source review,
+proofs, code, synthetic checks and Lean statements
+under The-Anh Vu-Le's direction.
+
+\begin{thebibliography}{10}
+\raggedright
+\bibitem{KS}
+J. Kim and M. J. Sanderson.
+Penalized likelihood phylogenetic inference: Bridging
+the parsimony-likelihood gap.
+\emph{Syst. Biol.} 57 (2008), 665--674.
+\href{https://doi.org/10.1080/10635150802422274}{DOI}.
+\bibitem{Dempster}
+A. P. Dempster, N. M. Laird and D. B. Rubin.
+Maximum likelihood from incomplete data via the EM algorithm.
+\emph{J. R. Stat. Soc. B} 39 (1977), 1--38.
+\href{https://doi.org/10.1111/j.2517-6161.1977.tb01600.x}{DOI}.
+\bibitem{Felsenstein}
+J. Felsenstein. Evolutionary trees from DNA sequences:
+A maximum likelihood approach.
+\emph{J. Mol. Evol.} 17 (1981), 368--376.
+\href{https://doi.org/10.1007/BF01734359}{DOI}.
+\bibitem{Ji}
+X. Ji et al. Gradients do grow on trees: A linear-time
+$O(N)$-dimensional gradient for statistical phylogenetics.
+\emph{Mol. Biol. Evol.} 37 (2020), 3047--3060.
+\href{https://doi.org/10.1093/molbev/msaa130}{DOI}.
+\bibitem{Siepel}
+A. Siepel and D. Haussler. Phylogenetic estimation of context-dependent
+substitution rates by maximum likelihood.
+\emph{Mol. Biol. Evol.} 21 (2004), 468--488.
+\href{https://doi.org/10.1093/molbev/msh039}{DOI}.
+\bibitem{treePL}
+S. A. Smith and B. C. O'Meara. treePL: Divergence time
+estimation using penalized likelihood for large phylogenies.
+\emph{Bioinformatics} 28 (2012), 2689--2690.
+\href{https://doi.org/10.1093/bioinformatics/bts492}{DOI}.
+\bibitem{INCM}
+H. Tidwell and L. Nakhleh. Integrated likelihood for phylogenomics
+under a no-common-mechanism model.
+\emph{BMC Genomics} 21 (2020), 219.
+\href{https://doi.org/10.1186/s12864-020-6608-y}{DOI}.
+\end{thebibliography}
+\end{document}

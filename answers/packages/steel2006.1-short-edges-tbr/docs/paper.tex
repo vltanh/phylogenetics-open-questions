@@ -1,0 +1,102 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\title{Short equal edges make the generating tree a strict parsimony optimum under tree bisection and reconnection}
+\author{Formal Phylogenetics research project}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+In the binary symmetric model on a fully resolved tree of arbitrary size, suppose every edge flips independently with probability $0<p\le 1/400000$. Every different tree obtainable by one tree bisection and reconnection (TBR) has expected per-site parsimony score at least $p/2$ larger. The comparison holds even when the reconnection crosses arbitrarily many edges in both components. With $m$ independent sites, the probability that any TBR rival ties or wins is at most $(2n)^3\exp(-mp/40)$. For unequal short flip probabilities we give the corresponding uniform guarantee at each fixed upper-to-lower ratio. The unrestricted consistency question of Steel and Penny remains open.
+\end{abstract}
+
+\section{The comparison}
+Steel and Penny ask whether a single positive binary substitution probability ensures statistical consistency of maximum parsimony on every fully resolved tree with equal edges \cite[\S9.9, p.~178]{sp}. Steel poses a related logarithmic sequence-length question (PC2) under short bounded-ratio edges \cite[pp.~3--4]{pc}. Steel's earlier Corollary~7.29 gives equal-edge failures at larger probabilities \cite{thesis}. Robinson and Housworth leave the probabilistic peeling step open \cite[pp.~135--136]{reu}. Earlier project work treats every nearest-neighbour interchange (NNI), under a less restrictive edge bound \cite{nni}. An NNI changes one internal split. A single TBR can change an unbounded number.
+
+Throughout, $T$ is an unrooted binary tree with $n\ge4$ labelled leaves; its internal vertices all have degree three. Start a site with a fair bit at any vertex and flip independently with probability $p$ along each edge. Rerooting gives the same distribution. The parsimony score of a site is the minimum number of changes over all internal bit assignments that extend the leaf data.
+
+A TBR cuts one edge, suppresses degree-two vertices and joins the remaining two components at newly chosen edge subdivision points. A singleton component attaches at its sole vertex. Rejoining at the two original positions recovers $T$. When comparing trees, suppressing unlabelled vertices of degree two and renaming internal vertices preserve the topology.
+
+\begin{theorem}\label{main}
+Let $0<p\le1/400000$. For each distinct TBR neighbour $U$ of $T$, write $D$ for its one-site score minus that of $T$. Then $|D|\le1$ and $\EE D\ge p/2$, uniformly in $T,U,n$. For $m\ge1$ independent sites, the probability that some distinct TBR neighbour has total score at most the score of $T$ is at most $(2n)^3\exp(-mp/40)$.
+\end{theorem}
+
+\section{Two attachment costs}
+For a retained component and an attachment point, let $F$ be the set of states attained at that point by an optimal extension on the component in isolation. It is the root Fitch set after subdividing the chosen edge, or the observed singleton in a one-leaf component. Subdivision preserves the minimum score. If the two component minima are $s_1,s_2$, their joined score is
+\[
+ s_1+s_2+\mathbf{1}_{F_1\cap F_2=\varnothing}.
+\]
+Intersecting sets allow the same optimal state. For disjoint sets a zero-extra-cost join is impossible, and independent optimal choices require only one additional change. Consequently $D=I_{\rm new}-I_{\rm old}$ for the two disjointness indicators. This proves $|D|\le1$.
+
+We use a uniform bound on the error of a Fitch set. In any rooted binary component whose edges flip with probabilities at most $P\le1/200$, condition on the true bit at its root. The probabilities $a,w$ of an ambiguous set and a wrong singleton respectively satisfy
+\[
+ a\le4P,\qquad w\le20P^2.
+\]
+Both bounds start at zero for a leaf. Across a child edge the probability of a wrong singleton relative to the parent is at most $P+20P^2\le1.1P$; the ambiguity probability is unchanged. The two messages are independent conditional on the parent bit. A wrong singleton at the parent requires two wrong singletons or one wrong singleton and an ambiguity. Its probability is at most $(1.1P)^2+2(1.1P)4P<20P^2$. An ambiguity needs opposite singletons or two ambiguities, of probability at most $2.2P+16P^2<4P$. These estimates also allow zero-length edges.
+
+At the true cut the two sets refer to the actual endpoint bits. Their chance of disjointness is bounded by the chance of a flip on the cut edge plus the chance of a wrong singleton in either component:
+\[
+ \PP(I_{\rm old}=1)\le p+40p^2\le2p.
+\]
+This holds regardless of the shapes and sizes of the components.
+
+\section{Reconnections far from the original cut}
+On side $i$ let $u_i$ be the original endpoint. If the attachment stays in place put $a_i=u_i$ and $d_i=0$. Otherwise let $a_i$ be the endpoint of the newly selected edge nearest $u_i$ in the true tree, and let $d_i$ be their distance in true edges. A changed target edge is distinct from the edge formed on suppressing $u_i$, so both its endpoints are original vertices. The number of edges on the true path from $a_1$ to $a_2$ is $L=1+d_1+d_2$.
+
+To assess the new Fitch set on a moved side, place the subdivision at a copy of $a_i$ with its same bit, using edges of flip probabilities $0,p$ in place of the target edge. On suppressing $u_i$, its two original edges become one of flip probability $2p(1-p)$. The induced law on leaves and the reference bit at $a_i$ is unchanged. Rooted at the new attachment, this is a binary component with maximum flip probability $2p$. Hence the chance its Fitch set is anything other than the correct singleton at $a_i$ is at most $8p+80p^2$. The same bound holds for an unmoved side, including singletons.
+
+If $L\ge32$, the two reference bits differ with probability at least
+\[
+ \frac{1-(1-2p)^{32}}2 \ge 32p-992p^2 .
+\]
+Here the second-order Bonferroni bound applies to $1-(1-2p)^{32}$. When both messages are correct singletons the new indicator is exactly their bit-disagreement indicator. The union bound and the bound for the old cut give
+\[
+ \EE D\ge (32p-992p^2)-2(8p+80p^2)-(p+40p^2)
+          =15p-1192p^2>p/2 .
+\]
+
+\section{Reconnections near the cut}
+Now let $L<32$. Take the path from $a_1$ to $a_2$ and extend it at each moved end across the selected target edge to its far endpoint. This core path has at most 33 edges and 34 vertices. Replace every subtree hanging off the core by a separate tip, retaining its rooted Fitch set as a list of allowed states. Its internal optimum contributes the same additive constant to the true and rival scores. Indeed, with a prescribed parent state, a hanging subtree can use any state in its Fitch set and pay at most one on the attaching edge. If the parent state lies outside that set, zero extra cost is impossible. Therefore the reduced skeleton with set-valued tips computes exactly the score difference. Genuine core leaves retain their observed singleton states. TBR only cuts and reattaches along the core. The two reduced skeletons are fully resolved and distinct: otherwise substituting the identical hanging subtrees would give identical full topologies.
+
+There are at most $34+2=36$ hanging subtrees, since a path on $v$ vertices in a subcubic tree has at most $3v-2(v-1)=v+2$ incident edges leaving it. Count a defect at each flipping core edge and each hanging tip whose message fails to be the correct singleton relative to its adjacent core bit. There are fewer than 80 possible defects. Conditional on all core states, the hanging-tip defects are independent and each has probability at most $4p+p+20p^2\le6p$. Core-edge flips are independent. It follows by conditioning that a pair of specified distinct defects has joint probability at most $(6p)^2$, whether neither, one, or both of them are core flips.
+
+With no defects the reduced labels agree. With one ambiguous or wrong hanging tip and no core flips the two reduced scores agree, since an ambiguous tip accepts the common bit and a single opposite tip costs one on either tree. With one core flip and no bad hanging tips the labels realize a split of the true skeleton. Its score there is one, and in the rival it is at least one. Thus a negative difference requires two defects; its contribution to $\EE D$ is bounded below by $-\binom{80}{2}(6p)^2$.
+
+Since the binary skeletons differ, some internal split of the true one is absent from the rival. The edge displaying it belongs to the core; every edge to a replaced tip is pendant. If that edge flips alone and every hanging message is correct, the reduced pattern has score one on the true tree and at least two on the rival. The probability of that event is at least $p(1-480p)$ by conditioning on the selected flip and applying the union bound to the remaining possible defects. Consequently
+\[
+ \EE D\ge p-\big[480+36\textstyle\binom{80}{2}\big]p^2\ge p/2 .
+\]
+This proof uses the number of edges travelled only in the near case.
+
+\section{Simultaneous comparison}
+Write $\delta=\EE D$. Since $\PP(D=-1)\le\PP(I_{\rm old}=1)\le2p$, the variance is at most $\EE D^2=\delta+2\PP(D=-1)\le\delta+4p\le9\delta$. Bernstein's inequality with $|D-\delta|\le2$ bounds the probability that the sum of $m$ copies is nonpositive by $\exp(-m\delta/(18+4/3))\le\exp(-mp/40)$. A TBR can choose at most $2n-3$ cut edges and at most $2n$ attachment options on each component (a singleton has one). A union bound proves Theorem~\ref{main}. Thus $40p^{-1}\log((2n)^3/\varepsilon)$ sites suffice to beat all TBR neighbours with probability at least $1-\varepsilon$. Arbitrary rival trees may require several TBRs, so this conclusion leaves the global MP comparison in the original question unresolved.
+
+\section{Bounded ratios of unequal edges}
+\begin{theorem}
+Fix a positive integer $K$ and $0<P\le(400000K^3)^{-1}$, and put $u=P/K$. If every true edge has flip probability in $[u,P]$, every distinct TBR rival has mean excess score at least $u/2$. The probability that some such rival ties or wins on $m$ independent sites is at most $(2n)^3\exp(-mu/(40K))$.
+\end{theorem}
+\begin{proof}
+Use the same attachment costs with the Fitch bounds at $P$ on true components and at $2P$ after suppression. The old indicator has probability at most $P+40P^2\le2P$. For $L\ge32K$, independent flips on the path give reference-bit disagreement at least
+\[
+ \tfrac12[1-(1-2u)^{32K}]\ge32Ku-(32K)^2u^2=32P-1024P^2.
+\]
+After the two new-message error bounds and the old cost this leaves at least $15P-1224P^2\ge u/2$. For $L<32K$ there are fewer than $80K$ potential defects. Each has marginal probability at most $6P$, and each pair has joint probability at most $(6P)^2$ as before. The selected incompatible edge has probability at least $u$ of flipping. The same one-defect argument gives
+\[
+ \EE D\ge u(1-480KP)-36\binom{80K}{2}P^2
+      \ge u[1-480KP-115200K^3P]\ge u/2.
+\]
+Since $\PP(D=-1)\le2P$, the variance is at most $\delta+4P\le(1+8K)\delta$. Bernstein gives exponent $m\delta/(2+16K+4/3)\ge mu/(40K)$. This proves the result. The flip probability $(1-e^{-2t})/2$ is increasing and concave in expected branch length $t$ and vanishes at zero, so a length-ratio bound also bounds the flip ratio. PC2 concerns all candidate topologies and also names the four-state Jukes--Cantor model; our estimate covers the binary model's entire one-TBR neighbourhood.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{sp} M.~Steel and D.~Penny. Maximum parsimony and the phylogenetic information in multistate characters. In \emph{Parsimony, Phylogeny, and Genomics}, 162--178, 2006. \href{https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/max_pass.pdf}{\S9.9, p.~178}.
+\bibitem{pc} M.~Steel. \emph{Phylogenetics: challenges and conjectures}. Problem PC2, pp.~3--4. \href{https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/conjectures_updated.pdf}{Problem list}.
+\bibitem{thesis} M.~Steel. \emph{Distributions on bicoloured evolutionary trees}. 1989. \href{https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/msteel_thesis.pdf}{Corollary~7.29}.
+\bibitem{reu} F.~Robinson and E.~A.~Housworth. Statistical consistency of the method of maximum parsimony. Indiana University REU, 2011, pp.~127--136. \href{https://math.indiana.edu/documents/reu/reubook2011.pdf}{Research report}.
+\bibitem{nni} Formal Phylogenetics research project. Short-edge maximum parsimony throughout the nearest-neighbour interchange neighbourhood. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/703}{PR~703}.
+\end{thebibliography}
+\end{document}

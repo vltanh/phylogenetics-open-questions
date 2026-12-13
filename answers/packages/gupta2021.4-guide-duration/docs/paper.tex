@@ -1,0 +1,202 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Prb}{\mathbb P}
+\title{When a longer joint alignment run loses to a fixed guide}
+\author{OpenAI Codex \\ Research direction by The-Anh Vu-Le}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Gupta, Zaharias and Warnow report mixed results when comparing
+500-hour joint BAli-Phy runs with four-hour fixed-guide runs. We give
+the exact score boundary for mixtures of their three reported cases.
+We then construct valid alignments for which BAli-Phy's weighted
+column decoder has opposite finite-run risk orderings under two
+reversible kernels with the same joint posterior, guide tree and
+starting state. The comparison uses the same sum-of-pairs error as
+the study.
+\end{abstract}
+
+\section{The reported crossover}
+
+Gupta, Zaharias and Warnow~\cite[Table~1, \S5, p.~4681]{gupta}
+compare a four-hour BAli-Phy~3.5.0 run with a fixed estimated guide
+tree and a 500-hour run without a guide tree. Both estimates are
+posterior-decoded alignments. The comparison covers replicate R0 on
+each of three 1000-sequence simulation conditions. Their loss for
+alignments $A,R$, with nonempty sets $P(A),P(R)$ of cross-row residue
+pairs in common columns, is
+\begin{equation}\label{eq:loss}
+L(A,R)=\tfrac12\left(
+ \frac{|P(R)\setminus P(A)|}{|P(R)|}
+ +\frac{|P(A)\setminus P(R)|}{|P(A)|}
+\right).
+\end{equation}
+
+On 1000M1, reported losses are $.097$ with the guide and $.527$ without
+it. On 1000M3, they are $.029$ and $.107$. On RNAsim1, they are $.099$ and
+$.066$. Let $a,b,c$ be nonnegative weights summing to one on these
+three \emph{reported cases}. Their observed long-minus-short loss is
+\[
+\Delta=.430a+.078b-.033c.
+\]
+The long run wins exactly when $463a+111b<33$, by substitution of
+$c=1-a-b$ and multiplication by $1000$. For example, along the
+1000M3--RNAsim1 edge of this weight simplex, the long run wins when
+$b<11/37$. Along the 1000M1--RNAsim1 edge, it wins when $a<33/463$.
+If the six displayed losses were rounded to the nearest $.001$, the
+weighted difference computed from them has rounding error at most
+$.001$. On that assumption the strict inequalities $463a+111b<32$
+and $463a+111b>34$ certify a long-run or short-run win respectively
+for the unrounded scores. These are statements about the three cases
+in Table~1. Each condition supplies one replicate for this comparison, so
+the table does not determine the three condition means.
+
+\section{A decoder calculation}
+
+Fix $N\ge4$ rows of unaligned sequences and a common prefix with $C\ge1$
+aligned cross-row pairs. Append a block consisting of one residue $x$ in
+the first row and three residues $y_0,y_1,y_2$ in the second row, in
+that order. The other rows have gaps in the block. The three valid
+alignments $A_i$ have the same prefix and pair $x$ with $y_i$, with the
+other two residues in singleton columns. A common prefix of one column
+with one residue from every row gives $C=\binom N2$. More generally,
+append $M\ge1$ such consecutive blocks, each using new residue indices,
+and in $A_i$ select choice~$i$ in every block.
+
+The BAli-Phy~3.5.0 \texttt{alignment-max} weighted-sum decoder
+(\texttt{wsum}) scores a column by its empirical frequency times the
+number of residues in it. It maximizes the total column score over
+paths in the graph of observed emitted columns~\cite{source}. This is
+a specific decoder. Other posterior-decoding options optimize other
+column scores~\cite{seo}.
+
+\begin{lemma}\label{lem:decode}
+Suppose the alignment sample consists of the $A_i$, with frequencies
+$f_i$ summing to one. Every weighted-sum optimal output chooses an index
+of maximal $f_i$ in every ambiguity block. A unique maximal $f_i$
+therefore yields $A_i$. An output choosing index $i_j$ in block~$j$
+has loss against $A_k$ equal to
+$(\#\{j:i_j\ne k\})/(C+M)$.
+\end{lemma}
+
+\begin{proof}
+An emitted state records how many residues of each row it has consumed.
+Each sample traverses the same state at every block boundary. Every
+observed transition belongs to one block or the fixed common prefix.
+Within a block a path must consume $x$ in one of the three observed
+pair columns, since $x$ was never emitted alone. The remaining $y$'s
+are emitted singly in row order. Any choice that occurs in the sample
+can be concatenated across blocks because the boundary states agree.
+The bare column consisting of the pair $(x,y_i)$ has frequency $f_i$.
+A bare singleton $y_j$ has frequency $1-f_j$ regardless of its position
+relative to the pair. The score in a block selecting $i$ is
+$2f_i+\sum_{j\ne i}(1-f_j)=1+3f_i$. This proves the decoder claim.
+Both alignments have $C+M$ cross-row pairs. A disagreement removes one
+pair from each set difference in Eq.~\eqref{eq:loss}.
+\end{proof}
+
+\section{Probability of selecting each alternative determines the risk}
+
+Use labels $w,g,b$ for the three choices, with true alignment $A_I$.
+Take three distinct tree topologies $\tau_w,\tau_g,\tau_b$ on the
+same $N$ taxa. In an abstract joint posterior put mass $p_i$ on
+$(\tau_i,A_i)$, with all $p_i>0$ and $p_w<p_g<p_b$. In this model
+the truth $I$ has distribution $p$ conditional on the observed rows.
+Sampler randomness is independent of $I$ conditional on those rows.
+The guide is $\tau_g$, so the conditional guided output is exactly
+$A_g$. A full run is decoded by the weighted column rule. If $d_i$
+is the expected fraction of ambiguity blocks on which the full output
+chooses $i$, then $\sum_i d_i=1$.
+
+\begin{theorem}\label{thm:criterion}
+The expected long-minus-short loss is
+\[
+\frac{M}{C+M}
+\left((p_g-p_w)d_w-(p_b-p_g)d_b\right).
+\]
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:decode}, the fixed guide has loss expectation
+$M(1-p_g)/(C+M)$. For any block of the full output, conditional on its
+choice $i$, the chance it contributes no pair loss is $p_i$. Summing
+over blocks gives full risk $M(1-\sum_i d_ip_i)/(C+M)$. The result
+follows by subtraction and $\sum_i d_i=1$.
+\end{proof}
+
+\section{Same joint posterior, opposite finite-run orderings}
+
+\begin{theorem}\label{thm:reverse}
+Set $(p_w,p_g,p_b)=(1/10,3/10,3/5)$. For every burn-in length
+$h\ge0$ and retained sample length $n\ge3$, consider a full run started
+at $w$ using the kernel
+\[
+K_r(i,j)=(1-r)\mathbf 1\{i=j\}+r p_j,\qquad 0<r\le1.
+\]
+Every $K_r$ is reversible with the same invariant law $p$.
+Against the same fixed-guide output, the full run has strictly
+higher risk when $r=1/(10(h+n))$ and strictly lower risk when
+$r=1$. The inequalities hold for any tie choices in the decoder.
+\end{theorem}
+
+\begin{proof}
+Detailed balance follows since the off-diagonal mass is $rp_ip_j$.
+Every state communicates with every other because $rp_j>0$, and all
+diagonal entries are positive. The kernel can be realized as repetition
+of the current state with probability $1-r$, otherwise independently
+drawing a new state from $p$. Take $h+n$ transitions and retain the final
+$n$ resulting states.
+
+At the small $r$, the chance of no refresh in $h+n$ transitions is
+$(1-r)^{h+n}\ge1-(h+n)r=9/10$. The decoder then returns $A_w$,
+so $d_w\ge9/10$ and $d_b\le1/10$. The sign in
+Theorem~\ref{thm:criterion} is positive, with bracket at least
+$(2/10)(9/10)-(3/10)(1/10)=3/20$.
+
+At $r=1$ the retained states are independent. If more than half are
+$b$, their sample frequency is uniquely maximal and every block
+chooses $b$. For an odd $n$, the majority probability exceeds $1/2$:
+at success probability $1/2$ symmetry gives exactly $1/2$, and
+the majority probability is strictly increasing in the success
+probability on $(0,1)$ by coupling independent uniforms. For even
+$n=2k\ge4$, the strict-majority probability $u_{2k}$ with success
+probability $p=3/5$ increases in $k$. Indeed, if $X\sim\mathrm{Bin}(2k,p)$,
+adding two trials gains $p^2\Prb(X=k)$ and loses
+$(1-p)^2\Prb(X=k+1)$. The binomial ratio
+$\Prb(X=k+1)/\Prb(X=k)=kp/((k+1)(1-p))$ makes the gain larger than
+the loss. Thus $u_{2k}\ge u_4=297/625>2/5$.
+We obtain $d_b>2/5$ and $d_w\le1-d_b$. The bracket in
+Theorem~\ref{thm:criterion} is at most $1/5-d_b/2<0$.
+\end{proof}
+
+The two refresh kernels represent possible rates of exploration of
+alternative trees. Their construction uses the software's weighted column
+objective and the benchmark loss. The relative rates of exploration in
+the Table~1 runs are unknown. The broader wall-clock ordering remains an
+empirical question.
+
+\paragraph{Credits.}
+Maya Gupta, Paul Zaharias and Tandy Warnow posed the comparison and
+ran the published benchmark. Benjamin Redelings and Marc Suchard
+developed BAli-Phy. The-Anh Vu-Le directed the research. OpenAI Codex
+wrote the proof, checks, manuscript and Lean draft.
+
+\begin{thebibliography}{9}
+\bibitem{gupta} M. Gupta, P. Zaharias and T. Warnow,
+Accurate large-scale phylogeny-aware alignment using BAli-Phy,
+\emph{Bioinformatics} 37 (2021), 4677--4683.
+\href{https://doi.org/10.1093/bioinformatics/btab555}{doi:10.1093/bioinformatics/btab555}.
+\bibitem{source} B. Redelings et al., BAli-Phy 3.5.0,
+\href{https://github.com/bredelings/BAli-Phy/blob/6e653866b86f388be2609fe5d6be0425f27e6dcd/src/tools/alignment-max.cc}{\texttt{src/tools/alignment-max.cc}},
+weighted-sum scoring and highest-weight path.
+\bibitem{seo} T.-K. Seo, B. D. Redelings and J. L. Thorne,
+Correlations between alignment gaps and nucleotide substitution or
+amino acid replacement.
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC9407537/}{Full article}.
+\end{thebibliography}
+\end{document}

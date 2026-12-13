@@ -1,0 +1,93 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Pairs}{\mathcal P}
+\newcommand{\score}{\operatorname{SP}}
+\title{Decoder-induced underalignment and the attribution of missed protein homologies}
+\author{The-Anh Vu-Le\thanks{Directed the research and packaging. OpenAI Codex developed the arguments and drafted the manuscript, checks, and Lean source.}}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Nute, Saleh and Warnow report that BAli-Phy underaligned their biological protein benchmarks relative to structural references, while its expansion ratios were close to one on their simulations relative to known evolutionary alignments. We prove a distinct possible mechanism. The default residue-weighted column decoder in BAli-Phy 2.3.8 can give a longer alignment than every draw even under a calibrated posterior and an exact common structural and evolutionary reference. We also show that the reported point alignments cannot identify the shares of missed pairs due to reference errors, structural--evolutionary disagreement, or genuine evolutionary omissions. A within-posterior comparison quantifies the contribution of summarizing a fixed collection of draws.
+\end{abstract}
+
+\section{The observation and the evidence}
+
+Nute, Saleh and Warnow \cite[Evaluation Criteria, Fig.~3, Fig.~7, Conclusions]{nute} compared BAli-Phy 2.3.8 posterior-decoding point alignments with 1,192 biological references from BAliBASE, Homstrad, Mattbench and Sisyphus, and with known evolutionary alignments for 120 simulations. The biological benchmarks contained four to 25 sequences. The simulations had 27 taxa and used a tree estimated from a single Homstrad family, two substitution-rate settings and three indel-rate settings. They overlapped some biological summary ranges, but neither the comparison targets nor the data-generating conditions were paired family by family. The paper reports a 0.13 average precision--recall gap on biological data and average precision and recall within 0.01 for each simulation condition. It proposes reference errors, disagreement between structural and evolutionary alignment targets, and model misspecification, potentially acting together.
+
+Let a residue be identified by its sequence and its ungapped position. An alignment of fixed sequences is an ordered partition into nonempty columns with at most one residue per sequence in each column, appearing in sequence order. Write $\Pairs(A)$ for the unordered pairs of cross-sequence residues in the same column, and $L(A)$ for the column count. On common residue coordinates and for positive denominators, the reported SP-score is $\score(A,R)=|\Pairs(A)\cap\Pairs(R)|/|\Pairs(R)|$, the Modeler score is $|\Pairs(A)\cap\Pairs(R)|/|\Pairs(A)|$, and the expansion ratio is $L(A)/L(R)$.
+
+Warnow \cite[\S3.5]{warnow} revisits the contrast and again leaves the relative contributions unknown. Gupta, Zaharias and Warnow \cite[\S2 and Discussion]{gupta} subsequently studied fixed-guide-tree posterior decoding on simulations with version 3.5.0 and left biological benchmarks for further evaluation. Seo, Redelings and Thorne \cite[Results from Probabilistic Alignment Experiment, Table~3 and Database Analyses]{seo} compared summaries and draws for simulated three-taxon nucleotide alignments and reported gap/substitution dependence in 908 of 1,390 structurally informed protein alignments. Those outcomes concern different simulation conditions or different statistics. Sumanaweera et al. \cite[\S3]{sumanaweera} quantified divergence-dependent disagreement between a pairwise sequence-alignment distribution and structural correspondences. Sadowski and Taylor \cite[\S\S2--3]{sadowski} tested consistency among structural methods through transitive comparisons. These studies support measuring uncertainty and using independent audit criteria. They do not measure the competing contributions to the same BAli-Phy benchmark omissions. A companion repository draft for nute2019.2 \cite{companion} studies a distinct rate-mixture perturbation that changes the posterior being decoded.
+
+\section{Underalignment under a calibrated posterior}
+
+For the historical weighted decoder, take a finite multiset of complete alignment draws. Each nonempty column induces a directed step from its vector of per-sequence emitted counts before the column to the vector afterward. A candidate path uses observed steps with successive emitted counts equal. Different steps can come from different draws. The weight of a column $C$ is its size $|C|$ times its frequency as a bare column, with separate occurrences at different emitted-count states pooled. The decoder maximizes the sum along the path. Multiplying all scores by the number of draws yields integers. This is the default \texttt{wsum} case of \texttt{alignment-max} in the 2.3.8 source \cite[lines 75--82, 406--489, 626--657]{software}. The paper specifies posterior decoding. The analysis below concerns this weighted option and does not require inferring unreported command-line options.
+
+\begin{theorem}[A calibrated counterexample]\label{thm:decoder}
+There is a four-sequence posterior law on four equally likely valid alignments of length four, each with seven homologous pairs, for which every maximizing weighted decoding path has length five and contains exactly the six pairs shared by all draws. Relative to any possible true alignment in the law, the decoded alignment has expansion ratio $5/4$, Modeler score $1$ and SP-score $6/7$.
+\end{theorem}
+\begin{proof}
+Take sequences $\texttt{GAA},\texttt{GAA},\texttt{G},\texttt{G}$. The four initial \texttt{G} residues form a common anchor column. Write $x_1,x_2$ and $y_1,y_2$ for the two remaining residues of the first and second sequences. Use the following four post-anchor paths, each with weight $1/4$.
+\[
+\begin{array}{c|ccc}
+&\multicolumn{3}{c}{\text{Successive columns}}\\
+11 & x_1 y_1 & x_2 & y_2\\
+12 & y_1 & x_1 y_2 & x_2\\
+21 & x_1 & x_2 y_1 & y_2\\
+22 & x_1 & y_1 & x_2 y_2
+\end{array}
+\]
+This is also the exact posterior in a simple finite indel experiment. The common ancestral local sequence is \texttt{GA}. The first two lineages each retain the ancestral \texttt{A} and independently insert one identical letter immediately before or after it with equal probability. The other two lineages lose the \texttt{A}. The four histories give the same observed sequences. When two insertions share one slot, put the first sequence's insertion before the second sequence's insertion. This fixes an order of nonhomologous residues without changing any evolutionary pair. The ideal structural and evolutionary pair targets may both retain the ancestral pairs. This construction uses the decoder's objective, without assuming this finite experiment is BAli-Phy's default generative model.
+
+Each possible singleton tail column occurs twice and each paired tail column occurs once. With count weights, all tail steps therefore have weight two. The all-singleton path $x_1,y_1,x_2,y_2$ is feasible by using the prefix of path 22 and the suffix of path 11. It earns tail weight eight. Any admissible path with at least one paired tail column has at most three tail steps and earns at most six. The anchor contributes 16 and is mandatory. Thus every optimum uses four tail singletons and has only the six pairs among the four anchor residues, while every true alignment has those six plus one.
+\end{proof}
+
+With the same four histories, a reference selected as any one of the four truths has posterior-mean recall $25/28$ because exactly one quarter of the draws recovers its tail pair. The decoded recall $6/7=24/28$ is lower by $1/28$. The mean draw length equals the true length. If the posterior instead puts all weight on any one supported alignment, its only path recovers the truth exactly. Hence, a difference in conditional ambiguity is sufficient to create a contrast between two study regimes even when each has a correct inference law and exact reference.
+
+\section{Limits of attribution from point alignments}
+
+For a decoded alignment $B$ and reference $R$, the observed reference misses are $M=\Pairs(R)\setminus\Pairs(B)$. Let $S$ be an ideal structural alignment under a specified structural criterion, and $E$ a true evolutionary alignment. Use the disjoint partition
+\[
+M=(M\setminus\Pairs(S))\ \dot\cup\ ((M\cap\Pairs(S))\setminus\Pairs(E))\ \dot\cup\ (M\cap\Pairs(S)\cap\Pairs(E)).
+\]
+These are reference pairs unsupported by the structural criterion, structurally supported pairs without common descent, and true evolutionary pairs omitted by the report. This last count includes errors from several sources. Theorem~\ref{thm:decoder} shows that it cannot be identified with model misspecification.
+
+\begin{theorem}[Unidentified attribution shares]\label{thm:nonid}
+For any two valid alignments $B,R$ of the same sequences with $M\ne\varnothing$, the point alignments and their scores are compatible with assigning all missed pairs to any one of the three categories. This holds even among worlds with $\Pairs(B)\cap\Pairs(R)\subseteq\Pairs(E)\subseteq\Pairs(S)\subseteq\Pairs(R)$ and valid alignment paths. Over mixtures of observationally identical worlds, every expected attribution vector in the simplex is attainable.
+\end{theorem}
+\begin{proof}
+Split each reference column according to its intersection with columns of $B$, using any order within each original reference column. This preserves each sequence's residue order because a reference column contains at most one residue from that sequence. The new valid alignment $H$ has exactly $\Pairs(H)=\Pairs(B)\cap\Pairs(R)$. Use the assignments $(S,E)=(H,H),(R,H),(R,R)$. They assign all missed pairs to the first, second, and third categories, respectively, with identical observed alignments and scores. A mixture of these worlds keeps those observables fixed and has the desired expected proportions. This concerns the score observation model, without a structural criterion or additional biological constraints specifying which worlds are plausible.
+\end{proof}
+
+Holding fixed separate simulation outputs with known alignment truth does not change the construction, which varies only the latent biological alignments. Actual biological contributions require additional evidence. The mixture conclusion concerns expected shares. Integer-valued shares within one fixed dataset can be constrained by transitivity of column membership.
+
+\section{A comparison that can be measured on held-fixed draws}
+
+Let $A_1,\ldots,A_K$ be the posterior draws used to calculate $B$ and let $p_e$ be the fraction of draws containing pair $e$. Bars below denote the mean over those draws. Algebra gives
+\begin{align*}
+1-\score(B,R)&=(1-\overline{\score(A_i,R)})
+ +\big(\overline{\score(A_i,R)}-\score(B,R)\big),\\
+\overline{\score(A_i,R)}&=\frac{\sum_{e\in\Pairs(R)}p_e}{|\Pairs(R)|},\\
+\frac{L(B)}{L(R)}-1&=\left(\frac{\overline{L(A_i)}}{L(R)}-1\right)
+ +\frac{L(B)-\overline{L(A_i)}}{L(R)}.
+\end{align*}
+The second term on each loss line measures the signed change from reporting the decoder instead of a draw. It holds the input, fitted posterior sample and benchmark target fixed. The first terms can still contain evolutionary and structural discrepancy, reference error, fit, sampling, and limited information. A positive excess under the historical decoder is a falsifiable prediction of the mechanism in Theorem~\ref{thm:decoder}. An empirical contrast should report these terms within each family and under simulation conditions matched by the taxon count, length, and divergence range, without treating matching on these summaries as proof that the data-generating laws coincide. A comparison using biological structural references and simulated evolutionary truth still compares different targets.
+
+The Dryad archive describes the reference and posterior-decoding point alignments \cite{data}. Its listed files do not document retained posterior draws. The public file route also returned HTTP 403 in this work. The executable independently enumerates the synthetic decoder paths and checks the two loss identities there. No empirical decomposition of the 2019 benchmark is asserted.
+
+\begin{thebibliography}{9}
+\bibitem{nute} M. Nute, E. Saleh, T. Warnow, Evaluating statistical multiple sequence alignment in comparison to other alignment methods on protein data sets. \emph{Syst. Biol.} 68(3), 396--411, 2019. \href{https://doi.org/10.1093/sysbio/syy068}{DOI}.
+\bibitem{warnow} T. Warnow, Revisiting evaluation of multiple sequence alignment methods. \emph{Methods Mol. Biol.} 2231, 299--317, 2021. \href{https://doi.org/10.1007/978-1-0716-1036-7_17}{DOI}.
+\bibitem{software} B. Redelings and M. Suchard, \texttt{alignment-max.C}, BAli-Phy release 2.3.8, commit \texttt{e0c7c5847994d699e61ebd21814b46c0630d5603}. \href{https://github.com/bredelings/BAli-Phy/blob/e0c7c5847994d699e61ebd21814b46c0630d5603/src/tools/alignment-max.C}{Pinned implementation}.
+\bibitem{gupta} M. Gupta, P. Zaharias, T. Warnow, Accurate large-scale phylogeny-aware alignment using BAli-Phy. \emph{Bioinformatics} 37(24), 4677--4683, 2021. \href{https://doi.org/10.1093/bioinformatics/btab555}{DOI}.
+\bibitem{seo} T.-K. Seo, B. D. Redelings, J. L. Thorne, Correlations between alignment gaps and nucleotide substitution or amino acid replacement. \emph{PNAS} 119(34), e2204435119, 2022. \href{https://doi.org/10.1073/pnas.2204435119}{DOI}.
+\bibitem{sumanaweera} D. Sumanaweera et al., On the reliability and the limits of inference of amino acid sequence alignments. \emph{Bioinformatics} 38(Suppl. 1), i255--i263, 2022. \href{https://doi.org/10.1093/bioinformatics/btac247}{DOI}.
+\bibitem{sadowski} M. I. Sadowski, W. R. Taylor, Evolutionary inaccuracy of pairwise structural alignments. \emph{Bioinformatics} 28(9), 1209--1215, 2012. \href{https://doi.org/10.1093/bioinformatics/bts103}{DOI}.
+\bibitem{companion} Formal Phylogenetics, Heterotachy can reverse weighted alignment decoding, catalogue draft for nute2019.2. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/1434}{PR 1434}.
+\bibitem{data} M. Nute, E. Saleh, T. Warnow, data from \emph{Evaluating statistical multiple sequence alignment in comparison to other alignment methods on protein data sets}, Dryad, Oct. 15, 2018, version 22638. \href{https://doi.org/10.5061/dryad.8k821ds}{Dataset DOI}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,295 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Compatible split scores between Buneman's index and ball clusters}
+\author{Formal Phylogenetics research draft}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Buneman's 1971 discussion suggests asymmetrizing a split so that
+one side becomes a ball cluster in the one-sided limit. We give an
+explicit family of contrast scores on a symmetric dissimilarity.
+The symmetric endpoint is Buneman's index and the one-sided endpoint
+is precisely the strict ball-cluster test. At every parameter the
+underlying positive splits are compatible. A continuous reconstruction
+gives the Buneman tree at one endpoint and an ultrametric retraction
+at the other. An incremental algorithm finds the weighted splits
+for a fixed parameter in $O(n^4)$ arithmetic operations.
+\end{abstract}
+
+\section{Oriented contrasts}
+Buneman defines an elementary dissimilarity and weight for an unordered
+split on p.~390 of \cite{buneman}. The paper works with a symmetric
+dissimilarity. On p.~394 it describes an extension in which one side
+ceases to contribute in the extreme case and the remaining side becomes
+one of Jardine's ball clusters. It gives no formula for the
+intermediate cases. We keep the input dissimilarity symmetric and put
+the asymmetry in the way the sides of the split are tested and combined.
+
+Let $X$ be a finite nonempty set and $D$ a symmetric nonnegative
+dissimilarity on $X$ with zero diagonal. For a nonempty proper subset
+$A$ write $B=X\setminus A$, and interpret $A$ as the specified side of
+the split. For $0\le t\le1$ define
+\begin{align}
+Q_t(a,b;c,d)
+  &=\tfrac{1+t}{2}(D(a,c)-D(a,b))
+     +\tfrac{1-t}{2}(D(b,d)-D(c,d)),\label{eq:contrast}\\
+m_t(A)&=\min_{a,b\in A,\ c,d\in B} Q_t(a,b;c,d),&
+u_t(A)&=\max\{0,m_t(A)\}.\label{eq:score}
+\end{align}
+Repeated labels within a side are allowed, as in the original formula.
+A strict ball cluster is a nonempty proper $A$ for which
+$D(a,b)<D(a,c)$ whenever $a,b\in A$ and $c\notin A$.
+Bertrand and Janowitz \cite[Remark 3]{bertrand} attribute this
+condition to Jardine, referring to \cite{jardine}. Sneath and Sokal
+\cite[§5.2, pp.~198--199]{sneath} describe a stronger criterion using the global
+diameter and nearest cross distance. We also give a construction for
+that criterion below.
+
+\begin{theorem}\label{thm:compat}
+For every $t\in[0,1]$ the unordered splits with at least one positive
+side score are pairwise compatible. At $t=0$, $m_0(A)$ equals the
+original Buneman index of $A\mid B$. At $t=1$, $u_1(A)>0$ if and only
+if $A$ is a strict ball cluster, and the positive sides are laminar.
+\end{theorem}
+\begin{proof}
+If the splits of $A$ and $C$ are incompatible, choose
+$a\in A\cap C$, $b\in A\setminus C$, $c\in C\setminus A$ and
+$d\notin A\cup C$. The score for $A$ is at most $Q_t(a,b;c,d)$
+and the score for $C$ is at most $Q_t(a,c;b,d)$. These numbers
+are negatives of each other. Thus the two chosen orientations
+cannot both be positive. The argument applies to any choice of
+the positive side of each unordered split.
+At $t=0$, the expression in the minimum is
+$(D(a,c)+D(b,d)-D(a,b)-D(c,d))/2$. Symmetry of $D$ gives equal
+scores for the two orientations. At $t=1$ the last difference
+drops out, so positivity is exactly the strict ball-cluster condition.
+If two ball clusters overlapped without nesting, choosing $a,b,c$
+as above would force both $D(a,b)<D(a,c)$ and its reverse.
+\end{proof}
+
+\section{Reconstructed dissimilarities}
+For every taxon $x$ and pair $x,y$ put
+\[
+ P_t(x)=\sum_{A\ni x}u_t(A),\qquad
+ M_t(x,y)=\sum_{A\ni x,y}u_t(A),\qquad
+ H_t=\max_{x\in X}P_t(x),
+\]
+where the sums range over nonempty proper subsets. Define $R_t(x,x)=0$
+and for distinct $x,y$ set
+\begin{equation}\label{eq:reconstruct}
+ R_t(x,y)=\tfrac{1-t}{2}\bigl(P_t(x)+P_t(y)\bigr)+tH_t-M_t(x,y).
+\end{equation}
+The ordinary split contribution is
+$(P_t(x)+P_t(y))/2-M_t(x,y)$, the sum of the oriented cut indicators
+with coefficients $u_t(A)/2$. The remaining contribution attaches
+length $t(H_t-P_t(x))/2$ at each taxon $x$. Equivalently, the raw
+single-side kernel has values $0$ within $A$, $1+t$ across the split
+and $2t$ outside $A$ off the diagonal, with a common correction to
+choose the height $H_t$. Thus at $t=1$ the kernel only distinguishes
+whether both taxa belong to $A$.
+
+\begin{theorem}\label{thm:reconstruct}
+For every $0\le t\le1$ the map $(t,D)\mapsto R_t$ is continuous and
+$R_t$ is an additive tree pseudometric. At $t=0$, $R_0$ is
+Buneman's original reconstruction, hence $R_0=D$ exactly when $D$
+satisfies the four-point inequality. At $t=1$ the output $R_1$
+is an ultrametric pseudometric, and $R_1=D$ exactly when $D$
+satisfies the ultrametric inequality.
+\end{theorem}
+\begin{proof}
+The cut contributions in \eqref{eq:reconstruct} form a nonnegative
+sum on compatible unordered splits by Theorem~\ref{thm:compat}.
+The extra taxon terms are nonnegative singleton cut contributions.
+Singleton splits are compatible with all splits. By the split
+representation of trees \cite[Lemmas 1--3 and p.~390]{buneman},
+this is an additive tree pseudometric. All minima and sums over
+subsets are finite, as is the maximum defining $H_t$, so the
+construction is continuous. At $t=0$ the two orientations of each
+split give equal half-contributions, recovering Buneman's transform
+and its four-point fixed-point test \cite[Theorem 2]{buneman}.
+
+For $t=1$, suppose $x,y,z$ are distinct. Let $\mathcal C_{xz}$
+and $\mathcal C_{yz}$ be the positive clusters containing the
+indicated pairs. These families are nested as collections.
+Indeed, clusters from their set differences would both contain
+$z$, while one contains $x$ and excludes $y$ and the other contains
+$y$ and excludes $x$, contradicting laminarity. The smaller family
+is contained in $\mathcal C_{xy}$. Thus
+$M_1(x,y)\ge \min(M_1(x,z),M_1(y,z))$, which gives the ultrametric
+inequality for $H_1-M_1$. Repeated labels pose no difficulty since
+the diagonal is zero and values are nonnegative.
+
+If $D$ is already an ultrametric pseudometric, its proper closed
+balls, including the zero-distance classes, are exactly the
+strict ball clusters. To see this, for any $a\in A$ the maximum
+distance to a member of $A$ equals its diameter $h(A)$ by the
+ultrametric inequality. A strict ball cluster is therefore the
+closed ball of that radius about any of its members. Conversely
+all points outside a closed ball have larger distance to its
+members than the diameter of the ball. For such a proper cluster
+$A$, distances to a fixed exterior point are independent of the
+member of $A$. The smallest exterior distance is the diameter
+of the smallest larger ball $A^+$, allowing $A^+=X$. Hence
+$u_1(A)=h(A^+)-h(A)$. Along the chain containing a taxon $x$,
+these differences telescope from height zero to $h(X)$.
+For a pair $x,y$ shared clusters telescope from height $D(x,y)$
+to $h(X)$, with an empty chain when $D(x,y)=h(X)$. It follows
+that $H_1=h(X)$ and $R_1(x,y)=D(x,y)$.
+\end{proof}
+
+\begin{proposition}\label{prop:examples}
+At every $t>0$ an intermediate or one-sided reconstruction can have
+an internal split absent from the symmetric reconstruction.
+For every $t<1$ there is an input with positive sides that overlap
+without nesting.
+\end{proposition}
+\begin{proof}
+Use the star tree on four taxa whose pendant lengths on $A$ are
+$1,1$ and on $B$ are $3,3$. The within-side distances are $2,6$
+and the cross distances are $4$. With distinct labels on each
+side, $Q_t$ equals $2t$ for the orientation $A$, and $-2t$ for $B$.
+Repeated labels can only increase these values. Hence the
+nontrivial split $A\mid B$ has coefficient $t$ for $t>0$,
+whereas at $t=0$ the reconstruction is the original star.
+For the second claim take the equilateral dissimilarity on three
+taxa with off-diagonal value one. Each two-element side has
+score $(1-t)/2>0$ when $t<1$, and two such sides overlap without
+nesting. The unordered splits are still compatible.
+\end{proof}
+
+Each score is the minimum of finitely many affine functions of
+$t$. The set of parameters with $m_t(A)>0$ is therefore an
+interval, possibly empty or truncated at an endpoint. For a
+perturbation of the input of sup norm at most $\epsilon$, each
+score changes by at most $2\epsilon$: the two differences in
+\eqref{eq:contrast} each change by at most $2\epsilon$ and their
+nonnegative coefficients sum to one. The clipped score has the
+same bound. This gives a certificate of survival for each
+positive side whose margin exceeds $2\epsilon$.
+
+\paragraph{Global gap version.}
+Let
+\[
+ g(A)=\min_{a\in A,c\notin A}D(a,c)-\max_{a,b\in A}D(a,b).
+\]
+Replace $m_t(A)$ by $m'_t(A)=(1-t)m_0(A)+t g(A)$ and use the
+same clipping and reconstruction. For the crossing witnesses of
+Theorem~\ref{thm:compat}, the bounds
+$m_0(A)\le Q_0(a,b;c,d)$ and $g(A)\le D(a,c)-D(a,b)$ imply
+$m'_t(A)\le Q_t(a,b;c,d)$, and likewise for the other side.
+Thus the same compatibility argument works. At $t=1$ positive
+sides satisfy the global strict-gap criterion $g(A)>0$ and hence
+the anchorwise strict-ball condition. Their weights therefore give
+an ultrametric by the laminarity proof in Theorem~\ref{thm:reconstruct}.
+On ultrametric input, the two definitions of a positive cluster
+agree, and the corresponding positive margins both equal the
+parent diameter minus the cluster diameter. Hence this version
+has the same endpoint fixed-point characterizations. The stability
+bound also holds because both $m_0$ and $g$ change by at most
+$2\epsilon$.
+
+\section{Computing the intermediate scores}
+\begin{theorem}\label{thm:algorithm}
+For fixed $t\in[0,1]$ the positive sides and $R_t$ can be computed
+with $O(n^4)$ arithmetic operations and $O(n^3)$ space, where
+$n=|X|$.
+\end{theorem}
+\begin{proof}
+Add taxa one at a time, retaining all positive sides on the
+current subset. If both sides of a positive split on the
+expanded subset meet the old subset, its restriction was
+positive because it checked fewer tuples. The only other
+candidate is the new singleton split, with either orientation.
+Thus it suffices to extend stored orientations by adding the new
+taxon on either side, and to test the two new singleton orientations.
+There are $O(k)$ candidates when the subset size is $k$ because
+the positive unordered splits are compatible and a tree on $k$
+labels displays at most $2k-3$ distinct splits for $k\ge2$
+\cite[Lemmas 6--7]{buneman}.
+
+For each cached orientation $A\mid B$, store for $(b,c)\in A\times B$
+the two arrays
+\[
+ U_{bc}=\min_{a\in A}(D(a,c)-D(a,b)),\qquad
+ V_{bc}=\min_{d\in B}(D(b,d)-D(c,d)).
+\]
+The minimum in \eqref{eq:score} is the minimum over $(b,c)$ of
+$((1+t)U_{bc}+(1-t)V_{bc})/2$: the other two indices vary
+independently. When a new taxon joins $A$, only $U$ needs updating
+at the old pairs, by comparing to the new candidate for $a$.
+Initialize the newly created pairs with $b$ equal to the new
+taxon by scanning $a$ and $d$. The case of joining $B$ is the
+corresponding update of $V$ and the new $c$ pairs. Each expansion
+costs $O(k^2)$ and the two singleton orientations each have
+$O(k)$ pairs that can be initialized by scans of length $O(k)$.
+Thus the work is $O(k^3)$ per stage, with $O(k^3)$ storage for
+the arrays of current and next orientations. The final
+reconstruction from $O(n)$ sides takes $O(n^3)$ operations.
+For the global gap version, use the same arrays at $t=0$ and
+compute $g(A)$ by scanning its cross and within-side pairs in
+$O(k^2)$ time per candidate. Positive orientations still restrict
+positively because both $m_0$ and $g$ can only increase when
+restricting to a smaller subset with both sides present.
+\end{proof}
+
+Berry and Bryant \cite[Sections 2.4.1 and 3]{berry} treat
+symmetric positive quartet scores and give a faster cubic
+algorithm for the ordinary endpoint. Brodal et al.
+\cite[Section 3]{brodal} use staged taxa insertion for related
+Buneman computations. The new elements here are the asymmetry
+in \eqref{eq:contrast}, its ball-cluster endpoint and the
+reconstruction at intermediate parameters. Directed-distance tree
+theory, for example Hirai and Koichi \cite[Corollary 3.3]{hirai},
+puts asymmetry in the input matrix. The Farris transform stretches
+leaf paths using a chosen anchor \cite[eq.~(6)]{farris}; the
+padding in \eqref{eq:reconstruct} is derived from scores on both
+orientations and uses no chosen anchor. Buneman's unpublished
+intermediate formulas are unspecified in the 1971 discussion.
+The family here gives one constructive realization of the
+stated endpoints and a direct example of additional structure.
+A local fixed-point criterion at intermediate parameters and
+empirical criteria for choosing a parameter are separate questions.
+
+\paragraph{Credits.}
+Peter Buneman posed the motivating question and gave the
+symmetric construction. N. Jardine, C. J. van Rijsbergen and
+C. J. Jardine introduced the ball-cluster approach.
+The-Anh Vu-Le directed the catalogue research. OpenAI Codex
+derived and drafted this family, algorithm, checks and Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{buneman} P. Buneman. The recovery of trees from measures of
+dissimilarity. In \emph{Mathematics in the Archaeological and Historical
+Sciences}, pp.~387--395. Edinburgh University Press, 1971.
+\href{https://homepages.inf.ed.ac.uk/opb/homepagefiles/phylogeny-scans/manuscripts.pdf}{Author scan}.
+\bibitem{jardine} N. Jardine, C. J. van Rijsbergen and C. J. Jardine.
+Evolutionary rates and the inference of evolutionary tree forms.
+\emph{Nature} 224 (1969), 185.
+\href{https://doi.org/10.1038/224185a0}{DOI}.
+\bibitem{bertrand} P. Bertrand and M. F. Janowitz. Pyramids and weak
+hierarchies in the ordinal model for clustering. \emph{Discrete Applied
+Mathematics} 122 (2002), 55--81.
+\href{https://doi.org/10.1016/S0166-218X(01)00354-7}{DOI}.
+\bibitem{sneath} P. H. A. Sneath and R. R. Sokal.
+\emph{Numerical Taxonomy: The Principles and Practice of Numerical
+Classification}. W. H. Freeman, 1973.
+\href{https://library.dbca.wa.gov.au/FullTextFiles/600365.pdf#page=109}{Scan of pp.~198--199}.
+\bibitem{berry} V. Berry and D. Bryant. Faster reliable phylogenetic
+analysis. \emph{RECOMB}, 59--68, 1999.
+\href{https://www.maths.otago.ac.nz/~dbryant/Papers/99Recomb.pdf}{Author copy}.
+\bibitem{brodal} G. S. Brodal, R. Fagerberg, A. {\O}stlin,
+C. N. S. Pedersen and S. S. Rao. Computing refined Buneman trees
+in cubic time. \emph{WABI}, 2003.
+\href{https://cs.au.dk/~gerth/papers/wabi03.pdf}{Author copy}.
+\bibitem{hirai} H. Hirai and S. Koichi. On tight spans and tropical
+polytopes for directed distances. 2010.
+\href{https://arxiv.org/abs/1004.0415}{Preprint}.
+\bibitem{farris} G. Dasarathy, E. Mossel, R. Nowak and S. Roch.
+A stochastic Farris transform for genetic data under the multispecies
+coalescent with applications to data requirements.
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC9258723/}{Full text}.
+\end{thebibliography}
+\end{document}

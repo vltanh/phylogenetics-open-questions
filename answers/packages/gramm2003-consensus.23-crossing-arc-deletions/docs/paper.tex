@@ -1,0 +1,168 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Arc-preserving common subsequences with crossing arcs and few deletions}
+\author{Formal Phylogenetics project research draft}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Gramm asked for the parameterized complexity of two-sided deletion on two
+arc-annotated words, when one or both annotations permit crossing arcs.
+We solve the case with one nested input in $O(4^{k_A}3^{k_B}(n+1))$ time,
+where $k_A$ bounds deletions on the crossing input and $k_B$ bounds deletions
+on the nested input. For two crossing inputs, we give an algorithm fixed-parameter
+tractable in the deletion budget and the minimum number of arcs whose removal
+makes either input nested. The deletion-only classification for two unrestricted
+matchings remains open.
+\end{abstract}
+
+\section{The two deletion budgets}
+A word has a letter at each of its linearly ordered positions. Its annotation
+is a matching on the positions. Two arcs cross when their endpoints interleave.
+A nested matching has no crossing. A solution matches equal letters in order:
+for every two matched pairs $(i,u),(j,v)$ with $i<j$, the arc $ij$ is present
+if and only if $uv$ is present. A deleted position loses all incident arcs.
+Thus the induced annotations must agree, including absent arcs. We decide
+whether at most $k_A,k_B$ positions may be deleted from $A,B$, respectively.
+Write $K=k_A+k_B$ and $n=\max\{|A|,|B|\}$. The decision version for an
+output length $\ell$ sets $k_A=|A|-\ell$ and $k_B=|B|-\ell$.
+Conversely set $\ell=\max(0,|A|-k_A,|B|-k_B)$ and reject if it exceeds
+the shorter length. An alignment of greater length can be shortened on both
+sides. One may therefore normalize budgets to this $\ell$ before using a
+solver stated for exact deletions.
+
+Gramm gives these annotation classes on pp.~138--139 and poses the two cases
+together in Section 8.4, question 2, p.~153 \cite{Gramm}. The nested algorithm
+of Alber et al.\ \cite{Alber} was improved by Blin, Jiang and Vialette:
+their Theorem~1 solves \emph{two nested inputs} in $O(3^K(n+1))$ time
+\cite{BJV}. Marx and Schlotter's Theorem~1 allows arbitrary annotations
+but permits position deletions only from the target \cite{MS}. In particular,
+the hardness for the parameter \emph{length of the answer} mentioned by Gramm
+leaves his deletion question unanswered.
+
+\section{One nested input}
+\begin{lemma}\label{ob}
+If $B$ is nested and arcs $ac,bd$ of $A$ satisfy $a<b<c<d$, every feasible
+alignment deletes at least one of $a,b,c,d$ in $A$.
+\end{lemma}
+\begin{proof}
+Retaining all four would give four increasing images supporting an interleaved
+pair of arcs in $B$.
+\end{proof}
+
+\begin{theorem}\label{mixed}
+With one nested input the two-sided deletion decision takes
+$O(4^{k_A}3^{k_B}(n+1))$ time.
+\end{theorem}
+\begin{proof}
+When $A$ contains a crossing, branch over deleting each of its four endpoints
+and debit the first budget. A crossing at zero first budget is infeasible.
+Lemma~\ref{ob} makes the branches exhaustive. Restoring the removed base as
+a deletion lifts any solution to its parent. Once $A$ is nested use Theorem~1
+of \cite{BJV} with the remaining normalized budgets.
+
+A scan of the ordered positions uses a stack of left endpoints. A right endpoint
+whose partner is not on top exhibits a crossing with the arc on top. Otherwise pop.
+Deletion, copying and this scan cost $O(n+1)$ per node with partner arrays.
+At depth $d$ the nested-solver calls cost $O(3^{k_A-d+k_B}(n+1))$ each.
+Their depths satisfy $\sum_{\rm leaves}4^{-d}\le1$ in any tree of outdegree
+at most four: distribute unit weight from the root, giving each child one
+quarter of the parent weight. Substituting $3^{k_A-d}\le4^{k_A-d}$ gives
+the asserted total, including $O(4^{k_A})$ searches for crossings.
+\end{proof}
+
+\section{Two inputs with crossing arcs}
+Let $H$ be a collection of $h$ arcs of $B$ meeting every crossing, in the
+sense that removing these arcs leaves a nested matching. Here an arc may be
+removed \emph{for computing the parameter}. The allowed edits in the problem
+remain position deletions. A smallest $H$ is computable in $O(n^2)$ time and
+space: on the interval $[i,j]$ maximize the number of arcs kept. One may skip
+$i$ or, if its unique mate $p$ lies in $(i,j]$, take $ip$ and add the two
+interval optima on $(i,p)$ and $(p,j]$. A retained arc cannot connect these
+two intervals without crossing $ip$. Empty intervals have value zero.
+Trace back an optimum and take its complement. Either word may be used to
+obtain the smaller cover. In that case relabel the words and their budgets so
+that the cover belongs to $B$; the uniform factor for either ordering is $4^K$.
+
+\begin{lemma}\label{branch}
+For a marked arc $uv\in H$ with $u<v$ there are at most $K+3$ choices:
+delete $u$, delete $v$, or identify the arc in $A$ matched to $uv$.
+Every feasible alignment realizes at least one choice.
+\end{lemma}
+\begin{proof}
+If both endpoints survive, write $i$ for the image of $u$ in $A$. The number
+of matched positions preceding them is equal. Comparing deleted prefixes gives
+$u-k_B\le i\le u+k_A$ in the original ranks (we use zero-based positions).
+Each of the at most $K+1$ values of $i$ has at most one mate $j$. Check $j>i$,
+the analogous rank bound for $v$, and the letters at both endpoints.
+\end{proof}
+
+\begin{theorem}\label{cover}
+For two matchings, the two-sided deletion problem is solvable in
+\[
+ O\!\left(n^2+(K+3)^h\,4^{k_A}3^{k_B}(n+hK+1)^{O(1)}\right).
+\]
+It is fixed-parameter tractable in $K+h$.
+\end{theorem}
+\begin{proof}
+Enumerate a choice from Lemma~\ref{branch} for each marked arc.
+Collect the requested deletions in $D\subseteq B$ and the promised matched
+endpoints as pairs of anchors. Reject if $|D|>k_B$ or if the promised pairs
+fail to form an increasing partial bijection. The endpoints of distinct marked
+arcs are disjoint. Charge and perform the deletions in $D$; for a broken arc
+the other endpoint may still be deleted in the residual problem.
+Erase every marked surviving arc and its prescribed counterpart in $A$.
+Every anchor is now isolated because each input annotation is a matching.
+The residual $B$ is nested.
+
+Compile the promises into an ordinary instance of Theorem~\ref{mixed}.
+Replace each anchor in both words by $K+1$ consecutive arc-free copies of
+a private letter used only at these two corresponding positions. Ordinary
+letters are from a disjoint alphabet. Retain the two remaining budgets.
+An alignment respecting the promises extends by matching each run in full.
+Conversely, at least one copy of each run must survive, since the whole run
+exceeds either residual budget. Only the corresponding run can match it.
+Collapse the matched copies to one anchor. Counting ordinary deletions shows
+that each original budget is respected even if some copies were lost.
+The erased surviving arcs now have their endpoints matched in pairs. The
+broken arcs have an endpoint deleted, so restoring all arcs yields precisely
+the required induced relation. This proves both directions for the disjunction
+over the choices. There are at most $(K+3)^h$ branches and at most $2hK$ new
+positions per word, giving the bound. The added alphabet symbols can be
+encoded by tagged integers.
+\end{proof}
+For $q$ arcs $(i,q+i)$, $0\le i<q$, every two cross. Taking identical inputs
+gives a yes instance at $K=0$ with $h=q-1$. Thus a bound on $h$ in terms of
+$K$ does not follow from feasibility. Theorem~\ref{cover} settles a parameterized
+subclass of Gramm's second case.
+
+\paragraph{Software and attribution.}
+The repository supplied the question ID. OpenAI Codex developed the reductions,
+wrote the software and prepared the formalization draft. The Python reference
+implementation uses the nested endpoint recurrence from Section~3 of \cite{BJV}
+with its identical-interior and identical-suffix shortcuts; it omits the
+additional one-deletion shortcuts used for the base $3$ in that paper. The
+asymptotic bounds above use the published subroutine. Independent finite
+enumeration of induced subwords checks the implementation on small inputs.
+The Lean sources state five targets and contain five unfinished library proofs.
+The marker construction and both reductions have concrete Lean definitions.
+The interval recurrence and machine running times are justified in this text.
+Lean compilation is deferred.
+\begin{thebibliography}{9}
+\bibitem{Gramm} J. Gramm, \emph{Fixed-Parameter Algorithms for the
+Consensus Analysis of Genomic Data}, doctoral dissertation (2003), Chapter 8, esp.\ p.~153.
+\url{https://d-nb.info/973911271/34}.
+\bibitem{Alber} J. Alber, J. Gramm, J. Guo and R. Niedermeier, Towards optimally
+solving the longest common subsequence problem for sequences with nested arc
+annotations in linear time, CPM (2002), pp.~99--114.
+\bibitem{BJV} G. Blin, M. Jiang and S. Vialette, The longest common subsequence
+problem with crossing-free arc-annotated sequences, SPIRE (2012), pp.~130--142,
+Section~3, Theorem~1. \url{https://doi.org/10.1007/978-3-642-34109-0_14}.
+\bibitem{MS} D. Marx and I. Schlotter, Parameterized complexity of the
+arc-preserving subsequence problem, WG (2010), Theorem~1.
+\url{https://www.cs.bme.hu/~dmarx/papers/marx-schlotter-wg2010.pdf}.
+\end{thebibliography}
+\end{document}

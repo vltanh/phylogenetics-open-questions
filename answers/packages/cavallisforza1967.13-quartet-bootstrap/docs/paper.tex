@@ -1,0 +1,238 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{An exact topology-refitting bootstrap for the four-population additive tree of Cavalli-Sforza and Edwards}
+\author{Formal Phylogenetics research draft}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The four-population example in Cavalli-Sforza and Edwards (1967) reports
+tree dimensions without standard deviations because several tree forms
+are possible. For the unrooted additive-tree analysis in the same
+example, we calculate the empirical bootstrap distribution by refitting
+the topology and lengths in every sample of five blood-group systems.
+The historically selected internal split appears in $3068$ of $3125$
+ordered samples. Its standard deviation is $0.10103$ with zero length
+when absent and $0.09515$ conditional on selection. The calculation
+does not supply the standard deviations from the paper's preferred
+rooted modified-likelihood estimator.
+\end{abstract}
+
+\section{Historical estimators and inputs}
+Cavalli-Sforza and Edwards \cite{cse}, p.~566, mention standard deviations
+after selecting rooted form 15 by their modified likelihood method and
+propose examining the effect of perturbing populations in character space.
+Their algorithm alternates fitting spatial ancestral positions at fixed
+node times by likelihood (equation~3, p.~560) and fitting times at fixed
+positions by least squares (equation~6, p.~561). Tables~7 and~8 list
+spatial branch lengths, spatial node coordinates and drift-time
+coordinates. The unrooted additive-tree method in the same example
+instead fits the six observed pair distances by least squares for each
+unrooted form. This gives another case of their uncertainty question:
+one can compute variability from both fitting the edge lengths and
+choosing the unrooted topology on a new sample.
+
+We resample whole blood-group systems and rebuild all six distances
+together, thereby preserving their dependence within each system. This
+defines an empirical five-locus resampling law. The five systems have
+different numbers of alleles and were chosen for convenience
+\cite[p.~565]{cse}. We do not assume this empirical law estimates
+a common biological sampling law for these systems. In particular it does
+not account for sampling people within each population. Felsenstein
+\cite[pp.~783--784,~786]{felsenstein} gives the general character
+resampling and refitting procedure and discusses variance estimation and
+topology. Thompson \cite[§5.1, Tables~5.1(b)--(c)]{thompson} gives local
+support limits for split times using a different likelihood and data.
+Bickel \cite[§2.1]{bickel} discusses confidence levels that account for
+clade uncertainty. The quantity here is the empirical sampling
+standard deviation of a specified coordinate of the fitted tree.
+
+Use the published order (Eskimo, Bantu, English, Korean) for the four
+sample labels and the five locus-specific chord columns of Table~2,
+p.~563, in their displayed precision. One entry is inconsistent:
+for Bantu--Korean Fy the arc is $0.7974$ and the chord is printed
+as $0.6871$. The caption's arc and chord formulas give the chord
+$4\sin(\pi \cdot 0.7974/4)/\pi=0.746286\ldots$ and the combined
+distance $1.003594\ldots$ using that value and the other four printed
+chords. The printed chord instead gives $0.960397\ldots$, inconsistent
+with the combined value $1.0036$. Our primary calculation replaces
+the entry by $0.7463$ and the sensitivity calculation retains $0.6871$.
+
+\section{Least squares on a quartet}
+The four labels are $0,1,2,3$. For a split $s=ab\mid cd$, write
+$S_s=D_{ab}+D_{cd}$ for the within-split opposite-pair sum. Define
+$B_s(w,z)$ as the six tree path lengths with four pendant lengths $w$
+and internal length $z$; thus its entry for $i,j$ is $w_i+w_j+z$
+across the split and $w_i+w_j$ within it. The fit minimizes residual
+sum of squares $\|D-B_s(w,z)\|^2$, summing over the six unordered pairs.
+We enforce $z\ge 0$ because the original authors treat negative
+internal lengths as reasons to change forms \cite[pp.~564--565]{cse}.
+The least-squares branch formulas are standard; see Mihaescu and
+Pachter \cite[Proposition~7 and Fig.~1]{mp}.
+
+\begin{theorem}\label{ols}
+Assume the six entries $D_{ij}$ of a symmetric quartet dissimilarity
+satisfy the triangle inequalities. Minimizing over quartet trees with
+nonnegative edges selects a split with smallest $S_s$. For each
+minimizer the formulas in its labels give
+\begin{align}
+\hat z_s&=\tfrac14\bigl(\textstyle\sum_t S_t-3S_s\bigr),
+\label{central}\\
+\hat w_a&=\tfrac14(2D_{ab}+D_{ac}+D_{ad}-D_{bc}-D_{bd}),
+\label{pendant}
+\end{align}
+and the other pendant lengths by symmetry. All three sums equal
+gives the star fit; equal smallest sums below the third give tied
+resolved fits. For any real quartet dissimilarity, these formulas
+give the unconstrained fit on the fixed split, with residual
+$(S_t-S_u)^2/4$ for $\{t,u\}$ the other two splits. If all the
+pendant lengths for a smallest-sum split are nonnegative, the
+nonnegative fit on that split is globally optimal even without the
+triangle hypotheses.
+\end{theorem}
+\begin{proof}
+Let $P$ be the orthogonal projection to the subspace of star
+dissimilarities $(w_i+w_j)_{i<j}$. The four star columns are linearly
+independent. For the internal edge indicator $H_s$ the vector
+$v_s=(I-P)H_s$ has value $-2/3$ on the two within-split distances
+and $1/3$ on the other four: subtracting $2/3$ everywhere leaves
+a vector whose entries over all pairs incident to each tip sum
+to zero. Consequently $\|v_s\|^2=4/3$. For fixed $z$, optimizing
+pendant lengths without constraints leaves
+\[
+ R_0-2z\langle D,v_s\rangle+\tfrac43z^2,qquad
+ R_0=\|(I-P)D\|^2 .
+\]
+Its signed optimizer is $\hat z_s=\langle D,v_s\rangle/(4/3)$,
+which is \eqref{central}. With $z\ge0$ it is
+$\max(0,\hat z_s)$. The improvement over $R_0$ is
+$\tfrac43\max(0,\hat z_s)^2$, so relaxing the pendant constraints
+gives a globally best split with minimum $S_s$. Its $\hat z_s$
+is nonnegative since $S_s$ is no larger than its average. The six
+residuals of the full signed fit on $s$ are zero within sides and
+opposite values on the two cross pairs per side, forming
+$(D_{ac}+D_{bd}-D_{ad}-D_{bc})/4$ on $ac,bd$ and its negative
+on $ad,bc$. This residual vector is perpendicular to each design
+column, proving the stated residual and, by substitution,
+\eqref{pendant}. Each of the two differences $D_{ac}-D_{bc}$ and
+$D_{ad}-D_{bd}$ is at least $-D_{ab}$ by the triangle inequalities,
+so $\hat w_a\ge0$ and likewise at every other tip. Such an optimal
+relaxed fit is feasible for the full nonnegative problem. If the
+triangle inequalities are unavailable, checking these four lengths
+directly gives the same conclusion.
+\end{proof}
+
+\section{The exact empirical law}
+Draw five times independently and uniformly from the five systems.
+For count vector $c=(c_1,\dots,c_5)$ with $\sum c_i=5$, compute
+$D_{ab}(c)=(\sum_i c_i D_{ab,i}^2)^{1/2}$, as on p.~565 of the
+source. The $126$ vectors have multiplicities $5!/\prod_i c_i!$
+out of $3125$ ordered draws. For each vector apply Theorem~\ref{ols},
+after checking feasibility from the reported values. Denote the positive
+selected central split by $T$ or record the star separately. For each
+named split $s$, use $Y_s=\hat z_T$ if $T=s$ and zero otherwise.
+The pendant lengths are defined on all draws, so we use their full
+empirical standard deviations.
+
+\begin{proposition}\label{var}
+Write $p_s=\Pr(T=s)$ and, when $p_s>0$, let $\mu_s,\sigma_s^2$
+be the mean and variance of $\hat z_T$ conditional on $T=s$. Then
+\[
+ \operatorname{Var}(Y_s)=p_s\sigma_s^2+p_s(1-p_s)\mu_s^2.
+\]
+For distinct splits $s,t$ the covariance of $Y_s,Y_t$ is
+$-\mathbb E[Y_s]\mathbb E[Y_t]$.
+\end{proposition}
+\begin{proof}
+The first two moments of $Y_s$ equal the corresponding conditional
+moments multiplied by $p_s$. Subtract the square of the first
+moment from the second. The covariance formula follows from
+$Y_sY_t=0$ in every draw.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Coordinate & Point fit & Bootstrap mean & Bootstrap SD \\
+\midrule
+Eskimo pendant   & 0.19132 & 0.19022 & 0.06750 \\
+Bantu pendant    & 0.43755 & 0.41569 & 0.13983 \\
+English pendant  & 0.15316 & 0.14968 & 0.06096 \\
+Korean pendant   & 0.30047 & 0.29538 & 0.09548 \\
+Split $3'$ length, zero when absent
+                 & 0.27517 & 0.26642 & 0.10103 \\
+Split $3'$ length, conditional on selection
+                 & 0.27517 & 0.27137 & 0.09515 \\
+\bottomrule
+\end{tabular}
+\caption{Empirical bootstrap for the additive-tree fit with the corrected
+chord. The population labels are the labels used in the source.}
+\label{results}
+\end{table}
+
+\begin{proposition}\label{computational}
+The multiplicities for forms $1',2',3'$ and the star are
+$(0,56,3068,1)$ with either table version. In each version, seven
+count vectors of total weight $125$ select a different split by
+unconstrained residual comparison. That unconstrained minimizer has
+a negative central length. The main numerical results are in
+Table~\ref{results}.
+\end{proposition}
+\begin{proof}
+The supplied enumeration uses integer intervals of width at most
+$10^{-18}$ for each combined distance. For a radicand $R$ defined by
+integer chords in units $10^{-4}$, its lower distance bound is the
+integer square root of $R\cdot 10^{28}$ divided by $10^{18}$,
+and its upper bound adds one unit unless the integer is a square.
+The opposite-pair sums certify a unique minimum for every vector
+except the all-Di vector, which is an exact star. Interval comparisons
+of the unconstrained residuals and the signed central lengths certify
+the seven discrepancies. The corrected combined distances reproduce
+the additive-tree dimensions of Table~7 to the precision expected
+from its rounded input. With the printed Fy value, the point length of
+split $3'$ is $0.26437$ and its empirical zero-extended SD is
+$0.09772$. The standard deviations are numerical evaluations of the
+finite weighted moment formulas, with all bootstrap weights exact.
+Since centering is a contraction in weighted Euclidean norm, the error
+in each standard deviation from using midpoint branch lengths is
+bounded by the largest individual branch-length error.
+\end{proof}
+
+The original modified method reports a central spatial length of
+$0.3588$ in Table~7 along with ancestral times and coordinates in
+Table~8. The present unrooted method supplies uncertainty only for
+its own additive dimensions. Obtaining the analogous uncertainty for the
+historical modified-likelihood estimator requires specifying its
+behavior on positive-time fit failures and how to compare or
+coordinate ancestral nodes across the 15 rooted forms.
+
+\paragraph{Credits.} L. L. Cavalli-Sforza and A. W. F. Edwards
+posed the motivating question and provided the historical example.
+The-Anh Vu-Le directed the catalogue research. OpenAI Codex developed
+the analysis and wrote the manuscript, executable check and draft
+Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{cse} L. L. Cavalli-Sforza and A. W. F. Edwards.
+Phylogenetic analysis: models and estimation procedures.
+\emph{Evolution} 21 (1967), 550--570.
+\href{https://doi.org/10.1111/j.1558-5646.1967.tb03411.x}{DOI}.
+\bibitem{felsenstein} J. Felsenstein. Confidence limits on phylogenies:
+an approach using the bootstrap. \emph{Evolution} 39 (1985), 783--791.
+\href{https://doi.org/10.1111/j.1558-5646.1985.tb00420.x}{DOI}.
+\bibitem{thompson} E. A. Thompson. \emph{Human Evolutionary Trees}.
+Cambridge University Press, 1975.
+\href{https://faculty.washington.edu/eathomp/Human_Evol_Trees.pdf}{Author copy}.
+\bibitem{bickel} D. R. Bickel. Propagating clade and model uncertainty
+to confidence intervals of divergence times and branch lengths.
+\emph{Molecular Phylogenetics and Evolution} 167 (2022), 107357.
+\href{https://doi.org/10.1016/j.ympev.2021.107357}{DOI}.
+\bibitem{mp} R. Mihaescu and L. Pachter. Combinatorics of least-squares
+trees. \emph{Proceedings of the National Academy of Sciences}
+105 (2008), 13206--13211.
+\href{https://doi.org/10.1073/pnas.0800118105}{DOI}.
+\end{thebibliography}
+\end{document}

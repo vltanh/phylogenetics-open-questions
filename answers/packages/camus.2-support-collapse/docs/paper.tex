@@ -1,0 +1,278 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{When gene tree edge collapse helps CAMUS quartet filtering}
+\author{Research draft prepared by OpenAI Codex under vltanh's direction}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+CAMUS can discard a low-support gene tree edge before counting
+quartet topologies. We give sharp contamination bounds for the
+published quartet filter and a finite-family guarantee after such
+discarding. On a single positive-length level-1 coalescent quartet,
+two calibrated estimation channels have opposite responses to the
+same collapse cutoff. Both channels assign higher support to more
+accurate quartet estimates. Restriction of retained loci to a
+different mixture of true genealogies can still remove genuine
+reticulation evidence.
+\end{abstract}
+
+\section{Setting}
+Willson and Warnow \cite[Algorithm~1, sections~3.4, 5.4 and 6]{camus}
+ask whether collapsing low-support gene tree edges improves CAMUS.
+In their avian analysis they kept the ASTRAL constraint tree
+and collapsed branches below 75\% for the quartet input,
+then applied the default Quartet Filtering threshold \(t=0.5\).
+We analyze this same input stage with the constraint tree
+fixed. Mirarab and Warnow \cite[Experiment~RQ5]{astral2} study
+SH-like gene tree support contraction for ASTRAL-II, and Zhang et
+al. \cite[Impact of contracting low support branches]{astral3} show simulation improvements
+from selecting a cutoff for ASTRAL-III under high gene tree
+estimation error. Zhang and Mirarab \cite[Theorem~1]{wastral}
+prove a consistency theorem for weighted ASTRAL under conditions
+on gene tree accuracy and weights. The CAMUS filter has an
+additional decision because the score of the second quartet is
+compared with the third before any network score is computed.
+
+For an estimated resolved quartet, consider the path between the
+two branching vertices of the minimal subtree on its four leaves,
+before suppressing degree-two vertices. Its topology survives
+collapse at cutoff \(s\) if at least one edge of this path has support
+at least \(s\). The maximum path support is therefore the relevant
+scalar \(S\). Collapsing other edges cannot change that quartet
+topology. Set the family contribution to zero if no quartet
+survives. Conditional frequencies among retained families, or
+unconditional frequencies multiplied by a positive common scale,
+give the same CAMUS inclusion decisions. The final network score
+can still depend on that scale across different quartet leaf sets.
+
+For three estimated quartet probabilities \(f_i\), Algorithm~1
+ranks the labels \(a,b,c\) with \(f_a\ge f_b\ge f_c\). It includes
+\(a\) and includes \(b\) if and only if
+\[
+   (1-t)f_b-(1+t)f_c>0.
+\]
+Write \(K_t(f)\) for the resulting set. Statements at ties below
+require success for every label order at a tie.
+
+\section{Sharp robustness of the published filter}
+Consider a retained-family distribution
+\[
+     f=(1-\eta)p+\eta u,
+\]
+where \(p\) is an ideal quartet law, \(u\) is an unrestricted
+three-label contamination distribution, and \(0\le\eta\le1\).
+For example, this model applies if the probability of surviving
+the support cutoff is constant across the clean labels and
+the retained dirty loci are arbitrary. Section~\ref{sec:examples}
+gives an example where support selection changes the clean
+genealogy distribution, so treating \(p\) as fixed across cutoffs
+needs a hypothesis.
+
+\begin{theorem}[Exact population thresholds]\label{thm:thresholds}
+Take \(0\le t<1\).
+\begin{enumerate}
+\item If \(p_1\ge p_2>p_3\) and
+\(L=(1-t)p_2-(1+t)p_3>0\), then \(K_t(f)=\{1,2\}\) for every
+\(u\) if and only if
+\[
+       \eta<\frac{L}{L+1+t}.
+\]
+\item If \(p_1>p_2=p_3=w\), then \(K_t(f)=\{1\}\) for every
+\(u\), for every allowed tie order, if and only if
+\[
+  (1-\eta)(p_1-w)>\eta,
+  \qquad 2t(1-\eta)w\ge(1-t)\eta .
+\]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For either \(i\in\{1,2\}\), the first comparison is bounded by
+\[
+ (1-t)f_i-(1+t)f_3
+      \ge (1-\eta)L-(1+t)\eta .
+\]
+A positive right side implies both labels 1 and 2 are strictly
+ahead of 3 and the lower-ranked of them is included. For necessity
+put all contamination on label 3. If label 3 ranks third, the
+inequality for label 2 is an equality or fails above the stated
+bound. If label 3 ties or outranks label 2, the output cannot
+uniformly contain the two desired labels, because the higher
+contaminant is included if two labels are included. At a tie
+between second and third the strict comparison fails.
+
+In the singleton case the smallest leading gap is
+\((1-\eta)(p_1-w)-\eta\). If this is zero or negative an adversary
+can concentrate on label 2, making it first for at least one
+ranking at a tie. If the gap is positive then the second and
+third labels are both in \(\{2,3\}\), and the largest possible
+second-versus-third signed comparison is
+\[
+     -2t(1-\eta)w+(1-t)\eta.
+\]
+It is attained by the same concentration. The condition that
+this is nonpositive completes the proof.
+\end{proof}
+
+The same result for \(t=1\) has only the singleton case:
+the second topology is never included, and the first displayed
+inequality suffices and is necessary.
+At \(t=0\), the singleton case has zero contamination tolerance
+against arbitrary biased errors, even with a large leading gap.
+At \(t>0\), a fixed threshold also has unavoidable false
+negatives for uncontaminated hybrid quartets with arbitrarily
+small positive second-versus-third gap.
+
+For a concrete support rule, suppose loci are iid, a fraction
+\(1-\eta_0\) is clean, and the cutoff preserves that class's
+quartet distribution and keeps clean loci with probability
+\(a\) and dirty loci with probability \(b\). The expected retention
+is \(\rho=(1-\eta_0)a+\eta_0b\). The fraction of dirty retained
+loci is \(\eta=\eta_0 b/\rho\). If \(a>0\) and \(0<\eta_0<1\),
+any target \(\eta<\tau\) with \(0<\tau<1\) is equivalent to
+\[
+     \frac{b}{a}<\frac{\tau}{1-\tau}\,
+                          \frac{1-\eta_0}{\eta_0}.
+\]
+Thus support collapse can restore the correct filter even when
+the full sample crosses a worst-case robustness boundary. The
+retained sample also has to be large enough for its margin.
+
+\begin{theorem}[Finite number of input families]\label{thm:finite}
+For the two-topology case, let
+\(g=(1-\eta)L-(1+t)\eta\).
+For a singleton, let \(g\) be the minimum of
+\((1-\eta)(p_1-w)-\eta\) and
+\(2t(1-\eta)w-(1-t)\eta\).
+If \(g>0\), \(k\) families have independent common distribution, and
+\(\rho>0\), then the probability of a wrong filtered set is at most
+\[
+       \exp(-k\rho/8)+6\exp(-k\rho g^2/16).
+\]
+This bound can be summed over tested leaf sets, with their own
+\(\rho\) and \(g\).
+\end{theorem}
+\begin{proof}
+By the binomial lower-tail bound, fewer than \(k\rho/2\) families
+are retained with probability at most \(e^{-k\rho/8}\). Conditional
+on the retention indicators, the retained labels are independent
+with law \(f\). For \(m\) retained families, Hoeffding's inequality
+and a three-coordinate union bound control errors larger than
+\(g/4\) by \(6e^{-2m(g/4)^2}\).
+Each signed comparison used in Theorem~\ref{thm:thresholds}
+changes by at most twice the largest coordinate error.
+This preserves the strict signs, whatever the ranking of the
+two labels known to be on the same side of the test.
+The final union bound does not require independence between
+quartets from the same family.
+\end{proof}
+
+\section{Opposite effects under calibrated support}\label{sec:examples}
+\begin{theorem}[Same network and cutoff]\label{thm:examples}
+There is a four-taxon level-1 network, with all population-edge
+lengths positive and one lineage entering its hybridization, for
+which collapsing supports below 75\% restores the true two
+displayed quartets under one estimation channel and suppresses
+one of them under another. In both channels the two support labels
+equal the conditional probability of a correct quartet estimate
+at that support.
+\end{theorem}
+\begin{proof}
+Let quartet labels 1 and 2 be \(AB|CD\) and \(AC|BD\), with
+label 3 the alternative. Begin with the backbone \(((B,C),D)\).
+The hybrid leaf \(A\) can trace into either the B-side or the
+C-side edge below the split of B and C. The NMSC chooses one
+parent for A's only lineage and then acts as the MSC on the
+resulting displayed quartet tree \cite[Network multispecies coalescent model, Proposition~9]{nanuq}. Under
+the MSC, the displayed probability exceeds each discordant
+probability by \(1-e^{-d}\) for internal length \(d\)
+\cite[Network multispecies coalescent model, Proposition~9]{nanuq}.
+Use parental probabilities \(13/20,7/20\), with respective
+\(e^{-d}\) equal to \(1/5,11/35\). For example, the B--C split
+can be at age 3, their ancestral divergence from D at 4, and the
+parent attachments at ages \(3-\log 5\), \(3-\log(35/11)\) with
+hybridization at age \(1/2\). All resulting lengths are positive
+with unit coalescent rate. The exact gene quartet law is
+\[
+       p=(3/5,8/25,2/25),
+\]
+and the true displayed label set is \(\{1,2\}\).
+Give a high support label 1 and a low support label \(11/20\).
+Every high-support estimate is correct. For each low-support
+true label that occurs, report it with probability \(11/20\),
+and send the remaining mass to the designated wrong label below.
+The two support values are therefore calibrated and the 75\%
+cutoff keeps exactly the high-support group.
+
+In the first channel, give high support with probability
+\(1/2\) independently of the true label. The low-support errors
+on 1 and 2 go to 3, and those on 3 go to 1. Unfiltered estimated
+probabilities are
+\[
+     (483,248,269)/1000.
+\]
+At \(t=1/2\) the second frequency must exceed three times the third.
+This fails, so only label 1 is included. After collapse the
+estimated frequencies equal \(p\); the inequality holds
+strictly and both true displayed labels are included.
+
+In the second channel, assign respective high-support masses
+\((3/5,1/25,1/25)\) to true labels \((1,2,3)\).
+The low-support errors on 2 and 3 go to 1. The unfiltered
+probabilities are
+\[
+      (744,194,62)/1000.
+\]
+The second is strictly larger than three times the third, so
+labels 1 and 2 are included. The high-support masses have
+positive and equal second and third entries, causing collapse to
+remove label 2 from the filter. The signed margins are strict
+in both examples, so the decisions also hold in neighborhoods
+of the displayed count distributions.
+\end{proof}
+
+With the backbone fixed to display label 1, a feasible one-edge
+extension displaying label 2 yields a strictly higher CAMUS score
+on this single leaf set if label 2 is retained. If only label 1
+is retained, the backbone attains the maximum score and no added
+edge improves it. These examples concern the presence of
+reticulation evidence in the objective, rather than uniqueness
+of a network, direction, or branch lengths. They apply to the
+paper's score and termination rule on this four-leaf instance.
+They do not attribute effects to particular avian edges or claim
+a generally optimal cutoff.
+
+\section*{Attribution}
+James Willson and Tandy Warnow posed the question. OpenAI Codex
+developed the draft, checks and Lean statements under vltanh's
+direction. Lean and Comparator compilation were deferred.
+
+\begin{thebibliography}{9}
+\bibitem{camus} J. Willson and T. Warnow. CAMUS: scalable
+phylogenetic network estimation. \emph{Bioinformatics}
+42(Suppl. 1):btag245, 2026.
+\href{https://doi.org/10.1093/bioinformatics/btag245}{doi:10.1093/bioinformatics/btag245}.
+\bibitem{astral2} S. Mirarab and T. Warnow. ASTRAL-II:
+coalescent-based species tree estimation with many hundreds of taxa
+and thousands of genes. \emph{Bioinformatics}
+31(12):i44--i52, 2015.
+\href{https://doi.org/10.1093/bioinformatics/btv234}{doi:10.1093/bioinformatics/btv234}.
+\bibitem{astral3} C. Zhang, M. Rabiee, E. Sayyari, and S. Mirarab.
+ASTRAL-III: polynomial time species tree reconstruction from
+partially resolved gene trees. \emph{BMC Bioinformatics}
+19(Suppl. 6):153, 2018.
+\href{https://doi.org/10.1186/s12859-018-2129-y}{doi:10.1186/s12859-018-2129-y}.
+\bibitem{wastral} C. Zhang and S. Mirarab. Weighting by gene tree
+uncertainty improves accuracy of quartet-based species trees.
+\emph{Molecular Biology and Evolution} 39(12):msac215, 2022.
+\href{https://doi.org/10.1093/molbev/msac215}{doi:10.1093/molbev/msac215}.
+\bibitem{nanuq} E. S. Allman, H. Ba\~nos, and J. A. Rhodes.
+NANUQ: a method for inferring species networks from gene trees
+under the coalescent model. \emph{Algorithms for Molecular Biology}
+14:25, 2019. \href{https://doi.org/10.1186/s13015-019-0159-2}{doi:10.1186/s13015-019-0159-2}.
+\end{thebibliography}
+\end{document}

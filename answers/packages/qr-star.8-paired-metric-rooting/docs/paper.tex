@@ -1,0 +1,462 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Species-tree rooting by contrasts of paired gene distances}
+\author{Formal Phylogenetics contributors}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We use branch lengths from unrooted gene trees to root a
+supplied unrooted species topology under the multispecies
+coalescent. For a triple, subtract the same pairwise distance
+contrast between two loci. A fixed leaf-height difference
+cancels even with population-specific mutation rates and
+a time-dependent common rate component varying by locus.
+The resulting contrast has a zero atom whose mass is
+the square of the rooted gene-triplet probability.
+We give finite guarantees with bounded errors in estimated
+distances and a root search using logarithmically many
+triplet queries. With exact gene metrics, two loci suffice
+with probability tending to one in a low-discordance
+limit, whereas a topology-only estimator requires
+exponentially many loci there.
+\end{abstract}
+
+\section{Question and model}
+
+Tabatabaee, Roch and Warnow ask how to incorporate estimated
+gene-tree or species-tree branch lengths into rooting,
+especially at low incomplete lineage sorting (ILS)
+\cite[\S6, p.~54]{recomb}\cite[\S6, p.~1168]{qrstar}. Their QR-STAR uses the
+distribution of unrooted topologies. When gene trees become
+nearly always concordant, that distribution carries little
+root information. We study a different observation, the
+leaf-to-leaf distances within each unrooted gene tree,
+without assuming an estimated gene root. The method
+operates on a supplied correct unrooted binary species
+topology with one lineage per contemporaneous species.
+
+Gene genealogies at independent loci follow the multispecies
+coalescent (MSC) on the species tree. In backward calendar
+time \(t\), the pairwise coalescence hazard in population
+\(P\) is \(\alpha_P(t)>0\), the same for all pairs there.
+Assume a finite upper bound \(\kappa\) on this hazard and
+eventual coalescence in the ancestral population. The length
+of a population interval in coalescent units is its
+integrated pairwise hazard. The mutation rate at locus
+\(\ell\) on a lineage in population \(P\) is
+\[
+ r_{\ell,P}(t)=\mu_P(t)+\nu_\ell(t)\ge r_0>0.
+ \tag{1}
+\]
+The functions are fixed, locally integrable, and may
+be unknown. The locus component \(\nu_\ell\) is shared
+across all populations at time \(t\). Population-specific
+rate variation in \(\mu_P\) can break a molecular clock.
+Add an optional, unknown fixed pendant length \(b_x\ge0\)
+for each taxon \(x\) in the resulting gene metric.
+None of these lengths or functions is needed as an
+input to the method. The finite robustness guarantee
+uses bounds \(r_0\) and \(\kappa\).
+The estimator needs a bound \(\eta\) on the errors
+in the input pair distances. It takes \(\eta=0\)
+for exact metrics.
+
+Dasarathy, Mossel, Nowak and Roch
+\cite[\S3.1, Propositions 1--2 in the author preprint]{farris}
+already establish root identifiability from weighted
+unrooted gene trees with heterogeneous population
+rates. Their argument employs a distance contrast that
+equals a fixed height difference on a selected rooted gene
+triplet, using quantile events to estimate height differences
+and obtain a stochastic Farris transform. We use the
+same constant-contrast property without selecting
+quantiles. Paired differences remove the unknown level
+and distinguish the probabilities of the three rooted
+gene triplets. We then quantify this test under distance
+errors and study its low-ILS limit.
+
+\section{The atom of the paired contrast}
+
+For a species triple \(x,y,z\), let \(H\) be the time
+of its oldest species divergence and \(P_a(t)\) the
+ancestral population of leaf \(a\) at time \(t\).
+Define
+\[
+ A_{\ell,a}(t)=\int_0^t r_{\ell,P_a(s)}(s)\,ds,
+ \qquad
+ d_{\ell,ab}=b_a+b_b+
+     A_{\ell,a}(T_{\ell,ab})+A_{\ell,b}(T_{\ell,ab}),
+ \tag{2}
+\]
+where \(T_{\ell,ab}\) is the coalescence time of the
+pair. The path distance of the unrooted gene tree is
+(2). For the candidate sister pair \(x,y\), use
+\[
+ C_\ell(x,y;z)=d_{\ell,xz}-d_{\ell,yz},\qquad
+ \Delta_{xy;z}=b_x-b_y+
+     \int_0^H(\mu_{P_x(s)}(s)-\mu_{P_y(s)}(s))\,ds .
+\]
+
+\begin{lemma}\label{lem:atom}
+The law of \(C_\ell(x,y;z)\) has one atom, at
+\(\Delta_{xy;z}\), of mass
+\(p_{xy}\), the probability that the restricted gene
+triplet has sister pair \(xy\).
+Its conditional law on either other sister pair gives
+any interval of width \(w\) probability at most
+\(\kappa w/(2r_0)\). For two independent loci, set
+\(W=C_{\ell}(x,y;z)-C_{\ell'}(x,y;z)\). Its zero atom has
+mass \(p_{xy}^2\), and its law on the event that at
+least one sister pair differs from \(xy\) obeys the
+same interval bound.
+\end{lemma}
+
+\begin{proof}
+Above \(H\) the three ancestral population paths coincide.
+Thus \(A_{\ell,x}(v)-A_{\ell,y}(v)+b_x-b_y=\Delta_{xy;z}\)
+for every \(v\ge H\). The locus component cancels
+under (1). If the gene sister pair is \(xy\), the two
+other pairwise coalescence times coincide at a time
+\(v\ge H\), and \(C_\ell=\Delta_{xy;z}\).
+If the sister pair is \(xz\), let \(u\) and \(v\) be
+the first and second gene coalescence times on the triple.
+Then
+\[
+ C_\ell=\Delta_{xy;z}-
+       \int_u^v (r_{\ell,P_x(s)}(s)+r_{\ell,P_z(s)}(s))\,ds .
+ \tag{3}
+\]
+For sister pair \(yz\) the integral has a plus sign and
+uses \(y,z\). In either case, after \(\max(u,H)\), the
+two lineages still distinct are in one ancestral
+population. Conditional on the first event, the final
+coalescence has a waiting-time density bounded by
+\(\kappa\). This follows directly from the survival
+function for the pair hazard. The integral as a
+function of \(v\) changes by at least \(2r_0\) times
+the change in \(v\), and the interval bound follows.
+The usual MSC marginal on the triple suffices for
+this argument.
+
+At two independent loci the same offset cancels.
+If both sister pairs are \(xy\), the difference is zero.
+On any other pair of categories, at least one contrast
+has the interval bound. Conditioning on the other
+independent contrast translates the interval and gives
+the same bound for their difference. In particular,
+zero has no additional probability on this event.
+\end{proof}
+
+If the species sister pair is \(xy\) and its species
+triplet internal length is \(t\) in coalescent units,
+then \(p=1-2e^{-t}/3\) for \(xy\) and \(q=e^{-t}/3\)
+for either other pair~\cite[Proposition 1]{adr}.
+These probabilities follow by first asking whether the
+sister lineages coalesce in their exclusive common
+population interval and then using exchangeability
+above the oldest split. The zero mass for the correct
+pair exceeds the other two by
+\[
+       \Gamma(t)=p^2-q^2=(1-e^{-t})(1-e^{-t}/3).
+ \tag{4}
+\]
+
+\begin{theorem}\label{thm:triplet}
+Let \(m\ge2\) loci be partitioned into \(N=\lfloor m/2\rfloor\)
+disjoint pairs, ignoring one locus if needed. For each candidate
+sister pair, count the paired estimated contrasts of absolute
+value at most \(4\eta\), and choose a pair of maximum count.
+Let \(\mathcal E\) be the event that the relevant pairwise
+distance errors are all at most \(\eta\). If
+\[
+       d=\Gamma(t)-8\eta\kappa/r_0>0,
+ \tag{5}
+\]
+the probability of an incorrect triplet is at most
+\[
+              \Pr(\mathcal E^c)+3e^{-Nd^2/2}.
+ \tag{6}
+\]
+For two loci there is also the bound
+\[
+              \Pr(\mathcal E^c)+\tfrac43 e^{-t}
+                                 +16\eta\kappa/r_0 .
+ \tag{7}
+\]
+\end{theorem}
+
+\begin{proof}
+The error of a paired contrast is at most \(4\eta\) on
+\(\mathcal E\). Its threshold indicator therefore lies
+between the true zero indicator and the indicator that the
+true difference lies in \([-8\eta,8\eta]\).
+The latter has expectation at most \(p_{xy}^2+
+8\eta\kappa/r_0\) by Lemma~\ref{lem:atom}. These
+bounding variables depend only on ideal distances and
+are independent across disjoint locus pairs.
+There is no restriction on correlations among estimated
+distance errors. On \(\mathcal E\), the true sister score
+dominates the true-zero count, and each rival score is
+bounded by its enlarged-interval count. With probability
+at least \(1-3e^{-Nd^2/2}\) these three sample proportions
+are within \(d/2\) on the relevant side of their respective
+means, giving strict correct ranking. This uses the
+one-sided Hoeffding inequality for independent bounded
+variables, including non-identically distributed loci.
+
+For one pair of loci, both ideal gene triplets have
+the correct sister pair with probability \(p^2\).
+On that event the correct paired contrast is zero,
+and each wrong contrast has the interval bound.
+A union bound for the two wrong comparisons gives
+failure probability at most \(1-p^2+16\eta\kappa/r_0\)
+on top of \(\Pr(\mathcal E^c)\). Since \(1-p^2\le
+4e^{-t}/3\), this gives (7).
+\end{proof}
+
+\section{Rooting with a short sequence of triplet queries}
+
+Assume the species root lies in the interior of one
+edge of the unrooted binary topology. At an internal
+vertex \(v\), choose one taxon from each of its
+three incident components. The rooted species triple
+identifies which direction from \(v\) contains the root:
+the other two components give the sister pair.
+The root edge itself belongs to the direction if it
+is incident with \(v\).
+
+\begin{theorem}\label{thm:search}
+Let \(n\ge3\) and \(Q=\lceil\log_2(2n-3)\rceil\).
+There is a deterministic adaptive query algorithm that
+finds the species root in at most \(Q\) correct rooted
+triplet queries. For the paired-distance rule, let
+\(t_*\) be a lower bound on the internal length in the
+triplets queried along the true path. Then (6) and (7)
+give the root-error bounds
+\[
+ \Pr(\mathcal E^c)+3Q
+        e^{-N(\Gamma(t_*)-8\eta\kappa/r_0)^2/2}
+       \quad\text{if }\Gamma(t_*)>8\eta\kappa/r_0 ,
+ \qquad
+ \Pr(\mathcal E^c)+Q(\tfrac43e^{-t_*}+16\eta\kappa/r_0)
+       \quad (m=2),
+ \tag{8}
+\]
+respectively. The event \(\mathcal E\) need only control
+the errors on the true query path.
+\end{theorem}
+
+\begin{proof}
+Maintain the connected subtree consisting of candidate
+root edges, initially the entire tree. If it has \(M>1\)
+edges, choose a vertex at which no direction contains
+more than \(\lceil M/2\rceil\) candidate edges. Such a
+vertex exists: orient an edge toward an endpoint when
+the arm in that direction, including the edge itself,
+contains more than \(\lceil M/2\rceil\) candidate
+edges. The two arm counts sum to \(M+1\), so no
+edge gets conflicting orientations. A vertex with no
+outgoing edge in this directed forest is a valid choice.
+It cannot be a leaf of the candidate subtree when
+\(M>1\), and hence it has degree three in the original
+tree. Keep the candidate edges in the chosen direction,
+including its first edge. The new candidate set is
+connected and has at most \(\lceil M/2\rceil\) edges.
+If a noisy response selects a direction with no
+candidate, the algorithm can return any starting
+candidate and count the trial as unsuccessful. Iterating
+under correct calls gives the stated query bound.
+
+With deterministic vertex and taxon choices, the sequence
+of queries along the correct path is fixed by the species
+root. If the procedure fails, it had an incorrect call at
+one of those fixed queries. Therefore a union bound over
+that path applies even though the algorithm reuses the same
+loci at every step. The deterministic triplet bounds give
+(8). If the unrooted tree is correct only on an event,
+its own error probability can be added by a further union
+bound.
+\end{proof}
+
+A direct application uses estimated gene path distances
+or distances estimated from per-locus sequence alignments.
+For example, suppose each locus has \(k\) conditionally
+iid JC sites, branch lengths are in expected substitutions
+per site, and the true queried gene distances are at most
+\(D\). Clip the corrected empirical correlation to
+\([e^{-4D/3}/2,1]\). A mismatch-proportion error of
+at most \(\eta e^{-4D/3}/2\) guarantees distance error
+at most \(\eta\), by the log derivative bound on this
+interval. Thus for \(\eta>0\) a bound on the first term in
+(8) is
+\[
+   \Pr\{\text{a true-path gene distance exceeds }D\}
+       +6mQ\exp[-k\eta^2 e^{-8D/3}/2].
+ \tag{9}
+\]
+Equation (9) follows by conditioning on the gene metrics,
+then applying Hoeffding to each mismatch proportion
+and union bounding over at most \(3mQ\) distances.
+It keeps the dependence on the number of sites per
+locus separate from the number of loci.
+A positive lower bound on mutation rates alone gives
+no uniform upper bound on \(D\).
+
+\section{What low ILS changes}
+
+\begin{theorem}\label{thm:contrast}
+Fix a binary unrooted species tree on \(n\ge3\) leaves
+and two possible root edges. Give each rooted model
+internal branch length at least \(L\) in coalescent units.
+Any estimator using only \(m\) unrooted gene topologies
+has maximum probability of choosing the wrong root at
+least
+\[
+        \tfrac12\big(1-(n-2)e^{-L}\big)_+^m .
+ \tag{10}
+\]
+The paired-distance estimator with exact metrics has
+root-error probability at most \(\tfrac43 Q e^{-L}\)
+from two loci.
+\end{theorem}
+
+\begin{proof}
+At each nonroot internal population, conditional on all
+lower intervals coalescing the pairs entering them, two
+lineages enter the interval. They coalesce there except
+with probability at most \(e^{-L}\).
+There are \(n-2\) such intervals. A union bound over
+the first failure shows that the rooted gene topology
+equals the species topology with probability at least
+\(1-(n-2)e^{-L}\). Both species models thus produce the
+same unrooted gene topology at every locus with
+probability at least \(\big(1-(n-2)e^{-L}\big)_+^m\).
+On that common observation, the two correct output
+probabilities sum to at most one even for a randomized
+estimator. Averaging the two error contributions gives
+(10).
+
+Any rooted triplet of the species tree has an internal
+path of at least one internal branch, so \(t_*\ge L\).
+Set \(\eta=0\) and \(m=2\) in (8).
+\end{proof}
+
+For fixed \(n\), (10) requires order at least \(e^L\)
+loci to achieve a fixed confidence above \(1/2\) when \(L\)
+is large. More generally its scale is \(e^L/(n-2)\)
+when \((n-2)e^{-L}\) is small. The comparison is between
+different observations from each gene. Estimating long
+gene distances can be difficult, as (9) quantifies.
+Earlier exact-law work on rooting from unrooted
+topologies studies sharper lower bounds and different
+families; see the audit accompanying this draft.
+
+\begin{proposition}\label{prop:one}
+For three taxa, if the unknown fixed pendant additions
+\(b_x\) may be arbitrarily large, one exact gene metric has
+minimax success probability \(1/3\) for the rooted species
+triplet, even at any specified internal coalescent length
+\(L>0\). Two loci have success tending to one as
+\(L\to\infty\) by Theorem~\ref{thm:contrast}.
+\end{proposition}
+\begin{proof}
+Fix one model for each of the three roots, with constant
+mutation and coalescent rates and finite species times
+realizing \(L\). On three taxa a gene path metric is
+equivalent to its vector of three unrooted tripod arms.
+Adding \(b_x\) shifts the arm at leaf \(x\) by \(b_x\).
+Under a uniform root prior choose the three additions
+independently uniformly in \([0,M]\), before drawing
+the genealogy. Conditional on its unshifted arm lengths
+\(y=(y_1,y_2,y_3)\), the data are a translated cube law,
+whose total variation distance from the uniform cube law
+is at most \(\sum_i\min(1,y_i/M)\). As \(M\to\infty\)
+this bound tends to zero in expectation under each
+root. Thus the Bayes success for any estimator is at most
+\(1/3\) plus a quantity tending to zero uniformly over
+estimators. Worst-case success is no greater than
+prior-average success. Uniform root guessing attains
+\(1/3\) at every parameter.
+\end{proof}
+
+\begin{proposition}\label{prop:species}
+For any binary unrooted topology on \(n\ge3\) taxa,
+the exact unrooted species substitution lengths alone
+give minimax success \(1/(2n-3)\) for locating the root
+under (1) with unknown rates. This holds even if all
+internal species coalescent lengths are at least any
+specified \(L>0\). Supplying these exact substitution
+lengths along with unrooted gene topologies still gives
+the lower bound (10) on a family of models.
+\end{proposition}
+\begin{proof}
+For each possible rooted topology assign each vertex
+calendar time \(K\) times the greatest number of edges
+on a descending path to a leaf. Take \(K>L/\kappa\)
+and constant hazard \(\kappa\). Every population
+interval has calendar duration between \(K\) and
+\((n-1)K\), so the internal coalescent lengths exceed
+\(L\). Prescribe substitution length \(M\) on each
+unrooted edge, where \(M\ge2r_0(n-1)K\).
+Use target length \(M\) for the corresponding rooted
+edge or \(M/2\) on each of the two edges created by
+subdividing the root edge. In each rooted population
+choose mutation rate equal to its target length
+divided by its calendar duration. These rates are at
+least \(r_0\). Set \(\nu_\ell=0\) and take zero pendant
+additions. The exact unrooted species substitution
+metric is the same for all \(2n-3\) possible roots.
+Their equal-prior success is therefore at most
+\(1/(2n-3)\) for any rule using only that metric.
+Uniform guessing attains this success everywhere.
+For two of these models the concordant observation
+in the proof of Theorem~\ref{thm:contrast} remains
+common when the species substitution metric is appended,
+so the same lower bound applies.
+\end{proof}
+
+This analysis establishes a low-ILS regime in which
+gene length information helps and gives a deterministic
+distance-error tolerance. Empirical comparisons with
+QR-STAR, unrestricted locus-specific lineage rates, and
+species-length rooting under additional calibrations
+remain directions for further work.
+
+\paragraph{Credits.}
+Yasamin Tabatabaee, S\'ebastien Roch and Tandy Warnow
+posed the question. The-Anh Vu-Le directed this work.
+OpenAI Codex (GPT-6.2) assisted with the mathematical
+draft, finite checks, and Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{recomb} Y. Tabatabaee, S. Roch and T. Warnow.
+Statistically consistent rooting of species trees under the
+multispecies coalescent model. \emph{RECOMB 2023},
+LNCS 13976, 41--57, 2023.
+\href{https://doi.org/10.1007/978-3-031-29119-7_3}{DOI}.
+\bibitem{qrstar} Y. Tabatabaee, S. Roch and T. Warnow.
+QR-STAR: a polynomial-time statistically consistent method
+for rooting species trees under the coalescent.
+\emph{Journal of Computational Biology} 30(11),
+1146--1181, 2023. Section 6, p.~1168.
+\href{https://doi.org/10.1089/cmb.2023.0185}{DOI}.
+\bibitem{farris} G. Dasarathy, E. Mossel, R. Nowak and
+S. Roch. A stochastic Farris transform for genetic data
+under the multispecies coalescent with applications to data
+requirements. \emph{Journal of Mathematical Biology}
+84, article 36, 2022.
+\href{https://doi.org/10.1007/s00285-022-01731-5}{DOI} and
+\href{https://arxiv.org/abs/1707.04300}{author preprint}.
+\bibitem{adr} E. S. Allman, J. H. Degnan and J. A. Rhodes.
+Identifying the rooted species tree from the distribution
+of unrooted gene trees under the coalescent.
+\emph{Journal of Mathematical Biology} 62(6), 833--862,
+2011. \href{https://doi.org/10.1007/s00285-010-0355-7}{DOI}.
+\end{thebibliography}
+\end{document}

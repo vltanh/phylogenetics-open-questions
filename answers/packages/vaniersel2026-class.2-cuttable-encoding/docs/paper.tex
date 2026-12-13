@@ -1,0 +1,306 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Shortest-distance reconstruction after cutting leaf chains}
+\author{Formal Phylogenetics project}
+\date{4 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We reconstruct an unrooted binary network from its unweighted shortest
+leaf distances when deleting long leaf-adjacent chains gives a forest
+whose observable short distances contain a triplet cover in each
+component. The algorithm also places retained leaf-adjacent vertices
+of degree two using distances that locate them on reconstructed paths.
+The class includes 5-cuttable single-blob networks of unbounded level
+with empty generator sides. On level at most two, a bridge to the
+published classification of Huber et al. shows that 2-cuttability is
+sufficient and sharp for shortest-distance identifiability. For every cuttable parameter, one pair of networks
+shares its entire set of displayed quartets and admits positive weights
+giving identical shortest leaf distances.
+\end{abstract}
+
+\section{Observed ports and lengths}
+Van Iersel, Jones, Linz and Zeh~\cite[Section~6]{class} ask whether
+$q$-cuttable networks are encoded by leaf distances, displayed quartets,
+or quarnets. We use their connected simple unrooted graphs with distinctly
+labelled degree-one vertices and degree three at all other vertices.
+A bridge is a cut edge. Removing bridges gives the cycle-containing
+components, called blobs, and singleton vertices. The level is the
+largest cycle rank of a blob. A graph is $q$-cuttable if every cycle
+contains a consecutive path of at least $q$ vertices, each incident to a
+bridge. Here leaves have distinct neighbors except where expressly
+allowed, and all lengths are one until Section~\ref{sec:weighted}.
+
+Let $X$ be the label set and $D(x,y)$ the observed shortest path length.
+Remove the leaves to obtain the graph $K$. Write $p_x$ for the vertex
+formerly adjacent to $x$, and $P=\{p_x:x\in X\}$. These vertices are
+labelled by their corresponding leaves. The other vertices are unlabelled
+and have degree three in $K$. Each $p_x$ has degree two. For distinct
+labels the port distance is
+\[
+ d(p_x,p_y)=D(x,y)-2.
+\]
+Consequently the labelled induced graph $K[P]$ is observed, since
+distinct ports are adjacent if and only if their distance is one.
+Its components are paths, isolated vertices and cycles. If it has a
+cycle, that cycle is the whole of $K$ by connectedness, and there is
+nothing further to reconstruct.
+
+Fix an integer $L\ge2$ and call each path component of $K[P]$ of at
+least $L$ edges a long path. Delete its interior vertices and all its
+edges, retaining both endpoints. Let $F$ be the resulting graph and
+$B$ the set of long-path endpoints. We assume $F$ is a forest, a
+condition which holds if every cycle has a consecutive run of at least
+$L+1$ leaf-adjacent vertices. Conversely, under this forest condition
+every cycle uses an entire long path, so the network is $(L+1)$-cuttable.
+The degree-one vertices of $F$ are precisely $B$. Every other vertex
+has degree two (a retained port) or degree three. Write $d_F$ for distance
+within one component of $F$, and set $d_F(x,y)=\infty$ on pairs in
+different components.
+
+A pair of distinct retained ports is eligible if $d(x,y)<L$, or if
+$d(x,y)=L$ and the pair is not the pair of endpoints of a long path of
+length exactly $L$. These pairs, their distances, and the excluded pairs
+are observable from $D$. In the hypotheses below a triplet cover of a
+binary tree is a set of pairs such that each degree-three vertex has
+three leaves, one in each branch, with all three pairs in the set.
+
+\section{Reconstructing the forest}
+\begin{theorem}\label{thm:reconstruct}
+Suppose $F$ is a forest. Assume that in every component with at least
+three terminals in $B$, the eligible terminal pairs form a triplet
+cover of the tree obtained by suppressing degree-two vertices.
+For a two-terminal component assume its terminal pair is eligible.
+Finally, for each retained port outside $B$, assume it lies on the path
+between two terminals $a,b$, with both of its pairs to $a,b$ eligible.
+
+Then the unit shortest leaf distance matrix determines the network
+up to leaf-preserving isomorphism among networks satisfying these
+conditions at $L$. The conditions and algorithm allow unrestricted
+level. Given $D$ and $L$, the algorithm below takes $O(|X|^4)$ time
+and $O(|X|^2)$ space under the promise.
+\end{theorem}
+\begin{proof}
+Every simple path with retained endpoints that uses a deleted chain
+traverses it from end to end. It then has length at least $L$.
+Equality is possible only when the path consists solely of a deleted
+chain of length $L$. Every shortest connection of an eligible pair
+therefore lies in $F$. In particular, such a pair belongs to one
+component and its observed $d$ agrees with $d_F$.
+
+Build the graph of eligible pairs on $B$. Its connected components
+are exactly the terminal sets of the trees of $F$. To see the
+nontrivial direction, suppose that the terminals of one tree are
+partitioned into $k$ connected components of the eligible-pair graph.
+For at least three terminals, each appears in a supporting triple
+because its neighbor in the suppressed tree has degree three.
+All three pairs of a triple are eligible, so each of the $k$ sets
+has at least three terminals. The minimal subtree connecting $s$
+terminals has $s-2$ vertices of degree three. Every degree-three
+vertex of the suppressed tree must have degree three in one of these
+subtrees. Thus $|B_0|-2\le\sum_i(|B_i|-2)=|B_0|-2k$ for the terminal
+set $B_0$ of this component, proving $k=1$. The two-terminal case is
+immediate from its eligible pair.
+
+Within a component, treat the suppressed edges as positive integer
+lengths. Apply Gr\"unewald, Huber, Moulton and Steel~\cite[Theorem~2.1
+and Proposition~2.2]{triplet}: the triplet-cover distances give the
+unique tree and edge weights. For algorithmic detail, the pendant
+length at a terminal $a$ is the minimum of
+\[
+ \tfrac12\bigl(d_F(a,b)+d_F(a,c)-d_F(b,c)\bigr)
+\]
+over triangles of current known pairs through $a$. A supporting
+triple at the neighbor of $a$ attains this minimum, while other
+triangles place the median at least this far from $a$. A known pair is
+a cherry precisely if its length is the sum of the two pendant
+lengths. Delete one leaf of a cherry, transfer its known pairs to its
+partner with the pendant-length adjustment, then suppress their old
+neighbor. This preserves the triplet-cover property. At three leaves
+the triangle gives all edge lengths. Reversing the deletions
+reconstructs the earlier tree. A two-terminal component is just a
+weighted path and its eligible pair gives its length.
+
+Expand every integer-weighted edge into a unit path. For any retained
+port $p\notin B$ search eligible pairs $pa,pb$ with terminals
+of one component satisfying
+\[
+ d_F(a,b)=d(p,a)+d(p,b).
+\]
+By assumption such a pair exists. The path from $a$ to $b$ in the
+reconstructed component contains $p$ at distance $d(p,a)$ from $a$.
+All candidate pairs give the same location because the equalities
+are exact in a tree. Mark this vertex by $p$.
+Finally reattach the observed long paths in their known labelled
+orders, and attach the leaf $x$ to each $p_x$. Every step uses the
+input data and the threshold.
+
+Enumerating triangles for pendant lengths costs $O(|X|^3)$ per deletion,
+with at most $|X|$ deletions. The forest has $O(|X|)$ vertices: its
+degree-three vertices number at most its terminals and its degree-two
+vertices are labelled ports. Tree distances and paths can be precomputed
+from each terminal, then searching for a supporting pair for each
+retained port costs $O(|X|^3)$ in total. The matrices and walks use
+$O(|X|^2)$ space.
+\end{proof}
+
+\begin{proposition}\label{prop:family}
+At $L=4$, Theorem~\ref{thm:reconstruct} applies to a family of
+5-cuttable networks of unbounded level with empty generator sides
+and unbounded forest diameter.
+\end{proposition}
+\begin{proof}
+Take a binary caterpillar with an even number $n\ge8$ of terminal
+tips, ordered along the spine (ordering the two tips at either end
+arbitrarily). Join tip $i$ to tip $i+n/2$ by a fresh path on five
+vertices for $1\le i\le n/2$. Put a new labelled leaf at every vertex
+of each such path, including at both tips. These tip vertices now
+have degree three. The paths are the components of $K[P]$. Removing
+them gives exactly the starting caterpillar. Each spine vertex has
+a branch triple with one tip in each direction at distance at most
+two, and all three tips are at indices differing by at most three.
+Its three distances are at most four, and none are excluded
+length-four path endpoint pairs because those indices differ by
+$n/2\ge4$. These triples give the required cover.
+
+Every caterpillar edge partitions the tips so that some matching
+path crosses the partition: for a spine edge the split is a proper
+prefix versus suffix, and for a pendant edge it is a singleton.
+Hence every original edge lies on a cycle. The newly added paths
+also lie on cycles using the original tree. The network has one blob
+of cycle rank $n/2$. The spine edges have no port and remain empty
+generator sides after suppressing degree-two vertices in $K$.
+\end{proof}
+
+\section{The sharp level-two threshold}
+\begin{proposition}\label{prop:lowlevel}
+For unweighted networks of level at most two, shortest leaf distances
+are injective within the 2-cuttable class. They are not injective within
+the 1-cuttable class.
+\end{proposition}
+\begin{proof}
+A blob of a 2-cuttable network has at least three incident bridges.
+With two or fewer port vertices, 2-cuttability would require exactly
+two adjacent ports and every cycle would use their common edge.
+Removing that edge leaves a tree, giving cycle rank one. Such a
+bridgeless subcubic component is a simple cycle, and every one of
+its at least three vertices has a third incident edge that is a
+bridge. Distinct ports always have distinct bridges. The tree of
+blobs and bridges thus has exactly the labelled leaves and no
+degree-two vertices. Every bridge induces a distinct split, as
+required in~\cite[Section~2]{distance}.
+
+Huber et al.~\cite[Section~5.1 and Corollary~4]{distance} prove that
+level-2 networks in their setting without an alt-path structure are
+encoded by shortest distances. An alt-path structure replaces the
+black vertices of a properly two-colored tree. A black leaf is
+replaced by a pendant theta blob with two paths without labelled
+leaves. These paths form a triangle with at most one possible port,
+at the attachment point. A black internal vertex is replaced by
+a theta with three internally one-subdivided sides. Any of its
+four-cycles has two possible ports, opposite in the cycle. These
+obstructions persist when the structure is a subgraph: each other
+vertex of the indicated cycle already has all three incident edges
+inside the theta and its two in-cycle sides are nonbridges. In
+particular no represented cycle contains adjacent ports. If a
+2-cuttable network contained such a structure, it would contain a
+forbidden cycle. The published characterization applies.
+
+Their Figure~1 gives two distinct networks on four labels with
+identical shortest distances. Each has a pendant cycle joined by a
+bridge to a pendant theta. In the theta, the triangle contains
+the bridge attachment as a port, and the remaining cycles contain
+ports from its leaf chain. In the pendant simple cycle every vertex
+is a port. Both networks are thus 1-cuttable, with the two labelled
+leaf pairs exchanged between the blobs. The cycle ranks distinguish
+the two sides, giving a nonisomorphic pair.
+\end{proof}
+
+\section{Displayed quartets and arbitrary positive weights}\label{sec:weighted}
+\begin{theorem}\label{thm:weighted}
+For each $q\ge1$ there are nonisomorphic $q$-cuttable binary networks
+on the same labelled leaves which display exactly the same quartets
+and have identical shortest leaf distances under positive edge weights.
+\end{theorem}
+\begin{proof}
+Use a fixed cycle on four boundary vertices $a,b,c,d$. Subdivide each
+of its four edges with $\max(q,2)$ new vertices and put a distinct
+labelled leaf at every new vertex. Attach to $a,b,c,d$ one unrooted
+quartet tree with these four vertices as its tips. Compare the
+quartet $ab|cd$ with $ad|bc$. The resulting graphs are simple and
+binary. Every cycle uses a subdivided outer edge since the quartet
+tree is acyclic. Its subdivision vertices give the required
+$q$ consecutive ports. The cycle and all four attachment vertices
+are pinned by the labelled leaves and adjacencies along the long
+chains, and the attached quartet splits differ.
+
+Both quartets can be drawn inside the outer cycle with the specified
+cyclic order of the four attachment vertices. Draw the pendant labels
+around the boundary of a disk in their common cyclic order. Take any
+four labels in that order, $x_1,x_2,x_3,x_4$. The split $x_1x_3|x_2x_4$
+would require vertex-disjoint paths joining the two interleaving pairs,
+which is impossible inside the disk by the Jordan curve theorem.
+The two other splits occur using just the observed cycle: break it
+in the gap from $x_4$ to $x_1$ or from $x_1$ to $x_2$ and keep the
+four pendant spokes. Choosing the corresponding minimal subtree and
+suppressing degree-two vertices gives the required quartet. The
+labelled networks therefore display exactly the same quartets for
+every four-leaf set.
+
+Give the outer cycle and all leaf edges weight one. Give every
+quartet edge a weight larger than the total number of unit outer
+and leaf edges. Therefore every shortest path between labels lies
+in the common outer subgraph, so all observed distances coincide.
+\end{proof}
+
+\section{Scope and attribution}
+Van Iersel and Moulton~\cite[Definition~8.1 and Corollary~8.7]{deck}
+obtain an encoding at level at most three from recursively induced
+quarnets, under their own reduction of parallel edges and blobs
+with two incident bridges. The argument in Proposition~\ref{prop:lowlevel}
+shows that 2-cuttable networks satisfy their unique-split convention.
+The induced encoding uses this reduction rule. Theorem~ef{thm:weighted}
+uses only displayed four-leaf trees. Erd\H{o}s, van
+Iersel and Jones~\cite{counter} give counterexamples to reconstructibility
+from a single-leaf-deletion deck on general networks, without a
+cuttability guarantee. The general unit shortest-distance and embedded-quarnet questions
+on unrestricted-level $q$-cuttable networks remain open here.
+The displayed-quartet counterexample applies at every $q$.
+
+The Python checks use synthetic examples only. The-Anh Vu-Le directed
+the research and OpenAI Codex developed the forest reduction, prototype,
+checks and draft formal statements. We credit the cited original
+authors for their definitions and reconstruction theorems. The Lean
+proofs are unfinished and compilation was deferred.
+
+\begin{thebibliography}{9}
+\bibitem{class} Leo van Iersel, Mark Jones, Simone Linz, and Norbert Zeh.
+A class of unrooted phylogenetic networks inspired by the properties of
+rooted tree-child networks. \emph{Discrete Applied Mathematics} 398
+(2027), 76--96. \href{https://arxiv.org/abs/2603.07000}{arXiv:2603.07000}
+and \href{https://doi.org/10.1016/j.dam.2026.10.022}{journal DOI}.
+\bibitem{distance} Katharina T. Huber, Leo van Iersel, Remie Janssen,
+Mark Jones, Vincent Moulton, and Yukihiro Murakami.
+Level-2 networks from shortest and longest distances.
+\emph{Discrete Applied Mathematics} 306 (2022), 138--165.
+\href{https://doi.org/10.1016/j.dam.2021.09.026}{doi:10.1016/j.dam.2021.09.026}.
+\bibitem{triplet} Stefan Gr\"unewald, Katharina T. Huber,
+Vincent Moulton, and Mike Steel.
+Combinatorial properties of triplet covers for binary trees.
+\emph{Advances in Applied Mathematics} 99 (2018), 59--82.
+\href{https://doi.org/10.1016/j.aam.2018.04.002}{doi:10.1016/j.aam.2018.04.002}.
+\bibitem{deck} Leo van Iersel and Vincent Moulton.
+Leaf-reconstructibility of phylogenetic networks.
+\emph{SIAM Journal on Discrete Mathematics} 32 (2018), 2045--2066.
+\href{https://doi.org/10.1137/17M1111930}{doi:10.1137/17M1111930}.
+\bibitem{counter} P\'eter L. Erd\H{o}s, Leo van Iersel, and Mark Jones.
+Not all phylogenetic networks are leaf-reconstructible.
+\emph{Journal of Mathematical Biology} 79 (2019), 1623--1638.
+\href{https://doi.org/10.1007/s00285-019-01405-9}{doi:10.1007/s00285-019-01405-9}.
+\end{thebibliography}
+\end{document}

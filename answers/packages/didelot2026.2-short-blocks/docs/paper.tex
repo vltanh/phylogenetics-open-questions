@@ -1,0 +1,320 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{A stationary three-state extension with identifiable binary emission regimes}
+\author{The-Anh Vu-Le}
+\date{December 2026 \\ Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+Didelot, Falush and Wilson ask whether their two-state branch
+model can be extended to two different imported emission regimes.
+We split the second hidden state into two equal-exit states and
+keep exactly the original stationary hidden chain under lumping.
+For abstract stationary binary observations, a four-symbol
+probability matrix distinguishes a nonsingular three-state model
+with distinct emissions from every two-state model. Three
+symbols can fail even when the two extra regimes have ordered
+higher emission means. On the interior of the proposed model,
+five symbols give an explicit inverse using four lag covariances
+and a centered triple moment. This identifies emission regimes
+conditional on the model; biological group of origin is outside
+the observable state definition.
+\end{abstract}
+
+\section{The fixed-branch model}
+Didelot, Falush and Wilson~\cite[eqs.~(1)--(6), pp.~4--6 and
+Discussion pp.~15--16]{source} model the sequence of observations along
+a branch conditional on fixed reconstructed endpoint rows by a
+stationary two-state HMM. Its states are unimported and imported.
+Write $a$ for the discrete transition probability into the second
+state and $b$ for the probability back. Their formulas,
+conditional on positive branch length $\ell$, use effective
+entry $a=1-\exp(-r\ell)$ and exit
+$b=1-\exp[-r\ell/\operatorname{expm1}(r\ell d)]$ for their
+positive rate ratio $r$ and mean length parameter $d$.
+The conditional probability of a mismatch $p(t)$ for a symmetric
+four-symbol rate model is
+\[
+ p(t)=\frac34(1-e^{-4t/3}).
+\]
+At a site with a fixed pair of observed endpoint symbols, the likelihood
+is the match likelihood or one third of the mismatch probability.
+Thus the probability assigned to an endpoint row pair is the
+binary match/mismatch-word likelihood times $3^{-M}$ for its number
+$M$ of mismatches. This known factor is common to the two- and
+three-state likelihoods for fixed rows.
+
+The extension below operates on this abstract binary HMM. It
+keeps the source's effective two-state persistence law; it gives
+two conditional emission regimes rather than assigning any
+observed segment to a population. Its state sequence labels carry
+no direct observation of an ancestral donor.
+
+\section{A nested three-state extension}
+Write $0$ for the first regime and $1,2$ for the two alternatives.
+Take $0<a,b,w<1$, and set
+\begin{equation}
+ P=
+ \begin{pmatrix}
+ 1-a&aw&a(1-w)\\
+ b&1-b&0\\
+ b&0&1-b
+ \end{pmatrix},
+ \qquad
+ \pi=\frac1{a+b}\bigl(b,aw,a(1-w)\bigr).
+ \label{eq:star}
+\end{equation}
+State $s$ emits $Y_t\in\{0,1\}$ with mean $p_s$.
+When the second state is entered, the class is chosen once with
+probabilities $w,1-w$. It persists until return to state $0$.
+This is one model for the source's third-state proposal.
+Allowing different return probabilities or explicitly tracking
+overlapping classes would give other models.
+
+\begin{lemma}[Stationarity and exact reduction]\label{lem:collapse}
+The law $\pi$ is stationary and reversible for~\eqref{eq:star}.
+Lumping $\{1,2\}$ into one state gives the original transition
+matrix with probabilities $a,b$ for every initial state law.
+If $p_1=p_2$, the full binary observation law is exactly that of
+the corresponding two-state model with the lumped initial law.
+\end{lemma}
+\begin{proof}
+The two pairs of nonzero off-diagonal flows are balanced by
+the given $\pi$. In either satellite state, the next center
+probability is $b$ and the next satellite-set probability is $1-b$.
+The corresponding split from the center is $1-a,a$.
+Therefore each projected transition depends only on the lumped
+state. With equal satellite emissions, the conditional emission
+also depends only on the lumped state. Summing any hidden-path
+probability over the labels within this state leaves precisely
+the two-state word likelihood.
+\end{proof}
+
+The likelihood of any fixed word, now with diagonal emission matrices
+$D_y=\operatorname{diag}(p_s^y(1-p_s)^{1-y})$, is
+$\pi(D_{y_1}P)\cdots(D_{y_L}P)\mathbf 1$.
+The redundant last $P$ disappears since $P\mathbf 1=\mathbf 1$.
+Consequently the source's exact run grouping also applies.
+For a shared binary word, any finite study prior on specified
+parameters gives its marginal likelihood by a prior-weighted
+sum of these forward likelihoods. The two-state null inside this
+extension has an unidentifiable mixing weight when $p_1=p_2$.
+A comparison of that null to separated emissions therefore
+requires a specified parameter prior or other model-comparison
+criterion. The nesting alone does not determine a Bayes factor.
+This package does not fit or compare models of actual populations.
+
+\section{Four symbols distinguish the number of regimes}
+\begin{lemma}[Two-symbol conditional ranks]\label{lem:rank}
+Let $P$ be an invertible stochastic $3$ by $3$ matrix, and let
+$p$ consist of three distinct binary emission means. The three
+conditional distributions of $(Y_{t+1},Y_{t+2})$ given $S_t$
+are linearly independent. The conditional distributions of
+$(Y_t,Y_{t+1})$ given $S_t$ are also linearly independent.
+\end{lemma}
+\begin{proof}
+Each distribution on two bits is determined by its total mass,
+two means and one product moment. The rows of the second
+conditional block, in these coordinates, are those of
+$[\mathbf 1,p,Pp,p\odot Pp]$. Here $\odot$ denotes entrywise
+multiplication. If $\mathbf 1,p,Pp$ are independent then the row
+rank is three. Otherwise $Pp=c\mathbf 1+\gamma p$.
+The coefficient $\gamma$ is nonzero because $P$ is invertible,
+$P\mathbf 1=\mathbf 1$, and $p$ is nonconstant.
+The last column is now $cp+\gamma p^{\odot2}$, which cannot be
+in the span of $\mathbf 1,p$ since the entries of $p$ are three
+distinct numbers. Those three columns give a Vandermonde matrix.
+The first conditional block has the same coordinate matrix
+after left multiplication by $P$ and hence the same rank.
+\end{proof}
+
+\begin{theorem}[Four-symbol separation and three-symbol sharpness]\label{thm:order}
+Any stationary three-state binary HMM with positive stationary
+weights, nonsingular transition matrix and pairwise distinct
+emission means has a rank-three matrix
+\[
+ H_{uv}=\Pr(Y_1Y_2=u,\ Y_3Y_4=v),\qquad u,v\in\{0,1\}^2.
+\]
+For any two-state HMM it has rank at most two. Three consecutive
+observations can agree between a model of form~\eqref{eq:star}
+satisfying these hypotheses and a two-state model. This failure
+also occurs with $p_0<p_1<p_2$.
+\end{theorem}
+\begin{proof}
+Condition on $S_2$ to factor $H=L^{\mathsf T}\operatorname{diag}(\pi)R$.
+Given $S_2$, past plus present is independent of the future.
+Here $L$ is the backward transition block including the present
+and $R$ consists of the two future observations. The reversed
+transition $\operatorname{diag}(\pi)^{-1}P^{\mathsf T}
+\operatorname{diag}(\pi)$ is invertible. Both conditional
+matrices have rank three by Lemma~\ref{lem:rank}, and multiplication
+by the positive diagonal matrix preserves it. For a two-state
+model the same factorization has only two latent columns and rows.
+
+For an explicit example choose $(a,b,w)=(1/8,3/8,1/2)$ and
+$(p_0,p_1,p_2)=(1/2,3/8,5/8)$. The centered emission means are
+$(0,-1/8,1/8)$, an eigenvector of $P$ with eigenvalue $5/8$
+and stationary mean square $1/256$. Compare the symmetric
+two-state chain with off-diagonal $3/16$ and emissions $7/16,9/16$.
+It has the same mean $1/2$, centered-emission second moment
+$1/256$ and eigenvalue $5/8$. Both are invariant under exchanging
+the emitted bits, so every centered odd moment of the observations
+vanishes. The laws of three observations agree because their
+subset moments consist of the shared mean, two lag covariances,
+and the centered triple moment. The four-symbol ranks differ.
+
+For ordered regimes, start at any $0<p_0<p_1=p_2<3/4$ with
+$a+b<1$. The collapsed two-state model has interior
+emissions and a nonzero positive second eigenvalue.
+For any stationary binary three-symbol law let its mean be
+$\bar p$, its first two covariances $C_1,C_2$, and its centered
+triple moment $M$. When $C_1,C_2$ are positive, the matching
+two-state model has candidate eigenvalue $\lambda=C_2/C_1$,
+centered emission variance $v=C_1^2/C_2$, and centered
+emission third moment $t=M/\lambda^2$.
+To verify this, condition on the middle state. The nonconstant
+centered emission vector of a stationary two-state chain is
+an eigenvector with eigenvalue $\lambda$, so its lag
+covariances are $v\lambda^k$ and its centered triple moment is
+$t\lambda^2$. Realize $v,t$ by the two roots of
+$z^2-(t/v)z-v=0$ with probabilities making their mean zero.
+These roots have product $-v$, and their expected third
+moment is $t$ by the same quadratic identity.
+Add $\bar p$ to the roots to recover the emissions and take
+transition matrix $\lambda I+(1-\lambda)\mathbf 1\pi$ for
+their probability row $\pi$. At the collapsed model this
+construction reproduces interior parameter values, so it stays
+valid under a sufficiently small distinct ordered perturbation
+of $p_1,p_2$. The perturbed three-state chain still has rank-three
+four-symbol law since $a+b\ne1$ and all emissions are now distinct.
+\end{proof}
+
+\section{A five-symbol inverse for the extension}
+Write $\pi_0=b/(a+b)$, $m=wp_1+(1-w)p_2$, and
+$\bar p=\pi_0 p_0+(1-\pi_0)m$.
+Set $\alpha=1-a-b$ and $\beta=1-b$.
+For $k\ge1$, let $C_k=\mathbb E[(Y_0-\bar p)(Y_k-\bar p)]$,
+and let $M=\mathbb E[(Y_0-\bar p)(Y_1-\bar p)(Y_2-\bar p)]$.
+
+\begin{theorem}[Moment identification]\label{thm:inverse}
+Assume $p_1<p_2$, $p_0\ne m$ and $a+b\ne1$.
+If $p_0$ is given, or if it is known whether $p_0<m$,
+then the five-symbol law identifies $a,b,w,p_0,p_1,p_2$
+in~\eqref{eq:star}. In particular, the result holds with
+ordered distinct means $p_0<p_1<p_2$ and unknown center mean.
+\end{theorem}
+\begin{proof}
+The centered hidden-state mean decomposes into two orthogonal
+vectors under the $\pi$ inner product. The vector $g$ has
+value $p_0-\bar p$ at $0$ and $m-\bar p$ at $1,2$.
+The vector $h$ is zero at $0$ and $p_j-m$ at $j=1,2$.
+Direct application of $P$ gives $Pg=\alpha g$ and $Ph=\beta h$.
+Write $V_A=\pi_0(1-\pi_0)(p_0-m)^2$ and
+$V_B=(1-\pi_0)w(1-w)(p_1-p_2)^2$ for their squared norms.
+Conditional independence of emissions at distinct times gives
+\[
+ C_k=V_A\alpha^k+V_B\beta^k,\qquad
+ C_1 C_3-C_2^2=V_A V_B\alpha\beta(\alpha-\beta)^2\ne0.
+\]
+The four covariances determine $s=\alpha+\beta$ and $t=\alpha\beta$
+through $C_3=sC_2-tC_1$, $C_4=sC_3-tC_2$.
+Since $\alpha<\beta$ and $\beta>0$, the roots are assigned
+uniquely, with $a=\beta-\alpha$ and $b=1-\beta$.
+The first two covariances determine $V_A,V_B$ since their
+coefficient matrix has determinant $\alpha\beta(\beta-\alpha)$.
+Consequently $\pi_0$ is known. If $p_0$ is supplied,
+the mixture mean $m$ follows from $\bar p$.
+Otherwise $|p_0-m|$ follows from $V_A$ and its sign is supplied,
+recovering both values. Let $v=V_B/(1-\pi_0)$ and $c=m-\bar p$.
+
+Reversibility gives the same conditional neighbor mean on
+each side of a middle hidden state. Conditional on that
+state the three emissions at the past, present and future
+sites are independent. For a satellite state put $d=p_j-m$.
+The conditional product of centered means is
+$(c+d)(\alpha c+\beta d)^2$. If $t_3$ denotes the within-satellite
+centered third moment, averaging this expression gives
+$\alpha^2c^3+(2\alpha\beta+\beta^2)cv+\beta^2t_3$.
+The first state contributes $\alpha^2(p_0-\bar p)^3$ times
+its stationary probability. Thus $M$ gives $t_3$.
+The satellite deviations are exactly the two roots of
+$z^2-(t_3/v)z-v=0$. This follows by the mean-zero identity,
+since the sum of the roots is $t_3/v$ and their product is $-v$.
+Ordering them gives $p_1,p_2$, and the mean-zero mixture
+equation gives $w$. All required moments use at most five symbols.
+\end{proof}
+
+The nonzero covariance determinant is already a four-symbol
+separation criterion within this ordered model, since any stationary
+two-state model has a single nonconstant eigenmode.
+The rank argument covers distinct-emission cases where
+$p_0=m$ and this particular moment inverse does not apply.
+Under the source mapping, $p(t)$ is strictly increasing at finite
+nonnegative $t$, so separated means identify separated rate
+parameters within the assumed model. Neither a short-block probability
+law nor estimated emission means determine population of origin
+without an independent relation between that label and the emissions.
+
+\section{Prior results, verification and scope}
+Didelot and Wilson~\cite{ml} previously used the two-state observation
+model. The released ClonalFrame2 implementation~\cite{native} uses
+the same two-state branch calculation as the source. Allman,
+Matias and Rhodes~\cite[Theorem~6]{amr} give generic five-observation
+identifiability for three binary states. Alexandrovich, Holzmann and
+Leister~\cite[Theorem~1]{ahl} give nonparametric seven-observation
+identification under full-rank ergodic transitions and distinct
+emissions. Sch\"onhuth~\cite[\S7]{schoen} gives algebraic identification
+using finite binary-word matrices. The results here apply these
+ideas to the nested equal-exit model, give an explicit low-order
+moment inverse without a tensor decomposition, and distinguish
+short-block identification of order from assignment of source populations.
+
+The rational reference checks synthetic examples only. It compares
+285 likelihoods with enumeration of every hidden path,
+verifies 114 parameter recoveries (both known and recovered center),
+checks 58 four-symbol ranks, and verifies exact collapse on
+3,648 binary words. It also checks run grouping and the explicit
+three-symbol equality example. The-Anh Vu-Le directed the work.
+OpenAI Codex drafted the mathematical argument, code, checks and
+Lean statements. Didelot, Falush and Wilson posed the question.
+
+\begin{thebibliography}{9}
+\bibitem{source}
+X. Didelot, D. Falush and D. J. Wilson.
+\emph{Bayesian phylogenetic inference accounting for recombination in whole bacterial genomes}.
+bioRxiv, 2026.
+\href{https://doi.org/10.64898/2026.11.04.764181}{doi:10.64898/2026.11.04.764181}.
+
+\bibitem{ml}
+X. Didelot and D. J. Wilson.
+ClonalFrameML: Efficient Inference of Recombination in Whole Bacterial Genomes.
+\emph{PLOS Computational Biology} 11(2), e1004041, 2015.
+\href{https://doi.org/10.1371/journal.pcbi.1004041}{doi:10.1371/journal.pcbi.1004041}.
+
+\bibitem{native}
+ClonalFrame2, release source consulted at
+\href{https://github.com/xavierdidelot/ClonalFrame2/blob/5bfa6027291203369264b1a1cf726ca3580c554e/src/Tree.cpp#L168-L221}{revision \texttt{5bfa602}}.
+
+\bibitem{amr}
+E. S. Allman, C. Matias and J. A. Rhodes.
+Identifiability of parameters in latent structure models with many observed variables.
+\emph{Annals of Statistics} 37(6A), 3099--3132, 2009.
+\href{https://doi.org/10.1214/09-AOS689}{doi:10.1214/09-AOS689}.
+
+\bibitem{ahl}
+G. Alexandrovich, H. Holzmann and A. Leister.
+Nonparametric identification and maximum likelihood estimation for hidden Markov models.
+\emph{Biometrika} 103(2), 423--434, 2016.
+\href{https://doi.org/10.1093/biomet/asw001}{doi:10.1093/biomet/asw001}.
+
+\bibitem{schoen}
+A. Sch\"onhuth.
+Generic Identification of Binary-Valued Hidden Markov Processes.
+\emph{Journal of Algebraic Statistics} 5(1), 72--99, 2014.
+\href{https://arxiv.org/abs/1101.3712}{Preprint}.
+\end{thebibliography}
+\end{document}

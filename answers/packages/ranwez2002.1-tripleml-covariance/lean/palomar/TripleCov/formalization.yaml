@@ -1,0 +1,144 @@
+version: v0.4
+project:
+  name: Covariance propagation for TripleML distances
+  description: The covariance calculation applies to independent sites and interior
+    regular fits along a fixed or locally stable history. The synthetic check covers
+    one fixed merge and prespecified downstream fits. The draft leaves topology accuracy,
+    large-tree pruning, and ties or boundary fits open.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+sources:
+- title: Covariance propagation for TripleML distances
+  authors:
+  - The-Anh Vu-Le
+  type: paper
+  location: docs/paper.tex, Theorem 1 and Propositions 2–3
+  relationship: formalizes
+  note: Draft prepared by OpenAI Codex. See docs/CLAIM_MAP.md for the statistical
+    scope.
+  author_endorsement: n/a
+- title: Improvement of distance-based phylogenetic methods by a local maximum likelihood
+    approach using triplets
+  authors:
+  - Vincent Ranwez
+  - Olivier Gascuel
+  id: https://doi.org/10.1093/oxfordjournals.molbev.a004019
+  type: paper
+  location: pp. 1955–1956, Eqs. (8)–(10) and combining with Weighbor
+  relationship: background
+  note: Specifies the subtree likelihoods and poses the catalogue question ranwez2002.1.
+  author_endorsement: not-contacted
+- title: Weighted neighbor joining, a likelihood-based approach to distance-based
+    phylogeny reconstruction
+  authors:
+  - William J. Bruno
+  - Nicholas D. Socci
+  - Aaron L. Halpern
+  id: https://doi.org/10.1093/oxfordjournals.molbev.a026231
+  type: paper
+  location: Eqs. (2)–(5) and Appendix 1
+  relationship: adapts
+  note: Supplies the particular Add and Pos contrasts.
+  author_endorsement: not-contacted
+- title: The calculus of M-estimation
+  authors:
+  - Leonard A. Stefanski
+  - Dennis D. Boos
+  id: https://doi.org/10.1198/000313002753631330
+  type: paper
+  location: pp. 29–38
+  relationship: adapts
+  note: General estimating-equation method underlying the application.
+  author_endorsement: not-contacted
+classification:
+  arxiv:
+  - q-bio.PE
+  - stat.ME
+  msc2020:
+  - 92D15
+  - 62P10
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6
+    framework: OpenAI Codex
+    tool_setup: Primary-source and all-state PR searches, mathematical derivation,
+      Python finite-difference checks, LaTeX, and source-level Lean drafting.
+    prompting_notes: One question package per PR. Draft Lean source and defer compilation.
+  notes: The-Anh Vu-Le directed the research. Codex wrote the draft and verification
+    artifacts.
+status:
+  scope: The covariance calculation applies to independent sites and interior regular
+    fits along a fixed or locally stable history. The synthetic check covers one fixed
+    merge and prespecified downstream fits. The draft leaves topology accuracy, large-tree
+    pruning, and ties or boundary fits open.
+  sorry_count: 7
+  sorry_in_definitions: 0
+  challenge_placeholders: 7
+  axiom_status: Axiom audit deferred. Seven library theorem proofs use sorry.
+  compiled: false
+  kernel_verified: false
+  comparator_run: false
+  nanoda_run: false
+  main_results:
+  - declaration: TripleCovChallenge.local_fit_derivative
+    file: palomar/TripleCov/Solution.lean
+    sorry_count: 1
+    comparator_config: palomar/TripleCov/comparator.json
+  - declaration: TripleCovChallenge.forward_response
+    file: palomar/TripleCov/Solution.lean
+    sorry_count: 1
+    comparator_config: palomar/TripleCov/comparator.json
+  - declaration: TripleCovChallenge.forward_solution
+    file: palomar/TripleCov/Solution.lean
+    sorry_count: 1
+    comparator_config: palomar/TripleCov/comparator.json
+  - declaration: TripleCovChallenge.distance_derivative
+    file: palomar/TripleCov/Solution.lean
+    sorry_count: 1
+    comparator_config: palomar/TripleCov/comparator.json
+  - declaration: TripleCovChallenge.covariance_projection
+    file: palomar/TripleCov/Solution.lean
+    sorry_count: 1
+    comparator_config: palomar/TripleCov/comparator.json
+  - declaration: TripleCovChallenge.add_basis_invariance
+    file: palomar/TripleCov/Solution.lean
+    sorry_count: 1
+    comparator_config: palomar/TripleCov/comparator.json
+  - declaration: TripleCovChallenge.positivity_optimal
+    file: palomar/TripleCov/Solution.lean
+    sorry_count: 1
+    comparator_config: palomar/TripleCov/comparator.json
+fidelity:
+  divergences: The Lean statements take an explicit stacked inverse and work in the
+    ambient frequency space. The probability limit and local stability argument appear
+    in the paper. Full coverage is in docs/CLAIM_MAP.md.
+review:
+  status: agent-reviewed, uncompiled
+  reviewers:
+  - OpenAI Codex research agent
+  notes: Finite likelihood and derivative checks were run on a synthetic distribution.
+    Lean, Comparator, and NanoDa were deferred.
+alignment:
+  namespace: TripleCovChallenge
+  statements:
+  - source: Theorem 1, local root derivative
+    lean: TripleCovChallenge.local_fit_derivative
+  - source: Theorem 1, response recurrence
+    lean: TripleCovChallenge.forward_response
+  - source: Theorem 1, uniqueness of the forward response
+    lean: TripleCovChallenge.forward_solution
+  - source: Theorem 1, distance response
+    lean: TripleCovChallenge.distance_derivative
+  - source: Theorem 1, transformation of the sample covariance
+    lean: TripleCovChallenge.covariance_projection
+  - source: Proposition 2, Add basis invariance
+    lean: TripleCovChallenge.add_basis_invariance
+  - source: Proposition 3, Pos minimum variance and uniqueness
+    lean: TripleCovChallenge.positivity_optimal
+acknowledgements: The authors of TripleML, Weighbor and the variance-estimation literature,
+  Mathlib, and the repository reference package.

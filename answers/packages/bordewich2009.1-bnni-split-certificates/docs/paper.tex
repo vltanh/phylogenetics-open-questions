@@ -1,0 +1,102 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{thm}{Theorem}
+\newtheorem{lemma}[thm]{Lemma}
+\newcommand{\B}{\mathcal L}
+\newcommand{\N}{\mathcal N}
+\newcommand{\cut}{\delta}
+\title{Arbitrary-start balanced NNI descent on bounded disagreements}
+\author{Formal Phylogenetics research project}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Does balanced nearest-neighbor interchange recover a positive binary tree metric from every starting tree? We prove recovery through ten taxa and, on any number of taxa, whenever the strict consensus of the starting and true trees has maximum degree ten or less. The same result holds with entrywise error strictly below one sixth of the shortest true internal edge. We derive a linear feasibility test for each ordered pair of trees. An exact integer enumeration provides certificates on all irreducible pairs through ten leaves. Larger unresolved consensus vertices remain open.
+\end{abstract}
+
+\section{The search problem}
+Fix an unrooted binary tree $T$ with labelled leaves and positive internal lengths at least $\mu>0$. For a starting binary tree $W$, let $h_W(i,j)$ count edges on the path between leaves. Balanced minimum evolution uses Pauplin's score
+\[
+ \B_W(D)=\sum_{i<j}2^{1-h_W(i,j)}D_{ij}.
+\]
+Balanced nearest-neighbor interchange (BNNI) replaces $W$ by a neighbor with strictly smaller score until no such move remains. Either of the two alternative resolutions of one internal edge is a neighbor. A run may choose any improving move. Bordewich, Gascuel, Huber and Moulton ask whether this returns $T$ from its distance matrix $d_T$ for \emph{every} start \cite[pp.~110--111, 116]{bghm}; Pardi repeats this question in Section 6.8 (p.~140) of his thesis \cite{pardi}. Desper and Gascuel establish consistency of the global objective and analyze descent for a single split metric \cite[Theorem 2 and Appendix 3]{dg}. The BSPR theorem \cite[Theorem 5.2]{bghm} allows larger moves. The FastME theorem of Bordewich and Mihaescu specifies a GreedyBME start \cite[Corollary 3.3]{bms}. Neither hypothesis is imposed here.
+
+Write $S(T)$ for its internal splits and $\cut_e$ for the zero-one distance indicating separation by $e$. The strict consensus $C(T,W)$ contracts in $T$ every edge whose split is absent from $W$. The same tree results from contracting the corresponding edges in $W$. We call the incident directions at a consensus vertex its \emph{ports}. Each binary refinement supplies a local unrooted binary tree on these ports.
+
+\section{Tests on a pair of topologies}
+Set $G(V,e)=\B_W(\cut_e)-\B_V(\cut_e)$ for $V\in\N(W)$ and $e\in S(T)$. Pendant lengths cancel because the sum of Pauplin weights incident to any one leaf equals one. Indeed, starting from that leaf, turn equiprobably at each internal fork until reaching another leaf. The probabilities of the possible destinations are exactly the incident weights.
+
+\begin{thm}\label{dual}
+Every positive assignment of true internal lengths allows a descending NNI at $W$ if and only if a multiset of neighbors has a sum of gain rows that is coordinatewise nonnegative and positive in at least one coordinate. Feasibility of either alternative for a specified pair can be tested in polynomial time.
+\end{thm}
+\begin{proof}
+Writing $a$ for the true lengths, the vector of score gains is $Ga$. A positive $a$ with $Ga\le0$ can be scaled so $a\ge{\bf1}$. Substitute $a={\bf1}+u$, $u\ge0$. By Farkas' lemma, infeasibility is equivalent to $y\ge0$, $y^tG\ge0$ and $y^tG{\bf1}>0$. These conditions exclude any feasible $a$ by taking the inner product. The coefficients are dyadic rationals. Normalize the last quantity to at least one, take a rational feasible point and clear denominators to obtain a multiset. There are $2(n-3)$ rows and $n-3$ columns. Path counts, cut sums and the linear program have polynomial bit complexity.
+\end{proof}
+
+\begin{thm}\label{finite}
+For $4\le k\le10$, distinct binary $k$-leaf trees with no shared internal split admit a multiset of $b\in\{1,\ldots,6\}$ NNI moves with aggregate gains $g_e\ge0$ on every true internal split, satisfying $\sum_e g_e\ge b/6$.
+\end{thm}
+\begin{proof}[Proof by exhaustive integer enumeration]
+Fix one starting tree per unlabelled shape and vary the labelled true tree. Every shape is obtained by inserting one leaf on an edge of a smaller shape. We remove isomorphic copies using the minimum, over possible root vertices, of the recursive sorted-parenthesis encoding. Equality of the rooted encodings matches corresponding child subtrees by induction. To enumerate a true tree, root at the neighbor of a fixed leaf, omit that leaf and recursively bipartition the remaining labels. Assign the smallest member of each bipartition to its first child. A nonroot nonsingleton clade contributes its edge split. This lists each true tree exactly once. The number of shapes and the expected $(2k-5)!!$ labelled true trees per shape are checked in the program.
+
+For each neighbor compute every cut score by summing $2^{k-h(i,j)}$ over separated pairs. This is the exact score in units of $2^{1-k}$. Enumerate multisets of moves until their sum of integer gains is nonnegative in each true cut and six times the total is at least $b\,2^{k-1}$. Discard only pairs with common internal splits, to be handled by contraction below. The complete C++17 checker and its output accompany the paper. For the stated range, pair weights are at most $2^{k-2}$ and fewer than 46 pairs enter any cut score. Even six such signed gains on all seven cuts and the final multiplication by six fit in a signed 32-bit integer. Counts of pairs use 64-bit integers.
+
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$k$ & shapes & pairs tested & $b\le2$ & $3\le b\le6$\\
+\midrule
+4 & 1 & 2 & 2 & 0\\
+5 & 1 & 10 & 10 & 0\\
+6 & 2 & 142 & 142 & 0\\
+7 & 2 & 1,358 & 1,358 & 0\\
+8 & 4 & 30,410 & 30,410 & 0\\
+9 & 6 & 613,470 & 613,126 & 344\\
+10 & 11 & 17,132,794 & 17,096,290 & 36,504\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent The last column counts certificates returned by the search. Shorter certificates may exist with other choices of moves.
+\end{proof}
+
+\section{Lifting the certificates to arbitrary taxon sets}
+At an internal edge of $W$ let $A,B$ and $C,D$ be its four incident leaf sets. In each set draw one leaf by independently turning left or right with equal probability at each subsequent fork. Write $d(A,B)$ for the expected dissimilarity between the two chosen leaves. Grouping the Pauplin sum gives the gain for replacing $AB|CD$ by $AC|BD$:
+\[
+ \tfrac14\big(d(A,B)+d(C,D)-d(A,C)-d(B,D)\big).
+\]
+Within-set weights are unchanged. For each cross pair whose path changes by one, the difference of its weights is one quarter of the product of its two within-set selection probabilities. The other NNI satisfies the corresponding identity with $C,D$ exchanged. In particular a uniform entrywise perturbation of size $\delta$ changes a gain by at most $\delta$.
+
+\begin{lemma}[Bordewich and Mihaescu {\cite[Theorem 3.2(1)]{bms}}]\label{pres}
+If $\|D-d_T\|_\infty\le\delta<\mu/2$, a descending move preserves every split shared by $W$ and $T$.
+\end{lemma}
+\begin{proof}
+If $AB|CD$ is the shared edge, every quartet with one leaf in each set has this resolution in $T$ and internal length at least $\mu$. The true four-point difference above is at most $-2\mu$ before the factor $1/4$. Its perturbed gain is at most $-\mu/2+\delta<0$. An interchange changes only its central split.
+\end{proof}
+
+\begin{thm}\label{descent}
+Suppose $W\ne T$, every vertex of $C(T,W)$ has degree at most ten, and $\|D-d_T\|_\infty\le\delta<\mu/6$. Some neighbor $V$ has $\B_W(D)-\B_V(D)\ge\mu/6-\delta$.
+\end{thm}
+\begin{proof}
+Choose a consensus vertex of degree $k\ge4$. In its two port trees $W_v,T_v$, any shared internal split would expand to a further common split in the original trees, so there is none. For each port $i$ choose a representative leaf in its attached part of $W$ by the same equal-turn rule starting down the port. A singleton port chooses its leaf. Different ports have disjoint taxon sets. Calculate effective distances between ports by independently sampling their representatives. In the true tree, every path between different parts travels through the two attachment edges and the path in the port tree. Thus an effective true distance equals the distance on the local true refinement plus a term $p_i+p_j$ for the expected pendant contributions. Local internal edges are genuine true edges with their original lengths. The error between any two effective entries is bounded by $\delta$ by averaging.
+
+An NNI internal to $W_v$ lifts by keeping the attached parts fixed. In its four-point identity the distribution in each of the four sectors factors into selection of a port by equal turns in the local tree, followed by selection within its part. Its full gain therefore equals its local gain. Apply Theorem~\ref{finite}. The sum of exact gains over the certificate is $\sum_e g_e a_e\ge\mu b/6$. At least one move gains $\mu/6$ on the exact distances and at least $\mu/6-\delta$ on the observed matrix.
+\end{proof}
+
+\begin{thm}\label{recovery}
+Under the same degree and error bounds from the initial tree, every BNNI run ends at $T$. In particular the conclusion holds from any start on at most ten taxa.
+\end{thm}
+\begin{proof}
+Lemma~\ref{pres} keeps existing common edges at each step. New common edges refine the consensus. Resolving a degree-$k$ vertex by a split separates its ports into groups of at least two, so both new vertex degrees are strictly smaller than $k$. Hence maximum degree cannot increase. Each accepted move strictly decreases the score on a finite space. The terminal tree must be $T$ by Theorem~\ref{descent}. For at most three taxa the unrooted binary topology is unique.
+\end{proof}
+
+The restriction concerns the uncertainty within each vertex and allows arbitrarily many such vertices. The degree-eleven case and unrestricted consistency from an arbitrary start are open in this analysis. The bound $1/6$ is sufficient; its optimality is unknown. The enumeration uses no floating-point feasibility decisions. The accompanying five Lean statements are drafts with five unfinished library proofs.
+
+\begin{thebibliography}{9}
+\bibitem{bghm} M. Bordewich, O. Gascuel, K. T. Huber and V. Moulton. Consistency of topological moves based on the balanced minimum evolution principle of phylogenetic inference. \emph{IEEE/ACM TCBB} 6 (2009), 110--117. \href{https://doi.org/10.1109/TCBB.2008.37}{doi:10.1109/TCBB.2008.37}.
+\bibitem{dg} R. Desper and O. Gascuel. Theoretical foundation of the balanced minimum evolution method of phylogenetic inference and its relationship to weighted least-squares tree fitting. \emph{Mol. Biol. Evol.} 21 (2004), 587--598. \href{https://doi.org/10.1093/molbev/msh049}{doi:10.1093/molbev/msh049}.
+\bibitem{bms} M. Bordewich and R. Mihaescu. Accuracy guarantees for phylogeny reconstruction algorithms based on balanced minimum evolution. \emph{IEEE/ACM TCBB} 10 (2013), 576--583. \href{https://doi.org/10.1109/TCBB.2013.39}{doi:10.1109/TCBB.2013.39}.
+\bibitem{pardi} F. Pardi. \emph{Algorithms on Phylogenetic Trees}. PhD thesis, University of Cambridge, 2009, Chapter 6, discussion. \href{https://www.ebi.ac.uk/drupal_legacy_assets/shared/documents/phdtheses/fabiopardithesis.pdf}{Author's thesis}.
+\end{thebibliography}
+\end{document}

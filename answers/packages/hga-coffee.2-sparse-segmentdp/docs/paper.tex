@@ -1,0 +1,113 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Sparse SegmentDP and parallel replay for HGA-COFFEE}
+\author{Formal Phylogenetics research draft}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We accelerate the SegmentDP mutation of HGA-COFFEE by projecting supported residue pairs directly onto the two temporary profiles. A sparse weighted chain calculation returns the same score and full traceback as a dense implementation with a specified tie order. The global normalized COFFEE score of a segment replacement changes by exact local updates to its numerator and denominator. A process-parallel generation computes crossover, its dependent ConsistencyShuffle, and an independent SegmentDP before admitting children in serial stage order. The resulting generation has the same accepted alignments and stopping attempt as its dense sequential counterpart on the same random inputs. Synthetic measurements exhibit speed gains for the local kernel and the full generation.
+\end{abstract}
+
+\section{Question and reference semantics}
+Liu, Huo and Wang ask in their conclusion for a parallel HGA-COFFEE to address the runtime reported in Table~4 \cite[pp.~471--472]{hga}. Their method fits a multiple alignment to a fixed library of pairwise alignments. Candidate generation combines one- or two-point crossover, ConsistencyShuffle and the SegmentDP local mutation. The published parallel PHGA already cited by Liu et al.\ has a multi-population search and a sum-of-pairs objective \cite[\S\S3--4]{phga}. Wang and Lefkowitz's GenAlignRefine uses MPI to refine different anchored regions independently with COFFEE and three SAGA gap operators \cite[Implementation]{refine}. Zafalon et al.\ implement multithreaded scoring for a different genetic aligner, MSA-GA, and reserve GPU execution for future work \cite[\S\S3--5]{zafalon}. The ordered parallel MSAbyGA draft gives a generic frozen-population replay principle \cite{ordered}. We specialize the parallel work to HGA-COFFEE's operator stages and derive an independent sparse local kernel and exact score updates.
+
+Some reference implementation choices are needed to make exact replay meaningful. We use tournaments as in \S3.6 and Fig.~5 of \cite{hga}, which describe the generation differently from the roulette rule in \S3.4. For each trial we select two parents from the old generation. If crossover is performed, we rank the two width-valid children by exact COFFEE, with the first breaking ties. To define a crossover, choose a cut or two cuts in the first parent and translate each cut to the same prefix residue count of each row of the second. Corresponding row slices are exchanged and padded within each slice. For ConsistencyShuffle we choose one pivot residue and translate each other row to align its supported library neighbor to that pivot if one exists. Unlinked rows retain their offsets. We strip all-gap columns. This specifies row-wise exchanges and shifts in the spirit of Figs.~2--4. We start from a supplied library and parent pool and do not reproduce the historical executable's library construction, initialization, random number stream or unspecified tie choices.
+
+We admit the crossover winner if width-valid and distinct in the new generation. Then we may admit its distinct shuffle offspring, conditional on the winner having been admitted in this trial. A separate SegmentDP mutation uses its own old-generation parent. Its admissible window has 2--60 columns and the smaller designated group has one or two rows, as in \S3.3. The chosen child is admitted if width-valid and distinct. The implementation freezes the old-generation pool and copies its top ten percent first, with at least one elite for a nonempty pool. Distinctness uses the full coordinate alignment. Stop at the first stage filling the capacity, or at a supplied trial limit. The parallel and serial reference implementations share these semantics.
+
+\section{Sparse SegmentDP with literal traceback}
+For a chosen window and bipartition of the rows, project its columns onto the two row groups and delete columns empty within each group. Let the resulting profile widths be $a,b$. Number columns starting at one. In Fig.~4 and Eq.~(2) of \cite{hga}, a diagonal $(i,j)$ has reward $s(i,j)$ given by the number of pairs supported by the fixed library across profile columns $i,j$. Skips have reward zero. This \emph{unweighted} local objective differs from using the whole-alignment COFFEE ratio to choose each traceback. The dense recurrence is
+\[
+ F(i,j)=\max\{F(i-1,j),\,F(i,j-1),\,F(i-1,j-1)+s(i,j)\},
+\]
+with zero axes. Fix traceback priority up, left, diagonal. Both programs use this rule. In particular, a diagonal of reward zero is never chosen.
+
+Map each right-profile window residue to its column. For each present residue in the small group, visit its library neighbors in the other group and increment the bucket $(i,j)$ if the other residue is in the window. Each positive entry is thereby materialized exactly once as a bucket, summing all contributing edges. Use a list of the $P$ positive cells, sorted by their first coordinate. For each $(i,j)$, its best ending score is $s(i,j)$ plus the best ending score among cells with both coordinates strictly smaller, or plus zero if none. A Fenwick tree of prefix maxima supplies the best score on the second coordinate among earlier first-coordinate groups \cite{fenwick}. Perform all queries of one first-coordinate group before inserting any of its answers. Store a predecessor and favor the lexicographically earliest ending coordinates among ties. This differs from dense traversal of every profile column pair. It is a weighted version of the sparse ordered-match strategy used for longest common subsequences \cite{hunt}.
+
+\begin{theorem}[Score and traceback]
+The sparse computation returns the dense score and exactly the same matched column pairs under the up-before-left-before-diagonal rule. Fill unmatched columns between successive matches by emitting right-profile columns first, then left-profile columns. This gives the complete dense traceback's forward alignment, including the initial and terminal skips.
+\end{theorem}
+
+\begin{proof}
+The positive diagonal cells taken by any feasible path form a strictly increasing chain whose weight is the path score. Conversely, any such chain extends to a path using skips. The optimum is therefore the maximum chain weight. Strict prefix queries implement the chain recurrence, and score ties use the stated coordinate order.
+
+To show the full traceback result, start at a prefix $(i,j)$ with positive optimum $v$. Let $p$ be the smallest row in that prefix where $F(p,j)=v$. The up-priority rule goes first to $(p,j)$, because the prefix values are monotone. Let $q$ be the smallest column with $F(p,q)=v$. At every left step on row $p$ and at column at most $j$, the row above has score at most $F(p-1,j)<v$. Therefore dense traceback moves left to $(p,q)$ and takes the diagonal there. Both skip predecessors strictly lose score. The pair $(p,q)$ is the lexicographically first possible last positive cell of an optimum chain, so it is exactly the sparse endpoint. Repeat on the diagonal predecessor. When the prefix score becomes zero all remaining moves are first up, then left. Reversing these skip sequences gives right-profile columns first and then left-profile columns in the forward alignment.
+\end{proof}
+
+With $n$ rows, window width $W$, and $E$ inspected library neighbor entries from the designated small group, profile construction and the sparse kernel take $O(nW+E+P\log(W+1))$ operations and $O(nW+P)$ auxiliary storage. When each pair of rows has one pairwise alignment and the group has $k$ rows, one can visit only opposite-group neighbors, giving $E\le k(n-k)W$. The implementation indexes all neighbors of the small rows and skips those absent from the right profile, so it has $E\le k(n-1)W$. Dense evaluation of Eq.~(2) by cross-group pairs needs up to $O(nW+k(n-k)W^2)$ operations when both profiles are nearly full. $W\le60$ in the reference operator. The arithmetic estimates distinguish the positions whose library evidence must be inspected from the number of distinct positive cells retained.
+
+\section{Exact score locality}
+The global fitness is the weighted ratio of shared library pairs to projected lengths in Eq.~(1) of \cite{hga,coffee}. Use the usual two-row projection in which an induced double-gap column is dropped. For a column $C$ let $I$ be its occupied rows. Let $w_{ij}$ be the fixed library weight, with $w_{ij}=w_{ji}$ and $w_{ii}=0$, and let $\deg(i)=\sum_j w_{ij}$. With $\ell_{ij}(u,v)$ the indicator of a library-supported residue pair, the two column contributions are
+\[
+ N(C)=\sum_{\{i,j\}\subseteq I} w_{ij}\ell_{ij}(u_i,u_j),\qquad
+ D(C)=\sum_{i\in I}\deg(i)-\sum_{\{i,j\}\subseteq I} w_{ij}.
+\]
+Each weighted pair with at least one residue contributes once to $D(C)$. The degree expression counts pairs with both rows occupied twice and subtracts the extra count. Thus the denominator evaluates exactly without scanning pairs of gap rows. The reference treats a zero denominator as score zero and uses a common integer scale for rational weights.
+
+\begin{theorem}[Local splice]
+Let $A=LXR$ be a coordinate alignment and let $Y$ have the same ungapped residue interval as $X$ in every row. Then $LYR$ is a valid alignment and its COFFEE components satisfy
+\[
+\binom{N(LYR)}{D(LYR)}
+=\binom{N(A)}{D(A)}-\binom{N(X)}{D(X)}+\binom{N(Y)}{D(Y)}.
+\]
+Consequently the exact normalized score of a SegmentDP offspring can be evaluated while rescanning only the old and new window.
+\end{theorem}
+
+\begin{proof}
+The untouched flank columns retain the same residue indices and gap patterns at their new column offsets. The pairwise library tests depend on the two residue indices and the denominator on row occupancy, so these column offsets do not affect either component. Add the component formulas for the unchanged flanks and the new window. Dividing only after combining the components retains the global ratio.
+\end{proof}
+
+The calculation applies even when the splice changes the alignment length or lowers actual fitness. The mutation itself still optimizes the unweighted group score specified by Eq.~(2).
+
+\section{Parallel computation and ordered admission}
+Derive a trial's random choices deterministically from its generation and trial indices and one external seed. The stream allocates draws for potential offspring before the admission decisions, including a possible shuffle of a rejected crossover. Every worker receives the same frozen old-generation pool and library. A worker can compute the crossover winner, its potential shuffle, and the separate SegmentDP child without reading the growing population. The coordinator processes trials in numeric order and enforces eligibility, exact duplicate checking and the within-trial stop rule. It ignores a speculative shuffle if the linked crossover failed admission.
+
+\begin{theorem}[Replay]
+For a fixed old-generation pool, trial tape and trial cap, the parallel sparse implementation and the serial dense reference admit identical children in the same stages and reach the same stopping trial. With a batch size $B$ the parallel implementation evaluates at most $B-1$ whole trials beyond the serial stopping trial.
+\end{theorem}
+
+\begin{proof}
+Dense and sparse computations return the same SegmentDP child by Theorem~1, and its full score equals the locally updated score by Theorem~2. The other proposal operations and scoring rules are shared, so the two records for each indexed trial agree. The admission state initially consists of identical elites. Induct through the stage order within the numeric trial order. Given identical admission states and trial records, the conditional shuffle gate makes the same decision and the duplicate test and capacity check make the same update. The two stopping decisions therefore match even inside a trial or at the trial cap. Only the final submitted batch can extend past the stopping trial, yielding the stated bound.
+\end{proof}
+
+Evaluation of a conditional shuffle can also be wasted when its crossover fails admission. This is a cost within a trial, separate from speculative trials beyond the stop. With multiple generations the identical admitted pools give the same induction across generation boundaries. The guaranteed equivalence concerns this reference and fixed starting state. Since widths, numbers of distinct candidates and compute costs vary, neither the sparse kernel nor the process scheduler claims universal wall-clock speedup.
+
+\section{Executable verification}
+The independent checks compare 1,691 dense and sparse grids, including tied and zero-weight cases. They compare 420 complete window tracebacks and exact score deltas against independent pair projections. Tests cover 24 complete and four capped generations under different batch sizes and worker counts. A dedicated gate example includes a duplicate crossover with a distinct speculative shuffle and checks that this shuffle is skipped.
+
+Table~1 gives medians of three runs in Python 3.14 on a 16-core Ryzen 9 9955HX3D. The synthetic inputs have 20 rows of 150 ungapped residues and a population of 40. All three generation modes committed the same population on trial 18. The four-worker run evaluated 24 trials because its last batch contained eight. The speed comparison is specific to this workload and includes executor startup. The local kernel was also timed separately on 40 width-60 windows from the same initial population with a two-row small group.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lc}
+\toprule
+Calculation & Median seconds \\
+\midrule
+40 local windows, dense & 0.432 \\
+40 local windows, sparse & 0.039 \\
+Full generation, dense serial & 0.187 \\
+Full generation, sparse serial & 0.130 \\
+Full generation, sparse four workers & 0.106 \\
+\bottomrule
+\end{tabular}
+\caption{Synthetic reference implementation timings.}
+\end{table}
+
+\paragraph{Credit.}
+Li-fang Liu, Hong-wei Huo and Bao-shu Wang developed HGA-COFFEE. The-Anh Vu-Le directed the research. OpenAI Codex developed the sparse derivation, replay specification, implementation, checks and Lean draft. Lean and Comparator runs are deferred.
+
+\begin{thebibliography}{9}
+\bibitem{hga} L.-F. Liu, H.-W. Huo and B.-S. Wang. HGA-COFFEE: Aligning multiple sequences by hybrid genetic algorithm. \emph{ADMA 2005}, pp.~464--473. \href{https://doi.org/10.1007/11527503_56}{doi:10.1007/11527503\_56}.
+\bibitem{coffee} C. Notredame, L. Holm and D. G. Higgins. COFFEE: An objective function for multiple sequence alignments. \emph{Bioinformatics} 14(5), 407--422, 1998. \href{https://doi.org/10.1093/bioinformatics/14.5.407}{doi:10.1093/bioinformatics/14.5.407}.
+\bibitem{phga} H. D. Nguyen, I. Yoshihara, K. Yamamori and M. Yasunaga. Aligning multiple protein sequences by parallel hybrid genetic algorithm. \emph{Genome Informatics} 13, 123--132, 2002. \href{https://www.jstage.jst.go.jp/article/gi1990/13/0/13_0_123/_pdf}{Journal PDF}.
+\bibitem{refine} C. Wang and E. J. Lefkowitz. Genomic multiple sequence alignments: Refinement using a genetic algorithm. \emph{BMC Bioinformatics} 6:200, 2005. \href{https://doi.org/10.1186/1471-2105-6-200}{doi:10.1186/1471-2105-6-200}.
+\bibitem{zafalon} G. F. D. Zafalon et al. A parallel approach of COFFEE objective function to multiple sequence alignment. \emph{Journal of Physics: Conference Series} 633:012084, 2015. \href{https://doi.org/10.1088/1742-6596/633/1/012084}{doi:10.1088/1742-6596/633/1/012084}.
+\bibitem{ordered} Formal Phylogenetics research draft. Parallel MSAbyGA with exact ordered replay. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/1287}{Catalogue PR 1287}.
+\bibitem{fenwick} P. M. Fenwick. A new data structure for cumulative frequency tables. \emph{Software: Practice and Experience} 24(3), 327--336, 1994. \href{https://doi.org/10.1002/spe.4380240306}{doi:10.1002/spe.4380240306}.
+\bibitem{hunt} J. W. Hunt and T. G. Szymanski. A fast algorithm for computing longest common subsequences. \emph{Communications of the ACM} 20(5), 350--353, 1977. \href{https://doi.org/10.1145/359581.359603}{doi:10.1145/359581.359603}.
+\end{thebibliography}
+\end{document}
