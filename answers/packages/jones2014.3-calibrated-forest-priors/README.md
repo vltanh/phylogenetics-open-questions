@@ -51,8 +51,7 @@ reported shifts between the elicited and induced pairwise probabilities. We
 therefore do not claim the first expert-informed prior.
 
 The graphical Bell counts are classical. See
-[Galvin and Thanh (2013)](https://doi.org/10.37236/3170). Uniform probability
-The forest calibration uses both constructions. See [the literature notes](RESEARCH_NOTES.md).
+[Galvin and Thanh (2013)](https://doi.org/10.37236/3170). Forest calibration combines these counts with a uniform distribution on each fiber. See [the literature notes](RESEARCH_NOTES.md).
 
 ## Deliverables and verification
 
