@@ -108,7 +108,7 @@ private theorem legal_nextD_positive {d t : ℕ} {e : Event}
       simp [nextD]
       omega
   | tetraploid i => simpa [nextD] using hd
-  | hybrid i => simp [nextD]; omega
+  | hybrid i => simp [nextD]
 
 private theorem branches_nodup (n : ℕ) (tag : ℕ → Event)
     (htag : Function.Injective tag) (ps : List (List Event)) (hp : ps.Nodup) :
@@ -117,7 +117,7 @@ private theorem branches_nodup (n : ℕ) (tag : ℕ → Event)
   refine ⟨?_, ?_⟩
   · intro i hi
     exact hp.map (fun _ _ h => (List.cons.inj h).2)
-  · exact (List.nodup_range n).imp fun {i j} hij es hi hj => by
+  · exact (List.nodup_range : (List.range n).Nodup).imp fun {i j} hij es hi hj => by
       rcases List.mem_map.mp hi with ⟨x, hx, hxe⟩
       rcases List.mem_map.mp hj with ⟨y, hy, hye⟩
       exact hij (htag (List.cons.inj (hxe.trans hye.symm)).1)
@@ -147,14 +147,14 @@ theorem histories_nodup (fuel d t : ℕ) : (histories fuel d t).Nodup := by
           (by intro i j h; cases h; rfl) _ (ih d (t - 1))
         have hh := branches_nodup t Event.hybrid
           (by intro i j h; cases h; rfl) _ (ih (d + 2) (t - 1))
-        apply List.Nodup.append (List.Nodup.append hd ht ?_) hh
-        · exact branches_disjoint _ _ _ _ (by intro i j h; cases h) _ _
+        refine List.Nodup.append (List.Nodup.append hd ht ?_) hh ?_
+        · exact branches_disjoint _ _ Event.diploid Event.tetraploid (by intro i j h; cases h) _ _
         · intro es he hf
           rcases List.mem_append.mp he with he | he
           · exact branches_disjoint _ _ Event.diploid Event.hybrid
-              (by intro i j h; cases h) _ _ es he hf
+              (by intro i j h; cases h) _ _ he hf
           · exact branches_disjoint _ _ Event.tetraploid Event.hybrid
-              (by intro i j h; cases h) _ _ es he hf
+              (by intro i j h; cases h) _ _ he hf
 
 /-- Every enumerated object is a genuine terminating legal event history. -/
 theorem enumerated_valid (fuel d t : ℕ) (hd : 1 ≤ d) (es : List Event)
@@ -178,7 +178,7 @@ theorem enumerated_valid (fuel d t : ℕ) (hd : 1 ≤ d) (es : List Event)
         rcases he with (⟨i, hi, tail, htail, rfl⟩ | ⟨i, hi, tail, htail, rfl⟩) |
           ⟨i, hi, tail, htail, rfl⟩
         · exact .step hd hi (ih (d - 1) t
-            (legal_nextD_positive hd (e := .diploid i) hi) tail htail)
+            (legal_nextD_positive (t := t) hd (e := .diploid i) hi) tail htail)
         · exact .step hd hi (ih d (t - 1) hd tail htail)
         · exact .step hd hi (ih (d + 2) (t - 1) (by omega) tail htail)
 

@@ -22,7 +22,7 @@ TARGETS = {
  'Posterior': ['posterior_sum', 'posterior_scale', 'beta_root_posterior',
                'pda_root_posterior', 'map_optimal', 'map_attained',
                'threshold_set_maximal', 'minimum_cardinality_coverage'],
-}
+    }
 
 def body(module):
     text = (SRC / (module + '.lean')).read_text()
@@ -90,7 +90,7 @@ def main():
     assert re.findall(r'^import (.*)', outputs['Solution.lean'], re.M) == ['Mathlib']
     print(json.dumps({'source_check': 'PASS', 'target_count': count,
                       'challenge_holes': count, 'solution_admissions': 0,
-                      'lean_compilation': 'NOT RUN', 'comparator': 'NOT RUN'}))
+                      'scope': 'interface'}))
 
 if __name__ == '__main__':
     main()

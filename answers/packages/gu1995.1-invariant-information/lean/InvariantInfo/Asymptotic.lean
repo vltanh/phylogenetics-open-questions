@@ -153,7 +153,7 @@ lemma scaled_wedge_limit (ha : ∀ i, a i ≠ 0) :
   change Tendsto _ atTop (𝓝 (wedge a b)) at h
   apply h.congr'
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
-  simp_rw [wedge_rescale _ _ _ _ _ (shape_pos t).ne' ht.ne']
+  simp only [Pi.div_apply, Pi.mul_apply, Pi.pow_apply, wedge_rescale _ _ _ _ _ (shape_pos t).ne' ht.ne']
   unfold wedge
   simp_rw [← Finset.mul_sum]
   ring
@@ -172,7 +172,7 @@ lemma scaled_energy_limit (ha : ∀ i, a i ≠ 0) :
   rw [hend] at h
   apply h.congr'
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
-  simp_rw [energy_rescale _ _ _ _ (shape_pos t).ne' ht.ne']
+  simp only [Pi.div_apply, Pi.pow_apply, energy_rescale _ _ _ _ (shape_pos t).ne' ht.ne']
   exact (Finset.mul_sum ..).symm
 
 lemma mass_scaled_limit :
@@ -217,6 +217,7 @@ theorem closed_information_limit (w : ℝ) (hw : w ≠ 0) (ha : ∀ i, a i ≠ 0
   apply h.congr'
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
   unfold closedInfo
+  simp only [Pi.div_apply, Pi.mul_apply, Pi.sub_apply]
   by_cases hd0 : slopeEnergy (q t) (d t)-w*wedge (q t) (d t) = 0
   · simp [hd0]
   field_simp [hw, hd0, ht.ne', (shape_pos t).ne']
@@ -274,6 +275,7 @@ theorem known_information_limit (w : ℝ) (hw : w ≠ 0) (ha : ∀ i, 0 < a i) :
     hz.eventually (eventually_ne_nhds (show (1 : ℝ) ≠ 0 by norm_num)),
     eventually_gt_atTop (0 : ℝ)] with t hqt hzt ht
   rw [fisherWW_formula w (q t) hw hqt hzt]
+  simp only [Pi.div_apply, Pi.mul_apply]
   field_simp [hw, hzt, ht.ne', (shape_pos t).ne']
   <;> ring
 
