@@ -55,6 +55,87 @@ def positive_lineages(x,y,r,b,p,pi,P):
 def one_row(k,r,b,p,C):
     return (1-r)*(1-b)*b**k*((k+1)*r*(1-b)-(k+1)*b+(k+2)*b*b+C*r*p*(1-b))
 
+def fragment_sum(x, y, rho, r, b, p, ratios):
+    """Sum positive TKF92 families over all fragment cuts, with residue factors removed."""
+    n, m = len(x), len(y)
+    assert 0 < b < rho < 1 and 0 <= r < 1 and 0 <= p <= 1-b/rho
+    # The length law of a geometric run of inserted fragments, without 1-b.
+    size = [F(0)] + [(1-r)*r**(i-1) for i in range(1, max(n, m)+1)]
+    extra = [F(1)]
+    for j in range(1, m+1):
+        extra.append(sum(b*size[t]*extra[j-t] for t in range(1, j+1)))
+    dead = [b/rho] + [(1-p-b/rho)*(1-b)*extra[j]/b for j in range(1, m+1)]
+    dp = [[F(0) for _ in range(m+1)] for _ in range(n+1)]
+    for j in range(m+1):
+        dp[0][j] = (1-rho)*(1-b)*extra[j]
+    for i in range(n):
+        for j in range(m+1):
+            live = F(1)
+            for a in range(1, n-i+1):
+                if j+a <= m:
+                    live *= ratios[x[i+a-1], y[j+a-1]]
+                base = dp[i][j]*rho*size[a]
+                if base == 0:
+                    continue
+                for t in range(m-j+1):
+                    family = dead[t]
+                    if t >= a:
+                        family += p*(1-b)*live*extra[t-a]
+                    dp[i+a][j+t] += base*family
+    return dp[n][m]
+
+
+def profile_gap():
+    x, y = "A"*7+"G"*7+"CT", "A"*7+"G"*7+"AG"
+    pi = {a: F(c, len(x+y)) for a, c in Counter(x+y).items()}
+    assert pi == dict(A=F(15,32), G=F(15,32), C=F(1,32), T=F(1,32))
+    g, w = F(3,4), F(15,16)
+    rho, r = F(16,17), F(1,100)
+    # Rational decay and survival at a nearby physical time for direct summation.
+    decay = F(16999,17000)
+    p = decay**17
+    b = rho*(1-decay)/(1-rho*decay)
+    def purine(a):
+        return a in "AG"
+
+    def f84(freq):
+        return {(a, c): (1-g) + g*(1-w)*int(purine(a) == purine(c)) /
+                sum(freq[z] for z in freq if purine(z) == purine(c)) +
+                g*w*int(a == c)/freq[c] for a in freq for c in freq}
+
+    ratios = f84(pi)
+    for a in pi:
+        assert sum(pi[c]*ratios[a,c] for c in pi) == 1
+    assert prod(ratios[a,c] for a,c in zip(x,y)) == F(9,5)**14 * F(1,4)**2
+    growth = rho**16 * (1-r)**16 * F(96,100) * F(9,5)**14 * F(1,4)**2
+    assert growth > 72
+    h = F(499,500)
+    assert (h**30*(16-15*h)**2)/h*(1-(1-h)/4) >= F(2001,2000)
+    shift = {a:pi[a]*(h if purine(a) else 16-15*h) for a in pi}
+    assert sum(shift.values()) == 1
+    for a in pi:
+        for c in "AG":
+            assert f84(shift)[a,c] == 1-g+(ratios[a,c]-(1-g))/h
+    # At zero continuation the positive fragment calculation agrees with the signed recursion.
+    contrast = {k: v-1 for k, v in ratios.items()}
+    for u,v in (("", ""), ("AG", ""), ("C", "AG"), ("AAG", "ACT"), ("CTAG", "GGAA")):
+        signed = (1-rho)*(1-b)*kernel(u, v, b, rho-(rho+1)*b, rho*p*(1-b), contrast)
+        assert fragment_sum(u, v, rho, F(0), b, p, ratios) == signed
+    length_mass = fragment_sum(x, y, rho, r, b, p, dict.fromkeys(ratios, F(1)))
+    assert 0 < length_mass <= 1
+    at_pool = fragment_sum(x, y, rho, r, b, p, ratios)
+    moved = h**30*(16-15*h)**2*fragment_sum(x, y, rho, r, b, p, f84(shift))
+    assert at_pool > 4 and moved > F(2001,2000)*at_pool
+    h = F(99,100)
+    assert (F(32,15)**4)*3 <= 72 and 3**6 >= 40*17
+    assert F(101,100)*F(1007,1000) <= h**26*(16-15*h)**2
+    assert F(1007,1000)**6 >= F(40,39)
+    return dict(ancestor=x, descendant=y, continuation=str(r), decay=str(decay),
+                no_event_growth_lower=str(growth), pooled_normalized=float(at_pool),
+                shifted_normalized=float(moved), length_mass=float(length_mass),
+                arithmetic="exact rationals, displayed likelihoods rounded")
+
+
 def main():
     pi={'A':F(2,5),'B':F(3,5)}
     ws=words('AB',3)
@@ -117,7 +198,7 @@ def main():
             'one_row_marginals':row_cases,'empirical_composition_cases':empirical_cases,
             'symbolic_score_identity':True,'symbolic_log_derivative':True,
             'witness_probability_normalized':str(witness),'witness_gap':str(F(56311,13505625)),
-            'lean_compiled':False,'kernel_verified':False}
+            'fragment_model':profile_gap()}
     (ROOT/'checks/results.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps(result,indent=2))
 
