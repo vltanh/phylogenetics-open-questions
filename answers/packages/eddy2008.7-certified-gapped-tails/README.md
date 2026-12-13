@@ -12,7 +12,24 @@ Webber and Barton fit empirical global alignment distributions. Kann et al. appr
 
 - [TeX](docs/paper.tex) and [PDF](docs/paper.pdf).
 - [Exact path sampler](checks/calibrate.py) and [finite verifier](checks/verify.py). The verifier uses independent rational recursions for ordered match/delete profiles and tests the lattice and rounded threshold events, weighted binary counts, and incidence estimators. Run the verifier with Python 3.10 or newer.
-- [Lean definitions](lean/GappedTails/Defs.lean) and [theorem draft](lean/GappedTails/Main.lean). The finite equalities and inequalities contain proof admissions. The paper gives the run-time and complexity reductions.
-- [Standalone Palomar archive](submission/palomar-submission.tar.gz) with pinned Lean and Mathlib. Verify from `submission/` with `sha256sum -c SHA256SUMS`.
+- [Lean definitions](lean/GappedTails/Defs.lean), [proofs](lean/GappedTails/Main.lean) and [Solution](lean/palomar/GappedTails/Solution.lean).
+- [Standalone source archive](submission/palomar-submission.tar.gz) with pinned Lean and Mathlib. Verify from `submission/` with `sha256sum -c SHA256SUMS`.
+
+## Verification
+
+The finite identities and inequalities are AI reviewed and Lean verified. The formal results include the lattice comparison, word-count identity, accumulated rounding error, incidence estimates, exact thinning, clause construction, global and glocal score margins and a perturbation estimate under length conditioning. The manuscript uses these facts together with external automaton counting and complexity results.
+
+Run the local checks from the package directory.
+
+```sh
+python3 checks/verify.py
+python3 checks/sync_palomar.py --check
+cd lean
+lake exe cache get
+lake build
+lake env lean scripts/AuditAll.lean
+```
+
+The Challenge contains the shared definitions and intentional proof placeholders. The Solution imports the proof library. The audit rejects dependencies beyond `propext`, `Classical.choice` and `Quot.sound`. Comparator and NanoDa require separate execution.
 
 Sean R. Eddy posed the question and gave the score and length conventions. The-Anh Vu-Le directed the research. OpenAI Codex derived the profile constructions and drafted the paper, sampler, checks and Lean statements.

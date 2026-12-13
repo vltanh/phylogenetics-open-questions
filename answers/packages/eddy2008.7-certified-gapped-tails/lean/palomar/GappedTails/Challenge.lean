@@ -2,7 +2,7 @@ import Mathlib
 
 set_option autoImplicit false
 
-namespace GappedTailsChallenge
+namespace GappedTails
 
 open scoped BigOperators
 
@@ -115,7 +115,11 @@ noncomputable def acceptingCount {W : Type} [Fintype W] (event : W → Prop) : �
   classical
   exact (Finset.univ.filter event).card
 
+end GappedTails
 
+namespace GappedTailsChallenge
+
+open GappedTails
 open scoped BigOperators
 
 theorem lattice_language {b : ℚ} (hb : 1 < b) (k : List ℤ) (C θ : ℚ)

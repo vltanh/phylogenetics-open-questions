@@ -6,6 +6,6 @@ Uniform finite-sample expected RF ordering for the published method and general 
 
 Install the pinned dependencies in `checks/requirements.txt`, then run `python checks/verify.py` from this directory. The tests compare pair saturation integrals with rational finite-count laws, check the scalar tail constant and a joint special case, and enumerate three-taxon site strings for the deletion proof. [Checks](checks/verify.py) · [Source audit](SOURCE_AUDIT.md)
 
-The Lean draft contains seven unfinished theorem proofs. It covers the scalar tail and probability targets, finite cap, and the trio swap identities. The manuscript proves the full last-split law and algorithmic consistency. Lean and Comparator execution were deferred. [Standalone Palomar source](submission/palomar-submission.tar.gz) · [SHA-256](submission/SHA256SUMS)
+The Lean proofs cover the finite cap, rare-event limit, retention under a swap, the paired trio gap and a strict witness. The scalar tail limit has a proof placeholder. The manuscript treats the full last-split law and algorithmic consistency. [Standalone Palomar source](submission/palomar-submission.tar.gz) · [SHA-256](submission/SHA256SUMS)
 
-Georgios Aliatimis, Ruriko Yoshida, Burak Boyacı and James A. Grant formulated the question. The-Anh Vu-Le directed the research. OpenAI Codex assisted with the source audit, proofs, checks and Lean draft.
+Georgios Aliatimis, Ruriko Yoshida, Burak Boyacı and James A. Grant formulated the question. The-Anh Vu-Le directed the research.

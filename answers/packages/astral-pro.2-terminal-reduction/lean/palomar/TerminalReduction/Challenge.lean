@@ -2,6 +2,7 @@ import TerminalReduction.Model
 
 open scoped BigOperators
 open MeasureTheory
+open scoped Classical
 
 namespace TerminalReductionDraft
 open TerminalReduction

@@ -62,7 +62,7 @@ theorem cap_agrees (r : ℝ) (K n : ℕ) (hK : 0 < K) (finite : ¬ saturated K n
   sorry
 
 /-- The clipping correction at one site is a positive rescaling of the mismatch count. -/
-theorem one_site_cap (r : ℝ) (hr : 0 < r) (n : ℕ) (h : n ≤ 1) :
+theorem one_site_cap (r : ℝ) (_hr : 0 < r) (n : ℕ) (h : n ≤ 1) :
     capped r 1 n = (n : ℝ) * (Real.log 3 / (2*r)) := by
   sorry
 
@@ -74,12 +74,12 @@ theorem pair_tail_limit (c r t : ℝ) (hc : 0 < c) (hr : 0 < r) (ht : 0 ≤ t) :
   sorry
 
 /-- The number of loci eligible for averaging is controlled by the usual rare-event limit. -/
-theorem all_finite_limit (p : ℕ → ℝ) (m : ℕ → ℕ) («λ» : ℝ)
+theorem all_finite_limit (p : ℕ → ℝ) (m : ℕ → ℕ) (rateLimit : ℝ)
     (hprob : ∀ k, 0 ≤ p k ∧ p k < 1)
     (small : Filter.Tendsto p Filter.atTop (nhds 0))
-    (productLimit : Filter.Tendsto (fun k => (m k : ℝ) * p k) Filter.atTop (nhds «λ»)) :
+    (productLimit : Filter.Tendsto (fun k => (m k : ℝ) * p k) Filter.atTop (nhds rateLimit)) :
     Filter.Tendsto (fun k => (1 - p k) ^ (m k))
-      Filter.atTop (nhds (Real.exp (-«λ»))) := by
+      Filter.atTop (nhds (Real.exp (-rateLimit))) := by
   sorry
 
 /-- Whole-locus retention is invariant under the exchange of labels B and C. -/
