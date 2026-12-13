@@ -110,8 +110,35 @@ def numerical_checks():
     return counts
 
 
+def site_checks():
+    from collections import Counter
+    assert c.matching_counts(["AACGT","AACCT","ATGAT"]) == [2,0,0]
+    for m in range(9):
+        # Literal words, with the forced draws appended at the end.
+        strata = []
+        for j in range(m+1):
+            law = Counter()
+            for word in product(range(3),repeat=m-j):
+                a,b,_ = sorted([word.count(0),word.count(1),word.count(2)+j])
+                t = F((b-a)**2,a+b) if a+b and (a+b)**2>=m else F(0)
+                law[t] += F(1,3**(m-j))
+            strata.append(law)
+        scores = sorted(set().union(*strata))
+        p = {}
+        for t in scores:
+            tails = [sum(w for z,w in law.items() if z>=t) for law in strata]
+            assert list(c.site_tails(m,t)) == tails
+            p[t] = max(tails)
+        for law in strata:
+            for alpha in set(p.values()):
+                assert sum(w for z,w in law.items() if p[z]<=alpha) <= alpha
+    for counts in ([0,0,0],[1,2,3],[3,19,25],[8,8,9]):
+        assert len({c.site_test(x) for x in permutations(counts)}) == 1
+    return "exact forced-word tails, inclusive size and symmetry passed"
+
+
 if __name__=="__main__":
     summary={"exact":exact_checks(),"supplementary_numerical":numerical_checks(),
-             "lean_compilation":False,"kernel_verification":False}
+             "site_test":site_checks()}
     print(json.dumps(summary,indent=2))
     Path(__file__).with_name("verification-results.json").write_text(json.dumps(summary,indent=2)+"\n")
