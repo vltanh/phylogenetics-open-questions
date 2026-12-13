@@ -2022,7 +2022,114 @@
    "text": "Implement efficient tree search algorithms in PAML, whose star-decomposition heuristic makes tree making a weak point of the current version.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "main text, p. 555"
+   "state": "partial",
+   "at": "main text, p. 555",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "PAML shipped two no-clock heuristics beyond the original star search. Its author reports an improvement for stepwise addition over the star procedure and limits the practical recommendation to small trees. The pinned release confirms the native routes and their data and initialization restrictions. The external PhyML and CodonPhyML comparisons establish a practical search-and-refit workflow, leaving a comparably scalable native PAML topology search unestablished.",
+     "publication": "published",
+     "check": "checked",
+     "works": [
+      {
+       "title": "PAML: a program package for phylogenetic analysis by maximum likelihood",
+       "url": "https://doi.org/10.1093/bioinformatics/13.5.555",
+       "authors": "Yang",
+       "year": "1997",
+       "shows": "Identifies star decomposition as the only named heuristic and makes efficient implementation in PAML the work under way."
+      },
+      {
+       "title": "History and bug fixes of PAML",
+       "url": "https://github.com/abacus-gene/paml/blob/4c7902fe972737ef5e80bb18f159a6e6acace3d3/doc/pamlHistory.txt#L1901-L1922",
+       "authors": "Ziheng Yang",
+       "year": "2026",
+       "shows": "Records the addition of stepwise search and NNI to baseml and codeml without the clock and gives the author's comparison with star decomposition."
+      },
+      {
+       "title": "PAML 4: Phylogenetic Analysis by Maximum Likelihood",
+       "url": "https://doi.org/10.1093/molbev/msm088",
+       "authors": "Yang",
+       "year": "2007",
+       "shows": "Describes BASEML and CODEML tree searches as primitive and says both programs can fit trees supplied by other programs."
+      },
+      {
+       "title": "PAML: Phylogenetic Analysis by Maximum Likelihood, User Guide v4.10.8",
+       "url": "https://github.com/abacus-gene/paml/blob/4c7902fe972737ef5e80bb18f159a6e6acace3d3/doc/pamlDOC.pdf",
+       "authors": "Ziheng Yang",
+       "year": "2024",
+       "shows": "Documents the meanings of runmode 0–5 and describes stepwise search as usable at roughly 20–30 taxa with shortcut settings such as fixed substitution parameters and branchwise optimization. The version-pinned source below determines which modes can actually be used."
+      },
+      {
+       "title": "BASEML source",
+       "url": "https://github.com/abacus-gene/paml/blob/4c7902fe972737ef5e80bb18f159a6e6acace3d3/src/baseml.c#L392-L396",
+       "authors": "Ziheng Yang and PAML contributors",
+       "year": "2026",
+       "shows": "Dispatches nucleotide single-analysis modes 0, 2, 3, 4 and 5, with no mode-1 search branch. The code rejects clock analyses in modes 3–5 and limits topology search for some model settings."
+      },
+      {
+       "title": "CODEML source",
+       "url": "https://github.com/abacus-gene/paml/blob/4c7902fe972737ef5e80bb18f159a6e6acace3d3/src/codeml.c#L570-L574",
+       "authors": "Ziheng Yang and PAML contributors",
+       "year": "2026",
+       "shows": "Dispatches the same no-clock likelihood stepwise and NNI routines for compatible codon and amino-acid analyses, including translated-codon amino-acid analyses. It rejects tree search with the codon user-labeled branch model 2. Mode 1 reaches the star-refinement routine, but the compiled node has space for only three children."
+      },
+      {
+       "title": "PAML shared tree-search source",
+       "url": "https://github.com/abacus-gene/paml/blob/4c7902fe972737ef5e80bb18f159a6e6acace3d3/src/treesub.c#L4642-L4720",
+       "authors": "Ziheng Yang and PAML contributors",
+       "year": "2026",
+       "shows": "Greedily inserts each input taxon in the best fitted position on the current tree, retaining one partial tree. NNI rescoring starts with parsimony in mode 4 or a supplied tree in mode 5, and allows revisits. The parsimony initializer packs states with an int shift, which is undefined for negative or out-of-range exponents. The code rejects oversized read-in multifurcations and builds the automatic star without a corresponding degree guard."
+      },
+      {
+       "title": "New Algorithms and Methods to Estimate Maximum-Likelihood Phylogenies: Assessing the Performance of PhyML 3.0",
+       "url": "https://doi.org/10.1093/sysbio/syq010",
+       "authors": "Stéphane Guindon, Jean-François Dufayard, Vincent Lefort, Maria Anisimova, Wim Hordijk and Olivier Gascuel",
+       "year": "2010",
+       "shows": "Implements wider filtered SPR and refinements to NNI and benchmarks likelihood search on nucleotide and amino-acid alignments in PhyML."
+      },
+      {
+       "title": "CodonPhyML: Fast Maximum Likelihood Phylogeny Estimation under Codon Substitution Models",
+       "url": "https://doi.org/10.1093/molbev/mst034",
+       "authors": "Manuel Gil, Marcelo Serrano Zanetti, Stefan Zoller and Maria Anisimova",
+       "year": "2013",
+       "shows": "Implements PhyML-style NNI and SPR with codon models and assesses search speed on simulated alignments of 60–480 taxa. Its comparison with CODEML uses the 15 supplied topologies of five taxa to test model fitting, while its larger search tests use CodonPhyML."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "The release notes identify likelihood stepwise addition and nearest-neighbor interchange. In the pinned drivers runmode 3 tries insertions, modes 4 and 5 use the NNI routine with distinct initializers and mode 0 evaluates supplied trees. The parsimony start has a signed shift outside its valid range on the examples, so dispatch cannot certify that start.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1022", "https://doi.org/10.1093/bioinformatics/13.5.555", "https://github.com/abacus-gene/paml/blob/4c7902fe972737ef5e80bb18f159a6e6acace3d3/doc/pamlHistory.txt#L1901-L1922", "https://doi.org/10.1093/molbev/msm088", "https://github.com/abacus-gene/paml/blob/4c7902fe972737ef5e80bb18f159a6e6acace3d3/doc/pamlDOC.pdf", "https://github.com/abacus-gene/paml/blob/4c7902fe972737ef5e80bb18f159a6e6acace3d3/src/baseml.c#L392-L396", "https://github.com/abacus-gene/paml/blob/4c7902fe972737ef5e80bb18f159a6e6acace3d3/src/codeml.c#L570-L574", "https://github.com/abacus-gene/paml/blob/4c7902fe972737ef5e80bb18f159a6e6acace3d3/src/treesub.c#L4642-L4720", "https://doi.org/10.1093/sysbio/syq010", "https://doi.org/10.1093/molbev/mst034", "https://github.com/abacus-gene/paml/blob/4c7902fe972737ef5e80bb18f159a6e6acace3d3/src/treesub.c#L4741-L4769"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "The original weakness concerns PAML itself. Native no-clock search and its data restrictions address that question directly. Benchmarks of PhyML and CodonPhyML support a separate search and refit workflow without establishing scalability of the PAML heuristics.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1022", "https://doi.org/10.1093/bioinformatics/13.5.555", "https://github.com/abacus-gene/paml/blob/4c7902fe972737ef5e80bb18f159a6e6acace3d3/doc/pamlHistory.txt#L1901-L1922", "https://doi.org/10.1093/molbev/msm088", "https://github.com/abacus-gene/paml/blob/4c7902fe972737ef5e80bb18f159a6e6acace3d3/doc/pamlDOC.pdf", "https://github.com/abacus-gene/paml/blob/4c7902fe972737ef5e80bb18f159a6e6acace3d3/src/baseml.c#L392-L396", "https://github.com/abacus-gene/paml/blob/4c7902fe972737ef5e80bb18f159a6e6acace3d3/src/codeml.c#L570-L574", "https://github.com/abacus-gene/paml/blob/4c7902fe972737ef5e80bb18f159a6e6acace3d3/src/treesub.c#L4642-L4720", "https://doi.org/10.1093/sysbio/syq010", "https://doi.org/10.1093/molbev/mst034", "https://github.com/abacus-gene/paml/blob/4c7902fe972737ef5e80bb18f159a6e6acace3d3/src/treesub.c#L4741-L4769"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-gene-tree/rogers1998": [
@@ -2175,7 +2282,79 @@
    "text": "Use the SSA framework to estimate the tree simultaneously with the parameters of the substitution model, such as the transition/transversion parameter and the nucleotide frequency parameters.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 16"
+   "state": "partial",
+   "at": "Discussion, p. 16",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "Published SSA coestimates the tree, branch lengths and transition/transversion parameter, including the separately parameterized substitution scale under a clock. Within the search it alternates stochastic tree moves and conditional estimation. Joint maximum-likelihood estimation of free nucleotide frequencies was outside the verified SSA implementation and F84 demonstration.",
+     "publication": "published",
+     "check": "checked",
+     "works": [
+      {
+       "title": "Stochastic Search Strategy for Estimation of Maximum Likelihood Phylogenetic Trees",
+       "url": "https://doi.org/10.1080/10635150117772",
+       "authors": "Salter, Pearl",
+       "year": "2001",
+       "shows": "Defines the original annealed log-likelihood tree search and proposes joint estimation of the tree and model parameters, naming the transition/transversion parameter and nucleotide frequencies."
+      },
+      {
+       "title": "Estimation of Evolutionary Parameters with Phylogenetic Trees",
+       "url": "https://doi.org/10.1007/s00239-002-2364-7",
+       "authors": "Qiang Wang, Laura A. Salter and Dennis K. Pearl",
+       "year": "2002",
+       "shows": "Applies the SSA modification to simultaneous estimation in K2P simulations. In a clocked F84 example with empirical frequencies held fixed, the estimated-ratio and fixed-ratio searches find topologies one NNI apart. Table 4 gives estimates for the transition/transversion parameter and substitution scale and compares their bootstrap uncertainty."
+      },
+      {
+       "title": "SSA: Inference of Maximum Likelihood Phylogenetic Trees Using a Stochastic Search Algorithm, Version 1.0",
+       "url": "https://www.asc.ohio-state.edu/kubatko.2/software/ssa/ssa_doc.pdf",
+       "authors": "Laura Salter",
+       "year": "2002",
+       "shows": "The percent_mu setting interrupts tree search so parameters may be estimated on the current tree. est_Kprime controls whether to fit the transition/transversion ratio or keep it at 2.0. The likelihood-decrease controls for the subsequent search are separate from optional final optimization of the retained trees."
+      },
+      {
+       "title": "SSA v1.0 Linux executable distribution",
+       "url": "https://www.asc.ohio-state.edu/kubatko.2/software/ssa/ssa_linux.zip",
+       "authors": "Laura Salter Kubatko",
+       "year": "2002",
+       "shows": "Supplies clock and no-clock executables with a transition/transversion estimation setting. The no-clock binary includes calls to its transition/transversion optimizer inside anneal."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "The SSA documentation separates the likelihood-change trigger for parameter updates from the setting that estimates the transition to transversion ratio. Wang, Salter and Pearl’s F84 example fixes empirical frequencies and reports trees one NNI apart when the ratio is fitted versus fixed.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1030", "https://doi.org/10.1080/10635150117772", "https://doi.org/10.1007/s00239-002-2364-7", "https://www.asc.ohio-state.edu/kubatko.2/software/ssa/ssa_doc.pdf", "https://www.asc.ohio-state.edu/kubatko.2/software/ssa/ssa_linux.zip", "https://www.asc.ohio-state.edu/kubatko.2/wang_salter_pearl2002.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "The annealing search and conditional updates address joint estimation for the transition parameter and clock scale. Plugging in observed frequencies does not optimize free frequencies jointly with topology.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1030", "https://doi.org/10.1080/10635150117772", "https://doi.org/10.1007/s00239-002-2364-7", "https://www.asc.ohio-state.edu/kubatko.2/software/ssa/ssa_doc.pdf", "https://www.asc.ohio-state.edu/kubatko.2/software/ssa/ssa_linux.zip", "https://www.asc.ohio-state.edu/kubatko.2/wang_salter_pearl2002.pdf"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "salter2001.3",
@@ -2400,7 +2579,87 @@
    "text": "Establish methods and criteria for the intelligent ordering of the input sequences to improve final tree quality, especially for computations without rearrangements.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 6 (Conclusion and Future Work), p. 15"
+   "state": "partial",
+   "at": "Section 6 (Conclusion and Future Work), p. 15",
+   "answer": "Published distance-based orderings improved the final fastDNAml likelihood relative to random orders on some nucleotide alignments with tree rearrangements enabled. The same orderings can be run with both rearrangement radii set to zero. Which datasets reliably benefit from them when only stepwise insertion is allowed remains open.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "The published methods give executable rules for choosing a taxon order and examples of improving fitted likelihood against random starts. Those comparisons use rearrangements. The optional zero-radius setting exposes exactly the insertion-only problem, for which broad comparative evidence and a criterion for when a distance-guided order improves the resulting topology remain open. Likelihood comparisons alone give no recovery guarantee for the true topology.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Accelerating Parallel Maximum Likelihood-Based Phylogenetic Tree Calculations Using Subtree Equality Vectors",
+       "url": "https://doi.org/10.1109/sc.2002.10016",
+       "authors": "Stamatakis et al.",
+       "year": "2002",
+       "shows": "The original experiments ran AxML and fastDNAml with local and global rearrangements disabled to estimate speedups. The authors ask for an intelligent ordering to improve final greedy tree quality and recognize that likelihood is one measure of quality."
+      },
+      {
+       "title": "fastDNAml: A Tool for Construction of Phylogenetic Trees of DNA Sequences Using Maximum Likelihood",
+       "url": "https://doi.org/10.1093/bioinformatics/10.1.41",
+       "authors": "Olsen et al.",
+       "year": "1994",
+       "shows": "Input taxa can be kept in their supplied order or randomized via the jumble option. Rearrangement distances for partial and final trees can both be set to zero, so existing partial topologies are preserved during later insertions."
+      },
+      {
+       "title": "Optimizing the order of taxon addition in phylogenetic tree construction using genetic algorithm",
+       "url": "https://doi.org/10.1007/3-540-45110-2_112",
+       "authors": "Kim, Lee, Moon",
+       "year": "2003",
+       "shows": "Tests adding unrelated taxa earlier and designs a genetic algorithm whose surrogate ranks permutations by pairwise distances and positions. On seven of nine datasets, the surrogate-guided order yields a higher likelihood than the reported basic random order. Fig. 1 includes partial and final rearrangement checks."
+      },
+      {
+       "title": "Optimizing taxon addition order and branch lengths in the construction of phylogenetic trees using maximum likelihood",
+       "url": "https://doi.org/10.1142/s0219720020500031",
+       "authors": "Yoon, Kim",
+       "year": "2020",
+       "shows": "States the sum-of-Hamming-distances rule and the reversal-symmetric surrogate explicitly. Compares the random-order mean and spread, both greedy distance rules and the genetic algorithm. The latter matches or beats the two distance rules on the ten reported alignments. Fig. 1 specifies SPR for the topology modifications. Section 4.2 evaluates a separate branch-length optimization experiment."
+      },
+      {
+       "title": "IQ-TREE: A Fast and Effective Stochastic Algorithm for Estimating Maximum-Likelihood Phylogenies",
+       "url": "https://doi.org/10.1093/molbev/msu300",
+       "authors": "Nguyen et al.",
+       "year": "2015",
+       "shows": "IQ-TREE draws 100 parsimony starting trees, ranks the distinct ones after a short likelihood fit, and refines selected candidates by NNI. This checks how modern likelihood software uses starting-tree diversity."
+      },
+      {
+       "title": "Phylogenetic Tree Instability After Taxon Addition: Empirical Frequency, Predictability, and Consequences For Online Inference",
+       "url": "https://doi.org/10.1093/sysbio/syae059",
+       "authors": "Collienne, Barker, Suchard, Matsen",
+       "year": "2025",
+       "shows": "Frequently finds different restricted topologies when comparing unconstrained full and leave-one-out likelihood searches. This measures how often a particular sequence insertion may need rearrangements, without comparing full taxon permutations."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "Yoon and Kim’s greedy uncorrelated rule maximizes the total distance to the current prefix. Their genetic search optimizes a normalized distance surrogate. Table 2 compares the resulting likelihood to the mean random start, with ties at displayed precision for lysozymeSmall and mtprim9.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1069", "https://doi.org/10.1109/sc.2002.10016", "https://doi.org/10.1093/bioinformatics/10.1.41", "https://doi.org/10.1007/3-540-45110-2_112", "https://doi.org/10.1142/s0219720020500031", "https://doi.org/10.1093/molbev/msu300", "https://doi.org/10.1093/sysbio/syae059"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "The ordering itself is usable without rearrangements, but the reported likelihood comparisons use SPR. They neither measure the zero-radius comparison nor demonstrate recovery of the generating tree.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1069", "https://doi.org/10.1109/sc.2002.10016", "https://doi.org/10.1093/bioinformatics/10.1.41", "https://doi.org/10.1007/3-540-45110-2_112", "https://doi.org/10.1142/s0219720020500031", "https://doi.org/10.1093/molbev/msu300", "https://doi.org/10.1093/sysbio/syae059"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "stamatakis2002-accelerating.4",
@@ -2534,7 +2793,80 @@
    "text": "Implement and analyze a two-step parallel algorithm that first distributes input sequence permutations (tree building without rearrangements) to the workers and then runs standard PAxML with rearrangements on the permutations that gave the best trees.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 8 (Future Work), p. 8 of the PDF"
+   "state": "partial",
+   "at": "Section 8 (Future Work), p. 8 of the PDF",
+   "answer": "Stamatakis and Ludwig tested parallel rearrangement-free screening of randomized input orders followed by global refinement of the highest-likelihood completed tree. Early RAxML also distributed rearrangement-free starts and refined a selected tree. Published evaluation of full PAxML reconstruction from each retained order, with local rearrangements during construction, remains undocumented.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "The original authors demonstrate the parallel rearrangement-free screening phase and the workflow variant that refines the winning completed tree. Restarting PAxML from the winning input permutation with rearrangements during progressive construction is a separate search. Table 5 compares against one default-order PAxML run, and leaves the loss from screening versus refining every candidate order unmeasured. The empirical speed and final likelihood comparisons therefore apply to the reported variant and settings.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "AxML: A Fast Program for Sequential and Parallel Phylogenetic Tree Calculations Based on the Maximum Likelihood Method",
+       "url": "https://doi.org/10.1109/csb.2002.1039325",
+       "authors": "Stamatakis et al.",
+       "year": "2002",
+       "shows": "The proposed first pass assigns input permutations to workers, builds trees without local or global rearrangements and screens on the resulting scores. The specified second pass reuses the winning permutations with standard PAxML and rearrangements enabled."
+      },
+      {
+       "title": "Phylogenetic tree inference on PC architectures with AxML/PAxML",
+       "url": "https://doi.org/10.1109/IPDPS.2003.1213296",
+       "authors": "Stamatakis, Ludwig",
+       "year": "2003",
+       "shows": "The 16-node trial uses 50, 29 and 16 input orders for the 150-, 200- and 250-taxon cases, respectively. Both rearrangement radii are zero during screening. They globally rearrange the single best finished tree and compare total CPU hours to a single full PAxML run with the default order. Table 5 uses differing rearrangement settings across some comparisons, and Section 6 also reports filtering gappy patterns in the screening runs. The paper separately describes de novo reuse of promising orders as part of future work."
+      },
+      {
+       "title": "The AxML program family for maximum likelihood-based phylogenetic tree inference",
+       "url": "https://doi.org/10.1002/cpe.817",
+       "authors": "Stamatakis, Ludwig, Meier",
+       "year": "2004",
+       "shows": "The MPI master-worker implementation distributes randomized start-tree generation, consensus evaluation and topology rearrangement. The earlier RAxML version used likelihood stepwise addition with rearrangements off for initial trees on the 150–500 taxon benchmarks. The algorithm described in Section 2.3 uses dnapars followed by likelihood ranking. The extensive final search rearranges a completed starting tree."
+      },
+      {
+       "title": "RAxML-VI-HPC: Maximum Likelihood-Based Phylogenetic Analyses with Thousands of Taxa and Mixed Models",
+       "url": "https://doi.org/10.1093/bioinformatics/btl446",
+       "authors": "Stamatakis",
+       "year": "2006",
+       "shows": "The later RAxML-VI-HPC parallelizes independent likelihood inferences on distinct starting trees. This distributes full searches, without the specified zero-rearrangement screen of the input orders."
+      },
+      {
+       "title": "fastDNAml: A Tool for Construction of Phylogenetic Trees of DNA Sequences Using Maximum Likelihood",
+       "url": "https://doi.org/10.1093/bioinformatics/10.1.41",
+       "authors": "Olsen et al.",
+       "year": "1994",
+       "shows": "The two parameters of the extended rearrangement option independently control searches on the partial and final trees. Setting both to zero enables the screening mode and changing both for a fresh run enables de novo replay of a chosen input order."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "Table 5 compares aggregate CPU hours for one default-order PAxML run with randomized rearrangement-free starts followed by global refinement of the best completed tree. The tabulated ratios range from 6.17 to 15.68. The rearrangement settings vary, so these are workflow comparisons.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1074", "https://doi.org/10.1109/csb.2002.1039325", "https://doi.org/10.1109/IPDPS.2003.1213296", "https://doi.org/10.1002/cpe.817", "https://doi.org/10.1093/bioinformatics/btl446", "https://doi.org/10.1093/bioinformatics/10.1.41", "https://cme.h-its.org/exelixis/pubs/HICOMB2003.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "A winning permutation replayed with intermediate rearrangements can produce a different tree from rearranging its completed insertion tree. The reported experiment supplies the parallel screen and the latter refinement, without measuring the cost or quality of the requested replay against all orders.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1074", "https://doi.org/10.1109/csb.2002.1039325", "https://doi.org/10.1109/IPDPS.2003.1213296", "https://doi.org/10.1002/cpe.817", "https://doi.org/10.1093/bioinformatics/btl446", "https://doi.org/10.1093/bioinformatics/10.1.41", "https://cme.h-its.org/exelixis/pubs/HICOMB2003.pdf"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "axml.4",
@@ -4678,7 +5010,81 @@
    "text": "Merge the best algorithmic ideas and technical implementation aspects of the competing ML programs (RAxML, GARLI, PHYML, IQPNNI, MrBayes) into one program.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 3 (Results and Discussion), p. 2689"
+   "state": "partial",
+   "at": "Section 3 (Results and Discussion), p. 2689",
+   "answer": "IQ-TREE combines RAxML-style starting trees, PhyML-style local moves and stochastic perturbation, using an optimized likelihood library. RAxML-NG integrates ExaML's scalable engineering. BEAGLE documented shared likelihood infrastructure in GARLI and MrBayes. A unified implementation of the named search and sampling methods remains open in these sources.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "The combination of RAxML startup, PhyML hill climbing, stochastic perturbation with IQPNNI precedent, and the PLL engine is an actual integrated IQ-TREE implementation with measured performance. The RAxML-NG and BEAGLE cases show further integration at the search infrastructure and likelihood-library levels. The cited implementations do not establish a single unified search spanning GARLI's genetic topology updates and MrBayes's posterior sampler, or a universally best mix of components.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "RAxML-VI-HPC: Maximum Likelihood-Based Phylogenetic Analyses with Thousands of Taxa and Mixed Models",
+       "url": "https://doi.org/10.1093/bioinformatics/btl446",
+       "authors": "Stamatakis",
+       "year": "2006",
+       "shows": "Proposes combining advantageous algorithmic ideas after comparing multiple likelihood-driven phylogenetic programs."
+      },
+      {
+       "title": "IQ-TREE: A Fast and Effective Stochastic Algorithm for Estimating Maximum-Likelihood Phylogenies",
+       "url": "https://doi.org/10.1093/molbev/msu300",
+       "authors": "Nguyen et al.",
+       "year": "2015",
+       "shows": "Documents the RAxML initial-tree strategy, simultaneous NNI based on PhyML and a perturbed population of local optima. Credits IQPNNI as a randomized/deterministic search precedent, with different perturbation moves."
+      },
+      {
+       "title": "The Phylogenetic Likelihood Library",
+       "url": "https://doi.org/10.1093/sysbio/syu084",
+       "authors": "Flouri et al.",
+       "year": "2015",
+       "shows": "Implements and benchmarks an optimized likelihood and tree-move library within the IQ-TREE NNI search."
+      },
+      {
+       "title": "RAxML-NG: A Fast, Scalable and User-Friendly Tool for Maximum Likelihood Phylogenetic Inference",
+       "url": "https://doi.org/10.1093/bioinformatics/btz305",
+       "authors": "Kozlov et al.",
+       "year": "2019",
+       "shows": "Unifies RAxML and ExaML, imports ExaML parallel features and exposes reusable likelihood and optimization libraries."
+      },
+      {
+       "title": "BEAGLE: An Application Programming Interface and High-Performance Computing Library for Statistical Phylogenetics",
+       "url": "https://doi.org/10.1093/sysbio/syr100",
+       "authors": "Daniel L. Ayres, Aaron Darling, Derrick J. Zwickl, Peter Beerli, Mark T. Holder et al.",
+       "year": "2012",
+       "shows": "Reports BEAGLE integration into both GARLI and MrBayes at publication."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/raxml.2-engineering-synthesis",
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "IQ-TREE combines parsimony initial trees, simultaneous NNI optimization and perturbations among local optima. The PLL implementation supplies efficient likelihood evaluation. RAxML-NG brings ExaML parallelism into the RAxML search, while BEAGLE provides likelihood computation to GARLI and MrBayes.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1213", "https://doi.org/10.1093/bioinformatics/btl446", "https://doi.org/10.1093/molbev/msu300", "https://doi.org/10.1093/sysbio/syu084", "https://doi.org/10.1093/bioinformatics/btz305", "https://doi.org/10.1093/sysbio/syr100"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "This is implemented sharing of search ideas and infrastructure. A common likelihood evaluator leaves the actual genetic search and posterior sampling procedures distinct. Benchmark wins under selected time budgets do not establish a universally optimal combination.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1213", "https://doi.org/10.1093/bioinformatics/btl446", "https://doi.org/10.1093/molbev/msu300", "https://doi.org/10.1093/sysbio/syu084", "https://doi.org/10.1093/bioinformatics/btz305", "https://doi.org/10.1093/sysbio/syr100"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "raxml.3",
@@ -18129,7 +18535,101 @@
    "text": "Harmonize the findings of molecular evolutionary studies with the results of classical population genetics (Fisher, Haldane, Wright).",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 5 (Concluding remarks), p. 24"
+   "state": "partial",
+   "at": "Section 5 (Concluding remarks), p. 24",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "Documents published conceptual and statistical bridges under neutral drift, weak mutation and coalescent assumptions. The original request is broad, and explanatory adequacy outside the specified models remains model-dependent.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Molecular Studies of Evolution: A Source of Novel Statistical Problems",
+       "url": "https://doi.org/10.1016/B978-0-12-307550-5.50005-8",
+       "authors": "Neyman",
+       "year": "1971",
+       "shows": "Asks for conceptual harmonization separately from testing the two tentative models."
+      },
+      {
+       "title": "The Rate of Molecular Evolution Considered from the Standpoint of Population Genetics",
+       "url": "https://doi.org/10.1073/pnas.63.4.1181",
+       "authors": "Motoo Kimura",
+       "year": "1969",
+       "shows": "Relates neutral gene substitution to mutation input and fixation probability under random drift."
+      },
+      {
+       "title": "Slightly Deleterious Mutant Substitutions in Evolution",
+       "url": "https://doi.org/10.1038/246096a0",
+       "authors": "Tomoko Ohta",
+       "year": "1973",
+       "shows": "Extends the drift explanation to slightly deleterious mutants and population-size-dependent substitution."
+      },
+      {
+       "title": "Evolutionary distances for protein-coding sequences: modeling site-specific residue frequencies",
+       "url": "https://doi.org/10.1093/oxfordjournals.molbev.a025995",
+       "authors": "Aaron L. Halpern and William J. Bruno",
+       "year": "1998",
+       "shows": "Builds a phylogenetic codon substitution model from probabilities of mutation and fixation with weak mutation."
+      },
+      {
+       "title": "A Test of Neutral Molecular Evolution Based on Nucleotide Data",
+       "url": "https://doi.org/10.1093/genetics/116.1.153",
+       "authors": "Richard R. Hudson, Martin Kreitman and Montserrat Aguadé",
+       "year": "1987",
+       "shows": "Uses the same locus-specific neutral mutation scale for the expectations of polymorphism and divergence to give a statistical test across loci."
+      },
+      {
+       "title": "Bayes Estimation of Species Divergence Times and Ancestral Population Sizes Using DNA Sequences From Multiple Loci",
+       "url": "https://doi.org/10.1093/genetics/164.4.1645",
+       "authors": "Bruce Rannala and Ziheng Yang",
+       "year": "2003",
+       "shows": "Combines a gene genealogy distribution determined by population history with a molecular sequence likelihood on the genealogy."
+      },
+      {
+       "title": "Inferring Species Trees Directly from Biallelic Genetic Markers: Bypassing Gene Trees in a Full Coalescent Analysis",
+       "url": "https://doi.org/10.1093/molbev/mss086",
+       "authors": "David Bryant, Remco Bouckaert, Joseph Felsenstein, Noah A. Rosenberg and Arindam RoyChoudhury",
+       "year": "2012",
+       "shows": "Computes the full genealogy-marginal sequence likelihood for independent biallelic markers under finite-sites mutation and a multispecies coalescent."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/neyman1971.9-population-genetic-bridge",
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "In a neutral diploid population the expected mutation input 2Nμ per generation times the fixation probability 1/(2N) gives substitution rate μ. Selection changes the fixation factor. Under weak mutation this yields a codon rate model. The HKA contrast uses the shared locus mutation scale in polymorphism and divergence, while SNAPP integrates population genealogies for unlinked markers.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1025", "https://doi.org/10.1016/B978-0-12-307550-5.50005-8", "https://doi.org/10.1073/pnas.63.4.1181", "https://doi.org/10.1038/246096a0", "https://doi.org/10.1093/oxfordjournals.molbev.a025995", "https://doi.org/10.1093/genetics/116.1.153", "https://doi.org/10.1093/genetics/164.4.1645", "https://doi.org/10.1093/molbev/mss086"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "Neyman asks for reconciliation across fields without prescribing a statistic. Each cited bridge links an observable at the molecular level to a specified population process. The assumptions delimit what can be explained.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1025", "https://doi.org/10.1016/B978-0-12-307550-5.50005-8", "https://doi.org/10.1073/pnas.63.4.1181", "https://doi.org/10.1038/246096a0", "https://doi.org/10.1093/oxfordjournals.molbev.a025995", "https://doi.org/10.1093/genetics/116.1.153", "https://doi.org/10.1093/genetics/164.4.1645", "https://doi.org/10.1093/molbev/mss086"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "neyman1971.10",
@@ -29536,7 +30036,108 @@
    "text": "Incorporating more biological understanding (amino-acid composition, stop-codon locations and other features) into the likelihood models used for MCMC phylogenetic inference, since data simulated from the best fitted model would differ considerably from genuine data.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Conclusions, Model Misfit, p. 758"
+   "state": "partial",
+   "at": "Conclusions, Model Misfit, p. 758",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "Documents Bayesian phylogenetic likelihoods that constrain internal stop codons in annotated coding sequences and model amino-acid preferences explicitly. Also documents internal stops under pseudogenization and case-specific predictive checks. Joint prediction of normal termination locations and amino-acid composition for the original mixed alignments remains unverified.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A Codon-Based Model of Nucleotide Substitution for Protein-Coding DNA Sequences",
+       "url": "https://doi.org/10.1093/oxfordjournals.molbev.a040153",
+       "authors": "Goldman, Yang",
+       "year": "1994",
+       "shows": "Establishes a continuous-time Markov model on sense codons. This excludes internal in-frame stops in the annotated coding region."
+      },
+      {
+       "title": "Empirical Evaluation of a Prior for Bayesian Phylogenetic Inference",
+       "url": "https://doi.org/10.1098/rstb.2008.0164",
+       "authors": "Ziheng Yang",
+       "year": "2008",
+       "shows": "Reports sampled posterior tree topologies under a one-ratio codon model for a mitochondrial coding alignment."
+      },
+      {
+       "title": "Mutation-Selection Models of Coding Sequence Evolution with Site-Heterogeneous Amino Acid Fitness Profiles",
+       "url": "https://doi.org/10.1073/pnas.0910915107",
+       "authors": "Nicolas Rodrigue, Hervé Philippe, Nicolas Lartillot",
+       "year": "2010",
+       "shows": "Uses site-specific amino-acid fitness components in a sense-codon substitution likelihood."
+      },
+      {
+       "title": "A Bayesian Mutation–Selection Framework for Detecting Site-Specific Adaptive Evolution in Protein-Coding Genes",
+       "url": "https://doi.org/10.1093/molbev/msaa265",
+       "authors": "Nicolas Rodrigue, Thibault Latrille, Nicolas Lartillot",
+       "year": "2021",
+       "shows": "Extends site-specific mutation–selection and reports support for joint topology and model-parameter sampling in the experimental PhyloBayes-MPI implementation."
+      },
+      {
+       "title": "Gene-Pseudogene Evolution: A Probabilistic Approach",
+       "url": "https://doi.org/10.1186/1471-2164-16-S10-S12",
+       "authors": "Owais Mahmudi, Bengt Sennblad, Lars Arvestad, Katja Nowick, Jens Lagergren",
+       "year": "2015",
+       "shows": "Models internal stop codons after pseudogenization during gene-tree inference, conditional on a dated species tree and leaf classifications."
+      },
+      {
+       "title": "Bayesian Model Adequacy and Choice in Phylogenetics",
+       "url": "https://doi.org/10.1093/oxfordjournals.molbev.a004175",
+       "authors": "Bollback",
+       "year": "2002",
+       "shows": "Defines model-adequacy checks comparing summaries of the observed alignment with alignments generated from posterior draws."
+      },
+      {
+       "title": "Bayesian Comparisons of Codon Substitution Models",
+       "url": "https://doi.org/10.1534/genetics.108.092254",
+       "authors": "Nicolas Rodrigue, Nicolas Lartillot, Hervé Philippe",
+       "year": "2008",
+       "shows": "Tests codon entropy and nucleotide frequencies by codon position under several models on a fixed topology."
+      },
+      {
+       "title": "A Site- and Time-Heterogeneous Model of Amino Acid Replacement",
+       "url": "https://doi.org/10.1093/molbev/msn018",
+       "authors": "Samuel Blanquart, Nicolas Lartillot",
+       "year": "2008",
+       "shows": "Tests amino-acid diversity and among-taxon compositional heterogeneity. CAT–BP markedly improves both, with a residual lack of fit for the composition statistic."
+      },
+      {
+       "title": "Improved Annotation of Protein-Coding Genes Boundaries in Metazoan Mitochondrial Genomes",
+       "url": "https://doi.org/10.1093/nar/gkz833",
+       "authors": "Alexander Donath et al.",
+       "year": "2019",
+       "shows": "Scores candidate termination locations in individual mitochondrial genome annotations using empirical stop-codon usage and coding lengths."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/larget1999.1-coding-model-adequacy",
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "Excluding stops from a sense-codon state space constrains annotated coding sites. Site fitness profiles model amino-acid preferences. A pseudogene state permits internal stops after loss of function. The codon entropy and protein site diversity checks compare observed summaries with posterior predictive replicates, and better fit to those summaries can coexist with compositional discrepancies.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/972", "https://doi.org/10.1093/oxfordjournals.molbev.a026160", "https://doi.org/10.1093/oxfordjournals.molbev.a040153", "https://doi.org/10.1098/rstb.2008.0164", "https://doi.org/10.1073/pnas.0910915107", "https://doi.org/10.1093/molbev/msaa265", "https://doi.org/10.1186/1471-2164-16-S10-S12", "https://doi.org/10.1093/oxfordjournals.molbev.a004175", "https://doi.org/10.1534/genetics.108.092254", "https://doi.org/10.1093/molbev/msn018", "https://doi.org/10.1093/nar/gkz833"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "Larget’s simulation concern requires checking predictive adequacy as well as enriching the model. The case studies supply such checks, while a normal termination location is neither inferred by restricting sense states nor explained by allowing pseudogenization.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/972", "https://doi.org/10.1093/oxfordjournals.molbev.a026160", "https://doi.org/10.1093/oxfordjournals.molbev.a040153", "https://doi.org/10.1098/rstb.2008.0164", "https://doi.org/10.1073/pnas.0910915107", "https://doi.org/10.1093/molbev/msaa265", "https://doi.org/10.1186/1471-2164-16-S10-S12", "https://doi.org/10.1093/oxfordjournals.molbev.a004175", "https://doi.org/10.1534/genetics.108.092254", "https://doi.org/10.1093/molbev/msn018", "https://doi.org/10.1093/nar/gkz833"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "larget1999.2",
@@ -30369,7 +30970,101 @@
    "text": "Develop an agreed-upon method for checking (validating) the model used in a Bayesian phylogenetic analysis.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Unsolved Problems, 'Model Testing', pp. 684–685"
+   "state": "partial",
+   "at": "Unsolved Problems, 'Model Testing', pp. 684–685",
+   "answer": "RevBayes P³ implements reproducible posterior predictive checks using alignment summaries and the results of re-fitting replicated data. Published comparisons show that conclusions and reference p-value distributions depend on the statistic and analysis. A generally agreed test and threshold remain unresolved.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "Supplies a published and implemented Bayesian workflow for checking absolute fit of a specified phylogenetic model for particular data summaries or re-fitted tree inferences. The reference distribution and power depend on the discrepancy, model and study design. Agreement on a procedure and threshold across applications remains unresolved. A check measures fit for its chosen features.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Potential applications and pitfalls of Bayesian inference of phylogeny",
+       "url": "https://doi.org/10.1080/10635150290102366",
+       "authors": "Huelsenbeck et al.",
+       "year": "2002",
+       "shows": "Distinguishes checking the model from testing the sensitivity of posterior inferences to model choice. Discusses held-out prediction, Bayes factors, and posterior predictive p-values as different routes, and cites Bollback as the basis for the last one."
+      },
+      {
+       "title": "Bayesian Model Adequacy and Choice in Phylogenetics",
+       "url": "https://doi.org/10.1093/oxfordjournals.molbev.a004175",
+       "authors": "Bollback",
+       "year": "2002",
+       "shows": "Integrates topology, branch lengths, and substitution parameters under the fitted posterior. Its implemented discrepancy is the maximized site-pattern log likelihood $\\sum_j n_j\\log(n_j/N)$ for pattern counts $n_j$ in $N$ sites. Equation (8) counts values at least as large as the observed statistic."
+      },
+      {
+       "title": "Detection of Implausible Phylogenetic Inferences Using Posterior Predictive Assessment of Model Fit",
+       "url": "https://doi.org/10.1093/sysbio/syu002",
+       "authors": "Jeremy M. Brown",
+       "year": "2014",
+       "shows": "Re-runs Bayesian inference under the tested model for each replicate. The summaries include posterior mean and variance of total tree length, quantiles of pairwise Robinson–Foulds distances among posterior draws, and a topology-entropy difference. Simulation results distinguish sensitivity to general site-pattern deviations from sensitivity to distorted tree inference."
+      },
+      {
+       "title": "P³: Phylogenetic Posterior Prediction in RevBayes",
+       "url": "https://doi.org/10.1093/molbev/msx286",
+       "authors": "Sebastian Höhna, Lyndon M. Coghill, Genevieve G. Mount, Robert C. Thomson, and Jeremy M. Brown",
+       "year": "2018",
+       "shows": "Implements posterior draws, replicate generation, optional inference on each replicate, and discrepancy summaries. In the published GTR plus gamma plus invariant-sites example, the multinomial statistic did not flag misfit, while the among-taxon GC variance and posterior tree-length variance did."
+      },
+      {
+       "title": "Differences in Performance among Test Statistics for Assessing Phylogenomic Model Adequacy",
+       "url": "https://doi.org/10.1093/gbe/evy094",
+       "authors": "David A. Duchêne, Sebastián Duchêne, and Simon Y. W. Ho",
+       "year": "2018",
+       "shows": "Compares multiple diagnostics and a Mahalanobis summary across simulated and empirical loci. Sensitivity differs by discrepancy and data setting. Its substitution-model simulations condition on fitted maximum-likelihood estimates, so this comparison is complementary to posterior predictive integration."
+      },
+      {
+       "title": "The Expected Behaviors of Posterior Predictive Tests and Their Unexpected Interpretation",
+       "url": "https://doi.org/10.1093/molbev/msae051",
+       "authors": "Luiza Guimarães Fabreti, Lyndon M. Coghill, Robert C. Thomson, Sebastian Höhna, and Jeremy M. Brown",
+       "year": "2024",
+       "shows": "Simulates under the same model subsequently fitted to the data, with simulated parameter values drawn from its prior. Reference distributions differ by statistic and simulation setting and commonly concentrate near intermediate values. A frequentist error-rate interpretation requires calibration for the particular statistic and analysis setting."
+      },
+      {
+       "title": "Posterior Predictive Bayesian Phylogenetic Model Selection",
+       "url": "https://doi.org/10.1093/sysbio/syt068",
+       "authors": "Lewis et al.",
+       "year": "2014",
+       "shows": "Provides phylogenetic leave-one-site-out predictive probabilities $p(D_i\\mid D_{-i},M)$ and aggregates their logarithms as LPML for model comparison. Individual probabilities diagnose unexpectedly weak predictions. These scoring procedures address the original held-out alternative, while the cited posterior predictive workflow uses replication from the fitted model."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "Drawing the topology, lengths and substitution parameters jointly from the posterior and then simulating an alignment targets the posterior predictive mixture. A fitted-tree discrepancy requires rerunning inference on the replicate. The inclusive upper tail matches Bollback’s rule. Reuse of the observed data in fitting and comparison precludes assuming uniform null tail areas.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1055", "https://doi.org/10.1080/10635150290102366", "https://doi.org/10.1093/oxfordjournals.molbev.a004175", "https://doi.org/10.1093/sysbio/syu002", "https://doi.org/10.1093/molbev/msx286", "https://doi.org/10.1093/gbe/evy094", "https://doi.org/10.1093/molbev/msae051", "https://doi.org/10.1093/sysbio/syt068"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "The implementations supply reproducible absolute checks of specific features. A model can fit the site-pattern statistic and fail a composition or tree-length discrepancy, so the evidence leaves both a universal threshold and consensus on a single validation rule unresolved.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1055", "https://doi.org/10.1080/10635150290102366", "https://doi.org/10.1093/oxfordjournals.molbev.a004175", "https://doi.org/10.1093/sysbio/syu002", "https://doi.org/10.1093/molbev/msx286", "https://doi.org/10.1093/gbe/evy094", "https://doi.org/10.1093/molbev/msae051", "https://doi.org/10.1093/sysbio/syt068"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "huelsenbeck2002-potential.6",
@@ -38412,8 +39107,132 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 3.4 (BP and BPP Estimates Given Ancestral Polymorphism), pp. 89–90",
-   "answer": "Site-pattern results give generic identifiability of unrooted species topology under the multispecies coalescent, with later extensions to models without a molecular clock or with varying population sizes. For fixed clock-like JC69 trees with three or four taxa, speciation times are identifiable when the common population parameter is known. These results leave joint identifiability of all parameters in the original multi-tree model unresolved.",
+   "answer": "Site-pattern results give generic identifiability of unrooted species topology under the multispecies coalescent, with later extensions to models without a molecular clock or with varying population sizes. For fixed clock-like JC69 trees with three or four taxa, speciation times are identifiable when the common population parameter is known. These results leave joint identifiability of all parameters in the original multi-tree model unresolved. Zhu and Yang’s three-taxon theorem and the exact pair integral together identify all three ages and the unknown common population parameter in the clock JC69 quartet. A draft on GitHub extends joint identifiability to an unknown normalized homogeneous irreducible reversible nucleotide generator when pair ages differ. Both results use the exact coalescent, including histories where the ingroup has yet to coalesce when the outgroup joins. The forced-coalescence approximation and nonclock variants require separate arguments.",
    "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "The draft’s Proposition 1 and Theorems 2, 3 and 6 apply to the continuous Kingman history model with one contemporaneous lineage per taxon, a single homogeneous normalized stationary irreducible reversible nucleotide generator, and a common positive population parameter. For Waddell et al.’s rooted quartet the three pair MRCA ages in mutation units are $e_1$, $e_1+e_2$ and $e_1+e_2+e_3$, which are distinct when $e_2,e_3>0$. The draft identifies the generator from unequal-age pair marginals and recovers all ages and the common population parameter using two decay rates or the F81 third contrast. Its population convention is $\\theta=4N\\mu_s$, twice the mean pair waiting time $2N\\mu_s$ in §3.4. This covers every parameter point in the stated exact clock regime. At finite $e_3$ the exact process has a positive probability of unfinished ingroup coalescence when $d$ joins. Figure 3’s forced-before-outgroup approximation uses a different genealogy law, and the relationship does not cover that approximation, nonclock substitutions, or uncalibrated calendar time.",
+     "publication": "draft",
+     "check": "checked",
+     "works": [
+      {
+       "title": "Estimation of speciation times under the multispecies coalescent",
+       "url": "https://doi.org/10.1093/bioinformatics/btac679",
+       "authors": "Peng, Swofford, Kubatko",
+       "year": "2022",
+       "shows": "Proposes extending the JC69 MAPCL estimator to GTR and its submodels."
+      },
+      {
+       "title": "Species Tree Inference from Genomic Sequences Using the Log-Det Distance",
+       "url": "https://doi.org/10.1137/18M1194134",
+       "authors": "Allman, Long, Rhodes",
+       "year": "2019",
+       "shows": "Gives reversible spectral pair integration and the constant coalescent correction."
+      },
+      {
+       "title": "Identifiability of speciation times under the multispecies coalescent",
+       "url": "https://doi.org/10.1016/j.jtbi.2024.111927",
+       "authors": "Kubatko, Leonard, Chifman",
+       "year": "2024",
+       "shows": "Establishes JC69 three- and four-taxon time identifiability and gives corresponding estimators."
+      }
+     ],
+     "credits": [
+      {
+       "name": "OpenAI Codex",
+       "role": "by",
+       "type": "ai"
+      },
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/peng2022.1-reversible-time-reconstruction",
+     "lean": [
+      {
+       "name": "ReversibleTimes",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/peng2022.1-reversible-time-reconstruction/lean",
+       "credits": [
+        {
+         "name": "OpenAI Codex",
+         "role": "by",
+         "type": "ai"
+        },
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-04",
+          "note": "Lean verifies literal pair and triple pruning and integration, observable marginal and matrix-log identities, the two-rate inverse, and the F81 fibre and third-contrast inverse. MSC sampling consistency and ultrametric tree reconstruction are used in the manuscript.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/dfb98c0914c6c3370620d1d006ee5badc7c1c9ac/answers/packages/peng2022.1-reversible-time-reconstruction/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/dfb98c0914c6c3370620d1d006ee5badc7c1c9ac/answers/packages/peng2022.1-reversible-time-reconstruction/lean/ReversibleTimes/Model.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/dfb98c0914c6c3370620d1d006ee5badc7c1c9ac/answers/packages/peng2022.1-reversible-time-reconstruction/lean/ReversibleTimes/Matrices.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/dfb98c0914c6c3370620d1d006ee5badc7c1c9ac/answers/packages/peng2022.1-reversible-time-reconstruction/lean/ReversibleTimes/F81.lean"],
+          "independent": false,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-04",
+          "note": "Lean, NanoDa and verified Con-Ron accepted all 73 targets after renaming the reserved decay-rate binder. The extracted standalone archive rebuilt and reproduced the original and independent checks.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/dfb98c0914c6c3370620d1d006ee5badc7c1c9ac/answers/packages/peng2022.1-reversible-time-reconstruction/lean/palomar/ReversibleTimes/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/dfb98c0914c6c3370620d1d006ee5badc7c1c9ac/answers/packages/peng2022.1-reversible-time-reconstruction/lean/palomar/ReversibleTimes/Solution.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-04",
+          "note": "Checked stationary pruning, integrability, finite spectral integration, continuous functional calculus, strict monotonicity and the two nested coalescent histories.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/dfb98c0914c6c3370620d1d006ee5badc7c1c9ac/answers/packages/peng2022.1-reversible-time-reconstruction/lean/ReversibleTimes/Histories.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/dfb98c0914c6c3370620d1d006ee5badc7c1c9ac/answers/packages/peng2022.1-reversible-time-reconstruction/lean/ReversibleTimes/Model.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/dfb98c0914c6c3370620d1d006ee5badc7c1c9ac/answers/packages/peng2022.1-reversible-time-reconstruction/lean/ReversibleTimes/Moments.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/dfb98c0914c6c3370620d1d006ee5badc7c1c9ac/answers/packages/peng2022.1-reversible-time-reconstruction/lean/ReversibleTimes/F81.lean"],
+          "independent": false,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-04",
+        "note": "Checked the pair resolvent, basis-independent comparison of normalized generators, scalar population inverse, exceptional age-shift fibre and both F81 histories. Independent integration checked 144 pair matrices, including 48 zero-age cases, and 12 full F81 tensors.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/dfb98c0914c6c3370620d1d006ee5badc7c1c9ac/answers/packages/peng2022.1-reversible-time-reconstruction/docs/paper.pdf", "https://doi.org/10.1137/18M1194134", "https://doi.org/10.1016/j.jtbi.2024.111927", "https://doi.org/10.1534/genetics.111.129569", "https://doi.org/10.1016/j.jtbi.2009.12.022"],
+        "independent": false,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "With $e_2,e_3>0$ the sampled quartet supplies unequal pair ages. The result therefore applies on the exact homogeneous reversible nucleotide clock with common $\\theta=4N\\mu_s$. Forcing complete ingroup coalescence before the outgroup joins changes the law at finite depth and falls outside this implication.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1092", "https://doi.org/10.11234/gi1990.13.82", "https://doi.org/10.1093/bioinformatics/btac679", "https://doi.org/10.1137/18M1194134", "https://doi.org/10.1016/j.jtbi.2024.111927", "https://github.com/vltanh/phylogenetics-open-questions/blob/8474d479b2881ed6b0865bc5c4d89a1496240518/answers/packages/peng2022.1-reversible-time-reconstruction/docs/paper.tex"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "The lengths are identifiable for the fixed clock-like JC69 species tree in the stated settings. The common population-size parameter is assumed known.",
@@ -38496,6 +39315,61 @@
         "note": "Compared the cited result with the source question. This enlarges the class of models with identifiable topology. It does not give joint identification of divergence times and population sizes.",
         "evidence": ["https://doi.org/10.11234/gi1990.13.82", "https://doi.org/10.1007/s11538-018-0456-9", "https://arxiv.org/abs/1701.06871"],
         "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The published results give joint identifiability of all three ages and the unknown common population parameter for the exact clock JC69 quartet in §3.4. By coalescent sampling consistency the outgroup can be marginalized for the ingroup theorem. After the ingroup identifies the common population size, the exact pair calculation gives the outgroup age. For a positive-branch clock quartet the pair equality probabilities strictly order the MRCA ages, which also identify the rooted topology. The result covers the JC69 substitution model and uses the full genealogical law, including lineages that reach the outgroup population before the ingroup has fully coalesced.",
+     "publication": "published",
+     "check": "checked",
+     "works": [
+      {
+       "title": "Complexity of the Simplest Species Tree Problem",
+       "url": "https://doi.org/10.1093/molbev/msab009",
+       "authors": "Tianqi Zhu and Ziheng Yang",
+       "year": "2021",
+       "shows": "Theorem 3 distinguishes the sister-pair site pattern from the two alternative pair patterns on a resolved tree. With tied ancestral population sizes, Eqs. (17)–(19) use the three independent site-pattern frequencies to recover the common positive population parameter and both ages. Their unrestricted three-species model allows separate ancestral population parameters and has four continuous parameters for three independent frequencies."
+      },
+      {
+       "title": "Species Tree Inference from Genomic Sequences Using the Log-Det Distance",
+       "url": "https://doi.org/10.1137/18M1194134",
+       "authors": "Elizabeth S. Allman, Colby Long and John A. Rhodes",
+       "year": "2019",
+       "shows": "Gives the two-sample site-pattern integral using the species MRCA age and the residual coalescence time. For a constant common population and the JC69 clock, the residual is exponential of mean $h$. Taking the trace of the JC69 pair matrix gives the pair equality formula used to recover the third quartet age from the outgroup pair."
+      },
+      {
+       "title": "Very fast algorithms for evaluating the stability of ML and Bayesian phylogenetic trees from sequence data",
+       "url": "https://doi.org/10.11234/gi1990.13.82",
+       "authors": "Waddell, Kishino, Ota",
+       "year": "2002",
+       "shows": "The model integrates substitution over coalescent histories. The clock example uses a single effective population size and has three successive divergence ages for four taxa."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "Zhu and Yang’s equal-population quadratic has a unique positive root. By sampling consistency the ingroup identifies the common population parameter and its ages. For an outgroup pair, averaging $e^{-2\\lambda(t+X)}$ over an exponential residual $X$ of mean $h$ divides $e^{-2\\lambda t}$ by $1+2\\lambda h$. Taking the JC69 trace gives the displayed equality probability, strictly decreasing in the remaining age.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1092", "https://doi.org/10.11234/gi1990.13.82", "https://doi.org/10.1093/molbev/msab009", "https://doi.org/10.1137/18M1194134"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "This identifies the rooted quartet and mutation-scaled ages on the exact positive-branch JC69 clock. A common ancestral population is required to carry the ingroup estimate into the outgroup pair integral. The forced-coalescence approximation in Figure 3 and unrestricted population sizes are separate cases.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1092", "https://doi.org/10.11234/gi1990.13.82", "https://doi.org/10.1093/molbev/msab009", "https://doi.org/10.1137/18M1194134"],
+        "independent": false,
         "earlier": false
        }
       ]
@@ -49003,7 +49877,7 @@
       {
        "title": "A tight interval representation for indel-aware ACS heuristics",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/chockalingam2020.1-indel-acs",
-       "shows": "For one exact anchor and edit budget $k$, the draft represents all feasible source subintervals by $k+1$ source intervals with actual edit transcripts. The bound is sharp. With $A$ supplied anchors and a constant-query longest-common-extension index built in linear time, the aggregation takes $O(n+A(k+1)^2)$ time.",
+       "shows": "For one exact anchor and edit budget $k$, the draft represents all source subintervals covered by feasible alignments through the anchor by $k+1$ source intervals with actual edit transcripts. The bound is sharp. With $A$ supplied anchors and a constant-query longest-common-extension index built in linear time, the aggregation takes $O(n+A(k+1)^2)$ time.",
        "draft": true
       }
      ],
@@ -49034,11 +49908,71 @@
          "role": "directed by",
          "type": "human"
         }
-       ]
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-12",
+          "note": "The model uses literal insertion, deletion and paired columns, including empty extensions. Reach is defined by finite maxima over witnesses, with a budget split bounded by k. The formal results cover profile equality, the sweep and the diagonal count. The frontier algorithm, suffix indexing and biological calibration are outside the proof.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/282", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/chockalingam2020.1-indel-acs/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/chockalingam2020.1-indel-acs/lean/IndelACS/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/chockalingam2020.1-indel-acs/lean/IndelACS/Compression.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/chockalingam2020.1-indel-acs/lean/IndelACS/Sharp.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/chockalingam2020.1-indel-acs/lean/palomar/IndelACS/Solution.lean"],
+          "independent": false,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-12",
+          "note": "The pinned Lake build succeeded. A separate Lean audit traced the axioms of the library and Solution declarations, checked that each registered target was present and allowed only propext, Classical.choice and Quot.sound. The Challenge was excluded from the proof audit.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/282", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/chockalingam2020.1-indel-acs/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/chockalingam2020.1-indel-acs/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/chockalingam2020.1-indel-acs/lean/palomar/IndelACS/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/chockalingam2020.1-indel-acs/lean/palomar/IndelACS/Solution.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-12",
+          "note": "Membership of the finite maxima supplies suffix and prefix scripts. Concatenation with the matching anchor script yields realizability. Monotonicity of feasibility under extra budget gives domination, and cutting scripts yields the reverse witness. In the extremal example the length bound forces both endpoints before an injection counts the required intervals.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/282", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/chockalingam2020.1-indel-acs/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/chockalingam2020.1-indel-acs/lean/IndelACS/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/chockalingam2020.1-indel-acs/lean/IndelACS/Compression.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/chockalingam2020.1-indel-acs/lean/IndelACS/Sharp.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/chockalingam2020.1-indel-acs/lean/palomar/IndelACS/Solution.lean"],
+          "independent": false,
+          "earlier": false
+         }
+        ]
+       }
       }
      ],
      "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "The two directional maxima have independent target witnesses because they lie on opposite sides of a fixed exact word. Spending e edits on the left leaves k−e available on the right. Cutting a transcript at source coordinates proves feasibility for every covered subinterval even across insertions. For B^k A B^k against A, the length cap k+1 forces a distinct interval for every maximizing start from 0 to k. Summing the diagonal counts gives the quadratic dependence per supplied anchor.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/282", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/chockalingam2020.1-indel-acs/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/chockalingam2020.1-indel-acs/lean/IndelACS/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/chockalingam2020.1-indel-acs/lean/IndelACS/Compression.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/chockalingam2020.1-indel-acs/lean/IndelACS/Sharp.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/chockalingam2020.1-indel-acs/lean/palomar/IndelACS/Solution.lean"],
+        "independent": false,
+        "earlier": false
+       }
+      ],
       "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "This treats unequal segment lengths in both extensions of a supplied anchor. The exact object is the closure under source subintervals of feasible anchored alignments. A sparse family need not attain the unrestricted edit optimum. The linear preprocessing bound assumes a constant-query longest-common-extension index.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/282", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/chockalingam2020.1-indel-acs/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/chockalingam2020.1-indel-acs/lean/IndelACS/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/chockalingam2020.1-indel-acs/lean/IndelACS/Compression.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/chockalingam2020.1-indel-acs/lean/IndelACS/Sharp.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/5f1ef24aaf35e5aaa5461178e4ca857f81a7950d/answers/packages/chockalingam2020.1-indel-acs/lean/palomar/IndelACS/Solution.lean"],
+        "independent": false,
+        "earlier": false
+       },
        {
         "outcome": "passed",
         "by": "OpenAI Codex",
@@ -49047,7 +49981,7 @@
         "note": "Compared the cited result with the source question. This handles varying segment lengths in an anchor-constrained indel extension. Sparse anchor selection remains a heuristic, and the bound does not give the unrestricted edit-ACS solution or validate its evolutionary-distance calibration.",
         "evidence": ["https://doi.org/10.1186/s12859-020-03738-5", "https://github.com/vltanh/phylogenetics-open-questions/blob/0906df74cad513b8ad16218476284f1d5b5a7f69/answers/packages/chockalingam2020.1-indel-acs/docs/paper.tex"],
         "independent": false,
-        "earlier": false
+        "earlier": true
        }
       ]
      }

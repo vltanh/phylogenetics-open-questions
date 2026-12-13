@@ -14704,7 +14704,73 @@
    "text": "Incorporate gene flow between populations, which the dynamic programming algorithm of SNAPP excludes, possibly through diffusion-based approaches whose runtime grows exponentially in the number of populations unless approximated.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 1930"
+   "state": "partial",
+   "at": "Discussion, p. 1930",
+   "answer": "MCMC_BiMarkers and SnappNet extend SNAPP's biallelic-marker likelihood and Bayesian inference to species networks with instantaneous gene-flow events. momi3 fits continuous migration within a specified demographic model from a joint site-frequency spectrum. Efficient SNAPP-style inference with continuous migration among many populations remains open in these sources.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "At a species-network reticulation, lineages can independently choose between two parent populations according to an inheritance probability. Tracking the joint ancestral counts lets the finite-sites biallelic likelihood account for these pulses while integrating out gene genealogies. The continuous migration calculation in momi3 uses a different likelihood based on the joint site-frequency spectrum for a specified demographic model. The sources leave open an efficient way to fit general histories with ongoing migration among many populations using the original SNAPP marker likelihood.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Inferring Species Trees Directly from Biallelic Genetic Markers: Bypassing Gene Trees in a Full Coalescent Analysis",
+       "url": "https://doi.org/10.1093/molbev/mss086",
+       "authors": "Bryant et al.",
+       "year": "2012",
+       "shows": "Identifies gene flow between descendant populations as a barrier to the original pruning algorithm and discusses diffusion and the cost of a grid across populations."
+      },
+      {
+       "title": "Bayesian inference of phylogenetic networks from bi-allelic genetic markers",
+       "url": "https://doi.org/10.1371/journal.pcbi.1005932",
+       "authors": "Jiafan Zhu, Dingqiao Wen, Yun Yu, Heidi M. Meudt, Luay Nakhleh",
+       "year": "2018",
+       "shows": "The recurrence computes the per-marker likelihood under recurrent two-state mutation and the multispecies network coalescent. It sums over allocations of ancestral lineage and allele counts to the two parents and uses labels to pair compatible contributions at ancestral nodes. Markers are treated as independent."
+      },
+      {
+       "title": "On the Inference of Complex Phylogenetic Networks by Markov Chain Monte-Carlo",
+       "url": "https://doi.org/10.1371/journal.pcbi.1008380",
+       "authors": "Rabier et al.",
+       "year": "2021",
+       "shows": "Computes joint partial likelihoods for the population interfaces created by reticulation and combines the tables at ancestral junctions. The simultaneous interface count controls the exponent of the lineage-count runtime bound and can stay small even when a blob has many reticulations."
+      },
+      {
+       "title": "Faster inference of complex demographic models from large allele frequency spectra",
+       "url": "https://doi.org/10.1093/bioinformatics/btag511",
+       "authors": "Enes Dilber, Jiatong Liang, Junyan Tan, Jonathan Terhorst",
+       "year": "2026",
+       "shows": "Uses a moment-based calculation of the expected joint frequency spectrum under demographies with pulse admixture and continuous migration. The authors report a practical limit of around five populations in a group exchanging migrants continuously."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "Summing over parent allocations at a reticulation permits instantaneous gene flow. Keeping joint lineage and allele counts at active interfaces preserves dependence until parental contributions meet. SnappNet’s complexity consequently depends on the simultaneous interface width. The momi3 migration calculation instead uses the expected joint frequency spectrum.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1198", "https://doi.org/10.1093/molbev/mss086", "https://doi.org/10.1371/journal.pcbi.1005932", "https://doi.org/10.1371/journal.pcbi.1008380", "https://doi.org/10.1093/bioinformatics/btag511"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "Pulse inheritance directly relaxes the SNAPP tree assumption for unlinked biallelic markers. A frequency-spectrum calculation with continuing migration uses another likelihood and a specified demography, leaving general ongoing migration under the original marker likelihood unresolved.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1198", "https://doi.org/10.1093/molbev/mss086", "https://doi.org/10.1371/journal.pcbi.1005932", "https://doi.org/10.1371/journal.pcbi.1008380", "https://doi.org/10.1093/bioinformatics/btag511"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "snapp.7",
@@ -21028,7 +21094,60 @@
    "text": "Extend the DLCoal model and its reconciliation method to hemiplasy, where a duplication or loss does not fully fix in all descendant lineages, instead of assuming that each duplication or loss either always or never goes extinct in all descendant lineages.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "The model, Simplifying assumptions, p. 758; restated in the Discussion, pp. 762–763"
+   "state": "partial",
+   "at": "The model, Simplifying assumptions, p. 758; restated in the Discussion, pp. 762–763",
+   "answer": "The multilocus multispecies coalescent gives a generative model and simulator for duplication and loss hemiplasy. The model-based reconciliation extension remains open in the sources examined, with preliminary event-count results for some histories.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "MLMSC addresses the generative part for both duplication and deletion and includes the case of unlinked loci considered in DLCoal. The published simulation comparison describes the consequences for gene-tree and species-tree statistics. The remaining task is to infer a family’s duplication, deletion and sorting history from a supplied gene tree and dated species tree under a model that permits both forms of hemiplasy. The event-cost and restricted conditional-probability results discussed in the package cover only cases of that inference problem.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "The Multilocus Multispecies Coalescent: A Flexible New Model of Gene Family Evolution",
+       "url": "https://doi.org/10.1093/sysbio/syaa084",
+       "authors": "Li et al.",
+       "year": "2021",
+       "shows": "Stopping the coalescent at the founding duplication and selecting a component means that some descendants need not inherit the new copy. Applying deletions to branches of the haplotype tree allows a single ancestral deletion to reach only some descendants. The paper implements generation from a species tree and treats reconciliation as future work."
+      },
+      {
+       "title": "The Effect of Copy Number Hemiplasy on Gene Family Evolution",
+       "url": "https://doi.org/10.1093/sysbio/syae007",
+       "authors": "Qiuyi Li, Yao-Ban Chan, Nicolas Galtier, Celine Scornavacca",
+       "year": "2024",
+       "shows": "An unlinked duplication–loss specialization with a revised sampling step is compared to a finite population Wright–Fisher model with duplication and loss. Lemma 6 gives conditional hemiplasy probabilities at a newly created locus in the coalescent limit. The study compares gene-tree statistics and leaves joint history inference open."
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/rasmussen2012.1-copy-number-hemiplasy",
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "Stopping the new-locus genealogy at its origin and retaining the founding component allows only some descendants to inherit a duplication. A loss along a haplotype branch can likewise affect a proper subset. The Wright–Fisher comparison and the conditional probabilities for a new locus concern a restricted unlinked model.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1182", "https://doi.org/10.1101/gr.123901.111", "https://doi.org/10.1093/sysbio/syaa084", "https://doi.org/10.1093/sysbio/syae007"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "This addresses the generative mechanism behind copy-number hemiplasy. Simulation conditional on a species tree does not recover the posterior or optimum joint sorting and event history conditional on both observed trees.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1182", "https://doi.org/10.1101/gr.123901.111", "https://doi.org/10.1093/sysbio/syaa084", "https://doi.org/10.1093/sysbio/syae007"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "rasmussen2012.2",
@@ -31616,7 +31735,102 @@
    "text": "Decide which kind of supertree can best be justified on biological, mathematical and computational grounds, in particular which consensus properties a supertree construction method should preserve.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Sect. 1 Introduction, p. 138"
+   "state": "partial",
+   "at": "Sect. 1 Introduction, p. 138",
+   "answer": "Published results give polynomial preservation of unanimous rooted relationships for MinCut, show that ordinary clade thresholds can fail under incomplete coverage, and rule out general taxon-extension stability for regular deterministic methods. Comparative accuracy remains model dependent.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "The results identify concrete consensus guarantees, practical methods where the guarantees are achievable, and a general incompatibility for taxon-extension stability that holds already in the same-leaf subdomain of the original pairwise-overlap setting. Published accuracy and run-time comparisons apply to specified simulation designs and implementations. A biological ranking across source-tree error regimes remains open without a data model and a specified objective.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Flipping: A supertree construction method",
+       "url": "https://doi.org/10.1090/dimacs/061/10",
+       "authors": "Chen et al.",
+       "year": "2003",
+       "shows": "Asks for comparative criteria, proves preservation of semistrict consensus for complete characters by every minimum-flip tree, and gives majority and Adams counterexamples."
+      },
+      {
+       "title": "A supertree method for rooted trees",
+       "url": "https://doi.org/10.1016/S0166-218X(00)00202-X",
+       "authors": "Charles Semple and Mike Steel",
+       "year": "2000",
+       "shows": "Gives a polynomial-time rooted method preserving display on compatible profiles and preserving unanimous rooted restrictions for arbitrary profiles."
+      },
+      {
+       "title": "Axiomatic Opportunities and Obstacles for Inferring a Species Tree from Gene Trees",
+       "url": "https://doi.org/10.1093/sysbio/syu043",
+       "authors": "Mike Steel and Joel D. Velasco",
+       "year": "2014",
+       "shows": "Defines concordance for incomplete coverage, gives a pairwise-overlapping counterexample to thresholding, and proves the frequency-difference hierarchy and a separate axiomatic impossibility for arbitrary coverage."
+      },
+      {
+       "title": "Can We “Future-Proof” Consensus Trees?",
+       "url": "https://doi.org/10.1093/sysbio/syx030",
+       "authors": "David Bryant, Andrew Francis, and Mike Steel",
+       "year": "2017",
+       "shows": "Proves the regular rooted consensus obstruction on two same-leaf inputs and establishes restricted stability for Adams consensus."
+      },
+      {
+       "title": "Impossibility Results on Stability of Phylogenetic Consensus Methods",
+       "url": "https://doi.org/10.1093/sysbio/syz071",
+       "authors": "Delucchi, Hoessly, Paolini",
+       "year": "2020",
+       "shows": "Proves the same-leaf obstruction for binary source trees and positive even profile lengths, with unresolved consensus trees allowed."
+      },
+      {
+       "title": "Performance of Flip Supertree Construction with a Heuristic Algorithm",
+       "url": "https://doi.org/10.1080/10635150490423719",
+       "authors": "Eulenstein et al.",
+       "year": "2004",
+       "shows": "Directly compares MRF, MRP, MinCut and Modified MinCut on the same simulation inputs, with 48 and 96 taxa and three deletion fractions."
+      },
+      {
+       "title": "Maximum likelihood supertrees",
+       "url": "https://doi.org/10.1080/10635150802033014",
+       "authors": "Steel, Rodrigo",
+       "year": "2008",
+       "shows": "Proves likelihood consistency with independent source trees, coverage and model hypotheses, and demonstrates possible MRP inconsistency under an exponential error model."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/chen2003.3-supertree-properties",
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "MinCutSupertree displays compatible input trees and preserves common rooted restrictions under the shared-taxon hypothesis. For frequency-difference clusters, two incompatible selected sets would each have to beat the other strictly, a contradiction. The extension-stability impossibility applies even with binary source trees and even profile size.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1102", "https://doi.org/10.1090/dimacs/061/10", "https://doi.org/10.1016/S0166-218X(00)00202-X", "https://doi.org/10.1093/sysbio/syu043", "https://doi.org/10.1093/sysbio/syx030", "https://doi.org/10.1093/sysbio/syz071", "https://doi.org/10.1080/10635150490423719", "https://doi.org/10.1080/10635150802033014"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "These properties separate simultaneous guarantees from incompatible desiderata. A counterexample in the common-leaf subdomain rules out an unrestricted extension-stability guarantee. Simulation rankings and consistency under specified error models do not choose a biologically best supertree in every setting.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1102", "https://doi.org/10.1090/dimacs/061/10", "https://doi.org/10.1016/S0166-218X(00)00202-X", "https://doi.org/10.1093/sysbio/syu043", "https://doi.org/10.1093/sysbio/syx030", "https://doi.org/10.1093/sysbio/syz071", "https://doi.org/10.1080/10635150490423719", "https://doi.org/10.1080/10635150802033014"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "lean4-phylo-species-tree/binindaemonds2003": [
