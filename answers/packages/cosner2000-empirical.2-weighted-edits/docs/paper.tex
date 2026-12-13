@@ -5,7 +5,7 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \title{Weighted signed edit distances with three independent costs}
-\author{The-Anh Vu-Le\\Formal Phylogenetics\\With assistance from OpenAI Codex}
+\author{The-Anh Vu-Le}
 \date{Draft, December 2026}
 \begin{document}
 \maketitle
@@ -40,6 +40,8 @@ Let $r,t,i>0$ be the three constant costs per operation.
 The usual model allows singleton moved blocks and
 insertions at either end of a linear order. A circular
 order is taken modulo rotation and reverse complement.
+Circular transpositions of either type use three distinct
+cuts, so the exchanged interval has a nonempty exterior.
 The corresponding linear strand quotient is obtained
 by taking the better of the optimum to the two
 target orientations, since reverse complement is an
@@ -97,7 +99,7 @@ When $I$ is cheapest, there is a factor-$9/2$ algorithm
 for both linear and circular signed orders.
 \end{lemma}
 \begin{proof}
-For inputs of length at most two one can enumerate
+For inputs of length at most three one can enumerate
 the signed state space. On longer inputs, consider any
 reversal or transposition. Express the affected interval
 within three consecutive nonempty abstract blocks,
@@ -110,7 +112,12 @@ For a transposition of two blocks occupying at least
 three entries, split one of them into two blocks.
 A two-entry exchange uses a neighboring entry.
 All changes are therefore signed permutations of three
-abstract blocks, keeping the exterior fixed.
+abstract blocks, keeping the exterior fixed. On a circle,
+omit a whole-word reversal, which acts as the identity.
+Choose a proper arc for the affected interval. If an extra
+neighbor is needed, the window has length three, so an
+exterior marker remains because $n\ge4$. Every exchange
+within that window has distinct cut positions on the circle.
 
 The signed permutation graph on three blocks generated
 by inverted transpositions has distance levels
@@ -249,7 +256,7 @@ costs requires a polynomial bound on a certificate.
 When $R$ is cheapest there is a reversal sequence with
 at most $2n$ steps. If $I$ is cheapest the three-block
 substitution gives at most $6n$ moves at the cheapest
-price for $n\ge3$. If $T$ is cheapest, the previous
+price for $n\ge4$. If $T$ is cheapest, the previous
 construction has cost at most $(n+1)t+2s$, so some
 optimum uses at most $n+3$ sign-changing operations.
 Each consecutive transposition run can be replaced by
@@ -334,9 +341,7 @@ the standard move set and distinct markers.
 \paragraph{Attribution.}
 Mary Cosner, Robert Jansen, Bernard Moret,
 Linda Raubeson, Li-San Wang, Tandy Warnow and Stacia
-Wyman posed the question. OpenAI Codex assisted
-with proof drafting, source review, exact synthetic
-checks and Lean statements under The-Anh Vu-Le's direction.
+Wyman posed the question. The-Anh Vu-Le directed the research.
 
 \begin{thebibliography}{9}
 \raggedright

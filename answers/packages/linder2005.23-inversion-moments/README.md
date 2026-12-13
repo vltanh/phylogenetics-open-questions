@@ -4,4 +4,6 @@ This package addresses `linder2005.23` for inversion-only circular signed orders
 
 Use `estimate(first, second, max_length)` from `src/exposure.py`. The implementation uses floating-point arithmetic and raises an error when the small linear system is numerically ill-conditioned. The confidence result in the paper assumes moments stay above the log floor. Run `python -B checks/verify.py` for direct finite-event and synthetic quartet checks.
 
-TeX, PDF, draft Lean statements, and a pinned standalone Palomar source package are included. Three Lean proofs remain unfinished, and Lean and Comparator execution were deferred.
+A zero sign sum is resolved by matching the signs of the marker with the least absolute label. Rotations and independent changes of reading direction therefore preserve the estimated exposures.
+
+The Lean proof of logarithmic stability assumes a bound on the aligned moments. The interval-average and identification targets have proof placeholders.

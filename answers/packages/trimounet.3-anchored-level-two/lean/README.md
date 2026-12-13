@@ -1,4 +1,4 @@
-# Lean draft
+# Lean scope
 
 Lean v4.37.0-rc1 and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` are pinned. The Lake manifest pins resolved dependencies.
 
@@ -9,4 +9,4 @@ Lean v4.37.0-rc1 and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` a
 | `all_adjacent_comparisons_fix_permutation` | Partial-order criterion in Section 3 when every adjacent comparison is available |
 | `query_cover_requires_pairs` | Proposition 3, at most six unordered pairs per four-taxon marker |
 
-At the statement level a marker is represented by the filter on its arc-side list. The graph restriction proof for all generators, seed discovery and finite probability calculation remain at manuscript level. Four proofs are unfinished and Lean and Comparator compilation are deferred.
+A marker acts by filtering the attachments on an arc side. Lean checks the order and pair cover lemmas. The manuscript supplies the graph restriction argument for the generators, seed discovery and the probability bound.

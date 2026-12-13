@@ -24,8 +24,15 @@ def score_standard_deviations(slow, fast, background=F(1, 2)):
             sqrt((v1 * log_slope(slow)**2 + v2 * log_slope(fast)**2) / 2))
 
 
-def predict_from_training(blocks, ratio, clip=0):
+def predict_from_training(blocks, ratio, clip=None):
     """Extrapolate using the symmetric two-state clock with known time ratio."""
+    blocks = tuple(blocks)
+    if not blocks or any(len(block) == 0 for block in blocks):
+        raise ValueError("Training blocks must be nonempty")
+    if clip is None:
+        clip = F(1, 8 + 2 * min(map(len, blocks)))
+    if not 0 <= clip < F(1, 4):
+        raise ValueError("The clipping margin must lie in [0, 1/4)")
     p = sorted((F(sum(block), len(block)) for block in blocks), reverse=True)
     p = [min(1 - clip, max(F(1, 2) + clip, prob)) for prob in p]
     return tuple((1 + (2 * prob - 1) ** ratio) / 2 for prob in p)

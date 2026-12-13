@@ -38,6 +38,22 @@ def expected_checks():
     print("One- and two-event expectations and four frequency inversions passed")
 
 
+def orientation_ties():
+    left = tuple(range(1, 9))
+    right = (1, -2, 3, -4, 5, -6, 7, -8)
+    ks = frequencies(len(left), 3)
+    assert concordances(left, right, ks)[0] == 0
+    assert abs(concordances(left, reverse_complement(right), ks, align=False)[1]) > 0.99
+    base = estimate(left, right, 3)
+    def representations(word):
+        for w in (word, reverse_complement(word)):
+            for i in range(len(w)):
+                yield w[i:] + w[:i]
+    for a, b in product(representations(left), representations(right)):
+        observed = estimate(a, b, 3)
+        assert all(abs(x - y) < 1e-10 for x, y in zip(base, observed))
+
+
 def evolve(word, exposures, rng):
     n = len(word)
     rate = n * sum(exposures)
@@ -84,4 +100,5 @@ def simulated_quartet():
 
 if __name__ == "__main__":
     expected_checks()
+    orientation_ties()
     simulated_quartet()

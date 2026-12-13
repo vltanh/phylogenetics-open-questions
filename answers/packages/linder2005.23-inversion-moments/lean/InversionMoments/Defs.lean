@@ -1,9 +1,8 @@
 import Mathlib
 
-noncomputable section
-
 open scoped BigOperators
 
+noncomputable section
 namespace InversionMoments
 
 def angle (n k : ℕ) : ℝ := 2 * Real.pi * k / n

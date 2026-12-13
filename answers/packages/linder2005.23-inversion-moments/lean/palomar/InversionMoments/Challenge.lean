@@ -1,7 +1,5 @@
 import InversionMoments
 
-noncomputable section
-
 open scoped BigOperators
 open InversionMoments
 namespace InversionMomentsChallenge

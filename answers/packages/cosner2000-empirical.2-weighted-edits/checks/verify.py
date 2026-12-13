@@ -53,6 +53,43 @@ def check_substitutions():
     print("PASS: all 48 signed-block moves and exact reversal replacement identities")
 
 
+def circular_representative(word):
+    return min(w[s:] + w[:s] for w in (word, invert(word)) for s in range(len(w)))
+
+
+def circular_distances(n, weights):
+    identity = circular_representative(tuple(range(1, n + 1)))
+    generators = [Move("R", 0, end) for end in range(1, n)]
+    generators += [Move(kind, 0, split, end) for split, end in combinations(range(1, n), 2)
+                   for kind in ("T", "I-left", "I-right")]
+    best = {identity: 0}
+    heap = [(0, identity)]
+    while heap:
+        cost, word = heappop(heap)
+        if cost != best[word]:
+            continue
+        for start in range(n):
+            rotated = word[start:] + word[:start]
+            for move in generators:
+                next_word = circular_representative(apply(rotated, move))
+                price = cost + weights[move.kind[0]]
+                if next_word not in best or price < best[next_word]:
+                    best[next_word] = price
+                    heappush(heap, (price, next_word))
+    return best
+
+
+def check_circular_windows():
+    for n in (1, 2, 3):
+        distances = circular_distances(n, {"R": 100, "T": 100, "I": 1})
+        assert len(distances) == (1, 2, 8)[n - 1]
+    assert distances[circular_representative((1, 3, 2))] == 100
+    for target, path in three_block_table().items():
+        start = (1, 2, 3, 4)
+        assert sequence(start, path) == target + (4,)
+        assert all(0 <= mv.a < mv.b < mv.c < len(start) for mv in path)
+
+
 def check_strip_approximation():
     worst = Fraction(0)
     for n in range(2, 5):
@@ -96,5 +133,6 @@ def check_empirical_ratio():
 
 if __name__ == "__main__":
     check_substitutions()
+    check_circular_windows()
     check_strip_approximation()
     check_empirical_ratio()

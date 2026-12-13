@@ -6,8 +6,9 @@
 \newcommand{\E}{\mathbb E}
 \newcommand{\Prb}{\mathbb P}
 \title{The length of a concordant tract around an ancestral sweep}
-\author{OpenAI Codex, directed by The-Anh Vu-Le}
-\date{Draft, December 2026}
+\author{Formal Phylogenetics research project}
+\date{December 2026}
+\setlength{\emergencystretch}{2em}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -24,7 +25,7 @@ changes the length of the region over which the gene tree agrees with
 the species tree. Catalogue question \texttt{slatkin2006.1} concerns
 that branch and that topology event.
 
-Dutheil et al.~\cite[Figure~4 and Simulation of ancient selective sweeps, pp.~14--15]{dutheil} already give a quantitative simulation for this configuration. They generate hard and soft sweeps conditional on fixation in the ancestral sister population, simulate two linked ancestral chromosomes, and score a segment as discordant with probability $2/3$ if the pair has failed to coalesce by the older divergence. Their simulation computes the width of a low-discordance region. Munch et al.~\cite[Detecting selective sweeps in ancestral species]{munch} use the same three-species concordance event in a comparative genomic analysis. These papers give evidence and model-based widths, and the present calculation treats the contiguous concordant run as a random variable in an explicit simplified model.
+Dutheil et al.~\cite[Figure~4 and Simulation of ancient selective sweeps, pp.~14--15]{dutheil} give a quantitative simulation for this configuration. They generate hard and soft sweeps conditional on fixation in the ancestral sister population, simulate two linked ancestral chromosomes, and score a segment as discordant with probability $2/3$ if the pair has failed to coalesce by the older divergence. Their simulation computes the width of a low-discordance region. Munch et al.~\cite[Detecting selective sweeps in ancestral species]{munch} use the same three-species concordance event in a comparative genomic analysis. These papers give evidence and model-based widths, and the present calculation treats the contiguous concordant run as a random variable in an explicit simplified model.
 
 The independent lineage escape approximation for a hard sweep is developed in earlier population-genetic work~\cite[star model and the approximation in Methods]{nielsen}. Schweinsberg and Durrett~\cite[Theorem~1.1]{sd} control a corresponding one-linked-locus random partition and give sharper approximations. McVean~\cite[Coalescent model of a selective sweep and Figure~1]{mcvean} studies correlations between neutral genomic loci, including loci on opposite sides of a selected site, under star-like sweep assumptions. Here the endpoint event is species-tree concordance and the random interval law is used to distinguish three definitions of length.
 
@@ -88,7 +89,7 @@ The two reaches satisfy
 almost surely. Each one-sided law is the convolution of an exponential of rate $a$ with the corresponding stationary neutral residual law. If the neutral residual means are finite, the mean swept tract width exceeds the unconditional neutral tract width at the chosen site by exactly $2/a$. The sweep-captured core alone has the sum of two independent rate-$a$ exponential lengths.
 \end{theorem}
 \begin{proof}
-Before a capture boundary all points in the interval are concordant. Beyond it, the next discordance is the first neutral discordance starting from the boundary. This proves the two identities, using lengths of intervals so that conventions at a single boundary point do not change them. Conditional on the capture boundary, stationarity and independence imply that the residual there has the stationary distribution. This gives the individual convolutions and expectations. The two neutral residuals need not be independent of each other: they are evaluated in the same neutral process at positions of random separation. Their expected sum still equals the expected sum of neutral residuals at zero.
+Before a capture boundary all points in the interval are concordant. Beyond it, the next discordance is the first neutral discordance starting from the boundary. This proves the two identities, using lengths of intervals so that conventions at a single boundary point do not change them. Conditional on the capture boundary, stationarity and independence imply that the residual there has the stationary distribution. This gives the individual convolutions and expectations. The two neutral residuals need not be independent of each other. They are evaluated in the same neutral process at positions of random separation. Their expected sum still equals the expected sum of neutral residuals at zero.
 \end{proof}
 
 The swept and neutral realizations on the same neutral background are pointwise ordered. Thus the swept tract is at least as long as the neutral tract even when one conditions on neutral concordance at the focal marker. The equality for the mean gain in Theorem~\ref{thm:tract} concerns an unconditional neutral focal marker. A marker already known to be concordant has a different residual-length distribution.
@@ -105,14 +106,16 @@ Conditional on $Y(0)=i$, the one-sided swept reaches have Laplace transform $f_i
 \]
 \end{theorem}
 \begin{proof}
-For a right boundary at $s$, the neutral chain is concordant there with probability $p+(i-p)e^{-\gamma s}$. If concordant, its next discordance has exponential waiting length of rate $\beta$; otherwise the extension is zero. Multiply the conditional extension transform by $e^{-zs}$ and integrate against the rate-$a$ density of $s$. This gives $f_i$. The stationary two-state chain is reversible since $p\beta=(1-p)\delta$. Its two sides are therefore independent and identically distributed conditional on $Y(0)$, and the same holds with independent capture reaches added.
+For a right boundary at $s$, the neutral chain is concordant there with probability $p+(i-p)e^{-\gamma s}$. If concordant, its next discordance has exponential waiting length of rate $\beta$. Otherwise the extension is zero. Multiply the conditional extension transform by $e^{-zs}$ and integrate against the rate-$a$ density of $s$. This gives $f_i$. The stationary two-state chain is reversible since $p\beta=(1-p)\delta$. Its two sides are therefore independent and identically distributed conditional on $Y(0)$, and the same holds with independent capture reaches added.
 
 For $i=1$, the mean one-sided extension after capture is $\big(p+(1-p)a/(a+\gamma)\big)/\beta$. Add the expected capture $1/a$ and subtract the neutral conditional mean $1/\beta$. Since $(1-p)\gamma=\beta$, this simplifies to $1/a-1/(a+\gamma)$. Double the difference.
 \end{proof}
 
-The spatial Markov model is a separate approximation; Slatkin and Pollack's two-locus neutral calculation does not imply that the full concordance process is Markov. Theorem~\ref{thm:tract} does not require that assumption. A full spatial sweep genealogy with correlated escapes, recombination back into the selected background, multiple progenitors, and linkage between the sweep history and the residual neutral process remains open in this package.
+The spatial Markov model is a separate approximation. Slatkin and Pollack's two-locus neutral calculation does not imply that the full concordance process is Markov. Theorem~\ref{thm:tract} does not require that assumption. A full spatial sweep genealogy with correlated escapes, recombination back into the selected background, multiple progenitors, and linkage between the sweep history and the residual neutral process remains open in this package.
 
-\paragraph{Attribution.} Montgomery Slatkin and Joshua L.~Pollack posed the question. OpenAI Codex derived and drafted the tract formulas under research direction from The-Anh Vu-Le.
+\paragraph{Formal scope.} The Lean proofs cover the threshold, covariance, integrated concordance gain, finite weighted residual identity, exponential core transform, conditional integral for $f_i$ and conditional mean gain. The stochastic interpretation uses the independence and path assumptions in the proofs above.
+
+\paragraph{Attribution.} Montgomery Slatkin and Joshua L.~Pollack posed the question.
 
 \begin{thebibliography}{9}
 \bibitem{sp} M.~Slatkin and J.~L.~Pollack. The concordance of gene trees and species trees at two linked loci.

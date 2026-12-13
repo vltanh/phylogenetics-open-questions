@@ -57,6 +57,10 @@ def main():
         assert isclose(marginal, 2*n*dpooled, rel_tol=1e-12)
 
     training = ((1,)*9 + (0,), (1,)*7 + (0,)*3)
+    for size in (1, 2, 10, 100):
+        endpoints = predict_from_training(([0] * size, [1] * size), 2)
+        margin = F(1, 8 + 2 * size)
+        assert endpoints == ((1 + (1 - 2 * margin) ** 2) / 2, (1 + (2 * margin) ** 2) / 2)
     rates = predict_from_training(training, 2)
     assert rates == (F(41, 50), F(29, 50))
     assert rates == predict_from_training(training[::-1], 2)

@@ -46,7 +46,8 @@ def concordances(first, second, ks, align=True):
     if right.keys() != left.keys():
         raise ValueError("the two orders must use the same markers")
     sign_sum = sum(s * right[item][1] for item, (_, s) in left.items())
-    if align and sign_sum < 0:
+    anchor = min(left)
+    if align and (sign_sum < 0 or (sign_sum == 0 and left[anchor][1] != right[anchor][1])):
         right = _index(reverse_complement(second))
     increments = [(right[item][0] - i, s * right[item][1]) for item, (i, s) in left.items()]
     return [

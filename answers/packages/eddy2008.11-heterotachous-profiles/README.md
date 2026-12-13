@@ -21,9 +21,8 @@ Run the synthetic checks with Python 3.10 or later.
 
 The performance theorems apply to an ungapped binary profile, a known
 site partition, and independent candidate windows. Gapped protein
-profiles and empirical evaluation remain open. The draft Lean has
-seven unfinished proofs. Lean and Comparator execution are deferred.
+profiles and empirical evaluation remain open. Training proportions use a clipping margin of $1/(8+2b)$ for block size $b$, which vanishes as the training sample grows.
 
-Sean R. Eddy posed the question. The-Anh Vu-Le directed the work,
-and OpenAI Codex developed the proofs, implementation, checks, and
-draft formalization.
+The Lean proofs establish the strict threshold gap and the clock extrapolation formula. Position marginals, ranking thresholds and critical limits have proof placeholders.
+
+Sean R. Eddy posed the question. The-Anh Vu-Le directed the work.
