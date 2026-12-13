@@ -23,7 +23,10 @@ run_cmd do
     `ExpectedSubtreesChallenge.queryList_spec,
     `ExpectedSubtreesChallenge.generated_proper,
     `ExpectedSubtreesChallenge.coherent_iff_between,
-    `ExpectedSubtreesChallenge.coherent_iff_two]
+    `ExpectedSubtreesChallenge.coherent_iff_two,
+    `ExpectedSubtreesChallenge.short_penalty,
+    `ExpectedSubtreesChallenge.short_error,
+    `ExpectedSubtreesChallenge.short_decode]
   let mut seen : NameSet := {}
   for moduleName in env.header.moduleNames, moduleData in env.header.moduleData do
     if (`ExpectedSubtrees).isPrefixOf moduleName then

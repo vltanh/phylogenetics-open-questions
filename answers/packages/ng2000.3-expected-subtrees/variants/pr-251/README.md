@@ -6,6 +6,12 @@ A linear-size reduction transforms `m` BETWEENNESS constraints on `n` labels int
 
 This is a partial resolution of catalogue question **ng2000.3**. The original paper gives a polynomial compatibility test at the all-one endpoint.
 
+## Robustness
+
+It suffices to prescribe the triples `i|jz`, `j|iz`, `j|kz`, `i|jk` and `k|ij` for each constraint `(i,j,k)`, with common anchor `z`. Weight the indicators by 2, 3, 2, 2 and 3 respectively. Each tree scores at most six and each failed depth constraint costs at least one point. If every display probability is at least $1/2-\varepsilon$, some order fails at most $12m\varepsilon$ constraints. In particular, $12m\varepsilon<1$ forces a satisfying order.
+
+The Lean declarations `short_penalty`, `short_error` and `short_decode` give the pointwise bound, its expectation and exact recovery under this strict error condition. The witness for exact marginals uses an order and its reversal.
+
 ## Paper and proof
 
 - [Draft paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
@@ -21,7 +27,7 @@ Lean verifies the reduction and Comparator checks the Challenge against the Solu
 
 The exact Python checks compare literal induced-tree restrictions with the ancestor comparison, enumerate betweenness instances on four labels and check the order-and-reversal witnesses.
 
-These checks test the construction and its finite inequalities; they do not enumerate all real distributions.
+These checks test the construction and its finite inequalities. They do not enumerate all real distributions.
 
 ```sh
 python3 checks/verify.py
@@ -29,7 +35,7 @@ python3 lean/scripts/check_sources.py
 cd docs && pdflatex paper.tex && pdflatex paper.tex
 ```
 
-The pinned project uses Lean/Mathlib `v4.37.0-rc1`. To build and audit the proof:
+The pinned project uses Lean/Mathlib `v4.37.0-rc1`. Use the following commands to build and audit the proof.
 
 ```sh
 cd lean
@@ -45,4 +51,4 @@ The submission project is `lean`, with `lean/formalization.yaml` and Comparator 
 
 The original positive-confidence problem is in [Ng–Steel–Wormald (2000), Section 4](https://doi.org/10.1016/S0166-218X(99)00160-2). The reduction starts from [Opatrný's BETWEENNESS NP-completeness theorem](https://doi.org/10.1137/0208008). Exact-title and related-topic searches found no matching positive-confidence result, but priority remains subject to expert review.
 
-The-Anh Vu-Le directed the work. OpenAI agents developed the proof, manuscript, source draft and checks; a coordinating agent independently reviewed the mathematical reduction and source. License: Apache-2.0, following the repository license.
+[Apache-2.0](LICENSE).

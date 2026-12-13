@@ -10,4 +10,4 @@ The exact Python checks use nested binary trees and literal induced restrictions
 
 The pinned Lean project builds. Comparator accepts the Solution against the Challenge with Lean, NanoDa and verified Con-Ron. The axiom audit covers the library and Solution and permits `propext`, `Classical.choice` and `Quot.sound`. The static source checker matches the Challenge and Solution signatures and the shared definitions.
 
-Lean verifies the prefix-address geometry, finite mixtures, exact reduction equivalences, two-caterpillar construction and proper-query and raw-record bounds. The manuscript supplies the prefix-trie interpretation in terms of ordinary rooted binary trees, the NP membership argument, the polynomial bit-complexity bound and the use of published Betweenness hardness.
+Lean verifies the prefix-address geometry, exact eight-query equivalence, weighted five-query inequality, per-constraint failure bound and extraction of a satisfying order for $12m\varepsilon<1$. The general averaging statement, polynomial bit bounds and complexity consequences are manuscript arguments.

@@ -161,4 +161,116 @@ theorem coherent_iff_two {n : ℕ} (I : Finset (BetweenConstraint n)) :
   exact ⟨fun h => satisfiable_implies_two (coherent_implies_satisfiable h),
     two_implies_coherent⟩
 
+theorem lcp_lower (x y z : List Bool) :
+    min (lcp x z) (lcp y z) ≤ lcp x y := by
+  by_contra! h
+  have he := lcp_of_lt y z x (by rw [lcp_comm y x, lcp_comm z x]; omega)
+  rw [lcp_comm y x] at he
+  omega
+
+theorem short_penalty {n : ℕ} (T : LeafTree n) (t : BetweenConstraint n) :
+    bit (¬ ((rank T t.first < rank T t.middle ∧ rank T t.middle < rank T t.last) ∨
+      (rank T t.last < rank T t.middle ∧ rank T t.middle < rank T t.first))) ≤
+      6 - (2 * bit (Displays T (anchorQuery t.first t.middle)) +
+      3 * bit (Displays T (anchorQuery t.middle t.first)) +
+      2 * bit (Displays T (anchorQuery t.middle t.last)) +
+      2 * bit (Displays T (firstQuery t)) + 3 * bit (Displays T (lastQuery t))) := by
+  classical
+  have hd := end_queries_disjoint T t
+  have ha : rank T t.first < rank T t.middle → rank T t.middle < rank T t.last →
+      Displays T (firstQuery t) := by
+    intro x y
+    exact (rank_triplet_iff _ _ _ _ x.ne (lt_trans x y).ne y.ne).mpr ⟨x, lt_trans x y⟩
+  have hb : rank T t.middle < rank T t.first → rank T t.middle < rank T t.last →
+      ¬ Displays T (firstQuery t) := by
+    intro x y he
+    have eq₁ := lcp_of_lt (T.address (some t.middle)) (T.address (some t.first))
+      (T.address none) x
+    have eq₂ := lcp_of_lt (T.address (some t.middle)) (T.address (some t.last))
+      (T.address none) y
+    rw [lcp_comm] at eq₁
+    have hh := he.1
+    simp only [firstQuery] at hh
+    omega
+  have hc : rank T t.middle < rank T t.first → Displays T (lastQuery t) →
+      rank T t.last < rank T t.middle := by
+    intro x he
+    have eq := lcp_of_lt (T.address (some t.middle)) (T.address (some t.first))
+      (T.address none) x
+    rw [lcp_comm] at eq
+    have hle := lcp_lower (T.address (some t.last)) (T.address (some t.middle)) (T.address none)
+    have hh := he.2
+    simp only [lastQuery] at hh
+    unfold rank
+    omega
+  simp only [anchor_iff, bit]
+  split_ifs <;> norm_num
+  all_goals exfalso; grind
+
+theorem short_error {n k : ℕ} (μ : Mixture n k) (t : BetweenConstraint n)
+    {ε : ℝ} (ha : 1 / 2 - ε ≤ mass μ (anchorQuery t.first t.middle))
+    (hb : 1 / 2 - ε ≤ mass μ (anchorQuery t.middle t.first))
+    (hc : 1 / 2 - ε ≤ mass μ (anchorQuery t.middle t.last))
+    (he : 1 / 2 - ε ≤ mass μ (firstQuery t)) (hf : 1 / 2 - ε ≤ mass μ (lastQuery t)) :
+    ∑ i, μ.weight i * bit (¬ ((rank (μ.tree i) t.first < rank (μ.tree i) t.middle ∧
+        rank (μ.tree i) t.middle < rank (μ.tree i) t.last) ∨
+      (rank (μ.tree i) t.last < rank (μ.tree i) t.middle ∧
+        rank (μ.tree i) t.middle < rank (μ.tree i) t.first))) ≤ 12 * ε := by
+  have h := Finset.sum_le_sum (s := Finset.univ)
+    (fun i _ => mul_le_mul_of_nonneg_left (short_penalty (μ.tree i) t) (μ.nonnegative i))
+  simp only [mul_sub, mul_add, mul_left_comm (μ.weight _) (2 : ℝ),
+    mul_left_comm (μ.weight _) (3 : ℝ), Finset.sum_sub_distrib, Finset.sum_add_distrib,
+    ← Finset.mul_sum, ← Finset.sum_mul, μ.normalized] at h
+  unfold mass at ha hb hc he hf
+  linarith
+
+theorem short_decode {n k : ℕ} (μ : Mixture n k) (I : Finset (BetweenConstraint n))
+    {ε : ℝ} (he : 12 * ε * I.card < 1)
+    (hm : ∀ t ∈ I, 1 / 2 - ε ≤ mass μ (anchorQuery t.first t.middle) ∧
+       1 / 2 - ε ≤ mass μ (anchorQuery t.middle t.first) ∧
+       1 / 2 - ε ≤ mass μ (anchorQuery t.middle t.last) ∧
+       1 / 2 - ε ≤ mass μ (firstQuery t) ∧ 1 / 2 - ε ≤ mass μ (lastQuery t)) :
+    Satisfiable I := by
+  classical
+  let good := fun (i : Fin k) (t : BetweenConstraint n) =>
+    (rank (μ.tree i) t.first < rank (μ.tree i) t.middle ∧
+        rank (μ.tree i) t.middle < rank (μ.tree i) t.last) ∨
+    (rank (μ.tree i) t.last < rank (μ.tree i) t.middle ∧
+        rank (μ.tree i) t.middle < rank (μ.tree i) t.first)
+  have low (t : BetweenConstraint n) (ht : t ∈ I) :
+      ∑ i, μ.weight i * bit (¬ good i t) ≤ 12 * ε := by
+    obtain ⟨a,b,c,e,f⟩ := hm t ht
+    exact short_error μ t a b c e f
+  have hi : ∃ i, ∀ t ∈ I, good i t := by
+    by_contra! h
+    have bound (i : Fin k) : μ.weight i ≤ ∑ t ∈ I, μ.weight i * bit (¬ good i t) := by
+      obtain ⟨t,ht,hbad⟩ := h i
+      have hh := Finset.single_le_sum (f := fun t => μ.weight i * bit (¬ good i t))
+        (fun u _ => mul_nonneg (μ.nonnegative i)
+          (show 0 ≤ bit (¬ good i u) by unfold bit; split <;> norm_num)) ht
+      simpa [bit, hbad] using hh
+    have hu := Finset.sum_le_sum low
+    rw [Finset.sum_comm, Finset.sum_const, nsmul_eq_mul] at hu
+    have hl := Finset.sum_le_sum (s := Finset.univ) (fun i _ => bound i)
+    rw [μ.normalized] at hl
+    linarith
+  obtain ⟨i, h⟩ := hi
+  let r : Ranking n :=
+    { ceiling := (n + 1) * (((μ.tree i).address none).length + 1)
+      position := tieBreak (rank (μ.tree i))
+      below := by
+        intro a
+        have hbound := lcp_le_right ((μ.tree i).address (some a))
+          ((μ.tree i).address none)
+        have hm := Nat.mul_le_mul_left (n + 1) hbound
+        have ha := a.isLt
+        simp only [Nat.mul_add, Nat.mul_one]
+        dsimp [tieBreak, rank]
+        omega
+      injective := tieBreak_injective _ }
+  refine ⟨r, ?_⟩
+  intro t ht
+  rcases h t ht with h | h
+  · exact Or.inl ⟨tieBreak_lt _ _ _ h.1, tieBreak_lt _ _ _ h.2⟩
+  · exact Or.inr ⟨tieBreak_lt _ _ _ h.1, tieBreak_lt _ _ _ h.2⟩
 end ExpectedSubtrees
