@@ -1,5 +1,7 @@
 import SparseConsensus.Scores
 
+open scoped Classical
+
 namespace SparseConsensus
 
 theorem eligible_up {S : Set Point} {I J : ℕ} {p : Point}

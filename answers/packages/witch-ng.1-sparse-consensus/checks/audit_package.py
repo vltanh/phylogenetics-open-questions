@@ -49,7 +49,7 @@ def main():
     import yaml
     metadata = yaml.safe_load((PAL / "formalization.yaml").read_text())
     assert metadata["version"] == "v0.4"
-    assert metadata["alignment"]["status"] == "draft-uncompiled"
+    assert metadata["alignment"]["status"] == "lean-verified"
     assert metadata["status"]["sorry_count"] == 0
     assert metadata["review"]["status"] == "agent-reviewed"
     # The schema path is an optional explicit command-line argument, keeping
@@ -63,7 +63,7 @@ def main():
     print(json.dumps({"targets": len(wanted), "shared_definitions": "identical",
                       "challenge_solution_library_statements": "identical",
                       "proof_admissions": 0, "metadata_schema": schema_result,
-                      "Lean_compilation": "not run", "status": "PASS"}, indent=2))
+                      "scope": "declarations and metadata", "status": "PASS"}, indent=2))
 
 
 if __name__ == "__main__":

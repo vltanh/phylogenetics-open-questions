@@ -1,5 +1,7 @@
 import SparseConsensus.Defs
 
+open scoped Classical
+
 namespace SparseConsensus
 
 theorem maxList_nonneg (l : List ℚ) : 0 ≤ maxList l := by
@@ -71,7 +73,7 @@ theorem weight_le_endpoint (E : Finset Point) (w : Point → ℚ) (p : Point) :
 theorem predecessor_le_endpoint {E : Finset Point} {w : Point → ℚ}
     {p q : Point} (hq : q ∈ E) (hb : Before q p) :
     endpointScore E w q + w p ≤ endpointScore E w p := by
-  rw [endpointScore_eq]
+  rw [endpointScore_eq E w p]
   have h : endpointScore E w q ≤ maxList (predLabels E (endpointScore E w) p) :=
     le_maxList_of_mem (mem_predLabels.mpr ⟨q, hq, hb, rfl⟩)
   linarith
@@ -127,11 +129,12 @@ theorem endpoint_attained (E : Finset Point) (w : Point → ℚ) (p : Point)
         chainWeight w (p :: tail) = endpointScore E w p := by
     intro r
     induction r using Nat.strong_induction_on with
-    | h r ih =>
+    | ind r ih =>
       intro p hr hp
       rcases maxList_attains (predLabels E (endpointScore E w) p) with hz | ⟨v, hv, heq⟩
       · refine ⟨[], IsChain.singleton hp, ?_⟩
-        simp [chainWeight, endpointScore_eq, hz]
+        rw [endpointScore_eq E w p, hz]
+        simp [chainWeight]
       · rcases mem_predLabels.mp hv with ⟨q, hq, hb, hqv⟩
         have hqr : q.1 < r := by simpa [hr] using hb.1
         rcases ih q.1 hqr q rfl hq with ⟨tail, hc, hs⟩
@@ -212,7 +215,8 @@ theorem rectangle_recurrence (E : Finset Point) (w : Point → ℚ) (I J : ℕ) 
       · by_cases hj : p.2 ≤ J
         · exact le_trans (endpoint_le_rectangle hp ⟨hb.1, hj⟩)
             (le_trans (le_max_left _ _) (le_max_right _ _))
-        · have heq : p = (I + 1, J + 1) := Prod.ext (by omega) (by omega)
+        · unfold InBox at hb
+          have heq : p = (I + 1, J + 1) := Prod.ext (by omega) (by omega)
           subst p
           have hc : c = endpointScore E w (I + 1, J + 1) := by simp [c, hp]
           rw [← hc]
@@ -233,6 +237,7 @@ theorem rectangle_zero_left {E : Finset Point} {w : Point → ℚ}
   · apply maxList_le le_rfl
     intro v hv
     rcases mem_boxLabels.mp hv with ⟨p, hp, hb, _⟩
+    unfold InBox at hb
     have hp0 := (hpos p hp).1
     omega
   · exact rectangle_nonneg E w 0 J
@@ -243,6 +248,7 @@ theorem rectangle_zero_right {E : Finset Point} {w : Point → ℚ}
   · apply maxList_le le_rfl
     intro v hv
     rcases mem_boxLabels.mp hv with ⟨p, hp, hb, _⟩
+    unfold InBox at hb
     have hp0 := (hpos p hp).2
     omega
   · exact rectangle_nonneg E w I 0

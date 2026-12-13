@@ -7,6 +7,8 @@ Chains are stored in reverse order, with their final endpoint at the head. -/
 -- BEGIN SHARED DEFINITIONS
 noncomputable section
 
+open scoped Classical
+
 namespace SparseConsensus
 
 abbrev Point := ℕ × ℕ
@@ -33,7 +35,8 @@ def endpointScore (E : Finset Point) (w : Point → ℚ) (p : Point) : ℚ :=
     (fun q => endpointScore E w q.val))
 termination_by p.1
 decreasing_by
-  exact (Finset.mem_filter.mp q.property).2.1
+  have h : Before q.val p := (Finset.mem_filter.mp q.property).2
+  exact h.1
 
 def boxLabels (E : Finset Point) (f : Point → ℚ) (I J : ℕ) : List ℚ :=
   (E.filter (InBox I J)).toList.map f
