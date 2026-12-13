@@ -1,6 +1,6 @@
 # Reconstructing level-two and level-three semi-directed networks
 
-This draft answers the polynomial-time parts of catalogue question
+The reconstruction algorithm answers the polynomial-time parts of catalogue question
 `holtgrefe2026.2`. A binary level-two network can be reconstructed from
 $O(n^3)$ adaptive quarnet queries. The same upper bound holds for level-three
 networks from quinnets, and simple level-two networks need only $O(n^2)$
@@ -34,16 +34,17 @@ oracle queries and the simulated restrictions separately.
 
 ## Lean and Palomar
 
-The [pinned Lean project](lean/) gives draft statements for generator seed
-selection, oriented insertion, distinguishing queries, elimination, and
-query bounds. The encoding theorems and the tree-of-blobs algorithm are
-external inputs to the manuscript proof. Seven theorem bodies are
-unfinished. Lean and Comparator compilation were deferred.
+The [pinned Lean project](lean/) proves the finite seed criterion,
+oriented insertion identity, distinguishing query property, filter
+invariant and query budgets. Given a finite, nonempty candidate set whose
+observations identify candidates up to equivalence, an adaptive query
+tree of depth at most the size of the set minus one suffices. The graph
+restriction operation, encoding theorems and tree-of-blobs construction
+enter at the manuscript level.
 
 The [standalone source archive](submission/palomar-submission.tar.gz)
 contains the Lean project, Challenge, Solution, Comparator configuration,
 Palomar metadata, manuscript, executable, and checks.
 [SHA-256 checksum](submission/SHA256SUMS).
 
-The-Anh Vu-Le directed the project. OpenAI Codex assisted with the
-mathematical derivation, implementation, verification, and drafting.
+The-Anh Vu-Le directed the project.

@@ -13,7 +13,6 @@ theorem stationary_and_lumping (a b w : ℚ)
   sorry
 
 theorem collapse_equal_emissions (a b w p0 pI : ℚ)
-    (ha : 0 < a ∧ a < 1) (hb : 0 < b ∧ b < 1) (hw : 0 < w ∧ w < 1)
     (word : List Bool) :
     likelihood (stationary a b w) (star a b w) ![p0,pI,pI] word =
       likelihood (baselineStart a b) (baseline a b) ![p0,pI] word := by

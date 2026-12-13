@@ -46,7 +46,7 @@ theorem split_covariance {Ω : Type} [Fintype Ω] (law : WeightedLaw Ω)
 
 theorem historical_counts (corrected : Bool) :
     countVectors.card = 126 ∧
-    (∑ c ∈ countVectors, multiplicity c) = 3125 ∧
+    (∑ c ∈ countVectors, QuartetBootstrap.multiplicity c) = 3125 ∧
     (∀ c ∈ countVectors, ∀ i,
       0 ≤ pendant (resampled corrected c)
         (selectMin (opposite (resampled corrected c))) i) ∧
@@ -56,7 +56,7 @@ theorem historical_counts (corrected : Bool) :
 
 theorem historical_unrestricted (corrected : Bool) :
     (inadmissibleRaw corrected).card = 7 ∧
-    (∑ c ∈ inadmissibleRaw corrected, multiplicity c) = 125 ∧
+    (∑ c ∈ inadmissibleRaw corrected, QuartetBootstrap.multiplicity c) = 125 ∧
     ∀ c ∈ inadmissibleRaw corrected,
       signedCentral (resampled corrected c) (rawBest (resampled corrected c)) < 0 := by
   sorry

@@ -1,5 +1,8 @@
 import Mathlib
 
+noncomputable section
+open scoped Classical
+
 namespace TrailIntervals
 
 abbrev Edge := ℕ × ℕ
@@ -19,7 +22,7 @@ def Phylogeny.neighbors {n : ℕ} (T : Phylogeny n) (u : ℕ) : Finset ℕ :=
 
 def IsPath (adj : ℕ → ℕ → Prop) (u v : ℕ) (walk : List ℕ) : Prop :=
   walk.head? = some u ∧ walk.getLast? = some v ∧ walk.Nodup ∧
-    walk.Chain' adj
+    walk.IsChain adj
 
 def Phylogeny.valid {n : ℕ} (T : Phylogeny n) : Prop :=
   (∀ x : Fin n, x.val ∈ T.vertices) ∧

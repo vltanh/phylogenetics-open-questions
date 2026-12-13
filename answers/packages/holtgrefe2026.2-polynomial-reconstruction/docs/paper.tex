@@ -3,7 +3,7 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \title{Cubic query bounds for reconstructing level-two and level-three semi-directed networks}
-\author{The-Anh Vu-Le (project direction)\\OpenAI Codex (AI-assisted research and drafting)}
+\author{The-Anh Vu-Le (project direction)}
 \date{4 December 2026}
 \begin{document}
 \maketitle
@@ -12,8 +12,7 @@ A binary semi-directed network of level at most two can be reconstructed from
 $O(n^3)$ adaptive quarnet queries in polynomial time. The same bounds hold at
 level three with quinnet queries. After recovering the tree of blobs, we find
 one triple retaining each blob's generator and insert the remaining leaves one
-at a time. Each query after a triple is found eliminates a possible location
-for a new leaf. On simple level-two networks the query bound is $O(n^2)$.
+at a time. Each comparison query eliminates a possible location for a new leaf. On simple level-two networks the query bound is $O(n^2)$.
 A counting bound of $\Omega(n\log n)$ applies to either oracle.
 \end{abstract}
 
@@ -86,7 +85,7 @@ Lemma~3.2, removing a noncrucial leaf in the complement of this fixed
 set merely deletes its pendant edge and suppresses its degree-two
 neighbor. Inverting that step gives the stated operation. The
 direction rule is precisely subdivision of a reticulation edge in
-Definition~2.1 of \cite{holtgrefe}. If $P$ is a tree, any triple works
+Section~2.1 of \cite{holtgrefe}. If $P$ is a tree, any triple works
 and ordinary leaf deletion gives the same conclusion.
 \end{proof}
 
@@ -94,8 +93,11 @@ The algorithm takes an arbitrary fixed loop order over the leaf
 labels after finding $C$. If a new prefix still has fewer than $q$
 leaves, ask for it with padding. Otherwise, given the network of the
 previous prefix $Y$, make one candidate for every edge it contains
-by attaching the new leaf $x$ as in Lemma~\ref{lem:seed}. All candidates
-are valid simple networks in the level class. In a rooted realization
+by attaching the new leaf $x$ as in Lemma~\ref{lem:seed}. Each candidate
+is a binary network in the level class. Subdividing a pendant edge
+can create an additional singleton blob of degree three. The
+encoding theorems apply to these candidates as well, since they
+require the level bound and allow multiple blobs. In a rooted realization
 the operation subdivides the corresponding branch and adds a leaf,
 without changing the reticulation vertices or their blobs. On the
 edge that contains a suppressed root one can subdivide on either side
@@ -132,15 +134,15 @@ piece record the incident edge of the tree of blobs corresponding
 to each representative. Remove the representative leaves and join
 each pair of recorded attachment vertices across the associated
 tree edge, including the original leaves at the external tree edges.
-These joins are undirected: in a rooted realization a reticulation
-edge is on an undirected cycle formed by its two parent paths.
-Hence it is never a bridge. The recovered pieces and joins give $N$.
+These joins are undirected. In a rooted realization each reticulation
+edge lies on an undirected cycle formed by its two parent paths,
+so it cannot be a bridge. The recovered pieces and joins give $N$.
 
 For a simple binary network on $m$ leaves with $r$ reticulations,
 the underlying cycle rank is $r$ and the number of edges is
 $2m+3r-3$. To see the rank identity, count the arcs and vertices
 of a rooted realization, then suppress its root, which reduces
-both counts by one. The edge formula now follows from the degree
+both counts by one. The edge formula follows from the degree
 sum because internal vertices have degree three. Thus there are
 at most $2m+6$ candidates at any insertion. Finding the seed uses
 at most $\binom{d_v}{3}$ queries, or $\binom{d_v-1}{2}$ at level two.

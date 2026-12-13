@@ -8,40 +8,40 @@ namespace DiscoErrors
 
 open MeasureTheory
 
-inductive Tree (A : Type*) where
+inductive DiscoErrors.Tree (A : Type*) where
   | leaf (x : A)
-  | node (l r : Tree A)
+  | node (l r : DiscoErrors.Tree A)
 
-def leaves {A : Type*} : Tree A → List A
+def leaves {A : Type*} : DiscoErrors.Tree A → List A
   | .leaf x => [x]
   | .node l r => leaves l ++ leaves r
 
-def speciesSet {A B : Type*} [DecidableEq A] (species : B → A) (G : Tree B) : Finset A :=
+def speciesSet {A B : Type*} [DecidableEq A] (species : B → A) (G : DiscoErrors.Tree B) : Finset A :=
   (leaves G |>.map species).toFinset
 
-inductive NoLoss {A B : Type*} (species : B → A) : Tree A → Tree B → Prop
+inductive NoLoss {A B : Type*} (species : B → A) : DiscoErrors.Tree A → DiscoErrors.Tree B → Prop
   | copy (g : B) : NoLoss species (.leaf (species g)) (.leaf g)
-  | speciation {T U : Tree A} {G H : Tree B} :
+  | speciation {T U : DiscoErrors.Tree A} {G H : DiscoErrors.Tree B} :
       NoLoss species T G → NoLoss species U H → NoLoss species (.node T U) (.node G H)
-  | duplication {T : Tree A} {G H : Tree B} :
+  | duplication {T : DiscoErrors.Tree A} {G H : DiscoErrors.Tree B} :
       NoLoss species T G → NoLoss species T H → NoLoss species T (.node G H)
 
-inductive Reorder {A : Type*} : Tree A → Tree A → Prop
+inductive Reorder {A : Type*} : DiscoErrors.Tree A → DiscoErrors.Tree A → Prop
   | leaf (x : A) : Reorder (.leaf x) (.leaf x)
-  | join {x y u v : Tree A} :
+  | join {x y u v : DiscoErrors.Tree A} :
       Reorder x u → Reorder y v → Reorder (.node x y) (.node u v)
-  | swap {x y u v : Tree A} :
+  | swap {x y u v : DiscoErrors.Tree A} :
       Reorder x u → Reorder y v → Reorder (.node x y) (.node v u)
 
-inductive RootStep {A : Type*} : Tree A → Tree A → Prop
-  | order {x y : Tree A} : Reorder x y → RootStep x y
-  | leftToRight (x y z : Tree A) :
+inductive RootStep {A : Type*} : DiscoErrors.Tree A → DiscoErrors.Tree A → Prop
+  | order {x y : DiscoErrors.Tree A} : Reorder x y → RootStep x y
+  | leftToRight (x y z : DiscoErrors.Tree A) :
       RootStep (.node (.node x y) z) (.node x (.node y z))
-  | rightToLeft (x y z : Tree A) :
+  | rightToLeft (x y z : DiscoErrors.Tree A) :
       RootStep (.node x (.node y z)) (.node (.node x y) z)
 
 noncomputable def process {A B : Type*} [DecidableEq A] (species : B → A) :
-    Tree B → Tree B × List (Tree B)
+    DiscoErrors.Tree B → DiscoErrors.Tree B × List (DiscoErrors.Tree B)
   | .leaf x => (.leaf x, [])
   | .node l r => by
       classical
@@ -55,19 +55,19 @@ noncomputable def process {A B : Type*} [DecidableEq A] (species : B → A) :
         (a, b :: (doneL ++ doneR))
 
 noncomputable def outputs {A B : Type*} [DecidableEq A] (species : B → A)
-    (gene : Tree B) : List (Tree B) :=
+    (gene : DiscoErrors.Tree B) : List (DiscoErrors.Tree B) :=
   let (keep, done) := process species gene
   keep :: done
 
-def clades {A : Type*} [DecidableEq A] : Tree A → List (Finset A)
+def clades {A : Type*} [DecidableEq A] : DiscoErrors.Tree A → List (Finset A)
   | .leaf x => [{x}]
   | .node l r => speciesSet id (.node l r) :: (clades l ++ clades r)
 
-def mapTree {A B : Type*} (f : A → B) : Tree A → Tree B
+def mapTree {A B : Type*} (f : A → B) : DiscoErrors.Tree A → DiscoErrors.Tree B
   | .leaf x => .leaf (f x)
   | .node l r => .node (mapTree f l) (mapTree f r)
 
-def displays {A : Type*} [DecidableEq A] (T : Tree A) (a b c d : A) : Prop :=
+def displays {A : Type*} [DecidableEq A] (T : DiscoErrors.Tree A) (a b c d : A) : Prop :=
   ∃ C ∈ clades T, (a ∈ C ∧ b ∈ C ∧ c ∉ C ∧ d ∉ C) ∨
                     (a ∉ C ∧ b ∉ C ∧ c ∈ C ∧ d ∈ C)
 
@@ -119,7 +119,7 @@ theorem normalizedTail {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
 overlap tags. Each output is a single-copy restriction and at least
 one retains all species. -/
 theorem noLossRooting {A B : Type*} [DecidableEq A]
-    (species : B → A) (T : Tree A) (G H : Tree B)
+    (species : B → A) (T : DiscoErrors.Tree A) (G H : DiscoErrors.Tree B)
     (unique : (leaves T).Nodup) (gene : NoLoss species T G)
     (rooting : Relation.ReflTransGen RootStep G H) :
     (∃ out ∈ outputs species H, speciesSet species out = speciesSet id T) ∧
@@ -137,9 +137,9 @@ theorem smallLossMargin {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (M : Set Ω) (measM : MeasurableSet M)
     (D B : Ω → ℝ) (intD : Integrable D μ) (intB : Integrable B μ)
     (sound : ∀ z ∉ M, 1 ≤ D z) (loss : ∀ z ∈ M, -(B z) ≤ D z)
-    (λ u H : ℝ) (n : ℕ)
-    (bound : integralOn μ M (fun z => 1+B z) ≤ 2*u*(n:ℝ)*H*Real.exp (2*λ*H)) :
-    1 - 2*u*(n:ℝ)*H*Real.exp (2*λ*H) ≤ ∫ z, D z ∂μ := by
+    («λ» u H : ℝ) (n : ℕ)
+    (bound : integralOn μ M (fun z => 1+B z) ≤ 2*u*(n:ℝ)*H*Real.exp (2*«λ»*H)) :
+    1 - 2*u*(n:ℝ)*H*Real.exp (2*«λ»*H) ≤ ∫ z, D z ∂μ := by
   sorry
 
 /-- Internode averages are stable under bounded numerator and denominator

@@ -11,11 +11,11 @@ open scoped BigOperators
 
 /-- Proposition 1. A rooted ingroup represents the unrooted tree
 with a common reference taxon attached at its root. -/
-theorem retainAll {α : Type*} [DecidableEq α] (S g : Tree α)
+theorem retainAll {α : Type*} [DecidableEq α] (S g : CompletionCosts.Tree α)
     (species : (leafList S).Nodup) (gene : (leafList g).Nodup)
     (subset : labels g ⊆ labels S) :
-    (∃ G : Tree α, Completes S g G ∧ splitSides S ∩ splitSides G = eligible S g) ∧
-      ∀ G : Tree α, Completes S g G → splitSides S ∩ splitSides G ⊆ eligible S g := by
+    (∃ G : CompletionCosts.Tree α, Completes S g G ∧ splitSides S ∩ splitSides G = eligible S g) ∧
+      ∀ G : CompletionCosts.Tree α, Completes S g G → splitSides S ∩ splitSides G ⊆ eligible S g := by
   exact CompletionCosts.retainAll S g species gene subset
 
 /-- Theorem 2, the optimum on one fixed completion support with equal totals. -/
@@ -45,7 +45,7 @@ theorem closestFace {ι β : Type*} [DecidableEq ι] [Fintype ι] [MetricSpace �
   exact CompletionCosts.closestFace coords injective F T P admissible point vanish keep ambient segment
 
 /-- Theorem 4, reference-clade-wise lower bound for every completion. -/
-theorem lineageLower {α : Type*} [DecidableEq α] (S g G : Tree α)
+theorem lineageLower {α : Type*} [DecidableEq α] (S g G : CompletionCosts.Tree α)
     (species : (leafList S).Nodup) (gene : (leafList g).Nodup)
     (subset : labels g ⊆ labels S) (completion : Completes S g G)
     (C : Finset α) (clade : C ∈ clusters S) :
@@ -53,22 +53,22 @@ theorem lineageLower {α : Type*} [DecidableEq α] (S g G : Tree α)
   exact CompletionCosts.lineageLower S g G species gene subset completion C clade
 
 /-- Theorem 4, one completion attains the lower bound on every branch. -/
-theorem lineageAttains {α : Type*} [DecidableEq α] (S g : Tree α)
+theorem lineageAttains {α : Type*} [DecidableEq α] (S g : CompletionCosts.Tree α)
     (species : (leafList S).Nodup) (gene : (leafList g).Nodup)
     (subset : labels g ⊆ labels S) :
-    ∃ G : Tree α, Completes S g G ∧
+    ∃ G : CompletionCosts.Tree α, Completes S g G ∧
       ∀ C ∈ clusters S, lineageCount G C = max 1 (lineageCount g (C ∩ labels g)) := by
   exact CompletionCosts.lineageAttains S g species gene subset
 
 /-- Theorem 4, optimization of any nonnegative weighting of the exact
 reference-branch excess-lineage counts. -/
-theorem mdcOptimal {α : Type*} [DecidableEq α] (S g : Tree α)
+theorem mdcOptimal {α : Type*} [DecidableEq α] (S g : CompletionCosts.Tree α)
     (species : (leafList S).Nodup) (gene : (leafList g).Nodup)
     (subset : labels g ⊆ labels S) (w : Finset α → ℝ) (nonneg : ∀ C, 0 ≤ w C) :
-    ∃ G : Tree α, Completes S g G ∧
+    ∃ G : CompletionCosts.Tree α, Completes S g G ∧
       mdcCost S G w = (∑ C ∈ (clusters S).erase (labels S),
         w C * ((max 1 (lineageCount g (C ∩ labels g)) : ℝ) - 1)) ∧
-      ∀ H : Tree α, Completes S g H → mdcCost S G w ≤ mdcCost S H w := by
+      ∀ H : CompletionCosts.Tree α, Completes S g H → mdcCost S G w ≤ mdcCost S H w := by
   exact CompletionCosts.mdcOptimal S g species gene subset w nonneg
 
 end CompletionCostsChallenge

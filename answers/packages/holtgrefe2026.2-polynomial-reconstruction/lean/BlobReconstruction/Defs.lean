@@ -37,4 +37,18 @@ def pieceBudget (q d : ℕ) : ℕ :=
 /-- Maximum number of trees under a bounded alphabet of oracle answers. -/
 def transcriptCapacity (outcomes calls : ℕ) : ℕ := outcomes ^ calls
 
+/-- Adaptive query trees return a candidate after a sequence of answers. -/
+inductive Strategy (C Q O : Type*) where
+  | done (result : C)
+  | ask (query : Q) (next : O → Strategy C Q O)
+
+def Strategy.within {C Q O : Type*} : Strategy C Q O → ℕ → Prop
+  | .done _, _ => True
+  | .ask _ _, 0 => False
+  | .ask _ next, k + 1 => ∀ o, (next o).within k
+
+def Strategy.output {C Q O : Type*} : Strategy C Q O → (Q → O) → C
+  | .done c, _ => c
+  | .ask q next, oracle => (next (oracle q)).output oracle
+
 end BlobReconstruction

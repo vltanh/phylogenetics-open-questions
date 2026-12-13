@@ -81,6 +81,10 @@ def stress_simple(rng):
             net = random_extensions(constructor("t"), 3 + trial % 3, rng, "x")
             K = level + 2
             query = Query(net.leaves, K, net.restricted)
+            for pendant in net.edges:
+                if any(v in net.leaves.values() for v in pendant[:2]):
+                    extended = net.insert(pendant, "extra")
+                    assert extended.restricted(net.leaves).signature() == net.signature()
             result = reconstruct_simple(net.leaves, query, K)
             assert result.signature() == net.signature()
             assert result.reticulation_count() == net.reticulation_count() == level

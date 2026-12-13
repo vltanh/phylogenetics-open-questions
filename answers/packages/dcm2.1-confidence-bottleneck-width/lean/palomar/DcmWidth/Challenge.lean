@@ -21,7 +21,7 @@ def degreeIn {V : Type} [Fintype V] (adj : V → V → Prop) (S : Set V) (v : V)
 structure WeightedTree (V X : Type) [Fintype V] where
   adj : V → V → Prop
   symm : Symmetric adj
-  irrefl : Irreflexive adj
+  irrefl : (∀ v, ¬ adj v v)
   route : V → V → List V
   route_is_path : ∀ x y, Path adj (route x y) x y
   route_unique : ∀ x y path, Path adj path x y → path = route x y

@@ -2,6 +2,8 @@ module
 
 public import Mathlib
 
+noncomputable section
+
 @[expose] public section
 
 namespace DecodingAttribution
@@ -80,7 +82,7 @@ def toyDecode : Alignment 4 := [anchor, x₁, y₁, x₂, y₂]
 
 def mean (values : List ℚ) : ℚ := values.sum / values.length
 
-def recall {m : ℕ} (A R : Alignment m) : ℚ :=
+def «recall» {m : ℕ} (A R : Alignment m) : ℚ :=
   ((pairs A ∩ pairs R).card : ℚ) / (pairs R).card
 
 def precision {m : ℕ} (A R : Alignment m) : ℚ :=

@@ -2,6 +2,8 @@ module
 
 public import Mathlib
 
+noncomputable section
+
 @[expose] public section
 
 namespace DecodingAttributionChallenge
@@ -80,7 +82,7 @@ def toyDecode : Alignment 4 := [anchor, x₁, y₁, x₂, y₂]
 
 def mean (values : List ℚ) : ℚ := values.sum / values.length
 
-def recall {m : ℕ} (A R : Alignment m) : ℚ :=
+def «recall» {m : ℕ} (A R : Alignment m) : ℚ :=
   ((pairs A ∩ pairs R).card : ℚ) / (pairs R).card
 
 def precision {m : ℕ} (A R : Alignment m) : ℚ :=
@@ -102,7 +104,7 @@ theorem toyMaximizer :
     Maximizes toyLengths toyDraws toyDecode ∧
     ∀ B : Alignment 4, Maximizes toyLengths toyDraws B →
       B.length = 5 ∧ pairs B = pairs [anchor] ∧
-      ∀ R ∈ toyDraws, expansion B R = 5/4 ∧ precision B R = 1 ∧ recall B R = 6/7 := by
+      ∀ R ∈ toyDraws, expansion B R = 5/4 ∧ precision B R = 1 ∧ «recall» B R = 6/7 := by
   sorry
 
 /-- Theorem 2. The pair intersection is itself realized by splitting reference columns. -/
@@ -123,19 +125,19 @@ theorem attributionCorners {m : ℕ} (lengths : Counts m) (B R : Alignment m)
         attribution B R S E = triple := by
   sorry
 
-/-- Section 4. The draw-mean recall is the mean inclusion probability of reference pairs. -/
+/-- Section 4. The draw-mean «recall» is the mean inclusion probability of reference pairs. -/
 theorem recall_mean_frequency {m : ℕ} (draws : List (Alignment m)) (R : Alignment m)
     (hDraws : draws ≠ []) (hR : (pairs R).Nonempty) :
-    mean (draws.map fun A => recall A R) =
+    mean (draws.map fun A => «recall» A R) =
       (∑ e ∈ pairs R, pairFrequency draws e) / (pairs R).card := by
   sorry
 
-/-- Section 4. Signed decomposition of recall loss and expansion on fixed draws. -/
+/-- Section 4. Signed decomposition of «recall» loss and expansion on fixed draws. -/
 theorem same_draw_decomposition {m : ℕ} (draws : List (Alignment m)) (B R : Alignment m)
     (hDraws : draws ≠ []) (hR : (pairs R).Nonempty) (hColumns : R ≠ []) :
-    (1 - recall B R =
-      (1 - mean (draws.map fun A => recall A R)) +
-        (mean (draws.map fun A => recall A R) - recall B R)) ∧
+    (1 - «recall» B R =
+      (1 - mean (draws.map fun A => «recall» A R)) +
+        (mean (draws.map fun A => «recall» A R) - «recall» B R)) ∧
     (expansion B R - 1 =
       (mean (draws.map fun A => (A.length : ℚ)) / R.length - 1) +
         ((B.length : ℚ) - mean (draws.map fun A => (A.length : ℚ))) / R.length) := by

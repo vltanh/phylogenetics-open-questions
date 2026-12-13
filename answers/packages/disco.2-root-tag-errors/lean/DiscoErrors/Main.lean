@@ -63,9 +63,9 @@ theorem smallLossMargin {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (M : Set Ω) (measM : MeasurableSet M)
     (D B : Ω → ℝ) (intD : Integrable D μ) (intB : Integrable B μ)
     (sound : ∀ z ∉ M, 1 ≤ D z) (loss : ∀ z ∈ M, -(B z) ≤ D z)
-    (λ u H : ℝ) (n : ℕ)
-    (bound : integralOn μ M (fun z => 1+B z) ≤ 2*u*(n:ℝ)*H*Real.exp (2*λ*H)) :
-    1 - 2*u*(n:ℝ)*H*Real.exp (2*λ*H) ≤ ∫ z, D z ∂μ := by
+    («λ» u H : ℝ) (n : ℕ)
+    (bound : integralOn μ M (fun z => 1+B z) ≤ 2*u*(n:ℝ)*H*Real.exp (2*«λ»*H)) :
+    1 - 2*u*(n:ℝ)*H*Real.exp (2*«λ»*H) ≤ ∫ z, D z ∂μ := by
   sorry
 
 /-- Internode averages are stable under bounded numerator and denominator

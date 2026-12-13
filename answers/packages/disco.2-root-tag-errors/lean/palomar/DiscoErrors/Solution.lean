@@ -46,7 +46,7 @@ theorem normalizedTail {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
 overlap tags. Each output is a single-copy restriction and at least
 one retains all species. -/
 theorem noLossRooting {A B : Type*} [DecidableEq A]
-    (species : B → A) (T : Tree A) (G H : Tree B)
+    (species : B → A) (T : DiscoErrors.Tree A) (G H : DiscoErrors.Tree B)
     (unique : (leaves T).Nodup) (gene : NoLoss species T G)
     (rooting : Relation.ReflTransGen RootStep G H) :
     (∃ out ∈ outputs species H, speciesSet species out = speciesSet id T) ∧
@@ -64,10 +64,10 @@ theorem smallLossMargin {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (M : Set Ω) (measM : MeasurableSet M)
     (D B : Ω → ℝ) (intD : Integrable D μ) (intB : Integrable B μ)
     (sound : ∀ z ∉ M, 1 ≤ D z) (loss : ∀ z ∈ M, -(B z) ≤ D z)
-    (λ u H : ℝ) (n : ℕ)
-    (bound : integralOn μ M (fun z => 1+B z) ≤ 2*u*(n:ℝ)*H*Real.exp (2*λ*H)) :
-    1 - 2*u*(n:ℝ)*H*Real.exp (2*λ*H) ≤ ∫ z, D z ∂μ := by
-  exact DiscoErrors.smallLossMargin μ M measM D B intD intB sound loss λ u H n bound
+    («λ» u H : ℝ) (n : ℕ)
+    (bound : integralOn μ M (fun z => 1+B z) ≤ 2*u*(n:ℝ)*H*Real.exp (2*«λ»*H)) :
+    1 - 2*u*(n:ℝ)*H*Real.exp (2*«λ»*H) ≤ ∫ z, D z ∂μ := by
+  exact DiscoErrors.smallLossMargin μ M measM D B intD intB sound loss «λ» u H n bound
 
 /-- Internode averages are stable under bounded numerator and denominator
 changes whenever the observed denominator stays positive. -/

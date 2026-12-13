@@ -21,7 +21,7 @@ theorem suppress_inserted_leaf (edges : Finset Edge) (atEdge : Edge) (w x : ℕ)
     (hfresh : ∀ e ∈ edges, match e with
       | .undirected a b => w ≠ a ∧ w ≠ b ∧ x ≠ a ∧ x ≠ b
       | .arc a b => w ≠ a ∧ w ≠ b ∧ x ≠ a ∧ x ≠ b)
-    (hnew : w ≠ x) :
+    (_hnew : w ≠ x) :
     suppressInsertion (insertedEdges edges atEdge w x) atEdge w x = edges := by
   sorry
 
@@ -64,6 +64,19 @@ theorem transcript_count_bound
     (encode : Fin objects → (Fin calls → Fin outcomes))
     (hinj : Function.Injective encode) :
     objects ≤ transcriptCapacity outcomes calls := by
+  sorry
+
+/-- A tree of distinguishing queries identifies every candidate up to the
+    equivalence guaranteed by the encoding theorem. The same tree serves
+    every possible true candidate. -/
+theorem adaptive_query_tree {C Q O : Type*} (candidates : Finset C)
+    (nonempty : candidates.Nonempty) (observe : C → Q → O)
+    (equiv : C → C → Prop)
+    (encodes : ∀ a ∈ candidates, ∀ b ∈ candidates,
+      (∀ q, observe a q = observe b q) → equiv a b) :
+    ∃ tree : Strategy C Q O, tree.within (candidates.card - 1) ∧
+      ∀ c ∈ candidates, tree.output (observe c) ∈ candidates ∧
+        equiv (tree.output (observe c)) c := by
   sorry
 
 end BlobReconstruction

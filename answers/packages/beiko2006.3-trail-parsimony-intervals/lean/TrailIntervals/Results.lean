@@ -1,5 +1,8 @@
 import TrailIntervals.Model
 
+noncomputable section
+open scoped Classical
+
 open TrailIntervals
 
 namespace TrailIntervals

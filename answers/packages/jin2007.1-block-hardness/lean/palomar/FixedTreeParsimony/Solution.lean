@@ -13,7 +13,7 @@ theorem temporal_graft {n : ℕ} (hn : 2 ≤ n) (target : Tree) (ht : onTaxa tar
 
 /-- The reduction keeps the original decision threshold for an all-column block. -/
 theorem single_block_reduction {n : ℕ} (hn : 2 ≤ n)
-    (data : Alignment) (threshold : ℕ) :
+    (data : FixedTreeParsimonyChallenge.Alignment) (threshold : ℕ) :
     TreeDecision n data threshold ↔
       AugmentationDecision (paddedCaterpillar n) (n - 1) (pad n data) threshold := by
   sorry

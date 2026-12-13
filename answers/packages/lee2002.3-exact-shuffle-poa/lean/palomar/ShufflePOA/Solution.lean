@@ -1,5 +1,9 @@
 import ShufflePOA.Defs
 
+noncomputable section
+
+open scoped Classical
+
 namespace ShufflePOAChallenge
 
 open ShufflePOA
@@ -29,9 +33,9 @@ theorem surviving_state_card (b : Counts d) (t : ℕ) :
   sorry
 
 /-- Theorem 2. The composition ceiling bounds the score of every suffix continuation. -/
-theorem composition_ceiling (g : Model d n) (prefix suffix : List (Fin d)) :
-    localScore g (prefix ++ suffix) ≤ max (localScore g prefix)
-      (suffixCeiling g (counts suffix) (scan g prefix (zeroRow n)).1) := by
+theorem composition_ceiling (g : Model d n) («prefix» suffix : List (Fin d)) :
+    localScore g («prefix» ++ suffix) ≤ max (localScore g «prefix»)
+      (suffixCeiling g (counts suffix) (scan g «prefix» (zeroRow n)).1) := by
   sorry
 
 /-- Theorem 3. The complement of a threshold-two tail counts Hamiltonian orders. -/

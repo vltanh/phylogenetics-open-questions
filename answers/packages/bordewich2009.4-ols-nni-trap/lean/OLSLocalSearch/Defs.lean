@@ -27,7 +27,7 @@ noncomputable def degree (E : Finset (Edge n)) (u : Vertex n) : ℕ := by
   classical
   exact (Finset.univ.filter fun v => Adjacent E u v).card
 
-structure Tree (n : ℕ) where
+structure TopologyTree (n : ℕ) where
   edges : Finset (Edge n)
   oriented : ∀ e ∈ edges, e.1 ≠ e.2 ∧ (e.2, e.1) ∉ edges
   uniquePath : ∀ u v, ∃! p, Path edges u v p
@@ -37,31 +37,31 @@ structure Tree (n : ℕ) where
 def eraseEdge (E : Finset (Edge n)) (x y : Vertex n) : Finset (Edge n) :=
   (E.erase (x, y)).erase (y, x)
 
-noncomputable def side (T : Tree n) (x y : Vertex n) : Finset (Leaf n) := by
+noncomputable def side (T : TopologyTree n) (x y : Vertex n) : Finset (Leaf n) := by
   classical
   exact Finset.univ.filter fun i => ∃ p, Path (eraseEdge T.edges x y) x (.inl i) p
 
-def displays (T : Tree n) (A : Finset (Leaf n)) : Prop :=
+def displays (T : TopologyTree n) (A : Finset (Leaf n)) : Prop :=
   ∃ e ∈ T.edges, A = side T e.1 e.2 ∨ A = side T e.2 e.1
 
-def sameTopology (T W : Tree n) : Prop :=
+def sameTopology (T W : TopologyTree n) : Prop :=
   ∀ A, displays T A ↔ displays W A
 
 noncomputable def splitMetric (A : Finset (Leaf n)) : Distance n :=
   fun i j => if (i ∈ A ↔ j ∈ A) then 0 else 1
 
-abbrev Lengths (T : Tree n) := ↥T.edges → ℝ
+abbrev Lengths (T : TopologyTree n) := ↥T.edges → ℝ
 
-noncomputable def induce (T : Tree n) (l : Lengths T) : Distance n :=
+noncomputable def induce (T : TopologyTree n) (l : Lengths T) : Distance n :=
   fun i j => ∑ e : ↥T.edges, l e * splitMetric (side T e.val.1 e.val.2) i j
 
-noncomputable def residual (T : Tree n) (d : Distance n) (l : Lengths T) : ℝ :=
+noncomputable def residual (T : TopologyTree n) (d : Distance n) (l : Lengths T) : ℝ :=
   ∑ i : Leaf n, ∑ j : Leaf n, if i < j then (induce T l i j - d i j)^2 else 0
 
-def OLSFit (T : Tree n) (d : Distance n) (l : Lengths T) : Prop :=
+def OLSFit (T : TopologyTree n) (d : Distance n) (l : Lengths T) : Prop :=
   ∀ q : Lengths T, residual T d l ≤ residual T d q
 
-noncomputable def score (T : Tree n) (d : Distance n) : ℝ := by
+noncomputable def score (T : TopologyTree n) (d : Distance n) : ℝ := by
   classical
   exact if h : ∃ l : Lengths T, OLSFit T d l then
     ∑ e : ↥T.edges, (Classical.choose h) e else 0
@@ -69,15 +69,15 @@ noncomputable def score (T : Tree n) (d : Distance n) : ℝ := by
 def sameEdges (E F : Finset (Edge n)) : Prop :=
   ∀ u v, Adjacent E u v ↔ Adjacent F u v
 
-def NNIAt (W U : Tree n) (x y a b : Vertex n) : Prop :=
+def NNIAt (W U : TopologyTree n) (x y a b : Vertex n) : Prop :=
   Adjacent W.edges x y ∧ Adjacent W.edges x a ∧ Adjacent W.edges y b ∧
   x ≠ b ∧ y ≠ a ∧
   sameEdges U.edges (insert (y, a) (insert (x, b) (eraseEdge (eraseEdge W.edges x a) y b)))
 
-def NNI (W U : Tree n) : Prop :=
+def NNI (W U : TopologyTree n) : Prop :=
   ∃ x y a b, NNIAt W U x y a b
 
-def SPR (W U : Tree n) : Prop :=
+def SPR (W U : TopologyTree n) : Prop :=
   ∃ x y a b c d : Vertex n,
     Adjacent W.edges x y ∧ Adjacent W.edges y a ∧ Adjacent W.edges y b ∧
       a ≠ b ∧ a ≠ x ∧ b ≠ x ∧
@@ -103,17 +103,17 @@ def internalEdge (e : Edge n) : Prop :=
   | .inr _, .inr _ => True
   | _, _ => False
 
-def unshared (T W : Tree n) (e : Edge n) : Prop :=
+def unshared (T W : TopologyTree n) (e : Edge n) : Prop :=
   e ∈ W.edges ∧ ¬ displays T (side W e.1 e.2)
 
-def separateDisagreements (T W : Tree n) : Prop :=
+def separateDisagreements (T W : TopologyTree n) : Prop :=
   ∀ e f : Edge n, unshared T W e → unshared T W f → e ≠ f →
     e.1 ≠ f.1 ∧ e.1 ≠ f.2 ∧ e.2 ≠ f.1 ∧ e.2 ≠ f.2
 
-def quartet (T : Tree n) (a b c d : Leaf n) : Prop :=
+def quartet (T : TopologyTree n) (a b c d : Leaf n) : Prop :=
   ∃ A, displays T A ∧ a ∈ A ∧ b ∈ A ∧ c ∉ A ∧ d ∉ A
 
-def fixesOutside (T W : Tree n) (R : Finset (Leaf n)) : Prop :=
+def fixesOutside (T W : TopologyTree n) (R : Finset (Leaf n)) : Prop :=
   ∀ a b c d : Leaf n, [a, b, c, d].Nodup →
     a ∉ R → b ∉ R → c ∉ R → d ∉ R → (quartet T a b c d ↔ quartet W a b c d)
 
@@ -124,7 +124,7 @@ def portIndex (i : Leaf 454) : Fin 6 :=
 def portUnion (J : Finset (Fin 6)) : Finset (Leaf 454) :=
   Finset.univ.filter fun i => portIndex i ∈ J
 
-def fixturePartitions (T W : Tree 454) : Prop :=
+def fixturePartitions (T W : TopologyTree 454) : Prop :=
   (∀ i : Fin 6, displays T (portUnion {i}) ∧ displays W (portUnion {i})) ∧
   displays W (portUnion {0, 1}) ∧ displays W (portUnion {0, 1, 2}) ∧
   displays W (portUnion {4, 5}) ∧
@@ -134,7 +134,7 @@ def fixturePartitions (T W : Tree 454) : Prop :=
     ∃ J ∈ ({{1, 3}, {2, 4}, {1, 3, 5}} : Finset (Finset (Fin 6))),
       A = portUnion J ∨ A = (portUnion J)ᶜ)
 
-noncomputable def fixtureLengths (T : Tree 454) : Lengths T := by
+noncomputable def fixtureLengths (T : TopologyTree 454) : Lengths T := by
   classical
   exact fun e =>
     let A := side T e.val.1 e.val.2

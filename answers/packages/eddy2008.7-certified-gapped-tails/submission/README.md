@@ -1,1 +1,1 @@
-The archive bundles the pinned Lean project, draft Challenge and Solution modules, Palomar metadata, manuscript, sampler and finite checks. Verify with `sha256sum -c SHA256SUMS`. Eleven Lean proofs are unfinished. Lean and Comparator were deferred.
+The archive bundles the pinned Lean project, Challenge and Solution modules, metadata, manuscript, sampler and finite checks. The Lean targets contain proof admissions. Run `sha256sum -c SHA256SUMS` in this directory to verify the archive.

@@ -1,5 +1,7 @@
 import BlockFactors.Defs
 
+noncomputable section
+
 set_option autoImplicit false
 
 namespace BlockFactors

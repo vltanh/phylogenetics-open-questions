@@ -1,5 +1,9 @@
 import Mathlib
 
+noncomputable section
+
+open scoped Classical
+
 namespace ShufflePOA
 
 open scoped BigOperators

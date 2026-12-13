@@ -78,7 +78,7 @@ theorem grid_eq_histogram {α : Type} [Fintype α] [DecidableEq α]
 
 theorem joint_eq_histogram {α : Type} [Fintype α] [DecidableEq α]
     (model : PairModel α) (source target : Nat → α) (m n : Nat) (row : α → ℝ)
-    (hλ : 0 < model.insertion) (hμ : model.insertion < model.deletion)
+    («hλ» : 0 < model.insertion) (hμ : model.insertion < model.deletion)
     (ht : 0 < model.time) (hπ : ∀ a, 0 < model.stationary a)
     (hrow : ∀ i < m, ∀ j < n, firstWeight model (source i) (target j) = row (target j)) :
     jointPrefactor model source target m n *
@@ -112,11 +112,11 @@ structure Jet (p : Nat) where
   grad : Fin p → ℝ
   hess : Fin p → Fin p → ℝ
 
-def partial {p : Nat} (f : Params p → ℝ) (i : Fin p) (x : Params p) : ℝ :=
+def «partial» {p : Nat} (f : Params p → ℝ) (i : Fin p) (x : Params p) : ℝ :=
   deriv (fun t => f (Function.update x i t)) (x i)
 
 def jetOf {p : Nat} (f : Params p → ℝ) (x : Params p) : Jet p :=
-  ⟨f x, (fun i => partial f i x), (fun i j => partial (partial f j) i x)⟩
+  ⟨f x, (fun i => «partial» f i x), (fun i j => «partial» («partial» f j) i x)⟩
 
 def multiplyJet {p : Nat} (f g : Jet p) : Jet p :=
   ⟨f.value * g.value,

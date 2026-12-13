@@ -1,5 +1,7 @@
 import BlockFactors.Defs
 
+noncomputable section
+
 set_option autoImplicit false
 
 namespace BlockFactorsChallenge
@@ -9,7 +11,7 @@ open BlockFactors
 open scoped BigOperators
 
 /-- Agreement of ordered projections is sufficient and necessary for gluing two scopes. -/
-theorem glueScopes (U W : Finset Row) (length : Row → ℕ) (A B : Alignment)
+theorem glueScopes (U W : Finset Row) (length : Row → ℕ) (A B : BlockFactors.Alignment)
     (hA : WellFormed U length A) (hB : WellFormed W length B) :
     (∃ C, WellFormed (U ∪ W) length C ∧ project U C = A ∧ project W C = B) ↔
       project (U ∩ W) A = project (U ∩ W) B := by
@@ -17,7 +19,7 @@ theorem glueScopes (U W : Finset Row) (length : Row → ℕ) (A B : Alignment)
 
 /-- Conditioned bag summaries add through a common ordered separator trace. -/
 theorem combineConditional {d : ℕ} (U W : Finset Row) (length : Row → ℕ)
-    (left right : Alignment → Vec d) (trace : Alignment) (x : Vec d) :
+    (left right : BlockFactors.Alignment → Vec d) (trace : BlockFactors.Alignment) (x : Vec d) :
     (∃ C, WellFormed (U ∪ W) length C ∧ project (U ∩ W) C = trace ∧
       x = left (project U C) + right (project W C)) ↔
     (∃ A B, WellFormed U length A ∧ WellFormed W length B ∧
@@ -27,7 +29,7 @@ theorem combineConditional {d : ℕ} (U W : Finset Row) (length : Row → ℕ)
 /-- If no cycle is split, finite attainable summary sets already add before convexifying. -/
 theorem unsplitSummarySets {d k : ℕ} (E : EdgeSet) (group : Fin k → EdgeSet)
     (hEdges : ∀ e ∈ E, e.1 < e.2) (hPart : GroupPartition E group) (hCycles : Unsplit E group)
-    (length : Row → ℕ) (feature : Edge → Alignment → Vec d) :
+    (length : Row → ℕ) (feature : Edge → BlockFactors.Alignment → Vec d) :
     summaries length feature E = minkowski (fun i => summaries length feature (group i)) := by
   sorry
 
@@ -46,7 +48,7 @@ theorem splitCycleGap {k : ℕ} (E : EdgeSet) (group : Fin k → EdgeSet)
     (hEdges : ∀ e ∈ E, e.1 < e.2) (hPart : GroupPartition E group)
     (cycle : List Row) (hCycle : SimpleCycle E cycle)
     (hSplit : ∀ i, ¬ cycleEdges cycle ⊆ group i) :
-    ∃ (seq : Row → List Bool) (weight : Edge → ℝ) (localAlignments : Fin k → Alignment),
+    ∃ (seq : Row → List Bool) (weight : Edge → ℝ) (localAlignments : Fin k → BlockFactors.Alignment),
       (∀ row, 1 ≤ (seq row).length ∧ (seq row).length ≤ 2) ∧
       (∀ e ∈ E, 0 < weight e) ∧
       (∀ i, WellFormed (graphRows (group i)) (fun row => (seq row).length) (localAlignments i)) ∧
@@ -59,7 +61,7 @@ theorem splitCycleGap {k : ℕ} (E : EdgeSet) (group : Fin k → EdgeSet)
 theorem universalFactorization {k : ℕ} (E : EdgeSet) (group : Fin k → EdgeSet)
     (hEdges : ∀ e ∈ E, e.1 < e.2) (hPart : GroupPartition E group) :
     Unsplit E group ↔
-      ∀ (d : ℕ) (length : Row → ℕ) (feature : Edge → Alignment → Vec d),
+      ∀ (d : ℕ) (length : Row → ℕ) (feature : Edge → BlockFactors.Alignment → Vec d),
         convexHull ℝ (summaries length feature E) =
           minkowski (fun i => convexHull ℝ (summaries length feature (group i))) := by
   sorry
