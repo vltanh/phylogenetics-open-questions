@@ -29,12 +29,14 @@ config = json.loads((palomar / 'comparator.json').read_text())
 interfaces = []
 for module in ('Challenge', 'Solution'):
     source = (palomar / (module + '.lean')).read_text()
+    if module == 'Solution' and re.search(r'\b(sorry|admit|axiom)\b', source):
+        raise ValueError('The solution contains an unfinished proof or an axiom')
     signatures = re.findall(r'(?ms)^theorem (\w+)(.*?) := by', source)
     interfaces.append(signatures)
 assert interfaces[0] == interfaces[1], 'Challenge and Solution signatures differ'
 assert ['InversionMomentsChallenge.' + name for name, _ in interfaces[0]] == config['theorem_names']
 
-manifest = {'format':1, 'verification':'Logarithmic stability is proved. Interval averaging and identification have proof placeholders.',
+manifest = {'format':1, 'verification':'Uniform interval average, design invertibility, exact identification and conditional logarithmic stability.',
             'files':[{'path':p.relative_to(ROOT).as_posix(), 'bytes':p.stat().st_size,
                       'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
                      for p in files]}

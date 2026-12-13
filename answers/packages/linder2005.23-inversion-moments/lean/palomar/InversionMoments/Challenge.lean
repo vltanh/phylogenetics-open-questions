@@ -12,6 +12,12 @@ theorem interval_character_average (n k length p : ℕ) (sign : Bool)
     ((1 - kernel length (angle n k) / n : ℝ) : ℂ) * factor (angle n k) p sign := by
   sorry
 
+/-- Distinct cosine values suffice for invertibility of the exposure design. -/
+theorem design_isUnit {L : ℕ} (theta : Fin L → ℝ)
+    (hDistinct : Function.Injective (fun i => Real.cos (theta i))) :
+    IsUnit (design theta) := by
+  sorry
+
 theorem exposure_identifiable (L : ℕ) (theta : Fin L → ℝ)
     (hDistinct : Function.Injective (fun i => Real.cos (theta i)))
     (eta zeta : Fin L → ℝ)

@@ -6,4 +6,4 @@ Use `estimate(first, second, max_length)` from `src/exposure.py`. The implementa
 
 A zero sign sum is resolved by matching the signs of the marker with the least absolute label. Rotations and independent changes of reading direction therefore preserve the estimated exposures.
 
-The Lean proof of logarithmic stability assumes a bound on the aligned moments. The interval-average and identification targets have proof placeholders.
+Lean proves the uniform interval average, invertibility at distinct cosines, and identification from exact moments. The logarithmic stability bound takes a left inverse with bounded row sums and a bound on the aligned moment errors. The Poisson model, concentration and topology guarantees are manuscript arguments.

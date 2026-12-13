@@ -98,7 +98,20 @@ def simulated_quartet():
     print(f"Gauge-invariant synthetic quartet passed; largest exposure error {largest_error:.6f}")
 
 
+def boundary_design():
+    """Test discrete frequencies at the shortest permitted circumference."""
+    for length in range(1, 11):
+        for n in (2 * length, 2 * length + 1):
+            ks = frequencies(n, length)
+            assert ks == sorted(set(ks)) and ks[0] == 0 and ks[-1] <= n // 2
+            matrix = design(n, length)
+            for col in range(length):
+                fit = solve(matrix, [row[col] for row in matrix])
+                assert max(abs(value - (i == col)) for i, value in enumerate(fit)) < 1e-10
+
+
 if __name__ == "__main__":
+    boundary_design()
     expected_checks()
     orientation_ties()
     simulated_quartet()
