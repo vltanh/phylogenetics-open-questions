@@ -1,6 +1,6 @@
 # Paper and Lean correspondence
 
-Every numbered mathematical result uses the same definitions and proof argument as the Lean draft. All code is uncompiled. The independent interfaces expose every public supporting theorem as a separate target; they do not import the implementation library.
+The library and the independent Solution use the row block and finite law definitions in the paper.
 
 | Paper result | Canonical Lean declaration |
 | --- | --- |
@@ -18,7 +18,7 @@ Every numbered mathematical result uses the same definitions and proof argument 
 
 ## Full target inventory
 
-The package has 85 independent target statements. Exact source headers are recorded in `lean/scripts/targets.json`; comparator names and metadata are generated from the same inventory.
+See [the target inventory](lean/scripts/targets.json) for the canonical source headers and the correspondence with the Challenge.
 
 ## Boundary
 
