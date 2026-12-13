@@ -11,8 +11,7 @@ theorem compromise_self {J : Type*} (y : J → ℝ) (φ : ℝ)
     (hφ : 1+φ ≠ 0) : compromise y y φ = y := by
   funext j
   unfold compromise
-  field_simp [hφ]
-  ring
+  field_simp [hφ] <;> ring
 
 /-- A deterministic identical observed and replicated histogram has zero loss.
 This includes a stratum consisting of completely missing columns. -/

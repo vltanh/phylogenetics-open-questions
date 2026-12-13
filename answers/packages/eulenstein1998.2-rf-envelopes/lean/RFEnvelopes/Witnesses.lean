@@ -5,7 +5,7 @@ theorem comb_labels (n : ℕ) : (comb n).labels = Finset.range (n+1) := by
   induction n with
   | zero => simp [comb, labels]
   | succ n ih =>
-      simp [comb, labels, ih, Finset.range_add_one, Finset.union_comm]
+      simp [comb, labels, ih, Finset.range_add_one, Finset.union_comm, Finset.insert_comm]
 
 theorem comb_size (n : ℕ) : (comb n).size = n+1 := by
   induction n with
@@ -141,7 +141,7 @@ theorem common_pendant_step (g s : Tree ℕ) (h : SameTaxa g s) (x : ℕ)
   have hgx : x ∉ g.labels := by simpa only [h.2.2] using hx
   have allgood : (fork (leaf x) s).Good := by
     exact ⟨trivial, h.2.1, by simpa [labels] using hx⟩
-  have dr : (fork (leaf x) s).rootDepth (Finset.singleton x ∪ g.labels) = 0 := by
+  have dr : (fork (leaf x) s).rootDepth ({x} ∪ g.labels) = 0 := by
     rw [h.2.2]
     exact rootDepth_self _ allgood
   have dg : (fork (leaf x) s).rootDepth g.labels = 1 := by
@@ -151,8 +151,10 @@ theorem common_pendant_step (g s : Tree ℕ) (h : SameTaxa g s) (x : ℕ)
       have hax : a = x := by simpa using he ha
       subst a
       exact hgx ha
-    simp [rootDepth, labels, notone, h.2.2, rootDepth_self s h.2.1]
+    rw [rootDepth]
+    simp only [labels, notone, ↓reduceIte]
+    simp [h.2.2, rootDepth_self s h.2.1]
   simp only [intermediates, labels, sh, dr, dg]
-  simp [rootDepth, edgeInterior]
+  simp [rootDepth, labels, edgeInterior]
 
 end RFEnvelopes.Tree

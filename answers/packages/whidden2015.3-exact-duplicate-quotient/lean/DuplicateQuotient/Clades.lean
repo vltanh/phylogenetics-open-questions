@@ -4,6 +4,8 @@ public import DuplicateQuotient.Defs
 open scoped BigOperators
 namespace DuplicateQuotient
 
+open scoped Classical
+
 theorem profile_choice_card {K : Type*} [Fintype K] (n a : K → ℕ) :
     Fintype.card (ProfileChoices n a) = ∏ c, (n c).choose (a c) := by
   classical

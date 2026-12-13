@@ -1,7 +1,7 @@
 module
 public import MissingGG.Main
 
--- Intended future kernel-axiom audit. Not executed in this research session.
+
 #print axioms MissingGG.score_minimizes
 #print axioms MissingGG.score_unique_minimizer
 #print axioms MissingGG.fractional_exact_iff
