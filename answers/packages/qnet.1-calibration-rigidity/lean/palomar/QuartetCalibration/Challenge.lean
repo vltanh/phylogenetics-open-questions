@@ -1,6 +1,8 @@
 import Mathlib
 
 -- BEGIN SHARED DEFINITIONS
+open scoped NNReal
+
 namespace QuartetCalibration
 
 abbrev Split (n : ℕ) := {p : Fin n × Fin n //
@@ -86,6 +88,8 @@ def loss {n : ℕ} (β : Quartet n → ℝ) (y : Quartet n → ℝ≥0)
 
 end QuartetCalibration
 -- END SHARED DEFINITIONS
+
+open scoped NNReal
 
 namespace QuartetCalibrationChallenge
 open QuartetCalibration
