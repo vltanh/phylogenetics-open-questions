@@ -8,8 +8,10 @@ The proof identifies the dependence on the repository’s exact degree-four pars
 
 Run `python checks/verify.py` to reproduce the reported finite checks. It compares literal sparse trees with the Independent Set objective, compares exact rational pruning with enumeration, and checks the likelihood bounds on representative parameter vectors.
 
-The [Lean library](lean/LikelihoodRefinement/Verified.lean) verifies the transition row sum and nonnegativity, the pruning identity for an unobserved branch, and strict likelihood ordering given the uniform short-edge bounds. It also verifies the independent-set extraction and realization given the spine score identity. The manuscript proves those bounds, the graph-to-spine score identity, and the complexity transfers.
+The [Lean library](lean/LikelihoodRefinement/Verified.lean) proves the transition and pruning identities, uniform short-edge likelihood bounds and strict ordering for trees with the same edge count. A constant site bounds the likelihood in terms of any chosen edge. For the sparse spine construction, the binary pruning recursion gives the score identity, independent-set extraction and realization directly.
 
-Run `lake build` and `lake env lean scripts/Audit.lean` from `lean/`. The [standalone archive](palomar-source.zip) contains the pinned Lean project and the [Comparator configuration](lean/palomar/LikelihoodRefinement/comparator.json).
+The separate [draft module](lean/LikelihoodRefinement/Statements.lean) states the uniform padding bounds and order comparison for encoded pattern counts. Their proofs and the complexity reductions are in the manuscript. The verified library and Solution have no dependency on that module.
+
+Run `lake build LikelihoodRefinement Palomar` and `lake env lean scripts/Audit.lean` from `lean/`. The [standalone archive](palomar-source.zip) contains the pinned project and [Comparator configuration](lean/palomar/LikelihoodRefinement/comparator.json).
 
 See [credits](docs/CREDITS.md) for attribution.

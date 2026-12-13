@@ -204,5 +204,49 @@ theorem short_order_of_bounds {r B s t : ℕ} (hr : 2 ≤ r) (hB : 0 < B) (hst :
     y < x := by
   sorry
 
+theorem uniform_short_bounds {X : Type} {r l : ℕ} (hr : 2 ≤ r) (hl : 0 < l)
+    (T : Tree X) (hT : complete T) (data : Alignment X r l) (obs : allObservedSomewhere data)
+    (q : ℕ → ℝ)
+    (box : ∀ e < edges T, shortProbability r (edges T * l) ≤ q e ∧
+      q e ≤ 2 * shortProbability r (edges T * l)) :
+    let B := edges T * l
+    let s := parsimony (Nat.lt_trans Nat.zero_lt_one hr : 0 < r) T data
+    (1 / 2) * (shortProbability r B) ^ s ≤ normalizedAlignment q T data ∧
+      normalizedAlignment q T data ≤ (2 * (r : ℝ)) ^ B * (shortProbability r B) ^ s := by
+  sorry
+
+theorem short_preserves_strict_order {X : Type} {r l : ℕ} (hr : 2 ≤ r) (hl : 0 < l)
+    (T U : Tree X) (hT : complete T) (hU : complete U) (hE : edges T = edges U)
+    (data : Alignment X r l) (obs : allObservedSomewhere data) (q p : ℕ → ℝ)
+    (qBox : ∀ e < edges T, shortProbability r (edges T * l) ≤ q e ∧
+      q e ≤ 2 * shortProbability r (edges T * l))
+    (pBox : ∀ e < edges U, shortProbability r (edges U * l) ≤ p e ∧
+      p e ≤ 2 * shortProbability r (edges U * l))
+    (comparison : parsimony (Nat.lt_trans Nat.zero_lt_one hr : 0 < r) T data < parsimony (Nat.lt_trans Nat.zero_lt_one hr : 0 < r) U data) :
+    normalizedAlignment p U data < normalizedAlignment q T data := by
+  sorry
+
+theorem constant_site_controls_edge_path {X : Type} {r : ℕ} (hr : 2 ≤ r)
+    (T : Tree X) (hT : complete T) (q : ℕ → ℝ) (hq : admissible r (edges T) q)
+    (e : ℕ) (he : e < edges T) :
+    normalizedSite q T (fun _ => some (⟨0, Nat.lt_trans Nat.zero_lt_one hr⟩ : Fin r)) ≤ 1 - ((r : ℝ) - 1) * q e := by
+  sorry
+
+theorem sparse_score_identity {n : ℕ} (G : Finset (Fin n × Fin n))
+    (ordered : ∀ e ∈ G, e.1 < e.2) (choice : Fin n → Resolution) :
+    sparseScore G choice + (selected choice).card =
+      sparseBaseline G + (activeEdges G choice).card := by
+  sorry
+
+theorem sparse_independent_set_extraction {n : ℕ} (G : Finset (Fin n × Fin n))
+    (ordered : ∀ e ∈ G, e.1 < e.2) (choice : Fin n → Resolution) :
+    ∃ S : Finset (Fin n), independentIn G S ∧ sparseBaseline G ≤ sparseScore G choice + S.card := by
+  sorry
+
+theorem sparse_independent_set_realization {n : ℕ} (G : Finset (Fin n × Fin n))
+    (ordered : ∀ e ∈ G, e.1 < e.2) (S : Finset (Fin n)) (independent : independentIn G S) :
+    ∃ choice : Fin n → Resolution, sparseScore G choice + S.card = sparseBaseline G := by
+  sorry
+
 end
 end LikelihoodRefinement

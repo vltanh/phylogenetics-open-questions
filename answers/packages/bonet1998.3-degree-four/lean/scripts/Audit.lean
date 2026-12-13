@@ -15,7 +15,13 @@ run_cmd do
     `LikelihoodRefinement.unobserved_branch,
     `LikelihoodRefinement.independent_set_of_score_identity,
     `LikelihoodRefinement.realize_independent_set_of_score_identity,
-    `LikelihoodRefinement.short_order_of_bounds]
+    `LikelihoodRefinement.short_order_of_bounds,
+    `LikelihoodRefinement.uniform_short_bounds,
+    `LikelihoodRefinement.short_preserves_strict_order,
+    `LikelihoodRefinement.constant_site_controls_edge_path,
+    `LikelihoodRefinement.sparse_score_identity,
+    `LikelihoodRefinement.sparse_independent_set_extraction,
+    `LikelihoodRefinement.sparse_independent_set_realization]
   let mut seen : NameSet := {}
   for moduleName in env.header.moduleNames, moduleData in env.header.moduleData do
     if (`LikelihoodRefinement).isPrefixOf moduleName then
