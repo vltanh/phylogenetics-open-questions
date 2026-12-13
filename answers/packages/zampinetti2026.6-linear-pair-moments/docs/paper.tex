@@ -155,8 +155,8 @@ generator without the unknown pair times. Define
 For any terminal time $t\ge\tau$, the conditional distribution of
 the second copy number given first copy number $w$ and starting
 state $z$ is a mixture of these $P_\tau$ conditional laws over
-states $a$ at time $t-\tau$. The mixing weights depend on $w$;
-the common lower bound $b_y$ holds for all terms. Given the
+states $a$ at time $t-\tau$. The mixing weights depend on $w$.
+The common lower bound $b_y$ holds for all terms. Given the
 ancestor and the two first-window copies, the two cells'
 second-window laws are independent. Therefore every row of
 $M$ dominates $b\otimes b$. This yields the Dobrushin
@@ -257,14 +257,25 @@ root-to-tip time map on the clipped mean interval is Lipschitz with
 constant $e^{\kappa U}/\kappa$. The ratio map is Lipschitz on
 the compact subset with $u_A,u_B\ge e^{-\kappa U}>0$ and bounded
 $v$, and the uniform inverse modulus controls the final bisection.
-In particular, uniformly bounded read score ranges imply
-shrinking fixed-pair intervals at rate $O(N^{-1/2})$ plus bisection
-tolerance under equal weights or the proxy weights above.
+For fixed model parameters and confidence, let $N$ be the total
+number of blocks and $B$ the number of independent chromosomes
+contributing blocks. With uniformly bounded read score ranges,
+the equal and proxy weights both satisfy $\max_i w_i=O(1/N)$.
+Indeed the variance proxies are bounded above and bounded away from
+zero by their hidden range term. Thus $\sum_i w_i^2=O(1/N)$.
+For arbitrary starts, the pooled bias term is at most
+$RB\max_i w_i/(1-\rho^2)$ by a geometric sum on each chromosome.
+Hence the fixed-pair interval widths are
+$O(N^{-1/2}+B/N)$ plus bisection tolerance. The rate is
+$O(N^{-1/2})$ plus tolerance for $B=O(\sqrt N)$ or for stationary
+starts with any $B$. If each chromosome contributes only one
+block from an arbitrary start, every block index is zero and the
+bias term in (1) equals $R$ regardless of $N$.
 The eigenfunction and cutpoint choice affect the constants.
 
 The preprocessing computes and stores one score and two extrema per
 cell and block. Excluding the calibration lookup or search, matrix
-operations cost $O(mq^3)$ per cell in general; repeated calibrations
+operations cost $O(mq^3)$ per cell in general. Repeated calibrations
 permit caching and array lookup. Diagonalize the $q^2\times q^2$
 generator once for all queried pairs. Precompute the coefficients
 of $(P_t f^2)(z_0)$ in the resulting exponential sum.
@@ -281,21 +292,20 @@ surrogate-based orienting strategies.
 
 \paragraph{Checks and scope.}
 Tests use known-calibration synthetic models with interacting
-bin moves and uneven times, 144 population cases, and stationary
+bin moves and uneven times, population cases, and stationary
 and nonstationary HMM simulations with heterogeneous emissions.
 The optional pinned SRNJ replay takes the three distances on demand
 and verifies orientation and caching of a reversed pair. General
 finite-data likelihood fitting, uncalibrated input, and robustness
 to misspecified segment dynamics remain separate. The displayed
 confidence formula concerns exact real arithmetic and valid input
-calibration; the supplied NumPy/SciPy implementation uses floating
+calibration. The supplied NumPy/SciPy implementation uses floating
 point and does not certify its own numerical roundoff.
 
 \section*{Credits}
 Vittorio Zampinetti, Harald Melin, Alva Hallin and Jens Lagergren posed
 the question. Sandra Hui and Rasmus Nielsen developed SCONCE2.
-The-Anh Vu-Le directed this research. OpenAI Codex (GPT-6.2) assisted
-with the analysis, algorithm, implementation, checks and Lean draft.
+The-Anh Vu-Le directed this research.
 
 \begin{thebibliography}{8}
 \bibitem{srnj} V. Zampinetti, H. Melin, A. Hallin and J. Lagergren.

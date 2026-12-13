@@ -6,7 +6,7 @@ import random
 import numpy as np
 from scipy.stats import nbinom
 
-from pair_moments import Model, Scores, categorical_emissions, preprocess, query, srnj_callback
+from pair_moments import Model, Scores, categorical_emissions, moment_interval, preprocess, query, srnj_callback
 
 
 CALIB_DIRTY = {"shape": [30, 30, 30], "probability": [30/32, 30/45, 30/58]}
@@ -122,6 +122,14 @@ def simulations():
     np.testing.assert_array_equal(chromosomes.observed, np.concatenate([s.observed for s in alone]))
     np.testing.assert_array_equal(chromosomes.ages, [0, 0, 1, 2])
     print("Verified chromosome restarts, singleton omission and no cross-boundary scores.")
+    for n in (2, 8, 256):
+        ages = np.zeros(n, dtype=int)
+        args = (np.zeros(n), np.ones(n), 2., ages, 0.5, 0.05)
+        stationary = moment_interval(*args, True)[1]
+        restarted = moment_interval(*args, False)[1]
+        np.testing.assert_allclose(restarted - stationary, 2.)
+        pooled = moment_interval(*args[:3], np.arange(n), *args[4:], False)[1]
+        np.testing.assert_allclose(pooled - stationary, 2 * (1 - 0.25**n) / (0.75 * n))
     return model, pair
 
 

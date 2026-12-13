@@ -21,7 +21,9 @@ theorem conditional_score_unbiased (K : ℕ)
     (E₀ E₁ D₀ D₁ F : Matrix (Fin (K + 1)) (Fin (K + 1)) ℝ)
     (left : E₀ * D₀ = 1) (right : E₁ * D₁ = 1) :
     E₀ * observedScore D₀ F D₁ * E₁.transpose = F := by
-  sorry
+  unfold observedScore
+  rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, left, Matrix.one_mul, Matrix.mul_assoc,
+    ← Matrix.transpose_mul, right, Matrix.transpose_one, Matrix.mul_one]
 
 theorem shared_moment_formula (K : ℕ) {Q : BinState K → BinState K → ℝ}
     (P : ℝ → BinState K → BinState K → ℝ) (law : GeneratorLaw Q P)
@@ -56,7 +58,21 @@ theorem shared_minorization (K : ℕ) {Q : BinState K → BinState K → ℝ}
 theorem preferred_proxy_weights {n : ℕ} (V w : Fin n → ℝ)
     (hV : ∀ i, 0 < V i) (hw : ∑ i, w i = 1) :
     (∑ i : Fin n, (V i)⁻¹)⁻¹ ≤ ∑ i, V i * (w i)^2 := by
-  sorry
+  let c := (∑ i : Fin n, (V i)⁻¹)⁻¹
+  have bound (i : Fin n) : 2 * c * w i - c^2 * (V i)⁻¹ ≤ V i * (w i)^2 := by
+    have hp := hV i
+    field_simp
+    nlinarith [sq_nonneg (V i * w i - c)]
+  have h := Finset.sum_le_sum (s := Finset.univ) (fun i _ => bound i)
+  rw [Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.mul_sum, hw,
+    mul_one] at h
+  have hc : c ^ 2 * (∑ i : Fin n, (V i)⁻¹) = c := by
+    unfold c
+    by_cases hn : (∑ i : Fin n, (V i)⁻¹) = 0
+    · simp [hn]
+    · rw [sq, inv_mul_cancel_right₀ hn]
+  rw [hc] at h
+  exact (show c = 2 * c - c by ring).le.trans h
 
 theorem genome_block_tail {n : ℕ} {S A : Type} [Fintype S] [Fintype A]
     (M : S → S → ℝ) (init π : S → ℝ)
