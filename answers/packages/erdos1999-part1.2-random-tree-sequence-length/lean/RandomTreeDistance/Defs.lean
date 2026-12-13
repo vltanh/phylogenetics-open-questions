@@ -69,7 +69,7 @@ def Experiment.correlationBound (exp : Experiment) (f : ℕ → ℝ) : Prop :=
 /-- Uniform version of the sufficient bound in Erdős et al., Part II, Eq. (37).
     The named algorithms provide this hypothesis on the high-accuracy event. -/
 def Experiment.sufficientBound (exp : Experiment) (f g : ℕ → ℝ) : Prop :=
-  ∃ C : ℝ, 0 < C ∧ ∀ n t sites, 4 ≤ n → 0 < f n → f n ≤ g n → g n < 1 / 2 →
+  ∃ C : ℝ, 0 < C ∧ ∀ n t (sites : ℕ), 4 ≤ n → 0 < f n → f n ≤ g n → g n < 1 / 2 →
     C * Real.log n / ((f n) ^ 2 * (1 - 2 * g n) ^ (2 * exp.diameter n t)) ≤ (sites : ℝ) →
     1 - C / (n : ℝ) ^ 2 ≤ exp.success n t sites
 

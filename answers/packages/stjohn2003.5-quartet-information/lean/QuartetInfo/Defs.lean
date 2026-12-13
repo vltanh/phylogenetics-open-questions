@@ -76,7 +76,7 @@ def reconstruct {n : ℕ} (sums : Coordinate n → ℝ) (p : Pair n) : ℝ :=
     else value + (if h' : 1 < p.val.2.val ∧ p.val.2.val < n ∧
         p.val.2.val ≠ 2 then
       sums ⟨⟨(⟨1, by omega⟩, p.val.2), h'.1⟩, by
-        exact ⟨by decide, fun h'' => h'.2.2 h''.2⟩⟩
+        exact ⟨by change (1 : ℕ) ≠ 0; decide, fun h'' => h'.2.2 h''.2⟩⟩
     else 0)
   else 0
 

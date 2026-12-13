@@ -5,14 +5,14 @@ namespace OwnedDCM
 open scoped BigOperators
 
 theorem committed_values_are_reference {J V : Type} [DecidableEq J]
-    (D : Graph J V) (epoch : ℕ) (s : State D) (ref : J → V)
+    (D : OwnedDCM.Graph J V) (epoch : ℕ) (s : State D) (ref : J → V)
     (h : Reference D ref)
     (trace : Relation.ReflTransGen (Step D epoch) (initial D) s) :
     Consistent s ref := by
   sorry
 
 theorem fair_epoch_completion {J V : Type} [DecidableEq J]
-    (D : Graph J V) (epoch : ℕ) (f : ℕ → State D) (ref : J → V)
+    (D : OwnedDCM.Graph J V) (epoch : ℕ) (f : ℕ → State D) (ref : J → V)
     (acyclic : D.Acyclic) (h : Reference D ref)
     (start : f 0 = initial D) (step : ∀ t, Step D epoch (f t) (f (t+1)))
     (progress : Fair f) (j : J) :
@@ -20,7 +20,7 @@ theorem fair_epoch_completion {J V : Type} [DecidableEq J]
   sorry
 
 theorem duplicate_slot_idempotent {J V : Type} [DecidableEq J]
-    (D : Graph J V) (s : State D) (k : Slot D) (a b : V) :
+    (D : OwnedDCM.Graph J V) (s : State D) (k : Slot D) (a b : V) :
     writeSlot (writeSlot s k a) k b = writeSlot s k a := by
   sorry
 

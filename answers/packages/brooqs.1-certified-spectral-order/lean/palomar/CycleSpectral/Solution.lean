@@ -7,6 +7,7 @@ set_option autoImplicit false
 @[expose] public section
 
 namespace CycleSpectralChallenge
+open MeasureTheory ProbabilityTheory
 
 open CycleSpectral
 

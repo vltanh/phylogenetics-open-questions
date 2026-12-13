@@ -1,9 +1,9 @@
-import QuartetSearch.Challenge
+import QuartetSearch.Defs
 
 
 open scoped BigOperators
 
-namespace QuartetSearchSolution
+namespace QuartetSearchChallenge
 
 open QuartetSearch
 
@@ -60,4 +60,4 @@ theorem uniform_singleton_risk (M k : ℕ) (hM : 0 < M) (hk : k ≤ M) :
     auditRisk M 1 k 1 = ((M-k : ℕ) : ℝ) / M := by
   sorry
 
-end QuartetSearchSolution
+end QuartetSearchChallenge

@@ -25,9 +25,9 @@ def LegalOn {α : Type} {n : ℕ} (S : Words α n) (B : Bag n)
 def Legal {α : Type} {n : ℕ} (S : Words α n) (A : Alignment α n) : Prop :=
   ∀ i, residues A i = S i
 
-def project {α : Type} {n : ℕ} (B : Bag n) (A : Alignment α n) :
+noncomputable def project {α : Type} {n : ℕ} (B : Bag n) (A : Alignment α n) :
     Alignment α n :=
-  (A.filter fun col => B.any fun i => (col i).isSome).map
+  (A.filter fun col => B.toList.any fun i => (col i).isSome).map
     fun col i => if i ∈ B then col i else none
 
 def pairCost {α : Type} {n : ℕ} (d : Cost α) (A : Alignment α n)

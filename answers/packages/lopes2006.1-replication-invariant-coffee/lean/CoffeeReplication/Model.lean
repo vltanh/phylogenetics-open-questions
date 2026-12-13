@@ -79,7 +79,7 @@ def clone {n k : ℕ} (classOf : Fin n → Fin k) (P : Path k) : Path n :=
   P.map fun m => Finset.univ.filter (fun row => classOf row ∈ m)
 
 def restrict {n k : ℕ} (r : Fin k → Fin n) (P : Path n) : Path k :=
-  (P.map fun m => Finset.univ.filter (fun a => r a ∈ m)).filter (fun m => !m.isEmpty)
+  (P.map fun m => Finset.univ.filter (fun a => r a ∈ m)).filter (fun m => decide m.Nonempty)
 
 def multiplicity {n k : ℕ} (classOf : Fin n → Fin k) (a : Fin k) : ℕ :=
   (Finset.univ.filter fun row => classOf row = a).card

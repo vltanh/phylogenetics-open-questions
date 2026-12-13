@@ -69,7 +69,7 @@ def removeEquation {e : ℕ} (c : Exponent e) (a C D : Coefficients e) : ℝ :=
 abbrev betaFunction := ProbabilityTheory.beta
 abbrev betaDensity := ProbabilityTheory.betaPDFReal
 
-def rising (a : ℝ) (n : ℕ) : ℝ := ∏ i : Fin n, a + (i.val : ℝ)
+def rising (a : ℝ) (n : ℕ) : ℝ := ∏ i : Fin n, (a + (i.val : ℝ))
 
 def betaRatio (a b : ℝ) (i j : ℕ) : ℝ :=
   rising a i * rising b j / rising (a+b) (i+j)

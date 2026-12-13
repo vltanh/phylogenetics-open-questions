@@ -1,9 +1,9 @@
-import OrientedBlocks.Challenge
+import OrientedBlocks.Defs
 
 
 open scoped BigOperators
 
-namespace OrientedBlocksSolution
+namespace OrientedBlocksChallenge
 
 open OrientedBlocks
 
@@ -68,4 +68,4 @@ theorem phased_forward {σ : Type} [Fintype σ] (q : ℝ) (hq : 0 < q ∧ q < 1)
       ∀ w, likelihood (geometricCount q) b em w = (1 - q) * A w := by
   sorry
 
-end OrientedBlocksSolution
+end OrientedBlocksChallenge

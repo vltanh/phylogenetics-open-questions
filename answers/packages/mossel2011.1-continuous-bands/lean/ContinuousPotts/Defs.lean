@@ -35,12 +35,12 @@ def root (b h : ℕ) : Address b h :=
   ⟨⟨0, Nat.zero_lt_succ h⟩, fun a => Fin.elim0 a⟩
 
 def parentPrefix {b h : ℕ} (v : Address b h) : Address b h :=
-  ⟨⟨v.1.val - 1, by omega⟩, fun a => v.2 ⟨a.val, by omega⟩⟩
+  ⟨⟨v.1.val - 1, by omega⟩, fun a => v.2 ⟨a.val, lt_of_lt_of_le a.isLt (Nat.sub_le _ _)⟩⟩
 
 def leafAddress {b h : ℕ} (a : Leaf b h) : Address b h :=
   ⟨⟨h, Nat.lt_succ_self h⟩, a⟩
 
-def prefix {b h : ℕ} (j : Fin h) (a : Leaf b h) : Address b h :=
+def «prefix» {b h : ℕ} (j : Fin h) (a : Leaf b h) : Address b h :=
   ⟨⟨j.val+1, by omega⟩, fun i => a ⟨i.val, by omega⟩⟩
 
 def conditionalLeafLaw {b h q : ℕ} (fidelity : Address b h → ℝ)
@@ -84,7 +84,7 @@ def patternLaw {b h q B : ℕ} (p : Profile h B) (s : Fin B → ℝ)
 def unitLeafMetric {b h : ℕ} (labels : Equiv.Perm (Leaf b h))
     (i j : Leaf b h) : ℕ := by
   classical
-  exact ∑ d : Fin h, if prefix d (labels i) = prefix d (labels j) then 0 else 2
+  exact ∑ d : Fin h, if «prefix» d (labels i) = «prefix» d (labels j) then 0 else 2
 
 def profileCost {h B : ℕ} (b : ℕ) (p : Profile h B)
     (s u : Fin B → ℝ) : ℝ :=

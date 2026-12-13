@@ -1,9 +1,9 @@
-import SeparatorDefects.Challenge
+import SeparatorDefects.Defs
 
-namespace SeparatorDefectsSolution
+namespace SeparatorDefectsChallenge
 
 open SeparatorDefects
-open scoped BigOperators
+open scoped BigOperators Classical
 
 variable {V W T C : Type} [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W]
 
@@ -27,9 +27,9 @@ theorem separator_and_ilp_bounds (G H : SimpleGraph V) (included : G ≤ H)
     (separators G).card ≤ 2 ^ x * hostEdges M + rho ∧
     (noncliqueSeparators G).card ≤ 2 ^ x * dirtyBags G M + rho ∧
     (Proper H color → (illegal G color).card ≤ rho) ∧
-    (variables G color).card ≤ 2 ^ x * dirtyBags G M + rho ∧
+    («variables» G color).card ≤ 2 ^ x * dirtyBags G M + rho ∧
     (Proper H color →
-      (illegal G color).card + (variables G color).card.choose 2 ≤
+      (illegal G color).card + («variables» G color).card.choose 2 ≤
         rho + (2 ^ x * dirtyBags G M + rho).choose 2) := by
   sorry
 
@@ -90,11 +90,11 @@ theorem rectangle_obstruction (G : SimpleGraph V) (color : V → C)
 
 theorem cyclic_theta (r : ℕ) (hr : 2 ≤ r) :
     (illegal (theta r) thetaColor).card = 2 ^ r - 2 ∧
-    (variables (theta r) thetaColor).card = 2 * r + 1 ∧
+    («variables» (theta r) thetaColor).card = 2 * r + 1 ∧
     (∀ S ∈ illegal (theta r) thetaColor,
       Crosses (theta r) S {ThetaVertex.start, ThetaVertex.finish}) ∧
     (∀ S ∈ illegal (theta r) thetaColor, ∀ R ∈ illegal (theta r) thetaColor, S ≠ R →
-      ∃ K ∈ variables (theta r) thetaColor,
+      ∃ K ∈ «variables» (theta r) thetaColor,
         (Crosses (theta r) S K ∧ ¬ Crosses (theta r) R K) ∨
         (Crosses (theta r) R K ∧ ¬ Crosses (theta r) S K)) ∧
     (∃ H : SimpleGraph (ThetaVertex r), theta r ≤ H ∧ Proper H thetaColor ∧
@@ -103,4 +103,4 @@ theorem cyclic_theta (r : ℕ) (hr : 2 ≤ r) :
       Nonempty (TreeModel H (Fin p)) → r + 1 ≤ (fill (theta r) H).card := by
   sorry
 
-end SeparatorDefectsSolution
+end SeparatorDefectsChallenge

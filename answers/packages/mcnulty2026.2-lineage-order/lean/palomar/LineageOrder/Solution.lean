@@ -49,8 +49,8 @@ theorem tail_nonnegative_of_exposure {Left Right : Type*}
 theorem tail_gain_is_insertion_convolution
     (fi fj hi hj : ℕ → ℝ) (r cap : ℕ) (hr : 1 ≤ r) (hc : r ≤ cap)
     (last : convolution hi fj cap = convolution fi hj cap) :
-    (∑ s ∈ Icc r cap, convolution (insertMass fi hi) fj s -
-      convolution fi (insertMass fj hj) s) =
+    (∑ s ∈ Icc r cap, (convolution (insertMass fi hi) fj s -
+      convolution fi (insertMass fj hj) s)) =
         convolution hi fj (r - 1) - convolution fi hj (r - 1) := by
   sorry
 

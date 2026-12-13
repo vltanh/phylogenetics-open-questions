@@ -111,7 +111,7 @@ noncomputable def meanRisk (g : Model) (L m : ℕ) (eta : ℝ) : ℝ :=
 
 noncomputable def oracleVote (g : Model) : ℝ :=
   let q := Real.exp (-branch g)/3
-  let r := 1-2*q
+  let r := 1-2*q;
   -Real.log (q + 2*Real.sqrt (r*q))
 
 noncomputable def oracleMoment (g : Model) (s : ℝ) : ℝ :=
@@ -149,15 +149,15 @@ noncomputable def calibratedRisk (g : Model) (L m : ℕ) (eta : ℝ) : ℝ :=
 
 noncomputable def compressedExponent (g : Model) (eta : ℝ) (m : ℕ) : ℝ :=
   -Real.log (∑ z ∈ observedFeatures g eta m,
-    jointFeature g eta m z .ac +
-      2*Real.sqrt (jointFeature g eta m z .ab * jointFeature g eta m z .ac))
+    (jointFeature g eta m z .ac +
+      2*Real.sqrt (jointFeature g eta m z .ab * jointFeature g eta m z .ac)))
 
 noncomputable def fullExponent (g : Model) (m : ℕ) : ℝ :=
   -Real.log (∑ x : Locus m, Real.sqrt (locusMass g .ab x * locusMass g .ac x))
 
 theorem fixed_vote_exponent (g : Model) {m : ℕ} (hm : 0 < m) (abstain : Bool) :
     let r := voteProb g m abstain .ab
-    let q := voteProb g m abstain .ac
+    let q := voteProb g m abstain .ac;
     0 < q ∧ q < r ∧ exponent (fun L => voteRisk g L m abstain)
       (-Real.log (1-r-q+2*Real.sqrt (r*q))) := by
   sorry
@@ -193,14 +193,14 @@ theorem calibrated_exponent (g : Model) {m : ℕ} (hm : 0 < m) {eta : ℝ} (he0 
     exponent (fun L => calibratedRisk g L m eta) (compressedExponent g eta m) ∧
     (-Real.log (sInf ((meanMoment g eta m) '' Set.Ici 0))) ≤ compressedExponent g eta m ∧
     (∀ abstain : Bool, let r := voteProb g m abstain .ab
-      let q := voteProb g m abstain .ac
+      let q := voteProb g m abstain .ac;
       -Real.log (1-r-q+2*Real.sqrt (r*q)) ≤ compressedExponent g eta m) := by
   sorry
 
 theorem one_site_comparison (g : Model) {eta : ℝ} (he0 : 0 < eta) :
     let c := fullExponent g 1
     let r := voteProb g 1 false .ab
-    let q := voteProb g 1 false .ac
+    let q := voteProb g 1 false .ac;
     -Real.log (1-r-q+2*Real.sqrt (r*q)) < c ∧
       exponent (fun L => voteRisk g L 1 true) c ∧
       exponent (fun L => meanRisk g L 1 eta) c ∧

@@ -96,8 +96,8 @@ noncomputable def ancestralState [Fintype X] [DecidableEq X]
     match N.parents v with
     | [p] => put pending p (propagate v p arriving)
     | [p, q] =>
-      let groups := arriving.zipIdx.partition fun (_, i) =>
-        decide (draw u 2 v v (if switched then 0 else i) < 1 / 2)
+      let groups := (arriving.zipIdx 0).partition fun item : Lineage X × Nat =>
+        decide (draw u 2 v v (if switched then 0 else item.2) < 1 / 2)
       let left := propagate v p (groups.1.map Prod.fst)
       let right := propagate v q (groups.2.map Prod.fst)
       put (put pending p left) q right

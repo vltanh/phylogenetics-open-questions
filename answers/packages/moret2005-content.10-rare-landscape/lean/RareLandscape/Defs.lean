@@ -189,4 +189,5 @@ def NNIChoices (src T1 T2 : Tree X V) (a b : V) : Prop :=
     src.shape.Adj b y₀ ∧ src.shape.Adj b y₁ ∧
     AfterSwap src T1 a b x₁ y₀ ∧ AfterSwap src T2 a b x₁ y₁
 
+end
 end RareLandscape

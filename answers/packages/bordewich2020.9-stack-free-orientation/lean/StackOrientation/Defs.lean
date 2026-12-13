@@ -1,6 +1,6 @@
 module
 public import Mathlib
-public noncomputable section
+@[expose] public noncomputable section
 
 namespace StackOrientation
 
@@ -42,7 +42,7 @@ def oriented (H : Graph) (r : ℕ) (A : Finset Arc) : Prop :=
   (∀ v ∈ H.vertices, allowed H r v (parents A v).card) ∧
   ∃ h : ℕ → ℕ, ∀ a ∈ A, h a.1 < h a.2
 
-def stacks (A : Finset Arc) : ℕ :=
+def «stacks» (A : Finset Arc) : ℕ :=
   (A.filter fun a => (parents A a.1).card = 2 ∧ (parents A a.2).card = 2).card
 
 def reticLeaves (H : Graph) (A : Finset Arc) : ℕ :=
@@ -124,6 +124,6 @@ def TableReach (H : Graph) (r : ℕ) (T : Decomp) : ℕ → ℕ → State → �
         c = charge H T i s + ∑ j ∈ children T i, d j
 
 def Admits (G : Graph) (r s : ℕ) : Prop :=
-  ∃ e ∈ G.edges, ∃ A, oriented (split G e r) r A ∧ stacks A ≤ s
+  ∃ e ∈ G.edges, ∃ A, oriented (split G e r) r A ∧ «stacks» A ≤ s
 
 end StackOrientation

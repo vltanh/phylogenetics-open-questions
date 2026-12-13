@@ -23,6 +23,7 @@ theorem cfn_explicit_region (C x α : ℝ) (h : admissible 2 C x α)
     wrongWins (data 2 C x α) := by
   sorry
 
+set_option maxRecDepth 16384 in
 theorem jc_corner_certificate (f : Params) (hf : physical f) :
     jcCornerProduct f < (5 : ℝ) ^ 160 / 2 ^ 1300 := by
   sorry

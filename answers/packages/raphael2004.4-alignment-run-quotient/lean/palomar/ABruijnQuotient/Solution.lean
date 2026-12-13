@@ -1,4 +1,4 @@
-import ABruijnQuotient.Challenge
+import ABruijnQuotient.Defs
 
 namespace ABruijnQuotientChallenge
 

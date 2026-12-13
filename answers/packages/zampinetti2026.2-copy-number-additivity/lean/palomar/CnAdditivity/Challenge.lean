@@ -42,8 +42,8 @@ def shift (K : ℕ) (i : Fin (K + 1)) (δ : ℤ) : Fin (K + 1) :=
 
 def stateGradient {K : ℕ} (s : BinState K) : ℤ := (s.2.val : ℤ) - s.1.val
 
-noncomputable def poissonMass (λ : ℝ) (n : ℕ) : ℝ :=
-  Real.exp (-λ) * λ ^ n / n.factorial
+noncomputable def poissonMass («λ» : ℝ) (n : ℕ) : ℝ :=
+  Real.exp (-«λ») * «λ» ^ n / n.factorial
 
 noncomputable def lengthCDF (μ : ℝ) (l : ℕ) : ℝ :=
   if l = 0 then 0 else ∑ n ∈ Finset.range (l + 1), poissonMass μ n
@@ -55,33 +55,33 @@ noncomputable def bothRate (μ : ℝ) (m i : ℕ) : ℝ :=
   (∑ j ∈ Finset.range i, (1 - lengthCDF μ (j + 1))) / m
 
 /-- Six clipped event shifts and complementary self weight, at rate two. -/
-noncomputable def eventStep (K m : ℕ) (λ μ : ℝ) (i : ℕ)
+noncomputable def eventStep (K m : ℕ) («λ» μ : ℝ) (i : ℕ)
     (s t : BinState K) : ℝ :=
-  let L := λ * leftRate μ m i / 4
-  let R := λ / (4 * m)
-  let B := λ * bothRate μ m i / 4
+  let L := «λ» * leftRate μ m i / 4
+  let R := «λ» / (4 * m)
+  let B := «λ» * bothRate μ m i / 4
   let flag := fun x : BinState K => if x = t then (1 : ℝ) else 0
   (1 - 2 * (L + R + B)) * flag s +
     ∑ δ ∈ ({(-1 : ℤ), 1} : Finset ℤ),
-      L * flag (shift K s.1 δ, s.2) + R * flag (s.1, shift K s.2 δ) +
-        B * flag (shift K s.1 δ, shift K s.2 δ)
+      (L * flag (shift K s.1 δ, s.2) + R * flag (s.1, shift K s.2 δ) +
+        B * flag (shift K s.1 δ, shift K s.2 δ))
 
-noncomputable def trans (K m : ℕ) (λ μ : ℝ) (i k : ℕ)
+noncomputable def trans (K m : ℕ) («λ» μ : ℝ) (i k : ℕ)
     (s t : BinState K) : ℝ :=
-  ∑' n : ℕ, poissonMass (2 * k) n * ((eventStep K m λ μ i :
+  ∑' n : ℕ, poissonMass (2 * k) n * ((eventStep K m «λ» μ i :
     Matrix (BinState K) (BinState K) ℝ) ^ n) s t
 
 def start (K i : ℕ) (hK : 2 ≤ K) : BinState K :=
   let two : Fin (K + 1) := ⟨2, by omega⟩
   if i = 0 then (⟨0, by omega⟩, two) else (two, two)
 
-noncomputable def populationLeg (K m : ℕ) (hK : 2 ≤ K) (λ μ : ℝ)
+noncomputable def populationLeg (K m : ℕ) (hK : 2 ≤ K) («λ» μ : ℝ)
     (firstBin : Bool) (depth leg : ℕ) : ℝ :=
   correction K firstBin ((∑ i ∈ Finset.range m,
     if firstBin = true ∨ i ≠ 0 then
-      1 - ∑ s : BinState K, trans K m λ μ i depth (start K i hK) s *
+      1 - ∑ s : BinState K, trans K m «λ» μ i depth (start K i hK) s *
         ∑ t : BinState K, if stateGradient s = stateGradient t
-          then trans K m λ μ i leg s t else 0
+          then trans K m «λ» μ i leg s t else 0
     else 0) / m)
 
 noncomputable def sconceOffRate {K : ℕ} (α β γ : ℝ) (s t : BinState K) : ℝ :=
@@ -174,8 +174,8 @@ theorem population_quartet_default (firstBin : Bool) :
   sorry
 
 theorem population_quartet_small_rate :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ λ : ℝ, 0 < λ → λ < δ →
-      let F := populationLeg 8 1000 (by decide) λ 200 false
+    ∃ δ : ℝ, 0 < δ ∧ ∀ «λ» : ℝ, 0 < «λ» → «λ» < δ →
+      let F := populationLeg 8 1000 (by decide) «λ» 200 false
       let within := F 0 1 + F 0 2 + F 2 1 + F 2 2
       let ac_bd := F 0 1 + F 0 3 + F 1 1 + F 1 3
       let ad_bc := F 0 1 + F 0 4 + F 1 1 + F 1 2

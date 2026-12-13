@@ -43,18 +43,18 @@ theorem bounded_branch_cover
 /-- Theorem 3: one new equality can only break consistency along a prior strict path. -/
 theorem unit_order_obstruction
     (M : Model V F S) (A : Finset F) (f : F) (s t : V)
-    (hA : Consistent M A) (hf : M.matches f = {(s, t)}) :
+    (hA : Consistent M A) (hf : M.«matches» f = {(s, t)}) :
     (¬ Consistent M (insert f A) ↔ StrictReach M A s t ∨ StrictReach M A t s) ∧
       ¬ (StrictReach M A s t ∧ StrictReach M A t s) := by
   sorry
 
 /-- Theorem 3: a cut crossing no protected arc has the same best cost as releasing
-whole unit fragments. Protected fragments can impose any number of matches. -/
+whole unit fragments. Protected fragments can impose any number of «matches». -/
 theorem unit_cut_equivalence
     (M : Model V F S) (A H : Finset F) (f : F) (s t : V) (budget : ℝ)
     (hA : Consistent M A) (hH : H ⊆ A) (hfresh : f ∉ A)
-    (hf : M.matches f = {(s, t)}) (hst : StrictReach M A s t)
-    (hunit : ∀ g ∈ A \ H, ∃ x y, M.matches g = {(x, y)}) :
+    (hf : M.«matches» f = {(s, t)}) (hst : StrictReach M A s t)
+    (hunit : ∀ g ∈ A \ H, ∃ x y, M.«matches» g = {(x, y)}) :
     (∃ D, D ⊆ A \ H ∧ Consistent M (insert f (A \ D)) ∧ weight M D ≤ budget) ↔
       ∃ X, safeSide M H s t X ∧ weight M (cutReleases M A H X) ≤ budget := by
   sorry

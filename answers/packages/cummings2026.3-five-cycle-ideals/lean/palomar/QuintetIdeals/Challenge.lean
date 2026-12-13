@@ -22,7 +22,7 @@ theorem next_arc_root_reduced_kernel :
 /-- Transport of the full affine ideal under the source-coordinate reflection. -/
 theorem kernel_under_reflection {R S : Type*} [CommRing R] [CommRing S]
     (map : R →+* S) (reflect : R ≃+* R) :
-    (map.comp reflect.toRingHom).ker = Ideal.comap reflect.toRingHom map.ker := by
+    RingHom.ker (map.comp reflect.toRingHom) = Ideal.comap reflect.toRingHom (RingHom.ker map) := by
   sorry
 
 end QuintetIdealsChallenge

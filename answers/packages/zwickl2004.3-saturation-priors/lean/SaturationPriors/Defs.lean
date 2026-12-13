@@ -35,9 +35,9 @@ def powerDistance (d : ℝ → ℝ) (s : ℝ) : Prop :=
   ∃ C > 0, asymptoticRatio atTop d (fun t => C * t ^ (-s)) ∧
     asymptoticRatio atTop (fun t => -deriv d t) (fun t => C * s * t ^ (-s - 1))
 
-def expDistance (d : ℝ → ℝ) (λ : ℝ) : Prop :=
-  ∃ C > 0, asymptoticRatio atTop d (fun t => C * Real.exp (-λ * t)) ∧
-    asymptoticRatio atTop (fun t => -deriv d t) (fun t => C * λ * Real.exp (-λ * t))
+def expDistance (d : ℝ → ℝ) («λ» : ℝ) : Prop :=
+  ∃ C > 0, asymptoticRatio atTop d (fun t => C * Real.exp (-«λ» * t)) ∧
+    asymptoticRatio atTop (fun t => -deriv d t) (fun t => C * «λ» * Real.exp (-«λ» * t))
 
 noncomputable def leadingExponent (q r : ℝ) : ℝ := if q = 0 then r else 2 * r
 
@@ -71,17 +71,17 @@ structure ReversibleQ (a : ℕ) where
   pi_positive : ∀ i, 0 < pi i
   Q : Matrix (Fin a) (Fin a) ℝ
   row_sum : ∀ i, ∑ j, Q i j = 0
-  offdiag : ∀ i ≠ j, 0 ≤ Q i j
+  offdiag : ∀ i j, i ≠ j → 0 ≤ Q i j
   balance : ∀ i j, pi i * Q i j = pi j * Q j i
   irreducible : ∀ i j, Relation.ReflTransGen (fun x y => x ≠ y ∧ 0 < Q x y) i j
   mean_rate_one : -(∑ i, pi i * Q i i) = 1
 
-def QEigenfunction {a : ℕ} (Q : Matrix (Fin a) (Fin a) ℝ) (λ : ℝ) (f : Fin a → ℝ) : Prop :=
-  f ≠ 0 ∧ ∀ i, ∑ j, Q i j * f j = -λ * f i
+def QEigenfunction {a : ℕ} (Q : Matrix (Fin a) (Fin a) ℝ) («λ» : ℝ) (f : Fin a → ℝ) : Prop :=
+  f ≠ 0 ∧ ∀ i, ∑ j, Q i j * f j = -«λ» * f i
 
-def IsSpectralGap {a : ℕ} (Q : ReversibleQ a) (λ : ℝ) : Prop :=
-  0 < λ ∧ (∃ f, QEigenfunction Q.Q λ f) ∧
-    ∀ l > 0, (∃ f, QEigenfunction Q.Q l f) → λ ≤ l
+def IsSpectralGap {a : ℕ} (Q : ReversibleQ a) («λ» : ℝ) : Prop :=
+  0 < «λ» ∧ (∃ f, QEigenfunction Q.Q «λ» f) ∧
+    ∀ l > 0, (∃ f, QEigenfunction Q.Q l f) → «λ» ≤ l
 
 abbrev SitePattern (a l : ℕ) := Fin l → Fin a
 

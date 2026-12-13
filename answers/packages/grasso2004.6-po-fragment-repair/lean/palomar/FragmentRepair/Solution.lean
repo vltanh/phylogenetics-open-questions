@@ -9,7 +9,7 @@ The results hold for lists of pairs, including ungapped fragments. -/
 structure Model (V F S : Type*) where
   thread : Finset (V × V)
   symbol : V → S
-  matches : F → Finset (V × V)
+  «matches» : F → Finset (V × V)
   weight : F → ℝ
   nonnegative : ∀ f, 0 ≤ weight f
 
@@ -17,7 +17,7 @@ variable {V F S : Type*}
 
 def Arc (M : Model V F S) (A : Finset F) : Option F → V → V → Prop
   | none => fun u v => (u, v) ∈ M.thread
-  | some f => fun u v => f ∈ A ∧ ((u, v) ∈ M.matches f ∨ (v, u) ∈ M.matches f)
+  | some f => fun u v => f ∈ A ∧ ((u, v) ∈ M.«matches» f ∨ (v, u) ∈ M.«matches» f)
 
 /-- Each step records the provenance of the particular directed arc used. -/
 inductive Walk (M : Model V F S) (A : Finset F) : V → V → List (Option F) → Prop
@@ -28,7 +28,7 @@ inductive Walk (M : Model V F S) (A : Finset F) : V → V → List (Option F) �
 def Consistent (M : Model V F S) (A : Finset F) : Prop :=
   ∃ rank : V → ℕ,
     (∀ e ∈ M.thread, rank e.1 < rank e.2) ∧
-    ∀ f ∈ A, ∀ e ∈ M.matches f, rank e.1 = rank e.2
+    ∀ f ∈ A, ∀ e ∈ M.«matches» f, rank e.1 = rank e.2
 
 def EqualColumn (M : Model V F S) (A : Finset F) (u v : V) : Prop :=
   ∃ labels, Walk M A u v labels ∧ none ∉ labels
@@ -59,11 +59,11 @@ def crosses (X : Finset V) (e : V × V) : Prop :=
 noncomputable def cutReleases (M : Model V F S) (A H : Finset F) (X : Finset V) :
     Finset F := by
   classical
-  exact (A \ H).filter (fun f => ∃ e ∈ M.matches f, crosses X e)
+  exact (A \ H).filter (fun f => ∃ e ∈ M.«matches» f, crosses X e)
 
 def safeSide (M : Model V F S) (H : Finset F) (s t : V) (X : Finset V) : Prop :=
   s ∈ X ∧ t ∉ X ∧ (∀ e ∈ M.thread, e.1 ∈ X → e.2 ∈ X) ∧
-    ∀ f ∈ H, ∀ e ∈ M.matches f, ¬ crosses X e
+    ∀ f ∈ H, ∀ e ∈ M.«matches» f, ¬ crosses X e
 
 end FragmentRepairChallenge
 
@@ -110,18 +110,18 @@ theorem bounded_branch_cover
 /-- Theorem 3: one new equality can only break consistency along a prior strict path. -/
 theorem unit_order_obstruction
     (M : Model V F S) (A : Finset F) (f : F) (s t : V)
-    (hA : Consistent M A) (hf : M.matches f = {(s, t)}) :
+    (hA : Consistent M A) (hf : M.«matches» f = {(s, t)}) :
     (¬ Consistent M (insert f A) ↔ StrictReach M A s t ∨ StrictReach M A t s) ∧
       ¬ (StrictReach M A s t ∧ StrictReach M A t s) := by
   sorry
 
 /-- Theorem 3: a cut crossing no protected arc has the same best cost as releasing
-whole unit fragments. Protected fragments can impose any number of matches. -/
+whole unit fragments. Protected fragments can impose any number of «matches». -/
 theorem unit_cut_equivalence
     (M : Model V F S) (A H : Finset F) (f : F) (s t : V) (budget : ℝ)
     (hA : Consistent M A) (hH : H ⊆ A) (hfresh : f ∉ A)
-    (hf : M.matches f = {(s, t)}) (hst : StrictReach M A s t)
-    (hunit : ∀ g ∈ A \ H, ∃ x y, M.matches g = {(x, y)}) :
+    (hf : M.«matches» f = {(s, t)}) (hst : StrictReach M A s t)
+    (hunit : ∀ g ∈ A \ H, ∃ x y, M.«matches» g = {(x, y)}) :
     (∃ D, D ⊆ A \ H ∧ Consistent M (insert f (A \ D)) ∧ weight M D ≤ budget) ↔
       ∃ X, safeSide M H s t X ∧ weight M (cutReleases M A H X) ≤ budget := by
   sorry

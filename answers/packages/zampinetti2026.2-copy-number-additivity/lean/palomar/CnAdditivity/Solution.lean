@@ -43,8 +43,8 @@ theorem population_quartet_default (firstBin : Bool) :
   sorry
 
 theorem population_quartet_small_rate :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ λ : ℝ, 0 < λ → λ < δ →
-      let F := populationLeg 8 1000 (by decide) λ 200 false
+    ∃ δ : ℝ, 0 < δ ∧ ∀ «λ» : ℝ, 0 < «λ» → «λ» < δ →
+      let F := populationLeg 8 1000 (by decide) «λ» 200 false
       let within := F 0 1 + F 0 2 + F 2 1 + F 2 2
       let ac_bd := F 0 1 + F 0 3 + F 1 1 + F 1 3
       let ad_bc := F 0 1 + F 0 4 + F 1 1 + F 1 2

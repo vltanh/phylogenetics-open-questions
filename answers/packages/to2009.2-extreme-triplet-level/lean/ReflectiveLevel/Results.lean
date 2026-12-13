@@ -11,7 +11,7 @@ variable {X : Type} [Fintype X] {s : ℕ}
 /-- Lemma 1. Binary restriction preserves the exact triplets and does not increase level. -/
 theorem restriction_preserves_profile (N : Network X s) (binary : Binary N)
     (Y : Finset X) (nonempty : Y.Nonempty) (k : ℕ) (cap : LevelAtMost N k) :
-    ∃ t (M : Network {x // x ∈ Y} t), Binary M ∧ LevelAtMost M k ∧
+    ∃ (t : ℕ) (M : Network {x // x ∈ Y} t), Binary M ∧ LevelAtMost M k ∧
       ∀ a b c : {x // x ∈ Y}, Displays M a b c ↔ Displays N a.val b.val c.val := by
   sorry
 
@@ -25,12 +25,12 @@ theorem factor_containment (T : Profile X) (wf : WellFormed T) (dense : Dense T)
 whenever they have a level-at-most-k consistent witness. -/
 theorem sn_trivial_reticulation_bound (T : Profile X) (wf : WellFormed T) (dense : Dense T)
     (trivial : SNTrivial T) (k : ℕ) (feasible : ConsistentCap T k) :
-    ∃ t (N : Network X t), Binary N ∧ ReticulationCount N ≤ k ∧ Contains T (Displays N) := by
+    ∃ (t : ℕ) (N : Network X t), Binary N ∧ ReticulationCount N ≤ k ∧ Contains T (Displays N) := by
   sorry
 
 /-- Theorem 3. The q-1 reticulation universal construction supplies the finite search cap. -/
 theorem universal_cap (q : ℕ) (nonempty : 1 ≤ q) :
-    ∃ t (N : Network (Fin q) t), Binary N ∧ ReticulationCount N ≤ q - 1 ∧
+    ∃ (t : ℕ) (N : Network (Fin q) t), Binary N ∧ ReticulationCount N ≤ q - 1 ∧
       ∀ a b c, DistinctTriple a b c → Displays N a b c := by
   sorry
 

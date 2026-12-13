@@ -55,7 +55,7 @@ theorem minimum_selects_early {L : ℕ} (scores : Fin (L + 1) → Pair → ℝ)
   sorry
 
 def voteRate (t : ℝ) : ℝ :=
-  let q := Real.exp (-t) / 3
+  let q := Real.exp (-t) / 3;
   -Real.log (q + 2 * Real.sqrt (q * (1 - 2 * q)))
 
 def earlyMoment (t η s : ℝ) : ℝ :=

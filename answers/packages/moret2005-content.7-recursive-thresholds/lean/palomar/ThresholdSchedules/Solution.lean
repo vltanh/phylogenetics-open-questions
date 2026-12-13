@@ -1,8 +1,5 @@
-module
+import ThresholdSchedules.Main
 
-public import ThresholdSchedules.Main
-
-@[expose] public section
 
 namespace ThresholdSchedulesChallenge
 

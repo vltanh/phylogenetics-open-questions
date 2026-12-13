@@ -77,8 +77,8 @@ def OneSplit {n m : ℕ} (P : CharacterMatrix n m) (E : Eligibility m) (i : Fin 
 
 inductive Within {n m : ℕ} (P : CharacterMatrix n m) (E : Eligibility m) :
     ℕ → CharacterMatrix n m → CharacterMatrix n m → Prop where
-  stop (q Q) : Within P E q Q Q
-  step {q Q Q' U} (i : Fin m) :
+  | stop (q Q) : Within P E q Q Q
+  | step {q Q Q' U} (i : Fin m) :
     OneSplit P E i Q Q' → Within P E q Q' U → Within P E (q + 1) Q U
 
 def Witness {n m : ℕ} (Q : CharacterMatrix n m) (W : Finset (Fin m)) : Prop :=

@@ -58,8 +58,8 @@ noncomputable def average {m r : ℕ} (ν : Measure ℝ)
     (P : ℝ → Matrix (Fin r) (Fin r) ℝ) : Kernel m r :=
   fun x y => ∫ t, tensor (P t) x y ∂ν
 
-def eigenSum {m r : ℕ} (λ : Fin r → ℝ) (z : Word m r) : ℝ :=
-  ∑ j, λ (z j)
+def eigenSum {m r : ℕ} («λ» : Fin r → ℝ) (z : Word m r) : ℝ :=
+  ∑ j, «λ» (z j)
 
 noncomputable def laplace (ν : Measure ℝ) (u : ℝ) : ℝ :=
   ∫ t, Real.exp (-(t*u)) ∂ν
@@ -84,18 +84,18 @@ noncomputable def coefficient {r : ℕ} (M : Matrix (Fin r) (Fin r) ℝ)
       MvPolynomial (Fin r) ℝ).coeff (Finsupp.equivFunOnFinite.symm d)
 
 def rationalKernel {m r : ℕ} (U W : Matrix (Fin r) (Fin r) ℚ)
-    (α : ℚ) (λ : Fin r → ℚ) (x y : Word m r) : ℚ :=
+    (α : ℚ) («λ» : Fin r → ℚ) (x y : Word m r) : ℚ :=
   ∑ z : Word m r,
-    (∏ j, U (x j) (z j)) * (α / (α + ∑ j, λ (z j))) * (∏ j, W (z j) (y j))
+    (∏ j, U (x j) (z j)) * (α / (α + ∑ j, «λ» (z j))) * (∏ j, W (z j) (y j))
 
 noncomputable def rationalLikelihood {n m r : ℕ} (T : Tree n) (π : Fin r → ℚ)
     (obs : Fin (n+1) → Option (Word m r)) (U W : Fin n → Matrix (Fin r) (Fin r) ℚ)
-    (α : Fin n → ℚ) (λ : Fin n → Fin r → ℚ) : ℚ := by
+    (α : Fin n → ℚ) («λ» : Fin n → Fin r → ℚ) : ℚ := by
   classical
   exact ∑ states : Fin (n+1) → Word m r,
     (∏ j, π (states 0 j)) *
       (∏ v, if obs v = none ∨ obs v = some (states v) then (1 : ℚ) else 0) *
-      (∏ e, rationalKernel (U e) (W e) (α e) (λ e) (states (T.parent e)) (states e.succ))
+      (∏ e, rationalKernel (U e) (W e) (α e) («λ» e) (states (T.parent e)) (states e.succ))
 
 end MarginalPruning
 
@@ -119,11 +119,11 @@ theorem integratedPruning {n m r : ℕ} (T : Tree n) (π : Fin r → ℝ)
 theorem integratedSpectrum {m r : ℕ} (ν : Measure ℝ) [IsProbabilityMeasure ν]
     (nonnegative : ∀ᵐ t ∂ν, 0 ≤ t)
     (P : ℝ → Matrix (Fin r) (Fin r) ℝ)
-    (U W : Matrix (Fin r) (Fin r) ℝ) (λ : Fin r → ℝ)
-    (rates : ∀ a, 0 ≤ λ a)
+    (U W : Matrix (Fin r) (Fin r) ℝ) («λ» : Fin r → ℝ)
+    (rates : ∀ a, 0 ≤ «λ» a)
     (spectral : ∀ t ≥ 0, ∀ x y,
-      P t x y = ∑ a, U x a * Real.exp (-(t*λ a)) * W a y) :
-    @average m r ν P = fromSpectrum U W (fun z => laplace ν (eigenSum λ z)) := by
+      P t x y = ∑ a, U x a * Real.exp (-(t*«λ» a)) * W a y) :
+    @average m r ν P = fromSpectrum U W (fun z => laplace ν (eigenSum «λ» z)) := by
   sorry
 
 /-- Theorem 2. Summing over a child histogram gives the stated coefficient product. -/
@@ -139,11 +139,11 @@ likelihood, with CFN, JC69 and K2P as instances. -/
 theorem exactExponentialPruning {n m r : ℕ} (T : Tree n) (π : Fin r → ℚ)
     (obs : Fin (n+1) → Option (Word m r))
     (U W : Fin n → Matrix (Fin r) (Fin r) ℚ) (α : Fin n → ℚ) (positive : ∀ e, 0 < α e)
-    (λ : Fin n → Fin r → ℚ) (nonnegative : ∀ e a, 0 ≤ λ e a) :
-    (rationalLikelihood T π obs U W α λ : ℝ) =
+    («λ» : Fin n → Fin r → ℚ) (nonnegative : ∀ e a, 0 ≤ «λ» e a) :
+    (rationalLikelihood T π obs U W α «λ» : ℝ) =
       prune T (fun a => (π a : ℝ)) obs
         (fun e => fromSpectrum (fun a b => (U e a b : ℝ)) (fun a b => (W e a b : ℝ))
-          (fun z => (α e : ℝ) / ((α e : ℝ) + eigenSum (fun a => (λ e a : ℝ)) z))) id := by
+          (fun z => (α e : ℝ) / ((α e : ℝ) + eigenSum (fun a => («λ» e a : ℝ)) z))) id := by
   sorry
 
 /-- Theorem 4. In the common stationary weighted norm, clipped pruning

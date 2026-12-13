@@ -2,7 +2,7 @@ import CompactPropagation.Results
 
 noncomputable section
 
-namespace CompactPropagationSolution
+namespace CompactPropagationChallenge
 
 open CompactPropagation
 
@@ -68,4 +68,4 @@ theorem listed_vertices_complete_iff {n d : ℕ} (u v : Fin d → Fin n) (K : �
       ∀ s : Fin n → Bool, cutSize u v s < K) := by
   exact CompactPropagation.listed_vertices_complete_iff u v K hK hKd
 
-end CompactPropagationSolution
+end CompactPropagationChallenge

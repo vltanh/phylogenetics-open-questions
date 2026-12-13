@@ -7,6 +7,7 @@ set_option autoImplicit false
 @[expose] public section
 
 namespace CycleSpectral
+open MeasureTheory ProbabilityTheory
 
 structure Parameters (d : ℕ) where
   inheritance : ℝ
@@ -129,6 +130,7 @@ noncomputable def HoeffdingBound (d m : ℕ) (δ η : ℝ) : ℝ :=
 end CycleSpectral
 
 namespace CycleSpectralChallenge
+open MeasureTheory ProbabilityTheory
 
 open CycleSpectral
 

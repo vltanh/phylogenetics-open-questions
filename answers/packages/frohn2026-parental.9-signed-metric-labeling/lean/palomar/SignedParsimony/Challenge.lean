@@ -108,7 +108,7 @@ def pendantFeasible (N : Network) (S : Finset ℕ) (label : Character) (h : ℕ)
   (∀ v ∈ pendant N h, v ∈ N.leaves → A v = {label v}) ∧
   (∀ v ∈ (pendant N h).erase h, (A v).card ≤ ∑ u ∈ N.parents v, (A u).card)
 
-def pendantCost (N : Network) (h a b : ℕ) (A : Lineage) : ℕ :=
+noncomputable def pendantCost (N : Network) (h a b : ℕ) (A : Lineage) : ℕ :=
   (A h \ ({a,b} : Finset ℕ)).card + ∑ v ∈ (pendant N h).erase h, charge N A v
 
 def BoundaryTables (N : Network) (S : Finset ℕ) (label : Character)
@@ -159,12 +159,12 @@ noncomputable def signedReduction (N : Network) (label : Character) : Energy whe
     (∑ w ∈ N.children v ∩ N.leaves, if label w = bitVal t then 0 else 2) +
     (if t then
       ∑ h ∈ N.reticulations.filter (fun h => v ∈ N.parents h),
-        (hasColor N label h 0 : ℤ) - (hasColor N label h 1 : ℤ)
+        ((hasColor N label h 0 : ℤ) - (hasColor N label h 1 : ℤ))
      else 0)
   weight := fun e =>
     (if e ∈ N.arcs ∨ (e.2,e.1) ∈ N.arcs then 2 else 0) -
       ∑ h ∈ N.reticulations.filter (fun h => N.parents h = {e.1,e.2}),
-        (hasColor N label h 1 : ℤ) + (hasColor N label h 0 : ℤ)
+        ((hasColor N label h 1 : ℤ) + (hasColor N label h 0 : ℤ))
 
 def Balanced (E : Energy) : Prop :=
   ∃ flip : Assignment, ∀ e ∈ E.edges, (flip e.1 ≠ flip e.2 ↔ E.weight e < 0)

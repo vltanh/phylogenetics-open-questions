@@ -1,6 +1,6 @@
-import OLSLocalSearch.Challenge
+import OLSLocalSearch.Defs
 
-namespace OLSLocalSearchSolution
+namespace OLSLocalSearchChallenge
 open OLSLocalSearch
 
 variable {n : ℕ}
@@ -57,4 +57,4 @@ theorem bounded_pruned_side_trap (b : ℕ) :
         score W (induce T l) < score U (induce T l) := by
   sorry
 
-end OLSLocalSearchSolution
+end OLSLocalSearchChallenge

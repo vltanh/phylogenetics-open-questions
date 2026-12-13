@@ -9,7 +9,7 @@ theorem branch_retained (N : Network n m) (hFree : FunnelFree N)
     (branch : ∃ a b, a ≠ b ∧ arc N.graph v a ∧ arc N.graph v b)
     (descendant : ∃ p, follows N.graph v (N.labels x) p) :
     ∃ y, y ≠ x ∧
-      (∃ a b (P Q : WeightedPath n),
+      (∃ a b, ∃ P Q : WeightedPath n,
         a ≠ b ∧ arc N.graph v a ∧ arc N.graph v b ∧
         follows N.graph a (N.labels x) P ∧ follows N.graph b (N.labels y) Q ∧
         ∀ w, visited a P w → ¬ visited b Q w) ∧
@@ -33,7 +33,7 @@ theorem nelp_detected_by_pairs (N : Network n m) (hFree : FunnelFree N) :
 theorem mixed_reduces_to_two (N : Network n m) (M : Network k m)
     (hN : FunnelFree N) (hM : FunnelFree M)
     (hMix : ¬ Nelp N ∧ Nelp M) (hObs : Indistinguishable N M) :
-    ∃ x y (P : Network n 2) (Q : Network k 2),
+    ∃ x y, ∃ (P : Network n 2) (Q : Network k 2),
       PairReduction N x y P ∧ PairReduction M x y Q ∧
       ¬ Nelp P ∧ Nelp Q ∧ Indistinguishable P Q := by
   sorry

@@ -2,7 +2,7 @@ import FragmentRefinement.Defs
 
 open FragmentRefinement
 
-namespace FragmentRefinementSolution
+namespace FragmentRefinementChallenge
 
 variable {X : Type*} [DecidableEq X]
 
@@ -39,4 +39,4 @@ theorem deeper_anchor_ambiguous :
       A ≠ B ∧ A ≠ Finset.univ \ B := by
   sorry
 
-end FragmentRefinementSolution
+end FragmentRefinementChallenge

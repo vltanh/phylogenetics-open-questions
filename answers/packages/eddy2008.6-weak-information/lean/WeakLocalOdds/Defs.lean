@@ -137,7 +137,7 @@ noncomputable def average (q ρ : ℝ) (f : ∀ h, Point h → ℝ) : ℝ :=
   layoutIntegral q ρ f / K q ρ
 
 noncomputable def increment {h : ℕ} (z : Path) (y : Point h) : ℝ :=
-  ∑ i : Fin h, z (y (right i)) - z (y (left i))
+  ∑ i : Fin h, (z (y (right i)) - z (y (left i)))
 
 noncomputable def limitForward (q ρ τ : ℝ) (z : Path) : ℝ :=
   Real.log (average q ρ (fun _ y =>
@@ -173,7 +173,7 @@ def standardBrownian (μ : Measure Path) : Prop :=
 def jointLimit {A : Type} [Fintype A] (E : Emissions A) (L : ℕ → ℕ)
     (score : ∀ n, Word A (L n) → ℝ × ℝ) (μ : Measure Path)
     (limit : Path → ℝ × ℝ) : Prop :=
-  ∀ test : (ℝ × ℝ) →ᵇ ℝ,
+  ∀ test : BoundedContinuousFunction (ℝ × ℝ) ℝ,
     Tendsto (fun n => ∑ w : Word A (L n), nullMass E w * test (score n w)) atTop
       (𝓝 (∫ z : Path, test (limit z) ∂μ))
 

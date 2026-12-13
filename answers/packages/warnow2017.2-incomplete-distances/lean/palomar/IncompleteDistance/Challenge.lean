@@ -18,7 +18,7 @@ structure Tree (n : ℕ) (anchor : Fin n) where
 
 def rest {n : ℕ} (a : Fin n) : Clade n := Finset.univ.erase a
 
-def Tree.Valid {n : ℕ} {a : Fin n} (T : Tree n a) (λ : ℝ) : Prop :=
+def Tree.Valid {n : ℕ} {a : Fin n} (T : Tree n a) («λ» : ℝ) : Prop :=
   rest a ∈ T.clades ∧ 0 < T.height (rest a) ∧
   (∀ x ≠ a, {x} ∈ T.clades) ∧
   (∀ C ∈ T.clades, C.Nonempty ∧ C ⊆ rest a) ∧
@@ -26,7 +26,7 @@ def Tree.Valid {n : ℕ} {a : Fin n} (T : Tree n a) (λ : ℝ) : Prop :=
   (∀ C ∈ T.clades, 1 < C.card → ∃ L ∈ T.clades, ∃ R ∈ T.clades,
     L ∪ R = C ∧ Disjoint L R) ∧
   (∀ C ∈ T.clades, ∀ D ∈ T.clades, C ⊂ D →
-    T.height D < T.height C ∧ (1 < C.card → λ ≤ T.height C - T.height D))
+    T.height D < T.height C ∧ (1 < C.card → «λ» ≤ T.height C - T.height D))
 
 def Tree.lca {n : ℕ} {a : Fin n} (T : Tree n a) (x y : Fin n) : Clade n :=
   (T.clades.filter (fun C => x ∈ C ∧ y ∈ C)).inf id
@@ -58,7 +58,7 @@ def anchorCover {n : ℕ} {a : Fin n} (E : Mask n) (T : Tree n a) : Prop :=
   (∀ x ≠ a, observed E a x) ∧ ∀ C ∈ T.clades, 1 < C.card →
     ∃ x ∈ C, ∃ y ∈ C, x ≠ y ∧ observed E x y ∧ T.lca x y = C
 
-def similarity {n : ℕ} (D : Distance n) (a x y : Fin n) : ℝ :=
+noncomputable def similarity {n : ℕ} (D : Distance n) (a x y : Fin n) : ℝ :=
   (D a x + D a y - D x y)/2
 
 noncomputable def mergeComponent {n : ℕ} (a : Fin n) (E : Mask n) (D : Distance n)
@@ -82,17 +82,17 @@ noncomputable def pairSums {n : ℕ} (E : Mask n) (D : Distance n) (p q r s : Fi
   classical
   exact if observed E p q ∧ observed E r s then some (D p q + D r s) else none
 
-noncomputable def decideQuartet {n : ℕ} (E : Mask n) (D : Distance n) (λ : ℝ)
+noncomputable def decideQuartet {n : ℕ} (E : Mask n) (D : Distance n) («λ» : ℝ)
     (a b c d : Fin n) : Option Resolution := by
   classical
   exact match pairSums E D a b c d, pairSums E D a c b d, pairSums E D a d b c with
   | some s, some t, some u => some (smallest s t u)
   | none, some t, some u =>
-      some (if |t-u| ≤ λ then .ab_cd else if t < u then .ac_bd else .ad_bc)
+      some (if |t-u| ≤ «λ» then .ab_cd else if t < u then .ac_bd else .ad_bc)
   | some s, none, some u =>
-      some (if |s-u| ≤ λ then .ac_bd else if s < u then .ab_cd else .ad_bc)
+      some (if |s-u| ≤ «λ» then .ac_bd else if s < u then .ab_cd else .ad_bc)
   | some s, some t, none =>
-      some (if |s-t| ≤ λ then .ad_bc else if s < t then .ab_cd else .ac_bd)
+      some (if |s-t| ≤ «λ» then .ad_bc else if s < t then .ab_cd else .ac_bd)
   | _, _, _ => none
 
 end IncompleteDistance

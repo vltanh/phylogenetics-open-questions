@@ -47,11 +47,11 @@ theorem power_calibrated_density (d : ℝ → ℝ) (s t₀ w b : ℝ)
       (fun t => C * t ^ (-1 - b * s)) := by
   sorry
 
-theorem exponential_calibrated_density (d : ℝ → ℝ) (λ t₀ w b : ℝ)
-    (hλ : 0 < λ) (hw : 0 < w) (hb : 0 < b) (h₀ : 0 < d t₀)
-    (hd : expDistance d λ) :
+theorem exponential_calibrated_density (d : ℝ → ℝ) («λ» t₀ w b : ℝ)
+    (hRate : 0 < «λ») (hw : 0 < w) (hb : 0 < b) (h₀ : 0 < d t₀)
+    (hd : expDistance d «λ») :
     ∃ C > 0, asymptoticRatio atTop (tailDensity d t₀ w b)
-      (fun t => C * Real.exp (-b * λ * t)) := by
+      (fun t => C * Real.exp (-b * «λ» * t)) := by
   sorry
 
 theorem likelihood_power {Ω : Type*} [Fintype Ω] (p : ℝ → Ω → ℝ)
@@ -76,11 +76,11 @@ theorem posterior_moment_threshold (L prior : ℝ → ℝ) (M s b C D j : ℝ)
   sorry
 
 theorem constant_rate_branch {a v l : ℕ} (T : RootedTree v l)
-    (Q : ReversibleQ a) (len : Fin v → ℝ) (e : Fin v) (λ : ℝ)
+    (Q : ReversibleQ a) (len : Fin v → ℝ) (e : Fin v) («λ» : ℝ)
     (he : T.LeavesOnBothSides e) (hpositive : ∀ i ≠ T.root, 0 < len i)
-    (hgap : IsSpectralGap Q λ) :
+    (hgap : IsSpectralGap Q «λ») :
     expDistance (fun t =>
-      distance (treeLaw T Q.pi Q.Q (Function.update len e t) 1) (cutLaw T Q len e 1)) λ := by
+      distance (treeLaw T Q.pi Q.Q (Function.update len e t) 1) (cutLaw T Q len e 1)) «λ» := by
   sorry
 
 theorem gamma_rate_branch {a v l : ℕ} (T : RootedTree v l)
@@ -112,7 +112,7 @@ theorem gtr_ratio_saturation {v l m : ℕ} (T : RootedTree v l)
     (s : Fin 4 → Fin 4 → ℝ) (a b : Fin 4)
     (hpositive : ∀ i ≠ T.root, 0 < len i) (hl : 2 ≤ l)
     (hpi : IsLaw pi) (hpospi : ∀ i, 0 < pi i) (hab : a ≠ b)
-    (hs : ∀ i j, s i j = s j i) (hpos : ∀ i ≠ j, 0 < s i j) :
+    (hs : ∀ i j, s i j = s j i) (hpos : ∀ i j, i ≠ j → 0 < s i j) :
     powerDistance (fun r =>
       distance (finiteMixture R (treeLaw T pi (gtrAtGauge pi s a b r⁻¹) len))
         (finiteMixture R (treeLaw T pi (gtrAtGauge pi s a b 0) len))) (1 / 2) := by

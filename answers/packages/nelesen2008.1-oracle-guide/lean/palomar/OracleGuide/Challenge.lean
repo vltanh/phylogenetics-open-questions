@@ -11,7 +11,7 @@ open OracleGuide
 /-- Theorem 1: exact affine objective, uniqueness and induced columns. -/
 theorem affine_optimum (second : Bool) (g₀ gₑ m : ℝ)
     (h₀ : 0 ≤ g₀) (hₑ : 0 ≤ gₑ) (hm : 0 < m) (hg : 2 * m < g₀ + gₑ) :
-    (∃ a : Alignment,
+    (∃ a : OracleGuide.Alignment,
         matchesLabels (witnessGuide second) (canonicalLabels second).1
           (canonicalLabels second).2 (projectedEdges (witnessGuide second) a) ∧
         totalCost g₀ gₑ m (projectedEdges (witnessGuide second) a) = g₀ + gₑ + 2 * m ∧

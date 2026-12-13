@@ -57,7 +57,7 @@ def permitted {k : ℕ} (a b : ℝ) (h : Option Pair) (u : ℝ)
 noncomputable def exitRate {k : ℕ} (a b : ℝ) (h : Option Pair) (u : ℝ)
     (π : Partition k) : ℝ := by
   classical
-  exact ((π.powersetCard 2).filter (permitted a b h u)).card
+  exact Nat.cast ((π.powersetCard 2).filter (permitted a b h u)).card
 
 def rankedSupport {k : ℕ} (a b : ℝ) (h : Option Pair) (g : Genealogy k) : Prop :=
   StrictMono g.ages ∧ (∀ j, 0 < g.ages j) ∧
@@ -136,7 +136,7 @@ noncomputable def risk {k L : ℕ} (a b : ℝ) (h : Pair) (est : Rule k L) : ℝ
 def exponent (riskAt : ℕ → ℝ) (value : ℝ) : Prop :=
   Tendsto (fun L : ℕ => -Real.log (riskAt L) / (L : ℝ)) atTop (𝓝 value)
 
-def worstRisk (asFunction : Pair → ℝ) : ℝ := sSup (Set.range asFunction)
+noncomputable def worstRisk (asFunction : Pair → ℝ) : ℝ := sSup (Set.range asFunction)
 
 noncomputable def voteSuccess (k : ℕ) (a b : ℝ) : ℝ :=
   avg (k := k) a b (some .ab) (fun g => voteOver (shallow g) .ab)
@@ -240,7 +240,7 @@ theorem small_internal_gain {k : ℕ} (hk : 0 < k) {a : ℝ} (ha : 0 ≤ a) :
     let second := avg a a none (fun g => timeCount g ^ 2)
     Tendsto (fun t : ℝ => (Real.log (survival k a (a+t)) -
       Real.log (affinity k a (a+t))) / t^2) (𝓝[>] 0)
-      (second * (second - mean^2) / 4) := by
+      (𝓝 (second * (second - mean^2) / 4)) := by
   sorry
 
 theorem collapsed_exponent {k : ℕ} (hk : 0 < k) {a b : ℝ} (ha : 0 ≤ a) (hab : a < b) :

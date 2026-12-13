@@ -126,8 +126,7 @@ def FourSets (n : ℕ) : List (Finset (Fin n)) :=
           if a < b ∧ b < c ∧ c < d then some {a, b, c, d} else none
 
 def EdgesOfMask (n code : ℕ) : Hypergraph (Fin n) :=
-  (((FourSets n).zipIdx.filter (fun e => decide (code / 2 ^ e.2 % 2 = 1)))
-    .map Prod.fst).toFinset
+  ((((FourSets n).zipIdx 0).filter (fun e : Finset (Fin n) × Nat => decide (code / 2 ^ e.2 % 2 = 1))).map Prod.fst).toFinset
 
 def Representatives : ℕ → List ℕ
   | 5 => [1, 7]

@@ -6,11 +6,11 @@ open HotNoisyCore
 
 set_option autoImplicit false
 
-theorem sharedPairs (h t : Alignment) (x y : Residue) :
+theorem sharedPairs (h t : HotNoisyCore.Alignment) (x y : Residue) :
     (h x = h y ∧ t x = t y) ↔ indices h t x = indices h t y := by
   sorry
 
-theorem columnOrder (h t : Alignment) (hh : rowOrdered h) (ht : rowOrdered t) :
+theorem columnOrder (h t : HotNoisyCore.Alignment) (hh : rowOrdered h) (ht : rowOrdered t) :
     rowOrdered (columnKey h t) ∧ columnKey h t = columnKey t h := by
   sorry
 

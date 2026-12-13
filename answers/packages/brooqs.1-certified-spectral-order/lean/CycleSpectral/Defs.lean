@@ -9,6 +9,7 @@ set_option autoImplicit false
 open scoped BigOperators
 
 namespace CycleSpectral
+open MeasureTheory ProbabilityTheory
 
 structure Parameters (d : ℕ) where
   inheritance : ℝ

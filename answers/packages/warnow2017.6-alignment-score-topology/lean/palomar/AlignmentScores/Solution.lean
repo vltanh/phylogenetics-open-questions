@@ -40,7 +40,7 @@ theorem constant_padding_likelihood {n : ℕ} (t : Tree n) (ht : t.valid)
     ∃ (C : ℝ) (cutoff : ℕ), ∀ (m : ℕ) (boundary : List (Column n 4)),
       cutoff ≤ m → 3 ≤ m → boundary.length ≤ m₀ →
       (∀ f ∈ boundary, ∃ state, ∀ i, f i = none ∨ f i = some state) →
-      |jcNegLogOpt t (List.replicate m (fun _ => some x) ++ columns ++ boundary)
+      |jcNegLogOpt t (List.replicate m ((fun _ => some x) : Column n 4) ++ columns ++ boundary)
         - (m : ℝ) * Real.log 4
         - (alignmentParsimony t columns : ℝ) * Real.log m|
         ≤ C * (1 + Real.log (Real.log m)) := by

@@ -103,8 +103,9 @@ theorem single_position {n r m : ℕ} (I : Instance n r m) (h : ∀ i, lengthAt 
       rcases hz with rfl | rfl <;> simp [rows]
     have hc := Finset.card_le_card two
     have ne := ne_of_lt before
-    simp [ne, ← lengthAt] at hc
+    simp [ne] at hc
     have := h (I.row v)
+    unfold lengthAt at this
     omega
   · simp [score, total]
 

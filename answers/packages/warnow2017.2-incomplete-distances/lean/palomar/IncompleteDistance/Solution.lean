@@ -1,6 +1,6 @@
 module
 
-public import IncompleteDistance.Model
+public import IncompleteDistance.Main
 
 @[expose] public section
 

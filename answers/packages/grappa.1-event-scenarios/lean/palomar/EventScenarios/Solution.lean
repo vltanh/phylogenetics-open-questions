@@ -1,6 +1,6 @@
 import EventScenarios
 
-namespace EventScenariosSolution
+namespace EventScenariosChallenge
 open EventScenarios
 
 theorem projected_edit (segmentLoss : Bool) (keep : Finset ℕ) (a b : Word)
@@ -19,4 +19,4 @@ theorem uniform_feasible_budget (segmentLoss : Bool) (obs : Observations)
     feasible segmentLoss none none obs (3 * totalLength obs) := by
   sorry
 
-end EventScenariosSolution
+end EventScenariosChallenge

@@ -14,28 +14,28 @@ the probability that any one-move competitor ties or wins on independent sites. 
 namespace UniformTBR
 
 inductive Tree (X : Type) where
-  | leaf : X → Tree X
-  | fork : Tree X → Tree X → Tree X
+  | leaf : X → UniformTBR.Tree X
+  | fork : UniformTBR.Tree X → UniformTBR.Tree X → UniformTBR.Tree X
 
-def Tree.leaves {X : Type} : Tree X → List X
+def Tree.leaves {X : Type} : UniformTBR.Tree X → List X
   | .leaf i => [i]
   | .fork l r => l.leaves ++ r.leaves
 
-def Tree.clusters {X : Type} : Tree X → List (List X)
+def Tree.clusters {X : Type} : UniformTBR.Tree X → List (List X)
   | .leaf i => [[i]]
   | .fork l r => (l.leaves ++ r.leaves) :: (l.clusters ++ r.clusters)
 
 /-- The rooted binary display has an artificial root on an edge of the unrooted tree. -/
 structure Topology (n : ℕ) where
-  left : Tree (Fin n)
-  right : Tree (Fin n)
+  left : UniformTBR.Tree (Fin n)
+  right : UniformTBR.Tree (Fin n)
   distinct : (left.leaves ++ right.leaves).Nodup
   covers : ∀ i : Fin n, i ∈ left.leaves ++ right.leaves
 
-def Topology.display {n : ℕ} (T : Topology n) : Tree (Fin n) :=
+def Topology.display {n : ℕ} (T : Topology n) : UniformTBR.Tree (Fin n) :=
   .fork T.left T.right
 
-def displaysSplit {n : ℕ} (left right : Tree (Fin n)) (S : Finset (Fin n)) : Prop :=
+def displaysSplit {n : ℕ} (left right : UniformTBR.Tree (Fin n)) (S : Finset (Fin n)) : Prop :=
   ∃ C ∈ left.clusters ++ right.clusters, C.toFinset = S ∨ C.toFinset = Sᶜ
 
 def Topology.sameSplits {n : ℕ} (T U : Topology n) : Prop :=
@@ -56,40 +56,40 @@ def combine : Message → Message → Message
   | .singleton a, .singleton b =>
       if a = b then .singleton a else .ambiguous
 
-def fitch {X : Type} (χ : X → Bool) : Tree X → ℕ × Message
+def fitch {X : Type} (χ : X → Bool) : UniformTBR.Tree X → ℕ × Message
   | .leaf i => (0, .singleton (χ i))
   | .fork l r =>
       let (cl, fl) := fitch χ l
       let (cr, fr) := fitch χ r
       (cl + cr + (if disjoint fl fr then 1 else 0), combine fl fr)
 
-def score {X : Type} (χ : X → Bool) (l r : Tree X) : ℕ :=
+def score {X : Type} (χ : X → Bool) (l r : UniformTBR.Tree X) : ℕ :=
   (fitch χ (.fork l r)).1
 
 /-- Minimum number of disagreements with the root prescribed.
 An impossible leaf-state assignment has infinite cost. -/
-def rootCost {X : Type} (χ : X → Bool) : Tree X → Bool → WithTop ℕ
+def rootCost {X : Type} (χ : X → Bool) : UniformTBR.Tree X → Bool → WithTop ℕ
   | .leaf i, s => if χ i = s then 0 else ⊤
   | .fork l r, s =>
       min (rootCost χ l s) (rootCost χ l (!s) + 1) +
       min (rootCost χ r s) (rootCost χ r (!s) + 1)
 
 /-- Ordered fringe trees encountered along a simple path, from the first to the last vertex. -/
-def along {X : Type} (fringe : List (Tree X)) (terminal : Tree X) : Tree X :=
+def along {X : Type} (fringe : List (UniformTBR.Tree X)) (terminal : UniformTBR.Tree X) : UniformTBR.Tree X :=
   fringe.foldr Tree.fork terminal
 
 /-- One component of a cut, recorded at both attachment points. If moved, the first
 fringe branches from the old endpoint. The list branches at the strictly interior path
 vertices. The final two trees branch at the near endpoint of the new edge. -/
 inductive Side (X : Type) where
-  | stationary : Tree X → Side X
-  | moved : Tree X → List (Tree X) → Tree X → Tree X → Side X
+  | stationary : UniformTBR.Tree X → Side X
+  | moved : UniformTBR.Tree X → List (UniformTBR.Tree X) → UniformTBR.Tree X → UniformTBR.Tree X → Side X
 
-def Side.original {X : Type} : Side X → Tree X
+def Side.original {X : Type} : Side X → UniformTBR.Tree X
   | .stationary t => t
   | .moved outer fringe off far => .fork outer (along fringe (.fork off far))
 
-def Side.rival {X : Type} : Side X → Tree X
+def Side.rival {X : Type} : Side X → UniformTBR.Tree X
   | .stationary t => t
   | .moved outer fringe off far => .fork far (.fork off (along fringe.reverse outer))
 
@@ -129,7 +129,7 @@ def value {X : Type} [DecidableEq X] (χ : Pattern X) (i : X) : Bool :=
   ((χ.find? fun x => x.1 == i).map Prod.snd).getD false
 
 /-- Generate only the leaves, conditional on the state at the actual root. -/
-noncomputable def conditional {X : Type} (p : ℝ) : Tree X → Bool → Dist (Pattern X)
+noncomputable def conditional {X : Type} (p : ℝ) : UniformTBR.Tree X → Bool → Dist (Pattern X)
   | .leaf i, s => atom [(i, s)]
   | .fork l r, s =>
     mix (transmit p s) fun a =>
@@ -137,7 +137,7 @@ noncomputable def conditional {X : Type} (p : ℝ) : Tree X → Bool → Dist (P
         mix (transmit p s) fun b =>
           mix (conditional p r b) fun ys => atom (xs ++ ys)
 
-noncomputable def characterLaw {X : Type} (p : ℝ) (l r : Tree X) : Dist (Pattern X) :=
+noncomputable def characterLaw {X : Type} (p : ℝ) (l r : UniformTBR.Tree X) : Dist (Pattern X) :=
   mix [(false, (1 : ℝ) / 2), (true, (1 : ℝ) / 2)] fun a =>
     mix (transmit p a) fun b =>
       mix (conditional p l a) fun xs =>
@@ -157,7 +157,7 @@ open UniformTBR
 namespace UniformTBRChallenge
 
 /-- Section 2, the Fitch score realizes the minimum over internal root states. -/
-theorem scoreCostBridge {n : ℕ} (l r : Tree (Fin n)) (χ : Fin n → Bool) :
+theorem scoreCostBridge {n : ℕ} (l r : UniformTBR.Tree (Fin n)) (χ : Fin n → Bool) :
     (score χ l r : WithTop ℕ) =
       min (rootCost χ (.fork l r) false) (rootCost χ (.fork l r) true) := by
   sorry

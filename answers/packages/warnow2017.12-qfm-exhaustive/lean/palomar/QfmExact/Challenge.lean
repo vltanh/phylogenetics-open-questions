@@ -47,7 +47,7 @@ structure Input where
   taxa : Side
   quartets : List (Quartet × ℕ)
 
-def Input.ofTree (tree : Tree) (mass : ℕ → ℕ) : Input :=
+noncomputable def Input.ofTree (tree : Tree) (mass : ℕ → ℕ) : Input :=
   let quartets := (tree.taxa.powersetCard 4).toList.map fun support =>
     let pairs := (tree.splits.image (fun edge => edge ∩ support)).filter
       (fun side => side.card = 2)
@@ -55,11 +55,11 @@ def Input.ofTree (tree : Tree) (mass : ℕ → ℕ) : Input :=
   ⟨tree.taxa, quartets⟩
 
 def Input.satisfied (input : Input) (side : Side) : ℕ :=
-  ((input.quartets.filter fun record => record.1.pairs.contains (side ∩ record.1.support)).map Prod.snd).sum
+  ((input.quartets.filter fun record => decide ((side ∩ record.1.support) ∈ record.1.pairs)).map Prod.snd).sum
 
 def Input.violated (input : Input) (side : Side) : ℕ :=
   ((input.quartets.filter fun record =>
-    decide ((side ∩ record.1.support).card = 2) && !(record.1.pairs.contains (side ∩ record.1.support))
+    decide ((side ∩ record.1.support).card = 2) && !(decide ((side ∩ record.1.support) ∈ record.1.pairs))
     ).map Prod.snd).sum
 
 def Input.score (input : Input) (side : Side) : ℤ :=
@@ -89,11 +89,11 @@ multiplicity. A pass ends when no eligible free taxon remains. -/
 def Pass (input : Input) (start : Side) (moves : List ℕ) : Prop :=
   Feasible input start ∧
   (∀ (i : ℕ) (hi : i < moves.length),
-    let prefix := moves.take i
-    let side := after start prefix
+    let «prefix» := moves.take i
+    let side := after start «prefix»
     let next := moves[i]
-    Eligible input side prefix.toFinset next ∧
-      ∀ other, Eligible input side prefix.toFinset other →
+    Eligible input side «prefix».toFinset next ∧
+      ∀ other, Eligible input side «prefix».toFinset other →
         RankLE input (flip side other) (flip side next)) ∧
   (∀ taxon, ¬ Eligible input (after start moves) moves.toFinset taxon)
 

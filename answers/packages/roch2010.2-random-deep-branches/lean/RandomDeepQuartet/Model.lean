@@ -81,13 +81,13 @@ def pathLength (q : Split) (pendant : Fin 4 → ℝ) (t : ℝ) (i j : Fin 4) : �
 
 abbrev PairEstimates := Fin 4 → Fin 4 → ℝ
 
-def meanCorrelation (q : Split) (pendant w : Fin 4 → ℝ) (λ t : ℝ) : PairEstimates :=
-  fun i j => w i * w j * Real.exp (-λ * pathLength q pendant t i j)
+def meanCorrelation (q : Split) (pendant w : Fin 4 → ℝ) («λ» t : ℝ) : PairEstimates :=
+  fun i j => w i * w j * Real.exp (-«λ» * pathLength q pendant t i j)
 
 def hammingSum {n : ℕ} (r k : ℕ) (cluster : Fin 4 → Finset (Fin n))
     (counts : Fin n → Fin n → ℕ) : PairEstimates :=
   fun i j => ∑ u ∈ cluster i, ∑ v ∈ cluster j,
-    1 - (r : ℝ) * counts u v / (((r : ℝ) - 1) * k)
+    (1 - (r : ℝ) * counts u v / (((r : ℝ) - 1) * k))
 
 def score (c : PairEstimates) : Split → ℝ
   | .ab_cd => c 0 1 * c 2 3
@@ -99,7 +99,7 @@ def chooseSplit (c : PairEstimates) : Split := by
   exact if score c .ac_bd ≤ score c .ab_cd ∧ score c .ad_bc ≤ score c .ab_cd then .ab_cd
     else if score c .ad_bc ≤ score c .ac_bd then .ac_bd else .ad_bc
 
-def relativeTolerance (λ f : ℝ) : ℝ := Real.tanh (λ * f / 2) / 2
+def relativeTolerance («λ» f : ℝ) : ℝ := Real.tanh («λ» * f / 2) / 2
 
 def totalVariation {X : Type*} [Fintype X] (p q : X → ℝ) : ℝ :=
   (∑ x, |p x - q x|) / 2

@@ -97,8 +97,10 @@ noncomputable def weightedHamming {S : Type*} [DecidableEq S] {m : ℕ}
     · simp [hxy, hyz]
     · simp [hxy, hyz]
     · by_cases hxz : x j = z j
-      · simpa [hxy, hyz, hxz] using add_nonneg (hw j) (hw j)
-      · simpa [hxy, hyz, hxz] using le_add_of_nonneg_right (hw j)
+      · simp only [if_neg hxy, if_neg hyz, if_pos hxz]
+        exact add_nonneg (hw j) (hw j)
+      · simp only [if_neg hxy, if_neg hyz, if_neg hxz]
+        exact le_add_of_nonneg_right (hw j)
 
 noncomputable def binaryCost {m : ℕ} (w : Fin m → ℝ)
     (hw : ∀ j, 0 < w j) : LabelCost (Fin m → Bool) :=

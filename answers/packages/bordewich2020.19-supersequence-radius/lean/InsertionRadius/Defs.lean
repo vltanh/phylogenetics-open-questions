@@ -1,6 +1,6 @@
 module
 public import Mathlib
-public section
+@[expose] public section
 
 namespace InsertionRadius
 
@@ -19,17 +19,17 @@ def shortestLength (f : Family) : Nat :=
 
 /-- The reversed prefix represents the positions already consumed in the anchor.
 The budget counts further W-only letters affordable after this emission. -/
-def scan (budget : Nat) (prefix : Word) (w t : Word) : List Word :=
+def scan (budget : Nat) («prefix» : Word) (w t : Word) : List Word :=
   match w, t with
   | _, [] => []
-  | [], b :: _ => [prefix.reverse ++ [b]]
+  | [], b :: _ => [«prefix».reverse ++ [b]]
   | a :: as, b :: bs =>
-    if a = b then scan budget (a :: prefix) as bs
+    if a = b then scan budget (a :: «prefix») as bs
     else
-      let here := prefix.reverse ++ b :: a :: as
+      let here := «prefix».reverse ++ b :: a :: as
       match budget with
       | 0 => [here]
-      | s+1 => here :: scan s (a :: prefix) as (b :: bs)
+      | s+1 => here :: scan s (a :: «prefix») as (b :: bs)
 termination_by w.length
 
 def candidates (cap : Nat) (w t : Word) := scan (cap - t.length) [] w t

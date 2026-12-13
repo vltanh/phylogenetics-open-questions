@@ -99,7 +99,7 @@ def collapsePrefix {N : ℕ} (edges : Fin N → Fin N → Prop) (p : ℕ)
     (x y : Fin N) : Prop :=
   edges x y ∨ (y.val = x.val + 1 ∧ y.val < p)
 
-def prefixRank {N : ℕ} (edges : Fin N → Fin N → Prop) (x : Fin N) (p : ℕ) : ℕ := by
+noncomputable def prefixRank {N : ℕ} (edges : Fin N → Fin N → Prop) (x : Fin N) (p : ℕ) : ℕ := by
   classical
   exact ((Finset.univ : Finset (Fin N)).filter
     (fun y => SameComponent edges x y ∧ y.val < p)).card

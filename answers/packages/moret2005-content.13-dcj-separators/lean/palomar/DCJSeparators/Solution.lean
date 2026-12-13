@@ -34,8 +34,7 @@ theorem budgetBounds {E V : Type} [Fintype E] [DecidableEq E] [Fintype V] [Decid
     (hobs : ∀ A ∈ observed, ∃ v, genomes v = A)
     (K : ℕ) (hk : score edges genomes ≤ K) :
     (active root observed).card ≤ 4 * K ∧ observed.card ≤ K + 1 := by
-  apply DCJSeparators.budgetBounds
-  all_goals assumption
+  exact DCJSeparators.budgetBounds edges hconn genomes observed root hroot hobs K hk
 
 theorem steinerEquivalence {E : Type} [Fintype E] [DecidableEq E]
     (observed : Finset (Matching E)) (h : observed.Nonempty) :

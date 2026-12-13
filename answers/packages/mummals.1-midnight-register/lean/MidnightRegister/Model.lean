@@ -36,7 +36,7 @@ def admissible {r : ℕ} (m k : ℕ) (P : Prediction r) : Prop :=
     ∀ rows ∈ rowPairs r, (P.filter fun p => p.1 = rows).card ≤
       rowLength m k rows.1.val
 
-def recall {r k : ℕ} (m : ℕ) (P : Prediction r) (j : Fin k) : ℚ :=
+def «recall» {r k : ℕ} (m : ℕ) (P : Prediction r) (j : Fin k) : ℚ :=
   ((P ∩ reference m j).card : ℚ) / ((m * (r.choose 2) : ℕ) : ℚ)
 
 def gamma (r m k : ℕ) : ℚ :=
@@ -44,7 +44,7 @@ def gamma (r m k : ℕ) : ℚ :=
 
 def posteriorRecall {r k : ℕ} (m : ℕ) (posterior : Fin k → ℚ)
     (P : Prediction r) : ℚ :=
-  ∑ j : Fin k, posterior j * recall m P j
+  ∑ j : Fin k, posterior j * «recall» m P j
 
 abbrev Column (a r : ℕ) := Fin r → Fin a
 abbrev Observation (a r m k : ℕ) := (i : Fin r) → Fin (rowLength m k i.val) → Fin a
@@ -96,7 +96,7 @@ noncomputable def jointMean {a r m k : ℕ} (ε : ℚ)
 noncomputable def conditionalRecall {a r m k : ℕ} (ε : ℚ)
     (propose : Observation a r m k → Prediction r) : ℚ := by
   classical
-  exact jointMean ε (fun x j => if lowIdentity x j then recall m (propose x) j else 0) /
-    jointMean ε (fun x j => if lowIdentity x j then 1 else 0)
+  exact jointMean ε (fun x j => if lowIdentity x j then «recall» m (propose x) j else 0) /
+    jointMean (a := a) (r := r) (m := m) (k := k) ε (fun x j => if lowIdentity x j then 1 else 0)
 
 end MidnightRegister

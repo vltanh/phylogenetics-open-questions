@@ -60,7 +60,8 @@ theorem profileReplacement {A : Type*} [DecidableEq A] (first second : List (Fin
     (weights : List ℕ) (parents : List A) (low high : ℕ)
     (hsame : first = second) (hbase : low ≤ high) :
     low + contextCost first weights parents ≤ high + contextCost second weights parents := by
-  sorry
+  subst second
+  exact Nat.add_le_add_right hbase _
 
 /-- Theorem 1, the complete search in the tagged representation has identical scores. -/
 theorem completeTaggedSearch {X A : Type*} [DecidableEq X] [Fintype A] [Nonempty A]

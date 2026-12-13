@@ -91,7 +91,7 @@ def sameInternalLabels {n m k : ℕ} (t : Tree n m) (p p' : Parameters m k) : Pr
     ∀ v, v ≠ t.root → ∀ a b,
       p'.transition v a b = p.transition v (e (t.parent v) a) (e v b)
 
-def symmetricParameters {m k : ℕ} [NeZero k] (f : Fin m → ℝ) : Parameters m k where
+noncomputable def symmetricParameters {m k : ℕ} [NeZero k] (f : Fin m → ℝ) : Parameters m k where
   rootWeight := fun _ => 1 / (k : ℝ)
   transition := fun v s u => (1 - f v) / (k : ℝ) + (if s = u then f v else 0)
 
@@ -99,9 +99,9 @@ def sixStar : Tree 6 7 where
   root := 6
   parent := fun _ => 6
   leaf := ⟨fun i => ⟨i.val, Nat.lt_trans i.isLt (by decide)⟩,
-    fun _ _ h => Fin.ext (congrArg Fin.val h)⟩
+    fun _ _ h => Fin.ext (congrArg (fun i : Fin 7 => i.val) h)⟩
 
-def starSymmetric (f : Fin 6 → ℝ) : Parameters 7 2 :=
+noncomputable def starSymmetric (f : Fin 6 → ℝ) : Parameters 7 2 :=
   symmetricParameters (fun v => if h : v.val < 6 then f ⟨v.val, h⟩ else 0)
 
 noncomputable def firstAtom (r : ℝ) : ℝ := 1/2 - r

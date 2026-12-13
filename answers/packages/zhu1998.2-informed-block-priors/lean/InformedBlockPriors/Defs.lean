@@ -29,14 +29,14 @@ def coefficient {α : Type} [Fintype α] [DecidableEq α] :
   | ell :: rest, c =>
     ∑ z, if c z > 0 then ell z * coefficient rest (decrement c z) else 0
 
-def explicitAssignments {α : Type} [Fintype α] [DecidableEq α] :
+noncomputable def explicitAssignments {α : Type} [Fintype α] [DecidableEq α] :
     List (Likelihood α) → List (List α × ℚ)
   | [] => [([], 1)]
   | ell :: rest =>
     (Finset.univ : Finset α).toList.flatMap (fun z =>
       (explicitAssignments rest).map (fun (labels, mass) => (z :: labels, ell z * mass)))
 
-def directCoefficient {α : Type} [Fintype α] [DecidableEq α] (training : List (Likelihood α))
+noncomputable def directCoefficient {α : Type} [Fintype α] [DecidableEq α] (training : List (Likelihood α))
     (c : Counts α) : ℚ :=
   ((explicitAssignments training).map (fun (labels, mass) =>
     if countSum labels = c then mass else 0)).sum
@@ -52,7 +52,7 @@ def predictivePrior {α : Type} [Fintype α] [DecidableEq α] (shape : α → �
     (((∑ u, shape u) + training.length) * ∑ c : α → Fin (training.length + 1),
       weightedCount shape training c)
 
-def assignmentPrior {α : Type} [Fintype α] [DecidableEq α] (shape : α → ℚ)
+noncomputable def assignmentPrior {α : Type} [Fintype α] [DecidableEq α] (shape : α → ℚ)
     (training : List (Likelihood α)) (z : α) : ℚ :=
   ((explicitAssignments training).map (fun (labels, mass) =>
     mass * moment shape (increment (countSum labels) z))).sum /

@@ -71,7 +71,7 @@ def validCopies {α β : Type} [DecidableEq β] (S : Tree β) (P : Law α) (σ :
 
 noncomputable def internalWithin {α : Type} [DecidableEq α]
     (P : Law α) (B : Finset α) : ℝ :=
-  avg P (fun G => ((localSplits G).filter (fun p => decide (p.1 ∪ p.2 ⊆ B))).length
+  avg P (fun G => ((localSplits G).filter (fun p => decide (p.1 ∪ p.2 ⊆ B))).length)
 
 noncomputable def leavesWithin {α : Type} [DecidableEq α]
     (P : Law α) (B : Finset α) : ℝ :=
@@ -86,7 +86,7 @@ noncomputable def exposure {α : Type} [DecidableEq α] (P : Law α) (stem : Boo
 
 noncomputable def speciations {α : Type} [DecidableEq α] (P : Law α) (X Y : Finset α) : ℝ :=
   avg P (fun G => ((localSplits G).filter (fun p =>
-    decide ((p.1 ⊆ X ∧ p.2 ⊆ Y) ∨ (p.2 ⊆ X ∧ p.1 ⊆ Y)))).length
+    decide ((p.1 ⊆ X ∧ p.2 ⊆ Y) ∨ (p.2 ⊆ X ∧ p.1 ⊆ Y)))).length)
 
 noncomputable def directCrossings {α : Type} [DecidableEq α]
     (G : Tree α) (X : Finset α) (stem : Bool) : ℝ :=
@@ -112,13 +112,13 @@ noncomputable def expectedCost {α : Type} [DecidableEq α] (P : Law α) (stem :
     ((localSplits S).map fun p => l * (exposure P stem p.1 + exposure P stem p.2)
       - (d + 2*l) * speciations P p.1 p.2).sum
 
-def unorderedMatch {α : Type} [DecidableEq α]
+abbrev unorderedMatch {α : Type} [DecidableEq α]
     (A B : Finset α) (p : Finset α × Finset α) : Prop :=
   p = (A, B) ∨ p = (B, A)
 
 noncomputable def splitMass {α : Type} [DecidableEq α]
     (P : Law α) (A B : Finset α) : ℝ :=
-  avg P (fun G => ((localSplits G).filter (fun p => decide (unorderedMatch A B p))).length
+  avg P (fun G => ((localSplits G).filter (fun p => decide (unorderedMatch A B p))).length)
 
 noncomputable def cladeMass {α : Type} [DecidableEq α] (P : Law α) (C : Finset α) : ℝ :=
   avg P (fun G => if C ∈ clades G then 1 else 0)

@@ -10,6 +10,7 @@ open scoped BigOperators
 open MeasureTheory ProbabilityTheory
 
 namespace HybridCutoff
+open MeasureTheory ProbabilityTheory
 
 /-- A finite mixture with strictly positive route weights has the first route cutoff. -/
 theorem route_cutoff {J : Type*} [Fintype J] (F : J → ℝ → ℝ) (weight age : J → ℝ)

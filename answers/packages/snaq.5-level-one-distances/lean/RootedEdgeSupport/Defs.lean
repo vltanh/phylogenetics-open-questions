@@ -78,7 +78,7 @@ open Classical in
 noncomputable def occurrences (tree form : CrownTree) : ℕ :=
   (tree.subtrees.filter (fun t => decide (Same form t))).length
 
-/-- Eq. (1) as half the multiset difference, on the particular trees where no two
+/- Eq. (1) as half the multiset difference, on the particular trees where no two
 subtrees in one input are equivalent (each has a distinct leaf set). -/
 open Classical in
 noncomputable def nakhlehNoDuplicates (first second : CrownTree) : ℕ :=
@@ -92,7 +92,7 @@ def cycleOrbit {A : Type u} [DecidableEq A] (blocks : List (Finset A)) :
   (Finset.range blocks.length).image (blocks.rotate ·) ∪
     (Finset.range blocks.length).image (blocks.reverse.rotate ·)
 
-inductive EdgeKey (A : Type u) [DecidableEq A]
+inductive EdgeKey (A : Type u)
   | bridge (split : Finset (Finset A))
   | cycle (order : Finset (List (Finset A))) (hybrid : Option (Finset A))
       (endpoints : Finset (Finset A))

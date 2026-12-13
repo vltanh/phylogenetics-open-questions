@@ -97,7 +97,7 @@ def WeightedExperiment.thresholdBounds (E : WeightedExperiment) : Prop :=
   (∀ n, @Measurable (E.Model n) ℝ (E.measurableModel n) _ (E.diameter n)) ∧
   (∀ n k, @Measurable (E.Model n) ℝ (E.measurableModel n) _ (fun t => E.success n t k)) ∧
   (∀ n t k, 0 ≤ E.success n t k ∧ E.success n t k ≤ 1) ∧
-  (∀ ε : ℝ, 0 < ε → ∃ R : ℝ, ∀ n t k, 0 < k →
+  (∀ ε : ℝ, 0 < ε → ∃ R : ℝ, ∀ n t (k : ℕ), 0 < k →
     R ≤ E.diameter n t - Real.log k / 2 → E.success n t k ≤ ε) ∧
   (∀ n t k, 4 ≤ n → 0 < k →
     1 - recoveryFailureBound n k (E.minLength n) (E.diameter n t) ≤ E.success n t k)

@@ -13,14 +13,14 @@ abbrev Pattern := Fin 4 → Nucleotide
 abbrev Observation := Pattern × Bool
 
 /-- At u = 1 every row is uniform; below 1 the fidelity is 1-u. -/
-def kernel (u : ℝ) (a b : Nucleotide) : ℝ :=
+noncomputable def kernel (u : ℝ) (a b : Nucleotide) : ℝ :=
   if a = b then 1 - 3*u/4 else u/4
 
 def leftSide (alternate : Bool) (i : Fin 4) : Prop :=
   i.val = 0 ∨ i.val = (if alternate then 2 else 1)
 
 def parent (alternate : Bool) (a b : Nucleotide) (i : Fin 4) : Nucleotide :=
-  if leftSide alternate i then a else b
+  if i.val = 0 ∨ i.val = (if alternate then 2 else 1) then a else b
 
 /-- The nodes with states r, a and b are the root and the two cherry parents. -/
 noncomputable def history (alternate : Bool) (tau lambda : ℝ)
@@ -48,7 +48,7 @@ def solo (x : Pattern) : Prop :=
 def internalPattern (alternate : Bool) (x : Pattern) : Prop :=
   ∀ i j : Fin 4, x i = x j ↔ (leftSide alternate i ↔ leftSide alternate j)
 
-def distinguishingMass (tau : ℝ) : ℝ := tau * (1 - 3*tau/4) / 8
+noncomputable def distinguishingMass (tau : ℝ) : ℝ := tau * (1 - 3*tau/4) / 8
 
 noncomputable def resetFalse (alternate : Bool) (tau : ℝ) (x : Pattern) : ℝ := by
   classical
@@ -154,8 +154,8 @@ theorem arbitrarily_small_noise (eta : ℝ) (he : 0 < eta) :
 theorem sharp_margin (alternate : Bool) (tau : ℝ) (ht : 0 < tau) (ht' : tau ≤ 1/2) :
     let a := 12 / (4 : ℝ)^4 * distinguishingMass tau
     (∑ x : Pattern, if internalPattern alternate x then genuineMass alternate tau 0 x else 0) = a ∧
-    (∑ x : Pattern, observedMass alternate tau 0 (resetFalse alternate tau) (x, true) -
-      genuineMass alternate tau 0 x) = a := by
+    (∑ x : Pattern, (observedMass alternate tau 0 (resetFalse alternate tau) (x, true) -
+      genuineMass alternate tau 0 x)) = a := by
   sorry
 
 /-- Theorem 3, the joint laws of the two finite-branch alternatives are close. -/

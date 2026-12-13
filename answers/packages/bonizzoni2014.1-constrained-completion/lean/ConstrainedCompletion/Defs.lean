@@ -29,7 +29,7 @@ def NormalizedCompletion (I : Instance S C) (L : C → Finset S) : Prop :=
     ∀ c d (gain gain' : Bool), Compatible (Extent I L c gain) (Extent I L d gain')
 
 def ParentForest {E : Type} (p : E → Option E) : Prop :=
-  ∀ e, ∃ n, Function.iterate (fun x : Option E => x.bind p) n (some e) = none
+  ∀ e, ∃ n, Nat.iterate (fun x : Option E => x.bind p) n (some e) = none
 
 def Below {E : Type} (p : E → Option E) (child ancestor : E) : Prop :=
   Relation.TransGen (fun x y => p x = some y) child ancestor
@@ -56,7 +56,7 @@ def History.Realizes {nodes : ℕ} (H : History S C nodes) (I : Instance S C) : 
   ∀ c s, s ∉ I.positive c → s ∉ I.eligible c → ¬ H.Seen c true s
 
 def Feasible (I : Instance S C) : Prop :=
-  ∃ nodes (H : History S C nodes), H.Realizes I
+  ∃ nodes, ∃ H : History S C nodes, H.Realizes I
 
 def Unconflicted (I : Instance S C) (c : C) : Prop :=
   ∀ d, Compatible (I.positive c) (I.positive d)

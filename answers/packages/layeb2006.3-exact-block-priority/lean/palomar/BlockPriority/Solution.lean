@@ -2,7 +2,7 @@ import BlockPriority.Model
 
 open BlockPriority
 
-namespace BlockPrioritySolution
+namespace BlockPriorityChallenge
 
 /-- Lemma 1, minimum column count through a chosen anchor chain. -/
 theorem minimum_pair_length (lengths : Cell) (v : Library) (chain : List Cell)
@@ -77,4 +77,4 @@ theorem sweep_preserves_maximum {Move : Type} (moves searched : Set Move)
     IsGreatest (insert initial (moveScore '' moves)) finalScore := by
   sorry
 
-end BlockPrioritySolution
+end BlockPriorityChallenge

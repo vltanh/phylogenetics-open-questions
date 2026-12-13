@@ -12,11 +12,11 @@ open GuideIteration
 theorem affine_invariant {k : ℕ} (T : Tree k) (hT : cherry T)
     (g₀ gₑ m : ℝ) (h₀ : 0 ≤ g₀) (hₑ : 0 ≤ gₑ) (hm : 0 < m) (hg : 2*m < g₀+gₑ) :
     (∃ labels a,
-      matches T labels (projectEdges T a) ∧
+      «matches» T labels (projectEdges T a) ∧
       cost g₀ gₑ m (projectEdges T a) = g₀+gₑ+2*m ∧
       projectLeaves a = wrongAlignment k) ∧
-    (∀ labels a, matches T labels a → g₀+gₑ+2*m ≤ cost g₀ gₑ m a) ∧
-    (∀ labels a, matches T labels (projectEdges T a) →
+    (∀ labels a, «matches» T labels a → g₀+gₑ+2*m ≤ cost g₀ gₑ m a) ∧
+    (∀ labels a, «matches» T labels (projectEdges T a) →
       cost g₀ gₑ m (projectEdges T a) = g₀+gₑ+2*m →
       projectLeaves a = wrongAlignment k) := by
   sorry

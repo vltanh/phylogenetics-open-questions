@@ -8,7 +8,7 @@ namespace IndelignMergeChallenge
 theorem preserves_profile_column_order {r : ℕ} (lengths : Coord r)
     (path : List (Step r)) (legal : legalMerge lengths path) (i : Fin r) :
     ((decode emptyCoord path).flatMap fun col =>
-      ((col.filter fun a => a.1 = i).sort fun a b => a.2 ≤ b.2).map Prod.snd) =
+      ((col.filter fun a : ColumnToken r => a.1 = i).toList.mergeSort fun a b => decide (a.2 ≤ b.2)).map Prod.snd) =
       List.range (lengths i) := by
   sorry
 

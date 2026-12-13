@@ -107,7 +107,7 @@ def interior (q : Fin 5 → ℝ) : Prop := ∀ e, 0 < q e ∧ q e < 1
 
 noncomputable def fit : Fin 5 → ℝ := ![3/4, 255/256, 255/256, 255/256, 3/4]
 
-def Homology := (Fin 4 × ℕ) × (Fin 4 × ℕ)
+abbrev Homology := (Fin 4 × ℕ) × (Fin 4 × ℕ)
 
 def offset (a : List Column) (k : ℕ) (i : Fin 4) : ℕ :=
   ((a.take k).filter (fun c => (c i).isSome)).length

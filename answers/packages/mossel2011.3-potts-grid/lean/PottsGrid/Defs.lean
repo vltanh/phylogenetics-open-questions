@@ -65,12 +65,12 @@ def root (b h : ℕ) : Address b h :=
   ⟨⟨0, Nat.zero_lt_succ h⟩, fun a => Fin.elim0 a⟩
 
 def downPrefix {b h : ℕ} (v : Address b h) : Address b h :=
-  ⟨⟨v.1.val - 1, by omega⟩, fun a => v.2 ⟨a.val, by omega⟩⟩
+  ⟨⟨v.1.val - 1, by omega⟩, fun a => v.2 ⟨a.val, lt_of_lt_of_le a.isLt (Nat.sub_le _ _)⟩⟩
 
 def leafAddress {b h : ℕ} (a : Leaf b h) : Address b h :=
   ⟨⟨h, Nat.lt_succ_self h⟩, a⟩
 
-def prefix {b h : ℕ} (j : Fin h) (a : Leaf b h) : Address b h :=
+def «prefix» {b h : ℕ} (j : Fin h) (a : Leaf b h) : Address b h :=
   ⟨⟨j.val + 1, by omega⟩, fun i => a ⟨i.val, by omega⟩⟩
 
 def completeLeafLaw {b h q : ℕ} (fidelity : Address b h → ℝ)
@@ -89,8 +89,8 @@ def homogeneousSuccess (b h q : ℕ) (theta : ℝ) : ℝ :=
 def leafGridDistance {b h L : ℕ} (units : Address b h → Fin L)
     (labels : Equiv.Perm (Leaf b h)) (a c : Leaf b h) : ℕ := by
   classical
-  exact ∑ j : Fin h, if prefix j (labels a) = prefix j (labels c) then 0 else
-    (units (prefix j (labels a))).val + (units (prefix j (labels c))).val + 2
+  exact ∑ j : Fin h, if «prefix» j (labels a) = «prefix» j (labels c) then 0 else
+    (units («prefix» j (labels a))).val + (units («prefix» j (labels c))).val + 2
 
 def gridPatternLaw {b h q L : ℕ} (r : ℝ) (units : Address b h → Fin L)
     (labels : Equiv.Perm (Leaf b h)) (y : Pattern b h q) : ℝ :=

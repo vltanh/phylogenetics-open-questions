@@ -1,4 +1,4 @@
-import TKFStructural.Challenge
+import TKFStructural.Defs
 
 noncomputable section
 open scoped Classical
@@ -6,7 +6,7 @@ open scoped Classical
 
 open scoped BigOperators
 
-namespace TKFStructuralSolution
+namespace TKFStructuralChallenge
 
 open TKFStructural
 
@@ -84,4 +84,4 @@ theorem constrained_rate (s : Counts) (hR : 0 < s.loci) (hZ : 0 < s.mortal)
           «λ» = r * optimumMu s r ∧ μ = optimumMu s r)) := by
   sorry
 
-end TKFStructuralSolution
+end TKFStructuralChallenge

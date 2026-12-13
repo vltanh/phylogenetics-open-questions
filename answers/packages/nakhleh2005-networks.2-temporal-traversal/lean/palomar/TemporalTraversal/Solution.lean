@@ -52,7 +52,7 @@ theorem four_label_profile_components
     (hd : Completed singletonFamily [.tree, .reticulation, .tree] d) :
     Relation.ReflTransGen
       (ProfileMove singletonFamily [.tree, .reticulation, .tree]) c d ↔
-      c[1]? = d[1]? := by
+      c.tail.head? = d.tail.head? := by
   sorry
 
 end TemporalTraversalChallenge

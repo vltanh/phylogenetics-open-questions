@@ -1,9 +1,9 @@
-import ClawLikelihood.Challenge
+import ClawLikelihood.Model
 
 noncomputable section
 
-namespace ClawLikelihoodSolution
-open ClawLikelihoodChallenge
+namespace ClawLikelihoodChallenge
+open ClawLikelihood
 
 /-- Zero length on a chosen branch gives a separable two-coordinate objective. -/
 theorem face_optimum (u : Counts) (valid : u.valid)
@@ -32,4 +32,4 @@ theorem interior_saddles (σ : Equiv.Perm (Fin 3)) :
     interiorSaddle saddleCounts (permutedPoint σ (1/10) (1/10) (1/2)) := by
   sorry
 
-end ClawLikelihoodSolution
+end ClawLikelihoodChallenge

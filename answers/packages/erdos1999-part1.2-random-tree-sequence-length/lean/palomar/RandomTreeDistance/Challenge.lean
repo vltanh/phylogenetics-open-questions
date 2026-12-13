@@ -44,7 +44,7 @@ theorem uniform_fixed_confidence (exp : Experiment) (f g ε : ℝ) (hf₀ : 0 < 
     (hcor : exp.correlationBound (fun _ => f))
     (hsufficient : exp.sufficientBound (fun _ => f) (fun _ => g))
     (hdiam : exp.uniformDiameterFacts) :
-    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ n in atTop, ∀ sites : ℕ, 0 < sites →
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ (n : ℕ) in atTop, ∀ sites : ℕ, 0 < sites →
       (1 - ε ≤ exp.jointSuccess n sites → Real.exp (c * Real.sqrt n) ≤ (sites : ℝ)) ∧
       (Real.exp (C * Real.sqrt n) ≤ (sites : ℝ) → 1 - ε ≤ exp.jointSuccess n sites) := by
   sorry
@@ -64,9 +64,9 @@ theorem yule_polynomial_bounds (exp : Experiment) (f g : ℝ) (hf₀ : 0 < f)
     (hsufficient : exp.sufficientBound (fun _ => f) (fun _ => g))
     (hdiam : exp.yuleDiameterFacts) :
     ∃ a A : ℝ, 0 < a ∧ 0 < A ∧
-      (∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, ∀ sites : ℕ, 0 < sites →
+      (∀ ε : ℝ, 0 < ε → ∀ᶠ (n : ℕ) in atTop, ∀ sites : ℕ, 0 < sites →
         (sites : ℝ) ≤ Real.exp (a * Real.log n) → exp.jointSuccess n sites ≤ 1 / 2 + ε) ∧
-      (∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, ∀ sites : ℕ, 0 < sites →
+      (∀ ε : ℝ, 0 < ε → ∀ᶠ (n : ℕ) in atTop, ∀ sites : ℕ, 0 < sites →
         Real.exp (A * Real.log n) ≤ (sites : ℝ) → 1 - ε ≤ exp.jointSuccess n sites) := by
   sorry
 
@@ -78,12 +78,12 @@ theorem variable_rate_bounds (uniform yule : Experiment) (ε : ℝ)
     (hyuleUpper : yule.sufficientBound (fun n => 1 / Real.log n)
       (fun n => Real.log (Real.log n) / Real.log n))
     (huniform : uniform.uniformDiameterFacts) (hyule : yule.yuleDiameterFacts) :
-    (∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ n in atTop, ∀ sites : ℕ, 0 < sites →
+    (∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ (n : ℕ) in atTop, ∀ sites : ℕ, 0 < sites →
       (1 - ε ≤ uniform.jointSuccess n sites →
         Real.exp (c * Real.sqrt n / Real.log n) ≤ (sites : ℝ)) ∧
       (Real.exp (C * Real.sqrt n * Real.log (Real.log n) / Real.log n) ≤ (sites : ℝ) →
         1 - ε ≤ uniform.jointSuccess n sites)) ∧
-    (∃ A : ℝ, 0 < A ∧ ∀ η : ℝ, 0 < η → ∀ᶠ n in atTop, ∀ sites : ℕ, 0 < sites →
+    (∃ A : ℝ, 0 < A ∧ ∀ η : ℝ, 0 < η → ∀ᶠ (n : ℕ) in atTop, ∀ sites : ℕ, 0 < sites →
       Real.exp (A * Real.log (Real.log n)) ≤ (sites : ℝ) → 1 - η ≤ yule.jointSuccess n sites) := by
   sorry
 

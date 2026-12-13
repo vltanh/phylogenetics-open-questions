@@ -19,7 +19,7 @@ structure GeneTree (vertices species : ℕ) where
 def SimplePath {v : ℕ} (adjacent : Fin v → Fin v → Prop)
     (a b : Fin v) (path : List (Fin v)) : Prop :=
   path.head? = some a ∧ path.getLast? = some b ∧
-    path.Chain' adjacent ∧ path.Nodup
+    path.IsChain adjacent ∧ path.Nodup
 
 def IsBinaryTree {v n : ℕ} (G : GeneTree v n) : Prop := by
   classical
@@ -74,7 +74,7 @@ def Quartet (n : ℕ) := {q : Fin 4 ↪ Fin n // StrictMono (fun i => q i)}
 instance {n : ℕ} : CoeFun (Quartet n) (fun _ => Fin 4 → Fin n) :=
   ⟨fun q => q.val⟩
 
-instance {n : ℕ} : Fintype (Quartet n) := by
+noncomputable instance {n : ℕ} : Fintype (Quartet n) := by
   classical
   unfold Quartet
   infer_instance

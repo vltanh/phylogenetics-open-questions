@@ -1,8 +1,5 @@
-module
+import BackboneSplits.Main
 
-public import BackboneSplits.Main
-
-@[expose] public section
 
 namespace BackboneSplitsChallenge
 

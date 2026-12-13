@@ -13,14 +13,14 @@ abbrev Pattern := Fin 4 → Nucleotide
 abbrev Observation := Pattern × Bool
 
 /-- At u = 1 every row is uniform; below 1 the fidelity is 1-u. -/
-def kernel (u : ℝ) (a b : Nucleotide) : ℝ :=
+noncomputable def kernel (u : ℝ) (a b : Nucleotide) : ℝ :=
   if a = b then 1 - 3*u/4 else u/4
 
 def leftSide (alternate : Bool) (i : Fin 4) : Prop :=
   i.val = 0 ∨ i.val = (if alternate then 2 else 1)
 
 def parent (alternate : Bool) (a b : Nucleotide) (i : Fin 4) : Nucleotide :=
-  if leftSide alternate i then a else b
+  if i.val = 0 ∨ i.val = (if alternate then 2 else 1) then a else b
 
 /-- The nodes with states r, a and b are the root and the two cherry parents. -/
 noncomputable def history (alternate : Bool) (tau lambda : ℝ)
@@ -48,7 +48,7 @@ def solo (x : Pattern) : Prop :=
 def internalPattern (alternate : Bool) (x : Pattern) : Prop :=
   ∀ i j : Fin 4, x i = x j ↔ (leftSide alternate i ↔ leftSide alternate j)
 
-def distinguishingMass (tau : ℝ) : ℝ := tau * (1 - 3*tau/4) / 8
+noncomputable def distinguishingMass (tau : ℝ) : ℝ := tau * (1 - 3*tau/4) / 8
 
 noncomputable def resetFalse (alternate : Bool) (tau : ℝ) (x : Pattern) : ℝ := by
   classical

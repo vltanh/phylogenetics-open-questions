@@ -4,7 +4,7 @@ noncomputable section
 
 open TransversalRooting
 
-namespace TransversalRootingSolution
+namespace TransversalRootingChallenge
 
 /-- Fixed covering quintets separate distinct cycle root edges. -/
 theorem covering_panels_identify_arc {m : ℕ} (hm : 5 ≤ m)
@@ -38,4 +38,4 @@ theorem attachment_minimizers_identify_split {L : Type*} (away : Set L)
     ∀ x, x ∈ away ↔ ∀ y, attenuation (depth x) ≤ attenuation (depth y) := by
   sorry
 
-end TransversalRootingSolution
+end TransversalRootingChallenge

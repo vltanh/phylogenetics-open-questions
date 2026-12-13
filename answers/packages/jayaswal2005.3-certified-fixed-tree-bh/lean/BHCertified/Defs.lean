@@ -45,7 +45,7 @@ noncomputable def normalizedCap {K : Type} [Fintype K] [DecidableEq K]
 
 noncomputable def greedyRow {k : ℕ} (lo hi : Fin k → ℝ) (i : Fin k) : ℝ :=
   lo i + min (hi i - lo i)
-    (max 0 (1 - (∑ j, lo j) - ∑ j ∈ Finset.univ.filter (fun j => j < i), hi j - lo j))
+    (max 0 (1 - (∑ j, lo j) - ∑ j ∈ Finset.univ.filter (fun j => j < i), (hi j - lo j)))
 
 abbrev Tripod (k : ℕ) := (Fin k → ℝ) × (Fin 3 → Fin k → Fin k → ℝ)
 
@@ -65,11 +65,11 @@ def strictLocal {k : ℕ} (f : Tripod k → ℝ) (q : Tripod k) : Prop :=
 
 def sign (n : ℕ) : ℝ := if n % 2 = 0 then -1 else 1
 
-def frustrated (a b c : ℝ) (s : Fin 3 → Fin 2) : ℝ :=
+noncomputable def frustrated (a b c : ℝ) (s : Fin 3 → Fin 2) : ℝ :=
   (1+a*sign (s 0).val*sign (s 1).val
     +b*sign (s 0).val*sign (s 2).val-c*sign (s 1).val*sign (s 2).val)/8
 
-def twoBlocks (a b c : ℝ) (s : Fin 3 → Fin 4) : ℝ :=
+noncomputable def twoBlocks (a b c : ℝ) (s : Fin 3 → Fin 4) : ℝ :=
   if (s 0).val/2 = (s 1).val/2 ∧ (s 1).val/2 = (s 2).val/2 then
     (1+a*sign (s 0).val*sign (s 1).val
       +b*sign (s 0).val*sign (s 2).val-c*sign (s 1).val*sign (s 2).val)/16
@@ -79,7 +79,7 @@ noncomputable def pivot {k : ℕ} (data : (Fin 3 → Fin k) → ℝ) (leaf : Fin
   let root : Fin k → ℝ := fun i => ∑ s : Fin 3 → Fin k, if s leaf = i then data s else 0
   ⟨root, fun j i b => (∑ s : Fin 3 → Fin k, if s leaf = i ∧ s j = b then data s else 0)/root i⟩
 
-def smoothed (a b c epsilon : ℝ) (s : Fin 3 → Fin 4) : ℝ :=
+noncomputable def smoothed (a b c epsilon : ℝ) (s : Fin 3 → Fin 4) : ℝ :=
   (1-epsilon)*twoBlocks a b c s + epsilon/64
 
 end BHCertified

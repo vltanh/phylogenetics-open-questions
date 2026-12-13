@@ -14,7 +14,7 @@ inductive Taxon where
   | bottom
   | sentinel
   | dummy (index : Nat)
-  | master (variable : Nat) (negated : Bool)
+  | master («variable» : Nat) (negated : Bool)
   | occurrence (constraint : Nat) (position : Fin 3)
   deriving DecidableEq
 
@@ -119,7 +119,7 @@ def Satisfiable (clauses : List Clause) : Prop :=
   ∃ g : Nat → Bool, ∀ q ∈ clauses, ¬ (g q.1 = g q.2.1 ∧ g q.2.1 = g q.2.2)
 
 inductive Ref where
-  | variable (index : Nat) (negated : Bool)
+  | «variable» (index : Nat) (negated : Bool)
   | constant (value : Bool)
   deriving DecidableEq
 
@@ -130,9 +130,9 @@ def row (x y z : Ref) : Constraint := fun i =>
 
 def constraints (n : Nat) (clauses : List Clause) : List Constraint :=
   ((List.range n).flatMap fun i =>
-    [row (.variable i false) (.variable i true) (.constant false),
-     row (.variable i false) (.variable i true) (.constant true)]) ++
-  clauses.map (fun q => row (.variable q.1 false) (.variable q.2.1 false) (.variable q.2.2 true))
+    [row (.«variable» i false) (.«variable» i true) (.constant false),
+     row (.«variable» i false) (.«variable» i true) (.constant true)]) ++
+  clauses.map (fun q => row (.«variable» q.1 false) (.«variable» q.2.1 false) (.«variable» q.2.2 true))
 
 def positions : List (Fin 3) := [0, 1, 2]
 
@@ -142,7 +142,7 @@ def booleanTaxa (n : Nat) (count : Nat) : List Taxon :=
 
 def ties (x : Taxon) (ref : Ref) : List Triple :=
   match ref with
-  | .variable i b => [⟨.a, x, .master i b⟩, ⟨.b, x, .master i b⟩]
+  | .«variable» i b => [⟨.a, x, .master i b⟩, ⟨.b, x, .master i b⟩]
   | .constant false => [⟨.b, x, .a⟩]
   | .constant true => [⟨.a, x, .b⟩]
 

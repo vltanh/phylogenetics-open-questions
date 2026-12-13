@@ -25,9 +25,18 @@ def draft_targets():
         "namespace HotNoisyCore\n", "namespace HotNoisyCoreChallenge\n\nopen HotNoisyCore\n"
     ).replace("end HotNoisyCore\n", "end HotNoisyCoreChallenge\n")
     assert template == challenge
+    arguments = {
+        "sharedPairs": " h t x y",
+        "columnOrder": " h t hh ht",
+        "binaryCount": " a b r hr ha hb",
+        "shuffleRecurrence": " m hm counts first last e hasLast",
+        "prefixMinimum": " word counts first last a",
+        "thresholdOptimal": " word tau positive atMostOne",
+        "classwiseOptimal": " classes tau positive atMostOne",
+    }
     solution_template = re.sub(
         r"(theorem (\w+)[\s\S]*?:= by\n)  sorry",
-        lambda match: match[1] + "  exact HotNoisyCore." + match[2],
+        lambda match: match[1] + "  exact HotNoisyCore." + match[2] + arguments[match[2]],
         challenge.replace("import HotNoisyCore.Defs", "import HotNoisyCore.Main"),
     )
     assert solution_template == solution

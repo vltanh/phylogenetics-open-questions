@@ -92,8 +92,8 @@ def inc {n : ℕ} (chosen : Finset (Match n)) (m : Match n) : ℝ :=
 def tracePolytope {n : ℕ} (edges : Conflicts n) : Set (Match n → ℝ) :=
   convexHull ℝ { p | ∃ chosen : Finset (Match n), trace edges chosen ∧ p = inc chosen }
 
-def score {n : ℕ} (point : Match n → ℝ) (matches : Finset (Match n)) : ℝ :=
-  ∑ m ∈ matches, point m
+def score {n : ℕ} (point : Match n → ℝ) («matches» : Finset (Match n)) : ℝ :=
+  ∑ m ∈ «matches», point m
 
 def traceCutFace {n : ℕ} (ambient : Conflicts n) (cut : Finset (Match n))
     (rhs : ℝ) : Set (Match n → ℝ) :=
@@ -121,7 +121,7 @@ def unitBox {n : ℕ} (edges : Conflicts n) (point : Match n → ℝ) : Prop :=
     ∀ m, m ∉ traceVariables edges → point m = 0
 
 def deficit {n : ℕ} (point : Match n → ℝ) (e : Fin n × Fin n) : ℝ :=
-  ∑ f ∈ attachments e, 1 - point f
+  ∑ f ∈ attachments e, (1 - point f)
 
 def pairBounds {n : ℕ} (edges : Conflicts n) (point : Match n → ℝ) : Prop :=
   ∀ p ∈ edges, point (.vertex p.1) + point (.vertex p.2) ≤ 1 + deficit point p

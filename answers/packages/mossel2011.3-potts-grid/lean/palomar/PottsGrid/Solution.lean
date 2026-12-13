@@ -77,7 +77,7 @@ theorem logarithmic_complete_grid_recovery (b q L : ℕ)
     (hASR : ∃ a : ℝ, 0 < a ∧ ∀ h, 1/(q : ℝ) + a ≤
       homogeneousSuccess b h q (r^L)) :
     ∃ A : (h k : ℕ) → (Fin k → Pattern b h q) → Leaf b h → Leaf b h → ℕ,
-    ∃ C : ℝ, 0 < C ∧ ∀ h k δ, 1 ≤ h → 0 < δ → δ < 1 →
+    ∃ C : ℝ, 0 < C ∧ ∀ (h k : ℕ) (δ : ℝ), 1 ≤ h → 0 < δ → δ < 1 →
       C * (Real.log ((b : ℝ)^h) + Real.log (1/δ)) ≤ (k : ℝ) →
       ∀ (edges : Address b h → Fin L) (labels : Equiv.Perm (Leaf b h)),
         1 - δ ≤ ∑ Y : Fin k → Pattern b h q,

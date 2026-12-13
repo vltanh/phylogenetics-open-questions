@@ -33,20 +33,20 @@ def binarySystem (splits : Finset (Finset X)) : Prop :=
 def projected (y s : Finset X) : Finset ↥y :=
   Finset.univ.filter (fun x => x.val ∈ s)
 
-def displaysRestriction (y : Finset X) (partial : Finset (Finset ↥y))
+def displaysRestriction (y : Finset X) («partial» : Finset (Finset ↥y))
     (full : Finset (Finset X)) : Prop :=
   ∀ t : Finset ↥y, nontrivial t →
-    (displays partial t ↔ ∃ s ∈ full, sameSplit (projected y s) t)
+    (displays «partial» t ↔ ∃ s ∈ full, sameSplit (projected y s) t)
 
-def projectionValid (y : Finset X) (partial : Finset (Finset ↥y)) (s : Finset X) : Prop :=
-  nontrivial (projected y s) → displays partial (projected y s)
+def projectionValid (y : Finset X) («partial» : Finset (Finset ↥y)) (s : Finset X) : Prop :=
+  nontrivial (projected y s) → displays «partial» (projected y s)
 
-def extends (required full : Finset (Finset X)) : Prop :=
+def «extends» (required full : Finset (Finset X)) : Prop :=
   ∀ s ∈ required, displays full s
 
 def feasible (required : Finset (Finset X)) (y : Finset X)
-    (partial : Finset (Finset ↥y)) (full : Finset (Finset X)) : Prop :=
-  binarySystem full ∧ extends required full ∧ displaysRestriction y partial full
+    («partial» : Finset (Finset ↥y)) (full : Finset (Finset X)) : Prop :=
+  binarySystem full ∧ «extends» required full ∧ displaysRestriction y «partial» full
 
 def weightOf (weight : Finset X → ℚ) (edges : Finset (Finset X)) : ℚ :=
   ∑ p ∈ edges, weight p
@@ -56,10 +56,10 @@ def isMatching (edges : Finset (Finset X)) : Prop :=
     (∀ p ∈ edges, ∀ q ∈ edges, p ≠ q → Disjoint p q)
 
 noncomputable def allowed (edges required : Finset (Finset X))
-    (y : Finset X) (partial : Finset (Finset ↥y)) : Finset (Finset X) := by
+    (y : Finset X) («partial» : Finset (Finset ↥y)) : Finset (Finset X) := by
   classical
   exact edges.filter
-    (fun p => (∀ s ∈ required, compatible p s) ∧ projectionValid y partial p)
+    (fun p => (∀ s ∈ required, compatible p s) ∧ projectionValid y «partial» p)
 
 noncomputable def cherryWeight (weight : Finset X → ℚ)
     (edges full : Finset (Finset X)) : ℚ := by

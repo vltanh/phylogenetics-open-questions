@@ -1,8 +1,5 @@
-module
+import ParityEvents.Main
 
-public import ParityEvents.Main
-
-@[expose] public section
 
 namespace ParityEventsChallenge
 

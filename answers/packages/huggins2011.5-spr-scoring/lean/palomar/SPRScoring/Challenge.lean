@@ -64,9 +64,9 @@ theorem subdivisionCharge (W A d : ℝ) :
   sorry
 
 theorem crossMoment {p : ℕ} (W h : ℝ) (a A : Fin p → ℝ) :
-    (∑ x, W*(a x+h)^2-2*A x*(a x+h)) =
-    (∑ x, W*(a x)^2-2*A x*a x) + (p : ℝ)*W*h^2 +
-    2*h*(∑ x, W*a x-A x) := by
+    (∑ x, (W*(a x+h)^2-2*A x*(a x+h))) =
+    (∑ x, (W*(a x)^2-2*A x*a x)) + (p : ℝ)*W*h^2 +
+    2*h*(∑ x, (W*a x-A x)) := by
   sorry
 
 theorem strictTrap :

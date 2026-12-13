@@ -72,7 +72,7 @@ def Fits (T : BinaryTree V) {S : Type*} (observed : V → S) (assign : V → S) 
 
 noncomputable def EdgeSum (T : BinaryTree V) {S : Type*}
     (d : S → S → ℕ) (assign : V → S) : ℕ :=
-  ∑ e ∈ Edges T, d (assign (Quotient.out e).1) (assign (Quotient.out e).2)
+  ∑ e ∈ Edges T, d (assign (@Quotient.out (V × V) (Sym2.Rel.setoid V) e).1) (assign (@Quotient.out (V × V) (Sym2.Rel.setoid V) e).2)
 
 noncomputable def Minimum {S : Type*} (cost : (V → S) → ℕ) (T : BinaryTree V)
     (observed : V → S) : ℕ := sInf {x | ∃ A, Fits T observed A ∧ x = cost A}

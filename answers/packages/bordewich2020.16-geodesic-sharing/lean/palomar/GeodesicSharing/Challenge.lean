@@ -3,6 +3,7 @@ public import Mathlib
 public noncomputable section
 
 namespace GeodesicSharing
+open scoped NNReal ENNReal
 
 /-- Bit sets encode split orientations and also give arbitrarily many fresh auxiliary names. -/
 abbrev V := Finset Nat
@@ -131,6 +132,7 @@ def vertices (G : Network) : Finset V := G.image Prod.fst ∪ G.image (fun e => 
 end GeodesicSharing
 
 namespace GeodesicSharingChallenge
+open scoped NNReal ENNReal
 open GeodesicSharing
 
 theorem decompose (X : Finset V) (d : Dist) (hd : validMetric X d) :

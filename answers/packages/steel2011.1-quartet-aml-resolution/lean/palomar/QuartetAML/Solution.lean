@@ -45,20 +45,20 @@ theorem ordinary_sampling_limit (p : Rates) (hp : ∀ e, p e ∈ Set.Ioo 0 (1/2)
     (hnear : rateDistance p ≤ 1/100000) :
     let mu := pureLaw trueSplit p
     (Tendsto (fun n => sampleProbability mu n (fun v => allWrong v 0 0 0)) atTop
-      (𝓝 (if p 2 = p 3 then wrongLimit p else 0))) ∧
+      (nhds (if p 2 = p 3 then wrongLimit p else 0))) ∧
     (Tendsto (fun n => sampleProbability mu n allContracted) atTop
-      (𝓝 (if p 2 = p 3 then 1 - wrongLimit p else 1))) := by
+      (nhds (if p 2 = p 3 then 1 - wrongLimit p else 1))) := by
   sorry
 
 /-- Differential vanishing floors give a strictly positive wrong internal edge. -/
 theorem differential_floor_limit (delta eta : ℕ → ℝ)
     (hdpos : ∀ n, delta n ∈ Set.Ioo 0 (1/2)) (hepos : ∀ n, eta n ∈ Set.Ioo 0 (1/2))
-    (hdzero : Tendsto delta atTop (𝓝 0))
-    (hrate : Tendsto (fun n => Real.sqrt (n : ℝ) * delta n) atTop atTop)
-    (he : Tendsto (fun n => eta n / delta n) atTop (𝓝 0)) :
+    (hdzero : Tendsto delta atTop (nhds 0))
+    (hrate : Tendsto (fun n : ℕ => Real.sqrt (n : ℝ) * delta n) atTop atTop)
+    (he : Tendsto (fun n => eta n / delta n) atTop (nhds 0)) :
     ∃ bound : ℝ, 0 < bound ∧
       Tendsto (fun n => sampleProbability referenceLaw n
-        (fun mu => allWrong mu (delta n) (eta n) bound)) atTop (𝓝 1) := by
+        (fun mu => allWrong mu (delta n) (eta n) bound)) atTop (nhds 1) := by
   sorry
 
 end QuartetAML

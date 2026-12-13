@@ -54,51 +54,51 @@ structure CutSummary (E : Type) where
   hits : Finset ℕ
   reach : E → E → Prop
 
-noncomputable def liveAt (p : Problem E) (prefix : Finset E) : Finset E := by
+noncomputable def liveAt (p : Problem E) («prefix» : Finset E) : Finset E := by
   classical
-  exact prefix.filter fun a =>
-    ∃ b ∈ p.allowed \ prefix, p.arcs a b ∨ p.arcs b a ∨
+  exact «prefix».filter fun a =>
+    ∃ b ∈ p.allowed \ «prefix», p.arcs a b ∨ p.arcs b a ∨
       ∃ rule ∈ p.rules, (rule.left = a ∧ rule.right = b) ∨
                          (rule.left = b ∧ rule.right = a)
 
-def finished (p : Problem E) (prefix : Finset E) (o : Obligation E) : Prop :=
-  o.candidates ∩ p.allowed ⊆ prefix
+def finished (p : Problem E) («prefix» : Finset E) (o : Obligation E) : Prop :=
+  o.candidates ∩ p.allowed ⊆ «prefix»
 
-noncomputable def prefixValid (p : Problem E) (prefix picked : Finset E) : Prop :=
-  picked ⊆ p.allowed ∩ prefix ∧
-    (∀ o ∈ p.obligations, finished p prefix o → covers picked o) ∧
+noncomputable def prefixValid (p : Problem E) («prefix» picked : Finset E) : Prop :=
+  picked ⊆ p.allowed ∩ «prefix» ∧
+    (∀ o ∈ p.obligations, finished p «prefix» o → covers picked o) ∧
     (∀ o ∈ p.obligations, o.exact = true → (picked ∩ o.candidates).card ≤ 1) ∧
-    (∀ r ∈ p.rules, r.left ∈ prefix → r.right ∈ prefix → respects picked r) ∧
+    (∀ r ∈ p.rules, r.left ∈ «prefix» → r.right ∈ «prefix» → respects picked r) ∧
     ∀ i, ¬ Relation.TransGen (onSelection p picked) i i
 
-noncomputable def signature (p : Problem E) (prefix picked : Finset E) : CutSummary E := by
+noncomputable def signature (p : Problem E) («prefix» picked : Finset E) : CutSummary E := by
   classical
-  let live := liveAt p prefix
+  let live := liveAt p «prefix»
   exact ⟨picked ∩ live,
     (range p.obligations.length).filter (fun j =>
-      ∃ o, p.obligations[j]? = some o ∧ ¬ finished p prefix o ∧
+      ∃ o, p.obligations[j]? = some o ∧ ¬ finished p «prefix» o ∧
         (picked ∩ o.candidates).Nonempty),
     fun a b => a ∈ live ∧ b ∈ live ∧ Relation.TransGen (onSelection p picked) a b⟩
 
-theorem equivalent_suffixes {p : Problem E} {prefix x y : Finset E}
+theorem equivalent_suffixes {p : Problem E} {«prefix» x y : Finset E}
     (hclosed : ∀ r ∈ p.rules, r.left ∈ p.allowed ∧ r.right ∈ p.allowed)
-    (hx : prefixValid p prefix x) (hy : prefixValid p prefix y)
-    (hsame : signature p prefix x = signature p prefix y)
-    {suffix : Finset E} (hdisjoint : Disjoint prefix suffix) :
+    (hx : prefixValid p «prefix» x) (hy : prefixValid p «prefix» y)
+    (hsame : signature p «prefix» x = signature p «prefix» y)
+    {suffix : Finset E} (hdisjoint : Disjoint «prefix» suffix) :
     feasible p (x ∪ suffix) ↔ feasible p (y ∪ suffix) := by
   sorry
 
-noncomputable def suffixOptima (p : Problem E) (prefix picked : Finset E) :
+noncomputable def suffixOptima (p : Problem E) («prefix» picked : Finset E) :
     Finset (Finset E) := by
   classical
-  exact (p.allowed \ prefix).powerset.filter fun x => feasible p (picked ∪ x) ∧
-    ∀ y ⊆ p.allowed \ prefix, feasible p (picked ∪ y) → cost p x ≤ cost p y
+  exact (p.allowed \ «prefix»).powerset.filter fun x => feasible p (picked ∪ x) ∧
+    ∀ y ⊆ p.allowed \ «prefix», feasible p (picked ∪ y) → cost p x ≤ cost p y
 
-theorem suffix_optima_by_signature {p : Problem E} {prefix x y : Finset E}
+theorem suffix_optima_by_signature {p : Problem E} {«prefix» x y : Finset E}
     (hclosed : ∀ r ∈ p.rules, r.left ∈ p.allowed ∧ r.right ∈ p.allowed)
-    (hx : prefixValid p prefix x) (hy : prefixValid p prefix y)
-    (hsame : signature p prefix x = signature p prefix y) :
-    suffixOptima p prefix x = suffixOptima p prefix y := by
+    (hx : prefixValid p «prefix» x) (hy : prefixValid p «prefix» y)
+    (hsame : signature p «prefix» x = signature p «prefix» y) :
+    suffixOptima p «prefix» x = suffixOptima p «prefix» y := by
   sorry
 
 noncomputable def branch {n : ℕ} (p : Problem (Fin n))
@@ -177,14 +177,14 @@ noncomputable def compileAffine {V : Type} [Fintype V] [DecidableEq V] {m : ℕ}
     (a : Affine V m) : Problem (Tile V m) := by
   classical
   let available := templates a
-  let states := (univ : Finset (V × Fin m)).toList.map fun (v,c) =>
+  let states : List (Obligation (Tile V m)) := (univ : Finset (V × Fin m)).toList.map fun (v,c) =>
     ⟨available.filter (fun t => t = .state v c false ∨ t = .state v c true), true⟩
   let edgeColumns := (a.branches ×ˢ (univ : Finset (Fin m))).toList
-  let covered := edgeColumns.map fun ((u,v),c) =>
+  let covered : List (Obligation (Tile V m)) := edgeColumns.map fun ((u,v),c) =>
     ⟨available.filter (fun t => match t with
       | .edge p q l r _ _ => p = u ∧ q = v ∧ l ≤ c ∧ c ≤ r
       | .state _ _ _ => False), true⟩
-  let rules := (available ×ˢ available).toList.filterMap
+  let rules : List (Rule (Tile V m)) := (available ×ˢ available).toList.filterMap
     (fun (t,w) => match t,w with
     | .edge u v l r alpha beta, .state p j k =>
         if (p = u ∧ k = alpha ∨ p = v ∧ k = beta) ∧ l ≤ j ∧ j ≤ r

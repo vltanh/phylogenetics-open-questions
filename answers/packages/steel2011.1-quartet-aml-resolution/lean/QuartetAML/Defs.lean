@@ -14,7 +14,7 @@ abbrev Choice := Fin 7 → Bool × Bool
 
 def trueSplit : Split := 0
 def internal : Edge := 4
-def referenceRates : Rates := ![398/1000, 346/1000, 3/1000, 3/1000, 134/1000]
+noncomputable def referenceRates : Rates := ![398/1000, 346/1000, 3/1000, 3/1000, 134/1000]
 
 def changed (k : Split) (x : Pattern) (ancestors : Bool × Bool) (edge : Edge) : Bool :=
   if edge = internal then

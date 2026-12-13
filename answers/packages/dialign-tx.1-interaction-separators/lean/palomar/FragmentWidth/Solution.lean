@@ -9,11 +9,11 @@ set_option autoImplicit false
 theorem encodingExact {n : ℕ} (F : Library n) (valid : F.valid) (chosen : Finset (Fin n)) :
     F.consistent chosen ↔
       ∃ s : State n, F.accepts s ∧ (∀ f, s.chosen f = true ↔ f ∈ chosen) := by
-  exact FragmentWidth.encodingExact
+  exact FragmentWidth.encodingExact F valid chosen
 
 theorem glueOrders {n : ℕ} (U V : Finset (Vertex n)) (s t : State n) :
     agrees (U ∩ V) s t ↔ ∃ merged : State n, agrees U s merged ∧ agrees V t merged := by
-  exact FragmentWidth.glueOrders
+  exact FragmentWidth.glueOrders U V s t
 
 theorem decompositionExact {n : ℕ} (F : Library n) (T : Decomposition n)
     (valid : T.valid F) (constraintHome : Constraint n → ℕ) (flagHome : Fin n → ℕ)
@@ -29,7 +29,7 @@ theorem decompositionExact {n : ℕ} (F : Library n) (T : Decomposition n)
       (∀ c ∈ F.constraints, c.holds (states (constraintHome c))) ∧
       value = ∑ f : Fin n,
         if (states (flagHome f)).chosen f then (F.fragments f).weight else 0) := by
-  exact FragmentWidth.decompositionExact
+  exact FragmentWidth.decompositionExact F T valid constraintHome flagHome scopeHome bitHome value
 
 theorem bandCertificate {n : ℕ} (F : Library n) (valid : F.valid)
     (shifts : ℕ → ℤ) (d J : ℕ) (width : banded F shifts d)
@@ -40,7 +40,7 @@ theorem bandCertificate {n : ℕ} (F : Library n) (valid : F.valid)
     (∀ v : Vertex n, ∀ a b c : ℤ, a ≤ b → b ≤ c →
       v ∈ bandBag F shifts d a → v ∈ bandBag F shifts d c → v ∈ bandBag F shifts d b) ∧
     (∀ t, (bandBag F shifts d t).card ≤ (F.active.image Prod.fst).card * (d + 2) + J) := by
-  exact FragmentWidth.bandCertificate
+  exact FragmentWidth.bandCertificate F valid shifts d J width concurrency
 
 theorem greedyWitness :
     witness.valid ∧

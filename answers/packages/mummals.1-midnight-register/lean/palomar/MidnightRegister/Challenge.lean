@@ -63,7 +63,7 @@ theorem finite_signal_bound {a r m k : ℕ}
     (ε δ : ℚ) (hε : 0 ≤ ε ∧ ε ≤ 1) (hδ : 0 ≤ δ)
     (distance : (secondMoment a r ε)^m - 1 ≤ 4 * δ^2)
     (propose : Observation a r m k → Prediction r) (legal : ∀ x, admissible m k (propose x)) :
-    jointMean ε (fun x j => recall m (propose x) j) ≤
+    jointMean ε (fun x j => «recall» m (propose x) j) ≤
       min 1 (gamma r m k / (k : ℚ) + δ) := by
   sorry
 

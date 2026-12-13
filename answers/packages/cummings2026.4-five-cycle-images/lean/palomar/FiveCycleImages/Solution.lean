@@ -2,7 +2,7 @@ import FiveCycleImages.Defs
 
 open FiveCycleImages
 
-namespace FiveCycleImagesSolution
+namespace FiveCycleImagesChallenge
 
 theorem pendant_B_image (o : Obs9) :
     (∀ p : Params, domain04 p → member04 false (output04 false p)) ∧
@@ -29,4 +29,4 @@ theorem central_arc_image (o : Obs8) :
     (member6 o ↔ ∃! p : Params, domain6 p ∧ output6 p = o) := by
   sorry
 
-end FiveCycleImagesSolution
+end FiveCycleImagesChallenge

@@ -1,4 +1,4 @@
-import AnchorMechanism.Challenge
+import AnchorMechanism.Defs
 
 namespace AnchorMechanismChallenge
 

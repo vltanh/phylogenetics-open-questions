@@ -5,7 +5,7 @@ noncomputable section
 open FossilClock
 open scoped BigOperators
 
-namespace FossilClockSolution
+namespace FossilClockChallenge
 
 theorem interval_mass_difference (rate t low high : ℝ)
     (hwidth : low < high) (hfound : low < t) :
@@ -53,4 +53,4 @@ theorem conditioning_sign_changes :
     0 < d (2001/2000) ∧ d (1001/1000) < 0 ∧ 0 < d (11/10) ∧ d (9/5) < 0 := by
   sorry
 
-end FossilClockSolution
+end FossilClockChallenge

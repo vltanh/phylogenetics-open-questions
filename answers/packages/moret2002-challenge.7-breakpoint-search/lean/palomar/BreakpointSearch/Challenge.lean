@@ -1,8 +1,5 @@
-module
+import BreakpointSearch.Defs
 
-public import BreakpointSearch.Defs
-
-@[expose] public section
 
 namespace BreakpointSearchChallenge
 

@@ -10,6 +10,7 @@ open scoped BigOperators
 open MeasureTheory ProbabilityTheory
 
 namespace HybridCutoff
+open MeasureTheory ProbabilityTheory
 
 abbrev Pair (d : ℕ) := {p : Fin d × Fin d // p.1 < p.2}
 

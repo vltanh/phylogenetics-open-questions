@@ -2,7 +2,7 @@ import CamusCollapse.Defs
 
 open CamusCollapse
 
-namespace CamusCollapseSolution
+namespace CamusCollapseChallenge
 
 theorem two_label_contamination (t η : ℝ) (p : Vector)
     (ht₀ : 0 ≤ t) (ht₁ : t < 1) (hη₀ : 0 ≤ η) (hη₁ : η ≤ 1)
@@ -30,4 +30,4 @@ theorem opposite_calibrated_examples :
     keepAlways (estimated harmHigh harmWrong) {0, 1} ∧ keepAlways harmHigh {0} := by
   sorry
 
-end CamusCollapseSolution
+end CamusCollapseChallenge

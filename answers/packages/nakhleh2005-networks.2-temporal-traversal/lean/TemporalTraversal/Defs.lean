@@ -20,10 +20,10 @@ def Private (A : Family X) : Prop :=
 def Step : Event → Family X → Family X → Prop
   | .tree, A, B =>
       ∃ p ∈ A, ∃ q ∈ A, p ≠ q ∧
-        B = ((A.erase p).erase q).insert (p ∪ q)
+        B = insert (p ∪ q) ((A.erase p).erase q)
   | .reticulation, A, B =>
       ∃ p ∈ A, ∃ q ∈ A, ∃ r ∈ A, p ≠ q ∧ p ≠ r ∧ q ≠ r ∧
-        B = ((((A.erase p).erase q).erase r).insert (p ∪ q)).insert (q ∪ r)
+        B = insert (q ∪ r) (insert (p ∪ q) (((A.erase p).erase q).erase r))
 
 inductive Completed : Family X → List Event → List (Family X) → Prop
   | done (labels : Cluster X) : Completed {labels} [] [{labels}]

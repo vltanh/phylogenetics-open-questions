@@ -1,7 +1,7 @@
-import FixedTreeParsimony.Challenge
+import FixedTreeParsimony.Defs
 
-namespace FixedTreeParsimonySolution
-open FixedTreeParsimonyChallenge
+namespace FixedTreeParsimonyChallenge
+open FixedTreeParsimony
 
 /-- The ancestor-first construction realizes a target using all inserted transfer arcs. -/
 theorem temporal_graft {n : ℕ} (hn : 2 ≤ n) (target : Tree) (ht : onTaxa target n) :
@@ -13,7 +13,7 @@ theorem temporal_graft {n : ℕ} (hn : 2 ≤ n) (target : Tree) (ht : onTaxa tar
 
 /-- The reduction keeps the original decision threshold for an all-column block. -/
 theorem single_block_reduction {n : ℕ} (hn : 2 ≤ n)
-    (data : FixedTreeParsimonyChallenge.Alignment) (threshold : ℕ) :
+    (data : FixedTreeParsimony.Alignment) (threshold : ℕ) :
     TreeDecision n data threshold ↔
       AugmentationDecision (paddedCaterpillar n) (n - 1) (pad n data) threshold := by
   sorry
@@ -27,4 +27,4 @@ theorem three_component_cost (left right moved : Bool → ℕ) (threshold : ℕ)
       (if z = b then 0 else 1) ≤ threshold := by
   sorry
 
-end FixedTreeParsimonySolution
+end FixedTreeParsimonyChallenge

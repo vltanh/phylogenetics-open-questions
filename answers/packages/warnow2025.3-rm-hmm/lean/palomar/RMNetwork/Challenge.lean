@@ -156,7 +156,7 @@ theorem gridConsistent {n r q : ℕ} (taxa : 2 ≤ n) (alphabet : 2 ≤ q)
     (N : Network n r) (hN : N.Valid) (μ p : ℝ) (params : Admissible q μ p)
     (candidates : List (Candidate n)) (complete : Exhaustive candidates)
     (fallback : Candidate n) :
-    Filter.Tendsto (successMass N μ p candidates fallback) Filter.atTop (nhds 1) := by
+    Filter.Tendsto (successMass (q := q) N μ p candidates fallback) Filter.atTop (nhds 1) := by
   sorry
 
 /-- The valid candidate family is exhaustively enumerable. -/
@@ -212,7 +212,7 @@ noncomputable def readTriple (τ : ℝ) (d : Fin 3 → ℝ) : Option Shape := by
 def probabilityTable {k : ℕ} (A : Table k) : Prop :=
   (∀ i h, 0 ≤ A i h) ∧ ∑ i, ∑ h, A i h = 1
 
-def detConstant (k : ℕ) : ℝ :=
+noncomputable def detConstant (k : ℕ) : ℝ :=
   (k : ℝ)^2 / ((k : ℝ) - 1)^(k - 1)
 
 noncomputable def tolerance (L : ℕ) : ℝ :=

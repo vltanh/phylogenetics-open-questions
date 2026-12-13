@@ -2,7 +2,7 @@ import DiscoCount.Defs
 
 open MeasureTheory
 
-namespace DiscoCountSolution
+namespace DiscoCountChallenge
 open DiscoCount
 
 variable {Ω V L : Type*} [MeasurableSpace Ω]
@@ -35,4 +35,4 @@ theorem filtered_bme_improving_nni :
       bmeScore swapped6 d - bmeScore attach6 d < -1/50 := by
   sorry
 
-end DiscoCountSolution
+end DiscoCountChallenge

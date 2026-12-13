@@ -25,9 +25,17 @@ def draft_targets():
         "namespace ShapeDominance\n", "namespace ShapeDominanceChallenge\n\nopen ShapeDominance\n"
     ).replace("end ShapeDominance\n", "end ShapeDominanceChallenge\n")
     assert template == challenge
+    arguments = {
+        "mergeState": " A B c «prefix» suffix i j valid",
+        "firstEventExcess": " A B c u v i j w",
+        "compressedExcess": " A B c u v i j m n hi hj",
+        "gridMaximum": " g x y",
+        "dominatesIff": " A B c u v i j m n hi hj P Q",
+        "strictWitness": " q hq g h hg hh",
+    }
     solution_template = re.sub(
         r"(theorem (\w+)[\s\S]*?:= by\n)  sorry",
-        lambda match: match[1] + "  exact ShapeDominance." + match[2],
+        lambda match: match[1] + "  exact ShapeDominance." + match[2] + arguments[match[2]],
         challenge.replace("import ShapeDominance.Defs", "import ShapeDominance.Main"),
     )
     assert solution_template == solution

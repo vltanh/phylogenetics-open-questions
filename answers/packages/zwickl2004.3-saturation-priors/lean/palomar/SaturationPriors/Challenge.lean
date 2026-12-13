@@ -35,9 +35,9 @@ def powerDistance (d : ℝ → ℝ) (s : ℝ) : Prop :=
   ∃ C > 0, asymptoticRatio atTop d (fun t => C * t ^ (-s)) ∧
     asymptoticRatio atTop (fun t => -deriv d t) (fun t => C * s * t ^ (-s - 1))
 
-def expDistance (d : ℝ → ℝ) (λ : ℝ) : Prop :=
-  ∃ C > 0, asymptoticRatio atTop d (fun t => C * Real.exp (-λ * t)) ∧
-    asymptoticRatio atTop (fun t => -deriv d t) (fun t => C * λ * Real.exp (-λ * t))
+def expDistance (d : ℝ → ℝ) («λ» : ℝ) : Prop :=
+  ∃ C > 0, asymptoticRatio atTop d (fun t => C * Real.exp (-«λ» * t)) ∧
+    asymptoticRatio atTop (fun t => -deriv d t) (fun t => C * «λ» * Real.exp (-«λ» * t))
 
 noncomputable def leadingExponent (q r : ℝ) : ℝ := if q = 0 then r else 2 * r
 
@@ -71,17 +71,17 @@ structure ReversibleQ (a : ℕ) where
   pi_positive : ∀ i, 0 < pi i
   Q : Matrix (Fin a) (Fin a) ℝ
   row_sum : ∀ i, ∑ j, Q i j = 0
-  offdiag : ∀ i ≠ j, 0 ≤ Q i j
+  offdiag : ∀ i j, i ≠ j → 0 ≤ Q i j
   balance : ∀ i j, pi i * Q i j = pi j * Q j i
   irreducible : ∀ i j, Relation.ReflTransGen (fun x y => x ≠ y ∧ 0 < Q x y) i j
   mean_rate_one : -(∑ i, pi i * Q i i) = 1
 
-def QEigenfunction {a : ℕ} (Q : Matrix (Fin a) (Fin a) ℝ) (λ : ℝ) (f : Fin a → ℝ) : Prop :=
-  f ≠ 0 ∧ ∀ i, ∑ j, Q i j * f j = -λ * f i
+def QEigenfunction {a : ℕ} (Q : Matrix (Fin a) (Fin a) ℝ) («λ» : ℝ) (f : Fin a → ℝ) : Prop :=
+  f ≠ 0 ∧ ∀ i, ∑ j, Q i j * f j = -«λ» * f i
 
-def IsSpectralGap {a : ℕ} (Q : ReversibleQ a) (λ : ℝ) : Prop :=
-  0 < λ ∧ (∃ f, QEigenfunction Q.Q λ f) ∧
-    ∀ l > 0, (∃ f, QEigenfunction Q.Q l f) → λ ≤ l
+def IsSpectralGap {a : ℕ} (Q : ReversibleQ a) («λ» : ℝ) : Prop :=
+  0 < «λ» ∧ (∃ f, QEigenfunction Q.Q «λ» f) ∧
+    ∀ l > 0, (∃ f, QEigenfunction Q.Q l f) → «λ» ≤ l
 
 abbrev SitePattern (a l : ℕ) := Fin l → Fin a
 
@@ -189,11 +189,11 @@ theorem power_calibrated_density (d : ℝ → ℝ) (s t₀ w b : ℝ)
       (fun t => C * t ^ (-1 - b * s)) := by
   sorry
 
-theorem exponential_calibrated_density (d : ℝ → ℝ) (λ t₀ w b : ℝ)
-    (hλ : 0 < λ) (hw : 0 < w) (hb : 0 < b) (h₀ : 0 < d t₀)
-    (hd : expDistance d λ) :
+theorem exponential_calibrated_density (d : ℝ → ℝ) («λ» t₀ w b : ℝ)
+    (hRate : 0 < «λ») (hw : 0 < w) (hb : 0 < b) (h₀ : 0 < d t₀)
+    (hd : expDistance d «λ») :
     ∃ C > 0, asymptoticRatio atTop (tailDensity d t₀ w b)
-      (fun t => C * Real.exp (-b * λ * t)) := by
+      (fun t => C * Real.exp (-b * «λ» * t)) := by
   sorry
 
 theorem likelihood_power {Ω : Type*} [Fintype Ω] (p : ℝ → Ω → ℝ)
@@ -218,11 +218,11 @@ theorem posterior_moment_threshold (L prior : ℝ → ℝ) (M s b C D j : ℝ)
   sorry
 
 theorem constant_rate_branch {a v l : ℕ} (T : RootedTree v l)
-    (Q : ReversibleQ a) (len : Fin v → ℝ) (e : Fin v) (λ : ℝ)
+    (Q : ReversibleQ a) (len : Fin v → ℝ) (e : Fin v) («λ» : ℝ)
     (he : T.LeavesOnBothSides e) (hpositive : ∀ i ≠ T.root, 0 < len i)
-    (hgap : IsSpectralGap Q λ) :
+    (hgap : IsSpectralGap Q «λ») :
     expDistance (fun t =>
-      distance (treeLaw T Q.pi Q.Q (Function.update len e t) 1) (cutLaw T Q len e 1)) λ := by
+      distance (treeLaw T Q.pi Q.Q (Function.update len e t) 1) (cutLaw T Q len e 1)) «λ» := by
   sorry
 
 theorem gamma_rate_branch {a v l : ℕ} (T : RootedTree v l)
@@ -254,7 +254,7 @@ theorem gtr_ratio_saturation {v l m : ℕ} (T : RootedTree v l)
     (s : Fin 4 → Fin 4 → ℝ) (a b : Fin 4)
     (hpositive : ∀ i ≠ T.root, 0 < len i) (hl : 2 ≤ l)
     (hpi : IsLaw pi) (hpospi : ∀ i, 0 < pi i) (hab : a ≠ b)
-    (hs : ∀ i j, s i j = s j i) (hpos : ∀ i ≠ j, 0 < s i j) :
+    (hs : ∀ i j, s i j = s j i) (hpos : ∀ i j, i ≠ j → 0 < s i j) :
     powerDistance (fun r =>
       distance (finiteMixture R (treeLaw T pi (gtrAtGauge pi s a b r⁻¹) len))
         (finiteMixture R (treeLaw T pi (gtrAtGauge pi s a b 0) len))) (1 / 2) := by

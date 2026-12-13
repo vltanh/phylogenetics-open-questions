@@ -3,12 +3,12 @@ import Mathlib
 namespace GapBatches
 open scoped BigOperators
 
-abbrev Matrix (R C X : Type) := R → C → X
+abbrev GapBatches.Matrix (R C X : Type) := R → C → X
 abbrev Patch (R C X : Type) := R → C → Option X
 
 variable {R C X : Type}
 
-def applyPatch (old : Matrix R C X) (p : Patch R C X) : Matrix R C X :=
+def applyPatch (old : GapBatches.Matrix R C X) (p : Patch R C X) : GapBatches.Matrix R C X :=
   fun r c => (p r c).getD (old r c)
 
 def merge (p q : Patch R C X) : Patch R C X :=
@@ -25,20 +25,20 @@ def DisjointWrites (p q : Patch R C X) : Prop :=
 def DisjointColumns (p q : Patch R C X) : Prop :=
   ∀ r s c, ¬ ((p r c).isSome ∧ (q s c).isSome)
 
-def ReadsOnly (spec : Matrix R C X → Option (Patch R C X)) (reads : Set (R × C)) : Prop :=
+def ReadsOnly (spec : GapBatches.Matrix R C X → Option (Patch R C X)) (reads : Set (R × C)) : Prop :=
   ∀ a b, (∀ r c, (r,c) ∈ reads → a r c = b r c) → spec a = spec b
 
 abbrev PairScore (R X : Type) := R → R → X → X → ℚ
 
 variable [Fintype R] [Fintype C] [LinearOrder R]
 
-def numerator (f : PairScore R X) (a : Matrix R C X) : ℚ :=
+def numerator (f : PairScore R X) (a : GapBatches.Matrix R C X) : ℚ :=
   ∑ c : C, ∑ i : R, ∑ j : R, if i < j then f i j (a i c) (a j c) else 0
 
-def gain (f : PairScore R X) (a : Matrix R C X) (p : Patch R C X) : ℚ :=
+def gain (f : PairScore R X) (a : GapBatches.Matrix R C X) (p : Patch R C X) : ℚ :=
   numerator f (applyPatch a p) - numerator f a
 
-def mixed (f : PairScore R X) (a : Matrix R C X) (p q : Patch R C X) : ℚ :=
+def mixed (f : PairScore R X) (a : GapBatches.Matrix R C X) (p q : Patch R C X) : ℚ :=
   ∑ c : C, ∑ i : R, ∑ j : R,
     if i < j then
       let x := a i c
@@ -51,7 +51,7 @@ def mixed (f : PairScore R X) (a : Matrix R C X) (p q : Patch R C X) : ℚ :=
       | _, _, _, _ => 0
     else 0
 
-def sumMixed (f : PairScore R X) (a : Matrix R C X) :
+def sumMixed (f : PairScore R X) (a : GapBatches.Matrix R C X) :
     List (Patch R C X) → ℚ
   | [] => 0
   | p :: ps => (ps.map (mixed f a p)).sum + sumMixed f a ps
@@ -96,8 +96,8 @@ theorem relocation_preserves_row_word (d : ℕ) (a b c : List (Option X)) :
       (a ++ b ++ gapBlock d ++ c).filterMap id := by
   sorry
 
-theorem clean_recipe_stays_valid (a : Matrix R C X) (q : Patch R C X)
-    (reads : Set (R × C)) (spec : Matrix R C X → Option (Patch R C X))
+theorem clean_recipe_stays_valid (a : GapBatches.Matrix R C X) (q : Patch R C X)
+    (reads : Set (R × C)) (spec : GapBatches.Matrix R C X → Option (Patch R C X))
     (dependency : ReadsOnly spec reads)
     (clean : ∀ r c, (r,c) ∈ reads → q r c = none) :
     spec (applyPatch a q) = spec a := by
@@ -105,12 +105,12 @@ theorem clean_recipe_stays_valid (a : Matrix R C X) (q : Patch R C X)
 
 variable [Fintype R] [Fintype C] [LinearOrder R]
 
-theorem batch_numerator (f : PairScore R X) (a : Matrix R C X)
+theorem batch_numerator (f : PairScore R X) (a : GapBatches.Matrix R C X)
     (ps : List (Patch R C X)) (compatible : ps.Pairwise DisjointWrites) :
     gain f a (merged ps) = (ps.map (gain f a)).sum + sumMixed f a ps := by
   sorry
 
-theorem refresh_gain (f : PairScore R X) (a : Matrix R C X)
+theorem refresh_gain (f : PairScore R X) (a : GapBatches.Matrix R C X)
     (p : Patch R C X) (qs : List (Patch R C X))
     (compatible : qs.Pairwise DisjointWrites)
     (stableWrites : ∀ q ∈ qs, DisjointWrites p q) :
@@ -118,7 +118,7 @@ theorem refresh_gain (f : PairScore R X) (a : Matrix R C X)
       gain f a p + (qs.map (mixed f a p)).sum := by
   sorry
 
-theorem disjoint_columns_add (f : PairScore R X) (a : Matrix R C X)
+theorem disjoint_columns_add (f : PairScore R X) (a : GapBatches.Matrix R C X)
     (ps : List (Patch R C X)) (separated : ps.Pairwise DisjointColumns) :
     gain f a (merged ps) = (ps.map (gain f a)).sum := by
   sorry

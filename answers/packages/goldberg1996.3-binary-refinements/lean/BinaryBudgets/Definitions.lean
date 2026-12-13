@@ -30,8 +30,8 @@ def fits {n m v : ℕ} (tree : TaxonTree n v) (data : Data n m)
       stateBudget tree.graph (fun x => labels x j) true (one j))
 
 def rootedSteps {v : ℕ} (g : SimpleGraph (Fin v)) (root : Fin v)
-    (state : Fin v → Bool) (from to : Bool) (x y : Fin v) : Prop :=
-  g.Adj x y ∧ g.dist root x < g.dist root y ∧ state x = from ∧ state y = to
+    (state : Fin v → Bool) («from» «to» : Bool) (x y : Fin v) : Prop :=
+  g.Adj x y ∧ g.dist root x < g.dist root y ∧ state x = «from» ∧ state y = «to»
 
 def atMostOnce {v : ℕ} (change : Fin v → Fin v → Prop) : Prop :=
   ∀ x y a b, change x y → change a b → x = a ∧ y = b

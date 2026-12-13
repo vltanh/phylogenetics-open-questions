@@ -152,7 +152,8 @@ structure CFCertificate (K m r M : ℕ) (a L : ℝ) where
     ∀ q i, |cf x q i - cf y q i| ≤ gap x y
 
 structure ComponentModels (T : Type*) (K M : ℕ) (a L : ℝ) where
-  m r : T → ℕ
+  m : T → ℕ
+  r : T → ℕ
   law : (t : T) → CFCertificate K (m t) (r t) M a L
 
 def Covers (S : Finset ℝ) (a b δ : ℝ) : Prop :=

@@ -35,7 +35,7 @@ def pairRecall {n d : ℕ} (a : Placement n d) : ℝ :=
 def pairPrecision {n d : ℕ} (a : Placement n d) : ℝ :=
   (∑ j : Fin d, (recovered a j : ℝ)) / (candidatePairs a : ℝ)
 
-def Column (n r : ℕ) := Fin n → Option (Fin r)
+abbrev Column (n r : ℕ) := Fin n → Option (Fin r)
 
 def placedColumns {n d r : ℕ} (data : Fin n → Fin d → Fin r)
     (a : Placement n d) : List (Column n r) :=

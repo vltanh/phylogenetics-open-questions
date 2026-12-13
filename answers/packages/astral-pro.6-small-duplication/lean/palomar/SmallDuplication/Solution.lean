@@ -81,7 +81,7 @@ theorem complete_sorting_conditioning {Ω : Type} [MeasurableSpace Ω]
     (hSorted : MeasurableSet sorted) (hBounds : MeasurableSet daughterBounds)
     (hImplies : sorted ⊆ daughterBounds) (hPositive : 0 < (law daughterBounds).toReal)
     {r : ℕ} (integrated : Fin r → ℝ) (hIntegrated : ∀ i, 0 ≤ integrated i)
-    (hProduct : (law sorted).toReal = ∏ i, 1 - Real.exp (-integrated i)) :
+    (hProduct : (law sorted).toReal = ∏ i, (1 - Real.exp (-integrated i))) :
     1 - (law (sorted ∩ daughterBounds)).toReal / (law daughterBounds).toReal ≤
       min 1 (∑ i, Real.exp (-integrated i)) := by
   sorry

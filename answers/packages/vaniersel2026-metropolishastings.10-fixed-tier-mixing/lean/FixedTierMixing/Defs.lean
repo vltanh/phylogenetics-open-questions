@@ -4,6 +4,8 @@ open scoped BigOperators
 
 namespace FixedTierMixing
 
+variable {V : Type*}
+
 noncomputable def offDiagWeight (adjacent : V → V → Prop)
     (degree : V → ℕ) (x y : V) : ℝ := by
   classical

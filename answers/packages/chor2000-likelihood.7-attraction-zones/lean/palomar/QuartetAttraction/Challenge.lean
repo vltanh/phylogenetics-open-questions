@@ -26,7 +26,7 @@ theorem maximizing_intervals (n : Counts) (hn : Regime n) :
     above n = zone n true ∪ zone n false ∧ Disjoint (zone n true) (zone n false) ∧
     (∀ s, IsPathConnected (zone n s)) ∧
     (∀ v ∈ cube, likelihood n v ≤ maximum n) ∧
-    (∀ s, ridge n s = (fun λ => chart s (optimum n, λ)) '' Set.Icc 0 1) := by
+    (∀ s, ridge n s = (fun «λ» => chart s (optimum n, «λ»)) '' Set.Icc 0 1) := by
   sorry
 
 theorem exact_bottleneck (n : Counts) (hn : Regime n)
@@ -41,16 +41,16 @@ theorem projected_attraction (n : Counts) (hn : Regime n) (step : ℝ)
     (hstep : 0 < step) (hbound : step ≤ 1 / (5 * (sites n : ℝ)^2))
     (s : Bool) (v : State) (hv : v ∈ zone n s) :
     (∃ limit ∈ ridge n s,
-      Tendsto (fun i : ℕ => Function.iterate (projected n step) i v) atTop (nhds limit)) ∧
+      Tendsto (fun i : ℕ => Nat.iterate (projected n step) i v) atTop (nhds limit)) ∧
     (∀ (i : ℕ) (t : ℝ), t ∈ Set.Icc 0 1 →
-      segment (Function.iterate (projected n step) i v)
-        (Function.iterate (projected n step) (i+1) v) t ∈ zone n s) := by
+      segment (Nat.iterate (projected n step) i v)
+        (Nat.iterate (projected n step) (i+1) v) t ∈ zone n s) := by
   sorry
 
 theorem moment_attraction (n : Counts) (hn : Regime n) (w : ℝ) (hw : 0 < w)
     (hw₁ : w ≤ 1) (s : Bool) (v : State) (hv : v ∈ zone n s) :
-    (∀ i : ℕ, Function.iterate (chartAdvance n s w) i v ∈ zone n s) ∧
-    Tendsto (fun i : ℕ => Function.iterate (chartAdvance n s w) i v) atTop
+    (∀ i : ℕ, Nat.iterate (chartAdvance n s w) i v ∈ zone n s) ∧
+    Tendsto (fun i : ℕ => Nat.iterate (chartAdvance n s w) i v) atTop
       (nhds (chart s (optimum n, allocation v))) := by
   sorry
 

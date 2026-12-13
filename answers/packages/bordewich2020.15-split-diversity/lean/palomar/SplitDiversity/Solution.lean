@@ -3,6 +3,7 @@ public import SplitDiversity.Results
 public section
 namespace SplitDiversityChallenge
 open Finset
+variable {n m t : ℕ}
 open scoped Classical
 open SplitDiversity
 
@@ -13,22 +14,22 @@ theorem anchored_hits (B : Sides n m) (a : Fin n) (Y : Finset (Fin n)) (ha : a �
 
 /-- Theorem 1, exact score increment for the next taxon. -/
 theorem charge_next (A : Fin m → Finset ℕ) (w : Fin m → ℚ) (valid : permitted A)
-    (Y : Finset ℕ) (i : ℕ) (prefix : ∀ y ∈ Y, y ≤ i) :
+    (Y : Finset ℕ) (i : ℕ) («prefix» : ∀ y ∈ Y, y ≤ i) :
     covered A w (insert (i+1) Y) = covered A w Y + gain A w (Y.sup id) (i+1) (memory A i Y) := by
-  exact SplitDiversity.charge_next A w valid Y i prefix
+  exact SplitDiversity.charge_next A w valid Y i «prefix»
 
 /-- Theorem 1, skip transition. -/
 theorem project_skip (A : Fin m → Finset ℕ) (Y : Finset ℕ) (i : ℕ)
-    (prefix : ∀ y ∈ Y, y ≤ i) :
+    («prefix» : ∀ y ∈ Y, y ≤ i) :
     memory A (i+1) Y = (memory A i Y).filter (fun s => Live (A s) (i+1)) := by
-  exact SplitDiversity.project_skip A Y i prefix
+  exact SplitDiversity.project_skip A Y i «prefix»
 
 /-- Theorem 1, take transition. -/
 theorem project_take (A : Fin m → Finset ℕ) (Y : Finset ℕ) (i : ℕ)
-    (prefix : ∀ y ∈ Y, y ≤ i) :
+    («prefix» : ∀ y ∈ Y, y ≤ i) :
     memory A (i+1) (insert (i+1) Y) =
       ((memory A i Y) ∪ univ.filter (fun s => i+1 ∈ A s)).filter (fun s => Live (A s) (i+1)) := by
-  exact SplitDiversity.project_take A Y i prefix
+  exact SplitDiversity.project_take A Y i «prefix»
 
 /-- Theorem 1, circular deletion equals consecutive-ones row deletion. -/
 theorem opening_at_any_anchor (B : Sides n m) (valid : Proper B) (a : Fin n) (D : Finset (Fin m)) :

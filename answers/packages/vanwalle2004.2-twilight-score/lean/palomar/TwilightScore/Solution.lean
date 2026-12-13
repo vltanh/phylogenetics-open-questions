@@ -1,4 +1,4 @@
-import TwilightScore.Challenge
+import TwilightScore.Defs
 
 namespace TwilightScoreChallenge
 

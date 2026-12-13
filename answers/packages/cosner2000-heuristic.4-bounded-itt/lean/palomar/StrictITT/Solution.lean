@@ -1,6 +1,6 @@
 import StrictITT
 
-namespace StrictITTSolution
+namespace StrictITTChallenge
 open StrictITT
 
 theorem bounded_score_reduction (circular : Bool) (w : Costs) (layout : Layout)
@@ -24,4 +24,4 @@ theorem circular_buffer_bound (w : Costs) (layout : Layout) (hLayout : layout.Va
       cost ≤ (layout.strips.length : ℚ) * (2 * w.reversal + 3 * w.transposition) := by
   sorry
 
-end StrictITTSolution
+end StrictITTChallenge

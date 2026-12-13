@@ -1,6 +1,7 @@
 import Mathlib
 
 namespace SequenceRejection
+open scoped ENNReal
 
 def profileScore {alphabet : Type} {rows n : ℕ}
     (alignment : Fin rows → Fin n → Option alphabet) (weight : Fin rows → ℚ)

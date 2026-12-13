@@ -10,6 +10,7 @@ open scoped BigOperators
 open MeasureTheory ProbabilityTheory
 
 namespace CycleSpectral
+open MeasureTheory ProbabilityTheory
 
 /-- Every quartet supplies a unit mass to each participating row. -/
 theorem constant_rows {d : ℕ} (p : Parameters d) (i : Fin d) :

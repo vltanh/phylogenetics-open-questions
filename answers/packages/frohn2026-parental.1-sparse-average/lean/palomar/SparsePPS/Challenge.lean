@@ -1,6 +1,4 @@
-module
-
-public import Mathlib
+import Mathlib
 
 /-! Networks are finite directed arc sets with numbered leaf labels.
 This package describes the native depth-one relaxation over rational masses.
@@ -8,7 +6,6 @@ Random experiments transfer finite conditional moments to mean error bounds. -/
 
 set_option autoImplicit false
 
-@[expose] public section
 
 namespace SparsePPS
 

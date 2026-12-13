@@ -4,6 +4,8 @@ open scoped BigOperators
 
 namespace BmeSdpGap
 
+variable {V : Type*} {E : Type*}
+
 theorem diagonal_level_sum (rooted : Bool) (d : ℕ) (hd : 1 ≤ d) :
     dyadic (2 * d) * (∑ k ∈ Finset.range (d + 1), beta rooted k) = 1 := by
   sorry

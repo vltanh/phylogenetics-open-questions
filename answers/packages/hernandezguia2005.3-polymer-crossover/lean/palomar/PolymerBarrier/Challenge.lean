@@ -74,8 +74,8 @@ inductive Primitive : Alignment → Alignment → Prop where
   | swapY : Primitive [.second, .pair] [.pair, .second]
 
 def Neighbor (A B : Alignment) : Prop :=
-  ∃ prefix middle₁ middle₂ suffix,
-    A = prefix ++ middle₁ ++ suffix ∧ B = prefix ++ middle₂ ++ suffix ∧
+  ∃ «prefix» middle₁ middle₂ suffix,
+    A = «prefix» ++ middle₁ ++ suffix ∧ B = «prefix» ++ middle₂ ++ suffix ∧
     (Primitive middle₁ middle₂ ∨ Primitive middle₂ middle₁)
 
 def Route (n : ℕ) (A B : Alignment) (states : List Alignment) : Prop :=

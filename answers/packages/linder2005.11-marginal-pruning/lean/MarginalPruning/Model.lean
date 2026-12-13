@@ -58,8 +58,8 @@ noncomputable def average {m r : ℕ} (ν : Measure ℝ)
     (P : ℝ → Matrix (Fin r) (Fin r) ℝ) : Kernel m r :=
   fun x y => ∫ t, tensor (P t) x y ∂ν
 
-def eigenSum {m r : ℕ} (λ : Fin r → ℝ) (z : Word m r) : ℝ :=
-  ∑ j, λ (z j)
+def eigenSum {m r : ℕ} («λ» : Fin r → ℝ) (z : Word m r) : ℝ :=
+  ∑ j, «λ» (z j)
 
 noncomputable def laplace (ν : Measure ℝ) (u : ℝ) : ℝ :=
   ∫ t, Real.exp (-(t*u)) ∂ν
@@ -84,17 +84,17 @@ noncomputable def coefficient {r : ℕ} (M : Matrix (Fin r) (Fin r) ℝ)
       MvPolynomial (Fin r) ℝ).coeff (Finsupp.equivFunOnFinite.symm d)
 
 def rationalKernel {m r : ℕ} (U W : Matrix (Fin r) (Fin r) ℚ)
-    (α : ℚ) (λ : Fin r → ℚ) (x y : Word m r) : ℚ :=
+    (α : ℚ) («λ» : Fin r → ℚ) (x y : Word m r) : ℚ :=
   ∑ z : Word m r,
-    (∏ j, U (x j) (z j)) * (α / (α + ∑ j, λ (z j))) * (∏ j, W (z j) (y j))
+    (∏ j, U (x j) (z j)) * (α / (α + ∑ j, «λ» (z j))) * (∏ j, W (z j) (y j))
 
 noncomputable def rationalLikelihood {n m r : ℕ} (T : Tree n) (π : Fin r → ℚ)
     (obs : Fin (n+1) → Option (Word m r)) (U W : Fin n → Matrix (Fin r) (Fin r) ℚ)
-    (α : Fin n → ℚ) (λ : Fin n → Fin r → ℚ) : ℚ := by
+    (α : Fin n → ℚ) («λ» : Fin n → Fin r → ℚ) : ℚ := by
   classical
   exact ∑ states : Fin (n+1) → Word m r,
     (∏ j, π (states 0 j)) *
       (∏ v, if obs v = none ∨ obs v = some (states v) then (1 : ℚ) else 0) *
-      (∏ e, rationalKernel (U e) (W e) (α e) (λ e) (states (T.parent e)) (states e.succ))
+      (∏ e, rationalKernel (U e) (W e) (α e) («λ» e) (states (T.parent e)) (states e.succ))
 
 end MarginalPruning

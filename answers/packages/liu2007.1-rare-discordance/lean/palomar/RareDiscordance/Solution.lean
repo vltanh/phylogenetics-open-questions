@@ -2,7 +2,7 @@ import RareDiscordance.Model
 
 open RareDiscordance
 
-namespace RareDiscordanceSolution
+namespace RareDiscordanceChallenge
 
 theorem mixture_dominance {m : ℕ} (p r : Law m) (eps : ℚ)
     (hp : IsLaw p) (hr : IsLaw r) (h : 0 ≤ eps ∧ eps ≤ 1) :
@@ -61,4 +61,4 @@ theorem binomial_truncation {m : ℕ} (p : Law m) (eps : ℚ)
       (∏ i, bound i) * binomialTail ls.length b eps := by
   sorry
 
-end RareDiscordanceSolution
+end RareDiscordanceChallenge

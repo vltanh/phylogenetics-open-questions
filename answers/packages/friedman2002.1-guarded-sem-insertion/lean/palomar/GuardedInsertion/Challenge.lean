@@ -39,12 +39,12 @@ theorem positive_pendant_bound {m : ℕ} (coefficients : Fin m → ℝ)
     (1 - g) ^ m ≤ gain coefficients g := by
   sorry
 
-theorem edge_optimizer (sites matches cap : ℝ)
-    (hsites : 0 < sites) (hmatch₀ : 0 ≤ matches) (hmatch₁ : matches ≤ sites)
+theorem edge_optimizer (sites «matches» cap : ℝ)
+    (hsites : 0 < sites) (hmatch₀ : 0 ≤ «matches») (hmatch₁ : «matches» ≤ sites)
     (hcap₀ : 0 ≤ cap) (hcap₁ : cap < 1) :
-    let rStar := optimalTransmission sites matches cap
+    let rStar := optimalTransmission sites «matches» cap
     0 ≤ rStar ∧ rStar ≤ cap ∧
-      ∀ r : ℝ, 0 ≤ r → r ≤ cap → edgeObjective sites matches r ≤ edgeObjective sites matches rStar := by
+      ∀ r : ℝ, 0 ≤ r → r ≤ cap → edgeObjective sites «matches» r ≤ edgeObjective sites «matches» rStar := by
   sorry
 
 theorem guarded_step (m : ℕ) (original preProposal inserted postProposal : ℝ)

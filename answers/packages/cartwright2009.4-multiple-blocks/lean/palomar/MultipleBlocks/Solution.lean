@@ -1,9 +1,9 @@
-import MultipleBlocks.Challenge
+import MultipleBlocks.Defs
 
 
 open scoped BigOperators
 
-namespace MultipleBlocksSolution
+namespace MultipleBlocksChallenge
 
 open MultipleBlocks
 
@@ -84,4 +84,4 @@ theorem phased_likelihood {σ : Type} {k : ℕ} (M : ℕ) (q : ℝ) (hq : 0 < q 
       ∀ w, geometricWords q (foldPhases phase M) w = (1 - q) * A 0 w := by
   sorry
 
-end MultipleBlocksSolution
+end MultipleBlocksChallenge

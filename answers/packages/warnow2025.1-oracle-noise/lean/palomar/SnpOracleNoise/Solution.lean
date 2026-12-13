@@ -50,8 +50,8 @@ theorem arbitrarily_small_noise (eta : ℝ) (he : 0 < eta) :
 theorem sharp_margin (alternate : Bool) (tau : ℝ) (ht : 0 < tau) (ht' : tau ≤ 1/2) :
     let a := 12 / (4 : ℝ)^4 * distinguishingMass tau
     (∑ x : Pattern, if internalPattern alternate x then genuineMass alternate tau 0 x else 0) = a ∧
-    (∑ x : Pattern, observedMass alternate tau 0 (resetFalse alternate tau) (x, true) -
-      genuineMass alternate tau 0 x) = a :=
+    (∑ x : Pattern, (observedMass alternate tau 0 (resetFalse alternate tau) (x, true) -
+      genuineMass alternate tau 0 x)) = a :=
   SnpOracleNoise.sharp_margin alternate tau ht ht'
 
 /-- Theorem 3, the joint laws of the two finite-branch alternatives are close. -/

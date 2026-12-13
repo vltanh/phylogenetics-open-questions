@@ -26,11 +26,11 @@ def mean {m : ℕ} (coefficients : Fin m → ℝ) : ℝ :=
 def gainBound {m : ℕ} (coefficients : Fin m → ℝ) (cap : ℝ) : ℝ :=
   (1 + max 0 (cap * mean coefficients)) ^ m
 
-def edgeObjective (sites matches r : ℝ) : ℝ :=
-  matches * Real.log (1 + 3 * r) + (sites - matches) * Real.log (1 - r)
+def edgeObjective (sites «matches» r : ℝ) : ℝ :=
+  «matches» * Real.log (1 + 3 * r) + (sites - «matches») * Real.log (1 - r)
 
-def optimalTransmission (sites matches cap : ℝ) : ℝ :=
-  min cap (max 0 ((4 * matches - sites) / (3 * sites)))
+def optimalTransmission (sites «matches» cap : ℝ) : ℝ :=
+  min cap (max 0 ((4 * «matches» - sites) / (3 * sites)))
 
 def guard (incumbent candidate : ℝ) : ℝ :=
   if incumbent < candidate then candidate else incumbent

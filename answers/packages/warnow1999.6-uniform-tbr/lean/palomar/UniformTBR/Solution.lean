@@ -9,7 +9,7 @@ open UniformTBR
 namespace UniformTBRChallenge
 
 /-- Section 2, the Fitch score realizes the minimum over internal root states. -/
-theorem scoreCostBridge {n : ℕ} (l r : Tree (Fin n)) (χ : Fin n → Bool) :
+theorem scoreCostBridge {n : ℕ} (l r : UniformTBR.Tree (Fin n)) (χ : Fin n → Bool) :
     (score χ l r : WithTop ℕ) =
       min (rootCost χ (.fork l r) false) (rootCost χ (.fork l r) true) := by
   exact UniformTBR.scoreCostBridge l r χ
@@ -20,7 +20,7 @@ theorem populationMargin {n : ℕ} (T U : Topology n) (p : ℝ)
     (neighbor : TBRNeighbor T U) :
     2 * p / 5 ≤ mean (characterLaw p T.left T.right) (fun χ =>
       (score (value χ) U.left U.right : ℝ) - score (value χ) T.left T.right) := by
-  exact UniformTBR.populationMargin T U p taxa positive small
+  exact UniformTBR.populationMargin T U p taxa positive small neighbor
 
 /-- Theorem 1, probability of any one-move rival tying or beating the generating tree. -/
 theorem simultaneousMargin {n : ℕ} (T : Topology n) (m : ℕ) (p : ℝ)

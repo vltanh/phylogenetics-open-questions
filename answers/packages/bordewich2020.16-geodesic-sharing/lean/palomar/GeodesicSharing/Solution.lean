@@ -3,6 +3,7 @@ public import GeodesicSharing.Results
 public section
 
 namespace GeodesicSharingChallenge
+open scoped NNReal ENNReal
 open GeodesicSharing
 
 theorem decompose (X : Finset V) (d : Dist) (hd : validMetric X d) :

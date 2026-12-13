@@ -43,7 +43,7 @@ noncomputable def readTriple (τ : ℝ) (d : Fin 3 → ℝ) : Option Shape := by
 def probabilityTable {k : ℕ} (A : Table k) : Prop :=
   (∀ i h, 0 ≤ A i h) ∧ ∑ i, ∑ h, A i h = 1
 
-def detConstant (k : ℕ) : ℝ :=
+noncomputable def detConstant (k : ℕ) : ℝ :=
   (k : ℝ)^2 / ((k : ℝ) - 1)^(k - 1)
 
 noncomputable def tolerance (L : ℕ) : ℝ :=

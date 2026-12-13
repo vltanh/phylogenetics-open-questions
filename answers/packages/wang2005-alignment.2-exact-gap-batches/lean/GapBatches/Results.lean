@@ -10,8 +10,8 @@ theorem relocation_preserves_row_word (d : ℕ) (a b c : List (Option X)) :
       (a ++ b ++ gapBlock d ++ c).filterMap id := by
   sorry
 
-theorem clean_recipe_stays_valid (a : Matrix R C X) (q : Patch R C X)
-    (reads : Set (R × C)) (spec : Matrix R C X → Option (Patch R C X))
+theorem clean_recipe_stays_valid (a : GapBatches.Matrix R C X) (q : Patch R C X)
+    (reads : Set (R × C)) (spec : GapBatches.Matrix R C X → Option (Patch R C X))
     (dependency : ReadsOnly spec reads)
     (clean : ∀ r c, (r,c) ∈ reads → q r c = none) :
     spec (applyPatch a q) = spec a := by
@@ -19,12 +19,12 @@ theorem clean_recipe_stays_valid (a : Matrix R C X) (q : Patch R C X)
 
 variable [Fintype R] [Fintype C] [LinearOrder R]
 
-theorem batch_numerator (f : PairScore R X) (a : Matrix R C X)
+theorem batch_numerator (f : PairScore R X) (a : GapBatches.Matrix R C X)
     (ps : List (Patch R C X)) (compatible : ps.Pairwise DisjointWrites) :
     gain f a (merged ps) = (ps.map (gain f a)).sum + sumMixed f a ps := by
   sorry
 
-theorem refresh_gain (f : PairScore R X) (a : Matrix R C X)
+theorem refresh_gain (f : PairScore R X) (a : GapBatches.Matrix R C X)
     (p : Patch R C X) (qs : List (Patch R C X))
     (compatible : qs.Pairwise DisjointWrites)
     (stableWrites : ∀ q ∈ qs, DisjointWrites p q) :
@@ -32,7 +32,7 @@ theorem refresh_gain (f : PairScore R X) (a : Matrix R C X)
       gain f a p + (qs.map (mixed f a p)).sum := by
   sorry
 
-theorem disjoint_columns_add (f : PairScore R X) (a : Matrix R C X)
+theorem disjoint_columns_add (f : PairScore R X) (a : GapBatches.Matrix R C X)
     (ps : List (Patch R C X)) (separated : ps.Pairwise DisjointColumns) :
     gain f a (merged ps) = (ps.map (gain f a)).sum := by
   sorry

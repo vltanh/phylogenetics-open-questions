@@ -1,8 +1,9 @@
 import Mathlib
 
 namespace SeparatorDefects
+open scoped Classical
 
-open scoped BigOperators
+open scoped BigOperators Classical
 
 variable {V W T C : Type} [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W]
 
@@ -87,15 +88,15 @@ noncomputable def illegal (G : SimpleGraph V) (color : V → C) : Finset (Finset
   classical
   exact (separators G).filter (fun S => ¬ Legal color S)
 
-noncomputable def variables (G : SimpleGraph V) (color : V → C) : Finset (Finset V) := by
+noncomputable def «variables» (G : SimpleGraph V) (color : V → C) : Finset (Finset V) := by
   classical
   exact (separators G).filter (fun S => Legal color S ∧ ∃ R ∈ illegal G color, Crosses G S R)
 
 noncomputable def actualIntersections [Fintype T] [DecidableEq T] (states : V → Finset T) :
     SimpleGraph V where
   Adj u v := u ≠ v ∧ (states u ∩ states v).Nonempty
-  symm := by rintro u v ⟨h, hn⟩; exact ⟨h.symm, by simpa [Finset.inter_comm] using hn⟩
-  loopless := by intro u h; exact h.1 rfl
+  symm := by constructor; rintro u v ⟨h, hn⟩; exact ⟨h.symm, by simpa [Finset.inter_comm] using hn⟩
+  loopless := by constructor; intro u h; exact h.1 rfl
 
 def Hull [Fintype T] [DecidableEq T] (host : SimpleGraph W)
     (sample : T → W) (taxa : Finset T) (S : Finset W) : Prop :=
@@ -166,8 +167,8 @@ def forward {r : ℕ} : ThetaVertex r → ThetaVertex r → Prop
 
 def theta (r : ℕ) : SimpleGraph (ThetaVertex r) where
   Adj u v := u ≠ v ∧ (forward u v ∨ forward v u)
-  symm := by rintro u v ⟨h, hadj⟩; exact ⟨h.symm, hadj.symm⟩
-  loopless := by intro u h; exact h.1 rfl
+  symm := by constructor; rintro u v ⟨h, hadj⟩; exact ⟨h.symm, hadj.symm⟩
+  loopless := by constructor; intro u h; exact h.1 rfl
 
 def thetaColor {r : ℕ} : ThetaVertex r → ℕ
   | .start => 0
@@ -178,9 +179,10 @@ def thetaColor {r : ℕ} : ThetaVertex r → ℕ
 end SeparatorDefects
 
 namespace SeparatorDefectsChallenge
+open scoped Classical
 
 open SeparatorDefects
-open scoped BigOperators
+open scoped BigOperators Classical
 
 variable {V W T C : Type} [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W]
 
@@ -204,9 +206,9 @@ theorem separator_and_ilp_bounds (G H : SimpleGraph V) (included : G ≤ H)
     (separators G).card ≤ 2 ^ x * hostEdges M + rho ∧
     (noncliqueSeparators G).card ≤ 2 ^ x * dirtyBags G M + rho ∧
     (Proper H color → (illegal G color).card ≤ rho) ∧
-    (variables G color).card ≤ 2 ^ x * dirtyBags G M + rho ∧
+    («variables» G color).card ≤ 2 ^ x * dirtyBags G M + rho ∧
     (Proper H color →
-      (illegal G color).card + (variables G color).card.choose 2 ≤
+      (illegal G color).card + («variables» G color).card.choose 2 ≤
         rho + (2 ^ x * dirtyBags G M + rho).choose 2) := by
   sorry
 
@@ -267,11 +269,11 @@ theorem rectangle_obstruction (G : SimpleGraph V) (color : V → C)
 
 theorem cyclic_theta (r : ℕ) (hr : 2 ≤ r) :
     (illegal (theta r) thetaColor).card = 2 ^ r - 2 ∧
-    (variables (theta r) thetaColor).card = 2 * r + 1 ∧
+    («variables» (theta r) thetaColor).card = 2 * r + 1 ∧
     (∀ S ∈ illegal (theta r) thetaColor,
       Crosses (theta r) S {ThetaVertex.start, ThetaVertex.finish}) ∧
     (∀ S ∈ illegal (theta r) thetaColor, ∀ R ∈ illegal (theta r) thetaColor, S ≠ R →
-      ∃ K ∈ variables (theta r) thetaColor,
+      ∃ K ∈ «variables» (theta r) thetaColor,
         (Crosses (theta r) S K ∧ ¬ Crosses (theta r) R K) ∨
         (Crosses (theta r) R K ∧ ¬ Crosses (theta r) S K)) ∧
     (∃ H : SimpleGraph (ThetaVertex r), theta r ≤ H ∧ Proper H thetaColor ∧

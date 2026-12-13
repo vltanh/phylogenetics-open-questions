@@ -25,9 +25,11 @@ def PanelSystem.Adj {q p : ℕ} (F : PanelSystem q p) : Node q p → Node q p �
 def PanelSystem.graph {q p : ℕ} (F : PanelSystem q p) : SimpleGraph (Node q p) where
   Adj := F.Adj
   symm := by
+    constructor
     intro u v
     cases u <;> cases v <;> simp [PanelSystem.Adj]
   loopless := by
+    constructor
     intro u
     cases u <;> simp [PanelSystem.Adj]
 
@@ -80,8 +82,8 @@ def PanelSystem.Agrees {q p : ℕ} (F : PanelSystem q p)
     (∀ v ∉ reference, ∃! f, F.slot f (privatePlace f) = v)
 
 def AnchoredAssignment {q : ℕ} (reference : Finset (Fin q))
-    (partial : Fin q → State) (x : Fin q → State) : Prop :=
-  ∀ v ∈ reference, x v = partial v
+    («partial» : Fin q → State) (x : Fin q → State) : Prop :=
+  ∀ v ∈ reference, x v = «partial» v
 
 def compatibleRows5 : Finset Row :=
   {![0, 0, 0, 0, 0],

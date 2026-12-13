@@ -8,7 +8,7 @@ open scoped BigOperators
 variable {V : Type*} [DecidableEq V] [Fintype V] {M b q : ℕ}
 
 /-- Lemma 1: guarded signed circular inputs give the per-topology score identities. -/
-theorem guarded_scores (T : BinaryTree V) (D : V → Bits b) (L : Layout M b)
+theorem guarded_scores (T : LongEdgeParsimony.BinaryTree V) (D : V → Bits b) (L : Layout M b)
     (hValid : ∀ x, WordOK (CoreWord L x)) :
     let G : V → Genome M := fun v => ⟨CoreWord L (D v), hValid (D v)⟩
     Minimum (BCost T) T G = 2 * BinaryMinimum T D ∧
@@ -20,12 +20,12 @@ theorem guarded_scores (T : BinaryTree V) (D : V → Bits b) (L : Layout M b)
   sorry
 
 /-- Lemma 2: the degree sum for the forest induced by a vertex set. -/
-theorem boundary_identity (T : BinaryTree V) (U : Finset V) :
+theorem boundary_identity (T : LongEdgeParsimony.BinaryTree V) (U : Finset V) :
     (Boundary T U).card + 2 * (U ∩ Leaves T).card = U.card + 2 * Components T U := by
   sorry
 
 /-- The endpoint-count inequality used in Theorem 3. -/
-theorem private_endpoint_bound (T : BinaryTree V) (E : Finset (Extremity M))
+theorem private_endpoint_bound (T : LongEdgeParsimony.BinaryTree V) (E : Finset (Extremity M))
     (A : V → Genome M)
     (hPrivate : ∀ f : Adjacency M, (E ∩ f).Nonempty →
       (Support A f ∩ Leaves T).card ≤ 1) :
@@ -35,7 +35,7 @@ theorem private_endpoint_bound (T : BinaryTree V) (E : Finset (Extremity M))
   sorry
 
 /-- Theorem 3: a modular pad adds the same exact cost to every topology. -/
-theorem padded_scores (T : BinaryTree V) (D : V → Bits b) (L : Layout M b)
+theorem padded_scores (T : LongEdgeParsimony.BinaryTree V) (D : V → Bits b) (L : Layout M b)
     (P : Padding M q) (step : V → ℕ) (hPrime : q.Prime) (hOdd : Odd q)
     (hStep : ∀ v ∈ Leaves T, 1 ≤ step v ∧ step v < q)
     (hInject : Set.InjOn step (↑(Leaves T) : Set V))
@@ -51,7 +51,7 @@ theorem padded_scores (T : BinaryTree V) (D : V → Bits b) (L : Layout M b)
   sorry
 
 /-- Theorem 5: copies of a displayed split force edge length in every optimum. -/
-theorem forced_edges (T : BinaryTree V) (D : V → Bits b) (L : Layout M b)
+theorem forced_edges (T : LongEdgeParsimony.BinaryTree V) (D : V → Bits b) (L : Layout M b)
     (hValid : ∀ x, WordOK (CoreWord L x)) (e : Sym2 V) (J : Finset (Fin b))
     (hEdge : e ∈ Edges T)
     (hSplit : ∀ i ∈ J, IsSplitEdge T (fun v => D v i) e)
@@ -59,14 +59,14 @@ theorem forced_edges (T : BinaryTree V) (D : V → Bits b) (L : Layout M b)
     (A : V → Genome M)
     (hFit : Fits T (fun v => ⟨CoreWord L (D v), hValid (D v)⟩) A) :
     (ICost T A = BinaryMinimum T D →
-      J.card ≤ IDistance (A (Quotient.out e).1) (A (Quotient.out e).2)) ∧
+      J.card ≤ IDistance (A (@Quotient.out (V × V) (Sym2.Rel.setoid V) e).1) (A (@Quotient.out (V × V) (Sym2.Rel.setoid V) e).2)) ∧
     (BCost T A = 2 * BinaryMinimum T D →
-      2 * J.card ≤ BDistance (A (Quotient.out e).1) (A (Quotient.out e).2)) := by
+      2 * J.card ≤ BDistance (A (@Quotient.out (V × V) (Sym2.Rel.setoid V) e).1) (A (@Quotient.out (V × V) (Sym2.Rel.setoid V) e).2)) := by
   sorry
 
 /-- Theorem 6: the block sum in the weighted Buneman graph. Coordinates are
     the distinct split profiles after merging duplicates and complements. -/
-theorem component_sum (T : BinaryTree V) (D : V → Bits b) (w : Fin b → ℕ)
+theorem component_sum (T : LongEdgeParsimony.BinaryTree V) (D : V → Bits b) (w : Fin b → ℕ)
     (parts : Finset (Finset (Fin b))) (hParts : ComponentPartition D T parts)
     (hNonconstant : ∀ i a, ∃ v ∈ Leaves T, D v i = a)
     (hDistinct : ∀ i j, i ≠ j →

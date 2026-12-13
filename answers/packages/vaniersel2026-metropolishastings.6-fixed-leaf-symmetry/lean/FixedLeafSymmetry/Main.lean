@@ -4,6 +4,8 @@ open scoped BigOperators
 
 namespace FixedLeafSymmetry
 
+variable {V : Type*} {A B : Type*}
+
 /-- Acting freely on the incoming orders gives an order dividing 2^r. -/
 theorem parent_order_divisibility (G X : Type*) [Group G] [Fintype G] [Fintype X]
     [MulAction G X] (r : ℕ) (horders : Fintype.card X = 2 ^ r)

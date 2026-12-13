@@ -25,9 +25,16 @@ def draft_targets():
         "namespace FragmentWidth\n", "namespace FragmentWidthChallenge\n\nopen FragmentWidth\n"
     ).replace("end FragmentWidth\n", "end FragmentWidthChallenge\n")
     assert template == challenge
+    arguments = {
+        "encodingExact": " F valid chosen",
+        "glueOrders": " U V s t",
+        "decompositionExact": " F T valid constraintHome flagHome scopeHome bitHome value",
+        "bandCertificate": " F valid shifts d J width concurrency",
+        "greedyWitness": "",
+    }
     solution_template = re.sub(
         r"(theorem (\w+)[\s\S]*?:= by\n)  sorry",
-        lambda match: match[1] + "  exact FragmentWidth." + match[2],
+        lambda match: match[1] + "  exact FragmentWidth." + match[2] + arguments[match[2]],
         challenge.replace("import FragmentWidth.Defs", "import FragmentWidth.Main"),
     )
     assert solution_template == solution

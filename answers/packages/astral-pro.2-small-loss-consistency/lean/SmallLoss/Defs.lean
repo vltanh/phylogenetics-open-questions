@@ -13,7 +13,7 @@ structure GeneTree (vertices species : ℕ) where
 def SimplePath {v : ℕ} (adjacent : Fin v → Fin v → Prop)
     (a b : Fin v) (path : List (Fin v)) : Prop :=
   path.head? = some a ∧ path.getLast? = some b ∧
-    path.Chain' adjacent ∧ path.Nodup
+    path.IsChain adjacent ∧ path.Nodup
 
 def IsBinaryTree {v n : ℕ} (G : GeneTree v n) : Prop := by
   classical
@@ -70,13 +70,13 @@ def LossFreeSets {v n : ℕ} {G : GeneTree v n} (e : Edge G) : Prop :=
     ∀ u a b, ChildPair e u a b →
       EqualOrDisjoint (sideSpecies G a u) (sideSpecies G b u)
 
-def Quartet (n : ℕ) := Fin 4 ↪ Fin n
+abbrev Quartet (n : ℕ) := Fin 4 ↪ Fin n
 
 inductive Split where
   | ab_cd | ac_bd | ad_bc
   deriving DecidableEq, Fintype
 
-instance {n : ℕ} : Fintype (Quartet n) := inferInstanceAs (Fintype (Fin 4 ↪ Fin n))
+noncomputable instance {n : ℕ} : Fintype (Quartet n) := inferInstanceAs (Fintype (Fin 4 ↪ Fin n))
 
 def separated {v n : ℕ} {G : GeneTree v n} (e : Edge G) (a b c d : Fin v) : Prop :=
   (Side G e.val.1 e.val.2 a ∧ Side G e.val.1 e.val.2 b ∧
@@ -156,7 +156,7 @@ noncomputable def score {n : ℕ} (F : Family n) (Q : Quartet n) (s : Split) : �
   | none => 0
   | some e => (classes e Q s).card
 
-def margin {n : ℕ} (F : Family n) (S : Quartet n → Split)
+noncomputable def margin {n : ℕ} (F : Family n) (S : Quartet n → Split)
     (Q : Quartet n) (alt : Split) : ℝ := score F Q (S Q) - score F Q alt
 
 def copyCount {n : ℕ} (F : Family n) : ℕ := ∑ x, F.pureCount x

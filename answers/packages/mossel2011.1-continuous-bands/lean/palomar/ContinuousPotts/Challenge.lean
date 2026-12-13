@@ -19,11 +19,11 @@ theorem call_transfer_tv {q : ℕ} {Y : Type} [Fintype Y]
   sorry
 
 theorem complete_law_tv_scale (q b : ℕ) (hq : 2 ≤ q) (hb : 2 ≤ b)
-    (c₋ c₊ s₋ s₊ : ℝ) (hc : 0 < c₋ ∧ c₋ ≤ c₊) (hs : 0 < s₋ ∧ s₋ ≤ s₊) :
+    (cMin cMax sMin sMax : ℝ) (hc : 0 < cMin ∧ cMin ≤ cMax) (hs : 0 < sMin ∧ sMin ≤ sMax) :
     ∃ C : ℝ, 0 < C ∧ ∀ (h B : ℕ) (p : Profile h B),
-      (∀ d, c₋ ≤ p.coeff d ∧ p.coeff d ≤ c₊) →
-      ∀ (s u : Fin B → ℝ), (∀ j, s₋ ≤ s j ∧ s j ≤ s₊) →
-      (∀ j, s₋ ≤ u j ∧ u j ≤ s₊) →
+      (∀ d, cMin ≤ p.coeff d ∧ p.coeff d ≤ cMax) →
+      ∀ (s u : Fin B → ℝ), (∀ j, sMin ≤ s j ∧ s j ≤ sMax) →
+      (∀ j, sMin ≤ u j ∧ u j ≤ sMax) →
       ∀ labels : Equiv.Perm (Leaf b h),
         jointTV (rootLeafJoint (q := q) p s labels) (rootLeafJoint (q := q) p u labels) ≤
           C * Real.sqrt (profileCost b p s u) := by
@@ -49,18 +49,18 @@ theorem band_error_edge_sum (b h B : ℕ) (hb : 2 ≤ b) (p : Profile h B)
   sorry
 
 theorem complete_band_reconstruction (q b : ℕ) (hq : 2 ≤ q) (hb : 2 ≤ b)
-    (c₋ c₊ s₋ s₊ : ℝ) (hc : 0 < c₋ ∧ c₋ ≤ c₊) (hs : 0 < s₋ ∧ s₋ ≤ s₊)
+    (cMin cMax sMin sMax : ℝ) (hc : 0 < cMin ∧ cMin ≤ cMax) (hs : 0 < sMin ∧ sMin ≤ sMax)
     (rho : ℝ) (hrho : 0 < rho)
-    (hASR : ∀ h, 1/(q : ℝ)+rho ≤ homogeneousSuccess b h q (c₊*s₊)) :
+    (hASR : ∀ h, 1/(q : ℝ)+rho ≤ homogeneousSuccess b h q (cMax*sMax)) :
     ∃ learn : (h B k : ℕ) → Profile h B →
       (Fin (B+1) → Fin k → Pattern b h q) →
       ((Leaf b h → Leaf b h → ℕ) × (Fin B → ℝ)),
     ∃ C : ℝ, 0 < C ∧ ∀ (h B k : ℕ) (p : Profile h B),
-      1 ≤ h → 1 ≤ B → (∀ d, c₋ ≤ p.coeff d ∧ p.coeff d ≤ c₊) →
+      1 ≤ h → 1 ≤ B → (∀ d, cMin ≤ p.coeff d ∧ p.coeff d ≤ cMax) →
       ∀ δ : ℝ, 0 < δ → δ < 1 →
       C*(Real.log (((b : ℝ)^h)*(B : ℝ)/δ) +
         (B : ℝ)*Real.log (((B : ℝ)+1)/δ)) ≤ (k : ℝ) →
-      ∀ s : Fin B → ℝ, (∀ j, s₋ ≤ s j ∧ s j ≤ s₊) →
+      ∀ s : Fin B → ℝ, (∀ j, sMin ≤ s j ∧ s j ≤ sMax) →
       ∀ labels : Equiv.Perm (Leaf b h),
       1-δ ≤ ∑ batch : Fin (B+1) → Fin k → Pattern b h q,
         if (learn h B k p batch).1 = unitLeafMetric labels ∧

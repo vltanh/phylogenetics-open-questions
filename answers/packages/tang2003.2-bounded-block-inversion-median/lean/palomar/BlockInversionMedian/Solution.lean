@@ -2,7 +2,7 @@ import BlockInversionMedian.Results
 
 set_option autoImplicit false
 
-namespace BlockInversionMedianSolution
+namespace BlockInversionMedianChallenge
 
 open BlockInversionMedian
 
@@ -51,4 +51,4 @@ theorem width_three_family (m : ℕ) (hm : 0 < m) :
       (∀ (parts : List Genome) (k : ℕ), LocalPieces a b c 3 (4 * m) parts k → 3 * m ≤ k) := by
   exact BlockInversionMedian.width_three_family m hm
 
-end BlockInversionMedianSolution
+end BlockInversionMedianChallenge

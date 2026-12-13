@@ -50,7 +50,7 @@ theorem fixture_strict_improvements :
     (fixtureDiscreteRisk fixtureLearned = 917/1280) ∧
     fixtureDiscreteRisk fixtureLearned < fixtureDiscreteRisk fixtureUniform ∧
     fixtureBrierRisk fixtureLearned < fixtureBrierRisk fixtureUniform ∧
-    ∀ z : Class, fixtureDiscreteRisk fixtureLearned < fixtureDiscreteRisk (oneHot z) ∧
+    ∀ z : InformedBlockPriors.Class, fixtureDiscreteRisk fixtureLearned < fixtureDiscreteRisk (oneHot z) ∧
       fixtureBrierRisk fixtureLearned < fixtureBrierRisk (oneHot z) := by
   sorry
 

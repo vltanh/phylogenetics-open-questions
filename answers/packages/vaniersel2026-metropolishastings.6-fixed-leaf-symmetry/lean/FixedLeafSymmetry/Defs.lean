@@ -4,6 +4,8 @@ open scoped BigOperators
 
 namespace FixedLeafSymmetry
 
+variable {V : Type*} {A B : Type*}
+
 def treeCount (n r : ℕ) := n + r - 1
 
 def arcCount (n r : ℕ) := 2 * n + 3 * r - 1

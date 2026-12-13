@@ -80,6 +80,6 @@ noncomputable def cfnLaw (r : PairFidelity) (fourth : ℝ) (state : Fin 4 → Bo
 noncomputable def testingError {n : ℕ} (p q : (Fin 4 → Bool) → ℝ)
     (test : (Fin n → Fin 4 → Bool) → ℝ) : ℝ :=
   ∑ sample : Fin n → Fin 4 → Bool,
-    (∏ t, p (sample t))*test sample + (∏ t, q (sample t))*(1-test sample)
+    ((∏ t, p (sample t))*test sample + (∏ t, q (sample t))*(1-test sample))
 
 end SaturationRadius

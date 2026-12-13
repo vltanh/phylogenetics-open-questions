@@ -78,13 +78,13 @@ def switchTree (mirror : Bool) (f : Extension) (fromP fromS : Bool) : Option Tre
   decorate f .stem (join (decorate f .rootP p) (decorate f .rootQ q))
 
 def R (mirror : Bool) (f : Extension) : Set (ℕ × ℕ × ℕ) :=
-  fun row =>
+  {row : ℕ × ℕ × ℕ |
     let a := row.1
     let b := row.2.1
     let c := row.2.2
     a < b ∧ c ≠ a ∧ c ≠ b ∧
       ∃ chooseV chooseU : Bool, ∃ tree : Tree,
-        switchTree mirror f chooseV chooseU = some tree ∧ tree.displays a b c
+        switchTree mirror f chooseV chooseU = some tree ∧ tree.displays a b c}
 
 def Matches (f g : Extension) : Prop :=
   ∀ s : Slot, match matchSlot s with

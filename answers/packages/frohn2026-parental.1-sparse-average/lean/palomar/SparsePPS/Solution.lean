@@ -1,10 +1,7 @@
-module
-
-public import SparsePPS.Defs
+import SparsePPS.Defs
 
 set_option autoImplicit false
 
-@[expose] public section
 
 namespace SparsePPSChallenge
 

@@ -1,4 +1,4 @@
-import OperatorFlow.Challenge
+import OperatorFlow.Defs
 
 noncomputable section
 open scoped Classical
@@ -7,7 +7,7 @@ open scoped Classical
 open MeasureTheory
 open scoped BigOperators
 
-namespace OperatorFlowSolution
+namespace OperatorFlowChallenge
 
 open OperatorFlow
 
@@ -57,4 +57,4 @@ theorem increasing_example :
     transition 1 increasingFirst increasingSecond = ![398 / 405, 7 / 810, 7 / 810] := by
   sorry
 
-end OperatorFlowSolution
+end OperatorFlowChallenge

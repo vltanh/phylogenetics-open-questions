@@ -2,7 +2,7 @@ import TriplePacking.Model
 
 open TriplePacking
 
-namespace TriplePackingSolution
+namespace TriplePackingChallenge
 
 /-- The strict-order paths are exactly those cut at the stated consuming arc. -/
 theorem before_arc_characterization (words : Fin 2 → List ℕ)
@@ -84,4 +84,4 @@ theorem certified_packing {k : ℕ} (P : Packing k)
     ∀ Q : Packing k, IsPacking Q → gainSum gain Q ≤ gainSum gain P + regret := by
   sorry
 
-end TriplePackingSolution
+end TriplePackingChallenge

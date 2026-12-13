@@ -41,7 +41,7 @@ def Seen {X : Type*} (rel : Label X → Label X → Prop)
 
 def Candidate {X : Type*} [DecidableEq X] (arcs : Finset (Comparison X))
     (rel : Label X → Label X → Prop) : Prop :=
-  (∀ p q, Raw arcs p q → rel p q) ∧ Transitive rel ∧
+  (∀ p q, Raw arcs p q → rel p q) ∧ (∀ a b c, rel a b → rel b c → rel a c) ∧
   (∀ p, Supported arcs p → rel p p) ∧
   ∀ p q, Supported arcs p → (∀ x ∈ p.val, Seen rel x q) → rel p q
 

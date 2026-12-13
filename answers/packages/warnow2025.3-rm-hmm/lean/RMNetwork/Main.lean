@@ -20,7 +20,7 @@ theorem gridConsistent {n r q : ℕ} (taxa : 2 ≤ n) (alphabet : 2 ≤ q)
     (N : Network n r) (hN : N.Valid) (μ p : ℝ) (params : Admissible q μ p)
     (candidates : List (Candidate n)) (complete : Exhaustive candidates)
     (fallback : Candidate n) :
-    Filter.Tendsto (successMass N μ p candidates fallback) Filter.atTop (nhds 1) := by
+    Filter.Tendsto (successMass (q := q) N μ p candidates fallback) Filter.atTop (nhds 1) := by
   sorry
 
 /-- The valid candidate family is exhaustively enumerable. -/

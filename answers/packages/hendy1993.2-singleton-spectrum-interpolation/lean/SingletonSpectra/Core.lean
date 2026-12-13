@@ -116,7 +116,7 @@ theorem pool_two_leaves {v e : ℕ} (g : GraphData v e) (tree : isTree g)
     (q : Fin e → ℝ) (range : retentionRange q) (marked : Finset (Fin v)) (pair : marked.card = 2)
     (pi : Fin 4 → ℝ) (positive : ∀ x, 0 < pi x) (unit : (∑ x, pi x) = 1) :
     forestPolynomial g q marked 0 =
-      1 - ((∑ x, 1 - signMoment g q marked (pi x)) / 4) / (1 - ∑ x, (pi x) ^ 2) := by
+      1 - ((∑ x, (1 - signMoment g q marked (pi x))) / 4) / (1 - ∑ x, (pi x) ^ 2) := by
   sorry
 
 def uniformQuartet : GraphData 6 5 where

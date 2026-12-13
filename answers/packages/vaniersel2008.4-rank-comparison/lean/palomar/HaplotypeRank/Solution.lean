@@ -1,6 +1,6 @@
-import HaplotypeRank.Challenge
+import HaplotypeRank.Defs
 
-namespace HaplotypeRankSolution
+namespace HaplotypeRankChallenge
 
 open HaplotypeRank
 
@@ -57,4 +57,4 @@ theorem cycle_optima (n : ℕ) (hn : 3 ≤ n) (s : ℕ) :
     (PH (cycle n) s ↔ n + 1 ≤ s) ∧ (MPPH (cycle n) s ↔ (3 * n + 1) / 2 ≤ s) := by
   sorry
 
-end HaplotypeRankSolution
+end HaplotypeRankChallenge

@@ -120,10 +120,10 @@ def labelledTotal (inputs : List LabelledWord) (word : LabelledWord) : Nat :=
   (inputs.map (labelledDistance word)).sum
 
 def inventorySpread (profile : List Word) : Nat :=
-  ∑ g ∈ families profile, upper profile g - lower profile g
+  ∑ g ∈ families profile, (upper profile g - lower profile g)
 
 def inventoryCount (profile : List Word) : Nat :=
-  ∏ g ∈ families profile, upper profile g - lower profile g + 1
+  ∏ g ∈ families profile, (upper profile g - lower profile g + 1)
 
 def geneEdges (copies : Finset Copy) : Finset Adjacency :=
   copies.image fun c => edge (.terminal c false) (.terminal c true)

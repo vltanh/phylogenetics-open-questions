@@ -131,10 +131,11 @@ def interaction {n r k : ℕ} (T : Scaffold n)
     (c : Fin k → Character n r) : SimpleGraph (Fin n) where
   Adj u v := u ≠ v ∧ ∃ j, u ∈ localSupport T (c j) ∧ v ∈ localSupport T (c j)
   symm := by
+    constructor
     intro u v h
     obtain ⟨hne, j, hu, hv⟩ := h
     exact ⟨Ne.symm hne, j, hv, hu⟩
-  loopless := fun _ h => h.1 rfl
+  loopless := ⟨fun _ h => h.1 rfl⟩
 
 def update (n : ℕ) (x : Fin n → ℕ) (v : Fin n) (label : ℕ) : Fin n → ℕ :=
   fun u => if u = v then label else x u

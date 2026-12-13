@@ -9,28 +9,28 @@ variable {X : Type} [Fintype X] [DecidableEq X]
 
 /-- Lemma 1, phrased using nontrivial split systems of binary phylogenies. -/
 theorem split_lift (required : Finset (Finset X)) (y : Finset X)
-    (partial : Finset (Finset ↥y)) (hy : 3 ≤ y.card)
-    (hp : binarySystem partial) (hc : compatibleFamily required)
+    («partial» : Finset (Finset ↥y)) (hy : 3 ≤ y.card)
+    (hp : binarySystem «partial») (hc : compatibleFamily required)
     (hs : ∀ s ∈ required, nontrivial s) :
-    (∃ full, feasible required y partial full) ↔
-      (∀ s ∈ required, projectionValid y partial s) := by
+    (∃ full, feasible required y «partial» full) ↔
+      (∀ s ∈ required, projectionValid y «partial» s) := by
   sorry
 
 /-- Theorem 2, including realization of the maximizing cherries. -/
 theorem exact_matching_bound (weight : Finset X → ℚ)
     (edges required : Finset (Finset X))
-    (y : Finset X) (partial : Finset (Finset ↥y))
+    (y : Finset X) («partial» : Finset (Finset ↥y))
     (hx : 5 ≤ Fintype.card X) (hy : 3 ≤ y.card)
     (hedge : ∀ p ∈ edges, p.card = 2 ∧ 0 < weight p)
-    (hfeasible : ∃ full, feasible required y partial full) :
+    (hfeasible : ∃ full, feasible required y «partial» full) :
     ∃ matching full,
-      matching ⊆ allowed edges required y partial ∧ isMatching matching ∧
-      (∀ m, m ⊆ allowed edges required y partial → isMatching m →
+      matching ⊆ allowed edges required y «partial» ∧ isMatching matching ∧
+      (∀ m, m ⊆ allowed edges required y «partial» → isMatching m →
         weightOf weight m ≤ weightOf weight matching) ∧
-      feasible required y partial full ∧
+      feasible required y «partial» full ∧
       (∀ p ∈ matching, displays full p) ∧
       doubletonCost weight edges full = 2 * weightOf weight edges - weightOf weight matching ∧
-      ∀ candidate, feasible required y partial candidate →
+      ∀ candidate, feasible required y «partial» candidate →
         doubletonCost weight edges full ≤ doubletonCost weight edges candidate := by
   sorry
 

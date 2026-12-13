@@ -80,7 +80,7 @@ def orientation : Move → Option Bool
 
 noncomputable def gapReward {L : ℕ} (g : Lines L) (len : ℕ) : ℤ :=
   if len = 0 then 0 else
-    (Finset.univ.sup fun i : Fin L => (-((g.slope i * len + g.opening i : ℕ) : ℤ) : Value)).unbotD 0
+    (Finset.univ.sup fun i : Fin L => ((-((g.slope i * len + g.opening i : ℕ) : ℤ) : ℤ) : Value)).unbotD 0
 
 noncomputable def gapsFrom {L : ℕ} (g : Lines L) (d : Option Bool) (k : ℕ) :
     List Event → ℤ
@@ -130,9 +130,9 @@ def regimeCost {L : ℕ} (g : Lines L) (w : ℕ) (e : Event)
       | none => ⊥
       | some (direction, line) =>
           if orientation v ≠ some direction then ⊥
-          else if a = b then (-((w * g.slope line : ℕ) : ℤ) : Value)
+          else if a = b then ((-((w * g.slope line : ℕ) : ℤ) : ℤ) : Value)
           else if a.map Prod.fst = some direction then ⊥
-          else (-((w * (g.slope line + g.opening line) : ℕ) : ℤ) : Value)
+          else ((-((w * (g.slope line + g.opening line) : ℕ) : ℤ) : ℤ) : Value)
 
 noncomputable def pairTrace {L : ℕ} (g : Lines L) (w : ℕ) (s : GapState L) :
     List Event → Value

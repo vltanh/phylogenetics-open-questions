@@ -98,8 +98,8 @@ def reductionArc {k : ℕ} : FamilyVertex k → FamilyVertex k → Bool
          (i = j ∧ (kind.val = 1 ∧ target.val = 2 ∨ kind.val = 2 ∧ target.val = 3)))
 
 def namedLeaf {k : ℕ} (i : Fin (k + 2)) : FamilyVertex k :=
-  if i.val = 0 then .inl 3
-  else if i.val = 1 then .inl 4
+  if h₀ : i.val = 0 then .inl 3
+  else if h₁ : i.val = 1 then .inl 4
   else .inr (⟨i.val - 2, by omega⟩, 3)
 
 def reduction (k : ℕ) : Network (k + 2) where

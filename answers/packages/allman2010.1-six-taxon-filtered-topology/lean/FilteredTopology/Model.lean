@@ -113,9 +113,9 @@ def twoCherries (order : Fin 5 ≃ Fin 5) : Tree 5 8 where
   parent := ![6, 6, 5, 7, 7, 5, 5, 5]
   leaf :=
     ⟨fun x => ⟨(order.symm x).val, Nat.lt_trans (order.symm x).isLt (by decide)⟩,
-      fun x y h => order.symm.injective (Fin.ext (congrArg Fin.val h))⟩
+      fun x y h => order.symm.injective (Fin.ext (congrArg (fun i : Fin 8 => i.val) h))⟩
 
-def continuousBinary (f : Fin 8 → ℝ) : Parameters 8 2 where
+noncomputable def continuousBinary (f : Fin 8 → ℝ) : Parameters 8 2 where
   rootWeight := fun _ => 1 / 2
   transition := fun v s t => if s = t then (1 + f v) / 2 else (1 - f v) / 2
 
@@ -125,7 +125,7 @@ def firstOrder : Fin 5 ≃ Fin 5 :=
 def secondOrder : Fin 5 ≃ Fin 5 :=
   firstOrder.trans (Equiv.swap 1 2)
 
-def firstFidelity : Fin 8 → ℝ :=
+noncomputable def firstFidelity : Fin 8 → ℝ :=
   ![1/2, 1/2, 1/4, 1/2, 1/8, 0, 1/2, 7/8]
 
 noncomputable def secondFidelity : Fin 8 → ℝ :=

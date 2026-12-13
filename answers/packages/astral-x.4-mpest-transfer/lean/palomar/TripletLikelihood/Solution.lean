@@ -61,7 +61,7 @@ theorem concordant_ray_increase {Edge : Type*} [DecidableEq Edge]
 theorem box_gap_certificate {Edge : Type*} [Fintype Edge]
     (x y upper g : Edge → ℝ) (inside : ∀ e, 0 ≤ y e ∧ y e ≤ upper e) :
     (∑ e, g e * (y e - x e)) ≤
-      ∑ e, max (g e) 0 * (upper e - x e) - min (g e) 0 * x e := by
+      ∑ e, (max (g e) 0 * (upper e - x e) - min (g e) 0 * x e) := by
   sorry
 
 end TripletLikelihoodDraft

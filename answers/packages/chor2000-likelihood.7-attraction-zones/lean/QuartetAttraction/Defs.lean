@@ -102,10 +102,10 @@ noncomputable def pairDiff (x u : ℝ) : ℝ :=
   Real.sqrt (4*x*u^2*(1-x)^2 / ((1+x)^2 - u^2*(1-x)^2))
 
 noncomputable def chart (same : Bool) (p : Moment × ℝ) : State :=
-  let (r, λ) := p
+  let (r, «λ») := p
   let q := Real.log (r 3 / r 2)
-  let A := pairDiff (r 0) (Real.exp (λ * q))
-  let B := pairDiff (r 1) (Real.exp ((1-λ) * q))
+  let A := pairDiff (r 0) (Real.exp («λ» * q))
+  let B := pairDiff (r 1) (Real.exp ((1-«λ») * q))
   let S := Real.sqrt (4*r 0 + A^2)
   let T := Real.sqrt (4*r 1 + B^2)
   let s : ℝ := if same then 1 else -1

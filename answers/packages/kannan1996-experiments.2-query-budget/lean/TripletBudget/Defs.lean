@@ -32,7 +32,7 @@ def internals {α : Type u} [Fintype α] [DecidableEq α]
 def binary {α : Type u} [Fintype α] [DecidableEq α] (T : Tree α) : Prop :=
   ∀ C ∈ internals T, (children T C).card = 2
 
-def rootSplit {α : Type u} [Fintype α] [DecidableEq α]
+noncomputable def rootSplit {α : Type u} [Fintype α] [DecidableEq α]
     (T : Tree α) : Finset (Finset α) :=
   children T Finset.univ
 

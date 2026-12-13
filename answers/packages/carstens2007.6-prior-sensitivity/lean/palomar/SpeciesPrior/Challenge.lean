@@ -30,7 +30,7 @@ theorem finite_sample_formula {n : ℕ} (x : ℚ) (hx : 0 ≤ x ∧ x ≤ 1) :
 theorem minimax_topology_rule {n : ℕ} (x : ℚ) (rule : Reports n → Topology → ℚ)
     (hx : 0 < x ∧ x < 1)
     (hr : ∀ data, (∀ j, 0 ≤ rule data j) ∧ ∑ j, rule data j = 1) :
-    ∃ tree, exactAccuracy x tree rule ≤ exactAccuracy x tree countRule := by
+    ∃ tree, exactAccuracy x tree rule ≤ exactAccuracy (n := n) x tree countRule := by
   sorry
 
 theorem sharp_endpoint_test {n : ℕ} (data : Reports n) (π : Topology → ℚ)

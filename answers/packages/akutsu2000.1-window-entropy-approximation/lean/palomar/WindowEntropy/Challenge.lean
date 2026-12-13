@@ -45,7 +45,7 @@ def windows (I : Input) (i : Fin I.n) : Finset (List (Fin I.alphabet)) :=
 def largest (I : Input) := Finset.univ.sup (fun i => (windows I i).card)
 def padSize (m : Nat) := 2^(Nat.clog 2 m)
 def loss (I : Input) : ℝ := if largest I≤2 then 1 else padSize (largest I)
-def R (I : Input) : ℝ := (Finset.univ.sup (fun a => ((I.q a)⁻¹).toNNRat) : ℝ)
+def R (I : Input) : ℝ := ((Finset.univ.sup (fun a => ((I.q a)⁻¹).toNNRat) : NNRat) : ℝ)
 
 def natCode (n : Nat) : List Bool :=
   if n=0 then [false] else

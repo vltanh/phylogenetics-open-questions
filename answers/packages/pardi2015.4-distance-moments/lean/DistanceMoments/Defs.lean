@@ -138,7 +138,7 @@ def Cactus.SameHybridParameters (N M : Cactus X V E H) (p q : H → ℝ) : Prop 
 
 noncomputable def Cactus.Transfer [Fintype H] [DecidableEq E] (N : Cactus X V E H)
     (s : H → ℝ) (e : E) : ℝ :=
-  ∑ h, (if N.bridge h = e then s h else 0) -
-    (if N.incoming h false = e ∨ N.incoming h true = e then s h else 0)
+  ∑ h, ((if N.bridge h = e then s h else 0) -
+    (if N.incoming h false = e ∨ N.incoming h true = e then s h else 0))
 
 end DistanceMoments

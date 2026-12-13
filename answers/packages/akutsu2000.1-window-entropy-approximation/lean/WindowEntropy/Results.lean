@@ -9,7 +9,7 @@ theorem divergence_phi {A : Type*} [Fintype A] (p q : A → ℝ)
     kl p q = ∑ a,q a*phi (p a/q a) := by
   unfold kl phi
   have term (a) : q a * (p a/q a*Real.log (p a/q a)-p a/q a+1) =
-      p a*Real.log (p a/q a)-p a+q a := by field_simp [ne_of_gt (qp a)]; ring
+      p a*Real.log (p a/q a)-p a+q a := by field_simp [ne_of_gt (qp a)]
   simp_rw [term]
   rw [Finset.sum_add_distrib,Finset.sum_sub_distrib,ps,qs]
   ring
@@ -27,7 +27,7 @@ theorem kl_bounds {A : Type*} [Fintype A] (p q : A → ℝ) (B : ℝ)
   rw [divergence_phi p q qp ps qs]
   unfold energy
   rw [Finset.mul_sum]
-  have square (a) : (p a-q a)^2/q a=q a*(p a/q a-1)^2 := by field_simp [ne_of_gt (qp a)]; ring
+  have square (a) : (p a-q a)^2/q a=q a*(p a/q a-1)^2 := by field_simp [ne_of_gt (qp a)]
   simp_rw [square]
   constructor <;> apply Finset.sum_le_sum <;> intro a _
   · have h := (scalar_bounds B _ hB (div_nonneg (pp a) (qp a).le) (hb a)).1
@@ -72,7 +72,7 @@ theorem projected_energy {d : Nat} (u S : Space d) (K : ℝ) (nonneg : 0≤K)
   have h : |inner ℝ u S|≤‖u‖*‖S‖ := abs_real_inner_le_norm u S
   have hp := witness.trans (mul_le_mul_of_nonneg_left h nonneg)
   by_cases zero : ‖u‖=0
-  · rw [zero]; positivity
+  · rw [zero, zero_pow (by decide : 2 ≠ 0)]; positivity
   have hu : 0<‖u‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm zero)
   have bound : ‖u‖≤K*‖S‖ := by
     apply le_of_mul_le_mul_left (a := ‖u‖) _ hu

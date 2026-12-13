@@ -110,9 +110,11 @@ def Mixture.close {q : ℕ} (m z : Mixture q) (η : ℝ) : Prop :=
 
 /-! Exact calculation of the binary Jacobian minor modulo 1009. -/
 
+local instance : Fact (Nat.Prime 1009) := ⟨by norm_num⟩
+
 def binaryParameter (i : ℕ) : ZMod 1009 :=
   (([57, 23, 12, 78, 13, 64, 35, 79, 32, 67, 42, 94, 61, 18, 72, 37, 89,
-      41, 63, 21, 81].getD i 0 : ℕ) : ZMod 1009) / 101
+      41, 63, 21, 81].getD i 0 : ℕ) : ZMod 1009) / (101 : ZMod 1009)
 
 abbrev Factor := ℕ × Bool
 

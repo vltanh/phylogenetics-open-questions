@@ -1,6 +1,6 @@
 module
 
-public import MarginalPruning.Model
+public import MarginalPruning.Main
 
 @[expose] public section
 
@@ -24,12 +24,12 @@ theorem integratedPruning {n m r : ℕ} (T : Tree n) (π : Fin r → ℝ)
 theorem integratedSpectrum {m r : ℕ} (ν : Measure ℝ) [IsProbabilityMeasure ν]
     (nonnegative : ∀ᵐ t ∂ν, 0 ≤ t)
     (P : ℝ → Matrix (Fin r) (Fin r) ℝ)
-    (U W : Matrix (Fin r) (Fin r) ℝ) (λ : Fin r → ℝ)
-    (rates : ∀ a, 0 ≤ λ a)
+    (U W : Matrix (Fin r) (Fin r) ℝ) («λ» : Fin r → ℝ)
+    (rates : ∀ a, 0 ≤ «λ» a)
     (spectral : ∀ t ≥ 0, ∀ x y,
-      P t x y = ∑ a, U x a * Real.exp (-(t*λ a)) * W a y) :
-    @average m r ν P = fromSpectrum U W (fun z => laplace ν (eigenSum λ z)) := by
-  exact MarginalPruning.integratedSpectrum ν nonnegative P U W λ rates spectral
+      P t x y = ∑ a, U x a * Real.exp (-(t*«λ» a)) * W a y) :
+    @average m r ν P = fromSpectrum U W (fun z => laplace ν (eigenSum «λ» z)) := by
+  exact MarginalPruning.integratedSpectrum ν nonnegative P U W «λ» rates spectral
 
 /-- Theorem 2. Summing over a child histogram gives the stated coefficient product. -/
 theorem histogramCoefficient {m r g : ℕ} (group : Fin m → Fin g)
@@ -44,12 +44,12 @@ likelihood, with CFN, JC69 and K2P as instances. -/
 theorem exactExponentialPruning {n m r : ℕ} (T : Tree n) (π : Fin r → ℚ)
     (obs : Fin (n+1) → Option (Word m r))
     (U W : Fin n → Matrix (Fin r) (Fin r) ℚ) (α : Fin n → ℚ) (positive : ∀ e, 0 < α e)
-    (λ : Fin n → Fin r → ℚ) (nonnegative : ∀ e a, 0 ≤ λ e a) :
-    (rationalLikelihood T π obs U W α λ : ℝ) =
+    («λ» : Fin n → Fin r → ℚ) (nonnegative : ∀ e a, 0 ≤ «λ» e a) :
+    (rationalLikelihood T π obs U W α «λ» : ℝ) =
       prune T (fun a => (π a : ℝ)) obs
         (fun e => fromSpectrum (fun a b => (U e a b : ℝ)) (fun a b => (W e a b : ℝ))
-          (fun z => (α e : ℝ) / ((α e : ℝ) + eigenSum (fun a => (λ e a : ℝ)) z))) id := by
-  exact MarginalPruning.exactExponentialPruning T π obs U W α positive λ nonnegative
+          (fun z => (α e : ℝ) / ((α e : ℝ) + eigenSum (fun a => («λ» e a : ℝ)) z))) id := by
+  exact MarginalPruning.exactExponentialPruning T π obs U W α positive «λ» nonnegative
 
 /-- Theorem 4. In the common stationary weighted norm, clipped pruning
 accumulates at most the sum of the spectral errors. -/

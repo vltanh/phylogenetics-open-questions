@@ -8,11 +8,11 @@ namespace ReconciliationUncertaintyChallenge
 
 open ReconciliationUncertainty
 
-open Tree
+open ReconciliationUncertainty.Tree
 
 /-- Theorem 1: the species split expression equals direct expected LCA cost. -/
 theorem expected_factorization {α β : Type} [DecidableEq β] (P : Law α) (σ : α → β)
-    (S : Tree β) (hα : ∀ p ∈ P, (leaves p.2).Nodup)
+    (S : ReconciliationUncertainty.Tree β) (hα : ∀ p ∈ P, (leaves p.2).Nodup)
     (hS : (leaves S).Nodup) (hcover : ∀ p ∈ P, support (project σ p.2) ⊆ support S)
     (stem : Bool) (d l : ℝ) :
     avg P (fun G => directCost S (project σ G) stem d l) =
@@ -21,7 +21,7 @@ theorem expected_factorization {α β : Type} [DecidableEq β] (P : Law α) (σ 
 
 /-- Theorem 1: event localization across a full species-tree split. -/
 theorem local_event_counts {α : Type} [DecidableEq α] (P : Law α)
-    (S : Tree α) (hS : (leaves S).Nodup)
+    (S : ReconciliationUncertainty.Tree α) (hS : (leaves S).Nodup)
     (hcover : ∀ p ∈ P, support p.2 ⊆ support S)
     (X Y : Finset α) (split : (X, Y) ∈ localSplits S) (stem : Bool) :
     avg P (fun G => directCrossings G X stem) = exposure P stem X ∧
@@ -34,7 +34,7 @@ theorem local_event_counts {α : Type} [DecidableEq α] (P : Law α)
 /-- Theorem 2: a split-compatible subtree optimum is obtained by merging child optima. -/
 theorem merge_optima {α : Type} [DecidableEq α] (P : Law α) (stem : Bool) (d l : ℝ)
     (allow : Finset α → Finset α → Prop) (X Y : Finset α)
-    (a b : Tree α) (ha : admissible allow X a) (hb : admissible allow Y b)
+    (a b : ReconciliationUncertainty.Tree α) (ha : admissible allow X a) (hb : admissible allow Y b)
     (hdisjoint : Disjoint X Y) (hallow : allow X Y)
     (optimalA : ∀ t, admissible allow X t → expectedCost P stem d l a ≤ expectedCost P stem d l t)
     (optimalB : ∀ t, admissible allow Y t → expectedCost P stem d l b ≤ expectedCost P stem d l t) :
@@ -54,7 +54,7 @@ theorem conditional_marginals {α : Type} [Fintype α] [DecidableEq α] (P : Law
 
 /-- Theorem 3: split marginals preserve the copy-pair orthology posterior. -/
 theorem preserves_orthology {α β : Type} [DecidableEq α] [DecidableEq β]
-    (σ : α → β) (S : Tree β) (P Q : Law α)
+    (σ : α → β) (S : ReconciliationUncertainty.Tree β) (P Q : Law α)
     (pValid : validCopies S P σ) (qValid : validCopies S Q σ)
     (same : ∀ A B, splitMass P A B = splitMass Q A B)
     (x y : α) (different : x ≠ y) :

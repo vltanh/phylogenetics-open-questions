@@ -69,9 +69,9 @@ def worst (c : ℚ) (X : Interval) : ℚ := c * if 0 ≤ c then X.lo else X.hi
 def lowerGain (E : Finset Edge) (X Y : Edge → Interval) (lambda : ℚ)
     (B A : Finset Edge) : ℚ :=
   ∑ e ∈ E,
-    worst ((if e ∈ A then 1 else 0) - (if e ∈ B then 1 else 0)) (X e) +
+    (worst ((if e ∈ A then 1 else 0) - (if e ∈ B then 1 else 0)) (X e) +
     lambda * worst ((if e ∈ A then share A.card else 0) -
-                       (if e ∈ B then share B.card else 0)) (Y e)
+                       (if e ∈ B then share B.card else 0)) (Y e))
 
 def constant (X Y : Edge → Interval) (lambda : ℚ) (B : Finset Edge) : ℚ :=
   -(∑ e ∈ B, ((X e).hi + lambda * share B.card * (Y e).hi))

@@ -15,12 +15,12 @@ theorem exact_energies (n : ℕ) (hn : 0 < n) :
       (energy n A = energy n (good n) → A = good n)) := by
   sorry
 
-theorem crossing (n : ℕ) {A B : Alignment} (ha : 0 < alanine n A)
-    (hb : 0 < tryptophan n B) {states : List Alignment} (path : Route n A B states) :
+theorem crossing (n : ℕ) {A B : PolymerBarrier.Alignment} (ha : 0 < alanine n A)
+    (hb : 0 < tryptophan n B) {states : List PolymerBarrier.Alignment} (path : Route n A B states) :
     ∃ C ∈ states, alanine n C = 0 ∧ tryptophan n C = 0 ∧ energy n C = 18*n := by
   sorry
 
-theorem every_route_height (n : ℕ) {A B : Alignment} (ha : fits n A) (hb : fits n B) :
+theorem every_route_height (n : ℕ) {A B : PolymerBarrier.Alignment} (ha : fits n A) (hb : fits n B) :
     Reach 3 n A B (18*n) := by
   sorry
 
@@ -46,12 +46,12 @@ theorem finite_cooling {S : Type} [Fintype S] (K : CoolingLaw S)
 theorem path_count (n : ℕ) : ((grid n).card : ℝ) ≤ (1 + Real.sqrt 2)^(6*n) := by
   sorry
 
-theorem move_budget (n : ℕ) {states : List Alignment}
+theorem move_budget (n : ℕ) {states : List PolymerBarrier.Alignment}
     (path : Route n (initial n) (good n) states) :
     n ≤ states.length - 1 := by
   sorry
 
-theorem edit_loss (n : ℕ) (r : ℝ) (hr : 1 ≤ r) {A : Alignment}
+theorem edit_loss (n : ℕ) (r : ℝ) (hr : 1 ≤ r) {A : PolymerBarrier.Alignment}
     (fitsA : fits n A) (noWW : tryptophan n A = 0) :
     n / (2 + 4/r) ≤ historyDistance n r A (good n) := by
   sorry

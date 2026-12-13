@@ -3,6 +3,7 @@ public import GeodesicSharing.Defs
 public noncomputable section
 
 namespace GeodesicSharing
+open scoped NNReal ENNReal
 
 theorem decompose (X : Finset V) (d : Dist) (hd : validMetric X d) :
     opt d (pairs X) = ∑ c ∈ blocks d (underlying X d), opt d c := by

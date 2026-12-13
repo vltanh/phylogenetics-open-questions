@@ -5,9 +5,9 @@ namespace ShapeDominance
 set_option autoImplicit false
 
 theorem mergeState {r s : ℕ} (A : Profile r) (B : Profile s) (c : Costs r s)
-    (prefix suffix : Path) (i j : ℕ) (valid : validPath prefix i j) :
-    suffixCost A B c (fun _ => .both) 0 0 (prefix ++ suffix) =
-      prefixCost A B c prefix + suffixCost A B c (finalShape A B prefix) i j suffix := by
+    («prefix» suffix : Path) (i j : ℕ) (valid : validPath «prefix» i j) :
+    suffixCost A B c (fun _ => .both) 0 0 («prefix» ++ suffix) =
+      prefixCost A B c «prefix» + suffixCost A B c (finalShape A B «prefix») i j suffix := by
   sorry
 
 theorem firstEventExcess {r s : ℕ} (A : Profile r) (B : Profile s) (c : Costs r s)

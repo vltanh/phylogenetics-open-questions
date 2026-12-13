@@ -100,7 +100,7 @@ def exampleDirection (positive : Bool) : Row := fun x =>
   (-pairCharacter x 0 2 + pairCharacter x 2 3 +
     (if positive then 3 else -3) * parity x) / 8
 
-def example (positive : Bool) (e : ℝ) : Row :=
+def «example» (positive : Bool) (e : ℝ) : Row :=
   star exampleStar + e • exampleDirection positive
 
 def fromCounts (counts : Pattern → ℕ) : Row := fun x =>

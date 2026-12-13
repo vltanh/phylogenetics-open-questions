@@ -1,8 +1,5 @@
-module
+import RareLandscape.Defs
 
-public import RareLandscape.Defs
-
-@[expose] public section
 
 namespace RareLandscapeChallenge
 

@@ -4,7 +4,7 @@ noncomputable section
 
 open BlobLevels
 
-namespace BlobLevelsSolution
+namespace BlobLevelsChallenge
 
 /-- Rounding beta down to an included cutoff preserves every star decision. -/
 theorem round_beta_down {E : Type*} (score : E → ℝ) (grid : Finset ℝ)
@@ -34,4 +34,4 @@ theorem weighted_obstruction (falseCost missCost gap fp fn : ℝ)
     weightedMinimaxBound falseCost missCost gap ≤ max (falseCost * fp) (missCost * fn) := by
   sorry
 
-end BlobLevelsSolution
+end BlobLevelsChallenge

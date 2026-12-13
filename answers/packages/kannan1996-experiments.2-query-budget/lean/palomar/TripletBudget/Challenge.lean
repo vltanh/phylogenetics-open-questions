@@ -35,7 +35,7 @@ theorem root_first_budget (R : Set (Outcome α)) (hR : (candidates R).Nonempty) 
 
 /-- Lemma 4, compatible trees factor as the resolutions at the backbone vertices. -/
 theorem compatible_factorization (R : Set (Outcome α)) (hR : (candidates R).Nonempty)
-    (B : Tree α) (hB : allRefine R B) :
+    (B : TripletBudget.Tree α) (hB : allRefine R B) :
     ∃ e : (↥(candidates R)) ≃
         ((V : ↥(internals B)) → ↥(candidates (localOutcomes R B V.val))),
       ∀ T V, (↑((e T V).val.clades) : Set (Finset ↥(children B V.val))) =
@@ -44,7 +44,7 @@ theorem compatible_factorization (R : Set (Outcome α)) (hR : (candidates R).Non
 
 /-- Theorem 5, the full minimax depth is the sum of local depths for a forced backbone. -/
 theorem backbone_budget (R : Set (Outcome α)) (hR : (candidates R).Nonempty)
-    (B : Tree α) (hB : allRefine R B) :
+    (B : TripletBudget.Tree α) (hB : allRefine R B) :
     optimalDepth R = localBudgetSum R B := by
   sorry
 
@@ -55,7 +55,7 @@ theorem strict_consensus_exists (R : Set (Outcome α)) (hR : (candidates R).None
 
 /-- Theorem 6, exact optimum at maximum strict-consensus outdegree three. -/
 theorem ternary_budget (R : Set (Outcome α)) (hR : (candidates R).Nonempty)
-    (B : Tree α) (hB : forcedBackbone R B)
+    (B : TripletBudget.Tree α) (hB : forcedBackbone R B)
     (hdeg : ∀ C ∈ internals B, (children B C).card ≤ 3) :
     optimalDepth R =
       ((internals B).filter fun C => (children B C).card = 3).card := by

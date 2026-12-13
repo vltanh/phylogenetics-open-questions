@@ -2,7 +2,7 @@ import SpeciesPrior.Model
 
 open SpeciesPrior
 
-namespace SpeciesPriorSolution
+namespace SpeciesPriorChallenge
 
 theorem likelihood_counts {n : ℕ} (x : ℚ) (tree : Topology) (data : Reports n) :
     wordProbability x tree data = factor n (count data tree) x := by
@@ -30,7 +30,7 @@ theorem finite_sample_formula {n : ℕ} (x : ℚ) (hx : 0 ≤ x ∧ x ≤ 1) :
 theorem minimax_topology_rule {n : ℕ} (x : ℚ) (rule : Reports n → Topology → ℚ)
     (hx : 0 < x ∧ x < 1)
     (hr : ∀ data, (∀ j, 0 ≤ rule data j) ∧ ∑ j, rule data j = 1) :
-    ∃ tree, exactAccuracy x tree rule ≤ exactAccuracy x tree countRule := by
+    ∃ tree, exactAccuracy x tree rule ≤ exactAccuracy (n := n) x tree countRule := by
   sorry
 
 theorem sharp_endpoint_test {n : ℕ} (data : Reports n) (π : Topology → ℚ)
@@ -52,4 +52,4 @@ theorem beta_internal_mean (a b n c : ℕ) (ha : 0 < a) (hb : 0 < b) (hc : c ≤
         alternatingEvidence a b n c := by
   sorry
 
-end SpeciesPriorSolution
+end SpeciesPriorChallenge

@@ -7,6 +7,7 @@ set_option autoImplicit false
 @[expose] public section
 
 namespace HybridCutoff
+open MeasureTheory ProbabilityTheory
 
 abbrev Pair (d : ℕ) := {p : Fin d × Fin d // p.1 < p.2}
 
@@ -120,6 +121,7 @@ noncomputable def binomialTail (n B : ℕ) (q : ℝ) : ℝ :=
 end HybridCutoff
 
 namespace HybridCutoffChallenge
+open MeasureTheory ProbabilityTheory
 
 open HybridCutoff
 

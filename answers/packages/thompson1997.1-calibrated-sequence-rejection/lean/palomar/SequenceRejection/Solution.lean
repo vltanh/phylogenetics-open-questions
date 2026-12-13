@@ -3,6 +3,7 @@ import SequenceRejection.Defs
 namespace SequenceRejectionChallenge
 
 open SequenceRejection
+open scoped ENNReal
 
 theorem strongest_component_eq_stream (clearZeros : Bool) (scores : List (Option ℚ)) :
     maxComponentLoss clearZeros scores = rowSeverity scores := by
@@ -38,9 +39,9 @@ theorem finite_context_mixture_bound {contexts : ℕ} (mass nullTail : Fin conte
 open MeasureTheory in
 theorem database_false_exclusion {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] {rows : ℕ} (drop : Fin rows → Set Ω)
-    (protected : Finset (Fin rows)) (budget : Fin rows → ℝ≥0∞)
-    (hBound : ∀ i ∈ protected, μ (drop i) ≤ budget i) :
-    μ (⋃ i ∈ protected, drop i) ≤ ∑ i ∈ protected, budget i := by
+    («protected» : Finset (Fin rows)) (budget : Fin rows → ℝ≥0∞)
+    (hBound : ∀ i ∈ «protected», μ (drop i) ≤ budget i) :
+    μ (⋃ i ∈ «protected», drop i) ≤ ∑ i ∈ «protected», budget i := by
   sorry
 
 end SequenceRejectionChallenge

@@ -1,6 +1,6 @@
 module
 public import Mathlib
-public noncomputable section
+@[expose] public noncomputable section
 
 namespace StackOrientation
 
@@ -42,7 +42,7 @@ def oriented (H : Graph) (r : ℕ) (A : Finset Arc) : Prop :=
   (∀ v ∈ H.vertices, allowed H r v (parents A v).card) ∧
   ∃ h : ℕ → ℕ, ∀ a ∈ A, h a.1 < h a.2
 
-def stacks (A : Finset Arc) : ℕ :=
+def «stacks» (A : Finset Arc) : ℕ :=
   (A.filter fun a => (parents A a.1).card = 2 ∧ (parents A a.2).card = 2).card
 
 def reticLeaves (H : Graph) (A : Finset Arc) : ℕ :=
@@ -124,7 +124,7 @@ def TableReach (H : Graph) (r : ℕ) (T : Decomp) : ℕ → ℕ → State → �
         c = charge H T i s + ∑ j ∈ children T i, d j
 
 def Admits (G : Graph) (r s : ℕ) : Prop :=
-  ∃ e ∈ G.edges, ∃ A, oriented (split G e r) r A ∧ stacks A ≤ s
+  ∃ e ∈ G.edges, ∃ A, oriented (split G e r) r A ∧ «stacks» A ≤ s
 
 end StackOrientation
 
@@ -134,14 +134,14 @@ open StackOrientation
 theorem prefix_bound {G : Graph} {e : Arc} {r : ℕ} {A : Finset Arc}
     (hG : Binary G) (he : e ∈ G.edges) (hr : r ∉ G.vertices)
     (hA : oriented (split G e r) r A) {P : Finset ℕ} (hP : Ideal A P) :
-    cut A P ≤ (leaves G).card + reticLeaves (split G e r) A + stacks A := by
+    cut A P ≤ (leaves G).card + reticLeaves (split G e r) A + «stacks» A := by
   sorry
 
 theorem path_bound {G : Graph} {e : Arc} {r : ℕ} {A : Finset Arc}
     (hG : Binary G) (he : e ∈ G.edges) (hr : r ∉ G.vertices)
     (hA : oriented (split G e r) r A) :
     ∃ T, Valid (split G e r) T ∧ PathShape T ∧
-      WidthLE T ((leaves G).card + reticLeaves (split G e r) A + stacks A) := by
+      WidthLE T ((leaves G).card + reticLeaves (split G e r) A + «stacks» A) := by
   sorry
 
 theorem input_width {G : Graph} {r s : ℕ} (hG : Binary G)
@@ -152,7 +152,7 @@ theorem input_width {G : Graph} {r s : ℕ} (hG : Binary G)
 theorem sharp_cut (L : ℕ) (hL : 2 ≤ L) :
     ∃ (G : Graph) (e : Arc) (r : ℕ) (A : Finset Arc) (P : Finset ℕ),
       Binary G ∧ (leaves G).card = L ∧ e ∈ G.edges ∧ r ∉ G.vertices ∧
-      oriented (split G e r) r A ∧ stacks A = 0 ∧ Ideal A P ∧ cut A P = 2*L := by
+      oriented (split G e r) r A ∧ «stacks» A = 0 ∧ Ideal A P ∧ cut A P = 2*L := by
   sorry
 
 theorem strip_level (t : ℕ) (ht : 0 < t) :
@@ -164,14 +164,14 @@ theorem compatible_cost_iff {G : Graph} {e : Arc} {r : ℕ} {T : Decomp}
     (hG : Binary G) (he : e ∈ G.edges) (hr : r ∉ G.vertices)
     (hT : Valid (split G e r) T) (c : ℕ) :
     (∃ S, Compatible (split G e r) r T S ∧ familyCost (split G e r) T S = c) ↔
-      ∃ A, oriented (split G e r) r A ∧ stacks A = c := by
+      ∃ A, oriented (split G e r) r A ∧ «stacks» A = c := by
   sorry
 
 theorem table_exact {G : Graph} {e : Arc} {r : ℕ} {T : Decomp}
     (hG : Binary G) (he : e ∈ G.edges) (hr : r ∉ G.vertices)
     (hT : Valid (split G e r) T) (c : ℕ) :
     (∃ s, TableReach (split G e r) r T T.count 0 s c) ↔
-      ∃ A, oriented (split G e r) r A ∧ stacks A = c := by
+      ∃ A, oriented (split G e r) r A ∧ «stacks» A = c := by
   sorry
 
 theorem state_bound {G : Graph} {e : Arc} {r : ℕ} (hG : Binary G)

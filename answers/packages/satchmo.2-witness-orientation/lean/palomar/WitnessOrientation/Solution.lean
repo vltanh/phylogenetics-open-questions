@@ -1,6 +1,6 @@
 import WitnessOrientation.Results
 
-namespace WitnessOrientationSolution
+namespace WitnessOrientationChallenge
 
 open WitnessOrientation
 
@@ -67,4 +67,4 @@ theorem optional_anchor_update
       mass w (D ∩ W) + (if a ∈ D then w a else 0) := by
   exact WitnessOrientation.optional_anchor_update m n W F D w a hfresh hW
 
-end WitnessOrientationSolution
+end WitnessOrientationChallenge

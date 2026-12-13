@@ -2,7 +2,7 @@ import RootedEdgeSupport.Defs
 
 open RootedEdgeSupport
 
-namespace RootedEdgeSupportSolution
+namespace RootedEdgeSupportChallenge
 
 universe u v w
 
@@ -79,4 +79,4 @@ theorem edge_support_sum {E : Type u} {B : Type v} {K : Type w}
         (∑ b ∈ indices, weights b) := by
   sorry
 
-end RootedEdgeSupportSolution
+end RootedEdgeSupportChallenge

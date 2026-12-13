@@ -4,6 +4,8 @@ open scoped BigOperators
 
 namespace FixedTierMixing
 
+variable {V : Type*}
+
 theorem metropolis_weight_symmetric (adjacent : V → V → Prop)
     (degree : V → ℕ) (hsym : ∀ x y, adjacent x y ↔ adjacent y x) :
     ∀ x y, offDiagWeight adjacent degree x y = offDiagWeight adjacent degree y x := by

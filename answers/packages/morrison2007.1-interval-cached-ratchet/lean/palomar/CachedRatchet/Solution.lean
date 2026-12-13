@@ -3,7 +3,7 @@ import CachedRatchet.Model
 open CachedRatchet
 open scoped BigOperators
 
-namespace CachedRatchetSolution
+namespace CachedRatchetChallenge
 
 theorem transport {m k : ℕ} (x w u : SiteVector m)
     (v : Fin k → SiteVector m) (upper coeff : Fin k → ℚ)
@@ -59,4 +59,4 @@ theorem same_ratchet_phases {W T : Type} (step screened : W → T → T)
     phases screened plan rounds t = phases step plan rounds t := by
   sorry
 
-end CachedRatchetSolution
+end CachedRatchetChallenge

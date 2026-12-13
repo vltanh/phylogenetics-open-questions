@@ -1,9 +1,9 @@
-import IndelPruning.Challenge
+import IndelPruning.Defs
 
 
 open scoped BigOperators
 
-namespace IndelPruningSolution
+namespace IndelPruningChallenge
 
 open IndelPruning
 
@@ -55,4 +55,4 @@ theorem poisson_cutoff (x : ℝ) (hx : 0 ≤ x) (J : ℕ) :
     (∑' i : ℕ, poissonMass x (J+1+i)) ≤ x ^ (J+1) / (Nat.factorial (J+1) : ℝ) := by
   sorry
 
-end IndelPruningSolution
+end IndelPruningChallenge

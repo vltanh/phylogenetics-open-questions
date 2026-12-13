@@ -189,4 +189,5 @@ def prefixCost {r s : ℕ} (A : Profile r) (B : Profile s) (c : Costs r s)
   let noTerminal : Costs r s := { c with finish := fun _ _ _ _ => 0 }
   suffixCost A B noTerminal (fun _ => .both) 0 0 path
 
+end
 end ShapeDominance

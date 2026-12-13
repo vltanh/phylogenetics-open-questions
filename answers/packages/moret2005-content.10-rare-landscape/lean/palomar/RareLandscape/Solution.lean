@@ -1,8 +1,5 @@
-module
+import RareLandscape.Main
 
-public import RareLandscape.Main
-
-@[expose] public section
 
 namespace RareLandscapeChallenge
 

@@ -9,13 +9,15 @@ theorem quadratic_identity (T t xy xz yz : ℝ) (ht : 0<t) (hT : t<T) :
         (T-t)/(t*(2*T-t/2))*yz := by
   unfold scoreC
   have v : 2*T-t/2≠0 := by linarith
-  field_simp [ht.ne',v]; ring
+  have w : -t + T*4 ≠ 0 := by linarith
+  field_simp [ht.ne',v,w] <;> ring_nf
+  linear_combination -4 * yz * mul_inv_cancel₀ w
 
 theorem closest_pair (T t a b S : ℝ) (ht : 0<t) (hT : t<T) :
     S/(2*(2*T-t/2))+(T-t)/(t*(2*T-t/2))*a≤
       S/(2*(2*T-t/2))+(T-t)/(t*(2*T-t/2))*b ↔ a≤b := by
   have v : 0<(T-t)/(t*(2*T-t/2)) := div_pos (sub_pos.mpr hT) (mul_pos ht (by linarith))
-  simp [mul_le_mul_left v]
+  simp [mul_le_mul_iff_right₀ v]
 
 theorem exact_factor {X : Type*} (p : X → ℝ) (S : X → X → ℝ) (v : Obs X)
     (hp : ∀ x,0<p x) (i : I) :
@@ -54,7 +56,7 @@ theorem metric_properties {X : Type*} [DecidableEq X] (K : X → X → ℝ) (hk 
     obtain ⟨l,_⟩ := offdiag_range K hk x y xy
     obtain ⟨r,_⟩ := offdiag_range K hk y z yz
     by_cases xz : x=z
-    · subst z; simp [dist]; linarith
+    · subst z; rw [show dist K x x = 0 by simp [dist]]; linarith
     · linarith [(offdiag_range K hk x z xz).2]
 
 theorem distinct_winners {X : Type*} [DecidableEq X] (p : X → ℝ) (S : X → X → ℝ)
@@ -65,10 +67,10 @@ theorem distinct_winners {X : Type*} [DecidableEq X] (p : X → ℝ) (S : X → 
     fin_cases i <;> simp [Obs.left,Obs.right,xy,xz,yz]
   have pos (i : I) : 0<1+pairScore p S (v.left i) (v.right i) :=
     add_pos_of_pos_of_nonneg (by norm_num) (div_nonneg (hS _ _) (mul_pos (hp _) (hp _)).le)
-  have common : 0<p v.x*p v.y*p v.z := by positivity
+  have common : 0<p v.x*p v.y*p v.z := mul_pos (mul_pos (hp _) (hp _)) (hp _)
   ext i
   simp only [distanceWinners,likelihoodWinners,Finset.mem_filter,Finset.mem_univ,true_and,
-    dist,if_neg (ne _),exact_factor p S v hp,add_le_add_iff_left,mul_le_mul_left common]
+    dist,ite_eq_right (ne _),exact_factor p S v hp,add_le_add_iff_left,mul_le_mul_iff_right₀ common]
   constructor <;> intro h j
   · have := (inv_le_inv₀ (pos i) (pos j)).mp (h j)
     linarith

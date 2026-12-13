@@ -85,10 +85,10 @@ def Contains (T U : Profile X) : Prop :=
   ∀ a b c, T a b c → U a b c
 
 def ConsistentCap (T : Profile X) (k : ℕ) : Prop :=
-  ∃ s (N : Network X s), Binary N ∧ LevelAtMost N k ∧ Contains T (Displays N)
+  ∃ s, ∃ N : Network X s, Binary N ∧ LevelAtMost N k ∧ Contains T (Displays N)
 
 def ReflectCap (T : Profile X) (k : ℕ) : Prop :=
-  ∃ s (N : Network X s), Binary N ∧ LevelAtMost N k ∧ Displays N = T
+  ∃ s, ∃ N : Network X s, Binary N ∧ LevelAtMost N k ∧ Displays N = T
 
 def Reflective (T : Profile X) : Prop :=
   ∃ k, ReflectCap T k

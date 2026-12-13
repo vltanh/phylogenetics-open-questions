@@ -1,4 +1,4 @@
-import ABARefinement.Challenge
+import ABARefinement.Defs
 
 namespace ABARefinementChallenge
 

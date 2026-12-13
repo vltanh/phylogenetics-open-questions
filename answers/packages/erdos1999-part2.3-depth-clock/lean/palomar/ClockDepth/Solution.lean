@@ -2,7 +2,7 @@ import ClockDepth.Defs
 
 noncomputable section
 
-namespace ClockDepthSolution
+namespace ClockDepthChallenge
 open ClockDepth
 
 theorem local_minimum {L : Type*} [Fintype L]
@@ -59,4 +59,4 @@ theorem clock_budget_criterion {V : Type*} [Fintype V]
       ∀ v, belowMaximum ancestral observed v - sInf (observed v) ≤ 2 * budget := by
   sorry
 
-end ClockDepthSolution
+end ClockDepthChallenge

@@ -3,6 +3,7 @@ public import Mathlib
 public noncomputable section
 
 namespace GeodesicSharing
+open scoped NNReal ENNReal
 
 /-- Bit sets encode split orientations and also give arbitrarily many fresh auxiliary names. -/
 abbrev V := Finset Nat

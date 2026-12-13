@@ -4,6 +4,8 @@ open scoped BigOperators
 
 namespace BmeRelaxationComparison
 
+variable {V : Type*} {I : Type*}
+
 theorem quartet_mccormick_floor (w z₁ z₂ z₃ z₄ : ℝ)
     (hKraft : z₁ + z₂ + z₃ + z₄ = 1)
     (hfirst : 2 * ((z₁ + z₂) / 8 - 1 / 64) ≤ w)

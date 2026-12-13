@@ -25,7 +25,7 @@ def kind : Col → Gap
   | (none, _) => .left
   | (_, none) => .right
   | _ => .aligned
-def matches : Col → ℕ
+def «matches» : Col → ℕ
   | (some a, some b) => if a=b then 1 else 0
   | _ => 0
 def gapScore (x y : ℝ) (previous : Gap) : Alignment → ℝ
@@ -37,7 +37,7 @@ def trimEndGaps (z : Alignment) : Alignment :=
   ((z.dropWhile (fun c => decide (kind c ≠ .aligned))).reverse.dropWhile
     (fun c => decide (kind c ≠ .aligned))).reverse
 def value (z : Alignment) (x y : ℝ) (free : Bool) : ℝ :=
-  ((z.map matches).sum : ℝ) - gapScore x y .aligned (if free then trimEndGaps z else z)
+  ((z.map «matches»).sum : ℝ) - gapScore x y .aligned (if free then trimEndGaps z else z)
 def envelope (levels : List ℕ) (x y : ℝ) : ℝ :=
   guardTotal levels + (levels.map fun j => max 0 (2*((j:ℝ)-x-y))).sum
 def Optimum (levels : List ℕ) (x y : ℝ) (free : Bool) (v : ℝ) : Prop :=

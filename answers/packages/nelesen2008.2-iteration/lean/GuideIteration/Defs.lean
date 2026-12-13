@@ -23,9 +23,11 @@ def leaf {k : ℕ} (i : Taxon k) : Vertex k := Fin.castLE (by omega) i
 def graphOf {k : ℕ} (ends : Edge k → Vertex k × Vertex k) : SimpleGraph (Vertex k) where
   Adj u v := u ≠ v ∧ ∃ e, ends e = (u, v) ∨ ends e = (v, u)
   symm := by
+    constructor
     intro u v ⟨h, e, he⟩
     exact ⟨Ne.symm h, e, he.symm⟩
   loopless := by
+    constructor
     intro u h
     exact h.1 rfl
 
@@ -65,7 +67,7 @@ def validEdges {k : ℕ} (T : Tree k) (labels : Vertex k → Word) (a : EdgeAlig
     (a e).filterMap Prod.fst = labels (T.ends e).1 ∧
     (a e).filterMap Prod.snd = labels (T.ends e).2
 
-def matches {k : ℕ} (T : Tree k) (labels : Vertex k → Word) (a : EdgeAlignment k) : Prop :=
+def «matches» {k : ℕ} (T : Tree k) (labels : Vertex k → Word) (a : EdgeAlignment k) : Prop :=
   (∀ i, labels (leaf i) = raw i) ∧ validEdges T labels a
 
 noncomputable def affine (g₀ gₑ m : ℝ) :

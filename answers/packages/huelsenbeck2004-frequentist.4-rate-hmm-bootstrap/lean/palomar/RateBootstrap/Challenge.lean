@@ -5,7 +5,7 @@ public import Mathlib
 @[expose] public section
 
 -- BEGIN SHARED DEFINITIONS
-open scoped BigOperators
+open scoped NNReal Topology BigOperators
 open MeasureTheory ProbabilityTheory Filter
 
 namespace RateBootstrap
@@ -43,7 +43,7 @@ noncomputable def lagFormula (H : RateModel A B) (g : B → ℝ) (j : ℕ) : ℝ
     ((H.transition ^ j).mulVec (stateMean H g)) a
 
 noncomputable def system (H : RateModel A B) : Matrix A A ℝ :=
-  1 - H.transition + (fun _ c => H.initial c)
+  1 - H.transition + Matrix.of (fun _ c => H.initial c)
 
 noncomputable def correctedVariance
     (H : RateModel A B) (g : B → ℝ) (v : A → ℝ) : ℝ :=
@@ -99,7 +99,7 @@ def ValidBlockSequence (b : ℕ → ℕ) : Prop :=
 end RateBootstrap
 -- END SHARED DEFINITIONS
 
-open scoped BigOperators
+open scoped NNReal Topology BigOperators
 open MeasureTheory ProbabilityTheory Filter
 
 namespace RateBootstrapChallenge

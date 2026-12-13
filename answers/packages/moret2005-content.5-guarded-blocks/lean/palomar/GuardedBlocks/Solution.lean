@@ -1,8 +1,5 @@
-module
+import GuardedBlocks.Main
 
-public import GuardedBlocks.Main
-
-@[expose] public section
 
 namespace GuardedBlocksChallenge
 
@@ -64,9 +61,9 @@ theorem exit_gap (M : MoveModel m G) (P : Problem m V) (value : Fin m → ℝ)
     (he : ExactEncoding M) (hb : LowerBound M 1) (hx : ExitCost M)
     (hsym : ∀ a b c, M.move a b c → M.move b a c)
     (root : V) (hr : root ∈ P.observed) (hconn : ∀ v, HasPath P root v)
-    (λmin : ℝ) (hλ : 0 < λmin) (hpos : ∀ e ∈ P.edges, λmin ≤ P.weight e)
+    (minWeight : ℝ) (hWeight : 0 < minWeight) (hpos : ∀ e ∈ P.edges, minWeight ≤ P.weight e)
     (h : History M P) (hoff : ∃ v, ¬ InFamily M (h.assignment v)) :
-    (∑ i, value i) + λmin / 2 ≤ Score h := by
-  exact GuardedBlocksProof.exit_gap M P value hvalue he hb hx hsym root hr hconn λmin hλ hpos h hoff
+    (∑ i, value i) + minWeight / 2 ≤ Score h := by
+  exact GuardedBlocksProof.exit_gap M P value hvalue he hb hx hsym root hr hconn minWeight hWeight hpos h hoff
 
 end GuardedBlocksChallenge

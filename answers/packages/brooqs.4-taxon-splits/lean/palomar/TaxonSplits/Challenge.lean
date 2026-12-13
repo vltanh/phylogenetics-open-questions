@@ -27,7 +27,7 @@ def ValidDisplay {n : ℕ} (tree : Display n) : Prop :=
   (∀ s ∈ tree.splits, 0 < tree.deficit s ∧ tree.deficit s < 1) ∧
     ∀ s ∈ tree.splits, ∀ t ∈ tree.splits, Compatible s t
 
-def splitType {n : ℕ} (s : Split n) (i j : Fin n) : Prop := i ∈ s.val ↔ j ∈ s.val
+abbrev splitType {n : ℕ} (s : Split n) (i j : Fin n) : Prop := i ∈ s.val ↔ j ∈ s.val
 
 noncomputable def coefficient {n : ℕ} (s : Split n) (i j : Fin n) : ℝ :=
   if i = j then 0
@@ -39,7 +39,7 @@ noncomputable def quartetTree {n : ℕ} (tree : Display n) (i j k l : Fin n) : �
   classical
   let U : Finset (Fin n) := {i,j,k,l}
   let active := tree.splits.filter fun s => (U ∩ s.val).card = 2
-  let z := ∏ s ∈ active, 1 - tree.deficit s
+  let z := ∏ s ∈ active, (1 - tree.deficit s)
   exact if ∃ s ∈ active, splitType s i j then 1 - 2*z/3 else z/3
 
 noncomputable def TreeF {n : ℕ} (tree : Display n) : Distance n :=

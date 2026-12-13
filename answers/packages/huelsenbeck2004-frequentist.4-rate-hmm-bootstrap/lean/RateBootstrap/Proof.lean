@@ -4,7 +4,7 @@ public import RateBootstrap.Model
 
 @[expose] public section
 
-open scoped BigOperators
+open scoped NNReal Topology BigOperators
 open MeasureTheory ProbabilityTheory Filter
 
 namespace RateBootstrapChallenge

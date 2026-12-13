@@ -1,11 +1,11 @@
-import SmallTreeBounds.Challenge
+import SmallTreeBounds.Model
 
 noncomputable section
 
 open scoped BigOperators
 
-namespace SmallTreeBoundsSolution
-open SmallTreeBoundsChallenge
+namespace SmallTreeBoundsChallenge
+open SmallTreeBounds
 
 /-- Degree-proportional bound on an open face, after fixing the other coordinates. -/
 theorem open_face_bound {d h : ℕ} (hd : 0 < d) (p : PatternPolynomials d h)
@@ -49,4 +49,4 @@ theorem tripod_finite_maxima (u : Counts) (hn : 0 < ∑ i : Fin 4, u i)
       isGlobalFit u t) := by
   sorry
 
-end SmallTreeBoundsSolution
+end SmallTreeBoundsChallenge
