@@ -25,4 +25,4 @@ lake build
 
 [Path counts](lean/MuFingerprint/Paths.lean) · [Modular failure bound](lean/MuFingerprint/Modular.lean) · [Prime supply](lean/MuFingerprint/PrimeSupply.lean) · [Palomar metadata](lean/palomar/MuFingerprint/formalization.yaml) · [Standalone archive](submission.zip)
 
-The-Anh Vu-Le directed the work. OpenAI Codex contributed the mathematical arguments, implementation and Lean formalization. [Apache-2.0](LICENSE)
+The-Anh Vu-Le directed the research.
