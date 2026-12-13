@@ -52,6 +52,11 @@ theorem effective_count_upper (p : ℝ) (q : List ℝ)
     (1 - p) ^ 2 / powerSum 2 q ≤ (q.length : ℝ) := by
   have hcs : (powerSum 1 q) ^ 2 ≤ (q.length : ℝ) * powerSum 2 q := by
     have h := sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := fun i : Fin q.length => q.get i)
+    have hs : (∑ i : Fin q.length, (q.get i)^2) = (q.map (fun x => x^2)).sum := by
+      rw [← List.sum_ofFn]
+      change (List.ofFn ((fun x : ℝ => x^2) ∘ q.get)).sum = _
+      rw [← List.map_ofFn, List.ofFn_get]
+    rw [hs] at h
     simpa [powerSum, List.get_eq_getElem, Fin.sum_univ_fun_getElem] using h
   apply (div_le_iff₀ h2).mpr
   have hs : 1 - p = powerSum 1 q := by linarith

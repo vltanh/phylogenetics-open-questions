@@ -77,6 +77,46 @@ def low_scale_moments(probabilities):
             "effective_rivals": effective}
 
 
+def compatible_counts(sites: int, target: int, intervals, max_rivals=None):
+    """Yield positive rival counts in nonincreasing order for closed response intervals.
+
+    Keys are positive integer resample sizes. Use rational endpoints, or
+    outward-rounded bounds for uncertain responses. An empty result means
+    the constraints are incompatible with the empirical multinomial model.
+    """
+    if not isinstance(sites, int) or not isinstance(target, int) or not 1 <= target <= sites:
+        raise ValueError("The target count must be positive and at most the site count.")
+    if max_rivals is None:
+        max_rivals = sites - target
+    if not isinstance(max_rivals, int) or max_rivals < 0:
+        raise ValueError("The rival bound must be a nonnegative integer.")
+    bounds = {m: (Fraction(lo), Fraction(hi)) for m, (lo, hi) in intervals.items()}
+    if any(not isinstance(m, int) or m < 1 or lo > hi for m, (lo, hi) in bounds.items()):
+        raise ValueError("Use positive integer scales and ordered endpoints.")
+
+    def partitions(total, largest, slots):
+        if total == 0:
+            yield ()
+        elif slots and total <= largest * slots:
+            for part in range(min(total, largest), (total - 1) // slots, -1):
+                for rest in partitions(total - part, part, slots - 1):
+                    yield (part,) + rest
+
+    def matches(counts):
+        law = tuple(Fraction(x, sites) for x in (target, *counts))
+        low = low_scale_moments(law)
+        if any(not lo <= low[f"B{m}"] <= hi for m, (lo, hi) in bounds.items() if m <= 4):
+            return False
+        if max(bounds, default=0) <= 4:
+            return True
+        values, _ = responses(law, max(bounds))
+        return all(lo <= values[m - 1] <= hi for m, (lo, hi) in bounds.items())
+
+    for counts in partitions(sites - target, sites - target, max_rivals):
+        if matches(counts):
+            yield counts
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("probabilities", nargs="+", help="Target first, e.g. 1/2 1/4 1/4")
