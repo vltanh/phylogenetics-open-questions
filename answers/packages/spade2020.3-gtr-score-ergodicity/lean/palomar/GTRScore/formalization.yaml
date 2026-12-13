@@ -2,15 +2,18 @@
 version: v0.4
 project:
   name: Positive GTR log-time score certificates
-  description: Partial result for spade2020.3. Explicit reset bounds, zero-safe likelihood closures,
-    and quantified Gaussian tail geometry yield a claimed fixed-topology/log-Gaussian GTR RWM consequence
-    through the cited Jarner-Hansen theorem. The Lean draft covers the deterministic numbered results
-    only.
+  description: On a fixed tree, full-vector random walk Metropolis on log branch lengths is geometrically ergodic
+    under a nonsingular Gaussian prior and symmetric proposal density bounded below near zero, for fixed positive
+    GTR and for the exact profile over positive four-state GTR generators of unit mean rate. A change of stationary
+    frequencies preserving every flow bounds profile likelihood ratios for bounded moves. The fixed-generator
+    score proof permits fixed joint rate mixtures with positive likelihood. The assumptions cover the joint
+    proposal and log-length prior in Sections 2.3 and 3.1 of Spade (2020). Section 4.2 reports maximum likelihood
+    estimation during the GTR run. The result covers fixed generators and a chain evaluating the same exact
+    profile likelihood at each endpoint. It does not identify the numerical implementation with that kernel
+    or address estimates depending on chain history.
   authors:
-  - AI-assisted research draft
+  - Anonymous
   license: Apache-2.0
-  responsible_maintainers:
-  - Repository maintainer; acceptance pending
 classification:
   arxiv:
   - math.PR
@@ -22,22 +25,23 @@ classification:
 sources:
 - title: Uniform log-time score bounds for positive GTR models and a geometric-ergodicity consequence
   authors:
-  - AI-assisted research draft
+  - Anonymous
   type: original-proof
-  location: docs/paper.pdf
+  location: ../../../docs/paper.pdf
   relationship: other
-  note: Numbered deterministic results are the formal target. Model transport and the cited Markov-chain
-    convergence theorem are outside the Lean target.
-- title: Geometric ergodicity of a Metropolis-Hastings algorithm for Bayesian inference of phylogenetic
-    branch lengths
+  note: Lean proves the backward-equation column bound, score and Gaussian inequalities, single-row comparison
+    under the stated balance and diagonal hypotheses, transition shortening for a nonnegative semigroup with
+    decreasing diagonal, finite product and supremum comparison, and the paired drift limit under normalized
+    log-ratio convergence. The paper supplies the model construction, spectral and likelihood applications,
+    escape-direction and small-set arguments, and applies external ergodicity criteria.
+- title: Geometric ergodicity of a Metropolis-Hastings algorithm for Bayesian inference of phylogenetic branch
+    lengths
   authors:
   - David A. Spade
   id: doi:10.1007/s00180-020-00969-1
   type: article
   location: Computational Statistics 35 (2020), 2043-2076
   relationship: background
-  note: Catalogue question spade2020.3. Only abstract/preview accessible; exact sampler assumptions
-    not verified. Catalogue status remains Partial.
   author_endorsement: not-contacted
 - title: Geometric ergodicity of a hybrid sampler for Bayesian inference of phylogenetic branch lengths
   authors:
@@ -48,8 +52,8 @@ sources:
   type: article
   location: Mathematical Biosciences 268 (2015), 9-21
   relationship: background
-  note: Section 3 uses Gaussian log-length priors; discussion asks for GTR extensions. Its hybrid
-    sampler is different from the full-update model treated here.
+  note: Section 3 uses Gaussian log-length priors; discussion asks for GTR extensions. Its hybrid sampler is
+    different from the full-update model treated here.
   author_endorsement: not-contacted
 - title: Geometric ergodicity of Metropolis algorithms
   authors:
@@ -59,8 +63,8 @@ sources:
   type: article
   location: Stochastic Processes and their Applications 85 (2000), 341-361
   relationship: background
-  note: Theorem 4.3 is an external mathematical foundation for the model consequence, not a Lean
-    axiom or formal target.
+  note: Theorem 4.3 is an external mathematical foundation for the model consequence, not a Lean axiom or formal
+    target.
   author_endorsement: not-contacted
 - title: Variable transformation to obtain geometric ergodicity in the random-walk Metropolis algorithm
   authors:
@@ -72,13 +76,26 @@ sources:
   relationship: background
   note: Theorem 1 gives the precise accessible restatement of the RWM criterion used in the paper.
   author_endorsement: not-contacted
+- title: General state space Markov chains and MCMC algorithms
+  authors:
+  - Gareth O. Roberts
+  - Jeffrey S. Rosenthal
+  type: article
+  location: https://www2.stat.duke.edu/~mukee002/863/lec/robertsrosen.pdf#page=19
+  relationship: background
+  note: Theorem 9 supplies the drift and minorization criterion.
+  author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: Source-reviewed, uncompiled proof draft for Lemma 1, Proposition 2, Theorem 3 and Corollary
-    4. Seventeen complete source proofs. Catalogue status Partial; model consequence Claimed. CTMC
-    representation/derivative transport, likelihood/dominated differentiation transport, spectral
-    theorem application and final Markov-chain theorem are outside the formal target. No kernel axiom
-    audit has been run.
+  scope: Lean proves the backward-equation column bound, score and Gaussian inequalities, single-row comparison
+    under the stated balance and diagonal hypotheses, transition shortening for a nonnegative semigroup with
+    decreasing diagonal, finite product and supremum comparison, and the paired drift limit under normalized
+    log-ratio convergence. The paper supplies the model construction, spectral and likelihood applications,
+    escape-direction and small-set arguments, and applies external ergodicity criteria. The assumptions cover
+    the joint proposal and log-length prior in Sections 2.3 and 3.1 of Spade (2020). Section 4.2 reports maximum
+    likelihood estimation during the GTR run. The result covers fixed generators and a chain evaluating the
+    same exact profile likelihood at each endpoint. It does not identify the numerical implementation with that
+    kernel or address estimates depending on chain history.
   sorry_count: 0
   sorry_in_definitions: 0
 automation:
@@ -87,99 +104,121 @@ automation:
     models:
     - GPT-6 Astra Pro
     framework: OpenAI ChatGPT
-    tool_setup: Isolated git worktree, primary-source literature search, proof-source review against
-      pinned Mathlib, Python Fraction checks, optional SciPy verification, PDF rendering and Palomar
-      packaging. Lean compilation was not performed.
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
     cost:
       wall_time: not tracked
       spend_usd: not tracked
       hardware: shared Linux workspace
-    prompting_notes: Work on a previously unattempted theoretical Bayesian phylogenetics question;
-      strengthen the result, distinguish partial status, and provide matching paper and Lean draft
-      without requiring compilation.
-  notes: AI-generated mathematical and source draft. No human line-by-line review, kernel verification,
-    Comparator run or Palomar submission has occurred.
+    prompting_notes: Positive GTR log-time score certificates
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 fidelity:
-  divergences: The formalized statements and proofs match all numbered deterministic results. The
-    paper separately explains CTMC/model transport and applies the external Jarner-Hansen theorem;
-    these model-level arguments are not formalized. Exact 2020 source assumptions remain unconfirmed.
-    No claim of full formalization of the catalogue conjecture is made.
+  divergences: Lean proves the backward-equation column bound, score and Gaussian inequalities, single-row comparison
+    under the stated balance and diagonal hypotheses, transition shortening for a nonnegative semigroup with
+    decreasing diagonal, finite product and supremum comparison, and the paired drift limit under normalized
+    log-ratio convergence. The paper supplies the model construction, spectral and likelihood applications,
+    escape-direction and small-set arguments, and applies external ergodicity criteria. The assumptions cover
+    the joint proposal and log-length prior in Sections 2.3 and 3.1 of Spade (2020). Section 4.2 reports maximum
+    likelihood estimation during the GTR run. The result covers fixed generators and a chain evaluating the
+    same exact profile likelihood at each endpoint. It does not identify the numerical implementation with that
+    kernel or address estimates depending on chain history.
 review:
-  status: self-assessed
-  reviewers:
-  - authoring agent; source and mathematical review only
-  notes: Independent Challenge and Solution definitions/signatures are checked byte-for-byte after
-    generation. Only intentional Challenge holes are excluded from the zero-admission count. Mathlib
-    declaration names were source-inspected where uncertain. Draft remains uncompiled.
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
   namespace: GTRScoreChallenge
   statements:
   - source: Lemma 1
     lean: GTRScoreChallenge.damped_linear
     module: GTRScore.Solution
-    status: proof-source complete; uncompiled
+    status: lean-verified
   - source: Lemma 1
     lean: GTRScoreChallenge.generator_row_bound
     module: GTRScore.Solution
-    status: proof-source complete; uncompiled
+    status: lean-verified
   - source: Lemma 1
     lean: GTRScoreChallenge.reset_mass_lower
     module: GTRScore.Solution
-    status: proof-source complete; uncompiled
+    status: lean-verified
   - source: Lemma 1
     lean: GTRScoreChallenge.reset_slope_bound
     module: GTRScore.Solution
-    status: proof-source complete; uncompiled
+    status: lean-verified
   - source: Lemma 1
     lean: GTRScoreChallenge.reset_log_time_bound
     module: GTRScore.Solution
-    status: proof-source complete; uncompiled
+    status: lean-verified
   - source: Proposition 2
     lean: GTRScoreChallenge.rate_scaled_bound
     module: GTRScore.Solution
-    status: proof-source complete; uncompiled
+    status: lean-verified
   - source: Proposition 2
     lean: GTRScoreChallenge.product_derivative
     module: GTRScore.Solution
-    status: proof-source complete; uncompiled
+    status: lean-verified
   - source: Proposition 2
     lean: GTRScoreChallenge.product_score_bound
     module: GTRScore.Solution
-    status: proof-source complete; uncompiled
+    status: lean-verified
   - source: Proposition 2
     lean: GTRScoreChallenge.product_constant_bound
     module: GTRScore.Solution
-    status: proof-source complete; uncompiled
+    status: lean-verified
   - source: Proposition 2
     lean: GTRScoreChallenge.mixture_score_bound
     module: GTRScore.Solution
-    status: proof-source complete; uncompiled
+    status: lean-verified
   - source: Proposition 2
     lean: GTRScoreChallenge.integral_score_bound
     module: GTRScore.Solution
-    status: proof-source complete; uncompiled
+    status: lean-verified
   - source: Proposition 2
     lean: GTRScoreChallenge.normalized_score_bound
     module: GTRScore.Solution
-    status: proof-source complete; uncompiled
+    status: lean-verified
   - source: Theorem 3
     lean: GTRScoreChallenge.gaussian_radial_bound
     module: GTRScore.Solution
-    status: proof-source complete; uncompiled
+    status: lean-verified
   - source: Theorem 3
     lean: GTRScoreChallenge.gaussian_norm_bound
     module: GTRScore.Solution
-    status: proof-source complete; uncompiled
+    status: lean-verified
   - source: Theorem 3
     lean: GTRScoreChallenge.scalar_contour_bound
     module: GTRScore.Solution
-    status: proof-source complete; uncompiled
+    status: lean-verified
   - source: Theorem 3
     lean: GTRScoreChallenge.gaussian_thresholds
     module: GTRScore.Solution
-    status: proof-source complete; uncompiled
+    status: lean-verified
   - source: Corollary 4
     lean: GTRScoreChallenge.posterior_tail_certificate
     module: GTRScore.Solution
-    status: proof-source complete; uncompiled
+    status: lean-verified
+  - source: Column theorem
+    lean: GTRScoreChallenge.column_log_time_bound
+    module: GTRScore.Solution
+    status: lean-verified
+  - source: Column theorem
+    lean: GTRScoreChallenge.gtr_log_time_bound
+    module: GTRScore.Solution
+    status: lean-verified
+  - source: Single-row comparison
+    lean: GTRScoreChallenge.one_row_compare
+    module: GTRScore.Solution
+    status: lean-verified
+  - source: Shortening a transition
+    lean: GTRScoreChallenge.shorten_four
+    module: GTRScore.Solution
+    status: lean-verified
+  - source: Profile comparison
+    lean: GTRScoreChallenge.profile_comparison
+    module: GTRScore.Solution
+    status: lean-verified
+  - source: Paired drift limit
+    lean: GTRScoreChallenge.profile_drift
+    module: GTRScore.Solution
+    status: lean-verified
 acknowledgements: Lean 4, Mathlib, and the authors of the cited CTMC and Metropolis convergence theory.
