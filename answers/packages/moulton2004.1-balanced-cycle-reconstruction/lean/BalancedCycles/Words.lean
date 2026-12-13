@@ -38,7 +38,8 @@ private theorem descents_balance (a : Bool) (l : List Bool) :
   | nil => simp [chain, descents, finish]
   | cons b l ih =>
       have h := ih b
-      cases a <;> cases b <;> simp [chain, descents, finish, jump, down, bit] at * <;> omega
+      cases hf : finish b l <;> cases a <;> cases b <;>
+        simp [chain, descents, finish, jump, down, bit, hf] at h ⊢ <;> omega
 
 private theorem finish_append (a : Bool) (l m : List Bool) :
     finish a (l ++ m) = finish (finish a l) m := by
@@ -71,7 +72,11 @@ theorem cyclicCross_const (l : List Bool) (a : Bool) (h : ∀ b ∈ l, b = a) :
   | cons b l =>
       have hb := h b (by simp)
       subst b
-      exact (chain_const a (l ++ [a]) (by simpa using h)).1
+      apply (chain_const a (l ++ [a]) ?_).1
+      intro x hx
+      rcases List.mem_append.mp hx with hxl | hxa
+      · exact h x (List.mem_cons_of_mem _ hxl)
+      · simpa using hxa
 
 theorem openCross_false (l : List Bool) (h : ∀ b ∈ l, b = false) :
     openCross l = 0 := by
@@ -198,7 +203,7 @@ theorem cyclicCross_eq_countP {α : Type*} (b : α → Bool) (l : List α) :
             simp only [List.map_cons, List.cons_append, List.zip_cons_cons, List.countP_cons,
               chain]
             rw [ih z y]
-            cases hx : b x <;> cases hz : b z <;> simp [jump, hx, hz]
+            cases hx : b x <;> cases hz : b z <;> simp [jump, hx, hz, Nat.add_comm]
       exact aux a l a
 
 end BalancedCycles

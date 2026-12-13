@@ -32,7 +32,7 @@ Each name below has a library proof in namespace `BlockIndel` and an identical
 Palomar target in namespace `BlockIndelChallenge`.
 
 | Paper item | Declaration |
-| --- | --- |
+|---|---|
 | Lemma 3.1: support growth | `bounded_powers` |
 | Lemma 3.1: exact product bound | `powers_variation_product` |
 | Lemma 3.1: factorial bound | `powers_variation_factorial` |
@@ -54,9 +54,7 @@ Palomar target in namespace `BlockIndelChallenge`.
 `flat_point_backward` and `backward_zero_step` prove the two internal steps
 of Lemma 3.3. Packet arithmetic and summability lemmas support the listed targets.
 The independent Challenge imports only Mathlib and copies all 16 semantic
-definitions exactly. Its 17 deliberate benchmark placeholders are replaced by
-library proofs in Solution. `sync_submission.py --check` verifies the full
-statement text and definition copy; Comparator is configured but has not run.
+definitions exactly.
 
 ## Explicit background boundary
 
@@ -75,5 +73,6 @@ targets** and are not represented as proved by these Lean scripts:
   computability interpretation. The supplied rational program checks concrete
   certificates; it is not a new formal efficient reconstruction algorithm.
 
-The original broad question remains **Partial**. Source-level review and
-signature matching do not constitute Lean kernel verification.
+The original broad question remains **Partial**.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

@@ -7,7 +7,7 @@ No raw reference alignment is available to that classifier. -/
 -- BEGIN DATABASE_RISK DEFINITIONS
 namespace Collinear.JC
 noncomputable section
-local attribute [instance] Classical.propDecidable
+open scoped Classical
 
 def swapColumn (c : RefColumn) : RefColumn := (c.2.1,c.1,c.2.2)
 def swapAlignment (k N : ℕ) (A : Fin N → Fin k → RefColumn) :
@@ -19,15 +19,9 @@ def swapObservation (k N : ℕ) :
   invFun z := (swapAlignment k N z.1,z.2)
   left_inv z := by
     rcases z with ⟨A,q⟩
-    congr 1
-    funext b t
-    rcases A b t with ⟨a,b,c⟩
     rfl
   right_inv z := by
     rcases z with ⟨A,q⟩
-    congr 1
-    funext b t
-    rcases A b t with ⟨a,b,c⟩
     rfl
 
 def databaseView (k N : ℕ) (A : Fin N → Fin k → RefColumn)
@@ -45,7 +39,7 @@ end Collinear.JC
 
 namespace Collinear.JC
 noncomputable section
-local attribute [instance] Classical.propDecidable
+open scoped Classical
 
 theorem column_swap_identities (c : RefColumn) :
     swapColumn (swapColumn c) = c ∧ refProb (swapColumn c) = refProb c ∧
@@ -151,6 +145,7 @@ theorem invariant_event_risk {Ω : Type*} [Fintype Ω] (e : Ω ≃ Ω)
   intro x _
   by_cases hx : E x <;> simp [loss,hx]
 
+set_option maxHeartbeats 900000 in
 theorem swap_invariant_saturation_risk (k N : ℕ) (hk : 0 < k)
     (decision : (Fin N → Fin k → RefColumn) × (Fin N → Fin k → DNA) → Bool)
     (hd : ∀ z, saturated k N z.1 → decision (swapObservation k N z) = decision z) :
@@ -176,8 +171,8 @@ theorem swap_invariant_saturation_risk (k N : ℕ) (hk : 0 < k)
     1 = eventMass (iid (iid refProb k) N) (saturated k N) +
         eventMass (iid (iid refProb k) N) (fun A => ¬ saturated k N A) := hs.symm
     _ ≤ eventMass (iid (iid refProb k) N) (saturated k N) + failureBound k N :=
-      add_le_add_left (saturation_probability k N hk) _
-    _ ≤ _ := add_le_add_right hdouble _
+      add_le_add_right (saturation_probability k N hk) _
+    _ ≤ _ := add_le_add_left hdouble _
 
 /-- The rule receives both full branch databases and the raw query, but no raw
 reference alignment. Arbitrary query-dependent decisions are permitted. -/

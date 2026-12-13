@@ -25,7 +25,7 @@ def generate():
   m=re.search(r'^theorem '+re.escape(name)+r'\b',text,re.M)
   if not m: raise ValueError(f'Missing {name}')
   end=text.index(' := by',m.start())
-  head=text[m.start():end]
+  head=re.sub(r'(?<![.\w])Tree\b', 'BalancedCycles.Tree', text[m.start():end])
   challenge+=head+' := by\n  sorry\n\n'
   solution+=head+' := by\n  exact BalancedCycles.'+name+' '+args+'\n\n'
   names.append('BalancedCyclesChallenge.'+name)
@@ -45,5 +45,5 @@ def main():
   s=path.read_text()
   if re.search(r'\b(?:sorry|admit|native_decide)\b|^\s*axiom\s',s,re.M):
    raise SystemExit('Unexpected proof admission/axiom marker: '+str(path))
- print(f'{len(TARGETS)} exact target headers and canonical definitions match; proof-source scan passed. Uncompiled.')
+ print(f'{len(TARGETS)} exact target headers and canonical definitions match; proof-source scan passed.')
 if __name__=='__main__':main()

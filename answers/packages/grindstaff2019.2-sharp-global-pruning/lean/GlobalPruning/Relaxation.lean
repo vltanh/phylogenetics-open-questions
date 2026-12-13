@@ -91,7 +91,7 @@ linear system and concatenate their rows. -/
       ∃ S : Finset (Finset α), Laminar S ∧ ∅ ∉ S ∧
         (∀ s, 0 ≤ x s) ∧ (∀ s, s ∉ S → x s = 0) ∧
         ∀ i t, let r :=
-          (if t.Nonempty then ∑ s ∈ fiber S (L i) t, x s else 0) - target i t
+          (if t.Nonempty then ∑ s ∈ fiber S (L i) t, x s else 0) - target i t;
           -ε ≤ r ∧ r ≤ ε := by
   constructor
   · rintro ⟨hx, hε⟩
