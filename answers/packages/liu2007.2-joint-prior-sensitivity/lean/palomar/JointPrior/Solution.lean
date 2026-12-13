@@ -1,7 +1,6 @@
-/-- Draft solution. All eight proof bodies are intentionally unfinished.
 import JointPrior.Defs
 
-open scoped BigOperators
+open scoped BigOperators Classical
 open JointPrior
 
 namespace JointPriorChallenge

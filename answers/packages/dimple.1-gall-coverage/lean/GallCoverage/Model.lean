@@ -21,7 +21,8 @@ def sameGall {X : Type*} (a b : Gall X) : Prop :=
 
 def suffixClusters {X : Type*} [DecidableEq X] : List X → Finset (Finset X)
   | [] => ∅
-  | x :: xs => insert ((x :: xs).toFinset) (suffixClusters xs)
+  | [_] => ∅
+  | x :: y :: xs => insert ((x :: y :: xs).toFinset) (suffixClusters (y :: xs))
 
 inductive Topology (X : Type*) where
   | gall (hybrid : X) (sides : Multiset (List X))

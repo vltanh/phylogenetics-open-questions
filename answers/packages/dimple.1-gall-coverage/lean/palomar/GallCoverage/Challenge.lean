@@ -5,11 +5,10 @@ open scoped BigOperators
 namespace GallCoverageDraft
 
 theorem last_pair_swap_invisible {X : Type*} [DecidableEq X]
-    («prefix» other : List X) (h x y : X) (selected : Finset X)
-    (distinct : (h :: («prefix» ++ [x,y] ++ other)).Nodup)
+    (initial other : List X) (h x y : X) (selected : Finset X)
     (missing : ¬ (h ∈ selected ∧ x ∈ selected ∧ y ∈ selected)) :
-    observeGall ⟨h, «prefix» ++ [x,y], other⟩ selected =
-      observeGall ⟨h, «prefix» ++ [y,x], other⟩ selected := by
+    observeGall ⟨h, initial ++ [x,y], other⟩ selected =
+      observeGall ⟨h, initial ++ [y,x], other⟩ selected := by
   sorry
 
 theorem fixed_hybrid_uniform_coverage {X : Type*} [DecidableEq X]
@@ -62,7 +61,7 @@ theorem quadratic_capacity_schedule {X : Type*} [DecidableEq X]
   sorry
 
 theorem prescribed_prefix_pack (capacity x y z : ℕ)
-    (hx : 0 < x) (hy : 0 < y) (hz : 0 < z) (total : x+y+z ≤ capacity) :
+    (hy : 0 < y) (hz : 0 < z) (total : x+y+z ≤ capacity) :
     x ≤ capacity ∧ y ≤ capacity-x ∧ z ≤ capacity-x-y := by
   sorry
 

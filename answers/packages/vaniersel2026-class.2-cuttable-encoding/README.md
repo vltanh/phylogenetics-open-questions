@@ -11,4 +11,4 @@ The separate literature record connects cuttability with Huber et al.'s shortest
 - [Reconstruction code](src/shortest_reconstruction.py) and [synthetic checker](checks/verify.py)
 - [Lean draft](lean/README.md) and [Palomar source archive](CuttableEncoding-source.tar.gz)
 
-Run `python -B checks/verify.py` from this directory. The three Lean proofs are unfinished, and Lean compilation and Comparator were deferred.
+Run `python -B checks/verify.py` from this directory. The Lean proof bodies contain placeholders.

@@ -5,7 +5,7 @@ namespace CuttableEncoding
 structure Graph (V : Type) where
   Adj : V → V → Prop
   symmetric : Symmetric Adj
-  loopless : Irreflexive Adj
+  loopless : ∀ v, ¬Adj v v
 
 variable {V X : Type}
 

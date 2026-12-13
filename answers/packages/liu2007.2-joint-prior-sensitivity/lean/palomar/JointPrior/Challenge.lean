@@ -1,6 +1,6 @@
 import JointPrior.Defs
 
-open scoped BigOperators
+open scoped BigOperators Classical
 open JointPrior
 
 namespace JointPriorChallenge

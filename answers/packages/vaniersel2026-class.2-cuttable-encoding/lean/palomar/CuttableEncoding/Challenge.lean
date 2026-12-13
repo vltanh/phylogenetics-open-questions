@@ -26,7 +26,7 @@ theorem covered_core_encodes {V W X : Type} [Fintype V] [Fintype W] [Fintype X]
 theorem quartet_and_weighted_distance_collision {q : ℕ} (hq : 1 ≤ q) :
     ∃ (n m : ℕ) (G H : Graph (Fin n)) (labels : Fin m ↪ Fin n)
       (w₁ w₂ : Fin n → Fin n → ℕ) (d : Fin m → Fin m → ℕ),
-      Binary G.Adj labels ∧ Binary H.Adj labels ∧
+      m = 4 * max q 2 ∧ Binary G.Adj labels ∧ Binary H.Adj labels ∧
       Cuttable G.Adj q ∧ Cuttable H.Adj q ∧ ¬ SameCore G.Adj H.Adj labels labels ∧
       (∀ t : Fin 4 ↪ Fin m, DisplaysSplit G.Adj labels t ↔ DisplaysSplit H.Adj labels t) ∧
       HasWeightedMetric G.Adj labels w₁ d ∧ HasWeightedMetric H.Adj labels w₂ d := by
