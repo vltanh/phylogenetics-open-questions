@@ -39,8 +39,8 @@ Searches included QDC, Quartet Distance Consensus, nonbinary/non-binary, polytom
 
 The existing `nanuq-plus.3-sharp-error-regions` package studies unknown stochastic error channels, distance from tree/cut concordance-factor loci, and preservation of those loci. Its coordinate-uncertainty calculations do not solve the hard-star versus resolved-quartet decision problem with a full QDC reconstruction guarantee. This package does not repeat its channel classification or tree/network ambiguity claims.
 
-## Claimed advance and remaining work
+## Robustness and remaining work
 
-The claimed new finite result is an exact robustness characterization: the one-sided rule recovers every resolved quartet with gap `g > 3ε`, and no classifier uniformly succeeds at radius `ε ≥ g/3`. The remaining main targets transfer this result through finite families, arbitrary nonnegative event weights, and eventual convergence. The paper combines these with cited MSC, concentration, and additive-tree results to give the intended ideal-input QDC extension with heterogeneous quartet coverage.
+The one-sided rule recovers every resolved quartet with gap `g > 3ε`, and no classifier uniformly succeeds at radius `ε ≥ g/3`. The remaining main targets transfer this result through finite families, arbitrary nonnegative event weights, and eventual convergence. The paper combines these with cited MSC, concentration, and additive-tree results to give the intended ideal-input QDC extension with heterogeneous quartet coverage.
 
-The source-level Lean draft covers those finite targets and agrees with the numbered paper statements. It does not formalize the full stochastic graph process or the published analytic and graph reconstruction bridges. These remaining certification steps are explicitly recorded as **Partial**, rather than hidden in a claim of complete end-to-end formalization. Analysis under gene-tree estimation error and an empirical comparison with existing tests remain separate research tasks.
+Lean verifies the finite transfer theorems. The stochastic genealogy, published concentration bounds and graph reconstruction results are external inputs to the application. Gene-tree estimation error and empirical comparisons with existing tests remain open.
