@@ -131,7 +131,7 @@ lemma coherent_nontrivial {t a b : ℕ} (c : Taxon t a b → Bool)
       exact False.elim (hxy this)
   · rintro (rfl | rfl)
     · exact ⟨false,true,by intro x; cases target x <;> rfl⟩
-    · exact ⟨true,false,by intro x; cases target x <;> rfl⟩
+    · exact ⟨true,false,by intro x; dsimp only; cases target x <;> rfl⟩
 
 theorem lifted_deficit_nonneg {t a b : ℕ} (ha : 0 < a) (hb : 0 < b)
     (h : 0 < 4*(b:ℝ)^2-(a:ℝ)*b-2*(a:ℝ)^2) (c : Taxon t a b → Bool) :
@@ -143,7 +143,7 @@ theorem lifted_deficit_nonneg {t a b : ℕ} (ha : 0 < a) (hb : 0 < b)
   have hs := sum5_nonneg _ (fun i u v w z => seed_deficit_nonneg _ _ hp hq
     (le_of_lt (clone_threshold a b ha hb h)) (project c i u v w z))
   rw [lifted_identity] at hs
-  exact nonneg_of_mul_nonneg_left hs (mul_pos hq (sq_pos_of_pos hb'))
+  exact nonneg_of_mul_nonneg_right hs (mul_pos hq (sq_pos_of_pos hb'))
 
 theorem lifted_deficit_zero {t a b : ℕ} (ht : 0 < t) (ha : 0 < a) (hb : 0 < b)
     (h : 0 < 4*(b:ℝ)^2-(a:ℝ)*b-2*(a:ℝ)^2) (c : Taxon t a b → Bool) :
