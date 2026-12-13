@@ -58,7 +58,7 @@ def profiles5 : Fin 6 → Input5 :=
     ![1,2,0,1,2], ![2,0,2,0,2], ![2,1,0,2,1]]
 
 def containsTreeQuartet5 (s : Input5) (t : Tree5) : Bool :=
-  Finset.univ.any (fun q : Fin 5 => quartetId5 q (s q) == t)
+  decide (∃ q : Fin 5, quartetId5 q (s q) = t)
 
 def win5 (i : Fin 6) (t : Tree5) : ℕ :=
   if score5 (profiles5 i) t = 2 then 1 else 0
@@ -326,6 +326,18 @@ theorem six_no_common_optimum : ∀ t : Tree6,
 theorem six_decoder_obstruction (decode : (Pair6 → ℕ) → Tree6) :
     score6 witnessA6 (decode (summary6 witnessA6)) ≤ 8 ∨
       score6 witnessB6 (decode (summary6 witnessB6)) ≤ 8 := by
+  sorry
+
+theorem six_optimal_lottery :
+    ∃ a b : Tree6, score6 witnessA6 a = 9 ∧ score6 witnessB6 a = 8 ∧
+      score6 witnessA6 b = 8 ∧ score6 witnessB6 b = 9 := by
+  sorry
+
+theorem six_randomized_obstruction {Ω : Type*} [Fintype Ω]
+    (w : Ω → ℝ) (decode : (Pair6 → ℕ) → Ω → Tree6)
+    (hnonneg : ∀ ω, 0 ≤ w ω) (hmass : ∑ ω, w ω = 1) :
+    (∑ ω, w ω * (score6 witnessA6 (decode (summary6 witnessA6) ω) : ℝ)) ≤ 17 / 2 ∨
+    (∑ ω, w ω * (score6 witnessB6 (decode (summary6 witnessB6) ω) : ℝ)) ≤ 17 / 2 := by
   sorry
 
 end QDSInformationChallenge
