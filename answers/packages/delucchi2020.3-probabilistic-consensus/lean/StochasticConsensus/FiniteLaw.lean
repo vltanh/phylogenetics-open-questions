@@ -154,7 +154,11 @@ theorem Law.event_map (p : Law S) (f : S → T) (A : T → Prop) :
 theorem Law.mass_eq_event (p : Law S) (s : S) :
     p.mass s = p.event (fun x => x = s) := by
   classical
-  simp [Law.event]
+  unfold Law.event
+  rw [Finset.sum_eq_single s]
+  · simp
+  · intro u _ hu; simp [hu]
+  · simp
 
 theorem Law.map_map (p : Law S) (f : S → T) (g : T → V) :
     (p.map f).map g = p.map (g ∘ f) := by
@@ -176,7 +180,7 @@ theorem Law.uniform_reindex [Nonempty S] (f : S → T) (e : Equiv.Perm S) :
     (Law.uniform S).map (f ∘ e) = (Law.uniform S).map f := by
   apply Law.ext_mass
   intro t
-  exact e.sum_comp (fun s => if f s = t then (Fintype.card S : ℝ)⁻¹ else 0)
+  exact Equiv.sum_comp e (fun s => if f s = t then (Fintype.card S : ℝ)⁻¹ else 0)
 
 theorem Law.map_const_mass (p : Law S) (t : T) :
     (p.map (fun _ => t)).mass = point t := by

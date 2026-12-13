@@ -22,13 +22,12 @@ def payload():
 def manifest(files):return ''.join(digest(data)+'  '+name+'\n' for name,data in files.items()).encode()
 def metadata(sha,n):
     return {'format':'prepared-palomar-package-v1','question':'matsen2008.1','status':'Partial',
-      'scoped_result':'Claimed','verification':'source-reviewed uncompiled Lean draft',
+      'scoped_result':'Claimed','verification':'See VERIFICATION.md',
       'prepared_date':'2026-11-29','archive':'submission.zip','sha256':sha,'payload_files':n,
       'archive_root':ROOT.name,'project_path':ROOT.name+'/lean',
       'comparator_config':'palomar/BoundedCFN/comparator.json',
       'metadata':'palomar/BoundedCFN/formalization.yaml','paper':'docs/paper.pdf',
-      'selected_targets':14,'paper_pages':6,'submitted':False,
-      'lean_compilation_kernel_comparator_nanoda':'not run'}
+      'submitted':False}
 
 def build():
     files=payload();man=manifest(files);arc=ROOT/'submission.zip'

@@ -35,7 +35,7 @@ def left (K : Kernel S) (x : S) : (S → ℝ) →ₗ[ℝ] (S → ℝ) where
     simp only [Pi.add_apply, mul_add, Finset.sum_add_distrib]
   map_smul' c v := by
     ext w
-    simp only [Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
+    simp only [Pi.smul_apply, smul_eq_mul, Finset.mul_sum, RingHom.id_apply]
     apply Finset.sum_congr rfl
     intro y hy
     ring
@@ -85,8 +85,9 @@ theorem joint_eigenvectors_complete
       have h₁ : g (f a v) = 0 := by
         apply h
         intro i him
-        rcases Finset.mem_insert.mp him with rfl | him
-        · exact Or.inr (hi a v)
+        rcases Finset.mem_insert.mp him with hia | him
+        · subst i
+          exact Or.inr (hi a v)
         · rcases hv i him with hz | he
           · left
             rw [hc i a v, hz, map_zero]
@@ -95,8 +96,9 @@ theorem joint_eigenvectors_complete
       have h₂ : g (v - f a v) = 0 := by
         apply h
         intro i him
-        rcases Finset.mem_insert.mp him with rfl | him
-        · left
+        rcases Finset.mem_insert.mp him with hia | him
+        · subst i
+          left
           rw [map_sub, hi a v, sub_self]
         · rcases hv i him with hz | he
           · left
@@ -208,7 +210,9 @@ theorem point_injective : Function.Injective (point : S → S → ℝ) := by
 
 theorem left_product (K : Kernel S) (x y : S) :
     (left K x).comp (left K y) = ∑ z, K.prob x y z • left K z := by
-  ext v w
+  apply LinearMap.ext
+  intro v
+  funext w
   simp only [LinearMap.comp_apply, LinearMap.sum_apply, LinearMap.smul_apply,
     Finset.sum_apply, Pi.smul_apply, smul_eq_mul, left_apply]
   calc
@@ -359,7 +363,7 @@ def deterministicKernel (m : S → S → S)
     rw [hi x]
   assoc := by
     intro x y z w
-    simp [point, ite_mul, mul_ite, ha]
+    simp only [point, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, if_true, ha]
 
 theorem semilattice_kernel_exists (m : S → S → S)
     (hc : ∀ x y, m x y = m y x) (hi : ∀ x, m x x = x)
@@ -662,7 +666,11 @@ theorem Law.event_map (p : Law S) (f : S → T) (A : T → Prop) :
 theorem Law.mass_eq_event (p : Law S) (s : S) :
     p.mass s = p.event (fun x => x = s) := by
   classical
-  simp [Law.event]
+  unfold Law.event
+  rw [Finset.sum_eq_single s]
+  · simp
+  · intro u _ hu; simp [hu]
+  · simp
 
 theorem Law.map_map (p : Law S) (f : S → T) (g : T → V) :
     (p.map f).map g = p.map (g ∘ f) := by
@@ -684,7 +692,7 @@ theorem Law.uniform_reindex [Nonempty S] (f : S → T) (e : Equiv.Perm S) :
     (Law.uniform S).map (f ∘ e) = (Law.uniform S).map f := by
   apply Law.ext_mass
   intro t
-  exact e.sum_comp (fun s => if f s = t then (Fintype.card S : ℝ)⁻¹ else 0)
+  exact Equiv.sum_comp e (fun s => if f s = t then (Fintype.card S : ℝ)⁻¹ else 0)
 
 theorem Law.map_const_mass (p : Law S) (t : T) :
     (p.map (fun _ => t)).mass = point t := by
@@ -880,8 +888,22 @@ def BinaryOn (U : Cluster) (H : TreeState) : Prop :=
   HierarchyOn U H ∧ ∀ C ∈ H, 1 < C.card →
     ∃ A ∈ H, ∃ B ∈ H, A.Nonempty ∧ B.Nonempty ∧ Disjoint A B ∧ A ∪ B = C
 
+set_option maxSynthPendingDepth 16 in
+instance (U : Cluster) (H : TreeState) : Decidable (HierarchyOn U H) := by
+  unfold HierarchyOn
+  infer_instance
+
+set_option maxSynthPendingDepth 16 in
+instance (U : Cluster) (H : TreeState) : Decidable (BinaryOn U H) := by
+  unfold BinaryOn
+  infer_instance
+
 def Displays (H : TreeState) (a b c : Taxon) : Prop :=
   ∃ C ∈ H, a ∈ C ∧ b ∈ C ∧ c ∉ C
+
+instance (H : TreeState) (a b c : Taxon) : Decidable (Displays H a b c) := by
+  unfold Displays
+  infer_instance
 
 def restrictTree (V : Cluster) (H : TreeState) : TreeState :=
   H.image (fun C => C ∩ V)
@@ -1041,7 +1063,7 @@ theorem full_valid : BinaryProfile allTaxa fullProfile := by
   constructor
   · simp [fullProfile]
   · intro H hH
-    simp only [fullProfile, List.mem_cons, List.mem_singleton] at hH
+    simp only [fullProfile, List.mem_cons, List.not_mem_nil, or_false] at hH
     rcases hH with rfl | rfl | rfl <;> decide
 
 theorem abc_valid : BinaryProfile abcTaxa abcProfile := by
@@ -1049,19 +1071,19 @@ theorem abc_valid : BinaryProfile abcTaxa abcProfile := by
   · simp [abcProfile, fullProfile]
   · intro H hH
     simp only [abcProfile, fullProfile, List.map_cons, List.map_nil,
-      List.mem_cons, List.mem_singleton] at hH
+      List.mem_cons, List.not_mem_nil, or_false] at hH
     rcases hH with rfl | rfl | rfl <;> decide
 
 theorem abdPair_valid : BinaryProfile abdTaxa abdPair := by
   constructor
   · simp [abdPair]
   · intro H hH
-    simp only [abdPair, List.mem_cons, List.mem_singleton] at hH
+    simp only [abdPair, List.mem_cons, List.not_mem_nil, or_false] at hH
     rcases hH with rfl | rfl <;> decide
 
 theorem full_common_triple : ∀ H ∈ fullProfile, Displays H b c d := by
   intro H hH
-  simp only [fullProfile, List.mem_cons, List.mem_singleton] at hH
+  simp only [fullProfile, List.mem_cons, List.not_mem_nil, or_false] at hH
   rcases hH with rfl | rfl | rfl <;> decide
 
 def swapAB : Equiv.Perm Taxon := Equiv.swap a b
