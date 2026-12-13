@@ -135,8 +135,7 @@ def main():
         'independent_stretched_dp_checks': checks,
         'profile_checks': 5,
         'arithmetic': 'exact Python integers',
-        'lean_compilation': 'not run',
-        'kernel_comparator_nanoda': 'not run',
+        'scope': 'exact finite certificates',
     }
     print(json.dumps(report, indent=2))
 

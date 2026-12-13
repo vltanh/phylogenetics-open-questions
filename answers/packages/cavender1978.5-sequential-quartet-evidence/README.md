@@ -33,7 +33,7 @@ The package derives this from the actual independent-edge experiment. It proves 
 
 ## Verification status
 
-The pinned Lean build and local axiom audit passed for all 30 formal targets. Independent exact checks passed. Comparator and NanoDa validation are pending.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 The numbered new results of the manuscript correspond to the Lean targets in `docs/theorem-map.md`. The statistical foundations used by the finite-path recursion are explicit. The executable is independently tested; no end-to-end program-refinement claim is made. Generic sequential-testing machinery, phylogenetic invariants, and basic quartet identities are credited as background. Novelty remains subject to external literature and scientific review.
 

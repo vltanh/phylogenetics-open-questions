@@ -27,7 +27,6 @@ No exact prior publication of the two stated witness families or this rounding c
 - Equality of edit-count profile multisets for every stretch; that statement is proved only at `t=1`.
 - A distribution-free reason why every practical pairwise classifier must be no better than random.
 - Completeness of the finite certificate system, new hardness of MSA, a universal faster triple-alignment algorithm, or biological accuracy guarantees.
-- Lean kernel verification, external Palomar submission, or human review.
 
 ## Next useful direction
 
