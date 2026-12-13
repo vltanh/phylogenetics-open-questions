@@ -14,6 +14,6 @@ The IQ-TREE implementation is existing work, not an accomplishment of this packa
 
 ## Verification and formal boundary
 
-Independent exact rank and determinant checks pass, with supplementary positive-edge CTMC pruning checks. The 16-target Lean development is a source-reviewed, uncompiled proof draft; no kernel, runtime axiom, Comparator, NanoDa or Palomar acceptance is claimed. The literal sampled-word matrix and finite-matrix obstruction are formalized. Finite-state phylogenetic pruning and the continuity/invertibility of CTMC transition matrices are cited background, rather than a formal graph/CTMC construction.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. PoMo emissions are ordered independent draws. The rank concerns exact linear state reduction. The split witness uses positive weights and a nonsingular transition. Its placement on an evolving tree requires the manuscript argument.
 
 **Next mathematical target:** exploit PoMo's structured generator for a genuine faster algorithm while retaining the necessary state dimension, or obtain a rigorously controlled approximation. No such speed result is claimed here.

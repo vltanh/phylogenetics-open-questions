@@ -29,5 +29,4 @@ are 1-based; Lean uses 0-based indices. `Shape.size = n−1` for an n-leaf tree.
 - No minimizing-tree theorem or uniqueness theorem for the second-largest shape
   is claimed. The Python count recurrence is a reference calculation and was not
   extracted from Lean.
-- All code is an audited **uncompiled draft**. This mapping does not certify
-  Lean elaboration, kernel acceptance, novelty or human peer review.
+- The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
