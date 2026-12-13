@@ -19,7 +19,73 @@
    "text": "Extend the algorithm to take proper care of frameshifts when searching translated DNA databases.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, p. 1652"
+   "state": "partial",
+   "at": "Discussion, p. 1652",
+   "answer": "TFASTX/TFASTY already support frame changes when a protein query searches nucleotide targets. Miniprot implements a vectorized frameshift-aware residue alignment after indexing translated genome targets, and BATH supplies a profile-based alternative. The documented PARALIGN 5.0 modes still compare separate translation contexts. Incorporation into ParAlign’s own algorithm remains unverified.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "The practical translated-target search is implemented in FASTA, miniprot and BATH. Miniprot supplies a practical SIMD frameshift-aware alignment kernel in the requested protein-to-DNA direction for an indexed genome, with seed–chain–extend search and a splice-aware score. DIAMOND independently supplies a SIMD score pass in the reciprocal direction. The question specifically asks for further development in the ParAlign algorithm. The available PARALIGN 5.0 guide describes comparisons in separate translation contexts, and the methods in the answer use their own search filters and alignment stages. Incorporation into the ParAlign pipeline remains unverified. Searches in which both sides are translated are a further distinct scope.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Comparison of DNA Sequences with Protein Sequences",
+       "url": "https://doi.org/10.1006/geno.1997.4995",
+       "authors": "William R. Pearson, Todd Wood, Zheng Zhang, Webb Miller",
+       "year": "1997",
+       "shows": "TFASTX and TFASTY join and score across reading frames of each DNA target strand. TFASTX allows frameshifts at a codon boundary; TFASTY also allows changes inside a codon. The reported database search uses heuristic filtering and a full local alignment for selected hits."
+      },
+      {
+       "title": "Protein-to-genome alignment with miniprot",
+       "url": "https://doi.org/10.1093/bioinformatics/btad014",
+       "authors": "Heng Li",
+       "year": "2023",
+       "shows": "The reference is indexed in six translation frames. Protein queries drive seed–chain–extend search. The frameshift and splice recurrence in Eq. (7) is implemented with eight-lane 16-bit striped DP using SSE2 or NEON. Table 1 reports whole-genome benchmarks for the mapping pipeline."
+      },
+      {
+       "title": "Sensitive and error-tolerant annotation of protein-coding DNA with BATH",
+       "url": "https://doi.org/10.1093/bioadv/vbae088",
+       "authors": "Genevieve R. Krause, Walt Shands, Travis J. Wheeler",
+       "year": "2024",
+       "shows": "The method takes protein queries or profiles and DNA targets. It combines rapid fixed-frame peptide filters with a later Forward calculation over variable-length DNA segments in a profile model."
+      },
+      {
+       "title": "Sensitive protein alignments at tree-of-life scale using DIAMOND",
+       "url": "https://doi.org/10.1038/s41592-021-01101-x",
+       "authors": "Benjamin J. Buchfink, Klaus Reuter, Hajk-Georg Drost",
+       "year": "2021",
+       "shows": "Translated blastx queries can switch between three frames of one strand in a single alignment against a protein database sequence. Each shift pays a configurable penalty."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "Whole-codon gaps preserve reading phase. TFASTX permits between-codon changes and TFASTY permits within-codon changes. Miniprot’s vectorized recurrence handles frameshifts in protein-to-genome mapping. BATH scores variable-length nucleotide segments following peptide filtering. DIAMOND’s translated query reverses the search direction.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1261", "https://doi.org/10.1093/nar/29.7.1647", "https://doi.org/10.1006/geno.1997.4995", "https://doi.org/10.1093/bioinformatics/btad014", "https://doi.org/10.1093/bioadv/vbae088", "https://doi.org/10.1038/s41592-021-01101-x", "https://citeseerx.ist.psu.edu/document?doi=1f7468925a65ebc16cf419619854c0f804367ebc&repid=rep1&type=pdf#page=12"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "The translated DNA target is essential in Rognes’s question. Separate translation contexts cannot represent a single alignment that changes phase. The cited tools supply relevant functionality but do not establish its incorporation into ParAlign’s own filter and alignment pipeline.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1261", "https://doi.org/10.1093/nar/29.7.1647", "https://doi.org/10.1006/geno.1997.4995", "https://doi.org/10.1093/bioinformatics/btad014", "https://doi.org/10.1093/bioadv/vbae088", "https://doi.org/10.1038/s41592-021-01101-x", "https://citeseerx.ist.psu.edu/document?doi=1f7468925a65ebc16cf419619854c0f804367ebc&repid=rep1&type=pdf#page=12"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "paralign.4",
@@ -13245,7 +13311,59 @@
    "text": "What is the time complexity of the Indel Parsimony Problem on binary trees (more generally, on trees of bounded degree) under the unit-cost model? It is proved NP-complete only for trees of unbounded degree.",
    "kind": "theoretical",
    "tag": "problem",
-   "at": "Section 10 (Conclusion and Future Work), p. 735; also Section 4, p. 726"
+   "state": "partial",
+   "at": "Section 10 (Conclusion and Future Work), p. 735; also Section 4, p. 726",
+   "answer": "Moutet, Rivals and Pardi give an $O(nb)$ exact deletion-only solver in gap form and apply it to unit-cost instances with a suitable root forced present at every site. The unrestricted binary-tree complexity remains open.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "The fixed tree, leaf alignment, connected presence at every site and unit cost per indel agree with Chindelevitch et al., §3 and §10. Moutet et al. solve the deletion-only restriction and give an exact reduction for general instances having a binary rooting forced to contain every site. This leaves the unrestricted binary-tree and bounded-degree complexity open, as explicitly restated by Moutet et al. in §8 and catalogue question moutet2025.3.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Algorithms to reconstruct past indels: The deletion-only parsimony problem",
+       "url": "https://doi.org/10.1371/journal.pcbi.1012585",
+       "authors": "Moutet, Rivals, Pardi",
+       "year": "2025",
+       "shows": "The unit cost counts insertions and deletions on edges of the fixed tree, and phylogenetic correctness requires presence to be connected at each site. The corrected algorithm returns an optimal solution with no insertions in $O(nb)$ time in gap form. If every site is forced present at a suitable root, connected presence implies that all feasible extensions already have no insertions in that rooting."
+      },
+      {
+       "title": "Algorithms to reconstruct past indels: The deletion-only parsimony problem",
+       "url": "https://doi.org/10.1371/journal.pcbi.1012585",
+       "authors": "Moutet, Rivals, Pardi",
+       "year": "2025",
+       "shows": "For each internal node the authors construct a planar graph whose first-to-last paths represent exactly the rows occurring at that node in globally optimal deletion-only solutions. The graphs take $O(nm)$ time to build for $m$ alignment columns. The supplement gives a counterexample to the 2006 deletion-only pseudocode."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "Rooting at a vertex forced present in every column makes any later reappearance below an absence incompatible with connected presence. This eliminates insertions. Unit costs are invariant under reversing edge directions, so the deletion-only optimum transfers. The $O(nb)$ bound uses gap-form input and output and selects one branch at each optional reconstruction choice.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1289", "https://doi.org/10.1142/s0219720006002168", "https://doi.org/10.1371/journal.pcbi.1012585"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "The forced-root criterion is substantive. Unrestricted binary instances need not admit such a root, and hardness with unbounded degree or branch-specific costs does not settle the fixed unit-cost case. Section 8 identifies this remaining gap.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1289", "https://doi.org/10.1142/s0219720006002168", "https://doi.org/10.1371/journal.pcbi.1012585"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "chindelevitch2006.2",
@@ -16232,14 +16350,167 @@
    "text": "Extend alignment models based on explicit events (such as Sammeth and Stoye's substitutions + indels + duplications + excisions) to the other evolutionary processes and from pairwise to multiple alignment.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 'Developing a new algorithm', p. 142"
+   "state": "partial",
+   "at": "Section 'Developing a new algorithm', p. 142",
+   "answer": "Published gene-order and history-graph methods treat additional events such as dispersed duplications and inversions. Progressive Cactus plus HAL reconstructs multiple genomes and annotates branch-local substitutions, indels and rearrangements. A unified de novo optimizer for the full residue-level event model remains open.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "The published methods extend explicit event models and support multi-genome reconstructions with substitutions, indels, duplications and selected rearrangements. They operate under different genome encodings or alignment/guide assumptions, and branch mutation extraction is conditional on the alignment. A single de novo residue-level optimizer for the full range of historical events in Morrison’s framework remains open.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A framework for phylogenetic sequence alignment",
+       "url": "https://doi.org/10.1007/s00606-008-0072-5",
+       "authors": "Morrison",
+       "year": "2009",
+       "shows": "Starts from Sammeth and Stoye’s event-based pairwise tandem-repeat alignment and asks for additional processes and multiple alignments capable of proposing histories from an ancestor."
+      },
+      {
+       "title": "Comparing tandem repeats with duplications and excisions of variable degree",
+       "url": "https://doi.org/10.1109/TCBB.2006.46",
+       "authors": "Michael Sammeth, Jens Stoye",
+       "year": "2006",
+       "shows": "Defines the pairwise base model with single-position substitutions and indels and duplicated/excised groups of one or more tandem repeat copies."
+      },
+      {
+       "title": "Ancestral genome organization: an alignment approach",
+       "url": "https://doi.org/10.1089/cmb.2012.0292",
+       "authors": "Patrick Holloway, Krister Swenson, David Ardell, Nadia El-Mabrouk",
+       "year": "2013",
+       "shows": "Works on ordered gene-family strings. Permits non-tandem duplication and loss; adds inversion blocks under specified constraints. Its multi-genome application uses the duplication–loss algorithm successively along a supplied species tree, without the Section 5 extensions."
+      },
+      {
+       "title": "A unifying model of genome evolution under parsimony",
+       "url": "https://doi.org/10.1186/1471-2105-15-206",
+       "authors": "Benedict Paten, Daniel R. Zerbino, Glenn Hickey, David Haussler",
+       "year": "2014",
+       "shows": "History graphs represent substitutions and double-cut-and-join rearrangements with replication/duplication ancestry. Theorem 1 bounds the optimum substitution/rearrangement cost and gives matching bounds for ancestral variation graphs. The input already encodes alignment information."
+      },
+      {
+       "title": "Progressive Cactus: a multiple-genome aligner for the thousand-genome era",
+       "url": "https://doi.org/10.1038/s41586-020-2871-y",
+       "authors": "Joel Armstrong et al.",
+       "year": "2020",
+       "shows": "Takes assembled genomes and a guide tree to reconstruct a multiple-genome alignment and ancestors. Outgroups inform indel polarity and duplication placement. Parent-to-child multicopy homology represents duplications, while exact order of multiple duplications within a branch and histories discordant with the supplied guide tree are outside this representation."
+      },
+      {
+       "title": "HAL: a hierarchical format for storing and analyzing multiple genome alignments",
+       "url": "https://doi.org/10.1093/bioinformatics/btt128",
+       "authors": "Glenn Hickey, Benedict Paten, Dent Earl, Daniel Zerbino, David Haussler",
+       "year": "2013",
+       "shows": "Stores parent/child and paralogy links in a rooted multiple-genome alignment. BranchMutations reads a supplied HAL alignment and emits parent/child coordinates and the applicable rearrangement, indel or nucleotide-substitution tags."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "Sammeth and Stoye extend pairwise edits to runs of repeat copies. Holloway and coauthors allow dispersed duplication and loss on ordered gene families and treat inversions under separate constraints. Paten’s bounds optimize over extensions of a history graph. The Progressive Cactus guide fixes a history framework, and HAL reads parent and child links to label branch events, including inversions and transpositions.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1960", "https://doi.org/10.1007/s00606-008-0072-5", "https://doi.org/10.1109/TCBB.2006.46", "https://doi.org/10.1089/cmb.2012.0292", "https://doi.org/10.1186/1471-2105-15-206", "https://doi.org/10.1038/s41586-020-2871-y", "https://doi.org/10.1093/bioinformatics/btt128", "https://github.com/ComparativeGenomicsToolkit/hal/blob/227ff0751fd1008c21ef0533cb1a2d4fd9367efd/mutations/impl/halBranchMutations.cpp#L16-L34"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "The additional event classes and multiple-genome applications bear on both parts of Morrison’s proposal. Deriving events from a supplied alignment does not establish simultaneous inference of residue homology and the full ancestral event history.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1960", "https://doi.org/10.1007/s00606-008-0072-5", "https://doi.org/10.1109/TCBB.2006.46", "https://doi.org/10.1089/cmb.2012.0292", "https://doi.org/10.1186/1471-2105-15-206", "https://doi.org/10.1038/s41586-020-2871-y", "https://doi.org/10.1093/bioinformatics/btt128", "https://github.com/ComparativeGenomicsToolkit/hal/blob/227ff0751fd1008c21ef0533cb1a2d4fd9367efd/mutations/impl/halBranchMutations.cpp#L16-L34"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "morrison2009.5",
    "text": "Statistical alignment with several event models: work out which models to apply to which parts of the sequences.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 'Current computerized algorithms', p. 140"
+   "state": "partial",
+   "at": "Section 'Current computerized algorithms', p. 140",
+   "answer": "Published pairwise methods infer local substitution–indel regimes and assign explicit tandem-repeat submodels, and a local likelihood ratio tests inversion candidates. Simple rearrangement finders localize additional breakpoints. Joint statistical inference across all of the motivating historical event types remains open.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "Published methods assign local substitution–indel regimes and tandem-repeat submodels in pairwise statistical alignment and test candidate local inversions in prealigned inputs. Simple inversion and transposition regions can also be proposed using scored conserved hits. A joint statistical alignment that selects across Morrison’s full range of historical event classes remains open.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "A framework for phylogenetic sequence alignment",
+       "url": "https://doi.org/10.1007/s00606-008-0072-5",
+       "authors": "Morrison",
+       "year": "2009",
+       "shows": "Asks how to infer where different historical-event models should apply. It motivates the question with apparent substitutions from inversions and apparent indels from repeats, translocations, deletions and insertions."
+      },
+      {
+       "title": "Regional context in the alignment of biological sequence pairs",
+       "url": "https://doi.org/10.1007/s00239-010-9409-0",
+       "authors": "Raymond Sammut, Gavin Huttley",
+       "year": "2011",
+       "shows": "A two-state regional HMM switches through a silent connector between two parameterized pair HMMs. Both model substitutions and indels, with distinct regime parameters and geometric indel lengths. Forward likelihood sums over hidden paths and the paper computes posterior probabilities."
+      },
+      {
+       "title": "Probabilistic approaches to alignment with tandem repeats",
+       "url": "https://doi.org/10.1186/1748-7188-9-3",
+       "authors": "Michal Nánási, Tomáš Vinař, Broňa Brejová",
+       "year": "2014",
+       "shows": "The sunflower field pair HMM connects ordinary alignment states to motif-specific submodels. Annotated posterior and block decoding infer repeat and nonrepeat regions; block boundaries have explicit posterior scores. The main model draws copies independently in the two sequences and uses separate postprocessing for within-repeat alignment. The implemented block decoder uses candidate intervals."
+      },
+      {
+       "title": "Pico-inplace-inversions between human and chimpanzee",
+       "url": "https://doi.org/10.1093/bioinformatics/btr566",
+       "authors": "Minmei Hou, Ping Yao, Angela Antonou, Mitrick A. Johns",
+       "year": "2011",
+       "shows": "Compares a substitution-block/indel null against an inversion alternative for windows around candidate reverse hits in a supplied alignment. The local likelihood ratio evaluates whether an inversion-aware explanation is favored at that candidate."
+      },
+      {
+       "title": "GR-Aligner: an algorithm for aligning pairwise genomic sequences containing rearrangement events",
+       "url": "https://doi.org/10.1093/bioinformatics/btp372",
+       "authors": "Te-Chin Chu, Tsunglin Liu, D. T. Lee, Greg C. Lee, Arthur Chun-Chieh Shih",
+       "year": "2009",
+       "shows": "Uses conserved direct and inverse hits to locate simple inversion and transposition breakpoints before local realignment. The method supplies explicit regional rearrangement candidates via scoring rules."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "The regional pair HMM switches between parameter sets for substitutions and indels. The sunflower model assigns motif-specific states to repeat blocks and scores block boundaries, with candidate intervals restricting its implementation. Hou and coauthors test inversions in preselected windows, while GR-Aligner optimizes breakpoints for constrained match orders.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1958", "https://doi.org/10.1007/s00606-008-0072-5", "https://doi.org/10.1007/s00239-010-9409-0", "https://doi.org/10.1186/1748-7188-9-3", "https://doi.org/10.1093/bioinformatics/btr566", "https://doi.org/10.1093/bioinformatics/btp372"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "These procedures localize specific regimes or candidate events, addressing Morrison’s regional assignment problem. The inputs differ, and no cited procedure performs joint inference over all the proposed event types.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1958", "https://doi.org/10.1007/s00606-008-0072-5", "https://doi.org/10.1007/s00239-010-9409-0", "https://doi.org/10.1186/1748-7188-9-3", "https://doi.org/10.1093/bioinformatics/btr566", "https://doi.org/10.1093/bioinformatics/btp372"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "morrison2009.6",
@@ -36918,7 +37189,73 @@
    "text": "Determine the asymptotic order of $\\mathrm{Var}[L_n]$ for two independent i.i.d. Bernoulli sequences, that is, whether there is a constant $c > 0$ not depending on $n$ with $\\mathrm{Var}[L_n] \\ge cn$; the paper settles this only for a Bernoulli parameter $\\varepsilon$ below some small $\\varepsilon_0$, so other parameters (such as $\\varepsilon = 1/2$, the case simulated by Chvatal–Sankoff and Boutet de Monvel) stay open.",
    "kind": "theoretical",
    "tag": "problem",
-   "at": "Section 1 (Introduction), pp. 1193–1194; Theorem 2.1, Section 2, p. 1194"
+   "state": "partial",
+   "at": "Section 1 (Introduction), pp. 1193–1194; Theorem 2.1, Section 2, p. 1194",
+   "answer": "The source proves linear variance for sufficiently biased letters. Amsalu and Matzinger (2018) obtain a positive-measure parameter result from nonconstancy of the normalized expected length. Houdré and Işlak (2023), Eq. (1.4) and Theorem 1.1, record the linear upper bound and give a conditional Gaussian limit. The variance order for two fair Bernoulli strings is still open.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "The first three citations concern the exact two-string model with a common letter law and independent letters. The positive-measure result does not determine the variance order at a specified parameter such as $p=1/2$. The Gaussian limit theorem uses a linear lower bound as a hypothesis, and the Tracy–Widom result for Bernoulli matching uses independent comparison cells instead of the dependent equality matrix of the two strings.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Standard deviation of the longest common subsequence",
+       "url": "https://doi.org/10.1214/08-AOP436",
+       "authors": "Lember, Matzinger",
+       "year": "2009",
+       "shows": "The original independent Bernoulli model and lower bound $cn$ for sufficiently small positive common Bernoulli parameter."
+      },
+      {
+       "title": "Order of the Fluctuation for the LCS and Optimal Alignment Score of Binary Sequences When the Rescaled Expectation Is Not Constant",
+       "url": "https://math-mprf.org/journal/articles/id1481/",
+       "authors": "Saba Amsalu, Heinrich Matzinger",
+       "year": "2018",
+       "shows": "For two independent i.i.d. binary strings with the same letter bias, nonconstant limiting normalized expectation yields linear variance lower bounds on a positive-measure set of parameters. The author presentation specifies a subsequence of lengths. Neither statement locates the fair-coin parameter in that set."
+      },
+      {
+       "title": "A Central Limit Theorem for the Length of the Longest Common Subsequences in Random Words",
+       "url": "https://doi.org/10.1214/22-EJP894",
+       "authors": "Christian Houdré, Ümit Işlak",
+       "year": "2023",
+       "shows": "Steele's upper bound specializes to $2p(1-p)n$. The normal approximation of Theorem 1.1 already assumes a variance lower bound of order $n$, and its introduction identifies the uniform Bernoulli lower bound as unresolved."
+      },
+      {
+       "title": "Exact asymptotic results for the Bernoulli matching model of sequence alignment",
+       "url": "https://doi.org/10.1103/PhysRevE.72.020901",
+       "authors": "Satya N. Majumdar, Sergei Nechaev",
+       "year": "2005",
+       "shows": "The simplified matching model assumes independent entries of the comparison array. Its Tracy–Widom asymptotics therefore concern a different random variable."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "Resampling a letter changes the LCS length by at most one, and flips its value with probability $2p(1-p)$. The Efron–Stein bound over both words gives $2np(1-p)$. Complementing both words preserves every match. The positive-measure result does not specify the fair parameter, and the normal approximation assumes the required lower bound.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1730", "https://doi.org/10.1214/08-AOP436", "https://math-mprf.org/journal/articles/id1481/", "https://doi.org/10.1214/22-EJP894", "https://doi.org/10.1103/PhysRevE.72.020901", "https://mate.dm.uba.ar/~probab/spa2014/pdf/book.pdf#page=79"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "The small-bias theorem and its complement refer to the exact word model. Independent comparison cells discard dependencies, for example the parity constraint around a rectangle in the binary equality matrix. Their fluctuation law cannot settle the fair-coin case.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1730", "https://doi.org/10.1214/08-AOP436", "https://math-mprf.org/journal/articles/id1481/", "https://doi.org/10.1214/22-EJP894", "https://doi.org/10.1103/PhysRevE.72.020901", "https://mate.dm.uba.ar/~probab/spa2014/pdf/book.pdf#page=79"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "lember2009.2",
@@ -42331,14 +42668,215 @@
    "text": "The iteration between guide trees and multiple alignments should be improved, for example by building the initial guide tree from unambiguously aligned regions and moving through harder regions with guide trees built only from data whose homology passes a confidence threshold.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Conclusion, p. 138"
+   "state": "partial",
+   "at": "Conclusion, p. 138",
+   "answer": "A draft on GitHub fits a guide to a trusted aligned core, admits subsequent blocks by guide-specific column recurrence, and certifies strictly improving guide changes under every permitted combination of retained-column masks. Empirical tree and alignment accuracy for this workflow remains untested.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "Addresses the staged proposal for a finite list of candidate guides, an aligned core and supplied guide-specific alignment ensembles. It combines decreasing homology confidence thresholds with exact worst-case comparisons over retained-column masks. Evaluating empirical gains on structured RNA datasets and automating alignment generation and candidate-tree search remain open.",
+     "publication": "draft",
+     "check": "checked",
+     "works": [
+      {
+       "title": "Structural and Evolutionary Considerations for Multiple Sequence Alignment of Rna, and the Challenges for Algorithms That Ignore Them",
+       "url": "https://doi.org/10.1525/california/9780520256972.003.0007",
+       "authors": "Kjer, Roshan, Gillespie",
+       "year": "2009",
+       "shows": "Proposes beginning guide estimation on unambiguously aligned regions and admitting harder regions using a homology confidence threshold."
+      },
+      {
+       "title": "Rapid and Accurate Large-Scale Coestimation of Sequence Alignments and Phylogenetic Trees",
+       "url": "https://doi.org/10.1126/science.1171243",
+       "authors": "Liu et al.",
+       "year": "2009",
+       "shows": "Alternates alignment estimation and guide-tree updates."
+      },
+      {
+       "title": "Iteratively Refined Guide Trees Help Improving Alignment and Phylogenetic Inference in the Mushroom Family Bolbitiaceae",
+       "url": "https://doi.org/10.1371/journal.pone.0056143",
+       "authors": "Annamária Tóth, Anton Hausknecht, Irmgard Krisai-Greilhuber, Tamás Papp, Csaba Vágvölgyi, and László G. Nagy",
+       "year": "2013",
+       "shows": "Studies iterative guide updates with PRANK and SATé and describes the use of all available loci in one guide-estimation strategy."
+      },
+      {
+       "title": "An Alignment Confidence Score Capturing Robustness to Guide Tree Uncertainty",
+       "url": "https://doi.org/10.1093/molbev/msq066",
+       "authors": "Penn et al.",
+       "year": "2010",
+       "shows": "Uses exact-column recurrence after guide perturbation as a measure of alignment confidence."
+      },
+      {
+       "title": "GUIDANCE2: Accurate Detection of Unreliable Alignment Regions Accounting for the Uncertainty of Multiple Parameters",
+       "url": "https://doi.org/10.1093/nar/gkv318",
+       "authors": "Sela et al.",
+       "year": "2015",
+       "shows": "Generates alternative multiple alignments under perturbations of guide tree, gap opening and co-optimal choices."
+      },
+      {
+       "title": "Toward Defining the Course of Evolution: Minimum Change for a Specific Tree Topology",
+       "url": "https://doi.org/10.2307/2412116",
+       "authors": "Fitch",
+       "year": "1971",
+       "shows": "Computes a minimum number of changes for a character on a given tree."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      },
+      {
+       "name": "OpenAI Codex",
+       "role": "by",
+       "type": "ai"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/kjer2009.10-confidence-gated-guide",
+     "lean": [
+      {
+       "name": "GuideRefinement",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/kjer2009.10-confidence-gated-guide/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        },
+        {
+         "name": "OpenAI Codex",
+         "role": "by",
+         "type": "ai"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-12",
+          "note": "Theorem 1 uses a finite nonempty menu for each block and a single dependent mask choice shared by both guides. The abstract integer cost admits the sum of retained Fitch column scores. Corollary 2 applies to changing models indexed by strictly increasing sets of admitted blocks. Threshold relaxation holds for a fixed confidence function. The correspondence does not certify generation of masks or the executable scheduler.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1987", "https://doi.org/10.1525/california/9780520256972.003.0007", "https://github.com/vltanh/phylogenetics-open-questions/blob/450ca62c9cbb58af028d4be64095daf6a5b2cc23/answers/packages/kjer2009.10-confidence-gated-guide/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/450ca62c9cbb58af028d4be64095daf6a5b2cc23/answers/packages/kjer2009.10-confidence-gated-guide/lean/GuideRefinement/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/450ca62c9cbb58af028d4be64095daf6a5b2cc23/answers/packages/kjer2009.10-confidence-gated-guide/lean/palomar/GuideRefinement/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/450ca62c9cbb58af028d4be64095daf6a5b2cc23/answers/packages/kjer2009.10-confidence-gated-guide/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/450ca62c9cbb58af028d4be64095daf6a5b2cc23/answers/packages/kjer2009.10-confidence-gated-guide/lean/scripts/Audit.lean"],
+          "independent": false,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-12",
+          "note": "The pinned Lake build succeeded. A separate Lean audit traced the axioms of the library and Solution declarations, checked that each registered target was present and allowed only propext, Classical.choice and Quot.sound. The Challenge was excluded from the proof audit. Comparator accepted the solution with Lean, NanoDa and verified Con-Ron.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1987", "https://github.com/vltanh/phylogenetics-open-questions/blob/450ca62c9cbb58af028d4be64095daf6a5b2cc23/answers/packages/kjer2009.10-confidence-gated-guide/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/450ca62c9cbb58af028d4be64095daf6a5b2cc23/answers/packages/kjer2009.10-confidence-gated-guide/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/450ca62c9cbb58af028d4be64095daf6a5b2cc23/answers/packages/kjer2009.10-confidence-gated-guide/lean/palomar/GuideRefinement/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/450ca62c9cbb58af028d4be64095daf6a5b2cc23/answers/packages/kjer2009.10-confidence-gated-guide/lean/palomar/GuideRefinement/Solution.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-12",
+          "note": "The proof sums lower bounds and chooses an attaining mask independently in each finite image. A minimizing joint scenario witnesses composition by telescoping the paired differences. For termination any fixed mask vector suffices in place of the full-base vector in the text. Strict decrease gives distinct guide entries, and strict inclusion injects epochs by cardinality into the admissible ranks.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1987", "https://doi.org/10.1525/california/9780520256972.003.0007", "https://github.com/vltanh/phylogenetics-open-questions/blob/450ca62c9cbb58af028d4be64095daf6a5b2cc23/answers/packages/kjer2009.10-confidence-gated-guide/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/450ca62c9cbb58af028d4be64095daf6a5b2cc23/answers/packages/kjer2009.10-confidence-gated-guide/lean/GuideRefinement/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/450ca62c9cbb58af028d4be64095daf6a5b2cc23/answers/packages/kjer2009.10-confidence-gated-guide/lean/palomar/GuideRefinement/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/450ca62c9cbb58af028d4be64095daf6a5b2cc23/answers/packages/kjer2009.10-confidence-gated-guide/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/450ca62c9cbb58af028d4be64095daf6a5b2cc23/answers/packages/kjer2009.10-confidence-gated-guide/lean/scripts/Audit.lean"],
+          "independent": false,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "For fixed evidence each pair of guides uses the same mask per block. A lower bound follows by summing the minima of the paired differences, and independent choices in the product attain it, including for the empty product. Evaluating both constituent improvements at a minimizing scenario proves superadditivity. Strict descent for any fixed scenario precludes repeated guides within an epoch. Nested admitted sets have distinct cardinalities. The executable checks compare quartet parsimony against ancestral assignments and robust margins against joint scenarios, and cover a withheld switch and an exact decimal just above the admission threshold.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1987", "https://doi.org/10.1525/california/9780520256972.003.0007", "https://github.com/vltanh/phylogenetics-open-questions/blob/450ca62c9cbb58af028d4be64095daf6a5b2cc23/answers/packages/kjer2009.10-confidence-gated-guide/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/450ca62c9cbb58af028d4be64095daf6a5b2cc23/answers/packages/kjer2009.10-confidence-gated-guide/lean/GuideRefinement/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/450ca62c9cbb58af028d4be64095daf6a5b2cc23/answers/packages/kjer2009.10-confidence-gated-guide/lean/palomar/GuideRefinement/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/450ca62c9cbb58af028d4be64095daf6a5b2cc23/answers/packages/kjer2009.10-confidence-gated-guide/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/450ca62c9cbb58af028d4be64095daf6a5b2cc23/answers/packages/kjer2009.10-confidence-gated-guide/lean/scripts/Audit.lean"],
+        "independent": false,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "Kjer, Roshan and Gillespie on p. 138 propose a guide from unambiguous regions followed by thresholded homology evidence from harder regions. The procedure uses a supplied aligned core, finite guides and recurrence of indexed residue columns in guide-specific ensembles. The guarantees concern declared masks and parsimony scores. Alignment generation, guide search and empirical accuracy on structured RNA remain open.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1987", "https://doi.org/10.1525/california/9780520256972.003.0007", "https://github.com/vltanh/phylogenetics-open-questions/blob/450ca62c9cbb58af028d4be64095daf6a5b2cc23/answers/packages/kjer2009.10-confidence-gated-guide/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/450ca62c9cbb58af028d4be64095daf6a5b2cc23/answers/packages/kjer2009.10-confidence-gated-guide/lean/GuideRefinement/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/450ca62c9cbb58af028d4be64095daf6a5b2cc23/answers/packages/kjer2009.10-confidence-gated-guide/lean/palomar/GuideRefinement/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/450ca62c9cbb58af028d4be64095daf6a5b2cc23/answers/packages/kjer2009.10-confidence-gated-guide/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/450ca62c9cbb58af028d4be64095daf6a5b2cc23/answers/packages/kjer2009.10-confidence-gated-guide/lean/scripts/Audit.lean"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "kjer2009.11",
    "text": "A computer should be able to measure when one lineage cannot be aligned with another and so reach objective criteria for data exclusion.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Conclusion, p. 138"
+   "state": "partial",
+   "at": "Conclusion, p. 138",
+   "answer": "Fast Statistical Alignment can leave low-support residues unaligned, including most positions in a benchmark of unrelated sequences. PREQUAL supplies an explicit posterior threshold for masking unsupported segments before alignment. A calibrated, general comparison of reconstructed ancestors across whole lineages remains open.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "Provides objective model-based criteria for refusing low-support residue matches and excluding sequence segments before alignment. This directly addresses local cross-sequence incompatibility, with tests on unrelated simulated sequences and curated protein inputs. The source also suggests whole-lineage judgments from reconstructed ancestors. Calibration for that setting and for deeply diverged structured RNA remains open.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Fast Statistical Alignment",
+       "url": "https://doi.org/10.1371/journal.pcbi.1000392",
+       "authors": "Bradley et al.",
+       "year": "2009",
+       "shows": "An expected-accuracy objective allows unaligned residues. In 50 datasets of ten unrelated short sequences, the reported sum-of-pairs fractions of random sequence aligned were 4% for protein and 5% for DNA."
+      },
+      {
+       "title": "PREQUAL: detecting non-homologous characters in sets of unaligned homologous sequences",
+       "url": "https://doi.org/10.1093/bioinformatics/bty448",
+       "authors": "Simon Whelan, Iker Irisarri, and Fabien Burki",
+       "year": "2018",
+       "shows": "Uses pair HMM forward–backward probabilities to measure support for cross-sequence homology at ungapped residues and filters contiguous low-support sequence before alignment. The method is developed primarily for protein sequences and accepts coding DNA."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "FSA rewards correct nonalignment as well as correct matches. Table 4 measures aligned random sequence by a sum over pairs, so the small reported fractions cannot be interpreted as probabilities of wrongly accepting an entire lineage. PREQUAL uses pair HMM posteriors to filter low-support segments before multiple alignment.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1985", "https://doi.org/10.1525/california/9780520256972.003.0007", "https://doi.org/10.1371/journal.pcbi.1000392", "https://doi.org/10.1093/bioinformatics/bty448"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "Kjer and coauthors suggest comparing reconstructed ancestral sequences at lineage roots. Posterior screening supplies an objective local exclusion criterion, while the unit of decision and calibration for the proposed ancestral comparison remain open.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1985", "https://doi.org/10.1525/california/9780520256972.003.0007", "https://doi.org/10.1371/journal.pcbi.1000392", "https://doi.org/10.1093/bioinformatics/bty448"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "kjer2009.12",

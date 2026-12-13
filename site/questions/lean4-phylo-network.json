@@ -1784,7 +1784,52 @@
    "text": "Design methods, possibly heuristics robust to low levels of Oracle error, homoplastic characters and incomplete data, that produce estimates of the phylogenetic network topology even when the SNPs do not cover all the bipartitions of the network.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 6 (Summary and Discussion), p. 25; see also Section 5.2, p. 23"
+   "state": "partial",
+   "at": "Section 6 (Summary and Discussion), p. 25; see also Section 5.2, p. 23",
+   "answer": "Gusfield’s multiple-crossover galled-tree algorithm gives a minimum-reticulation topology fitting any representable set of error-free unrooted binary splits, including incomplete split coverage. Missing splits can prevent identification of the true topology. Robust estimation with false-positive or incomplete character observations remains open here.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "Gusfield (2005), Section 1.1 and Theorem 4.1, gives a polynomial-time minimum-reticulation fit to binary columns with unknown ancestral states, whenever a multiple-crossover galled tree exists. At each reticulation its unrestricted per-column parent choices are the switches that let different homoplasy-free splits use different displayed trees. Thus any subset of the softwired splits of a level-1 network meets the existence hypothesis, even with missing network splits. The theorem estimates a fitting topology and gives no guarantee of identifying the generating network, excluding shorter cycles, or tolerating false-positive splits.",
+     "publication": "published",
+     "check": "independently_checked",
+     "works": [
+      {
+       "title": "Optimal, efficient reconstruction of root-unknown phylogenetic networks with constrained and structured recombination",
+       "url": "https://doi.org/10.1016/j.jcss.2004.12.009",
+       "authors": "Gusfield",
+       "year": "2005",
+       "shows": "Gusfield gives an $O(nm+n^3)$ algorithm for optimal root-unknown galled-tree reconstruction from $n$ binary sequences of length $m$. When a single-crossover galled-tree exists, the minimum number of recombination nodes over all ancestral sequences and competing networks, including multiple-crossover competitors, equals the number of nontrivial four-gamete incompatibility components. Theorem 4.1 gives the version with multiple-crossover galled-trees."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "Gusfield’s multiple-crossover rule allows a separate parent at each site. Theorem 4.1 minimizes recombination nodes over ancestral sequences and competing networks. Its running time and objective agree with Theorem 3.6 and the incompatibility-component lower bound. Minimizing crossover count would be a different objective.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1433", "https://doi.org/10.1089/cmb.2024.0710", "https://doi.org/10.1016/j.jcss.2004.12.009"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "Choose a displaying switching for each observed softwired split. A mutation on its displaying edge gives the column, and the chosen parent at each reticulation can vary by column. Thus missing splits preserve feasibility. With only compatible observed splits a tree may already fit, so the criterion cannot in general certify recovery of the generating galls.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1433", "https://doi.org/10.1089/cmb.2024.0710", "https://doi.org/10.1016/j.jcss.2004.12.009"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "warnow2025.3",
@@ -3713,6 +3758,18 @@
       }
      ],
      "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "Gusfield’s multiple-crossover rule allows a separate parent at each site. Theorem 4.1 minimizes recombination nodes over ancestral sequences and competing networks. Its running time and objective agree with Theorem 3.6 and the incompatibility-component lower bound. Minimizing crossover count would be a different objective.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1433", "https://doi.org/10.1089/cmb.2024.0710", "https://doi.org/10.1016/j.jcss.2004.12.009"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
       "fit": [
        {
         "outcome": "passed",
@@ -4131,7 +4188,99 @@
    "text": "Design efficient algorithms and heuristics for the network parsimony problems the paper formulates (FTMPPN and PSPN), which the experiments solved only by exhaustive search.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 5 (Conclusions), p. 6"
+   "state": "partial",
+   "at": "Section 5 (Conclusions), p. 6",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "Fischer et al.'s Theorem 5.7 gives an exact fixed-network algorithm parameterized by network level, using the same minimum score over displayed trees for a singleton block. Applying it independently to all columns solves the sum for singleton blocks. The algorithm does not enforce one common switching for a block of multiple columns and does not choose augmenting arcs.",
+     "publication": "published",
+     "check": "checked",
+     "works": [
+      {
+       "title": "On Computing the Maximum Parsimony Score of a Phylogenetic Network",
+       "url": "https://doi.org/10.1137/140959948",
+       "authors": "Fischer et al.",
+       "year": "2015",
+       "shows": "Exact softwired parsimony is NP-hard for binary tree-child networks and a binary character. It is fixed-parameter tractable in network level for general rooted networks and a single character."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "Theorem 5.7 combines local switching enumeration in each biconnected component with costs indexed by the state at its root. The level bounds the local reticulation choices. The hardness theorem allows the level to grow, so it is compatible with this parameterized algorithm.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1303", "https://doi.org/10.1109/csb.2005.47", "https://doi.org/10.1137/140959948"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "The per-character minimum sums exactly when each column can choose its own displayed tree. With a shared switching the minimum of the sum can exceed the sum of the minima. The method therefore covers singleton blocks on a fixed network and leaves transfer-arc selection outside its scope.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1303", "https://doi.org/10.1109/csb.2005.47", "https://doi.org/10.1137/140959948"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "The 2007 procedures choose transfer arcs given a species tree and supply the requested practical FTMPPN heuristics. Their pruning relies on an empirical observation, so global optimality has no guarantee there. The 2009 Linear-PSPN procedure addresses the fixed-network problem for one character, which is a singleton block in the 2005 objective. Efficient exact augmentation with unrestricted budget and fixed-network optimization over arbitrary common-tree blocks are outside these algorithms.",
+     "publication": "published",
+     "check": "checked",
+     "works": [
+      {
+       "title": "Efficient parsimony-based methods for phylogenetic network reconstruction",
+       "url": "https://doi.org/10.1093/bioinformatics/btl313",
+       "authors": "Jin et al.",
+       "year": "2007",
+       "shows": "The method called B&B searches augmentations by extending the currently best networks. B&B (Hamming) further uses Hamming distances within alignment blocks to screen candidate edges. Section 5 evaluates both on simulated and biological alignments."
+      },
+      {
+       "title": "Parsimony score of phylogenetic networks: hardness results and a linear-time heuristic",
+       "url": "https://doi.org/10.1109/tcbb.2008.119",
+       "authors": "Jin et al.",
+       "year": "2009",
+       "shows": "Linear-PSPN selects incoming arcs on a given network using Fitch state sets at lowest reticulation edges. Its linear running time is for a single character. Section 5 evaluates its departures from the optimum."
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "The B&B search extends retained augmentations, and its Hamming variant screens candidate transfers by within-block distances. These pruning rules do not certify a lower bound on all excluded completions. Linear-PSPN instead chooses incoming arcs using Fitch sets at lowest reticulations for a supplied network.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1303", "https://doi.org/10.1109/csb.2005.47", "https://doi.org/10.1093/bioinformatics/btl313", "https://doi.org/10.1109/tcbb.2008.119"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "The augmentation heuristics address FTMPPN and the single-character procedure addresses a restricted PSPN. The latter cannot be applied independently across a common-tree block while preserving the block objective.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1303", "https://doi.org/10.1109/csb.2005.47", "https://doi.org/10.1093/bioinformatics/btl313", "https://doi.org/10.1109/tcbb.2008.119"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "nakhleh2005-reconstructing.3",
@@ -15227,6 +15376,18 @@
       }
      ],
      "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-12",
+        "note": "Theorem 5.7 combines local switching enumeration in each biconnected component with costs indexed by the state at its root. The level bounds the local reticulation choices. The hardness theorem allows the level to grow, so it is compatible with this parameterized algorithm.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1303", "https://doi.org/10.1109/csb.2005.47", "https://doi.org/10.1137/140959948"],
+        "independent": true,
+        "earlier": false
+       }
+      ],
       "fit": [
        {
         "outcome": "passed",
