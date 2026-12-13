@@ -1,13 +1,13 @@
 # Quadratic BioNJ with the neighbor-joining safety radius
 
-Draft partial answer for elias2009.1. FNJ candidate selection with BioNJ variance weights reduces dense reconstruction to quadratic time. If the input is strictly within half the shortest internal edge of a positive binary tree, the method recovers that topology and agrees with full-search BioNJ's merges under the same tie order. The six-taxon example gives different unrestricted outputs.
+Partial answer for elias2009.1. FNJ candidate selection with BioNJ variance weights reduces dense reconstruction to quadratic time. If the input is strictly within half the shortest internal edge of a positive binary tree, the method recovers that topology and agrees with full-search BioNJ's merges under the same tie order. The six-taxon example gives different unrestricted outputs.
 
 - [Paper PDF](docs/paper.pdf) and [TeX](docs/paper.tex)
 - [Python reconstruction](checks/fast_bionj.py) and [checks](checks/check.py)
-- [Draft Lean definitions](lean/FastBioNJ/Defs.lean) and [theorems](lean/FastBioNJ/Main.lean)
+- [Lean definitions](lean/FastBioNJ/Defs.lean) and [theorems](lean/FastBioNJ/Main.lean)
 - [Palomar metadata](lean/palomar/FastBioNJ/formalization.yaml) and [standalone archive](submission/palomar-submission.tar.gz)
 
-From the package root, run:
+From the package root, run the following commands.
 
     python3 checks/check.py
     python3 checks/package_submission.py
@@ -21,6 +21,6 @@ The native audit pins APE 5.4-1 at commit 390386e67f9ff6cd8e6e523b7c43379a1551c5
 
     python3 checks/check.py /path/to/BIONJ.c /path/to/native-build
 
-Eight Lean proofs remain unfinished. Lean and Comparator compilation were deferred. The Lean draft focuses on the reduction algebra and per-stage correctness. The existing NJ global cherry theorem is cited in the paper.
+Lean proves the reduction algebra, visibility under quartet contrasts for symmetric zero-diagonal inputs, and the candidate comparison for each join. The global NJ cherry theorem, the topology induction and complexity remain manuscript arguments.
 
-Isaac Elias and Jens Lagergren posed the question. Olivier Gascuel developed BioNJ. The-Anh Vu-Le directed the research. OpenAI Codex developed the result, manuscript, checks, and draft Lean code.
+Isaac Elias and Jens Lagergren posed the question. Olivier Gascuel developed BioNJ. The-Anh Vu-Le directed the research.

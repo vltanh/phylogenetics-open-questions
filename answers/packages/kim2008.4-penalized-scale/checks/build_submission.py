@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a deterministic source/PDF submission bundle; does not run Lean."""
+"""Build a deterministic source and PDF bundle."""
 from pathlib import Path
 import hashlib
 import json
@@ -34,7 +34,7 @@ for module in ('Challenge', 'Solution'):
 assert interfaces[0] == interfaces[1], 'Challenge and Solution signatures differ'
 assert ['PenalizedScaleChallenge.' + name for name, _ in interfaces[0]] == config['theorem_names']
 
-manifest = {'format':1, 'verification':'Lean uncompiled draft with nine unfinished proofs',
+manifest = {'format':1, 'verification':'Lean statements with unfinished proofs',
             'files':[{'path':p.relative_to(ROOT).as_posix(), 'bytes':p.stat().st_size,
                       'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
                      for p in files]}

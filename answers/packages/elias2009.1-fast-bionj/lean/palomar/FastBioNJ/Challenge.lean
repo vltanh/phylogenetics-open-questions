@@ -12,9 +12,9 @@ theorem terminal_shift {α : Type} [DecidableEq α] (A : Finset α)
   sorry
 
 /-- Lemma 1, a convex distance reduction preserves the pointwise bound. -/
-theorem convex_error {ei ej «λ» ε : ℝ}
-    (hi : |ei| ≤ ε) (hj : |ej| ≤ ε) (hl : 0 ≤ «λ») (hu : «λ» ≤ 1) :
-    |convexError ei ej «λ»| ≤ ε := by
+theorem convex_error {ei ej w ε : ℝ}
+    (hi : |ei| ≤ ε) (hj : |ej| ≤ ε) (hl : 0 ≤ w) (hu : w ≤ 1) :
+    |convexError ei ej w| ≤ ε := by
   sorry
 
 /-- Lemma 2, the visibility comparison from additive quartet contrasts. -/
@@ -23,6 +23,7 @@ theorem cherry_visible {α : Type} [DecidableEq α] (A : Finset α)
     (hi : i ∈ A) (hj : j ∈ A) (hk : k ∈ A)
     (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) (hcard : 4 ≤ A.card)
     (hD : ∀ a b, D a b = D b a) (he : ∀ a b, e a b = e b a)
+    (hdiag : ∀ a ∈ A, D a a + e a a = 0)
     (herr : ∀ a ∈ A, ∀ b ∈ A, |e a b| ≤ ε)
     (hclose : 2 * ε < μ)
     (hcontrast : ∀ l ∈ (((A.erase i).erase j).erase k),
@@ -58,17 +59,32 @@ theorem row_update {α : Type} [DecidableEq α] (A : Finset α)
   sorry
 
 /-- End of Section 2, effective variance limb after removal of a true cherry. -/
-theorem variance_shift (common wi wj eij ei ej «λ» : ℝ) :
-    reducedVariance (common + wi + ei) (common + wj + ej) (wi + wj + eij) «λ» =
-      common + («λ» ^ 2 * wi + (1 - «λ») ^ 2 * wj - «λ» * (1 - «λ») * eij) +
-      convexError ei ej «λ» := by
+theorem variance_shift (common wi wj eij ei ej w : ℝ) :
+    reducedVariance (common + wi + ei) (common + wj + ej) (wi + wj + eij) w =
+      common + (w ^ 2 * wi + (1 - w) ^ 2 * wj - w * (1 - w) * eij) +
+      convexError ei ej w := by
   sorry
 
 /-- Proposition 1, a column-dependent convex weight pays an extra error term. -/
-theorem varying_weight_error {ei ej left right «λ» mean Δ ε : ℝ}
-    (hl : 0 ≤ «λ») (hu : «λ» ≤ 1) (hi : |ei| ≤ ε) (hj : |ej| ≤ ε)
-    (hdifference : |left - right| ≤ 2 * ε) (hspread : |«λ» - mean| ≤ Δ / 2) :
-    |convexError ei ej «λ» + («λ» - mean) * (left - right)| ≤ (1 + Δ) * ε := by
+theorem varying_weight_error {ei ej left right w mean Δ ε : ℝ}
+    (hl : 0 ≤ w) (hu : w ≤ 1) (hi : |ei| ≤ ε) (hj : |ej| ≤ ε)
+    (hdifference : |left - right| ≤ 2 * ε) (hspread : |w - mean| ≤ Δ / 2) :
+    |convexError ei ej w + (w - mean) * (left - right)| ≤ (1 + Δ) * ε := by
+  sorry
+
+/-- Lemma 1, a true cherry induces a common shift at the contracted leaf. -/
+theorem distance_contraction {common wi wj ai aj ei ej w ε : ℝ}
+    (hi : |ei| ≤ ε) (hj : |ej| ≤ ε) (hl : 0 ≤ w) (hu : w ≤ 1) :
+    |reducedEntry (common + wi + ei) (common + wj + ej) ai aj w -
+      (common + w * (wi - ai) + (1 - w) * (wj - aj))| ≤ ε := by
+  sorry
+
+/-- A variance entry involving a new leaf is positive inside the radius. -/
+theorem variance_positive {common wi wj eij ei ej w μ ε : ℝ}
+    (hc : μ ≤ common) (hli : 0 ≤ wi) (hlj : 0 ≤ wj)
+    (hij : |eij| ≤ ε) (hi : |ei| ≤ ε) (hj : |ej| ≤ ε)
+    (hl : 0 ≤ w) (hu : w ≤ 1) (hclose : 2 * ε < μ) :
+    0 < reducedVariance (common + wi + ei) (common + wj + ej) (wi + wj + eij) w := by
   sorry
 
 end FastBioNJ

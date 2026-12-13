@@ -14,14 +14,14 @@ def shifted {α : Type} [DecidableEq α] (d : α → α → ℝ) (s : α → ℝ
     (i j : α) : ℝ :=
   if i = j then d i j else d i j + s i + s j
 
-def reducedEntry (di dj ai aj «λ» : ℝ) : ℝ :=
-  «λ» * (di - ai) + (1 - «λ») * (dj - aj)
+def reducedEntry (di dj ai aj w : ℝ) : ℝ :=
+  w * (di - ai) + (1 - w) * (dj - aj)
 
-def reducedVariance (vi vj vij «λ» : ℝ) : ℝ :=
-  «λ» * vi + (1 - «λ») * vj - «λ» * (1 - «λ») * vij
+def reducedVariance (vi vj vij w : ℝ) : ℝ :=
+  w * vi + (1 - w) * vj - w * (1 - w) * vij
 
-def convexError (ei ej «λ» : ℝ) : ℝ :=
-  «λ» * ei + (1 - «λ») * ej
+def convexError (ei ej w : ℝ) : ℝ :=
+  w * ei + (1 - w) * ej
 
 def pairKeyLE {α : Type} [LinearOrder α] (p q : α × α) : Prop :=
   p.1 < q.1 ∨ (p.1 = q.1 ∧ p.2 ≤ q.2)

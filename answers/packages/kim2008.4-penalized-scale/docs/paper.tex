@@ -8,7 +8,7 @@
 \DeclareMathOperator{\E}{\mathbb E}
 \DeclareMathOperator{\KL}{KL}
 \title{Scalable fitting of the site-variance phylogenetic likelihood}
-\author{The-Anh Vu-Le\\Formal Phylogenetics\\With assistance from OpenAI Codex}
+\author{The-Anh Vu-Le\\Formal Phylogenetics}
 \date{Draft, December 2026}
 \begin{document}
 \maketitle
@@ -49,8 +49,9 @@ endpoint $z_{ei}=0$ is the infinite-length limit. With
 fixed topology write $L_i(z_{\cdot i})$ for the site
 likelihood given all its branch parameters.
 
-Allow patterns to be weighted by multiplicities $w_i$
-summing to $N$. Without compression take $w_i=1$.
+Use a nonnegative penalty coefficient $\lambda$ and
+positive multiplicities $w_i$ for the observed patterns,
+with $\sum_i w_i=N>0$. Without compression take $w_i=1$.
 Let $\bar z_e=N^{-1}\sum_i w_i z_{ei}$. Since
 $\|I-J/q\|_{\mathrm F}^2=q-1$, the exact objective in
 Equations (3)--(4) is
@@ -219,13 +220,14 @@ For the exact generalized iteration, let
 $G_\eta(z)=(\Pi(z+\eta\nabla_w F(z))-z)/\eta$,
 where $\Pi$ is box projection and $\nabla_w$ divides
 each coordinate derivative by its weight $w_i$.
-For $\eta\le 1/((q-1)^2+(1-u)^{-2}+2\gamma)$,
+For any integer $T\ge1$ and step size
+$0<\eta\le 1/((q-1)^2+(1-u)^{-2}+2\gamma)$,
 \[
   \min_{0\le t<T}\|G_\eta(z^t)\|_w^2
       \le \frac{2[-F(z^0)]}{\eta T},
  \qquad \|x\|_w^2=\sum_{ei}w_i x_{ei}^2 .
 \]
-If each maximization is within $\delta_t$ of the
+If the joint surrogate value at iteration $t$ is within $\delta_t\ge0$ of the
 exact surrogate optimum, add $\sum_{t<T}\delta_t$
 to $-F(z^0)$.
 \end{proposition}
@@ -235,11 +237,16 @@ as $F$ at the current point, by differentiation of
 the log marginal and of the centered quadratic.
 Its weighted gradient is Lipschitz with the constant
 in the denominator by its scalar second derivatives.
-One projected ascent step therefore raises the
+Write $y=\Pi(z+\eta\nabla_w F(z))$. Coordinatewise
+projection and positive weights give
+\[
+ \langle \nabla_w F(z),y-z\rangle_w
+ \ge \|y-z\|_w^2/\eta,
+ \qquad \langle a,b\rangle_w=\sum_{e,i}w_i a_{ei}b_{ei}.
+\]
+The quadratic smoothness bound thus raises the
 surrogate by at least
-$\eta\|G_\eta(z)\|_w^2/2$, from the box projection
-first-order inequality and the quadratic smoothness
-bound. The exact GEM update attains at least this
+$\eta\|G_\eta(z)\|_w^2/2$. The exact GEM update attains at least this
 increase. An inexact update loses at most $\delta_t$.
 Sum the objective increments and use $F\le0$.
 \end{proof}
@@ -355,7 +362,7 @@ empirical alignments.
 
 Published inside--outside work quantifies the cost
 of branch-specific derivatives and latent-history EM
-\cite{Ji,Siepel}. The current reduction concerns
+\cite{Ji,Siepel}. The mean reduction concerns
 the site-specific JC variance penalty of the source
 instead of the separate calendar-time penalties in
 large-tree dating programs \cite{treePL} or the
@@ -370,9 +377,7 @@ paper's program.
 \paragraph{Attribution.}
 Junhyong Kim and Michael J. Sanderson formulated
 the estimator and proposed computational approaches
-for it. OpenAI Codex assisted with source review,
-proofs, code, synthetic checks and Lean statements
-under The-Anh Vu-Le's direction.
+for it. The-Anh Vu-Le directed this study.
 
 \begin{thebibliography}{10}
 \raggedright

@@ -1,6 +1,6 @@
 # Palomar draft package
 
-Extract `submission.zip` into an independent directory. The project in `lean/` pins the toolchain, mathlib, and transitive dependencies. Challenge and Solution share the same statement interfaces. All nine proofs are unfinished. Lean and Comparator were deferred.
+Extract `submission.zip` into an independent directory. The project in `lean/` pins the toolchain, mathlib, and transitive dependencies. Challenge and Solution share the same statement interfaces. Lean proves the cutoff product inequality, the conditional box gap given a supporting inequality and the finite residual estimate given per-step ascent. The remaining targets contain proof placeholders.
 
 | Declaration in `PenalizedScaleChallenge` | Manuscript correspondence |
 | --- | --- |

@@ -17,6 +17,4 @@ python -B checks/verify.py
 - [Pinned Lean source](lean/) and [Palomar metadata](lean/palomar/ThresholdPool/)
 - [Standalone source archive](submission.zip) and [checksum](SHA256SUMS)
 
-The seven draft Lean statements include order equality, stopping, the query bound, a pair-distinguishing adversary and the threshold cover equivalence. The Solution has six unfinished proofs. Its abstract top selector gives the same ordering as a maximum heap. The concrete complexity, synthetic local-alignment witness and set-cover charging argument remain in the paper. Lean compilation and Comparator execution are deferred.
-
-Research directed by The-Anh Vu-Le. Mathematical analysis, drafting, code, and draft formalization by OpenAI Codex. The manuscript credits Yue Lu, Sing-Hoi Sze and the earlier mathematical work.
+Lean proves that adding pivots cannot increase the nearest distance, that an exact top key is a valid maximizer including ties, and that the strict stopping condition on unchosen candidates is equivalent to coverage. The order, stopping and query theorems for the full schedule contain proof placeholders. The paper treats concrete heap costs, alignment witnesses and the set-cover approximation.

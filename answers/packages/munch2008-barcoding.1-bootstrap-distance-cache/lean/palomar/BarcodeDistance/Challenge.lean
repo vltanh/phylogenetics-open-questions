@@ -40,4 +40,12 @@ theorem independent_bits (hB : 0 < B) :
     Function.Injective (block (B := B) (n := n)) := by
   sorry
 
+
+theorem fixed_width_lower_bound (hB : 0 < B) (width : ℕ)
+    (encode : (Fin B → Edge n → Bool) → Fin width → Bool)
+    (decode : (Fin width → Bool) → Fin B → Edge n → ℕ)
+    (correct : ∀ bits, decode (encode bits) = block bits) :
+    B * n.choose 2 ≤ width := by
+  sorry
+
 end BarcodeDistanceChallenge

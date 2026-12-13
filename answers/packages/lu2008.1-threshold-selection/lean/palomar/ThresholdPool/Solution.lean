@@ -5,10 +5,16 @@ namespace ThresholdPoolChallenge
 open ThresholdPool
 
 theorem stale_upper {m : ℕ} (initial : Candidate m → ℝ)
-    (d : Candidate m → Candidate m → ℝ) (prefix suff : List (Candidate m))
+    (d : Candidate m → Candidate m → ℝ) (pivots suff : List (Candidate m))
     (u : Candidate m) :
-    score initial d (prefix ++ suff) u ≤ score initial d prefix u := by
-  sorry
+    score initial d (pivots ++ suff) u ≤ score initial d pivots u := by
+  unfold score
+  rw [List.foldl_append]
+  generalize List.foldl _ _ pivots = b
+  induction suff generalizing b with
+  | nil => exact le_rfl
+  | cons v vs ih =>
+    exact (ih (min b (d u v))).trans (min_le_left _ _)
 
 theorem top_at_exact_bound {m : ℕ} (b actual : Candidate m → ℝ)
     (pool : Finset (Candidate m)) (u : Candidate m) (hu : u ∈ pool)
@@ -26,20 +32,20 @@ theorem top_at_exact_bound {m : ℕ} (b actual : Candidate m → ℝ)
 
 theorem exact_order {m : ℕ} (initial : Candidate m → ℝ)
     (d : Candidate m → Candidate m → ℝ) (tau : ℝ) :
-    (run d tau (m*m + m + 1) (init initial tau)).prefix =
+    (run d tau (m*m + m + 1) (init initial tau)).pivots =
       eager initial d tau m [] := by
   sorry
 
 theorem strict_stop {m : ℕ} (initial : Candidate m → ℝ)
     (d : Candidate m → Candidate m → ℝ) (tau : ℝ) :
     let result := run d tau (m*m + m + 1) (init initial tau)
-    ∀ u ∉ result.prefix, score initial d result.prefix u < tau := by
+    ∀ u ∉ result.pivots, score initial d result.pivots u < tau := by
   sorry
 
 theorem upper_queries {m : ℕ} (initial : Candidate m → ℝ)
     (d : Candidate m → Candidate m → ℝ) (tau : ℝ) :
     let result := run d tau (m*m + m + 1) (init initial tau)
-    result.queries ≤ pairBound m result.prefix.length := by
+    result.queries ≤ pairBound m result.pivots.length := by
   sorry
 
 theorem all_distinguished_pairs (m k : ℕ) (hk : 0 < k) (hkm : k ≤ m)
@@ -58,6 +64,27 @@ theorem covering_equivalence {m : ℕ} (initial : Candidate m → ℝ)
     (d : Candidate m → Candidate m → ℝ) (tau : ℝ) (chosen : Finset (Candidate m)) :
     covers initial d tau chosen ↔
       ∀ u ∉ chosen, score initial d chosen.toList u < tau := by
-  sorry
+  have lt_score (u : Candidate m) (xs : List (Candidate m)) (b : ℝ) :
+      xs.foldl (fun r v => min r (d u v)) b < tau ↔
+        b < tau ∨ ∃ v ∈ xs, d u v < tau := by
+    induction xs generalizing b with
+    | nil => simp
+    | cons v vs ih =>
+      rw [List.foldl_cons, ih, min_lt_iff]
+      simp [or_and_right, exists_or, or_assoc]
+  unfold covers score
+  constructor
+  · intro h u hu
+    rw [lt_score]
+    by_cases low : initial u < tau
+    · exact Or.inl low
+    obtain ⟨v, hv, rfl | near⟩ := h u (le_of_not_gt low)
+    · exact (hu hv).elim
+    · exact Or.inr ⟨v, Finset.mem_toList.mpr hv, near⟩
+  · intro h u hu
+    by_cases taken : u ∈ chosen
+    · exact ⟨u, taken, Or.inl rfl⟩
+    obtain ⟨v, hv, near⟩ := ((lt_score u _ _).mp (h u taken)).resolve_left (not_lt.mpr hu)
+    exact ⟨v, Finset.mem_toList.mp hv, Or.inr near⟩
 
 end ThresholdPoolChallenge

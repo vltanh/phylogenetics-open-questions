@@ -19,7 +19,9 @@ theorem cutoff_joint_product {E : Type} [Fintype E]
     (p q : E → ℝ) (t : ℝ) (ht : 0 ≤ t)
     (hp : ∀ e, 0 ≤ p e) (hq : ∀ e, t*p e ≤ q e) :
     t^(Fintype.card E) * ∏ e, p e ≤ ∏ e, q e := by
-  sorry
+  have h := Finset.prod_le_prod₀ (s := Finset.univ)
+    (fun e _ => mul_nonneg ht (hp e)) (fun e _ => hq e)
+  simpa [Finset.prod_mul_distrib] using h
 
 theorem equal_patterns_tied {S E : Type} [Fintype S] [Fintype E] [DecidableEq S]
     (w : S → ℝ) (hw : ∀ i, 0 < w i) (ell : S → (E → ℝ) → ℝ)
@@ -65,12 +67,36 @@ theorem box_support_gap {S : Type} [Fintype S] (w x d : S → ℝ)
     (hw : ∀ i, 0 ≤ w i) (F : (S → ℝ) → ℝ) (u : ℝ)
     (support : ∀ y, box u y → F y-F x ≤ ∑ i, w i*d i*(y i-x i)) :
     ∀ y, box u y → F y ≤ F x+weightedBoxGap w x d u := by
-  sorry
+  intro y hy
+  rw [add_comm, ← sub_le_iff_le_add]
+  refine (support y hy).trans ?_
+  unfold weightedBoxGap
+  apply Finset.sum_le_sum
+  intro i _
+  rw [mul_assoc]
+  apply mul_le_mul_of_nonneg_left _ (hw i)
+  rcases le_total 0 (d i) with hd | hd
+  · exact le_max_of_le_left (mul_le_mul_of_nonneg_left (by linarith [(hy i).2]) hd)
+  · apply le_max_of_le_right
+    nlinarith [(hy i).1]
 
 theorem gem_residual_bound (T : ℕ) (hT : 0 < T) (η : ℝ) (hη : 0 < η)
     (F : ℕ → ℝ) (r δ : Fin T → ℝ) (hF : F T ≤ 0)
     (step : ∀ i : Fin T, η*r i/2 ≤ F (i.val+1)-F i.val+δ i) :
     ∃ i : Fin T, r i ≤ 2*(-F 0+∑ j, δ j)/(η*(T : ℝ)) := by
-  sorry
+  have ht : 0 < (T : ℝ) := by exact_mod_cast hT
+  have nonempty : (Finset.univ : Finset (Fin T)).Nonempty :=
+    ⟨⟨0, hT⟩, Finset.mem_univ _⟩
+  obtain ⟨i, _, best⟩ := Finset.exists_min_image Finset.univ r nonempty
+  refine ⟨i, (le_div_iff₀ (mul_pos hη ht)).mpr ?_⟩
+  have summed := Finset.sum_le_sum (s := Finset.univ) (fun j hj =>
+    (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (best j hj) hη.le)
+      (by norm_num : (0 : ℝ) ≤ 2)).trans (step j))
+  have telescope : (∑ j : Fin T, (F (j.val+1) - F j.val)) = F T - F 0 := by
+    rw [Fin.sum_univ_eq_sum_range (fun j => F (j+1) - F j), Finset.sum_range_sub]
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+    Finset.sum_add_distrib, telescope] at summed
+  linarith
+
 
 end PenalizedScaleChallenge

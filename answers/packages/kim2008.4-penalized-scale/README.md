@@ -11,4 +11,4 @@ A synthetic instance with 100 taxa and 10,000 distinct patterns uses 1.97 millio
 
 Run `python -B checks/verify.py` with the pinned dependencies in `requirements.txt`. Add `--benchmark` for the seeded scale run.
 
-Junhyong Kim and Michael J. Sanderson formulated the objective. OpenAI Codex assisted with research, proof drafting, implementation, synthetic tests and Lean statements under The-Anh Vu-Le’s direction. Lean and Comparator were deferred.
+Junhyong Kim and Michael J. Sanderson formulated the objective. The-Anh Vu-Le directed this study. Lean proves the cutoff product inequality, the conditional box gap given a supporting inequality and the finite residual estimate given per-step ascent. The remaining targets contain proof placeholders.

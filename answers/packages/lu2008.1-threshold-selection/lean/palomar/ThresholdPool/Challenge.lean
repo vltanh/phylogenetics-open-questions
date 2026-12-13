@@ -5,9 +5,9 @@ namespace ThresholdPoolChallenge
 open ThresholdPool
 
 theorem stale_upper {m : ℕ} (initial : Candidate m → ℝ)
-    (d : Candidate m → Candidate m → ℝ) (prefix suff : List (Candidate m))
+    (d : Candidate m → Candidate m → ℝ) (pivots suff : List (Candidate m))
     (u : Candidate m) :
-    score initial d (prefix ++ suff) u ≤ score initial d prefix u := by
+    score initial d (pivots ++ suff) u ≤ score initial d pivots u := by
   sorry
 
 theorem top_at_exact_bound {m : ℕ} (b actual : Candidate m → ℝ)
@@ -19,20 +19,20 @@ theorem top_at_exact_bound {m : ℕ} (b actual : Candidate m → ℝ)
 
 theorem exact_order {m : ℕ} (initial : Candidate m → ℝ)
     (d : Candidate m → Candidate m → ℝ) (tau : ℝ) :
-    (run d tau (m*m + m + 1) (init initial tau)).prefix =
+    (run d tau (m*m + m + 1) (init initial tau)).pivots =
       eager initial d tau m [] := by
   sorry
 
 theorem strict_stop {m : ℕ} (initial : Candidate m → ℝ)
     (d : Candidate m → Candidate m → ℝ) (tau : ℝ) :
     let result := run d tau (m*m + m + 1) (init initial tau)
-    ∀ u ∉ result.prefix, score initial d result.prefix u < tau := by
+    ∀ u ∉ result.pivots, score initial d result.pivots u < tau := by
   sorry
 
 theorem upper_queries {m : ℕ} (initial : Candidate m → ℝ)
     (d : Candidate m → Candidate m → ℝ) (tau : ℝ) :
     let result := run d tau (m*m + m + 1) (init initial tau)
-    result.queries ≤ pairBound m result.prefix.length := by
+    result.queries ≤ pairBound m result.pivots.length := by
   sorry
 
 theorem all_distinguished_pairs (m k : ℕ) (hk : 0 < k) (hkm : k ≤ m)
