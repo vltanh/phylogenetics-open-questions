@@ -7,6 +7,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 TARGETS = [
+    ("Relations", "Field", ["global_coordinates", "global_spectrum", "global_quadratics", "source_pivot_nonzero", "rational_relation_iff"]),
     ("Algebra", "Ring", ["source_quadratics_eq", "row_syzygy", "col_syzygy",
         "crossing_syzygy", "tensor_cherry_invariants", "source_model_cherry_invariants"]),
     ("Algebra", "Domain", ["five_equations_iff"]),
@@ -70,7 +71,7 @@ def outputs():
     challenge = ["import Mathlib\n\n/-! Independent challenge: only the listed theorem proofs are holes.\n"
         "The shared definitions are copied byte-for-byte from Defs.lean.\n-/\n\n",
         "-- BEGIN SHARED DEFINITIONS\n", shared, "\n-- END SHARED DEFINITIONS\n\n"]
-    solution = ["import CherryCorrection.Main\n\n/-! Solution proofs for the 28 targets. -/\n\n"]
+    solution = ["import CherryCorrection.Main\n\n/-! Solution proofs for the registered statements. -/\n\n"]
     for dst in (challenge, solution):
         dst.append("namespace CherryCorrectionChallenge\n\nopen CherryCorrection\n\n")
     names = []
@@ -114,7 +115,7 @@ def main():
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(body)
-    print("Palomar definitions and all 28 theorem statements are synchronized.")
+    print("Palomar definitions and theorem statements are synchronized.")
 
 
 if __name__ == "__main__":

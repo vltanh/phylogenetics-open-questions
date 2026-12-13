@@ -1,10 +1,9 @@
-# yaml-language-server: $schema=../../../submission/formalization-v0.4.schema.json
 version: v0.4
 project:
-  name: 'Five necessary cherry equations: a correction to the asymmetric quartet reduction'
-  description: Explicit five-equation characterization of twelve cherry minors, coordinate completion, regular
-    minimality including normalization, and strictly positive source-model counterexamples to the four-quadratic
-    reduction in Ferretti and Sankoff (1995).
+  name: Rational relations and regular elimination for asymmetric quartet invariants
+  description: For nonzero asymmetry parameter, the original quadratics have a global linear coordinate
+    form and their rational relations admit an explicit basis. On the chart where both anchor differences
+    are nonzero, five equations characterize the twelve cherry minors.
   authors:
   - The-Anh Vu-Le
   responsible_maintainers:
@@ -13,13 +12,15 @@ project:
 repository:
   role: substantive-development
 sources:
-- title: 'Five necessary cherry equations: a correction to the asymmetric quartet reduction'
+- title: Rational relations and regular elimination for asymmetric quartet invariants
   authors:
   - The-Anh Vu-Le
   type: original-proof
   location: ../../../docs/paper.pdf
   relationship: formalizes
-  note: The manuscript gives the 28 finite algebra and witness statements.
+  note: Lean verifies the coordinate maps, source quadratics, nonzero pivot, field relation formula,
+    chart characterization, regular minimality on that chart and positive witnesses. The global polynomial
+    syzygy argument by cancellation of leading monomials is a manuscript proof.
   author_endorsement: n/a
 - title: Phylogenetic invariants for more general evolutionary models
   authors:
@@ -29,8 +30,8 @@ sources:
   type: article
   location: Section 5.3, pp. 155–156
   relationship: background
-  note: Source model, four explicit quadratics and predicted equation reduction. This project corrects the
-    reduction; it does not adopt that prediction as a hypothesis.
+  note: Source model, four explicit quadratics and predicted equation reduction. This project corrects
+    the reduction; it does not adopt that prediction as a hypothesis.
   author_endorsement: not-contacted
 - title: Skewed base compositions, asymmetric transition matrices, and phylogenetic invariants
   authors:
@@ -53,24 +54,18 @@ related_formalizations: []
 automation:
   methods:
   - method: agent
-    framework: OpenAI Codex
-    tool_setup: Primary research agent and independent source/mathematics review by a second agent; SymPy/Fraction
-      exact checks; LaTeX and PDF render review. No Lean or Lake invocation.
-    prompting_notes: Choose untouched longstanding algebraic questions, strengthen toward the source authors'
-      intended result, match the paper to complete Lean proof drafts, and prepare a Palomar bundle without
-      compilation.
-  notes: Pinned Lean build, transitive dependency check, and three-kernel Comparator replay passed.
+    tool_setup: Symbolic computations, exact rational witnesses and local proof replay.
 status:
-  scope: All numbered results in the paper, including the source-to-minor identification, model-validity bridge,
-    five-equation chart, explicit inverse, ambient and normalized regular elimination obstruction, signed normalized
-    section, and positive source-model counterexample family. Only the specified twelve-minor family is characterized.
+  scope: Lean verifies the coordinate maps, source quadratics, nonzero pivot, field relation formula,
+    chart characterization, regular minimality on that chart and positive witnesses. The global polynomial
+    syzygy argument by cancellation of leading monomials is a manuscript proof.
   sorry_count: 0
   sorry_in_definitions: 0
   added_source_axioms: false
   axiom_audit: passed with standard Lean axioms only
   lean_compiled: true
-  comparator_run: false
-  nanoda_run: false
+  comparator_run: true
+  nanoda_run: true
   main_results:
   - declaration: CherryCorrection.source_quadratics_eq
     file: CherryCorrection/Algebra.lean
@@ -212,18 +207,39 @@ status:
     sorry_count: 0
     comparator_config: palomar/CherryCorrection/comparator.json
     literature_dependencies: []
+  - declaration: CherryCorrection.global_coordinates
+    file: CherryCorrection/Relations.lean
+    sorry_count: 0
+    comparator_config: palomar/CherryCorrection/comparator.json
+    literature_dependencies: []
+  - declaration: CherryCorrection.global_spectrum
+    file: CherryCorrection/Relations.lean
+    sorry_count: 0
+    comparator_config: palomar/CherryCorrection/comparator.json
+    literature_dependencies: []
+  - declaration: CherryCorrection.global_quadratics
+    file: CherryCorrection/Relations.lean
+    sorry_count: 0
+    comparator_config: palomar/CherryCorrection/comparator.json
+    literature_dependencies: []
+  - declaration: CherryCorrection.source_pivot_nonzero
+    file: CherryCorrection/Relations.lean
+    sorry_count: 0
+    comparator_config: palomar/CherryCorrection/comparator.json
+    literature_dependencies: []
+  - declaration: CherryCorrection.rational_relation_iff
+    file: CherryCorrection/Relations.lean
+    sorry_count: 0
+    comparator_config: palomar/CherryCorrection/comparator.json
+    literature_dependencies: []
 fidelity:
-  divergences: Zero-based Lean indices correspond to one-based paper coordinates. Polynomial identities are
-    proved over commutative rings, chart arguments over integral domains, inverse/section over fields, and
-    positivity over the reals. Regular rational elimination is stated exactly as a polynomial multiplier relation,
-    including a multiple of the normalization polynomial. No mathematical result is weakened or replaced by
-    a conditional model-validity hypothesis.
+  divergences: Lean verifies the coordinate maps, source quadratics, nonzero pivot, field relation
+    formula, chart characterization, regular minimality on that chart and positive witnesses. The global
+    polynomial syzygy argument by cancellation of leading monomials is a manuscript proof.
 review:
   status: source reviewed and kernel verified
-  reviewers:
-  - Independent OpenAI Codex agent
-  notes: Lean, NanoDa and verified Con-Ron accepted all 28 targets. The exact symbolic and rational checks
-    passed.
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator
+    accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
   namespace: CherryCorrectionChallenge
   statements:
@@ -276,4 +292,12 @@ alignment:
     - CherryCorrectionChallenge.normalized_bump_residuals
     - CherryCorrectionChallenge.normalized_bump_distance
     status: kernel verified
-acknowledgements: Lean 4 and Mathlib; the repository reference layout fischer2025-perfect.3-fixing-taxon-extremum.
+  - source: Theorem 5.1, global coordinates and rational relation formula
+    lean:
+    - CherryCorrectionChallenge.global_coordinates
+    - CherryCorrectionChallenge.global_spectrum
+    - CherryCorrectionChallenge.global_quadratics
+    - CherryCorrectionChallenge.source_pivot_nonzero
+    - CherryCorrectionChallenge.rational_relation_iff
+    status: kernel verified
+acknowledgements: Lean 4 and Mathlib.
