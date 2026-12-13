@@ -2,18 +2,6 @@ import NNINeighborhoods.Defs
 namespace NNINeighborhoods
 open Polynomial
 
-/-- A list retains multiplicity: equal distances of different targets count
-separately, while no target is counted twice in a component's input list. -/
-def costPolynomial (costs : List ℕ) : Polynomial ℕ :=
-  (costs.map (fun c => X ^ c)).sum
-
-def pairCosts (xs ys : List ℕ) : List ℕ :=
-  xs.flatMap (fun x => ys.map (fun y => x + y))
-
-def componentCosts : List (List ℕ) → List ℕ
-  | [] => [0]
-  | costs :: rest => pairCosts costs (componentCosts rest)
-
 theorem cost_polynomial_append (xs ys : List ℕ) :
     costPolynomial (xs ++ ys) = costPolynomial xs + costPolynomial ys := by
   simp [costPolynomial, List.map_append, List.sum_append]
@@ -100,7 +88,7 @@ theorem profiles_five_complete (p : DegreeProfile) :
     intro i
     apply Finset.mem_range.mpr
     have hterm : (i.val + 1) * p i ≤ excess p := by
-      exact Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
+      exact Finset.single_le_sum (f := fun j => (j.val + 1) * p j) (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
     have hleft : p i ≤ (i.val + 1) * p i := by nlinarith
     omega
 
