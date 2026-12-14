@@ -44,9 +44,9 @@ def RankedBefore (s : ℕ → ℝ) (i j : ℕ) : Prop :=
 def BeforeBound (score upper : ℝ) (candidate least : ℕ) : Prop :=
   upper < score ∨ (upper = score ∧ candidate ≤ least)
 
-def TopK (universe selected : Finset ℕ) (s : ℕ → ℝ) (k : ℕ) : Prop :=
-  selected ⊆ universe ∧ selected.card = k ∧
-    ∀ i ∈ selected, ∀ j ∈ universe, j ∉ selected → RankedBefore s i j
+def TopK (candidates selected : Finset ℕ) (s : ℕ → ℝ) (k : ℕ) : Prop :=
+  selected ⊆ candidates ∧ selected.card = k ∧
+    ∀ i ∈ selected, ∀ j ∈ candidates, j ∉ selected → RankedBefore s i j
 
 /-- Exact WITCH support algebra after fixing the selected HMMs.
 The count is zero for unsupported pairs and is the nongap count otherwise. -/
@@ -187,6 +187,25 @@ def earlyVisited (t : ℕ) (incumbent : ℝ) : TrainingTree → List Counts
       [aggregate (.fork a b), aggregate a, aggregate b] ++
         (if max left right < best then []
           else if left < right then earlyVisited t best b else earlyVisited t best a)
+
+def Covered (j : ℕ) (queue : List IndexTree) : Prop :=
+  ∃ a ∈ queue, j ∈ members a
+
+def remainingForks (queue : List IndexTree) : ℕ :=
+  (queue.map fun a => (members a).length - 1).sum
+
+/-- A frontier can be reordered freely. Internal nodes can be refined in any order.
+An exact model may leave the queue only ahead of all remaining optimistic keys. -/
+inductive Search {E : Type*} (paths : Finset (List E)) (f : ℕ → E → ℝ) (root : IndexTree) :
+    List IndexTree → Finset ℕ → ℕ → ℕ → Prop where
+  | start : Search paths f root [root] ∅ 0 0
+  | permute {q r S n b} : Search paths f root q S n b → q.Perm r → Search paths f root r S n b
+  | expand {a c q S n b} : Search paths f root (.fork a c :: q) S n b →
+      Search paths f root (a :: c :: q) S n (b + 1)
+  | emit {i q S n b} : Search paths f root (.leaf i :: q) S n b → i ∉ S →
+      (∀ a ∈ q, BeforeBound (pathMass paths (f i))
+        (pathMass paths (coefficientEnvelope f a)) i (minimumId a)) →
+      Search paths f root q (insert i S) (n + 1) b
 
 end CertifiedSelection
 end

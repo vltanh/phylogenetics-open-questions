@@ -1,6 +1,6 @@
 import CertifiedSelection.Main
 
-/-! Source-reviewed proof draft; no compilation or kernel acceptance claimed. -/
+/-! Proofs of the Challenge statements. -/
 
 namespace CertifiedSelectionChallenge
 
@@ -29,12 +29,12 @@ theorem minimum_id_lower :
   exact CertifiedSelection.minimum_id_lower
 
 theorem top_k_certificate :
-    ∀ (universe selected : Finset ℕ) (s : ℕ → ℝ) (k : ℕ)
+    ∀ (candidates selected : Finset ℕ) (s : ℕ → ℝ) (k : ℕ)
       (upper : ℕ → ℝ) (least : ℕ → ℕ),
-      selected ⊆ universe → selected.card = k →
-      (∀ j ∈ universe, j ∉ selected → s j ≤ upper j ∧ least j ≤ j) →
-      (∀ i ∈ selected, ∀ j ∈ universe, j ∉ selected →
-        BeforeBound (s i) (upper j) i (least j)) → TopK universe selected s k := by
+      selected ⊆ candidates → selected.card = k →
+      (∀ j ∈ candidates, j ∉ selected → s j ≤ upper j ∧ least j ≤ j) →
+      (∀ i ∈ selected, ∀ j ∈ candidates, j ∉ selected →
+        BeforeBound (s i) (upper j) i (least j)) → TopK candidates selected s k := by
   exact CertifiedSelection.top_k_certificate
 
 theorem normalization_cancels :
@@ -104,7 +104,7 @@ theorem visible_score_bound :
   exact CertifiedSelection.visible_score_bound
 
 theorem fixed_k_loss_bound :
-    ∀ (k R t : ℕ) (visible : ℝ), 0 < k → 0 < R → 6 * k * R ≤ t →
+    ∀ (k R t : ℕ) (visible : ℝ), 0 < R → 4 * (k : ℝ) * R < (16 / 9 : ℝ) ^ t →
       visible ≤ 80 * (k : ℝ) * (1 / 4 : ℝ) ^ t →
       (R : ℝ) * visible < hiddenScore t := by
   exact CertifiedSelection.fixed_k_loss_bound
@@ -119,11 +119,33 @@ theorem copies_realize :
   exact CertifiedSelection.copies_realize
 
 theorem replicated_tree_failure :
-    ∀ (shape : CopyShape) (R t : ℕ), 0 < R → 6 * copies shape * R ≤ t →
+    ∀ (shape : CopyShape) (R t : ℕ), 0 < R →
+      4 * (copies shape : ℝ) * R < (16 / 9 : ℝ) ^ t →
       (leafModels (copiedBlock ⟨20, 15, 15⟩ shape)).length = copies shape ∧
       (∀ c ∈ leafModels (copiedBlock ⟨20, 15, 15⟩ shape), trainedScore c t = hiddenScore t) ∧
       (∀ c ∈ greedyVisited t (replicatedFamily shape), (R : ℝ) * trainedScore c t < hiddenScore t) ∧
       (∀ c ∈ earlyVisited t 0 (replicatedFamily shape), (R : ℝ) * trainedScore c t < hiddenScore t) := by
   exact CertifiedSelection.replicated_tree_failure
+
+theorem search_invariant :
+    ∀ {E : Type*} (paths : Finset (List E)) (f : ℕ → E → ℝ) (root : IndexTree)
+      (q : List IndexTree) (S : Finset ℕ) (n b : ℕ),
+      (∀ i e, 0 ≤ f i e) → Search paths f root q S n b →
+      TopK (members root).toFinset S (fun i => pathMass paths (f i)) n ∧
+      (∀ j, j ∈ members root ↔ j ∈ S ∨ Covered j q) ∧
+      b + remainingForks q = (members root).length - 1 := by
+  exact CertifiedSelection.search_invariant
+
+theorem search_cost :
+    ∀ {E : Type*} (paths : Finset (List E)) (f : ℕ → E → ℝ) (root : IndexTree)
+      (q : List IndexTree) (S : Finset ℕ) (n b : ℕ),
+      (∀ i e, 0 ≤ f i e) → Search paths f root q S n b →
+      1 + 2*b ≤ 2 * (members root).length - 1 := by
+  exact CertifiedSelection.search_cost
+
+theorem short_threshold :
+    ∀ (k R t : ℕ), 2 * (Nat.log 2 (4*k*R) + 1) ≤ t →
+      4 * (k : ℝ) * R < (16 / 9 : ℝ) ^ t := by
+  exact CertifiedSelection.short_threshold
 
 end CertifiedSelectionChallenge
