@@ -1,9 +1,6 @@
 """Integer CFN probabilities and brute-force parsimony on every unrooted tree through six tips."""
 from fractions import Fraction
 from itertools import combinations
-from math import comb
-
-DEN = 400000
 
 
 def edge(a, b):
@@ -47,10 +44,10 @@ def are_tbr(t, u, full):
                    for m in (a, full^a)) for a in t & u)
 
 
-def scores_and_pattern_weights(n, edges):
+def scores_and_pattern_weights(n, edges, den):
     e = 2*n-3
     scores, weights = [], []
-    factors = [(DEN-1)**(e-i) for i in range(e+1)]
+    factors = [(den-1)**(e-i) for i in range(e+1)]
     for leaves in range(1 << n):
         changes = []
         for inner in range(1 << (n-2)):
@@ -58,18 +55,17 @@ def scores_and_pattern_weights(n, edges):
             changes.append(sum(((mask>>a)^(mask>>b)) & 1 for a,b in edges))
         scores.append(min(changes))
         weights.append(sum(factors[c] for c in changes))
-    assert sum(weights) == 2 * DEN**e
+    assert sum(weights) == 2 * den**e
     return scores, weights
 
 
-def run():
-    total, beyond_nni = 0, 0
+def run(den):
     for n in range(4,7):
         full = (1<<n)-1
         ts = trees(n)
         profile = [splits(n,t) for t in ts]
         assert len(set(profile)) == len(ts)
-        rows = [scores_and_pattern_weights(n,t) for t in ts]
+        rows = [scores_and_pattern_weights(n,t,den) for t in ts]
         for i,j in combinations(range(len(ts)),2):
             if not are_tbr(profile[i],profile[j],full):
                 continue
@@ -79,16 +75,15 @@ def run():
                 d = [b-a for a,b in zip(sg,sh)]
                 assert max(map(abs,d)) <= 1
                 delta = Fraction(sum(w*x for w,x in zip(wg,d)),sum(wg))
-                assert delta >= Fraction(1,2*DEN)
-                total += 1
-                beyond_nni += len(profile[g] - profile[h]) >= 2
-    p = Fraction(1,DEN)
-    assert 15*p-1192*p*p >= p/2
-    assert p-(480+36*comb(80,2))*p*p >= p/2
-    print(f"{total} ordered TBR comparisons on all trees with 4–6 tips; {beyond_nni} beyond NNI.")
-    print("Every binary pattern passed the one-change bound; all exact means passed p/2.")
-    print("Both universal near/far arithmetic bounds checked at p=1/400000.")
+                assert delta >= Fraction(1,2*den)
+                tilt = Fraction(sum(w * (4 if x>0 else 9 if x<0 else 6)
+                                    for w,x in zip(wg,d)),6*sum(wg))
+                assert tilt <= 1-Fraction(1,8*den)
+    print(f"All TBR comparisons pass the score, mean and exponential moment bounds at p=1/{den}.")
 
 
 if __name__ == "__main__":
-    run()
+    if not __debug__:
+        raise SystemExit("Run Python with assertions enabled")
+    for den in (96,400000):
+        run(den)

@@ -1,9 +1,11 @@
 version: v0.4
 project:
-  name: Short equal edges make the generating tree a strict parsimony optimum under
-    tree bisection and reconnection
-  description: Uniform short-edge population and simultaneous finite-sample parsimony
-    comparisons across every TBR rearrangement.
+  name: A sharp parsimony threshold for tree bisection and reconnection
+  description: For common binary flip probability 0 < p < 1/2, every finite binary tree strictly beats every
+    TBR neighbour in expected parsimony exactly for p ≤ p∗, where 0.116412549225 < p∗ < 0.116412549226. The
+    infimum of the gaps is positive below p∗ and zero at p∗. Above p∗ a finite NNI can improve the score. For
+    independent binary sites with edge probabilities in [u,P], 0 < u and 96P² ≤ u, each TBR rival has mean excess
+    at least u/2. The probability of any TBR tie or loss on m sites is at most (2n)³ exp(−mu/8).
   authors:
   - Formal Phylogenetics research project
   responsible_maintainers:
@@ -17,11 +19,15 @@ classification:
   - 60C05
   - 05C05
 sources:
-- title: Short equal edges make the generating tree a strict parsimony optimum under
-    tree bisection and reconnection
+- title: A sharp parsimony threshold for tree bisection and reconnection
   type: original-proof
-  relationship: other
+  relationship: formalizes
   location: ../../../docs/paper.pdf
+  note: Lean proves the short-edge gap and tail in the cut model, the equal-rate moment identity and the improving
+    witness outside Region. The sharp positive direction and uniform subcritical estimates use Tests, the finite
+    inequalities checked by the external polynomial calculation. The graph results assume Neighborhood. The
+    paper supplies the graph representation and the zero infimum at the boundary. The unconditional graph propositions
+    in GraphGoals are outside the verified targets.
 - title: Maximum parsimony and the phylogenetic information in multistate characters
   type: incollection
   relationship: background
@@ -32,51 +38,113 @@ sources:
   relationship: background
   id: url:https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/conjectures_updated.pdf
   location: PC2, pp. 3–4.
+- title: Distributions on bicoloured evolutionary trees, Corollary 7.29
+  type: other
+  relationship: background
+  location: https://mro.massey.ac.nz/server/api/core/bitstreams/3b02d86e-c511-48a1-9f44-bba96d6a7f81/content#page=153
+- title: A sharp threshold for local maximum parsimony on equal-edge binary trees
+  type: other
+  relationship: background
+  location: https://github.com/vltanh/phylogenetics-open-questions/tree/44544b6866539d5d3084c130a6d0035ba577e629/answers/packages/steel2007-challenges.3-nni-parsimony
 related_formalizations: []
 status:
-  scope: Pointwise and expected score differences and simultaneous finite-sample TBR
-    comparison under equal and bounded-ratio short binary flip probabilities.
-  sorry_count: 4
+  scope: Lean proves the short-edge gap and tail in the cut model, the equal-rate moment identity and the improving
+    witness outside Region. The sharp positive direction and uniform subcritical estimates use Tests, the finite
+    inequalities checked by the external polynomial calculation. The graph results assume Neighborhood. The
+    paper supplies the graph representation and the zero infimum at the boundary. The unconditional graph propositions
+    in GraphGoals are outside the verified targets.
+  sorry_count: 0
   sorry_in_definitions: 0
   axioms:
-  - sorryAx
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
     models:
     - GPT-6
     framework: OpenAI Codex
-    tool_setup: Primary-source analysis, mathematical derivation, exact enumeration,
-      TeX and draft Lean statements.
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
     cost:
       wall_time: not separately tracked
       spend_usd: not tracked
       hardware: shared workspace
+    prompting_notes: Determine the sharp local parsimony threshold and the finite-sample behaviour of TBR reconnections.
   spend_usd: not tracked
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 fidelity:
-  divergences: Four Solution proofs are unfinished. The cut-and-rejoin definition
-    of TBR is expressed via a common split with identical induced component trees;
-    the equivalence is described in the README.
+  divergences: Lean proves the short-edge gap and tail in the cut model, the equal-rate moment identity and
+    the improving witness outside Region. The sharp positive direction and uniform subcritical estimates use
+    Tests, the finite inequalities checked by the external polynomial calculation. The graph results assume
+    Neighborhood. The paper supplies the graph representation and the zero infimum at the boundary. The unconditional
+    graph propositions in GraphGoals are outside the verified targets. Theorem 1 gives the sharp common probability
+    range for strict expected preference against every single TBR, including the boundary. Its improving NNI
+    rules out global consistency above that range. Competitors requiring several TBR moves leave the existence
+    question open. Theorem 2 gives the simultaneous bound (2n)³ exp(−mu/8) throughout the TBR neighbourhood
+    for binary flip probabilities in [u,P] with 0 < u and 96P² ≤ u. Theorem 1 gives a logarithmic sample bound
+    at each fixed subcritical equal rate. Global recovery and the four-state model remain open.
 review:
-  status: not-reviewed
-  notes: Exact all-pattern and all-tree checks through six tips, analytical proof
-    in paper. No kernel or human review.
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
-  namespace: ShortTBRChallenge
+  status: lean-verified
   statements:
-  - source: Theorem 1, pointwise change
-    lean: ShortTBRChallenge.pointwise
+  - lean: ShortTBRChallenge.pointwise_change
     module: ShortTBR.Solution
-    status: draft
-  - source: Theorem 1, equal-edge expectation
-    lean: ShortTBRChallenge.positive_gap
+    status: lean-verified
+    source: Equation (2), change of disjointness indicators
+  - lean: ShortTBRChallenge.short_edges
     module: ShortTBR.Solution
-    status: draft
-  - source: Theorem 1, simultaneous finite-sample bound
-    lean: ShortTBRChallenge.finite_sample
+    status: lean-verified
+    source: Theorem 2, per-cut gap and sample bound
+  - lean: ShortTBRChallenge.equal_graph
     module: ShortTBR.Solution
-    status: draft
-  - source: Theorem 2, bounded-ratio expectations and simultaneous finite-sample bound
-    lean: ShortTBRChallenge.bounded_ratio
+    status: lean-verified
+    source: Theorem 2, equal probabilities under Neighborhood
+  - lean: ShortTBRChallenge.unequal_graph
     module: ShortTBR.Solution
-    status: draft
+    status: lean-verified
+    source: Theorem 2, variable probabilities under Neighborhood
+  - lean: ShortTBRChallenge.path_identity
+    module: ShortTBR.Solution
+    status: lean-verified
+    source: Lemma 3, expected score difference
+  - lean: ShortTBRChallenge.word_min
+    module: ShortTBR.Solution
+    status: lean-verified
+    source: Lemma 4, reduction to words of triangle vertices
+  - lean: ShortTBRChallenge.strict_gap
+    module: ShortTBR.Solution
+    status: lean-verified
+    source: Theorem 1, cut preference given Tests
+  - lean: ShortTBRChallenge.strict_graph
+    module: ShortTBR.Solution
+    status: lean-verified
+    source: Theorem 1, graph preference given Tests and Neighborhood
+  - lean: ShortTBRChallenge.witness_gap
+    module: ShortTBR.Solution
+    status: lean-verified
+    source: Theorem 1, complete-fringe gap
+  - lean: ShortTBRChallenge.transition
+    module: ShortTBR.Solution
+    status: lean-verified
+    source: Theorem 1, threshold bracket and transition given the polynomial tests
+  - lean: ShortTBRChallenge.site_tail
+    module: ShortTBR.Solution
+    status: lean-verified
+    source: Theorem 1, concentration from a positive gap
+  - lean: ShortTBRChallenge.graph_tail
+    module: ShortTBR.Solution
+    status: lean-verified
+    source: Theorem 1, union bound given a uniform gap and Neighborhood
+  - lean: ShortTBRChallenge.uniform_gap
+    module: ShortTBR.Solution
+    status: lean-verified
+    source: Theorem 1, subcritical uniformity given Tests and simultaneous bound under Neighborhood
+  - lean: ShortTBRChallenge.counterexample
+    module: ShortTBR.Solution
+    status: lean-verified
+    source: Theorem 1, finite improving witness outside the criterion

@@ -1,17 +1,49 @@
-# Equal short edges and tree bisection and reconnection
+# A sharp parsimony threshold for tree bisection and reconnection
 
-**Partial for steel2006.1.** At every fixed flip probability in (0, 1/400000], the generating unrooted binary tree beats every distinct one-TBR rival by at least p/2 in expected one-site parsimony score, independently of taxon count. The two reconnection points may be arbitrarily far from the original cut. With m independent sites, the chance of any tie or loss against this whole neighbourhood is at most (2n)³ exp(−mp/40). For any fixed ratio K of the largest to smallest edge probability, Theorem 2 also gives a uniform comparison on sufficiently short unequal edges. Global optimality over trees requiring multiple TBR moves remains open. [Paper](docs/paper.pdf) · [TeX](docs/paper.tex)
+[Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Lean statements](lean/palomar/ShortTBR/Solution.lean)
 
-Steel and Penny ask for equal edge substitution probabilities, binary characters, every fully resolved topology and any number of leaves. Steel's PC2 separately asks for a finite-sample bound and permits unequal edges. The 2011 Indiana REU report leaves probabilistic peeling unfinished. Earlier project PR 703 proves uniform consistency against NNI with a larger permitted edge bound. [Steel and Penny, p. 178](https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/max_pass.pdf#page=16) · [Steel, PC2](https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/conjectures_updated.pdf#page=3) · [Robinson and Housworth, pp. 135–136](https://math.indiana.edu/documents/reu/reubook2011.pdf) · [PR 703](https://github.com/vltanh/phylogenetics-open-questions/pull/703)
+For common binary flip probability 0 < p < 1/2, every finite binary tree strictly beats every TBR neighbour in expected parsimony exactly for p ≤ p∗, where 0.116412549225 < p∗ < 0.116412549226. The infimum of the gaps is positive below p∗ and zero at p∗. Above p∗ a finite NNI can improve the score.
+
+A tree bisection and reconnection (TBR) can move either or both ends of a cut edge arbitrarily far. The paired Fitch recursions compute the score difference on a common sample. At equal rates, keeping the correlation with the original endpoint gives the same threshold as for a [nearest-neighbour interchange](../steel2007-challenges.3-nni-parsimony/README.md).
+
+For independent binary sites with edge probabilities in [u,P], 0 < u and 96P² ≤ u, each TBR rival has mean excess at least u/2. The probability of any TBR tie or loss on m sites is at most (2n)³ exp(−mu/8).
+
+[Steel and Penny](../../../questions/steel2006.1.json) ask about the global parsimony optimum. [Steel’s PC2](../../../questions/steel2007-challenges.3.json) asks about the sample length for global recovery. The [equal-length case of PC2](../../../questions/steel2007-challenges.4.json) includes lengths near 0.1. For 0 < t ≤ 0.1 the binary flip probability satisfies p ≤ t < p∗, so the TBR gap is uniform in the tree at each such length. Global recovery remains open.
+
+## Formal scope
+
+Lean proves the short-edge gap and tail in the cut model, the equal-rate moment identity and the improving witness outside Region. The sharp positive direction and uniform subcritical estimates use Tests, the finite inequalities checked by the external polynomial calculation. The graph results assume Neighborhood. The paper supplies the graph representation and the zero infimum at the boundary. The unconditional graph propositions in GraphGoals are outside the verified targets.
+
+[Definitions](lean/ShortTBR/Model.lean) · [Independent challenge](lean/palomar/ShortTBR/Challenge.lean) · [Comparator](lean/palomar/ShortTBR/comparator.json)
+
+| Declaration in `ShortTBRChallenge` | Manuscript |
+|---|---|
+| `pointwise_change` | Equation (2), change of disjointness indicators |
+| `short_edges` | Theorem 2, per-cut gap and sample bound |
+| `equal_graph` | Theorem 2, equal probabilities under Neighborhood |
+| `unequal_graph` | Theorem 2, variable probabilities under Neighborhood |
+| `path_identity` | Lemma 3, expected score difference |
+| `word_min` | Lemma 4, reduction to words of triangle vertices |
+| `strict_gap` | Theorem 1, cut preference given Tests |
+| `strict_graph` | Theorem 1, graph preference given Tests and Neighborhood |
+| `witness_gap` | Theorem 1, complete-fringe gap |
+| `transition` | Theorem 1, threshold bracket and transition given the polynomial tests |
+| `site_tail` | Theorem 1, concentration from a positive gap |
+| `graph_tail` | Theorem 1, union bound given a uniform gap and Neighborhood |
+| `uniform_gap` | Theorem 1, subcritical uniformity given Tests and simultaneous bound under Neighborhood |
+| `counterexample` | Theorem 1, finite improving witness outside the criterion |
 
 ## Reproduction
 
-Run the standalone Python check from the package root.
+Use Python 3.10 or later with assertions enabled. Run from the package directory.
 
-~~~sh
-python checks/enumerate.py
-~~~
+```sh
+python3 -B checks/certificate.py
+python3 -B checks/paths.py
+python3 -B checks/enumerate.py
+cd lean
+lake build
+lake env lean scripts/Audit.lean
+```
 
-It enumerates every unrooted binary topology on 4–6 leaves, computes parsimony by minimizing over all assignments and sums exact CFN weights over those assignments. All 3,696 ordered one-TBR comparisons pass the pointwise and expected gap checks, including 3,000 beyond NNI. The script also evaluates the two universal inequalities at the endpoint p=1/400000; the manuscript gives their proof for the full interval. Tectonic built the four-page PDF and Poppler parsed it.
-
-The draft encodes unrooted binary trees by finite graphs with n labelled leaves. A TBR changes the attachment points of two otherwise identical components. In Lean this means the binary trees have different split sets and share a split whose restricted component splits agree on each side. The equivalence follows by cutting both at that split, suppressing degree-two vertices, and identifying each unrooted component by its leaf splits. This formulation covers singleton components. Four targets state the unit score difference, the positive expected CFN gap and the probability bound for a tie or loss against any TBR rival. The fourth target gives the class bound for unequal rates. All four Solution proofs are unfinished. Lean compilation, axiom auditing, comparator execution and registry submission are deferred. [Model](lean/ShortTBR/Model.lean) · [Challenge](lean/palomar/ShortTBR/Challenge.lean) · [Solution](lean/palomar/ShortTBR/Solution.lean) · [Palomar metadata](lean/palomar/ShortTBR/formalization.yaml)
+[Certificate](checks/certificate.py) checks signs of integer coefficients for y ≥ 5/9. [Path checks](checks/paths.py) construct every cut and reattachment on labelled binary trees through six leaves, compare the resulting neighbourhood with the split definition, and check each pattern and the exact mean at p = 1/10. [Enumeration](checks/enumerate.py) minimizes over all assignments and checks the pointwise, mean and exponential moment estimates at p = 1/96 and p = 1/400000.

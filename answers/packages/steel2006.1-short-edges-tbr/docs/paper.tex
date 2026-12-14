@@ -3,100 +3,460 @@
 \usepackage{amsmath,amssymb,amsthm,microtype}
 \usepackage[hidelinks]{hyperref}
 \newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
 \newcommand{\EE}{\mathbb E}
 \newcommand{\PP}{\mathbb P}
-\title{Short equal edges make the generating tree a strict parsimony optimum under tree bisection and reconnection}
-\author{Formal Phylogenetics research project}
-\date{}
+\newcommand{\G}{\mathcal G}
+\newcommand{\T}{\mathcal T}
+\newcommand{\J}{\mathcal J}
+\title{A sharp parsimony threshold for tree bisection and reconnection}
+\author{}
+\date{December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-In the binary symmetric model on a fully resolved tree of arbitrary size, suppose every edge flips independently with probability $0<p\le 1/400000$. Every different tree obtainable by one tree bisection and reconnection (TBR) has expected per-site parsimony score at least $p/2$ larger. The comparison holds even when the reconnection crosses arbitrarily many edges in both components. With $m$ independent sites, the probability that any TBR rival ties or wins is at most $(2n)^3\exp(-mp/40)$. For unequal short flip probabilities we give the corresponding uniform guarantee at each fixed upper-to-lower ratio. The unrestricted consistency question of Steel and Penny remains open.
+In the binary symmetric model on an unrooted binary tree, every different
+tree obtainable by one tree bisection and reconnection has strictly greater
+expected parsimony score for common flip probabilities
+$0<p\le p_*=0.116412549225\ldots$. This is the same threshold as for
+nearest-neighbour interchanges. Below it the gap is uniform in shape and
+size. At the endpoint it can approach zero. For unequal flip probabilities
+in $[u,P]$ with $0<u$ and $96P^2\le u$, the expected score gap is at least
+$u/2$ and the chance of any tie or loss in the neighbourhood on $m$ independent
+sites is at most $(2n)^3e^{-mu/8}$. The comparison allows arbitrary displacement
+of both attachments.
 \end{abstract}
 
-\section{The comparison}
-Steel and Penny ask whether a single positive binary substitution probability ensures statistical consistency of maximum parsimony on every fully resolved tree with equal edges \cite[\S9.9, p.~178]{sp}. Steel poses a related logarithmic sequence-length question (PC2) under short bounded-ratio edges \cite[pp.~3--4]{pc}. Steel's earlier Corollary~7.29 gives equal-edge failures at larger probabilities \cite{thesis}. Robinson and Housworth leave the probabilistic peeling step open \cite[pp.~135--136]{reu}. Earlier project work treats every nearest-neighbour interchange (NNI), under a less restrictive edge bound \cite{nni}. An NNI changes one internal split. A single TBR can change an unbounded number.
+\section{Local comparisons}
+Steel and Penny ask whether a common positive flip probability makes maximum
+parsimony statistically consistent on every fully resolved tree, independently
+of leaf count~\cite[\S9.9]{sp}. Steel's PC2 asks for a logarithmic sample
+bound with short edges of bounded length ratio~\cite{pc}. The comparisons
+here concern a single rearrangement. The local score gap need not persist along a path of rearrangements, since
+the generating law stays fixed while the reference topology changes.
 
-Throughout, $T$ is an unrooted binary tree with $n\ge4$ labelled leaves; its internal vertices all have degree three. Start a site with a fair bit at any vertex and flip independently with probability $p$ along each edge. Rerooting gives the same distribution. The parsimony score of a site is the minimum number of changes over all internal bit assignments that extend the leaf data.
+Let $T$ be an unrooted binary tree on $n\ge4$ labelled leaves. From a fair
+bit at any vertex, flip independently on each edge $e$ with probability
+$p_e=(1-e^{-2t_e})/2$ for length $t_e$. The joint probability of a full
+assignment is half the product of the edge factors $p_e$ for changes and
+$1-p_e$ for agreements. It is independent of the root. Sites are independent
+replicas. Write $D$ for the score on a rival minus the score on $T$ at one
+site, minimizing the number of changes over extensions of the leaf pattern.
 
-A TBR cuts one edge, suppresses degree-two vertices and joins the remaining two components at newly chosen edge subdivision points. A singleton component attaches at its sole vertex. Rejoining at the two original positions recovers $T$. When comparing trees, suppressing unlabelled vertices of degree two and renaming internal vertices preserve the topology.
+A tree bisection and reconnection (TBR) cuts one edge, suppresses the resulting
+degree-two vertices, subdivides an edge of each retained component and joins
+the subdivision points. A singleton attaches at its only vertex. A neighbour
+has a different labelled topology. A nearest-neighbour interchange (NNI)
+is a TBR, but a TBR may change arbitrarily many internal splits.
 
-\begin{theorem}\label{main}
-Let $0<p\le1/400000$. For each distinct TBR neighbour $U$ of $T$, write $D$ for its one-site score minus that of $T$. Then $|D|\le1$ and $\EE D\ge p/2$, uniformly in $T,U,n$. For $m\ge1$ independent sites, the probability that some distinct TBR neighbour has total score at most the score of $T$ is at most $(2n)^3\exp(-mp/40)$.
+\begin{theorem}\label{exact}
+For a common $p\in(0,1/2)$, put $h=1-2p$. Every finite $T$ strictly beats
+every TBR neighbour in expectation if and only if
+\begin{equation}\label{region}
+ \exists x\in(0,1),\qquad h(4-2x^2)=3-x^2,\qquad h^2\le 2x-x^2.
+\end{equation}
+This holds precisely when $p\le p_*$, where
+$0.116412549225<p_*<0.116412549226$.
+For fixed $p<p_*$ there is $\mu(p)>0$ independent of both trees such that
+$\EE D\ge\mu(p)$ and the probability any TBR neighbour ties or wins on
+$m$ sites is at most $(2n)^3\exp(-m\mu(p)^2/2)$. At $p_*$ the infimum
+of the gaps is zero. Above $p_*$ a finite tree admits a strictly improving NNI.
 \end{theorem}
 
-\section{Two attachment costs}
-For a retained component and an attachment point, let $F$ be the set of states attained at that point by an optimal extension on the component in isolation. It is the root Fitch set after subdividing the chosen edge, or the observed singleton in a one-leaf component. Subdivision preserves the minimum score. If the two component minima are $s_1,s_2$, their joined score is
+\section{Cut paths and Fitch sets}
+The two retained components have the same individual optimum scores at
+all attachment positions. Subdivision preserves the optimum since an edge
+change can be placed on either half and suppression cannot increase the
+cost. At the chosen point let $F$ be the set of states attained by optimal
+extensions in isolation. At a leaf it is the observed singleton. At a
+branch combine the child sets by intersection if nonempty and by union
+otherwise. Indeed a prescribed parent state costs one extra exactly for
+each child set excluding it. This gives the binary Fitch recursion.
+The joined score equals the sum of the component optima plus the indicator
+that their sets are disjoint. Disjoint sets forbid a free join and one extra
+change always suffices. Therefore, writing $I,I'$ for the original and
+rival indicators,
+\begin{equation}\label{difference}
+ D=I'-I\in\{-1,0,1\}.
+\end{equation}
+
+On each side let $v_0$ be the true cut endpoint. On a moved side the target
+edge differs from the edge formed by suppression of $v_0$. Its nearer endpoint
+$v_\ell$ is an original vertex at distance $\ell\ge1$ from $v_0$.
+Along $v_0,\ldots,v_\ell$ the incident subtrees away from the path and cut
+form a word
 \[
- s_1+s_2+\mathbf{1}_{F_1\cap F_2=\varnothing}.
+ X_0,X_1,\ldots,X_\ell,Y.
 \]
-Intersecting sets allow the same optimal state. For disjoint sets a zero-extra-cost join is impossible, and independent optimal choices require only one additional change. Consequently $D=I_{\rm new}-I_{\rm old}$ for the two disjointness indicators. This proves $|D|\le1$.
+At $v_\ell$ the subtree across the target edge is $Y$ and its sister is
+$X_\ell$. Each fringe includes its incident edge. The original Fitch set
+combines $X_\ell,Y$ first and works back to $X_0$. The new one combines
+$X_0,X_1$ first, continues through $X_\ell$ and finishes with $Y$.
+Indeed suppressing $v_0$ connects the root of $X_0$ directly to $v_1$.
+An unchanged side is either a singleton or the pair $X_0,Y$ with $\ell=0$.
+At least one side moves. The same sampled fringe states enter both recursions.
 
-We use a uniform bound on the error of a Fitch set. In any rooted binary component whose edges flip with probabilities at most $P\le1/200$, condition on the true bit at its root. The probabilities $a,w$ of an ambiguous set and a wrong singleton respectively satisfy
+\paragraph{The graph representation.}
+Equivalently, the trees share a split and the split systems restricted to
+each side coincide. Cutting gives this condition. Conversely the restrictions
+identify the suppressed components. For example, rooting near a specified
+leaf makes the split sides avoiding that leaf into the descendant clusters,
+whose inclusion covers reconstruct all remaining edges. Components of order
+one or two in leaves are unique. Thus either topology arises by joining the
+same components. The true tree has $2n-3$ cut choices and each component has
+at most $2n$ attachment choices. There are at most $(2n)^3$ rival topologies.
+
+This proves the hypothesis \texttt{Neighborhood} in the graph reductions
+below. Choose one numbered representative per rival. Renumbering internal
+vertices preserves every site score. For each representative choose a
+witness cut and its paths. Taking the left endpoint bit to be zero preserves
+the law of $D$ by global complementation. Generate the cut flip and the
+independent edges away from both endpoints. The resulting recursion
+\texttt{draw} computes the two sets above, starting its incoming accumulator
+at the ambiguous set, the identity for combination. By~\eqref{difference},
+summing any function of $D$ against the graph's leaf masses gives its
+expectation under \texttt{scores}. This is \texttt{Represents}.
+
+\section{Short unequal edges}
+Let $A$ be the union of the paths $v_0,\ldots,v_\ell$ on the two sides,
+excluding the cut and both outgoing target edges. Write
+$\rho=(1-\prod_{e\in A}(1-2p_e))/2$ for the probability of odd flip parity.
+\begin{theorem}\label{unequal}
+If $0<u\le p_e\le P$ and $96P^2\le u$, then for each TBR comparison
 \[
- a\le4P,\qquad w\le20P^2.
+ \EE D\ge\rho/2\ge u/2,\qquad
+ \PP\left(\sum_{i=1}^m D_i\le0\right)\le e^{-m\rho/8}.
 \]
-Both bounds start at zero for a leaf. Across a child edge the probability of a wrong singleton relative to the parent is at most $P+20P^2\le1.1P$; the ambiguity probability is unchanged. The two messages are independent conditional on the parent bit. A wrong singleton at the parent requires two wrong singletons or one wrong singleton and an ambiguity. Its probability is at most $(1.1P)^2+2(1.1P)4P<20P^2$. An ambiguity needs opposite singletons or two ambiguities, of probability at most $2.2P+16P^2<4P$. These estimates also allow zero-length edges.
-
-At the true cut the two sets refer to the actual endpoint bits. Their chance of disjointness is bounded by the chance of a flip on the cut edge plus the chance of a wrong singleton in either component:
-\[
- \PP(I_{\rm old}=1)\le p+40p^2\le2p.
-\]
-This holds regardless of the shapes and sizes of the components.
-
-\section{Reconnections far from the original cut}
-On side $i$ let $u_i$ be the original endpoint. If the attachment stays in place put $a_i=u_i$ and $d_i=0$. Otherwise let $a_i$ be the endpoint of the newly selected edge nearest $u_i$ in the true tree, and let $d_i$ be their distance in true edges. A changed target edge is distinct from the edge formed on suppressing $u_i$, so both its endpoints are original vertices. The number of edges on the true path from $a_1$ to $a_2$ is $L=1+d_1+d_2$.
-
-To assess the new Fitch set on a moved side, place the subdivision at a copy of $a_i$ with its same bit, using edges of flip probabilities $0,p$ in place of the target edge. On suppressing $u_i$, its two original edges become one of flip probability $2p(1-p)$. The induced law on leaves and the reference bit at $a_i$ is unchanged. Rooted at the new attachment, this is a binary component with maximum flip probability $2p$. Hence the chance its Fitch set is anything other than the correct singleton at $a_i$ is at most $8p+80p^2$. The same bound holds for an unmoved side, including singletons.
-
-If $L\ge32$, the two reference bits differ with probability at least
-\[
- \frac{1-(1-2p)^{32}}2 \ge 32p-992p^2 .
-\]
-Here the second-order Bonferroni bound applies to $1-(1-2p)^{32}$. When both messages are correct singletons the new indicator is exactly their bit-disagreement indicator. The union bound and the bound for the old cut give
-\[
- \EE D\ge (32p-992p^2)-2(8p+80p^2)-(p+40p^2)
-          =15p-1192p^2>p/2 .
-\]
-
-\section{Reconnections near the cut}
-Now let $L<32$. Take the path from $a_1$ to $a_2$ and extend it at each moved end across the selected target edge to its far endpoint. This core path has at most 33 edges and 34 vertices. Replace every subtree hanging off the core by a separate tip, retaining its rooted Fitch set as a list of allowed states. Its internal optimum contributes the same additive constant to the true and rival scores. Indeed, with a prescribed parent state, a hanging subtree can use any state in its Fitch set and pay at most one on the attaching edge. If the parent state lies outside that set, zero extra cost is impossible. Therefore the reduced skeleton with set-valued tips computes exactly the score difference. Genuine core leaves retain their observed singleton states. TBR only cuts and reattaches along the core. The two reduced skeletons are fully resolved and distinct: otherwise substituting the identical hanging subtrees would give identical full topologies.
-
-There are at most $34+2=36$ hanging subtrees, since a path on $v$ vertices in a subcubic tree has at most $3v-2(v-1)=v+2$ incident edges leaving it. Count a defect at each flipping core edge and each hanging tip whose message fails to be the correct singleton relative to its adjacent core bit. There are fewer than 80 possible defects. Conditional on all core states, the hanging-tip defects are independent and each has probability at most $4p+p+20p^2\le6p$. Core-edge flips are independent. It follows by conditioning that a pair of specified distinct defects has joint probability at most $(6p)^2$, whether neither, one, or both of them are core flips.
-
-With no defects the reduced labels agree. With one ambiguous or wrong hanging tip and no core flips the two reduced scores agree, since an ambiguous tip accepts the common bit and a single opposite tip costs one on either tree. With one core flip and no bad hanging tips the labels realize a split of the true skeleton. Its score there is one, and in the rival it is at least one. Thus a negative difference requires two defects; its contribution to $\EE D$ is bounded below by $-\binom{80}{2}(6p)^2$.
-
-Since the binary skeletons differ, some internal split of the true one is absent from the rival. The edge displaying it belongs to the core; every edge to a replaced tip is pendant. If that edge flips alone and every hanging message is correct, the reduced pattern has score one on the true tree and at least two on the rival. The probability of that event is at least $p(1-480p)$ by conditioning on the selected flip and applying the union bound to the remaining possible defects. Consequently
-\[
- \EE D\ge p-\big[480+36\textstyle\binom{80}{2}\big]p^2\ge p/2 .
-\]
-This proof uses the number of edges travelled only in the near case.
-
-\section{Simultaneous comparison}
-Write $\delta=\EE D$. Since $\PP(D=-1)\le\PP(I_{\rm old}=1)\le2p$, the variance is at most $\EE D^2=\delta+2\PP(D=-1)\le\delta+4p\le9\delta$. Bernstein's inequality with $|D-\delta|\le2$ bounds the probability that the sum of $m$ copies is nonpositive by $\exp(-m\delta/(18+4/3))\le\exp(-mp/40)$. A TBR can choose at most $2n-3$ cut edges and at most $2n$ attachment options on each component (a singleton has one). A union bound proves Theorem~\ref{main}. Thus $40p^{-1}\log((2n)^3/\varepsilon)$ sites suffice to beat all TBR neighbours with probability at least $1-\varepsilon$. Arbitrary rival trees may require several TBRs, so this conclusion leaves the global MP comparison in the original question unresolved.
-
-\section{Bounded ratios of unequal edges}
-\begin{theorem}
-Fix a positive integer $K$ and $0<P\le(400000K^3)^{-1}$, and put $u=P/K$. If every true edge has flip probability in $[u,P]$, every distinct TBR rival has mean excess score at least $u/2$. The probability that some such rival ties or wins on $m$ independent sites is at most $(2n)^3\exp(-mu/(40K))$.
+The probability of any tie or loss is at most $(2n)^3 e^{-mu/8}$.
 \end{theorem}
 \begin{proof}
-Use the same attachment costs with the Fitch bounds at $P$ on true components and at $2P$ after suppression. The old indicator has probability at most $P+40P^2\le2P$. For $L\ge32K$, independent flips on the path give reference-bit disagreement at least
+We have $P\le1/96$. The product for $\rho$ follows by multiplying independent
+signs. Since $A$ is nonempty, $u\le\rho\le1/2$.
+
+For a fringe let $a,w$ denote the probabilities of ambiguity and a wrong
+singleton relative to the bit just outside its incident edge. They are
+independent of the value of that bit. A tip gives $(0,p_e)$. For child
+pairs $(a,w),(b,v)$, the probabilities before transmission are
 \[
- \tfrac12[1-(1-2u)^{32K}]\ge32Ku-(32K)^2u^2=32P-1024P^2.
+ A_0=(1-a-w)v+w(1-b-v)+ab,\qquad Z=wv+wb+av.
 \]
-After the two new-message error bounds and the old cost this leaves at least $15P-1224P^2\ge u/2$. For $L<32K$ there are fewer than $80K$ potential defects. Each has marginal probability at most $6P$, and each pair has joint probability at most $(6P)^2$ as before. The selected incompatible edge has probability at least $u$ of flipping. The same one-defect argument gives
+These follow by separating opposite singletons, equal singletons and
+ambiguous children. Transmission with flip probability $p_e$ gives
+$(A_0,p_e(1-A_0)+(1-2p_e)Z)$. Induction gives $a\le5P/2$ and $w\le9P/8$.
+Indeed $A_0\le9P/4+25P^2/4\le5P/2$ and $Z\le441P^2/64$, so
+$p_e+Z\le9P/8$.
+
+Write $q$ for the cut flip probability. Conditional on no cut flip, the
+old disjointness probability is at most $W=441P^2/32$ by the pre-transmission
+bound at each endpoint. A singleton component has zero error.
+Conditional on all path and cut bits, if the last sister and target messages
+are both correct singletons, the new set is the correct singleton at the
+near endpoint regardless of the incoming accumulator. The chance of failure
+on at least one side is at most $\alpha=29P/2$, by the union bound over
+the terminal fringes. Thus conditional on no cut flip or a cut flip,
+respectively, the new disjointness probabilities are at least
+$(1-\alpha)\rho$ and $(1-\alpha)(1-\rho)$. Consequently
 \[
- \EE D\ge u(1-480KP)-36\binom{80K}{2}P^2
-      \ge u[1-480KP-115200K^3P]\ge u/2.
+ \EE D\ge (1-2P-\alpha)\rho-\alpha P-W\ge \rho/2,
 \]
-Since $\PP(D=-1)\le2P$, the variance is at most $\delta+4P\le(1+8K)\delta$. Bernstein gives exponent $m\delta/(2+16K+4/3)\ge mu/(40K)$. This proves the result. The flip probability $(1-e^{-2t})/2$ is increasing and concave in expected branch length $t$ and vanishes at zero, so a length-ratio bound also bounds the flip ratio. PC2 concerns all candidate topologies and also names the four-state Jukes--Cantor model; our estimate covers the binary model's entire one-TBR neighbourhood.
+using $96P^2\le\rho$ and $P\le1/96$.
+
+Pointwise, $(2/3)^D$ is bounded both by $1-I'/3+I/2$ and by
+$1+(1-I')/2$. Use the first bound without a cut flip and the second
+with a flip. This gives
+\begin{align*}
+ \EE (2/3)^D
+ &\le 1-\left((1-q)(1-\alpha)/3-q/2\right)\rho+(W+\alpha q)/2\\
+ &\le 1-(1/3-17P/3)\rho+905P^2/64\le1-\rho/8 .
+\end{align*}
+On a tie or loss the product over sites is at least one. Markov's inequality,
+independence and $1-t\le e^{-t}$ give the asserted tail. Sum the bounds
+over the neighbourhood.
 \end{proof}
 
+In particular $u=P/K$ permits $P\le1/(96K)$ for $K\ge1$. A length
+ratio bound carries over to the probabilities by monotonicity and concavity
+of the flip function. Taking $u=P=p$ gives the equal-edge estimates for
+$p\le1/96$. The logarithmic sample bound for the neighbourhood follows by
+taking $m\ge(8/u)\log((2n)^3/\varepsilon)$.
+
+\section{Messages at equal rates}
+Take a common $p$. For a Fitch set write $s$ for its singleton probability
+and $d$ for the probability of a correct singleton minus that of a wrong one,
+relative to a specified bit. An unchanged singleton side gives $(1,1)$
+relative to its cut bit. For independent fringes given a common reference
+bit the combination and transmission maps are
+\begin{align*}
+ \J((s,d),(t,e))&=(s+t-3st/2+de/2,\ d+e-(se+dt)/2),\\
+ \T(s,d)&=(s,hd).
+\end{align*}
+These identities follow from the recursion in Theorem~\ref{unequal}.
+For the original attachment, start at $Y$ and combine backwards with each
+$X_i$, applying $\T$ after each combination except the last.
+
+\paragraph{The fringe triangle.}
+Assume~\eqref{region}. Put $y=x/(1-x)$ and
+\[
+ S=2-1/h=\frac{2}{3-x^2},\qquad D_0=Sx,\qquad K=\frac{h-D_0}{1-S}.
+\]
+The fringe estimate of~\cite[Theorem~4]{nni} gives
+\begin{equation}\label{triangle}
+ S<s,\qquad D_0+K(s-S)\le d\le hs,\qquad x<d/s\le h .
+\end{equation}
+Here $0<S<1$ and $0<x<h<1$. The closed triangle has vertices
+\[
+ \G=\{(S,D_0),(S,Sh),(1,h)\}.
+\]
+The estimate uses the leaf $(1,h)$ and induction under $\T\J$.
+Transmission gives the upper face. The lower faces are affine in each
+argument separately and can be checked on $\G^2$ by the coefficient
+calculation in~\cite{nni}, reproduced in \texttt{Vertices.lean}. The leaf
+has positive weight $(s-S)/(1-S)$ in a message with $s>S$, and pairing
+leaves gives strictness on the face $s=S$. Finally $K>x$ implies $d>xs$.
+
+\begin{lemma}\label{identity}
+Let $(s_i,d_i)$ and $(t_i,e_i)$ be the original and new messages on side
+$i$, both relative to the true cut endpoint on that side. Define
+$B(a,b)=a_1 b_1-h a_2 b_2$. Then
+\[
+ 2\EE D=B((t_1,e_1),(t_2,e_2))-B((s_1,d_1),(s_2,d_2)).
+\]
+\end{lemma}
+\begin{proof}
+Encode a singleton by its bit sign and ambiguity by zero. For signs $L,M$
+the disjointness indicator is $(|L||M|-LM)/2$. Given the cut bits the sides
+are independent, with singleton probabilities unchanged by bit complementation.
+The signed expectations acquire the corresponding bit signs, whose product
+has mean $h$. Apply~\eqref{difference}.
+\end{proof}
+
+\paragraph{The new signed message.}
+Initialize $(s,d)$ with $X_0$ and put $(E,F)=(d,s)$.
+At step $i=1,\ldots,\ell$ update the local message to $\J(\T(s,d),X_i)$.
+Update the signed pair to $\Psi((E/h,F),X_i)$ using
+\[
+ \Psi((E,F),(a,b))=
+ \left((1-a/2)E+b(1-F/2),\ a+(1-3a/2)F+bE/2\right).
+\]
+At $Y$ use $\J$ and $\Psi$ without transmission or division by $h$.
+The first coordinate of the local message is $t$ and $e=h^\ell E$.
+
+To see why the signed calculation refers to the original endpoint, let $U$
+be its sign, $V$ the current vertex sign, and $L$ the accumulated Fitch sign.
+After $i$ path edges, the local message is $(\EE|L|,\EE[VL])$ and
+\[
+ E=h^{-i}\EE[UL],\qquad F=h^{-i}\EE[UV|L|].
+\]
+Crossing an edge multiplies the local bias by $h$, leaves $L$ unchanged and
+multiplies the numerator of $F$ by $h$. For the next fringe sign $M$ the
+combined sign and its absolute value are
+\[
+ L+M-(L|M|+M|L|)/2,\qquad
+ |L|+|M|-\tfrac32|L||M|+LM/2.
+\]
+Conditional on the history and $V$, the moments of $M$ are $Vb$ and $a$
+for the signed and absolute values. Taking expectations gives the stated maps
+since $\EE[UV]=h^i$. In particular the old and new messages are separately
+affine in each fringe vector when all other inputs are fixed.
+
+\section{Moving one end}
+Write $\sigma_b(s,d)=s-bd$ and $J=S+(1-h)D_0^2/4$.
+\begin{lemma}\label{move}
+On any moved side, $t\ge J$, $0\le e\le (3-2h)h^\ell$, and
+\[
+ \sigma_b(t,e)>\sigma_b(s,d)\qquad (x<b\le h).
+\]
+If $h^2<2x-x^2$ the difference has a positive lower bound depending
+only on $p$.
+\end{lemma}
+\begin{proof}
+For $\ell=1$ write the singleton probabilities of $X_0,X_1,Y$ as
+$s_0,s_1,s_Y$ and their signed biases divided by those probabilities as
+$u_0,u_1,u_Y$. The scalar difference is
+\[
+ \tfrac12 s_0s_1s_Y
+ [bu_0+u_1u_Y-h(bu_Y+u_0u_1)].
+\]
+If the biases and $b$ lie in $[L,h]$, the bracket is at least
+$\min\{2(1-h)L^2,h(2L-L^2-h^2)\}$. Indeed minimize at endpoints by
+separate affinity. Write the bracket as
+$(b-u_1)(u_0-u_Y)+(1-h)(bu_Y+u_0u_1)$.
+A negative first term at a corner forces the second value in the minimum.
+Otherwise the first bound applies. The actual minimum input $L$ is strictly
+above $x$ by~\eqref{triangle}, giving strict preference. For the uniform
+bound take $L=x$ when the inequality in~\eqref{region} is strict.
+
+For $2\le\ell\le5$, evaluate the scalar difference on
+$\G^{\ell+2}\times\{x,h\}$. Every value is positive by the certificate
+below. Separate affinity then gives the finite minimum as a uniform lower
+bound.
+
+For arbitrary lengths the local input immediately after transmission lies in
+the polygon
+\[
+ 1/2\le s\le1,\qquad hxs\le d\le hs,\qquad
+ d\ge hD_0+hK(s-S).
+\]
+Its vertices are
+\[
+ \mathcal L=\{(1/2,hx/2),(1/2,h/2),(S,hD_0),(1,h^2),(1,h)\}.
+\]
+The lower lines meet at $S$ and $K>x$. The signed pair immediately before
+crossing an edge lies in the polygon
+\[
+ 0\le E\le M,\quad 0\le F\le 3/2,\quad E-F\le A,\qquad
+ M=1/h^2,\quad A=17(1/h-1)/8.
+\]
+Here $0<A<M$ and $M-A<3/2$. The vertex set is
+\[
+ \mathcal H=\{(0,0),(A,0),(M,M-A),(M,3/2),(0,3/2)\}.
+\]
+
+The following finite tests suffice, with $g,k\in\G$,
+$a\in\mathcal L$, $c=(E,F)\in\mathcal H$.
+\begin{itemize}
+\item $\T g$ and $\T\J(a,g)$ belong to the local polygon, and
+$\J(\J(a,g),k)_1\ge J$.
+\item $(g_2,g_1)$ and $\Psi((E/h,F),g)$ belong to the signed polygon,
+and $0\le\Psi(c,g)_1\le3-2h$.
+\end{itemize}
+Every inequality is separately affine in its vector inputs. The initial
+and step tests therefore give membership by induction, and the terminal
+tests give the claimed bounds on $t,e$. The old pair is $\J(g,k)$ for
+fringe messages in the triangle, since the continuation across the first
+edge is itself a fringe. For $\ell\ge6$ it suffices that
+\begin{equation}\label{far}
+ J-b(3-2h)h^6>\sigma_b(\J(g,k))
+ \qquad (g,k\in\G,\ b\in\{x,h\}).
+\end{equation}
+Indeed the left side bounds the new scalar from below. The certificate
+proves the polygon tests and~\eqref{far}. These finite strict inequalities
+give the uniform bound for long paths.
+\end{proof}
+
+\section{Completing the comparison}
+\begin{proof}[Proof of Theorem~\ref{exact}]
+For an opposite message $(s,d)$, $B(a,(s,d))=s\,\sigma_{hd/s}(a)$.
+At an original position $\T(s,d)$ is a fringe including the cut edge,
+so $s>S$ and the effective bias $hd/s$ belongs to $(x,h]$. This includes
+a singleton. Lemma~\ref{move} proves the claim if just one side moves.
+
+If both move and a new bias $he/t$ exceeds $x$, change that side first
+and the other side second. Both changes strictly increase $B$ by the lemma,
+since $|e|\le t$. This calculation uses the original generating law throughout.
+If both new biases are at most $x$, their nonnegativity gives
+\[
+ B_{\rm new}\ge J^2(1-x^2/h).
+\]
+For the original positions the certificate gives
+\begin{equation}\label{two}
+ B(\J(g,k),\J(g',k'))< J^2(1-x^2/h)
+ \qquad(g,k,g',k'\in\G).
+\end{equation}
+Separate affinity gives the same inequality throughout the triangles.
+This proves strict preference by Lemma~\ref{identity}.
+
+When $h^2<2x-x^2$, let $z>0$ be the minimum of the short word differences,
+the slack in~\eqref{far} and~\eqref{two} on their finite test sets, and
+\[
+ \tfrac12 S^3\min\{2(1-h)x^2,h(2x-x^2-h^2)\}.
+\]
+In the successive comparison the first change of $B$ gains at least $Sz$.
+In the small-bias case the gain is at least $z$. Thus we may take
+$\mu=\min\{1/2,Sz/2\}$. For $D\in\{-1,0,1\}$,
+\[
+ (1-\mu)^D\le 1-\mu D+\frac{\mu^2}{2(1-\mu)}(1-D).
+\]
+Taking expectations gives at most $1-\mu^2/2$. The product and union
+bounds of Theorem~\ref{unequal} yield the stated probability estimate.
+
+\paragraph{Sharpness.}
+The NNI obstruction of Steel~\cite[Corollary~7.29]{thesis} applies within
+the TBR neighbourhood. Here is the path calculation, following~\cite{nni}.
+Let $(s_j,d_j)$ be the message from a complete binary fringe, starting at
+$(1,h)$. For a move of length one put complete fringes of depth $j$ at
+$X_0,X_1$ and a tip at $Y$. Take a singleton opposite side. This gives
+\[
+ \EE D_j=\frac h4\left(2s_jd_j-d_j^2-h^2s_j^2\right),\quad
+ s_{j+1}=2s_j-3s_j^2/2+d_j^2/2,\quad d_{j+1}=h(2-s_j)d_j .
+\]
+We have $1/2\le s_j\le1$ by the recurrence and $0<d_j\le h$ by
+transmission. The $d_j$ are nonincreasing. This follows from $s_j\ge1/2$
+if $h\le2/3$. For $2/3\le h\le3/4$, induction gives
+$0\le 2(s_j-2/3)\le d_j$, since
+$2(s_{j+1}-2/3)=d_j^2-3(s_j-2/3)^2$ and $d_j^2\le d_{j+1}$.
+For $h>3/4$ use $s_j>S=2-1/h$ from the fringe triangle, which requires
+only the equality in~\eqref{region} with $x=\sqrt{(4h-3)/(2h-1)}$.
+
+If all these gaps are nonnegative then $d_j\ge h^2s_j/2\ge h^2/4$.
+Thus $d_j\to d>0$ and the ratio $d_{j+1}/d_j\to1$ gives
+$s_j\to s=2-1/h$. The recurrence gives $d^2=3s^2-2s$. Therefore
+$x=d/s\in(0,1)$ satisfies the equality in~\eqref{region}, and the limiting
+score supplies its inequality. Failure of the criterion forces a negative
+gap at finite depth. At equality $h^2=2x-x^2$ the same limit gives
+$\EE D_j\to0$.
+
+\paragraph{Locating the threshold.}
+With $y=x/(1-x)$ put $U=y^2+4y+2$, $V=2y^2+6y+3$. Then
+$h=V/(2U)$ increases strictly from $3/4$ to $1$, and
+\[
+ 2x-x^2-h^2=\frac{8y^5+44y^4+68y^3+15y^2-22y-9}
+ {4(1+y)^2U^2}.
+\]
+The numerator divided by $y^2$ increases strictly on $y>0$. Its zero $r$
+lies between $0.55899719920$ and $0.55899719921$ by rational substitution.
+Evaluating $(1-h)/2$ at these bounds gives the displayed interval for $p_*$.
+In particular the required positive range has $y\ge r>5/9$.
+At a common expected substitution length $0<t\le1/10$,
+$p=(1-e^{-2t})/2\le t<p_*$ by $e^{-2t}\ge1-2t$. Thus the uniform
+TBR comparison applies at each such length, including $1/10$.
+\end{proof}
+
+\paragraph{Exact arithmetic certificate.}
+The following procedure checks the finite inequalities for the entire
+interval $y\ge5/9$. It uses polynomials in $z=9y-5\ge0$.
+Set $Y=5+z$, $W=9+Y$, $U_9=Y^2+36Y+162$, $V_9=2Y^2+54Y+243$.
+Substitute
+\[
+ x=Y/W,\quad h=V_9/(2U_9),\quad S=2W^2/V_9,\quad D_0=2WY/V_9.
+\]
+In the sloping local face multiply by $1-S$ and use $(1-S)K=h-D_0$.
+All denominators are positive integer multiples of products of $W,U_9,V_9$.
+Write each inequality in increasing order and subtract the left side
+from the right side. Bring the difference to a common denominator,
+using the maximum exponent of each factor for addition and adding exponents
+for multiplication. The numerator has nonnegative coefficients and in
+each strict test a positive constant term. The executable calculation
+\texttt{checks/certificate.py} lists the vertices, implements the recursions
+with integer coefficient arrays, and checks each coefficient. Its
+\texttt{check\_short} handles the words of lengths $\ell+2$ for
+$2\le\ell\le5$. Its \texttt{check\_envelopes} checks the polygon, terminal,
+long path and joint inequalities. No discretization of $p$ is involved.
+
+\paragraph{Formal scope.}
+The Lean cut model checks~\eqref{difference} on attachment messages,
+Theorem~\ref{unequal} per comparison, Lemma~\ref{identity}, and the
+finite improving witness outside~\eqref{region}. The positive direction
+of Theorem~\ref{exact} uses \texttt{Tests} for the finite inequalities
+above. Lean proves the reduction to these tests, the passage to all word
+lengths, strictness including the boundary, the uniform subcritical gap
+and the sample bounds. The coefficient calculations, the limit of the gaps
+at the endpoint and the graph representation argument are outside the
+kernel proofs. Graph reductions include the simultaneous union bound
+under \texttt{Neighborhood}. The global consistency question remains open.
+
 \begin{thebibliography}{9}
-\bibitem{sp} M.~Steel and D.~Penny. Maximum parsimony and the phylogenetic information in multistate characters. In \emph{Parsimony, Phylogeny, and Genomics}, 162--178, 2006. \href{https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/max_pass.pdf}{\S9.9, p.~178}.
-\bibitem{pc} M.~Steel. \emph{Phylogenetics: challenges and conjectures}. Problem PC2, pp.~3--4. \href{https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/conjectures_updated.pdf}{Problem list}.
-\bibitem{thesis} M.~Steel. \emph{Distributions on bicoloured evolutionary trees}. 1989. \href{https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/msteel_thesis.pdf}{Corollary~7.29}.
-\bibitem{reu} F.~Robinson and E.~A.~Housworth. Statistical consistency of the method of maximum parsimony. Indiana University REU, 2011, pp.~127--136. \href{https://math.indiana.edu/documents/reu/reubook2011.pdf}{Research report}.
-\bibitem{nni} Formal Phylogenetics research project. Short-edge maximum parsimony throughout the nearest-neighbour interchange neighbourhood. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/703}{PR~703}.
+\bibitem{sp} M. Steel and D. Penny. Maximum parsimony and the phylogenetic
+information in multistate characters. In \emph{Parsimony, Phylogeny, and Genomics},
+162--178, 2006.
+\href{https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/max_pass.pdf}{Section 9.9, p. 178}.
+\bibitem{pc} M. Steel. \emph{Phylogenetics: Challenges and Conjectures}.
+\href{https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/conjectures_updated.pdf}{PC2, pp. 3--4}.
+\bibitem{thesis} M. Steel. \emph{Distributions on bicoloured evolutionary trees}.
+Massey University, 1989.
+\href{https://mro.massey.ac.nz/server/api/core/bitstreams/3b02d86e-c511-48a1-9f44-bba96d6a7f81/content}{Corollary 7.29}.
+\bibitem{nni} \emph{A sharp threshold for local maximum parsimony on equal-edge
+binary trees}. Research draft, December 2026.
+\href{https://github.com/vltanh/phylogenetics-open-questions/tree/44544b6866539d5d3084c130a6d0035ba577e629/answers/packages/steel2007-challenges.3-nni-parsimony}{Manuscript and Lean proofs}.
 \end{thebibliography}
 \end{document}
