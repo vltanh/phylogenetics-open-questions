@@ -2,7 +2,7 @@
 
 ## Original model and question
 
-Kishino, Miyata and Hasegawa model each observed indel as presence or absence of a stretch of sequence. Their two-state Markov model gives both transitions rate $\nu/2$ and uses the same $\nu$ across sites. In equations (28)–(33), the binary characters contribute a likelihood alongside the amino-acid substitutions, including a factor for constant binary patterns at substitution sites. On p. 157 the authors note that some stretches may be more prone to indels, as with tandem repeats. On p. 158 they call for a more elaborate indel model. The varying rates requested are therefore rates of indel events along a sequence. [Kishino, Miyata and Hasegawa (1990), pp. 154–155 and 157–158](https://doi.org/10.1007/BF02109483) · [Publisher PDF in the companion library](https://github.com/formal-phylogenetics/lean4-phylo-library/blob/dc4b67075dd3221ed5a814b3513e64f0f30103c8/papers/lean4-phylo-gene-tree/kishino1990/paper.pdf)
+Kishino, Miyata and Hasegawa model each observed indel as presence or absence of a stretch of sequence. Their two-state Markov model gives both transitions rate $\nu/2$ and uses the same $\nu$ across sites. In equations (28)–(33), the binary characters contribute a likelihood alongside the amino-acid substitutions, including a factor for constant binary patterns at substitution sites. On p. 157 the authors note that some stretches may be more prone to indels, as with tandem repeats. On p. 158 they call for a more elaborate indel model. The varying rates requested are therefore rates of indel events along a sequence. [Kishino, Miyata and Hasegawa (1990), pp. 154–155 and 157–158](https://doi.org/10.1007/BF02109483)
 
 ## A tree likelihood with heterogeneous indel rates
 
