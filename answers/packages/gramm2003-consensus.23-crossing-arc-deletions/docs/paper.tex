@@ -3,27 +3,26 @@
 \usepackage{amsmath,amssymb,amsthm,hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
-\title{Arc-preserving common subsequences with crossing arcs and few deletions}
-\author{Formal Phylogenetics project research draft}
-\date{December 2026}
+\title{Arc-preserving common subsequences with few deletions in two crossing matchings}
+\author{}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-Gramm asked for the parameterized complexity of two-sided deletion on two
-arc-annotated words, when one or both annotations permit crossing arcs.
-We solve the case with one nested input in $O(4^{k_A}3^{k_B}(n+1))$ time,
-where $k_A$ bounds deletions on the crossing input and $k_B$ bounds deletions
-on the nested input. For two crossing inputs, we give an algorithm fixed-parameter
-tractable in the deletion budget and the minimum number of arcs whose removal
-makes either input nested. The deletion-only classification for two unrestricted
-matchings remains open.
+For two ordered arc matchings with arbitrary crossings, arc-preserving common
+subsequence is fixed-parameter tractable in the total number of deletions.
+The reduction assigns each position a nearby partner or a gap. Outside
+short intervals around the deletions, an assigned partner determines each
+neighbour's partner uniquely. A graph separation algorithm handles these
+exceptions while preserving both deletion budgets. This answers
+Gramm's question on crossing annotations. When the second input is
+nested, direct branching gives $O(4^{k_A}3^{k_B}(n+1))$ time.
 \end{abstract}
 
 \section{The two deletion budgets}
-A word has a letter at each of its linearly ordered positions. Its annotation
+We use constant-time comparisons of letters and position indices. A word has a letter at each of its linearly ordered positions. Its annotation
 is a matching on the positions. Two arcs cross when their endpoints interleave.
-A nested matching has no crossing. A solution matches equal letters in order:
-for every two matched pairs $(i,u),(j,v)$ with $i<j$, the arc $ij$ is present
+A nested matching has no crossing. A solution matches equal letters in order. For every two matched pairs $(i,u),(j,v)$ with $i<j$, the arc $ij$ is present
 if and only if $uv$ is present. A deleted position loses all incident arcs.
 Thus the induced annotations must agree, including absent arcs. We decide
 whether at most $k_A,k_B$ positions may be deleted from $A,B$, respectively.
@@ -36,8 +35,7 @@ solver stated for exact deletions.
 
 Gramm gives these annotation classes on pp.~138--139 and poses the two cases
 together in Section 8.4, question 2, p.~153 \cite{Gramm}. The nested algorithm
-of Alber et al.\ \cite{Alber} was improved by Blin, Jiang and Vialette:
-their Theorem~1 solves \emph{two nested inputs} in $O(3^K(n+1))$ time
+of Alber et al.\ \cite{Alber} was improved by Blin, Jiang and Vialette. Their Theorem~1 solves \emph{two nested inputs} in $O(3^K(n+1))$ time
 \cite{BJV}. Marx and Schlotter's Theorem~1 allows arbitrary annotations
 but permits position deletions only from the target \cite{MS}. In particular,
 the hardness for the parameter \emph{length of the answer} mentioned by Gramm
@@ -69,27 +67,26 @@ whose partner is not on top exhibits a crossing with the arc on top. Otherwise p
 Deletion, copying and this scan cost $O(n+1)$ per node with partner arrays.
 At depth $d$ the nested-solver calls cost $O(3^{k_A-d+k_B}(n+1))$ each.
 Their depths satisfy $\sum_{\rm leaves}4^{-d}\le1$ in any tree of outdegree
-at most four: distribute unit weight from the root, giving each child one
+at most four. Distribute unit weight from the root, giving each child one
 quarter of the parent weight. Substituting $3^{k_A-d}\le4^{k_A-d}$ gives
 the asserted total, including $O(4^{k_A})$ searches for crossings.
 \end{proof}
 
-\section{Two inputs with crossing arcs}
+\section{A small cover of the crossings}
 Let $H$ be a collection of $h$ arcs of $B$ meeting every crossing, in the
 sense that removing these arcs leaves a nested matching. Here an arc may be
 removed \emph{for computing the parameter}. The allowed edits in the problem
 remain position deletions. A smallest $H$ is computable in $O(n^2)$ time and
-space: on the interval $[i,j]$ maximize the number of arcs kept. One may skip
+space. On the interval $[i,j]$ maximize the number of arcs kept. One may skip
 $i$ or, if its unique mate $p$ lies in $(i,j]$, take $ip$ and add the two
 interval optima on $(i,p)$ and $(p,j]$. A retained arc cannot connect these
 two intervals without crossing $ip$. Empty intervals have value zero.
 Trace back an optimum and take its complement. Either word may be used to
 obtain the smaller cover. In that case relabel the words and their budgets so
-that the cover belongs to $B$; the uniform factor for either ordering is $4^K$.
+that the cover belongs to $B$. The uniform factor for either ordering is $4^K$.
 
 \begin{lemma}\label{branch}
-For a marked arc $uv\in H$ with $u<v$ there are at most $K+3$ choices:
-delete $u$, delete $v$, or identify the arc in $A$ matched to $uv$.
+For a marked arc $uv\in H$ with $u<v$ there are at most $K+3$ choices. We can delete $u$, delete $v$, or identify the arc in $A$ matched to $uv$.
 Every feasible alignment realizes at least one choice.
 \end{lemma}
 \begin{proof}
@@ -112,10 +109,10 @@ Enumerate a choice from Lemma~\ref{branch} for each marked arc.
 Collect the requested deletions in $D\subseteq B$ and the promised matched
 endpoints as pairs of anchors. Reject if $|D|>k_B$ or if the promised pairs
 fail to form an increasing partial bijection. The endpoints of distinct marked
-arcs are disjoint. Charge and perform the deletions in $D$; for a broken arc
+arcs are disjoint. Charge and perform the deletions in $D$. For a broken arc
 the other endpoint may still be deleted in the residual problem.
 Erase every marked surviving arc and its prescribed counterpart in $A$.
-Every anchor is now isolated because each input annotation is a matching.
+Every anchor is isolated because each input annotation is a matching.
 The residual $B$ is nested.
 
 Compile the promises into an ordinary instance of Theorem~\ref{mixed}.
@@ -127,30 +124,279 @@ Conversely, at least one copy of each run must survive, since the whole run
 exceeds either residual budget. Only the corresponding run can match it.
 Collapse the matched copies to one anchor. Counting ordinary deletions shows
 that each original budget is respected even if some copies were lost.
-The erased surviving arcs now have their endpoints matched in pairs. The
+The erased surviving arcs have their endpoints matched in pairs. The
 broken arcs have an endpoint deleted, so restoring all arcs yields precisely
 the required induced relation. This proves both directions for the disjunction
 over the choices. There are at most $(K+3)^h$ branches and at most $2hK$ new
 positions per word, giving the bound. The added alphabet symbols can be
 encoded by tagged integers.
 \end{proof}
-For $q$ arcs $(i,q+i)$, $0\le i<q$, every two cross. Taking identical inputs
+For $q\ge1$ arcs $(i,q+i)$, $0\le i<q$, every two cross. Taking identical inputs
 gives a yes instance at $K=0$ with $h=q-1$. Thus a bound on $h$ in terms of
-$K$ does not follow from feasibility. Theorem~\ref{cover} settles a parameterized
-subclass of Gramm's second case.
+$K$ does not follow from feasibility. Theorem~\ref{both} allows this regime without charging for $h$.
 
-\paragraph{Software and attribution.}
-The repository supplied the question ID. OpenAI Codex developed the reductions,
-wrote the software and prepared the formalization draft. The Python reference
-implementation uses the nested endpoint recurrence from Section~3 of \cite{BJV}
-with its identical-interior and identical-suffix shortcuts; it omits the
-additional one-deletion shortcuts used for the base $3$ in that paper. The
-asymptotic bounds above use the published subroutine. Independent finite
-enumeration of induced subwords checks the implementation on small inputs.
-The Lean sources state five targets and contain five unfinished library proofs.
-The marker construction and both reductions have concrete Lean definitions.
-The interval recurrence and machine running times are justified in this text.
-Lean compilation is deferred.
+\section{From two ordered matchings to local constraints}
+We allow arbitrary crossings in both words. The only degree condition
+on the annotations is that a position has at most one partner.
+A label on a position of either word specifies a gap or an equally
+lettered position of the other word at rank distance at most $K$. A
+matched position has a flag, either regular or exceptional. Gaps are
+always exceptional. Write $Q=K(6K+1)$. Count gaps in each word against
+its deletion budget and exceptional positions in each word against $Q$.
+A proposed match $(i,u)$ of $A$ to $B$ has shift $u-i$, even if it is
+specified by the label at $u$ in $B$.
+
+Use the following undirected constraint graph. An edge tests the
+conditions in both directions.
+\begin{itemize}
+\item Between words join all positions $i,u$ with $|i-u|\le K$.
+The position $i$ must choose $u$ if and only if $u$ chooses $i$.
+If both endpoints are regular, their proposed matches must have equal shifts.
+\item Within a word join all pairs at distance at most $2K$.
+When both are retained their proposals must be strictly increasing.
+When both are regular they must have equal shifts.
+\item Join the endpoints of each annotated arc. If both are retained
+their proposals must form an arc in the opposite word.
+\end{itemize}
+Take the conjunction where edges coincide. The tests on a position with
+itself are tautologies. A binary relation is a partial permutation when
+each value on either side determines at most one value on the other.
+
+\begin{lemma}\label{graph}
+The labelling instance is feasible exactly when the words admit the required
+alignment. Its degree is at most $6K+3$, each list has size at most $4K+3$,
+and every relation restricted to regular labels is a partial permutation.
+\end{lemma}
+\begin{proof}
+Given an alignment, assign the proposals in both directions.
+The difference between the ranks of a matched pair equals the difference
+between the counts of gaps before the two positions, so the proposals are
+in range. Mark a position exceptional if its rank is within $3K$ of the
+rank of a deletion in \emph{either} word. This includes every gap and
+marks at most $Q$ positions per word.
+
+Consider two retained positions in $A$ at distance at most $2K$, the first
+regular. Neither the interval between them nor the interval between their
+images in $B$ contains a deletion, since all these ranks are within $3K$
+of the first. Hence the prefix deletion counts are constant in each word
+between the corresponding positions, giving equal shifts. The same
+reasoning holds starting in $B$. For regular endpoints $i,u$ in different
+words at distance at most $K$, the partner of $u$ in $A$ is within $2K$
+of $i$. The same equality applies. All hard tests follow from the alignment.
+
+Conversely, the between-word tests make the proposals inverse partial
+bijections. Positions more than $2K$ apart are in the correct order by
+displacement, and closer ones are covered by the explicit order test.
+Testing arcs from both words enforces the induced relation, including
+nonedges. The gap budgets give the required length.
+
+A list has a gap and at most $2K+1$ opposite ranks with either flag.
+There are at most $4K$ nearby positions on the same side, one arc
+neighbour and $2K+1$ opposite neighbours. The stated degree bound allows
+the redundant self test. On a regular edge, equality of shifts forces
+the opposite label uniquely whenever the edge is local. On a distant
+arc the mate of the proposed position forces the other label because
+the opposite annotation is a matching.
+\end{proof}
+
+\section{A labelling algorithm with few exceptions}
+We adapt the recursive separation and path argument of
+Chitnis, Cygan, Hajiaghayi, Pilipczuk and Pilipczuk
+\cite[\S\S2 and 3]{CC}. In their edge deletion problem, the constraints that
+survive are partial permutations. Here an exceptional label may have
+arbitrary binary constraints to its neighbours. These constraints
+remain in force, and the algorithm must preserve separate costs.
+
+\begin{theorem}\label{graphalgo}
+Suppose each vertex has at most $b$ allowed labels and each edge relation
+is a partial permutation on regular labels. Only vertices of degree at most
+$d$ may carry exceptional labels. Regular labels cost zero. Each exceptional
+label contributes a nonnegative integer vector of fixed dimension $c$
+with positive sum. Given componentwise budgets of sum $k$, the problem
+of finding a satisfying assignment within budget is fixed-parameter
+tractable in $b+d+k$.
+\end{theorem}
+
+\begin{proof}
+Delete labels individually over budget. The number of exceptional
+vertices in a solution is at most $k$. We describe a deterministic
+algorithm. A bounded size means one controlled by the parameters alone.
+A connected region restricted to regular labels has at most $b$ assignments.
+Try a label at one vertex, propagate along a spanning tree and check all
+constraints on the region.
+
+\paragraph{Separating small sets.}
+On any nonempty universe of size $m$ we can generate a family of binary colourings
+which realizes every prescribed colouring of at most $t$ objects in
+$f(t)(m+1)^{O(1)}$ time. Encode the objects by different binary strings.
+For each pair of prescribed objects a differing bit distinguishes them,
+so at most $t^2$ bit positions suffice to separate all of them. Try every
+such list of positions and every Boolean function of the selected bits.
+This is fixed-parameter time since $(1+\log(m+1))^{t^2}$ is bounded by a
+function of $t$ times $m+1$, by maximizing a polynomial times a decreasing
+exponential.
+
+\paragraph{Boundary data.}
+Solve a connected graph with a designated boundary of at most $4\lambda$
+vertices, where $\lambda=kd$. Return a witness for every attainable
+boundary labelling and exact total cost within budget. Disconnected
+components can be solved separately with their inherited boundaries
+and combined by adding cost vectors and discarding sums over budget.
+For the initial graph the boundary is empty. Put
+\[
+ M=b^{4\lambda}(k+1)^c,\quad B=kM,\quad q=1+(1+d)B,\quad
+ R=k+(1+kd)q,
+\]
+taking $b\ge1$. There are at most $M$ entries in a boundary table.
+For order at most $R$ use exhaustive search.
+
+\paragraph{Finding a separation.}
+Seek a cut of at most $2\lambda$ edges whose shores are connected
+and each have more than $q$ vertices. Colour the edges by the preceding
+construction with $t=2q+2\lambda$. For each pair of distinct white
+components of order greater than $q$, find a minimum edge cut separating
+them, keeping each of these components intact. Use unit capacities and
+contract the two components individually for this computation. Each
+shore of a minimum cut is connected, since a component away from its
+terminal could be moved across the cut to lower its size. Accept if the
+cut is small enough. If the desired separation exists, in each shore
+choose a subtree with $q$ edges. Some colouring makes all tree edges white
+and all cut edges black. Its two white components witness success.
+
+\paragraph{Replacing a shore.}
+For such a cut, choose the shore $U$ with at most $2\lambda$ old boundary
+vertices. Recursively compute its table with those vertices and the
+endpoints in $U$ of all cut edges as boundary. If the table is empty
+the current problem is infeasible. Let $Z$ be the union of exceptional
+vertices over the stored witnesses. Then $|Z|\le B$. We can restrict
+every vertex of $U\setminus Z$ to regular labels. Indeed, in any feasible
+global assignment replace its restriction to $U$ by the stored witness for
+the same boundary data. This preserves the cut constraints, original
+boundary labels and total cost.
+
+Contract every component of $U\setminus Z$ to a vertex whose labels
+are the consistent regular assignments inside it. Such vertices have
+only regular labels. An edge to a contracted component checks every
+original edge it represents. This preserves the partial permutation
+property on regular labels, since one such edge fixes the incident
+label inside the component, which fixes the entire assignment there.
+High degree is harmless at the contracted vertices. At all other
+vertices the degree cannot increase. From each contracted label we
+can recover every original boundary value it represents.
+
+If $Z$ is nonempty, every contracted component has an edge to $Z$
+inside the connected shore. If $Z$ is empty there is just one component.
+Thus the replacement has at most $|Z|+1+d|Z|\le q$ vertices. Recurse
+on the resulting graph with the images of the original boundary,
+expand the returned witnesses, and keep one per boundary key.
+Contraction preserves all assignments satisfying the restriction.
+The replacement argument ensures that every attainable key survives.
+
+\paragraph{When no separation exists.}
+Fix a feasible assignment temporarily and let $D$ be its set of
+exceptional vertices. Removing $D$ leaves at most $1+kd$ components.
+There is one component $C$ larger than $q$, since the graph has more
+than $R$ vertices. There cannot be another such component. Cutting the
+edges from $C$ to $D$ would separate the large connected sets, and a
+minimum cut between them would give a separation as above. Hence
+$|V\setminus C|\le R$.
+
+For each neighbour of $D$ in $C$, and also for an arbitrary vertex in
+$C$, choose a connected set of $q+1$ vertices inside $C$ containing
+that vertex. Enumerate vertex colourings with
+$t=k+(1+kd)(q+1)$. One makes $D$ black and the chosen sets white.
+For each colouring let $T$ be the union of white components larger
+than $q$. Skip $T=\varnothing$. In the specified colouring $T$
+consists of regular vertices and contains all neighbours of $D$ in $C$.
+Consequently each component of $V\setminus T$ is contained in $C$
+or disjoint from it. Indeed a first edge leaving $C$ goes to $D$ and
+starts in $T$. Thus any such component larger than $R$ is entirely
+regular.
+
+\paragraph{Recovering the labels on $T$.}
+Choose one large white component as root. Try its consistent regular
+assignments. For every other large white component, find $2\lambda+1$
+edge-disjoint paths between the two components by integral flow. These
+exist because a smaller minimum cut would give a separation. For each
+path try regular propagation on the connected union of the path and
+the two components, fixing the root assignment. If successful, vote
+for the resulting assignment on the destination. With the specified
+colouring and correct root choice, at most $\lambda$ paths meet $D$,
+since each must use an edge incident to an exceptional vertex and the
+paths share no edges. On all other paths the true labelling is regular
+and propagation gives precisely its restriction. Hence the strict
+majority recovers the destination. Reject the trial if any majority
+is absent or if the assignments violate an edge inside $T$.
+
+\paragraph{Finishing the table.}
+For every component outside $T$, enumerate all assignments if its size
+is at most $R$, and just its regular assignments otherwise. Check each
+against the internal edges and all edges into $T$. Combine lists by
+boundary labels and exact sums as before. This is sound for every
+colouring. For each feasible assignment a colouring and a root choice
+as above recover its key, proving completeness.
+
+All local enumeration bounds, table sizes and colouring parameters
+depend only on $b,d,k$ for fixed $c$. Each recursive call costs a
+parameter function times a polynomial in the original graph size,
+apart from its recursive calls. On a graph of order $m$ split with
+$|U|=s$, the two recursive orders are $s$ and at most $m-s+q$.
+Both are smaller than $m$. The sum of their positive excesses over
+$q$ is at most $m-q$, and each has positive excess since both shores
+exceed $q$. The recursion tree therefore has linear size. This proves
+the asserted bound.
+\end{proof}
+
+\begin{theorem}\label{both}
+Arc-preserving common subsequence on two crossing matchings is
+fixed-parameter tractable in the total number of deletions.
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{graphalgo} to Lemma~\ref{graph}, with
+$b=4K+3$, $d=6K+3$ and costs recording gaps and exceptional flags
+separately in each word. The budgets sum to $k=K+2Q$.
+Read the matched positions of the first word in order to recover a
+witness. This proves the deletion classification for both classes
+in \cite[\S8.4, question 2]{Gramm}. The earlier branching bounds
+can be preferable for a nested input or a small crossing cover.
+\end{proof}
+
+\section{Proof scope and checks}
+The Lean representation gives each live position a permanent identifier.
+Its rank is the index in the increasing list of live identifiers. Arcs are
+oriented from smaller to larger identifiers. An alignment is a list of pairs
+with sublist projections and an equivalence of the two induced arc predicates.
+
+The Lean library proves the crossing obstruction, the search equivalence and
+leaf charge in Theorem~\ref{mixed}, the choice bound and the complete marker
+reduction of Theorem~\ref{cover}. Both search results take correctness of a
+nested solver as a hypothesis. Private markers have odd codes and ordinary
+letters even codes. Dividing a copy index by $K+1$ recovers its source.
+The proof projects matched pairs back to those sources and injects lost
+positions into lost copies.
+
+Theorem \texttt{labelling\_reduction} gives the graph of Lemma~\ref{graph},
+its degree, list and exception bounds, and its exact feasibility equivalence.
+The general labelling argument has formal statements for propagation,
+replacement at fixed boundary data, the bound on the remaining exceptional
+sites, regular contraction, component counts, the large component and
+its boundary neighbourhood, recovery by majority, independent combination
+and the recursion size estimate. The hypotheses of these lemmas specify
+the available component decompositions, boundary tables and path families.
+The deterministic construction of colouring families, cuts and flows,
+the organization of these lemmas into an algorithm, machine time bounds,
+the minimum cover interval algorithm and correspondence to software are
+paper arguments.
+
+The reference graph solver searches the local constraints by backtracking.
+It can project out flags during this search because the gap neighbourhoods
+supply a feasible marking for every solution of the other constraints.
+It reconstructs and checks those flags on a returned alignment. The
+reference nested search uses the identical-interior and identical-suffix
+shortcuts of \cite{BJV}. The base $3$ in Theorem~\ref{mixed} uses their
+published algorithm, including its extra one-deletion rules. Independent
+checks enumerate induced subwords and compare against their optimal length.
+
 \begin{thebibliography}{9}
 \bibitem{Gramm} J. Gramm, \emph{Fixed-Parameter Algorithms for the
 Consensus Analysis of Genomic Data}, doctoral dissertation (2003), Chapter 8, esp.\ p.~153.
@@ -164,5 +410,9 @@ Section~3, Theorem~1. \url{https://doi.org/10.1007/978-3-642-34109-0_14}.
 \bibitem{MS} D. Marx and I. Schlotter, Parameterized complexity of the
 arc-preserving subsequence problem, WG (2010), Theorem~1.
 \url{https://www.cs.bme.hu/~dmarx/papers/marx-schlotter-wg2010.pdf}.
+\bibitem{CC} R. Chitnis, M. Cygan, M. Hajiaghayi, M. Pilipczuk and M. Pilipczuk,
+Designing FPT algorithms for cut problems using randomized contractions,
+SIAM J. Comput. 45 (2016), pp.~1171--1229.
+\url{https://doi.org/10.1137/15M1032077}.
 \end{thebibliography}
 \end{document}

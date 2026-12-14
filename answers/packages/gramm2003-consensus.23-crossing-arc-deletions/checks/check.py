@@ -1,5 +1,6 @@
 from itertools import combinations, product
 import random
+from bands import build, solve, certificate
 from solver import Word, crossing, minimum_cover, mixed, near_nested
 
 
@@ -34,9 +35,43 @@ def optimal(a, b):
     raise AssertionError
 
 
+def check_graph(a, b, ka, kb, expected):
+    pairs = solve(a, b, ka, kb)
+    assert (pairs is not None) == expected, (a, b, ka, kb, expected, pairs)
+    if pairs is None:
+        return
+    assert len(pairs) >= max(len(a.letters)-ka, len(b.letters)-kb)
+    for i, u in pairs:
+        assert a.letters[i] == b.letters[u]
+    for (i, u), (j, v) in combinations(pairs, 2):
+        assert i < j and u < v
+        assert ((i, j) in a.arcs) == ((u, v) in b.arcs)
+
+
+def bands():
+    # Every selected subset gives a positive certificate, even across broken arcs.
+    for edges in matchings(list(range(6))):
+        a = Word((0, 1, 1, 0, 1, 0), edges)
+        for keep in combinations(range(6), 4):
+            b = a.restrict(keep)
+            certificate(build(a, b, 2, 0), list(zip(keep, range(4))))
+    # Force long regular regions on both sides of an interior gap.
+    for n in (26, 41):
+        a = Word(tuple(range(n)), tuple((i, i+n//2) for i in range(n//2)))
+        for gap in (0, n//2, n-1):
+            b = a.drop(gap)
+            check_graph(a, b, 1, 0, True)
+            check_graph(b, a, 0, 1, True)
+            c = Word(b.letters, b.arcs[1:])
+            check_graph(a, c, 1, 0, False)
+            check_graph(c, a, 0, 1, False)
+    print("Gap neighborhoods and induced arc checks passed.")
+
+
 def check(a, b, length, optimum):
     ka, kb = len(a.letters) - length, len(b.letters) - length
     expected = length <= optimum
+    check_graph(a, b, ka, kb, expected)
     assert near_nested(a, b, ka, kb) == expected, (a, b, length)
     if not crossing(b):
         assert mixed(a, b, ka, kb) == expected
@@ -58,9 +93,20 @@ if __name__ == '__main__':
     for _ in range(700):
         a, b = draw(), draw()
         opt = optimal(a, b)
+        ka, kb = rng.randrange(len(a.letters)+1), rng.randrange(len(b.letters)+1)
+        check_graph(a, b, ka, kb, opt >= max(len(a.letters)-ka, len(b.letters)-kb))
+        assert near_nested(a, b, ka, kb) == (opt >= max(len(a.letters)-ka, len(b.letters)-kb))
         for length in {opt, min(len(a.letters), len(b.letters), opt + 1)}:
             check(a, b, length, opt)
             count += 1
+    import sys
+    if "--exhaustive" in sys.argv:
+        for a, b in product(words(4, (0, 1)), repeat=2):
+            opt = optimal(a, b)
+            for length in {opt, min(4, opt+1)}:
+                check(a, b, length, opt)
+                count += 1
+    bands()
     cover_cases = 0
     for arc_set in pool[8]:
         word = Word((0,) * 8, arc_set)
