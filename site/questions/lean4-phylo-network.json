@@ -1246,7 +1246,7 @@
    "tag": "direction",
    "state": "partial",
    "at": "Discussion (Uncertainty in the number of hybridizations), p. 18",
-   "answer": "A draft on GitHub shows that scores from the same locus can be almost perfectly correlated even when the quartets share no taxa. Thus taxon overlap alone cannot calibrate a comparison of network pseudolikelihoods.",
+   "answer": "The paper's condition for independence holds in one reading and fails in the other. Under the network multispecies coalescent with independent inheritance on a binary network, the quartets that a gene tree displays on two 4-taxon sets that overlap in at most one taxon are independent when the two 4-taxon subnetworks share no internal edge of the network, every edge of the network on both being the pendant edge of a common taxon; the Lean formalization lean4-snaq proves this. If only the internal edges of the two induced 4-taxon networks are asked to lie on different edges of the network, independence fails: on a tree with the cherries $(a, e)$ and $(d, f)$, the sets $\\{a, b, c, d\\}$ and $\\{e, f, g, i\\}$ are disjoint and their quartet trees have their internal edges on different edges, and lean4-snaq proves in Lean that the gene tree does not display $ad|bc$ and $ef|gi$ independently (numerically, the probability of both is about $0.164$, against about $0.334^2$ for independence). A draft on GitHub shows that scores from the same locus can be almost perfectly correlated even when the quartets share no taxa. Thus taxon overlap alone cannot calibrate a comparison of network pseudolikelihoods.",
    "by": [
     {
      "relation": "partial_answer",
@@ -1567,6 +1567,14 @@
      }
     }
    ]
+  },
+  {
+   "id": "snaq.9",
+   "text": "Prove that the quartet CF equations of a level-1 network of known topology have a unique solution in its branch lengths and inheritance probabilities, and not only finitely many, in the cases where the paper finds as many algebraically independent equations as parameters (cycles of five or more nodes, good diamonds, the bad diamond I with its composite parameters, the good triangle with $t_{12} = 0$ and the bad diamond II with $t_{13} = 0$), so that these parameters are identifiable.",
+   "kind": "theoretical",
+   "tag": "problem",
+   "at": "S1 Text, Sect. 3.1, Identifiability of parameters in a 5-taxon network (Appendix C.1 of arXiv:1509.06075v3, p. 33)",
+   "answer": "Finitely many solutions give a map that is finite-to-one off a set of measure zero (local identifiability), not one that is injective off such a set, as the paper's generic identifiability asks; Allman, Baños, Garrote-López and Rhodes (2024, App. A.1) call the paper's parameter results local. Uniqueness fails in one of the paper's cases: on the good triangle on six taxa, two in each subtree, with $t_{12} = 0$, the map from the other six parameters to the quartet CFs is at most 2-to-1 where an explicit denominator does not vanish, and is 2-to-1 on a nonempty open set of parameters, which the Lean formalization lean4-snaq proves and Allman, Baños, Garrote-López and Rhodes (2024, Sect. 6) indicate from computations they do not show. In the other cases lean4-snaq proves uniqueness in Lean, for a cycle of a level-1 network on $n$ taxa with $\\gamma \\in (0, 1)$ and positive tree edges: the parameters around a cycle of five or more nodes; those of a good diamond, for all parameters when a subtree next to a hybrid edge has two taxa or more, and off an explicit set of measure zero when the subtree below the hybrid node and the subtree opposite it have two taxa or more (on that set, with one taxon next to each hybrid edge, other parameters give the same CFs); the composite parameters $\\gamma(1 - e^{-t_0})$ and $(1 - \\gamma)(1 - e^{-t_1})$ of the bad diamond I, with $t_{11}$ on five taxa, while $\\gamma$, $t_0$ and $t_1$ are not identifiable; and the other five parameters of the bad diamond II with $t_{13} = 0$, off the same set of measure zero. Allman, Baños, Garrote-López and Rhodes (2024, Theorem 30) determine which numerical parameters of a binary level-1 network without 2-cycles quartet CFs identify: all but the pendant edge lengths, the inheritance probability of each 3-cycle and the lengths of the six edges in and adjacent to it, and the parameters of 4-cycles that their Proposition 29 states."
   }
  ],
  "lean4-phylo-network/banos2019": [
@@ -1577,7 +1585,7 @@
    "tag": "direction",
    "state": "solved",
    "at": "Sect. 10 (Discussion), p. 529; also Sect. 1 (Introduction), p. 496",
-   "answer": "NANUQ tests treelike quartet counts. TINNiK and NANUQ+ use a broader equality-line cut test that includes anomalous $3_2$-cycles and tests Baños’s Big Cycle criterion. The test distinguishes four-cycles generically under the stated NMSC assumptions.",
+   "answer": "NANUQ tests treelike quartet counts. TINNiK and NANUQ+ use a broader equality-line cut test that includes anomalous $3_2$-cycles and tests Baños’s Big Cycle criterion. The test distinguishes four-cycles generically under the stated NMSC assumptions. The Lean formalization lean4-banos2019 proves the population statements behind such a test: for generic parameters, the three concordance factors of four taxa are distinct (the Big Cycle property) exactly when their induced unrooted network has a 4-cycle (Theorem 3); without a 4-cycle they are not all distinct, for any parameters (Proposition 9); and with a $3_2$-cycle the concordance factor that differs from the other two can be the smallest, as the concordance factors of $3_2$-cycles fill the set $I$ of Proposition 7 except its vertices, which the printed proposition includes.",
    "by": [
     {
      "relation": "resolution",
@@ -1652,7 +1660,7 @@
    "tag": "direction",
    "state": "claimed",
    "at": "Sect. 10 (Discussion), p. 529",
-   "answer": "A draft on GitHub gives a sharp deterministic decoder for Baños’s reduced topology when $2t+e<n-3$, where $t$ quartet calls are wrong and $e$ are erased. Squirrel studies reconstruction from richer direction-labelled quarnets in simulations.",
+   "answer": "Without errors, the orderings of the quartet concordance factors determine, for generic parameters, the network $\\tilde N$ obtained from $N^-$ by contracting its 2- and 3-cycles and undirecting the hybrid edges of its 4-cycles, once the nodes of degree two that the contraction leaves are suppressed (Theorem 4). As printed, without that suppression, Theorem 4 is false, as the report of the Lean formalization lean4-banos2019 observes: a binary tree and the same tree with a 2-cycle on the pendant edge of a taxon have the same orderings for all parameters. The formalization proves Theorem 4 in Lean in the corrected form: for generic parameters, two binary level-1 networks on the same taxa with the same orderings have isomorphic networks $\\tilde N$. A draft on GitHub gives a sharp deterministic decoder for Baños’s reduced topology when $2t+e<n-3$, where $t$ quartet calls are wrong and $e$ are erased. Squirrel studies reconstruction from richer direction-labelled quarnets in simulations.",
    "by": [
     {
      "relation": "resolution",
@@ -1773,7 +1781,7 @@
    "tag": "direction",
    "state": "solved",
    "at": "Background, p. 2 (see also Sources of error, p. 21)",
-   "answer": "NANUQ+ automates the level-1 network assembly. Given the tree of blobs, it scores possible cycle resolutions from quartet data, combines compatible cycle choices and exports the resulting network in extended Newick through MSCquartets.",
+   "answer": "NANUQ+ automates the level-1 network assembly. Given the tree of blobs, it scores possible cycle resolutions from quartet data, combines compatible cycle choices and exports the resulting network in extended Newick through MSCquartets. The Lean formalization lean4-nanuq proves Theorem 34, on which the reading of the splits graph rests, in a corrected form that also suppresses the vertex of degree two left by contracting a 2-cycle. It proves the converse that the paper states without proof: the graphs of Theorem 34 of two binary level-1 networks are isomorphic, keeping the taxa, exactly when the two networks with their 2- and 3-cycles contracted and their 4-cycles undirected are. So the frontier of any frontier-minimal splits graph for the network's split system determines that network. It also proves Theorem 36 through Steps 4 and 5, when no set of four taxa has the centroid concordance factor: with probability tending to one, every output of Step 5 is such a splits graph.",
    "by": [
     {
      "relation": "resolution",
@@ -1823,7 +1831,7 @@
    "tag": "problem",
    "state": "partial",
    "at": "Splits graphs from the network quartet distance, after Corollary 31, p. 14",
-   "answer": "A draft gives a five-taxon level-1 separation of frontier and quadrangular edge minimality and a six-taxon example with two quadrangular edge minima that also minimize the frontier. The results leave a general uniqueness characterization open.",
+   "answer": "The Lean formalization lean4-nanuq takes a splits graph to be a split network of Huson, Rupp and Scornavacca (2010), the definition that the paper cites, with an isometric colouring; the paper's paraphrase asks only that deleting the edges of one colour leave two components. For a circular split system that contains the trivial splits, on three taxa or more, it proves in Lean that every output of the Circular Network Algorithm is frontier-minimal (Proposition 30, which fails without the trivial splits) and has the fewest edges among the splits graphs for the same system whose bounded faces are parallelograms (Dress, Huson 2004, Lemma 3). A draft gives a five-taxon level-1 separation of frontier and quadrangular edge minimality, under the paraphrase (its five-taxon graph need not have an isometric colouring), and a six-taxon example with two quadrangular edge minima that also minimize the frontier. The results leave a general uniqueness characterization open.",
    "by": [
     {
      "relation": "partial_answer",
@@ -2099,7 +2107,8 @@
    "text": "How should the test levels $\\alpha$ and $\\beta$ be chosen for empirical data, given that appropriate values depend on the noise in the data? Fuller guidance is deferred to a future paper for empiricists.",
    "kind": "experimental",
    "tag": "direction",
-   "at": "The NANUQ algorithm for inference, Testing empirical quartet counts, p. 19"
+   "at": "The NANUQ algorithm for inference, Testing empirical quartet counts, p. 19",
+   "answer": "Theorem 36 asks for levels $\\alpha_m \\to 0$ chosen for the network, with any fixed $\\beta$. The Lean formalization lean4-nanuq proves it with the correction that no set of four taxa has the centroid concordance factor $(1/3, 1/3, 1/3)$, for levels that its proof builds from a tail of $\\chi^2_2$ and takes as their maximum over the sets of four taxa. The paper's proof takes the minimum of levels that depend on the unknown parameter of the null, and at the minimum the test need not reject (proved in Lean). At the centroid, which a $3_2$-cycle can reach, the star test rejects with probability tending to $\\beta$ only. The sequences of both levels in the proof of ECToBlob's Theorem 8.2, which tend to zero and do not depend on the network, make NANUQ classify every set of four taxa as its population concordance factor does, with probability tending to one, on any phylogenetic network under the network multispecies coalescent (ECToBlob, Remark 8.3; proved in Lean by lean4-ectoblob). These results concern the limit of many gene trees, not the choice of levels for a finite data set."
   },
   {
    "id": "nanuq.5",
@@ -2108,7 +2117,7 @@
    "tag": "direction",
    "state": "partial",
    "at": "The NANUQ algorithm for inference, Testing empirical quartet counts, p. 19",
-   "answer": "A draft gives an exact finite-count test of the truncated three-segment model and shows why a single quartet cannot generally identify a three-cycle. Upstream NANUQ integration remains open.",
+   "answer": "A draft gives an exact finite-count test of the truncated three-segment model and shows why a single quartet cannot generally identify a three-cycle. Upstream NANUQ integration remains open. The Lean formalization lean4-nanuq proves that a $3_2$-cycle of a binary level-1 network can give the centroid $(1/3, 1/3, 1/3)$, where the three segments cross, at positive branch lengths and independent inheritance, and that Theorem 36 as printed fails there. It proves Proposition 10 at any inheritance correlation, by an argument on the whole network that uses neither the formula of Figure 5 nor its extension, asserted in the paper, to quartet networks with other small cycles: when the edge leaving the hybrid node of every cycle with at least three edges and two taxa below it has length at least $\\log(5/4)$, a set of four taxa has a tree-like concordance factor exactly when its quartet network has no $4_1$-cycle.",
    "by": [
     {
      "relation": "partial_answer",
@@ -2250,7 +2259,7 @@
    "tag": "direction",
    "state": "partial",
    "at": "Variants of NANUQ, p. 21",
-   "answer": "Allman, Baños and Rhodes (2022) recover the reduced rooted triples and induced quartet networks from population logDet distances under an ultrametric level-1 coalescent mixture. After unrooting and contracting the small cycles these give the quartet topologies needed by NANUQ's distance. Section 7 sketches a rooted-triple variant. A calibrated finite-data replacement and its pipeline were left for further work.",
+   "answer": "Allman, Baños and Rhodes (2022) recover the reduced rooted triples and induced quartet networks from population logDet distances under an ultrametric level-1 coalescent mixture. After unrooting and contracting the small cycles these give the quartet topologies needed by NANUQ's distance. Section 7 sketches a rooted-triple variant. A calibrated finite-data replacement and its pipeline were left for further work. The Lean formalization lean4-nanuq proves that Steps 3 to 5 recover the network of Theorem 34 from these quartet topologies: on the distance computed from them, Neighbor-Net returns the weighted split system $2^{-k}\\omega_{N^-}$ of Corollary 24, and only it, and every output of the Circular Network Algorithm on that system is a frontier-minimal splits graph whose frontier is the graph of Theorem 34. So a replacement of Steps 1 and 2 that infers these topologies with probability tending to one gives a statistically consistent method.",
    "by": [
     {
      "relation": "partial_answer",
@@ -4734,7 +4743,8 @@
    "text": "Use CAMUS within a heuristic search that explores different constraint trees, which could improve its accuracy (as allowing the input tree to change improves PhyloNet-MPL).",
    "kind": "experimental",
    "tag": "direction",
-   "at": "§6 Conclusion, p. 11"
+   "at": "§6 Conclusion, p. 11",
+   "answer": "Every rooted binary level-1 network is obtained by adding edges to one of its displayed trees, and Theorem 1 holds against every network built on the constraint tree in the sense of Definition 1; the Lean formalization lean4-camus proves both. So the best of CAMUS's outputs over all rooted binary trees on the taxa displays as many quartets of $Q$ as any rooted binary level-1 network. Section 3.2 states that any displayed tree of a network can serve as its basis: this holds when a child of the root is an outgroup leaf, and can fail when a child of the root is a reticulation (lean4-camus, in Lean). No choice of constraint tree removes the ties of the objective: when $Q$ is a multiset version of the quartets displayed by the true network, a network with more reticulations, or with as many and a deeper donor, can display them all (lean4-camus, in Lean; lean4-camus.1)."
   },
   {
    "id": "camus.2",
@@ -4847,7 +4857,7 @@
    "tag": "direction",
    "state": "partial",
    "at": "§6 Conclusion, p. 11",
-   "answer": "A draft gives a simultaneous quartet test and a minimum-budget stopping rule under a displayed-tree coalescent mixture with a correct base. It gives exact counts for separated quartet witnesses and an eight-taxon example where the optimal score stays flat between one and two reticulations before increasing at three. Comparative empirical accuracy with two or more reticulations remains open.",
+   "answer": "Section 2.4 computes, for each $k$, a network with exactly $k$ reticulations that satisfies the most quartets of $Q$, and adds reticulations until the score stops improving. The Lean formalization lean4-camus proves that the networks returned by backtracking through the section's modified array are built on the constraint tree, have exactly $k$ reticulations and the best score among such networks, and are computed in time $O(n^2(|Q| + m^3 n))$ for $m$ columns, in a cost semantics. It also proves that the best score with exactly $k$ reticulations can decrease as $k$ grows, from $k = 2$ to $k = 3$ on $T = (A,(B,(D,C)))$ with $Q = \\{AC|BD\\}$, unlike the best score with at most $k$, and that the stopping rule can stop before a better score even when the scores never decrease: on the caterpillar $(A,(B,(C,(D,(E,(F,(G,H)))))))$ with $Q = \\{AF|CG, AF|CG, AC|BD, AE|DF, AH|FG\\}$, the best scores with $0, 1, 2, 3$ reticulations are $0, 2, 2, 3$. Ties occur with error-free input: when $Q$ is a multiset version of the quartets displayed by the true network, a network with more reticulations can display them all and tie with it (lean4-camus, in Lean; lean4-camus.1). BROOQS (Arasti, Mirarab, preprint 2026) reports that CAMUS's default criterion substantially overestimates the number of reticulations. A draft gives a simultaneous quartet test and a minimum-budget stopping rule under a displayed-tree coalescent mixture with a correct base. It gives exact counts for separated quartet witnesses and an eight-taxon example where the optimal score stays flat between one and two reticulations before increasing at three. Comparative empirical accuracy with two or more reticulations remains open.",
    "by": [
     {
      "relation": "partial_answer",
@@ -41137,7 +41147,7 @@
    "tag": "problem",
    "state": "partial",
    "at": "Abstract; Sect. 1 Introduction, p. 2",
-   "answer": "Under the network multispecies coalescent, quartet concordance factors identify many binary level-1 features and identify the topology of specified galled tree-child networks of arbitrary level. Other population data can determine circular orders for outer-labelled planar blobs in the stated models. These results give classes and limitations for individual data types. A maximal identifiable class remains open.",
+   "answer": "Under the network multispecies coalescent, quartet concordance factors identify many binary level-1 features and identify the topology of specified galled tree-child networks of arbitrary level. For binary networks of any level, they identify the reduced unrooted tree of blobs for generic parameters (Theorem 4 of the paper); the Lean formalization lean4-allman2023 proves this, with the trees isomorphic as labelled graphs. Other population data can determine circular orders for outer-labelled planar blobs in the stated models. These results give classes and limitations for individual data types. A maximal identifiable class remains open.",
    "by": [
     {
      "relation": "partial_answer",
@@ -41511,7 +41521,8 @@
    "text": "Fully develop and implement (in the MSCquartets R package) the tree of blobs inference algorithm suggested by the proof, with sample analyses of empirical data.",
    "kind": "experimental",
    "tag": "direction",
-   "at": "Sect. 5 Main result, pp. 24–25 (announced in Sect. 1, p. 3)"
+   "at": "Sect. 5 Main result, pp. 24–25 (announced in Sect. 1, p. 3)",
+   "answer": "TINNiK (Allman, Baños, Mitchell, Rhodes 2024, doi:10.1186/s13015-024-00266-2) develops the algorithm, with a test of the cut model in step 2 and a consistency theorem, implements it in the MSCquartets R package and applies it to simulated and empirical data. The paper's claim that the outline gives a statistically consistent estimate is proved in Lean: by lean4-allman2023 for any test of step 2 that is right on each set of four taxa with probability tending to one and any tree building method that is exact on tree metrics, and by lean4-tinnik, for generic parameters on binary networks, with TINNiK's cut test at levels tending to zero."
   },
   {
    "id": "allman2023.4",
@@ -41560,7 +41571,7 @@
    "tag": "direction",
    "state": "solved",
    "at": "Sect. 5 Main result, algorithm step 3, p. 24",
-   "answer": "Published work gives a general $O(n^5)$ worst-case B-quartet closure bound. Drafts on GitHub analyze sparse seeds and false labels and output the complete B-quartet table in $O(n^4)$ time when the concordance factors are exactly network-compatible.",
+   "answer": "Published work gives a general $O(n^5)$ worst-case B-quartet closure bound. The Lean formalization lean4-tinnik proves that the worklist of TINNiK computes the closure of the putative B-quartets under the B-quartet Inference Rule with at most $4n^5$ comparisons, a count of operations with no machine model. Drafts on GitHub analyze sparse seeds and false labels and output the complete B-quartet table in $O(n^4)$ time when the concordance factors are exactly network-compatible.",
    "by": [
     {
      "relation": "resolution",
@@ -41836,7 +41847,7 @@
    "tag": "problem",
    "state": "partial",
    "at": "Sect. 5 Main result, closing paragraph, p. 25",
-   "answer": "A quartet that defines an edge of length $t$ gives $t=-\\log(3\\,\\mathrm{CF}_{\\mathrm{discordant}})$, independently of network level. The binary level-1 parameter theory treats additional edges and describes failures involving pendant edges and small cycles. Inference of general higher-level blob-adjacent edge lengths without a defining quartet remains open.",
+   "answer": "A quartet that defines an edge of length $t$ gives $t=-\\log(3\\,\\mathrm{CF}_{\\mathrm{discordant}})$, independently of network level. The Lean formalization lean4-allman2023 proves this for every internal edge of $\\mathcal N^-$ between trivial blobs, and that the estimate of Sayyari and Mirarab (2016) from independent gene trees converges in probability to its length. The paper's remark (p. 25) that the lengths of edges between trivial blobs are identifiable holds for internal edges and fails for pendant edges, whose lengths do not affect the concordance factors (both proved in Lean). The formalization also proves the paper's example of non-identifiability: on the 4-taxon network $\\mathcal N(k)^+$ of Fig. 6, for every $k \\ge 1$ and every length $\\epsilon_0 > 0$ of the edge between the blobs, the concordance factors obtained by varying $M$ at $\\epsilon_0$ and at every $\\epsilon'$ near $\\epsilon_0$ share a nondegenerate segment, so the length of that edge is not identifiable. The binary level-1 parameter theory treats additional edges and describes failures involving pendant edges and small cycles. Inference of general higher-level blob-adjacent edge lengths without a defining quartet remains open.",
    "by": [
     {
      "relation": "partial_answer",
@@ -42426,7 +42437,7 @@
    "tag": "direction",
    "state": "partial",
    "at": "Conclusions, fifth paragraph, p. 20",
-   "answer": "The population quartet method recovers the reduced tree of blobs in both the displayed-tree and common-inheritance coalescent models. Four-taxon common-inheritance networks have no hard quartet anomalies. A separate draft extends population identifiability to fixed Dirichlet correlation vectors and specified mixtures. A general noisy-data algorithm for those correlated models remains open here.",
+   "answer": "The population quartet method recovers the reduced tree of blobs in both the displayed-tree and common-inheritance coalescent models. Four-taxon common-inheritance networks have no hard quartet anomalies. A separate draft extends population identifiability to fixed Dirichlet correlation vectors and specified mixtures. Under the network multispecies coalescent with any inheritance correlation $\\rho \\in [0,1]$, the Lean formalization lean4-tinnik proves that when the concordance factors are CF-detectable, TINNiK's tests classify every set of four taxa correctly with probability tending to one, for suitable levels $\\alpha_m \\to 0$, and that TINNiK with the T3 test then returns the tree of blobs with probability tending to one if the network is also T-quartet-nonanomalous. It proves CF-detectability for generic parameters only under independent inheritance, $\\rho = 0$, where it proves TINNiK's Theorem 4. A general noisy-data algorithm for those correlated models remains open here.",
    "by": [
     {
      "relation": "partial_answer",
@@ -42623,7 +42634,7 @@
    "tag": "direction",
    "state": "solved",
    "at": "Conclusions, last paragraph, p. 20",
-   "answer": "Published alternatives recover the reduced tree of blobs from gene trees via TOB-QMC or from a binary alignment via Dyadic Closure followed by blob contraction, with level-one guarantees under the stated models. ECToBlob is also implemented using quartet concordance counts and a refinement. Other exact reconstruction procedures use population genetic distances or quarnet-split queries.",
+   "answer": "Published alternatives recover the reduced tree of blobs from gene trees via TOB-QMC or from a binary alignment via Dyadic Closure followed by blob contraction, with level-one guarantees under the stated models. ECToBlob is also implemented using quartet concordance counts and a refinement. Other exact reconstruction procedures use population genetic distances or quarnet-split queries. The Lean formalization lean4-tob-qmc proves TOB-QMC consistent on binary level-1 networks under its assumptions, for every inheritance correlation $\\rho \\in [0,1]$. It also proves false the claim of TOB-QMC's supplement that tests on disjoint covers around the edges of a refinement detect every false edge at any level: on a binary level-2 network, under common inheritance and, for generic parameters, under independent inheritance, the tests on a disjoint cover chosen by its 3-fix-1-alter search keep a false edge with probability tending to one.",
    "by": [
     {
      "relation": "resolution",
@@ -42765,6 +42776,21 @@
    "kind": "experimental",
    "tag": "direction",
    "at": "Empirical data, Cyrtandra analysis, p. 19"
+  },
+  {
+   "id": "tinnik.9",
+   "text": "Find a fully justifiable formal correction for the multiple hypothesis tests of TINNiK, whose concordance factors are dependent because the sets of four taxa overlap, when the tests are applied to gene trees inferred with unknown error. The authors apply none, since a Bonferroni correction controlling the family-wise error rate amounts to choosing a smaller significance level.",
+   "kind": "theoretical",
+   "tag": "problem",
+   "at": "TINNiK test levels and graphical output, p. 11"
+  },
+  {
+   "id": "tinnik.10",
+   "text": "Give theoretical guarantees for TINNiK's cut test when the unknown parameter $\\phi_0$ of the distribution of Proposition 6 is replaced by its maximum likelihood estimate under the cut model, in particular near the model singularity $(1/3, 1/3, 1/3)$, where the simulations of Appendix C.3 find both this test and the $\\chi^2_1$ test very conservative at small significance levels.",
+   "kind": "theoretical",
+   "tag": "problem",
+   "at": "Appendix C.2 (Cut test distributions), after the proof of Proposition 6, p. 25",
+   "answer": "The proof of Theorem 4 asserts, and the Lean formalization lean4-tinnik proves, that at a fixed strictly cut concordance factor with positive entries, off the singularity, the p-value of the cut test with $\\phi_0$ replaced by its estimate is asymptotically uniform as the number of gene trees grows, since the distribution of Proposition 6 at the estimated parameter tends to $\\chi^2_1$ uniformly in its argument; so for any levels $\\alpha_m \\to 0$ the test fails to reject with probability tending to one. At a non-cut concordance factor it rejects with probability tending to one for levels with $\\log(\\alpha_m)/m \\to 0$, such as $\\alpha_m = P(\\chi^2_1 > \\log m)$. The maximum likelihood estimate on the open cut model need not exist, as at the counts $(n, 0, 0)$ with $n > 0$ (also proved in Lean), and lean4-tinnik takes it on the closed simplex. Guarantees for a fixed number of gene trees, and near the singularity, are not covered by these results."
   }
  ],
  "lean4-phylo-network/rhodes2025": [
@@ -44377,14 +44403,16 @@
    "text": "What is the impact of quartet-anomalous networks on tree of blobs reconstruction, and to what extent are such model violations biologically realistic (no generic nonanomaly result exists beyond the Common Inheritance model)?",
    "kind": "experimental",
    "tag": "direction",
-   "at": "3 Discussion, third paragraph, p. 12"
+   "at": "3 Discussion, third paragraph, p. 12",
+   "answer": "TOB-QMC's guarantees assume that the network is T-quartet-nonanomalous: on every set of four taxa that its tree of blobs resolves, the displayed quartet tree has the largest expected concordance factor. The Lean formalization lean4-tob-qmc proves TOB-QMC consistent on binary level-1 networks under that assumption and assumption 6a, that non-treelike sets of four taxa have distinct expected concordance factors, for every inheritance correlation $\\rho \\in [0,1]$. It also proves that on a level-1 network, on a treelike set of four taxa that the tree of blobs does not resolve, the quartet tree of the induced split has the strictly largest concordance factor at all valid parameters; so at level 1 a class 1 anomaly can occur only on a set that the tree of blobs resolves, and T-quartet-nonanomaly is equivalent to the class 1 quartet-nonanomaly (6b) assumed for the T3 option. For TINNiK with the T3 option, on networks of any level, the test judges an anomalous treelike set to be a B-quartet with probability tending to one, yet T-quartet-nonanomaly and CF-detectability suffice for its output to be consistent (proved in Lean by lean4-tinnik). Under common inheritance no set of four taxa of a network is anomalous (Ané et al. 2024, Proposition 12, proved in Lean by lean4-tob-qmc). How anomalous networks affect reconstruction from finite data, and how realistic they are, remain open."
   },
   {
    "id": "tob-qmc.2",
    "text": "Evaluate the effectiveness of hypothesis testing for tree of blobs reconstruction (TINNiK's tests and other approaches) and develop procedures for automatically setting the significance thresholds $\\alpha$ and $\\beta$.",
    "kind": "experimental",
    "tag": "direction",
-   "at": "3 Discussion, fourth paragraph, p. 12"
+   "at": "3 Discussion, fourth paragraph, p. 12",
+   "answer": "As the number of gene trees grows, TOB-QMC is consistent on binary level-1 networks for any $\\beta > 0$ and suitable levels $\\alpha_k \\to 0$ that depend on the network's concordance factors, taken from the proof of TINNiK's Theorem 4 (proved in Lean by lean4-tob-qmc). For TINNiK under independent inheritance, the levels $\\alpha_k = P(\\chi^2_1 > \\log k)$, which depend on neither the network nor its parameters, give consistency for any $\\beta > 0$ at CF-detectable parameters, which include generic parameters, and so do they with the T3 test on networks with no anomalous quartets (proved in Lean by lean4-tinnik). These rules are asymptotic: they do not say how to set $\\alpha$ and $\\beta$ for a given number of gene trees."
   },
   {
    "id": "tob-qmc.3",
@@ -44400,7 +44428,8 @@
    "text": "Do the results that trees maximizing quartet support (the MQS/ASTRAL criterion) resolve the species phylogeny, known for duplication-and-loss models on species trees, also hold for duplication and loss models when the species phylogeny has reticulations?",
    "kind": "theoretical",
    "tag": "problem",
-   "at": "Section 3 (Resolving the tree of blobs), Remark 3.4, p. 8"
+   "at": "Section 3 (Resolving the tree of blobs), Remark 3.4, p. 8",
+   "answer": "Without incomplete lineage sorting, (3.1) holds on a species tree under gene duplication and loss, both for one gene copy sampled uniformly in each species and for all gene copies treated as multiple alleles (Legried, Molloy, Warnow, Roch 2021, doi:10.1089/cmb.2020.0424, equations (5) and (7)); for the case with incomplete lineage sorting, under the DLCoal model, the paper cites Markin and Eulenstein (2021, doi:10.1093/bioinformatics/btab414) and Hill, Legried and Roch (2022, doi:10.1214/22-AAP1799). The Lean formalization lean4-ectoblob proves the two statements without incomplete lineage sorting, for any law of duplication and loss on each edge, and a special case on networks: if a gene family first follows a species tree drawn at random, such as a tree displayed by the network, and every tree that can be drawn displays $ab|cd$, as when a cut edge of the network separates $a, b$ from $c, d$, then (3.1) holds for one gene copy per species. Models in which reticulation acts on each gene copy separately, such as the duplication-loss-coalescence model on networks of Du, Ogilvie and Nakhleh (2019, doi:10.1007/978-3-030-20242-2_4), remain open, with or without incomplete lineage sorting."
   },
   {
    "id": "ectoblob.2",
@@ -44409,7 +44438,7 @@
    "tag": "problem",
    "state": "claimed",
    "at": "Section 5 (Statistical evidence for cut-edges), p. 13",
-   "answer": "A draft verifies the common and correlated quartet conditions in the source degree class, with the no-hard-anomaly qualification for directional ordering under correlated inheritance. Ané et al. give a published counterexample to unconditional ordering.",
+   "answer": "Under independent inheritance, Proposition 5.1 gives Assumption 1 on networks whose vertices in non-trivial blobs have degree two or three, at parameters with no anomalous quartets in the strict sense; the Lean formalization lean4-ectoblob proves it, with the adaptation of Theorem 1 of Allman, Baños, Mitchell and Rhodes (2023) that its proof sketches, for the paper's measure with an atom at hybrid length $0$. It also proves in Lean, for every network and every inheritance correlation $\\rho \\in [0, 1]$, the equalities of the forward direction: across a cut-edge split the two alternatives have equal concordance factors, and on a trivial 4-blob all three equal $1/3$. For $\\rho > 0$ the strict inequality of (5.2) is the no-anomaly hypothesis, and what remains is the generic converse, which the Lean proof gives at $\\rho = 0$. Under common inheritance, Allman, Ané, Baños and Rhodes (2025, doi:10.1007/s11538-025-01545-8, Proposition 5.1) state the identifiability of the tree of blobs of binary networks at generic parameters, by modifying the arguments of Allman et al. (2023). A draft verifies the common and correlated quartet conditions in the source degree class, with the no-hard-anomaly qualification for directional ordering under correlated inheritance. Ané et al. give a published counterexample to unconditional ordering.",
    "by": [
     {
      "relation": "resolution",
@@ -44547,7 +44576,7 @@
    "tag": "direction",
    "state": "partial",
    "at": "Section 8 (Statistical consistency), after Theorem 8.2, p. 21",
-   "answer": "A draft optimizes both decreasing test levels exactly under finite calibration laws and stated asymmetric costs. It gives a minimax obstruction without separation and identifies a pre-star selection discrepancy in MSCquartets 3.3.",
+   "answer": "The Lean formalization lean4-ectoblob proves that the conclusion of Theorem 8.2 holds at any levels $\\alpha_n, \\beta_n \\to 0$ whose cutoffs are $o(n)$, that is $\\log \\alpha_n / n \\to 0$ and $\\log \\beta_n / n \\to 0$, the BIC choice $\\beta_n = 1/n$ included, and that levels giving it for every law of binary gene trees meeting Assumption 1 satisfy these conditions (shown with the Bonferroni correction). For the Cauchy and CBC corrections, with the Cauchy transform extended continuously at $p = 1$, where the printed formula is undefined, no levels give it for every such law when the two alternatives of a quartet with a cut-edge split may have probability $0$, as under the displayed tree model; with these alternatives positive, as under the NMSC, Theorem 8.2 holds for them (proved in Lean). A draft optimizes both decreasing test levels exactly under finite calibration laws and stated asymmetric costs. It gives a minimax obstruction without separation and identifies a pre-star selection discrepancy in MSCquartets 3.3.",
    "by": [
     {
      "relation": "partial_answer",
@@ -44650,14 +44679,16 @@
    "text": "Is there a combinatorial result, stronger than Theorems 4.2 and 4.3, that would justify using the T3 test (as TOB-QMC does) rather than the T1 test for blobs of arbitrary level, beyond level-1 networks?",
    "kind": "theoretical",
    "tag": "problem",
-   "at": "Section 10 (Discussion), 'Comparison with TOB-QMC', p. 23"
+   "at": "Section 10 (Discussion), 'Comparison with TOB-QMC', p. 23",
+   "answer": "Theorem 4.1, with Corollaries 4.2 and 4.3, holds for networks of any level and degree; the Lean formalization lean4-ectoblob proves them, Theorem 4.1 without the disjointness of $A_1, A_2$ and of $B_1, B_2$. It asks that $a_1a_2|b_1b_2$ be a cut-edge split of each induced 4-taxon network, which the T1 test checks, while the T3 test checks only that the induced network is treelike. TOB-QMC (Dai, Han, Molloy) justifies the T3 test at level 1 (its Corollary 1 and Theorem 2). Its Supplementary Materials claim, at any level, that the four-taxon sets drawn from a disjoint cover around an edge not in the tree of blobs, such as the 3-fix-1-alter cover, include one whose induced network is not treelike (Lemma 7, Theorem 1); the Lean formalization lean4-tob-qmc refutes this on a binary level-2 network. For networks of level above 1, no published result settles whether every edge of a resolution of the tree of blobs that is not in the tree of blobs has a non-treelike four-taxon set among all those around it."
   },
   {
    "id": "ectoblob.5",
    "text": "Study assessing the fit of a tree Tk by combining the edge p-values pe across its edges instead of the quartet T1 p-values, perhaps with a non-uniform weighting of the edge p-values in the Cauchy combination test.",
    "kind": "experimental",
    "tag": "direction",
-   "at": "Section 10 (Discussion), 'Further developments and caveats', p. 25"
+   "at": "Section 10 (Discussion), 'Further developments and caveats', p. 25",
+   "answer": "The Lean formalization lean4-ectoblob proves that the variant whose overall p-value combines the edge p-values $p_e$ is statistically consistent under the hypotheses of Theorem 8.2, at its levels, with the Bonferroni, BBC and Cauchy corrections, and that with CBC it is not: on a binary network on five taxa, for a law of binary gene trees meeting Assumption 1 with positive alternatives, it returns a starting tree with a false edge with probability at least $1/2 - \\epsilon$ at any levels $\\beta_n \\to 0$ with $o(n)$ cutoffs, since the Bonferroni p-value of a cut edge with several quartets is $1$ with probability bounded below, and a CBC combination containing $1$ is $1$, with the Cauchy transform extended continuously at $p = 1$. Non-uniform weightings of the edge p-values, and the power of the variant, remain open."
   },
   {
    "id": "ectoblob.6",
@@ -44666,7 +44697,7 @@
    "tag": "direction",
    "state": "claimed",
    "at": "Section 10 (Discussion), 'Further developments and caveats', p. 25",
-   "answer": "A draft gives calibrated distance star and cut tests and consistency under explicit population geometry. It gives a reversed log-det ordering and a parameter choice where the population pair tables coincide with those of a polytomy.",
+   "answer": "The Lean formalization lean4-ectoblob proves the conclusion of Theorem 8.2 for any star and T1 tests with what its proof uses: p-values bounded below in probability under the null, and for the Cauchy and CBC corrections also away from $1$, and, under the alternative, p-values below any constant times the levels $\\alpha_n$, $\\beta_n$ with probability tending to one; validity alone does not give these. For sums of pairs of distances it proves consistency with the Bonferroni and BBC corrections, with star and cut tests built from Hoeffding's inequality, for bounded distances per locus whose mean meets the analogue of Assumption 1, and it proves the forward direction of that analogue for the average distance of the displayed tree model on every network, and its converse when each set of four taxa has a trivial 4-blob, a cut-edge split, or two displayed quartet trees and not the third (Rhodes, Baños, Xu, Ané 2025, doi:10.1016/j.aam.2024.102804, Proposition 6.1). For Log-det distances it proves additivity along a tree under one Markov model, and that additivity can fail for a mixture, the model of Allman, Baños and Rhodes (2022, doi:10.1007/s00285-022-01734-2), whose results use distances between three taxa on ultrametric networks. A draft gives calibrated distance star and cut tests and consistency under explicit population geometry. It gives a reversed log-det ordering and a parameter choice where the population pair tables coincide with those of a polytomy.",
    "by": [
     {
      "relation": "resolution",
@@ -44837,7 +44868,7 @@
    "tag": "direction",
    "state": "partial",
    "at": "Section 10 (Discussion), 'Further developments and caveats', p. 26",
-   "answer": "A draft gives an exact five-taxon bias example, exact four-taxon conditional tests, Gaussian selective tests for a fixed guide family, and finite simultaneous protection after arbitrary guide selection under the quartet nulls.",
+   "answer": "Consistency survives the double use of the data: the Lean formalization lean4-ectoblob proves that if $T_0$ depends on the gene trees in any way and is a resolution of the tree of blobs with probability tending to one, the output of ECToBlob is the tree of blobs with probability tending to one, and likewise with data splitting, the quartet counts coming from the last $m_2 \\to \\infty$ genes. This concerns consistency, not the validity of the p-values given $T_0$; the bias under selection by the MQS criterion is not treated there. A draft gives an exact five-taxon bias example, exact four-taxon conditional tests, Gaussian selective tests for a fixed guide family, and finite simultaneous protection after arbitrary guide selection under the quartet nulls.",
    "by": [
     {
      "relation": "partial_answer",
@@ -44972,7 +45003,7 @@
    "tag": "direction",
    "state": "partial",
    "at": "Section 10 (Discussion), 'Further developments and caveats', p. 26",
-   "answer": "A draft gives an anomaly-tolerant starting-tree criterion. Maximizing centered-square quartet scores recovers a refinement of the reduced tree of blobs under the stated coalescent and nondegeneracy assumptions. Efficient optimization and the complete finite-data ECToBlob procedure remain open here.",
+   "answer": "For the tests, as the paper says, the T1 test can be replaced by the test of the cut-model line $p_{s'} = p_{s''}$ of the fixed topology: the Lean formalization lean4-ectoblob proves that ECToBlob with this test, given a resolution of the tree of blobs, is statistically consistent under the NMSC with independent inheritance at generic parameters, on networks whose vertices in non-trivial blobs have degree two or three, with no assumption on anomalies. The assumption is still used for the starting tree, and it must be read strictly: with the non-strict definition of Ané et al. (2024, Definition 2), at some parameters, which form a null set, a binary network with a $3_2$-cycle has all three concordance factors equal to $1/3$ across a cut edge, so that no quartet is anomalous in that sense, and the conclusion of Theorem 3.1 fails (proved in Lean by lean4-ectoblob). A draft gives an anomaly-tolerant starting-tree criterion. Maximizing centered-square quartet scores recovers a refinement of the reduced tree of blobs under the stated coalescent and nondegeneracy assumptions. Efficient optimization and the complete finite-data ECToBlob procedure remain open here.",
    "by": [
     {
      "relation": "partial_answer",

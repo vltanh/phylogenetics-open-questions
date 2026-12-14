@@ -16455,7 +16455,8 @@
    "text": "How robust is the finding that counterexamples to the Full-Decomposition Optimality Conjecture are rare and the deviations small, in other ranges of data, under multiple-crossover recombination, or with a fixed ancestral sequence?",
    "kind": "experimental",
    "tag": "direction",
-   "at": "Section 5.4 (Empirical study), pp. 1269-1270"
+   "at": "Section 5.4 (Empirical study), pp. 1269-1270",
+   "answer": "Counterexamples exist with multiple crossovers and with a fixed ancestral sequence: the paper refutes the unrooted and the rooted Full-Decomposition Optimality Conjectures, with single and with multiple crossovers (Section 5.3), and shows that $F^1(M) - R^1(M)$ is unbounded (Theorem 11), where $F^1(M)$ and $R^1(M)$ are the fewest single-crossover recombination nodes in a fully decomposed network for $M$ and in any network for $M$. Section 5.2 gives sufficient conditions for $M$ to be S-min or S-min-1 decomposable, among them spatial disjointness (Theorem 8) and a haplotype bound $H(M + S)$ equal to $R_S(M)$ (Theorem 10). The Lean formalization lean4-gusfield2007 proves the four refutations; Theorem 11, with $R^1(M_d) = 3d$ for the matrices $M_d$ of its proof, where the paper shows $R^1(M_d) \\le 3d$; and Theorems 5 to 10, Theorem 10 with $R_S(M)$ in place of the printed $R(M + S)$, under whose literal reading it fails for single crossovers. The paper derives the rooted multiple-crossover refutation from the unrooted one by a step that fails on one matrix (lean4-gusfield2007.1), and lean4-gusfield2007 proves it directly. The simulation of Table 1 is not formalized. Gusfield's book ReCombinatorics (MIT Press 2014, Section 7.4.3 and Chapter 11) treats the existence of a fully decomposed network with the fewest recombination nodes."
   }
  ],
  "lean4-phylo-combinatorics/vaniersel2008": [
@@ -28474,7 +28475,7 @@
    "tag": "direction",
    "state": "partial",
    "at": "§4 (Conclusion and Further Work), p. 716; see also §1 (Introduction), p. 705",
-   "answer": "A draft gives a sharp one-third worst-case agreement bound for exact good-to-bad cut ratio maximization with weight-preserving marker recursion and at least two leaves per side. Thin compatible inputs approach the bound. The analysis does not establish the quality or cost of heuristic implementations.",
+   "answer": "With an exact MaxCut, Parametric MaxCut returns a cut whose ratio of good to bad edges is within $\\varepsilon$ of the largest ratio $\\rho^*$ when $0 < \\varepsilon < 1$, and for every $\\varepsilon > 0$ when its first call returns a nonempty cut; the paper's Observation 7, stated for every $\\varepsilon$, fails for $\\varepsilon \\ge 1$. It calls MaxCut at most $2 \\log_2 |Q| + \\log_2 \\max(1, 1/\\varepsilon) + 6$ times, exact or not (Corollary 3). On four taxa or more with a nonempty set of quartet trees, some cut with at least two taxa on each side has ratio at least 2, so that QMC terminates; and when the quartet trees are consistent with a tree and every cut found is consistent with the quartet trees of its step, QMC returns a tree consistent with them (the paper's Claim, whose proof by induction on the number of splits has a gap). The Lean formalization lean4-qmc proves these statements. The largest ratio need not be attained at a split of a tree that displays the input: on Moan and Rusinko's linked system $12|35, 13|45, 14|56$, displayed by a single tree (Moan, Rusinko 2016), the only cut of largest ratio, $\\{1,2,4\\}|\\{3,5,6\\}$, is not a split of that tree, and Parametric MaxCut with an exact MaxCut and $0 < \\varepsilon < 1$ returns it (lean4-qmc, in Lean), so that QMC with exact ratio maximization does not return that tree. A draft gives a sharp one-third worst-case agreement bound for exact good-to-bad cut ratio maximization with weight-preserving marker recursion and at least two leaves per side. Thin compatible inputs approach the bound. The analysis does not establish the quality or cost of heuristic implementations. Under the Unique Games Conjecture, no polynomial-time algorithm guarantees to satisfy a fraction of the quartet trees larger by a constant than one third, the fraction that a random tree satisfies, even on nearly consistent inputs (Chatziafratis, Makarychev, FOCS 2023; wqmc.1).",
    "by": [
     {
      "relation": "partial_answer",
@@ -28638,7 +28639,16 @@
    "text": "For very big input trees, find how to represent the splits of the input subtrees by quartets (a smart quartet selection criterion) so that QMC gains a clear advantage over MRP and can reconstruct fairly large trees.",
    "kind": "experimental",
    "tag": "direction",
-   "at": "§4 (Conclusion and Further Work), pp. 716–717"
+   "at": "§4 (Conclusion and Further Work), pp. 716–717",
+   "answer": "A minimal definitive quartet system can mislead QMC's edge ratio: on Moan and Rusinko's linked system $12|35, 13|45, 14|56$, three quartet trees on six taxa that a single tree displays (Moan, Rusinko 2016), the only cut of largest ratio is not a split of that tree, and Parametric MaxCut with an exact MaxCut and $0 < \\varepsilon < 1$ returns it; the Lean formalization lean4-qmc proves this. Davidson, Lawhorn, Rusinko and Weber (2018, doi:10.1109/TCBB.2016.2638911) define the efficient quartet system $E(T)$ of a tree $T$, a definitive subset of its quartet trees, report that QMC returns $T$ from $E(T)$ for 99.5% of 100-taxon and 79.0% of 1,000-taxon Yule–Harding trees and never from linked systems, and ask for a modification of QMC that returns $T$ from them (davidson2018.1), which a draft on GitHub proposes."
+  },
+  {
+   "id": "qmc.5",
+   "text": "Prove a guarantee for the connected components enhancement of Parametric MaxCut, meant for inputs such as short quartets, on which the cut of largest ratio need not be a split of the tree: it merges the taxa that form a cherry of some quartet tree and lie on the same side of the cut found, then repeatedly merges the two components with the most quartet trees violated between them until two remain. On which consistent inputs is the bipartition it returns a split of a tree that displays the quartet trees?",
+   "kind": "theoretical",
+   "tag": "problem",
+   "at": "§2.6.1 (Connected Components Enhancements), p. 711",
+   "answer": "The phenomenon that the enhancement addresses occurs for the edge ratio: on the tree with the cherries $\\{1,5\\}$, $\\{2,6\\}$ and $\\{3,4\\}$ around a centre, with one short quartet tree for each internal edge, the only cut of largest ratio, $\\{3,4,5\\}|\\{1,2,6\\}$, is not a split of the tree, and Parametric MaxCut with an exact MaxCut and $0 < \\varepsilon < 1$ returns it. On the paper's example of Fig. 10 it returns a split of the tree at these precisions. The Lean formalization lean4-qmc proves both statements."
   }
  ],
  "lean4-phylo-combinatorics/snir2011": [
