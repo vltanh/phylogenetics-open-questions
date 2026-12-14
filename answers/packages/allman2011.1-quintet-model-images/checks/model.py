@@ -109,8 +109,10 @@ def classify(shape,u,domain='closed',bits=96):
         result['exact_powers']={'z_sixth':str(power)}
         intervals=dict(x=[d['x'],d['x']],y=[d['y'],d['y']],z=root_interval(power,6,bits))
     result['survival_intervals']={k:list(map(str,v)) for k,v in intervals.items()}
-    result['approximate_lengths']={k:('infinity' if v[1]==0 else -log(float((v[0]+v[1])/2))) for k,v in intervals.items()}
-    result['length_note']='Floating-point logarithms are approximate; only survival intervals are certified.'
+    def length(q):
+        return 'infinity' if not q else log(q.denominator)-log(q.numerator)
+    result['approximate_lengths']={k:length((v[0]+v[1])/2) for k,v in intervals.items()}
+    result['length_note']='Floating-point logarithms are approximate. The survival intervals are certified.'
     return result
 
 def canonical(t):
