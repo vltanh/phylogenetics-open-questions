@@ -77,4 +77,35 @@ theorem exact_cover_reduction (U : Finset ℕ) (T : Finset (Finset ℕ)) (q : �
     ∃ Y ⊆ T, Y.card = q ∧ Y.biUnion id = U ∧ ∀ A ∈ Y, ∀ B ∈ Y, A ≠ B → Disjoint A B := by
   exact SplitDiversity.exact_cover_reduction U T q hq size triples
 
+theorem exchange (D : Sides n m) (w : Fin m → ℚ) (pos : ∀ i, 0 ≤ w i)
+    (weak : Weak univ (univ.image D)) (A B : Finset (Fin n)) (ne : B.Nonempty)
+    (lt : B.card < A.card) :
+    ∃ P Q : Finset (Fin n), P.card+1 = A.card ∧ Q.card = B.card+1 ∧
+      P ∪ Q = A ∪ B ∧ P ∩ Q = A ∩ B ∧ score D w A + score D w B ≤ score D w P + score D w Q :=
+  SplitDiversity.exchange D w pos weak A B ne lt
+
+theorem diminishing (D : Sides n m) (w : Fin m → ℚ) (pos : ∀ i, 0 ≤ w i)
+    (weak : Weak univ (univ.image D)) (f : ℕ → ℚ)
+    (upper : ∀ Y : Finset (Fin n), Y.Nonempty → score D w Y ≤ f Y.card)
+    (attain : ∀ k, 1 ≤ k → k ≤ n → ∃ Y, Y.card = k ∧ score D w Y = f k)
+    (k l : ℕ) (hk : 1 ≤ k) (hl : l < n) (ord : k ≤ l) :
+    f (l+1) - f l ≤ f (k+1) - f k :=
+  SplitDiversity.diminishing D w pos weak f upper attain k l hk hl ord
+
+theorem optimal_price (D : Sides n m) (w : Fin m → ℚ) (pos : ∀ i, 0 ≤ w i)
+    (weak : Weak univ (univ.image D)) (X : Finset (Fin n)) (ne : X.Nonempty)
+    (best : ∀ Y, Y.card = X.card → score D w Y ≤ score D w X) :
+    ∃ c : ℚ, ∀ Y : Finset (Fin n), Y.Nonempty →
+      score D w Y - c*Y.card ≤ score D w X - c*X.card :=
+  SplitDiversity.optimal_price D w pos weak X ne best
+
+theorem price_interpolation (D : Sides n m) (w : Fin m → ℚ) (pos : ∀ i, 0 ≤ w i)
+    (weak : Weak univ (univ.image D)) (c : ℚ) (A B : Finset (Fin n)) (k : ℕ)
+    (lo : B.Nonempty) (b : B.card ≤ k) (a : k ≤ A.card)
+    (bestA : ∀ Y : Finset (Fin n), Y.Nonempty → score D w Y - c*Y.card ≤ score D w A - c*A.card)
+    (bestB : ∀ Y : Finset (Fin n), Y.Nonempty → score D w Y - c*Y.card ≤ score D w B - c*B.card) :
+    ∃ X : Finset (Fin n), X.card = k ∧
+      ∀ Y : Finset (Fin n), Y.Nonempty → score D w Y - c*Y.card ≤ score D w X - c*X.card :=
+  SplitDiversity.price_interpolation D w pos weak c A B k lo b a bestA bestB
+
 end SplitDiversityChallenge

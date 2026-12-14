@@ -1,6 +1,6 @@
 module
 public import Mathlib
-public section
+@[expose] public section
 -- BEGIN SHARED DEFINITIONS
 noncomputable section
 open scoped Classical
