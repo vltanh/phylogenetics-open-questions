@@ -68,6 +68,36 @@ def fourGap (r : Count 6) (hit : Bool) : ℚ :=
 def profiled (v : Obs (Count 14)) (i : I) : ℚ := Finset.univ.sup'
   (Finset.univ_nonempty : (Finset.univ : Finset (Count 14)).Nonempty)
   (fun r => max (Pr r 2 1 v i) (max (Pr r 3 1 v i) (Pr r 3 2 v i)))
+
+open Finset
+abbrev Trial := Obs (Count 4)
+abbrev Policy := Trial → I → ℝ
+def Stochastic (q : Policy) := (∀ v i, 0 ≤ q v i) ∧ ∀ v, ∑ i,q v i=1
+def reward (T : ℕ) (hit : Bool) (v : Trial) (i : I) : ℚ :=
+  let L := Pr (2:Count 4) T 1 v
+  if hit then if i ∈ best L then ∑ j,L j else 0 else L i
+def payout (q : Policy) (T : ℕ) (hit : Bool) : ℝ :=
+  ∑ x,∑ y,∑ z,let v : Trial := ⟨x,y,z⟩; ∑ i,q v i * reward T hit v i / 3
+def refPay (q : Policy) (T : ℕ) (W : Trial → Finset I) : ℝ :=
+  ∑ x,∑ y,∑ z,let v : Trial := ⟨x,y,z⟩
+               ∑ i,q v i * (if i ∈ W v then (∑ j,Pr (2:Count 4) T 1 v j) else (0:ℚ)) / 3
+def jointMax (v : Trial) (hit : Bool) : ℚ :=
+  let w := fun i => reward 3 hit v i + reward 2 hit v i
+  max (w 0) (max (w 1) (w 2))
+def limitSum (hit : Bool) : ℚ := ∑ x,∑ y,∑ z,jointMax ⟨x,y,z⟩ hit / 3
+def benchmark (hit : Bool) (T : ℕ) (C : Trial → Finset I) : ℚ :=
+  if hit then agreement (2:Count 4) T 1 C (fun v => best (Pr 2 T 1 v))
+  else success (2:Count 4) T 1 C
+def margin (hit : Bool) : ℚ :=
+  if hit then 52484319/2147483648 else 411759/268435456
+def ages (r : Count 4) (v : Trial) (i : I) : ℚ :=
+  max (Pr r 2 1 v i) (max (Pr r 3 1 v i) (Pr r 3 2 v i))
+def unknownRoot (v : Trial) (i : I) : ℚ :=
+  univ.sup' univ_nonempty fun r => ages r v i
+def affinitySq {N : ℕ} (i j : Count N) : ℝ :=
+  let a : ℕ := i.val*j.val
+  let b : ℕ := (N-i.val)*(N-j.val)
+  (Real.sqrt a + Real.sqrt b)^2
 end DriftDistance
 
 namespace DriftDistanceChallenge
@@ -164,4 +194,35 @@ theorem profiled_reversal :
     (37113/1000000:ℚ)<gap 1 ∧ gap 1<37114/1000000 ∧
     (-1611/1000000:ℚ)<gap 7 ∧ gap 7< -1610/1000000 := by
   sorry
+
+theorem affinity_formula {N : ℕ} (i j : Count N) :
+    affinitySq i j = (conjScore i j).1 + Real.sqrt (conjScore i j).2 := by sorry
+
+theorem chord_order {N : ℕ} (v : Obs (Count N)) (i : I) :
+    i ∈ chordOut v ↔ ∀ j, affinitySq (v.left j) (v.right j) ≤ affinitySq (v.left i) (v.right i) := by sorry
+
+theorem kur_frequency {N : ℕ} (hN : 0 < N) (i j : Count N) :
+    let p := (i.val:ℚ)/N
+    let q := (j.val:ℚ)/N
+    (p-q)^2/(p+q) + ((1-p)-(1-q))^2/((1-p)+(1-q)) = kur i j / N := by sorry
+
+theorem limit_policy (q : Policy) (hq : Stochastic q) (hit : Bool) :
+    payout q 3 hit + payout q 2 hit ≤ (limitSum hit : ℝ) := by sorry
+
+theorem benchmark_gap (hit : Bool) :
+    benchmark hit 3 chordOut + benchmark hit 2 kurOut = limitSum hit + margin hit := by sorry
+
+theorem no_uniform_rule (q : Policy) (hq : Stochastic q) (hit : Bool) :
+    payout q 3 hit + (margin hit:ℝ)/2 ≤ benchmark hit 3 chordOut ∨
+    payout q 2 hit + (margin hit:ℝ)/2 ≤ benchmark hit 2 kurOut := by sorry
+
+theorem nuisance_sets (v : Trial) :
+    best (ages 2 v) = best (Pr 2 2 1 v) ∧ best (unknownRoot v) = best (Pr 2 3 1 v) := by sorry
+
+theorem profiled_rule (q : Policy) (hq : Stochastic q) :
+    let U := fun v => best (unknownRoot v)
+    let V := fun v => best (ages 2 v)
+    refPay q 3 U + (margin true:ℝ)/2 ≤ agreement 2 3 1 chordOut U ∨
+    refPay q 2 V + (margin true:ℝ)/2 ≤ agreement 2 2 1 kurOut V := by sorry
+
 end DriftDistanceChallenge
