@@ -59,16 +59,16 @@ def attachLift {X : Finset ℕ} {C D : Graph} {p x : ℕ}
     have hpx : p ≠ x := fun he => hxC (he ▸ hp)
     have hfp : F p = f.toFun p := by simp [F, extendFun, hpx]
     have hfx : F x = x := by simp [F, extendFun]
-    have he := edge_natural_on F hi (Finset.mem_insert_of_mem hp)
+    have he := edge_natural_on (b := x) F hi (Finset.mem_insert_of_mem hp)
       (by simp [attach]) hu hv
     rw [hfp, hfx] at he
     have hb : D.arc (F u) (F v) = C.arc u v := by
-      rcases Finset.mem_insert.mp hu with rfl | hu
-      · simp [F, extendFun, hc x v (Or.inl hxC),
-          hd x (F v) (Or.inl hxD)]
-      · rcases Finset.mem_insert.mp hv with rfl | hv
-        · simp [F, extendFun, hc u x (Or.inr hxC),
-            hd (F u) x (Or.inr hxD)]
+      rcases Finset.mem_insert.mp hu with hu | hu
+      · subst u
+        rw [hfx, hc x v (Or.inl hxC), hd x (F v) (Or.inl hxD)]
+      · rcases Finset.mem_insert.mp hv with hv | hv
+        · subst v
+          rw [hfx, hc u x (Or.inr hxC), hd (F u) x (Or.inr hxD)]
         · have hux : u ≠ x := fun h => hxC (h ▸ hu)
           have hvx : v ≠ x := fun h => hxC (h ▸ hv)
           simpa [F, extendFun, hux, hvx] using f.map_arc u hu v hv
@@ -104,7 +104,7 @@ theorem direct_attachment_parent {C : Graph} {c d q y v x s : ℕ}
   have hsq : s = q := by
     rw [hl.2.2.2] at hyq
     by_contra hn
-    simp [delta, hn, eq_comm] at hyq
+    simp [delta, Ne.symm hn] at hyq
   subst s
   by_contra hvq
   have ht : Triple (attach (insertEdge C c d q y) v x) q y c d := by
@@ -127,17 +127,18 @@ theorem erase_fan_leaf {C : Graph} {c d q y x : ℕ}
   have hyq := Ne.symm g.px_ne
   apply Graph.ext
   · ext z
-    simp [erase, attach, insertEdge, g.x_fresh, hyq, hxy, eq_comm]
+    have hy := g.x_fresh
+    simp [erase, attach, insertEdge, eq_comm]
     aesop
   · intro u v
     by_cases huy : u = y
     · subst u
       simp [erase, attach, insertEdge, hc y v (Or.inl g.x_fresh),
-        edge, delta, hyc, hyd, hyq, hxy, eq_comm]
+        edge, delta, hyc, hyd, hyq, hxy.symm]
     · by_cases hvy : v = y
       · subst v
         simp [erase, attach, insertEdge, hc u y (Or.inr g.x_fresh),
-          edge, delta, hyc, hyd, hyq, hxy, eq_comm]
+          edge, delta, hyc, hyd, hyq, hxy.symm]
       · simp [erase, attach, insertEdge, edge, delta, huy, hvy]
 
 end TwoCard
