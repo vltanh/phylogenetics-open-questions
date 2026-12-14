@@ -45,3 +45,15 @@ import CycleCF.Solution
 #print axioms CycleCFChallenge.inequalities_are_essential
 #print axioms CycleCF.inadmissible_data_positive
 #print axioms CycleCFChallenge.inadmissible_data_positive
+#print axioms CycleCF.rule_polynomial
+#print axioms CycleCFChallenge.rule_polynomial
+#print axioms CycleCF.invariant_kernel
+#print axioms CycleCFChallenge.invariant_kernel
+#print axioms CycleCF.two_hybrid_formula
+#print axioms CycleCFChallenge.two_hybrid_formula
+#print axioms CycleCF.mixed_factor
+#print axioms CycleCFChallenge.mixed_factor
+#print axioms CycleCF.shared_stem
+#print axioms CycleCFChallenge.shared_stem
+#print axioms CycleCF.incoming_arcs
+#print axioms CycleCFChallenge.incoming_arcs
