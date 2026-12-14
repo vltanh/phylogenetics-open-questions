@@ -8,8 +8,7 @@ to calculate the probability being checked. The separate Decimal calculations
 are numerical asymptotic diagnostics, not proofs of a limit or Lean verification.
 
 Only the Python standard library is required. This script prints JSON and does
-not create or modify package files. Default: all unordered rooted binary tree
-shapes with at most eight leaves and seven rational edge-flip probabilities.
+not create or modify package files. The exact checks use unordered rooted binary tree shapes.
 """
 
 from __future__ import annotations
@@ -21,7 +20,7 @@ from functools import cache
 import json
 
 
-# A leaf is None; an internal vertex is a pair of child shapes.
+# A leaf is None. An internal vertex is a pair of child shapes.
 @cache
 def shapes(leaves: int) -> tuple:
     if leaves == 1:
@@ -110,7 +109,7 @@ def enumerated_map_accuracy(edge_count, observations, roots, p):
 
 
 def proposed_recurrence(n, p):
-    """Candidate formula; deliberately separate from the enumeration above."""
+    """Evaluate the scalar recurrence."""
     if n == 1:
         return Fraction(1)
     older, previous = Fraction(1), 1-p
@@ -168,7 +167,7 @@ def decimal_closed_form(n, p):
 
 
 def window_diagnostics():
-    """Finite high-precision checks; no universal asymptotic claim is tested."""
+    """Evaluate finite critical-window examples."""
     with localcontext() as ctx:
         ctx.prec = 90
         ctx.Emax = 999999999999999999
@@ -214,7 +213,7 @@ def main():
                         help="Omit the lengthy high-precision evaluation table from stdout.")
     args = parser.parse_args()
     if not 1 <= args.max_leaves <= 10:
-        parser.error("--max-leaves must lie between 1 and 10; runtime grows exponentially")
+        parser.error("--max-leaves must lie between 1 and 10. Runtime grows exponentially")
     finite = finite_checks(args.max_leaves)
     asymptotic = window_diagnostics()
     if args.compact:
@@ -223,8 +222,7 @@ def main():
              "last_log_error": row["finite_evaluations"][-1]["log_accuracy_plus_5lambda"]}
             for row in asymptotic["critical_window"]]
     print(json.dumps({"finite_exact_checks": finite,
-                      "asymptotic_numerical_diagnostics": asymptotic,
-                      "lean_compiled": False}, indent=2))
+                      "asymptotic_numerical_diagnostics": asymptotic}, indent=2))
 
 
 if __name__ == "__main__":
