@@ -1,12 +1,6 @@
 import CoalescentPCA.Defs
 
-/-! Exact empirical, threshold, and covariance algebra.
-
-Tripod geometry and probabilistic limit theorems are stated separately in the
-manuscript. The elementary deterministic two-ray optimizer is also related to
-the existing nye2017.5 package (PR #373); the new use here is its application to
-the coalescent law and the original random consensus anchor. No compilation or
-kernel verification is asserted for this source draft. -/
+/-! Empirical score identities, the consensus threshold and covariance formulas. -/
 
 noncomputable section
 namespace CoalescentPCA
@@ -19,7 +13,7 @@ theorem pair_coordinate_difference (j k : Fin 3) (hjk : j ≠ k)
   · subst ray
     simp [pairCoordinate, hjk]
   · by_cases hk : ray = k
-    · simp [pairCoordinate, hj, hk]
+    · simp [pairCoordinate, hk, hjk.symm]
     · simp [pairCoordinate, hj, hk]
 
 theorem pair_coordinate_square (j k : Fin 3) (hjk : j ≠ k)
@@ -30,7 +24,7 @@ theorem pair_coordinate_square (j k : Fin 3) (hjk : j ≠ k)
   · subst ray
     simp [pairCoordinate, hjk]
   · by_cases hk : ray = k
-    · simp [pairCoordinate, hj, hk]
+    · simp [pairCoordinate, hk, hjk.symm]
     · simp [pairCoordinate, hj, hk]
 
 theorem sample_mean_centered_square {ι : Type*} [Fintype ι] [Nonempty ι]
@@ -52,7 +46,6 @@ theorem sample_mean_centered_square {ι : Type*} [Fintype ι] [Nonempty ι]
   unfold sampleMean
   rw [hsum]
   field_simp [hc]
-  <;> ring
 
 theorem empirical_projection_mean_eq {ι : Type*} [Fintype ι]
     (J : ι → Fin 3) (R : ι → ℝ) (j k : Fin 3) (hjk : j ≠ k) :
@@ -165,7 +158,7 @@ theorem origin_score_complement (S0 S1 S2 : ℝ) :
   split_ifs <;> linarith
 
 theorem origin_score_when_concordant_largest (S0 S1 S2 : ℝ)
-    (h1 : S1 ≤ S0) (h2 : S2 ≤ S0) :
+    (h1 : S1 ≤ S0) :
     bestOriginScore S0 S1 S2 = S0 + max S1 S2 := by
   have hmin : min S1 S2 ≤ S0 := le_trans (min_le_left _ _) h1
   rw [origin_score_complement, min_eq_right hmin]
@@ -181,22 +174,21 @@ theorem residual_minimum_when_concordant_largest (S0 S1 S2 : ℝ)
 
 theorem moment_mass_one (T u : ℝ) : conMoment T u 0 + 2 * disMoment u 0 = 1 := by
   norm_num [conMoment, disMoment]
-  <;> ring
+  ring
 
 theorem moment_first_difference (T u : ℝ) :
     conMoment T u 1 - disMoment u 1 = T := by
   norm_num [conMoment, disMoment]
-  <;> ring
 
 theorem moment_total_second (T u : ℝ) :
     conMoment T u 2 + 2 * disMoment u 2 = T ^ 2 + 2 := by
   norm_num [conMoment, disMoment]
-  <;> ring
+  ring
 
 theorem concordant_second_gap (T u : ℝ) :
     conMoment T u 2 - disMoment u 2 = T ^ 2 + 2 - 2 * u := by
   norm_num [conMoment, disMoment]
-  <;> ring
+  ring
 
 theorem concordant_second_strict (T u : ℝ) (hT : 0 < T) (hu : u ≤ 1) :
     disMoment u 2 < conMoment T u 2 := by
@@ -207,12 +199,12 @@ theorem concordant_second_strict (T u : ℝ) (hT : 0 < T) (hu : u ≤ 1) :
 theorem majority_threshold (T u : ℝ) :
     (1 / 2 : ℝ) < conMoment T u 0 ↔ u < 3 / 4 := by
   norm_num [conMoment]
-  constructor <;> linarith
+  constructor <;> intro h <;> linarith
 
 theorem population_pair_score_polynomial (T u a : ℝ) :
     populationPairScore T u a = T ^ 2 + 2 - 2 * u / 3 - 2 * a * T + a ^ 2 := by
   norm_num [populationPairScore, pairScore, conMoment, disMoment]
-  <;> ring
+  ring
 
 theorem critical_concordant_probability (T : ℝ) :
     conMoment T (3 / 4) 0 = 1 / 2 := by
@@ -221,7 +213,7 @@ theorem critical_concordant_probability (T : ℝ) :
 theorem critical_conditional_mean (T : ℝ) :
     conditionalConcordantMean T (3 / 4) = 2 * T + 1 / 2 := by
   norm_num [conditionalConcordantMean, conMoment]
-  <;> ring
+  ring
 
 theorem critical_origin_score (T : ℝ) :
     populationPairScore T (3 / 4) 0 = criticalOriginValue T := by
@@ -262,7 +254,7 @@ theorem centered_population_score (T u : ℝ) :
     conMoment T u 2 + disMoment u 2 -
       (conMoment T u 1 - disMoment u 1) ^ 2 = 2 - 2 * u / 3 := by
   norm_num [conMoment, disMoment]
-  <;> ring
+  ring
 
 theorem centered_population_preference (T u : ℝ) (hu : u < 1) :
     2 * disMoment u 2 < conMoment T u 2 + disMoment u 2 -
@@ -284,21 +276,20 @@ theorem discordant_average_difference_covariance (T u : ℝ) :
       ![0, 1 / 2, 1 / 2] ![0, 1 / 2, -(1 / 2)] = 0 := by
   norm_num [covarianceForm, secondMomentCovariance, mscMoment,
     conMoment, disMoment, Fin.sum_univ_succ]
-  <;> ring
 
 theorem discordant_average_variance (T u : ℝ) :
     covarianceForm (secondMomentCovariance T u)
       ![0, 1 / 2, 1 / 2] ![0, 1 / 2, 1 / 2] = 4 * u - 4 * u ^ 2 / 9 := by
   norm_num [covarianceForm, secondMomentCovariance, mscMoment,
     conMoment, disMoment, Fin.sum_univ_succ]
-  <;> ring
+  ring
 
 theorem discordant_half_difference_variance (T u : ℝ) :
     covarianceForm (secondMomentCovariance T u)
       ![0, 1 / 2, -(1 / 2)] ![0, 1 / 2, -(1 / 2)] = 4 * u := by
   norm_num [covarianceForm, secondMomentCovariance, mscMoment,
     conMoment, disMoment, Fin.sum_univ_succ]
-  <;> ring
+  ring
 
 theorem root_score_average_variance (T u : ℝ) :
     covarianceForm (secondMomentCovariance T u)
@@ -306,20 +297,19 @@ theorem root_score_average_variance (T u : ℝ) :
       T ^ 4 + 12 * T ^ 2 + 24 - 12 * u - (T ^ 2 + 2 - 2 * u / 3) ^ 2 := by
   norm_num [covarianceForm, secondMomentCovariance, mscMoment,
     conMoment, disMoment, Fin.sum_univ_succ]
-  <;> ring
+  ring
 
 theorem root_score_average_difference_covariance (T u : ℝ) :
     covarianceForm (secondMomentCovariance T u)
       ![1, 1 / 2, 1 / 2] ![0, 1 / 2, -(1 / 2)] = 0 := by
   norm_num [covarianceForm, secondMomentCovariance, mscMoment,
     conMoment, disMoment, Fin.sum_univ_succ]
-  <;> ring
 
 theorem anchored_discordant_half_difference_variance (u a : ℝ) :
     2 * (disMoment u 4 / 4 + a * disMoment u 3 + a ^ 2 * disMoment u 2) =
       4 * u * (1 + a + a ^ 2 / 3) := by
   norm_num [disMoment]
-  <;> ring
+  ring
 
 theorem centered_symmetric_variance (T u : ℝ) :
     conMoment T u 4 - 4 * T * conMoment T u 3 + 4 * T ^ 2 * conMoment T u 2 +
@@ -327,7 +317,7 @@ theorem centered_symmetric_variance (T u : ℝ) :
       (populationPairScore T u T - T ^ 2) ^ 2 =
       20 - 28 * u / 3 - 4 * T * u - 16 * T ^ 2 * u / 3 - 4 * u ^ 2 / 9 := by
   norm_num [populationPairScore, pairScore, conMoment, disMoment]
-  <;> ring
+  ring
 
 theorem conditional_mean_equation (T u : ℝ) (hp : conMoment T u 0 ≠ 0) :
     conditionalConcordantMean T u * conMoment T u 0 = conMoment T u 1 := by
@@ -365,7 +355,7 @@ theorem nonnegative_affine_velocity_eq_zero (b v : ℝ)
   have hbad := h (-(b + 1) / v)
   have heq : b + (-(b + 1) / v) * v = -1 := by
     field_simp [hv]
-    <;> ring
+    ring
   rw [heq] at hbad
   norm_num at hbad
 
