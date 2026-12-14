@@ -4410,18 +4410,18 @@
    "tag": "direction",
    "state": "partial",
    "at": "Section 7 (Conclusion), pp. 6–7",
-   "answer": "A draft shows that UPP2-style greedy selection can miss better profiles in a simplified positive-emission model. It also gives an exact selective top-k search for finite nonnegative path scores using certified envelopes. Evaluation on the final HMMER score and integration with the WITCH-NG pipeline remain open.",
+   "answer": "For smoothed ungapped profiles, a draft on GitHub gives a family in which greedy search misses the entire top k. An exact search using bounds on Forward sums saves work on separated profiles and can take longer on loose bounds. Production integration and timing with corrected HMMER scores remain open.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "The examples and selection guarantee concern an explicit profile model and finite path scores. They do not establish a bound for HMMER's reported bit score or a measured end-to-end speed improvement.",
+     "scope": "The failure applies to ungapped profiles fitted by add-one smoothing on a prescribed training tree. The exact algorithm and synthetic benchmarks concern finite Forward sums. Ranking corrected HMMER scores and measuring end-to-end speed and alignment accuracy in WITCH-NG remain open.",
      "publication": "draft",
      "check": "checked",
      "works": [
       {
-       "title": "Partial: certified profile selection for WITCH-NG",
+       "title": "Greedy profile selection and exact search on nested training sets",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/witch-ng.2-certified-selection",
-       "shows": "Nested training sets give explicit profiles on which Hierarchical and EarlyStop miss arbitrarily better candidates, including for any fixed top-k request. Nonnegative path-score envelopes give a sufficient exact selection certificate and can avoid full comparisons on synthetic instances.",
+       "shows": "For k retained profiles and loss factor R, greedy descent can miss k models that each beat every visited score by a factor greater than R on a query of length O(log(kR+1)). For finite nonnegative path sums, componentwise maxima give a search with exact top-k prefixes under score and identifier ties. On H leaves the search takes at most 2H−1 score evaluations.",
        "draft": true
       }
      ],
@@ -4464,7 +4464,29 @@
         }
        ],
        "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-13",
+          "note": "Lean covers finite path sums, the frontier invariant at every legal emission, the evaluation bound, normalization for fixed selected models, literal motif counts, replicated greedy traces and the logarithmic sufficient length. Copies are occurrences with equal counts. The Python heap, Forward loop, timings and production pipeline are outside the formal definitions.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/439", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/lean/CertifiedSelection/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/lean/CertifiedSelection/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/docs/THEOREM_MAP.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/checks/results.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/checks/selector.py", "https://doi.org/10.1093/bioadv/vbad024", "https://github.com/RuneBlaze/WITCH-NG/blob/301643d86d5eca66d294ac8a2dc2dd119fa3ef42/src/score_calc.rs", "https://github.com/EddyRivasLab/hmmer/blob/9acd8b6758a0ca5d21db6d167e0277484341929b/src/p7_pipeline.c", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/lean/palomar/CertifiedSelection/Challenge.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/lean/palomar/CertifiedSelection/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/lean/palomar/CertifiedSelection/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/lean/palomar/CertifiedSelection/formalization.yaml", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/lean/scripts/Audit.lean"],
+          "independent": false,
+          "earlier": false
+         }
+        ],
         "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-13",
+          "note": "The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness. The audit checked the registered declarations and excluded the independent Challenge placeholders.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/439", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/lean/palomar/CertifiedSelection/Challenge.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/lean/palomar/CertifiedSelection/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/lean/palomar/CertifiedSelection/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/lean/palomar/CertifiedSelection/formalization.yaml", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/lean/scripts/Audit.lean"],
+          "independent": true,
+          "earlier": false
+         },
          {
           "outcome": "failed",
           "by": "Lean CI",
@@ -4473,6 +4495,18 @@
           "note": "Lake failed to build the registered project. Lean reported unexpected token 'universe' in CertifiedSelection/Defs.lean at line 47.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/439", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/witch-ng.2-certified-selection/lean/CertifiedSelection/Defs.lean#L47", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/witch-ng.2-certified-selection/lean/CertifiedSelection/Defs.lean#L48", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/witch-ng.2-certified-selection/lean/CertifiedSelection/Defs.lean#L49"],
           "independent": true,
+          "earlier": true
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-13",
+          "note": "Monotonicity of products yields an upper bound for each subtree. Induction over frontier permutations, expansions and emissions proves coverage, prefix optimality and the remaining expansion budget. Division by the same positive denominator preserves consensus comparisons. The count identities force the greedy branch and bound every visited pair probability by one quarter. Trace containment transfers the bound to EarlyStop. Since (16/9) squared exceeds two, the bit length of 4kR gives a sufficient motif count.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/439", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/lean/CertifiedSelection/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/lean/CertifiedSelection/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/docs/THEOREM_MAP.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/checks/results.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/checks/selector.py", "https://doi.org/10.1093/bioadv/vbad024", "https://github.com/RuneBlaze/WITCH-NG/blob/301643d86d5eca66d294ac8a2dc2dd119fa3ef42/src/score_calc.rs", "https://github.com/EddyRivasLab/hmmer/blob/9acd8b6758a0ca5d21db6d167e0277484341929b/src/p7_pipeline.c", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/lean/palomar/CertifiedSelection/Challenge.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/lean/palomar/CertifiedSelection/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/lean/palomar/CertifiedSelection/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/lean/palomar/CertifiedSelection/formalization.yaml", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/lean/scripts/Audit.lean"],
+          "independent": false,
           "earlier": false
          }
         ]
@@ -4485,14 +4519,34 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
+        "date": "2026-12-13",
+        "note": "The B parent has the larger pair probability, yet only the A side contains the hidden leaves. Every visited score is at most 80k(1/4)^t, giving the strict factor R when (16/9)^t exceeds 4kR. The condition suffices at logarithmic query length. For the exact search, the minimum identifier of each subtree resolves optimistic ties. The sum of remaining internal nodes decreases by one per expansion. Synthetic tests compare scores with path enumeration and selection with exhaustive sorting.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/439", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/lean/CertifiedSelection/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/lean/CertifiedSelection/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/docs/THEOREM_MAP.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/checks/results.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/checks/selector.py", "https://doi.org/10.1093/bioadv/vbad024", "https://github.com/RuneBlaze/WITCH-NG/blob/301643d86d5eca66d294ac8a2dc2dd119fa3ef42/src/score_calc.rs", "https://github.com/EddyRivasLab/hmmer/blob/9acd8b6758a0ca5d21db6d167e0277484341929b/src/p7_pipeline.c"],
+        "independent": false,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
         "date": "2026-12-12",
         "note": "A branch with a poorer immediate score can hide a substantially better descendant. Repetition preserves the misleading training proportions and supplies enough visible candidates for fixed top-k pruning.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/439", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/witch-ng.2-certified-selection/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/witch-ng.2-certified-selection/lean/CertifiedSelection/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/witch-ng.2-certified-selection/lean/CertifiedSelection/Main.lean"],
         "independent": false,
-        "earlier": false
+        "earlier": true
        }
       ],
       "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-13",
+        "note": "The failure applies to ungapped profiles fitted by add-one smoothing on a prescribed training tree. The exact algorithm and synthetic benchmarks concern finite Forward sums. Ranking corrected HMMER scores and measuring end-to-end speed and alignment accuracy in WITCH-NG remain open.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/439", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/lean/CertifiedSelection/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/lean/CertifiedSelection/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/docs/THEOREM_MAP.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/checks/results.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/16afec83076ccc46a1e0c44637f1f0992d0aa16e/answers/packages/witch-ng.2-certified-selection/checks/selector.py", "https://doi.org/10.1093/bioadv/vbad024", "https://github.com/RuneBlaze/WITCH-NG/blob/301643d86d5eca66d294ac8a2dc2dd119fa3ef42/src/score_calc.rs", "https://github.com/EddyRivasLab/hmmer/blob/9acd8b6758a0ca5d21db6d167e0277484341929b/src/p7_pipeline.c"],
+        "independent": false,
+        "earlier": false
+       },
        {
         "outcome": "passed",
         "by": "OpenAI Codex",
@@ -4501,7 +4555,7 @@
         "note": "The constructed training model makes a precise obstruction for greedy selection. Actual HMMER scoring and WITCH-NG speedups require independent evaluation.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/439", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/witch-ng.2-certified-selection/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/witch-ng.2-certified-selection/lean/CertifiedSelection/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/witch-ng.2-certified-selection/lean/CertifiedSelection/Main.lean"],
         "independent": false,
-        "earlier": false
+        "earlier": true
        },
        {
         "outcome": "passed",
@@ -4511,7 +4565,7 @@
         "note": "Compared the cited result with the source question. The examples and selection guarantee concern an explicit profile model and finite path scores. They do not establish a bound for HMMER's reported bit score or a measured end-to-end speed improvement.",
         "evidence": ["https://doi.org/10.1093/bioadv/vbad024", "https://github.com/vltanh/phylogenetics-open-questions/blob/6510958219e4bfc8cb06483ac3dffadb6109a31b/answers/packages/witch-ng.2-certified-selection/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/6510958219e4bfc8cb06483ac3dffadb6109a31b/answers/packages/witch-ng.2-certified-selection/checks/verify.py"],
         "independent": false,
-        "earlier": false
+        "earlier": true
        }
       ]
      }
