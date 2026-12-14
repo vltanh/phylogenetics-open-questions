@@ -1494,7 +1494,27 @@
    "text": "Can APPLES be combined with other alignment-free (assembly-free) methods of computing distances, beyond Skmer, and which way of computing distances without assemblies works best?",
    "kind": "experimental",
    "tag": "direction",
-   "at": "Discussion, Observations on Distance-Based Placement, p. 576"
+   "state": "partial",
+   "at": "Discussion, Observations on Distance-Based Placement, p. 576",
+   "answer": "kf2vec (Rachtman, Jiang, Mirarab, Mol. Ecol. Resour. 2025) learns distances from the k-mer frequencies of genomes, genome skims or long reads, without alignment or assembly, and places queries with APPLES-2; it estimates distances more accurately than earlier k-mer-based methods and places insect genome assemblies with lower error than Skmer. Which distances from unassembled data work best is not settled.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "APPLES-2 placement combined with an alignment-free and assembly-free distance learned from k-mer frequencies, compared with Skmer on eukaryotic assemblies. Which way of computing distances from unassembled data, genome skims in particular, works best is not settled.",
+     "publication": "published",
+     "check": "unchecked",
+     "works": [
+      {
+       "title": "Machine Learning Enables Alignment-Free Distance Calculation and Phylogenetic Placement Using k-Mer Frequencies",
+       "url": "https://doi.org/10.1111/1755-0998.70055",
+       "authors": "Rachtman, Jiang, Mirarab",
+       "year": "2025",
+       "shows": "Describes kf2vec, which learns distances from k-mer frequency vectors of assembled or unassembled sequences and places queries with APPLES-2, and compares it with Skmer on insect assemblies (mean placement error 0.10 against 0.22 edges, query time 20 against 65 minutes) and with EPA-ng on fungal assemblies."
+      }
+     ],
+     "stages": {}
+    }
+   ]
   },
   {
    "id": "apples.2",
@@ -1508,7 +1528,27 @@
    "text": "Improve the scalability of the APPLES code as the number of queries grows, for example with heuristic techniques used by EPA-ng.",
    "kind": "experimental",
    "tag": "direction",
-   "at": "Discussion, Further Observations on the Results, p. 576"
+   "state": "partial",
+   "at": "Discussion, Further Observations on the Results, p. 576",
+   "answer": "APPLES-2 (Balaban et al., Mol. Ecol. Resour. 2022) computes distances and places each query only on the part of the backbone closest to it, with a time per query that grows sublinearly with the size of the backbone, and places 49,152 queries on a 500-taxon backbone 6.5 times faster than APPLES. Its time grows linearly with the number of queries beyond 6,144 of them, and EPA-ng scales better as the number of queries grows.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "APPLES-2 makes the placement of each query faster than APPLES and sublinear in the size of the backbone, and runs the queries in parallel. Its time still grows linearly with the number of queries, and EPA-ng scales better as that number grows; a cost per query that falls as the number of queries grows, as EPA-ng's does, is not attained.",
+     "publication": "published",
+     "check": "unchecked",
+     "works": [
+      {
+       "title": "Fast and Accurate Distance-Based Phylogenetic Placement Using Divide and Conquer",
+       "url": "https://doi.org/10.1111/1755-0998.13527",
+       "authors": "Balaban et al.",
+       "year": "2022",
+       "shows": "Limits distance calculation and placement to the parts of the tree closest to each query, measures a running time growing empirically as $O(n^{0.45})$ in the backbone size $n$, and compares the running times of APPLES, APPLES-2 and EPA-ng as the number of queries grows."
+      }
+     ],
+     "stages": {}
+    }
+   ]
   },
   {
    "id": "apples.4",
@@ -2259,8 +2299,27 @@
    "text": "Explore hyperbolic neural networks and hyperbolic distances to overcome the limitations of Euclidean distances in DEPP's embeddings.",
    "kind": "experimental",
    "tag": "direction",
+   "state": "solved",
    "at": "Discussion, p. 31",
-   "answer": "Exact Euclidean embeddings need $n - 1$ dimensions: for a tree with positive branch lengths on $n$ taxa, points of $\\mathbb{R}^k$ at distances $\\sqrt{d_{ij}}$ exist exactly when $k \\ge n - 1$, so that the loss of Eq. (1) can vanish only then, and the $n + 1$ taxa after a query is inserted do not embed in $\\mathbb{R}^{n-1}$. The Lean formalization lean4-depp proves these statements. The necessity is Theorem 2 of Layer and Rhodes (2017) with the remark after it, although the Discussion says that they do not state it. Approximate embeddings need fewer dimensions: by the Johnson–Lindenstrauss lemma, $O(\\varepsilon^{-2} \\log n)$ dimensions give distances within a factor $\\sqrt{1 \\pm \\varepsilon}$ of $\\sqrt{d_{ij}}$, while for the star tree with equal pendant lengths, whose configuration is a regular simplex, $\\Omega(\\varepsilon^{-2} \\log n / \\log(1/\\varepsilon))$ dimensions are needed (Alon 2003). H-DEPP (Jiang, Tabaghi, Mirarab 2022, doi:10.3390/biology11091256) replaces the Euclidean embedding by hyperbolic ones and reports lower errors of the distances, better updates of species trees, and placements that are not always better (jiang2022.2)."
+   "answer": "Exact Euclidean embeddings need $n - 1$ dimensions: for a tree with positive branch lengths on $n$ taxa, points of $\\mathbb{R}^k$ at distances $\\sqrt{d_{ij}}$ exist exactly when $k \\ge n - 1$, so that the loss of Eq. (1) can vanish only then, and the $n + 1$ taxa after a query is inserted do not embed in $\\mathbb{R}^{n-1}$. The Lean formalization lean4-depp proves these statements. The necessity is Theorem 2 of Layer and Rhodes (2017) with the remark after it, although the Discussion says that they do not state it. Approximate embeddings need fewer dimensions: by the Johnson–Lindenstrauss lemma, $O(\\varepsilon^{-2} \\log n)$ dimensions give distances within a factor $\\sqrt{1 \\pm \\varepsilon}$ of $\\sqrt{d_{ij}}$, while for the star tree with equal pendant lengths, whose configuration is a regular simplex, $\\Omega(\\varepsilon^{-2} \\log n / \\log(1/\\varepsilon))$ dimensions are needed (Alon 2003). H-DEPP (Jiang, Tabaghi, Mirarab 2022, doi:10.3390/biology11091256) replaces the Euclidean embedding by hyperbolic ones and reports lower errors of the distances, better updates of species trees, and placements that are not always better (jiang2022.2).",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "H-DEPP carries out the exploration that the question asks for, with hyperbolic networks (HNN++) and hyperbolic distances in place of DEPP's Euclidean embedding: they overcome the distortion of low-dimensional Euclidean embeddings and improve tree updates, while placement accuracy does not improve uniformly. Why hyperbolic embeddings estimate small distances worse is jiang2022.2.",
+     "publication": "published",
+     "check": "unchecked",
+     "works": [
+      {
+       "title": "Learning Hyperbolic Embedding for Phylogenetic Tree Placement and Updates",
+       "url": "https://doi.org/10.3390/biology11091256",
+       "authors": "Jiang, Tabaghi, Mirarab",
+       "year": "2022",
+       "shows": "Introduces H-DEPP with exponential maps and with HNN++ as hyperbolic networks, compares hyperbolic and Euclidean embeddings across dimensions, and finds much lower distance distortion for hyperbolic embeddings, mixed placement accuracy and more accurate tree updates."
+      }
+     ],
+     "stages": {}
+    }
+   ]
   },
   {
    "id": "depp.5",
