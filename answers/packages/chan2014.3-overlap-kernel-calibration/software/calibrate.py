@@ -3,14 +3,14 @@
 
 All polynomial coefficients and bisection endpoints use fractions.Fraction.
 The final logarithm converting rho to substitutions/site is floating point.
-The tool estimates a population moment; one sequence pair need not concentrate.
+The lag score estimates the squared substitution correlation for one sequence pair.
 """
 from __future__ import annotations
 import argparse
 from collections import Counter, defaultdict
 from fractions import Fraction as F
 from itertools import product, combinations
-from math import comb, log
+from math import comb, log, sqrt, isqrt
 import json
 
 BASES = "ACGT"
@@ -165,6 +165,75 @@ def json_safe(value):
     return value
 
 
+def lag_features(sequence, k):
+    """Compute signed lag counts via one exact integer convolution."""
+    sequence = sequence.upper()
+    if not 2 <= k <= len(sequence) or set(sequence) - set(BASES):
+        raise ValueError("Lag scores require unambiguous DNA and 2 <= k <= length.")
+    n = len(sequence)-k+1
+    first = [int(c in "AG") for c in sequence[:n]]
+    last = [int(c in "AC") for c in sequence]
+    # Each coefficient is at most n, so adjacent byte fields cannot carry.
+    width = (n.bit_length()+7)//8
+    def pack(bits):
+        data = bytearray(width*len(bits))
+        data[::width] = bytes(bits)
+        return int.from_bytes(data, "little")
+
+    product = pack(first[::-1])*pack(last)
+    data = product.to_bytes(width*(len(sequence)+n-1), "little")
+    start_sum, end_sum = sum(first), sum(last[:n])
+    out = []
+    for h in range(1, k):
+        end_sum += last[h+n-1] - last[h-1]
+        pos = width*(n-1+h)
+        count = int.from_bytes(data[pos:pos+width], "little")
+        out.append(4*count - 2*(start_sum+end_sum) + n)
+    return out
+
+
+def lag_from_profile(profile, k, radius):
+    """Recover the lag vector from template counts indexed by integer tuples."""
+    if not 2 <= k or not 0 <= radius <= k:
+        raise ValueError("Require 2 <= k and 0 <= radius <= k.")
+    lam = ball_eigenvalue(k, radius, 2)
+    if not lam:
+        raise ValueError("The degree-two eigenvalue vanishes at this radius.")
+    return [F(sum(count*sign(1, z[0])*sign(2, z[h]) for z, count in profile.items()), lam)
+            for h in range(1, k)]
+
+
+def lag_estimate(x, y, k, radius, alpha=F(1, 20)):
+    if len(x) != len(y) or not 2 <= k <= len(x) or not 0 <= radius <= k:
+        raise ValueError("Require equal lengths, 2 <= k <= length and 0 <= radius <= k.")
+    if not 0 < alpha < 1:
+        raise ValueError("Require 0 < alpha < 1.")
+    if radius == k or 4*radius == 3*(k-1):
+        raise ValueError("The degree-two eigenvalue vanishes at this radius.")
+    a, b = lag_features(x, k), lag_features(y, k)
+    m, n = k-1, len(x)-k+1
+    score = F(sum(u*v for u, v in zip(a, b)), m*n)
+    variance = F(2, m)+F(4, n)
+    def clip(z):
+        return min(F(1), max(F(0), z))
+    # Round the error radius upward to a rational with denominator 10^9.
+    scaled = variance*10**18/alpha
+    step = isqrt(scaled.numerator//scaled.denominator)
+    radius_bound = F(step + int(step*step < scaled), 10**9)
+    estimate = clip(score)
+    lo, hi = clip(score-radius_bound), clip(score+radius_bound)
+    def distance(z):
+        return 0.0 if z == 1 else (-0.375*log(float(z)) if z else "infinity")
+    return {"status": "estimated", "method": "projected mismatch profile",
+            "model": "uniform independent DNA sites, equal-input substitution, no gaps",
+            "k": k, "windows": n, "radius": radius, "lag_score": score,
+            "variance_bound": variance, "failure_bound": alpha,
+            "rho_squared_interval": [lo, hi],
+            "rho_approx": sqrt(float(estimate)),
+            "substitutions_per_site_approx": distance(estimate),
+            "substitutions_per_site_interval_approx": [distance(hi), distance(lo)]}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--k", type=int, required=True)
@@ -174,7 +243,18 @@ def main():
     parser.add_argument("--x", help="First DNA string (optional)")
     parser.add_argument("--y", help="Second DNA string (optional)")
     parser.add_argument("--iterations", type=int, default=64)
+    parser.add_argument("--lag-score", action="store_true", help="Estimate correlation from projected profiles")
+    parser.add_argument("--alpha", type=F, default=F(1,20), help="Lag interval failure bound")
     args = parser.parse_args()
+    if args.lag_score:
+        if args.x is None or args.y is None or args.moment is not None or args.length is not None:
+            parser.error("--lag-score takes --x and --y with sequence length inferred")
+        try:
+            report = lag_estimate(args.x, args.y, args.k, args.radius, args.alpha)
+        except ValueError as err:
+            parser.error(str(err))
+        print(json.dumps(json_safe(report), indent=2))
+        return
     observed = None
     if args.x is not None or args.y is not None:
         if args.x is None or args.y is None:
@@ -189,7 +269,7 @@ def main():
     out = {"status": "coefficients_only", "coefficients": coefficients,
            "maximum_population_moment": moment(coefficients, 0),
            "model": "fixed-length iid uniform DNA, equal-input substitution, fixed features",
-           "inference_boundary": "Population moment calibration; a single pair has no consistency guarantee."}
+           "inference_boundary": "The ordinary squared distance targets a population moment. Use --lag-score for the growing-word estimator."}
     if observed is not None:
         out["scores"] = observed
     if value is not None:
