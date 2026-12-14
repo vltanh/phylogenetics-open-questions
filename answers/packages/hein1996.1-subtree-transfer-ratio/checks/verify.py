@@ -2,6 +2,7 @@
 from functools import cache
 from itertools import combinations_with_replacement
 from marker import common_receivers
+from moves import transfers
 
 
 @cache
@@ -80,9 +81,71 @@ def encoding(t, p):
     return children, labels
 
 
+@cache
+def restriction(t, labels):
+    if isinstance(t, int):
+        return t if t in labels else None
+    l, r = (restriction(u, labels) for u in t)
+    if l is None:
+        return r
+    if r is None:
+        return l
+    return (l, r) if min(paths(l)) < min(paths(r)) else (r, l)
+
+
+def check_path(a, b, p, n):
+    labels = frozenset(range(n))
+    current = a
+    steps = 0
+    for moved, host, new in transfers(a, b, p, n):
+        assert moved < labels and host and host <= labels - moved
+        assert moved in clades(current, labels) and moved in clades(new, labels)
+        assert moved | host in clades(new, labels)
+        assert restriction(current, moved) == restriction(new, moved)
+        assert restriction(current, labels-moved) == restriction(new, labels-moved)
+        assert restriction(current, labels) != restriction(new, labels)
+        assert sorted(leaf_list(new)) == list(range(n))
+        current = new
+        steps += 1
+    assert steps < len(p) and restriction(current, labels) == b
+
+
+def leaf_list(tree):
+    if isinstance(tree, int):
+        yield tree
+    else:
+        for branch in tree:
+            yield from leaf_list(branch)
+
+
+def distances(ts, full):
+    # Enumerate the move graph independently by equality of the pendant and
+    # residual restrictions. Each such pair of restrictions defines a clique.
+    cliques = {}
+    graph = {t: set() for t in ts}
+    for t in ts:
+        for b in clades(t, full) - {full}:
+            key = restriction(t, b), restriction(t, full-b)
+            cliques.setdefault(key, set()).add(t)
+    for group in cliques.values():
+        for t in group:
+            graph[t].update(group - {t})
+    for s in ts:
+        todo = [s]
+        lengths = {s: 0}
+        for t in todo:
+            for u in graph[t]:
+                if u not in lengths:
+                    lengths[u] = lengths[t] + 1
+                    todo.append(u)
+        for t in ts:
+            yield (s, t), lengths[t]
+
+
 def verify(n):
     labels = tuple(range(n))
     ts, ps = trees(labels), tuple(partitions(labels))
+    exact = dict(distances(ts, frozenset(labels)))
     pairs = good = gap_one = 0
     for a, b in combinations_with_replacement(ts, 2):
         pairs += 1
@@ -96,14 +159,17 @@ def verify(n):
             single = (frozenset({n}),) + p
             assert signature(ma, single) is not None
             assert signature(ma, single) == signature(mb, single)
+            check_path(a, b, single, n)
             direct = set()
             for i, block in enumerate(p):
                 lift = p[:i] + (block | {n},) + p[i+1:]
                 x = signature(ma, lift)
                 if x is not None and x == signature(mb, lift):
                     direct.add(i)
+                    check_path(a, b, lift, n)
             assert common_receivers(encoding(a, p), encoding(b, p)) == direct
             lo, high = min(lo, len(p)), min(high, len(p) + (not direct))
+        assert exact[a, b] == high - 1
         assert high - lo in {0, 1}
         gap_one += high - lo
     print(f"{n} leaves, {pairs} tree pairs, {good} feasible partitions, {gap_one} strict gaps")
