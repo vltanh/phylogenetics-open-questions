@@ -2,6 +2,7 @@
 """Independent finite nucleotide laws versus exact rational factor covariance."""
 from fractions import Fraction as Q
 import itertools,json,random
+from joint_sampler import FiniteSampler, placement_support, jc_placement, jc_distance, tally, tickets
 from pathlib import Path
 from joint_sampler import load_model,moments_factor,source_moments,jc,JointSampler,dumpable
 
@@ -52,8 +53,7 @@ assert cov[0][1]==Q(1,128)
 counts['mixture_obstructions']+=1
 Path(__file__).with_name('example.json').write_text(json.dumps(dumpable(obj),indent=2)+'\n')
 
-# Exact covariance checks do not validate the streaming code: exercise its response
-# to each standard basis noise separately, then compare their outer products.
+# Compare outer products of the responses to standard basis inputs.
 class Basis:
     def __init__(self,k):self.k=k;self.j=0
     def gauss(self,mu,sigma):
@@ -129,7 +129,82 @@ obj2={'states':2,'parents':[None,0,0],'references':[1,2],
   'references':[3,2],'transitions':[None,jc(Q(3,4),2),jc(Q(1,2),2),jc(Q(1,4),2)]}]}
 validate(obj2);counts['different_size_classes']+=1
 
-out={'passed':True,'counts':counts,'rate_mixture_example':{'mean':dumpable(mean),'covariance':dumpable(cov),'three_site_iid_covariance':dumpable(sitecov),'three_site_global_class_covariance':dumpable(globalcov)},
-     'notes':'Exact rational source enumeration; no Monte Carlo calibration, Lean execution or performance claim.'}
+def branch_law(model, sites, scope):
+    """Exhaust the weighted outcomes of the count sampler on a small tree."""
+    class More(Exception):
+        pass
+
+    def branch(rng, cuts, n):
+        row = [0] * len(cuts)
+        for _ in range(n):
+            try:
+                selected = next(rng)
+            except StopIteration:
+                raise More(cuts)
+            row[selected] += 1
+        return row
+
+    todo = [((), Q(1))]
+    out = {}
+    sampler = FiniteSampler(model)
+    while todo:
+        prefix, weight = todo.pop()
+        try:
+            value = tuple(sampler.draw(iter(prefix), sites, scope, split=branch))
+        except More as exc:
+            cuts, = exc.args
+            for i, (low, high) in enumerate(zip((0,) + cuts, cuts)):
+                if low < high:
+                    todo.append((prefix+(i,), weight*Q(high-low, cuts[-1])))
+        else:
+            out[value] = out.get(value, Q(0)) + weight
+    assert sum(out.values()) == 1
+    return out
+
+
+def source_law(model, sites, scope):
+    result = {}
+    for cat in model['cats']:
+        if not cat['weight']:
+            continue
+        law = category_patterns(model, cat)
+        if scope == "alignment":
+            law = averaged_patterns(law, sites)
+        for x, p in law.items():
+            result[x] = result.get(x, Q(0)) + cat['weight']*p
+    return averaged_patterns(result, sites) if scope == "site" else result
+
+
+# The queried references have a shared random ancestor in one class.
+for obj3 in (obj2, dict(obj2, references=[2, 2],
+                        scores=[[[1, -1], [2, 0]], [[0, 1], [1, 0]]])):
+    test = load_model(dumpable(obj3))
+    for scope in ("site", "alignment"):
+        assert branch_law(test, 2, scope) == source_law(test, 2, scope)
+        oracle = source_law(test, 2, scope)
+        for _ in range(50):
+            assert tuple(FiniteSampler(test).draw(rng, 2, scope)) in oracle
+        assert sum(placement_support(FiniteSampler(test), lambda x: x[0] <= x[1],
+                                     rng, 2, 17, scope).values()) == 1
+
+class Cycle:
+    def __init__(self):
+        self.counter = 0
+
+    def randrange(self, d):
+        assert self.counter < d
+        self.counter += 1
+        return self.counter-1
+
+
+assert tally(Cycle(), tickets([Q(0), Q(1, 3), Q(0), Q(1, 2), Q(1, 6)]), 6) == [0, 2, 0, 3, 1]
+fixture = jc_placement([None, 0, 1, 1], [2, 3], [None, 0.2, 0.0, 0.0])
+assert all(a == b for a, b in [FiniteSampler(fixture).draw(rng, 50) for _ in range(40)])
+assert jc_distance(Q(3, 4)) is None and jc_distance(Q(1)) is None
+assert jc_distance(Q(0)) == 0 and jc_distance(Q(3, 4)-Q(1, 10**25)) > 0
+assert jc_distance(Q(1, 4)) > 0
+
+out={'passed':True,'finite_joint_law':'matches full enumeration in both class scopes','counts':counts,'rate_mixture_example':{'mean':dumpable(mean),'covariance':dumpable(cov),'three_site_iid_covariance':dumpable(sitecov),'three_site_global_class_covariance':dumpable(globalcov)},
+     'notes':'Rational source enumeration and deterministic basis checks for the Gaussian sampler.'}
 Path(__file__).with_name('results.json').write_text(json.dumps(out,indent=2)+'\n')
 print(json.dumps(out,indent=2))
