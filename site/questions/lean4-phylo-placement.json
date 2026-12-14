@@ -3352,20 +3352,20 @@
    "text": "Combine the two sources of information used by the placement heuristics, the number of spaced-word matches and the estimated phylogenetic distances, into one placement method that could also express placement uncertainty, like the likelihood-weight ratios of ML-based methods.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "§4 Discussion, final paragraph, p. 8 (the lack of placement uncertainty is raised on p. 7)",
-   "answer": "A draft combines spaced-word counts and mismatch distances in one finite Bayesian likelihood. It gives calibrated placement weights under the supplied model and an example where both summaries improve the classification error. The result does not establish accuracy for App-SpaM's actual filtered matches.",
+   "answer": "A draft gives a placement algorithm from paired match counts and distances. Labelled exchangeable queries give groupwise prediction sets, even with dependent matches within a query. A supplied joint law gives Bayesian credible sets. Performance on real reads remains untested.",
    "by": [
     {
-     "relation": "partial_answer",
-     "scope": "The method requires a supplied joint observation law. The sufficiency proof uses independent opportunities and a count-based filter. Fitting realistic overlapping, identity-filtered hits and measuring placement accuracy or calibration on sequence data remain open.",
+     "relation": "resolution",
+     "scope": "The theoretical method starts at the per-reference summaries on a fixed tree. It uses exchangeable labelled queries with fixed bins and offsets or a supplied joint model. Rank coverage is conditional on the group, with no guarantee for fixed training data or a fixed true edge. Biological performance and integration with a sequence collector remain untested.",
      "publication": "draft",
      "check": "independently_checked",
      "works": [
       {
-       "title": "Joint spaced-word evidence and finite-model placement uncertainty",
+       "title": "Placing queries by joint spaced-word counts and distances",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/app-spam.1-joint-evidence",
-       "shows": "A finite joint likelihood combines retained spaced-word match counts and mismatches from the same observations to produce posterior edge weights. Under the supplied prior and observation model, reported probabilities and credible sets have prior-predictive calibration. In the independent count-filter seed model, retained count and total mismatch count are jointly sufficient. An equal-prior two-edge example gives Bayes error $13/64$ using both summaries and $1/4$ using either summary alone.",
+       "shows": "On a fixed tree, group labelled queries by their paired match counts and distance estimates across references. Smoothed edge frequencies give placement weights. Candidate-specific ranks give a prediction set with coverage at least $1-\\delta$ within each group under query exchangeability. A supplied joint law gives posterior weights instead. In an independent seed example, combining the summaries gives Bayes error $13/64$ versus $1/4$ for either alone.",
        "draft": true
       }
      ],
@@ -3398,7 +3398,29 @@
         }
        ],
        "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-13",
+          "note": "Lean treats finite rational probabilities. Given equal slot marginals and a fixed label histogram, exchangeable_labels derives the conditional test-label law. Theorems rank_identity, rank_coverage and exchangeable_coverage prove the resulting miss bound. The library treats fitted risk, posterior calibration, histogram factorization and the strict example. The paper explains the symmetry under conditioning, the multinomial counting factor and the interpretation of sequence summaries. The executable is tested separately.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/474", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/lean/SpacedBayes/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/lean/SpacedBayes/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/src/joint_evidence.py", "https://doi.org/10.1093/bioadv/vbab027", "https://arxiv.org/abs/2005.07972", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/lean/palomar/SpacedBayes/Challenge.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/lean/palomar/SpacedBayes/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/lean/palomar/SpacedBayes/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/lean/palomar/SpacedBayes/formalization.yaml", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/lean/scripts/Audit.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
         "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-13",
+          "note": "The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness. The audit checked the registered declarations and excluded the independent Challenge placeholders.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/474", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/lean/palomar/SpacedBayes/Challenge.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/lean/palomar/SpacedBayes/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/lean/palomar/SpacedBayes/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/lean/palomar/SpacedBayes/formalization.yaml", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/lean/scripts/Audit.lean"],
+          "independent": true,
+          "earlier": false
+         },
          {
           "outcome": "failed",
           "by": "Lean CI",
@@ -3406,6 +3428,18 @@
           "date": "2026-12-12",
           "note": "Lake failed to build the registered project. Lean reported Tactic `rewrite` failed: Did not find an occurrence of the pattern in SpacedBayes/Main.lean at line 37.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/474", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/app-spam.1-joint-evidence/lean/SpacedBayes/Main.lean#L37", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/app-spam.1-joint-evidence/lean/SpacedBayes/Main.lean#L44", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/app-spam.1-joint-evidence/lean/SpacedBayes/Main.lean#L99"],
+          "independent": true,
+          "earlier": true
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-13",
+          "note": "Summing indicators over the conditioned slots identifies the label marginal. Removing a test label shifts its threshold by one, so the rank comparison counts every tie. Summing absolute joint-mass discrepancies bounds fitted errors. The model calculation groups independent trials by retained counts and mismatch totals, then enumerates pushforwards for counts, rates and their combination.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/474", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/lean/SpacedBayes/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/lean/SpacedBayes/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/src/joint_evidence.py", "https://doi.org/10.1093/bioadv/vbab027", "https://arxiv.org/abs/2005.07972", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/lean/palomar/SpacedBayes/Challenge.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/lean/palomar/SpacedBayes/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/lean/palomar/SpacedBayes/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/lean/palomar/SpacedBayes/formalization.yaml", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/lean/scripts/Audit.lean"],
           "independent": true,
           "earlier": false
          }
@@ -3419,14 +3453,34 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
+        "date": "2026-12-13",
+        "note": "In the augmented group the test label has the empirical histogram law by symmetry. At the highest excluded score the lower rank includes the entire excluded mass, proving coverage with ties. The fitted classification regret is bounded by joint mass error in L1. The exact seed example recomputes each coarsening from the elementary trials.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/474", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/lean/SpacedBayes/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/lean/SpacedBayes/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/src/joint_evidence.py", "https://doi.org/10.1093/bioadv/vbab027", "https://arxiv.org/abs/2005.07972"],
+        "independent": true,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
         "date": "2026-12-12",
         "note": "A single likelihood for hit and mismatch outcomes accounts for their shared observations. In the independent count-filter seed model, edge-dependent factors group by retained count and mismatch total.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/474", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/app-spam.1-joint-evidence/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/app-spam.1-joint-evidence/lean/SpacedBayes/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/app-spam.1-joint-evidence/lean/SpacedBayes/Main.lean"],
         "independent": true,
-        "earlier": false
+        "earlier": true
        }
       ],
       "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-13",
+        "note": "The theoretical method starts at the per-reference summaries on a fixed tree. It uses exchangeable labelled queries with fixed bins and offsets or a supplied joint model. Rank coverage is conditional on the group, with no guarantee for fixed training data or a fixed true edge. Biological performance and integration with a sequence collector remain untested.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/474", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/lean/SpacedBayes/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/lean/SpacedBayes/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/364d4bc45c4e26de8ac5aa0c73b588643cb39009/answers/packages/app-spam.1-joint-evidence/src/joint_evidence.py", "https://doi.org/10.1093/bioadv/vbab027", "https://arxiv.org/abs/2005.07972"],
+        "independent": true,
+        "earlier": false
+       },
        {
         "outcome": "passed",
         "by": "OpenAI Codex",
@@ -3435,7 +3489,7 @@
         "note": "Calibration is prior-predictive under the supplied observation law. It need not hold for dependent seed opportunities modeled as independent.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/474", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/app-spam.1-joint-evidence/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/app-spam.1-joint-evidence/lean/SpacedBayes/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/app-spam.1-joint-evidence/lean/SpacedBayes/Main.lean"],
         "independent": true,
-        "earlier": false
+        "earlier": true
        },
        {
         "outcome": "passed",
@@ -3445,7 +3499,7 @@
         "note": "Compared the cited result with the source question. The method requires a supplied joint observation law. The sufficiency proof uses independent opportunities and a count-based filter. Fitting realistic overlapping, identity-filtered hits and measuring placement accuracy or calibration on sequence data remain open.",
         "evidence": ["https://doi.org/10.1093/bioadv/vbab027", "https://github.com/vltanh/phylogenetics-open-questions/blob/a96ad2adf6736caa072cc7a902d21fe8d337c077/answers/packages/app-spam.1-joint-evidence/docs/paper.tex"],
         "independent": true,
-        "earlier": false
+        "earlier": true
        }
       ]
      }
