@@ -11,13 +11,13 @@ theorem train_cons (L a : ℕ) (as : List ℕ) :
   simp [train, List.append_assoc]
 
 theorem prefix_iff_take (w s : DNA) :
-    prefix w s = true ↔ s.take w.length = w := by
+    «prefix» w s = true ↔ s.take w.length = w := by
   induction w generalizing s with
-  | nil => simp [prefix]
+  | nil => simp [«prefix»]
   | cons a w ih =>
       cases s with
-      | nil => simp [prefix]
-      | cons b s => simp [prefix, ih, eq_comm, and_comm]
+      | nil => simp [«prefix»]
+      | cons b s => simp [«prefix», ih, eq_comm (a := a) (b := b)]
 
 theorem mem_starts_iff_window (s w : DNA) (p : ℕ) (hw : w ≠ []) :
     p ∈ literalStarts s w ↔ window s p w.length = w := by
@@ -109,16 +109,20 @@ theorem window_train_simple (L k p : ℕ) (as : List ℕ)
       · exact ih (p-(L+a)) (fun x hx => ha x (by simp [hx]))
 
 theorem window_skip_head (L a p k : ℕ) (as : List ℕ)
-    (hL : k≤L) (ha : k≤a) (hp : L+a≤p) :
+    (hL : k ≤ L) (ha : k ≤ a) (hp : L+a ≤ p) :
     window (train L (a::as)) p k = window (train L as) (p-(L+a)) k := by
+  by_cases hk : k = 0
+  · simp [window, hk]
   rw [window_train_cons L a p k as hL ha]
   split_ifs <;> simp_all <;> omega
 
 theorem window_inside_a (L a p k : ℕ) (as : List ℕ)
-    (hL : k≤L) (ha : k≤a) (hp : L≤p) (he : p+k≤L+a) :
+    (hL : k ≤ L) (ha : k ≤ a) (hp : L ≤ p) (he : p+k ≤ L+a) :
     window (train L (a::as)) p k = List.replicate k Base.A := by
   by_cases hk : k=0
   · subst k; simp [window]
+  by_cases hk : k = 0
+  · simp [window, hk]
   rw [window_train_cons L a p k as hL ha]
   split_ifs <;> simp_all <;> omega
 
