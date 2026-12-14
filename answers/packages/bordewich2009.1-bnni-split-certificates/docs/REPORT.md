@@ -1,17 +1,49 @@
-# Source and verification
+# Balanced NNI verification
 
-The archived catalogue asks for arbitrary initial trees in `bordewich2009.1` and, in the earlier formulation, `desper2004.1`. Bordewich et al., pp. 110–111 and 116, ask about the exact metric of a positive binary tree. Pardi independently states the arbitrary-start question in §6.8, p. 140. Desper and Gascuel, Theorem 2 and Appendix 3, prove global optimality and single-split descent. Bordewich and Mihaescu, Theorem 3.2(1), prove that descending NNI preserves sufficiently long shared edges, and Corollary 3.3 uses GreedyBME initialization. The preservation lemma here reproduces their fact and credits it. [Original question](https://doi.org/10.1109/TCBB.2008.37) · [Pardi](https://www.ebi.ac.uk/drupal_legacy_assets/shared/documents/phdtheses/fabiopardithesis.pdf#page=140) · [Earlier BME theorem](https://doi.org/10.1093/molbev/msh049) · [Shared-split theorem](https://doi.org/10.1109/TCBB.2013.39)
+## Question and scope
 
-The open and closed PR search and the repository research notes turned up an earlier search over 2,700 random tree pairs. It supplied no exhaustive certificate. The current proof tests all irreducible pairs up to ten leaves by integer arithmetic and lifts their descent certificates through the common splits. The size of an irreducible disagreement above ten remains unrestricted by this result. [Previous search](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/research/notes/GENE_TREE_ESTIMATION_ROUND3.md#L59)
+[Bordewich et al., pp. 110–111 and 116](https://doi.org/10.1109/TCBB.2008.37) and [Pardi, §6.8](https://www.ebi.ac.uk/drupal_legacy_assets/shared/documents/phdtheses/fabiopardithesis.pdf#page=140) ask about arbitrary starts. [Desper and Gascuel, Theorem 2 and Appendix 3](https://doi.org/10.1093/molbev/msh049) establish global optimality and discuss descent for single splits. [Bordewich and Mihaescu, Theorem 3.2(1)](https://doi.org/10.1109/TCBB.2013.39) give shared-split preservation. Their FastME corollary uses a GreedyBME start.
 
-| Manuscript | Lean target | Bridge |
-|---|---|---|
-| Theorem 1 | `pairAlternative` | Multisets are lists of neighbors with repeated entries. A positive sum of cut gains gives the separating functional. Polynomial bit complexity is in the paper. |
-| Theorem 2 | `smallCertificate` | Exact scores use one orientation of each internal split. Dividing the integer checker weights by 2^(k−1) gives the Lean weights. |
-| Lemma 3 | `preserveSplit` | A single improving NNI replaces one split. The complete metric is the sum of cut metrics with two pendant offsets per pair. |
-| Theorem 4 | `boundedDescent` | Each nonsingleton cluster of the shared hierarchy corresponds to one consensus vertex. Its maximal proper child clusters and the parent direction are its ports. This includes the vertex adjacent to taxon zero. |
-| Theorem 5 | `boundedRecovery` | A maximal run has a terminal state because scores strictly decrease on a finite space. The target ranges over all finite paths with a terminal endpoint. |
+The degree condition covers all starts through twelve leaves. Larger disagreements remain open. The sixteen-leaf pair limits the guaranteed gain but has strict improvements. For fixed taxa, entrywise consistency of the distance estimates implies statistical consistency whenever the initial consensus degree is at most twelve with probability tending to one. This condition permits a data-dependent start. Arbitrary starts with unbounded disagreement remain open.
 
-The taxa are `0,…,n−1`. A maximal laminar family of `n−3` nontrivial split sides avoiding the anchor encodes an unrooted binary tree. Adding the remaining taxa as singleton clusters and the full nonanchor side constructs the rooted hierarchy, and adjoining the anchor as a leaf recovers the unrooted tree. Two distinct binary trees differing by one split resolve the same degree-four vertex in different ways. For distinct leaves their edge distance equals two plus the number of separating internal splits. These correspondences are mathematical arguments; the source contains no compiled representation-bridge proof.
+## Formal statements
 
-Both [enumerations](../checks/) ran. The graph-based C++ checker certifies the table in the manuscript. A separate Python checker enumerated all ordered pairs of different labelled trees through six leaves from split systems, including those sharing splits. It certified 6, 210 and 10,920 pairs at four, five and six leaves respectively. The TeX rendered twice. The package checker parsed the Palomar metadata, inspected the source layout and compared the five signatures in the library, Challenge and Solution. Each library and Challenge target has an unfinished proof. No Lean, kernel audit, comparator, or Palomar preflight ran.
+Lean proves the positive-length alternative, shared-split preservation, exact lifting, termination and the unrestricted equivalence in the split model. Quantitative descent and recovery assume Table d. Lean proves equivalence to the finite list condition. The traversal for d = 12, the sixteen-leaf calculation, the graph correspondence, polynomial time and the statistical implication are outside Lean. The unconditional smallCertificate, boundedDescent and boundedRecovery at ten are propositions in EnumerationGoals without kernel proofs.
+
+| Solution declaration | Paper |
+|---|---|
+| `pairAlternative` | Theorem 1, positive-length alternative |
+| `row_sum` | Theorem 1, cancellation of pendant lengths |
+| `checked_row` | Theorem 2, exact integer row condition |
+| `finite_equivalence` | Theorem 2, equivalence of the table and real certificate conditions |
+| `checkedSmallCertificate` | Theorem 2, consequence of the table hypothesis |
+| `stable` | Section 3, perturbation bound |
+| `preserveSplit` | Lemma 3, preservation of common splits |
+| `disagreement` | Theorem 4, extraction of a disagreement |
+| `any_width` | Theorem 5, degree bounded by the number of taxa |
+| `lift_move` | Theorem 4, lifting an interchange |
+| `exact_lift` | Theorem 4, equality of exact gains |
+| `certificate_move` | Section 2, averaging over a certificate |
+| `descent_from_table` | Theorem 4, descent given the table hypothesis |
+| `refine_width` | Theorem 5, degree monotonicity |
+| `recovery_from_table` | Theorem 5, terminal states given the table hypothesis |
+| `no_infinite` | Theorem 5, exclusion of infinite descent |
+| `reaches_terminal` | Theorem 5, existence of a terminal run |
+| `reaches_truth` | Theorem 5, reachability and terminality given the table hypothesis |
+| `universal_equivalence` | Theorem 6, exact recovery criterion |
+
+## From graphs to split systems
+
+The taxa are numbered from zero. Orienting internal splits away from the anchor gives a laminar family of nontrivial sides. Add the full nonanchor side and its singleton leaves and order by inclusion. Each proper cluster has a unique minimal strict superset. Every nonsingleton has at least two children. Equality in the internal cluster bound forces binary branching. Adjoining the anchor at the root recovers the unrooted tree. Removing an internal split leaves a degree-four vertex. Either alternative resolution changes just this split.
+
+The children of a common cluster, together with the direction of its complement, form the incident ports. `Ports.Refines` partitions the splits into unions of ports and splits with a side contained in one port. The port containing zero may require complementing a split. `Ports.view` projects the unions and `Ports.fill` substitutes a local tree.
+
+Integer elimination records repeated rows and reconstructs feasible lengths by intersecting intervals. Rerooting the laminar family gives normalized masses. The signed sum across the removed split bounds the change of a gain by the distance error. Lifting uses both orientations at the anchor block. A disagreement gives disjoint binary port trees. Integer gains at scale 2^n convert to real gains, and the number of lower-scoring topologies decreases at every step.
+
+## Finite evidence
+
+The [C++ checker](../checks/certify.cpp) orients away from the last leaf. Relabelling the anchor preserves cut separation, topology adjacency and Pauplin weights. Leaf distance is two plus the number of separating internal splits. At size k, the checker multiplies cut scores by 2^(k−1) and Lean multiplies them by 2^k. Doubling every integer entry and the required total identifies the checker inequalities with `verifiedRow`. The formal equivalence `finite_equivalence` quantifies over all binary pairs with disjoint split sets. The [output](../checks/certificates.txt) records the exhaustive computation for the degree bound.
+
+The [split checker](../checks/split_audit.py) tests all ordered pairs of distinct labelled trees through six leaves, including common splits. Its sixteen-leaf calculation lists all admissible replacements and evaluates the unit-length metric on each neighbor.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness. The independent Challenge supplies the statement placeholders. The [library](../lean/BNNICertificates/) and Solution form the subject of the axiom audit.

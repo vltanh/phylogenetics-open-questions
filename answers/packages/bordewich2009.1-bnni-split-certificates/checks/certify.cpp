@@ -1,5 +1,8 @@
 #include <algorithm>
 #include <cassert>
+#include <cstdlib>
+#include <limits>
+#include <utility>
 #include <iostream>
 #include <map>
 #include <numeric>
@@ -69,7 +72,7 @@ vector<Tree> shapes(int n) {
   }
   return level;
 }
-// Canonical bit for the side not containing the last leaf.
+// Collect the labels in the component reached through a from p.
 int side(const Tree &t, const vector<int> &labels, int a, int p) {
   if (labels[a] >= 0)
     return 1 << labels[a];
@@ -108,12 +111,21 @@ vector<int> cut_scores(const Tree &t, const vector<int> &lab, int n) {
 // Each list is the set of internal edges of a rooted binary clade (including
 // its stem).
 using SplitList = vector<int>;
-// Anchor the unrooted tree at its last leaf. For every nontrivial descendant
-// clade, require its least bit in the first child to break child-swap symmetry.
+int bits(unsigned x) {
+  int r = 0;
+  for (; x; x &= x - 1)
+    ++r;
+  return r;
+}
+// Anchor the unrooted tree at its last leaf. Each bipartition places the
+// least bit in the first child to break child-swap symmetry. Cache small
+// clades and split larger clades during traversal.
 vector<vector<SplitList>> rooted_lists(int n) {
   int full = (1 << (n - 1)) - 1;
   vector<vector<SplitList>> lists(full + 1);
-  for (int m = 1; m <= full; ++m) {
+  for (int m = 1; m < full; ++m) {
+    if (bits(m) > 7)
+      continue;
     if (!(m & (m - 1))) {
       lists[m].emplace_back();
       continue;
@@ -126,8 +138,7 @@ vector<vector<SplitList>> rooted_lists(int n) {
         for (const auto &y : lists[b]) {
           SplitList s = x;
           s.insert(s.end(), y.begin(), y.end());
-          if (m != full)
-            s.push_back(m);
+          s.push_back(m);
           lists[m].push_back(move(s));
         }
     }
@@ -137,18 +148,29 @@ vector<vector<SplitList>> rooted_lists(int n) {
 // Trees with a shared edge reduce to smaller ports in the manuscript.
 int main(int argc, char **argv) {
   if (argc != 2) {
-    cerr << "usage: certify LEAVES (4..10)\n";
+    cerr << "usage: certify LEAVES (4..12)\n";
     return 2;
   }
   int n = stoi(argv[1]);
-  if (n < 4 || n > 10)
+  if (n < 4 || n > 12)
     return 2;
+  static_assert(numeric_limits<int>::digits >= 31);
   constexpr int denominator = 6;
   auto lists = rooted_lists(n);
   int full = (1 << (n - 1)) - 1;
   long long larger = 0;
   long long tried = 0, one = 0, two = 0, three = 0, miss = 0, common = 0;
-  for (const auto &t : shapes(n)) {
+  long long expectedTrees = 1;
+  for (int i = 4; i <= n; ++i)
+    expectedTrees *= 2 * i - 5;
+  auto ts = shapes(n);
+#ifdef _OPENMP
+#pragma omp parallel for schedule(dynamic)                                     \
+    reduction(+ : larger, tried, one, two, three, miss, common)
+#endif
+  for (int index = 0; index < int(ts.size()); ++index) {
+    const long long before = common + tried;
+    const auto &t = ts[index];
     vector<int> lab(t.size(), -1);
     int j = 0;
     for (int i = 0; i < int(t.size()); ++i)
@@ -178,11 +200,16 @@ int main(int argc, char **argv) {
             gain.push_back(move(score));
           }
       }
-    for (auto &splits : lists[full]) {
+    assert(int(old.size()) == n - 3 && int(gain.size()) == 2 * (n - 3));
+    vector<char> isold(full + 1);
+    for (auto m : old)
+      isold[m] = true;
+    SplitList splits(n - 3);
+    auto test = [&]() {
       if (any_of(splits.begin(), splits.end(),
-                 [&](int m) { return old.count(m); })) {
+                 [&](int m) { return isold[m]; })) {
         ++common;
-        continue;
+        return;
       }
       ++tried;
       auto checks = [&](int a, int b, int c) {
@@ -199,7 +226,7 @@ int main(int argc, char **argv) {
 
         return sum > 0;
       };
-      // First try short certificates. Repeated moves give rational weights.
+      // A repeated move contributes its gain with multiplicity.
       int q = gain.size();
       bool ok = false;
       for (int a = 0; a < q && !ok; ++a)
@@ -220,7 +247,7 @@ int main(int argc, char **argv) {
               ++three;
               ok = true;
             }
-      // Try nondecreasing multisets of four through six moves only if needed.
+      // Extend nondecreasing multisets up to the certificate size bound.
       if (!ok) {
         vector<int> sums(splits.size());
         auto extend = [&](auto &&self, int lower, int depth,
@@ -250,32 +277,79 @@ int main(int argc, char **argv) {
       if (!ok) {
         ++miss;
         if (miss <= 3) {
-          cerr << "uncovered " << n << " W";
-          for (int m : old)
-            cerr << " " << m;
-          cerr << " T";
-          for (int m : splits)
-            cerr << " " << m;
-          cerr << "\n";
-          for (auto &g : gain) {
+#ifdef _OPENMP
+#pragma omp critical
+#endif
+          {
+            cerr << "uncovered " << n << " W";
+            for (int m : old)
+              cerr << " " << m;
+            cerr << " T";
             for (int m : splits)
-              cerr << g[m] << " ";
+              cerr << " " << m;
             cerr << "\n";
+            for (auto &g : gain) {
+              for (int m : splits)
+                cerr << g[m] << " ";
+              cerr << "\n";
+            }
           }
         }
       }
+    };
+    // Pending clades are disjoint subsets of the nonanchor labels.
+    // A clade contributes its own split unless it is a singleton or the root.
+    auto stream = [&](auto &&self, unsigned mask, int offset,
+                      vector<int> remaining) -> void {
+      if (mask == 0) {
+        assert(offset == int(splits.size()));
+        test();
+        return;
+      }
+      if (mask != unsigned(full) && !lists[mask].empty()) {
+        int next = 0;
+        if (!remaining.empty()) {
+          next = remaining.back();
+          remaining.pop_back();
+        }
+        if (!next) {
+          for (const auto &r : lists[mask]) {
+            assert(offset + int(r.size()) == int(splits.size()));
+            copy(r.begin(), r.end(), splits.begin() + offset);
+            test();
+          }
+          return;
+        }
+        for (const auto &r : lists[mask]) {
+          copy(r.begin(), r.end(), splits.begin() + offset);
+          self(self, next, offset + r.size(), remaining);
+        }
+        return;
+      }
+      if (mask != unsigned(full))
+        splits[offset++] = mask;
+      for (unsigned a = (mask - 1) & mask; a; a = (a - 1) & mask) {
+        if (!(a & (mask & -mask)))
+          continue;
+        unsigned b = mask ^ a;
+        bool small = bits(a) <= bits(b);
+        remaining.push_back(small ? b : a);
+        self(self, small ? a : b, offset, remaining);
+        remaining.pop_back();
+      }
+    };
+    stream(stream, full, 0, {});
+    if (common + tried - before != expectedTrees) {
+      cerr << "Incomplete traversal at shape " << index << "\n";
+      abort();
     }
   }
-  long long expectedTrees = 1;
-  for (int i = 4; i <= n; ++i)
-    expectedTrees *= 2 * i - 5;
-  const int expectedShapes[] = {1, 1, 2, 2, 4, 6, 11};
-  if ((int)shapes(n).size() != expectedShapes[n - 4] ||
-      (long long)lists[full].size() != expectedTrees ||
+  const int expectedShapes[] = {1, 1, 2, 2, 4, 6, 11, 18, 37};
+  if ((int)ts.size() != expectedShapes[n - 4] ||
       common + tried != expectedTrees * expectedShapes[n - 4] ||
       tried != one + two + three + larger + miss)
     throw runtime_error("incomplete enumeration");
-  cout << n << " shapes=" << shapes(n).size() << " trees=" << lists[full].size()
+  cout << n << " shapes=" << ts.size() << " trees=" << expectedTrees
        << " shared=" << common << " tested=" << tried << " single=" << one
        << " pair=" << two << " triple=" << three << " longer=" << larger
        << " undecided=" << miss << "\n";

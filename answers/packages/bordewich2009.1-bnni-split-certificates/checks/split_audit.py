@@ -37,6 +37,44 @@ def audit(n):
     print(f"{n} taxa, {len(trees)} labelled trees, {checked} certified ordered pairs")
 
 
+def obstruction():
+    """Exhaust all single-split replacements in the sixteen-leaf example."""
+    n = 16
+    start = {33, 272, 1028, 1300, 2112, 2145, 4104, 8704, 12808, 14953,
+             16253, 16386, 32639}
+    truth = {12, 80, 129, 1536, 1665, 2304, 8194, 10498, 20480, 20560,
+             22225, 32723, 32735}
+    valid = {m for m in range(1 << (n - 1)) if 2 <= m.bit_count() <= n - 2}
+    assert start.isdisjoint(truth)
+    for tree in (start, truth):
+        assert len(tree) == n - 3 and tree <= valid
+        assert all(compatible(a, b) for a, b in combinations(tree, 2))
+
+    pairs = list(combinations(range(n), 2))
+    scale = 1 << (n - 1)
+
+    def separated(tree, i, j):
+        return sum((m >> i ^ m >> j) & 1 for m in tree)
+
+    distance = {(i, j): 2 + separated(truth, i, j) for i, j in pairs}
+
+    def score(tree):
+        return sum((scale >> (1 + separated(tree, i, j))) * distance[i, j]
+                   for i, j in pairs)
+
+    base = score(start)
+    for removed in sorted(start):
+        rest = start - {removed}
+        choices = [m for m in valid - start if all(compatible(m, r) for r in rest)]
+        assert len(choices) == 2
+        for added in choices:
+            assert 8 * (base - score(rest | {added})) == scale
+    print(f"{n} taxa, all NNI gains equal 1/8, scaled initial score {base}")
+
+
 if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("Run with Python assertions enabled")
     for leaves in (4, 5, 6):
         audit(leaves)
+    obstruction()
