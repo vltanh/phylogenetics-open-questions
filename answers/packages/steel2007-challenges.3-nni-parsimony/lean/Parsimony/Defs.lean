@@ -1,5 +1,14 @@
 module
-public import Mathlib
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Algebra.Order.BigOperators.Group.List
 
 /-! A binary CFN site on the four fringe trees incident to an NNI.
 A node stores the probability on its incoming edge, so each edge occurs once.
@@ -78,5 +87,15 @@ def bad (v : EdgeView) (m : ℕ) : ℝ :=
 def rowBounded (v : EdgeView) : Prop :=
   bounded v (4/1000) (20/1000) ∨ bounded v (20/1000) (50/1000) ∨
   bounded v (50/1000) (75/1000) ∨ bounded v (75/1000) (91/1000)
+
+def Region (p : ℝ) := ∃ x : ℝ, 0 < x ∧ x < 1 ∧
+  (1-2*p)*(4-2*x^2) = 3-x^2 ∧ (1-2*p)^2 ≤ 2*x-x^2
+
+def perfect (p : ℝ) : ℕ → Fringe
+  | 0 => .tip p
+  | n+1 => .fork p (perfect p n) (perfect p n)
+
+def witness (p : ℝ) (n : ℕ) : EdgeView :=
+  ⟨p,.tip p,perfect p n,.tip p,perfect p n⟩
 
 end Parsimony

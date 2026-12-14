@@ -1,146 +1,320 @@
 \documentclass[11pt]{article}
-\usepackage[T1]{fontenc}\usepackage{lmodern,amsmath,amssymb,amsthm,geometry,hyperref}
+\usepackage[T1]{fontenc}
+\usepackage{xcolor}
+\usepackage{lmodern,amsmath,amssymb,amsthm,geometry,booktabs,microtype,hyperref}
 \geometry{margin=1in}
-\newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
 \newcommand{\PP}{\mathbb P}\newcommand{\EE}{\mathbb E}
-\title{Short-edge maximum parsimony throughout the nearest-neighbour interchange neighbourhood}
-\author{Formal Phylogenetics project research draft}\date{December 2026}
+\title{A sharp threshold for local maximum parsimony\\on equal-edge binary trees}
+\author{}
+\date{December 2026}
 \begin{document}\maketitle
 \begin{abstract}
-For a binary symmetric character model on arbitrary unrooted binary trees, we show that the
-generating topology beats every one-step rearrangement in expectation whenever all branch lengths
-are equal and at most $0.1$ expected substitutions per edge, with strictly positive length.
-For variable short edges, the simultaneous comparison needs only
-$8\log(2(n-3)/\varepsilon)/p_{\min}$ sites under an explicit condition on the smallest and
-largest flip probabilities. The results concern nearest-neighbour interchanges. The general
-maximum-parsimony estimator compares many additional trees.
+Under the binary symmetric model, every finite unrooted binary tree is a strict
+local minimum of expected parsimony score under nearest-neighbour interchanges
+exactly up to a common edge flip probability $p_* = 0.116412549225\ldots$,
+excluding zero. At the boundary the preference remains strict for each finite
+tree. Below it a positive gap independent of tree shape and size gives simultaneous
+local recovery from logarithmically many sites. Above it complete binary subtrees
+give a strictly improving interchange. For variable flip probabilities in $[u,P]$
+with $0<u$ and $P\le 1/64$, subject to $16P^2\le u$, the local sample bound is
+$8\log(2(n-3)/\varepsilon)/u$. Global minimization remains open in the short-edge
+regime of Steel's PC2.
 \end{abstract}
 
-\section{Local comparison}
-Steel's PC2 asks for logarithmic-in-$n$ sequence length for topology estimation by maximum
-parsimony under bounded short edges~\cite[pp. 3--4]{PC}. The source allows a symmetric Poisson
-model and mentions both two-state and Jukes--Cantor examples. Here we use only the two-state
-model: each site starts with a fair bit and the edges flip it independently, with probability
-$p_e=(1-e^{-2t_e})/2$ on the edge of length $t_e$. Sites are independent with identical edge
-parameters. We compare the generating tree $T$ against both nearest-neighbour interchanges (NNIs)
-at each internal edge. Conditional on a fixed central bit gives the same score law by symmetry.
+\section{What a single interchange measures}
+Steel's PC2 asks for sequence length bounds for the global maximum-parsimony
+estimator and highlights the equal-edge consistency problem~\cite[pp.~3--4]{PC}.
+Here each site has a fair binary root state and independent flips on the edges.
+On an edge of expected substitution length $t$ the flip probability is
+$p=(1-e^{-2t})/2$. The sites are independent and identically distributed.
+On an unrooted binary tree $T$ with $n\ge4$ leaves, an internal edge separates
+two pairs of rooted subtrees, called fringes. Each fringe includes its incident
+edge. A nearest-neighbour interchange (NNI) changes $12|34$ to $13|24$
+or $14|23$. Relabelling the fringes reduces both comparisons to the first.
 
-Write $D$ for one site's alternative parsimony score minus its score on $T$ at a fixed NNI.
-Let the four incident fringe trees occur in the order $12|34$ on $T$ and $13|24$ on the
-alternative. For a fringe $i$, observe its Fitch root set. Referred across its incident edge to the
-adjacent central vertex, it is the correct singleton, the wrong singleton, or ambiguous with
-probabilities $c_i,w_i,a_i$. These probabilities are independent of which bit is the reference;
-given both central bits the four messages are independent. Write $s_i=1-a_i$ and
-$x_i=1-2w_i/s_i$ when $s_i>0$. If the central flip probability is $q$, put $\theta=1-2q$.
+Write $G$ for the alternative score minus the generating score at a site.
+The root set from Fitch's algorithm in fringe $i$ is the correct singleton,
+the wrong singleton or ambiguous relative to its adjacent central bit, with
+probabilities $c_i,w_i,a_i$. These probabilities do not depend on the value
+of that bit. Write $s_i=1-a_i$, $d_i=c_i-w_i=s_i-2w_i$ and $x_i=d_i/s_i$
+when $s_i>0$. The central edge has flip probability $q$ and correlation
+$\theta=1-2q$.
 
-\begin{lemma}[Four-fringe comparison]\label{msg}
-For $s_i>0$,
+\begin{lemma}\label{msg}
+For positive $s_i$, $G\in\{-1,0,1\}$ and
 \[
- \EE D={\prod_i s_i\over4}
+ \EE G=\frac{\prod_i s_i}{4}
   [x_1x_2+x_3x_4-\theta(x_1x_3+x_2x_4)].
 \]
-The second NNI is obtained by interchanging fringes 3 and 4.
 \end{lemma}
 \begin{proof}
-Internal costs in the fringes cancel. Fitch's union/intersection rule shows that if
-a fringe set is ambiguous, the remaining three constraints have the same minimum cost on either
-quartet: the ambiguous fringe accepts either central bit at no extra cost, and the unrooted
-three-tip topology is unique. For all singleton signs $z_i=\pm1$, the score difference is
-$(z_1z_2+z_3z_4-z_1z_3-z_2z_4)/4$ by the three possible informative splits; it vanishes on
-constant or singleton patterns. Conditional on all four singleton events the signs have
-conditional means equal to the adjacent central sign times $x_i$. Singleton status is independent
-of the central bits. Cross-edge sign products carry the factor $\theta$. This gives the formula.
-This is the binary form of the four-subtree decomposition used by Kim~\cite[pp. 364--367]{Kim};
-see also Fischer's Fitch-set criterion~\cite[Proposition 1]{Fisch}.
+The costs inside the fringes cancel. An ambiguous set accepts either bit for
+free, so the other three constraints induce the same score on either topology.
+For singleton signs $z_i\in\{-1,1\}$ the difference equals
+$(z_1z_2+z_3z_4-z_1z_3-z_2z_4)/4$. Indeed the split $12|34$ gives $1$,
+the split $13|24$ gives $-1$, and the other patterns give zero. Conditional
+on both central bits, the fringe outcomes are independent. The probability of
+a singleton is independent of the bits and its conditional mean sign is the
+adjacent central sign times $x_i$. Cross-edge products acquire the factor
+$\theta$. This proves the formula. See Kim~\cite[pp.~364--367]{Kim} for
+the subtree decomposition and Fischer~\cite[Proposition~1]{Fisch} for
+the distinguishing patterns.
 \end{proof}
 
-\section{Uniform short variable edges}
+\paragraph{Message recursion.}
+A tip gives $(a,w)=(0,p)$. For child pairs $(a,w),(b,v)$ the ambiguity
+and wrong probabilities before transmission across the incoming edge are
+\[
+ A=(1-a-w)v+w(1-b-v)+ab,\qquad Z=wv+wb+av .
+\]
+Opposite singleton sets or two ambiguous sets give ambiguity. Two wrong sets
+or one wrong and one ambiguous set give a wrong singleton. The outgoing pair is
+$(A,p(1-A)+(1-2p)Z)$. In coordinates $(s,d)$ the same operation on children
+$(a,b),(c,d)$, with $h=1-2p$, is
+\begin{equation}\label{rec}
+ z=a+c-\tfrac32 ac+\tfrac12 bd,\qquad
+ t=h[b+d-(ad+bc)/2].
+\end{equation}
+Here $z$ is the singleton probability and $t$ the signed excess. In particular
+$t\le hz$ for $0\le p\le1/2$, since transmission multiplies the signed excess by $h$.
+
+\paragraph{Tails.}
+Let $B_m$ be the event that the total gap over $m$ sites is nonpositive.
+For $0<z\le1$, Markov's inequality and independence give
+$\PP(B_m)\le(\EE z^G)^m$. If $\EE G\ge\mu$ with $0<\mu<1$, put $z=1-\mu$.
+Writing $P_\pm=\PP(G=\pm1)$ gives $P_-\le(1-\mu)/2$ and
+\[
+ \EE z^G=1-\mu\EE G+\frac{\mu^2P_-}{1-\mu}
+ \le 1-\mu^2/2\le e^{-\mu^2/2}.
+\]
+A union bound over both interchanges at the $n-3$ internal edges gives
+the simultaneous bound. Neighbouring comparisons need not be independent.
+
+\section{Variable edge probabilities}
 \begin{theorem}\label{short}
-Let $0<u\le p_e\le P\le1/64$ and $P^2\le u/192$. For each NNI at an edge
-of flip probability $q$, $\EE D\ge q/2$. On $m$ sites the probability some neighbour of an
-$n$-leaf tree ($n\ge4$) beats or ties $T$ is at most
-$2(n-3)\exp(-mu/8)$.
+Suppose $0<u\le p_e\le P\le1/64$ and $16P^2\le u$.
+At each NNI, $\EE G\ge q/2$ and $\PP(B_m)\le e^{-mq/8}$.
+The probability that any neighbour beats or ties $T$ is at most
+$2(n-3)e^{-mu/8}$.
 \end{theorem}
 \begin{proof}
-Messages are computed towards the central endpoints. A single leaf across an edge $p$ has
-$(a,w)=(0,p)$. For child messages $(a,w),(b,v)$ referred to their common parent, the
-untransmitted ambiguity and wrong-singleton probabilities at that parent are
+Induction gives $a\le3P$ and $w\le5P/4$ in every fringe.
+These hold at a leaf. The recursion gives
+$A\le 5P/2+9P^2\le3P$ and
+$Z\le(25/16+15/2)P^2$, so the outgoing wrong probability is at most
+$P+Z\le5P/4$. Hence $c_i\ge1-17P/4$.
+A central flip with correct singletons forces a win. For a loss the singleton
+pattern is $0101$ or $1010$. Each pattern has one wrong singleton on each
+side regardless of the central bits. Thus
 \[
- A=(1-a-w)v+w(1-b-v)+ab,\qquad Z=wv+wb+av.
+ P_+\ge q(1-17P/4)^4\ge3q/4,\qquad
+ P_-\le 2(5P/4)^2\le 25q/128.
 \]
-After transmitting across probability $p$, the pair is $(A,p(1-A)+(1-2p)Z)$.
-Inductively $a\le5P$ and $w\le2P$ on every fringe. Indeed $A\le4P+25P^2\le5P$,
-and the new wrong probability is at most $P+24P^2\le2P$.
-Thus each correct singleton has probability at least $1-7P$.
-A central flip with four correct singletons forces $D=1$. For $D=-1$ the alternate split
-has to be realized by singleton messages. With or without a central flip, at least two
-of them must be wrong relative to their respective true local bits, giving
-\[
- \PP(D=1)\ge q(1-7P)^4\ge5q/8,\qquad
- \PP(D=-1)\le 6(2P)^2\le q/8.
-\]
-This gives the mean gap. Also $\EE 2^{-D}=1-\PP(D=1)/2+\PP(D=-1)
-\le1-3q/16\le e^{-q/8}$.
-Independence and Markov's inequality bound the probability of nonpositive total gap by
-$e^{-mq/8}$. Take a union bound over the two alternatives at the $n-3$ internal edges.
+Subtracting proves the mean bound. At $z=1/2$,
+$\EE z^G=1-P_+/2+P_-\le1-q/8\le e^{-q/8}$.
 \end{proof}
-For example, fix any branch-length ratio $K\ge1$. If $a\le t_e\le Ka$,
-$Ka\le1/64$ and $a\le1/(384K^2)$ then $p_e\le Ka$ and
-$p_e\ge(1-e^{-2a})/2\ge a/2$. The last inequality holds on $[0,1/2]$ by
-$e^{-x}\le1-x+x^2/2$. Taking $P=Ka$ and $u=a/2$ meets the theorem and gives a
-local sample bound $16\log(2(n-3)/\varepsilon)/a$. For $K=1$ one may of course
-apply the theorem directly at the common positive edge length.
+For lengths in $[a,Ka]$ with $K\ge1$, $Ka\le1/64$ and $0<a\le1/(32K^2)$,
+take $P=Ka$ and $u=a/2$. Indeed $e^{2a}\ge1+2a$ gives
+$p_e\ge a/(1+2a)\ge a/2$ and $e^{-2Ka}\ge1-2Ka$ gives the upper bound.
 
-\section{Going up to branch length one tenth}
-\begin{theorem}\label{tenth}
-If all $p_e$ lie in a single row interval in the table below, then each NNI satisfies
-$\EE D>1/500$. The probability of any tie or improvement in the NNI neighbourhood on
-$m$ sites is at most $2(n-3)\exp(-m/(2\cdot500^2))$.
-In particular, for any common branch length $0<t\le0.1$, the generating tree is
-a strict expected-score NNI minimum, uniformly over tree shape and size.
-\end{theorem}
-\begin{proof}
-Each row gives an invariant rectangle $0\le a_i\le A_*$, $0\le w_i\le W_*$ for
-$p_e\in[l,h]$. The four displayed coordinates are in units of $10^{-3}$.
-The final column is a strict lower bound on $\EE D$, rounded down.
+\paragraph{Bias intervals.}
+For $0<L\le x_i\le H<1$ and $\theta\le H$ the bracket in Lemma~\ref{msg}
+is at least
+\begin{equation}\label{min}
+ M(L,H)=\min\{2(1-H)L^2,\ H(2L-L^2-H^2)\}.
+\end{equation}
+Replace $\theta$ by $H$ and minimize at endpoints by separate affinity.
+Write the bracket as
+$(x_1-x_4)(x_2-x_3)+(1-H)(x_1x_3+x_2x_4)$.
+If the first term is nonnegative the first bound applies. A negative first
+term at a corner forces the alternating pattern giving the second bound.
+
+\begin{theorem}\label{rows}
+Suppose all $p_e$ belong to a common interval $[l,P]$ in the table.
+Then $\EE G>1/500$ and $\PP(B_m)\le\exp(-m/(2\cdot500^2))$ for each NNI.
+The last column gives strict lower bounds on the mean.
 \[
-\begin{array}{rrrrc}
- 1000l&1000h&1000 A_*&1000 W_*&\text{lower bound}\\\hline
+\begin{array}{rrrrc}\toprule
+ 1000l&1000P&1000A_*&1000W_*&\text{lower bound}\\\midrule
  4&20&44&22&0.00286\\20&50&116&61&0.00869\\
- 50&75&188&104&0.01202\\75&91&255&150&0.00755
+ 50&75&188&104&0.01202\\75&91&255&150&0.00755\\\bottomrule
 \end{array}
 \]
-Here are reproducible finite arithmetic tests for the table. The leaf message is in the
-rectangle. In the recurrence in Theorem~\ref{short} both coordinates are affine in each
-of $a,w,b,v,p$ separately. For each row substitute the $2^5$ endpoint combinations;
-the resulting maxima stay inside the rectangle. For clarity, the maxima of the two
-outputs are bounded above, in row order, by
-$(.044,.022),(.116,.061),(.188,.104),(.255,.150)$, respectively.
-The conditional bias $x_i$ is in $[L,H]$ for $L=1-2W_* /(1-A_*)$ and $H=1-2l$:
-conditioning on a singleton does not change the incident edge flip probability, so transmission
-multiplies the child's singleton bias by $1-2p_e$. All the $L$ are positive.
-Bound $\theta$ by $H$ in Lemma~\ref{msg} and minimize its bracket at the 16 corners of
-$[L,H]^4$. Multiply this positive minimum by $(1-A_*)^4/4$ to obtain the final column.
-The certificate in the package executes exactly these rational substitutions.
-Hoeffding's inequality~\cite[Theorem 2]{Hoeffding} for $-1\le D\le1$ and a union
-bound give the probability estimate.
+\end{theorem}
+\begin{proof}
+Write $U=A_*$ and $W=W_*$. The rectangle $0\le a\le U$, $0\le w\le W$
+contains every leaf message. It is invariant by the recursion. For a direct
+check substitute all endpoints of $a,w,b,v,p$ since each output is affine in
+each argument. Equivalently, $U+2W\le1$ permits increasing $w,v$ to $W$
+in $A$. Then $ab\le U(a+b)/2\le W(a+b)$ gives $A\le2W(1-W)\le U$.
+The second output equals
+\[
+ p(1-w-v-ab)+wv+(1-p)(wb+av).
+\]
+Its slope in $p$ is at least $1-2W-U^2-2UW\ge0$. At $p=P$ take
+$w,v$ at endpoints. If both vanish the result is $P$. With one equal
+to $W$ it is at most $P(1-W)+(1-P)UW$. With both equal to $W$,
+$(1-P)W\ge PU$ permits taking $a=b=U$, yielding
+$P(1-2W-U^2)+W^2+2(1-P)WU$. Each bound is at most $W$ in every row.
 
-For equal probabilities $0<p<.004$, take $u=P=p$ in Theorem~\ref{short}.
-The intervals then cover all remaining probabilities through $.091$.
-At $t=.1$, $p=(1-e^{-.2})/2<.091$, as follows for example by taking the
-degree-three Taylor lower bound for the exponential. This completes the assertion.
+Consequently $s_i\ge1-U$ and $L=1-2W/(1-U)\le x_i\le H=1-2l$.
+Equation~\eqref{min} gives the lower bound $(1-U)^4 M(L,H)/4$,
+which exceeds the entry shown. Apply the tail estimate with $\mu=1/500$.
 \end{proof}
 
-Steel's sufficient condition for global MP consistency in~\cite[Theorem 1(A)]{Steel}
-depends on the sum of edge probabilities; his size-independent two-state result in
-Theorem 1(B) is for maximum compatibility. Robinson and Housworth~\cite[Theorem 0.17
-and p. 136]{RH} bound joint reconstruction errors and explicitly leave the global peeling
-argument open. Steel's thesis~\cite[Corollary 7.29(1)]{Thesis} already puts the upper
-obstruction for some equal-edge trees at $p>p_2\simeq0.116413$ for sufficiently large depth.
-That threshold is a flip probability, not an expected substitution length.
-Theorems~\ref{short} and~\ref{tenth} control every neighbour directly from independent
-data on the true tree. They do not compare trees two or more steps away, or prove PC2 for
-the four-state model. For $n=4$ the two neighbours exhaust all alternative binary trees.
+\section{The exact equal-edge threshold}
+\begin{theorem}\label{exact}
+Take a common flip probability $0<p<1/2$ and write $h=1-2p$.
+Every finite tree strictly beats each of its NNIs in expectation if and only if
+\begin{equation}\label{criterion}
+ \exists x\in(0,1),\qquad h(4-2x^2)=3-x^2,\qquad h^2\le2x-x^2 .
+\end{equation}
+This holds precisely for $p\le p_*$, where
+\[
+ 0.116412549225<p_*<0.116412549226 .
+\]
+For $p<p_*$ a constant $\mu(p)>0$ bounds the expected gap from below
+for all trees and $\PP(B_m)\le e^{-m\mu(p)^2/2}$. For $p>p_*$
+a tree with two tips and two complete binary fringes admits a strictly
+improving NNI. In particular the positive conclusion applies at all common
+expected lengths $0<t\le 1/10$.
+\end{theorem}
+
+\begin{proof}
+\textbf{A triangle of messages.}
+The equality in~\eqref{criterion} admits a solution
+$x\in(0,1)$ precisely when $3/4<h<1$. In this range its solution is
+$x=\sqrt{(4h-3)/(2h-1)}$. Define
+\[
+ S=\frac{2}{3-x^2}=2-\frac1h,\qquad D=Sx,\qquad K=\frac{h-D}{1-S}.
+\]
+Then $0<S<1$, $0<x<h<1$ and $K>x$.
+We claim that every finite fringe satisfies
+\begin{equation}\label{tri}
+ S<s,\qquad D+K(s-S)\le d\le hs .
+\end{equation}
+The closed triangle has vertices $B=(S,D)$, $Q=(S,Sh)$ and $T=(1,h)$.
+A leaf gives $T$. The upper bound follows by transmission. For the two
+other faces substitute vertex pairs into~\eqref{rec}. The margins
+$z-S$ and $t-D-K(z-S)$ are affine in each child vector separately.
+
+Here is an arithmetic check. Set $y=x/(1-x)$,
+$U=y^2+4y+2$, $V=2y^2+6y+3$ and $R=2y+1$. Then
+\[
+ x=\frac y{1+y},\qquad h=\frac V{2U},\qquad S=\frac{2(1+y)^2}V,\qquad
+ K=\frac{4y^3+24y^2+28y+9}{2RU}.
+\]
+In the first margin replacing $Q$ by $B$ only decreases $z$.
+For $BB$ the margin is zero, for $BT$ it is
+$y(5y+3)/(2UV)$, and for $TT$ it is
+$R^2(6y^2+22y+11)/(8U^2V)$. The second margin vanishes
+at $BB$. For each other pair the table gives the coefficients in
+\emph{ascending} powers of $y$ of $C[t-D-K(z-S)]$, obtained by substitution.
+All factors in $C$ are positive.
+\[
+\begin{array}{ccl}\toprule
+ \text{pair}&C&\text{coefficients}\\\midrule
+ BQ&2RU^2V^2/((1+y)(5y+3))&(6,27,42,24,2)\\
+ BT&4RU^2V&(18,97,196,184,82,16)\\
+ QQ&4U^3V^2/((1+y)(5y+3))&(21,114,223,182,52,4)\\
+ QT&8U^3V&(27,160,373,442,292,108,16)\\
+ TT&16U^3&(39,178,280,172,32)\\\bottomrule
+\end{array}
+\]
+Indeed, a message satisfying~\eqref{tri} has barycentric weights
+\[
+ \frac{hs-d}{S(h-x)},\qquad
+ \frac{d-D-K(s-S)}{S(h-x)},\qquad
+ \frac{s-S}{1-S}
+\]
+at $B,Q,T$ respectively. They sum to one and the last is positive.
+The product weights therefore give positive weight to $TT$, which makes
+the first margin strictly positive. This proves~\eqref{tri} by induction.
+In particular every finite fringe has $x<d/s\le h$.
+
+\noindent\textbf{Strict preference.}
+Assume~\eqref{criterion} and take $L=\min_i x_i>x$.
+The function $2L-L^2$ increases strictly up to $1$, so $M(L,h)>0$.
+Lemma~\ref{msg} gives strict preference even when $2x-x^2=h^2$.
+If $2x-x^2>h^2$ one may instead use the uniform bound
+$\mu=\min\{1/2,S^4 M(x,h)/4\}$ and apply the tail estimate.
+
+\noindent\textbf{A necessary condition from complete fringes.}
+Return to arbitrary $0<h<1$. Let $(s_j,d_j)$ describe a complete fringe
+starting at $(1,h)$ and joining identical copies recursively. Equation~\eqref{rec}
+gives
+\[
+ s_{j+1}-2/3=\tfrac12[d_j^2-3(s_j-2/3)^2],\qquad
+ d_{j+1}=h(2-s_j)d_j .
+\]
+We have $1/2\le s_j\le1$ and $0<d_j\le h$. Indeed the lower bound on $s_j$
+is invariant since $2s-3s^2/2\ge1/2$ on $[1/2,1]$. The upper bounds
+follow from probabilities and transmission.
+
+The sequence $d_j$ is nonincreasing. For $h\le2/3$ use $s_j\ge1/2$.
+For $2/3\le h\le3/4$ the invariant
+$0\le2(s_j-2/3)\le d_j$ holds at the tip and implies
+$0\le2(s_{j+1}-2/3)\le d_j^2\le d_{j+1}$, using $d_j\le h$.
+Thus $s_j\ge2/3$ in this case. For $h>3/4$ use $s_j>S=2-1/h$
+from~\eqref{tri}, which depends only on the equality in~\eqref{criterion}.
+
+Place tips at positions 1 and 3, and complete fringes of depth $j$ at
+positions 2 and 4. Lemma~\ref{msg} gives
+\[
+ \EE G_j=\frac h4(2s_jd_j-d_j^2-h^2s_j^2).
+\]
+Suppose every such comparison is nonnegative. Then $d_j\ge h^2s_j/2
+\ge h^2/4$, so $d_j$ converges to $D'>0$. The ratio $d_{j+1}/d_j$
+tends to one, giving $s_j\to S'=2-1/h$. Passing to the limit in the
+first recurrence gives $(D')^2=3(S')^2-2S'$. Since $1/2\le S'<1$,
+$x=D'/S'$ lies in $(0,1)$ and satisfies the equality in~\eqref{criterion}.
+The limiting score gives $2x-x^2\ge h^2$. Thus failure of the criterion
+forces a strictly negative comparison at finite depth.
+
+\noindent\textbf{Locating the transition.}
+The function $h(y)=V/(2U)$ increases strictly from $3/4$ to $1$
+on $y>0$. Substitution gives
+\[
+ 2x-x^2-h^2=\frac{F(y)}{4(1+y)^2U^2},\qquad
+ F(y)=8y^5+44y^4+68y^3+15y^2-22y-9.
+\]
+There is a unique positive zero $r$ because $F(y)/y^2$ is strictly
+increasing from negative to positive infinity. Rational substitution gives
+$F(0.55899719920)<0<F(0.55899719921)$. Evaluating $(1-h(y))/2$
+at these endpoints brackets $p_*=(1-h(r))/2$ as stated.
+For $0<t\le1/10$ we have $0<p\le t<p_*$.
+\end{proof}
+
+\paragraph{Scope and precedent.}
+For any fixed $0<p<p_*$, $2\log(2(n-3)/\varepsilon)/\mu(p)^2$ sites
+suffice for simultaneous strict local preference with probability at least
+$1-\varepsilon$. In expected substitutions the transition is
+$-\tfrac12\log(1-2p_*)\simeq0.13252023515$. Steel's complete-fringe
+obstruction~\cite[Corollary~7.29(1)]{Thesis} gives the upper side of this
+transition. The triangle argument establishes the matching lower side
+including the endpoint. A strict expected improvement implies global
+inconsistency on that tree by the law of large numbers. Strict local preference
+alone leaves comparisons with more distant trees open except on four leaves,
+where the NNIs exhaust the competitors.
+
+Steel's sufficient condition for global parsimony~\cite[Theorem~1(A)]{Steel}
+involves the sum of edge probabilities. His Theorem~1(B) concerns maximum
+compatibility. Robinson and Housworth~\cite[Theorem~0.17 and p.~136]{RH}
+bound joint errors and leave the global peeling argument open. The present
+comparison covers the binary symmetric model. The four-state case of PC2
+requires a different analysis.
+
+\paragraph{Formal scope.}
+The Lean development generates the edge flips of a distinguished NNI,
+computes its Fitch scores and convolves the resulting site law. It checks
+Lemma~\ref{msg}, the per-neighbour bounds of Theorems~\ref{short}
+and~\ref{rows}, and the criterion, threshold bracket, finite counterexample
+and subcritical tail in Theorem~\ref{exact}. The reduction of whole trees
+to edge views, the union bound and the interpretation of the limiting
+statistical estimator are arguments in the text.
 
 \begin{thebibliography}{9}
 \bibitem{PC} M. Steel, \emph{Phylogenetics: Challenges and Conjectures}, PC2, pp. 3--4,
@@ -155,7 +329,5 @@ succeed on sufficiently long sequences, \emph{SIAM J. Discrete Math.} 14 (2000),
 thesis, Massey University (1989), Corollary 7.29.
 \bibitem{RH} F. Robinson and E. A. Housworth, Statistical consistency of the method of
 maximum parsimony, Indiana University REU proceedings (2011), pp. 127--136.
-\bibitem{Hoeffding} W. Hoeffding, Probability inequalities for sums of bounded random variables,
-\emph{J. Amer. Statist. Assoc.} 58 (1963), 13--30.
 \end{thebibliography}
 \end{document}

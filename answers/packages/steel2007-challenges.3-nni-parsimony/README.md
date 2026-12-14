@@ -1,23 +1,41 @@
-# Maximum parsimony against every nearest-neighbour interchange
+# A sharp threshold for local maximum parsimony on equal-edge binary trees
 
-**Partial for Steel's PC2, `steel2007-challenges.3` and `.4`.** Under the binary symmetric model, a generating tree of any size strictly beats both rearrangements around each internal edge in expected parsimony score whenever all branch lengths are equal, positive and at most 0.1 expected substitutions. For sufficiently short variable edges of bounded length ratio, every one of the 2(n−3) rearrangements loses simultaneously with probability at least 1−ε after a number of sites of order log(n/ε) divided by the minimum flip probability. The full estimator can also choose trees two or more interchanges away. Its global optimum and the four-state model remain open here. [Paper](docs/paper.pdf) · [TeX](docs/paper.tex)
+[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Lean targets](lean/palomar/Parsimony/Solution.lean) · [Rational checks](checks/verify.py)
 
-## Source and scope
+Under the binary symmetric model the sharp common flip probability for strict expected preference over every NNI on every finite tree is p∗ in (0.116412549225, 0.116412549226). The endpoint is included. Every fixed p in (0,p∗) gives a positive uniform gap and a logarithmic local sample bound. For p∗ < p < 1/2 an NNI can strictly improve the expected score. For variable probabilities in [u,P] with u > 0, P ≤ 1/64 and 16P² ≤ u, an NNI at an edge of flip probability q has expected gap at least q/2 and the simultaneous error probability on m sites is at most 2(n−3) exp(−mu/8).
 
-Mike Steel asks about the global minimizer for i.i.d. sites on fully resolved trees, with edge length measured as the expected number of substitutions. PC2 mentions the two-state model and Jukes–Cantor. The finite-sample question quantifies over every taxon count. Its comments separately raise the consistency question for equal short edges. Steel identifies Vic Albert's introductory chapter as a related formulation. [Steel's problem list, PC2, pp. 3–4](https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/conjectures_updated.pdf#page=3)
+The threshold is a flip probability. In expected substitutions it is about 0.13252023515 per edge. In particular, every common length in (0, 0.1] gives strict local preference.
 
-Theorem 1(A) of Steel's earlier paper gives a sufficient condition for global MP involving all edge probabilities. Theorem 1(B) concerns maximum compatibility. Corollary 7.29(1) of his doctoral thesis gives an equal-edge counterexample for some tree for each flip probability above approximately 0.116413. Under the two-state model the branch length at that threshold exceeds 0.1. Kim's four-fringe decomposition gives earlier expected-score comparisons for specific parameters. Fischer's Proposition 1 identifies the Fitch-root pattern that can distinguish NNI neighbours. [Steel, Theorem 1 and §4](https://doi.org/10.1137/S0895480198343571) · [Steel's thesis, Corollary 7.29](https://mro.massey.ac.nz/server/api/core/bitstreams/3b02d86e-c511-48a1-9f44-bba96d6a7f81/content) · [Kim, pp. 364–367](https://doi.org/10.1093/sysbio/45.3.363) · [Fischer, Proposition 1](https://doi.org/10.1007/s00026-024-00725-y)
+## Scope
 
-Robinson and Housworth studied the equal-edge PC2 problem in 2011. Their Theorem 0.17 bounds joint errors for their clustering estimator. On p. 136 they identify a missing proof controlling the global score after peeling. The catalogue's earlier Fischer package studies deterministic alignments in which every character of a specified parsimony score occurs once. A CFN site law generally gives different weights to characters of the same score. [Robinson and Housworth, pp. 127–136](https://math.indiana.edu/documents/reu/reubook2011.pdf#page=128) · [Earlier Fischer package](https://github.com/vltanh/phylogenetics-open-questions/tree/2b251263fd852bebe337fac1150d232635b4c5f3/answers/packages/fischer2025-correctness.4-nni-parsimony-bound)
+[Steel’s PC2](https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/conjectures_updated.pdf#page=3) asks about the global maximum-parsimony estimator. Both the [sequence length question](../../../questions/steel2007-challenges.3.json) and the [equal-edge question](../../../questions/steel2007-challenges.4.json) have partial answers here. A tree can have more distant competitors even if all its immediate neighbours lose.
 
-The new work proves shape-independent sufficient conditions for a strict local score gap, gives exact rational invariant regions covering positive equal branch lengths through one tenth, and bounds the probability of a tie or loss over every single NNI. Search on December 1, 2026 covered the original problem list, the catalogue at its legacy and v2 revisions, the above primary sources, papers citing the parsimony conjecture and decomposition, and the titles, descriptions, and branch names of all 680 open and closed PRs available during the search. No prior full resolution was located.
+[Steel’s thesis, Corollary 7.29](https://mro.massey.ac.nz/server/api/core/bitstreams/3b02d86e-c511-48a1-9f44-bba96d6a7f81/content#page=153) gives the upper obstruction. The matching lower bound uses a triangle that bounds the singleton probability and the excess of correct over wrong singleton messages. The lower bias bound is strict at every finite depth. The polynomial in Theorem 4 identifies when this suffices at every NNI.
 
-## Reproduction and verification
+## Lean correspondence
 
-Run `python checks/verify.py` with Python 3. The script verifies 128 induction corners and 64 score-gap corners in rational arithmetic and checks the analytic small-edge constant. A separate six-leaf graph calculation sums all 512 edge-flip assignments and minimizes the number of changes over internal states directly. It agrees with the fringe formula on a heterogeneous edge example. The verifier uses only the Python standard library. The three-page PDF was built with two pdfLaTeX passes. No simulation enters the bounds.
+Lean proves the local score identity, the variable-edge and interval estimates, the equal-edge criterion, the threshold bracket, strict preference at the endpoint, a uniform subcritical tail and finite improving witnesses above the threshold. The whole-tree reduction to fringe views, the union bound over the tree, the statistical interpretation and the numerical depth example are outside the registered statements.
 
-The [Lean definitions](lean/Parsimony/Defs.lean) encode the four rooted fringe trees and their edge probabilities individually. A leaf is its own taxon position. Rooting the generating tree at the left central endpoint and fixing that bit to zero uses the global state-flip symmetry of both parsimony scores. The site law explicitly draws each edge flip and computes both quartet Fitch scores. The four within-fringe costs cancel. A repeated convolution over independent sites gives the alignment-score tail, including ties. Interchanging the order of the two right fringes handles the other NNI. The simultaneous union bound is in the manuscript.
+In [Defs.lean](lean/Parsimony/Defs.lean), an `EdgeView` lists the fringes around a central edge. `site` uses state-flip symmetry to fix the left bit to zero. It draws the central flip and the fringe outcomes, then returns the difference of the Fitch scores for the splits 13|24 and 12|34. Exchanging the right fringes gives the other comparison. `bad` includes ties. `witness` joins tips and complete fringes in alternating order. `Region` is the exact algebraic criterion of Theorem 4.
 
-The [Lean library](lean/Parsimony/Main.lean) contains four unfinished proofs, `localFormula`, `shortEdges`, `rowGap` and `lengthTenth`. Four additional placeholders in the [Palomar Challenge](lean/palomar/Parsimony/Challenge.lean) are intentional. The Solution forwards to the unfinished library proofs. The [standalone archive](submission.zip) includes the paper, check and pinned Lake project under `lean/`. Static metadata, source policy and target-signature checks ran. Lean compilation, Comparator and Palomar registration were deferred.
+| Declaration | Manuscript |
+|---|---|
+| `localFormula` | Lemma 1, conditional singleton biases |
+| `shortEdges` | Theorem 2, mean and tail at a single NNI |
+| `rowGap` | Theorem 3, common rate intervals |
+| `lengthTenth` | Theorem 4, equal lengths through one tenth |
+| `sharp` | Theorem 4, exact criterion and a finite improving interchange |
+| `threshold` | Theorem 4, threshold bracket, endpoint, uniform gap, tail and converse |
 
-Steel posed the challenge and proved the earlier consistency and inconsistency results cited above. Kim and Fischer supplied the earlier local score analysis. The Formal Phylogenetics project supplied the catalogue and package format. OpenAI Codex developed the new bounds, manuscript, computational certificate and draft Lean sources under the repository maintainer's research direction. Independent mathematical review is pending.
+## Reproduction
+
+```sh
+python3 -B checks/verify.py
+cd lean
+lake build
+lake env lean scripts/Audit.lean
+```
+
+The [comparison configuration](lean/palomar/Parsimony/comparator.json) pairs independent Challenge statements with the Solution. The audit examines the Solution and the supporting library.
+
+The Python check enumerates the rectangle and bias corners, isolates the polynomial zero with rational inequalities and independently minimizes graph scores on a heterogeneous tree. Outward rational rounding at p = 3/25 and depth 31 bounds the witness gap strictly between −0.000242 and −0.000241. The [archive](submission.zip) contains the sources and manuscript.

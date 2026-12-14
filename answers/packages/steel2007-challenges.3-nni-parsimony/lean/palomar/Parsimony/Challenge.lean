@@ -1,5 +1,14 @@
 module
-public import Mathlib
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Algebra.Order.BigOperators.Group.List
 
 /-! A binary CFN site on the four fringe trees incident to an NNI.
 A node stores the probability on its incoming edge, so each edge occurs once.
@@ -79,6 +88,16 @@ def rowBounded (v : EdgeView) : Prop :=
   bounded v (4/1000) (20/1000) ∨ bounded v (20/1000) (50/1000) ∨
   bounded v (50/1000) (75/1000) ∨ bounded v (75/1000) (91/1000)
 
+def Region (p : ℝ) := ∃ x : ℝ, 0 < x ∧ x < 1 ∧
+  (1-2*p)*(4-2*x^2) = 3-x^2 ∧ (1-2*p)^2 ≤ 2*x-x^2
+
+def perfect (p : ℝ) : ℕ → Fringe
+  | 0 => .tip p
+  | n+1 => .fork p (perfect p n) (perfect p n)
+
+def witness (p : ℝ) (n : ℕ) : EdgeView :=
+  ⟨p,.tip p,perfect p n,.tip p,perfect p n⟩
+
 end Parsimony
 
 namespace ParsimonyChallenge
@@ -94,7 +113,7 @@ theorem localFormula (v : EdgeView) (hv : bounded v 0 (1/2))
 
 /-- Theorem 2. Expectation and the per-neighbour finite-sample guarantee, before taking the union bound. -/
 theorem shortEdges (v : EdgeView) (u P : ℝ) (hu : 0 < u) (hv : bounded v u P)
-    (hP : P ≤ 1/64) (hP2 : P^2 ≤ u/192) (m : ℕ) :
+    (hP : P ≤ 1/64) (hP2 : P^2 ≤ u/16) (m : ℕ) :
     v.q/2 ≤ meanGap v ∧ bad v m ≤ Real.exp (-(m : ℝ)*v.q/8) := by
   sorry
 
@@ -103,10 +122,22 @@ theorem rowGap (v : EdgeView) (hv : rowBounded v) (m : ℕ) :
     1/500 < meanGap v ∧ bad v m ≤ Real.exp (-(m : ℝ)/(2*500^2)) := by
   sorry
 
-/-- Theorem 3. Equal positive expected edge lengths through one tenth. -/
+/-- Theorem 4. Equal positive expected edge lengths through one tenth. -/
 theorem lengthTenth (v : EdgeView) (t : ℝ) (ht : 0 < t) (hsmall : t ≤ 1/10)
     (hv : bounded v ((1-Real.exp (-2*t))/2) ((1-Real.exp (-2*t))/2)) :
     0 < meanGap v := by
+  sorry
+
+theorem sharp (p : ℝ) (hp : 0 < p) (hp' : p < 1/2) :
+    (Region p ∧ ∀ v, bounded v p p → 0 < meanGap v) ∨
+    (¬ Region p ∧ ∃ n, meanGap (witness p n) < 0) := by
+  sorry
+
+theorem threshold : ∃ p₀ : ℝ, 116412549225/10^12 < p₀ ∧ p₀ < 116412549226/10^12 ∧
+    (∀ p : ℝ, 0 < p → p ≤ p₀ → ∀ v, bounded v p p → 0 < meanGap v) ∧
+    (∀ p : ℝ, 0 < p → p < p₀ → ∃ μ : ℝ, 0 < μ ∧ ∀ v, bounded v p p →
+      μ ≤ meanGap v ∧ ∀ m, bad v m ≤ Real.exp (-(m : ℝ)*(μ^2/2))) ∧
+    (∀ p : ℝ, p₀ < p → p < 1/2 → ∃ n, meanGap (witness p n) < 0) := by
   sorry
 
 end ParsimonyChallenge
