@@ -1,13 +1,22 @@
 # Tie breaking changes the admissibility of maximum parsimony
 
-For each stationary symmetric Poisson alphabet with at least two states, maximum parsimony with a fixed priority order among tied topologies is admissible. With at least five taxa and sixteen sites, every rule giving positive probability to each tied minimizer is inadmissible. A competing rule weakly improves correctness at every tree and every positive finite branch vector, and strictly improves it on an open dense set of branch vectors on each topology.
+[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof map](docs/SOURCE-BRIDGE.md) · [Exact checks](checks/verify.py)
 
-This is a **Partial** answer to Steel’s question `steel2007-challenges.6`. The source leaves tie handling unspecified. The manuscript covers two conventions, including uniform random selection. The smallest fixed sample sizes for a full-support random tie rule and general data-dependent tie rules remain to be classified. Steel's separate question about maximum likelihood is recorded as `steel2007-challenges.7`.
+In the stationary symmetric Poisson model, fixed-priority maximum parsimony is admissible. For at least five taxa and four sites, some deterministic MP rule is dominated by another deterministic MP rule, and every rule giving positive probability to all minimizers is inadmissible. For one site every MP rule is admissible. A support criterion decides admissibility for any specified finite tie convention.
 
-- [Paper](docs/paper.pdf), [TeX](docs/paper.tex), and [source and formalization audit](docs/SOURCE-BRIDGE.md)
-- [Standalone Lake and Palomar source](lean/) and [compressed source package](palomar-source.tar.gz)
-- [Exact checks](checks/verify.py). Run `python3 checks/verify.py` from this directory.
+[Steel’s question](../../../questions/steel2007-challenges.6.json) compares the probability of returning the true topology at every positive finite branch vector. A tie convention determines a distribution on the minimizers at each alignment. Admissibility depends only on which trees can receive positive probability. The deterministic switch in Theorem 6 gives opposite answers for deterministic rules in the same experiment. The question about [maximum likelihood](../../../questions/steel2007-challenges.7.json) is separate.
 
-The exact script tested 720 comparisons on five leaves and evaluated rational restricted matrices for alphabets of size 2, 3, 4 and 5. In each case the donor determinant was zero, the recipient determinant was nonzero, and the direct expectation over both four-site blocks equalled its square. The manuscript was compiled twice with pdfLaTeX. Two library proof bodies and two deliberate Challenge placeholders remain. Lean compilation, axiom audit, Comparator and Palomar preflight were deferred.
+## Verification
 
-Mike Steel posed the question. The Formal Phylogenetics catalogue identified it for investigation. OpenAI Codex developed the arguments, computational checks, manuscript and source draft at the project maintainer’s request. No human mathematical review is recorded.
+The support criterion and fixed-priority theorem are proved for the graph likelihood. The boundary induction assumes class symmetry and triangular limiting laws. The transfer theorems use local score and moment hypotheses in hasPairs or experiments. The manuscript derives these hypotheses from the tree, proves openness, and invokes quantifier elimination. The unconditional stochastic_ties_dominated statement at sixteen sites is a proposition in TreeGoals without a kernel proof.
+
+Use Python 3.10 or later with assertions enabled. The checker tests the limiting distributions and the score comparison on five leaves. For the moment formulas it sums over hidden assignments using rational arithmetic, including a homogeneous clade with a nontrivial internal edge. It checks both signs of the pendant difference and equality.
+
+```sh
+python3 -B checks/verify.py
+cd lean
+lake build
+lake env lean scripts/Audit.lean
+```
+
+[Lean library](lean/ParsimonyTies/) · [Comparator configuration](lean/palomar/ParsimonyTies/comparator.json) · [Source archive](palomar-source.tar.gz)
