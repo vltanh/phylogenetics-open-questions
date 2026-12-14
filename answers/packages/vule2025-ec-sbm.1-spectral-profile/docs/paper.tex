@@ -1,0 +1,302 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Ecal}{\mathcal E}
+\title{Why matching the RECCS profile can miss random-walk characteristic time}
+\author{Formal Phylogenetics contributors}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+RECCS targets labeled degrees, block edge counts and minimum cuts, but
+can reproduce the characteristic time of a random walk poorly.
+We give connected, non-bipartite, triangle-free graph pairs with the
+same exact RECCS profile and characteristic times differing by a factor
+of order \(N^2\) on \(N\) vertices. This order is sharp at fixed degree.
+The slow modes lie within the blocks despite identical between-block
+matchings. We also derive a lower bound for every profile-only predictor
+and a diagnostic that localizes changes in the spectral gap to edges
+that change the energy of measured slow modes.
+\end{abstract}
+
+\section{The statistic and the information passed to RECCS}
+
+Vu-Le et al.~\cite[Experiment~2, Fig.~6]{vule} report that RECCS
+fits a random walk's characteristic time poorly, even when it
+improves the fit to empirical degrees and minimum cluster cuts.
+They leave an explanation open. In the no-outlier case of
+Anne et al.~\cite[\S2.1, Fig.~1]{reccs}, the input
+\(\operatorname{Param}(G,\mathcal C)\) consists of the labeled
+degree sequence, the fixed partition \(\mathcal C\), the counts
+of the edges internal to and between the blocks, and the minimum
+cut size in each induced block. The repair stages add edges to
+impose minimum degree, connectedness and edge connectivity within
+blocks, then improve the fit to the target degrees. We call this
+collection of input statistics the RECCS profile.
+
+Write \(A\) for a graph's adjacency matrix, \(D\) for its degree
+matrix and \(S=D^{-1/2}AD^{-1/2}\). For a connected graph, the
+random walk has the same eigenvalues as \(S\). We use the
+second-largest \emph{algebraic} eigenvalue \(\lambda_2\) and set
+\[
+   \gamma=1-\lambda_2,\qquad
+   \rho=-\log\lambda_2,\qquad
+   \tau=\rho^{-1}
+   \quad (0<\lambda_2<1).
+\]
+Our examples are connected, so choosing the largest component
+has no effect. Appendix~B of Vaca-Ram\'{i}rez and
+Peixoto~\cite{vaca} displays the logarithmic decay rate \(\rho\)
+under the name characteristic time. The public evaluation
+code~\cite{code} uses the reciprocal \(\tau\), which is the
+e-folding time of this positive eigenmode. The separation below
+applies to both conventions. The public code cited here is a
+later pinned revision; we do not identify the exact revision that
+produced Fig.~6.
+
+\section{Two exact-profile constructions}
+
+For any simple \(d\)-regular graph \(H\) on \(n\) vertices, give
+\(G=H\square K_2\) the two blocks \(V(H)\times\{0\}\) and
+\(V(H)\times\{1\}\), where \(\square\) denotes the Cartesian graph
+product. There is the same matching across the blocks for every
+\(H\) with the same labels. Every vertex has \(d\) internal
+neighbors and one neighbor in the other block. There are
+\(dn/2\) edges within each block and \(n\) between the blocks.
+The within-block minimum cuts are those of \(H\). Let
+\(a(H)\) denote the second-smallest eigenvalue of the combinatorial
+Laplacian of \(H\). Since the two product Laplacians add on
+tensor eigenvectors and the eigenvalues for \(K_2\) are \(0,2\),
+\[
+       \gamma(G)=\frac{\min\{a(H),2\}}{d+1}.
+       \tag{1}\label{eq:layer}
+\]
+If \(a(H)<2\), a slow mode is constant across corresponding
+vertices of the two blocks and varies within each block.
+Every between-block edge has zero energy on this mode.
+
+\begin{lemma}\label{lem:cuts}
+A finite, connected, vertex-transitive simple graph of degree
+\(d\) has minimum edge cut \(d\).
+\end{lemma}
+\begin{proof}
+Let \(U\) be a smallest nonempty side of a minimum edge cut.
+Then \(|U|\le |V|/2\). Any translate of \(U\) under an automorphism
+is either equal to \(U\) or disjoint from it. Otherwise the union
+is proper and the intersection is nonempty and smaller. Submodularity
+of edge cut size would make the intersection another minimum side,
+a contradiction. Transitivity therefore gives every vertex of
+\(U\) the same positive number \(r\) of neighbors outside \(U\).
+The cut has size \(|U|r\), which is at least
+\(|U|-1+r\ge d\). The singleton cut gives the reverse bound.
+\end{proof}
+
+\begin{proposition}\label{prop:tori}
+For each odd integer \(m\ge7\), there are two connected,
+non-bipartite, triangle-free graphs on \(N=10m^2\) labeled
+vertices with identical RECCS profiles, identical per-vertex
+numbers of neighbors in each block, and identical between-block
+edges. Both block minimum cuts are \(4\). The ratio of the larger
+to the smaller characteristic time \(\tau\) is
+\((1+o(1))m^2/25\).
+\end{proposition}
+\begin{proof}
+Use \(H_{\mathrm{slow}}=C_{m^2}\square C_5\) and
+\(H_{\mathrm{fast}}=C_m\square C_{5m}\), where \(C_j\) is the
+cycle of length \(j\). Both are connected and vertex-transitive
+of degree four, and each has \(5m^2\) vertices. By
+Lemma~\ref{lem:cuts}, each has minimum cut four. Both products
+with \(K_2\) are triangle-free because a triangle in a Cartesian
+product lies in one factor, and both contain odd cycles.
+
+The eigenvalues of the cycle Laplacian are
+\(2-2\cos(2\pi j/\ell)\), \(j=0,\ldots,\ell-1\), from the discrete
+Fourier eigenvectors on \(C_\ell\). The slowest nonconstant
+Fourier mode in either \(H\) comes from its longer cycle.
+Let \(\ell=m^2\) for the slow graph and \(\ell=5m\) for the faster
+one. Equation~\eqref{eq:layer} gives
+\[
+  \gamma(G)=\frac{2-2\cos(2\pi/\ell)}{5}.
+\]
+As \(\ell\to\infty\), \(\tau(G)\sim 5\ell^2/(4\pi^2)\).
+\end{proof}
+
+\begin{theorem}\label{thm:sharp}
+For infinitely many \(N\), there are two simple, connected,
+non-bipartite, triangle-free graphs of degree nine on the same
+\(N\) labeled vertices, with the same RECCS profile, identical
+per-vertex block degrees and identical between-block matching.
+The two induced blocks have minimum cuts of size eight. The
+ratio \(\tau_{\mathrm{slow}}/\tau_{\mathrm{fast}}\) is
+\(\Theta(N^2)\). The same order bounds the ratio of characteristic
+times of any two connected graphs of the same fixed regular degree on the same
+sufficiently large number of vertices.
+\end{theorem}
+\begin{proof}
+For primes \(q\equiv13\pmod{20}\) with \(q\) large, take the
+Lubotzky--Phillips--Sarnak graph \(X=X^{5,q}\) on
+\(n=q(q^2-1)\) vertices. There are infinitely many such primes.
+Quadratic reciprocity gives \((5/q)=-1\). In the notation of
+Lubotzky et al.~\cite[pp.~262--263, Theorems~3.4 and 4.1]{lps},
+the graph is a connected, simple, bipartite Cayley graph of
+degree six, and all adjacency eigenvalues apart from
+\(6,-6\) have modulus at most \(2\sqrt5\). Thus
+\(a(X)\ge6-2\sqrt5\).
+
+On \(n\) vertices let \(Y\) be the circulant with generators
+\(\pm1,\pm3,\pm5\) modulo \(n\). For \(n>15\), it is simple and
+six-regular. It is connected via generator \(1\) and is triangle-free
+because \(n\) is even and all generators are odd. Its Laplacian
+eigenvalues at Fourier frequency \(j\) are
+\[
+   \sum_{s\in\{1,3,5\}}\bigl(2-2\cos(2\pi js/n)\bigr).
+\]
+For \(j\ne0\) the summand at \(s=1\) is at least
+\(2-2\cos(2\pi/n)\), and taking \(j=1\) gives an upper bound
+of order \(n^{-2}\). Hence \(a(Y)=\Theta(n^{-2})\).
+
+Set \(H_{\mathrm{fast}}=X\square C_5\) and
+\(H_{\mathrm{slow}}=Y\square C_5\), and form each
+\(G=H\square K_2\) on \(N=10n\) vertices. The two \(H\)'s are
+connected, vertex-transitive, triangle-free and eight-regular.
+They have minimum cut eight by Lemma~\ref{lem:cuts}.
+Both final graphs contain \(C_5\) and are non-bipartite. The
+same product formula as in~\eqref{eq:layer} gives a gap bounded
+below by a positive constant for the first graph and a gap
+of order \(N^{-2}\) for the second. The cycle of length five
+gives an upper bound \((2-2\cos(2\pi/5))/9<1\) on both gaps.
+Consequently \(\tau_{\mathrm{fast}}=\Theta(1)\) and
+\(\tau_{\mathrm{slow}}=\Theta(N^2)\).
+
+For the upper bound, a connected \(D_0\)-regular graph on
+\(N\) vertices satisfies
+\[
+   \gamma\ge\frac{2}{D_0(N-1)\operatorname{diam}(G)}.
+\]
+Indeed, for a mean-zero vector \(f\),
+\(\sum_v f(v)^2=N^{-1}\sum_{u<v}(f(u)-f(v))^2\).
+On a shortest path from \(u\) to \(v\), Cauchy--Schwarz bounds
+each squared difference by \(\operatorname{diam}(G)\) times the
+total edge energy. The Rayleigh minimum then gives the inequality.
+Thus \(\tau\le1/\gamma\le D_0(N-1)^2/2\). For
+\(N>2(1+D_0^2)\), fix an edge and find a vertex at distance at
+least three from both endpoints. That vertex and one neighbor
+make another edge with no cross edges. The test vector
+\((1,1,-1,-1)\) on the two edges and zero elsewhere has
+mean zero and adjacency Rayleigh quotient one. It gives
+\(\lambda_2\ge1/D_0\) for the walk, so \(\tau\ge1/\log D_0\).
+Together these bounds show the claimed sharp order.
+\end{proof}
+
+\section{Implications for a simulator}
+
+\begin{proposition}\label{prop:minimax}
+Let \(0<t_1<t_2\) be characteristic times of two inputs with
+the same RECCS profile. A randomized predictor using only the
+profile has the same output law on both. For additive loss, the
+larger of its two expected absolute errors is at least
+\((t_2-t_1)/2\). If \(c^2<t_2/t_1\), its probability of
+approximating the time within a multiplicative factor \(c\)
+is at most \(1/2\) on at least one of the inputs.
+\end{proposition}
+\begin{proof}
+If \(Z\) has the common output law, then
+\(|Z-t_1|+|Z-t_2|\ge t_2-t_1\) pointwise. In the multiplicative
+case the intervals \([t_1/c,ct_1]\) and \([t_2/c,ct_2]\) are
+disjoint. The sum of their probabilities is at most one.
+\end{proof}
+
+The same argument applies when the predictor first generates a graph
+from the profile and then evaluates the statistic. With the time
+convention, the fixed-degree adversarial additive error is
+\(\Omega(N^2)\) and a uniform factor with success probability above
+one half must be \(\Omega(N)\) along the constructed sequence.
+The factor conclusion also applies if the statistic uses the
+reciprocal rate. A constant output equal to the geometric mean of the
+general lower and upper time bounds gives the matching
+\(O(N)\) multiplicative guarantee for this unrestricted
+fixed-degree comparison.
+
+A diagnostic can compare individual rewiring choices. For two graphs
+\(G,H\) with the same labeled positive degrees, use the degree-weighted
+normalization \(\sum_v d_v f(v)^2=1\) and \(\sum_v d_v f(v)=0\).
+Write \(\Ecal_X(f)=\sum_{uv\in E(X)}(f(u)-f(v))^2\) for
+\(X\in\{G,H\}\). Choose a minimizing eigenfunction \(f_X\) for the
+gap \(\gamma_X\) of each graph.
+
+\begin{proposition}\label{prop:diagnostic}
+The gap change satisfies
+\[
+    (\Ecal_H-\Ecal_G)(f_H)
+    \le \gamma_H-\gamma_G
+    \le (\Ecal_H-\Ecal_G)(f_G).
+\]
+Each form difference is a signed sum over the changed edges.
+If \((1-\varepsilon)\Ecal_G\le\Ecal_H\le
+(1+\varepsilon)\Ecal_G\) on the common centered subspace,
+then \((1-\varepsilon)\gamma_G\le\gamma_H\le
+(1+\varepsilon)\gamma_G\).
+\end{proposition}
+\begin{proof}
+Evaluate each graph's Rayleigh minimum at the other graph's
+minimizer. Common edges cancel in each form difference. For
+the relative bounds, take the infimum at the two inequalities.
+\end{proof}
+
+In the constructions, gaps are controlled by modes that already
+exist inside the blocks, and every matching edge has zero energy
+on them. Exact within-block edge connectivity controls the size
+of the smallest cut without regard to which vertex sets it separates.
+The Rayleigh bounds locate the omitted information in changes to
+edges that span slow-mode level sets. They provide one way to
+test this explanation on paired empirical and synthetic networks.
+This draft proves an obstruction and a diagnostic. It leaves open
+which particular repair operations account for Fig.~6 on the
+networks used in that experiment.
+
+\paragraph{Credits.}
+The question was posed by The-Anh Vu-Le, Lahari Anne, George Chacko,
+and Tandy Warnow. RECCS is due to Lahari Anne, The-Anh Vu-Le,
+Minhyuk Park, Tandy Warnow, and George Chacko. OpenAI Codex with
+GPT-6.2 prepared this draft under the direction of The-Anh Vu-Le
+for Formal Phylogenetics.
+
+\begin{thebibliography}{9}
+\bibitem{vule}
+The-Anh Vu-Le, Lahari Anne, George Chacko, and Tandy Warnow.
+EC-SBM synthetic network generator.
+\textit{Applied Network Science} 10, article 15, 2025.
+\href{https://doi.org/10.1007/s41109-025-00701-2}{doi:10.1007/s41109-025-00701-2}.
+
+\bibitem{reccs}
+Lahari Anne, The-Anh Vu-Le, Minhyuk Park, Tandy Warnow, and George Chacko.
+RECCS: Realistic Cluster Connectivity Simulator for Synthetic Network Generation.
+\textit{Advances in Complex Systems}, 2025.
+\href{https://doi.org/10.1142/S0219525925400041}{doi:10.1142/S0219525925400041}.
+\href{https://arxiv.org/abs/2502.02050}{Author preprint}.
+
+\bibitem{vaca}
+Felipe Vaca-Ram\'{i}rez and Tiago P. Peixoto.
+Systematic assessment of the quality of fit of the stochastic block
+model for empirical networks.
+\textit{Physical Review E} 105, 054311, 2022.
+\href{https://doi.org/10.1103/PhysRevE.105.054311}{doi:10.1103/PhysRevE.105.054311}.
+\href{https://arxiv.org/abs/2201.01658}{Author preprint, Appendix B, p.~16}.
+
+\bibitem{code}
+Illinois OR Research Analytics.
+\href{https://github.com/illinois-or-research-analytics/network_evaluation/blob/f4e2e1a0e85ac68d81b7ed2ff8d493799e75aad6/network_stats/compute_network_stats.py\#L281-L289}{Network evaluation code, compute\_char\_time}.
+Pinned revision \texttt{f4e2e1a0}.
+
+\bibitem{lps}
+Alexander Lubotzky, Ralph Phillips, and Peter Sarnak.
+Ramanujan graphs.
+\textit{Combinatorica} 8, 261--277, 1988.
+\href{https://doi.org/10.1007/BF02126799}{doi:10.1007/BF02126799}.
+\end{thebibliography}
+\end{document}
