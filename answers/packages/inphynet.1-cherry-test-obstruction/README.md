@@ -22,7 +22,7 @@ python3 lean/scripts/check_interfaces.py
 cd lean
 lake build
 lake env lean scripts/Audit.lean
-lake comparator palomar/CherryTests/comparator.json
+lake comparator --config=palomar/CherryTests/comparator.json
 ```
 
 The Python checks use exact rational arithmetic, weighted graph paths and all-ties NJ enumeration. The network tests use synthetic counts and compare the decoder to explicit edge deletions on cycles, including pairs of cycles sharing a bridge.
