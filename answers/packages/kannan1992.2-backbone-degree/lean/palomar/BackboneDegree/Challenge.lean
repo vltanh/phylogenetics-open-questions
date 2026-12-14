@@ -1,13 +1,20 @@
 module
-public import Mathlib
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Tactic.Choose
+public import Mathlib.Tactic.Push
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Linarith
 
-noncomputable section
-
-public section
+@[expose] public noncomputable section
 namespace BackboneDegree
 
 /-- Ordered encoding of a rooted binary tree. Canonical child order below
-removes plane multiplicities; an additional outgroup pendant gives an unrooted tree. -/
+removes plane multiplicities. An outgroup pendant gives an unrooted tree. -/
 inductive Shape (α : Type) where
   | tip (a : α)
   | fork (left right : Shape α)
@@ -100,6 +107,48 @@ inductive Assembles {n : Nat} (H : Finset (Finset (Fin n)))
 /-- The exponential part of the word-operation envelope at one local tree. -/
 def tableWork (d : Nat) := d ^ 4 * 2 ^ d + 3 ^ d
 
+open scoped Classical
+open Finset
+variable {n k r : ℕ} {α : Type} [DecidableEq α]
+
+/-- A state crosses a cut if some pair in that state is separated. -/
+def crosses (c : Fin n → Fin r) (s : Finset (Fin n)) : Finset (Fin r) :=
+  (s.image c) ∩ ((univ \ s).image c)
+
+def permits (C : Fin k → Fin n → Fin r) (J : Finset (Fin k)) (s : Finset (Fin n)) : Prop :=
+  ∀ j ∈ J, (crosses (C j) s).card ≤ 1
+
+def spans (L : Finset (Finset (Fin n))) (D : Finset (Fin n)) : Prop :=
+  ∀ x, ∃ y ∈ D, ∀ s ∈ L, x ∈ s ↔ y ∈ s
+
+def part (L : Finset (Finset (Fin n))) (c : Fin n → Fin r) (a : Fin r) :=
+  L.filter fun s => crosses c s ⊆ {a}
+
+def potential (r d : ℕ) := 2 * (d - r) - 1
+
+def cap (r : ℕ) := min (2^r) (r^4)
+
+def limit (r d : ℕ) := cap r + (1 + r * cap r) * potential r d
+
+def treeOK (key : α → ℕ) (s : Finset α) (P : Finset α → Prop) (t : Shape α) : Prop :=
+  Topology key s t ∧ ∀ a ∈ t.clades, P a
+
+def viable (C : Fin k → Fin n → Fin r) (s : Finset (Fin n)) :=
+  ∃ t, treeOK Fin.val s (Allowed C) t
+
+def indexed (C : Fin k → Fin n → Fin r) (s : Finset (Fin n)) : Prop :=
+  s.card = 1 ∨ ∃ j, crosses (C j) s = ∅
+
+def aligns (C : Fin k → Fin n → Fin r) (s u : Finset (Fin n)) : Prop :=
+  ∀ j, crosses (C j) u ⊆ crosses (C j) s
+
+def component (C : Fin k → Fin n → Fin r) (s u : Finset (Fin n)) : Prop :=
+  u ⊆ s ∧ u.Nonempty ∧ aligns C s u ∧ ∀ v ⊂ u, v.Nonempty → ¬aligns C s v
+
+def restOK (C : Fin k → Fin n → Fin r) (s : Finset (Fin n)) : Prop :=
+  Allowed C s ∧ if indexed C s then viable C s
+    else ∀ u, component C s u → indexed C u ∧ viable C u
+
 end BackboneDegree
 
 namespace BackboneDegreeChallenge
@@ -150,6 +199,52 @@ theorem local_work_bound : ∃ c : Nat, ∀ d : Nat, tableWork d ≤ c * 3 ^ d :
 theorem degree_alphabet_bound : ∃ c : Nat, ∀ r n k : Nat, 2 ≤ r → 1 ≤ n → 1 ≤ k →
     ∀ ds : List Nat, ds.length ≤ n → (∀ d ∈ ds, d ≤ r) →
       n ^ 2 * k + (ds.map (fun d => 3 ^ d)).sum ≤ c * (r ^ (r - 2)) * n ^ 2 * k := by
+  sorry
+
+open Finset
+
+theorem compress_columns {n k r : ℕ} (C : Fin k → Fin n → Fin r) (hr : 0 < r) :
+    ∃ J : Finset (Fin k), J.card ≤ limit r n ∧ ∀ s, permits C J s ↔ Allowed C s := by
+  sorry
+
+theorem preserve_topologies {n k r : ℕ} (C : Fin k → Fin n → Fin r) (hr : 0 < r) :
+    ∃ J : Finset (Fin k), J.card ≤ limit r n ∧ ∀ o t,
+      Topology Fin.val (univ.erase o) t →
+        ((∀ j ∈ J, Convex (C j) o t) ↔ ∀ j, Convex (C j) o t) := by
+  sorry
+
+theorem remainder_criterion {n k r : ℕ} (C : Fin k → Fin n → Fin r) (s : Finset (Fin n))
+    (hn : s.Nonempty) : viable C s ↔ restOK C s := by
+  sorry
+
+theorem proper_recurrence {n k r : ℕ} (C : Fin k → Fin n → Fin r) (s : Finset (Fin n))
+    (hs : Allowed C s) (hn : 1 < s.card) :
+    viable C s ↔ ∃ u ⊂ s, indexed C u ∧ viable C u ∧ restOK C (s \ u) := by
+  sorry
+
+theorem table_root {n k r : ℕ} (C : Fin k → Fin n → Fin r) (o : Fin n) :
+    viable C (univ.erase o) ↔
+      ∃ t, Topology Fin.val (univ.erase o) t ∧ ∀ j, Convex (C j) o t := by
+  sorry
+
+theorem pair_test {n k r : ℕ} (C : Fin k → Fin n → Fin r) (s u v : Finset (Fin n))
+    (hd : Disjoint u v) (he : u ∪ v = s) (hs : Allowed C s) (hu : Allowed C u) :
+    Allowed C v ↔ ∀ j, ((crosses (C j) s) ∪ (crosses (C j) u)).card ≤ 1 := by
+  sorry
+
+theorem residual_vector {n k r : ℕ} (C : Fin k → Fin n → Fin r) (s u v : Finset (Fin n))
+    (hd : Disjoint u v) (he : u ∪ v = s) (hs : Allowed C s) (hu : Allowed C u)
+    (hn : ¬indexed C v) (j : Fin k) :
+    crosses (C j) v = crosses (C j) s ∪ crosses (C j) u := by
+  sorry
+
+theorem polynomial_time {r n k j : ℕ} (hr : 2 ≤ r) (hn : 1 ≤ n) (hk : j ≤ k)
+    (hj : j ≤ limit r n) :
+    4^r * n^2 * k + 4^r * n * j^2 ≤ 6 * r^5 * 4^r * n^2 * k := by
+  sorry
+
+theorem uniform_time : ∃ c : ℕ, ∀ r n k j : ℕ, 2 ≤ r → 1 ≤ n → j ≤ k → j ≤ limit r n →
+    4^r * n^2 * k + 4^r * n * j^2 ≤ c * r^(r-2) * n^2 * k := by
   sorry
 
 end BackboneDegreeChallenge

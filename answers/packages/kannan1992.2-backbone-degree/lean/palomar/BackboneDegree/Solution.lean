@@ -54,4 +54,50 @@ theorem degree_alphabet_bound : ∃ c : Nat, ∀ r n k : Nat, 2 ≤ r → 1 ≤ 
       n ^ 2 * k + (ds.map (fun d => 3 ^ d)).sum ≤ c * (r ^ (r - 2)) * n ^ 2 * k :=
   BackboneDegree.degree_alphabet_bound
 
+open Finset
+
+theorem compress_columns {n k r : ℕ} (C : Fin k → Fin n → Fin r) (hr : 0 < r) :
+    ∃ J : Finset (Fin k), J.card ≤ limit r n ∧ ∀ s, permits C J s ↔ Allowed C s :=
+  BackboneDegree.compress_columns C hr
+
+theorem preserve_topologies {n k r : ℕ} (C : Fin k → Fin n → Fin r) (hr : 0 < r) :
+    ∃ J : Finset (Fin k), J.card ≤ limit r n ∧ ∀ o t,
+      Topology Fin.val (univ.erase o) t →
+        ((∀ j ∈ J, Convex (C j) o t) ↔ ∀ j, Convex (C j) o t) :=
+  BackboneDegree.preserve_topologies C hr
+
+theorem remainder_criterion {n k r : ℕ} (C : Fin k → Fin n → Fin r) (s : Finset (Fin n))
+    (hn : s.Nonempty) : viable C s ↔ restOK C s :=
+  BackboneDegree.remainder_criterion C s hn
+
+theorem proper_recurrence {n k r : ℕ} (C : Fin k → Fin n → Fin r) (s : Finset (Fin n))
+    (hs : Allowed C s) (hn : 1 < s.card) :
+    viable C s ↔ ∃ u ⊂ s, indexed C u ∧ viable C u ∧ restOK C (s \ u) :=
+  BackboneDegree.proper_recurrence C s hs hn
+
+theorem table_root {n k r : ℕ} (C : Fin k → Fin n → Fin r) (o : Fin n) :
+    viable C (univ.erase o) ↔
+      ∃ t, Topology Fin.val (univ.erase o) t ∧ ∀ j, Convex (C j) o t :=
+  BackboneDegree.table_root C o
+
+theorem pair_test {n k r : ℕ} (C : Fin k → Fin n → Fin r) (s u v : Finset (Fin n))
+    (hd : Disjoint u v) (he : u ∪ v = s) (hs : Allowed C s) (hu : Allowed C u) :
+    Allowed C v ↔ ∀ j, ((crosses (C j) s) ∪ (crosses (C j) u)).card ≤ 1 :=
+  BackboneDegree.pair_test C s u v hd he hs hu
+
+theorem residual_vector {n k r : ℕ} (C : Fin k → Fin n → Fin r) (s u v : Finset (Fin n))
+    (hd : Disjoint u v) (he : u ∪ v = s) (hs : Allowed C s) (hu : Allowed C u)
+    (hn : ¬indexed C v) (j : Fin k) :
+    crosses (C j) v = crosses (C j) s ∪ crosses (C j) u :=
+  BackboneDegree.residual_vector C s u v hd he hs hu hn j
+
+theorem polynomial_time {r n k j : ℕ} (hr : 2 ≤ r) (hn : 1 ≤ n) (hk : j ≤ k)
+    (hj : j ≤ limit r n) :
+    4^r * n^2 * k + 4^r * n * j^2 ≤ 6 * r^5 * 4^r * n^2 * k :=
+  BackboneDegree.polynomial_time hr hn hk hj
+
+theorem uniform_time : ∃ c : ℕ, ∀ r n k j : ℕ, 2 ≤ r → 1 ≤ n → j ≤ k → j ≤ limit r n →
+    4^r * n^2 * k + 4^r * n * j^2 ≤ c * r^(r-2) * n^2 * k :=
+  BackboneDegree.uniform_time
+
 end BackboneDegreeChallenge

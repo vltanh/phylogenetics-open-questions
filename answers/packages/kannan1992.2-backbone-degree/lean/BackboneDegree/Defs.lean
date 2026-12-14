@@ -1,13 +1,20 @@
 module
-public import Mathlib
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Tactic.Choose
+public import Mathlib.Tactic.Push
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Linarith
 
-noncomputable section
-
-public section
+@[expose] public noncomputable section
 namespace BackboneDegree
 
 /-- Ordered encoding of a rooted binary tree. Canonical child order below
-removes plane multiplicities; an additional outgroup pendant gives an unrooted tree. -/
+removes plane multiplicities. An outgroup pendant gives an unrooted tree. -/
 inductive Shape (α : Type) where
   | tip (a : α)
   | fork (left right : Shape α)
@@ -99,5 +106,47 @@ inductive Assembles {n : Nat} (H : Finset (Finset (Fin n)))
 
 /-- The exponential part of the word-operation envelope at one local tree. -/
 def tableWork (d : Nat) := d ^ 4 * 2 ^ d + 3 ^ d
+
+open scoped Classical
+open Finset
+variable {n k r : ℕ} {α : Type} [DecidableEq α]
+
+/-- A state crosses a cut if some pair in that state is separated. -/
+def crosses (c : Fin n → Fin r) (s : Finset (Fin n)) : Finset (Fin r) :=
+  (s.image c) ∩ ((univ \ s).image c)
+
+def permits (C : Fin k → Fin n → Fin r) (J : Finset (Fin k)) (s : Finset (Fin n)) : Prop :=
+  ∀ j ∈ J, (crosses (C j) s).card ≤ 1
+
+def spans (L : Finset (Finset (Fin n))) (D : Finset (Fin n)) : Prop :=
+  ∀ x, ∃ y ∈ D, ∀ s ∈ L, x ∈ s ↔ y ∈ s
+
+def part (L : Finset (Finset (Fin n))) (c : Fin n → Fin r) (a : Fin r) :=
+  L.filter fun s => crosses c s ⊆ {a}
+
+def potential (r d : ℕ) := 2 * (d - r) - 1
+
+def cap (r : ℕ) := min (2^r) (r^4)
+
+def limit (r d : ℕ) := cap r + (1 + r * cap r) * potential r d
+
+def treeOK (key : α → ℕ) (s : Finset α) (P : Finset α → Prop) (t : Shape α) : Prop :=
+  Topology key s t ∧ ∀ a ∈ t.clades, P a
+
+def viable (C : Fin k → Fin n → Fin r) (s : Finset (Fin n)) :=
+  ∃ t, treeOK Fin.val s (Allowed C) t
+
+def indexed (C : Fin k → Fin n → Fin r) (s : Finset (Fin n)) : Prop :=
+  s.card = 1 ∨ ∃ j, crosses (C j) s = ∅
+
+def aligns (C : Fin k → Fin n → Fin r) (s u : Finset (Fin n)) : Prop :=
+  ∀ j, crosses (C j) u ⊆ crosses (C j) s
+
+def component (C : Fin k → Fin n → Fin r) (s u : Finset (Fin n)) : Prop :=
+  u ⊆ s ∧ u.Nonempty ∧ aligns C s u ∧ ∀ v ⊂ u, v.Nonempty → ¬aligns C s v
+
+def restOK (C : Fin k → Fin n → Fin r) (s : Finset (Fin n)) : Prop :=
+  Allowed C s ∧ if indexed C s then viable C s
+    else ∀ u, component C s u → indexed C u ∧ viable C u
 
 end BackboneDegree

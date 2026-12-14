@@ -1,11 +1,10 @@
 version: v0.4
 project:
-  name: A degree bound for constructing and counting perfect phylogenies from many
-    characters
-  description: The binary columns of a complete character matrix force a backbone.
-    Independent local quartet constraints give a product formula for the number of
-    perfect binary topologies and a constructive algorithm. The historical unrestricted
-    time conjecture remains open.
+  name: Perfect phylogeny in time linear in the number of characters
+  description: For complete unordered characters with at most r states, a subset of O(r^5 n) original columns
+    preserves every legal cut and every perfect binary topology. Deciding compatibility and constructing a tree
+    take O(r^5 4^r n² k) word operations, meeting the Kannan and Warnow bound. Counting binary topologies takes
+    O(n² k + Σ_v 3^{d_v}) arithmetic operations for the degrees d_v of the tree forced by the binary characters.
   authors:
   - Formal Phylogenetics research project
   responsible_maintainers:
@@ -19,11 +18,15 @@ classification:
   - 05C85
   - 68Q25
 sources:
-- title: A degree bound for constructing and counting perfect phylogenies from many
-    characters
+- title: Perfect phylogeny in time linear in the number of characters
   type: original-proof
-  relationship: other
+  relationship: formalizes
   location: ../../../docs/paper.pdf
+  note: Lean proves the binary edge criterion, preservation of all cuts and topologies with the stated size
+    bound, the proper-cluster and remainder recurrences, the pair test, crossing vector identity and the numeric
+    time estimates. It proves the rejection, product, assembly, representative pair and subset counting results
+    for the backbone. The paper supplies graph interpretations, data structures, word costs, ancestral labelling
+    and the correspondence to Python.
 - title: Triangulating 3-colored graphs
   type: article
   relationship: background
@@ -42,63 +45,110 @@ sources:
   id: doi:10.1109/TCBB.2008.100
 related_formalizations: []
 status:
-  scope: Eight draft targets with unfinished proofs. Formalizes binary edge cuts,
-    factor counts, local quartet compression, subset counting and numeric operation
-    bounds. The global bijection is stated through its cardinalities. Program correspondence,
-    running time of program operations, correspondence of witness extraction to the
-    implementation and all proofs remain unverified.
-  sorry_count: 8
+  scope: Lean proves the binary edge criterion, preservation of all cuts and topologies with the stated size
+    bound, the proper-cluster and remainder recurrences, the pair test, crossing vector identity and the numeric
+    time estimates. It proves the rejection, product, assembly, representative pair and subset counting results
+    for the backbone. The paper supplies graph interpretations, data structures, word costs, ancestral labelling
+    and the correspondence to Python.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
     models:
     - GPT-6
     framework: OpenAI Codex
-    tool_setup: Mathematical proof review, independent finite verification and static
-      metadata and source inspection.
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    prompting_notes: Preserve the full family of legal cuts, prove compatibility and counting criteria and bound
+      the operation estimates.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 fidelity:
-  divergences: A rooted child-ordered shape at a fixed outgroup is the canonical encoding
-    of an unrooted labelled binary topology. Convexity uses the minimum possible number
-    of edge changes. README.md gives the source bridge and missing formal work.
+  divergences: Lean proves the binary edge criterion, preservation of all cuts and topologies with the stated
+    size bound, the proper-cluster and remainder recurrences, the pair test, crossing vector identity and the
+    numeric time estimates. It proves the rejection, product, assembly, representative pair and subset counting
+    results for the backbone. The paper supplies graph interpretations, data structures, word costs, ancestral
+    labelling and the correspondence to Python. Theorem 5 extends the base character and splitting vector method
+    to arbitrary state caps by representing possible cuts jointly. A proper-cluster recurrence chooses realizable
+    partitions. Construction takes O(r^5 4^r n² k) word operations, hence O(r^{r−2} n² k) uniformly for r ≥
+    2 and arbitrary k, including k > n. The matching pair classification for four states is unnecessary.
 review:
-  status: self-assessed
-  notes: Author-side comparison only. The Python checks use independently calculated
-    Fitch scores; they are finite checks and do not verify the Lean draft.
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
   namespace: BackboneDegreeChallenge
   statements:
-  - source: Lemma 1, convexity and legal binary edge cuts
-    lean: BackboneDegreeChallenge.binary_edge_criterion
+  - lean: BackboneDegreeChallenge.binary_edge_criterion
     module: BackboneDegree.Solution
-    status: draft
-  - source: Theorem 2, incompatible mandatory splits
-    lean: BackboneDegreeChallenge.reject_crossing
+    status: lean-verified
+    source: Lemma 1, characterization by legal splits
+  - lean: BackboneDegreeChallenge.compress_columns
     module: BackboneDegree.Solution
-    status: draft
-  - source: Theorem 2, bijective factorization of binary refinements (count identity)
-    lean: BackboneDegreeChallenge.factor_refinements
+    status: lean-verified
+    source: Theorem 2, preserving the cut family
+  - lean: BackboneDegreeChallenge.preserve_topologies
     module: BackboneDegree.Solution
-    status: draft
-  - source: Theorem 2, assembly of a global witness from independently chosen local
-      trees
-    lean: BackboneDegreeChallenge.assemble_witness
+    status: lean-verified
+    source: Theorem 2, preserving every binary topology
+  - lean: BackboneDegreeChallenge.proper_recurrence
     module: BackboneDegree.Solution
-    status: draft
-  - source: Section 3, representative-pair quartets detect simultaneous group crossings
-    lean: BackboneDegreeChallenge.fans_detect_cut
+    status: lean-verified
+    source: Theorem 3, proper-cluster recurrence
+  - lean: BackboneDegreeChallenge.remainder_criterion
     module: BackboneDegree.Solution
-    status: draft
-  - source: Section 3, unordered subset recurrence for a legal nonsingleton cluster
-    lean: BackboneDegreeChallenge.count_forks
+    status: lean-verified
+    source: Theorem 3, remainder test
+  - lean: BackboneDegreeChallenge.table_root
     module: BackboneDegree.Solution
-    status: draft
-  - source: Theorem 3, exponential local work estimate
-    lean: BackboneDegreeChallenge.local_work_bound
+    status: lean-verified
+    source: Theorem 3, outgroup target
+  - lean: BackboneDegreeChallenge.pair_test
     module: BackboneDegree.Solution
-    status: draft
-  - source: Corollary 4, uniform Cayley-scale bound under the backbone degree assumption
-    lean: BackboneDegreeChallenge.degree_alphabet_bound
+    status: lean-verified
+    source: Lemma 4, legality of the remainder
+  - lean: BackboneDegreeChallenge.residual_vector
     module: BackboneDegree.Solution
-    status: draft
+    status: lean-verified
+    source: Lemma 4, splitting vector of the remainder
+  - lean: BackboneDegreeChallenge.polynomial_time
+    module: BackboneDegree.Solution
+    status: lean-verified
+    source: Theorem 5, numerical bound from polynomial column reduction
+  - lean: BackboneDegreeChallenge.uniform_time
+    module: BackboneDegree.Solution
+    status: lean-verified
+    source: Theorem 5, uniform comparison to the conjectured bound
+  - lean: BackboneDegreeChallenge.reject_crossing
+    module: BackboneDegree.Solution
+    status: lean-verified
+    source: Theorem 6, conflicting mandatory splits
+  - lean: BackboneDegreeChallenge.factor_refinements
+    module: BackboneDegree.Solution
+    status: lean-verified
+    source: Theorem 6, factorization of counts
+  - lean: BackboneDegreeChallenge.assemble_witness
+    module: BackboneDegree.Solution
+    status: lean-verified
+    source: Theorem 6, substitution of local trees
+  - lean: BackboneDegreeChallenge.fans_detect_cut
+    module: BackboneDegree.Solution
+    status: lean-verified
+    source: Section 6, representative pairs detect simultaneous crossings
+  - lean: BackboneDegreeChallenge.count_forks
+    module: BackboneDegree.Solution
+    status: lean-verified
+    source: Section 6, unordered fork recurrence
+  - lean: BackboneDegreeChallenge.local_work_bound
+    module: BackboneDegree.Solution
+    status: lean-verified
+    source: Theorem 7, local work estimate
+  - lean: BackboneDegreeChallenge.degree_alphabet_bound
+    module: BackboneDegree.Solution
+    status: lean-verified
+    source: Corollary 8, estimate under a degree bound
+  status: lean-verified

@@ -5,21 +5,21 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
-\title{A degree bound for constructing and counting perfect phylogenies from many characters}
-\author{Formal Phylogenetics research project}
-\date{December 1, 2026}
+\title{Perfect phylogeny in time linear in the number of characters}
+\author{}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-A complete character matrix on $n$ taxa with $k$ columns determines a partially resolved tree through its two-state columns, unless those columns already conflict. Write $d_v$ for the internal degrees of this tree. We give a constructive compatibility algorithm taking $O(n^2 k+\sum_v3^{d_v})$ operations. It also counts the compatible unrooted binary topologies within the same arithmetic-operation bound. Its dependence on the number of characters is linear even when many columns have five or more states. The 1992 Kannan--Warnow conjecture follows on the subclass $\max d_v\le r$, for $r$ the maximum alphabet size. Unbounded degrees leave the general conjecture open.
+For $n$ taxa and $k$ complete unordered characters with at most $r$ states each, a subset of $O(r^5 n)$ original columns determines exactly the same binary perfect phylogenies. Branching on a shared state of a base character preserves all admissible cuts. An amortized bound on the number of cells in the resulting partitions makes this reduction linear in $k$. Combining it with a proper-cluster table gives an $O(r^5 4^r n^2 k)$ construction algorithm. This implies the $O(r^{r-2} n^2 k)$ bound conjectured by Kannan and Warnow. We also count binary topologies in $O(n^2 k+\sum_v3^{d_v})$ arithmetic operations, where the $d_v$ are the internal degrees of the tree forced by the two-state columns.
 \end{abstract}
 
 \section{The question}
-A character is a total map from the set $X$ of taxa to a finite set of unordered states. A perfect phylogeny is a tree in which the taxon states in each column extend to all vertices with every occupied state connected. Different columns have independent extensions. We seek one common tree or a certificate of nonexistence. A taxon sampled at an internal vertex can be copied onto an incident leaf. Degree-two vertices may be suppressed and multifurcations refined by copying their labels. Thus existence is equivalent to existence of a leaf-labelled unrooted binary topology. We count such topologies on the original distinct taxon labels, once each, irrespective of ancestral labellings or root placements. Assume $|X|=n\ge3$, $k\ge1$, and each column has at most $r$ states.
+A character is a total map from the set $X$ of taxa to a finite set of unordered states. A perfect phylogeny is a tree in which the taxon states in each column extend to all vertices with every occupied state connected. Different columns have independent extensions. We seek one common tree or a decision that none exists. A taxon sampled at an internal vertex can be copied onto an incident leaf. Degree-two vertices may be suppressed and multifurcations refined by copying their labels. Thus existence is equivalent to existence of a leaf-labelled unrooted binary topology. We count such topologies on the original distinct taxon labels, once each, irrespective of ancestral labellings or root placements. Assume $|X|=n\ge3$, $k\ge1$, and each column has at most $r$ states, with $r\ge2$.
 
 Kannan and Warnow conjectured the extension of their four-state method with time bound $O(r^{r-2}n^2k)$ in their 1992 conclusions, p.~258 \cite{kw92}, and in their 1994 analysis, \S5.6, p.~736 \cite{kw94}. The four-state result is Theorem~5.4 and its time analysis in that paper. The same authors explicitly credit fixed-alphabet tractability to Agarwala and Fern\'andez-Baca in \S6. Agarwala and Fern\'andez-Baca's published algorithm \cite{af} and Kannan and Warnow's subsequent proper-cluster algorithm \cite[\S4.4, p.~1756]{kw97} work on these same complete data. The latter takes $O(4^r nk^2)$ for construction. For fixed $r$ and $k\le n$ it already attains the conjectured polynomial dependence. The conjecture also permits arbitrarily many columns. Section~5 of \cite{kw97} enumerates minimal perfect phylogenies, a different counting convention.
 
-Steel's independently maintained list \cite[problem PC4, p.~4]{steel} discusses optimal parsimony refinement of a supplied tree. Wu, Moulton and Steel \cite[Theorem~1.1]{wms} give a refinement algorithm with parameter dependence on the number of characters and states. Here the test concerns only attainability of the homoplasy-free score, and the original Kannan--Warnow problem supplies no tree. We find a compulsory tree in the input. The two historical Kannan--Warnow formulations are the same conjecture. We did not find that exact running-time conjecture in an independent open-problem list.
+The distinction between construction and counting matters when there are no informative binary characters. The forced tree is then a star, so its degree gives little control over the cost of counting. Construction in Theorem~\ref{conjecture} works unchanged. For related problems, Steel \cite[PC4]{steel} discusses optimal parsimony refinement of a supplied tree and Wu, Moulton and Steel \cite[Theorem~1.1]{wms} parameterize refinement by the number of characters and states.
 
 \section{Separating states}
 For an edge split $A\mid \bar A$ and a column $c$, its crossing states are $c(A)\cap c(\bar A)$. Call the split legal if every character has at most one crossing state. Kannan and Warnow use precisely this test to define clusters \cite[Definition~2.2]{kw97}.
@@ -27,10 +27,96 @@ For an edge split $A\mid \bar A$ and a column $c$, its crossing states are $c(A)
 On a binary leaf-labelled tree, a column admits a connected extension of all its states if and only if each edge has at most one crossing state.
 \end{lemma}
 \begin{proof}
-The hull of a state is the minimal subtree spanning its leaves. Two hulls can use the same edge precisely when that edge has two crossing states. If two hulls meet only at a vertex, it is an internal vertex of degree three. Each hull uses at least two incident edges there, so they share an edge after all. Single-leaf hulls cannot meet another hull at their leaf. Thus the test is equivalent to pairwise vertex-disjoint hulls. A connected extension contains those hulls. Conversely, give each hull its state, then repeatedly give an adjacent unassigned vertex its assigned neighbour's state until the tree is labelled. Each state remains connected.
+The hull of a state is the minimal subtree spanning its leaves. An edge belongs to a hull precisely when the corresponding state crosses it. If two hulls meet only at a vertex, it is an internal vertex of degree three. Each hull uses at least two incident edges there, so they share an edge after all. Single-leaf hulls cannot meet another hull at their leaf. Thus the test is equivalent to pairwise vertex-disjoint hulls. A connected extension contains those hulls. Conversely, give each hull its state, then repeatedly give an adjacent unassigned vertex its assigned neighbour's state until the tree is labelled. Each state remains connected.
 \end{proof}
 
-Each two-state column requires the edge split of its two classes. Indeed, connected extensions of its two states have a unique boundary edge. Conversely that edge suffices. Fix one taxon $o$ as outgroup and orient each required split so its chosen side avoids $o$. These sets must be laminar: any two must be disjoint or nested. When laminar, include all singletons other than $o$ and $X-\{o\}$, join each proper set to its least strict superset and attach $o$ to the top node. This gives the unique unresolved tree $B$ with precisely the prescribed nontrivial splits. Its binary refinements are exactly the possible binary solutions of the two-state subproblem.
+Equivalently, an extension of a column with $q$ observed states needs at least $q-1$ changes. Deleting every edge with a change leaves one more component than the number of changes. Equality therefore means exactly one component per observed state. Subdividing the edge at an outgroup leaf $o$ for rooting preserves this criterion, since the new vertex can copy an endpoint and suppression cannot increase the score.
+
+\section{Retaining columns that determine all cuts}
+Fix the outgroup $o$. For a subset $S$ of the taxa put
+\[
+ X_c(S)=c(S)\cap c(X\setminus S).
+\]
+We call $S$ legal if $|X_c(S)|\le 1$ in each column $c$. On a legal cut these sets give the splitting vector of \cite[\S3.4]{kw94}, with an empty coordinate for an unspecified state. Legality here is local. A legal partition in the sense of \cite[Definition~9]{kw94} requires, on compatible data, a realizing tree with that particular internal split. We enforce realizability by choosing the splits together.
+
+\begin{theorem}\label{reduce}
+Let $m=\min\{2^r,r^4\}$ and $\Phi(d)=\max\{0,2(d-r)-1\}$. In $O(4^r n^2 k)$ time one can retain a subset of at most
+\[
+ L(r,n)=m+(1+rm)\Phi(n)
+\]
+original columns which determines exactly the same legal cuts and hence exactly the same perfect binary topologies.
+\end{theorem}
+\begin{proof}
+A subproblem represents all unions of cells of a partition of $X$. Initially every cell is a singleton. Write $d$ for the number of cells. A state is spread if it meets several cells. A column with at most one spread state allows every represented cut. If this holds throughout the matrix, return the empty list. If $d\le r$, use the cheaper of the following terminal rules as measured by their output bounds.
+\begin{itemize}
+\item Examine each represented cut and retain a witnessing column for each illegal cut. Complementary cuts can share a witness. This costs at most $2^r$ columns.
+\item In each column project each state to the cells it meets and form a star on those cells. For each pair of edges from stars of distinct states in that column, record the column under the four cell indices of the edges. Keep just one column per key, at most $d^4$. Vertices of these stars may coincide between states and even the two edges may be equal. If two states cross a cut, the cut splits both of their cell sets and hence cuts an edge of each star. Every column stored for this key rejects that cut.
+\end{itemize}
+In either case return the retained columns.
+
+Otherwise choose a base column $c$ with at least two spread states and retain it. For each possible shared state $a$ of $c$, create a child as follows. For each state $b\ne a$ merge all cells meeting $b$, taking transitive closure. Recurse on the resulting partition. Return the union of the children's lists together with $c$. It suffices to use observed states. Any cut passing $c$ belongs to a child, since only its shared state can be separated, and a cut with no shared state belongs to every child. Thus a represented cut passing the returned list passes every column by induction. The reverse implication follows by inclusion. Each child has strictly fewer cells because some spread state must be merged.
+
+To bound branching, select one taxon from each cell to form $D$. Choose $F\subseteq D$ of size $r$ containing a representative of every state in $c(D)$, padding arbitrarily. In child $a$, each representative outside $F$ with state different from $a$ joins a cell meeting $F$. Consequently the child sizes $d_a$ satisfy
+\[
+ d_a\le r+|\{x\in D\setminus F:c(x)=a\}|,\qquad
+ \sum_a\max\{0,d_a-r\}\le d-r.
+\]
+If at least two terms of the sum are positive, subtracting one per positive term after doubling gives $\sum_a\Phi(d_a)<\Phi(d)$. With at most one positive term this follows from $d_a<d$ and $d>r$. Summation over the recursion tree bounds the number of branching calls by $\Phi(n)$. There are at most $1+r\Phi(n)$ terminal calls. This proves the bound on the retained list, including repeats before deduplication.
+
+Use integer state codes local to each column. A scan of $O(nk)$ entries identifies spread states and a base column. If two states spread, one can split both by separating a pair of cells for each state, since two nonloop edges admit a common bipartition across them. To form a child, connect each current cell by a star on its taxa and add a star for each state class except $a$. Graph traversal finds the components in $O(n)$ time. At a terminal call the first rule costs $O(2^r nk)$. For the star rule, a state by cell incidence array takes $O(n+r^2)$ work per column. Each of at most $r$ stars has at most $r-1$ edges, so the pair loop takes $O(r^4)$ time per column. Use direct addressing for the keys. The star rule is used when $r^4\le 2^r$, so either terminal cost is $O(2^r nk)$. Mark indices in a Boolean array to take unions. The time claim follows from $\Phi(n)\le 2n$ and $r2^r\le 4^r$. Lemma~\ref{edge} proves preservation of the topology set.
+\end{proof}
+
+\section{Constructing a tree from the retained columns}
+All crossings in this section refer to the retained matrix and use complements in $X$, even in subproblems. A nonempty $S\subseteq X\setminus\{o\}$ is \emph{viable} if it has a rooted binary tree with all clades legal, including $S$ itself. A set is \emph{indexed} if it is a singleton or has an empty coordinate $X_c(S)$. The latter sets are unions of state classes, the source of the proper clusters of \cite[Definition~2.3]{kw97}. Store the legal indexed sets and the target $X\setminus\{o\}$ in increasing order of size.
+
+Say that $U$ is aligned with $S$ if $X_c(U)\subseteq X_c(S)$ for each $c$. Unions and differences of sets aligned with $S$ remain aligned, since a pair separated by the result must be separated by an operand. The \emph{components} of $S$ are its minimal nonempty aligned subsets. To see that they partition $S$, join all taxa of each state outside $X_c(S)$ for every $c$. These joins stay on their respective sides of $S$. The aligned subsets of $S$ are exactly the unions of connected components inside $S$.
+
+Test a nonempty remainder $R$ by requiring legality and applying the following rule. If indexed, look up its viability. Otherwise require each component of $R$ to be indexed and viable.
+
+\begin{theorem}\label{rec}
+The remainder test is equivalent to viability. A legal set $S$ of size greater than one is viable exactly when it has a viable indexed nonempty proper subset $A$ for which $R=S\setminus A$ passes the test. Singletons are viable. The target is viable exactly when a perfect binary topology exists.
+\end{theorem}
+\begin{proof}
+If $S$ is viable, so is every nonempty aligned subset $U\subseteq S$. Prune the tree to $U$ and suppress unary forks. Any resulting clade is $D\cap U$ for an original clade $D$. A state crossing $D\cap U$ either crosses $D$ directly or crosses $U$, in which case it occurs outside $S$ and therefore crosses $D$ as well. Thus every surviving split is legal.
+
+Consider a fork with child sets $P,Q$ and parent $T=P\cup Q$. In any column, each state crossing one of $P,Q,T$ crosses at least one of the others, by its occurrences in the regions $P,Q,X\setminus T$. If all cuts are legal, the nonempty coordinates agree, since two different states would have to use disjoint pairs of these three sets. In particular, if one set is unindexed, each of the others is aligned with it.
+
+A component of a viable $R$ is viable by pruning. If unindexed it would have a fork whose children are aligned with it and hence with $R$, contradicting minimality. Conversely, if $R$ is legal and each component is viable, combine their trees in any binary order. Every additional clade is aligned with $R$, hence legal. This proves the remainder test.
+
+At the root fork of a tree for $S$, take any indexed child if possible. If a child $P$ is unindexed, choose a component $A$ of $P$. This is a viable indexed set. The complement $P\setminus A$ is nonempty and aligned with $P$, so it is viable. The other child $Q$ is aligned with $P$. Joining its tree to that of $P\setminus A$ is legal because their union is aligned with $P$. This gives the required remainder. Conversely, joining the two successful trees works because $S$ is legal. The claim about the target follows by adjoining $o$ and applying Lemma~\ref{edge}.
+\end{proof}
+
+\begin{lemma}\label{pairs}
+For legal $A\subsetneq S$, the remainder $R=S\setminus A$ is legal exactly when $|X_c(S)\cup X_c(A)|\le1$ for each $c$. For a legal unindexed remainder,
+\[
+ X_c(R)=X_c(S)\cup X_c(A).
+\]
+\end{lemma}
+\begin{proof}
+Every crossing of $R$ crosses $S$ or $A$. The fork argument in Theorem~\ref{rec} gives necessity and the reverse inclusion when $R$ has every coordinate defined.
+\end{proof}
+
+For each legal table entry $T$ precompute a forest on $X$. In each column with $X_c(T)=\{a\}$, join all taxa within each state other than $a$. Skip columns with empty coordinate. Replace the graph by a spanning forest. Thus $A$ passes the test of Lemma~\ref{pairs} precisely when it separates no forest edge for $S$. Given success, a remainder absent from the table must be unindexed. In each column at least one of $S,A$ then has a defined coordinate. By the lemma the union of their forests imposes exactly the connectivity of the component construction for $R$. Its components inside $R$ suffice for Theorem~\ref{rec}.
+
+\begin{theorem}\label{conjecture}
+For complete unordered characters, one can decide compatibility and construct a perfect phylogeny in $O(r^5 4^r n^2 k)$ word operations, hence in $O(r^{r-2}n^2 k)$ with an absolute constant. There is no restriction on the ratio of columns to taxa.
+\end{theorem}
+\begin{proof}
+Let $j$ be the number of retained columns. There are at most $N=1+2^r j$ candidate nonsingletons, counting also the target. Generate the nonempty unions of classes avoiding the outgroup in each column, deduplicate, test legality and build the forests by adding stars and traversing the graphs. This costs $O(n(j+1)(N+n))$ including the singletons and ordering by size with buckets.
+
+Here are details of deterministic indexing on a random access machine with address-sized words. Store singletons separately. Use a trie of sorted taxon lists for the nonsingletons, with a directly addressed array of $n$ successors per node. Its initialization costs $O(n^2N)$, since at most $nN+1$ nodes are needed. Deduplicating candidates during generation uses this same trie. A pair $(S,A)$ needs $O(n)$ time for containment, the forest test, remainder lookup and, when needed, traversal of the union of two forests. Distribute the taxa to component lists in one increasing scan. The total length of the lists is at most $n$, so all component lookups together take $O(n)$ time. Save a successful decomposition for each viable entry. Only smaller entries are queried and expanding choices from the target uses disjoint children at each fork. This constructs a tree in $O(n^2)$ time or certifies infeasibility by a failed target. Recover ancestral labels in every original column by marking the hull of each observed state and extending to neighbouring vertices as in Lemma~\ref{edge}, in $O(n^2k)$ time.
+
+There are at most $N(N+n)$ pairs. Including Theorem~\ref{reduce}, the total is
+\[
+ O\bigl(4^r n^2k + 4^r n j^2\bigr).
+\]
+Since $\Phi(n)\le2n$ and $m\le r^4$, we have $j\le L(r,n)\le5r^5 n$. Using this bound on one factor of $j^2$ and $j\le k$ on the other proves the first claim. To compare with the conjecture, $m\le2^r$ gives $L(r,n)\le5\cdot 4^r n$, so the time is also $O(16^r n^2k)$. For $r\ge16$ use $16^r\le16^2 r^{r-2}$, and for $2\le r<16$ use $16^r\le16^{16}r^{r-2}$.
+\end{proof}
+
+The base character and its possible splitting coordinates generalize the partition method of \cite[\S\S3.3, 3.4 and 5]{kw94}. Branching represents families of possible cuts. The proper-cluster table then chooses jointly realizable splits. Every internal edge in the returned tree gives a legal partition in the sense of Definition~9 there. This approach requires no classification of matching pairs. Theorem~\ref{conjecture} addresses construction. Counting all binary topologies calls for a separate argument.
+
+\section{Counting by a compulsory backbone}
+Each two-state column requires the edge split of its two classes. Indeed, connected extensions of its two states have a unique boundary edge. Conversely that edge suffices. Orient each required split so its chosen side avoids $o$. These sets must be laminar, meaning any two are disjoint or nested. When laminar, include all singletons other than $o$ and $X-\{o\}$, join each proper set to its least strict superset and attach $o$ to the top node. This gives the unique unresolved tree $B$ with precisely the prescribed nontrivial splits. Its binary refinements are exactly the possible binary solutions of the two-state subproblem.
 
 \begin{theorem}\label{product}
 Reject if the two-state clusters cross or an edge of $B$ is illegal. Otherwise, at each internal vertex $v$ remove $v$ and regard its incident components as $d_v$ ports. For each column $c$, label each port by the unique state crossing its boundary if present. The number of perfect binary topologies equals the product, over $v$, of the numbers of binary port trees whose edges never divide two different groups of equally labelled ports of one column. Substitution of any successful collection of port trees constructs a perfect topology.
@@ -38,7 +124,7 @@ Reject if the two-state clusters cross or an edge of $B$ is illegal. Otherwise, 
 \begin{proof}
 Each port corresponds to a nonempty block of taxa. For any cut of the ports, a state occurs on both sides of the corresponding taxon split precisely when some port on each side contains that state. Such a state labels all its incident ports, since it also occurs outside each of them. States private to one port never cross the cut. Therefore the condition on the port cut is exactly legality of the full taxon split.
 
-A refinement of $B$ expands each internal vertex to a binary tree on its labelled ports. Conversely, glue any such port trees by their marked incidences, removing the auxiliary port leaves and joining the adjacent vertices across the old edges (an original taxon remains a leaf). This is a bijection. Indeed, collapse precisely the new internal edges in a refinement, retaining the uniquely identified edges of $B$ by their labelled splits. The contracted regions recover the port trees uniquely. Among the resulting edges, the old ones passed the initial test, and each new one's legality depends only on its own port tree. Apply Lemma~\ref{edge}.
+A refinement of $B$ expands each internal vertex to a binary tree on its labelled ports. Conversely, glue any such port trees by their marked incidences, removing the auxiliary port leaves and joining the adjacent vertices across the backbone edges (an original taxon remains a leaf). This is a bijection. Indeed, collapse precisely the new internal edges in a refinement, retaining the uniquely identified edges of $B$ by their labelled splits. The contracted regions recover the port trees uniquely. Among the resulting edges, those in the backbone passed the initial test, and each new one's legality depends only on its own port tree. Apply Lemma~\ref{edge}.
 \end{proof}
 
 \section{Local constraints, construction and complexity}
@@ -55,25 +141,25 @@ Root a port tree at the edge to one port $p$. For nonempty $S\subseteq [d]-\{p\}
 Every rooted binary topology on $S$ splits at its root into a unique unordered pair. Choosing the side containing $a$ counts the pair once, and all further cuts lie in its two subtrees. Induction establishes the recurrence, with the count at $[d]-\{p\}$ giving the factor in Theorem~\ref{product}. Saving one positive term at each successful subset suffices to construct a refinement. Boolean operations alone suffice for decision and reconstruction.
 
 \begin{theorem}\label{time}
-Construction and rejection take $O(n^2 k+\sum_{v\in B^{\circ}}3^{d_v})$ operations. Counting takes the same number of arithmetic operations. For any supplied backbone the same algorithm gives the count and a witness among its refinements, subject to all columns.
+Construction and rejection take $O(n^2 k+\sum_{v\in B^{\circ}}3^{d_v})$ operations. Counting takes the same number of arithmetic operations. For a supplied backbone the same algorithm counts its compatible binary refinements and constructs one when possible, using the supplied splits for the hierarchy.
 \end{theorem}
 \begin{proof}
-The table entries are encoded as integer state identifiers. A laminar family on $n$ leaves, including singletons, has at most $2n-1$ members since every nonsingleton has at least two immediate children. Inserting a two-state block by direct $O(n)$ comparisons per member costs $O(n^2)$ per column; stop at the first crossing. Its inclusion tree can be constructed in $O(n^2)$ by recording the size-sorted chain of its clusters through each taxon and adding edges between successive members of each chain. For each column count all its states globally and on the smaller or oriented side of each backbone edge by scanning at most $n$ taxa per edge. A state crosses precisely when its side count is positive and less than its total. This costs $O(n^2 k)$ time. Store the unique crossing label on each legally crossed edge.
+The table entries are encoded as integer state identifiers. A laminar family on $n$ leaves, including singletons, has at most $2n-1$ members since every nonsingleton has at least two immediate children. Inserting a two-state block by direct $O(n)$ comparisons per member costs $O(n^2)$ per column. Stop at the first crossing. Its inclusion tree can be constructed in $O(n^2)$ by recording the size-sorted chain of its clusters through each taxon and adding edges between successive members of each chain. For each column count all its states globally and on the smaller or oriented side of each backbone edge by scanning at most $n$ taxa per edge. A state crosses precisely when its side count is positive and less than its total. This costs $O(n^2 k)$ time. Store the unique crossing label on each legally crossed edge.
 
-At $v$ compute the local groups and emit $O(d_v^2)$ quartets per column. Use a directly addressed array indexed by four port numbers, initialized in $O(d_v^4)$ time, to pool them deterministically. Since the degrees sum to $O(n)$, $\sum_v d_v^2=O(n^2)$. Testing all subset masks against at most $O(d_v^4)$ stored quartets costs $O(d_v^4 2^{d_v})=O(3^{d_v})$, as $d^4(2/3)^d$ is bounded. Distributing each port between the two children and the outside gives $O(3^{d_v})$ mask/submask pairs. These bounds use the usual address-sized word operations for the subset table. Multiply the factors over the internal vertices. Counts can need $O(n\log n)$ bits; the count bound charges one operation per addition or multiplication, and is not a bit-time bound. A depth-first reconstruction from stored terms assembles the witness. To return ancestral states if desired, mark each state hull using an $O(n)$ tree traversal per observed state, then grow the vertex-disjoint labels as in Lemma~\ref{edge}. This costs $O(n^2k)$.
+At $v$ compute the local groups and emit $O(d_v^2)$ quartets per column. Use a directly addressed array indexed by four port numbers, initialized in $O(d_v^4)$ time, to pool them deterministically. Since the degrees sum to $O(n)$, $\sum_v d_v^2=O(n^2)$. Testing all subset masks against at most $O(d_v^4)$ stored quartets costs $O(d_v^4 2^{d_v})=O(3^{d_v})$, as $d^4(2/3)^d$ is bounded. Distributing each port between the two children and the outside gives $O(3^{d_v})$ mask/submask pairs. These bounds use the usual address-sized word operations for the subset table. Multiply the factors over the internal vertices. Counts can need $O(n\log n)$ bits. The arithmetic bound charges one operation per addition or multiplication. A depth-first reconstruction from stored terms assembles the witness. To return ancestral states if desired, mark each state hull using an $O(n)$ tree traversal per observed state, then grow the vertex-disjoint labels as in Lemma~\ref{edge}. This costs $O(n^2k)$.
 \end{proof}
 \begin{corollary}
-For arbitrary $k$ the conjectured time bound holds if $\max_v d_v\le r$ for $r\ge2$, or whenever $\sum_v3^{d_v}=O(n^2k)$. The latter includes $\max_v d_v\le\log_3(nk)$.
+For arbitrary $k$ the counting algorithm meets the conjectured operation bound if $\max_v d_v\le r$ for $r\ge2$, or whenever $\sum_v3^{d_v}=O(n^2k)$. The latter includes $\max_v d_v\le\log_3(nk)$.
 \end{corollary}
 \begin{proof}
 There are at most $n-2$ internal vertices. For $r\ge2$, $3^r=O(r^{r-2})$ with an absolute constant (for $r\ge6$, $3^r/r^{r-2}\le r^2/2^r$). Apply Theorem~\ref{time}.
 \end{proof}
 For example, start with a binary caterpillar and let its binary columns record just every third internal spine edge. Contracting the unrecorded edges leaves internal degrees at most five. Cutting any four different internal spine edges of the original tree produces a convex five-state column. Different cut sets give different partitions, since adjacent spine vertices each carry a taxon. This gives $\binom{n-3}{4}$ distinct five-state columns and hence examples with $k$ of order $n^4$, including genuine unresolved backbone vertices.
 
-A matrix can have no informative two-state column and have $B$ a star, even for fixed $r\ge5$. The degree sum then costs $3^n$; this proof supplies neither the conjectured unrestricted time bound nor an extension of the four-state matching-pair analysis. Its degree assumption concerns observed data and is decidable before resolving the polytomies.
+\section{Formal statements and executable checks}
+The Lean representation roots at the edge of $o$ and orders children by least taxon to count each unrooted topology once. The convexity predicate uses the change score in Lemma~\ref{edge}. The proof derives the score bounds by induction on binary forks with a set of outside states. In Theorem~\ref{reduce} a family of cuts is represented by a set of taxa meeting every membership pattern. The terminal witness in \texttt{by\_patterns} uses ordered pairs of representatives for separated cell pairs. A star supplies such a pair whenever its state crosses. In Theorem~\ref{rec}, alignment uses the crossing sets directly and the components are minimal nonempty aligned subsets. Lemma~\ref{pairs} specifies the tests underlying the forest implementation. Theorem~\ref{product} has a cardinality identity and a separate assembly statement. The local count uses unions of child blocks with the parent port implicit.
 
-\section*{Reproduction and attribution}
-The accompanying Python program returns the count and a tree rooted at the edge to taxon zero. It uses hash sets to pool quartets. Deterministic direct addressing gives the paper's operation bound. An independent computation using Fitch scores on every binary tree compared every pair of columns up to state relabelling on four, five and six taxa and 320 fixed-seed seven-taxon profiles. This includes 22,524 profiles in total. A two-polytomy example has $3\cdot15=45$ refinements with one or two hundred copies of the split. The draft Lean sources state the tree criteria and counting identities. Their proofs and compilation remain outstanding. OpenAI Codex developed the arguments, program and draft for the Formal Phylogenetics catalogue. The original conjecture and earlier algorithms are due to the cited authors.
+The Lean development proves these structural statements, the subset recurrence, the exponential estimate in Theorem~\ref{time} and the numerical inequalities used to deduce the bounds in Theorem~\ref{conjecture} and its degree analogue. The graph interpretation of components, implementation of forest and trie operations, word costs, and correspondence to the Python code are arguments in this paper. The programs use hashing for sets and tables. Independent Fitch scoring on labelled binary trees tests feasibility, the counts and returned topologies. The exhaustive option compares the input and retained columns on every split of the small profiles.
 
 \begin{thebibliography}{9}
 \bibitem{kw92} S. K. Kannan and T. J. Warnow, Triangulating 3-colored graphs, SIAM J. Discrete Math. 5 (1992), 249--258. \href{https://doi.org/10.1137/0405019}{doi:10.1137/0405019}.
