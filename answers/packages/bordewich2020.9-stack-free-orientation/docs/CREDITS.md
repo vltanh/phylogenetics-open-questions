@@ -6,4 +6,4 @@
 - The uniform decomposition bound uses the treewidth approximation of Bodlaender et al. [SIAM Journal on Computing, Theorem I](https://doi.org/10.1137/130947374)
 - van Iersel et al. resolve binary tree-child orientation by NP-completeness. [Theorem 4](https://doi.org/10.1016/j.dam.2026.10.022)
 - Francis and Hendriksen discuss unbounded reticulation number in fixed-leaf stack-free spinal networks. [Bulletin of Mathematical Biology 88, 61 (2026)](https://doi.org/10.1007/s11538-026-01624-4)
-- The weighted cut inequality, optimization over the adjacent-reticulation penalty, leaf-parameter result, source code and verification materials were drafted for this project with AI assistance. The paper lists further comparisons with recent orientation algorithms.
+- The reduction starts from the NP-completeness of satisfiability with at most three literals per clause. [Karp, Reducibility Among Combinatorial Problems](https://doi.org/10.1007/978-1-4684-2001-2_9)

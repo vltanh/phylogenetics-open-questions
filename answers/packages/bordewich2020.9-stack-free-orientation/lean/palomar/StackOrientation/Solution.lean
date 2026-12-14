@@ -62,4 +62,34 @@ theorem all_root_tables {G : Graph} {r s : ℕ} (hG : Binary G)
       TableReach (split G e r) r (T e) (T e).count 0 st c := by
   exact StackOrientation.all_root_tables hG hr T hT
 
+theorem viable {C : Type} {N : ℕ} (σ : Equiv.Perm (Occ C)) (pos : Occ C → Bool)
+    (idx : Pin C ≃ Fin N) : ∃ l, degreesOnly (cable σ pos idx) l :=
+  StackOrientation.viable σ pos idx
+
+theorem bridge_in {H : Graph} {r : ℕ} {A : Finset Arc} (ha : oriented H r A)
+    {U : Finset ℕ} (hne : U.Nonempty) (hU : U ⊆ H.vertices) (hr : r ∉ U) {a b : ℕ}
+    (only : ∀ v ∈ U, ∀ u ∉ U, edge u v ∈ H.edges → u = a ∧ v = b) :
+    (a,b) ∈ A :=
+  StackOrientation.bridge_in ha hne hU hr only
+
+theorem sat_iff {C : Type} [Fintype C] (σ : Equiv.Perm (Occ C)) (pos : Occ C → Bool)
+    (N : ℕ) (index : Pin C ≃ Fin N) :
+    sat σ pos ↔ ∃ F R K, route σ pos N index (0,false) F R K :=
+  StackOrientation.sat_iff σ pos N index
+
+theorem wiring_valid {C : Type} {N : ℕ} (hn : 0 < N)
+    (σ : Equiv.Perm (Occ C)) (pos : Occ C → Bool) (idx : Pin C ≃ Fin N) :
+    validCables (cable σ pos idx) hn :=
+  StackOrientation.wiring_valid hn σ pos idx
+
+theorem bridge_iff {C : Type} [Fintype C] {N : ℕ} (hn : 0 < N)
+    (σ : Equiv.Perm (Occ C)) (pos : Occ C → Bool) (idx : Pin C ≃ Fin N) :
+    sat σ pos ↔ rootedAt (cable σ pos idx) hn none :=
+  StackOrientation.bridge_iff hn σ pos idx
+
+theorem arbitrary_iff {C : Type} [Fintype C] {N : ℕ} (hn : 0 < N)
+    (σ : Equiv.Perm (Occ C)) (pos : Occ C → Bool) (idx : Pin C ≃ Fin N) :
+    sat σ pos ↔ ∃ site, rootedAt (cable σ pos idx) hn site :=
+  StackOrientation.arbitrary_iff hn σ pos idx
+
 end StackOrientationChallenge
