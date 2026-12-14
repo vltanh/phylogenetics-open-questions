@@ -1,6 +1,6 @@
 module
 public import Mathlib
-public section
+@[expose] public section
 
 -- BEGIN SHARED DEFINITIONS
 namespace CladeTriplets
@@ -83,6 +83,61 @@ def catDist (n : ℕ) (rank : ℕ → ℕ) : ℕ :=
 
 def inversions (n : ℕ) (rank : ℕ → ℕ) : ℕ :=
   ∑ a ∈ range n, ∑ b ∈ range n, if a < b ∧ rank b < rank a then 1 else 0
+
+variable {n : ℕ} {U : Clade n} {a : Fin n}
+
+def key (r : ℕ → ℕ) (i : Fin n) : ℕ := r i * n + i
+
+def tailClade (r : ℕ → ℕ) (i : Fin n) : Clade n := univ.filter fun j => key r i ≤ key r j
+
+def combNodes (n : ℕ) (r : ℕ → ℕ) : Finset (Clade n) :=
+  insert univ ((univ.image fun i : Fin n => ({i} : Clade n)) ∪ univ.image (tailClade r))
+
+def intervals (T : Tree n) : Prop :=
+  ∀ U ∈ T.nodes, ∀ x y z, x ∈ U → z ∈ U → x ≤ y → y ≤ z → y ∈ U
+
+def linked (T : Tree n) (fine : Bool) (x y z : Fin n) : Prop :=
+  if fine then shows T x y z else ¬shows T y z x
+
+def spanFree (cuts : Clade n) (x y : Fin n) : Prop :=
+  ∀ j ∈ cuts, x < j → j ≤ y → False
+
+def represents (T : Tree n) (fine : Bool) (z : Fin n) (cuts : Clade n) :=
+  ∀ x y, x < y → y < z → (spanFree cuts x y ↔ linked T fine x y z)
+
+def advance (cuts : Clade n) (z l : Fin n) := (insert z cuts).filter fun j => j ≤ l
+
+def leftEnd (T : Tree n) (fine : Bool) (c d : Fin n) : Clade n :=
+  let P := cover T {c,d}
+  if fine then (children T P).filter (fun H => c ∈ H) |>.biUnion id else P
+
+def pairSum (w : Fin n → ℚ) (C : Clade n) (z : Fin n) : ℚ :=
+  ∑ x, ∑ y, if x < y ∧ y < z ∧ spanFree C x y then w x * w y else 0
+
+def blockL (C : Clade n) (j : Fin n) := univ.filter fun x => x < j ∧ spanFree (C.erase j) x j
+
+def blockR (C : Clade n) (j z : Fin n) :=
+  univ.filter fun y => j ≤ y ∧ y < z ∧ spanFree (C.erase j) j y
+
+def scan (T : Tree n) (f : Bool) (C : Fin n → Clade n) : Prop :=
+  (∀ z, z.val = 0 → C z = ∅) ∧
+  ∀ c d : Fin n, d.val = c.val + 1 → ∃ l : Fin n,
+    IsLeast (↑(leftEnd T f c d) : Set (Fin n)) l ∧ C d = advance (C c) c l
+
+def readout (w : Fin n → ℚ) (C D : Fin n → Clade n) : ℚ :=
+  ∑ z, pairSum w (C z ∪ D z) z * w z
+
+def accepts (f : Bool) (i : ℕ) : Prop := if f then i = 1 else i ≠ 3
+
+def mirror (U : Clade n) := U.image Fin.rev
+
+def removals (C : Fin n → Clade n) (j : ℕ) : ℕ :=
+  if h : j + 1 < n then
+    ((insert (⟨j,Nat.lt_of_succ_lt h⟩ : Fin n) (C ⟨j,Nat.lt_of_succ_lt h⟩)) \ C ⟨j+1,h⟩).card
+  else 0
+
+def reverseScan (T : Tree n) (C : Fin n → Clade n) : Prop :=
+  ∃ S : Tree n, S.nodes = T.nodes.image mirror ∧ scan S true C
 
 end
 end CladeTriplets

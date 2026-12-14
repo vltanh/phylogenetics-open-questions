@@ -179,12 +179,15 @@ def crossing_moments(first, second, cover, back, moments):
 
 def pair(moment):
     total, square_sum = moment
-    return (total*total-square_sum) // 2
+    twice = total*total-square_sum
+    return twice // 2 if isinstance(twice, int) else twice / 2
 
 
 def profile(first, second, weights=None):
     """Return (same resolved, different resolved, first-only, second-only, both fan), K."""
     n = first.n
+    if second.n != n or (weights is not None and len(weights) != n):
+        raise ValueError("Trees and weights must use the same taxon set")
     if weights is None:
         weights = [1] * n
     mass1 = first.moments(weights)
@@ -251,3 +254,76 @@ def profile(first, second, weights=None):
 
 def mass_size(tree,u):
     return tree.right[u]-tree.left[u]
+
+
+def _endpoints(tree, order):
+    """Compute the fine and coarse left endpoints at adjacent-leaf boundaries."""
+    n = tree.n
+    size = len(tree.children)
+    low, high = [n] * size, [0] * size
+    for j, leaf in enumerate(order):
+        if not 0 <= leaf < n or low[leaf] != n:
+            raise ValueError("Expected a permutation of the common taxon indices")
+        low[leaf], high[leaf] = j, j + 1
+    for u in range(n, size):
+        low[u] = min(low[c] for c in tree.children[u])
+        high[u] = max(high[c] for c in tree.children[u])
+        if high[u] - low[u] != mass_size(tree, u):
+            raise ValueError("A clade is not an interval of the supplied order")
+    fine, coarse = [0] * n, [0] * n
+    for u in range(tree.root):
+        p = tree.parent[u]
+        j = high[u]
+        if j < high[p]:
+            fine[j], coarse[j] = low[u], low[p]
+    return fine, coarse
+
+
+def _sweep(weights, first, second):
+    """Sum w[z] times the pair mass in the common refinement on [0,z)."""
+    n = len(weights)
+    prefix = [0]
+    for w in weights:
+        prefix.append(prefix[-1] + w)
+    stacks = [[], []]
+    count = [2] * n
+    prev = [j-1 for j in range(n)]
+    succ = [j+1 for j in range(n)]
+    pairs = total = 0
+    for z, w in enumerate(weights):
+        # Boundary z is the right sentinel during deletion, then a new cut.
+        for ends, stack in zip((first, second), stacks):
+            while stack and stack[-1] > ends[z]:
+                j = stack.pop()
+                count[j] -= 1
+                if count[j] == 0:
+                    l, r = prev[j], succ[j]
+                    pairs += (prefix[j]-prefix[l]) * (prefix[r]-prefix[j])
+                    succ[l], prev[r] = r, l
+            stack.append(z)
+        total += w * pairs
+    return total
+
+
+def ordered_profile(first, second, order, weights=None):
+    """Compute the weighted profile in linear time for a supplied common leaf order."""
+    n = first.n
+    order = tuple(order)
+    if second.n != n or len(order) != n or (weights is not None and len(weights) != n):
+        raise ValueError("Trees, order and weights must use the same taxon set")
+    if weights is None:
+        weights = [1] * n
+    f, c = _endpoints(first, order)
+    g, d = _endpoints(second, order)
+    w = [weights[i] for i in order]
+    reverse = order[::-1]
+    r, _ = _endpoints(first, reverse)
+    s, _ = _endpoints(second, reverse)
+    all_left = [0] * n
+    same = _sweep(w, f, g) + _sweep(w[::-1], r, s)
+    left1, left2 = _sweep(w, f, f), _sweep(w, g, g)
+    conflict = left1 - _sweep(w, f, d) + left2 - _sweep(w, g, c)
+    one = left1 + _sweep(w[::-1], r, r) - same - conflict
+    two = left2 + _sweep(w[::-1], s, s) - same - conflict
+    total = _sweep(w, all_left, all_left)
+    return same, conflict, one, two, total-same-conflict-one-two

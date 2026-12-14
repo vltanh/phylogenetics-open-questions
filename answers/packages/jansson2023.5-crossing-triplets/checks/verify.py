@@ -1,10 +1,11 @@
 """Independent taxon-triple enumeration, all small hierarchies, and parametric examples."""
 from functools import cache
-from itertools import combinations, permutations
-from math import prod
+from itertools import combinations, permutations, product
+from math import prod, comb
+from fractions import Fraction
 from random import Random
 import json
-from triplets import Tree, profile, crossing_moments
+from triplets import Tree, profile, crossing_moments, ordered_profile
 
 
 def partitions(labels):
@@ -54,7 +55,7 @@ def oracle(sets, triple):
     return None
 
 
-def check(a,b,weights,check_rows=True):
+def check(a,b,weights,check_rows=True,order=None):
     first, second = clusters(a), clusters(b)
     expected = [0]*5
     for triple in combinations(range(a.n),3):
@@ -70,6 +71,8 @@ def check(a,b,weights,check_rows=True):
         expected[i] += prod(weights[x] for x in triple)
     actual,k = profile(a,b,weights)
     assert tuple(expected)==actual,(expected,actual)
+    if order is not None:
+        assert ordered_profile(a, b, order, weights) == tuple(expected)
     if check_rows:
         rows = crossing_moments(a,b,a.covers_in(b),b.covers_in(a),a.moments(weights))
         dense = {(i,j):(sum(weights[t] for t in u&v),sum(weights[t]**2 for t in u&v))
@@ -95,7 +98,63 @@ def caterpillar(labels):
     return make(tree,len(labels))
 
 
+def ordered_tree(labels, rng):
+    parts = list(labels)
+    while len(parts) > 1:
+        i = rng.randrange(len(parts) - 1)
+        j = rng.randrange(i + 2, min(len(parts), i + 6) + 1)
+        sons = parts[i:j]
+        rng.shuffle(sons)
+        parts[i:j] = [tuple(sons)]
+    return make(parts[0], len(labels))
+
+
+def check_ordered():
+    rng = Random(668)
+    for n in range(1, 7):
+        trees = [make(t, n) for t in hierarchies(tuple(range(n)))]
+        trees = [t for t in trees if all(max(c)-min(c)+1 == len(c) for c in clusters(t))]
+        for i, a in enumerate(trees):
+            for j, b in enumerate(trees):
+                w = [((i+2)*(x+1)+j) % 7 for x in range(n)]
+                if n < 5:
+                    w = [Fraction(z, x+2) for x, z in enumerate(w)]
+                check(a, b, w, order=range(n))
+    for _ in range(200):
+        n = rng.randrange(3, 18)
+        labels = rng.sample(range(n), n)
+        a, b = ordered_tree(labels, rng), ordered_tree(labels, rng)
+        w = [Fraction(rng.randrange(11), rng.randrange(1, 9)) for _ in labels]
+        check(a, b, w, order=labels)
+    a = make(((0, 1), 2), 3)
+    try:
+        ordered_profile(a, a, [0, 2, 1])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("An order splitting a clade should be rejected")
+    n = 20000
+    a = Tree([[] for _ in range(n)] + [[0, 1]] +
+             [[n+i-2, i] for i in range(2, n)], n)
+    b = Tree([[] for _ in range(n)] + [[n-1, n-2]] +
+             [[n+i-2, n-1-i] for i in range(2, n)], n)
+    assert ordered_profile(a, b, range(n)) == (0, comb(n, 3), 0, 0, 0)
+
+
+def check_ties():
+    for n in range(1, 7):
+        a = caterpillar(tuple(range(n)))
+        padded = caterpillar(tuple(range(n + 1)))
+        for keys in product(range(min(3, n)), repeat=n):
+            order = tuple(sorted(range(n), key=keys.__getitem__))
+            old = profile(a, caterpillar(order))[0][1]
+            new = profile(padded, caterpillar(order + (n,)))[0][1]
+            assert new - old == sum(x > y for x, y in combinations(keys, 2))
+
+
 if __name__=='__main__':
+    check_ties()
+    check_ordered()
     rng = Random(317)
     counts = dict(small_hierarchy_pairs=0,random_weighted_pairs=0,
                   caterpillar_permutations=0,central_rearrangements=0)

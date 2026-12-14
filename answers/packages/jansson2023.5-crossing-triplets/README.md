@@ -1,28 +1,44 @@
-# Rooted triplet distance through incompatible clades
+# Rooted triplet distance via sparse clade intersections and common leaf orders
 
-For two rooted trees on the same n leaves, let K be the number of pairs of overlapping, nonnested clades across the two trees. The algorithm computes the exact rooted triplet distance and the complete five-category profile in O(n+K) deterministic time and space. Nonnegative integer taxon weights give each distinct triple the product of its three weights. The paper gives an arithmetic-operation bound for rational weights.
+[The paper](docs/paper.pdf) gives partial answers to [Jansson et al.](../../../questions/jansson2023.5.json), [Jansson and Rajaby](../../../questions/jansson2017.4.json) and the [rooted part of Sand et al.](../../../questions/sand2013.1.json). For rooted trees of arbitrary degree on n common leaves, the weighted triplet profile takes O(n+K) arithmetic operations and space, where K counts overlapping nonnested clade pairs. A common leaf order gives linear time and space even for quadratic K. Strict inversion counting reduces to exact binary caterpillar distance in linear additional time.
 
-**Partial for jansson2023.5.** The bound is linear when K=O(n); K can be quadratic. The same rooted-tree question occurs in jansson2017.4 and in the triplet portion of sand2013.1. The general unrooted quartet runtime remains open.
+A common order makes every clade of either tree an interval. Opposite caterpillars illustrate why this helps. Almost half the possible internal clade pairs cross, yet an interval sweep counts all the conflicts in linear time. The unrestricted linear-time question and the unrooted quartet question remain open here.
 
-## Earlier results
+## Computing a profile
 
-Jansson, Mampentzidis and Sandhya ask for linear time in their 2023 paper, §6 p. 18, and their WABI 2019 version, §6 p. 1:13. Brodal et al. give O(n log n) for general input. Jansson and Lee obtain O(n√log n) for two caterpillars. Weller enumerates all differing triples of two binary trees in O(n+d). Bansal, Dong and Fernández-Baca, §7, count five categories through dense clade intersections. The repository's PR #156 achieves O(n+q₁q₂) for internal-vertex counts and includes product weights. Lafond's WABI 2026 Lemma 5 and Theorem 6 construct the unweighted incompatibility graph in O(n+K). This draft adds the two intersection moments, a chain summation and the sparse five-category evaluation. The precise source links and hypotheses appear in [the paper](docs/paper.pdf).
+In [triplets.py](checks/triplets.py), use a postorder array with empty child lists for taxa 0 through n−1. Each internal vertex has at least two children of smaller index. The final vertex is the root. Both trees use the same taxon indices. The optional weights are nonnegative integers or exact `Fraction` values. A distinct triple contributes the product of its weights. The default is unit weight.
 
-## Running the algorithm
-
-Use `Tree(children, n)` from `checks/triplets.py`. In each child array the first n entries are empty, identifying taxa 0 through n−1. Internal vertices have at least two children and follow their children in postorder. Each tree has a single root at the last position and the two trees share their taxon identifiers. `profile(first, second, weights)` accepts nonnegative integer weights, with units as default. It returns the five counts (same resolved, differently resolved, first-only resolved, second-only resolved, both fans) and K. The question's distance is the sum of entries 2 through 4 using one-based numbering.
+`profile` returns the profile and K. `ordered_profile` takes an order, checks both interval conditions and returns the profile. The entries represent identical resolutions, conflicts, first-only resolutions, second-only resolutions and common fans. Add conflicts and both single-tree resolutions for distance.
 
 ```python
-from triplets import Tree, profile
+from triplets import Tree, ordered_profile, profile
+
 a = Tree([[], [], [], [0, 1], [3, 2]], 3)
 b = Tree([[], [], [], [1, 2], [0, 3]], 3)
 assert profile(a, b) == ((0, 1, 0, 0, 0), 1)
+assert ordered_profile(a, b, [0, 1, 2]) == profile(a, b)[0]
 ```
 
-Run `python checks/verify.py` for the independent finite checks. The included `checks/results.json` records 56,390 exhaustive small hierarchy-pair tests, 450 larger weighted cases, 5,912 inversion-reduction cases and 41 cubic-distance examples with a single crossing pair. The small tests include every ordered pair of rooted hierarchies through five distinct taxa. The independent oracle uses explicit descendant sets and loops over three-element subsets. The first two suites compare every crossing and both of its moments against direct intersections.
+## Proof guide
 
-## Formal package and verification
+* [Sparse](lean/CladeTriplets/Sparse.lean), [Arithmetic](lean/CladeTriplets/Arithmetic.lean), [Moments](lean/CladeTriplets/Moments.lean) and [Paths](lean/CladeTriplets/Paths.lean) give the counting formulas and bound the path visits in Theorem 4.
+* [Comb](lean/CladeTriplets/Comb.lean) and [Inversions](lean/CladeTriplets/Inversions.lean) establish the reduction in Proposition 5. Corollary 9 applies [Kempa and Kociumaka, Theorem 1.3](https://arxiv.org/pdf/2503.21049v2#page=6). It gives a conditional consequence for packed binary dictionary matching.
+* [Sweep](lean/CladeTriplets/Sweep.lean), [Overlay](lean/CladeTriplets/Overlay.lean), [Profile](lean/CladeTriplets/Profile.lean) and [Work](lean/CladeTriplets/Work.lean) give the partition updates, profile and amortized bound for Theorem 8. [Results](lean/CladeTriplets/Results.lean) identifies the order reversal by its clades.
 
-[TeX](docs/paper.tex), [PDF](docs/paper.pdf), [definitions](lean/CladeTriplets/Defs.lean) and [theorem statements](lean/CladeTriplets/Results.lean) are included. Eight library proofs and the eight matching challenge proofs are unfinished. The eight solution declarations use the corresponding library theorems. The formal visit bound concerns the explicit path unions. The detailed implementation complexity, the concrete extremal examples, and the tree representation of the inversion formula are in the paper. Lean compilation and kernel replay are deferred.
+Lean proves the weighted strip and moment identities, path incidence bound, stable caterpillar construction and inversion formula, cut recurrences, weighted merge formula, stack bound and forward and reverse sweep identities. The paper supplies the data structure costs, planar embedding reduction, extremal examples and dictionary matching implication.
 
-The PDF built with latexmk. The finite program, static source check, shared-definition synchronization, Palomar v0.4 schema, comparator target alignment and source-tree package correspondence were checked. External registry submission is pending.
+## Verification
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness. The [comparison targets](lean/palomar/CladeTriplets/comparator.json) correspond to the [statement map](lean/palomar/CladeTriplets/formalization.yaml). The independent Challenge supplies the statements. The Solution imports the proofs.
+
+From the package directory, use Python 3 and the pinned Lean toolchain.
+
+```sh
+python3 -B checks/verify.py
+cd lean
+python3 -B scripts/sync_challenge_defs.py --check
+lake build
+lake env lean scripts/Audit.lean
+```
+
+[The finite tests](checks/verify.py) use direct descendant sets and triple enumeration on small hierarchies. They compare every crossing moment, exercise common orders and exact rational weights, test tied arrays and permutations, and check reversed caterpillars with a dense incompatibility graph. The [recorded output](checks/results.json) reports the enumerations for the sparse algorithm.
