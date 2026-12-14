@@ -1,11 +1,26 @@
 module
-public import Mathlib
-
-public section
+public import Mathlib.Data.List.Sort
+public import Mathlib.Data.List.Nodup
+public import Mathlib.Data.List.Pairwise
+public import Mathlib.Data.List.Sublists
+public import Mathlib.Data.List.Find
+public import Mathlib.Data.List.Lattice
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Tactic.Push
+public import Mathlib.Tactic.Choose
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Linarith
+@[expose] public noncomputable section
 namespace ArcChoices
 
 /-- Arc entries are queried in increasing coordinate order. Shared endpoints
-are allowed: the counting theorem also covers unlimited simple annotations. -/
+are allowed. -/
 structure Word (n : Nat) where
   letter : Fin n → Nat
   arc : Fin n → Fin n → Prop
@@ -42,7 +57,7 @@ def Blocks {n m : Nat} (A : Word n) (B : Word m)
 
 def index {n m : Nat} (p : Cell n m) := p.1.val * (m+1) + p.2.val
 
-/-- Number of false clauses for the assignment selecting I: one positive
+/-- Number of false clauses for the assignment selecting I. Count one positive
 clause per missed block and q+1 copies of every incompatible-pair clause. -/
 noncomputable def violations {n m : Nat} (A : Word n) (B : Word m)
     (P : Finset (Finset (Cell n m))) (I : Finset (Cell n m)) (q : Nat) : Nat := by
@@ -50,5 +65,21 @@ noncomputable def violations {n m : Nat} (A : Word n) (B : Word m)
   exact (P.filter fun g => Disjoint g I).card +
     (q+1) * ((I ×ˢ I).filter fun z =>
       index z.1 < index z.2 ∧ ¬ compatible A B z.1 z.2).card
+
+open scoped Classical
+variable {n m : ℕ}
+
+/-- A partial assignment of candidate edges to distinct endpoints. -/
+def Charge (V D : Finset (Cell n m)) (f : Cell n m → Fin n ⊕ Fin m) :=
+  Set.InjOn f ↑(V \ D) ∧
+  ∀ p ∈ V \ D, f p = .inl p.1 ∨ f p = .inr p.2
+
+/-- The cells in S have value one, the cells in T have value one half. -/
+def Half (A : Word n) (B : Word m) (V S T : Finset (Cell n m)) :=
+  S ⊆ V ∧ T ⊆ V ∧ Independent A B S ∧
+  ∀ p ∈ S, ∀ q ∈ T, compatible A B p q
+
+def Covers (A : Word n) (B : Word m) (V R : Finset (Cell n m)) :=
+  R ⊆ V ∧ ∀ p ∈ V, ∀ q ∈ V, p ≠ q → ¬ compatible A B p q → p ∈ R ∨ q ∈ R
 
 end ArcChoices

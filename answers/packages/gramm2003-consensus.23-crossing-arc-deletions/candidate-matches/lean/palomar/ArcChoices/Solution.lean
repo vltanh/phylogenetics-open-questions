@@ -47,4 +47,33 @@ theorem unary_deficit (n b : Nat) (hn : 3 ≤ n) (hp : 3 * n - 2 ≤ 2 * b) :
     n ≤ 2 * (b - (n-1)) :=
   ArcChoices.unary_deficit n b hn hp
 
+theorem charge_bound {n m : ℕ} (A : Word n) (B : Word m) (V S T D : Finset (Cell n m))
+    (f : Cell n m → Fin n ⊕ Fin m) (h : Half A B V S T) (c : Charge V D f) :
+    2 * S.card + T.card ≤ n + m + D.card :=
+  ArcChoices.charge_bound A B V S T D f h c
+
+theorem packing_bound {n m : ℕ} (A : Word n) (B : Word m) (V S T : Finset (Cell n m))
+    (P : Finset (Finset (Cell n m))) (hp : Blocks A B V P) (h : Half A B V S T) :
+    2 * S.card + T.card ≤ 2 * P.card :=
+  ArcChoices.packing_bound A B V S T P hp h
+
+theorem cover_decision {n m : ℕ} (A : Word n) (B : Word m) (L : ℕ) :
+    (∃ l, ArcAligned A B l ∧ L ≤ l.length) ↔
+      ∃ R, Covers A B (viable A B L) R ∧ R.card + L ≤ (viable A B L).card :=
+  ArcChoices.cover_decision A B L
+
+theorem relaxation {n m : ℕ} (A : Word n) (B : Word m) (L : ℕ)
+    (S T : Finset (Cell n m))
+    (best : ∀ I J, Half A B (viable A B L) I J →
+      2 * I.card + J.card ≤ 2 * S.card + T.card)
+    (sol : ∃ l, ArcAligned A B l ∧ L ≤ l.length) :
+    2 * L ≤ 2 * S.card + T.card :=
+  ArcChoices.relaxation A B L S T best sol
+
+theorem charge_exponent {n m : ℕ} (A : Word n) (B : Word m) (L : ℕ)
+    (S T D : Finset (Cell n m)) (f : Cell n m → Fin n ⊕ Fin m)
+    (h : Half A B (viable A B L) S T) (c : Charge (viable A B L) D f) :
+    2 * S.card + T.card - 2 * L ≤ n + m - 2 * L + D.card :=
+  ArcChoices.charge_exponent A B L S T D f h c
+
 end ArcChoicesChallenge

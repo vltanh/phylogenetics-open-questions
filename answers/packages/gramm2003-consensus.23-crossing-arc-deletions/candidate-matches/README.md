@@ -1,23 +1,44 @@
-# Two-sided arc-preserving alignment with few viable matches
+# Arc-preserving alignment by packing and charging viable matches
 
-**Partial for gramm2003-consensus.23.** Both inputs may have arbitrary crossing arcs. Compute the position pairs that occur in any sufficiently long ordinary common subsequence. If each connected component of this bipartite graph has a side with at most two choices per position, deletion-budget LAPCS is fixed-parameter tractable. For normalized total budget K the running time is O*(2.3146^K). The unrestricted two-crossing classification remains open.
+[Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Solver](checks/solver.py) · [Solution](lean/palomar/ArcChoices/Solution.lean)
 
-[Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Reference search and formula exporter](checks/solver.py) · [Lean declarations](lean/ArcChoices/Results.lean) · [Palomar package](lean/palomar/ArcChoices/formalization.yaml)
+For normalized deletion budget K and target length L, let d be the minimum number of viable pairs left unassigned when charging pairs to distinct incident positions. Two-sided arc-preserving alignment takes O*(2.3146^((K+d)/2)) time even with shared arc endpoints. A packing into b singleton or conflicting-pair blocks gives exponent b−L. If each viable component has a side of maximum degree two, this exponent is at most K after a capacity check.
 
-## Scope and sources
+[Gramm’s question](../../../../questions/gramm2003-consensus.23.json) concerns matchings. [Theorem 7 of the matching paper](../docs/paper.pdf) gives fixed-parameter tractability in deletions alone for those inputs. The algorithms here permit arcs sharing an endpoint. Their exponential bounds depend on the viable pairs, which can be computed from the words alone.
 
-Gramm asks about two-sided deletions and arc matchings, with one or both inputs permitting crossings. The earlier manuscript solves the one-nested-input case and covers a small number of exceptions to nestedness. This extension allows arbitrarily many necessary exceptions on both inputs. It applies also when different arcs share endpoints. The graph encoding of conflicts and the fixed-parameter clause-deletion solver are published. The component and packing bounds relating the clause deficit to the sequence deletion budgets are the contribution here. [Gramm, Chapter 8, Question 2, p. 153](https://d-nb.info/973911271/34) · [Earlier manuscript, PR 693](https://github.com/vltanh/phylogenetics-open-questions/tree/b229a1ad48c36976f3e1370397e1c795bb9499bc) · [Blum et al.](https://doi.org/10.1016/j.cor.2020.105089) · [Razgon and O’Sullivan, Theorem 7](https://doi.org/10.1016/j.jcss.2009.04.002) · [Lokshtanov et al., author version, Corollary 2](https://arxiv.org/pdf/1203.0833)
+A pair is viable when it belongs to a sufficiently long ordinary common subsequence. The viable graph has positions as vertices and viable pairs as edges. Its components contribute `max(0, edges − vertices)` to `d`. In particular a pseudoforest has `d = 0`. The conflict graph instead has the pairs as vertices and forbids sharing a position, reversing order or disagreeing on an arc.
 
-## Reproduction
+## Lean correspondence
 
-Run `python3 -B checks/verify.py` from this directory. The implementation computes viable matches via prefix and suffix LCS tables, constructs conflict pairs and component blocks, exports the ordinary clause multiset through `formula`, and finds a witness by exact branch-and-bound through `solve`. The advertised parameterized runtime uses the published Almost 2-SAT algorithm. The reference executable does not implement that subroutine.
+Lean proves the independent-set and vertex-cover equivalences, the clause count and threshold equivalence, the packing from component choices, the numerical unary bound and the endpoint and block inequalities for every feasible half-integral assignment. The prefix and suffix algorithm, the matching constructions, existence of a half-integral optimum, software correspondence and the cited parameterized runtimes are paper arguments.
 
-The verifier compared 12,738 decision instances with induced-subword enumeration and evaluated all assignments to the emitted CNF in 3,534 eligible instances. The additional three-letter family has many pairwise crossings and unbounded deletion budgets. The three-page PDF built with pdfLaTeX. Palomar metadata, source layout, shared definitions and Challenge/Solution signatures were checked statically. Catalogue validation and indexing ran on the PR.
+`Half` represents unit and half entries by disjoint sets of cells. `Charge` restricts the endpoint assignment to the complement of the unassigned cells. In `violations` each conflict is counted in increasing index order.
 
-## Paper to Lean
+| Declaration | Manuscript |
+|---|---|
+| `viable_independent` | Section 1, ordinary viability and independent sets |
+| `block_deficit` | Theorem 1, exact deficit for conflict-free assignments |
+| `clause_reduction` | Theorem 1, equivalence at the clause threshold |
+| `component_budget` | Corollary 2, component size inequality |
+| `component_choice_packing` | Corollary 2, partition into disjoint stars |
+| `unary_deficit` | Section 2, arithmetic lower bound for the unary example |
+| `cover_decision` | Theorem 3, deletion feasibility and integral cover size |
+| `relaxation` | Theorem 3, fractional rejection criterion |
+| `packing_bound` | Theorem 3, fractional weight per packing |
+| `charge_bound` | Theorem 3, endpoint charge inequality |
+| `charge_exponent` | Theorem 3, excess over the target |
 
-The word lengths give finite position types. A candidate has two coordinates and an alignment is a list strictly increasing in both. The predicate for viable candidates asks directly for a sufficiently long plain alignment containing the pair. The compatibility relation tests both order and induced arcs. The block partition requires disjoint singleton or conflicting pair blocks covering the viable matches. The count of false clauses adds one per empty block and the repeated negative clauses for each violating pair. The component theorem bounds the block deficit from the two coordinate totals.
+## Verification
 
-The library has six targets. Five have explicit `sorry` proofs and the unary-deficit bound has an uncompiled `omega` proof. In addition there are six intentional Challenge placeholders. The LCS-table implementation, matching and component construction, and the external solver's machine-time bound have paper-level evidence. Lean compilation, kernel audit, Comparator, registry preflight and independent review remain outstanding.
+```sh
+python3 -B checks/verify.py
+cd lean
+lake build
+lake env lean scripts/Audit.lean
+```
 
-OpenAI Codex developed this extension and its executable checks for the Formal Phylogenetics project. The original question and published component results are credited in the manuscript.
+The [comparison configuration](lean/palomar/ArcChoices/comparator.json) relates the independent Challenge statements to the Solution. The library and Solution are the subjects of the axiom audit.
+
+The reference search uses zero-based positions with increasing arc endpoints. `instance` returns the viable pairs, conflicts and target length when the ordinary LCS test passes. `formula` exports the clause multiset and threshold. `certificates` returns the endpoint assignment, twice the fractional optimum and twice its excess over the target. `solve` uses fractional rejection and exact branch and bound. The time bounds use the algorithms of [Lokshtanov et al., Theorem 2 and Corollary 2](https://arxiv.org/pdf/1203.0833#page=27).
+
+The verifier compares witnesses to induced subwords. On small instances it checks the threshold against assignments to the exported clauses, the endpoint deficit against subset deficiencies, and the fractional optimum against enumeration of the possible unit entries.

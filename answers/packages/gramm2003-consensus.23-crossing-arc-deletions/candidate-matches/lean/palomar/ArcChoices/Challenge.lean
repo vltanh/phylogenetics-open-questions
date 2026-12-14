@@ -1,11 +1,26 @@
 module
-public import Mathlib
-
-public section
+public import Mathlib.Data.List.Sort
+public import Mathlib.Data.List.Nodup
+public import Mathlib.Data.List.Pairwise
+public import Mathlib.Data.List.Sublists
+public import Mathlib.Data.List.Find
+public import Mathlib.Data.List.Lattice
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Tactic.Push
+public import Mathlib.Tactic.Choose
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Linarith
+@[expose] public noncomputable section
 namespace ArcChoices
 
 /-- Arc entries are queried in increasing coordinate order. Shared endpoints
-are allowed: the counting theorem also covers unlimited simple annotations. -/
+are allowed. -/
 structure Word (n : Nat) where
   letter : Fin n → Nat
   arc : Fin n → Fin n → Prop
@@ -42,7 +57,7 @@ def Blocks {n m : Nat} (A : Word n) (B : Word m)
 
 def index {n m : Nat} (p : Cell n m) := p.1.val * (m+1) + p.2.val
 
-/-- Number of false clauses for the assignment selecting I: one positive
+/-- Number of false clauses for the assignment selecting I. Count one positive
 clause per missed block and q+1 copies of every incompatible-pair clause. -/
 noncomputable def violations {n m : Nat} (A : Word n) (B : Word m)
     (P : Finset (Finset (Cell n m))) (I : Finset (Cell n m)) (q : Nat) : Nat := by
@@ -50,6 +65,22 @@ noncomputable def violations {n m : Nat} (A : Word n) (B : Word m)
   exact (P.filter fun g => Disjoint g I).card +
     (q+1) * ((I ×ˢ I).filter fun z =>
       index z.1 < index z.2 ∧ ¬ compatible A B z.1 z.2).card
+
+open scoped Classical
+variable {n m : ℕ}
+
+/-- A partial assignment of candidate edges to distinct endpoints. -/
+def Charge (V D : Finset (Cell n m)) (f : Cell n m → Fin n ⊕ Fin m) :=
+  Set.InjOn f ↑(V \ D) ∧
+  ∀ p ∈ V \ D, f p = .inl p.1 ∨ f p = .inr p.2
+
+/-- The cells in S have value one, the cells in T have value one half. -/
+def Half (A : Word n) (B : Word m) (V S T : Finset (Cell n m)) :=
+  S ⊆ V ∧ T ⊆ V ∧ Independent A B S ∧
+  ∀ p ∈ S, ∀ q ∈ T, compatible A B p q
+
+def Covers (A : Word n) (B : Word m) (V R : Finset (Cell n m)) :=
+  R ⊆ V ∧ ∀ p ∈ V, ∀ q ∈ V, p ≠ q → ¬ compatible A B p q → p ∈ R ∨ q ∈ R
 
 end ArcChoices
 
@@ -96,6 +127,35 @@ theorem component_choice_packing {n m : Nat} (A : Word n) (B : Word m) (L : Nat)
 
 theorem unary_deficit (n b : Nat) (hn : 3 ≤ n) (hp : 3 * n - 2 ≤ 2 * b) :
     n ≤ 2 * (b - (n-1)) := by
+  sorry
+
+theorem charge_bound {n m : ℕ} (A : Word n) (B : Word m) (V S T D : Finset (Cell n m))
+    (f : Cell n m → Fin n ⊕ Fin m) (h : Half A B V S T) (c : Charge V D f) :
+    2 * S.card + T.card ≤ n + m + D.card := by
+  sorry
+
+theorem packing_bound {n m : ℕ} (A : Word n) (B : Word m) (V S T : Finset (Cell n m))
+    (P : Finset (Finset (Cell n m))) (hp : Blocks A B V P) (h : Half A B V S T) :
+    2 * S.card + T.card ≤ 2 * P.card := by
+  sorry
+
+theorem cover_decision {n m : ℕ} (A : Word n) (B : Word m) (L : ℕ) :
+    (∃ l, ArcAligned A B l ∧ L ≤ l.length) ↔
+      ∃ R, Covers A B (viable A B L) R ∧ R.card + L ≤ (viable A B L).card := by
+  sorry
+
+theorem relaxation {n m : ℕ} (A : Word n) (B : Word m) (L : ℕ)
+    (S T : Finset (Cell n m))
+    (best : ∀ I J, Half A B (viable A B L) I J →
+      2 * I.card + J.card ≤ 2 * S.card + T.card)
+    (sol : ∃ l, ArcAligned A B l ∧ L ≤ l.length) :
+    2 * L ≤ 2 * S.card + T.card := by
+  sorry
+
+theorem charge_exponent {n m : ℕ} (A : Word n) (B : Word m) (L : ℕ)
+    (S T D : Finset (Cell n m)) (f : Cell n m → Fin n ⊕ Fin m)
+    (h : Half A B (viable A B L) S T) (c : Charge (viable A B L) D f) :
+    2 * S.card + T.card - 2 * L ≤ n + m - 2 * L + D.card := by
   sorry
 
 end ArcChoicesChallenge

@@ -74,11 +74,50 @@ def formula(pairs, conflicts, length):
     return soft + hard*(q+1), q
 
 
+def matching(adj):
+    """Return a maximum matching from the left indices to their neighbors."""
+    from collections import deque
+    left, right = {}, {}
+    for root in range(len(adj)):
+        queue = deque([root])
+        parent = {}
+        while queue:
+            u = queue.popleft()
+            for v in adj[u]:
+                if v in parent:
+                    continue
+                parent[v] = u
+                if v not in right:
+                    while True:
+                        a = parent[v]
+                        old = left.get(a)
+                        left[a] = v
+                        right[v] = a
+                        if old is None:
+                            break
+                        v = old
+                    queue.clear()
+                    break
+                queue.append(right[v])
+    return left
+
+
+def certificates(pairs, conflicts, length):
+    """Return endpoint charges and twice the independent-set LP optimum and slack."""
+    endpoints = [[('A', i), ('B', j)] for i, j in pairs]
+    charge = matching(endpoints)
+    double = matching(conflicts)
+    optimum = 2 * len(pairs) - len(double)
+    return charge, optimum, optimum - 2 * length
+
+
 def solve(a, b, arcs_a, arcs_b, ka, kb):
     item = instance(a,b,arcs_a,arcs_b,ka,kb)
     if item is None:
         return None
     pairs, conflicts, length = item
+    if certificates(pairs, conflicts, length)[2] < 0:
+        return None
     parts = blocks(pairs)
     def visit(i, forbidden, chosen):
         if len(chosen) >= length:
