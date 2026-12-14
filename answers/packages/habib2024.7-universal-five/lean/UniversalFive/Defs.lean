@@ -1,6 +1,22 @@
 module
-public import Mathlib
-public section
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Data.Nat.Choose.Sum
+public import Mathlib.Data.Finset.Image
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Data.Nat.Log
+@[expose] public section
 -- BEGIN SHARED DEFINITIONS
 namespace UniversalFive
 open Finset
@@ -80,6 +96,29 @@ def geneGuarantee {n r : ℕ} (T : Profile n) (m : Fin r → ℕ)
 
 def unrootedCount (k : ℕ) : ℕ :=
   ∏ j ∈ range (k-3), (2*j+3)
+
+def delannoy : ℕ → ℕ → ℕ
+  | 0, _ => 1
+  | _+1, 0 => 1
+  | i+1, j+1 => delannoy i (j+1) + delannoy (i+1) j + delannoy i j
+
+/-- A witness to every quartet avoidance clause, for one fixed opponent. -/
+def spoils {n : ℕ} (k : ℕ) (T : Profile n) : Prop :=
+  ∃ S : Profile n, binary S ∧ ∀ f : Fin k ↪ Fin n, ∃ a b c d,
+    restrict T f a b c d ∧ ¬ restrict S f a b c d
+
+def deletionBad {n : ℕ} (T : Profile n) :=
+  ∀ m, m+1 = n → ∀ f : Fin m ↪ Fin n, spoils 5 (restrict T f)
+
+/-- Finite inputs to the five-leaf reduction, checked by the certificate programs. -/
+def FiveData : Prop :=
+  (∀ H ∈ minimalFive, binary (profileOf H) ∧ ¬ spoils 5 (profileOf H) ∧
+    deletionBad (profileOf H)) ∧
+  (∃ T : Profile 12, binary T ∧ spoils 5 T) ∧
+  ∀ n, 10 ≤ n → n ≤ 13 → ∀ T : Profile n, binary T → (n = 10 ∨ deletionBad T) →
+    (n < 13 ∧ spoils 5 T) ∨ ∃ H ∈ minimalFive, H.leaves = n ∧ contains T H
+
+def SixData : Prop := ∀ T : Profile 17, binary T → spoils 6 T
 
 end
 end UniversalFive

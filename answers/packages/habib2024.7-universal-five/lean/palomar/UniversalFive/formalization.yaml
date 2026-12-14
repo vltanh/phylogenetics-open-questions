@@ -1,8 +1,14 @@
 version: v0.4
 project:
-  name: The first universal host for five-taxon agreement has eleven leaves
-  description: The exact five-leaf host threshold, 19 minimal universal shapes, the
-    all-pair threshold and fixed-host growth bounds.
+  name: Universal hosts for agreement subtrees
+  description: For k at least four the minimum host order n(k) is at most D(k−3,k−2)+2 for Delannoy numbers
+    D, in particular n(6) ≤ 131. If n admits a k-universal host, then binomial(n,k) > (2k−5)!! and k^m < n^80
+    whenever m = ⌈log₂⌈log₂ n⌉⌉ is at least 28. In particular n(k) eventually exceeds every fixed power of k.
+    Optimizing the scale bound gives liminf ln n(k)/(ln k ln ln k) ≥ 1. A binary tree guarantees five-label
+    agreement against every opponent exactly when it contains a listed minimal shape. The first such host has
+    eleven leaves. Every tree qualifies from thirteen leaves onwards. The same criterion on each restricted
+    host handles arbitrary gene label sets. Every seventeen-leaf tree admits an opponent avoiding six-leaf agreement,
+    hence n(6) ≥ 18.
   authors:
   - Formal Phylogenetics research project
   responsible_maintainers:
@@ -17,10 +23,17 @@ classification:
   - 05C35
   - 92D15
 sources:
-- title: The first universal host for five-taxon agreement has eleven leaves
+- title: Universal hosts for agreement subtrees
   type: original-proof
-  relationship: other
+  relationship: formalizes
   location: ../../../docs/paper.pdf
+  note: Lean proves the strict counting inequality and its incidence refinement, the finite scale bound, the
+    explicit power bound and superpolynomial growth. It proves the Delannoy upper bound and the integer exponential
+    estimates. The leading logarithmic coefficient and real-valued Delannoy estimate are analytic consequences
+    in the paper. Lean proves the restriction, gene and avoidance equivalences for binary quartet profiles.
+    The classification, minimality, thresholds and restricted gene criterion use FiveData or SixData. The executable
+    enumeration, refutations and graph interpretation are outside Lean. The unconditional assertions in EnumerationGoals
+    are proposition definitions.
 - title: Terraces in species tree inference from gene trees
   type: article
   relationship: background
@@ -35,71 +48,119 @@ sources:
   id: doi:10.1016/j.dam.2020.07.007
 related_formalizations: []
 status:
-  scope: Complete saturated quartet systems, restrictions along embeddings, the 19
-    concrete split lists, selected and arbitrary host thresholds, six-leaf obstructions,
-    terrace genes and finite growth bounds.
-  sorry_count: 9
+  scope: Lean proves the strict counting inequality and its incidence refinement, the finite scale bound, the
+    explicit power bound and superpolynomial growth. It proves the Delannoy upper bound and the integer exponential
+    estimates. The leading logarithmic coefficient and real-valued Delannoy estimate are analytic consequences
+    in the paper. Lean proves the restriction, gene and avoidance equivalences for binary quartet profiles.
+    The classification, minimality, thresholds and restricted gene criterion use FiveData or SixData. The executable
+    enumeration, refutations and graph interpretation are outside Lean. The unconditional assertions in EnumerationGoals
+    are proposition definitions.
+  sorry_count: 0
   sorry_in_definitions: 0
   axioms:
-  - sorryAx
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
     models:
     - GPT-6
     framework: OpenAI Codex
-    tool_setup: Primary-source review, mathematical analysis, executable independent
-      checks and drafting of Lean statements and proof bodies. No compilation or kernel
-      replay performed.
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
     cost:
       wall_time: not tracked
       spend_usd: not tracked
       hardware: local workspace
+    prompting_notes: Determine the agreement thresholds and their growth for the best fixed host. Separate finite
+      certificates from Lean proofs.
   spend_usd: not tracked
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 fidelity:
-  divergences: Nine library and corresponding challenge proofs are unfinished. The
-    exhaustive branch certificates, DRAT proof replay and asymptotic Stirling calculation
-    are in the paper and executable artifacts. Lean compilation is deferred.
+  divergences: Lean proves the strict counting inequality and its incidence refinement, the finite scale bound,
+    the explicit power bound and superpolynomial growth. It proves the Delannoy upper bound and the integer
+    exponential estimates. The leading logarithmic coefficient and real-valued Delannoy estimate are analytic
+    consequences in the paper. Lean proves the restriction, gene and avoidance equivalences for binary quartet
+    profiles. The classification, minimality, thresholds and restricted gene criterion use FiveData or SixData.
+    The executable enumeration, refutations and graph interpretation are outside Lean. The unconditional assertions
+    in EnumerationGoals are proposition definitions. The lower bound constructs an adversary for each choice
+    of host. The upper bound uses a single caterpillar against every opponent. The asymptotic order remains
+    open. The selected-host threshold is exact at five. The lower bound at six uses explicit opponents. Exact
+    thresholds for larger agreements remain open.
 review:
-  status: not-reviewed
-  notes: Mathematical and static source review, executable profile checks, and PDF
-    build. Lean compilation was deferred.
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
   namespace: UniversalFiveChallenge
   statements:
-  - source: Lemma 1, universality lifts through a labelled restriction
-    lean: UniversalFiveChallenge.restriction_upward
+  - lean: UniversalFiveChallenge.restriction_upward
     module: UniversalFive.Solution
-    status: draft
-  - source: Theorem 2, exact restriction criterion using the 19 tabulated shapes
-    lean: UniversalFiveChallenge.minimal_host_classification
+    status: lean-verified
+    source: Lemma 1, lifting through a restriction
+  - lean: UniversalFiveChallenge.gene_iff
     module: UniversalFive.Solution
-    status: draft
-  - source: Theorem 2, universality and restriction minimality of each listed host
-    lean: UniversalFiveChallenge.listed_minimal
+    status: lean-verified
+    source: Corollary 3, gene-wise equivalence for any agreement size
+  - lean: UniversalFiveChallenge.avoidance_iff
     module: UniversalFive.Solution
-    status: draft
-  - source: Theorem 2, exact existential host threshold
-    lean: UniversalFiveChallenge.first_host
+    status: lean-verified
+    source: Theorem 2, equivalence to absence of a quartet avoidance witness
+  - lean: UniversalFiveChallenge.listed_from_data
     module: UniversalFive.Solution
-    status: draft
-  - source: Theorem 2, exact universal-pair threshold
-    lean: UniversalFiveChallenge.all_hosts
+    status: lean-verified
+    source: Theorem 2, listed minimality from FiveData
+  - lean: UniversalFiveChallenge.first_from_data
     module: UniversalFive.Solution
-    status: draft
-  - source: Corollary 3, uniformly feasible retention under arbitrary gene taxon sets
-    lean: UniversalFiveChallenge.terrace_characterization
+    status: lean-verified
+    source: Theorem 2, selected threshold from FiveData
+  - lean: UniversalFiveChallenge.all_from_data
     module: UniversalFive.Solution
-    status: draft
-  - source: Section 4, explicit six-agreement avoiders on all 17-leaf host shapes
-    lean: UniversalFiveChallenge.six_lower
+    status: lean-verified
+    source: Theorem 2, all-host threshold from FiveData
+  - lean: UniversalFiveChallenge.classification_from_data
     module: UniversalFive.Solution
-    status: draft
-  - source: Proposition 4, necessary strict fixed-host counting inequality
-    lean: UniversalFiveChallenge.counting_lower
+    status: lean-verified
+    source: Theorem 2, restriction criterion from FiveData
+  - lean: UniversalFiveChallenge.terrace_from_data
     module: UniversalFive.Solution
-    status: draft
-  - source: Proposition 4, finite upper bound from Martin and Thatte
-    lean: UniversalFiveChallenge.caterpillar_upper
+    status: lean-verified
+    source: Corollary 3, arbitrary gene sets from FiveData
+  - lean: UniversalFiveChallenge.six_from_data
     module: UniversalFive.Solution
-    status: draft
+    status: lean-verified
+    source: Theorem 2, lower bound from SixData
+  - lean: UniversalFiveChallenge.incidence
+    module: UniversalFive.Solution
+    status: lean-verified
+    source: Proposition 4, incidence bound
+  - lean: UniversalFiveChallenge.counting_lower
+    module: UniversalFive.Solution
+    status: lean-verified
+    source: Proposition 4, strict counting bound
+  - lean: UniversalFiveChallenge.scale_bound
+    module: UniversalFive.Solution
+    status: lean-verified
+    source: Theorem 5, arbitrary scales and budgets
+  - lean: UniversalFiveChallenge.power_bound
+    module: UniversalFive.Solution
+    status: lean-verified
+    source: Corollary 6, explicit integer bound
+  - lean: UniversalFiveChallenge.superpolynomial
+    module: UniversalFive.Solution
+    status: lean-verified
+    source: Corollary 6, eventual domination of each fixed power
+  - lean: UniversalFiveChallenge.delannoy_le
+    module: UniversalFive.Solution
+    status: lean-verified
+    source: Theorem 7, integer estimate
+  - lean: UniversalFiveChallenge.host_upper
+    module: UniversalFive.Solution
+    status: lean-verified
+    source: Theorem 7, Delannoy bound
+  - lean: UniversalFiveChallenge.caterpillar_upper
+    module: UniversalFive.Solution
+    status: lean-verified
+    source: Theorem 7, exponential corollary
+  status: lean-verified

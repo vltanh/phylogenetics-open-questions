@@ -1,6 +1,22 @@
 module
-public import Mathlib
-public section
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Data.Nat.Choose.Sum
+public import Mathlib.Data.Finset.Image
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Data.Nat.Log
+@[expose] public section
 -- BEGIN SHARED DEFINITIONS
 namespace UniversalFive
 open Finset
@@ -81,6 +97,29 @@ def geneGuarantee {n r : ℕ} (T : Profile n) (m : Fin r → ℕ)
 def unrootedCount (k : ℕ) : ℕ :=
   ∏ j ∈ range (k-3), (2*j+3)
 
+def delannoy : ℕ → ℕ → ℕ
+  | 0, _ => 1
+  | _+1, 0 => 1
+  | i+1, j+1 => delannoy i (j+1) + delannoy (i+1) j + delannoy i j
+
+/-- A witness to every quartet avoidance clause, for one fixed opponent. -/
+def spoils {n : ℕ} (k : ℕ) (T : Profile n) : Prop :=
+  ∃ S : Profile n, binary S ∧ ∀ f : Fin k ↪ Fin n, ∃ a b c d,
+    restrict T f a b c d ∧ ¬ restrict S f a b c d
+
+def deletionBad {n : ℕ} (T : Profile n) :=
+  ∀ m, m+1 = n → ∀ f : Fin m ↪ Fin n, spoils 5 (restrict T f)
+
+/-- Finite inputs to the five-leaf reduction, checked by the certificate programs. -/
+def FiveData : Prop :=
+  (∀ H ∈ minimalFive, binary (profileOf H) ∧ ¬ spoils 5 (profileOf H) ∧
+    deletionBad (profileOf H)) ∧
+  (∃ T : Profile 12, binary T ∧ spoils 5 T) ∧
+  ∀ n, 10 ≤ n → n ≤ 13 → ∀ T : Profile n, binary T → (n = 10 ∨ deletionBad T) →
+    (n < 13 ∧ spoils 5 T) ∨ ∃ H ∈ minimalFive, H.leaves = n ∧ contains T H
+
+def SixData : Prop := ∀ T : Profile 17, binary T → spoils 6 T
+
 end
 end UniversalFive
 -- END SHARED DEFINITIONS
@@ -90,46 +129,71 @@ open Finset
 open scoped Classical BigOperators
 open UniversalFive
 
-/-- Lemma 1, universality lifts through a labelled restriction. -/
 theorem restriction_upward {n m k : ℕ} (T : Profile n) (f : Fin m ↪ Fin n)
     (hT : binary T) (h : universal k (restrict T f)) : universal k T := by
   sorry
 
-/-- Theorem 2, exact restriction criterion using the 19 tabulated shapes. -/
-theorem minimal_host_classification {n : ℕ} (T : Profile n) (hn : 5 ≤ n)
-    (hT : binary T) : universal 5 T ↔ ∃ H ∈ minimalFive, contains T H := by
+theorem gene_iff {n r : ℕ} (T : Profile n) (hT : binary T)
+    (m : Fin r → ℕ) (f : ∀ i, Fin (m i) ↪ Fin n) (k : ℕ) :
+    geneGuarantee T m f k ↔ ∀ i, universal k (restrict T (f i)) := by
   sorry
 
-/-- Theorem 2, universality and restriction minimality of each listed host. -/
-theorem listed_minimal (H : Shape) (h : H ∈ minimalFive) :
+theorem avoidance_iff {n k : ℕ} (T : Profile n) (ht : binary T) :
+    universal k T ↔ ¬ spoils k T := by
+  sorry
+
+theorem listed_from_data (h : FiveData) (H : Shape) (mem : H ∈ minimalFive) :
     universal 5 (profileOf H) ∧ ∀ (m : ℕ) (f : Fin m ↪ Fin H.leaves),
       m < H.leaves → ¬ universal 5 (restrict (profileOf H) f) := by
   sorry
 
-/-- Theorem 2, exact existential host threshold. -/
-theorem first_host (n : ℕ) : hasHost 5 n ↔ 11 ≤ n := by
+theorem first_from_data (h : FiveData) (n : ℕ) : hasHost 5 n ↔ 11 ≤ n := by
   sorry
 
-/-- Theorem 2, exact universal-pair threshold. -/
-theorem all_hosts (n : ℕ) : everyHost 5 n ↔ 13 ≤ n := by
+theorem all_from_data (h : FiveData) (n : ℕ) : everyHost 5 n ↔ 13 ≤ n := by
   sorry
 
-/-- Corollary 3, uniformly feasible retention under arbitrary gene taxon sets. -/
-theorem terrace_characterization {n r : ℕ} (T : Profile n) (hT : binary T)
-    (m : Fin r → ℕ) (f : ∀ i, Fin (m i) ↪ Fin n) (hm : ∀ i, 5 ≤ m i) :
+theorem classification_from_data (h : FiveData) {n : ℕ} (T : Profile n)
+    (ht : binary T) : universal 5 T ↔ ∃ H ∈ minimalFive, contains T H := by
+  sorry
+
+theorem terrace_from_data (h : FiveData) {n r : ℕ} (T : Profile n) (ht : binary T)
+    (m : Fin r → ℕ) (f : ∀ i, Fin (m i) ↪ Fin n) :
     geneGuarantee T m f 5 ↔ ∀ i, ∃ H ∈ minimalFive, contains (restrict T (f i)) H := by
   sorry
 
-/-- Section 4, explicit six-agreement avoiders on all 17-leaf host shapes. -/
-theorem six_lower (n : ℕ) (hn : n < 18) : ¬ hasHost 6 n := by
+theorem six_from_data (h : SixData) (n : ℕ) (hn : n < 18) : ¬ hasHost 6 n := by
   sorry
 
-/-- Proposition 4, necessary strict fixed-host counting inequality. -/
+theorem incidence {n k : ℕ} (hk : 4 ≤ k) (h : hasHost k n) :
+    (unrootedCount n - 1 + n.choose k) * unrootedCount k ≤ n.choose k * unrootedCount n := by
+  sorry
+
 theorem counting_lower {n k : ℕ} (hk : 4 ≤ k) (h : hasHost k n) :
     unrootedCount k < Nat.choose n k := by
   sorry
 
-/-- Proposition 4, finite upper bound from Martin and Thatte. -/
+theorem scale_bound {n k L : ℕ} (h : hasHost k n) (hn : n ≤ 2^L) (I : Finset ℕ)
+    (ip : ∀ t ∈ I, 0 < t) (b : ℕ → ℕ) (cover : L < ∑ t ∈ I, (b t + 1)) :
+    k ≤ 1 + ∑ t ∈ I, ((1+2*(L*2^t))*(2*L+4))^(b t + 1) := by
+  sorry
+
+theorem power_bound {k n : ℕ} (h : hasHost k n)
+    (large : 28 ≤ Nat.clog 2 (Nat.clog 2 n)) :
+    k^(Nat.clog 2 (Nat.clog 2 n)) < n^80 := by
+  sorry
+
+theorem superpolynomial (a : ℕ) :
+    ∃ K : ℕ, ∀ k ≥ K, ∀ n, hasHost k n → k^a < n := by
+  sorry
+
+theorem delannoy_le (p q : ℕ) : delannoy p q ≤ 2^p*3^q := by
+  sorry
+
+theorem host_upper (k n : ℕ) (hk : 4 ≤ k) (size : delannoy (k-3) (k-2) + 2 ≤ n) :
+    hasHost k n := by
+  sorry
+
 theorem caterpillar_upper (k : ℕ) (hk : 4 ≤ k) :
     hasHost k (8^(k-1)+1) := by
   sorry

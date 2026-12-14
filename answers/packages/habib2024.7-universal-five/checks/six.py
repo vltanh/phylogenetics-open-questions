@@ -22,7 +22,9 @@ def decode(n,code):
 
 def main():
     data=json.loads(gzip.decompress((Path(__file__).parent/'six-opponents.json.gz').read_bytes()))
-    n=data['n'];shapes=hosts(n)
+    n=data['n']
+    assert n == 17
+    shapes=hosts(n)
     assert len(shapes)==len(data['opponents'])
     for tree,code in zip(shapes,data['opponents']):
         a,b=profile(tree,n),profile(decode(n,code),n)
@@ -37,4 +39,7 @@ def main():
         assert len(covered)==comb(n,6)
     print('six-leaf avoiding opponents:',len(shapes),'host leaf count:',n)
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    if not __debug__:
+        raise SystemExit('Run Python with assertions enabled')
+    main()

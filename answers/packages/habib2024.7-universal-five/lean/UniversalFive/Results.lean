@@ -1,44 +1,39 @@
 module
-public import UniversalFive.Defs
+public import UniversalFive.Classification
 public section
 
 namespace UniversalFive
 open Finset
 open scoped Classical BigOperators
 
-theorem restriction_upward {n m k : ℕ} (T : Profile n) (f : Fin m ↪ Fin n)
-    (hT : binary T) (h : universal k (restrict T f)) : universal k T := by
-  sorry
+namespace EnumerationGoals
 
-theorem minimal_host_classification {n : ℕ} (T : Profile n) (hn : 5 ≤ n)
-    (hT : binary T) : universal 5 T ↔ ∃ H ∈ minimalFive, contains T H := by
-  sorry
+def minimal_host_classification : Prop :=
+  ∀ {n : ℕ} (T : Profile n) (_hn : 5 ≤ n)
+    (_hT : binary T),
+    universal 5 T ↔ ∃ H ∈ minimalFive, contains T H
 
-theorem listed_minimal (H : Shape) (h : H ∈ minimalFive) :
+def listed_minimal : Prop :=
+  ∀ (H : Shape) (_h : H ∈ minimalFive),
     universal 5 (profileOf H) ∧ ∀ (m : ℕ) (f : Fin m ↪ Fin H.leaves),
-      m < H.leaves → ¬ universal 5 (restrict (profileOf H) f) := by
-  sorry
+      m < H.leaves → ¬ universal 5 (restrict (profileOf H) f)
 
-theorem first_host (n : ℕ) : hasHost 5 n ↔ 11 ≤ n := by
-  sorry
+def first_host : Prop :=
+  ∀ (n : ℕ),
+    hasHost 5 n ↔ 11 ≤ n
 
-theorem all_hosts (n : ℕ) : everyHost 5 n ↔ 13 ≤ n := by
-  sorry
+def all_hosts : Prop :=
+  ∀ (n : ℕ),
+    everyHost 5 n ↔ 13 ≤ n
 
-theorem terrace_characterization {n r : ℕ} (T : Profile n) (hT : binary T)
-    (m : Fin r → ℕ) (f : ∀ i, Fin (m i) ↪ Fin n) (hm : ∀ i, 5 ≤ m i) :
-    geneGuarantee T m f 5 ↔ ∀ i, ∃ H ∈ minimalFive, contains (restrict T (f i)) H := by
-  sorry
+def terrace_characterization : Prop :=
+  ∀ {n r : ℕ} (T : Profile n) (_hT : binary T)
+    (m : Fin r → ℕ) (f : ∀ i, Fin (m i) ↪ Fin n) (_hm : ∀ i, 5 ≤ m i),
+    geneGuarantee T m f 5 ↔ ∀ i, ∃ H ∈ minimalFive, contains (restrict T (f i)) H
 
-theorem six_lower (n : ℕ) (hn : n < 18) : ¬ hasHost 6 n := by
-  sorry
+def six_lower : Prop :=
+  ∀ (n : ℕ) (_hn : n < 18),
+    ¬ hasHost 6 n
 
-theorem counting_lower {n k : ℕ} (hk : 4 ≤ k) (h : hasHost k n) :
-    unrootedCount k < Nat.choose n k := by
-  sorry
-
-theorem caterpillar_upper (k : ℕ) (hk : 4 ≤ k) :
-    hasHost k (8^(k-1)+1) := by
-  sorry
-
+end EnumerationGoals
 end UniversalFive
