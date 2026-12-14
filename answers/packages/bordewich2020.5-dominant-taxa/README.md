@@ -1,24 +1,34 @@
-# Dominating representatives for dense rooted triplets
+# Dominating representatives for dense rooted triplet reconstruction
 
-**Partial for `bordewich2020.5` and `steel2007-challenges.1`.** A data-dependent decomposition reduces minimum-level reconstruction to induced triplet tables. Its width is the largest number of representatives at an internal node. The algorithm is fixed-parameter tractable in this width, which can be arbitrarily large on a level-one input. Whether the problem is fixed-parameter tractable in the level alone remains open.
+[Theorem 5 and Corollary 6](docs/paper.pdf) give partial answers to [the Dagstuhl construction problem](../../../questions/bordewich2020.5.json) and [the Newton Institute decision problem](../../../questions/steel2007-challenges.1.json).
 
-[Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Sources and earlier attempts](docs/sources.md) · [Lean definitions](lean/DominantTaxa/Defs.lean) · [Lean statements](lean/DominantTaxa/Results.lean) · [Palomar source directory](lean/palomar/DominantTaxa)
+The minimum network level of a dense positive triplet table is the maximum over induced factors. A failing factor certifies infeasibility on at most d original labels. Recomputing dominating representatives on each restriction gives an optimal decomposition width d regardless of split order or ties. The exact constructor runs in polynomial preprocessing time plus n times 2^{O(d log d)}. Width is unbounded at level one. Fixed-parameter tractability in level alone remains open.
 
-## Run the decomposition
+## Running the constructor
 
-Supply a JSON object with integer taxa and one or more triplets for each set of three taxa. A triplet `[a,b,c]` denotes `ab|c`. The output lists each block, its children, its representatives and their induced observations. At width at most three it also contains an explicit optimal network as a root, arcs and a map from leaf vertices to taxon labels. At larger width the local tables can be passed to a separate dense-triplet reconstruction algorithm.
+Use distinct integer labels and at least one triplet per set of three labels. A row `[a,b,c]` denotes `ab|c`. The table is positive, so unobserved resolutions are permitted. A different switching may witness each row.
 
 ```sh
-python3 decompose.py <<'JSON'
+python3 -B decompose.py --exact <<'JSON'
 {"taxa":[0,1,2,3],"triplets":[[0,1,2],[0,1,3],[0,2,3],[1,2,3],[1,3,2]]}
 JSON
-python3 checks/verify.py
+python3 -B checks/verify.py
 ```
 
-## Verification and attribution
+`width` and `factors` describe the globally marked hierarchy. `adaptive_width` and `adaptive_factors` use the current restriction at each split. Each factor gives the original labels in each part and the induced table on its representatives. The order of the factors permits grafting from the leaves up.
 
-The checks ran on all 2,401 dense four-label inputs at caps zero and one. The independent root-fork and root-gall oracle found 15 and 549 feasible instances. All 199 networks emitted on these inputs were checked by decoding their switchings. Twelve further examples test the unbounded-width construction, and five nested examples exercise recursive grafting. Two pdfLaTeX passes produced the four-page PDF. Static registry metadata, source policy and agreement of the four target signatures were checked.
+`optimal_network` contains the root, directed arcs, leaf map and minimum level. Compare this level with the desired cap. By default the solver handles all terminal tables of order at most four and every level-one instance. A `null` witness means a larger terminal table needs further search. The `--exact` option enables exponential search there. See [the algorithm](docs/paper.tex) for the recurrence and cost bound.
 
-The Lean draft uses finite acyclic digraphs, one-parent switchings and biconnected vertex sets. It expresses the factor theorem at every level cap, the bounded-order obstruction, the level-one width barrier and the exact three-taxon optimum. `factor_iff`, `small_obstruction`, `unbounded_at_one` and `three_taxa` have unfinished proofs. The Challenge repeats the targets with intentional placeholders. The running time bound, Python implementation and explicit grafting procedure are justified in the manuscript. Lean compilation, axiom audit, Comparator and registry preflight were deferred.
+## Verification
 
-The Formal Phylogenetics project supplied the catalogue and research direction. OpenAI Codex derived the representative criterion, wrote the manuscript and implementation, prepared the Lean draft and ran the listed checks. Published results and their authors are credited in the manuscript. The mathematical argument and source correspondence await independent review.
+Lean proves the cap equivalences for the marked hierarchy and every adaptive split, the obstruction bounds, optimality of greedy splitting, comparison with static width, the level-one barrier and the three-label optimum for binary networks. The paper supplies the example separating the widths, algorithmic complexity, literature and executable construction.
+
+The [Solution](lean/palomar/DominantTaxa/Solution.lean) lists the formal conclusions. [Factors](lean/DominantTaxa/Factors.lean) treats the marked tree, [Greedy](lean/DominantTaxa/Greedy.lean) the split order and [Comparison](lean/DominantTaxa/Comparison.lean) the width bounds. [Three](lean/DominantTaxa/Three.lean) gives the local optimum and [Barrier](lean/DominantTaxa/Barrier.lean) the unbounded family. [Sources](docs/sources.md) relates the graph definitions to the problem. The independent Challenge has statement placeholders. The audit checks the library and Solution.
+
+```sh
+cd lean
+lake build
+lake env lean scripts/Audit.lean
+```
+
+The [checks](checks/verify.py) cover every dense four-label table. They decode each output switching, extract undirected blocks, compare against root forks, cycles and a separate forward enumeration of networks at cap two, and enumerate possible split choices. Larger fixtures test the width gap, unbounded width, nested composition and exact search.

@@ -6,7 +6,8 @@ from random import Random
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from decompose import analyze, cell_key
+from decompose import (analyze, cell_key, read_table, profile, universal,
+                       level_one, exact_plan)
 
 
 def tree_triples(tree):
@@ -83,6 +84,9 @@ def graph_profile(network):
     parents = {}
     for u, v in network['arcs']:
         parents.setdefault(v, []).append(u)
+    assert len(set(map(tuple, network['arcs']))) == len(network['arcs'])
+    assert all(u > v for u, v in network['arcs'])
+    assert len(set(leaves.values())) == len(leaves)
     assert all(len(ps) in (1, 2) for ps in parents.values())
     root = network['root']
     assert root not in parents
@@ -139,6 +143,77 @@ def graph_profile(network):
     return masks(displayed)
 
 
+def all_widths(cells, xs):
+    # Enumerate subsets and representatives independently of the closure algorithm.
+    widths = set()
+    for size in range(2, len(xs)):
+        for part in combinations(xs, size):
+            block = frozenset(part)
+            other = xs - block
+            if any(cells[cell_key(x, y, z)] != {z}
+                   for x, y in combinations(part, 2) for z in other):
+                continue
+            for r in part:
+                if all({r if z == x else z for z in cells[cell_key(x, a, b)]}
+                       <= cells[cell_key(r, a, b)]
+                       for x in part for a, b in combinations(other, 2)):
+                    widths.update(max(u, v) for u in all_widths(cells, block)
+                                  for v in all_widths(cells, other | {r}))
+    return widths or {len(xs)}
+
+
+@lru_cache(None)
+def two_reticulations():
+    """Grow the internal vertices from the root. Assign leaf labels at the end."""
+    found = set()
+
+    def visit(slots, edges, trees, hybrids, node):
+        def extend(parents, out, t, h):
+            left = list(slots)
+            for p in parents:
+                left.remove(p)
+            visit(left + [node]*out, edges + [(p, node) for p in parents], t, h, node+1)
+
+        if trees:
+            for p in set(slots):
+                extend([p], 2, trees-1, hybrids)
+        if hybrids:
+            for p, q in combinations(sorted(set(slots)), 2):
+                extend([p, q], 1, trees, hybrids-1)
+        if trees or hybrids:
+            return
+        assert len(slots) == 4
+        parents = {}
+        for u, v in edges:
+            parents.setdefault(v, []).append(u)
+        choices = {v: ps for v, ps in parents.items() if len(ps) == 2}
+        observed = set()
+        for pair in product(*choices.values()):
+            chosen = dict(zip(choices, pair))
+            below = [[] for _ in range(node)]
+            for i, u in enumerate(slots):
+                below[u].append(i)
+            for u, v in reversed(edges):
+                if chosen.get(v, u) == u:
+                    below[u].append(subtree(below[v]))
+            observed.update(tree_triples(subtree(below[0]))[1])
+        if masks(observed) not in found:
+            for perm in permutations(range(4)):
+                found.add(masks((perm[a], perm[b], perm[c]) for a, b, c in observed))
+
+    def subtree(parts):
+        return cherry(*parts) if len(parts) == 2 else (parts[0] if parts else None)
+
+    visit([0, 0], [], 4, 2, 1)
+    return found
+
+
+def has_proper_sn(xs, cells):
+    return any(all(cells[cell_key(a, b, c)] == {c}
+                   for a, b in combinations(group, 2) for c in set(xs) - set(group))
+               for size in (2, 3) for group in combinations(xs, size))
+
+
 def exhaustive():
     leaves = tuple(range(4))
     keys = list(combinations(leaves, 3))
@@ -153,24 +228,37 @@ def exhaustive():
                     trips.append((*[t for t in key if t != z], z))
         data = analyze(leaves, trips)
         seen = masks(trips)
+        cells = read_table(leaves, trips)
+        assert data['adaptive_width'] <= data['width']
+        assert all_widths(cells, frozenset(leaves)) == {data['adaptive_width']}
+        assert data['optimal_network'] is not None
+        assert (level_one(cells, leaves) is not None) == any(
+            seen <= q for q in possible(leaves, 1))
         for k in range(2):
             fits = any(seen <= q for q in possible(leaves, k))
             local = all(any(masks(f['triplets']) <= q for q in possible(tuple(sorted(f['labels'])), k))
                         for f in data['factors'])
             assert fits == local
+            assert fits == (exact_plan(cells, leaves, k) is not None)
+            assert fits == all(any(masks(f['triplets']) <= q
+                                    for q in possible(tuple(sorted(f['labels'])), k))
+                               for f in data['adaptive_factors'])
             outcomes[k] += fits
-        if data['optimal_network'] is not None:
-            network = data['optimal_network']
-            assert seen <= graph_profile(network)
-            assert all((network['level'] <= k) == any(seen <= q for q in possible(leaves,k)) for k in range(2))
-            outputs += 1
-            for f in data['factors']:
-                for part in f['parts']:
-                    if len(part) == 2:
-                        u, v = set(leaves) - set(part)
-                        def ext(x):
-                            return {z if z != x else -1 for key,z in seen if key == cell_key(x,u,v)}
-                        if ext(part[0]) != ext(part[1]): strict += 1
+        cap_two = (has_proper_sn(leaves, cells) or fits or
+                   any(seen <= q for q in two_reticulations()))
+        assert (data['optimal_network']['level'] <= 2) == cap_two
+        network = data['optimal_network']
+        assert set(network['leaves'].values()) == set(leaves)
+        assert seen <= graph_profile(network)
+        assert all((network['level'] <= k) == any(seen <= q for q in possible(leaves,k)) for k in range(2))
+        outputs += 1
+        for f in data['factors']:
+            for part in f['parts']:
+                if len(part) == 2:
+                    u, v = set(leaves) - set(part)
+                    def ext(x):
+                        return {z if z != x else -1 for key,z in seen if key == cell_key(x,u,v)}
+                    if ext(part[0]) != ext(part[1]): strict += 1
     assert strict
     print('2401 four-label profiles, feasible at caps 0 and 1:', *outcomes)
     print('checked emitted networks:', outputs, 'strict-dominance block occurrences:', strict)
@@ -185,7 +273,10 @@ def more():
             triples.append((y,z,x))
             if z == r:
                 triples.append((x,y,r))
-        assert analyze(list(range(n)), triples)['width'] == n
+        data = analyze(list(range(n)), triples)
+        assert data['width'] == data['adaptive_width'] == n
+        net = data['optimal_network']
+        assert net['level'] == 1 and graph_profile(net) == masks(triples)
     for n in range(3, 12, 2):
         triples = [(0,1,2), (1,2,0), (0,2,1)]
         for m in range(3, n, 2):
@@ -201,7 +292,45 @@ def more():
         assert data['width'] == 3
         assert data['optimal_network']['level'] == 2
         assert masks(triples) <= graph_profile(data['optimal_network'])
-    print('12 unbounded-width examples; 5 nested width-three constructions')
+
+    for m in range(2, 13):
+        b, u, v = m, m+1, m+2
+        labels = list(range(m+3))
+        triples = list(combinations(range(m+1), 3))
+        triples += [(a, c, d) for a, c in combinations(range(m+1), 2) for d in (u, v)]
+        triples += [(0, v, u), (b, v, u)] + [(a, u, v) for a in range(1, m+1)]
+        data = analyze(labels, triples)
+        assert data['width'] == m+1 and data['adaptive_width'] == 3
+        assert data['optimal_network']['level'] == 1
+        assert masks(triples) <= graph_profile(data['optimal_network'])
+    for m in range(3, 10):
+        assert len(profile(m, universal(m))) == m*(m-1)*(m-2)//2
+    for obs in [[(0, 1, True)], [(0.0, 1, 2)], [(0, 0, 1)], [], [(1, 2, 3)]]:
+        try:
+            read_table([0, 1, 2], obs)
+        except ValueError:
+            continue
+        raise AssertionError(obs)
+    labels = (-19, 11, 25, 66, 75)
+    for _ in range(70):
+        triples = []
+        for cell in combinations(labels, 3):
+            for z in rng.sample(cell, rng.randint(1, 3)):
+                triples.append((*[a for a in cell if a != z], z))
+        cells = read_table(labels, triples)
+        data = analyze(labels, triples)
+        assert all_widths(cells, frozenset(labels)) == {data['adaptive_width']}
+        assert (level_one(cells, labels) is not None) == any(
+            masks(triples) <= q for q in possible(labels, 1))
+    # A conflicting three-leaf cell forces level at least two. The remaining
+    # cells force the whole set into a single adaptive factor.
+    triples = [(x, y, z) for x, y, z in combinations(labels, 3)]
+    a, b, c, d, e = labels
+    triples.extend([(a, c, b), (b, c, a), (a, d, c), (a, e, d)])
+    assert analyze(labels, triples)['optimal_network'] is None
+    network = analyze(labels, triples, exact=True)['optimal_network']
+    assert network['level'] == 2 and masks(triples) <= graph_profile(network)
+    print('Recursive widths, gall recognition, universal witnesses and exact search passed')
 
 
 if __name__ == '__main__':

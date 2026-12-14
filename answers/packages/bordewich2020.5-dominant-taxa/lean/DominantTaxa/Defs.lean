@@ -1,5 +1,12 @@
 module
-public import Mathlib
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Finset.Prod
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Finset.Lattice.Union
+public import Mathlib.Data.Finset.Range
+public import Mathlib.Logic.Relation
+public import Mathlib.Tactic.Push
+public import Mathlib.Tactic.Choose
 @[expose] public noncomputable section
 
 namespace DominantTaxa
@@ -75,5 +82,14 @@ def feasible (k : ℕ) (P : Table) (X : Finset ℕ) : Prop :=
 noncomputable def outgroups (P : Table) (X : Finset ℕ) : Finset ℕ := by
   classical
   exact X.filter (fun z => ∃ a ∈ X, ∃ b ∈ X, P a b z)
+
+abbrev Nodes := Finset ℕ
+
+def quotientSet (X C : Nodes) (c : ℕ) := insert c (X \ C)
+
+inductive Width (P : Table) (w : ℕ) : Nodes → Prop where
+  | leaf {X : Nodes} (n : X.card ≤ w) : Width P w X
+  | split {X C : Nodes} {c : ℕ} (sn : SN P X C) (rep : Represents P X C c)
+      (inside : Width P w C) (outside : Width P w (quotientSet X C c)) : Width P w X
 
 end DominantTaxa

@@ -1,5 +1,12 @@
 module
-public import Mathlib
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Finset.Prod
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Finset.Lattice.Union
+public import Mathlib.Data.Finset.Range
+public import Mathlib.Logic.Relation
+public import Mathlib.Tactic.Push
+public import Mathlib.Tactic.Choose
 @[expose] public noncomputable section
 
 namespace DominantTaxa
@@ -76,6 +83,15 @@ noncomputable def outgroups (P : Table) (X : Finset ℕ) : Finset ℕ := by
   classical
   exact X.filter (fun z => ∃ a ∈ X, ∃ b ∈ X, P a b z)
 
+abbrev Nodes := Finset ℕ
+
+def quotientSet (X C : Nodes) (c : ℕ) := insert c (X \ C)
+
+inductive Width (P : Table) (w : ℕ) : Nodes → Prop where
+  | leaf {X : Nodes} (n : X.card ≤ w) : Width P w X
+  | split {X C : Nodes} {c : ℕ} (sn : SN P X C) (rep : Represents P X C c)
+      (inside : Width P w C) (outside : Width P w (quotientSet X C c)) : Width P w X
+
 end DominantTaxa
 
 namespace DominantTaxaChallenge
@@ -105,6 +121,37 @@ theorem three_taxa {P : Table} {X : Finset ℕ} {k : ℕ}
     (hx : X.card = 3) (hd : Dense P X) :
     feasible k P X ↔
       (outgroups P X).card ≤ k + 1 := by
+  sorry
+
+theorem factor_step {k x : ℕ} {P : Table} {X C : Nodes}
+    (h : Dense P X) (g : SN P X C) (p : Represents P X C x) :
+    feasible k P X ↔ feasible k P C ∧ feasible k P (quotientSet X C x) := by
+  sorry
+
+theorem recursive_obstruction {P : Table} {X : Nodes} {k w : ℕ}
+    (h : Dense P X) (p : Width P w X) (n : ¬feasible k P X) :
+    ∃ Y ⊆ X, Y.card ≤ w ∧ ¬feasible k P Y := by
+  sorry
+
+theorem greedy_width {P : Table} {X C : Nodes} {w x : ℕ}
+    (h : Dense P X) (g : SN P X C) (p : Represents P X C x) :
+    Width P w X ↔ Width P w C ∧ Width P w (quotientSet X C x) := by
+  sorry
+
+theorem static_width {P : Table} {X : Nodes} {w : ℕ} {r : Nodes → ℕ}
+    (hx : 2 ≤ X.card) (hd : Dense P X)
+    (hr : ∀ C, Good P X C → Represents P X C (r C))
+    (hw : ∀ U, Good P X U → (Reps P X U r).card ≤ w) :
+    Width P w X := by
+  sorry
+
+theorem irreducible_width {P : Table} {X : Nodes} {w : ℕ}
+    (t : ∀ C, SN P X C → C = X ∨ C.card = 1) (g : Width P w X) : X.card ≤ w := by
+  sorry
+
+theorem outgroup_bound {P : Table} {X : Finset ℕ} {k : ℕ}
+    (hx : X.card = 3) (hd : Dense P X) (h : feasible k P X) :
+    (outgroups P X).card ≤ k+1 := by
   sorry
 
 end DominantTaxaChallenge

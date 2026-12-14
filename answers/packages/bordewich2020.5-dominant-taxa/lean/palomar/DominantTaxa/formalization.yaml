@@ -1,8 +1,11 @@
 version: v0.4
 project:
   name: Dominating representatives for dense rooted triplet reconstruction
-  description: Induced dense-triplet tables reconstruct optimal-level networks through
-    dominating representatives.
+  description: The minimum network level of a dense positive triplet table is the maximum over induced factors.
+    A failing factor certifies infeasibility on at most d original labels. Recomputing dominating representatives
+    on each restriction gives an optimal decomposition width d regardless of split order or ties. The exact
+    constructor runs in polynomial preprocessing time plus n times 2^{O(d log d)}. Width is unbounded at level
+    one. Fixed-parameter tractability in level alone remains open.
   authors:
   - Formal Phylogenetics project
   responsible_maintainers:
@@ -18,9 +21,12 @@ classification:
 sources:
 - title: Dominating representatives for dense rooted triplet reconstruction
   type: original-proof
-  location: docs/paper.pdf
-  relationship: other
-  note: The structural theorems and explicit three-taxon construction.
+  location: ../../../docs/paper.pdf
+  relationship: formalizes
+  note: Lean proves the cap equivalences for the marked hierarchy and every adaptive split, the obstruction
+    bounds, optimality of greedy splitting, comparison with static width, the level-one barrier and the three-label
+    optimum for binary networks. The paper supplies the example separating the widths, algorithmic complexity,
+    literature and executable construction.
 - title: Algorithms and Complexity in Phylogenetics
   authors:
   - Magnus Bordewich
@@ -41,8 +47,7 @@ sources:
   relationship: background
   note: Preprint Lemma 1 and Theorem 2.
   author_endorsement: not-contacted
-- title: 'Uniqueness, intractability and exact algorithms: reflections on level-k
-    phylogenetic networks'
+- title: 'Uniqueness, intractability and exact algorithms: reflections on level-k phylogenetic networks'
   authors:
   - Leo van Iersel
   - Steven Kelk
@@ -50,54 +55,88 @@ sources:
   id: arxiv:0712.2932
   type: article
   relationship: background
-  note: Section 2 restriction; Propositions 1 and 2 on the universal network.
+  note: Section 2 and Propositions 1 and 2 on restriction and universal networks.
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: Four uncompiled structural targets. Complexity, decomposition computation
-    and the Python constructor are discussed in the paper.
-  sorry_count: 4
+  scope: Lean proves the cap equivalences for the marked hierarchy and every adaptive split, the obstruction
+    bounds, optimality of greedy splitting, comparison with static width, the level-one barrier and the three-label
+    optimum for binary networks. The paper supplies the example separating the widths, algorithmic complexity,
+    literature and executable construction.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
     models:
     - GPT-6
     framework: OpenAI Codex
-    tool_setup: Mathematical derivation, code, manuscript and Lean draft; no independent
-      mathematical or Lean review.
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
     cost:
       wall_time: not tracked
       spend_usd: not tracked
       hardware: local computer
+    prompting_notes: Dominating representatives for dense rooted triplet reconstruction
   spend_usd: not tracked
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 fidelity:
-  divergences: The threshold equivalence states equality of minimum levels for all
-    k. Runtime and the concrete construction are in the manuscript. No verification
-    of the Lean statements was run.
+  divergences: Lean proves the cap equivalences for the marked hierarchy and every adaptive split, the obstruction
+    bounds, optimality of greedy splitting, comparison with static width, the level-one barrier and the three-label
+    optimum for binary networks. The paper supplies the example separating the widths, algorithmic complexity,
+    literature and executable construction. Recomputing dominating representatives on each restriction gives
+    an optimal decomposition width d regardless of split order or ties. The exact constructor runs in polynomial
+    preprocessing time plus n times 2^{O(d log d)}. Width is unbounded at level one. Fixed-parameter tractability
+    in level alone remains open.
 review:
-  status: self-assessed
-  reviewers:
-  - none
-  notes: Static and Python checks only. Four library proofs remain unfinished; compilation,
-    kernel and Comparator checks deferred.
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
   namespace: DominantTaxaChallenge
   statements:
-  - source: Theorem 1, cap feasibility equals feasibility on all representative tables
-    lean: DominantTaxaChallenge.factor_iff
+  - lean: DominantTaxaChallenge.factor_iff
     module: DominantTaxa.Solution
-    status: draft-uncompiled
-  - source: Corollary 2, a bounded-order negative restriction
-    lean: DominantTaxaChallenge.small_obstruction
+    status: lean-verified
+    source: Theorem 1, cap feasibility on the marked hierarchy
+  - lean: DominantTaxaChallenge.small_obstruction
     module: DominantTaxa.Solution
-    status: draft-uncompiled
-  - source: Proposition 3, a level-one family of unbounded width
-    lean: DominantTaxaChallenge.unbounded_at_one
+    status: lean-verified
+    source: Corollary 2, bounded negative restriction
+  - lean: DominantTaxaChallenge.unbounded_at_one
     module: DominantTaxa.Solution
-    status: draft-uncompiled
-  - source: Proposition 4, optimum on a three-taxon table
-    lean: DominantTaxaChallenge.three_taxa
+    status: lean-verified
+    source: Proposition 3, cycle family
+  - lean: DominantTaxaChallenge.three_taxa
     module: DominantTaxa.Solution
-    status: draft-uncompiled
+    status: lean-verified
+    source: Proposition 4, three-label optimum
+  - lean: DominantTaxaChallenge.outgroup_bound
+    module: DominantTaxa.Solution
+    status: lean-verified
+    source: Proposition 4, lower bound
+  - lean: DominantTaxaChallenge.factor_step
+    module: DominantTaxa.Solution
+    status: lean-verified
+    source: Theorem 5, level identity at a split
+  - lean: DominantTaxaChallenge.greedy_width
+    module: DominantTaxa.Solution
+    status: lean-verified
+    source: Theorem 5, width equivalence
+  - lean: DominantTaxaChallenge.recursive_obstruction
+    module: DominantTaxa.Solution
+    status: lean-verified
+    source: Corollary 6, recursive obstruction
+  - lean: DominantTaxaChallenge.static_width
+    module: DominantTaxa.Solution
+    status: lean-verified
+    source: Corollary 6, comparison with the marked hierarchy
+  - lean: DominantTaxaChallenge.irreducible_width
+    module: DominantTaxa.Solution
+    status: lean-verified
+    source: Corollary 6, width when all proper SN-sets are singletons
+  status: lean-verified
