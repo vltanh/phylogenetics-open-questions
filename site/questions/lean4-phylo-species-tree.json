@@ -172,7 +172,7 @@
    "tag": "direction",
    "state": "solved",
    "at": "Section 5 (Discussion and conclusions), p. i547",
-   "answer": "ASTRAL-II expands the allowed bipartitions using quartet similarity and resolutions of gene-tree consensus polytomies. ASTRAL-III gives a size-budgeted version and further additions for partially resolved input. Whatever is added, ASTRAL stays statistically consistent under the multispecies coalescent as long as $X$ contains the bipartitions of the input gene trees, for a species tree whose unrooted tree is binary (ASTRAL-II, Theorems 1 and 3, which need this hypothesis without stating it, since ASTRAL returns only binary trees); the Lean formalization lean4-astral-ii proves both theorems with it. The same formalization proves in Lean that ASTRAL-II's Algorithm 2, as printed, does not compute the quartet similarity that guides the additions and depends on the rooting of the gene trees; its report observes that ASTRAL's code, from version 4.6.3, computes the defined similarity for binary gene trees. Restricted to the bipartitions of the input trees, ASTRAL can miss the optimum: on an instance of Lafond and Scornavacca (2019, doi:10.1016/j.tcs.2018.10.005) the unique optimal tree shares 180 quartet trees with the input and has a bipartition that no input tree has, every other tree shares at most 176, and ASTRAL's heuristics find the optimum on that instance; the restricted algorithm is a 2-approximation for the minimization version (their Corollary 1).",
+   "answer": "ASTRAL-II expands the allowed bipartitions using quartet similarity and resolutions of gene-tree consensus polytomies. ASTRAL-III gives a size-budgeted version and further additions for partially resolved input. Whatever is added, ASTRAL stays statistically consistent under the multispecies coalescent as long as $X$ contains the bipartitions of the input gene trees, for a species tree whose unrooted tree is binary (ASTRAL-II, Theorems 1 and 3, which need this hypothesis without stating it, since ASTRAL returns only binary trees); the Lean formalization lean4-astral-ii proves both theorems with it. The same formalization proves in Lean that ASTRAL-II's Algorithm 2, as printed, does not compute the quartet similarity that guides the additions and depends on the rooting of the gene trees; its report observes that ASTRAL's code, from version 4.6.3, computes the defined similarity for binary gene trees. Restricted to the bipartitions of the input trees, ASTRAL can miss the optimum: on an instance of Lafond and Scornavacca (2019, doi:10.1016/j.tcs.2018.10.005) the unique optimal tree shares 180 quartet trees with the input and has a bipartition that no input tree has, every other tree shares at most 176, and they note that ASTRAL's heuristics find the optimum on that instance; the restricted algorithm is a 2-approximation for the minimization version (their Corollary 1).",
    "by": [
     {
      "relation": "resolution",
@@ -287,14 +287,68 @@
    "text": "Whether taking gene tree uncertainty into account (bootstrap replicates under other conditions, or samples of gene trees from a Bayesian MCMC analysis) improves coalescent-based species tree estimation, which bootstrap replicates did not in these simulations.",
    "kind": "experimental",
    "tag": "direction",
-   "at": "Section 5 (Discussion and conclusions), p. i547; also Section 4, p. i544"
+   "state": "partial",
+   "at": "Section 5 (Discussion and conclusions), p. i547; also Section 4, p. i544",
+   "answer": "Weighted ASTRAL (Zhang, Mirarab 2022) takes gene tree uncertainty into account by weighting the quartets of each gene tree by branch support and length, and is more accurate than ASTRAL-III on simulated data, with or without contraction of low-support branches; contracting branches of very low bootstrap support also improves ASTRAL-III (astral-ii.3). Running a summary method on bootstrap replicates of the gene trees was less accurate than using maximum likelihood gene trees in the studies that weighted ASTRAL cites. These works do not test samples of gene trees from a Bayesian MCMC analysis (astral-iii.2).",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "Taking gene tree uncertainty into account through branch support, by weighting the quartets of the gene trees, improves ASTRAL's accuracy on the simulated datasets of weighted ASTRAL, which have gene tree estimation error and no missing data; bootstrap replicates used as input were reported less accurate than maximum likelihood gene trees. Samples of gene trees from a Bayesian MCMC analysis are not tested (astral-iii.2 asks the same).",
+     "publication": "published",
+     "check": "unchecked",
+     "works": [
+      {
+       "title": "ASTRAL: Genome-Scale Coalescent-Based Species Tree Estimation",
+       "url": "https://doi.org/10.1093/bioinformatics/btu462",
+       "authors": "Mirarab et al.",
+       "year": "2014",
+       "shows": "Finds that bootstrap replicates of the gene trees, as one input or by multilocus bootstrapping, did not improve the accuracy of ASTRAL, MP-EST or MRP on its simulated mammalian dataset, and asks whether accounting for gene tree uncertainty, by bootstrap replicates under other conditions or by samples from a Bayesian MCMC analysis, improves species tree estimation; calls for more accurate methods for genome-scale data with missing data and low phylogenetic signal."
+      },
+      {
+       "title": "Weighting by Gene Tree Uncertainty Improves Accuracy of Quartet-based Species Trees",
+       "url": "https://doi.org/10.1093/molbev/msac215",
+       "authors": "Zhang, Mirarab",
+       "year": "2022",
+       "shows": "Defines support, length and hybrid weights for gene tree quartets, optimizes the weighted score in time linear in the number of genes, and shows on simulated and biological data that weighting improves the accuracy of quartet-based species trees over ASTRAL-III with or without contraction of low-support branches."
+      }
+     ],
+     "stages": {}
+    }
+   ]
   },
   {
    "id": "astral.4",
    "text": "Develop new and more accurate coalescent-based methods for genome-scale datasets where missing data and extremely low phylogenetic signal in individual genes are substantial problems.",
    "kind": "experimental",
    "tag": "direction",
-   "at": "Section 5 (Discussion and conclusions), p. i547"
+   "state": "partial",
+   "at": "Section 5 (Discussion and conclusions), p. i547",
+   "answer": "Weighted ASTRAL (Zhang, Mirarab 2022) addresses low phylogenetic signal in the genes by weighting gene tree quartets by branch support and length: it is more accurate than ASTRAL-III on simulated data with high gene tree estimation error, and its running time grows linearly in the number of genes. Its simulations have no missing data.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "A coalescent-based method more accurate than ASTRAL-III on simulated data with low phylogenetic signal in the genes (high gene tree estimation error), with running time linear in the number of genes. Its evaluation has no missing data, so the part of the question on missing data stays open.",
+     "publication": "published",
+     "check": "unchecked",
+     "works": [
+      {
+       "title": "ASTRAL: Genome-Scale Coalescent-Based Species Tree Estimation",
+       "url": "https://doi.org/10.1093/bioinformatics/btu462",
+       "authors": "Mirarab et al.",
+       "year": "2014",
+       "shows": "Finds that bootstrap replicates of the gene trees, as one input or by multilocus bootstrapping, did not improve the accuracy of ASTRAL, MP-EST or MRP on its simulated mammalian dataset, and asks whether accounting for gene tree uncertainty, by bootstrap replicates under other conditions or by samples from a Bayesian MCMC analysis, improves species tree estimation; calls for more accurate methods for genome-scale data with missing data and low phylogenetic signal."
+      },
+      {
+       "title": "Weighting by Gene Tree Uncertainty Improves Accuracy of Quartet-based Species Trees",
+       "url": "https://doi.org/10.1093/molbev/msac215",
+       "authors": "Zhang, Mirarab",
+       "year": "2022",
+       "shows": "Defines support, length and hybrid weights for gene tree quartets, optimizes the weighted score in time linear in the number of genes, and shows on simulated and biological data that weighting improves the accuracy of quartet-based species trees over ASTRAL-III with or without contraction of low-support branches."
+      }
+     ],
+     "stages": {}
+    }
+   ]
   }
  ],
  "lean4-phylo-species-tree/astral-ii": [
@@ -404,7 +458,41 @@
    "text": "Whether contracting low-support gene tree branches helps ASTRAL when support comes from bootstrapping or other measures rather than SH-like local support.",
    "kind": "experimental",
    "tag": "direction",
-   "at": "Section 5.5 (RQ5: collapsing low support branches), p. i51"
+   "state": "solved",
+   "at": "Section 5.5 (RQ5: collapsing low support branches), p. i51",
+   "answer": "Contracting gene tree branches of very low bootstrap support (10% or less) improves the accuracy of ASTRAL-III on average in simulations, and brings its tree of the avian biological data closer to the reference trees, while contracting at moderate or high thresholds harms it (Zhang, Rabiee, Sayyari, Mirarab 2018). Contracting branches with aBayes support below 90% improves accuracy in some simulated conditions, and weighting quartets by support does better still (Zhang, Mirarab 2022). The best threshold depends on the number of genes and on gene tree error (astral-iii.3, astral-iii.4).",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Answers the question for bootstrap support, on the S100 and avian-like simulations and the avian biological data of ASTRAL-III, and for aBayes support, on the S200 simulations of weighted ASTRAL: contracting branches of very low support helps ASTRAL, and aggressive contraction harms it. The evidence is empirical and limited to these datasets; how the best threshold depends on the number of genes and on other sources of gene tree error is the subject of astral-iii.3 and astral-iii.4.",
+     "publication": "published",
+     "check": "unchecked",
+     "works": [
+      {
+       "title": "ASTRAL-II: Coalescent-Based Species Tree Estimation with Many Hundreds of Taxa and Thousands of Genes",
+       "url": "https://doi.org/10.1093/bioinformatics/btv234",
+       "authors": "Mirarab, Warnow",
+       "year": "2015",
+       "shows": "Finds no significant improvement from contracting gene tree branches of low SH-like local support from FastTree-II, and asks for tests with bootstrap or other support values."
+      },
+      {
+       "title": "ASTRAL-III: Polynomial Time Species Tree Reconstruction from Partially Resolved Gene Trees",
+       "url": "https://doi.org/10.1186/s12859-018-2129-y",
+       "authors": "Zhang et al.",
+       "year": "2018",
+       "shows": "Contracts gene tree branches with bootstrap support up to thresholds from 0% to 75% on the S100 and avian simulated datasets and on the avian biological dataset, and finds that conservative contraction of very low support branches improves the accuracy of ASTRAL-III while excessive contraction degrades it."
+      },
+      {
+       "title": "Weighting by Gene Tree Uncertainty Improves Accuracy of Quartet-based Species Trees",
+       "url": "https://doi.org/10.1093/molbev/msac215",
+       "authors": "Zhang, Mirarab",
+       "year": "2022",
+       "shows": "On the S200 dataset, contracting branches with aBayes support below 90% (ASTRAL-III-90%) improves accuracy in some conditions; weighted ASTRAL (wASTRAL-h) has lower error than ASTRAL-III with or without contraction on the S100 and S200 datasets."
+      }
+     ],
+     "stages": {}
+    }
+   ]
   }
  ],
  "lean4-phylo-species-tree/chou2015": [
@@ -2581,8 +2669,34 @@
    "text": "Find more forgiving conditions on gene tree support values under which wASTRAL-s remains statistically consistent, or conversely conditions under which it is misleading.",
    "kind": "theoretical",
    "tag": "problem",
+   "state": "partial",
    "at": "Discussion, Limits and Future Work, p. 12",
-   "answer": "For independent genes and any quartet weights, so for support values calibrated or not, the Lean formalization lean4-wastral proves that the exact optimization of the weighted score is statistically consistent on any number of taxa when, on every quartet, the expected weight of the species tree's quartet topology strictly exceeds that of each alternative, and that on four taxa it is inconsistent when an alternative has a strictly larger expected weight. Under the MSC+Error+Support model it proves the lower bound of Proposition 1 on these gaps for wASTRAL-s when the bias $\\beta_Q$ is at most $1$, and refutes it for $\\beta_Q \\in (1, 2]$, which the definition of $\\beta_Q$ allows. On more than four taxa the per-quartet gaps are not necessary, although the proof of Theorem 1 (supp. p. 29) calls them so: on five taxa, with $\\theta_Q = 1/2$ on every quartet, quality $0$ and a bias toward an alternative on one quartet (expected weights $1/9$ for the species tree's topology and $1/4$ for the alternative) and quality $1$ without bias on the others, the species tree has a strictly larger expected score than every other binary tree (lean4-wastral, in Lean). Weaker conditions on the support values for more than four taxa, and conditions under which wASTRAL-s is misleading there, remain open."
+   "answer": "For independent genes and any quartet weights, so for support values calibrated or not, the Lean formalization lean4-wastral proves that the exact optimization of the weighted score is statistically consistent on any number of taxa when, on every quartet, the expected weight of the species tree's quartet topology strictly exceeds that of each alternative, and that on four taxa it is inconsistent when an alternative has a strictly larger expected weight. Under the MSC+Error+Support model it proves the lower bound of Proposition 1 on these gaps for wASTRAL-s when the bias $\\beta_Q$ is at most $1$, and refutes it for $\\beta_Q \\in (1, 2]$, which the definition of $\\beta_Q$ allows. On more than four taxa the per-quartet gaps are not necessary, although the proof of Theorem 1 (supp. p. 29) calls them so: on five taxa, with $\\theta_Q = 1/2$ on every quartet, quality $0$ and a bias toward an alternative on one quartet (expected weights $1/9$ for the species tree's topology and $1/4$ for the alternative) and quality $1$ without bias on the others, the species tree has a strictly larger expected score than every other binary tree (lean4-wastral, in Lean). Weaker conditions on the support values for more than four taxa, and conditions under which wASTRAL-s is misleading there, remain open.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "On four taxa the conditions on the support values are exact in terms of the expected weights: wASTRAL-s is consistent when the species tree's quartet tree has a strictly larger expected weight than each alternative, and misleading when an alternative has a strictly larger one; equal expected weights are not treated. On any number of taxa the strict per-quartet gaps suffice for every law of the support values, a condition that contains the parameters of Theorem 1, and on five taxa they are not necessary. A condition that is both necessary and sufficient on more than four taxa, and conditions under which wASTRAL-s is misleading there, remain open.",
+     "publication": "draft",
+     "check": "unchecked",
+     "works": [
+      {
+       "title": "Lean 4 formalization of wASTRAL",
+       "url": "https://github.com/formal-phylogenetics/lean4-wastral",
+       "authors": "The-Anh Vu-Le",
+       "year": "2026",
+       "shows": "Proves in Lean, with no sorry, the consistency from strict per-quartet expected gaps for independent identically distributed weights on any number of taxa, its specialization to the parameters where the bound of Proposition 1 for wASTRAL-s is positive, the inconsistency on four taxa when an alternative has a strictly larger expected weight, the negative expected gap for bias $\\beta \\in (1, 2]$ at quality $0$, and the five-taxon example where a reversed gap on one quartet leaves the species tree with the strictly largest expected score."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "stages": {}
+    }
+   ]
   },
   {
    "id": "wastral.2",
@@ -2778,7 +2892,48 @@
    "text": "Compute wASTRAL-h species tree branch lengths in substitution or coalescent units instead of a hard-to-interpret unit.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, Limits and Future Work, p. 12"
+   "state": "partial",
+   "at": "Discussion, Limits and Future Work, p. 12",
+   "answer": "CASTLES (Tabatabaee, Zhang, Warnow, Mirarab 2023, doi:10.1093/bioinformatics/btad221) estimates the branch lengths of a given species tree topology in substitution units from gene trees with such lengths, and its extension CASTLES-Pro (Tabatabaee, Zhang, Arasti, Mirarab 2025, doi:10.1093/gbe/evaf200) is implemented in ASTRAL-IV. ASTER (Zhang, Nielsen, Mirarab 2025, doi:10.1093/molbev/msaf172) recommends giving the topology inferred by wASTRAL to ASTRAL-IV for lengths in substitution units, which then do not account for gene tree support, and ASTRAL-IV also annotates branches with lengths in coalescent units. Branch lengths that account for the support and length weighting of wASTRAL-h remain open.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "The topology inferred by wASTRAL-h can be given branch lengths in substitution units by CASTLES-Pro and in coalescent units, both in ASTRAL-IV, computed from the gene trees without their supports or weights. Branch lengths in these units that account for the support and length weighting of wASTRAL-h remain open.",
+     "publication": "published",
+     "check": "unchecked",
+     "works": [
+      {
+       "title": "Weighting by Gene Tree Uncertainty Improves Accuracy of Quartet-based Species Trees",
+       "url": "https://doi.org/10.1093/molbev/msac215",
+       "authors": "Zhang, Mirarab",
+       "year": "2022",
+       "shows": "wASTRAL-h outputs no branch lengths, since the natural lengths that it could compute would be in a hard to interpret unit such as CU + 2 × SU, and the paper leaves ways to compute them to future work."
+      },
+      {
+       "title": "Phylogenomic Branch Length Estimation Using Quartets",
+       "url": "https://doi.org/10.1093/bioinformatics/btad221",
+       "authors": "Tabatabaee et al.",
+       "year": "2023",
+       "shows": "Takes a species tree topology and gene trees with branch lengths in substitution units and returns the species tree with lengths in substitution units on all branches, from the expected quartet gene tree lengths under the multispecies coalescent, computed for all quartets by a dynamic program that borrows from weighted ASTRAL."
+      },
+      {
+       "title": "Species Tree Branch Length Estimation Despite Incomplete Lineage Sorting, Duplication, and Loss",
+       "url": "https://doi.org/10.1093/gbe/evaf200",
+       "authors": "Tabatabaee et al.",
+       "year": "2025",
+       "shows": "Extends CASTLES and incorporates it in the ASTER package, so that users of ASTRAL-IV and ASTRAL-Pro obtain branch lengths in substitution units with no additional step."
+      },
+      {
+       "title": "ASTER: A Package for Large-Scale Phylogenomic Reconstructions",
+       "url": "https://doi.org/10.1093/molbev/msaf172",
+       "authors": "Zhang, Nielsen, Mirarab",
+       "year": "2025",
+       "shows": "wASTRAL does not compute branch lengths in substitution units; users can give the wASTRAL topology to ASTRAL-IV to compute them, with the caveat that this approach does not account for gene tree support; ASTRAL-IV can also annotate branches with coalescent unit lengths."
+      }
+     ],
+     "stages": {}
+    }
+   ]
   },
   {
    "id": "wastral.11",
@@ -2794,7 +2949,34 @@
    "text": "Compare TREE-QMC with weighted ASTRAL and implement other quartet weighting schemes within TREE-QMC, toward summary methods robust to gene tree estimation error.",
    "kind": "experimental",
    "tag": "direction",
-   "at": "Discussion, third paragraph, p. 7"
+   "state": "solved",
+   "at": "Discussion, third paragraph, p. 7",
+   "answer": "Weighted TREE-QMC (Han, Molloy 2025) implements the length, support and hybrid weighting schemes of weighted ASTRAL in TREE-QMC and compares it with weighted ASTRAL-IV: in simulations it is highly competitive, with lower species tree error in some conditions, most clearly with 500 and 1000 taxa, while weighted ASTRAL-IV attains higher quartet scores.",
+   "by": [
+    {
+     "relation": "resolution",
+     "scope": "Implements the length, support and hybrid weighting schemes of weighted ASTRAL within TREE-QMC and compares weighted TREE-QMC with weighted ASTRAL-IV on the S100, ASTRAL-II and biological datasets. The comparison is empirical; weighting schemes other than those of weighted ASTRAL are not implemented.",
+     "publication": "published",
+     "check": "unchecked",
+     "works": [
+      {
+       "title": "Improving quartet graph construction for scalable and accurate species tree estimation from gene trees",
+       "url": "https://doi.org/10.1101/gr.277629.122",
+       "authors": "Han, Molloy",
+       "year": "2023",
+       "shows": "Asks to compare TREE-QMC with weighted ASTRAL and to implement other quartet weighting schemes, whether quartet weight normalization is beneficial for TREE-QMC as a supertree method, and to evaluate TREE-QMC on multilabeled gene trees and on data with missing taxa."
+      },
+      {
+       "title": "Improved Robustness to Gene Tree Incompleteness, Estimation Errors, and Systematic Homology Errors with Weighted TREE-QMC",
+       "url": "https://doi.org/10.1093/sysbio/syaf009",
+       "authors": "Han, Molloy",
+       "year": "2025",
+       "shows": "Implements the weighting schemes of weighted ASTRAL in TREE-QMC, compares weighted TREE-QMC with weighted ASTRAL-IV, gives per-gene-tree normalization for incomplete gene trees, and evaluates normalization schemes and accuracy on gene trees with high rates of missing taxa."
+      }
+     ],
+     "stages": {}
+    }
+   ]
   },
   {
    "id": "tree-qmc.2",
@@ -2848,15 +3030,68 @@
    "text": "Is quartet weight normalization beneficial when TREE-QMC is used as a more general quartet-based supertree method?",
    "kind": "experimental",
    "tag": "direction",
-   "at": "Discussion, final paragraph (second item), p. 7"
+   "state": "partial",
+   "at": "Discussion, final paragraph (second item), p. 7",
+   "answer": "Weighted TREE-QMC (Han, Molloy 2025) tests normalization on simulated gene trees missing from 74% to 88% of the taxa, an input like a supertree method's: normalizing each gene tree with its own importance values lowers the species tree error compared with no normalization in most model conditions and compared with normalization factors shared across gene trees on most data sets, with no significant difference between uniform and nonuniform normalization. Source trees that are not gene trees are not tested.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "For input like a supertree method's, simulated gene trees missing from 74% to 88% of the taxa under the multispecies coalescent with low incomplete lineage sorting, normalization computed for each gene tree is beneficial: it lowers the species tree error compared with no normalization and with shared normalization factors. Source trees that are not gene trees, or with other patterns of overlap, are not tested.",
+     "publication": "published",
+     "check": "unchecked",
+     "works": [
+      {
+       "title": "Improving quartet graph construction for scalable and accurate species tree estimation from gene trees",
+       "url": "https://doi.org/10.1101/gr.277629.122",
+       "authors": "Han, Molloy",
+       "year": "2023",
+       "shows": "Asks to compare TREE-QMC with weighted ASTRAL and to implement other quartet weighting schemes, whether quartet weight normalization is beneficial for TREE-QMC as a supertree method, and to evaluate TREE-QMC on multilabeled gene trees and on data with missing taxa."
+      },
+      {
+       "title": "Improved Robustness to Gene Tree Incompleteness, Estimation Errors, and Systematic Homology Errors with Weighted TREE-QMC",
+       "url": "https://doi.org/10.1093/sysbio/syaf009",
+       "authors": "Han, Molloy",
+       "year": "2025",
+       "shows": "Implements the weighting schemes of weighted ASTRAL in TREE-QMC, compares weighted TREE-QMC with weighted ASTRAL-IV, gives per-gene-tree normalization for incomplete gene trees, and evaluates normalization schemes and accuracy on gene trees with high rates of missing taxa."
+      }
+     ],
+     "stages": {}
+    }
+   ]
   },
   {
    "id": "tree-qmc.5",
    "text": "Evaluate TREE-QMC on gene trees multilabeled because of multiple individuals per species or gene duplication, and on data with missing taxa because of gene loss or other causes.",
    "kind": "experimental",
    "tag": "direction",
+   "state": "partial",
    "at": "Discussion, final paragraph (last item), p. 7",
-   "answer": "For missing taxa, Han and Molloy's weighted TREE-QMC (Syst. Biol. 2025, Appendix A) shows that the importance values computed from the complete set of species do not normalize the quartet weights of an incomplete gene tree, recomputes them for each gene tree, and evaluates incomplete gene trees. The Lean formalization lean4-tree-qmc proves the normalization when every species is in each gene tree and refutes it on the gene tree of Fig. 1 without one species, where a set of four labels gets $5/6$ of a vote. For multilabeled gene trees, weighted TREE-QMC accepts them without evaluating them; wQFM-GDL (Rafi et al., RECOMB-CG 2026) normalizes approximately, and TQMC-pro (Parsons et al., preprint 2026) does not normalize the graph."
+   "answer": "For missing taxa, Han and Molloy's weighted TREE-QMC (Syst. Biol. 2025, Appendix A) shows that the importance values computed from the complete set of species do not normalize the quartet weights of an incomplete gene tree, recomputes them for each gene tree, and evaluates incomplete gene trees. The Lean formalization lean4-tree-qmc proves the normalization when every species is in each gene tree and refutes it on the gene tree of Fig. 1 without one species, where a set of four labels gets $5/6$ of a vote. For multilabeled gene trees, weighted TREE-QMC accepts them without evaluating them; wQFM-GDL (Rafi et al., RECOMB-CG 2026) normalizes approximately, and TQMC-pro (Parsons et al., preprint 2026) does not normalize the graph.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "Evaluates TREE-QMC on gene trees with missing taxa, on the Asteroid simulations (from 74% to 88% missing) and a plant data set (95% missing on average), with normalization computed for each gene tree. Multilabeled gene trees, from several individuals per species or from gene duplication, are not evaluated.",
+     "publication": "published",
+     "check": "unchecked",
+     "works": [
+      {
+       "title": "Improving quartet graph construction for scalable and accurate species tree estimation from gene trees",
+       "url": "https://doi.org/10.1101/gr.277629.122",
+       "authors": "Han, Molloy",
+       "year": "2023",
+       "shows": "Asks to compare TREE-QMC with weighted ASTRAL and to implement other quartet weighting schemes, whether quartet weight normalization is beneficial for TREE-QMC as a supertree method, and to evaluate TREE-QMC on multilabeled gene trees and on data with missing taxa."
+      },
+      {
+       "title": "Improved Robustness to Gene Tree Incompleteness, Estimation Errors, and Systematic Homology Errors with Weighted TREE-QMC",
+       "url": "https://doi.org/10.1093/sysbio/syaf009",
+       "authors": "Han, Molloy",
+       "year": "2025",
+       "shows": "Implements the weighting schemes of weighted ASTRAL in TREE-QMC, compares weighted TREE-QMC with weighted ASTRAL-IV, gives per-gene-tree normalization for incomplete gene trees, and evaluates normalization schemes and accuracy on gene trees with high rates of missing taxa."
+      }
+     ],
+     "stages": {}
+    }
+   ]
   },
   {
    "id": "tree-qmc.6",
@@ -2910,7 +3145,7 @@
    "kind": "theoretical",
    "tag": "direction",
    "at": "Discussion and Future Work, p. 3",
-   "answer": "Under the multispecies coalescent on a binary species tree, each quartet tree of the species tree is strictly the most probable quartet tree of a gene tree (Allman, Degnan, Rhodes 2011, doi:10.1007/s00285-010-0355-7). Under the network multispecies coalescent with independent inheritance at the reticulation, on the four-taxon network of Solís-Lemus, Yang and Ané (2016, Fig. 1, doi:10.1093/sysbio/syw030) with the parameters of their Table 1 (set 1, $\\gamma = 0.3$), the quartet tree of the major tree has probability about $0.30$, less than each alternative (about $0.35$); with common inheritance, where all lineages of a locus take the same parent, the major quartet tree is strictly the most probable on that network at all parameters. The Lean formalization lean4-aster proves these statements. It also proves, whatever the model of the data, that summed weights consistent for each quartet of a binary tree make the ASTER search return that tree with probability tending to one, whatever its choices; so a score consistent for each quartet of a tree displayed by the network, such as the major tree, would make the ASTER search a consistent estimator of that tree. Under the network multispecies coalescent, ASTRAL can return a tree that the network does not display, also in scenarios without anomalous quartets (Dinh, Baños 2025, doi:10.1093/molbev/msaf049). For a weaker target, asymptotically in the number of genes, every tree that maximizes the summed quartet score refines the tree of blobs of the network, with common inheritance, and with independent inheritance when the network has no anomalous quartets (Dai, Han, Molloy 2026, doi:10.1101/2025.11.05.686850; Rhodes, Allman, Ané, Baños 2026, preprint, doi:10.64898/2026.05.28.728501)."
+   "answer": "Under the multispecies coalescent on a binary species tree, each quartet tree of the species tree is strictly the most probable quartet tree of a gene tree (Allman, Degnan, Rhodes 2011, doi:10.1007/s00285-010-0355-7). Under the network multispecies coalescent with independent inheritance at the reticulation, on the four-taxon network of Solís-Lemus, Yang and Ané (2016, Fig. 1, doi:10.1093/sysbio/syw030) with the parameters of their Table 1 (set 1, $\\gamma = 0.3$), the quartet tree of the major tree has probability about $0.30$, less than each alternative (about $0.35$); with common inheritance, where all lineages of a locus take the same parent, the major quartet tree is strictly the most probable on that network at all parameters. The Lean formalization lean4-aster proves these statements. It also proves, whatever the model of the data, that summed weights consistent for each quartet of a binary tree make the ASTER search return that tree with probability tending to one, whatever its choices; so a score consistent for each quartet of a tree displayed by the network, such as the major tree, would make the ASTER search a consistent estimator of that tree. Under the network multispecies coalescent, ASTRAL can return a tree that the network does not display, also in scenarios without anomalous quartets (Dinh, Baños 2025, doi:10.1093/molbev/msaf049). For a weaker target, asymptotically in the number of genes, every tree that maximizes the summed quartet score refines the tree of blobs of the network, with common inheritance, and with independent inheritance when the network has no anomalous quartets (Dai, Han, Molloy 2026, doi:10.1101/2025.11.05.686850; Rhodes, Allman, Ané, Baños 2026, preprint, doi:10.64898/2026.05.28.728501). Whether another score, optimized as the ASTER tools optimize theirs, recovers a tree displayed by the network, or the network itself, under gene flow remains open."
   },
   {
    "id": "aster.3",
@@ -15056,8 +15291,41 @@
    "text": "Find weights for single sites or site pairs that give statistical guarantees under the full GTR model without lumping characters, or show a fundamental limit that makes such weights impossible (generalizations beyond the lumpable LM models may need more than two sites).",
    "kind": "theoretical",
    "tag": "problem",
+   "state": "partial",
    "at": "Discussion, p. 7; 'CASTER: site-based species tree estimation', p. 2",
-   "answer": "Single-site weights of the form of Proposition 2, which give the two alternative quartet topologies of a gene tree equal expected weights and the true topology a positive excess, do not exist under K81, and so not under GTR, which contains it: with the same weight function for every quartet tree, the difference of the weights of the two alternatives would be a linear topology invariant, and the Kimura three-parameter model has none (Sturmfels, Sullivant 2005, doi:10.1089/cmb.2005.12.204; Casanellas, Fernández-Sánchez 2011, doi:10.1016/j.matpur.2010.11.002), as the report of the Lean formalization lean4-caster observes. Štefankovič and Vigoda (2007, doi:10.1089/cmb.2006.0126) show that the Kimura three-parameter model admits no linear test separating two quartet topologies, and that for a rate matrix drawn at random none exists, with probability one, even when every edge has that rate matrix and only the edge lengths vary. The unrooted species tree is generically identifiable from site patterns under the coalescent with GTR (Chifman, Kubatko 2015, doi:10.1016/j.jtbi.2015.03.006), so the question concerns weights, not identifiability. Weights for pairs, or larger groups, of sites under GTR without lumping remain open. The 2023 preprint of CASTER (doi:10.1101/2023.10.04.560884) presented its pair method as one for the GTR model and claimed that the pair weights extend its theoretical guarantees to GTR; the published paper restricts them to the LM models."
+   "answer": "Single-site weights of the form of Proposition 2, which give the two alternative quartet topologies of a gene tree equal expected weights and the true topology a positive excess, do not exist under K81, and so not under GTR, which contains it: with the same weight function for every quartet tree, the difference of the weights of the two alternatives would be a linear topology invariant, and the Kimura three-parameter model has none (Sturmfels, Sullivant 2005, doi:10.1089/cmb.2005.12.204; Casanellas, Fernández-Sánchez 2011, doi:10.1016/j.matpur.2010.11.002), as the report of the Lean formalization lean4-caster observes. Štefankovič and Vigoda (2007, doi:10.1089/cmb.2006.0126) show that the Kimura three-parameter model admits no linear test separating two quartet topologies, and that for a rate matrix drawn at random none exists, with probability one, even when every edge has that rate matrix and only the edge lengths vary. The unrooted species tree is generically identifiable from site patterns under the coalescent with GTR (Chifman, Kubatko 2015, doi:10.1016/j.jtbi.2015.03.006), so the question concerns weights, not identifiability. Weights for pairs, or larger groups, of sites under GTR without lumping remain open. The 2023 preprint of CASTER (doi:10.1101/2023.10.04.560884) presented its pair method as one for the GTR model and claimed that the pair weights extend its theoretical guarantees to GTR; the published paper restricts them to the LM models.",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "Settles the part on single sites negatively, for weights with the guarantee of Proposition 2. If a weighting of the site patterns of four species gave, on every gene tree under K81, the quartet topology of the gene tree a larger expected weight than each alternative, the difference of the weights of two quartet trees would be a linear test separating them, which Lemma 20 excludes; by Lemma 22 this holds for almost every fixed K81 rate matrix, so weights that depend on the rate matrix do not escape it. As K81 is a submodel of GTR, no such single-site weights exist under GTR. Weights on pairs or larger groups of sites under GTR without lumping, and single-site scores whose guarantee does not hold gene tree by gene tree, stay open.",
+     "publication": "published",
+     "check": "unchecked",
+     "works": [
+      {
+       "title": "CASTER: Direct species tree inference from whole-genome alignments",
+       "url": "https://doi.org/10.1126/science.adk9688",
+       "authors": "Zhang, Nielsen, Mirarab",
+       "year": "2025",
+       "shows": "Proposition 2 gives, on every gene tree under JC69, F84 and the LM models, the quartet topology of the gene tree a larger expected site weight than each of the two alternatives, which have equal expected weights. The Discussion asks whether weights for sites or site pairs exist for GTR without lumping characters, or whether a fundamental limit makes them impossible."
+      },
+      {
+       "title": "Phylogeny of Mixture Models: Robustness of Maximum Likelihood and Non-Identifiable Distributions",
+       "url": "https://doi.org/10.1089/cmb.2006.0126",
+       "authors": "Štefankovič, Vigoda",
+       "year": "2007",
+       "shows": "Defines a linear test as a vector $t$ with $t^T \\mu_2 > 0$ for every mixture distribution $\\mu_2$ arising from the four-leaf tree $T_2$ and $t^T \\mu_3 < 0$ for every one arising from $T_3$. Lemma 20: no linear test exists for the K3 model. Lemma 22: for $\\alpha, \\beta, \\gamma$ drawn independently and uniformly from $[0, 1]$, with probability one there is no test for the K3 model with the rate matrix $R(\\alpha, \\beta, \\gamma)$ on every edge."
+      },
+      {
+       "title": "Relevant phylogenetic invariants of evolutionary models",
+       "url": "https://doi.org/10.1016/j.matpur.2010.11.002",
+       "authors": "Casanellas, Fernández-Sánchez",
+       "year": "2011",
+       "shows": "The phylogenetic invariants relevant for recovering the tree topology have degree 2 for the Kimura 3-parameter model, against degree 1 or 2 for the Kimura 2-parameter and Jukes–Cantor models."
+      }
+     ],
+     "stages": {}
+    }
+   ]
   },
   {
    "id": "caster.5",
@@ -15072,8 +15340,34 @@
    "text": "Extend the site-based approach to amino acid evolution and to other data types such as binary characters and allele frequencies.",
    "kind": "theoretical",
    "tag": "direction",
+   "state": "partial",
    "at": "Discussion, p. 7",
-   "answer": "For binary characters, such as retroelement insertions, under the multispecies coalescent with a neutral infinite-sites model and a rate constant across the species tree, quartet scores summed over all quartets of species (SDPquartets, ASTRAL_BP) give a statistically consistent estimator of the unrooted species tree (Molloy, Gatesy, Springer 2022, doi:10.1093/sysbio/syab086)."
+   "answer": "For binary characters, such as retroelement insertions, under the multispecies coalescent with a neutral infinite-sites model and a rate constant across the species tree, quartet scores summed over all quartets of species (SDPquartets, ASTRAL_BP) give a statistically consistent estimator of the unrooted species tree (Molloy, Gatesy, Springer 2022, doi:10.1093/sysbio/syab086).",
+   "by": [
+    {
+     "relation": "partial_answer",
+     "scope": "Binary characters without homoplasy: under the multispecies coalescent with a neutral infinite-sites model of insertion and a rate of new insertions constant across the species tree, quartet scores of the characters (SDPquartets, ASTRAL_BP) give a statistically consistent estimator of the unrooted species tree topology. Binary characters under finite-sites models, rates of insertion that vary across the species tree, amino acids and allele frequencies stay open.",
+     "publication": "published",
+     "check": "unchecked",
+     "works": [
+      {
+       "title": "CASTER: Direct species tree inference from whole-genome alignments",
+       "url": "https://doi.org/10.1126/science.adk9688",
+       "authors": "Zhang, Nielsen, Mirarab",
+       "year": "2025",
+       "shows": "Asks for extensions of the site-based approach to amino acid evolution and to other data types such as binary characters and allele frequencies."
+      },
+      {
+       "title": "Theoretical and Practical Considerations when using Retroelement Insertions to Estimate Species Trees in the Anomaly Zone",
+       "url": "https://doi.org/10.1093/sysbio/syab086",
+       "authors": "Erin K. Molloy, John Gatesy, Mark S. Springer",
+       "year": "2022",
+       "shows": "SDPquartets and ASTRAL_BP are statistically consistent estimators of the unrooted species tree topology under the coalescent when retroelement insertions follow a neutral infinite-sites model and the expected number of new insertions per generation is constant across the species tree; ASTRAL_BP estimates internal branch lengths in coalescent units, with a maximum likelihood correction for insertions given directly."
+      }
+     ],
+     "stages": {}
+    }
+   ]
   },
   {
    "id": "caster.7",
@@ -30930,7 +31224,7 @@
    "tag": "problem",
    "state": "partial",
    "at": "Discussions, p. 3300; also Results (Statistical Consistency and Local Support), p. 3294",
-   "answer": "Two special cases of DLCoal are settled by results of the paper that the Lean formalization lean4-astral-pro proves: without duplication and loss, ASTRAL-Pro on single-copy gene trees with every node tagged as a speciation returns the trees that ASTRAL returns and is statistically consistent under the multispecies coalescent; without incomplete lineage sorting, it is statistically consistent under the GDL model for correctly rooted and tagged gene trees (Theorem 2). A draft gives two explicit consistency regimes for the original ASTRAL-Pro class score under DLCoal. One permits a positive duplication interval at any fixed loss rate. The other permits any fixed finite duplication rate when loss rates are low and coalescence is fast enough. The general case remains open.",
+   "answer": "Two special cases of DLCoal are settled by results of the paper that the Lean formalization lean4-astral-pro proves: without duplication and loss, ASTRAL-Pro on single-copy gene trees with every node tagged as a speciation returns the trees that ASTRAL returns and is statistically consistent under the multispecies coalescent; without incomplete lineage sorting, it is statistically consistent under the GDL model for correctly rooted and tagged gene trees (Theorem 2). A draft on GitHub gives two explicit consistency regimes under DLCoal for the original ASTRAL-Pro class score on gene trees rooted and tagged by Algorithm 1. One permits a positive duplication interval at any fixed loss rate. The other permits any fixed finite duplication rate when loss rates are low and coalescence is fast enough. With the true roots and tags, maximizing the score is not statistically consistent under DLCoal in general: another draft on GitHub gives, for each duplication rate $0 < \\lambda \\le 10^{-7}$, a model on the species tree $((A,B),(C,D))$ with internal branches of length $\\lambda^3$, loss rate $\\lambda^4$ and population sizes that differ between terminal branches, under which the split $AC|BD$ has a larger expected per-locus score than $AB|CD$ (parsons2026.1). The general case remains open for gene trees rooted and tagged by Algorithm 1, and for the true roots and tags when every branch has the same population size.",
    "by": [
     {
      "relation": "partial_answer",
@@ -31048,6 +31342,92 @@
        }
       ]
      }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "Settles negatively the case of the per-locus objective with the true roots and the correct tags of Parsons et al. (their Definition 1), under DLCoal with population sizes that differ between branches: for $0 < \\lambda \\le 10^{-7}$, on the species tree $((A,B),(C,D))$ with terminal branches of length one, internal branches of length $\\lambda^3$, duplication rate $\\lambda$, loss rate $\\lambda^4$ and pair coalescence rates $1$ on $A$ and $C$, $2$ on $B$ and $D$ and $1$ on the internal branches, the split $AC|BD$ has a larger expected per-locus score than $AB|CD$, so the probability that the species tree maximizes the objective tends to zero as the number of gene families grows. ASTRAL-Pro on gene trees rooted and tagged by its Algorithm 1, and the true roots and tags when every branch has the same population size, stay open.",
+     "publication": "draft",
+     "check": "unchecked",
+     "works": [
+      {
+       "title": "Inconsistency of the ASTRAL-Pro per-locus objective under DLCoal",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/parsons2026.1-full-astral-inconsistency",
+       "shows": "Under the source's correct tags and branch-specific widths, the ordinary ASTRAL-Pro objective with anchor-LCA class agglomeration is inconsistent. On a resolved ultrametric AB|CD model with positive duplication and loss rates, six-lineage class counts and all-history bounds give a strictly larger expected score for AC|BD.",
+       "draft": true
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "lean": [
+      {
+       "name": "LocusQuartets",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/parsons2026.1-full-astral-inconsistency/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-07",
+          "note": "Lean states the exact six-lineage class totals and advantage, the reference lower bound, the positive-rate expectation gap under explicit DLCoal coupling inequalities and the eventual sign from convergence. The graph-level anchor characterization and stochastic coupling derivation are manuscript proofs.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/41e8f66dc796b843fa19809e597c5b7e7bcee701/answers/packages/parsons2026.1-full-astral-inconsistency/lean/palomar/LocusQuartets/Challenge.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/41e8f66dc796b843fa19809e597c5b7e7bcee701/answers/packages/parsons2026.1-full-astral-inconsistency/docs/paper.pdf"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-07",
+          "note": "Pinned Lake and the standalone archive axiom audit passed. Lean, NanoDa and verified Con-Ron accepted the registered Comparator declarations. The frozen draft fails on a reserved binder and has unfinished Solution proofs.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/41e8f66dc796b843fa19809e597c5b7e7bcee701/answers/packages/parsons2026.1-full-astral-inconsistency/lean/palomar/LocusQuartets/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/41e8f66dc796b843fa19809e597c5b7e7bcee701/answers/packages/parsons2026.1-full-astral-inconsistency/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/41e8f66dc796b843fa19809e597c5b7e7bcee701/answers/packages/parsons2026.1-full-astral-inconsistency/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/tree/75d56494d2e690679e6a5729449f882926dbc0e9/answers/packages/parsons2026.1-full-astral-inconsistency"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-07",
+          "note": "Kernel reduction evaluates the exact class counts. Interval integral monotonicity and the exponential bound give the reference gap. The proof combines the explicit interior-birth and loss errors with a positive rational margin, and passes the strict sign through convergence.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/blob/41e8f66dc796b843fa19809e597c5b7e7bcee701/answers/packages/parsons2026.1-full-astral-inconsistency/lean/palomar/LocusQuartets/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/41e8f66dc796b843fa19809e597c5b7e7bcee701/answers/packages/parsons2026.1-full-astral-inconsistency/docs/paper.tex"],
+          "independent": true,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-07",
+        "note": "Two independent counts and the pinned ASTER objective reproduce the class advantage. The one-birth terminal calculation is unconditioned for a daughter with one sampled copy. Geometric tails, interior event bounds and a loss coupling control the complete expected gap. The strong law applies to the integrable locus scores.",
+        "evidence": ["https://www.biorxiv.org/content/10.64898/2026.01.20.700722v2", "https://doi.org/10.1093/molbev/msaa139", "https://doi.org/10.1101/gr.123901.111", "https://github.com/vltanh/phylogenetics-open-questions/blob/41e8f66dc796b843fa19809e597c5b7e7bcee701/answers/packages/parsons2026.1-full-astral-inconsistency/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/41e8f66dc796b843fa19809e597c5b7e7bcee701/answers/packages/parsons2026.1-full-astral-inconsistency/checks/verify.py"],
+        "independent": true,
+        "earlier": false
+       }
+      ]
+     }
     }
    ]
   },
@@ -31064,7 +31444,7 @@
    "kind": "theoretical",
    "tag": "direction",
    "at": "Supplementary Material, Sketch of proof of Claim 3",
-   "answer": "Claim 3, the running time $O(D|X|^{1.73})$ of the dynamic program, is proved in Lean by lean4-astral-pro as a count of operations: at most $D(2|X|+1)^{1.73}$ evaluations of the tripartition weights, the search for the allowed tripartitions not counted (as in ASTRAL-III's Theorem 1, lean4-astral-iii.1), where $D$, the number of distinct gene tree tripartitions tagged as speciations, is at most the total number $N$ of leaves of the gene trees; Algorithm 2 adds at most $2nN$ bipartitions to those of ASTRAL-III's methods. As $D$ and $|X|$ both grow with the number of genes, the bound is super-quadratic in it, while ASTRAL-Pro 2 (Zhang, Mirarab 2022) describes the growth of ASTRAL-Pro's running time with the number of genes as quadratic (report of the Lean formalization lean4-astral-pro2). ASTRAL-Pro 2 replaces the dynamic program by a placement-based search whose work grows linearly with the number of genes: a run with $r$ rounds and a budget of $b$ interchanges on $n$ species reads the weights of at most $1000r(b+2)n^4$ tripartitions, whatever the gene trees, and each weight is a sum of one term per gene tree (proved in Lean by lean4-astral-pro2, which does not model the cost of a term). A tighter analysis of ASTRAL-Pro's own dynamic program is not known."
+   "answer": "Claim 3, the running time $O(D|X|^{1.73})$ of the dynamic program, is proved in Lean by lean4-astral-pro as a count of operations: at most $D(2|X|+1)^{1.73}$ evaluations of $QI_{pro}(P, M)$, one for each allowed tripartition $P$ and each of the $D$ distinct gene tree tripartitions $M$ tagged as speciations, the search for the allowed tripartitions not counted (as in ASTRAL-III's Theorem 1, lean4-astral-iii.1), where $D$ is at most the total number $N$ of leaves of the gene trees; Algorithm 2 adds at most $2nN$ bipartitions to those of ASTRAL-III's methods. As $D$ and $|X|$ both grow with the number of genes, the bound is super-quadratic in it, while ASTRAL-Pro 2 (Zhang, Mirarab 2022) describes the growth of ASTRAL-Pro's running time with the number of genes as quadratic (report of the Lean formalization lean4-astral-pro2). ASTRAL-Pro 2 replaces the dynamic program by a placement-based search whose work grows linearly with the number of genes: a run with $r$ rounds and a budget of $b$ interchanges on $n$ species reads the weights of at most $1000r(b+2)n^4$ tripartitions, whatever the gene trees, and each weight is a sum of one term per gene tree (proved in Lean by lean4-astral-pro2, which does not model the cost of a term). A tighter analysis of ASTRAL-Pro's own dynamic program is not known."
   },
   {
    "id": "astral-pro.9",
@@ -31793,7 +32173,8 @@
    "text": "ASTRAL-Pro estimates a species tree from multi-copy gene family trees after rooting each gene tree and tagging each of its internal nodes as a duplication or a speciation; it is statistically consistent under gene duplication and loss (GDL) when the rooting and tagging are correct. Is ASTRAL-Pro statistically consistent under GDL models without the assumption that its rooting and tagging of the input gene trees are correct?",
    "kind": "theoretical",
    "tag": "problem",
-   "at": "Introduction, p. 107 (PDF p. 2)"
+   "at": "Introduction, p. 107 (PDF p. 2)",
+   "answer": "Under the GDL model, ASTRAL-Pro is statistically consistent for correctly rooted and tagged gene trees (Zhang, Scornavacca, Molloy, Mirarab 2020, Theorem 2, doi:10.1093/molbev/msaa139), and stays consistent when each gene tree is rerooted on the branch above a node whose ancestors are all speciations (their Claim 1). Its own rooting and tagging, Algorithm 1, can tag a node wrongly, and can fail to return the true root, on gene families of positive probability under GDL. The Lean formalization lean4-astral-pro proves these statements. Drafts on GitHub give consistency with ASTRAL-Pro's own rooting and tagging in restricted regimes of duplication and loss, such as small loss rates (astral-pro.2). Consistency for arbitrary rates and branch lengths remains open."
   }
  ],
  "lean4-phylo-species-tree/mai2022": [
@@ -34884,7 +35265,7 @@
    "tag": "direction",
    "state": "solved",
    "at": "Limitations and Future Work, p. 1666",
-   "answer": "Zhang and Mirarab implement weighted local posterior support in wASTRAL. QuCo uses the full distribution over gene-quartet topologies to estimate a species quartet. A draft on GitHub gives sharp bounds on what the local posterior can be when only a called gene topology and a single calibrated support value are retained.",
+   "answer": "Zhang and Mirarab implement weighted local posterior support in wASTRAL. wASTRAL also counts each gene in proportion to the number of its quartets around the branch, which changes the counts when gene trees miss taxa (its eq. (8)), and its Discussion attributes the higher support it observes to the weights, saying that this change of counts decreases the local posterior probability. When every gene has the same frequencies of the three quartet topologies around the branch, the Lean formalization lean4-wastral proves that the change does not increase the local posterior probability of the branch when the branch's own count is the largest of the three, for every Yule rate, and that it can increase it otherwise: with the default Yule rate $1/2$, eight genes with quartet frequencies $(1/4, 1/2, 1/4)$ around the branch, one with $140$ quartets around it, one with $44$ and six with $4$, have the counts $(2, 4, 2)$ under the paper's definition and $(1, 2, 1)$ under eq. (8), and the local posterior probability rises from $145/816$ to $7/30$. QuCo uses the full distribution over gene-quartet topologies to estimate a species quartet. A draft on GitHub gives sharp bounds on what the local posterior can be when only a called gene topology and a single calibrated support value are retained.",
    "by": [
     {
      "relation": "resolution",
