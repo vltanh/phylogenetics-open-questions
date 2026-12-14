@@ -1,34 +1,25 @@
 module
-public import SPRScoring.Defs
-public section
-
+public import SPRScoring.Envelope
+@[expose] public noncomputable section
 namespace SPRScoring
-open scoped BigOperators
+open scoped Classical
+open Finset SimpleGraph
 
-theorem graftGeometry {P B : Type} [Fintype P] [Fintype B]
-    (H : SimpleGraph P) (G : SimpleGraph B) (hH : H.IsTree) (hG : G.IsTree)
-    (s : P) (u v : B) (he : G.Adj u v) (x y : P) (j k : B) :
-    (graft H G s u v).dist (leftV x) (leftV y) = H.dist x y ∧
-    (graft H G s u v).dist (rightV j) (rightV k) =
-      G.dist j k + (if crosses G u v j k then 1 else 0) ∧
-    (graft H G s u v).dist (leftV x) (rightV j) = H.dist x s + 1 + hdist G u v j := by
-  classical
-  sorry
-
-theorem subdivisionCharge (W A d : ℝ) :
-    W*(d+1)^2 - 2*A*(d+1) - (W*d^2 - 2*A*d) = W*(2*d+1)-2*A := by
-  ring
-
-theorem crossMoment {p : ℕ} (W h : ℝ) (a A : Fin p → ℝ) :
-    (∑ x, (W*(a x+h)^2-2*A x*(a x+h))) =
-    (∑ x, (W*(a x)^2-2*A x*a x)) + (p : ℝ)*W*h^2 +
-    2*h*(∑ x, (W*a x-A x)) := by
-  sorry
-
-theorem strictTrap :
-    risk5 start5 = 32 ∧
-    (∀ T : Cherries, valid5 T → (start5 ∩ T).card = 1 → risk5 T = 34) ∧
-    risk5 neighbor5 = 26 := by
-  sorry
+theorem escape (w : ℝ) (h : 1 < w) :
+    adjacent5 start5 neighbor5 ∧ (neighbor5 ∩ target5).card = 1 ∧
+    ¬adjacent5 start5 target5 ∧
+    (∀ t, valid5 t → adjacent5 start5 t → loss5 w neighbor5 ≤ loss5 w t) ∧
+    (loss5 w neighbor5 < loss5 w start5 ↔ 7 < 5*w) := by
+  have good : valid5 neighbor5 := by
+    refine ⟨by decide +kernel,by decide +kernel,?_⟩
+    simp [neighbor5,Set.Pairwise,Finset.disjoint_left]
+  have no : ¬adjacent5 start5 target5 := by
+    simp [adjacent5,start5,target5]
+    decide +kernel
+  refine ⟨?_,by decide +kernel,no,?_,(weightedTrap w h neighbor5 good).2.2.2⟩
+  · exact ⟨by decide +kernel,{1,2},by decide +kernel,{3,4},by decide +kernel,
+      Or.inr (by simp)⟩
+  intro t g e
+  exact (weightedTrap w h t g).2.2.1 (by rintro rfl;contradiction) e.1
 
 end SPRScoring

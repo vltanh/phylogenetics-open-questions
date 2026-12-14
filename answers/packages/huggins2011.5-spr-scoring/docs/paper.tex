@@ -1,64 +1,181 @@
 \documentclass[10pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,hyperref}
-\newtheorem{result}{Proposition}
-\newtheorem{lemma}[result]{Lemma}
-\title{Exact scoring of an SPR neighborhood under squared path difference}
-\author{Formal Phylogenetics research project}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\cost}{\mathcal L}
+\newcommand{\size}[1]{\lvert #1\rvert}
+\title{Quadratic search for Bayes trees under squared path difference}
+\author{}
 \date{Draft}
 \begin{document}
 \maketitle
 \begin{abstract}
-A complete subtree prune-and-regraft neighborhood of an unrooted binary tree on $n$ taxa can be scored in $O(n^3)$ arithmetic operations after summarizing a common-taxon posterior sample. Direct recomputation takes $O(n^4)$ operations. On five taxa a three-sample posterior yields a strict nearest-neighbor-interchange local optimum with an improving regraft. The original comparison of convergence rates on representative inference problems remains open.
+A best subtree prune and regraft (SPR) or tree bisection and reconnection (TBR) move takes $O(n^2)$ arithmetic operations on the posterior distance summary of $n$ taxa. Moving both ends of a cut edge couples the scores of the individual moves by a product of changes in total leaf depth. This gives a linear search per cut and explains a sharp distinction between the neighbourhoods. Eight taxa are necessary and sufficient for a strictly improving TBR at an SPR local minimum. The example starts at the unique posterior mode. In tests on empirical posteriors, extending interchange descent improves poor starts substantially. At the sampled modes even TBR finds no improvement.
 \end{abstract}
-\paragraph{Question and attribution.}
-Huggins et al.\ \cite{h}, Example 3, their search algorithm and Discussion (p.~538), use nearest-neighbor interchange (NNI) to minimize empirical squared path difference. They ask whether subtree prune-and-regraft (SPR) and other moves improve convergence in practice. The posterior summary below is theirs. Hordijk and Gascuel \cite{hg}, Sections 4--5, treat minimum evolution and likelihood screening. Lefort et al.\ \cite{fast}, p.~2799, give fast SPR updates for balanced minimum evolution. Those criteria use different scores. Here branch lengths equal one even after grafting. The search, example and scoring analysis below concern this setting.
 
-For weights $w_i\ge0$ with $W=\sum_iw_i>0$, let $A_{xy}=\sum_iw_i d_i(x,y)$ for the unit-edge leaf distances of the posterior trees. Their shapes may be unresolved. Up to a constant independent of the returned tree $T$, total (unnormalized) squared loss is
+\section{Decision problem}
+Huggins et al.\ \cite{h} propose strict nearest neighbour interchange (NNI) descent for a Bayes estimate and ask on p.~538 about more general moves. Consider their path difference criterion on fully resolved unrooted trees. Every edge has unit length, including after suppression and subdivision. The aim here is to reduce empirical risk. Accuracy relative to an unknown true topology is a different question. The use of a posterior mean vector is due to Huggins et al.\ Other uses of regrafting include likelihood screening \cite{hg} and balanced minimum evolution \cite{fast}.
+
+For a common taxon set of size $n\ge3$, write $d_{ij}$ for the distance on the current decision tree $T$. Given posterior trees with path lengths $d^a_{ij}$ and nonnegative weights $w_a$, set $W=\sum_a w_a>0$, $A_{ij}=\sum_a w_a d^a_{ij}$ and $C=\sum_a w_a\sum_{i<j}(d^a_{ij})^2$. The total loss and the corresponding risk are
 \[
- F(T)=\sum_{x<y} f_{xy}(d_T(x,y)),\qquad f_{xy}(z)=Wz^2-2A_{xy}z.
+ \cost(T)=C+F(T),\qquad F(T)=\sum_{i<j}f_{ij}(d_{ij}),\qquad
+ f_{ij}(d)=Wd^2-2A_{ij}d,\qquad \rho(T)=\cost(T)/W .
 \]
-The omitted constant is $\sum_iw_i\sum_{x<y}d_i(x,y)^2$. Forming $A$ takes $O(mn^2)$ arithmetic operations for $m$ input trees on $n$ taxa with no degree-two vertices, by traversing each tree from each leaf.
+Posterior trees may be unresolved. Traversals from each leaf of each of $m$ trees without degree-two vertices give the summary in $O(mn^2)$ time and $O(n^2)$ working space.
 
-\paragraph{Scoring one cut.}
-Orient a cut from $s$ in the pruned component $P$ toward an internal vertex $t$ in the residual component. Suppress $t$ after cutting to obtain the tree $B$. For an edge $e=uv$ of $B$, subdivide it by a new vertex $q$ and attach $s$ to $q$. Every permitted oriented regraft is obtained in this way. Singleton $P$ and the one-edge $B$ are included. Write $a_x=d_P(x,s)+1$ for $x\in P$, $h_b=1+\min(d_B(u,b),d_B(v,b))$ for $b\in B$. In sums over $P,B$, indices range over their taxon leaves, including the single pruned taxon when appropriate.
-\begin{lemma}
-Distances within $P$ stay fixed. Within $B$, the distance gains $1$ precisely for pairs whose path uses $e$. Across the cut the new distance from $x$ to $b$ is $a_x+h_b$.
+\begin{theorem}\label{thm:main}
+Given the summary, one can score all oriented SPR moves and find a minimum over the full TBR neighbourhood including the current tree in $O(n^2)$ time and space. Time counts exact arithmetic and comparisons, with constant-time array access and word operations on indices of $O(\log n)$ bits.
+\end{theorem}
+
+Run strict best NNI moves until none improves, then do the same for SPR and finally for TBR. Use the output of each stage as the next start. Each accepted move decreases $F$ on a finite set of topologies. The result is a TBR local minimum with risk at most that of the NNI endpoint from the same start. The inequalities between successive stages can be strict (Section~\ref{sec:traps}). Filtering the SPR sweep for adjacent regrafts implements NNI. For $k$ accepted moves the total time after summarization is $O((k+1)n^2)$. This bound leaves $k$ dependent on the search path.
+
+\section{Moving one endpoint}
+Cut $st$ with $s$ in the pruned component $P$ and $t$ internal. Suppress $t$ in the other component, producing a residual tree $B$ with a distinguished edge $e_0$. Subdivide any edge $e=uv$ of $B$ by a vertex $q$ and join $s$ to $q$. Subdivision at $e_0$ recovers $T$. Write $h_e(j)=1+\min(d_B(u,j),d_B(v,j))$. Component names in sums and sizes refer to the taxa they contain.
+
+\begin{lemma}\label{lem:graft}
+Distances within $P$ are unchanged. Within $B$ the new distance equals $d_B(i,j)$ plus one if the path contains $e$, with no increment otherwise. For $i\in P$ and $j\in B$ the distance is $a_i+h_e(j)$, where $a_i=d_P(i,s)+1$.
 \end{lemma}
 \begin{proof}
-A path with both ends in $P$ stays there. A path with both ends in $B$ acquires an extra edge exactly when it passes the new subdivision. The unique path from $x$ to $b$ traverses $sq$ and then uses the nearer endpoint of the subdivided edge to reach $b$.
+The new edge separates the components. A path inside one component cannot traverse it. Removing $e$ separates exactly the pairs whose paths lengthen under subdivision, and a cross path reaches $j$ through the endpoint of $e$ on its side of this separation.
 \end{proof}
-The added charge for a separated residual pair with original distance $d$ is
-\begin{equation}
- f_{bc}(d+1)-f_{bc}(d)=W(2d+1)-2A_{bc}.\tag{2}
+For a unit increase, the charge is $f_{ij}(d+1)-f_{ij}(d)=W(2d+1)-2A_{ij}$. The sum over $i\in P$ of $f_{ij}(a_i+h)$ equals
+$\sum_i f_{ij}(a_i)+\size P Wh^2+2h\sum_i(Wa_i-A_{ij})$.
+To share work across cuts, expand instead at the current tree. Set $G_{ij}=2(Wd_{ij}-A_{ij})$ symmetrically, with zero diagonal. Then
+\begin{equation}\label{eq:delta}
+ f_{ij}(d_{ij}+x)-f_{ij}(d_{ij})=G_{ij}x+Wx^2.
 \end{equation}
-For each residual leaf $b$, the cross-component contribution is
-\begin{equation}
- \sum_{x\in P} f_{xb}(a_x)+|P|W h_b^2+
- 2h_b\sum_{x\in P}(Wa_x-A_{xb}),\tag{3}
+Each oriented edge of $T$ defines a side, the taxa on its tail side. Tabulate side sizes and $G(X,Y)=\sum_{i\in X,j\in Y}G_{ij}$ for every pair of sides. For a fixed row, a postorder traversal gives all subtree sums, and subtracting each from the total gives its complement. This computes all $G(i,Y)$ in quadratic time. Repeating the procedure for each $Y$ over the leaf values $G(i,Y)$ gives the table in the same bound. Overlapping sides need no special treatment.
+
+\paragraph{Residual contribution.}
+Call the branches at $t$ besides $P$ the sides $L,R$. For a target inside $L$ let $Z\subset L$ be its distal side, away from $t$. Exchange $L,R$ for targets on the other side. Write $l,r,z$ for their sizes and $\bar Z$ for the complement among all taxa. The pairs gaining one are $(L\setminus Z)\times Z$ and those losing one are $(L\setminus Z)\times R$. Pairs between $Z$ and $R$ encounter both subdivisions and have zero change. Thus the change within $B$ is
+\begin{equation}\label{eq:within}
+ D=G(Z,\bar Z)-G(Z,P)-G(L,R)+W(l-z)(z+r).
 \end{equation}
-where $|P|$ counts the taxa of $P$. This follows by expanding each square.
-\begin{result}
-All target-edge scores for a fixed cut take $O(n^2)$ arithmetic operations. All SPR neighbor scores take $O(n^3)$ operations and $O(n^2)$ space.
-\end{result}
-\begin{proof}
-Sum the fixed within-$P$ score and the first term of (3) once. Precompute the coefficient of $2h_b$ for every $b$. For each residual leaf $b$, root $B$ at $b$ and find all depths. For each $c>b$ add the baseline $f_{bc}(d_B(b,c))$ to the fixed score and deposit (2) at $c$. Aggregate deposits from children to parents in postorder, recording every subtree subtotal on its parent edge. This records each pair's charge on precisely its path. Using the same depths, add the two variable terms of (3) for $b$ at every edge. Each traversal has $O(n)$ cost, and there are $O(n)$ leaves. The fixed within-$P$ terms use at most $O(n^2)$ additional work. Adding totals from these passes yields the exact score of every attachment. There are $O(n)$ cuts; storage includes the pair summary and a linear number of per-cut accumulators. Deduplication is unnecessary for finding the best move. Scoring the $\Theta(n^2)$ regrafts independently by all-pairs traversals costs $O(n^4)$ in the worst case. The bounds count arithmetic operations on the given weights.
-\end{proof}
-\begin{result}
-A realizable posterior on five taxa has a strict NNI local minimum which admits a strictly improving SPR.
-\end{result}
-\begin{proof}
-Denote a five-leaf tree by its two cherries; the remaining taxon is incident to the middle internal vertex. Use one copy of $S=(04,12)$ and two of $U=(02,14)$. Evaluate total loss $L(T)=d_p(T,S)^2+2d_p(T,U)^2$, where $d_p$ denotes the Euclidean norm of the path-vector difference. The lexicographically ordered pair vectors of $S,U$ are respectively
+Indeed, the two linear terms involving $G(Z,R)$ cancel when expanding the two rectangles. The distinguished target has $D=0$.
+
+\paragraph{Cross contribution.}
+Write $\delta_j=h_e(j)-h_{e_0}(j)$, $g_j=G(P,\{j\})$, and
 \[
- (4,4,3,2,2,3,4,3,4,3),\qquad (4,2,3,4,4,3,2,3,4,3).
+ M=\sum_{j\in B}\delta_j,\qquad Q=\sum_{j\in B}\delta_j^2,\qquad H=\sum_{j\in B}g_j\delta_j .
 \]
-Thus $L(S)=32$. The four NNI neighbors have cherries $(04,13),(04,23),(12,03),(12,34)$; substitution gives $34$ in each case. Prune leaf 0 and regraft on the pendant edge of leaf 2. The resulting tree $(02,34)$ has loss $26$. The supplied exhaustive scorer verifies that this is also the best one-step loss and reaches loss $16$ on the next step.
+They vanish at $e_0$. By (\ref{eq:delta}) the whole move scores $F(T)+D+H+W\size P Q$.
+
+Traverse outward, starting on each side of $e_0$. At the distal endpoint of the present edge let the descendant set be $V$ and the distance from $t$ in $T$ be $k$, initially $1$. Advance to a child edge with distal side $Z\subset V$. In $B\setminus V$ the attachment recedes one edge. In $Z$ it approaches one edge. In $V\setminus Z$ the nearer endpoint stays fixed. All $j\in V$ had $\delta_j=1-k$ before the step, since the present attachment is one edge from the distal endpoint. Putting $b=\size B$, $v=\size V$, the updates are
+\begin{equation}\label{eq:step}
+\begin{aligned}
+ M' &= M+b-v-z, \\
+ H' &= H+G(P,B)-G(P,V)-G(P,Z), \\
+ Q' &= Q+2M+2(k-1)(v+z)+b-v+z .
+\end{aligned}
+\end{equation}
+For the last line square $\delta_j+1-\mathbf 1_V(j)-\mathbf 1_Z(j)$ and sum. All sets indexing the table are sides in $T$. Passing the current values to each child visits all targets in linear time per cut. An edge adjacent to $e_0$ gives an NNI, since it exchanges $P$ with one child at the neighbouring internal vertex. Conversely such exchanges realize both alternatives on each internal edge. A residual tree consisting of a single edge has just the distinguished target.
+\section{Moving both endpoints}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For an undirected cut, suppress each degree-two endpoint in its component and choose attachment edges independently. A singleton stays fixed, with one possible choice and zero change of height. The two lists of the preceding sweep record $(y,p)$ and $(x,q)$, where $y,x$ are the respective $M$ values, and $p,q$ are scores $F$ for moving that end alone. Keeping both ends fixed is an option. The joint score is
+\begin{equation}\label{eq:couple}
+ p+q-F(T)+2Wyx .
+\end{equation}
+Within each side only its own attachment matters. Across the cut the change is $\delta_i+\delta_j$, as the path consists of the two heights and a joining edge. By (\ref{eq:delta}) the only missing term in the sum of individual changes is $2W\delta_i\delta_j$ per cross pair. Summing gives (\ref{eq:couple}).
+
+Each height changes by less than $n$, since a rooted binary component on $a$ leaves has height at most $a-1$. Hence $\size M<n^2$. Sort each list by $M$ using two stable counting passes on $M+n^2$ in base $2n$, least significant digit first. For a repeated $M$ keep the least individual score, breaking ties by target edge.
+
+For each left record form the line $p+2Wyx$. Insert in decreasing order of slope. With consecutive slopes $a>b>c$ and intercepts $p,q,r$, delete the middle line if
+\[
+ (q-p)(b-c)\ \ge\ (r-q)(a-b).
+\]
+Indeed its intersection with the first line is no earlier than its intersection with the last. Wherever the middle line is at most the first, the last is at most the middle. After appending a line, repeat the deletion at the tail until the surviving intersections are strictly increasing. Each deletion preserves the minimum and favours smaller slopes in a tie.
+
+Query this list at the right values $x$ in increasing order. Discard the front while the next line is at most as high there. The discarded line cannot improve at a larger argument. Once the next line is strictly higher, the argument lies before all remaining intersections, so the front is optimal. Add $q-F(T)$ for the right record and minimize over queries and cuts. Every record enters and leaves the list at most once. This takes $O(n)$ work per cut, including sorting. Together with the side tables and oriented sweeps this proves the bound. The representation uses arrays indexed by vertices and oriented edges after compact numbering. The Python implementation uses dictionaries for those arrays.
 \end{proof}
-\paragraph{Scope and checks.}
-The Python module implements complete strict best-improvement descent with specified tie breaking. The verifier explicitly rebuilds 7,977 oriented regrafts at four through seven taxa under posterior weights $1,2,3$ and compares scores to direct traversal. A second check verifies Proposition 3. Unresolved decision trees, relative wall time across move strategies on empirical posteriors, and performance of TBR, tabu search or simulated annealing remain outside the proved bounds. The Lean draft states the graft geometry, the two update identities and the finite strict-NNI example. Three library proofs are unfinished. Lean and Comparator execution were deferred.
+
+\section{Strict local minima}\label{sec:traps}
+\begin{proposition}\label{prop:five}
+Write a five-leaf tree by its two cherries. Give $S=(04,12)$ weight $1$ and $U=(02,14)$ weight $w>1$. The unique optimum is $U$. The tree $S$ is a strict NNI local minimum exactly for $w<3$. It admits a strictly improving SPR or TBR exactly for $w>7/5$.
+\end{proposition}
+\begin{proof}
+Two distinct trees are NNI neighbours precisely when they share a cherry. A TBR cutting off a cherry preserves that cherry. A pendant cut requires equality of the quartet obtained by deleting that leaf, and is an SPR. Every surviving quartet has a split represented by an intact cherry. Thus two trees admit such a move if they have equal or disjoint cherries. For disjoint cherries delete the label outside their union. For equal cherries delete a label outside the cherry. No such pair occurs for $S,U$.
+
+The path distance for a cherry pair is $2$, for a pair involving the middle leaf $3$, and otherwise $4$. The following table uses the squared Euclidean distance of path vectors. To enumerate, order each cherry, put the smaller first label first, and choose four distinct labels.
+\[
+\begin{array}{lcc}
+\toprule
+\text{Tree}&\text{to }S&\text{to }U\\
+\midrule
+ S&0&16\\
+ U&16&0\\
+ \text{NNI of } S &6&14\\
+ \text{NNI of } U &14&6\\
+ \text{remaining trees}&\ge14&\ge14\\
+\bottomrule
+\end{array}
+\]
+Taking the first column plus $w$ times the second gives the optimum and NNI threshold. Among all trees except $S,U$ the minimum $14+6w$ occurs at $V=(02,34)$. Prune $0$ and regraft beside $2$ to reach $V$ from $S$. This beats $16w$ precisely in the stated range. At $w=2$ the loss goes from $32$ to $26$ and then to $16$ by an NNI, whereas the best initial NNI costs $34$. For $1<w\le7/5$, strict descent even by TBR can stop short of the optimum.
+\end{proof}
+
+\begin{theorem}\label{thm:eight}
+The smallest number of taxa admitting an improving TBR at an SPR local minimum is eight. This holds even if the initial tree is required to be the unique maximum a posteriori (MAP) tree and the SPR minimum is strict.
+\end{theorem}
+\begin{proof}
+On one, two or three leaves, a component rooted at its attachment has leaf-depth sum $0,2,5$ respectively, independent of the choice. Thus through seven taxa one factor in (\ref{eq:couple}) vanishes. If neither single move improves then neither can the combination.
+
+Write $[a,b]$ for a fork with subtrees $a,b$ and $a\mid b$ for their roots joined by an edge. Use the following components.
+\[
+ L=[[0,1],[2,3]],\quad L'=[0,[1,[2,3]]],\quad
+ R=[4,[5,[6,7]]],\quad R'=[[4,5],[6,7]] .
+\]
+Give $S=L\mid R$ weight two and each of the following weight one.
+\[
+ [0,[3,[1,2]]]\mid R',\qquad [0,[2,[1,3]]]\mid R',\qquad
+ [1,[2,3]]\mid [[0,5],[4,[6,7]]] .
+\]
+All four topologies are distinct. The loss at $S$ is $107$ and the minimum over proper SPR moves is $108$. Here is an exhaustive arithmetic test for this last assertion, using only the displayed trees.
+
+At each internal vertex write the incident branches as $P,A,B$ in each choice of the pruned branch $P$. Check $P\mid D$ for $D$ in both $J(A,B)$ and $J(B,A)$, where $J(i,B)$ is empty for a leaf $i$ and
+\[
+ J([u,v],B)=\{[u,[v,B]],[v,[u,B]]\}
+   \cup J(u,[v,B])\cup J(v,[u,B]).
+\]
+The first two choices subdivide a child edge, and the recursion descends into that child with the complementary branch. These are all targets apart from the old edge. To evaluate a fork, keep its within-child paths and add the paths across the children, with length equal to the sum of their depths from the child roots plus two. Across the joining edge add one instead. Summing weighted squared differences over these paths gives the stated bound. The kernel computation in \texttt{mapBarrier} evaluates this recursion.
+
+The changes in total depth on moving to $L',R'$ are $+1,-1$ and the separate losses are $112,108$. The TBR loss is therefore $112+108-107-2\cdot5=103$. The change on the left moves the attachment to the edge of $0$, and that on the right to the edge leading to $[6,7]$.
+\end{proof}
+
+As a separate check, the executable enumerates all unrooted binary eight-taxon topologies, finding $L'\mid R'$ the unique minimizer. It starts with a three-leaf star and inserts each new leaf by subdividing each available edge. Removing the latest leaf and suppressing its neighbour inverts the insertion.
+\section{Posterior benchmarks}
+Use replicate 1 of DS1 through DS4 in the topology probability files distributed with Zhang's study \cite{zhang}. Each experiment uses every listed topology and treats the printed \texttt{\&W} values as exact multiples of $10^{-6}$. The integer totals $W$ are $999888,999998,999991,999531$ respectively. Divide loss by the actual total. MAP denotes the first most heavily weighted topology. Internal labels use closing-parenthesis order from the file. The benchmark script records the source revision and digests.
+
+The ranked starts are the topologies in file positions 2 through 11. For a broader test, insert leaves in label order on uniformly chosen edges, with Python's \texttt{Random} seeded from 0 through 9, using sorted edge lists. This gives the uniform topology law by the unique deletion argument. For NNI and SPR, break score ties by the least oriented cut and then the least target edge. For TBR use the least ordered cut $s<t$, then the least right and left changes in depth sum in that order, then the left and right edges. Compare direct strict best descent from identical starts and the staged descent of Section~1. Each table entry under a method gives mean risk followed in parentheses by mean accepted moves.
+\begin{center}
+\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Start&Data ($n$)&NNI&SPR&TBR&Staged\\
+\midrule
+Ranked&DS1 (27)&340.5 (2.8)&340.5 (2.2)&340.5 (1.3)&340.5 (2.8)\\
+&DS2 (29)&85.0 (2.1)&85.0 (1.4)&85.0 (1.4)&85.0 (2.1)\\
+&DS3 (36)&71.7 (1.9)&71.7 (1.9)&71.7 (1.6)&71.7 (1.9)\\
+&DS4 (41)&438.7 (1.3)&426.9 (1.3)&426.9 (1.3)&426.9 (1.4)\\
+\midrule
+Uniform&DS1 (27)&4346.3 (20.1)&372.0 (22.0)&392.0 (21.5)&381.6 (39.0)\\
+&DS2 (29)&4072.2 (16.1)&137.8 (25.0)&160.7 (24.6)&168.9 (36.3)\\
+&DS3 (36)&12199.8 (30.1)&253.1 (33.0)&325.9 (30.5)&190.6 (58.5)\\
+&DS4 (41)&9924.9 (25.3)&696.4 (36.9)&714.8 (37.2)&724.3 (56.5)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At the MAP starts, no method moved. Their risks were $340.5,85.0,71.7,426.9$ to the displayed precision. On DS4 from rank 7, NNI stopped at total loss $544982934$, and a subsequent SPR gave $426689228$. From every tested uniform start, SPR after NNI lowered the risk, but none of these staged searches beat the corresponding MAP risk. The final TBR stage made no further improvement on these data. Direct TBR can finish above direct SPR because better single steps can lead to different local minima. The table measures the number of accepted moves and objective quality. It gives no wall-clock guarantee and makes no inference about accuracy on unobserved true trees.
+
+\paragraph{Verification boundary.}
+Lean proves Lemma~\ref{lem:graft} for simple graphs, the score expansions, the algebra of (\ref{eq:within}) and (\ref{eq:step}) for the indicated side memberships, the cross term of (\ref{eq:couple}), and the deletion and query inequalities for the lower envelope. The traversal invariants and operation counts are proved in the text. Proposition~\ref{prop:five} uses the cherry encoding. For Theorem~\ref{thm:eight} Lean checks the small-side depth sums, the lower bound given the coupled score, and the concrete path and regraft calculation on binary branches. The interpretation of the enumerations as graph neighbourhoods is the argument above. The global enumeration, benchmark and comparisons with explicit reconstruction are executable checks outside Lean.
+
 \begin{thebibliography}{9}
-\bibitem{h} P. Huggins et al., Bayes estimators for phylogenetic reconstruction, \emph{Systematic Biology} 60 (2011), 528--540. \href{https://doi.org/10.1093/sysbio/syr021}{doi:10.1093/sysbio/syr021}.
-\bibitem{hg} W. Hordijk and O. Gascuel, Improving the efficiency of SPR moves in phylogenetic tree search methods based on maximum likelihood, \emph{Bioinformatics} 21 (2005), 4338--4347. \href{https://doi.org/10.1093/bioinformatics/bti713}{doi:10.1093/bioinformatics/bti713}.
-\bibitem{fast} V. Lefort, R. Desper and O. Gascuel, FastME 2.0, \emph{Molecular Biology and Evolution} 32 (2015), 2798--2800. \href{https://doi.org/10.1093/molbev/msv150}{doi:10.1093/molbev/msv150}.
+\bibitem{h} P. M. Huggins et al. \href{https://doi.org/10.1093/sysbio/syr021}{Bayes estimators for phylogenetic reconstruction}. \emph{Systematic Biology} 60 (2011), 528--540.
+\bibitem{hg} W. Hordijk and O. Gascuel. \href{https://doi.org/10.1093/bioinformatics/bti713}{Improving the efficiency of SPR moves in phylogenetic tree search methods based on maximum likelihood}. \emph{Bioinformatics} 21 (2005), 4338--4347.
+\bibitem{fast} V. Lefort, R. Desper and O. Gascuel. \href{https://doi.org/10.1093/molbev/msv150}{FastME 2.0}. \emph{Molecular Biology and Evolution} 32 (2015), 2798--2800.
+\bibitem{zhang} C. Zhang. \href{https://arxiv.org/abs/2012.00459}{Improved variational Bayesian phylogenetic inference with normalizing flows}. \emph{NeurIPS} 33 (2020), 18760--18771. \href{https://github.com/zcrabbit/vbpi-nf/tree/ba68c5d3beba22c94aa79f68ee0631f6d222432b/data/raw_data_DS1-11}{Topology samples}.
 \end{thebibliography}
 \end{document}
