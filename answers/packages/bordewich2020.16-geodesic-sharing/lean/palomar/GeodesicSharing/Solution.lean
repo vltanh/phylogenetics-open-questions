@@ -59,4 +59,28 @@ theorem star_hierarchy (D : SplitData) (x : V) (E : Finset Pair)
         s = ↑(depth D x t + below D x t)} :=
   GeodesicSharing.star_hierarchy D x E hx he hs hn
 
+theorem load_lower (d : Dist) (E : Finset Pair) (k : doubleLoad d E) :
+    ↑(total d E / 2) ≤ opt d E :=
+  GeodesicSharing.load_lower d E k
+
+theorem triangle_optimum (D : SplitData) (E : Finset Pair)
+    (t : tiled D.X E) (h : doubleLoad (hamming D.w) E) :
+    let d := hamming D.w
+    hostOpt (skeleton D) d E = opt d E ∧ opt d E = ↑(total d E / 2) :=
+  GeodesicSharing.triangle_optimum D E t h
+
+theorem octahedron (D : SplitData) (v : V) (s : v ⊆ D.coords) (o : Oct D v D.coords) :
+    let d := hamming D.w
+    ∃ G ⊆ skeleton D, realizes d (pairs D.X) G ∧ len G = opt d (pairs D.X) ∧
+      len G = ↑(total d (swaps D v) / 2) :=
+  GeodesicSharing.octahedron D v s o
+
+theorem extended_optimum (D : SplitData)
+    (h : ∀ c ∈ blocks (hamming D.w) (underlying D.X (hamming D.w)),
+      (c.card ≤ 2 ∨ ∃ x ∈ D.X, star x c) ∨
+      (tiled D.X c ∧ doubleLoad (hamming D.w) c)) :
+    ∃ G ⊆ skeleton D, realizes (hamming D.w) (pairs D.X) G ∧
+      len G = opt (hamming D.w) (pairs D.X) :=
+  GeodesicSharing.extended_optimum D h
+
 end GeodesicSharingChallenge

@@ -1,6 +1,6 @@
 module
 public import Mathlib
-public noncomputable section
+@[expose] public noncomputable section
 
 namespace GeodesicSharing
 open scoped NNReal ENNReal
@@ -129,6 +129,28 @@ def below (D : SplitData) (x : V) : Hierarchy → ℝ≥0
 
 def vertices (G : Network) : Finset V := G.image Prod.fst ∪ G.image (fun e => e.2.1)
 
+open Finset
+
+def cutsPair (F : V → Prop) (p : Pair) := ¬(F p.1 ↔ F p.2)
+
+def doubleLoad (d : Dist) (E : Finset Pair) :=
+  ∀ p ∈ E, ∀ q ∈ E, ∀ r ∈ E, interacts d p q → interacts d p r → interacts d q r →
+    ∀ F : V → Prop, cutsPair F p → cutsPair F q → cutsPair F r → False
+
+def total (d : Dist) (E : Finset Pair) := ∑ p ∈ E, d p.1 p.2
+
+def tiled (X : Finset V) (E : Finset Pair) :=
+  ∃ T : Finset (Finset V), (∀ t ∈ T, t ⊆ X ∧ t.card = 3) ∧
+    (↑T : Set (Finset V)).PairwiseDisjoint pairs ∧ T.biUnion pairs = E
+
+def Oct (D : SplitData) (v c : V) :=
+  c ⊆ D.coords ∧ c.card = 4 ∧
+    (∀ x ∈ D.X, ((delta x v) ∩ c).card = 2) ∧
+    (D.X.image fun x => (delta x v) ∩ c).card = 6
+
+def ringAt (D : SplitData) (v : V) (i : ℕ) := D.X.filter fun x => i ∈ delta x v
+def swaps (D : SplitData) (v : V) := D.coords.biUnion fun i => pairs (ringAt D v i)
+
 end GeodesicSharing
 
 namespace GeodesicSharingChallenge
@@ -187,5 +209,25 @@ theorem star_hierarchy (D : SplitData) (x : V) (E : Finset Pair)
       properHierarchy t ∧ tips t = (terminals E).erase x ∧
         s = ↑(depth D x t + below D x t)} := by
   sorry
+
+theorem load_lower (d : Dist) (E : Finset Pair) (k : doubleLoad d E) :
+    ↑(total d E / 2) ≤ opt d E := by sorry
+
+theorem triangle_optimum (D : SplitData) (E : Finset Pair)
+    (t : tiled D.X E) (h : doubleLoad (hamming D.w) E) :
+    let d := hamming D.w
+    hostOpt (skeleton D) d E = opt d E ∧ opt d E = ↑(total d E / 2) := by sorry
+
+theorem octahedron (D : SplitData) (v : V) (s : v ⊆ D.coords) (o : Oct D v D.coords) :
+    let d := hamming D.w
+    ∃ G ⊆ skeleton D, realizes d (pairs D.X) G ∧ len G = opt d (pairs D.X) ∧
+      len G = ↑(total d (swaps D v) / 2) := by sorry
+
+theorem extended_optimum (D : SplitData)
+    (h : ∀ c ∈ blocks (hamming D.w) (underlying D.X (hamming D.w)),
+      (c.card ≤ 2 ∨ ∃ x ∈ D.X, star x c) ∨
+      (tiled D.X c ∧ doubleLoad (hamming D.w) c)) :
+    ∃ G ⊆ skeleton D, realizes (hamming D.w) (pairs D.X) G ∧
+      len G = opt (hamming D.w) (pairs D.X) := by sorry
 
 end GeodesicSharingChallenge
