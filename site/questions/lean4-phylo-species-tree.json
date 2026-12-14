@@ -172,7 +172,7 @@
    "tag": "direction",
    "state": "solved",
    "at": "Section 5 (Discussion and conclusions), p. i547",
-   "answer": "ASTRAL-II expands the allowed bipartitions using quartet similarity and resolutions of gene-tree consensus polytomies. ASTRAL-III gives a size-budgeted version and further additions for partially resolved input.",
+   "answer": "ASTRAL-II expands the allowed bipartitions using quartet similarity and resolutions of gene-tree consensus polytomies. ASTRAL-III gives a size-budgeted version and further additions for partially resolved input. Whatever is added, ASTRAL stays statistically consistent under the multispecies coalescent as long as $X$ contains the bipartitions of the input gene trees, for a species tree whose unrooted tree is binary (ASTRAL-II, Theorems 1 and 3, which need this hypothesis without stating it, since ASTRAL returns only binary trees); the Lean formalization lean4-astral-ii proves both theorems with it. The same formalization proves in Lean that ASTRAL-II's Algorithm 2, as printed, does not compute the quartet similarity that guides the additions and depends on the rooting of the gene trees; its report observes that ASTRAL's code, from version 4.6.3, computes the defined similarity for binary gene trees. Restricted to the bipartitions of the input trees, ASTRAL can miss the optimum: on an instance of Lafond and Scornavacca (2019, doi:10.1016/j.tcs.2018.10.005) the unique optimal tree shares 180 quartet trees with the input and has a bipartition that no input tree has, every other tree shares at most 176, and ASTRAL's heuristics find the optimum on that instance; the restricted algorithm is a 2-approximation for the minimization version (their Corollary 1).",
    "by": [
     {
      "relation": "resolution",
@@ -227,7 +227,7 @@
    "tag": "direction",
    "state": "solved",
    "at": "Section 5 (Discussion and conclusions), p. i547",
-   "answer": "ASTRAL-II removes a factor of $n$ from the original bound for binary input. ASTRAL-III combines a subquadratic bound on allowed cluster divisions and shared partition counts to further improve the asymptotic bound in its size-controlled search.",
+   "answer": "The bound of ASTRAL's supplement (Theorem 1), $O(n^2k|X|^2)$ for $n$ species and $k$ binary gene trees, needs $k \\ge 1$: its analysis leaves out the $O(n|X|^2)$ time of computing the allowed tripartitions, which the bound absorbs only when $k \\ge 1$, and it assumes that weights and values are looked up in constant time. The Lean formalization lean4-astral proves it as a count of operations, at most $18n^2k|X|^2$. ASTRAL-II removes a factor of $n$ from the original bound for binary input, with at most $24nk|X|^2$ operations, and bounds the time with polytomies by $O(n^3k|X|^2)$, whose worst case is the star tree and not a polytomy of degree $n/2$ as its Section 3.3 says; the Lean formalization lean4-astral-ii proves these bounds. ASTRAL-III combines a subquadratic bound on allowed cluster divisions and shared partition counts to further improve the asymptotic bound in its size-controlled search. With all bipartitions in $X$ the problem is NP-hard (Lafond, Scornavacca 2019, doi:10.1016/j.tcs.2018.10.005), and lean4-astral proves its decision version NP-hard in Lean by their reduction from Cyclic Ordering, so an algorithm for the unrestricted problem with a running time polynomial in $n$ and $k$ would give P = NP.",
    "by": [
     {
      "relation": "resolution",
@@ -1760,7 +1760,8 @@
    "text": "How ASTRAL-multi behaves when the mapping of individuals to species is wrong (a species split, species lumped, individuals misassigned): which species tree maximizes the limit of the quartet score under the multispecies coalescent, and when the error changes the inferred relationships among correctly delimited species.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Section 5 (Discussion, Errors in species delimitation), p. 293"
+   "at": "Section 5 (Discussion, Errors in species delimitation), p. 293",
+   "answer": "With every individual mapped to its species, ASTRAL-multi is a statistically consistent estimator of a binary species tree under the multispecies coalescent with any number of individuals per species, in its exact mode and with the search space of its Section 2.4; the Lean formalization lean4-astral-multi proves this. With a wrong mapping, the quartet score divided by the number of genes converges to its expectation under the true species tree. The report of lean4-astral-multi argues, without a proof in Lean, that in this limit a label given to the individuals of two species acts as a hybrid leaf attached to the tips of the two species, with inheritance probabilities their shares of the label's individuals and the quartets that contain the label counted once for each of its individuals, so that the failures of ASTRAL under hybridization shown by Dinh and Baños (2025, doi:10.1093/molbev/msaf049) carry over: lumping two species that are not sisters can make the limit wrong on the relationships among the species that are delimited correctly. Which species tree maximizes the limit for a given wrong mapping remains open in general."
   }
  ],
  "lean4-phylo-species-tree/rabiee2020": [
@@ -2580,7 +2581,8 @@
    "text": "Find more forgiving conditions on gene tree support values under which wASTRAL-s remains statistically consistent, or conversely conditions under which it is misleading.",
    "kind": "theoretical",
    "tag": "problem",
-   "at": "Discussion, Limits and Future Work, p. 12"
+   "at": "Discussion, Limits and Future Work, p. 12",
+   "answer": "For independent genes and any quartet weights, so for support values calibrated or not, the Lean formalization lean4-wastral proves that the exact optimization of the weighted score is statistically consistent on any number of taxa when, on every quartet, the expected weight of the species tree's quartet topology strictly exceeds that of each alternative, and that on four taxa it is inconsistent when an alternative has a strictly larger expected weight. Under the MSC+Error+Support model it proves the lower bound of Proposition 1 on these gaps for wASTRAL-s when the bias $\\beta_Q$ is at most $1$, and refutes it for $\\beta_Q \\in (1, 2]$, which the definition of $\\beta_Q$ allows. On more than four taxa the per-quartet gaps are not necessary, although the proof of Theorem 1 (supp. p. 29) calls them so: on five taxa, with $\\theta_Q = 1/2$ on every quartet, quality $0$ and a bias toward an alternative on one quartet (expected weights $1/9$ for the species tree's topology and $1/4$ for the alternative) and quality $1$ without bias on the others, the species tree has a strictly larger expected score than every other binary tree (lean4-wastral, in Lean). Weaker conditions on the support values for more than four taxa, and conditions under which wASTRAL-s is misleading there, remain open."
   },
   {
    "id": "wastral.2",
@@ -2589,7 +2591,7 @@
    "tag": "problem",
    "state": "partial",
    "at": "Discussion, Limits and Future Work, p. 12; conjectured in Remark 1, Material and Methods (Optimization Algorithm), p. 17",
-   "answer": "A draft derives when the combination of quartet support and length weighting is consistent under calibrated reset channels, including the original exponential weight under specified topology-blind length errors. More general dependence and a larger-taxon observation model remain open here.",
+   "answer": "A draft derives when the combination of quartet support and length weighting is consistent under calibrated reset channels, including the original exponential weight under specified topology-blind length errors. More general dependence and a larger-taxon observation model remain open here. Each weighting alone is consistent under its model: the Lean formalization lean4-wastral proves that weighting by support is consistent on any number of taxa when the bound of Proposition 1 for wASTRAL-s is strictly positive on every quartet (Theorem 1), and that weighting by length with true gene tree topologies is consistent on any number of taxa under the naive and the variable-rate models, with no bound on the variation of the rates (Remark 1). The bound on the rates in the assumptions of Theorem 2 serves only its comparison of sample complexity, and Theorem 2 holds with the bound of the proof of Proposition 3, not with the printed one (lean4-wastral.1). The support model draws estimated topologies with their support and the length models keep the true topologies, so the hybrid weighting needs a joint model of support, topology error and branch length. The paper's Introduction states that wASTRAL-h is superior to unweighted ASTRAL in its theoretical guarantees under the MSC; the paper proves guarantees for wASTRAL-s and wASTRAL-bl and conjectures them for wASTRAL-h.",
    "by": [
     {
      "relation": "partial_answer",
@@ -2747,7 +2749,8 @@
    "text": "Improve the accuracy and speed of the DAC heuristic for the NP-hard weighted quartet problem, as ASTRAL's heuristics were improved from ASTRAL-I to ASTRAL-III.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion, Limits and Future Work, p. 12"
+   "at": "Discussion, Limits and Future Work, p. 12",
+   "answer": "Maximizing the weighted quartet score over binary trees is NP-hard, since with unit weights and complete gene trees it is the maximum quartet support problem of ASTRAL; the Lean formalization lean4-wastral proves this from lean4-astral's proof of the reduction of Lafond and Scornavacca (2019). It also proves the guarantees of the DAC algorithm (Algorithm S3) when the weights satisfy condition (6) for the species tree: it takes $O(n^{1.5+\\epsilon} kH)$ operations with arbitrarily high probability (Theorem 5), and it returns the species tree when each of its random subsamples has at least four species (Theorem 6); a subsample with fewer than four species has positive probability for each $n$, a probability that tends to $0$ as $n$ grows."
   },
   {
    "id": "wastral.7",
@@ -2906,7 +2909,8 @@
    "text": "Whether the inability of the ASTER tools to model gene flow and hybridization, under which the most frequent quartet gene tree need not match the species quartet, can be overcome by optimizing other scores.",
    "kind": "theoretical",
    "tag": "direction",
-   "at": "Discussion and Future Work, p. 3"
+   "at": "Discussion and Future Work, p. 3",
+   "answer": "Under the multispecies coalescent on a binary species tree, each quartet tree of the species tree is strictly the most probable quartet tree of a gene tree (Allman, Degnan, Rhodes 2011, doi:10.1007/s00285-010-0355-7). Under the network multispecies coalescent with independent inheritance at the reticulation, on the four-taxon network of Solís-Lemus, Yang and Ané (2016, Fig. 1, doi:10.1093/sysbio/syw030) with the parameters of their Table 1 (set 1, $\\gamma = 0.3$), the quartet tree of the major tree has probability about $0.30$, less than each alternative (about $0.35$); with common inheritance, where all lineages of a locus take the same parent, the major quartet tree is strictly the most probable on that network at all parameters. The Lean formalization lean4-aster proves these statements. It also proves, whatever the model of the data, that summed weights consistent for each quartet of a binary tree make the ASTER search return that tree with probability tending to one, whatever its choices; so a score consistent for each quartet of a tree displayed by the network, such as the major tree, would make the ASTER search a consistent estimator of that tree. Under the network multispecies coalescent, ASTRAL can return a tree that the network does not display, also in scenarios without anomalous quartets (Dinh, Baños 2025, doi:10.1093/molbev/msaf049). For a weaker target, asymptotically in the number of genes, every tree that maximizes the summed quartet score refines the tree of blobs of the network, with common inheritance, and with independent inheritance when the network has no anomalous quartets (Dai, Han, Molloy 2026, doi:10.1101/2025.11.05.686850; Rhodes, Allman, Ané, Baños 2026, preprint, doi:10.64898/2026.05.28.728501)."
   },
   {
    "id": "aster.3",
@@ -30558,7 +30562,7 @@
    "tag": "problem",
    "state": "partial",
    "at": "Materials and Methods (Statistical Consistency), p. 3303; also Discussions, p. 3299",
-   "answer": "A draft proves that minimum-cost rooting preserves the triple-LCA tags on loss-free gene trees. It gives a finite-sample guarantee and a positive-loss consistency interval under homogeneous pure duplication and loss with exact unrooted gene trees. The sufficient condition depends on the duplication rate, path lengths and taxon count. Draft results give small-loss consistency and a complementary condition under native ASTRAL-Pro rooting and tagging. When the family contains distinct species, contracting terminal monochromatic gene subtrees preserves all eligible roots and per-locus classes. The sufficient ancestral-branch condition permits arbitrarily long terminal branches and arbitrarily small positive terminal survival. Consistency for arbitrary ancestral rates and branch lengths remains open.",
+   "answer": "Under the GDL model, ASTRAL-Pro is statistically consistent for correctly rooted and tagged gene trees (Theorem 2), with all bipartitions and with the search space of Algorithm 2, and it stays consistent when each gene tree is rerooted on the branch above a node whose ancestors are all speciations (Claim 1); the Lean formalization lean4-astral-pro proves these statements. The paper's argument shows only that the species tree attains the largest score; the uniqueness that consistency needs comes from a gene family with no duplication and no loss, which is among the gene families with probability tending to one as their number grows, as in the proof of Theorem 1 of DISCO (Willson et al. 2022, doi:10.1093/sysbio/syab070). The formalization also proves that Algorithm 1 can tag a node wrongly, and can fail to return the true root, on gene families of positive probability under GDL. A draft proves that minimum-cost rooting preserves the triple-LCA tags on loss-free gene trees. It gives a finite-sample guarantee and a positive-loss consistency interval under homogeneous pure duplication and loss with exact unrooted gene trees. The sufficient condition depends on the duplication rate, path lengths and taxon count. Draft results give small-loss consistency and a complementary condition under native ASTRAL-Pro rooting and tagging. When the family contains distinct species, contracting terminal monochromatic gene subtrees preserves all eligible roots and per-locus classes. The sufficient ancestral-branch condition permits arbitrarily long terminal branches and arbitrarily small positive terminal survival. Consistency for arbitrary ancestral rates and branch lengths remains open.",
    "by": [
     {
      "relation": "partial_answer",
@@ -30799,7 +30803,7 @@
    "tag": "direction",
    "state": "partial",
    "at": "Discussions, p. 3299",
-   "answer": "ASTRAL-Pro 2 accepts multifurcating gene trees by resolving each polytomy at random and tagging the nodes of the resolution as duplications, which ignores every quartet anchored at a polytomy. Published ASTRAL-Pro2 and ASTRAL-Pro3 accept multifurcating gene trees through refinement. A draft identifies a case where refinement gives a resolved vote for an original star, and derives exact tripartition weights suppressing that vote while preserving supported per-locus classes. The score uses a supplied root and valid species-disjoint speciation tags.",
+   "answer": "ASTRAL-Pro 2 accepts multifurcating gene trees by resolving each polytomy at random and tagging the nodes of the resolution as duplications, which ignores every quartet anchored at a polytomy, including those whose topology the multifurcating tree determines, such as two leaves below one child of the polytomy and two below another. With every node of the resolution tagged as a duplication, the polytomy included, the per-locus score is the same for every resolution; the Lean formalization lean4-astral-pro2 proves this. Its report gives examples, not proved in Lean, where the score depends on the resolution: with only the nodes that the resolution creates tagged as duplications, with only the polytomy so tagged, and with the root placed after the resolution on an edge inside it and tagged by the test of Definition 1, as ASTER's implementation does. Published ASTRAL-Pro2 and ASTRAL-Pro3 accept multifurcating gene trees through refinement. A draft identifies a case where refinement gives a resolved vote for an original star, and derives exact tripartition weights suppressing that vote while preserving supported per-locus classes. The score uses a supplied root and valid species-disjoint speciation tags.",
    "by": [
     {
      "relation": "partial_answer",
@@ -30926,7 +30930,7 @@
    "tag": "problem",
    "state": "partial",
    "at": "Discussions, p. 3300; also Results (Statistical Consistency and Local Support), p. 3294",
-   "answer": "A draft gives two explicit consistency regimes for the original ASTRAL-Pro class score under DLCoal. One permits a positive duplication interval at any fixed loss rate. The other permits any fixed finite duplication rate when loss rates are low and coalescence is fast enough. The general case remains open.",
+   "answer": "Two special cases of DLCoal are settled by results of the paper that the Lean formalization lean4-astral-pro proves: without duplication and loss, ASTRAL-Pro on single-copy gene trees with every node tagged as a speciation returns the trees that ASTRAL returns and is statistically consistent under the multispecies coalescent; without incomplete lineage sorting, it is statistically consistent under the GDL model for correctly rooted and tagged gene trees (Theorem 2). A draft gives two explicit consistency regimes for the original ASTRAL-Pro class score under DLCoal. One permits a positive duplication interval at any fixed loss rate. The other permits any fixed finite duplication rate when loss rates are low and coalescence is fast enough. The general case remains open.",
    "by": [
     {
      "relation": "partial_answer",
@@ -31060,7 +31064,7 @@
    "kind": "theoretical",
    "tag": "direction",
    "at": "Supplementary Material, Sketch of proof of Claim 3",
-   "answer": "ASTRAL-Pro 2 replaces the dynamic program by a placement-based search whose running time grows linearly, not quadratically, with the number of genes. A tighter analysis of ASTRAL-Pro's own dynamic program is not known."
+   "answer": "Claim 3, the running time $O(D|X|^{1.73})$ of the dynamic program, is proved in Lean by lean4-astral-pro as a count of operations: at most $D(2|X|+1)^{1.73}$ evaluations of the tripartition weights, the search for the allowed tripartitions not counted (as in ASTRAL-III's Theorem 1, lean4-astral-iii.1), where $D$, the number of distinct gene tree tripartitions tagged as speciations, is at most the total number $N$ of leaves of the gene trees; Algorithm 2 adds at most $2nN$ bipartitions to those of ASTRAL-III's methods. As $D$ and $|X|$ both grow with the number of genes, the bound is super-quadratic in it, while ASTRAL-Pro 2 (Zhang, Mirarab 2022) describes the growth of ASTRAL-Pro's running time with the number of genes as quadratic (report of the Lean formalization lean4-astral-pro2). ASTRAL-Pro 2 replaces the dynamic program by a placement-based search whose work grows linearly with the number of genes: a run with $r$ rounds and a budget of $b$ interchanges on $n$ species reads the weights of at most $1000r(b+2)n^4$ tripartitions, whatever the gene trees, and each weight is a sum of one term per gene tree (proved in Lean by lean4-astral-pro2, which does not model the cost of a term). A tighter analysis of ASTRAL-Pro's own dynamic program is not known."
   },
   {
    "id": "astral-pro.9",
