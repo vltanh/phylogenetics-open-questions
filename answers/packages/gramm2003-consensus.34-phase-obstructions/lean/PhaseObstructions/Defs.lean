@@ -1,5 +1,10 @@
 module
-public import Mathlib
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+public import Mathlib.Tactic.Push
+public import Mathlib.Tactic.Choose
 
 @[expose] public noncomputable section
 namespace PhaseObstructions
@@ -74,5 +79,46 @@ def graphMatrix (v : ℕ) : Matrix (Fin v × Fin v) (v+1) :=
 
 def twoColourable {v : ℕ} (E : Finset (Fin v × Fin v)) : Prop :=
   ∃ c : Fin v → Bool, ∀ e ∈ E, c e.1 ≠ c e.2
+
+end PhaseObstructions
+
+namespace PhaseObstructions
+open scoped Classical
+open Finset
+variable {R : Type} {m : ℕ}
+
+def inevitable (rooted : Bool) (A : Matrix R m) (U : Finset R)
+    (i j : Fin m) (g : Bool × Bool) : Prop :=
+  (rooted = true ∧ g = (false,false)) ∨ ∃ r ∈ U, ∀ P, observed A P r i j g
+
+def partialTest (rooted : Bool) (A : Matrix R m) (U : Finset R) : Prop :=
+  ∀ i j, i ≠ j → ∃ g, ¬ inevitable rooted A U i j g
+
+def localFit (rooted : Bool) (A : Matrix R m) (U : Finset R) (n : ℕ) : Prop :=
+  ∀ V ⊆ U, V.card ≤ n → fits rooted A V
+
+def equations (rooted : Bool) (A : Matrix R m) (U : Finset R) : Prop :=
+  ∃ (P : Phase R m) (d : Fin m → Fin m → Bool), ∀ i j, i < j →
+    (∃ g, ¬ inevitable rooted A U i j g ∧ (g.1 ^^ g.2) ≠ d i j) ∧
+    ∀ r ∈ U, A r i = none → A r j = none → (P r i ^^ P r j) = d i j
+
+def bucket (A : Matrix R m) (U : Finset R) (c : R → R) (a : R) : Finset R :=
+  U.filter fun r => c r = a ∧ 2 ≤ (heterozygous A r).card
+
+def separated (A : Matrix R m) (U : Finset R) (c : R → R) : Prop :=
+  ∀ r ∈ U, ∀ s ∈ U, ∀ i j, i ≠ j → A r i = none → A r j = none →
+    A s i = none → A s j = none → c r = c s
+
+def bounded (A : Matrix R m) (U : Finset R) (c : R → R) (h : ℕ) : Prop :=
+  ∀ a, ((bucket A U c a).image (heterozygous A)).card ≤ h
+
+def minimalBad (rooted : Bool) (A : Matrix R m) (W : Finset R) : Prop :=
+  ¬fits rooted A W ∧ ∀ V, V ⊂ W → fits rooted A V
+
+def rowSearch [DecidableEq R] (rooted : Bool) (A : Matrix R m) :
+    ℕ → Finset R → Prop
+  | 0, U => fits rooted A U
+  | k + 1, U => fits rooted A U ∨
+      ∀ W ⊆ U, minimalBad rooted A W → ∃ r ∈ W, rowSearch rooted A k (U.erase r)
 
 end PhaseObstructions

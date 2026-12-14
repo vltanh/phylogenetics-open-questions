@@ -1,5 +1,5 @@
 """Exact deletion and phasing for finite ternary matrices, using row obstructions."""
-from itertools import combinations, product
+from itertools import chain, combinations, product
 
 
 def phases(row):
@@ -51,37 +51,135 @@ def scan(rows, kept, prescribed, rooted, width):
     return set(), resolution
 
 
-def repair(rows, k, rooted=True):
-    """Return (deleted indices, haplotype pairs keyed by retained index), or None."""
+def instance(rows, k):
     rows = tuple(tuple(row) for row in rows)
     width = len(rows[0]) if rows else 0
-    if k < 0 or any(len(row) != width or any(g not in (0, 1, 2) for g in row)
-                    for row in rows):
-        raise ValueError("expected rectangular ternary rows and a nonnegative budget")
+    if not isinstance(k, int) or k < 0 or any(
+            len(row) != width or any(g not in (0, 1, 2) for g in row) for row in rows):
+        raise ValueError("expected rectangular ternary rows and a nonnegative integer budget")
+    return rows, width
+
+
+def repair_plans(rows, k, rooted=True):
+    """Enumerate normalized plans for wide rows and branch on fixed-plan conflicts."""
+    rows, width = instance(rows, k)
     all_rows = frozenset(range(len(rows)))
     wide = [r for r in all_rows if rows[r].count(2) > 2]
-    prescribed = {}
+    q = sum(rows[r].count(2) - 1 for r in wide)
+    for tail in product((0, 1), repeat=q):
+        bits = iter(tail)
+        prescribed = {}
+        for r in wide:
+            choices = chain((0,), bits)
+            first = tuple(next(choices) if g == 2 else g for g in rows[r])
+            second = tuple(1 - b if g == 2 else g for g, b in zip(rows[r], first))
+            prescribed[r] = first, second
+        stack = [all_rows]
+        while stack:
+            kept = stack.pop()
+            core, witness = scan(rows, kept, prescribed, rooted, width)
+            if witness is not None:
+                return all_rows - kept, witness
+            if len(all_rows) - len(kept) < k:
+                stack.extend(kept - {r} for r in sorted(core, reverse=True))
+    return None
 
-    def branch(kept, budget):
-        conflict, witness = scan(rows, kept, prescribed, rooted, width)
-        if witness is not None:
-            return all_rows - kept, witness
-        if budget:
-            for r in sorted(conflict):
-                solution = branch(kept - {r}, budget - 1)
-                if solution is not None:
-                    return solution
-        return None
 
-    def assign(index):
-        if index == len(wide):
-            return branch(all_rows, k)
-        r = wide[index]
-        for prescribed[r] in phases(rows[r]):
-            solution = assign(index + 1)
-            if solution is not None:
-                return solution
-        del prescribed[r]
-        return None
+def overlap(rows):
+    """Maximum number of distinct supports in a component sharing pairs of sites."""
+    supports = {tuple(i for i, value in enumerate(row) if value == 2) for row in rows}
+    neighbours = {s: set() for s in supports if len(s) >= 2}
+    first = {}
+    for support in neighbours:
+        for pair in combinations(support, 2):
+            other = first.setdefault(pair, support)
+            neighbours[support].add(other)
+            neighbours[other].add(support)
+    unseen = set(neighbours)
+    largest = 0
+    while unseen:
+        stack, size = [unseen.pop()], 0
+        while stack:
+            current = stack.pop()
+            size += 1
+            fresh = neighbours[current] & unseen
+            unseen.difference_update(fresh)
+            stack.extend(fresh)
+        largest = max(largest, size)
+    return largest
 
-    return assign(0)
+
+def resolve(rows, kept, rooted):
+    """Solve the phase equations over GF(2). The low bit is the constant."""
+    width = len(rows[0]) if rows else 0
+    pivots = {}
+
+    def constrain(mask):
+        while mask > 1:
+            high = mask.bit_length() - 1
+            if high not in pivots:
+                pivots[high] = mask
+                return True
+            mask ^= pivots[high]
+        return mask == 0
+
+    def phase(r, i):
+        return 1 << (1 + width * r + i)
+
+    for index, (i, j) in enumerate(combinations(range(width), 2)):
+        pair = 1 << (1 + width * len(rows) + index)
+        forced = {(0, 0)} if rooted else set()
+        for r in kept:
+            a, b = rows[r][i], rows[r][j]
+            if a == b == 2:
+                if not constrain(pair ^ phase(r, i) ^ phase(r, j)):
+                    return None
+            elif a == 2:
+                forced.update(((0, b), (1, b)))
+            elif b == 2:
+                forced.update(((a, 0), (a, 1)))
+            else:
+                forced.add((a, b))
+        # A complete diagonal forces its parity, even if the pair bit is unused.
+        for d in (0, 1):
+            if (0, d) in forced and (1, 1 ^ d) in forced and not constrain(pair ^ d):
+                return None
+
+    # Nonpivot variables are zero. Each pivot uses only lower variables.
+    assignment = 1
+    for high in sorted(pivots):
+        if (pivots[high] & assignment).bit_count() % 2:
+            assignment |= 1 << high
+    result = {}
+    for r in kept:
+        first = tuple(int(bool(assignment & phase(r, j))) if x == 2 else x
+                      for j, x in enumerate(rows[r]))
+        second = tuple(1 - b if x == 2 else x for x, b in zip(rows[r], first))
+        result[r] = first, second
+    return result
+
+
+def minimal_conflict(rows, kept, rooted):
+    """Return an inclusion-minimal conflict given an infeasible restriction."""
+    core = frozenset(kept)
+    for r in sorted(kept):
+        smaller = core - {r}
+        if resolve(rows, smaller, rooted) is None:
+            core = smaller
+    return core
+
+
+def repair(rows, k, rooted=True):
+    """Return deleted indices and pairs on survivors, or None if k is insufficient."""
+    rows, _ = instance(rows, k)
+    all_rows = frozenset(range(len(rows)))
+    stack = [all_rows]
+    while stack:
+        kept = stack.pop()
+        assignment = resolve(rows, kept, rooted)
+        if assignment is not None:
+            return all_rows - kept, assignment
+        if len(all_rows) - len(kept) < k:
+            core = minimal_conflict(rows, kept, rooted)
+            stack.extend(kept - {r} for r in sorted(core, reverse=True))
+    return None

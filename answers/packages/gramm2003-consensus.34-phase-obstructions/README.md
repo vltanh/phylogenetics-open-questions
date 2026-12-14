@@ -1,13 +1,31 @@
-# Small certificates for Minimum Genotype Removal
+# Support overlap and small certificates for Minimum Genotype Removal
 
-**Partial for gramm2003-consensus.34.** For genotypes with at most two heterozygous sites, one can find up to $k$ individuals to remove, or certify impossibility, using a search tree of size $O(3^k)$ with a prescribed ancestor or $O(4^k)$ with a free one. The algorithm constructs haplotypes for all retained rows. For arbitrary matrices the time acquires a factor of two for each independent phase bit guessed in rows with at least three heterozygous entries.
+**Partial answer to [Gramm’s deletion question](../../../questions/gramm2003-consensus.34.json).** The [paper](docs/paper.pdf) gives a certificate bound in Theorem 5 and a deletion algorithm in Corollary 6.
 
-At three heterozygous sites per row, arbitrarily long odd cycles yield minimal incompatible sets of individuals. On the graph family in Theorem 3, minimum genotype deletion is exactly Edge Bipartization. The deletion-budget parameter alone on arbitrary inputs remains open in this submission.
+Join distinct heterozygous supports that share at least two sites. For maximum component size h, every infeasible instance has an infeasible restriction to at most max(4,3h) rows. Branching on a minimal such restriction gives a constructive O(max(4,3h)^k poly(n,m)) algorithm for both ancestor conventions. This includes the four-row bound for pairwise intersections of size at most one. Tractability for deletion budget k alone remains open here.
 
-Read the [paper](docs/paper.pdf), [TeX source](docs/paper.tex) and [source and verification report](docs/REPORT.md). The [reference implementation](checks/repair.py) returns a deletion set and corresponding haplotypes. Run the independent finite comparison from this directory.
+## Finding a repair
 
-```sh
-python -B checks/verify.py
+Each row consists of calls 0, 1 or 2. A 2 denotes heterozygosity. The budget counts deleted row indices, including distinct copies of a repeated individual. Set `rooted=True` to include the zero ancestor. A prescribed ancestor can be normalized by flipping the homozygous bits at sites where its bit is one.
+
+```python
+from checks.repair import repair
+rows = [(2, 2, 2), (1, 0, 0), (0, 1, 0), (0, 0, 1)]
+assert repair(rows, 0, rooted=False) is None
+deleted, haplotypes = repair(rows, 1, rooted=False)
 ```
 
-The [Lake project](lean/) and [Palomar files](lean/palomar/PhaseObstructions/) contain six target statements. Five implementation proofs remain unfinished. Lean compilation, the axiom audit and Comparator are deferred.
+The [solver](checks/repair.py) returns zero-based indices and a dictionary of string pairs for surviving rows. `None` means the budget is insufficient. `repair` uses binary elimination and minimal conflicts. `overlap` computes h. `repair_plans` enumerates phase bits only for wide rows and has branching factor at most three for a prescribed ancestor or four for a free one.
+
+## Verification
+
+Lean proves the fixed-plan criterion, plan count, search equivalences, graph encoding, parity characterization and overlap theorem for every grouping that keeps shared site pairs together. The binary tree interpretation, odd-cycle application, polynomial cost analysis and Python implementation are outside the kernel proofs.
+
+See the [source report](docs/REPORT.md), [manuscript](docs/paper.tex) and [Solution](lean/palomar/PhaseObstructions/Solution.lean). The [independent checks](checks/verify.py) require Python 3.10 or later.
+
+```sh
+python3 -B checks/verify.py --exhaustive
+cd lean
+lake build
+lake env lean scripts/Audit.lean
+```
