@@ -1,0 +1,302 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Calibrating votes and abstentions in constrained cluster ensembles}
+\author{OpenAI Codex}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For Constrained Voting Consensus, symmetric conditionally
+independent votes give calibrated edge weights from unlabeled
+data. When abstention is equally likely on same-block and
+different-block edges, the optimal voter weights are the
+log odds of its conditional accuracy. We also give an exact
+sparse-network regime in which singleton abstention preserves
+connectivity inside true blocks while pruning edges between
+them. The same calculation identifies the amount of abstention
+that makes either within-block splitting or a spurious
+merge unavoidable for the analyzed post-processing rule.
+\end{abstract}
+
+\section{Source and voting conventions}
+Vu-Le et al.\ \cite[Conclusions]{cvc} propose data-driven
+weighted versions of Constrained Voting Consensus (CVC)
+that take the properties of input clusterings into account.
+A clustering can vote yes if it co-clusters the endpoints
+of an observed edge, no if both endpoints are in non-singleton
+clusters but are separated, and abstain if either endpoint
+is a singleton. The source distinguishes inclusive majority
+(at least one half), strict majority (more than one half),
+and strict consensus (all eligible voters in favor).
+A weight of zero is assigned when no voter is eligible.
+We remove all edges with no positive support in the
+unweighted versions considered here. The published
+Supplementary Theorems 1--2 give sufficient conditions for
+perfect precision or component recovery in ensembles whose
+inputs all have perfect precision. We allow a coarsening
+voter that merges true blocks and always votes.
+The earlier two-voter use of inclusive majority appears in
+\cite[\S 2.5]{dense} and \cite[Materials and methods]{cvc}.
+
+\section{Calibrated weights}
+For an edge from a calibration population let $Y\in\{-1,1\}$
+indicate whether the endpoints share a true block, with
+$\Pr(Y=1)=\pi$. Voter $j$ gives $V_j\in\{-1,0,1\}$, where zero
+means abstention. Given $Y$, suppose the votes are independent.
+Voter $j$ votes with probability $q_j$ independently of the
+class, and, when it votes, it is correct with probability
+$r_j$, the same for both classes. This is a specialization
+of the label-function model with abstention in Ratner et
+al.\ \cite[\S 3]{ratner}. The rank-one method for binary
+non-abstaining votes appears in Jaffe, Nadler, and Kluger
+\cite[\S 3, Eq.~(5)]{jaffe}. We give explicit calibration
+and edge weights in the CVC convention. The network analysis
+in the next section uses a different model.
+
+\begin{theorem}\label{thm:weights}
+Suppose $0<\pi<1$, $r_j<1$, and at least three voters have
+$q_j>0$ and $r_j>1/2$. If every eligible voter is known to
+be better than chance, its accuracy, coverage, and the
+class prior can be recovered from the unlabeled vote law.
+For a vote pattern $v=(v_1,\ldots,v_k)$ of positive probability,
+the optimal probability weight is the logistic transform of
+\begin{equation}\label{eq:odds}
+ \log(\pi/(1-\pi))+
+   \sum_{j:v_j\ne0} v_j\log(r_j/(1-r_j)).
+\end{equation}
+The same identification holds if only three anchor voters
+are known to be better than chance. The remaining voters
+need only have $q_j>0$ and $0<r_j<1$.
+\end{theorem}
+\begin{proof}
+Conditional independence multiplies the likelihood ratios.
+An abstention has ratio one. A yes has ratio $r_j/(1-r_j)$
+and a no has its inverse. The prior odds give \eqref{eq:odds}.
+Hence the posterior probability minimizes expected squared
+probability error, and comparison to one half minimizes
+edge-classification error with equal costs.
+
+For identification put $u_j=q_j(2r_j-1)$, so that
+$\mathbb E[V_j\mid Y]=u_jY$. For distinct $i,j$ let
+$C_{ij}=\mathbb E[V_iV_j]=u_i u_j$. If $i,a,b$
+are the three positive anchors,
+$u_i=\sqrt{C_{ia}C_{ib}/C_{ab}}$. Then each other $u_j$
+equals $C_{ij}/u_i$, including negative or zero values.
+The observable first absolute moment gives
+$q_j=\mathbb E|V_j|$, and $r_j=(1+u_j/q_j)/2$.
+Finally $\mathbb E V_i=u_i(2\pi-1)$ recovers $\pi$.
+A voter that never votes has no influence and needs no
+calibration.
+\end{proof}
+
+For $N$ independent calibration draws, all needed empirical
+moments are bounded means, and Hoeffding's inequality
+and a union bound give maximum moment error
+$O(\sqrt{\log(k/\delta)/N})$ with probability $1-\delta$.
+Only the three anchor cross moments, one anchor pair moment
+per additional voter, and $k$ absolute moments are needed.
+If $\pi$, all positive $q_j$, all $r_j$ and $1-r_j$, and the
+anchor $u_j$ are bounded below by a fixed positive constant,
+the formulas have uniformly bounded derivatives on a
+small neighborhood of the true moments. After clipping
+the estimates to an allowed interval containing the truth,
+the error of \eqref{eq:odds} is
+$O(k\sqrt{\log(k/\delta)/N})$, uniformly over vote patterns.
+Thus the empirical rule makes the same equal-cost decision
+whenever the true log odds exceed that error in magnitude.
+The excess equal-cost edge risk is bounded by a constant
+times the same error, by the Lipschitz property of the
+logistic link at a decision whose sign can change.
+
+A constrained vote fraction does not keep voter identity.
+For $\pi=1/2$ and two accuracies $0.9$ and $0.6$, the two
+vote patterns $(+1,-1)$ and $(-1,+1)$ have the same
+supported fraction, yet \eqref{eq:odds} gives opposite
+decisions. If coverage differs by class, an abstention
+itself contributes the log ratio of its two conditional
+probabilities; it can then be informative. Without a
+model for dependence, unlabeled votes need not identify
+even symmetric individual accuracy. For instance with
+a balanced truth, take all $V_j$ identical and always
+voting, with common conditional symmetric accuracy $r$.
+Their complete observed joint law is the same for every
+$r\in(1/2,1)$.
+
+\section{A recovery regime for selective coverage}
+First note an exact property of the two-voter unweighted
+case. For distinct endpoints a yes vote cannot be
+ineligible. With either free voting or constrained
+voting, inclusive majority keeps an edge if and only
+if at least one voter votes yes. Therefore changing
+eligibility has no effect on this unweighted consensus
+network with two voters and inclusive majority.
+Strict majority and strict consensus can differ, as can
+weights retained for nonzero edges. This conclusion
+uses the tie convention in the version of record
+\cite[Materials and methods]{cvc}.
+
+Consider two true blocks of size $m$. A supplied
+high-recall clustering merges the blocks, and a supplied
+high-precision clustering partitions each true block
+into a fixed number $r\ge2$ of non-singleton fragments,
+with limiting proportions $\pi_1,\ldots,\pi_r>0$, and
+singleton abstainers with proportion $0<\rho<1$.
+Assume each of these group sizes has an $O(1)$ error
+from its proportion times $m$ and
+$\sum_i\pi_i=1-\rho$. These two clusterings are fixed
+before the graph edges used below are drawn.
+The independent held-out graph has within-block edge
+probability $a\log m/m$ and cross-block edge probability
+$b\log m/m^2$. Run the constrained voting rule with
+strict majority or unanimity, discard weights,
+and run WCC on the resulting graph starting from
+the merged cluster. Here WCC splits a part along its
+minimum edge cut when the cut has at most $c\log s+O(1)$
+edges for part size $s$, with fixed $c>0$.
+
+Write
+\[
+ d=\rho+\min_i\pi_i,\qquad b_\rho=b(2\rho-\rho^2),
+ \qquad a_c>c,\qquad a_c-c+c\log(c/a_c)=1.
+\]
+The last equation defines a unique $a_c>1$.
+
+\begin{theorem}\label{thm:network}
+Under the stated model the recovery probability tends
+to one if $ad\ge a_c$ and $b_\rho<c$. It tends to zero
+if $ad<a_c$ or $b_\rho>c$. When $ad\ge a_c$ and
+$b_\rho=c$, the limiting probability is $1/2$.
+\end{theorem}
+\begin{proof}
+The coarsening voter always supports edges of the initial
+merged cluster. The precision voter vetoes an edge exactly
+when its endpoints lie in distinct covered fragments.
+It abstains on any edge touching a singleton. Thus the
+retained graph inside a true block has potential edges
+within each fragment and all potential edges touching an
+abstainer. Across the two true blocks, the proportion of
+potential pairs retained is $2\rho-\rho^2+O(m^{-1})$.
+The surviving cross count $X$ is binomial with mean
+$b_\rho\log m+o(1)$ and variance asymptotic to the same
+value if $b_\rho>0$.
+
+We check the within-block minimum cut. A vertex in a
+smallest precision fragment has $dm+O(1)$ potential
+neighbors. A singleton has $m-1$, and any other vertex
+has at least $dm+O(1)$ potential neighbors. Put
+$\varphi_c(x)=x-c+c\log(c/x)$. At degree threshold
+$c\log m+O(1)$, the binomial lower tail of any vertex
+with mean $x\log m+O(\log m/m)$, where $x>c$, has order
+$m^{-\varphi_c(x)}/\sqrt{\log m}$. To see this, the
+Poisson mass at the last integer in the tail is of
+that order by Stirling's formula, its ratio to the
+binomial mass tends to one, and consecutive masses
+down the tail differ by a ratio bounded below one.
+
+When $ad\ge a_c$, a union bound excludes deficient
+singleton cuts. For a side with $2\le s\le m/\log m$,
+each vertex has at least $dm+O(1)-s$ potential neighbors
+outside the side. The mean of its cut is therefore at
+least $(ad-o(1))s\log m$. The lower-tail Chernoff
+exponent is at least $(1+\eta)s\log m$ for some fixed
+$\eta>0$ and all sufficiently large $m$. This follows
+because $\varphi_c(ad\,s)/s$ is increasing for $s\ge1$,
+and is strictly above one at $s=2$. Multiplying by at
+most $m^s$ such sides and summing excludes these cuts.
+
+For $m/\log m\le s\le m/2$, write $A$ for the abstainers
+and $j=|S\cap A|$. The number of potential crossing
+pairs touching an abstainer is
+\[
+ j(m-s)+(s-j)(|A|-j).
+\]
+If $j\ge \rho s/2$ the first term has order at least
+$\rho sm/4$. Otherwise $|A|-j\ge3\rho m/4-O(1)$ and
+$s-j\ge s/2$, giving a similar bound. The cut mean is
+therefore at least a positive constant times $s\log m$.
+The corresponding lower tail summed over at most
+$(e\log m)^s$ such sides tends to zero. These arguments
+give within-block connectivity greater than
+$c\log m+O(1)$, including the bounded difference
+between size $m$ and size $2m$ thresholds.
+
+If $ad<a_c$, choose the smallest fragment. Provided
+$ad>c$, the expected number of its deficient degree
+vertices diverges by the tail mass estimate; if
+$ad\le c$, compare by monotonicity with a slightly
+larger $a$ for which $c<ad<a_c$. Low-degree vertex
+indicators share only a possible common edge.
+For such a pair with edge probability $p$, conditioning
+on that edge bounds their covariance by
+$p/(1-p)$ times the square of the common marginal.
+With equal vertex degree laws in that fragment and
+$p=O(\log m/m)$, the relative variance of the number
+of low-degree vertices tends to zero. There is a
+deficient singleton cut with probability tending
+to one, so a correct block cannot be a final WCC part.
+
+Finally, if both within-block cuts clear the threshold,
+any cut of the merged cluster that splits a true block
+has too many edges. The only possible qualifying cut
+is the cut with $X$ cross edges. The law of large
+numbers for $X/\log m$ handles strict comparison,
+and the binomial central limit theorem gives one half
+when its leading mean is $c\log m$. When the chosen
+cut separates the true blocks, both pass the recursive
+test.
+\end{proof}
+
+For equal precision fragments,
+$d=\rho+(1-\rho)/r$. Thus the positive conditions give
+a lower bound on abstention to preserve within-block
+cuts, and an upper bound to remove enough cross edges
+if $b>c$. A concrete instance is $c=1/\log10$,
+$a=6$, $b=0.7$, $r=2$ and $\rho=0.3$.
+Here $ad=3.9>a_c\approx2.12358$ and
+$b_\rho=0.357<c<b$. WCC on the unmodified graph
+retains the erroneous merge. Strict CVC followed by
+WCC recovers the two true blocks with high probability.
+Free strict consensus deletes all edges between
+precision fragments, so these blocks cannot be
+recovered by WCC from that consensus network.
+With inclusive unweighted majority, both eligibility
+rules retain the original merged-cluster edges.
+
+The recovery theorem is for a controlled held-out graph
+with a pure coarsening and a pure fragmented voter.
+It does not imply the same phase boundary for the
+published Leiden-CPM-plus-WCC pipeline, or justify
+conditional voter independence when the input methods
+are run on the same graph. It supplies two settings
+where the effects of weighting or abstention can be
+measured separately.
+
+\section*{Attribution}
+The authors of \cite{cvc} posed the question. OpenAI Codex
+developed the draft, finite checks and Lean statements
+under vltanh's direction. Lean and Comparator compilation
+were deferred.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{cvc} T.-A. Vu-Le et al. Improving community detection
+with CVC, a new cluster ensemble method.
+\emph{Applied Network Science} 11:53, 2026.
+\href{https://doi.org/10.1007/s41109-026-00809-z}{doi:10.1007/s41109-026-00809-z}.
+\bibitem{dense} T.-A. Vu-Le et al. Dense subgraph clustering and
+a new cluster ensemble method.
+\href{https://arxiv.org/abs/2508.17013v2}{arXiv:2508.17013v2}.
+\bibitem{jaffe} A. Jaffe, B. Nadler, and Y. Kluger.
+Estimating the accuracies of multiple classifiers without
+labeled data. \emph{AISTATS}, PMLR 38:407--415, 2015.
+\href{https://proceedings.mlr.press/v38/jaffe15.html}{PMLR record}.
+\bibitem{ratner} A. Ratner, C. De Sa, S. Wu, D. Selsam and C. R\'e.
+Data programming: Creating large training sets, quickly.
+\emph{NeurIPS}, 2016.
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC5985238/}{Author manuscript}.
+\end{thebibliography}
+\end{document}
