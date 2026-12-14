@@ -1,34 +1,157 @@
-version: "v0.4"
+version: v0.4
 project:
-  name: The arity threshold for transferring level-one subnet displays
-  description: Finite classification and graph witnesses for joint display of level-one trinets and the sharp all-arity threshold.
-  authors: ["Formal Phylogenetics research draft"]
-  responsible_maintainers: ["The-Anh Vu-Le"]
+  name: Information in induced subnetworks and the minimum level of a joint display
+  description: Every internal vertex of a recoverable network survives in every restriction containing a suitable
+    pair of labels. A weighted pair cover bounds the source order, so a complete k-deck determines a finite
+    list of all possible sources and a test for the extra information over smaller decks. For binary level-one
+    observations with one private label each, the exact minimum display level is the maximum of the core level
+    and the largest component size of the request graph. The same construction minimizes the total reticulation
+    count, which equals the core count plus the number of distinct cycle requests. The sharp worst case for
+    the level on m shared labels is 2m²−m−3. Transfer fails at every arity k ≥ 3, already on k+1 labels. At
+    fixed k selected observations can force level n−O(√n) along an infinite sequence.
+  authors:
+  - Anonymous
+  responsible_maintainers:
+  - The-Anh Vu-Le
   license: Apache-2.0
 classification:
-  arxiv: ["math.CO", "q-bio.PE"]
-  msc2020: ["05C90", "92D15"]
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 05C90
+  - 92D15
 sources:
-  - title: The arity threshold for transferring level-one subnet displays
-    type: original-proof
-    location: docs/paper.tex
-    relationship: other
-  - title: "Binets: Fundamental Building Blocks for Phylogenetic Networks"
-    id: "doi:10.1007/s11538-017-0275-4"
-    location: Sections 2, 4 and 8
-    relationship: background
+- title: Information in induced subnetworks and the minimum level of a joint display
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: formalizes
+  note: Lean proves vertex visibility, the weighted and complete bounds, finite source equality and invariant
+    tests for numbered graphs with labelled observations. The effective enumeration and nesting argument are
+    in the manuscript. Lean proves the block and marked reticulation bounds, code histogram, connectivity test
+    and arithmetic estimate. The optimum and pair reductions assume the forcing and construction data established
+    in the paper. The graph classification, unconditional obstruction and graph counts in GraphGoals are proposition
+    definitions.
+- title: 'Binets: Fundamental Building Blocks for Phylogenetic Networks'
+  id: doi:10.1007/s11538-017-0275-4
+  location: Sections 2, 4 and 8
+  relationship: background
 automation:
   methods:
-    - method: agent
-      framework: OpenAI Codex
-      tool_setup: OpenAI Codex developed the proof, draft and finite checks at the maintainer's request. The finite enumerator and restriction code derive from the repository's PR 599.
+  - method: agent
+    framework: OpenAI Codex
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    prompting_notes: Determine what complete decks reveal and when binary level-one observations require higher-level
+      displays.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 review:
-  status: unchecked
-  notes: All three formal proofs are open. Lean, comparator and kernel axiom checks were deferred.
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 status:
-  scope: Graph-level classification of compatible overlapping triples, finite counts up to labelled isomorphism and the all-arity obstruction.
-  sorry_count: 3
+  scope: Lean proves vertex visibility, the weighted and complete bounds, finite source equality and invariant
+    tests for numbered graphs with labelled observations. The effective enumeration and nesting argument are
+    in the manuscript. Lean proves the block and marked reticulation bounds, code histogram, connectivity test
+    and arithmetic estimate. The optimum and pair reductions assume the forcing and construction data established
+    in the paper. The graph classification, unconditional obstruction and graph counts in GraphGoals are proposition
+    definitions.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 fidelity:
-  divergences: Numbered graph vertices and taxa encode finite networks. Pairs are counted up to leaf-labelled graph isomorphism. Graph certificates are given in the paper and Python.
+  divergences: Lean proves vertex visibility, the weighted and complete bounds, finite source equality and invariant
+    tests for numbered graphs with labelled observations. The effective enumeration and nesting argument are
+    in the manuscript. Lean proves the block and marked reticulation bounds, code histogram, connectivity test
+    and arithmetic estimate. The optimum and pair reductions assume the forcing and construction data established
+    in the paper. The graph classification, unconditional obstruction and graph counts in GraphGoals are proposition
+    definitions. Transfer fails for trinets and every larger arity. For the complete labelled collection in
+    Section 8 the finite source partition characterizes exactly what is learned on any given input, including
+    any computable invariant. This uses the recoverability convention of Section 2.3. The separate question
+    about universal determination of reticulation counts is outside the claim.
+alignment:
+  status: lean-verified
+  statements:
+  - lean: ArityThresholdChallenge.vertex_visible
+    module: ArityThreshold.Solution
+    status: lean-verified
+    source: Theorem 3, survival at every stage of unary suppression
+  - lean: ArityThresholdChallenge.deck_bound
+    module: ArityThreshold.Solution
+    status: lean-verified
+    source: Theorem 4, uniform incidence bound
+  - lean: ArityThresholdChallenge.fibre_exact
+    module: ArityThreshold.Solution
+    status: lean-verified
+    source: Theorem 4, exact finite set of numbered sources
+  - lean: ArityThresholdChallenge.property_range
+    module: ArityThreshold.Solution
+    status: lean-verified
+    source: Theorem 4, range of a natural-valued invariant
+  - lean: ArityThresholdChallenge.vertex_cap
+    module: ArityThreshold.Solution
+    status: lean-verified
+    source: Theorem 4, binary vertex bound
+  - lean: ArityThresholdChallenge.block_bound
+    module: ArityThreshold.Solution
+    status: lean-verified
+    source: Theorem 7, lower bound from marked reticulations and contacts
+  - lean: ArityThresholdChallenge.assembly_optimum
+    module: ArityThreshold.Solution
+    status: lean-verified
+    source: Theorem 7, optimum from core bound, forcing and assignment
+  - lean: ArityThresholdChallenge.no_transfer
+    module: ArityThreshold.Solution
+    status: lean-verified
+    source: Theorem 7, obstruction from touching marked blocks
+  - lean: ArityThresholdChallenge.local_test
+    module: ArityThreshold.Solution
+    status: lean-verified
+    source: Theorem 7, level-one criterion in the request graph
+  - lean: ArityThresholdChallenge.all_linked
+    module: ArityThreshold.Solution
+    status: lean-verified
+    source: Theorem 10, width for connected requests
+  - lean: ArityThresholdChallenge.extension_counts
+    module: ArityThreshold.Solution
+    status: lean-verified
+    source: Corollary 8, distribution on codes
+  - lean: ArityThresholdChallenge.exceptional_codes
+    module: ArityThreshold.Solution
+    status: lean-verified
+    source: Corollary 8, exceptional code pairs
+  - lean: ArityThresholdChallenge.core_maximum
+    module: ArityThreshold.Solution
+    status: lean-verified
+    source: Theorem 10, upper bound from slot counts
+  - lean: ArityThresholdChallenge.transfer_from_data
+    module: ArityThreshold.Solution
+    status: lean-verified
+    source: Corollary 8, pair criterion given PairData
+  - lean: ArityThresholdChallenge.obstruction_from_data
+    module: ArityThreshold.Solution
+    status: lean-verified
+    source: Corollary 9, obstruction given conflicting PairData
+  - lean: ArityThresholdChallenge.cover_bound
+    module: ArityThreshold.Solution
+    status: lean-verified
+    source: Theorem 4, weighted pair coverage
+  - lean: ArityThresholdChallenge.determines_iff
+    module: ArityThreshold.Solution
+    status: lean-verified
+    source: Theorem 4, singleton criterion
+  - lean: ArityThresholdChallenge.information_gain
+    module: ArityThreshold.Solution
+    status: lean-verified
+    source: Theorem 4, comparison of realized decks
+  - lean: ArityThresholdChallenge.marked_bound
+    module: ArityThreshold.Solution
+    status: lean-verified
+    source: Theorem 7, lower bound with distinct reticulations outside the core
+  - lean: ArityThresholdChallenge.restriction_joins
+    module: ArityThreshold.Solution
+    status: lean-verified
+    source: Lemma 1, monotonicity of the reticulation count

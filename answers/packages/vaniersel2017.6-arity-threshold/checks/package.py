@@ -1,36 +1,33 @@
-"""Recreate or check the independent Challenge and matching Solution signatures."""
-from pathlib import Path
+"""Compare independent definitions, target signatures and permitted axioms."""
 import argparse
 import json
+from pathlib import Path
 import re
 
-root = Path(__file__).resolve().parents[1] / 'lean'
-out = root / 'palomar' / 'ArityThreshold'
-defs = (root / 'ArityThreshold/Defs.lean').read_text()
-results = (root / 'ArityThreshold/Results.lean').read_text()
-body = results.split('namespace ArityThreshold\n', 1)[1]
-challenge = defs + '\nnamespace ArityThresholdChallenge\nopen ArityThreshold\n' + body.replace(
-    'end ArityThreshold\n', 'end ArityThresholdChallenge\n')
-solution = results.replace('public import ArityThreshold.Defs', 'public import ArityThreshold.Results').replace(
-    'namespace ArityThreshold\n', 'namespace ArityThresholdChallenge\nopen ArityThreshold\n').replace(
-    'end ArityThreshold\n', 'end ArityThresholdChallenge\n')
-args = ('A B ha hb e f he hf shared hs agrees', 'k hk', 'e f he hf shared hs')
-names = re.findall(r'^theorem (\w+)', results, re.M)
-for name, binders in zip(names, args, strict=True):
-    solution = solution.replace('  sorry', '  exact ArityThreshold.' + name + ' ' + binders, 1)
-config = {'challenge_module': 'ArityThreshold.Challenge', 'solution_module': 'ArityThreshold.Solution',
-          'theorem_names': ['ArityThresholdChallenge.' + name for name in names],
-          'definition_names': [], 'permitted_axioms': ['propext','Quot.sound','Classical.choice'],
-          'enable_nanoda': True}
-files = {'Challenge.lean': challenge, 'Solution.lean': solution,
-         'comparator.json': json.dumps(config, indent=2) + '\n'}
 parser = argparse.ArgumentParser()
-parser.add_argument('--check', action='store_true')
-ns = parser.parse_args()
-for name, value in files.items():
-    path = out / name
-    if ns.check:
-        assert path.read_text() == value, name
-    else:
-        path.write_text(value)
-print('Three independent Challenge targets and corresponding Solution signatures synchronized.')
+parser.add_argument('--check',action='store_true',help='Check the packaged statements.')
+parser.parse_args()
+if not __debug__:
+    raise SystemExit('Run Python with assertions enabled')
+root = Path(__file__).resolve().parents[1]/'lean'
+out = root/'palomar/ArityThreshold'
+defs = (root/'ArityThreshold/Defs.lean').read_text()
+solution = (out/'Solution.lean').read_text()
+challenge = (out/'Challenge.lean').read_text()
+cfg = json.loads((out/'comparator.json').read_text())
+assert cfg['challenge_module']=='ArityThreshold.Challenge'
+assert cfg['solution_module']=='ArityThreshold.Solution'
+assert set(cfg['permitted_axioms'])=={'propext','Quot.sound','Classical.choice'}
+assert set(cfg['external_kernels'])=={'nanoda','con-ron'}
+assert challenge.startswith(defs+'\nnamespace ArityThresholdChallenge\n')
+assert 'sorry' not in solution and 'ArityThreshold.Challenge' not in solution
+pattern = r'^theorem (\w+) (.*?) :='
+headers = re.findall(pattern,solution,re.M|re.S)
+assert headers and headers==re.findall(pattern,challenge,re.M|re.S)
+ids = ['ArityThresholdChallenge.'+name for name,_ in headers]
+assert len(set(ids))==len(ids) and ids==cfg['theorem_names']
+assert challenge.count('  sorry')==len(ids)
+for name,stmt in headers:
+    signature = 'theorem '+name+' '+stmt+' :='
+    assert any(signature in p.read_text() for p in (root/'ArityThreshold').glob('*.lean')),name
+print('Definitions and signatures agree with the independent Challenge.')

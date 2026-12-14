@@ -1,26 +1,37 @@
-# When level-one subnet displays transfer
+# Information in induced subnetworks and the minimum level of a joint display
 
-**Partial for the compound question `vaniersel2017.6`.** The transfer question has a negative answer at every arity from three onward. Two level-one observations can come from a binary level-two network while no binary level-one network displays them both. For observations of arity (k), (k+1) taxa suffice. The more general request for a characterization of the information in arbitrary (k)-net collections remains open. [Paper](docs/paper.pdf) · [TeX](docs/paper.tex)
+[Question](../../../questions/vaniersel2017.6.json) · [Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Lean statements](lean/palomar/ArityThreshold/Solution.lean)
 
-For triples `acd` and `bcd`, there are 432 pairs of labelled binary level-one trinets agreeing on their common binet. Nine pairs have minimum display level zero, 417 have minimum level one, and six require level two. The manuscript names all six, with two explicit four-leaf witness graphs generating them up to relabelling.
+[Van Iersel et al., Section 8](https://doi.org/10.1007/s11538-017-0275-4) ask whether the level-one transfer theorem holds for trinets and what extra information larger induced networks provide. All restrictions retain the original leaf labels and all paths below the lowest stable ancestor.
 
-Van Iersel et al., Section 8, ask whether Theorem 3 for binets extends to trinets. Their Section 2.3 uses lowest-stable-ancestor restriction and collapse of unary vertices and parallel arcs. Huber et al., Theorem 4, prove level-one display NP-complete. Their theorem does not require negative instances to have higher-level witnesses. Prior repository PR 599 recorded the 426-of-432 level-one count for two triples. The new contribution identifies all exceptional types, certifies that all six have level-two witnesses and extends transfer failure to every arity above two. The published results on proper-subset indistinguishability and recovery of cut-arc sets are credited separately in the paper. [Original question](https://doi.org/10.1007/s11538-017-0275-4) · [Prior hardness theorem](https://doi.org/10.1007/s00453-015-0069-8) · [PR 599](https://github.com/vltanh/phylogenetics-open-questions/pull/599)
+## Information in a complete deck
 
-## Reproduction and formal targets
+An internal vertex survives whenever a suitable pair of leaves is selected. With n total labels, each internal vertex therefore appears on at least binomial(n−2,k−2) cards of a complete k-deck. This gives an explicit order bound for enumerating every recoverable source, even with unrestricted degrees. The possible values of an invariant form a finite set. It is newly determined exactly when that set becomes a singleton on the finer class but varies across the coarser class.
+
+[Source search](checks/visibility.py) compares labelled graphs up to isomorphism. Its `fibre` function accepts a set of label names and a dictionary from observed subsets to reduced graphs. The subsets must cover every pair. The search is exhaustive and intended for small examples.
+
+## Minimum display level
+
+Two observations on overlapping triples can require level two. For matching ordered pairs the frequencies at levels zero, one and two are 9, 417 and 6. The exceptions have distinct gall paths around their common fork. A single construction minimizes both level and total reticulation count. More generally, for level-one extensions on m common labels and one private label each, the sharp maximum minimum level is 2m²−m−3. Even with fixed arity k ≥ 3, selected level-one observations can force level n−O(√n).
+
+[Assembly](checks/assembly.py) constructs simultaneous witnesses. [Graph tests](checks/joint.py) compare extension codes with fork and gall enumeration and compute the actual levels by biconnected decomposition. [Trinet tests](checks/verify.py) check the exceptional pairs and explicit witnesses. The enumeration uses the [trinet package](https://github.com/vltanh/phylogenetics-open-questions/pull/599). The graph representation follows the [binet package](https://github.com/vltanh/phylogenetics-open-questions/pull/688).
+
+## Formal scope
+
+Lean proves vertex visibility, the weighted and complete bounds, finite source equality and invariant tests for numbered graphs with labelled observations. The effective enumeration and nesting argument are in the manuscript. Lean proves the block and marked reticulation bounds, code histogram, connectivity test and arithmetic estimate. The optimum and pair reductions assume the forcing and construction data established in the paper. The graph classification, unconditional obstruction and graph counts in GraphGoals are proposition definitions.
+
+[Definitions](lean/ArityThreshold/Defs.lean) · [Proof map](lean/README.md) · [Comparator](lean/palomar/ArityThreshold/comparator.json)
+
+## Reproduction
+
+Use Python 3.10 or later with assertions enabled. Run from the package directory.
 
 ```sh
-python -B checks/verify.py
-python -B checks/package.py --check
+python3 -B checks/visibility.py
+python3 -B checks/verify.py
+python3 -B checks/joint.py
+python3 -B checks/package.py --check
+cd lean
+lake build
+lake env lean scripts/Audit.lean
 ```
-
-The first command enumerated 723 labelled level-one four-leaf graphs via canonical expressions, formed the induced profiles, checked class identities and counts, and recomputed both explicit witness restrictions by graph paths and vertex suppression. The second synchronized the standalone Challenge and Solution signatures against the proof-source targets. Tectonic compiled the PDF and the formalization metadata passed JSON-schema validation.
-
-| Lean declaration | Mathematical content and source bridge |
-| --- | --- |
-| `two_trinet_classification` | The fork and gall restrictions are genuine induced graph subnets. Fixed injections give the exclusive and overlapping labels. The six exceptions use three explicit numbered DAG shapes and leaf-labelled isomorphism. |
-| `profile_counts` | A family of 432 representatives covers the matching pairs exactly once up to labelled isomorphism. It contains nine tree-realizable and 426 level-one-realizable classes. |
-| `arity_threshold` | Two distinct (k)-subsets of a ((k+1))-set have binary level-one observations, a simultaneous binary display of level at most two and no simultaneous level-one display. |
-
-The [pinned Lake project](lean) includes independent Challenge definitions, wrappers, configuration and metadata. All three proof bodies remain `sorry` in [Results.lean](lean/ArityThreshold/Results.lean). Compilation, axiom checking, Comparator and Palomar preflight are deferred. OpenAI Codex developed the mathematics, code and draft at the direction of The-Anh Vu-Le. The implementation adapts the Apache-licensed PR 599 enumerator and graph checker. The graph representation builds on the [canonical binet package](https://github.com/vltanh/phylogenetics-open-questions/pull/688).
-
-The Palomar registry metadata parser accepted the original-proof provenance, project description and remaining metadata fields.

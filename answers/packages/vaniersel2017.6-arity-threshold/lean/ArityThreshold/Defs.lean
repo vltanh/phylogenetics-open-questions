@@ -1,5 +1,21 @@
 module
-public import Mathlib
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Fin.Tuple.Basic
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Logic.Relation
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.Prod
 @[expose] public section
 
 namespace ArityThreshold
@@ -18,9 +34,7 @@ noncomputable def deg {s : ℕ} (p : Fin s → Prop) : ℕ :=
 def dominates {n : ℕ} (M : Net n) (v w : Fin M.size) : Prop :=
   v = M.root ∨ v = w ∨ ¬ Reach (fun a b => M.edge a b ∧ a ≠ v ∧ b ≠ v) M.root w
 
-/-- All networks in the challenge are recoverable and have ordinary branching
-vertices and two-parent, single-child reticulations. This contains every binary
-source and each of the constructed multifurcating targets. -/
+/-- The root is the lowest stable ancestor of all labels. -/
 def Net.Valid {n : ℕ} (M : Net n) : Prop :=
   Function.Injective M.leaf ∧
   (∀ v, Reach M.edge M.root v ∧ ¬ Relation.TransGen M.edge v v) ∧
@@ -90,4 +104,110 @@ def exceptional (A B : Net 3) : Prop :=
 def fits {n k : ℕ} (P : Net n → Prop) (e f : Fin k ↪ Fin n) (A B : Net k) : Prop :=
   ∃ M : Net n, M.Binary ∧ P M ∧ Subnet M e A ∧ Subnet M f B
 
+open Finset Relation
+open scoped Classical
+noncomputable section
+
+variable {s : ℕ}
+
+def DAG (E : Edges s) := ∀ v, ¬ TransGen E v v
+
+def Free (E : Edges s) (z a b : Fin s) :=
+  a ≠ z ∧ b ≠ z ∧ Reach (fun i j => E i j ∧ i ≠ z ∧ j ≠ z) a b
+
+def Hit (E : Edges s) (a b z : Fin s) := ¬ Free E z a b
+
+def Live (E : Edges s) (v : Fin s) := (∃ p, E p v) ∨ ∃ q, E v q
+
+/-- A rooted, recoverable acyclic network in which each internal vertex
+branches or has multiple parents. -/
+def Reduced {n : ℕ} (M : Net n) : Prop :=
+  (∀ a, Reach M.edge M.root a) ∧ DAG M.edge ∧
+  (∀ x v, ¬ M.edge (M.leaf x) v) ∧
+  (∀ v, ∃ x, Reach M.edge v (M.leaf x)) ∧
+  (∀ v, (∀ x, M.leaf x ≠ v) →
+    (∃ p q, M.edge v p ∧ M.edge v q ∧ p ≠ q) ∨
+    (∃ p q, M.edge p v ∧ M.edge q v ∧ p ≠ q)) ∧
+  (∀ v, (∀ x, Hit M.edge M.root (M.leaf x) v) → v = M.root)
+
+def hull {n : ℕ} (M : Net n) (X : Finset (Fin n)) (t : Fin M.size) : Edges M.size :=
+  fun a b => Reach M.edge t a ∧ M.edge a b ∧ ∃ i ∈ X, Reach M.edge b (M.leaf i)
+
+def Seen {n : ℕ} (M : Net n) (X : Finset (Fin n)) (v : Fin M.size) :=
+  ∀ t, (∀ i ∈ X, Hit M.edge M.root (M.leaf i) t) →
+    ∀ F, Reach suppress (hull M X t) F → Live F v
+
+def Deck {n k : ℕ} (M : Net n) (T : Finset (Fin n) → Net k) : Prop :=
+  ∀ X ∈ (univ : Finset (Fin n)).powersetCard k,
+    ∃ e : Fin k ↪ Fin n, X = univ.image e ∧ Subnet M e (T X)
+
+def bound {n k : ℕ} (T : Finset (Fin n) → Net k) :=
+  n + (∑ X ∈ univ.powersetCard k, ((T X).size-k)) / (n-2).choose (k-2)
+
+def candidates (n L : ℕ) : Finset (Net n) :=
+  (range (L+1)).biUnion fun s =>
+    (univ : Finset (Fin s × (Fin n → Fin s) × Finset (Fin s × Fin s))).image fun w =>
+      ⟨s,w.1,w.2.1,fun a b => (a,b) ∈ w.2.2⟩
+
+def Realizes {n k : ℕ} (M : Net n) (e : Finset (Fin n) → (Fin k ↪ Fin n))
+    (T : Finset (Fin n) → Net k) :=
+  Reduced M ∧ Function.Injective M.leaf ∧ (∀ i, deg (M.edge · (M.leaf i)) = 1) ∧
+  ∀ X ∈ univ.powersetCard k, X = univ.image (e X) ∧ Subnet M (e X) (T X)
+
+def fibre {n k : ℕ} (e : Finset (Fin n) → (Fin k ↪ Fin n))
+    (T : Finset (Fin n) → Net k) :=
+  (candidates n (bound T)).filter fun M => Realizes M e T
+
+def Step {n : ℕ} (M : Net n) (S : Finset (Fin M.size)) (u : Fin M.size) :
+    Edges M.size :=
+  fun a b => a ∈ S ∧ b ∈ S ∧ a ≠ u ∧ b ≠ u ∧ (M.edge a b ∨ M.edge b a)
+
+def Block {n : ℕ} (M : Net n) (S : Finset (Fin M.size)) :=
+  3 ≤ S.card ∧ ∀ u ∈ S, ∀ v ∈ S, ∀ w ∈ S, v ≠ u → w ≠ u → Reach (Step M S u) v w
+
+def Capacity {n : ℕ} (M : Net n) (k : ℕ) :=
+  ∀ S, Block M S → deg (fun v => v ∈ S ∧ 1 < deg (M.edge · v)) ≤ k
+
+def Forced {n d : ℕ} (M : Net n) (R : Fin d → Fin d → Prop) :=
+  ∃ r : Fin d ↪ Fin M.size, (∀ i, 1 < deg (M.edge · (r i))) ∧
+    (∀ i, ∃ S, Block M S ∧ r i ∈ S) ∧
+    ∀ i j, R i j → ∃ S T, Block M S ∧ Block M T ∧
+      r i ∈ S ∧ r j ∈ T ∧ ∃ z ∈ S, z ∈ T
+
+def Assigned {n d : ℕ} (M : Net n) (R : Fin d → Fin d → Prop) (base : ℕ) :=
+  ∀ S, Block M S →
+    let A := univ.filter fun v => v ∈ S ∧ 1 < deg (M.edge · v)
+    A.card ≤ base ∨ ∃ i, ∃ f : Fin M.size → Fin d,
+      (∀ v ∈ A, Reach R i (f v)) ∧ Set.InjOn f A
+
+def width {d : ℕ} (R : Fin d → Fin d → Prop) (base : ℕ) :=
+  max base (univ.sup fun i => (univ.filter (Reach R i)).card)
+
+def clear {d : ℕ} (R : Fin d → Fin d → Prop) := ∀ i j, R i j → i = j
+
+def linked {d : ℕ} (R : Fin d → Fin d → Prop) := ∀ i j, Reach R i j
+
+/-- The binet index is zero for the tree and nonzero for a directed gall.
+The extension indices order forks, bottom triangles, side triangles and the
+remaining operations (crossing a fork or adding a side exit). -/
+def codeLevel (c i j : ℕ) :=
+  if c ≠ 0 then 1 else
+  if i < 3 ∧ j < 3 then 0 else
+  if 9 ≤ i ∧ 9 ≤ j ∧ i ≠ j then 2 else 1
+
+def histogram (level : ℕ) :=
+  ((List.range 432).filter fun n => decide (codeLevel (n/144) (n/12%12) (n%12) = level)).length
+
+def twoRequests (cross : Prop) (i j : Fin 2) := cross ∧ i ≠ j
+
+def PairData {n k : ℕ} (e f : Fin k ↪ Fin n) (A B : Net k) (cross : Prop) :=
+  (∃ M : Net n, M.Binary ∧ Subnet M e A ∧ Subnet M f B ∧
+    (∀ v w, M.edge v w → 1 < deg (M.edge · v) → deg (M.edge · w) ≤ 1) ∧
+    Assigned M (twoRequests cross) 1) ∧
+  (cross → ∀ M : Net n, M.Binary → Subnet M e A → Subnet M f B →
+    Forced M (twoRequests cross))
+
+def joins {n : ℕ} (M : Net n) := univ.filter fun v => 1 < deg (M.edge · v)
+
+end
 end ArityThreshold

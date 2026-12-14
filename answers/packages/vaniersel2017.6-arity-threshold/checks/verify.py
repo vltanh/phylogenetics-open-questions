@@ -60,10 +60,13 @@ def main():
             assert len(matches)==1
             certified.update(matches)
     assert certified==missing
+    assert len(networks(A))==len(networks(B))==36 and len(networks(X))==723
     print('36 labelled trinets per triple, 723 level-one networks on four leaves')
     print('432 pairs agree on the shared binet: 9 have minimum level 0, 417 level 1, and 6 level 2')
     print('Two explicit recoverable two-reticulation graphs and taxon permutations cover all six exceptions.')
 
 
 if __name__ == '__main__':
+    if not __debug__:
+        raise SystemExit('Run Python with assertions enabled')
     main()

@@ -1,75 +1,598 @@
 \documentclass[11pt]{article}
-\usepackage[T1]{fontenc}\usepackage{amsmath,amssymb,amsthm,geometry,hyperref,booktabs}
-\geometry{margin=1in}\newtheorem{theorem}{Theorem}\newcommand{\res}{\mathbin{|}}
-\title{The arity threshold for transferring level-one subnet displays}
-\author{Formal Phylogenetics research draft}\date{December 1, 2026}
-\begin{document}\maketitle
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,geometry,hyperref,booktabs}
+\geometry{margin=1in}
+\hypersetup{hidelinks}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\res}{\mathbin{|}}
+\newcommand{\lev}{\operatorname{lev}}
+\newcommand{\lsa}{\operatorname{lsa}}
+\newcommand{\D}{\mathcal D}
+\newcommand{\F}{\mathcal F}
+\title{Information in induced subnetworks and the minimum level of a joint display}
+\author{}
+\date{December 14, 2026}
+\begin{document}
+\maketitle
 \begin{abstract}
-Van Iersel, Moulton, de Swart and Wu proved that compatible level-one binets have a common level-one display. We show that the analogue for trinets fails on four taxa and two observations. Among 432 ordered pairs of binary level-one trinets on fixed overlapping triples that agree on their common binet, nine have minimum display level zero, 417 have minimum level one and six have minimum level two. We characterize the six exceptions and exhibit a two-reticulation witness for each. For every $k\ge3$, two level-one $k$-nets on $k+1$ taxa suffice to obstruct transfer.
+Every internal vertex of a recoverable phylogenetic network survives in every
+restriction containing a suitable pair of leaves. This gives a finite search
+for all sources of a complete labelled $k$-deck, even without degree or level
+bounds. Comparing the possible values of an invariant decides exactly what
+the larger observations reveal on the given input.
+For binary level-one observations with one private label apiece and a common
+core, an intersection graph gives the exact minimum display level.
+With $m$ common labels the sharp worst case is $2m^2-m-3$. Already on
+overlapping triples, two observations can require level two. At each fixed
+arity $k\ge3$, selected level-one observations on $n$ labels can force level
+$n-O(\sqrt n)$ along an infinite sequence of orders.
 \end{abstract}
-\section{Arity and level}
-A rooted binary network is a finite simple acyclic digraph with root of degrees $(0,2)$, labelled leaves of degrees $(1,0)$, and interior vertices of types $(1,2)$ and $(2,1)$. The last type consists of reticulations. The level is the largest reticulation count of a biconnected component of the underlying graph. For $Y$ of size at least two, retain all paths from its lowest stable ancestor to its leaves and repeatedly suppress indegree-one/outdegree-one vertices and collapse parallel arcs. The lowest stable ancestor is the last common vertex on every root path to every leaf of $Y$. The result $N\res Y$ is compared up to leaf-labelled digraph isomorphism. We require $N\res X=N$ on the full leaf set $X$ (recoverability). Display of a collection requires equality of the restrictions for the specified subsets. Section~2 of \cite{vi} gives these conventions.
 
-For pairs, Theorem~3 of \cite{vi} says that binary level-one observations displayed by some binary network can always be displayed by a binary level-one network. Section~8 asks if this theorem extends to triples and what further information $k$-nets carry. Huber et al.\ \cite[Thm.~4]{h} proved NP-completeness for level-one trinet display; that theorem alone does not supply a pair of negative instances with a common higher-level witness. PR~599 counts 426 level-one realizable pairs among 432 with agreeing binets \cite{pr}. We use its enumerator and establish the form and common minimum level of all six exceptions.
+\section{What the observations specify}
+Van Iersel, Moulton, de Swart and Wu \cite[Thm.~3 and Sec.~8]{vi}
+ask whether the transfer theorem for binets holds for trinets, and what
+additional information larger subnetworks carry. The quantifiers matter.
+The \emph{complete deck} $\D_k(N)$ gives the induced network on every
+$k$-subset, with its labels. A \emph{display problem} may prescribe just
+some of these observations. A binary display of level-one binets always
+implies the existence of a binary level-one display of the same binets.
+For trinets even compatible input can force a large block of reticulations.
+Hardness of deciding level-one compatibility \cite[Thm.~4]{h} alone does
+not decide transfer.
 
-\section{The six exceptions}
-Fix ordered observations on $\{a,c,d\}$ and $\{b,c,d\}$. Write $U_z,V_z,W_z$ for three level-one trinets on $\{z,c,d\}$. Each consists of a gall, with two internally disjoint paths from its source to its reticulation and $z$ below the reticulation. In $U_z$, the first path has successive side leaves $c,d$, from source to reticulation, and the other has none. In $V_z$ the order is $d,c$. In $W_z$ the paths have one side leaf each. On deleting $z$, all three give the same tree binet on $c,d$.
-\begin{theorem}\label{classify}
-Every pair of binary level-one trinets on these two triples with agreeing common binet has a binary display of level at most two. Its minimum level is two precisely for $(I_a,J_b)$ with $I,J\in\{U,V,W\}$ and $I\ne J$. The remaining pairs have minimum level zero if both trinets are trees and one otherwise.
+We use the conventions of \cite[Sec.~2]{vi}. A network on $X$ is a finite
+simple directed acyclic graph with a unique root, leaves labelled bijectively
+by $X$, each of indegree one, and no vertex of degrees $(1,1)$. An internal
+vertex has a child. A reticulation has multiple parents. A binary network
+has root degrees $(0,2)$ and internal nonroot degrees $(1,2)$ or $(2,1)$.
+Its level is the maximum number of reticulations in a biconnected component
+of the underlying undirected graph. A nontrivial such component is a
+\emph{blob}. Every reticulation lies on a cycle, by following paths into its
+distinct parents from their last common vertex. A bridge cannot enter a
+reticulation. Thus it suffices to count in blobs, with empty maximum zero.
+
+For $Y\subseteq X$ with $|Y|\ge2$, let $\lsa(Y)$ be the last vertex common
+to every root path to every leaf of $Y$. Retain all paths from $\lsa(Y)$ to
+these leaves. Suppress vertices of degrees $(1,1)$, coalescing duplicate
+arcs, to obtain $N\res Y$. Equality means isomorphism fixing all labels.
+A display realizes each prescription by this operation. We assume
+recoverability, $\lsa(X)$ equal to the root. This excludes arbitrary
+unobserved structure above the full restriction.
+
+\begin{lemma}\label{nested}
+The surviving original vertices and their arcs are independent of the
+suppression order. If $Z\subseteq Y$ and $|Z|\ge2$, then
+$(N\res Y)\res Z=N\res Z$ even on the surviving vertex names.
+Restriction cannot increase the reticulation count. For binary sources it preserves binarity and cannot increase the level.
+\end{lemma}
+\begin{proof}
+Simultaneously available suppressions commute. For consecutive unary
+vertices both orders shorten the same chain. Otherwise both shortcuts
+can be inserted with duplicate arcs counted once, since neither deleted
+vertex is an endpoint of the other shortcut. Termination and induction on
+the remaining order give uniqueness. Every path between surviving
+vertices projects by erasing suppressed vertices. Conversely every path
+lifts by expanding shortcuts. Consequently unavoidable surviving vertices
+on such paths are preserved.
+
+The common ancestors traversed by all paths to $Z$ are linearly ordered
+along any such path. Their last member $s$ lies at or below $\lsa(Y)$.
+It cannot be suppressed in the larger restriction. Just before such a
+suppression its sole successor would lie on all paths to $Z$, and hence
+also on the original paths, strictly below $s$. Thus the smaller root is
+unchanged. Between $s$ and $Z$ each suppression in the larger graph
+either has no effect or shortens the same two consecutive arcs in the
+smaller union. This proves nesting.
+
+At every retained vertex neither degree can increase, since a shortcut replaces an incident arc or coalesces with one. A nonroot vertex retained with indegree two
+in a binary restriction was a reticulation in the source. The root has
+at least two children by the choice of the lowest stable ancestor.
+To lift the restricted graph, undo suppressions in reverse order, choosing
+one realization of each shortcut. Each step subdivides at most one edge
+with a fresh vertex. A subdivided biconnected subgraph stays biconnected,
+which proves the level bound.
+\end{proof}
+
+\section{A pair witnessing each vertex}
+Write $a\leadsto b$ for reachability, allowing equality. A vertex
+dominates $b$ if it lies on every root path to $b$. For each leaf $x$
+there is a partner $y$ with $\lsa(x,y)$ the root. Indeed take the first
+dominator of $x$ strictly below the root, possibly $x$ itself. Some root
+path to a leaf $y$ avoids it by recoverability. That path cannot meet a
+later dominator of $x$, since it could then continue to $x$.
+
+\begin{lemma}\label{closed}
+Let $a\ne b$ and let $I$ be the interval of all vertices on paths from
+$a$ to $b$. Suppose $a$ has at least two children in $I$, $b$ has at
+least two parents in the network, and every child of a strict interior
+vertex of $I$ belongs to $I$. In any restriction starting at the root
+and retaining a leaf below $b$, every vertex of $I$ survives.
+\end{lemma}
+\begin{proof}
+All arcs within $I$ occur in the path union. Just before the first
+suppression in $I$ they are all still present. Its victim $v$ cannot be
+$a$ or an interior branching vertex. Thus $v$ has multiple original
+parents. One parent $p$ lies in $I$ and would have to be its sole
+remaining parent. All original root paths to $v$ project, so all pass
+through $p$. Every original parent of $v$ is therefore reachable from
+$p$, belongs to $I$, and still points directly to $v$. This contradicts
+the suppression.
+\end{proof}
+
+\begin{theorem}[Pair visibility]\label{visibility}
+For each internal vertex $v$ of a recoverable source on $n\ge2$ leaves
+there are distinct labels $x,y$ such that $v$ survives in $N\res Y$
+for every $Y$ containing them.
 \end{theorem}
 \begin{proof}
-We first give the exhaustive finite calculation for the lower level. In a binary level-one graph the root has either two outgoing cut arcs or it is the source of the root gall. In the former case take an unordered pair of child networks. In the latter case one child network hangs from the reticulation and the two sides carry ordered lists of child networks read downwards. Side exchange is the sole symmetry after fixing the bottom and the unordered sides. At least one side has a child since the network is simple. All these children have distinct nonempty label sets partitioning the labels, and are recursively level one. This is the root specification in Bouvel et al.\ \cite[Sec.~5.1]{bgm}. It applies here because every gall contains at least one side attachment and a bottom attachment. The reverse constructions are a fork and a gall joined by bridges. The root split or the unique root gall recovers the factors. Thus sorting the two fork children and sorting the two side lists gives one term per network.
+First suppose $v$ branches. Fix a descendant leaf $x$. Let $b$ be
+the first vertex strictly after $v$ common to all $v$ to $x$ paths.
+If some path from $v$ to a leaf $y$ avoids $b$, no proper descendant
+of $v$ is unavoidable on the paths from $v$ to both leaves. Indeed
+such a descendant lies at or below $b$ and all paths to it from $v$
+must pass through $b$, by appending a suffix to $x$. The selected
+lowest stable ancestor must therefore reach $v$, by considering paths
+via $v$. As long as $v$ survives, its acquiring a unique successor
+would make that successor unavoidable on paths to both leaves. So
+$v$ survives.
 
-Here is pseudocode for the complete finite calculation; $\operatorname{Net}(\{x\})=\{x\}$. Each part in an ordered partition is nonempty; the empty set has one empty ordered partition.
-\begin{quote}\ttfamily\small
-For $\operatorname{Net}(S)$ with $|S|>1$, start an empty set.\\
-For every nonempty proper subset $D$ of $S$ and $b$ in $\operatorname{Net}(D)$:\\
-\hspace*{1em}Insert fork($b,t$) for $t$ in $\operatorname{Net}(S-D)$.\\
-\hspace*{1em}For each ordered partition of $S-D$ choose one network per part.\\
-\hspace*{2em}Split the resulting list at every gap, including the ends.\\
-\hspace*{2em}Insert gall($b$, prefix, suffix).\\
-Return the set of resulting terms.
-\end{quote}
-Restriction erases unwanted leaves. For an ordinary fork with one surviving child keep that child. For a gall erase empty side entries. If only the bottom remains, return it. If the bottom disappears, each surviving side becomes its ordinary rooted caterpillar of child terms and the two resulting sides meet in a fork, suppressing empty or single branches. Otherwise retain the gall. These rules follow directly by path pruning and suppression; when the remaining labels lie in one attached piece its recovered root supplies the required lowest stable ancestor instead. Hence restriction of the terms gives induced subnets.
+Otherwise all paths from $v$ to any leaf pass through $b$. Every child
+of $v$ or of a strict interior vertex of the interval from $v$ to $b$
+reaches $b$, by continuing to a leaf. A unique parent of $b$ would
+be an earlier unavoidable vertex, or would be $v$ itself, impossible
+since another child of $v$ reaches $b$. Apply Lemma~\ref{closed} to
+$x$ and its root partner.
 
-Generate the three classes of terms on $acd,bcd,abcd$. Compare the pair of restrictions of each four-leaf term with the cartesian product of the first two classes, first discarding pairs with different $cd$ restrictions. The complete tabulation is
+It remains to handle a vertex $b$ with multiple parents. Let $a$ be
+its last strict dominator. All parents of $b$ are at or below $a$.
+At least two children of $a$ reach $b$, since a unique such child
+would be a later strict dominator or $b$ would have only one parent.
+Fix a leaf $x$ below $b$. If the interval satisfies Lemma~\ref{closed},
+use $x$ and its root partner.
+
+In the other case some strict interior vertex $w$ has an arc to $u$
+from which $b$ is unreachable. If $u$ reaches $x$, take $x$ and its
+root partner, setting $z=x$. Otherwise take $x$ and a leaf $z$ below
+$u$. In either case the selected lowest stable ancestor $t$ dominates
+$b$ and reaches $a$. In the latter case, examine root paths via $b$
+to $x$. Either $t$ strictly dominates $b$ or $t$ lies at or below
+$b$ on the suffix to $x$. The latter is impossible on a path via
+$w,u$ to $z$, since $w$ is strictly above $b$ and $u$ cannot reach
+$x$.
+
+Neither $w$ nor $b$ can be the first of the two suppressed. A sole
+successor of $w$ would lie both on a path to $b$ and on the original
+path through $u$ to $z$, by projection. This would let $u$ reach
+$b$. A sole predecessor $p$ of $b$ would dominate $b$, since $t$
+does. Thus $p$ reaches $a$. Yet projecting a path from $w$ to $b$
+would make $p$ reachable from $w$, impossible in the acyclic graph.
+\end{proof}
+
+\begin{theorem}[Source bound and information]\label{information}
+Suppose the observed $k$-sets $Y$ have nonnegative integer weights
+$w_Y$ and every pair is covered with total weight at least $L>0$.
+Writing $i(G)$ for the number of internal vertices, every source satisfies
 \[
-\begin{array}{lr}
-\text{terms on a fixed triple / on four labels} &36\;/\;723\\
-\text{pairs with matching }cd &432\\
-\text{pairs in the four-leaf image, including tree pairs} &426\\
-\text{tree pairs in the image} &9\\
-\text{pairs outside the image} &(U,V),(V,U),(U,W),(W,U),(V,W),(W,V).
+ L\,i(N)\le\sum_Y w_Y i(N\res Y).
+\]
+For a complete deck $T$ on $n$ taxa, $2\le k\le n$, all recoverable
+sources can consequently be listed up to isomorphism using at most
+\[
+ B(T)=n+\left\lfloor
+ \frac{\sum_{|Y|=k} (|V(T_Y)|-k)}{\binom{n-2}{k-2}}\right\rfloor
+\]
+vertices per candidate. This list gives the exact information gained
+over every smaller complete deck of arity at least two.
+\end{theorem}
+\begin{proof}
+Count the weighted incidences between internal vertices and observations
+in which they survive. By Theorem~\ref{visibility} each vertex contributes
+at least $L$. Distinct surviving internal vertices remain distinct and
+internal. Unit weights on all $k$-sets give the displayed denominator.
+
+For valid labelled input networks, enumerate rooted directed graphs with
+numbered vertices up to the bound, inject the labels, and test the source
+conditions. Compare each required restriction with the input under all
+label-preserving bijections. Retain each successful isomorphism class just
+once. These are finite tests and the bound proves completeness. This
+works unchanged with any decidable source class imposed as a filter.
+An empty list means incompatibility. Otherwise write $\F(T)$ for the
+list. For any computable invariant $f$, the set of possible answers is
+exactly $f(\F(T))$. This includes Boolean properties and the full
+isomorphism type. No efficiency claim is needed.
+
+For $2\le j<k$ obtain $U$ by restricting any containing card to each
+$j$-set. Lemma~\ref{nested} makes the choice immaterial. The extra
+information can be given independently of $f$ by partitioning $\F(U)$
+according to equality of $k$-decks. Its part at $T$ is $\F(T)$.
+An invariant is newly determined at $T$ exactly when $f(\F(T))$ is a
+singleton and $f(\F(U))$ is not. It is recoverable throughout the
+partition exactly when constant on each part. Applying the test to an
+individual input makes no assertion of universal identifiability for
+a particular parameter across all inputs.
+\end{proof}
+
+\section{How much a trinet can distinguish}
+A binary level-one network admits a recursive description by forks and
+galls \cite[Sec.~5.1]{bgm}. An ordinary fork has an unordered pair
+of child networks. A gall consists of a source, two paths to one
+reticulation, a bottom network below the reticulation and an ordered
+list of attached networks on each path, read from the source. At least
+one list is nonempty. Exchanging the two paths does not change the gall.
+Indeed every cycle needs a reticulation where its two incident arcs
+point inwards. A blob with only one reticulation is a cycle, since
+removing an incoming edge of that reticulation eliminates all cycles
+there. The degree conditions separate the cycles and leave bridges
+at the exits. Recursion gives the description, and all child label sets
+at each operation are disjoint and nonempty. In particular a labelled
+network of this class has no nonidentity automorphism.
+
+Restriction erases empty children and bypasses a fork with one child.
+When a gall loses its bottom, each side becomes a rooted caterpillar
+of its surviving attachments in the given order. Join the nonempty
+sides by a fork if both remain. A gall retaining only its bottom
+reduces to the bottom. These rules follow by tracing the surviving
+paths, coalescing duplicate arcs and taking the root of the surviving
+piece if all selected labels are in it.
+
+\begin{proposition}\label{star}
+On $\{z\}\cup S$, $|S|=m\ge2$, prescribe a tree binet within $S$ and
+a reticulate binet with bottom $z$ for each pair containing $z$.
+Exactly $2^{m-1}m!$ binary level-one networks have this binet deck.
+For every $3\le k\le m+1$ their complete $k$-decks are distinct, and
+each such deck identifies its source even among recoverable binary
+networks of unrestricted level.
+\end{proposition}
+\begin{proof}
+An ordinary root fork separates $z$ from a label whose binet with $z$
+would be a tree. In the root gall, every side label forms a reticulate
+binet with every bottom label, directed towards the bottom. Thus the
+bottom consists of $z$ alone. The side attachments must be trees, since
+any gall inside one would produce a reticulate binet within $S$.
+Conversely every such pair of lists works.
+
+For labelled nonempty binary trees the exponential generating function
+satisfies $T=t+T^2/2$, so $1-T=\sqrt{1-2t}$. The two lists together,
+up to their free exchange on nonempty inputs, have series
+\[
+ \tfrac12\big((1-T)^{-2}-1\big)
+ =\tfrac12\big((1-2t)^{-1}-1\big).
+\]
+Extract the coefficient of $t^m$ and multiply by $m!$.
+By Lemma~\ref{nested}, the full $k$-deck gives all trinets. A
+recoverable binary level-one network on at least three leaves is encoded
+by these trinets among recoverable networks \cite[Sec.~2 and
+Cor.~1]{ca}. This is the induced trinet convention, retaining all
+paths below the lowest stable ancestor. In a binary graph an initial
+blob through which every leaf path exits by the same bridge would put
+a common stable ancestor below the root, so recoverability excludes
+such a blob.
+\end{proof}
+
+For $m=2$ the alternatives are a cherry on the sole side exit, two
+successive individual exits in either order, or an exit on each side.
+More generally, the information hierarchy for unrestricted binary levels
+is strict at every step. Huber et al.\ \cite[Thm.~2]{parity} give
+distinct recoverable binary networks on $k\ge3$ labels with all proper
+restrictions identical. Their full $k$-decks therefore distinguish
+sources with identical $(k-1)$-decks.
+
+\section{Extensions of a common core}
+Fix $m\ge2$ common labels $X$ and distinct private labels $i$. Each
+prescribed $A_i$ is a binary level-one network on $X\cup\{i\}$.
+By Lemma~\ref{nested}, $A_i\res X$ must be independent of $i$. Call this
+network $C$. Add a formal stem above its root. A \emph{slot} is the stem
+or a bridge of $C$. Ordinary forks are the branching vertices off the
+galls.
+
+\begin{lemma}[Extension codes]\label{extension}
+Each $A_i$ is described uniquely by one of the following operations on
+$C$, with the private leaf attached as indicated.
+\begin{enumerate}
+\item Insert a branch on any arc, including the stem and arcs on a gall,
+with $i$ as the extra child.
+\item Replace a slot by a triangle. Its source points to a side vertex
+and a reticulation, and the side vertex points to the reticulation.
+Give the side vertex and reticulation one exit apiece to the private leaf
+and the shared continuation, in either assignment.
+\item Choose two distinct slots whose midpoints are joined by a path
+through ordinary forks only. Subdivide each and join the subdivision
+vertices to a common new reticulation with child $i$. Call this a
+\emph{path request} and record the nonempty set of forks on the path.
+\end{enumerate}
+On the stem the highest inserted vertex becomes the new root.
+\end{lemma}
+\begin{proof}
+The parent of the private leaf is an ordinary fork, a gall side vertex
+or a reticulation. Deleting at an ordinary fork gives the first operation
+on a slot. Deleting one of several side exits leaves a gall and gives
+the first operation on one of its arcs. Deleting the sole side exit
+collapses a triangle with shared bottom. Deleting a private bottom
+under a gall with one side exit collapses the opposite triangle.
+
+With private bottom and at least two side exits, deleting the bottom
+turns the surviving side lists into caterpillars. With both lists
+nonempty the source is a fork and the two last attachments give the
+endpoint slots. With one list empty, the source disappears and the
+endpoints are the entering slot and the last attachment. The stem
+accounts for a disappearing root. Exactly the intervening forks are
+traversed. Conversely the path determines the sides, their order and
+all off-path attachments. The named slots are unique by rigidity of
+$C$, and each construction restricts back to $C$.
+\end{proof}
+
+Ignore ordinary branch insertions and identify equal requests, retaining
+the distinction between the two kinds of triangle. Form an undirected
+graph $R$ on the distinct remaining requests. Join two path requests
+if they use a common fork. Join a triangle to a path request if its
+slot is strictly internal to the path, meaning that both ends of the
+slot are forks on the path. There are no other edges.
+
+\begin{theorem}[Minimum display level]\label{joint}
+Agreement on $C$ suffices for a common binary display. Its minimum level is
+\[
+ \max\big(\{\lev(C)\}\cup
+   \{|K|:K\text{ a connected component of }R\}\big).
+\]
+The same construction minimizes the total number of reticulations.
+This minimum is the number in $C$ plus $|V(R)|$.
+In particular a common binary level-one display exists exactly when
+every pair has one.
+\end{theorem}
+\begin{proof}
+\emph{Construction.}
+Group identical operations, replacing their private leaf by an ordinary
+binary tree on the group's private labels. On every core arc, in the
+direction from tail to head, place first the subdivision vertices for
+path requests using the tail fork, then triangles or ordinary branches,
+then subdivisions for path requests using the head fork. Order within
+a group arbitrarily. This rule concerns endpoints of requests on that
+arc. A path passing all the way through the arc adds no subdivision
+there. Complete each path request by joining its two subdivisions to
+its private reticulation. The stem obeys the same rule, with its
+formal upper endpoint discarded.
+
+The graph is simple, binary and acyclic. New arcs leaving the subdivided
+core either enter private trees through a new branch or reticulation,
+or are internal to a triangle directed towards its exits. There are no
+arcs between reticulations. If the root stays unchanged, paths to the
+core leaves still have no proper common dominator, since a core arc
+used on all paths to the core leaves would have a head dominating all
+of them.
+If the root changes, a private exit and the continuation have paths
+from the new root with no other common vertex. Thus the graph is
+recoverable. In a restriction to $X\cup\{i\}$ each unselected path
+reticulation and its private subtree disappear and the endpoint
+subdivisions become unary. An unselected triangle either loses its
+bottom or shortens to parallel arcs and collapses. A selected private
+tree reduces to its specified leaf. Suppression and the choice of
+lowest stable ancestor thus give exactly $A_i$.
+
+To count blobs, take the original gall cycles, the triangle cycles and
+the cycles of each path request along the intervening core path. For
+each triangle encountered along a path use its direct source to
+reticulation edge when the shared continuation is below the
+reticulation, and its source to side edge otherwise. These are
+fundamental cycles for a spanning tree. Indeed remove the other
+incoming edge of each triangle reticulation, one incoming edge per
+original gall and one incoming edge per path reticulation. Every
+nonroot vertex has one parent in the remaining rooted graph, which
+is therefore a tree. The unique tree paths give the stated cycles.
+
+Original galls meet none of the added cycles. At an endpoint slot
+only the section between its fork and the subdivision belongs to the
+path cycle. The ordering keeps opposite endpoint sections disjoint
+and puts the triangles between them. For a through path the entire
+slot is traversed, with the choice inside each triangle as above.
+Consequently the added cycles meet exactly as specified by $R$.
+Every simple cycle is a symmetric difference of fundamental cycles,
+as seen by eliminating its nontree edges. Such a difference cannot
+give a single cycle across disjoint groups of vertices. Since any
+two edges of a blob lie on a common simple cycle, no blob can join
+different groups. Each reticulation lies on its own designated cycle.
+This proves the upper bound. The construction creates one extra
+reticulation per vertex of $R$.
+
+\emph{Forced reticulations.}
+Let $H$ be any binary display. Use the surviving names in $H\res X$
+to identify $C$ inside each $H\res(X\cup\{i\})$, by
+Lemma~\ref{nested} and rigidity. A requested cycle lifts to a simple
+cycle in $H$ through its observed reticulation, which still has two
+parents in $H$. We show that different requests force different
+reticulations.
+
+For a private bottom, the corresponding vertex $r$ has no shared
+descendant in $H$ and dominates $i$. Indeed any path from $r$ to a
+shared leaf would project to such a path in the observation. Every
+path to $i$ passes through the observation root and then projects
+through $r$. The operation is determined by $r$ and $X$ alone.
+To see this, keep paths to the common leaves and to $r$, with a
+dummy private leaf just below $r$. The lowest stable ancestor is
+unchanged, since $r$ dominates $i$ but has no shared descendants.
+The part below $r$ leading to $i$ meets the rest only at $r$.
+Any other entry would give a path to $i$ bypassing $r$, and any
+overlap with a path to $X$ would give a shared descendant. This
+part reduces to the single bottom arc of the observation. Replacing
+it by that arc therefore gives precisely the same extension code.
+
+For a triangle with private side, the reticulation has shared
+descendants. Their label set is exactly the cluster of its slot,
+since reachability of surviving vertices is preserved in both
+directions. Slots have distinct clusters. In the recursive description
+they are the entrances to the child networks and the full stem,
+and each nonleaf piece has at least two disjoint nonempty children.
+Thus equality of reticulations again implies equality of requests.
+
+Moreover all these marked reticulations disappear on restricting
+their respective observations to $X$, by the deletion description of
+Lemma~\ref{extension}. By nesting on surviving names, none is a
+vertex of $H\res X$. The reticulations of $C$ are distinct surviving
+reticulations of $H$. Adding the disjoint contributions proves the
+claimed minimum total.
+
+\emph{Contacts.}
+A lifted path cycle contains all recorded forks. Two such cycles
+sharing a fork share an edge because the maximum undirected degree
+is three. They lie in the same blob. If a triangle occupies a slot
+internal to a requested path, both slot endpoints lie in the blob
+of the lifted path cycle. Every simple path between them lies in
+that blob, since an excursion with distinct endpoints could be added
+without losing biconnectivity. In the triangle observation the path
+between the endpoints uses an edge of the triangle. Lift the path
+and triangle together. Their common edge lifts to a common segment,
+so the triangle reticulation belongs to that blob as well.
+Contacts propagate along $R$, since two blobs containing a common
+vertex on cycles in a subcubic graph coincide. This gives a lower
+bound of $|K|$ for each component. Restriction to $C$ supplies the
+other lower bound. Finally each edge of $R$ already occurs for the
+corresponding pair of observations.
+\end{proof}
+
+\section{Sharp consequences}
+\begin{corollary}\label{triples}
+For fixed triples $acd$ and $bcd$, the ordered binary level-one trinet
+pairs agreeing on $cd$ have minimum display levels distributed as follows.
+\[
+\begin{array}{c|rrr}
+\text{minimum level}&0&1&2\\\hline
+\text{ordered labelled pairs}&9&417&6
 \end{array}
 \]
-The names in the last row use $a$ in the first trinet and $b$ in the second. The executable compares sets of canonical terms, so the last row tests their identities as well as their cardinalities. Only the nine pairs of trees can be displayed by a tree; each is present among the restrictions of four-leaf trees.
+For $i=a,b$, let $U_i,V_i,W_i$ be the galls with bottom $i$ and
+respectively a side with successive exits $c,d$, a side with exits
+$d,c$, or an exit on each side. The level-two pairs are exactly
+$(I_a,J_b)$ with $I,J\in\{U,V,W\}$ and $I\ne J$.
+\end{corollary}
+\begin{proof}
+The common binet is the tree or a triangle of either orientation.
+Each has three slots. The tree has three ordinary insertions, six
+triangle operations and three path requests, namely $U,V,W$. Number
+these groups from zero consecutively. Each oriented gall has three
+ordinary insertions on slots, six triangle operations, and three
+ordinary insertions on gall arcs in the last group. Its slots allow
+no path request. Thus the number of ordered matching pairs is
+$3\cdot12^2$. With a tree core, precisely the $3^2$ pairs of
+ordinary insertions have level zero. Only distinct path requests in
+the tree case conflict. Theorem~\ref{joint} gives the table.
+\end{proof}
 
-For the upper bound it suffices to give two adjacency lists. Reverse the names of $c,d$ or interchange $a,b$ to generate all six exceptions. Each graph has root 8, reticulations 2 and 9, and the following outgoing neighbors at its nonleaves:
+For explicit certificates, in the following graphs 8 is the root and
+2 and 9 are reticulations. The entries under internal vertices are
+their children. The final column gives the labels at vertices
+$0,1,3,5$ in order.
 \[
 \begin{array}{c|rrrrrrr|l}
- &8&7&6&4&10&2&9&\text{leaves at }0,1,3,5\\\hline
+ &8&7&6&4&10&2&9&\text{labels}\\\hline
 G_1&9,7&2,6&10,4&2,3&9,5&1&0&a,b,d,c\\
-G_2&9,7&4,6&2,5&10,3&9,2&1&0&a,b,c,d .
+G_2&9,7&4,6&2,5&10,3&9,2&1&0&a,b,c,d
 \end{array}
 \]
-The ordering $8,7,6,4,10,9,2,5,3,1,0$ respects all arcs in both graphs. The degree conditions hold, and no vertex below 8 lies on every path to all four leaves (the path through 9 to $a$ and one through 7 to $b$ have no common descendant vertex). For $G_1$, pruning to $acd$ retains a gall with bottom $a$ and consecutive side exits $d,c$; pruning to $bcd$ retains a gall with bottom $b$ and successive $c,d$. For $G_2$, pruning to $acd$ gives bottom $a$ and side exits $d,c$; on $bcd$ the exits $c,d$ lie on distinct sides above $b$. These are $(V,U)$ and $(V,W)$. Each graph has only two reticulations and the restrictions excluded level one. This proves the classification.
+The internal vertices in column order followed by the leaves give a topological ordering.
+A path via 9 to $a$ and one via 7 to $b$ meet only at the root.
+Erasing $b$ then suppressing gives $V_a$ in both graphs, while erasing
+$a$ gives $U_b$ and $W_b$ respectively. Swapping $a,b$ or $c,d$ gives
+the remaining cases. The enumeration in \cite{pr} gives the level-one
+image size 426 independently of the intersection argument.
+
+\begin{corollary}\label{threshold}
+For every $k\ge3$ there are two binary level-one $k$-nets on distinct
+subsets of a $(k+1)$-set whose minimum joint display level is two.
+\end{corollary}
+\begin{proof}
+Take a tree core on $k-1$ labels and an ordinary fork. Each choice of
+two of its three incident slots, including the stem at a root fork,
+gives a path request. Take distinct choices and distinct private
+labels. Theorem~\ref{joint} gives level two. Two distinct $k$-subsets
+require at least $k+1$ labels, and a single observation displays
+itself. This proves the sharp transfer threshold in conjunction with
+\cite[Thm.~3]{vi}.
 \end{proof}
-\section{Sharp transfer threshold}
-\begin{theorem}\label{arity}
-For every $k\ge3$ there is a binary recoverable network on $k+1$ taxa of level two with two induced level-one $k$-nets that have no common binary level-one display.
+
+\begin{theorem}\label{maximum}
+With $m\ge2$ common labels, the largest possible minimum display level
+of agreeing single-label extensions is $D_m=2m^2-m-3$.
 \end{theorem}
 \begin{proof}
-In $G_1$ replace $c$ by an ordinary rooted binary tree $C$ on $k-2$ fresh leaves. For $k=3$ use a singleton. The replacement joins at a bridge and preserves the two reticulations in their original block. Take the two restrictions omitting $a$ and $b$, respectively. These stick the same tree in place of $c$ in the corresponding trinets, and both are level one. Suppose a common level-one display existed. Keep $a,b,d$ and one leaf of $C$. In a level-one network restriction to nested sets composes, by the fork/gall erasure rules above: deleting the bottom changes the two paths into caterpillars and later pruning still removes precisely the same side factors. Equivalently one can apply Observation~1 of \cite{h} to the induced trinets in the two $k$-nets, using the same erasure rules for their display inside the putative network. We would obtain a level-one display of $(V_a,U_b)$, contrary to Theorem~\ref{classify}. This uses the smallest possible number of taxa for two distinct $k$-subsets. Adding the remaining observed level-one restrictions of the input network cannot restore compatibility.
+The tree of recursive pieces of $C$ has $m$ leaves, and every internal
+node has at least two children. Its vertices correspond to slots
+including the stem. Thus there are $t\le2m-1$ slots, at most $f\le m-2$
+of which join ordinary forks. A nonsingleton component of $R$ has at
+most $\binom t2$ path requests and $2f$ triangles, since a triangle
+touching a path must occupy an internal slot. This gives
+$\binom{2m-1}2+2(m-2)=D_m$, which also bounds singletons and the core.
+
+Take a binary tree and require every pair of slots and both triangles
+on each internal slot, with a separate private label per request.
+The path requests through any one fork form a clique. Neighboring
+forks share a request traversing both, obtained by choosing a slot on
+each side of their joining edge. These cliques cover all path requests.
+Each internal triangle touches such a traversing request. Thus $R$
+is connected and has order $D_m$. Apply Theorem~\ref{joint}.
 \end{proof}
-In particular, individually level-one observations can certify a need for a joint block of higher level as soon as their arity reaches three. The known information hierarchy across full decks is a separate fact. For every $n\ge3$, Huber et al.\ \cite[Thm.~2]{parity} give distinct recoverable binary networks on $n$ leaves that agree on every proper subset. Taking $n=k+1$ gives a full $(k+1)$-net distinction invisible in all $k$-nets. Van Iersel and Moulton \cite[Thm.~1]{ca} identify cut-arc leaf sets from complete trinets in recoverable binary networks. Neither published result asserts the transfer theorem in question. The more general request to describe all additional properties of arbitrary networks visible at arity $k$ remains open.
-\section*{Checks}
-The finite proof uses the reference enumerator of PR~599. The two new graph witnesses were also checked by root-path enumeration, lowest stable ancestors and explicit repeated suppression, independently of term restriction. Both routines retain taxon labels. The accompanying Lean draft gives the class theorem and arbitrary-$k$ obstruction with explicit open proofs. The TeX was compiled; Lean and Comparator were deferred. OpenAI Codex developed the argument and artifacts under the catalogue maintainer's direction.
+
+\begin{corollary}\label{fixed}
+At every fixed arity $k\ge3$, a thin collection of binary level-one
+observations on $n=m+D_m$ labels can have minimum binary display level
+$D_m=n-O(\sqrt n)$ for every $m\ge k-1$.
+\end{corollary}
+\begin{proof}
+Replace each extremal prescription on $X\cup\{i\}$ by its complete
+$k$-deck. Coincident subsets lie in $X$ and give identical data, so
+there is at most one observation per subset. The joint construction
+still displays them. Conversely restrict any binary display to
+$X\cup\{i\}$. By padding each triple to a $k$-set within this set and
+using Lemma~\ref{nested}, its trinet deck agrees with that of the
+prescribed extension. Trinet encoding \cite[Cor.~1]{ca} forces the
+whole extension. Theorem~\ref{maximum} applies. This construction
+prescribes selected subsets. It places no condition on observations
+involving several private labels at once.
+\end{proof}
+
+\section{Formal scope and finite checks}
+Numbered finite directed graphs carry a root, leaf map and arc relation.
+The Lean predicate \texttt{Subnet} uses an injection of the chosen
+taxa and a sequence of unary suppressions with Boolean arc incidence.
+For the deck interpretation the given cards are reduced networks with
+distinct leaf labels. The internal visibility theorem allows any
+common stable ancestor and every intermediate suppression stage.
+Its witness labels may coincide in the formal statement, in which
+case adjoining any other label suffices for the pair count.
+Theorem~\ref{information} has formal proofs of the weighted bound,
+the complete-deck bound, the finite source set equality and the
+invariant tests. The finite sets use classical predicates.
+The effective search, the projection between arities in
+Lemma~\ref{nested} and the generating function in
+Proposition~\ref{star} are manuscript arguments.
+
+For Theorem~\ref{joint}, Lean proves the block bound for intersecting
+biconnected sets in binary graphs. Lean also proves that restriction cannot increase the reticulation count and gives the additive bound for marked reticulations outside a surviving core. The optimum theorem takes as
+hypotheses the core lower bound, the forced injection of requests
+into contacting blocks, and a binary display assigning each large
+block injectively to one component. The construction and lifting
+arguments above supply these graph hypotheses. In the pair version
+\texttt{PairData} includes a constructed display without adjacent
+reticulations and requires the forced injection in the conflict case.
+The code histogram and the arithmetic upper bound in
+Theorem~\ref{maximum} are kernel calculations. The graph interpretation
+of the codes, extremal construction and trinet encoding step are
+external to these calculations. The graph assertions in
+\texttt{GraphGoals} are proposition definitions, without proof terms.
+
+The executable search enumerates sources by topological order and
+tests induced subgraphs by retaining root paths. The fork and gall
+enumerator \cite{pr} supplies an independent comparison for the
+extension bijection and the level-one image. The joint construction
+is checked by recomputing restrictions and biconnected components.
+These finite tests use the taxon labels throughout.
 \begin{thebibliography}{10}
 \bibitem{vi} L. van Iersel, V. Moulton, E. de Swart, T. Wu. Binets: Fundamental building blocks for phylogenetic networks. \href{https://doi.org/10.1007/s11538-017-0275-4}{Bull. Math. Biol. 79 (2017)}, Secs.~2, 4, 8.
 \bibitem{h} K. T. Huber, L. van Iersel, V. Moulton, C. Scornavacca, T. Wu. Reconstructing phylogenetic level-1 networks from nondense binet and trinet sets. \href{https://doi.org/10.1007/s00453-015-0069-8}{Algorithmica 77 (2017)}.
 \bibitem{bgm} M. Bouvel, P. Gambette, M. Mansouri. Counting phylogenetic networks of level 1 and 2. \href{https://doi.org/10.1007/s00285-020-01543-5}{J. Math. Biol. (2020)}.
 \bibitem{pr} Formal Phylogenetics. Trinet compatibility on bounded-treewidth supports. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/599}{PR 599}, executable finite counts.
-\bibitem{parity} K. T. Huber, V. Moulton, M. Steel, T. Wu. How much information is needed to infer reticulate evolutionary histories? \href{https://doi.org/10.1093/sysbio/syu076}{Syst. Biol. 64 (2015)}, 102--111.
+\bibitem{parity} K. T. Huber, L. van Iersel, V. Moulton, T. Wu. How much information is needed to infer reticulate evolutionary histories? \href{https://doi.org/10.1093/sysbio/syu076}{Syst. Biol. 64 (2015)}, 102--111.
 \bibitem{ca} L. van Iersel, V. Moulton. Trinets encode tree-child and level-2 phylogenetic networks. \href{https://arxiv.org/abs/1210.0362}{J. Math. Biol. (2014)}.
 \end{thebibliography}
 \end{document}
