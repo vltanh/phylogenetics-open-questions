@@ -96,7 +96,7 @@ theorem leaves_extend [DecidableEq α] (xs : List α) (t : Tree α) :
     leaves (extend xs t) = xs.toFinset ∪ leaves t := by
   induction xs with
   | nil => simp [extend]
-  | cons x xs ih => simp [extend, leaves, ih, Finset.union_assoc]
+  | cons x xs ih => simp [extend, leaves, show leaves (List.foldr (fun x u => (leaf x).node u) t xs) = _ from ih, Finset.union_assoc]
 
 theorem displays_extend [DecidableEq α] (xs : List α) (t : Tree α) (q : Quartet α)
     (h : Displays t q) : Displays (extend xs t) q := by
@@ -127,6 +127,7 @@ theorem wellFormed_extend [DecidableEq α] (xs : List α) (t : Tree α)
     intro y hy hyrest
     have hyx : y = x := by simpa [leaves] using hy
     subst y
+    change x ∈ leaves (extend xs t) at hyrest
     rw [leaves_extend] at hyrest
     rcases Finset.mem_union.mp hyrest with hxs | htree
     · exact hnot (by simpa using hxs)
@@ -143,7 +144,7 @@ theorem extend_to [DecidableEq α] (t : Tree α) (ht : WellFormed t)
   refine ⟨extend R.toList t, wellFormed_extend _ _ (Finset.nodup_toList _) ht
     (by simpa using hd), ?_, fun q hq => displays_extend _ _ q hq⟩
   rw [leaves_extend]
-  simp only [Finset.toFinset_toList]
+  simp only [Finset.toList_toFinset]
   exact Finset.sdiff_union_of_subset hs
 
 theorem side_separates [DecidableEq α] (q : Quartet α) (hq : Quartet.Good q) (b : Bool) :
