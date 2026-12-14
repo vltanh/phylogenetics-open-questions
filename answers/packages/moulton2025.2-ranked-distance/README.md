@@ -1,30 +1,44 @@
-# Ranked tree-child paths between binary ranked trees
+# Geodesic convexity of binary ranked trees in the ranked tree-child network graph
 
-**Partial for moulton2025.2.** On arbitrary tree endpoints the network distance is between one quarter of the ordinary ranked NNI distance and the full tree distance. The distances agree when the ordinary distance is at most two above the number of differing ranks. They agree for every pair through seven taxa. General equality for eight or more taxa remains open.
+[Theorem 4 and Theorem 6](docs/paper.pdf) answer [Moulton and Spillner’s question on tree endpoints](../../../questions/moulton2025.2.json). For all pairs of binary ranked trees on the same labels, unit rNNI* and rNNI distances are equal. Every shortest rNNI* path between them stays among trees.
 
-The paper also addresses moulton2025.1. The exact network distance threshold test is fixed-parameter tractable in the allowed excess above the Hamming lower bound on arbitrary ranked tree-child network endpoints. The included solver returns a shortest witness if the threshold is satisfied. The unrestricted polynomial-time question remains open.
+For each pair of ranks take the finest common coarsening of their partitions. Its rank is the number of taxa minus the number of blocks. Each column of horizontal rank differences starts with ones and ends with zeros. Count inversions of the column sums to obtain the distance.
 
-## Literature and earlier work
+For [network endpoints](../../../questions/moulton2025.1.json), Theorem 8 gives a threshold algorithm. For arbitrary binary ranked tree-child networks the exact distance threshold test is fixed-parameter tractable in the excess over the number of differing ranks. Polynomial time for unrestricted network distance remains open.
 
-Moulton and Spillner, Theorem 3.2, encode the networks by maximal chains. Corollary 4.3 gives one direction of the distance comparison. Section 7, p. 19, asks for discrete equality and polynomial-time network distance. Their Corollary 6.2 proves equality for the continuous orthant metric. Collienne and Gavryushkin, Theorem 1, give the polynomial-time FindPath algorithm for ordinary ranked trees. The new comparison and excess algorithm concern the discrete network graph. Repository question directories and all-state PR searches for the question identifiers, ranked nearest-neighbor interchanges, and ranked tree-child networks showed no duplicate solution. The [paper](docs/paper.pdf) supplies the primary references and proof.
+## Computing paths
 
-## Exact finite checks
+Each taxon is a bit position, each cluster a nonzero bit mask, each layer a sorted tuple of masks and each chain a tuple of layers from the singleton partition to the full block. Supply valid chains on the same labelled set. From `checks/` the following example has distance three and differs at two ranks.
 
-The two seven-taxon logs collectively cover source indices 0 through 60. The full chamber graph contains 40,824,000 network chains and 56,700 labelled tree targets. The runs found no shorter ambient path. Sources are complete up to taxon relabelling, and each BFS includes every potential shortcut up to one below the maximum tree distance. The Python checker independently verified all pairs through six taxa. All 11,664 ordered four-taxon network pairs passed the excess solver, checking valid shortest witnesses and one-below-optimum rejection. A separate constraint enumeration over 45 covers rules out a global monotone rankwise retraction in four search nodes. An independent enumeration checked 3,120 distinct rank-four projected alternatives and found maximum stretch four.
+```python
+from full_graph import tree_distance, tree_path
+from surplus import shortest_within
 
-From this directory run the following commands. The full seven-taxon C++ audit uses several gigabytes of memory. Its final two arguments select a half-open range of unlabelled ranked source indices.
+a = ((1, 2, 4, 8), (3, 4, 8), (3, 12), (15,))
+b = ((1, 2, 4, 8), (2, 5, 8), (5, 10), (15,))
+assert tree_distance(a, b) == 3
+assert len(tree_path(a, b)) == 4
+assert shortest_within(a, b, 0) is None
+assert len(shortest_within(a, b, 1)) == 4
+```
 
-    python checks/surplus.py
-    python checks/retraction.py
-    python checks/projection.py
-    python checks/full_graph.py 6
-    c++ -O3 -std=c++20 checks/finite_graph.cpp -o /path/to/disk/ranked-graph
-    /path/to/disk/ranked-graph 7 7 0 61
+[Tree distance and tree paths](checks/full_graph.py) require partition chains. [The network solver](checks/surplus.py) accepts overlapping covers. Its last argument is the allowed excess. It returns a shortest path or `None` if the threshold fails.
 
-To solve an instance, import shortest_within from checks/surplus.py. A cluster is a nonzero integer taxon bit mask. A layer is its sorted tuple of cluster masks. Each endpoint is the tuple of all layers from the singleton partition to the full block. The third argument is the allowed excess. The result is a list of chains in a shortest path, or None when the true distance exceeds the threshold.
+## Verification
 
-## Draft formalization
+[The source](docs/paper.tex) states the graph model and its relation to the original problem. Lean uses the maximal cover chains of Moulton and Spillner. It proves connectivity, the inversion formula, distance equality, geodesic convexity, the mixed-step criterion, the local branching bound and the threshold equivalence. The network correspondence is external. The paper supplies the search and running-time argument.
 
-[TeX](docs/paper.tex), [PDF](docs/paper.pdf), [definitions](lean/RankedDistance/Defs.lean), and [theorem statements](lean/RankedDistance/Results.lean) are included. Seven library proofs and seven corresponding challenge proofs are unfinished. Solution wrappers point to the library statements. The time bound, detailed combinatorial projection-stretch example, and finite computations are covered in the paper and code. Lean compilation, kernel replay and external Palomar submission are pending.
+The [Solution](lean/palomar/RankedDistance/Solution.lean) gives the exact targets. [Isometry](lean/RankedDistance/Isometry.lean) supplies the length and realizing walk. [Convex](lean/RankedDistance/Convex.lean) rules out departures from trees. [Threshold](lean/RankedDistance/Threshold.lean) and [Hamming](lean/RankedDistance/Hamming.lean) treat arbitrary endpoints. The independent [Challenge](lean/palomar/RankedDistance/Challenge.lean) contains statement placeholders. The axiom audit covers the library and Solution.
 
-The PDF build, source checks, Palomar metadata and comparator alignment, schema validation and shared-definition synchronization ran. The finite computations use independent executable models and do not certify the unfinished Lean proofs.
+```sh
+python3 -B checks/full_graph.py 5
+python3 -B checks/surplus.py
+cd lean
+python3 -B scripts/sync_challenge_defs.py --check
+lake build
+lake env lean scripts/Audit.lean
+```
+
+The graph check propagates departures from trees along all shortest paths from each source up to relabelling. It compares both breadth-first distances with the inversion count and checks the tree path move by move. The network check enumerates ordered endpoint pairs on four taxa and tests each optimum and the threshold below it.
+
+Optional experiments include [C++ graph search](checks/finite_graph.cpp), [rankwise retraction constraints](checks/retraction.py) and [local component expansions](checks/projection.py). These experiments are independent of the metric proofs.

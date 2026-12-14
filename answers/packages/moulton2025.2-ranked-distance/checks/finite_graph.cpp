@@ -142,10 +142,18 @@ public:
             for(auto y:trees)if(ambient[y]<ordinary[y]){
                 printf("SHORTCUT %u %u: %d < %d\n",x,y,ambient[y],ordinary[y]);
                 for(auto idx:{x,y}){for(int r=0;r<ranks;r++){for(auto item:states[chains[idx][r]])if(item)printf("%u,",item);printf(" / ");}puts("");}
-                return;
+                exit(1);
             }
             printf("no shortcut from %d diameter %d\n",a,maxd);fflush(stdout);
         }
     }
 };
-int main(int argc,char**argv){if(argc<3)return 2;Search s(atoi(argv[1]),atoi(argv[2]));s.run(argc>3?atoi(argv[3]):0,argc>4?atoi(argv[4]):999);}
+int main(int argc, char** argv) {
+    if (argc < 3 || argc > 5) return 2;
+    int n = atoi(argv[1]), cap = atoi(argv[2]);
+    int start = argc > 3 ? atoi(argv[3]) : 0;
+    int stop = argc > 4 ? atoi(argv[4]) : 999;
+    if (n < 2 || n > 7 || cap < 0 || start < 0 || stop <= start) return 2;
+    Search s(n, cap);
+    s.run(start, stop);
+}

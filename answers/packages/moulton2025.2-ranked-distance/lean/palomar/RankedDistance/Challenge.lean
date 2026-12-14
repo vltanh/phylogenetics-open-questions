@@ -1,6 +1,6 @@
 module
 public import Mathlib
-public section
+@[expose] public section
 -- BEGIN SHARED DEFINITIONS
 namespace RankedDistance
 open Finset
@@ -44,33 +44,7 @@ def mixed {n : ℕ} (X Y : Chain n) : Prop :=
   ∀ i j : Fin n, j.val = i.val+1 → X i ≠ Y i → X j ≠ Y j →
     Step (X i) (Y j) ∨ Step (Y i) (X j)
 
-def linked {n : ℕ} (C : Cover n) (a b : Fin n) : Prop :=
-  ∃ U ∈ C, a ∈ U ∧ b ∈ U
-
-def component {n : ℕ} (C : Cover n) (a : Fin n) : Cluster n :=
-  univ.filter (Relation.EqvGen (linked C) a)
-
-def components {n : ℕ} (C : Cover n) : Cover n := univ.image (component C)
-
-/-- Intermediate partitions inserted when expanding a two-rank jump by its end operands. -/
-def expanded {n : ℕ} (C D : Cover n) (mid : List (Cover n)) : Prop :=
-  let P := components C
-  let Q := components D
-  (P = Q ∧ mid = []) ∨
-  (P.card = Q.card + 1 ∧ mid = [Q]) ∨
-  (P.card = Q.card + 2 ∧ ∃ A ∈ C, ∃ B ∈ C, ∃ E ∈ C,
-    A ≠ B ∧ B ≠ E ∧ A ≠ E ∧ D = ternary C A B E ∧
-    ∃ a ∈ A, ∃ e ∈ E, mid = [merge P (component C a) (component C e),Q])
-
-inductive Expands {n : ℕ} : List (Cover n) → List (Cover n) → Prop where
-  | singleton (C) : Expands [C] [components C]
-  | cons {C D tail rest mid} (h : expanded C D mid) (ht : Expands (D::tail) rest) :
-    Expands (C::D::tail) (components C :: (mid ++ rest.drop 1))
-
-def projection {n : ℕ} (X T : Chain n) : Prop :=
-  tree T ∧ Expands (List.ofFn X) (List.ofFn T)
-
-/-- The ranks between two consecutive anchors; boundary words are constant or one advance.
+/-- The ranks between two consecutive anchors have boundary words that are constant or one advance.
     A local trajectory checks only the transitions within this rank interval. -/
 def tileChain (n p q : ℕ) := Fin (q+1-p) → Cover n
 def tileOf {n : ℕ} (X : Chain n) (p q : ℕ) : tileChain n p q :=
@@ -101,6 +75,32 @@ def tiled {n : ℕ} (X Y : Chain n) (s : ℕ) : Prop :=
                   let B := tileOf Y p q
                   q-p-1 ≤ s ∧ tileWalk A B (changes A B + extra i)
 
+variable {n : ℕ}
+
+def packed (C : Cover n) : Prop := partition C ∧ ∀ U ∈ C, U.Nonempty
+def full (C : Cover n) : Prop := ∀ x, ∃ A ∈ C, x ∈ A
+def proper (C : Cover n) : Prop := packed C ∧ full C
+
+def uniform (C : Cover n) (U : Cluster n) : Prop :=
+  ∀ A ∈ C, ∀ x ∈ A, ∀ y ∈ A, x ∈ U → y ∈ U
+
+def levelAt (X : Chain n) (i : ℕ) : Cover n := if h : i < n then X ⟨i,h⟩ else {univ}
+
+def combines (P Q C : Cover n) := proper C ∧ ∀ U, uniform C U ↔ uniform P U ∧ uniform Q U
+
+def joint (P Q : Cover n) :=
+  if e : ∃ C, combines P Q C then e.choose else ∅
+
+def cost (P Q : Cover n) := n - (joint P Q).card
+
+def table (X Y : Chain n) (i j : ℕ) := cost (levelAt X i) (levelAt Y j)
+
+abbrev Grid := ℕ → ℕ → ℕ
+def rise (M : Grid) (i j : ℕ) := M i j < M i (j+1)
+def gap (n : ℕ) (M : Grid) (j k : ℕ) := ∃ i < n, rise M i j ∧ ¬rise M i k
+def flaws (n : ℕ) (M : Grid) : ℕ :=
+  ∑ j ∈ range (n-1), ∑ k ∈ range (n-1), if j < k ∧ gap n M j k then 1 else 0
+
 end
 end RankedDistance
 -- END SHARED DEFINITIONS
@@ -110,25 +110,38 @@ open Finset
 open scoped Classical BigOperators
 open RankedDistance
 
-/-- Lemma 1, adjacent network chains expand to tree distance at most four. -/
-theorem four_step_projection {n : ℕ} (hn : 2 ≤ n) (X Y : Chain n)
-    (hx : valid X) (hy : valid Y) (adj : hamming X Y = 1) :
-    ∃ T U : Chain n, projection X T ∧ projection Y U ∧ dist tree T U ≤ 4 := by
+theorem exact_length {n : ℕ} (X Y : Chain n) (v : tree X) (w : tree Y) :
+    Walk tree X (flaws n (table X Y)) Y ∧
+    ∀ k, Walk valid X k Y → flaws n (table X Y) ≤ k := by
   sorry
 
-/-- Theorem 2, two-sided comparison of the graph metrics on tree endpoints. -/
+theorem isometry {n : ℕ} (X Y : Chain n) (v : tree X) (w : tree Y) :
+    dist valid X Y = dist tree X Y := by
+  sorry
+
+theorem exit_bound {n : ℕ} (X Y Z : Chain n) (v : tree X) (w : tree Y)
+    (u : valid Z) (a : ¬tree Z) (h : hamming Y Z = 1) :
+    dist valid Y X ≤ dist valid Z X := by
+  sorry
+
+theorem convex {n : ℕ} (X Y Z : Chain n) (v : tree X) (w : tree Y)
+    (u : valid Z) (h : dist valid X Z + dist valid Z Y = dist valid X Y) : tree Z := by
+  sorry
+
+theorem shortest {n : ℕ} {X Y : Chain n} (v : valid X) (w : valid Y) :
+    Walk valid X (dist valid X Y) Y := by
+  sorry
+
 theorem distance_distortion {n : ℕ} (hn : 2 ≤ n) (X Y : Chain n)
     (hx : tree X) (hy : tree Y) :
     dist valid X Y ≤ dist tree X Y ∧ dist tree X Y ≤ 4 * dist valid X Y := by
   sorry
 
-/-- Proposition 3, mixed-edge characterization of the Hamming lower bound. -/
 theorem hamming_criterion {n : ℕ} (hn : 2 ≤ n) (X Y : Chain n)
     (hx : valid X) (hy : valid Y) :
     dist valid X Y = hamming X Y ↔ mixed X Y := by
   sorry
 
-/-- Lemma 4, partition neighbors of a single overlapping cover are unique. -/
 theorem forced_neighbors {n : ℕ} (L L' C R R' : Cover n)
     (hC : ¬ partition C) (hL : partition L) (hL' : partition L')
     (hR : partition R) (hR' : partition R')
@@ -137,19 +150,16 @@ theorem forced_neighbors {n : ℕ} (L L' C R R' : Cover n)
     L = L' ∧ R = R' := by
   sorry
 
-/-- Theorem 5, isometry in the small-excess regime. -/
 theorem near_hamming {n : ℕ} (hn : 2 ≤ n) (X Y : Chain n) (hx : tree X) (hy : tree Y)
     (bound : dist valid X Y ≤ hamming X Y + 1 ∨ dist tree X Y ≤ hamming X Y + 2) :
     dist valid X Y = dist tree X Y := by
   sorry
 
-/-- Lemma 6, constant size of a two-operation interval. -/
 theorem local_branching {n : ℕ} (C D : Cover n)
     (priv : ∀ A ∈ C, ∃ a ∈ A, ∀ H ∈ C, a ∈ H → H = A) :
     (Finset.univ.filter (fun M : Cover n => Step C M ∧ Step M D)).card ≤ 75 := by
   sorry
 
-/-- Theorem 7, decomposition into short intervals at regular anchors. -/
 theorem excess_certificate {n : ℕ} (hn : 2 ≤ n) (X Y : Chain n)
     (hx : valid X) (hy : valid Y) (s : ℕ) :
     dist valid X Y ≤ hamming X Y + s ↔ tiled X Y s := by

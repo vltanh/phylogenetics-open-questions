@@ -1,8 +1,11 @@
 version: v0.4
 project:
-  name: How far can ranked tree-child networks shorten a path between trees?
-  description: A fourfold metric comparison, an exact near-Hamming class, finite isometry
-    through seven taxa, and a fixed-parameter shortest path algorithm above Hamming.
+  name: Geodesic convexity of binary ranked trees in the ranked tree-child network graph
+  description: For all pairs of binary ranked trees on the same labels, unit rNNI* and rNNI distances are equal.
+    Every shortest rNNI* path between them stays among trees. The common length counts inversions in the column
+    heights of the join rank differences. For arbitrary binary ranked tree-child networks the exact distance
+    threshold test is fixed-parameter tractable in the excess over the number of differing ranks. Polynomial
+    time for unrestricted network distance remains open.
   authors:
   - Formal Phylogenetics research project
   responsible_maintainers:
@@ -17,78 +20,102 @@ classification:
   - 68Q27
   - 92D15
 sources:
-- title: How far can ranked tree-child networks shorten a path between trees?
+- title: Geodesic convexity of binary ranked trees in the ranked tree-child network graph
   type: original-proof
-  relationship: other
+  relationship: formalizes
   location: ../../../docs/paper.pdf
+  note: Lean uses the maximal cover chains of Moulton and Spillner. It proves connectivity, the inversion formula,
+    distance equality, geodesic convexity, the mixed-step criterion, the local branching bound and the threshold
+    equivalence. The network correspondence is external. The paper supplies the search and running-time argument.
 - title: Spaces of ranked tree-child networks
   type: article
   relationship: background
   id: doi:10.1007/s00285-025-02265-2
-- title: Computing nearest neighbour interchange distances between ranked phylogenetic
-    trees
+- title: Computing nearest neighbour interchange distances between ranked phylogenetic trees
   type: article
   relationship: background
   id: doi:10.1007/s00285-021-01567-5
 related_formalizations: []
 status:
-  scope: Binary ranked trees and tree-child networks represented by maximal cover
-    chains, projection to partition chains, mixed-edge and near-Hamming exactness,
-    the local candidate bound and surplus recognition.
-  sorry_count: 7
+  scope: Lean uses the maximal cover chains of Moulton and Spillner. It proves connectivity, the inversion formula,
+    distance equality, geodesic convexity, the mixed-step criterion, the local branching bound and the threshold
+    equivalence. The network correspondence is external. The paper supplies the search and running-time argument.
+  sorry_count: 0
   sorry_in_definitions: 0
   axioms:
-  - sorryAx
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
     models:
     - GPT-6
     framework: OpenAI Codex
-    tool_setup: Primary-source review, mathematical analysis, executable independent
-      checks and drafting of Lean statements and proof bodies. No compilation or kernel
-      replay performed.
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
     cost:
       wall_time: not tracked
       spend_usd: not tracked
       hardware: local workspace
+    prompting_notes: Geodesic convexity of binary ranked trees in the ranked tree-child network graph
   spend_usd: not tracked
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 fidelity:
-  divergences: Seven theorem proofs are unfinished. The bounded local search and its
-    runtime, optimality of the projection stretch example, and exhaustive finite checks
-    are given in the paper and executable sources.
+  divergences: Lean uses the maximal cover chains of Moulton and Spillner. It proves connectivity, the inversion
+    formula, distance equality, geodesic convexity, the mixed-step criterion, the local branching bound and
+    the threshold equivalence. The network correspondence is external. The paper supplies the search and running-time
+    argument. For all pairs of binary ranked trees on the same labels, unit rNNI* and rNNI distances are equal.
+    Every shortest rNNI* path between them stays among trees.
 review:
-  status: not-reviewed
-  notes: Mathematical and static source review, executable profile checks, and PDF
-    build. Lean compilation was deferred.
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
   namespace: RankedDistanceChallenge
   statements:
-  - source: Lemma 1, adjacent network chains expand to tree distance at most four
-    lean: RankedDistanceChallenge.four_step_projection
+  - lean: RankedDistanceChallenge.shortest
     module: RankedDistance.Solution
-    status: draft
-  - source: Theorem 2, two-sided comparison of the graph metrics on tree endpoints
-    lean: RankedDistanceChallenge.distance_distortion
+    status: lean-verified
+    source: Lemma 1, existence of shortest walks
+  - lean: RankedDistanceChallenge.exact_length
     module: RankedDistance.Solution
-    status: draft
-  - source: Proposition 3, mixed-edge characterization of the Hamming lower bound
-    lean: RankedDistanceChallenge.hamming_criterion
+    status: lean-verified
+    source: Theorem 4, inversion lower bound and realizing tree walk
+  - lean: RankedDistanceChallenge.isometry
     module: RankedDistance.Solution
-    status: draft
-  - source: Lemma 4, partition neighbors of a single overlapping cover are unique
-    lean: RankedDistanceChallenge.forced_neighbors
+    status: lean-verified
+    source: Theorem 4, equality of the discrete distances
+  - lean: RankedDistanceChallenge.distance_distortion
     module: RankedDistance.Solution
-    status: draft
-  - source: Theorem 5, isometry in the small-excess regime
-    lean: RankedDistanceChallenge.near_hamming
+    status: lean-verified
+    source: Theorem 4, two-sided comparison
+  - lean: RankedDistanceChallenge.near_hamming
     module: RankedDistance.Solution
-    status: draft
-  - source: Lemma 6, constant size of a two-operation interval
-    lean: RankedDistanceChallenge.local_branching
+    status: lean-verified
+    source: Theorem 4, equality for trees at small excess
+  - lean: RankedDistanceChallenge.forced_neighbors
     module: RankedDistance.Solution
-    status: draft
-  - source: Theorem 7, decomposition into short intervals at regular anchors
-    lean: RankedDistanceChallenge.excess_certificate
+    status: lean-verified
+    source: Lemma 5, partition neighbors of an overlapping cover
+  - lean: RankedDistanceChallenge.exit_bound
     module: RankedDistance.Solution
-    status: draft
+    status: lean-verified
+    source: Theorem 6, distance after a departure from trees
+  - lean: RankedDistanceChallenge.convex
+    module: RankedDistance.Solution
+    status: lean-verified
+    source: Theorem 6, metric intervals between trees
+  - lean: RankedDistanceChallenge.local_branching
+    module: RankedDistance.Solution
+    status: lean-verified
+    source: Lemma 7, candidate bound
+  - lean: RankedDistanceChallenge.excess_certificate
+    module: RankedDistance.Solution
+    status: lean-verified
+    source: Theorem 8, exact threshold equivalence
+  - lean: RankedDistanceChallenge.hamming_criterion
+    module: RankedDistance.Solution
+    status: lean-verified
+    source: Proposition 9, mixed-step criterion
+  status: lean-verified

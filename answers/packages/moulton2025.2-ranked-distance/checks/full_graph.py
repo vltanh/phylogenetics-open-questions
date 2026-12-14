@@ -3,6 +3,55 @@ from functools import cache
 from collections import deque
 from sys import argv
 
+
+def join_size(p, q):
+    """Count blocks after closing two partitions under common membership."""
+    blocks = list(p)
+    for b in q:
+        merged = b
+        keep = []
+        for a in blocks:
+            if a & b:
+                merged |= a
+            else:
+                keep.append(a)
+        blocks = keep + [merged]
+    return len(blocks)
+
+
+def heights(x, y):
+    """Column heights of the join rank increments, including the singleton row."""
+    result = [0] * (len(y) - 1)
+    for p in x:
+        sizes = [join_size(p, q) for q in y]
+        for j, (before, after) in enumerate(zip(sizes, sizes[1:])):
+            assert before - after in (0, 1)
+            result[j] += before - after
+    return result
+
+
+def tree_distance(x, y):
+    """Distance in either discrete graph for tree chains on the same labels."""
+    h = heights(x, y)
+    return sum(a > b for j, a in enumerate(h) for b in h[j + 1:])
+
+
+def tree_path(x, y):
+    """Construct a shortest path from x to y by moving a prescribed merger down."""
+    path = [x]
+    while x != y:
+        j = next(i for i, (p, q) in enumerate(zip(x, y)) if p != q)
+        a, b = set(y[j - 1]) - set(y[j])
+        r = next(i for i in range(j + 1, len(x))
+                 if any(c & a and c & b for c in x[i]))
+        base = x[r - 2]
+        u, v = [c for c in base if c & (a | b)]
+        merged = tuple(sorted((set(base) - {u, v}) | {u | v}))
+        x = x[:r - 1] + (merged,) + x[r:]
+        path.append(x)
+    return path
+
+
 def transitions(state):
     for i,j in combinations(range(len(state)),2):
         a,b = state[i],state[j]
@@ -50,17 +99,24 @@ def search(n):
             row.append(k)
         neighbor.append(row)
     print(n,len(routes),len(trees),len(members),flush=True)
-    def bfs(start,only_trees):
-        dist={start:0}; par={}; seen=set(); queue=deque([start])
+    def bfs(start, only_trees):
+        dist = {start: 0}
+        crossed = set()
+        queue = deque([start])
         while queue:
-            i=queue.popleft()
+            i = queue.popleft()
+            if i in trees:
+                assert i not in crossed, "a shortest path leaves and returns to trees"
             for cell in neighbor[i]:
-                if cell in seen: continue
-                seen.add(cell)
                 for j in members[cell]:
-                    if j in dist or (only_trees and j not in trees):continue
-                    dist[j]=dist[i]+1; par[j]=i;queue.append(j)
-        return dist,par
+                    if only_trees and j not in trees:
+                        continue
+                    if j not in dist:
+                        dist[j] = dist[i] + 1
+                        queue.append(j)
+                    if dist[j] == dist[i] + 1 and (i in crossed or j not in trees):
+                        crossed.add(j)
+        return dist
     def ranked_shape(c):
         sub={1<<i:'x' for i in range(n)}
         before=set(sub)
@@ -74,17 +130,30 @@ def search(n):
     sources={}
     for i in trees:
         sources.setdefault(ranked_shape(routes[i]),i)
-    for index,start in enumerate(sources.values()):
-        tree_dist,_=bfs(start,True)
-        net_dist,p=bfs(start,False)
+    def chain(i):
+        return (tuple(1 << k for k in range(n)),) + tuple(
+            cover[k] for k in routes[i]) + ((2**n - 1,),)
+
+    for start in sources.values():
+        ordinary = bfs(start, True)
+        ambient = bfs(start, False)
+        assert len(ambient) == len(routes) and len(ordinary) == len(trees)
+        x = chain(start)
         for end in trees:
-            if net_dist[end]<tree_dist[end]:
-                path=[end]
-                while path[-1]!=start:path.append(p[path[-1]])
-                print('SHORTCUT',n,tree_dist[end],net_dist[end])
-                print([[cover[k] for k in routes[i]] for i in reversed(path)])
-                return True
-    print('isometric',n,len(sources),flush=True)
+            y = chain(end)
+            assert tree_distance(x, y) == ordinary[end] == ambient[end]
+            path = tree_path(x, y)
+            assert path[0] == x and path[-1] == y
+            assert len(path) == ordinary[end] + 1
+            for a, b in zip(path, path[1:]):
+                assert sum(c != d for c, d in zip(a, b)) == 1
+                assert all(c in moves(d) for d, c in zip(b, b[1:]))
+                assert all(sum(k.bit_count() for k in p) == n for p in b)
+    print("convexity, lengths and paths agree", n, len(sources), flush=True)
 
 
-if __name__=='__main__':search(int(argv[1]))
+if __name__ == "__main__":
+    n = int(argv[1]) if len(argv) > 1 else 5
+    if n < 2:
+        raise SystemExit("supply at least two labels")
+    search(n)
