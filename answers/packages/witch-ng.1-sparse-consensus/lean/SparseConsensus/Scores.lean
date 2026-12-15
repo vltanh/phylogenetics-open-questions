@@ -1,5 +1,7 @@
-import SparseConsensus.Defs
+module
+public import SparseConsensus.Defs
 
+public section
 open scoped Classical
 
 namespace SparseConsensus

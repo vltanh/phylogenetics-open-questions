@@ -1,5 +1,7 @@
-import SparseConsensus.Ties
+module
+public import SparseConsensus.Ties
 
+public section
 open scoped Classical
 
 namespace SparseConsensus
@@ -11,7 +13,7 @@ theorem diagonal_guard (E : Finset Point) (w : Point → ℚ)
       (I + 1, J + 1) ∈ E ∧
         denseScore E w I J + w (I + 1, J + 1) =
           denseScore E w (I + 1) (J + 1) := by
-  simp only [Maximizers, Set.mem_setOf_eq, corner_endpoint,
+  simp only [Maximizers, Set.mem_ofPred_eq, corner_endpoint,
     sparse_dense_value E w hpos, add_comm]
 
 /-- The endpoint-existence up guard is the literal numeric dense guard. -/

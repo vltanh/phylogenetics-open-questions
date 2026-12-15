@@ -2,10 +2,11 @@
 version: v0.4
 project:
   name: Sparse WITCH-NG consensus with exact dense traceback ties
-  description: A maximizing endpoint on the right boundary column is selected at greatest row. If none lies
-    there, the dense up preference leads to the least eligible row and then greatest column. A conventional
-    latest-point tie rule can therefore disagree. This preserves exact weighted consensus scores and the specified
-    traceback. The runtime depends on supported matches and active columns, so dense inputs need not benefit.
+  description: A sparse matcher preserves the WITCH-NG traceback, including ties. With linear input enumeration
+    it takes $O(r\log(r+1)+r\log(b+1)+n)$ operations and $O(r+b+n)$ space for $r$ supplied cells, $b$ active columns
+    and query length $n$. On generated fragments of backbone width 960, the median paired speedup was 64.01 times
+    for matching and 1.114 times for the full add command. All recorded alignments match the upstream control
+    byte for byte.
   authors:
   - The-Anh Vu-Le
   responsible_maintainers:
@@ -25,8 +26,11 @@ sources:
   type: original-proof
   location: ../../../docs/paper.pdf
   relationship: other
-  note: SparseTrace uses positive coordinates and a chain score in a rectangle. Equivalence and uniqueness concern
-    the actual dense diagonal, up and left order.
+  note: Lean verifies exact rational scores and traceback, the support bound under per-alignment cardinality limits,
+    and equivalence to the numeric dense walk for arbitrary deterministic rational extensions with a zero stop.
+    Monotone extensions give a greatest folded score. A uniform error at evaluated cells bounds the loss against
+    exact weights. The binary64 interpretation, array operations, complexity and pipeline measurements are outside
+    Lean.
 - title: 'WITCH-NG: efficient and accurate alignment of datasets with sequence length heterogeneity'
   authors:
   - Baqiao Liu
@@ -36,7 +40,7 @@ sources:
   location: Bioinformatics Advances 3(1), vbad024 (2023)
   relationship: background
   author_endorsement: not-contacted
-  note: Defines the consensus optimization; asks for optimized DP in Section 7.
+  note: Defines the consensus optimization and asks about speeding it up in Section 7.
 - title: A fast algorithm for computing longest common subsequences
   authors:
   - James W. Hunt
@@ -44,7 +48,7 @@ sources:
   id: doi:10.1145/359581.359603
   type: article
   relationship: background
-  note: Prior sparse matching paradigm; no generic sparse-DP novelty claim.
+  note: Gives sparse longest common subsequence matching.
 - title: 'Sparse dynamic programming I: linear cost functions'
   authors:
   - David Eppstein
@@ -54,20 +58,21 @@ sources:
   id: doi:10.1145/146637.146650
   type: article
   relationship: background
-  note: Prior weighted sparse DP.
+  note: Develops sparse dynamic programming for sequence problems.
 - title: A new data structure for cumulative frequency tables
   authors:
   - Peter M. Fenwick
   id: doi:10.1002/spe.4380240306
   type: article
   relationship: background
-  note: Prefix implementation background; array refinement is outside this formal draft.
+  note: Describes binary indexed trees for prefixes.
 related_formalizations: []
 status:
-  scope: SparseTrace uses positive coordinates and a chain score in a rectangle. Equivalence and uniqueness
-    concern the actual dense diagonal, up and left order. This preserves exact weighted consensus scores and
-    the specified traceback. The runtime depends on supported matches and active columns, so dense inputs need
-    not benefit.
+  scope: Lean verifies exact rational scores and traceback, the support bound under per-alignment cardinality
+    limits, and equivalence to the numeric dense walk for arbitrary deterministic rational extensions with a zero
+    stop. Monotone extensions give a greatest folded score. A uniform error at evaluated cells bounds the loss
+    against exact weights. The binary64 interpretation, array operations, complexity and pipeline measurements
+    are outside Lean.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -86,16 +91,19 @@ automation:
       wall_time: not tracked
       spend_usd: not tracked
       hardware: shared workspace
-    prompting_notes: Sparse WITCH-NG consensus with exact dense traceback ties
+    prompting_notes: Check dense and sparse ties, deterministic extensions, exact loss and the WITCH-NG runtime
+      measurements.
   notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 review:
   status: agent-reviewed
   notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
     Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 fidelity:
-  divergences: None among the numbered mathematical statements. The unnumbered support bound, source audit,
-    implementation invariants and complexity discussion are paper-level arguments, explicitly outside Lean machine-code
-    refinement.
+  divergences: Lean verifies exact rational scores and traceback, the support bound under per-alignment cardinality
+    limits, and equivalence to the numeric dense walk for arbitrary deterministic rational extensions with a zero
+    stop. Monotone extensions give a greatest folded score. A uniform error at evaluated cells bounds the loss
+    against exact weights. The binary64 interpretation, array operations, complexity and pipeline measurements
+    are outside Lean.
 alignment:
   namespace: SparseConsensusChallenge
   status: lean-verified
@@ -124,6 +132,39 @@ alignment:
     - SparseConsensusChallenge.sparse_trace_unique
     - SparseConsensusChallenge.sparse_trace_exists
     - SparseConsensusChallenge.sparse_trace_optimal
+    status: lean-verified
+  - source: Theorem 6(a)
+    lean: SparseConsensusChallenge.effective_dense
+    status: lean-verified
+  - source: Theorem 6(a)
+    lean: SparseConsensusChallenge.effective_endpoint
+    status: lean-verified
+  - source: Theorem 6(a)
+    lean: SparseConsensusChallenge.extended_equal
+    status: lean-verified
+  - source: Theorem 6(b)
+    lean: SparseConsensusChallenge.extended_diagonal
+    status: lean-verified
+  - source: Theorem 6(b)
+    lean: SparseConsensusChallenge.extended_up
+    status: lean-verified
+  - source: Theorem 6(b)
+    lean: SparseConsensusChallenge.extended_trace
+    status: lean-verified
+  - source: Theorem 6(b)
+    lean: SparseConsensusChallenge.extended_attains
+    status: lean-verified
+  - source: Theorem 6(c)
+    lean: SparseConsensusChallenge.extended_optimal
+    status: lean-verified
+  - source: Section 2, support bound
+    lean: SparseConsensusChallenge.support_bound
+    status: lean-verified
+  - source: Theorem 7
+    lean: SparseConsensusChallenge.trace_length
+    status: lean-verified
+  - source: Theorem 7
+    lean: SparseConsensusChallenge.extension_regret
     status: lean-verified
 acknowledgements: Lean, Mathlib, the WITCH/WITCH-NG authors, and the cited sparse-DP and prefix-data-structure
   literature.

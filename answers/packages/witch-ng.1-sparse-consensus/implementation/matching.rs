@@ -19,7 +19,7 @@ fn value(endpoints: &[Endpoint], endpoint: Option<usize>) -> f64 {
     endpoint.map_or(0.0, |index| endpoints[index].value)
 }
 
-// General prefix winner: largest score, smallest row, largest column.
+// The prefix winner has largest score, then smallest row and largest column.
 fn general_better(
     endpoints: &[Endpoint],
     left: Option<usize>,
@@ -42,7 +42,7 @@ fn general_better(
     }
 }
 
-// Exact-column winner: largest score, then largest row.
+// An exact column breaks ties in favor of the largest row.
 fn column_better(
     endpoints: &[Endpoint],
     left: Option<usize>,
@@ -239,6 +239,26 @@ mod tests {
                 check(((2*r+1) as usize,(3*c) as usize), weights);
             }
         }
+    }
+
+    #[test]
+    fn absorbed_and_zero_boundary() {
+        let mut data = AHashMap::new();
+        data.insert((0, 0), (1u64 << 53) as f64);
+        data.insert((1, 1), 1.0);
+        data.insert((1, 2), 0.5);
+        check((2, 3), data.clone());
+        assert_eq!(solve_matching_problem((2, 3), data), vec![0, 2]);
+
+        // A zero key moves the right boundary without admitting a diagonal.
+        let mut data = AHashMap::new();
+        data.insert((0, 0), 1.0);
+        data.insert((1, 0), 1.0);
+        check((2, 2), data.clone());
+        assert_eq!(solve_matching_problem((2, 2), data.clone()), vec![-1, 0]);
+        data.insert((0, 1), 0.0);
+        check((2, 2), data.clone());
+        assert_eq!(solve_matching_problem((2, 2), data), vec![0, -1]);
     }
 
     #[test]

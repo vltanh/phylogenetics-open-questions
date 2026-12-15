@@ -1,5 +1,7 @@
-import SparseConsensus.Scores
+module
+public import SparseConsensus.Scores
 
+public section
 open scoped Classical
 
 namespace SparseConsensus

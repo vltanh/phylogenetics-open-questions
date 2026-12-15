@@ -4,10 +4,14 @@ The pinned Lake build and axiom audit pass for the library and Solution. Local C
 
 ## Scope
 
-SparseTrace uses positive coordinates and a chain score in a rectangle. Equivalence and uniqueness concern the actual dense diagonal, up and left order. This preserves exact weighted consensus scores and the specified traceback. The runtime depends on supported matches and active columns, so dense inputs need not benefit.
+Lean verifies exact rational scores and traceback, the support bound under per-alignment cardinality limits, and equivalence to the numeric dense walk for arbitrary deterministic rational extensions with a zero stop. Monotone extensions give a greatest folded score. A uniform error at evaluated cells bounds the loss against exact weights. The binary64 interpretation, array operations, complexity and pipeline measurements are outside Lean.
 
 ## Argument
 
-A rectangle optimum can be extended only through a strictly earlier row and column. Induction on the boundary walk proves the first endpoint rule. Applying it recursively on the smaller rectangle recovers the full trace.
+Positive-coordinate induction gives endpoint attainment and the rectangle identity. Preferred selects the last maximizing row on the boundary column if one exists and the earliest maximizing row otherwise, breaking the latter tie by greatest column. The effective weight subtracts the dense northwest score from the extended candidate. The sparse labels equal the ordinary labels with these weights. The diagonal and positive up guards reproduce numeric traceback. Chain length controls the discrepancy on both competing chains.
 
-The [kernel experiment](checks/REVIEW.md) compares the Rust implementations on identical aggregated weights. The Lean results use rational scores. The rounded recurrence argument in the manuscript assumes identical arithmetic, comparison and rounding semantics.
+## Checks
+
+All supplied columns participate in compression, including nonpositive keys. The support bound follows from the strict input matchings. The sparse updates are delayed until the whole row has been queried. Under gradual underflow and finite candidate sums a positive diagonal remains positive even when its increment is absorbed. The fixed-map comparison needs the same rounding. The upstream solver, the paired assignment check and independently built control agree on the recorded workloads. The largest ensemble shows little change in overall time and some paired slowdowns.
+
+[Implementation protocol](implementation/INTEGRATION.md) · [Test cases](checks/REVIEW.md)

@@ -1,15 +1,7 @@
-# Consensus kernel
+# Sparse consensus
 
-1. The upstream objective has sparse support: each of the selected HMM alignments
-   is a strict partial matching, so union size is at most `k min(n,m)`.
-2. Classical endpoint Bellman DP gives the exact dense optimum using that support.
-3. Dense tie choices depend on the current rectangle's boundary column. A naive
-   global last-endpoint preference does not reproduce them.
-4. The boundary selector is exact: boundary-column maximum with greatest row,
-   else minimum optimum row with greatest column. One Fenwick prefix summary and
-   one exact-column summary implement it.
-5. Same-row updates must be delayed until all row queries complete. Zero-weight
-   supplied keys must remain in coordinate compression to preserve source ties.
-## Limits
+Positive-coordinate induction gives endpoint attainment and the rectangle identity. Preferred selects the last maximizing row on the boundary column if one exists and the earliest maximizing row otherwise, breaking the latter tie by greatest column. The effective weight subtracts the dense northwest score from the extended candidate. The sparse labels equal the ordinary labels with these weights. The diagonal and positive up guards reproduce numeric traceback. Chain length controls the discrepancy on both competing chains.
 
-The prefix frontier can have linearly many entries even for a single input chain. The support bound alone gives no logarithmic dependence on the number of HMMs. The [Rust tests and benchmark](checks/REVIEW.md) take a fixed map. HMM search can dominate end-to-end runtime.
+The union of the selected partial matchings has at most $k\min(n,m)$ cells. Even a single chain can have a distinct prefix optimum at each cell. Delaying all updates for a row prevents reuse of the same query residue. Removing a zero-weight key before column compression can change a traceback tie.
+
+All supplied columns participate in compression, including nonpositive keys. The support bound follows from the strict input matchings. The sparse updates are delayed until the whole row has been queried. Under gradual underflow and finite candidate sums a positive diagonal remains positive even when its increment is absorbed. The fixed-map comparison needs the same rounding. The upstream solver, the paired assignment check and independently built control agree on the recorded workloads. The largest ensemble shows little change in overall time and some paired slowdowns.

@@ -1,11 +1,12 @@
-import Mathlib
+module
+public import Mathlib
 
 /-! Definitions shared verbatim with the independent Palomar Challenge.
-Coordinates in the proofs are one based; executable coordinates are zero based.
+Coordinates in the proofs are one based. Executable coordinates are zero based.
 Chains are stored in reverse order, with their final endpoint at the head. -/
 
 -- BEGIN SHARED DEFINITIONS
-noncomputable section
+@[expose] public noncomputable section
 
 open scoped Classical
 
@@ -75,8 +76,8 @@ def HasBoundary (S : Set Point) (I J : ℕ) : Prop :=
   ∃ p, Eligible S I J p ∧ p.2 = J
 
 /-- `S` is the set of endpoint-score maximizers in a rectangle.
-The first branch chooses the greatest row on the boundary column;
-the second chooses the least row, breaking that tie by greatest column. -/
+The first branch chooses the greatest row on the boundary column.
+The second chooses the least row, breaking that tie by greatest column. -/
 def Preferred (S : Set Point) (I J : ℕ) (p : Point) : Prop :=
   Eligible S I J p ∧
     (HasBoundary S I J →
@@ -118,6 +119,63 @@ inductive SparseTrace (E : Finset Point) (w : Point → ℚ) :
       0 < rectangleScore E w I J →
       Preferred (Maximizers E w I J) I J p →
       SparseTrace E w (p.1 - 1) (p.2 - 1) tail → SparseTrace E w I J (p :: tail)
+
+
+/-- The extension at p includes any rounding applied to that candidate. -/
+abbrev Extension := Point → ℚ → ℚ
+
+def extendedDense (E : Finset Point) (step : Extension) : ℕ → ℕ → ℚ
+  | 0, _ => 0
+  | _, 0 => 0
+  | I + 1, J + 1 =>
+      max (extendedDense E step I (J + 1))
+        (max (extendedDense E step (I + 1) J)
+          (if (I + 1, J + 1) ∈ E then
+            step (I + 1, J + 1) (extendedDense E step I J) else 0))
+termination_by I J => I + J
+decreasing_by all_goals omega
+
+def extendedLabel (E : Finset Point) (step : Extension) (p : Point) : ℚ :=
+  step p (maxList ((predecessors E p).attach.toList.map
+    (fun q => extendedLabel E step q.val)))
+termination_by p.1
+decreasing_by
+  have h : Before q.val p := (Finset.mem_filter.mp q.property).2
+  exact h.1
+
+def extendedBox (E : Finset Point) (step : Extension) (I J : ℕ) : ℚ :=
+  maxList (boxLabels E (extendedLabel E step) I J)
+
+def effectiveWeight (E : Finset Point) (step : Extension) (p : Point) : ℚ :=
+  let x := extendedDense E step (p.1 - 1) (p.2 - 1)
+  step p x - x
+
+def numericTrace (E : Finset Point) (step : Extension) : ℕ → ℕ → List Point
+  | 0, _ => []
+  | _, 0 => []
+  | I + 1, J + 1 =>
+      if extendedDense E step (I + 1) (J + 1) = 0 then []
+      else if (I + 1, J + 1) ∈ E ∧
+          step (I + 1, J + 1) (extendedDense E step I J) =
+            extendedDense E step (I + 1) (J + 1) then
+        (I + 1, J + 1) :: numericTrace E step I J
+      else if extendedDense E step I (J + 1) = extendedDense E step (I + 1) (J + 1) then
+        numericTrace E step I (J + 1)
+      else numericTrace E step (I + 1) J
+termination_by I J => I + J
+decreasing_by all_goals omega
+
+inductive ExtendedTrace (E : Finset Point) (step : Extension) :
+    ℕ → ℕ → List Point → Prop
+  | empty {I J : ℕ} : extendedBox E step I J = 0 → ExtendedTrace E step I J []
+  | take {I J : ℕ} {p : Point} {tail : List Point} :
+      0 < extendedBox E step I J →
+      Preferred {q | q ∈ E ∧ extendedLabel E step q = extendedBox E step I J} I J p →
+      ExtendedTrace E step (p.1 - 1) (p.2 - 1) tail → ExtendedTrace E step I J (p :: tail)
+
+def foldedScore (step : Extension) : List Point → ℚ
+  | [] => 0
+  | p :: l => step p (foldedScore step l)
 
 end SparseConsensus
 
