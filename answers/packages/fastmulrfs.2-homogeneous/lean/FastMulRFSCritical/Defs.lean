@@ -41,8 +41,6 @@ def ungatedLower (C : ℝ) : ℝ :=
   t * z ^ (5 : ℕ) * ((1 - z) / 972 - z) -
     2 * (shortError C + 15 * s ^ (2 : ℕ) + g * t * z ^ (2 : ℕ))
 
-/-- The expanded outgroup contributes at most twice the previous outgroup
-error bound. This formula uses its convenient uniform bound 2 / C^6. -/
 def expandedLower (C : ℝ) : ℝ :=
   let s := pendantSurvival C
   let u := singletonRetention C

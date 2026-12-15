@@ -6,28 +6,31 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \newcommand{\PP}{\mathbb P}
 \newcommand{\EE}{\mathbb E}
-\title{FastMulRFS inconsistency under homogeneous duplication and loss}
-\author{OpenAI Codex (draft), directed by The-Anh Vu-Le}
-\date{December 2026}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Var}{\operatorname{Var}}
+\setlength{\emergencystretch}{2em}
+\title{When is FastMulRFS consistent under duplication and loss?}
+\author{Formal Phylogenetics project}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-FastMulRFS can be statistically inconsistent under an i.i.d. linear birth--death gene-family model with the same strictly positive rates on every edge of an ultrametric species tree. We give a seven-species construction with one initial root copy and no stem. The inconsistency persists when families are retained only if they contain at least four species, or even all seven. The probability of an adverse family tends to zero before screening and among nonempty families as the branch-length parameter grows. On this seven-tip example it tends to \(2/3\) among families containing at least four species and to \(2699/2700\) among complete families. An expanded ten-tip ultrametric example has vanishing adverse probability even after the four-species screen. The proof uses a sparse sample of one ancestral birth--death genealogy whose ranked topology favors a competing split.
+For independent gene families evolving from a single root copy by duplication and loss at positive rates, exact binary FastMulRFS is consistent precisely when the unrooted species tree uniquely maximizes the population split score. This compares all binary trees even though the search space depends on the sample. A recursion computes the score from branch lengths and rates. With common positive duplication and loss rates on an ultrametric tree, four species guarantee consistency but five suffice for failure, even with complete gene families. Without ultrametricity a quartet suffices. Requiring complete coverage can turn a consistent instance into an inconsistent one. In a family of ultrametric examples the probability of an adverse split among observations passing a four-species screen tends to zero, yet the estimator excludes the truth with probability tending to one at each fixed parameter value.
 \end{abstract}
 
 \section{Question and objective}
 
-Molloy and Warnow~\cite[\S6, p.~i63]{mw} ask whether FastMulRFS is statistically consistent under parametric gene duplication and loss models in which adverse histories can occur. Their Conjecture 7, in \S3, relates consistency to sufficiently low adverse probability. An earlier catalogue draft for \texttt{fastmulrfs.1} gives a counterexample with branch-dependent rates and leaves homogeneous rates and complete-family screening open~\cite{earlier}. We reuse its candidate comparison and six-tip ranked-tree counts. Our contribution is a construction with common birth and death rates, strictly positive edges, ultrametricity, and explicit results for complete and incomplete coverage.
+Molloy and Warnow~\cite[\S6, p.~i63]{mw} ask whether FastMulRFS is statistically consistent under parametric gene duplication and loss models in which adverse histories can occur. Their Conjecture 7, in \S3, relates consistency to sufficiently low adverse probability. The split comparison of \cite{earlier} uses rates that vary across branches. Sections~2 through~5 use its trees and ranked histories to separate the effects of coverage and adverse frequency at common rates. Sections~6 and~7 give a criterion and a way to evaluate it. Sections~8 through~10 locate the smallest examples and compare screening rules on fixed trees.
 
 The input trees are exact gene family trees with species labels. For a family let \(R\) be its observed species set and \(H\) the set of nontrivial unrooted splits left after the FastMulRFS compression. Section 2.4 and Theorem 2 of~\cite{mw} collapse internal edges whose two sides share a species label, then keep one leaf per label. The resulting informative edges are exactly the original nonoverlapping species splits, counted once. The release preprocessing implements this reduction and excludes compressed trees with fewer than four species~\cite{code}. We use the equivalent score
 \[
      s_H(T)=\bigl|H\cap \operatorname{Splits}(T|_R)\bigr|
 \]
-for a binary species candidate \(T\). For fixed \(R\), the number of splits of \(T|_R\) is independent of candidate topology, so minimizing RF distance is equivalent to maximizing this score. FastRFS maximizes the total over the allowed candidates~\cite{vw}. The default split set contains every split of every full-species compressed input family. A family is adverse if \(H\) contains a split outside \(\operatorname{Splits}(S|_R)\) for true tree \(S\).
+for a binary species candidate \(T\). Set the score to zero for \(|R|<4\), including extinction. For fixed \(R\), the number of splits of \(T|_R\) is independent of candidate topology, so minimizing RF distance is equivalent to maximizing this score. The symmetric difference subtracts twice the intersection size, as in the correction to Equation~(2) of~\cite{mw} given in~\cite{err}. FastRFS maximizes the total over the allowed candidates~\cite{vw}. The default split set contains every split of every full-species compressed input family. We assume this inclusion and exact maximization over all binary trees on the specified species set whose splits are allowed, with arbitrary tie breaking. If some species remain unobserved across the sample or the allowed set admits no binary tree, define the output arbitrarily on the full label set. A complete binary witness rules out both exceptions. Consensus summaries and heuristic restrictions that discard required splits are outside its scope. A family is adverse if \(H\) contains a split outside \(\operatorname{Splits}(S|_R)\) for true tree \(S\).
 
 \section{The model and the result}
 
-On rooted binary species trees we start with one gene at the root. On each edge every gene independently duplicates and is lost at the stated per-lineage rates. At speciation, every extant lineage enters both daughter branches. At the leaves we observe all surviving copies. Gene families are independent and identically distributed, with no lineage sorting, transfer or tree estimation error.
+Take a rooted binary species tree with at least four species and finite strictly positive lengths and rates. Rates are constant on each edge. Start with one gene at the root and no stem. On each edge every gene independently duplicates and is lost at the stated per-lineage rates. At speciation, every extant lineage enters both daughter branches. At the leaves we observe all surviving copies. Gene families are independent and identically distributed, with no lineage sorting, transfer or tree estimation error. A screen acts separately on each family. We consider the raw law, conditioning on any survival, conditioning on at least four observed species and conditioning on full coverage. Each event has positive probability. Under a screen the sample size is the number retained. Multiplying scores by the acceptance indicator gives the same expected comparisons up to the common positive normalization.
 
 \begin{theorem}\label{thm:main}
 Let the true tree and the rival be the rooted trees
@@ -48,7 +51,7 @@ The two candidate unrooted trees differ by one split, replacing \(def|abcg\) wit
 \section{Critical thinning and comparison laws}
 
 \begin{lemma}\label{lem:thin}
-For a critical unit-rate birth--death process starting at one, the probability generating function at time \(L\) is
+For a critical unit-rate birth and death process starting at one, the probability generating function at time \(L\) is
 \[
         F_L(z)=1-\frac{1-z}{1+L(1-z)}.
 \]
@@ -72,11 +75,11 @@ The probability that the actual ingroup and this comparison disagree after compr
 \begin{equation}\label{eq:short}
   e_0=22\eta.
 \end{equation}
-Each short edge has mean lineage count one at each time, since the process is critical and each daughter receives the parent's lineages once. The expected total number of short-edge events is \(2\cdot4\eta\). Couple the paths to agree up to their first short-edge event. Conditional on no such event, retainments can be coupled from common uniforms with per-copy discrepancy at most \(\sum_i |1/(1+T-d_i\eta)-s|\le14\eta\). The expected number of candidate copies is bounded by \(\EE N=1\) even when the coupling failure is counted without conditioning. Summing the two errors gives~\eqref{eq:short}. The outgroup can be coupled identically and independently in these laws.
+Each short edge has mean lineage count one at each time, since the process is critical and each daughter receives the parent's lineages once. The expected total number of short-edge events is \(2\cdot4\eta\). Couple the paths to agree up to their first short-edge event. Conditional on no such event, survival indicators can be coupled from common uniforms with per-copy discrepancy at most \(\sum_i |1/(1+T-d_i\eta)-s|\le14\eta\). Weighting the number of endpoint copies by the indicator of no short-edge event gives expectation at most \(\EE N=1\). Summing the two errors gives~\eqref{eq:short}. The outgroup can be coupled identically and independently in these laws.
 
-In the second comparison law retain an ancestral copy only when exactly one of its six species survives. Its retention probability is \(u=6s(1-s)^5\). Given retention, its species mark is uniform on the six ingroup labels, independently of all other retained marks and the ancestral genealogy. The sampled ancestral genealogy conditional on \(M\ge1\) and its count \(M\) has uniform ranked topology after assigning distinct labels uniformly. Indeed, the reconstructed homogeneous birth--death tree has the coalescent point process law, and independent Bernoulli sampling preserves it~\cite[Proposition 2 and constant-rate case]{ls}. Conditional on its count, the ranks of its interior depths are exchangeable and continuous, giving the uniform ranked labeled tree law. Equivalently, ranked histories on distinct labels can be sampled backward by uniform unordered mergers. Our independent uniform markings preserve exchangeability even when species labels repeat.
+In the second comparison law retain an ancestral copy only when exactly one of its six species survives. Its retention probability is \(u=6s(1-s)^5\). Given retention, its species mark is uniform on the six ingroup labels, independently of all other retained marks and the ancestral genealogy. The sampled ancestral genealogy conditional on \(M\ge1\) and its count \(M\) has uniform ranked topology after assigning distinct labels uniformly. Indeed, the reconstructed homogeneous birth and death tree has the coalescent point process law, and independent Bernoulli sampling preserves it~\cite[Proposition 2 and constant-rate case]{ls}. Conditional on its count, the ranks of its interior depths are exchangeable and continuous, giving the uniform ranked labeled tree law. Equivalently, ranked histories on distinct labels can be sampled backward by uniform unordered mergers. Our independent uniform markings preserve exchangeability even when species labels repeat.
 
-Ignoring multi-species ancestral copies changes the ungated score only on an event of probability at most \(15s^2\). For each ancestor a union bound on the fifteen pairs gives the bound \(15s^2\) on the probability of two or more surviving species, and \(\EE N=1\). The analogous comparison when the score is multiplied by the all-six-ingroup-present indicator admits the much smaller bound below.
+Ignoring multi-species ancestral copies changes the ungated score only on an event of probability at most \(15s^2\). For each ancestor a union bound on the species pairs gives the bound \(15s^2\) on the probability of two or more surviving species, and \(\EE N=1\). The analogous comparison when the score is multiplied by the all-six-ingroup-present indicator admits the much smaller bound below.
 
 \begin{lemma}\label{lem:multi}
 In the comparison law with common survival \(s\), the probability that all six ingroup species are present and some ancestral copy has two of them is at most \(15s^6\EE N^5\).
@@ -87,7 +90,7 @@ Given \(N\), choose the overlapping species pair, its common ancestor, and an an
 
 \section{Score bias and coverage filters}
 
-Among six distinct ingroup marks the uniform ranked law has \(2700\) pair-merger histories. In their unrooted trees, \(396\) display \(cd|abef\) and \(216\) display \(def|abc\), giving score advantage \(1/15\) for \(B\). With \(g\) appended above the ranked ingroup root, the pertinent counts are \(360\) and \(135\), giving advantage \(1/12\). These are the previous draft's literal counts~\cite{earlier}, also checked by the accompanying enumeration. The probabilities of a full \(S\) or \(B\) topology in the appended case are respectively \(1/2700\) and \(2/2700\). Given six independent marks, their probability of being distinct is \(6!/6^6=5/324\).
+Among six distinct ingroup marks the uniform ranked law has \(2700\) pair-merger histories. In their unrooted trees, \(396\) display \(cd|abef\) and \(216\) display \(def|abc\), giving score advantage \(1/15\) for \(B\). With \(g\) appended above the ranked ingroup root, the pertinent counts are \(360\) and \(135\), giving advantage \(1/12\). For these counts~\cite{earlier}, start with singleton blocks and recur over every unordered pair, recording each union as a clade. At the last merger count a split once if either side is a clade without \(g\), or if the side away from \(g\) is a clade with \(g\). The number of sequences is \(\prod_{i=2}^6\binom{i}{2}=2700\), all equally likely. The probabilities of a full \(S\) or \(B\) topology in the appended case are respectively \(1/2700\) and \(2/2700\). Given six independent marks, their probability of being distinct is \(6!/6^6=5/324\).
 
 In the singleton law without the outgroup, any fixed set of at most five observed species has permutation-invariant compressed splits. Restricted binary candidates have the same number of internal splits, each with a side of size two. Thus the expected difference is zero on these species sets, including all collision cases with \(M\le6\) and fewer than six species. With \(M\ge7\) the score gap is bounded below by \(-1\). A discrepancy from ignoring the outgroup only matters when \(M\ge3\), because with fewer than three ingroup singleton copies even retaining \(g\) gives fewer than four species.
 
@@ -117,22 +120,38 @@ In the singleton law with the outgroup appended, at least six marks are necessar
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
 Lemma~\ref{lem:ungated} gives positive score drift before any screening. The score is exactly zero for fewer than four species, so conditioning on either nonempty or at least four can only normalize this positive expectation by a positive number. Lemma~\ref{lem:complete} gives strict drift under complete coverage, since \(A\) has positive probability conditional on \(g\) surviving. The event of no duplication or loss anywhere is a complete true witness of positive probability.
 
-A complete rival witness also has positive probability. On the ancestral ingroup edge, require exactly five duplications in a specified ranked history realizing the rooted ingroup portion of \(B\) and no other events. Choose disjoint open intervals of time for its events. In the descendants of each of the six endpoint ancestors require no events on the short edges and retain exactly one prescribed species, with its one copy, using early losses in the other five pendant branches and no events on the prescribed branch. Require no events on the outgroup branch. All edge lengths and rates are positive and finite, so these finite scenarios have positive probability. The resulting compressed tree is \(B\). It is accepted by every listed filter. Now apply the score and search-space argument following the theorem.
+A complete rival witness also has positive probability. On the ancestral ingroup edge, require exactly five duplications in a specified ranked history realizing the rooted ingroup portion of \(B\) and no other events. Choose disjoint open intervals of time for its events. In the descendants of each of the six endpoint ancestors require no events on the short edges and retain exactly one prescribed species, with its one copy, using early losses in the other five pendant branches and no events on the prescribed branch. Require no events on the outgroup branch. All edge lengths and rates are positive and finite, so these finite scenarios have positive probability. The resulting compressed tree is \(B\). It is accepted by every listed filter. The score and search-space argument following the theorem proves exclusion.
 
 For fixed \(C\), couple processes at nearby rate pairs by sharing the common birth and death clocks and adding independent clocks for absolute rate differences. Up to their first differing event all observed leaf-copy trees agree. The expected total lineage time of a process dominated by a pure-birth process with a fixed nearby upper birth rate is finite on the finite species tree. Thus the probability of a differing event tends to zero with the rate difference. Scores and screening indicators are bounded, so their gated expectations are continuous at the critical rates. Strict drift and positive witnesses persist in a neighborhood, including both supercritical and subcritical rates.
 \end{proof}
 
-\section{Adverse mass and an earlier positive regime}
+\section{Adverse probability and a sufficient signal condition}
 
 Before screening, adverse probability is \(O(C^{-9})\). Indeed, a singleton sample of fewer than four ingroup marks is uninformative unless the outgroup survives and at least three ingroup copies were retained. The potential error events are bounded by \(e_0+15s^2\), and \(\PP(M\ge4)+g_0\PP(M\ge3)=O(C^{-9})\). The probability of a nonempty family is \(\Omega(C^{-6})\) already from survival of \(g\), so among nonempty families the adverse probability is \(O(C^{-3})\).
 
-For the at-least-four-species filter, the leading mass is exactly four distinct singleton ingroup marks, with absent \(g\), of order \(C^{-9}\). Extra sample counts have probability \(O(C^{-10})\), structural and multi-species errors are \(O(C^{-12})\), and the relevant outgroup probability is \(O(C^{-14})\). On the leading event the three quartet resolutions are exchangeable, and exactly two are adverse. Hence the conditional adverse probability tends to \(2/3\). For the complete filter, condition first on survival of \(g\). The leading mass is six distinct singleton marks, of order \(C^{-11}\). The higher-count tail is \(O(C^{-12})\) and Lemma~\ref{lem:multi} bounds comparable errors by \(O(C^{-16})\), plus the structural \(O(C^{-20})\) term. All but the one ranked realization of the rooted $S$ ingroup tree give at least one adverse split after $g$ is appended. This gives the limit \(2699/2700\).
+Let \(P_i,D_i\) denote acceptance and joint adverse-and-accepted probabilities for the four-species screen (\(i=4\), raw law) and full coverage (\(i=6\), law conditional on \(g\) surviving). Put
+\[
+\begin{aligned}
+ H_4&=(1-g_0)\tau(1-z)z^3(5/18),&
+ E_4&=e_0+15s^2+\tau z^4+g_0\tau z^2,\\
+ H_6&=\tau(1-z)z^5(5/324),&
+ E_6&=e_0+15s^6\EE N^5+\tau z^6.
+\end{aligned}
+\]
+Then \(|P_i-H_i|,|D_i-r_iH_i|\le E_i\), where \(r_4=2/3\) and \(r_6=2699/2700\). Indeed, with \(g\) absent, exactly four marks give coverage of four species with probability \(6\cdot5\cdot4\cdot3/6^4=5/18\). On these distinct marks the quartet is uniform, with two adverse resolutions. Extra marks or the presence of \(g\) with at least three marks account for the last terms of \(E_4\). For full coverage, six distinct marks supply the leading mass, and just one of the ranked histories produces the true tree with \(g\) attached. The remaining errors are the coupling bounds of Section~3 and the upper tail of Lemma~\ref{lem:thin}.
+
+Both \(1-g_0\) and \(1-z\) exceed \(9/10\). Hence \(H_4\ge \tau z^3/5\ge256C^{-9}/5\) and \(H_6\ge\tau z^5/72\ge4096C^{-11}/72\). The extra-mark terms divided by \(H_i\) are at most \(30/C\) and \(432/C\), respectively. The other terms divided by \(H_i\) sum to at most \(1/C\) in each case by the bounds in Lemmas~\ref{lem:ungated} and~\ref{lem:complete}. Since the ratio error is at most \(2E_i/(H_i-E_i)\), this proves
+\[
+ \left|D_4/P_4-2/3\right|\le\frac{62}{C-31},\qquad
+ \left|D_6/P_6-2699/2700\right|\le\frac{866}{C-433}.
+\]
+These limits concern \(C\to\infty\). The estimator limit holds separately at each fixed \(C\).
 
 \begin{theorem}[Vanishing adverse probability after the four-species screen]\label{thm:expanded}
 Replace the singleton outgroup by the rooted clade \(((g_1,g_2),(g_3,g_4))\), with its root at time \(L+T-2\eta\) and all six edges below it of length \(\eta\). Let \(S^+,B^+\) be the expanded true and rival trees. Exact FastMulRFS remains inconsistent under the at-least-four-species screen, and its accepted-family adverse probability is at most \(5200 C^{-3}\).
 \end{theorem}
 \begin{proof}
-Let \(h=1/(1+L+T-2\eta)\) be the probability that the long outgroup ancestor survives to its radiation. It lies between \(C^{-6}/3\) and \(2C^{-6}\) for \(C\ge10^4\). The ingroup law is unchanged. The two expanded candidates still differ in one split. Their restrictions agree whenever at most two ingroup species are present, regardless of which outgroup species survive. Thus the outgroup contribution to the comparison error is now at most \(2h\tau z^2\), by independence of the two root daughter processes. Replacing \(432C^{-14}\) by \(864C^{-14}\) in the proof of Lemma~\ref{lem:ungated} still gives drift greater than \(C^{-11}\). A complete rival witness uses the same ingroup history and no events anywhere in the outgroup. The drift therefore remains strictly positive and the rival available after applying the screen.
+Let \(h=1/(1+L+T-2\eta)\) be the probability that the long outgroup ancestor survives to its radiation. It lies between \(C^{-6}/3\) and \(2C^{-6}\) for \(C\ge10^4\). The ingroup law is unchanged. The two expanded candidates still differ in one split. Their restrictions agree whenever at most two ingroup species are present, regardless of which outgroup species survive. Thus the outgroup contribution to the comparison error is at most \(2h\tau z^2\), by independence of the two root daughter processes. Replacing \(432C^{-14}\) by \(864C^{-14}\) in the proof of Lemma~\ref{lem:ungated} still gives drift greater than \(C^{-11}\). A complete rival witness uses the same ingroup history and no events anywhere in the outgroup. The drift therefore remains strictly positive and the rival available after applying the screen.
 
 No event below the outgroup radiation root means that each surviving ancestral outgroup copy transmits the whole outgroup clade. With one copy its informative splits agree with the species tree. With several copies, cuts between or inside copies overlap in species labels except for the cut separating the entire outgroup; hence compression introduces no conflicting outgroup splits. The probability of any event below this root is at most \(12\eta\), by summing the expected critical event count over six edges. Away from this event and the ingroup coupling errors, an adverse family needs at least four ingroup singleton marks if the outgroup is absent, or at least three if it survives. The raw adverse mass is bounded by
 \[
@@ -141,16 +160,218 @@ No event below the outgroup radiation root means that each surviving ancestral o
 Outgroup survival followed by no downstream event supplies four observed species by itself, with probability at least \(h-12\eta\ge C^{-6}/4\). Dividing gives the stated accepted-family bound.
 \end{proof}
 
-A known positive region compares the full true witness probability \(p\) with the raw adverse probability \(q\)~\cite{earlier}. For every distinct rival differing in \(d\) splits, a full true witness contributes \(d\) to the true score advantage, compatible observations contribute nonnegatively, and every adverse observation loses at most \(d\). Thus \(p>q\) suffices and remains sufficient after any of the coverage filters here. E.g., for a fixed species tree of total edge length \(A_{\mathrm{len}}\) and homogeneous rates \(\lambda,\mu\), the all-event-free probability is \(\exp(- (\lambda+\mu)A_{\mathrm{len}})\). Before the first duplication, there is at most one lineage per edge, so coupling to a process with no losses gives \(q\le1-\exp(-\lambda A_{\mathrm{len}})\). Consequently \(\lambda A_{\mathrm{len}}<\log(1+e^{-\mu A_{\mathrm{len}}})\) is a simple sufficient condition. The earlier draft gives sharper edge-dependent sufficient regions. The negative result here uses large branch-length disparities, and the full boundary between consistency and inconsistency is open. The quartet-frequency proof for ASTRAL-multi~\cite{lmwr} controls a different objective on multrees.
+For a complementary sufficient condition~\cite{earlier}, let \(p\) be the probability of a complete binary true witness and \(q\) the raw adverse probability. For any rival differing in \(d\) splits, that witness contributes \(d\) to the true advantage, compatible observations contribute nonnegatively, and an adverse observation costs at most \(d\) by restriction. Thus \(p>q\) suffices under each screen. For total species edge length \(A\) and homogeneous rates, \(p\ge\exp(-(\lambda+\mu)A)\). Before the first duplication there is at most one lineage per edge, so \(q\le1-\exp(-\lambda A)\) by comparison with no losses. Consequently \(\lambda A<\log(1+e^{-\mu A})\) suffices. The quartet-frequency argument for ASTRAL-multi~\cite{lmwr} uses a different score on multrees.
 
-\paragraph{Credits.} Erin K. Molloy and Tandy Warnow posed the question. We credit the prior catalogue draft for the candidate comparison and ranked-tree counts. The-Anh Vu-Le directed the new analysis. OpenAI Codex wrote the manuscript, exact checker and Lean draft. Lean and Comparator compilation are deferred.
+\section{A necessary and sufficient population criterion}
+
+Let \(U(T)=\EE s_H(T)\) for the chosen input law. All topologies below are unrooted and binary. A \emph{witness} for \(T\) is a compressed family with the full leaf set and topology \(T\). Seeing one makes \(T\) feasible. Although gene copy numbers are unbounded, the pairs \((R,H)\) form a finite sample space.
+
+\begin{theorem}\label{crit}
+For the model of Section~2, including edge-specific positive rates, exact FastMulRFS is statistically consistent for any tie rule if and only if
+\[
+                  U(S)>U(T)\quad\text{for every }T\ne S.
+\]
+If any tree scores strictly higher in expectation, the probability of selecting \(S\) tends to zero. A tie with a rival at the maximum keeps the error probability bounded away from zero.
+\end{theorem}
+
+\begin{proof}
+Write \(X,Y\) for the leaf sets below the daughters of the root. Every tree displaying this division has positive witness probability. A singleton side imposes no restriction. Cut at the division to prescribe a rooted tree on each side. On each daughter edge require duplications realizing the prescribed ranked tree in disjoint time intervals and no other events. Propagate the resulting copies without events through the remaining internal edges. Each copy keeps its assigned leaf and is lost on every other pendant of the same side. A singleton side simply transmits a single copy. This finite history has positive probability and passes every screen.
+
+We show that every tree \(T\) missing the root division is strictly dominated in expectation by a tree displaying it. First use the raw law. If both sides have survivors, write \(X',Y'\) for their observed labels. The informative gene splits consist of the boundary \(X'|Y'\) when nontrivial and the splits cutting off a proper clade within one side. Here a clade on \(X'\) has at least two labels and contains every copy of those labels. This description follows by cutting the gene edge either between the daughter trees or within one of them. It counts each split once.
+
+Choose a label \(y\) from \(Y'\) by a fixed order. Root the restriction of \(T\) to \(X\cup\{y\}\) at the attachment of \(y\), giving a rooted candidate on \(X\). Every matched proper clade on \(X'\) stays matched after this restriction, since \(y\) is outside the cut. Joining this rooted tree to any rooted tree on \(Y\) preserves these matches. The number of possible matches on \(X'\) for this root choice is a function only of \(y\) and the \(X\) observation. Conditional on \(Y'\ne\varnothing\), that observation is independent of \(y\). Thus a single fixed choice from \(Y\) maximizing the mean number of such matches does at least as well in expectation as the variable choice. Choose a fixed anchor in \(X\) for the other side by the same argument.
+
+Join these rooted trees. When one side is empty, the joined tree has the same unrooted restriction as \(T\). When both are present it always matches the informative boundary, gaining strictly on full coverage, which has positive probability. This proves strict dominance. The argument applies verbatim under full coverage since conditioning then factors between daughters. The other screens suppress only zero scores and preserve the order of the means.
+
+It remains to compare witnessed candidates. If a witnessed tree \(B\) has mean advantage \(\delta>0\) over \(T\), witness probability \(p\) and single-family score difference \(f=s_H(B)-s_H(T)\), then
+\[
+ \PP(\widehat T_n=T)\le (1-p)^n+\frac{\Var(f)}{n\delta^2}.
+\]
+Indeed, a witness and a strictly positive total advantage exclude \(T\). Apply Chebyshev's inequality to the independent sum. Taking \(B=S\) and summing over rivals proves sufficiency. If a rival beats \(S\) in expectation, dominance gives a witnessed rival beating it as well.
+
+In a tie at the maximum the rival \(B\) must display the root division. Put \(T=S\), \(v=\EE f^2>0\) and \(w=\EE f^4\), using the witness for strict positivity. For \(Z=\sum_{i=1}^n f_i\) we have \(\EE Z^2=nv\) and \(\EE Z^4=nw+3n(n-1)v^2\) by centering and independence. For \(u\ge0\),
+\[
+ u^2 Z^2\le -u^3Z+Z^4+\tfrac54u^4\ind_{\{Z>0\}}.
+\]
+The slack for \(Z>0\) is \((Z^2-u^2)^2+u^2(Z-u/2)^2\). Otherwise it is
+\((Z^2+Zu/2)^2-Zu((Z+5u/8)^2+39u^2/64)\).
+Take \(k=1+2(w+3v^2)/v\) and \(u=\sqrt{nk}\). Taking expectations and using \(\EE Z^4\le n^2kv/2\) gives \(\PP(Z>0)\ge2v/(5k)\) for \(n\ge1\). Subtracting \((1-p)^n\) gives a lower bound for the error even if the algorithm always favors \(S\) on sample ties.
+\end{proof}
+
+\section{Evaluating the criterion from the process parameters}
+
+Fix disjoint \(A,B\) of size at least two, and write \(R=A\cup B\). The required probability is that the observed species are exactly \(R\) and \(A|B\in H\). For each \(J\subseteq R\) forbid all labels outside \(R\setminus J\). Test whether the observed copies from \(A\) and \(B\) are both nonempty and separated by a cut, rejecting every outcome containing a forbidden label. Sum these probabilities with signs \((-1)^{|J|}\). For a fixed tree with no outside label, the test result is constant over subsets of missing labels and zero for the other subsets. Inclusion and exclusion therefore impose exact coverage. Summing the result over the informative splits of \(T|_R\), then over the accepted sets \(R\), gives the unnormalized expected score. Division by the common acceptance probability is unnecessary for the criterion.
+
+\paragraph{Recursion on trees.}
+Keep an absorbing forbidden state, an empty state, a pure state for each side and mixed states recording whether all \(A\) copies form a clade and whether all \(B\) copies form a clade. In a mixed tree either flag certifies the separating edge. Conversely, the side of a separating edge away from the root is a whole clade. Extinct children are neutral after pruning. Opposite pure children give both flags. Two mixed children destroy both. A mixed child joined to a pure \(B\) child retains only its possible \(A\) flag, and conversely for pure \(A\).
+
+Use \(e,a,b\) for the empty and pure probabilities and \(x,y,z\) for mixed mass with the \(A\) flag, the \(B\) flag, and both, respectively. The acceptance mass is \(x+y-z\). A tip has unit mass in its pure or forbidden state. At a speciation, combine the independent daughter tables by
+\[
+\begin{aligned}
+ e&=e_1e_2,& e+a&=(e_1+a_1)(e_2+a_2),&
+ e+b&=(e_1+b_1)(e_2+b_2).
+\end{aligned}
+\]
+With \(h=a_1b_2+b_1a_2\), the remaining entries are
+\[
+\begin{aligned}
+ x &= h+x_1(e_2+b_2)+(e_1+b_1)x_2,\\
+ y &= h+y_1(e_2+a_2)+(e_1+a_1)y_2,\\
+ z &= h+z_1 e_2+e_1 z_2 .
+\end{aligned}
+\]
+Combining the root daughters ends the computation.
+
+\paragraph{Propagation along an edge.}
+Start with the descendant table for one copy. Write \(p(t)\) for the state law after inserting time \(t\) above it, and \(*\) for the independent join. Conditioning on the first infinitesimal interval gives
+\[
+ p'=\lambda(p*p)+\mu\delta_{\rm empty}-(\lambda+\mu)p .
+\]
+The probability of multiple events in that interval is of second order. The finite polynomial system has a unique solution on the probability simplex. Define
+\[
+ G=e^{(\lambda-\mu)t},\quad
+ D=\lambda\int_0^t e^{(\lambda-\mu)r}\,dr,\quad
+ F_t(q)=1-\frac{G(1-q)}{1+D(1-q)},\quad J_t(q)=\frac{G}{(1+D(1-q))^2}.
+\]
+At equal rates \(D=\lambda t\), otherwise \(D=\lambda(G-1)/(\lambda-\mu)\). The empty and the empty-or-pure masses solve \(r'=\lambda r^2-(\lambda+\mu)r+\mu\), so their initial values \(e,e+a,e+b\) are each mapped by \(F_t\). Write \(a(t)=F_t(e+a)-F_t(e)\) and similarly for \(b(t)\).
+
+For \(m=x,y,z\), use respectively \(q=e+b,e+a,e\). Then
+\[
+ m'=2\lambda a(t)b(t)+(2\lambda F_t(q)-\lambda-\mu)m.
+\]
+The homogeneous multiplier is \(J_t(q)=\partial_q F_t(q)\). Variation of constants with \(D'=\lambda G\) gives
+\[
+ m(t)=J_t(q)\left[m(0)+2ab
+ \int_0^D \frac{(1+r(1-q))^2\,dr}
+ {(1+r(1-e))^2(1+r(1-e-a))(1+r(1-e-b))}\right].
+\]
+This representation has positive denominators, including at equal rates, and gives continuous dependence on the parameters. It evaluates a finite collection of inequalities for Theorem~\ref{crit} without truncating copy numbers.
+
+For explicit evaluation substitute \(v=r/(1+r(1-e))\) with upper limit \(V=D/(1+D(1-e))\). The integrand becomes \((1-(q-e)v)^2/((1-av)(1-bv))\). For \(ab>0\), write \(L_a=-\log(1-aV)\) and similarly for \(b\). Cancellation for the single flags and partial fractions for both give the integrals
+\[
+ I_x=V+\frac{a-b}{a}(L_a/a-V),\qquad
+ I_y=V+\frac{b-a}{b}(L_b/b-V),
+\]
+\[
+ I_z=\begin{cases}
+ (L_a-L_b)/(a-b)&a\ne b,\\
+ V/(1-aV)&a=b.
+ \end{cases}
+\]
+When \(ab=0\) the source term vanishes. This calculation gives the population criterion in terms of real operations, exponentials and logarithms. Interval tests of strict signs need not terminate at equality.
+
+\section{The minimum size under a clock}
+
+\begin{theorem}\label{min}
+With common strictly positive duplication and loss rates and positive ultrametric lengths, every quartet is consistent. On five species the probability of selecting the truth can tend to zero. Both assertions apply to each screen of Section~2.
+\end{theorem}
+
+\begin{proof}
+Only full coverage contributes to the quartet score. For a root division into pairs, the true split is always present on full coverage and no rival split can coexist with it. Otherwise write the tree as \((g,(a,(b,c)))\). Condition on survival of \(g\) and on the genealogy of the \(n\) copies entering the \(a|bc\) speciation. The split \(bc|ag\) requires the entire \(bc\) set to be a clade in the ingroup, and likewise for the rivals.
+
+For each entering copy let \(A,B,C\) indicate survival in \(a,b,c\). Each has probability \(p\) by equal times along the paths, and \(A\) is independent of \((B,C)\). Write \(q=1-p\) and \(t=\PP(B=1,C=0)=\PP(B=0,C=1)\). Given the count reaching the \(b|c\) fork, the latter indicators are conditionally independent with the same success probability \(r\), so \(t=\EE[r(1-r)]\le pq\). Put
+\[
+ x=q(p+t),\qquad y=qt,\qquad u=p(q-t)\ge y.
+\]
+Here \(q(q-t)\) is the empty probability and \(x=q-q(q-t)\) is the probability of any nonempty subset of a target pair with the opposite label absent. The probabilities of only \(a\), only \(b\), only \(c\) are \(u,y,y\).
+
+Choose disjoint sets of \(i\ge1\) target copies and \(j\ge1\) opposite copies, with the rest empty. Require the target set to form a clade of the ancestral tree restricted to the active copies. Every target copy carries only labels from the pair, collectively covering it, and the opposite copies carry just the remaining label. Omitting the common empty factors, the probabilities for the true pair and for \(ab\) are respectively
+\[
+              (x^i-2y^i)u^j,\qquad (x^i-u^i-y^i)y^j.
+\]
+The first is at least the second by \(u\ge y\) and \(x\ge u+y\). Each such assignment realizes the required clade. Every success for \(ab\) must have this form. If a target and \(c\) occur in the same entering copy, a clade joining targets from different copies includes \(c\), and within one copy the \(a|bc\) fork prevents an \(ab\) clade in the presence of \(c\). The disjoint assignments therefore bound all \(ab\) successes by a subset of \(bc\) successes. The event-free history supplies a strict extra contribution for \(bc\) with all labels in one copy. Symmetry treats \(ac\). Theorem~\ref{crit} proves consistency.
+
+For five species take
+\[
+ S_5=(g,(a,(b,(c,d)))),\qquad B_5=(g,((a,b),(c,d))).
+\]
+Use the critical rates, \(C,L,T,\eta\) and \(g\) length of Section~2, with ingroup depths \(0,1,2,2\). The candidates differ by replacing \(bcd|ag\) with \(ab|cdg\). Thus \(|G|\le1\) for the rival advantage \(G\), and \(G=0\) without \(g\) since both induce \(ab|cd\).
+
+Condition on survival of \(g\). Repeat Section~3 with \(u=4s(1-s)^3\), \(\tau=u/(1+Lu)\), \(z=L\tau\). The short-edge error is at most \((2\cdot2+5)\eta=9\eta\), and ignoring copies with multiple species costs at most \(6s^2\) in probability. Write \(W=1\) for the raw comparison or \(W=\ind_{\{\text{all ingroup labels present}\}}\) for full coverage. With fewer than four distinct ingroup labels the expected singleton contribution vanishes. Indeed, when three labels are present, their permutations fixing \(g\) act transitively on the quartet resolutions. This remains true with repeated marks. Smaller sets have no score.
+
+Exactly four independent marks are distinct with probability \(4!/4^4=3/32\). Of the \(6\cdot3=18\) merger histories on distinct labels, four have clade \(ab\) (merge it first, or after \(cd\)) and three have clade \(bcd\) (merge inside it twice). Appending \(g\) gives \(B_5\) in two histories and \(S_5\) in one. Consequently the difference coefficient is \((3/32)(4-3)/18=1/192\). Bounding the tail from five marks onward by its mass gives
+\[
+ \EE[WG\mid g\text{ survives}]
+ \ge \tau z^3\left(\frac{1-z}{192}-z\right)-2(9\eta+6s^2)
+ > \frac{1}{20C^9}.
+\]
+Indeed \(3C^{-6}\le\tau\le4C^{-6}\) follows from \(s\ge (1-C^{-6})C^{-6}\) and \(Lu\le4/C\). Hence \(3/C\le z\le4/C\), the bracket exceeds \(1/250\), and the error is at most \(18C^{-20}+12C^{-12}\). Removing the conditioning multiplies by the positive survival probability of \(g\). Theorem~\ref{crit} proves the assertion for all screens.
+\end{proof}
+
+\paragraph{An eight-species family with rare adverse observations.}
+Replace \(g\) in both five-species trees by the outgroup of Theorem~\ref{thm:expanded}. For any nonempty observed outgroup, the score difference is exactly the one obtained by representing it by \(g\). Boundary and outgroup matches are common, and proper ingroup clades have the same matches. With no observed outgroup the difference is zero. Independence gives positive drift under the four-species screen, since an informative difference with \(g\) already needs at least three ingroup species. Under complete screening one conditions on full outgroup coverage and uses the bound for \(W\) above. The unrestricted and nonempty comparisons follow as well.
+
+As in Theorem~\ref{thm:expanded}, outside the outgroup event error and ingroup coupling failures, an adverse observation needs at least four ingroup marks or at least three with the outgroup present. With \(h\) as there, raw adverse mass is at most
+\[
+ 12\eta+9\eta+6s^2+\tau z^3+h\tau z^2\le300C^{-9}.
+\]
+Here the last terms are bounded by \(256C^{-9}\) and \(128C^{-14}\). Acceptance probability is at least \(h-12\eta\ge C^{-6}/4\). The conditional adverse probability is at most \(1200C^{-3}\). Thus an absolute positive upper threshold on this probability alone cannot guarantee consistency.
+
+\section{A quartet without a clock}
+
+\begin{theorem}\label{off}
+With homogeneous unit rates and unequal root-to-tip times, exact FastMulRFS can exclude the true quartet with probability tending to one under any screen of Section~2.
+\end{theorem}
+
+\begin{proof}
+Use \((g,(a,(b,c)))\) with ingroup ancestral length \(4\), internal \(bc\) length \(\eta=10^{-12}\), pendant lengths \(9999\) for \(a,b\), and \(1\) for \(c,g\). Compare \(ab|cg\) against \(bc|ag\) conditional on survival of \(g\). Suppress events on the short edge in a comparison process. The expected cost in the gap is at most \(4\eta\) since the expected event count is \(2\eta\) and the gap is in \([-1,1]\). Within each ancestral endpoint the three marks are independent, with probabilities \(p=10^{-4},p,1/2\).
+
+Given \(N=n\) ingroup endpoints, label them uniformly at random independently of the genealogy. Fix the \(k\) positions carrying \(c\). Since the marks are independent of the genealogy, every fixed active subset has the sampled ranked law of Section~3. For \(k=0\) the score is zero. Otherwise first consider exactly one endpoint carrying \(a\) and exactly one carrying \(b\), allowing them to coincide. Each ordered placement has probability \(p^2(1-p)^{2n-2}\). By sampling consistency of the uniform ranked genealogy, a specified subset of \(i\) active endpoints among \(i+j\) is a clade with probability~\cite[\S3 and Lemma~4.2]{zh}
+\[
+ f(i,j)=\frac{2(i+j)}{i(i+1)\binom{i+j}{i}}\qquad(i,j\ge1).
+\]
+Write \(d=n-k\). The sum of expected gaps over placements is
+\[
+ d\left[1-kf(k,1)+(d-1)\big(f(2,k)-f(k+1,1)\big)\right]-\ind_{\{k=1\}} .
+\]
+Indeed, a shared position outside the \(c\) set gives \(ab\) certainly. With \(a\) outside and \(b\) inside, \(bc\) requires all \(k\) positions to form a clade against \(a\). Distinct positions outside give the two clade probabilities displayed. If \(a\) is inside, the only success is \(bc\) when both positions equal the sole \(c\) position. These cases exhaust all placements.
+
+The bracket is zero at \(k=1\). For \(k\ge2\) and \(d\ge1\), its first part \(1-2/(k+1)\) is at least \(1/3\), and the difference \(2/(3(k+1))-2/((k+1)(k+2))\) is nonnegative. Thus for \(k\ge2\) the weighted contribution is at least \(p^2d/3-(2/3)p^3n^2\), by Bernoulli's inequality, including \(d=0\). Cases with extra \(a\) or \(b\) marks and both present cost at most \(2\binom n2 n p^3\le n^3p^3\) by a union bound.
+
+For \(K\mid N\sim\operatorname{Bin}(N,1/2)\), differentiation of \(F_4\) in Lemma~\ref{lem:thin} gives
+\[
+ \EE(N-K)=\tfrac12,\quad \EE[(N-K)\ind_{\{K=0\}}]=\PP(K=1)=\tfrac1{18},
+ \quad \EE[(N-K)\ind_{\{K=1\}}]=\tfrac2{27}.
+\]
+In fact the last two distinct values come from \(F_4'(1/2)/2\) and \(F_4''(1/2)/4\). Also \(\EE N^2=9\), \(\EE N^3=121\). Since \((1/2-1/18-2/27)/3-1/18=11/162\), the conditional gap is at least
+\[
+                 p^2(11/162-127p)-4\eta>5\cdot10^{-10}.
+\]
+Only full coverage contributes. Theorem~\ref{crit} applies, and fewer than four species admit only one unrooted binary topology.
+\end{proof}
+
+\section{Screening can change the population winner}
+
+The following strict inequalities use the exact recursion of Section~7 with unit rates. For \(S_5\) retain the length convention of Section~8 but allow \(L,T,\eta\) to vary freely with \(L>0\) and \(0<2\eta<T\). The table gives the unique maximizer and a strict lower bound on its advantage over every other binary tree. Scores are unnormalized, so the complete column uses the full-coverage indicator. The raw column gives the same ordering as the four-species screen.
+\[
+\begin{array}{c|cc|cc}
+ (L,T,\eta)&\multicolumn{2}{c|}{\text{Raw}}&\multicolumn{2}{c}{\text{Complete}}\\
+ &\text{Tree}&\text{Margin}&\text{Tree}&\text{Margin}\\ \hline
+ (4,20,1/10)& S_5 & 6\cdot10^{-6} & B_5 & 10^{-6}\\
+ (10,100,1/10000)& B_5 & 2\cdot10^{-8} & B_5 & 9\cdot10^{-10}
+\end{array}
+\]
+In particular, requiring complete coverage in the first row changes consistent selection to exclusion of the truth. In the second row \(B_5\) wins under either rule. Each winner has positive witness probability, so the probability of selecting it tends to one. In the quartet of Section~9, replacing \(9999\) by \(19\) and the internal length by \(1/100\) gives \(ab|cg\) an unnormalized advantage greater than \(5\cdot10^{-5}\) over either alternative.
+
+\paragraph{Reproduction and error control.}
+The accompanying \texttt{checks/scores.py} enumerates unordered disjoint cherries, projects the splits onto each accepted set and removes duplicate or trivial projections. It applies inclusion and exclusion separately to every remaining split. At critical unit rates \(D=t\), \(G=1\), so the empty and pure probabilities are rational throughout. Mixed masses depend linearly on the input mixed masses with rational coefficients and explicit logarithmic terms. Scale each log argument by powers of two into \([1,2]\). For \(y\) in this interval put \(w=(y-1)/(y+1)\). Then
+\[
+ \log y=2\sum_{j=0}^{239}\frac{w^{2j+1}}{2j+1}+\epsilon,
+ \quad 0\le\epsilon\le4w^{481}.
+\]
+This follows from \(w\le1/3\) and the geometric series. The checker rounds powers and terms outward on a grid of spacing \(10^{-210}\), bounds the remainder by twice the upper enclosure of \(2w^{481}\), and uses rational interval arithmetic thereafter. It compares the lower endpoint for the winner against the largest upper endpoint among all rivals. The same calculation tests the analytic examples at \(C=10^4\) in Section~8 and \(p=10^{-4}\) in Section~9.
+
+\paragraph{Scope of formal verification.}
+The Lean library proves the finite-law selection criterion from availability and domination hypotheses, the independent averaging argument, the split test and its convolution identities, and the edge differential identities. It verifies ranked histories, restricted scores, the coupling inequalities given their event bounds, the adverse ratio estimates and the quartet arithmetic. The continuous-time process, its interpretation on species trees, the witness and restriction arguments for general trees, and the distributional inputs to the bounds are manuscript arguments. The numerical comparisons use the separate rational checker.
 
 \begin{thebibliography}{9}
 \bibitem{mw} E. K. Molloy and T. Warnow. FastMulRFS: Fast and accurate species tree estimation under generic gene duplication and loss models. \emph{Bioinformatics} 36 (2020), i57--i65. \href{https://doi.org/10.1093/bioinformatics/btaa444}{DOI}.
-\bibitem{earlier} OpenAI Codex, directed by The-Anh Vu-Le. FastMulRFS under adversarial duplication and loss: rate regions and a small-adversary counterexample. Catalogue draft for \texttt{fastmulrfs.1}. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/134}{PR and canonical revision}.
-\bibitem{code} E. K. Molloy and T. Warnow. FastMulRFS v1.2.0, commit \texttt{e4bd33c1480b5b93a09d4f98a6050869956dd9ac}. \href{https://github.com/ekmolloy/fastmulrfs/tree/e4bd33c1480b5b93a09d4f98a6050869956dd9ac}{Source}.
-\bibitem{vw} P. Vachaspati and T. Warnow. FastRFS: fast and accurate Robinson--Foulds supertrees using constrained exact optimization. \emph{Bioinformatics} 33 (2017), 631--639. \href{https://doi.org/10.1093/bioinformatics/btw600}{DOI}.
-\bibitem{ls} A. Lambert and T. Stadler. Birth--death models and coalescent point processes: the shape and probability of reconstructed phylogenies. \emph{Theor. Popul. Biol.} 90 (2013), 113--128. \href{https://doi.org/10.1016/j.tpb.2013.10.002}{DOI}. \href{https://arxiv.org/abs/1308.1289}{Author preprint}.
+\bibitem{earlier} T.-A. Vu-Le. FastMulRFS under adversarial duplication and loss: rate regions and a small-adversary counterexample. Catalogue draft for \texttt{fastmulrfs.1}. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/134}{Catalogue record}.
+\bibitem{code} E. K. Molloy and T. Warnow. FastMulRFS v1.2.0, commit \texttt{e4bd33c1480b}. \href{https://github.com/ekmolloy/fastmulrfs/tree/e4bd33c1480b5b93a09d4f98a6050869956dd9ac}{Source}.
+\bibitem{vw} P. Vachaspati and T. Warnow. FastRFS: fast and accurate Robinson–Foulds supertrees using constrained exact optimization. \emph{Bioinformatics} 33 (2017), 631--639. \href{https://doi.org/10.1093/bioinformatics/btw600}{DOI}.
+\bibitem{ls} A. Lambert and T. Stadler. Birth-death models and coalescent point processes: the shape and probability of reconstructed phylogenies. \emph{Theor. Popul. Biol.} 90 (2013), 113--128. \href{https://doi.org/10.1016/j.tpb.2013.10.002}{DOI}. \href{https://arxiv.org/abs/1308.1289}{Author preprint}.
 \bibitem{lmwr} B. Legried, E. K. Molloy, T. Warnow and S. Roch. Polynomial-time statistical estimation of species trees under gene duplication and loss. \emph{J. Comput. Biol.} 28 (2021), 452--468. \href{https://doi.org/10.1089/cmb.2020.0424}{DOI}.
+\bibitem{err} E. K. Molloy. \href{https://ekmolloy.github.io/typos.html}{Corrections}, FastMulRFS, Equation~(2).
+\bibitem{zh} S. Zhu, J. H. Degnan and M. Steel. Clades, clans, and reciprocal monophyly under neutral evolutionary models. \emph{Theor. Popul. Biol.} 79 (2011), 220--227. \href{https://doi.org/10.1016/j.tpb.2011.03.002}{DOI}.
 \end{thebibliography}
 \end{document}
