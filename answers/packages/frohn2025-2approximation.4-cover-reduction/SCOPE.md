@@ -1,4 +1,16 @@
-# Fixed approximation factors for tree-child softwired parsimony
+# Verification of the softwired parsimony reductions
+
+## Orchard networks
+
+The [paper](docs/paper.pdf) identifies a switching with ordered port words and selected routes for the purposes of charging state changes. Reconstructing a switching from port states gives the reverse inequality. The Lean definitions model the words and routes explicitly. The realization by a directed network, cherry sequence, degree and timing checks, external gap theorem, running times and ETH padding are manuscript arguments.
+
+* [Paths](lean/CoverTransfer/Paths.lean), [Recovery](lean/CoverTransfer/Recovery.lean) and [Layers](lean/CoverTransfer/Layers.lean) give the endpoint bounds, arbitrary-rank cover decoder and repetition argument.
+* [Colour](lean/CoverTransfer/Colour.lean) verifies the encoding of clauses, signed literals and anchor. [Linear](lean/CoverTransfer/Linear.lean) charges monochromatic edges to disjoint route costs and degree-weighted changes.
+* [Optimum](lean/CoverTransfer/Optimum.lean) optimizes the routes at given ordered port labels. [Boundary](lean/CoverTransfer/Boundary.lean) connects the decision threshold to satisfiability, proves the linear gap in the ordered model under the incidence and colouring hypotheses, and proves the numerical approximation bounds under the stated lifting and projection conditions.
+
+The [Challenge](lean/palomar/CoverTransfer/Challenge.lean) imports definitions and contains placeholders for comparison. The [Solution](lean/palomar/CoverTransfer/Solution.lean) imports the proofs. The axiom audit checks the library and Solution.
+
+## Fixed approximation factors on tree-child networks
 
 The graph construction uses a private path at every vertex and a selectable route for each of two copies of an edge. Both ends of a private path have state zero. A path supporting a state-one attachment pays at least two changes. Every uncovered edge has two disjoint routes from state zero to its fixed state-one leaves, contributing at least two changes. Adding an endpoint of each uncovered edge completes a vertex cover whose size is at most half the switching's score. Conversely, a cover permits a switching with cost at most twice its size. The graph case produces rooted binary temporal normal networks. [Network construction and switching proof](README.md)
 

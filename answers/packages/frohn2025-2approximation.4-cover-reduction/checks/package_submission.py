@@ -7,7 +7,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 root = Path(__file__).resolve().parents[1]
 archive = root / "palomar-source.zip"
 excluded = {".lake", "__pycache__"}
-files = [root / name for name in ("README.md", "reduction.py", "verify.py", "verify_repair.py", "SCOPE.md")]
+files = [root / name for name in ("README.md", "reduction.py", "orchard.py", "verify.py", "verify_repair.py", "verify_orchard.py", "SCOPE.md")]
 for folder in ("lean", "docs", "checks"):
     files.extend(path for path in (root / folder).rglob("*")
                  if path.is_file() and not (set(path.relative_to(root).parts) & excluded))
