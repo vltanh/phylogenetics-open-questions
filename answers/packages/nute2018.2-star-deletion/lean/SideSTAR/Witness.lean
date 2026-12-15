@@ -56,6 +56,19 @@ theorem quartet (p D E r s t u : ℝ) (hp : 0 < p) (hi : p < 1) (de : E < D)
   exact add_lt_add_of_lt_of_le (mul_lt_mul_of_pos_left de (by positivity : 0 < p^2))
     (mul_le_mul_of_nonneg_left (add_le_add rt su) (by positivity : 0 ≤ p*(1-p)))
 
+theorem caterpillar (s t : ℝ) (hs : 0 < s) :
+    let T := fun r : ℝ => 1 - 2 * Real.exp (-r) / 3
+    let U := fun r : ℝ => Real.exp (-r) / 3
+    T s + T (s+t) + U t + U t - (U s + U (s+t) + T t + U t) =
+      (1 - Real.exp (-s)) * (1 + Real.exp (-t)) ∧
+    U s + U (s+t) + T t + U t < T s + T (s+t) + U t + U t := by
+  dsimp only
+  rw [neg_add, Real.exp_add]
+  constructor
+  · ring
+  have a : 0 < 1 - Real.exp (-s) := sub_pos.mpr (Real.exp_lt_one_iff.mpr (by linarith))
+  linarith [mul_pos a (show 0 < 1 + Real.exp (-t) by positivity)]
+
 theorem split (p A B C D r s t u v w x y : ℝ) (hp : 0 < p) (hi : p < 1)
     (de : C+D < A+B) (h : v+w+x+y ≤ r+s+t+u) :
     four p C v w + four p D x y < four p A r s + four p B t u := by

@@ -105,6 +105,14 @@ theorem quartet (p D E r s t u : ℝ) (hp : 0 < p) (hi : p < 1) (de : E < D)
     (rt : t ≤ r) (su : u ≤ s) : four p E t u < four p D r s :=
   SideSTAR.quartet p D E r s t u hp hi de rt su
 
+theorem caterpillar (s t : ℝ) (hs : 0 < s) :
+    let T := fun r : ℝ => 1 - 2 * Real.exp (-r) / 3
+    let U := fun r : ℝ => Real.exp (-r) / 3
+    T s + T (s+t) + U t + U t - (U s + U (s+t) + T t + U t) =
+      (1 - Real.exp (-s)) * (1 + Real.exp (-t)) ∧
+    U s + U (s+t) + T t + U t < T s + T (s+t) + U t + U t :=
+  SideSTAR.caterpillar s t hs
+
 theorem split (p A B C D r s t u v w x y : ℝ) (hp : 0 < p) (hi : p < 1)
     (de : C+D < A+B) (h : v+w+x+y ≤ r+s+t+u) :
     four p C v w + four p D x y < four p A r s + four p B t u :=

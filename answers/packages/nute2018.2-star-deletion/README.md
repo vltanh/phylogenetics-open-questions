@@ -23,7 +23,7 @@ The programs check the four-lineage Kingman example, the symbolic five-taxon mea
 
 ## Proof map
 
-Lean proves the binomial inversion, variance, weight sign, join identities, perturbation inequalities, quartet comparisons from support inequalities, six-taxon arithmetic, false ultrametric ordering and strong law for available ratios. The manuscript supplies the tree and coalescent arguments, including the coupling, cherry classification, support hypotheses and use of the complete-data theorem. The enumerators are separate.
+Lean proves the binomial inversion, variance, weight sign, join identities, perturbation inequalities, the caterpillar support sum and quartet comparisons from aggregate inequalities, six-taxon arithmetic, false ultrametric ordering and strong law for available ratios. The manuscript supplies the tree and coalescent arguments, including the coupling, cherry classification, support hypotheses and use of the complete-data theorem. The enumerators are separate.
 
 From `lean/` run `lake build` and `lake env lean scripts/Audit.lean`. The audit covers the library and [Solution](lean/palomar/SideSTAR/Solution.lean). The [Challenge](lean/palomar/SideSTAR/Challenge.lean) imports definitions and uses statement placeholders for the independent comparison.
 
@@ -50,6 +50,7 @@ From `lean/` run `lake build` and `lake env lean scripts/Audit.lean`. The audit 
 | `longEdge` | Section 4, quartet and five-taxon comparisons |
 | `five` | Section 4, quartet and five-taxon comparisons |
 | `quartet` | Section 4, quartet and five-taxon comparisons |
+| `caterpillar` | Section 4, quartet and five-taxon comparisons |
 | `split` | Section 4, quartet and five-taxon comparisons |
 | `exchange` | Section 5, four-lineage radiation |
 | `doubletons` | Section 5, four-lineage radiation |
