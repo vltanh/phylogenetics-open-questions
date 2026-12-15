@@ -1,0 +1,137 @@
+module
+public import StemShift.Defs
+public section
+
+namespace StemShiftChallenge
+open StemShift Finset
+open scoped Classical
+variable {S T K V : Type}
+
+theorem openCase (key : S → K) (id' : T → K) (image : S → T)
+    (matchKey : ∀ p, id' (image p) = key p) (unique : Function.Injective id')
+    (sep : S → S → Prop) (openMap : ∀ p q, sep p q → image p ≠ image q)
+    (p q : S) (h : sep p q) : key p ≠ key q := by
+  sorry
+
+theorem children (A : K → S) (B : K → T) (allA : Function.Surjective A)
+    (allB : Function.Surjective B) (apart : ∀ p q, A p ≠ A q → B p ≠ B q)
+    (fork : ∀ i j : T, i ≠ j → ∃ p q, B p = i ∧ B q = j ∧ A p ≠ A q) :
+    ∃ f : S ≃ T, ∀ p, f (A p) = B p := by
+  sorry
+
+theorem fixed (B : Block K) (b : ℝ) (hb : b ∈ B.tgt) :
+    b ∈ B.src ∧ B.send b = b := by
+  sorry
+
+theorem rows (B : Block K) (b : ℝ) (hb : b ∈ B.tgt) :
+    0 ∈ shifts B b ∧ (∀ d ∈ shifts B b, 0 ≤ d) ∧
+    ∀ k, adds (shifts B b) (B.left k) (B.right k) := by
+  sorry
+
+theorem repetition (D : Finset ℝ) (s t : K → Set ℝ)
+    (pos : ∀ d ∈ D, 0 ≤ d) (nn : ∀ k x, x ∈ s k → 0 ≤ x)
+    (h : ∀ k, adds D (s k) (t k)) (d : ℝ) (hd : d ∈ D) (nz : 0 < d) :
+    uniformShift t := by
+  sorry
+
+theorem rigid (B : Block K) (non : B.tgt.Nonempty) (stop : ¬ uniformShift B.right) :
+    (∀ a ∈ B.src, B.send a = a) ∧ B.src = B.tgt ∧ B.left = B.right := by
+  sorry
+
+theorem test (D : Finset ℝ) (t : Set ℝ) :
+    (∃ s, adds D s t) ↔ adds D (core t D) t := by
+  sorry
+
+theorem endpoints (D : Finset ℝ) (t : Set ℝ) (y : ℝ) :
+    offset t D y ↔ ∃ d ∈ D, ∃ x ∈ t, y = d+x := by
+  sorry
+
+theorem stem (D : Finset ℝ) (s t : Set ℝ) (h : adds D s t) (c y : ℝ) :
+    (∃ a ∈ D.image (fun d => c+d), y-a ∈ s) ↔ y-c ∈ t := by
+  sorry
+
+theorem assemble (s : Set V) (R : V → V → Prop) (part : S → Set V)
+    (child : S → T) (many : ∀ i, ∃ j, child i ≠ child j)
+    (cover : ∀ v ∈ s, ∃ i, v ∈ part i)
+    (inside : ∀ i, connects (part i) R)
+    (cross : ∀ i j, child i ≠ child j → ∃ x ∈ part i, ∃ y ∈ part j, R x y) :
+    connects s R := by
+  sorry
+
+theorem overlap (s : Set V) (R : V → V → Prop) (connected : connects s R)
+    (blue red : V → Prop) (a b : V) (ha : a ∈ s) (hb : b ∈ s)
+    (ba : blue a) (rb : red b)
+    (cover : ∀ u v, R u v → (blue u ∧ blue v) ∨ (red u ∧ red v)) :
+    ∃ x, blue x ∧ red x := by
+  sorry
+
+theorem collision (D : Finset ℝ) (src : K → Set ℝ) (tgt : Set (K × ℝ))
+    (R : (K × ℝ) → (K × ℝ) → Prop) (conn : connects tgt R)
+    (a b : K × ℝ) (ha : a ∈ tgt) (hb : b ∈ tgt)
+    (zero : a.2 ∈ src a.1)
+    (other : ∃ d ∈ D, 0 < d ∧ b.2-d ∈ src b.1)
+    (cover : ∀ u v, R u v → ∃ d ∈ D, 0 ≤ d ∧ u.2-d ∈ src u.1 ∧ v.2-d ∈ src v.1) :
+    ∃ x z, z ∈ src x ∧ ∃ d ∈ D, 0 < d ∧ z-d ∈ src x := by
+  sorry
+
+theorem relations (root : S → ℝ) (down : T → ℝ) (table : K → Set ℝ)
+    (shift : uniformShift table)
+    (arms : ∀ i, ∃ k, 0 ∈ table k ∧ ∃ b : Finset T, ∀ d ∈ table k, 0 < d →
+      ∃ a : Finset T, root i + ∑ j ∈ b, down j = ∑ j ∈ a, down j) :
+    ∃ A B : S → Finset T, ∀ i, root i = signed down (A i) (B i) := by
+  sorry
+
+theorem independent (s : Finset S) (A B : S → Finset T) (c : S → ℝ)
+    (h : ∀ (x : S → ℝ) (y : T → ℝ),
+      ∑ i ∈ s, c i * (x i - signed y (A i) (B i)) = 0) :
+    ∀ j ∈ s, c j = 0 := by
+  sorry
+
+theorem extreme (table : K → Set ℝ) (key : K) (p : ℝ) (base : 0 ∈ table key)
+    (bound : ∀ d ∈ table key, d+p ≤ p) : ¬ uniformShift table := by
+  sorry
+
+theorem descendant (D : Finset ℝ) (s t : Set ℝ) (h : adds D s t)
+    (z : 0 ∈ D) (d : ℝ) (pos : 0 < d) (hd : d ∈ D) (y : ℝ) (hy : y ∈ t) :
+    ∃ x ∈ t, x ≠ y := by
+  sorry
+
+theorem singleRow (B : Block K) (k : K) (r : ℝ) (row : B.right k = {r})
+    (a : ℝ) (ha : a ∈ B.src) : B.send a = a := by
+  sorry
+
+theorem sameDepths (p q : List (ℝ × V))
+    (noOpen : ∀ (r : List (ℝ × V)) (d : ℝ) (i j : V) s t,
+      p = r ++ (d,i)::s → q = r ++ (d,j)::t → i = j)
+    (eq : p.map Prod.fst = q.map Prod.fst) : p = q := by
+  sorry
+
+theorem multiplicity (paths : Finset (List (ℝ × V))) (internal : Finset ℝ)
+    (order : ∀ p ∈ paths, (p.map Prod.fst).SortedLT)
+    (sub : ∀ p ∈ paths, (p.map Prod.fst).toFinset ⊆ internal)
+    (same : ∀ p ∈ paths, ∀ q ∈ paths, ∀ (r : List (ℝ × V)) (d : ℝ) (i j : V) s t,
+      p = r ++ (d,i)::s → q = r ++ (d,j)::t → i = j) :
+    paths.card ≤ 2^internal.card := by
+  sorry
+
+theorem occurrences (paths : Finset (List (ℝ × V))) (internal : Finset ℝ)
+    (order : ∀ p ∈ paths, (p.map Prod.fst).SortedLT)
+    (sub : ∀ p ∈ paths, (p.map Prod.fst).toFinset ⊆ internal)
+    (same : ∀ p ∈ paths, ∀ q ∈ paths, ∀ (r : List (ℝ × V)) (d : ℝ) (i j : V) s t,
+      p = r ++ (d,i)::s → q = r ++ (d,j)::t → i = j) :
+    ∑ p ∈ paths, (p.length+1) ≤ 2^internal.card * (internal.card+1) := by
+  sorry
+
+theorem shortBound (paths : Finset (List (ℝ × V))) (internal : Finset ℝ)
+    (order : ∀ p ∈ paths, (p.map Prod.fst).SortedLT)
+    (sub : ∀ p ∈ paths, (p.map Prod.fst).toFinset ⊆ internal)
+    (same : ∀ p ∈ paths, ∀ q ∈ paths, ∀ (r : List (ℝ × V)) (d : ℝ) (i j : V) s t,
+      p = r ++ (d,i)::s → q = r ++ (d,j)::t → i = j)
+    (m : ℝ) (last : m ∈ internal)
+    (prefixFree : ∀ p ∈ paths, ∀ q ∈ paths,
+      (p.map Prod.fst).toFinset.erase m = (q.map Prod.fst).toFinset.erase m →
+        (m ∈ (p.map Prod.fst).toFinset ↔ m ∈ (q.map Prod.fst).toFinset)) :
+    paths.card ≤ 2^(internal.card-1) := by
+  sorry
+
+end StemShiftChallenge

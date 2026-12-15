@@ -1,9 +1,53 @@
-# A restricted NELP uniqueness result
+# A common stem shift obstruction to indistinguishable networks
 
-The conjecture on p. 20 compares two funnel-free rooted networks displaying the same set of leaf-labelled, edge-weighted trees. Each edge may carry a finite set of positive lengths. A path specifies both its edges and its choice of length on each edge. The authors' Theorem 1 proves uniqueness among networks satisfying NELP. The following corollary addresses a competitor that may violate NELP. [Pardi and Scornavacca, p. 20](https://doi.org/10.1371/journal.pcbi.1004135) · [Supplement, Definitions 4–10 and Lemmas 9 and 14](https://doi.org/10.1371/journal.pcbi.1004135.s001)
+A draft reduces a mixed NELP counterexample to a realizable common additive factor on stem lengths. On the NELP side every outgoing length at some nonroot branching vertex must be a signed sum of lengths strictly below it. These independent constraints exclude generic assignments even with multivalued edges. A finite search decides each fixed rational NELP instance.
 
-Let an arbitrary funnel-free network have two root-to-leaf paths to the same taxon with the same length, whose first difference is the choice of outgoing edge at a vertex. An indistinguishable funnel-free NELP network cannot exist. Indeed, Corollary 3 and Lemma 9 of the supplement assign each of these paths a path to the same taxon with the same length in the NELP network. Uniqueness assigns both to a single path. The given paths separate openly in the sense of Definition 9, so Lemma 14(ii) forces their images to separate openly as well, a contradiction.
+[Question](../../../questions/pardi2015.1.json) · [Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Supplement](https://doi.org/10.1371/journal.pcbi.1004135.s001)
 
-In particular the conjecture holds whenever the potentially non-NELP competitor has one length per edge. If it violates NELP, Lemma 9 supplies the equal-length paths, whose first difference necessarily selects different outgoing edges. With multiple lengths, two paths may first differ in length on the same edge. Lemma 14(ii) then lacks its open-separation hypothesis. A full proof or multivalued counterexample remains outstanding.
+Theorem 2 gives an equivalence for existence of a counterexample. A common additive factor must work for every row of weak displays, and the residual rows must come from a single network. The conjecture remains open. For the single-valued corollary see Section 1 and the [recognition paper](../pardi2015.2-nelp-recognition/docs/paper.pdf).
 
-PR #99 already states this corollary in its manuscript's scope section and research log, as a consequence of Pardi and Scornavacca's lemma. Its original complexity result concerns recognizing NELP on one supplied graph. OpenAI Codex checked the primary supplement, the cited PR, the catalogue and open and closed PRs for this cross-reference. [PR #99](https://github.com/vltanh/phylogenetics-open-questions/pull/99) · [Prior research log](../pardi2015.2-nelp-recognition/RESEARCH_LOG.md)
+## Exact search
+
+The [program](decide.py) takes a rational funnel-free NELP network as JSON. Use `r` for the root and string vertex names. Sinks are taxon labels. Each outgoing neighbor maps to its finite positive length set, represented as a JSON array of integers or quoted rationals. Run from this directory using Python with the standard library
+
+```sh
+echo '{"r":{"b":[1]},"b":{"x":[2],"w":[1]},"w":{"x":[2],"y":[1]}}' | python3 -B decide.py screen
+echo '{"r":{"b":[1]},"b":{"x":[2],"w":[1]},"w":{"x":[2],"y":[1]}}' | python3 -B decide.py
+python3 -B check.py
+```
+
+The `screen` mode tests additive factors on singleton and fork rows of each nonroot branching cone. Output `excluded` certifies there is no indistinguishable funnel-free violator. Output `unresolved` indicates that some cone passes these necessary tests.
+
+The default mode enumerates internal depth subsets and all vertex identifications, then compares full displays. It prints `excluded` or an edge list for a mixed competitor with exact rational lengths. Output names prefixed `internal:` denote the induced internal vertices and `label:` denotes the supplied taxa and root. Theorem 4 bounds the search, but it can exhaust memory or time even on small networks. An interrupted search has no conclusion.
+
+The [tests](check.py) compare the additive test with explicit finite factors, check the nonrectangular example of Section 4 and verify a collision arising from different choices on the same edge.
+
+## Proof map
+
+Lean proves the child bijection from path and fork hypotheses, stem identities from local transfer, the additive test, connectivity and overlap steps, independent signed constraints, and subset bounds on path multiplicity. The paper uses the published network lemmas to establish the inputs, interprets the graph constructions and proves the search complete. The program is separate.
+
+From `lean/` run `lake build` and `lake env lean scripts/Audit.lean`. The audit covers the library and [Solution](lean/palomar/StemShift/Solution.lean). The [Challenge](lean/palomar/StemShift/Challenge.lean) imports definitions and uses statement placeholders for the independent comparison.
+
+| Declaration in `StemShiftChallenge` | Manuscript or source |
+|---|---|
+| `openCase` | Section 1, open separation |
+| `children` | Section 2, child and length correspondence |
+| `fixed` | Section 2, child and length correspondence |
+| `rows` | Section 2, child and length correspondence |
+| `repetition` | Section 4, row tests |
+| `rigid` | Section 3, descent |
+| `test` | Section 4, row tests |
+| `endpoints` | Section 3, translating keys |
+| `stem` | Section 3, root construction |
+| `assemble` | Section 3, connectivity and collision |
+| `overlap` | Section 3, connectivity and collision |
+| `collision` | Section 3, connectivity and collision |
+| `relations` | Section 4, repeated forks and independent constraints |
+| `independent` | Section 4, repeated forks and independent constraints |
+| `extreme` | Section 4, repeated forks and independent constraints |
+| `descendant` | Section 4, repeated forks and independent constraints |
+| `singleRow` | Section 4, repeated forks and independent constraints |
+| `sameDepths` | Section 5, depth subsets and bounds |
+| `multiplicity` | Section 5, depth subsets and bounds |
+| `occurrences` | Section 5, depth subsets and bounds |
+| `shortBound` | Section 5, depth subsets and bounds |
