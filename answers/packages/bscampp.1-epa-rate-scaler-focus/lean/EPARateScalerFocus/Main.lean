@@ -1,61 +1,35 @@
 module
-
-public import EPARateScalerFocus.Defs
-
-@[expose] public section
-
-open scoped BigOperators
-
+public import EPARateScalerFocus.Layout
+public import EPARateScalerFocus.Capped
+public import EPARateScalerFocus.Optimum
+import Mathlib.Tactic
+@[expose] public noncomputable section
 namespace EPARateScalerFocus
+open Finset Filter
+open scoped Classical
 
-noncomputable section
+theorem capped_total_bounds {Site Rate : Type*} [Fintype Site] [Fintype Rate] [Nonempty Rate]
+    (scale : ℝ) (cap : ℕ) (w : Site → ℝ) (scaled : Site → Rate → ℝ)
+    (c d : Site → Rate → ℤ) (m M : Site → ℤ)
+    (hs : 1 < scale) (hw : ∀ i, 0 ≤ w i)
+    (hn : ∀ i r, 0 ≤ scaled i r) (hp : ∀ i, 0 < ∑ r, scaled i r)
+    (errors : ∀ i r, m i ≤ d i r - c i r ∧ d i r - c i r ≤ M i) :
+    (∑ i, w i * (-(M i : ℝ) * Real.log scale)) ≤
+      (∑ i, w i * Real.log (cappedSite scale cap (scaled i) (d i))) -
+      (∑ i, w i * Real.log (cappedSite scale cap (scaled i) (c i))) ∧
+    (∑ i, w i * Real.log (cappedSite scale cap (scaled i) (d i))) -
+      (∑ i, w i * Real.log (cappedSite scale cap (scaled i) (c i))) ≤
+      ∑ i, w i * (-(m i : ℝ) * Real.log scale) := by
+  have each (i : Site) := capped_log_bounds scale cap (scaled i) (c i) (d i)
+    (m i) (M i) hs (hn i) (hp i) (errors i)
+  simp only [← sum_sub_distrib, ← mul_sub]
+  exact ⟨sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (each i).1 (hw i),
+    sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (each i).2 (hw i)⟩
 
-/-- Proposition 1, distance between the two addresses. -/
-theorem scaler_index_relation (rates start localSite rate : ℕ)
-    (hrates : 1 ≤ rates) (hrate : rate < rates) :
-    correctIndex rates start localSite rate =
-      observedIndex rates start localSite rate + (rates - 1) * start := by
-  sorry
+theorem relative_cap {Rate : Type*} [Fintype Rate] [Nonempty Rate]
+    (cap : ℕ) (c : Rate → ℤ) (r : Rate) :
+    effective cap c r = floorCount c + min (c r - floorCount c) (cap : ℤ) := by
+  unfold effective
+  omega
 
-/-- Proposition 1, the two ways of taking a nonempty focus interval agree precisely
-for a zero start or a one-rate layout. -/
-theorem scaler_layout_agrees (rates start localSite rate : ℕ)
-    (hrates : 1 ≤ rates) (hrate : rate < rates) :
-    correctIndex rates start localSite rate = observedIndex rates start localSite rate ↔
-      start = 0 ∨ rates = 1 := by
-  sorry
-
-/-- Restoring the view uses the same stride and the opposite signed offset. -/
-theorem scaler_shift_round_trip (rates : ℕ) (perRate : Bool) (offset : ℤ) :
-    scalerShift rates perRate offset + scalerShift rates perRate (-offset) = 0 := by
-  sorry
-
-/-- A contribution scaled by the correct exponent and corrected by a possibly
-erroneous exponent has exactly the stated multiplicative bias. -/
-theorem exact_compensation (scale contribution : ℝ) (counter counterError : ℤ)
-    (hs : 1 < scale) :
-    scale ^ counter * contribution * scale ^ (-(counter + counterError)) =
-      contribution * scale ^ (-counterError) := by
-  sorry
-
-/-- Proposition 2, the ratio of the biased and exact site likelihoods is bounded
-between the extreme factors in the uncapped positive mixture. -/
-theorem mixture_score_bounds {Rate : Type*} [Fintype Rate] [Nonempty Rate]
-    (scale : ℝ) (contribution : Rate → ℝ) (δ : Rate → ℤ) (m M : ℤ)
-    (hs : 1 < scale) (positive : ∀ r, 0 < contribution r)
-    (errors : ∀ r, m ≤ δ r ∧ δ r ≤ M) :
-    scale ^ (-M) ≤ recoveredSite scale contribution δ / (∑ r, contribution r) ∧
-      recoveredSite scale contribution δ / (∑ r, contribution r) ≤ scale ^ (-m) := by
-  sorry
-
-/-- Proposition 2, the optimized-score comparison. The premise can be obtained
-from a uniform pointwise score bound on each edge's optimization domain. -/
-theorem strict_rank_stability {Edge : Type*} (truth observed : Edge → ℝ)
-    (best : Edge) (E : ℝ) (hE : 0 ≤ E)
-    (bound : ∀ e, |observed e - truth e| ≤ E)
-    (margin : ∀ e, e ≠ best → 2 * E < truth best - truth e) :
-    ∀ e, e ≠ best → observed e < observed best := by
-  sorry
-
-end
 end EPARateScalerFocus

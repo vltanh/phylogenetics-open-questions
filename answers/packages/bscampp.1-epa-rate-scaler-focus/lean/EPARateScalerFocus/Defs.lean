@@ -27,5 +27,19 @@ def recoveredSite {Rate : Type*} [Fintype Rate]
     (scale : ℝ) (contribution : Rate → ℝ) (counterError : Rate → ℤ) : ℝ :=
   ∑ r, contribution r * scale ^ (-counterError r)
 
+/-- Common site counter for per-rate scaling. -/
+def floorCount {Rate : Type*} [Fintype Rate] [Nonempty Rate] (c : Rate → ℤ) : ℤ :=
+  Finset.univ.inf' Finset.univ_nonempty c
+
+/-- Exponent including libpll's relative cap, without an invariant component. -/
+def effective {Rate : Type*} [Fintype Rate] [Nonempty Rate]
+    (cap : ℕ) (c : Rate → ℤ) (r : Rate) : ℤ :=
+  min (c r) (floorCount c + cap)
+
+/-- Site likelihood using scaled rate contributions and the supplied counters. -/
+def cappedSite {Rate : Type*} [Fintype Rate] [Nonempty Rate]
+    (scale : ℝ) (cap : ℕ) (scaled : Rate → ℝ) (c : Rate → ℤ) : ℝ :=
+  recoveredSite scale scaled (effective cap c)
+
 end
 end EPARateScalerFocus
