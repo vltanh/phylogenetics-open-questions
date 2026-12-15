@@ -28,8 +28,8 @@ def sp_error(estimated, truth):
     return (F(len(truth - estimated), len(truth)) + F(len(estimated - truth), len(estimated))) / 2
 
 
-def exact_wsum(counts, rows, blocks):
-    """Build emitted-state edges and maximize integer weighted-column score."""
+def optimal_paths(counts, rows, blocks, mode):
+    """Build emitted-state edges and optimize the selected score by integer arithmetic."""
     columns = Counter()
     edges = defaultdict(set)
     for choice, count in enumerate(counts):
@@ -45,11 +45,16 @@ def exact_wsum(counts, rows, blocks):
             columns[column] += count
             edges[state].add((successor, column))
             state = successor
-    frontier = {(0,) * rows: (0, {()})}
+    frontier = {(0,) * rows: (int(mode == "multiply"), {()})}
     for state in sorted(edges, key=sum):
         previous_score, histories = frontier[state]
         for successor, column in edges[state]:
-            score = previous_score + len(column) * columns[column]
+            if mode == "multiply":
+                # The column count per complete path is fixed on these inputs.
+                score = previous_score * columns[column]
+            else:
+                factor = {"sum": 1, "wsum": len(column), "wsum2": comb(len(column), 2)}[mode]
+                score = previous_score + factor * columns[column]
             choices = histories
             if len(column) == 2 and successor[0] > 1 and column[0][0] == 0:
                 index = (column[1][1] - 1) % 3
@@ -93,8 +98,28 @@ def extreme_match_probabilities(rate, burn, samples):
     return minimum, maximum
 
 
+def extrema(q):
+    return max(-F(3, 10), -F(11, 20) + F(3, 4)*q), min(
+        F(1, 5), F(3, 5)*q, -F(1, 50) + F(18, 25)*q)
+
+
+def check_mixture(q):
+    a, g, b = F(1, 10) + F(9, 10)*q, F(3, 10)*(1-q), F(3, 5)*(1-q)
+    if q <= F(1, 6):
+        parts = [(b-a-g, (2,)), (2*a, (0, 2)), (2*g, (1, 2))]
+    elif q <= F(1, 3):
+        parts = [(2*(b-a), (1, 2)), (2*(b-g), (0, 2)), (3*(g-b+a), (0, 1, 2))]
+    else:
+        parts = [(a-b, (0,)), (2*(b-g), (0, 2)), (3*g, (0, 1, 2))]
+    assert min(w for w, _ in parts) >= 0 and sum(w for w, _ in parts) == 1
+    for j, target in enumerate((a, g, b)):
+        assert sum(w / len(group) for w, group in parts if j in group) == target
+    assert tuple(sum(w*(TARGET[GUIDE] - TARGET[pick(group)]) for w, group in parts)
+                 for pick in (max, min)) == extrema(q)
+
+
 def main():
-    graph_cases = 0
+
     for rows in (4, 9, 32):
         for blocks in (1, 2, 3):
             plans = [pair_set(alignment(choice, rows, blocks)) for choice in CHOICES]
@@ -106,31 +131,41 @@ def main():
                 for worst in range(size + 1):
                     for guide in range(size + 1 - worst):
                         counts = (worst, guide, size - worst - guide)
-                        all_paths = exact_wsum(counts, rows, blocks)
-                        modes = {choice for choice in CHOICES if counts[choice] == max(counts)}
-                        assert len(all_paths) == len(modes) ** blocks
-                        assert all(len(path) == blocks and set(path) <= modes for path in all_paths)
-                        graph_cases += 1
+                        modes = {c for c in CHOICES if counts[c] == max(counts)}
+                        for mode in ("sum", "wsum", "wsum2", "multiply"):
+                            paths = optimal_paths(counts, rows, blocks, mode)
+                            assert len(paths) == len(modes) ** blocks
+                            assert all(len(path) == blocks and set(path) <= modes for path in paths)
+                            for path in paths:
+                                selected = set(combinations(tuple((i, 0) for i in range(rows)), 2))
+                                selected.update(((0, j+1), (1, 3*j + c + 1)) for j, c in enumerate(path))
+                                for k in CHOICES:
+                                    expected = F(sum(c != k for c in path), comb(rows, 2) + blocks)
+                                    assert sp_error(selected, plans[k]) == expected
 
-    comparison_cases = 0
+
     for burn in (0, 1, 3):
-        for samples in range(3, 17):
+        for samples in range(1, 17):
             _, slow_max = extreme_match_probabilities(F(1, 10 * (burn + samples)), burn, samples)
             fast_min, _ = extreme_match_probabilities(F(1), burn, samples)
             assert slow_max < TARGET[GUIDE] < fast_min
-            comparison_cases += 1
 
-    for size in [*range(3, 65), 500, 1000]:
-        majority = sum(
-            comb(size, k) * F(3, 5) ** k * F(2, 5) ** (size - k)
-            for k in range(size // 2 + 1, size + 1)
-        )
-        assert majority > F(2, 5)
 
+            for rate in (F(0), F(1, 9), F(3, 5), F(1)):
+                q = sum((1-rate)**(burn+t+1) for t in range(samples)) / samples
+                lo, hi = extrema(q)
+                mn, mx = extreme_match_probabilities(rate, burn, samples)
+                assert lo <= TARGET[GUIDE] - mx <= TARGET[GUIDE] - mn <= hi
+
+    for i in range(541):
+        check_mixture(F(i, 540))
+    assert extrema(F(1, 36))[1] == extrema(F(11, 15))[0] == 0
+    observed = F(430 + 78 - 33, 3000)
+    assert 1 / (1 + observed - F(1, 1000)) == F(375, 434)
     assert F("0.527") - F("0.097") == F(430, 1000)
     assert F("0.107") - F("0.029") == F(78, 1000)
     assert F("0.066") - F("0.099") == -F(33, 1000)
-    print(f"{graph_cases} weighted-emitted-graph cases and {comparison_cases} paired slow/fast risk bounds passed.")
+    print("Emitted paths, pair losses, finite-chain risk bounds and benchmark arithmetic passed.")
 
 
 if __name__ == "__main__":

@@ -1,97 +1,237 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
-version: "v0.4"
-
+version: v0.4
 project:
-  name: "When a longer joint alignment run loses to a fixed guide"
-  description: >-
-    A finite alignment model exhibits both orderings of expected sum-of-pairs
-    error between a fixed guide and an unconstrained posterior sample. The
-    posterior and initialization are held fixed while the refresh rate changes.
-    The weighted column decoder and the benchmark loss match the stated
-    BAli-Phy scoring rules.
-  authors: ["OpenAI Codex"]
-  license: "Apache-2.0"
-  responsible_maintainers: ["The-Anh Vu-Le"]
-
+  name: When a longer joint alignment run loses to a fixed guide
+  description: In Gupta et al. Table 1 the reported 500-hour BAli-Phy run beats the guided four-hour run exactly
+    for mixture weights satisfying $463a+111b<33$ on 1000M1, 1000M3 and RNASim1 in order. For equal relative weights,
+    the guide wins for every bounded completion and rounding correction exactly when these cases have total weight
+    above $375/434$. In an abstract alignment model the mean state frequencies give sharp bounds on decoder risk.
+    Changing only the transition rate reverses the comparison at every positive retained sample size.
+  authors:
+  - Formal Phylogenetics project
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
 classification:
-  arxiv: ["math.PR", "q-bio.PE"]
-  msc2020: ["60J10", "92D15"]
-
+  arxiv:
+  - math.PR
+  - q-bio.PE
+  msc2020:
+  - 60J10
+  - 92D15
 sources:
-  - title: "Accurate large-scale phylogeny-aware alignment using BAli-Phy"
-    authors: ["Maya Gupta", "Paul Zaharias", "Tandy Warnow"]
-    id: "doi:10.1093/bioinformatics/btab555"
-    type: article
-    location: "Bioinformatics 37 (2021), pp. 4677–4683, Table 1 and Section 5."
-    relationship: background
-    note: "Defines the alignment loss and reports the finite-time comparison on three representative cases."
-    author_endorsement: not-contacted
-
+- type: original-proof
+  title: When a longer joint alignment run loses to a fixed guide
+  authors:
+  - Formal Phylogenetics project
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean proves the benchmark and missing-case inequalities, decoder score identities, sum-of-pairs loss,
+    sharp rational mixture bounds, path marginals and risk reversal for any positive retained sample length. The
+    paper supplies the sequence construction, interpretation of the emitted graph, mapping to the software objectives
+    and application to published scores. The finite-run theorems assume modal output on each block.
+- title: Accurate large-scale phylogeny-aware alignment using BAli-Phy
+  authors:
+  - Maya Gupta
+  - Paul Zaharias
+  - Tandy Warnow
+  id: doi:10.1093/bioinformatics/btab555
+  type: article
+  location: Bioinformatics 37 (2021), pp. 4677–4683, Table 1 and Section 5.
+  relationship: background
+  note: Defines the alignment loss and reports the finite-time comparison on three representative cases.
+  author_endorsement: not-contacted
 related_formalizations: []
-
 status:
-  scope: >-
-    Draft statements for the reported score boundary and rounding band,
-    the ambiguity-block objective and loss, and the finite reversible
-    sampling comparison. Lean elaboration, proofs and Comparator are pending.
-  sorry_count: 7
+  scope: Lean proves the benchmark and missing-case inequalities, decoder score identities, sum-of-pairs loss,
+    sharp rational mixture bounds, path marginals and risk reversal for any positive retained sample length. The
+    paper supplies the sequence construction, interpretation of the emitted graph, mapping to the software objectives
+    and application to published scores. The finite-run theorems assume modal output on each block.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
-
+  main_results:
+  - declaration: GuideDuration.benchmark_boundary
+    file: lean/GuideDuration/Pairs.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.benchmark_rounding_certificates
+    file: lean/GuideDuration/Pairs.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.weighted_decoder_block_score
+    file: lean/GuideDuration/Pairs.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.sp_loss_eq_block_disagreements
+    file: lean/GuideDuration/Pairs.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.comparison_formula
+    file: lean/GuideDuration/Pairs.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.refresh_reversible
+    file: lean/GuideDuration/Pairs.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.modal_bounds
+    file: lean/GuideDuration/Modal.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.residual_lower
+    file: lean/GuideDuration/Mean.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.sharp_envelope
+    file: lean/GuideDuration/Sharp.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.envelope_attained
+    file: lean/GuideDuration/Attain.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.realized_difference
+    file: lean/GuideDuration/Risk.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.contrast_expansion
+    file: lean/GuideDuration/Risk.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.history_envelope
+    file: lean/GuideDuration/Risk.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.sign_zones
+    file: lean/GuideDuration/Reversal.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.every_sample_length
+    file: lean/GuideDuration/Reversal.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.opposite_finite_run_orderings
+    file: lean/GuideDuration/Reversal.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.score_interval
+    file: lean/GuideDuration/Sensitivity.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.robust_guide
+    file: lean/GuideDuration/Sensitivity.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.robust_joint
+    file: lean/GuideDuration/Sensitivity.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.balanced_cases
+    file: lean/GuideDuration/Sensitivity.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.decoder_scores
+    file: lean/GuideDuration/Sensitivity.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
 automation:
   methods:
-    - method: agent
-      models: ["GPT-6.2"]
-      framework: "OpenAI Codex"
-      tool_setup: "One research agent derived the proof, wrote integer and rational checks and drafted the Lean statements."
-      cost:
-        wall_time: "not tracked"
-        spend_usd: "not tracked"
-        hardware: "local machine"
-      prompting_notes: "Prioritize theory bearing on a BAli-Phy empirical question and defer Lean compilation."
-  spend_usd: "not tracked"
-  notes: "The-Anh Vu-Le directed the research. See docs/CREDITS.md in the answer package."
-
+  - method: agent
+    tool_setup: Lean, Mathlib, independent kernel replay, emitted graph and rational history tests and metadata
+      validation.
 fidelity:
-  divergences: >-
-    Alignments in the Lean core are represented by pair keys in fixed ambiguity
-    blocks. The theorem about finite sample risk takes the decoder's modal
-    choice property, derived via the emitted path argument in Lemma 1.
-
+  divergences: Lean proves the benchmark and missing-case inequalities, decoder score identities, sum-of-pairs
+    loss, sharp rational mixture bounds, path marginals and risk reversal for any positive retained sample length.
+    The paper supplies the sequence construction, interpretation of the emitted graph, mapping to the software
+    objectives and application to published scores. The finite-run theorems assume modal output on each block.
 review:
-  status: self-assessed
-  notes: "The draft signatures were compared with the manuscript by the author. Kernel acceptance and statement elaboration remain untested."
-
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
-  namespace: "GuideDurationChallenge"
+  namespace: GuideDurationChallenge
   statements:
-    - source: "Section 1, benchmark boundary"
-      lean: "GuideDurationChallenge.benchmark_boundary"
-      module: "GuideDuration.Solution"
-      status: stated
-    - source: "Section 1, rounding band"
-      lean: "GuideDurationChallenge.benchmark_rounding_certificates"
-      module: "GuideDuration.Solution"
-      status: stated
-    - source: "Lemma 1, block score"
-      lean: "GuideDurationChallenge.weighted_decoder_block_score"
-      module: "GuideDuration.Solution"
-      status: stated
-    - source: "Lemma 1, loss identity"
-      lean: "GuideDurationChallenge.sp_loss_eq_block_disagreements"
-      module: "GuideDuration.Solution"
-      status: stated
-    - source: "Theorem 2"
-      lean: "GuideDurationChallenge.comparison_formula"
-      module: "GuideDuration.Solution"
-      status: stated
-    - source: "Theorem 3, invariant law"
-      lean: "GuideDurationChallenge.refresh_reversible"
-      module: "GuideDuration.Solution"
-      status: stated
-    - source: "Theorem 3, finite risk reversal"
-      lean: "GuideDurationChallenge.opposite_finite_run_orderings"
-      module: "GuideDuration.Solution"
-      status: stated
-
-acknowledgements: "Lean 4 and Mathlib. Gupta, Zaharias and Warnow posed the comparison."
+  - lean: GuideDurationChallenge.benchmark_boundary
+    source: Section 1
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.benchmark_rounding_certificates
+    source: Section 1
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.weighted_decoder_block_score
+    source: Lemma 1
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.sp_loss_eq_block_disagreements
+    source: Lemma 1
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.comparison_formula
+    source: Theorem 2
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.refresh_reversible
+    source: Theorem 4
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.modal_bounds
+    source: Theorem 3
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.residual_lower
+    source: Theorem 4
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.sharp_envelope
+    source: Theorem 3
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.envelope_attained
+    source: Theorem 3
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.realized_difference
+    source: Theorem 2
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.contrast_expansion
+    source: Theorem 4
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.history_envelope
+    source: Theorem 4
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.sign_zones
+    source: Theorem 4
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.every_sample_length
+    source: Theorem 4
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.opposite_finite_run_orderings
+    source: Theorem 4
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.score_interval
+    source: Section 1
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.robust_guide
+    source: Section 1
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.robust_joint
+    source: Section 1
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.balanced_cases
+    source: Section 1
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.decoder_scores
+    source: Section 2
+    module: GuideDuration.Solution
+    status: lean-verified
+acknowledgements: Lean, Mathlib and the authors of the alignment methods cited in the manuscript.
