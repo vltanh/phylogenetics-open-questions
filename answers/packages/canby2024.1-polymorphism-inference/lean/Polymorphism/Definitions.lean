@@ -1,4 +1,19 @@
-import Mathlib
+module
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.LinearAlgebra.Matrix.Stochastic
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Fintype.Fin
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.FunProp
+@[expose] public section
 
 open scoped BigOperators
 open Filter
@@ -32,8 +47,7 @@ structure Rates where
   death_one : death 1 = 0
   cap_min : ∀ k, capacity = some k → 2 ≤ k
 
--- The root is zero. The three disjoint ranges hold births on the shared
--- lineage and the two independent descendants, respectively.
+-- Label zero is ancestral. Births use disjoint ranges on the shared lineage and each descendant.
 abbrev Label (budget : ℕ) := Fin (3 * budget + 1)
 abbrev State (budget : ℕ) :=
   (Finset (Label budget) × Fin (budget + 1)) ⊕ Unit
