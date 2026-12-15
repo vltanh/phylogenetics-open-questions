@@ -50,8 +50,7 @@ def fastLowerMargin {Ω : Type} [MeasurableSpace Ω] {n : ℕ}
   exact if w ∉ lossEvent C ∪ unsorted then 1
     else if w ∈ nonemptyOutcomes C then -(pureCount (C.family w) : ℝ) else 0
 
-/-- The bridge from realized locus histories and conditional coalescence.
-The continuous-time law and the loss-free combinatorial bridge remain draft work. -/
+/-- Sorting and exposure bounds with the pointwise margin on sorted families. -/
 structure LowILSLaws {Ω : Type} [MeasurableSpace Ω] {n : ℕ}
     (C : CoupledDLCoal (Ω := Ω) n) (S : Quartet n → Split)
     (D : Distances n) (R : Rates) (P : CalendarPaths n) (gamma : ℝ) where

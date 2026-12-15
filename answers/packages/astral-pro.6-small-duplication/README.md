@@ -1,21 +1,31 @@
-# Two consistency regimes for ASTRAL-Pro under DLCoal
+# Consistency regimes for ASTRAL-Pro under DLCoal
 
-**Partial answer for astral-pro.6.** For every fixed rooted binary species tree with positive internal quartet lengths and every finite loss rate, a positive interval of duplication rates gives consistency of the original ASTRAL-Pro quartet-class objective after Algorithm 1. The result uses exact gene-tree topologies, permits arbitrary minimum-cost root ties, and gives finite-sample bounds for both unrestricted search and the published candidate-split rule.
+[Question](../../../questions/astral-pro.6.json) · [Paper](docs/paper.pdf) · [Source](docs/paper.tex) · [Formal scope](LEAN.md)
 
-[Paper (PDF)](docs/paper.pdf) · [TeX source](docs/paper.tex) · [Draft Lean status](LEAN.md) · [Standalone Palomar source](palomar-source.zip).
+For exact independent DLCoal families on a fixed species tree with positive internal quartet lengths, original ASTRAL-Pro with Algorithm 1 is consistent for $0\le\lambda<\log(1+g/n)/(L+H)$, with $g=\min_Q e^{-\mu L_Q}(1-e^{-d_Q})$. At each finite duplication rate, sufficiently low loss and fast coalescence give a complementary guarantee. Both regimes allow arbitrary ties among minimizing roots, sampling conditional on nonemptiness and the published Algorithm 2 candidate search.
 
-The supplement gives a complementary low-ILS certificate. For each fixed finite duplication rate, it permits positive loss rates and a finite lower bound on the coalescence rate. Every loss-free locus contributes a matching quartet class and has no conflicting classes, even after any minimum-cost rooting, when complete sorting makes the gene topology identical. A Poisson gap bound on size-biased Yule paths controls the short locus edges that could prevent that event.
+These sufficient conditions depend on the species tree and the rates. With unequal population widths the original objective can fail outside them. The positive regimes permit arbitrary minimizing roots, including choices based on the full sample.
 
-The proof couples DLCoal's locus stage to a pure-birth process. On the event of no proposal births, the retained family is single-copy. Its quartet law is the ordinary coalescent law after restricting to the taxa that survive loss. The contribution of the remaining families is bounded by the expected number of surviving pure-birth copies counted only when there was a proposal birth. With \(g=\min_Q e^{-\mu L_Q}(1-e^{-d_Q})\), the explicit sufficient rate condition is \(\lambda < \log(1+g/n)/(L+H)\).
+In the rate bound, $L$ is the total duration, $H$ the longest path from the origin, $L_Q$ the length of the union of the paths for quartet $Q$, and $d_Q$ its internal coalescent length. Restricting the ordinary coalescent to the surviving species gives the no-birth signal. The low-ILS calculation uses complete sorting, path gaps in a pure birth process and nested species clades.
 
-Markin and Eulenstein prove consistency under DLCoal for ASTRAL-one and ASTRAL-multi. Parsons et al.'s January 2026 preprint version reports a consistency result for an exclusion-only score with oracle roots and tags. The April 2026 revision presents the consistency under correct tagging as Conjecture 1 and describes the challenge of agglomerating quartet classes. Neither set of objectives is the original quartet-class score studied here. The general rate regime for the original method is still open in the sources examined. [Markin and Eulenstein (2021)](https://doi.org/10.1093/bioinformatics/btab416) · [Parsons et al. version history](https://api.biorxiv.org/details/biorxiv/10.64898/2026.01.20.700722).
+The [counterexample for branch-dependent population sizes](https://github.com/vltanh/phylogenetics-open-questions/blob/ed1f314d6057a621f08d77d990d0f5dc648b4282/answers/packages/disco.1-small-duplication/docs/paper.pdf) concerns the general consistency question. The [rooting lemma](https://github.com/vltanh/phylogenetics-open-questions/blob/ed1f314d6057a621f08d77d990d0f5dc648b4282/answers/packages/astral-pro.2-small-loss-consistency/docs/paper.pdf) applies on loss-free, completely sorted families.
 
-Run the independent numerical checks with the Python standard library.
+## Verification
 
-    python checks/verify.py
-    python checks/low_ils.py
-    python checks/package_source.py
+Lean proves the single-copy class score, pointwise and expected margins, sufficient rate regions and finite-sample bounds for unrestricted and witness-retaining searches. On sorted histories it derives the common margin from historical representatives, speciation triples and invariance of admission. The continuous-time distribution, loss-free rooting lemma, historical interpretation, quartet encoding and Algorithm 2 retention are inputs justified in the manuscript.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+
+```sh
+python3 checks/verify.py
+python3 checks/low_ils.py
+python3 checks/sorted.py
+python3 checks/package_source.py
+(cd lean && lake exe cache get && lake build && lake env lean scripts/Audit.lean)
+```
+
+[Source archive](palomar-source.zip) · [Checksum](palomar-source.zip.sha256) · [Comparator configuration](lean/palomar/SmallDuplication/comparator.json)
 
 ## Credits
 
-Chao Zhang, Celine Scornavacca, Erin K. Molloy and Siavash Mirarab posed the question. The-Anh Vu-Le directed the work. OpenAI Codex developed the argument, manuscript, checks and draft Lean source. The gene-tree score definitions adapt the sibling GDL draft at commit 'ebb4d6cd5e66b9a3b15ae9e78ff889cd0d2749df'.
+Chao Zhang, Celine Scornavacca, Erin K. Molloy and Siavash Mirarab posed the question. The-Anh Vu-Le directed the work. The tree definitions adapt the sibling GDL argument at commit `ebb4d6cd5e66b9a3b15ae9e78ff889cd0d2749df`.

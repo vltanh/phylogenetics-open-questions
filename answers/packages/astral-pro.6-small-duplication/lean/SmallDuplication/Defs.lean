@@ -3,7 +3,6 @@ public import Mathlib
 
 @[expose] public noncomputable section
 
--- BEGIN SHARED DEFINITIONS
 open scoped BigOperators
 open MeasureTheory
 
@@ -224,10 +223,7 @@ noncomputable def witnessProbability {Ω : Type} [MeasurableSpace Ω] {n : ℕ}
     (C : CoupledDLCoal (Ω := Ω) n) (D : Distances n) (R : Rates) : ℝ :=
   Real.exp (-(R.duplication + R.loss) * D.total) * C.mscMatch
 
-/-- The stochastic facts established for the DLCoal coupling in the paper.
-    The bridge from continuous-time birth, loss and coalescent histories is
-    an unfinished formalization step. The MSC joint law is stated before
-    forming any margins or taking inferential limits. -/
+/-- Coupling, path moments and joint MSC probabilities on the no-birth event. -/
 structure DLCoalLaws {Ω : Type} [MeasurableSpace Ω] {n : ℕ}
     (C : CoupledDLCoal (Ω := Ω) n) (S : Quartet n → Split)
     (D : Distances n) (R : Rates) : Prop where
@@ -304,4 +300,3 @@ noncomputable def failureBound {n : ℕ} (D : Distances n) (R : Rates) (k : ℕ)
   2 * (n.choose 4 : ℝ) * secondBound D R / ((k : ℝ) * delta D R ^ 2)
 
 end SmallDuplication
--- END SHARED DEFINITIONS

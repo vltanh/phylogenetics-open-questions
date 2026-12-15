@@ -94,7 +94,7 @@ def locus_statistics(locus, rate):
 def simulated_error(species, dup, generations, replicates):
     rng = Random(541)
     errors = {rate: 0.0 for rate in generations}
-    losses, leaves = 0, 0
+    birth_families, leaves = 0, 0
     for _ in range(replicates):
         locus = 0.0, tuple(pure_birth_locus(child, 0, dup, rng) for child in species[1])
         for rate in generations:
@@ -103,9 +103,9 @@ def simulated_error(species, dup, generations, replicates):
             error = min(1, sum(bound for _, bound in count_and_bound))
             errors[rate] += (count + 1) * error
         leaves += count
-        losses += count > 4
+        birth_families += count > 4
     return {"replicates": replicates, "mean_terminal_copies": leaves / replicates,
-            "families_with_births": losses,
+            "families_with_births": birth_families,
             "weighted_union_estimates": {rate: error / replicates for rate, error in errors.items()}}
 
 
@@ -124,10 +124,10 @@ def explicit_certificate(paths, total, duplication, loss):
     height = max(sum(path) for path in paths)
     first = sum(exp(duplication * sum(path)) for path in paths)
     second = 2 * n ** 2 * exp(2 * duplication * height)
-    candidate_old_max = log1p(1 / n) / (total + height)
+    small_rate_ceiling = log1p(1 / n) / (total + height)
     available = 1 - loss * height * (first + second)
     assert available > 0
-    assert duplication > candidate_old_max
+    assert duplication > small_rate_ceiling
 
     def error(coal_rate):
         edge_bound = sum(
@@ -142,7 +142,7 @@ def explicit_certificate(paths, total, duplication, loss):
         coal_rate *= 2
     return {"lambda": duplication, "mu": loss, "coalescent_rate": coal_rate,
             "margin_lower_bound": available - error(coal_rate),
-            "old_sufficient_lambda_upper_bound": candidate_old_max}
+            "small_rate_ceiling": small_rate_ceiling}
 
 
 def main():
