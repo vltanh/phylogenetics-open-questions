@@ -1,95 +1,93 @@
 module
-
-public import CamusQuartetStop.Defs
-
-noncomputable section
+public import CamusQuartetStop.Inference
+public import CamusQuartetStop.Grafts
+public import CamusQuartetStop.Sample
+public import CamusQuartetStop.Cover
+public import CamusQuartetStop.Mixture
+public import CamusQuartetStop.Plateau
+public import CamusQuartetStop.Distance
+import Mathlib.Tactic
+@[expose] public noncomputable section
+namespace CamusQuartetStop
+open Finset Filter
 open scoped Classical
 
-@[expose] public section
 
-open scoped BigOperators
+theorem radiusLevel (m ℓ : ℕ) (hm : 0 < m) (hℓ : 0 < ℓ)
+    (α : ℝ) (ha : 0 < α) (ha' : α < 1) :
+    0 < radius m ℓ α ∧ 6 * (m : ℝ) * Real.exp (-(ℓ : ℝ) * radius m ℓ α ^ 2 / 2) = α := by
+  have hl : (0 : ℝ) < ℓ := by positivity
+  have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
+  have h : 1 < 6 * (m : ℝ) / α := by
+    rw [lt_div_iff₀ ha]
+    linarith
+  have lg := Real.log_pos h
+  unfold radius
+  constructor
+  · positivity
+  · rw [Real.sq_sqrt (by positivity)]
+    rw [show -(ℓ : ℝ) * (2 / ℓ * Real.log (6 * (m : ℝ) / α)) / 2 =
+          -Real.log (6 * (m : ℝ) / α) by field_simp]
+    rw [Real.exp_neg,Real.exp_log (by positivity)]
+    field_simp
 
-namespace CamusQuartetStop
+private lemma excessNonneg (t : Resolution → ℝ) (q : Resolution) : 0 ≤ excess t q := by
+  unfold excess
+  fin_cases q <;> simp
 
-theorem msc_excess
-    {State : Type*} [Fintype State] (w length : State → ℝ)
-    (display : State → Resolution) (hw : isLaw w)
-    (hpos : ∀ s, 0 < w s ∧ 0 < length s)
-    (hmissing : ∃ q : Resolution, ∀ s, display s ≠ q) (q : Resolution) :
-    excess (mixture w length display) q =
-      ∑ s, w s * (if display s = q then 1 - Real.exp (-length s) else 0) ∧
-    (0 < excess (mixture w length display) q ↔ ∃ s, display s = q) := by
-  sorry
+private lemma comp (P B : Prop) [Decidable P] [Decidable B] (m : ℝ) (hm : 0 ≤ m)
+    (ok : ¬ B → P) : (if P then 0 else m) ≤ if B then m else 0 := by
+  by_cases h : B
+  · rw [ite_eq_left h]
+    split
+    · exact hm
+    · exact le_rfl
+  · rw [ite_eq_right h,ite_eq_left (ok h)]
 
-theorem simultaneous_filter
-    {A : Type*} [Fintype A] {ℓ : ℕ}
+theorem confidence {A E : Type*} [Fintype A] [DecidableEq E] {ℓ : ℕ}
     (law : Fin ℓ → (A → Resolution) → ℝ) (truth : A → Resolution → ℝ)
-    (hlaw : ∀ j, isLaw (law j)) (htruth : ∀ a, isLaw (truth a)) (hℓ : 0 < ℓ)
-    (ε η : ℝ) (hε : 0 < ε) (hη : 0 ≤ η)
+    (hlaw : ∀ j, isLaw (law j)) (htruth : ∀ a, isLaw (truth a))
+    (hm : 0 < Fintype.card A) (hℓ : 0 < ℓ)
+    (α η : ℝ) (ha : 0 < α) (ha' : α < 1) (hη : 0 ≤ η)
     (herror : ∀ j a q r,
-      |countGapMean (law j) a q r - (truth a q - truth a r)| ≤ 2 * η) :
-    simultaneousFailure law truth ε η ≤
-      6 * (Fintype.card A : ℝ) * Real.exp (-(ℓ : ℝ) * ε^2 / 2) := by
-  sorry
-
-theorem lower_bound_and_saturation
-    {E Q : Type*} [DecidableEq E] [DecidableEq Q]
+      |countGapMean (law j) a q r - (truth a q - truth a r)| ≤ 2 * η)
     (edges : Finset E) (compatible : Finset E → Prop) [DecidablePred compatible]
-    (gain : E → Finset Q) (certified trueGain : Finset Q)
-    (hsub : certified ⊆ trueGain) (F : Finset E)
-    (hF : F ⊆ edges) (hcompatible : compatible F) (hcovers : covers gain F trueGain) :
-    coverBudget edges compatible gain certified ≤ coverBudget edges compatible gain trueGain ∧
-    coverBudget edges compatible gain trueGain ≤ F.card ∧
-    (∀ k : ℕ, coverBudget edges compatible gain certified ≤ k ↔
-      scoreAt edges compatible gain certified k = certified.card) := by
-  sorry
-
-theorem packing_lower_bound
-    {E Q : Type*} [DecidableEq E] [DecidableEq Q]
-    (edges : Finset E) (compatible : Finset E → Prop) [DecidablePred compatible]
-    (gain : E → Finset Q) (certified witness : Finset Q) (hw : witness ⊆ certified)
-    (hdisjoint : ∀ q ∈ witness, ∀ r ∈ witness, q ≠ r →
-      Disjoint (support edges gain q) (support edges gain r)) :
-    (witness.card : WithTop ℕ) ≤ coverBudget edges compatible gain certified := by
-  sorry
-
-theorem clade_witness_separation
-    {Taxon E Q : Type*} [DecidableEq Taxon] [DecidableEq Q]
-    (edges : Finset E) (gain : E → Finset Q)
-    (clade : Q → Finset Taxon) (recipient : E → Finset Taxon)
-    (tips : Q → Finset Taxon) (family : Set (Finset Taxon))
-    (hlaminar : laminar family)
-    (hclade : ∀ q, clade q ∈ family ∧ tips q ⊆ clade q)
-    (hrecipient : ∀ e, recipient e ∈ family)
-    (hchanged : ∀ e q, q ∈ gain e → ¬ Disjoint (recipient e) (tips q) ∧
-      ¬ tips q ⊆ recipient e)
-    (q r : Q) (hdisjoint : Disjoint (clade q) (clade r)) :
-    Disjoint (support edges gain q) (support edges gain r) := by
-  sorry
-
-theorem caterpillar_plateau :
-    scoreAt plateauEdges plateauCompatible plateauGain targets 0 = 0 ∧
-    scoreAt plateauEdges plateauCompatible plateauGain targets 1 = 2 ∧
-    scoreAt plateauEdges plateauCompatible plateauGain targets 2 = 2 ∧
-    scoreAt plateauEdges plateauCompatible plateauGain targets 3 = 3 := by
-  sorry
-
-theorem hidden_gall
-    {Ω : Type*} (joined separate : Ω → ℝ)
-    («λ» x y : ℝ) («hλ» : 0 < «λ» ∧ «λ» < 1) (hx : 0 < x) (hy : 0 < y) :
-    ∃ stem : ℝ, 0 < stem ∧
-      ∀ ω, (1 - «λ») * stemLaw joined separate (Real.exp (-x)) ω +
-            «λ» * stemLaw joined separate (Real.exp (-(x+y))) ω =
-          stemLaw joined separate (Real.exp (-stem)) ω := by
-  sorry
-
-theorem rare_reticulation
-    {Ω : Type*} [Fintype Ω] (base altered : Ω → ℝ)
-    (hbase : isLaw base) (halt : isLaw altered) («λ» : ℝ)
-    («hλ» : 0 ≤ «λ» ∧ «λ» ≤ 1) (ℓ : ℕ) :
-    totalVariation
-      (productLaw ℓ (fun ω => (1-«λ») * base ω + «λ» * altered ω))
-      (productLaw ℓ base) ≤ 1 - (1 - «λ»)^ℓ := by
-  sorry
+    (gain : E → Finset (A × Resolution)) (outside witness : Finset (A × Resolution))
+    (F : Finset E) (he : compatible ∅) (hF : F ⊆ edges) (hc : compatible F)
+    (hcov : covers gain F (population outside truth)) (hw : witness ⊆ outside)
+    (hstrong : ∀ z ∈ witness, 2 * radius (Fintype.card A) ℓ α + 4 * η < excess (truth z.1) z.2)
+    (hdis : ∀ z ∈ witness, ∀ u ∈ witness, z ≠ u →
+      Disjoint (support edges gain z) (support edges gain u)) :
+    (∑ x : Fin ℓ → A → Resolution,
+      if bracket edges compatible gain
+        (observed outside x (radius (Fintype.card A) ℓ α + 2 * η))
+        (population outside truth) witness.card F.card
+      then 0 else ∏ j, law j (x j)) ≤ α := by
+  let ε := radius (Fintype.card A) ℓ α
+  obtain ⟨hε,eq⟩ := radiusLevel _ _ hm hℓ α ha ha'
+  have fail := simultaneous_filter law truth hlaw htruth hℓ ε η hε hη herror
+  refine le_trans ?_ (fail.trans_eq eq)
+  unfold simultaneousFailure
+  apply sum_le_sum
+  intro x _
+  have nn : 0 ≤ ∏ j, law j (x j) := prod_nonneg fun j _ => (hlaw j).1 _
+  apply comp _ _ _ nn
+  intro b
+  let R := observed outside x (ε + 2*η)
+  have sub : R ⊆ population outside truth := by
+    intro z hz
+    unfold R observed at hz
+    unfold population
+    obtain ⟨ho,ht⟩ := mem_filter.mp hz
+    refine mem_filter.mpr ⟨ho, ?_⟩
+    exact lt_of_le_of_ne (excessNonneg _ _) (fun h0 => b ⟨z.1,z.2,Or.inl ⟨ht,h0.symm⟩⟩)
+  have wit : witness ⊆ R := by
+    intro z hz
+    unfold R observed
+    exact mem_filter.mpr ⟨hw hz,by
+      by_contra hn
+      exact b ⟨z.1,z.2,Or.inr ⟨hstrong z hz,hn⟩⟩⟩
+  exact ⟨packing_lower_bound edges compatible gain R witness wit hdis,
+    lower_bound_and_saturation edges compatible gain R _ he sub F hF hc hcov⟩
 
 end CamusQuartetStop
