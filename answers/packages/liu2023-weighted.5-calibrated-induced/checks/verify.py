@@ -9,29 +9,7 @@ import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scorer import Locus, MarkedSplit, induced_score, minimize, pair_coefficients, split_score
-
-
-def binary_trees(labels):
-    """Enumerate labeled unrooted binary trees by insertion on each edge."""
-    center = ("internal", 0)
-    states = [{center: set(labels[:3]), **{leaf: {center} for leaf in labels[:3]}}]
-    for i, leaf in enumerate(labels[3:], start=1):
-        branch = ("internal", i)
-        new = []
-        for tree in states:
-            edges = {frozenset((a, b)) for a, nbrs in tree.items() for b in nbrs}
-            for a, b in edges:
-                copy = {node: set(nbrs) for node, nbrs in tree.items()}
-                copy[a].remove(b)
-                copy[b].remove(a)
-                copy[a].add(branch)
-                copy[b].add(branch)
-                copy[branch] = {a, b, leaf}
-                copy[leaf] = {branch}
-                new.append(copy)
-        states = new
-    return states
+from scorer import binary_trees, estimate, quartet_masses, plurality, Locus, MarkedSplit, induced_score, minimize, pair_coefficients, split_score
 
 
 def quartet_labels(trees):
@@ -59,7 +37,7 @@ def check_deficit_and_partial_coverage(trees):
                     else:
                         assert score >= Q(3, 2)
                         misses += 1
-    print(f"{match} displayed and {misses} missing split instances checked")
+    assert match and misses
 
     xmask, ymask = (frozenset(x) for x in ("abcdx", "abcdy"))
     loci = (
@@ -74,7 +52,7 @@ def check_deficit_and_partial_coverage(trees):
     coef = pair_coefficients(optimum, x)
     assert all(split_score(coef, x, frozenset(side)) == 1 for side in ("ax", "cy", "abx"))
     assert all(not frozenset("xy") <= locus.taxa for locus in loci)
-    print("The two incomplete masks have a unique optimum among all 105 six-taxon trees")
+
 
 
 def check_calibration_and_counterexamples(trees):
@@ -110,7 +88,7 @@ def check_calibration_and_counterexamples(trees):
         joint = tuple(v * (1/(8*v)) for v in p)
         assert joint == (Q(1, 8),) * 3
         assert 1-sum(joint) == Q(5, 8)
-    print("Three arbitrarily small-support reversal scales and exact correction verified")
+
 
 
 def check_calibration_error():
@@ -123,23 +101,74 @@ def check_calibration_error():
             observed = sum(p*g*r for p, g, r in zip(law, signed_gaps, ratios))
             assert abs(observed-ideal) <= err/2
             count += 1
-    print(f"{count} exact conditional calibration perturbations checked")
+    assert count
 
 
 def check_metadata():
     root = Path(__file__).resolve().parents[1] / "lean"
     name = "CalibratedInduced"
     palomar = root / "palomar" / name
-    sources = [root / name / "Main.lean", palomar / "Challenge.lean", palomar / "Solution.lean"]
-    pattern = r"^theorem (\w+)([\s\S]*?)(?= :=)"
-    signatures = [dict(re.findall(pattern, f.read_text(), re.M)) for f in sources]
-    assert signatures[0] == signatures[1] == signatures[2]
+    pattern = r"^theorem (\w+)\s+(.*?)(?= := by\n| :=\n  CalibratedInduced\.)"
+    def signatures(files):
+        return {k: v.split() for f in files
+                for k, v in re.findall(pattern, f.read_text(), re.M | re.S)}
+    src = signatures((root / name).glob("*.lean"))
+    assert src == signatures([palomar / "Challenge.lean"]) == signatures([palomar / "Solution.lean"])
     expected = json.loads((palomar / "comparator.json").read_text())["theorem_names"]
-    assert set(signatures[0]) == {x.rsplit(".", 1)[1] for x in expected}
-    m = json.loads((root / "lake-manifest.json").read_text())
-    mathlib = next(x for x in m["packages"] if x["name"] == "mathlib")
+    assert set(src) == {x.rsplit(".", 1)[1] for x in expected}
+    manifest = json.loads((root / "lake-manifest.json").read_text())
+    mathlib = next(x for x in manifest["packages"] if x["name"] == "mathlib")
     assert mathlib["rev"] == mathlib["inputRev"] == "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
-    print(f"{len(expected)} matching Lean theorem statements and their dependency pin checked")
+
+
+def check_sequence_rule():
+    from random import Random
+    base = Path(__file__).parent
+    examples = json.loads((base / "example.json").read_text())
+    best, value = estimate(examples)
+    assert len(best) == 1 and value == 4
+    assert estimate(examples, rng=Random(19)) == (best, value)
+    assert estimate(examples, mix=Q(1, 32)) == (best, value)
+    assert plurality([2, 2, 1], 6) == [(0, Q(1, 6)), (1, Q(1, 6))]
+    assert plurality([2, 2, 1], 6, rng=Random(2)) in ([(0, Q(1, 3))], [(1, Q(1, 3))])
+    assert len(estimate([dict.fromkeys("abcd", "AAA")])[0]) == 3
+    mixed = [{"a":"AC", "b":"AT", "c":"TC", "d":"TT"}]
+    assert len(estimate(mixed)[0]) == 2
+    assert sum(quartet_masses([dict(zip("abcde", "AACCC"))]).values()) == Q(3, 5)
+    for L in range(1, 6):
+        for p, q in ((Q(1, 3), Q(1, 9)), (Q(1, 4), Q(0))):
+            for mix in (Q(0), Q(1, 32), Q(1)):
+                mass = [Q(0)] * 3
+                for sites in product(range(4), repeat=L):
+                    likelihood = Q(1)
+                    for event in sites:
+                        likelihood *= (p, q, q, 1-p-2*q)[event]
+                    for out, w in plurality([sites.count(j) for j in range(3)], L, mix):
+                        mass[out] += likelihood * w
+                assert mass[0] > mass[1] == mass[2]
+
+
+def check_panel():
+    from collections import Counter
+    taxa = tuple("abcdef")
+    pairs = list(combinations(taxa, 2))
+    masks = ["abce", "abdf", "adef", "cdef"]
+    groups = ["ac", "ab", "de", "de"]
+    distances = Counter()
+    counts = Counter()
+    for mask, side in zip(masks, groups):
+        for e in combinations(mask, 2):
+            counts[e] += 1
+            distances[e] += int(len(set(e) & set(side)) == 1)
+    first, other = [0, 1, 0, 3, 3, 2], [1, 2, 0, 3, 3, 0]
+    def coef(v):
+        return {e: Q(1, 2**(1+abs(v[taxa.index(e[0])] - v[taxa.index(e[1])]))) for e in pairs}
+    candidates = [pair_coefficients(tree, frozenset(taxa)) for tree in binary_trees(taxa)]
+    for row in (first, other):
+        assert any(all(c[e] == coef(row)[e] for e in pairs) for c in candidates)
+    diff = {e: coef(first)[e] - coef(other)[e] for e in pairs}
+    assert sum(diff[e] * Q(distances[e], counts[e]) for e in pairs) == Q(1, 4)
+    assert sum(map(abs, diff.values())) == Q(7, 4)
 
 
 if __name__ == "__main__":
@@ -148,4 +177,7 @@ if __name__ == "__main__":
     check_deficit_and_partial_coverage(trees)
     check_calibration_and_counterexamples(binary_trees(tuple("abcd")))
     check_calibration_error()
+    check_sequence_rule()
+    check_panel()
     check_metadata()
+    print("Induced scoring, coverage, quartet calls, population examples and Lean targets passed.")

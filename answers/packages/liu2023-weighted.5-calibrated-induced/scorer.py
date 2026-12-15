@@ -2,12 +2,14 @@
 
 A full candidate is a finite undirected tree supplied as adjacency lists,
 with taxon labels on its leaves. A locus gives the observed taxon set,
-the two coverage factors, and one observed side and pair of support
+coverage probabilities, and one observed side and pair of support
 factors per internal gene edge. The scorer accepts fitted factors from an
 external procedure and does not estimate them.
 """
 
-from collections import deque
+from collections import Counter, deque
+from itertools import combinations
+from math import comb
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
@@ -103,3 +105,112 @@ def minimize(candidates, loci):
     scores = {label: induced_score(tree, locus_records) for label, tree in candidates.items()}
     best = min(scores.values())
     return {label for label, score in scores.items() if score == best}, best
+
+
+def binary_trees(labels):
+    """Enumerate labeled unrooted binary trees by insertion on each edge."""
+    center = ("internal", 0)
+    states = [{center: set(labels[:3]), **{leaf: {center} for leaf in labels[:3]}}]
+    for i, leaf in enumerate(labels[3:], start=1):
+        branch = ("internal", i)
+        new = []
+        for tree in states:
+            edges = {frozenset((a, b)) for a, nbrs in tree.items() for b in nbrs}
+            for a, b in edges:
+                copy = {node: set(nbrs) for node, nbrs in tree.items()}
+                copy[a].remove(b)
+                copy[b].remove(a)
+                copy[a].add(branch)
+                copy[b].add(branch)
+                copy[branch] = {a, b, leaf}
+                copy[leaf] = {branch}
+                new.append(copy)
+        states = new
+    return states
+
+
+def pattern_counts(rows):
+    """Return the site counts supporting 01|23, 02|13 and 03|12."""
+    if len(rows) != 4 or len(rows[0]) == 0 or len({len(row) for row in rows}) != 1:
+        raise ValueError("Supply aligned, nonempty sequences on a quartet")
+    counts = [0, 0, 0]
+    for a, b, c, d in zip(*rows):
+        if a == b and c == d and a != c:
+            counts[0] += 1
+        elif a == c and b == d and a != b:
+            counts[1] += 1
+        elif a == d and b == c and a != b:
+            counts[2] += 1
+    return counts
+
+
+def plurality(counts, sites, mix=Q(1), rng=None):
+    """Average over uniform ties or sample a single winner with the given RNG."""
+    if not 0 <= mix <= 1 or sites <= 0 or len(counts) != 3 or min(counts) < 0 or sum(counts) > sites:
+        raise ValueError("Invalid quartet counts or support mix")
+    top = max(counts)
+    winners = [i for i, count in enumerate(counts) if count == top]
+    if rng is not None:
+        winners = [int(rng.choice(winners))]
+    share = (1 - mix + mix * Q(int(top), sites)) / len(winners)
+    return [(i, share) for i in winners]
+
+
+def quartet_masses(alignments, mix=Q(1), rng=None):
+    """Average the marked quartet scores within each independently sampled locus."""
+    mass = Counter()
+    for alignment in alignments:
+        if not alignment:
+            continue
+        if any(not seq or set(seq) - set("ACGT") for seq in alignment.values()):
+            raise ValueError("Use uppercase, ungapped DNA and omit missing taxa")
+        sizes = {len(seq) for seq in alignment.values()}
+        if len(sizes) != 1:
+            raise ValueError("Unaligned sequences in a locus")
+        sites = sizes.pop()
+        for q in combinations(sorted(alignment), 4):
+            counts = pattern_counts([alignment[x] for x in q])
+            for i, w in plurality(counts, sites, mix, rng):
+                mass[q, i] += w / comb(len(alignment), 4)
+    return mass
+
+
+def estimate(alignments, mix=Q(1), rng=None):
+    """Return the optimal trees and total weighted induced length."""
+    alignments = list(alignments)
+    labels = sorted({x for locus in alignments for x in locus})
+    if len(labels) < 4:
+        raise ValueError("At least four distinct taxa are required")
+    loci = [Locus(frozenset(q), Q(1), Q(1), (MarkedSplit(frozenset((q[0], q[i+1])), w, Q(1)),))
+            for (q, i), w in quartet_masses(alignments, mix, rng).items() if w]
+    candidates = {}
+    for tree in binary_trees(labels):
+        def render(node, parent):
+            if node in labels:
+                return node
+            return "(" + ",".join(sorted(render(v, node) for v in tree[node] if v != parent)) + ")"
+        adjacent = next(iter(tree[labels[0]]))
+        candidates[render(adjacent, None) + ";"] = tree
+    return minimize(candidates, loci)
+
+
+if __name__ == "__main__":
+    import argparse
+    import json
+    import random
+    import re
+    from pathlib import Path
+
+    parser = argparse.ArgumentParser(description="Exact induced scoring on small DNA alignments")
+    parser.add_argument("input", type=Path, help="JSON list of taxon to DNA maps")
+    parser.add_argument("--mix", type=Q, default=Q(1))
+    parser.add_argument("--seed", type=int, help="Sample uniform ties instead of averaging")
+    args = parser.parse_args()
+    data = json.loads(args.input.read_text())
+    if not 0 <= args.mix <= 1:
+        parser.error("The mixing weight must be between zero and one")
+    if any(not re.fullmatch("[a-zA-Z0-9_.]+", name) for row in data for name in row):
+        parser.error("Taxon labels must be simple Newick identifiers")
+    rng = None if args.seed is None else random.Random(args.seed)
+    trees, score = estimate(data, args.mix, rng)
+    print(json.dumps({"score": str(score), "trees": sorted(trees)}))
