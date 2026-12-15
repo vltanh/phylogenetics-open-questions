@@ -1,75 +1,336 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
-version: "v0.4"
-
+version: v0.4
 project:
-  name: "Joint confidence regions for rooted clock trees with molecule-specific rates"
-  description: >-
-    Draft Lean statements for projecting positive locus-specific rates out of
-    pair-match confidence intervals on a rooted clock topology.
-  authors: ["The-Anh Vu-Le"]
-  responsible_maintainers: ["The-Anh Vu-Le"]
-  license: "Apache-2.0"
-
+  name: Joint inference for lineage and split times across heterogeneous molecules
+  description: For finite observations and totally bounded structural spaces, uniformly shrinking confidence regions
+    exist exactly when the maximum Hellinger affinity between the closed convex hulls of laws over any separated
+    parameter sets tends to zero. For the symmetric clock, linear projection gives joint coverage for common lineage
+    and split times at arbitrary positive molecular rates with known alphabet sizes. For the triplet class including
+    the binary uniform-root model, let rates vary freely by molecule over a fixed nondegenerate compact interval
+    of positive values. Uniformly shrinking regions for pair ages exist if and only if the longest alignment length
+    tends to infinity. The upper bound permits unknown alphabet sizes with comparable labels within each molecule
+    and a uniform reference leaf.
+  authors:
+  - Formal Phylogenetics research project
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
 classification:
-  arxiv: ["q-bio.PE", "math.ST"]
-  msc2020: ["62F25", "92D20"]
-
+  arxiv:
+  - q-bio.PE
+  - math.ST
+  msc2020:
+  - 62F25
+  - 92D20
 sources:
-  - title: "Joint confidence regions for rooted clock trees with molecule-specific rates"
-    type: original-proof
-    relationship: other
-    location: "docs/paper.tex and docs/paper.pdf in the source archive"
-    contributors:
-      - name: "The-Anh Vu-Le"
-        role: "Project direction and maintenance"
-    note: "OpenAI Codex prepared the mathematical and Lean drafts."
-  - title: "Molecular Studies of Evolution: A Source of Novel Statistical Problems"
-    authors: ["Jerzy Neyman"]
-    id: "doi:10.1016/B978-0-12-307550-5.50005-8"
-    type: article
-    relationship: background
-    location: "Section 3, pp. 7–12; Section 4, Eq. (15), p. 17"
-    note: "Original problem and symmetric pair-match model."
-    author_endorsement: not-contacted
-
+- title: Joint inference for lineage and split times across heterogeneous molecules
+  type: original-proof
+  relationship: formalizes
+  location: docs/paper.pdf in the standalone source archive
+  note: Lean proves projection and coverage from marginal bounds, the metric criterion for finite experiments,
+    the affinity product bound and attainment for compact convex marginal families, the long-alignment error and
+    width bounds, and the bounded-block obstruction for affine likelihood factors. The paper supplies tree and
+    sampling interpretations, the binomial interval choice, the marginal convexification argument and the asymptotic
+    application of the finite clock bounds. The rational examples are checked separately.
+- title: 'Molecular Studies of Evolution: A Source of Novel Statistical Problems'
+  authors:
+  - Jerzy Neyman
+  id: doi:10.1016/B978-0-12-307550-5.50005-8
+  type: article
+  relationship: background
+  location: https://doi.org/10.1016/B978-0-12-307550-5.50005-8
+  note: Original problem and symmetric pair-match model.
+  author_endorsement: not-contacted
+- title: Hypothesis testing by convex optimization
+  type: article
+  relationship: background
+  location: https://doi.org/10.1214/15-EJS1054
+- title: Unidentifiable divergence times in rates-across-sites models
+  type: article
+  relationship: background
+  location: https://doi.org/10.1109/TCBB.2004.34
 related_formalizations: []
-
 status:
-  scope: "Four uncompiled compared statements. The rate-elimination forward direction has a draft proof and four proof holes remain in the library."
-  sorry_count: 4
+  scope: Lean proves projection and coverage from marginal bounds, the metric criterion for finite experiments,
+    the affinity product bound and attainment for compact convex marginal families, the long-alignment error and
+    width bounds, and the bounded-block obstruction for affine likelihood factors. The paper supplies tree and
+    sampling interpretations, the binomial interval choice, the marginal convexification argument and the asymptotic
+    application of the finite clock bounds. The rational examples are checked separately.
+  sorry_count: 0
   sorry_in_definitions: 0
-
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
-    - method: agent
-      models: ["GPT-6.2"]
-      framework: "OpenAI Codex"
-      tool_setup: "Formalize-math-paper skill v4.8.1, Tectonic, and Python with exact rational arithmetic."
-      cost:
-        wall_time: "not tracked"
-        spend_usd: "not tracked"
-        hardware: "local workstation"
-      prompting_notes: "Develop an outcome for neyman1971.4 and defer Lean compilation."
-  spend_usd: "not tracked"
-
+  - method: agent
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    prompting_notes: Prove clock rate projection and joint inference for finite experiments. Check the long-alignment
+      and bounded-block arguments.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+fidelity:
+  divergences: Lean proves projection and coverage from marginal bounds, the metric criterion for finite experiments,
+    the affinity product bound and attainment for compact convex marginal families, the long-alignment error and
+    width bounds, and the bounded-block obstruction for affine likelihood factors. The paper supplies tree and
+    sampling interpretations, the binomial interval choice, the marginal convexification argument and the asymptotic
+    application of the finite clock bounds. The rational examples are checked separately.
 review:
-  status: unchecked
-  notes: "Textual statement comparison and arithmetic checks only. Lean, Comparator and Palomar preflight are deferred."
-
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
-  namespace: "ClockRegionsChallenge"
+  status: lean-verified
   statements:
-    - source: "Proposition 1 (binomial interval inversion)"
-      lean: "ClockRegionsChallenge.inverse_iff"
-      status: stated
-    - source: "Theorem 2 (positive-rate elimination)"
-      lean: "ClockRegionsChallenge.eliminate_rate"
-      status: stated
-    - source: "Membership equivalence following Theorem 2"
-      lean: "ClockRegionsChallenge.joint_membership"
-      status: stated
-    - source: "Theorem 3 (joint structural coverage)"
-      lean: "ClockRegionsChallenge.joint_coverage"
-      status: stated
-
-acknowledgements: "Lean 4 and Mathlib."
+  - lean: ClockRegionsChallenge.inverse_iff
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Proposition 1, inverse bounds
+  - lean: ClockRegionsChallenge.inverse_valid
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Proposition 1, inverse bounds
+  - lean: ClockRegionsChallenge.eliminate_rate
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 2, linear inequalities
+  - lean: ClockRegionsChallenge.coverage_bound
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 3, union bound
+  - lean: ClockRegionsChallenge.joint_membership
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorems 2 and 3, membership and coverage
+  - lean: ClockRegionsChallenge.joint_coverage
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorems 2 and 3, membership and coverage
+  - lean: ClockRegionsChallenge.affinity_test
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Proposition 4, necessary bound
+  - lean: ClockRegionsChallenge.necessary
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Proposition 4, necessary bound
+  - lean: ClockRegionsChallenge.direction
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Proposition 4, segment derivative
+  - lean: ClockRegionsChallenge.perturbation
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Proposition 4, positive perturbation
+  - lean: ClockRegionsChallenge.small_noise
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Proposition 4, positive perturbation
+  - lean: ClockRegionsChallenge.positive_shift
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Proposition 4, maximizing vectors and comparison
+  - lean: ClockRegionsChallenge.maximize
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Proposition 4, maximizing vectors and comparison
+  - lean: ClockRegionsChallenge.reverse_affinity
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Proposition 4, maximizing vectors and comparison
+  - lean: ClockRegionsChallenge.weight_bound
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Proposition 4, maximizing vectors and comparison
+  - lean: ClockRegionsChallenge.compare_weights
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Proposition 4, maximizing vectors and comparison
+  - lean: ClockRegionsChallenge.support_one
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Proposition 4, deterministic test
+  - lean: ClockRegionsChallenge.certificates
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Proposition 4, deterministic test
+  - lean: ClockRegionsChallenge.sufficient
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Proposition 4, deterministic test
+  - lean: ClockRegionsChallenge.separate
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Proposition 4, deterministic test
+  - lean: ClockRegionsChallenge.monotone_mass
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 5, finite cover
+  - lean: ClockRegionsChallenge.finite_union
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 5, finite cover
+  - lean: ClockRegionsChallenge.necessary_regions
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 5, finite cover
+  - lean: ClockRegionsChallenge.build_regions
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 5, finite cover
+  - lean: ClockRegionsChallenge.criterion
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 5, finite cover
+  - lean: ClockRegionsChallenge.diameter
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 5, finite cover
+  - lean: ClockRegionsChallenge.extend_expect
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Section 4, closed hulls and independent experiments
+  - lean: ClockRegionsChallenge.extend_event
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Section 4, uniform error over the hull
+  - lean: ClockRegionsChallenge.dual_bound
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Section 4, closed hulls and independent experiments
+  - lean: ClockRegionsChallenge.tensor_expect
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Section 4, closed hulls and independent experiments
+  - lean: ClockRegionsChallenge.tensor_affinity
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Section 4, closed hulls and independent experiments
+  - lean: ClockRegionsChallenge.product_support
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Section 4, maximal affinity of products
+  - lean: ClockRegionsChallenge.factor
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Section 4, maximal affinity of products
+  - lean: ClockRegionsChallenge.attain_product
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Section 4, maximal affinity of products
+  - lean: ClockRegionsChallenge.pool_family
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Section 4, patch hulls
+  - lean: ClockRegionsChallenge.shrinking_necessary
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 5, uniform inference
+  - lean: ClockRegionsChallenge.metric_criterion
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 5, uniform inference
+  - lean: ClockRegionsChallenge.entry_control
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 6, control of rates and ages
+  - lean: ClockRegionsChallenge.age_control
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 6, control of rates and ages
+  - lean: ClockRegionsChallenge.clip_bound
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 6, long alignment
+  - lean: ClockRegionsChallenge.shift
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 6, long alignment
+  - lean: ClockRegionsChallenge.include_true
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 6, long alignment
+  - lean: ClockRegionsChallenge.narrow
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 6, long alignment
+  - lean: ClockRegionsChallenge.chebyshev
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 6, long alignment
+  - lean: ClockRegionsChallenge.simultaneous
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 6, long alignment
+  - lean: ClockRegionsChallenge.bernoulli_variance
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 6, long alignment
+  - lean: ClockRegionsChallenge.uniform_collision
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 6, long alignment
+  - lean: ClockRegionsChallenge.long_coverage
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 6, long alignment
+  - lean: ClockRegionsChallenge.grid_entry
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 6, moment grid
+  - lean: ClockRegionsChallenge.grid_moment
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 6, moment grid
+  - lean: ClockRegionsChallenge.distinct
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 6, moment grid
+  - lean: ClockRegionsChallenge.continuous_basis
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 6, moment grid
+  - lean: ClockRegionsChallenge.distinct_degrees
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 6, moment grid
+  - lean: ClockRegionsChallenge.sites
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 6, binary sign formula
+  - lean: ClockRegionsChallenge.moving_basis
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 6, continuous solution
+  - lean: ClockRegionsChallenge.block_match
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 6, matching likelihoods
+  - lean: ClockRegionsChallenge.nearby
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 6, changing the age
+  - lean: ClockRegionsChallenge.indistinguishable
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 6, changing the age
+  - lean: ClockRegionsChallenge.ambiguity
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 6, changing the age
+  - lean: ClockRegionsChallenge.common_law
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Proposition 4, intersecting hulls
+  - lean: ClockRegionsChallenge.overlap
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Section 4, unit affinity
+  - lean: ClockRegionsChallenge.mix_product
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 6, identical mixture laws
+  - lean: ClockRegionsChallenge.bounded_blocks
+    module: ClockRegions.Solution
+    status: lean-verified
+    source: Theorem 6, identical mixture laws

@@ -1,5 +1,7 @@
 # ClockRegions
 
-This is the standalone Lean and Palomar source for the multilocus clock region draft. Definitions and theorem statements target Lean 4.37.0-rc1 and the Mathlib commit in the Lake manifest.
+Run `lake build` and `lake env lean scripts/Audit.lean` from the Lake root with the toolchain and dependency revisions in this project. Run the local Comparator with [comparator.json](palomar/ClockRegions/comparator.json) and this checkout as the project root.
 
-The library has four unfinished proof bodies and has not been compiled. The Challenge restates four manuscript claims, and the Solution forwards them to the library. The archive includes the manuscript, proof-status report and rational checks.
+[Challenge](palomar/ClockRegions/Challenge.lean) imports the model definitions. Its placeholders specify the targets. [Solution](palomar/ClockRegions/Solution.lean) proves those statements using the library. The audit checks library and Solution dependencies for additional axioms.
+
+Start with `joint_membership` and `joint_coverage` in Main for the projected confidence region. The general characterization is `metric_criterion` in MetricSpaceLaw. For the length condition see `narrow` and `long_coverage` in Precision, `ambiguity` in Mimic and `bounded_blocks` in Obstruction. See the manuscript and scope report in the package's `docs` directory.

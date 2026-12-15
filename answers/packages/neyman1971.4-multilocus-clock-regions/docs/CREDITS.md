@@ -1,7 +1,7 @@
 # Credits
 
-The-Anh Vu-Le directed the research and maintains the catalogue. OpenAI Codex reviewed the sources, developed the rate-elimination argument, and prepared the manuscript, exact rational checks, catalogue entries, draft Lean and Palomar source.
+The-Anh Vu-Le directed the research and maintains the catalogue.
 
-Jerzy Neyman posed the lineage-and-ratios problem and derived the symmetric pair-match law. C. J. Clopper and E. S. Pearson developed the exact binomial intervals used in the example. Mike Steel proved the cited result on clock topology consistency. José Barba-Montoya, Sudip Sharma and Sudhir Kumar developed the cited joint phylogeny and dating procedure.
+Jerzy Neyman posed the lineage and time-ratio problem and derived the symmetric agreement law. C. J. Clopper and E. S. Pearson developed the binomial limits used in the example. The convex comparison argument follows Alexander Goldenshluger, Anatoli Juditsky and Arkadi Nemirovski and the earlier testing literature they discuss.
 
-The manuscript was typeset with Tectonic. Lean and Comparator compilation were deferred at the project maintainer's request.
+Mike Steel studied heterogeneous clocks and topology consistency. Steven N. Evans and Tandy Warnow established an ambiguity result for divergence times with rates across sites. José Barba-Montoya, Sudip Sharma and Sudhir Kumar developed the cited joint phylogeny and dating procedure. The manuscript gives references and distinguishes their assumptions.

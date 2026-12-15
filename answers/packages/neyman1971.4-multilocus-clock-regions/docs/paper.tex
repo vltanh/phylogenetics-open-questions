@@ -5,22 +5,28 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
 \newcommand{\pairs}{\mathcal P}
-\title{Joint confidence regions for rooted clock trees\\with molecule-specific rates}
-\author{The-Anh Vu-Le (project direction)\\
-\small Mathematical draft and Lean statements prepared with OpenAI Codex}
-\date{2 December 2026}
+\newcommand{\hull}{\overline{\operatorname{conv}}}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\HH}{\mathcal H}
+\title{Joint inference for lineage and split times\\across heterogeneous molecules}
+\author{The-Anh Vu-Le (project direction)}
+\date{}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Neyman's lineage identification and split-time ratios are structural
-parameters shared across molecules. We allow each molecule its own unknown
-positive clock rate and its own known alphabet size in the symmetric
-substitution model. Projection of simultaneous pair-match binomial
-intervals gives a finite-sample joint confidence region. Eliminating each
-rate gives linear inequalities in the original time ratios. The region
-can therefore be computed by linear programming on each rooted topology,
-including strata with simultaneous splits and zero tip-to-ancestor times.
+When can alignments with unrelated nuisance parameters yield precise
+joint confidence regions for a common tree and its time ratios?
+In the symmetric clock model, simultaneous agreement intervals give
+linear constraints on each topology after eliminating every rate.
+With rates confined to a fixed nondegenerate positive compact interval,
+the longest alignment length tending to infinity is necessary and
+sufficient for uniform inference of triplet pair ages. Even full data
+from arbitrarily many bounded alignments admit exact coincidences of
+rate mixtures. For general finite observations and totally bounded
+structural spaces, we characterize uniformly shrinking regions by
+Hellinger affinities of closed convex hulls of laws over separated
+sets of structures.
 \end{abstract}
 
 \section{Source question and model}
@@ -62,7 +68,7 @@ P_j(p)=b_j+(1-b_j)\exp(-r_j a_p).
 If $\lambda_j$ denotes the total instantaneous substitution rate per
 lineage in absolute time, then $r_j=2T\lambda_j s_j/(s_j-1)$ for
 absolute root age $T$. This is Neyman's Eq.~(15) with the pair MRCA age
-in place of the split time. The $r_j$ are arbitrary positive real
+in place of the split time. In this construction the $r_j$ are arbitrary positive real
 nuisance parameters. The coverage result permits dependence between
 molecules and between pair counts within the same molecule.
 
@@ -95,7 +101,7 @@ Fix one molecule and let $\ell_p\geq0$, with every finite upper
 endpoint $u_p\geq\ell_p$. For any nonnegative age vector $(a_p)$,
 there is a real $r>0$ with
 $\ell_p\leq r a_p\leq u_p$ for every $p$, omitting infinite upper
-bounds, if and only if the following conditions hold:
+bounds, if and only if the following conditions hold.
 \begin{align}
  a_p>0 &\quad\text{if }\ell_p>0, \label{eq:positive}\\
  a_q=0 &\quad\text{if }u_q=0, \label{eq:zero}\\
@@ -121,7 +127,7 @@ there are no finite upper bounds. A rate chosen this way meets all
 constraints.
 \end{proof}
 
-For each topology intersect \eqref{eq:positive}--\eqref{eq:cross}
+For each topology intersect \eqref{eq:positive} through \eqref{eq:cross}
 across molecules and insert the tree age constraints. Since
 $a_p=h_{\mathrm{MRCA}(p)}$, this is a linear system in the time
 ratios with at most $O(k|\pairs|^2)$ inequalities for $k$ molecules.
@@ -133,9 +139,12 @@ to a strictly positive optimum. A finite collection of strict
 inequalities satisfied at one point always has positive minimum
 slack. The weak system is bounded by the time constraints and the
 bound on $\delta$, so any feasible maximum is attained. Enumerate the
-topologies for the finite discrete space. For four taxa this needs
-at most 15 such systems or 18 if using both coordinate orders for a
-balanced pairing.
+binary refinements. Every multifurcation is represented by assigning
+its age to every vertex that resolves it. For four taxa, 15 binary
+systems thus represent the closed charts, with tied internal edges
+contracted as appropriate. A question about a particular unresolved
+tree imposes the corresponding equalities. Retaining both coordinate
+orders of each balanced pairing gives Neyman's 18 descriptions.
 
 Exact real interval endpoints specify the region mathematically.
 For a rational implementation one may use outward rational
@@ -156,13 +165,24 @@ their match counts are
 \[
 (477,371,364,374,367,431)\quad\text{and}\quad(410,242,234,238,220,318).
 \]
-The rational
-enclosure for the 95\% region retains only the balanced topology
+The rational enclosure for the 95\% region retains only the balanced topology
 $01\mid23$ and contains the generating cherry ages $(1/4,1/2)$.
 The data are simulated from the model with effective rates
 $3/4$ and $7/5$.
 
-\section{Coverage and scope}
+To see how molecules can complement one another, consider simulated
+alignments of lengths 80 and 88 at the same parameters, with counts
+\[
+(71,56,51,57,52,73)\quad\text{and}\quad(72,45,42,50,43,58).
+\]
+At 95\% coverage for each experiment taken alone, the first enclosure
+allows the balanced chart and either caterpillar with cherry $23$.
+The second allows the same balanced chart and either caterpillar
+with cherry $01$. Recomputing with the joint error budget
+$0.05/12$ per pair and molecule retains just $01\mid23$ and
+contains the generating ages.
+
+\section{Joint coverage}
 
 \begin{theorem}[Joint coverage]\label{thm:coverage}
 Suppose $I_{jp}$ has marginal coverage at least $1-\alpha_{jp}$
@@ -194,26 +214,304 @@ simultaneous and zero-age splits. It is a lower bound on coverage
 and can be conservative because it uses only pairwise counts and
 bounds a union of dependent events.
 
-Steel \cite[Theorem 1(iii) and Example 3.1]{steel} proves
-consistency of a topology method under a clock with per-site
-processes constrained to a compact parameter set and describes
-how the three triplet topology strata join at an unresolved star.
-That theorem concerns the discrete parameter. Barba-Montoya,
-Sharma and Kumar \cite[Section 2.1]{rel} develop an empirical
-joint topology and date procedure based on bootstrap trees and
-relaxed-clock dating. The existing draft for \texttt{neyman1971.7}
-\cite{triplet} inverts the full five-cell law for one triplet and
-treats even its alphabet size as unknown. Here the contribution is
-exact finite-sample coverage and rate elimination for shared
-topology and time ratios over multiple molecules, including
-Neyman's four-taxon geometry, with known alphabet sizes. General
-substitution matrices, site-specific rates within one molecule,
-and unknown alphabet sizes require further analysis. Arbitrarily
-small or large rates can leave little structural information, so
-the coverage guarantee alone does not ensure shrinking regions
-across all possible sequences of nuisance rates.
+\section{When precision is possible}\label{sec:general}
 
+The coverage theorem leaves open whether the region is informative.
+To separate the question of information from the choice of a statistic,
+let $\Theta$ be a totally bounded pseudometric space with distance $d$.
+A finite collection of bounded Euclidean time charts is an example. For joint
+inference we can add a discrete penalty for different topologies to the
+distance between pair ages. Alternatively use the sup distance between
+pair ages alone. It identifies refinements meeting at ties. Indeed for
+each level $u\in[0,1]$, grouping tips with pair age at most $u$ recovers
+the partition into ancestors at that level. These nested partitions
+determine the contracted tree, with zero-age groups of distinct tips
+allowed. The choice of distance thus specifies which distinctions
+must be learned.
+
+At design stage $n$ let $D_n$ be any finite observation set. At
+$\theta\in\Theta$ allow a nonempty set $\mathcal P_n(\theta)$ of
+laws on $D_n$. These are joint laws of all observations, with the
+incidental parameters free to vary with the design. There is no
+requirement of a location family, independence, or even a repeated
+experiment. Substitution matrices, variation among sites and dependence
+restrictions can be specified through these sets. If the alphabet size
+is unbounded, the equality partition of a finite list of observations
+is still finite-valued. Use only comparisons of labels that have a
+common meaning. Any such reduction defines its own experiment and can
+lose information.
+
+For a nonempty patch $S\subseteq\Theta$ set
+\[
+ H_n(S)=\hull\Bigl(\bigcup_{\theta\in S}\mathcal P_n(\theta)\Bigr),
+ \qquad
+ \rho_n(S,T)=\max_{p\in H_n(S),\,q\in H_n(T)}\HH(p,q),
+ \quad \HH(p,q)=\sum_x\sqrt{p_xq_x}.
+\]
+The hulls are compact subsets of the finite probability simplex. A
+uniform bound on the expectation of any statistic passes to this hull
+by linearity and continuity. In particular, uniform error guarantees
+must survive mixing over the incidental parameters. The identity
+$2-2\HH(p,q)=\sum_x(\sqrt{p_x}-\sqrt{q_x})^2$ shows that
+$\rho_n(S,T)=1$ precisely when the hulls intersect.
+
+\begin{proposition}[Binary comparison]\label{prop:test}
+For nonempty compact convex families $A,B$ of laws on a finite set $D$,
+write $\rho$ for their greatest affinity. A deterministic test with
+both worst errors at most $u$ requires $\rho\leq2\sqrt u$. There is
+a deterministic test with both worst errors at most $\rho$. If the
+families intersect, at least one worst error is at least $1/2$.
+\end{proposition}
+\begin{proof}
+Write $E$ for choosing $B$. Cauchy--Schwarz on $E$ and $E^c$
+bounds $\HH(p,q)$ by $\sqrt{p(E)}+\sqrt{q(E^c)}$. At a common law
+the errors sum to one.
+
+For sufficiency use the convex testing argument of
+Goldenshluger, Juditsky and Nemirovski \cite[Section 2.3.2]{gjn},
+including the following treatment of zeros. For $c>0$ maximize
+$\HH(P,Q)$ at $P=p+c^2{\bf1}, Q=q+c^2{\bf1}$ over $p\in A,q\in B$.
+These shifted vectors are unnormalized. As
+$\sqrt{a+c^2}\leq\sqrt a+c$ for $a\geq0$,
+\[
+ \HH(P,Q)\leq\rho+|D|(2c+c^2).
+\]
+Put $g_x=\sqrt{Q_x/P_x}$. The right derivative along the segment
+from $p$ towards any $v\in A$ is
+$\frac12\sum_x(v_x-p_x)g_x\leq0$.
+Consequently $\EE_v g\leq\sum_x P_xg_x=\HH(P,Q)$ and, symmetrically,
+$\EE_w(1/g)\leq\HH(P,Q)$ for $w\in B$. Thus $E=\{g\geq1\}$ works
+up to an arbitrarily small additive error. Since there are finitely
+many subsets of $D$, a single test occurs along a sequence $c\downarrow0$
+and attains the stated bound.
+\end{proof}
+
+For fixed structural alternatives and independent molecules with
+freely chosen incidental parameters, the bound has a product formula.
+Let $A_i,B_i$ be the marginal closed convex hulls, with maximal
+affinities $\rho_i$. The joint closed convex hulls of products have
+maximal affinity $\prod_i\rho_i$. Indeed allowing marginal mixtures
+does not change either joint hull. Finite mixtures expand by distributing
+the product and limits follow by continuity. Products of marginal
+maximizers attain the claimed value. For the reverse bound take positive
+$g_i$ as in the proof with expectation bounds $\rho_i+\eta$.
+For $g(x)=\prod_i g_i(x_i)$, independence gives
+$\EE_p g,\EE_q(1/g)\leq\prod_i(\rho_i+\eta)$ on products and hence
+on their respective hulls. Apply
+$2\sqrt{p_xq_x}\leq p_xg(x)+q_x/g(x)$ and send $\eta$ to zero.
+For a patch of structures, a product allowing a separate choice of
+the shared structure in each molecule would in general enlarge the family.
+
+\begin{theorem}[Uniform inference]\label{thm:metric}
+For each $\delta,\epsilon>0$, suppose the desired procedure at
+every sufficiently late stage is a set $C(x)\subseteq\Theta$ of
+diameter at most $\delta$ at every outcome, with
+\[
+ \sup_{\theta\in\Theta}\ \sup_{p\in\mathcal P_n(\theta)}
+             p\{\theta\notin C(x)\}\leq\epsilon .
+\]
+Such procedures exist if and only if $\rho_n(S,T)\to0$ for every
+fixed pair of nonempty patches at positive distance from one another.
+\end{theorem}
+\begin{proof}
+Choose $\delta$ smaller than the distance between $S$ and $T$.
+Choosing $T$ when $C(x)$ meets $T$ tests the patches with both
+errors at most $\epsilon$, including on the hulls. Apply
+Proposition~\ref{prop:test} and let $\epsilon$ decrease.
+
+For the converse first take a fixed finite cover indexed by $I$
+and any symmetric, irreflexive conflict relation on indices. If
+the affinities of conflicting patches are at most $u$, order the
+indices and run one binary comparison per conflicting pair.
+Keep every index that loses no comparison. Conflicting indices
+cannot both survive. Under a law for patch $i$, the probability
+of dropping $i$ is at most $|I|u$ by the union bound. Conversely,
+if no conflicts survive together and each index is lost with
+probability at most $v$ on its patch, keeping index $j$ tests $j$
+against any conflicting $i$, giving affinity at most $2\sqrt v$.
+
+Cover $\Theta$ by finitely many open balls of radius $\delta/8$
+and declare a conflict for centers more than $\delta/2$ apart.
+Conflicting patches are separated by at least $\delta/4$.
+Eventually every conflicting affinity is at most
+$\epsilon/(|I|+1)$. Take $C$ to be the union of the retained
+balls. The triangle inequality bounds its diameter by
+$2(\delta/8)+\delta/2\leq\delta$, and retaining any fixed ball
+containing the truth suffices for coverage.
+\end{proof}
+
+The theorem permits the empty region. A bound on diameter holding
+only with uniformly high probability suffices as well, by replacing
+oversized regions by the empty set and adding the failure probability
+to the error. Taking $\delta=\epsilon=1/k$ on successive ranges of
+stages beginning past the respective thresholds gives a single sequence
+with both quantities vanishing. The criterion concerns separated
+sets, so it controls alternatives that vary with the design. It
+also shows why demanding a discrete choice at a shared boundary
+can fail even when the pair ages are estimable.
+
+\section{A sharp length condition for the symmetric clock}
+
+At each stage suppose there is a nonempty finite list of molecules
+with known lengths. Within each molecule sites are independent
+and identically distributed under \eqref{eq:match}. Rates may be
+chosen separately anywhere in $[L,R]$, where $0<L<R<\infty$.
+Let $N$ denote the greatest length. With unknown alphabet sizes assume
+that within each molecule all sites use the same comparable alphabet
+and that a designated leaf has uniform marginal symbols, as holds
+with a uniform root. With known sizes neither condition is needed
+beyond the stipulated iid agreement law for the upper bound.
+
+\begin{theorem}[Longest molecule]\label{thm:length}
+For any fixed finite taxon set, $N\to\infty$ suffices for uniformly
+shrinking joint regions in the pair-age sup distance, even allowing
+dependence between molecules. Conversely, already for binary triplets
+with a specified outgroup, uniform root and sister age ranging over
+any nonempty open subinterval of $(0,1)$, $N\to\infty$ is necessary,
+even for independent molecules and known alphabet. Thus the
+condition is exact for the triplet model including this subfamily.
+\end{theorem}
+
+\subsection{One long alignment}
+
+Use a longest molecule, resolving length ties by a fixed order.
+Suppose $N\geq2$ and set $M=\lfloor N/2\rfloor$. Write $Y_i$ for
+the fraction of all sites agreeing at leaf pair $i$, $a_i$ for its
+age, and $f_b(d)=b+(1-b)e^{-d}$. If $b=1/s$ is unknown, compare
+the designated leaf's symbols at sites $1,2$, then $3,4$, and so on,
+and let $Z$ be the fraction of equal pairs. Each comparison has mean
+$\sum_{k=1}^s(1/s)^2=b$ and disjoint comparisons are independent.
+For known $b$ set $Z=b$. For any $\eta>0$, with probability at least
+\[
+ 1-\frac{|\pairs|+1}{4M\eta^2},
+ \qquad |Z-b|\leq\eta,\quad
+ \max_i|Y_i-f_b(r a_i)|\leq\eta .
+\]
+Indeed a mean of $m$ uncorrelated binary indicators of common mean
+$\mu$ has variance $\mu(1-\mu)/m\leq1/(4m)$. Apply Chebyshev's
+inequality to each mean and sum the bounds. Reuse of sites among
+statistics is allowed.
+
+Clip $Z$ to $[\min(\eta,1/2),1/2]$ to obtain $c$. Since
+$0<b\leq1/2$, the good event implies $|c-b|\leq\eta$ even when
+$b$ is below the clipping interval. Retain a candidate pair-age
+vector $a'$ precisely when
+\[
+ \exists r'\in[L,R]\quad
+   |Y_i-f_c(r'a'_i)|\leq 2\eta\quad\text{for every }i .
+\]
+The true vector is retained on the good event since
+$|f_b(d)-f_c(d)|\leq|b-c|$ for $d\geq0$.
+One may clip the match intervals to $[0,1]$ and append a
+distance constraint $[L,R]$ at age one before rate elimination.
+
+For any two retained vectors $a',a''$, take witnessing rates $r',r''$.
+Fitted means differ by at most $4\eta$ in each coordinate. On
+$[0,R]$ the magnitude of $f_c'$ is at least $e^{-R}/2$, so
+\[
+ |r'a'_i-r''a''_i|\leq 8e^R\eta=:D .
+\]
+Each vector attains one, since some pair spans the root. Taking
+maxima gives $|r'-r''|\leq D$, even if the maximizing pairs differ.
+Then $r'|a'_i-a''_i|\leq D+|r'-r''|a''_i\leq2D$.
+The diameter is at most $16 e^R\eta/L$ at every outcome. Taking
+$\eta=M^{-1/4}$ proves sufficiency. The bound also recovers the
+topology uniformly on classes whose distinct topology charts are
+separated in pair ages. Comparable cross-site labels are substantive
+for unknown $s$. Within-site equality counts alone do not supply $Z$.
+
+\subsection{Why bounded lengths fail}
+
+Consider a triplet observed in signs $\{-1,1\}$ with outgroup sign $u$
+and sister signs $a,b$. For sister age $t$ the symmetric transition
+on an edge of length $d$ has correlation $e^{-rd/2}$. By symmetry
+and a uniform root we may condition on the uniform sister ancestor
+and reverse the path back to the root. The paths from that ancestor
+have independent endpoints conditional on its sign, with correlations
+$z=e^{-r(2-t)/2}$ towards the outgroup and $y=e^{-rt/2}$ on each
+sister edge. The pattern mass is therefore
+\[
+ \frac{(1+uz)(1+ay)(1+by)+(1-uz)(1-ay)(1-by)}{16}
+ =\frac{1+(ua+ub)X+abY}{8},
+\]
+where $X=zy=e^{-r}$ and $Y=y^2=e^{-rt}$. A full ordered word of length at most
+$m$ has probability a product of at most $m$ affine terms in $X,Y$.
+Matching mixed moments through total degree $m$ matches every word.
+
+Fix any finite cap $m$ and an allowed age interval $(\alpha,\beta)$.
+Choose irrational $t$ inside it, put $J=(m+1)^2$ and take rates
+$r_k=L+kh$ for $0\leq k<J$ with $h=(R-L)/J$. Index rows by
+$0\leq i,j\leq m$ and define
+\[
+ B(s)_{(i,j),k}=e^{-r_k(i+js)}
+   =e^{-L(i+js)}\big(e^{-h(i+js)}\big)^k .
+\]
+At $t$ the exponents $i+jt$ are distinct by irrationality, so this
+is a Vandermonde matrix with nonzero row scales and is invertible.
+Take $w_k=1/J$. For $s>t$ sufficiently close to $t$ in the interval,
+\[
+ v=B(s)^{-1}B(t)w
+\]
+exists and has strictly positive entries by continuity at $t$.
+Row $(0,0)$ forces $\sum_k v_k=1$. Thus the mixtures at $t$ and $s$
+agree on all the required moments, using the same grid of rates.
+In particular the same ages and weights work for all lengths up to
+the cap.
+
+Mix over deterministic rate assignments, using independent weights
+$w$ per molecule at $t$ and $v$ at $s$. For independent molecules
+the mixed joint law factors as the product of the mixed word laws.
+It is therefore identical at the two ages and belongs to both
+convex hulls. A region of diameter less than $s-t$ would give a
+test by checking membership of $s$. Hence its worst omission
+probability is at least $1/2$ by Proposition~\ref{prop:test}.
+The mixing is a lower-bound argument for uniform guarantees over
+fixed assignments. It imposes no random-rate assumption on the model.
+If $N$ fails to tend to infinity there is a subsequence with a common
+finite cap, proving necessity. \hfill$\square$
+
+For an exact example with $m=2$, take $t=1/4$ and $s=1/5$.
+Use $(X,Y)=(q^4,q)$ for $30q\in\{1,4,26\}$ at $t$, and
+$(q^5,q)$ for $30q\in\{1,2,16,29\}$ at $s$. Equate the averages of
+$1,X,Y,X^2,XY,Y^2$ on the two lists and normalize the first list
+to mass one. The accompanying rational elimination in
+\texttt{checks/examples.py} verifies positivity, normalization and
+equality for every word of lengths one and two. These rates lie
+in the common interval $[-4\log(29/30),-5\log(1/30)]$.
+
+The obstruction applies on larger fixed taxon sets when zero-age
+copies of an observed tip are allowed. Replace that tip by a subtree
+with every internal age zero. All its tips have the original symbol,
+so the larger word is a deterministic function of the triplet word and
+the pair-age gap is preserved.
+
+\clearpage
+\section{Relation to other methods}
+
+Steel \cite[Theorem 1(iii) and Example 3.1]{steel} treats topology
+consistency for heterogeneous clocks under compact separation and
+describes triplet strata meeting at the unresolved star. Recovering
+a split ratio uniformly even within one topology is a different demand.
+Evans and Warnow \cite{ew} exhibit ambiguity for divergence times
+with rates drawn across sites, including a setting with known root
+state. Here the unknown rate is constant throughout each molecule.
+Matching higher moments accounts for all the sites sharing that rate.
+The number of molecules can grow without bound.
+
+Barba-Montoya, Sharma and Kumar \cite[Section 2.1]{rel} combine
+bootstrap trees and relaxed-clock dating. The companion triplet draft
+\cite{triplet} uses the full equality-cell law for one molecule
+with unknown alphabet. The linear projection in Sections 2 and 3
+uses only agreement intervals and known baselines. The collision
+estimate in Section 5 uses additional label comparisons. The
+criterion of Section~\ref{sec:general} applies to any specified
+finite observation scheme. Evaluating its hulls for complex models
+may be computationally demanding, and the criterion does not imply
+that arbitrary substitution mechanisms carry enough information.
+
+\begingroup
 \begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}
 \bibitem{neyman} J. Neyman. Molecular studies of evolution: A source
 of novel statistical problems. In \emph{Statistical Decision Theory
 and Related Topics}, pp.~1--27, 1971.
@@ -230,6 +528,15 @@ timetrees using relaxed clocks and uncertain phylogenies.
 \emph{Frontiers in Bioinformatics} 3:1225807, 2023.
 \href{https://doi.org/10.3389/fbinf.2023.1225807}{DOI}.
 \bibitem{triplet} Formal Phylogenetics. Confidence regions for Neyman's
-unknown-alphabet triplet. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/583}{PR 583}.
+three-species model. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/583}{PR 583}.
+\bibitem{gjn} A. Goldenshluger, A. Juditsky and A. Nemirovski.
+Hypothesis testing by convex optimization.
+\emph{Electronic Journal of Statistics} 9:1645--1712, 2015.
+\href{https://doi.org/10.1214/15-EJS1054}{DOI}.
+\bibitem{ew} S. N. Evans and T. Warnow. Unidentifiable divergence
+times in rates-across-sites models. \emph{IEEE/ACM Transactions on
+Computational Biology and Bioinformatics} 1:130--134, 2004.
+\href{https://doi.org/10.1109/TCBB.2004.34}{DOI}.
 \end{thebibliography}
+\endgroup
 \end{document}

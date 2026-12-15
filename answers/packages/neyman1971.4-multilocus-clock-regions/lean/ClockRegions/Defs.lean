@@ -8,7 +8,6 @@ public import Mathlib
 
 open scoped BigOperators
 
--- BEGIN SHARED DEFINITIONS
 namespace ClockRegions
 
 structure MatchInterval where
@@ -83,4 +82,3 @@ noncomputable def eventMass {D : Type*} [Fintype D] (mass : D → ℝ)
   exact ∑ d ∈ Finset.univ.filter event, mass d
 
 end ClockRegions
--- END SHARED DEFINITIONS

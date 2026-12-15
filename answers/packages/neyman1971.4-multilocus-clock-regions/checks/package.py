@@ -1,5 +1,5 @@
-"""Build or verify the reproducible Palomar source archive without invoking Lean."""
-
+#!/usr/bin/env python3
+"""Build and check the standalone source archive, without invoking Lean."""
 import argparse
 import hashlib
 import io
@@ -8,69 +8,60 @@ import re
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
+NAME = "ClockRegions"
 ROOT = Path(__file__).resolve().parents[1]
 LEAN = ROOT / "lean"
-LIBRARY = LEAN / "ClockRegions"
-PALOMAR = LEAN / "palomar" / "ClockRegions"
-
-
-def shared_definitions(path):
-    contents = path.read_text()
-    return contents.split("-- BEGIN SHARED DEFINITIONS", 1)[1].split("-- END SHARED DEFINITIONS")[0]
-
-
-def signatures(path):
-    return re.findall(r"^theorem (\w+.*?) := by", path.read_text(), re.M | re.S)
 
 
 def verify_sources():
-    main = LIBRARY / "Main.lean"
-    challenge = PALOMAR / "Challenge.lean"
-    solution = PALOMAR / "Solution.lean"
-    assert shared_definitions(LIBRARY / "Defs.lean") == shared_definitions(challenge)
-    assert signatures(main) == signatures(challenge) == signatures(solution)
-    theorem_names = [f"ClockRegionsChallenge.{sig.split()[0]}" for sig in signatures(main)]
-    comparator = json.loads((PALOMAR / "comparator.json").read_text())
-    assert comparator["theorem_names"] == theorem_names
-    assert len(re.findall(r"^\s+sorry$", main.read_text(), re.M)) == 4
-    assert all(path.read_text().startswith("module\n") for path in LEAN.rglob("*.lean"))
-    assert all(name in (PALOMAR / "formalization.yaml").read_text() for name in theorem_names)
+    pal = LEAN / "palomar" / NAME
+    challenge = (pal / "Challenge.lean").read_text()
+    solution = (pal / "Solution.lean").read_text()
+    assert f"public import {NAME}.Defs" in challenge
+    assert f"public import {NAME}.Main" in solution
+    headers = re.findall(r"^theorem (\w+)(.*?) := by\n  sorry$", challenge, re.M | re.S)
+    assert headers
+    ids = [f"{NAME}Challenge.{n}" for n, _ in headers]
+    assert ids == json.loads((pal / "comparator.json").read_text())["theorem_names"]
+    sources = list((LEAN / NAME).glob("*.lean"))
+    lib = "\n".join(path.read_text() for path in sources)
+    for n, signature in headers:
+        target = f"theorem {n}{signature} :="
+        assert target + " by" in lib
+        assert target + f"\n  {NAME}.{n}" in solution
+    assert not re.search(r"\b(sorry|admit|axiom|native_decide)\b", lib + solution)
 
 
-def build_archive():
-    entries = {
-        str(path.relative_to(LEAN)): path
-        for path in LEAN.rglob("*")
-        if path.is_file() and not any(part.startswith(".") for part in path.relative_to(LEAN).parts)
-    }
-    for name in ("docs/paper.tex", "docs/paper.pdf", "docs/CREDITS.md", "docs/REPORT.md",
-                 "checks/verify.py", "checks/clock_regions.py"):
-        entries[name] = ROOT / name
-    entries["LICENSE"] = ROOT.parents[2] / "LICENSE"
-
-    contents = io.BytesIO()
-    with ZipFile(contents, "w") as out:
+def archive():
+    entries = {str(path.relative_to(LEAN)): path for path in LEAN.rglob("*")
+               if path.is_file() and not any(part.startswith(".") for part in path.relative_to(LEAN).parts)}
+    entries.update({f"docs/{name}": ROOT / "docs" / name for name in ("paper.pdf", "paper.tex", "CREDITS.md", "REPORT.md")})
+    entries["LICENSE"] = ROOT / "docs" / "LICENSE"
+    entries.update({f"checks/{path.name}": path for path in (ROOT / "checks").glob("*.py")
+                    if path.name != "package.py"})
+    content = io.BytesIO()
+    with ZipFile(content, "w") as out:
         for name, path in sorted(entries.items()):
             entry = ZipInfo(name)
             entry.external_attr = 0o644 << 16
             out.writestr(entry, path.read_bytes(), compress_type=ZIP_DEFLATED, compresslevel=9)
-    return contents.getvalue()
+    return content.getvalue()
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     verify_sources()
-    contents = build_archive()
-    archive = ROOT / "submission.zip"
+    contents = archive()
+    path = ROOT / "submission.zip"
     checksum = ROOT / "submission.sha256"
-    expected = f"{hashlib.sha256(contents).hexdigest()}  {archive.name}\n"
+    expected = f"{hashlib.sha256(contents).hexdigest()}  {path.name}\n"
     if args.check:
-        assert archive.read_bytes() == contents
+        assert path.read_bytes() == contents
         assert checksum.read_text() == expected
     else:
-        archive.write_bytes(contents)
+        path.write_bytes(contents)
         checksum.write_text(expected)
     print(expected.strip())
 

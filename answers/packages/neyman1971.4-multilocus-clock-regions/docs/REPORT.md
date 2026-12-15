@@ -1,14 +1,17 @@
-# Statement audit
+# Formal scope
 
-| Manuscript | Draft declaration | Scope |
-| --- | --- | --- |
-| Proposition 1 | ClockRegionsChallenge.inverse_iff | Membership equivalence, including empty, finite and unbounded inverses. |
-| Theorem 2 | ClockRegionsChallenge.eliminate_rate | The family of pairs is finite, all ages are nonnegative, and finite upper endpoints are at least the nonnegative lower endpoints. |
-| After Theorem 2 | ClockRegionsChallenge.joint_membership | Exact projection on a fixed topology chart, including its closed age constraints. |
-| Theorem 3 | ClockRegionsChallenge.joint_coverage | Joint coverage under marginal guarantees for the finite law of the count array. There is no independence assumption on that joint law. |
+## Projection and coverage
 
-TreeChart supplies the MRCA and parent maps of a candidate topology. The mathematical claims use only those maps and the displayed age constraints, so the Lean statements accept arbitrary maps and apply in particular to every genuine chart. The main definitions include closed age constraints. A strict stratum can be intersected with the region and the same coverage claim holds when the true ages satisfy those extra strict constraints. This specialization and the linear programming algorithm are described in the manuscript.
+`TreeChart` takes the child relation, tip predicate and map from pair indices to ancestral vertices as inputs. The projection uses only the displayed age constraints. It works for every chart supplied by a rooted tree. The coverage theorem accepts any finite joint data law satisfying the marginal interval bounds. The binomial model supplies those bounds via Clopper and Pearson. The manuscript describes the chart enumeration, extra strict inequalities and rational relaxation. The Python check implements these operations for quartets.
 
-The standalone statement uses a baseline strictly between zero and one. For a known alphabet of size s ≥ 2 the manuscript sets the baseline to 1/s. The coverage statement takes the marginal interval guarantees as hypotheses exactly as in Theorem 3. The Clopper–Pearson construction is cited for those guarantees. Its rational implementation and coverage examples are checked in Python.
+## General experiments
 
-Four proof holes remain in the library. They cover inverse membership, the reverse direction of rate elimination, joint membership, and joint coverage. The forward direction of rate elimination has a draft proof. The text of all four signatures was compared across the library, Challenge and Solution. Lean elaboration, kernel verification, Comparator and Palomar preflight are deferred.
+`Model` assigns a nonempty set of probability vectors to each structural parameter. `metric_criterion` quantifies over a totally bounded pseudometric space and a sequence of finite experiments. Region diameter is bounded at every outcome. For each positive width and error tolerance the guarantee holds at all sufficiently late stages. The direction from shrinking regions to separated hulls holds without total boundedness.
+
+The test construction allows zeros in the original laws. The product bound and its attainment use products of compact convex marginal families. The paper justifies replacing raw marginal families by their closed convex hulls for unrestricted independent choices. Common parameters inside a patch must be shared across molecules.
+
+## Clock length condition
+
+`long_coverage` accepts second moment bounds for the pair summaries and the baseline statistic. The variance calculation takes binary observations of a common mean with vanishing cross covariances. The uniform collision identity evaluates the sum of squared probabilities. The paper derives the inputs from independent sites with a known baseline or comparable uniform labels. The width estimate assumes normalized pair ages in the unit interval attaining one.
+
+`sites` verifies the algebra of the conditional sign formula. The paper obtains it from the symmetric transition law and uniform root. `ambiguity` fixes the ages and rate weights for any length cap before choosing observations. `bounded_blocks` gives the half-error bound for finite experiments containing the specified products of affine factors. The manuscript specializes them to triplet words, chooses a grid inside the rate interval, and passes from the finite inequalities to the sequence of designs. The extension by copying a tip is a consequence in the text. The rational example uses a separate choice of supports.
