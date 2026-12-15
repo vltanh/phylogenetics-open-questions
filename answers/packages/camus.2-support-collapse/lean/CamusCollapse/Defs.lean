@@ -1,7 +1,8 @@
-import Mathlib
+module
+public import Mathlib
 
 open scoped BigOperators
-noncomputable section
+@[expose] public noncomputable section
 
 namespace CamusCollapse
 
@@ -55,5 +56,33 @@ noncomputable def estimated (high : Vector) (wrong : Label → Label) : Vector :
 
 def keepAlways (f : Vector) (S : Finset Label) : Prop :=
   ∀ σ, ranked f σ → keep (1/2) f σ = S
+
+def allKeep (t : ℝ) (f : Vector) (S : Finset Label) : Prop :=
+  ∀ σ, ranked f σ → keep t f σ = S
+
+def paired (t : ℝ) (f : Vector) : Prop :=
+  0 < gap t f 0 2 ∧ 0 < gap t f 1 2
+
+def single (t : ℝ) (f : Vector) : Prop :=
+  f 1 < f 0 ∧ f 2 < f 0 ∧ gap t f 1 2 ≤ 0 ∧ gap t f 2 1 ≤ 0
+
+def atom (i : Label) : Vector := fun j => if j = i then 1 else 0
+
+def trial (ρ : ℝ) (f : Vector) : Option Label → ℝ
+  | none => 1 - ρ
+  | some i => ρ * f i
+
+def mass {k : ℕ} (ρ : ℝ) (f : Vector) (x : Fin k → Option Label) : ℝ :=
+  ∏ i, trial ρ f (x i)
+
+def counts {k : ℕ} (x : Fin k → Option Label) : Vector :=
+  fun q => ∑ i, if x i = some q then 1 else 0
+
+def risk (k : ℕ) (t ρ : ℝ) (f : Vector) (S : Finset Label) : ℝ := by
+  classical
+  exact ∑ x : Fin k → Option Label,
+    if allKeep t (counts x) S then 0 else mass ρ f x
+
+def tailFactor (ρ g : ℝ) : ℝ := 1 - ρ + ρ * Real.exp (-(g^2)/2)
 
 end CamusCollapse

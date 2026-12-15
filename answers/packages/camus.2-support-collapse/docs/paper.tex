@@ -4,21 +4,20 @@
 \usepackage[hidelinks]{hyperref}
 \newtheorem{theorem}{Theorem}
 \title{When gene tree edge collapse helps CAMUS quartet filtering}
-\author{Research draft prepared by OpenAI Codex under vltanh's direction}
-\date{3 December 2026}
+\author{}\date{}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-CAMUS can discard a low-support gene tree edge before counting
-quartet topologies. We give sharp contamination bounds for the
-published quartet filter and a finite-family guarantee after such
-discarding. On a single positive-length level-1 coalescent quartet,
-two calibrated estimation channels have opposite responses to the
-same collapse cutoff. Both channels assign higher support to more
-accurate quartet estimates. Restriction of retained loci to a
-different mixture of true genealogies can still remove genuine
-reticulation evidence.
+Collapsing low-support gene tree edges can remove evidence for a true
+reticulation even when all surviving quartets are correct. At the
+CAMUS default filter threshold, a calibrated family of channels on
+the same coalescent network gives both improvement and deterioration
+under the same cutoff. The retention rate, overall error rate and
+rule for reporting errors are fixed. We determine the transition
+points and compute finite-sample recovery probabilities. For general
+quartet laws we give sharp robustness criteria and an exponential
+error bound that accounts for unresolved families.
 \end{abstract}
 
 \section{Setting}
@@ -42,22 +41,40 @@ For an estimated resolved quartet, consider the path between the
 two branching vertices of the minimal subtree on its four leaves,
 before suppressing degree-two vertices. Its topology survives
 collapse at cutoff \(s\) if at least one edge of this path has support
-at least \(s\). The maximum path support is therefore the relevant
-scalar \(S\). Collapsing other edges cannot change that quartet
-topology. Set the family contribution to zero if no quartet
-survives. Conditional frequencies among retained families, or
+at least \(s\). Indeed each such edge induces the same split, and contracting
+the whole path identifies the branching vertices. Thus for the
+nonempty path edge set \(P\) and supports \(s_e\), survival is equivalent
+to \(S=\max_{e\in P}s_e\ge s\). Collapsing other edges cannot change that quartet
+topology. An unresolved family contributes zero on this leaf set. Conditional frequencies among retained families, or
 unconditional frequencies multiplied by a positive common scale,
 give the same CAMUS inclusion decisions. The final network score
 can still depend on that scale across different quartet leaf sets.
 
 For three estimated quartet probabilities \(f_i\), Algorithm~1
-ranks the labels \(a,b,c\) with \(f_a\ge f_b\ge f_c\). It includes
-\(a\) and includes \(b\) if and only if
+ranks the labels \(a,b,c\) with \(f_a\ge f_b\ge f_c\). It always includes
+\(a\). It includes \(b\) if and only if
 \[
    (1-t)f_b-(1+t)f_c>0.
 \]
 Write \(K_t(f)\) for the resulting set. Statements at ties below
-require success for every label order at a tie.
+require success for every label order at a tie. If all entries
+vanish, the filtered multiset is empty. We count this as failure for
+either nonempty target since no such label set is selected under
+every ranking of the zero vector.
+
+Write \(G_{ij}(v)=(1-t)v_i-(1+t)v_j\). For a nonnegative vector
+\(v\), \(0\le t\le1\), and all admissible tie orders, the exact tests are
+\begin{align*}
+  K_t(v)=\{1,2\} &\iff G_{13}(v)>0,\quad G_{23}(v)>0,\\
+  K_t(v)=\{1\} &\iff v_1>v_2,\quad v_1>v_3,\quad
+  G_{23}(v)\le0,\quad G_{32}(v)\le0 .
+\end{align*}
+A positive comparison implies strict precedence, so the pair test
+places label 3 last. Conversely the test for the lower included
+label implies the other comparison. For a singleton, swapping
+tied leaders rules out a tie for first. With label 1 strictly first,
+the larger of the two remaining comparisons is the one the
+algorithm tests.
 
 \section{Sharp robustness of the published filter}
 Consider a retained-family distribution
@@ -74,15 +91,21 @@ genealogy distribution, so treating \(p\) as fixed across cutoffs
 needs a hypothesis.
 
 \begin{theorem}[Exact population thresholds]\label{thm:thresholds}
-Take \(0\le t<1\).
+Take \(0\le t\le1\).
 \begin{enumerate}
-\item If \(p_1\ge p_2>p_3\) and
+\item If \(t<1\), \(p_1\ge p_2>p_3\) and
 \(L=(1-t)p_2-(1+t)p_3>0\), then \(K_t(f)=\{1,2\}\) for every
 \(u\) if and only if
 \[
        \eta<\frac{L}{L+1+t}.
 \]
-\item If \(p_1>p_2=p_3=w\), then \(K_t(f)=\{1\}\) for every
+\item For an arbitrary \(p\), uniform singleton recovery
+\(K_t(f)=\{1\}\) holds if and only if for \( (i,j)=(2,3),(3,2) \)
+\[
+ (1-\eta)(p_1-p_i)>\eta,\qquad
+ (1-\eta)G_{ij}(p)+(1-t)\eta\le0 .
+\]
+In particular, if \(p_1>p_2=p_3=w\), then \(K_t(f)=\{1\}\) for every
 \(u\), for every allowed tie order, if and only if
 \[
   (1-\eta)(p_1-w)>\eta,
@@ -96,36 +119,26 @@ For either \(i\in\{1,2\}\), the first comparison is bounded by
  (1-t)f_i-(1+t)f_3
       \ge (1-\eta)L-(1+t)\eta .
 \]
-A positive right side implies both labels 1 and 2 are strictly
-ahead of 3 and the lower-ranked of them is included. For necessity
-put all contamination on label 3. If label 3 ranks third, the
-inequality for label 2 is an equality or fails above the stated
-bound. If label 3 ties or outranks label 2, the output cannot
-uniformly contain the two desired labels, because the higher
-contaminant is included if two labels are included. At a tie
-between second and third the strict comparison fails.
+A positive right side gives the pair test from Section~1. Putting
+all contamination on label 3 attains the lower bound for \(i=2\),
+so strict positivity is necessary even at ties. Solving for
+\(\eta\) gives the threshold.
 
-In the singleton case the smallest leading gap is
-\((1-\eta)(p_1-w)-\eta\). If this is zero or negative an adversary
-can concentrate on label 2, making it first for at least one
-ranking at a tie. If the gap is positive then the second and
-third labels are both in \(\{2,3\}\), and the largest possible
-second-versus-third signed comparison is
-\[
-     -2t(1-\eta)w+(1-t)\eta.
-\]
-It is attained by the same concentration. The condition that
-this is nonpositive completes the proof.
+For the singleton test, \(f_1-f_i\) has minimum
+\((1-\eta)(p_1-p_i)-\eta\). The maximum of \(G_{ij}(f)\) is
+\((1-\eta)G_{ij}(p)+(1-t)\eta\). The same point mass on
+label \(i\) attains both extrema. Apply the exact tests above and
+specialize to equal minor frequencies.
 \end{proof}
 
-The same result for \(t=1\) has only the singleton case:
-the second topology is never included, and the first displayed
-inequality suffices and is necessary.
+At \(t=1\) the strict second-label test always fails.
 At \(t=0\), the singleton case has zero contamination tolerance
 against arbitrary biased errors, even with a large leading gap.
-At \(t>0\), a fixed threshold also has unavoidable false
-negatives for uncontaminated hybrid quartets with arbitrarily
-small positive second-versus-third gap.
+For fixed \(t>0\), even an uncontaminated mixture can lose its
+second displayed label. In the network of Section~\ref{sec:examples}
+let the probability of the second parent decrease to zero.
+Its excess above the third label tends to zero through positive
+values while the third probability stays bounded away from zero.
 
 For a concrete support rule, suppose loci are iid, a fraction
 \(1-\eta_0\) is clean, and the cutoff preserves that class's
@@ -142,33 +155,36 @@ Thus support collapse can restore the correct filter even when
 the full sample crosses a worst-case robustness boundary. The
 retained sample also has to be large enough for its margin.
 
-\begin{theorem}[Finite number of input families]\label{thm:finite}
-For the two-topology case, let
-\(g=(1-\eta)L-(1+t)\eta\).
-For a singleton, let \(g\) be the minimum of
-\((1-\eta)(p_1-w)-\eta\) and
-\(2t(1-\eta)w-(1-t)\eta\).
-If \(g>0\), \(k\) families have independent common distribution, and
-\(\rho>0\), then the probability of a wrong filtered set is at most
+\begin{theorem}[Finite samples]\label{thm:finite}
+Take \(k\) independent families with common law, retention
+probability \(\rho\) and conditional retained law \(f\).
+For a pair take the scores \(G_{13},G_{23}\), and for a singleton
+take \(v_1-v_2,v_1-v_3,-G_{23},-G_{32}\), evaluated at \(v=f\).
+Suppose each score is at least \(g>0\). With \(r=2\) or \(4\)
+respectively, the probability that the target fails for some tie
+order is bounded by
 \[
-       \exp(-k\rho/8)+6\exp(-k\rho g^2/16).
+ r\big(1-\rho+\rho e^{-g^2/2}\big)^k .
 \]
-This bound can be summed over tested leaf sets, with their own
-\(\rho\) and \(g\).
+One may use a different margin in each summand. For a contaminated
+pair use \(g=(1-\eta)L-(1+t)\eta\) when positive. For a singleton
+take the least slack among the leading and signed comparisons of
+Theorem~\ref{thm:thresholds}, provided it is positive.
 \end{theorem}
 \begin{proof}
-By the binomial lower-tail bound, fewer than \(k\rho/2\) families
-are retained with probability at most \(e^{-k\rho/8}\). Conditional
-on the retention indicators, the retained labels are independent
-with law \(f\). For \(m\) retained families, Hoeffding's inequality
-and a three-coordinate union bound control errors larger than
-\(g/4\) by \(6e^{-2m(g/4)^2}\).
-Each signed comparison used in Theorem~\ref{thm:thresholds}
-changes by at most twice the largest coordinate error.
-This preserves the strict signs, whatever the ranking of the
-two labels known to be on the same side of the test.
-The final union bound does not require independence between
-quartets from the same family.
+Each score is linear. Let \(Z\) be its value on a single retained
+label, represented by its unit vector. Its range lies in an interval
+of length two, for instance \([-(1+t),1-t]\) for \(G_{ij}\), and
+\(\mathbb E Z\ge g\). The centered Hoeffding lemma gives
+\(\mathbb E e^{-gZ}\le \exp(-g\,\mathbb E Z+g^2/2)\le e^{-g^2/2}\).
+An unresolved family contributes zero to the score, hence one to
+the exponential. Independence gives the power in the bound.
+Exponential Markov bounds the probability that the score on
+the counts is nonpositive, including when all families are lost.
+A union bound over scores proves the claim. Counting equality
+as a possible error on the weak comparisons is conservative.
+A further sum over tested leaf sets needs no independence between
+quartets of a family.
 \end{proof}
 
 \section{Opposite effects under calibrated support}\label{sec:examples}
@@ -185,14 +201,17 @@ at that support.
 Let quartet labels 1 and 2 be \(AB|CD\) and \(AC|BD\), with
 label 3 the alternative. Begin with the backbone \(((B,C),D)\).
 The hybrid leaf \(A\) can trace into either the B-side or the
-C-side edge below the split of B and C. The NMSC chooses one
-parent for A's only lineage and then acts as the MSC on the
-resulting displayed quartet tree \cite[Network multispecies coalescent model, Proposition~9]{nanuq}. Under
-the MSC, the displayed probability exceeds each discordant
-probability by \(1-e^{-d}\) for internal length \(d\)
-\cite[Network multispecies coalescent model, Proposition~9]{nanuq}.
+C-side edge below the split of B and C. For this hybrid with one entering lineage,
+condition on its parent choice in the network multispecies
+coalescent \cite[network model and Proposition~9]{nanuq}. The
+result is a coalescent on the corresponding displayed tree. Over
+the internal interval of length \(d\), the sister lineages merge
+with probability \(1-e^{-d}\). Otherwise exchangeability of the
+three ingroup lineages gives each split probability \(1/3\),
+even if all reach the outgroup divergence. Thus each discordant
+probability is \(e^{-d}/3\).
 Use parental probabilities \(13/20,7/20\), with respective
-\(e^{-d}\) equal to \(1/5,11/35\). For example, the B--C split
+\(e^{-d}\) equal to \(1/5,11/35\). For example, the split of B and C
 can be at age 3, their ancestral divergence from D at 4, and the
 parent attachments at ages \(3-\log 5\), \(3-\log(35/11)\) with
 hybridization at age \(1/2\). All resulting lengths are positive
@@ -235,22 +254,104 @@ in both examples, so the decisions also hold in neighborhoods
 of the displayed count distributions.
 \end{proof}
 
-With the backbone fixed to display label 1, a feasible one-edge
-extension displaying label 2 yields a strictly higher CAMUS score
-on this single leaf set if label 2 is retained. If only label 1
-is retained, the backbone attains the maximum score and no added
-edge improves it. These examples concern the presence of
-reticulation evidence in the objective, rather than uniqueness
-of a network, direction, or branch lengths. They apply to the
-paper's score and termination rule on this four-leaf instance.
-They do not attribute effects to particular avian edges or claim
-a generally optimal cutoff.
+\section{Accuracy at fixed retention and calibration}
+\begin{theorem}[Matched channels]\label{thm:matched}
+Keep the network and supports of Theorem~\ref{thm:examples}.
+For \(0\le x\le1\) assign high-support masses
+\[
+  h(x)=(1-x)\tfrac{17}{25}p+x(3/5,1/25,1/25).
+\]
+On a low-support error send label 1 to 3 and either other label to
+1. Every channel has high-support probability \(17/25\) and
+overall accuracy \(107/125\). At \(t=1/2\) the displayed pair
+is recovered before collapse exactly for \(x>596/621\) and
+after collapse exactly for \(x<17/42\). Otherwise the filter
+returns just label 1 in the respective experiment.
+\end{theorem}
+\begin{proof}
+Both endpoints have the stated high-support mass and are
+componentwise bounded by \(p\). For true label \(i\) assign high
+support with probability \(h_i(x)/p_i\). This leaves mass
+\(p_i-h_i(x)\), correct with probability \(11/20\) independent
+of \(i\) within the low stratum. Both support values are calibrated
+and overall accuracy is \(17/25+(8/25)(11/20)\). The uncollapsed
+probabilities are
+\[
+ v(x)=(7140+2160x,\ 3424-999x,\ 1936-1161x)/12500 .
+\]
+In both \(v\) and \(h\) the first mass is strictly largest and
+the second is at least the third. The differences of the second
+mass and three times the third are
+\[
+ v_2-3v_3=(621x-596)/3125,\qquad
+ h_2-3h_3=(34-84x)/625 .
+\]
+The strict test gives the result.
+\end{proof}
 
-\section*{Attribution}
-James Willson and Tandy Warnow posed the question. OpenAI Codex
-developed the draft, checks and Lean statements under vltanh's
-direction. Lean and Comparator compilation were deferred.
+Fix the constraint tree \((((A,B),C),D)\), displaying label 1.
+An edge joining the C branch to the A branch can display label 2
+as well. Its gain on this leaf set equals the weight of label 2
+when that label survives the filter and is zero otherwise.
+Thus positive gain is equivalent to recovery of the pair here.
+Neither the direction of an edge nor its uniqueness follows from
+the score.
 
+\paragraph{Finite-sample accuracy.}
+Let \(w=v(x)\) for the full input and \(w=h(x)\) for collapse,
+with unresolved probability \(w_*=1-\sum_i w_i\). The probability
+of pair recovery is exactly
+\[
+ \sum_{\substack{i+j+z+u=k\\i>3z,\ j>3z}}
+ \frac{k!}{i!j!z!u!}\,w_1^i w_2^j w_3^z w_*^u ,
+\]
+by the pair test on counts and the multinomial law. The table
+uses exact integer weights with a common denominator and displays
+rounded probabilities. For fixed \(z\) and \(i\), the sum over
+\(j\ge m=3z+1\) among \(r=k-z-i\) places is the binomial tail
+weight \(T_r\) with weights \(w_2,w_*\). Starting at
+\(T_m=w_2^m\), append a trial to obtain
+\[
+ T_{r+1}=(w_2+w_*)T_r+\binom{r}{m-1}w_2^m w_*^{r-m+1}.
+\]
+The second term accounts for crossing the threshold on the
+appended trial.
+\begin{center}
+\begin{tabular}{crrrr}
+\hline
+ &\multicolumn{2}{c}{\(k=100\)}&\multicolumn{2}{c}{\(k=500\)}\\
+ \(x\)&full&collapsed&full&collapsed\\
+\hline
+ \(0\)&.05845&.73015&.00025&.92021\\
+ \(17/42\)&.15440&.49152&.01228&.49612\\
+ \(1/2\)&.19173&.42258&.02738&.34538\\
+ \(596/621\)&.49266&.09771&.49667&.00217\\
+ \(1\)&.52917&.07662&.57810&.00081\\
+\hline
+\end{tabular}
+\end{center}
+The endpoint \(x=1\) has a small positive uncollapsed margin,
+so even \(500\) families give only about \(58\%\) pair recovery.
+At a population equality the strict test rejects the second label
+but sampling fluctuations can still push it above threshold.
+
+\paragraph{Software experiment.}
+For each row we supplied CAMUS v1.0.2 \cite{software} with
+synthetic gene trees having the exact masses \(h\) at support 1
+and \(v-h\) at support \(11/20\). These deterministic inputs
+test the implementation separately from the sampling calculation.
+Using \(12500\) families at both endpoints and \(7000,25000,25875\)
+respectively at the interior rows makes all input counts integral.
+We used restrictive mode, threshold \(0.5\), and support cutoffs
+zero and \(0.75\) on the same file. At \(x=0\) the score gain
+rose from zero to \(2720\), and at \(x=1\) it fell from \(2425\)
+to zero. At the interior rows both runs returned the constraint
+tree. The checker provides the generator and commands.
+The contrasts isolate selection on a quartet. They leave open its
+effect on avian reconstructions, how well real support values are
+calibrated, and which cutoff to use on larger networks.
+
+\clearpage
 \begin{thebibliography}{9}
 \bibitem{camus} J. Willson and T. Warnow. CAMUS: scalable
 phylogenetic network estimation. \emph{Bioinformatics}
@@ -273,6 +374,8 @@ uncertainty improves accuracy of quartet-based species trees.
 \bibitem{nanuq} E. S. Allman, H. Ba\~nos, and J. A. Rhodes.
 NANUQ: a method for inferring species networks from gene trees
 under the coalescent model. \emph{Algorithms for Molecular Biology}
-14:25, 2019. \href{https://doi.org/10.1186/s13015-019-0159-2}{doi:10.1186/s13015-019-0159-2}.
+14:24, 2019. \href{https://doi.org/10.1186/s13015-019-0159-2}{doi:10.1186/s13015-019-0159-2}.
+\bibitem{software} J. Willson. \emph{CAMUS}, version 1.0.2.
+\url{https://github.com/jsdoublel/camus/releases/tag/v1.0.2}.
 \end{thebibliography}
 \end{document}
