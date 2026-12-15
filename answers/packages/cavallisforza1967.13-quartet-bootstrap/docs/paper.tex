@@ -1,61 +1,133 @@
 \documentclass[11pt]{article}
-\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks=true]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
-\title{An exact topology-refitting bootstrap for the four-population additive tree of Cavalli-Sforza and Edwards}
-\author{Formal Phylogenetics research draft}
+\title{Standard deviations for tree dimensions when the fitted tree changes}
+\author{Formal Phylogenetics Project}
 \date{December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-The four-population example in Cavalli-Sforza and Edwards (1967) reports
-tree dimensions without standard deviations because several tree forms
-are possible. For the unrooted additive-tree analysis in the same
-example, we calculate the empirical bootstrap distribution by refitting
-the topology and lengths in every sample of five blood-group systems.
-The historically selected internal split appears in $3068$ of $3125$
-ordered samples. Its standard deviation is $0.10103$ with zero length
-when absent and $0.09515$ conditional on selection. The calculation
-does not supply the standard deviations from the paper's preferred
-rooted modified-likelihood estimator.
+Cavalli-Sforza and Edwards suggest moving the observed populations in character space to assess uncertainty in their rooted tree. Refitting every form after each displacement gives a distribution on labeled branches, node locations and times. We separate variation within a form from changes in which forms are selected. In a specified coordinate perturbation experiment the root time has standard deviation $0.02617$. The preferred central split has length standard deviation $0.17410$ when absent lengths are zero and $0.02304$ conditional on presence. These numbers measure response to the specified displacements. In a separate empirical bootstrap of the unrooted additive fit we certify the corresponding split standard deviations $0.10103$ and $0.09515$ using integer bounds.
 \end{abstract}
 
-\section{Historical estimators and inputs}
-Cavalli-Sforza and Edwards \cite{cse}, p.~566, mention standard deviations
-after selecting rooted form 15 by their modified likelihood method and
-propose examining the effect of perturbing populations in character space.
-Their algorithm alternates fitting spatial ancestral positions at fixed
-node times by likelihood (equation~3, p.~560) and fitting times at fixed
-positions by least squares (equation~6, p.~561). Tables~7 and~8 list
-spatial branch lengths, spatial node coordinates and drift-time
-coordinates. The unrooted additive-tree method in the same example
-instead fits the six observed pair distances by least squares for each
-unrooted form. This gives another case of their uncertainty question:
-one can compute variability from both fitting the edge lengths and
-choosing the unrooted topology on a new sample.
+\section{Which dimension varies?}
+The question on p.~566 of \cite{cse} follows selection of rooted form 15 by a modified likelihood method. The difficulty is that an ancestral node may have no counterpart on another form. Hold the Cartesian reference frame fixed. Index each ancestral node by the set of its descendant leaves, each rooted edge by its child set and each unrooted internal edge by its unordered bipartition. The root, leaf labels and any specified function defined on every fit give coordinates that can be compared directly. For a clade or split that can disappear, record its probability of occurrence and report its conditional distribution when present. A length can also be assigned zero when absent. For a position, zero filling is a coding convention dependent on the choice of origin.
 
-We resample whole blood-group systems and rebuild all six distances
-together, thereby preserving their dependence within each system. This
-defines an empirical five-locus resampling law. The five systems have
-different numbers of alleles and were chosen for convenience
-\cite[p.~565]{cse}. We do not assume this empirical law estimates
-a common biological sampling law for these systems. In particular it does
-not account for sampling people within each population. Felsenstein
-\cite[pp.~783--784,~786]{felsenstein} gives the general character
-resampling and refitting procedure and discusses variance estimation and
-topology. Thompson \cite[§5.1, Tables~5.1(b)--(c)]{thompson} gives local
-support limits for split times using a different likelihood and data.
-Bickel \cite[§2.1]{bickel} discusses confidence levels that account for
-clade uncertainty. The quantity here is the empirical sampling
-standard deviation of a specified coordinate of the fitted tree.
+Let $\Omega$ be a finite perturbation or sampling space with masses $w_\omega\ge0$ summing to one. On each draw apply the entire estimator, including form selection. If $A$ is the event of an accepted fit, report the failure mass $1-\Pr(A)$. For $\Pr(A)>0$ use $w_\omega {\bf1}_A(\omega)/\Pr(A)$ in all tree summaries. These weights sum to one by construction. If the probability is zero, no fit distribution is available. No prior probabilities on forms enter these weights. A prior may enter the estimator used on each draw.
+
+\begin{theorem}\label{cov}
+Under this fit distribution, let $Y$ denote the common vector of coordinates with missing entries filled by zero, $T$ the selected form, $p_t=\Pr(T=t)$, $m=\mathbb E Y$ and $m_t=\mathbb E[Y\mid T=t]$ on positive-mass forms. Then
+\[
+ \operatorname{Cov}(Y)=
+ \sum_{t:p_t>0}p_t\{\operatorname{Cov}(Y\mid T=t)+(m_t-m)(m_t-m)^\top\}.
+\]
+For any optional scalar with presence probability $p>0$, conditional mean $\mu$ and conditional variance $v$, its zero-filled variance is $pv+p(1-p)\mu^2$. If $p=0$ the filled value is zero almost surely and conditional summaries are undefined.
+\end{theorem}
+\begin{proof}
+On form $t$ write $Y-m=(Y-m_t)+(m_t-m)$. Expand the outer product and sum with the fit weights. The mixed terms vanish on each positive stratum by definition of the conditional mean. All masses in a zero stratum vanish. Grouping by presence gives the scalar identity, since the filled value on absence is constant. Taking square roots of the diagonal entries gives the requested standard deviations, including variation across forms.
+\end{proof}
+
+The standard deviations depend on the law of displacements. The observed positions alone cannot specify them. For instance the point mass at a single input gives zero variance, whereas mixing inputs giving distinct root times gives positive variance. A population sampling interpretation would require a corresponding error model. Felsenstein \cite{felsenstein} develops character resampling with tree refits. Thompson \cite[\S5.1]{thompson} uses local support limits for split times in different fits. Bickel \cite{bickel} considers confidence intervals with clade uncertainty. Here the target is the dispersion of an explicitly specified estimator under an explicit finite law.
+
+\section{The rooted calculation}
+Use the order and axes of Table~3 of \cite{cse}, denoting its historical labels Eskimo, Bantu, English and Korean by $E,B,G,K$. The tip coordinates in this order are
+\[
+ (0,0,0),\quad (.9136,0,0),\quad (.4695,.3895,0),\quad (.0379,.0428,.4885).
+\]
+Their times are zero. For each rooted binary form in Table~4, orient edges from parent to child. Let $B$ also denote the edge by internal-node matrix taking parent minus child, omitting tip columns. On edge $e$, let $\tau_e$ be this time difference, $d_e$ the Euclidean distance and $u_e$ the vector of tip coordinates for an edge ending in a tip, zero otherwise. Given strictly positive $\tau_e$, perform the spatial stage for each coordinate $r$ and then the time stage,
+\[
+ \min_{x_r}\sum_e \tau_e^{-1}((Bx_r)_e-u_{er})^2,\qquad
+ \min_{t'}\sum_e ((Bt')_e-d_e^2)^2 ,
+\]
+where the second problem uses the newly fitted positions. These are the normal equations (3) and (6), with the squared-distance objective (5) for times.
+
+\begin{theorem}\label{stage}
+Each stage has a unique solution. Positive branch intervals are required on entry to the spatial stage. The time stage is unconstrained and its solution can invalidate the proposed fit.
+\end{theorem}
+\begin{proof}
+If $Bx=0$, each internal value equals its child's value along a path to a tip with value fixed at zero. Induction on subtree height gives $x=0$. For positive diagonal $W$ the quadratic form of $B^\top WB$ at nonzero $x$ is $\sum_e W_{ee}(Bx)_e^2>0$. The Gram matrix is injective, hence surjective. Solve $B^\top WBx=B^\top Wy$ for the stated target $y$. A displacement $z$ increases the loss by $z^\top B^\top WBz$, since the normal equations remove the cross term.
+\end{proof}
+
+\paragraph{Stopping and comparison.}
+Try all forms. For a comb start the root at $1$, its internal child at $2/3$ and the cherry at $1/3$. For a balanced tree start the root at $1$ and try both orders of $1/4,3/4$ for the cherries, using the smaller value first on the cherry containing $E$. This is an initialization choice. Reject a start if any interval is nonpositive before or after an update. Accept the first step with $\|t'-t\|_\infty\le10^{-16}$, taking the entering times and their spatial solution together. Reject a start still without acceptance after 500 steps. Induction on the remaining budget proves the rule gives precisely the first acceptable iterate on a valid trajectory.
+
+Write $D=\sum_e d_e^2/\tau_e$, $L=\sum_e\log\tau_e$. Maximize
+\[
+ \log\pi_T-\alpha D-\tfrac32 L
+\]
+over accepted starts with $\pi_T=1/18$ for a comb and $1/9$ for a balanced form. Break ties by Table~4 order then start order. A backward scan retains the earlier candidate whenever its score reaches the best suffix score. By induction the result has all earlier scores strictly smaller and all later scores at most its own. Each draw contributes only the winner. Theorem~\ref{stage} gives no claim of convergence of the alternating iteration or global optimality of a joint likelihood.
+
+Take $\alpha=1$ from equation (2). The hybrid rule for time is significant. With $T=2\sigma^2 t$ as on p.~560, an unconstrained isotropic Gaussian increment in three dimensions has expected squared displacement $3\Delta T/2$. Equation (5) fits $d_e^2$ directly to $\tau_e$. We keep the printed time fit and use $\alpha=1/2$ only as a sensitivity analysis of the ranking.
+
+\section{Displacing the populations}
+For the original coordinates the accepted forms are 4, 6 and 15 with the starts above. The paper reports convergence of 6 and 15. The additional accepted comb 4 has cherry $EG$ followed by $K$ then $B$. The preferred form is still 15. Its fitted root, $EK$ and $BG$ times are $0.169806,0.069400,0.160891$, agreeing to four places with Table~8. For 15 and 6, respectively, the pairs $(D,L)$ are approximately
+\[
+ (5.24224249,-16.00830789),\qquad (4.40508943,-14.83412497).
+\]
+The likelihood ratio before multiplying by prior odds is $2.51965$ with $\alpha=1$ and $3.82936$ with $\alpha=1/2$. The reported $3.826$ on p.~566 is close to the latter. Ordinary rounding alone cannot reconcile the reported value with equation (2). Suppose all coordinates and times in Tables~3, 8 and 9 were rounded to the nearest $10^{-4}$. For each edge write $a_r$ for the absolute coordinate differences and $u$ for the time difference, in printed units of $10^{-4}$. Each difference has error at most one unit. Bound $D_{15}$ below by summing $\sum_r(a_r-1)^2/(10^4(u+1))$ over its edges (all these $a_r$ exceed one), and bound $D_6$ above using $a_r+1,u-1$. Direct rational evaluation gives
+\[
+ D_{15}-D_6\ge\frac{234535789864732619587}{287226184963354560000}>\frac45,
+\]
+\[
+ R=\frac{\prod_e\tau_{6,e}}{\prod_e\tau_{15,e}}
+ \le\frac{\prod_e(u_{6,e}+1)}{\prod_e(u_{15,e}-1)}
+ =\frac{150173187635}{44793517923}<\frac{17}{5}.
+\]
+Consequently $R^{3/2}/\exp(D_{15}-D_6)<(17/5)^{3/2}/(9/5)<7/2$ by $\exp(x)\ge1+x$. The calculation does not establish the cause of the discrepancy.
+
+Choose a tip and a coordinate independently and uniformly and move that scalar by $+h$ or $-h$ with equal probabilities. Keep all other coordinates fixed. This law has mean displacement zero and covariance $(h^2/12)I_{12}$ in the stacked coordinates, though higher moments depend on the axes. Enumerate the $24$ outcomes. The primary illustration uses $h=0.02$. Each outcome has at least one accepted fit. At $\alpha=1$, forms 3, 11 and 15 win with multiplicities $2,7,15$, respectively. Table~\ref{root} gives standard deviations with divisor equal to the number of included outcomes. All reported rooted summaries agree to eight decimal places on rerunning with 50 significant digits and tolerance $10^{-22}$ in place of 36 digits and $10^{-16}$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Dimension & Point fit & SD, zero on absence & SD, present \\
+\midrule
+$E$ terminal edge & .24510 & .04619 & .04619\\
+$B$ terminal edge & .48960 & .02147 & .02147\\
+$G$ terminal edge & .27205 & .03422 & .03422\\
+$K$ terminal edge & .29460 & .07484 & .07484\\
+Central length & .35859 & .16301 & .16301\\
+Central length of $EK\mid BG$ & .35859 & .17410 & .02304\\
+Root time & .16981 & .02617 & .02617\\
+$EK$ node time & .06940 & .03408 & .00573\\
+$BG$ node time & .16089 & .07831 & .00495\\
+\bottomrule
+\end{tabular}
+\caption{Rooted fit with ordered starts and $h=0.02$. Terminal edges end at the labeled tips on the rooted tree. The central length sums edges that induce the central bipartition, suppressing the root. In a comb the root lies on a pendant path.}
+\label{root}
+\end{table}
+
+The conditional SDs for node positions in the fixed frame are
+\[
+\begin{array}{lrrr}
+ & x & y & z\\
+\text{root} & .01574 & .01597 & .01285\\
+EK & .01158 & .00420 & .00451\\
+BG & .01061 & .00416 & .00526
+\end{array}
+\]
+The accompanying data give the other clades, their occurrence counts, both conventions for all dimensions, and unrooted pendant lengths after suppressing the root. Suppression sums the two incident lengths. At a spatial solution the root is a convex combination of its children by the normal equation, so this sum equals their distance.
+
+\paragraph{Dependence on the protocol.}
+At $h=0.005$ and $0.01$ the SDs of the zero-filled $EK\mid BG$ length are $0.07187$ and $0.13446$. Keeping $h=0.02$ but ranking by $\alpha=1/2$ gives $0.15589$. With $\alpha=1$ another initialization, based on the variance suggestion of p.~560, gives $0.16392$. For that initialization take the time of clade $C$ to be
+\[
+ \frac{2}{3|C|^2}\sum_{\{i,j\}\subset C}\|X_i-X_j\|^2,
+\]
+which is $2/3$ times the mean squared deviation from the clade centroid. On the unperturbed input this start accepts forms 4 and 6, favoring 6. An initial or updated interval can be nonpositive. A rejected trajectory does not exclude other solutions on that form. These examples quantify sensitivity to the procedure and displacement law. They do not estimate uncertainty from sampling individuals within populations.
+
+\section{Additive distances on the same example}
+The unrooted alternative in \cite[pp.~564--565]{cse} has a different estimator and data representation. Resample whole blood-group systems and rebuild all pairwise distances together to preserve their dependence within each system. This is an empirical distribution on the systems chosen for the example, without an assumption of a common biological sampling law.
 
 Use the published order (Eskimo, Bantu, English, Korean) for the four
 sample labels and the five locus-specific chord columns of Table~2,
-p.~563, in their displayed precision. One entry is inconsistent:
-for Bantu--Korean Fy the arc is $0.7974$ and the chord is printed
+p.~563, in their displayed precision. For the $B,K$ pair at Fy the arc is $0.7974$ and the chord is printed
 as $0.6871$. The caption's arc and chord formulas give the chord
 $4\sin(\pi \cdot 0.7974/4)/\pi=0.746286\ldots$ and the combined
-distance $1.003594\ldots$ using that value and the other four printed
+distance $1.003593646\ldots$ using that value and the other four printed
 chords. The printed chord instead gives $0.960397\ldots$, inconsistent
 with the combined value $1.0036$. Our primary calculation replaces
 the entry by $0.7463$ and the sensitivity calculation retains $0.6871$.
@@ -64,13 +136,13 @@ the entry by $0.7463$ and the sensitivity calculation retains $0.6871$.
 The four labels are $0,1,2,3$. For a split $s=ab\mid cd$, write
 $S_s=D_{ab}+D_{cd}$ for the within-split opposite-pair sum. Define
 $B_s(w,z)$ as the six tree path lengths with four pendant lengths $w$
-and internal length $z$; thus its entry for $i,j$ is $w_i+w_j+z$
+and internal length $z$. Its entry for $i,j$ is $w_i+w_j+z$
 across the split and $w_i+w_j$ within it. The fit minimizes residual
 sum of squares $\|D-B_s(w,z)\|^2$, summing over the six unordered pairs.
 We enforce $z\ge 0$ because the original authors treat negative
 internal lengths as reasons to change forms \cite[pp.~564--565]{cse}.
-The least-squares branch formulas are standard; see Mihaescu and
-Pachter \cite[Proposition~7 and Fig.~1]{mp}.
+The least-squares branch formulas on a fixed tree have a general treatment in Mihaescu and
+Pachter \cite{mp}.
 
 \begin{theorem}\label{ols}
 Assume the six entries $D_{ij}$ of a symmetric quartet dissimilarity
@@ -83,8 +155,8 @@ minimizer the formulas in its labels give
 \hat w_a&=\tfrac14(2D_{ab}+D_{ac}+D_{ad}-D_{bc}-D_{bd}),
 \label{pendant}
 \end{align}
-and the other pendant lengths by symmetry. All three sums equal
-gives the star fit; equal smallest sums below the third give tied
+and the other pendant lengths by symmetry. Equality of all sums
+gives the star fit. Equal smallest sums below the third give tied
 resolved fits. For any real quartet dissimilarity, these formulas
 give the unconstrained fit on the fixed split, with residual
 $(S_t-S_u)^2/4$ for $\{t,u\}$ the other two splits. If all the
@@ -97,7 +169,7 @@ Let $P$ be the orthogonal projection to the subspace of star
 dissimilarities $(w_i+w_j)_{i<j}$. The four star columns are linearly
 independent. For the internal edge indicator $H_s$ the vector
 $v_s=(I-P)H_s$ has value $-2/3$ on the two within-split distances
-and $1/3$ on the other four: subtracting $2/3$ everywhere leaves
+and $1/3$ on the other four. Subtracting $2/3$ everywhere leaves
 a vector whose entries over all pairs incident to each tip sum
 to zero. Consequently $\|v_s\|^2=4/3$. For fixed $z$, optimizing
 pendant lengths without constraints leaves
@@ -122,6 +194,22 @@ so $\hat w_a\ge0$ and likewise at every other tip. Such an optimal
 relaxed fit is feasible for the full nonnegative problem. If the
 triangle inequalities are unavailable, checking these four lengths
 directly gives the same conclusion.
+
+For an explicit equality criterion write $R_i=\sum_{j\ne i}D_{ij}$,
+$h_i=R_i/2-(\sum_v S_v)/6-z/3$ and $u=w-h$. For any competitor on
+split $t$, expansion of the same orthogonal decomposition yields
+\[
+ \|D-B_t(w,z)\|^2-\|D-B_s(\hat w_s,\hat z_s)\|^2
+ =\tfrac43(z-\hat z_s)^2+(\textstyle\sum_i u_i)^2+
+  2\textstyle\sum_i u_i^2+2z(S_t-S_s).
+\]
+Indeed $h$ solves the pendant normal equations at fixed $z$,
+$\sum_{i<j}(u_i+u_j)^2=(\sum u_i)^2+2\sum u_i^2$, and changing
+the split at fixed $h,z$ gives the last term. For a smallest $s$ and
+$z\ge0$ every term is nonnegative. Equality forces $z=\hat z_s$ and
+$w=h=\hat w_s$. If $z>0$ then $S_t=S_s$, and if $z=0$ all opposite
+sums agree. This proves uniqueness of the numerical length vector
+even when the same central length can be assigned to different splits.
 \end{proof}
 
 \section{The exact empirical law}
@@ -194,34 +282,19 @@ the seven discrepancies. The corrected combined distances reproduce
 the additive-tree dimensions of Table~7 to the precision expected
 from its rounded input. With the printed Fy value, the point length of
 split $3'$ is $0.26437$ and its empirical zero-extended SD is
-$0.09772$. The standard deviations are numerical evaluations of the
-finite weighted moment formulas, with all bootstrap weights exact.
-Since centering is a contraction in weighted Euclidean norm, the error
-in each standard deviation from using midpoint branch lengths is
-bounded by the largest individual branch-length error.
+$0.09772$. For the certified standard deviations take $H=10^{18}$ and let $a$ be the integer value of $4H$ times each linear edge estimate computed at the lower endpoints, using zero on absence. The formula coefficients give
+$\max(0,a-8)\le4H\ell\le a+8$ for the exact nonnegative length $\ell$. For instance the pendant numerator uses twice a distance plus the difference of incident sums, and the central numerator uses the total of the opposite sums less three times one of them. Bound both raw moments by summing the weighted endpoints and their squares. Divide by the relevant total weight and scale. Subtract the squared upper mean from the lower second moment for a variance lower bound and reverse the endpoints for the upper bound. For a conditional length only the divisor changes because absent draws contribute zero to both raw sums. Strict comparisons with the squared rounding endpoints certify the displayed SDs in the additive table and the as-printed central SD.
 \end{proof}
 
-The original modified method reports a central spatial length of
-$0.3588$ in Table~7 along with ancestral times and coordinates in
-Table~8. The present unrooted method supplies uncertainty only for
-its own additive dimensions. Obtaining the analogous uncertainty for the
-historical modified-likelihood estimator requires specifying its
-behavior on positive-time fit failures and how to compare or
-coordinate ancestral nodes across the 15 rooted forms.
-
-\paragraph{Credits.} L. L. Cavalli-Sforza and A. W. F. Edwards
-posed the motivating question and provided the historical example.
-The-Anh Vu-Le directed the catalogue research. OpenAI Codex developed
-the analysis and wrote the manuscript, executable check and draft
-Lean statements.
+\section{Proof and computation}
+Lean verifies the covariance and presence identities, rejection conditioning, rooted design and stage theorems, bounded stopping rule and first maximum over accepted candidates. It checks the likelihood ratio bound given the edgewise enclosures from the printed differences. The perturbations, form enumeration, interpretation of internal edges and decimal rooted fits are numerical applications. The additive development proves the least-squares identities, feasibility and ties, and the count and SD results from the integer chord table. It verifies exhaustive coverage by mapping count vectors to multisets and comparing cardinalities. Integer witnesses for the square roots, weighted totals, topology decisions and variance bounds are checked in the kernel. The transcription, choice of corrected chord, biological sampling interpretation, additive point estimates and table means rely on the source and numerical checks.
 
 \begin{thebibliography}{9}
 \bibitem{cse} L. L. Cavalli-Sforza and A. W. F. Edwards.
-Phylogenetic analysis: models and estimation procedures.
+Phylogenetic analysis. Models and estimation procedures.
 \emph{Evolution} 21 (1967), 550--570.
 \href{https://doi.org/10.1111/j.1558-5646.1967.tb03411.x}{DOI}.
-\bibitem{felsenstein} J. Felsenstein. Confidence limits on phylogenies:
-an approach using the bootstrap. \emph{Evolution} 39 (1985), 783--791.
+\bibitem{felsenstein} J. Felsenstein. Confidence limits on phylogenies. An approach using the bootstrap. \emph{Evolution} 39 (1985), 783--791.
 \href{https://doi.org/10.1111/j.1558-5646.1985.tb00420.x}{DOI}.
 \bibitem{thompson} E. A. Thompson. \emph{Human Evolutionary Trees}.
 Cambridge University Press, 1975.

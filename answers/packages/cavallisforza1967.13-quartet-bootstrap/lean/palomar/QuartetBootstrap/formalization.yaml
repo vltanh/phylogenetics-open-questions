@@ -1,96 +1,146 @@
-version: "v0.4"
-
+version: v0.4
 project:
-  name: "Topology-refitting bootstrap for the four-population additive tree"
-  description: >-
-    Fits nonnegative quartet lengths by least squares and enumerates the empirical
-    five-locus bootstrap of the 1967 additive-tree example. It compares a named
-    split's zero-extended lengths with the lengths conditional on its selection.
+  name: Standard deviations for tree dimensions when the fitted tree changes
+  description: A draft gives standard deviations under a specified finite displacement law by refitting the rooted
+    modified-likelihood forms, matching nodes by descendant sets and separating conditional variation from absence.
+    A uniform signed displacement of $0.02$ on a uniformly chosen published tip coordinate gives root-time SD
+    $0.02617$ under ordered starts and equation (2) ranking. A separate empirical bootstrap of the unrooted additive
+    estimator gives central split SD $0.10103$ with zero on absence and $0.09515$ conditional on presence.
   authors:
-    - "OpenAI Codex (AI-assisted draft)"
-  license: "Apache-2.0"
+  - Formal Phylogenetics research project
   responsible_maintainers:
-    - "The-Anh Vu-Le"
-
+  - The-Anh Vu-Le
+  license: Apache-2.0
 classification:
-  arxiv: ["q-bio.PE", "stat.ME"]
-  msc2020: ["92D15", "62F40"]
-
+  arxiv:
+  - q-bio.PE
+  - stat.ME
+  msc2020:
+  - 92D15
+  - 62F40
 sources:
-  - title: "Phylogenetic analysis: models and estimation procedures"
-    authors: ["L. L. Cavalli-Sforza", "A. W. F. Edwards"]
-    type: article
-    id: "doi:10.1111/j.1558-5646.1967.tb03411.x"
-    location: "Evolution 21 (1967), 550–570"
-    relationship: background
-    note: "Table 2 and pp. 564–567 give the inputs, additive fit and motivating uncertainty question."
-    author_endorsement: not-contacted
-
+- title: Standard deviations for tree dimensions when the fitted tree changes
+  type: original-proof
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean proves the topology covariance decomposition, presence and rejection identities, rooted design and
+    stage results, bounded stopping, tie selection and likelihood ratio inequality from the supplied enclosures.
+    It verifies the additive optimization, exact split counts, unrestricted discrepancies and displayed additive
+    SD bounds. The rooted iterations and their numerical SDs, mapping the source tables and forms, additive point
+    estimates and table means are checked outside Lean.
+- title: 'Phylogenetic analysis: models and estimation procedures'
+  authors:
+  - L. L. Cavalli-Sforza
+  - A. W. F. Edwards
+  type: article
+  id: doi:10.1111/j.1558-5646.1967.tb03411.x
+  location: https://doi.org/10.1111/j.1558-5646.1967.tb03411.x
+  relationship: background
+  note: Table 2 and pp. 564–567 give the inputs, additive fit and motivating uncertainty question.
+  author_endorsement: not-contacted
 related_formalizations: []
-
 status:
-  scope: "Draft theorem statements for nonnegative quartet fitting, split moments and the finite bootstrap calculation."
-  sorry_count: 8
+  scope: Lean proves the topology covariance decomposition, presence and rejection identities, rooted design and
+    stage results, bounded stopping, tie selection and likelihood ratio inequality from the supplied enclosures.
+    It verifies the additive optimization, exact split counts, unrestricted discrepancies and displayed additive
+    SD bounds. The rooted iterations and their numerical SDs, mapping the source tables and forms, additive point
+    estimates and table means are checked outside Lean.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
-
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
-    - method: agent
-      models: ["GPT-6"]
-      framework: "OpenAI Codex"
-      tool_setup: "One assigned research agent derived and drafted the analysis, checking code and Lean statements."
-      cost:
-        wall_time: "not tracked"
-        spend_usd: "not tracked"
-        hardware: "local machine"
-      prompting_notes: "Document an outcome for this catalogue question and defer Lean compilation."
-  spend_usd: "not tracked"
-
+  - method: agent
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    prompting_notes: Check fixed and refitted least squares, topology covariance, finite stopping and comparison,
+      integer witnesses, rounding enclosures and the additive SDs.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 fidelity:
-  divergences: >-
-    Six distance entries and the three splits are encoded by finite indices.
-    Rounded bootstrap SDs are expressed as real intervals. Point fits and means
-    are supplied by the paper and executable check. Core theorem proofs are unfinished.
-
+  divergences: Lean proves the topology covariance decomposition, presence and rejection identities, rooted design
+    and stage results, bounded stopping, tie selection and likelihood ratio inequality from the supplied enclosures.
+    It verifies the additive optimization, exact split counts, unrestricted discrepancies and displayed additive
+    SD bounds. The rooted iterations and their numerical SDs, mapping the source tables and forms, additive point
+    estimates and table means are checked outside Lean.
 review:
-  status: self-assessed
-  reviewers:
-    - "OpenAI Codex"
-  notes: "The source and statements were compared. Lean compilation was deferred."
-
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
-  namespace: "QuartetBootstrapChallenge"
+  status: lean-verified
   statements:
-    - source: "Theorem 1, signed fixed-split fit"
-      lean: "QuartetBootstrapChallenge.signed_fit"
-      module: "QuartetBootstrap.Solution"
-      status: stated
-    - source: "Theorem 1, smallest opposite-pair sum with feasible pendant lengths"
-      lean: "QuartetBootstrapChallenge.nonnegative_fit"
-      module: "QuartetBootstrap.Solution"
-      status: stated
-    - source: "Theorem 1, full split characterization for metric inputs"
-      lean: "QuartetBootstrapChallenge.metric_optimal_splits"
-      module: "QuartetBootstrap.Solution"
-      status: stated
-    - source: "Proposition 2, variance"
-      lean: "QuartetBootstrapChallenge.split_variance"
-      module: "QuartetBootstrap.Solution"
-      status: stated
-    - source: "Proposition 2, covariance"
-      lean: "QuartetBootstrapChallenge.split_covariance"
-      module: "QuartetBootstrap.Solution"
-      status: stated
-    - source: "Proposition 3, topology frequencies"
-      lean: "QuartetBootstrapChallenge.historical_counts"
-      module: "QuartetBootstrap.Solution"
-      status: stated
-    - source: "Proposition 3, comparisons to unrestricted residual minimization"
-      lean: "QuartetBootstrapChallenge.historical_unrestricted"
-      module: "QuartetBootstrap.Solution"
-      status: stated
-    - source: "Table 1 and Proposition 3, rounded standard deviations"
-      lean: "QuartetBootstrapChallenge.historical_sd_bounds"
-      module: "QuartetBootstrap.Solution"
-      status: stated
+  - lean: QuartetBootstrapChallenge.signed_fit
+    module: QuartetBootstrap.Solution
+    status: lean-verified
+    source: Theorem 3, least squares, constraints and ties
+  - lean: QuartetBootstrapChallenge.unique_signed_fit
+    module: QuartetBootstrap.Solution
+    status: lean-verified
+    source: Theorem 3, least squares, constraints and ties
+  - lean: QuartetBootstrapChallenge.nonnegative_fit
+    module: QuartetBootstrap.Solution
+    status: lean-verified
+    source: Theorem 3, least squares, constraints and ties
+  - lean: QuartetBootstrapChallenge.unique_optimal_fit
+    module: QuartetBootstrap.Solution
+    status: lean-verified
+    source: Theorem 3, least squares, constraints and ties
+  - lean: QuartetBootstrapChallenge.metric_optimal_splits
+    module: QuartetBootstrap.Solution
+    status: lean-verified
+    source: Theorem 3, least squares, constraints and ties
+  - lean: QuartetBootstrapChallenge.split_variance
+    module: QuartetBootstrap.Solution
+    status: lean-verified
+    source: Proposition 4, variance and covariance of split lengths
+  - lean: QuartetBootstrapChallenge.split_covariance
+    module: QuartetBootstrap.Solution
+    status: lean-verified
+    source: Proposition 4, variance and covariance of split lengths
+  - lean: QuartetBootstrapChallenge.topology_covariance
+    module: QuartetBootstrap.Solution
+    status: lean-verified
+    source: Theorem 1, covariance across forms
+  - lean: QuartetBootstrapChallenge.historical_counts
+    module: QuartetBootstrap.Solution
+    status: lean-verified
+    source: Proposition 5, exact split weights and unrestricted discrepancies
+  - lean: QuartetBootstrapChallenge.historical_unrestricted
+    module: QuartetBootstrap.Solution
+    status: lean-verified
+    source: Proposition 5, exact split weights and unrestricted discrepancies
+  - lean: QuartetBootstrapChallenge.historical_sd_bounds
+    module: QuartetBootstrap.Solution
+    status: lean-verified
+    source: Proposition 5, standard deviations for the additive fit
+  - lean: QuartetBootstrapChallenge.rooted_design_injective
+    module: QuartetBootstrap.Solution
+    status: lean-verified
+    source: Theorem 2, rooted linear systems
+  - lean: QuartetBootstrapChallenge.rooted_normal_equations
+    module: QuartetBootstrap.Solution
+    status: lean-verified
+    source: Theorem 2, rooted linear systems
+  - lean: QuartetBootstrapChallenge.first_accept
+    module: QuartetBootstrap.Solution
+    status: lean-verified
+    source: Section 2, acceptance and comparison
+  - lean: QuartetBootstrapChallenge.choice
+    module: QuartetBootstrap.Solution
+    status: lean-verified
+    source: Section 2, acceptance and comparison
+  - lean: QuartetBootstrapChallenge.successful_law
+    module: QuartetBootstrap.Solution
+    status: lean-verified
+    source: Section 1, conditioning on acceptance
+  - lean: QuartetBootstrapChallenge.optional_dimension
+    module: QuartetBootstrap.Solution
+    status: lean-verified
+    source: Theorem 1, optional coordinate variance
+  - lean: QuartetBootstrapChallenge.rounding_bound
+    module: QuartetBootstrap.Solution
+    status: lean-verified
+    source: Section 3, likelihood bound from printed differences

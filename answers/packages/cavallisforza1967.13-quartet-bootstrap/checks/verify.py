@@ -9,8 +9,7 @@ from pathlib import Path
 import sys
 
 
-# Historical rows are Eskimo, Bantu, English, Korean. Columns are the five
-# loci in published order. These are the tabulated chords in units of 1/10000.
+# Historical rows are Eskimo, Bantu, English, Korean. Loci follow Table 2. These are the tabulated chords in units of 1/10000.
 CHORDS = (
     (2568, 6886, 2211, 4957, 0),
     (1816, 4611, 2828, 2159, 0),
@@ -77,7 +76,7 @@ def fit(counts, corrected):
     pendants = dict(zip((a, b, c, e),
         (pendant(a, b, c, e), pendant(b, a, c, e), pendant(c, e, a, b), pendant(e, c, a, b))))
     if star:
-        # Exact star has length zero at the first three tips.
+        # Only the Korean tip has positive length on the exact star.
         assert all(square(i, j) == 0 for i, j in PAIRS if j != 3)
         assert len({square(i, 3) for i in range(3)}) == 1
         pendants = {0: Decimal(0), 1: Decimal(0), 2: Decimal(0), 3: d(0, 3)}
@@ -145,16 +144,18 @@ def summarize(corrected):
 
 
 def main():
+    if not __debug__:
+        raise RuntimeError("Run with assertions enabled.")
     with localcontext() as context:
         context.prec = 50
         result = {"denominator": TOTAL, "corrected": summarize(True), "as_printed": summarize(False)}
     assert result["corrected"]["selected_topology_weights"] == [0, 56, 3068, 1]
     assert result["corrected"]["raw_rss_disagreements_excluding_star"] == [7, 125]
+    path = Path(__file__).with_name("results.json")
     if "--write" in sys.argv:
-        Path(__file__).with_name("results.json").write_text(json.dumps(result, indent=2) + "\n")
+        path.write_text(json.dumps(result, indent=2) + "\n")
     else:
-        expected = json.loads(Path(__file__).with_name("results.json").read_text())
-        assert expected == result
+        assert json.loads(path.read_text()) == result
     # Verify the zero-extended atom contribution for each split to output precision.
     for variant in ("corrected", "as_printed"):
         row = result[variant]
@@ -168,7 +169,7 @@ def main():
             within = Decimal(conditional["sd"])
             mean = Decimal(conditional["mean"])
             assert abs(sd*sd - (p * within*within + p*(1-p)*mean*mean)) < Decimal("1e-8")
-    print("Checked both 126-vector laws, certified their split choices, and reproduced their moments.")
+    print("Split choices and moments agree for the corrected and printed chords.")
 
 
 if __name__ == "__main__":
