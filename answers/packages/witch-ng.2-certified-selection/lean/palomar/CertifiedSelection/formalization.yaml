@@ -1,15 +1,13 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
-  name: Greedy profile selection and exact search on nested training sets
-  description: The B parent has the larger pair probability, yet only the A side contains the hidden leaves.
-    Every visited score is at most 80k(1/4)^t, giving the strict factor R when (16/9)^t exceeds 4kR. The condition
-    suffices at logarithmic query length. For the exact search, the minimum identifier of each subtree resolves
-    optimistic ties. The sum of remaining internal nodes decreases by one per expansion. Synthetic tests compare
-    scores with path enumeration and selection with exhaustive sorting. The failure applies to ungapped profiles
-    fitted by add-one smoothing on a prescribed training tree. The exact algorithm and synthetic benchmarks
-    concern finite Forward sums. Ranking corrected HMMER scores and measuring end-to-end speed and alignment
-    accuracy in WITCH-NG remain open.
+  name: Budgeted profile search in WITCH-NG and the cost of missed hits
+  description: A word index selects the profiles with the best matching backbone rows. WITCH-NG scores just the
+    selected pairs and can fall back to the full ensemble on weak matches. On generated fragments the restricted
+    pipeline reduces wall time. At a query substitution probability of 0.15 with 63 profiles, a budget of 12 gives
+    a median speedup of 2.81 times and query-pair F1 of 0.81306. The fallback gives a speedup of 2.26 times and
+    F1 of 0.81518. Exhaustive scoring gives F1 of 0.81536. With fixed support counts, a sharp bound controls the
+    loss in consensus score by the mass of missed hits.
   authors:
   - The-Anh Vu-Le
   responsible_maintainers:
@@ -23,16 +21,17 @@ classification:
   - 68W32
   - 92D20
 sources:
-- title: Greedy profile selection and exact search on nested training sets
+- title: Budgeted profile search in WITCH-NG and the cost of missed hits
   authors:
   - The-Anh Vu-Le
   type: original-proof
   location: ../../../docs/paper.pdf
   relationship: formalizes
-  note: Lean covers finite path sums, the frontier invariant at every legal emission, the evaluation bound,
-    normalization for fixed selected models, literal motif counts, replicated greedy traces and the logarithmic
-    sufficient length. Copies are occurrences with equal counts. The Python heap, Forward loop, timings and
-    production pipeline are outside the formal definitions.
+  note: Lean proves the finite path certificate, the frontier invariant and evaluation bound, normalization, greedy
+    failure for smoothed ungapped profiles, the word overlap and ranking rules, comparison counts, root coverage,
+    retained hits under restriction and a sharp consensus loss bound. The software, running times, HMMER reporting
+    behavior and alignment metrics are empirical. The hit identity assumes unchanged reports on routed pairs and
+    fixed ranking keys. The loss bound assumes fixed nonnegative masses and bounded support totals.
 - title: 'WITCH-NG: efficient and accurate alignment of datasets with sequence length heterogeneity'
   authors:
   - Baqiao Liu
@@ -64,13 +63,11 @@ sources:
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: Lean covers finite path sums, the frontier invariant at every legal emission, the evaluation bound,
-    normalization for fixed selected models, literal motif counts, replicated greedy traces and the logarithmic
-    sufficient length. Copies are occurrences with equal counts. The Python heap, Forward loop, timings and
-    production pipeline are outside the formal definitions. The failure applies to ungapped profiles fitted
-    by add-one smoothing on a prescribed training tree. The exact algorithm and synthetic benchmarks concern
-    finite Forward sums. Ranking corrected HMMER scores and measuring end-to-end speed and alignment accuracy
-    in WITCH-NG remain open.
+  scope: Lean proves the finite path certificate, the frontier invariant and evaluation bound, normalization,
+    greedy failure for smoothed ungapped profiles, the word overlap and ranking rules, comparison counts, root
+    coverage, retained hits under restriction and a sharp consensus loss bound. The software, running times, HMMER
+    reporting behavior and alignment metrics are empirical. The hit identity assumes unchanged reports on routed
+    pairs and fixed ranking keys. The loss bound assumes fixed nonnegative masses and bounded support totals.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -89,20 +86,19 @@ automation:
       wall_time: not tracked
       spend_usd: not tracked
       hardware: shared workspace
-    prompting_notes: Greedy profile selection and exact search on nested training sets
+    prompting_notes: Compare the exact certificate, greedy training example, routing, ranking and loss bounds
+      with the proofs and check the software evaluation.
   notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 review:
   status: agent-reviewed
   notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
     Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 fidelity:
-  divergences: Lean covers finite path sums, the frontier invariant at every legal emission, the evaluation
-    bound, normalization for fixed selected models, literal motif counts, replicated greedy traces and the logarithmic
-    sufficient length. Copies are occurrences with equal counts. The Python heap, Forward loop, timings and
-    production pipeline are outside the formal definitions. The failure applies to ungapped profiles fitted
-    by add-one smoothing on a prescribed training tree. The exact algorithm and synthetic benchmarks concern
-    finite Forward sums. Ranking corrected HMMER scores and measuring end-to-end speed and alignment accuracy
-    in WITCH-NG remain open.
+  divergences: Lean proves the finite path certificate, the frontier invariant and evaluation bound, normalization,
+    greedy failure for smoothed ungapped profiles, the word overlap and ranking rules, comparison counts, root
+    coverage, retained hits under restriction and a sharp consensus loss bound. The software, running times, HMMER
+    reporting behavior and alignment metrics are empirical. The hit identity assumes unchanged reports on routed
+    pairs and fixed ranking keys. The loss bound assumes fixed nonnegative masses and bounded support totals.
 alignment:
   namespace: CertifiedSelectionChallenge
   status: lean-verified
@@ -160,6 +156,39 @@ alignment:
     lean:
     - CertifiedSelectionChallenge.copies_realize
     - CertifiedSelectionChallenge.replicated_tree_failure
+    status: lean-verified
+  - source: Theorem 14(a)
+    lean: CertifiedSelectionChallenge.overlap_formula
+    status: lean-verified
+  - source: Theorem 14(a)
+    lean: CertifiedSelectionChallenge.shortlist_spec
+    status: lean-verified
+  - source: Theorem 14(b)
+    lean: CertifiedSelectionChallenge.routing_work
+    status: lean-verified
+  - source: Theorem 14(c)
+    lean: CertifiedSelectionChallenge.ancestor_selected
+    status: lean-verified
+  - source: Theorem 15
+    lean: CertifiedSelectionChallenge.retained_hits
+    status: lean-verified
+  - source: Theorem 16(a)
+    lean: CertifiedSelectionChallenge.consensus_margin
+    status: lean-verified
+  - source: Theorem 14(b)
+    lean: CertifiedSelectionChallenge.adaptive_work
+    status: lean-verified
+  - source: Theorem 16(b)
+    lean: CertifiedSelectionChallenge.replacement_mass
+    status: lean-verified
+  - source: Theorem 16(b)
+    lean: CertifiedSelectionChallenge.consensus_regret
+    status: lean-verified
+  - source: Theorem 14(c)
+    lean: CertifiedSelectionChallenge.root_selected
+    status: lean-verified
+  - source: Theorem 16(c)
+    lean: CertifiedSelectionChallenge.regret_attained
     status: lean-verified
 acknowledgements: Lean, Mathlib, the WITCH/WITCH-NG and UPP authors, and prior exact HMM-model search literature
   including SPIRAL.

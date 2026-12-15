@@ -1,6 +1,10 @@
-# Greedy profile selection and exact search on nested training sets
+# Budgeted profile search in WITCH-NG and the cost of missed hits
 
-Partial result for [witch-ng.2](../../../questions/witch-ng.2.json).
+[Question](../../../questions/witch-ng.2.json) · [Paper](docs/paper.pdf) · [Proof map](docs/THEOREM_MAP.md) · [Benchmark](implementation/README.md)
+
+A word index selects the profiles with the best matching backbone rows. WITCH-NG scores just the selected pairs and can fall back to the full ensemble on weak matches. On generated fragments the restricted pipeline reduces wall time. At a query substitution probability of 0.15 with 63 profiles, a budget of 12 gives a median speedup of 2.81 times and query-pair F1 of 0.81306. The fallback gives a speedup of 2.26 times and F1 of 0.81518. Exhaustive scoring gives F1 of 0.81536. With fixed support counts, a sharp bound controls the loss in consensus score by the mass of missed hits.
+
+Section 7 asks for a modification and a speed evaluation. The Rust patch routes queries before HMMER, uses the upstream scoring and alignment pipeline and measures complete add calls given the backbone and guide tree. The benchmark compares the speed and accuracy of fixed budgets and a fallback with exhaustive WITCH-NG. The claim concerns the measured synthetic workloads. Exact hit recovery, universal speedup and accuracy on biological data are outside it.
 
 For k retained profiles and loss factor R, greedy descent can miss k models that each beat every visited score by a factor greater than R on a query of length O(log(kR+1)). For finite nonnegative path sums, componentwise maxima give a search with exact top-k prefixes under score and identifier ties. On H leaves the search takes at most 2H−1 score evaluations.
 
@@ -8,7 +12,7 @@ For the literal training rows and query `(AC)^t` with `t ≥ 3`, both Hierarchic
 
 The exact search ranks larger scores first and resolves ties by smaller identifier. For a fixed selected set, a common positive denominator cancels from consensus comparisons even with nongap multiplicities.
 
-The failure applies to ungapped profiles fitted by add-one smoothing on a prescribed training tree. The exact algorithm and synthetic benchmarks concern finite Forward sums. Ranking corrected HMMER scores and measuring end-to-end speed and alignment accuracy in WITCH-NG remain open.
+Lean proves the finite path certificate, the frontier invariant and evaluation bound, normalization, greedy failure for smoothed ungapped profiles, the word overlap and ranking rules, comparison counts, root coverage, retained hits under restriction and a sharp consensus loss bound. The software, running times, HMMER reporting behavior and alignment metrics are empirical. The hit identity assumes unchanged reports on routed pairs and fixed ranking keys. The loss bound assumes fixed nonnegative masses and bounded support totals.
 
 ## Proofs and checks
 
@@ -23,4 +27,6 @@ python3 checks/static_audit.py
 (cd lean && lake build && lake env lean scripts/Audit.lean)
 ```
 
-The [results](checks/results.json) compare each synthetic search with exhaustive sorting. Median query times exclude the separately measured index construction. The prebuilt index saves time on separated profiles and incurs overhead on loose envelopes. Timings depend on the machine. Running the benchmark rewrites the results file. Verify the packaged sources with `python3 checks/build_package.py --check` before rerunning the benchmark.
+The [results](checks/results.json) compare each synthetic search with exhaustive sorting. Median query times exclude the separately measured index construction. The prebuilt index saves time on separated profiles and incurs overhead on loose envelopes. Timings depend on the machine.
+
+Run `python3 implementation/report.py` and `python3 implementation/check.py` to inspect the recorded trials, and `python3 checks/build_package.py --check` to verify the archive.

@@ -4,12 +4,14 @@ The pinned Lake build and axiom audit pass for the library and Solution. Local C
 
 ## Scope
 
-Lean covers finite path sums, the frontier invariant at every legal emission, the evaluation bound, normalization for fixed selected models, literal motif counts, replicated greedy traces and the logarithmic sufficient length. Copies are occurrences with equal counts. The Python heap, Forward loop, timings and production pipeline are outside the formal definitions. The failure applies to ungapped profiles fitted by add-one smoothing on a prescribed training tree. The exact algorithm and synthetic benchmarks concern finite Forward sums. Ranking corrected HMMER scores and measuring end-to-end speed and alignment accuracy in WITCH-NG remain open.
+Lean proves the finite path certificate, the frontier invariant and evaluation bound, normalization, greedy failure for smoothed ungapped profiles, the word overlap and ranking rules, comparison counts, root coverage, retained hits under restriction and a sharp consensus loss bound. The software, running times, HMMER reporting behavior and alignment metrics are empirical. The hit identity assumes unchanged reports on routed pairs and fixed ranking keys. The loss bound assumes fixed nonnegative masses and bounded support totals.
 
 ## Argument
 
-Monotonicity of products yields an upper bound for each subtree. Induction over frontier permutations, expansions and emissions proves coverage, prefix optimality and the remaining expansion budget. Division by the same positive denominator preserves consensus comparisons. The count identities force the greedy branch and bound every visited pair probability by one quarter. Trace containment transfers the bound to EarlyStop. Since (16/9) squared exceeds two, the bit length of 4kR gives a sufficient motif count.
+Induction on the index gives coefficient domination and the frontier budget. Literal counts and the replicated trace bound force the strict greedy failure. The sorted prefix and overlap sum give the shortlist size, tie policy and ancestor property. Separating weak queries gives the adaptive cost. The routed full winners precede all replacements. Pairing additions with removals bounds added mass. Interchanging finite sums isolates the loss from each direction of the set difference. Unit masses and singleton alternatives attain the bound at a tie.
 
-## Implementation checks
+## Checks
 
-The B parent has the larger pair probability, yet only the A side contains the hidden leaves. Every visited score is at most 80k(1/4)^t, giving the strict factor R when (16/9)^t exceeds 4kR. The condition suffices at logarithmic query length. For the exact search, the minimum identifier of each subtree resolves optimistic ties. The sum of remaining internal nodes decreases by one per expansion. Synthetic tests compare scores with path enumeration and selection with exhaustive sorting.
+The question permits a proxy shortlist. The word score counts distinct shared words and the root wins ties by identifier. Restricting batches preserves the original sequence search space parameter. Separate HMMER replays recover the restricted printed bit scores, with direct mass normalization agreeing to relative tolerance 1e-12 on the benchmark. Measured output F1 excludes unchanged backbone pairs. At the highest substitution rate, fallback limits average loss but can miss nearly all selected mass for individual queries. The objective bound in real arithmetic gives no guarantee on F1 or wall time.
+
+The rational selector is compared with exhaustive sorting and path enumeration. Full-budget alignments agree byte for byte with the upstream control on the generated inputs. See the [protocol and ledgers](implementation/README.md).

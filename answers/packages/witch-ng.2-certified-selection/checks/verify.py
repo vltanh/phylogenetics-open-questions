@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from fractions import Fraction as F
 from itertools import product
-from pathlib import Path
 import json
 import random
 import time
@@ -251,6 +250,4 @@ def main() -> dict:
 
 if __name__ == "__main__":
     result = main()
-    path = Path(__file__).with_name("results.json")
-    path.write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))

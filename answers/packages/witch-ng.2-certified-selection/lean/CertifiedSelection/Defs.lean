@@ -1,12 +1,13 @@
-import Mathlib
+module
+public import Mathlib
 
 /-!
 Definitions for the paper's exact nonnegative path scorer and explicit
-nested-trained DNA profile family. No HMMER executable semantics are assumed.
+nested training family, word shortlist and retained mass.
 -/
 
 -- BEGIN SHARED DEFINITIONS
-noncomputable section
+@[expose] public noncomputable section
 
 namespace CertifiedSelection
 
@@ -167,7 +168,7 @@ def replicatedFamily (shape : CopyShape) : TrainingTree :=
 
 def balancedCounts (c : Counts) : Prop := c.oddA + c.evenC = c.rows
 
-/-- Both children are evaluated; descent follows the larger score.
+/-- Both children are evaluated. Descent follows the larger score.
 The left branch breaks ties. Repeated occurrences in this trace cause no problem. -/
 def greedyVisited (t : ℕ) : TrainingTree → List Counts
   | .leaf c => [c]
@@ -206,6 +207,24 @@ inductive Search {E : Type*} (paths : Finset (List E)) (f : ℕ → E → ℝ) (
       (∀ a ∈ q, BeforeBound (pathMass paths (f i))
         (pathMass paths (coefficientEnvelope f a)) i (minimumId a)) →
       Search paths f root q (insert i S) (n + 1) b
+
+def votes (query : Finset ℕ) (rows : ℕ → Finset ℕ) (j : ℕ) : ℕ :=
+  ∑ w ∈ query, if w ∈ rows j then 1 else 0
+
+def overlap (query : Finset ℕ) (rows blocks : ℕ → Finset ℕ) (i : ℕ) : ℝ :=
+  ((blocks i).sup (votes query rows) : ℕ)
+
+def shortlist (models : Finset ℕ) (s : ℕ → ℝ) (b : ℕ) : Finset ℕ := by
+  classical
+  exact ((models.toList.mergeSort (fun i j => decide (RankedBefore s i j))).take b).toFinset
+
+def adaptiveRoute (models : Finset ℕ) (b minimum : ℕ) (query : Finset ℕ)
+    (rows blocks : ℕ → Finset ℕ) : Finset ℕ :=
+  if (blocks 0).sup (votes query rows) < minimum then models
+  else shortlist models (overlap query rows blocks) b
+
+def omitted (a b : Finset ℕ) (mass : ℕ → ℝ) : ℝ :=
+  ∑ i ∈ a \ b, mass i
 
 end CertifiedSelection
 end

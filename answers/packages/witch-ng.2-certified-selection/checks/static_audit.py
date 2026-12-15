@@ -35,10 +35,11 @@ def main():
     solution = (PAL / "Solution.lean").read_text()
     definitions = (LEAN / "CertifiedSelection/Defs.lean").read_text()
     main_source = (LEAN / "CertifiedSelection/Main.lean").read_text()
+    assert all(t.startswith("module\n") for t in (challenge, solution, definitions, main_source))
     assert shared(challenge) == shared(definitions), "shared definition drift"
     assert "noncomputable section" in shared(definitions)
-    assert re.findall(r"(?m)^import\s+([^\n]+)", challenge) == ["Mathlib"]
-    assert re.findall(r"(?m)^import\s+([^\n]+)", solution) == ["CertifiedSelection.Main"]
+    assert re.findall(r"(?m)^public import\s+([^\n]+)", challenge) == ["Mathlib"]
+    assert re.findall(r"(?m)^public import\s+([^\n]+)", solution) == ["CertifiedSelection.Main"]
     config = json.loads((PAL / "comparator.json").read_text())
     assert config["challenge_module"] == "CertifiedSelection.Challenge"
     assert config["solution_module"] == "CertifiedSelection.Solution"
@@ -58,7 +59,9 @@ def main():
     assert config["permitted_axioms"] == ["propext", "Quot.sound", "Classical.choice"]
     assert config["enable_nanoda"] is True
     audit = (LEAN / "scripts/Audit.lean").read_text()
-    assert re.findall(r"(?m)^#print axioms CertifiedSelection\.(\w+)$", audit) == wanted
+    required = next(line for line in audit.splitlines() if "let required : List Name" in line)
+    assert re.findall(r"`CertifiedSelectionChallenge\.(\w+)", required) == wanted
+    assert audit.endswith("#verify_pr\n") and "collectAxioms" in audit
     assert (LEAN / "lean-toolchain").read_text().strip() == "leanprover/lean4:v4.37.0-rc1"
     manifest = json.loads((LEAN / "lake-manifest.json").read_text())
     mathlib = next(item for item in manifest["packages"] if item["name"] == "mathlib")

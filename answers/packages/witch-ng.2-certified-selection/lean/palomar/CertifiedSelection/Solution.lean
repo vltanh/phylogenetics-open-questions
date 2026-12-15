@@ -1,7 +1,7 @@
-import CertifiedSelection.Main
+module
+public import CertifiedSelection.Main
 
-/-! Proofs of the Challenge statements. -/
-
+public section
 namespace CertifiedSelectionChallenge
 
 open CertifiedSelection
@@ -147,5 +147,92 @@ theorem short_threshold :
     ∀ (k R t : ℕ), 2 * (Nat.log 2 (4*k*R) + 1) ≤ t →
       4 * (k : ℝ) * R < (16 / 9 : ℝ) ^ t := by
   exact CertifiedSelection.short_threshold
+
+theorem overlap_formula :
+    ∀ (query : Finset ℕ) (rows blocks : ℕ → Finset ℕ) (i : ℕ),
+      overlap query rows blocks i =
+        ((blocks i).sup (fun j => (query ∩ rows j).card) : ℕ) := by
+  exact CertifiedSelection.overlap_formula
+
+theorem shortlist_spec :
+    ∀ (models : Finset ℕ) (s : ℕ → ℝ) (b : ℕ),
+      TopK models (shortlist models s b) s (min b models.card) := by
+  exact CertifiedSelection.shortlist_spec
+
+theorem routing_work :
+    ∀ (queries models : Finset ℕ) (s : ℕ → ℕ → ℝ) (b : ℕ),
+      (∑ q ∈ queries, (shortlist models (s q) b).card) =
+        queries.card * min b models.card := by
+  exact CertifiedSelection.routing_work
+
+theorem ancestor_selected :
+    ∀ (models query : Finset ℕ) (rows blocks : ℕ → Finset ℕ) (b i j : ℕ),
+      i ∈ models → i ≤ j → blocks j ⊆ blocks i →
+      j ∈ shortlist models (overlap query rows blocks) b →
+      i ∈ shortlist models (overlap query rows blocks) b := by
+  exact CertifiedSelection.ancestor_selected
+
+theorem retained_hits :
+    ∀ (reports route full reduced : Finset ℕ) (mass : ℕ → ℝ) (k : ℕ),
+      TopK reports full mass (min k reports.card) →
+      TopK (reports ∩ route) reduced mass (min k (reports ∩ route).card) →
+      full ∩ reduced = full ∩ route ∧ (reduced = full ↔ full ⊆ route) := by
+  exact CertifiedSelection.retained_hits
+
+theorem consensus_margin :
+    ∀ {E : Type*} (full reduced : Finset ℕ) (mass : ℕ → ℝ) (count : ℕ → E → ℝ)
+      (A B : Finset E) (C : ℝ),
+      (∀ i, 0 ≤ mass i) →
+      (∀ i, 0 ≤ ∑ e ∈ A, count i e) → (∀ i, ∑ e ∈ A, count i e ≤ C) →
+      (∀ i, 0 ≤ ∑ e ∈ B, count i e) → (∀ i, ∑ e ∈ B, count i e ≤ C) →
+      (omitted full reduced mass + omitted reduced full mass) * C <
+        consensusObjective full mass count A - consensusObjective full mass count B →
+      consensusObjective reduced mass count B < consensusObjective reduced mass count A := by
+  exact CertifiedSelection.consensus_margin
+
+theorem adaptive_work :
+    ∀ (queries models : Finset ℕ) (query rows blocks : ℕ → Finset ℕ) (b minimum : ℕ),
+      let weak := queries.filter fun q => (blocks 0).sup (votes (query q) rows) < minimum
+      (∑ q ∈ queries, (adaptiveRoute models b minimum (query q) rows blocks).card) =
+        weak.card * models.card + (queries.card - weak.card) * min b models.card := by
+  exact CertifiedSelection.adaptive_work
+
+theorem replacement_mass :
+    ∀ (reports full reduced : Finset ℕ) (mass : ℕ → ℝ) (k : ℕ),
+      (∀ i, 0 ≤ mass i) → TopK reports full mass k →
+      reduced ⊆ reports → reduced.card ≤ k →
+      omitted reduced full mass ≤ omitted full reduced mass := by
+  exact CertifiedSelection.replacement_mass
+
+theorem consensus_regret :
+    ∀ {E : Type*} (reports full reduced : Finset ℕ) (mass : ℕ → ℝ) (count : ℕ → E → ℝ)
+      (A B : Finset E) (C : ℝ) (k : ℕ),
+      (∀ i, 0 ≤ mass i) → TopK reports full mass k →
+      reduced ⊆ reports → reduced.card ≤ k → 0 ≤ C →
+      (∀ i, 0 ≤ ∑ e ∈ A, count i e) → (∀ i, ∑ e ∈ A, count i e ≤ C) →
+      (∀ i, 0 ≤ ∑ e ∈ B, count i e) → (∀ i, ∑ e ∈ B, count i e ≤ C) →
+      consensusObjective reduced mass count A ≤ consensusObjective reduced mass count B →
+      consensusObjective full mass count A - consensusObjective full mass count B ≤
+        2 * omitted full reduced mass * C := by
+  exact CertifiedSelection.consensus_regret
+
+theorem root_selected :
+    ∀ (models query : Finset ℕ) (rows blocks : ℕ → Finset ℕ) (b minimum : ℕ),
+      0 ∈ models → 0 < b → (∀ i ∈ models, blocks i ⊆ blocks 0) →
+      0 ∈ adaptiveRoute models b minimum query rows blocks := by
+  exact CertifiedSelection.root_selected
+
+theorem regret_attained :
+    let mass : ℕ → ℝ := fun _ => 1
+    let count : ℕ → Bool → ℝ := fun i e =>
+      if (i = 0 ∨ i = 1) ∧ e = true ∨ i = 2 ∧ e = false then 1 else 0
+    let full : Finset ℕ := {0,1}
+    let reduced : Finset ℕ := {0,2}
+    TopK {0,1,2} full mass 2 ∧ TopK {0,2} reduced mass 2 ∧
+    (∀ i e, 0 ≤ count i e ∧ count i e ≤ 1) ∧
+    consensusObjective reduced mass count {true} = consensusObjective reduced mass count {false} ∧
+    omitted full reduced mass = 1 ∧
+    consensusObjective full mass count {true} - consensusObjective full mass count {false} = 2 := by
+  exact CertifiedSelection.regret_attained
 
 end CertifiedSelectionChallenge

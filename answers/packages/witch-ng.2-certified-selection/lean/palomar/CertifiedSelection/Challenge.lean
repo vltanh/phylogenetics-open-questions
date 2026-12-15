@@ -1,10 +1,13 @@
-import Mathlib
+module
+public import Mathlib
 
-/-! Independent Challenge. All target holes are intentional.
-This file does not import the proof library or Solution. -/
+/-!
+Definitions for the paper's exact nonnegative path scorer and explicit
+nested training family, word shortlist and retained mass.
+-/
 
 -- BEGIN SHARED DEFINITIONS
-noncomputable section
+@[expose] public noncomputable section
 
 namespace CertifiedSelection
 
@@ -165,7 +168,7 @@ def replicatedFamily (shape : CopyShape) : TrainingTree :=
 
 def balancedCounts (c : Counts) : Prop := c.oddA + c.evenC = c.rows
 
-/-- Both children are evaluated; descent follows the larger score.
+/-- Both children are evaluated. Descent follows the larger score.
 The left branch breaks ties. Repeated occurrences in this trace cause no problem. -/
 def greedyVisited (t : ℕ) : TrainingTree → List Counts
   | .leaf c => [c]
@@ -205,10 +208,29 @@ inductive Search {E : Type*} (paths : Finset (List E)) (f : ℕ → E → ℝ) (
         (pathMass paths (coefficientEnvelope f a)) i (minimumId a)) →
       Search paths f root q (insert i S) (n + 1) b
 
+def votes (query : Finset ℕ) (rows : ℕ → Finset ℕ) (j : ℕ) : ℕ :=
+  ∑ w ∈ query, if w ∈ rows j then 1 else 0
+
+def overlap (query : Finset ℕ) (rows blocks : ℕ → Finset ℕ) (i : ℕ) : ℝ :=
+  ((blocks i).sup (votes query rows) : ℕ)
+
+def shortlist (models : Finset ℕ) (s : ℕ → ℝ) (b : ℕ) : Finset ℕ := by
+  classical
+  exact ((models.toList.mergeSort (fun i j => decide (RankedBefore s i j))).take b).toFinset
+
+def adaptiveRoute (models : Finset ℕ) (b minimum : ℕ) (query : Finset ℕ)
+    (rows blocks : ℕ → Finset ℕ) : Finset ℕ :=
+  if (blocks 0).sup (votes query rows) < minimum then models
+  else shortlist models (overlap query rows blocks) b
+
+def omitted (a b : Finset ℕ) (mass : ℕ → ℝ) : ℝ :=
+  ∑ i ∈ a \ b, mass i
+
 end CertifiedSelection
 end
 -- END SHARED DEFINITIONS
 
+public section
 namespace CertifiedSelectionChallenge
 
 open CertifiedSelection
@@ -353,6 +375,93 @@ theorem search_cost :
 theorem short_threshold :
     ∀ (k R t : ℕ), 2 * (Nat.log 2 (4*k*R) + 1) ≤ t →
       4 * (k : ℝ) * R < (16 / 9 : ℝ) ^ t := by
+  sorry
+
+theorem overlap_formula :
+    ∀ (query : Finset ℕ) (rows blocks : ℕ → Finset ℕ) (i : ℕ),
+      overlap query rows blocks i =
+        ((blocks i).sup (fun j => (query ∩ rows j).card) : ℕ) := by
+  sorry
+
+theorem shortlist_spec :
+    ∀ (models : Finset ℕ) (s : ℕ → ℝ) (b : ℕ),
+      TopK models (shortlist models s b) s (min b models.card) := by
+  sorry
+
+theorem routing_work :
+    ∀ (queries models : Finset ℕ) (s : ℕ → ℕ → ℝ) (b : ℕ),
+      (∑ q ∈ queries, (shortlist models (s q) b).card) =
+        queries.card * min b models.card := by
+  sorry
+
+theorem ancestor_selected :
+    ∀ (models query : Finset ℕ) (rows blocks : ℕ → Finset ℕ) (b i j : ℕ),
+      i ∈ models → i ≤ j → blocks j ⊆ blocks i →
+      j ∈ shortlist models (overlap query rows blocks) b →
+      i ∈ shortlist models (overlap query rows blocks) b := by
+  sorry
+
+theorem retained_hits :
+    ∀ (reports route full reduced : Finset ℕ) (mass : ℕ → ℝ) (k : ℕ),
+      TopK reports full mass (min k reports.card) →
+      TopK (reports ∩ route) reduced mass (min k (reports ∩ route).card) →
+      full ∩ reduced = full ∩ route ∧ (reduced = full ↔ full ⊆ route) := by
+  sorry
+
+theorem consensus_margin :
+    ∀ {E : Type*} (full reduced : Finset ℕ) (mass : ℕ → ℝ) (count : ℕ → E → ℝ)
+      (A B : Finset E) (C : ℝ),
+      (∀ i, 0 ≤ mass i) →
+      (∀ i, 0 ≤ ∑ e ∈ A, count i e) → (∀ i, ∑ e ∈ A, count i e ≤ C) →
+      (∀ i, 0 ≤ ∑ e ∈ B, count i e) → (∀ i, ∑ e ∈ B, count i e ≤ C) →
+      (omitted full reduced mass + omitted reduced full mass) * C <
+        consensusObjective full mass count A - consensusObjective full mass count B →
+      consensusObjective reduced mass count B < consensusObjective reduced mass count A := by
+  sorry
+
+theorem adaptive_work :
+    ∀ (queries models : Finset ℕ) (query rows blocks : ℕ → Finset ℕ) (b minimum : ℕ),
+      let weak := queries.filter fun q => (blocks 0).sup (votes (query q) rows) < minimum
+      (∑ q ∈ queries, (adaptiveRoute models b minimum (query q) rows blocks).card) =
+        weak.card * models.card + (queries.card - weak.card) * min b models.card := by
+  sorry
+
+theorem replacement_mass :
+    ∀ (reports full reduced : Finset ℕ) (mass : ℕ → ℝ) (k : ℕ),
+      (∀ i, 0 ≤ mass i) → TopK reports full mass k →
+      reduced ⊆ reports → reduced.card ≤ k →
+      omitted reduced full mass ≤ omitted full reduced mass := by
+  sorry
+
+theorem consensus_regret :
+    ∀ {E : Type*} (reports full reduced : Finset ℕ) (mass : ℕ → ℝ) (count : ℕ → E → ℝ)
+      (A B : Finset E) (C : ℝ) (k : ℕ),
+      (∀ i, 0 ≤ mass i) → TopK reports full mass k →
+      reduced ⊆ reports → reduced.card ≤ k → 0 ≤ C →
+      (∀ i, 0 ≤ ∑ e ∈ A, count i e) → (∀ i, ∑ e ∈ A, count i e ≤ C) →
+      (∀ i, 0 ≤ ∑ e ∈ B, count i e) → (∀ i, ∑ e ∈ B, count i e ≤ C) →
+      consensusObjective reduced mass count A ≤ consensusObjective reduced mass count B →
+      consensusObjective full mass count A - consensusObjective full mass count B ≤
+        2 * omitted full reduced mass * C := by
+  sorry
+
+theorem root_selected :
+    ∀ (models query : Finset ℕ) (rows blocks : ℕ → Finset ℕ) (b minimum : ℕ),
+      0 ∈ models → 0 < b → (∀ i ∈ models, blocks i ⊆ blocks 0) →
+      0 ∈ adaptiveRoute models b minimum query rows blocks := by
+  sorry
+
+theorem regret_attained :
+    let mass : ℕ → ℝ := fun _ => 1
+    let count : ℕ → Bool → ℝ := fun i e =>
+      if (i = 0 ∨ i = 1) ∧ e = true ∨ i = 2 ∧ e = false then 1 else 0
+    let full : Finset ℕ := {0,1}
+    let reduced : Finset ℕ := {0,2}
+    TopK {0,1,2} full mass 2 ∧ TopK {0,2} reduced mass 2 ∧
+    (∀ i e, 0 ≤ count i e ∧ count i e ≤ 1) ∧
+    consensusObjective reduced mass count {true} = consensusObjective reduced mass count {false} ∧
+    omitted full reduced mass = 1 ∧
+    consensusObjective full mass count {true} - consensusObjective full mass count {false} = 2 := by
   sorry
 
 end CertifiedSelectionChallenge
