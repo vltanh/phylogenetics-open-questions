@@ -4,22 +4,25 @@
 \usepackage[hidelinks]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
-\title{Approximation guarantees for alignment merging with backbone libraries}
-\author{Codex (OpenAI), directed by vltanh}
-\date{3 December 2026 \quad Draft}
+\setlength{\emergencystretch}{3em}
+\newcommand{\OPT}{\mathrm{OPT}}
+\title{Hardness and approximation for alignment merging with backbone libraries}
+\author{}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-The maximum weight trace alignment merging problem of Zaharias, Smirnov,
-and Warnow is approximation-equivalent to ordinary maximum weight trace
-when arbitrary weights are allowed. For the backbone-generated weights
-used in their experiments, we give two deterministic approximation
-guarantees. Choosing and aligning one representative per participating
-constraint gives an explicit score certificate based on the full support
-counts. Solving smaller projected subproblems gives a $1/B$-approximation
-for a library of $B$ backbone alignments when each backbone meets only a fixed
-number of constraints. We show that a single backbone can still encode any
-unweighted trace instance if its representative counts are unrestricted.
+Maximum weight trace and its alignment merging version admit a polynomial
+algorithm with a fixed positive approximation ratio if and only if
+$\mathrm P=\mathrm{NP}$. We use the maximum weight trace gap obtained
+from the Unique Games Theorem and bounded integer difference equations.
+Hardness persists when weights come from an explicit library of backbone
+alignments, even for a single unrestricted backbone or for a library of
+pairwise alignments. Rounding the weights before realizing the witnesses
+keeps the library polynomial in the binary input length. In the other
+direction, support counts give a deterministic approximation certificate,
+and exact optimization on marked columns gives a complementary bound for
+backbones involving few constraints.
 \end{abstract}
 
 \section{Problem and source}
@@ -32,14 +35,17 @@ any constraint recovers its order. With a nonnegative weight $w_e$ for each
 unordered pair $e$ of columns from different constraints, the score is the sum
 of $w_e$ for pairs assigned to the same output column.
 
-Zaharias et al.\ \cite[§2.1, Definitions 1--2 and Theorem 1, author manuscript
-p.\ 2]{zaharias} introduce this maximum weight trace alignment merging problem
+Zaharias et al.\ \cite[Section 2.1, p.\ 1701]{zaharias} introduce this maximum weight trace alignment merging problem
 (MWT-AM) and ask about polynomial-time constant-factor approximability of MWT
-and MWT-AM \cite[§5, manuscript p.\ 11]{zaharias}. Their formal definition allows
+and MWT-AM \cite[Section 5, p.\ 1710]{zaharias}. Their formal definition allows
 arbitrary nonnegative weights. Their experiments construct weights from a library
-of backbone alignments on sampled subsets of sequences. The two cases have
-different available information. We use the sampled sequences and their given
-backbone alignments as part of our algorithm's input.
+of backbone alignments on sampled subsets of sequences. In the library model we use the sampled sequences and their given
+backbone alignments as part of our algorithm's input. Sequences are labeled, so different samples can have
+identical strings. We use rational weights with binary encodings in
+complexity statements. Assigning natural numbers to columns in strictly
+increasing order within each constraint is equivalent to the ordered
+partition model. Sorting occupied labels and suppressing gaps in their
+numbering preserves every comparison and every score.
 
 \begin{proposition}[Exact equivalence for arbitrary weights]\label{prop:eq}
 MWT and MWT-AM with arbitrary nonnegative weights admit mutually inverse
@@ -63,13 +69,57 @@ Kececioglu and Myers use trees of pairwise traces to obtain a fast heuristic
 \cite[§5.2]{myers}. On $k\ge2$ constraints, taking exact pairwise optima and then a
 maximum-weight spanning tree gives at least $2/k$ of the total of those pairwise
 optima, by averaging over the $k$ stars. The pairwise total is an upper bound on
-the global optimum. A repository draft gives complementary row-length bounds
-\cite{draft}. Neither guarantee is uniform when both the number and lengths of
-constraints grow.
+the global optimum. The gap below
+concerns a ratio independent of both the number and length of the rows.
+
+\begin{theorem}[Unrestricted weights]\label{th:hard}
+For every fixed rational $0<\eta<1/2$, it is NP-hard in either problem
+to distinguish $\OPT\ge(1-\eta)W$ from $\OPT\le\eta W$, where $W>0$
+is the total input weight. The positive weights can be integers and the
+positive pairs between any two rows can form an increasing matching.
+A polynomial-time constant-factor approximation exists if and only if
+$\mathrm P=\mathrm{NP}$.
+\end{theorem}
+\begin{proof}
+Use the trace gap of \cite[Theorem 1]{draft}. In that formulation a
+feasible set of matches has components admitting a common order that
+respects every row. A topological order gives an alignment realizing
+all selected matches. Conversely the positive matches realized in an
+alignment give such a trace since every row comparison increases the
+column index. Splitting disconnected components within a column does
+not affect the realized positive weight. Thus the optimum and $W$ are
+preserved. Proposition~\ref{prop:eq} transfers the gap to merging.
+
+For clarity, the external complexity input in \cite{draft} is the
+Unique Games Theorem \cite{ug,mosh} together with the bounded
+difference gap \cite[Theorem I.1]{owz}. This gives arbitrarily small
+fixed completeness loss and soundness for equations $X_i-X_j=d$
+with $|d|\le q$ for a suitable fixed $q$. Soundness modulo $q$ also
+bounds integer assignments. The reduction retains a heaviest difference
+per row pair after grouping identical equations. On each pair discarding
+a satisfied difference loses at most the weight of the unsatisfied ones.
+With total retained weight $B'$ and best satisfied weight $V$, rows of
+length $2q$ carry $q$ matches of offset $d$ per equation. Integer shifts
+give score $qV$. In the reverse direction take an assignment optimal
+in the box $\{0,\ldots,2q-1\}$ per variable. For each column separately,
+substitute the positions present there into that assignment. Maximality
+bounds the column weight by the original satisfied weight incident to
+the substituted variables. Each equation is charged in at most $4q$
+columns, giving $\OPT\le 4qV$. These inequalities, with $W=qB'$, are the
+basis of the cited gap. The source proof handles loops, normalization
+and the case of insufficient retained weight.
+
+For a proposed ratio $\rho>0$, choose $\eta$ with $\rho(1-\eta)>\eta$.
+The returned score distinguishes the cases. Conversely a polynomial
+certificate lists the ordered columns. Under $\mathrm P=\mathrm{NP}$,
+clear denominators, binary search the attainable score and fix a witness
+bit by bit using prefix feasibility. The product of denominators has
+polynomial bit length.
+\end{proof}
 
 \section{Derandomized representative selection}
 Use the following weight definition from the authors' experiment
-\cite[§2.3.1, manuscript pp.\ 4--5]{zaharias}. A backbone $b$ aligns a set of
+\cite[Section 2.3.1, p.\ 1703]{zaharias}. A backbone $b$ aligns a set of
 samples from the constraint alignments. Two sampled letters that appear in
 the same backbone column and come from distinct constraints witness the
 pair $e$ of their original constraint columns. Let $w_{b,e}$ count such letter
@@ -91,7 +141,7 @@ time a merge of the original constraints can be found scoring at least
  \ \ge\ \frac{\sum_e w_e^2}{\sum_b D_b}
  \ \ge\ \frac{\sum_e w_e}{\sum_b D_b}.
 \]
-If $\sum_b D_b=0$ every merge has score zero. In particular, if the library has
+For an empty library return any merge. If $\sum_b D_b=0$ every merge has score zero. In particular, if the library has
 $B$ backbones each sampling at most $r$ representatives per constraint, the
 algorithm attains at least $\mathrm{OPT}/(Br^2)$.
 \end{theorem}
@@ -107,8 +157,18 @@ different constraints the unmatched columns can use separate new locations.
 There is always a slot after the last selected predecessor and before the next
 selected successor, and the columns from one constraint can be inserted
 there in order. A constraint with no selected positions can be added separately.
-The expansion can only add realized pairs.
+Equivalently, write the selected column labels as $p\ge0$, choose
+$S$ larger than any row length, and send each selected column to
+$S(p+1)$. In a zero-based row the label of position $x$ can be taken as
+\[
+ x+\max\bigl(\{0\}\cup\{S(p_y+1)-y:y\le x\text{ selected}\}\bigr).
+\]
+Offsets strictly increase at selected positions since increasing a
+selected label adds at least $S$ before subtracting the position
+difference. Thus the map is strictly increasing, and on selected
+positions it preserves equalities and inequalities exactly.
 
+A missing sample set uses one dummy choice with no letters.
 For a pair $e$ of original columns, distinct support occurrences on a fixed
 backbone come from distinct ordered choices of representatives for its two
 constraints. A representative sequence contributes at most one letter in each
@@ -119,7 +179,7 @@ The expected score from just these witnesses is $C_b$.
 
 Fix each constraint's representative in turn to maximize its conditional
 expected witnessed score. The average over that constraint's choices is
-the old conditional expectation, so the value never decreases. It can be
+the conditional expectation before fixing the choice, so the value never decreases. It can be
 computed from the witness list. A witness contributes $w_e$ multiplied by
 zero or one for a fixed endpoint and by $1/m_{b,i}$ for an unfixed endpoint $i$.
 In choosing a representative for $i$, sum the contribution of every incident
@@ -151,8 +211,8 @@ In time polynomial in the input and
 one can find a merge of score at least $\mathrm{OPT}/B$ when $B\ge1$.
 In particular, for bounded $k_b$ this is a polynomial-time factor-$1/B$
 approximation, even with unbounded numbers of representatives for those
-constraints and unbounded lengths. Purely feasible positive support for
-backbone $b$ can be recognized and optimized without the exponential table.
+constraints and unbounded lengths. Whether all positive pairs of a backbone can be realized together can
+be decided without building the table.
 \end{theorem}
 \begin{proof}
 For each $b$, use only weights $w_{b,e}$ on its marked columns. At a vector
@@ -172,14 +232,13 @@ its expanded trace has at least that global score because all weights are
 nonnegative. If the full support of one local problem is feasible, merge
 the endpoints of all its positive edges. Return feasibility if no class
 contains two columns of one constraint and the precedence graph of classes
-is acyclic; a topological ordering then realizes every local weight.
+is acyclic. A topological ordering then realizes every local weight.
 \end{proof}
 
 \begin{proposition}[One unrestricted library member]\label{prop:rep}
-Every unweighted MWT instance is representable with the same pair weights
+Every nonnegative integer-weighted MWT instance is representable with the same pair weights
 using a single backbone, one-letter sampled sequences, and no repeated
-selection of a sequence on that backbone. The construction also works for
-integer-weight instances with size polynomial in the sum of the weights.
+selection of a sequence on that backbone. The size is polynomial in the input size and the sum of the weights.
 \end{proposition}
 \begin{proof}
 In the constraint alignment for each input row, use one column per input
@@ -192,17 +251,74 @@ witness, placing its two dedicated letters there. These are distinct sequences
 with one letter each, so any ordering of the witness columns is a valid
 backbone alignment. Each column contributes exactly its desired unit occurrence
 to the induced pair weights. Summing over any repeated witness yields its
-integer weight. All disjoint row orders and all target pairs have the stipulated
-trace semantics.
+integer weight. For zero total weight one can use a private singleton backbone.
+In the formal array of slots each constraint has space for every
+witness index. An index with no endpoint there is a blank placeholder.
+Dropping those entries leaves every weight unchanged.
 \end{proof}
 
-The practical source construction uses a small library, with ten backbones
-of 200 sequences in its main comparisons. Each of the new bounds uses this
-available library, unlike Proposition~\ref{prop:eq}. The prefix-vector
-algorithm has high polynomial degree when many constraints are represented.
-The representative-selection rule has much lower processing cost and gives
-an explicit per-instance lower bound from the weights. These results leave
-constant-factor approximation for unrestricted MWT and MWT-AM open.
+\begin{proposition}[Pairwise backbones]\label{prop:pairs}
+On singleton constraints, every nonnegative integer weighting of total
+mass $W$ is realized by a library of $W$ pairwise alignments. Each
+backbone contributes a single positive match.
+\end{proposition}
+\begin{proof}
+Make one backbone per unit of weight. To realize positions $x,y$ in
+distinct sequences, place position $t$ of the first at $2(t+y)$ and
+position $u$ of the second at $2(u+x)+\mathbf{1}_{u\ne y}$.
+These labels increase strictly along both sequences. Equality requires
+$u=y$ by parity and then $t=x$. Remove unused column labels.
+The weighting rule counts repeated appearances of a pair separately.
+\end{proof}
+
+\begin{theorem}[Hardness with an explicit library]\label{th:library}
+The gap in Theorem~\ref{th:hard} holds even if an explicit backbone
+library generating the weights is part of the input. It holds separately
+for a single backbone as in Proposition~\ref{prop:rep} and for pairwise
+backbones as in Proposition~\ref{prop:pairs}.
+\end{theorem}
+\begin{proof}
+Fix an integer $a\ge3$ with $1/a\le\eta$ and use Theorem~\ref{th:hard}
+at gap parameter $1/(2a)$. Let $m$ denote the number of positive pairs
+and $W>0$ their total weight. A unit expansion of binary weights may
+take exponential space. Instead put
+\[
+ R=2am,\qquad w'_e=\left\lfloor Rw_e/W\right\rfloor,\qquad U=\sum_e w'_e.
+\]
+For every trace with original and rounded scores $s,t$ respectively,
+summing the floor bounds gives
+\[
+ R-m\le U\le R,\qquad Wt\le Rs\le W(t+m).
+\]
+In particular $U\ge R/2>0$. A yes witness has
+$t\ge (1-1/(2a))R-m=(1-1/a)R\ge(1-1/a)U$.
+In a no instance every $t\le R/(2a)\le U/a$. Removing zero weights
+preserves the increasing matching condition. Each representation uses
+at most $R$ unit witnesses, so even writing the gapped alignments
+explicitly takes polynomial space and time. In the single-backbone
+construction all constraint columns and their orders are retained, so
+the same trace scores apply. The pairwise construction keeps the
+sequences themselves. This proves both claims.
+\end{proof}
+
+The first restriction allows many representatives on one backbone.
+The second allows many backbones with very few participants each.
+Neither contradicts the simultaneous bounds in
+Theorems~\ref{th:rep} and~\ref{th:local}.
+The hardness statements concern worst-case supplied alignments. They
+make no distributional assertion about random samples aligned by MAFFT
+in the experiments of \cite{zaharias}.
+
+\section{Scope of the formal argument}
+The Lean model uses the ordered labels of Proposition~\ref{prop:eq}
+for both problems. It works with integer weights. The source trace gap
+is an input from \cite{draft}. The library proofs cover the scaled
+scores and gap inequalities, both representations, extension of partial
+labels, conditional averaging, the support certificate and the transfer
+from marked optima. The complexity reductions, interpretation of physical
+alignments, running times, prefix recurrence and feasibility test are
+mathematical arguments in the text. The underlying external complexity
+theorems are cited results.
 
 \begin{thebibliography}{9}
 \bibitem{zaharias} P. Zaharias, V. Smirnov, and T. Warnow.
@@ -215,7 +331,12 @@ multiple sequence alignment. \emph{CPM 1993}, 106--119.
 \bibitem{myers} J. Kececioglu and E. Myers. Combinatorial algorithms for
 DNA sequence assembly. \emph{Algorithmica} 13, 7--51, 1995.
 \href{https://doi.org/10.1007/BF01188580}{DOI}.
-\bibitem{draft} Earlier repository draft on approximation by row length and
-displacement. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/560}{Pull request 560}.
+\bibitem{draft} \emph{Hardness and approximation bounds for maximum-weight trace}.
+\href{https://github.com/vltanh/phylogenetics-open-questions/blob/3decf7847487a1984b830d5d44edf770d8f83e15/answers/packages/kececioglu1993.4-trace-distortion/docs/paper.pdf}{Catalogue manuscript}, Section 2.
+\bibitem{owz} R. O'Donnell, Y. Wu, and Y. Zhou.
+\href{https://www.cs.cmu.edu/~yuanzhou/papers/linz.pdf}{Hardness of Max-2Lin and Max-3Lin over integers, reals, and large cyclic groups}.
+\bibitem{ug} \href{https://github.com/openai/math/blob/main/preprints/The-Unique-Games-Theorem-September-23-2026/paper.pdf}{The Unique Games Theorem}. Preprint, 2026.
+\bibitem{mosh} D. Moshkovitz. On the Proof of the Unique Games Conjecture.
+\href{https://eccc.weizmann.ac.il/report/2026/353/}{ECCC TR26-353}, 2026, Theorem 2.
 \end{thebibliography}
 \end{document}
