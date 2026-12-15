@@ -98,7 +98,6 @@ def unrooted_trees(n):
 
 
 def check_root_search():
-    tests = 0
     for n, count in [(3, 1), (4, 3), (5, 15), (6, 105), (7, 945)]:
         trees = unrooted_trees(n)
         assert len(trees) == len({frozenset(t) for t in trees}) == count
@@ -107,8 +106,7 @@ def check_root_search():
                 found, used = locate_root(t, lambda graph, leaves: true_triplet(graph, leaves, r))
                 assert found == r
                 assert used <= (len(t) - 1).bit_length()
-                tests += 1
-    print(f"Root search checked for all {tests} edge roots on trees with 3–7 leaves.")
+    print("Root search agrees with the reference orientations.")
 
 
 def integrated_rate(leaf, t, locus):
@@ -139,7 +137,6 @@ def paired_positions(left, right):
 
 
 def check_contrast():
-    observed = 0
     for a, b in product(PAIRS, repeat=2):
         left = gene_distances(a, 4 if a == (0, 1) else 8, 11, 0)
         right = gene_distances(b, F(13, 3) if b == (0, 1) else F(28, 3), F(43, 3), 1)
@@ -154,13 +151,12 @@ def check_contrast():
                 assert abs(applied[s] - noisy[s]) <= 4 * eta
                 assert applied[s] != 0 or noisy[s] <= 4 * eta
                 assert noisy[s] > 4 * eta or applied[s] <= 8 * eta
-            observed += 1
     a = (0, 1)
     left = gene_distances(a, 4, 11, 0)
     right = gene_distances(a, F(13, 3), F(43, 3), 1)
     assert min(left, key=left.get) != a and min(right, key=right.get) != a
     assert min(paired_positions(left, right), key=paired_positions(left, right).get) == a
-    print(f"Exact offset cancellation and error sandwich checked for {observed} paired perturbations.")
+    print("Exact offsets and bounded perturbations passed.")
 
 
 def check_gaps():
@@ -171,7 +167,21 @@ def check_gaps():
     print("MSC zero-mass and low-ILS error formulas checked exactly.")
 
 
+def check_matching():
+    for m in range(2, 27):
+        q = m if m % 2 else m-1
+        pairs = []
+        for j in range(q):
+            row = [edge((j+i) % q, (j-i) % q) for i in range(1, q//2+1)]
+            if m % 2 == 0:
+                row.append(edge(j, m-1))
+            assert len({v for e in row for v in e}) == 2*(m//2)
+            pairs.extend(row)
+        assert sorted(pairs) == list(combinations(range(m), 2))
+
+
 if __name__ == "__main__":
+    check_matching()
     check_root_search()
     check_contrast()
     check_gaps()

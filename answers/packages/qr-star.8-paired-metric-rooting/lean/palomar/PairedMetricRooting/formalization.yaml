@@ -1,8 +1,12 @@
 version: v0.4
 project:
   name: Species-tree rooting by contrasts of paired gene distances
-  description: Paired gene-distance contrasts under the multispecies coalescent, a
-    logarithmic-query root locator, and low-ILS comparisons.
+  description: A paired-distance vote uses estimated gene-tree lengths to locate the root on a supplied unrooted
+    species topology. Under the multispecies coalescent with population-specific rates and a shared additive locus
+    effect, the method has finite risk bounds and uses logarithmically many triplet queries. Two exact gene metrics
+    suffice with high probability as incomplete lineage sorting vanishes, while topology observations alone can
+    require exponentially many loci. In a controlled sequence experiment the pooled vote improves exact recovery
+    over QR-STAR, including at low lineage sorting discordance.
   authors:
   - Formal Phylogenetics contributors
   responsible_maintainers:
@@ -17,13 +21,15 @@ classification:
   - 05C05
 sources:
 - title: Species-tree rooting by contrasts of paired gene distances
-  authors:
-  - Formal Phylogenetics contributors
   type: original-proof
-  relationship: other
-  location: answers/packages/qr-star.8-paired-metric-rooting/docs/paper.pdf
-- title: Statistically Consistent Rooting of Species Trees Under the Multispecies
-    Coalescent Model
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean verifies contrast identities, the paired atom from marginal bounds, error control, independent-sample
+    concentration, pooled voting with dependent matchings, halving and path risk, the log correction, lower-bound
+    arithmetic and rate realization. The manuscript supplies the coalescent marginal and hazard argument, tree
+    separator, matching construction, translated-cube limit and dated-tree realizations. Experiments and implementation
+    are separate checks.
+- title: Statistically Consistent Rooting of Species Trees Under the Multispecies Coalescent Model
   authors:
   - Yasamin Tabatabaee
   - Sébastien Roch
@@ -33,8 +39,7 @@ sources:
   location: Section 6, p. 54
   id: doi:10.1007/978-3-031-29119-7_3
   author_endorsement: not-contacted
-- title: 'QR-STAR: A Polynomial-Time Statistically Consistent Method for Rooting Species
-    Trees Under the Coalescent'
+- title: 'QR-STAR: A Polynomial-Time Statistically Consistent Method for Rooting Species Trees Under the Coalescent'
   authors:
   - Yasamin Tabatabaee
   - Sébastien Roch
@@ -44,8 +49,8 @@ sources:
   location: Section 6, p. 1168, registered question qr-star.8
   id: doi:10.1089/cmb.2023.0185
   author_endorsement: not-contacted
-- title: A stochastic Farris transform for genetic data under the multispecies coalescent
-    with applications to data requirements
+- title: A stochastic Farris transform for genetic data under the multispecies coalescent with applications to
+    data requirements
   authors:
   - Gautam Dasarathy
   - Elchanan Mossel
@@ -53,12 +58,10 @@ sources:
   - Sébastien Roch
   type: article
   relationship: background
-  location: Conditional distance contrast, author preprint Section 3.1, Propositions
-    1–2
+  location: Conditional distance contrast, author preprint Section 3.1, Propositions 1–2
   id: doi:10.1007/s00285-022-01731-5
   author_endorsement: not-contacted
-- title: Identifying the rooted species tree from the distribution of unrooted gene
-    trees under the coalescent
+- title: Identifying the rooted species tree from the distribution of unrooted gene trees under the coalescent
   authors:
   - Elizabeth S. Allman
   - James H. Degnan
@@ -68,79 +71,137 @@ sources:
   location: Proposition 1 and proof, three-taxon gene probabilities
   id: doi:10.1007/s00285-010-0355-7
   author_endorsement: not-contacted
+related_formalizations: []
 status:
-  scope: Eleven proof obligations remain unfinished. The coalescent law, interval
-    density and independent pairing, concentration, centroid queries, and cube translation
-    remain manuscript bridges. Lean and Comparator compilation were deferred.
-  sorry_count: 11
+  scope: Lean verifies contrast identities, the paired atom from marginal bounds, error control, independent-sample
+    concentration, pooled voting with dependent matchings, halving and path risk, the log correction, lower-bound
+    arithmetic and rate realization. The manuscript supplies the coalescent marginal and hazard argument, tree
+    separator, matching construction, translated-cube limit and dated-tree realizations. Experiments and implementation
+    are separate checks.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6.2
-    framework: OpenAI Codex
-    tool_setup: Primary-literature audit, exhaustive root-query and rational contrast
-      checks, and manuscript and Lean drafts.
-    prompting_notes: Quantify the rooting information from estimated branch lengths
-      under the direction of The-Anh Vu-Le.
-  spend_usd: not tracked
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    prompting_notes: Check contrast identities, sampling, tree queries, pooled votes, minimax risks and empirical
+      rooting accuracy.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 fidelity:
-  divergences: The conditional contrast algebra, preimage width, interval mixture,
-    error comparisons, finite search arithmetic, and lower-bound calculations are
-    represented explicitly. The stochastic, graph, concentration, and prior-limit
-    models remain manuscript bridges.
+  divergences: Lean verifies contrast identities, the paired atom from marginal bounds, error control, independent-sample
+    concentration, pooled voting with dependent matchings, halving and path risk, the log correction, lower-bound
+    arithmetic and rate realization. The manuscript supplies the coalescent marginal and hazard argument, tree
+    separator, matching construction, translated-cube limit and dated-tree realizations. Experiments and implementation
+    are separate checks.
 review:
-  status: self-assessed
-  reviewers:
-  - none
-  notes: Checked manuscript correspondence, exact distance comparisons and exhaustive
-    small root-search paths. Lean compilation was deferred.
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
-  namespace: PairedMetricRootingChallenge
+  status: lean-verified
   statements:
-  - source: Lemma 1, three gene-sister cases
-    lean: PairedMetricRootingChallenge.contrast_by_sister
+  - lean: PairedMetricRootingChallenge.contrast_by_sister
     module: PairedMetricRooting.Solution
-    status: sorry
-  - source: Lemma 1, width of a time preimage
-    lean: PairedMetricRootingChallenge.rate_preimage_width
+    status: lean-verified
+    source: Lemma 1, three gene-sister cases
+  - lean: PairedMetricRootingChallenge.rate_preimage_width
     module: PairedMetricRooting.Solution
-    status: sorry
-  - source: Lemma 1, atom and enlarged interval
-    lean: PairedMetricRootingChallenge.paired_atom
+    status: lean-verified
+    source: Lemma 1, width of a time preimage
+  - lean: PairedMetricRootingChallenge.paired_atom
     module: PairedMetricRooting.Solution
-    status: sorry
-  - source: Equation (4) and Theorem 2, two-locus remainder
-    lean: PairedMetricRootingChallenge.gap_and_two_locus
+    status: lean-verified
+    source: Lemma 1, atom and enlarged interval
+  - lean: PairedMetricRootingChallenge.gap_and_two_locus
     module: PairedMetricRooting.Solution
-    status: sorry
-  - source: Theorem 2, deterministic distance-error sandwich
-    lean: PairedMetricRootingChallenge.error_sandwich
+    status: lean-verified
+    source: Equation (4) and Theorem 2, two-locus remainder
+  - lean: PairedMetricRootingChallenge.vote_certificate
     module: PairedMetricRooting.Solution
-    status: sorry
-  - source: Theorem 2, concentration-to-ranking implication
-    lean: PairedMetricRootingChallenge.strict_triplet_ranking
+    status: lean-verified
+    source: Theorem 7, unsafe votes on failure
+  - lean: PairedMetricRootingChallenge.pooled_risk
     module: PairedMetricRooting.Solution
-    status: sorry
-  - source: Theorem 3, integer candidate-set halving
-    lean: PairedMetricRootingChallenge.halving_step
+    status: lean-verified
+    source: Theorem 7, pooled triplet risk
+  - lean: PairedMetricRootingChallenge.common_observation_risk
     module: PairedMetricRooting.Solution
-    status: sorry
-  - source: Equation (9), deterministic clipped JC estimate
-    lean: PairedMetricRootingChallenge.jc_distance_error
+    status: lean-verified
+    source: Theorem 4, common-observation lower bound
+  - lean: PairedMetricRootingChallenge.three_root_prior
     module: PairedMetricRooting.Solution
-    status: sorry
-  - source: Theorem 4, common-observation lower bound
-    lean: PairedMetricRootingChallenge.common_observation_risk
+    status: lean-verified
+    source: Proposition 5, three-root one-metric minimax calculation
+  - lean: PairedMetricRootingChallenge.realize_species_substitution_length
     module: PairedMetricRooting.Solution
-    status: sorry
-  - source: Proposition 5, three-root one-metric minimax calculation
-    lean: PairedMetricRootingChallenge.three_root_prior
+    status: lean-verified
+    source: Proposition 6, realizing the common species substitution metric
+  - lean: PairedMetricRootingChallenge.nearest_one
     module: PairedMetricRooting.Solution
-    status: sorry
-  - source: Proposition 6, realizing the common species substitution metric
-    lean: PairedMetricRootingChallenge.realize_species_substitution_length
+    status: lean-verified
+    source: Theorem 7, strict pair vote
+  - lean: PairedMetricRootingChallenge.gap_mono
     module: PairedMetricRooting.Solution
-    status: sorry
+    status: lean-verified
+    source: Theorem 3, nonnegative length bound
+  - lean: PairedMetricRootingChallenge.one_pair
+    module: PairedMetricRooting.Solution
+    status: lean-verified
+    source: Theorem 2, single-pair bound
+  - lean: PairedMetricRootingChallenge.pair_risk
+    module: PairedMetricRooting.Solution
+    status: lean-verified
+    source: Theorem 7, joint concordance
+  - lean: PairedMetricRootingChallenge.matching_vote
+    module: PairedMetricRooting.Solution
+    status: lean-verified
+    source: Theorem 7, across-matching concentration
+  - lean: PairedMetricRootingChallenge.paired_product
+    module: PairedMetricRooting.Solution
+    status: lean-verified
+    source: Lemma 1, independent pairing and residual interval bound
+  - lean: PairedMetricRootingChallenge.triplet_risk
+    module: PairedMetricRooting.Solution
+    status: lean-verified
+    source: Theorem 2, probability of a ranking error
+  - lean: PairedMetricRootingChallenge.uniform_risk
+    module: PairedMetricRooting.Solution
+    status: lean-verified
+    source: Theorem 4, common observation over all roots
+  - lean: PairedMetricRootingChallenge.path_length
+    module: PairedMetricRooting.Solution
+    status: lean-verified
+    source: Theorem 3, halving along the true path
+  - lean: PairedMetricRootingChallenge.path_risk
+    module: PairedMetricRooting.Solution
+    status: lean-verified
+    source: Theorem 3, true-path union bound
+  - lean: PairedMetricRootingChallenge.upper_frequency
+    module: PairedMetricRooting.Solution
+    status: lean-verified
+    source: Theorem 2, upper tail
+  - lean: PairedMetricRootingChallenge.lower_frequency
+    module: PairedMetricRooting.Solution
+    status: lean-verified
+    source: Theorem 2, lower tail
+  - lean: PairedMetricRootingChallenge.error_sandwich
+    module: PairedMetricRooting.Solution
+    status: lean-verified
+    source: Theorem 2, deterministic distance-error sandwich
+  - lean: PairedMetricRootingChallenge.strict_triplet_ranking
+    module: PairedMetricRooting.Solution
+    status: lean-verified
+    source: Theorem 2, concentration-to-ranking implication
+  - lean: PairedMetricRootingChallenge.halving_step
+    module: PairedMetricRooting.Solution
+    status: lean-verified
+    source: Theorem 3, integer candidate-set halving
+  - lean: PairedMetricRootingChallenge.jc_distance_error
+    module: PairedMetricRooting.Solution
+    status: lean-verified
+    source: Equation (9), deterministic clipped JC estimate

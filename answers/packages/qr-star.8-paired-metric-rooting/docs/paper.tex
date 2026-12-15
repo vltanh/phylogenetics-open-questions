@@ -7,7 +7,7 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \title{Species-tree rooting by contrasts of paired gene distances}
 \author{Formal Phylogenetics contributors}
-\date{December 3, 2026}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -24,7 +24,10 @@ distances and a root search using logarithmically many
 triplet queries. With exact gene metrics, two loci suffice
 with probability tending to one in a low-discordance
 limit, whereas a topology-only estimator requires
-exponentially many loci there.
+exponentially many loci there. A rule using every pair of loci
+requires no error threshold. It improves exact root recovery over
+QR-STAR in a controlled sequence experiment, with no corresponding
+advantage on the high-ILS S201 benchmark.
 \end{abstract}
 
 \section{Question and model}
@@ -63,9 +66,10 @@ for each taxon \(x\) in the resulting gene metric.
 None of these lengths or functions is needed as an
 input to the method. The finite robustness guarantee
 uses bounds \(r_0\) and \(\kappa\).
-The estimator needs a bound \(\eta\) on the errors
+The threshold estimator uses a bound \(\eta\ge0\) on the errors
 in the input pair distances. It takes \(\eta=0\)
-for exact metrics.
+for exact metrics in exact arithmetic. The voting rule below
+uses no rate or error bounds as inputs.
 
 Dasarathy, Mossel, Nowak and Roch
 \cite[\S3.1, Propositions 1--2 in the author preprint]{farris}
@@ -150,7 +154,13 @@ On any other pair of categories, at least one contrast
 has the interval bound. Conditioning on the other
 independent contrast translates the interval and gives
 the same bound for their difference. In particular,
-zero has no additional probability on this event.
+zero has no additional probability on this event. More explicitly,
+put \(C=(1-p_{xy})\kappa/(2r_0)\). The subprobability off the atom
+has interval bound \(Cw\) at either locus. Integrating first over
+the second contrast away from its atom gives at most \(Cw\)
+by translation and reflection. On its atom the first contrast
+off its atom contributes at most \(p_{xy}Cw\). Thus the residual
+bound for the difference is \((1-p_{xy}^2)\kappa w/(2r_0)\).
 \end{proof}
 
 If the species sister pair is \(xy\) and its species
@@ -205,7 +215,7 @@ distance errors. On \(\mathcal E\), the true sister score
 dominates the true-zero count, and each rival score is
 bounded by its enlarged-interval count. With probability
 at least \(1-3e^{-Nd^2/2}\) these three sample proportions
-are within \(d/2\) on the relevant side of their respective
+are strictly within \(d/2\) on the relevant side of their respective
 means, giving strict correct ranking. This uses the
 one-sided Hoeffding inequality for independent bounded
 variables, including non-identically distributed loci.
@@ -226,8 +236,7 @@ Assume the species root lies in the interior of one
 edge of the unrooted binary topology. At an internal
 vertex \(v\), choose one taxon from each of its
 three incident components. The rooted species triple
-identifies which direction from \(v\) contains the root:
-the other two components give the sister pair.
+identifies which direction from \(v\) contains the root. The other two components give the sister pair.
 The root edge itself belongs to the direction if it
 is incident with \(v\).
 
@@ -236,7 +245,7 @@ Let \(n\ge3\) and \(Q=\lceil\log_2(2n-3)\rceil\).
 There is a deterministic adaptive query algorithm that
 finds the species root in at most \(Q\) correct rooted
 triplet queries. For the paired-distance rule, let
-\(t_*\) be a lower bound on the internal length in the
+\(t_*\ge0\) be a lower bound on the internal length in the
 triplets queried along the true path. Then (6) and (7)
 give the root-error bounds
 \[
@@ -257,7 +266,7 @@ Maintain the connected subtree consisting of candidate
 root edges, initially the entire tree. If it has \(M>1\)
 edges, choose a vertex at which no direction contains
 more than \(\lceil M/2\rceil\) candidate edges. Such a
-vertex exists: orient an edge toward an endpoint when
+vertex exists. Orient an edge toward an endpoint when
 the arm in that direction, including the edge itself,
 contains more than \(\lceil M/2\rceil\) candidate
 edges. The two arm counts sum to \(M+1\), so no
@@ -278,8 +287,8 @@ of queries along the correct path is fixed by the species
 root. If the procedure fails, it had an incorrect call at
 one of those fixed queries. Therefore a union bound over
 that path applies even though the algorithm reuses the same
-loci at every step. The deterministic triplet bounds give
-(8). If the unrooted tree is correct only on an event,
+loci at every step. Both factors of \(\Gamma\) are nonnegative and increasing on
+\([0,\infty)\). The deterministic triplet bounds therefore give (8). If the unrooted tree is correct only on an event,
 its own error probability can be added by a further union
 bound.
 \end{proof}
@@ -289,11 +298,13 @@ or distances estimated from per-locus sequence alignments.
 For example, suppose each locus has \(k\) conditionally
 iid JC sites, branch lengths are in expected substitutions
 per site, and the true queried gene distances are at most
-\(D\). Clip the corrected empirical correlation to
+\(D\). For a mismatch proportion \(\widehat h\), clip
+\(1-4\widehat h/3\) to
 \([e^{-4D/3}/2,1]\). A mismatch-proportion error of
 at most \(\eta e^{-4D/3}/2\) guarantees distance error
-at most \(\eta\), by the log derivative bound on this
-interval. Thus for \(\eta>0\) a bound on the first term in
+at most \(\eta\), since clipping does not increase the correlation error
+and the derivative of the corrected log distance has magnitude at
+most \(3e^{4D/3}/2\) on this interval. Thus for \(\eta>0\) a bound on the first term in
 (8) is
 \[
    \Pr\{\text{a true-path gene distance exceeds }D\}
@@ -353,9 +364,11 @@ is large. More generally its scale is \(e^L/(n-2)\)
 when \((n-2)e^{-L}\) is small. The comparison is between
 different observations from each gene. Estimating long
 gene distances can be difficult, as (9) quantifies.
-Earlier exact-law work on rooting from unrooted
-topologies studies sharper lower bounds and different
-families; see the audit accompanying this draft.
+Over a family realizing all \(k=2n-3\) roots the factor \(1/2\)
+in (10) improves to \(1-1/k\). On the common observation some
+root has conditional success at most \(1/k\) because all output
+probabilities sum to at most one. This applies with the common
+species metric constructed below as well.
 
 \begin{proposition}\label{prop:one}
 For three taxa, if the unknown fixed pendant additions
@@ -400,7 +413,7 @@ For each possible rooted topology assign each vertex
 calendar time \(K\) times the greatest number of edges
 on a descending path to a leaf. Take \(K>L/\kappa\)
 and constant hazard \(\kappa\). Every population
-interval has calendar duration between \(K\) and
+interval below the root has calendar duration between \(K\) and
 \((n-1)K\), so the internal coalescent lengths exceed
 \(L\). Prescribe substitution length \(M\) on each
 unrooted edge, where \(M\ge2r_0(n-1)K\).
@@ -409,7 +422,7 @@ edge or \(M/2\) on each of the two edges created by
 subdividing the root edge. In each rooted population
 choose mutation rate equal to its target length
 divided by its calendar duration. These rates are at
-least \(r_0\). Set \(\nu_\ell=0\) and take zero pendant
+least \(r_0\). Use rate \(r_0\) above the root. Set \(\nu_\ell=0\) and take zero pendant
 additions. The exact unrooted species substitution
 metric is the same for all \(2n-3\) possible roots.
 Their equal-prior success is therefore at most
@@ -421,20 +434,173 @@ common when the species substitution metric is appended,
 so the same lower bound applies.
 \end{proof}
 
-This analysis establishes a low-ILS regime in which
-gene length information helps and gives a deterministic
-distance-error tolerance. Empirical comparisons with
-QR-STAR, unrestricted locus-specific lineage rates, and
-species-length rooting under additional calibrations
-remain directions for further work.
+\section{Voting without a supplied distance tolerance}
 
-\paragraph{Credits.}
-Yasamin Tabatabaee, S\'ebastien Roch and Tandy Warnow
-posed the question. The-Anh Vu-Le directed this work.
-OpenAI Codex (GPT-6.2) assisted with the mathematical
-draft, finite checks, and Lean statements.
+For each pair of loci vote for the sister pair with smallest absolute
+estimated paired contrast. Choose the most frequent vote.
+Break ties deterministically, using taxon order for the outgroup
+in the implementation. Use either consecutive disjoint pairs or
+all unordered pairs. No tolerance enters this algorithm. A bound
+\(\eta\) still appears in its guarantee.
 
+\begin{theorem}[Nearest contrast and pooled votes]\label{thm:pool}
+Write \(s=8\eta\kappa/r_0\), \(p=1-2e^{-t}/3\) and
+\(e=1-p^2(1-s)\). For a single pair of loci both the threshold and
+nearest rules have triplet error at most
+\(\Pr(\mathcal E^c)+e\), with
+\(e\le 4e^{-t}/3+s\).
+If \(e<1/2\), either voting scheme on \(m\ge 2\) loci has triplet
+error at most
+\[
+ \Pr(\mathcal E^c)+\exp\{-2\lfloor m/2\rfloor(1/2-e)^2\}.
+ \tag{11}
+\]
+The same bound holds for root error with the exponential term
+multiplied by \(Q\), evaluating \(e\) at \(t_*\ge0\) and requiring
+\(e(t_*)<1/2\).
+\end{theorem}
+
+\begin{proof}
+Suppose the correct pair is \(xy\). Denote the between-locus
+differences in distances \(xz,yz,xy\) by \(X,Y,Z\).
+On the event \(A\) that both gene sisters are \(xy\), of
+probability \(p^2\), we have \(X=Y\). Thus both rival magnitudes
+equal \(|Z-Y|\). Conditional on \(A\), independence and the
+interval bound in Lemma~1 give probability at most \(s\) for
+\(|Z-Y|\le 8\eta\). Only one interval test is needed.
+Call a pair safe if the correct ideal contrast is zero and both
+rival magnitudes exceed \(8\eta\). The probability of an unsafe
+pair is at most \(1-p^2+p^2s=e\). On \(\mathcal E\), safe pairs
+vote correctly, since the estimated correct magnitude is at most
+\(4\eta\) and its competitors are strictly larger. This proves
+the first claim and sharpens (7) and the corresponding part of (8).
+The bound on \(e\) follows from \(1-p^2\le4e^{-t}/3\).
+
+Partition the unordered pairs into matchings of size
+\(N=\lfloor m/2\rfloor\). For an even number of vertices, fix
+one vertex and index the rest modulo \(m-1\). In round \(j\) pair
+the fixed vertex with \(j\) and pair \(j+i\) with \(j-i\)
+for \(1\le i\le(m-2)/2\). Every pair among the rotating vertices
+has a unique midpoint since the modulus is odd. For odd \(m\)
+add a dummy vertex and delete its matches. The disjoint version
+uses just one matching.
+
+In a matching the unsafe indicators are independent, each with
+mean at most \(e\). The centered sum has moment generating
+function at \(\lambda\) bounded by \(\exp(N\lambda^2/8)\)
+by Hoeffding's lemma~\cite{hoeffding}. For \(K\) matchings,
+H\"older's inequality bounds the moment generating function of
+the sum of their centered sums by \(\exp(NK^2\lambda^2/8)\),
+even when they share loci. On \(\mathcal E\), an incorrect result
+requires at least half of the \(NK\) votes to be unsafe. The
+exponential bound with \(\lambda=4(1/2-e)/K\) gives (11).
+A union bound along the true path proves the last assertion.
+Here \(s<1\), so \(e\) is nonincreasing in \(t\).
+\end{proof}
+
+\section{Tests with estimated gene lengths}
+
+\paragraph{Controlled comparison.}
+Each trial draws a uniform labelled unrooted topology on eight taxa
+by successively inserting leaves on uniform edges, then chooses the
+true root uniformly among edges. Deleting the latest leaf reverses
+the construction. Give leaves height zero and each ancestral node
+height \(L\) plus its maximum child height. Take unit pair hazard.
+For each population, including the root population, independently
+draw a fixed mutation rate uniformly on \([0.003,0.009]\). Each
+locus adds an independent uniform rate in \([0,0.002]\) across all
+populations. Simulate 32 independent MSC genealogies conditional
+on the species model, with independent JC sites within each gene
+conditional on its genealogy.
+
+Estimate gene trees by neighbor joining from JC distances,
+flooring empirical correlations at \(10^{-8}\) and truncating
+negative output limb lengths to zero. The rates and sample sizes
+enter simulation only. Use the supplied true unrooted topology
+for all methods. QR-STAR 1.3.0 uses linear quintet encoding with
+STAR cost, coefficient \(0.01\) and abratio zero as in
+\cite[Appendix C.2]{qrstar}. Its input is the same estimated trees
+as for voting, but only their topologies enter its score. Serialize
+the species tree at the pendant edge of a fixed label independent
+of the truth. This lets the release search all \(2n-3\) edges.
+For a metric query choose the most balanced eligible vertex,
+breaking ties by traversal index, and the least label per arm.
+
+\begin{center}
+\small
+\begin{tabular}{rr|rrr|rrr}
+ & &\multicolumn{3}{c|}{Correct root fraction}&
+ \multicolumn{3}{c}{Mean nCD}\\
+ \(L\)&Sites&QR-STAR&Disjoint&Pooled&QR-STAR&Disjoint&Pooled\\\hline
+ 0.5&500 &.280&.565&.810&.182&.120&.051\\
+ 0.5&5000&.445&.855&.965&.118&.031&.009\\
+ 2&500 &.090&.630&.910&.338&.087&.018\\
+ 2&5000&.070&.975&1.000&.335&.004&.000\\
+ 5&500 &.085&.375&.655&.394&.187&.083\\
+ 5&5000&.080&.970&1.000&.366&.007&.000
+\end{tabular}
+\end{center}
+
+Each row uses 200 independent simulated trials, paired across
+methods. Normalized clade distance (nCD) is the fraction of
+the \(n-2\) nontrivial proper reference clades missed. For exact
+root success, a two-sided exact paired binomial test conditional
+on discordance gives \(P<10^{-21}\) in every row for pooled voting
+against QR-STAR, before multiplicity correction. This tests equal
+success probabilities under each simulation design. The improvement
+persists at low ILS but is sensitive to sequence length. At
+\(L=5\) the pooled result at 500 sites is substantially below its
+5000-site accuracy. The finite-sample bounds include the probability that
+distance control fails. Equation (9) addresses direct JC
+estimation and does not bound the extra error from fitting a tree.
+
+\paragraph{External stress test.}
+The S201 archive of Zhang et al.~\cite{astral} provides estimated
+gene trees for the high-ILS, 500K tree-height conditions of
+\cite[Appendix Table C1]{qrstar}. For each speciation rate we
+use the first 50 estimated trees in each of 50 replicates, with the
+true unrooted species topology. All true roots are pendant. Permute
+taxon labels separately in each replicate, remove support labels
+and serialize the unrooted tree in canonical child order at a fixed
+relabelled leaf. No rooting rule receives the reference root or
+the outgroup name.
+
+\begin{center}
+\begin{tabular}{r|rr|rr}
+ &\multicolumn{2}{c|}{Correct root fraction}&\multicolumn{2}{c}{Mean nCD}\\
+Rate&QR-STAR&Pooled&QR-STAR&Pooled\\\hline
+ \(10^{-7}\)&.16&.04&.02884&.02593\\
+ \(10^{-6}\)&.08&.02&.02925&.02844
+\end{tabular}
+\end{center}
+Here QR-STAR has higher exact success and pooled voting has
+slightly lower mean nCD. Species count, root distribution, ILS,
+mutation process and gene inference differ from the controlled
+comparison. These data do not isolate the effect of any single
+change. An accuracy advantage across arbitrary lineage-specific
+locus rates or estimated species topologies remains unestablished.
+
+\paragraph{Verification boundary.}
+Lean proves the deterministic contrast and error bounds, the
+independent product calculation from marginal atom and interval
+bounds, ranking and voting guarantees with explicit independence
+hypotheses, candidate halving and true-path risk, the JC log
+estimate, and the common-observation and prior comparisons.
+The coalescent derivation of the marginal laws, the tree
+separator and query interpretation, the matching construction,
+the translated-cube limit, and the realization of rooted models
+from topology are given on paper. The executable and experiments
+are separate reproducibility checks.
 \begin{thebibliography}{9}
+\bibitem{hoeffding} W. Hoeffding. Probability inequalities for sums
+of bounded random variables. \emph{Journal of the American Statistical
+Association} 58, 13--30, 1963.
+\href{https://doi.org/10.1080/01621459.1963.10500830}{DOI}.
+\bibitem{astral} C. Zhang, M. Rabiee, E. Sayyari and S. Mirarab.
+ASTRAL-III: polynomial time species tree reconstruction from
+partially resolved gene trees. \emph{BMC Bioinformatics} 19,
+153, 2018. \href{https://doi.org/10.1186/s12859-018-2129-y}{DOI}.
+\href{https://gitlab.com/esayyari/ASTRALIII}{S201 archive}.
 \bibitem{recomb} Y. Tabatabaee, S. Roch and T. Warnow.
 Statistically consistent rooting of species trees under the
 multispecies coalescent model. \emph{RECOMB 2023},
