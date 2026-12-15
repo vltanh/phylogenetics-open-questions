@@ -1,10 +1,10 @@
 module
-
-public import Mathlib
-
-@[expose] public section
-
-noncomputable section
+public import Mathlib.Probability.Moments.SubGaussian
+public import Mathlib.Probability.ProbabilityMassFunction.Integrals
+public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.LinearAlgebra.Matrix.Block
+import Mathlib.Tactic
+@[expose] public noncomputable section
 
 namespace CavenderQuartet
 
@@ -109,6 +109,35 @@ def sampleRisk {n : ℕ} (L : Fin n → Law)
 def radius (n : ℕ) (alpha : ℝ) : ℝ :=
   Real.sqrt (Real.log (14 / alpha) / (2 * n))
 
-end CavenderQuartet
+/-- With probability f copy the input, otherwise redraw a sign of mean m. -/
+def redraw (m f : ℝ) (x y : Bool) : ℝ :=
+  (1 + (f * sign x + (1 - f) * m) * sign y) / 2
 
-end
+def stationary (s : Split) (m : ℝ) (p : Fin 4 → ℝ) (t : ℝ) : Law := fun x =>
+  ∑ u : Bool × Bool, (1 + m * sign u.1) / 2 * redraw m t u.1 u.2 *
+    ∏ i : Fin 4, redraw m (p i) (if side s i then u.1 else u.2) (x i)
+
+/-- A nonstationary tree with a common internal transition and leaf-specific biases. -/
+def drift (z : Pattern) (d : ℝ) : Law := fun x =>
+  ∑ u : Bool × Bool, (1 / 2 : ℝ) * kernel (1/2) u.1 u.2 *
+    ∏ i : Fin 4, redraw ((1-d) * sign (z i)) d (if side .split12 i then u.1 else u.2) (x i)
+
+/-- The root favors the positive sign. Every branch redraw favors the negative sign. -/
+def displaced (z : Pattern) (d : ℝ) : Law := fun x =>
+  ∑ u : Bool × Bool, (1 + (1-d)*sign u.1) / 2 * redraw (d-1) (1-d) u.1 u.2 *
+    ∏ i : Fin 4, redraw (d-1) (if z i then 1-d else d)
+      (if side .split12 i then u.1 else u.2) (x i)
+
+def family (rootOnly : Bool) : Pattern → ℝ → Law :=
+  if rootOnly then displaced else drift
+
+def randomizedRisk {n : ℕ} (L : Fin n → Law) (test : (Fin n → Pattern) → ℝ) : ℝ :=
+  ∑ x, (∏ i, L i (x i)) * test x
+
+def variableMass (L : Law) : ℝ :=
+  ∑ x, if ∀ i, x i = x 0 then 0 else L x
+
+def variableOnly (L : Law) : Law := fun x =>
+  (if ∀ i, x i = x 0 then 0 else L x) / variableMass L
+
+end CavenderQuartet

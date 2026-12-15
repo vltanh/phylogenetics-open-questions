@@ -1,128 +1,161 @@
-version: "v0.4"
-
+version: v0.4
 project:
-  name: "A four-species reticulation test against heterogeneous binary trees"
-  description: >-
-    A finite-sample fourth-moment test controls false positives for binary quartet
-    data from a fixed topology with character-specific CFN branch probabilities.
-    Two positive four-cycle witnesses give an open region of detection and an open
-    region whose full site laws agree with mixtures on one positive resolved tree.
-    Lean is an uncompiled statement and proof draft.
+  name: Testing for hybridization in binary quartets
+  description: Independent binary characters on a common quartet tree obey a testable fourth-moment bound even
+    with asymmetric, character-specific equilibrium frequencies and branch lengths. The test detects some positive
+    four-cycles. Others agree exactly with positive mixtures on a resolved tree. Without a root equilibrium restriction,
+    even one fixed nonhybrid topology makes every level-alpha test reject with probability at most alpha on every
+    alignment. This precludes model-free inference of hybridization.
   authors:
-    - "The-Anh Vu-Le"
+  - Formal Phylogenetics research project
   responsible_maintainers:
-    - "The-Anh Vu-Le"
-  license: "Apache-2.0"
-
+  - The-Anh Vu-Le
+  license: Apache-2.0
 classification:
-  arxiv: ["q-bio.PE", "math.ST"]
-  msc2020: ["92D15", "62G10"]
-
+  arxiv:
+  - q-bio.PE
+  - math.ST
+  msc2020:
+  - 92D15
+  - 62G10
 sources:
-  - title: "A four-species reticulation test against heterogeneous binary trees"
-    authors: ["The-Anh Vu-Le"]
-    type: original-proof
-    relationship: other
-    location: "docs/paper.tex"
-  - title: "Tests of phylogenetic hypotheses under generalized models"
-    authors: ["James A. Cavender"]
-    type: article
-    id: "doi:10.1016/0025-5564(81)90087-0"
-    relationship: background
-    location: "Mathematical Biosciences 54 (1981), pp. 219–223"
-    note: "Four-species binary hybridization question and the heterogeneous common-topology model."
-  - title: "Mixed-up trees: the structure of phylogenetic mixtures"
-    authors: ["Frederick A. Matsen", "Elchanan Mossel", "Mike Steel"]
-    type: article
-    id: "doi:10.1007/s11538-007-9293-y"
-    relationship: background
-    location: "Bulletin of Mathematical Biology 70 (2008), §2.2"
-    note: "Fourier moment formulas and mixture polytope context."
-
+- title: Testing for hybridization in binary quartets
+  type: original-proof
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean proves the tree and cycle bounds from the kernels, variable-site conditioning, the product-law risk
+    bound, open detection and overlap, and the pointwise limit and exact mixtures for the nonstationary families.
+    The manuscript explains root placement, continuous time, conditioning on a set of retained indices, averaging
+    over general regimes and the power limit. The finite examples use separate rational calculations.
+- title: Tests of phylogenetic hypotheses under generalized models
+  authors:
+  - James A. Cavender
+  type: article
+  id: doi:10.1016/0025-5564(81)90087-0
+  relationship: background
+  location: https://doi.org/10.1016/0025-5564(81)90087-0
+  note: Four-species binary hybridization question and the heterogeneous common-topology model.
+- title: Mixed-up trees
+  type: article
+  relationship: background
+  location: https://doi.org/10.1007/s11538-007-9293-y
+related_formalizations: []
 status:
-  scope: >-
-    Exact finite site models and moments, null inequalities and concentration,
-    both witnesses, continuity of open regions, and equality of alignment laws.
-    The library has explicit proof placeholders. Lean compilation is deferred.
-  sorry_count: 13
+  scope: Lean proves the tree and cycle bounds from the kernels, variable-site conditioning, the product-law risk
+    bound, open detection and overlap, and the pointwise limit and exact mixtures for the nonstationary families.
+    The manuscript explains root placement, continuous time, conditioning on a set of retained indices, averaging
+    over general regimes and the power limit. The finite examples use separate rational calculations.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
-
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
-    - method: agent
-      models: ["GPT-6"]
-      framework: "OpenAI Codex"
-      tool_setup: "Literature and repository review, mathematical argument, TeX, exact rational checks, and Lean statement draft."
-      cost:
-        wall_time: "not tracked"
-        spend_usd: "not tracked"
-        hardware: "local machine"
-
+  - method: agent
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    prompting_notes: Derive moment and risk bounds from the transition kernels and prove the nonstationary limitations
+      using the two families in Section 4.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 fidelity:
-  divergences: >-
-    The statistics use finite sums of normalized site masses. The robust null
-    is expressed via common-split moment inequalities and includes the tree
-    regimes and their finite mixtures through separate declarations.
-    Open parameter regions use the product topology on the nine coordinates.
-
+  divergences: Lean proves the tree and cycle bounds from the kernels, variable-site conditioning, the product-law
+    risk bound, open detection and overlap, and the pointwise limit and exact mixtures for the nonstationary families.
+    The manuscript explains root placement, continuous time, conditioning on a set of retained indices, averaging
+    over general regimes and the power limit. The finite examples use separate rational calculations.
 review:
-  status: self-assessed
-  reviewers: []
-  notes: "Statement draft and exact finite computation only. Proofs and elaboration remain unverified."
-
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
-  namespace: "CavenderQuartetChallenge"
+  status: lean-verified
   statements:
-    - source: "Lemma 1"
-      lean: "CavenderQuartetChallenge.tree_cherry_bounds"
-      module: "CavenderQuartet.Solution"
-      status: stated
-    - source: "Lemma 1"
-      lean: "CavenderQuartetChallenge.cycle_moments"
-      module: "CavenderQuartet.Solution"
-      status: stated
-    - source: "Theorem 2 and proof"
-      lean: "CavenderQuartetChallenge.mixture_null"
-      module: "CavenderQuartet.Solution"
-      status: stated
-    - source: "Theorem 2 and proof"
-      lean: "CavenderQuartetChallenge.average_null"
-      module: "CavenderQuartet.Solution"
-      status: stated
-    - source: "Theorem 2 and proof"
-      lean: "CavenderQuartetChallenge.score_error"
-      module: "CavenderQuartet.Solution"
-      status: stated
-    - source: "Theorem 2 and proof"
-      lean: "CavenderQuartetChallenge.finite_test"
-      module: "CavenderQuartet.Solution"
-      status: stated
-    - source: "Theorem 3 and proof"
-      lean: "CavenderQuartetChallenge.detectable_witness"
-      module: "CavenderQuartet.Solution"
-      status: stated
-    - source: "Theorem 3 and proof"
-      lean: "CavenderQuartetChallenge.detectable_neighborhood"
-      module: "CavenderQuartet.Solution"
-      status: stated
-    - source: "Theorem 4 and proof"
-      lean: "CavenderQuartetChallenge.law_eq_of_moments_eq"
-      module: "CavenderQuartet.Solution"
-      status: stated
-    - source: "Theorem 4 and proof"
-      lean: "CavenderQuartetChallenge.matrix_determinant"
-      module: "CavenderQuartet.Solution"
-      status: stated
-    - source: "Theorem 4 and proof"
-      lean: "CavenderQuartetChallenge.overlap_witness"
-      module: "CavenderQuartet.Solution"
-      status: stated
-    - source: "Theorem 4 and proof"
-      lean: "CavenderQuartetChallenge.overlap_neighborhood"
-      module: "CavenderQuartet.Solution"
-      status: stated
-    - source: "Theorem 4 and proof"
-      lean: "CavenderQuartetChallenge.no_power_on_overlap"
-      module: "CavenderQuartet.Solution"
-      status: stated
+  - lean: CavenderQuartetChallenge.tree_cherry_bounds
+    module: CavenderQuartet.Solution
+    status: lean-verified
+    source: Lemma 1, equilibrium trees
+  - lean: CavenderQuartetChallenge.stationary_bounds
+    module: CavenderQuartet.Solution
+    status: lean-verified
+    source: Lemma 1, equilibrium trees
+  - lean: CavenderQuartetChallenge.stationary_law
+    module: CavenderQuartet.Solution
+    status: lean-verified
+    source: Section 1, stationarity
+  - lean: CavenderQuartetChallenge.variable_null
+    module: CavenderQuartet.Solution
+    status: lean-verified
+    source: Section 2, conditional null
+  - lean: CavenderQuartetChallenge.power_bound
+    module: CavenderQuartet.Solution
+    status: lean-verified
+    source: Theorem 5, arbitrary alternative laws
+  - lean: CavenderQuartetChallenge.cycle_moments
+    module: CavenderQuartet.Solution
+    status: lean-verified
+    source: Lemma 1, displayed trees
+  - lean: CavenderQuartetChallenge.cycle_law
+    module: CavenderQuartet.Solution
+    status: lean-verified
+    source: Section 1, positivity and normalization
+  - lean: CavenderQuartetChallenge.mixture_null
+    module: CavenderQuartet.Solution
+    status: lean-verified
+    source: Theorem 2, stability under averaging and sampling
+  - lean: CavenderQuartetChallenge.average_null
+    module: CavenderQuartet.Solution
+    status: lean-verified
+    source: Theorem 2, stability under averaging and sampling
+  - lean: CavenderQuartetChallenge.score_error
+    module: CavenderQuartet.Solution
+    status: lean-verified
+    source: Theorem 2, stability under averaging and sampling
+  - lean: CavenderQuartetChallenge.finite_test
+    module: CavenderQuartet.Solution
+    status: lean-verified
+    source: Theorem 2, type I and II errors
+  - lean: CavenderQuartetChallenge.detectable_witness
+    module: CavenderQuartet.Solution
+    status: lean-verified
+    source: Theorem 3, positive margin
+  - lean: CavenderQuartetChallenge.detectable_neighborhood
+    module: CavenderQuartet.Solution
+    status: lean-verified
+    source: Theorem 3, positive margin
+  - lean: CavenderQuartetChallenge.law_eq_of_moments_eq
+    module: CavenderQuartet.Solution
+    status: lean-verified
+    source: Section 3, Fourier inversion
+  - lean: CavenderQuartetChallenge.matrix_determinant
+    module: CavenderQuartet.Solution
+    status: lean-verified
+    source: Theorem 4, triangular factorization
+  - lean: CavenderQuartetChallenge.overlap_witness
+    module: CavenderQuartet.Solution
+    status: lean-verified
+    source: Theorem 4, exact equality and open region
+  - lean: CavenderQuartetChallenge.overlap_neighborhood
+    module: CavenderQuartet.Solution
+    status: lean-verified
+    source: Theorem 4, exact equality and open region
+  - lean: CavenderQuartetChallenge.no_power_on_overlap
+    module: CavenderQuartet.Solution
+    status: lean-verified
+    source: Theorem 4, exact equality and open region
+  - lean: CavenderQuartetChallenge.drift_law
+    module: CavenderQuartet.Solution
+    status: lean-verified
+    source: Section 4, pendant bias
+  - lean: CavenderQuartetChallenge.displaced_law
+    module: CavenderQuartet.Solution
+    status: lean-verified
+    source: Section 4, root disequilibrium
+  - lean: CavenderQuartetChallenge.pointwise_limit
+    module: CavenderQuartet.Solution
+    status: lean-verified
+    source: Theorem 5, pointwise size bound
+  - lean: CavenderQuartetChallenge.saturated
+    module: CavenderQuartet.Solution
+    status: lean-verified
+    source: Theorem 6, exact mixtures

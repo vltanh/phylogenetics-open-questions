@@ -63,9 +63,66 @@ def determinant(rows):
             rows[j] = [a-factor*b for a, b in zip(rows[j], rows[i])]
     return result
 
+def redraw(m, f, x, y):
+    return (1 + (f*x + (1-f)*m)*y) / 2
+
+
+def biased_tree(root, t, means, p, internal=None):
+    if internal is None:
+        internal = root
+    return tuple(
+        sum((1 + root*u)/2 * redraw(internal, t, u, v) *
+            prod(redraw(m, f, h, y)
+                 for m, f, h, y in zip(means, p, (u, u, v, v), pattern))
+            for u, v in product(STATES, repeat=2))
+        for pattern in PATTERNS
+    )
+
+
+def check_stationary():
+    for m in map(Q, (-1, "-3/5", 0, "1/3", 1)):
+        for p in ((Q(1), Q(0), Q(1, 2), Q(4, 5)),
+                  (Q(1, 7), Q(3, 5), Q(1, 3), Q(5, 6))):
+            for t in map(Q, (0, "2/5", 1)):
+                law = biased_tree(m, t, (m,)*4, p)
+                assert sum(law) == 1 and min(law) >= 0
+                for i, j in ((0, 1), (2, 3)):
+                    a, b, c, d = p[i:] + p[:i]
+                    A = a*b + (1-a)*(1-b)*m*m
+                    B, D = a*(1-b)+b*(1-a), c*(1-d)+d*(1-c)
+                    diff = (1-m*m)*((1-c)*(1-d)*(A+B*m*m) + D*(A+B*m*m*(1-t)))
+                    terms = [w*(x[i]*x[j] - prod(x)) for w, x in zip(law, PATTERNS)]
+                    assert sum(terms) == diff >= 0
+                    assert sum(terms[1:-1]) == diff
+
+
+def check_drift(target):
+    d = Q(1, 100000)
+    cols = [biased_tree(Q(0), Q(1, 2), tuple((1-d)*x for x in z), (d,)*4)
+            for z in PATTERNS]
+    check_weights(cols, target)
+    cols = [biased_tree(1-d, 1-d, (d-1,)*4,
+                        tuple(1-d if x == 1 else d for x in z), internal=d-1)
+            for z in PATTERNS]
+    check_weights(cols, target)
+
+
+def check_weights(cols, target):
+    assert all(min(col) > 0 and sum(col) == 1 for col in cols)
+    det = determinant(zip(*cols))
+    assert det != 0
+    weights = tuple(determinant(zip(*(cols[:i]+[target]+cols[i+1:])))/det
+                    for i in range(len(cols)))
+    assert sum(weights) == 1 and min(weights) > 0
+    assert mixture(weights, cols) == target
+
+
 def main():
     margin_args = ((Q(99,100),)*4, Q(99,100), Q(2,5), Q(7,10), Q(99,100), Q(1,6))
-    margin = moments(cycle_law(*margin_args))
+    check_stationary()
+    detectable_law = cycle_law(*margin_args)
+    check_drift(detectable_law)
+    margin = moments(detectable_law)
     assert margin == cycle_formula(*margin_args)
     assert score(margin) == Q(7_181_104_491, 200_000_000_000) > Q(1,30)
 

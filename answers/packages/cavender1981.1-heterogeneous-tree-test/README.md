@@ -1,31 +1,48 @@
-# Four-species reticulation with heterogeneous branch probabilities
+# Testing for hybridization in binary quartets
 
-This draft answers a restricted form of `cavender1981.1`. When the competing explanations are a common quartet tree with arbitrary character-specific symmetric binary branch probabilities and a positive four-cycle with independent parent choice by site, some four-cycles can be detected with controlled error. Other positive four-cycles have exactly the same distribution of every finite alignment as a mixture on one resolved tree. Both kinds occupy nonempty open regions of the cycle parameter space.
+Independent binary characters on a common quartet tree obey a testable fourth-moment bound even with asymmetric, character-specific equilibrium frequencies and branch lengths. The test detects some positive four-cycles. Others agree exactly with positive mixtures on a resolved tree. Without a root equilibrium restriction, even one fixed nonhybrid topology makes every level-alpha test reject with probability at most alpha on every alignment. This precludes model-free inference of hybridization.
 
-The test uses the six pair sign moments and the fourth sign moment from Cavender's eight pattern counts. On a true split $ij\mid kl$, the fourth moment is bounded by each same-side pair moment. These inequalities survive separate branch parameters for every character and arbitrary finite mixtures on the same topology. The test rejects only when all three splits violate at least one bound beyond the finite-sample error allowance.
+[Question](../../../questions/cavender1981.1.json) · [Cavender](https://doi.org/10.1016/0025-5564(81)90087-0) · [Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex)
 
-[Manuscript PDF](docs/paper.pdf) · [TeX](docs/paper.tex) · [Original question, pp. 219–223](https://doi.org/10.1016/0025-5564(81)90087-0)
+## What rejection means
 
-## Scope and prior work
+For each candidate split, compare the fourth sign moment with both pair moments on its sides. A test of the equilibrium model rejects when every split violates a bound beyond the sampling tolerance. A constant column contributes zero to each difference. Section 2 gives the calibration when only variable sites are retained. The test requires independent sites and a common split. Rejection supports a hybrid history when the equilibrium tree and the specified cycles exhaust the alternatives.
 
-For independent sites the test has level at most $\alpha$ against the full fixed-topology symmetric null and has power at least $1-\alpha$ above the sample bound in Theorem 2. Rejection supports a four-cycle when the two stated classes exhaust the candidates. Asymmetric character dynamics, dependent sites, and a species tree with multiple gene-tree topologies are outside these claims. The exact overlap also shows that increasing sample size cannot resolve some histories even within the two specified classes.
+In Section 4, `family true` uses an out-of-equilibrium root and a shared redraw distribution. In `family false` the root is uniform and the redraw means of the leaves can vary. Both prevent informative tests that must control false positives throughout the corresponding tree family.
 
-Gross and Long's Proposition 4.7 treats generic separation from homogeneous CFN tree laws. Matsen, Mossel and Steel's Corollary 17 and Proposition 22 give the fixed-topology mixture background. The existing catalogue draft for `frohn2026.1` gives tests against homogeneous tree or restricted triangle models and different overlap examples. Its earlier result and the original Cavender examples remain separate from this larger null and the explicit positive-cycle versus heterogeneous-tree witness. [Gross and Long](https://doi.org/10.1137/17M1134238) · [Matsen, Mossel and Steel](https://doi.org/10.1007/s11538-007-9293-y) · [Earlier draft, PR #286](https://github.com/vltanh/phylogenetics-open-questions/pull/286)
+## Reproduction
 
-Repository and all-state PR searches used the stable ID, the original hybridization phrasing, CFN, and sunlet. No previous PR was dedicated to this stable ID. The closest overlapping package was PR #286. The 2026 sequence-length paper motivates the same four-cycle model, but its empirical log-distance analysis is unnecessary here. [Frohn et al.](https://doi.org/10.1007/s00026-026-00830-0)
+Run `python3 checks/verify.py` and compare its output to [the rational data](checks/results.json). The program computes the displayed-tree laws from hidden signs, checks the moment bounds at biased and boundary parameters, tests the open overlap witness, and solves for positive mixing weights reproducing the detectable example in each nonstationary family.
 
-## Verification
+From `lean/` run `lake build` followed by `lake env lean scripts/Audit.lean`. The audit checks the solution separately from the statement templates. The [comparator](lean/palomar/CavenderQuartet/comparator.json) lists the public theorems. The [standalone archive](palomar-source.zip) includes these sources, the manuscript and the independent checks. Run `python3 checks/package.py --check` from the package root to check the archive and its [checksum](palomar-source.sha256).
 
-Run the exact finite check from this directory.
+## Proof map
 
-```sh
-python checks/verify.py
-```
+Lean proves the tree and cycle bounds from the kernels, variable-site conditioning, the product-law risk bound, open detection and overlap, and the pointwise limit and exact mixtures for the nonstationary families. The manuscript explains root placement, continuous time, conditioning on a set of retained indices, averaging over general regimes and the power limit. The finite examples use separate rational calculations.
 
-The check constructs both displayed trees from binary transition kernels, computes the sixteen pattern probabilities, and reproduces the detection margin, the full 16-cell law equality, and the determinant for the open overlap. The manuscript gives the general proofs.
+The [definitions](lean/CavenderQuartet/Defs.lean) specify the transition kernels, sign products, scores and risk. [Sign](lean/CavenderQuartet/Sign.lean) factors the conditional moments. [Concentration](lean/CavenderQuartet/Concentration.lean) proves the exponential bounds by the finite product formula, using the same moment-generating-function method as [the short-locus analysis](../chou2015.4-outgroup-short-loci/lean/ShortLocusSummary/Concentration.lean). The public names below belong to `CavenderQuartetChallenge`.
 
-The [Lean project](lean/) is a source draft with 13 unfinished proof bodies in its library. The matching Challenge has 13 intentional placeholders and the Solution points to the library statements. The missing arguments include the finite kernel identities, the concentration proof, and the continuity steps. Lean compilation and Palomar checks are deferred. The [standalone source archive](palomar-source.zip) contains the pinned project and its licence. [Archive checksum](palomar-source.sha256)
-
-## Credits
-
-James A. Cavender posed the question. The-Anh Vu-Le directed the catalogue work. OpenAI Codex found the test and witnesses, wrote the manuscript, drafted the Lean statements, and performed the finite checks.
+| Theorem | Implementation | Manuscript |
+| :--- | :--- | :--- |
+| `tree_cherry_bounds` | [Stationary](lean/CavenderQuartet/Stationary.lean) | Lemma 1, equilibrium trees |
+| `stationary_bounds` | [Stationary](lean/CavenderQuartet/Stationary.lean) | Lemma 1, equilibrium trees |
+| `stationary_law` | [Main](lean/CavenderQuartet/Main.lean) | Section 1, stationarity |
+| `variable_null` | [Main](lean/CavenderQuartet/Main.lean) | Section 2, conditional null |
+| `power_bound` | [Main](lean/CavenderQuartet/Main.lean) | Theorem 5, arbitrary alternative laws |
+| `cycle_moments` | [Moments](lean/CavenderQuartet/Moments.lean) | Lemma 1, displayed trees |
+| `cycle_law` | [Laws](lean/CavenderQuartet/Laws.lean) | Section 1, positivity and normalization |
+| `mixture_null` | [Score](lean/CavenderQuartet/Score.lean) | Theorem 2, stability under averaging and sampling |
+| `average_null` | [Score](lean/CavenderQuartet/Score.lean) | Theorem 2, stability under averaging and sampling |
+| `score_error` | [Score](lean/CavenderQuartet/Score.lean) | Theorem 2, stability under averaging and sampling |
+| `finite_test` | [Test](lean/CavenderQuartet/Test.lean) | Theorem 2, type I and II errors |
+| `detectable_witness` | [Detection](lean/CavenderQuartet/Detection.lean) | Theorem 3, positive margin |
+| `detectable_neighborhood` | [Detection](lean/CavenderQuartet/Detection.lean) | Theorem 3, positive margin |
+| `law_eq_of_moments_eq` | [Walsh](lean/CavenderQuartet/Walsh.lean) | Section 3, Fourier inversion |
+| `matrix_determinant` | [Determinant](lean/CavenderQuartet/Determinant.lean) | Theorem 4, triangular factorization |
+| `overlap_witness` | [Overlap](lean/CavenderQuartet/Overlap.lean) | Theorem 4, exact equality and open region |
+| `overlap_neighborhood` | [Overlap](lean/CavenderQuartet/Overlap.lean) | Theorem 4, exact equality and open region |
+| `no_power_on_overlap` | [Overlap](lean/CavenderQuartet/Overlap.lean) | Theorem 4, exact equality and open region |
+| `drift_law` | [Drift](lean/CavenderQuartet/Drift.lean) | Section 4, pendant bias |
+| `displaced_law` | [Drift](lean/CavenderQuartet/Drift.lean) | Section 4, root disequilibrium |
+| `pointwise_limit` | [Drift](lean/CavenderQuartet/Drift.lean) | Theorem 5, pointwise size bound |
+| `saturated` | [Saturation](lean/CavenderQuartet/Saturation.lean) | Theorem 6, exact mixtures |
