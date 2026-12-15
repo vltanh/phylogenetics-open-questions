@@ -1,11 +1,42 @@
-# A strict two-cycle in reweighted progressive alignment
+# Cycling without a stable guide in progressive alignment
 
-For `hogeweg1984.1`, eight sequences make Hogeweg and Hesper's weighted group-average iteration alternate between two guides with different unrooted topologies. Every merge on the cycle is strict. On these same data the weighted iteration has no stable guide, even if any tied minimum is allowed on other trees. Five distinct amino acid symbols suffice. [Manuscript PDF](docs/paper.pdf) · [TeX](docs/paper.tex)
+With unweighted identity scores, global alignment and untransformed group averages, five sequences give a strict two-cycle in which only one row changes gap position. No rooted binary guide reproduces its unrooted topology, even allowing all ties. The result covers opening cost five with zero extension and a neighborhood of those penalties. With optional mutation weights a separate example cycles without any gaps.
 
-The example uses their optional weights `N_i/(M_i+1)` (§4.1, steps 6–7), binary identity similarity and group averaging (§4.3). The separators force a unique gapless alignment along every guide. The unweighted group-average option stabilizes on this witness. Its general convergence question remains open in this review. [Original paper, §§4 and 6](https://doi.org/10.1007/BF02257378)
+[Question](../../../questions/hogeweg1984.1.json) · [Hogeweg and Hesper](https://doi.org/10.1007/BF02257378) · [Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex)
 
-`python3 checks/verify.py` reproduces the merge margins and enumerates all 10,395 unrooted binary trees. Every candidate fails to reproduce its own splits by merge five. The algorithm considers all minimizing continuations, and the rooted representation uses the edge incident to taxon H. [Exact results](checks/results.json)
+## Reproduction
 
-[Standalone Palomar source](palomar-source.zip) contains the Lake project, pinned dependencies, Challenge, Solution, comparator configuration, manuscript and numerical check. Use the `lean/` directory as the Lake project root. The three library theorem bodies and their three Challenge counterparts contain explicit `sorry` placeholders. The guard theorem models the allowed pairings as increasing partial matchings with positive aggregate gap cost. The topology theorems use unordered clades and splits to suppress child-order artifacts. Lean and Palomar compilation and verification are deferred. The exact arithmetic verification is independent of Lean.
+Run `python3 checks/unweighted.py` for the unweighted witness. It scores every possible first pair or gap run by suffix dynamic programming, follows all maximizing choices, and enumerates rooted guides by bipartition. The test uses the opening and extension charges `(5, 0)`. Section 2 of the paper extends the result to the stated range by strict inequalities.
 
-Paulien Hogeweg and Ben Hesper posed the question and gave the iteration. The-Anh Vu-Le directed the catalogue research. OpenAI Codex found the example, drafted the mathematical account and Lean interface, and produced the finite check. An independent Codex review checked the source correspondence and reproduced the tables using unrooted edge insertion and a Sankoff state-cost recurrence.
+Run `python3 checks/verify.py` for the mutation weights and compare the output with [the exact results](checks/results.json). It roots each unrooted topology on the edge incident to H and explores all minimum-distance merges compatible with its splits. Section 3 excludes stable guides by bounding completions of merge prefixes.
+
+From `lean/` run `lake build` followed by `lake env lean scripts/Audit.lean`. The audit checks the solution separately from the statement templates. The [comparator](lean/palomar/HogewegCycle/comparator.json) lists the public theorems. The [standalone archive](palomar-source.zip) includes these sources, the manuscript and the independent checks. Run `python3 checks/package.py --check` from the package root to check the archive and its [checksum](palomar-source.zip.sha256).
+
+## Proof map
+
+Lean tests the alignment bounds, all optimal restricted gap choices, strict group-average margins and split differences on the generated rooted guides. It proves the penalty inequalities. For mutation weights it proves the separator lemma, checks the initialized cycle and excludes even a relaxed merge prefix using independent intervals for site weights. The paper justifies the skip recurrence, guide enumeration and correspondence of masks, merge histories and Fitch completions with tree operations. The Python checks are independent.
+
+The [definitions](lean/HogewegCycle/Defs.lean) and [rules](lean/HogewegCycle/Rules.lean) encode weighted merge prefixes. The [profile comparisons](lean/HogewegCycle/Progressive.lean) and [guide updates](lean/HogewegCycle/Updates.lean) encode the unweighted iteration. The public names below belong to `HogewegCycleChallenge`.
+
+| Theorem | Implementation | Manuscript |
+| :--- | :--- | :--- |
+| `rankBound` | [Guard](lean/HogewegCycle/Guard.lean) | Section 3, diagonal matching |
+| `window` | [Guard](lean/HogewegCycle/Guard.lean) | Section 3, diagonal matching |
+| `guard_forces_alignment` | [Guard](lean/HogewegCycle/Guard.lean) | Section 3, diagonal matching |
+| `lower` | [Prune](lean/HogewegCycle/Prune.lean) | Section 3, interval pruning |
+| `upper` | [Prune](lean/HogewegCycle/Prune.lean) | Section 3, interval pruning |
+| `localBound` | [Prune](lean/HogewegCycle/Prune.lean) | Section 3, interval pruning |
+| `totalBound` | [Prune](lean/HogewegCycle/Prune.lean) | Section 3, interval pruning |
+| `keep` | [Prune](lean/HogewegCycle/Prune.lean) | Section 3, interval pruning |
+| `keepRun` | [Prune](lean/HogewegCycle/Prune.lean) | Section 3, interval pruning |
+| `strict_two_cycle` | [Weighted](lean/HogewegCycle/Weighted.lean) | Section 3, weighted traces and pruning |
+| `blocks` | [Weighted](lean/HogewegCycle/Weighted.lean) | Section 3, weighted traces and pruning |
+| `allOptimal` | [Checked](lean/HogewegCycle/Checked.lean) | Section 2, alignment bounds |
+| `no_unrooted_fixed_point` | [Main](lean/HogewegCycle/Main.lean) | Section 3, no admissible weighted prefix |
+| `distinctSplits` | [Main](lean/HogewegCycle/Main.lean) | Section 3, incompatible weighted splits |
+| `table` | [Main](lean/HogewegCycle/Main.lean) | Section 2, unweighted outcomes |
+| `mismatch` | [Main](lean/HogewegCycle/Main.lean) | Section 2, unweighted outcomes |
+| `unweighted` | [Main](lean/HogewegCycle/Main.lean) | Section 2, unweighted outcomes |
+| `noUnweighted` | [Main](lean/HogewegCycle/Main.lean) | Section 2, unweighted outcomes |
+| `gapMargin` | [Main](lean/HogewegCycle/Main.lean) | Section 2, gap penalty range |
+| `scoreMargin` | [Main](lean/HogewegCycle/Main.lean) | Section 2, cluster margin |

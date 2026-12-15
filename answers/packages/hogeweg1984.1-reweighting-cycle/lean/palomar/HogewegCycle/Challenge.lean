@@ -1,124 +1,18 @@
 module
-
-public import Mathlib
-
-@[expose] public section
+public import HogewegCycle.Updates
+public section
 
 namespace HogewegCycleChallenge
+open HogewegCycle Finset
+open scoped Classical
+theorem rankBound {m n : ℕ} (f : Fin m → Fin n) (h : StrictMono f) (i : Fin m) :
+    i.val ≤ (f i).val := by
+  sorry
 
-abbrev Matching (L : ℕ) := List (Fin L × Fin L)
+theorem window {m n : ℕ} (f : Fin m → Fin n) (h : StrictMono f) (i : Fin m) :
+    i.val ≤ (f i).val ∧ (f i).val + m ≤ i.val + n := by
+  sorry
 
-def Ordered {L : ℕ} (m : Matching L) : Prop :=
-  m.Pairwise (fun a b => a.1 < b.1 ∧ a.2 < b.2)
-
-def diagonal (L : ℕ) : Matching L :=
-  (List.finRange L).map (fun i => (i, i))
-
-/-- Variable slots are the complement of the common separator positions. -/
-def GuardedScore {L : ℕ} (v : ℕ) (variableSlots : Finset (Fin L))
-    (score : Fin L → Fin L → ℚ) : Prop :=
-  variableSlots.card ≤ v ∧
-  (∀ i ∈ variableSlots, ∀ j ∈ variableSlots, i < j → i.val + v < j.val) ∧
-  (∀ i j, 0 ≤ score i j ∧ score i j ≤ 1) ∧
-  (∀ i, i ∉ variableSlots → score i i = 1) ∧
-  (∀ i j, ((i ∈ variableSlots ∧ j ∉ variableSlots) ∨
-    (i ∉ variableSlots ∧ j ∈ variableSlots)) → score i j = 0)
-
-def alignmentScore {L : ℕ} (score : Fin L → Fin L → ℚ)
-    (gapCost : Matching L → ℚ) (m : Matching L) : ℚ :=
-  (m.map fun p => score p.1 p.2).sum - gapCost m
-
-abbrev Taxon := Fin 8
-abbrev Column := Taxon → ℕ
-abbrev Distance := Taxon → Taxon → ℚ
-
-inductive Tree where
-  | leaf (i : Taxon)
-  | join (left right : Tree)
-
-def Tree.leaves : Tree → List Taxon
-  | .leaf i => [i]
-  | .join a b => a.leaves ++ b.leaves
-
-def Tree.clades : Tree → List (Finset Taxon)
-  | .leaf i => [{i}]
-  | .join a b => (a.leaves ++ b.leaves).toFinset :: (a.clades ++ b.clades)
-
-def Valid (t : Tree) : Prop :=
-  t.leaves.Perm (List.finRange 8)
-
-def SameRooted (a b : Tree) : Prop :=
-  ∀ s, s ∈ a.clades ↔ s ∈ b.clades
-
-def DisplaysSplit (t : Tree) (s : Finset Taxon) : Prop :=
-  2 ≤ s.card ∧ s.card ≤ 6 ∧ (s ∈ t.clades ∨ (Finset.univ \ s) ∈ t.clades)
-
-def SameUnrooted (a b : Tree) : Prop :=
-  ∀ s, DisplaysSplit a s ↔ DisplaysSplit b s
-
-def fitch (x : Column) : Tree → Finset ℕ × ℕ
-  | .leaf i => ({x i}, 0)
-  | .join a b =>
-    let (s, c) := fitch x a
-    let (t, d) := fitch x b
-    let common := s ∩ t
-    if common = ∅ then (s ∪ t, c + d + 1) else (common, c + d)
-
-def siteWeight (t : Tree) (x : Column) : ℚ :=
-  ((Finset.univ.image x).card : ℚ) / ((fitch x t).2 + 1 : ℕ)
-
-def mismatchDistance (xs : List Column) (w : Column → ℚ) (i j : Taxon) : ℚ :=
-  (xs.map fun x => if x i = x j then 0 else w x).sum
-
-def meanDistance (d : Distance) (a b : Tree) : ℚ :=
-  ((a.leaves.map fun i => (b.leaves.map fun j => d i j).sum).sum) /
-    ((a.leaves.length * b.leaves.length : ℕ) : ℚ)
-
-def SamePair (a b c e : Tree) : Prop :=
-  (a = c ∧ b = e) ∨ (a = e ∧ b = c)
-
-def Merge (d : Distance) (strict : Bool) (before after : List Tree) : Prop :=
-  ∃ (a b : Tree) (rest : List Tree),
-    before.Perm (a :: b :: rest) ∧ after.Perm (Tree.join a b :: rest) ∧
-    ∀ c ∈ before, ∀ e ∈ before, c ≠ e → ¬ SamePair a b c e →
-      if strict then meanDistance d a b < meanDistance d c e
-      else meanDistance d a b ≤ meanDistance d c e
-
-def RunsTo (d : Distance) (strict : Bool) (t : Tree) : Prop :=
-  Relation.ReflTransGen (Merge d strict) ((List.finRange 8).map Tree.leaf) [t]
-
-def rawColumns : List (List ℕ) :=
-  [[3,3,3,3,1,0,2,3], [2,2,3,3,1,3,1,1], [3,1,0,3,2,2,1,0],
-   [2,2,0,3,2,3,1,3], [2,3,0,3,3,0,1,3], [1,3,2,0,0,1,1,3],
-   [0,2,2,3,1,1,0,2], [2,0,3,2,3,3,0,3], [3,1,2,1,2,1,1,1],
-   [3,3,3,2,3,0,2,1], [1,3,3,3,0,2,3,3], [3,1,0,1,3,0,2,1],
-   [1,1,0,3,1,2,0,3], [1,2,2,0,1,3,0,1], [0,0,3,0,2,1,3,1],
-   [3,0,3,3,3,3,1,3], [0,3,3,1,3,1,1,1], [1,0,2,3,0,3,2,3],
-   [3,0,1,0,3,2,3,0]]
-
-def «example» : List Column :=
-  rawColumns.map (fun col i => col.getD i.val 0)
-
-def guardedRow (i : Taxon) : List ℕ :=
-  (((«example».map fun x => [x i]).intersperse (List.replicate 20 4))).flatten
-
-def initialDistance : Distance := mismatchDistance «example» (fun _ => 1)
-
-def updateDistance (t : Tree) : Distance := mismatchDistance «example» (siteWeight t)
-
-def quartetCluster : Tree :=
-  .join (.leaf 2) (.join (.leaf 1) (.join (.leaf 3) (.leaf 7)))
-
-def aeCluster : Tree := .join (.leaf 0) (.leaf 4)
-
-def firstGuide : Tree :=
-  .join (.leaf 6) (.join aeCluster (.join (.leaf 5) quartetCluster))
-
-def secondGuide : Tree :=
-  .join (.leaf 6) (.join (.leaf 5) (.join aeCluster quartetCluster))
-
-
-/-- Lemma 1. On each guarded pair or ancestral comparison the diagonal uniquely maximizes score. -/
 theorem guard_forces_alignment {L : ℕ} (v : ℕ) (variableSlots : Finset (Fin L))
     (score : Fin L → Fin L → ℚ) (gapCost : Matching L → ℚ)
     (guarded : GuardedScore v variableSlots score)
@@ -128,21 +22,84 @@ theorem guard_forces_alignment {L : ℕ} (v : ℕ) (variableSlots : Finset (Fin 
     alignmentScore score gapCost m < alignmentScore score gapCost (diagonal L) := by
   sorry
 
-/-- Theorem 2, first conclusion. Strict runs alternate between distinct unrooted topologies. -/
-theorem strict_two_cycle :
-    ¬ SameUnrooted firstGuide secondGuide ∧
-    (∃ t, RunsTo initialDistance true t) ∧
-    (∃ t, RunsTo (updateDistance firstGuide) true t) ∧
-    (∃ t, RunsTo (updateDistance secondGuide) true t) ∧
-    (∀ t, RunsTo initialDistance true t → SameRooted t firstGuide) ∧
-    (∀ t, RunsTo (updateDistance firstGuide) true t → SameRooted t secondGuide) ∧
-    (∀ t, RunsTo (updateDistance secondGuide) true t → SameRooted t firstGuide) := by
+theorem lower {α : Type} [DecidableEq α] {l : List (Finset α)} {c : ℕ}
+    (h : Completion l c) : ∃ s : Finset α, s.card ≤ c+1 ∧ hits s l := by
   sorry
 
-/-- Theorem 2, second conclusion. No valid input guide matches an output even up to unrooting. -/
-theorem no_unrooted_fixed_point (before after : Tree) (valid : Valid before)
-    (run : RunsTo (updateDistance before) false after) :
-    ¬ SameUnrooted before after := by
+theorem upper {α : Type} [DecidableEq α] {l : List (Finset α)} {c : ℕ}
+    (h : Completion l c) (z : α) : c ≤ absent z l := by
+  sorry
+
+theorem localBound (x : List ℕ) (r : ℕ × ℕ) (p q : Pair) (w : ℕ)
+    (bound : r.1 ≤ w ∧ w ≤ r.2) :
+    (bestCase x r p q).2 + loadCount p x * w ≤
+      (bestCase x r p q).1 + loadCount q x * w := by
+  sorry
+
+theorem totalBound (cols : List (List ℕ)) (r : List ℕ → ℕ × ℕ) (p q : Pair)
+    (w : List ℕ → ℕ) (bound : ∀ x ∈ cols, (r x).1 ≤ w x ∧ w x ≤ (r x).2) :
+    let t := cols.map fun x => bestCase x (r x) p q
+    (t.map Prod.snd).sum + outcomeScore cols w p ≤ (t.map Prod.fst).sum + outcomeScore cols w q := by
+  sorry
+
+theorem keep {plan : Plan} {f : Forest} {p : Pair} (h : Admissible plan f p) :
+    eligible plan f p = true := by
+  sorry
+
+theorem keepRun {plan : Plan} {f : Forest} {n : ℕ} (h : Run n plan f) :
+    possible n plan f = true := by
+  sorry
+
+theorem strict_two_cycle :
+    strictPath [] (singles 8) aPath = true ∧
+    strictPath aPath (singles 8) bPath = true ∧
+    strictPath bPath (singles 8) aPath = true := by
+  sorry
+
+theorem blocks : possible 5 [] (singles 8) = false := by
+  sorry
+
+theorem allOptimal : (guides 4).all accepted = true := by
+  sorry
+
+theorem no_unrooted_fixed_point : ¬ Run 5 [] (singles 8) := by
+  sorry
+
+theorem distinctSplits :
+    showsSide 8 96 (sides bPath) = true ∧ showsSide 8 96 (sides aPath) = false := by
+  sorry
+
+theorem table :
+    (List.range 25).all (fun g => strictAt g (singles 5) (nextPlan g)) = true := by
+  sorry
+
+theorem mismatch : (guides 4).all allOutcomes = true := by
+  sorry
+
+theorem unweighted :
+    strictAt 25 (singles 5) abD = true ∧
+    (progress dGuide).map (fun u => u.2.1) = [19] ∧
+    strictAt 19 (singles 5) abC = true ∧
+    (progress cGuide).map (fun u => u.2.1) = [5] ∧
+    strictAt 5 (singles 5) abD = true ∧
+    differs dGuide abC = true ∧ differs cGuide abD = true := by
+  sorry
+
+theorem noUnweighted (t : Guide) (ht : t ∈ guides 4) :
+    (progress t) ≠ [] ∧ ∀ r ∈ progress t,
+      r.2.2 = true ∧ strictAt r.2.1 (singles 5) (nextPlan r.2.1) = true ∧
+      differs t (nextPlan r.2.1) = true := by
+  sorry
+
+theorem gapMargin {x y r z : ℝ} (openCost : 14/3 < x) (ext : 0 ≤ y)
+    (raw : z ≤ if r = 2 then 9 else 14)
+    (discrete : r = 2 ∨ 3 ≤ r) :
+    z < r*x ∧ z - 5 < (r-1)*(x+y) := by
+  sorry
+
+theorem scoreMargin {d u v a b : ℝ} (small : |d| < 1/2)
+    (margin : b + 1/2 ≤ a) (cu : 0 ≤ u ∧ u ≤ 1) (cv : 0 ≤ v ∧ v ≤ 1) :
+    b - d*v < a - d*u := by
   sorry
 
 end HogewegCycleChallenge
