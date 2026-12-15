@@ -1,10 +1,10 @@
-# Rarefied phylogenetic diversity at equal estimated sample coverage
+# Phylogenetic diversity at a coverage target
 
-The conditional mean and variance of rooted or unrooted phylogenetic diversity are computable for uniform subsamples of a fixed marked tree. The method pairs each depth with estimated expected coverage and supplies a randomized interpolation when adjacent depths have distinct coverage coordinates.
+For a fixed tree with category-labelled marks, `coverage_curve` computes exact rooted or unrooted PD moments by sample depth. Use `at_coverage` to select every matching depth or interpolate between adjacent depths. Use `first_crossing` to stop a random ordering when the current estimate first reaches a target. It reports the probability of failure and the PD moments conditional on success, both pooled and indexed by depth.
 
-- [Mathematical statement and proof](docs/paper.md)
-- [Exact reference implementation](checks/coverage.py)
-- [Independent path and held-out enumeration](checks/verify.py)
-- [Lean statements, proofs and reproducibility scope](lean/palomar/PDCoverage/formalization.yaml)
+- [Manuscript](docs/paper.pdf) and [equations](docs/paper.md)
+- [Proof scope and reproduction](docs/REPORT.md)
+- [Reference implementation](checks/coverage.py)
+- [Lean targets](lean/palomar/PDCoverage/formalization.yaml)
 
-Run `python checks/verify.py` for the finite checks. Run `lake build` from `lean/` for the library and the Palomar interfaces. `submission.sha256` identifies the standalone archive.
+Run `python3 -B checks/verify.py` with Python 3.10 or later. From `lean/` run `lake build` and `lake env lean scripts/Audit.lean`. The archive checksum is in `submission.sha256`.

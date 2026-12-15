@@ -2,8 +2,8 @@
 
 from collections import Counter
 from fractions import Fraction
+from functools import cache
 from math import comb
-
 from typing import NamedTuple
 
 
@@ -45,10 +45,14 @@ def coverage_axis(categories):
     ]
     singletons = sum(count == 1 for count in counts.values())
     doubletons = sum(count == 2 for count in counts.values())
+    return axis + [_endpoint(n, singletons, doubletons)]
+
+
+def _endpoint(n, singletons, doubletons):
     numerator = (n - 1) * singletons
     denominator = numerator + 2 * doubletons
     reference_factor = Fraction(numerator, denominator) if denominator else Fraction(1)
-    return axis + [1 - Fraction(singletons, n) * reference_factor]
+    return 1 - Fraction(singletons, n) * reference_factor
 
 
 def tree_requirements(edges, mark_vertices, root, rooted):
@@ -136,3 +140,103 @@ def at_coverage(points, target):
                 (1 - t) * low.second + t * high.second,
             ),)
     raise ValueError("target lies outside the estimated coverage range")
+
+
+class Moments(NamedTuple):
+    probability: Fraction
+    mean: Fraction | None
+    second: Fraction | None
+
+    @property
+    def variance(self):
+        return None if self.mean is None else self.second - self.mean**2
+
+
+class Crossing(NamedTuple):
+    success: Moments
+    by_depth: tuple[Moments, ...]
+
+    @property
+    def failure_probability(self):
+        return 1 - self.success.probability
+
+
+def _survivors(n, profile, target):
+    """Probability of a first crossing by depth without drawing a forbidden mark."""
+    active = {profile: Fraction(1)}
+    arrived = [Fraction(0)] * (n + 1)
+    for depth in range(n + 1):
+        future = Counter()
+        for state, weight in active.items():
+            counts = dict(state)
+            if depth:
+                singles = sum(v for (_, k), v in state if k == 1)
+                doubles = sum(v for (_, k), v in state if k == 2)
+                if _endpoint(depth, singles, doubles) >= target:
+                    arrived[depth] += weight
+                    continue
+            if depth == n:
+                continue
+            for (a, k), size in state:
+                if a == k:
+                    continue
+                next_counts = counts.copy()
+                if size == 1:
+                    del next_counts[a, k]
+                else:
+                    next_counts[a, k] -= 1
+                next_counts[a, k + 1] = counts.get((a, k + 1), 0) + 1
+                next_state = tuple(sorted(next_counts.items()))
+                future[next_state] += weight * Fraction(size * (a - k), n - depth)
+        active = future
+        if not active:
+            break
+    return tuple(arrived)
+
+
+def first_crossing(edges, marks, root, target, *, rooted=True):
+    """Stop at the first nonempty prefix whose estimated coverage reaches target.
+
+    Depth probabilities are unconditional. Moments are conditional on success in
+    that bin. Index zero is empty. Undefined moments have value None.
+    """
+    marks = list(marks)
+    n = len(marks)
+    target = Fraction(target)
+    if not n or not 0 <= target <= 1:
+        raise ValueError("expected nonempty marks and a target in [0, 1]")
+    segments = tree_requirements(edges, [v for v, _ in marks], root, rooted)
+
+    @cache
+    def survivors(profile):
+        return _survivors(n, profile, target)
+
+    def signed(required, banned=frozenset()):
+        if not required:
+            caps = Counter(c for i, (_, c) in enumerate(marks) if i not in banned)
+            histogram = Counter((a, 0) for a in caps.values())
+            return survivors(tuple(sorted(histogram.items())))
+        head, *tail = required
+        a = signed(tail, banned)
+        b = signed(tail, banned | head)
+        return tuple(x - y for x, y in zip(a, b))
+
+    def accumulate(raw, coefficient, groups):
+        for m, mass in enumerate(signed(groups)):
+            raw[m] += coefficient * mass
+
+    probability = signed(())
+    first = [Fraction(0)] * (n + 1)
+    second = [Fraction(0)] * (n + 1)
+    for length, need in segments:
+        accumulate(first, length, need)
+        for other_length, other_need in segments:
+            accumulate(second, length * other_length, need + other_need)
+
+    def moments(z, x, y):
+        return Moments(z, x / z, y / z) if z else Moments(z, None, None)
+
+    return Crossing(
+        moments(sum(probability), sum(first), sum(second)),
+        tuple(moments(*row) for row in zip(probability, first, second)),
+    )

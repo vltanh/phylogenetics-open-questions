@@ -1,9 +1,10 @@
 """Independent finite checks by path union and held-out sampling."""
 
 from fractions import Fraction as Q
-from itertools import combinations, product
+from itertools import combinations, permutations, product
+from math import factorial, prod
 
-from coverage import at_coverage, coverage_curve
+from coverage import at_coverage, coverage_curve, first_crossing
 
 
 def pd_by_paths(edges, positions, root, rooted):
@@ -57,6 +58,59 @@ def check_curve(edges, marks, root, rooted):
     return points
 
 
+def check_crossing(edges, marks, root, rooted, target):
+    n = len(marks)
+    values = [[] for _ in range(n + 1)]
+    for order in permutations(marks):
+        seen = []
+        for m, (_, category) in enumerate(order, 1):
+            seen.append(category)
+            s = sum(seen.count(c) == 1 for c in set(seen))
+            d = sum(seen.count(c) == 2 for c in set(seen))
+            if not d:
+                estimate = 1 - Q(s, m)
+            else:
+                estimate = 1 - Q((m - 1) * s**2, m * ((m - 1) * s + 2*d))
+            if estimate >= target:
+                values[m].append(pd_by_paths(edges, [v for v, _ in order[:m]], root, rooted))
+                break
+    result = first_crossing(edges, marks, root, target, rooted=rooted)
+
+    def compare(row, vals):
+        assert row.probability == Q(len(vals), factorial(n))
+        if not vals:
+            assert row.mean is row.second is row.variance is None
+            return
+        assert row.mean == sum(vals) / len(vals)
+        assert row.second == sum(v*v for v in vals) / len(vals)
+        assert row.variance == sum((v - row.mean)**2 for v in vals) / len(vals)
+
+    assert len(result.by_depth) == n + 1
+    for row, vals in zip(result.by_depth, values):
+        compare(row, vals)
+    compare(result.success, [v for vals in values for v in vals])
+    return result
+
+
+def check_population():
+    tips = (1, 2, 3)
+    edges = [(0, v, v) for v in tips]
+    p = {1: Q(1, 2), 2: Q(1, 3), 3: Q(1, 6)}
+    for n in range(1, 5):
+        pd = [Q(0)] * (n + 1)
+        coverage = [Q(0)] * n
+        for x in product(tips, repeat=n):
+            w = prod(p[i] for i in x)
+            for m, point in enumerate(coverage_curve(edges, zip(x, x), 0)):
+                pd[m] += w * point.mean
+                if m < n:
+                    coverage[m] += w * point.coverage
+        for m in range(n + 1):
+            assert pd[m] == sum(i * (1 - (1 - p[i])**m) for i in tips)
+            if m < n:
+                assert coverage[m] == 1 - sum(y * (1-y)**m for y in p.values())
+
+
 def main():
     edges = [(0, 1, Q(1, 2)), (1, 2, Q(3, 2)), (1, 3, 2), (3, 4, Q(5, 4))]
     # Marks at internal vertices, including separate observations at the same position.
@@ -101,7 +155,26 @@ def main():
         pass
     else:
         raise AssertionError("expected a coverage range error")
-    print("Exact PD and coverage match independent finite enumeration.")
+    check_population()
+    for rooted in (True, False):
+        for word in ("a", "aa", "ab", "abc", "aab", "aaa", "aabbc", "aaabb", "aaabc"):
+            sample = list(zip(positions, word))
+            for target in (0, Q(1, 2), Q(5, 6), Q(9, 10), 1):
+                check_crossing(edges, sample, 0, rooted, target)
+        case = [(1, "a"), (2, "a"), (3, "b")]
+        early = check_crossing(edges, case, 0, rooted, 1)
+        assert early.failure_probability == Q(2, 3)
+        assert early.by_depth[2].probability == Q(1, 3)
+        assert early.success.mean == (2 if rooted else Q(3, 2))
+        assert coverage_curve(edges, case, 0, rooted=rooted)[-1].coverage == Q(5, 6)
+    for target in (Q(-1, 2), 2):
+        try:
+            first_crossing(edges, marks, 0, target)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected a target error")
+    print("PD moments, sampling expectations and first crossings match finite enumeration.")
 
 
 if __name__ == "__main__":
