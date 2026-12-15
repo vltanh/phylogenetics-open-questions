@@ -1,12 +1,11 @@
-import Mathlib
+module
+public import Mathlib
 
-/-! Finite score and radius quantities for random clipped neighbor joining. -/
+@[expose] public noncomputable section
 
 open scoped BigOperators
 
 namespace RandomClippedNJ
-
-noncomputable section
 
 def clipped (a : ℝ) (L : ℕ) (mismatch : ℝ) : ℝ :=
   -Real.log (max (1 - 2 * mismatch) (Real.rpow (L : ℝ) (-a)))
@@ -32,5 +31,4 @@ def isGoodGapOrder (p : Equiv.Perm (Fin 5)) : Prop :=
     (p j).val < (p 0).val ∧ (p j).val < (p 4).val) ∧
       ((p 2).val < (p 1).val ∨ (p 2).val < (p 3).val)
 
-end
 end RandomClippedNJ

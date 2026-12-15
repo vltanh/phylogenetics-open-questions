@@ -1,78 +1,50 @@
-import RandomClippedNJ.Defs
+module
+public import RandomClippedNJ.Ball
+public import RandomClippedNJ.Inputs
+public import RandomClippedNJ.Compare
+public import RandomClippedNJ.Group
+public import RandomClippedNJ.Near
+import Mathlib.Tactic
+@[expose] public noncomputable section
+namespace RandomClippedNJ
+open Finset Filter
+open scoped Classical
 
-open scoped BigOperators
-open Filter RandomClippedNJ
+theorem marginFailure {n : ℕ} (d D : Fin n → Fin n → ℝ)
+    (cherry : Fin n → Fin n → Prop) (c u v : ℝ) (hn : 6 ≤ n)
+    (hc : 0 < c) (he : 2*u + v ≤ c/8) (h : marginEvent d D cherry c u v) :
+    allWrong d cherry := by
+  obtain ⟨row,htrue,hnear⟩ := h
+  intro k l _ hmin
+  refine noCherryMinimizer d cherry c (2*u+v) (by simpa) hc he htrue ?_ k l hmin
+  intro k l hkl
+  obtain ⟨i,j,ne,gap,hi,hj⟩ := hnear k l hkl
+  refine ⟨i,j,ne,gap,?_,?_⟩
+  · linarith only [hi,(abs_le.mp (row i)).1,(abs_le.mp (row k)).2]
+  · linarith only [hj,(abs_le.mp (row j)).1,(abs_le.mp (row l)).2]
 
-namespace RandomClippedNJDraft
+theorem wrongLimit (X : ℕ → Type) [∀ n, Fintype (X n)]
+    (w : ∀ n, X n → ℝ) (hw : ∀ n x, 0 ≤ w n x) (hw' : ∀ n, ∑ x, w n x = 1)
+    (L : ℕ → ℕ) (a c : ℝ) (hc : 0 < c)
+    (m D : ∀ n, X n → Fin n → Fin n → ℝ)
+    (cherry : ∀ n, X n → Fin n → Fin n → Prop)
+    (u v : ℕ → ℝ) (hu : Tendsto u atTop (nhds 0)) (hv : Tendsto v atTop (nhds 0))
+    (A : ∀ n, Finset (X n)) (ha : Tendsto (fun n => ∑ x ∈ A n, w n x) atTop (nhds 1))
+    (hm : ∀ᶠ n in atTop, ∀ x ∈ A n, marginEvent (clippedTable a (L n) (m n x))
+      (D n x) (cherry n x) c (u n) (v n)) :
+    Tendsto (fun n => wrongMass (w n) (fun x => clippedTable a (L n) (m n x))
+      (cherry n)) atTop (nhds 1) := by
+  have small := ((hu.const_mul 2).add hv)
+  rw [mul_zero, zero_add] at small
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' ha tendsto_const_nhds ?_ ?_
+  · filter_upwards [hm,eventually_ge_atTop 6,
+      small.eventually_lt_const (show (0:ℝ) < c/8 by positivity)] with n h hn hsmall
+    unfold wrongMass
+    apply sum_le_sum_of_subset_of_nonneg _ (fun x _ _ => hw n x)
+    intro x hx
+    exact mem_filter.mpr ⟨mem_univ _,marginFailure _ _ _ _ _ _ hn hc hsmall.le (h x hx)⟩
+  · filter_upwards with n
+    unfold wrongMass
+    exact (sum_le_sum_of_subset_of_nonneg (subset_univ _) fun x _ _ => hw n x).trans_eq (hw' n)
 
-/-- Lemma 1, summing deviations for independent classes and discarded close leaves. -/
-theorem separated_class_bound {X : Type} [Fintype X]
-    (R closeDeviation : ℝ) (K n : ℕ) (m : X → ℕ) (deviation : X → ℝ)
-    (hR : 0 ≤ R) (hn : 1 ≤ n) (hK : Fintype.card X ≤ K)
-    (hsize : (∑ c, m c) ≤ n) (hclose : |closeDeviation| ≤ R * K)
-    (hfar : ∀ c, |deviation c| ≤ R * Real.sqrt (3 * (m c : ℝ) * Real.log n)) :
-    |closeDeviation + ∑ c, deviation c| / n ≤ rowTolerance n K R := by
-  sorry
-
-/-- Lemma 1, the finite union bound for all terminal paths. -/
-theorem terminal_error_budget (n L r : ℕ) (minLength γ : ℝ)
-    (hn : 1 ≤ n) (hL : 1 ≤ L) (hg : 0 < γ)
-    (hr : Real.log L + (2 + γ) * Real.log n ≤ minLength * r) :
-    (n : ℝ) ^ 2 * L * Real.exp (-minLength * r) ≤ Real.rpow (n : ℝ) (-γ) := by
-  sorry
-
-/-- Lemma 2, finite exponential moment of a truncated binary branching process. -/
-theorem binary_mgf_bound (s : ℕ) :
-    binaryMGF (1 / (100 * ((s : ℝ) + 1) ^ 2)) s ≤ 2 := by
-  sorry
-
-/-- Section 2, nearly equal row averages leave the short pair strictly ahead. -/
-theorem shorter_pair_wins {X : Type} [Fintype X]
-    (d : X → X → ℝ) (i j k l : X) (μ ε : ℝ)
-    (hn : 3 ≤ Fintype.card X)
-    (hrow : ∀ x, |averageRow d x - μ| ≤ ε)
-    (hgap : (4 * ε * Fintype.card X) / ((Fintype.card X : ℝ) - 2) <
-      d k l - d i j) :
-    score d i j < score d k l := by
-  sorry
-
-/-- Theorem 3, the uniform-tree radius bound implies vanishing row error. -/
-theorem uniform_row_window (L K : ℕ → ℕ) (a C : ℝ)
-    (ha : 0 < a) (hC : 0 ≤ C)
-    (hL : Tendsto L atTop atTop)
-    (hK : ∀ᶠ n in atTop, (K n : ℝ) ≤
-      C * (Real.log (L n) + Real.log (n : ℝ)) ^ 3 * Real.log (n : ℝ))
-    (hbudget : Tendsto (fun n =>
-      (Real.log (L n : ℝ)) ^ 5 * (Real.log (n : ℝ)) ^ 2 / n) atTop (nhds 0)) :
-    Tendsto (fun n => rowTolerance n (K n) (a * Real.log (L n))) atTop (nhds 0) := by
-  sorry
-
-/-- Theorem 4, five gap ranks yield the interior Yule--Harding witness. -/
-theorem favorable_gap_count
-    (good : Finset (Equiv.Perm (Fin 5)))
-    (hgood : ∀ p, p ∈ good ↔ isGoodGapOrder p) :
-    good.card = 8 := by
-  sorry
-
-/-- Theorem 4, a sublinear deterministic radius bound also controls the row error. -/
-theorem yule_row_window (L K : ℕ → ℕ) (a b α C : ℝ)
-    (ha : 0 < a) (hb : 0 < b) (hα : α < 1) (hC : 0 ≤ C)
-    (hL : ∀ᶠ n in atTop, Real.log (L n : ℝ) ≤ b * Real.log (n : ℝ))
-    (hK : ∀ᶠ n in atTop, (K n : ℝ) ≤ C * Real.rpow (n : ℝ) α) :
-    Tendsto (fun n => rowTolerance n (K n) (a * Real.log (L n))) atTop (nhds 0) := by
-  sorry
-
-
-/-- Theorems 3 and 4, combining the uniform row, local-distance and topology events. -/
-theorem failure_probability_limit
-    (wrong badRows badShortPairs absentFringe : ℕ → ℝ)
-    (hwrong : ∀ n, wrong n ≤ 1)
-    (hunter : ∀ᶠ n in atTop,
-      1 - (badRows n + badShortPairs n + absentFringe n) ≤ wrong n)
-    (hrows : Tendsto badRows atTop (nhds 0))
-    (hpairs : Tendsto badShortPairs atTop (nhds 0))
-    (hfringe : Tendsto absentFringe atTop (nhds 0)) :
-    Tendsto wrong atTop (nhds 1) := by
-  sorry
-
-end RandomClippedNJDraft
+end RandomClippedNJ
