@@ -18,8 +18,9 @@ $$
 \sum_{i=1}^{2n}\mathbb E\bigl[(f(x)-f(x^{(i)}))^2\bigr]
 =4\sum_{S\ne\varnothing}|S|\widehat f(S)^2.
 $$
-The right-hand side is at least $8\operatorname{Var} f$ because the smallest nonzero degree is two. Each squared difference on the left is at most one, so $\operatorname{Var} f\leq n/4$.
+The right-hand side is at least $8\operatorname{Var} f$ because every nonempty set with a nonzero coefficient has size at least two. Each squared difference on the left is at most one, so $\operatorname{Var} f\leq n/4$.
 
+The [formal proof](../chvatal1975.2-adjacent-swaps/lean/FairLCS/Main.lean) derives this bound in `published`. The [adjacent swap argument](../chvatal1975.2-adjacent-swaps/docs/paper.pdf) uses additional information about flips at consecutive positions to obtain $37n/160$ for $n\ge2$.
 
 ## Remaining problem
 
