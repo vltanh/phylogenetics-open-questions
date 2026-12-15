@@ -1,4 +1,7 @@
-import Mathlib
+module
+public import Mathlib
+
+@[expose] public section
 
 open scoped BigOperators
 open MeasureTheory Set Filter

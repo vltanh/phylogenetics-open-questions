@@ -1,24 +1,9 @@
-# DiscoCount Palomar draft
+# DiscoCount
 
-Lake pins Lean v4.37.0-rc1 and Mathlib at
-`31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The archive contains the whole
-source project and the lockfile. The Palomar files are in
-`palomar/DiscoCount`.
+The pinned project uses Lean 4.37.0-rc1. `lake build` includes the proof library and the public interfaces. Run `lake env lean scripts/Audit.lean` to check that each Solution target exists and that the library and Solution use only the allowed axioms. The Challenge has deliberate placeholders and imports shared definitions.
 
-The Challenge and Solution each have five matching unfinished proof bodies.
+Lean checks the copy-count moment identity and strict node increments for a nonempty taxon set, ratio convergence, linkage and error inequalities, half-edge formulas, exact filtered matrices and BME comparisons, the homogeneous perturbation estimates, and the multicopy coefficients, tail and strict quartet inequalities. The manuscript supplies the branching and coupling arguments, path and search geometry, interpretation of the masks, and correspondence to the mathematical algorithms.
 
-1. Derive the observable moment ratio from the split and observation
-   conditional products and the all-zero observation event.
-2. Derive the strictly increasing second moment from the conditional mean
-   and the positive conditional variance increment.
-3. Prove positivity of the unfiltered internal edge length from its wing
-   survival probabilities.
-4. Verify the three exact quartet sums from the four-species filter.
-5. Verify the six-taxon BME difference and its strict sign.
+`BranchingLaws` records conditional mean and product identities for the scaled processes. The proof of `survival_positive` needs a nonempty leaf type. An empty leaf type has no observable family, regardless of the root count. The strictly positive increment in `positive_internal_increment` requires positive expected squared change on the edge. These assumptions represent the tree Markov and observation conditions in the paper.
 
-The conditional expectation interface encodes the mean and product laws of
-the paper and assumes the split product law obtained there from conditional
-independence. The finite tree and linear branching process construction, the
-full unfiltered survival-to-wing representation, the estimator limits and
-continuity argument remain to be formalized. The declarations are draft
-targets. Lean elaboration, kernel verification and Comparator were deferred.
+The finite distance calculations use `decide +kernel`. `BlockDefs` maps the paired units to their individual tips. `RareDefs` uses bit masks to compute surviving wings and the contributions for one or two copies at the end of the stem. The `clamp` flag selects the example with a minimum two-leaf distance of two. `mean` selects the within-family mean in place of the minimum. `Expansion` proves that the remainder estimates imply a strict wrong quartet.

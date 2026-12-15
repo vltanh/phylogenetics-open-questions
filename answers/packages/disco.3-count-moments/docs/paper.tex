@@ -1,38 +1,60 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
 \usepackage[hidelinks]{hyperref}
 \newtheorem{theorem}{Theorem}
-\title{Copy-count distances under duplication and loss, and a failure of filtered ASTRID--DISCO}
-\author{Research draft prepared by OpenAI Codex under vltanh's direction}
-\date{3 December 2026}
+\title{When distances recover a species tree under gene duplication and loss}
+\author{The-Anh Vu-Le}
+\date{Research draft}
 \begin{document}
 \maketitle
 \begin{abstract}
-We study the distance question of Willson et al. (2022).
-Normalized pair moments of gene family copy counts give a consistent
-distance method for a branching gene duplication and loss model.
-The method allows lineage-dependent rates, certain mixtures across families,
-and missing families with zero observed copies. Under pure loss, the
-unfiltered ASTRID internode matrix is additive. The four-species filter in
-the published DISCO pipeline can destroy additivity on five taxa and
-make the true six-taxon tree worse than an NNI neighbor in balanced
-minimum evolution, even with correctly estimated single-copy input
-trees. The strict failure extends to positive duplication and loss rates.
+Normalized product moments of copy counts yield an additive
+ultrametric under a branching model with positive internal innovation.
+The method handles all-zero ascertainment, unknown detection factors and
+aligned mixtures of family rates. Under pure loss, unfiltered pairwise
+internode distances are additive. With the four-species filter used in
+the DISCO study, homogeneous positive duplication and loss on an
+ultrametric species tree can instead make every greedy balanced minimum
+evolution order converge to the same wrong topology. For unfiltered
+MiniNJ and within-family averaging, distinct counterexamples force a
+wrong quartet. All three internode methods also have positive regimes.
 \end{abstract}
 
 \section{Source and scope}
 Willson et al. \cite[pp.~625, 627]{disco} ask
-whether ASTRID--DISCO or another distance method is statistically
+whether ASTRID-DISCO or another distance method is statistically
 consistent under gene duplication and loss (GDL). They identify
 additivity of the limiting pair matrix and the choice of a tree
-estimator as separate issues. Their ASTRID--DISCO analysis discards
-fragments with fewer than four species. The original ASTRID matrix
+estimator as separate issues. Their ASTRID-DISCO analysis discards
+fragments with fewer than four species. Use iid families and exact unrooted gene trees without incomplete
+lineage sorting or transfer. For internode methods assume at least
+four species and one copy at the root. Rate examples use independent
+continuous-time linear birth and death along each edge, with both
+daughters inheriting all copies at a speciation. DISCO outputs
+single-copy restrictions on disjoint gene leaf sets and preserves
+an already single-copy tree before size filtering. The pure-loss
+identity itself only needs three species. All families, including
+extinct ones, enter population expectations with zero contribution to
+any pair they do not cover. The original ASTRID matrix
 averages the edge count between two leaves over input trees that
 contain both \cite[Methods, p.~2]{astrid}. Counting internal vertices
 instead reduces each off-diagonal entry by one. At the population
 level that shift leaves the four-point equalities and the BME
-comparisons unchanged.
+comparisons unchanged. It can change whether pendant lengths
+are nonnegative, so metric assertions use edge counts. An unrooted
+two-leaf restriction has one edge. We also analyze the scoring
+convention that assigns this path length two.
+
+Throughout, statistical consistency refers to the mathematical
+algorithms in exact arithmetic. For a fixed pair, let \(X\) be the
+sum of contributions from one family and \(Y\) the corresponding
+weight. When they are integrable and \(E[Y]>0\), empirical ratios
+converge almost surely to \(E[X]/E[Y]\) by the strong law and
+division at a positive denominator. The convergence is simultaneous
+for all pairs. Outputs of DISCO from the same family may be dependent.
 
 Rhodes, Nute, and Warnow \cite[Example~2.1]{rhodes}
 give an inconsistency example using coalescent gene trees and
@@ -49,15 +71,16 @@ transfer component, along a given candidate tree. Cs\H{u}r\"os
 \cite[eqs.~(4)--(5), Theorem~2]{csurosnew} corrects copy-profile
 ascertainment in a likelihood framework. The normalized product moment
 below uses the observed sample directly and has a topology guarantee
-for the stated duplication--loss model.
+for the stated GDL model.
 
 \section{An additive matrix from family copy counts}
 Let \(T\) be a finite rooted binary species tree with root \(r\),
-leaf set \(L\), and iid families. For one family let \(N_v\) denote its
+leaf set \(L\) with at least two taxa, and iid families. For one family let \(N_v\) denote its
 copy count at \(v\). An unobserved family type \(Z\) may affect the root
-count and all edge parameters. Given \(Z\), families evolve down the
-tree: the two daughter subtrees evolve independently conditional on
-the parental count. Each edge \(e=(v,w)\) has conditional mean
+count and all edge parameters. Given \(Z\), counts evolve by a tree Markov process.
+At each split, conditional on the parent count and type, the
+daughter subtrees are independent of each other and of the ancestral
+history. This last property permits iteration of the edge means. Each edge \(e=(v,w)\) has conditional mean
 \(E[N_w\mid N_v,Z]=a_e(Z)N_v\), with \(a_e(Z)>0\).
 This includes independent reproduction of incoming copies and permits
 dependence among copies within an edge if the linear conditional mean
@@ -94,7 +117,7 @@ internal edge. For any \(K>\max_{i\ne j}S_{ij}\), the matrix with
 entries \(K-S_{ij}\) off the diagonal and zeros on it is an additive
 ultrametric for \(T\) after suppressing the root. Average linkage
 using empirical versions of \(S_{ij}\) consistently recovers the
-rooted topology. The conditional survival probability, rates, type,
+rooted topology. The survival probability, rates, type,
 and factors \(\rho_i,c_i\) are unknown to the estimator.
 \end{theorem}
 \begin{proof}
@@ -119,7 +142,7 @@ All internal and pendant lengths are positive.
 For consistency, let \(g\) be the smallest positive internal
 edge increment in similarity, taking any positive \(g\) if
 there are fewer than three leaves. If every estimated similarity
-is within \(g/2\) of its true value, average linkage can merge
+is strictly within \(g/2\) of its true value, average linkage can merge
 only sibling clusters. Indeed, for current clusters that are true
 clades but not siblings, at least one of them has a candidate partner
 in the same child subtree of their common ancestor. All cross pairs
@@ -132,7 +155,7 @@ adding any fixed positive constant to the maximum empirical
 similarity. This leaves average-linkage merges unchanged.
 \end{proof}
 
-A continuous-time linear birth--death process has the required
+A continuous-time linear birth and death process has the required
 linear mean. With a positive duration and at least one nonzero
 finite rate on an internal edge, a positive incoming copy count
 has two different possible outgoing counts with positive probability.
@@ -165,7 +188,7 @@ single surviving gene tree, the restriction of the species tree to
 the surviving leaves.
 
 \begin{theorem}[Unfiltered pair distances]\label{thm:loss}
-If every tree containing a pair is included for that pair, the
+For at least three species, if every tree containing a pair is included for that pair, the
 limiting ASTRID internode matrix under pure loss is additive on the
 unrooted species tree with every branch strictly positive.
 \end{theorem}
@@ -177,7 +200,7 @@ root-to-\(v\) path. For two present tips \(i,j\), every internal
 vertex \(v\) on their path is known to be reached by a copy. The
 remaining edges required for survival in the off-path wing are
 disjoint from the remaining edges required by \(i,j\).
-This also applies when the wing goes toward the root: any edges
+This also applies when the wing goes toward the root. Any edges
 the wing uses on the root-to-\(v\) path have already survived.
 Consequently \(v\) survives suppression in the restriction with
 conditional probability \(\beta_{v,w}\) for that wing \(w\).
@@ -199,7 +222,7 @@ at \(w\). Given survival up to an endpoint, its two wings
 are independent, since their additional edge sets are disjoint.
 Thus \(\beta_{w,v}=q_v(a+b-ab)\) and
 \(\beta_{v,w}=q_w(c+d-cd)\), with \(0<q_v,q_w\le1\).
-For an original parent--child edge the multipliers are \(1\) toward
+For an original parent to child edge the multipliers are \(1\) toward
 the parent and the edge survival probability toward the child.
 For an edge spanning the suppressed root they are the survival
 probabilities from the root to the respective endpoints.
@@ -284,8 +307,10 @@ neither a global BME optimum nor a BME local optimum for NNI or
 SPR, since the given NNI is also an SPR. By strong convergence of
 the empirical matrix, any implementation terminating at a BME
 SPR local optimum returns a wrong topology with probability tending
-to one. The ASTRID-2 configuration with BME SPR uses this move class
-\cite{astridcode}.
+to one. The pinned ASTRID interface uses balanced taxon addition
+and can request balanced NNI and SPR~\cite{astridcode}. The exact
+comparison concerns mathematical local optima. The next example
+also controls the starting tree of these searches.
 
 For the final assertion, fix any positive durations on an ultrametric
 assignment of edge times to a rooted version of this tree. Choose
@@ -320,24 +345,321 @@ empirical moments in the same strict score neighborhood almost surely.
 There is a positive consistency regime near the point where all
 rates are zero, even with the filter. At that point the limiting
 matrix is exactly the unit-edge unrooted species tree metric. Greedy
-BME taxon addition recovers the true restrictions at each stage:
-the BME optimality theorem on a positive additive metric
+BME taxon addition recovers the true restrictions at each stage.
+The BME optimality theorem on a positive additive metric
 \cite[Theorem~2]{bme} makes the correct extension the unique
 least-score insertion on each successive restricted metric. The
 full tree is also the unique global BME optimum. All comparisons
 in this finite argument have strict gaps. The same continuity and
 strong-law arguments give an open neighborhood of low rates where
 the recovered tree stays correct, including after BME SPR
-improvement. The negative example uses heterogeneous edge rates.
-It does not classify the homogeneous duplication--loss model,
-ASTRID-multi, or MiniNJ beyond the pure-loss matrix when they
-average the same surviving unfiltered single-copy input.
+improvement.
 
-\section*{Attribution}
-James Willson, Mrinmoy Saha Roddur, Baqiao Liu, Paul Zaharias, and Tandy Warnow posed the question.
-OpenAI Codex developed the draft, checks, and Lean statements under
-vltanh's direction. The finite checks verify exact enumerations.
-The Lean draft has unfinished proofs and compilation was deferred.
+\section{Homogeneous rates on an ultrametric tree}
+
+\begin{theorem}[A wrong optimum for every insertion order]\label{thm:clock}
+Take \(T=(((A,B),C),(D,(E,F)))\). Write \(t=\log4\).
+Set the root height to \(t+\epsilon\), the heights of its children to \(t\),
+both cherry heights to \(\epsilon\) and all leaf heights to zero.
+On every edge take loss rate one and duplication rate \(\lambda\).
+For \(0<\epsilon,\lambda\le10^{-7}\), the filtered ASTRID-DISCO
+matrix is eventually nonadditive almost surely. Greedy balanced
+minimum evolution, in any taxon order and followed by any strictly
+improving search, eventually returns the tree with cherries \(AB,CD,EF\)
+almost surely.
+\end{theorem}
+\begin{proof}
+First set both small parameters to zero. The units
+\(X=AB,C,D,Y=EF\) survive independently with probability \(p=1/4\).
+Thus sisters in a cherry survive together. Use \(X,Y\) also to
+designate any one member of the corresponding unit in a distance.
+Writing \(d\) for the mean edge count after the four-species filter gives
+\[
+\begin{array}{c|ccccc}
+ij & AB,EF & XC,DY & CD & XY & XD,CY \\ \hline
+d_{ij} & 2 & 3 & 15/7 & 7/2 & 22/7 .
+\end{array}
+\]
+For example, given \(C,D\), at least one of \(X,Y\) must survive.
+Both survive conditionally with probability \(p/(2-p)=1/7\),
+contributing an extra edge beyond two. Given \(X,Y\), no further
+survivor is required and \(C,D\) each add an edge with probability
+\(p\). Given \(X,D\), at least one of \(C,Y\) must survive and
+having both adds an edge beyond three. The quartet sums in ascending
+order are \(79/14,6,44/7\), so the matrix is nonadditive. The competing
+BME scores of the tree with cherries \(AB,CD,EF\) and truth are
+\(221/28\) and \(447/56\), respectively, with difference \(-5/56\).
+
+We show that on every subset of at least four leaves the restriction
+of the competing tree is uniquely optimal, with gap at least \(5/56\).
+If \(A,B\) are both present but are not a cherry, remove \(A\),
+suppress its neighbor and reinsert \(A\) beside \(B\). Draw leaves
+\(i,j\) independently by fair branching in the two other directions
+at the former neighbor of \(A\). The BME change is
+\[
+ \tfrac12 E[d_{ij}-d_{Ai}-d_{Aj}+d_{AB}].
+\]
+Indeed, each path weight from \(A\) to a leaf in one of those
+directions is half that leaf's drawing probability. Suppression
+doubles the weights between the directions, adding half the product
+probability for each pair. Reinsertion splits each former weight
+at \(B\) equally between \(A\) and \(B\), with identical distances
+to other leaves, and adds \(d_{AB}/2\). The integrand vanishes if
+one leaf is \(B\). Otherwise it is at most \(7/2-3-3+2=-1/2\).
+The chance of avoiding \(B\) is at least \(1/2\) since its direction
+must branch. Thus the move improves by at least \(1/8\).
+The same argument applies to \(E,F\).
+
+After contracting each available twin pair, at most four units remain.
+Each pair contributes a constant within-unit term and preserves
+the total weights between units. With fewer than four units there
+is only one binary topology. With all four, the smallest quartet
+sum chooses \(XY\mid CD\) and the margin in BME is
+\((6-79/14)/4=5/56\). This proves the assertion for all subsets.
+For \(m\le6\) leaves the total weight is \(m/2\), since from any
+leaf the fair walk reaches some other leaf with probability one.
+Hence entry errors strictly below \(5/336\) preserve all the
+optima. They also preserve the strict ordering of the quartet sums.
+Greedy addition always has the next optimal restriction available
+by inserting the new leaf into the preceding one, starting with the
+unique triple. Induction gives the wrong global optimum, which no
+strict improvement can change.
+
+For a quantitative interior bound use a full pure-birth genealogy
+with tip count \(N\), height \(H=t+\epsilon<2\) and species-tree
+length \(L=4t+4\epsilon<8\). Couple deaths by matching the common
+edge portions to the boundary process, with independent marks
+on their differences. Call a family bad if there is any birth in
+the full genealogy or, in the absence of births, a death mark on
+an unmatched portion. The extra or missing durations sum to
+\(8\epsilon\). Therefore
+\[
+ E[N\,\mathbf1_{\rm bad}]
+ \le 6(e^{\lambda H}-e^{-\lambda L}+8\epsilon)
+ \le 12\cdot10^{-6}=: \tau .
+\]
+The first term uses \(E[N]=6e^{\lambda H}\) and \(N=6\) on the
+no-birth event of probability \(e^{-\lambda L}\). For the last
+bound use \(e^x\le1/(1-x)\le1+2x\) for \(0\le x\le1/2\)
+and \(e^{-y}\ge1-y\).
+
+At the boundary the probability \(b\) of retaining any specified
+pair is at least \(p^2(2p-p^2)=7/256\). For a pair in the same
+unit it suffices that the other doubleton survives too. For members
+of different units either the pair of units suffices or any other
+unit completes the filter. In a bad family the absolute changes in
+the hit count and summed distance are at most \(N\) and \(5N\),
+respectively. Indeed, outputs have disjoint leaves, each distance
+is at most five, and the boundary contributes at most one hit.
+For boundary numerator \(a\le5b\), mean changes bounded by
+\(5\tau,\tau\) thus change the ratio by at most
+\(10\tau/(7/256-\tau)<1/200\).
+The strong law gives these bounds on the limiting errors.
+Even with shared decisions on multicopy families, the same
+upper bounds hold for the limit superior of empirical errors by
+applying the strong law to the iid bad-family envelope. Since
+\(1/200<5/336\), all asserted strict preferences hold eventually.
+\end{proof}
+
+\section{Distances computed directly from multicopy trees}
+
+MiniNJ takes a within-family minimum over copies, then averages
+over covering families~\cite[eq.~(3)]{speciesrax}. For ASTRID-multi
+use the uniform mean over copy pairs within each covering family,
+then weight those families equally~\cite[eq.~(10)]{ustar}.
+The cited formula assumes full species coverage. Extending its order of
+averaging to missing taxa in this way agrees with the species averaging
+and mask accumulation
+in the pinned source~\cite{astridcode}. Pooling all copy pairs
+across families is a different weighting. We use no size filter
+in this section. Subtracting one from ordinary edge counts gives
+the internal-vertex convention in MiniNJ. We treat a separate variant
+in which the two-leaf path contributes two edges, as it can for a
+parenthesized pair in a distance parser~\cite{parser}.
+
+\begin{theorem}[Wrong quartet for both averaging rules]\label{thm:rare}
+On \((((A,B),C),D)\), take one initial copy and a pure birth
+stem leading to \(ABC\) with exposure \(-\log(1-f)\),
+\(0<f\le10^{-9}\). Use pure loss on terminal edges, independently
+retaining each copy with the indicated probabilities in \(A,B,C,D\)
+order. All other exposures are zero.
+\[
+\begin{array}{c|cccc}
+\text{two-leaf distance} & A & B & C & D\\ \hline
+1 & f^2 & 1/8 & 1/4 & f^2\\
+2 & 1/16 & 1/2 & f^2 & f^2
+\end{array}
+\]
+For the minimum and within-family mean, the limiting matrix is
+nonadditive. NJ and BME both eventually select \(AD\mid BC\)
+almost surely. The conclusion persists under sufficiently small
+perturbations with positive duplication and loss rates on every edge.
+\end{theorem}
+
+\begin{proof}
+For a quartet dissimilarity \(d\), put
+\[
+ G(d)=d_{AC}+d_{BD}-d_{AB}-d_{CD},\qquad
+ H(d)=d_{AD}+d_{BC}-d_{AB}-d_{CD}.
+\]
+The stem produces \(k\ge1\) copies with probability
+\((1-f)f^{k-1}\). For each queried pair divide both its population
+distance numerator and its coverage denominator by
+\((1-f)(f^2)^r\), where \(r\) counts its members with survival
+\(f^2\). Denote the scaled quantities by \(N,T\) for this pair.
+
+For \(k=1,2\), the scaled conditional contributions before the factor
+\(f^{k-1}\) are polynomials in \(f^2\). To compute their constant
+terms use the trees \((((A,B),C),D)\) and
+\[
+ (((A_1,B_1),C_1),((A_2,B_2),C_2),D)
+\]
+in unrooted form. Keep exactly one copy of each queried rare label
+and no other rare copies. Sum over all such choices, giving each
+weight one. Independently retain each nonrare copy with its stated
+probability. Discard masks not covering the pair. The total remaining
+weight gives the denominator coefficient. Weighting each mask by its
+minimum or mean copy distance gives the numerator coefficient.
+Count one plus the number of separating branch vertices at which
+all three incident components meet the mask. In the second convention
+replace a distance of one by two.
+
+Write \(a,b\) for the denominator coefficients for \(k=1,2\)
+and \(u,v\) for the numerator coefficients. Put \(x=u/a\) and
+\(h=(v-bx)/a\) for each pair. Exact enumeration gives
+\(1/32\le a,\ 0\le b\le2,\ |x|\le2,\ |h|\le256\),
+\(G(x)=H(x)=0\), and
+\[
+\begin{array}{cc|rr}
+\text{two-leaf distance}&\text{rule}&G(h)&H(h)\\ \hline
+1&\text{minimum}&13/256&-5/256\\
+1&\text{mean}&1/64&-3/32\\
+2&\text{minimum}&105/256&-35/512\\
+2&\text{mean}&233/512&-5/512
+\end{array}
+\]
+For example, for distance one the denominator vector \(a\) in
+\(AB,AC,AD,BC,BD,CD\) order is
+\((1/8,1/4,1,1/32,1/8,1/4)\) and the vector \(x\) is
+\((5/4,9/8,11/8,1,5/4,9/8)\).
+The finite sums in the proof library and the independent graph
+enumeration both compute the table.
+
+To bound truncation error for each of the first two terms, there
+are at most three rare leaves, hence at most eight masks on those
+leaves. A scaled rare probability factor with an extra surviving
+copy is at most \(f^2\). Otherwise it differs from one by at
+most \(3f^2\) by Bernoulli's inequality. For fixed rare mask the
+other probabilities sum to one and edge counts are at most six.
+Thus the error per coefficient is at most \(144f^2\).
+
+For \(k\ge3\), coverage divided by \((f^2)^r\) is at most \(k^2\)
+by the union bound for each rare species and independence across
+species given \(k\). The tree has at most \(3k+1\) leaves, so the
+contribution to either sum is at most \(3k^3 f^{k-1}\). These
+bounds start at \(81f^2\) with successive ratios at most \(1/4\)
+for \(f\le1/10\). Their sum is at most \(108f^2\). Consequently
+\[
+ |N-(ax+fv)|,\ |T-(a+fb)|\le400f^2.
+\]
+In particular \(T\ge1/64\) and \(|x+fh|\le3\). Subtracting
+\((x+fh)T\) from \(N\) cancels the linear term and leaves an
+absolute error bounded by \((400+3\cdot400+2\cdot256)f^2\).
+Division gives \(|d-x-fh|\le200000f^2\). Each quartet contrast
+has error at most \(800000f^2<f/128\), proving \(H(d)<0<G(d)\).
+
+The largest quartet sum is unique and the smallest is the wrong
+split \(AD\mid BC\). On a quartet, NJ minimizes this sum because
+its pair criterion equals that sum minus the total of all distances.
+The BME score is one quarter of the total plus one quarter of the
+selected sum. The strict order survives empirical convergence.
+Any fixed \(f\) in the specified range gives positive pair probabilities.
+The same coupling as in Theorem~\ref{thm:six} gives continuity.
+Here an unfiltered distance is bounded by the total number of copies
+plus one, with an integrable pure-birth bound on every fixed compact
+range of rates. The strict inequalities therefore persist at nearby
+positive rates. This model permits branch-dependent rates on any
+fixed positive assignment of durations, including an ultrametric one.
+\end{proof}
+
+\section{Positive regimes for the internode rules}
+
+\paragraph{Exchangeable filtering.}
+Suppose the surviving label set is exchangeable, has positive probability
+to pass the four-species threshold, and each retained tree is an exact
+restriction. Conditional on retaining a specified pair, the other
+survivors are exchangeable among the remaining labels. Let \(g(k)\)
+be the chance they meet a given \(k\)-subset of those labels.
+It depends only on the size. The half-edge construction in
+Theorem~\ref{thm:loss} works with \(\beta=g(k)\) on a wing of size
+\(k\). For incident disjoint wings of positive sizes \(a,b\),
+\[
+ g(a)+g(b)-g(a+b)>0
+\]
+is the probability of hitting both, positive by exchangeability
+and the presence of at least two further survivors. Twice the internal
+edge length is the sum of these positive differences at its endpoints.
+Pendant positivity follows as before. This proves additivity for a
+size-filtered exchangeable model, including identical independent
+terminal loss. The correlated units in Theorem~\ref{thm:clock}
+are exchangeable as units but their sets of surviving species are not.
+
+\paragraph{Terminal duplication and loss.}
+Let internal edges have independent pure loss with positive survival
+probabilities. Allow arbitrary finite linear duplication and loss rates
+on terminal edges. Each surviving species contributes a subtree of
+copies attached at a single point. With at least four represented
+species, DISCO's overlap tags and rule of cutting the child with
+fewer species retain a single informative tree displaying the
+species restriction. To see this, if the chosen gene root is outside
+the copy subtrees, every cut is within one species. If it is inside
+one of them, the path out of that subtree can also have duplication
+tags. At such a junction the side containing the rest of the tree
+has more species than the detached pure side. At the attachment, the
+disjoint-species split cannot remove a species. Thus the cuts leave a
+single representative of each species in the mixed component.
+Single-species outputs cannot pass the size filter. With no internal
+loss and equal terminal survival probabilities, this gives the
+exchangeable filtered result even with positive terminal duplication.
+
+For the unfiltered rules with ordinary edge counts, replace each
+terminal process by the indicator of at least one copy. These
+effective survival probabilities give the pure-loss metric of
+Theorem~\ref{thm:loss}. Distances between copies of distinct
+species equal the restricted distance plus their two additional
+depths inside the terminal subtrees. Minimizing over pairs adds the
+two minimum depths. Averaging adds the two mean depths. Conditional
+on pair presence, the distribution of each extra term depends only
+on that species, since the terminal processes are independent of
+the other edges. These expectations are finite by pure-birth domination.
+They increase only pendant lengths. Thus each rule has an additive
+limit with positive edges and gives consistent NJ or greedy BME.
+This covers positive duplication and loss in the same family.
+For literal internal-vertex counts use the off-diagonal translation
+discussed above. With the two-edge convention for an isolated pair
+the same proof applies if all species are represented almost surely.
+
+Finally, with every rate zero the matrices are the species metric
+up to the stated translation. The finite strict BME comparisons
+and NJ safety radius give consistency at sufficiently small positive
+rates on every edge, for any fixed tree with positive durations.
+This conclusion uses stability of the reconstruction, without
+requiring exact additivity throughout that neighborhood.
+
+\section*{Verification and scope}
+The Lean library proves the conditional moment identity, strict
+internal increments, ratio convergence and stability estimates.
+It checks the filtered masks and scores, geometric tail bounds and
+the multicopy contrasts for the specified input conventions. The
+tree Markov assumptions supply its conditional expectation laws.
+The genealogy couplings, tree geometry, correspondence to algorithm
+definitions and transfer from the local inequalities to complete
+tree searches are arguments in this paper. The accompanying proof
+map gives the hypotheses for each result. The analyses of MiniNJ
+and ASTRID-multi concern the covering-family rules. They make no
+claim about pooled copy-pair weighting, the numerical behavior of
+a particular executable, or consistency of subsequent likelihood
+searches.
 
 \begin{thebibliography}{9}
 \bibitem{disco} J. Willson, M. S. Roddur, B. Liu, P. Zaharias, and T. Warnow.
@@ -379,5 +701,19 @@ its relationship to weighted least-squares tree fitting.
 \href{https://github.com/pranjalv123/ASTRID/blob/8aca5004e7a3fbb63f90a4ed25baea45a00a273c/src/DistanceMethods/FastMEInterface.cpp}{FastME interface},
 lines 35--59, and
 \href{https://pranjalv123.github.io/ASTRID/}{user guide}.
+The within-family calculation is in
+\href{https://github.com/pranjalv123/ASTRID/blob/8aca5004e7a3fbb63f90a4ed25baea45a00a273c/src/multind.cpp}{the species mapping}
+and the accumulation in
+\href{https://github.com/pranjalv123/ASTRID/blob/8aca5004e7a3fbb63f90a4ed25baea45a00a273c/src/astrid.cpp}{the matrix driver}.
+\bibitem{parser} Phylokit.
+\href{https://github.com/pranjalv123/phylokit/blob/1aba1a93495077267e1db1d138938d9f80678c98/phylokit/DistanceMatrix.cpp}{Distance matrix construction}, lines 17--64.
+\bibitem{speciesrax} B. Morel et al.
+SpeciesRax: A Tool for Maximum Likelihood Species Tree Inference from Gene Family Trees under Duplication, Transfer, and Loss.
+\emph{Molecular Biology and Evolution} 39(2):msab365, 2022.
+\href{https://doi.org/10.1093/molbev/msab365}{doi:10.1093/molbev/msab365}.
+\bibitem{ustar} E. S. Allman, J. H. Degnan and J. A. Rhodes.
+Species Tree Inference from Gene Splits by Unrooted STAR Methods.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics} 15, 337--342, 2018.
+\href{https://doi.org/10.1109/TCBB.2016.2604812}{doi:10.1109/TCBB.2016.2604812}.
 \end{thebibliography}
 \end{document}
