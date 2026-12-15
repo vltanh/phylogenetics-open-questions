@@ -1,60 +1,145 @@
 version: v0.4
 project:
-  name: Many distinct optima in high-dimensional local alignment
-  description: A lower bound on explicit local-alignment score diagrams over freely varying symmetric substitution matrices.
+  name: An implicit diagram for high-dimensional local alignment
+  description: A draft represents the optimal local paths for arbitrary strings and a freely varying symmetric
+    substitution matrix, including ties and affine gap charges. The description is linear in the size of the alignment
+    graph. Fixing the optimal edge set gives a linear inverse problem. For protein strings of length 381 an explicit
+    listing can require at least $2^{190}$ distinct summaries on full-dimensional regions and $3^{190}$ distinct
+    sets of optimal paths including ties.
   authors:
-    - Formal Phylogenetics research project
+  - Formal Phylogenetics research project
   responsible_maintainers:
-    - The-Anh Vu-Le
+  - The-Anh Vu-Le
   license: Apache-2.0
 classification:
-  arxiv: ["cs.DS", "q-bio.QM"]
-  msc2020: ["68R10", "92D20"]
+  arxiv:
+  - cs.DS
+  - q-bio.QM
+  msc2020:
+  - 68R10
+  - 92D20
 sources:
-  - title: Many distinct optima in high-dimensional local alignment
-    type: original-proof
-    location: ../../../docs/paper.pdf
-    relationship: other
-  - title: Parametric sequence comparisons
-    authors: [Michael S. Waterman, Mark Eggert, Eric Lander]
-    type: article
-    id: "doi:10.1073/pnas.89.13.6090"
-    location: "Equations (1)–(2), pp. 6090–6091; Practical Implementation, p. 6093"
-    relationship: background
-    author_endorsement: not-contacted
+- title: An implicit diagram for high-dimensional local alignment
+  type: original-proof
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean proves the local marker construction for the fixed unit gap penalty, including strict-cell openness,
+    uniqueness under nonpositive ordinary scores away from threshold and the bounds for summaries and path sets.
+    For finite acyclic path families it proves the equivalence between optimal edge sets and the incident edge
+    and potential constraints, up to translation of potentials. It proves weak feasibility for retaining the specified
+    paths. The manuscript gives the grid encoding, interpolation for relative closure, size and enumeration analysis.
+    The implementation and its solver run outside Lean.
+- title: Parametric sequence comparisons
+  authors:
+  - Michael S. Waterman
+  - Mark Eggert
+  - Eric Lander
+  type: article
+  id: doi:10.1073/pnas.89.13.6090
+  location: https://doi.org/10.1073/pnas.89.13.6090
+  relationship: background
+  author_endorsement: not-contacted
+- title: Simple and Fast Inverse Alignment
+  type: article
+  relationship: background
+  location: https://inversealign.cs.arizona.edu/papers/KK06.pdf
 related_formalizations: []
 status:
-  scope: Four uncompiled statements for the local scoring formula, full-parameter cells, length, and distinct summary count.
-  sorry_count: 4
+  scope: Lean proves the local marker construction for the fixed unit gap penalty, including strict-cell openness,
+    uniqueness under nonpositive ordinary scores away from threshold and the bounds for summaries and path sets.
+    For finite acyclic path families it proves the equivalence between optimal edge sets and the incident edge
+    and potential constraints, up to translation of potentials. It proves weak feasibility for retaining the specified
+    paths. The manuscript gives the grid encoding, interpolation for relative closure, size and enumeration analysis.
+    The implementation and its solver run outside Lean.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
-    - method: agent
-      models: [GPT-6]
-      framework: OpenAI Codex
-      tool_setup: Source audit, mathematical argument, independent review, exact dynamic programming check, and draft Lean presentation.
+  - method: agent
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    prompting_notes: Check saturation and independent marker choices, edge incidence, optimal path recovery and
+      exact region feasibility.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 fidelity:
-  divergences: The local paths are sequences of allowed alignment steps consuming contiguous substrings. Full-dimensional regions in the space of symmetric matrices are represented by strict inequalities on the independent entries. The finite injection counts their distinct optimal summaries.
+  divergences: Lean proves the local marker construction for the fixed unit gap penalty, including strict-cell
+    openness, uniqueness under nonpositive ordinary scores away from threshold and the bounds for summaries and
+    path sets. For finite acyclic path families it proves the equivalence between optimal edge sets and the incident
+    edge and potential constraints, up to translation of potentials. It proves weak feasibility for retaining
+    the specified paths. The manuscript gives the grid encoding, interpolation for relative closure, size and
+    enumeration analysis. The implementation and its solver run outside Lean.
 review:
-  status: self-assessed
-  notes: Lean and Comparator were not run. A second Codex instance checked the argument against the original recurrence.
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
-  namespace: LocalAlignmentRegionsChallenge
+  status: lean-verified
   statements:
-    - source: Theorem 1, local score and marker coverage
-      lean: LocalAlignmentRegionsChallenge.compact_formula
-      module: LocalAlignmentRegions.Solution
-      status: draft
-    - source: Theorem 1, unique summaries and subset construction
-      lean: LocalAlignmentRegionsChallenge.every_subset_has_cell
-      module: LocalAlignmentRegions.Solution
-      status: draft
-    - source: Construction length before Theorem 1
-      lean: LocalAlignmentRegionsChallenge.input_lengths
-      module: LocalAlignmentRegions.Solution
-      status: draft
-    - source: Theorem 1, distinct region count
-      lean: LocalAlignmentRegionsChallenge.many_cells
-      module: LocalAlignmentRegions.Solution
-      status: draft
+  - lean: LocalAlignmentRegionsChallenge.compact_formula
+    module: LocalAlignmentRegions.Solution
+    status: lean-verified
+    source: Theorem 1, marker coverage and formula
+  - lean: LocalAlignmentRegionsChallenge.every_subset_has_cell
+    module: LocalAlignmentRegions.Solution
+    status: lean-verified
+    source: Theorem 1, strictly negative cells and openness
+  - lean: LocalAlignmentRegionsChallenge.openCell
+    module: LocalAlignmentRegions.Solution
+    status: lean-verified
+    source: Theorem 1, strictly negative cells and openness
+  - lean: LocalAlignmentRegionsChallenge.input_lengths
+    module: LocalAlignmentRegions.Solution
+    status: lean-verified
+    source: Section 2, input lengths
+  - lean: LocalAlignmentRegionsChallenge.many_cells
+    module: LocalAlignmentRegions.Solution
+    status: lean-verified
+    source: Theorem 1, full-dimensional regions
+  - lean: LocalAlignmentRegionsChallenge.telescope
+    module: LocalAlignmentRegions.Solution
+    status: lean-verified
+    source: Section 3, potential conditions
+  - lean: LocalAlignmentRegionsChallenge.certified
+    module: LocalAlignmentRegions.Solution
+    status: lean-verified
+    source: Section 3, potential conditions
+  - lean: LocalAlignmentRegionsChallenge.potentials
+    module: LocalAlignmentRegions.Solution
+    status: lean-verified
+    source: Section 3, potential conditions
+  - lean: LocalAlignmentRegionsChallenge.penalize
+    module: LocalAlignmentRegions.Solution
+    status: lean-verified
+    source: Theorem 2, perturbing inactive edges
+  - lean: LocalAlignmentRegionsChallenge.recover
+    module: LocalAlignmentRegions.Solution
+    status: lean-verified
+    source: Theorem 2, optimal path sets
+  - lean: LocalAlignmentRegionsChallenge.exactCell
+    module: LocalAlignmentRegions.Solution
+    status: lean-verified
+    source: Theorem 2, optimal path sets
+  - lean: LocalAlignmentRegionsChallenge.closedCell
+    module: LocalAlignmentRegions.Solution
+    status: lean-verified
+    source: Section 3, retention under weak inequalities
+  - lean: LocalAlignmentRegionsChallenge.trimEdges
+    module: LocalAlignmentRegions.Solution
+    status: lean-verified
+    source: Theorem 2, incidence at internal vertices
+  - lean: LocalAlignmentRegionsChallenge.diagram
+    module: LocalAlignmentRegions.Solution
+    status: lean-verified
+    source: Theorem 2, exact active edges
+  - lean: LocalAlignmentRegionsChallenge.strictSummary
+    module: LocalAlignmentRegions.Solution
+    status: lean-verified
+    source: Theorem 1, uniqueness away from the threshold
+  - lean: LocalAlignmentRegionsChallenge.tieCells
+    module: LocalAlignmentRegions.Solution
+    status: lean-verified
+    source: Theorem 1, paths including threshold ties

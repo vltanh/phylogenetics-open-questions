@@ -1,8 +1,6 @@
 module
-
 public import Mathlib
-
-@[expose] public section
+@[expose] public noncomputable section
 
 namespace LocalAlignmentRegions
 
@@ -42,7 +40,7 @@ def leftWord (k : ℕ) : List (Letter k) := withMarkers ((pairs k).map Prod.fst)
 
 def rightWord (k : ℕ) : List (Letter k) := withMarkers ((pairs k).map Prod.snd)
 
-noncomputable def value {k : ℕ} (s : Scores k) (path : Alignment k) : ℝ :=
+def value {k : ℕ} (s : Scores k) (path : Alignment k) : ℝ :=
   (path.map fun step => match step with
     | .paired a b => s a b
     | .delete _ | .insert _ => -1).sum
@@ -69,7 +67,7 @@ def AnchorScores {k : ℕ} (s : Scores k) : Prop :=
   2 * ((pairs k).length : ℝ) < s none none ∧
   (∀ a b, a ≠ none ∨ b ≠ none → s a b ≤ 0)
 
-noncomputable def compactScore {k : ℕ} (s : Scores k) : ℝ :=
+def compactScore {k : ℕ} (s : Scores k) : ℝ :=
   (((pairs k).length + 1 : ℕ) : ℝ) * s none none +
     ((pairs k).map fun ab => max (s (some ab.1) (some ab.2)) (-2)).sum
 
@@ -88,5 +86,29 @@ abbrev Summary (k : ℕ) := (Letter k → Letter k → ℕ) × ℕ
 
 def summary {k : ℕ} (path : Alignment k) : Summary k :=
   (pairCount path, gapCount path)
+
+open scoped Classical
+
+section Paths
+
+variable {V E : Type}
+
+inductive Walk (src dst : E → V) : V → V → List E → Prop
+  | nil (v) : Walk src dst v v []
+  | cons (e : E) {v : V} {es : List E} :
+      Walk src dst (dst e) v es → Walk src dst (src e) v (e :: es)
+
+def weight (w : E → ℝ) (p : List E) := (p.map w).sum
+
+def Uses (active : E → Prop) (p : List E) := ∀ e ∈ p, active e
+
+def Exact (paths : Finset (List E)) (w : E → ℝ) (active : E → Prop) :=
+  ∀ p ∈ paths, (∀ q ∈ paths, weight w q ≤ weight w p) ↔ Uses active p
+
+def Certificate (src dst : E → V) (w : E → ℝ) (active : E → Prop) (h : V → ℝ) :=
+  ∀ e, if active e then h (dst e) = h (src e) + w e
+    else h (src e) + w e < h (dst e)
+
+end Paths
 
 end LocalAlignmentRegions
