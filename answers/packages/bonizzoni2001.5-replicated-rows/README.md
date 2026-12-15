@@ -1,13 +1,60 @@
-# A uniform sub-two approximation when a word has positive sample frequency
+# Approximation by guide pairs for metric sum-of-pairs alignment
 
-**Question `bonizzoni2001.5`.** This gives a constant strictly below two on families with one word of frequency bounded below, even with unboundedly many distinct words and arbitrary lengths. The guarantee tends to two on diffuse families.
+**Partial answer to `bonizzoni2001.5`.** For observed type frequencies $p_i$, pair distances $D_{ij}$ and independent indices of law $p$, put $S=\sum_i p_i^2$, $W=\mathbb E D_{ij}$ and $T=\mathbb E(p_i p_j D_{ij})$. When $W>0$, stars give ratio at most $2(W-T)/((1+S)W)\le 2-S$. Extending fixed pair alignments gives a uniform improvement below two on a fixed alphabet when pairs of sufficiently small alignment ambiguity contribute a fixed positive fraction of $W$. A separate bound applies when $W$ is at least a positive constant times mean word length for a fixed metric. Identical inputs are exact.
 
-The target in §5 is a fixed constant independent of the number of rows. Center-star gives 2−2/k and the Bafna–Lawler–Pevzner fixed-subset algorithm gives 2−l/k, which both approach two for fixed l and growing k. The following instance bound can be used alongside either guarantee. [Original, §5 and duplicate-row Lemma 3](https://doi.org/10.1016/S0304-3975(99)00324-2) · [Bafna, Lawler and Pevzner](https://doi.org/10.1016/S0304-3975(97)00023-6) · [Earlier star-refinement package](https://github.com/vltanh/phylogenetics-open-questions/pull/574)
+[Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Guide algorithm](guide.py) · [Checks](check.py) · [Lean statements](lean/palomar/GuideSP/Solution.lean)
 
-Normalize costs by the square of the row count. For distinct word types i,j let dᵢⱼ be their minimum pair alignment cost. The fixed metric on letters and the gap makes d a metric on words by merging two alignments at their common word and applying the column triangle inequality. Write W=Σᵢ<ⱼ pᵢpⱼdᵢⱼ, a lower bound on the normalized optimum. For each candidate center c, merge optimal spokes, using one aligned copy for each type, then expand all duplicate rows identically. Within-type pairs cost zero. A cross-type pair costs at most dᵢc+dⱼc. Thus candidate c costs at most Σᵢ pᵢ(1−pᵢ)dᵢc. Averaging over centers with probabilities p_c gives the upper bound
+## What the guides certify
 
-$$2W-\sum_i p_i^2\sum_j p_j d_{ij}.$$
+Fix a minimum pair alignment and independently align each input word to that profile. At each column, two independent draws from the output rows agree with probability at least $1/q$, where $q$ includes the gap. This saves at least a $1/q$ fraction of the guide distance in the cost bound.
 
-For each i, averaging the triangle bound dⱼₕ≤dⱼᵢ+dᵢₕ over unordered pairs gives W≤Σⱼpⱼ(1−pⱼ)dᵢⱼ≤Σⱼpⱼdᵢⱼ. Substitution yields the announced factor. The zero-cost case has identical inputs and is exact. The implementation needs only polynomially many ordinary two-row alignments and star merges. Multiplicities here are observed numbers of rows in the ordinary input. No freely chosen pair weights enter the proof.
+The ambiguity $\alpha_{ij}$ is the maximum discrepancy over all placements of word $j$ on word $i$, less a penalty $\lambda$ times its excess over minimum pair cost. Set $H=\mathbb E[D_{ij}/q-\alpha_{ij}]_+$, taking the positive part before averaging. For fixed $\lambda\ge0$, if $H\ge\rho W$ with $\rho>0$ the approximation factor is at most $2-2\rho/(2+\lambda+\rho)$. The manuscript gives the slot recurrence and a sparse family with zero ambiguity at $\lambda=2$.
 
-**Attribution.** Gusfield and Bafna, Lawler and Pevzner developed metric star and subset approximations. Codex derived the frequency-sensitive bound using the published star and duplicate-row constructions. OpenAI Codex compared the original pages, the cited results and the catalogue for the Formal Phylogenetics project. The search included titles and descriptions of open and closed PRs through #729. Independent assessment is pending.
+The algorithm uses the unweighted metric objective with arbitrary gaps. Its uniform bounds need a frequency, edit density or guide condition. Guide pairs can certify a fixed improvement even for all distinct words with sparse edits. A fixed ratio below two for general inputs remains open.
+
+[Bonizzoni and Della Vedova](https://doi.org/10.1016/S0304-3975(99)00324-2) give the duplicate lemma and ask for a uniform improvement. [Gusfield](https://doi.org/10.1007/BF02460299) proves the center-star guarantee. [Bafna, Lawler and Pevzner](https://doi.org/10.1016/S0304-3975(97)00023-6) analyze alignments of fixed-size subsets. The [star refinement package](../carrillo1988.5-star-refinement/README.md) studies insertion slots for prescribed spokes.
+
+## Alignment and checks
+
+Give `guide.py` ungapped strings. Distinct symbols cost one by default. The optional `costs` table is a nested dictionary including the gap `-`, with integer or rational string entries. The penalty applies to alternative pair paths. The program reports the best alignment and its normalized ordered score, the lower bound $W$, the guide savings $R_*$ and $H$, and the approximation bounds. For identical inputs it returns their common placement directly.
+
+```sh
+echo '{"words":["abb","aaa","","bb","abb"],"penalty":2}' | python3 -B guide.py
+python3 -B check.py
+cd lean
+lake build
+lake env lean scripts/Audit.lean
+```
+
+The checks enumerate small pair paths and profile extensions, test the merge by projection and compare the certificates with a full alignment recurrence. They include empty and repeated words, tied paths and nonuniform gap costs.
+
+## Verification
+
+Lean proves the star averages, density and guide inequalities, preservation of the individual extensions by the merge, the product metric and transfer bounds, a path bound and the approximation ratios. The manuscript identifies the word and slot costs, derives the dynamic programs and polynomial running time, and establishes the displacement and counting hypotheses in the separated-site example.
+
+The [Challenge](lean/palomar/GuideSP/Challenge.lean) contains statement placeholders for the [comparator](lean/palomar/GuideSP/comparator.json). The audit covers the library and Solution.
+
+| Declaration in `GuideSPChallenge` | Manuscript |
+|---|---|
+| `spokes` | Theorem 1, star cost |
+| `blend` | Theorem 1, symmetric average |
+| `frequency` | Theorem 1, corrected frequency factor |
+| `original` | Theorem 1, bound in terms of squared frequencies |
+| `collision` | Lemma 2, symbol agreement |
+| `profileColumn` | Lemma 2, column saving |
+| `profile` | Lemma 2, full profile |
+| `squareColumn` | Theorem 1, saving at a center letter |
+| `occupied` | Theorem 1, nongap charge |
+| `directions` | Theorem 1, direction reversal |
+| `density` | Theorem 1, edit density factor |
+| `productDist` | Section 4, metric on scripts |
+| `transfer` | Theorem 4, extension costs under a change of script |
+| `slotSteps` | Section 4, path upper bound |
+| `stability` | Section 4, ambiguity charge |
+| `direct` | Theorem 3, profile savings |
+| `reliable` | Theorem 4, average stability |
+| `ratio` | Theorem 4, elimination of the unknown optimum |
+| `subTwo` | Theorem 4, fixed saving |
+| `preserve` | Section 1, merging along a profile |
+| `pin` | Proposition 5, positions of paired bits |
+| `separated` | Proposition 5, discrepancy and pair cost |
