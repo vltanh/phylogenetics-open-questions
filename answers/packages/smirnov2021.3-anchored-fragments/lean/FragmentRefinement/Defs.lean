@@ -1,8 +1,8 @@
-import Mathlib
+module
+public import Mathlib
 
+@[expose] public noncomputable section
 namespace FragmentRefinement
-
-noncomputable section
 
 inductive DepthTree (X : Type*) where
   | leaf (name : X) (height : ℝ)
@@ -96,7 +96,5 @@ def deepDepth : Fin 3 → ℝ := ![3, 3, 3]
 
 def onlyPair : Observations (Fin 3) :=
   fun a b => if (a = 0 ∧ b = 1) ∨ (a = 1 ∧ b = 0) then some 2 else none
-
-end
 
 end FragmentRefinement

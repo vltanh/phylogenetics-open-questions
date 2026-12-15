@@ -1,7 +1,8 @@
 """Compare the topology criterion to exhaustive rooted-tree feasibility checks."""
 from fractions import Fraction
 from functools import lru_cache
-from itertools import combinations
+from itertools import combinations, product
+from refine import refine, Infeasible
 from random import Random
 
 
@@ -53,95 +54,41 @@ def feasible(tree, leaf_depth, known):
     )
 
 
-def components(labels, edges):
-    nearby = {i: set() for i in labels}
-    for i, j in edges:
-        nearby[i].add(j)
-        nearby[j].add(i)
-    result = []
-    seen = set()
-    for start in labels:
-        if start in seen:
-            continue
-        component = [start]
-        seen.add(start)
-        for i in component:
-            new_neighbors = sorted(nearby[i] - seen)
-            seen.update(new_neighbors)
-            component.extend(new_neighbors)
-        result.append(frozenset(component))
-    return result
+def topology(node, tips, known):
+    """Directly verify lengths, leaf names and observed least common ancestors."""
+    def walk(t, lower):
+        assert lower < t.depth
+        if not t.children:
+            assert t.depth == tips[t.label]
+            return {t.label}, t.label
+        a, b = (walk(c, t.depth) for c in t.children)
+        if min(a[0]) > min(b[0]):
+            a, b = b, a
+        assert a[0].isdisjoint(b[0])
+        for i in a[0]:
+            for j in b[0]:
+                assert known.get((i, j), t.depth) == known.get((j, i), t.depth) == t.depth
+        return a[0] | b[0], (a[1], b[1])
 
-
-def root_splits(labels, leaf_depth, known):
-    """The at most two witnesses needed by the uniqueness test."""
-    groups = components(labels, known)
-    all_leaves = frozenset(labels)
-    if len(groups) > 1:
-        yield groups[0], all_leaves - groups[0]
-        if len(groups) > 2:
-            yield groups[0] | groups[1], all_leaves - groups[0] - groups[1]
-            return
-    if not known:
-        return
-    height = min(known.values())
-    if height >= min(leaf_depth.values()):
-        return
-    blocks = components(labels, (p for p, v in known.items() if v > height))
-    bindex = {x: j for j, block in enumerate(blocks) for x in block}
-    nearby = {i: set() for i in range(len(blocks))}
-    for (a, b), v in known.items():
-        if v != height:
-            continue
-        i, j = bindex[a], bindex[b]
-        assert i != j
-        nearby[i].add(j)
-        nearby[j].add(i)
-    color = {}
-    for start in nearby:
-        if start in color:
-            continue
-        queue = [start]
-        color[start] = 0
-        for i in queue:
-            for j in nearby[i]:
-                if j in color:
-                    assert color[i] != color[j]
-                else:
-                    color[j] = 1 - color[i]
-                    queue.append(j)
-    left = frozenset(x for x in labels if color[bindex[x]] == 0)
-    assert left and left != all_leaves
-    yield left, all_leaves - left
+    labels, shape = walk(node, 0)
+    assert labels == tips.keys()
+    return shape
 
 
 def candidates(labels, leaf_depth, known):
-    """Return a unique topology or two feasible and different witnesses."""
-    if len(labels) == 1:
-        return [labels[0]]
-    result = []
-    for left, right in root_splits(labels, leaf_depth, known):
-        if min(right) < min(left):
-            left, right = right, left
-        left_choices = candidates(tuple(sorted(left)),
-                                  {i: leaf_depth[i] for i in left},
-                                  {p: v for p, v in known.items() if set(p) <= left})
-        right_choices = candidates(tuple(sorted(right)),
-                                   {i: leaf_depth[i] for i in right},
-                                   {p: v for p, v in known.items() if set(p) <= right})
-        for a in left_choices:
-            for b in right_choices:
-                result.append((a, b))
-                if len(result) == 2:
-                    return result
-    return result
+    assert set(labels) == leaf_depth.keys()
+    try:
+        pair = refine(leaf_depth, known)
+    except Infeasible:
+        return []
+    return [topology(t, leaf_depth, known) for t in pair if t is not None]
 
 
 def validate(labels, leaf_depth, known):
     actual = {tree for tree in binary_trees(labels) if feasible(tree, leaf_depth, known)}
     found = candidates(labels, leaf_depth, known)
-    assert 1 <= len(found) <= 2 and set(found) <= actual
-    assert (len(found) == 1) == (len(actual) == 1)
+    assert set(found) <= actual
+    assert len(set(found)) == len(found) == min(2, len(actual))
 
 
 assert candidates((0, 1, 2), {0: 3, 1: 3, 2: 1}, {(0, 1): 2}) == [((0, 1), 2)]
@@ -163,7 +110,6 @@ def data(tree, rng, uneven):
 
 
 rng = Random(1739)
-instances = 0
 for n in (3, 4, 5, 6):
     labels = tuple(range(n))
     trees = binary_trees(labels)
@@ -176,5 +122,10 @@ for n in (3, 4, 5, 6):
             for mask in masks:
                 visible = {pair: h for i, (pair, h) in enumerate(heights.items()) if mask >> i & 1}
                 validate(labels, leaves, visible)
-                instances += 1
-print(f"Verified {instances} masks by exhaustive topology feasibility, plus two anchor-depth examples.")
+# Include contradictory level assignments without a realizability promise.
+labels = tuple(range(4))
+for tips in ([4, 4, 4, 4], [1, 3, 4, 4]):
+    for levels in product((None, 1, 2, 3), repeat=6):
+        known = {p: v for p, v in zip(combinations(labels, 2), levels) if v is not None}
+        validate(labels, dict(enumerate(tips)), known)
+print("Sparse witnesses and rejection agree with exhaustive topology feasibility.")

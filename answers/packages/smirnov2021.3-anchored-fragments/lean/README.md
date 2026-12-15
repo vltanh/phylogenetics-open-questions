@@ -1,12 +1,5 @@
-# FragmentRefinement Palomar draft
+# FragmentRefinement
 
-The standalone project pins Lean v4.37.0-rc1 and Mathlib commit
-`31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. Challenge and Solution each
-contain five matching unfinished proof bodies. The statements cover
-the anchor geometry, admissible root splits, the unique-root test,
-and two concrete cases of fixed leaf depths.
+On the pinned toolchain run `lake build` and `lake env lean scripts/Audit.lean`. The library represents a positive binary tree by leaf labels and depths measured from the attachment point. `Matches` permits independent child exchanges. `Identified` compares a given witness with every realization and `Forced` tests each split recursively.
 
-The quotient construction is represented by its coloring constraints.
-Height adjustment, recursive topology and witness output, the
-likelihood equivalence, and finite-sample convergence still need
-formalization. Lean and Comparator compilation were deferred.
+The [statement map](../docs/REPORT.md) describes the mathematical inputs. [Challenge](palomar/FragmentRefinement/Challenge.lean) imports the definitions for independent comparison. The [Solution](palomar/FragmentRefinement/Solution.lean) refers to proofs in the library.

@@ -4,22 +4,24 @@
 \usepackage[hidelinks]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}{Lemma}
-\title{Refining fragment placements with an anchored partial distance matrix}
-\author{Research draft prepared by OpenAI Codex under vltanh's direction}
-\date{3 December 2026}
+\setlength{\emergencystretch}{2em}
+\title{Sparse refinement of fragment placements with anchored distances}
+\author{Formal Phylogenetics project}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-Independent placements can leave many fragments assigned to the same
-backbone edge without resolving their relative topology. With a known
-backbone and correct edge assignments, we give a polynomial-time
-algorithm that recovers a unique positive-length binary refinement
-whenever it is identifiable from the available distances. Otherwise
-it constructs two feasible binary topologies. The algorithm exploits
-both overlaps between fragments and the attachment coordinates and
-depths supplied by backbone distances. With a common Jukes--Cantor
-model, the resulting ambiguity is also an obstruction to identification
-from the joint site distributions under arbitrary fixed observation masks.
+A full-length backbone permits recovery of fragment placement edges
+and resolution of shared attachments from partial pair distances.
+For a binary backbone on $b$ leaves, $f$ fragments and $m$ supplied
+overlaps, we give a method with $O((b+f+m)\log(2+b+f+m))$ work
+and linear storage, counting arithmetic and distance queries at unit
+cost. A threshold coloring criterion decides feasibility within
+each attachment group. The algorithm recovers a unique binary
+topology or exhibits distinct refinements. Under stationary JC69
+the latter agree in distribution on all observed masks. A
+separation condition gives a finite-sample error bound even when
+the backbone distances are estimated.
 \end{abstract}
 
 \section{Source and scope}
@@ -28,35 +30,75 @@ large datasets]{smirnov} propose obtaining a backbone tree on
 full-length sequences and inserting fragments with a placement
 method. They ask for additional techniques to refine the highly
 unresolved result when all-sequence maximum likelihood is too costly.
-Our input is an exact, positive-edge-length backbone and a placement
-that gives the correct backbone edge for each fragment. The alignment
-and observation masks are assumed correct. We infer the topology
-of its local positive-length binary refinements. Branch lengths in the
-backbone are measured after removing the fragments and suppressing
-degree-two vertices.
+Take the topology of the unrooted binary backbone as given. The
+underlying full tree is binary with positive edge lengths. Removing
+the fragments and suppressing degree-two vertices induces the
+backbone with its path lengths. Every backbone leaf is observed
+at every site, every fragment has observed sites, and the alignment
+and masks are correct. We allow arbitrary fixed overlaps. The
+exact search uses pair distances on co-observed leaves. The
+sampling result estimates these distances. The input need not
+include placement edges or backbone edge lengths. Fix vertex and
+edge orders, orientations, reference leaves and centroid tie choices
+from the labelled backbone independently of the site states.
+For an estimated topology use the same canonical ordering as on
+the true topology whenever the trees agree. For identification
+use all co-observed fragment pairs within each attachment group.
+A subset only certifies ambiguity relative to that subset.
 
 APPLES uses two parameters for the least-squares placement of an
-individual query on an edge \cite[Methods, eq.~(1)]{apples}.
-Our first calculation is the exact form of that geometry.
+individual query on an edge \cite[Fig.~1 and eq.~(2), p.~568]{apples}.
+The coordinate calculation below is the exact form of that geometry.
 Huber and Popescu \cite[Theorems~6.1 and 7.1]{lasso} characterize
 sets of leaf pairs sufficient to determine an equidistant rooted tree
 by its child-edge graphs. Kettleborough et al. \cite{lassor}
-give a reconstruction procedure using incomplete equidistant
+give a reconstruction heuristic for incomplete equidistant
 distances. Here distances to the backbone provide individual
 leaf depths, even when the leaf set has no molecular clock.
 These additional data can determine a local topology that
 the equidistant-distance problem leaves ambiguous.
-A related general result for missing sequence data is the
-consistency criterion of Truszkowski and Goldman
-\cite[Assumptions~1--2 and Theorem~2]{trusz}, which uses phylogenetic decisiveness.
-The known backbone distances and shared branch lengths in our
-setting allow a characterization using the actual numeric
-observations as well as the leaf-set masks.
+Dovgoshey and Petrov~\cite[Theorem~3.3]{petrov} characterize
+pseudoultrametric completion via repeated maxima on cycles.
+Our problem also requires binary branching and fixed tip depths.
+Truszkowski and Goldman~\cite[Assumptions~1--2 and Theorem~2]{trusz}
+give an asymptotic maximum likelihood result with diverging
+pairwise overlap and with every site category either absent or
+observed an unbounded number of times. Here some pairs need
+never overlap. The inference target is uniqueness of the binary
+topology given the numerical observations.
 
 \section{Anchoring the problem}
-On a correctly assigned backbone edge, pick two backbone leaf anchors
+Distance queries are a classical tool for tree reconstruction
+\cite{king}. In our setting each fragment must enter the backbone
+at an interior point $p$ of an edge. A surviving original branch
+vertex already has degree three in the backbone. A full-length
+leaf remains a leaf. Neither can be an attachment point.
+
+To find the edge, maintain a connected subtree of candidate edges,
+starting with the backbone. With $s>1$ candidates choose a vertex
+$v$ whose removal leaves at most $\lfloor(s+1)/2\rfloor$ vertices
+in any component of the search subtree. Such a centroid is found
+by subtree sizes, moving into the heavier side whenever one exceeds
+half. It is internal. Use one reference leaf in each of the three
+directions in the full backbone. If they are $a,b,c$, then
+\[
+ d(v,a)=\tfrac12(d(a,b)+d(a,c)-d(b,c)).
+\]
+For a fragment $i$, compare $d(i,a)-d(v,a)$ and its analogues
+for $b,c$. Outside the direction containing $p$ this is $d(i,v)$.
+In that direction it is smaller by twice the positive length
+shared by the paths from $v$ to $p$ and the reference leaf.
+Follow that direction, retaining the incident edge. The new
+number of candidate edges equals the vertex count in the chosen
+component. Stop at a single edge. This gives logarithmic search
+depth. A traversal in each direction supplies a reference for
+every oriented edge. Constructing the centroid search tree costs
+$O(b\log b)$ work and $O(b)$ storage. At each recursion level
+the edge sets are disjoint, and each split has at least two parts.
+
+On each reported edge choose common backbone leaf anchors
 \(L,R\) on opposite sides. Let \(x_i\) be the distance along
-the \(L\)--\(R\) path from \(L\) to the attachment vertex of
+the path from \(L\) to \(R\) from \(L\) to the attachment vertex of
 fragment \(i\), and let \(b_i\) be its distance away from that path.
 Tree additivity gives
 \[
@@ -138,7 +180,7 @@ the data.
 \end{proof}
 
 \begin{theorem}[Unique topology or two witnesses]\label{thm:unique}
-For realizable observations within one attachment group, the
+For realizable observations on at least two leaves within an attachment group, the
 following cases determine whether the root split is unique.
 \begin{enumerate}
 \item If the observation graph is connected, the root split is unique.
@@ -150,8 +192,8 @@ if and only if no pair is observed or \(w\ge B\).
 Recursing on the children of a forced split decides whether the
 group has a unique binary topology. At any ambiguous split one
 can construct two feasible nonisomorphic leaf-labeled trees.
-For a group of \(q\) leaves the method takes \(O(q^3)\) time
-with adjacency matrices. Different groups can be treated independently.
+A singleton has only its leaf topology. Different groups can be
+treated independently.
 \end{theorem}
 \begin{proof}
 If the observation graph is connected, the first case of
@@ -168,18 +210,17 @@ from the first-case split. This proves all the stated conditions.
 For recursion on a forced split, choose an admissible root
 height from the corresponding case. The height-adjustment
 argument in Lemma~\ref{lem:splits} shows that the child's
-allowable topologies are unaffected by this choice: all of its
+allowable topologies are unaffected by this choice because all of its
 fixed depths are strictly above the chosen height. For an
 ambiguous split take one realization for each of two distinct
 child partitions. If the ambiguity first occurs below a forced
 root, extend these two realizations by identical choices in every
-other branch. Computing the connected components and coloring
-costs \(O(s^2)\) in a subproblem of size \(s\). Constructing one
-witness or descending until one ambiguity is encountered uses
-at most a constant number of full binary recursion trees with
-\(O(q)\) nodes, each costing at most \(O(q^2)\). This gives
-the bound. Total work is the sum over attachment groups, in
-addition to obtaining the required distances.
+other branch. More explicitly, at a forced root the whole tree is unique
+if and only if both child topologies are unique. A different
+child realization at the same parent depth can be inserted with
+its sibling unchanged. Conversely, the children of any alternative
+can be matched up to a swap, and the height adjustment brings
+them to the selected parent depth while preserving their shapes.
 \end{proof}
 
 For example, if \(h_{ab}=2\) is the only observed pair and
@@ -197,6 +238,112 @@ the usual equidistant child-edge witness criterion. Our positive
 length restriction also distinguishes binary topology recovery
 from length recovery for a pair with unobserved mutual distance.
 
+\section{Feasibility and sparse construction}
+
+\begin{theorem}[Feasibility without a promise]\label{thm:feas}
+A nonempty group admits a binary realization above $\ell$ exactly
+when all tips are above $\ell$, every observed pair has
+$\ell<h_{ij}<\min(b_i,b_j)$, and the following coloring exists
+for each threshold $w$. Observed pairs above $w$ must have
+equal colors and pairs at $w$ must have opposite colors. Pairs
+below $w$ impose no condition. Only observed levels need to be tested.
+\end{theorem}
+\begin{proof}
+In a realizing tree, at a vertex deeper than $w$ put the whole
+subtree in one color. At depth $w$ use a different color for each
+child. At shallower vertices color the children recursively.
+Singletons can take either color. This proves necessity.
+
+For sufficiency induct on group size, using the specified tip
+depth for a singleton. If a minimum observed level $w$ exists and
+is less than every tip, use the coloring at $w$ as the root split
+and $w$ as its depth. Both colors occur on a minimum-level pair.
+Otherwise a shallowest tip is isolated, since any incident pair
+would have depth strictly smaller than its tip. Split off that
+leaf and place the root strictly between $\ell$ and the least
+fixed depth. The inequalities are strict within each child above
+the chosen parent, and all colorings restrict. The induction
+therefore gives realizing children, with every observed cross
+pair at the chosen depth.
+\end{proof}
+
+An equivalent graph condition is that every simple cycle has
+an even number of edges attaining its minimum depth. Around
+the cycle, the coloring at its minimum changes precisely on
+those edges. Conversely, contract components strictly above a
+level $w$. A loop or odd cycle of level-$w$ edges lifts to a
+closed walk by joining endpoints inside contracted components
+with deeper paths. Splitting at repeated vertices yields a cycle
+with an odd number of minimum edges, since backtracks contribute
+evenly. For comparison, after replacing depths by $K-h_{ij}$
+with $K$ larger than every depth, a pseudoultrametric extension
+requires a repeated maximum on every cycle~\cite{petrov}.
+A triangle with equal depths satisfies this latter test and
+fails the binary one.
+
+\begin{theorem}[Sparse reconstruction]\label{thm:scan}
+For co-observations from the model of Section~1, the unique
+topology or distinct feasible witnesses can be obtained using
+$O((b+f+m)\log(2+b+f+m))$ operations and $O(b+f+m)$ storage.
+Here $m$ counts overlap pairs supplied as a list. The bounds
+exclude extracting the list from masks and computing sequence
+distances. Within each group the method detects infeasibility
+even for arbitrary input depths.
+\end{theorem}
+\begin{proof}
+Check the tip and pair inequalities of Theorem~\ref{thm:feas}.
+Process observed pairs in decreasing depth, batching ties.
+A disjoint-set forest stores the connected components from
+strictly deeper edges and their rooted witnesses. Initially each
+is a leaf. At depth $w$ build the graph of just the batch on
+these components before performing any unions. A loop or a
+color conflict rejects the group. This is exactly the test of
+Theorem~\ref{thm:feas}. Each nontrivial connected piece is
+replaced by a single component whose root has depth $w$ and
+whose split is the bipartition. Considering just the edges
+processed so far, this is a connected observation problem with
+minimum $w$, hence a forced root split. Each color class is a
+forest of the previous components with no observed cross edges
+at the processed levels. Any later observation joining vertices
+already connected would be a loop and cause rejection.
+
+The following operation combines such a forest above a given
+parent depth, including the final forest above $\ell$. Each
+component has a fixed root, either a tip or the shallowest
+observed level of that connected component. Pass a sole
+component through. For multiple components one may freely
+join their trees with new binary forks, putting each fork halfway
+between the parent bound and its shallower child, working from
+the bottom up. With at least three components, isolating different
+single components at the root gives distinct witnesses.
+
+For two components the early split keeps the components intact.
+A different split is possible precisely if the shallowest root
+is internal, with no tip component tied there or shallower.
+Indeed this is the finite $w<B$ test of Theorem~\ref{thm:unique}.
+At that root depth $w$, attach the deeper component to one
+child of the shallower by a fresh fork strictly above $w$. If
+both roots are internal at $w$, pair one child of each with one
+child of the other, using a fresh fork per pair, and join the
+pairs at $w$. These alternatives preserve every observed depth
+and split a component at the root. If the local split is forced,
+an alternative can only come from a child. Carry one such
+alternative if available, sharing all unchanged subtrees.
+This proves the claim by induction over the batches and the
+final forest.
+
+Sorting positions and levels fits the stated bound. Each batch
+only visits incident representatives, and each union links
+smaller sets to a largest set, so each find has logarithmic
+worst-case cost. Each join consumes at least two constituents.
+Their total over the merge forest is linear in the group size.
+The construction stores only a constant number of pointers and
+new nodes per constituent. The centroid searches and a pass over
+the supplied overlaps give the total bound. This counts exact
+arithmetic and distance lookups at unit cost. In a dense mask
+the overlap list itself can have quadratic size.
+\end{proof}
+
 \section{Consequences for gapped observations}
 In a common stationary JC69 model, assume sites are independent,
 the missing-state mask is fixed or independent of the states,
@@ -213,7 +360,7 @@ two JC transition matrices adds their edge lengths. The induced
 unrooted metric tree, together with stationarity and reversibility,
 therefore determines the subset distribution. In particular, the
 two feasible topologies constructed above have the same joint
-observed distributions on every mask: they keep the fragment
+observed distributions on every supplied mask because they keep the fragment
 depths and attachment coordinates, preserve the full backbone,
 and agree on every co-observed within-group pair. This proves
 nonidentifiability even for an ideal likelihood analysis in the
@@ -221,43 +368,91 @@ stated model. Conversely, when every group is unique, the
 population distributions identify the true full topology among
 the allowed refinements.
 
-A finite-sample sufficient condition follows from the comparisons
-used by the algorithm. Suppose all distinct values among the
-attachment coordinates on each edge, and among the pair and
-leaf depths in each group together with zero, differ by at
-least a known \(\Delta>0\). At most \(M\) distances to anchors
-or between overlapping fragments are estimated. For each,
-suppose at least \(m\) sites are available and a known
-\(D\) bounds the true distance above. Clip the mismatch estimate
-to \([0,\frac34(1-e^{-4D/3})]\) before applying
-\(d=-\frac34\log(1-4p/3)\). Its Lipschitz constant on that
-interval is \(e^{4D/3}\). For \(0<\varepsilon<\Delta/8\),
-Hoeffding's inequality and a union bound show that the
-maximum distance error exceeds \(\varepsilon\) with probability
-at most
+\begin{theorem}[Finite samples]\label{thm:noise}
+Fix a positive separation $\Delta$. For each centroid probe along
+the true search path assume the length shared in the correct direction
+is at least $\Delta$. It suffices that all backbone edge lengths
+and all distances from an attachment to its two edge endpoints are
+at least $\Delta$. Within any one edge assume distinct attachment
+coordinates differ by at least $\Delta$. Within each attachment
+group require the same separation among distinct fixed levels,
+including zero, observed pair depths and tip depths. Use $M$ as
+an upper bound on the number of pair distances queried along
+the noiseless execution, including backbone distances.
+Each of these pairs has distance at most a known $D$ and at least
+$N\ge1$ co-observed sites. For $0<\varepsilon<\Delta/8$ the
+probability of a wrong placement, order, grouping, or topology
+classification is at most
 \[
-            2M\exp\bigl(-2m\varepsilon^2 e^{-8D/3}\bigr).
+       2M\exp(-2N\varepsilon^2 e^{-8D/3}).
 \]
-On the complementary event, estimated coordinates and leaf
-depths have error at most \(\varepsilon\), using exact backbone
-distances. Pair ancestor depths have error at most
-\(3\varepsilon/2\). Comparisons made by declaring distances
-between estimated values within \(\Delta/2\) to be ties
-give the correct ordering and grouping. Run the split test
-using these levels. It returns the true topology when unique
-and flags nonuniqueness otherwise with the same probability
-bound. This guarantee assumes correct placement edges and
-alignment. It does not require pair estimates to be independent
-of one another.
+Classification means recovery of the full binary topology if
+unique and detection of ambiguity otherwise.
+\end{theorem}
+\begin{proof}
+Condition on the observation masks. For each required pair clip
+the mismatch proportion to $[0,\tfrac34(1-e^{-4D/3})]$ before
+applying $d=-\tfrac34\log(1-4p/3)$. Clipping does not increase
+error relative to the true mismatch probability. On that
+interval the inverse has derivative at most $e^{4D/3}$.
+Hoeffding's inequality for the mismatch indicators at threshold
+$\varepsilon e^{-4D/3}$ and a union bound give the displayed
+bound for any of these distances to have error at least
+$\varepsilon$. No independence across pairs is used.
 
-\section*{Attribution}
-Vladimir Smirnov and Tandy Warnow posed the question. OpenAI Codex
-developed the draft, checker and Lean statements under vltanh's
-direction. The checker enumerates alternative rooted binary trees
-and tests each topology by the exact order constraints on its
-fixed vertex depths. Lean and Comparator compilation were deferred.
+Otherwise each estimated tripod radius has error at most
+$3\varepsilon/2$, so each probe residual has error at most
+$5\varepsilon/2$. The true gap is at least $2\Delta>5\varepsilon$.
+Induction shows that the search stays on the noiseless path.
+Each coordinate and depth has error at most $3\varepsilon/2$,
+including an estimated anchor-to-anchor distance. Consequently
+the pair ancestor depths have error at most $2\varepsilon$.
+Differences of estimated levels have error at most
+$4\varepsilon<\Delta/2$. Sorting and grouping estimates within
+$\Delta/2$ of the first in each group therefore gives exactly
+the true classes and their order. This first recovers the
+attachment groups so that only the required overlaps are queried,
+then recovers the fixed-depth comparisons inside each group.
+Use ranks starting at zero for the latter comparisons. They
+preserve every decision in Theorems~\ref{thm:feas} and~\ref{thm:scan}.
+Depths of returned witnesses in this mode are ordinal.
+\end{proof}
+
+This gives a conditional guarantee for correct backbone topology,
+alignment and masks. If they are estimated, add the probability of
+an error in those inputs, provided the distance and overlap
+conditions hold on the true inputs. Indeed failure is contained
+in the union of input error and failure of an oracle run on the
+true inputs. No conditioning on a data-selected correct backbone
+is needed. Diverging $N$ suffices for consistency with fixed
+$M,D,\Delta$ on identifiable instances.
+
+\section{Verification and interpretation}
+
+The Lean development treats trees as positive-depth labelled
+binary trees. It proves the split characterization, uniqueness
+test, recursive equivalence up to child swaps and feasibility
+via threshold colors. The recursive proof restricts a witness and
+reassigns unfixed depths above a new parent, preserving the
+written order of children during reassignment. For thresholds,
+it proves a coloring for every level and constructs a witness
+inductively from the color conditions. The cycle formulation
+and the sparse implementation are algorithmic consequences
+proved in Section~4.
+
+The formal error calculations take the additive path formulas
+and marginal concentration bounds as hypotheses. They cover
+the probe and placement comparisons, clipped inversion and the
+simultaneous tail. The comparison lemma with error budget
+$4\eta$ uses $\eta=\varepsilon/2$. The tree geometry underlying
+the formulas, centroid traversal, cost accounting, JC69 marginal
+interpretation, and application of Hoeffding's inequality are
+given here. The executable tests check the sparse witnesses
+against exhaustive topology feasibility and exercise exact
+and perturbed search paths and masked JC69 sampling.
 
 \begin{thebibliography}{9}
+\raggedright
 \bibitem{smirnov} V. Smirnov and T. Warnow. Phylogeny estimation
 given sequence length heterogeneity. \emph{Systematic Biology}
 70(2):268--282, 2021.
@@ -280,5 +475,10 @@ phylogenetic inference is consistent on multiple sequence
 alignments, with or without gaps. \emph{Systematic Biology}
 65(2):328--333, 2016.
 \href{https://doi.org/10.1093/sysbio/syv089}{doi:10.1093/sysbio/syv089}.
+\bibitem{petrov} O. Dovgoshey and E. Petrov.
+Subdominant pseudoultrametric on graphs.
+\href{https://arxiv.org/abs/1110.6802}{arXiv:1110.6802}.
+\bibitem{king} V. King, L. Zhang and Y. Zhou.
+\href{https://csaws.cs.technion.ac.il/~moran/COURSES/papers/king\%26ZZ-soda03.pdf}{On the complexity of distance-based evolutionary tree reconstruction}.
 \end{thebibliography}
 \end{document}
