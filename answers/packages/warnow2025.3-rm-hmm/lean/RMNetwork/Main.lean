@@ -1,38 +1,34 @@
 module
+public import RMNetwork.Consistent
+public import RMNetwork.Eventual
+public import RMNetwork.Signs
+public import RMNetwork.Decoder
+public import RMNetwork.Optimal
+import Mathlib.Tactic
+@[expose] public noncomputable section
+namespace RMLogDet
+open Finset Filter MeasureTheory ProbabilityTheory
+open scoped Classical
 
-public import RMNetwork.Model
+theorem tableRecovery
+    {Ω Topology : Type*} [MeasurableSpace Ω] {n k B : ℕ} {size : ℕ → ℕ}
+    (taxa : 3 ≤ n) (alphabet : 2 ≤ k)
+    (sizes : ∀ j, 1 ≤ size j ∧ size j ≤ B)
+    (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (locus : Loci Ω size n k) (meas : ∀ j, Measurable (locus j))
+    (indep : iIndepFun (fun j ω => locus j ω) μ)
+    (target : Pair n → Table k) (tables : ∀ e, probabilityTable (target e))
+    (key : Triple n → Shape)
+    (source : ∀ t, realizesShape (fun j => (target (triplePair t j)).det) (key t))
+    (rows : List ((Triple n → Shape) × Topology)) (truth : Topology)
+    (hit : (key,truth) ∈ rows)
+    (unique : ∀ v, (key,v) ∈ rows → v = truth)
+    (bias : ∀ᶠ L in atTop, ∀ e i h, |(∫ ω, pooled locus L ω e i h ∂μ) - target e i h| ≤
+      tolerance L / (8 * ((k:ℝ) / (k:ℝ)^(k-1)))) :
+    ∀ᵐ ω ∂μ, ∀ᶠ L in atTop, estimate locus (lookupKey rows) L ω = some truth := by
+  obtain ⟨Δ,gap⟩ := finiteGap target
+  exact strongImproved taxa alphabet sizes μ locus meas indep target tables key
+    (fun t => tripleRead _ _ (source t)) (lookupKey rows) truth
+    (lookupCorrect rows key truth hit unique) Δ gap bias
 
-@[expose] public section
-
-namespace RMNetwork
-
-/-- Theorem 1. Identification by the law of one block of the specified length. -/
-theorem blockIdentifies {n r t q : ℕ} (taxa : 2 ≤ n) (alphabet : 2 ≤ q)
-    (N : Network n r) (M : Network n t) (hN : N.Valid) (hM : M.Valid)
-    (μ p μ' p' : ℝ) (params : Admissible q μ p) (params' : Admissible q μ' p')
-    (block : ∀ w : Word n q (blockLength n),
-       wordLaw N μ p (List.ofFn w) = wordLaw M μ' p' (List.ofFn w)) :
-    N.Isomorphic M ∧ r = t ∧ μ = μ' ∧ (0 < r → p = p') := by
-  sorry
-
-/-- Theorem 2. Pointwise consistency of the rational finite-grid estimator. -/
-theorem gridConsistent {n r q : ℕ} (taxa : 2 ≤ n) (alphabet : 2 ≤ q)
-    (N : Network n r) (hN : N.Valid) (μ p : ℝ) (params : Admissible q μ p)
-    (candidates : List (Candidate n)) (complete : Exhaustive candidates)
-    (fallback : Candidate n) :
-    Filter.Tendsto (successMass (q := q) N μ p candidates fallback) Filter.atTop (nhds 1) := by
-  sorry
-
-/-- The valid candidate family is exhaustively enumerable. -/
-theorem finiteCandidates (n : ℕ) (taxa : 2 ≤ n) :
-    ∃ candidates : List (Candidate n), Exhaustive candidates := by
-  sorry
-
-/-- Counting stage-grid-topology evaluations. Each model probability evaluation
-has fixed arithmetic dimension at fixed n and q, as in Theorem 2. -/
-theorem evaluationBound {n : ℕ} (candidates : List (Candidate n)) (s : ℕ) :
-    (stageSchedule s candidates).length *
-        (s+1)^2 ≤ s * (s+1)^2 * candidates.length := by
-  sorry
-
-end RMNetwork
+end RMLogDet

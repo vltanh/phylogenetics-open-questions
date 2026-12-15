@@ -4,7 +4,6 @@ public import Mathlib
 
 @[expose] public section
 
--- BEGIN SHARED DEFINITIONS
 namespace RMNetwork
 
 open scoped BigOperators
@@ -133,4 +132,3 @@ noncomputable def successMass {n r q : ℕ} (N : Network n r) (μ p : ℝ)
     else 0
 
 end RMNetwork
--- END SHARED DEFINITIONS

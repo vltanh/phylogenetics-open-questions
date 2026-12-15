@@ -1,39 +1,23 @@
-# Manuscript and Lean statement map
+# Formal assumptions and proof structure
 
-| Manuscript | Declaration | Open work |
-| --- | --- | --- |
-| Theorem 1 | `RMNetworkChallenge.blockIdentifies` | Formalize Francis–Moulton switchings and distinct spanning trees, positive tree-metric uniqueness, and the state count and law identification of Alexandrovich–Holzmann–Leister. Prove the common scale and diagonal-entry reconstruction. |
-| Section 3, candidate enumeration | `RMNetworkChallenge.finiteCandidates` | Count vertices and reticulations in the degree-coded graph, transport valid networks to bounded encodings, and enumerate them. |
-| Theorem 2, statistical consistency | `RMNetworkChallenge.gridConsistent` | Give the overlapping-window covariance bound, compact positive separation and quantitative grid approximation, then prove convergence of the finite success mass. |
-| Theorem 2, evaluation count | `RMNetworkChallenge.evaluationBound` | Prove the product bound on topology, stage and grid-pair evaluations. The manuscript gives the bit cost of a fixed-dimensional evaluation. |
-| Theorem 3, determinant sensitivity | `RMNetworkChallenge.detError` | Formalize the Hadamard and arithmetic–geometric mean row bound, then integrate the cofactor derivative along the segment of probability tables. |
-| Theorem 3, finite sample | `RMNetworkChallenge.finiteRecovery` | Prove the independent-locus count bound, the ordered-pair cardinality and the entry-to-triple perturbation argument. |
-| Theorem 3, almost-sure recovery | `RMNetworkChallenge.strongRecovery` | Bound the effective count and tolerance, show the failure probabilities summable and apply the first Borel–Cantelli lemma. |
+The [proof map](../README.md) pairs the independent comparison targets with the manuscript. Challenge imports definitions only. Solution imports the implementation. The audit checks every declaration in the library and the Solution targets against the standard Lean axioms. Challenge uses proof placeholders for comparison.
 
-The formal draft uses directed arc sets on $2n+2r-1$ vertices. The parent
-map names the two incoming arcs at every named reticulation. Each switching
-keeps every vertex and removes the unselected incoming arc. The law sums
-over every internal state assignment and takes the uniform sum over the
-initial hidden switching. Two candidate records are compared up to
-directed isomorphism preserving leaf labels, regardless of vertex names,
-parent order or reticulation indices. The observation alphabet consists
-of complete leaf patterns. Grid probabilities are exact reals in the
-statements, restricted to rational coordinates by an explicit grid.
+## Ordered sites
 
-For Theorem 3 the draft defines pooled empirical matrices from complete
-leaf patterns grouped into independent loci, with fixed sizes in
-$[1,B]$. The code implements the same rational tolerance rule through
-the real value of its integer ceiling. A lower bound on nonzero
-determinant differences represents the manuscript's minimum gap. The
-source population key and the decoder's correctness on that key are
-explicit hypotheses. The draft does not yet formalize the underlying
-GTR coalescent parameterization, the boundary-polynomial genericity
-argument, the topology table construction or its running time. The
-manuscript supplies those reductions and the proof under the exact
-hypotheses of Allman–Baños–Rhodes.
+The finite labels and explicit arc sets of Model retain every switching vertex. Bridge constructs the ranked graph and the correspondence of parent maps with switching choices. Relabel transports probabilities across a directed isomorphism, permitting reticulation reindexing and parent order reversal. Emission changes variables to differences modulo the alphabet size and proves normalization and the leaf distance formula.
 
-There are seven unfinished library proofs. The Challenge contains its
-seven intentional holes. The exact checks cover the elementary formulas,
-threshold stability examples and effective count inequality. Lean
-elaboration, kernel verification, Comparator and independent
-statement review were deferred.
+Span and Hidden use the disjoint union of the hidden state spaces. Equal word laws imply equal masses of emission classes and equal stationary flows between classes. Paths, Anchor, Scale, Adjacent and Reconstruct recover the common scale, separate switchings and reconstruct the graph. Trim, Prune, Restrict and Extend verify the reduction of vertices, distances and isomorphisms. The finite-span argument and graph proof are internal to Lean.
+
+The uniform window length is $2^{n-1}$. Model specifies a longer length and Window exposes the generic estimator. Frequency controls second moments of counts for overlapping windows, and Grid uses differentiability, rounding, compactness and the first successful stage. The limit concerns the probability of correct topology. The numerical parameters are identified at the population level. Evaluation counts are formalized, while rational representation and bit cost are analyzed in the paper.
+
+## Independent loci
+
+Maclaurin bounds the symmetric sum of column products. Cofactor controls the derivative along a line of probability tables and Optimal takes a right derivative at a diagonal table. The sharp bound $k/k^{k-1}$ implies the estimate with the larger constant in LogDet. The bias and tail bounds in the manuscript use the sharp constant.
+
+Decoder converts population comparisons into the precise triple reader and proves a finite separation gap and lookup correctness from coverage and uniqueness. Recovery and Eventual prove finite and almost-sure guarantees. Main specializes to the lookup table. Allman, Baños and Rhodes supply the model-specific comparison and reconstruction theorems. The paper gives the genericity and enumeration arguments. Lean takes the resulting population comparisons and the table conditions as inputs.
+
+## Polynomial decisions
+
+Means applies concentration to the first $m^6$ observations per coordinate. It requires independent bounded observations in each coordinate with a common mean over time. Signs allows an error of $m^{-2}$ in each reported mean, applies a sign threshold of $1/m$, and proves the finite bound for all sufficiently large stages and eventual almost-sure correctness. The outer-measure formulation permits arbitrary reading functions within that error bound. The ordered rule requires acceptance of the true candidate and exclusion of every preceding candidate at the exact mean.
+
+The paper supplies the population tests and ordering for the applications in Theorems 5 and 6. These use network enumeration, real quantifier elimination, the noncontainment result of Gross and coauthors, and Xu and Ané’s identification theorem. The triangle extension cites the restricted preprint result. The exact examples in [verify.py](../checks/verify.py) exercise small instances independently of Lean.
