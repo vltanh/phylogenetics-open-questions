@@ -1,17 +1,22 @@
-import LocationMetric.Core
-
-open scoped BigOperators ENNReal NNReal
-
-open LocationMetric
+module
+public import LocationMetric.StartFee
+public section
 
 namespace LocationMetricChallenge
-
-variable {α : Type} [DecidableEq α]
+open LocationMetric Finset
+open scoped ENNReal NNReal
+variable {α X : Type} [DecidableEq α] [DecidableEq X]
 
 theorem spacing_metric (prices : Prices α) (spacing : Spacing)
     (hprice : PriceMetric prices) (hmono : Monotone spacing)
     (hcancel : ShiftedSubadditive spacing ∨ UniformIndels prices) :
     IsFiniteMetric (distance prices spacing) := by
+  sorry
+
+theorem charged_metric (d : Prices α) (f s : Spacing) (price : PriceMetric d)
+    (mon : Monotone f) (m : Monotone s) (lower : f ≤ s)
+    (hs : ∀ j, s j ≤ s 0 + f j) (safe : Safe d f s) :
+    IsFiniteMetric (chargedDistance d f s) := by
   sorry
 
 theorem geometric_spacing {k : ℕ} (w p : Fin k → ℝ)
@@ -60,6 +65,88 @@ theorem affine_inner_minimum (prices : Prices α) (x y : List α)
       weight = editEnding prices (fun n => intercept + slope * n) x y (i - r) (j - r) +
         ((intercept + slope * r : ℝ≥0) : ℝ≥0∞)}) =
       (intercept : ℝ≥0∞) + suffixMinimum prices (fun n => intercept + slope * n) x y slope i j := by
+  sorry
+
+theorem attain (d : Prices α) (f s : Spacing) (x y : List α) :
+    ∃ A, IsAlignment x y A ∧ chargedDistance d f s x y = (staged d f s 0 A : ℝ≥0∞) := by
+  sorry
+
+theorem letter_metric (c : ℝ≥0) (positive : 0 < c) :
+    PriceMetric (letterPrice (α := α) c) ∧ UniformIndels (letterPrice (α := α) c) := by
+  sorry
+
+theorem block_metric (c : ℝ≥0) (pos : 0 < c) (s : Spacing) (mono : Monotone s) :
+    IsFiniteMetric (blockDistance (α := α) c s) := by
+  sorry
+
+theorem block_charge (c : ℝ≥0) (s g : Spacing) (k : ℕ)
+    (A B : List (Column α)) (live : A ≠ []) (edits : ∀ p ∈ A, p.1 ≠ p.2) :
+    staged (letterPrice c) (continued s) g k (A ++ B) =
+    g k + ((A.filterMap Prod.fst).length + (A.filterMap Prod.snd).length : ℕ) * c +
+      staged (letterPrice c) (continued s) (continued s) 0 B := by
+  sorry
+
+theorem block_preserved (s : Spacing) (c : ℝ≥0) (positive : 0 < c)
+    (mono : Monotone s) :
+    waterman (blockDistance (α := α) c s) = blockDistance c s := by
+  sorry
+
+theorem copy_bound (c : ℝ≥0) (s g : Spacing) (k h r : ℕ) (A : List (Column α))
+    (next : 0 < r) (first : g = s ∨ g = continued s ∧ 0 < k)
+    (bound : ∀ u v, 0 < v → s (u+h+v) ≤ s u + (h+h : ℕ) * c + s v) :
+    staged (letterPrice c) (continued s) g (k+h+r) A ≤
+      g k + (h+h : ℕ) * c + staged (letterPrice c) (continued s) (continued s) r A := by
+  sorry
+
+theorem affine_copy (a b c : ℝ≥0) (cheap : b ≤ c+c) (u h v : ℕ) :
+    (a + b * (u+h+v : ℕ)) ≤ a + b * u + (h+h : ℕ) * c + (a + b * v) := by
+  sorry
+
+theorem directed_le {α : Type} (P : Scores α) : directed P ≤ P := by
+  sorry
+
+theorem directed_triangle {α : Type} (P : Scores α) : Triangle (directed P) := by
+  sorry
+
+theorem greatest {α : Type} (P D : Scores α) (diag : ∀ x, D x x = 0)
+    (tri : Triangle D) (bound : D ≤ P) : D ≤ directed P := by
+  sorry
+
+theorem fixed {α : Type} (P : Scores α) (diag : ∀ x, P x x = 0) :
+    directed P = P ↔ Triangle P := by
+  sorry
+
+theorem preserves {α : Type} (P : Scores α) (h : IsFiniteMetric P) : waterman P = P := by
+  sorry
+
+theorem machine_metric {α : Type} (P : Scores α)
+    (reach : ∀ x y, ∃ w, Route P x y w ∧ w ≠ ⊤)
+    (floor : ∀ x, ∃ e, 0 < e ∧ ∀ y, x ≠ y → e ≤ P x y) :
+    IsFiniteMetric (waterman P) := by
+  sorry
+
+theorem startup (D : X → X → ℝ≥0) (diag : ∀ x, D x x = 0) (c : ℝ≥0) :
+    (∀ x y z, billed D c x z ≤ billed D c x y + billed D c y z) ↔
+    (∀ x y z, D x z - (D x y + D y z) ≤ c) := by
+  sorry
+
+theorem sharp [Fintype X] (D : X → X → ℝ≥0) (diag : ∀ x, D x x = 0) (c : ℝ≥0) :
+    (∀ x y z, billed D c x z ≤ billed D c x y + billed D c y z) ↔ defect D ≤ c := by
+  sorry
+
+theorem billed_max (D : X → X → ℝ≥0) (c : ℝ≥0) (x y : X) :
+    billed (fun i j => max (D i j) (D j i)) c x y =
+      max (billed D c x y) (billed D c y x) := by
+  sorry
+
+theorem protected_scores {α : Type} [DecidableEq α] (d : Prices α) (f : Spacing)
+    (price : PriceMetric d) (m : Monotone f) (cancel : ShiftedSubadditive f ∨ UniformIndels d) :
+    waterman (distance d f) = distance d f := by
+  sorry
+
+theorem location_effect :
+    waterman (distance unitPrice (fun r => 2 + r)) [false,false] [true,false] <
+    waterman (distance unitPrice (fun r => 2 + r)) [false,false] [false,true] := by
   sorry
 
 end LocationMetricChallenge

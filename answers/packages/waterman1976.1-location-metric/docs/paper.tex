@@ -1,5 +1,7 @@
 \documentclass[11pt]{article}
-\usepackage{amsmath,amssymb,amsthm,hyperref}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{corollary}[theorem]{Corollary}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -10,27 +12,39 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-A one-pass alignment can charge for the number of unchanged letters before
-each edit. We prove that the minimum cost is a metric for arbitrary
-nonnegative nondecreasing spacing charges when insertion and deletion have a
-common price no larger than any substitution price. For general metric
-letter prices we obtain a different sufficient condition on the spacing
-charge. We give exact prefix recurrences, including a quadratic-time
-algorithm for affine spacing charges.
+Charging an edit for the preceding run of unchanged letters can break
+the triangle inequality. We give conditions under which an ordered
+pass is already metric, including a model for arbitrary length insertions,
+deletions and unequal replacements with a single location fee per block.
+For general information costs we give a weighted transformation metric
+using Waterman, Smith and Beyer's directional convention. If only one pass
+is allowed, we determine the least constant initiation surcharge for
+a finite collection whose direct scores are finite and separate distinct words. This preserves every optimal alignment
+between distinct sequences. Affine spacing costs admit a quadratic algorithm.
 \end{abstract}
 
 \section{Model}
-Waterman, Smith and Beyer describe the negative logarithm of the operation
-probability as an edit weight in Section~6, pp.~380--381 of
-\cite{waterman76}. They ask how to include the omitted location charge
-from Reichert, Cohen and Wong \cite{reichert73}. The latter separates
-location, operation type and operation detail, and uses a distribution for
-spacing between mutations. The machine description and the exclusion of
-multiple hits motivate scoring an ordered alignment pass here. We specify
-the spacing coordinate and the end convention explicitly. The results
-cover single-letter substitutions and indels with a free trailing match
-run. Block and unequal replacements, other terminal conventions and the
-full historical probability calibration are outside this model.
+Waterman, Smith and Beyer \cite[\S6, pp.~380--381]{waterman76}
+ask how to include the location term of Reichert, Cohen and Wong
+\cite{reichert73} in a transformation metric. The information model
+separates location, operation type and operation detail. In an ordered
+pass with spacing $r$, type $t$ and detail $v$, use the weight
+\[
+ -\log q(r)-\log p(t\mid r)-\log p(v\mid r,t).
+\]
+Here $\log$ is natural. The terms may be conditioned on the previous instructions and machine
+state. Zero probability forbids an instruction. A terminal code can be
+charged on completion. This specifies where the location information
+enters, but does not in itself establish the triangle inequality.
+
+We give explicit codes with $r$ equal to the number of unchanged
+letters since the previous mutation or the start. The final matching
+run is free. Section~4 treats a whole block as a mutation. Section~5
+allows the location coordinate, legal motions, detail probabilities
+and terminal convention to be supplied by the machine. It separates
+the metric on sequences of transformations from the stricter
+requirement of a single pass without repeated hits. We make no
+identification of our example parameters with historical estimates.
 
 Let $\Sigma$ be a finite alphabet and $\gap\notin\Sigma$. A column is a
 pair from $\Sigma\cup\{\gap\}$ other than $(\gap,\gap)$. An alignment of
@@ -46,7 +60,9 @@ alignment cost is
 \end{equation}
 where $r_e$ is the number of consecutive matches before $e$, counting
 from the start or from the previous edit. The final match run is free.
-Write $D_f(x,y)$ for the minimum over alignments. The set of alignments
+Write $D_f(x,y)$ for the minimum over alignments. In the more general
+$D_{s,f}$, the first edit uses $s(r)$ and subsequent edits use $f(r)$.
+We always take both charges nonnegative. The set of alignments
 is finite since every column consumes at least one letter. It is nonempty
 by deleting one row and inserting the other.
 
@@ -59,6 +75,8 @@ following cases.
 \item There is a common $c>0$ with $d(a,\gap)=c$ for all $a\in\Sigma$,
 and $d(a,b)\ge c$ for all distinct $a,b\in\Sigma$.
 \end{enumerate}
+In case 2 the conclusion holds for $D_{s,f}$ whenever $s$ is
+nondecreasing and $f(j)\le s(j)\le s(0)+f(j)$ for all $j$.
 \end{theorem}
 
 \begin{proof}
@@ -90,23 +108,28 @@ Monotonicity and case~1 bound the new charge by $f(u)+f(v)$. If there
 is no following edit, the resulting suffix is free. Repeat until
 only actual $xz$ edits are charged, proving the inequality.
 
-For case~2, scan the blocks of $r$ triple matches followed by a triple
-edit. For a projected edit keep its $xz$ column. It costs at most
-the parent charges at the triple edit as long as at most $r$ matches
-have accumulated. A canceled edit projecting to a real match is
-represented instead by the deletion and insertion of that letter.
-Both parents had edits, yielding at least $2c$ toward the base price
-and at least $f(r)+f(0)$ toward the two location charges. A canceled
-edit projecting to a double gap has two parent indels. If $r>0$,
-replace the last preceding triple match in its block by the deletion
-and insertion of that matched letter. This pair costs
-$2c+f(r-1)+f(0)$, within the parents' allowance. If $r=0$, discard the
-double gap. Each block ends with an edit or contributes no match;
-hence the next block begins with no unpaid matches from any earlier
-block. The trailing triple matches supply a free suffix. The
-constructed $xz$ alignment preserves both rows and its cost is at
-most the sum of the parent costs. Taking optimal parent alignments
-gives the triangle inequality in both cases.
+For case~2, scan blocks of $r$ triple matches followed by a triple
+edit. In a block use $g=s$ for the first triple edit, then $g=f$.
+Each parent edit pays at least $g(r)$, since a parent still awaiting
+its first edit pays $s$ and $s\ge f$. When the projected column is an
+edit, use it with its own base charge and $g(r)$. If it is a real
+match, replace it by deletion and insertion of that letter. Both parents
+edited, paying at least $2c$ in base charges and at least
+$g(r)+f(0)$ for locations. If the projection is a double gap,
+both parents paid for indels. For $r>0$ replace the last triple
+match in the block by deletion and insertion of that matched letter.
+This costs $2c+g(r-1)+f(0)$, within the same budget. If $r=0$, drop
+the double gap. Each block ends with an edit or contributes no
+positions. No matching letters carry over into the next block.
+
+If a leading empty block was dropped, the output still needs its
+first fee. The unused $s(0)$ covers the difference $s(j)-f(j)$ at
+the eventual first output edit, even if it is a deletion forming
+part of a replacement. This is the only possible discrepancy
+between the block accounting and the actual costs. Trailing triple
+matches supply a free suffix. The constructed alignment preserves
+both outer rows. Minimizing over the parent alignments proves the
+triangle inequality.
 \end{proof}
 
 \begin{corollary}\label{cor:geometric}
@@ -120,13 +143,14 @@ when all $p_i\le 1/2$.
 \begin{proof}
 Write $Q(r)=\sum_i w_i p_i(1-p_i)^r$. It is positive, at most one
 and nonincreasing. For case~1 put mass $w_i p_i/(1-p_i)$ at
-$b_i=1-p_i$ and the remaining mass at zero. The given bound on $p_i$
-ensures a probability distribution. With $B$ distributed this way,
-$Q(r)=\mathbb E[B^{r+1}]$. If $B'$ is an independent copy of $B$,
-the expectation of
-$(B^{a+1}-(B')^{a+1})(B^{b+1}-(B')^{b+1})$ is nonnegative since
-both powers are increasing. Expanding yields
-$Q(a+b+1)\ge Q(a)Q(b)$. Taking negative logarithms gives case~1.
+$b_i=1-p_i$ and call these masses $u_i$. Their sum is at most one because $p_i/(1-p_i)\le1$. Then
+$Q(r)=\sum_i u_i b_i^{r+1}$. Each summand of
+\[
+ \sum_{i,j}u_i u_j(b_i^{a+1}-b_j^{a+1})(b_i^{b+1}-b_j^{b+1})
+\]
+is nonnegative, since both powers are increasing. Expansion gives
+$Q(a)Q(b)\le Q(a+b+1)\sum_i u_i\le Q(a+b+1)$. Taking negative
+logarithms gives case~1.
 \end{proof}
 
 \begin{proposition}\label{prop:location}
@@ -146,6 +170,10 @@ mismatch. The second mismatch is preceded by one match. For the nonmonotone
 example, all columns from an empty word are insertions and each costs
 three. From \texttt{A} to \texttt{AA}, matching the first letter and
 inserting the second costs one, and at least one edit is required.
+Equivalently, one can lower-bound each cost by minimizing over the
+first column and recursing with a depth limit, returning zero at
+the limit. The ignored tail is nonnegative. Depths $2,3,2,2,2$ in
+the order of the stated values give the same lower bounds in Lean.
 \end{proof}
 
 \section{Exact algorithm}
@@ -192,30 +220,221 @@ At $(0,0)$ both are zero. These suffix recurrences split off $r=0$
 from $r\ge 1$ and take constant operations per cell.
 \end{proof}
 
-\section{Prior work and remaining scope}
-Theorem~3 of \cite{waterman76}, pp.~375--377, uses the freedom to
-reorder edits in its location-independent block model. It does not
-supply the cancellation argument for a price depending on the
-preceding match run. The finite-state models of Allison, Wallace
-and Yee \cite{allison92}, pp.~78--81, charge for alignment instructions
-using state, including the opening and continuation of indels. Mohri's
-edit-transducer computation \cite{mohri03}, Section~4, is a general
-precedent for shortest-path evaluation of alignment costs. Theorem~1
-of de la Higuera and Mic\'o \cite{hm08} proves metricity for a different
-location-sensitive model in which the edit charge is divided by
-the length of the current intermediate string. None of these
-comparisons supplies the conditions of Theorem~\ref{thm:metric} for
-an ordered pass with the spacing charge \eqref{eq:cost}. A
-formulation and metricity analysis for the exact historical block
-operations, spacing coordinate, and terminal probability convention
-remain to be checked against the cited early papers.
+\section{A location code for whole blocks}
 
-\paragraph{Credits.} The question and background model are due to
-Michael S. Waterman, Temple F. Smith, William A. Beyer, Thomas A.
-Reichert, Donald N. Cohen and Andrew K. C. Wong. The-Anh Vu-Le
-directed the catalogue research. OpenAI Codex developed the results
-and wrote the manuscript, checks and draft formal statements.
+An edit block is a maximal consecutive run of edit columns. It consumes
+a word $U$ and emits a word $V$. The two words cannot both be empty.
+This permits insertion, deletion, substitution and replacement of
+words of unequal length. A block can delete a word and insert the
+same text. Every ordered pair of block words can be realized by
+deletions followed by insertions. Successive blocks are separated by
+at least one copied letter. Every occurrence in either row belongs
+to just one instruction, counting copies.
 
+\begin{theorem}\label{blocks}
+Let $c>0$ and let $s$ be nonnegative and nondecreasing. Give a block
+preceded by $r$ copied letters weight
+\[
+             c(|U|+|V|)+s(r).
+\]
+The minimum pass cost is a metric. If
+\begin{equation}\label{ident}
+ s(k+h+v)\le s(k)+2ch+s(v)\qquad(k\ge0,\ h,v\ge1),
+\end{equation}
+requiring $U\ne V$ gives the same minimum. This condition holds for
+$s(r)=a+br$ with $a,b\ge0$ and $b\le2c$.
+\end{theorem}
+\begin{proof}
+Use letter prices $c$ for an indel and $2c$ for a substitution.
+These are the distances on a star with the gap at the center.
+Take $f(0)=0$ and $f(j)=s(j)$ for $j>0$ in Theorem~\ref{thm:metric}.
+The hypotheses of its first-edit variant hold. A run of edit
+columns charges $c$ per letter in either row. Only its first
+column pays for location. This holds even if the alignment starts
+with an edit, since it then pays $s(0)$. Conversely, expanding each
+block by deletions and insertions gives exactly this column score.
+
+Consider an equal-text block of length $h$ after $k$ matches.
+If followed by $v$ matches and another edit, replacing the block
+by copies changes $s(k)+2ch+s(v)$ to $s(k+h+v)$. The later
+location charge is still computed correctly if the surviving
+edit is the first, since its preceding run is positive. If there
+is no subsequent edit the new suffix is free. Repeat to eliminate
+all equal-text blocks. Substituting the affine charge gives
+\eqref{ident} from $bh\le 2ch$.
+\end{proof}
+
+For a concrete information model choose a nonempty alphabet of size
+$K$, and $c$ so that $K e^{-c}=1-1/\sqrt 2$. The probabilities
+$e^{-c(|U|+|V|)}$ sum to one over ordered pairs other than the
+empty pair, by $(1-Ke^{-c})^{-2}-1=1$. They can be factored
+into type probabilities and conditional detail probabilities by
+partitioning the pairs into operation classes. A geometric spacing
+code with parameter $p$ has $s(r)=-\log p-r\log(1-p)$. Take $p=1/2$
+for an example satisfying \eqref{ident}. If equal-text operations
+are forbidden, their unused probability can be reserved for invalid
+instructions. The operation distribution is a prior on both consumed
+and emitted words. Restriction to a given input and legal spacings
+gives code lengths on admissible instructions. For later blocks the
+zero-spacing symbol is unused. To encode termination explicitly,
+use continuation probability $\beta\in(0,1)$ before each instruction
+and termination probability $1-\beta$. This adds $-\log\beta$
+per mutation and the constant $-\log(1-\beta)$ to every script.
+Subtract the common terminal constant when defining the distance.
+The remaining increment increases the intercept of $s$, preserving
+monotonicity and \eqref{ident}.
+
+For $K=2$ and $p=1/2$ the block code distinguishes the substitutions
+in Proposition~\ref{prop:location}. Their costs are $2c+\log 2$
+and $2c+2\log 2$, respectively. Any pass changing one length-two
+word to another consumes at least two letters in its edit blocks.
+If it consumes more, it consumes at least four, and $2c>\log 2$.
+Two blocks would pay at least $2\log 2$ for locations, and a
+single block consuming only two letters must cover the mismatch.
+
+To compute the block optimum by \eqref{eq:dp}, replace $f(r)$ by
+$s(r)$ if $u-r=(0,0)$, and by the continuation charge $f(r)$
+otherwise. The split at the last edit proves this rule because the
+origin is exactly the empty prefix. For affine $s$ retain $H,F$
+with the resulting $E$. At the origin the cost before the next edit
+is $a$. At every other predecessor $u$, the choice $r=0$ gives
+$E(u)$. Positive $r$ are available only when the last letters
+match, and their minimum is $a+b+H(u-1)$. This takes constant
+work per cell.
+
+\section{Supplied information costs}
+
+Let $P(x,y)$ be the infimum of the information costs of an allowed pass from
+$x$ to $y$, with $+\infty$ for impossibility. The pass is a sequence
+of weighted instructions as in Section~1. Put $P(x,x)=0$ by the
+empty pass, exempt from terminal fees. Every pass changing a word
+has a mutation. The definition can incorporate arbitrary spacing
+coordinates, operation prices, no-overlap conditions and end
+codes, since they enter before minimization. For instance, one
+may use a state containing the head position, the last mutation
+position and a set of sites already hit. Charge each movement at
+its stipulated information price and retain that state until the
+pass ends. A finite, effectively enumerable set of scripts and exact price
+comparisons suffice to compute the minimum. A charge depending on completion can
+be assigned to a final instruction.
+
+\begin{theorem}\label{passes}
+Let $P^*(x,y)$ be the infimum of the sums of $P$ along finite
+chains from $x$ to $y$, including the empty chain. Assume finite
+cost reachability in both directions and a positive lower bound
+$\epsilon_x$ on $P(x,y)$ over $y\ne x$ for each fixed $x$. Then
+\[
+        W(x,y)=\max\{P^*(x,y),P^*(y,x)\}
+\]
+is a metric. The directed score $P^*$ is the greatest nonnegative
+zero-diagonal function below $P$ satisfying the directed triangle
+inequality. In particular $P^*=P$ exactly when $P$ satisfies
+that inequality, and $W=P$ for every metric pass score above.
+\end{theorem}
+\begin{proof}
+Concatenate chains and take infima in each summand. The empty chain
+and the single-edge chains give zero diagonal and $P^*\le P$.
+Every function as in the theorem is bounded by every chain cost
+by repeated triangle inequalities. A chain to a different word must
+pay at least $\epsilon_x$ at its first change. Reachability gives
+finiteness. Bounding both directed triangles by $W(x,y)+W(y,z)$
+proves the triangle inequality for the symmetric maximum.
+\end{proof}
+
+This applies the directional maximum of \cite[\S2, p.~370]{waterman76}
+to complete passes as transformations, resetting the machine
+between passes. Shift-independent prices alone force
+$\rho(ux,uy)\le\rho(x,y)$, since every script shifts past a common
+prefix $u$ without changing its price in either direction.
+Proposition~\ref{prop:location} gives cost four from \texttt{AA} to
+\texttt{AB} while a single substitution takes \texttt{A} to
+\texttt{B} at cost three. Thus this positional effect requires a
+change in the pricing rule. Each admissible pass from $x$ to $y$ can be viewed as a partial
+transformation on the singleton domain $\{x\}$ with its own information
+weight. This generalizes the finite transformation family and
+shift-independent pricing on p.~369. The weights retain the supplied
+location charges within the pass. A site may be hit in different passes.
+
+A positive initiation fee on the first mutation of every changing
+pass enforces a uniform floor without changing which scripts minimize
+within a pass. When some directions are forbidden, restrict the result
+to each class of mutual finite reachability. Any intermediate word on
+a finite chain between its members is itself in the class. With a common positive
+floor $\epsilon$ on changes and effectively enumerable finite sets
+of outgoing edges of cost at most any given bound, a finite candidate
+of cost $B$ suffices for exact search. Delete stationary steps and
+enumerate only edges of cost at most $B$ to depth $\lfloor B/\epsilon\rfloor$.
+On a finite state set of words one can simply use all-pairs shortest
+paths. For Proposition~\ref{prop:location}'s increasing charge,
+$W$ still distinguishes the two positions, at costs three and four.
+Its nonmonotone charge illustrates why composition can alter a
+direct score.
+
+\begin{theorem}\label{init}
+For a single pass with finite directed scores, write
+$D(x,y)=\max\{P(x,y),P(y,x)\}$ and suppose $D$ separates words.
+Charge an extra $b\ge0$ on the first mutation of each nonempty pass.
+The symmetric maximum of the resulting direct scores is a metric
+exactly when
+\[
+  b\ \ge\ \sup_{x,y,z}\bigl(D(x,z)-D(x,y)-D(y,z)\bigr)_+ .
+\]
+On a nonempty finite collection the supremum is a finite maximum,
+so this gives the least uniform initiation charge. Every minimizing
+pass between distinct words is preserved in each direction.
+\end{theorem}
+\begin{proof}
+The extra charge is constant on every admissible pass between
+different words. The empty pass keeps the diagonal zero. Taking
+the maximum over directions therefore adds $b$ off the diagonal.
+For three distinct words the triangle is exactly
+$D(x,z)\le D(x,y)+D(y,z)+b$. Repeated words impose no further
+constraint, since the corresponding positive part is zero.
+Symmetry and separation follow from the hypotheses.
+\end{proof}
+
+This option keeps even an arbitrary terminal or boundary convention
+within a single pass. With exact arithmetic the threshold takes
+cubic time in the number of words in the collection. The bound need
+not be finite for unrestricted inputs. For example, with unit
+letter prices and $g(0)=2$, $g(r)=0$ for $r>0$, take
+$x$ empty, $y=\texttt{A}^n$ and $z=\texttt{A}^{2n}$. The scores
+from $x$ are $3n$ and $6n$. Alternating matches with insertions
+attains cost $n$ from $y$ to $z$, which is minimal by the length
+difference. Thus the deficit is $2n$.
+
+\section{Scope and related work}
+
+Waterman, Smith and Beyer \cite[Theorem 3 and p.~386]{waterman76}
+discuss reordering of transformations and the obstruction from
+overlapping operations. The proofs here use ordered passes, with
+no reordering claim. Their Section~6 attributes a prohibition
+on multiple hits to \cite[p.~45]{wong74}. Theorem~\ref{init}
+can keep a supplied prohibition within the entire alignment.
+Theorem~\ref{passes} instead permits a fresh pass at every
+intermediate word. Neither result implies that unadjusted
+historical single-pass scores satisfy the triangle inequality.
+
+The finite-state models of Allison, Wallace and Yee
+\cite{allison92} describe instruction costs depending on state,
+including indel continuation. Mohri \cite[\S4]{mohri03} computes
+edit costs by weighted automata and shortest paths.
+De la Higuera and Mic\'o \cite[Theorem 1]{hm08} use the current
+string length for contextual normalization. Our location charge
+in Sections~1--4 depends on the preceding unchanged run.
+
+The Lean library treats the spacing inequalities, the alignment
+minimum and gluing, geometric mixtures, the examples of
+Proposition~\ref{prop:location}, the recurrences in Theorem~\ref{thm:dp},
+block charges, the copy inequality and metricity, directed chains
+and the sharp initiation threshold for score tables. It takes $P$ and the finite
+score table as inputs. The block parsing interpretation, code
+normalization, preservation of optimal passes by a fixed fee,
+runtime analysis, block algorithm, search bounds and unbounded-deficit family are manuscript arguments. The
+program checks direct alignment enumeration, dynamic programming,
+composition and the threshold on finite examples.
+
+\small
 \begin{thebibliography}{99}
 \bibitem{waterman76}
 M. S. Waterman, T. F. Smith and W. A. Beyer.
@@ -227,6 +446,11 @@ T. A. Reichert, D. N. Cohen and A. K. C. Wong.
 An application of information theory to genetic mutations and the matching
 of polypeptide sequences. \emph{Journal of Theoretical Biology} 42
 (1973), 245--261. \href{https://doi.org/10.1016/0022-5193(73)90088-X}{DOI}.
+\bibitem{wong74}
+A. K. C. Wong, T. A. Reichert, D. N. Cohen and B. O. Aygun.
+A generalized method for matching informational macromolecular code sequences.
+\emph{Computers in Biology and Medicine} 4 (1974), 43--57.
+\href{https://doi.org/10.1016/0010-4825(74)90006-7}{DOI}.
 \bibitem{allison92}
 L. Allison, C. S. Wallace and C. N. Yee. Finite-state models in the
 alignment of macromolecules. \emph{Journal of Molecular Evolution} 35
