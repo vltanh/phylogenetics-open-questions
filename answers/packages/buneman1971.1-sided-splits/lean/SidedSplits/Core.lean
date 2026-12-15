@@ -1,10 +1,11 @@
-import Mathlib
+module
+public import Mathlib
 
-open scoped BigOperators
+@[expose] public noncomputable section
 
 namespace SidedSplits
 
-open Classical
+open scoped Classical
 
 abbrev Dissimilarity (X : Type) := X → X → ℝ
 
@@ -40,7 +41,6 @@ noncomputable def bunemanScore (ground : Finset X) (D : Dissimilarity X)
   sInf {r | ∃ a b c d, a ∈ A ∧ b ∈ A ∧ c ∈ ground \ A ∧ d ∈ ground \ A ∧
     r = (D a c + D b d - D a b - D c d) / 2}
 
-
 noncomputable def globalGap (ground : Finset X) (D : Dissimilarity X) (A : Finset X) : ℝ :=
   (sInf {r | ∃ a ∈ A, ∃ c ∈ ground \ A, r = D a c}) -
     (sSup {r | ∃ a ∈ A, ∃ b ∈ A, r = D a b})
@@ -50,34 +50,6 @@ noncomputable def gapWeight (ground : Finset X) (D : Dissimilarity X)
   if ProperSide ground A then
     max 0 ((1 - t) * score ground D 0 A + t * globalGap ground D A)
   else 0
-
-/-- Global-gap variant, preserving all crossing constraints and the strict gap test. -/
-theorem global_gap_compatibility (ground : Finset X) (D : Dissimilarity X) (t : ℝ)
-    (ht0 : 0 ≤ t) (ht1 : t ≤ 1) (A C : Finset X)
-    (hA : 0 < gapWeight ground D t A) (hC : 0 < gapWeight ground D t C) :
-    ¬ Crosses ground A C := by
-  sorry
-
-/-- Theorem 1, positive orientations cannot cross. -/
-theorem positive_compatible (ground : Finset X) (D : Dissimilarity X) (t : ℝ)
-    (A C : Finset X) (hA : 0 < sideWeight ground D t A)
-    (hC : 0 < sideWeight ground D t C) : ¬ Crosses ground A C := by
-  sorry
-
-/-- Theorem 1, the ordinary index and agreement of the two orientations. -/
-theorem symmetric_score (ground : Finset X) (D : Dissimilarity X)
-    (hD : IsDissimilarity D) (A : Finset X) (hA : ProperSide ground A) :
-    score ground D 0 A = bunemanScore ground D A ∧
-    score ground D 0 A = score ground D 0 (ground \ A) := by
-  sorry
-
-/-- Theorem 1, one-sided scores and the laminarity of their positive supports. -/
-theorem one_sided_score (ground : Finset X) (D : Dissimilarity X)
-    (A C : Finset X) (hA : ProperSide ground A) (hC : ProperSide ground C) :
-    (0 < sideWeight ground D 1 A ↔ StrictBall ground D A) ∧
-    (StrictBall ground D A → StrictBall ground D C →
-      (A ∩ C).Nonempty → A ⊆ C ∨ C ⊆ A) := by
-  sorry
 
 section Reconstruction
 
@@ -122,100 +94,18 @@ noncomputable def bunemanReconstruction (D : Dissimilarity X) (x y : X) : ℝ :=
     if ProperSide Finset.univ A then max 0 (bunemanScore Finset.univ D A) / 2 * cut A x y
     else 0
 
-/-- Theorem 2, additive-tree output at every parameter. -/
-theorem compatible_reconstruction (D : Dissimilarity X) (t : ℝ)
-    (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
-    CompatibleSplitPseudometric (reconstruction D t) := by
-  sorry
-
-/-- Theorem 2, continuity in the parameter and the input dissimilarity. -/
-theorem reconstruction_continuous :
-    Continuous (fun p : ℝ × Dissimilarity X => reconstruction p.2 p.1) := by
-  sorry
-
-/-- Theorem 2, the original reconstruction and its four-point fixed points. -/
-theorem symmetric_endpoint (D : Dissimilarity X) (hD : IsDissimilarity D) :
-    reconstruction D 0 = bunemanReconstruction D ∧
-    (reconstruction D 0 = D ↔ FourPoint D) := by
-  sorry
-
-/-- Theorem 2, the ultrametric retraction and its exact fixed points. -/
-theorem ultrametric_endpoint (D : Dissimilarity X) (hD : IsDissimilarity D) :
-    IsDissimilarity (reconstruction D 1) ∧ Ultra (reconstruction D 1) ∧
-    (reconstruction D 1 = D ↔ Ultra D) := by
-  sorry
-
-
-/-- Global-gap variant, with the same endpoint fixed-point characterizations. -/
-theorem global_gap_endpoints (D : Dissimilarity X) (hD : IsDissimilarity D) :
-    (∀ A : Finset X, ProperSide Finset.univ A →
-      (0 < gapWeight Finset.univ D 1 A ↔ 0 < globalGap Finset.univ D A)) ∧
-    (∀ t : ℝ, 0 ≤ t → t ≤ 1 → CompatibleSplitPseudometric (gapReconstruction D t)) ∧
-    gapReconstruction D 0 = reconstruction D 0 ∧
-    IsDissimilarity (gapReconstruction D 1) ∧ Ultra (gapReconstruction D 1) ∧
-    (gapReconstruction D 1 = D ↔ Ultra D) := by
-  sorry
-
 end Reconstruction
 
 noncomputable def weightedStar (x y : Fin 4) : ℝ :=
   if x = y then 0 else
     (![1, 1, 3, 3] : Fin 4 → ℝ) x + (![1, 1, 3, 3] : Fin 4 → ℝ) y
 
-/-- Proposition 3, the new internal split from a weighted star. -/
-theorem weighted_star_example (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
-    score Finset.univ weightedStar t ({0, 1} : Finset (Fin 4)) = 2 * t ∧
-    score Finset.univ weightedStar t ({2, 3} : Finset (Fin 4)) = -2 * t := by
-  sorry
-
 noncomputable def equilateral (x y : Fin 3) : ℝ := if x = y then 0 else 1
-
-/-- Proposition 3, overlap of two positive sides for every t < 1. -/
-theorem overlapping_sides_example (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t < 1) :
-    sideWeight Finset.univ equilateral t ({0, 1} : Finset (Fin 3)) = (1 - t) / 2 ∧
-    sideWeight Finset.univ equilateral t ({0, 2} : Finset (Fin 3)) = (1 - t) / 2 := by
-  sorry
-
-/-- Positivity intervals for the parameter, after Proposition 3. -/
-theorem positive_parameters (ground : Finset X) (D : Dissimilarity X)
-    (A : Finset X) (t u v : ℝ) (htu : t ≤ u) (huv : u ≤ v)
-    (ht : 0 < sideWeight ground D t A) (hv : 0 < sideWeight ground D v A) :
-    0 < sideWeight ground D u A := by
-  sorry
-
-/-- Score stability estimate, after Proposition 3. -/
-theorem score_stable (ground : Finset X) (D E : Dissimilarity X)
-    (A : Finset X) (t e : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1) (he : 0 ≤ e)
-    (hbound : ∀ x ∈ ground, ∀ y ∈ ground, |D x y - E x y| ≤ e) :
-    |sideWeight ground D t A - sideWeight ground E t A| ≤ 2 * e := by
-  sorry
-
-/-- Theorem 4, every positive restriction is found by staged insertion. -/
-theorem positive_restricts (ground small : Finset X) (D : Dissimilarity X)
-    (A : Finset X) (t : ℝ) (hsubset : small ⊆ ground)
-    (hsmall : ProperSide small (A ∩ small)) (hpositive : 0 < sideWeight ground D t A) :
-    0 < sideWeight small D t (A ∩ small) := by
-  sorry
 
 noncomputable def leftTable (D : Dissimilarity X) (A : Finset X) (b c : X) : ℝ :=
   sInf {r | ∃ a ∈ A, r = D a c - D a b}
 
 noncomputable def rightTable (D : Dissimilarity X) (B : Finset X) (b c : X) : ℝ :=
   sInf {r | ∃ d ∈ B, r = D b d - D c d}
-
-/-- Theorem 4, the two independent array minima compute the exact score. -/
-theorem separated_score (ground : Finset X) (D : Dissimilarity X) (A : Finset X)
-    (hA : ProperSide ground A) (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
-    score ground D t A = sInf {r | ∃ b ∈ A, ∃ c ∈ ground \ A,
-      r = (1 + t) / 2 * leftTable D A b c +
-          (1 - t) / 2 * rightTable D (ground \ A) b c} := by
-  sorry
-
-/-- Theorem 4, adding a taxon updates the two minimum tables. -/
-theorem table_updates (D : Dissimilarity X) (A B : Finset X) (x b c : X)
-    (hA : A.Nonempty) (hB : B.Nonempty) :
-    leftTable D (insert x A) b c = min (leftTable D A b c) (D x c - D x b) ∧
-    rightTable D (insert x B) b c = min (rightTable D B b c) (D b x - D c x) := by
-  sorry
 
 end SidedSplits

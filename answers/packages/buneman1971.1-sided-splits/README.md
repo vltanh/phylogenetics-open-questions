@@ -1,13 +1,54 @@
 # Compatible split scores between Buneman's index and ball clusters
 
-This draft gives an explicit family for `buneman1971.1`. A parameter weights the two sides of an ordinary split differently while the input dissimilarity stays symmetric. Positive unordered splits remain compatible at every parameter. One endpoint recovers Buneman's construction and its four-point fixed points. The other endpoint uses strict ball clusters and has precisely the ultrametrics as fixed points. A second family fits the global diameter-and-gap definition of ball clusters. The intermediate construction can recover a split that the symmetric method misses on a weighted star.
+A draft constructs compatible asymmetric split scores on symmetric dissimilarities. The fixed points are the four-point dissimilarities at the symmetric endpoint and the ultrametrics at the ball endpoint. In the interior they are precisely the ultrametrics with all positive distances equal. A strict quartet metric exhibits a split only in the interior. Sorting by ordered anchors gives an $O(n^3\log n)$ algorithm.
 
-The paper gives an algorithm using quartic arithmetic time and cubic space at a fixed parameter, and a perturbation bound for individual scores. Buneman's discussion leaves the original intermediate formulas unspecified. The family here supplies one construction with the stated endpoints. A local fixed-point characterization and empirical parameter choice for the intermediate cases remain open.
+[Question](../../../questions/buneman1971.1.json) · [Buneman, p. 394](https://homepages.inf.ed.ac.uk/opb/homepagefiles/phylogeny-scans/manuscripts.pdf#page=8) · [Source comparison](docs/sources.md) · [Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex)
 
-- [Paper in PDF](docs/paper.pdf) and [TeX](docs/paper.tex)
-- [Sources and prior work](docs/sources.md)
-- [Python verification](checks/verify.py), comparing incremental scores with exhaustive enumeration and checking reconstruction in 7,664 exact cases
-- [Lean draft](lean/SidedSplits/Core.lean), with 16 unfinished proofs and no compilation claim. The project pins Lean 4 v4.37.0-rc1 and Mathlib `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`.
-- [Standalone Palomar source](palomar-source.zip), including Challenge, Solution, Comparator, metadata, dependency pins, manuscript and checker. The Solution refers to the unfinished core.
+## A split confined to intermediate parameters
 
-Peter Buneman posed the question. N. Jardine, C. J. van Rijsbergen and C. J. Jardine introduced the ball-cluster approach. The-Anh Vu-Le directed the catalogue research. OpenAI Codex developed the construction and prepared the manuscript, checker and Lean draft.
+For the strict metric of Proposition 5 the endpoints have different internal splits. The remaining split occurs exactly for $1/4<t<1/3$ under the local rule. Its margin is greatest at $t=2/7$. The example shows what the intermediate setting can select. Using that selection on observed data calls for an external objective.
+
+## Reproduction
+
+Run `python3 -B checks/verify.py` to compare prefix sorting, staged insertion and exhaustive scores with rational arithmetic. The checker uses integer masks. The asymptotic bound in Theorem 7 uses persistent trees and integer names for equal subtrees.
+
+From `lean/` run `lake build` followed by `lake env lean scripts/Audit.lean`. The audit checks the solution separately from the statement templates. The [comparator](lean/palomar/SidedSplits/comparator.json) lists the public theorems. The [standalone archive](palomar-source.zip) includes these sources, the manuscript and the independent checks. Run `python3 checks/package.py --check` from the package root to check the archive and its [checksum](palomar-source.zip.sha256).
+
+## Proof map
+
+Lean proves support compatibility, continuity, additive output in the compatible cut representation, the endpoint and intermediate fixed point tests, the quartet switch, stability, the restriction and table identities, and the sorted prefix and record-count criteria. The interpretation as a tree, representation of subset names, operation counts and comparison with the literature are arguments in the paper.
+
+[Definitions](lean/SidedSplits/Core.lean) · [Gaps between levels](lean/SidedSplits/Layers.lean) · [Oriented sums](lean/SidedSplits/Distance.lean) · [Three-label bounds](lean/SidedSplits/Triple.lean) · [Cut representation](lean/SidedSplits/Cuts.lean) · [Four-point inequality](lean/SidedSplits/Tree.lean)
+
+The public names below belong to `SidedSplitsChallenge`.
+
+| Theorem | Implementation | Manuscript |
+| :--- | :--- | :--- |
+| `global_gap_compatibility` | [Orientation](lean/SidedSplits/Orientation.lean) | Section 2, global gap version |
+| `positive_compatible` | [Orientation](lean/SidedSplits/Orientation.lean) | Theorem 1, support and endpoint scores |
+| `symmetric_score` | [Orientation](lean/SidedSplits/Orientation.lean) | Theorem 1, support and endpoint scores |
+| `one_sided_score` | [Orientation](lean/SidedSplits/Orientation.lean) | Theorem 1, support and endpoint scores |
+| `positive_parameters` | [Orientation](lean/SidedSplits/Orientation.lean) | Section 2, positive intervals |
+| `compatible_reconstruction` | [Fixed](lean/SidedSplits/Fixed.lean) | Theorem 2, compatible cut representation |
+| `intermediate` | [Fixed](lean/SidedSplits/Fixed.lean) | Theorem 4, local fixed point criterion |
+| `reconstruction_continuous` | [Continuity](lean/SidedSplits/Continuity.lean) | Theorem 2 and Section 2, finite extrema |
+| `gapReconstruction_continuous` | [Continuity](lean/SidedSplits/Continuity.lean) | Theorem 2 and Section 2, finite extrema |
+| `symmetric_endpoint` | [Endpoints](lean/SidedSplits/Endpoints.lean) | Theorem 2, fixed points of the endpoint maps |
+| `ultrametric_endpoint` | [Endpoints](lean/SidedSplits/Endpoints.lean) | Theorem 2, fixed points of the endpoint maps |
+| `global_gap_endpoints` | [Endpoints](lean/SidedSplits/Endpoints.lean) | Section 2, global gap endpoint characterization |
+| `weighted_star_example` | [Examples](lean/SidedSplits/Examples.lean) | Proposition 3, star and equilateral examples |
+| `overlapping_sides_example` | [Examples](lean/SidedSplits/Examples.lean) | Proposition 3, star and equilateral examples |
+| `score_stable` | [Tables](lean/SidedSplits/Tables.lean) | Section 2, perturbation bound |
+| `gapWeight_stable` | [Tables](lean/SidedSplits/Tables.lean) | Section 2, global gap stability |
+| `positive_restricts` | [Tables](lean/SidedSplits/Tables.lean) | Theorem 6, staged insertion |
+| `gapWeight_restrict` | [Tables](lean/SidedSplits/Tables.lean) | Theorem 6, staged insertion |
+| `separated_score` | [Tables](lean/SidedSplits/Tables.lean) | Theorem 6, staged insertion |
+| `table_updates` | [Tables](lean/SidedSplits/Tables.lean) | Theorem 6, staged insertion |
+| `prefix_iff` | [Sorted](lean/SidedSplits/Sorted.lean) | Theorem 7, prefix scores and record counts |
+| `gap_test` | [Sorted](lean/SidedSplits/Sorted.lean) | Theorem 7, prefix scores and record counts |
+| `gap_score` | [Sorted](lean/SidedSplits/Sorted.lean) | Theorem 7, prefix scores and record counts |
+| `unanimous` | [Sorted](lean/SidedSplits/Sorted.lean) | Theorem 7, prefix scores and record counts |
+| `sample_metric` | [Switch](lean/SidedSplits/Switch.lean) | Proposition 5, strict quartet and parameter interval |
+| `swing` | [Switch](lean/SidedSplits/Switch.lean) | Proposition 5, strict quartet and parameter interval |
+| `ends_differ` | [Switch](lean/SidedSplits/Switch.lean) | Proposition 5, strict quartet and parameter interval |
+| `interior_support` | [Switch](lean/SidedSplits/Switch.lean) | Proposition 5, strict quartet and parameter interval |

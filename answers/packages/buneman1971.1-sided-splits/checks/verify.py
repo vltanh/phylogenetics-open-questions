@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare cached insertion with exhaustive oriented split scoring."""
+"""Compare prefix scoring and cached insertion with exhaustive oriented split scoring."""
 
 from fractions import Fraction as F
 from itertools import combinations, product
@@ -91,6 +91,39 @@ def incremental(matrix, t, global_gap=False):
     return scores
 
 
+def sorted_scores(matrix, t, global_gap=False):
+    """Use a bit mask to collect strict prefixes for each ordered pair."""
+    n = len(matrix)
+    votes = {}
+    for x, y in product(range(n), repeat=2):
+        if x == y:
+            continue
+        f = [((1+t)*matrix[x][z] - (1-t)*matrix[z][y])/2 for z in range(n)]
+        order = sorted(range(n), key=f.__getitem__)
+        base = [F(matrix[x][z]-matrix[z][y])/2 for z in order]
+        tail = base[:]
+        for j in range(n-2, -1, -1):
+            tail[j] = min(tail[j], tail[j+1])
+        mask, largest = 0, base[0]
+        for j, z in enumerate(order[:-1]):
+            mask |= 1 << z
+            largest = max(largest, base[j])
+            delta = f[order[j+1]] - f[z]
+            if delta and mask & (1 << x) and not mask & (1 << y):
+                ordinary = tail[j+1] - largest
+                k, a, b, size = votes.get(mask, (0, delta, ordinary, j+1))
+                votes[mask] = k+1, min(a, delta), min(b, ordinary), size
+    out = {}
+    for mask, (k, a, b, size) in votes.items():
+        if k == size * (n-size):
+            side = frozenset(i for i in range(n) if mask & (1 << i))
+            if global_gap:
+                a = (1-t)*b + t*gap(matrix, side, set(range(n)) - side)
+            if a > 0:
+                out[side] = a
+    return out
+
+
 def reconstructed(size, weights, t):
     point = [sum(weight for side, weight in weights.items() if x in side)
              for x in range(size)]
@@ -120,6 +153,7 @@ def check_case(matrix, t, global_gap=False):
     taxa = frozenset(range(n))
     weights = exhaustive(matrix, t, global_gap)
     assert incremental(matrix, t, global_gap) == weights
+    assert sorted_scores(matrix, t, global_gap) == weights
     assert all(not (a & b and a - b and b - a and taxa - (a | b))
                for a, b in combinations(weights, 2))
     result = reconstructed(n, weights, t)
@@ -128,6 +162,9 @@ def check_case(matrix, t, global_gap=False):
     if t == 0:
         assert (result == matrix) == four_point(matrix)
         assert all(weight == weights[taxa - a] for a, weight in weights.items())
+    if 0 < t < 1:
+        flat = len({d for row in matrix for d in row if d > 0}) <= 1
+        assert (result == matrix) == (ultrametric(matrix) and flat)
     if t == 1:
         assert ultrametric(result)
         assert (result == matrix) == ultrametric(matrix)
@@ -149,21 +186,18 @@ def from_entries(n, entries):
 
 
 def main():
-    samples = 0
     for n in range(1, 5):
         for entries in product(range(3), repeat=n * (n - 1) // 2):
             matrix = from_entries(n, entries)
             for t in (F(0), F(1, 4), F(1, 2), F(3, 4), F(1)):
                 for global_gap in (False, True):
                     check_case(matrix, t, global_gap)
-                    samples += 1
     rng = Random(1971)
     for n in range(5, 9):
         for _ in range(8):
             matrix = from_entries(n, [rng.randrange(16) for _ in range(n * (n - 1) // 2)])
             for global_gap in (False, True):
                 check_case(matrix, F(1, 3), global_gap)
-                samples += 1
     star = from_entries(4, (2, 4, 4, 4, 4, 6))
     three = from_entries(3, (1, 1, 1))
     for t in map(F, ("0", "1/4", "1/2", "3/4", "1")):
@@ -174,7 +208,20 @@ def main():
     side = frozenset({0, 1, 2})
     assert side in exhaustive(different_balls, F(1))
     assert side not in exhaustive(different_balls, F(1), global_gap=True)
-    print(f"Passed {samples} exact reconstruction and incremental scoring cases.")
+    metric = from_entries(4, (11, 14, 9, 23, 14, 19))
+    for t in (F(0), F(1, 4), F(2, 7), F(1, 3), F(1)):
+        check_case(metric, t)
+        assert score(metric, {0, 1}, {2, 3}, t) == min(4*t - 1, 1 - 3*t)
+        assert score(metric, {2, 3}, {0, 1}, t) <= -1 - 4*t
+    assert score(metric, {0, 2}, {1, 3}, F(0)) == 1
+    assert score(metric, {0, 3}, {1, 2}, F(1)) == 2
+    flat = from_entries(5, (0, 1, 1, 1, 1, 1, 1, 0, 1, 1))
+    nested = from_entries(3, (1, 2, 2))
+    for t in (F(0), F(1, 7), F(2, 3), F(1)):
+        for g in (False, True):
+            for m in (flat, nested):
+                check_case(m, t, g)
+    print("Exact prefix, insertion, reconstruction and fixed point checks passed.")
 
 
 if __name__ == "__main__":
