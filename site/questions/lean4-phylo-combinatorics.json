@@ -26577,18 +26577,18 @@
    "tag": "problem",
    "state": "partial",
    "at": "Section 10.1.2, p. 173",
-   "answer": "Join distinct heterozygous supports that share at least two sites. For maximum component size h, every infeasible instance has an infeasible restriction to at most max(4,3h) rows. Branching on a minimal such restriction gives a constructive O(max(4,3h)^k poly(n,m)) algorithm for both ancestor conventions. This includes the four-row bound for pairwise intersections of size at most one. Tractability for deletion budget k alone remains open here.",
+   "answer": "A draft on GitHub gives an $O(4^k\\operatorname{poly}(n,m))$ algorithm when setting aside one site leaves every two originally distinct supports intersecting in at most one site. Another draft gives $O(\\max(4,3h)^k\\operatorname{poly}(n,m))$ time for maximum component size $h$ when supports sharing at least two sites are joined. Both cover free and prescribed ancestry. Tractability in the deletion budget alone on arbitrary inputs remains open.",
    "by": [
     {
      "relation": "partial_answer",
-     "scope": "The FPT algorithm permits arbitrary multiplicity and support sizes within its intersection restriction. General support systems fall outside the theorem.",
+     "scope": "The budget alone is a fixed parameter on the class with a common site in all pairs repeated across distinct supports. The one-site intersection case has a sharp four-row obstruction bound. The wider class needs a signed graph step. Arbitrary matrices remain open.",
      "publication": "draft",
      "check": "checked",
      "works": [
       {
-       "title": "Genotype removal when distinct heterozygous supports intersect in at most one site",
+       "title": "Genotype removal when repeated site pairs share a pivot",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/gramm2003-consensus.34-intersecting-supports",
-       "shows": "Under the distinct-support intersection bound, any incompatible genotype matrix has an obstruction on at most four rows. A four-way bounded search returns both the deleted rows and a compatible haplotype resolution in $O(4^k\\operatorname{poly}(n,m))$ time.",
+       "shows": "If a site $z$ satisfies $|(H_i\\cap H_j)\\setminus\\{z\\}|\\le1$ for all distinct heterozygous supports, a repair with explicit haplotypes can be found or ruled out in $O(4^k\\operatorname{poly}(n,m))$ time and polynomial space. Both free and prescribed ancestors are allowed. This includes odd cycles of arbitrarily many overlapping supports.",
        "draft": true
       }
      ],
@@ -26604,8 +26604,69 @@
        "type": "human"
       }
      ],
+     "lean": [
+      {
+       "name": "PivotPhase",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/gramm2003-consensus.34-intersecting-supports/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-14",
+          "note": "Lean proves the projected diagonal and diameter arguments, the local constraints from sampled profiles, the equivalence of colorings before and after imposing signed constraints with fixed marks, and the flip criterion for iterative compression. The manuscript derives the profile and sampling hypotheses from the matrix and proves the graph construction, universal-site case, tree interpretation, flow algorithm and time bound. The executable search is separate from the Lean proofs.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/814", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/questions/gramm2003-consensus.34.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/docs/research/questions/gramm2003-consensus.34.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/README.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/repair.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/signed.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/PivotPhase/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/PivotPhase/Samples.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/PivotPhase/Signs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/PivotPhase/Extend.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/PivotPhase/Local.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/PivotPhase/System.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/PivotPhase/Compression.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/PivotPhase/Paths.lean", "https://d-nb.info/973911271/34", "https://doi.org/10.1142/S0219720003000174", "https://arxiv.org/abs/0905.0602", "https://www.sciencedirect.com/science/article/abs/pii/S0167637703001482", "https://www.mimuw.edu.pl/~malcin/book/parameterized-algorithms.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/palomar/PivotPhase/Challenge.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/palomar/PivotPhase/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/palomar/PivotPhase/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/palomar/PivotPhase/formalization.yaml", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/scripts/Audit.lean"],
+          "independent": false,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-14",
+          "note": "The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness. The audit excludes independent Challenge placeholders.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/814", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/palomar/PivotPhase/Challenge.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/palomar/PivotPhase/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/palomar/PivotPhase/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/palomar/PivotPhase/formalization.yaml", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/scripts/Audit.lean"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-14",
+          "note": "Samples include unit profiles from the current node and exterior profiles from retained rows. The graph uses the original marks while live sites refer to surviving witnesses. The extension changes only inactive colors, so local choices glue across all retained distinct petals. The selector for a singly marked petal is constrained only by surviving exterior requests. The separator theorem treats both edge signs and a fixed coloring of the retained guess.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/814", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/questions/gramm2003-consensus.34.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/docs/research/questions/gramm2003-consensus.34.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/README.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/repair.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/signed.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/PivotPhase/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/PivotPhase/Samples.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/PivotPhase/Signs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/PivotPhase/Extend.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/PivotPhase/Local.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/PivotPhase/System.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/PivotPhase/Compression.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/PivotPhase/Paths.lean", "https://d-nb.info/973911271/34", "https://doi.org/10.1142/S0219720003000174", "https://arxiv.org/abs/0905.0602", "https://www.sciencedirect.com/science/article/abs/pii/S0167637703001482", "https://www.mimuw.edu.pl/~malcin/book/parameterized-algorithms.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/palomar/PivotPhase/Challenge.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/palomar/PivotPhase/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/palomar/PivotPhase/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/palomar/PivotPhase/formalization.yaml", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/scripts/Audit.lean"],
+          "independent": false,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
      "stages": {
       "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-14",
+        "note": "The intersection condition applies before dropping the pivot even when two residual supports coincide. Opposite pins have bounded witnesses while some pivot row misses the site. A separate fixed-diagonal search handles a universal surviving second site. The farthest profiles force all required parities using the forced-pair check. Row vertices account for duplicate individuals separately and protect the ancestor. Inactive recoloring preserves all other petals. Explicit phases, brute cuts and comparisons over residual systems test the reduction.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/814", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/questions/gramm2003-consensus.34.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/docs/research/questions/gramm2003-consensus.34.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/README.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/repair.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/signed.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/PivotPhase/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/PivotPhase/Samples.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/PivotPhase/Signs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/PivotPhase/Extend.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/PivotPhase/Local.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/PivotPhase/System.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/PivotPhase/Compression.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/PivotPhase/Paths.lean", "https://d-nb.info/973911271/34", "https://doi.org/10.1142/S0219720003000174", "https://arxiv.org/abs/0905.0602", "https://www.sciencedirect.com/science/article/abs/pii/S0167637703001482", "https://www.mimuw.edu.pl/~malcin/book/parameterized-algorithms.pdf"],
+        "independent": false,
+        "earlier": false
+       },
        {
         "outcome": "passed",
         "by": "OpenAI Codex",
@@ -26614,10 +26675,20 @@
         "note": "Distinct supports meeting in at most one coordinate force the unordered projection of every outside row onto a group’s support. Complementary anchor haplotypes require these projections on a shortest cube path. An out-of-interval profile with a diameter pair and anchor, or incomparable differences with the diameter pair, gives a witness on at most four rows. Branching on witness deletion gives the claimed bound.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/814", "https://d-nb.info/973911271/34", "https://d-nb.info/973911271/34#page=186", "https://web.cs.ucla.edu/~ehalperin/cozygene/publications/papers/hap-jbcb.pdf", "https://wwwmayr.in.tum.de/forschung/BFAM/material/snp_dipl.pdf#page=115", "https://www.cs.tau.ac.il/~roded/articles/pph.pdf#page=4"],
         "independent": false,
-        "earlier": false
+        "earlier": true
        }
       ],
       "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-14",
+        "note": "The budget alone is a fixed parameter on the class with a common site in all pairs repeated across distinct supports. The one-site intersection case has a sharp four-row obstruction bound. The wider class needs a signed graph step. Arbitrary matrices remain open.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/814", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/questions/gramm2003-consensus.34.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/docs/research/questions/gramm2003-consensus.34.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/docs/paper.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/README.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/repair.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/signed.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/PivotPhase/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/PivotPhase/Samples.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/PivotPhase/Signs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/PivotPhase/Extend.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/PivotPhase/Local.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/PivotPhase/System.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/PivotPhase/Compression.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/f1d7fe8f3eaa5e1c826b822ba5899c9d707937c1/answers/packages/gramm2003-consensus.34-intersecting-supports/lean/PivotPhase/Paths.lean", "https://d-nb.info/973911271/34", "https://doi.org/10.1142/S0219720003000174", "https://arxiv.org/abs/0905.0602", "https://www.sciencedirect.com/science/article/abs/pii/S0167637703001482", "https://www.mimuw.edu.pl/~malcin/book/parameterized-algorithms.pdf"],
+        "independent": false,
+        "earlier": false
+       },
        {
         "outcome": "passed",
         "by": "OpenAI Codex",
@@ -26626,7 +26697,7 @@
         "note": "Repeated equal supports and large individual supports are allowed. The obstruction argument requires the intersection hypothesis between unequal supports, so it leaves unrestricted Minimum Genotype Removal open.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/814", "https://d-nb.info/973911271/34", "https://d-nb.info/973911271/34#page=186", "https://web.cs.ucla.edu/~ehalperin/cozygene/publications/papers/hap-jbcb.pdf", "https://wwwmayr.in.tum.de/forschung/BFAM/material/snp_dipl.pdf#page=115", "https://www.cs.tau.ac.il/~roded/articles/pph.pdf#page=4"],
         "independent": false,
-        "earlier": false
+        "earlier": true
        },
        {
         "outcome": "passed",
@@ -26636,7 +26707,7 @@
         "note": "Compared the cited result with the source question. The FPT algorithm permits arbitrary multiplicity and support sizes within its intersection restriction. General support systems fall outside the theorem.",
         "evidence": ["https://d-nb.info/973911271/34", "https://github.com/vltanh/phylogenetics-open-questions/blob/04ffbbfc179dff6b6e7cced8475ed707f0f5c219/answers/packages/gramm2003-consensus.34-intersecting-supports/README.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/04ffbbfc179dff6b6e7cced8475ed707f0f5c219/answers/packages/gramm2003-consensus.34-intersecting-supports/verify.py"],
         "independent": false,
-        "earlier": false
+        "earlier": true
        }
       ]
      }
