@@ -13,37 +13,32 @@ ROOT = Path(__file__).resolve().parents[1]
 LEAN = ROOT / "lean"
 
 
-def source_block(path):
-    text = path.read_text()
-    start = text.index("-- BEGIN SHARED DEFINITIONS")
-    end = text.index("-- END SHARED DEFINITIONS")
-    return text[start:end]
-
-
-def signatures(path):
-    return re.findall(r"^theorem (\w+.*?)(?: :=)", path.read_text(), re.M | re.S)
-
-
 def verify_sources():
-    definition = LEAN / NAME / "Defs.lean"
-    main = LEAN / NAME / "Main.lean"
     pal = LEAN / "palomar" / NAME
-    challenge = pal / "Challenge.lean"
-    solution = pal / "Solution.lean"
-    assert source_block(definition) == source_block(challenge)
-    assert signatures(main) == signatures(challenge) == signatures(solution)
-    names = [block.split()[0] for block in signatures(main)]
-    comparator = json.loads((pal / "comparator.json").read_text())
-    assert comparator["theorem_names"] == [f"{NAME}Challenge.{name}" for name in names]
-    assert main.read_text().count("\n  sorry") == 6
-    assert all(path.read_text().startswith("module\n") for path in LEAN.rglob("*.lean"))
+    challenge = (pal / "Challenge.lean").read_text()
+    solution = (pal / "Solution.lean").read_text()
+    assert f"public import {NAME}.Defs" in challenge
+    assert f"public import {NAME}.Main" in solution
+    headers = re.findall(r"^theorem (\w+)(.*?) := by\n  sorry$", challenge, re.M | re.S)
+    assert headers
+    ids = [f"{NAME}Challenge.{n}" for n, _ in headers]
+    assert ids == json.loads((pal / "comparator.json").read_text())["theorem_names"]
+    sources = list((LEAN / NAME).glob("*.lean"))
+    lib = "\n".join(path.read_text() for path in sources)
+    for n, signature in headers:
+        target = f"theorem {n}{signature} :="
+        assert target + " by" in lib
+        assert target + f"\n  {NAME}.{n}" in solution
+    assert not re.search(r"\b(sorry|admit|axiom|native_decide)\b", lib + solution)
 
 
 def archive():
     entries = {str(path.relative_to(LEAN)): path for path in LEAN.rglob("*")
                if path.is_file() and not any(part.startswith(".") for part in path.relative_to(LEAN).parts)}
     entries.update({f"docs/{name}": ROOT / "docs" / name for name in ("paper.pdf", "paper.tex", "CREDITS.md")})
-    entries["LICENSE"] = ROOT.parents[2] / "LICENSE"
+    entries["LICENSE"] = ROOT / "docs" / "LICENSE"
+    entries.update({f"checks/{path.name}": path for path in (ROOT / "checks").glob("*.py")
+                    if path.name != "package.py"})
     content = io.BytesIO()
     with ZipFile(content, "w") as out:
         for name, path in sorted(entries.items()):

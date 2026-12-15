@@ -1,62 +1,57 @@
 module
-
-public import ParametricIntersections.Defs
-
-/-! The manuscript theorem statements. Proofs are deferred. -/
-
-@[expose] public section
-
+public import ParametricIntersections.Halving
+public import ParametricIntersections.Bounds
+public import ParametricIntersections.Endpoints
+public import ParametricIntersections.Spacing
+public import ParametricIntersections.Loss
+public import ParametricIntersections.Blocks
+import Mathlib.Tactic
+@[expose] public noncomputable section
 namespace ParametricIntersections
+open Finset
+open scoped Classical
 
-/-- Lemma 1: a positive Newton run of q+1 evaluations with bounded integer coefficients. -/
-theorem integer_run_bound (s : Set Form) (A B q : ℕ)
-    (hA : 1 ≤ A) (hB : 1 ≤ B) (hs : s.Finite) (hzero : Form.mk 0 0 ∈ s)
-    (hsize : ∀ f ∈ s, f.a.natAbs ≤ A ∧ f.b.natAbs ≤ B)
-    (run : PositiveRun s q) :
-    4 ^ q ≤ A * B ^ 2 * (B + 1) := by
-  sorry
 
-/-- Theorem 2: the positive evaluations to locate the next vertex on a line. -/
-theorem ray_run_bound {α : Type*} (a b : List α) (ref : Counts) (p : ScaledPoint)
-    (u : Direction) (q : ℕ)
-    (hopt : Optimal (localCounts a b) ref p.point)
-    (hp : p.bounded (1 + a.length + b.length))
-    (hu : u.bounded (1 + a.length + b.length)) (hne : u.x ≠ 0 ∨ u.y ≠ 0)
-    (run : PositiveRun (rayForms (localCounts a b) ref p u) q) :
-    4 ^ q ≤ 480 * (1 + a.length + b.length) ^ 15 := by
-  sorry
+theorem inward (h j : ℤ) :
+    tilt h j ≤ tilt h (h / 2) ∧ (tilt h j = tilt h (h / 2) → h / 2 ≤ j) := by
+  let l := h/2
+  change tilt h j ≤ tilt h l ∧ (tilt h j = tilt h l → l ≤ j)
+  have a : 2*l ≤ h := by unfold l; omega
+  have b : h ≤ 2*l+1 := by unfold l; omega
+  rcases lt_or_ge j l with lt|ge
+  · have p := mul_pos (sub_pos.mpr lt) (by omega : 0 < h-l-j)
+    unfold tilt
+    constructor
+    · nlinarith
+    · intro e
+      nlinarith
+  · refine ⟨?_,fun _ => ge⟩
+    rcases ge.eq_or_lt with e|u
+    · exact e ▸ le_rfl
+    have p := mul_nonneg (sub_nonneg.mpr ge) (by omega : 0 ≤ j+l-h)
+    unfold tilt
+    nlinarith
 
-/-- Theorem 2, endpoint assertion for the alignment-change case. -/
-theorem ray_endpoint {α : Type*} (a b : List α) (ref : Counts) (p : ScaledPoint)
-    (u : Direction) (hopt : Optimal (localCounts a b) ref p.point)
-    (hp : 0 < p.denom)
-    (hex : ∃ f ∈ rayForms (localCounts a b) ref p u, 0 < f.b) :
-    ∃ f ∈ rayForms (localCounts a b) ref p u,
-      0 < f.b ∧ RayEnd (rayForms (localCounts a b) ref p u) f.root := by
-  sorry
+theorem exact_run (h : ℕ) (hp : 0 < h) : Halves h (Nat.log 2 h) := by
+  induction h using Nat.strong_induction_on with
+  | ind h ih =>
+    by_cases low : h < 2
+    · have e : h = 1 := by omega
+      rw [Nat.log_of_lt low,e,Nat.cast_one]
+      exact .stop
+    have hh : 2 ≤ h := by omega
+    rw [Nat.log_of_one_lt_of_le (by decide : 1 < 2) hh]
+    have sub := ih (h/2) (by omega) (by omega)
+    rw [show ((h/2 : ℕ):ℤ) = (h:ℤ)/2 by omega] at sub
+    exact .next (by omega) (fun j _ _ => (inward _ j).1) sub
 
-/-- Theorem 2, the reference stays optimal when no relative slope is positive. -/
-theorem ray_without_competitor {α : Type*} (a b : List α) (ref : Counts)
-    (p : ScaledPoint) (u : Direction) (hopt : Optimal (localCounts a b) ref p.point)
-    (hp : 0 < p.denom)
-    (hno : ∀ f ∈ rayForms (localCounts a b) ref p u, f.b ≤ 0) :
-    ∀ x : ℚ, 0 ≤ x → ∀ f ∈ rayForms (localCounts a b) ref p u, f.eval x ≤ 0 := by
-  sorry
-
-/-- Theorem 3: the positive evaluations to locate the next edge at a corner. -/
-theorem angle_run_bound {α : Type*} (a b : List α) (ref : Counts) (p : Point)
-    (d w : Direction) (q : ℕ)
-    (hchart : AngleChart (localCounts a b) ref p d w)
-    (hd : d.bounded (1 + a.length + b.length))
-    (run : PositiveRun (angleForms (localCounts a b) ref p d w) q) :
-    4 ^ q ≤ 24 * (1 + a.length + b.length) ^ 8 := by
-  sorry
-
-/-- Theorem 3, endpoint assertion in the ray chart w-x*d. -/
-theorem angle_endpoint {α : Type*} (a b : List α) (ref : Counts) (p : Point)
-    (d w : Direction) (hchart : AngleChart (localCounts a b) ref p d w) :
-    ∃ f ∈ angleForms (localCounts a b) ref p d w,
-      0 < f.b ∧ AngleEnd (angleForms (localCounts a b) ref p d w) f.root := by
-  sorry
+theorem far_queries {s : Set Form} {δ D q : ℕ} (h : Spacing s δ D)
+    (r : PositiveRun s q) (start : Far r) :
+    q + 3 ≤ 4 + Nat.log 4 D := by
+  cases q with
+  | zero => omega
+  | succ j =>
+    have he := Nat.le_log_of_pow_le (by decide : 1<4) (spaced_run h r start)
+    omega
 
 end ParametricIntersections

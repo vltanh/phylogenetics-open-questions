@@ -4,9 +4,10 @@
 \usepackage[hidelinks]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
-\title{Logarithmic iteration bounds for two parametric alignment searches}
-\author{Draft for the Formal Phylogenetics project}
-\date{1 December 2026}
+\title{Sharp traversal averages for parametric alignment searches}
+\author{Formal Phylogenetics research project}
+\date{Draft}
+\setlength{\emergencystretch}{2em}
 \begin{document}
 \maketitle
 
@@ -16,9 +17,12 @@ intersects score planes to find the next vertex on an edge and the next edge
 at that vertex. For their integer model with unit match rewards, a mismatch
 penalty and a per-symbol indel penalty, both intersection searches take
 \(O(\log(2+m+n))\) score queries in the worst case on strings of lengths
-\(m,n\). The corresponding averages satisfy the same upper bound under any
-law on the instances and search calls. We give explicit bounds and identify
-the two searches with the ordinary discrete Newton iteration.
+\(m,n\). For the polygon traversal with fresh far-end
+initialization, each search has worst-case average cost
+$\Theta(\log n)$ on equal-length inputs. The lower bounds use a
+fixed alphabet and apply to a positive fraction of all calls in
+each respective family. They concern the traversal of a diagram,
+without any distributional assumption on the strings.
 \end{abstract}
 
 \section{The two search calls}
@@ -50,11 +54,20 @@ specify a side when optima tie. A query at \(v+\epsilon_1 d+\epsilon_2 e\),
 with \(0<\epsilon_2\ll\epsilon_1\ll1\), maximizes the tuple
 \((f(v),g_f\cdot d,g_f\cdot e)\) lexicographically. The dynamic program for
 their Eq.~(1) implements such a query by additions and comparisons of
-tuples. The score coordinates count a fixed number of operations per grid
-cell. For fixed strings, the quantities \(\eta\) and \(\xi\) in the
+tuples. A fixed number of arithmetic operations per grid cell suffices. For fixed strings, the quantities \(\eta\) and \(\xi\) in the
 original complexity discussion average the two search counts over the
 calls of the corresponding types. An average over random strings further
 requires a law on the inputs and a convention for weighting the calls.
+For sharp worst-case estimates we take the arithmetic mean over
+directed edge or corner incidences in the whole diagram, as in the
+polygon cost on p.~6093. Count a fresh search for each incidence.
+For a vertex search use the far-end initialization on p.~6092,
+maximizing the relative slope first and then the relative intercept.
+In the notation of Section 2 this maximizes $(b_i,-a_i)$
+lexicographically.
+We distinguish this choice from reusing earlier competitors on
+the same line (p.~6091) or initializing from a traceback limit
+(p.~6092).
 
 \section{The integer intersection bound}
 
@@ -140,9 +153,26 @@ permitted in Lemma~\ref{lem:positive}.
 Apply the lemma with \(A=6N^3\), \(B=4N^4\). Then
 \(AB^2(B+1)\le480N^{15}\). At termination the test point is at least
 \(\tau\) and has zero relative score, hence it is \(\tau\).
-An artificial endpoint set by the parameter domain clips this ray
-search and can be handled by testing it first.
+An artificial endpoint set by the parameter domain clips the
+recovered interval by taking the smaller endpoint, with no extra
+score query.
 \end{proof}
+
+\paragraph{Clipping and the dynamic program.}
+One may clip to $[0,N]^2$. When $\mu\ge N$, every score
+with a mismatch is strictly negative. The same holds for indels
+when $\lambda\ge N$. The exterior therefore extends the boundary
+subdivision without new finite corners. Clipping lines have
+integer coefficients bounded by $N$, and Cramer's bounds still
+apply. Intersect the forward interval with the box. Extending the line
+outside the quadrant can give a negative gap penalty. For every
+such auxiliary query, including the far end and intermediate trials,
+initialize each grid axis by taking the maximum of zero and
+the preceding entry minus the gap penalty, in tuple order. This
+permits an initial run of indels as in the local path definition.
+It agrees in score with zero boundary values in the nonnegative
+quadrant. The search along a line needs the score envelope even
+if the terminal point is clipped.
 
 \section{The next edge at a vertex}
 
@@ -197,45 +227,328 @@ score forms agreeing at \(p\) and in both independent directions
 would be identical, and were coalesced. This recovers exactly the
 intersection loop of \cite[p.~6093]{wel} at a genuine alignment corner.
 Lemma~\ref{lem:positive} with \(a_f=-c_f\) and \(A=B=2N^2\) gives
-\(AB^2(B+1)\le24N^8\). A corner forced by the outer boundary of a
-clipped domain has a known clipping line, which can be included in
-the geometric clipping step.
+\(AB^2(B+1)\le24N^8\). For an incoming clipping edge the same proof uses only the
+signs along $d$ and the existence of an interior direction on its
+chosen side. One can include a tight clipping inequality as another
+relative form for the angular search. Its gradient and comparisons
+are known. It obeys the same coefficient bound, and corners with
+only known clipping lines need no search.
 \end{proof}
 
-\section{Consequences and prior work}
+\section{Sharper counts from a far-end start}
 
-With the reference and old line given, each finite search adds at most
-one initial competitor query and one terminal query to its positive
-evaluations. Thus \(3+\lfloor\log_4(480N^{15})\rfloor\) and
-\(3+\lfloor\log_4(24N^8)\rfloor\) bound the respective counts.
-Every average over a nonempty collection of calls of a given type
-satisfies the same bound, as does an expectation under any sampling law
-on inputs of the prescribed lengths and their calls. With the
-\(O(mn)\) score routine for positive lengths the cost per alignment vertex or next
-edge is \(O(mn\log(2+m+n))\) arithmetic operations.
+Given a reference and incoming line, an initial competitor query
+and a terminal query add at most two to the positive count.
+Thus the bounds above give $3+\lfloor\log_4(480N^{15})\rfloor$
+and $3+\lfloor\log_4(24N^8)\rfloor$ queries respectively.
+For a far-end start the initial competitor has largest slope,
+as does the continuation competitor in the angular chart.
 
-The generic root iteration is the discrete Newton--Dinkelbach method
-\cite{dinkelbach,radzik}. Dadush et al.\ \cite[\S2]{dadush} distinguish its
-standard and look-ahead variants. The present argument uses the
-standard step and the polynomially bounded integer coefficients of this
-alignment model. Its contribution is the explicit application to the
-two searches of \cite{wel}, including the change of coordinates for the
-angular search. Waterman's follow-up \cite[\S2.2]{waterman94} gives an
-improved starting guess and simulations, and leaves its expected
-complexity to statistical analysis. Pachter and Sturmfels
-\cite[final paragraph]{pachter} give an output-sensitive
-\(O(mnK)\) bound for two-parameter diagram construction, with \(K\)
-the number of regions. That algorithm answers a different complexity
-question, and the number of regions by itself does not bound either
-intersection count by a constant. The logarithmic upper bound here
-leaves open a length-independent estimate, a matching lower bound for
-realizable alignments, and the asymptotic mean under specific input laws.
+\begin{theorem}\label{thm:far}
+With these initializations the query counts are at most
+\[
+  4+\lfloor\log_4(6N^3)\rfloor,\qquad
+  4+\lfloor\log_4(2N^2)\rfloor,
+\]
+respectively, on lines defined by the alignment or coordinate
+axes. Every average over nonempty collections of calls satisfies
+the corresponding bound, as does an expectation under any law
+on such instances and calls of the prescribed lengths.
+\end{theorem}
+\begin{proof}
+For two restricted forms $f,g$ define
+$\Delta(f,g)=b_g a_f-a_g b_f$.
+If $b_f>0$ this equals $b_f g(a_f/b_f)$. Suppose every positive
+$\Delta$ lies between $\delta$ and $\delta D$ for some $\delta>0$.
+Let a run have $q+2$ positive trials, with selected forms
+$f_0,\ldots,f_{q+1}$ in order, and let $f_{-1}$ give the
+initial trial point. The largest-slope rule gives
+$b_0F_0\le\Delta(f_{-1},f_0)\le\delta D$.
+Also $F_q\ge F_{q+1}$ because the form winning at the latter
+point has positive slope and the points decrease. It follows that
+$b_qF_q\ge\Delta(f_q,f_{q+1})\ge\delta$. Thus $4^q\le D$
+by the contraction of Lemma~\ref{lem:positive}. Runs with fewer
+positive trials already satisfy the claimed query bounds.
 
-\paragraph{Credit.}
-Michael S. Waterman, Mark Eggert and Eric S. Lander posed the question.
-OpenAI Codex developed the reduction of the searches to the discrete
-Newton iteration, prepared this manuscript and wrote the draft Lean
-statements and finite checks at the maintainer's direction.
+For the ray choose the oriented tangent $u$ so the old line is
+$u_y z_x-u_x z_y=k$ with $|k|\le N$. Indeed we can use the
+integer normal $(u_y,-u_x)$ of the defining equation, with its sign chosen
+for the traversal and without primitive reduction. For a
+competitor $f$ denote its gradient relative to the reference by
+$v_f$, and write $c_f$ for the reference match count minus that
+of $f$. Substitution gives
+\[
+ \Delta(f,g)=Q^2\big[(v_g\cdot u)c_f-(v_f\cdot u)c_g
+                            -k\det(v_f,v_g)\big].
+\]
+The bracket is integral with magnitude at most $6N^3$.
+For the angular chart $\Delta$ is, up to sign,
+$\lVert d\rVert^2\det(v_f,v_g)$, and the determinant is integral
+with magnitude at most $2N^2$. Take $\delta=Q^2$ and
+$\delta=\lVert d\rVert^2$, respectively.
+\end{proof}
+
+\section{Realizing the score envelopes}
+
+We give matching logarithmic lower bounds for the averages over
+polygon traversals. The next construction controls the entire
+nonnegative quadrant. This matters because adding many unrelated
+regions could make the long searches rare.
+
+\begin{lemma}\label{lem:words}
+For integers $M\ge2$, $T\ge1$, take $M$ triples $(a_j,s_j,t_j)$ of nonnegative integers
+indexed from $0$ to $M-1$, with $a_j<T$, $t_j<R=MT$.
+Assume some triple has $s_j=t_j=0$. Define
+\[
+ L_j=R+a_j,\quad r_j=2R+a_j,\quad
+ B=M(2R+T),\quad S=4B,\quad h=16M,
+\]
+and $\beta=\min(\mu,2\lambda)$, $\rho=\min(\lambda,1+\beta)$.
+There are words on the fixed alphabet $\{A,B',C,X,Y,Z\}$ with
+optimal local score
+\[
+ \max\left\{ S-h(S-1)\lambda,\quad
+   \max_{0\le j<M}\{r_j-s_j\beta-t_j\rho\}\right\}.
+\]
+The full diagram has $O(M)$ cells, edges and vertices. The word
+lengths are polynomial in $M,T,\max s_j$.
+\end{lemma}
+
+\begin{proof}
+Set $W_j=(B')^{jT}C^{R-jT}$. In the first word place the blocks
+$A^{L_j}X^{s_j+t_j}W_j$ in index order with runs of $X$ of length
+$G$ between consecutive blocks. Append $Z^S$. In the second
+word begin with $Z(Y^h Z)^{S-1}$ and then place the blocks
+$A^{L_j}Y^{s_j}W_j$ in index order with runs of $Y$ of length
+$F$ between them. Take $F$ greater than $2hB$ plus the longest
+first-word block length. Take $G$ greater than $2hB$ plus the
+length of the entire second-word block section, separators
+included. Use the least such integers.
+
+A path can match $Z$ or match in the blocks, never both, by order.
+Trim everything before its first and after its last match. A path
+without a match has score at most zero. A path with $\ell$ matches
+of $Z$ spans at least $(h+1)\ell-h$ letters in the second word
+and at most $S$ in the first. For $\lambda\le1/(h+1)$ its score
+is bounded by
+\[
+ \ell-\lambda((h+1)\ell-h-S)\le S-h(S-1)\lambda .
+\]
+This last value is attained by taking every $Z$. At $1/(h+1)$
+the upper bound is $(S+h)/(h+1)<2R$ and the score of each path
+is nonincreasing thereafter. Some block gives at least $2R$
+everywhere by the triple with $s_j=t_j=0$.
+
+The number of block matches is at most $B$. For $\lambda\le1/(2h)$
+the all-$Z$ score is greater than $B$. For larger $\lambda$, the
+length difference alone forces more than $2hB$ indels if the
+matches span multiple first-word blocks, by the choice of $G$.
+With matches confined to a single first-word block, $F$ gives
+the same conclusion for multiple second-word blocks. Both cases
+have negative score. For a single block on each side with distinct
+indices $j,k$, matches in the codes number at most
+\[
+ \min(j,k)T+R-\max(j,k)T=R-|j-k|T .
+\]
+Together with the $A$ matches this gives less than $2R$.
+
+It remains to compare blocks with the same index. Omit subscripts.
+Matches confined to a single anchor ($A^L$ or $W$) give at most
+$\max(L,R)<2R$. Otherwise cut out the portion strictly between
+the last $A$ match and the first code match. It consumes
+$s+t+u$ letters on the first side and $s+v$ on the second
+for some $u,v\ge0$. It has no matches. At most $r-v$ matches
+are possible in total since $v$ second-word anchor letters are
+consumed here. For a matchless portion consuming $P,Q$ letters,
+the cost is at least
+\[
+ \beta\min(P,Q)+\lambda |P-Q|.
+\]
+Indeed a diagonal replaces two gaps, and every excess letter
+requires a gap. Put $z=\min(v,t)$. Then $\min(P,Q)\ge s+z$
+and $|P-Q|\ge t-z$. Thus the loss from $r$ is at least
+\[
+ s\beta+z(1+\beta)+(t-z)\lambda \ \ge\ s\beta+t\rho.
+\]
+For equality, either match both anchors in full and pay
+$s\beta+t\lambda$, or match the suffix of length $L-t$ of the
+first $A$ run to the prefix of that length of the second,
+then consume $s+t$ letters on each side at cost $(s+t)\beta$
+and match the whole code. The second choice loses $t$ matches.
+The charge $\beta=2\lambda$ is available by taking opposite gap
+steps in succession, as permitted by the recurrence. This proves
+the formula. In a neighborhood where the bound for a block is
+affine, any path assigned to that block attaining its bound at an
+interior point has the same score plane. The affine difference
+is nonnegative throughout the neighborhood and vanishes at that
+point. This also rules out additional winning planes at ties
+in the local charts used below.
+
+Each block contributes at most four affine planes by expanding
+the two minima. Each plane has a convex optimality set. Count
+only full-dimensional cells and maximal edges between corners.
+Clip the subdivision by a sufficiently large rectangle, preserving
+all finite vertices and meeting every cell and unbounded edge.
+Apart from rectangle corners, every vertex has degree at least
+three. Euler's formula and the degree sum give linear bounds
+on the numbers of edges and vertices in terms of the cells.
+The same order bound holds for the sums of edge and corner
+incidences over the cells. The word lengths follow from the
+displayed choices.
+\end{proof}
+
+\section{Lower bounds for the traversal averages}
+
+Take an even integer $K\ge 8$ and $T=10K^2$. Count each directed
+cell edge once for the vertex search and each cell corner once for
+the angular search, tracing the cells counterclockwise. We use the
+far-end rule for the vertex search and the continuation of the
+incoming edge for the angular search. An invocation starts afresh
+with these data. Known clipping boundaries can be counted or omitted.
+Our lower bounds concern the intersection loops, independently of
+the cost of any dynamic programming implementation.
+
+\begin{lemma}\label{lem:half}
+If a trial indexed by $h\ge2$ selects an integer $\ell$ maximizing
+$\ell(h-\ell)$ among indices including the integers nearest $h/2$,
+then the trial is positive and $\ell$ is a nearest integer to $h/2$.
+If each such selection makes $\ell$ the new index, the number $q$
+of positive trials before reaching $1$ satisfies $h+1\le2^{q+1}$.
+\end{lemma}
+\begin{proof}
+Complete the square. Each step has $1\le\ell<h$ and
+$h+1\le2(\ell+1)$. Iterate, allowing either tie choice.
+If a tie favors the smaller integer, each step takes the floor of
+$h/2$. It then takes exactly $\lfloor\log_2 h\rfloor$ positive
+trials to reach $1$ by repeated integer division.
+\end{proof}
+
+\begin{theorem}\label{thm:lower}
+For each search the worst traversal average on words of length
+at most $n$ is $\Theta(\log n)$ as $n$ grows. The lower bounds
+use separate families over the same fixed alphabet.
+\end{theorem}
+\begin{proof}
+For the vertex search use $M=2(K+1)$ and index the triples of
+Lemma~\ref{lem:words} by $(j,e)$ in lexicographic order,
+$0\le j\le K$, $e\in\{0,1\}$. Take
+\[
+ a_{j,e}=3K^2-2Kj-j^2+e(K+j),\qquad
+ s_{j,e}=2Ke,\qquad t_{j,e}=4K(K-j).
+\]
+The base triple $(K,0)$ has no penalties. All size restrictions
+hold. For $1\le i\le K/2$ set
+$\mu_i=(K+i)/(2K)$ and $x=4K\lambda-2K$.
+On the line $\mu=\mu_i$ with $1/2<\lambda\le1+\mu_i$, the $Z$ term is
+inactive, $\beta=\mu_i$ and $\rho=\lambda$. Subtract the common
+score of the two $i$ planes. At $j=i+\ell$ the best score
+difference over $e$ is
+\[
+             \ell(x-2i-\ell)+\max(0,\ell).
+\]
+The reference pair is optimal exactly for $2i-1\le x\le 2i$
+in this range. Inside this interval the planes of the pair have
+a strict lead over all other indices, and $(i,1)$ wins to the
+left. Hence the upward edge belongs to its counterclockwise walk.
+
+At the far end of this line no plane with indels wins.
+The zero-indel planes are compared by their intercepts on this
+line. For
+$\lambda\ge1+\mu_i$ the block maximum is the same as obtained
+with $\lambda=1+\mu_i$ and $\beta=\mu_i$. At that point the
+maximizing index is uniquely $(K,1)$, since the displayed quadratic
+is strictly increasing up to $K$ on the right of $i$ and negative
+on the left. This gives the initial competitor. A competitor
+$(i+h,1)$ cuts the reference at $x=2i+h-1$. All these trial points
+lie in $0<x<2K$ for $1\le h\le K-i$. At such a trial the positive
+indices have score differences $\ell(h-\ell)$ and all negative
+indices lose. The next selection therefore follows
+Lemma~\ref{lem:half} from $h=K-i$, stopping at $h=1$.
+The left-hand query in the $x$ coordinate favors smaller
+$\ell$ in a tie, by the coefficient of $x$. These calls are on
+distinct lines.
+
+For the angular search take $M=K+1$ and
+\[
+     a_j=j+j^2,\qquad s_j=j,\qquad t_j=j^2,
+                 \qquad 0\le j\le K .
+\]
+Again the size restrictions hold. The zero index has no penalties.
+Near $p=(1,1)$ only the planes
+$2R+j(1-\mu)+j^2(1-\lambda)$ matter, all equal at $p$.
+For $K/2\le i<K$, the cone of the $i$ cell is bounded by the
+rays through $d=(-2i-1,1)$ and $(-2i+1,1)$ in displacement
+coordinates. Indeed the differences for the neighbors require
+$-(2i+1)\Delta\lambda\le\Delta\mu\le-(2i-1)\Delta\lambda$,
+and these inequalities imply all others. The walk approaches
+$p$ in direction $-d$. On continuing beyond $p$, the directional
+advantage of $j$ over $i$ is $(j-i)(j-i-1)$, uniquely maximized
+at $j=0$.
+
+A competitor $j=i-h$ gives the trial ray
+$v_h=(-2i+h,1)$ on the chosen side, since
+$\det(d,v_h)=-(h+1)$. Along it the advantage of $i-\ell$ over $i$
+is $\ell(h-\ell)$. The trial indices thus follow the very same
+halving rule starting at $h=i$. At $h=1$ the inward query selects
+the reference and stops. Perturbing toward $d$ in a tie favors the
+smaller positive $\ell$, whose advantage along $d$ is
+$-\ell(\ell+1)$. At the genuine corner $p$ each incoming
+edge is a different call even though their terminal vertex is shared.
+
+In each example at least $K/2$ calls cost $\Omega(\log K)$ each
+among $O(K)$ incidences. Thus their mean costs are
+$\Omega(\log K)$. The two word lengths are $O(K^7)$ since $R=O(K^3)$,
+$B=O(K^4)$, $F=O(K^5)$ and $G=O(K^6)$ with $O(K)$
+separators. Thus one may choose even $K$ of order $n^{1/7}$ under a length
+budget $n$. Padding either word at its outside end by its private
+filler, $X$ or $Y$, preserves the score envelope by trimming and
+permits equal prescribed lengths. The upper bounds follow from
+Theorems~\ref{thm:ray} and~\ref{thm:angle}.
+\end{proof}
+
+\section{Interpretation and verification}
+
+Each query costs $O(mn)$ arithmetic operations for positive
+lengths. The worst-case mean cost of the intersection searches
+is logarithmic in queries, even after averaging over the cells
+with the incidence weights of the algorithm. This does not predict
+the mean on independently sampled biological sequences. It also
+gives no lower bound for a method that infers an edge from
+previously computed geometry or chooses a different starting rule.
+
+The root iteration is the ordinary discrete Newton--Dinkelbach
+method~\cite{dinkelbach,radzik}. For the distinction from a
+look-ahead iteration see Dadush et al.~\cite[Section 2]{dadush}.
+Waterman~\cite[Section 2.2]{waterman94} discusses a traceback
+starting guess and simulation results. Computing an entire
+diagram by a different algorithm is a separate question.
+For instance, Pachter and Sturmfels~\cite[Section 4]{pachter}
+propagate convex hulls through a global alignment recursion. In
+the local problem the identity $2r+2s+t=m+n$ holds only with
+the lengths of the consumed substrings in place of $m,n$.
+
+\paragraph{Scope of the formalization.}
+The Lean definitions use contiguous substrings and monotone local
+paths. Lean proves the path size bound, the scaled ray identity,
+the two endpoint characterizations, the contraction, and the
+bounds for positive runs and far-end query counts. The derivation
+of the charts from the geometric walk, including the orientations,
+Cramer's rule and clipping, is given in Sections 3 and 4.
+
+For the lower bounds Lean constructs the two kinds of block
+alignments inside arbitrary surrounding words. It bounds the
+loss for a matchless intervening portion with the displayed span
+and count inequalities. It checks the separation, code and $Z$
+bounds with their length or count hypotheses. It proves the
+trial score identities, midpoint rule, existence of a run of
+the stated exact length with lower midpoint choices, and the
+aggregate cost inequality on a subset of calls. The decomposition
+of an arbitrary path into these cases, the arrangement of the
+words and their lengths, the incidence count from planar geometry,
+and the application of the trial rules to the full traversal are
+the accompanying paper arguments. The finite checks compare
+searches with exact minimum ratios, evaluate the constructed
+envelopes and test the block formulas by dynamic programming.
 
 \begin{thebibliography}{9}
 \bibitem{wel}

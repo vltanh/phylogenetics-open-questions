@@ -1,5 +1,7 @@
 # Parametric alignment intersection searches
 
-This standalone source archive contains the TeX and PDF draft in docs/, the uncompiled Lean sources in ParametricIntersections/, and the Palomar Challenge, Solution, Comparator configuration and metadata under palomar/ParametricIntersections/. The six library proofs have placeholders. The proof artifacts await Lean verification. The archive has no build outputs.
+Use `lake build` and `lake env lean scripts/Audit.lean` at the Lake project root. The [comparator](palomar/ParametricIntersections/comparator.json) checks the public targets in the Solution against the Challenge. Only the statement templates in the Challenge use placeholders.
 
-Lean and Mathlib revisions are pinned in lean-toolchain and lake-manifest.json. The mathematical targets are the exact integer bounds and geometric boundary formulas in the manuscript. See docs/CREDITS.md for roles and sources.
+[Local alignment paths and search definitions](ParametricIntersections/Defs.lean) · [Contraction](ParametricIntersections/Newton.lean) · [Endpoint tests](ParametricIntersections/Endpoints.lean) · [Spacing](ParametricIntersections/Spacing.lean) · [Block traces](ParametricIntersections/Blocks.lean) · [Cost bounds](ParametricIntersections/Loss.lean) · [Trial identities](ParametricIntersections/Halving.lean) · [Inward tie rule](ParametricIntersections/Main.lean)
+
+The manuscript maps the formal bounds to the traversal and explains the construction of the example words and the planar incidence argument. In the standalone archive the paper and exact checks are under `docs/` and `checks/` respectively.

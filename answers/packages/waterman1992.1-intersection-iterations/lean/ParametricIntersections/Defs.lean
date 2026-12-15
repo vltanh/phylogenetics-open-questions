@@ -1,12 +1,7 @@
 module
-
-public import Mathlib
-
-/-! Alignment summaries for local paths and rational coordinates for the two intersection searches. -/
-
-@[expose] public section
-
--- BEGIN SHARED DEFINITIONS
+public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Tactic
+@[expose] public noncomputable section
 namespace ParametricIntersections
 
 structure Counts where
@@ -57,8 +52,8 @@ def Counts.score (f : Counts) (p : Point) : ℚ :=
   (f.«matches» : ℚ) - (f.mismatches : ℚ) * p.x - (f.indels : ℚ) * p.y
 
 def Counts.gradientDiff (f ref : Counts) (d : Direction) : ℤ :=
-  (Int.ofNat ref.mismatches - Int.ofNat f.mismatches) * d.x +
-  (Int.ofNat ref.indels - Int.ofNat f.indels) * d.y
+  ((ref.mismatches : ℤ) - (f.mismatches : ℤ)) * d.x +
+  ((ref.indels : ℤ) - (f.indels : ℤ)) * d.y
 
 def Optimal (s : Set Counts) (ref : Counts) (p : Point) : Prop :=
   ref ∈ s ∧ ∀ f ∈ s, f.score p ≤ ref.score p
@@ -88,7 +83,7 @@ structure PositiveRun (s : Set Form) (q : ℕ) where
 
 def rayForms (s : Set Counts) (ref : Counts) (p : ScaledPoint) (u : Direction) : Set Form :=
   (fun f : Counts => Form.mk
-    ((p.denom : ℤ) * (Int.ofNat ref.«matches» - Int.ofNat f.«matches») -
+    ((p.denom : ℤ) * ((ref.«matches» : ℤ) - (f.«matches» : ℤ)) -
       f.gradientDiff ref p.numer)
     ((p.denom : ℤ) * f.gradientDiff ref u)) '' s
 
@@ -112,5 +107,55 @@ def RayEnd (s : Set Form) (τ : ℚ) : Prop :=
 def AngleEnd (s : Set Form) (τ : ℚ) : Prop :=
   ∀ x : ℚ, (∀ f ∈ s, f.eval x ≤ 0) ↔ x ≤ τ
 
+def Form.potential (f : Form) (x : ℚ) := f.b * f.eval x
+
+def advance (p : Point) (u : Direction) (x : ℚ) : Point :=
+  ⟨p.x + u.x*x, p.y + u.y*x⟩
+
+def sizeBound (N : ℕ) (c : Counts) : Prop :=
+  c.«matches» ≤ N ∧ c.mismatches ≤ N ∧ c.indels ≤ N
+
+def Form.cross (f g : Form) := g.b * f.a - g.a * f.b
+
+def Far {s : Set Form} {q : ℕ} (r : PositiveRun s q) : Prop :=
+  ∃ f ∈ s, 0 < f.b ∧ r.point 0 = f.root ∧ ∀ g ∈ s, g.b ≤ f.b
+
+def Spacing (s : Set Form) (δ D : ℕ) : Prop :=
+  0 < δ ∧ ∀ f ∈ s, ∀ g ∈ s, 0 < f.cross g →
+    (δ:ℤ) ≤ f.cross g ∧ f.cross g ≤ (δ:ℤ) * D
+
+inductive Symbol where
+  | A | B | C | X | Y | Z
+  deriving DecidableEq
+
+abbrev Word := List Symbol
+
+def blockX (L s t : ℕ) (W : Word) :=
+  List.replicate L Symbol.A ++ List.replicate (s+t) Symbol.X ++ W
+
+def blockY (L s : ℕ) (W : Word) :=
+  List.replicate L Symbol.A ++ List.replicate s Symbol.Y ++ W
+
+def price (p : Point) := min p.x (2*p.y)
+
+def blockValue (p : Point) (r s t : ℕ) : ℚ :=
+  r - s*price p - t*min p.y (1+price p)
+
+def tilt (h l : ℤ) : ℤ := l*(h-l)
+
+inductive Halves : ℤ → ℕ → Prop where
+  | stop : Halves 1 0
+  | next {h l : ℤ} {q : ℕ} (big : 2 ≤ h)
+      (maximizes : ∀ j : ℤ, 0 ≤ j → j ≤ h → tilt h j ≤ tilt h l)
+      (rest : Halves l q) : Halves h (q+1)
+
+def strip (K R j e : ℤ) (p : Point) : ℚ :=
+  2*(R:ℚ)+3*(K:ℚ)^2-2*(K:ℚ)*j-(j:ℚ)^2+e*(K+(j:ℚ)) -
+    2*(K:ℚ)*e*p.x - 4*(K:ℚ)*((K:ℚ)-j)*p.y
+
+def stripPoint (K i h : ℤ) : Point :=
+  ⟨((K:ℚ)+i)/(2*(K:ℚ)), (2*(K:ℚ)+2*i+h-1)/(4*(K:ℚ))⟩
+
+def fan (j : ℤ) (d : Direction) : ℤ := -j*d.x-j^2*d.y
+
 end ParametricIntersections
--- END SHARED DEFINITIONS
