@@ -7,21 +7,26 @@
 \newcommand{\E}{\mathbb E}
 \newcommand{\Prob}{\mathbb P}
 \newcommand{\ind}{\mathbf 1}
-\title{A small-duplication consistency guarantee for ASTRAL-DISCO}
+\setlength{\emergencystretch}{1em}
+\title{When ASTRAL-DISCO and ASTRAL-Pro fail under duplication, loss and incomplete lineage sorting}
 \author{Formal Phylogenetics contributors}
-\date{December 3, 2026}
+\date{}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-For each fixed binary species tree with positive internal branch lengths
-and each finite loss rate, we give an explicit positive interval of
-duplication rates where ASTRAL-DISCO recovers the unrooted topology from
-independent exact DLCoal gene families. The bound admits incorrect
-duplication tags and root choices on duplicated families, subject to
-DISCO's leaf-disjoint single-copy output property. We give a finite-locus
-error bound and exhibit a five-copy family in which correct tagging
-still changes the quartet distribution through genealogical selection.
+The quartet scores of ASTRAL-DISCO and ASTRAL-Pro are
+inconsistent in general under DLCoal. On a resolved ultrametric
+tree with branch-dependent population sizes the expected
+score favors a discordant split, even with the true root and
+conservative paralogy tags. Minimum-cost rooting with overlap
+tags also fails. A change in the set of eligible root edges
+can reverse the sign of a quartet preference.
+We prove these claims by exact ranked-history counts and bounds
+on the remaining histories. For each fixed tree with positive
+internal coalescent lengths and each finite loss rate we also
+give a positive interval of duplication rates for ASTRAL-DISCO
+consistency and a finite-sample guarantee.
 \end{abstract}
 
 \section{The question and the estimator}
@@ -33,12 +38,21 @@ GDL-only evolution, correct rooting and tagging, and positive probability
 of the species topology in the gene-family distribution. Both methods
 reduce to the ordinary ASTRAL objective on single-copy input with no
 duplication tags. We consider the unrooted topology under the joint
-duplication--loss--coalescence (DLCoal) model of Rasmussen and
+duplication, loss and coalescence (DLCoal) model of Rasmussen and
 Kellis~\cite{rk}. The input gene genealogies have exact topologies.
+Independent families start with one locus. At a speciation each
+locus enters both branches. The duplication and loss clocks act
+independently per lineage. Conditional on the locus tree, the
+genealogy follows the multilocus coalescent with all lineages
+in a daughter locus coalescing by its origin. A daughter with
+one surviving gene imposes no merger condition. The ancestral
+population allows unbounded coalescence. We allow a separate
+population width on each edge as in \cite[p.~5]{parsons}.
 
 DISCO first roots and tags each gene family. At a duplication tag it
 detaches the smaller current child subtree in postorder (Algorithm~1,
-p.~612 of~\cite{willson}). If the children tie, either may be detached.
+p.~612 of~\cite{willson}). The child cut on a tie may be chosen arbitrarily.
+We also analyze the cached pre-pruning support sizes in \cite{code}.
 The resulting trees have disjoint gene-copy leaves and at most one
 copy per species in each tree. For a set of four species \(Q\), each
 output tree containing \(Q\) contributes one vote for its induced
@@ -118,7 +132,8 @@ On \(B\) the preserved family is single copy. If all four species
 survive, the genealogy on them is the ordinary multispecies
 coalescent (MSC) on the induced species tree. The surviving species
 are determined by the independent loss clocks. Sampling consistency
-of the MSC and its three quartet probabilities give expected
+of the MSC and its quartet probabilities
+\cite[Section~4.1]{msc} give expected
 true-minus-rival difference \(1-e^{-t_Q}\ge\Delta\).
 A family on \(B\) missing a member of \(Q\) gives zero. Consequently
 \[
@@ -150,14 +165,17 @@ probability is positive by allowing each compatible internal
 coalescence to occur before the corresponding positive edge ends.
 \end{proof}
 
-The proof also allows i.i.d. sampling conditional on a surviving
+For unrestricted search without filtering, the signal term
+can use $e^{-\lambda L-\mu L_Q}(1-e^{-t_Q})$ where $L_Q$ is
+the total length of the paths to $Q$. On $B$ survival on
+these paths suffices. The global bound above also allows i.i.d. sampling conditional on a surviving
 species set in a fixed collection that includes the full set, such
 as the nonempty-family convention. If the acceptance probability
 is \(p\), the lower expectation and upper second moment become
 \(\delta/p\) and \(M_2/p\). The intact no-birth, no-loss event
 is always accepted, and other accepted no-birth events have
 nonnegative expected score. The resulting finite bound uses
-\(pM_2/(m\delta^2)\) and \((1-\beta/p)^m\). The proof assumes
+\(2\binom n4 pM_2/(m\delta^2)\) and \((1-\beta/p)^m\). The proof assumes
 exact gene topologies and a quartet-count optimizer with the
 specified split coverage. It makes no assumption that fragments of
 one family are independent.
@@ -214,7 +232,7 @@ are distinct, the lower cut either removes a mother leaf or removes
 mother leaves in both children, and its cut removes at least one
 of them from the fragment. When the tags coincide and the
 daughter side is a singleton, the other side contains both \(a\)
-and \(b\); the algorithm therefore chooses the daughter side.
+and \(b\), so the algorithm chooses the daughter side.
 Thus successful histories attach the singleton \(a'\) directly
 to a lineage already ancestral to both \(a\) and \(b\).
 \[
@@ -244,42 +262,383 @@ on those edges. Thus for sufficiently short \emph{positive} branches,
 the conditional retained true-quartet probability is close to
 \(13/29\) while the mother's is close to \(1/3\), even without
 conditioning on no merger. This witness concerns conditional
-selection. Its score favors the true split, and an unrestricted
-DLCoal consistency argument still needs control of all locus
-histories. There is also a simpler difference in the scores:
-when a stem duplication leaves child clades with species sets
+selection. Its score favors the true split. To prove inconsistency
+we will instead control expectations over all histories in
+a different parameter regime. The scores can even differ in
+coverage. When a stem duplication leaves child clades with species sets
 \(\{A,B,C\}\) and \(\{A,B,D\}\) in separate rooted clades,
 a single correct cut emits two three-species fragments and zero
 DISCO votes, while ASTRAL-one always has a copy of each species.
 
-\section{The ASTRAL-Pro branch}
+\section{A common counterexample}
 
-ASTRAL-Pro filters speciation-driven quartets and counts equivalence
-classes with the same species labels and anchor
-(\cite[Definitions~2--5]{zhang}). ASTRAL-DISCO sums fragment
-quartets. Willson et al.~\cite[Fig.~S6]{willson} already give an
-example of a quartet counted by Pro and omitted by DISCO.
-Parsons et al.~\cite[pp.~7--14]{parsons} give the conservative
-tagging definition used above. Their April 2026 version leaves
-oracle-tagged Pro consistency as Conjecture~1. Its partial quartet
-analysis omits the agglomeration step; it identifies a swap of
-coalescent lineages that changes speciation-quartet eligibility.
-An earlier Formal Phylogenetics draft~\cite{propr} gives a
-small-duplication interval for the actual Pro score and
-rooting procedure. Theorem~\ref{thm:rates} gives the corresponding
-DISCO guarantee with a per-species copy count replacing the
-bound on Pro quartet-class multiplicities. General DLCoal
-consistency for the two pipelines, and consistency under other
-joint GDL--ILS models in \texttt{disco.1}, remain outside the
-guarantee proved here.
+Use the binary tree $((A,B),(C,D))$, terminal durations one,
+interior durations $\varepsilon=\lambda^3$, no stem and loss rate
+$\mu=\lambda^4$. Set the terminal pair coalescence rates
+\[
+ c_A=1/10,\qquad c_B=4,\qquad c_C=1,\qquad c_D=20.
+\]
+Interior pair rates are one. All branches have positive finite
+widths. For rational $\lambda$ we may rescale the time unit
+to make population sizes and durations integral, scaling rates
+inversely. Denote the quartet $AB\mid CD$ by $AB$, and likewise
+for its competitors. A contrast below is the score of a specified
+rival minus the score of $AB$.
+
+For ASTRAL-Pro use the per-locus objective of Zhang et al.\
+\cite[Definitions~2--6]{zhang,corr}. A selection of one copy
+per taxon qualifies when every triple of its marks has a
+speciation-tagged LCA in the full rooted gene tree. The anchors
+are the degree-three vertices of its unrooted restriction.
+Count one vote per species set and LCA of the anchors, grouping
+equivalent selections. These votes need not equal the DISCO
+votes in general \cite[Supplement, Fig.~S6]{willson}.
+
+Consider the following choices of root and tags.
+\begin{itemize}
+\item The oracle uses the historical gene root and Definition~1
+of Parsons et al.~\cite{parsons}. A node is tagged duplication
+if some pair across its children has a duplication ancestor as
+its LCA in the locus tree.
+\item Algorithm~1 of \cite{zhang} uses the species overlap
+tags. The local cost is zero on disjoint child supports and
+one, two or three on equal, strictly nested or incomparable
+overlapping supports, respectively. Minimize total cost over
+all edges. For the uniform rule, present edges in an independent
+uniform permutation and take the first minimum. This is
+uniform among minima. It is the idealized reservoir tie
+rule, without any finite random-number generator assumption.
+\item For an internal minimum use only internal edges,
+breaking ties arbitrarily within a family. If none exist
+use an available edge. The DISCO code \cite{code} when given
+a binary Newick tree considers its starting root edge and
+the internal edges, keeping the starting edge on a cost tie.
+This gives the internal rule for an internal start. We also
+study a start at the historical root and a uniformly random
+starting edge. The latter choice is independent of the history
+given the unrooted tree.
+\end{itemize}
+Require a fixed rule applied independently to each family.
+The Pro score can be evaluated at any of these rootings.
+The extra starting-edge conventions refer to DISCO preprocessing.
+
+\begin{theorem}\label{thm:failure}
+For $0<\lambda\le10^{-7}$ the expected per-family contrast
+exceeds $\lambda^2/30000$ for both scores. Use competitor
+$AC$ for the oracle, the internal minimum and the DISCO
+starting-edge rules, and $AD$ for the uniform all-edge rule.
+The true quartet is almost surely eventually excluded from
+the maximizers. The conclusion includes constrained searches
+that eventually admit all single-copy input splits.
+\end{theorem}
+
+The oracle result for Pro builds on the branch-dependent
+construction of \cite{oracle}. The additional questions
+are how DISCO pruning behaves and what minimizing the root
+cost does to each score. The oracle conclusion for DISCO
+uses a specific definition of tagging under ILS. Theorem~3
+of \cite{hakim} cannot hold in this generality under these
+tags. An oracle that directly supplies the locus partition
+would have different information.
+
+\subsection{Scoring the leading histories}
+
+First set the interior durations and loss rate to zero
+and restrict attention to histories with at most two births.
+Only terminal duplications occur. The oracle duplication
+tag is then exactly the overlap tag. Every pair of copies
+of the same species is paralogous, and pairs of distinct
+species have a speciation LCA in the locus tree.
+One affected species alone cannot distinguish the splits
+by symmetry of the other three. For the internal scan we
+check tie independence explicitly below.
+
+Suppose each of $A,B$ has a terminal duplication. Root
+coalescence starts with separate copies of each, with one
+pair already coalesced, or with both pairs already coalesced.
+Each merged pair enters as a cherry. For each state,
+Table~\ref{tab:counts} counts votes over all ranked histories
+in the unbounded root population, averaging over randomized
+edge choices. Each entry counts the same votes for either
+score. The fixed labels $A,B$ in this calculation denote
+the duplicated pair, before relabeling to the actual species.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lrrr rrr}
+\toprule
+&\multicolumn{3}{c}{Separate pairs}&\multicolumn{3}{c}{One merged pair}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Rule & $AB$& $AC$ or $AD$& none & $AB$ & $AC$ or $AD$ & none\\
+\midrule
+Historical oracle &452&420&1408&38&38&66\\
+Internal minimum &492&840&528&36&60&24\\
+Historical start &508&848&496&44&60&16\\
+Uniform start &1604/3&2552/3&464&140/3&60&40/3\\
+Uniform all edges &588&864&384&60&60&0\\
+\bottomrule
+\end{tabular}
+\caption{The middle vote column in each block gives the count
+for \emph{each} cross split. With both pairs merged all rows
+give $(6,6,6,0)$ in order $AB,AC,AD,\text{none}$.}
+\label{tab:counts}
+\end{table}
+
+Here is a finite derivation of the table. Start with the list
+$A,A,B,B,C,D$, merging the indicated conspecific pairs before
+enumeration. Distinguish positions carrying the same label.
+For each unordered pair of positions remove both entries
+and insert their rooted join. Sum over all choices until one
+entry remains. With $j$ current entries the pair probability
+is $1/\binom j2$. Hence the denominators in these states
+are $2700,180,18$. For a completed tree use the following tests.
+\begin{enumerate}
+\item Suppress its root for edge search. Moving from the split
+$(X,Y)\mid Z$ towards $X$ produces $X\mid(Y,Z)$.
+Recursing into both children on each original side visits
+each other edge once. Compute costs by summing the local
+penalties on the oriented tree. Keep the designated minimizers,
+or, for the starting-edge scan, keep the starting edge if its
+cost does not exceed the internal minimum.
+\item Prune at every overlap with both child-size conventions
+and enumerate all possible tied cuts. Count full outputs by the
+split of any cherry. To count Pro classes independently, carry
+a set $E$ downwards, initially empty. At a speciation add the
+sibling support before descending into a child, and at a
+duplication pass $E$ unchanged. Thus $E$ comprises the species
+available outside a node whose joint LCA with that node is a
+speciation.
+\item If a speciation has child sets of sizes $2,2$, count the
+balanced class here. If the sizes are $2,1$ in either order
+and $|E|=1$, count the pectinate class here. In either case
+the pair set gives the split. In fact the two child sets
+and $E$ are pairwise disjoint at a speciation. For a balanced
+quartet its top speciation is its anchor LCA. For a pectinate
+quartet the triple speciation is the anchor LCA, and its
+fourth leaf must be available through a speciation ancestor.
+Each qualifying test permits choosing the required leaves,
+and these cases exhaust the possible anchor classes.
+\end{enumerate}
+At the evaluated roots these calculations yield either no
+vote or the same single vote. The sums do not depend on tied
+cuts. All minimizing internal edges of a given history give
+the same vote. The checks include the one-species birth
+patterns, with one, two or three copies of that species,
+and all their within-species mergers. Their averaged
+counts are equal across splits. The formal recursion uses
+weight 2520 per history to allow division by any multiplicity
+up to nine. An independent graph enumeration explicitly
+marks copies, tests every triple LCA and groups by the
+ancestor of the anchors.
+
+\subsection{From the counts to a contrast}
+
+The probability of exactly one terminal birth is
+$r=e^{-\lambda}(1-e^{-\lambda})$. The probability of this
+event with both copies still separate at the root is
+\[
+ p(c)=\lambda e^{-2\lambda}\int_0^1e^{(\lambda-c)t}\,dt.
+\]
+Indeed a unique birth at forward time $t$ has density
+$\lambda e^{-\lambda t-2\lambda(1-t)}$. Its daughter has
+one sampled lineage. After passing the duplication backwards
+the lineages have time $t$ to coalesce. Write $p_i=p(c_i)$.
+
+Let $a$ be the first block's $AB$ advantage over $AC$
+divided by 2700, and $b$ the corresponding advantage
+from the second block divided by 180. Contributions from a
+pair of affected terminals with separation probabilities
+$x,y$ are given by
+\[
+ f(x,y)=axy+b\big(x(r-y)+y(r-x)\big).
+\]
+There is an additional factor $e^{-2\lambda}$ for no births
+on the other terminals. The advantage of $AC$ over $AB$
+summed over histories with at most two births is therefore
+\[
+ \begin{aligned}
+ H_{AC}
+ &= e^{-2\lambda}(f(p_A,p_C)+f(p_B,p_D)
+                     -f(p_A,p_B)-f(p_C,p_D))\\
+ &= e^{-2\lambda}(a-2b)(p_A-p_D)(p_C-p_B).
+ \end{aligned}
+\]
+Similarly $H_{AD}=e^{-2\lambda}(2b-a)(p_A-p_C)(p_B-p_D)$.
+In table order the coefficients $a-2b$ are
+\[
+ 8/675,\quad 31/225,\quad 7/135,\quad 7/225,\quad -23/225 .
+\]
+The calculation with two distinct rates assigned in pairs
+gives a squared difference. For example, putting rates one
+on $A,C$ and two on $B,D$ yields
+$H_{AC}=e^{-2\lambda}(a-2b)(p(1)-p(2))^2$.
+For the opposite sign put rate one on $A,B$ and two on
+$C,D$.
+
+For the common assignment, each positive difference in the
+products is greater than $\lambda e^{-2\lambda}/8$.
+In the difference of integrals, drop the common factor
+$e^{\lambda t}\ge1$. At rates $1/10,1,4,20$, respectively,
+the integrals of $e^{-ct}$ are at least $9/10$, between
+$1/2$ and $2/3$, between $3/16$ and $1/4$, and less than
+$1/20$. These bounds follow by integration, $2<e<3$ and
+$e^{-t/10}\ge1-t/10$. For the paired assignment the
+integral difference is at least $(1-e^{-1})^2/2>1/8$.
+Thus the selected advantage is greater than
+$|a-2b|\lambda^2/128\ge \lambda^2/10800$, since
+$e^{-6\lambda}>1/2$.
+
+\subsection{Completing the model}
+
+\begin{proof}[Proof of Theorem~\ref{thm:failure}]
+We detail the error bounds from the oracle construction
+\cite{oracle}. For pure birth write $Z_i$ for final tip
+counts, $C=\prod_i Z_i$. The absolute contrast is at most
+$C$ for either objective. Each Pro class requires a separate
+copy choice, and each scoring DISCO fragment also uses one.
+\begin{itemize}
+\item In the zero-interior reference, the counts are
+independent geometric with success $e^{-\lambda}$.
+The absolute contribution of at least three births is at most
+\[
+ e^{-4\lambda}\sum_{s\ge3}\binom{s+7}{7}(1-e^{-\lambda})^s
+ <121\lambda^3.
+\]
+Indeed, weighting by copies gives the coefficient of $z^s$
+in $(\sum_{k\ge0}(k+1)z^k)^4=(1-z)^{-8}$. The leading
+coefficient is 120 and the successive ratio is at most
+$11\lambda/4$.
+\item With resolved interior edges and no births on them,
+the terminal histories have the reference law. For at most
+two terminal births, at most six lineages traverse the
+interior edges and $C\le4$. No daughter bound extends into
+those edges, and the probability of any merger there is
+at most $15\varepsilon$ by the sum of pair hazards.
+Couple the root histories and auxiliary choices identically
+in the absence of such a merger. The possible difference
+costs at most $120\varepsilon$ in expectation. The same
+terminal tail bound applies. The resulting conditional
+contrast exceeds $\lambda^2/10800-241\lambda^3>0$.
+The conditioning event has probability
+$e^{-2\lambda\varepsilon}\ge1/2$.
+\item On the complementary event, let $u=e^{-\lambda\varepsilon}$.
+The interior counts are independent geometric with success
+$u$, and given a count $N$ each descendant terminal has
+conditional mean $Ne^\lambda$ with independent terminal
+births. The absolute contribution is at most
+\[
+ e^{4\lambda}\left[\left(\frac{2-u}{u^2}\right)^2-u^2\right]
+ \le22\lambda\varepsilon .
+\]
+Here $(2-u)/u^2$ is the second moment and is at most
+$1+4\lambda\varepsilon$, while
+$u^2\ge1-2\lambda\varepsilon$ and $e^{4\lambda}\le2$.
+\item Put independent loss marks on the pure birth tree.
+The genealogies and decisions can agree when there is no mark.
+Otherwise the absolute change is at most $2C$. Total locus
+length is at most $(1+\varepsilon)\sum_i Z_i$ by covering
+every edge by tip paths. Each tip count has geometric
+success $e^{-\lambda(1+\varepsilon)}$ and fifth moment at
+most two, since the moment summands have successive ratio
+at most $32\lambda(1+\varepsilon)<1/2$. With $J=\sum_iZ_i$,
+convexity gives $\E J^5\le4^4\sum_i\E Z_i^5\le2048$.
+The expected change is bounded by
+$4\mu\E J^5\le8192\mu$.
+\end{itemize}
+The full advantage divided by $\lambda^2$ therefore exceeds
+\[
+ \frac1{21600}-\frac{241}2\lambda-8214\lambda^2
+ >\frac1{30000}.
+\]
+The strong law gives eventual strict preference. A family
+missing any species scores zero, so conditioning on full
+coverage preserves the sign. With positive probability
+there is no duplication or loss, followed by deep coalescence
+producing any prescribed quartet. Each split is thus
+eventually supplied by a single-copy input almost surely.
+This also proves the stated search-space conclusion.
+\end{proof}
+
+\section{Dependence on edge order}
+
+Algorithm~1 of \cite{zhang} keeps the first edge of minimum
+cost. Suppose a rule selects an all-edge minimizer from the
+unrooted species-labeled topology and is equivariant in law
+under renaming species and individual copies. It has no access
+to the historical root, branch lengths or hidden merger times.
+Its independent presentation or tie randomness is included
+in this law. The following calculation applies to either score.
+
+For the repeated species $A,B$, classify each history by
+the possible votes at all minimizing edges. The enumeration
+above, keeping the set of votes in place of their mean, gives
+\[
+\begin{array}{l|rrrrrrr}
+&AB&AC&AD&\text{none}&
+\{AB,AC\}&\{AB,AD\}&\{AC,AD\}\\\hline
+\text{separate}&492&744&744&384&96&96&144\\
+\text{one merged}&36&36&36&0&24&24&24
+\end{array}
+\]
+The cases in which $AB$ is optional have a common unrooted
+shape up to renaming, obtained by suppressing the root of
+$(((((A_1,A_2),B_1),C),B_2),D)$.
+For an explicit check, encode an oriented subtree by its
+label at a leaf and by the sorted pair of child encodings
+at a fork. Minimize the encoding over root edges and the
+permutations interchanging the duplicates within species,
+the repeated species with each other and the singleton
+species with each other. The mixed $AB$ columns in both
+rows have the same minimum encoding. This comparison
+preserves leaf multiplicity and does not use merger times.
+
+Let $\theta$ be the probability of $AB$ on this shape.
+The cross totals in each row are equal by exchanging $C,D$.
+Thus
+\[
+ a-2b=
+ \frac{492+192\theta-(1632+192(1-\theta))/2}{2700}
+ -2\frac{36+48\theta-(96+48(1-\theta))/2}{180}
+ =\frac{55-156\theta}{225}.
+\]
+If $\theta\ne55/156$, one rival therefore has strictly
+greater expected score for sufficiently small positive
+$\lambda$, by the same remainder estimates. This calculation
+leaves the exceptional probability undecided.
+
+In particular take a deterministic scan treating renamed
+species and copies alike, with the unrooted input presented
+at an independent uniform edge and with independent fair
+child orders. The six-leaf mixed history has nine possible
+starting edges and five binary forks after rooting. Hence
+$\theta=j/288$ for an integer $j$. The absolute coefficient
+is $|1320-13j|/5400\ge1/5400$. The leading advantage is
+greater than $\lambda^2/691200$. For $\lambda\le10^{-9}$,
+substitution in the same bounds gives a full advantage
+greater than $\lambda^2/2000000$.
+
+\section{Interpretation}
+
+The positive interval fixes the population tree before
+varying the duplication rate. The negative examples vary
+interior lengths with $\lambda$ and then fix the parameters
+before the sample size tends to infinity. A related positive
+result for the ASTRAL-Pro score with minimum-cost rooting
+appears in \cite{propr}. The constructions use heterogeneous
+pair coalescence rates. They leave the equal-width case open.
+The arguments concern exact scores, with no guarantee that
+heuristic optimization or a particular pseudorandom number
+generator reproduces the mathematical rule.
 
 \paragraph{Credits.}
-Question and DISCO algorithm by James Willson, Mrinmoy Saha
-Roddur, Baqiao Liu, Paul Zaharias, and Tandy Warnow~\cite{willson}. This draft was prepared by OpenAI Codex
-with GPT-6.2 under the direction of The-Anh Vu-Le for Formal
-Phylogenetics.
+Willson et al.~\cite{willson} posed the question and developed
+DISCO. The branch-width construction, geometric remainder
+estimates and exponential-integral comparison follow the
+catalogue's oracle Pro example \cite{oracle}.
+Research direction by The-Anh Vu-Le.
 
-\begin{thebibliography}{9}
+
+\begin{thebibliography}{99}
 \bibitem{willson}
 James Willson, Mrinmoy Saha Roddur, Baqiao Liu, Paul Zaharias,
 and Tandy Warnow.
@@ -316,13 +675,26 @@ despite the presence of paralogs. \textit{Bioinformatics Advances}
 
 \bibitem{parsons}
 Rachel Parsons, Yunzhuo Liu, Parth Dua, Alexey Markin, and Erin K. Molloy.
-On the correctness of gene tree tagging under a unified model of gene
+On correctness of gene tree tagging under a unified model of gene
 duplication, loss, and coalescence. bioRxiv, April 12, 2026 version.
 \href{https://doi.org/10.64898/2026.01.20.700722}{doi:10.64898/2026.01.20.700722}.
 
 \bibitem{propr}
 Formal Phylogenetics contributors.
-\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1195}{Small-duplication DLCoal consistency for original ASTRAL-Pro}.
-Draft for \texttt{astral-pro.6}, 2026.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1195}{Two consistency regimes for ASTRAL-Pro under DLCoal}.
+Catalogue draft for the ASTRAL-Pro question under DLCoal, 2026.
+\bibitem{oracle}
+Formal Phylogenetics catalogue,
+Inconsistency of the ASTRAL-Pro per-locus objective under DLCoal.
+\href{https://github.com/vltanh/phylogenetics-open-questions/tree/41e8f66dc796b843fa19809e597c5b7e7bcee701/answers/packages/parsons2026.1-full-astral-inconsistency}{Draft for \texttt{parsons2026.1}}.
+\bibitem{code}
+J. Willson et al., \href{https://github.com/JSdoubleL/DISCO/blob/e22ded463331fa3c9dac01ed9416fce9755045b5/disco.py}{DISCO implementation}.
+\bibitem{corr} C. Zhang, C. Scornavacca, E. K. Molloy and S. Mirarab.
+Corrigendum to ASTRAL-Pro. \textit{Mol. Biol. Evol.} 38, 4655 (2021).
+\href{https://doi.org/10.1093/molbev/msab232}{doi:10.1093/molbev/msab232}.
+\bibitem{msc} E. S. Allman, J. H. Degnan and J. A. Rhodes.
+Identifying the rooted species tree from the distribution of unrooted
+gene trees under the coalescent. \textit{J. Math. Biol.} 62, 833--862 (2011).
+\href{https://doi.org/10.1007/s00285-010-0355-7}{doi:10.1007/s00285-010-0355-7}.
 \end{thebibliography}
 \end{document}

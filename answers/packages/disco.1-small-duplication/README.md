@@ -1,15 +1,30 @@
-# A small-duplication consistency guarantee for ASTRAL-DISCO
+# When ASTRAL-DISCO and ASTRAL-Pro fail under duplication, loss and incomplete lineage sorting
 
-This partial answer to [`disco.1`](../../../questions/disco.1.json) gives an explicit positive interval of duplication rates with ASTRAL-DISCO consistency at every fixed finite loss rate. It assumes exact gene topologies, a fixed binary species tree with positive internal quartet lengths, independent DLCoal families, and exact quartet-score maximization. It also gives a finite-locus error bound and an exact five-copy example in which DISCO pruning with correct tags changes the quartet distribution.
+[Question](../../../questions/disco.1.json) · [Draft](docs/paper.pdf) · [Source](docs/paper.tex) · [Proof map](docs/REPORT.md) · [Source notes](docs/SOURCES.md)
 
-- [TeX manuscript](docs/paper.tex) and [PDF](docs/paper.pdf)
-- [Source and prior-work audit](docs/SOURCES.md)
-- [Exact five-copy enumeration and rate check](checks/verify.py), runnable with Python 3
-- [Lean statements](lean/DiscoSmallDuplication/Main.lean) and [Palomar metadata](lean/palomar/DiscoSmallDuplication/formalization.yaml)
-- [Standalone Palomar source archive](palomar-disco-small-duplication.tar.gz)
+A resolved ultrametric DLCoal model with branch-specific population sizes makes both quartet objectives inconsistent. With the historical root and conservative paralogy tags the mean score favors AC over the true AB quartet. With uniform choice among all minimum-cost root edges the mean favors AD over AB. The same model gives a strict error for the internal-edge and starting-edge conventions of DISCO. A positive duplication interval gives ASTRAL-DISCO consistency on each fixed tree with positive internal coalescent lengths and at each finite loss rate.
 
-The witness shows a gap in the sampling argument of Hakim, Ratul and Bayzid's oracle-tagged consistency proof. Unrestricted DLCoal consistency remains unresolved here. The ASTRAL-Pro branch has its own [restricted result](https://github.com/vltanh/phylogenetics-open-questions/pull/1195) and [oracle-tagging conjecture](https://doi.org/10.64898/2026.01.20.700722).
+The counterexamples assume exact gene trees, positive duplication and loss rates, short positive interior edges and heterogeneous population widths. The scores group ASTRAL-Pro quartets by anchor LCA and count ASTRAL-DISCO fragments separately. Minimum-cost rooting uses overlap tags. Correct oracle tagging uses paralogy across the children as in Parsons et al. Equal population widths remain outside the negative result.
 
-The standalone project in `lean/` pins Lean and Mathlib. Eight theorem obligations in its main module remain unfinished. The statements cover the counting, coupling inequalities, positive rate threshold, finite-score risk, exact comparisons and the witness. The code does not construct the DLCoal probability law or connect the biological genealogy and candidate-split coverage to the abstract interfaces. Lean compilation and Comparator replay are deferred.
+## Example
 
-James Willson, Mrinmoy Saha Roddur, Baqiao Liu, Paul Zaharias, and Tandy Warnow posed the question and introduced DISCO. The-Anh Vu-Le directed this project contribution. OpenAI Codex with GPT-6.2 developed the draft manuscript, executable check and Lean statements.
+Use `((A,B),(C,D))` with terminal lengths one, interior lengths `λ³`, duplication rate `0 < λ ≤ 10⁻⁷` and loss rate `λ⁴`. The terminal pair coalescence rates in A, B, C, D order are `1/10, 4, 1, 20`. The full expected advantage of the indicated rival exceeds `λ²/30000`. Section 5 treats deterministic edge orders with random presentation separately. The positive region holds with fixed internal coalescent lengths.
+
+## Verification
+
+Lean checks the small-duplication margin and sample bounds, the ranked-history selection example, exact root and vote tables for both scores, tie probabilities through the ambiguity counts and coefficient formula, geometric moment and tail bounds, and strict wrong-score inequalities from the coupling estimates. The manuscript supplies the genealogy construction, identification of its laws, score interpretation, shape symmetries, conditional coupling steps and candidate inclusion.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+
+Use Python with PyYAML and the pinned Lean toolchain.
+
+```sh
+python3 checks/verify.py
+python3 checks/minroots.py
+python3 checks/package.py
+(cd lean && lake exe cache get && lake build && lake env lean scripts/Audit.lean)
+```
+
+With TreeSwift available, `python3 checks/minroots.py --disco /path/to/disco.py` runs the input-edge cases through the [pinned source](https://github.com/JSdoubleL/DISCO/blob/e22ded463331fa3c9dac01ed9416fce9755045b5/disco.py). The script checks its digest before loading the module.
+
+[Lean guide](lean/README.md) · [Challenge](lean/palomar/DiscoSmallDuplication/Challenge.lean) · [Solution](lean/palomar/DiscoSmallDuplication/Solution.lean) · [Lean source archive](palomar-disco-small-duplication.tar.gz)
