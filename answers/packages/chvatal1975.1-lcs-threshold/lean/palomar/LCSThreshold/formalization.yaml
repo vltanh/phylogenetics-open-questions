@@ -1,8 +1,12 @@
 version: v0.4
 project:
-  name: Finite-sample evidence for the binary LCS four-fifths conjecture
-  description: A finite-sample upper-tail test for the original threshold with exact
-    score replay.
+  name: A finite witness length for the binary LCS threshold and a test using feasible subsequences
+  description: Frazier’s width 24 certificate gives $c_2 \ge 859206978/2^{30}>4/5$. Using its potential range
+    and a comparison of disjoint prefix and suffix scores, the draft obtains $\mu_n/n>0.800001$ for every $n\ge335544320$
+    and $\mu_n/n>0.80005$ at $n=2^{30}$. These conclusions use an external integer check. Separately, a one-sided
+    test for any score bounded by the normalized optimum has error at most $\exp(-2n^2mt^2/(2n-1))$ for a margin
+    $t\ge0$ on $m$ independent pairs of fair binary words of length $n>0$. The archived sample gives a lower confidence
+    endpoint of $52842231/65536000$.
   authors:
   - Formal Phylogenetics research project
   responsible_maintainers:
@@ -17,70 +21,248 @@ classification:
   - 62G10
   - 68W32
 sources:
-- title: Finite-sample evidence for the binary LCS four-fifths conjecture
+- title: A finite witness length for the binary LCS threshold and a test using feasible subsequences
   type: original-proof
+  relationship: formalizes
   location: ../../../docs/paper.pdf
-  relationship: other
+  note: Lean proves the LCS sensitivity, limit and finite witness criterion, the exponential moment and confidence
+    bounds, and the reflected prefix and grid estimates. It checks the contraction algebra, potential range estimates
+    and deterministic conclusions assuming the finite drift inequalities. The manuscript connects the corner construction
+    and integer checker to those inequalities. Certificate acceptance, sample capture, scores and program implementations
+    are external to Lean.
 - title: Longest Common Subsequences of Two Random Sequences
   authors:
   - Václav Chvátal
   - David Sankoff
   type: article
   id: doi:10.2307/3212444
-  location: Section 5, pp. 313–315
+  location: https://doi.org/10.2307/3212444
   relationship: background
   author_endorsement: not-contacted
+- title: Certified lower bounds above 0.8 for the Chvátal–Sankoff constant via a symmetric dynamic-programming
+    automaton
+  type: article
+  relationship: background
+  location: https://hexagonmath.org/pdf/2612.00653v1
 related_formalizations: []
 status:
-  scope: Seven draft statements with explicit unfinished proofs.
-  sorry_count: 7
+  scope: Lean proves the LCS sensitivity, limit and finite witness criterion, the exponential moment and confidence
+    bounds, and the reflected prefix and grid estimates. It checks the contraction algebra, potential range estimates
+    and deterministic conclusions assuming the finite drift inequalities. The manuscript connects the corner construction
+    and integer checker to those inequalities. Certificate acceptance, sample capture, scores and program implementations
+    are external to Lean.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6
-    framework: OpenAI Codex
-    tool_setup: Primary-source audit, finite-sample concentration, scalar and bit-string
-      replay, and Lean statements.
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    prompting_notes: Check the finite drift transfer, range and grid estimates, complement symmetry and score
+      coverage.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 fidelity:
-  divergences: Independent fair bits are represented by the uniform count on the full
-    finite sample type. The constant is defined as the supremum of the finite normalized
-    expectations and a separate target identifies its limit. The realized scores,
-    their exact arithmetic, and the sampling-source assumptions are recorded in the
-    paper and replay.
+  divergences: Lean proves the LCS sensitivity, limit and finite witness criterion, the exponential moment and
+    confidence bounds, and the reflected prefix and grid estimates. It checks the contraction algebra, potential
+    range estimates and deterministic conclusions assuming the finite drift inequalities. The manuscript connects
+    the corner construction and integer checker to those inequalities. Certificate acceptance, sample capture,
+    scores and program implementations are external to Lean.
 review:
-  status: self-assessed
-  notes: Lean and Comparator checks were deferred.
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
-  namespace: LCSThresholdChallenge
+  status: lean-verified
   statements:
-  - source: Lemma 1, one-bit sensitivity of the longest common subsequence
-    lean: LCSThresholdChallenge.one_bit_lipschitz
+  - lean: LCSThresholdChallenge.lcs_le
     module: LCSThreshold.Solution
-    status: draft
-  - source: Equation (1), limit under independent fair bits
-    lean: LCSThresholdChallenge.constant_is_limit
+    status: lean-verified
+    source: Section 1, optimal subsequences, symmetries and deletion
+  - lean: LCSThresholdChallenge.lcs_witness
     module: LCSThreshold.Solution
-    status: draft
-  - source: Section 1, finite threshold witness equivalence
-    lean: LCSThresholdChallenge.finite_threshold_witness
+    status: lean-verified
+    source: Section 1, optimal subsequences, symmetries and deletion
+  - lean: LCSThresholdChallenge.common_le
     module: LCSThreshold.Solution
-    status: draft
-  - source: Theorem 1, bounded differences upper tail of the optimum
-    lean: LCSThresholdChallenge.optimal_score_tail
+    status: lean-verified
+    source: Section 1, optimal subsequences, symmetries and deletion
+  - lean: LCSThresholdChallenge.lcs_comm
     module: LCSThreshold.Solution
-    status: draft
-  - source: Theorem 1, level bound with any pointwise feasible score
-    lean: LCSThresholdChallenge.feasible_score_threshold
+    status: lean-verified
+    source: Section 1, optimal subsequences, symmetries and deletion
+  - lean: LCSThresholdChallenge.lcs_compl
     module: LCSThreshold.Solution
-    status: draft
-  - source: Theorem 1, lower confidence endpoint coverage
-    lean: LCSThresholdChallenge.lower_confidence_tail
+    status: lean-verified
+    source: Section 1, optimal subsequences, symmetries and deletion
+  - lean: LCSThresholdChallenge.trim
     module: LCSThreshold.Solution
-    status: draft
-  - source: Corollary 1, fixed-design error exponent under the null
-    lean: LCSThresholdChallenge.fixed_design_error
+    status: lean-verified
+    source: Section 1, optimal subsequences, symmetries and deletion
+  - lean: LCSThresholdChallenge.one_bit_lipschitz
     module: LCSThreshold.Solution
-    status: draft
+    status: lean-verified
+    source: Section 1, optimal subsequences, symmetries and deletion
+  - lean: LCSThresholdChallenge.superadd
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Section 1, superadditivity and finite witnesses
+  - lean: LCSThresholdChallenge.bounded
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Section 1, superadditivity and finite witnesses
+  - lean: LCSThresholdChallenge.constant_is_limit
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Section 1, superadditivity and finite witnesses
+  - lean: LCSThresholdChallenge.finite_threshold_witness
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Section 1, superadditivity and finite witnesses
+  - lean: LCSThresholdChallenge.cube_mgf
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Lemma 1, fair bit exponential bound
+  - lean: LCSThresholdChallenge.pair_mgf
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Lemma 1 and Theorem 4, pair and complement bounds
+  - lean: LCSThresholdChallenge.folded_mgf
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Lemma 1 and Theorem 4, pair and complement bounds
+  - lean: LCSThresholdChallenge.exp_product
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Sections 2 and 4, exponential averaging and Markov bound
+  - lean: LCSThresholdChallenge.exp_bound
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Sections 2 and 4, exponential averaging and Markov bound
+  - lean: LCSThresholdChallenge.log_average
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Sections 2 and 4, exponential averaging and Markov bound
+  - lean: LCSThresholdChallenge.sample_tail
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Theorem 4, exponential tail comparisons
+  - lean: LCSThresholdChallenge.sharp_tail
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Theorem 4, exponential tail comparisons
+  - lean: LCSThresholdChallenge.tail_bound
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Theorem 4, exponential tail comparisons
+  - lean: LCSThresholdChallenge.mean_le_constant
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Section 1, bound by the supremum
+  - lean: LCSThresholdChallenge.optimal_score_tail
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Theorem 4 and fixed experiment
+  - lean: LCSThresholdChallenge.feasible_score_threshold
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Theorem 4 and fixed experiment
+  - lean: LCSThresholdChallenge.lower_confidence_tail
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Theorem 4 and fixed experiment
+  - lean: LCSThresholdChallenge.fixed_design_error
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Theorem 4 and fixed experiment
+  - lean: LCSThresholdChallenge.reflected_mean
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Theorem 2, reflected prefixes and suffixes
+  - lean: LCSThresholdChallenge.get_common
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Theorem 2, reflected prefixes and suffixes
+  - lean: LCSThresholdChallenge.below_common
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Theorem 2, reflected prefixes and suffixes
+  - lean: LCSThresholdChallenge.reflected_le
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Theorem 2, reflected prefixes and suffixes
+  - lean: LCSThresholdChallenge.reflected_lip
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Theorem 2, reflected prefixes and suffixes
+  - lean: LCSThresholdChallenge.pref_sensitivity
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Section 2, cost of moving a split
+  - lean: LCSThresholdChallenge.grid_bound
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Equation (G), representatives for consecutive splits
+  - lean: LCSThresholdChallenge.diagonal_bound
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Theorems 2 and 3, diagonal maximum and finite witness
+  - lean: LCSThresholdChallenge.transfer_estimate
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Theorems 2 and 3, diagonal maximum and finite witness
+  - lean: LCSThresholdChallenge.finite_transfer
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Theorem 3, estimate at the specified power of two
+  - lean: LCSThresholdChallenge.accumulate
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Equations (1) and (2), accumulated drift and limit
+  - lean: LCSThresholdChallenge.asymptotic_rate
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Equations (1) and (2), accumulated drift and limit
+  - lean: LCSThresholdChallenge.fixed_sharp
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Section 4, fixed margin with symmetry
+  - lean: LCSThresholdChallenge.recorded_tail
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Section 4, observed cutoff with symmetry
+  - lean: LCSThresholdChallenge.score_summary
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Section 4, arithmetic given the replayed total
+  - lean: LCSThresholdChallenge.stored_range
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Theorem 3, certificate inequalities and deterministic implication
+  - lean: LCSThresholdChallenge.chain_range
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Theorem 3, certificate inequalities and deterministic implication
+  - lean: LCSThresholdChallenge.expand_chain
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Theorem 3, certificate inequalities and deterministic implication
+  - lean: LCSThresholdChallenge.expand_step
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Theorem 3, certificate inequalities and deterministic implication
+  - lean: LCSThresholdChallenge.deterministic
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Theorem 3, certificate inequalities and deterministic implication
+  - lean: LCSThresholdChallenge.grid_log
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Theorem 3, estimate for all lengths from the cutoff
+  - lean: LCSThresholdChallenge.uniform_witness
+    module: LCSThreshold.Solution
+    status: lean-verified
+    source: Theorem 3, estimate for all lengths from the cutoff

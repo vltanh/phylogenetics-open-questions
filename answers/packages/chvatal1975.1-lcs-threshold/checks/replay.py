@@ -70,6 +70,7 @@ def score_capture(plan, capture):
     denominator = word_bits * pair_count
     mean = Fraction(total, denominator)
     margin = Fraction(plan["lower_confidence_margin"])
+    coefficient = Fraction(2 * word_bits**2 * pair_count, 2 * word_bits - 1)
     threshold = Fraction(plan["test_threshold"])
     threshold_excess = max(mean - threshold, Fraction(0))
     return {
@@ -81,6 +82,8 @@ def score_capture(plan, capture):
         "confidence_lower_endpoint": str(mean - margin),
         "confidence_lower_endpoint_decimal": float(mean - margin),
         "confidence_error_exponent": str(denominator * margin**2),
+        "complement_error_exponent": str(coefficient * margin**2),
+        "complement_observed_exponent": str(coefficient * threshold_excess**2),
         "rejects_at_fixed_margin": mean >= threshold + margin,
         "observed_threshold_error_exponent": str(denominator * threshold_excess**2),
         "independent_scalar_prefix_checks": len(scores),

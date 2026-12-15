@@ -1,4 +1,6 @@
-import Mathlib
+module
+public import Mathlib
+@[expose] public noncomputable section
 
 open scoped BigOperators
 
@@ -34,5 +36,8 @@ noncomputable def optimalScore {n m : ℕ} (a : Sample n m) : ℝ :=
 
 def oneBitApart {n : ℕ} (x y : Word n) : Prop :=
   ∃ atBit : Fin n, ∀ i : Fin n, i ≠ atBit → x i = y i
+
+def avg {α : Type} [Fintype α] (f : α → ℝ) : ℝ :=
+  (∑ i, f i) / (Fintype.card α : ℝ)
 
 end LCSThreshold
