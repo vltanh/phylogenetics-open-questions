@@ -52,7 +52,7 @@ def homology(alignment):
 
 def check_all_small_traces(lengths):
     candidates = paths(lengths, (0,) * len(lengths))
-    count = missing_reference = 0
+    missing_reference = False
     for trace in combinations_with_replacement(candidates, 3):
         vertices = set.union(*(emitted(A, len(lengths)) for A in trace))
         allowed = [A for A in candidates if emitted(A, len(lengths)) <= vertices]
@@ -61,24 +61,24 @@ def check_all_small_traces(lengths):
         score = lambda A: sum(len(c) * freq[c] for c in A)
         modal = sum(max(freq[at(A)[r]] for A in trace) for r in at(trace[0]))
         top = max(map(score, allowed))
-        for A in allowed:
-            if score(A) != top:
-                continue
+        sample_score = sum(score(A) for A in trace)
+        assert sample_score <= 3 * top
+        for A in candidates:
             for B in candidates:
                 distance = mismatch(A, B)
                 risk = sum(mismatch(T, B) for T in trace)
-                assert distance <= risk
-                if B in allowed:
+                assert 9 * distance <= 2 * (3 * risk + sample_score - 3 * score(A))
+                if A in allowed and score(A) == top:
                     assert 3 * distance <= 2 * risk
-                else:
-                    missing_reference += 1
+                    missing_reference |= B not in allowed
                 for gamma in (Q(1, 6), Q(1, 3), Q(1, 2)):
                     unsupported = sum(Q(freq[c], 3) < Q(1, 2) + gamma for c in at(B).values())
-                    assert distance <= unsupported + Q(modal - top, 3) / (2 * gamma)
+                    assert distance <= unsupported + Q(modal - score(A), 3) / (2 * gamma)
                 for a, b in ((A, B), (B, A)):
-                    assert 2 * len(homology(a) - homology(b)) <= (len(lengths) - 1) * distance
-                count += 1
-    return count, missing_reference
+                    local = sum(len(c) - 1 for r, c in at(a).items() if c != at(b)[r])
+                    assert 2 * len(homology(a) - homology(b)) <= local
+                    assert local <= (len(lengths) - 1) * distance
+    assert missing_reference
 
 
 def block_path(bits):
@@ -87,7 +87,6 @@ def block_path(bits):
 
 
 def check_recombination():
-    # Neither sample bank member with one miss matches all three blocks.
     trace = [block_path(bits) for bits in [(1, 1, 0), (1, 0, 1), (0, 1, 1)]]
     truth = block_path((1, 1, 1))
     assert truth not in trace
@@ -116,15 +115,79 @@ def check_mode_law():
             transient = [p_zero*d + (1-p_zero)*e for d, e in zip(d0, d1)]
             permanent = [(d+e)/2 for d, e in zip(d0, d1)]
             assert sum(abs(d-e) for d, e in zip(transient, permanent)) / 2 == excess * tv
-            assert sum(d-e for k, (d, e) in enumerate(zip(d0, d1)) if 4*k >= 3*b) <= tv
+            assert tv >= 1 - Q(187, 200)**b
+
+
+def check_missing_tie():
+    paired = block_path((True,))
+    split = block_path((False,))
+    truth = split[::-1]
+    graph = emitted(paired, 2) | emitted(split, 2)
+    assert not emitted(truth, 2) <= graph
+    counts = Counter(paired + split)
+    scores = {sum(len(c)*counts[c] for c in a) for a in paths((1, 1), (0, 0))
+              if emitted(a, 2) <= graph}
+    assert scores == {2}
+    assert mismatch(paired, truth) == 2 and mismatch(split, truth) == 0
+
+
+def check_unavailable_columns():
+    pairs = tuple(((2*i, 0), (2*i+1, 0)) for i in range(3))
+    singletons = tuple((r,) for c in pairs for r in c)
+    trace = [singletons]
+    for c in pairs:
+        trace.append(((c[0],),) + tuple(k for k in pairs if k != c) + ((c[1],),))
+    vertices = set.union(*(emitted(a, 6) for a in trace))
+    initial = {c for prefix, c in vertices if not any(prefix)}
+    assert initial and all(len(c) == 1 for c in initial)
+    assert set(Counter(c for a in trace for c in a).values()) == {2}
+    assert [mismatch(a, pairs) for a in trace] == [6, 2, 2, 2]
+
+
+def check_conditional():
+    for m in range(1, 9):
+        for modes in product((False, True), repeat=m):
+            dist = [Q(1)]
+            for z in modes:
+                p = Q(3, 5) if z else Q(9, 10)
+                dist = [(1-p)*a + p*b for a, b in zip(dist + [0], [0] + dist)]
+            good = sum(dist[m//2+1:])
+            for b in (1, 3, 17):
+                assert good**b >= 1 - b*Q(4801, 4900)**m
+
+
+def check_scalar_diagnostic():
+    for s in (1, 2, 3, 7, 39, 45, 49, 50):
+        n = 20*s
+        z = [0]*(5*s) + [1]*(10*s) + [0]*(5*s)
+        assert 2*sum(z) == n
+        assert z != sorted(z) and z != sorted(z, reverse=True)
+        cov = []
+        for j in range(max(1+n//4, n-15)):
+            value = Q(sum((2*a-1)*(2*b-1) for a, b in zip(z, z[j:])), 4*(n-j))
+            assert value == Q(n-5*j, 4*(n-j))
+            cov.append(value)
+            if value < cov[0] / (100*n):
+                assert value == 0 and j == 4*s and j > 3
+                cov.pop()
+                break
+        assert len(cov) == 4*s
+        time = 1 + 2*sum(cov[1:])/cov[0]
+        assert 4*s < time < 5*s - Q(1, 4)
+        assert int(n/time) == 4
+    assert 900*Q(4801, 4900)**900 < Q(1, 100000)
 
 
 def main():
-    counts = [check_all_small_traces(lengths) for lengths in ((2, 2), (1, 1, 1))]
+    for lengths in ((2, 2), (1, 1, 1)):
+        check_all_small_traces(lengths)
+    check_missing_tie()
+    check_unavailable_columns()
     check_recombination()
     check_mode_law()
-    print(f"Verified {sum(x for x, _ in counts)} decoder/reference cases, "
-          f"including {sum(y for _, y in counts)} missing-reference paths.")
+    check_conditional()
+    check_scalar_diagnostic()
+    print("Path scores, pair incidences, sharpness, conditional decoding and scalar diagnostics pass.")
 
 
 if __name__ == '__main__':

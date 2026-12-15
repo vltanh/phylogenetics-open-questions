@@ -4,7 +4,6 @@ public import Mathlib
 
 @[expose] public section
 
--- BEGIN SHARED DEFINITIONS
 namespace Decoding
 
 open scoped BigOperators
@@ -119,7 +118,7 @@ noncomputable def traceLaw (b : ℕ) (δ : ℝ) :
 def blockRows (b : ℕ) : Rows (Fin 2 × Fin b) 2 where
   row := Prod.fst
   position p := p.2.val
-  unique x y h k := Prod.ext h (Fin.ext k)
+  unique _x _y h k := Prod.ext h (Fin.ext k)
 
 def asAlignment {b : ℕ} (bits : Fin b → Bool) : Alignment (Fin 2 × Fin b) :=
   (List.ofFn fun i : Fin b =>
@@ -146,4 +145,3 @@ noncomputable def tv {A : Type} [DecidableEq A] [Fintype A] (p q : Dist A) : ℝ
   (∑ a : A, |mass p (· = a) - mass q (· = a)|) / 2
 
 end Decoding
--- END SHARED DEFINITIONS
