@@ -12,7 +12,7 @@ abbrev Nucleotide := Fin 4
 abbrev Pattern := Fin 4 → Nucleotide
 abbrev Observation := Pattern × Bool
 
-/-- At u = 1 every row is uniform; below 1 the fidelity is 1-u. -/
+/-- At u = 1 every row is uniform. Below 1 the fidelity is 1-u. -/
 noncomputable def kernel (u : ℝ) (a b : Nucleotide) : ℝ :=
   if a = b then 1 - 3*u/4 else u/4
 

@@ -1,130 +1,21 @@
 module
-
-public import Mathlib
-
-@[expose] public section
-
-open scoped BigOperators
-
-namespace SnpOracleNoise
-
-abbrev Nucleotide := Fin 4
-abbrev Pattern := Fin 4 → Nucleotide
-abbrev Observation := Pattern × Bool
-
-/-- At u = 1 every row is uniform; below 1 the fidelity is 1-u. -/
-noncomputable def kernel (u : ℝ) (a b : Nucleotide) : ℝ :=
-  if a = b then 1 - 3*u/4 else u/4
-
-def leftSide (alternate : Bool) (i : Fin 4) : Prop :=
-  i.val = 0 ∨ i.val = (if alternate then 2 else 1)
-
-def parent (alternate : Bool) (a b : Nucleotide) (i : Fin 4) : Nucleotide :=
-  if i.val = 0 ∨ i.val = (if alternate then 2 else 1) then a else b
-
-/-- The nodes with states r, a and b are the root and the two cherry parents. -/
-noncomputable def history (alternate : Bool) (tau lambda : ℝ)
-    (r a b : Nucleotide) (x : Pattern) : ℝ :=
-  (1/4 : ℝ) * kernel tau r a * kernel tau r b *
-    ∏ i : Fin 4, kernel (1-lambda) (parent alternate a b i) (x i)
-
-def changes (alternate : Bool) (r a b : Nucleotide) (x : Pattern) : ℕ :=
-  (if r = a then 0 else 1) + (if r = b then 0 else 1) +
-    (Finset.univ.filter (fun i => parent alternate a b i ≠ x i)).card
-
-noncomputable def rawMass (alternate : Bool) (tau lambda : ℝ) (x : Pattern) : ℝ :=
-  ∑ r, ∑ a, ∑ b, history alternate tau lambda r a b x
-
-noncomputable def genuineMass (alternate : Bool) (tau lambda : ℝ) (x : Pattern) : ℝ :=
-  ∑ r, ∑ a, ∑ b, if changes alternate r a b x = 1 then
-    history alternate tau lambda r a b x else 0
-
-noncomputable def conditionalSnp (alternate : Bool) (tau lambda : ℝ) (x : Pattern) : ℝ :=
-  genuineMass alternate tau lambda x / rawMass alternate tau lambda x
-
-def solo (x : Pattern) : Prop :=
-  ∃ i : Fin 4, ∃ c : Nucleotide, x i ≠ c ∧ ∀ j : Fin 4, j ≠ i → x j = c
-
-def internalPattern (alternate : Bool) (x : Pattern) : Prop :=
-  ∀ i j : Fin 4, x i = x j ↔ (leftSide alternate i ↔ leftSide alternate j)
-
-noncomputable def distinguishingMass (tau : ℝ) : ℝ := tau * (1 - 3*tau/4) / 8
-
-noncomputable def resetFalse (alternate : Bool) (tau : ℝ) (x : Pattern) : ℝ := by
-  classical
-  exact if internalPattern (!alternate) x then distinguishingMass tau else 0
-
-def admissibleOracle (eta : ℝ) (falseAcceptance : Pattern → ℝ) : Prop :=
-  ∀ x, 0 ≤ falseAcceptance x ∧ falseAcceptance x ≤ eta
-
-/-- Genuine SNP histories are always accepted. The oracle rate applies only to other histories. -/
-noncomputable def observedMass (alternate : Bool) (tau lambda : ℝ)
-    (falseAcceptance : Pattern → ℝ) (z : Observation) : ℝ :=
-  let raw := rawMass alternate tau lambda z.1
-  let genuine := genuineMass alternate tau lambda z.1
-  let accepted := genuine + falseAcceptance z.1 * (raw - genuine)
-  if z.2 then accepted else raw - accepted
-
-noncomputable def tv {U : Type} [Fintype U] (p q : U → ℝ) : ℝ :=
-  (∑ z, |p z - q z|) / 2
-
-noncomputable def iidMass {U : Type} (p : U → ℝ) {k : ℕ} (sample : Fin k → U) : ℝ :=
-  ∏ i, p (sample i)
-
-def randomizedTest {U : Type} (test : U → Bool → ℝ) : Prop :=
-  ∀ z, 0 ≤ test z false ∧ 0 ≤ test z true ∧ test z false + test z true = 1
-
-noncomputable def testError {k : ℕ} (alternate : Bool) (law : Observation → ℝ)
-    (test : (Fin k → Observation) → Bool → ℝ) : ℝ :=
-  1 - ∑ sample, iidMass law sample * test sample alternate
-
-/-- The hidden marker true denotes genuine acceptance. A false-positive event is marked false. -/
-abbrev SplitOutcome (U : Type) := Option (Bool × U)
-
-def acceptedSplit {U : Type} (z : SplitOutcome U) : Option U :=
-  z.map Prod.snd
-
-noncomputable def splitFrequency {U : Type} [DecidableEq U] {k : ℕ}
-    (sample : Fin k → SplitOutcome U) (s : U) : ℝ :=
-  ((Finset.univ.filter (fun i => acceptedSplit (sample i) = some s)).card : ℝ) / k
-
-noncomputable def chosenSplits {U : Type} [Fintype U] [DecidableEq U] {k : ℕ}
-    (sample : Fin k → SplitOutcome U) (threshold : ℝ) : Finset U := by
-  classical
-  exact Finset.univ.filter (fun s => threshold ≤ splitFrequency sample s)
-
-noncomputable def failureMass {U : Type} [Fintype U] [DecidableEq U] (k : ℕ)
-    (law : SplitOutcome U → ℝ) (S : Finset U) (threshold : ℝ) : ℝ := by
-  classical
-  exact ∑ sample : Fin k → SplitOutcome U,
-    if chosenSplits sample threshold = S then 0 else iidMass law sample
-
-noncomputable def allFalseMass {U : Type} [Fintype U] (law : SplitOutcome U → ℝ) : ℝ :=
-  ∑ s, law (some (false, s))
-
-noncomputable def rareSignal (w rho mu beta : ℝ) (D : ℕ) : ℝ :=
-  (1-beta)*w*rho*(1-mu)^(D-1)
-
-noncomputable def rareFalse (eta mu : ℝ) (D : ℕ) : ℝ :=
-  eta * (Nat.choose D 2 : ℝ) * mu^2
-
-end SnpOracleNoise
+public import SnpOracleNoise.Rule
+public section
 
 namespace SnpOracleNoiseChallenge
+open SnpOracleNoise Finset Filter Topology MvPolynomial
+open scoped Classical
 
-attribute [local instance] Classical.propDecidable
-
-open SnpOracleNoise
-
-/-- Lemma 1, for equal raw laws the per-pattern acceptance intervals intersect exactly at this margin. -/
+section
 theorem acceptance_overlap {t u eta : ℝ}
     (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1) (hu₀ : 0 ≤ u) (hu₁ : u ≤ 1)
     (he₀ : 0 ≤ eta) (he₁ : eta ≤ 1) :
     (∃ f g : ℝ, 0 ≤ f ∧ f ≤ eta ∧ 0 ≤ g ∧ g ≤ eta ∧
       t+f*(1-t) = u+g*(1-u)) ↔ |t-u| ≤ eta * (1-min t u) := by
   sorry
+end
 
-/-- Conditional genuine-SNP masses in the positive reset-matrix example of Theorem 2. -/
+section
 theorem reset_probabilities (alternate : Bool) (tau : ℝ) (ht : 0 < tau) (ht' : tau ≤ 1/2)
     (x : Pattern) :
     rawMass alternate tau 0 x = 1/(4:ℝ)^4 ∧
@@ -132,16 +23,39 @@ theorem reset_probabilities (alternate : Bool) (tau : ℝ) (ht : 0 < tau) (ht' :
         if solo x then (1-3*tau/4)^2/4
         else if internalPattern alternate x then distinguishingMass tau else 0 := by
   sorry
+end
 
-/-- Theorem 2, the exact false-positive cap for equality of the full observation laws. -/
+section
+theorem raw_normalized (alt : Bool) (t l : ℝ) :
+    ∑ x, rawMass alt t l x = 1 := by
+  sorry
+end
+
+section
+theorem snp_range (alt : Bool) (t l : ℝ) (ht : 0 < t) (ht' : t ≤ 1)
+    (hl : 0 ≤ l) (hl' : l < 1) (x : Pattern) :
+    0 < rawMass alt t l x ∧ 0 ≤ genuineMass alt t l x ∧
+      genuineMass alt t l x ≤ rawMass alt t l x := by
+  sorry
+end
+
+section
+theorem observed_law (alt : Bool) (t l : ℝ) (ht : 0 < t) (ht' : t ≤ 1)
+    (hl : 0 ≤ l) (hl' : l < 1) (f : Pattern → ℝ) (hf : admissibleOracle 1 f) :
+    isLaw (observedMass alt t l f) := by
+  sorry
+end
+
+section
 theorem exact_cap (tau eta : ℝ) (ht : 0 < tau) (ht' : tau ≤ 1/2)
     (he₀ : 0 ≤ eta) (he₁ : eta ≤ 1) :
     (∃ f g : Pattern → ℝ, admissibleOracle eta f ∧ admissibleOracle eta g ∧
       observedMass false tau 0 f = observedMass true tau 0 g) ↔
       distinguishingMass tau ≤ eta := by
   sorry
+end
 
-/-- Theorem 2, no positive cap excludes indistinguishable topologies. -/
+section
 theorem arbitrarily_small_noise (eta : ℝ) (he : 0 < eta) :
     ∃ tau : ℝ, 0 < tau ∧ tau ≤ 1/2 ∧
       admissibleOracle eta (resetFalse false tau) ∧
@@ -149,16 +63,74 @@ theorem arbitrarily_small_noise (eta : ℝ) (he : 0 < eta) :
       observedMass false tau 0 (resetFalse false tau) =
         observedMass true tau 0 (resetFalse true tau) := by
   sorry
+end
 
-/-- The reset example attains equality of required signal mass and total false mass. -/
+section
 theorem sharp_margin (alternate : Bool) (tau : ℝ) (ht : 0 < tau) (ht' : tau ≤ 1/2) :
     let a := 12 / (4 : ℝ)^4 * distinguishingMass tau
     (∑ x : Pattern, if internalPattern alternate x then genuineMass alternate tau 0 x else 0) = a ∧
     (∑ x : Pattern, (observedMass alternate tau 0 (resetFalse alternate tau) (x, true) -
       genuineMass alternate tau 0 x)) = a := by
   sorry
+end
 
-/-- Theorem 3, the joint laws of the two finite-branch alternatives are close. -/
+section
+theorem raw_variation (tau lambda : ℝ) (ht : 0 < tau) (ht' : tau ≤ 1/2)
+    (hl : 0 ≤ lambda) (hl' : lambda ≤ 1) :
+    tv (rawMass false tau lambda) (rawMass true tau lambda) =
+      (1 - (1-tau)^2) * (3/8) * lambda^2 * (3-lambda^2) := by
+  sorry
+end
+
+section
+theorem overlap {Ω : Type} [Fintype Ω] (p r : Ω → ℝ) (hp : isLaw p) (hr : isLaw r) :
+    ∑ i, min (p i) (r i) = 1 - tv p r := by
+  sorry
+end
+
+section
+theorem normalized {Ω : Type} [Fintype Ω] (ℓ : ℕ) (p : Ω → ℝ)
+    (hp : isLaw p) : isLaw (productLaw ℓ p) := by
+  sorry
+end
+
+section
+theorem productsTV {Ω : Type} [Fintype Ω] (p r : Ω → ℝ) (hp : isLaw p) (hr : isLaw r)
+    (ℓ : ℕ) : tv (productLaw ℓ p) (productLaw ℓ r) ≤
+      1 - (1 - tv p r)^ℓ := by
+  sorry
+end
+
+section
+theorem testing_overlap {k : ℕ} {p q : Observation → ℝ}
+    (hp : ∀ x, 0 ≤ p x) (hq : ∀ x, 0 ≤ q x)
+    (hp₁ : ∑ x, p x = 1) (hq₁ : ∑ x, q x = 1)
+    (test : (Fin k → Observation) → Bool → ℝ) (htest : randomizedTest test) :
+    (1 - tv p q)^k / 2 ≤ max (testError false p test) (testError true q test) := by
+  sorry
+end
+
+section
+theorem testing_bound {k : ℕ} {p q : Observation → ℝ}
+    (hp : ∀ x, 0 ≤ p x) (hq : ∀ x, 0 ≤ q x)
+    (hp₁ : ∑ x, p x = 1) (hq₁ : ∑ x, q x = 1)
+    (test : (Fin k → Observation) → Bool → ℝ) (htest : randomizedTest test) :
+    max 0 (1 - k*tv p q) / 2 ≤ max (testError false p test) (testError true q test) := by
+  sorry
+end
+
+section
+theorem finite_branch_exact (tau eta : ℝ) (ht : 0 < tau) (ht' : tau ≤ 1/2)
+    (he₁ : eta ≤ 1) (he : distinguishingMass tau < eta) :
+    ∃ lambda₀ : ℝ, 0 < lambda₀ ∧ lambda₀ ≤ 1 ∧
+      ∀ lambda : ℝ, 0 < lambda → lambda < lambda₀ →
+        ∃ f g : Pattern → ℝ, admissibleOracle eta f ∧ admissibleOracle eta g ∧
+          tv (observedMass false tau lambda f) (observedMass true tau lambda g) =
+            (1 - (1-tau)^2) * (3/8) * lambda^2 * (3-lambda^2) := by
+  sorry
+end
+
+section
 theorem finite_branch_pair (tau eta : ℝ) (ht : 0 < tau) (ht' : tau ≤ 1/2)
     (he₁ : eta ≤ 1) (he : distinguishingMass tau < eta) :
     ∃ lambda₀ : ℝ, 0 < lambda₀ ∧ lambda₀ ≤ 1 ∧
@@ -166,16 +138,9 @@ theorem finite_branch_pair (tau eta : ℝ) (ht : 0 < tau) (ht' : tau ≤ 1/2)
         ∃ f g : Pattern → ℝ, admissibleOracle eta f ∧ admissibleOracle eta g ∧
           tv (observedMass false tau lambda f) (observedMass true tau lambda g) ≤ 6*lambda^2 := by
   sorry
+end
 
-/-- The testing implication used in Theorems 2 and 3, including tests that randomize. -/
-theorem testing_bound {k : ℕ} {p q : Observation → ℝ}
-    (hp : ∀ x, 0 ≤ p x) (hq : ∀ x, 0 ≤ q x)
-    (hp₁ : ∑ x, p x = 1) (hq₁ : ∑ x, q x = 1)
-    (test : (Fin k → Observation) → Bool → ℝ) (htest : randomizedTest test) :
-    max 0 (1 - k*tv p q) / 2 ≤ max (testError false p test) (testError true q test) := by
-  sorry
-
-/-- Theorem 4, concentration for frequency filtering with a pooled false-positive mass. -/
+section
 theorem recover_filter {U : Type} [Fintype U] [DecidableEq U] (k : ℕ) (hk : 0 < k)
     (law : SplitOutcome U → ℝ) (S : Finset U) (a b : ℝ) (hgap : b < a)
     (hnonnegative : ∀ x, 0 ≤ law x) (hnorm : ∑ x, law x = 1)
@@ -185,8 +150,9 @@ theorem recover_filter {U : Type} [Fintype U] [DecidableEq U] (k : ℕ) (hk : 0 
     failureMass k law S ((a+b)/2) ≤ (S.card+1 : ℝ) *
       Real.exp (-((k : ℝ)*(a-b)^2)/2) := by
   sorry
+end
 
-/-- The two-hit bound in Corollary 5. Each pair event is bounded using sequential exposure. -/
+section
 theorem two_change_bound {D : ℕ} (mu : ℝ) (w : (Fin D → Bool) → ℝ)
     (hw : ∀ x, 0 ≤ w x)
     (hpair : ∀ i j : Fin D, i < j →
@@ -195,5 +161,99 @@ theorem two_change_bound {D : ℕ} (mu : ℝ) (w : (Fin D → Bool) → ℝ)
       if 2 ≤ (Finset.univ.filter (fun i => x i = true)).card then w x else 0) ≤
       (Nat.choose D 2 : ℝ) * mu^2 := by
   sorry
+end
+
+section
+theorem frequency_control {Ω : Type} [Fintype Ω] [DecidableEq Ω]
+    (k : ℕ) (hk : 0 < k) (p : Ω → ℝ) (hp : ∀ i, 0 ≤ p i) (hs : ∑ i, p i = 1)
+    (ε : ℝ) (he : 0 < ε) (bad : (Fin k → Ω) → Prop) [DecidablePred bad]
+    (ok : ∀ x, (∀ i, |((∑ j, if x j = i then (1:ℝ) else 0) / k) - p i| ≤ ε) → ¬bad x) :
+    (∑ x : Fin k → Ω, if bad x then iidMass p x else 0) ≤
+      2 * (Fintype.card Ω : ℝ) * Real.exp (-2 * (k:ℝ) * ε^2) := by
+  sorry
+end
+
+section
+theorem separation_by_contrast {U : Type} (S : Set U) (p y : U → ℝ)
+    (α : ℝ) (hp : ∀ i, 0 ≤ p i) (hi : ∀ i ∈ S, α * p i < y i)
+    (ho : ∀ i ∉ S, y i = α * p i)
+    (anchor : ∃ j ∉ S, 0 < p j) (i : U) :
+    i ∈ S ↔ ∃ j, 0 < y i * p j - p i * y j := by
+  sorry
+end
+
+section
+theorem robust_contrast {U : Type} (S : Set U) (p y u v : U → ℝ)
+    (α ε : ℝ) (he : 0 ≤ ε)
+    (hp : ∀ i, 0 ≤ p i ∧ p i ≤ 1) (hy : ∀ i, 0 ≤ y i ∧ y i ≤ 1)
+    (hu : ∀ i, 0 ≤ u i ∧ u i ≤ 1) (hv : ∀ i, 0 ≤ v i ∧ v i ≤ 1)
+    (closeP : ∀ i, |u i - p i| ≤ ε) (closeY : ∀ i, |v i - y i| ≤ ε)
+    (hylo : ∀ i, α * p i ≤ y i)
+    (ho : ∀ i ∉ S, y i = α * p i)
+    (anchor : ∃ j ∉ S, 0 < p j ∧ ∀ i ∈ S, 8 * ε < (y i - α * p i) * p j)
+    (i : U) :
+    i ∈ S ↔ ∃ j, 4 * ε < v i * u j - u i * v j := by
+  sorry
+end
+
+section
+theorem polynomial_bound {Ω : Type} (P : MvPolynomial Ω ℝ) (p : Ω → ℝ) :
+    ∃ L : ℝ, 0 ≤ L ∧ ∀ q : Ω → ℝ, ∀ ε : ℝ, 0 ≤ ε → ε ≤ 1 →
+      (∀ i, |q i - p i| ≤ ε) → |eval q P - eval p P| ≤ L * ε := by
+  sorry
+end
+
+section
+theorem sign_sample_bound {Ω I γ : Type} [Fintype Ω] [DecidableEq Ω]
+    (P : I → MvPolynomial Ω ℝ) (decode : (I → ℤ) → γ)
+    (p : Ω → ℝ) (hp : isLaw p) (k : ℕ) (hk : 0 < k) (t ε : ℝ)
+    (ht : 0 ≤ t) (he : 0 < ε)
+    (small : ∀ q : Ω → ℝ, (∀ i, |q i - p i| ≤ ε) →
+      ∀ j, |eval q (P j) - eval p (P j)| ≤ t)
+    (gap : ∀ j, eval p (P j) = 0 ∨ 2*t < |eval p (P j)|) :
+    signRisk P decode p k t ≤ 2 * (Fintype.card Ω : ℝ) * Real.exp (-2 * (k:ℝ) * ε^2) := by
+  sorry
+end
+
+section
+theorem eventually_guarded {Ω I γ : Type} [Fintype Ω] [DecidableEq Ω] [Finite I]
+    (P : I → MvPolynomial Ω ℝ) (decode : (I → ℤ) → γ)
+    (p : Ω → ℝ) (hp : isLaw p) :
+    ∀ᶠ r : ℕ in atTop, signRisk P decode p (r^6) (1/(r:ℝ)) ≤
+      2 * (Fintype.card Ω : ℝ) * Real.exp (-2 * (r:ℝ)^2) := by
+  sorry
+end
+
+section
+theorem consistent_decision {Ω I γ : Type} [Fintype Ω] [DecidableEq Ω] [Finite I]
+    (P : I → MvPolynomial Ω ℝ) (decode : (I → ℤ) → γ)
+    (p : Ω → ℝ) (hp : isLaw p) :
+    Tendsto (fun r : ℕ => signRisk P decode p (r^6) (1/(r:ℝ))) atTop (nhds 0) := by
+  sorry
+end
+
+section
+theorem no_positive_cap (eta : ℝ) (he : 0 < eta) :
+    ∃ t : ℝ, 0 < t ∧ t ≤ 1/2 ∧
+      admissibleOracle eta (resetFalse false t) ∧
+      admissibleOracle eta (resetFalse true t) ∧
+      ∀ (k : ℕ) (test : (Fin k → Observation) → Bool → ℝ), randomizedTest test →
+        1/2 ≤ max (testError false (observedMass false t 0 (resetFalse false t)) test)
+          (testError true (observedMass true t 0 (resetFalse true t)) test) := by
+  sorry
+end
+
+section
+theorem finite_branch_risk (tau eta : ℝ) (ht : 0 < tau) (ht' : tau ≤ 1/2)
+    (he₁ : eta ≤ 1) (he : distinguishingMass tau < eta) :
+    ∃ lambda₀ : ℝ, 0 < lambda₀ ∧ lambda₀ ≤ 1 ∧
+      ∀ lambda : ℝ, 0 < lambda → lambda < lambda₀ →
+        ∃ f g : Pattern → ℝ, admissibleOracle eta f ∧ admissibleOracle eta g ∧
+        ∀ (k : ℕ) (test : (Fin k → Observation) → Bool → ℝ), randomizedTest test →
+          (1 - (1 - (1-tau)^2) * (3/8) * lambda^2 * (3-lambda^2))^k / 2 ≤
+            max (testError false (observedMass false tau lambda f) test)
+              (testError true (observedMass true tau lambda g) test) := by
+  sorry
+end
 
 end SnpOracleNoiseChallenge

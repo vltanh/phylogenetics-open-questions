@@ -1,93 +1,51 @@
 module
-
-public import SnpOracleNoise.Defs
-
-public section
-
-open scoped BigOperators
-
-attribute [local instance] Classical.propDecidable
-
+public import SnpOracleNoise.Cap
+public import SnpOracleNoise.Testing
+public import SnpOracleNoise.Signs
+public import SnpOracleNoise.Calibrate
+public import SnpOracleNoise.Finite
+import Mathlib.Tactic
+@[expose] public noncomputable section
 namespace SnpOracleNoise
+open Finset Filter
+open scoped Classical
 
-/-- Lemma 1, for equal raw laws the per-pattern acceptance intervals intersect exactly at this margin. -/
-theorem acceptance_overlap {t u eta : ℝ}
-    (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1) (hu₀ : 0 ≤ u) (hu₁ : u ≤ 1)
-    (he₀ : 0 ≤ eta) (he₁ : eta ≤ 1) :
-    (∃ f g : ℝ, 0 ≤ f ∧ f ≤ eta ∧ 0 ≤ g ∧ g ≤ eta ∧
-      t+f*(1-t) = u+g*(1-u)) ↔ |t-u| ≤ eta * (1-min t u) := by
-  sorry
+theorem no_positive_cap (eta : ℝ) (he : 0 < eta) :
+    ∃ t : ℝ, 0 < t ∧ t ≤ 1/2 ∧
+      admissibleOracle eta (resetFalse false t) ∧
+      admissibleOracle eta (resetFalse true t) ∧
+      ∀ (k : ℕ) (test : (Fin k → Observation) → Bool → ℝ), randomizedTest test →
+        1/2 ≤ max (testError false (observedMass false t 0 (resetFalse false t)) test)
+          (testError true (observedMass true t 0 (resetFalse true t)) test) := by
+  obtain ⟨t,ht,hu,hf,hg,e⟩ := arbitrarily_small_noise (min eta 1) (lt_min he one_pos)
+  have hp := observed_law false t 0 ht (by linarith) le_rfl (by norm_num)
+    (resetFalse false t) (fun x => ⟨(hf x).1, (hf x).2.trans (min_le_right _ _)⟩)
+  refine ⟨t,ht,hu,fun x => ⟨(hf x).1,(hf x).2.trans (min_le_left _ _)⟩,
+    fun x => ⟨(hg x).1,(hg x).2.trans (min_le_left _ _)⟩,?_⟩
+  intro k test htest
+  rw [← e]
+  simpa [tv] using testing_overlap hp.1 hp.1 hp.2 hp.2 test htest
 
-/-- Conditional genuine-SNP masses in the positive reset-matrix example of Theorem 2. -/
-theorem reset_probabilities (alternate : Bool) (tau : ℝ) (ht : 0 < tau) (ht' : tau ≤ 1/2)
-    (x : Pattern) :
-    rawMass alternate tau 0 x = 1/(4:ℝ)^4 ∧
-      conditionalSnp alternate tau 0 x =
-        if solo x then (1-3*tau/4)^2/4
-        else if internalPattern alternate x then distinguishingMass tau else 0 := by
-  sorry
-
-/-- Theorem 2, the exact false-positive cap for equality of the full observation laws. -/
-theorem exact_cap (tau eta : ℝ) (ht : 0 < tau) (ht' : tau ≤ 1/2)
-    (he₀ : 0 ≤ eta) (he₁ : eta ≤ 1) :
-    (∃ f g : Pattern → ℝ, admissibleOracle eta f ∧ admissibleOracle eta g ∧
-      observedMass false tau 0 f = observedMass true tau 0 g) ↔
-      distinguishingMass tau ≤ eta := by
-  sorry
-
-/-- Theorem 2, no positive cap excludes indistinguishable topologies. -/
-theorem arbitrarily_small_noise (eta : ℝ) (he : 0 < eta) :
-    ∃ tau : ℝ, 0 < tau ∧ tau ≤ 1/2 ∧
-      admissibleOracle eta (resetFalse false tau) ∧
-      admissibleOracle eta (resetFalse true tau) ∧
-      observedMass false tau 0 (resetFalse false tau) =
-        observedMass true tau 0 (resetFalse true tau) := by
-  sorry
-
-/-- The reset example attains equality of required signal mass and total false mass. -/
-theorem sharp_margin (alternate : Bool) (tau : ℝ) (ht : 0 < tau) (ht' : tau ≤ 1/2) :
-    let a := 12 / (4 : ℝ)^4 * distinguishingMass tau
-    (∑ x : Pattern, if internalPattern alternate x then genuineMass alternate tau 0 x else 0) = a ∧
-    (∑ x : Pattern, (observedMass alternate tau 0 (resetFalse alternate tau) (x, true) -
-      genuineMass alternate tau 0 x)) = a := by
-  sorry
-
-/-- Theorem 3, the joint laws of the two finite-branch alternatives are close. -/
-theorem finite_branch_pair (tau eta : ℝ) (ht : 0 < tau) (ht' : tau ≤ 1/2)
+theorem finite_branch_risk (tau eta : ℝ) (ht : 0 < tau) (ht' : tau ≤ 1/2)
     (he₁ : eta ≤ 1) (he : distinguishingMass tau < eta) :
     ∃ lambda₀ : ℝ, 0 < lambda₀ ∧ lambda₀ ≤ 1 ∧
       ∀ lambda : ℝ, 0 < lambda → lambda < lambda₀ →
         ∃ f g : Pattern → ℝ, admissibleOracle eta f ∧ admissibleOracle eta g ∧
-          tv (observedMass false tau lambda f) (observedMass true tau lambda g) ≤ 6*lambda^2 := by
-  sorry
-
-/-- The testing implication used in Theorems 2 and 3, including tests that randomize. -/
-theorem testing_bound {k : ℕ} {p q : Observation → ℝ}
-    (hp : ∀ x, 0 ≤ p x) (hq : ∀ x, 0 ≤ q x)
-    (hp₁ : ∑ x, p x = 1) (hq₁ : ∑ x, q x = 1)
-    (test : (Fin k → Observation) → Bool → ℝ) (htest : randomizedTest test) :
-    max 0 (1 - k*tv p q) / 2 ≤ max (testError false p test) (testError true q test) := by
-  sorry
-
-/-- Theorem 4, concentration for frequency filtering with a pooled false-positive mass. -/
-theorem recover_filter {U : Type} [Fintype U] [DecidableEq U] (k : ℕ) (hk : 0 < k)
-    (law : SplitOutcome U → ℝ) (S : Finset U) (a b : ℝ) (hgap : b < a)
-    (hnonnegative : ∀ x, 0 ≤ law x) (hnorm : ∑ x, law x = 1)
-    (htrue : ∀ s ∈ S, a ≤ law (some (true, s)))
-    (hout : ∀ s ∉ S, law (some (true, s)) = 0)
-    (hfalse : allFalseMass law ≤ b) :
-    failureMass k law S ((a+b)/2) ≤ (S.card+1 : ℝ) *
-      Real.exp (-((k : ℝ)*(a-b)^2)/2) := by
-  sorry
-
-/-- The two-hit bound in Corollary 5. Each pair event is bounded using sequential exposure. -/
-theorem two_change_bound {D : ℕ} (mu : ℝ) (w : (Fin D → Bool) → ℝ)
-    (hw : ∀ x, 0 ≤ w x)
-    (hpair : ∀ i j : Fin D, i < j →
-      (∑ x : Fin D → Bool, if x i = true ∧ x j = true then w x else 0) ≤ mu^2) :
-    (∑ x : Fin D → Bool,
-      if 2 ≤ (Finset.univ.filter (fun i => x i = true)).card then w x else 0) ≤
-      (Nat.choose D 2 : ℝ) * mu^2 := by
-  sorry
+        ∀ (k : ℕ) (test : (Fin k → Observation) → Bool → ℝ), randomizedTest test →
+          (1 - (1 - (1-tau)^2) * (3/8) * lambda^2 * (3-lambda^2))^k / 2 ≤
+            max (testError false (observedMass false tau lambda f) test)
+              (testError true (observedMass true tau lambda g) test) := by
+  obtain ⟨s,hs,hu,b⟩ := finite_branch_exact tau eta ht ht' he₁ he
+  refine ⟨s,hs,hu,?_⟩
+  intro l hl h
+  obtain ⟨f,g,hf,hg,e⟩ := b l hl h
+  refine ⟨f,g,hf,hg,?_⟩
+  intro k test htst
+  have p := observed_law false tau l ht (by linarith) hl.le (h.trans_le hu)
+    f (fun x => ⟨(hf x).1,(hf x).2.trans he₁⟩)
+  have q := observed_law true tau l ht (by linarith) hl.le (h.trans_le hu)
+    g (fun x => ⟨(hg x).1,(hg x).2.trans he₁⟩)
+  rw [← e]
+  exact testing_overlap p.1 q.1 p.2 q.2 test htst
 
 end SnpOracleNoise

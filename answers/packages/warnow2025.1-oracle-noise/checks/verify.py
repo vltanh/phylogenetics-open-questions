@@ -3,7 +3,7 @@
 from collections import defaultdict
 from fractions import Fraction as F
 from itertools import product
-from math import comb, exp
+from math import ceil, comb
 
 NUCLEOTIDES = tuple(range(4))
 PATTERNS = tuple(product(NUCLEOTIDES, repeat=4))
@@ -99,12 +99,14 @@ def check_finite_branch():
     joint_tv = sum(abs(law0[z] - law1[z]) for z in law0) / 2
     raw_tv = sum(abs(first[0][x] - second[0][x]) for x in PATTERNS) / 2
     assert joint_tv == raw_tv
+    analytic = (1 - (1-tau)**2) * F(3, 8) * fidelity**2 * (3-fidelity**2)
+    assert joint_tv == analytic
     assert 0 < joint_tv <= 6 * fidelity ** 2
     print(f"finite pendants: cap {minimum}, joint TV {joint_tv} <= {6 * fidelity**2}")
 
 
 def check_filter():
-    # Two genuine splits and one outside split, plus rejected sites.
+    # The first and second labels are genuine. The outside label is false.
     k = 50
     a, b = F(2, 5), F(1, 40)
     threshold = (a + b) / 2
@@ -120,11 +122,42 @@ def check_filter():
                 )
                 if min(first, second) < k * threshold or false >= k * threshold:
                     failure += probability
-    assert failure <= 3 * exp(-k * (a - b) ** 2 / 2)
+    # Since e < 3, this rational lower bound suffices to check the exponential upper bound.
+    assert failure <= 3 * F(1, 3)**ceil(k * (a - b) ** 2 / 2)
     print(f"filter example: exact-risk computation {float(failure):.8f}")
 
 
+def recover_calibrated(p, y, eps):
+    return {i for i in p if any(y[i]*p[j] - p[i]*y[j] > 4*eps for j in p)}
+
+
+def check_calibration():
+    splits = QUARTETS + ((0, 1, 1, 0),)
+    alpha = F(1, 2)
+    for topology in QUARTETS:
+        raw, good = masses(topology, F(1, 2), F(0))
+        p = {s: sum(raw[x] for x in PATTERNS if vertex_pattern(s, x)) for s in splits}
+        g = {s: sum(good[x] for x in PATTERNS if vertex_pattern(s, x)) for s in splits}
+        y = {s: g[s] + alpha*(p[s]-g[s]) for s in splits}
+        assert set(p.values()) == {F(3, 64)}
+        assert g[topology] == F(15, 8192)
+        assert sum(y.values()) - sum(g.values()) > g[topology]
+        assert recover_calibrated(p, y, 0) == {topology}
+        for j in p:
+            if j != topology:
+                assert y[topology]*p[j]-p[topology]*y[j] == F(45, 1048576)
+        eps = F(1, 2**18)
+        for z in product((-eps, eps), repeat=2*len(p)):
+            u = {s: p[s]+z[i] for i,s in enumerate(splits)}
+            v = {s: y[s]+z[i+len(p)] for i,s in enumerate(splits)}
+            assert recover_calibrated(u, v, eps) == {topology}
+    print("Calibrated split comparisons and corner perturbations passed.")
+
+
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Run with assertions enabled")
     check_reset()
     check_finite_branch()
     check_filter()
+    check_calibration()
