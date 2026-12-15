@@ -6,24 +6,25 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
 \setlength{\emergencystretch}{1em}
-\title{Quartet recovery after DISCO with rooting and tagging errors}
-\author{OpenAI Codex (draft)\\Research direction by The-Anh Vu-Le}
-\date{December 3, 2026}
+\title{Consistency and error budgets for DISCO pipelines}
+\author{Research direction by The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-We give consistency and finite-family guarantees for quartet
-inference from DISCO decompositions with incorrect rooting
-and tagging. The relevant quantities are true quartet
-coverage and the expected number of votes from affected
-families. A per-family normalized score has sharp
-contamination thresholds, witnessed by actual DISCO
-pruning on four-taxon gene histories. Under homogeneous
-duplication and sufficiently small positive loss rates
-we also prove consistency of the ordinary score with
-species-overlap tagging at arbitrary rooting edges. The
-proof first establishes its behavior in the no-loss process
-and then couples in losses.
+A bound on the probability of a rooting or tagging error does
+not by itself control the influence of the affected families.
+A rare reciprocal-loss history can reverse quartet, internode
+and concatenated likelihood comparisons. We give consistency
+and sample bounds in terms of coverage, copy numbers and
+column counts. Normalizing quartet votes by family gives
+sharp coverage-dependent thresholds. Under duplication
+without loss, at every root edge overlap pruning retains a full
+species tree. A coupling with heterogeneous loss marks gives
+a positive loss regime for ordinary ASTRAL-DISCO at arbitrary
+roots. We give a sharp bias bound for internode averages and
+a likelihood guarantee for concatenation with missing taxa.
+The sampling unit throughout is the family.
 \end{abstract}
 
 \section{Source and scoring}
@@ -32,21 +33,26 @@ and sample-complexity guarantees when rooting and tagging need
 not be correct. Their Algorithm 1 processes a rooted binary
 gene family tree from the leaves upwards. At a node tagged
 duplication, it detaches the current child tree covering fewer
-species and emits it, breaking ties by a fixed choice. It
+species and emits it, detaching the left child on a tie. It
 emits the final retained tree as well. The leaves of the
 outputs partition the family. The overlap tagger marks a
 vertex duplication when its two child subtrees in the input
 have a species in common. We use this rule in the constructions
-and the homogeneous model below. A general error coupling may
+and the birth and death model below. The implementation
+\cite{code} caches the unpruned support sizes and cuts
+the right child on ties. We distinguish these conventions.
+Our general estimates require the same convention for clean
+and observed inputs. The examples work for either rule, and
+the loss-free guarantee permits arbitrary ties. A general error coupling may
 instead use any rooting and tagging procedure that supplies
 leaf-disjoint single-copy outputs, or retain only its single-copy
-outputs. Binary input trees are exact. We do not model the
-error due to gene tree estimation.
+outputs. Binary input trees are exact. We treat errors in the recovered family tree topology as outside the model.
 
 Let $T_*$ be a fixed binary unrooted species tree on $n$ taxa,
 and write $t_Q$ for its quartet on four-set $Q$. A family $F$ is
-accompanied by its true evolutionary rooting and tags. Applying
-DISCO to them gives the oracle output. On a nonempty family
+accompanied by its true evolutionary rooting and tags.
+Applying DISCO to the true rooting and tags gives the oracle output.
+An empty family emits nothing and incurs no error. On a nonempty family
 whose roots and tags are estimated, call the resulting output
 observed. Use the same tie choices in both decompositions
 when their root and tags agree. Let $C_Q$ be the number of oracle
@@ -79,23 +85,26 @@ $m$ families, if $B_Q\le b_Q$ almost surely for each $Q$, the
 probability of any wrong or tied observed quartet comparison is
 at most
 \[
- 2\sum_{Q}\exp\!\left(-\frac{m\delta_Q^2}{2b_Q^2}\right).
+ \sum_{Q}\exp\!\left(-\frac{m\delta_Q^2}{2b_Q^2}\right).
 \]
 When $B_Q$ is unbounded but square-integrable, a bound is
-$2\sum_Q\mathbb E[B_Q^2]/(m\delta_Q^2)$.
+$\sum_Q\mathbb E[B_Q^2]/(m\delta_Q^2)$.
 \end{theorem}
 \begin{proof}
 For each rival $q\ne t_Q$, the family score difference
 $D_{Q,q}=N_Q(t_Q)-N_Q(q)$ equals $C_Q$ off $E$
 and is at least $-B_Q$ on $E$. Hence its expectation is
-at least $\delta_Q$. Its absolute value is at most $B_Q$.
+at least $\delta_Q$. Every rival
+comparison is thus at least the \emph{same} variable
+$X_Q=C_Q\mathbf1_{E^c}-B_Q\mathbf1_E$ with
+$|X_Q|\le B_Q$ and mean $\delta_Q$.
 Apply the strong law of large numbers to each of the
-finitely many contrasts. If all contrasts are positive,
+finitely many lower bounds. If all contrasts are positive,
 any other tree differs on at least one quartet and has
 strictly smaller total score. Hoeffding's inequality for
-$D_{Q,q}\in[-b_Q,b_Q]$ and a union bound give the stated
+$X_Q\in[-b_Q,b_Q]$ and a union bound give the stated
 exponential bound. The variance bound
-$\operatorname{Var}(D_{Q,q})\le\mathbb E B_Q^2$ and
+$\operatorname{Var}(X_Q)\le\mathbb E B_Q^2$ and
 Chebyshev give the second one.
 \end{proof}
 
@@ -112,8 +121,8 @@ All these conditions constrain a mass of votes, beyond
 an unweighted count of errors. For a model in which the
 oracle itself has discordant quartets, the same proof of
 the bounded or square-integrable case works under expected
-oracle contrast $\Delta_{Q,q}>2\beta_Q$: the contrast can
-change by at most $2B_Q$ on $E$. This last condition requires
+oracle contrast $\Delta_{Q,q}>2\beta_Q$, since the contrast can
+change by at most $2B_Q$ on $E$. Use a union bound over rivals too. This condition requires
 a justified clean margin for the specific decomposition.
 
 The maximizer statement transfers to constrained ASTRAL
@@ -143,7 +152,7 @@ comparison is at most
  \sum_Q\left(1-(\sqrt{g_Q}-\sqrt{e_Q})^2\right)^m.
 \]
 A marginal error bound $\eta<p_Q/2$ for each $Q$ suffices.
-For an error bound conditional on the whole family, the
+For an error bound conditional on the true family history, the
 sufficient condition is $\eta<p_Q/(p_Q+h_Q)$ for each $Q$.
 \end{theorem}
 \begin{proof}
@@ -167,7 +176,7 @@ $e_Q\le\eta h_Q$.
 
 \paragraph{Exact four-taxon constructions.}
 Let $T_*$ have resolution $ab\mid cd$. In a GDL history
-duplicate before speciation, and retain only species $a,c$
+duplicate on an ancestral stem before speciation, and retain only species $a,c$
 in one copy and $b,d$ in the other. This gives a rooted
 family $W=((a,c),(b,d))$ with a true duplication at the
 root. Its oracle decomposition has two size-two trees and
@@ -194,6 +203,10 @@ discordant quartet. The construction specifies a possible
 incorrect root, without a claim that every root scoring
 rule would choose it.
 
+The following sharpness mixtures allow randomized preprocessing that
+may use the oracle or the erroneous rule. They describe a
+worst-case error class. Overlap tagging alone would always
+miss the inner duplication in $W$.
 The first normalized threshold is attained by a mixture
 in which $F$ or an ordinary full concordant family occurs
 with total probability $p_Q$, and other families are
@@ -232,14 +245,27 @@ Even with one observed vote per family, the preceding
 mixture with arbitrarily small $p_Q$ prevents any uniform
 positive error threshold. These are distributions on legal
 GDL histories, without a requirement of homogeneous
-birth and death rates.
+birth and death rates. Allow a stem for the ancestral duplications.
+
+For $b\ge2$ every overlap rooting of the repeated
+$W$ history gives at least $b-1$ wrong full outputs and
+no correct one. A root outside the copies leaves each
+$W$ intact. All joins between whole copies have full supports
+on both sides and cut off one of them. A root inside a copy
+leaves all other copies intact by the same argument.
+The full copy carried into the affected subtree meets only
+proper subsets of its support and cuts them off. At most
+four incomplete fragments result. Thus optimizing the root
+cannot remove the amplification. To realize an arbitrarily
+small overall error probability, use the correct root on the
+ordinary clean families.
 
 \section{Arbitrary rooting under low loss}
 \begin{lemma}\label{lem:noloss}
 For an exact gene family evolved from one ancestral lineage
 under duplication and no loss or ILS, overlap tagging and
 DISCO at any root edge emit only species-tree restrictions
-and at least one full species-tree copy.
+and the final retained tree covers every species.
 \end{lemma}
 \begin{proof}
 Under the true rooting the species set of each descendant
@@ -263,8 +289,8 @@ restriction to that complement, with the root port
 facing the next clade along the path. This follows
 inductively by deleting the successive pathward clades
 in the original species tree. At the first true duplication
-the side clade is the entire current pathward clade;
-joining it gives the full unrooted species tree, with
+the side clade is the entire current pathward clade.
+Joining it gives the full unrooted species tree, with
 its port on the edge by which that clade was entered.
 If this duplication is the old root, the unchanged
 initial side already supplies the full tree. Thereafter
@@ -281,112 +307,404 @@ All tags use the unpruned supports. At every step these
 supports equal those carried after pruning, since disjoint
 siblings are joined and contained siblings add no labels.
 Thus the reasoning also applies to tags fixed before pruning
-as in the original algorithm.
+as in the original algorithm. Independent child swaps implement
+any desired tie choices, up to output order and sibling order.
+With the root on the edge between $(X,Y)$ and $Z$, the adjacent
+edge towards $X$ gives $(X,(Y,Z))$. Such moves and child
+swaps reach every edge of the suppressed unrooted tree.
+
+The outputs have a further genealogical property. Within an
+unchanged subtree pruning retains at most one side of every
+true duplication in each output. Before the path encounters
+a duplication, distinct side clades meet at true speciations.
+The join at the first duplication combines a copy with its
+outside complement, whose leaves meet that copy at ancestral
+speciations. All later sides detach separately. Thus no output
+pair has a true duplication as its most recent common ancestor
+under the evolutionary rooting.
 \end{proof}
 
 \begin{theorem}\label{thm:smallloss}
-Suppose families originate from one lineage and evolve along
-a fixed species tree with a rate-$\lambda$ linear birth and
-rate-$\mu$ death process, without ILS. The longest origin-to-tip
-distance is $H$. With overlap tagging and arbitrary rooting,
-ordinary ASTRAL-DISCO is strongly consistent whenever
+On a fixed binary species tree with an optional stem, start
+a family from one lineage. Use independent linear birth and
+death processes along branches, copying every surviving lineage
+at a split, without ILS. Allow deterministic nonnegative
+time-dependent rates. Bound the duplication and loss intensities
+integrated along each origin-to-tip path by $L$ and $U$,
+respectively. Put
 \[
- 2\mu n H e^{2\lambda H}<1,
+ M=e^L,\quad q=1-e^{-UnM},\quad
+ J=(1+M)\left(1-\exp\left(-\frac{2UnM^2}{1+M}\right)\right).
 \]
-with the usual inclusion of input splits in the ASTRAL search.
-For the normalized score the sufficient inequality is
-$2\mu n H e^{\lambda H}<1$.
+For independent families, arbitrary rooting and overlap tags,
+ordinary ASTRAL-DISCO is strongly consistent if $J<1$,
+assuming inclusion of input splits in its search space.
+A bound on failure with $m$ families is
+\[
+ \binom n4 \frac{2M^2-M}{m(1-J)^2}.
+\]
+Normalized scoring is strongly consistent if $q<1/2$, with
+failure probability at most $(2\sqrt{q(1-q)})^m$.
 \end{theorem}
 \begin{proof}
-Construct the loss-free duplication tree and place independent
-rate-$\mu$ marks on its edges. Removing descendants of loss
-marks generates the intended birth and death law. On the
-event of no marks Lemma~\ref{lem:noloss} gives at least one
-full species tree and no wrong vote. Let $N_x$ denote loss-free
-copy counts and let $A$ be total loss-free branch length.
-Each edge occurs on a path to some extant copy and all
-origin-to-copy distances are at most $H$, so
-$A\le H\sum_xN_x$. On the event of marks, the adverse
-raw contrast is at worst $-N_a$ for any fixed $a\in Q$,
-since output multiplicity is bounded by the actually
-retained copies. The expected raw contrast is at least
+Generate the loss-free tree and place independent Poisson loss
+marks at the prescribed rates on its edges. Removing descendants
+of the marks has the desired law. Write $N_x$ for the loss-free
+copy counts and $Z$ for the conditional expected number of marks.
+Every edge lies on some surviving copy path in this unpruned
+tree, so $Z\le U\sum_xN_x$. Each tip marginal follows the
+one-lineage Yule process at the accumulated birth intensity
+$L_x\le L$ along that path. Indeed the forward equations
+$p'_k=(k-1)p_{k-1}-kp_k$ in that time, starting at one,
+give $p_k=e^{-L_x}(1-e^{-L_x})^{k-1}$ for $k\ge1$.
+Hence $\mathbb E N_x\le M$ and
+$\mathbb E N_x^2\le 2M^2-M$.
+
+Write $A$ for the event of at least one mark. Its conditional
+probability given the birth tree is $f(Z)=1-e^{-Z}$.
+For any nonnegative weight $W$ measurable on this tree
+with $\mathbb EW\le w$, $w>0$ and $\mathbb E[WZ]\le b$,
 \[
- 1-\mathbb E[(1+N_a)(1-e^{-\mu A})]
- \ \ge\ 1-\mu\mathbb E[(1+N_a)A].
+ \mathbb E[W\mathbf1_A]=\mathbb E[Wf(Z)]\le w f(b/w).
 \]
-Each tip's pure-birth marginal has
-$\mathbb E N_x\le e^{\lambda H}$ and
-$\mathbb E N_x^2\le 2e^{2\lambda H}-e^{\lambda H}$ by the
-one-lineage Yule formulas. No joint independence of the
-tip counts is needed. Cauchy--Schwarz gives
-$\mathbb E[(1+N_a)N_x]\le 2e^{2\lambda H}$. This proves the
-raw inequality. For normalized score the contrast is
-bounded below by $1$ on no marks and $-1$ otherwise;
-use $\mathbb P(\text{marks})\le \mu\mathbb E A$.
-Apply the strong law to the lower contrast that depends only
-on independent birth trees and loss marks. Its bound is uniform
-in the root choices. The positive probability of no marks
-supplies all species-tree splits. These arguments also apply when
-empty families are omitted: conditioning on nonempty
-families divides the mean contrast by their positive
-probability since empty families contribute zero.
+Use the tangent at $b/w$. The slope and intercept are
+nonnegative since $e^t\ge1+t$. Taking $W=1$ yields
+$\mathbb P(A)\le q$. For $W=1+N_a$, use
+$2N_aN_x\le N_a^2+N_x^2$ to obtain
+$\mathbb E[(1+N_a)N_x]\le 2M^2$, hence
+$\mathbb E[(1+N_a)\mathbf1_A]\le J$.
+
+Fix $a\in Q$. Lemma~\ref{lem:noloss} and the copy bound
+give a common lower contrast $1-(1+N_a)\mathbf1_A$ on $Q$,
+with mean at least $1-J$ and second moment at most $2M^2-M$.
+For normalized votes the single lower bound
+$1-2\mathbf1_A$ works simultaneously on all quartets.
+Apply the strong law and the preceding variance and ternary
+bounds to these independent lower contrasts. The ternary
+base is increasing up to mark probability $1/2$. Positive
+cumulative lower contrasts require a mark-free family,
+which supplies every required split. Thus even joint
+choices of roots across families cause no extra failure term.
+If empty families are discarded, consistency follows by
+considering the subsequence ending at each successive
+nonempty family, since empty inputs contribute zero. The
+displayed finite bounds count all generated families.
 \end{proof}
 
-The normalized exponential bound in
-Theorem~\ref{thm:normalized} applies with the good event
-being no marks and with the event of marks allowed as bad.
-Applying the same Chebyshev argument as in Theorem~\ref{thm:count}
-to the raw lower contrast gives a second-moment bound with
-$2e^{2\lambda H}-e^{\lambda H}$ in its numerator and population
-margin at least $1-2\mu n H e^{2\lambda H}$.
-These results do not require a quantitative probability
-of correct rooting on a loss-free family.
+At constant rates $\lambda,\mu$ and maximum origin-to-tip
+length $H$, take $L=\lambda H$, $U=\mu H$. The tangent
+at zero gives $J\le2\mu n H e^{2\lambda H}$ and
+$q\le\mu n H e^{\lambda H}$.
 
-\section{Internode averages and related work}
-For the internode-distance route, fix a pair $x,y$. Let
-$K,S$ denote the oracle count and sum of the pair's
-internode distances, and $\widetilde K,\widetilde S$
-their observed counterparts, per family. If one
-internode distance lies in $[0,R]$, the oracle mean
-$d_0=\mathbb ES/\mathbb EK$ and observed population
-mean $\widetilde d$ satisfy
+\section{Internode distances}
+Use the ASTRID-DISCO convention of retaining fragments
+with at least four species \cite{disco,counts}. For a pair,
+let $Y,X$ be the oracle number of covering trees and sum of
+edge distances, with $Y',X'$ the observed values. Put
+$K=\mathbb EY$, $S=\mathbb EX$, likewise $K',S'$,
+$d=S/K$, $d'=S'/K'$. Assume integrability and distances
+in $[0,R]$, for instance $R=n-1$. Set
+$\beta=\mathbb E[B_{\{x,y\}}\mathbf1_E]$, where the minimum
+copy count is taken over the pair. This setup permits any
+fixed fragment filter shared by the oracle and the observation.
+
+\begin{theorem}\label{thm:dist}
+If $\beta<K$, then $K'\ge K-\beta>0$ and
 \[
- |\widetilde d-d_0|
- \;\le\; \frac{2R\,\beta}{\mathbb EK-\beta},
- \qquad \beta=\mathbb E[B_{\{x,y\}}\mathbf1_E],\quad
- \mathbb EK>\beta.
+ |d'-d|\le \rho=\frac{R\beta}{\max(K,K')}.
 \]
-Indeed the difference of centered numerators is bounded
-by $R(K+\widetilde K)\mathbf1_E$ and the denominator
-$\mathbb E\widetilde K$ is at least $\mathbb EK-\beta$.
-The strong law gives convergence of the empirical ratio
-under integrability. A distance algorithm with a positive
-safety margin around the oracle matrix therefore inherits
-a corresponding conditional guarantee. In particular,
-filtering to full-taxon output trees in the oracle GDL-only
-case yields the unit-internal-edge species metric whenever
-its denominator is positive. Averaging over different
-incomplete gene sets does not automatically have the same
-property; missing taxa can prevent additivity, as also
-discussed in Rhodes et al.~\cite{missing}.
+This is sharp for the stated count and range constraints.
+If $Y'\le b$ almost surely, $0<\kappa\le K'$, and $\epsilon>0$,
+the probability of a missing pair or an empirical distance at
+least $\rho+\epsilon$ away from $d$ is at most
+\[
+ 2\exp\left(-\frac{m(\epsilon\kappa)^2}
+                   {2((R+\epsilon)b)^2}\right).
+\]
+\end{theorem}
+\begin{proof}
+Write $C,A$ for common expected count and sum off $E$.
+Both $K-C$ and $K'-C$ lie in $[0,\beta]$.
+If $K'\ge K$, then
+\[
+ K'(d'-d)=(S'-A)-(S-A)-(K'-K)d
+\]
+lies between $-R(K'-C)$ and $R(K'-C)$.
+For $K'<K$ interchange the roles. Equality is possible
+with equal positive counts, coincident clean observations
+and a switch from distance zero to $R$ on the error mass.
+This range example makes no claim of sharpness for graph
+distances. If only $|K'-K|\le\beta$ and a centered change
+$|(S'-S)-d(K'-K)|\le2R\beta$ are known, division gives
+the weaker $2R\beta/(K-\beta)$ bound.
 
+Apply the bounded contrast inequality to
+$\epsilon Y'\pm(X'-d'Y')$. Each has mean at least
+$\epsilon\kappa$ and absolute value at most $(R+\epsilon)b$.
+If both sums are positive the denominator is positive and
+the ratio lies within $\epsilon$ of $d'$. For unbounded
+counts with finite second moment replace the displayed
+probability bound by $2(R+\epsilon)^2\mathbb E[(Y')^2]/
+(m(\epsilon\kappa)^2)$ by Chebyshev.
+\end{proof}
+
+If the oracle matrix has sup-norm safety radius $r>0$ for
+the reconstruction rule and every $\rho<r$, the strong law
+for pairwise ratios gives eventual recovery almost surely.
+Sum the probability bounds over pairs with
+$\epsilon\le r-\rho$. This assumption is needed because
+missing-taxon restrictions need not give additive averages
+\cite{missing,counts}.
+
+\paragraph{A positive regime for ordinary ASTRID-DISCO.}
+In Theorem~\ref{thm:smallloss}, use independent familywise
+rooting rules and overlap tags. Let $p=e^{-D}$, where $D$
+is the integrated birth plus death rate summed once over
+each species edge, including the stem. With probability $p$
+there is no event and the output is the exact species tree.
+For a pair at distance $d_*$ in this unit-edge tree,
+$p\le K'\le M$ and
+$0\le S'-pd_*\le R(K'-p)$. Consequently
+$|d'-d_*|\le R(1-p/M)$. Apply the preceding sample argument
+with this bias, $\kappa=p$ and $\mathbb E[(Y')^2]\le 2M^2-M$.
+
+For clarity, an explicit sufficient inequality for exact
+greedy balanced minimum evolution (BME) addition and subsequent
+strict improvements is
+\[
+ R(1-p/M)<r=2^{2-n}/n.
+\]
+Here the BME weight on a pair in a binary candidate tree is
+$2^{-k}$ for $k$ intervening internal vertices. Its summed
+weighted distance equals half the expected tour length in
+a random circular leaf order from independent uniform rotations
+at the internal vertices. Indeed, starting the tour at one leaf,
+the path to a specified next leaf requires a prescribed turn at
+each intervening vertex. The weights sum to half the number
+of leaves. Every tour crosses each edge of a true restricted tree
+at least twice, with equality on its compatible orders.
+A different topology has a conflicting quartet. It admits
+a circular order alternating across the true quartet split.
+To obtain one, arrange the two candidate cherries on that restriction in
+the required order, then extend rotations to the other
+vertices. Such an order crosses a positive true edge at least
+four times. Thus on every subset the true topology is the
+unique BME optimum. Since true distances are integers and
+$k\le n-2$, every positive gap is at least $2^{2-n}$.
+A sup error less than $r$ preserves every strict optimum.
+Each successive true restriction is available by inserting
+the next leaf on its correct edge. Induction handles every
+addition order. This regime includes sufficiently small
+positive rates on a fixed tree.
+
+Conversely, use the repeated $W$ mixture with correct
+overall roots. For unrooted quartets with unit edges each
+within-cherry distance is two and each cross distance three.
+When $\eta b>1-\eta$, the smallest pair sum in the limiting
+matrix belongs to $ac\mid bd$, so BME chooses the wrong
+quartet. This is the same error amplification as in raw voting.
+
+\section{Concatenation with missing taxa}
+CA-DISCO retains even small fragments \cite[pp.~612, 625]{disco}.
+A fragment contributes aligned columns on its species subset
+$J$ (its mask). Gaps elsewhere are marginalized. Use a common
+site model with a finite alphabet and shared parameters across
+columns. We study global maximum likelihood, including the
+case of comparing topology-wise suprema. No search heuristic
+is assumed to find them.
+
+Let $P$ be a positive full site distribution in the true
+topology model and $P_J$ its marginals. Put $p_*=\min_x P(x)$.
+Assume the expected clean column count per family in cell
+$(J,x)$ is $G_J P_J(x)$, and the total expected number of
+other columns is $B$. For example, use correct orthologous
+outputs on error-free families, with pruning independent of
+site states conditional on the genealogy, and common substitution
+dynamics along species edges. Then $B$ is bounded by the
+expectation on $E$ of alignment length times input leaf count.
+The moment and tail bounds for $\beta_Q$ above apply to that
+product too. Define
+\[
+ C=\sum_J G_J,\quad G=\min_{|Q|=4}\sum_{J\supseteq Q}G_J.
+\]
+Require each candidate law $P'$ on a wrong tree to differ by
+at least $\Delta>0$ in $\ell^1$ from $P$ on some quartet.
+\begin{theorem}\label{thm:ca}
+Under iid families and finite expected column counts,
+global CA-DISCO is strongly consistent if
+$G\Delta^2/2>B\log(1/p_*)$.
+For $0<u<1$, $v>0$ satisfying
+\[
+ (1-u)G\Delta^2/2>(uC+B+v)\log(1/p_*),
+\]
+a failure bound with finite second moments is
+\[
+ \frac{\operatorname{Var}(T)}{mv^2}
+ +\sum_{i:g_i>0}\frac{\operatorname{Var}(Y_i)}{mu^2g_i^2},
+\]
+where $T$ counts all columns per family, $Y_i$ counts its
+clean columns in cell $i=(J,x)$, and $g_i=G_JP_J(x)$.
+\end{theorem}
+\begin{proof}
+Let $H_i$ be the observed per-family empirical cell averages.
+Except on an event bounded as stated by Chebyshev,
+$H_i\ge(1-u)g_i$ for all $i$ and
+$\sum_i H_i\le C+B+v$. These inequalities hold eventually
+almost surely by the strong law. A candidate assigning zero
+probability to an observed cell has log likelihood $-\infty$.
+Otherwise the clean weighted log likelihood advantage of $P$
+over $P'$ is
+$\sum_J G_J D_{\rm KL}(P_J\Vert P'_J)$, omitting masks of
+zero weight. This is at least $G\Delta^2/2$ by Pinsker,
+since marginalization cannot increase $\ell^1$ and every
+mask covering the separating quartet contributes.
+For completeness, for $t>0$,
+\[
+ \log t\ge\frac{(t-1)(5t+1)}{2t(t+2)}.
+\]
+The difference vanishes at one and has derivative
+$(t-1)^3/(t^2(t+2)^2)$. Multiplying by each true probability
+and summing at the probability ratios gives
+$D_{\rm KL}(P_J\Vert P'_J)\ge
+\sum_x 3(P_J(x)-P'_J(x))^2/(2(P_J(x)+2P'_J(x)))$,
+which implies the asserted inequality by Cauchy--Schwarz.
+
+Reserve $(1-u)g_i$ of each $H_i$. Each unit of the remaining
+mass can cost at most $\log(1/p_*)$ because every true marginal
+probability is at least $p_*$. The strict inequality gives
+a uniform positive gap. Such $u,v$ exist by continuity.
+Dependence within a family never enters the argument.
+\end{proof}
+
+\paragraph{Verifying separation.}
+For a single general Markov component with $s\ge2$ states,
+assume positive root probabilities and positive invertible
+edge matrices. Suppressing vertices on a quartet preserves
+these properties, including after edge reversal by Bayes'
+rule. Flatten the site tensor as a matrix with row and column
+pairs given by a wrong split. Under the true tree this is a
+product of invertible pendant Kronecker factors and a diagonal
+matrix containing the strictly positive joint probabilities
+of the two internal states, up to permutations. Indeed each
+side of the wrong split samples one leaf from each internal
+state. Thus the rank is $s^2$. Under a candidate displaying
+that split, conditioning on a single endpoint of its internal
+edge gives rank at most $s$. Closedness of this rank bound
+and finiteness of the quartets give $\Delta>0$.
+
+A different argument covers a Jukes--Cantor truth against
+stationary reversible nucleotide candidates with a common
+rate matrix and an arbitrary shared site-rate distribution.
+Use positive finite true branch lengths and a true rate
+distribution assigning positive mass to strictly positive
+finite rates. Assume the true law belongs to the fitted family.
+This includes fitting GTR with gamma rate variation to
+Jukes--Cantor data with that variation.
+
+Suppose candidate laws on $ac\mid bd$ converge on a quartet
+to the true law on $ab\mid cd$. Their stationary vectors
+$\pi$ tend to uniform. In an orthonormal basis for
+$L^2(\pi)$ of generator eigenfunctions, the constant has
+eigenvalue zero. Write $l,h$ for the smallest and largest
+decay rates of the remaining modes. On any leaf pair at
+candidate path length $d$ the nonconstant mode correlations
+are $\mathbb E e^{-R\lambda d}$ for candidate site rate $R$
+and mode decay $\lambda$. Their spread tends to zero because the symmetrically normalized pair matrices (divide entry
+$i,j$ by $\sqrt{\pi_i\pi_j}$) converge to a matrix scalar
+on the space perpendicular to the uniform constant vector.
+Thus $\mathbb E(e^{-Rld}-e^{-Rhd})\to0$ for every pair.
+
+Let $S_0$ be total pendant length and $S_1$ this length
+plus the internal length. For $S_0$ take the longer
+within-side pair, and for $S_1$ the longest opposite-side
+pair. In either case $S/2\le d\le S$, so the same spread
+tends to zero at $S$, using the Lipschitz bound two for
+$x\mapsto x^{S/d}$ on $[0,1]$ when $d>0$.
+For a product of bounded centered leaf functions, expand
+each in the candidate basis. Conditional on $R$, propagation
+along each pendant edge multiplies every term by its
+nonconstant exponential. Expand the two resulting products
+at the internal endpoints in the same basis and pair equal
+modes across the internal edge by orthogonality. The total
+active length is $S_0$ for the constant internal mode and
+$S_1$ otherwise. All coefficients stay bounded because
+$\pi$ tends to uniform. Replacing every nonconstant decay
+by $l$ therefore changes the moment by $o(1)$, by the two
+spread bounds. Each replacement transition over length $t$
+is $e^{-Rlt}I+(1-e^{-Rlt})\mathbf1\pi^\top$, so replacing
+$\pi$ by uniform costs $o(1)$ as well.
+
+Take independent, balanced sign functions $f,g$ on the
+four equiprobable states. Centering under $\pi$ changes
+their products by $o(1)$. Under the uniform replacement,
+\[
+ \mathbb E[f_a g_b f_c g_d]=\mathbb E e^{-RlS_0}
+ \ \ge\ \mathbb E e^{-RlS_1}=\mathbb E[f_a f_b g_c g_d],
+\]
+since $f^2=g^2=1$ and $fg$ is centered. The true split
+has the opposite strict comparison. This contradiction
+proves separation even along unbounded parameter sequences.
+
+\paragraph{Positive loss and a failure example.}
+Use common aligned length $\ell$ and a shared substitution
+process along species time, with duplication inheriting
+the parent state, independent evolution down branches given
+the site rate, and no substitution effect of the duplication
+itself. Require independent familywise choices of roots
+based on genealogies, independent of substitution states
+and rates conditional on the genealogy. In the setting of
+Theorem~\ref{thm:smallloss}, take mark-free families as clean.
+The genealogical observation in Lemma~\ref{lem:noloss}
+ensures each clean fragment has the correct site marginal.
+Indeed, once we sum out unselected descendants, no duplication
+branches in the selected genealogy, and transitions compose
+along each species path. Thus $G\ge\ell(1-q)$.
+Since there are at most $\sum_x N_x$ fragments, we have
+\[
+ B\le\ell\sum_x\mathbb E[N_x\mathbf1_A]
+ \le \ell U n^2 (2M^2-M)
+\]
+by $1-e^{-Z}\le Z$ and the same second moment estimate.
+Consequently any fixed separated site law admits sufficiently
+small positive loss at bounded duplication, with no accuracy
+requirement on the genealogy-based roots. The second
+moments in Theorem~\ref{thm:ca} are finite by the leaf bound.
+
+Conversely use the repeated $W$ mixture with correct
+overall roots and stationary Jukes--Cantor substitution.
+Place the reciprocal duplications at the same positive
+time above the species root, with the duplications joining
+the copies older still. All emitted $W$ columns have a
+common positive law $P^-$ on $ac\mid bd$. In each surviving
+copy the cherry ancestor is at the species-root time, and
+the two copies diverged strictly earlier. Treat this law
+as reference in Theorem~\ref{thm:ca} with separation
+$\Delta^-$ and minimum cell probability $p^-$. The ordinary
+families supply the adverse mass. If
+$\eta b(\Delta^-)^2/2>(1-\eta)\log(1/p^-)$, global fitting
+recovers the wrong tree almost surely eventually.
+The law $P^-$ is independent of $b$ by stationarity.
+This construction permits arbitrarily small positive error
+probability on the class of distributions over legal histories.
+
+\section{Scope and related work}
 The original DISCO theorem uses correct rooting and
 tagging. Its 2023 correction restores supplementary
 material and does not change this assumption~\cite{cor}.
 Hakim, Ratul and Bayzid~\cite[Theorem 3]{wqfm} state a DLCoal result
 with correct rooting and tagging. We use no DLCoal-specific
 robustness claim. ASTRAL-Pro's root and tag analysis concerns
-its equivalence-class quartet score~\cite{apro}; related
+its equivalence-class quartet score~\cite{apro}. Related
 small-loss work in the Formal Phylogenetics catalogue
 addresses that different score~\cite{prior}. The usual
 ASTRAL sample complexity under the MSC~\cite{shekhar}
 uses single-copy input and does not count the dependent
 outputs of one gene family as separate samples here.
-CA-DISCO, general correlated errors across families, and
+General correlated errors across families and
 consistency of the ordinary overlap tagger at unrestricted
 homogeneous loss rates are outside our results.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 \bibitem{disco} J. Willson, M. S. Roddur, B. Liu, P. Zaharias and
 T. Warnow, DISCO: species tree inference using multicopy gene family
 tree decomposition. \emph{Syst. Biol.} 71 (2022), 610--629.
@@ -411,5 +729,10 @@ model of missing data. \href{https://arxiv.org/abs/2001.07844}{arXiv:2001.07844}
 \bibitem{prior} Formal Phylogenetics catalogue draft,
 Small-loss consistency for \texttt{astral-pro.2}.
 \href{https://github.com/vltanh/phylogenetics-open-questions/pull/1189}{PR 1189}.
+\bibitem{code} J. Willson et al., DISCO implementation.
+\href{https://github.com/JSdoubleL/DISCO/blob/e22ded463331fa3c9dac01ed9416fce9755045b5/disco.py}{Tagging and decomposition code}.
+\bibitem{counts} Formal Phylogenetics catalogue draft,
+When distances recover a species tree under gene duplication and loss.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1532}{PR 1532}.
 \end{thebibliography}
 \end{document}

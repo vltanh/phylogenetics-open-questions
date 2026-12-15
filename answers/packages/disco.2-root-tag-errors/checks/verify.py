@@ -26,7 +26,7 @@ def leaves(tree):
     return leaves(tree.left) | leaves(tree.right)
 
 
-def disco(tree, oracle=False):
+def disco(tree, oracle=False, cached=False):
     emitted = []
 
     def visit(x):
@@ -37,7 +37,9 @@ def disco(tree, oracle=False):
         right = visit(x.right)
         if not tag:
             return Node(left, right)
-        if len(leafset(left)) <= len(leafset(right)):
+        cut_left = (len(leafset(x.left)) < len(leafset(x.right)) if cached
+                    else len(leafset(left)) <= len(leafset(right)))
+        if cut_left:
             emitted.append(left)
             return right
         emitted.append(right)
@@ -137,26 +139,35 @@ def reciprocal_example(i=1):
     return Node(Node(f"a{i}", f"c{i}"), Node(f"b{i}", f"d{i}"), dup=True)
 
 
-def false_root_examples():
+def false_root_examples(decompose):
     true_split, wrong_split = ("ab", "cd"), ("ac", "bd")
     complete = Node(Node("a0", "b0"), Node("c0", "d0"))
     reciprocal = reciprocal_example()
-    assert not count_four(disco(reciprocal, oracle=True))
-    assert count_four(disco(reciprocal)) == {wrong_split: 1}
+    assert not count_four(decompose(reciprocal, oracle=True))
+    assert count_four(decompose(reciprocal)) == {wrong_split: 1}
 
     family = Node(complete, reciprocal, dup=True)
-    assert count_four(disco(family, oracle=True)) == {true_split: 1}
+    assert count_four(decompose(family, oracle=True)) == {true_split: 1}
     edges = graph(family)
     neighbor, = edges["a0"]
     wrong_root = reroot(edges, "a0", neighbor)
-    assert count_four(disco(wrong_root)) == {wrong_split: 1}
+    assert count_four(decompose(wrong_root)) == {wrong_split: 1}
 
     for size in (2, 5, 16, 32):
         rich = reciprocal_example()
         for i in range(2, size+1):
             rich = Node(rich, reciprocal_example(i), dup=True)
-        assert count_four(disco(rich)) == {wrong_split: size}
-        assert not count_four(disco(rich, oracle=True))
+        assert count_four(decompose(rich)) == {wrong_split: size}
+        assert not count_four(decompose(rich, oracle=True))
+        edges = graph(rich)
+        for v, neighbors in edges.items():
+            for w in neighbors:
+                if str(v) < str(w):
+                    parts = decompose(reroot(edges, v, w))
+                    counts = count_four(parts)
+                    assert size - 1 <= counts[wrong_split] <= size
+                    assert set(counts) == {wrong_split}
+                    assert sum(len(leafset(p)) < 4 for p in parts) <= 4
 
     coverage = Fraction(2, 5)
     assert coverage - 2*(coverage/2) == 0
@@ -184,7 +195,7 @@ def nesting(items):
     return Node(nesting(items[:mid]), nesting(items[mid:]))
 
 
-def no_loss_tests():
+def no_loss_tests(decompose):
     rng = Random(499)
     cases = 0
     for size in (4, 5, 6):
@@ -198,8 +209,8 @@ def no_loss_tests():
                 for w in neighbors:
                     if str(v) >= str(w):
                         continue
-                    outputs = disco(reroot(edges, v, w))
-                    assert any(leafset(out) == set(taxa) for out in outputs)
+                    outputs = decompose(reroot(edges, v, w))
+                    assert leafset(outputs[-1]) == set(taxa)
                     for out in outputs:
                         for q in combinations(sorted(leafset(out)), 4):
                             assert splits(restrict(out, q)) == splits(restrict(true, q))
@@ -207,7 +218,57 @@ def no_loss_tests():
     return cases
 
 
+def newick(x):
+    if isinstance(x, str):
+        return x
+    return f"({newick(x.left)},{newick(x.right)})"
+
+
+def pinned(path):
+    from hashlib import sha256
+    import importlib.util
+    from pathlib import Path
+    import treeswift
+
+    assert sha256(Path(path).read_bytes()).hexdigest() == (
+        "093d306080beff98b176b30b92f8ddf7e7bac976a408e5ca7c5cd221377e13d1")
+    spec = importlib.util.spec_from_file_location("upstream", path)
+    lib = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(lib)
+
+    def read(node):
+        if node.is_leaf():
+            return node.get_label()
+        a, b = node.child_nodes()
+        return Node(read(a), read(b))
+
+    def run(tree, oracle=False):
+        expected = disco(tree, oracle, cached=True)
+        if oracle:
+            return expected
+        parsed = treeswift.read_tree_newick(newick(tree) + ";")
+        lib.tag(parsed, lambda s: s[0])
+        observed = [read(t.root) for t in lib.decompose(parsed)]
+        assert leaves(expected[-1]) == leaves(observed[-1])
+
+        def key(t):
+            return sorted(leaves(t)), sorted(splits(t))
+
+        assert sorted(map(key, expected)) == sorted(map(key, observed))
+        return observed
+
+    return run
+
+
 if __name__ == "__main__":
-    false_root_examples()
-    print(f"Verified both error constructions, 4 amplification factors, "
-          f"and {no_loss_tests()} arbitrary no-loss rootings.")
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--upstream", help="path to the pinned disco.py")
+    args = parser.parse_args()
+    rules = [disco, lambda t, oracle=False: disco(t, oracle, cached=True)]
+    if args.upstream:
+        rules.append(pinned(args.upstream))
+    for rule in rules:
+        false_root_examples(rule)
+        no_loss_tests(rule)
+    print("Reciprocal losses, root errors, amplification and loss-free rerooting passed.")
