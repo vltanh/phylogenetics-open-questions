@@ -28,6 +28,17 @@ theorem rows (B : Block K) (b : ℝ) (hb : b ∈ B.tgt) :
     ∀ k, adds (shifts B b) (B.left k) (B.right k) :=
   StemShift.rows B b hb
 
+theorem recurs (D : Finset ℝ) (s t : K → Set ℝ)
+    (pos : ∀ d ∈ D, 0 ≤ d) (nn : ∀ k x, x ∈ s k → 0 ≤ x)
+    (h : ∀ k, adds D (s k) (t k)) (d : ℝ) (hd : d ∈ D) :
+    ∀ k, 0 ∈ t k → d ∈ t k :=
+  StemShift.recurs D s t pos nn h d hd
+
+theorem descent (B : Block K) (non : B.tgt.Nonempty)
+    (zero : ∀ b ∈ B.tgt, ∀ d ∈ shifts B b, d = 0) :
+    (∀ a ∈ B.src, B.send a = a) ∧ B.src = B.tgt ∧ B.left = B.right :=
+  StemShift.descent B non zero
+
 theorem repetition (D : Finset ℝ) (s t : K → Set ℝ)
     (pos : ∀ d ∈ D, 0 ≤ d) (nn : ∀ k x, x ∈ s k → 0 ≤ x)
     (h : ∀ k, adds D (s k) (t k)) (d : ℝ) (hd : d ∈ D) (nz : 0 < d) :

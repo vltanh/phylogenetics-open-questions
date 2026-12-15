@@ -13,7 +13,7 @@ open Lean Elab Command
 elab "#verify_pr" : command => do
   let env ← getEnv
   let included : List Name := [`StemShift.Connect, `StemShift.Defs, `StemShift.Factor, `StemShift.Finite, `StemShift.Match, `StemShift.Obstruction, `StemShift.Solution]
-  let required : List Name := [`StemShiftChallenge.openCase, `StemShiftChallenge.children, `StemShiftChallenge.fixed, `StemShiftChallenge.rows, `StemShiftChallenge.repetition, `StemShiftChallenge.rigid, `StemShiftChallenge.test, `StemShiftChallenge.endpoints, `StemShiftChallenge.stem, `StemShiftChallenge.assemble, `StemShiftChallenge.overlap, `StemShiftChallenge.collision, `StemShiftChallenge.relations, `StemShiftChallenge.independent, `StemShiftChallenge.extreme, `StemShiftChallenge.descendant, `StemShiftChallenge.singleRow, `StemShiftChallenge.sameDepths, `StemShiftChallenge.multiplicity, `StemShiftChallenge.occurrences, `StemShiftChallenge.shortBound]
+  let required : List Name := [`StemShiftChallenge.openCase, `StemShiftChallenge.children, `StemShiftChallenge.fixed, `StemShiftChallenge.rows, `StemShiftChallenge.recurs, `StemShiftChallenge.descent, `StemShiftChallenge.repetition, `StemShiftChallenge.rigid, `StemShiftChallenge.test, `StemShiftChallenge.endpoints, `StemShiftChallenge.stem, `StemShiftChallenge.assemble, `StemShiftChallenge.overlap, `StemShiftChallenge.collision, `StemShiftChallenge.relations, `StemShiftChallenge.independent, `StemShiftChallenge.extreme, `StemShiftChallenge.descendant, `StemShiftChallenge.singleRow, `StemShiftChallenge.sameDepths, `StemShiftChallenge.multiplicity, `StemShiftChallenge.occurrences, `StemShiftChallenge.shortBound]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let mut checked : NameSet := {}
   for name in required do

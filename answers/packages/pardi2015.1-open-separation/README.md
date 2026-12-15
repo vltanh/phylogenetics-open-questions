@@ -24,7 +24,7 @@ The [tests](check.py) compare the additive test with explicit finite factors, ch
 
 ## Proof map
 
-Lean proves the child bijection from path and fork hypotheses, stem identities from local transfer, the additive test, connectivity and overlap steps, independent signed constraints, and subset bounds on path multiplicity. The paper uses the published network lemmas to establish the inputs, interprets the graph constructions and proves the search complete. The program is separate.
+Lean proves the child bijection from path and fork hypotheses, stem identities from local transfer, descent for zero shift sets, recurrence at each allowed shift, the additive test, connectivity and overlap steps, independent signed constraints, and subset bounds on path multiplicity. The paper uses the published network lemmas to establish the inputs, interprets the graph constructions and proves the search complete. The program is separate.
 
 From `lean/` run `lake build` and `lake env lean scripts/Audit.lean`. The audit covers the library and [Solution](lean/palomar/StemShift/Solution.lean). The [Challenge](lean/palomar/StemShift/Challenge.lean) imports definitions and uses statement placeholders for the independent comparison.
 
@@ -34,8 +34,10 @@ From `lean/` run `lake build` and `lake env lean scripts/Audit.lean`. The audit 
 | `children` | Section 2, child and length correspondence |
 | `fixed` | Section 2, child and length correspondence |
 | `rows` | Section 2, child and length correspondence |
+| `recurs` | Section 4, row tests |
+| `descent` | Section 3, descent |
 | `repetition` | Section 4, row tests |
-| `rigid` | Section 3, descent |
+| `rigid` | Sections 3 and 4, descent by exclusion of recurrence |
 | `test` | Section 4, row tests |
 | `endpoints` | Section 3, translating keys |
 | `stem` | Section 3, root construction |

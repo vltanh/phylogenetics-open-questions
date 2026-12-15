@@ -8,24 +8,28 @@ open scoped Classical
 
 variable {S T K V : Type}
 
-theorem repetition (D : Finset ℝ) (s t : K → Set ℝ)
+theorem recurs (D : Finset ℝ) (s t : K → Set ℝ)
     (pos : ∀ d ∈ D, 0 ≤ d) (nn : ∀ k x, x ∈ s k → 0 ≤ x)
-    (h : ∀ k, adds D (s k) (t k)) (d : ℝ) (hd : d ∈ D) (nz : 0 < d) :
-    uniformShift t := by
-  refine ⟨d,nz,?_⟩
+    (h : ∀ k, adds D (s k) (t k)) (d : ℝ) (hd : d ∈ D) :
+    ∀ k, 0 ∈ t k → d ∈ t k := by
   intro k hk
   obtain ⟨a,ha,x,hx,e⟩ := (h k 0).mp hk
   have z : x = 0 := by linarith [pos a ha,nn k x hx]
   exact (h k d).mpr ⟨d,hd,x,hx,by rw [z,add_zero]⟩
 
-theorem rigid (B : Block K) (non : B.tgt.Nonempty) (stop : ¬ uniformShift B.right) :
+theorem repetition (D : Finset ℝ) (s t : K → Set ℝ)
+    (pos : ∀ d ∈ D, 0 ≤ d) (nn : ∀ k x, x ∈ s k → 0 ≤ x)
+    (h : ∀ k, adds D (s k) (t k)) (d : ℝ) (hd : d ∈ D) (nz : 0 < d) :
+    uniformShift t := by
+  exact ⟨d,nz,recurs D s t pos nn h d hd⟩
+
+theorem descent (B : Block K) (non : B.tgt.Nonempty)
+    (zero : ∀ b ∈ B.tgt, ∀ d ∈ shifts B b, d = 0) :
     (∀ a ∈ B.src, B.send a = a) ∧ B.src = B.tgt ∧ B.left = B.right := by
   have eq (a : ℝ) (ha : a ∈ B.src) : B.send a = a := by
-    by_contra ne
-    obtain ⟨_, pos, h⟩ := rows B _ (B.lands a ha)
-    refine stop (repetition _ _ _ pos B.sign h (a-B.send a) ?_
-      (sub_pos.mpr (lt_of_le_of_ne (B.order a ha) ne)))
-    exact mem_image.mpr ⟨a,mem_filter.mpr ⟨ha,rfl⟩,rfl⟩
+    have t := zero (B.send a) (B.lands a ha) (a-B.send a)
+      (mem_image.mpr ⟨a,mem_filter.mpr ⟨ha,rfl⟩,rfl⟩)
+    exact (sub_eq_zero.mp t).symm
   refine ⟨eq,?_,?_⟩
   · ext a
     exact ⟨fun h => eq a h ▸ B.lands a h, fun h => (fixed B a h).1⟩
@@ -38,6 +42,14 @@ theorem rigid (B : Block K) (non : B.tgt.Nonempty) (stop : ¬ uniformShift B.rig
   rintro ⟨a,ha,e,y,hy,t⟩
   have : x = y := by linarith [eq a ha]
   exact this.symm ▸ hy
+
+theorem rigid (B : Block K) (non : B.tgt.Nonempty) (stop : ¬ uniformShift B.right) :
+    (∀ a ∈ B.src, B.send a = a) ∧ B.src = B.tgt ∧ B.left = B.right := by
+  apply descent B non
+  intro b hb d hd
+  obtain ⟨_,pos,h⟩ := rows B b hb
+  exact le_antisymm (le_of_not_gt fun lt =>
+    stop (repetition _ _ _ pos B.sign h d hd lt)) (pos d hd)
 
 theorem test (D : Finset ℝ) (t : Set ℝ) :
     (∃ s, adds D s t) ↔ adds D (core t D) t := by
