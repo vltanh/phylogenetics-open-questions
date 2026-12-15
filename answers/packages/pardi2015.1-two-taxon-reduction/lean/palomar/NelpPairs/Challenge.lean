@@ -186,4 +186,29 @@ theorem integer_witness (N : Network n m) (M : Network k m)
       integerLengths N' d ∧ integerLengths M' d := by
   sorry
 
+theorem simultaneous_maxima {n : ℕ} (N : Network n 2) (hf : FunnelFree N) :
+    (TreeTopology N ↔ Rectangular N) ∧
+    (Rectangular N ↔ ∃ h p q, PairDisplay N 0 1 h p q ∧
+      ∀ d a b, PairDisplay N 0 1 d a b → d ≤ h ∧ a ≤ p ∧ b ≤ q) := by
+  sorry
+
+theorem integer_reweight (N : Network n m) (M : Network k m) (hObs : Indistinguishable N M) :
+    let d := sizeLengths N + sizeLengths M
+    ∃ (N' : Network n m) (M' : Network k m),
+      sameShape N N' ∧ sameShape M M' ∧
+      (FunnelFree N' ↔ FunnelFree N) ∧ (FunnelFree M' ↔ FunnelFree M) ∧
+      (Nelp N' ↔ Nelp N) ∧ (Nelp M' ↔ Nelp M) ∧ Indistinguishable N' M' ∧
+      integerLengths N' d ∧ integerLengths M' d := by
+  sorry
+
+theorem survives {N : Network n m} {p q : WeightedPath n} (hFree : FunnelFree N) (x : Fin m)
+    (hp : follows N.graph N.graph.root (N.labels x) p)
+    (hq : follows N.graph N.graph.root (N.labels x) q)
+    (e : pathLength p = pathLength q) (ne : p ≠ q) :
+    ∃ y, x ≠ y ∧ ∀ R, PairReduction N x y R →
+      ∃ a b, follows R.graph R.graph.root (R.labels 0) a ∧
+        follows R.graph R.graph.root (R.labels 0) b ∧ pathLength a = pathLength p ∧
+        pathLength b = pathLength q ∧ a ≠ b := by
+  sorry
+
 end NelpPairsChallenge

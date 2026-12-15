@@ -20,20 +20,24 @@ def signature(text):
 
 def verify_sources():
     library_definitions = (LEAN / MODULE / "Defs.lean").read_text()
-    library_results = (LEAN / MODULE / "Results.lean").read_text()
+    modules = list((LEAN / MODULE).glob("*.lean"))
     challenge = (PALOMAR / "Challenge.lean").read_text()
     solution = (PALOMAR / "Solution.lean").read_text()
     definitions = r"(?s)-- BEGIN SHARED DEFINITIONS\n(.*?)-- END SHARED DEFINITIONS"
     assert re.search(definitions, library_definitions)[1] == re.search(
         r"(?s)(namespace NelpPairs\n.*?end NelpPairs\n)", challenge
     )[1]
-    assert signature(library_results) == signature(challenge) == signature(solution)
+    assert signature(challenge) == signature(solution)
     config = json.loads((PALOMAR / "comparator.json").read_text())
     assert config["theorem_names"] == [
         f"{MODULE}Challenge.{result.split()[0]}" for result in signature(solution)
     ]
-    assert len(config["theorem_names"]) == library_results.count("  sorry") == 7
-    assert "\n  sorry" not in library_definitions
+    library = "\n".join(path.read_text() for path in modules)
+    for target in signature(solution):
+        name = target.split()[0]
+        assert re.search(rf"(?m)^theorem {name}\b", library), name
+    assert not re.search(r"\b(sorry|admit|sorryAx|axiom)\b", library + "\n" + solution)
+    assert (LEAN / "scripts" / "Audit.lean").is_file()
     manifest = json.loads((LEAN / "lake-manifest.json").read_text())
     assert all(re.fullmatch(r"[0-9a-f]{40}", pin["rev"]) for pin in manifest["packages"])
 
@@ -72,4 +76,4 @@ if __name__ == "__main__":
         assert ARCHIVE.read_bytes() == source, "standalone archive differs from the checkout"
     else:
         ARCHIVE.write_bytes(source)
-    print("Seven matching draft targets, full dependency pins and standalone source")
+    print("Matching target signatures, full dependency pins and standalone source")
