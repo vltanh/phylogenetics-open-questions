@@ -1,8 +1,8 @@
 # Source and prior work
 
 - Warnow, Evans and Nakhleh, §2.1 and §3.1, define bidirectional contacts
-  and the rooted-display quartet set, and their Theorem 1 explains why QTC recovers this
-  support. Theorem 2 assumes vertex-disjoint cycles of length at least
+  and the rooted-display quartet set, and Theorem 1 relates this support to QTC under the
+  sampling assumptions in its proof. Theorem 2 assumes vertex-disjoint cycles of length at least
   six. Their §6, p. 12, leaves level two open under WERN 2023. The
   examples use the six-cycle lower bound and the bidirectional
   replacement convention. Their rooted descendant unions agree but the
@@ -14,9 +14,14 @@
   direction's parameter and the character's borrowability. It also
   rules out state changes on contacts and multiple contacts at a
   vertex. The explicit one-origin equality uses independently assigned
-  gain probabilities conditional on the history. The manuscript does
-  not equate this with the inherited edge-parameterized Markov model.
-  [WERN 2006 author manuscript](https://www.cs.rice.edu/~nakhleh/Papers/WarnowRevComplete.pdf)
+  gain probabilities conditional on the history. For the irreversible
+  binary process in §2.3.2, use a separate genetic no-gain probability
+  in the open unit interval for each edge. The determinant separates
+  the networks when these probabilities are fixed across histories and
+  every history has positive mass. Its proof allows arbitrary joint
+  history weights. Mixing characters with different edge probabilities
+  lies outside this comparison.
+  [WERN 2006 author manuscript](https://www.stat.berkeley.edu/users/evans/673.pdf)
 - Gambette, Berry and Paul, Definitions 3–4 and Theorem 3, use
   vertex-disjoint paths in the undirected network. Warnow et al. expressly
   distinguish that quartet set from the rooted-display set.
@@ -31,8 +36,7 @@
 - Holtgrefe et al., Theorem 5.5(a), p. 29, give an equivalence between
   displayed-quartet equality and canonical-form equality in the outer-
   labelled planar, galled, semi-directed level-two class. That theorem
-  uses fixed hybrid-parent directions and displayed trees, while WERN permits
-  transfer in either direction along each contact.
-  It supplies neither WERN's seven-port collision nor a WERN full-law
-  identifiability result.
+  uses fixed hybrid-parent directions and displayed trees.
+  The WERN examples allow reversal of the borrowing direction from
+  character to character.
   [Holtgrefe et al.](https://doi.org/10.1007/s11538-025-01549-4)

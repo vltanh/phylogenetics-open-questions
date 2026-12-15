@@ -171,6 +171,64 @@ def check_observations(n, first, second):
     assert (3, 12, 112) in a and (3, 12, 112) not in b
 
 
+def absence_determinant(arcs, contacts, labels):
+    """Use exact products on the ancestral paths for one interior parameter point."""
+    parent = {b: a for a, b in arcs}
+    survival = {arc: Fraction(2 + k, 4 + k) for k, arc in enumerate(arcs)}
+    moments = defaultdict(Fraction)
+    for i, history in enumerate(product(range(3), repeat=2)):
+        prob = Fraction(i + 1, 45)
+        up = parent.copy()
+        for (a, b), choice in zip(contacts, history):
+            if choice == 1:
+                up[b] = a
+            if choice == 2:
+                up[a] = b
+        paths = {}
+        for x in (0, 1, 3, 5):
+            u = labels.index(x)
+            path = set()
+            while u in up:
+                if (up[u], u) in survival:
+                    path.add((up[u], u))
+                u = up[u]
+            paths[x] = path
+        for x, y in product(paths, repeat=2):
+            weight = prob
+            for e in paths[x] | paths[y]:
+                weight *= survival[e]
+            moments[x, y] += weight
+    def cov(x, y):
+        return moments[x, y] - moments[x, x] * moments[y, y]
+    return cov(3, 1) * cov(0, 5) - cov(3, 5) * cov(0, 1)
+
+
+def check_masks():
+    """Check the core colorings in the proof, including the covering property."""
+    arms = [(0, 2, 3, 1), (0, 4, 5, 1), (0, 6, 7, 1)]
+    edges = {tuple(sorted(e)) for row in arms for e in zip(row, row[1:])}
+    # Entries specify the deleted edges for unused, forward and backward contact.
+    middle = ((6, 7), (1, 7), (0, 6))
+    options = (
+        (((0, 2), (2, 3), (0, 4)),
+         (142, 46, 170, 58, 202, 234, 178), (0, 1, 3, 4, 5, 5, 6)),
+        (((4, 5), (1, 5), (0, 4)),
+         (162, 46, 234, 142, 202, 186, 58), (0, 1, 2, 3, 5, 6, 7)),
+    )
+    impossible = {(9, 6), (33, 18), (36, 24)}
+    assert impossible <= set(quartet_resolutions(6))
+    for first, masks, codes in options:
+        for mask, code in zip(masks, codes, strict=True):
+            retained = edges - {first[code // 3], middle[code % 3]}
+            assert sum(((mask >> a) ^ (mask >> b)) & 1 for a, b in retained) == 1
+        sides = split_sides(6, {mask >> 2 for mask in masks})
+        for a, b in quartet_resolutions(6):
+            observed = a | b
+            complete = all((observed >> j) & 3 in (0, 3) for j in (0, 2, 4))
+            if complete or observed & 1:
+                assert any(side & observed == a for side in sides) == ((a, b) not in impossible)
+
+
 def check_witness():
     n, core, pendant, paths = theta((2, 4, 4))
     root_edge = (7, 9)
@@ -191,6 +249,7 @@ def check_witness():
     assert len(first_clades) == 34 and first_clades == second_clades
 
     check_observations(n, first, second)
+    assert absence_determinant(arcs, contacts, A) > 0 > absence_determinant(arcs, contacts, B)
 
     # The three-state partition ab | cd | efg.
     blocks = {3, 12, 112}
@@ -198,7 +257,7 @@ def check_witness():
     assert all(len(blocks & split_sides(n, row)) <= 1 for row in second.values())
 
     # Equal one-origin marginal law with switch-conditioned gain allocation.
-    probability = Fraction(1, 400)
+    probability = Fraction(1, 2000)
     for rows in (first, second):
         occurrence = {mask: sum(row.get(mask, 0) for row in rows.values()) for mask in first_clades}
         pattern = defaultdict(Fraction)
@@ -210,7 +269,7 @@ def check_witness():
                 pattern[mask] += probability * row[mask] / occurrence[mask]
         assert pattern == {0: 1 - len(first_clades) * probability,
                            **{mask: probability for mask in first_clades}}
-    print("Seven-port witness: 34 common clades, distances 4 and 5, three-state separation.")
+    print("Seven-port witness: clades, distances, supports, conditional law and covariance signs pass.")
 
 
 def check_six():
@@ -249,11 +308,15 @@ def check_six():
             for graph, lut in relabellings:
                 key = sum(lut[i] for i in present)
                 assert by_signature.setdefault(key, graph) == graph
+    for x, y in combinations(by_signature, 2):
+        if (x & y) in (x, y):
+            assert by_signature[x] == by_signature[y]
     assert placements == 135 and len(by_signature) == 780
     print(f"Six ports: {placements} temporal placements, {placements * factorial(n)} "
-          f"labelled checks, {len(by_signature)} quartet signatures without graph collisions.")
+          f"labelled checks, {len(by_signature)} quartet signatures with containment checked.")
 
 
 if __name__ == "__main__":
     check_witness()
+    check_masks()
     check_six()
