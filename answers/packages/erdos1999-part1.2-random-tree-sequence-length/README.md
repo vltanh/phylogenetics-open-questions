@@ -1,12 +1,15 @@
-# Sequence-length bounds for two full-distance methods
+# Sequence-length bounds for two full-distance methods on random phylogenetic trees
 
-This draft advances [erdos1999-part1.2](../../../questions/erdos1999-part1.2.json), the question in Part I, §6.3, p. 181. Part II gives sufficient lengths from the model diameter. This package compares ordinary neighbor joining and the Agarwala single-pivot fit under the literal pairwise logarithmic correction, with failure if any entry is undefined. [Part I](https://users.renyi.hu/~elp/Short/ErdosSSW-RSA99.pdf) · [Part II](https://doi.org/10.1016/S0304-3975(99)00028-6)
+Neighbor joining and the single-pivot fit of Agarwala et al. require a full matrix of corrected distances in the procedure analyzed here. Let $k$ denote sequence length. For i.i.d. lengths $X=-\log(1-2p_e)$ in a fixed interval $[a,B]\subset(0,\infty)$, independent of topology, the uniform law gives limiting recovery probability $\mathbb P(\Delta_e<c/(4\sqrt 2\,\mathbb E X))$ when $\log k/\sqrt n\to c$, where $\Delta_e$ is the standard Brownian excursion tree diameter. For root-suppressed Yule–Harding let $\theta$ minimize $(2\mathbb E e^{tX}-1)/t$ over $t>0$ and let $v$ be the minimum. Joint success tends to one exactly when $k(\log n)^{6/\theta}/n^{4v}\to\infty$, and tends to zero if this ratio tends to zero. The worst assignment over fixed positive bounds has the same thresholds with $X=B$.
 
-Below the weighted-diameter threshold, the probability of obtaining a complete finite matrix tends to zero. For uniform leaf-labelled topologies with independent bounded positive branch lengths, the Brownian-tree diameter determines the limiting recovery probability. For root-suppressed Yule–Harding topologies with independent bounded positive branch lengths, the published branching-random-walk speed determines the exact leading polynomial exponent. The paper also gives minimax thresholds over prescribed positive branch-length bounds. Behavior at the exact Yule–Harding threshold and after replacing saturated entries remains open.
+[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Question](../../../questions/erdos1999-part1.2.json) · [Source audit](checks/source-audit.md) · [Lean proof map](LEAN.md)
 
-- [Paper PDF](docs/paper.pdf) and [TeX](docs/paper.tex)
-- [Source audit](checks/source-audit.md) and [witness checker](checks/verify.py)
-- [Lean draft and scope](LEAN.md)
-- [Standalone Palomar source package](palomar-source.zip) and [SHA-256](palomar-source.zip.sha256)
+## Model and scope
 
-The-Anh Vu-Le directed the research. OpenAI Codex developed the arguments and drafted the manuscript, checker and Lean source. The cited authors supplied the prior algorithms and random-tree limit theorems.
+Each site has independent edge flips. The methods use all corrected pair distances. A nonpositive observed correlation blocks the logarithm, including a tie between agreements and disagreements. The resulting failure probability is an obstruction even before choosing how to resolve algorithmic ties. It need not apply when missing entries are replaced.
+
+For fixed confidence on Yule–Harding trees, the required length is of order $n^{4v}/(\log n)^{6/\theta}$. The behavior at a fixed multiple of this scale is bounded away from consistency. The paper leaves its exact limiting success probability open.
+
+## Reproduction
+
+Run `python3 -B checks/verify.py` for exact sign, majority and geometry examples and a numerical check of the homogeneous speed. See [LEAN.md](LEAN.md) for the build and verification boundary. The [standalone source archive](palomar-source.zip) contains the paper, checks and Lean project. Run `sha256sum -c palomar-source.zip.sha256` from this directory.

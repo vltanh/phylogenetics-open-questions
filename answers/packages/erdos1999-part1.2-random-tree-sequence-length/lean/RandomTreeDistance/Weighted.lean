@@ -1,4 +1,6 @@
-import RandomTreeDistance.Defs
+module
+public import RandomTreeDistance.Defs
+@[expose] public noncomputable section
 
 open scoped BigOperators
 open Filter MeasureTheory

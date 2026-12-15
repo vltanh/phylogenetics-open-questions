@@ -130,6 +130,34 @@ def verify_speed():
     assert abs((2 * exp(theta) - 1) / theta - alpha) < 1e-12
 
 
+def verify_tilt():
+    """Evaluate dependent pair products and their cross moments exactly."""
+    single = list(product((1, -1), repeat=3))
+    r = (Fraction(1, 5), Fraction(1, 4), Fraction(1, 3))
+    mass = {x: (1+x[0]*r[0])*(1+x[1]*r[1])*(1+x[2]*r[2])/8 for x in single}
+    assert sum(mass.values()) == 1
+    second = Fraction()
+    shift = Fraction()
+    cross = Fraction()
+    for sample in product(single, repeat=4):
+        weight, left, right = 1, 1, 1
+        sum_left = sum_right = 0
+        for x, y, z in sample:
+            weight *= mass[x, y, z]
+            left *= 1 - Fraction(x*z, 2)
+            right *= 1 - Fraction(y*z, 2)
+            sum_left += x*z
+            sum_right += y*z
+        if min(sum_left, sum_right) > 0:
+            assert max(left, right) <= Fraction(8, 9)
+        second += weight * (2-left-right)**2
+        shift += weight * left
+        cross += weight * left * right
+    assert shift == (1-r[0]*r[2]/2)**4
+    assert cross == (1-(r[0]+r[1])*r[2]/2+r[0]*r[1]/4)**4
+    assert second <= 6 * 2
+
+
 def verify_finite_majority():
     checked = 0
     for sites in range(1, 31):
@@ -140,6 +168,16 @@ def verify_finite_majority():
                            for i in range(sites // 2 + 1, sites + 1))
             # Squaring after subtracting 1/2 avoids floating-point square roots.
             assert max(Fraction(), 2*majority-1)**2 <= (1 + r**2)**sites - 1
+            bad = 1 - majority
+            assert bad >= (1 - r**2)**sites / 4
+            if numerator in (0, 1, 11, 24, 41):
+                weights = [Fraction(comb(sites, i)) * p**i * (1-p)**(sites-i)
+                           for i in range(sites + 1)]
+                tilt = [(1-r)**i * (1+r)**(sites-i) for i in range(sites+1)]
+                reverse = [u*w for u, w in zip(weights, tilt)]
+                assert reverse == list(reversed(reverse))
+                assert sum(reverse) == sum(w*u for w, u in zip(tilt, reverse))
+                assert sum(reverse) == (1 - r**2)**sites
             checked += 1
     return checked
 
@@ -158,6 +196,6 @@ if __name__ == "__main__":
                     pattern_checks += verify_parity(graph, paths)
     assert geometry_checks >= 20
     verify_speed()
+    verify_tilt()
     majority_checks = verify_finite_majority()
-    print(f"Verified {geometry_checks} tree geometries, {pattern_checks} joint sign weights, "
-          f"and {majority_checks} finite majority bounds, with a numerical speed check.")
+    print("Geometry, sign laws, tilt moments, majority bounds and numerical speed check passed.")

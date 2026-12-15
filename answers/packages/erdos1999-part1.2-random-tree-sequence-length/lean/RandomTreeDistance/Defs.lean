@@ -1,4 +1,6 @@
-import Mathlib
+module
+public import Mathlib
+@[expose] public noncomputable section
 
 open scoped BigOperators
 open Filter
