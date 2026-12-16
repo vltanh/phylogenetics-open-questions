@@ -98,6 +98,19 @@ def check_one(reference, observed, completions):
     expected = {c: max(1, len(maximal_clades(observed, c & retained))) for c in clades(reference)}
     actual = population_counts(reference, target)
     assert actual == expected
+    for order in [sorted(leaves(reference)-retained), sorted(leaves(reference)-retained, reverse=True)]:
+        current = observed
+        for x in order:
+            live = leaves(current)
+            b = min((c for c in clades(reference) if x in c and c & live), key=len)
+            a = min(maximal_clades(current, b & live), key=lambda t: tuple(sorted(t)))
+            def add(t):
+                if leaves(t) == a:
+                    return node(t, x)
+                return t if isinstance(t, int) else node(add(t[0]), add(t[1]))
+            current = add(current)
+        assert restrict(current, retained) == observed
+        assert population_counts(reference, current) == expected
     for alternative in completions:
         assert all(c >= expected[a] for a, c in population_counts(reference, alternative).items())
     return len(completions)
@@ -169,8 +182,7 @@ def test_rf_mdc_gap():
 
 
 def test_normalized_lengths():
-    # Exact finite allocation tests. Each candidate topology has three edges,
-    # and the four positive reference coordinates sum to an integer length.
+    # The grid contains the optimum for a support of size three.
     tested = 0
     for reference in product(range(1, 4), repeat=4):
         total = sum(reference)
@@ -202,5 +214,5 @@ if __name__ == "__main__":
     split_cases = test_unrooted()
     test_rf_mdc_gap()
     lengths = test_normalized_lengths()
-    print(f"Verified {cases:,} rooted MDC instances, {comparisons:,} competitor comparisons, "
-          f"{split_cases:,} unrooted split instances, {lengths:,} length allocations and the RF/MDC separation.")
+    assert min(cases, comparisons, split_cases, lengths) > 0
+    print("Graft, lineage, split retention and length checks passed.")

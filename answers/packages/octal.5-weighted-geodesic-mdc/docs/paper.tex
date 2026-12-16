@@ -4,9 +4,9 @@
 \usepackage[hidelinks]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
-\title{Weighted and deep-coalescence objectives for optimal tree completion}
-\author{OpenAI Codex (draft)\\Research direction by The-Anh Vu-Le}
-\date{December 3, 2026}
+\title{Optimal tree completion under split, lineage, matching and quartet costs}
+\author{Formal Phylogenetics project}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -21,6 +21,10 @@ positive, binary completions. We also solve the minimum
 deep-coalescence completion problem proposed in the WABI version
 of OCTAL. A grafting rule simultaneously minimizes lineage counts
 on all reference branches in $O(n\log n)$ time for fixed rootings.
+For matching and quartet distance, we give approximation
+bounds and exact searches parameterized by the number of
+missing leaves and a disagreement budget. Examples show
+why restricting these searches to RF optima can fail.
 \end{abstract}
 
 \section{The completion problems}
@@ -73,7 +77,7 @@ Binary trees on the same leaf set have the same number
 of splits, so unweighted RF is twice the number of
 omitted reference splits. The same cardinality equality
 gives one extra completion split for each omission.
-The weight claims now follow from nonnegativity.
+The weight claims follow from nonnegativity.
 \end{proof}
 
 The ordinary RF optimum and its computation are established
@@ -121,7 +125,13 @@ increments. In the absolute distance the variable
 term is at least $|\sum_su_s|=D$, again attained by
 the equal nonnegative increments. As $J$ contains $F$,
 both formulas attain their overall minima when $J=F$.
-If $D>0$ all lengths are positive. If $D=0$, $J$ is
+On a fixed support, the squared excess over the minimum
+is $\sum_{s\in\Sigma(G)}(u_s-D/N)^2$, so the squared minimizer
+is unique. Absolute loss permits any nonnegative increments
+summing to $D$. Positive reference lengths make both optima
+strictly worse whenever $J$ properly contains $F$, so the
+optimal binary topologies for either criterion coincide with
+the RF optima. If $D>0$ all lengths are positive under equal redistribution. If $D=0$, $J$ is
 empty by positivity of the reference lengths, and
 the binary topologies coincide.
 \end{proof}
@@ -131,13 +141,12 @@ uniform lower bound $\varepsilon$ on all represented
 completion lengths whenever $\varepsilon\le
 \left(\sum_{F}\lambda_s\right)/N$. In the matching-topology
 case the reference itself works when all its represented
-lengths meet the bound. This statement uses a free
-common length scale, rather than equal path distances
-between the retained taxa and a length-annotated $t$.
+lengths meet the bound. We impose a common length total and
+allow the distances among retained taxa to vary.
 
 \section{Free-length geodesic completion}
 Use BHV tree space \cite{bhv} on the common leaf set $S$
-with coordinates for all internal splits; optional
+with coordinates for all internal splits. Optional
 pendant coordinates are orthogonal and can be copied
 at their reference lengths. In this section $K$ counts
 only internal splits. A binary completion
@@ -183,13 +192,13 @@ in $t$, so $T|_R=t$.
 
 For branch score without a length normalization, the same
 ambient-coordinate argument gives the same closest point
-and infimum (squared if using the squared score); for the
+and infimum (squared if using the squared score). For the
 unnormalized absolute length difference the infimum is
 $\sum_{s\in F}\lambda_s$. In BHV the statement concerns
 free candidate lengths and an incomplete topology. The
 metric extension space of Valdez-Cabrera and
 Willis~\cite[Definitions~2.4 and 2.8]{extension}
-instead requires all interleaf distances on $R$ to match
+requires all interleaf distances on $R$ to match
 the input weighted tree. Their linear constraints inside
 each orthant can exclude $P$.
 
@@ -226,6 +235,35 @@ and partition $C\cap R$. Each such clade fits in one
 maximal $g$-clade there, so at least $c_g(C\cap R)$ are
 needed. The nonempty $C$ also requires at least one lineage.
 
+\paragraph{Leaf insertion.}
+Let $x$ be any missing leaf and $B$ the smallest reference
+clade containing $x$ and meeting $R$. Choose a maximal
+gene clade $A$ in $B\cap R$ and insert $x$ immediately above
+$A$, possibly above the root. Restriction recovers the old
+gene. Every strict ancestor of $A$ gains $x$, $A$ itself
+remains, and $A\cup\{x\}$ becomes a clade.
+
+For any reference clade $C$ meeting $R$, start with its cover
+by maximal gene clades in $C\cap R$. If $x\in C$ then
+$B\subseteq C$. The cover member containing $A$ can be
+extended by $x$ and all others persist. If $x\notin C$, no
+member can strictly contain $A$. Otherwise $C$ meets $B$
+and excludes $x$, so $C\subseteq B$ by nesting, contrary
+to maximality of $A$ in $B\cap R$. Hence all members persist
+in this case too. A cover by clades bounds the number of maximal
+clades from above because each cover member is contained in
+one maximal clade. A reference clade missing $R$ has at most
+one observed leaf just after insertion. This proves the upper
+bound at every step by induction in any insertion order, since
+taking the maximum with one is idempotent. Restricting through
+the intermediate observed sets gives the same clades as
+restricting directly. The lower bound proves simultaneous
+equality. In particular, any eligible reference clade has
+one lineage and is present in the completion. Applied to
+the ingroup at an observed anchor this gives another proof
+of Proposition~\ref{prop:retention}.
+
+\paragraph{Batched construction.}
 Partition the missing leaves into the maximal reference
 subtrees $M$ whose leaves lie in $S\setminus R$. Each
 has a parent with clade $B$ meeting $R$. Choose any maximal
@@ -297,12 +335,11 @@ also grafts maximal missing-only subtrees. It attaches
 them above the gene LCA of the whole retained parent clade.
 This can differ from a maximal gene clade contained there.
 For example take $S_0=(((a,b),x),c)$ and $g=((a,c),b)$.
-The RF graft puts $x$ above the gene root; it gives three
+The RF graft puts $x$ above the gene root. It gives three
 lineages in $C=\{a,b,x\}$. Grafting $x$ above $a$ gives
 two, the lower bound. With strictly positive branch weights,
 an MDC optimum attains every branch minimum, and hence
-displays every individually realizable reference clade:
-such a clade either misses $R$ or projects to a clade of $g$.
+displays every individually realizable reference clade, since its restriction is empty or a clade of $g$.
 
 When the incomplete gene topology is unrooted and has at
 least two labels, the usual unrooted-gene MDC score
@@ -324,15 +361,196 @@ $O(n^3\log n)$ for that explicitly defined objective.
 For one observed label there is only the one-leaf
 restriction and the rooted construction applies directly.
 
-\section{Remaining distances}
-Mai and Mirarab \cite[Problem~1 and Methods]{mai} give
-a subquadratic quartet-distance completion for one missing
-taxon. They also discuss a multiple-reference problem
-with several missing taxa. Its hardness does not settle
-the single-reference, several-missing-taxa question of OCTAL.
-The latter general quartet-distance problem and matching-distance
-completion remain open here, as does exact geodesic completion
-with fixed observed path lengths.
+\section{Search by attachment edges}
+Here $n=|S|$, $r=|R|\ge3$, $M=S\setminus R$ and $k=n-r$.
+Write $h(A,B)$ for half the unweighted RF distance between
+binary trees on the same leaves. It counts the internal splits
+of $A$ absent from $B$. For an edge $e$ of $t$, let $t_e^x$
+insert $x$ on that edge. Every completion $G$ assigns $x$ an
+edge $p_G(x)$ by restriction to $R\cup\{x\}$.
+All edge assignments are realizable. In a fixed insertion
+order, subdivide an edge projecting to the requested edge
+and attach the new leaf.
+
+To enumerate \emph{all} completions for an assignment, allow
+insertion anywhere in the part over the requested edge,
+including pendant branches carrying earlier insertions there.
+With $s$ earlier leaves at this edge the part has $2s+1$
+edges, by induction from a single edge. Each insertion adds
+two edges and leaves the other parts unchanged. Deleting the
+last insertion shows that this enumerates each realization
+once. Thus an assignment has at most $(2k-1)!!$ realizations,
+with value one for $k=0$. Equivalently, at each step test the
+projected placement by restriction.
+
+\paragraph{Geometry of a move.}
+Let $d(e,f)$ be the number of steps between $e$ and $f$ in the
+line graph of $t$, where incident edges are adjacent. The path
+from the midpoint of $e$ to that of $f$ passes $d=d(e,f)$
+internal vertices. There are $d+2$ nonempty blocks of observed
+leaves, one at each end and one off the path at each intervening
+vertex. For $e=f$ take the two sides of the edge.
+All branches inside the blocks agree in $t_e^x,t_f^x$.
+On contracting the blocks to leaves, the resulting caterpillars
+have $x$ at opposite ends and no internal split in common for
+$d>0$. Indeed a side excluding $x$ is a proper suffix in one
+order and a proper prefix in the other. Hence
+$h(t_e^x,t_f^x)=d(e,f)$.
+
+A quartet on $x$ and three observed leaves changes resolution
+exactly when the observed leaves come from distinct blocks.
+Within one block the connecting subtree is unchanged. If two
+of the three belong to one block they pair together. With
+three distinct blocks, $x$ pairs with the first or last of
+them according to its end of the path. Thus the number of
+changes equals the sum of the products of sizes over triples
+of blocks and is at least
+\[
+ b_r(d)=\binom{d+2}{3}+(r-d-2)\binom{d+1}{2}
+       =d(r-2)+\binom d3+(r-d-2)\binom d2 .
+\]
+Choose one marker per block. Count triples of markers and
+triples with one nonmarker and markers in two other blocks.
+Equality holds if all nonmarkers lie in a single block.
+
+\subsection{Matching distance}
+For oriented split sides $A,B$ excluding a common observed
+taxon the move cost is
+$\delta(A,B)=\min\{|A\mathbin{\triangle}B|,n-|A\mathbin{\triangle}B|\}$.
+The matching distance is the minimum total move cost of a
+bijection between internal split sets~\cite{matching}. If pendants
+are included, common splits can be matched to themselves without
+increasing cost, by shortcutting through each common split.
+The triangle inequality follows by choosing the better orientation
+at each step through the intermediate split.
+
+\begin{theorem}\label{thm:matching}
+An RF-optimal completion is a $\lfloor n/2\rfloor$-approximation for
+matching distance. Feasibility at integer cost at most $D$ can be
+decided in time $2^{O(k(D+\log(k+1)))}\mathrm{poly}(n)$.
+\end{theorem}
+\begin{proof}
+Let $f=|F|$. Every completion lacks at least $f$ reference splits,
+each costing at least one in any matching. Match all shared splits
+of a completion retaining $K$ identically. Pair the remaining $f$
+arbitrarily, at cost at most $\lfloor n/2\rfloor$ each.
+This includes $f=0$, when the optimum is zero.
+
+Restriction cannot increase $h$. A nontrivial projected split
+missing from the second restriction has a full preimage in the
+first tree, and no such preimage occurs in the second tree.
+Distinct projected splits require distinct preimages. Thus every
+placement of $x$ in a solution of cost at most $D$ satisfies
+\[
+ h(T|_{R\cup\{x\}},t_e^x)\le D.
+\]
+Filter the edges by this condition. If any list is empty, reject.
+Any two remaining edges for a given taxon are at line-graph
+distance at most $2D$ by the triangle inequality and the move
+identity. A ball of that radius in maximum degree four has size
+$2^{O(D)}$ for $D\ge1$, and radius zero gives one edge.
+Enumerate placements and their realizations as above. Evaluate
+each matching by polynomial-time assignment. The product of
+list sizes and the realization bound give the claimed time.
+The same restriction test applies to any partial completion
+during this search.
+\end{proof}
+
+\subsection{Quartet distance}
+Let $Q$ count discordant four-sets. Put $q_0=Q(T|_R,t)$ and let
+$c_x(e)$ count disagreements with $T$ on $x$ and three observed
+taxa when $x$ is placed at $e$. Set $m_x=\min_e c_x(e)$.
+Mai and Mirarab~\cite[Problem~1]{mai} give an efficient
+single-leaf procedure. Direct enumeration suffices for the
+polynomial preprocessing here.
+
+\begin{theorem}\label{thm:quartet}
+Set
+\[
+ L=q_0+\sum_{x\in M}m_x,\qquad
+ B=\binom n4-\binom r4-k\binom r3.
+\]
+Any joint realization of individually minimizing placements
+has loss between $L$ and $L+B$, and $L$ bounds every completion
+from below. Given an integer budget $D\ge L$, put
+$J=\lfloor(\sum_x m_x+D-q_0)/(r-2)\rfloor$.
+Feasibility at quartet distance at most $D$ can be decided in
+time $2^{O(J+k\log(k+1))}\mathrm{poly}(n)$.
+\end{theorem}
+\begin{proof}
+Write
+\[
+ Q(T,G)=L+\sum_{x\in M}(c_x(p_G(x))-m_x)+Z(G),
+ \qquad 0\le Z(G)\le B,
+\]
+where $Z$ counts discordant quartets with at least two missing
+taxa. The partition proves the additive guarantee. In particular
+it is exact for $k\le1$. For an incumbent of cost $D$ discard
+any partial placement whose total excess exceeds $D-L$.
+
+Fix any minimizing edge $e_x$ for each $x$. A quartet on which
+$t_{e_x}^x$ and $t_e^x$ differ must disagree with the reference
+in at least one of the two placements. Hence
+\[
+ (r-2)d(e_x,e)\le b_r(d(e_x,e))\le m_x+c_x(e).
+\]
+Summation gives $\sum_x d(e_x,p_G(x))\le J$ for every solution
+within budget. At most $\binom{J+k}{k}$ nonnegative distance
+vectors satisfy the sum bound. For a fixed vector, there are
+at most $4^J$ edge choices since the line graph has maximum
+degree four. Multiply by the realization bound and evaluate
+each tree by its quartet table. The tests are necessary for
+every solution, so exhaustive search within them is exact.
+\end{proof}
+
+The additive error divided by $\binom n4$ is at most
+$6k(k-1)/(n(n-1))$ when $n\ge4$, by a union bound over the
+six pairs of positions on a random four-set. This guarantee
+is useful for sparse missingness. Both decision procedures
+give optimization by increasing the budget from the lower
+bound until feasible. The implementation uses an attainable
+upper bound, discards choices by the indicated lower bounds
+and keeps the best tree. The general searches can still be
+exponential.
+
+\paragraph{When preserving every eligible split costs accuracy.}
+The following small instances use rooted parentheses for the
+ingroup with a common external anchor. For matching distance take
+\[
+ T=((((0,(2,4)),5),1),3),\qquad t=((0,1),(2,3)).
+\]
+The minimum $h$ is 3. The least matching cost among RF optima
+is 6, whereas the unrestricted minimum is 5, attained by
+$((((0,4),5),1),(2,3))$. For quartet distance take
+\[
+ T=((0,(((1,2),3),5)),(4,6)),\qquad t=(0,(((1,4),2),3)).
+\]
+The minimum $h$ is 4. Every RF optimum loses at least 40
+quartets and that bound is attained. The unrestricted minimum
+is 35 at $((0,((((1,4),2),3),5)),6)$. The finite check
+\texttt{separation} enumerates all ingroup trees, filters by
+restriction, and compares with both searches. It verifies
+assignment by all bijections and quartet labels by the
+four-point test on unit edge lengths.
+
+\section{Scope}
+The results distinguish recovery of a reference split, assigning
+a length to it, and matching it to a different split. The rooted
+MDC construction uses one copy of each missing taxon. The
+geodesic formula permits free lengths. Requiring the original
+observed path distances imposes extra linear constraints.
+The hardness classification for general single-reference
+quartet and matching completion remains open here. The
+multiple-reference formulation in~\cite{mai} has a different
+input and its hardness does not give that classification.
+
+The Lean development proves the split and lineage statements
+by leaf insertion, the length and metric results from their
+coordinate hypotheses, the matching approximation, projection
+bounds, and the finite quartet loss and block inequalities.
+The graph interpretation of those inequalities, the geometric
+realization in BHV space, the running times and the finite
+examples use the arguments and computations described here.
 
 \begin{thebibliography}{10}
 \bibitem{octal} S. Christensen, E. K. Molloy, P. Vachaspati
@@ -368,6 +586,10 @@ Beyond Rooted Binary Gene Trees on Single Alleles.
 for incomplete gene trees: addressing true biological loss.
 \emph{Algorithms Mol. Biol.} 13 (2018), 1.
 \href{https://doi.org/10.1186/s13015-017-0120-1}{DOI}.
+\bibitem{matching} Y. Lin, V. Rajan and B. M. E. Moret.
+A metric for phylogenetic trees based on matching.
+\emph{IEEE/ACM Trans. Comput. Biol. Bioinform.} 9 (2012), 1014--1022.
+\href{https://doi.org/10.1109/TCBB.2011.157}{DOI}.
 \bibitem{mai} U. Mai and S. Mirarab.
 Completing gene trees without species trees in sub-quadratic time.
 \emph{Bioinformatics} 38 (2022), 1532--1541.
