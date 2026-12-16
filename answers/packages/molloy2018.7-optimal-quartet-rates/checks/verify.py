@@ -37,7 +37,6 @@ def moment_by_race(pairing, marked, tau_discount, interval_discount, rate):
 def check_pattern_laws():
     pairings = (((0, 1), (2, 3)), ((0, 2), (1, 3)), ((0, 3), (1, 2)))
     bit_vectors = tuple(product((-1, 1), repeat=4))
-    checks = 0
     for rate, tau, f in product((2, 4, 6), (F(1, 2), F(3, 4)), (F(1), F(3, 4), F(2, 3))):
         u = tau ** rate / (1 + rate)
         v = u * f ** rate
@@ -64,11 +63,10 @@ def check_pattern_laws():
                                         and s[observable[0][0]] != s[observable[1][0]])
                 assert split_probability == (p if observable == true_pairing else q)
             laws.append(law)
-            checks += len(law)
         for pattern in bit_vectors:
             if sum(pattern) != 0:
                 assert len({law[pattern] for law in laws}) == 1
-    print(f"Full merger-race calculation agrees with the displayed law on {checks} patterns.")
+    print("The merger race agrees with the sign-pattern law.")
 
 
 def exponent(rate, tau, f):
@@ -117,8 +115,8 @@ def check_rate_limits():
         scores = [exponent(center * mult, tau, 1e-6) for mult in (0.8, 1.0, 1.2)]
         assert scores[1] > max(scores[0], scores[2])
     assert all(a > b for a, b in zip(optima, optima[1:]))
-    print("Short-branch coefficients, conserved-rate slopes, and five rate optima checked.")
-    print("Optima for terminal lengths 0.1, 0.5, 1, 2, 5:",
+    print("Short-branch coefficients, conserved-rate slopes, and rate optima checked.")
+    print("Optima for terminal lengths 0.1, 0.5, 1, 2, 5",
           ", ".join(f"{rate:.6f}" for rate in optima))
 
 
