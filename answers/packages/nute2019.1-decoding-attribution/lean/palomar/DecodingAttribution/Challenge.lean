@@ -1,120 +1,251 @@
 module
-
-public import Mathlib
-
-noncomputable section
-
-@[expose] public section
+public import DecodingAttribution.Defs
+public import DecodingAttribution.WindowDefs
+public section
 
 namespace DecodingAttributionChallenge
+open DecodingAttribution
+open scoped BigOperators Topology
+open Filter MeasureTheory ProbabilityTheory Finset
 
-abbrev Residue (m : ℕ) := Fin m × ℕ
-abbrev Column (m : ℕ) := Finset (Residue m)
-abbrev Alignment (m : ℕ) := List (Column m)
-abbrev Counts (m : ℕ) := Fin m → ℕ
-abbrev Homology (m : ℕ) := Residue m × Residue m
+section
+open DecodingAttribution
+theorem toyPaths (A : Alignment 4) :
+    Feasible toyLengths toyDraws A ↔
+      A ∈ toyDecode :: [anchor,x₁ ∪ y₁,x₂ ∪ y₂] :: toyDraws := by
+  sorry
+end
 
-def rowTrace {m : ℕ} (i : Fin m) (A : Alignment m) : List ℕ :=
-  A.flatMap fun C => ((C.filter fun p => p.1 = i).toList).map Prod.snd
-
-def Valid {m : ℕ} (lengths : Counts m) (A : Alignment m) : Prop :=
-  (∀ C ∈ A, C.Nonempty ∧ ∀ p ∈ C, ∀ q ∈ C, p.1 = q.1 → p = q) ∧
-  ∀ i, rowTrace i A = List.range (lengths i)
-
-def columnPairs {m : ℕ} (C : Column m) : Finset (Homology m) :=
-  (C ×ˢ C).filter fun p => p.1.1 < p.2.1
-
-def pairs {m : ℕ} : Alignment m → Finset (Homology m)
-  | [] => ∅
-  | C :: tail => columnPairs C ∪ pairs tail
-
-def overlapAlignment {m : ℕ} (B R : Alignment m) : Alignment m :=
-  R.flatMap fun C => (B.map fun D => C ∩ D).filter fun E => decide E.Nonempty
-
-def misses {m : ℕ} (B R : Alignment m) : Finset (Homology m) :=
-  pairs R \ pairs B
-
-def attribution {m : ℕ} (B R S E : Alignment m) : ℕ × ℕ × ℕ :=
-  let M := misses B R
-  ((M \ pairs S).card, ((M ∩ pairs S) \ pairs E).card,
-    (M ∩ pairs S ∩ pairs E).card)
-
-def addColumn {m : ℕ} (c : Counts m) (C : Column m) : Counts m :=
-  fun i => c i + (C.filter fun r => r.1 = i).card
-
-abbrev Transition (m : ℕ) := Counts m × Counts m × Column m
-
-def transitions {m : ℕ} : Counts m → Alignment m → List (Transition m)
-  | _, [] => []
-  | starts, C :: rest =>
-      let ends := addColumn starts C
-      (starts, ends, C) :: transitions ends rest
-
-def Feasible {m : ℕ} (lengths : Counts m) (draws : List (Alignment m))
-    (candidate : Alignment m) : Prop :=
-  Valid lengths candidate ∧
-  ∀ step ∈ transitions (fun _ => 0) candidate,
-    ∃ A ∈ draws, step ∈ transitions (fun _ => 0) A
-
-def weightedScore {m : ℕ} (draws : List (Alignment m)) (A : Alignment m) : ℕ :=
-  (A.map fun C => C.card * (draws.filter fun D => decide (C ∈ D)).length).sum
-
-def Maximizes {m : ℕ} (lengths : Counts m) (draws : List (Alignment m))
-    (B : Alignment m) : Prop :=
-  Feasible lengths draws B ∧
-    ∀ A : Alignment m, Feasible lengths draws A → weightedScore draws A ≤ weightedScore draws B
-
-def anchor : Column 4 := {(0, 0), (1, 0), (2, 0), (3, 0)}
-def x₁ : Column 4 := {(0, 1)}
-def x₂ : Column 4 := {(0, 2)}
-def y₁ : Column 4 := {(1, 1)}
-def y₂ : Column 4 := {(1, 2)}
-
-def toyLengths : Counts 4 := fun i => if i < 2 then 3 else 1
-
-def toyDraws : List (Alignment 4) :=
-  [[anchor, x₁ ∪ y₁, x₂, y₂],
-   [anchor, y₁, x₁ ∪ y₂, x₂],
-   [anchor, x₁, x₂ ∪ y₁, y₂],
-   [anchor, x₁, y₁, x₂ ∪ y₂]]
-
-def toyDecode : Alignment 4 := [anchor, x₁, y₁, x₂, y₂]
-
-def mean (values : List ℚ) : ℚ := values.sum / values.length
-
-def «recall» {m : ℕ} (A R : Alignment m) : ℚ :=
-  ((pairs A ∩ pairs R).card : ℚ) / (pairs R).card
-
-def precision {m : ℕ} (A R : Alignment m) : ℚ :=
-  ((pairs A ∩ pairs R).card : ℚ) / (pairs A).card
-
-def expansion {m : ℕ} (A R : Alignment m) : ℚ :=
-  (A.length : ℚ) / R.length
-
-def pairFrequency {m : ℕ} (draws : List (Alignment m)) (e : Homology m) : ℚ :=
-  mean (draws.map fun A => if e ∈ pairs A then 1 else 0)
-
-/-- Theorem 1. The synthetic posterior is supported on valid, equal-length alignments. -/
+section
+open DecodingAttribution
 theorem toyPosterior :
     ∀ A ∈ toyDraws, Valid toyLengths A ∧ A.length = 4 ∧ (pairs A).card = 7 := by
   sorry
+end
 
-/-- Theorem 1. Strict preference for the singleton tail under the historical objective. -/
+section
+open DecodingAttribution
+theorem toyScoreGap :
+    weightedScore toyDraws toyDecode = 24 ∧
+    (∀ D ∈ toyDraws, weightedScore toyDraws D = 22) ∧
+    weightedScore toyDraws [anchor,x₁ ∪ y₁,x₂ ∪ y₂] = 20 ∧
+    ∀ B : Alignment 4, Feasible toyLengths toyDraws B → B ≠ toyDecode →
+      weightedScore toyDraws B ≤ 22 := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem toyUnique (A : Alignment 4) :
+    Maximizes toyLengths toyDraws A ↔ A = toyDecode := by
+  sorry
+end
+
+section
+open DecodingAttribution
 theorem toyMaximizer :
     Maximizes toyLengths toyDraws toyDecode ∧
     ∀ B : Alignment 4, Maximizes toyLengths toyDraws B →
       B.length = 5 ∧ pairs B = pairs [anchor] ∧
       ∀ R ∈ toyDraws, expansion B R = 5/4 ∧ precision B R = 1 ∧ «recall» B R = 6/7 := by
   sorry
+end
 
-/-- Theorem 2. The pair intersection is itself realized by splitting reference columns. -/
+section
+open DecodingAttribution
+theorem toyDrawMetrics :
+    ∀ R ∈ toyDraws,
+      mean (toyDraws.map fun D => expansion D R) = 1 ∧
+      mean (toyDraws.map fun D => precision D R) = 25/28 ∧
+      mean (toyDraws.map fun D => «recall» D R) = 25/28 ∧
+      mean (toyDraws.map fun D => «recall» D R) - «recall» toyDecode R = 1/28 ∧
+      expansion toyDecode R - mean (toyDraws.map fun D => expansion D R) = 1/4 := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem toyDegenerate (R : Alignment 4) (hR : R ∈ toyDraws) (A : Alignment 4) :
+    Feasible toyLengths [R,R,R,R] A ↔ A = R := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem total_width {m : ℕ} (lengths : Counts m) (A : Alignment m) (hA : Valid lengths A) :
+    (A.map Finset.card).sum = ∑ i, lengths i := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem starts_anchor {m : ℕ} (lengths : Counts m) (draws : List (Alignment m)) (H : Column m)
+    (B : Alignment m) (h : Feasible lengths draws B)
+    (init : ∀ A ∈ draws, ∃ T, A = H :: T ∧ H ∉ T) (hn : H.Nonempty)
+    (hp : ∃ i, 0 < lengths i) :
+    ∃ T, B = H :: T ∧ H ∉ T ∧ ∀ C ∈ T, ∃ D ∈ draws, C ∈ D := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem singleton_optimum {m : ℕ} (lengths : Counts m) (draws : List (Alignment m))
+    (H : Column m) (candidate : Alignment m)
+    (init : ∀ A ∈ draws, ∃ T, A = H :: T ∧ H ∉ T)
+    (hn : H.Nonempty) (hp : ∃ i, 0 < lengths i)
+    (freq : ∀ A ∈ draws, ∀ C ∈ A, C ≠ H →
+      (draws.filter fun D => decide (C ∈ D)).length = if C.card = 1 then 2 else 1)
+    (fit : Feasible lengths draws candidate)
+    (value : weightedScore draws candidate = H.card * draws.length + 2*((∑ i, lengths i) - H.card)) :
+    Maximizes lengths draws candidate ∧
+      ∀ B, Maximizes lengths draws B →
+        B.length = 1 + ((∑ i, lengths i) - H.card) ∧ pairs B = pairs [H] := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem windowFrequency :
+    ∀ A ∈ windowDraws 25, ∀ C ∈ A, C ≠ windowAnchor 25 →
+      ((windowDraws 25).filter fun D => decide (C ∈ D)).length =
+        if C.card = 1 then 2 else 1 := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem windowScore :
+    weightedScore (windowDraws 25) (windowDecode 25) = 98 := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem windowAnchored :
+    ∀ A ∈ windowDraws 25, ∃ T, A = windowAnchor 25 :: T ∧ windowAnchor 25 ∉ T := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem windowValid :
+    ∀ A ∈ windowDecode 25 :: windowDraws 25, Valid (windowLengths 25) A := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem windowFeasible :
+    Feasible (windowLengths 25) (windowDraws 25) (windowDecode 25) := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem windowMetrics :
+    (pairs [windowAnchor 25]).card = 1 ∧
+      ∀ A ∈ windowDraws 25, pairs [windowAnchor 25] ⊆ pairs A ∧
+        122 ≤ (pairs A).card ∧ A.length ≤ 5 := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem windowDecodeStats :
+    (windowDraws 25).length = 24 ∧ (windowDecode 25).length = 26 ∧
+      pairs (windowDecode 25) = pairs [windowAnchor 25] := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem windowEffect :
+    ∀ R ∈ windowDraws 25, 26/5 ≤ expansion (windowDecode 25) R ∧
+      precision (windowDecode 25) R = 1 ∧ «recall» (windowDecode 25) R ≤ 1/122 := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem windowMaximizer :
+    Maximizes (windowLengths 25) (windowDraws 25) (windowDecode 25) ∧
+      ∀ B : Alignment 25, Maximizes (windowLengths 25) (windowDraws 25) B →
+        weightedScore (windowDraws 25) B = 98 ∧ B.length = 26 ∧
+        pairs B = pairs [windowAnchor 25] ∧
+        ∀ R ∈ windowDraws 25, 26/5 ≤ expansion B R ∧
+          precision B R = 1 ∧ «recall» B R ≤ 1/122 := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem star_singleton_count (n i : ℕ) (hn : 4 ≤ n) (hi : 1 ≤ i) (hi' : i ≤ n) :
+    ((Ico 1 n).filter fun j =>
+      j = i ∨ j + 1 = i ∨ (i = 1 ∧ j = 2) ∨ (i = n ∧ j + 2 = n)).card = 2 := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem star_interval_count (n l r : ℕ) (hlr : l < r) :
+    ((Ico 1 n).filter fun j => (l = 1 ∧ j = r + 1) ∨ (r = n ∧ j + 2 = l)).card =
+      if (l = 1 ∧ r + 1 < n) ∨ (r = n ∧ 3 ≤ l) then 1 else 0 := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem star_severity (n j : ℕ) (hn : 4 ≤ n) (hj : 1 ≤ j) (hj' : j < n) :
+    let k := 1 + (j - 1).choose 2 + (n - j - 1).choose 2
+    let d : ℕ := 3 + (if 1 < j then 1 else 0) + (if j + 1 < n then 1 else 0)
+    4 ≤ d ∧ d ≤ 5 ∧ 4 + (n - 2) * (n - 4) ≤ 4 * k ∧
+      ((n : ℚ) + 1) / 5 ≤ ((n : ℚ) + 1) / d ∧
+      (1 : ℚ) / k ≤ 4 / (4 + ((n - 2 : ℕ) : ℚ) * (n - 4 : ℕ)) := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem star_limits :
+    Tendsto (fun n : ℕ => ((n : ℚ) + 1) / 5) atTop atTop ∧
+      Tendsto (fun n : ℕ => (4 : ℚ) / (4 + ((n - 2 : ℕ) : ℚ) * (n - 4 : ℕ)))
+        atTop (𝓝 0) := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem refinement_valid {m : ℕ} (lengths : Counts m) (R : Alignment m) (hR : Valid lengths R)
+    (parts : Column m → Alignment m)
+    (sub : ∀ C ∈ R, ∀ D ∈ parts C, D.Nonempty ∧ D ⊆ C)
+    (one : ∀ C ∈ R, ∀ p ∈ C, ((parts C).filter fun D => decide (p ∈ D)).length = 1) :
+    Valid lengths (R.flatMap parts) := by
+  sorry
+end
+
+section
+open DecodingAttribution
 theorem common_alignment {m : ℕ} (lengths : Counts m) (B R : Alignment m)
     (hB : Valid lengths B) (hR : Valid lengths R) :
     Valid lengths (overlapAlignment B R) ∧
       pairs (overlapAlignment B R) = pairs B ∩ pairs R := by
   sorry
+end
 
-/-- Theorem 2. Each attribution corner is compatible with the same point alignments. -/
+section
+open DecodingAttribution
+theorem refinement_iff {m : ℕ} (lengths : Counts m) (R : Alignment m) (hR : Valid lengths R)
+    (P : Finset (Homology m)) :
+    (P ⊆ pairs R ∧ ∃ A : Alignment m, Valid lengths A ∧ pairs A = P) ↔
+    ∃ parts : Column m → Alignment m,
+      (∀ C ∈ R, ∀ D ∈ parts C, D.Nonempty ∧ D ⊆ C) ∧
+      (∀ C ∈ R, ∀ p ∈ C, ((parts C).filter fun D => decide (p ∈ D)).length = 1) ∧
+      pairs (R.flatMap parts) = P := by
+  sorry
+end
+
+section
+open DecodingAttribution
 theorem attributionCorners {m : ℕ} (lengths : Counts m) (B R : Alignment m)
     (hB : Valid lengths B) (hR : Valid lengths R)
     (hM : (misses B R).Nonempty) :
@@ -124,15 +255,52 @@ theorem attributionCorners {m : ℕ} (lengths : Counts m) (B R : Alignment m)
         pairs B ∩ pairs R ⊆ pairs E ∧ pairs E ⊆ pairs S ∧ pairs S ⊆ pairs R ∧
         attribution B R S E = triple := by
   sorry
+end
 
-/-- Section 4. The draw-mean «recall» is the mean inclusion probability of reference pairs. -/
+section
+open DecodingAttribution
+theorem attribution_total {m : ℕ} (B R S E : Alignment m) :
+    let t := attribution B R S E
+    t.1 + t.2.1 + t.2.2 = (misses B R).card := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem attribution_simplex {m : ℕ} (lengths : Counts m) (B R : Alignment m)
+    (hB : Valid lengths B) (hR : Valid lengths R) (hm : (misses B R).Nonempty)
+    (x y z : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z) (total : x+y+z = 1) :
+    let M := (misses B R).card
+    ∃ (p : Fin 3 → ℝ) (S E : Fin 3 → Alignment m),
+      (∀ i, 0 ≤ p i) ∧ (∑ i, p i) = 1 ∧
+      (∀ i, Valid lengths (S i) ∧ Valid lengths (E i) ∧
+        pairs B ∩ pairs R ⊆ pairs (E i) ∧ pairs (E i) ⊆ pairs (S i) ∧ pairs (S i) ⊆ pairs R) ∧
+      (∑ i, p i * (attribution B R (S i) (E i)).1) / M = x ∧
+      (∑ i, p i * (attribution B R (S i) (E i)).2.1) / M = y ∧
+      (∑ i, p i * (attribution B R (S i) (E i)).2.2) / M = z := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem paired_omissions {m : ℕ} (B A R : Alignment m) :
+    (misses B R).card = (misses B R ∩ misses A R).card + (misses B R ∩ pairs A).card ∧
+    «recall» A R - «recall» B R =
+      (((misses B R ∩ pairs A).card : ℚ) - (misses A R ∩ pairs B).card) / (pairs R).card := by
+  sorry
+end
+
+section
+open DecodingAttribution
 theorem recall_mean_frequency {m : ℕ} (draws : List (Alignment m)) (R : Alignment m)
     (hDraws : draws ≠ []) (hR : (pairs R).Nonempty) :
     mean (draws.map fun A => «recall» A R) =
       (∑ e ∈ pairs R, pairFrequency draws e) / (pairs R).card := by
   sorry
+end
 
-/-- Section 4. Signed decomposition of «recall» loss and expansion on fixed draws. -/
+section
+open DecodingAttribution
 theorem same_draw_decomposition {m : ℕ} (draws : List (Alignment m)) (B R : Alignment m)
     (hDraws : draws ≠ []) (hR : (pairs R).Nonempty) (hColumns : R ≠ []) :
     (1 - «recall» B R =
@@ -142,5 +310,81 @@ theorem same_draw_decomposition {m : ℕ} (draws : List (Alignment m)) (B R : Al
       (mean (draws.map fun A => (A.length : ℚ)) / R.length - 1) +
         ((B.length : ℚ) - mean (draws.map fun A => (A.length : ℚ))) / R.length) := by
   sorry
+end
+
+section
+open DecodingAttribution
+theorem signed_recall {m : ℕ} (draws : List (Alignment m)) (B R : Alignment m)
+    (hDraws : draws ≠ []) (hR : (pairs R).Nonempty) :
+    mean (draws.map fun A => «recall» A R) - «recall» B R =
+      ((∑ e ∈ misses B R, pairFrequency draws e) -
+        ∑ e ∈ pairs R ∩ pairs B, (1 - pairFrequency draws e)) / (pairs R).card := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem gap_swap {m : ℕ} (A R : Alignment m) :
+    precision A R - «recall» A R = -(precision R A - «recall» R A) := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem gap_bounds {m : ℕ} (A R : Alignment m) :
+    -1 ≤ precision A R - «recall» A R ∧ precision A R - «recall» A R ≤ 1 := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem gap_exchange {ι : Type} [Fintype ι] {m : ℕ} (A : ι → Alignment m)
+    (mass : ι → ι → ℝ) (symm : ∀ i j, mass i j = mass j i) :
+    ∑ i, ∑ j, mass i j * ((precision (A i) (A j) - «recall» (A i) (A j) : ℚ) : ℝ) = 0 := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem gap_tail {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    {n : ℕ} (hn : 0 < n) (X : Fin n → Ω → ℝ)
+    (indep : iIndepFun X μ) (meas : ∀ i, AEMeasurable (X i) μ)
+    (bounded : ∀ i, ∀ᵐ ω ∂μ, X i ω ∈ Set.Icc (-1) 1)
+    (center : ∀ i, ∫ ω, X i ω ∂μ = 0)
+    (report : Ω → ℝ) (d b : ℝ) (hdb : b ≤ d) :
+    μ.real {ω | d ≤ report ω ∧ report ω - (∑ i, X i ω) / n ≤ b} ≤
+      Real.exp (-(n : ℝ)*(d-b)^2/2) := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem benchmark_bound :
+    Real.exp (-(1192 : ℝ)*((0.12 : ℝ)-0.045)^2/2) < 1/25 := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem pair_order {m : ℕ} (lengths : Counts m) (E : Alignment m) (h : Valid lengths E)
+    (a b : Fin m) (i j k l : ℕ) (hij : ((a, i), (b, j)) ∈ pairs E)
+    (hkl : ((a, k), (b, l)) ∈ pairs E) :
+    (i < k ∧ j < l) ∨ (i = k ∧ j = l) ∨ (k < i ∧ l < j) := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem conflict_bound {m : ℕ} {ι : Type} [DecidableEq ι]
+    (lengths : Counts m) (E : Alignment m) (h : Valid lengths E)
+    (a b : Fin m) (S : Finset ι) (x y rank : ι → ℕ) (K : ℕ)
+    (bounded : ∀ t ∈ S, rank t < K)
+    (separate : ∀ t ∈ S, ∀ u ∈ S, rank t = rank u →
+      ((x t < x u ∧ y t < y u) ∨ (x t = x u ∧ y t = y u) ∨
+        (x u < x t ∧ y u < y t)) → t = u) :
+    S.card - K ≤
+      (S.filter fun t => ((a, x t), (b, y t)) ∉ pairs E).card := by
+  sorry
+end
 
 end DecodingAttributionChallenge

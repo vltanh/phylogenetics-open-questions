@@ -2,33 +2,36 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
 \newtheorem{theorem}{Theorem}
-\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{proposition}{Proposition}
 \newcommand{\Pairs}{\mathcal P}
 \newcommand{\score}{\operatorname{SP}}
+\newcommand{\precis}{\operatorname{Prec}}
 \title{Decoder-induced underalignment and the attribution of missed protein homologies}
-\author{The-Anh Vu-Le\thanks{Directed the research and packaging. OpenAI Codex developed the arguments and drafted the manuscript, checks, and Lean source.}}
+\author{The-Anh Vu-Le}
 \date{December 2026}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Nute, Saleh and Warnow report that BAli-Phy underaligned their biological protein benchmarks relative to structural references, while its expansion ratios were close to one on their simulations relative to known evolutionary alignments. We prove a distinct possible mechanism. The default residue-weighted column decoder in BAli-Phy 2.3.8 can give a longer alignment than every draw even under a calibrated posterior and an exact common structural and evolutionary reference. We also show that the reported point alignments cannot identify the shares of missed pairs due to reference errors, structural--evolutionary disagreement, or genuine evolutionary omissions. A within-posterior comparison quantifies the contribution of summarizing a fixed collection of draws.
+Why did BAli-Phy underalign biological protein benchmarks but show little such tendency in simulations? The historical weighted decoder can produce arbitrarily low recall and arbitrarily high expansion even with a correct finite posterior and an exact reference. For a single family, unrestricted latent structural and evolutionary alignments can explain the same omissions in incompatible ways. Cross-family constraints carry information. Among repeated sequence pairs in the study project's biological files, at least 17.3\% of the reference-link occurrences missed by posterior decoding must fall outside any one common order-preserving evolutionary relation, conditional on identifying molecules by label and sequence. The bound leaves reference errors and structural disagreement confounded. Family-matched point estimates differ substantially in precision and expansion despite nearly equal mean recall. Estimating the effect of decoding requires the effective posterior draws.
 \end{abstract}
 
 \section{The observation and the evidence}
 
-Nute, Saleh and Warnow \cite[Evaluation Criteria, Fig.~3, Fig.~7, Conclusions]{nute} compared BAli-Phy 2.3.8 posterior-decoding point alignments with 1,192 biological references from BAliBASE, Homstrad, Mattbench and Sisyphus, and with known evolutionary alignments for 120 simulations. The biological benchmarks contained four to 25 sequences. The simulations had 27 taxa and used a tree estimated from a single Homstrad family, two substitution-rate settings and three indel-rate settings. They overlapped some biological summary ranges, but neither the comparison targets nor the data-generating conditions were paired family by family. The paper reports a 0.13 average precision--recall gap on biological data and average precision and recall within 0.01 for each simulation condition. It proposes reference errors, disagreement between structural and evolutionary alignment targets, and model misspecification, potentially acting together.
+Nute, Saleh and Warnow \cite[Evaluation Criteria, Figs.~1, 3 and 7, Conclusions]{nute} evaluated BAli-Phy on 1,192 biological protein alignments with 4 to 25 sequences from BAliBASE, Homstrad, Mattbench and Sisyphus. Their 120 simulations used a tree estimated for a 27-taxon serine protease family, two substitution rates and three indel rates. Biological comparisons used structural benchmarks, whereas simulations used the generating alignments. The regimes differ both in target and in data generation. The biological means of precision and recall were reported as 0.80 and 0.67 \cite[Table S1]{data}. The simulation means differed by at most 0.01 within each condition. The authors ask how much to attribute to reference error, structural versus evolutionary disagreement and model misspecification.
 
-Let a residue be identified by its sequence and its ungapped position. An alignment of fixed sequences is an ordered partition into nonempty columns with at most one residue per sequence in each column, appearing in sequence order. Write $\Pairs(A)$ for the unordered pairs of cross-sequence residues in the same column, and $L(A)$ for the column count. On common residue coordinates and for positive denominators, the reported SP-score is $\score(A,R)=|\Pairs(A)\cap\Pairs(R)|/|\Pairs(R)|$, the Modeler score is $|\Pairs(A)\cap\Pairs(R)|/|\Pairs(A)|$, and the expansion ratio is $L(A)/L(R)$.
+Let a residue be identified by its sequence and its ungapped position. An alignment of fixed sequences is an ordered partition into nonempty columns with at most one residue per sequence in each column, appearing in sequence order. Write $\Pairs(A)$ for the unordered pairs of cross-sequence residues in the same column, and $L(A)$ for the column count. On common residue coordinates and for positive denominators, the reported SP-score is $\score(A,R)=|\Pairs(A)\cap\Pairs(R)|/|\Pairs(R)|$, the Modeler score is $|\Pairs(A)\cap\Pairs(R)|/|\Pairs(A)|$, and the expansion ratio is $L(A)/L(R)$. Write $\precis(A,R)$ for precision (Modeler) and call $\score(A,R)$ recall. Define a ratio with zero denominator to be zero for the pair metrics. A reference pair is a claim about the target, whose correctness depends on the criterion used.
 
-Warnow \cite[\S3.5]{warnow} revisits the contrast and again leaves the relative contributions unknown. Gupta, Zaharias and Warnow \cite[\S2 and Discussion]{gupta} subsequently studied fixed-guide-tree posterior decoding on simulations with version 3.5.0 and left biological benchmarks for further evaluation. Seo, Redelings and Thorne \cite[Results from Probabilistic Alignment Experiment, Table~3 and Database Analyses]{seo} compared summaries and draws for simulated three-taxon nucleotide alignments and reported gap/substitution dependence in 908 of 1,390 structurally informed protein alignments. Those outcomes concern different simulation conditions or different statistics. Sumanaweera et al. \cite[\S3]{sumanaweera} quantified divergence-dependent disagreement between a pairwise sequence-alignment distribution and structural correspondences. Sadowski and Taylor \cite[\S\S2--3]{sadowski} tested consistency among structural methods through transitive comparisons. These studies support measuring uncertainty and using independent audit criteria. They do not measure the competing contributions to the same BAli-Phy benchmark omissions. A companion repository draft for nute2019.2 \cite{companion} studies a distinct rate-mixture perturbation that changes the posterior being decoded.
+Warnow \cite[\S3.5]{warnow} revisits the contrast and again leaves the relative contributions unknown. Gupta, Zaharias and Warnow \cite[\S2 and Discussion]{gupta} subsequently studied fixed-guide-tree posterior decoding on simulations with version 3.5.0 and left biological benchmarks for further evaluation. Seo, Redelings and Thorne \cite[Results from Probabilistic Alignment Experiment, Table~3 and Database Analyses]{seo} compared summaries and draws for simulated three-taxon nucleotide alignments and rejected gap and substitution independence at nominal level 0.05 in 908 of 1,390 structurally informed protein alignments. Those outcomes concern different simulation conditions or different statistics. Sumanaweera et al. \cite[\S3]{sumanaweera} quantified divergence-dependent disagreement between a pairwise sequence-alignment distribution and structural correspondences. Sadowski and Taylor \cite[\S\S2--3]{sadowski} tested consistency among structural methods through transitive comparisons. Edgar \cite{edgar} examined reliability and scoring conventions in protein benchmarks. These studies motivate independent audit criteria. They leave open the competing contributions to the same BAli-Phy benchmark omissions. A companion repository draft for nute2019.2 \cite{companion} studies a distinct rate-mixture perturbation that changes the posterior being decoded.
 
 \section{Underalignment under a calibrated posterior}
 
-For the historical weighted decoder, take a finite multiset of complete alignment draws. Each nonempty column induces a directed step from its vector of per-sequence emitted counts before the column to the vector afterward. A candidate path uses observed steps with successive emitted counts equal. Different steps can come from different draws. The weight of a column $C$ is its size $|C|$ times its frequency as a bare column, with separate occurrences at different emitted-count states pooled. The decoder maximizes the sum along the path. Multiplying all scores by the number of draws yields integers. This is the default \texttt{wsum} case of \texttt{alignment-max} in the 2.3.8 source \cite[lines 75--82, 406--489, 626--657]{software}. The paper specifies posterior decoding. The analysis below concerns this weighted option and does not require inferring unreported command-line options.
+For the historical weighted decoder, take a finite multiset of complete alignment draws. An admissible path emits every residue exactly once and in row order. Each nonempty column induces a directed step from its vector of per-sequence emitted counts before the column to the vector afterward. A candidate path uses observed steps with successive emitted counts equal. Different steps can come from different draws. The weight of a column $C$ is its size $|C|$ times its frequency as a bare column, with separate occurrences at different emitted-count states pooled. The decoder maximizes the sum along the path. Multiplying all scores by the number of draws yields integers.
+
+The study describes posterior decoding after 32 independent 48-hour runs, a 25\% burn-in and thinning by ten. The overview and discussion name version 2.3.8 and the methods list 2.3.6 \cite{nute}. The weighted objective is the default \texttt{wsum} in both versions \cite{software}. The wrapper invokes \texttt{alignment-max} without changing this objective on its weighted path. The loader can subsample, with a default cap of 1,000. Throughout, the effective draws are the alignments actually scored. These source facts do not determine how the historical runs were pooled.
 
 \begin{theorem}[A calibrated counterexample]\label{thm:decoder}
-There is a four-sequence posterior law on four equally likely valid alignments of length four, each with seven homologous pairs, for which every maximizing weighted decoding path has length five and contains exactly the six pairs shared by all draws. Relative to any possible true alignment in the law, the decoded alignment has expansion ratio $5/4$, Modeler score $1$ and SP-score $6/7$.
+There is a four-sequence posterior law on four equally likely valid alignments of length four, each with seven homologous pairs, for which the unique maximizing weighted decoding path has length five and contains exactly the six pairs shared by all draws. Relative to any possible true alignment in the law, the decoded alignment has expansion ratio $5/4$, Modeler score $1$ and SP-score $6/7$.
 \end{theorem}
 \begin{proof}
 Take sequences $\texttt{GAA},\texttt{GAA},\texttt{G},\texttt{G}$. The four initial \texttt{G} residues form a common anchor column. Write $x_1,x_2$ and $y_1,y_2$ for the two remaining residues of the first and second sequences. Use the following four post-anchor paths, each with weight $1/4$.
@@ -43,10 +46,30 @@ Take sequences $\texttt{GAA},\texttt{GAA},\texttt{G},\texttt{G}$. The four initi
 \]
 This is also the exact posterior in a simple finite indel experiment. The common ancestral local sequence is \texttt{GA}. The first two lineages each retain the ancestral \texttt{A} and independently insert one identical letter immediately before or after it with equal probability. The other two lineages lose the \texttt{A}. The four histories give the same observed sequences. When two insertions share one slot, put the first sequence's insertion before the second sequence's insertion. This fixes an order of nonhomologous residues without changing any evolutionary pair. The ideal structural and evolutionary pair targets may both retain the ancestral pairs. This construction uses the decoder's objective, without assuming this finite experiment is BAli-Phy's default generative model.
 
-Each possible singleton tail column occurs twice and each paired tail column occurs once. With count weights, all tail steps therefore have weight two. The all-singleton path $x_1,y_1,x_2,y_2$ is feasible by using the prefix of path 22 and the suffix of path 11. It earns tail weight eight. Any admissible path with at least one paired tail column has at most three tail steps and earns at most six. The anchor contributes 16 and is mandatory. Thus every optimum uses four tail singletons and has only the six pairs among the four anchor residues, while every true alignment has those six plus one.
+Each singleton tail column occurs twice and each paired tail column once, so each tail step has count weight two. A step is indexed by the numbers already emitted on the first and second tails. Besides the paths in the table, splicing at state $(1,1)$ yields the all-singleton path $x_1,y_1,x_2,y_2$ and the path with both diagonal pairs. These exhaust the graph since all other shared internal states have either a unique prefix or a unique suffix. The mandatory anchor contributes 16. The respective totals are 24 for the singleton path, 22 for each draw and 20 for the path with both pairs. The singleton path recovers only the anchor pairs.
 \end{proof}
 
-With the same four histories, a reference selected as any one of the four truths has posterior-mean recall $25/28$ because exactly one quarter of the draws recovers its tail pair. The decoded recall $6/7=24/28$ is lower by $1/28$. The mean draw length equals the true length. If the posterior instead puts all weight on any one supported alignment, its only path recovers the truth exactly. Hence, a difference in conditional ambiguity is sufficient to create a contrast between two study regimes even when each has a correct inference law and exact reference.
+For each supported truth the mean draw precision and recall are both $25/28$, since one quarter of the draws recovers its tail pair. Decoding lowers recall by $1/28$ and increases expansion by $1/4$. If all draws equal the truth, only the truth is feasible. Thus two regimes can differ through ambiguity alone.
+
+\begin{proposition}[Severity at fixed and growing taxon counts]\label{prop:window}
+For every $n\ge4$ there is a calibrated finite posterior on $n$ sequences such that, against any supported truth, every optimum has precision one, expansion at least $(n+1)/5$ and recall at most $4/(4+(n-2)(n-4))$. At $n=25$, expansion is at least $26/5$ and recall is at most $1/122$.
+\end{proposition}
+\begin{proof}
+Give rows 1 and 2 a shared anchor \texttt{G}, followed by one \texttt{A} in every row, including rows 1 and 2. For $j$ uniform on $1,\ldots,n-1$, put the anchor first and use tail columns
+\[
+ [1,j-1],\quad \{j\},\quad \{j+1\},\quad [j+2,n],
+\]
+omitting empty intervals. Entries denote row indices. On a star tree, the root can carry the anchor and two ancestral \texttt{A} residues. Retain the anchor only in the first two rows and the respective ancestral tail residues only in the left and right intervals. Rows $j,j+1$ have independent origins for their single inserted residues, ordered as displayed. The shared choice of $j$ couples the deletions. All observations coincide across histories, so the prior is the posterior.
+
+Use one copy of each draw. An interior singleton $i$ occurs at $j=i-1,i$, and the endpoints occur at $1,2$ and $n-2,n-1$, respectively. Each wider interval occurs once. The path of consecutive singletons is feasible since draw $j=i$ supplies step $i<n$ after exactly the first $i-1$ tail residues, and draw $n-1$ supplies the last. Every valid path emits the same number of residues. After the mandatory anchor, a singleton earns two per residue and a wider column earns one. Thus every optimum has score $2(n-1)+2n$, length $n+1$ and only the anchor pair.
+
+A draw has length $d=3+\mathbf1_{\{j>1\}}+\mathbf1_{\{j+1<n\}}$ between four and five. Its pair count $k$ satisfies
+\[
+ k=1+\binom{j-1}{2}+\binom{n-j-1}{2},
+ \qquad 4k=4+(n-2)(n-4)+(2j-n)^2 .
+\]
+Recall is $1/k$. For $n=25$ the square is at least one, hence $k\ge122$. The expansion bound diverges and the recall bound tends to zero. This limit concerns the objective with the full support retained, requiring a sample cap of at least $n-1$ if a cap is used.
+\end{proof}
 
 \section{Limits of attribution from point alignments}
 
@@ -54,7 +77,7 @@ For a decoded alignment $B$ and reference $R$, the observed reference misses are
 \[
 M=(M\setminus\Pairs(S))\ \dot\cup\ ((M\cap\Pairs(S))\setminus\Pairs(E))\ \dot\cup\ (M\cap\Pairs(S)\cap\Pairs(E)).
 \]
-These are reference pairs unsupported by the structural criterion, structurally supported pairs without common descent, and true evolutionary pairs omitted by the report. This last count includes errors from several sources. Theorem~\ref{thm:decoder} shows that it cannot be identified with model misspecification.
+These are reference pairs unsupported by the structural criterion, structurally supported pairs without common descent, and structurally supported evolutionary pairs omitted by the report. This last count includes errors from several sources. Theorem~\ref{thm:decoder} shows that it cannot be identified with model misspecification.
 
 \begin{theorem}[Unidentified attribution shares]\label{thm:nonid}
 For any two valid alignments $B,R$ of the same sequences with $M\ne\varnothing$, the point alignments and their scores are compatible with assigning all missed pairs to any one of the three categories. This holds even among worlds with $\Pairs(B)\cap\Pairs(R)\subseteq\Pairs(E)\subseteq\Pairs(S)\subseteq\Pairs(R)$ and valid alignment paths. Over mixtures of observationally identical worlds, every expected attribution vector in the simplex is attainable.
@@ -65,9 +88,15 @@ Split each reference column according to its intersection with columns of $B$, u
 
 Holding fixed separate simulation outputs with known alignment truth does not change the construction, which varies only the latent biological alignments. Actual biological contributions require additional evidence. The mixture conclusion concerns expected shares. Integer-valued shares within one fixed dataset can be constrained by transitivity of column membership.
 
-\section{A comparison that can be measured on held-fixed draws}
+Under the nesting in Theorem~\ref{thm:nonid} the possible integer counts admit an exact description. A subset of $\Pairs(R)$ is realizable precisely when obtained by partitioning each reference column into nonempty pieces. Indeed, apply the intersection construction with any realizing alignment in place of $B$. Conversely, emitting the pieces in any order within their parent preserves validity. For each column take the pieces of $H$ as indivisible blocks. Combine them into groups for $E$, then combine those groups for $S$. Write $h,e,s,r$ for the sums of $\binom{w}{2}$ over pieces of width $w$ at the respective levels $H,E,S,R$. Sum
+\[
+ (r-s,\ s-e,\ e-h)
+\]
+over the columns for every such choice of nested partitions. These are exactly the attainable vectors since pair inclusion forces refinement within a column. For a single triple split into singletons by $H$, the evolutionary pair count can be zero, one or three, never two.
 
-Let $A_1,\ldots,A_K$ be the posterior draws used to calculate $B$ and let $p_e$ be the fraction of draws containing pair $e$. Bars below denote the mean over those draws. Algebra gives
+\section{What a retained sample can test}
+
+Assume $K>0$ and $|\Pairs(R)|>0$. Let $A_1,\ldots,A_K$ be the posterior draws used to calculate $B$ and let $p_e$ be the fraction of draws containing pair $e$. Bars below denote the mean over those draws. Algebra gives
 \begin{align*}
 1-\score(B,R)&=(1-\overline{\score(A_i,R)})
  +\big(\overline{\score(A_i,R)}-\score(B,R)\big),\\
@@ -75,14 +104,89 @@ Let $A_1,\ldots,A_K$ be the posterior draws used to calculate $B$ and let $p_e$ 
 \frac{L(B)}{L(R)}-1&=\left(\frac{\overline{L(A_i)}}{L(R)}-1\right)
  +\frac{L(B)-\overline{L(A_i)}}{L(R)}.
 \end{align*}
-The second term on each loss line measures the signed change from reporting the decoder instead of a draw. It holds the input, fitted posterior sample and benchmark target fixed. The first terms can still contain evolutionary and structural discrepancy, reference error, fit, sampling, and limited information. A positive excess under the historical decoder is a falsifiable prediction of the mechanism in Theorem~\ref{thm:decoder}. An empirical contrast should report these terms within each family and under simulation conditions matched by the taxon count, length, and divergence range, without treating matching on these summaries as proof that the data-generating laws coincide. A comparison using biological structural references and simulated evolutionary truth still compares different targets.
+The second term on each loss line is the signed effect of reporting $B$ in place of a uniform draw from the same sample. In particular, separating the recovered and missed pairs gives
+\[
+ \overline{\score(A_i,R)}-\score(B,R)=
+ \frac{\sum_{e\in M}p_e-\sum_{e\in\Pairs(R)\cap\Pairs(B)}(1-p_e)}{|\Pairs(R)|}.
+\]
+Both terms in the numerator matter. The mean draw loss itself may reflect information limits, reference error, model fit or sampling error.
 
-The Dryad archive describes the reference and posterior-decoding point alignments \cite{data}. Its listed files do not document retained posterior draws. The public file route also returned HTTP 403 in this work. The executable independently enumerates the synthetic decoder paths and checks the two loss identities there. No empirical decomposition of the 2019 benchmark is asserted.
+\begin{proposition}[An exchangeability test]\label{prop:test}
+Define $D(A,R)=\precis(A,R)-\score(A,R)$. For each of $n>0$ families, let $X_i$ be the mean of $D$ over its effective draws against its reference. Suppose each draw and reference have an exchangeable joint law on a finite alignment space, with a fixed positive number of draws per family. If the $X_i$ are independent across families and $U$ is the mean reported point gap, then for $b\le d$,
+\[
+ \Pr\!\left(U\ge d,\ U-\overline X\le b\right)
+ \le \exp\!\left(-n(d-b)^2/2\right).
+\]
+\end{proposition}
+\begin{proof}
+Swapping the arguments interchanges recall and precision. Antisymmetry gives mean zero by pairing each ordered outcome with its reverse. Linearity gives $\mathbb E X_i=0$ without independence among draws, and $|X_i|\le1$. The event forces $\sum_i X_i\ge n(d-b)$, so Hoeffding's inequality \cite{hoeffding} gives the bound.
+\end{proof}
 
-\begin{thebibliography}{9}
+If each published mean is rounded to the nearest hundredth, Table S1 gives $U\ge0.12$. For $n=1192$, $d=0.12$ and $b=0.045$, the bound is $e^{-3.3525}<1/25$. This joint event bound is unconditional. It supplies no probability conditional on observing $U$. Exchangeability would follow, for example, from a correct posterior and draws independent of the evolutionary truth given the input, each with that posterior law. Structural references, selection effects and repeated proteins can invalidate the assumptions. Evaluating the statistic requires the draws.
+
+\section{What the archived point estimates show}
+
+\subsection{Matched families}
+
+The supplement \cite[\S1.3]{data} points to the study project \cite{project}. Its processed data identify BAli-Phy estimates as PD and MAP. Its plotting code already compares them. For each database, intersect the BPPD, BPMAP and TCoffee family identifiers and require 4 to 25 sequences. This follows the size restriction and addresses the T-Coffee failures discussed in Supplementary Section 2.3. It does not enforce successful completion of every other method. The intersection contains 659 BAliBASE families against 658 in Fig.~1 \cite{nute}. The remaining database totals agree, without establishing identity of membership. All estimates here concern the project intersection.
+
+Match the rows by their file identifiers and require identical ungapped sequences. Score every residue of the reference, without a core-column restriction. Each joint column index in two alignments contributes $\binom{w}{2}$ matching pairs for its $w$ residues. Grouping by all three column indices counts reference links recovered by both reports. Recall and precision agree with the project fields \texttt{1-SPFN} and \texttt{1-SPFP} to within $10^{-8}$. The CSV field \texttt{SP-Score} averages the two. Mattbench TL568 predicts no pairs under PD, for which the project reports zero precision. Suppress all-gap columns for expansion. Retaining them as in the project changes the overall MAP expansion from 1.2476 to 1.2484 and leaves the PD value unchanged.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+ &\multicolumn{3}{c}{PD}&\multicolumn{3}{c}{MAP}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+ &Recall&Precision&Expansion&Recall&Precision&Expansion\\
+\midrule
+BAliBASE &.6728&.8133&1.6061&.6724&.7571&1.4217\\
+Homstrad &.8024&.8629&1.2239&.7981&.8089&1.0754\\
+Mattbench &.5139&.6634&1.3364&.5223&.5153&.9334\\
+Sisyphus &.6879&.8006&1.3990&.6770&.7070&1.1343\\
+\midrule
+Family mean &.6723&.7965&1.4689&.6717&.7220&1.2476\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Mean precision and expansion are higher for PD in each database. The mean PD precision gap is 0.1242. Rounding the separate means before subtraction yields 0.13. Removing TL568 gives a gap of 0.1243. If the BAliBASE discrepancy consists of one extra entry, omitting any such entry leaves PD recall in $[0.6719,0.6729]$, precision in $[0.7962,0.7972]$ and expansion in $[1.4662,1.4696]$.
+
+Write $A$ for MAP and $B$ for PD. Split $M$ into pairs recovered by $A$ and pairs missed by both. The difference in recall is
+\[
+ \score(A,R)-\score(B,R)
+ =\frac{|M\cap\Pairs(A)|-|(\Pairs(R)\setminus\Pairs(A))\cap\Pairs(B)|}{|\Pairs(R)|}.
+\]
+Averaged as fractions of the reference within each family, MAP alone recovers 0.03331, PD alone recovers 0.03387 and both miss 0.29443. Thus the mean recall change of $-0.00055$ masks substantial turnover. The change lies in $[-0.00119,-0.00044]$ after any single BAliBASE omission. The historical logger can save a joint state on a posterior record while alignment files have a separate sampling schedule \cite{software}. A MAP label establishes neither a marginal alignment mode nor membership in the draws scored for PD. This comparison cannot replace the same-draw test.
+
+\subsection{A restriction from repeated molecules}
+
+Assume that rows within the same database with the same original identifier and identical ungapped sequence represent the same molecule. Use the full original field before the renamed token in the name map, including annotations. Some Sisyphus labels include family identifiers. Matching by accession alone would define a different population. For each repeated pair of such molecules assume a common evolutionary homology relation representable by an order-preserving alignment. Keep one token for each occurrence of a missed reference link in each family. A token records the two ungapped positions $(x,y)$ in a fixed row order.
+
+\begin{theorem}[Conflict certificate]\label{thm:rank}
+For one molecule pair suppose $T$ tokens are assigned ranks in $\{0,\ldots,K-1\}$. Require that distinct tokens of equal rank have distinct coordinates and that neither coordinate pair is strictly smaller in both positions. At least $T-K$ tokens are outside the common evolutionary relation.
+\end{theorem}
+\begin{proof}
+Any two true links either have the same coordinates or increase strictly together. Indeed, compare their witnessing columns. Within one column there is at most one residue per row, and between columns each row advances strictly on its occupied positions. Thus rank is injective on true tokens. Summing this bound over disjoint molecule pairs counts each missed occurrence at most once.
+\end{proof}
+
+To construct ranks, order by increasing $x$, then decreasing $y$. Enumerate copies at equal coordinates by increasing serial number from zero. For each key $(y,\text{serial})$ in this order take the first rank whose last key is lexicographically at least that key, appending a new rank if necessary. Replace the last key at that rank. The last keys stay strictly increasing across ranks, permitting binary search. Within a rank keys are nonincreasing, so $y$ never increases, and copies at identical coordinates must occupy distinct ranks. The checker tests the equal-rank condition directly. Optimality of the assignment is unnecessary for the bound.
+
+In the project intersection the repeated pairs contribute 302,027 missed occurrences. The sums of $T-K$ are 52,272 for BAliBASE and 26 for Mattbench. The other databases contribute none under the stated matching rule. At least 52,298 of the 302,027 repeated-pair misses (about 17.32\%) must fall outside the shared evolutionary relation. Across all 6,503,175 missed occurrences, this guarantees at least 0.80\% under the same assumptions. These fractions weight occurrences, whereas the preceding table weights families. Excluding pairs with either identifier beginning with \texttt{seq} irrespective of case gives $52{,}038/300{,}620$ in the restricted subset. Even deleting all certificates involving any one omitted BAliBASE family leaves a lower bound of 29,522 occurrences.
+
+These exclusions place mass in the union of the first two categories in Section 3. A disagreement can reflect the reference, the structural target or failure of the common-molecule or alignment assumptions. For example, label reuse and rearrangements require separate checks. The bound gives no partition of the remaining mass.
+
+\section{What remains to measure}
+
+The project observations constrain a biological subset. They leave the cause of the contrast with simulations open. A direct study would retain the exact family lists, scoring commands and effective draws, score draws and point estimates on the same residues and report both signed terms in Section 4. Independent structural adjudication and evolutionary evidence are needed on the disputed links. Controlled simulations could vary the generating law and the fitted law separately at matched length, divergence and taxon count, evaluating the same decoder against known evolutionary truth. Neither matching on these summaries nor a point score isolates model misspecification.
+
+\begin{thebibliography}{99}
 \bibitem{nute} M. Nute, E. Saleh, T. Warnow, Evaluating statistical multiple sequence alignment in comparison to other alignment methods on protein data sets. \emph{Syst. Biol.} 68(3), 396--411, 2019. \href{https://doi.org/10.1093/sysbio/syy068}{DOI}.
 \bibitem{warnow} T. Warnow, Revisiting evaluation of multiple sequence alignment methods. \emph{Methods Mol. Biol.} 2231, 299--317, 2021. \href{https://doi.org/10.1007/978-1-0716-1036-7_17}{DOI}.
-\bibitem{software} B. Redelings and M. Suchard, \texttt{alignment-max.C}, BAli-Phy release 2.3.8, commit \texttt{e0c7c5847994d699e61ebd21814b46c0630d5603}. \href{https://github.com/bredelings/BAli-Phy/blob/e0c7c5847994d699e61ebd21814b46c0630d5603/src/tools/alignment-max.C}{Pinned implementation}.
+\bibitem{software} B. Redelings, M. Suchard and contributors, BAli-Phy. Source trees for \href{https://github.com/bredelings/BAli-Phy/tree/c1109600da939e6043e400ba8abe9a59775590fe}{2.3.6} and \href{https://github.com/bredelings/BAli-Phy/tree/e0c7c5847994d699e61ebd21814b46c0630d5603}{2.3.8}. See \texttt{alignment-max.C}, \texttt{alignment-util.C}, \texttt{bp-analyze.pl}, \texttt{loggers.C} and \texttt{logger.C}.
+\bibitem{project} E. Saleh and collaborators, \href{https://github.com/ehsansaleh/msaevaluation/tree/b90ebced78df90e6624402a4c304542b1196e755}{study project, revision b90ebced78df}. See the sampled data, processed alignments, method tables and plotting script.
+\bibitem{edgar} R. C. Edgar, Quality measures for protein alignment benchmarks. \emph{Nucleic Acids Res.} 38, 2145--2153, 2010. \href{https://doi.org/10.1093/nar/gkp1196}{DOI}.
+\bibitem{hoeffding} W. Hoeffding, Probability inequalities for sums of bounded random variables. \emph{J. Amer. Statist. Assoc.} 58, 13--30, 1963. \href{https://doi.org/10.1080/01621459.1963.10500830}{DOI}.
 \bibitem{gupta} M. Gupta, P. Zaharias, T. Warnow, Accurate large-scale phylogeny-aware alignment using BAli-Phy. \emph{Bioinformatics} 37(24), 4677--4683, 2021. \href{https://doi.org/10.1093/bioinformatics/btab555}{DOI}.
 \bibitem{seo} T.-K. Seo, B. D. Redelings, J. L. Thorne, Correlations between alignment gaps and nucleotide substitution or amino acid replacement. \emph{PNAS} 119(34), e2204435119, 2022. \href{https://doi.org/10.1073/pnas.2204435119}{DOI}.
 \bibitem{sumanaweera} D. Sumanaweera et al., On the reliability and the limits of inference of amino acid sequence alignments. \emph{Bioinformatics} 38(Suppl. 1), i255--i263, 2022. \href{https://doi.org/10.1093/bioinformatics/btac247}{DOI}.
