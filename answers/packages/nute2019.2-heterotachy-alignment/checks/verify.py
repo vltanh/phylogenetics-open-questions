@@ -2,7 +2,9 @@
 
 from fractions import Fraction as F
 from itertools import combinations, product
-from math import prod
+from math import prod, exp, fsum
+
+import simulate as sim
 
 LEAVES = tuple(range(4))
 SHIFTS = tuple(product((-1, 1), repeat=3))
@@ -100,7 +102,36 @@ def check(pi, all_patterns=True):
     print(f"alphabet {len(pi)}, constant-pattern shift {d}")
 
 
+def transition_checks():
+    for strength in (0., 2., 4.):
+        for favored in sim.AA:
+            pi = sim.distribution(None, favored, strength, 0)
+            equilibrium = [exp(strength if x == favored else 0)/(19+exp(strength)) for x in sim.AA]
+            assert max(abs(a-b) for a,b in zip(pi,equilibrium)) < 1e-14
+
+            def matrix(t):
+                return [sim.distribution(x, favored, strength, t) for x in sim.AA]
+
+            a,b,ab = map(matrix,(sim.PENDANT,sim.INNER,sim.PENDANT+sim.INNER))
+            for i,j in product(range(20),repeat=2):
+                assert abs(a[i][j]*pi[i]-a[j][i]*pi[j]) < 1e-14
+                assert abs(ab[i][j]-fsum(a[i][k]*b[k][j] for k in range(20))) < 1e-14
+                if strength==0:
+                    assert abs(a[i][j]-(.05+.55*((i==j)-.05))) < 1e-14
+    for rep in range(sim.REPLICATES):
+        masks = {tuple(tuple(c=='-' for c in row) for row in sim.generate(rep,m).values())
+                 for m in sim.REGIMES}
+        assert len(masks)==1
+    u,d = F(55,100),F(42,100)
+    prob = [F(1,20)+F(19,20)*(u+i*d)*(u+j*d) for i,j in product((-1,1),repeat=2)]
+    assert sum(prob)/4 == (1+19*u*u)/20
+    cov = sum(x*x for x in prob)/4-(sum(prob)/4)**2
+    assert cov == F(19,20)**2*(2*u*u*d*d+d**4)
+    print('Sister-match covariance in a block', cov, float(cov))
+
+
 if __name__ == "__main__":
+    transition_checks()
     check((F(1, 3), F(2, 3)))
     check((F(1, 2), F(1, 3), F(1, 6)))
     check((F(1, 4),) * 4)
