@@ -1,30 +1,78 @@
 module
-
 public import SparseQuest.Model
-
-@[expose] public section
+public import SparseQuest.Design
+public import SparseQuest.GadgetDefs
+public import SparseQuest.StreamDefs
+public section
 
 namespace SparseQuestChallenge
-
 open SparseQuest
-open MeasureTheory
+open Finset MeasureTheory ProbabilityTheory
 
-/-- An incompatible pair has a quartet witness using any prescribed anchor. -/
+section
+open SparseQuest
+theorem compatibleCard {α : Type*} [DecidableEq α] (V : Finset α) (r : α)
+    (Y : Finset (Split α)) (inV : r ∈ V) (enough : 4 ≤ V.card)
+    (compatible : CompatibleSet Y) (valid : ∀ A ∈ Y, ValidSplit V r A) :
+    Y.card ≤ V.card - 3 := by
+  sorry
+end
+
+section
+open SparseQuest
+theorem binaryMaximal {α : Type*} [DecidableEq α] (V : Finset α)
+    (r : α) (T Y : Finset (Split α)) (inV : r ∈ V) (enough : 4 ≤ V.card)
+    (binary : BinarySystem V r T) (contained : T ⊆ Y) (compatible : CompatibleSet Y)
+    (valid : ∀ A ∈ Y, ValidSplit V r A) : Y = T := by
+  sorry
+end
+
+section
+open SparseQuest
+theorem cross_conflict {α : Type*} [DecidableEq α] (V : Finset α)
+    (r : α) (T U : Finset (Split α)) (inV : r ∈ V) (enough : 4 ≤ V.card)
+    (treeT : BinarySystem V r T) (treeU : BinarySystem V r U) (diff : U ≠ T) :
+    ∃ A ∈ T, ∃ B ∈ U, Conflict A B := by
+  sorry
+end
+
+section
+open SparseQuest
+theorem compatible_restrictions {α : Type*} [DecidableEq α] (A B q : Finset α)
+    (u v : Resolution α) (h : ¬ Conflict A B) (ha : restrictSplit A q = some u)
+    (hb : restrictSplit B q = some v) : u = v := by
+  sorry
+end
+
+section
+open SparseQuest
 theorem anchorWitness {α : Type*} [DecidableEq α] (V : Finset α)
     (r : α) (A B : Split α) (inV : r ∈ V)
     (validA : ValidSplit V r A) (validB : ValidSplit V r B)
     (cross : Conflict A B) :
     ∃ q ⊆ V, q.card = 4 ∧ r ∈ q ∧ Witnesses q A B := by
   sorry
+end
 
-/-- Maximal compatible split systems from binary trees admit no extra split. -/
-theorem binaryMaximal {α : Type*} [DecidableEq α] (V : Finset α)
-    (r : α) (T Y : Finset (Split α)) (inV : r ∈ V) (enough : 4 ≤ V.card)
-    (binary : BinarySystem V r T) (contained : T ⊆ Y) (compatible : CompatibleSet Y)
-    (valid : ∀ A ∈ Y, ValidSplit V r A) : Y = T := by
+section
+open SparseQuest
+theorem anchoredResolution {α : Type*} [DecidableEq α] (V : Finset α) (r : α)
+    (T : Finset (Split α)) (binary : BinarySystem V r T) (q : Finset α)
+    (sub : q ⊆ V) (four : q.card = 4) (anchor : r ∈ q) :
+    ∃ u : Resolution α, Displays T (q, u) := by
   sorry
+end
 
-/-- Theorem 1, exact recovery, query bound and unique sparse optimizer. -/
+section
+open SparseQuest
+theorem totalResolution {α : Type*} [DecidableEq α] (V : Finset α) (r : α)
+    (T : Finset (Split α)) (inV : r ∈ V) (binary : BinarySystem V r T) (q : Finset α)
+    (sub : q ⊆ V) (four : q.card = 4) : ∃ u : Resolution α, Displays T (q, u) := by
+  sorry
+end
+
+section
+open SparseQuest
 theorem exactAdaptive {α : Type*} [DecidableEq α] (V : Finset α)
     (r : α) (X T : Finset (Split α)) (inV : r ∈ V) (enough : 4 ≤ V.card)
     (binary : BinarySystem V r T) (contained : T ⊆ X)
@@ -36,9 +84,162 @@ theorem exactAdaptive {α : Type*} [DecidableEq α] (V : Finset α)
         ∀ U : Finset (Split α), BinarySystem V r U → U ⊆ X → U ≠ T →
           score U qs < score T qs := by
   sorry
+end
 
-/-- Theorem 3, a nonadaptive set of witnesses separates all competing binary
-split systems, with the same deterministic error and erasure margin. -/
+section
+open SparseQuest
+theorem streamStack {α : Type*} [DecidableEq α] (V : Finset α)
+    (live : Finset (Split α)) (x : α) (inside : x ∈ V) (stack : List (Split α))
+    (ordered : stack.Pairwise (fun A B => A.card ≤ B.card))
+    (covers : ∀ A ∈ live, A ∈ stack ↔ x ∈ A) :
+    let top := (stack.find? fun A => decide (A ∈ live)).getD V
+    top ∈ insert V live ∧ x ∈ top ∧ ∀ B ∈ live, x ∈ B → top.card ≤ B.card := by
+  sorry
+end
+
+section
+open SparseQuest
+theorem streamConflict {α : Type*} [DecidableEq α] (V : Finset α)
+    (live : Finset (Split α)) (S : Split α) (top : α → Split α)
+    (inside : S ⊆ V) (within : ∀ A ∈ live, A ⊆ V)
+    (compat : CompatibleSet live) (order : ∀ A ∈ live, S.card ≤ A.card)
+    (tops : ∀ x ∈ S, top x ∈ insert V live ∧ x ∈ top x ∧
+      ∀ A ∈ live, x ∈ A → (top x).card ≤ A.card)
+    (x y : α) (hx : x ∈ S) (hy : y ∈ S)
+    (diff : top x ≠ top y) (smaller : (top x).card ≤ (top y).card) :
+    top x ∈ live ∧ Conflict (top x) S := by
+  sorry
+end
+
+section
+open SparseQuest
+theorem streamTop {α : Type*} [DecidableEq α] (V : Finset α)
+    (live : Finset (Split α)) (S : Split α) (top : α → Split α)
+    (inside : S ⊆ V) (within : ∀ A ∈ live, A ⊆ V)
+    (compat : CompatibleSet live) (order : ∀ A ∈ live, S.card ≤ A.card)
+    (tops : ∀ x ∈ S, top x ∈ insert V live ∧ x ∈ top x ∧
+      ∀ A ∈ live, x ∈ A → (top x).card ≤ A.card) :
+    (∀ x ∈ S, ∀ y ∈ S, top x = top y) ↔ CompatibleSet (insert S live) := by
+  sorry
+end
+
+section
+open SparseQuest
+theorem streamLoses {α : Type*} [DecidableEq α] (X : Finset (Split α))
+    (A B : Split α) (o : Query α) (ha : A ∈ X) (hb : B ∈ X)
+    (wit : Witnesses o.1 A B) :
+    screenPair X A B o ⊂ X ∧
+      ∀ C ∈ X, C ∉ screenPair X A B o →
+        (C = A ∨ C = B) ∧ ∃ u, restrictSplit C o.1 = some u ∧ u ≠ o.2 := by
+  sorry
+end
+
+section
+open SparseQuest
+theorem streamInvariant {α : Type*} [DecidableEq α] (r : α)
+    (X T Y : Finset (Split α)) (qs : List (Query α))
+    (run : PairTrace r T X qs Y) (compat : CompatibleSet T) (contained : T ⊆ X) :
+    T ⊆ Y ∧ Y ⊆ X ∧ qs.length + Y.card ≤ X.card ∧
+    (∀ o ∈ qs, r ∈ o.1 ∧ Displays T o) ∧
+    ∀ U : Finset (Split α), CompatibleSet U → U ⊆ X → (∀ o ∈ qs, Displays U o) → U ⊆ Y := by
+  sorry
+end
+
+section
+open SparseQuest
+theorem streamExists {α : Type*} [DecidableEq α] (V : Finset α) (r : α)
+    (X T : Finset (Split α)) (inV : r ∈ V) (enough : 4 ≤ V.card)
+    (binary : BinarySystem V r T) (contained : T ⊆ X)
+    (valid : ∀ A ∈ X, ValidSplit V r A) :
+    ∃ qs, PairTrace r T X qs T := by
+  sorry
+end
+
+section
+open SparseQuest
+theorem streamRecovery {α : Type*} [DecidableEq α] (V : Finset α) (r : α)
+    (X T Y : Finset (Split α)) (qs : List (Query α))
+    (inV : r ∈ V) (enough : 4 ≤ V.card)
+    (binary : BinarySystem V r T) (contained : T ⊆ X)
+    (valid : ∀ A ∈ X, ValidSplit V r A)
+    (run : PairTrace r T X qs Y) (terminal : CompatibleSet Y) :
+    Y = T ∧ qs.length + Y.card ≤ X.card ∧ qs.length ≤ X.card - (V.card - 3) ∧
+    (qs.dedup.map Prod.fst).Nodup ∧
+    ∀ U : Finset (Split α), BinarySystem V r U → U ⊆ X → U ≠ T →
+      score U qs < score T qs ∧ score U qs.dedup < score T qs.dedup := by
+  sorry
+end
+
+section
+open SparseQuest
+theorem transcriptCount {α β γ : Type*} [DecidableEq β]
+    (C : Finset γ) (answer : γ → α → β)
+    (two : ∀ q, (C.image fun t => answer t q).card ≤ 2)
+    (probe : List β → α) (j : ℕ) :
+    (C.image fun t => transcript probe (answer t) j).card ≤ 2 ^ j := by
+  sorry
+end
+
+section
+open SparseQuest
+theorem deterministicLower {α β γ : Type*} [DecidableEq β]
+    (C : Finset γ) (answer : γ → α → β)
+    (two : ∀ q, (C.image fun t => answer t q).card ≤ 2)
+    (k j : ℕ) (size : C.card = 2 ^ k)
+    (probe : List β → α) (guess : List β → γ)
+    (success : ∀ t ∈ C, guess (transcript probe (answer t) j) = t) : k ≤ j := by
+  sorry
+end
+
+section
+open SparseQuest
+theorem randomizedLower {α β γ Ω : Type*} [DecidableEq β] [MeasurableSpace Ω]
+    (C : Finset γ) (answer : γ → α → β)
+    (two : ∀ q, (C.image fun t => answer t q).card ≤ 2)
+    (k j : ℕ) (size : C.card = 2 ^ k)
+    (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (probe : Ω → List β → α) (guess : Ω → List β → γ)
+    (events : ∀ t ∈ C, MeasurableSet {ω | guess ω (transcript (probe ω) (answer t) j) = t}) :
+    ∃ t ∈ C, μ.real {ω | guess ω (transcript (probe ω) (answer t) j) = t} ≤
+      (2 : ℝ) ^ j / 2 ^ k := by
+  sorry
+end
+
+section
+open SparseQuest
+theorem gadget (k : ℕ) :
+    let V : Finset (GadgetTaxon k) := Finset.univ
+    let r : GadgetTaxon k := Sum.inl 0
+    V.card = 3 * k + 3 ∧
+    ∃ (X : Finset (Split (GadgetTaxon k))) (C : Finset (Finset (Split (GadgetTaxon k))))
+      (answer : Finset (Split (GadgetTaxon k)) → GadgetQuery k → Resolution (GadgetTaxon k)),
+      X.card = V.card - 3 + k ∧ (∀ A ∈ X, ValidSplit V r A) ∧ C.card = 2 ^ k ∧
+      (∀ T, T ∈ C ↔ BinarySystem V r T ∧ T ⊆ X) ∧
+      (∀ T ∈ C, ∀ q : GadgetQuery k, Displays T (q.val, answer T q)) ∧
+      (∀ q, (C.image fun T => answer T q).card ≤ 2) := by
+  sorry
+end
+
+section
+open SparseQuest
+theorem transversalGap {α : Type*} [DecidableEq α] (V : Finset α)
+    (r : α) (X T U : Finset (Split α)) (inV : r ∈ V) (enough : 4 ≤ V.card)
+    (treeT : BinarySystem V r T) (treeU : BinarySystem V r U)
+    (admitT : T ⊆ X) (admitU : U ⊆ X) (diff : U ≠ T)
+    (S : Finset (Finset α)) (d e z : ℕ)
+    (witnesses : ∀ A ∈ X, ∀ B ∈ X, Conflict A B →
+      d ≤ (S.filter (fun q => Witnesses q A B)).card)
+    (qs : List (Query α)) (distinct : (qs.map Prod.fst).Nodup)
+    (observed : ∀ o ∈ qs, o.1 ∈ S)
+    (wrong : (qs.filter (fun o => decide
+      (¬ (T.filter (fun A => restrictSplit A o.1 = some o.2)).Nonempty))).length ≤ e)
+    (omitted : S.card - qs.length ≤ z) :
+    score U qs + d ≤ score T qs + 2 * e + z := by
+  sorry
+end
+
+section
+open SparseQuest
 theorem transversalMargin {α : Type*} [DecidableEq α] (V : Finset α)
     (r : α) (X T U : Finset (Split α)) (inV : r ∈ V) (enough : 4 ≤ V.card)
     (treeT : BinarySystem V r T) (treeU : BinarySystem V r U)
@@ -54,8 +255,94 @@ theorem transversalMargin {α : Type*} [DecidableEq α] (V : Finset α)
     (omitted : S.card - qs.length ≤ z) (margin : 2 * e + z < d) :
     score U qs < score T qs := by
   sorry
+end
 
-/-- Theorem 4, fixed perfect path bound before any empirical deviation. -/
+section
+open SparseQuest
+theorem activeBound {α : Type*} [DecidableEq α] (V : Finset α) (r : α)
+    (X : Finset (Split α)) (F : Finset (Finset (Split α)))
+    (inV : r ∈ V) (enough : 4 ≤ V.card) (nonempty : F.Nonempty)
+    (feasible : ∀ T ∈ F, BinarySystem V r T ∧ T ⊆ X) :
+    let K := X.filter fun A => ∀ T ∈ F, A ∈ T
+    let U := F.biUnion id
+    K.card + U.card ≥ 2 * (V.card - 3) ∧ (U \ K).card ≤ 2 * (X.card - (V.card - 3)) := by
+  sorry
+end
+
+section
+open SparseQuest
+theorem posteriorMembership {α : Type*} [DecidableEq α] (V : Finset α) (r : α)
+    (F : Finset (Finset (Split α))) (inV : r ∈ V)
+    (binary : ∀ T ∈ F, BinarySystem V r T) (qs : List (Query α))
+    (valid : ∀ o ∈ qs, o.1 ⊆ V ∧ o.1.card = 4) (T : Finset (Split α)) :
+    T ∈ survivors F qs ↔ T ∈ F ∧ T ⊆ (survivors F qs).biUnion id := by
+  sorry
+end
+
+section
+open SparseQuest
+theorem posteriorBound {α : Type*} [DecidableEq α] (V : Finset α) (r : α)
+    (X : Finset (Split α)) (F : Finset (Finset (Split α)))
+    (inV : r ∈ V) (enough : 4 ≤ V.card) (nonempty : F.Nonempty)
+    (feasible : ∀ T ∈ F, BinarySystem V r T ∧ T ⊆ X) :
+    ∃ P : Finset (Finset (Finset (Split α))),
+      (∀ G, G ∈ P ↔ G.Nonempty ∧ ∃ qs : List (Query α),
+        (∀ o ∈ qs, o.1 ⊆ V ∧ o.1.card = 4) ∧ G = survivors F qs) ∧
+      P.card ≤ 4 ^ (X.card - (V.card - 3)) := by
+  sorry
+end
+
+section
+open SparseQuest
+theorem feasibleBound {α : Type*} [DecidableEq α] (V : Finset α) (r : α)
+    (X : Finset (Split α)) (F : Finset (Finset (Split α)))
+    (inV : r ∈ V) (enough : 4 ≤ V.card) (nonempty : F.Nonempty)
+    (feasible : ∀ T ∈ F, BinarySystem V r T ∧ T ⊆ X) :
+    F.card ≤ 2 ^ (X.card - (V.card - 3)) := by
+  sorry
+end
+
+section
+open SparseQuest
+theorem ternaryBound {α : Type*} [DecidableEq α] (V : Finset α) (r : α)
+    (X : Finset (Split α)) (F : Finset (Finset (Split α)))
+    (inV : r ∈ V) (enough : 4 ≤ V.card) (nonempty : F.Nonempty)
+    (feasible : ∀ T ∈ F, BinarySystem V r T ∧ T ⊆ X) :
+    ∃ P : Finset (Finset (Finset (Split α))),
+      (∀ G, G ∈ P ↔ G.Nonempty ∧ ∃ qs : List (Query α),
+        (∀ o ∈ qs, o.1 ⊆ V ∧ o.1.card = 4) ∧ G = survivors F qs) ∧
+      P.card ≤ 3 ^ (X.card - (V.card - 3)) := by
+  sorry
+end
+
+section
+open SparseQuest
+theorem depthZero {H Q B : Type*} (label : H → Q → B) (S : Finset H) (ne : S.Nonempty) :
+    Solvable label S 0 ↔ S.card ≤ 1 := by
+  sorry
+end
+
+section
+open SparseQuest
+theorem minimaxStep {H Q B : Type*} [DecidableEq B] (label : H → Q → B) (S : Finset H)
+    (ne : S.Nonempty) (d : ℕ) :
+    Solvable label S (d + 1) ↔ S.card ≤ 1 ∨
+      ∃ q : Q, ∀ b : B, (cell label S q b).Nonempty → Solvable label (cell label S q b) d := by
+  sorry
+end
+
+section
+open SparseQuest
+theorem informativeRoot {H Q B : Type*} [DecidableEq B] (label : H → Q → B) (S : Finset H)
+    (ne : S.Nonempty) (d : ℕ) (depth : Solvable label S (d + 1))
+    (least : ¬ Solvable label S d) :
+    ∃ q : Q, ∀ b : B, (cell label S q b).Nonempty →
+      (cell label S q b).card < S.card ∧ Solvable label (cell label S q b) d := by
+  sorry
+end
+
+section
+open SparseQuest
 theorem firstError {α β Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (probe : List β → α)
     (trueAnswer : α → β) (estimate : Ω → α → β) (L : ℕ) (η : ENNReal)
@@ -64,13 +351,105 @@ theorem firstError {α β Ω : Type*} [MeasurableSpace Ω]
     μ {ω | transcript probe (estimate ω) L ≠ transcript probe trueAnswer L} ≤
       (L : ENNReal) * η := by
   sorry
+end
 
-/-- The confidence-set rule keeps a population minimizer under uniform
-score approximation on one support. -/
+section
+open SparseQuest
 theorem confidenceContains {β : Type*} (f fh : β → ℝ)
     (truth bestObserved : β) (s : ℝ)
     (best : ∀ u, f truth ≤ f u) (bound : ∀ u, |fh u - f u| ≤ s) :
     fh truth ≤ fh bestObserved + 2 * s := by
   sorry
+end
+
+section
+open SparseQuest
+theorem confidenceSingleton {β : Type*} (f fh : β → ℝ)
+    (truth bestObserved : β) (s : ℝ)
+    (gap : ∀ u, u ≠ truth → f truth + 4 * s < f u)
+    (observed : ∀ u, fh bestObserved ≤ fh u)
+    (bound : ∀ u, |fh u - f u| ≤ s) :
+    {u | fh u ≤ fh bestObserved + 2 * s} = {truth} := by
+  sorry
+end
+
+section
+open SparseQuest
+theorem scoreLipschitz {P F : Type*} [PseudoMetricSpace P] [PseudoMetricSpace F]
+    (flatten : P → F) (iso : Isometry flatten) (rankSet : Set F) (x y : P) :
+    |Metric.infDist (flatten x) rankSet - Metric.infDist (flatten y) rankSet| ≤ dist x y := by
+  sorry
+end
+
+section
+open SparseQuest
+theorem weightedHoeffding {ι Ω : Type*} [Fintype ι] [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (X : ι → Ω → ℝ) (w : ι → ℝ)
+    (indep : iIndepFun X μ) (meas : ∀ i, AEMeasurable (X i) μ)
+    (bounds : ∀ i, ∀ᵐ ω ∂μ, X i ω ∈ Set.Icc 0 1) (s : ℝ) (hs : 0 ≤ s) :
+    μ.real {ω | s ≤ |∑ i, w i * (X i ω - ∫ z, X i z ∂μ)|} ≤
+      2 * Real.exp (-2 * s^2 / (∑ i, w i ^ 2)) := by
+  sorry
+end
+
+section
+open SparseQuest
+theorem patternTail {ι Ω : Type*} [Fintype ι] [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (X : Fin 256 → ι → Ω → ℝ) (w : ι → ℝ)
+    (indep : ∀ j, iIndepFun (X j) μ) (meas : ∀ j i, AEMeasurable (X j i) μ)
+    (bounds : ∀ j i, ∀ᵐ ω ∂μ, X j i ω ∈ Set.Icc 0 1)
+    (p : EuclideanSpace ℝ (Fin 256)) (ph : Ω → EuclideanSpace ℝ (Fin 256))
+    (mean : ∀ j, p j = ∑ i, w i * ∫ z, X j i z ∂μ)
+    (emp : ∀ ω j, ph ω j = ∑ i, w i * X j i ω)
+    (s : ℝ) (hs : 0 < s) :
+    μ.real {ω | s ≤ dist (ph ω) p} ≤
+      512 * Real.exp (-2 * s^2 / (256 * ∑ i, w i ^ 2)) := by
+  sorry
+end
+
+section
+open SparseQuest
+theorem sitePath {α β ι Ω : Type*} [Fintype ι] [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (probe : List β → α) (trueAnswer : α → β) (estimate : Ω → α → β) (L : ℕ)
+    (X : α → Fin 256 → ι → Ω → ℝ) (w : ι → ℝ)
+    (indep : ∀ q j, iIndepFun (X q j) μ)
+    (meas : ∀ q j i, AEMeasurable (X q j i) μ)
+    (bounds : ∀ q j i, ∀ᵐ ω ∂μ, X q j i ω ∈ Set.Icc 0 1)
+    (p : α → EuclideanSpace ℝ (Fin 256)) (ph : α → Ω → EuclideanSpace ℝ (Fin 256))
+    (mean : ∀ q j, p q j = ∑ i, w i * ∫ z, X q j i z ∂μ)
+    (emp : ∀ q ω j, ph q ω j = ∑ i, w i * X q j i ω)
+    (f : α → β → EuclideanSpace ℝ (Fin 256) → ℝ)
+    (lip : ∀ q u x y, |f q u x - f q u y| ≤ dist x y)
+    (best : ∀ ω q u, f q (estimate ω q) (ph q ω) ≤ f q u (ph q ω))
+    (γ : ℝ) (hg : 0 < γ)
+    (gap : ∀ i < L, let q := probe (transcript probe trueAnswer i)
+      ∀ u, u ≠ trueAnswer q → f q (trueAnswer q) (p q) + γ ≤ f q u (p q)) :
+    μ.real {ω | transcript probe (estimate ω) L ≠ transcript probe trueAnswer L} ≤
+      (512 * L : ℝ) * Real.exp (-γ^2 / (512 * ∑ i, w i ^ 2)) := by
+  sorry
+end
+
+section
+open SparseQuest
+theorem filterEquivalent {α : Type*} [DecidableEq α] (V : Finset α) (r : α)
+    (T X : Finset (Split α)) (inV : r ∈ V) (tree : BinarySystem V r T)
+    (q : Finset α) (sub : q ⊆ V) (four : q.card = 4) (possible : Finset (Resolution α)) :
+    T ⊆ updateSets X q possible ↔ T ⊆ X ∧ ∃ u ∈ possible, Displays T (q, u) := by
+  sorry
+end
+
+section
+open SparseQuest
+theorem mandatoryCertified {α : Type*} [DecidableEq α] (V : Finset α) (r : α)
+    (T X : Finset (Split α)) (inV : r ∈ V) (tree : BinarySystem V r T)
+    (subT : T ⊆ X) (S : Finset (Finset α)) (possible : Finset α → Finset (Resolution α))
+    (valid : ∀ q ∈ S, q ⊆ V ∧ q.card = 4)
+    (covers : ∀ q ∈ S, ∃ u ∈ possible q, Displays T (q, u)) (A : Split α)
+    (mandatory : ∀ U, BinarySystem V r U → U ⊆ X →
+      (∀ q ∈ S, U ⊆ updateSets X q (possible q)) → A ∈ U) :
+    A ∈ T := by
+  sorry
+end
 
 end SparseQuestChallenge

@@ -4,6 +4,8 @@
 from functools import cache
 from itertools import combinations, product
 from random import Random
+from math import comb
+from solver import stream, policy, enumerate_trees, representatives
 
 
 @cache
@@ -92,6 +94,11 @@ def test_constrained_sets():
             assert len(signatures) == len(feasible)
             for truth in feasible:
                 observations = adaptive(allowed, truth)
+                result, pairs = stream(n, allowed, lambda q: displayed(truth, q))
+                assert result == truth and len(pairs) <= len(allowed)-(n-3)
+                assert [t for t in feasible if all(
+                    displayed(t, q) == label for q, label in set(pairs)
+                )] == [truth]
                 assert [t for t in feasible if all(
                     displayed(t, q) == label for q, label in observations.items()
                 )] == [truth]
@@ -150,11 +157,76 @@ def orient(split, taxa):
     return taxa - split if 0 in split else split
 
 
+def check_policy(n, allowed, family):
+    assert family == enumerate_trees(n, allowed)
+    if not family:
+        return
+    k = len(allowed)-(n-3)
+    fixed = frozenset.intersection(*family)
+    assert len(family) <= 2**k
+    assert len(frozenset.union(*family)-fixed) <= 2*k
+    pool = representatives(n, fixed)
+    assert len(pool) <= comb(k+3, 4)
+    depth, moves, states = policy(family, pool, displayed)
+    all_q = set(map(frozenset, combinations(range(n), 4)))
+    other, _, all_states = policy(family, all_q, displayed)
+    assert states == all_states and depth == other <= k
+    assert len(states) <= 3**k
+    assert sum(map(len, states)) <= 4**k
+    assert len({frozenset.union(*s) for s in states}) == len(states)
+    for truth in family:
+        state = family
+        for _ in range(depth):
+            if len(state) == 1:
+                break
+            q = moves[state]
+            state = frozenset(t for t in state if displayed(t, q) == displayed(truth, q))
+        assert state == {truth}
+
+
+def test_policies():
+    rng = Random(1544)
+    for n in (4, 5, 6, 7):
+        universe = trees(n)
+        splits = frozenset.union(*universe)
+        if n <= 5:
+            pools = (frozenset(sub) for m in range(len(splits)+1) for sub in combinations(splits, m))
+        else:
+            pools = (frozenset.union(*rng.sample(universe, 3)) for _ in range(50))
+        for allowed in pools:
+            check_policy(n, allowed, frozenset(t for t in universe if t <= allowed))
+
+
+def spine(k):
+    blocks = [frozenset(range(a, a+3)) for a in range(3, 3*k+3, 3)]
+    fixed = frozenset(blocks) | {frozenset(range(2, a)) for a in range(6, 3*k+4, 3)}
+    options = [(frozenset((a, b)), frozenset((a, c))) for a, b, c in map(sorted, blocks)]
+    return fixed, options
+
+
+def test_spine():
+    for k in (1, 2, 3, 4, 5, 6, 66, 333):
+        n = 3*k+3
+        fixed, options = spine(k)
+        pool = fixed | {s for pair in options for s in pair}
+        truth = fixed | {pair[i % 2] for i, pair in enumerate(options)}
+        assert len(pool) == n-3+k and len(truth) == n-3
+        tree, probes = stream(n, pool, lambda q: displayed(truth, q))
+        assert tree == truth and len(probes) == len(set(probes)) == k
+        if k <= 6:
+            feasible = enumerate_trees(n, pool)
+            depth, _, states = policy(feasible, representatives(n, fixed), displayed)
+            assert len(feasible) == 2**k and depth == k
+            assert len(states) == 3**k and sum(map(len, states)) == 4**k
+
+
 def main():
     checked, noisy = test_constrained_sets()
     gadgets = test_sharp_examples()
-    print(f"Verified {checked} constrained targets, {noisy} corrupted instances, "
-          f"and {gadgets} sharp gadget configurations.")
+    assert min(checked, noisy, gadgets) > 0
+    test_policies()
+    test_spine()
+    print("Recovery, budget, score, corruption and minimax checks passed.")
 
 
 if __name__ == "__main__":
