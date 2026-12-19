@@ -1,6 +1,6 @@
 # Which component skeletons dominate the reticulation-visible count?
 
-[Chang and Fuchs, Section 5](https://doi.org/10.1007/s11538-024-01309-w) ask which terms of their equation (3) control the sum over all reticulation counts. The sum weights each possibly multifurcating component graph by the number of one-component reconstructions. A count of unweighted skeletons at a fixed degree profile answers a different question. The [archived formulation](https://github.com/formal-phylogenetics/lean4-phylo-library/blob/1902133f51dd36a553df644cf03a1f2bbc1b747b/papers/lean4-phylo-combinatorics/chang2024/questions.toml#L11) specifies the intended component-graph approach.
+[Chang and Fuchs, Section 5](https://doi.org/10.1007/s11538-024-01309-w) ask which terms of their equation (3) control the sum over all reticulation counts. The sum weights each possibly multifurcating component graph by the number of one-component reconstructions. A count of unweighted skeletons at a fixed degree profile answers a different question. The [archived formulation](../../../questions/chang2024.2.json) specifies the intended component-graph approach.
 
 ## Weighted enumeration
 

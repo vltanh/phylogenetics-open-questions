@@ -1,6 +1,6 @@
 # Computing agreement forests on multiple binary trees
 
-`shi2014-parameterized.1` · Section 5 (Conclusion), p. 10. [Original paper](https://github.com/formal-phylogenetics/lean4-phylo-library/blob/1902133f51dd36a553df644cf03a1f2bbc1b747b/papers/lean4-phylo-geometry/shi2014-parameterized/paper.pdf#page=10) · [Archived source formulation](https://github.com/formal-phylogenetics/lean4-phylo-library/blob/1902133f51dd36a553df644cf03a1f2bbc1b747b/papers/lean4-phylo-geometry/shi2014-parameterized/questions.toml#L4)
+`shi2014-parameterized.1` · Section 5 (Conclusion), p. 10. [Original paper](https://doi.org/10.1016/j.tcs.2013.12.025) · [Archived source formulation](../../../questions/shi2014-parameterized.1.json)
 
 Improve further the running time of the parameterized algorithms for the Maximum Agreement Forest problem on multiple binary phylogenetic trees ($O(3^k n)$ for rooted trees, $O(4^k n)$ for unrooted trees), which seems to require new observations and new algorithmic techniques.
 

@@ -1,6 +1,6 @@
 # Unique realization of incomplete trinet reports
 
-`huber2012.6` · Section 8 (Discussion), p. 735. [Original paper](https://github.com/formal-phylogenetics/lean4-phylo-library/blob/1902133f51dd36a553df644cf03a1f2bbc1b747b/papers/lean4-phylo-network/huber2012/paper.pdf#page=22) · [Archived source formulation](https://github.com/formal-phylogenetics/lean4-phylo-library/blob/1902133f51dd36a553df644cf03a1f2bbc1b747b/papers/lean4-phylo-network/huber2012/questions.toml#L67)
+`huber2012.6` · Section 8 (Discussion), p. 735. [Original paper](https://link.springer.com/content/pdf/10.1007/s00453-012-9659-x#page=22) · [Archived source formulation](../../../questions/huber2012.6.json)
 
 Is it NP-complete to decide whether an arbitrary set of 1-nested trinets encodes a 1-nested network?
 

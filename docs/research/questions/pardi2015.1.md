@@ -1,6 +1,6 @@
 # Identify an obstruction to equivalent networks with distinct path lengths
 
-`pardi2015.1` · Methods, Uniqueness of the Canonical Form for Networks Satisfying the NELP Property, p. 20. [Original paper](https://github.com/formal-phylogenetics/lean4-phylo-library/blob/1902133f51dd36a553df644cf03a1f2bbc1b747b/papers/lean4-phylo-network/pardi2015/paper.pdf#page=20) · [Archived source formulation](https://github.com/formal-phylogenetics/lean4-phylo-library/blob/1902133f51dd36a553df644cf03a1f2bbc1b747b/papers/lean4-phylo-network/pardi2015/questions.toml#L4)
+`pardi2015.1` · Methods, Uniqueness of the Canonical Form for Networks Satisfying the NELP Property, p. 20. [Original paper](https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1004135&type=printable) · [Archived source formulation](../../../questions/pardi2015.1.json)
 
 Conjecture: a funnel-free network satisfying the NELP property cannot be indistinguishable from a funnel-free network violating the NELP property, so that networks with the NELP property have a unique canonical form among all networks.
 

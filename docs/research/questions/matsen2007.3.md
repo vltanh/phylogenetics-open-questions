@@ -1,6 +1,6 @@
 # Quantify exact mimicry and incorrect Euclidean reconstruction
 
-`matsen2007.3` · Final section (before the Acknowledgements), p. 771. [Original paper](https://github.com/formal-phylogenetics/lean4-phylo-library/blob/1902133f51dd36a553df644cf03a1f2bbc1b747b/papers/lean4-phylo-algebraic/matsen2007/paper.pdf#page=5) · [Archived source formulation](https://github.com/formal-phylogenetics/lean4-phylo-library/blob/1902133f51dd36a553df644cf03a1f2bbc1b747b/papers/lean4-phylo-algebraic/matsen2007/questions.toml#L36)
+`matsen2007.3` · Final section (before the Acknowledgements), p. 771. [Original paper](https://doi.org/10.1080/10635150701627304) · [Archived source formulation](../../../questions/matsen2007.3.json)
 
 How often does mixed branch repulsion occur when the branch lengths are chosen at random?
 

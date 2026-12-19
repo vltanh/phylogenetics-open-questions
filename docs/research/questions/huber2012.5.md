@@ -1,6 +1,6 @@
 # Aho cuts and cycle alternatives for incomplete trinets
 
-`huber2012.5` · Section 8 (Discussion), p. 735. [Original paper](https://github.com/formal-phylogenetics/lean4-phylo-library/blob/1902133f51dd36a553df644cf03a1f2bbc1b747b/papers/lean4-phylo-network/huber2012/paper.pdf#page=22) · [Archived source formulation](https://github.com/formal-phylogenetics/lean4-phylo-library/blob/1902133f51dd36a553df644cf03a1f2bbc1b747b/papers/lean4-phylo-network/huber2012/questions.toml#L60)
+`huber2012.5` · Section 8 (Discussion), p. 735. [Original paper](https://link.springer.com/content/pdf/10.1007/s00453-012-9659-x#page=22) · [Archived source formulation](../../../questions/huber2012.5.json)
 
 Is there an Aho-type algorithm to decide whether an arbitrary (not necessarily dense) set of 1-nested trinets encodes a 1-nested network, and can it be adapted into Min-Cut type algorithms for building 1-nested networks from trinet sets?
 

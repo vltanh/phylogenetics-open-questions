@@ -1,6 +1,6 @@
 # Sequence length with rates across sites
 
-`daskalakis2011.4` · Section 8 (Conclusion), p. 188. [Original paper](https://github.com/formal-phylogenetics/lean4-phylo-library/blob/1902133f51dd36a553df644cf03a1f2bbc1b747b/papers/lean4-phylo-statistics/daskalakis2011/paper.pdf#page=40) · [Archived source formulation](https://github.com/formal-phylogenetics/lean4-phylo-library/blob/1902133f51dd36a553df644cf03a1f2bbc1b747b/papers/lean4-phylo-statistics/daskalakis2011/questions.toml#L61)
+`daskalakis2011.4` · Section 8 (Conclusion), p. 188. [Original paper](https://link.springer.com/content/pdf/10.1007/s00440-009-0246-2.pdf#page=40) · [Archived source formulation](../../../questions/daskalakis2011.4.json)
 
 Can the short-branch phylogeny reconstruction results, in particular the logarithmic sequence-length bounds, be extended to models in which a rate drawn independently at each site multiplies all edge lengths?
 

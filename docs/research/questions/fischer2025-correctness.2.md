@@ -1,6 +1,6 @@
 # Global parsimony in the range of Fischer's Theorem 3
 
-[Question](../../../questions/fischer2025-correctness.2.json) · [Discussion on p. 632](https://github.com/formal-phylogenetics/lean4-phylo-library/blob/1902133f51dd36a553df644cf03a1f2bbc1b747b/papers/lean4-phylo-gene-tree/fischer2025-correctness/paper.pdf#page=18) · [Source formulation](https://github.com/formal-phylogenetics/lean4-phylo-library/blob/1902133f51dd36a553df644cf03a1f2bbc1b747b/papers/lean4-phylo-gene-tree/fischer2025-correctness/questions.toml#L11)
+[Question](../../../questions/fischer2025-correctness.2.json) · [Discussion on p. 632](https://link.springer.com/content/pdf/10.1007/s00026-024-00725-y.pdf#page=18) · [Source formulation](../../../questions/fischer2025-correctness.2.json)
 
 For a binary tree $T$ on $n$ labelled leaves, take all binary characters of exact score $k>0$ on $T$. Fischer's Theorem 3 proves strict preference over NNI neighbors for $n>9k-11+\sqrt{9k^2-22k+17}$. Does this hold against every distinct binary competitor?
 

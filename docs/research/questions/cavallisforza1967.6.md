@@ -1,6 +1,6 @@
 # Likelihood over population tree forms
 
-`cavallisforza1967.6` · Choice of promising forms, p. 557 · [Original paper](https://github.com/formal-phylogenetics/lean4-phylo-library/blob/1902133f51dd36a553df644cf03a1f2bbc1b747b/papers/lean4-phylo-gene-tree/cavallisforza1967/paper.pdf) · [Archived formulation](https://github.com/formal-phylogenetics/lean4-phylo-library/blob/1902133f51dd36a553df644cf03a1f2bbc1b747b/papers/lean4-phylo-gene-tree/cavallisforza1967/questions.toml#L39)
+`cavallisforza1967.6` · Choice of promising forms, p. 557 · [Original paper](https://doi.org/10.1111/j.1558-5646.1967.tb03411.x) · [Archived formulation](../../../questions/cavallisforza1967.6.json)
 
 The joint product in the source is unbounded on every rooted binary form with at least three contemporary populations. It can assign equal coordinates to successive splitting points and let their separation shrink. Thompson’s observed-tip likelihood integrates over nonroot ancestral states and fits the root mean. The [published comparison](../../../answers/packages/cavallisforza1967.6-brownian-topology-search/README.md) gives the exact three-population threshold and describes local topology search.
 

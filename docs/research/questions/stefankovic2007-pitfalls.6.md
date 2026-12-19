@@ -1,6 +1,6 @@
 # How hot must a replica be to cross a phylogenetic likelihood barrier?
 
-[The source question](../../../questions/stefankovic2007-pitfalls.6.json) concerns Metropolis coupling in the common-topology Jukes–Cantor mixture in [Figure 6, p. 119](https://github.com/formal-phylogenetics/lean4-phylo-library/blob/1902133f51dd36a553df644cf03a1f2bbc1b747b/papers/lean4-phylo-statistics/stefankovic2007-pitfalls/paper.pdf#page=7). The same topology generates both components. The [detailed paper](https://www.cs.rochester.edu/~stefanko/Publications-new/J12.pdf) proves the NNI comparisons in Section 9. The [constrained likelihood calculation](../../../answers/packages/stefankovic2007-pitfalls.5-jc-spr-tbr/docs/paper.pdf) covers the remaining competing topologies.
+[The source question](../../../questions/stefankovic2007-pitfalls.6.json) concerns Metropolis coupling in the common-topology Jukes–Cantor mixture in [Figure 6, p. 119](https://doi.org/10.1080/10635150701245388). The same topology generates both components. The [detailed paper](https://www.cs.rochester.edu/~stefanko/Publications-new/J12.pdf) proves the NNI comparisons in Section 9. The [constrained likelihood calculation](../../../answers/packages/stefankovic2007-pitfalls.5-jc-spr-tbr/docs/paper.pdf) covers the remaining competing topologies.
 
 ## Partial answer
 
