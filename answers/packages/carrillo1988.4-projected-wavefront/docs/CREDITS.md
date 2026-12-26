@@ -1,0 +1,7 @@
+# Credits and scope
+
+The original research and coordinating agents wrote and reviewed the manuscript, reference search, independent full-grid oracle and 14-target Lean draft. The integration proof pass completed every original target using the formalize-math-paper skill, version 4.8.1, with OpenAI Codex/GPT-6-family agents. Phase timing and API cost were not tracked. Original Lean 4.36.0 and dependency pins were retained.
+
+Carrillo–Lipman supplied the question and projection bounds; Ukkonen supplied score-indexed pair diagonals. Allison and Powell–Allison–Dix supplied prior three-string variants. Hohwald–Thayer–Korf supplied multidimensional bounded search with pairwise suffix heuristics and Ukkonen-style iterative thresholds. Their prior results are credited, and the claimed clipping/compressed-search extension has no global novelty guarantee. Exact locators and reading limits are in [REPORT](REPORT.md) and the [source receipt](../checks/source-review.json).
+
+The only model spelling repair quotes the reserved identifier `prefix` consistently. A Nat-counter credit ledger gives the paper’s same deletion construction for arbitrary pending counts; reversal gives last clipping. The complete queue proof uses the original actual recurrence and columns. The four original manuscript theorem and proof environments are preserved. Parent reconstruction and implementation resource analysis retain their stated paper-level boundary. The completed artifact is kernel verified; the unpublished mathematical contribution remains Claimed.

@@ -1,0 +1,90 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newcommand{\Prb}{\mathbb P}
+\title{Finite-sample confidence sets for fixed-tree phylogenetic placement}
+\author{The-Anh Vu-Le (research direction)\\OpenAI Codex (AI-assisted research and drafting)}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct confidence sets for the attachment edge of one aligned query on a fixed phylogeny. The test compares a normalized predictive likelihood with an upper bound on the best likelihood under each candidate edge. It is valid at finite sample sizes and over all queried alignment prefixes, including unknown attachment position and pendant length. For Jukes--Cantor evolution we give an interval algorithm with a one-dimensional subdivision and a concave pendant-length optimization. Unresolved comparisons are included in the returned set. Exact conditional likelihood and interval tests and synthetic placement examples accompany the result.
+\end{abstract}
+
+\section{Placement models and prior methods}
+
+Turakhia et al.~\cite{usher}, pp.~809 and 813, ask how to quantify the uncertainty of sample placement on large reference phylogenies. UShER reports equally parsimonious placements and the additional parsimony cost of each edge. We study the conditional coverage of a set of edges for a single aligned query, treating the reference phylogeny, its branch lengths, and the model for the alignment as specified. The guarantee conditions on the reference alignment. Homologous query bases are the stochastic observations. Columns chosen from the reference and an external query mask may be used under the stated conditional model.
+
+The denominator in a traditional likelihood weight is the sum of maximized likelihoods over edges. Pplacer also gives an edge posterior by integrating likelihoods with priors \cite[Eqns.~1--4]{pplacer}. SPRTA compares candidate terminal branch regrafts after screening and local branch-length optimization \cite[Eqns.~1 and 4, Fig.~5]{sprta}. The fixed-backbone Fast APPLES-2 bootstrap estimates resampling frequencies with empirical calibration \cite[\S\S2.1.1 and 2.2.3]{apples}. The proposed coverage statement follows universal inference \cite[Theorem~1 and the sequential inference section]{ui}. The computational contribution is a certified upper profile for the continuous Jukes--Cantor placement nuisance parameters using the two reference-side likelihood vectors.
+
+\section{Conditional prediction and confidence sets}
+
+Fix reference data $Y=y$ and an ordering of its $m$ queried sites. For edge $e$, write $p_{e,\theta,t}(x_{1:t}\mid y)$ for the likelihood of the first $t$ query observations conditional on the reference and with attachment and pendant parameters $\theta\in\Theta_e$. Each is the marginal of a probability law on whole queries. Let $Q_t(x_{1:t}\mid y)$ be the marginal of a single probability law $Q$ for a query. It can be a finite mixture of conditional models on chosen locations, with weights and locations selected using the reference or independent training data. It can also predict each site from the reference and the preceding query observations. That prediction determines the joint law by multiplication.
+
+Define $U_{e,t}\ge\sup_{\theta\in\Theta_e}p_{e,\theta,t}(x_{1:t}\mid y)$, an upper bound allowed to depend on the observed data, and return the intersection through time of the sets
+\begin{equation}\label{eq:set}
+ C_t=\{e: U_{e,s}\ge \alpha Q_s(x_{1:s}\mid y)\text{ for every } s\le t\}.
+\end{equation}
+An algorithm may leave an edge in the set without evaluating all of its parameters. At fixed sample size one can also use just the condition at $s=t$.
+
+\begin{theorem}[Conditional confidence and optional stopping]\label{thm:coverage}
+If the true law conditional on $y$ is $p_{e_*,\theta_*,m}$ for any $\theta_*\in\Theta_{e_*}$, then $\Prb(e_*\in C_t\text{ for every }t\le m\mid y)\ge1-\alpha$. The same confidence level holds at any stopping time bounded by $m$. In the fixed-time case it also holds with the single time-$t$ condition.
+\end{theorem}
+\begin{proof}
+On the support of the true model the likelihood ratio $Q_t/p_{e_*,\theta_*,t}$ is a nonnegative supermartingale under the true law, with initial value one. It is a martingale if $Q$ has no mass outside that support. Indeed the conditional expectation sums the alternative's next-symbol probabilities only over symbols possible under the true law. If the true edge is excluded at a time $t$, the ratio exceeds $1/\alpha$ at that time because the upper profile dominates the true likelihood. Apply Ville's inequality to the whole path. A fixed-time bound follows from the first moment of the same ratio. The argument concerns one true edge, regardless of the number of candidate edges.
+\end{proof}
+
+Approximation can only enlarge the confidence set when it uses a certified upper bound in the denominator. A certified lower bound on $Q_t$, or a subprobability obtained by retaining some components of the predictive mixture with their original weights, also gives a conservative test. A screened set of high-scoring edges can choose the numerator model before query evaluation or with predictable updating. A selection that uses the future query positions to refit the numerator and then evaluates the same positions need not define a normalized predictor. An unevaluated edge may be retained.
+
+\section{A certified Jukes--Cantor profile}
+
+Write $P(r)=J+r(I-J)$, where $J$ has every entry $1/4$ and $r=\exp(-4\ell/3)$ for a branch of length $\ell$ in substitutions per site. A reference edge has decay $d>0$. Attach the query at a point with decays $a$ and $d/a$ to the two endpoints, $d\le a\le1$, and pendant decay $b\in[0,1]$. The endpoint $b=0$ is the infinite-length limit. Zero-length reference edges have $d=1$ and hence a singleton attachment domain. Allow reference missing observations represented by conditional likelihood vectors.
+
+For a site let $U_j,V_j$ be the vectors of probabilities of the data on each side of the edge conditional on the corresponding endpoint state $j$. Put $u=\bar U$, $v=\bar V$, $\Delta_j=U_j-u$, and $\Gamma_j=V_j-v$. The product of the two likelihood messages arriving at the attachment point, in state $j$, is $(u+a\Delta_j)(v+d\Gamma_j/a)$. Its sum over $j$ is
+\[
+ Z=4uv+d\sum_j \Delta_j\Gamma_j.
+\]
+This is independent of $a$ and positive for each reference pattern of positive probability. The stationary $1/4$ factor cancels upon conditioning. For an observed query base $q$ we obtain
+\begin{equation}\label{eq:site}
+ p(q\mid Y,a,b)=\tfrac14+b g_q(a),\qquad
+ g_q(a)=\frac{uv+d\Delta_q\Gamma_q}{Z}-\tfrac14
+       +\frac{v\Delta_q}{Z}a+\frac{du\Gamma_q}{Z a}.
+\end{equation}
+This expression uses the ordinary Jukes--Cantor likelihood on the inserted query; it follows also by summing over the attachment state and applying the pendant matrix. Conditional independence across sites gives a product of these factors. Grouping repeated reference-plus-query patterns gives multiplicities $w_i$ for the distinct triples of coefficients.
+
+\begin{theorem}[Certified upper profile for an attachment interval]\label{thm:interval}
+Let $I\subseteq[d,1]$ be a closed interval. For each site type choose $u_i\ge\sup_{a\in I}g_i(a)$ with $-1/4\le u_i\le3/4$. Set
+\[
+ H_I(b)=\prod_i(1/4+b u_i)^{w_i}.
+\]
+Then an upper bound on the profile likelihood on $I\times[0,1]$ is
+\[
+ \prod_i\big(1/4+u_i(b_+\mathbf1_{u_i\ge0}+b_-\mathbf1_{u_i<0})\big)^{w_i},
+\]
+whenever $[b_-,b_+]$ contains a maximizing pendant parameter for $H_I$.
+The singleton and bracketing cases can be computed using rational arithmetic if the reference decays and conditional likelihood vectors are rational.
+\end{theorem}
+\begin{proof}
+Each site factor in \eqref{eq:site} is bounded above by the corresponding factor of $H_I$, using $b\ge0$. On its positive domain, the logarithm of $H_I$ is concave, since it is a sum of logarithms of affine positive functions. Its derivative is $\sum_i w_i u_i/(1/4+b u_i)$ and is nonincreasing. The derivative at the endpoints gives either a maximizer at an endpoint or a bracket on an interior maximum, which can be narrowed by bisection. A zero factor at $b=1$ makes the likelihood zero there and is handled by its left limit. Each factor is bounded above across that bracket by its maximum at an endpoint, proving the product bound.
+
+For $g_i(a)=c_0+c_1a+c_{-1}/a$, if $c_{-1}\ge0$ the function is convex and its maximum occurs at an endpoint. If $c_{-1}<0$ then it is concave. The derivative $c_1-c_{-1}/a^2$ locates a maximizing endpoint or brackets an interior maximum. On a bracket $[l,h]$ with nonnegative derivative at $l$, $g_i(l)+g_i'(l)(h-l)$ is an upper bound by the concave tangent inequality. The exact bound $3/4$ follows from a conditional state probability being at most one. The rational operations described give all bound comparisons directly.
+\end{proof}
+
+Start with one interval per edge. Reject an interval when its bound is strictly below $\alpha Q_t$. Accept the edge when evaluation at a feasible split and pendant parameter reaches the threshold. Otherwise halve its split interval or return it as unresolved at the subdivision budget. Reject an edge exactly when every interval covering it has been rejected. The returned set includes all witnessed and unresolved edges. With increasingly fine splitting and increasingly precise derivative brackets, the bounds converge uniformly to local likelihood extrema for a fixed alignment by continuity on $[d,1]\times[0,1]$. Thus any strict above- or below-threshold edge can eventually be classified.
+
+For a binary reference, the two directed likelihood messages can be computed for each edge in linear time per reference pattern by two tree sweeps. If the query has $D$ distinct observed pattern types after combining with the reference, each interval evaluation uses $O(D)$ arithmetic operations per bisection round, plus integer powering for exact products (at most logarithmically many multiplications in each multiplicity). Thus the cost is proportional to the number of visited intervals after preprocessing, with no bootstrap replicates. A full scan can still examine every edge. References whose length parameters are supplied only through numerical approximations require outward enclosures for a certified implementation. The checker uses rational decays and does exact arithmetic.
+
+\section{Exact checks and scope}
+
+The checker independently sums all hidden states on small references and compares 540 conditional probabilities with \eqref{eq:site}. It checks 3,960 point evaluations of the interval bounds and enumerates 12,288 decisions under fixed-reference query distributions at varying true pendant lengths. On four independently simulated queries, the prototype rejects 18--88 edges out of 30--94, retains the generating attachment in each case, and uses 39--112 upper-bound evaluations. These are small synthetic checks of the conditional method. The evidence addresses the fixed-backbone, correctly specified model, with conditional coverage for one query and its prefixes. Calibration for estimated reference topologies, uncertain alignment, and model misspecification would require further results.
+
+\begin{thebibliography}{9}
+\bibitem{usher} Y. Turakhia et al. UShER enables real-time phylogenetics for the SARS-CoV-2 pandemic. \emph{Nature Genetics} 53, 809--816, 2021. \href{https://doi.org/10.1038/s41588-021-00862-7}{doi:10.1038/s41588-021-00862-7}.
+\bibitem{pplacer} F. A. Matsen, R. B. Kodner, E. V. Armbrust. Pplacer: linear time maximum-likelihood and Bayesian phylogenetic placement of sequences onto a fixed reference tree. \emph{BMC Bioinformatics} 11, 538, 2010. \href{https://doi.org/10.1186/1471-2105-11-538}{doi:10.1186/1471-2105-11-538}.
+\bibitem{sprta} N. De Maio et al. Assessing phylogenetic confidence at pandemic scales. \emph{Nature}, 2025. \href{https://doi.org/10.1038/s41586-025-09567-x}{doi:10.1038/s41586-025-09567-x}.
+\bibitem{apples} N. B. Hasan et al. Distance-based phylogenetic placement with statistical support. \emph{Biology} 11, 1212, 2022. \href{https://doi.org/10.3390/biology11081212}{doi:10.3390/biology11081212}.
+\bibitem{ui} L. Wasserman, A. Ramdas, S. Balakrishnan. Universal inference. \emph{PNAS} 117, 16880--16890, 2020. \href{https://doi.org/10.1073/pnas.1922664117}{doi:10.1073/pnas.1922664117}.
+\end{thebibliography}
+\end{document}

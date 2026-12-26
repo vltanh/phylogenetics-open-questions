@@ -1,0 +1,169 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "A polynomial compression of combined-loss reconciliation at species polytomies"
+  description: >-
+    Every unit-cost combined-loss PCC table is represented by an integer b and
+    a species set A, with value b plus the indicator that the incoming set is
+    not contained in A. The proof draft establishes exact history lower bounds,
+    constructive attainment, a literal source-recurrence correspondence, and
+    complete optimal local transitions and their composition. This is a
+    candidate full polynomial answer to the minimum-cost part of vernot2008.2
+    under the original per-edge combined-loss convention. Lean and NanoDa accepted
+    all 16 Comparator targets after a successful build and axiom audit.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["cs.DS", "q-bio.PE"]
+  msc2020: ["68R10", "92D15", "05C85"]
+sources:
+  - title: "A polynomial compression of combined-loss reconciliation at species polytomies"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "docs/paper.tex"
+    relationship: other
+    note: "The accompanying mathematical manuscript predates the successful Lean verification."
+  - title: "Reconciliation with Non-Binary Species Trees"
+    authors: ["Benjamin Vernot", "Maureen Stolzer", "Aiton Goldman", "Dannie Durand"]
+    id: "doi:10.1089/cmb.2008.0092"
+    type: article
+    location: "Journal of Computational Biology 15(8), 981–1006 (2008)"
+    relationship: background
+    note: "Section 5.2 defines the PCC combined-loss assignment model and exact subset algorithm; Section 8 asks whether exponential time is necessary."
+    author_endorsement: not-contacted
+  - title: "Reconciliation with Non-Binary Species Trees"
+    authors: ["Benjamin Vernot", "Maureen Stolzer", "Aiton Goldman", "Dannie Durand"]
+    type: article
+    location: "https://www.cs.cmu.edu/~durand/papers/vernotStolzerGD.pdf"
+    relationship: background
+    note: "Author manuscript of the 2007 predecessor, Algorithm 5.2: explicit non-memoized source recurrence."
+    author_endorsement: not-contacted
+  - title: "Gene Family Evolution—An Algorithmic Framework"
+    authors: ["Nadia El-Mabrouk", "Emmanuel Noutahi"]
+    id: "doi:10.1007/978-3-030-10837-3_5"
+    type: article
+    location: "Bioinformatics and Phylogenetics, Computational Biology 29, 87–119 (2019)"
+    relationship: background
+    note: "Later survey still describes the exponential combined-loss algorithm."
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    Verified Lean proof sources for every numbered mathematical
+    result in the manuscript: table compression, attainment, exact source-state
+    correspondence, all local minimizing transitions, and optimal-substructure
+    equivalences. Static checks and independent Python computations pass. The
+    published full-tree preprocessing theorem, concrete Python parser and wrapper,
+    machine resource analysis, and novelty are outside the Lean formalization.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: "Parallel mathematical research, source verification, independent local-choice derivation, source review, Lean draft development, and exhaustive exact Python checks."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local executor"
+      prompting_notes: "Develop old GDL questions in parallel; include a paper, a matching Lean proof draft without a compilation requirement, and a Palomar package."
+  spend_usd: "not tracked"
+  notes: "The source review was followed by a pinned Lean build, a project-wide axiom audit and sandboxed Comparator replay in Lean and NanoDa."
+fidelity:
+  divergences: >-
+    The Lean source model is the literal PCC assignment recurrence with binary
+    exits labelled by species children. Its compilation into a more general
+    finite loss program is proved cost-preserving in both directions. Published
+    biological preprocessing and the whole-tree PCC decomposition are background;
+    runtime and Python implementation are outside the formal development.
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex agent team (source review)"]
+  notes: "Two agents independently derived and checked the invariant and optimal-choice rules. The kernel verification covered all Comparator targets."
+alignment:
+  namespace: "PolytomyLossChallenge"
+  statements:
+    - source: "Lemma 1: complete absorption identity"
+      lean: "PolytomyLossChallenge.choice_child_value"
+      module: "PolytomyLoss.Solution"
+      status: proved
+      note: "Verified by Lean and NanoDa Comparator replay."
+    - source: "Lemma 1: zero-extra-charge equivalence"
+      lean: "PolytomyLossChallenge.chargedFree_absorb"
+      module: "PolytomyLoss.Solution"
+      status: proved
+      note: "Verified by Lean and NanoDa Comparator replay."
+    - source: "Theorem 2: exact minimum and attainment"
+      lean: "PolytomyLossChallenge.summary_isLeast"
+      module: "PolytomyLoss.Solution"
+      status: proved
+      note: "Verified by Lean and NanoDa Comparator replay."
+    - source: "Theorem 2: uniform one-unit bound"
+      lean: "PolytomyLossChallenge.uniform_one_surcharge"
+      module: "PolytomyLoss.Solution"
+      status: proved
+      note: "Verified by Lean and NanoDa Comparator replay."
+    - source: "Theorem 2: principal down-set of free states"
+      lean: "PolytomyLossChallenge.zero_surcharge_iff"
+      module: "PolytomyLoss.Solution"
+      status: proved
+      note: "Verified by Lean and NanoDa Comparator replay."
+    - source: "Lemma 3: source child-state identity"
+      lean: "PolytomyLossChallenge.child_state_eq"
+      module: "PolytomyLoss.Solution"
+      status: proved
+      note: "Verified by Lean and NanoDa Comparator replay."
+    - source: "Lemma 3: every source history cost is preserved both ways"
+      lean: "PolytomyLossChallenge.source_history_iff"
+      module: "PolytomyLoss.Solution"
+      status: proved
+      note: "Verified by Lean and NanoDa Comparator replay."
+    - source: "Corollary 4: arbitrary valid boundary"
+      lean: "PolytomyLossChallenge.source_summary_isLeast"
+      module: "PolytomyLoss.Solution"
+      status: proved
+      note: "Verified by Lean and NanoDa Comparator replay."
+    - source: "Corollary 4: original component-root input"
+      lean: "PolytomyLossChallenge.component_optimum"
+      module: "PolytomyLoss.Solution"
+      status: proved
+      note: "Verified by Lean and NanoDa Comparator replay."
+    - source: "Theorem 5: complete split choices"
+      lean: "PolytomyLossChallenge.split_choice_optimal_iff"
+      module: "PolytomyLoss.Solution"
+      status: proved
+      note: "Verified by Lean and NanoDa Comparator replay."
+    - source: "Theorem 5: zero-surcharge split family"
+      lean: "PolytomyLossChallenge.split_zero_choice_iff"
+      module: "PolytomyLoss.Solution"
+      status: proved
+      note: "Verified by Lean and NanoDa Comparator replay."
+    - source: "Theorem 5: positive-surcharge split families"
+      lean: "PolytomyLossChallenge.split_positive_choice_iff"
+      module: "PolytomyLoss.Solution"
+      status: proved
+      note: "Verified by Lean and NanoDa Comparator replay."
+    - source: "Theorem 5: disjoint paid-child families"
+      lean: "PolytomyLossChallenge.split_paid_families_disjoint"
+      module: "PolytomyLoss.Solution"
+      status: proved
+      note: "Verified by Lean and NanoDa Comparator replay."
+    - source: "Theorem 5: complete duplication choices"
+      lean: "PolytomyLossChallenge.dup_choice_optimal_iff"
+      module: "PolytomyLoss.Solution"
+      status: proved
+      note: "Verified by Lean and NanoDa Comparator replay."
+    - source: "Theorem 6: split optimal substructure"
+      lean: "PolytomyLossChallenge.split_history_optimal_iff"
+      module: "PolytomyLoss.Solution"
+      status: proved
+      note: "Verified by Lean and NanoDa Comparator replay."
+    - source: "Theorem 6: duplication optimal substructure"
+      lean: "PolytomyLossChallenge.dup_history_optimal_iff"
+      module: "PolytomyLoss.Solution"
+      status: proved
+      note: "Verified by Lean and NanoDa Comparator replay."
+acknowledgements: "Lean 4, Mathlib, and the source authors."

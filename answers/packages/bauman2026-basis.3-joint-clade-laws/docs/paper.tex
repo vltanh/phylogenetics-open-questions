@@ -1,0 +1,112 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\title{Joint local laws for clade counts under Yule growth}
+\author{Formal Phylogenetics project contributors}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study the joint counts of any fixed finite set of clade sizes in rooted binary Yule trees. A polynomial recurrence gives the exact law. The generating function admits a Riccati reduction to a linear differential equation, and the zero near one of its solution gives the joint limiting cumulant generating function. A mixed cumulant is exactly linear in the number of leaves as soon as that number exceeds the sum of the sizes in the cumulant. Independent fixed-size subtrees give a full lattice of profile differences and exponential bounds away from the saddlepoint. These yield a joint local saddlepoint law and a uniform lattice central limit theorem for point probabilities, including for fixed integer linear balance scores.
+\end{abstract}
+
+\section{Model and the exact law}
+
+Fix a nonempty set $M=\{m_1,\ldots,m_d\}$ of distinct sizes $m_i\ge2$, and let $C_m(T)$ count all vertices of a rooted binary tree $T$ whose descendant leaf count is $m$. The root contributes if its size is marked. Write $C^{(n)}=(C_{m_1},\ldots,C_{m_d})$ in a Yule tree on $n$ leaves, which starts with one leaf and repeatedly splits a uniformly chosen leaf. Marking planar left and right daughters does not change the profile. It makes the two ordered root subtree sizes $a,n-a$, where $a$ is uniform on $1,\ldots,n-1$. Given these sizes the two subtrees are independent Yule trees: at every subsequent step, choose one of the two root subtrees in proportion to its leaf count and then choose its leaf uniformly. The first choices depend on sizes only. This is also the ordered binary-search-tree recursion after replacing external leaves by search-tree empty children.
+
+Bauman and Rosenberg \cite{bauman}, Section 7.1, ask for joint laws of clade sizes beyond cherries and pitchforks. They compute means and covariances and discuss the correspondence with binary search trees. Dennert and Gr\"ubel \cite{dg}, Theorem 2.2, and Holmgren and Janson \cite{hj}, Theorem 1.22, already give joint weak normal limits for fixed size counts, with the search-tree size index shifted by one. Disanto and Wiehe \cite{dw} and Wu and Choi \cite{wc} give exact recurrences for cherries and pitchforks. Flajolet, Gourdon and Mart\'inez \cite{fgm} use a Riccati linearization, a simple pole and local inversion for binary search tree patterns. Fuchs \cite[Theorem 4(ii)]{fuchs} gives a local law for a single binary search tree subtree size, including sizes that vary with the number of keys in the normal regime. We give a joint law for an arbitrary fixed set of sizes and exact linearity of higher mixed cumulants. The saddlepoint method \cite{hwang} uses a bound for the joint characteristic function on the full lattice torus.
+
+Let $s_n(\mathbf z)=z_i$ if $n=m_i$ and $1$ otherwise. The exact probability generating functions $P_n=\E[\prod_i z_i^{C_{m_i}}]$ satisfy
+\begin{equation}\label{eq:pgf}
+ P_1=1,\qquad (n-1)P_n=s_n\sum_{a=1}^{n-1}P_aP_{n-a}.
+\end{equation}
+Indeed the children supply additive counts and the root supplies the indicated mark. For integer computation let $W_n=(n-1)!P_n$. Then
+\[
+ W_n=s_n\sum_{a=1}^{n-1}\binom{n-2}{a-1}W_aW_{n-a},\qquad W_1=1.
+\]
+The binomial factor shuffles the two sequences of leaf-splitting events after the root split. Extracting a coefficient of $W_n$ and dividing by $(n-1)!$ gives its exact probability. One can also replace each marker by a power of a common variable to get any fixed integer linear scoring rule, using Laurent polynomials if weights are negative.
+
+\section{The generating-function pole and exact higher cumulants}
+
+Use $F(x,\mathbf z)=\sum_{n\ge1}P_n(\mathbf z)x^{n-1}$. For $m=m_i$ let
+\[
+ R(x,\mathbf z)=\sum_{i=1}^d (z_i-1)x^{m_i-2}\sum_{a=1}^{m_i-1}P_a(\mathbf z)P_{m_i-a}(\mathbf z).
+\]
+Equation~\eqref{eq:pgf} gives $F_x=F^2+R$ with $F(0)=1$. Put $U_{xx}+R U=0$ with $U(0)=1$, $U_x(0)=-1$. Then $F=-U_x/U$ as formal series by the common initial value and differential equation. For fixed size set the coefficients of $R$ require only finitely many $P_a$. The coefficients of $U$ are obtained by linear convolution and two integrations.
+
+\begin{theorem}[Pole and exact cumulants]\label{thm:pole}
+For $\theta$ in a complex neighborhood of $0$, $U(x,e^\theta)$ has a unique simple zero $\rho(\theta)$ in a fixed disk $|x|<R_0$ with $R_0>1$. With $K(\theta)=-\log\rho(\theta)$,
+\[
+ \log \E e^{\theta\cdot C^{(n)}}=nK(\theta)+O(\zeta^n),\qquad 0<\zeta<1,
+\]
+uniformly in a smaller neighborhood, with the analytic logarithms normalized to vanish at zero. For each nonzero multi-index $\alpha$, its joint cumulant is exactly
+\begin{equation}\label{eq:cumulant}
+ \kappa_\alpha(C^{(n)})=n\,\partial^\alpha K(0)
+ \qquad\text{whenever }n>\sum_i \alpha_i m_i.
+\end{equation}
+\end{theorem}
+\begin{proof}
+The linear equation has an entire solution in $x$, analytic in the parameters on compact sets, for example by iterating its twice-integrated Volterra equation. At $\theta=0$ the solution is $1-x$. Fix $R_0>1$ and use uniform continuity and Rouch\'e's theorem on its circle to obtain one simple zero for small parameters. The implicit function theorem makes $\rho$ analytic. Factoring $U=(\rho-x)V$ gives $F=1/(\rho-x)-V_x/V$, where the second term is analytic jointly in $x$ and the parameters and is uniformly bounded on the circle after shrinking the parameter neighborhood. Its coefficients are $O(R_0^{-(n-1)})$. The coefficients of $1/(\rho-x)$ are $\rho^{-n}$. The zero stays uniformly away from the circle, so $\rho^n\E e^{\theta\cdot C^{(n)}}$ differs from one by a uniformly exponentially small error. Take the analytic logarithm of this ratio near one and subtract $n\log\rho$ to obtain the normalized logarithm of the moment generating function.
+
+Write $D_\alpha=\sum_i\alpha_i m_i$. At $\theta=0$, each derivative $\partial^\gamma_\theta R$ with $\gamma\ne0$ is a polynomial of $x$ degree at most $D_\gamma-2$. A term indexed by $i$ has the factor $e^{\theta_i}-1$, so for its derivative to survive at zero at least one differentiation must be in coordinate $i$. By induction in the differentiated linear differential equation, $\partial^\alpha_\theta U|_0$ is a polynomial of degree at most $D_\alpha+1$. In each summand its second derivative is a product of a derivative of $R$ and a smaller derivative of $U$, of combined degree at most $D_\alpha-1$. The derivative initial values vanish for $\alpha\ne0$.
+
+The derivative $\partial^\alpha \log U|_0$ is a sum of products of these polynomials divided by $(1-x)^j$ for the number $j$ of factors. Its polynomial part has degree at most $D_\alpha$. Applying $-\partial_x$ gives polynomial part of degree at most $D_\alpha-1$ in $\partial^\alpha F|_0$, with possible poles only at $1$. All polar parts agree with those of $\partial^\alpha(1/(\rho-x))|_0$, by the analyticity of the difference from the first paragraph. That derivative is a sum of pure poles. Thus the difference of the two derivatives is a polynomial of degree at most $D_\alpha-1$. For $n>D_\alpha$ its coefficient of $x^{n-1}$ vanishes. All joint raw moments up to the indicated derivative agree with the corresponding derivatives of $e^{nK}$, since their weighted orders are no greater. Taking formal logarithms of these Taylor coefficients proves \eqref{eq:cumulant}.
+\end{proof}
+
+In particular the mean rate is $\mu_{m}=2/(m(m+1))$. To compute it via the equation, the first derivative of $R$ in its marked coordinate is $(m-1)x^{m-2}$ at zero. The derivative of $U$ satisfies the twice-integrated equation with right-hand side $-(m-1)x^{m-2}(1-x)$. The root derivative equals this polynomial at $x=1$, giving $-\mu_m$. The same calculation with two derivatives gives explicit rational Hessian entries. For example for $(C_4,C_5)$ the limit of the covariance divided by $n$ is
+\[
+ \begin{pmatrix}8/175&-7/900\\-7/900&2/55\end{pmatrix}.
+\]
+The exact rational checker computes the entries from the differential equation and compares them with the finite profiles. The threshold in \eqref{eq:cumulant} recovers the range of linear second-order covariance formulas and extends it to arbitrary orders.
+
+\section{Full lattice and local probabilities}
+
+Choose an integer $L=2\max M+1$. Prune the interiors of all $L$-leaf clades. These clades are disjoint. Conditional on the pruned tree and its clade-size markers, their shapes are independent Yule trees on $L$ leaves. This follows recursively from the independent daughter trees given their sizes: deciding where to stop the recursion at size $L$ never uses the shape inside those subtrees. Every other counted clade is determined by the pruned tree and the sizes of its placeholders. Under exponential tilting by $e^{\theta\cdot C^{(n)}}$, the conditional law remains independent across the pruned clades, with each shape tilted by its own profile.
+
+For each marked $m$ construct three arbitrary trees $A,B,C$ of sizes $L-m,1,m-1$. The two parenthesizations $A(BC)$ and $(AB)C$ have the same leaf count $L$ and all nested counts inside $A,B,C$ agree. The only difference in their measured profile is one clade of size $m$ in the first and one of size $L-m+1>\max M$ in the second. Thus profile differences on the support of the $L$-clade law include each coordinate vector up to sign. Both trees have positive Yule mass. The covariance of that law is positive definite, and its characteristic function has modulus one only at points of $2\pi\mathbb Z^d$. These conclusions remain true under any finite real tilt. The conditional variance identity gives
+\[
+ \operatorname{Var}(a^\top C^{(n)})\ge \E C_L(T_n)\operatorname{Var}(a^\top C^{(L)})
+\]
+for all real $a$. For $n>L$, the known mean of $C_L$ is $2n/(L(L+1))$ \cite[Theorem 5.3]{bauman}. Consequently $\Sigma=K''(0)$ is positive definite, using Theorem~\ref{thm:pole}.
+
+\begin{theorem}[Multivariate lattice saddlepoint]\label{thm:local}
+There is a real neighborhood of $\mu=K'(0)$ such that, uniformly for integer vectors $c$ with $c/n$ in a sufficiently small closed neighborhood of $\mu$,
+\begin{equation}\label{eq:saddle}
+ \Prob(C^{(n)}=c)=
+ \frac{\exp[-n(\theta\cdot(c/n)-K(\theta))]}{(2\pi n)^{d/2}\sqrt{\det K''(\theta)}}
+ (1+O(n^{-1})),\qquad K'(\theta)=c/n.
+\end{equation}
+Moreover, writing $\phi_\Sigma$ for the centered Gaussian density with covariance $\Sigma$,
+\[
+ \sup_{c\in\mathbb Z^d}\left|n^{d/2}\Prob(C^{(n)}=c)-
+             \phi_\Sigma\big((c-n\mu)/\sqrt n\big)\right|=O(n^{-1/2}).
+\]
+\end{theorem}
+\begin{proof}
+First control frequencies bounded away from zero on the torus $[-\pi,\pi]^d$. Let $\varphi_{L,\theta}$ be the characteristic function of one tilted $L$-leaf profile. By the coordinate differences and compactness, its modulus is bounded by some $a<1$ outside any fixed open ball about zero, uniformly for $\theta$ in a sufficiently small compact real set. Condition on the pruned skeleton to get modulus at most $\E_\theta a^{C_L}$. Apply Theorem~\ref{thm:pole} with $L$ marked as an extra coordinate. Its limiting logarithm $\widetilde K(\theta,s)$ satisfies $\partial_s\widetilde K(0,0)=2/(L(L+1))>0$. Choose a fixed $s<0$ small with $e^s\ge a$. Then $\widetilde K(\theta,s)-\widetilde K(\theta,0)\le -\eta$ for some $\eta>0$ uniformly in a compact real neighborhood of zero, by continuity of the derivative. Dividing the corresponding generating functions under the tilt gives exponential smallness away from zero on the torus.
+
+By the inverse function theorem, the solution $\theta$ of $K'(\theta)=c/n$ exists uniquely near zero for $c/n$ sufficiently close to $\mu$. Fourier inversion under the tilt gives the point probability as $e^{-\theta\cdot c}\E e^{\theta\cdot C^{(n)}}$ times the integral of its characteristic function against $e^{-i\varphi\cdot c}$. In a fixed ball, the analytic approximation above reduces its exponent, after cancellation of the linear term, to
+\[
+ n\big(-\tfrac12\varphi^\top K''(\theta)\varphi
+             -\tfrac i6 K'''(\theta)[\varphi,\varphi,\varphi]+O(|\varphi|^4)\big).
+\]
+The real part is bounded above by $-cn|\varphi|^2$ uniformly for a sufficiently small ball. Rescale by $\sqrt n$. Outside the rescaled ball of radius $n^{1/12}$ the Gaussian bound is negligible. Inside it, the term linear in the cubic perturbation integrates to zero on the symmetric ball. The remaining error is bounded after integration by $O(n^{-1})$ times an integrable Gaussian times a degree-six polynomial, uniformly over the compact set of tilts. Evaluating the Gaussian integral gives \eqref{eq:saddle}. With zero tilt and arbitrary $c$, the extra linear phase has modulus one. The same calculation without cubic cancellation gives an absolute $O(n^{-1/2})$ error after the natural normalization, uniformly in $c$. This is the second formula.
+\end{proof}
+
+For a nonzero primitive integer vector $a$, the score $a^\top C^{(n)}$ has lattice span one in the same argument: the rotation differences are the entries $a_i$, whose greatest common divisor is one. Use $K(ta)$ in the one-dimensional versions of Theorem~\ref{thm:local}. Integer coefficients with common divisor $g$ give the result on $g\mathbb Z$ by scaling. In the original score units the local density and saddlepoint prefactors acquire the lattice factor $g$. The argument applies to any fixed set of marked clade sizes. Indices using a growing set of sizes, such as the full Sackin sum, need different asymptotic control. The exact recurrence still applies at each finite leaf count with any chosen collection of marks.
+
+\begin{thebibliography}{9}
+\bibitem{bauman} D. J. Bauman and N. A. Rosenberg. Basis statistics for phylogenetic tree shape: tree balance formulas beyond expectations. \href{https://arxiv.org/abs/2610.40894v1}{arXiv:2610.40894v1}, 2026.
+\bibitem{dg} F. Dennert and R. Gr\"ubel. On the subtree size profile of binary search trees. \emph{Combinatorics, Probability and Computing} 19, 561--578, 2010. \href{https://d-nb.info/1211396312/34}{Author text}.
+\bibitem{hj} C. Holmgren and S. Janson. Limit laws for functions of fringe trees for binary search trees and random recursive trees. \emph{Electronic Journal of Probability} 20, paper 4, 2015. \href{https://doi.org/10.1214/EJP.v20-3627}{doi:10.1214/EJP.v20-3627}.
+\bibitem{dw} F. Disanto and T. Wiehe. Exact enumeration of cherries and pitchforks in ranked trees under the coalescent model. \emph{Mathematical Biosciences} 242, 195--200, 2013. \href{https://pubmed.ncbi.nlm.nih.gov/23396093/}{Article record}.
+\bibitem{wc} T. Wu and K. P. Choi. On joint subtree distributions under two evolutionary models. \emph{Theoretical Population Biology} 108, 13--23, 2016. \href{https://arxiv.org/abs/1508.03139}{arXiv:1508.03139}.
+\bibitem{fgm} P. Flajolet, X. Gourdon and C. Mart\'inez. Patterns in random binary search trees. \emph{Random Structures \& Algorithms} 11, 223--244, 1997. \href{https://www.cs.upc.edu/~conrado/research/papers/rsa-fgm97.pdf}{Author text}.
+\bibitem{fuchs} M. Fuchs. Subtree sizes in recursive trees and binary search trees: Berry--Esseen bounds and Poisson approximations. \emph{Combinatorics, Probability and Computing} 17, 661--680, 2008. \href{https://doi.org/10.1017/S0963548308009243}{doi:10.1017/S0963548308009243}.
+\bibitem{hwang} H.-K. Hwang. Large deviations of combinatorial distributions II: local limit theorems. \emph{Annals of Applied Probability} 8, 163--181, 1998. \href{https://doi.org/10.1214/aoap/1027961038}{doi:10.1214/aoap/1027961038}.
+\end{thebibliography}
+\end{document}

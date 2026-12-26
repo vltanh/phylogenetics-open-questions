@@ -1,0 +1,6 @@
+# Formalization scope
+
+- [Geometry](../lean/ParametricKimura/Geometry.lean) proves uniqueness of an exposed tuple, shared lexicographic exposure by a common infinitesimal perturbation, the restricted exposed-vertex condition, and constancy of winning summaries between relevant score-line crossings. The model uses associated finite sets of summary vectors and defines exposed points by strict linear maximization. The manuscript identifies the exposed points with vertices of their convex hulls.
+- [Distance](../lean/ParametricKimura/Distance.lean) proves the Kimura logarithm product formulas, the sign equivalence between an integer log combination and a product of powers, the sharp rational-series remainder for arguments at least one, and the logarithmic reduction identity.
+
+The manuscript proves the connection between the frequency model and the Kimura corrections, gcd termination and exact tie detection, and their composition across the deterministic neighbor-joining search and envelope implementation. The synthetic checks compare full join histories with independent products and enumerate literal global alignments for the quartet boundaries. The [Challenge](../lean/palomar/ParametricKimura/Challenge.lean) declares the targets, and the [Solution](../lean/palomar/ParametricKimura/Solution.lean) imports their proofs.

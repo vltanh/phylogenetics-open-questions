@@ -1,0 +1,474 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array}
+\usepackage[expansion=false]{microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\CF}{\operatorname{CF}}
+\newcommand{\Lij}{L_{ij}}
+\newcommand{\Rij}{R_{ij}}
+\title{Quartet invariants for hybridization cycles with repeated samples}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We describe the concordance-factor invariants of a hybridization
+cycle with fixed attached trees. Processing the first coalescence and
+assigning parents independently to surviving hybrid lineages gives
+a rational coefficient matrix. Its nullspace yields all polynomial
+relations through any specified degree, including repeated samples
+in the same clade. Mixed differences for a pair of hybrid descendants
+give explicit quartic constraints and inverse formulas.
+For a single representative per cycle vertex, equations and inequalities
+of degree at most two characterize the entire stochastic image, including
+the collapsed-edge strata. The singleton test takes $O(k^4)$ arithmetic
+operations for a supplied order on a cycle of size $k\geq5$.
+\end{abstract}
+
+\section{Question and prior results}
+Wu and Sol\'is-Lemus ask for concordance-factor invariants extending their
+four-node-cycle method to cycles with five or more nodes \cite{wu}.
+Their method evaluates polynomial residuals on candidate placements.
+We treat singleton blocks first, then give invariants and an
+exact generation method for repeated sampling within blocks.
+
+Allman, Ba\~nos, Garrote-Lopez and Rhodes \cite{allman} describe
+polynomial parameterizations and numerical identifiability for level-1
+networks. Proposition~24 recovers inheritance and adjacent edge parameters
+by a five-cycle reduction. Proposition~27 treats the edge below the hybrid
+and Theorem~30 describes identifiability exceptions.
+NANUQ+ supplies cycle-resolution software using quartet-derived distances
+\cite{nanuq}. Quadratic sunlet invariants for the CFN substitution model
+\cite{cfn} concern a different observation map from the coalescent CF map
+studied here.
+
+\section{The explicit observation map}
+Put $k=n+4$, with $n\geq1$. Write the cycle in the order
+\[
+h,0,1,\ldots,n+2,h,
+\]
+where $h$ is the hybrid leaf and the other labels denote a single sampled
+leaf attached at each successive cycle vertex. The observable cycle-path
+edges have survival parameters $z_0,\ldots,z_{n+1}$, where
+\begin{equation}
+ z_i=e^{-t_i}\in(0,1],\qquad 0<\gamma<1.                 \label{eq:domain}
+\end{equation}
+The domain allows zero lengths and excludes infinite lengths and
+deterministic inheritance. Pendant lengths and the two edges entering
+the hybrid vertex cannot affect these CFs because at most one sampled
+lineage traverses each of those edges. The same observation map applies
+to one representative from each attached block.
+
+For $i<j$, define $P_{ij}=\prod_{r=i}^{j-1}z_r$. Index the hybrid-containing
+CF vector by
+\[
+ H_{ijk}=(\CF_{hi|jk},\CF_{hj|ik},\CF_{hk|ij}),\qquad i<j<k.
+\]
+The standard coalescent formulas are
+\begin{align}
+ H_{ijk}^{(0)}&=\gamma(1-2P_{ij}/3)+(1-\gamma)P_{jk}/3,\nonumber\\
+ H_{ijk}^{(1)}&=\gamma P_{ij}/3+(1-\gamma)P_{jk}/3,\label{eq:H}\\
+ H_{ijk}^{(2)}&=\gamma P_{ij}/3+(1-\gamma)(1-2P_{jk}/3).\nonumber
+\end{align}
+For $i<j<k<l$, the quartet excluding $h$ has vector
+\begin{equation}
+ T_{ijkl}=(\CF_{ij|kl},\CF_{ik|jl},\CF_{il|jk})
+ =(1-2P_{jk}/3,P_{jk}/3,P_{jk}/3).                    \label{eq:T}
+\end{equation}
+To see \eqref{eq:H}, condition on the parent chosen by the sole hybrid
+lineage. The two choices give quartet trees $hi|jk$ and $hk|ij$, whose
+internal no-coalescence probabilities are $P_{ij}$ and $P_{jk}$.
+The usual quartet-tree CF formula then gives the displayed mixture.
+For \eqref{eq:T}, deleting the unsampled hybrid lineage leaves the path
+tree. When a pair reaches the hybrid, the assignments to opposite
+parents contribute additional terms as in Theorem~\ref{thm:paired}.
+
+In the theorem below, membership means equality with the explicit map
+\eqref{eq:H}--\eqref{eq:T} for parameters satisfying \eqref{eq:domain}.
+The Lean definitions use these formulas. The continuous-time
+coalescent, quartet restriction and tree CF formula are cited inputs.
+
+\section{Observable equations and inequalities}
+All following quantities are computed from the supplied full CF table.
+Set
+\begin{align*}
+ L_{ij}&=H_{i,j,n+2}^{(0)}-H_{i,j,n+2}^{(1)}
+       &&(0\leq i<j\leq n+1),\\
+ R_{ij}&=H_{0,i,j}^{(2)}-H_{0,i,j}^{(1)}
+       &&(1\leq i<j\leq n+2),\\
+ \ell_i&=L_{i,i+1} &&(0\leq i\leq n),\\
+ r_i&=R_{i,i+1} &&(1\leq i\leq n+1),\\
+ d_i&=\ell_i+r_i &&(1\leq i\leq n).
+\end{align*}
+Use $a=\ell_0$ and $b=r_{n+1}$ for the two endpoint contrasts.
+The polynomial system $Q_n$ consists of the following equations on every
+valid index tuple.
+
+\paragraph{Linear CF consistency.}
+Each $H$ and $T$ vector sums to 1, and
+\begin{align}
+ H_{ijk}^{(0)}-H_{ijk}^{(1)}&=L_{ij},&
+ H_{ijk}^{(2)}-H_{ijk}^{(1)}&=R_{jk},                 \label{eq:linearH}\\
+ T_{ijkl}^{(1)}&=T_{ijkl}^{(2)},&
+ 3T_{ijkl}^{(1)}+L_{jk}+R_{jk}&=1.                   \label{eq:linearT}
+\end{align}
+
+\paragraph{Quadratic interval recurrences.}
+Require
+\begin{align}
+ L_{i,j+1}&=L_{ij}+\ell_j-L_{ij}d_j
+       &&(0\leq i<j\leq n),                        \label{eq:leftrec}\\
+ R_{ij}&=R_{i+1,j}+r_i-R_{i+1,j}d_i
+       &&(1\leq i,\ i+1<j\leq n+2).               \label{eq:rightrec}
+\end{align}
+
+\paragraph{Common inheritance ratio.}
+Require the quadratic minors
+\begin{equation}
+ \ell_i r_j-\ell_jr_i=0\qquad(1\leq i,j\leq n).     \label{eq:ratio}
+\end{equation}
+Every displayed quantity $L,R,\ell,r,d$ is linear in raw CF coordinates,
+so these equations have degree at most two, independently of cycle size.
+
+\paragraph{Common inequalities.}
+Require
+\begin{equation}
+ a,b\geq0,\qquad \ell_i,r_i\geq0,\quad d_i<1
+                       \quad(1\leq i\leq n).       \label{eq:bounds}
+\end{equation}
+An admissible table satisfies at least one branch below.
+\begin{align}
+ \text{anchored }&\exists p\in\{1,\ldots,n\}:\quad
+   \ell_p>0,\ r_p>0,\ d_pa<\ell_p,\ d_pb<r_p;      \label{eq:anchor}\\
+ \text{collapsed }&\ell_i=r_i=0\ (1\leq i\leq n),
+                         \qquad a+b<1.             \label{eq:collapsed}
+\end{align}
+This is a finite disjunction of explicit degree-at-most-two conditions,
+with no unobserved real parameter quantified in the certificate.
+
+\section{Completeness and the full parameter fiber}
+\begin{theorem}[Complete quadratic stochastic-image certificate]\label{thm:image}
+A full real CF array belongs to the map
+\eqref{eq:H}--\eqref{eq:T} with parameters \eqref{eq:domain} if and only if
+it satisfies $Q_n$, \eqref{eq:bounds}, and at least one of
+\eqref{eq:anchor}--\eqref{eq:collapsed}.
+\end{theorem}
+
+\begin{proof}
+For necessity, subtract the second coordinate of \eqref{eq:H} from its
+first and third coordinates. This gives
+\begin{equation}
+ L_{ij}=\gamma(1-P_{ij}),\quad
+ R_{ij}=(1-\gamma)(1-P_{ij}),\quad d_i=1-z_i.         \label{eq:contrastmap}
+\end{equation}
+The first two identities are used only on their respective valid domains.
+They imply \eqref{eq:linearH}--\eqref{eq:ratio} by extending a path product by
+one edge for the interval recurrences. They also imply
+\eqref{eq:bounds}, and the strict endpoint slacks
+\[
+ a<\gamma,\qquad b<1-\gamma,
+\]
+since $\gamma-a=\gamma z_0>0$ and
+$(1-\gamma)-b=(1-\gamma)z_{n+1}>0$.
+If some internal $z_p<1$, multiplication by $d_p>0$ yields
+\eqref{eq:anchor}. If all internal $z_i=1$, the interior contrasts vanish
+and summing the endpoint slacks gives \eqref{eq:collapsed}.
+
+For sufficiency in the anchored branch, put
+\begin{equation}
+ \widehat\gamma=\frac{\ell_p}{d_p},\qquad
+ \widehat z_0=1-\frac{a}{\widehat\gamma},\qquad
+ \widehat z_i=1-d_i\ (1\leq i\leq n),\qquad
+ \widehat z_{n+1}=1-\frac{b}{1-\widehat\gamma}.       \label{eq:inverse}
+\end{equation}
+The anchor and common bounds give $0<\widehat\gamma<1$ and
+$0<\widehat z_i\leq1$ for every edge. The minors imply
+\[
+ \ell_i=\widehat\gamma d_i,\qquad
+ r_i=(1-\widehat\gamma)d_i\quad(1\leq i\leq n).
+\]
+The endpoint versions follow from \eqref{eq:inverse}.
+Induction on interval length in \eqref{eq:leftrec} therefore gives
+$L_{ij}=\widehat\gamma(1-\widehat P_{ij})$. Induction using
+\eqref{eq:rightrec} gives
+$R_{ij}=(1-\widehat\gamma)(1-\widehat P_{ij})$.
+The normalized $H$ vector is uniquely specified by its two differences
+from coordinate 1, so \eqref{eq:linearH} gives precisely \eqref{eq:H}.
+For $T$, the equal minor entries, normalization, and
+\eqref{eq:linearT} give precisely \eqref{eq:T}.
+
+In the collapsed branch, choose any $\widehat\gamma\in(a,1-b)$, for example
+the interval midpoint, and use \eqref{eq:inverse}. All internal $d_i=0$,
+so the same argument applies with $\widehat z_i=1$ internally. The strict
+endpoint interval ensures all parameters remain in \eqref{eq:domain}.
+
+\end{proof}
+
+The collapsed branch applies when every internal pivot vanishes.
+The inequalities in the certificate are essential even on strictly
+positive normalized tables, as Proposition~\ref{thm:bad} shows.
+
+\begin{theorem}[Identified and collapsed fibers]\label{thm:fiber}
+For a realizable table satisfying an anchor condition, its observable
+parameters $\gamma,z_0,\ldots,z_{n+1}$ are unique and given by
+\eqref{eq:inverse}. Every usable anchor gives the same answer.
+For a table satisfying the collapsed certificate, all parameter choices
+are exactly those obtained by choosing
+\[
+                 \gamma\in(a,1-b)
+\]
+and applying \eqref{eq:inverse}. All internal $z_i=1$.
+This interval is nonempty and contains two distinct inheritance
+probabilities, so the collapsed table does not identify $\gamma$.
+\end{theorem}
+
+\begin{proof}
+For any representing parameter tuple, \eqref{eq:contrastmap} gives
+$\ell_p=\gamma d_p$, and $d_p>0$ at an anchor. Thus the inheritance
+probability must be the displayed ratio. The adjacent contrasts recover
+each edge by \eqref{eq:inverse}, proving uniqueness and pivot independence.
+
+For a collapsed table, \eqref{eq:contrastmap} forces $z_i=1$ on every
+internal edge, and the endpoint slacks force $a<\gamma<1-b$.
+Theorem~\ref{thm:image}'s construction realizes every value in this
+interval. Its one-third and two-thirds points are distinct witnesses.
+
+\end{proof}
+
+\begin{proposition}[Inequalities are necessary even for positive CFs]\label{thm:bad}
+There is a strictly positive, normalized five-taxon CF table satisfying
+every equation in $Q_1$ that has no representation with
+$0<\gamma<1$ and $0<z_i\leq1$.
+\end{proposition}
+
+\begin{proof}
+Evaluate \eqref{eq:H}--\eqref{eq:T} at the algebraic parameters
+$\gamma=1/2$ and $(z_0,z_1,z_2)=(-1/5,9/10,9/10)$.
+Its five rows are
+\[
+\begin{array}{c|ccc}
+\text{quartet}&0&1&2\\\hline
+h012&43/60&7/60&1/6\\
+h013&421/600&61/600&59/300\\
+h023&71/100&3/25&17/100\\
+h123&7/20&3/10&7/20\\
+0123&2/5&3/10&3/10
+\end{array}
+\]
+All entries are positive and each row sums to 1. The polynomial identities
+hold for arbitrary real parameters, hence in particular here.
+But $a=3/5$ and $\ell_1=r_1=1/20$, so $d_1=1/10$.
+The only possible anchor fails $d_1a<\ell_1$, while the collapsed branch
+fails because $\ell_1\neq0$. Theorem~\ref{thm:image} excludes a stochastic
+representation. Equivalently, the identified inheritance probability is
+$1/2$ and the recovered first survival parameter is negative.
+
+\end{proof}
+
+\section{Repeated samples and independent parental choices}
+
+Take a binary level-1 network with a single cycle and fixed attached
+trees. Each vertex can have a block of sampled taxa. Choose a compatible
+root above the hybrid, for instance on the edge attaching the last path
+block. Quartet CFs depend only on the semidirected network
+\cite[Lemma~1]{allman}. The lengths on a split root edge add. For a
+quartet one may put the entire length on the block side and zero on the
+other side by continuity. Write $m=n+2$.
+
+\subsection{A contrast for a pair of hybrid descendants}
+Fix a pair $h_1,h_2$ below the hybrid node and one representative at
+each path vertex. Let $s$ be the probability that the pair reaches
+the hybrid without coalescing, a product of survival factors on the
+shared path. Write $u,v$ for the left and right incoming edge survival
+factors. Use $h_1$ for the singleton contrasts. Define
+\[
+ M_{ij}=3\CF_{h_1 i|h_2 j}\quad (i<j).
+\]
+On distinct path indices $i<j<k<l$, put
+\begin{align*}
+ \Delta_{ijkl}&=M_{ik}+M_{jl}-M_{il}-M_{jk},\\
+ K_{ijkl}&=L_{ij}\,(3T^{(1)}_{ijkl})\,R_{kl}.
+\end{align*}
+
+\begin{theorem}[Paired contrasts]\label{thm:paired}
+For the same hybrid pair throughout, $\Delta_A=sK_A$ at every index
+tuple $A$. Thus $\Delta_A K_B-\Delta_B K_A=0$ gives invariants of
+degree at most four. Any nonzero $K_A$ recovers $s$.
+If $0<j<k<m$ and $K_{0jkm}\ne0$, the incoming factors satisfy
+\begin{align*}
+ u &= \frac{1}{\gamma}\left(\frac{M_{0k}-M_{jk}}{sL_{0j}}
+                   -(1-\gamma)P_{jk}\right),\\
+ v &= \frac{1}{1-\gamma}\left(\frac{M_{jm}-M_{jk}}{sR_{km}}
+                   -\gamma P_{jk}\right).
+\end{align*}
+An anchor in the singleton data supplies $\gamma$ when it is unknown.
+\end{theorem}
+
+\begin{proof}
+Coalescence below the hybrid precludes the chosen split. Conditional
+on survival, the lineages choose parents independently. If both choose
+left or both choose right, the discordant probabilities are
+$uP_{0i}/3$ and $vP_{jm}/3$. The two opposite assignments have equal
+weights $\gamma(1-\gamma)$ and split probabilities $1-2P_{ij}/3$
+and $P_{ij}/3$. Thus
+\[
+ M_{ij}=s\{\gamma^2uP_{0i}+(1-\gamma)^2vP_{jm}
+           +\gamma(1-\gamma)(3-P_{ij})\}.
+\]
+In $\Delta$ the single-index terms cancel. Concatenating the remaining
+paths leaves
+$s\gamma(1-\gamma)(1-P_{ij})P_{jk}(1-P_{kl})$, as required by
+\eqref{eq:contrastmap} and \eqref{eq:T}. For the incoming factors,
+$M_{0k}-M_{jk}=sL_{0j}(\gamma u+(1-\gamma)P_{jk})$ and
+$M_{jm}-M_{jk}=sR_{km}((1-\gamma)v+\gamma P_{jk})$.
+Here $s>0$ for finite lengths and $P_{jk}=3T^{(1)}_{0jkm}$.
+The undivided identities remain valid at zero-length edges.
+\end{proof}
+
+For a five-cycle there is just one such quadruple of path vertices.
+The ratio still recovers $s$ where defined, but comparing that quadruple
+with itself yields the zero polynomial. The following construction
+applies even in this case.
+
+\subsection{Generating the invariant space}
+For each requested quartet split, trace the four lineages backwards.
+The first merging pair fixes the unrooted split. On disjoint branches,
+possible resolving pairs are complementary, so processing these edges
+in either order gives the same split. Until a pair merges, the current
+sets of lineages are determined by the sampled leaves and parental choices.
+Use the following finite evaluation rules, with the same variable for every
+occurrence of a network parameter across the table.
+
+\begin{itemize}
+\item Above the root, unresolved lineages give probability $1/3$.
+\item On an edge of survival $x$ carrying $r$ unresolved lineages let
+$k=\binom{r}{2}$ and let $h$ be the number of pairs resolving to the
+requested split. Skip the edge if $k=0$. Otherwise, for continuation
+probability $F$ return $(1-x^k)h/k+x^k F$. The no-merger probability is
+$x^k$ and the first pair is uniform.
+\item At the hybrid, for each surviving lineage make a binary choice
+with continuation values $F_L,F_R$. Return
+$\gamma F_L+(1-\gamma)F_R$. Finish assigning the lineages before
+processing the two incoming edges.
+\end{itemize}
+
+In particular, process the attached trees from leaves toward the cycle,
+then the routes and incoming edges. Traverse the path from $0$ to $m$,
+adding the corresponding block at each vertex. These are the
+first-event and inheritance rules of the network multispecies coalescent
+\cite{allman,wu}. They handle the repeated-block sampling of \cite{wu},
+including additional samples in a clade of supplied topology.
+
+\begin{theorem}[Coefficient matrix]\label{thm:kernel}
+Write $F_g$ for the expression computed for CF coordinate $g$.
+For any finite list of observable monomials $m_j$, expand
+$C_j=m_j((F_g)_g)$ in the parameter variables. Use as rows the union
+of the supports of the $C_j$ and set $B_{aj}=[x^a]C_j$.
+Then $\sum_j c_j m_j$ vanishes for all physical parameters if and only if
+$Bc=0$. In particular, enumerating the monomials through any chosen
+degree and taking a rational nullspace basis generates the whole space
+of invariants through that degree.
+\end{theorem}
+
+\begin{proof}
+Induction over the evaluation rules gives a polynomial for each coordinate,
+with rational coefficients, evaluating to its recursively defined value.
+Every monomial is a product of a list of coordinates, with repetitions
+allowed and the empty product equal to one. Substitution and expansion
+give $\sum_j c_j C_j$ with coefficient vector $Bc$, zero outside the listed
+rows. This polynomial vanishes identically if it vanishes on the product
+of the open unit intervals, since each interval is infinite. Conversely
+zero coefficients force vanishing on all real parameters. This argument
+includes zero-length edges in the domain and requires no nonzero contrast.
+\end{proof}
+
+The degree bound is a user choice. The construction makes no assertion
+that a prescribed degree suffices to generate the ideal. It can use
+many more columns than the quadratic singleton test. It separates
+generation of equations for a proposed network from fitting a network
+to noisy CFs.
+
+\section{Implementation and formal coverage}
+For singleton blocks, \texttt{src/cycle\_certificate.py} accepts a fixed cycle
+order and one rational CF triple for every four-taxon subset. It extracts
+the contrasts, checks the linear and quadratic equations and the exact
+inequalities, and either reports a failed condition or returns the
+observable parameters. In the collapsed case it returns both the complete
+open inheritance interval and a midpoint witness. A zero internal contrast
+is skipped when selecting an anchor, so the implementation does not divide
+by an assumed positive first contrast. Original taxon labels are retained
+in the recovered edge list.
+
+There are $3\binom{k}{4}$ input coordinates, $O(k^4)$ linear checks and
+$O(k^2)$ recurrence and minor checks. The singleton test takes
+$O(k^4)$ arithmetic operations. The contrast arrays use $O(k^2)$ entries.
+The reader retains the entire input table and a failed test can store
+$O(k^4)$ residuals. Rational bit costs depend on the input.
+
+For repeated samples, \texttt{quartet\_polynomials} compiles the specified
+attached trees and cycle into sparse polynomials.
+\texttt{invariant\_basis} performs exact column elimination, tracking
+the observable monomials to output a relation whenever a column reduces
+to zero. Each such relation has a distinct last nonzero monomial. The
+independent columns give the rank, so these relations form a basis.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{.22\linewidth}>{\raggedright\arraybackslash}p{.7\linewidth}}
+\toprule
+Paper claim & Lean source targets\\\midrule
+Theorem~\ref{thm:image} & \texttt{quadratic\_of\_matches},
+\texttt{certificate\_of\_matches}, \texttt{complete\_certificate},
+\texttt{realizable\_iff\_certificate}\\
+Constructive inverse & \texttt{anchor\_balance},
+\texttt{anchored\_reconstruction}, \texttt{collapsed\_reconstruction}\\
+Theorem~\ref{thm:fiber} & \texttt{gamma\_inverse}, \texttt{edge\_inverse},
+\texttt{anchored\_parameters\_unique}, \texttt{pivot\_independence},
+\texttt{collapsed\_fiber\_necessary}, \texttt{collapsed\_two\_distinct\_parameters}\\
+Proposition~\ref{thm:bad} & \texttt{inequalities\_are\_essential},
+\texttt{inadmissible\_data\_positive}\\
+Theorem~\ref{thm:paired} & \texttt{two\_hybrid\_formula}, \texttt{mixed\_factor},
+\texttt{shared\_stem}, \texttt{incoming\_arcs}\\
+Theorem~\ref{thm:kernel} & \texttt{rule\_polynomial}, \texttt{invariant\_kernel}\\\bottomrule
+\end{tabular}
+
+\end{center}
+Lean proves the singleton results on their displayed index ranges.
+It treats paired observations via the conditional-parent formula and
+proves the coefficient criterion for finite evaluation rules. The
+translation from a network to these rules uses the cited stochastic
+interpretation. The Python graph traversal and elimination implementation
+are separate from the formal proof.
+
+The checks compare the singleton formulas with first-merger enumeration
+on parental trees. They test paired contrasts at interior and collapsed
+points, and evaluate examples with nested clades. In the basis tests
+an independent expansion verifies each rational relation. Reduction
+modulo a prime gives a rank lower bound matching the upper bound from
+the independent relations.
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{wu} Z. Wu and C. Sol\'is-Lemus.
+Ultrafast learning of four-node hybridization cycles in phylogenetic networks
+using algebraic invariants. \emph{Bioinformatics Advances} 4 (2024), vbae014.
+\href{https://doi.org/10.1093/bioadv/vbae014}{doi:10.1093/bioadv/vbae014}.
+\bibitem{allman} E.S. Allman, H. Ba\~nos, M. Garrote-Lopez and J.A. Rhodes.
+Identifiability of Level-1 Species Networks from Gene Tree Quartets.
+\emph{Bulletin of Mathematical Biology} 86 (2024), 110.
+\href{https://doi.org/10.1007/s11538-024-01339-4}{doi:10.1007/s11538-024-01339-4}.
+\bibitem{nanuq} E.S. Allman, H. Ba\~nos, J.A. Rhodes and K. Wicke.
+NANUQ+: A divide-and-conquer approach to network estimation.
+\emph{Algorithms for Molecular Biology} 20 (2025), 14.
+\href{https://doi.org/10.1186/s13015-025-00274-w}{doi:10.1186/s13015-025-00274-w}.
+\bibitem{cfn} J. Cummings, B. Hollering and C. Manon.
+Invariants for level-1 phylogenetic networks under the Cavender-Farris-Neyman
+model. \emph{Advances in Applied Mathematics} 153 (2024), 102633.
+\href{https://doi.org/10.1016/j.aam.2023.102633}{doi:10.1016/j.aam.2023.102633}.
+\end{thebibliography}
+
+\end{document}

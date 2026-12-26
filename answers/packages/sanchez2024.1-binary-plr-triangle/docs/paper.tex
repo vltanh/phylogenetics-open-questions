@@ -1,0 +1,394 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\PLR}{d_{\mathrm{PLR}}}
+\newcommand{\dup}{\mathsf D}
+\newcommand{\spec}{\mathsf S}
+\newcommand{\lca}{\operatorname{lca}}
+\newcommand{\cl}{\operatorname{cl}}
+\title{The triangle inequality fails for binary\texorpdfstring{\\}{ }path-label reconciliation}
+\author{The-Anh Vu-Le\\\small Draft prepared with OpenAI Codex}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The path-label reconciliation dissimilarity compares gene trees by matching
+each ancestral gene to the lowest common ancestor of its descendant leaves
+in the other tree. Its definition combines a species-path cost and an event-label
+cost with a weight $\alpha\in[0,1]$. S\'anchez et al. proved that its triangle
+inequality can fail for non-binary trees and left the binary case open.
+We answer that question negatively for every weight, even with lowest-common-ancestor
+species maps and every species represented. One fixed triple on five genes and three species has distances
+$\alpha$, $2-\alpha$, and $3$. Another fixed triple on nine genes and
+five species has distances $2-\alpha$, $1$, and $4-\alpha$, all positive;
+its triangle deficit is exactly one for every allowed weight. More generally,
+for independent nonnegative path and label weights $u,v$ with $u+v>0$, the
+same triple has deficit $u+v$. Smaller zero-distance examples also show that
+identifying equivalent duplication resolutions cannot produce a metric while
+retaining the original distances. The accompanying Lean development
+checks the trees, every reconciliation constraint, both kinds of LCA maps, and the
+exact costs.
+\end{abstract}
+
+\section{Question and contribution}
+
+Gene-tree reconciliation describes how a gene family evolves within a species
+tree through speciation, duplication, and loss. Different inferred gene trees can
+give different ancestral species assignments and event histories. Comparing these
+histories therefore requires more information than comparing the unlabelled tree
+topologies alone. The path-label reconciliation dissimilarity, introduced at
+WABI 2024 and developed in the 2025 journal article of S\'anchez et al.
+\cite{sanchez2024,sanchez2025}, combines discrepancies in both kinds of annotation.
+The construction is efficiently computable and is intended for evaluating
+reconstructions and alternative rootings.
+
+The authors establish failure of the triangle inequality for non-binary reconciled
+gene trees, including examples with an arbitrarily large violation. Their examples
+use different numbers of internal vertices in the three trees. They explicitly
+ask whether the inequality might hold when all gene trees are binary
+\cite[Introduction, Properties of PLR, and Conclusion]{sanchez2025}.
+The question is consequential when PLR is used with algorithms whose correctness
+depends on metric geometry, or when redundant duplication resolutions are treated
+as equivalent. We give small binary examples and determine the answer for the
+entire allowed weight interval.
+
+\begin{theorem}\label{thm:main}
+There is one fixed triple of comparable binary reconciled gene trees
+$F_1,F_2,F_3$ on nine genes and five species, each using its LCA species map
+and representing every species, such that, for every $\alpha\in[0,1]$,
+\[
+ \PLR(F_1,F_2)=2-\alpha,\qquad
+ \PLR(F_2,F_3)=1,\qquad
+ \PLR(F_1,F_3)=4-\alpha.
+\]
+All three distances are positive, and the triangle deficit is exactly one.
+For independent path and label weights $u,v\ge0$ with $u+v>0$, the
+same triple has distances $u+2v$, $u+v$, and $3u+4v$, with deficit $u+v$.
+\end{theorem}
+
+\begin{theorem}\label{thm:compact}
+There is one fixed triple of comparable binary LCA reconciliations
+$K_1,K_2,K_3$ on five genes and three species, representing every species,
+whose PLR distances are $\alpha$, $2-\alpha$, and $3$ for every
+$\alpha\in[0,1]$. Their triangle deficit is one. All three distances are
+positive for $\alpha>0$.
+\end{theorem}
+
+The statement concerns the reconciliation class defined in the original paper.
+A duplication may be assigned where a speciation would also be allowed: its
+definition does not require minimum-duplication event labels. Our examples contain
+redundant duplication edges. We do not claim a result for the additional restriction
+that every input must already be least duplication-resolved, or for a modified
+distance computed only after contracting such edges.
+
+\section{Definitions and representation}
+
+All gene leaves have distinct identities. Several identities may belong to the
+same extant species. A binary reconciled gene tree consists of a rooted binary
+gene tree $G$, a rooted binary species tree $S$, a map $\mu:V(G)\to V(S)$,
+and labels in $\{\dup,\spec,\mathsf{extant}\}$. Leaves map to their extant species
+and have label $\mathsf{extant}$. The species map preserves ancestry.
+A vertex labelled $\spec$ maps to an internal species vertex, and its two gene
+children map into the two different descendant species branches. Duplication
+vertices have no additional separation requirement. These are the reconciliation
+constraints of \cite{sanchez2025}.
+
+For a gene-tree vertex $v$, let $\cl(v)$ denote its descendant gene identities.
+We use the LCA species map throughout:
+\[
+ \mu(v)=\lca_S\{\sigma(g):g\in\cl(v)\},
+\]
+where $\sigma$ is the fixed species assignment of extant genes.
+For comparable gene trees $G,H$, their node correspondence is
+\[
+ m_{G,H}(v)=\lca_H\bigl(\cl_G(v)\bigr).
+\]
+Thus $m_{G,H}(v)$ is the least clade of $H$ containing $\cl_G(v)$; it is
+not required to have the same clade.
+
+Writing $\ell_G$ for the event labels and $\operatorname{dist}_S$ for unweighted
+species-tree path distance, the directed components are
+\begin{align*}
+ P(G,H)&=\sum_{v\in V(G)}
+   \operatorname{dist}_S\bigl(\mu_G(v),\mu_H(m_{G,H}(v))\bigr),\\
+ L(G,H)&=\sum_{v\in V(G)}
+   \boldsymbol{1}\{\ell_G(v)\ne\ell_H(m_{G,H}(v))\}.
+\end{align*}
+The original dissimilarity is exactly
+\[
+ \PLR(G,H)=\alpha\bigl(P(G,H)+P(H,G)\bigr)
+ +(1-\alpha)\bigl(L(G,H)+L(H,G)\bigr).
+\]
+Leaves contribute zero in our examples. In the notation below, $\dup(X,Y)$ and
+$\spec(X,Y)$ specify the event at a binary vertex with children $X,Y$.
+An unmarked pair in the path example is always a duplication.
+
+\section{Four genes: failure of the label component}
+
+Use the species tree $(A,B)$ and four genes $a_1,b_1,a_2,b_2$, with each
+lowercase letter indicating its species. Let
+\begin{align*}
+ G_1&=\dup\bigl(\dup(a_1,b_1),\dup(a_2,b_2)\bigr),\\
+ G_2&=\dup\bigl(\dup(\dup(a_1,b_1),a_2),b_2\bigr),\\
+ G_3&=\dup\bigl(\spec(a_1,b_1),\spec(a_2,b_2)\bigr).
+\end{align*}
+Every internal clade contains both species, so every internal vertex maps to
+the root of the species tree. All path costs are zero. The two speciation
+vertices of $G_3$ separate $A$ from $B$, as required. Every other vertex is a
+valid duplication. In particular, all maps are LCA maps.
+
+\begin{lemma}\label{lem:label}
+The three trees are valid binary reconciliations on the same four genes, and
+\[
+ \PLR(G_1,G_2)=0,\qquad
+ \PLR(G_2,G_3)=3(1-\alpha),\qquad
+ \PLR(G_1,G_3)=4(1-\alpha).
+\]
+Consequently their triangle inequality fails whenever $\alpha<1$.
+\end{lemma}
+\begin{proof}
+Both $G_1$ and $G_2$ label every internal vertex as a duplication in the same
+species-tree vertex, so their costs in both directions vanish.
+In the direction $G_1\to G_3$, each of the two cherry duplications maps to
+the corresponding cherry speciation; the root agrees. The reverse direction
+has the same two mismatches. In $G_2\to G_3$, only the $\{a_1,b_1\}$ cherry
+has mismatched labels: the three-gene clade maps to the duplication root.
+In $G_3\to G_2$, both cherry speciations map to duplications, one at the
+matching cherry and the other at the root. Hence the directed label costs are
+respectively $0,0,2,2,1,2$ in the order shown in Table~\ref{tab:costs}.
+Substitution into the definition gives the formulas, whose excess is $1-\alpha$.
+\end{proof}
+
+\section{Five genes: failure of the path component}
+
+Use $S=((A,B),C)$, write $X$ for its $A,B$ ancestor and $Y$ for its root,
+and add one gene $c$ from species $C$. Every internal vertex in each of the
+following gene trees is labelled as a duplication:
+\begin{align*}
+ H_1&=\bigl((((a_1,b_1),a_2),b_2),c\bigr),\\
+ H_2&=\bigl(((a_1,b_1),(a_2,b_2)),c\bigr),\\
+ H_3&=\bigl((a_1,b_1),((a_2,b_2),c)\bigr).
+\end{align*}
+Under the LCA species map, each internal clade consisting only of $a$ and
+$b$ genes maps to $X$. An internal clade containing $c$ maps to $Y$.
+All event-label costs are zero, and $\operatorname{dist}_S(X,Y)=1$.
+
+\begin{lemma}\label{lem:path}
+The three trees are valid binary reconciliations on the same five genes, and
+\[
+ \PLR(H_1,H_2)=0,\qquad
+ \PLR(H_2,H_3)=\alpha,\qquad
+ \PLR(H_1,H_3)=2\alpha.
+\]
+Consequently their triangle inequality fails whenever $\alpha>0$.
+\end{lemma}
+\begin{proof}
+The $a,b$ portion has species map $X$ in both $H_1$ and $H_2$, and their
+roots have species map $Y$. Thus both directed costs between them vanish.
+In $H_2\to H_3$, only the four-gene clade $\{a_1,b_1,a_2,b_2\}$ moves
+from $X$ to $Y$; its two cherries still map to $X$. This costs one.
+In $H_1\to H_3$, both that four-gene clade and the three-gene clade
+$\{a_1,b_1,a_2\}$ move from $X$ to $Y$. This costs two.
+In the reverse directions, the $X$ cherries of $H_3$ map to $X$ vertices,
+and its two $Y$ vertices map to roots with species map $Y$. Their costs are
+therefore zero. These are all internal vertices, giving the stated formulas.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Exact directed costs. Each entry is $(P,L)$.}\label{tab:costs}
+\begin{tabular}{c@{\qquad}cc}
+\toprule
+Direction & Four-gene label example & Five-gene path example\\
+\midrule
+$1\to2$ & $(0,0)$ & $(0,0)$\\
+$2\to1$ & $(0,0)$ & $(0,0)$\\
+$1\to3$ & $(0,2)$ & $(2,0)$\\
+$3\to1$ & $(0,2)$ & $(0,0)$\\
+$2\to3$ & $(0,1)$ & $(1,0)$\\
+$3\to2$ & $(0,2)$ & $(0,0)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{A fixed positive-distance witness for every weight}
+
+First modify the four-gene bridge by changing only its bottom cherry label:
+\[
+ G'_2=\dup\bigl(\dup(\spec(a_1,b_1),a_2),b_2\bigr).
+\]
+Let $(L_1,L_2,L_3)=(G_1,G'_2,G_3)$. For the pairs $(1,2)$, $(2,3)$,
+and $(1,3)$, the total component costs $(P,L)$ are $(0,2)$, $(0,1)$,
+and $(0,4)$, respectively.
+For example, the first pair disagrees on the $\{a_1,b_1\}$ cherry in both
+directions, while the second pair disagrees only when the
+$\{a_2,b_2\}$ speciation of $G_3$ maps to the bridge root.
+
+Next use five fresh genes $a'_1,b'_1,a'_2,b'_2,c$ on species
+$((A',B'),C)$ and label every internal event in the following trees as a duplication:
+\begin{align*}
+ P_1&=(a'_1,(b'_1,((a'_2,b'_2),c))),\\
+ P_2&=(a'_1,((b'_1,(a'_2,b'_2)),c)),\\
+ P_3&=(a'_1,(((b'_1,b'_2),a'_2),c)).
+\end{align*}
+Their total component pairs are $(1,0),(1,0),(3,0)$.
+All nonzero costs occur in the directions $2\to1$, $3\to2$, and $3\to1$.
+In $2\to1$, the clade $\{b'_1,a'_2,b'_2\}$ moves from the $A',B'$
+ancestor to the species root, costing one. In $3\to2$, the pure-$B'$
+cherry moves to the $A',B'$ ancestor, again costing one. In $3\to1$,
+that cherry moves two edges to the root and the three-gene clade moves one,
+for a total of three. Other node species agree with their correspondents.
+
+For the compact example, let $K_1=P_1$, $K_2=P_2$, and change only the
+vertex joining $((b'_1,b'_2),a'_2)$ to $c$ in $P_3$ to a speciation:
+\[
+ K_3=\dup\bigl(a'_1,\spec(\dup(\dup(b'_1,b'_2),a'_2),c)\bigr).
+\]
+This is valid because the changed vertex separates the $A',B'$ branch from $C$.
+Its exact directed costs are
+\begin{center}
+\begin{tabular}{c@{\qquad}cccccc}
+\toprule
+Direction & $1\to2$ & $2\to1$ & $1\to3$ & $3\to1$ & $2\to3$ & $3\to2$\\
+\midrule
+$(P,L)$ & $(0,0)$ & $(1,0)$ & $(0,2)$ & $(3,1)$ & $(0,1)$ & $(1,1)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{proof}[Proof of Theorem~\ref{thm:compact}]
+The species paths have not changed from the $P_i$ calculation. For label costs,
+the new speciation of $K_3$ maps to a duplication in each other tree. Two
+vertices of $K_1$ map to that speciation, whereas only one vertex of $K_2$
+does. Hence the symmetric component pairs are $(1,0),(1,2),(3,3)$.
+The weighted distances are $u$, $u+2v$, and $3u+3v$, whose deficit is $u+v$.
+Taking $u=\alpha$, $v=1-\alpha$ proves the claim. For $\alpha>0$, positivity
+follows from the three displayed costs and $\alpha\le1$.
+\end{proof}
+
+Use the species tree $((A,B),((A',B'),C))$ and form
+\[
+ F_i=\spec(L_i,P_i),\qquad i=1,2,3.
+\]
+The two components have disjoint gene identities and species. The new root
+is a valid speciation in every tree. A clade inside a component has its
+correspondent inside the matching component of the other tree. Its species
+path distance and labels are unchanged by the graft; the new roots match
+at cost zero. Hence the exact directed costs are:
+\begin{center}
+\begin{tabular}{c@{\qquad}cccccc}
+\toprule
+Direction & $1\to2$ & $2\to1$ & $1\to3$ & $3\to1$ & $2\to3$ & $3\to2$\\
+\midrule
+$(P,L)$ & $(0,1)$ & $(1,1)$ & $(0,2)$ & $(3,2)$ & $(0,0)$ & $(1,1)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each of these correspondences is also checked directly in Lean on the full
+nine-gene trees, independently of the graft argument.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The symmetrized component costs are $(1,2)$ for $(F_1,F_2)$,
+$(1,1)$ for $(F_2,F_3)$, and $(3,4)$ for $(F_1,F_3)$. Their weighted costs are consequently
+$u+2v$, $u+v$, and $3u+4v$. The last cost is the sum of the first two plus
+$u+v$, which is positive. All three costs are positive when $u,v\ge0$ and
+$u+v>0$. Substituting $u=\alpha$ and $v=1-\alpha$ gives the asserted
+PLR costs and the constant deficit one. The trees and their species maps
+are fixed before choosing the weight.
+\end{proof}
+
+\section{Consequences and limits}
+
+\begin{corollary}\label{cor:quotient}
+For every allowed weight, PLR on binary reconciled gene trees is not a
+pseudometric. There is no quotient or map into a pseudometric space that retains
+all its original pairwise distances.
+\end{corollary}
+\begin{proof}
+Any distance-preserving map would transfer the strict inequality from
+Theorem~\ref{thm:main} to its target, contradicting the target triangle inequality.
+In the smaller examples, the obstruction also appears as zero-distance trees having
+different distances to a third tree.
+\end{proof}
+
+This does not diminish PLR's definition as a computable dissimilarity. It
+specifies which geometric properties an application cannot assume. The obstruction
+comes from multiplicity in the LCA correspondence: different binary resolutions
+can send different numbers of ancestral vertices to a costly target vertex.
+Both input trees can have exactly the same number of internal vertices.
+Choosing a canonical representative or replacing PLR by a shortest-path metric
+would change some pairwise distances, as the corollary requires. We do not analyze
+those alternative constructions here, nor claim that the displayed examples have
+the smallest possible number of genes.
+
+\section{Formal verification and reproducibility}
+
+The Lean representation is a binary-tree datatype with distinct natural-number
+gene identities. Species vertices are root-to-vertex Boolean paths. Prefix-free
+leaf paths, closure of their prefixes, and the existence of both children at every
+internal prefix certify that each species tree is full and binary. Species maps are
+computed by longest common prefixes. For every vertex of every displayed gene
+tree, an independent finite predicate verifies that the map is the LCA of exactly
+its descendant species. Separate predicates verify ancestry, leaf species,
+speciation separation, unique gene leaves, and representation of all species.
+
+The node-correspondence procedure descends while one target child still contains
+the queried clade. For every correspondence used in Table~\ref{tab:costs}, the
+kernel independently verifies that the returned node is a target node, contains
+the queried clade, and is contained in every other target clade that does.
+Thus the cost verification certifies the LCA condition, rather than accepting
+an unchecked matching table. Finite claims use kernel-only Lean \texttt{decide +kernel},
+not \texttt{native\_decide}. Weighted identities and inequalities are proved
+in an arbitrary ordered additive commutative monoid, using repeated addition,
+associativity, commutativity, and monotonicity. The separate real-valued module verifies the original PLR formulas and the
+conversion from repeated addition to multiplication by the integer costs.
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Paper result & Lean declarations\\
+\midrule
+Lemma~\ref{lem:label} & \texttt{label\_admissible}, \texttt{label\_costs}, \texttt{label\_violation}\\
+Lemma~\ref{lem:path} & \texttt{path\_admissible}, \texttt{path\_costs}, \texttt{path\_violation}\\
+Table~\ref{tab:costs} & \texttt{label\_directed\_costs}, \texttt{path\_directed\_costs}\\
+Theorem~\ref{thm:main} & \texttt{fixed\_binary\_plr\_failure}, \texttt{uniform\_plr\_costs}\\
+ & \texttt{uniform\_weighted\_costs}, \texttt{uniform\_weighted\_margin}\\
+Theorem~\ref{thm:compact} & \texttt{compact\_binary\_plr\_failure}, \texttt{compact\_plr\_costs}\\
+ & \texttt{compact\_plr\_positive}\\
+Corollary~\ref{cor:quotient} & \texttt{no\_distance\_preserving\_quotient} and Theorem~\ref{thm:main}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The development pins Lean and Mathlib to \texttt{v4.37.0-rc1}. The repository
+also contains an independent Python verifier using only its standard library,
+and Palomar Challenge and Solution modules with matching theorem statements.
+The theorem does not depend on a probability model for generating the input
+reconciliations. No stochastic-process assumptions or unverified biological
+lemmas are used.
+
+\paragraph{Provenance.}
+The-Anh Vu-Le directed the project. OpenAI Codex developed the examples and
+prepared the formalization, checks, and draft. The mathematical and formal claims
+require external review; kernel checking establishes the stated formal results.
+
+\begin{thebibliography}{9}
+\bibitem{sanchez2025}
+A. L\'opez S\'anchez, J. A. Ram\'irez-Rafael, A. Flores-Lamas,
+M. Hern\'andez-Rosales, and M. Lafond.
+The path-label reconciliation (PLR) dissimilarity measure for gene trees.
+\emph{Algorithms for Molecular Biology} 20, 16 (2025).
+\href{https://doi.org/10.1186/s13015-025-00284-8}{doi:10.1186/s13015-025-00284-8}.
+
+\bibitem{sanchez2024}
+A. L\'opez S\'anchez, J. A. Ram\'irez-Rafael, A. Flores-Lamas,
+M. Hern\'andez-Rosales, and M. Lafond.
+The Path-Label Reconciliation (PLR) Dissimilarity Measure for Gene Trees.
+In \emph{WABI 2024}, LIPIcs 312, 20:1--20:21 (2024).
+\href{https://doi.org/10.4230/LIPIcs.WABI.2024.20}{doi:10.4230/LIPIcs.WABI.2024.20}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,379 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: The minimal cubic part of homogeneous binary path ideals
+  description: Exact two-component cubic fibres, arbitrary minimal bridge choices, fourth-power enumeration,
+    and forced-bridge counts for the homogeneous binary path model without initial parameters. An unconditional
+    full-word ideal-replacement theorem and a conditional full-kernel corollary explicitly separate the
+    new proof from the published spanning theorem. All 33 formal targets passed the pinned Lean build and Comparator.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - math.AC
+  - math.ST
+  - q-bio.PE
+  msc2020:
+  - 13P25
+  - 62R01
+  - 92D15
+sources:
+- title: The minimal cubic part of homogeneous binary path ideals
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.pdf in eriksson2004.3-minimal-path-cubics
+  relationship: other
+  note: The numbered finite graph theorem and enumeration match the formal targets. The separately labeled
+    algebraic application additionally uses the cited general fibre criterion.
+- title: Toric ideals of homogeneous phylogenetic models
+  authors:
+  - Nick Eriksson
+  id: doi:10.1145/1005285.1005308
+  type: article
+  location: ISSAC 2004, 149–154; Conjecture 3
+  relationship: background
+  note: Original homogeneous binary path degree/count question; row constraints relaxed, all vertices
+    observed, uniform root at a path endpoint, no initial parameters.
+  author_endorsement: not-contacted
+- title: A Markov basis for two-state toric homogeneous Markov chain model without initial parameters
+  authors:
+  - Hisayuki Hara
+  - Akimichi Takemura
+  id: doi:10.14490/jjss.41.033
+  type: article
+  location: Journal of the Japan Statistical Society 41 (2011), 33–49; Theorem 3.1
+  relationship: background
+  note: Published full-model spanning theorem, supplied only as explicit named hypothesis HaraTakemuraSpanning
+    in the kernel corollary. The new presentation-equality theorem does not assume it. The source describes
+    its basis as not necessarily minimal.
+  author_endorsement: not-contacted
+- title: Algebraic algorithms for sampling from conditional distributions
+  authors:
+  - Persi Diaconis
+  - Bernd Sturmfels
+  type: article
+  location: Annals of Statistics 26 (1998), 363–397; Theorem 3.1
+  relationship: background
+  note: General toric fibre-generation criterion used by the paper-only ideal-minimality application;
+    not formalized here.
+  author_endorsement: not-contacted
+  id: https://www.math.ucdavis.edu/~deloera/MISC/LA-BIBLIO/trunk/Diaconis/Diaconis8.pdf
+- title: Some characterizations of minimal Markov basis for sampling from discrete conditional distributions
+  authors:
+  - Akimichi Takemura
+  - Satoshi Aoki
+  type: article
+  location: Annals of the Institute of Statistical Mathematics 56 (2004), 1–17
+  relationship: background
+  note: General minimal Markov basis interpretation used by the paper-only algebraic application.
+  author_endorsement: not-contacted
+  id: https://www.ism.ac.jp/editsec/aism/56/001.pdf
+related_formalizations: []
+status:
+  scope: Checked proofs for actual word columns, no-reverse word classification, actual
+    full-word cubic fibre normalization in both orientations, injective expansion, and reversal preserving
+    variable-sharing, compressed cubic fibre normalization, exact components and sizes, graph minimality,
+    all bridge counts, indispensability counts, polynomial replacement, full-word presentation equality,
+    and a full-kernel corollary conditional on the named published spanning theorem. The general graph-to-ideal
+    minimality criterion and its full minimal-binomial-basis interpretation are outside the formal scope.
+    The Lean default kernel and NanoDa accepted all 33 independent Comparator targets.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: &id001
+  - propext
+  - Quot.sound
+  - Classical.choice
+  main_results:
+  - declaration: PathCubics.word_fibre_normal_form
+    file: lean/PathCubics/WordFibres.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: lean/palomar/PathCubics/comparator.json
+    literature_dependencies: []
+  - declaration: PathCubics.minimalBridges_iff_card_one
+    file: lean/PathCubics/Bridges.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: lean/palomar/PathCubics/comparator.json
+    literature_dependencies: &id002 []
+  - declaration: PathCubics.cubic_part_card_fourth_power
+    file: lean/PathCubics/Bridges.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: lean/palomar/PathCubics/comparator.json
+    literature_dependencies: &id003 []
+  - declaration: PathCubics.indispensable_count
+    file: lean/PathCubics/Bridges.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: lean/palomar/PathCubics/comparator.json
+    literature_dependencies: &id004 []
+  - declaration: PathCubics.full_selected_ideal_eq
+    file: lean/PathCubics/FullWords.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: lean/palomar/PathCubics/comparator.json
+    literature_dependencies: &id005 []
+  - declaration: PathCubics.full_path_selected_eq_kernel
+    file: lean/PathCubics/FullWords.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: lean/palomar/PathCubics/comparator.json
+    literature_dependencies: &id006
+    - &id007
+      statement: 'The complete sliding family together with all degree-at-most-two kernel relations generates
+        the full observed-word kernel; explicit argument hHT : HaraTakemuraSpanning K L.'
+      source: Hara–Takemura (2011), A Markov basis for two-state toric homogeneous Markov chain model
+        without initial parameters, Theorem 3.1.
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI Codex
+    tool_setup: Parallel mathematical research, primary-source review, Lean source drafting against pinned
+      Mathlib source, exact independent Python enumeration, independent agent proof and fidelity review,
+      Palomar packaging, and pinned Lean and Comparator verification.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared workspace
+    prompting_notes: Choose tractable long-standing algebraic phylogenetics questions, strengthen results,
+      avoid duplicate repository scope, and provide the paper, Lean development, and Palomar package.
+  spend_usd: not tracked
+  notes: AI-assisted work under maintainer direction. All 33 targets depend only on the three listed axioms.
+fidelity:
+  divergences: The formalized numbered theorem concerns graph-minimal bridge selections, not abstract
+    minimal binomial generating sets. The paper explicitly labels the latter interpretation as an algebraic
+    application of published fibre theory outside Lean. The published full-path spanning theorem is an
+    explicit named argument of the full-kernel target, not an axiom. Source correspondence is documented
+    in docs/SCOPE.md.
+review:
+  status: agent-reviewed and kernel-verified
+  reviewers:
+  - Coordinating research agent
+  - Independent K2P research agent
+  - Independent canonical-independence research agent
+  notes: Source and mathematical review covered full-word aggregation, reversal, and the two fibre
+    orientations. Exact Python enumeration, source synchronization, axiom audit, and Comparator passed.
+alignment:
+  namespace: PathCubicsChallenge
+  verification_status: checked by Lean and NanoDa
+  statements:
+  - source: 'Lemma 1: actual word columns'
+    lean: PathCubicsChallenge.stepWord_counts
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: []
+  - source: 'Lemma 1: no-reverse word classification'
+    lean: PathCubicsChallenge.no_up_word_classification
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: []
+  - source: 'Lemma 1: symbols are actual words'
+    lean: PathCubicsChallenge.atomColumn_is_word_counts
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: []
+  - source: 'Lemma 1: derive actual word support and statistics'
+    lean: PathCubicsChallenge.zero_up_monomial_expands
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: []
+  - source: 'Lemma 1: actual full-word cubic fibre normalization'
+    lean: PathCubicsChallenge.word_fibre_normal_form
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: []
+  - source: 'Lemma 1: full transition columns force cubic degree'
+    lean: PathCubicsChallenge.wordInFibre_iff_columns
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: []
+  - source: 'Lemma 1: no identifications under actual-word expansion'
+    lean: PathCubicsChallenge.expandMono_injective
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: []
+  - source: 'Lemma 1: actual-word variable-sharing relation'
+    lean: PathCubicsChallenge.expandMono_shares_iff
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: []
+  - source: 'Lemma 1: every displayed monomial is in the actual fibre'
+    lean: PathCubicsChallenge.expanded_vertex_in_fibre
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: []
+  - source: 'Lemma 1: reversal of actual transition counts'
+    lean: PathCubicsChallenge.count_reverse
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: []
+  - source: 'Lemma 1: actual fibre in the other orientation'
+    lean: PathCubicsChallenge.up_word_fibre_normal_form
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: []
+  - source: 'Lemma 1: reversed fibre has no extra degree assumption'
+    lean: PathCubicsChallenge.upWordInFibre_iff_columns
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: []
+  - source: 'Lemma 1: every reversed displayed monomial is valid'
+    lean: PathCubicsChallenge.up_expanded_vertex_in_fibre
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: []
+  - source: 'Lemma 1: reversal preserves the actual quadratic graph'
+    lean: PathCubicsChallenge.reverseExponents_shares_iff
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: []
+  - source: 'Lemma 1: compressed monomial normalization'
+    lean: PathCubicsChallenge.fibre_normal_form
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: []
+  - source: 'Lemma 1: unique monomial encoding'
+    lean: PathCubicsChallenge.asMono_injective
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: []
+  - source: 'Lemma 1: exactly two quadratic components'
+    lean: PathCubicsChallenge.quadraticConnected_iff
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: []
+  - source: 'Lemma 1: first component size'
+    lean: PathCubicsChallenge.low_card
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: []
+  - source: 'Lemma 1: second component size'
+    lean: PathCubicsChallenge.high_card
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: []
+  - source: 'Corollary 3: number of bridges in a fibre'
+    lean: PathCubicsChallenge.bridge_card
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: []
+  - source: 'Theorem 2: connectivity criterion'
+    lean: PathCubicsChallenge.connects_iff_nonempty
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: []
+  - source: 'Theorem 2: minimal graph bridges'
+    lean: PathCubicsChallenge.minimalBridges_iff_card_one
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: *id002
+  - source: 'Theorem 2: number of indexed fibres'
+    lean: PathCubicsChallenge.cubic_index_card
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: []
+  - source: 'Corollary 3: all independent bridge choices'
+    lean: PathCubicsChallenge.cubic_part_card_fourth_power
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: *id003
+  - source: 'Corollary 3: forced bridge indices'
+    lean: PathCubicsChallenge.indispensable_count
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: *id004
+  - source: 'Equation (1): genuine quadratic invariants'
+    lean: PathCubicsChallenge.pair_difference_lower
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: []
+  - source: 'Equation (1): polynomial replacement identity'
+    lean: PathCubicsChallenge.slide_reduction
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: []
+  - source: 'Section 2: valid cubic invariants'
+    lean: PathCubicsChallenge.slide_in_kernel
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: []
+  - source: 'Section 2: restricted presentation equality'
+    lean: PathCubicsChallenge.selected_ideal_eq
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: []
+  - source: 'Section 2: restricted presentation lies in kernel'
+    lean: PathCubicsChallenge.presented_ideal_le_kernel
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: []
+  - source: 'Section 2: commutation with actual word parameterization'
+    lean: PathCubicsChallenge.embed_parameterMap
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: []
+  - source: 'Section 2: unconditional full-word presentation equality'
+    lean: PathCubicsChallenge.full_selected_ideal_eq
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: *id005
+  - source: 'Section 2: explicit published spanning input'
+    lean: PathCubicsChallenge.full_path_selected_eq_kernel
+    module: PathCubics.Solution
+    status: kernel-verified
+    note: Independent Comparator accepted the theorem.
+    literature_dependencies: *id006
+  external_algebraic_application:
+    paper: Section 2, Algebraic application using the published fibre criterion
+    formal_status: not formalized as an abstract ideal-minimality theorem
+    literature_dependencies:
+    - *id007
+    - statement: The paper-only algebraic application interprets graph connectivity/minimality as generation/minimality
+        of homogeneous binomial ideals. This general criterion is not formalized by this package.
+      source: Diaconis–Sturmfels (1998), Algebraic algorithms for sampling from conditional distributions;
+        Takemura–Aoki (2004), Some characterizations of minimal Markov basis.
+acknowledgements: Lean 4, Mathlib, the published source authors, and the maintainer.

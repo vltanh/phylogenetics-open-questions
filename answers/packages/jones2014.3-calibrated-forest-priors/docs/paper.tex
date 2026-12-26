@@ -1,0 +1,329 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype,needspace}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Parts}{\mathcal P}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\one}{\mathbf 1}
+\title{Exactly calibrated expert partition priors on forests}
+\author{The-Anh Vu-Le}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+An expert may specify probabilities that selected pairs of sampled individuals
+belong to the same species. We construct a normalized prior on all set partitions
+that reproduces every specified probability when the selected pairs form a
+forest. The entire vector of specified equality indicators has its prescribed
+independent Bernoulli law, including probabilities zero and one. The correction
+divides each product weight by the number of partitions with its equality
+pattern. Forests are exactly the graphs for which every binary equality pattern
+is realizable. For a spanning tree, the correction is the Bell number indexed by
+the number of unequal edges. An exact finite sampler uses a quadratic-size
+integer recurrence and has no Markov-chain convergence requirement.
+This is a \textbf{Partial} response to catalogue question \texttt{jones2014.3}
+(repeated as \texttt{jones2017.3}): efficient dense elicitation and integration
+into a full STACEY analysis remain open tasks. Graphical Bell counts and generic
+finite-fiber probability transport are classical. Consistent bag laws characterize feasibility on graphs with cycles. A support test determines when an existing finite prior can be recalibrated.
+\end{abstract}
+
+\section{Question, prior work, and scope}
+Jones asked how taxonomists' information could be encoded in a prior on species
+delimitations~\cite{jones2014,jones2017}. A delimitation is a partition of a finite
+set of individuals. The number of such partitions is a Bell number, so directly
+eliciting one probability for each partition becomes impractical.
+
+A subsequent note by Jones~\cite{jones2016} already proposes combining pairwise
+information using products over spanning trees, with a matrix-tree calculation
+for an unnormalized score. The note explicitly reports that the resulting
+pairwise probabilities can differ from the inputs. Thus the broad request for an
+expert-informed prior was partially addressed in the literature. We address the
+more specific requirement of \emph{exact calibration} on a chosen forest of
+elicited pairs. Jones' construction and the existence of expert priors are not
+new claims of this manuscript.
+
+The forest has sampled individuals as vertices and elicited pairs as edges.
+It is not a species tree, and its partition blocks need not be connected.
+Unspecified pairs may share a species even when the path between them contains
+inequality edges. Graphical Stirling and Bell numbers count the required
+completions. Their forest formulas are classical~\cite{galvin2013}.
+
+\section{Equality patterns and their obstruction}
+Let $G=(V,E)$ be a finite simple undirected graph. Write $\Parts(V)$ for its set of
+set partitions. For $P\in\Parts(V)$ define
+\[
+ I_e(P)=\one\{u\text{ and }v\text{ lie in the same block of }P\},\qquad e=\{u,v\}.
+\]
+A partition has \emph{pattern $A\subseteq E$} if its equal edges are exactly $A$.
+Let $C_G(A)$ count these partitions. Isolated vertices are components of $(V,A)$.
+
+\begin{theorem}[Feasible patterns]\label{thm:pattern}
+A pattern $A\subseteq E$ is realizable if and only if no edge of $E\setminus A$
+has endpoints connected by edges of $A$.
+\end{theorem}
+\begin{proof}
+If a partition realizes $A$, all vertices of an $A$-path lie in one block by
+transitivity. Its endpoints cannot also form an unequal edge. Conversely, use
+the connected components of $(V,A)$ as the blocks. Every edge in $A$ is equal;
+under the stated condition every remaining edge is unequal.
+\end{proof}
+
+\begin{theorem}[The universally feasible graphs]\label{thm:forest}
+Every pattern $A\subseteq E$ is realizable if and only if $G$ is a forest.
+Consequently forests admit every assignment of edge marginal probabilities in
+$[0,1]^E$, whereas a graph with a cycle does not admit every such assignment.
+\end{theorem}
+\begin{proof}
+In a forest the endpoints of an edge cannot be connected without using that
+edge, so Theorem~\ref{thm:pattern} applies for every $A$. If $G$ contains a cycle,
+declare one cycle edge unequal and all other cycle edges equal. The unequal edge
+has an equal-edge path between its endpoints, so the pattern is impossible.
+This gives an impossible marginal assignment by setting those probabilities to
+zero and one: each prescribed event would have to hold almost surely.
+The calibrated prior below supplies every marginal assignment on a forest.
+\end{proof}
+
+The assertion concerns \emph{every} assignment. Some cyclic assignments are
+feasible: mixing the one-block and all-singleton partitions with equal weights
+gives marginal $1/2$ on every edge. Those indicators are dependent. A fully
+supported independent edge law is impossible on a cyclic graph, since it would
+assign positive probability to the impossible pattern just constructed.
+
+\section{A finite-fiber calibration identity}
+\begin{lemma}[Uniform lifting through finite fibers]\label{lem:fiber}
+Let $f:X\to Y$ be a surjection between finite nonempty sets and $q$ a probability
+mass function on $Y$. Then
+\[
+ \pi(x)=\frac{q(f(x))}{|f^{-1}(f(x))|}
+\]
+is a probability mass function with pushforward $q$. It is the unique law with
+that pushforward that is constant on every fiber of $f$.
+\end{lemma}
+\begin{proof}
+The sum on $f^{-1}(y)$ is $|f^{-1}(y)|q(y)/|f^{-1}(y)|=q(y)$, because the
+denominator is positive. Summing over $y$ proves normalization. A constant
+alternative value $c_y$ on the fiber must satisfy $|f^{-1}(y)|c_y=q(y)$, forcing
+the same value.
+\end{proof}
+
+This is not a maximum-entropy or uniqueness assertion under edge marginal
+constraints alone. We choose an independent joint law for the elicited equality
+indicators, and a uniform law among the partitions realizing each vector.
+For a forest $F=(V,E)$ and $p_e\in[0,1]$, put
+\[
+ q(A)=\prod_{e\in A}p_e\prod_{e\in E\setminus A}(1-p_e).
+\]
+Empty products equal one; endpoint probabilities require no $0^0$ convention.
+
+\Needspace{11\baselineskip}
+\begin{theorem}[Exactly calibrated forest prior]\label{thm:prior}
+Writing $A(P)=\{e:I_e(P)=1\}$, the mass function
+\begin{equation}\label{eq:prior}
+ \pi_F(P)=\frac{q(A(P))}{C_F(A(P))}
+\end{equation}
+is normalized. Its vector $(I_e)_{e\in E}$ has independent Bernoulli coordinates
+with parameters $(p_e)_{e\in E}$, so every elicited pair has its specified
+same-species probability. Among laws uniform within each pattern, it is uniquely
+determined by that joint edge law. If all $p_e$ lie in $(0,1)$, every partition
+has positive mass.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:forest} makes the pattern map onto. The product $q$ sums to
+$\prod_e(p_e+(1-p_e))=1$. Apply Lemma~\ref{lem:fiber}. Summing with one coordinate
+fixed gives its marginal $p_e$. All factors and all denominators are positive in
+the stated full-support case.
+\end{proof}
+
+\subsection*{A three-individual example}
+On the path $1-2-3$, let $p_{12}=p_{23}=1/2$. The uncorrected product gives each
+of the five partitions weight $1/4$, hence marginal $2/5$ after normalization.
+The correction gives
+\[
+\begin{array}{c|ccccc}
+P &123&12|3&1|23&13|2&1|2|3\\\hline
+\pi_F(P)&1/4&1/4&1/4&1/8&1/8.
+\end{array}
+\]
+Both elicited marginals are $1/2$. The unelicited marginal $\Prb(1\sim3)=3/8$
+follows from the completion rule. The last two partitions share a pattern and
+split its probability equally.
+
+\section{Counting and exact finite sampling}
+Contract all edges in $A$. The resulting forest $H$ has $v=|V|-|A|$ vertices and
+$d=|E|-|A|$ edges. Compatible partitions of $V$ correspond bijectively to
+partitions of $V(H)$ into independent sets. Blocks may contain several
+contracted components as long as no remaining edge joins them.
+
+Classical graphical Bell counting gives
+\begin{equation}\label{eq:bell}
+ C_F(A)=\sum_{j=0}^{d}(-1)^j\binom dj B_{v-j}.
+\end{equation}
+To see this, apply inclusion-exclusion to the events that an edge of $H$ is
+equal. Contracting any $j$ edges leaves $v-j$ vertices with $B_{v-j}$ unrestricted
+partitions. For a connected elicitation tree $v=d+1$, the count is $B_d$.
+These are existing graphical Bell identities~\cite{galvin2013}.
+
+For a cancellation-free recurrence, root the components of $H$ and choose an
+order $v_0,\ldots,v_{v-1}$ with parents before children. Write each partition as
+its restricted-growth color string: a new color is the next unused nonnegative
+integer. Let $H(i,b)$ count completions after an admissible prefix of length $i$
+using $b$ colors. Then
+\begin{equation}\label{eq:recurrence}
+ H(v,b)=1,\qquad H(i,b)=a_i(b)H(i+1,b)+H(i+1,b+1),
+\end{equation}
+where $a_i(b)=b$ at a component root and $a_i(b)=b-1$ otherwise. A reachable
+nonroot prefix has $b\ge1$. There is one new-color option; each permitted old
+color has $H(i+1,b)$ completions.
+
+\begin{proposition}[Completion counts and sampling]\label{prop:sampler}
+For every rooted forest order and admissible prefix, the completion count
+depends only on $(i,b)$ and is given by \eqref{eq:recurrence}. Choosing each next
+color with probability proportional to its completion count samples a uniform
+compatible partition. A finite integer-rank implementation needs $O(v^2)$
+integer arithmetic operations and memory, including unranking.
+\end{proposition}
+\begin{proof}
+Use backwards induction. At the end there is one empty completion. At a root
+there is no earlier-neighbor constraint. At a nonroot its sole earlier neighbor
+is its parent, whose one color is forbidden. Different allowed choices give
+disjoint sets of completions; their inductive counts depend only on the new
+number of colors. This proves the recurrence.
+
+Every partition has exactly one restricted-growth representative. The product
+of successive ratios of completion counts telescopes to $1/H(0,0)$.
+Alternatively assign each option a consecutive interval of integer ranks with
+length equal to its completion count, and recurse within the selected interval.
+Induction gives a bijection from the integers $0,\ldots,H(0,0)-1$ to compatible
+partitions. Sampling one uniform rank is therefore exact and needs no rejection.
+There are $O(v^2)$ reachable table entries and at most $v+1$ choices to scan at
+each of $v$ positions. Each entry uses one multiplication by an integer at most
+$v$ and one addition. These are arithmetic-operation counts, not unit-cost
+bit-complexity assertions.
+\end{proof}
+
+The prior sampler first draws independent edge indicators, then contracts equal
+edges and uses this uniform-completion sampler. Its probability is precisely
+\eqref{eq:prior}. For connected $F$, after the first root all steps are nonroot.
+Replacing the color count $b$ by $b-1$ gives the ordinary restricted-growth
+recurrence for partitions of $d$ objects, also explaining $C_F(A)=B_d$.
+
+\section{Bayesian integration and remaining work}
+The partition prior fits a hierarchy
+\[
+ \pi(P,\theta\mid D)\propto\pi_F(P)\,h(\theta\mid P)\,L(D\mid P,\theta),
+\]
+where $h(\cdot\mid P)$ is normalized and supplies species trees and other
+coalescent parameters. Evaluation requires the edge pattern and its count.
+The sampler supplies independent prior proposals, but no posterior mixing
+improvement is claimed.
+
+\begin{theorem}[Preserving conditional weights]\label{thm:weights}
+Let $b$ be nonnegative weights on a finite space of states $x$, with reported
+pattern $f(x)$ and totals $B_a=\sum_{f(x)=a}b(x)$. A probability law with
+pattern masses $q_a$ obtainable by a multiplier depending only on the
+pattern exists exactly when $B_a=0$ implies $q_a=0$. The law is unique:
+\[
+             \widetilde b(x)=b(x)\frac{q_{f(x)}}{B_{f(x)}},
+\]
+where the multiplier is taken to be zero on zero-weight fibers.
+\end{theorem}
+\begin{proof}
+Any such multiplier $r$ produces mass $B_a r(a)$ on fiber $a$, so it
+must be $q_a/B_a$ when $B_a>0$. When $B_a=0$ every state in the fiber
+has zero weight. This proves necessity and uniqueness of the law. Under
+the support condition the displayed formula is nonnegative, and summing
+over each fiber gives $q_a$, hence total mass one.
+\end{proof}
+In particular, if $x$ is a partition and the remaining parameters have a
+normalized conditional law given $x$, the replacement preserves that
+conditional law and the relative weights of partitions within a pattern.
+It needs only the induced pattern masses up to a common factor when used
+inside a posterior proportionality. Computing these masses for a specific
+collapse prior remains an application problem.
+
+\section{Marginals on graphs with cycles}
+Let bags $V_t\subseteq V$ indexed by a finite tree cover the vertices.
+Each edge has both endpoints in some bag, and the bags containing any
+given vertex form a connected subtree. Write $S_{tu}=V_t\cap V_u$ for
+the separator of adjacent bags. A partition restricts to a subset by
+intersecting its blocks with that subset and discarding empty intersections.
+
+\begin{theorem}[Calibration by local partition laws]\label{thm:bags}
+A vector $(p_e)$ is realizable on $G$ if and only if there are
+nonnegative tables $z_t(P)$, indexed by $P\in\Parts(V_t)$, satisfying
+\begin{align*}
+ \sum_P z_t(P)&=1,\\
+ \sum_{P:\,i\sim_P j}z_t(P)&=p_{ij} &&(ij\in E,\ i,j\in V_t),\\
+ \sum_{P:\,P|_{S_{tu}}=R}z_t(P)&=\sum_{Q:\,Q|_{S_{tu}}=R}z_u(Q)
+ &&(tu\text{ adjacent},\ R\in\Parts(S_{tu})).
+\end{align*}
+Given feasible tables one can sample a global partition using a single
+traversal from a root, with no rejection.
+\end{theorem}
+\begin{proof}
+Restriction of a global law gives the tables. Conversely, sample the root
+partition from its table. Visit a child after its parent. Its intersection
+with all visited vertices equals its parent separator by connectedness.
+Given separator partition $R$, draw the child partition $Q$ restricting to
+$R$ with probability $z_u(Q)/s(R)$, where $s(R)$ is the common separator
+mass. The parent table is its marginal by induction, so zero denominators
+are never reached. Summing over $R$ recovers the child table.
+
+For each block of $R$, identify the unique blocks on either side that
+contain it. These identifications pair distinct blocks on one side with
+distinct blocks on the other, hence do not merge any blocks on the same
+side. Keep all blocks disjoint from the separator separate. This extends the
+current partition without altering it, and the child restriction is exactly
+$Q$. Induction proves the claim, including empty separators.
+\end{proof}
+If $k$ is the largest bag size, this linear feasibility test has at most
+$B_k$ variables per bag and $B_k$ consistency equations per tree edge.
+With rational data a feasible bounded polytope has a rational vertex
+(by solving independent tight equalities), so exact integer sampling is
+possible. Even a single bag $V$ suffices in principle, at Bell-number cost.
+This construction fixes a particular completion, which need not be uniform
+within a pattern. It imposes no independence between elicited indicators.
+
+For example, on a triangle write $p_{12}=a,p_{13}=b,p_{23}=c$ and give
+the single-block partition mass $t$. The three pair-only masses must be
+$a-t,b-t,c-t$, and the all-singleton mass $1-a-b-c+2t$. Feasibility is
+therefore exactly $\max(0,(a+b+c-1)/2)\le t\le\min(a,b,c)$ for some $t$.
+In particular $a=b=c=1/3$ admits both $t=0$ and $t=1/3$. Tables choosing
+different endpoints on the same three-vertex separator agree on all pairs
+but cannot be restrictions of one law. This is why the separator equations
+use full partition distributions.
+
+Calibration does not establish the reliability of the elicited judgments.
+A practical large-scale treatment of dense constraints and an implementation
+inside STACEY remain open.
+
+\section{Reproducibility and verification status}
+The standard-library Python implementation uses rational probabilities and
+exact integer ranks. Independent enumeration checks all graphs on at most four
+vertices for the forest characterization, and selected connected/disconnected
+forest families through seven vertices for normalization, full joint pattern
+laws, elicited marginals, counts, and every sampler rank. The rational tests include arbitrary graphs on four vertices for reweighting and intersections of subsets of five vertices for gluing.
+Endpoint probabilities and Bell simplification through nine vertices are also
+checked. The arbitrary-size results rest on the proofs, not the enumeration.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. Lean covers forest calibration, contraction, ordered completion counts, sampling probabilities and finite reweighting. The tree decomposition criterion and its sampling proof are in the manuscript. The Python implementation and running time are outside the formalization.
+
+\begin{thebibliography}{9}
+\bibitem{jones2014} G. Jones. Species delimitation and phylogeny estimation under
+the multispecies coalescent. bioRxiv preprint, first posted 2014.
+\href{https://doi.org/10.1101/010199}{doi:10.1101/010199}.
+\bibitem{jones2017} G. Jones. Algorithmic improvements to species delimitation and
+phylogeny estimation under the multispecies coalescent. \emph{Journal of
+Mathematical Biology} 74 (2017), 447--467.
+\href{https://doi.org/10.1007/s00285-016-1034-0}{doi:10.1007/s00285-016-1034-0}.
+\bibitem{jones2016} G. Jones. Specifying expert priors for species delimitation.
+Author's technical note, October 23, 2015; revised April 18, 2016.
+\url{https://indriid.com/2016/2016-04-18-priors-pairs.pdf}.
+\bibitem{galvin2013} D. Galvin and D. T. Thanh. Stirling numbers of forests and
+cycles. \emph{Electronic Journal of Combinatorics} 20(1) (2013), P73.
+\href{https://doi.org/10.37236/3170}{doi:10.37236/3170}.
+\end{thebibliography}
+\end{document}

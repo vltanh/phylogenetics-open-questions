@@ -1,0 +1,100 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Exact score barriers for block-local edits in sequence annealing}
+\author{Formal Phylogenetics research draft\\
+\small Directed by The-Anh Vu-Le, with OpenAI Codex assistance}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Schwartz asks about the expected-accuracy landscape explored by sequence annealing. For a sparse comparison graph we give an exact algorithm for the highest score floor along paths of block-local edits. Biconnected comparison blocks share at most one row and their displayed alignments can be assembled along the block--cut forest. This represents the block edit graph as a Cartesian product with an additive score. A coordinate search computes the exact maximum of each reachable score-floor component without enumerating the product. It certifies reachability of arbitrary targets and returns paths attaining the optimum floor. The method handles unequal signed score contributions and can exploit gains on different blocks in an interleaved order. Its cost is polynomial in the explicit block graphs, which can be exponential in the residue count of a block.
+\end{abstract}
+
+\section{Sequence-annealing score and edit model}
+
+Schwartz~\cite[\S4.4, p.~72]{thesis} asks about the landscape of the scoring function, following a suggestion to revisit earlier sequence-annealing merges. The corresponding journal article is by Schwartz and Pachter~\cite{sp}. The related codebase FSA accepts nucleotide and protein inputs, can score only a selected subset of sequence pairs, and implements a post-annealing procedure that moves individual residues~\cite[pp.~5, 7 and Text~S1, \S7]{fsa}. We analyze a block-local edit model for the same posterior objective.
+
+Let $G$ be a simple graph on the sequence rows with an edge for each scored pair. The thesis scores all pairs by default. Let $p_{ij}^{ab}$ be the fitted probability that residue $i$ of row $a$ aligns to residue $j$ of row $b$. Let $g_i^{a\mid b}$ and $g_j^{b\mid a}$ be their respective fitted probabilities of being unpaired for this pair of rows. For fixed gap factor $\gamma\geq 0$, put
+\[
+w^{ab}_{ij}=2p_{ij}^{ab}-\gamma(g_i^{a\mid b}+g_j^{b\mid a}).
+\]
+The alignment score above the all-unmatched baseline is the sum of these $w^{ab}_{ij}$ over co-column residue pairs with $ab\in E(G)$. A matched pair contributes its posterior twice and eliminates the two gap contributions, giving Eq.~(4.2) of the thesis up to the convention of counting each pair once. Edge weights, if used, can be incorporated in $w$. The algorithm takes these signed scores as input.
+
+A display is a list of nonempty columns having at most one residue per row in each column and preserving each row's residue order. Projection restricts every column to its selected rows and deletes empty columns. Keep the full projected column order, including columns in which only one selected row has a residue. Write the biconnected blocks of $G$ in a traversal order of the block--cut forest, including bridges as two-row blocks and isolated rows as one-row blocks. Each new block shares at most one row with the union of the earlier ones, and every scored edge belongs to one block. A decomposition can be constructed with the algorithm of Hopcroft and Tarjan~\cite{ht}. The proof below applies to any ordered family of row sets with these two properties that covers all rows.
+
+\begin{lemma}[Gluing on one row]\label{lem:glue}
+Any tuple of block displays can be lifted to a full display whose projection on each block is the original display. Its score is the sum of the scores of the block displays.
+\end{lemma}
+\begin{proof}
+When two profiles share exactly one row, their columns containing that row are in order of its residues. Merge those columns for each residue, identifying the common residue. Between consecutive merged columns, and before the first and after the last, concatenate the unanchored columns from the two sides. The profile row sets intersect only in the anchor row. Thus this construction preserves the complete display of each profile when projected back. With disjoint row sets, concatenate the profiles directly. Apply this construction in the given block order. Every scored pair belongs to a unique block, so its contribution is counted once.
+\end{proof}
+
+Ordered displays on one block form a finite graph. The example moves used here merge two adjacent columns with disjoint sets of rows, split a column into two ordered nonempty subcolumns, or swap adjacent columns with disjoint sets of rows. The swap preserves all matches. This includes different orderings of incomparable columns of the original partial alignment. Splitting to singletons and swapping incomparable singletons connects the graph, since two linear extensions of a fixed partial order are related by swaps of adjacent incomparable elements. Other undirected within-block move graphs can be used in the theorem.
+
+A block-local update changes the display of one block by one edge of its graph and preserves the projections on all other blocks. We identify global displays that have the same tuple of block displays. Lemma~\ref{lem:glue} gives a representative of every tuple, and the sum score is independent of the representative. The graph on these tuples is exactly the Cartesian product of the block graphs. A lifted update may change unscored matches and can rearrange columns outside the changed block in the full display. Its projections on every other block are fixed.
+
+\section{Computing a reachable score floor}
+
+Let $X_i$ be the vertex set of the $i$th of $k$ finite undirected graphs and $f_i:X_i\to\mathbb R$ its scores. A product step changes exactly one coordinate along an edge. Let $F(x)=\sum_i f_i(x_i)$ and take a floor $\tau$. Paths must satisfy $F\geq \tau$ at every vertex, including both endpoints. Let
+\[
+t_i(x)=\tau-\sum_{j\ne i} f_j(x_j),\qquad
+C_i(x)=\text{component of }x_i\text{ induced by }f_i\geq t_i(x).
+\]
+For feasible $x$, perform a sweep through the coordinates. At coordinate $i$, keep the other coordinates fixed, explore $C_i(x)$, and move along a local path to a maximum of $f_i$ on $C_i(x)$ if that maximum is strictly larger than $f_i(x_i)$. Leave the coordinate fixed at ties. Repeat until a sweep changes no coordinate. Denote the terminal tuple by $u$.
+
+\begin{theorem}[Simultaneous reachable maxima]\label{thm:max}
+For each coordinate $i$, $f_i(u_i)$ is the maximum of $f_i(y_i)$ over all $y$ reachable from the starting tuple at floor $\tau$. In particular $F(u)$ is the maximum total score in that component. Also, every reachable $y$ satisfies $y_i\in C_i(u)$ for all $i$. The algorithm finds $u$ using at most $1+\sum_i(|X_i|-1)$ sweeps.
+\end{theorem}
+\begin{proof}
+Each local path is feasible because the other scores are fixed at the values defining its floor. Coordinate scores at the ends of these local paths never decrease. Each strict update can raise the chosen score at most $|X_i|-1$ times, so eventually a pass has no change. Then $u_i$ attains the maximum in $C_i(u)$.
+
+Consider any global feasible path starting at $u$, and suppose its current tuple $y$ has $y_i\in C_i(u)$ for every $i$. The next step changes a single coordinate $i$ to $z_i$. Each unchanged coordinate has score at most $f_j(u_j)$ by the definition of $u$. Feasibility implies
+\[
+f_i(z_i)\ \geq\ \tau-\sum_{j\ne i}f_j(y_j)\ \geq\ t_i(u).
+\]
+Thus $z_i$, adjacent to $y_i$, is in $C_i(u)$. Induction proves the confinement and hence the coordinate bounds. All local walks used to obtain $u$ can be reversed. Therefore every state reachable from the starting tuple is also reachable from $u$, and all bounds are attained simultaneously at $u$.
+\end{proof}
+
+\begin{theorem}[Reachability and barrier]\label{thm:path}
+Let $u$ and $v$ be terminal tuples from starts $x$ and $y$ at the same feasible floor. A path from $x$ to $y$ exists at that floor if and only if, for each $i$,
+\[
+f_i(u_i)=f_i(v_i)\qquad\text{and}\qquad v_i\in C_i(u).
+\]
+With rational scores, the maximum feasible floor for any connected endpoints can be computed exactly in time polynomial in the explicit factor graphs and the score bit lengths. The algorithm returns a path at that floor.
+\end{theorem}
+\begin{proof}
+If the starts are connected, Theorem~\ref{thm:max} gives a common maximum in every coordinate, and $v$ is in the component of $u$. Apply the confinement assertion. Conversely, connect $u_i$ to $v_i$ in $C_i(u)$ one coordinate at a time. At the start and finish of each part of this path, each other coordinate has its common terminal score, so the required floor on coordinate $i$ is exactly $t_i(u)$. Concatenate the recorded path from $x$ to $u$, these paths, and the reverse of the path from $y$ to $v$.
+
+For the complexity bound, let $N=\sum_i |X_i|$ and $M$ be the total number of factor edges. Breadth-first search and the sweep bound give $O(N(N+M))$ arithmetic operations per reachability decision, apart from the cost of storing or printing the path. First test connectivity at $\sum_i\min f_i$. All attainable scores, including each optimizing path's minimum, are integer after multiplication by a common positive denominator. Its bit length is at most the sum of the input denominators' bit lengths. Reachability is monotone in the floor. Binary search on integer floors up to the smaller endpoint score therefore makes only polynomially many queries. Reconstruct the final path using the search predecessors. Each improving local path can use at most $|X_i|-1$ edges. The resulting path length is $O(N^2)$.
+\end{proof}
+
+The depth for reaching $y$ from $x$ is $F(x)$ minus the maximum feasible floor. To ask if any global optimum or any strictly better score is reachable at a given floor, it suffices to compare $F(u)$ with the sum of the unrestricted maxima or with $F(x)$. The same binary search computes the exact best floor for either test when such a target is accessible. A one-move replacement of an entire block by an optimizer is a distinct coarser move. The theorem keeps the actual sequence of specified within-block graph edges and accounts for losses during those edges.
+
+\section{Examples and scope}
+
+Interleaving blocks can strictly reduce the loss. Take two copies of a five-vertex path with consecutive scores $5,4,7,2,10$. Advance the first coordinate to score $7$, then the second to $7$, then finish each. The minimum total is $9$. Floor $10$ cannot leave the starting pair because either first step gives $9$. A serial path finishing the first coordinate while holding the other at $5$ has minimum $7$. Thus enforcing one pass of completed blocks would compute the wrong barrier.
+
+For a native-score example use rows of length three and score pairs $(a,b)$ and $(b,c)$. Each pair posterior puts mass $3/5$ on just the match $(2,0)$ and $2/5$ on the two matches $(0,1),(1,2)$, with coordinates indexed from zero. The two marginal laws can be viewed as draws from a joint posterior by gluing at row $b$. At $\gamma=1/8$ the single match has gain $11/10$ and each of the two crossing alternatives has gain $13/20$. All other gains are negative. Start with the first match on both pairs and target the two alternatives on both pairs. The highest reachable floor is $11/10$, starting from $11/5$ and ending at $13/5$. Before either pair can acquire its first alternative match, it must lose its original one. In an intermediate display at that time the other pair's contribution is at most $11/10$, since neither pair has yet added a positive alternative. For the upper bound on depth, remove the old match on one pair, add its two alternatives, then do the same on the other pair. Swaps permit any required ordering of unmatched columns on each pair. The check enumerates the $63^2$ tuples of pair displays and independently verifies paths. It also compares an example with two triangular comparison blocks against exhaustive full-display optimization.
+
+Tree-guided pair compatibility is classical~\cite[\S2.2, p.~764]{wu}. The static articulation-row factorization is in the related draft~\cite{blockdraft}, and a separate draft~\cite{barrierdraft} proves hard instances and pairwise barriers for particular families. Bonsma's stable-tuple algorithm for cardinality-constrained independent-set reconfiguration uses a related idea on disjoint unions~\cite[Lemmas~13 and 19, arXiv version]{bonsma}. Theorems~\ref{thm:max} and \ref{thm:path} apply this type of argument to general real scores on arbitrary finite factor graphs and give an exact alignment barrier and lift on the stated comparison class.
+
+Fixed ordered windows can also reduce the explicit graphs on long rows. Partition each row into successive intervals with the same window indices, allow only columns within a window, and edit one window and comparison block at a time. Solve the block gluing problem independently in each window and concatenate the displays. The score and the specified move graph then factor over window--block pairs. Fixed anchor columns between windows contribute a constant. The same floor algorithm is polynomial when each window--block pair has bounded total residue count, under these window constraints.
+
+The explicit block edit graphs may be exponential in the number of residues within a block. For bounded total residue count per block the cost is polynomial in the number of blocks and score bit lengths. Dense all-pairs scoring usually has a single block, for which this product construction gives no reduction. The result does not determine barriers for the exact single-residue neighborhood of FSA or typical dense posterior landscapes.
+
+\begin{thebibliography}{9}
+\bibitem{thesis} A. S. Schwartz. Posterior Decoding Methods for Optimization and Accuracy Control of Multiple Alignments. UC Berkeley EECS-2007-39, 2007. \href{https://www2.eecs.berkeley.edu/Pubs/TechRpts/2007/EECS-2007-39.html}{Dissertation}.
+\bibitem{sp} A. S. Schwartz and L. Pachter. Multiple alignment by sequence annealing. Bioinformatics 23, e24--e29, 2007. \href{https://doi.org/10.1093/bioinformatics/btl311}{doi}.
+\bibitem{fsa} R. K. Bradley et al. Fast Statistical Alignment. PLoS Computational Biology 5, e1000392, 2009. \href{https://doi.org/10.1371/journal.pcbi.1000392}{doi}.
+\bibitem{ht} J. Hopcroft and R. Tarjan. Algorithm 447: Efficient algorithms for graph manipulation. Commun. ACM 16, 372--378, 1973. \href{https://doi.org/10.1145/362248.362272}{doi}.
+\bibitem{wu} B. Y. Wu et al. A polynomial-time approximation scheme for minimum routing cost spanning trees. SIAM J. Comput. 29, 761--778, 2000. \href{https://doi.org/10.1137/S009753979732253X}{doi}.
+\bibitem{bonsma} P. Bonsma. Independent set reconfiguration in cographs and their generalizations. J. Graph Theory 83, 164--195, 2016. \href{https://doi.org/10.1002/jgt.21992}{doi}. \href{https://arxiv.org/abs/1402.1587}{arXiv version}.
+\bibitem{blockdraft} Formal Phylogenetics draft. Factor parametric alignment over interaction blocks. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/1476}{PR 1476}.
+\bibitem{barrierdraft} Formal Phylogenetics draft. Hardness and score barriers in sequence annealing. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/1374}{PR 1374}.
+\end{thebibliography}
+\end{document}

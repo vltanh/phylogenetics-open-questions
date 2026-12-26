@@ -1,0 +1,26 @@
+import DistanceSplit.Main
+
+#print axioms DistanceSplit.five_taxon_separator_table
+#print axioms DistanceSplit.crossing_face
+#print axioms DistanceSplit.closure_preserves_separator
+#print axioms DistanceSplit.mean_pair_formula
+#print axioms DistanceSplit.contribution_positive
+#print axioms DistanceSplit.contribution_zero
+#print axioms DistanceSplit.one_topology_four_point
+#print axioms DistanceSplit.two_topology_unique_max
+#print axioms DistanceSplit.switching_weight_positive
+#print axioms DistanceSplit.switching_weight_boundary
+#print axioms DistanceSplit.boundary_mean
+#print axioms DistanceSplit.pair_poly_evaluation
+#print axioms DistanceSplit.difference_at_boundary
+#print axioms DistanceSplit.difference_poly_nonzero_witness
+#print axioms DistanceSplit.two_topologies_hit_pair
+#print axioms DistanceSplit.mixed_difference_nonzero
+#print axioms DistanceSplit.pair_indices_distinct
+#print axioms DistanceSplit.pair_indices_complete
+#print axioms DistanceSplit.exception_polynomial_nonzero
+#print axioms DistanceSplit.off_exception_pairwise
+#print axioms DistanceSplit.distinct_pair_sums_reject_four_point
+#print axioms DistanceSplit.pair_sum_error
+#print axioms DistanceSplit.stable_pair_equality
+#print axioms DistanceSplit.stable_pair_order

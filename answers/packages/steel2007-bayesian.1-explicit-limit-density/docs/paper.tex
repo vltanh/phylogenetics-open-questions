@@ -1,0 +1,210 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ph}{\varphi}
+\newcommand{\Ph}{\Phi}
+\newcommand{\D}{\mathring\Delta_2}
+\title{An explicit density for the three-taxon star posterior limit}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We derive the joint density of the three posterior resolution probabilities in the canonical clocklike three-taxon star model. The density on the open probability triangle is evaluated through a uniquely bracketed scalar root. The normalized positive-kernel map is globally invertible and has an explicit positive Jacobian. The formula allows arbitrary positive topology and local branch-prior weights and extends to increasing log-kernels onto the real line. The statistical result concerns the weak limit of the finite-sample posterior probabilities. Lean verifies the concrete Gaussian kernel, scalar inversion and Jacobian identities. The statistical limit and multivariate change of variables remain mathematical arguments.
+\end{abstract}
+
+\paragraph{Status and scope.}
+The formula concerns the canonical three-taxon, two-state, clocklike experiment with proper smooth priors positive at the generating star. The explicit density uses one inverse special function and one unique scalar root. Its novelty remains unconfirmed pending comparison with Susko's complete article. The statistical proof uses fixed branch priors with zero point mass at the generating star. The pinned Lean build, 21 target axiom audits and 190-declaration whole-library audit passed. Comparator accepted all 21 analytic targets under Lean and NanoDa on 1 December 2026.
+
+Specializing the topology probabilities to $1/3$ and using a common smooth bounded branch prior positive at the star gives Steel and Matsen's original assumptions. The local weights are then equal, so the displayed joint density supplies a complete mathematical answer to their original clocklike three-taxon question. The partial mechanization concerns the scope of the Lean supplement.
+
+\section{Question, prior work and the formula}
+Steel and Matsen \cite{steel} proved that strong posterior support for a resolved tree does not disappear with increasing data from a clocklike star and asked for an explicit limiting joint density. Yang \cite{yang} developed boundary Laplace calculations and estimated the joint density by simulation and kernel smoothing (his Figures 7--8). Susko \cite{susko} established limiting posterior laws for four taxa, including unequal terminal lengths. Falconnet \cite{falconnet} widened the class of priors for persistence of the paradox.
+
+Steel's author-maintained list \cite{steelupdated}, July 2018 edition, page~5, gives the same three-taxon binary clocklike experiment with exponential node-height priors. It asks for a joint or marginal limiting density, marks that formulation solved and credits Susko (2008) in its May 2010 update. Steel's June 2008 slides \cite{steelslides}, PDF page~16 (slide~32), credit Susko's forthcoming work with a description of the marginal density and extensions.
+
+Susko's accessible abstract describes a four-taxon result. Whether the article gives the three-taxon joint density or the inverse-Jacobian expression below remains unverified because its full text was unavailable for this review. This manuscript supplies an independent mathematical derivation, an evaluator and partial formalization.
+
+Let $\Ph$ and $\ph$ denote the standard normal distribution and density functions. Define
+\begin{equation}\label{eq:H}
+ H(z)=\int_0^\infty e^{zu-u^2/2}\,du
+     =\sqrt{2\pi}\,e^{z^2/2}\Ph(z),\qquad
+ m(z)=\frac{H'(z)}{H(z)}=z+\frac{\ph(z)}{\Ph(z)}.
+\end{equation}
+Let $Z_1+Z_2+Z_3=0$, with each variance one and each pairwise covariance $-1/2$. For fixed weights $w_i>0$, the limiting posterior vector is
+\begin{equation}\label{eq:map}
+ P_i=\frac{w_iH(Z_i)}{\sum_{j=1}^3w_jH(Z_j)}.
+\end{equation}
+Section~\ref{sec:limit} supplies the canonical model and the statistical transition. The planar Gaussian density, in coordinates $(z_1,z_2)$ with $z_3=-z_1-z_2$, is
+\begin{equation}\label{eq:gauss}
+ \gamma(z_1,z_2)=\frac1{\pi\sqrt3}
+ \exp\!\left(-\frac{z_1^2+z_2^2+z_3^2}{3}\right).
+\end{equation}
+
+Write $\D=\{(p_1,p_2,p_3):p_i>0,\ \sum_i p_i=1\}$, parameterized by $(p_1,p_2)$. For $p\in\D$, solve
+\begin{equation}\label{eq:root}
+ z_i=H^{-1}(c p_i/w_i),\qquad \sum_i z_i=0,\qquad c>0.
+\end{equation}
+There is exactly one solution. With $m_i=m(z_i)$, the density with respect to $dp_1\,dp_2$ is
+\begin{equation}\boxed{\displaystyle
+ f_w(p_1,p_2)=
+ \frac{\exp[-(z_1^2+z_2^2+z_3^2)/3]}
+ {\pi\sqrt3\,p_1p_2p_3\,(m_1m_2+m_1m_3+m_2m_3)}.}\label{eq:density}
+\end{equation}
+The density relative to Euclidean surface area on the plane $\sum_i p_i=1$ is $f_w/\sqrt3$. This distinction avoids a normalization ambiguity in ternary plots.
+
+\section{Global inversion and exact Jacobian}
+The following statements constitute the formal analytic core. The implementation uses $h=H/\sqrt{2\pi}$, which produces exactly the same normalized map, inverse scores and density.
+
+\begin{lemma}[Concrete kernel]\label{lem:kernel}
+$H$ is positive, continuously differentiable, strictly increasing, and maps $\R$ onto $(0,\infty)$. Its derivative is
+$H'(z)=\int_0^\infty u e^{zu-u^2/2}\,du>0$.
+For $z<0$, $H(z)\leq-1/z$; for $z\geq0$, $H(z)\geq e^{z-2}$.
+Consequently $g=\log H$ is an increasing $C^1$ bijection of $\R$, with $g'=m>0$.
+\end{lemma}
+\begin{proof}
+The inequality
+$zu-u^2/2\leq z^2-u^2/4$ gives integrability. On a unit neighborhood of $z$, put $M=|z|+1$. The derivatives of the integrand are bounded in absolute value by
+$e^{M^2}|u|e^{-u^2/4}$, which is integrable. Differentiation under the integral gives the asserted derivative, whose integrand is positive on $(0,\infty)$. Dominated differentiation also gives continuity of the derivative, using a bounded neighborhood. Repeating the argument for $u^k e^{zu-u^2/2}$, for every integer $k\geq0$, gives all higher derivatives: each polynomial factor is integrable against the same Gaussian bound on a bounded $z$-neighborhood. Thus $H$ is smooth. For $z<0$, drop $-u^2/2$ and integrate $e^{zu}$. For $z\geq0$, restrict the integral to $1\leq u\leq2$, where $zu-u^2/2\geq z-2$. These estimates give the two endpoint limits. Taking logarithms yields the final assertions. The identity in \eqref{eq:H} follows by completing the square and the substitution $v=u-z$; integration of the derivative of $e^{zu-u^2/2}$ gives $H'=zH+1$.
+\end{proof}
+
+\begin{theorem}[A single bounded scalar root]\label{thm:inverse}
+Let $g:\R\to\R$ be an increasing homeomorphism, let $w_i>0$, and use the normalized map with $H=e^g$ on $\sum_i z_i=0$. This is a bijection onto $\D$. For $a_i=\log p_i-\log w_i$, the inverse is
+\[
+ z_i=g^{-1}(t+a_i),\qquad F(t):=\sum_i g^{-1}(t+a_i)=0.
+\]
+The unique root belongs to the explicit interval
+\begin{equation}\label{eq:bracket}
+ g(0)-\max_i a_i\ \leq t\leq\ g(0)-\min_i a_i.
+\end{equation}
+\end{theorem}
+\begin{proof}
+$F$ is continuous and strictly increasing. At the left endpoint every inverse coordinate is nonpositive; at the right endpoint each is nonnegative. The intermediate value theorem gives existence, and strict increase gives uniqueness. Since
+$w_i e^{g(z_i)}=e^t p_i$, normalization recovers $p$ exactly. Conversely, for any original score vector its log normalizer gives a root of the same equation, hence the same inverse. Alternatively, equal posterior odds give equal differences $g(z_i)-g(z_3)$. If the common change in the three $g(z_i)$ values were positive or negative, all three scores would change in that direction, contradicting their zero sum.
+\end{proof}
+
+\begin{theorem}[Actual Jacobian]\label{thm:jacobian}
+Suppose additionally $g$ is $C^1$ and $m_i=g'(z_i)>0$. The map of Theorem~\ref{thm:inverse} is a $C^1$ diffeomorphism and
+\begin{equation}\label{eq:jac}
+ \det \frac{\partial(p_1,p_2)}{\partial(z_1,z_2)}
+ =p_1p_2p_3(m_1m_2+m_1m_3+m_2m_3)>0.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Set $A=w_1e^{g(z_1)}$, $B=w_2e^{g(z_2)}$, $C=w_3e^{g(z_3)}$, and $S=A+B+C$. Direct quotient differentiation gives the four entries
+\[
+ \frac1{S^2}
+ \begin{pmatrix}
+ A m_1S-A(A m_1-C m_3)&-A(B m_2-C m_3)\\
+ -B(A m_1-C m_3)&B m_2S-B(B m_2-C m_3)
+ \end{pmatrix}.
+\]
+Its determinant is $ABC(m_1m_2+m_1m_3+m_2m_3)/S^3$, which is \eqref{eq:jac}. Equivalently, the log-odds Jacobian is
+$\left(\begin{smallmatrix}m_1+m_3&m_3\\m_3&m_2+m_3\end{smallmatrix}\right)$,
+with determinant $m_1m_2+m_1m_3+m_2m_3$; the logistic-coordinate determinant is $p_1p_2p_3$. The positive determinant and the already proved global bijection give the differentiable inverse by the inverse function theorem.
+\end{proof}
+
+\paragraph{Density consequence.}
+Apply the ordinary multivariate change-of-variables theorem to Theorems~\ref{thm:inverse}--\ref{thm:jacobian} and \eqref{eq:gauss}. This gives \eqref{eq:density}, with total integral one. It is smooth and strictly positive in the open triangle and puts no mass on its boundary. In particular every event $P_i>1-\epsilon$, $0<\epsilon<1$, has positive probability. Under equal weights the law is permutation invariant, so $\E P_i=1/3$. At $p=(1/3,1/3,1/3)$, $z=0$ and $m(0)=\sqrt{2/\pi}$, giving
+\[
+ f(1/3,1/3)=\frac{3\sqrt3}{2}.
+\]
+For unequal weights, $z=0$ corresponds to $p_i=w_i/\sum_jw_j$, where the density is $1/(6\sqrt3\,p_1p_2p_3)$.
+
+\section{From the phylogenetic likelihood to the Gaussian law}\label{sec:limit}
+This section is the explicit statistical bridge; it is not included in the Lean mechanization. It records the model assumptions behind the proposed density refinement and establishes the connection between the phylogenetic likelihood and the Gaussian map.
+
+Let $N_0,N_1,N_2,N_3$ count the four grouped binary patterns of $n$ independent sites. For the true clocklike star with fixed finite positive branch length $\tau$, write
+\[
+ A_0=e^{-4\tau},\qquad r_0=(1+3A_0)/4,\qquad q_0=(1-A_0)/4.
+\]
+The true law is $(r_0,q_0,q_0,q_0)$. Under resolved topology $i$, use coordinates
+\begin{equation}\label{eq:model}
+ p_0=r,\qquad p_i=(1-r)/3+2s,\qquad
+ p_j=(1-r)/3-s\quad(j\ne0,i),\qquad s\geq0.
+\end{equation}
+Near $(r_0,0)$ these are genuine branch parameters. More precisely, if $A=(4r-1)/3$,
+\[
+ e^{-4t_1}=A+4s,\qquad e^{-4(t_0+t_1)}=A-2s,
+\]
+so the domain is $1/4<r<1$ and $0\leq s<\min\{(1-r)/3,A/2\}$. The branch-coordinate Jacobian at the star has absolute determinant $2A_0^2$, common to all resolutions.
+
+Assume positive topology probabilities $\pi_i$ and proper branch-prior densities $b_i(t_0,t_1)$ continuous and positive at $(0,\tau)$. Smooth bounded tame priors from \cite{steel} satisfy this. There is no point mass on the star. Let
+$w_i=\pi_i b_i(0,\tau)$; the common Jacobian cancels in posterior ratios.
+The nuisance and efficient scores are
+\[
+ W_n=\frac{N_0-nr_0}{\sqrt{nr_0(1-r_0)}},\qquad
+ Z_{i,n}=\frac{3N_i-(N_1+N_2+N_3)}{\sqrt{6nq_0}}.
+\]
+The multinomial central limit theorem gives joint Gaussian convergence. Direct covariance calculation gives $\operatorname{Var}Z_i=1$, $\operatorname{Cov}(Z_i,Z_j)=-1/2$ for $i\ne j$, zero sum, and independence from the nuisance Gaussian $W$.
+
+To see the marginal-likelihood ratio, the Fisher information in $(r,s)$ is diagonal at the star:
+$I_r=1/[r_0(1-r_0)]$ and $I_s=6/q_0$. With
+$r=r_0+v/\sqrt{nI_r}$ and $s=u/\sqrt{nI_s}$, $u\geq0$, Taylor expansion of the log likelihood gives, uniformly on bounded $(u,v)$,
+\[
+ \ell_i(r,s)-\ell_0
+ =W_nv-\tfrac12v^2+Z_{i,n}u-\tfrac12u^2+o_{\Prob}(1).
+\]
+The quadratic term follows directly by differentiating the finite multinomial likelihood; the mixed term vanishes because $(2,-1,-1)$ sums to zero.
+
+For completeness, localization is available in this experiment. Outside any fixed small probability neighborhood of the true law, empirical relative entropy gives an exponentially small likelihood ratio with probability tending to one; multiplying by a proper prior preserves that bound. In a sufficiently small neighborhood all cell probabilities stay bounded away from zero, and the affine parametrization \eqref{eq:model} gives a uniformly negative-definite likelihood Hessian for empirical frequencies near truth. On bounded-score events, the rescaled integrand is therefore bounded by a constant times $\exp[-c(u^2+v^2)+C(|u|+|v|)]$. The induced prior is bounded in that neighborhood. This controls the rescaled tails uniformly; continuity of the prior and dominated convergence handle bounded regions. Letting the score bound increase completes the in-probability Laplace approximation. The common nuisance integral and coordinate factors cancel, yielding
+\[
+ (P_{1,n},P_{2,n},P_{3,n})
+ -\left(\frac{w_iH(Z_{i,n})}{\sum_j w_jH(Z_{j,n})}\right)_{i=1}^3
+ \ \longrightarrow\ 0\quad\hbox{in probability}.
+\]
+The continuous mapping theorem now gives weak convergence to \eqref{eq:map}. This is a derivation of a weak limit. At each finite $n$ only finitely many count vectors exist, so the finite-$n$ posterior law is discrete and has no two-dimensional Lebesgue density to converge pointwise.
+
+\section{Evaluation, extension and limitations}
+For numerical stability, use
+$g(z)=z^2/2+\log\Ph(z)$, omitting the irrelevant common constant. At negative $z$, the equivalent expression
+$g(z)=\log\operatorname{erfcx}(-z/\sqrt2)-\log2$
+avoids catastrophic cancellation. Invert $g$ by monotone scalar bracketing. For a requested $p$, bracket $t$ by \eqref{eq:bracket}, find its zero, and evaluate \eqref{eq:density}. This needs no high-dimensional marginal-likelihood integration and no Monte Carlo density estimation. The supplied floating-point implementation is a reference evaluator, not a certified interval solver. The integral and derivative representations can instead be used for arbitrary-precision or interval implementations.
+
+The deterministic theorems apply to every positive kernel whose logarithm is an increasing $C^1$ bijection with positive derivative. For example, for a common boundary power $\alpha>-1$,
+\[
+ H_\alpha(z)=\int_0^\infty u^\alpha e^{zu-u^2/2}\,du
+\]
+has these properties, and the same formula holds after replacing $H$ and $m$ by $H_\alpha$ and $H_\alpha'/H_\alpha$. This is a precise transform extension. Connecting every irregular prior to that experiment requires its own uniform local-prior and tail conditions; that stochastic generalization is not claimed here, and the implementation and concrete-kernel Lean module cover $\alpha=0$.
+
+Independent checks verify the score covariance, symbolic determinant, 105 weighted inverse round trips, 105 finite-difference Jacobians, and seven independent quadrature evaluations of $H,H'$. Gaussian quadrature gives a posterior standard deviation approximately $0.2497708$, agreeing with the $0.2498$ reported in \cite{yang}. These checks corroborate the derivation; they do not replace proofs.
+
+\section{Formal scope and remaining verification}
+The pinned Lean build and axiom audit verify Theorem~\ref{thm:inverse}'s scalar root, bracket, normalization and uniqueness, the four partial derivative formulas and determinant in Theorem~\ref{thm:jacobian}, and the concrete kernel integrability, derivative, positivity, monotonicity and log-surjectivity required for their application. The Lean proof also gives actual-kernel posterior surjectivity and ratio injectivity.
+
+The normal-CDF representation of $H$, continuity of $H'$, inverse-function theorem assembly, multivariate change of variables and multinomial/Laplace/weak-convergence argument of Section~\ref{sec:limit} remain outside Lean. The exact analytic scope is recorded in \texttt{THEOREM\_MAP.md}.
+
+\begin{thebibliography}{9}
+\bibitem{steel} M. Steel and F. A. Matsen (2007).
+The Bayesian ``star paradox'' persists for long finite sequences.
+\emph{Molecular Biology and Evolution} 24, 1075--1079.
+\href{https://doi.org/10.1093/molbev/msm028}{doi:10.1093/molbev/msm028}.
+\bibitem{yang} Z. Yang (2007).
+Fair-balance paradox, star-tree paradox, and Bayesian phylogenetics.
+\emph{Molecular Biology and Evolution} 24, 1639--1655.
+\href{https://doi.org/10.1093/molbev/msm081}{doi:10.1093/molbev/msm081}.
+\bibitem{susko} E. Susko (2008).
+On the distributions of bootstrap support and posterior distributions for a star tree.
+\emph{Systematic Biology} 57(4), 602--612. Published 1 August 2008.
+\href{https://doi.org/10.1080/10635150802302468}{doi:10.1080/10635150802302468}.
+\bibitem{steelupdated} M. Steel (maintainer).
+\emph{Phylogenetics: Challenges and Conjectures}, July 2018 update,
+p.~5, SC1, including the May 2010 update crediting Susko (2008).
+\href{https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/conjectures_updated.pdf}{Author-maintained problem list}.
+\bibitem{steelslides} M. Steel (2008).
+\emph{Some mathematical aspects of Bayesian phylogenetics},
+Budapest, 28 June 2008, PDF p.~16, slide~32.
+\href{https://www.renyi.hu/conferences/bp2008/Slides/Steel.pdf}{Conference-hosted slides}.
+\bibitem{falconnet} M. Falconnet (2010).
+Priors for the Bayesian star paradox.
+\emph{Mathematical Biosciences} 228, 90--99.
+\href{https://arxiv.org/abs/0911.0733}{arXiv:0911.0733}.
+\end{thebibliography}
+\end{document}

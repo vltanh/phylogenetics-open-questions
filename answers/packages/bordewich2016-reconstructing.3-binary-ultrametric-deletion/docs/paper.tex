@@ -1,0 +1,362 @@
+\pdfoutput=1
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem,booktabs,array,xcolor}
+\usepackage[hyphens]{url}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathcal N}
+\newcommand{\D}{\mathcal D}
+\newcommand{\C}{\mathcal C}
+\newcommand{\del}{\operatorname{del}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
+\setlist{leftmargin=*,itemsep=2pt,topsep=3pt}
+\title[Hardness of exact network taxon selection]{Taxon deletion for exact ultrametric network distances is NP-hard}
+\author{The-Anh Vu-Le}
+\date{November 29, 2026\quad---\quad Claimed result with checked finite Lean proofs}
+\subjclass[2020]{Primary 68Q25; Secondary 05C85, 92D15}
+\keywords{phylogenetic network, tree-child network, ultrametric, taxon deletion, vertex cover}
+\begin{document}
+\begin{abstract}
+Bordewich and Tokac asked how to find a largest subset of taxa on which a prescribed
+matrix of distance sets is realized by an ultrametric tree-child network.
+We give an exact, solution-preserving reduction from Vertex Cover. For a graph
+$G$ with $n\geq2$ vertices, the construction has $2n$ taxa, one integer per
+off-diagonal distance set, and all distances in $[4n,5n]$; every ordinary triangle
+inequality is strict. The minimum number of deleted taxa is exactly $\tau(G)$,
+and the maximum retained number is $n+\alpha(G)$. Every vertex cover yields a
+positive-length rooted binary ultrametric tree, whereas every feasible network
+deletion yields a vertex cover of no larger size. This settles the computational
+hardness question even when all successful witnesses needed by the reduction
+are trees. The construction refines the known paired-point reduction for general
+ultrametric outliers by replacing its multifurcating hierarchy with strictly
+increasing binary coalescence heights. The paper separates this refinement from
+the earlier literature and supplies an independent proof package.
+\end{abstract}
+\maketitle
+
+\section{The question and its scope}
+
+For a rooted weighted phylogenetic network $N$ and distinct leaves $x,y$, let
+$D_N(x,y)$ be the set of lengths of all simple up-down paths between $x$ and $y$.
+An up-down path consists of two directed paths from a common peak to the two
+leaves, with no other common vertex. Realization of input sets means the equality
+$D_N(x,y)=D_{x,y}$, not merely containment of one prescribed length.
+
+Bordewich and Tokac~\cite{BT16}, Section~6, ask for a largest $Y\subseteq X$
+whose restricted distance sets are realized by an ultrametric tree-child network
+when the full data are unrealizable. This is catalogue question
+\nolinkurl{bordewich2016-reconstructing.3}. Their networks are rooted binary directed
+acyclic graphs; reticulations have indegree two and outdegree one, other internal
+vertices have outdegree two, and every nonleaf has a child that is a tree vertex
+or a leaf. Weights are nonnegative and tree edges have positive weight. Every
+directed root-to-leaf path has the same total weight. In particular, a positive
+rooted binary ultrametric tree is an admissible network. The definitions and
+the subset question also appear in Tokac's thesis~\cite{Tokac16}, Chapters~2
+and~4 and Question~5.2.3.
+
+\paragraph{What was already known.}
+Chan, Jansson, Lam and Yiu~\cite{CJLY06}, Section~4, proved hardness of largest
+realizable submatrices for ultrametric galled networks. Their definition on
+page~809 requires \emph{some} path of the prescribed length, allowing additional
+path lengths; the exact set model above is different. Hardness for a restricted
+network class also does not automatically imply hardness for a larger class.
+Sidiropoulos and Wang~\cite{SW15}, Appendix~B.2, and the final paper by
+Sidiropoulos, Wang and Wang~\cite{SWW17}, Theorem~7.2, already give a paired-point
+Vertex Cover reduction for general ultrametric outlier deletion. Its surviving
+groups meet at one common height. Exact positive binary tree realization cannot
+be obtained from that multifurcation merely by resolving it with positive edges.
+We use their pairing and cover-extraction idea, and replace the common height
+by an ordered binary hierarchy. We do not claim the general outlier-hardness
+result or the paired-point method as new.
+
+The contribution here is the exact transfer to the original network model,
+including strictly positive binary witnesses and near-equilateral integer metric
+input. The proof applies more broadly to any network class lying between positive
+rooted binary ultrametric trees and finite rooted nonnegative equidistant directed
+acyclic graphs, always with exact up-down distance sets. The repository and
+literature search record is in \texttt{research/AUDIT.md}.
+
+\section{Why singleton distance sets force an ultrametric}
+
+A finite rooted directed acyclic graph is \emph{equidistant} if every directed
+path from its root to any labelled leaf has the same weight $H$. Edge weights
+in this section may be zero, and indegrees and outdegrees need not be binary.
+All vertices are reachable from the root. A metric $d$ is an ultrametric if
+\begin{equation}\label{eq:ultra}
+ d(x,z)\leq\max\{d(x,y),d(y,z)\}\qquad\text{for all }x,y,z.
+\end{equation}
+
+\begin{lemma}[Singleton necessity]\label{lem:singleton}
+Let $N$ be a finite rooted nonnegatively weighted equidistant directed acyclic
+graph with injectively labelled leaves. If $D_N(x,y)=\{d(x,y)\}$ for all distinct
+labelled leaves, and $d(x,x)=0$, then $d$ satisfies~\eqref{eq:ultra}.
+\end{lemma}
+\begin{proof}
+Choose one incoming arc at every nonroot vertex. Following parents backwards
+must terminate, by acyclicity, and can terminate only at the root. The chosen
+arcs therefore form a rooted spanning arborescence $T$. Its root-to-labelled-leaf
+paths are paths of $N$, so all have weight $H$.
+
+For two labelled leaves, their paths in $T$ have a longest common prefix.
+The two remaining suffixes share only their initial vertex $a$, their lowest
+common ancestor. Their union is an actual simple up-down path in $N$.
+Writing $h(a)$ for the weight of the chosen root-to-$a$ path, exact singleton
+realization gives
+\[
+ d(x,y)=2\bigl(H-h(a)\bigr).
+\]
+For three distinct leaves, two of their pairwise lowest common ancestors
+coincide, and the third is a descendant of that common vertex. This follows
+directly from uniqueness of each parent chain. Nonnegative weights make
+$h$ nondecreasing along such chains. Thus the largest of the three displayed
+distances is attained at least twice, which is~\eqref{eq:ultra}. Repeated-leaf
+cases use $d(x,x)=0$ and nonnegativity.
+\end{proof}
+
+The lemma does not assume a tree-child property, positive weights, or binary
+degrees. These restrictions are needed only for the constructive upper bound,
+where we provide trees meeting all of them.
+
+\section{The ordered paired-point construction}
+
+Let $G=(\{1,\ldots,n\},E)$ be a finite simple graph, with $n\geq2$.
+For each vertex $i$ create two taxa $u_i,w_i$. Put
+\[
+ X_G=\{u_i,w_i:1\leq i\leq n\},\qquad H_j=4n+j.
+\]
+The symmetric distance $d_G$ has zero diagonal and is defined as follows:
+\begin{align}
+ d_G(u_i,w_i)&=4n, \label{eq:within}\\
+ d_G(a_i,b_j)&=H_j\quad(i<j),\label{eq:cross}
+\end{align}
+where $a_i\in\{u_i,w_i\}$ and $b_j\in\{u_j,w_j\}$, with the sole exception
+\begin{equation}\label{eq:edge}
+ d_G(u_i,u_j)=H_j-1\quad\text{if }i<j\text{ and }\{i,j\}\in E.
+\end{equation}
+The input is $D_{x,y}=\{d_G(x,y)\}$ for distinct $x,y$. Call the distance before
+the exceptions in~\eqref{eq:edge} the \emph{canonical distance} $d_0$.
+
+\begin{proposition}[Metric and binary hierarchy]\label{prop:metric}
+Every off-diagonal entry of $d_G$ is an integer in $[4n,5n]$. Thus $d_G$ is a
+metric of aspect ratio at most $5/4$, and its ordinary triangle inequalities
+are strict on three distinct taxa. The canonical distance $d_0$ is an
+ultrametric, and no three distinct taxa are equidistant in $d_0$.
+\end{proposition}
+\begin{proof}
+For cross-group entries the larger index $j$ is at least two. Hence even the
+lowered value $4n+j-1$ is greater than $4n$, while every entry is at most $5n$.
+For three distinct taxa, one side is at most $5n<8n$, and the other two sum to
+at least $8n$.
+
+For the canonical assertion, consider three distinct taxa. If two are in one
+group, their mutual distance is $4n$ and their distances to the third agree and
+are larger. Otherwise the groups are distinct, say $i<j<k$; their distances
+are $H_j,H_k,H_k$, with $H_j<H_k$. These are all cases, since a group has two
+taxa. The repeated-taxon cases of the ultrametric inequality are immediate.
+\end{proof}
+
+For a deletion set $K\subseteq X_G$, write
+\[
+ C(K)=\{i:u_i\in K\text{ or }w_i\in K\}.
+\]
+For a vertex cover $C\subseteq\{1,\ldots,n\}$, write
+$K(C)=\{u_i:i\in C\}$. These are the two solution maps.
+
+\begin{lemma}[Every feasible deletion gives a cover]\label{lem:lower}
+If $d_G$ restricted to $X_G\setminus K$ is an ultrametric, then $C(K)$ is a
+vertex cover of $G$ and $|C(K)|\leq |K|$. Consequently the same assertion holds
+whenever the retained exact singleton sets are realized by a network of
+Lemma~\ref{lem:singleton}.
+\end{lemma}
+\begin{proof}
+Projection from deleted taxa to their indices gives $|C(K)|\leq |K|$.
+If an edge $\{i,j\}$ with $i<j$ is not covered, all of $u_i,w_i,u_j$ remain.
+Their distances are $4n,H_j-1,H_j$, so $H_j$ is the unique largest distance.
+This contradicts~\eqref{eq:ultra}. The network assertion follows from
+Lemma~\ref{lem:singleton}.
+\end{proof}
+
+\begin{lemma}[Every cover gives a positive binary tree]\label{lem:upper}
+If $C$ is a vertex cover, then $|K(C)|=|C|$ and the retained exact sets are
+realized by a rooted binary ultrametric tree whose every edge has positive
+length. It has exactly $2n-|C|$ labelled leaves.
+\end{lemma}
+\begin{proof}
+Deleting $u_i$ for $i\in C$ removes an endpoint of every exceptional pair in
+\eqref{eq:edge}. The retained entries therefore equal $d_0$.
+
+Build a subtree $B_i$ for each group. If $i\in C$, let $B_i$ be the single leaf
+$w_i$ at height zero. Otherwise let $B_i$ be the cherry on $u_i,w_i$, with its
+root at height $2n$ and both leaves at height zero. Starting with $T_1=B_1$,
+for $j=2,\ldots,n$ join the roots of $T_{j-1}$ and $B_j$ under a new root at
+height $H_j/2$. Give each edge the height of its parent minus the height of
+its child.
+
+All edges are positive: a group root has height at most $2n<H_2/2$, and the
+successive joining heights strictly increase. Every internal vertex has exactly
+two children; the leaves have the required distinct labels. Every root-to-leaf
+path telescopes to the root height $H_n/2$. Within a retained cherry, the leaf
+distance is $4n$. Leaves from groups $i<j$ have lowest common ancestor at the
+join for group $j$, so their distance is $H_j$. These are exactly all retained
+entries. A tree has one simple up-down path per pair, so realization is exact.
+Finally $i\mapsto u_i$ is injective and only those $|C|$ labels are deleted.
+\end{proof}
+
+\section{Exact optimization and hardness}
+
+For a network class $\C$, let $\del_\C(\D)$ be the minimum number of taxa that
+must be deleted for exact realization by a member of $\C$. The minimum below
+always exists because Lemma~\ref{lem:upper} supplies a feasible solution with
+at least $n$ retained taxa. Let $\tau(G)$ and $\alpha(G)$ denote the minimum
+vertex-cover and maximum independent-set cardinalities.
+
+\begin{theorem}[Exact reduction]\label{thm:exact}
+Suppose $\C$ contains every positive rooted binary ultrametric tree with at least
+two leaves, and all its members are finite rooted nonnegative equidistant
+directed acyclic graphs with taxa injectively labelling terminal vertices.
+For the exact singleton instance $\D_G$ constructed above,
+\begin{align*}
+ \del_\C(\D_G)&=\tau(G),\\
+ \max\{|Y|:\D_G|_Y\text{ is realized in }\C\}
+   &=2n-\tau(G)=n+\alpha(G).
+\end{align*}
+For each integer $k\geq0$, a feasible deletion of size at most $k$ exists if
+and only if $G$ has a vertex cover of size at most $k$. Both solution maps are
+computable in polynomial time and never increase the relevant deletion cost.
+The theorem applies in particular to the ultrametric tree-child networks of
+Bordewich and Tokac.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:upper} gives $\del_\C(\D_G)\leq\tau(G)$.
+Lemmas~\ref{lem:singleton} and~\ref{lem:lower} give the reverse inequality,
+and the same maps prove the budget equivalence. Complementation is a bijection
+between vertex covers and independent sets, so $\tau(G)+\alpha(G)=n$.
+The matrix has $O(n^2)$ entries of $O(\log n)$ bits. The solution maps scan the
+labels, and the tree witness has $O(n)$ vertices with half-integer heights.
+All constructions are polynomial in the graph encoding length.
+Only witnesses with at least $n\geq2$ leaves are used, so conventions for empty
+or singleton taxon sets do not affect the optimum.
+\end{proof}
+
+\begin{corollary}[Hardness in the original model]\label{cor:hardness}
+Finding a largest realizable taxon subset in question
+\texttt{bordewich2016-reconstructing.3} is NP-hard, even for exact singleton
+distance sets forming a strict integer metric of aspect ratio at most $5/4$.
+The decision version asking whether at most $k$ taxa can be deleted is NP-hard
+under the same restrictions. These assertions still hold when the input is
+promised not to be realized on the full taxon set.
+\end{corollary}
+\begin{proof}
+Use Theorem~\ref{thm:exact} and the classical NP-hardness of Vertex
+Cover~\cite{Karp72}. If $G$ has an edge, the triple in the proof of
+Lemma~\ref{lem:lower} is already an obstruction with no deletions; by
+Lemma~\ref{lem:singleton}, the full matrix is unrealizable. If $G$ is edgeless,
+Lemma~\ref{lem:upper} realizes the full matrix. Vertex Cover remains NP-hard
+when an edge is required: adjoining an isolated copy of $K_2$ increases its
+optimum by exactly one. This also ensures $n\geq2$.
+\end{proof}
+
+\begin{corollary}[Approximation transfer]\label{cor:approx}
+An algorithm returning a feasible deletion set of size at most $\rho$ times
+optimal for these network instances yields a $\rho$-approximation for Vertex
+Cover, with the same $\rho\geq1$. Consequently, for every fixed $\varepsilon>0$,
+a $(2-\varepsilon)$-approximation is NP-hard under the Unique Games Conjecture.
+\end{corollary}
+\begin{proof}
+For its output $K$, return $C(K)$. Then $C(K)$ covers $G$ and
+$|C(K)|\leq|K|\leq\rho\del_\C(\D_G)=\rho\tau(G)$.
+The last assertion uses the conditional Vertex Cover hardness theorem of
+Khot and Regev~\cite{KR08}.
+\end{proof}
+
+This is a transfer for \emph{minimizing deletions}; it is not the same
+multiplicative ratio for maximizing retained taxa. No claim of membership in NP
+for arbitrary multi-valued
+real distance-set inputs is needed for Corollary~\ref{cor:hardness}.
+
+\section{Verification, provenance, and remaining questions}
+
+\paragraph{Proof package.}
+The accompanying Lean development gives the natural-number matrix, both
+finite-set solution maps, the exact budget and minimum equivalences, a concrete
+positive binary tree construction, and the singleton-distance obstruction from
+actual finite directed paths. An independent Palomar Challenge copies the
+definitions and states the same targets; its Solution imports the proof library.
+\texttt{docs/PAPER\_LEAN\_MAP.md} gives the precise statement correspondence and
+the boundary between finite mathematical targets and standard complexity
+consequences. Vertex Cover NP-hardness and encoding-time analysis are cited
+complexity background, not a formalization of Turing-machine complexity.
+
+\paragraph{Status.}
+The result is \textbf{Claimed}. The pinned Lean build and local axiom
+audit passed for all 39 Solution targets and 697 declarations. The finite
+formal scope is summarized above.
+Independent exact Python checks cover all $1{,}098$ labelled simple graphs on
+two through five vertices, all $1{,}065{,}504$ associated deletion sets, and
+$13{,}222$ explicit positive binary tree witnesses. They check actual sums of
+tree-edge weights as well as the metric, obstruction, solution maps, and optimum
+equalities. These finite checks support review and do not replace the general
+proofs.
+
+\paragraph{What is settled and what remains.}
+The reduction supplies the hardness answer to the original maximum-subset
+question under its exact path-set semantics and positivity requirements.
+It does not supply a polynomial algorithm for arbitrary instances, a full
+classification of feasible multi-valued sets, or an optimal approximation or
+parameterized algorithm. Positive results for those additional tasks remain
+worth pursuing. The refinement of the published ultrametric-outlier reduction
+is deliberately narrow: it resolves the binary positive-edge and exact-network
+model issues, rather than claiming a new general outlier-hardness principle.
+
+\enlargethispage{2\baselineskip}
+\begin{thebibliography}{9}
+\bibitem{BT16}
+M.~Bordewich and N.~Tokac,
+\emph{An algorithm for reconstructing ultrametric tree-child networks from
+inter-taxa distances}, Discrete Applied Mathematics \textbf{213} (2016), 47--59.
+\doi{10.1016/j.dam.2016.05.011}.
+
+\bibitem{CJLY06}
+H.-L.~Chan, J.~Jansson, T.-W.~Lam and S.-M.~Yiu,
+\emph{Reconstructing an ultrametric galled phylogenetic network from a distance
+matrix}, Journal of Bioinformatics and Computational Biology \textbf{4} (2006),
+807--832. \doi{10.1142/S0219720006002211}.
+
+\bibitem{Karp72}
+R.~M.~Karp, \emph{Reducibility among combinatorial problems},
+in R.~E.~Miller and J.~W.~Thatcher (eds.), Complexity of Computer Computations,
+Plenum, 1972, pp.~85--103. \doi{10.1007/978-1-4684-2001-2_9}.
+
+\bibitem{KR08}
+S.~Khot and O.~Regev, \emph{Vertex cover might be hard to approximate to within
+$2-\varepsilon$}, Journal of Computer and System Sciences \textbf{74} (2008),
+335--349. \doi{10.1016/j.jcss.2007.06.019}.
+
+\bibitem{SW15}
+A.~Sidiropoulos and Y.~Wang, \emph{Metric embedding with outliers},
+arXiv:1508.03600 (2015), Appendix~B.2.
+\url{https://arxiv.org/abs/1508.03600}.
+
+\bibitem{SWW17}
+A.~Sidiropoulos, D.~Wang and Y.~Wang, \emph{Metric embeddings with outliers},
+Proceedings of the 28th Annual ACM--SIAM Symposium on Discrete Algorithms
+(SODA 2017), pp.~670--689, Theorem~7.2.
+\doi{10.1137/1.9781611974782.43}.
+
+\bibitem{Tokac16}
+N.~Tokac, \emph{Efficiency of Algorithms in Phylogenetics}, doctoral thesis,
+Durham University, 2016. \url{https://etheses.durham.ac.uk/id/eprint/11768/}.
+\end{thebibliography}
+\end{document}

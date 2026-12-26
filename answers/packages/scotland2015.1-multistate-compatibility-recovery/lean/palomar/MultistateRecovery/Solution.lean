@@ -1,0 +1,27 @@
+import MultistateRecovery.Targets
+
+open scoped Classical
+open Finset BigOperators
+
+noncomputable section
+namespace MultistateRecoveryChallenge
+open MultistateRecovery
+
+alias paper_occupancy_exact := MultistateRecovery.paper_occupancy_exact
+alias paper_occupancy_upper := MultistateRecovery.paper_occupancy_upper
+alias paper_occupancy_lower := MultistateRecovery.paper_occupancy_lower
+alias paper_compatibility_filter := MultistateRecovery.paper_compatibility_filter
+alias paper_degree_product := MultistateRecovery.paper_degree_product
+alias paper_anchor_exact := MultistateRecovery.paper_anchor_exact
+alias paper_anchor_count := MultistateRecovery.paper_anchor_count
+alias paper_anchor_separation := MultistateRecovery.paper_anchor_separation
+alias paper_signal_size := MultistateRecovery.paper_signal_size
+alias paper_recovery := MultistateRecovery.paper_recovery
+alias paper_unique_clique := MultistateRecovery.paper_unique_clique
+alias paper_unique_feasible := MultistateRecovery.paper_unique_feasible
+alias paper_pair_probability := MultistateRecovery.paper_pair_probability
+alias paper_anchor_probability := MultistateRecovery.paper_anchor_probability
+alias paper_bad_probability := MultistateRecovery.paper_bad_probability
+alias paper_recovery_probability := MultistateRecovery.paper_recovery_probability
+
+end MultistateRecoveryChallenge

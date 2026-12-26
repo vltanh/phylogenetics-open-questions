@@ -1,0 +1,166 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Sharp path-label reconciliation diameters for alpha at least one half
+  description: 'Exact PLR diameters for all three source settings in the path-dominant coefficient
+    regime: fixed gene multiplicities on a species tree, fixed gene count on a species tree,
+    and fixed species and gene counts. The proof allows general ancestral reconciliations and
+    nonbinary duplication vertices, supplies binary same-topology attainments, and proves sharp
+    failure of the fixed-population formula below the coefficient threshold.'
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.CO
+  msc2020:
+  - 92D15
+  - 05C05
+sources:
+- title: Sharp path-label reconciliation diameters for alpha at least one half
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: https://github.com/vltanh/phylogenetics-open-questions/tree/research/gdl-certified-results/sanchez2024.2-plr-multiplicity-diameter
+  relationship: other
+  note: Accompanying draft docs/paper.pdf; a scoped partial answer to sanchez2024.2 pending
+    human review. Not a publication or a submission/acceptance claim.
+- title: The path-label reconciliation (PLR) dissimilarity measure for gene trees
+  authors:
+  - Alitzel López Sánchez
+  - José Antonio Ramírez-Rafael
+  - Alejandro Flores-Lamas
+  - Maribel Hernández-Rosales
+  - Manuel Lafond
+  id: doi:10.1186/s13015-025-00284-8
+  type: article
+  location: Algorithms for Molecular Biology 20 (2025), 16
+  relationship: background
+  note: General reconciliation definitions, one-gene-per-species diameter theorem, and three
+    remaining diameter settings.
+  author_endorsement: not-contacted
+- title: The Path-Label Reconciliation (PLR) Dissimilarity Measure for Gene Trees
+  authors:
+  - Alitzel López Sánchez
+  - José Antonio Ramírez-Rafael
+  - Alejandro Flores-Lamas
+  - Maribel Hernández-Rosales
+  - Manuel Lafond
+  id: doi:10.4230/LIPIcs.WABI.2024.20
+  type: article
+  location: LIPIcs 312 (WABI 2024), 20:1-20:21
+  relationship: background
+  note: Conference version underlying catalogue question sanchez2024.2.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: 'All nine numbered paper claims, with fifteen explicit Palomar targets. For a>=b>=0:
+    the exact fixed-population diameter 2aJ+2b(k-1); fixed-tree/fixed-gene-count maximum 2a(m-1)h(S);
+    fixed-species/fixed-gene-count maximum 2a(m-1)(n-1). Includes all-species upper bounds,
+    arbitrary nonbinary duplication arity, binary same-topology simultaneous attainment, actual
+    LCA matching, threshold counterexample, one-species degeneracy, and recurrence identities.
+    The general alpha<1/2 diameters remain open. Python implementation/runtime are outside the
+    kernel.'
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI Codex
+    tool_setup: Parallel AI agents audited the source model, proved generic capacity bounds,
+      constructed and verified the attaining reconciliations, handled the one-species and size-maximization
+      extensions, and prepared the paper and independent statement package.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared Linux workspace
+    prompting_notes: Select unclaimed GDL questions, prioritize broad useful results, strengthen
+      them, and provide a matching Lean proof, draft paper, and Palomar package.
+  spend_usd: not tracked
+  notes: The mathematical solution has no admitted lemmas or additional axioms. Fifteen intentional
+    sorry placeholders occur only in Challenge. Native Lean, source-boundary checks, and clean sandboxed Comparator passed, including Lean and NanoDa kernels;
+    see VERIFICATION.md for the accepted CI report and earlier local attempt.
+fidelity:
+  divergences: The species tree is represented by a finite binary shape with Boolean paths,
+    and gene identities by species/index pairs. These encode arbitrary multiplicity profiles.
+    Actual comparable inputs permit every leaf ordering, gene topology, event labeling, and
+    admissible ancestral map. Original leaf-cost terms are formally proved zero. Every numbered
+    claim has a corresponding verified target; no complexity proof for the external Python evaluator
+    is claimed.
+review:
+  status: self-assessed
+  reviewers:
+  - none
+  notes: The mathematical, source-model, and paper-alignment reviews were performed by AI agents,
+    not by independent human reviewers. No source-author endorsement is claimed. The bounded
+    literature audit is recorded in RESEARCH.md.
+alignment:
+  namespace: PLRDiameterChallenge
+  statements:
+  - source: 'Theorem 1: exact fixed-population diameter'
+    lean: PLRDiameterChallenge.weighted_diameter
+    module: PLRDiameter.Solution
+    status: proved
+  - source: 'Corollary 2: original normalized PLR weights'
+    lean: PLRDiameterChallenge.alpha_diameter
+    module: PLRDiameter.Solution
+    status: proved
+  - source: 'Lemma 3: capacity of every gene-leaf subset'
+    lean: PLRDiameterChallenge.subset_capacity
+    module: PLRDiameter.Solution
+    status: proved
+  - source: 'Lemma 4: individual path and combined cost bounds'
+    lean: PLRDiameterChallenge.local_capacity_bounds
+    module: PLRDiameter.Solution
+    status: proved
+  - source: 'Theorem 5: both directed capacity bounds'
+    lean: PLRDiameterChallenge.directed_capacity_bounds
+    module: PLRDiameter.Solution
+    status: proved
+  - source: 'Theorem 5: both symmetric capacity bounds'
+    lean: PLRDiameterChallenge.symmetric_capacity_bounds
+    module: PLRDiameter.Solution
+    status: proved
+  - source: 'Theorem 6 and Theorem 1: binary same-topology simultaneous attainment'
+    lean: PLRDiameterChallenge.binary_simultaneous_attainment
+    module: PLRDiameter.Solution
+    status: proved
+  - source: 'Proposition 7: binary admissibility, actual matching, and exact components'
+    lean: PLRDiameterChallenge.cutoff_certificate
+    module: PLRDiameter.Solution
+    status: proved
+  - source: 'Proposition 7: the fixed-population formula fails whenever a<b'
+    lean: PLRDiameterChallenge.weight_regime_sharp
+    module: PLRDiameter.Solution
+    status: proved
+  - source: 'Proposition 7: the fixed-population formula fails for alpha<1/2'
+    lean: PLRDiameterChallenge.alpha_regime_sharp
+    module: PLRDiameter.Solution
+    status: proved
+  - source: 'Theorem 1 and Theorem 5: one-species case, arbitrary real coefficients'
+    lean: PLRDiameterChallenge.single_species_diameter
+    module: PLRDiameter.Solution
+    status: proved
+  - source: 'Computation: edge-sum capacity equals the recursive quantity'
+    lean: PLRDiameterChallenge.postorder_capacity
+    module: PLRDiameter.Solution
+    status: proved
+  - source: 'Computation: represented-species count equals the recursive quantity'
+    lean: PLRDiameterChallenge.postorder_support
+    module: PLRDiameter.Solution
+    status: proved
+  - source: 'Corollary 8: exact maximum with fixed species tree and total gene count'
+    lean: PLRDiameterChallenge.fixed_total_diameter_max
+    module: PLRDiameter.Solution
+    status: proved
+  - source: 'Corollary 9: exact maximum with fixed species and gene counts'
+    lean: PLRDiameterChallenge.fixed_sizes_diameter_max
+    module: PLRDiameter.Solution
+    status: proved
+acknowledgements: Lean 4, Mathlib, and the original PLR authors.

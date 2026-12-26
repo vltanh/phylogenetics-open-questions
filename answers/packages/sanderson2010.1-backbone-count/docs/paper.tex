@@ -1,0 +1,164 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Counting compatible unrooted supertrees from a nearly complete input tree}
+\author{Formal Phylogenetics research project}
+\date{Research draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+If one binary input tree contains all but $w$ taxa, we can count the binary
+supertrees displaying the profile and the multiplicity of every split using
+$O(n2^w)$ count registers and $O(n3^w)$ arithmetic operations after admissibility
+preprocessing. The other trees can have different leaf sets and contain
+polytomies. A count of one recognizes decisiveness for the given trees.
+The structural criterion for unique display follows from the partial-partition
+characterization of Semple and Steel.
+\end{abstract}
+
+\section{The published characterization}
+Sanderson, McMahon and Steel \cite[Methods, Context 1, pp.~5--6]{sand} ask when
+unrooted subtrees determine their parent. Given a coverage pattern and a proposed
+binary tree $T$, the input consists of its restrictions. For an arbitrary
+profile the count can be zero. The four-way partition property tests a pattern
+simultaneously for all trees \cite[Theorem 2]{four}. Steel
+\cite[Section 5, p.~110]{steel} records the earlier Colonius--Schulze question
+and shows that witnessing every internal edge alone fails.
+
+Take the union $Q$ of the resolved quartets of the input trees. This preserves
+refinement display. The two sides of an input edge split $A|D$ are separated
+precisely when their spanning subtrees are disjoint. For sides with at least two leaves, an intersection lies on a path between
+two members of each side. Their quartet fails the required resolution.
+Separating the two subtrees separates all such paths. Singleton sides are
+automatic. Each input edge split must occur on restriction,
+which is exactly refinement. A unique binary displaying tree is also unique
+among unrooted leaf-labelled trees because an unresolved displaying tree admits
+multiple binary refinements. For $n\ge4$, a label absent from every resolved
+quartet can be attached in different places in any compatible solution. With
+three taxa the sole topology is automatic.
+
+Semple and Steel \cite[Theorem 1.2]{ss} give a partial-partition criterion.
+In the quartet formulation of Gr\"unewald, Humphries and Semple
+\cite[Theorem 3.2, p.~10]{ghs}, $Q$ defines its tree precisely when some binary
+tree displays $Q$ and has every internal edge distinguished by $Q$, and the
+partition-intersection graph has a unique inclusion-minimal restricted chordal
+completion. Its vertices are the quartet parts tagged by their quartet.
+Intersecting parts are adjacent. No fill edge may join parts with the same
+tag. Corollary 2.3 in that paper gives a quartet-graph criterion. Bonet, Linz
+and St.~John \cite[Corollary 6, p.~283]{bonet} prove
+coNP-completeness with a displaying tree supplied. The historical adjective
+\emph{simple} has no separate formal definition here. Chernomor, Elgert and
+von Haeseler \cite[Fig.~1, stand generation]{gentrius} enumerate the solutions
+by admissible leaf insertion. The backbone recurrences count the solutions
+and compute their strict consensus.
+
+\section{Counting with a binary backbone}
+On $X$, $|X|=n\ge3$, let a binary input tree contain $K\cup\{r\}$, $|K|=m\ge2$.
+The unique tree on any three taxa can always serve as a redundant backbone.
+Put $Y=X-\{r\}$, $W=Y-K$, $w=|W|$. Delete $r$ from the backbone and root at
+its former neighbour. Let $B$ be the $2m-1$ descendant sets, including the
+singletons and $K$. Orient each candidate tree the same way. Each edge
+corresponds to its clade $C$ away from $r$, including $Y$ for the pendant
+edge of $r$. The parent of each proper clade is its least strict superset.
+Restriction projects clades onto $K$ and drops empties and duplicates:
+deletion discards empty subtrees and suppresses unary vertices.
+
+For each other input use its nontrivial edge splits on its own taxa. Call $C$
+admissible if no input split $A|D$ meets each of $C,X-C$ on each of its sides.
+\begin{lemma}
+A binary candidate displaying the backbone displays the other input trees if
+and only if all its clades are admissible.
+\end{lemma}
+\begin{proof}
+A forbidden edge displays an alternative resolution of a quartet containing two
+members from each of $A,D$. Conversely, failure of $A|D$ produces an incorrect
+quartet by the spanning-subtree argument. The candidate resolves those four
+leaves, so an edge induces its alternative resolution and violates admissibility.
+The anchor may be absent from any other input.
+\end{proof}
+
+For $U\in B\cup\{\varnothing\}$ and $E\subseteq W$, keep state $C=U\cup E$
+unless $C=\varnothing$. Write $S$ for the states. If every clade of a full binary
+candidate is in $S$, its projected hierarchy is a subset of $B$. Both are binary
+on $K$ and contain $2m-1$ clades, so they coincide. Let $\mathcal D(C)$ consist
+of the unordered bipartitions of $C$ into two children from $S$.
+\begin{itemize}
+\item For empty $U$, partition $E$ into nonempty parts, with its least label
+in the first child.
+\item For nonempty $U$, a child with empty core receives a nonempty subset
+of $E$. The other child receives the rest and $U$.
+\item If both child cores are nonempty, they are the two children of $U$ in
+$B$: every proper subclade lies in one of those children and together the two
+cores cover $U$. Fix the order of the backbone children and distribute $E$
+between them.
+\end{itemize}
+\begin{theorem}
+Set $F(C)=0$ for inadmissible states, $F(C)=1$ for admissible singletons and
+\[
+ F(C)=\sum_{\{A,D\}\in\mathcal D(C)} F(A)F(D)
+\]
+otherwise. Then $F(Y)$ counts distinct binary unrooted displaying trees.
+\end{theorem}
+\begin{proof}
+Induct on clade size. A valid subtree on a nonsingleton has a unique root
+division. The remaining tests concern individual clades, so the two subtrees
+can be chosen independently. Every pair constructs one valid subtree and the
+three cases count each division once. At the root, the projection property
+and Lemma 1 impose all input conditions. Attaching $r$ then recovers exactly
+one unrooted tree per hierarchy.
+\end{proof}
+\begin{corollary}
+There are at most $2m2^w$ states and $4m3^w$ child divisions in total. After
+admissibility preprocessing, $O(m3^w)$ arithmetic operations and $O(m2^w)$
+count registers suffice.
+\end{corollary}
+\begin{proof}
+At most two cases occur per core. In each case an extra label can be outside
+the state, in the first child or in the second. Generate divisions on demand.
+For $L$ input splits the admissibility tests cost $O(m2^wL\lceil n/b\rceil)$
+operations on $b$-bit words. Bit-set generation and table lookup may also cost
+a polynomial factor in $n$ in the bit model. Counts have $O(n\log n)$ bits:
+partial trees and contexts are binary trees on at most $n+1$ labels (use a
+leaf for the hole). For uniqueness alone cap every count at two.
+\end{proof}
+\begin{theorem}
+A reverse pass computes the multiplicity of every edge split within the same
+arithmetic and storage bounds.
+\end{theorem}
+\begin{proof}
+Initialize $O(Y)=1$ and all other entries to zero. In decreasing clade size,
+for each admissible parent $C=A\sqcup D$ and its child division, add $O(C)F(D)$
+to $O(A)$ and $O(C)F(A)$ to $O(D)$. This counts ways to leave a hole on a
+given leaf set. Its parent and sibling determine the last step uniquely.
+Filling the hole gives $O(C)F(C)$ solutions containing the split. A clade can
+occur only once per hierarchy. Zero-inside states may be skipped: their
+contribution to any positive-inside child is zero. Missing states have
+multiplicity zero. On a nonempty stand the multiplicity equals $F(Y)$
+exactly for strict consensus splits.
+\end{proof}
+\section{Evidence and scope}
+The Python implementation uses taxon masks. An independent oracle inserts
+leaves on each graph edge and tests partial splits by direct restriction.
+It compares completion counts and every split multiplicity for inconsistent
+profiles and profiles with constraints that omit the anchor. Additional checks
+cover unrestricted leaf insertion and a deep caterpillar.
+
+The Lean project proves that display implies clade admissibility in a
+laminar hierarchy and bounds the number of clade states. The converse,
+the child-division bound, the interpretations of the inside and outside
+recurrences, and the representation of graph trees by clades are manuscript
+arguments.
+\begin{thebibliography}{9}
+\bibitem{steel} M.~Steel, The complexity of reconstructing trees from qualitative characters and subtrees, \emph{J. Classification} 9 (1992), 91--116. \url{https://doi.org/10.1007/BF02618470}
+\bibitem{sand} M.~J.~Sanderson, M.~M.~McMahon and M.~Steel, Phylogenomics with incomplete taxon coverage, \emph{BMC Evol. Biol.} 10 (2010), 155. \url{https://doi.org/10.1186/1471-2148-10-155}
+\bibitem{four} M.~Steel and M.~J.~Sanderson, Characterizing phylogenetically decisive taxon coverage, \emph{Appl. Math. Lett.} 23 (2010), 82--86. \url{https://arxiv.org/abs/0906.4875}
+\bibitem{ss} C.~Semple and M.~Steel, A characterization for a set of partial partitions to define an $X$-tree, \emph{Discrete Math.} 247 (2002), 169--186. \url{https://doi.org/10.1016/S0012-365X(01)00174-1}
+\bibitem{ghs} S.~Gr\"unewald, P.~J.~Humphries and C.~Semple, Quartet compatibility and the quartet graph, \emph{Electron. J. Combin.} 15 (2008), R103. \url{https://www.combinatorics.org/ojs/index.php/eljc/article/download/v15i1r103/pdf}
+\bibitem{bonet} M.~L.~Bonet, S.~Linz and K.~St.~John, The complexity of finding multiple solutions to betweenness and quartet compatibility, \emph{IEEE/ACM TCBB} 9 (2012). \url{https://doi.org/10.1109/tcbb.2011.108}
+\bibitem{gentrius} O.~Chernomor, C.~Elgert and A.~von Haeseler, Gentrius: generating trees compatible with a set of unrooted subtrees and its application to phylogenetic terraces, \emph{Mol. Biol. Evol.} 41 (2024), msae219. \url{https://doi.org/10.1093/molbev/msae219}
+\end{thebibliography}
+\end{document}

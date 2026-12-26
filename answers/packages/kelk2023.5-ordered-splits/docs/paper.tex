@@ -1,0 +1,360 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,geometry,hyperref}
+\geometry{margin=1in}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\res}[2]{#1|_{#2}}
+\newcommand{\ord}{O^*}
+\title{Cherry exchanges and shared splits for unrooted agreement forests}
+\author{Draft for catalogue question \texttt{kelk2023.5}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For two arbitrary unrooted binary trees we obtain a branching algorithm
+with running time $\ord((1+\sqrt{3})^k)$ for a budget of $k$ cuts.
+A cherry exchange from caterpillar branching works when one candidate
+attachment is exposed in the other tree. We separate common splits
+using a marker, and charge overlapping branches together when they
+leave the same unresolved pair. The analysis uses the splitting core
+of Mestel, Chaplick, Kelk and Meuwese.
+\end{abstract}
+
+\section{Problem and method}
+For a leaf set $S$ in a binary unrooted tree $T$ write $T[S]$ for
+its minimal connecting subtree and $\res{T}{S}$ for this subtree with
+vertices of degree two suppressed. For a singleton use the leaf.
+An agreement forest of $T,U$ partitions their common labelled leaves
+into blocks with isomorphic restrictions fixing labels and pairwise
+vertex-disjoint connecting subtrees in each tree. Its cost is the
+number of blocks minus one. This equals the number of cuts needed in
+either tree. Indeed disjoint connected subtrees can be extended to a
+partition into connected regions by growing them into unused vertices,
+and the edges between regions form a tree on contraction. Two disjoint
+label sets have intersecting connecting subtrees precisely when they
+share an edge, since an internal vertex has degree three. A block
+uses an edge exactly when it has labels on both sides. Suppression
+preserves the disjointness test on retained labels.
+
+\begin{theorem}\label{main}
+Given a nonnegative integer $k$, one can return the minimum cost if it
+is at most $k$, and report failure otherwise, in
+$\ord((1+\sqrt3)^k)$ time. The same base holds for a bound on the
+number of components.
+\end{theorem}
+Kelk and Meuwese \cite[Sections 6.2, 6.3.1 and 7.2]{km} ask whether
+their caterpillar branching ideas can improve the general base of
+three. One such idea is to retain just one singleton choice along
+the cherry path by exchanging a farther leaf for a closer one.
+Mestel et al. \cite[Observation 4, Lemma 5]{mc} give related general
+rules, and their Theorem 10 obtains $\ord(2.846^k)$. They also use
+their general splitting rule on caterpillars in Lemma 11.
+Here we use the exchange directly on arbitrary trees and analyze the
+remaining three-arm case using common splits and repeated subproblems.
+
+\section{Forest subproblems}
+A pair call has two trees. A forest call fixes a partition made by
+cuts in $U$, pays for those cuts and seeks the minimum additional
+cost of refining that partition. The budget passed to a call is
+always the residual one. Negative budgets fail. Take the minimum over
+alternatives, treating failure as infinity. An equality test solves
+cost zero. To test cost one, try a split common to both trees and
+check equality on each side. These tests are polynomial. For a common
+cherry remove one of its leaves. Restriction cannot increase the
+minimum, and replacing the remaining leaf by the cherry in its block
+restores a solution with the same cost.
+
+Put $\rho=1+\sqrt3$ and $x=\rho^{-1}$. A call with budget reduced
+by $d$ has normalized weight $x^d$. We will use
+\[
+ 2x+2x^2=1,\qquad 2x<1.
+\]
+
+\paragraph{Disjoint blocks.}
+If the blocks in a forest call have disjoint spans in $T$, their
+residual optima add, since agreement within a restriction lifts to
+the full tree. Probe each pair to depth one. Sum the costs found
+and reserve two for each unresolved pair. If this exceeds the budget,
+fail. Solve each unresolved pair with the other reservations
+subtracted, and check the sum against the budget. A feasible optimum
+cannot violate these reservations. Relative to this forest call the
+weight is at most one. If at least two blocks disagree, it is at
+most $2x$. In fact, a sole unresolved pair then loses at least one
+cut of budget. For $p\ge2$ unresolved pairs the weight is at most
+$p x^{p-1}\le 2x$, by successive ratios. Equal blocks need no
+recursive calls.
+
+\paragraph{Overlapping blocks.}
+If two current blocks both use an edge of $T$, branch on which
+block will have no final part using that edge. Separate that block
+in its restricted $U$ tree according to the two colors given by the
+edge. This is the SPLIT rule \cite[Lemmas 1 and 2]{mc}. If the color
+classes form an edge split, take it deterministically. Otherwise
+there are two adjacent hanging monochromatic subtrees of opposite
+colors at a common vertex. For example root at a leaf and descend
+to a deepest mixed node. At least one hanging set must be isolated
+from the rest in the final partition, since paths out of both would
+meet and the two colors cannot mix. Branch on cutting off one such
+set and continue separating the remainder, which is still mixed.
+The recursive core thus covers every permitted refinement.
+Its weight is at most $x$, since the deterministic case has weight
+$x$ and a fork has weight at most $2x^2\le x$. For both choices
+of which block to separate the total is at most $2x$. Repeat on
+residual overlaps. In particular, a separation requiring a fork
+already gives weight at most $2x^2$ for that choice.
+
+\section{A marker for a common split}
+At a pair call with no common cherry, first use any common split
+$P\mid Q$ with both sides of size at least two. Let $u,v$ be the
+optima on $P,Q$ respectively. Let $a,b$ be their marked versions,
+where one leaf from the opposite side is retained to represent its
+attachment. The precise leaf on the opposite side is immaterial.
+
+\begin{lemma}\label{marker}
+The optimum equals $\min(1+u+v,a+b)$. The recursive calls needed
+have total weight at most one.
+\end{lemma}
+\begin{proof}
+At most one block crosses the split. If none does, the optimum
+subject to that condition is $1+u+v$. Otherwise restrict to each
+side and represent the opposite part of the crossing block by
+the marker. The costs add to the original cost. For this argument
+one may rename a leaf of the crossing block on the opposite side,
+since only its attachment is used.
+
+Conversely $u\le a\le u+1$ and $v\le b\le v+1$ by deletion or
+adding a singleton. If $a+b<1+u+v$, both marked optima have
+nonsingleton marker blocks, since a singleton marker would cost
+one more than the unmarked optimum or worse. Join the two marker
+blocks across the split, removing their markers. The restricted
+labelled topologies glue along the marked edges in both trees and
+no other block uses either attachment path. This gives cost $a+b$.
+Use distinct placeholders for gluing, even when an actual opposite
+leaf was used to compute a marked restriction.
+
+Both marked costs are positive. A zero cost would make a rooted
+pendant subtree identical on both sides of the comparison, giving
+a common cherry. If either unmarked cost vanishes, the unmarked
+alternative therefore attains the minimum and can be solved alone
+with one cut reserved. Otherwise all costs are positive. Use the
+disjoint-block budget procedure for each sum, reserving one cut
+in advance for the unmarked sum. For two positive costs the calls
+weigh at most $x$, since a sole unresolved call loses at least one
+unit and two such calls lose two units each. Thus both sums together
+weigh at most $x+x^2$. If the budget is insufficient for one sum,
+the other sum must still be tested.
+\end{proof}
+
+\section{Transferring the cherry exchange}
+We may assume a nonequal pair without a common nontrivial split.
+For a cherry $A=\{a,b\}$ of $T$ let the arms be the leaf sets
+hanging off the path from $a$ to $b$ in $U$. Their number $t$ is
+the distance minus one and is at least two. The standard Chen
+alternatives \cite[Section 3.1]{mc} isolate $a$ or $b$ at cost one,
+or keep $A$ with a selected arm and cut the other $t-1$ arms.
+If the leaves split, one must be singleton by disjointness in $T$.
+If they stay together, no other block can cross their path in $U$.
+Their block can meet at most one arm, since meeting two would give
+a quartet disagreeing on the cherry. Thus the alternatives cover
+all possibilities. If only $A$ forms the block, any choice of the
+retained arm suffices, with subsequent refinement.
+
+\paragraph{Short and long paths.}
+Check cherries in both orientations. For $t=2$ just cut one arm
+or the other, using the principle of \cite[Section 6.2]{km} in its
+general form \cite[Observation 4]{mc}. To see this, if both leaves
+are singleton, join them and, if necessary, split the one block
+using the path between their parents. Its split into the arm parts
+is displayed in both restrictions. If only $b$ is singleton and
+the block containing $a$ meets one arm, insert $b$ into that block.
+The extra path is free because the other arm is isolated from that
+block and no other block containing neither leaf can use the path.
+If the block meets both arms, split off its part in one arm and
+insert $b$ with $a$ in the other part. This costs no extra block.
+The part split off is separated by an edge of the common restriction.
+The path to $b$ in $U$ is already occupied by the original block
+up to its last edge, and in $T$ only the cherry needs extending.
+The argument with $a$ singleton is symmetric.
+
+If $t\ge4$ use the standard alternatives. Their weight is
+$2x+t x^{t-1}\le 2x+4x^3\le1$ by successive ratios.
+In the absence of both cases, every cherry in either tree has
+distance four in the other.
+
+\begin{lemma}\label{ex}
+For $t=3$ with at least two singleton arms one of the arm choices
+can be dropped. The weight is at most $2x+2x^2$.
+\end{lemma}
+\begin{proof}
+Choose a singleton $c$ at an end, say next to $a$ in $U$, and another
+singleton $d$. Only the case of a block $A\cup\{d\}$ needs an
+exchange to drop the choice of $d$. Then $c$ is singleton.
+Since $\{a,c\}$ is a cherry in $U$, the path in $T$ reads
+$a,u,v,w,c$, with $b$ also incident at $u$. The old triple uses
+$v$. The new triple $A\cup\{c\}$ needs at most $w$ as an extra
+internal vertex. Another block using $w$ would have to use $v$ or
+$c$, by degree three. Neither is available. In $U$ the two triples
+use the cherry path with just the indicated leaf added. Hence
+replacing $d$ by $c$ and making $d$ singleton is safe. This is
+the local form of the nearest-singleton exchange of
+\cite[Section 6.3.1]{km}, also used in \cite[Lemma 5]{mc}.
+The local obstruction at $w$ replaces the global caterpillar order.
+\end{proof}
+
+\section{Sharing work in the three-arm case}
+There remain three arms with at least two nonsingletons. The two
+singleton-leaf branches cost $2x$ in total. In each other branch we
+first pay two cuts and retain one arm with $A$. Memoize pair calls by
+the two restricted trees with their original labels and the remaining
+budget. Sharing within the present set of alternatives suffices.
+
+\paragraph{Disjoint arm spans.}
+Suppose the three arm spans are pairwise disjoint in $T$.
+Contract these spans and the cherry span and suppress unused
+degree-two vertices. Each nonsingleton arm is nonpendant in $T$,
+or it would give a common nontrivial split with $U$. Therefore
+the only possible leaves of the contracted tree are $A$ and a
+singleton arm. There must be such a singleton, and the tree is a
+path, in order $A,X,Y,Z$ say. The two attachments to $T[X]$ are
+at distinct vertices, since each attachment vertex has degree at
+least two within the span and total degree three.
+
+The choice retaining $X$ already covers refinements leaving $A$
+alone. The leaf-isolation choices cover solutions separating $a,b$.
+For either other choice it suffices to cover solutions using a path
+from $A$ to the retained arm. Such a path crosses an edge of $T[X]$
+between its two attachments. Thus $X$ must separate at this edge,
+which is detected by testing whether the edge separates the whole
+retained arm from $A$ and splits $X$. Its splitting core weighs at
+most $x$. The total is at most $2x+x^2+2x^3\le1$.
+
+\paragraph{Overlapping arm spans.}
+Fix arms $X,Y$ with overlapping spans and a common edge $e$ of those
+spans. Denote the third arm by $Z$. Use this same edge in each
+alternative, separating either the current block containing $X$
+or that containing $Y$. This is legal since the edge remains in
+both spans when $A$ is attached. Orient $e$ away from $A$, and
+call its far side $F$. Both $X$ and $Y$ have labels on either side.
+For each separation direction $B\in\{X,Y\}$ there are three choices
+of retained arm, indexed by $0,1,2$ for $B$, the other overlapping
+arm, and $Z$, respectively.
+
+Count the weight of a direction and choice after the initial two
+cuts. A fork in the core costs at most $2x^2$. A one-cut separation
+followed by residual overlap or at least two disagreeing blocks
+also costs at most $2x^2$, by Section~2. A full charge of $x$ is
+needed only for a one-cut separation with disjoint resulting spans
+and a unique disagreeing block requiring recursion. Equal pair calls
+for that sole block at the same budget are charged only once.
+
+\begin{lemma}\label{overlap}
+At most four full charges are needed.
+\end{lemma}
+\begin{proof}
+Suppose at least five. Then each direction has a full charge, and
+at least one choice retaining $Z$ has a full charge. In that choice
+the unsplit overlapping arm still spans $e$, so $A\cup Z$ avoids
+$e$ and $F\subseteq X\cup Y$. A full charge in direction $X$
+separates $X\cap F$ from the rest of $X$, with its span disjoint
+from $T[Y]$. The analogous conclusion holds for $Y\cap F$ and
+$T[X]$.
+
+It follows that $X\cap F$ and $Y\cap F$ are each pendant in $T$.
+For example descend from the far end of $e$ while one child subtree
+contains all of $X\cap F$. If the smallest such rooted subtree has
+any $Y$ leaf then both children contain an $X$ leaf, and the edge
+to the child with a $Y$ leaf lies in both the span of $X\cap F$ and
+the span of $Y$, since $Y$ also has a near leaf. This is impossible.
+The argument for a single leaf is immediate.
+
+If $F$ has size two, its leaves form a cherry in $T$ from distinct
+arms. In $U$ their distance is at least five since both arms have
+at least two leaves, each uses at least two edges to reach the
+cherry path, and their attachments are distinct. This contradicts
+the path checks. Thus, say, $H=X\cap F$ has size at least two.
+A full charge in direction $X$ retaining $X$ would separate $H$
+from $(X\setminus H)\cup A$ by one edge of $\res{U}{X\cup A}$.
+With the arm attachment retained by $A$, this makes $H$ pendant
+in $U$ itself. This would be a common nontrivial split.
+
+Also $\res{T}{X}\ne\res{U}{X}$. Indeed $H$ contains a cherry of
+$T$, which would remain a cherry in the equal restrictions since
+$|X|\ge3$. As $X$ is pendant in $U$, restoring the outside adds
+at most one edge to its cherry path, giving distance at most three
+in $U$. This again contradicts the path checks.
+
+Consequently in direction $Y$, retaining $Y$ and retaining $Z$
+cannot both give full charges. In each such call $X$ is a separate
+unchanged disagreeing block. If it is the sole disagreement, the
+same pair on $X$ is required with budget $k-3$ and is charged only
+once. This excludes a second charge in addition to the missing one
+in direction $X$, proving the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+With $m\le4$ full charges and $2x^2\le x$, the weight is bounded by
+\[
+ 2x + m x^3 + (6-m)2x^4
+ \le 2x+4x^3+4x^4=1.
+\]
+All other rules satisfy the same unit bound. In the accounting a
+call with a reduced budget is charged at its new weight even if it
+turns out to be solved by a direct test. The full-charge test itself
+uses only unresolved children. Probes, failures and cache lookups
+take polynomial local work. Generate cores as binary searches with
+one cut per step, truncating at the budget. At each such step the
+two children weigh at most their parent together. Selecting a
+direction without payment makes two copies only immediately before
+a core, whose deterministic final cut or budget exhaustion is included
+in the bounds above. Thus the work between pair calls, down to $d$
+further cuts, is $\operatorname{poly}(n,k)\rho^d$ at that depth:
+at the start of each repeated overlap step the combined normalized
+weight is at most one, and within a step it is bounded by a constant.
+There are at most $k+1$ steps on a path. The same argument over
+successive pair calls gives polynomial overhead since every paid
+recursive pair step consumes a cut and contractions only decrease
+the leaf count. We may cap $k$ at $n-1$. This proves the claimed
+bound, with a constant shift for the component convention.
+\end{proof}
+
+\section{Comparison and verification}
+The limiting general recurrence in \cite[Lemma 9]{mc} has weight
+$2z+z^2+4z^3$ at reciprocal base $z$. The limiting caterpillar
+recurrence in Lemma 11 there has weight $2z+2z^3+2z^4$. In that
+case the singleton exchange leaves at most three arm choices and
+the linear caterpillar order forces overlap for at least one choice
+when both outer arms are nonsingletons. Substituting the reciprocals
+of $2.846$ and $2.4634$, respectively, gives weights below one.
+Those bounds are for the cited algorithms.
+
+The Lean library \texttt{CherryCuts} formalizes the pendant-set
+argument in a binary hierarchy, the exclusion of simultaneous
+charges and the weighted inequalities. The input structure
+\texttt{Overlap} states the consequences of a charged call used in
+Lemma~\ref{overlap}: the far edge, the binary descendants, the
+cover and disjointness tests, the arm orientation and the implications
+of reduction, cherry distance and memoization. The lemma derives
+pendancy by descent, then uses the two obstructions to prove the
+bound on charges. The marker identity uses the gluing and restriction
+inequalities as hypotheses. The local path lemmas include the
+exchange avoidance test and the compulsory split. The graph
+interpretations, safety of the branching algorithm, time accounting
+across calls and published inputs are given in the text. The
+Python solver and cut enumeration are separate executable checks.
+
+\begin{thebibliography}{9}
+\bibitem{km}
+S. Kelk and R. Meuwese.
+Agreement forests of caterpillar trees: complexity, kernelization and branching.
+\emph{Theoretical Computer Science} 1003 (2024), 114608.
+\href{https://arxiv.org/abs/2307.12176v2}{Preprint}.
+\bibitem{mc}
+D. Mestel, S. Chaplick, S. Kelk and R. Meuwese.
+Split-or-decompose: improved FPT branching algorithms for maximum agreement forests.
+\emph{Journal of Computer and System Sciences} (2026), 103800.
+\href{https://doi.org/10.1016/j.jcss.2026.103800}{Publisher}.
+Numbering follows \href{https://arxiv.org/abs/2409.18634v2}{the preprint}.
+\end{thebibliography}
+\end{document}

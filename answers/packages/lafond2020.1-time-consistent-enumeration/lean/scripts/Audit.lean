@@ -1,0 +1,10 @@
+import TimeConsistentEnumeration.Main
+
+#print axioms TimeConsistentEnumeration.EventGraph.actual_conditioning
+#print axioms TimeConsistentEnumeration.EventGraph.many_conditioning
+#print axioms TimeConsistentEnumeration.EventGraph.extension_iff
+#print axioms TimeConsistentEnumeration.species_code_enumeration
+#print axioms TimeConsistentEnumeration.codePossible_oracle_of_constraints
+#print axioms TimeConsistentEnumeration.owner_interval
+#print axioms TimeConsistentEnumeration.goodDeletion_downward
+#print axioms TimeConsistentEnumeration.hierarchy_enumeration

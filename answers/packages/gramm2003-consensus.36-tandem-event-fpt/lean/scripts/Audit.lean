@@ -1,0 +1,12 @@
+module
+
+import TandemEventFPT.Solution
+
+#print axioms TandemEventFPTChallenge.schedule_enumeration
+#print axioms TandemEventFPTChallenge.site_edge_sum
+#print axioms TandemEventFPTChallenge.copy_count
+#print axioms TandemEventFPTChallenge.history_count
+#print axioms TandemEventFPTChallenge.three_leaf_median
+#print axioms TandemEventFPTChallenge.coded_metric_axioms
+#print axioms TandemEventFPTChallenge.three_leaf_formula
+#print axioms TandemEventFPTChallenge.three_leaf_metric_feasible

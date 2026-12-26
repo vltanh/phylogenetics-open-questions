@@ -1,0 +1,80 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\MSC}{\mathrm{MSC}}
+\title{Direct reconstruction of a rooted species tree from unrooted gene trees}
+\author{The-Anh Vu-Le}
+\date{Research draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct a direct rooted estimator for a binary species tree with at least five taxa and positive internal branch lengths under the multispecies coalescent. Its input consists of independent complete unrooted gene-tree topologies. Each query uses a margin decoder on a five-taxon distribution to answer one rooted triple. An adaptive search using these triples recovers the tree with $O(n\log n)$ queries. A bound over the exact-answer path proves consistency even when all queries use the same loci.
+\end{abstract}
+
+\section{Question and prior work}
+The direct-reconstruction paragraph of Section 6 of Tabatabaee, Roch, and Warnow~\cite{qrstar}, p.~1168, asks for a statistically consistent method for rooted species-tree estimation from unrooted gene trees that does not need an estimated unrooted species tree. This is catalogue question \texttt{qr-star.7}. Tabatabaee, Sarker, and Warnow~\cite[Section 6]{qr} raised the same question for the MSC. Theorem 1 of QR-STAR establishes the five-taxon result, and Remark 2 of that paper observes that the five-taxon score already works directly. The general QR-STAR algorithm takes a species topology as an input. Allman, Degnan, and Rhodes~\cite{adr}, Theorem 9, establish identifiability for at least five taxa; their construction first identifies the unrooted species tree and then locates its root. Alanzi and Degnan~\cite{abc} use approximate Bayesian computation on summaries of unrooted gene trees, chiefly under a prior restricted to rootings of a supplied unrooted topology. Their experiments do not provide an all-parameter consistency theorem for direct reconstruction.
+
+We use the 105 finite equality and order signatures of the earlier QR-STAR margin package~\cite{margin}, whose five-taxon certificate applies to unlabeled shapes and all labelings. The use of rooted ordinal queries for incremental reconstruction, including elimination of insertion positions in an $O(n\log n)$ query procedure, is established by Kannan, Lawler, and Warnow~\cite[Section 4.2]{klw}. See also Emamjomeh-Zadeh and Kempe~\cite{ezk} for noiseless and noisy ordinal queries and Brown and Truszkowski~\cite{quartet} for the analogous quartet search. A prior catalogue screening note~\cite{screening} records both the construction using all quintets followed by BUILD and adaptive ordinal reconstruction. Here the coalescent query uses only padded quintets requested by the insertion search. The probabilistic argument bounds errors over the fixed correct-answer path even though each query reuses the same loci.
+
+\section{Model and statements}
+Let $X$ be a totally ordered set of $n\ge5$ taxa. The species tree $T$ is rooted and binary on $X$, with positive finite internal branch lengths in coalescent units. Each of $m\ge1$ loci gives one true complete unrooted gene-tree topology from an independent draw under the standard multispecies coalescent, with one lineage sampled per taxon. The desired output is the rooted topology of $T$. Write $T|S$ for the rooted restriction to $S$, rooted at the most recent common ancestor of $S$ with unary vertices suppressed. The analogous unrooted restriction spans $S$ and suppresses degree-two vertices. For three leaves, the rooted topology is described by its outgroup, the one taxon outside the pair with the more recent common ancestor.
+
+\begin{theorem}[Direct reconstruction and risk]\label{thm:main}
+Define $L_n=(n-2)\lceil\log_2(2n-3)\rceil$. The algorithm below takes only the $m$ unrooted gene topologies and a margin $\tau>0$ and returns a rooted tree, using at most $L_n$ rooted-triple queries. For the fixed exact-answer path on $T$, let $Q_T\le L_n$ be the number of distinct padded quintets used, and let $g_T$ be the minimum required strict signature gap among their population distributions. Then $g_T>0$ and, for $0<\tau\le g_T$,
+\[
+\Pr_T(\widehat T\ne T)\le 30 Q_T\exp(-2m\tau^2/25).
+\]
+In particular the data-independent margin $\tau_m=1/\lfloor m^{1/4}\rfloor$ gives pointwise statistical consistency everywhere on this model. The method requires neither input branch lengths nor an estimate of the full unrooted species tree.
+\end{theorem}
+
+\section{One rooted-triple query}
+Pad the requested three taxa by the two least unused taxa in $X$, giving a set $S$ of five. Count the frequencies $f_i(S)$ of the 15 unrooted binary topologies on $S$ after restricting each input gene tree. They have population vector $p(S)$ from the MSC on $T|S$. This is the marginalization identity of Allman, Degnan, and Rhodes~\cite[Lemma 5]{adr}. Within a population branch, projecting a Kingman coalescent to a subset of lineages retains the rate one for each tracked pair. A merger with an untracked lineage leaves the tracked block unchanged, so the generator of the projected process is the Kingman generator on the tracked blocks. Project the process over each branch, concatenate the lengths along each suppressed path, and begin the final ancestral population at the most recent common ancestor of the selected species. The draws remain independent across loci. Unrooting commutes with restriction on these sets. A binary restriction retains positive internal lengths.
+
+For each candidate rooted topology $r$ on $S$, let $E_r$ and $G_r$ be its prescribed equality pairs and strictly ordered pairs of topology indices from~\cite{margin}, respectively. The order is $(i,j)\in G_r$ when $p_i>p_j$. Extra strict or equal relations need not be added. Compute the score
+\[
+D_\tau(r,f)=\max\bigl(\{0\}\cup\{|f_i-f_j|:(i,j)\in E_r\}\cup
+\{\tau+f_j-f_i:(i,j)\in G_r\}\bigr).
+\]
+Choose a minimizer from a fixed ordering of the 105 candidates and report its restriction to the requested triple. Each score uses a fixed number of operations, and a later query padded to the same $S$ can reuse the decoded quintet.
+
+\begin{lemma}[Local stability]\label{lem:stability}
+Suppose $r$ is the true rooted quintet, with all its required strict gaps at least $g>0$. If $\|f-p\|_\infty\le e$ and $4e<\tau\le g$, then $r$ is the unique minimizer of $D_\tau$.
+\end{lemma}
+\begin{proof}
+Every term of the true score is at most $2e$. For each distinct $s$, the signature certificate of~\cite{margin} exhibits one of three conflicts: $s$ demands equality across a required strict pair of $r$; $s$ demands strict order across an equality of $r$; or $s$ demands the opposite of a required strict order of $r$. The conflicting term of $s$ has lower bound $g-2e$, $\tau-2e$, or $\tau+g-2e$, respectively. Each exceeds $2e$. This argument allows equality among any pairs the signatures do not compare.
+\end{proof}
+
+\section{Reconstructing by insertion}
+Represent a current rooted species topology with $k\ge2$ inserted taxa as an unrooted binary tree with one extra leaf $\rho$ whose neighbor is the root. The leaf $\rho$ is purely part of the representation. Starting from the unique rooted topology on the first two taxa, insert the remaining taxa in their fixed order. In the correct tree on the first $k+1$ taxa, deleting the next taxon $x$ and suppressing its degree-two neighbor after adding $\rho$ yields the current augmented tree. It follows that the desired attachment subdivides a unique edge in the current tree, including the possibility of using the root edge incident to $\rho$.
+
+For an insertion let $C$ be the connected set of eligible edges, initially all $2k-1$ edges. Stop when $C$ has one edge. Otherwise choose a vertex centroid $v$ of the subtree with edge set $C$, giving each vertex one unit of weight and fixing the choice deterministically. A finite tree has a centroid because, whenever a branch contains more than half of its vertices, walking into that branch reduces the size of the largest branch; a subsequent walk cannot immediately reverse direction. For $s=|C|\ge2$, the centroid cannot be a leaf of the candidate subtree, since its only branch would have $s>(s+1)/2$ vertices. Thus it is an internal vertex of the augmented tree. The three branches of that tree from $v$ lead toward $\rho$, and downward to two nonempty actual-taxon sets. Choose an existing leaf $a$ in one downward branch and $b$ in the other. The representatives can be fixed in the full current tree before intersecting with $C$.
+
+Query the rooted triple on $\{x,a,b\}$. If $x$ is the outgroup, the attachment lies in the direction of $\rho$. If $b$ or $a$ is the outgroup, the attachment lies in the direction of $a$ or $b$, respectively. To see this, an attachment within a downward branch has its common ancestor with the representative of that branch below $v$, including when the first edge of the branch is subdivided. An attachment on the parent side has its common ancestor with either representative above $v$, whereas $a$ and $b$ meet at $v$. Here above and below refer to the orientation away from $\rho$; a subdivision of the root edge becomes the new root if that edge is used.
+
+Keep the eligible edges in the indicated branch, counting its incident edge. If that branch contains no eligible edge, which can occur with an incorrect answer, finish the insertion on the first eligible edge. Otherwise the new eligible set is connected. The branch edge count including the incident edge equals the number of vertices of its component after removing $v$ from the candidate subtree. By the centroid property, at most $\lfloor(s+1)/2\rfloor$ eligible edges remain. In particular $s'-1\le\lfloor(s-1)/2\rfloor$, so $\lceil\log_2(2k-1)\rceil$ queries suffice for this insertion. Correct answers retain the true edge throughout. Induction over the taxa proves exact recovery with a correct oracle and the claimed bound $L_n$, also valid with errors. A tree traversal takes $O(n)$ time per gene tree for a fixed query. With unit-cost labels and count arithmetic, the resulting runtime is $O(mn(1+L_n)+n^2\log n)$, including parsing and tree geometry.
+
+\section{Sampling along the exact-answer path}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The algorithm above specifies all choices deterministically. Fix $T$ and list the padded sets along the execution that always gives its true rooted triple. There is at least one such query. For each listed set, the positive-length five-taxon MSC signature implies all required gaps are positive~\cite{adr,qrstar,margin}; the list is finite and hence its minimum gap is positive. If every listed empirical vector is within $\tau/5$ of its population vector in sup norm, Lemma~\ref{lem:stability} implies that the true answer is returned at each query on that execution. The empirical execution consequently follows that same path, by induction on the queries; equivalently its first incorrect answer must occur on the exact-answer path.
+
+For any fixed padded set and topology index, its frequency is a mean of $m$ independent Bernoulli indicators. Hoeffding's inequality~\cite{hoeffding} bounds the probability of an absolute deviation exceeding $\tau/5$ by $2\exp(-2m\tau^2/25)$. Take a union bound over the 15 indices and $Q_T$ sets. The indicators used for different sets in the same locus may be dependent. For the default margin, $\tau_m\to0$ and $m\tau_m^2\ge \sqrt m$, so the bound tends to zero once $\tau_m\le g_T$. This proves the theorem.
+\end{proof}
+
+For example, a sufficient locus count for error probability at most $\delta\in(0,1)$ is $25\log(30L_n/\delta)/(2g_T^2)$ with the corresponding margin $5\sqrt{\log(30L_n/\delta)/(2m)}$. The unknown $g_T$ is a parameter of the bound, while the default margin and estimator use observed topologies alone. The four-taxon case is outside this guarantee and can fail root identifiability with a single lineage per species, as shown in~\cite[Proposition 3]{adr}. The assumptions here concern true complete gene topologies; statistical guarantees when gene trees are estimated from finite sequences require further modeling.
+
+\begin{thebibliography}{10}
+\bibitem{qrstar} Y. Tabatabaee, S. Roch, and T. Warnow. QR-STAR: a polynomial-time statistically consistent method for rooting species trees under the coalescent. \emph{J. Comput. Biol.}, 30:1146--1181, 2023. \href{https://doi.org/10.1089/cmb.2023.0185}{doi:10.1089/cmb.2023.0185}.
+\bibitem{qr} Y. Tabatabaee, K. Sarker, and T. Warnow. Quintet Rooting: rooting species trees under the multi-species coalescent model. \emph{Bioinformatics}, 38(Suppl. 1):i109--i117, 2022. \href{https://doi.org/10.1093/bioinformatics/btac224}{doi:10.1093/bioinformatics/btac224}.
+\bibitem{adr} E. S. Allman, J. H. Degnan, and J. A. Rhodes. Identifying the rooted species tree from the distribution of unrooted gene trees under the coalescent. \emph{J. Math. Biol.}, 62:833--862, 2011. \href{https://doi.org/10.1007/s00285-010-0355-7}{doi:10.1007/s00285-010-0355-7}.
+\bibitem{abc} A. R. Alanzi and J. H. Degnan. Inferring rooted species trees from unrooted gene trees using approximate Bayesian computation. \emph{Mol. Phylogenet. Evol.}, 116:13--24, 2017. \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC5680165/}{PMC5680165}.
+\bibitem{margin} Formal Phylogenetics catalogue. Five-taxon margin certificates for QR-STAR root placement. Formal Phylogenetics catalogue, \texttt{qr-star.6}. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/249}{PR 249}.
+\bibitem{screening} Formal Phylogenetics catalogue. Research log for \texttt{brejova2017.4}, other routes screened. \href{https://github.com/vltanh/phylogenetics-open-questions/blob/ebb27db7b/answers/packages/brejova2017.4-scaled-rooting/RESEARCH.md#other-routes-screened-in-this-round}{Catalogue research log}.
+\bibitem{klw} S. K. Kannan, E. L. Lawler, and T. Warnow. Determining the evolutionary tree using experiments. \emph{J. Algorithms}, 21:26--50, 1996. \href{https://doi.org/10.1006/jagm.1996.0035}{doi:10.1006/jagm.1996.0035}.
+\bibitem{ezk} E. Emamjomeh-Zadeh and D. Kempe. Adaptive hierarchical clustering using ordinal queries. \emph{Proc. SODA}, pp. 415--429, 2018. \href{https://doi.org/10.1137/1.9781611975031.28}{doi:10.1137/1.9781611975031.28}.
+\bibitem{quartet} D. G. Brown and J. Truszkowski. Towards a practical $O(n\log n)$ phylogeny algorithm. \emph{Algorithms Mol. Biol.}, 7:32, 2012. \href{https://doi.org/10.1186/1748-7188-7-32}{doi:10.1186/1748-7188-7-32}.
+\bibitem{hoeffding} W. Hoeffding. Probability inequalities for sums of bounded random variables. \emph{J. Amer. Statist. Assoc.}, 58:13--30, 1963. \href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
+\end{thebibliography}
+\end{document}

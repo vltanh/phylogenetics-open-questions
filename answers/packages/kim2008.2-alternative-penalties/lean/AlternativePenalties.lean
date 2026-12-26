@@ -1,0 +1,5 @@
+import AlternativePenalties.Entropy
+import AlternativePenalties.Profiles
+import AlternativePenalties.Moments
+import AlternativePenalties.Mixture
+import AlternativePenalties.Quantization

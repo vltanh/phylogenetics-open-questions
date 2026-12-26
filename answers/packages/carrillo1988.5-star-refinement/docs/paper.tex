@@ -1,0 +1,75 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\OPT}{\operatorname{OPT}}
+\title{The best refinement of a center-star alignment}
+\author{}\date{}
+\begin{document}\maketitle
+\begin{abstract}
+Carrillo and Lipman proposed constructing a feasible estimated path from optimal pairwise alignments with a common input row. They observed that the prescribed projections can leave a further optimization problem. We characterize the remaining choices for additive sum-of-pairs costs, give an exact algorithm whose running time depends on the distinct insertion strings at each center position, and prove that the decision problem is NP-complete even under the ternary unit metric with a unique minimizing center, unique optimal spokes, and a single nonempty insertion block. Any combination of exact and heuristic block solutions retains Gusfield's center-star approximation guarantee for metric costs.
+\end{abstract}
+
+\section{The historical question}
+Carrillo and Lipman \cite[Sec.~7, pp.~1078--1079; Sec.~8, p.~1081]{CL} used a feasible alignment of cost $U$ to restrict the lattice search for an optimal alignment. Their Section 7 already identifies ambiguity after fixing optimal pair projections through a common row and suggests recursively reducing the residual dimension. Gusfield \cite{G} proved that an appropriately chosen center gives approximation factor $2-2/k$ on $k$ rows with metric column costs. Bafna, Lawler and Pevzner \cite{BLP} obtained $2-l/k$ for $2\le l<k$ by using optimal subalignments on $l$ rows, in polynomial time for fixed $l$. These are published answers to the metric estimated-path question. Our results concern exact optimization of the residual freedom in Carrillo and Lipman's specific construction.
+
+Let $\delta$ be a symmetric, nonnegative letter-or-gap cost with zero diagonal. A multiple alignment of the $k$ input words is a list of columns whose rows recover the words on removing gaps. Every column contains a letter. Its score is the sum of $\delta$ over unordered row pairs in every column. Two-row projection deletes double gaps. For a designated center $c$, take one concrete pair alignment with every other row, called a spoke. A refinement induces precisely those two-row projections. The first two theorems allow arbitrary fixed spokes and require no triangle inequality. We give bounds in unit arithmetic operations on encoded scores and multiplicities.
+
+\begin{theorem}[Independent insertion blocks]\label{blocks}
+Let the center have length $p$. Its $p$ letter columns are fixed by the spokes, as is the word $u_{ij}$ that row $i$ inserts into each of the $p+1$ slots $j$. Include the center as a row with empty word in every slot. Refinements are in bijection with independent choices of a multiple alignment of $(u_{ij})_i$ in every slot. If the fixed columns cost $H$, the best refinement costs
+\[
+ H+\sum_{j=0}^p\OPT((u_{ij})_i).
+\]
+\end{theorem}
+\begin{proof}
+Read a spoke from left to right. Each successive center letter consumes one column and determines the other row's letter or gap there. Every remaining spoke column has a gap at the center and consumes one letter of the other row, in the slot specified by the number of preceding center letters. Splitting a refinement immediately before and after each center letter produces subalignments of the asserted words. Conversely interleave the chosen subalignments with the fixed columns. In the projection to the center and row $i$, all slot columns with a gap in row $i$ disappear and the others spell $u_{ij}$ in order. These two operations are inverses because all-gap columns are excluded. The score adds across the split. Empty slots have just the empty alignment.
+\end{proof}
+
+\begin{theorem}[Weighted slot algorithm]\label{dp}
+In one slot let $v_1,\ldots,v_h$ be its distinct nonempty words, $b_a$ their multiplicities, $e$ its number of empty rows and $P=\prod_a(1+|v_a|)$. The optimal slot cost is the sum of the constant
+\[
+ e\sum_a b_a\sum_{z\in v_a}\delta(z,-)
+\]
+and the optimal weighted alignment cost on $v_1,\ldots,v_h$ with pair weights $b_a b_b$. Once grouped, the weighted optimization uses $O(2^h(h+1)^2P)$ operations and $O((h+1)P)$ words including traceback. A single traceback recovers an optimal refinement.
+\end{theorem}
+\begin{proof}
+Every empty row has the displayed cost against the nonempty rows independently of their gap placement. In any alignment of the remaining rows choose one representative of each equal-word class independently and uniformly, and copy its entire gapped row to its class. Former all-gap columns and any newly empty columns can be dropped. The expected cost between two classes is their previous total cost: each pair of representatives is equiprobable and the copied pair occurs $b_a b_b$ times. Costs within a class become zero. Thus some choice is no worse. Conversely every weighted alignment lifts to the corresponding repeated rows with exactly its weighted score. This is the duplicate-row observation of Bonizzoni and Della Vedova \cite[Lemma~3]{BD}, also restated by Tak\'acs and Grolmusz \cite[Theorem~2]{TG}, applied separately in each slot; globally different strings may coincide there.
+
+Index the table by the $h$ prefix lengths. At the origin use zero. At any other point enumerate each nonempty subset of currently positive coordinates, decrement its coordinates once and charge the last column of the consumed symbols (gap everywhere else). Take the minimum of predecessor value plus its weighted column cost. Splitting at the last column gives every feasible solution and appending a column realizes each predecessor candidate. There are $P$ states, at most $2^h-1$ masks per state and $O((h+1)^2)$ operations per candidate including the address and score. Store the winning mask as $h$ bits or $h$ flags per cell. The all-empty case has value zero. The fixed rows/slots can be parsed in $O(k(p+1)+S)$ time for total spoke length $S$. For a fixed alphabet, trie grouping and the empty-row constant take linear time in the explicit slot input; computing $H$ naively takes $O(pk^2)$. Add $O(kW)$ to write a dense alignment of width $W$. For fixed $h$ alone the table is polynomial of degree depending on $h$; it is fixed-parameter tractable jointly in $h$ and maximum insertion length.
+\end{proof}
+
+\begin{theorem}[Metric incumbent and search bounds]\label{ratio}
+Suppose $k\ge2$, $\delta$ is a metric, $d_{ij}$ is the optimal pairwise cost, and $c$ minimizes $\sum_i d_{ci}$. For optimal spokes, every refinement of score $U$ satisfies
+\[
+ kU\le 2(k-1)L,\qquad L=\sum_{i<j}d_{ij}\le\OPT.
+\]
+Starting with any such refinement, independently replacing selected slot alignments with exact optima weakly decreases $U$. Every Carrillo--Lipman pair allowance $U-L+d_{ij}$ decreases by exactly the same amount. Consequently all resulting pairwise sublevel regions are nested.
+\end{theorem}
+\begin{proof}
+Projection gives $L\le\OPT$. By the triangle inequality through the center in each alignment column and summing over pairs, $U\le(k-1)\sum_i d_{ci}$. The center sum is at most the row average $2L/k$. This is Gusfield's bound \cite{G}. Slot replacement follows from Theorem~\ref{blocks}. For any alignment costing at most $U$, all pairs other than $i,j$ cost at least $L-d_{ij}$, giving the allowance. A fixed point belongs to a pair sublevel region if the cheapest pair path through it is within that allowance.
+\end{proof}
+
+\begin{theorem}[One-slot NP-completeness]\label{hard}
+Given optimal spokes for a minimizing input center, deciding whether a refinement has sum-of-pairs score at most $B$ is NP-complete. Hardness holds under the unit metric on three letters and a gap, with nonempty input words, a unique minimizing center index, unique optimal spokes to all other rows, and only one nonempty insertion slot.
+\end{theorem}
+\begin{proof}
+Elias \cite{E} proves NP-hardness of unrestricted sum-of-pairs alignment for binary words under the unit metric. Remove any empty rows first, subtracting their number times the sum of nonempty word lengths from the threshold; trivial instances can be decided directly. Given nonempty $w_1,\ldots,w_m$, add a fresh delimiter $\#$. Use center $C=0\#$, exactly $m$ short rows $S=\#$, and the $m$ data rows $D_i=0\#w_i$. Put $l_i=|w_i|$. Length differences give tight bounds $d(C,D_i)=l_i$, $d(S,D_i)=l_i+1$, and $d(C,S)=1$. Attaining a length-difference lower bound under the unit metric permits only exact matches and insertions into the shorter word. There is exactly one embedding of $0\#$ into $0\#w_i$ and one of $\#$ into $0\#$, so all spokes are forced.
+
+Write $F(x)$ for the distance sum to the entire input multiset. Then $F(C)=m+\sum_jl_j$ and $F(S)=F(C)+1$. For a data row the distance difference to $C$ contributes $l_i$, the differences to the $m$ short rows contribute $ml_i$, and those to the $m$ data rows sum to at least $-ml_i$ by the triangle inequality (including its distance to itself). Hence $F(D_i)-F(C)\ge l_i>0$. The edit metric satisfies the triangle inequality by composition of edit scripts.
+
+Applying Theorems~\ref{blocks} and~\ref{dp}, the first forced column costs $m(m+1)$ since its $m$ gaps oppose $m+1$ zeroes. The delimiter column costs zero. The only variable slot comes after it; exactly $m+1$ empty suffixes oppose $w_1,\ldots,w_m$. Consequently the restricted optimum is exactly
+\[
+ m(m+1)+(m+1)\sum_i l_i+\OPT(w_1,\ldots,w_m).
+\]
+Shifting the threshold by this polynomially computable offset proves the many-one reduction. The construction has $2m+1$ rows of total length $O(m+\sum_i l_i)$. Any witness has width at most the total input length, and scoring and checking all spokes take polynomial time. The promised center and spoke optimality may also be checked by pairwise dynamic programming. The hardness concerns minimizing the total cost of a simultaneous refinement, even when the spokes are forced; a feasible refinement itself is immediate.
+\end{proof}
+The exact slot decomposition uses additive column costs. For affine gaps an opening can depend on columns across a slot boundary. The global ratio uses the metric triangle inequality; the original paper also discusses more general path measures.
+\begin{thebibliography}{9}
+\bibitem{CL} H. Carrillo and D. Lipman. The multiple sequence alignment problem in biology. SIAM J. Appl. Math. 48 (1988), 1073--1082. \href{https://doi.org/10.1137/0148063}{doi:10.1137/0148063}.
+\bibitem{G} D. Gusfield. Efficient methods for multiple sequence alignment with guaranteed error bounds. Bull. Math. Biol. 55 (1993), 141--154. \href{https://csiflabs.cs.ucdavis.edu/~gusfield/multmaster.pdf}{Author manuscript}; the published version has Section 2, Theorem 2.1 and Corollary 2.1, pp.~145--146.
+\bibitem{BLP} V. Bafna, E. L. Lawler and P. A. Pevzner. Approximation algorithms for multiple sequence alignment. Theor. Comput. Sci. 182 (1997), 233--244. \href{https://doi.org/10.1016/S0304-3975(97)00023-6}{Journal}.
+\bibitem{BD} P. Bonizzoni and G. Della Vedova. The complexity of multiple sequence alignment with SP-score that is a metric. Theor. Comput. Sci. 259 (2001), 63--79.
+\bibitem{TG} K. Tak\'acs and V. Grolmusz. The multiple alignments of very short sequences. FASEB BioAdvances 3 (2021), 523--530. \href{https://doi.org/10.1096/fba.2020-00118}{Journal}.
+\bibitem{E} I. Elias. Settling the intractability of multiple alignment. J. Comput. Biol. 13 (2006), 1323--1339. \href{https://doi.org/10.1089/cmb.2006.13.1323}{Journal}.
+\end{thebibliography}
+\end{document}

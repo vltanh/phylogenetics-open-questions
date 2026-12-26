@@ -1,0 +1,96 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Exact composition-conditioned distributions of maximum alignment scores by frontier counting}
+\author{Research draft; AI-generated proof and implementation}
+\date{November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Needleman and Wunsch (1970, Section 3) proposed estimating the null distribution of maximum alignment scores by randomizing one or both proteins subject to their exact amino-acid compositions. We give an exact dynamic program, valid for either null, that aggregates prefixes by their remaining composition and alignment state. For a fixed sequence of length \(m\), an alphabet of size \(k\), target multiplicities \(c_a\), and nonnegative integer cell weights at most \(M\), the free-gap version has at most \((M+1)^m\prod_a(c_a+1)\) states. We also treat the original necessary-path definition with arbitrary exact directional gap costs, and give an affine-gap specialization with at most \((mM+1)^{2m+1}\prod_a(c_a+1)\) states. The exact distribution gives point, upper-tail and probability-ordered significance values. The algorithm is not claimed polynomial in two unbounded sequence lengths.
+\end{abstract}
+
+\section{Question and prior work}
+The original question is on p.~446 of \cite{NW}: replace empirical randomization by exact maximum-match probabilities under fixed composition. Uniform permutation of labelled residues induces the uniform distribution on distinct words of that composition, since each distinct word has exactly \(\prod_a c_a!\) labelled preimages. One-sided and two-sided randomization are different nulls. Our objective is the distribution of the \emph{optimum} over random input words, not the distribution of scores over alignments of a fixed input pair. The distinction matters for \cite{Exact}, which computes score distributions in a fixed-input alignment ensemble. Empirical parametric fitting for global scores was studied in \cite{Gamma}; bit-vector representations of LCS frontiers date at least to \cite{AD}. Neither a new pairwise alignment recurrence nor novelty of finite-state counting is asserted. The contribution is the composition-conditioned recurrence, explicit state bounds and original-path affine specialization. Targeted searches found no exact antecedent covering this combination; priority remains unverified.
+
+\section{Counting lemma}
+Let \(A\) be a finite alphabet listed without repetition, \(S\) a state set, \(F:S\times A\to S\) a deterministic transition, \(s_0\) the initial state, and \(h:S\to\mathbb N\) a terminal weight (typically an indicator of a particular score and composition). Define \(F^*(s,w)\) by the empty-word identity and \(F^*(s,aw)=F^*(F(s,a),w)\).
+\begin{theorem}[Exact counting]\label{thm:count}
+Define \(C_0(s)=h(s)\) and
+\[
+ C_{j+1}(s)=\sum_{a\in A}C_j(F(s,a)).
+\]
+Then \(C_j(s)=\sum_{w\in A^j}h(F^*(s,w))\). In particular, for two alphabets \(A,B\), a word-dependent initial state and transition \(s(x),F_x\), and first-word weight \(g(x)\), the two-sided count is
+\[
+\sum_{x\in A^m} g(x) C_n^x(s(x))
+=\sum_{x\in A^m}\sum_{y\in B^n}g(x)h(F_x^*(s(x),y)).
+\]
+\end{theorem}
+\begin{proof}
+At length zero both sides are \(h(s)\). Partition nonempty words by their first letter; induction gives the recurrence. Substitute the resulting identity for each fixed first word in the outer sum. No independence between alignment paths is assumed.
+\end{proof}
+For a prescribed composition \(c\) of total length \(n\), include the remaining counts in the state, decrement the count of the emitted letter, and give an absorbing rejection state weight zero. A valid word contributes one, not its number of alignments. Equivalently propagate integer masses forward, adding the same mass to each allowed successor; induction on prefix length shows that its mass is the number of prefixes in its fibre. Memoization of the backward formula gives the same count. No factor \(c_a\) is used, because words rather than labelled permutations are counted. The total accepted mass is \(N_c=n!/\prod c_a!\).
+
+For fixed \(x\), let \(H_x(z)\) denote the histogram. The exact one-sided mass is \(H_x(z)/N_c\); the upper tail at \(t\) is \(\sum_{z\ge t}H_x(z)/N_c\); the probability-ordered value is \(\sum_{z:H_x(z)\le H_x(t)}H_x(z)/N_c\). The latter is a fraction of outcomes whose score class is no more probable than the observed class, not the same as the upper tail. For both words shuffled, sum \(H_x\) over distinct first words of their prescribed composition \(d\) and divide by \(N_dN_c\). This handles all scores at once. Swapping the roles and transposing the score and directional penalties lets the shorter sequence be the fixed outer word.
+
+\section{Free-gap frontier}
+Fix \(x=x_1\cdots x_m\). Assume nonnegative integer cell scores \(s(a,b)\le M\) and zero gap costs. A maximum-weight increasing matching can be extended to a necessary path of the original algorithm (Section 2 of \cite{NW}) by adding cells between consecutive matches and at the borders until every step advances by one in at least one coordinate. The additional cells have nonnegative weight. Hence the optima agree. An empty input has score zero by convention. The ordinary prefix recurrence uses a row \(r=(r_0,\ldots,r_m)\), \(r_0=0\); after appending \(a\), set \(q_0=0\) and
+\[
+ q_i=\max(r_i,q_{i-1},r_{i-1}+s(x_i,a)).
+\]
+The recurrence follows by whether the final two positions are matched together, or one is omitted. Start from the zero row and read out \(r_m\).
+\begin{lemma}[Bounded row increments]\label{lem:cell}
+If \(d\le u\le d+M\), \(d\le l\), \(0\le M\), and \(w\le M\), then \(v=\max(u,l,d+w)\) satisfies \(u\le v,\ l\le v\le l+M\).
+\end{lemma}
+\begin{proof}
+The lower bounds follow from the maximum. Each candidate is at most \(l+M\), using \(u\le d+M\le l+M\) and \(w\le M\).
+\end{proof}
+Apply the lemma with \(d=r_{i-1},u=r_i,l=q_{i-1}\). By induction in \(i\), vertical monotonicity \(r_i\le q_i\) gives the hypothesis \(d\le l\) at the next cell. Thus every row has \(m\) increments in \(\{0,\ldots,M\}\) and is determined by them. There are at most \((M+1)^m\) rows, at most \(\prod_a(c_a+1)\) count vectors, and at most \(k\) transitions per state. A dense or sparse table therefore uses at most \(O((M+1)^m\prod_a(c_a+1))\) entries and \(O(km(M+1)^m\prod_a(c_a+1))\) arithmetic operations, with an additional factor of at most \(N_d\) for two-sided randomization. Counts have at most \(O(n\log k)\) bits in the one-sided case. For fixed alphabet, fixed \(m,M\), this is polynomial in \(n\); for unweighted LCS it is fixed-parameter tractable in \(m\) for a fixed alphabet. In the two-sided case \(N_d\le k^m\), so the same conclusion holds. The bounds are upper bounds, not claims that all rows are reachable.
+
+\section{Original necessary paths with directional penalties}
+For nonempty strings, the original necessary path starts on the first row or column and terminates on the last row or column, with both coordinates strictly increasing and at least one increasing by exactly one at each step. Let \(E_{i,j}\) be its best prefix ending at \((i,j)\) from an allowed start. With \(g_x(0)=g_y(0)=0\), the recurrence is
+\[
+ E_{i,j}=s(x_i,y_j)+\max\left\{
+ \begin{array}{ll}
+ 0 & i=1\text{ or }j=1,\\
+ E_{i-1,k}-g_y(j-k-1)& 1\le k<j,\ i>1,\\
+ E_{l,j-1}-g_x(i-l-1)&1\le l<i,\ j>1.
+ \end{array}\right.
+\]
+Only eligible alternatives are included. The diagonal is duplicated harmlessly. This is exactly the last-step decomposition. The optimum is the maximum of the last column and the last row. For arbitrary exact rational weights and gap costs, store all completed columns in the state, append the next column and read the final score. The counting theorem applies, even when scores can be negative. This archive version is finite but can be as expensive as enumeration; it does not have the short-frontier bound. Arbitrary context-dependent cell scores that require the entire word can instead store the requisite context (in the worst case the full prefix) and evaluate the score at termination; no compression is promised then.
+
+For affine costs \(g_x(k)=o_x+(k-1)e_x,\ g_y(k)=o_y+(k-1)e_y\) for \(k>0\), assume nonnegative integer openings/extensions and \(0\le s\le M\). For the new column \(j\) write \(p_i=E_{i,j-1}\) and
+\[
+ H_i^j=\max_{1\le k\le j-2}(E_{i,k}-e_y(j-k-2))
+\]
+where an empty maximum is \(-\infty\). Old gap predecessors in the \(y\) direction contribute \(H_{i-1}^j-o_y\). Directly splitting the maximizing index into the newest eligible one and older ones yields
+\[
+ H_i^{j+1}=\max(H_i^j-e_y,p_i).
+\]
+Every valid \(E_{i,j}\) lies in \([0,mM]\): a diagonal-only path from the boundary has no gaps and nonnegative weight, and a path uses at most \(m\) cells. Therefore negative \(H\) can be clipped.
+\begin{lemma}[Clipping]\label{lem:clip}
+For \(d,o,e,h,p\in\mathbb Z\) with \(d,o,e\ge0\),
+\[
+ \max(d,\max(0,h)-o)=\max(d,h-o),
+\quad
+ \max(0,\max(\max(0,h)-e,p))
+ =\max(0,\max(h-e,p)).
+\]
+\end{lemma}
+\begin{proof}
+If \(h\ge0\) both equalities are identities. Otherwise both gap candidates in the first equality are nonpositive, hence dominated by \(d\); both aged-memory terms in the second are nonpositive, hence dominated by zero.
+\end{proof}
+The same reasoning handles the initially empty memory. Keep \(p\), the clipped memory vector, and \(B=\max_{k<j}E_{m,k}\), initialized with zeros. For the first column all cells are legal starts; dummy zero predecessors with nonnegative costs cannot beat the start value. For \(i=1\) start at zero; for \(i>1\) take the maximum of the diagonal \(p_{i-1}\), clipped \(H_{i-1}-o_y\), and all \(x\)-gap predecessors \(p_l-g_x(i-l-1)\), \(l<i-1\). Compute \(q_i\) by adding the cell score. Update clipped memory by the recurrence, \(B\) by \(\max(B,q_m)\), and \(p\leftarrow q\). At the end output \(\max(B,\max_i p_i)\). The dummy predecessor convention is harmless also for an empty \(x\)-gap set because the diagonal is nonnegative. Each of the \(2m+1\) state coordinates is in \([0,mM]\). Thus there are at most \((mM+1)^{2m+1}\prod(c_a+1)\) states, and scanning the \(x\)-gap predecessors takes \(O(m^2)\) time per transition (a symmetric running maximum reduces it to \(O(m)\)). Again this is a fixed-short-side algorithm, not a polynomial-time guarantee for long balanced inputs. Rational scores may be scaled to integer units; the bounds are pseudopolynomial in the scale and score range.
+
+\section{Reproducibility and formal scope}
+The Lean library formalizes the finite-word counting identity and the two-sided identity in Theorem~\ref{thm:count}, plus the local frontier and clipping lemmas (\ref{lem:cell}, \ref{lem:clip}), in \texttt{CompositionFrontier.Main}; Challenge and Solution repeat the same statements in an independent namespace. The alignment path decomposition, state-count corollaries and complexity analysis are conventional manuscript-level arguments and not separately mechanized. The pinned Lean build and local axiom audits passed for all five formal targets. Comparator and NanoDa validation remain pending. The exact Python implementation includes both scoring models; independent exhaustive path scoring is used for small binary test cases. The archive mode supports arbitrary exact directional costs. The result is a complete mathematical algorithm for the stated exact-distribution question, not a claim that realistic long proteins can always be processed quickly. No empirical biological performance claim is made.
+
+\begin{thebibliography}{9}
+\bibitem{NW} S. B. Needleman and C. D. Wunsch. A general method applicable to the search for similarities in the amino acid sequence of two proteins. J. Mol. Biol. 48 (1970), 443--453. \href{https://doi.org/10.1016/0022-2836(70)90057-4}{doi:10.1016/0022-2836(70)90057-4}.
+\bibitem{AD} L. Allison and T. I. Dix. A bit-string longest-common-subsequence algorithm. Inf. Process. Lett. 23 (1986), 305--310.
+\bibitem{Gamma} Statistical distributions of optimal global alignment scores of random protein sequences. BMC Bioinformatics 6 (2005), 257. \href{https://doi.org/10.1186/1471-2105-6-257}{doi:10.1186/1471-2105-6-257}.
+\bibitem{Exact} Exact Calculation of Distributions on Integers, with Application to Sequence Alignment (2009). \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC2858568/}{PMC2858568}.
+\end{thebibliography}
+\end{document}

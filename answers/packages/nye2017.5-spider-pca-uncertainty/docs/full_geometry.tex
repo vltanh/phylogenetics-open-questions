@@ -1,0 +1,160 @@
+\section{Bounded principal loci in the full BHV geometry}
+Let $X$ be BHV space \cite{bhv01} for a fixed finite leaf set, with star tree $o$. We first work more generally in a proper CAT(0) space. Fix a known support bound $R\ge0$, a vertex bound $S\ge0$, and a positive integer $q$. Assume $R+S>0$; the zero-radius case is a singleton. The observations $X_1,\ldots,X_n$, $n\ge1$, are independent with common law $P$, supported in $B_R=\overline B(o,R)$. The radius is a population assumption, not a maximum estimated from these same observations.
+
+For a vertex configuration $V=(v_1,\ldots,v_q)\in\Theta=B_S^q$, define
+\[
+ b_V(w)=\mathop{\rm argmin}_{z\in X}\sum_{j=1}^q w_jd(z,v_j)^2,
+ \qquad L(V)=\{b_V(w):w\in\Delta_{q-1}\},
+\]
+where $\Delta_{q-1}$ is the nonnegative unit simplex. These are exactly the principal loci of \cite{nye17}, including the geodesic segment for $q=2$. Put
+\[
+ f_V(x)=d(x,L(V))^2,\quad F(V)=\mathbb E f_V(X_1),\quad
+ F_n(V)=\frac1n\sum_{i=1}^n f_V(X_i),\quad D=R+S.
+\]
+Configurations retain their labels; a confidence region covers all equivalent permutations and all other minimizers. We do not identify distinct vertex configurations solely because their losses agree.
+
+\begin{lemma}[Locus and loss stability]\label{l:stability}
+For $V,W\in\Theta$, set $d_\infty(V,W)=\max_jd(v_j,w_j)$. Then
+\[
+ d_H(L(V),L(W))\le d_\infty(V,W),\qquad
+ |f_V(x)-f_W(x)|\le 2D\,d_\infty(V,W)\quad(x\in B_R).
+\]
+Also $0\le f_V(x)\le D^2$. These loss conclusions remain valid for two arbitrary nonempty parametrized sets in $B_S$ that admit two-sided point matchings at distance at most $\rho$, with $d_\infty(V,W)$ replaced by $\rho$.
+\end{lemma}
+\begin{proof}
+Sturm's contraction theorem gives
+\[
+ d(b_V(w),b_W(w))\le\sum_jw_jd(v_j,w_j)\le d_\infty(V,W).
+\]
+The same-weight coupling therefore matches every point of each locus to the other. Taking infima in the triangle inequality bounds the difference of distances to the two loci by the matching radius. Every barycenter lies in the convex ball $B_S$, so both distances from $x$ are at most $D$. Finally $|a^2-b^2|=|a-b|(a+b)\le2D|a-b|$. Projection uniqueness is not used.
+\end{proof}
+
+The same contraction theorem controls weights:
+$d(b_V(w),b_V(u))\le S\|w-u\|_1$. To see this, keep common mass on each vertex and transport only the unmatched mass, of total $\|w-u\|_1/2$, over distances at most $2S$. Thus $b_V$ is continuous jointly in its weights and vertices. Each locus is compact, so its distance is attained even when the nearest point is nonunique. The risk $F$ is continuous by Lemma~\ref{l:stability}. Since $\Theta$ is compact, its population and empirical minimizer sets are nonempty and compact.
+
+\subsection{An explicit finite orthant cover}
+Suppose the BHV space has $M$ maximal orthants, each of dimension at most $d\ge1$. Its ball $B_S$ has a $\delta$-net of cardinality
+\begin{equation}\label{e:cover}
+ H\le M\bigl(1+\lfloor S\sqrt d/\delta\rfloor\bigr)^d.
+\end{equation}
+In each orthant round every coordinate down to a multiple of $\delta/\sqrt d$, keeping only grid points in $B_S$. Coordinatewise rounding keeps the point in the ball and changes its Euclidean norm by at most $\delta$. These orthants are isometrically embedded, so their union is a BHV net. Repeated boundary points may be removed. A fully rational version uses mesh $\delta/d$, giving the slightly larger bound $M(1+\lfloor Sd/\delta\rfloor)^d$ by the Euclidean-to-$\ell^1$ inequality.
+
+For unrooted trees on $m\ge4$ labelled leaves with only internal edge coordinates, $d=m-3$ and $M=(2m-5)!!$. Rooted and pendant-edge conventions are handled by using their actual orthant count and dimension. No statistical argument below assumes a fixed topology. The Cartesian product grid $G$ has $N=|G|\le H^q$ configurations and covers $\Theta$ in $d_\infty$.
+
+\section{Simultaneous finite-sample confidence regions}
+Choose the vertex grid independently of the observations, and choose $t\ge0$. At every fixed $g\in G$, Hoeffding's inequality \cite{hoeffding63} gives
+\begin{equation}\label{e:hoeffding}
+ \Pr\{|F_n(g)-F(g)|>t\}\le2\exp\{-2nt^2/D^4\}.
+\end{equation}
+A union bound shows that the event
+\[
+ \mathcal E_t=\{|F_n(g)-F(g)|\le t\text{ for every }g\in G\}
+\]
+has probability at least $1-2N\exp(-2nt^2/D^4)$. In particular, for $0<\alpha<1$ one may take
+\begin{equation}\label{e:threshold}
+ t=D^2\sqrt{\frac{\log(2N/\alpha)}{2n}}.
+\end{equation}
+The bound is valid for every $n\ge1$ and every finite taxon count and $q$; it may be conservative or vacuous at small $n$. Finite nets and concentration are classical ingredients of \cite{vogel08}.
+
+\begin{theorem}[Continuous risk confidence region]\label{t:uniform}
+On $\mathcal E_t$,
+\[
+ \sup_{V\in\Theta}|F_n(V)-F(V)|\le\varepsilon,
+ \qquad \varepsilon=t+4D\delta.
+\]
+Consequently the set
+\[
+ \mathcal C_n=\{V\in\Theta:F_n(V)\le\min_WF_n(W)+2\varepsilon\}
+\]
+contains \emph{every} population minimizer, and every $V\in\mathcal C_n$ satisfies
+$F(V)\le\min_WF(W)+4\varepsilon$.
+\end{theorem}
+\begin{proof}
+Choose a grid point within $\delta$ of $V$. Each of $F_n$ and $F$ changes by at most $2D\delta$, while their difference at that grid point is at most $t$. If $V_*$ is any population minimizer, then $F_n(V_*)\le F_n(W)+2\varepsilon$ for every $W$. Conversely, a retained $V$ satisfies $F(V)\le F(V_*)+4\varepsilon$ by inserting the two uniform deviations. No minimizer selection or local differentiability is required.
+\end{proof}
+
+This continuous definition explains the inference, but does not require an exact global optimizer for implementation. The following finite alternative supplies a reviewable representation and explicit numerical tolerances.
+
+\begin{theorem}[Certified finite cell elimination]\label{t:cells}
+For every grid configuration $g$, suppose computed bounds satisfy
+\[
+ \ell_g\le F_n(g)\le u_g,\qquad u_g-\ell_g\le\eta.
+\]
+Let $a=2D\delta$, $U=\min_{h\in G}u_h$, and retain $g$ precisely when
+\begin{equation}\label{e:retain}
+ \ell_g\le U+2t+a.
+\end{equation}
+Return the finite union $\widehat{\mathcal C}_n$ of the closed $d_\infty$-balls of radius $\delta$ about retained grid points, intersected with $\Theta$. On $\mathcal E_t$ this region contains every population minimizer. Every configuration in it has
+\begin{equation}\label{e:cellregret}
+ F(V)-\min_WF(W)\le4t+6D\delta+2\eta.
+\end{equation}
+Thus its simultaneous coverage probability is at least $1-2N\exp(-2nt^2/D^4)$, and at least $1-\alpha$ with \eqref{e:threshold}. Numerical intervals may depend arbitrarily on the sample, provided their stated inclusions hold.
+\end{theorem}
+\begin{proof}
+Let $g$ be within $\delta$ of a population minimizer $V_*$. For every $h$,
+\[
+ \ell_g\le F_n(g)\le F(g)+t\le F(V_*)+a+t
+ \le F(h)+a+t\le u_h+a+2t.
+\]
+Hence $g$ is retained. If $V$ belongs to the retained cell of $g$, and $h$ is within $\delta$ of $V_*$, then
+\begin{align*}
+ F(V)&\le F(g)+a\le F_n(g)+t+a
+       \le\ell_g+\eta+t+a\\
+     &\le u_h+3t+2a+\eta
+       \le F(h)+4t+2a+2\eta\\
+     &\le F(V_*)+4t+3a+2\eta.
+\end{align*}
+This proves \eqref{e:cellregret}. The probability statement follows from \eqref{e:hoeffding} and the finite union bound. The formal version bounds the outer probability of failure, so it does not silently assume measurability of an uncountable quantifier over minimizers.
+\end{proof}
+
+Risk accuracy and vertex accuracy are different. Write $\mathcal A=\arg\min F$. If a margin bound gives
+$F(V)-\min F\ge\Delta(r)>0$ whenever $d_\infty(V,\mathcal A)\ge r$, then \eqref{e:cellregret} strictly below $\Delta(r)$ guarantees $\widehat{\mathcal C}_n\subseteq\mathcal A^{r}$ on the same event. For each fixed law, compactness and continuity give such a positive separation for every nonempty compact complement of an $r$-neighbourhood. Thus the sets can consistently contract to the entire minimizer set as $t,\delta,\eta\to0$. No universal rate of vertex contraction, unique vertex identification, or asymptotic normality is claimed. One must not tune many grids on the same sample and reuse the same coverage level without allocating their failure probabilities.
+
+\section{Finite construction of the numerical intervals}
+The preceding theorem is useful with any rigorous loss interval routine. Here is a finite construction which uses no unproved projection algorithm. Let $\Lambda$ be a simplex grid with $\ell^1$ mesh $\tau$. For example, take all weight vectors with nonnegative integer numerators and denominator $K$. Rounding the first $q-1$ coordinates down and assigning the remaining mass to the last gives
+\[
+ \tau=2(q-1)/K,\qquad |\Lambda|=\binom{K+q-1}{q-1}.
+\]
+Take a spatial $h$-net $Z\subset B_S$ and, for every $w\in\Lambda$, minimize the finite objective $F_{V,w}(z)=\sum_jw_jd(z,v_j)^2$ over $z\in Z$, obtaining $\widetilde b_V(w)$.
+
+\begin{lemma}[Barycenter and finite-locus error certificate]\label{l:numerical}
+For each weight, the spatial minimizer has
+\[
+ d(\widetilde b_V(w),b_V(w))\le\beta:=2\sqrt{Sh}.
+\]
+Consequently $\widetilde L(V)=\{\widetilde b_V(w):w\in\Lambda\}$ has two-sided matching radius
+\[
+ \rho=S\tau+\beta
+\]
+with the full locus $L(V)$. If
+$\widetilde F_n(V)=n^{-1}\sum_i d(X_i,\widetilde L(V))^2$, then
+\[
+ |\widetilde F_n(V)-F_n(V)|\le2D\rho.
+\]
+The intervals $[\max(0,\widetilde F_n-2D\rho),\min(D^2,\widetilde F_n+2D\rho)]$ are therefore valid, with width at most $4D\rho$.
+\end{lemma}
+\begin{proof}
+Every vertex, true barycenter, and spatial grid point lies in $B_S$. The weighted squared-distance objective is $4S$-Lipschitz there, by factoring the difference of squares and summing the weights. A spatial grid point within $h$ of the true barycenter has objective gap at most $4Sh$, so the finite minimizer does too. The CAT(0) variance inequality \cite{sturm03} bounds its squared distance from the true barycenter by that objective gap. Weight contraction supplies the additional $S\tau$ approximation of any unsampled weight. In the reverse direction each approximate barycenter is within $\beta\le\rho$ of a genuine one. Apply Lemma~\ref{l:stability} and average.
+\end{proof}
+
+This is a finite terminating method for arbitrary finite taxa and order, but not a polynomial-time algorithm. The vertex grid can have $H^q$ entries, with a simplex grid and a spatial barycenter search inside each. For rational coordinates, BHV geodesic distances can be evaluated by the Owen--Provan algorithm \cite{op11}; certified distance intervals can instead be propagated through the finite minima. Inexact barycenter minimization with additional objective-gap certificate $e$ replaces $\beta$ by $\sqrt{4Sh+e}$. It is essential to propagate all such errors into the final $\ell_g,u_g$; heuristic local loss values alone cannot justify elimination.
+
+The reference routine \texttt{checks/locus\_confidence.py} implements the finite elimination rule and exact-rational calibration and certificates, with a Euclidean orthant example. It is a small certificate engine, not an implementation of all BHV geodesics. It chooses a rational $t$ conservatively without floating-point logarithms: find an integer $k$ with $2N2^{-k}\le\alpha$, then round $D^2\sqrt{k/(2n)}$ upward. Since $e\ge2$, the Hoeffding failure bound is at most $\alpha$. The geometry and probability theorems remain valid with any tighter certified threshold.
+
+\section{Removing the vertex cap for principal geodesics}
+For $q=2$, bounded support yields a natural compact reduction even if the original candidate endpoints range over all of $X$.
+
+\begin{theorem}[Projected-support localization]\label{t:localization}
+Let $P$ be supported in $B_R$ in a proper CAT(0) space. Any geodesic segment $\gamma$ with population risk at most $R^2$ has its entire projected support in $B_{3R}$. Trimming $\gamma$ to the smallest subsegment containing these projections preserves its risk and puts both endpoints in $B_{3R}$. Consequently the unrestricted principal-geodesic infimum equals the infimum over endpoint pairs in $B_{3R}$, is attained, and every canonically trimmed population optimizer belongs to that bounded class.
+\end{theorem}
+\begin{proof}
+Let $p=\pi_\gamma(o)$ and $c=d(o,p)$. The triangle inequality for distance to a set gives
+$d(x,\gamma)\ge\max(c-R,0)$ for every support point. Integrating and using the risk bound yields $(c-R)_+^2\le R^2$, hence $c\le2R$. Nonexpansiveness of CAT(0) projection gives
+\[
+ d(\pi_\gamma(x),o)\le d(\pi_\gamma(x),p)+d(p,o)
+ \le d(x,o)+2R\le3R.
+\]
+The support is compact and projection is continuous. Thus its projected coordinate extrema on $\gamma$ exist. The subsegment between them contains every old projection and is contained in $\gamma$, so pointwise distances and risk are unchanged. For a segment of risk greater than $R^2$, the singleton $\{o\}$ has no larger risk. Every unrestricted candidate is therefore weakly improved by one in the compact bounded class; continuity in the endpoints proves attainment there and hence globally.
+\end{proof}
+
+Applying Theorem~\ref{t:cells} with $q=2$, $S=3R$ and $D=4R$ gives finite-sample confidence regions covering every canonically trimmed unrestricted population principal geodesic. The loss bound is $16R^2$, the local error is $a=8R\delta$, and the excess-risk bound is $4t+24R\delta+2\eta$. The regions may also contain longer bounded representatives. The trimming convention does not make the original objective identify arbitrary excess tails. For $q>2$ we retain the explicit vertex cap; the projection of a nonconvex locus need not provide an analogous segment trim.

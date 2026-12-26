@@ -1,0 +1,284 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\emergencystretch=1em
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Least-loss trace alignment can discard almost all available weight}
+\author{Research draft prepared for The-Anh Vu-Le\\
+  \small Mathematical development and Lean draft: OpenAI Codex}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We analyze the frontier rule that repeatedly emits a nonempty alignment column
+of minimum immediately discarded edge weight. On a family of general alignment
+graphs with three sequences and edge weights in $\{1,2,4\}$, every complete run
+has weight $8$, whereas the optimum is $\max\{2n+4,8\}$. Every decisive choice
+is unique, and all currently available characters lie in one exposed component.
+Thus a source-component restriction does not repair this family.
+The construction concerns the general alignment-graph extension of the
+least-loss rule described by Kececioglu (1993). His algorithm is developed under
+the stronger promise that each pair of sequences already forms a pairwise trace;
+our family violates that promise. The approximation guarantee for the original
+promised input class, and guarantees for other variants, remain open here.
+The accompanying Lean source is a manually reviewed, uncompiled draft. It proves
+statements about literal column maps, edge losses, and complete greedy runs,
+rather than assuming a prescribed bad execution.
+\end{abstract}
+
+\section{Question and scope}
+
+Maximum weight trace asks for a multiple alignment that retains as much weight
+as possible from a graph of proposed residue matches. Kececioglu introduced the
+problem, gave an exact branch-and-bound method, and asked whether a polynomial
+constant-factor approximation exists, in particular whether the greedy rule
+in Section 4.2 or a simple variant has such a guarantee \cite{K93}.
+This is question \texttt{kececioglu1993.5} in the accompanying catalogue.
+The problem remains practically relevant in alignment merging; for example,
+Zaharias, Smirnov and Warnow study a maximum-weight-trace formulation of that
+task \cite{ZSW22}.
+
+The source makes two distinctions that matter here. Its general definition
+allows an arbitrary graph on sequence positions. Its exact algorithm is
+developed for \emph{pairwise alignment graphs}, whose matches between any two
+sequences form a pairwise trace \cite[pp.~108--110]{K93}. In addition, its
+branching rule first chooses a source strongly connected component in a
+frontier precedence graph \cite[pp.~112--115]{K93}. A counterexample to unrestricted
+frontier greediness need not survive this restriction.
+
+Our contribution is a complete counterexample analysis for the precisely defined
+least-immediate-loss rule on general alignment graphs. It is a partial advance
+on the catalogue question. We neither claim that Kececioglu's original promised
+algorithm fails nor identify its terse minimum-cut implementation with any
+unmentioned convention. The theorem applies whenever that implementation
+selects a column minimizing the stated immediate-loss quantity. Historical
+priority beyond the sources checked here has not been established.
+
+\section{Literal alignment model}
+
+There are three sequences
+\[
+ X=x_0x_1\cdots x_n,\qquad
+ Y=y_0y_1\cdots y_n,\qquad Z=z_0z_1.
+\]
+Letters denote positions; their alphabet symbols play no role. An alignment
+assigns a natural-number column to each position, strictly increasingly along
+each sequence. Empty columns may be deleted without changing any retained
+match. An edge is retained exactly when its endpoints have the same column.
+This is an ordinary multiple alignment with gaps, not a relaxation.
+
+The graph $G_n$ has the following edges and no others.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Endpoints & Weight & Range\\
+\midrule
+$x_i,y_{i+1}$ & $2$ & $0\le i<n$\\
+$x_i,y_0$ & $1$ & $0\le i<n$\\
+$x_n,z_0$ & $4$ & one edge\\
+$y_0,z_1$ & $4$ & one edge\\
+$y_0,z_0$ & $1$ & one edge\\
+\bottomrule
+\end{tabular}
+\end{center}
+We call the two weight-$4$ edges anchors. The weight-$1$ edges keep the exposed
+frontier connected. They also violate the pairwise-trace promise: when $n>0$,
+the position $x_0$ is matched both to $y_0$ and to $y_1$.
+
+Write $p,q,r$ for the indicators that the first anchor, second anchor, and
+$y_0z_0$ are retained. The alignment score is
+\[
+ \sum_{i=0}^{n-1}\left(2[\,x_i=y_{i+1}\,]+[\,x_i=y_0\,]\right)
+       +4p+4q+r,                                      \tag{1}
+\]
+where equality means equality of assigned columns.
+
+\section{Exact optimum}
+
+\begin{lemma}[Local and anchor bounds]\label{lem:local}
+For every alignment, each summand in (1) is at most $2$.
+If both anchors are retained, all those summands and $r$ are zero.
+If the first anchor and $y_0z_0$ are retained, all those summands and $q$ are zero.
+\end{lemma}
+\begin{proof}
+The strict inequality $y_0<y_{i+1}$ prevents the two matches in one summand
+from occurring together. If both anchors are retained, then
+\[
+ x_i<x_n=z_0<z_1=y_0<y_{i+1},
+\]
+so neither match occurs and $y_0\ne z_0$. If the first anchor and the bridge
+are retained, then $x_i<x_n=z_0=y_0<y_{i+1}$; also $z_0<z_1$ excludes the
+second anchor.
+\end{proof}
+
+\begin{theorem}[Exact optimum]\label{thm:opt}
+For every integer $n\ge0$, the maximum alignment score on $G_n$ is
+\[
+             \operatorname{OPT}(G_n)=\max\{2n+4,8\}.
+\]
+\end{theorem}
+\begin{proof}
+If both anchors occur, Lemma~\ref{lem:local} gives score $8$.
+If the bridge is absent and at most one anchor occurs, the score is at most
+$2n+4$. If the bridge and first anchor occur, the score is $5$.
+If the bridge occurs without the first anchor, the second anchor is impossible,
+and the score is at most $2n+1$. These cases prove the upper bound.
+
+For attainment of $2n+4$, assign columns
+\[
+ x_i=i+1,\quad y_i=i,\quad z_0=n+1,\quad z_1=n+2.
+\]
+All weight-$2$ edges and the first anchor are retained. For attainment of $8$,
+assign
+\[
+ x_i=i,\quad y_i=n+1+i,\quad z_0=n,\quad z_1=n+1.
+\]
+Both anchors are retained. Both assignments are strictly increasing on each row.
+\end{proof}
+
+\section{The greedy rule and all its runs}
+
+A frontier $s=(a,b,c)$ records how many positions of each row have been emitted.
+A legal column chooses a nonempty subset of the rows that still have a position
+available, and emits their current positions. An edge is \emph{live} if neither
+endpoint has yet been emitted. Its immediate loss is its weight when exactly
+one endpoint is selected; its immediate gain is its weight when both are selected.
+The loss and gain of a column are sums over the graph's edges. Each edge is
+therefore counted exactly when its first endpoint is emitted, either as loss
+or gain. A greedy step minimizes immediate loss among legal columns.
+
+\begin{lemma}[Forced steps]\label{lem:steps}
+The following are the unique greedy choices at all reachable frontiers:
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+Frontier & Condition & Chosen rows & Gain\\
+\midrule
+$(i,0,0)$ & $0\le i<n$ & $\{X\}$ & $0$\\
+$(n,0,0)$ & & $\{X,Z\}$ & $4$\\
+$(n+1,0,1)$ & & $\{Y,Z\}$ & $4$\\
+$(n+1,j,2)$ & $1\le j<n+1$ & $\{Y\}$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last frontier has no legal column when $j=n+1$.
+\end{lemma}
+\begin{proof}
+At $(i,0,0)$ with $i<n$, emitting $X$ alone loses its weight-$2$ edge and its
+weight-$1$ edge, for loss $3$. Any column containing $Y$ cuts $y_0z_1$ of
+weight $4$, since $z_1$ is unavailable. Any column containing $Z$ cuts $x_nz_0$
+of weight $4$, since $x_n$ is unavailable. Thus $\{X\}$ is the unique minimizer.
+
+At $(n,0,0)$ all edges indexed by $i<n$ are dead. For subsets
+$X,Y,Z,XY,XZ,YZ,XYZ$ the losses are respectively
+\[
+                  4,5,5,9,1,8,4.
+\]
+Thus $XZ$ is uniquely best and retains its anchor. At $(n+1,0,1)$ the only
+remaining edge is $y_0z_1$; emitting $YZ$ loses zero, whereas either singleton
+loses $4$. Thereafter only the $Y$ row remains, and no positive edge remains.
+\end{proof}
+
+\begin{theorem}[Every complete run]\label{thm:run}
+For every $n\ge0$ a complete greedy run exists, and every such run retains
+exactly weight $8$.
+\end{theorem}
+\begin{proof}
+Emit $X$ alone $n$ times, then $XZ$, then $YZ$, then $Y$ alone $n$ times.
+Lemma~\ref{lem:steps} proves existence, legality, greediness, and uniqueness
+of this schedule. Its gains sum to $8$. Equivalently, assign remaining reward
+$8$ before the first anchor, $4$ between anchors, and $0$ afterwards.
+Every forced step preserves ``gain plus remaining reward,'' and the terminal
+remaining reward is zero. This is the induction used in Lean for arbitrary
+complete runs.
+\end{proof}
+
+\begin{corollary}[No constant approximation factor]\label{cor:factor}
+For every nonnegative integer $K$ there is an instance on which the optimum
+is strictly larger than $K$ times the weight of every greedy output.
+Consequently no finite real approximation factor holds for this rule on
+general alignment graphs.
+\end{corollary}
+\begin{proof}
+Take $n=4K$. The feasible alignment of Theorem~\ref{thm:opt} has score
+$8K+4$, while every greedy output has score $8$. A finite real factor is
+bounded above by an integer, so the integer statement suffices.
+\end{proof}
+
+\section{Source restrictions and the obstruction that remains}
+
+At every bad frontier $(i,0,0)$ with $i<n$, the exposed edges $x_i y_0$ and
+$y_0z_0$ connect all three available characters. At $(n,0,0)$ the edges
+$x_nz_0$ and $y_0z_0$ do the same. At the next frontier $y_0z_1$ connects the
+two available characters; the final frontiers contain a singleton. Hence
+the exposed graph has exactly one component throughout this run. Selecting a
+source strongly connected supercomponent cannot exclude the minimizing
+columns in Lemma~\ref{lem:steps}. This observation addresses the source-component
+restriction, but it does not restore the missing pairwise-trace promise.
+
+We explicitly checked and rejected a tempting stronger claim. If the guard
+edges are deleted and the other weights halved, the graph satisfies the
+pairwise-trace promise. Global least-loss then scores $4$ against optimum
+$\max\{n+2,4\}$. However, the source-component restriction using the paper's
+\emph{immediate} sequence precedence can force a different choice, and on
+our exact computations it attains the optimum. That construction therefore
+does not refute the original algorithm. It is recorded as a failed route,
+not as a resolution.
+
+The remaining task is a guarantee or counterexample for the source-restricted
+rule on pairwise alignment graphs, with the exact free-character minimum-cut
+convention fixed. Neither the unrestricted constant-factor question nor the
+phrase ``a simple variant'' is resolved by the present family.
+
+\section{Formalization and reproducibility}
+
+The Lean definitions include the actual residue column maps, every graph edge,
+legal columns, lost and retained weights, and an inductive relation of complete
+greedy runs. No theorem assumes that a run follows the bad schedule. The
+following correspondence is explicit.
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Paper result & Lean declarations in \texttt{GreedyTrace}\\
+\midrule
+Lemma~\ref{lem:local} & \texttt{localScore\_le\_two}, \texttt{local\_zero\_of\_anchors},\\
+ & \texttt{local\_zero\_of\_first\_bridge}\\
+Theorem~\ref{thm:opt} & \texttt{score\_bound}, \texttt{good\_score}, \texttt{bad\_score},\\
+ & \texttt{exact\_optimum}\\
+Lemma~\ref{lem:steps} & \texttt{greedy\_before}, \texttt{greedy\_corner},\\
+ & \texttt{greedy\_middle}, \texttt{greedy\_tail} and gain lemmas\\
+Theorem~\ref{thm:run} & \texttt{every\_greedy\_run}, \texttt{exists\_greedy\_run}\\
+Corollary~\ref{cor:factor} & \texttt{no\_constant\_factor}, \texttt{no\_real\_factor}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The passage from integer to real factors is also formalized, using the
+Archimedean property. The source-precedence implementation is independently
+audited in Python; the Lean development formalizes the precisely defined
+least-loss rule, not the original program's minimum-cut implementation.
+
+The source is a reviewed draft, with no compilation or kernel acceptance
+claimed. The independent Challenge imports Mathlib alone and copies the
+definitions verbatim; its intentional placeholders are absent from the proof
+library and Solution. The project pins Lean and Mathlib, supplies a declaration
+audit, checks statement/definition synchronization, and includes independent
+dynamic programming over all legal alignment columns and all greedy tie choices.
+No Palomar submission or human peer review has taken place.
+
+\begin{thebibliography}{9}
+\bibitem{K93} J.~Kececioglu.
+The maximum weight trace problem in multiple sequence alignment.
+\emph{Combinatorial Pattern Matching}, LNCS 684, 106--119, 1993.
+\href{https://doi.org/10.1007/BFb0029800}{doi:10.1007/BFb0029800}.
+Author copy: \url{https://www2.cs.arizona.edu/~kece/Research/papers/K93a.pdf}.
+\bibitem{ZSW22} P.~Zaharias, V.~Smirnov, and T.~Warnow.
+Large-Scale Multiple Sequence Alignment and the Maximum Weight Trace
+Alignment Merging Problem. \emph{IEEE/ACM Transactions on Computational
+Biology and Bioinformatics}, online 2022.
+\href{https://doi.org/10.1109/TCBB.2022.3191848}{doi:10.1109/TCBB.2022.3191848}.
+\end{thebibliography}
+\end{document}

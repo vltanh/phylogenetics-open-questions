@@ -1,0 +1,409 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\opt}{\operatorname{OPT}}
+\newcommand{\F}{\mathcal F}
+\newcommand{\T}{\mathcal T}
+\newcommand{\E}{\mathcal E}
+\newcommand{\Ham}{\operatorname{Ham}}
+\title{Quadratic excess for three-state phylogeny}
+\author{}
+\date{Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+For complete unordered characters with at most three observed states,
+a deterministic polynomial algorithm constructs a phylogeny of
+length at most $B+224q^2$ when the optimum is $B+q$ and $B$ is the
+perfect-phylogeny lower bound. The construction selects a compatible
+family of splits, changes the choice of central states in groups,
+and uses minimum cuts to insert the remaining characters.
+The main lemma bounds the cost of transferring a colouring from
+an unknown optimal tree to the selected hierarchy.
+For unbounded alphabets, replication rules out even certain growing
+allowances on perfect inputs unless $\mathrm P=\mathrm{NP}$.
+\end{abstract}
+
+\section{Problem and guarantees}
+A nonempty matrix has taxon set $X$ of size $n$ and $d$ characters.
+Each entry is an observed state. A tree has a state vector at every
+vertex, includes each input row, and costs the sum of the Hamming
+lengths of its edges. Repeated rows may be attached on zero edges.
+The model permits extra vertices and repeated columns. For character
+$i$ let $r_i$ count the distinct observed states. Write
+\[
+ B=\sum_i(r_i-1),\qquad \opt=B+q,\qquad
+ E=\sum_{i:r_i>3}(r_i-1).
+\]
+Deleting edges that change one specified character leaves at least
+one component per state. This proves its lower bound $r_i-1$.
+Equality holds exactly for connected state classes in an optimal
+extension, using only observed states \cite[Theorem 1]{fl}.
+Unused states can be mapped to observed ones without increasing
+cost. A character attaining its lower bound is called perfect
+on the labelled tree. At most $q$ characters fail to be perfect
+on an optimum.
+
+Awasthi et al.\ \cite[Section 5]{abms} ask for a nonbinary extension
+of their additive approximation. The exact algorithm of
+Fernández-Baca and Lagergren \cite{fl} runs in polynomial time when
+the maximum alphabet size and the penalty bound are both fixed.
+Here the penalty can grow with input size.
+
+\begin{theorem}\label{main}
+In deterministic polynomial time one can construct a tree of length
+at most
+\[
+            B+2(7q+E)\bigl(2q+2(7q+E)\bigr).
+\]
+In particular, with at most three states per character the length is
+at most $B+224q^2$. The algorithm does not need $q$.
+\end{theorem}
+The bound is exact on perfect ternary inputs. For fixed larger
+alphabets Section~\ref{search} removes the dependence on $E$ when
+the number of larger characters is logarithmic. The case of
+arbitrarily many unrestricted four-state characters remains open.
+
+\section{Selecting a hierarchy}\label{choices}
+Fix a reference taxon $o$. Orient every edge split away from $o$,
+recording the side that omits it. Such sets are called clades.
+A family is laminar if each pair is nested or disjoint. A laminar
+family with $X$ and the singletons included forms a tree by joining
+each proper member to its least strict superset. The children
+partition each nonsingleton.
+
+A binary character requires the clade of the state away from $o$.
+For a ternary character let $A,B'$ be the classes away from $o$,
+and let $Z=A\cup B'$. Its candidates are $A,B',Z$. Perfection is
+equivalent to displaying at least two candidates. Indeed, contracting
+the connected state regions gives a path on the state names. The
+middle state determines which candidate is omitted. Conversely,
+the choice $A,B'$ changes from the reference state separately on the
+two incoming edges. For $Z,A$ change first to the state of $B'$
+on the incoming edge of $Z$, then to the state of $A$ on its edge.
+The case $Z,B'$ interchanges the names. This labels any hierarchy
+containing the chosen candidates. If several columns use the same
+edge, charge their changes separately.
+
+Remove the characters of arity greater than three to a residual list.
+On the remaining characters ask for compatible choices. This is a
+2-SAT instance. Use a Boolean for each candidate occurrence, require
+each binary candidate, require the disjunction of each pair within
+a ternary character, and forbid joint selection of crossing candidates.
+Here crossing means intersecting without nesting. A satisfying
+assignment may discard a surplus third candidate. Constant columns
+need none. This decision criterion follows from the preceding
+construction in both directions.
+
+If infeasible, find an infeasible subset of at most three characters
+by enumeration. Such a subset exists by the ternary obstruction
+theorem \cite[Theorem 3 of the author manuscript]{lgs}. Move it to
+the residual list and repeat. These subsets are disjoint. Each
+contains a character that is imperfect on the fixed optimum, so at
+most $3q$ low-arity characters are removed. Let $H$ denote the
+retained columns and $C$ the residual ones. On the optimum the total
+number $h$ of changes in $C$ satisfies
+\begin{equation}\label{residual}
+          h\le E+2(3q)+q=E+7q .
+\end{equation}
+
+Choose a feasible assignment on $H$, retaining exactly the required
+number of factors per character. Perform the following switch to
+exhaustion. For a set $Z$ selected as a union, simultaneously
+replace the choices in \emph{all} ternary characters using it as
+their union by the two separate clades $A,B'$. Accept the switch
+if the resulting family is laminar. Try again after every success,
+since an earlier conflict may disappear. Every success decreases
+the number of occurrences selected in the role of union, even
+when the same set also occurs in other roles. This takes polynomial
+time. Write $\F$ for the resulting hierarchy including $X$ and all
+singletons.
+
+\section{Why the switches control crossings}\label{forcing}
+Take an optimal tree, attach the prescribed taxa as leaves using
+zero edges, prune unnecessary leaves and root beside $o$.
+Let $\T$ consist of its clades, $X$ and all singletons. Subdivision
+does not change its cost. The single-taxon case is immediate. Mark
+the selected clades of characters of $H$ imperfect on this optimum.
+This gives an exceptional set $\E\subseteq\F$ of size at most $2q$.
+The algorithm needs neither $\T$ nor $\E$.
+
+For $S\in\F$ outside $\E\cup\T$, distinguish the following forms.
+\begin{itemize}
+\item A difference has $S=P\setminus Q$ with $Q\subseteq P$ in
+$\T$ and at least one of $P,Q$ in $\F$.
+\item A union has $S=A\cup B'$ for disjoint clades in $\T$ with
+at least one of $A,B'$ in $\F$. It is forced if some member
+$W\in\F$ strictly inside $S$ meets both parts of this representation.
+\end{itemize}
+
+\begin{lemma}\label{class}
+Every such $S$ is a difference or a forced union.
+\end{lemma}
+\begin{proof}
+If $S$ occurs as a separate nonreference state, the optimum must
+display the union and the other state since $S\notin\T$. At least
+one of these companions is selected. This is a difference. Binary
+occurrences are impossible by perfection. Otherwise all occurrences
+are selected unions, and for each the separate clades belong to
+$\T$. All proposed replacements are mutually laminar. The switch
+failed, so some proposed part crosses a member $W$ of the unchanged
+family. As $W$ is laminar with $S$, it lies strictly inside $S$
+and meets both parts.
+\end{proof}
+
+\begin{lemma}\label{bottom}
+For a forced representation $S=A\cup B'$ with $S\notin\T$,
+there is a member of $\E$ strictly inside $S$ meeting both parts.
+\end{lemma}
+\begin{proof}
+Choose an inclusion-minimal $W\in\F$ strictly inside $S$ meeting
+both. A clade of $\T$ meeting both contains them both, so $W\notin\T$.
+If $W=P\setminus Q$ is a difference, then $P\supseteq S$.
+The hole $Q$ meets $S$, since $W$ is proper. Whichever part it
+meets also meets $W$, so laminarity in $\T$ puts $Q$ inside that
+part. Thus $P=W\cup Q=S$, impossible. Finally, if $W$ is a
+forced union, neither of its parts can meet both $A,B'$, since
+it would contain $S$. Its parts therefore lie one in each.
+Its forcing member contradicts minimality. Lemma~\ref{class}
+leaves only $W\in\E$.
+\end{proof}
+
+\section{Transferring a cut}\label{sep}
+View the vertices of the inclusion tree of $\F$ as bags. Put a
+port on each edge, shared by the two adjacent bags, and a terminal
+port in each singleton bag. Optionally add a free port at the root.
+For any colouring of the terminal ports in two colours, let $p$ be
+the minimum number of bags incident with both colours over all
+assignments of colours to the other ports.
+
+\begin{lemma}\label{mark}
+For each $D\in\T$, marking $\E$ and at most two additional bags
+separates the terminal ports of $D$ from those of its complement.
+Separation means that after deleting the marked bags from the
+incidence graph of bags and ports, no component has terminals of
+both colours.
+\end{lemma}
+\begin{proof}
+Mark the least member of $\F$ containing $D$. Among all differences
+in $\F$ crossing $D$, mark one of least cardinality if any.
+For $x\in D$ and $y\notin D$ take any bag $S$ containing both.
+It suffices to find a marked subset of $S$ containing $x$ or $y$.
+Indeed apply this with $S$ the least common ancestor. Such a
+marked subset lies on the unique path between their ports.
+
+If $D\subseteq S$ the first mark suffices, and if $S\in\E$ use
+$S$. Otherwise $S$ crosses $D$ and is outside $\T$. For a forced
+union, one part is properly inside $D$ and the other disjoint
+from $D$, by laminarity with $D$. The exceptional member from
+Lemma~\ref{bottom} contains the entire part belonging to $\F$,
+since it meets that part and extends outside it. That part contains
+one of $x,y$.
+
+It remains to treat $S=P\setminus Q$. Crossing implies
+$\varnothing\ne Q\subsetneq D\subsetneq P$ by laminarity in $\T$.
+Write $U=L\setminus K$ for the marked minimum difference. It has
+the same nesting with $D$. Since $P,L$ are nested and both extend
+beyond $D$, the differences intersect outside $D$. Thus $U\subseteq S$
+by laminarity in $\F$ and minimal size. If $L\in\F$, then $S$
+meets $L$ and misses $Q\subseteq D\subseteq L$, so $S\subseteq L$.
+It follows that $y\in U$. Otherwise $K\in\F$. As $U\subseteq S$,
+$Q\subseteq K$. The set $S$ misses the nonempty $Q$ and contains
+$y$ outside $K$, so laminarity forces $S$ disjoint from $K$.
+Hence $x\in U$.
+\end{proof}
+
+\begin{corollary}\label{palette}
+For every binary colouring determined by the $C$-word of a terminal,
+\[
+                           p\le 2q+2h .
+\]
+\end{corollary}
+\begin{proof}
+Take the clades of the optimal edges with changes in $C$. There
+are at most $h$ distinct such clades. Opposite terminal colours
+imply distinct $C$-words, so one of these clades separates the
+terminals. Use Lemma~\ref{mark} for all of them with the same
+exceptional set. The union of marks costs at most $2q+2h$.
+Assign each component after deletion its prescribed colour if
+any, and either colour otherwise. Only marked bags can be mixed.
+\end{proof}
+
+\section{Constructing a single tree}\label{construct}
+Let $Y$ be the set of observed $C$-words. Compute a minimum
+spanning tree $R$ on $Y$ with Hamming distances, rooted at the
+word of $o$. Its length is at most $2h$. Indeed traverse the
+optimal tree in both directions, projecting every label onto $C$.
+The resulting tour of length $2h$ visits $Y$. Shortcut to an order of
+first visits, using the triangle inequality. This gives a spanning
+path of at most that length.
+
+For each edge of $R$ take the set $D$ of labels below it. Prescribe
+one on terminals with labels in $D$ and zero on the others.
+Choose the least set $A_D$ of ports coloured one among minimizers
+of the mixed-bag count. The following cut argument is included
+to specify the simultaneous assignment.
+
+\begin{lemma}\label{min}
+Least minimizers exist. They are nested for nested prescriptions
+and disjoint for disjoint prescriptions.
+\end{lemma}
+\begin{proof}
+Write $F(A)$ for the mixed-bag count when $A$ is coloured one.
+Each nonempty bag contributes the sum of the indicators of meeting
+$A$ and meeting its complement, minus one. These indicators are
+submodular. Thus $F$ is symmetric and submodular. For any $A,B'$,
+\begin{align*}
+ F(A\cap B')+F(A\cup B') &\le F(A)+F(B'),\\
+ F(A\setminus B')+F(B'\setminus A)&\le F(A)+F(B').
+\end{align*}
+The second inequality follows by complementing the second argument.
+For solutions to the same prescription the intersection and union
+are feasible, so optima are closed under intersection. For nested
+prescriptions the intersection and union are feasible for the smaller
+and larger problem respectively, and again optimal. The least
+smaller solution is therefore contained in the larger. For disjoint
+prescriptions apply the difference inequality to the least solutions.
+\end{proof}
+
+These cuts can be found by a bottom-up calculation. Condition on the
+incoming port bit of a bag, using a free incoming port at the root.
+Either all child ports match it, or pay one and optimize the children
+freely. The latter option can overcharge when all match, in which case
+the first dominates. At a singleton the terminal bit is prescribed.
+Minimize lexicographically by cost and then by number of one ports,
+counting each shared port once. By Lemma~\ref{min} the tie rule gives
+the least side. This is the same cut principle as for the binary
+construction in \cite{binary}. No linear program is needed here.
+
+By Lemma~\ref{min} the sets $D$ whose $A_D$ contain a given port
+form an initial segment of a path down $R$. Assign the port the
+last vertex on that segment, using the root for an empty segment.
+Each terminal gets its observed word. The two incidences of an edge
+port have the same word. At each bag take a fresh copy of the
+minimal subtree of $R$ connecting its port words, allowing a single
+vertex. Throughout the copy use that bag's $H$-label from
+Section~\ref{choices}. Join adjacent copies at the matching port
+positions. The result is a tree spanning the data. The inter-copy
+edges cost exactly the baseline of $H$. A link of $R$ is used in
+a bag precisely when that bag is mixed for its cut, so by
+Corollary~\ref{palette} the total additional cost is at most
+\[
+                        2h(2q+2h).
+\]
+Equation~\eqref{residual} proves Theorem~\ref{main}.
+The empty residual list gives a single residual word. Every
+hierarchy, Boolean formula, spanning tree and cut table has size
+polynomial in the matrix size. The test of candidate switches
+and the search for small obstructions each run only polynomially
+many times. The algorithm is deterministic with a fixed input order
+for ties.
+
+\section{Larger characters}\label{search}
+Let $r\ge3$ bound the alphabet and $p_*$ be the number of characters
+with more than three states. For each such character either keep it
+unchanged or encode it by a tree on its $r_i$ state names. A tree
+edge gives a binary coordinate recording the side containing the
+state. This replaces the character by $r_i-1$ binary characters,
+preserving its baseline. The encoding is injective since the path
+between distinct states includes a separating edge. Run the algorithm
+on every combined choice and keep the cheapest decoded tree. Decode
+unused bit patterns to any fixed state. Any edge differing after
+decoding differed in at least one bit, so cost cannot increase.
+
+For a perfect larger character on the optimum, contracting its state
+regions gives a candidate state tree. On each edge of the optimum
+the encoded endpoints then differ in as many bits as that character's
+cost. Choose these encodings and leave all imperfect larger characters
+unchanged. This candidate has optimal excess at most $q$ and
+$E\le (r-1)q$. Thus the best decoded tree has length at most
+\[
+                   B+4(r+6)(r+7)q^2 .
+\]
+Enumeration by Prüfer sequences multiplies polynomial time by at most
+$\prod_{i:r_i>3}(1+r_i^{r_i-2})$. This is polynomial for fixed
+$r$ and $p_*=O(\log(n+d+1))$. In general this search is exponential.
+
+\section{An obstruction for unbounded alphabets}\label{gap}
+Perfect phylogeny recognition with unrestricted state counts is
+NP-complete \cite{bfw}. Suppose a deterministic polynomial-time
+procedure returns a feasible tree with length at most $B+f(q)$
+where $f(0)$ is a finite uniform constant. On an input with at
+least one taxon, choose a base row. Embed the input in each of
+$t$ separate character blocks in turn, fixing all other blocks at
+the base row. The base tuple is shared. The baseline is $tB$.
+Joining copies of an optimum at the base gives length $t\opt$.
+Conversely, projecting any feasible tree onto each block spans
+the original data. The costs add to the given length, so the new
+optimum is exactly $t\opt$. For fixed integer $t>f(0)$ an output
+of length less than $tB+t$ recognizes perfect inputs, proving
+$\mathrm P=\mathrm{NP}$.
+
+A diagonal construction gives a stronger statement for matrices
+allowing repeated columns. Repeat the columns in $t$ blocks with
+the same rows in every block. Lifting an optimal labelled tree
+diagonally and projecting as above again give optimum $t\opt$.
+The number of rows and the maximum state count stay fixed.
+Suppose the allowed excess $s$ on perfect data with $d'\ge1$
+columns satisfies
+\[
+             s^k\le C(n,r)(d')^{k-1}
+\]
+for a fixed positive integer $k$ and nonnegative integer polynomial
+bound $C(n,r)$. On a nontrivial input take
+$t=(C(n,r)+1)d^{k-1}$. For $d'=td$ the upper bound is strictly less
+than $t^k$. This gives the same polynomial-time decision procedure.
+It includes slack polynomial in the row and state counts times
+$d'^{\,1-\epsilon}$ for any fixed $0<\epsilon\le1$, by increasing
+$k$ and the polynomial bound. Trivial instances with no characters
+can be accepted directly. The arguments require only a guarantee
+on perfect inputs. With bounded-error randomization, check feasibility
+and accept only below threshold. Imperfect instances are always
+rejected, so the corresponding implication is $\mathrm{NP}\subseteq
+\mathrm{RP}$.
+
+\section{Formal and executable checks}
+The Lean hierarchy consists of finite sets of natural numbers.
+It includes all singletons and the full taxon set. For the transfer
+lemma orient the terminal colouring away from $o$. Each terminal
+of colour one differs from $o$ on $C$, so some changing clade
+contains it. This also separates it from indices outside the taxon
+set in the formal statement. The stable-choice hypothesis records
+the possible roles of selected factors and the failed collective
+switch. Lean derives the forced-union witness, the marks, separation
+in the incidence graph, the bound on the least cuts, and the length
+estimate from the stated budgets. It checks the decoding inequality,
+blockwise Hamming identities and threshold calculations.
+
+The obstruction theorem for ternary input and hardness of unrestricted
+recognition are cited results. The connection from a labelled optimum
+to the two hierarchies, the Boolean solver, the spanning tour, tree
+assembly, running times and complexity reductions are manuscript
+arguments. The Python checks use independent topology enumeration
+with Fitch scores, direct enumeration of port assignments and
+tests of the indicated separators. The package index lists the
+formal statements by section.
+
+\begin{thebibliography}{9}
+\bibitem{abms} P. Awasthi, A. Blum, J. Morgenstern and O. Sheffet.
+\href{https://doi.org/10.1007/978-3-642-32512-0_3}{Additive approximation
+for near-perfect phylogeny construction}. APPROX/RANDOM (2012).
+\bibitem{fl} D. Fernández-Baca and J. Lagergren.
+\href{https://doi.org/10.1137/S0097539799350839}{A polynomial-time
+algorithm for near-perfect phylogeny}. SIAM J. Comput. (2003).
+\bibitem{lgs} F. Lam, D. Gusfield and S. Sridhar.
+\href{https://doi.org/10.1137/090776305}{Generalizing the splits
+equivalence theorem and four gamete condition: perfect phylogeny
+on three-state characters}. SIAM J. Discrete Math. (2011).
+\href{https://csiflabs.cs.ucdavis.edu/~gusfield/fullthreestate.pdf}{Author manuscript}.
+\bibitem{bfw} H. L. Bodlaender, M. R. Fellows and T. J. Warnow.
+\href{https://doi.org/10.1007/3-540-55719-9_80}{Two strikes against
+perfect phylogeny}. ICALP (1992).
+\bibitem{binary} \href{https://github.com/vltanh/phylogenetics-open-questions/blob/848e2e9d1f6f89e61fb6bcb972823b83e45f24d6/answers/packages/awasthi2012.1-radius-two/docs/paper.pdf}{Subquadratic excess for binary near-perfect phylogeny}.
+Formal Phylogenetics catalogue, research draft, Section 5.
+\end{thebibliography}
+\end{document}

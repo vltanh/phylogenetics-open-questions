@@ -1,0 +1,96 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Sharp substitution-count intervals from stationary LogDet}
+\author{Formal Phylogenetics research note}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Lockhart, Steel, Hendy and Penny asked how much change on a tree edge can be recovered from LogDet. Even with a known and common stationary distribution, the expected substitution count is generally unidentified. We determine the exact attainable interval on every edge simultaneously. Its endpoints are the edge's unscaled determinant length times the smallest and largest harmonic means of two distinct states' stationary probabilities.
+\end{abstract}
+
+\section{The quantities supplied by LogDet}
+For two taxa $x,y$, let $F_{xy}$ be the population joint probability matrix of their observed states. Lockhart et al.\ \cite[Methods, p.~606, eqs.~(1) and (3)]{Lockhart} first take $-\log\det F_{xy}$ and describe a marginal correction and a scale factor. They recover branch lengths in expected substitutions in the uniform stationary case and ask about edgewise change more generally in the Discussion (p.~610).
+
+We consider independent sites on a fixed finite tree with labeled leaves, a root at a vertex, and no degree-two vertices in the underlying unrooted tree. Every edge evolves by a continuous-time Markov chain on $k\ge2$ states. All edge generators have the same positive stationary distribution $\pi$, which is also the distribution at the root. The generators may vary from edge to edge and need not be reversible. Absorb edge duration into the generator $Q_e$: its time parameter runs from zero to one. The row sums of $Q_e$ are zero and its off-diagonal entries are nonnegative. Write
+\[
+ D_e=-\operatorname{tr}Q_e,\qquad
+ C_e=-\sum_i\pi_i(Q_e)_{ii}.
+\]
+The second quantity is the expected number of substitutions on $e$. Indeed the state distribution stays $\pi$, and in state $i$ the jump intensity is $-(Q_e)_{ii}$. This is the stationary specialization of the intensity integral in Kaehler et al.\ \cite[eqs.~(2)--(3)]{KYZH}. The determinant identity for the matrix exponential gives $\det(e^{Q_e})=e^{-D_e}$.
+
+For two leaves with a common ancestor $a$, let $P_x$ and $P_y$ be the ordered products of transition matrices on the paths from $a$ to $x$ and $y$. Conditional independence at $a$ gives $F_{xy}=P_x^{\mathsf T}\operatorname{diag}(\pi)P_y$. All marginals equal $\pi$. Therefore
+\begin{equation}\label{eq:path}
+ -\log\det F_{xy}+\sum_i\log \pi_i
+      =\sum_{e\in\operatorname{path}(x,y)}D_e.
+\end{equation}
+The left-hand side is $k$ times the marginal-corrected distance in the scale of Lockhart et al. Under this common-stationary-distribution assumption the original LogDet differs from the path sum by the same known constant for every pair. To get an interior edge length from the path sums, take leaves $a,b$ in different components at one endpoint and $c,d$ in different components at the other. Then $(d(a,c)+d(b,d)-d(a,b)-d(c,d))/2=D_e$. For a pendant edge use its leaf $x$ and leaves $y,z$ in different components off its interior endpoint, with $(d(x,y)+d(x,z)-d(y,z))/2$. A two-leaf tree has one distance and one edge. Thus the corrected distances supply the determinant length of every edge of this fixed topology.
+
+\section{Exact intervals}
+For $i<j$ put $h_{ij}=2/(\pi_i^{-1}+\pi_j^{-1})$. Write $h_-$ and $h_+$ for its minimum and maximum over all pairs. Equivalently, use the two smallest and the two largest entries of $\pi$, respectively.
+
+\begin{theorem}\label{thm:interval}
+For each fixed positive $\pi$, and prescribed nonnegative determinant lengths $D_e$, the vectors of all attainable expected substitution counts are exactly
+\[
+ \prod_e [D_e h_-,D_e h_+].
+\]
+Every such vector is attainable with reversible generators. If $D_e>0$ and every off-diagonal rate on $e$ must be strictly positive, replace its interval by the open interval when $h_-<h_+$ and by the same singleton when $h_-=h_+$. No strictly positive generator realizes $D_e=0$.
+\end{theorem}
+
+\begin{proof}
+Work first on one edge. Let $f_{ij}=\pi_i Q_{ij}$ for $i\ne j$ and $s_{ij}=(f_{ij}+f_{ji})/2$. Stationarity $\pi Q=0$ and the row-sum equation imply equality of total incoming and outgoing flow at each state. Thus $\sum_{j\ne i}s_{ij}=-\pi_i Q_{ii}$, and
+\begin{equation}\label{eq:pair}
+ C=2\sum_{i<j}s_{ij},\qquad
+ D=\sum_{i<j}(\pi_i^{-1}+\pi_j^{-1})s_{ij}.
+\end{equation}
+For $D>0$, $C/D$ is a convex combination of the $h_{ij}$, with weights $(\pi_i^{-1}+\pi_j^{-1})s_{ij}/D$. All weights are positive if the off-diagonal entries of $Q$ are positive. If $D=0$ every off-diagonal entry is zero and $C=0$.
+
+Conversely let $\lambda_{ij}$ be any nonnegative weights summing to one. Set $s_{ij}=D\lambda_{ij}/(\pi_i^{-1}+\pi_j^{-1})$ for each unordered pair. Set $Q_{ij}=s_{ij}/\pi_i$ for $i\ne j$ and choose the diagonals by zero row sums. This generator is reversible with stationary distribution $\pi$. It attains $C=D\sum_{i<j}\lambda_{ij}h_{ij}$. In the nonconstant case every strict interior convex combination can use all-positive weights: give a sufficiently small positive uniform mass to all pairs, then distribute the remaining mass over a minimizing and a maximizing pair. In the constant case uniform weights attain the unique value.
+
+Choose the generators independently on different edges. They preserve $\pi$ at every vertex, and the same determinant lengths give the same leaf LogDet values by \eqref{eq:path}. This proves the Cartesian-product statement.
+\end{proof}
+
+\begin{theorem}\label{thm:unique}
+If at least one edge has positive determinant length, the expected counts on all edges are uniquely determined by the leaf LogDet values and $\pi$ within this model class exactly when either $k=2$ or $\pi$ is uniform. For $k=2$ the multiplier is $2\pi_1\pi_2$. For uniform $\pi$ it is $1/k$.
+\end{theorem}
+
+\begin{proof}
+For two states there is only one unordered pair. If $\pi$ is uniform all the $h_{ij}$ equal $1/k$. For $k\ge3$, choose distinct states $i,j$ with $\pi_i\ne\pi_j$ and a third state $a$. Then $h_{ia}\ne h_{ja}$. Theorem~\ref{thm:interval} gives distinct attainable substitution counts on any positive-length edge, even with all-positive reversible rates.
+\end{proof}
+
+For example, take $\pi=(1,2,3,4)/10$. On an edge of determinant length $D$, the exact interval is $[2D/15,12D/35]$. Both endpoints are obtained by concentrating flow on one pair, and arbitrarily close approximations are possible with all substitution rates positive. Sorting the entries of $\pi$ and extracting the determinant length of each edge from four-point or pendant contrasts gives the intervals directly from the population input. The interval for the mean rate on an edge is obtained by dividing its count interval by a supplied duration. An unknown duration cannot be separated from the rate scale, since rescaling the instantaneous generator and inversely rescaling time preserves both the transition matrix and expected count.
+
+\paragraph{Relation to published results.}
+Tamura and Kumar \cite[eq.~(11) and Fig.~2]{TK} study a marginal-frequency-dependent rescaling of LogDet and compare it with the original correction. With four states and common $\pi$, their corrected multiplier on $D$ is $(1-\sum_i\pi_i^2)/3$. It returns the true count in the stationary equal-input submodel: if $Q_{ij}=\alpha\pi_j$ for $i\ne j$, then $D=3\alpha$ and $C=\alpha(1-\sum_i\pi_i^2)$. Kaehler et al.\ \cite{KYZH} compute expected substitutions from a fitted nonstationary generator and ancestral distribution. That method uses more information than leaf determinants. Here the determinant and the common stationary distribution are the entire input to the range calculation. The nonidentifiability applies to any broader model class containing this stationary subfamily. The sharp intervals concern that subfamily, where the same known distribution is stationary on every edge. We leave sharp partial identification for nonstationary branch generators and unknown ancestral compositions open.
+
+\paragraph{Credits.}
+Peter Lockhart, Mike Steel, Michael Hendy and David Penny posed the question. The-Anh Vu-Le directed the catalogue research. OpenAI Codex developed the argument, exact finite checks, manuscript, and Lean proofs.
+
+\paragraph{Formalization.}
+Lean checks the determinant identity for path matrices, the interval
+bounds and realizations for supplied determinant lengths, and the
+two-state or uniform criterion. The matrix exponential identity follows
+by differentiating its determinant at zero using the Leibniz formula and
+using multiplicativity along the one-parameter matrix exponential.
+The closed and strict intervals use symmetrized directed pair flows,
+with the two orientations counted consistently. The fixed-topology
+path extraction and expected-jump interpretation are given above.
+The pinned Lean build, axiom audit and all four Comparator targets passed.
+
+\begin{thebibliography}{9}
+\bibitem{Lockhart} P. J. Lockhart, M. A. Steel, M. D. Hendy and D. Penny.
+Recovering evolutionary trees under a more realistic model of sequence evolution.
+\emph{Mol. Biol. Evol.} 11, 605--612 (1994).
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a040136}{doi:10.1093/oxfordjournals.molbev.a040136}.
+\bibitem{TK} K. Tamura and S. Kumar. Evolutionary distance estimation under heterogeneous substitution pattern among lineages.
+\emph{Mol. Biol. Evol.} 19, 1727--1736 (2002).
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a003995}{doi:10.1093/oxfordjournals.molbev.a003995}.
+\bibitem{KYZH} B. D. Kaehler, V. B. Yap, R. Zhang and G. A. Huttley.
+Genetic distance for a general non-stationary Markov substitution process.
+\emph{Syst. Biol.} 64, 281--293 (2015).
+\href{https://doi.org/10.1093/sysbio/syu106}{doi:10.1093/sysbio/syu106}.
+\end{thebibliography}
+\end{document}

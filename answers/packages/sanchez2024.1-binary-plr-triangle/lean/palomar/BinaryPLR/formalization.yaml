@@ -1,0 +1,136 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "The triangle inequality fails for binary path-label reconciliation"
+  description: >-
+    A full negative answer to the binary triangle-inequality question for the
+    path-label reconciliation dissimilarity. One fixed triple of binary LCA
+    reconciliations on five genes and three species has PLR distances alpha,
+    2-alpha, and 3. A fixed triple on nine genes and five species has positive
+    distances 2-alpha, 1, and 4-alpha for every allowed weight, with triangle
+    deficit one. For independent nonnegative component weights u,v with u+v>0,
+    its deficit is u+v. Every gene identity is unique and every species occurs.
+    Smaller zero-distance examples and a distance-preserving quotient
+    impossibility are included.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["q-bio.PE", "math.CO"]
+  msc2020: ["92D15", "05C05"]
+
+sources:
+  - title: "The triangle inequality fails for binary path-label reconciliation"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/research/gdl-certified-results/sanchez2024.1-binary-plr-triangle"
+    relationship: other
+    note: "The accompanying draft docs/paper.pdf. Proposed resolution pending human review, not a published result."
+  - title: "The path-label reconciliation (PLR) dissimilarity measure for gene trees"
+    authors:
+      - "Alitzel López Sánchez"
+      - "José Antonio Ramírez-Rafael"
+      - "Alejandro Flores-Lamas"
+      - "Maribel Hernández-Rosales"
+      - "Manuel Lafond"
+    id: "doi:10.1186/s13015-025-00284-8"
+    type: article
+    location: "Algorithms for Molecular Biology 20 (2025), 16"
+    relationship: background
+    note: "Defines PLR and explicitly leaves the binary triangle inequality open. The examples use its general reconciliation class, without requiring minimum-duplication event labels or least duplication-resolved inputs."
+    author_endorsement: not-contacted
+  - title: "The Path-Label Reconciliation (PLR) Dissimilarity Measure for Gene Trees"
+    authors:
+      - "Alitzel López Sánchez"
+      - "José Antonio Ramírez-Rafael"
+      - "Alejandro Flores-Lamas"
+      - "Maribel Hernández-Rosales"
+      - "Manuel Lafond"
+    id: "doi:10.4230/LIPIcs.WABI.2024.20"
+    type: article
+    location: "LIPIcs 312 (WABI 2024), 20:1-20:21"
+    relationship: background
+    note: "Conference version underlying catalogue question sanchez2024.1."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Every numbered statement of the draft: the fixed nine-gene all-weight
+    violation and exact costs; the fixed five-gene all-weight violation and
+    positivity for alpha>0; the label and path zero-distance obstructions; and
+    the impossibility of a distance-preserving map into a space satisfying the
+    triangle inequality. Explicit finite certificates verify the species tree,
+    unique genes, species coverage, reconciliation constraints, species LCA maps,
+    all node correspondences, and costs. The real-valued module proves agreement
+    with the original PLR formula. The examples contain redundant duplication
+    edges; already least duplication-resolved inputs are outside the claim.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: "A main agent delegated parallel research. This subagent audited primary sources, constructed and strengthened the witnesses, wrote Lean proofs, the independent Python verifier, paper, and Palomar package. The main agent reviewed the model and strengthened the all-weight construction."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared Linux workspace"
+      prompting_notes: "Solve an unclaimed open GDL problem, strengthen the result, provide matching Lean and paper, and prepare a Palomar package."
+  spend_usd: "not tracked"
+  notes: "The solution library has no holes or additional axioms. Eight intentional sorry placeholders appear only in the independent Challenge. No human review or source-author endorsement is claimed."
+
+fidelity:
+  divergences: "None in the numbered claims: finite calculations and validity checks follow the explicit witnesses in the paper; algebraic results are first proved for general ordered additive weights, then specialized to real PLR."
+
+review:
+  status: self-assessed
+  reviewers: ["none"]
+  notes: "The writing agent and main agent checked statement alignment; these are AI reviews, not independent human review. A separate Python program checks all finite examples. See VERIFICATION.md for actual build and Comparator status."
+
+alignment:
+  namespace: "BinaryPLRChallenge"
+  statements:
+    - source: "Theorem 1: all-positive fixed binary PLR violation"
+      lean: "BinaryPLRChallenge.fixed_binary_plr_failure"
+      module: "BinaryPLR.Solution"
+      status: proved
+      note: "Exact individual costs are additionally proved by BinaryPLR.uniform_plr_costs."
+    - source: "Theorem 1: arbitrary nonnegative component weights"
+      lean: "BinaryPLRChallenge.fixed_binary_triangle_failure"
+      module: "BinaryPLR.Solution"
+      status: proved
+      note: "Together with uniform_weighted_margin and the exact cost table."
+    - source: "Theorem 1: triangle deficit u+v"
+      lean: "BinaryPLRChallenge.uniform_weighted_margin"
+      module: "BinaryPLR.Solution"
+      status: proved
+    - source: "Theorem 2: compact fixed binary PLR violation"
+      lean: "BinaryPLRChallenge.compact_binary_plr_failure"
+      module: "BinaryPLR.Solution"
+      status: proved
+      note: "Exact individual costs are additionally proved by BinaryPLR.compact_plr_costs."
+    - source: "Theorem 2: positivity for alpha>0"
+      lean: "BinaryPLRChallenge.compact_plr_positive"
+      module: "BinaryPLR.Solution"
+      status: proved
+    - source: "Lemma 3: zero-distance label obstruction"
+      lean: "BinaryPLRChallenge.label_zero_distance_obstruction"
+      module: "BinaryPLR.Solution"
+      status: proved
+    - source: "Lemma 4: zero-distance path obstruction"
+      lean: "BinaryPLRChallenge.path_zero_distance_obstruction"
+      module: "BinaryPLR.Solution"
+      status: proved
+    - source: "Corollary 5: no distance-preserving quotient"
+      lean: "BinaryPLRChallenge.no_distance_preserving_quotient"
+      module: "BinaryPLR.Solution"
+      status: proved
+
+acknowledgements: "Lean 4, Mathlib, and the original PLR authors."

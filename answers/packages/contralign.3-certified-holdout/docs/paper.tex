@@ -1,0 +1,122 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\RR}{\mathbb R}
+\title{Certified reuse of partially annotated pair-alignment fits\\in holdout regularization search}
+\author{Formal Phylogenetics research draft}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+CONTRAlign chooses feature-group penalties by repeatedly fitting a pair conditional random field and evaluating the held-out conditional log-likelihood. We enclose the validation losses for an entire box of penalties from a single parameter vector and its training and validation evaluations. The certificate uses a coordinatewise curvature bound specific to partial alignment annotations. It can apply when the unregularized training loss has negative curvature. A synthetic partially annotated example rules out all penalties in $[4,100]$ in comparison with penalty $1$.
+\end{abstract}
+
+\section{The training task}
+Do, Gross and Batzoglou~\cite{contralign} describe supervised pair-alignment learning with only trusted matched positions labeled. Their staged holdout procedure chooses a regularization constant for each feature group using repeated L-BFGS fits and validates by conditional log-likelihood (\S3.1, p.~167). Section~4, p.~172 cites this cost and proposes perceptron learning as a possible scalable alternative. Do, Foo and Ng~\cite{hyper} derive implicit hypergradients for the holdout problem, report experiments with CONTRAfold, and their method appears in released CONTRAlign~2.01~\cite{source}. The released training branch for log loss still invokes inner L-BFGS. Collins's structured perceptron~\cite{collins} and exact amortized inference~\cite{amortized} give alternatives when the training update itself uses decoding. We keep the conditional-likelihood objective and identify penalty regions whose inner fits may be skipped.
+
+Bounding a regularization path from previously fitted models is established for convex classification training and validation error~\cite{path}. The needed curvature hypothesis is delicate here because partial labeling gives a difference of log partition functions. We obtain a sufficient curvature bound from the probability mass of the permitted paths, apply it only on a region guaranteed to contain all relevant training minimizers, and use the held-out conditional likelihood with its own incomplete annotations.
+
+For each input pair $i$, let $A_i$ be the finite nonempty set of scoring paths in its alignment model, with $G_i\subseteq A_i$ the nonempty subset satisfying its labels. Multiple paths may have identical feature vectors. Write $x_i(a)\in\RR^d$ for a path's feature sum. For $B\subseteq A_i$, put
+\[
+ Z_{i,B}(w)=\sum_{a\in B} e^{w^\top x_i(a)},\qquad
+ h_i(w)=\log Z_{i,A_i}(w)-\log Z_{i,G_i}(w).
+\]
+Training and validation sums are $L$ and $H$. With diagonal penalty vector $c>0$, define
+\[
+ F_c(w)=L(w)+\tfrac12\sum_j c_j w_j^2.
+\]
+The same interval for several coordinates covers a feature group with a single penalty. A Cartesian box also covers the group-constrained points in it. The method can be used along one stage of the original search or for a jointly tuned set of groups. Reference estimates of $w$ may come from any optimizer.
+
+\section{Curvature with incomplete labels}
+Let $a_{ij}$ and $g_{ij}$ be upper bounds for the coordinate widths of $x_i$ on $A_i$ and $G_i$. Write $D_i=\sum_j a_{ij}$ and $G_i^{\rm sum}=\sum_j g_{ij}$. For any $R\ge0$, define
+\[
+ q_i(R)=\frac{|A_i\setminus G_i|}{|G_i|} e^{RD_i},\qquad
+ b_i(R)=\frac{q_i(R)}{1+q_i(R)},\qquad
+ k_j(R)=\frac14\sum_{i\in\mathrm{train}} b_i(R)G_i^{\rm sum}g_{ij}.
+\]
+On $\|w\|_2\le R$ the ratio of any outside-label factor to any accepted factor is at most $e^{RD_i}$, by Cauchy--Schwarz and $\|x_i(a)-x_i(a')\|_2\le D_i$. Consequently the rejected probability is at most $b_i(R)$.
+
+A covariance of feature vectors in a coordinate box of widths $r_j$ satisfies
+\[
+ v^\top\Cov(X)v=\operatorname{Var}(v^\top X)
+ \le\tfrac14\Big(\sum_j |v_j|r_j\Big)^2
+ \le \tfrac14 \Big(\sum_j r_j\Big)\sum_j r_j v_j^2.
+ \tag{1}
+\]
+The first bound follows by taking mean-square deviation from the midpoint of the projected range. The second is weighted Cauchy--Schwarz. Gradients of log partitions are conditional feature means and Hessians are their covariances, by termwise differentiation. Writing $p$ for the accepted probability, the law of total covariance gives
+\[
+ \Cov_{A_i}=p\Cov_{G_i}+(1-p)\Cov_{A_i\setminus G_i}
+       +p(1-p)(\mu_{G_i}-\mu_{A_i\setminus G_i})
+                    (\mu_{G_i}-\mu_{A_i\setminus G_i})^\top .
+\]
+When $G_i=A_i$, the loss vanishes. Otherwise the last two terms are positive semidefinite, so the example Hessian is bounded below by $-(1-p)\Cov_{G_i}$. By (1) this yields $\nabla^2 L(w)\succeq -\diag(k_j(R))$ on the ball. Applied to both covariances on the full feature box and summed, (1) also gives the global bound
+\[
+  -\diag(v_j)\preceq \nabla^2 H(w)\preceq \diag(v_j),\qquad
+  v_j=\tfrac14\sum_{i\in\mathrm{holdout}}D_i a_{ij}.
+  \tag{2}
+\]
+
+\begin{theorem}[Uniform holdout enclosure]\label{thm:box}
+Let $0<\ell_j\le c_j\le u_j$ and choose an anchor $z\in\RR^d$. Set
+\[
+ R=\max\{\|z\|_2,\sqrt{2L(0)/\min_j\ell_j}\},\qquad
+ m_j=\ell_j-k_j(R).
+\]
+Suppose every $m_j>0$ and write $M=\diag(m_j)$, $\|v\|_M^2=v^\top Mv$. For each $j$, define
+\[
+ s_j=\max\{|\partial_j L(z)+\ell_j z_j|,
+             |\partial_j L(z)+u_j z_j|\},
+ \qquad \rho=\Big(\sum_j s_j^2/m_j\Big)^{1/2}.
+\]
+Every penalty in the box has a unique global training minimizer $w_c$, and
+\[
+ \|w_c-z\|_M\le\rho,qquad
+ |H(w_c)-H(z)|\le
+  \rho\|\nabla H(z)\|_{M^{-1}}
+       +\tfrac12\rho^2\max_j v_j/m_j.
+ \tag{3}
+\]
+\end{theorem}
+
+\begin{proof}
+Each $h_i$ is nonnegative. Coercivity implies existence, and $F_c(w_c)\le F_c(0)=L(0)$ bounds the norm of every global minimizer by $R$. On the ball, the curvature bound just proved implies $\nabla^2F_c\succeq M$. Thus two distinct global minimizers would have a strictly smaller objective at their midpoint. The segment from $z$ to $w_c$ stays in the ball. Integrating its Hessian and using $\nabla F_c(w_c)=0$ gives
+\[
+ \|z-w_c\|_M^2\le \nabla F_c(z)^\top (z-w_c)
+       \le \|\nabla F_c(z)\|_{M^{-1}}\|z-w_c\|_M.
+\]
+The coordinate absolute residual is convex as a function of the penalty coordinate, so its maximum on an interval occurs at an endpoint. This gives the parameter bound. Integrating (2) along the same segment bounds the absolute second-order remainder of $H$ by $\frac12\|z-w_c\|_M^2\max_j v_j/m_j$. The first-order term is controlled by weighted Cauchy--Schwarz.
+\end{proof}
+
+\paragraph{Pruning and accuracy.}
+A box whose lower bound exceeds the upper bound for a candidate penalty can be discarded, including every candidate on a grid inside it. If two boxes' intervals overlap, either fit an improved anchor, subdivide, or retain both boxes. A failed curvature test leaves the box undecided. A finite cover by boxes with certified loss widths at most $\varepsilon$ gives an $\varepsilon$-optimal penalty by choosing a tested point in a box with the smallest upper bound. For a box attaining the smallest possible loss, its upper bound is at most that loss plus $\varepsilon$. Every tested point in the selected box is weakly better than that upper bound.
+
+Under a common strictly positive lower curvature bound on a compact initial penalty box and its enclosing ball, arbitrarily tight covers exist. At each subbox center use the actual training minimizer as anchor or an arbitrarily close approximation. The coordinate residuals are at most the subbox width times the bounded anchor norm, plus the center residual. Thus the bound in (3) tends uniformly to zero as widths and residuals tend to zero. The derivatives of the fixed finite-path validation loss are bounded on the enclosing ball. This conclusion is a tolerance guarantee and does not require isolated outer optima.
+
+\section{Evaluation without listing paths}
+For additive features on a finite alignment DAG let $Z_v$ be the total path weight entering vertex $v$, and $Y_v$ the weighted sum of feature vectors of those paths. Initialize the source by $(1,0)$ and process each edge $e:u\to v$ once in topological order, adding
+\[
+       (t_e Z_u,\ t_e(Y_u+Z_u x_e)),\qquad t_e=e^{z^\top x_e}.
+\]
+The formula follows by grouping paths by their last edge. For the constrained pass, use the permitted subgraph or a product with a finite-state annotation monitor. For trusted matched residue pairs, any edge consuming either specified residue must consume both in their required match. This is a subgraph filter, including models with an explicit match state. Finite path counts and coordinate widths use the same topological order with integer addition or coordinatewise extrema. Thus preprocessing and all loss-gradient computations take $O(dE)$ arithmetic operations for $E$ edges across the full and constrained graphs. Integer counts can grow with graph size and the statement is an arithmetic count. One evaluated vector gives bounds for many penalty boxes, using their endpoints and the shared training and validation statistics. A box can sometimes be excluded with an unevaluated training minimizer, as in the example below. The cost of fitting a new anchor, the number of boxes needed, and any net wall-clock improvement depend on the data and the solver.
+
+\paragraph{Synthetic checks.}
+Use lattice paths with horizontal, vertical, and diagonal moves and a feature equal to the number of diagonal moves. A $2$-by-$2$ training example requires its first pair to match, with $3$ admissible paths among $13$. A $2$-by-$3$ holdout example requires the match of the first and second positions, respectively. All other positions are unannotated. The point $z=0.6$ gives a validation upper bound below $1.799$ at $c=1$. The zero vector gives a validation lower bound above $1.985$ over all $c\in[4,100]$. The result excludes the entire interval without fitting any model inside it. The independent check compares all $97$ integer penalties in that range against literal path enumeration and scalar fits. It also compares $100$ other synthetic DAGs against path enumeration. The implementation rounds its certificate calculations outward.
+
+For a curvature example, use $200$ accepted scoring paths, half with feature $0$ and half with feature $2$, and one rejected path with feature $1$. The loss has negative curvature at zero. The theorem certifies curvature above $0.026$ over $[0.04,0.06]$ by accounting for accepted mass. Dropping the mass factor in the lower bound gives $k=1$ and cannot certify positive curvature here.
+
+\paragraph{Scope and credit.}
+This answers a restricted version of the original scalability problem by skipping certifiably unnecessary fits on penalty regions with adequate curvature. The prototype does not establish a runtime or accuracy comparison between perceptron and L-BFGS on protein alignment data, or address optimization over weakly regularized regions where the bound fails. Chuong B. Do, Samuel S. Gross and Serafim Batzoglou posed the question. The-Anh Vu-Le directed the work. OpenAI Codex developed the curvature certificate, checks, manuscript and Lean statements. Lean and Comparator compilation are deferred.
+
+\begin{thebibliography}{9}\small
+\bibitem{contralign} C. B. Do, S. S. Gross and S. Batzoglou. CONTRAlign: Discriminative training for protein sequence alignment. RECOMB, pp.~160--174, 2006. \href{https://doi.org/10.1007/11732990_15}{doi:10.1007/11732990\_15}.
+\bibitem{hyper} C. B. Do, C.-S. Foo and A. Y. Ng. Efficient multiple hyperparameter learning for log-linear models. NeurIPS 20, 2007. \href{https://papers.nips.cc/paper_files/paper/2007/file/851ddf5058cf22df63d3344ad89919cf-Paper.pdf}{Proceedings paper}.
+\bibitem{source} C. B. Do. CONTRAlign 2.01 source, \texttt{Config.hpp}, \texttt{OptimizationWrapper.ipp}, and \texttt{OuterOptimizationWrapper.ipp}. \href{https://contra.stanford.edu/contralign/contralign_v2_01.tar.gz}{Stanford University release}.
+\bibitem{collins} M. Collins. Discriminative training methods for hidden Markov models: theory and experiments with perceptron algorithms. EMNLP, 2002. \href{https://aclanthology.org/W02-1001/}{ACL Anthology}.
+\bibitem{amortized} K.-W. Chang, S. Upadhyay, G. Kundu and D. Roth. Structural learning with amortized inference. AAAI, 2015. \href{https://cogcomp.seas.upenn.edu/papers/CUKR15.pdf}{Author copy}.
+\bibitem{path} A. Shibagaki, Y. Suzuki, M. Karasuyama and I. Takeuchi. Regularization path of cross-validation error lower bounds. NeurIPS 28, 2015. \href{https://proceedings.neurips.cc/paper_files/paper/2015/file/82b8a3434904411a9fdc43ca87cee70c-Paper.pdf}{Proceedings paper}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,492 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\pred}{\mathop{\rm pred}}
+\title{Sparse WITCH-NG consensus with exact dense traceback ties}
+\author{The-Anh Vu-Le}
+\date{}
+\emergencystretch=2em
+\begin{document}
+\maketitle
+
+\begin{abstract}
+WITCH-NG computes a maximum-weight monotone matching between a query and a
+backbone alignment. Its published implementation compresses the active row and
+column coordinates, then fills their Cartesian product. We give a sparse
+replacement using one Bellman label per supported cell. Classical sparse
+dynamic programming supplies the optimum score. A boundary-sensitive
+selector reproduces the implementation's diagonal, up, left traceback priority.
+A prefix-maximum tree and one exact-column table implement that selector without
+storing a dense traceback matrix. For $r$ supplied cells, $b$ distinct supplied
+columns, and query length $n$, the dictionary-input implementation uses
+$O(r\log(r+1)+r\log(b+1)+n)$ arithmetic operations and $O(r+b+n)$ space.
+The score and traceback equivalence extends to deterministic rounded
+candidates. A local error bound gives a global loss bound against exact
+weights. On generated fragments with backbone width 960, a release build
+gave a median paired speedup of $64.01$ for matching and $1.114$ for the
+full alignment pipeline. Large profile ensembles left little time to save
+in the matcher.
+
+\end{abstract}
+
+\section{Question, prior work, and scope}
+
+Liu and Warnow propose replacing WITCH-NG's simple dynamic program by faster
+alignment implementations in their concluding discussion~\cite{witchng}.
+This is catalogue question \texttt{witch-ng.1}. WITCH-NG replaces WITCH's
+graph-clustering consensus heuristic by an exact polynomial dynamic
+program~\cite{witch,witchng}. That result concerns the earlier question
+\texttt{witch.4}.
+
+Visiting supported cells instead of a dense alignment grid is classical.
+Hunt and Szymanski give a sparse longest-common-subsequence algorithm~\cite{hunt}.
+Eppstein, Galil, Giancarlo, and Italiano develop sparse dynamic programming for
+sequence problems~\cite{sparse}. We make no novelty claim for weighted increasing
+chains, Bellman optimality, or prefix-maximum data structures. Fenwick's binary
+indexed tree supplies a familiar implementation of the prefix operation~\cite{fenwick}.
+The specific addition is an exact description of WITCH-NG's boundary-dependent
+traceback ties, together with a sparse module respecting those ties and the
+actual source-level score construction.
+
+The audited upstream revision is \texttt{301643d86d5e}
+(full hash in Ref.~\cite{code}).
+Its \texttt{src/matching.rs} compresses \emph{both} axes. If $a$ and $b$
+count active rows and columns, respectively, the reference grid has
+$\Theta(ab)$ cells. A single monotone input alignment of length $L$ still has $a=b=L$.
+
+Traceback equality assumes identical aggregated input weights.
+Parallel summation in the preceding stage may affect those weights
+across runs. The timing experiment keeps profile search, training,
+alignment and insertion layout fixed.
+
+\section{Audited model and sparse scores}
+
+Let $E\subseteq\N_{>0}^2$ be the finite set of supported cells. Coordinates in
+the mathematics are one based. The executable interface uses zero-based
+coordinates. A valid matched-pair list is a chain in the strict product order.
+$q\prec p$ means $q_1<p_1$ and $q_2<p_2$. Gap costs are zero. No unsupported
+cell may be matched. The source code admits a diagonal only for strictly positive
+weight, so zero and negative supplied keys are omitted from $E$.
+
+For selected HMM $h$, write $p_h$ for its adjusted probability and $c_h(j)$
+for the number of nongap characters in its local column corresponding to
+backbone column $j$. If $A_h$ is its monotone set of supported matches, the
+source constructs
+\[
+ w(i,j)=\sum_{h:(i,j)\in A_h}p_h c_h(j).
+\]
+Thus using $p_h$ alone changes the objective. For subset size $n_h$, bit score $s_h$ and
+reported set $R$ for the query, the formula in exact arithmetic is
+$p_h=n_h2^{s_h}/\sum_{g\in R} n_g2^{s_g}$. The code computes reciprocals
+of relative-mass sums and selects up to ten models, retaining their
+original normalization~\cite{code}.
+The mathematical results below allow arbitrary rational cell weights, with
+positive weights on $E$ for the upstream application.
+
+Each input HMM alignment uses each query position and backbone column at most
+once. Therefore, for $k$ input alignments,
+\[
+ |E|\leq\sum_{h=1}^k |A_h|\leq k\min(n,m).
+\]
+The union bound uses only the individual cardinality bounds and coverage
+of $E$. A single chain can have a distinct prefix optimum at each cell.
+
+For a cell $p$, define its endpoint value recursively by
+\begin{equation}\label{eq:bellman}
+ f(p)=w(p)+\max\bigl(\{0\}\cup\{f(q):q\in E,\ q\prec p\}\bigr).
+\end{equation}
+The recursion is well founded because predecessor rows are smaller. Let
+\begin{equation}\label{eq:rectangle}
+ F(I,J)=\max\bigl(\{0\}\cup
+ \{f(p):p\in E,\ p_1\leq I,\ p_2\leq J\}\bigr).
+\end{equation}
+An empty chain has weight zero. Lean stores chains in reverse order, with the
+final endpoint first.
+
+\begin{lemma}[Endpoint optimality]\label{thm:endpoint}
+For every $p\in E$, every chain ending at $p$ has weight at most $f(p)$, and
+some chain ending at $p$ has weight exactly $f(p)$.
+\end{lemma}
+
+\begin{proof}
+The upper bound follows by removing the last cell. A singleton has weight
+$w(p)\leq f(p)$. For a longer chain the preceding endpoint $q\prec p$ has chain weight
+at most $f(q)$, and adding $w(p)$ is bounded by~\eqref{eq:bellman}.
+For attainment, induct on the row of $p$. If the predecessor maximum is zero,
+use the singleton. Otherwise choose a predecessor attaining the finite maximum,
+apply induction to it, and append $p$.
+\end{proof}
+
+\begin{theorem}[Optimum in a rectangle]\label{thm:optimum}
+$F(I,J)$ is the greatest weight of a chain all of whose cells lie in
+$[1,I]\times[1,J]$.
+\end{theorem}
+
+\begin{proof}
+An empty chain is bounded by zero. The last endpoint of a nonempty chain lies
+in the rectangle, and Lemma~\ref{thm:endpoint} bounds its weight by the associated
+label and then by $F(I,J)$. Conversely, if the maximum in~\eqref{eq:rectangle}
+is zero, the empty chain attains it. Otherwise choose a maximizing endpoint and
+the chain from Lemma~\ref{thm:endpoint}. All its earlier cells lie below that
+endpoint and hence inside the rectangle.
+\end{proof}
+
+Let $D$ be the ordinary dense recurrence, with zero boundary values and
+\begin{align*}
+ D(I+1,J+1)=\max\{&D(I,J+1),D(I+1,J),\\
+ &D(I,J)+w(I+1,J+1)\text{ if }(I+1,J+1)\in E\}.
+\end{align*}
+An absent diagonal contributes zero, which is harmless because the other
+entries are nonnegative.
+
+\begin{theorem}[Dense value equivalence]\label{thm:dense}
+For all $I,J\geq0$, $D(I,J)=F(I,J)$.
+\end{theorem}
+
+\begin{proof}
+Every endpoint in the larger rectangle lies in the preceding row rectangle,
+the preceding column rectangle, or at its corner. The corner label, if allowed,
+equals $w(I+1,J+1)+F(I,J)$ by~\eqref{eq:bellman}. Thus $F$ satisfies the same
+recurrence. Positive coordinates give the same zero boundaries. Induction on
+the two rectangle dimensions proves equality.
+\end{proof}
+
+\section{Recovering the exact dense ties}
+
+The audited code tries a positive diagonal first, then the up predecessor,
+then the left predecessor. Only a strictly larger score changes its choice.
+Choosing an arbitrary maximum-weight chain can therefore change its output.
+For example, with zero-based cell weights
+\[
+ w(5,5)=10,\qquad w(2,5)=10,\qquad w(1,6)=1,
+\]
+the dense compressed traceback chooses $(2,5)$, while preferring the greatest
+last row among greatest-column optimum endpoints chooses $(5,5)$.
+
+Fix a rectangle with optimum $V>0$, and let $S$ be the set of endpoints with
+label $V$. Only endpoints eligible for the current rectangle are considered.
+Define the \emph{boundary selector} as follows. If an eligible endpoint of $S$
+is in column $J$, choose the greatest row among those endpoints. Otherwise
+choose the least eligible row, then the greatest column on that row.
+
+\begin{theorem}[Boundary selector]\label{thm:selector}
+For any set $S$ of positive-coordinate points, the following recursive
+first-endpoint walk returns exactly the endpoint specified by the boundary
+selector, whenever an eligible endpoint exists. At $(I,J)$, take the diagonal
+if $(I,J)\in S$. Otherwise move up if an eligible endpoint remains in the
+previous-row rectangle, and move left otherwise. The selected endpoint is
+unique. For $S=\{p\in E:f(p)=F(I,J)\}$ this walk is precisely the first-match
+part of the dense diagonal/up/left traceback.
+\end{theorem}
+
+\begin{proof}
+For the recursive characterization, induct on the walk. A diagonal at the
+corner has the greatest possible row in the boundary column. On an up move,
+the missing corner ensures that the set of maximizing boundary-column points
+is unchanged. If that set is empty, the selected point in the smaller rectangle
+has smaller row than any newly included point. Its row and column preferences
+therefore remain valid.
+
+On a left move, no eligible point has smaller row than $I$, and the corner is
+absent. Hence all eligible points are on row $I$ and in columns at most $J-1$.
+The selector on the smaller rectangle chooses the greatest of those columns,
+as required. A walk exists because each move reduces a coordinate and a
+nonempty eligible set remains. The selector is unique by mutual row and column
+inequalities in each of its two cases. These observations prove both directions
+of the characterization.
+
+To connect the walk to numeric dense guards, Theorem~\ref{thm:dense} gives
+\[
+ (I,J)\in S\quad\Longleftrightarrow\quad
+ (I,J)\in E\ \text{and}\ D(I-1,J-1)+w(I,J)=D(I,J).
+\]
+For $D(I,J)>0$, an endpoint of $S$ exists in the previous-row rectangle exactly
+when $D(I-1,J)=D(I,J)$. The forward direction uses the endpoint bound. The
+reverse direction uses attainment of the positive finite maximum. These are
+the source code's diagonal and up tests. The remaining case is its left move.
+\end{proof}
+
+\begin{corollary}[Whole traceback]\label{thm:trace}
+Stop at zero score. Applying the boundary selector and recursing to the rectangle
+strictly before each selected cell, gives the same matched-pair list as the
+dense traceback. That list exists, is unique, is feasible, and has weight
+$F(I,J)$.
+\end{corollary}
+
+\begin{proof}
+The first selected endpoints agree by Theorem~\ref{thm:selector}. After either
+method takes that diagonal, its predecessor rectangle is the same. Induction
+on the row bound gives agreement of the remaining list and termination.
+Selector uniqueness gives list uniqueness. Each appended endpoint is strictly
+larger in both coordinates than every point in its predecessor rectangle, so the list
+is feasible. Equation~\eqref{eq:bellman} and the zero-score empty case give its
+weight by induction.
+\end{proof}
+
+\section{Sparse implementation and resource analysis}
+
+Compress the sorted supplied column coordinates to $1,\ldots,b$. Keep even
+supplied zero-weight coordinates. With equal positive keys $(1,1),(2,1)$
+the selected endpoint is $(2,1)$. Supplying the additional key $(1,2)$
+of weight zero makes the second column the right boundary, so $(1,1)$
+wins. Process supported cells in
+increasing row order. All predecessor queries for one row are completed before
+any label from that row is inserted. This prevents matching a query position
+more than once.
+
+Two summaries suffice. A prefix tree stores the best endpoint under the order
+\[
+ (\text{score},-\text{row},\text{column}),
+\]
+and a table for each exact column stores its best endpoint under
+$(\text{score},\text{row})$. To query a predecessor rectangle ending in column
+$t$, obtain the prefix winner $g$. If the exact-column winner at $t$ has the
+same score, return it. Otherwise return $g$. This implements
+Theorem~\ref{thm:selector}. For an input cell $p$ in compressed column $t$, query
+$t-1$, set $f(p)=w(p)+f(\pred(p))$, and store the returned endpoint as its
+predecessor. The final query uses the last supplied column. Following the stored
+pointers yields the query-to-backbone map, with unmatched residues marked $-1$.
+
+The binary indexed tree invariant is that entry $t$ stores the best inserted
+endpoint in columns $t-\operatorname{lowbit}(t)+1,\ldots,t$ under the general
+order. Point insertion visits every containing entry, replacing its value by
+the better endpoint. Prefix query visits disjoint intervals whose union is the
+requested prefix. Taking their maximum gives its winner. Since insertion only
+adds candidates, no inverse operation is needed. The separate column table has
+the immediate analogous invariant. Row batching means that all inserted cells
+have strictly smaller query coordinate than the cell being evaluated. These
+invariants implement the sparse Bellman and selector specifications.
+
+Sorting the dictionary input and its columns costs $O(r\log(r+1))$ comparisons.
+There are at most $r$ predecessor queries, $r$ insertions, and one final query.
+Each visits $O(\log(b+1))$ tree entries. Pointer recovery and the output map cost
+$O(r+n)$. Storage consists of the sparse input, one label and pointer per
+positive cell, two column arrays, and the output map, using $O(r+b+n)$ space. The bounds assume linear enumeration of the keys. For a Rust hash
+table with excess capacity, add the cost of scanning its allocated
+buckets. Rational arithmetic can require growing bit lengths.
+The Rust interface expects coordinates in range and columns representable
+as signed 32-bit output positions. The pipeline expects a backbone with
+no all-gap columns and dimensions within its index types.
+
+\section{Rounded candidates and exact traceback}
+
+Let $u_p:\Q\to\Q$ be any deterministic extension at a supported cell $p$.
+In the dense recurrence replace the diagonal sum by $u_p(D^-_p)$, where
+$D^-_p=D_u(p_1-1,p_2-1)$ uses the modified dense value $D_u$.
+In the sparse recurrence put
+\[
+ f_u(p)=u_p\bigl(\max(\{0\}\cup\{f_u(q):q\in E,\ q\prec p\})\bigr).
+\]
+Write $F_u$ for the maximum of zero and these labels in a rectangle.
+Use the same diagonal, up, left tests with equality to the current
+value and stop at zero. For the sparse trace apply the boundary selector
+to the maximizing labels and recurse strictly northwest of the chosen
+endpoint, stopping at zero. Define the score of a chain by starting at
+zero and applying its extensions in increasing order.
+
+\begin{theorem}[Transfer to point-dependent extensions]\label{thm:extension}
+Let $E$ have positive coordinates. Define the effective weights
+\[
+ g(p)=u_p(D^-_p)-D^-_p.
+\]
+\begin{enumerate}
+\item[(a)] The ordinary dense values and endpoint labels with weights
+$g$ equal $D_u$ and $f_u$, respectively. Hence $F_u=D_u$.
+\item[(b)] The sparse trace is exactly the list of matches returned by
+the numeric dense walk, including ties. It is admissible and its score
+under successive extensions equals $D_u$.
+\item[(c)] If each $u_p$ for $p\in E$ is nondecreasing, this score is
+greatest among all admissible chains.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For (a), induct on the dense rectangle. With the northwest value
+fixed by induction, adding $g(p)$ gives exactly $u_p(D^-_p)$.
+The other candidates are unchanged. Induct next on the row of $p$.
+All sparse predecessor labels agree with those for $g$ by induction.
+Their maximum with zero is the ordinary rectangle optimum strictly
+northwest of $p$, namely $D^-_p$ by Theorem~\ref{thm:dense} and
+the dense identity. This proves equality of the endpoint labels.
+
+For (b), a diagonal attains the current value precisely when the corner
+belongs to the maximizing set. At positive current value, an up move
+preserves the score precisely when the smaller rectangle contains a
+maximizer. These are the numeric guards of Theorem~\ref{thm:selector}
+applied to $g$. On a left move a maximizing endpoint remains in the
+smaller rectangle, so that move also preserves the value. The walk
+therefore takes exactly the selected diagonal. Induction on the
+predecessor rectangle proves equality of the complete lists, with
+admissibility from Corollary~\ref{thm:trace}. Starting with zero on
+the empty list, each matched endpoint applies $u_p$ to $D^-_p$ and
+attains its label.
+
+For (c), the score of a singleton ending at $p$ is at most $f_u(p)$
+by monotonicity. For a longer chain ending at $p$, induction bounds
+the preceding score by its endpoint label. Applying $u_p$ preserves
+the inequality to $f_u(p)$. Take the maximum with zero and use (a)
+and (b).
+\end{proof}
+
+\begin{theorem}[Loss against exact weights]\label{thm:loss}
+Suppose $\varepsilon\ge0$ and $|g(p)-w(p)|\le\varepsilon$ at every
+supported cell. In an $I$ by $J$ rectangle every admissible chain
+has at most $\min(I,J)$ cells. If $L$ is the sparse trace under $u$,
+then its weight under $w$ satisfies
+\[
+ D_w(I,J)-\sum_{p\in L}w(p)\le 2\min(I,J)\varepsilon .
+\]
+\end{theorem}
+\begin{proof}
+Strict growth of the positive integer coordinates bounds the length
+by each axis. Thus replacing $g$ by $w$ on a fixed chain changes the
+sum by at most $\min(I,J)\varepsilon$. The returned chain maximizes
+the sum for $g$ by Theorem~\ref{thm:extension}(a), the common selector
+and Corollary~\ref{thm:trace}. Apply the estimate to that chain and to
+a maximizing chain for $w$. This argument does not require monotonicity.
+\end{proof}
+
+\paragraph{Application to binary64.}
+Fix the same finite input weights, the same compressed coordinates,
+rounding to nearest with ties to even, gradual underflow and finite
+candidate sums. Regard representable values as rationals. Let $u_p(x)$
+round $x+w(p)$ to the finite binary64 lattice with saturation outside
+its range. The map is nondecreasing. Saturation is immaterial for finite
+nonoverflowing candidates. Every positive-weight diagonal has a positive
+candidate, so a zero-score rectangle contributes no matches even if the
+upstream walk continues along its axes. Rounding may absorb a positive
+increment. It is essential to keep that cell in $E$ even when $g(p)=0$.
+
+For example, in one-based coordinates take weights $2^{53},1,1/2$ at
+$(1,1),(2,2),(2,3)$, respectively. Each second-row extension rounds
+to $2^{53}$. The diagonal tie at $(2,3)$ loses $1/2$ against the exact
+optimum. The error in Theorem~\ref{thm:loss} is measured in rational
+arithmetic at the actual northwest values. The theorem compares
+aggregated weights and excludes errors from forming the input map.
+The model in Lean represents deterministic rational extensions.
+The binary64 interpretation, Rust implementation and Fenwick array
+invariants are separate arguments.
+
+\section{End-to-end evaluation}
+
+\paragraph{Matched executables.}
+The release build uses Rust 1.85.1, the upstream lockfile and HMMER 3.4.
+A switch at the call to the consensus solver selects the unmodified
+upstream matcher or the sparse implementation. A separate check runs
+both on the same aggregated map and compares the entire assignment
+vector for each query. The Rust tests exercise missing, negative and
+zero keys, ties on compressed grids, subnormal values, absorbed increments
+and overflow rejection. Independent Python checks compare exact results
+with dense tables and exhaustive chains.
+
+For isolated maps of side 4096 with unit weights at nonnegative offsets
+$0,1,4,16,64$ from the diagonal, median times were 108.86 ms for the
+dense matcher and 1.37 ms for sparse. On a fully supplied unit matrix
+of side 512 the corresponding times were 17.41 and 12.80 ms. Both return
+the identity. Alternate order for six paired measurements after a warmup,
+cloning each input before starting the clock. This measures sorting or
+compression, dynamic programming and traceback. The full matrix
+illustrates how the relative benefit can shrink on dense support.
+
+\paragraph{Workloads.}
+Generate a uniform DNA string of width $W$. For each group of 16 backbone
+rows form a template by substituting each letter with probability 0.27.
+Choose replacements uniformly among the other letters. For each backbone
+row independently substitute from its template with probability 0.055
+and replace sites by gaps with probability 0.04. Provide a guide tree
+formed by recursive midpoint splits. For each query choose a uniform
+template, substitute with probability $p$, draw a uniform integer length
+between $W/2$ and $W$, and take a substring with uniform valid start.
+At each site insert a uniform letter before it with probability 0.04
+and independently delete the site with probability 0.08. Use seeds
+20331 through 20333 for each panel. The configurations share seeds
+and the repetitions share inputs.
+
+\paragraph{Protocol.}
+Run \texttt{witch-ng add} on an AMD Ryzen 9 9955HX3D with two workers
+and affinity to logical CPUs 6 and 8. Use four paired repetitions per
+input, alternating which method starts. Each run builds its models in a
+fresh directory. Match time covers the parallel call that consumes the
+aggregated maps and collects the query assignments. Wall time spans
+process invocation through exit, including training, search,
+\texttt{hmmalign}, weight aggregation, consensus and output, given
+the backbone alignment and guide tree. Exclude generation and validation.
+The untimed check compares both assignments on each query. All timed
+alignment digests match the check output and a separate build of the
+upstream Rust source.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.3pt}
+\begin{tabular}{rrrrrrrrrrrr}
+\toprule
+\multicolumn{5}{c}{Input}&\multicolumn{3}{c}{Match (ms)}&
+\multicolumn{4}{c}{Wall (s)}\\
+$N$ & $Q$ & $W$ & $p$ & $H$ & Dense & Sparse & Ratio &
+Dense & Sparse & Ratio & Range\\
+\midrule
+16&128&240&0.15&3&12.44&0.68&18.08&0.151&0.138&1.088&1.028 to 1.464\\
+16&64&960&0.15&3&116.92&1.82&64.01&1.062&0.959&1.114&1.072 to 1.319\\
+64&96&480&0.15&15&36.36&1.55&23.19&1.355&1.313&1.030&0.987 to 1.055\\
+256&128&240&0.15&63&11.87&0.99&11.66&2.741&2.724&1.004&0.969 to 1.033\\
+128&64&480&0.30&31&20.28&1.05&19.38&1.503&1.473&1.015&1.004 to 1.071\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent
+$N,Q,H$ denote backbone rows, queries and fitted models. Times are
+medians. Each ratio is the median of paired dense time divided by
+sparse time. Range gives the minimum and maximum paired wall ratios.
+
+The long-fragment panel shows a consistent wall-time gain. In the
+63-profile panel, matching took under one percent of the original
+wall time. Its median wall ratio is close to one and some sparse runs
+were slower. The workload, implementation and machine all matter.
+The pinned matcher traverses a column-major array with column as the
+inner index. Differently laid out dense implementations can have
+different costs. These measurements concern generated inputs.
+They give no estimate of biological alignment quality or universal
+speedup.
+
+\paragraph{Verification scope.}
+The file \texttt{THEOREM\_MAP.md} associates the mathematical results with Lean declarations.
+The independent Challenge imports Mathlib. The Solution imports the
+proof library. The implementation directory contains the patch, test
+programs and timing records.
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{witchng} B. Liu and T. Warnow. WITCH-NG: efficient and accurate alignment
+of datasets with sequence length heterogeneity. \emph{Bioinformatics Advances}
+3(1), vbad024, 2023. \href{https://doi.org/10.1093/bioadv/vbad024}{doi:10.1093/bioadv/vbad024}.
+\bibitem{witch} C. Shen, M. Park, and T. Warnow. WITCH: Improved Multiple Sequence
+Alignment Through Weighted Consensus Hidden Markov Model Alignment.
+\emph{Journal of Computational Biology} 29(8), 782--801, 2022.
+\href{https://doi.org/10.1089/cmb.2021.0585}{doi:10.1089/cmb.2021.0585}.
+\bibitem{hunt} J. W. Hunt and T. G. Szymanski. A fast algorithm for computing
+longest common subsequences. \emph{Communications of the ACM} 20(5), 350--353,
+1977. \href{https://doi.org/10.1145/359581.359603}{doi:10.1145/359581.359603}.
+\bibitem{sparse} D. Eppstein, Z. Galil, R. Giancarlo, and G. F. Italiano.
+Sparse dynamic programming I: linear cost functions. \emph{Journal of the ACM}
+39(3), 519--545, 1992.
+\href{https://doi.org/10.1145/146637.146650}{doi:10.1145/146637.146650}.
+\bibitem{fenwick} P. M. Fenwick. A new data structure for cumulative frequency
+tables. \emph{Software: Practice and Experience} 24(3), 327--336, 1994.
+\href{https://doi.org/10.1002/spe.4380240306}{doi:10.1002/spe.4380240306}.
+\bibitem{code} B. Liu. WITCH-NG source code, revision
+\texttt{301643d86d5eca66d294ac8a2dc2dd119fa3ef42}.
+Files \texttt{src/matching.rs}, \texttt{src/adder.rs}, and
+\texttt{src/score\_calc.rs}.
+\href{https://github.com/RuneBlaze/WITCH-NG/tree/301643d86d5eca66d294ac8a2dc2dd119fa3ef42}{Pinned source}.
+\end{thebibliography}
+
+\end{document}

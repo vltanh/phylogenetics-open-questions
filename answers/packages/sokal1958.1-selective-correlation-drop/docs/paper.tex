@@ -1,0 +1,270 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\R}{\mathbb R}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\title{Testing the drop in mean correlation along a Sokal--Michener admission path}
+\author{Formal Phylogenetics research draft}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Sokal and Michener seeded a group with the most correlated pair of species
+and added the species of largest mean correlation to its members.
+They set the limit of a group by an empirically significant fall in the
+admission level. We derive a conditional sampling law for that fall.
+Holding the other species and the entering species' transverse direction
+fixed reduces every seed and admission comparison to a quadratic
+inequality in one real variable. Exact tail probabilities follow from
+one-dimensional interval masses. For a spherical candidate the required
+masses are differences of beta distribution functions. The same selection
+calculation admits other calibrated candidate laws. This is a Partial contribution
+to the original sampling-law question: it requires a supplied conditional law
+and does not establish a model for actual same-group membership or the later
+composite-group hierarchy.
+\end{abstract}
+\section{The admission rule and its null model}
+Sokal and Michener's variable-group procedure starts with the maximum
+pairwise correlation. It admits one species at a time by maximum mean
+correlation with the current group. The proposed boundary is a drop from
+the preceding admission level to the next, with the seed correlation as
+the first level \cite[p.~1424]{sokal}. The authors also constructed higher
+hierarchical levels by regrouping variables and recomputing correlations
+\cite[pp.~1425--1428]{sokal}. Our test concerns a sequence of admissions
+on one supplied character matrix. Complete, equally weighted characters
+give a particularly simple Pearson geometry.
+
+For $p\ge3$ characters, center each nonconstant species row and divide by
+its Euclidean norm. The resulting vector $x_i$ is a unit vector in the
+$d=p-1$ dimensional space orthogonal to the all-ones row. The Pearson
+correlation is $\ip{x_i}{x_j}$. Write
+$g_G=|G|^{-1}\sum_{i\in G}x_i$ for a nonempty group's mean direction vector
+and $\rho=\|g_G\|$. Its norm may be less than one.
+
+We examine a \emph{specified} step. Enumerate possible ordered prefixes,
+including the identity of the final entrant $j$. When calculating for a
+particular prefix, fix all row vectors other than $x_j$. Its proposed
+preceding group $G$ is then fixed by the prefix labels, even before
+requiring that the prefix actually wins. If $\rho>0$ put $e=g_G/\rho$.
+This axis uses only the fixed other rows and the proposed labels. Fix
+also a unit transverse direction $v\perp e$ and parametrize the candidate by
+\[
+ c=2u-1,\quad h=\sqrt{1-c^2},\qquad x_j(u)=c e+h v,\qquad 0<u<1.
+\]
+The null supplies the law $\nu$ of $u$ conditional on the other rows and
+this transverse direction, \emph{before} the proposed path is imposed.
+It must apply to this candidate under that conditioning. A model
+describing plausible members of a group can supply such a law. The
+rotational null models an independent, uniformly directed candidate.
+Its usual polar construction takes $U\sim\mathrm{Beta}(a,a)$,
+$a=(d-1)/2$, independently of the uniform transverse direction. This is
+the classical sphere-coordinate law expressed on $[0,1]$
+\cite[Lemmas 11--12]{cai}. Our formalization specifies this null by its
+polar construction. We use the correspondence with spherical surface
+measure as cited background. Mere isotropy of the covariance is weaker
+than uniform orientation, as Theorem~6 illustrates.
+
+\begin{theorem}
+(a) The admission level at $x$ is $\ip{x}{g_G}$. For the meridian above
+it is $\rho(2u-1)$.
+(b) $B_a=\mathrm{Beta}(a,a)$ is an atom-free probability law for $a>0$.
+For an unselected candidate from this angular law and $\rho>0$, the
+probability of level at most $t$ is $F_a((1+t/\rho)/2)$, where $F_a$
+is the beta distribution function including its constant tails.
+(c) With $m$ independent candidates and a group fixed independently of
+all of them, the probability that every level is at most $t$ is the
+$m$th power of that quantity.
+(d) If $g_G=0$ every candidate level is zero.
+\end{theorem}
+\begin{proof}
+Inner products are linear in their arguments. Taking the inner product
+with $g_G=\rho e$ retains only the axial component. The beta law has a
+normalized density for positive shapes. Solving $\rho(2u-1)\le t$ gives
+the interval in (b). The event in (c) is a product of $m$ such intervals.
+The zero vector has zero inner product with every candidate.
+\end{proof}
+
+\section{Recovering the selection event}
+Fix a deterministic priority order on pairs and on taxa to resolve ties.
+Consider a proposed seed $i_1,i_2$ followed by distinct entrants
+$i_3,\ldots,i_{k-1},j$. Its seed competes with all eligible unordered
+pairs, including pairs containing $j$. On each subsequent admission
+compare its proposed winner with every remaining taxon, including $j$
+until its admission. A comparison with a higher-priority rival requires
+a strict win. An equal score beats a lower-priority rival.
+\begin{theorem}
+(a) Every off-diagonal pair score on the meridian has the form
+$c_0+c_1c+c_2h$. Averaging the three coefficients averages the scores.
+(b) Form a list of inequalities by requiring each winning pair or
+candidate score minus each competing score to be positive or nonnegative
+according to the tie priority. Their intersection $R$ in $u$ equals the
+event that the original greedy procedure realizes the specified seed
+and admission prefix, including the final entrant.
+(c) Let $b$ be the preceding admission level, using the seed correlation
+at the first admission. The actual drop for this entrant is
+$D(u)=b-\rho(2u-1)$.
+\end{theorem}
+\begin{proof}
+Pairs omitting $j$ have constant scores. A pair involving $j$ and a
+fixed row $x_i$ has coefficients $(0,\ip e{x_i},\ip v{x_i})$.
+Linearity gives the mean coefficients. Each listed comparison is precisely
+the test needed for its proposed winner to win that competition. After
+a win insert the winner into the group and remove it from the remaining
+list. Induction recovers all admissions, starting from the actual maximum
+pair. The previous entrants exclude $j$, so $b$ is a fixed score computed
+from those rows. Apply Theorem~1(a) to the new entrant.
+\end{proof}
+
+\begin{theorem}
+(a) Put $u=(1+z^2)^{-1}$, $z\ge0$. This parametrizes $0<u\le1$.
+For every comparison with coefficients $(c_0,c_1,c_2)$ its score is
+$Q(z)/(1+z^2)$, where
+\[
+ Q(z)=(c_0-c_1)z^2+2c_2z+c_0+c_1.
+\]
+Thus $u\in R$ precisely when all the required strict or weak signs hold
+for their polynomials.
+(b) For $M$ comparisons the union of real roots of their nonzero
+polynomials has at most $2M$ members.
+(c) Whenever a closed interval $[x,y]\subseteq[0,\infty)$ avoids
+these roots, its endpoints have the same selection decision.
+\end{theorem}
+\begin{proof}
+Choose $z=\sqrt{(1-u)/u}$ for the inverse. Substitution gives
+$c=(1-z^2)/(1+z^2)$ and $h=2z/(1+z^2)$. The denominator is positive.
+Each nonzero polynomial has degree at most two. Between roots its sign
+cannot change by the intermediate value theorem. Identically zero
+comparisons obey their specified weak or strict rule everywhere.
+\end{proof}
+One implementation sorts the interval endpoints at which individual
+inequalities start or cease to fail, counts failed inequalities between
+endpoints, and retains the pieces having count zero. Individual roots
+are checked directly when they carry mass. Under atom-free laws,
+their inclusion does not affect the integrals.
+
+\section{The conditional drop test}
+\begin{theorem}
+(a) Suppose $\rho>0$ and $\nu(R)>0$. Conditional on the fixed other
+rows, transverse direction, and the actual greedy seed and admission prefix,
+\[
+ \pr\{D\ge t\mid\text{prefix}\}
+ =\frac{\nu\big(R\cap(-\infty,(1+(b-t)/\rho)/2]\big)}{\nu(R)} .
+\]
+(b) For any finite atom-free $\nu$ with positive mass on $R$ and
+$0<\alpha<1$, some drop threshold has conditional tail exactly $\alpha$.
+(c) For any atom-free real probability law $\mu$ with distribution
+function $F$, $\mu\{u:F(u)\le\alpha\}=\alpha$ for $0<\alpha<1$.
+In particular the upper-tail probability in (a), evaluated at the
+observed drop, is an exact conditional $p$-value for such $\nu$.
+\end{theorem}
+\begin{proof}
+Theorem~2 identifies the conditioning event and the actual drop.
+Normalize the restriction of $\nu$ to $R$ and solve the upper-tail
+inequality for $u$. This proves (a). The restricted and normalized
+measure $\mu$ is an atom-free probability law. Its CDF is continuous:
+its jump at any point is that point's mass. Its limits are zero and one,
+so every interior value is attained. If $F(v)=\alpha$, the threshold
+$b-\rho(2v-1)$ proves (b). For (c), the set $\{F\le\alpha\}$ includes
+$(-\infty,v]$. For any $\alpha<\gamma<1$ take $F(w)=\gamma$; monotonicity
+puts that set inside $(-\infty,w]$. Hence its mass is both at least
+$\alpha$ and at most every such $\gamma$. At the observed drop, (a)
+evaluates $F$ at the observed $u$.
+\end{proof}
+If $\rho=0$, the drop equals $b$ deterministically. Its upper tail at the
+observed drop is one. The two polar endpoints of a nonzero axis have zero
+probability under the rotational null. For a law with atoms, (a) still
+provides an inclusive tail whenever the candidate direction is specified.
+
+\begin{theorem}
+For a predeclared finite set of admission steps, let $E_i$ be the event
+of signalling a drop at step $i$, and suppose the common null law gives
+$\pr(E_i)\le\alpha_i$. Then the probability of any signal, including
+one used as the first stopping boundary, is at most $\sum_i\alpha_i$.
+\end{theorem}
+\begin{proof}
+Apply the union bound to the events and sum their individual bounds.
+\end{proof}
+For example, under an independent spherical null for all taxa, apply
+the conditional test to each specified step of the full, un-stopped
+growth path. Each prefix calculation uses its own fixed labels and
+conditioning information. On averaging the conditional probabilities
+over those possibilities the same per-step bounds hold. One can stop
+at the first signal using a preassigned error budget. This procedure
+addresses the search over group size. It requires a joint null supporting
+the per-step model. Correlated or discretely coded characters may require
+a different angular law. The paper of 1958 does not supply one.
+
+\begin{theorem}
+There are two distributions on unit directions in two dimensions with
+zero mean and second-moment matrix $I/2$ whose levels against the fixed
+direction $(1,0)$ have different laws. Their probabilities of level zero
+are $1/2$ and $0$.
+\end{theorem}
+\begin{proof}
+Assign equal mass to the four signed coordinate-axis directions. In the
+second law assign equal mass to $(\pm1/\sqrt2,\pm1/\sqrt2)$ with all
+four sign combinations. Directly summing the coordinates, their squares
+and their products verifies both moment claims. Only the first law
+places mass on a zero first coordinate.
+\end{proof}
+
+\section{Verification and formal scope}
+The pinned Lean 4.37.0-rc1 build and all twenty original targets pass
+con-ron, NanoDa and the default Lean kernel. An enforcing audit imports all
+seven library modules and Solution with \texttt{import all} and checks all
+212 public and private declarations against the three standard permitted
+axioms. All 31 original theorem and lemma statements and every library
+source byte are preserved. No theorem or mathematical model was weakened.
+The independent numerical checker passes 80 proposed prefixes with 61 full
+greedy reruns each, plus boundary cases. Its floating-point quadratic roots
+and SciPy beta masses are not a certified extraction of the Lean proof.
+
+The formal spherical null is specified by its beta-polar construction;
+its correspondence with rotation-invariant surface measure is cited
+background. The scan theorem is a union bound under supplied unconditional
+per-step budgets; it does not construct the joint sampling model or its
+conditional disintegration. The exact tail theorem accepts a calibrated
+conditional meridian law as input, rather than deriving a group-membership
+law from the 1958 empirical data. Higher composite-group levels, dependent
+or discretely coded characters and uncalibrated plug-in nulls remain outside
+this result. The original catalogue question and PR therefore remain open
+with a Partial model-specific advance. No external registry submission,
+source-author endorsement or human specialist review is claimed.
+
+\section{Prior work and interpretation}
+The beta projection and order statistic in Theorem~1, the probability-integral transform and the union bound are classical.
+Gao, Bien and Witten condition on hierarchical clustering to test a
+contrast between selected cluster means \cite{gao}. Kimes et al. use
+null simulation to assess splits in hierarchical clustering
+\cite{kimes}. Clarke, Somerfield and Gorley developed similarity-profile
+permutations for evidence of multivariate structure \cite{clarke}.
+Our statistic is the fall between successive admission levels in the
+1958 variable-group procedure. Explicit quadratic constraints incorporate
+the maximum-pair search and every competition up to the tested entry.
+Under the rotational model a large-drop rejection indicates a drop
+unusual even for a spherically directed candidate after selection.
+Its interpretation as evidence against a membership model requires a
+null law for plausible members, which Theorem~4 can take as input.
+
+\begin{thebibliography}{9}
+\bibitem{sokal} R.~R. Sokal and C.~D. Michener. A statistical method for
+evaluating systematic relationships. \emph{University of Kansas Science
+Bulletin} 38 (1958), 1409--1438. \url{https://www.biodiversitylibrary.org/part/385476}
+\bibitem{cai} T.~Cai, J.~Fan, and T.~Jiang. Distributions of angles in random
+packing on spheres. \emph{JMLR} 14 (2013), 1837--1864. \url{https://jmlr.org/papers/v14/cai13a.html}
+\bibitem{gao} L.~L. Gao, J.~Bien, and D.~Witten. Selective inference for
+hierarchical clustering. \emph{JASA} 119 (2024), 332--342.
+\url{https://doi.org/10.1080/01621459.2022.2116331}
+\bibitem{kimes} P.~K. Kimes, Y.~Liu, D.~N. Hayes, and J.~S. Marron.
+Statistical significance for hierarchical clustering. \emph{Biometrics}
+73 (2017), 811--821. \url{https://doi.org/10.1111/biom.12647}
+\bibitem{clarke} K.~R. Clarke, P.~J. Somerfield, and R.~N. Gorley.
+Testing of null hypotheses in exploratory community analyses: similarity
+profiles and biota-environment linkage. \emph{J. Exp. Mar. Biol. Ecol.}
+366 (2008), 56--69. \url{https://doi.org/10.1016/j.jembe.2008.07.009}
+\end{thebibliography}
+\end{document}

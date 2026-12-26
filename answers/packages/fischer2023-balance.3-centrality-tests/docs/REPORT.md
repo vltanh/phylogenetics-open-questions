@@ -1,0 +1,5 @@
+# Verification scope
+
+Vertex addresses include the root and the ordinary undirected edges to each child. The path from one address to another uses precisely the edges on one of their root paths. The Lean closeness score sums those weighted distances and takes their reciprocal. It computes the unit-weight comparisons over rationals and transports the exact arithmetic and order to real-valued centralities. The balance predicates recognize the caterpillar independent of child order.
+
+The minimum-entry-one proof applies to any coordinate assignment with minimum one. The eigenvalue enclosure assumes a finite symmetric matrix, a positive eigenvector and a positive test vector satisfying the two componentwise bounds. The other Perron aggregate comparisons use the manuscript proof and the rational certificates. The two Python checks use subtree ratio recurrence and shifted linear systems, respectively. Both checks verify that the relevant witness shapes are distinct after ignoring child order.

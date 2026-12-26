@@ -1,0 +1,430 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\usepackage{needspace}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Ess}{\operatorname{Ess}}
+\newcommand{\Per}{\operatorname{Per}}
+\title{Which NET-HMM state mergers remain exact while transition rates are fitted?}
+\author{The-Anh Vu-Le}
+\date{Research draft, 29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A switching representation of a phylogenetic network with $r$ binary reticulations
+has $2^r$ hidden states. Merging states with the same emissions can reduce an HMM,
+but a merger valid at one fitted transition matrix need not remain valid when
+rates change. We classify the partitions that remain exact for every parameter
+in three single-switch transition families. Freely fitted source-specific rates
+allow only the discrete and one-block partitions. Direction-specific rates tied
+across the other coordinates allow exactly coordinate projections. Symmetric
+coordinate rates allow exactly cosets of binary linear subspaces. We identify
+the coarsest emission-preserving partition in the latter two families and prove
+full likelihood preservation for arbitrary initial distributions and site-varying
+rates. A four-taxon stacked-reticulation example shows why equal displayed trees
+alone do not justify aggregation. The accompanying Lean files are complete proof
+drafts with source and mathematical review; compilation, kernel checking, NanoDa,
+and Comparator have not been run.
+\end{abstract}
+
+\section{Question, scope, and prior work}
+
+Question \texttt{snir2009.1} asks for more efficient computation in the NET-HMM
+framework of Snir and Tuller~\cite{st2009}. Their preceding conference paper
+describes binary switching codes, restricts allowed transitions to Hamming
+distance at most one, and alternates transition fitting with network-parameter
+optimization~\cite[Section 2, Fig.~3]{st2008}. The sparse $O(r2^r)$ transition
+update is therefore already implicit in the source. We do not claim that update
+as an improvement.
+
+Our subject is exact state aggregation that survives transition fitting. General
+HMM lumpability and reduced filtering are established topics, including the work
+of White, Mahony, and Brushe~\cite{white2000}; product-chain and symmetry-based
+lumping have also been studied~\cite{dd2013}. The contribution here is the
+explicit three-way classification for independently variable switching rates,
+its coarsest emission-preserving quotients, and a literal phylogenetic obstruction.
+No claim of historical priority for the underlying general lumpability ideas is
+made. A broader literature and publication-priority review remains appropriate.
+
+The full switching cube is an explicit assumption. NET-HMM can instead be
+specified directly on distinct displayed trees. Such a directly specified HMM
+is not invalidated by our counterexample: the counterexample concerns whether
+it is the exact quotient of an already specified switching process. The two
+coordinate-tied families below impose additional parameter-sharing assumptions;
+the source's unrestricted sparse transition fitting does not imply them.
+
+All scalar statements below use rational weights, as do the Lean definitions and
+the reference implementation. The partition arguments are combinatorial. No
+stationary initial distribution, fixed sequence length, or fixed number of
+reticulations is assumed. The original joint optimization problem is still open
+here; the catalogue status of this work is \emph{partial}.
+
+\section{A finite diagnostic for uniform aggregation}
+
+Let $X$ be a state set, $J$ a finite event set, $F_j:X\to X$ deterministic events,
+and $q:X\to Q$ a block map. Labels not attained by $q$ may be discarded. For a
+weight vector $w\in\Q^J$ define the block mass
+\begin{equation}\label{eq:mass}
+ B_w(x,c)=\left(1-\sum_{j\in J}w_j\right)\ind_{q(x)=c}
+       +\sum_{j\in J}w_j\ind_{q(F_j(x))=c}.
+\end{equation}
+For nonnegative $w$ with $\sum_jw_j\leq1/4$, this is a lazy stochastic transition:
+choose event $j$ with probability $w_j$, otherwise stay. We call these vectors
+\emph{probes}. The map $q$ is \emph{uniformly lumpable} when
+$B_w(x,c)=B_w(y,c)$ for every probe, block $c$, and pair with $q(x)=q(y)$.
+
+The global $1/4$ bound is solely a diagnostic domain. The conclusions will hold
+for every stochastic parameter vector in the specified event family, including
+vectors outside this domain. A certificate is \emph{event compatibility}:
+\begin{equation}\label{eq:compatible}
+ q(x)=q(y)\quad\Longrightarrow\quad q(F_j(x))=q(F_j(y))
+ \qquad\text{for every }j.
+\end{equation}
+
+\begin{proposition}[Finite diagnostic]\label{prop:diagnostic}
+Uniform lumpability is equivalent to event compatibility. Event compatibility
+implies $B_w(x,c)=B_w(y,c)$ whenever $q(x)=q(y)$ for \emph{arbitrary rational}
+weights $w$, without a positivity or total-weight restriction. For a finite
+block set $Q$, the masses in~\eqref{eq:mass} sum to one; for probes they are
+nonnegative.
+\end{proposition}
+\begin{proof}
+Compatibility identifies the indicators in each summand of~\eqref{eq:mass},
+proving the unrestricted identity. Conversely, fix an event $j$ and use the
+probe $w_j=1/4$, $w_k=0$ for $k\ne j$. If $q(x)=q(y)$ but
+$q(F_j(x))\ne q(F_j(y))$, the masses of the block $q(F_j(x))$ differ by $1/4$,
+a contradiction. Summing the indicators over all block labels gives one; the
+total mass is $1-\sum_jw_j+\sum_jw_j=1$. For probes every coefficient is
+nonnegative.
+\end{proof}
+
+\section{Three complete classifications}
+
+Fix a finite coordinate set $I$, and put $X=\{0,1\}^I$, with coordinatewise XOR
+written $x\oplus y$. Let $e_i$ be the $i$th unit vector and
+$f_i(x)=x\oplus e_i$. Write $u_{i,b}(x)$ for replacing coordinate $i$ by
+$b\in\{0,1\}$, leaving the others fixed. Finally let
+$s_{a,i}(x)=f_i(x)$ when $x=a$ and $s_{a,i}(x)=x$ otherwise.
+
+The three event families are respectively $(f_i)$, $(u_{i,b})$, and
+$(s_{a,i})$. Reset events already agreeing with the current bit contribute to
+the self-loop. In the source-specific family, cancellation in~\eqref{eq:mass}
+gives
+\[
+ B_w(x,c)=\left(1-\sum_i w_{x,i}\right)\ind_{q(x)=c}
+              +\sum_i w_{x,i}\ind_{q(f_i(x))=c}.
+\]
+Thus the actual stochastic constraint is the per-row condition
+$w_{x,i}\geq0$, $\sum_iw_{x,i}\leq1$, not a global bound over all sources.
+The probes are a subclass of this family. Proposition~\ref{prop:diagnostic}
+supplies coefficientwise sufficiency outside the probe domain.
+
+For an arbitrary map $E:X\to A$, define
+\[
+ \Per(E)=\{h\in X:E(x\oplus h)=E(x)\text{ for every }x\},\qquad
+ \Ess(E)=\{i:\exists x, E(f_i(x))\ne E(x)\}.
+\]
+
+\Needspace{8\baselineskip}
+\begin{theorem}[Trichotomy]\label{thm:trichotomy}
+For any block map $q:X\to Q$ the following classifications hold.
+\begin{enumerate}[label=(\alph*)]
+\item For symmetric coordinate events, $q$ is uniformly lumpable if and only if
+\[
+ q(x)=q(y)\quad\Longleftrightarrow\quad x\oplus y\in\Per(q)
+ \qquad(x,y\in X).
+\]
+The period set contains zero and is closed under XOR; equivalently the blocks
+are cosets of a binary linear subspace.
+\item For direction-specific coordinate events, $q$ is uniformly lumpable if
+and only if
+\[
+ q(x)=q(y)\quad\Longleftrightarrow\quad
+ x_i=y_i\text{ for every }i\in\Ess(q).
+\]
+These are precisely coordinate-projection partitions.
+\item For source-specific events, $q$ is uniformly lumpable if and only if it
+is injective or constant.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+By Proposition~\ref{prop:diagnostic} it suffices to classify event-compatible
+maps. For (a), compatibility with all flips implies compatibility with every
+translation, since a translation is a finite composition of flips. If
+$q(x)=q(y)$, translate both states by $x\oplus z$: this gives
+$q(z)=q(z\oplus x\oplus y)$ for every $z$, so $x\oplus y$ is a period.
+Conversely, applying the period condition at $x$ gives $q(y)=q(x)$.
+Coset partitions are flip-compatible because
+$f_i(x)\oplus f_i(y)=x\oplus y$. Zero is a period, and composing two
+translations shows that the XOR of periods is a period.
+
+For (b), suppose $q(x)=q(y)$ and $x_i\ne y_i$. Reset every other coordinate of
+both states to an arbitrary context $z$. Reset compatibility gives
+$q(u_{i,0}(z))=q(u_{i,1}(z))$, with the equality possibly reversed. Thus
+$i$ is inessential everywhere. Therefore equal block labels force agreement
+on every essential coordinate. In the other direction, any map has equal values
+on states agreeing at every essential coordinate: flip the remaining differing
+coordinates one at a time. Finally, equality on a fixed coordinate subset is
+preserved by every reset, proving the converse classification.
+
+For (c), suppose $q(a)=q(b)$ for distinct states $a,b$. If $q(z)=q(a)$, choose
+a different state in the same block: use $b$ when $z=a$ and $a$ otherwise.
+The event $s_{z,i}$ moves $z$ and fixes that other state, so compatibility forces
+$q(f_i(z))=q(a)$ for every $i$. The block of $a$ is consequently closed under
+all flips. Every cube vertex is reachable from $a$ by flips, so $q$ is constant.
+Injective and constant maps are plainly compatible.
+\end{proof}
+
+The quantifier over independently variable rates is essential. At a fixed
+common symmetric flip rate, Hamming weight is a lumpable partition: a state of
+weight $k$ has $k$ moves to weight $k-1$ and $|I|-k$ moves to weight $k+1$.
+For $|I|\geq2$ this partition is not generally a coset partition and need not
+survive changing just one coordinate rate. Our claim is uniformity under such
+changes, not a classification of every partition for one transition matrix.
+
+\section{The coarsest quotients preserving emissions}
+
+The emission signature $E(x)$ may be a vector of all observed-site emission
+weights, a full emission distribution, or a structural identifier known to
+determine those distributions. A block map preserves emissions when
+$q(x)=q(y)$ implies $E(x)=E(y)$.
+
+\begin{theorem}[Symmetric coarsest quotient]\label{thm:symminimal}
+Define the translation profile $P_E(x)$ by
+$P_E(x)(z)=E(x\oplus z)$. Its equality classes are flip-compatible, preserve
+emissions, and satisfy
+\[
+ P_E(x)=P_E(y)\quad\Longleftrightarrow\quad x\oplus y\in\Per(E).
+\]
+Every flip-compatible emission-preserving partition refines this one.
+\end{theorem}
+\begin{proof}
+For flip compatibility, replace the profile argument $z$ by $e_i\oplus z$.
+Evaluating a profile at zero recovers $E(x)$, proving emission preservation.
+The displayed equivalence follows by the same translation and cancellation
+calculation as in Theorem~\ref{thm:trichotomy}(a). If $q$ is another valid map
+and $q(x)=q(y)$, translation compatibility gives
+$q(x\oplus z)=q(y\oplus z)$ for all $z$; emission preservation then gives
+equality of the profiles.
+\end{proof}
+
+\begin{theorem}[Directed coarsest quotient]\label{thm:dirminimal}
+Let $S=\Ess(E)$. The projection $x\mapsto x|_S$ is reset-compatible and preserves
+emissions. Every reset-compatible emission-preserving block map $q$ refines
+this projection: $q(x)=q(y)$ forces $x|_S=y|_S$.
+\end{theorem}
+\begin{proof}
+Resets preserve equality on $S$. Flipping inessential coordinates does not change
+$E$, proving emission preservation. If $q(x)=q(y)$ and $x_i\ne y_i$, the proof
+of Theorem~\ref{thm:trichotomy}(b) shows that $q$ is invariant under the $i$th
+flip in every context. Since $q$ preserves emissions, $E$ is also invariant under
+that flip, contradicting $i\in S$.
+\end{proof}
+
+For the free source-specific family, a nonconstant emission map therefore
+forces the discrete parameter-uniform quotient. Constant emissions permit a
+single block. These conclusions concern deterministic aggregation preserving
+the hidden-state block process for every initial distribution. They do not
+rule out weak lumping for special initial laws or other algebraic HMM reductions.
+
+\section{Exact sequence likelihoods}
+
+Let $G_j:Q\to Q$ satisfy $q(F_j(x))=G_j(q(x))$. Such maps exist on the image of
+$q$ by event compatibility: choose a representative $r(c)$ of each block and
+put $G_j(c)=q(F_j(r(c)))$. Let each site $a$ contain arbitrary rational weights
+$w^a$ and an emission function $e^a:Q\to\Q$. Define the backward recurrence
+\begin{align*}
+ V_{[]}(x)&=1,\\
+ V_{a::R}(x)&=\left(1-\sum_jw^a_j\right)e^a(q(x))V_R(x)
+       +\sum_j w^a_j e^a(q(F_j(x)))V_R(F_j(x)).
+\end{align*}
+Let $\overline V$ be the same recurrence on blocks using $G_j$ and $e^a$.
+This convention applies a transition before its site emission. The usual HMM
+convention is obtained by setting the first transition weights to zero.
+
+\begin{theorem}[Exact likelihood]\label{thm:likelihood}
+For every finite list of sites $R$, $V_R(x)=\overline V_R(q(x))$.
+If $X,Q$ are finite and $\mu:X\to\Q$ is any initial mass, then
+\[
+ \sum_x\mu(x)V_R(x)
+   =\sum_c\left(\sum_{x:q(x)=c}\mu(x)\right)\overline V_R(c).
+\]
+In particular, this preserves the full sequence likelihood for every initial
+probability distribution and every site-varying stochastic parameter sequence.
+\end{theorem}
+\begin{proof}
+Induct on $R$. The empty-list identity is immediate. For a nonempty list,
+replace $q(F_j(x))$ by $G_j(q(x))$ and apply the induction hypothesis separately
+to the stay term and every event term. This gives the block recurrence exactly.
+Multiply by $\mu(x)$, sum over $x$, and regroup the finite sum by $q(x)$.
+\end{proof}
+
+No numerical approximation is introduced. This is a likelihood statement, not
+a claim that maximizing one hidden-state path (Viterbi decoding) is preserved
+by a sum-based aggregation. The emission certificate must also remain valid:
+changing branch lengths or substitution parameters may require recomputing it.
+
+\section{A displayed-tree obstruction}
+
+Consider vertices $r,s,a,b,c,h_1,h_2,1,2,3,4$ and directed edges
+\[
+\begin{split}
+ &r\to s,c;\quad s\to a,b;\quad a\to1,h_1;\quad b\to2,h_1;\\
+ &c\to3,h_2;\quad h_1\to h_2;\quad h_2\to4.
+\end{split}
+\]
+The two reticulations are $h_1,h_2$. Bit $x_0=0$ selects parent $a$ for $h_1$,
+and bit $x_0=1$ selects $b$. Bit $x_1=0$ selects parent $h_1$ for $h_2$, and
+bit $x_1=1$ selects $c$. Delete the unselected incoming edges, prune unlabelled
+dead ends, and suppress unary vertices. This is the literal bottom-up operation
+\texttt{stackedDisplay} in the definitions file. Internal clades are recorded
+by \texttt{stackedClades}; the full leaf set is included and singleton clades
+are omitted. Lean labels $0,1,2,3$ correspond to paper taxa $1,2,3,4$.
+
+\begin{proposition}[Equal trees are insufficient]\label{prop:stack}
+The four displays and their proper nontrivial clades are
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+$(x_0,x_1)$ & Display & Proper nontrivial clades\\
+\midrule
+$(0,0)$ & $(((1,4),2),3)$ & $\{1,4\},\{1,2,4\}$\\
+$(1,0)$ & $((1,(2,4)),3)$ & $\{2,4\},\{1,2,4\}$\\
+$(0,1)$ & $((1,2),(3,4))$ & $\{1,2\},\{3,4\}$\\
+$(1,1)$ & $((1,2),(3,4))$ & $\{1,2\},\{3,4\}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Clades are invariant under exchanging children in any subtree. The clade/display
+partition has blocks of sizes $1,1,2$ and is not uniformly lumpable for symmetric
+coordinate events.
+\end{proposition}
+\begin{proof}
+Compute the surviving subtree at $h_2$, then $h_1,a,b,c,s,r$, obtaining the table.
+The leaf set and clade set of a join are unions of those of its children, together
+with the new root clade. Thus child exchange preserves both; induction extends
+this to any sequence of subtree exchanges. States $(0,1)$ and $(1,1)$ have equal
+clades, but flipping the second coordinate takes them to $(0,0)$ and $(1,0)$,
+whose cherries differ. Event compatibility fails, so
+Proposition~\ref{prop:diagnostic} rules out uniform lumpability.
+\end{proof}
+
+For a concrete positive-rate illustration, use flip probabilities $1/20$ and
+$1/10$. From the two states in the merged block, the probabilities of reaching
+the first singleton block are respectively $1/10$ and zero. This obstruction
+uses unordered rooted-tree information, not a difference in drawn child order.
+It warns against merging duplicate displays in a switching chain; it does not
+prevent defining a different Markov model directly on the three displayed trees.
+
+\section{Implementation, formal correspondence, and remaining work}
+
+The exact-rational reference implementation \texttt{checks/quotient.py} takes
+switching emissions, event weights, and an initial distribution. It computes the
+coarsest quotient for the specified family, checks event and emission compatibility,
+and evaluates the reduced likelihood. The certificate either supplies descended
+event maps or returns two states and an event witnessing failure. The symmetric
+compiler enumerates periods, so its worst-case preprocessing takes $O(4^r)$
+signature comparisons; it is not a general polynomial solution. The directed
+compiler tests essential coordinates in $O(r2^r)$ comparisons. Once a partition
+is supplied, certification takes $O((1+|J|)2^r)$ comparisons and reduced propagation
+uses $O(L(1+|J|)|Q|)$ rational arithmetic operations. Input validation and quotient
+construction are separate preprocessing costs; the latter bound describes the
+reduced recurrence, not the end-to-end compiler. These are loop counts of the
+reference program, not a formal machine-cost analysis or a bit-complexity bound.
+
+Independent finite checks cover all 4,158 set partitions on cubes with at most
+three coordinates, 834 binary-emission/family cases for coarsest-quotient
+minimality, 105 exact-rational likelihood comparisons, and nine explicit path
+sums. A separate graph routine checks the four displays from the edge list.
+Checks also exhibit the common-rate Hamming-weight exception and source-specific
+stochastic matrices whose global event-weight sum exceeds the probe bound.
+
+\begin{center}\small
+\begin{tabular}{p{0.25\linewidth}p{0.67\linewidth}}
+\toprule
+Paper statement & Lean declarations in namespace \texttt{CubeHMM}\\
+\midrule
+Proposition 2.1 & \texttt{uniform\_iff\_events}, \texttt{events\_mass\_eq},
+\texttt{mass\_nonnegative}, \texttt{mass\_sum\_one}\\
+Theorem 3.1 & \texttt{symmetric\_uniform\_iff}, \texttt{directed\_uniform\_iff},
+\texttt{source\_uniform\_iff}, \texttt{periods\_closed}\\
+Theorem 4.1 & \texttt{profile\_compatible}, \texttt{profile\_refines},
+\texttt{profile\_cosets}, \texttt{profile\_coarsest}\\
+Theorem 4.2 & \texttt{coordinates\_minimal}\\
+Theorem 5.1 & \texttt{descend\_events}, \texttt{backward\_lift},
+\texttt{likelihood\_exact}\\
+Proposition 6.1 & \texttt{stacked\_display\_table}, \texttt{sameTree\_invariants},
+\texttt{stacked\_clades\_table}, \texttt{stacked\_clades\_not\_uniform}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The Challenge imports only the theorem-free canonical definitions and contains
+20 intentional target holes. The Solution has matching statements and explicit
+proofs through the library. Source checks compare these statements and check for
+proof placeholders outside the Challenge. The files are pinned to Lean
+\texttt{v4.37.0-rc1} and the reference package's Mathlib revision. They have
+\emph{not} been compiled; no successful kernel, axiom-audit, NanoDa, or Comparator
+result is claimed. The corresponding audit and Comparator configuration are
+prepared for later execution, and the Palomar metadata records this status.
+
+All numbered new mathematical claims above have matching proof drafts. Standard
+Markov semantics, the identification of XOR-closed sets with binary subspaces,
+and the usual interpretation of an unordered rooted binary tree are mathematical
+background. The finite display computation is formalized explicitly; a general
+network-to-switching compiler and phylogenetic likelihood pruning are not.
+The Python program is separately checked reference code, not extracted or formally
+refined code. No external Palomar submission has been made.
+
+The useful next steps are to characterize network structures whose full weighted
+emission maps possess nontrivial periods, provide structural certificates valid
+through branch-length fitting, and exploit approximate aggregation when exact
+quotients are discrete. The joint network-search problem, universal speedups for
+unrestricted NET-HMM fitting, and empirical performance on biological data remain
+unresolved here.
+
+\paragraph{Preparation.}
+This research draft and its Lean source were prepared with GPT-6 Astra Pro in
+OpenAI Codex, with separate mathematical/source review by collaborating agents.
+They have not received human mathematical review.
+
+\begin{thebibliography}{9}
+\bibitem{st2009}
+S. Snir and T. Tuller.
+The NET-HMM approach: phylogenetic network inference by combining maximum
+likelihood and hidden Markov models.
+\emph{Journal of Bioinformatics and Computational Biology} 7(4), 625--644, 2009.
+\href{https://doi.org/10.1142/S021972000900428X}{doi:10.1142/S021972000900428X}.
+The journal abstract and catalogue were checked; the author-hosted journal PDF
+was unavailable during this audit. Model details were checked in the preceding
+conference paper below.
+
+\bibitem{st2008}
+S. Snir and T. Tuller.
+Novel phylogenetic network inference by combining maximum likelihood and hidden
+Markov models.
+\emph{WABI 2008}, LNCS 5251, 354--368.
+\href{https://doi.org/10.1007/978-3-540-87361-7_30}{doi:10.1007/978-3-540-87361-7\_30}.
+The author-posted text was accessed through
+\href{https://www.academia.edu/12432751/Novel_Phylogenetic_Network_Inference_by_Combining_Maximum_Likelihood_and_Hidden_Markov_Models}{Tamir Tuller's copy}.
+
+\bibitem{white2000}
+L. B. White, R. Mahony, and G. D. Brushe.
+Lumpable hidden Markov models---model reduction and reduced complexity filtering.
+\emph{IEEE Transactions on Automatic Control} 45(12), 2297--2306, 2000.
+\href{https://doi.org/10.1109/9.895565}{doi:10.1109/9.895565}.
+
+\bibitem{dd2013}
+D. D'Angeli and A. Donno.
+The lumpability property for a family of Markov chains on poset block structures.
+\emph{Advances in Applied Mathematics} 51(3), 367--391, 2013.
+\href{https://arxiv.org/abs/1304.4180}{arXiv:1304.4180};
+\href{https://doi.org/10.1016/j.aam.2013.04.007}{doi:10.1016/j.aam.2013.04.007}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,192 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Posterior confidence for bundles of aligned fragments on a partial-order graph}
+\author{The-Anh Vu-Le}
+\date{Research draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a generative model for partitioning fragments with known
+alignment coordinates into latent consensus paths. The prior permits
+all source-to-sink paths in a fixed partial-order graph, including
+graphs with exponentially many paths. A graph pass computes each
+bundle likelihood without enumerating paths. Combining those
+likelihoods gives exact posterior probabilities for two fragments to
+belong to the same bundle and for a graph feature to occur in any
+occupied consensus. The exact outer calculation is exponential in
+the number of fragments.
+\end{abstract}
+
+\section{Problem and published context}
+Lee's heaviest-bundle algorithm \cite[pp.~1000,1007]{lee} repeatedly
+selects a heavy path in a partial-order multiple alignment, assigns
+fragments to the path using identity and gap criteria, and reweights
+the graph before selecting the next path. The Discussion asks for an
+explicit model of the observations and model-based confidence measures.
+Maretty, Sibbesen and Krogh's Bayesembler \cite{bayesembler} realizes this
+approach for transcript assembly. It has a generative read model and
+a posterior probability that a candidate splice-graph path has
+positive abundance. It computes a pruned list of candidate paths and
+samples from the posterior. Ma, Zheng and Kingsford \cite{zheng}
+compute exact graph-level expression likelihoods without explicitly
+enumerating all transcripts by using a prefix graph. Those results
+address transcript-specific observation processes. The construction
+here models gaps and errors on reported alignment coordinates,
+and computes exact occupancy probabilities for a random partition
+of the fragments.
+
+\section{A generative model}
+Fix a finite directed acyclic graph \(G\) whose vertices other than a
+source \(s\) and sink \(t\) have a column index \(j(v)\) and a character
+\(a(v)\) in a finite alphabet \(\mathcal A\). Every directed path meets
+columns in strictly increasing order. Columns that a path does not
+visit carry a gap, denoted by \(\mathord{-}\). A template path is a path
+from \(s\) to \(t\). From \(s\) and each internal vertex, outgoing
+transition probabilities sum to one. The path law \(\mu\) is the
+product of its edge probabilities \(\mu_{uv}\); acyclicity and a
+unique reachable sink normalize it.
+
+For each fragment \(i\in[N]\), condition on its observed column
+set \(M_i\), which can be a window or an arbitrary reported mask.
+Given its template, the observation \(y_{ij}\) at each \(j\in M_i\)
+is drawn independently from \(K_{ij}(\cdot\mid z_j)\), where
+\(z_j\in\mathcal A\cup\{\mathord{-}\}\) is the template's state at
+that column. The probability kernels incorporate observation errors
+including gap confusion. Assume
+\(K_{ij}(y_{ij}\mid\mathord{-})>0\) and
+\(K_{ij}(y_{ij}\mid a)>0\) for the observed data, which suffices for
+the ratio calculation and a positive normalizer.
+The graph, transition probabilities, masks and observation kernels
+are held fixed throughout inference.
+
+Use the following occupancy prior with \(\alpha>0\). Given the
+first \(i-1\) fragment assignments, fragment \(i\) either starts
+a new bundle with probability \(\alpha/(\alpha+i-1)\) or joins an
+existing bundle of size \(b\) with probability \(b/(\alpha+i-1)\)
+for that bundle. Each new bundle independently chooses a template
+from \(\mu\). Fragments then emit according to their templates.
+The latent partition is the usual exchangeable occupancy process
+behind a Dirichlet process \cite{bm,pitman}. Distinct bundles can
+choose the same path, since the base measure is finite.
+
+\section{Likelihoods without enumerating paths}
+For fragment \(i\), put
+\[
+ b_i=\prod_{j\in M_i}K_{ij}(y_{ij}\mid\mathord{-}),\qquad
+ r_i(v)=
+ \begin{cases}
+  K_{ij(v)}(y_{ij(v)}\mid a(v))/K_{ij(v)}(y_{ij(v)}\mid\mathord{-}),
+       &j(v)\in M_i,\\
+  1,&j(v)\notin M_i .
+ \end{cases}
+\]
+Set \(r_i(s)=r_i(t)=1\). For a bundle \(B\) write
+\(r_B(v)=\prod_{i\in B}r_i(v)\).
+For any subgraph \(H\) of \(G\) retaining \(s,t\), let
+\(h_H(B)\) be the integrated likelihood with the template restricted
+to paths of \(H\). The weights \(\mu_{uv}\) are inherited from \(G\).
+
+\begin{theorem}[One graph pass per bundle]
+In reverse topological order take \(D(t)=1\) and
+\[
+ D(v)=r_B(v)\sum_{(v,u)\in E(H)}\mu_{vu} D(u).
+\]
+Then \(h_H(B)=(\prod_{i\in B}b_i)D(s)\). If \(H=G\), conditional on
+bundle \(B\) one can sample its posterior template by starting at \(s\)
+and choosing \(u\) from \(v\) with weights \(\mu_{vu}D(u)\).
+\end{theorem}
+\begin{proof}
+The product of gap likelihoods gives the probability of all observations
+under the all-gap baseline. Visiting \(v\) replaces exactly one baseline
+factor for each fragment whose mask includes \(j(v)\). The strict
+increase of columns means those replacements do not overlap.
+Thus the bundle likelihood conditional on path \(p\) is
+\((\prod_{i\in B}b_i)\prod_{v\in p}r_B(v)\).
+Splitting the path sum by the first edge proves the recurrence.
+The conditional chance of each first edge is its contribution
+divided by the sum, and the same reasoning applies along the path.
+\end{proof}
+
+\section{Exact confidence statements}
+The prior mass of a particular partition is
+\(\alpha^{|\mathcal P|}\prod_{B\in\mathcal P}(|B|-1)!/(\alpha)_N\),
+where \((\alpha)_N=\alpha(\alpha+1)\cdots(\alpha+N-1)\).
+This follows by multiplying the seating probabilities. For \(U\subseteq [N]\)
+use the block weights
+\[
+ w_H(B)=\alpha(|B|-1)!\,h_H(B),\qquad
+ Z_H(U)=\sum_{\mathcal P\text{ of }U}\prod_{B\in\mathcal P} w_H(B).
+\]
+
+\begin{theorem}[Bundle and graph-feature posterior probabilities]
+The likelihood is \(Z_G([N])/(\alpha)_N\). With \(Z_H(\varnothing)=1\),
+for nonempty \(U\) and a fixed \(i\in U\),
+\[
+ Z_H(U)=\sum_{\substack{B\subseteq U\\i\in B}} w_H(B)Z_H(U\setminus B).
+\]
+For distinct \(i,j\), their posterior probability of sharing a bundle is
+\[
+ \frac{\sum_{B\supseteq\{i,j\}}w_G(B)Z_G([N]\setminus B)}
+ {Z_G([N])}.
+\]
+If \(H\) is obtained by removing a vertex or edge feature from \(G\),
+then the probability that some occupied template uses that feature is
+\(1-Z_H([N])/Z_G([N])\).
+\end{theorem}
+\begin{proof}
+Conditional fragment likelihoods multiply over bundles, so integrating
+the independently sampled paths gives the product of the block weights.
+The lowest specified member is in a unique block, which gives the
+subset recurrence. The sum for co-bundling selects exactly partitions
+in which the specified pair lies in one block. To impose the event
+that no occupied path uses a feature, restrict every latent template
+to paths in \(H\), preserving its probability under \(\mu\). This gives
+the ratio for the complementary event. Renormalizing edge weights
+after feature removal would instead change the prior.
+\end{proof}
+
+The subset recurrence also samples a partition: choose the next
+block \(B\) with weight \(w_G(B)Z_G(U\setminus B)\), and recur.
+Together with the graph sampling this yields exact conditional draws.
+For precomputed fragment weights, a Gray-code traversal of the
+fragment subsets updates all vertex products and the gap baseline
+in \(O(|V|)\) operations per subset, by multiplying or dividing by
+the added or removed fragment's positive factors. For a single
+graph evaluation the total work is
+\[
+ O\!\left(2^N(|V|+|E|)+3^N\right)
+\]
+with additional storage \(O(2^N+|V|)\) besides input storage. The same bound holds for a fixed feature.
+The template calculation scales with graph size. The exact partition
+calculation limits the number of fragments. The posterior reports
+uncertainty under the conditional model. Open problems include
+aligning unplaced fragments, joint inference of a graph from the
+same reads, and accelerating inference on large fragment sets.
+
+\section*{Credits}
+Christopher Lee posed the problem. The-Anh Vu-Le directed this work.
+OpenAI Codex assisted with the proof, verification and Lean draft.
+
+\begin{thebibliography}{9}
+\bibitem{lee} C. Lee. Generating consensus sequences from partial order
+multiple sequence alignment graphs.
+\emph{Bioinformatics} 19:999--1008, 2003.
+\href{https://doi.org/10.1093/bioinformatics/btg109}{DOI}.
+\bibitem{bayesembler} L. Maretty, J. A. Sibbesen and A. Krogh.
+Bayesian transcriptome assembly. \emph{Genome Biol.} 15:501, 2014.
+\href{https://doi.org/10.1186/s13059-014-0501-4}{DOI}.
+\bibitem{zheng} C. Ma, H. Zheng and C. Kingsford.
+Exact transcript quantification over splice graphs.
+\emph{Algorithms Mol. Biol.} 16:5, 2021. \href{https://doi.org/10.1186/s13015-021-00184-7}{DOI}.
+\bibitem{bm} D. Blackwell and J. B. MacQueen.
+Ferguson distributions via P\'olya urn schemes.
+\emph{Ann. Statist.} 1:353--355, 1973.
+\href{https://doi.org/10.1214/aos/1176342372}{DOI}.
+\bibitem{pitman} J. Pitman.
+\emph{Combinatorial Stochastic Processes}, Ch. 3, 2006.
+\href{https://doi.org/10.1007/b11601500}{DOI}.
+\end{thebibliography}
+\end{document}

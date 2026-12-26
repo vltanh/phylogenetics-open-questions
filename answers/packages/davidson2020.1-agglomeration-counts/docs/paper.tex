@@ -1,0 +1,237 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Lvs}{\mathcal L}
+\newcommand{\N}{\mathbb N}
+\title{Counting neighbor-joining agglomeration orders\ by the internal skeleton}
+\author{AI-assisted research draft\\\small Catalogue question \texttt{davidson2020.1}}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Davidson and Mart\'in del Campo ask for the number of agglomeration orders on a fixed unrooted binary phylogeny. We identify their path-decreasing labellings exactly with successive leaf removals in its internal skeleton. This gives an exact recurrence and permits direct application of the classical rooted-tree hook formula, in its rumor-centrality form: sum the rooted counts over all possible locations of the label infinity. A rerooting pass evaluates the sum using linearly many integer arithmetic operations. The extremal result is that a phylogeny on $n\geq3$ taxa has at least $2^{n-3}$ orders, with equality precisely for caterpillars. More generally, a tree on $m\geq2$ vertices with $L$ leaves has at least $L2^{m-2}$ removal orders. Gao and Peng's tree shelling results give the same count by a two-to-one correspondence and imply these bounds. The package contains exact counting code, exhaustive finite checks, and Lean proofs of the source-definition bridge, recurrence, and extremal results.
+\end{abstract}
+
+\section{The question and its precise objects}
+An unrooted binary phylogeny $T$ has $n\geq3$ labelled leaves and all internal vertices of degree three. Its internal skeleton $H$ is the graph induced by its $m=n-2$ internal vertices; $H$ is a nonempty tree of maximum degree at most three. An agglomeration order assigns the distinct labels
+\[
+1,2,\ldots,m-1,\infty
+\]
+to these vertices so that internal labels decrease on every path from the infinity vertex to a taxon. This is Definition 3.1 of Davidson and Mart\'in del Campo~\cite{dmc}; their Problem 3.5 asks for the number of these assignments on a fixed tree.
+
+We count assignments on the fixed vertices, without quotienting by automorphisms. Taxon labels identify the phylogeny, but do not change the count once its internal skeleton is fixed. The locations of infinity are all included. A path between internal vertices stays in $H$. Conversely, every path in $H$ from infinity extends, if necessary, to a taxon of $T$. Thus the source condition is exactly that labels decrease on every path in $H$ starting at infinity. Replace infinity by $m$ to work with ordinary integer ranks; only comparisons matter.
+
+For any finite graph $G$ and vertex subset $S$, let
+\[
+ d_S(v)=|\{w\in S:vw\in E(G)\}|,\qquad
+ \Lvs_G(S)=\{v\in S:d_S(v)\leq1\}.
+\]
+A \emph{pruning order} of $S$ is a list of its vertices, each used once, in which the next vertex belongs to $\Lvs_G$ of the vertices remaining. The degree-zero condition permits the final vertex and also makes the definition meaningful for arbitrary graphs. The empty set has one order, the empty list. Write $\A_G(S)$ for the number of orders. For a whole tree $H$, abbreviate this to $\A(H)$.
+
+\section{The source definition and exact enumeration}
+\begin{theorem}[Source-definition bridge]\label{thm:bridge}
+Let $H$ be a finite tree, let $\rho$ assign distinct integer ranks to its vertices, and let $r$ have the largest rank. The following conditions are equivalent:
+\begin{enumerate}
+\item The ranks decrease along every path from $r$.
+\item Every vertex has at most one neighbour of larger rank.
+\item The list of vertices in increasing rank order is a pruning order.
+\end{enumerate}
+Consequently the agglomeration orders of $T$ are in bijection with the pruning orders of its internal skeleton $H$.
+\end{theorem}
+\begin{proof}
+Suppose the ranks decrease away from $r$. For any vertex other than $r$, only its predecessor on the unique path from $r$ can have a larger rank. The root has none, proving the second condition. More explicitly, if a larger-ranked neighbour were outside the path to the vertex, appending its edge would give a path on which the last rank increased. In a tree, an adjacent vertex already on that path must be its predecessor.
+
+Conversely, suppose each vertex has at most one larger-ranked neighbour. The first step of any path from $r$ decreases in rank by maximality of $r$. If a subsequent step increased, the intervening vertex would have both its preceding and following neighbours of larger rank. These neighbours are distinct on a path, contradicting the local condition. Induction along the path proves the first condition.
+
+In increasing rank order, the neighbours present at the time a vertex is removed are exactly its larger-ranked neighbours. Thus the second and third conditions are equivalent. Sorting a labelling and assigning successive labels to a list are inverse maps, with the last vertex labelled infinity. The observation about paths in the internal skeleton in Section~1 completes the connection to the source definition.
+\end{proof}
+
+For explicit finite enumeration, define $E_k(S)$ as follows. Set $E_0(\varnothing)=\{[]\}$ and $E_0(S)=\varnothing$ for nonempty $S$. For $k\geq0$, set
+\[
+ E_{k+1}(S)=
+ \begin{cases}
+ \{[]\},&S=\varnothing,\\
+ \displaystyle\bigcup_{v\in\Lvs_G(S)}
+ \{v::\ell:\ell\in E_k(S\setminus\{v\})\},&S\ne\varnothing.
+ \end{cases}
+\]
+The numerical dynamic program $D_k(S)$ uses the same base cases, replacing the union by a sum. These are separate definitions, so their agreement is a correctness statement.
+
+\begin{theorem}[Exact recurrence and its semantics]\label{thm:rec}
+For every finite graph $G$, finite $S$, nonnegative integer $k$, and list $\ell$,
+\[
+ \ell\in E_k(S)\quad\Longleftrightarrow\quad
+ \ell\text{ is a pruning order of }S\text{ and }|\ell|\leq k.
+\]
+Moreover $|E_k(S)|=D_k(S)$. Every pruning order has length $|S|$, so
+\[
+ \A_G(S)=|E_{|S|}(S)|=D_{|S|}(S).
+\]
+In particular,
+\begin{equation}\label{eq:rec}
+ \A_G(\varnothing)=1,\qquad
+ \A_G(S)=\sum_{v\in\Lvs_G(S)}\A_G(S\setminus\{v\})\quad(S\ne\varnothing).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Induct on $k$. The empty and zero-fuel cases follow from the definitions. In the recursive case, membership amounts to a legal first vertex $v$ followed by a legal order on $S\setminus\{v\}$ with at most $k$ entries. This is exactly a legal order of $S$ with at most $k+1$ entries. Distinct first vertices give disjoint sets of lists, and adding a fixed first vertex is injective. Taking cardinalities therefore gives the numerical recurrence.
+
+Induction on a pruning list shows that it has no repeated vertices, its vertex set is $S$, and its length is $|S|$. It follows that additional fuel beyond $|S|$ does not change the enumeration or its size. In the recursive step, each deleted set has $|S|-1$ vertices. Replacing its fuel by its own cardinality gives~\eqref{eq:rec}.
+\end{proof}
+
+\section{Classical evaluation in linearly many arithmetic operations}\label{sec:classical}
+Equation~\eqref{eq:rec} is an exact answer, but a direct memoized implementation may use exponentially many subsets. A classical tree formula gives a much faster evaluation. We state the input and its elementary derivation to make the implementation transparent; we do not claim the hook formula or its rerooting algorithm as new.
+
+Fix a root $r$ of a tree $H$ on $m$ vertices. Let $s_r(v)$ be the size of the subtree below $v$ when edges are directed away from $r$, including $v$ itself. The classical rooted-tree hook formula, expressed as rumor centrality by Shah and Zaman~\cite{sz}, counts orders with larger ranks above smaller ranks as
+\begin{equation}\label{eq:hook}
+ R_H(r)=\frac{(m-1)!}{\prod_{v\ne r}s_r(v)}
+       =\frac{m!}{\prod_v s_r(v)}.
+\end{equation}
+To see the formula, remove $r$, obtaining rooted branches of sizes $m_1,\ldots,m_d$. Interleave valid branch orders in
+$(m-1)!/(m_1!\cdots m_d!)$ ways and put $r$ last. Induction within each branch gives~\eqref{eq:hook}; its quotient is therefore an integer. Reversing these lists gives the usual increasing orders counted by rumor centrality.
+
+Theorem~\ref{thm:bridge} identifies the required application exactly:
+\begin{equation}\label{eq:answer}
+ \boxed{\displaystyle\A(T)=\A(H)=\sum_{r\in V(H)}
+ \frac{(n-3)!}{\prod_{v\ne r}s_r(v)}.}
+\end{equation}
+For adjacent vertices $u,v$, let $s$ be the number of vertices on the $v$ side after deleting $uv$. Changing the root from $u$ to $v$ changes only the two factors associated with the endpoints in the full denominator in~\eqref{eq:hook}. This gives the classical reroot relation
+\begin{equation}\label{eq:reroot}
+ R_H(v)=R_H(u)\frac{s}{m-s}.
+\end{equation}
+
+The implementation in \texttt{checks/agglomeration.py} performs these steps:
+\begin{enumerate}
+\item Choose one root, traverse the tree, and compute all subtree sizes by a reverse traversal.
+\item Compute its hook quotient in~\eqref{eq:hook}, using integer factorial, multiplication, and exact division.
+\item Traverse outward and apply~\eqref{eq:reroot} to each edge.
+\item Return the sum and, if requested, the separate counts for each infinity vertex.
+\end{enumerate}
+There are $O(m)$ integer arithmetic operations and $O(m)$ stored integers. This is an arithmetic-operation bound, not a constant-cost claim for arbitrary-precision integers. The counts are at most $m!$, so their bit lengths are $O(m\log m)$; ordinary exact integer algorithms give polynomial bit complexity. All divisions are checked for a zero remainder. The routine accepts general trees; phylogenetic output fields are supplied only for subcubic skeletons.
+
+The implementation and the formulas in this section are independently tested but are not separate Lean targets. The formalized algorithm is the finite enumerator and recurrence of Theorem~\ref{thm:rec}; the fast evaluator uses the explicitly credited classical formula.
+
+\section{A sharp minimum and its equality class}
+The next argument holds for every finite tree, without a degree-three restriction. In this section, a path includes the one-vertex tree; equivalently, it is a tree of maximum degree at most two.
+
+\begin{lemma}[Leaves, excess degree, and deletion]\label{lem:leaves}
+Let $H$ be a tree on $m\geq2$ vertices, with $L$ leaves. Then
+\begin{equation}\label{eq:leaves}
+ L=2+\sum_{v\in V(H)}\max\{\deg_H(v)-2,0\}.
+\end{equation}
+Thus $L\geq2$, and $L=2$ if and only if $H$ is a path. Removing a leaf leaves a nonempty tree; if $H$ is a path, the remaining tree is also a path.
+\end{lemma}
+\begin{proof}
+Connectivity gives $\deg_H(v)\geq1$. For each vertex,
+\[
+ \deg_H(v)+\mathbf1_{\{\deg_H(v)=1\}}
+ =2+\max\{\deg_H(v)-2,0\}.
+\]
+Sum over the vertices and use the degree sum $2(m-1)$. This proves~\eqref{eq:leaves}. Equality $L=2$ holds precisely when all the nonnegative excess terms vanish, or all degrees are at most two. A connected acyclic finite graph with that degree bound is a path. Deleting a leaf cannot destroy a path between two other vertices, so it preserves connectivity; acyclicity is inherited by every induced graph. Deletion also cannot increase degree.
+\end{proof}
+
+\begin{theorem}[Sharp tree minimum and leaf factor]\label{thm:min}
+Every tree $H$ on $m\geq1$ vertices satisfies
+\begin{equation}\label{eq:min}
+ \A(H)\geq2^{m-1}.
+\end{equation}
+Equality holds if and only if $H$ is a path. If $m\geq2$ and $H$ has $L$ leaves, the stronger estimate
+\begin{equation}\label{eq:factor}
+ \A(H)\geq L2^{m-2}
+\end{equation}
+holds. In particular, a nonpath has at least $3\cdot2^{m-2}$ orders.
+\end{theorem}
+\begin{proof}
+For $m=1$ there is one order. For $m\geq2$, use induction on $m$. Every leaf-deleted tree has $m-1$ vertices, so Theorem~\ref{thm:rec} gives
+\[
+ \A(H)=\sum_{v\in\Lvs(H)}\A(H-v)
+ \ \geq\ L2^{m-2}\ \geq\ 2^{m-1}.
+\]
+Lemma~\ref{lem:leaves} justifies both the induction hypothesis and the last inequality, and also proves~\eqref{eq:factor}. If equality holds in~\eqref{eq:min}, positivity of $2^{m-2}$ forces $L=2$, hence $H$ is a path. Conversely, a nontrivial path has exactly two leaves, and removing either produces a path. Induction in~\eqref{eq:rec} gives precisely $2\cdot2^{m-2}$. The singleton case is already settled. The final assertion follows because a nonpath tree has at least three leaves.
+\end{proof}
+
+\begin{corollary}[Unique minimizing phylogenetic shape]\label{cor:phylo}
+For every unrooted binary phylogeny $T$ on $n\geq3$ taxa,
+\[
+ \A(T)\geq2^{n-3}.
+\]
+Equality holds if and only if $T$ is a caterpillar, meaning that its internal skeleton is a path. For $n\geq4$, if the internal skeleton has $L$ leaves, then
+$\A(T)\geq L2^{n-4}$.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:min} to the internal skeleton, whose order is $m=n-2$.
+\end{proof}
+Here uniqueness refers to the unlabelled shape; every labelling of that shape attains the minimum. The extremal proof uses concrete finite-graph reasoning in Lean.
+
+\section{Checks, statistical interpretation, and scope}
+The script \texttt{checks/verify.py} generates all unlabelled trees on one through twelve vertices by adjoining leaves and identifying isomorphism classes with rooted-tree canonical encodings. Every tree arises by this construction because it has a removable leaf. A total of 987 trees are checked against an independent memoized deletion recurrence. For all 25 trees of order at most seven, direct permutation enumeration additionally checks each individual infinity-root count. The tests also check the sharp minimum, its equality condition, the stronger leaf bound, and evenness for nontrivial trees. These finite checks support the implementation; they are not substitutes for the general proofs.
+
+For subcubic skeletons, the first spectra of counts are:
+\begin{center}
+\begin{tabular}{cl}
+\toprule
+Taxa $n$ & Counts attained by unlabelled shapes \\
+\midrule
+3 & $1$\\
+4 & $2$\\
+5 & $4$\\
+6 & $8,12$\\
+7 & $16,28$\\
+8 & $32,60,72,112$\\
+9 & $64,124,164,216,240,316$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The full spectra through fourteen taxa, including multiplicities, are saved in \texttt{checks/results.json}.
+
+For $n\geq4$, the final two vertices in a pruning order can be exchanged. Under the final-tie identification in the source paper's Theorem 3.3, the number of indexed NJ regions for a fixed tree is $\A(T)/2$~\cite{dmc}. This interpretation does not say that the regions have equal measure. In particular, order counts alone do not compute the probability of a tree under a distribution of distance matrices, and do not settle the cone-volume questions studied in the same paper.
+
+Gao and Peng's tree shellings give a published count for Problem~3.5~\cite{gao}. An edge shelling orders the edges so that all nonempty prefixes are connected. For $m\geq2$, reversing a pruning list gives connected vertex prefixes. Starting with the edge between the first two vertices, each newly added vertex specifies its unique edge to the preceding vertices. Conversely, for each edge shelling one may start at either endpoint of its first edge. Each later edge introduces a unique new vertex, because the tree is acyclic. Thus $\A(H)=2F(H)$, where $F(H)$ is their shelling number. The singleton has count one directly.
+
+Gao and Peng's Proposition~2 expresses $F(H)$ as half the sum of rooted hook counts, their Corollary~1 gives the rerooting relation, and their Theorem~3 bounds $F(H)$ below by $\prod_v \deg(v)!$. Since $d!\geq 2^{d-1}$ for $d\geq1$, strictly for $d\geq3$, their bound also gives the unique path minimum. The leaf factor follows by using $d!/2^{d-1}\geq1+(d-2)/2$ for $d\geq2$ and multiplying. The resulting product is at least $1+\sum_{d\geq3}(d-2)/2=L/2$. These published comparisons complement the independent deletion proof and formalization here.
+
+\section{Exact formal scope and draft status}
+The Lean project uses actual \texttt{SimpleGraph} adjacency, finite vertex sets, finite lists, and induced-tree connectivity and acyclicity. Counts are produced by the numerical recursion and independently related to enumerated valid lists. No hypothesis postulates the desired count or lower bound. The source rank condition is separately defined using paths and proved equivalent to the local condition.
+
+Every numbered result above has corresponding declarations below. The final conversion from a binary phylogeny to its internal skeleton uses the explicit mathematical identification in Section~1; the Lean interface takes that skeleton and the relation $m+2=n$ as inputs. The draft does not define a separate taxon-labelled binary-tree datatype or formally verify the fast Python evaluator. In the formal leaf identity, natural subtraction represents $\max\{\deg-2,0\}$.
+\begin{center}\small
+\begin{tabular}{p{0.27\linewidth}p{0.65\linewidth}}
+\toprule
+Paper statement & Lean declarations in namespace \texttt{Agglomeration}\\
+\midrule
+Theorem~\ref{thm:bridge} & \texttt{rank\_local\_iff\_path}, \texttt{sorted\_list\_iff\_source}, \texttt{prunes\_iff\_local}, \texttt{source\_order\_iff\_enumerated}\\[3pt]
+Theorem~\ref{thm:rec} & \texttt{mem\_enumerate\_iff}, \texttt{card\_enumerate}, \texttt{prunes\_listing}, \texttt{count\_eq\_card}, \texttt{count\_recurrence}\\[3pt]
+Lemma~\ref{lem:leaves} & \texttt{tree\_erase}, \texttt{leaf\_excess}, \texttt{two\_leaves\_iff\_path}, \texttt{path\_erase}\\[3pt]
+Theorem~\ref{thm:min} & \texttt{count\_lower}, \texttt{count\_eq\_lower\_iff\_path}, \texttt{leaf\_factor\_lower}\\[3pt]
+Corollary~\ref{cor:phylo} & \texttt{phylogenetic\_minimum}, with \texttt{leaf\_factor\_lower} and $m=n-2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All implementation proof bodies are supplied without admission tokens or new axioms. Deliberate holes appear only in the independent Palomar Challenge. Definitions are synchronized byte for byte between the library and Challenge. The project is pinned to Lean and Mathlib v4.37.0-rc1. The pinned build passed all 17 targets. Sandboxed Comparator accepted the independent exports with Lean's default kernel and NanoDa. The enforcing audit checked the standard dependencies of 158 declarations.
+
+\begin{thebibliography}{9}
+\bibitem{dmc}
+R.~Davidson and A.~Mart\'in del Campo.
+Combinatorial and computational investigations of neighbor-joining bias.
+\emph{Frontiers in Genetics} \textbf{11} (2020), 584785.
+\href{https://doi.org/10.3389/fgene.2020.584785}{doi:10.3389/fgene.2020.584785}.
+Definition 3.1, Theorem 3.3, and Problem 3.5.
+\bibitem{sz}
+D.~Shah and T.~Zaman.
+Rumors in a network: Who's the culprit?
+\emph{IEEE Transactions on Information Theory} \textbf{57}(8) (2011), 5163--5181.
+\href{https://doi.org/10.1109/TIT.2011.2158885}{doi:10.1109/TIT.2011.2158885};
+\href{https://arxiv.org/abs/0909.4370}{arXiv:0909.4370}.
+Rooted rumor-centrality counting and reroot computation.
+\bibitem{gao}
+Y.~Gao and J.~Peng. Counting shellings of complete bipartite graphs and trees.
+\emph{Journal of Algebraic Combinatorics} \textbf{54} (2021), 17--37.
+Published online 9 August 2020.
+\href{https://doi.org/10.1007/s10801-020-00965-0}{doi:10.1007/s10801-020-00965-0}.
+\end{thebibliography}
+\end{document}

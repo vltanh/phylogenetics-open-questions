@@ -1,0 +1,17 @@
+import SymmetricTriples.Robustness
+
+#print axioms SymmetricTriples.factors_positive
+#print axioms SymmetricTriples.resolved_wrong_loses
+#print axioms SymmetricTriples.balanced_score_derivative
+#print axioms SymmetricTriples.interior_star_improves
+#print axioms SymmetricTriples.saturated_improves
+#print axioms SymmetricTriples.log_maximum_topology
+#print axioms SymmetricTriples.maximum_topology
+#print axioms SymmetricTriples.exists_maximum
+#print axioms SymmetricTriples.pairwise_perturbation
+#print axioms SymmetricTriples.mixture_favours
+#print axioms SymmetricTriples.pair_kernel_decreases
+#print axioms SymmetricTriples.stationary_baseline
+#print axioms SymmetricTriples.spectral_agreement_order
+#print axioms SymmetricTriples.spectral_certificate_favours
+#print axioms SymmetricTriples.early_component_favours

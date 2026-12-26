@@ -1,0 +1,116 @@
+\documentclass[10pt]{article}
+\usepackage[margin=.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype,hyperref}
+\hypersetup{hidelinks}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\unr}{\operatorname{unr}}
+\title{The sharp absolute approximation ratio for triplet consistency\\with a fixed number of internal vertices}
+\author{Research draft for the small informative supertree problem}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For rooted trees with exactly $q$ internal vertices, put $c_{2h-1}=h$ and $c_{2h}=h-1+3/\sqrt5$. The greatest fraction of the total nonnegative input triplet weight that can be guaranteed on every taxon set is $(1-c_q^{-2})/3$. A polynomial algorithm attains the bound. The upper bound minimizes unresolved triple mass over all rooted internal skeletons, including nodes with arbitrarily many children. The equality cases characterize every maximizing positive-mass skeleton. A root knapsack computes the greatest absolute guarantee at finite $(n,q)$.
+\end{abstract}
+\section{The question and the two denominators}
+For $n\ge q+1$ a rooted phylogenetic tree on $n$ labelled leaves has no one-child vertices. It displays the resolved triplet $ab|c$ when the lowest common ancestor of $a,b$ is strictly below that of all three taxa. The $q$-MAXRTC problem asks for exactly $q$ internal vertices. For nonnegative rational weights $w_t$ write $W=\sum_t w_t>0$. An \emph{absolute} guarantee divides the score by $W$; a \emph{relative} one divides by the optimal score on the particular input. These numbers can differ even on the set of all $3\binom n3$ possible triplets.
+
+Jansson, Mampentzidis and Sandhya ask for the optimal approximation ratio in the 2019 proceedings paper~\cite[\S6, p.~1:13]{wabi} and its journal version~\cite[\S6, p.~16]{jms}. Their coauthor's dissertation~\cite[\S1.5, p.~27; see also p.~114]{thesis} explicitly asks for the optimal \emph{absolute} ratio at $q\ge3$. The journal uses the absolute convention unless indicated in Section~1.4. Theorems 3.1--3.3 give the sharp absolute $4/27$ at $q=2$ and algorithms for larger $q$. The companion manuscript~\cite{prior} gives the even-$q$ lower guarantee and an exact weighted implementation. The capacity bound below supplies the matching upper results, equality cases, and finite-size guarantee. The separate optimal ratio relative to the per-instance optimum remains open. The journal paper's Corollary~2.2 gives the upper bound $1-1/(34q)+\epsilon$ on relative approximability for $q\ge3$ unless $\mathrm P=\mathrm{NP}$.
+
+\section{The internal skeleton and three independent draws}
+Remove pendant leaves from a tree and keep its rooted skeleton of internal vertices. Give each skeleton vertex a nonnegative attachment mass, summing to one. Interpret the mass at a vertex as a reservoir of separate pendant leaves: independent draws landing there produce distinct pendant leaves. At a node reached by the draws, if two enter a common internal child and the third does not, the triplet is resolved. When all three enter the same internal child recurse; all other cases are unresolved. This convention includes two different pendants at the node and one draw entering a child, which are unresolved. Let $u$ be the probability of an unresolved triple. Each specified orientation has probability $(1-u)/3$ by exchangeability. We first allow at most $q$ skeleton vertices, arbitrary finite arities and zero masses. Empty children may be discarded. Compact simplices and the finitely many rooted shapes imply existence of an optimum. For $q=1$ all triples are unresolved.
+
+Fix a root with child-subtree masses $x_i$, whose normalized conditional unresolved probabilities are $u_i$. Unused probability $1-\sum_i x_i$ is attached at the root. Choosing an arbitrary $u_i\in[0,1]$ when $x_i=0$ has no effect. Conditioning on the repeated child gives the resolved probability
+\begin{equation}\label{local}
+ 1-u=\sum_i [3x_i^2(1-x_i)+(1-u_i)x_i^3]
+      =\sum_i [3x_i^2-(2+u_i)x_i^3], \qquad \sum_i x_i\le1 .
+\end{equation}
+
+\begin{lemma}[Reduction of root degree]\label{sparse}
+For any fixed child distributions and feasible masses, one may reassign the masses so that the value of \eqref{local} weakly increases and there are at most two positive child masses. If two remain at an optimum, they use the entire mass.
+\end{lemma}
+\begin{proof}
+With at least three positive masses choose the two smallest, with sum $s\le2/3$. Keep $s$ fixed, vary the first mass $t$ from $0$ to $s$, and place $s-t$ at the other child. The second derivative of the two terms is
+\[
+ 12-6[(2+u_i)t+(2+u_j)(s-t)]\ge 12-18s\ge0 .
+\]
+The larger endpoint value is at least the original, even in the affine case. Delete the zero-mass child and repeat. With two positive masses and slack the smaller $x\le1/2$ can be increased: its term has derivative $3x[2-(2+u_i)x]>0$. This proves the lemma including boundary cases.
+\end{proof}
+
+\begin{lemma}[Unary and binary roots]\label{capacity}
+For a subtree of unresolved probability $u>0$, set its capacity to $c=1/\sqrt u$. Optimizing a root with one positive internal child of capacity $c$ gives
+\[
+  f(c)=\frac{2c^2+1}{\sqrt{4c^2+1}} .
+\]
+With two positive internal children of capacities $a,b$ the optimized capacity is $a+b$.
+\end{lemma}
+\begin{proof}
+In the unary case the cubic $3x^2-(2+u)x^3$ is maximal at $x=2/(2+u)$, with value $4/(2+u)^2$. Taking the reciprocal square root of the unresolved probability gives $f(c)$. For two children filling the simplex their unresolved probability is $x^3/a^2+(1-x)^3/b^2$, minimized at $x=a/(a+b)$ with value $(a+b)^{-2}$. In particular the minimum is positive. Starting from terminal capacity one these calculations and Lemma~\ref{sparse} justify positivity for every finite skeleton by induction.
+\end{proof}
+
+\begin{theorem}[Sharp capacity and equality]\label{sharp}
+The largest capacity with at most $q$ internal vertices is
+\[
+ c_q=\begin{cases}h,&q=2h-1,\\
+ h-1+3/\sqrt5,&q=2h.\end{cases}
+\]
+At odd $q$ every maximizing positive skeleton is a full binary tree on $h$ terminal attachment vertices. At even $q$ it is such a tree with one terminal replaced by a unary vertex and its terminal child. All branching masses are split in proportion to the two child capacities. All odd-case terminal masses are equal; the exceptional even-case attachment sends $2/3$ of its mass to its inner star.
+\end{theorem}
+\begin{proof}
+Write $d=f(1)-1=3/\sqrt5-1$, so $0<d<1/2$. Since $f'(c)=8c^3/(4c^2+1)^{3/2}<1$, we have $f(c)\le c+d$ for $c\ge1$, with equality only at $c=1$. Choose an optimal skeleton with minimal size. By Lemma~\ref{sparse}, a vertex with three positive children could be replaced by one with fewer children and weakly better value. Subtree improvements propagate by \eqref{local}, with a positive coefficient at each retained ancestor. Thus there is an optimal skeleton with unary and binary branching only, with no unused child. If it has $t$ terminal vertices and $j$ unary vertices, it has $t-1$ binary vertices and $2t+j-1\le q$. Lemma~\ref{capacity} bounds its capacity by $t+jd$. Under this integer budget the maximum uses the largest possible $t$ and the spare zero or one unary vertex, since replacing two unary vertices by one additional terminal gains $1-2d>0$. The resulting upper bound is exactly $c_q$. Any full binary tree with $h$ terminal stars achieves the odd bound, using proportional splits. For even $q$, inserting the unary operation directly above one terminal achieves equality, with inner mass $2/3$.
+
+The proved values strictly increase with $q$. Thus \emph{every} maximizer uses all $q$ vertices and has no zero-mass subtree. A vertex with at least three positive children would yield the same bound with fewer vertices by the endpoint argument, a contradiction. At any unary vertex equality in the increment bound requires child capacity one. In an optimizer that child subtree is itself optimal for its size, by strict positive propagation. It must therefore be a terminal. Binary and unary optimizing mass choices in Lemma~\ref{capacity} are unique, finishing the characterization.
+\end{proof}
+
+\section{Sharp guarantee for finite labelled inputs}
+Let $F(n,q)$ be the largest number of the $\binom n3$ underlying three-subsets resolved by an $n$-leaf tree with exactly $q$ internal vertices. Each resolved subset displays just one observation on the full profile. Put $P(n,q)=F(n,q)/(3\binom n3)$ for $n\ge3$.
+\begin{theorem}[Exact absolute ratio]\label{ratio}
+For every $q\ge2$ the best guaranteed fraction of total triplet weight is
+\[
+ \rho_q=\inf_{n\ge q+1}P(n,q)=\lim_{n\to\infty}P(n,q)=(1-c_q^{-2})/3.
+\]
+There are deterministic polynomial algorithms attaining this universal constant, and also the potentially stronger fraction $P(n,q)$ at each finite $n$.
+\end{theorem}
+\begin{proof}
+In a maximizing skeleton assign the $n$ actual taxa independently to attachment positions by their prescribed probabilities. Each desired observation has expectation $\rho_q$. Prune empty branches and suppress degree-one vertices. If the resulting tree has fewer than $q$ internal vertices, repeatedly group two children of a multifurcation under a new internal node. Such a node exists while the count is $<q\le n-1$, and the new tree retains all displayed triplets \cite[Lemma 3.1]{jms}. Conditional expectation over the independent assignments gives the same guarantee for nonnegative weighted data. The companion implementation~\cite{prior} uses $O(q^3+q|T|+nq)$ field operations and works in $\mathbb Q(\sqrt5)$; the coefficients and lower guarantee are credited to that paper.
+
+Conversely take any finite tree and give each skeleton vertex its fraction of pendant leaves. Draw three original leaf labels uniformly with replacement, replacing multiple draws from the same leaf by distinct pendant copies at its parent. The unconditional resolution probability in this experiment is given by \eqref{local} and bounded by $1-c_q^{-2}$. On the event of three distinct labels the experiment agrees with the actual tree. All outcomes have nonnegative scores. Thus, with $(n)_3=n(n-1)(n-2)$,
+\[
+ \rho_q\le P(n,q)\le\rho_q\,n^3/(n)_3 .
+\]
+The lower bound comes from the preceding algorithm on the full profile. Taking the limit gives the sharp uniform upper bound even for unweighted observations. Finally, a uniformly random bijective labelling of any shape attaining $F(n,q)$ displays every requested orientation with probability $P(n,q)$. Corollary~\ref{finite} computes such a shape and derandomizes the bijection. On the full profile every competing shape scores at most $F(n,q)$, proving finite-size sharpness.
+\end{proof}
+
+\begin{corollary}[Finite-size computation]\label{finite}
+The table of $F(n,q)$ for $1\le n\le N$, $0\le q\le\min(Q,n-1)$, and an extremal shape for each feasible state can be computed by a root knapsack in $O(N^3(Q+1)^2)$ arithmetic operations. Given a desired state the recovered shape yields a deterministic polynomial-time weighted approximation with the sharp finite-size absolute guarantee.
+\end{corollary}
+\begin{proof}
+The single-leaf state is $F(1,0)=0$. Fix a total $n\ge2$. Allow an item for each already feasible $(a,b)$ with $1\le a<n$ at value
+\[
+ v_n(a,b)=F(a,b)+\binom a2(n-a).
+\]
+An item represents one root child subtree. Its first term counts resolved triples inside it; the second counts all triples having exactly two leaves in it. These events are disjoint across the children. With three leaves in three different root children the triple is unresolved. Conversely any multiset of items with total leaf cost $n$ and total internal cost $q-1$ gives a feasible tree: $a<n$ forces at least two children and each item has an attaining subtree. Thus $F(n,q)$ is the unbounded two-cost knapsack value at $(n,q-1)$. Initialize only $(0,0)$ with zero, scan by increasing leaf cost, and fill exact-cost states by adding one item. This costs $O(n^2(Q+1)^2)$ for the current $n$. Backpointers at all intermediate states require $O(N^2(Q+1))$ space and permit recursive recovery of any requested shape. The value table alone requires $O(N(Q+1))$ space, including the temporary knapsack.
+
+For a given target shape precompute which resolutions it displays on its leaf positions. Expose the bijection assigning taxa to positions one taxon at a time. For each candidate position and observation average the precomputed Boolean over the at most $n^3$ possible injective placements of its remaining unspecified labels. Choose a candidate of largest weighted conditional expectation. This direct procedure uses $O(n^5|T|)$ rational operations after the shape is known. The conditional denominators at a given step divide a falling factorial of length at most three (or the length permitted by the remaining positions), so rational inputs have polynomial bit complexity. The procedure applies also to empty input or zero total weight by any tie-breaking.
+\end{proof}
+
+\paragraph{Interpretation and checks.}
+The odd ratios start with $1/4$ at $q=3$; at $q=4$ the ratio is $(1-5/(3+\sqrt5)^2)/3$. The full-profile bound rules out a larger uniform absolute ratio for any algorithm. The finite-size theorem gives a potentially larger guarantee when $n$ is specified; for example $P(n,n-1)=1/3$. The companion paper answers the nonnegative weighted-existence question using weighted triplet labelling machinery~\cite{prior,byrka}. The sharp finite and uniform absolute guarantees apply to the same weight domain. Every full-profile instance is solved optimally in the relative sense by its extremal tree.
+
+\paragraph{Formalization scope.}
+Lean verifies the mass exchange, unary and binary root optimizations,
+strict unary increment, and the sharp capacity and equality cases for
+reduced skeletons. The proof of the displayed absolute limit assumes the
+finite-profile inequalities. The manuscript supplies the arbitrary-arity
+reduction, finite-profile counting and constructive weighted guarantee.
+
+\begin{thebibliography}{6}\small
+\bibitem{wabi} J. Jansson, K. Mampentzidis and Sandhya T. P., Building a small and informative phylogenetic supertree. \emph{WABI} (2019), 1:1--1:14. \href{https://doi.org/10.4230/LIPIcs.WABI.2019.1}{doi:10.4230/LIPIcs.WABI.2019.1}.
+\bibitem{jms} J. Jansson, K. Mampentzidis and Sandhya T. P., Building a small and informative phylogenetic supertree. \emph{Inform. Comput.} 294 (2023), 105082. \href{https://doi.org/10.1016/j.ic.2023.105082}{doi:10.1016/j.ic.2023.105082}.
+\bibitem{thesis} K. Mampentzidis, \emph{Comparison and Construction of Phylogenetic Trees and Networks}, Ph.D.\ thesis, Aarhus University, 2019. \href{https://cs.au.dk/~gerth/advising/thesis/konstantinos-mampentzidis.pdf}{Author's dissertation}.
+\bibitem{byrka} J. Byrka, P. Gawrychowski, K. T. Huber and S. Kelk, Worst-case optimal approximation algorithms for maximizing triplet consistency within phylogenetic networks. \emph{J. Discrete Algorithms} 8 (2010), 65--75. \href{https://doi.org/10.1016/j.jda.2009.01.004}{doi:10.1016/j.jda.2009.01.004}.
+\bibitem{prior} Improved approximation at every even supertree resolution. \href{https://github.com/vltanh/phylogenetics-open-questions/blob/2e1bab4a87cbe8eae0b129d32c5c1f4b9c18f75b/answers/packages/jansson2023.1-even-resolution-approximation/docs/paper.tex}{Even-resolution lower bound and exact weighted implementation}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,13 @@
+module
+
+import SharedSelection.Solution
+
+#print axioms SharedSelectionChallenge.tip_covariance
+#print axioms SharedSelectionChallenge.ou_depth_strict_mono
+#print axioms SharedSelectionChallenge.brownian_recovers_tree
+#print axioms SharedSelectionChallenge.diagonal_contrast_recovery
+#print axioms SharedSelectionChallenge.one_exposure_recovery
+#print axioms SharedSelectionChallenge.covariance_feasibility
+#print axioms SharedSelectionChallenge.collision_feasibility
+#print axioms SharedSelectionChallenge.quartet_collision
+#print axioms SharedSelectionChallenge.positive_quartet_collision

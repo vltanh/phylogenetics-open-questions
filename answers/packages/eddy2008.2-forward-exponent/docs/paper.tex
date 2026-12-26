@@ -1,0 +1,311 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Ex}{\mathbb E}
+\title{A nonunit Forward tail exponent for probabilistic local alignment}
+\author{}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Eddy conjectured that the upper tail of the null Forward score has
+exponential slope $\log z$ when scores use logarithm base $z$. We construct a
+two-match-state local profile whose exact Forward score has slope
+$2\log z$ in a joint limit with increasing target length. The profile uses the
+source's uniform query fragments and length reparameterization in both unihit
+and multihit modes. The exponent persists under exact conditioning on target
+length and when the query grows. We also prove the unit natural-log slope for
+ungapped profiles with sufficient match information in a length-feasible query
+fragment. Both results concern logarithmic tail rates.
+\end{abstract}
+
+\section{Score and model}
+The question is the second conjecture on p.~3 of Eddy~\cite{eddy},
+catalogued as \texttt{eddy2008.2}. For a target word $x$ of observed length $L$,
+Eddy first sets the probabilities of a geometric background emission to
+\[
+  r_L=\frac{L}{L+1},\qquad p_L=\frac{L}{L+2+q/(1-q)},\qquad
+  q\in\{0,1/2\}.
+\]
+Here $r_L$ is used by the null and $p_L$ is used by the background states
+of the alternative. The probability of another aligned domain is $q$.
+These are the parameters on pp.~4--5 and in the length-model discussion
+on pp.~8--9. Each choice of parameters defines normalized laws $R_L$ and
+$H_L$ on words of all lengths. We write $R^{\otimes L}$ for the null law
+of the residues at fixed length, with single-letter law $R$. The odds
+used by the score on p.~2 are the ratio of the full word probabilities
+$D_L(x)=H_L(x)/R_L(x)$. Thus the base-$z$ score is $\log_z D_L(x)$.
+The odds obtained after conditioning both laws on exactly $L$ are
+\[
+ \widehat D_L(x)=D_L(x)/b_L,\qquad
+ b_L=\Ex_{R^{\otimes L}}D_L
+     =\frac{H_L(|x|=L)}{(1-r_L)r_L^L}.
+\]
+When using natural-log score thresholds $s_L$, the conjectured
+exponential tail would give
+\[
+ -\frac{\log\Prb_{R^{\otimes L}}(\log D_L\ge s_L)}{s_L}\longrightarrow1
+\]
+in a high-score regime with both attainable scores and a negligible
+logarithmic normalization penalty. At any fixed $L$, the scores have
+finite support. Eddy's conjecture leaves a joint asymptotic regime
+implicit, so we specify the regime in each theorem.
+
+In the implicit model of Figure~1C a domain emits from one of the
+$N(N+1)/2$ nonempty query intervals, each having prior probability
+$2/[N(N+1)]$. Let $f_L(y)$ be the ratio of the domain word mass (summed
+over all fragments and their histories) to $R^{\otimes |y|}(y)$.
+A domain layout is an ordered list $I_1<\cdots<I_h$ of disjoint
+nonempty consecutive target intervals. Adjacent intervals are permitted.
+An $h$-domain path has $h+1$ geometric background segments and a domain
+count probability $(1-q)q^{h-1}$. Summing over all layouts gives
+\begin{equation}\label{eq:forward}
+ \begin{gathered}
+ D_L(x)=\gamma_L\sum_{h\ge1} c_L^{h-1}
+     \sum_{I_1<\cdots<I_h}\prod_{j=1}^h
+       p_L^{-|I_j|} f_L(x_{I_j}),\\[3pt]
+ \gamma_L=\frac{(1-q)(1-p_L)^2p_L^L}{(1-r_L)r_L^L},\qquad
+ c_L=q(1-p_L).
+ \end{gathered}
+\end{equation}
+The convention $0^0=1$ gives the unihit formula. For either fixed $q$,
+$\gamma_L=\Theta(L^{-1})$ and $Lc_L=O(1)$.
+
+The elementary likelihood-ratio tail bound gives
+$\Prb(\log D_L\ge s)\le b_Le^{-s}$ and the corresponding bound
+with prefactor $1$ for $\widehat D_L$. Since
+$(1-r_L)r_L^L\ge e^{-1}/(L+1)$, we have $b_L\le e(L+1)$.
+The algorithmic significance argument discussed on p.~3 of
+Eddy~\cite{eddy,mj} gives an upper bound of this kind. Eddy also
+discusses Yu, Bundschuh and Hwa~\cite{ybh,ybhjournal}. Their hybrid
+score employs a maximum over positions of path sums. Equation~\eqref{eq:forward}
+uses the sum over positions, domain counts, and paths, as does Eddy's
+Forward score. The local regime and balance result for the optimal
+score considered by Frith~\cite{frith}
+concern another statistic.
+
+\section{A profile with slope two}
+
+Take $R=(1/2,1/2)$ and $Q=(7/8,1/8)$ on a two-symbol alphabet.
+Both match states emit from $Q$. A singleton query fragment always
+emits one match. The two-match fragment visits the insert state
+between the two matches with probability $1/2$ and otherwise goes
+directly to the second match. The insert emits from $Q$, has
+self-transition $\rho=4/5$, and exits to the second match otherwise.
+Every path starts and ends in a match. All core paths are normalized,
+and the match and insert distributions are positive. The likelihood ratios are unchanged under any finite refinement of the
+alphabet that splits each symbol in the same proportions under $R$ and $Q$.
+
+\begin{theorem}\label{thm:negative}
+For each $q\in\{0,1/2\}$, let $s_L\to\infty$ with
+$\log L=o(s_L)$ and $s_L=o(L)$. For the two-match profile,
+\[
+ -\frac{\log\Prb_{R^{\otimes L}}(\log D_L\ge s_L)}{s_L}
+ \longrightarrow 2.
+\]
+The same conclusion holds for $\widehat D_L$. In base-$z$ score
+units the slope is $2\log z$.
+\end{theorem}
+
+\begin{proof}
+The domain length has mass $w_1=2/3$, $w_2=1/6$, and
+$w_\ell=(1/30)\rho^{\ell-3}$ for $\ell\ge3$. In particular,
+writing $\Lambda(a)=Q(a)/R(a)$, we have
+$f_L(y)=w_{|y|}\prod_{a\text{ in }y}\Lambda(a)$.
+For a null residue $X$ the random variable
+$Y=\log(\rho\Lambda(X))$ satisfies
+\[
+ \phi(t)=\Ex_R e^{tY}
+  =\tfrac12(7/5)^t+\tfrac12(1/5)^t,
+ \qquad \phi(0)=\phi(2)=1 .
+\]
+Strict convexity gives $\phi(\beta)<1$ for $0<\beta<2$.
+Fix $1\le\beta<2$ and let
+$a_\beta=(\Ex_R \Lambda(X)^\beta)^{1/\beta}$.
+The sum $B_{\beta,L}=\sum_{\ell\ge1} w_\ell(p_L^{-1}a_\beta)^\ell$
+is uniformly bounded for sufficiently large $L$, because
+$\rho a_\beta<1$ and $p_L\to1$. Independence on disjoint intervals
+and Minkowski's inequality give
+\begin{equation}\label{eq:moments}
+ \|D_L\|_\beta
+  \le\gamma_L\sum_{h\ge1}c_L^{h-1}\frac{L^h}{h!}B_{\beta,L}^h
+  \le\gamma_L L B_{\beta,L}\exp(Lc_LB_{\beta,L})=O(1).
+\end{equation}
+For each fixed tuple of lengths the number of possible ordered
+start positions is at most $\binom Lh$. This bound counts every
+actual layout, and is valid even when intervals are adjacent.
+Markov's inequality now gives $\Prb(\log D_L\ge s_L)\le
+C_\beta e^{-\beta s_L}$, so the lower limit of the claimed rate
+is at least $2$.
+
+For the opposite inequality, tilt the law of $Y$ by $e^{2Y}$.
+This is a probability law with masses $49/50$ and $1/50$. Its
+mean $m_*$ is strictly positive by strict convexity of $\phi$
+and $\phi(1)<1=\phi(2)$.
+Fix $\epsilon>0$ and take
+$\ell=\lceil(1+\epsilon/2)s_L/m_*\rceil$, which eventually satisfies
+$3\le\ell\le L$. One term with $h=1$ in~\eqref{eq:forward}, using
+the first $\ell$ target residues, gives
+$D_L\ge(C/L)\exp(T_\ell)$, where
+$T_\ell=\sum_{i=1}^{\ell}Y_i$ and $C>0$ is fixed.
+Here $w_\ell$ is a fixed multiple of $\rho^\ell$ and $p_L^{-\ell}\ge1$.
+Under the tilted product law the event
+\[
+  (1+\epsilon/4)s_L\le T_\ell\le(1+\epsilon)s_L
+\]
+has probability tending to one by the law of large numbers.
+It implies $\log D_L\ge s_L$ eventually by $\log L=o(s_L)$.
+Changing measure gives null probability at least
+$e^{-2(1+\epsilon)s_L}(1-o(1))$. Letting $\epsilon$ decrease to zero
+proves the limit. In particular, the event occurs at an attainable
+score. Indeed, an all-first-letter word and a single domain of length
+$L$ give $\log D_L\ge L\log(7/5)-O(\log L)$.
+
+The estimate~\eqref{eq:moments} for $\beta=1$ bounds $b_L$ above.
+Summing the one-letter layout terms after taking the null
+expectation gives $b_L\ge\gamma_L Lp_L^{-1}w_1$, bounded away
+from zero. Thus exact conditioning shifts the score by a bounded
+amount. The same upper moment bound and tilted lower bound absorb
+that shift.
+\end{proof}
+
+\begin{theorem}\label{thm:padding}
+Append $N_L-2$ null-emitting match states with deterministic
+progression and no additional insertions. Retain both original
+match states and their intervening insert, and use uniform fragments
+of the whole query. If $2\le N_L\le C_0L$ for a fixed $C_0$ and the
+thresholds satisfy the hypotheses of Theorem~\ref{thm:negative}, then
+both tail limits in Theorem~\ref{thm:negative} remain valid.
+\end{theorem}
+
+\begin{proof}
+For each fragment, and each prescribed number $k$ of insert
+emissions, let $m$ be the number of match emissions and $d\le2$ the
+number of those emitted from $Q$. The $L^\beta$ norm of that path's
+letter odds is $a_\beta^{d+k}$. Since $p_L^{-m}\le p_L^{-N_L}=O(1)$
+and $d\le2$, summing the path norms times $p_L^{-m-k}$
+over the geometric insertion lengths gives a uniform bound for
+each fragment. Averaging over the uniformly distributed fragments
+and applying Minkowski gives a uniform bound for
+$\sum_{\ell\ge1}p_L^{-\ell}\|f_L(X_{1:\ell})\|_\beta$.
+This is the only property of $B_{\beta,L}$ used
+in~\eqref{eq:moments}. For the lower tail estimate, use the first
+two match positions as in Theorem~\ref{thm:negative}. Their
+fragment prior is $2/[N_L(N_L+1)]$, so the additional log penalty is
+$O(\log L)$.
+
+To bound $b_L$ below, restrict to fragments starting at index at least
+two and of length at most $\lfloor L/2\rfloor$. Their prior mass is
+uniformly positive. To see this for $N_L\ge4$ and $L\ge4$,
+one may use any start among the first $\lfloor N_L/2\rfloor$
+indices except index one. Each permits at least
+$\min(\lfloor N_L/2\rfloor,\lfloor L/2\rfloor)$ fragment
+lengths. The bounded values $N_L=2,3$ admit a singleton starting
+at index two with prior at least $1/6$. These fragments emit one
+letter per match with null expected odds $1$ and have at least
+$L/2$ target placements. Their combined expected contribution is
+at least a positive constant times $\gamma_L L$. This makes the
+length-conditioning shift bounded as before.
+\end{proof}
+
+For instance $N_L=\lfloor L^{3/4}\rfloor$ for large $L$ and
+$s_L=\sqrt L$ give $s_L=o(\min(N_L,L))$. The expected number
+of core residues is $o(L)$ in this example, consistent with the length
+approximation in Eddy's derivation. The padded model's mean match
+information tends to zero.
+
+\section{A unit slope for information-rich ungapped fragments}
+
+\begin{theorem}\label{thm:positive}
+Fix a finite alphabet and a null law $R$ with full support. For each
+$L$ let the local profile have $N_L$ independent match emission laws,
+with no insertions or deletions, and uniform fragments. Use the
+same length reparameterization and either $q=0$ or $q=1/2$.
+Suppose $s_L\to\infty$, $\log(N_LL)=o(s_L)$, and there is a
+fixed $\eta>0$ such that for all large $L$ a contiguous query
+fragment of length at most $L$ has sum of relative entropies
+against $R$ at least $(1+\eta)s_L$.
+Then for both $D_L$ and $\widehat D_L$ the natural-log tail
+rate at thresholds $s_L$ tends to $1$.
+\end{theorem}
+
+\begin{proof}
+The likelihood-ratio bound and $b_L\le e(L+1)$ give a lower
+limit for the rate of at least $1$ for both scores. Fix
+$0<\epsilon<\eta$ and shorten the prescribed query fragment
+to the first prefix with information at least
+$(1+\epsilon/2)s_L$. Denote its length by $m$ and its position-specific
+emissions by $Q_1,\ldots,Q_m$. Each relative entropy is bounded
+above by $-\log\min_a R(a)$, so the prefix overshoots by $O(1)$.
+
+Under the product of these $Q_i$, define
+$T=\sum_{i=1}^m\log(Q_i(X_i)/R(X_i))$.
+Its variance is $O(s_L)$ uniformly over all these emission laws.
+In fact, for $0\le x\le 1/\min_a R(a)$ there is a finite $C$ with
+\[
+ x(\log x)^2\le C(x\log x-x+1)
+\]
+by continuity of the quotient at $0$ and $1$. The left side is
+defined by a limit at zero, and at one the quotient has limit $2$.
+Summing this inequality with weights $R(a)$ gives
+$\Ex_{Q_i}[\log(Q_i/R)^2]\le C\,\mathrm{KL}(Q_i\|R)$.
+Chebyshev's inequality then gives product probability $1-o(1)$ for
+$(1+\epsilon/4)s_L\le T\le(1+\epsilon)s_L$.
+Using the prefix as the sole domain in the first $m$ target
+positions gives
+\[
+ D_L\ge \gamma_L\,p_L^{-m}\frac{2}{N_L(N_L+1)}e^T.
+\]
+After division by $b_L$ for the conditioned score, the log penalty
+is still $O(\log(N_LL))$. The event therefore exceeds threshold
+$s_L$ for either score. On the event the null product probability
+is at least $e^{-(1+\epsilon)s_L}$ times the $Q_i$ product probability,
+by change of measure on the support of the latter. Letting
+$\epsilon$ decrease to zero completes the proof.
+\end{proof}
+
+The construction addresses the unrestricted model statement with
+biased insert emissions, which the source architecture allows
+\cite[pp.~4--5]{eddy}. Eddy also distinguishes finite-score and
+low-information effects, and asks about the behavior of sequence
+search profiles in particular \cite[Fig.~3 and pp.~10--12]{eddy}.
+The results here leave open a universal logarithmic slope for
+adequately informative gapped profiles with background insert
+emissions. Determining a tail prefactor or a finite-length E-value
+calibration requires more than the limits proved here.
+
+\paragraph{Credits.}
+Sean R. Eddy posed the conjecture and defined the score. The-Anh Vu-Le
+directed the research.
+
+\begin{thebibliography}{9}
+\bibitem{eddy} S. R. Eddy. A probabilistic model of local sequence
+alignment that simplifies statistical significance estimation.
+\emph{PLoS Computational Biology} 4(5), e1000069, 2008.
+\url{https://doi.org/10.1371/journal.pcbi.1000069}.
+
+\bibitem{mj} A. Milosavljevi\'c and J. Jurka. Discovering simple
+DNA sequences by the algorithmic significance method.
+\emph{Computer Applications in the Biosciences} 9(4), 407--411, 1993.
+\url{https://doi.org/10.1093/bioinformatics/9.4.407}.
+
+\bibitem{ybh} Y.-K. Yu, R. Bundschuh, and T. Hwa. Statistical
+significance and extremal ensemble of gapped local hybrid alignment.
+In \emph{Biological Evolution and Statistical Physics},
+Lecture Notes in Physics 585, 3--21, Springer, 2002.
+\url{https://doi.org/10.1007/3-540-45692-9_1}.
+
+\bibitem{ybhjournal} Y.-K. Yu, R. Bundschuh, and T. Hwa. Hybrid
+alignment: high-performance with universal statistics.
+\emph{Bioinformatics} 18(6), 864--872, 2002.
+\url{https://doi.org/10.1093/bioinformatics/18.6.864}.
+
+\bibitem{frith} M. C. Frith. How sequence alignment scores correspond
+to probability models. \emph{Bioinformatics} 36(2), 408--415, 2020.
+\url{https://doi.org/10.1093/bioinformatics/btz576}.
+\end{thebibliography}
+\end{document}

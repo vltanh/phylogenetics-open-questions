@@ -1,0 +1,38 @@
+# Mathematical scope
+
+## Question and selection
+
+Catalogue question `stelar.2`, Islam et al. (2020), asks to formalize and develop algorithms for triplet consensus from unrooted gene trees by optimizing their rootings jointly with the species tree. The original discussion is at [doi:10.1186/s12864-020-6519-y](https://doi.org/10.1186/s12864-020-6519-y).
+
+For complete binary inputs with fixed allowed sibling pairs, the manuscript gives exact search parameterized by total triplet disagreement and a deterministic approximation scheme for maximum agreement. Lean proves the finite coalescent score calculations, the quartet optimization laws, the median product inequality, the anchor and deviation bounds, and the error inequalities for representative selection. The tree decomposition, covering construction, sample design and running times use manuscript proofs.
+
+## Primary-source audit
+
+1. Islam et al. (2020), STELAR, [DOI](https://doi.org/10.1186/s12864-020-6519-y). The discussion explicitly proposes maximizing triplet agreement over input gene-tree rootings. The current theorem concerns that new objective; the existing correctly rooted-input consistency theorem has a different objective.
+2. Allman, Degnan and Rhodes (2011), *Identifying the rooted species tree from the distribution of unrooted gene trees under the coalescent*, [DOI](https://doi.org/10.1007/s00285-010-0355-7), [author PDF](https://jarhodesuaf.github.io/papers/STfromUnrootedGTs.pdf). Root identifiability fails with four species but holds, with internal-length identifiability, from five species onward. The five-taxon example avoids the intrinsic quartet limitation.
+3. Zaman, Momin and Bayzid (2026), [DOI](https://doi.org/10.1371/journal.pcbi.1014782). This paper studies empirical post-hoc root choices and leaves broader joint inference as further work. It does not state the exact joint maximum-root inconsistency result derived here.
+
+## Exact claims
+
+- Literal five-taxon score-difference polynomial, derived from an explicit finite genealogy process and exhaustive edge-root maximization.
+- Uniform gap at least `49/240` for `u ∈ [0,1]`, `x,y ∈ [1/2,1]`; the closed-box sharp value occurs at `u=1`, a zero-length branch boundary. An open family of positive lengths lies inside the misleading region.
+- The true species tree and competitor have identical unrooted topology. The failure is rooted topology/root inference.
+- Exact maximizer characterization for all distributions on the three four-taxon gene quartets, including all ties and degeneracies.
+- Exact finite-sample balanced-root exclusion criterion and its independent-product probability `p^m`, including `m=0`.
+- The deterministic consequence of score convergence; the iid almost-sure statement uses a standard strong law as background.
+
+## Formalization boundary
+
+`Tree` is a literal binary labelled tree, with recursive leaf membership and displayed-triplet tests. `edgeRoots`/`allRoots` walk the underlying edges; finite source calculations compare the walk with direct quartet shapes, and independent checks compare it with unrooted split systems and a separate adjacency-graph rerooting algorithm.
+
+`rootLaw` explicitly selects each unordered pair of lineages uniformly, records its binary merger, and repeats. The eighteen finite root laws are normalized and contain each label once. The branch weights for two and three lineages are the standard Kingman finite-time transitions, displayed in the paper. Their nonnegativity and normalization are formalized. A measure-theoretic construction of continuous-time exponential waiting variables and proof of the finite transition formula from that construction are background, not new formal theorems.
+
+The paper's numbered Corollary 2 is the deterministic convergence implication exactly represented by the Lean targets. The following iid/SLLN inference is standard background outside this formal development. The Allman–Degnan–Rhodes identifiability theorem is cited background.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+
+## Independent checks and reviews
+
+The main check uses exact rational arithmetic, all labelled rooted trees on four/five taxa, unrooted split grouping, and an independent exponential-coefficient ODE calculation of complete gene distributions. The second check builds the unrooted adjacency graph, suppresses the original root, roots all seven edges, and recomputes the entire root-gap table and symbolic polynomial. Their implementations do not import one another.
+
+The reference solver is compared to exhaustive constrained optima, including equality and infeasibility at a supplied budget. The tests check the topology of each returned rooting and the score of its witness.

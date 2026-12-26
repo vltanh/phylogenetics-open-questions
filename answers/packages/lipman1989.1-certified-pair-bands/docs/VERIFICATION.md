@@ -1,0 +1,23 @@
+# Literal source, claimed result and executed checks
+
+Review date: December 1, 2026. This complete mathematical contribution remains Claimed. No complete published version of its target-specific scalar and through-cell results was verified in the bounded primary review.
+
+## Source and prior work
+
+Lipman, Altschul and Kececioglu (1989), Upper Bounds p.4413, use projected progressive-alignment costs as pair caps and invite better choices. The original text distinguishes these heuristic caps from rigorous Carrillo–Lipman bounds, which tend to be loose. The new method certifies all alignments within a supplied feasible total budget. It dominates the rigorous pair-only cap when a positive local excess is available. It does not claim to dominate every unsafe progressive heuristic cap or improve wall-clock time on every data set. [Original paper](https://doi.org/10.1073/pnas.86.12.4412).
+
+Carrillo–Lipman's original safe budget is credited. Colbourn and Kumar (2007), Fractional Alignment, give general weighted decompositions and triple packing for global lower bounds. Their primary definitions were read directly. Schrödl (2005), Sections 3.2 and 6.1, describes pair-through-node forward/backward preprocessing and stronger higher-dimensional search heuristics; these were also inspected directly. Those results supply the packing/search background. They do not in the inspected passages state this exact target-removed scalar cap and jointly conditioned triple-to-pair cell certificate. The contribution claimed here is that specific application, its strict actual-string examples and its exact matching-certificate interpretation. Priority is not certified. [Colbourn–Kumar](https://doi.org/10.1186/1471-2105-8-140), [Schrödl](https://www.cs.cmu.edu/afs/cs/project/jair/pub/volume23/schroedl05a.pdf).
+
+## Mathematical and formal scope
+
+Projected pair costs sum to the total objective. Pair optima give nonnegative excesses; each local joint optimum imposes a sum inequality on them. A nonnegative packing with edge capacities at most one bounds the total excess. Removing the target pair gives its safe cap. Conditioning local path problems on a visit to a specified pair cell gives a lower bound on every global alignment passing through that cell. The paper proves restriction preserves the visit even when all-gap columns disappear.
+
+Lean proves the abstract packing/cover inequalities, scalar cap, cell bound/exclusion, optimality when feasible primal and dual certificates agree, independent prefix/suffix minimum composition, two exact finite alignment examples and the fractional gap. Packed/Covers are explicit local inequalities, not assumptions of the desired cap. Concrete Boolean-string searches enumerate legal nonempty columns with a complete fuel bound. The geometric/path restriction bridge and the general finite LP strong-duality existence argument are manuscript proofs using standard background. The formal matching-certificate theorem does not itself assert strong duality. The prototype's implementation refinement, LP runtime, storage and bit complexity are outside Lean. Finite-state gap costs require matching boundary state and a consistent charging convention, as the manuscript explains.
+
+All nine original theorem statements and mathematical definitions are preserved. The reserved identifier prefix is escaped as «prefix» in the three target copies and invocation, preserving its meaning. Proof repairs parenthesize the local sum's subtraction and make the existing target-exclusion argument explicit. Original Defs, configuration and dependency pins are byte-identical.
+
+## Executed verification
+
+The full Lean 4.37.0-rc1 / Mathlib 31ce06eaadf4a200c0e1407c5f10953cf606b8f8 build and all nine target axiom checks pass. Comparator accepts every unchanged mathematical target under NanoDa and Lean. The enforcing import-all audit checks 46 project declarations including private/generated helpers and Solution, with only propext, Classical.choice and Quot.sound. The intentional Challenge holes are excluded. Evidence hashes are recorded in checks/kernel-verification.json.
+
+The independent rational checker compares 1,220 conditioned cell bounds with unrestricted four-way optima, verifies two strict pruning examples and a fractional optimum. Static checks compare complete target signatures, including internal let-bindings, copied definitions, admissions, pins and official v0.4 metadata. The PDF was rebuilt and inspected; the deterministic archive verifies exact payload parity, hashes and CRCs. Raw/canonical copies are provenance copies of one contribution, not duplicate whole results. No external registry submission or human peer review is claimed.

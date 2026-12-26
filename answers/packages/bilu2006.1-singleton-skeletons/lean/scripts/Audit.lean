@@ -1,0 +1,10 @@
+import SegmentSkeletons.Solution
+
+#print axioms SegmentSkeletons.region_is_finest
+#print axioms SegmentSkeletons.exhaustive_branch
+#print axioms SegmentSkeletons.cycle_rank_obstruction
+#print axioms SegmentSkeletons.sum_of_class_optima_bound
+#print axioms SegmentSkeletons.singleton_column_count
+#print axioms SegmentSkeletons.compatible_class_optima_exact
+#print axioms SegmentSkeletons.region_optimum_from_projections
+#print axioms SegmentSkeletons.vertex_cover_supersequence

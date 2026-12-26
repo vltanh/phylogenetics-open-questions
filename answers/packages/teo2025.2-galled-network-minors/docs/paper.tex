@@ -1,0 +1,188 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\tw}{\operatorname{tw}}
+\newcommand{\U}{\operatorname{U}}
+\newcommand{\M}{\operatorname{M}}
+\title{Arbitrary clique minors in temporal tree-child galled networks}
+\author{The-Anh Vu-Le\\\small Draft prepared with OpenAI Codex}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Teo, Bastide and An\'e ask how large the treewidth of a galled network can become after moralization, a question relevant to exact belief propagation for network models. We give, for every positive integer $n$, an explicit rooted binary, temporal, tree-child galled network whose underlying undirected graph already contains $K_n$ as a minor. The temporal assignment places all leaves at a common time. Every reticulation has a single leaf child; consequently, no reticulation is an ancestor of another. The same minor persists after moralization. Thus neither the galled restriction nor its combination with these additional restrictions supplies a constant treewidth bound. The new construction and its network and minor certificates are formalized in Lean 4. The usual implication from a clique minor to a treewidth lower bound is stated separately as standard graph theory, outside the formalization's scope.
+\end{abstract}
+
+\section{The question and its relevance}
+The cost of likelihood evaluation is a central obstacle to inference on phylogenetic networks. Early likelihood formulations already identified the need for more efficient calculations \cite{jin}. Teo, Bastide and An\'e \cite{teo} reformulate many evolutionary models as graphical models and examine exact and approximate belief propagation. For finite-state models implemented with dense tables, the size of a clique in a junction tree controls an exponential part of the computation. Gaussian models have different algebraic costs, but cluster sizes still affect computation and storage.
+
+Their discussion of scalability asks about the treewidth of galled networks after moralization. The distinction between \emph{galled networks} and \emph{galled trees} matters here. In a galled network, the two incoming arcs of each reticulation lie on a cycle whose other edges are tree edges. These cycles may overlap. Galled trees impose the stronger separation condition associated with level~1; their bounded-width behavior does not settle the question for galled networks.
+
+We settle the boundedness aspect of this question by a uniform construction. The witnesses satisfy several additional restrictions simultaneously: they are binary, temporal and tree-child, and all reticulations have leaf children. Their large minors are present before moralization. In particular, the absence of reticulation ladders or of reticulation ancestry does not control width.
+
+\paragraph{Prior work and what is new.}
+Huson and colleagues introduced galled networks as a broader reconstruction class than galled trees \cite{huson}. Coronado, Pons and Riera \cite[Proposition~7]{coronado} already proved that tree-child networks have arbitrarily large clique minors. Their construction places multiple reticulations in ancestor relationships within a single blob. Our result does not claim that tree-child unboundedness is new: it establishes unboundedness under the additional galled, temporal and leaf-child restrictions, with an independent explicit construction. Recent work on planar galled networks \cite{liu} studies a different structural restriction; planarity is not assumed here. The construction below was selected after checking the older, broader likelihood-efficiency prompts: those do not specify a single theorem whose completion could be certified by this result.
+
+\section{Definitions and the construction}
+A rooted binary phylogenetic network is a finite simple directed acyclic graph with a root of indegree~0 and outdegree~2, with every vertex reachable from the root, and with each other vertex having one of the degree pairs
+\[
+(1,0),\qquad (1,2),\qquad (2,1).
+\]
+Vertices of the first kind are leaves; those of the last kind are reticulations. Leaves may be labelled bijectively by their own vertex set. A tree edge is an arc whose child is not a reticulation.
+
+The network is \emph{tree-child} when each non-leaf has a child that is not a reticulation. It is \emph{temporal} when a time assignment strictly increases on tree edges and is constant on reticulation arcs. It is \emph{galled} when the two parents of each reticulation are joined, away from that reticulation, by a path of undirected tree edges. Adding the two incoming reticulation arcs produces the required cycle. Equivalently one can use a walk for this test, since repetitions can be removed.
+
+For a directed graph $N$, write $\U(N)$ for its undirected graph and $\M(N)$ for its moral graph: forget arc directions and join every pair of distinct parents with a common child. A $K_n$ minor certificate consists of $n$ nonempty, pairwise disjoint, connected vertex sets $B_i$ such that an edge joins $B_i$ and $B_j$ whenever $i\ne j$. This branch-set description is the definition used by the formalization.
+
+Fix $n\ge1$, set $m=2n^2$, and use indices $0\le i,j<n$ and $b\in\{0,1\}$. List the incidences $(i,j,b)$ in lexicographic order and put
+\[
+\sigma(i,j,b)=2ni+2j+b.
+\]
+There are backbone vertices $s_0,\ldots,s_{m-1}$; a port $p_{ij}^b$ and a pendant leaf $a_{ij}^b$ for each incidence; a reticulation $h_{ij}$ and a leaf $z_{ij}$ for each ordered pair; and a final leaf $z_*$. The arcs are
+\begin{align*}
+&s_k\longrightarrow s_{k+1}\quad(0\le k<m-1),\qquad
+s_{m-1}\longrightarrow z_*,\\
+&s_{\sigma(i,j,b)}\longrightarrow p_{ij}^b,\qquad
+p_{ij}^b\longrightarrow a_{ij}^b,\\
+&p_{ij}^0\longrightarrow h_{ij},\qquad
+p_{ji}^1\longrightarrow h_{ij},\qquad
+h_{ij}\longrightarrow z_{ij}.
+\end{align*}
+The root is $s_0$. Ordered pairs, including diagonal pairs, make the construction and its verification uniform; no optimality in the number of reticulations is claimed.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>=Stealth, every node/.style={font=\small},scale=0.95]
+\node (s1) at (0,2.4) {$s_{\sigma(i,j,0)}$};
+\node (s2) at (6,2.4) {$s_{\sigma(j,i,1)}$};
+\draw[->] (-1.2,2.4)--(s1); \draw[->] (s1)--(1.5,2.4);
+\draw[dotted] (1.5,2.4)--(4.5,2.4);
+\draw[->] (4.5,2.4)--(s2); \draw[->] (s2)--(7.2,2.4);
+\node (p1) at (0,1.3) {$p_{ij}^0$};
+\node (p2) at (6,1.3) {$p_{ji}^1$};
+\node (a1) at (-0.8,0.3) {$a_{ij}^0$};
+\node (a2) at (6.8,0.3) {$a_{ji}^1$};
+\node (h) at (3,0.1) {$h_{ij}$};
+\node (z) at (3,-0.8) {$z_{ij}$};
+\draw[->] (s1)--(p1); \draw[->] (s2)--(p2);
+\draw[->] (p1)--(a1); \draw[->] (p2)--(a2);
+\draw[->] (p1)--(h); \draw[->] (p2)--(h); \draw[->] (h)--(z);
+\end{tikzpicture}
+\caption{The gadget for an ordered pair $(i,j)$, illustrated when $i<j$. All other backbone ports are omitted. Each port has a pendant leaf, ensuring the tree-child property.}
+\end{figure}
+
+\section{The network and its minors}
+\begin{lemma}\label{lem:network}
+The graph $N_n$ just defined is a rooted binary phylogenetic network. It is tree-child, temporal and galled, the temporal assignment gives all leaves the same time, and every reticulation's only child is a leaf.
+\end{lemma}
+\begin{proof}
+Every backbone vertex has two children: its port and its backbone successor, or the final leaf at the end. Every port has a pendant leaf and one reticulation as children. The parents of $h_{ij}$ are the distinct ports $p_{ij}^0$ and $p_{ji}^1$; these remain distinct when $i=j$. All other non-root vertices have one parent.
+
+A strictly increasing rank proves acyclicity: assign rank $k$ to $s_k$, rank $m$ to every port and to $z_*$, rank $m+1$ to every reticulation, and rank $m+2$ to all remaining leaves. Each arc strictly increases rank. The root reaches the whole backbone, every port, every reticulation and every leaf. The degree conditions follow from the displayed arc list.
+
+For the tree-child property, use the backbone successor (or $z_*$) at a backbone vertex, the pendant leaf at a port, and the unique leaf at a reticulation. For temporality, assign time $k$ to $s_k$, time $m$ to all ports and reticulations, and time $m+1$ to all leaves. These times increase on tree edges and agree across the two arcs into every reticulation.
+
+Finally, the backbone together with all the port edges is a tree made exclusively of tree edges. It joins the two parents of any reticulation without using that reticulation. Hence their two arcs complete a gall. The only child of $h_{ij}$ is $z_{ij}$, which is a leaf.
+\end{proof}
+
+\begin{lemma}\label{lem:minor}
+The graph $\U(N_n)$ has a $K_n$ minor, as does $\M(N_n)$.
+\end{lemma}
+\begin{proof}
+For $0\le i<n$, let
+\[
+ B_i=\{s_{2ni},\ldots,s_{2n(i+1)-1}\}
+ \ \cup\ \{p_{ij}^b:0\le j<n,\ b\in\{0,1\}\}
+ \ \cup\ \{h_{ij}:0\le j<n\}.
+\]
+These sets are nonempty and pairwise disjoint. The backbone part of each $B_i$ is a path; each of its ports is adjacent to that path; and $h_{ij}$ is joined to $p_{ij}^0$. Thus every $B_i$ is connected.
+For any $i\ne j$, the arc $p_{ji}^1\to h_{ij}$ supplies an undirected edge from $B_j$ to $B_i$. This is precisely a complete-minor certificate. Moralization retains all underlying edges, so the certificate remains valid in the moral graph.
+\end{proof}
+
+\begin{theorem}\label{thm:main}
+For every positive integer $n$ there exists a finite rooted binary phylogenetic network that is simultaneously tree-child, temporal and galled, admits a temporal assignment with all leaves at a common time, has only leaves as children of reticulations, and whose underlying and moral graphs both contain a $K_n$ minor.
+\end{theorem}
+\begin{proof}
+Take $N_n$ and apply Lemmas~\ref{lem:network} and~\ref{lem:minor}.
+\end{proof}
+
+\begin{lemma}\label{lem:ancestry}
+No reticulation of $N_n$ is a strict ancestor of another reticulation.
+\end{lemma}
+\begin{proof}
+Any directed path leaving a reticulation takes its only outgoing arc to a leaf and cannot continue.
+\end{proof}
+
+\paragraph{Standard treewidth consequence.}
+Treewidth is minor-monotone and $\tw(K_n)=n-1$; see the graph-theoretic preliminaries in \cite{coronado}. Consequently,
+\[
+\tw(\M(N_n))\ \ge\ \tw(\U(N_n))\ \ge\ n-1.
+\]
+Thus the network class in Theorem~\ref{thm:main} has unbounded treewidth before and after moralization. This is the boundedness answer to catalogue question \texttt{teo2025.2}. This last implication uses standard external graph theory; the Lean development proves the explicit network and minor certificates, and does not include a definition of tree decompositions or a reproof of minor-monotonicity.
+
+\section{Implications and limits}
+The construction contains $n^2$ reticulations, $3n^2+1$ leaves and $8n^2+1$ vertices, directly from the vertex list. Thus the obstruction is an infinite family of polynomial-size witnesses, rather than a finite search example. Its purpose is clarity of the structural certificate, not minimal network size. In particular, the known lower bound on reticulation number for a $K_n$ minor \cite{coronado} does not establish optimality of these witnesses.
+
+For exact junction-tree methods, restrictions such as galledness, tree-childness and temporality therefore do not alone guarantee a universal constant bound on cluster size. Width must be controlled separately, or the calculation must exploit additional algebraic structure. This statement does not prove hardness for a particular evolutionary likelihood model; nor does it assert exponential complexity for Gaussian calculations, which can exploit matrix structure. It also does not exclude practical exact algorithms on many galled networks or provide a distributional claim about networks likely to be inferred from real data.
+
+\section{Formal verification and reproducibility}
+The accompanying Lean 4 project pins Lean and Mathlib to \texttt{v4.37.0-rc1}. All network conditions are proved from the explicit arc relation. In particular, membership in the relevant network class is not supplied as an assumption to the minor theorem. The branch-set formulation of a minor is standard and is stated directly in the independent challenge.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Paper result & Lean declarations \\
+\midrule
+Lemma~\ref{lem:network} & \texttt{binary\_network}, \texttt{tree\_child}, \texttt{temporal}, \\
+ & \texttt{contemporaneous\_temporal}, \texttt{galled}, \\
+ & \texttt{hybrid\_children\_are\_leaves} \\
+Lemma~\ref{lem:minor} & \texttt{underlyingCliqueMinor}, \texttt{moralCliqueMinor} \\
+Theorem~\ref{thm:main} & \texttt{arbitrary\_clique\_minors} \\
+Lemma~\ref{lem:ancestry} & \texttt{no\_hybrid\_ancestor} \\
+Size formulas in Section 4 & \texttt{vertex\_count}, \texttt{hybrid\_count}, \texttt{leaf\_count} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The definitions of binary networks, galledness, temporality, tree-childness, the explicit vertex and arc sets, and clique minors are copied verbatim into the Palomar Challenge. The Solution imports the proof library and restates the challenge claims. A script checks the definition copy; an axiom audit checks the final declarations. The separate Python program checks the same construction and certificates for $1\le n\le12$. Those computations supplement the unrestricted proof and do not substitute for it.
+
+\clearpage
+\paragraph{Provenance.}
+The author directed the research task. OpenAI Codex developed the construction, manuscript, Lean code and independent checks. This is an AI-assisted research draft, with no claimed endorsement by the authors of the cited papers. The standard treewidth consequences and the distinction from prior tree-child constructions have been recorded explicitly to make the scope reviewable.\par
+
+\begin{thebibliography}{9}
+\bibitem{jin}
+G. Jin, L. Nakhleh, S. Snir and T. Tuller.
+Maximum likelihood of phylogenetic networks.
+\emph{Bioinformatics} 22 (2006), 2604--2611.
+\href{https://doi.org/10.1093/bioinformatics/btl452}{doi:10.1093/bioinformatics/btl452}.
+\bibitem{huson}
+D. H. Huson, R. Rupp, V. Berry, P. Gambette and C. Paul.
+Computing galled networks from real data.
+\emph{Bioinformatics} 25 (2009), i85--i93.
+\href{https://doi.org/10.1093/bioinformatics/btp217}{doi:10.1093/bioinformatics/btp217}.
+\bibitem{coronado}
+T. M. Coronado, J. C. Pons and G. Riera.
+Counting cherry reduction sequences in phylogenetic tree-child networks is counting linear extensions.
+\emph{Bulletin of Mathematical Biology} 86 (2024), 146.
+\href{https://doi.org/10.1007/s11538-024-01374-1}{doi:10.1007/s11538-024-01374-1}.
+\bibitem{teo}
+B. Teo, P. Bastide and C. An\'e.
+Leveraging graphical model techniques to study evolution on phylogenetic networks.
+\emph{Philosophical Transactions of the Royal Society B} 380 (2025), 20230310.
+\href{https://doi.org/10.1098/rstb.2023.0310}{doi:10.1098/rstb.2023.0310}.
+Preprint: \href{https://arxiv.org/abs/2405.09327}{arXiv:2405.09327}.
+\bibitem{liu}
+H. Liu, T. Wu and G.-R. Yu.
+Characterisations of planar galled networks.
+Preprint (2026), \href{https://arxiv.org/abs/2609.28597}{arXiv:2609.28597}.
+\end{thebibliography}
+\end{document}

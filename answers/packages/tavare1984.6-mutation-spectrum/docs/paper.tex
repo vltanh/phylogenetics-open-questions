@@ -1,0 +1,214 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\Poi}{\operatorname{Pois}}
+\newcommand{\TV}{d_{\mathrm{TV}}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\title{Mutation events and observable sites on a finite coalescent}
+\author{}
+\date{Draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+A mutation event has a descendant count. Repeated hits can make the site carrying that event disappear from a sample spectrum or move to a different frequency. For the neutral pairwise coalescent we give a finite matrix recursion for the joint law of the events and the observed strings. A simpler approximation draws only the event spectrum and assigns sites to its entries. An explicit total variation bound controls the error of adding descendant counts within sites. In the critical range the loss in the total count has a Poisson approximation for diffuse site weights and a separate contribution from sites with large weights.
+\end{abstract}
+
+\section{The sample and the event spectrum}
+Tavar\'e \cite[\S\S3,9,10]{tav} asks for a closer study of mutation in a coalescent without specifying a statistic. Start with $n\ge2$ labeled tips. Backward in time, each unordered pair of current blocks merges at rate one until a single block remains. There is no stem above the root. Given the tree, mutations form a homogeneous Poisson process of rate $r=\theta/2$ per unit branch length, $\theta\ge0$. Let $\xi_i$ count events with $i$ descendant tips, $1\le i<n$, and let $S=\sum_i\xi_i$. With a fresh site per event, this is the unfolded site frequency spectrum.
+
+Fu \cite{fu} gives moment formulas. For the joint transform we use the block counts of Hobolth, Bladt and Andersen \cite[Theorem 3.1]{hba}. See also \cite{matrix} for matrix sampling formulas. Here is a direct derivation fixing the time convention. In transient state $a$, let $a_i$ count blocks of size $i$, put $k=\sum_i a_i$, and set $e_a=\binom{k}{2}$. Sizes $i\ne j$ merge at rate $a_i a_j$ per unordered size pair, and size $i$ with itself at rate $\binom{a_i}{2}$. Write $Q$ for the rates to transient states, with zero diagonal, and $u=e-Q\ind$ for absorption rates.
+
+\begin{lemma}[Event transform]\label{event}
+For $0\le z_i\le1$ set $f_a=\E_a z^\xi$ and $w_a=r\sum_i a_i(1-z_i)$. Then
+\[
+ (e_a+w_a)f_a=u_a+\sum_b Q_{ab}f_b,\qquad
+ f=(\operatorname{diag}(e+w)-Q)^{-1}u .
+\]
+Use the initial state $a_1=n$. For $n=2$ this gives $1/(1+\theta(1-z_1))$.
+\end{lemma}
+\begin{proof}
+At fixed duration $t$ in state $a$, independent Poisson counts by size give transform $\exp(-tw_a)$. Integration against each exit rate times $\exp(-te_a)\,dt$ gives the equation. The pivot $e_a+w_a$ is positive and each transition decreases $k$. Hence substitution in order of increasing $k$ solves the equation uniquely for every right side. Iterating the recursion from zero more times than the rank of the starting state suffices.
+\end{proof}
+In particular, independent epoch lengths give Tavar\'e's total-count formula
+\begin{equation}\label{geom}
+ G(z)=\E z^S=\prod_{h=1}^{n-1}\frac{h}{h+\theta(1-z)} .
+\end{equation}
+Indeed in the epoch with $h+1$ blocks the total rate is $(h+1)r$ and the duration has rate $h(h+1)/2$.
+
+\section{The joint law under recurrence}
+Fix a root string. Independently at each event choose a site $j$ from a finite set with probabilities $p_j$. Change its current letter to a different letter, leaving other sites alone. Copy strings at splits. Reversions are allowed. Let $\eta_i$ count sites at which exactly $i$ tips differ from the root letter, pooling all nonroot letters and excluding $i=0,n$. Write $V=\sum_i\eta_i$ and $D=S-V$. These observables require a known root. A site where every tip differs from the root can still be polymorphic.
+
+For the exact recursion assume a finite alphabet and a fixed stochastic transition matrix at each site, with zero diagonal and independent draws given the current letter. Use a labeled partition $\pi$ of the tips and let $x$ index assignments of strings to its blocks. Put $k=|\pi|$, $e=\binom{k}{2}$ and $c=e+kr$ for $k\ge2$. Let $P_{Aj}$ act on assignment $x$ by one update on block $A$ at site $j$. Define
+\[
+ B_\pi=r\sum_{A\in\pi} z_{|A|}\sum_j p_j P_{Aj},
+ \qquad K_\pi=(cI-B_\pi)^{-1}eI .
+\]
+For a merger of blocks $A,C$ denote its parent partition by $\pi^{AC}$ and let $L_{AC}$ be the deterministic copying kernel from that partition to $\pi$.
+
+\begin{theorem}[Joint transform]\label{exact}
+Starting with a point mass at the root string for the single block, define row vectors
+\[
+ v_\pi=\frac{1}{e}\sum_{\{A,C\}\subseteq\pi}
+ v_{\pi^{AC}}L_{AC}K_\pi .
+\]
+At the singleton partition $\pi_0$, the coordinate $v_{\pi_0}(x)$ equals $\E[z^\xi\ind\{X=x\}]$ for the observed tip strings $X$. In particular $\sum_x v_{\pi_0}(x)y^{\eta(x)}$ determines the joint law of $\xi,\eta$.
+\end{theorem}
+\begin{proof}
+Conditional on reaching $\pi$ backward, each pair is equally likely to be its next merger. The tree above the merger has the law started at the parent partition. The epoch in $\pi$ has independent exponential duration of rate $e$, so it can be generated forward from the copied strings by stopping at rate $e$. Conditioning on the first event or stop gives $cK=eI+B_\pi K$ for the weighted endpoint kernel. Every row sum of $B_\pi$ is $b=r\sum_{A\in\pi}z_{|A|}\le kr<c$. If $(cI-B_\pi)d\le0$, a positive maximum of $d$ would give $c\max d\le b\max d$, impossible. This proves uniqueness and invertibility in finite dimension. Applying the equation to $\ind$ gives row mass $e/(c-b)=e/(e+w_a)$. Conditioning on the pair and multiplying transforms proves the recursion by induction. Summing over strings recovers Lemma~\ref{event}. The state space grows exponentially in the number of block and site pairs.
+\end{proof}
+
+\section{Agreement and an approximation from descendant counts}
+The following statements need only the independent placement and the requirement that each hit changes its chosen letter. Put
+\[
+ H_m=\sum_{h=1}^m h^{-1},\quad
+ \mu=\theta H_{n-1},\quad q=\sum_jp_j^2,\quad
+ \Lambda=r\,(\text{tree length}),\quad Y=r\,(\text{tree height}).
+\]
+For a vector $x\ge0$ write $F(x)=\prod_j(1+x_j)\exp(-x_j)$.
+Let $N_j$ be the number of hits at site $j$ and $g(k)=(k-1)_+$.
+
+\begin{theorem}[Agreement and relabeling]\label{agree}
+The vectors $\xi$ and $\eta$ coincide exactly when every $N_j\le1$. For a site set of size $l$,
+\begin{equation}\label{agreement}
+ \Prob(\xi=\eta)=\E F(\Lambda p)
+   =\sum_{s=0}^{l}[z^s]G(z)\,s!\,e_s(p),
+\end{equation}
+where $e_s$ is the elementary symmetric polynomial, $e_0=1$.
+
+Draw $\xi$ by Lemma~\ref{event} and give each of its events an independent site label with law $p$. For each site add the descendant counts of its events. Form $\widehat\eta$ from the histogram of these sums restricted to $1,\ldots,n-1$. With $N_j$ given by the labeling, put $\widehat D=\sum_j g(N_j)$. Then
+\[
+ \TV\big(\Law(\xi,\eta,D),\Law(\xi,\widehat\eta,\widehat D)\big)
+ \le 2q\E[\Lambda Y]\le 2q(\theta\mu+\theta^2).
+\]
+\end{theorem}
+
+\begin{proof}
+The contribution of a single hit is always a proper, nonempty descendant set. A site with multiple hits contributes at most one observable, strictly less than the number of its events. Thus equality of the totals already characterizes equality of the vectors. Conditional on the tree the $N_j$ are independent Poisson variables of means $\Lambda p_j$, giving the product formula. Conditional on $S=s$, summing probabilities of distinct labels over all orders gives $s!e_s(p)$, proving the finite formula.
+
+Couple the relabeling to the actual events by using their labels, which are independent of the descendant sizes. Fix one tip. Call an ordered pair of distinct events bad if their labels agree and the second event lies on the path to the root from the first event or from the fixed tip. Given the tree, the expected number of bad pairs is at most $2q\Lambda Y$. Indeed conditional on $S$, the locations are independent uniform points in length measure. Given the first point the forbidden length for the second is at most twice the height. Multiply the probability by $\E[S(S-1)\mid\text{tree}]=\Lambda^2$. At rate zero the conclusion holds directly.
+
+If no pair is bad, at each repeated site the descendant sets are disjoint, since intersecting clades force an ancestral pair. Their union omits the fixed tip. Every affected tip has a single change at this site. Thus the sum of sizes gives the correct observed frequency and $V$ is the number of occupied sites. Subtracting that number from $S$ gives $\widehat D$. The probability of a mismatch bounds total variation, taken as the supremum over events.
+
+For the moments, use independent unit exponentials $E_h$ for standardized epoch lengths. Then
+\[
+ \Lambda=\theta\sum_{h=1}^{n-1} E_h/h,\qquad
+ Y=\theta\sum_{h=1}^{n-1} E_h/[h(h+1)].
+\]
+Consequently $\E\Lambda=\mu$, $\E Y=\theta(1-1/n)$ and
+\begin{align*}
+ \operatorname{Var}(\Lambda)&=\theta^2\sum_{h=1}^{n-1}h^{-2}\le 2\theta^2,\\
+ \operatorname{Cov}(\Lambda,Y)&=\theta^2\sum_{h=1}^{n-1}\frac{1}{h^2(h+1)}\le\theta^2.
+\end{align*}
+Both estimates follow by comparison with the telescoping sum of $1/[h(h+1)]$. This bounds $\E[\Lambda Y]$ as stated.
+\end{proof}
+
+The agreement probability refers to the same realization of the tree and events. Its complement is an upper bound on the distance between the marginal laws of the spectra. Equality with that distance need not hold.
+
+\section{Quantifying loss and allowing hotspots}
+Write $x_j=\mu p_j$, $M=\max_j x_j$, $R=\sum_j x_j^2=q\mu^2$. For $J$ any subset of the sites let
+\[
+ D_J=\sum_{j\notin J}g(Z_j)+W_J,\qquad
+ Z_j\sim\Poi(x_j),\qquad W_J\sim\Poi\left(\tfrac12\sum_{j\in J}x_j^2\right)
+\]
+with independent variables. Keeping high-rate sites outside $J$ avoids approximating their multiple hits by independent pairs.
+
+\begin{theorem}[Finite error bounds]\label{loss}
+\begin{align}
+ \big|\Prob(\xi=\eta)-F(x)\big|&\le q(2\theta\mu+\theta^2),\label{freeze}\\
+ \TV(\Law(D),\Law(D_J))&\le
+ q(4\theta\mu+3\theta^2)+\tfrac12\sum_{j\in J}x_j^3 .\label{tv}
+\end{align}
+For any nonnegative $x$, writing $R=\sum_j x_j^2$ and $M=\max_j x_j$,
+\begin{equation}\label{sandwich}
+ e^{-R/2}\le F(x)\le e^{-R/[2(1+M)]},\qquad
+ F(x)-e^{-R/2}\le\tfrac13\sum_j x_j^3 .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Conditional on $\Lambda$, realize $N_j$ and $Z_j$ by the same independent unit Poisson clocks evaluated at $\Lambda p_j$ and $\mu p_j$. For integers $k\le l$,
+\[
+ 0\le 2(g(l)-g(k))\le l(l-1)-k(k-1),
+\]
+by comparing increments. Thus the probability that the sums of losses differ is bounded by the mean absolute difference, at most
+\[
+ \tfrac q2\E|\Lambda^2-\mu^2|\le
+ \tfrac q2\left(2\mu\E|\Lambda-\mu|+\operatorname{Var}(\Lambda)\right)
+ \le q(2\theta\mu+\theta^2)
+\]
+by the Poisson second factorial moment, Cauchy--Schwarz and the variance bound. The two sums vanish precisely on their respective no-repeat events, proving \eqref{freeze}. Theorem~\ref{agree} gives \eqref{tv} for $J$ empty.
+
+For $t\ge0$ put $\psi(t)=t-\log(1+t)$. The derivative $t/(1+t)$ gives
+\[
+ \frac{t^2}{2(1+t)}\le\psi(t)\le t^2/2,\qquad
+ t^2/2-\psi(t)\le t^3/3.
+\]
+For example the difference from $t^2/2$ integrates $u^2/(1+u)$ from $0$ to $t$. Since $F(x)=\exp(-\sum_j\psi(x_j))$ and $a\mapsto e^{-a}$ is $1$-Lipschitz on the positive half-line, this proves \eqref{sandwich}.
+
+For $0\le t\le2$ compare $g(Z)$, $Z\sim\Poi(t)$, with a Poisson variable of mean $y=t^2/2$. At zero the excess mass is at most $t^3/3$ by \eqref{sandwich}. At one it is $y(e^{-t}-e^{-y})\le0$. At all larger values the total positive excess is bounded by
+\[
+ \Prob(Z\ge3)=1-(1+t+t^2/2)e^{-t}\le t^3/6.
+\]
+Use the third factorial moment, or integrate the derivative $t^2e^{-t}/2$. Hence the excess on any event is at most $t^3/2$, also trivial for $t>2$. Replacing the summands independently on $J$ costs at most the sum of these errors by conditioning on the other summands and telescoping. Their replacements add to the stated Poisson law.
+\end{proof}
+
+\begin{corollary}[Threshold and limiting law]\label{limit}
+As $n\to\infty$ let the site probabilities vary with $n$ and fix $\theta>0$. Agreement tends to one if and only if $R\to0$ and tends to zero if and only if $R\to\infty$. If $R\to\rho<\infty$ and $M\to0$, $D$ tends in total variation to $\Poi(\rho/2)$.
+
+More generally sort the intensities in decreasing order, padding by zeros. Suppose $R\to\rho<\infty$ and $x_j\to a_j$ for each $j$. Then $D$ tends in total variation to the independent sum
+\[
+ \Poi\left(\frac{\rho-\sum_j a_j^2}{2}\right)+
+ \sum_{j\ge1}g(\Poi(a_j)).
+\]
+The limiting agreement probability is $\exp(-(\rho-\sum_j a_j^2)/2)\prod_j(1+a_j)e^{-a_j}$.
+\end{corollary}
+\begin{proof}
+For bounded $R$, the error in \eqref{freeze} vanishes since $\mu\to\infty$. Use \eqref{sandwich} and $M\le\sqrt R$. If $R\to\infty$, Chebyshev's inequality and monotonicity give
+\[
+ \E F(\Lambda p)\le8\theta^2/\mu^2+F(x/2)
+ \le 8\theta^2/\mu^2+\exp\big(-R/(8+4\sqrt R)\big)\longrightarrow0.
+\]
+Applying these bounds on subsequences proves both converses. In the diffuse case \eqref{tv} with all sites in $J$ costs at most $R(4h+3h^2+M/2)$ where $h=\theta/\mu$. Poisson laws of means $b,c$ differ in total variation by at most $|b-c|$ by coupling with an independent increment.
+
+For fixed $k$ keep the leading $k$ terms exact. The remaining cubic error in \eqref{tv} is at most $R\sqrt{R/(k+1)}/2$. The finite approximation converges by continuity of each Poisson law. By the finite partial sums, $\sum_j a_j^2\le\rho$. Since $\E g(\Poi(a_j))\le a_j^2/2$, the infinite sum is finite almost surely. Dropping its tail and adding a Poisson increment of the corresponding half sum of squares changes the law by at most $\sum_{j>k}a_j^2$. Let $k\to\infty$. Agreement is the atom at zero.
+\end{proof}
+For $l$ uniform sites the critical scale is $l$ of order $\theta^2 H_{n-1}^2$. If $l/\mu^2\to c\in(0,\infty)$ the limiting probability of agreement is $\exp(-1/(2c))$.
+
+\section{Interpretation and verification}
+The label problem is related to repeat times for unequal probabilities studied by Camarri and Pitman \cite{cp}. Recurrent mutation has also been studied for rare variants \cite{wake} and in an almost infinite sites model \cite{almost}. Here the coupling in Theorem~\ref{agree} connects the repeat count to an observable on a tree. In particular, the loss due to recurrent hits is approximated without specifying a model for back mutation. The exact string transform uses stronger assumptions. The results concern a specified sampling scheme and observable within Tavar\'e's broader research direction.
+
+For $n=2$, $\theta=1$ and a single binary site flipping from a zero root, the probabilities of $00,01,10,11$ are $7/12,1/6,1/6,1/12$. Agreement has probability $3/4$, since $S$ is geometric on the nonnegative integers with success probability $1/2$. For $n=3$, $\theta=1$ and binary site weights $(1/3,2/3)$, agreement has probability $335/486$ and $\Prob(V=2)=26/175$. The rational checks use a separate recursion for avoidance of repeats. At $k$ blocks with unused sites $U$, a merger has probability $(k-1)/(k-1+\theta)$ and a first hit on $j\in U$ has probability $\theta p_j/(k-1+\theta)$. Any other event ends avoidance.
+
+For the binary kernel check, take a bit mask per tip and test the parity of the selected tip letters. A flip on block $A$ at site $j$ multiplies the sign by $(-1)^{b_{Aj}}$, where $b_{Aj}$ is the sum modulo two of the corresponding mask bits in $A$. Conditional on an epoch length $t$, the weighted sign thus has expected factor
+\[
+ \exp\left(-tr\sum_{A\in\pi}
+ \left(1-z_{|A|}\sum_jp_j(-1)^{b_{Aj}}\right)\right).
+\]
+Integration and merging as in Lemma~\ref{event} evaluate each test directly. These characters span functions of the binary tips, so testing every mask checks the whole weighted distribution at each input.
+
+The Lean library proves the solution of the event and string equations given the first-event identities, including invertibility and the mass of the string kernel. It proves the agreement criterion, disjoint union and loss identities, moment sum estimates, bounds for $F$, single-site event inequality, error arithmetic and limiting comparisons. The stochastic model, conditioning and couplings, passage to the infinite independent sum, and numerical examples are manuscript arguments. The package index maps individual statements to their uses.
+
+\begin{thebibliography}{9}
+\bibitem{tav} S. Tavar\'e (1984).
+\href{https://doi.org/10.1016/0040-5809(84)90027-3}{Line-of-descent and genealogical processes, and their applications in population genetics models}. \emph{Theoretical Population Biology}.
+\bibitem{fu} Y.-X. Fu (1995).
+\href{https://doi.org/10.1006/tpbi.1995.1025}{Statistical properties of segregating sites}. \emph{Theoretical Population Biology}.
+\bibitem{hba} A. Hobolth, M. Bladt and L. N. Andersen (2021).
+\href{https://doi.org/10.1007/s00285-021-01689-w}{Multivariate phase-type theory for the site frequency spectrum}. \emph{Journal of Mathematical Biology} 83, 63.
+\bibitem{matrix} A. Hobolth, S. Boitard, A. Futschik and R. Leblois (2025).
+\href{https://doi.org/10.1016/j.tpb.2025.03.002}{A matrix-analytical sampling formula for time-homogeneous coalescent processes under the infinite sites mutation model}. \emph{Theoretical Population Biology}.
+\bibitem{cp} M. Camarri and J. Pitman (2000).
+\href{https://doi.org/10.1214/EJP.V5-58}{Limit distributions and random trees derived from the birthday problem with unequal probabilities}. \emph{Electronic Journal of Probability} 5.
+\bibitem{wake} J. Wakeley, W.-T. Fan, E. Koch and S. Sunyaev (2023).
+\href{https://doi.org/10.1093/genetics/iyad049}{Recurrent mutation in the ancestry of a rare variant}. \emph{Genetics} 224.
+\bibitem{almost} A. Avalos-Pacheco, M. C. Cronj\"ager, P. A. Jenkins and J. Hein.
+\href{https://doi.org/10.1016/j.tpb.2024.10.001}{An almost infinite sites model}. \emph{Theoretical Population Biology}.
+\end{thebibliography}
+\end{document}

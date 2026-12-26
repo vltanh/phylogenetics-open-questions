@@ -1,0 +1,306 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\D}{\mathcal D}
+\title{An exact blind spot of quartet singular spectra}
+\author{The-Anh Vu-Le\thanks{AI-assisted research draft. The mathematical statements, Lean sources,
+and independent checks were prepared with OpenAI Codex. No external peer review is claimed.}}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Low-rank flattenings are necessary constraints in several site-based phylogenetic models,
+but a small rank residual need not certify model fit. We give a quantitative and samplewise
+form of this obstruction. Recoding the alphabet at one taxon preserves every attainable
+Frobenius distance to every rank class, simultaneously for all three quartet flattenings.
+An alphabet involution can nevertheless change a positive pair contrast into a negative one,
+placing the recoded distribution at a positive total-variation distance from every distribution
+whose pair matrix has a Gram representation. The invariance holds for each finite
+alignment, so every procedure using only these spectral summaries gives the same output on
+the alignment and its recoding. An explicit positive Jukes--Cantor clock-star distribution
+gives a spectral collision with distance at least $b^2/2$. A separate full-support family,
+with uniform one-taxon marginals and all three flattening ranks at most two, has exact distance
+$a/2$ from the Gram-pair class. The numbered results are accompanied by matching Lean proofs.
+These results address the model-fit component of catalogue question \texttt{long2019.3};
+they do not settle quantitative separation of incorrect splits within a nondegenerate
+multispecies-coalescent parameter region.
+\end{abstract}
+
+\section{The question and the scope of the result}
+Site-based quartet inference organizes a probability distribution on four aligned DNA
+characters into three $16\times16$ matrices. Under the multispecies coalescent, the flattening
+of the true split has rank at most ten under the hypotheses of Chifman and Kubatko
+\cite{ck2014,ck2015}. Long and Kubatko extended the identifiability argument to specified
+relaxations of the clock and population-size assumptions \cite{lk2019}. In their discussion,
+they ask whether incorrect-split matrices are sufficiently far from rank ten for finite data
+to be informative, and warn that closeness to rank ten need not mean closeness to the
+coalescent model. The catalogue records these related issues as \texttt{long2019.3}.
+
+Later work already supplies important positive statistical results. Wascher and Kubatko
+prove consistency under multilocus sampling \cite{wk2021}. Long and Kubatko develop
+rank-score hypothesis tests and explicitly distinguish the determinantal variety from the
+smaller set of probability distributions in a phylogenetic model \cite{lk2021}.
+We therefore do not present consistency, the existence of low-rank nonmodel points, or
+alphabet-recoding invariance as new discoveries.
+
+The contribution here is a precise obstruction combining three properties: it concerns
+positive probability tensors with correct one-taxon marginals; it preserves the entire
+spectral information of all three flattenings, rather than only a zero rank residual; and
+it survives every finite sample size by an exact coupling. The distance certificate is a
+linear contrast computable by a single pass through an alignment. Our explicit sharp family
+also quantifies how far a rank-two tensor can lie from a natural necessary condition for
+stationary clock models.
+
+This is a partial research result for the catalogue question. It does not prove an error rate
+for SVDQuartets, improve its quartet-topology accuracy, characterize all coalescent
+distributions, or establish a lower spectral margin on a prescribed parameter box.
+The purpose of the Lean development is to verify these particular claims without conflating
+model-fit diagnostics with topology inference under a correctly specified model.
+
+\section{Probability tensors and Gram pairs}
+Write $S=\{0,1,2,3\}$ and let $p:S^4\to\R$ be a probability tensor.
+Use the character $s=(1,1,-1,-1)$ and define
+\[
+ C(p)=\sum_{i,j,k,l}s_i s_jp_{ijkl},\qquad
+ \TV(p,q)=\tfrac12\sum_{i,j,k,l}|p_{ijkl}-q_{ijkl}|.
+\]
+The pair matrix is $J(p)_{ij}=\sum_{k,l}p_{ijkl}$. Our model class is deliberately
+specified by an explicit algebraic condition.
+
+\begin{definition}
+A tensor has a \emph{Gram pair} if there are a finite index set $H$, nonnegative
+weights $w_h$, and real vectors $v_h\in\R^4$ such that
+\[
+ J(p)_{ij}=\sum_{h\in H}w_h v_h(i)v_h(j).
+\]
+Let $\mathcal G$ denote the probability tensors with a Gram pair at taxa one and two.
+\end{definition}
+
+The definition is a necessary pair condition, not a definition of the multispecies coalescent.
+Whenever conditioning on ancestral time and state gives identical transition kernels at the
+two leaves, the pair matrix is positive semidefinite. This includes common-clock models
+with a common process on both lineages. Reversibility is not needed for this argument.
+For a common stationary reversible generator
+without a clock, the pair matrix is $\operatorname{diag}(\pi)e^{Q(t_1+t_2)}$, which is
+symmetric positive semidefinite by stationary symmetrization of $Q$. Mixing over times
+and rate classes preserves this property. Finite-dimensional spectral factorization then
+gives a Gram representation. These standard model translations explain the relevance of
+$\mathcal G$; see the coalescent pair-frequency calculations in Allman, Long, and Rhodes
+\cite{alr2019}. The Lean theorem starts from the displayed finite Gram factorization and
+does not formalize a stochastic coalescent or these continuous-time model translations.
+
+\begin{lemma}[Contrast and distance]\label{lem:contrast}
+For all real tensors $p,q$,
+$|C(p)-C(q)|\le2\TV(p,q)$. Every Gram-pair tensor has $C(q)\ge0$.
+Consequently, if $C(p)=-a$ and $q\in\mathcal G$, then $\TV(p,q)\ge a/2$.
+\end{lemma}
+\begin{proof}
+The absolute value of each coefficient $s_i s_j$ is one, so the triangle inequality gives
+the first assertion. A Gram representation gives
+\[
+ C(q)=\sum_h w_h\left(\sum_i s_i v_h(i)\right)^2\ge0.
+\]
+Finally, $a\le|C(p)-C(q)|\le2\TV(p,q)$.
+\end{proof}
+
+\section{A samplewise spectral collision}
+The flattenings $F_0,F_1,F_2$ use the splits $12|34$, $13|24$, and $14|23$,
+with taxon one in the first row coordinate. For a matrix $A$, define its complete
+rank-distance data by
+\[
+ \D_r(A)=\{\|A-B\|_F^2:\rank B\le r\},\quad r=0,1,2,\ldots.
+\]
+These sets determine the least squared residual at each rank. By the Eckart--Young
+theorem \cite{ey1936}, adjacent residuals determine the squared singular values.
+Using the entire sets avoids any numerical or square-root convention in the formal statements.
+
+For an alphabet permutation $e$, put $(R_ep)_{ijkl}=p_{e(i)jkl}$.
+Let $e_*$ interchange $0$ with $2$ and $1$ with $3$, so $s_{e_*(i)}=-s_i$.
+
+\begin{theorem}[Rank-distance invariance and a distance gap]\label{thm:collision}
+For every real tensor $p$, alphabet permutation $e$, split $u$, and rank $r$,
+\[
+ \rank F_u(R_ep)=\rank F_u(p),\qquad
+ \D_r(F_u(R_ep))=\D_r(F_u(p)).
+\]
+Recoding preserves probability and full support. Moreover,
+$C(R_{e_*}p)=-C(p)$, and for every $q\in\mathcal G$,
+\[
+ \TV(R_{e_*}p,q)\ge C(p)/2.
+\]
+\end{theorem}
+\begin{proof}
+Each recoded flattening is obtained by the row permutation $(i,j)\mapsto(e(i),j)$.
+Row permutations preserve rank and squared Frobenius distance. The bijection sending a
+candidate approximation $B$ to its row permutation therefore preserves both the rank bound
+and its distance, proving equality of the entire distance sets. Permuting the 256 entries
+also preserves their sum, nonnegativity, and strict positivity.
+In the contrast sum, change variables by the same permutation. Since $e_*$ reverses the
+sign character, the contrast changes sign. Lemma~\ref{lem:contrast} gives the distance bound.
+\end{proof}
+
+\begin{theorem}[Every finite alignment]\label{thm:sample}
+Let $x_1,\ldots,x_n$, with $n\geq1$, be any alignment, and recode its first coordinate by $e^{-1}$ at
+every site. If $\widehat p$ and $\widehat q$ are the resulting empirical tensors, then
+$\widehat q=R_e\widehat p$. Thus all three rank-distance summaries agree at every rank.
+Every function of those summaries has exactly the same output on the two alignments.
+\end{theorem}
+\begin{proof}
+A recoded observation equals $(i,j,k,l)$ exactly when its original value equals
+$(e(i),j,k,l)$. The two empirical counts are therefore identical entry by entry.
+Apply Theorem~\ref{thm:collision}, then substitute equal summaries into the function.
+\end{proof}
+
+The theorem requires no independence of sites. For random alignments, it supplies a
+samplewise coupling, so a method using only the three singular spectra cannot distinguish
+a distribution from this recoding at any sample size. The statement concerns model-fit
+information in the spectra; it does not assert that recoding changes the latent tree topology.
+Eigenvectors, labeled site frequencies, and the contrast retain information discarded by
+the spectral summary. Randomized procedures have the same obstruction when coupled with
+the same random seed.
+
+\section{Positive witnesses and a sharp rank-two family}
+The collision is not confined to arbitrary signed arrays. Let
+\[
+ K_b(r,i)=b\,\mathbf1_{r=i}+(1-b)/4,\qquad
+ p^{\star}_b(i,j,k,l)=\tfrac14\sum_{r=0}^3
+ K_b(r,i)K_b(r,j)K_b(r,k)K_b(r,l).
+\]
+For $0<b<1$, $K_b$ is a finite-time Jukes--Cantor transition matrix. This is an explicit
+clock-star substitution model with a uniform ancestral state. It is not being identified
+with a positive-population-size multispecies-coalescent distribution.
+
+\begin{theorem}[Positive Jukes--Cantor witness]\label{thm:jc}
+For $0<b<1$, both $p_b^\star$ and $R_{e_*}p_b^\star$ are full-support probability
+tensors. The pair matrix of $p_b^\star$ has a Gram representation and $C(p_b^\star)=b^2$.
+All three flattening rank-distance summaries agree for the two tensors, and every
+$q\in\mathcal G$ satisfies
+\[
+ \TV(R_{e_*}p_b^\star,q)\ge b^2/2.
+\]
+\end{theorem}
+\begin{proof}
+Every entry of $K_b$ is positive and every row sums to one, proving positivity and
+normalization of $p_b^\star$. Marginalizing the last two leaves gives
+$J_{ij}=\frac14\sum_rK_b(r,i)K_b(r,j)$, a Gram representation.
+Since $\sum_i s_iK_b(r,i)=b s_r$, its contrast is
+$\frac14\sum_r(bs_r)^2=b^2$. Apply Theorem~\ref{thm:collision}.
+\end{proof}
+
+For a sharp distance formula, define the separate family
+\[
+ p_a(i,j,k,l)=\frac{1-a s_i s_j}{256}.
+\]
+
+\begin{theorem}[Exact positive rank-two obstruction]\label{thm:sharp}
+For $0\le a<1$, $p_a$ is a full-support probability tensor and each of its four
+one-taxon marginals is uniform. Each of its three flattenings has rank at most two,
+and $C(p_a)=-a$. For every $a\ge0$ the algebraic distance statement is
+\[
+ \min_{q\in\mathcal G}\TV(p_a,q)=a/2,
+\]
+with the minimum attained by the uniform independent tensor $u_{ijkl}=1/256$.
+\end{theorem}
+\begin{proof}
+The identities $\sum_i s_i=0$ and $s_i^2=1$ give normalization, uniform marginals,
+and contrast $-a$. Since $|s_i s_j|=1$, positivity holds for $a<1$.
+For split $12|34$, the matrix depends only on its row index and has rank at most one.
+For the other two splits, it is the sum of a constant rank-one matrix and the
+outer product $-(a/256)s_i s_j$, so its rank is at most two.
+The lower distance bound is Lemma~\ref{lem:contrast}. The uniform independent tensor
+has a Gram pair, and
+$\TV(p_a,u)=\frac12\sum_{i,j,k,l}a|s_i s_j|/256=a/2$.
+\end{proof}
+
+Even with correct one-taxon marginals and strictly positive entries, all three rank-ten
+scores can therefore vanish while the Gram-pair condition required by the common-process models described above remains
+violated by an explicitly quantified amount. The code \texttt{contrast\_certificate.py}
+computes $\max\{0,-C(\widehat p)/2\}$ from four aligned sequences using exact rational
+arithmetic. This is a lower bound on the empirical tensor's distance to $\mathcal G$,
+not a population confidence bound or a $p$-value. Statistical calibration is separate work.
+
+\section{Formal verification and remaining work}
+The project pins Lean and Mathlib to \texttt{v4.37.0-rc1}. Definitions use actual
+$16\times16$ matrices and Mathlib's linear-algebraic rank; rank bounds are not assumptions
+or alternative definitions. The row-permutation theorem proves equality of complete sets
+of Frobenius distances. The empirical theorem formalizes finite counts and the recoding
+map itself. No stochastic limit theorem or coalescent simulator is used as a proof.
+
+All 17 exported obligations passed the Palomar Comparator, and both Lean's kernel and
+NanoDa accepted the solution. The axiom audit reports only \texttt{propext},
+\texttt{Classical.choice}, and \texttt{Quot.sound}. The accompanying verification record
+identifies the checked source snapshot and source hashes.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{.27\textwidth}>{\raggedright\arraybackslash}p{.65\textwidth}}
+\toprule
+Result & Principal Lean declarations \\
+\midrule
+Lemma~\ref{lem:contrast} & \texttt{contrast\_lipschitz}, \texttt{pairGram\_nonnegative},
+\texttt{negative\_contrast\_distance} \\
+Theorem~\ref{thm:collision} & \texttt{recode\_ranks}, \texttt{recode\_rankDistances},
+\texttt{flip\_contrast}, \texttt{spectral\_collision\_distance} \\
+Theorem~\ref{thm:sample} & \texttt{empirical\_recode},
+\texttt{empirical\_spectral\_collision}, \texttt{empirical\_procedure\_invariant} \\
+Theorem~\ref{thm:jc} & \texttt{jcStar\_pairGram}, \texttt{jcStar\_contrast},
+\texttt{jcStar\_collision} \\
+Theorem~\ref{thm:sharp} & \texttt{obstruction\_probability}, \texttt{obstruction\_marginals},
+\texttt{obstruction\_ranks}, \texttt{obstruction\_contrast},
+\texttt{obstruction\_exact\_Gram\_distance} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The formal biological boundary is the finite Gram representation and the explicitly defined
+JC clock-star model. The discussion translating continuous coalescent mixtures into Gram
+pairs, and the familiar equivalence between low-rank residuals and singular values, use
+standard external mathematics and are not additional Lean claims. Independent rational
+checks reproduce the probability identities, all three ranks, the distance witness, and
+the empirical recoding identity.
+
+The open problem that remains is quantitative separation of wrong-split flattenings
+\emph{within} an explicitly nondegenerate coalescent model. A useful next theorem would give
+a computable lower rank-ten residual under concrete bounds on branch lengths, population
+sizes, and substitution parameters, with exceptional algebraic sets handled explicitly.
+Neither the generic rank theorem nor the obstruction proved here supplies that margin.
+
+\begin{thebibliography}{9}
+\bibitem{ck2014} J.~Chifman and L.~Kubatko.
+Quartet inference from SNP data under the coalescent model.
+\emph{Bioinformatics} 30 (2014), 3317--3324.
+\href{https://doi.org/10.1093/bioinformatics/btu530}{doi:10.1093/bioinformatics/btu530}.
+\bibitem{ck2015} J.~Chifman and L.~Kubatko.
+Identifiability of the unrooted species tree topology under the coalescent model with
+time-reversible substitution processes, site-specific rate variation, and invariable sites.
+\emph{Journal of Theoretical Biology} 374 (2015), 35--47.
+\href{https://doi.org/10.1016/j.jtbi.2015.03.006}{doi:10.1016/j.jtbi.2015.03.006}.
+\bibitem{lk2019} C.~Long and L.~Kubatko.
+Identifiability and reconstructibility of species phylogenies under a modified coalescent.
+\emph{Bulletin of Mathematical Biology} 81 (2019), 408--430.
+\href{https://doi.org/10.1007/s11538-018-0456-9}{doi:10.1007/s11538-018-0456-9}.
+\bibitem{wk2021} M.~Wascher and L.~Kubatko.
+Consistency of SVDQuartets and maximum likelihood for coalescent-based species tree estimation.
+\emph{Systematic Biology} 70 (2021), 33--48.
+\href{https://doi.org/10.1093/sysbio/syaa039}{doi:10.1093/sysbio/syaa039}.
+\bibitem{lk2021} C.~Long and L.~Kubatko.
+Hypothesis testing with rank conditions in phylogenetics.
+\emph{Frontiers in Genetics} 12 (2021), 664357.
+\href{https://doi.org/10.3389/fgene.2021.664357}{doi:10.3389/fgene.2021.664357}.
+\bibitem{ey1936} C.~Eckart and G.~Young.
+The approximation of one matrix by another of lower rank.
+\emph{Psychometrika} 1 (1936), 211--218.
+\href{https://doi.org/10.1007/BF02288367}{doi:10.1007/BF02288367}.
+\bibitem{alr2019} E.~S.~Allman, C.~Long, and J.~A.~Rhodes.
+Species tree inference from genomic sequences using the log-det distance.
+\emph{SIAM Journal on Applied Algebra and Geometry} 3 (2019), 107--127.
+\href{https://doi.org/10.1137/18M1194134}{doi:10.1137/18M1194134}.
+\end{thebibliography}
+\end{document}

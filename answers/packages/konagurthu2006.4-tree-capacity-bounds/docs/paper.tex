@@ -1,0 +1,104 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Incremental alignment bounds for fixed trees and sequence weights}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Konagurthu and Stuckey proposed using phylogenetic scoring and sequence weights in incremental Carrillo--Lipman alignment. We give an exact method for a fixed tree with sitewise edge costs, fixed weighted sum-of-pairs costs, or their sum. Smaller alignment tables use one global incumbent budget. A path-preservation invariant permits using through-costs from previously pruned tables and using partial-coordinate minima when projections overlap. A four-leaf star exhibits a prefix that every capacity-feasible pair bound retains but a triple bound removes. We implement the method and verify it against exhaustive synthetic instances.
+\end{abstract}
+
+\section{Objective and projections}
+Konagurthu and Stuckey \cite[Sec.~9, p.~684]{konagurthu} propose using a tree score and sequence weighting in their incremental exact alignment method. They implement an unweighted linear-gap sum-of-pairs objective, with projected tables of progressively higher dimension. Altschul and Lipman \cite[Sec.~5]{altschul} derive pair-projection bounds for true tree alignment, and their Sec.~9 suggests larger projections, recursive computation and heterogeneous edge costs. Our result specifies a budget-preserving recursion for those tree projections and combines it with fixed sequence-pair weights.
+
+Let $N$ be the set of input rows, with each row carrying one finite sequence. An alignment $A$ is an ordered list of nonempty columns preserving the order of residues on each row. Use a finite alphabet enlarged by a gap state $g$. To score a column on a fixed rooted phylogenetic tree $T$ with leaves $N$, minimize the sum of edge costs over states at the internal vertices, with the leaf states pinned to the column. Edge $e=(u,v)$ has a fixed cost $d_e(a,b)\ge0$ from parent state $a$ to child state $b$, and $d_e(g,g)=0$. Costs can be asymmetric or heterogeneous. Suppressing a degree-two vertex is unnecessary. We take the tree spanning the input leaves, so every edge separates nonempty leaf sets.
+
+We also permit fixed pair terms $\psi_{ij}(a,b)\ge0$ with $\psi_{ij}(g,g)=0$. For example, these are a common substitution and linear gap cost multiplied by a prescribed pair weight $w_{ij}\ge0$. The column score is the tree minimum plus the sum of pair terms. Either term may be omitted. Sum over columns to obtain $C(A)$. Site independence permits choosing the minimizing ancestral states separately at each column. Any column emitting only in ancestral rows can be removed without increasing the cost, since their sequences are unconstrained and all charges are nonnegative. A postorder Sankoff pass \cite{san} supplies the column cost. The evolutionary objective reconstructs ancestral states. The weighted-pair objective uses only the leaf states and externally fixed weights.
+
+For $S\subseteq N$ with at least two rows, let $T[S]$ be their spanning subtree in the original edge set. Use the original edge cost tables, retain its internal vertices and pin the leaves in $S$. Write $A_S$ for the alignment deleting rows outside $S$ and then omitting columns empty in $S$. Its score $C_S(A_S)$ uses the edges of $T[S]$ and pair terms with both ends in $S$. In particular, an edge on a long degree-two path can retain its own state and cost function without a triangle-inequality assumption.
+
+\section{Resource bounds}
+Associate a resource with each original edge and each pair term. Let $E_S$ denote the resource set of $S$. A finite collection of coefficients $\lambda_S\ge0$ is feasible when
+\[
+ \sum_{S:r\in E_S}\lambda_S\le1
+ \qquad\text{for every resource }r.
+ \tag{1}
+\]
+Only positive coefficients need be evaluated. Each projection uses the
+same resource charges as the full objective on the retained edges and pairs.
+
+\begin{lemma}[Projection inequality]\label{lem:pack}
+For every alignment and every feasible collection,
+\[
+  \sum_S \lambda_S C_S(A_S)\le C(A).
+  \tag{2}
+\]
+\end{lemma}
+\begin{proof}
+Take minimizing ancestral assignments for each column of $A$. Restrict their states and costs to the resources in $E_S$. For surviving columns this yields one feasible labeling on $T[S]$. Dropped columns have zero projected cost and nonnegative original cost. The pair terms obey the same bound, with equality for a retained fixed pair term. Thus $C_S(A_S)$ is at most the total of original contributions on its resource set. All those contributions are nonnegative, so every term can be charged with total coefficient at most one by (1).
+\end{proof}
+
+The edge constraints in (1) cannot be relaxed uniformly over nonnegative edge cost models. If edge $e$ has load greater than one, assign one binary character to leaves on one side of $e$ and a different character to leaves on the other. Use unit mismatch cost on $e$ and put mismatch cost two on every other edge. A single-column assignment scores one. The score of each projected subtree crossing $e$ is also exactly one, since it has to change state at least once, and a change on $e$ suffices. This violates (2) for the overloaded edge. The analogous witness for a pair resource uses only one positive pair cost and zero tree costs.
+
+\section{Incremental conditioned pruning}
+Represent an alignment on $S$ as a path in its prefix-coordinate lattice. Each edge advances at least one row by one residue. Let $U$ be the cost of a feasible full incumbent in the same objective. A later table need preserve only projections of full alignments with cost at most $U$.
+
+For an earlier table on $R$, let $D_R(y)$ be the minimum path cost through its retained lattice vertex $y$, calculated by a forward and a backward pass joining at the same vertex. Use $+\infty$ if a complete path through $y$ was absent. At a candidate vertex $x$ in $S$, define
+\[
+ D_{R\mid S}(x)=
+ \min\{D_R(y):y_{R\cap S}=x_{R\cap S}\}.
+ \tag{3}
+\]
+When $R$ is contained in $S$, this is a direct lookup. When the sets are disjoint, it is the minimum of the current table. In between it conditions on all shared prefix coordinates and minimizes the others. Its minimum can be formed by one scan of the earlier table, retaining the smallest value for each restricted key. For every supplied feasible collection of earlier tables, compute the sum $\sum_R\lambda_R D_{R\mid S}(x)$. Reject a vertex if any sum exceeds $U$. Iterate increasing selected projection sizes and finish with $S=N$.
+
+\begin{theorem}[Safe recursion]\label{thm:recursion}
+At every stage, each full alignment $A$ with $C(A)\le U$ has its entire projected path retained. The final least-cost full path has the unrestricted optimal score. The conclusion is valid even when earlier tables omit their own unrestricted projected optima.
+\end{theorem}
+\begin{proof}
+Assume the assertion for the earlier tables, initially vacuous. Consider a vertex $x$ on $A_S$. The full alignment has a prefix at that same position in the projected row counts, even when a column has been erased from $A_S$. At this full prefix each earlier table $R$ has a corresponding vertex $y$ on $A_R$. The shared coordinates of $x$ and $y$ agree. By the induction hypothesis, $A_R$ is a complete path in the earlier table, so
+\[
+ D_{R\mid S}(x)\le D_R(y)\le C_R(A_R).
+\]
+Each feasible weighted sum is therefore at most $C(A)\le U$ by Lemma~\ref{lem:pack}. All vertices of $A_S$ pass the check. Their consecutive nonempty moves are allowed by the prefix lattice. Moreover the cost of every projected prefix is at most $U$, since costs are nonnegative and the singleton collection $\lambda_S=1$ bounds the projected total by $C(A)$. Restricting to reachable prefixes whose best cost is at most $U$ thus also preserves these paths. This proves the invariant. A full optimum has cost at most that of the incumbent. All surviving complete full paths are feasible, so minimizing over them gives the unrestricted optimum.
+\end{proof}
+
+The invariant is about full alignments within the chosen budget. Computing a table using a smaller independent budget for its projected problem can remove a projection needed by a full optimum. In particular it matters that the candidate bounds in (3) need only be valid for the full budget-restricted family. Taking minima over unspecified shared variables can only weaken an individual conditional bound. Using all of the available coordinates strengthens it.
+
+The implementation visits admitted reachable vertices via a priority queue ordered lexicographically by their prefix coordinates, which is a topological order because every edge advances some coordinate and decreases none. It caches evaluated column patterns. At each rank, tables use only earlier ranks so they are independent within that rank. The default tests single-table collections and a uniform collection of all tables of a given rank, each with coefficient $1$ divided by the maximum resource load of that rank. Any verified capacity-feasible collection is permitted by the theorem. The implementation may stop building intermediate ranks at a supplied limit. For $|S|$ rows, each expanded vertex has at most $2^{|S|}-1$ outgoing moves, and a fresh tree column evaluation takes $O(|E(T[S])|q^2)$ arithmetic operations for $q$ states, in addition to pair terms. The extra tables and the coordinate conditioning incur real costs. No general polynomial runtime or uniform speedup follows.
+
+\section{Strict pruning and weighting}
+Consider four singleton sequences with four distinct residues on a unit-cost star. All states, including the gap, have unit mismatch cost. A complete alignment joining all residues in one column costs three. If two or more physical columns occur, every column emits $k<4$ leaves with distinct residues. Its most frequent state is a gap, with multiplicity $4-k$, so its cost is $k$. Such a complete alignment costs four. Thus the exact incumbent budget is three.
+
+\begin{proposition}[Triples can beat every pair packing]\label{prop:strict}
+At the prefix vertex where only the first row has emitted, any capacity-feasible packed pair through-cost is at most $3$. A capacity-feasible packed triple through-cost is $11/3$, certifying that the prefix is excluded.
+\end{proposition}
+\begin{proof}
+Pair projections through the prefix score two when they contain row 1 and one otherwise. Every pair uses two unit leaf-edge capacities, so the sum of the pair coefficients is at most two. The row-1 leaf-edge capacity bounds by one the sum of coefficients incident to row 1. Together these give the upper bound three. For triples the three containing row 1 must use at least two columns, and their optimal through-cost is three. The remaining triple can emit in one column with cost two. Each star edge occurs in three triples, so giving each triple coefficient $1/3$ yields bound $(3+3+3+2)/3=11/3$.
+\end{proof}
+
+The through-costs in the proposition are unrestricted relaxed costs. The recursion can replace them by costs of earlier retained paths, which can only increase them when the entry is defined. All budget-feasible full paths are still preserved. The executable preserves the optimum of three. The pair tables prune part of the sparse lattice, and the triple tables exclude the first-only prefix.
+
+Even on the four-leaf star, there are no fixed pair weights expressing its binary unit-cost column function as a sum of pair mismatches. Single-minority columns require the sum of weights incident to each leaf to be one. Columns with a two-two split then require the sum of cross weights to be two, which forces the weight internal to each chosen pair to be zero. This contradicts the incident sums. The star score and weighting the existing pair objective therefore require separate terms.
+
+For fixed SP pair weights, summing the scores of all $k$-row projections counts each original pair exactly $\binom{|N|-2}{k-2}$ times. This remains valid for the original linear-gap objective and for the quasi-affine score when the projection preserves every gap-gap reset from the full alignment, including resets in columns erased from an intermediate projection. A constructive example of weights is to divide each branch length equally among its descendant leaves, sum these shares into leaf weights $w_i$, and use $w_{ij}=w_i w_j$ \cite[Sec.~4.3]{wheeler}. The choice must be fixed during the search. For signed linear pair costs with zero gap-gap cost, add a sufficiently large constant per emitted residue of the pair to make the entire table nonnegative. The total shift over a complete alignment is the same for all paths, since every residue is emitted once in its row. The executable supports this transformation. It does not shift latent edge costs, where unknown ancestral emission counts could change the optimum.
+
+\section{Scope and verification}
+Sankoff \cite{san} gives exact unpruned tree alignment. Altschul--Lipman \cite[Secs.~5 and 9]{altschul} give pair capacity bounds and identify ancestral hulls, heterogeneous edge costs and higher projections as extensions. Several published papers already give higher-dimensional recursive pruning and fractional packing for SP costs \cite{colbourn,konagurthu}. The repository's prior weighted-path draft treats pair paths on trees \cite{tour}. The fixed-tree contribution here is the explicit global-budget recursion with overlapping conditioning, a sharp capacity criterion across edge-cost models, and strict pruning beyond any unrestricted pair packing.
+
+The executable uses integer and rational arithmetic in the checked cases. The synthetic checks enumerate full alignments, compare budget-feasible projections, and enumerate internal states independently of the tree recurrence. They check the star witness, overlapping restrictions, asymmetric edge costs, and fixed pair weighting. Quasi-affine edge costs with unknown ancestral gap histories and the certified quasi-affine SP cuts in the neighboring 2006 questions are separate objectives or algorithms. The proposal here applies to fixed trees and fixed weights. Tree estimation during alignment, empirical accuracy and large-instance speed remain open.
+
+\begin{thebibliography}{9}\small
+\bibitem{konagurthu} A. Konagurthu and P. Stuckey. Optimal sum-of-pairs multiple sequence alignment using incremental Carrillo and Lipman bounds. J. Comput. Biol. 13, 668--685 (2006). \href{https://doi.org/10.1089/cmb.2006.13.668}{doi}.
+\bibitem{altschul} S. Altschul and D. Lipman. Trees, stars, and multiple biological sequence alignment. SIAM J. Appl. Math. 49, 197--209 (1989). \href{https://doi.org/10.1137/0149012}{doi}.
+\bibitem{san} D. Sankoff. Minimal mutation trees of sequences. SIAM J. Appl. Math. 28, 35--42 (1975). \href{https://doi.org/10.1137/0128004}{doi}.
+\bibitem{wheeler} T. Wheeler and J. Kececioglu. Multiple alignment by aligning alignments. Bioinformatics 23, i559--i568 (2007). \href{https://doi.org/10.1093/bioinformatics/btm226}{doi}.
+\bibitem{colbourn} C. Colbourn and S. Kumar. Lower bounds on multiple sequence alignment using exact 3-way alignment. BMC Bioinformatics 8, 140 (2007). \href{https://doi.org/10.1186/1471-2105-8-140}{doi}.
+\bibitem{tour} Formal Phylogenetics. Choosing pair weights for tree alignment by tours and assignments. \href{https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/altschul1989-stars.3-tour-weights}{Draft and verification}.
+\end{thebibliography}
+\end{document}
