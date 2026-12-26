@@ -3,6 +3,7 @@
 \usepackage[hidelinks]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}{Proposition}
 \newcommand{\Prb}{\mathbb P}
 \title{When a longer joint alignment run loses to a fixed guide}
 \author{Formal Phylogenetics project}
@@ -15,17 +16,23 @@
 Gupta, Zaharias and Warnow report mixed results when comparing
 500-hour joint BAli-Phy runs with four-hour fixed-guide runs. We give
 the score boundary for mixtures of the reported cases and a worst-case
-sensitivity bound for unmeasured cases.
+sensitivity bound for unmeasured cases. Under a hypothetical
+independent draw per condition, the reported contrasts can occur
+with probability above $.67$ when the methods tie in mean loss.
 We then construct valid alignments for which BAli-Phy's weighted
 column decoder has opposite finite-run risk orderings under two
 reversible kernels with the same joint posterior, guide tree and
 starting state. The comparison uses the same sum-of-pairs error as
 the study. We give sharp bounds from mean visit frequencies and
-prove a reversal for every positive retained sample size.
+prove a reversal for every positive retained sample size. For a
+fixed posterior with a unique best choice and positive mass on a
+suboptimal starting label, risk converges to the best fixed risk exactly
+when the expected number of retained refreshes diverges.
 \end{abstract}
 
 \section{The reported crossover}
 
+Throughout, weights and probabilities in the finite models are rational.
 Gupta, Zaharias and Warnow~\cite[Table~1, \S5, p.~4681]{gupta}
 compare a four-hour BAli-Phy~3.5.0 run with a fixed estimated guide
 tree and a 500-hour run without a guide tree. Both estimates are
@@ -51,9 +58,9 @@ The long run wins exactly when $463a+111b<33$, by substitution of
 $c=1-a-b$ and multiplication by $1000$. For example, along the
 edge joining 1000M3 and RNASim1 of this weight simplex, the long run wins when
 $b<11/37$. Along the edge joining 1000M1 and RNASim1, it wins when $a<33/463$.
-If the six displayed losses were rounded to the nearest $.001$, the
-weighted difference computed from them has rounding error at most
-$.001$. On that assumption the strict inequalities $463a+111b<32$
+If the six displayed losses were rounded to the nearest $.001$, each
+paired difference has error at most $2\times.0005=.001$. A
+convex combination preserves this bound. On that assumption the strict inequalities $463a+111b<32$
 and $463a+111b>34$ certify a long-run or short-run win respectively
 for the unrounded scores. These are statements about the three cases
 in Table~1. Each condition supplies one replicate for this comparison, so
@@ -76,6 +83,60 @@ $s(1-\Delta-.001)>1$. For equal relative weights,
 $\Delta=475/3000$ and a uniform guarantee for the guide requires
 $s>375/434$. This sensitivity calculation makes no sampling claim
 about how likely a particular completion is.
+
+\subsection*{What a single paired draw can certify}
+
+Consider a hypothetical experiment with an independent draw $X_i$
+of the paired loss difference in each condition. Each $X_i$ has an
+arbitrary finite distribution on $[-1,1]$. Let
+$t=(.430,.078,-.033)$ and write
+\[
+ E_e=\bigcap_{i=1}^3\{|X_i-t_i|\le e\},\qquad 0\le e\le .001.
+\]
+Here $E_0$ represents the displayed contrasts taken literally.
+The wider band $E_{.001}$ allows a closed error interval for each
+contrast. It makes no assumption on how individual ties are rounded.
+
+\begin{proposition}\label{prop:report}
+Under the null hypothesis $\sum_i\mathbb E X_i\le0$, the maximum
+probability of $E_e$ is
+\[
+ P_e=\frac{(2.033+e)^2}{4(1.430-e)(1.078-e)} .
+\]
+In particular $P_0=4133089/6166160$ and
+$P_{.001}=344763/513011$. A test that declares a strict guide
+advantage with probability at least $\rho$ throughout $E_e$
+has worst-case false positive probability at least $\rho P_e$.
+\end{proposition}
+
+\begin{proof}
+Set $s_i=\Prb(|X_i-t_i|\le e)$ and
+$(a,b,c)=(1.430-e,1.078-e,.967-e)$.
+On the reported band $1+X_i\ge1+t_i-e$ and elsewhere $1+X_i\ge0$.
+Taking expectations and using the null gives
+$a s_1+b s_2+c s_3\le3$. As $c\le1$ and $s_3\le1$,
+\[
+ 2(a s_1+b s_2)\le 2(3-c s_3)\le(3-c)(3-s_3).
+\]
+Squaring and using $(a s_1-b s_2)^2\ge0$ gives
+$16ab s_1s_2\le(3-c)^2(3-s_3)^2$. Moreover
+$4-s_3(3-s_3)^2=(1-s_3)^2(4-s_3)\ge0$. Thus independence gives
+$\Prb(E_e)=s_1s_2s_3\le P_e$.
+
+For equality choose $s_3=1$, $s_1=(3-c)/(2a)$ and
+$s_2=(3-c)/(2b)$. These are in $[0,1]$ throughout the stated range.
+Independently put mass $s_i$ at $t_i-e$ and the remaining mass
+at $-1$. This gives mean sum zero and attains $P_e$. Under these
+laws the contribution to the rejection probability from $E_e$
+alone is at least $\rho P_e$.
+\end{proof}
+
+For instance, a deterministic rule based on the contrasts alone
+that declares a guide advantage at $t$ has worst-case error above
+$.67$ under this null. The maximum concerns one specified event.
+It does not estimate how often these reported scores arise in the
+study, and it requires neither a tail ordering nor a choice of
+test statistic.
 
 \section{A decoder calculation}
 
@@ -103,7 +164,8 @@ Other decoding options use different column weights~\cite{seo}.
 \begin{lemma}\label{lem:decode}
 Suppose the alignment sample consists of the $A_i$, with frequencies
 $f_i$ summing to one. Every weighted-sum optimal output chooses an index
-of maximal $f_i$ in every ambiguity block. A unique maximal $f_i$
+of maximal $f_i$ in every ambiguity block, and conversely every
+such combination is optimal. A unique maximal $f_i$
 therefore yields $A_i$ up to reordering independent columns.
 An output choosing index $i_j$ in block~$j$
 has loss against $A_k$ equal to
@@ -121,7 +183,10 @@ can be concatenated across blocks because the boundary states agree.
 The bare column consisting of the pair $(x,y_i)$ has frequency $f_i$.
 A bare singleton $y_j$ has frequency $1-f_j$ regardless of its position
 relative to the pair. The score in a block selecting $i$ is
-$2f_i+\sum_{j\ne i}(1-f_j)=1+3f_i$. This proves the decoder claim.
+$2f_i+\sum_{j\ne i}(1-f_j)=1+3f_i$. A maximizing label
+has positive frequency. Replacing a suboptimal choice by that label
+increases the total, and choosing a maximum throughout attains the
+sum of the block maxima.
 Both alignments have $C+M$ cross-row pairs. A disagreement contributes one
 pair to each set difference in Eq.~\eqref{eq:loss}.
 \end{proof}
@@ -149,10 +214,17 @@ same $N$ taxa. In an abstract joint posterior put mass $p_i$ on
 $(\tau_i,A_i)$, with all $p_i>0$ and $p_w<p_g<p_b$. In this model
 the truth $I$ has distribution $p$ conditional on the observed rows.
 Sampler randomness is independent of $I$ conditional on those rows.
+A tie rule is a deterministic map from a history to maximizing labels,
+which can differ across blocks.
 The guide is $\tau_g$, so the conditional guided output is exactly
 $A_g$. A full run is decoded by the weighted column rule. If $d_i$
 is the expected fraction of ambiguity blocks on which the full output
-chooses $i$, then $\sum_i d_i=1$.
+chooses $i$, then $\sum_i d_i=1$. More precisely, a finite distribution
+of predictions $y(x)$ with masses $m_x$ gives
+\[
+ d_i=\frac1M\sum_x m_x\sum_{j=1}^M\mathbf 1\{y_j(x)=i\}.
+\]
+The definition allows different predictions across tied blocks.
 
 \begin{theorem}\label{thm:criterion}
 The expected long-minus-short loss is
@@ -183,8 +255,8 @@ in a nonempty retained sample. Suppose their means are
 \]
 
 \begin{theorem}\label{thm:sharp}
-Under any joint law of frequencies and a modal choice with these
-mean frequencies,
+Under any finite joint law of frequencies and a modal choice
+with these mean frequencies,
 \[
 \begin{split}
   L(q)&=\max\{-3/10,-11/20+3q/4\}\le \mathbb E D,\\
@@ -227,9 +299,8 @@ and have the prescribed means. Giving priority to $b$, then $g$,
 then $w$ attains the lower value in each row. Reverse priority
 attains the upper value. All vectors can be realized with a
 sample length divisible by six. The law on the sample can be
-chosen independently of the conditional truth. For an arbitrary
-law the same inequalities follow by integrating the pointwise
-bounds. Attainment concerns the information in the means alone.
+chosen independently of the conditional truth. Attainment concerns
+the information in the means alone, with sample length unrestricted.
 \end{proof}
 
 \section{Same joint posterior, opposite finite-run orderings}
@@ -269,24 +340,122 @@ Bernoulli's inequality gives $q\ge1-(h+n)r$, hence
 $q\ge9/10$ at the stated slow rate. At $r=1$ we have $q=0$.
 \end{proof}
 
-The sharpness witnesses in Theorem~\ref{thm:sharp} use freely
-chosen histories. A fixed Markov kernel imposes additional
-constraints on their joint law. The rate $r$ is a parameter of
-the abstract sampler. No conversion between this rate and
-BAli-Phy wall time is assumed. The empirical comparison beyond
-the reported cases remains open.
+\section{When longer samples reach the best fixed risk}
+
+The bounds from the mean visits alone need not contract to the
+best fixed risk as $n$ grows. A refresh chain supplies information
+about dependence as well. Return to a general probability vector
+$p$ on $\{w,g,b\}$ with $p_b>\max(p_w,p_g)$. The initial state
+is $w$. This calculation allows $p_w$ or $p_g$ to vanish. The
+comparison below is with the fixed prediction $A_b$,
+whose risk is
+\[
+ R_*=\frac{M}{C+M}(1-p_b).
+\]
+In fact, the excess risk of any prediction with choices $y_j$
+over $R_*$ is $\sum_j(p_b-p_{y_j})/(C+M)$.
+This follows directly from Lemma~\ref{lem:decode} and proves
+optimality within the block model.
+
+For $i=w,g$, define the gap and the centered count difference by
+\[
+ \delta_i=p_b-p_i,\qquad
+ F_i(x)=\mathbf 1\{x=i\}-\mathbf 1\{x=b\}+\delta_i.
+\]
+Write
+\[
+ H(x)=\frac{F_w(x)^2}{\delta_w}+\frac{F_g(x)^2}{\delta_g},
+ \qquad B_p=\max\left\{H(w),\sum_x p_x H(x)\right\}.
+\]
+Let $R_{h,n}(r)$ denote the joint risk for $K_r$ started at $w$,
+with $h$ burn-in steps and $n$ retained steps.
+
+\begin{theorem}\label{thm:limit}
+For $h\ge0$, $n\ge1$, $0<r\le1$ and any blockwise modal tie rule,
+\[
+ \delta_w p_w (1-r+r p_w)^n
+ \ \le\ \frac{C+M}{M}\bigl(R_{h,n}(r)-R_*\bigr)
+ \ \le\ \frac{(2-r)B_p}{nr}.
+\]
+For the probabilities of Theorem~\ref{thm:reverse}, the joint run
+beats the guide whenever $nr>16(2-r)$. For general $p$ as above,
+suppose in addition that $p_w>0$. For arbitrary burn-in lengths
+$h_n$, rates $0<r_n\le1$ and modal rules depending on $n$,
+\[
+ R_{h_n,n}(r_n)\longrightarrow R_*
+ \quad\Longleftrightarrow\quad nr_n\longrightarrow\infty .
+\]
+\end{theorem}
+
+\begin{proof}
+The marginal at time $h$ assigns mass
+$p_w+(1-r)^h(1-p_w)\ge p_w$ to $w$, including at $h=0$.
+The probability of staying there through the retained window is
+at least $p_w(1-r+r p_w)^n$. This forces every block to choose $w$.
+The excess is nonnegative on all other paths, giving the lower bound.
+
+For the upper bound take any rational statistic $F$ with $\sum_x p_x F(x)=0$.
+Write $X_t$ for the chain and
+$S_k=\sum_{t=1}^k F(X_{h+t})$. Put
+$A_k=\mathbb E S_k^2$, $D_k=\mathbb E[S_k F(X_{h+k})]$ and
+$V_k=\mathbb E[F(X_{h+k})^2]$.
+The conditional mean of the next statistic given the path so far
+is $(1-r)F(X_{h+k})$. Thus
+\[
+ D_{k+1}=(1-r)D_k+V_{k+1},\qquad
+ A_{k+1}=A_k+2(1-r)D_k+V_{k+1}.
+\]
+As $A_0=D_0=0$, induction gives $D_k\ge0$ and
+\[
+ r A_n+2(1-r)D_n=(2-r)\sum_{t=1}^n V_t.
+\]
+In particular $r A_n\le (2-r)\sum_{t=1}^n V_t$, even before the chain
+reaches equilibrium.
+
+Let $S_n(i)$ be the sum for $F_i$, which has mean zero under $p$.
+For a modal choice $Y=i\ne b$ the count of $i$ is at least that of
+$b$, so $S_n(i)\ge n\delta_i$. For every path this gives
+\[
+ n^2(p_b-p_Y)\le
+ \frac{S_n(w)^2}{\delta_w}+\frac{S_n(g)^2}{\delta_g},
+\]
+with left side zero when $Y=b$. Take expectations and use the
+second moment inequality on each term. Every marginal of $X_t$
+is a mixture of $p$ and the point mass at $w$, so
+$\mathbb E H(X_t)\le B_p$. The expected right side is therefore at
+most $(2-r)n B_p/r$. Divide by $n^2$ and average over the blocks.
+For $p=(1/10,3/10,3/5)$, $H(w)=24/5$ and $\sum_x p_x H(x)=18/5$.
+The guide's excess per block is $\delta_g=3/10$. The upper bound is
+strictly smaller when $nr>16(2-r)$.
+
+The upper bound tends to zero if $nr_n\to\infty$. Conversely set
+$u=p_w>0$ and $d=(1-u)/u$. Since
+\[
+ (1-r+r u)(1+rd)=1+r(1-r)(1-u)^2/u\ge1
+ \quad\text{and}\quad 1+rd\le e^{rd},
+\]
+the lower bound is at least $\delta_w u e^{-nrd}$.
+If $nr_n$ stays bounded along any subsequence, the excess risk
+there stays bounded away from zero.
+\end{proof}
+
+The criterion concerns the expected number of refreshes in the
+retained window. An arbitrarily long burn-in can put the first
+retained state close to equilibrium without making subsequent
+observations nearly independent. The calculation gives no
+conversion between refreshes and elapsed hours. A population
+ranking for the actual timed runs would require representative
+paired observations from the target population.
 
 \paragraph{Formal scope.}
-The Lean development uses rational frequencies, probabilities
-and scores on finite spaces. It proves the sensitivity inequalities,
-block score identities, pair loss, sharp mixture bounds with
-attaining witnesses, kernel marginals and finite-run reversal
-by summing over histories. Its alignment model uses the common
-and block-specific residue pairs. The construction of sequence
-alignments and emitted paths, the connection to the decoder
-implementation, and the use of the published measurements are
-justified in the manuscript. The finite mixture proof extends
-to real weights by the same linear inequalities.
+The probability calculations use finite spaces and rational weights,
+frequencies and transition rates. Lean states convergence after
+embedding the rational risks in the reals. The score and loss
+proofs use the supported block choices and common and block-specific
+pair labels. The identification of those choices with the paths in
+the emitted graph, the software interpretation of the scores and
+the transcription of the published measurements are external to
+the Lean model.
 
 \begin{thebibliography}{9}
 \raggedright

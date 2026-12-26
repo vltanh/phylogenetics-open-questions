@@ -13,19 +13,19 @@ lemma history_nonneg (p : Law) (hp : IsLaw p) (r : ℚ) (lo : 0 ≤ r) (hi : r �
   exact add_nonneg (ite_nonneg (sub_nonneg.mpr hi) le_rfl)
     (mul_nonneg lo (hp.1 _))
 
-private lemma kernel_sum (p : Law) (hp : IsLaw p) (r : ℚ) (i : Choice) :
+lemma kernel_sum (p : Law) (hp : IsLaw p) (r : ℚ) (i : Choice) :
     (∑ j, kernel p r i j) = 1 := by
   simp [kernel, Finset.sum_add_distrib, ← Finset.mul_sum, hp.2]
 
-private lemma kernel_apply (p f : Law) (r : ℚ) (i : Choice) :
+lemma kernel_apply (p f : Law) (r : ℚ) (i : Choice) :
     (∑ j, kernel p r i j * f j) = (1-r) * f i + r * ∑ j, p j * f j := by
   simp [kernel, add_mul, ite_mul, Finset.sum_add_distrib, mul_assoc, Finset.mul_sum]
 
-private def endpoint : {n : ℕ} → (Fin n → Choice) → Choice
+def endpoint : {n : ℕ} → (Fin n → Choice) → Choice
   | 0, _ => .worst
   | n+1, path => path (Fin.last n)
 
-private lemma extend_weight (p : Law) (r : ℚ) {n : ℕ} (path : Fin n → Choice) (x : Choice) :
+lemma extend_weight (p : Law) (r : ℚ) {n : ℕ} (path : Fin n → Choice) (x : Choice) :
     historyWeight p r (Fin.snoc (α := fun _ => Choice) path x) =
       historyWeight p r path * kernel p r (endpoint path) x := by
   unfold historyWeight
@@ -44,7 +44,7 @@ private lemma extend_weight (p : Law) (r : ℚ) {n : ℕ} (path : Fin n → Choi
       exact congrArg (fun z => kernel p r z x)
         (Fin.snoc_castSucc (α := fun _ => Choice) x path (Fin.last n))
 
-private lemma sum_extend {n : ℕ} (F : (Fin (n+1) → Choice) → ℚ) :
+lemma sum_extend {n : ℕ} (F : (Fin (n+1) → Choice) → ℚ) :
     (∑ path, F path) = ∑ path : Fin n → Choice, ∑ x : Choice,
       F (Fin.snoc (α := fun _ => Choice) path x) := by
   rw [← (Fin.snocEquiv (fun _ : Fin (n+1) => Choice)).sum_comp, Fintype.sum_prod_type,

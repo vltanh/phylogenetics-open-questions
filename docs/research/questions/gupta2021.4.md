@@ -1,7 +1,7 @@
-# Timed alignment comparisons
+# When a longer joint alignment run loses to a fixed guide
 
-In Gupta et al. Table 1 the reported 500-hour BAli-Phy run beats the guided four-hour run exactly for mixture weights satisfying $463a+111b<33$ on 1000M1, 1000M3 and RNASim1 in order. For equal relative weights, the guide wins for every bounded completion and rounding correction exactly when these cases have total weight above $375/434$. In an abstract alignment model the mean state frequencies give sharp bounds on decoder risk. Changing only the transition rate reverses the comparison at every positive retained sample size.
+The reported R0 loss contrast in Gupta et al. favors the 500-hour unguided run over the four-hour guided run exactly when $463a+111b<33$ for weights on 1000M1, 1000M3 and RNASim1. Under independent bounded contrasts with tied mean losses, the sharp maximum probability of the exact reported vector is $4133089/6166160$. In a finite refresh model with a unique best label and positive mass at the suboptimal initial label, the modal decoder reaches the best fixed risk in the limit exactly when $n r_n$ diverges to infinity, for any burn-in and modal tie rule.
 
-The benchmark calculation reweights reported R0 scores. The theoretical result concerns exact modal decoding on a constructed sample space. The sampler rate has no calibrated relation to elapsed time. The population ordering of the actual timed runs remains open.
+The contrast probability is a worst case under a hypothetical sampling law. The constructed model permits opposite finite risk orderings at the same posterior. Its refresh rate is uncalibrated to elapsed time. The population ordering of the timed BAli-Phy protocols remains open.
 
 [Paper](../../../answers/packages/gupta2021.4-guide-duration/docs/paper.pdf) · [Proof map](../../../answers/packages/gupta2021.4-guide-duration/docs/REPORT.md)

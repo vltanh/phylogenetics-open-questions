@@ -1,6 +1,6 @@
 # Statement and proof correspondence
 
-Lean proves the benchmark and missing-case inequalities, decoder score identities, sum-of-pairs loss, sharp rational mixture bounds, path marginals and risk reversal for any positive retained sample length. The paper supplies the sequence construction, interpretation of the emitted graph, mapping to the software objectives and application to published scores. The finite-run theorems assume modal output on each block.
+Lean proves the score and missing-case inequalities and the sharp null probability for independent bounded contrasts. In the finite block model Lean relates the weighted score to modal choices, computes sum-of-pairs risk, and proves sharp mixture bounds, finite reversals and the refresh criterion for convergence. The paper identifies the emitted paths with the supported choices and explains the published scores and the software objectives.
 
 | Paper | Library | Declaration |
 |---|---|---|
@@ -25,15 +25,35 @@ Lean proves the benchmark and missing-case inequalities, decoder score identitie
 | Section 1 | [Sensitivity](../lean/GuideDuration/Sensitivity.lean) | `robust_joint` |
 | Section 1 | [Sensitivity](../lean/GuideDuration/Sensitivity.lean) | `balanced_cases` |
 | Section 2 | [Sensitivity](../lean/GuideDuration/Sensitivity.lean) | `decoder_scores` |
-
-## Risk and frequency
-
-`Pairs` uses residue-pair labels. `risk_block_sum` allows mixed predictions. `comparison_formula` takes the mean decoder frequencies as a law, and `realized_difference` and `contrast_expansion` give the direct link to path-by-path loss. `ModalDecoder` is an input. Section 2 identifies the valid paths and explains the posterior score rule on the alignment construction.
-
-`Modal` proves bounds from integer frequencies. `Sharp` uses normalized frequencies and all modal inequalities. `Mixture` describes the mean visit information and `Attain` constructs the extremal rational mixtures. These attainments allow arbitrary dependence between visits. They need not agree with a prescribed kernel. Real weights follow by the same affine inequalities.
-
-`Paths` normalizes the history weights by summing the last transition and computes every marginal. `Mean` averages these laws over the retained indices. `Risk` applies the mixture bound to each decoded block and sums. `Reversal` treats every positive sample length and specializes to the range $n\ge3$.
+| Proposition 1 | [Reports](../lean/GuideDuration/Reports.lean) | `record_probability_bound` |
+| Proposition 1 | [Reports](../lean/GuideDuration/Reports.lean) | `record_probability_attained` |
+| Proposition 1 | [Reports](../lean/GuideDuration/Reports.lean) | `record_endpoints` |
+| Proposition 1 | [Reports](../lean/GuideDuration/Reports.lean) | `rejection_lower_bound` |
+| Lemma 1 | [Decoding](../lean/GuideDuration/Decoding.lean) | `score_optimal_iff` |
+| Lemma 1 | [Decoding](../lean/GuideDuration/Decoding.lean) | `score_decoder_iff` |
+| Theorem 2 | [Decoding](../lean/GuideDuration/Decoding.lean) | `mean_choice_law` |
+| Theorem 2 | [Decoding](../lean/GuideDuration/Decoding.lean) | `mixed_comparison` |
+| Theorem 5 | [Moments](../lean/GuideDuration/Moments.lean) | `retained_second_moment` |
+| Theorem 5 | [Lower](../lean/GuideDuration/Lower.lean) | `modal_regret_lower` |
+| Theorem 5 | [Upper](../lean/GuideDuration/Upper.lean) | `modal_regret_upper` |
+| Theorem 5 | [Regret](../lean/GuideDuration/Regret.lean) | `best_risk_difference` |
+| Theorem 5 | [Regret](../lean/GuideDuration/Regret.lean) | `regret_bounds` |
+| Theorem 5 | [Regret](../lean/GuideDuration/Regret.lean) | `example_moment_bound` |
+| Theorem 5 | [Regret](../lean/GuideDuration/Regret.lean) | `finite_win` |
+| Theorem 5 | [Limit](../lean/GuideDuration/Limit.lean) | `risk_limit_iff` |
 
 ## Measurements and assumptions
 
-The losses in [Table 1](https://doi.org/10.1093/bioinformatics/btab555) enter as rational constants. `Sensitivity` handles unobserved cases by a bounded mean and a separate rounding allowance. It also gives the score comparisons for alternative decoders on supported choices. The paper explains how log scores compare products along complete paths. The study's sample paths and wall times are outside the finite-state model.
+The paired differences in [Gupta et al., Table 1](https://doi.org/10.1093/bioinformatics/btab555) enter as rational constants. `Sensitivity` uses a bounded mean for unobserved cases and a separate rounding allowance. In Proposition 1 the null hypothesis concerns equally weighted condition means. `Reports` represents independence by the product of the band masses. It constructs extremal finite laws and bounds the false positive probability of any rule with a given minimum rejection probability on the reported bands. The closed bands at radius $0.001$ allow the full paired rounding error. The bound at radius zero treats the displayed differences literally.
+
+## Decisions and risk
+
+`Pairs` encodes common and block-specific residue pairs. Section 2 identifies the supported block choices with paths in the emitted graph. Given this support, `score_optimal_iff` proves that maximizing the total weighted score is equivalent to choosing a mode in every block. `score_decoder_iff` connects that statement to integer counts for each nonempty retained sample. `Sensitivity` covers the score comparisons for the other objectives. The logarithm interpretation of products and floating-point behavior lie outside the exact model.
+
+`mean_choice_law` computes the distribution of a choice in a uniformly selected block. `mixed_comparison` substitutes it into the expected loss difference for arbitrary mixtures of predictions. The inner sum in `realizedRisk` weights the truth by the same posterior law for every prediction, encoding conditional independence of truth and sampler.
+
+## Visits and refreshes
+
+`Modal` uses integer counts. `Sharp` and `Attain` bound the contrast using normalized frequencies and construct extremal rational mixtures. The witnesses prescribe no transition law. `Paths` sums over the last transition and computes each marginal. `Mean` averages the retained marginals. `Risk` applies the mixture bound to each block, and `Reversal` proves both risk orderings for every positive retained length.
+
+For Theorem 5, `Lower` bounds the probability of staying at the starting label throughout the retained window. `Moments` proves the second moment identity by extending histories one step. `Upper` applies it to centered differences of label counts. `Regret` averages the bounds across blocks. `Limit` casts the rational risks to real numbers, bounds the holding probability from below by an exponential and proves the equivalence for arbitrary sequences of burn-ins, rates and modal rules. The necessity direction requires strictly positive posterior mass on the starting label.

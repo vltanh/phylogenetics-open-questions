@@ -1,8 +1,8 @@
 """Replay the alignment gadget and the finite-chain comparison with rational arithmetic."""
 from collections import Counter, defaultdict
 from fractions import Fraction as F
-from itertools import combinations
-from math import comb
+from itertools import combinations, product
+from math import comb, prod
 
 WORST, GUIDE, BEST = range(3)
 CHOICES = (WORST, GUIDE, BEST)
@@ -68,12 +68,12 @@ def optimal_paths(counts, rows, blocks, mode):
     return frontier[last][1]
 
 
-def visit_counts(rate, burn, samples):
+def visit_counts(rate, burn, samples, posterior=TARGET):
     states = {(WORST, (0, 0, 0)): F(1)}
     for step in range(burn + samples):
         updated = defaultdict(F)
         for (state, counts), mass in states.items():
-            for next_state, p in enumerate(TARGET):
+            for next_state, p in enumerate(posterior):
                 weight = rate * p + (1 - rate if state == next_state else 0)
                 if not weight:
                     continue
@@ -118,7 +118,71 @@ def check_mixture(q):
                  for pick in (max, min)) == extrema(q)
 
 
+def check_record(error):
+    """Check the independent null law, its mean, and the sharp joint probability."""
+    observed = F("0.430"), F("0.078"), F("-0.033")
+    a, b, c = (1 + t - error for t in observed)
+    probs = ((3-c) / (2*a), (3-c) / (2*b), F(1))
+    assert all(0 <= p <= 1 for p in probs)
+    laws = [[(t-error, p), (F(-1), 1-p)] for t, p in zip(observed, probs)]
+    mean = total = event = F(0)
+    for draws in product(*laws):
+        values, weights = zip(*draws)
+        assert all(-1 <= x <= 1 for x in values)
+        probability = prod(weights)
+        total += probability
+        mean += probability * sum(values) / 3
+        if all(abs(x-t) <= error for x, t in zip(values, observed)):
+            event += probability
+    assert total == 1 and mean == 0
+    assert event == (3-c)**2 / (4*a*b)
+    for i in range(101):
+        s = F(i, 100)
+        # Equalizing the first two terms in the budget relaxes their upper caps.
+        assert s * (3-c*s)**2 / (4*a*b) <= event
+    return event
+
+
+def check_regret(p, burn, n, rate):
+    """Average the centered count differences under the exact retained-count law."""
+    competitors = WORST, GUIDE
+    gaps = [p[BEST] - p[i] for i in competitors]
+    f = [[int(x == i) - int(x == BEST) + gaps[i] for x in CHOICES] for i in competitors]
+    assert all(sum(m * y for m, y in zip(p, row)) == 0 for row in f)
+    scores = [sum(f[i][x]**2 / gaps[i] for i in competitors) for x in CHOICES]
+    bound = max(scores[WORST], sum(m * y for m, y in zip(p, scores)))
+    if p == TARGET:
+        assert bound == F(24, 5)
+    second = [F(0), F(0)]
+    diagonal = [F(0), F(0)]
+    lower_risk = upper_risk = F(0)
+    for counts, mass in visit_counts(rate, burn, n, p).items():
+        regrets = [p[BEST] - p[i] for i in CHOICES if counts[i] == max(counts)]
+        totals = [sum(c * y for c, y in zip(counts, row)) for row in f]
+        assert n*n * max(regrets) <= sum(totals[i]**2 / gaps[i] for i in competitors)
+        lower_risk += mass * min(regrets)
+        upper_risk += mass * max(regrets)
+        for i in competitors:
+            second[i] += mass * totals[i]**2
+            diagonal[i] += mass * sum(c * y*y for c, y in zip(counts, f[i]))
+    assert all(rate * second[i] <= (2-rate)*diagonal[i] for i in competitors)
+    assert gaps[WORST] * p[WORST] * (1-rate+rate*p[WORST])**n <= lower_risk
+    assert lower_risk <= upper_risk <= (2-rate)*bound / (n*rate)
+    if p == TARGET and n*rate > 16*(2-rate):
+        assert upper_risk < gaps[GUIDE]
+
+
 def main():
+    assert check_record(F(0)) == F(4133089, 6166160)
+    assert check_record(F("0.001")) == F(344763, 513011)
+    check_record(F("0.0005"))
+    for posterior in (TARGET, (F(0), F(1, 4), F(3, 4)), (F(1, 3), F(0), F(2, 3)),
+                      (F(33, 100), F(32, 100), F(35, 100))):
+        for burn in (0, 3):
+            for n in (1, 2, 6, 9):
+                for rate in (F(1), F(2, 5), F(1, 10*(burn+n))):
+                    check_regret(posterior, burn, n, rate)
+    check_regret(TARGET, 1, 17, F(1))
 
     for rows in (4, 9, 32):
         for blocks in (1, 2, 3):
@@ -143,13 +207,11 @@ def main():
                                     expected = F(sum(c != k for c in path), comb(rows, 2) + blocks)
                                     assert sp_error(selected, plans[k]) == expected
 
-
     for burn in (0, 1, 3):
         for samples in range(1, 17):
             _, slow_max = extreme_match_probabilities(F(1, 10 * (burn + samples)), burn, samples)
             fast_min, _ = extreme_match_probabilities(F(1), burn, samples)
             assert slow_max < TARGET[GUIDE] < fast_min
-
 
             for rate in (F(0), F(1, 9), F(3, 5), F(1)):
                 q = sum((1-rate)**(burn+t+1) for t in range(samples)) / samples
@@ -165,7 +227,7 @@ def main():
     assert F("0.527") - F("0.097") == F(430, 1000)
     assert F("0.107") - F("0.029") == F(78, 1000)
     assert F("0.066") - F("0.099") == -F(33, 1000)
-    print("Emitted paths, pair losses, finite-chain risk bounds and benchmark arithmetic passed.")
+    print("Exact checks passed for paths, loss, refresh risk, null records and benchmark arithmetic.")
 
 
 if __name__ == "__main__":

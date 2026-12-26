@@ -1,11 +1,12 @@
 version: v0.4
 project:
   name: When a longer joint alignment run loses to a fixed guide
-  description: In Gupta et al. Table 1 the reported 500-hour BAli-Phy run beats the guided four-hour run exactly
-    for mixture weights satisfying $463a+111b<33$ on 1000M1, 1000M3 and RNASim1 in order. For equal relative weights,
-    the guide wins for every bounded completion and rounding correction exactly when these cases have total weight
-    above $375/434$. In an abstract alignment model the mean state frequencies give sharp bounds on decoder risk.
-    Changing only the transition rate reverses the comparison at every positive retained sample size.
+  description: The reported R0 loss contrast in Gupta et al. favors the 500-hour unguided run over the four-hour
+    guided run exactly when $463a+111b<33$ for weights on 1000M1, 1000M3 and RNASim1. Under independent bounded
+    contrasts with tied mean losses, the sharp maximum probability of the exact reported vector is $4133089/6166160$.
+    In a finite refresh model with a unique best label and positive mass at the suboptimal initial label, the modal
+    decoder reaches the best fixed risk in the limit exactly when $n r_n$ diverges to infinity, for any burn-in
+    and modal tie rule.
   authors:
   - Formal Phylogenetics project
   license: Apache-2.0
@@ -25,10 +26,10 @@ sources:
   - Formal Phylogenetics project
   relationship: formalizes
   location: ../../../docs/paper.pdf
-  note: Lean proves the benchmark and missing-case inequalities, decoder score identities, sum-of-pairs loss,
-    sharp rational mixture bounds, path marginals and risk reversal for any positive retained sample length. The
-    paper supplies the sequence construction, interpretation of the emitted graph, mapping to the software objectives
-    and application to published scores. The finite-run theorems assume modal output on each block.
+  note: Lean verifies the benchmark and completion thresholds, the sharp independent null probability, modal score
+    criterion, pair loss and mixed prediction formula, sharp visit bounds and finite reversals. It proves the second-moment
+    and regret bounds and the convergence equivalence for rational kernels with real limits. The emitted-path interpretation,
+    floating-point software and transcription of published scores are outside Lean.
 - title: Accurate large-scale phylogeny-aware alignment using BAli-Phy
   authors:
   - Maya Gupta
@@ -38,16 +39,20 @@ sources:
   type: article
   location: Bioinformatics 37 (2021), pp. 4677–4683, Table 1 and Section 5.
   relationship: background
-  note: Defines the alignment loss and reports the finite-time comparison on three representative cases.
+  note: Defines the alignment loss and reports the time-limited comparison on replicate R0 in Table 1.
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: Lean proves the benchmark and missing-case inequalities, decoder score identities, sum-of-pairs loss,
-    sharp rational mixture bounds, path marginals and risk reversal for any positive retained sample length. The
-    paper supplies the sequence construction, interpretation of the emitted graph, mapping to the software objectives
-    and application to published scores. The finite-run theorems assume modal output on each block.
+  scope: Lean verifies the benchmark and completion thresholds, the sharp independent null probability, modal score
+    criterion, pair loss and mixed prediction formula, sharp visit bounds and finite reversals. It proves the second-moment
+    and regret bounds and the convergence equivalence for rational kernels with real limits. The emitted-path interpretation,
+    floating-point software and transcription of published scores are outside Lean.
   sorry_count: 0
   sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
   main_results:
   - declaration: GuideDuration.benchmark_boundary
     file: lean/GuideDuration/Pairs.lean
@@ -133,20 +138,84 @@ status:
     file: lean/GuideDuration/Sensitivity.lean
     sorry_count: 0
     comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.record_probability_bound
+    file: lean/GuideDuration/Reports.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.record_probability_attained
+    file: lean/GuideDuration/Reports.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.record_endpoints
+    file: lean/GuideDuration/Reports.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.rejection_lower_bound
+    file: lean/GuideDuration/Reports.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.score_optimal_iff
+    file: lean/GuideDuration/Decoding.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.score_decoder_iff
+    file: lean/GuideDuration/Decoding.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.mean_choice_law
+    file: lean/GuideDuration/Decoding.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.mixed_comparison
+    file: lean/GuideDuration/Decoding.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.retained_second_moment
+    file: lean/GuideDuration/Moments.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.modal_regret_lower
+    file: lean/GuideDuration/Lower.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.modal_regret_upper
+    file: lean/GuideDuration/Upper.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.best_risk_difference
+    file: lean/GuideDuration/Regret.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.regret_bounds
+    file: lean/GuideDuration/Regret.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.example_moment_bound
+    file: lean/GuideDuration/Regret.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.finite_win
+    file: lean/GuideDuration/Regret.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
+  - declaration: GuideDuration.risk_limit_iff
+    file: lean/GuideDuration/Limit.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDuration/comparator.json
 automation:
   methods:
   - method: agent
-    tool_setup: Lean, Mathlib, independent kernel replay, emitted graph and rational history tests and metadata
-      validation.
+    tool_setup: Lean, Mathlib, axiom collection, Comparator replay and exact finite probability calculations.
 fidelity:
-  divergences: Lean proves the benchmark and missing-case inequalities, decoder score identities, sum-of-pairs
-    loss, sharp rational mixture bounds, path marginals and risk reversal for any positive retained sample length.
-    The paper supplies the sequence construction, interpretation of the emitted graph, mapping to the software
-    objectives and application to published scores. The finite-run theorems assume modal output on each block.
+  divergences: Lean verifies the benchmark and completion thresholds, the sharp independent null probability, modal
+    score criterion, pair loss and mixed prediction formula, sharp visit bounds and finite reversals. It proves
+    the second-moment and regret bounds and the convergence equivalence for rational kernels with real limits. The
+    emitted-path interpretation, floating-point software and transcription of published scores are outside Lean.
 review:
   status: agent-reviewed
-  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
-    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+  notes: The library and Solution pass the pinned Lake build and axiom audit. Comparator accepts the local exports
+    with the Lean kernel, NanoDa and verified con-ron. The proof map distinguishes the manuscript and computational
+    checks from the formal statements.
 alignment:
   namespace: GuideDurationChallenge
   statements:
@@ -234,4 +303,68 @@ alignment:
     source: Section 2
     module: GuideDuration.Solution
     status: lean-verified
-acknowledgements: Lean, Mathlib and the authors of the alignment methods cited in the manuscript.
+  - lean: GuideDurationChallenge.record_probability_bound
+    source: Proposition 1
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.record_probability_attained
+    source: Proposition 1
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.record_endpoints
+    source: Proposition 1
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.rejection_lower_bound
+    source: Proposition 1
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.score_optimal_iff
+    source: Lemma 1
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.score_decoder_iff
+    source: Lemma 1
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.mean_choice_law
+    source: Theorem 2
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.mixed_comparison
+    source: Theorem 2
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.retained_second_moment
+    source: Theorem 5
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.modal_regret_lower
+    source: Theorem 5
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.modal_regret_upper
+    source: Theorem 5
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.best_risk_difference
+    source: Theorem 5
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.regret_bounds
+    source: Theorem 5
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.example_moment_bound
+    source: Theorem 5
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.finite_win
+    source: Theorem 5
+    module: GuideDuration.Solution
+    status: lean-verified
+  - lean: GuideDurationChallenge.risk_limit_iff
+    source: Theorem 5
+    module: GuideDuration.Solution
+    status: lean-verified
+acknowledgements: Gupta, Zaharias and Warnow posed the question. The proofs use Lean and Mathlib.

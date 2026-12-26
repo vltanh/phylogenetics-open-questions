@@ -35,10 +35,7 @@ theorem contrast_expansion (common burn samples blocks : ℕ)
   exact congrArg (historyWeight exampleLaw r path * ·)
     (realized_difference _ _ hc _ law_example (decode path))
 
-def empirical (burn samples : ℕ) (path : Fin (burn + samples) → Choice) : Law :=
-  fun x => (frequency (burn := burn) (samples := samples) path x : ℚ) / samples
-
-private lemma emp_law {burn samples : ℕ} (hn : 0 < samples)
+lemma empirical_law {burn samples : ℕ} (hn : 0 < samples)
     (path : Fin (burn + samples) → Choice) : IsLaw (empirical burn samples path) := by
   refine ⟨fun i => by unfold empirical; positivity,?_⟩
   have ht := freq_expansion (burn := burn) (samples := samples) path (fun _ => 1)
@@ -54,7 +51,7 @@ private lemma history_mix (burn samples blocks : ℕ) (hn : 0 < samples)
     Mix (residual burn samples r) (historyWeight exampleLaw r)
       (empirical burn samples) (fun path => decode path j) := by
   refine ⟨history_nonneg _ law_example r lo hi, history_sum _ law_example r _,
-    emp_law hn,fun path i => div_le_div_of_nonneg_right
+    empirical_law hn,fun path i => div_le_div_of_nonneg_right
       (Nat.cast_le.mpr (modal path j i)) (by positivity),?_⟩
   intro x
   let f : Law := fun i => if i = x then 1 else 0

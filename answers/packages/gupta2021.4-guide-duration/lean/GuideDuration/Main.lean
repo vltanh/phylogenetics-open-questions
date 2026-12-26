@@ -12,3 +12,6 @@ public import GuideDuration.Attain
 public import GuideDuration.Risk
 public import GuideDuration.Reversal
 public import GuideDuration.Sensitivity
+public import GuideDuration.Decoding
+public import GuideDuration.Limit
+public import GuideDuration.Reports

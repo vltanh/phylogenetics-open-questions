@@ -204,4 +204,147 @@ theorem decoder_scores (x y z : ℚ) (nonneg : 0 ≤ y) (positive : 0 < x)
   sorry
 end
 
+section
+theorem record_probability_bound {I J K : Type} [Fintype I] [Fintype J] [Fintype K]
+    (m x : I → ℚ) (u y : J → ℚ) (v z : K → ℚ)
+    (hx : ContrastLaw m x) (hy : ContrastLaw u y) (hz : ContrastLaw v z)
+    (null : meanContrast m x + meanContrast u y + meanContrast v z ≤ 0)
+    (e : ℚ) (lo : 0 ≤ e) (hi : e ≤ 1/1000) :
+    recordProbability m x u y v z e ≤ nullMaximum e := by
+  sorry
+end
+
+section
+theorem record_probability_attained (e : ℚ) (lo : 0 ≤ e) (hi : e ≤ 1/1000) :
+    ∃ m x u y v z : Bool → ℚ, ContrastLaw m x ∧ ContrastLaw u y ∧ ContrastLaw v z ∧
+      meanContrast m x + meanContrast u y + meanContrast v z = 0 ∧
+      recordProbability m x u y v z e = nullMaximum e := by
+  sorry
+end
+
+section
+theorem record_endpoints :
+    nullMaximum 0 = 4133089/6166160 ∧ nullMaximum (1/1000) = 344763/513011 := by
+  sorry
+end
+
+section
+theorem rejection_lower_bound (e : ℚ) (lo : 0 ≤ e) (hi : e ≤ 1/1000)
+    (test : ℚ → ℚ → ℚ → ℚ) (pos : ∀ a b c, 0 ≤ test a b c)
+    (q : ℚ) (band : ∀ a b c, |a-430/1000| ≤ e → |b-78/1000| ≤ e →
+      |c-(-33/1000)| ≤ e → q ≤ test a b c) :
+    ∃ m x u y v z : Bool → ℚ, ContrastLaw m x ∧ ContrastLaw u y ∧ ContrastLaw v z ∧
+      meanContrast m x + meanContrast u y + meanContrast v z = 0 ∧
+      q * nullMaximum e ≤ ∑ k, ∑ j, ∑ i, m i * u j * v k * test (x i) (y j) (z k) := by
+  sorry
+end
+
+section
+theorem score_optimal_iff (blocks : ℕ) (f : Law) (hf : IsLaw f) (a : Alignment blocks) :
+    ScoreOptimal f a ↔ ∀ j i, f i ≤ f (a j) := by
+  sorry
+end
+
+section
+theorem score_decoder_iff (h n blocks : ℕ) (hn : 0 < n) (decode : Decoder h n blocks) :
+    (∀ path, ScoreOptimal (empirical h n path) (decode path)) ↔ ModalDecoder decode := by
+  sorry
+end
+
+section
+theorem mean_choice_law {I : Type} [Fintype I] (blocks : ℕ) (hb : 0 < blocks)
+    (m : I → ℚ) (nonneg : ∀ x, 0 ≤ m x) (total : ∑ x, m x = 1)
+    (predict : I → Alignment blocks) : IsLaw (meanChoice blocks m predict) := by
+  sorry
+end
+
+section
+theorem mixed_comparison {I : Type} [Fintype I] (common blocks : ℕ)
+    (hc : 0 < common) (hb : 0 < blocks) (p : Law) (hp : IsLaw p)
+    (m : I → ℚ) (nonneg : ∀ x, 0 ≤ m x) (total : ∑ x, m x = 1)
+    (predict : I → Alignment blocks) :
+    (∑ x, m x * realizedRisk common blocks p (predict x)) - GuidedRisk common blocks p =
+      (blocks : ℚ) / ((common + blocks : ℕ) : ℚ) *
+        ((p guide - p worst) * meanChoice blocks m predict worst -
+          (p best - p guide) * meanChoice blocks m predict best) := by
+  sorry
+end
+
+section
+theorem retained_second_moment (p f : Law) (hp : IsLaw p) (zero : ∑ i, p i * f i = 0)
+    (r : ℚ) (lo : 0 ≤ r) (hi : r ≤ 1) (h n : ℕ) :
+    r * ∑ path, historyWeight p r path * (retained h n path f)^2 ≤
+      (2-r) * ∑ path, historyWeight p r path * retained h n path (fun i => (f i)^2) := by
+  sorry
+end
+
+section
+theorem modal_regret_lower (p : Law) (hp : IsLaw p) (hw : p worst ≤ p best)
+    (hg : p guide ≤ p best) (h n : ℕ) (hn : 0 < n) (r : ℚ) (lo : 0 ≤ r) (hi : r ≤ 1)
+    (pick : (Fin (h+n) → Choice) → Choice)
+    (modal : ∀ path, frequency (burn := h) (samples := n) path worst ≤
+      frequency (burn := h) (samples := n) path (pick path)) :
+    (p best - p worst) * (p worst * (1-r+r*p worst)^n) ≤
+      ∑ path, historyWeight p r path * (p best - p (pick path)) := by
+  sorry
+end
+
+section
+theorem modal_regret_upper (p : Law) (hp : IsLaw p) (hw : p worst < p best)
+    (hg : p guide < p best) (h n : ℕ) (hn : 0 < n) (r : ℚ) (lo : 0 < r) (hi : r ≤ 1)
+    (pick : (Fin (h+n) → Choice) → Choice)
+    (modal : ∀ path, frequency (burn := h) (samples := n) path best ≤
+      frequency (burn := h) (samples := n) path (pick path)) :
+    ∑ path, historyWeight p r path * (p best - p (pick path)) ≤
+      (2-r) * momentBound p / (n*r) := by
+  sorry
+end
+
+section
+theorem best_risk_difference (common blocks : ℕ) (hc : 0 < common)
+    (p : Law) (hp : IsLaw p) (a : Alignment blocks) :
+    realizedRisk common blocks p a - bestRisk common blocks p =
+      (∑ j, (p best - p (a j))) / ((common + blocks : ℕ) : ℚ) := by
+  sorry
+end
+
+section
+theorem regret_bounds (common blocks h n : ℕ) (hc : 0 < common) (hn : 0 < n)
+    (p : Law) (hp : IsLaw p) (hw : p worst < p best) (hg : p guide < p best)
+    (r : ℚ) (lo : 0 < r) (hi : r ≤ 1)
+    (decode : Decoder h n blocks) (modal : ModalDecoder decode) :
+    (blocks : ℚ) / ((common + blocks : ℕ) : ℚ) *
+        ((p best - p worst) * (p worst * (1-r+r*p worst)^n)) ≤
+      FullRisk common h n blocks p r decode - bestRisk common blocks p ∧
+    FullRisk common h n blocks p r decode - bestRisk common blocks p ≤
+      (blocks : ℚ) / ((common + blocks : ℕ) : ℚ) * ((2-r) * momentBound p / (n*r)) := by
+  sorry
+end
+
+section
+theorem example_moment_bound : momentBound exampleLaw = 24/5 := by
+  sorry
+end
+
+section
+theorem finite_win (common blocks h n : ℕ) (hc : 0 < common) (hb : 0 < blocks) (hn : 0 < n)
+    (r : ℚ) (lo : 0 < r) (hi : r ≤ 1) (enough : 16 * (2-r) < n*r)
+    (decode : Decoder h n blocks) (modal : ModalDecoder decode) :
+    FullRisk common h n blocks exampleLaw r decode < GuidedRisk common blocks exampleLaw := by
+  sorry
+end
+
+section
+open Filter
+open scoped Topology
+theorem risk_limit_iff (common blocks : ℕ) (hc : 0 < common) (hb : 0 < blocks)
+    (p : Law) (hp : IsLaw p) (pos : 0 < p worst) (hw : p worst < p best) (hg : p guide < p best)
+    (h : ℕ → ℕ) (r : ℕ → ℚ) (valid : ∀ n, 0 < n → 0 < r n ∧ r n ≤ 1)
+    (decode : ∀ n, Decoder (h n) n blocks) (modal : ∀ n, 0 < n → ModalDecoder (decode n)) :
+    Tendsto (fun n => (FullRisk common (h n) n blocks p (r n) (decode n) : ℝ))
+        atTop (𝓝 (bestRisk common blocks p : ℝ)) ↔
+      Tendsto (fun n : ℕ => (n : ℝ) * (r n : ℝ)) atTop atTop := by
+  sorry
+end
+
 end GuideDurationChallenge
