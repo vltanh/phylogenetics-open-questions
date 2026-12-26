@@ -1,99 +1,467 @@
 \documentclass[11pt]{article}
 \usepackage[margin=25mm]{geometry}
-\usepackage{amsmath,amssymb,amsthm}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
 \usepackage[hidelinks]{hyperref}
 \newtheorem{theorem}{Theorem}
-\newtheorem{proposition}[theorem]{Proposition}
-\DeclareMathOperator{\diag}{diag}
-\DeclareMathOperator{\atan}{atan2}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\Hc}{\one^\perp}
+\newcommand{\R}{\mathbb R}
+\newcommand{\dd}{\mathop{\rm det}}
 \title{Certified cases and stability of BROOQS spectral ordering}
-\author{Formal Phylogenetics research draft\\Mathematical derivation and checks by OpenAI Codex, directed by vltanh}
-\date{December 4, 2026}
+\author{Formal Phylogenetics contributors}
+\date{}
 \begin{document}
 \maketitle
+
 \begin{abstract}
-We prove that BROOQS spectral ordering recovers every positive four-component cycle and every reflection-symmetric positive five-component cycle. A spectral gap and consecutive oriented area margin give a finite-sample error bound for any complete-data population instance. Exact rational certificates give a correctly ordered nineteen-component cycle and a closely related twenty-component cycle whose angular order is wrong, even with exact population frequencies. A separate five-component instance illustrates a binary64 reversal despite correct population order. The full four-to-nineteen-component conjecture remains open.
+The polar-angle step of BROOQS recovers the true order of every positive
+four- or five-component cycle. The five-component proof applies a spectral
+convexity theorem to an explicit sum of quartet probabilities. For any
+cycle, a centered spectral gap and an area margin yield a deterministic
+perturbation radius and a finite-sample error bound. Integer certificates
+give a correctly ordered nineteen-cycle and a twenty-cycle with a
+persistently wrong order. On the latter the probability of recovering
+the true order decays exponentially. Along independent gene samples the centered order almost surely stabilizes at the population order in each of these cases. The universal claim for six through
+nineteen components remains open.
 \end{abstract}
 
-\section{Population statistic and cycle model}
-Arasti and Mirarab's Conjecture~1 asks whether the first two nonconstant Laplacian eigenvectors recover the true circular order for every NMSC cycle of size \(4\le d\le 19\) \cite[Sec.~2.2.1, p.~7]{brooqs}. We use the operational definition in Sec.~2.2.2 and Algorithm~1, which sort the rows by polar angle. Circular orders are identified up to rotation and reversal. The theorem concerns the order of the components around an already identified blob. The separate choice of the hybrid vertex needs additional information at \(d=4\), as noted by the source. Recanati et al.'s Theorem~3.2 gives the circular result for symmetric circulant Robinson matrices \cite{seriation}. The NMSC matrices in this paper can be noncirculant.
+\section{The population matrix}
 
-Index the components \(0,1,\ldots,d-1\) in true order, with \(0\) the hybrid. The positive path lengths between nonhybrid components \(r\) and \(r+1\) have survivals \(x_r\in(0,1)\), for \(1\le r\le d-2\). Each quartet samples one representative from each of four distinct components. If the hybrid component is present, its lineage takes the parent adjacent to component \(1\) with probability \(g\in(0,1)\) and the other parent with probability \(1-g\). This gives the two ordered caterpillar tree models with orders \((0,1,\ldots,d-1)\) and \((1,\ldots,d-1,0)\). Deleting unrepresented leaves and suppressing degree-two vertices gives internal quartet survival \(q=\prod_{r=b}^{c-1}x_r\), where \(b,c\) are the middle selected labels in that order. In each parent tree, the first two labels pair with the major probability \(1-2q/3\), and each of the other pairings has probability \(q/3\). This follows from the one-lineage contraction in Allman et al. \cite[Propositions~22 and~24]{cf}; without component \(0\) the two terms coincide. A rooted single-blob network realizes any of these parameters by putting a root on a nonhybrid path edge, with lengths adding to the prescribed edge length, and using positive pendant and incoming hybrid-edge lengths.
+Arasti and Mirarab's Conjecture~1 concerns cycles with \(4\le d\le19\)
+\cite[Sec.~2.2.1, p.~7]{brooqs}. We study the operational criterion in
+their Step~2 \cite[pp.~8–9]{brooqs}. The algorithm sorts the rows of
+the second and third Laplacian eigenvectors by polar angle. Orders are
+considered up to rotation and reversal. We require a strict sort, with
+no zero row or repeated ray. Throughout we condition on the correct
+components of an identified cycle. The hybrid choice is a different
+step. Its strict minimum theorem assumes \(d>4\) \cite[Theorem~2]{brooqs}.
+The circular guarantee in Recanati et al.\ \cite[Theorem~3.2]{seriation}
+requires circulant structure, which need not hold here.
 
-For \(i\ne j\), \(F_{ij}\) is the sum of the probabilities of \(ij\mid kl\) over all unordered pairs \(\{k,l\}\) disjoint from \(\{i,j\}\) and \(F_{ii}=0\). Fix \(i\). Each four-set containing \(i\) contributes its three quartet probabilities once to \(\sum_j F_{ij}\). Thus
+Label the components \(0,\ldots,d-1\) in their true order, with \(0\) the
+hybrid. For \(1\le r\le d-2\) write \(x_r=\exp(-w_r)\in(0,1)\) for the
+survival on the nonhybrid path edge between \(r\) and \(r+1\). Each
+quartet takes one taxon per represented component. Under the network
+multispecies coalescent (NMSC), a represented hybrid contributes one
+lineage and hence chooses one parental path, with probabilities \(g\)
+and \(1-g\), \(0<g<1\). No coalescence is possible on the incoming
+hybrid edge with this single lineage. This gives the parental orders
 \[
-F\mathbf 1=\rho\mathbf 1,\qquad \rho=\binom{d-1}{3},\qquad L=\rho I-F.
+ (0,1,\ldots,d-1),\qquad (1,\ldots,d-1,0).
 \]
-Every off-diagonal entry of \(F\) is positive. The constant eigenvector is the unique top eigenvector of \(F\), and the requested plane is its top two-dimensional invariant subspace in \(\mathbf 1^\perp\). These row sums also hold for the complete-data empirical matrix, even when quartets from a particular gene tree are dependent.
+If the hybrid is absent the two quartet laws agree. In one such order
+let the selected labels be \(a,b,c,e\). Then \(b,c\) are
+nonhybrid. The internal path has survival \(q=\prod_{r=b}^{c-1}x_r\).
+The quartet \(ab\mid ce\) has probability \(1-2q/3\) and each
+alternative has probability \(q/3\), by exchangeability after failure
+to coalesce on that path. See \cite[Definition~2 and Fig.~S1]{brooqs},
+\cite[proofs of Propositions~22 and~24]{cf} and the metric cycle law
+in \cite{library}. The formal model starts with these parental
+probabilities. Positive choices are realizable on a single blob with
+one leaf per component by putting the root on a nonhybrid path edge,
+dividing its length positively, and taking positive pendant and incoming
+hybrid-edge lengths.
 
-\section{Two exact recovery classes}
-\begin{theorem}\label{thm:four}
-For \(d=4\) and positive branch lengths and inheritance weights, the BROOQS embedding consists of four equally spaced rays in the true circular order. Its first nonconstant two-plane is separated from the remaining nonconstant eigenspace.
+For \(i\ne j\) sum the probability of \(ij\mid kl\) over all unordered
+pairs \(\{k,l\}\) disjoint from \(\{i,j\}\) to obtain \(F_{ij}\).
+Set \(F_{ii}=0\).
+\begin{lemma}\label{row}
+\(F=F^\top\) and \(F\one=\rho\one\), where
+\(\rho=\binom{d-1}{3}\). The identities hold for complete empirical
+quartet fractions too.
+\end{lemma}
+\begin{proof}
+The pair \(ij\) is unordered. Each four-set containing \(i\) contributes
+exactly one unit to row \(i\), since its three pairing probabilities sum
+to one. The other labels are an unordered triple. The same accounting
+applies to fractions from resolved gene trees.
+\end{proof}
+The population off-diagonal entries are positive. Thus
+\(L=\rho I-F\) has a simple zero eigenvalue, by the usual sum of
+weighted squared differences. Its next two eigenvectors span the
+leading plane of \(F\) on \(\Hc\) whenever that plane is separated.
+
+\section{Small cycles}
+
+\begin{theorem}[Square]\label{four}
+For every positive four-cycle the leading centered plane is separated.
+In orthonormal coordinates its rows have squared radius \(1/2\) and
+adjacent rows are perpendicular in true order, with absolute determinant
+\(1/2\).
 \end{theorem}
 \begin{proof}
-Write \(u=F_{01}=F_{23}\), \(v=F_{02}=F_{13}\), and \(w=F_{03}=F_{12}\). The two parental trees choose the splits with probabilities \(u,w\); neither chooses the crossing split with probability \(v\). Hence \(u-v=g(1-x_1)>0\) and \(w-v=(1-g)(1-x_2)>0\). The orthonormal vectors
+Write \(u=F_{01}=F_{23}\), \(v=F_{02}=F_{13}\) and
+\(w=F_{03}=F_{12}\). The two parental trees favor \(u,w\), respectively.
+Thus \(u-v=g(1-x_1)>0\) and \(w-v=(1-g)(1-x_2)>0\).
+An orthonormal centered eigenbasis is
 \[
-(1,1,-1,-1)/2,\quad (1,-1,1,-1)/2,\quad(1,-1,-1,1)/2
+ (1,1,-1,-1)/2,\quad(1,-1,1,-1)/2,\quad(1,-1,-1,1)/2,
 \]
-have \(F\)-eigenvalues \(2u-1,2v-1,2w-1\), respectively. The first and third span the desired plane, with four rows forming a square in true order. An orthogonal basis change only rotates or reflects the rays.
+with eigenvalues \(2u-1,2v-1,2w-1\). The first and last vectors yield
+the square in true order. The gap to the omitted axis is
+\(2\min(u-v,w-v)>0\).
 \end{proof}
 
-\begin{theorem}\label{thm:five}
-For \(d=5\), suppose \(g=1/2\) and \((x_1,x_2,x_3)=(1-a,1-b,1-a)\) for \(0<a,b<1\). The BROOQS embedding has strict true circular order and a separated two-plane. It retains this order in an open, possibly asymmetric neighborhood of each such parameter point.
+\begin{theorem}[Pentagon]\label{five}
+Every positive five-cycle has a separated leading centered plane, with
+strict true polar order and a positive minimum absolute consecutive determinant. In particular this holds on the reflection
+locus \(g=1/2,\ x=(1-a,1-b,1-a)\), \(0<a,b<1\).
 \end{theorem}
 \begin{proof}
-Let \(R=6(F-(J-I))\), where \(J\) is all ones. On \(\mathbf 1^\perp\) its eigenvectors and their order are those of \(F\). Put \(u=a(4-b)\), \(v=b(4-a)\) and use the quartet probabilities above to obtain
+Lemma~\ref{row} gives symmetry and row sum four. We use the five-cycle theorem of the BROOQS Lean library
+\cite{library}. To identify its exact input, let \(P=I-\one\one^\top/5\)
+and define cyclic weights
 \[
-R=\begin{pmatrix}
-0&u&-u&-u&u\\
-u&0&2v&-v&-u-v\\
--u&2v&0&4a-4b&-v\\
--u&-v&4a-4b&0&2v\\
-u&-u-v&-v&2v&0
-\end{pmatrix}.
+ k=\big(g(1-x_1)(3+x_2),\ (1-g)(1-x_2)(3+x_3),\
+ 0,\ g(1-x_2)(3+x_1),\ (1-g)(1-x_3)(3+x_2)\big).
 \]
-The reflection \(i\mapsto -i\pmod 5\) decomposes the centered space into even and odd blocks. In the orthogonal even basis \((0,-1,1,1,-1),(-4,1,1,1,1)\) the block is \(\left(\begin{smallmatrix}-2v&5u\\u&0\end{smallmatrix}\right)\). Its determinant is \(-5u^2<0\). In the equal-length odd basis \((0,1,0,0,-1),(0,0,1,-1,0)\) the block is
+Set \(T_{ii}=2(k_{i-1}+k_i)/3\), \(T_{i,i+1}=T_{i+1,i}=k_i\)
+with indices modulo five and all other entries zero. The quartet sum
+gives
 \[
-\begin{pmatrix}4a+4b-2ab&3v\\3v&-4a+4b\end{pmatrix}.
+ L=\left(5+\tfrac16\sum_i k_i\right)P-PTP.
 \]
-Its determinant is \(-8a^2(2-b)+b^2(16-8a-9(4-a)^2)<0\). The two positive eigenvalues give the desired plane, one from each block. The positive even eigenvalue \(\alpha\) yields a vector proportional to \((4k,1-k,-1-k,-1-k,1-k)\), where \(k=u/\alpha>0\). The positive odd eigenvalue has a vector \((0,s,t,-t,-s)\) with \(s>t>0\). Indeed its off-diagonal entry is positive and the first diagonal exceeds the second, so the top eigenvector has positive entries and the first exceeds the second. Positive independent rescaling of these coordinates preserves circular order. Leaf \(0\) lies on the positive horizontal axis, leaves \(1,2\) above it, and leaves \(3,4\) below. The oriented determinant for leaves \(1,2\) is \(s+t+k(s-t)>0\). Reflection places \(3,4\) in the required order below, and \(\det(p_2,p_3)=2(1+k)t>0\). The two remaining adjacent oriented determinants are positive because \(4k>0\). The perturbation result below gives the neighborhood.
+For example, \(3F_{01}=g(9-4x_1-2x_1x_2)
+ +(1-g)(x_2+x_3+x_2x_3)\). The identity follows entry by entry by
+summing over the increasing four-tuples of either parent. Equivalently,
+the resulting \(F\) is the library's \texttt{fiveF} with arguments
+\(g,x_1,x_2,x_3\), as checked by \texttt{five\_eq}.
+
+In these parameters the library theorem
+\texttt{spectrallyConvex\_fiveF} gives a gap between the third and
+fourth smallest Laplacian eigenvalues and strict convexity of the
+cumulative polygon for each spectral pair. If \(p_i\)
+are the rows, the polygon starts at zero and has successive edges \(p_i\).
+The cited proof continues from \(g=1/2,\ x=(1/2,25/29,1/2)\) through
+positive parameters. Its boundary lemma excludes invariant planes with
+weakly convex but non-strict cumulative polygons for these weights. An
+eigenvalue collision would allow a rotation in the tied eigenspace to
+such a boundary. Since the rows sum to zero, the polygon closes. Its successive edge
+directions give the strict angular order by
+\texttt{pentGood\_spectral}. On \(\Hc\) subtracting the Laplacian
+eigenvalues from \(4\) gives the asserted ordering for \(F\). Strict convexity makes
+all consecutive edge determinants strictly positive after a possible
+reflection. The minimum of their absolute values is positive.
 \end{proof}
 
-\section{An instance-specific certificate}
-For an orthonormal basis of a two-plane let \(p_i\in\mathbb R^2\) denote row \(i\). For a candidate cyclic order \(\pi\), normalize orientation so that the gap from each ray \(p_{\pi(i)}\) to its successor counterclockwise is in \((0,\pi)\) and the total winding is \(2\pi\). This condition holds for a strict polar sorting of a centered noncollinear basis with no duplicate rays. Otherwise, an empty angular sector of size at least \(\pi\) would put every row in one half-plane through the origin, contradicting the zero centroid and rank two. Let \(\eta=\min_i\det(p_{\pi(i)},p_{\pi(i+1)})>0\) and let \(\delta>0\) be the difference between the second and third eigenvalues of \(F\) on \(\mathbf 1^\perp\), in decreasing order.
+\section{Angular order and perturbations}
 
-\begin{proposition}\label{prop:stable}
-Let \(\widetilde F\) be symmetric with constant row sums and let its centered restriction differ by operator norm \(e<\delta\eta/(4+\eta)\). The top-two centered angular order of \(\widetilde F\) equals \(\pi\) up to rotation and reversal. For the empirical BROOQS matrix from \(m\) independent complete gene trees, the probability that the centered spectral sort recovers a different order is at most
+For a real \(d\times d\) matrix \(F\), \(d\ge4\), let \(U\) have
+orthonormal centered columns \(u,v\) with \(Fu=\alpha u\),
+\(Fv=\beta v\), \(\alpha\ge\beta\). Call the pair separated by
+\(\delta>0\) if
 \[
-2\binom d2\exp\left[-2m\left(\frac{\delta\eta}{(d-1)(8+2\eta)\binom{d-2}{2}}\right)^2\right].
+ z^\top Fz\le(\beta-\delta)\|z\|^2
+ \quad(z\in\Hc,\ U^\top z=0).
 \]
-If \(\pi\) is the population's true order this gives pointwise statistical consistency. If \(\pi\) is a strictly incorrect population order, the same bound applies to the probability of departing from that incorrect order.
-\end{proposition}
+For symmetric constant-row matrices this picks out the leading centered
+plane. We say \(F\) recovers order \(\pi\) if there is a separated
+pair with rows in strict angular order \(\pi\). This convention counts
+unresolved eigenvalue ties and undefined angular sorts as failures.
+It permits \(\alpha=\beta\) within the plane.
+
+\begin{lemma}\label{angles}
+A strict polar sort of a fixed frame is unique up to rotation and reversal.
+An invertible linear change of planar coordinates preserves strict
+angular order up to rotation and reversal. Recovered orders of a given
+matrix agree up to these symmetries.
+\end{lemma}
 \begin{proof}
-Let \(U,\widetilde U\) be orthonormal two-column bases, using individual eigenvectors for \(\widetilde U\). By the variational eigenvalue bounds, both selected eigenvalues of \(\widetilde F\) exceed the complement of \(U\) in \(F\) by at least \(\delta-e\). Projecting the perturbed eigen-equation onto that complement gives \(\|(I-UU^T)\widetilde U\|_F\le\sqrt2 e/(\delta-e)\). Align the two bases by the singular value decomposition of \(U^T\widetilde U\). Since \(1-\cos\theta\le\sin^2\theta\) for their principal angles in \([0,\pi/2]\), the aligned bases differ by Frobenius norm at most \(2e/(\delta-e)\). Each row has norm at most one. Along their straight interpolation each consecutive determinant differs from its original value by at most \(4e/(\delta-e)<\eta\), by bilinearity and the row-wise displacement bound. All gaps stay in \((0,\pi)\) and their total winding stays one, since the sum of positive continuous directed gaps is an integer multiple of \(2\pi\). Hence no cyclic order changes.
+Distinct principal arguments have a unique increasing enumeration.
+Identify nonzero planar points with complex numbers. Traverse a
+strictly sorted cycle in increasing angle. Between consecutive points
+\(z,w\) take the directed gap \(\arg(-w/z)+\pi\), using the principal
+argument in \((-\pi,\pi]\). For distinct rays this gap lies in
+\((0,2\pi)\). The sum of the directed gaps is \(2\pi\) times the
+number of descents including the wrap. It equals \(2\pi\) at a strict
+sort. Along a continuous deformation with no zero row or adjacent
+coincident rays, the sum stays constant by continuity. With a single
+descent, starting just after it gives a strict sort of the entire cycle.
 
-For complete gene trees, every single-gene entry is a sum of \(\binom{d-2}{2}\) bounded quartet fractions, so it lies in \([0,\binom{d-2}{2}]\). Hoeffding's inequality and a union bound over off-diagonal entries give the result with entry threshold \(h=\delta\eta/((d-1)(8+2\eta))\): the row absolute sum of the error bounds its operator norm by \((d-1)h\). No independence among quartets within the same gene is needed. For a direct eigensort of the full Laplacian, the same bound holds with \(\delta\) replaced by \(\min(\delta,\rho-\alpha_1)\), where \(\alpha_1\) is the highest centered eigenvalue of \(F\). On the controlled event the empirical matrix has row sum \(\rho\), and its largest centered eigenvalue stays strictly below \(\rho\). The trivial eigenvector is then singled out by the full eigensort as well.
+For an invertible map of positive determinant and nonnegative trace
+the straight segment from the identity stays invertible, by the quadratic
+determinant formula. A negative trace can be handled by negating the map
+and applying two quarter turns. Reflection by complex conjugation
+reverses the direction of traversal. These facts prove the first claim.
+
+For the second, compare separated pairs with lower eigenvalues
+\(\beta\le\beta'\). For either column \(w\) of the second pair, put
+\(r=(I-UU^\top)w\). Since \(F\) preserves the first plane,
+\(r^\top Fr=r^\top Fw\ge\beta'\|r\|^2\).
+Separation forces \(r=0\), so the pairs span the same plane.
 \end{proof}
-The four- and five-component theorems satisfy this criterion. The result also tests a proposed angular order before a sample-size guarantee is attached to it. A separate hybrid selection uses the strict argmin condition given in BROOQS Theorem~2, for \(d>4\), once the order is correct. Complete correctly inferred gene trees and a fixed correct tree of blobs are assumed throughout.
 
-\section{Exact boundary instances and binary64 replay}
-Take \(g=4999/5000\). For \(d=19,20\) set the survival \(x_{i+1}=10^{-5}\) for zero-based indices \(i\in\{d-8,d-6,d-3\}\) and \(x_{i+1}=1-10^{-6}\) otherwise. All lengths and both inheritance probabilities are positive. The accompanying rational certificates verify these results for separate cycles with these respective sizes:
+For rows \(p_i\) of \(U\) in strict angular order \(\pi\), an area margin
+\(\eta>0\) satisfies
 \[
-\begin{array}{c|l|r}
-d&\text{Angular order, starting at component 0}& \det(p_{d-2},p_{d-1})\text{ interval}\\ \hline
+ \eta\le |\dd(p_{\pi(i)},p_{\pi(i+1)})| \quad\text{for every }i
+\]
+using cyclic indices. Such a margin exists for any strict ordering
+of a centered rank-two frame. An empty sector of angle at least \(\pi\)
+would put every point in one closed half-plane through the origin.
+The zero centroid would then force collinearity. Also \(\eta\le1\)
+because each row of \(U\) has norm at most one.
+Joining consecutive points by straight segments gives a simple
+closed polygon. Each segment lies in its own sector of angle below
+\(\pi\), with only its endpoints on the boundary rays. This supplies
+the closed curve in the conjecture for every strictly recovered order.
+
+\begin{theorem}[Stability]\label{stable}
+Suppose \(U\) is separated by \(\delta>0\) and has strict order
+\(\pi\) with area margin \(\eta>0\). Let \(G\) be symmetric with
+constant row sum, and suppose \(\|(F-G)z\|\le e\|z\|\) for all
+\(z\in\Hc\), where
+\[
+  0\le e<\frac{\delta\eta}{4+\eta}.
+\]
+Then \(G\) recovers \(\pi\). The hypotheses on \(F\) are only the
+given pair, separation, margin and centered error bound.
+\end{theorem}
+\begin{proof}
+Take an orthonormal leading centered eigenpair \(V\) of \(G\).
+Equivalently one may add a sufficiently large constant to every entry
+of \(G\), making its off-diagonal entries positive without changing
+the action on \(\Hc\), and use the corresponding Laplacian.
+The lower eigenvalue of the pair is at least \(\beta-e\) by testing
+the plane of \(U\). The next eigenvalue is at most
+\(\beta-\delta+e\), since the leading centered three-space of \(G\)
+contains a nonzero vector orthogonal to \(U\). The gap is at least
+\(\delta-2e>0\).
+
+Write \(V=UC+E\), \(C=U^\top V\). For a column \(w\) of \(V\) with
+eigenvalue \(\mu\), its residual \(r=(I-UU^\top)w\) satisfies
+\[
+ \mu\|r\|^2=r^\top Gw
+   \le r^\top Fr+e\|r\|\le(\beta-\delta)\|r\|^2+e\|r\|.
+\]
+Thus each column of \(E\) has norm at most
+\(\epsilon=e/(\delta-e)<\eta/4\).
+The identity \(C^\top C=I-E^\top E\) gives
+\(\dd(C)^2\ge1-2\epsilon^2\), hence \(|\dd C|>3/4\).
+Lemma~\ref{angles} gives the desired strict order for \(UC\).
+Its consecutive determinants have magnitude greater than \(3\eta/4\).
+
+Along \(UC+tE\), \(0\le t\le1\), each column has norm at most one by
+convexity. On two fixed rows, changing the first column while keeping
+the final second column contributes a determinant error at most
+\(\sqrt2\epsilon\) by Cauchy–Schwarz. Changing the second with the
+initial first gives the same bound. Their sum is at most
+\(3\epsilon<3\eta/4\). Consecutive determinants remain nonzero, so
+the directed-gap argument in Lemma~\ref{angles} preserves the order
+through to \(V\).
+\end{proof}
+
+\section{Sampling}
+
+\begin{theorem}\label{sample}
+Let \(X_1,\ldots,X_m\), \(m\ge1\), be independent measurable symmetric
+matrices with constant row sums, zero diagonals, common entrywise
+mean \(F\) (hence symmetric with constant row sum) and entries in \([0,B]\), \(B=\binom{d-2}{2}\).
+If \(F\) has the separated pair and margin in Theorem~\ref{stable},
+then for \(\bar X=m^{-1}\sum_i X_i\),
+\[
+ \Pr(\bar X\text{ fails to recover }\pi)\le H(d,m,\delta,\eta)
+ :=2\binom d2\exp\!\left(-2m
+ \left(\frac{\delta\eta}{(d-1)(8+2\eta)B}\right)^2\right).
+\]
+\end{theorem}
+\begin{proof}
+Apply the two-sided Hoeffding bound to each entry above the diagonal,
+with threshold \(t=\delta\eta/((d-1)(8+2\eta))\). A union bound yields
+\(H\). On the complementary event the maximum absolute entry error
+is at most \(t\), giving operator error at most \(dt\) by
+Cauchy–Schwarz. Since \(d<2(d-1)\), Theorem~\ref{stable} applies.
+\end{proof}
+
+For independent complete resolved gene trees with the prescribed
+component means, each observation sums \(B\) quartet fractions per
+off-diagonal entry. Dependence within a tree is allowed.
+The inequality applies to outer probabilities as
+well, by containment in the measurable entrywise error event.
+The bound tends to zero for a fixed positive gap and margin, proving
+pointwise consistency of the centered sort for Theorems~\ref{four}
+and~\ref{five}. For a direct full Laplacian eigensort on complete
+trees the row sum is always \(\rho\). Using
+\(\min(\delta,\rho-\alpha)\) in the bound keeps the entire empirical
+centered spectrum strictly below the constant eigenvalue of \(\bar X\).
+The hybrid choice for \(d>4\) follows separately from its strict
+minimum and convergence of the entries. These conclusions presuppose
+the correct tree of blobs.
+
+\section{Boundary cases}
+
+Take \(g=4999/5000\). For \(d=19,20\) set
+\(x_r=10^{-5}\) for \(r\in\{d-7,d-5,d-2\}\) and
+\(x_r=1-10^{-6}\) otherwise. All parameters are interior.
+
+\begin{theorem}\label{boundary}
+Each specified instance has a centered gap at least \(3\) and
+area margin at least \(10^{-8}\) for the order displayed below.
+The coordinates are oriented to traverse that order counterclockwise.
+\[
+\begin{array}{ccl}
+\toprule
+d&\text{Order beginning at }0&\dd(p_{d-2},p_{d-1})\\
+\midrule
 19&(0,1,\ldots,18)&(1.80,1.81)\cdot10^{-7}\\
-20&(0,1,\ldots,16,19,17,18)&(-5.40,-5.39)\cdot10^{-8}.
+20&(0,1,\ldots,16,19,17,18)&(-5.40,-5.39)\cdot10^{-8}\\
+\bottomrule
 \end{array}
 \]
-Axes are oriented so that the displayed orders, beginning \(0,1\), are counterclockwise. The twenty-component example has an open neighborhood of wrong population orders by Proposition~\ref{prop:stable}. The authors already report some spectral failures above nineteen components in Remark~1 and Supplementary Table~S3. The exact paired instances here quantify the signs at the two sizes. They leave the universal claim through nineteen open.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{row}, \(F\) is symmetric with known constant row sum,
+so the nonconstant Laplacian eigenvectors give centered \(F\)-axes.
+The integer data in \texttt{Trial19.lean} and \texttt{Trial20.lean}
+use \(M=10^{20}\). Write \(w_0,\ldots,w_{d-1}\) for their trial
+vectors and \(t_1,t_2\) for their eigenvalue numerators. All entries
+of \(F\) become integers after scaling by
+\(15000\,(10^6)^{d-2}\). The checked arithmetic starts by summing
+the parental quartet terms with this denominator.
 
-As a separate numerical test, take \(d=5\), \(g=1-10^{-6}\), and \(x=(1/10,1-10^{-8},1-10^{-13})\). The exact certified angle order is \(0,1,2,3,4\). A pinned replay of the official \texttt{spectral\_order} function at revision \texttt{6aabec4}, using NumPy~2.4.4 and binary64 input, returned \(0,1,2,4,3\) on the recorded build. This comparison concerns that numerical environment. It gives no population counterexample at five components.
+Index the eigenvalues of \(L\) increasingly from \(0\). At shift
+\(x\), use the Gram entries \(w_i^\top(L-xI)w_j\).
+The certificate verifies strict diagonal dominance, with the indicated
+diagonal sign, on the following sets of trial indices.
+\[
+\begin{array}{c|cc}
+ x&\text{negative}&\text{positive}\\
+ \hline
+ 250&\varnothing&1,\ldots,d-1\\
+ 700&0,1&2,\ldots,d-1\\
+ A&0,1,2&\varnothing\\
+ B'&\varnothing&3,\ldots,d-1
+\end{array}
+\quad
+(A,B')=\begin{cases}
+ (864,867)&d=19,\\
+ (1025,1028)&d=20 .
+\end{cases}
+\]
+Definiteness on these spans gives
+\(0=\lambda_0<250<\lambda_1<700<\lambda_2<A<B'<\lambda_3\).
+This uses the diagonal dominance and Rayleigh bounds of \cite{library}.
+The trial centers \(t_1/M\in(1,699)\) and
+\(t_2/M\in(701,B'-1)\) are each at distance at least one from all
+eigenvalues other than their target.
 
-Each certificate computes \(F\) over the rationals, isolates the three leading nonconstant eigenvalues by rational \(LDL^T\) inertia, and bounds residuals of rational trial eigenvectors. Specifically, if \(q\) is a trial vector with approximate eigenvalue \(\ell\), and all other eigenvalues are at distance at least \(a>0\) from \(\ell\), the component of \(q\) off the target axis has norm at most \(\|(F-\ell I)q\|/a\). Normalizing its signed projection costs at most twice this error plus \(\left|\|q\|-1\right|\). The script verifies the radius, enough consecutive determinants and the polar ordering of the trial rays by rational half-plane and determinant comparisons. The same determinant continuity argument as in Proposition~\ref{prop:stable} certifies the exact rays. No floating-point arithmetic is used by the verifier.
+For \(k=1,2\) the integer tests verify, with \(R=10^6\),
+\[
+ |\|w_k\|^2-M^2|\le MR,\qquad \|(L-(t_k/M)I)w_k\|\le R .
+\]
+Expansion in an orthonormal eigenbasis bounds the component off the
+target axis by \(R\). Its projection onto the target axis has length
+within \(2R\) of \(M\), by the squared norm bound. Thus after choosing
+the signs of the unit eigenvectors, the coordinate errors on scale
+\(M\) are bounded by \(E=10^7\). Each two-row determinant on that
+scale changes by at most \(6ME\), since an exact coordinate has
+magnitude at most \(M\) and a trial coordinate at most \(2M\).
+
+Rotate each displayed order so that position \(d-4\), counting from
+zero, comes first. The first \(d-2\) trial ordinates are below \(-E\)
+and the remaining ones exceed \(E\). Every consecutive trial determinant
+including the wrap exceeds \(2\cdot10^{-8}M^2\). Thus the exact
+points strictly increase in argument within each half-plane and pass
+from negative to positive ordinates. The trial determinant for labels
+\(d-2,d-1\), divided by \(M^2\) and multiplied by \(10^{12}\), lies
+in \((180001,180999)\) or \((-53999,-53901)\), respectively. The
+error at this scale is at most \(0.6\), proving the displayed intervals.
+By Lemma~\ref{angles} the twenty-cycle cannot give the true order
+since the displayed order has different neighbors at component \(16\).
+\end{proof}
+
+\begin{corollary}\label{failure}
+At the specified twenty-cycle every symmetric constant-row matrix
+within centered operator error \(1/200000000\) recovers the displayed
+wrong order and excludes the true one. Under Theorem~\ref{sample}
+the probability of recovering the true order is at most
+\(H(20,m,3,10^{-8})\).
+\end{corollary}
+\begin{proof}
+Use the gap and margin from Theorem~\ref{boundary} and the symmetry
+and row identity of Lemma~\ref{row}. The radius is smaller than \(3\cdot10^{-8}/(4+10^{-8})\).
+Apply Theorem~\ref{stable} and Lemma~\ref{angles}. Success for the true
+order implies failure for the displayed one. Apply
+Theorem~\ref{sample}.
+\end{proof}
+Both examples are robust to small changes in the parameters by
+continuity of the quartet sums. The larger example is outside
+Conjecture~1. Failures beyond nineteen were reported in
+\cite[Remark~1 and Table~S3]{brooqs}. A different twenty-cycle and its
+exact proof appear in \cite{library}. No inference for every
+nineteen-cycle follows from this pair of examples.
+
+\begin{theorem}[Almost-sure stabilization]\label{strong}
+Let \(X_k\), \(k\ge0\), be independent observations satisfying
+the sampling hypotheses for each finite prefix. If the mean has a
+separated pair and positive area margin for \(\pi\), then almost surely
+the centered sort of the first \(m\) observations recovers \(\pi\)
+for every sufficiently large \(m\). This gives the true order for
+every positive four- or five-cycle and for the specified nineteen-cycle.
+For the specified twenty-cycle the sort almost surely returns the
+displayed wrong order and excludes the true order for all sufficiently
+large \(m\).
+\end{theorem}
+\begin{proof}
+For fixed \(d,\delta,\eta\) the bound of Theorem~\ref{sample} is
+a constant times \(\exp(-cm)\) for \(c>0\). It is summable over
+\(m\ge1\). The first Borel–Cantelli lemma, or a union bound on the
+tail followed by a limit, gives the conclusion, including for outer
+probabilities. No independence between prefix means is needed.
+Lemma~\ref{row} gives the required matrix identities. Apply
+Theorem~\ref{four} and Theorem~\ref{five} for the small cycles.
+Theorem~\ref{boundary} supplies the boundary parameters and
+Lemma~\ref{angles} excludes simultaneous recovery of inequivalent
+orders.
+\end{proof}
+
+\section{Numerical replay and independent checks}
+
+\begin{lemma}\label{replay}
+Take \(d=5\), \(g=1-10^{-6}\), and
+\(x=(1/10,1-10^{-8},1-10^{-13})\).
+The exact spectral order is \(0,1,2,3,4\).
+\end{lemma}
+\begin{proof}
+All survivals and the inheritance probability are strictly between zero
+and one, so Theorem~\ref{five} applies.
+\end{proof}
+In a binary64 replay of \texttt{spectral\_order} at
+\href{https://github.com/shayesteh99/BROOQS/blob/6aabec403ba11744b51800ed176af6f4cee6e862/circular_seriation.py\#L667-L675}{BROOQS revision \texttt{6aabec4}}
+with NumPy~2.4.4 on x86-64, the returned order was \(0,1,2,4,3\).
+This experiment concerns the named routine on this build. Roundoff
+can vary with the eigensolver. The routine \texttt{order\_cycle} in
+that revision chooses a PQ-tree output.
+
+The script \texttt{checks/verify.py} computes \(F\) exactly.
+For each instance it isolates the leading
+centered eigenvalues by signs of rational \(LDL^\top\) pivots. In the
+eigenbasis, a trial vector's off-axis norm is at most its residual norm
+divided by the distance from its trial center to the other eigenvalues.
+The checker accounts for normalization and verifies angular order by
+half-plane and determinant comparisons. It separately evaluates the
+integer trial tables of Theorem~\ref{boundary} with rational matrix
+products. Both computations are independent of the binary64 sort.
 
 \begin{thebibliography}{9}
-\bibitem{brooqs} S. Arasti and S. Mirarab. BROOQS: Quartet-based resolution of level-1 hybridization cycles without tests of symmetry. bioRxiv revision posted 26 October 2026. \href{https://doi.org/10.64898/2026.08.31.748319}{DOI 10.64898/2026.08.31.748319}.
-\bibitem{seriation} A. Recanati, T. Kerdreux and A. d'Aspremont. Reconstructing latent orderings by spectral clustering. \href{https://arxiv.org/abs/1807.07122}{arXiv:1807.07122}, Theorem~3.2 and Proposition~D.3.
-\bibitem{cf} E. S. Allman, H. Baños, M. Garrote-Lopez and J. A. Rhodes. Identifiability of level-1 species networks from gene tree quartets. Bull. Math. Biol. 86, 110 (2024). \href{https://doi.org/10.1007/s11538-024-01339-4}{DOI 10.1007/s11538-024-01339-4}.
+\raggedright
+\bibitem{brooqs} S. Arasti and S. Mirarab.
+BROOQS: Quartet-based Resolution of Level-1 Hybridization Cycles without
+Tests of Symmetry. bioRxiv revision posted 26 October 2026.
+\href{https://doi.org/10.64898/2026.08.31.748319}{DOI 10.64898/2026.08.31.748319}.
+\bibitem{seriation} A. Recanati, T. Kerdreux and A. d'Aspremont.
+Reconstructing Latent Orderings by Spectral Clustering.
+\href{https://arxiv.org/abs/1807.07122}{arXiv:1807.07122}.
+\bibitem{cf} E. S. Allman, H. Ba\~nos, M. Garrote-Lopez and J. A. Rhodes.
+Identifiability of Level-1 Species Networks from Gene Tree Quartets.
+\emph{Bull. Math. Biol.} 86, 110 (2024).
+\href{https://doi.org/10.1007/s11538-024-01339-4}{DOI 10.1007/s11538-024-01339-4}.
+\bibitem{library} Formal Phylogenetics.
+\href{https://github.com/formal-phylogenetics/lean4-brooqs/tree/a9cb1551c9273a9268e8b7c92476d7f949decc93}{BROOQS Lean library, revision \texttt{a9cb155}}.
+See \texttt{Consistency/FiveCycle}, \texttt{Common/Spectral},
+and \texttt{Counterexample/Twenty}, with the
+\href{https://github.com/formal-phylogenetics/lean4-phylogenetics/tree/b56ce531644230622f069aaa8aa51a5143c1411e}{network library at \texttt{b56ce53}}.
 \end{thebibliography}
 \end{document}
