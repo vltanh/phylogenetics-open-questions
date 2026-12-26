@@ -1,0 +1,521 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem,array}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\gap}{\square}
+\title{Hidden-column marginalization and ordered normalization\protect\\
+in a phylogenetic indel likelihood}
+\author{The-Anh Vu-Le\thanks{Research draft developed with OpenAI Codex. Mathematical and
+source review only; Lean compilation, kernel verification, Comparator execution, and human
+peer review have not been performed.}}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Rivas and Eddy proposed extending their phylogenetic indel likelihood to arbitrary
+substitution matrices, residue-dependent deletion rates, and insertion distributions.
+We identify a normalization obstruction already inside the original model. Erasing
+invisible ancestral columns from a weighted word law gives one geometric denominator
+per gap between visible columns, including both ends. For an alignment of length $L$,
+the denominator is $(1-g)^{L+1}$, rather than the single factor in their equation~(29).
+A deletion-only, two-leaf example has one homologous visible column with probability
+$4/49$, whereas that equation gives $1/14$. This event is unaffected by conventions
+identifying different orders of incomparable insertion columns. We also characterize
+the entire pure-insertion submodel on literal ordered alignments: the proposed
+column product is normalized exactly when all positive insertion parameters lie on
+one root-to-leaf lineage. Otherwise its total mass is strictly greater than one or
+diverges. The proofs cover arbitrary finite alphabets and stochastic letter kernels.
+Finally, we give a normalized generative column law for arbitrary nonnegative finite
+weights, with its exact erasure marginal. This last construction is a column model,
+not a claimed continuous-time sequence process. The result is a complete obstruction
+and correction for the specified formulas; it does not solve the broader task of
+constructing an arbitrary-rate evolutionary process.
+\end{abstract}
+
+\section{Question, conventions, and scope}
+
+Question \texttt{rivas2008.2} asks for an extension of the results of Rivas and
+Eddy~\cite{rivas2008} beyond F84 substitutions, a common deletion rate, and stationary
+insertion letters. Their Appendix~1 already treats arbitrary reversible substitution
+matrices under the latter restrictions and discusses numerical exponentiation outside
+them. Replacing one small matrix exponential therefore does not, by itself, resolve
+the requested generalization.
+
+We study two different normalization requirements. First, an observed alignment
+must have the probability obtained by marginalizing all compatible unobserved
+ancestral columns. Second, a formula presented as a distribution over all finite
+\emph{ordered} alignments must sum to one on that space. The first requirement gives
+the convention-independent obstruction in Section~\ref{sec:deletion}. The second
+gives the sharp classification in Section~\ref{sec:branching}.
+
+These requirements must be distinguished from evolutionary consistency under
+subdivision of branches. The failure of a Chapman--Kolmogorov property for several
+gap-augmented sequence models, including the Rivas--Eddy models, was discussed by
+Holmes~\cite{holmes2017}. L\`ebre and Michel~\cite{lebre2010} criticized the interaction
+between substitution and indel parameters. We do not claim either observation as
+new. The proposed contributions here are the exact erasure correction, its
+one-homology counterexample for the published marginal, and the complete
+ordered-normalization classification. Our source audit did not locate these specific
+results in those papers or in the later Rivas--Eddy treatment~\cite{rivas2015}; this
+is a bounded literature audit, not a guarantee of priority.
+
+An ordered alignment is a finite word of columns. A homology quotient may identify
+words differing only by the order of columns whose residues occur in disjoint
+lineages. Our ordered normalization theorem does not automatically apply to such a
+quotient or to a restricted canonical ordering. The deletion-only counterexample
+uses a \emph{single homologous visible column}, so that this distinction cannot
+remove its discrepancy.
+
+\section{Weighted words and invisible-column erasure}\label{sec:words}
+
+Let $\Omega$ be a finite alphabet of complete columns, let $w:\Omega\to\R_{\ge0}$,
+and put $T=\sum_{a\in\Omega}w(a)$. For a finite word $x=x_1\cdots x_L$, set
+\[
+ \wt_w(x)=\prod_{j=1}^L w(x_j),\qquad P_C(x)=C\wt_w(x),
+ \qquad \wt_w(\eps)=1.
+\]
+The coefficient $C$ is independent of length. All sums below are sums of actual
+word weights; no mass identity is assumed as an input.
+
+\begin{theorem}[Complete ordered-word normalization]\label{thm:word}
+Suppose $C>0$. The nonnegative function $P_C$ is a probability law on all finite
+ordered words if and only if
+\[
+ T<1\quad\hbox{and}\quad C=1-T.
+\]
+When $T<1$, its total mass is $C/(1-T)$. When $T\ge1$, the nonnegative series
+diverges.
+\end{theorem}
+\begin{proof}
+For each $L$, distributivity gives
+\[
+ \sum_{x\in\Omega^L}C\prod_{j=1}^Lw(x_j)=CT^L.
+\]
+The finite-word space is the disjoint union of these finite spaces. Summing the
+geometric series gives the assertion for $T<1$. For $T\ge1$ every length contributes
+at least $C$, so the series diverges. The constant is consequently unique.
+\end{proof}
+
+Distinguish an invisible column $\gap$ and write $\Omega=\{\gap\}\sqcup A$.
+Set $g=w(\gap)$, $v(a)=w(a)$ for $a\in A$, and $S=\sum_{a\in A}v(a)$, so that
+$T=g+S$. Erasure removes every $\gap$ while retaining the order of the visible
+columns. This representation covers any finite column alphabet with one designated
+invisible symbol.
+
+\begin{lemma}[Exact erasure fibre]\label{lem:fibre}
+For every visible word $y=y_1\cdots y_L$, the complete words erasing to $y$ are in
+bijection with $\N^{L+1}$ by
+\[
+ (n_0,\ldots,n_L)\longmapsto
+ \gap^{n_0}y_1\gap^{n_1}\cdots y_L\gap^{n_L}.
+\]
+The weight of this word is
+$\wt_v(y)g^{n_0+\cdots+n_L}$.
+\end{lemma}
+\begin{proof}
+Read the complete word from left to right. The invisible run before the first
+visible symbol is uniquely determined. Remove it and that first visible symbol,
+and repeat. If no visible symbols remain, the residual word is the uniquely
+determined final invisible run. This also proves injectivity. The weight formula
+follows from multiplication under concatenation.
+\end{proof}
+
+\begin{theorem}[Exact hidden-column marginal]\label{thm:erase}
+For $0\le g<1$, any constant $C$, and any visible word $y$ of length $L$, the sum
+over its actual erasure fibre is
+\begin{equation}\label{eq:correct}
+ \overline P_C(y)=\frac{C}{(1-g)^{L+1}}\prod_{j=1}^Lv(y_j)
+ =\frac{C}{1-g}\prod_{j=1}^L\frac{v(y_j)}{1-g}.
+\end{equation}
+In particular, if $g+S<1$ and $C=1-g-S$, this is a normalized probability law on
+visible ordered words. If $C>0$ and $v\ge0$, the expression
+\begin{equation}\label{eq:single}
+ P_C^{\rm single}(y)=\frac{C}{1-g}\prod_{j=1}^Lv(y_j)
+\end{equation}
+equals the true marginal for every $y$ if and only if $g=0$ or $v(a)=0$ for every
+visible symbol $a$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:fibre} and the absolutely convergent product of $L+1$ geometric
+series give
+\[
+ \sum_{n_0,\ldots,n_L\ge0} C\wt_v(y)\prod_{i=0}^L g^{n_i}
+ = C\wt_v(y)(1-g)^{-(L+1)}.
+\]
+The visible continuation weights are $v(a)/(1-g)$, whose sum is $S/(1-g)<1$.
+Their termination weight is $C/(1-g)=1-S/(1-g)$, so
+Theorem~\ref{thm:word} proves normalization. Equality between
+\eqref{eq:correct} and \eqref{eq:single} is immediate in the two stated cases.
+Conversely, if $g>0$ and some $v(a)>0$, a word consisting of that single visible
+symbol has positive weight, and its factors $(1-g)^{-2}$ and $(1-g)^{-1}$ differ.
+\end{proof}
+
+\begin{corollary}[The mass lost by a single denominator]\label{cor:lost}
+If $g,S\ge0$, $g+S<1$, and $C=1-g-S$, then the total mass of
+\eqref{eq:single} is
+\[
+ \frac{1-g-S}{(1-g)(1-S)}
+ =1-\frac{gS}{(1-g)(1-S)}.
+\]
+It is strictly less than one whenever both invisible and visible columns have
+positive total weight.
+\end{corollary}
+\begin{proof}
+Sum \eqref{eq:single} by Theorem~\ref{thm:word}, then simplify. The denominator
+is positive, so the stated strictness follows.
+\end{proof}
+
+\begin{proposition}[A proper column model for every nonnegative weight vector]\label{prop:activity}
+For arbitrary finite nonnegative weights $w$, put $\theta=(1+T)^{-1}$. Then
+\[
+ Q(x)=\theta\prod_{j=1}^{|x|}\theta w(x_j)
+\]
+is a normalized generative law on finite ordered columns. With invisible weight
+$g$ and visible weights $v$, its exact visible law is
+\[
+ \overline Q(y)=\frac{\theta}{(1-\theta g)^{|y|+1}}
+                    \prod_j\theta v(y_j),
+\]
+and is normalized. This construction imposes no relation among the raw weights.
+\end{proposition}
+\begin{proof}
+At each step stop with probability $\theta$ or emit column $a$ with probability
+$\theta w(a)$ and repeat. These probabilities sum to one, and $\theta>0$ gives
+almost-sure termination. Equivalently, $\theta T<1$ and $1-\theta T=\theta$, so
+Theorem~\ref{thm:word} proves the first claim. Apply Theorem~\ref{thm:erase} to
+the scaled weights for the second.
+\end{proof}
+
+The repair changes the model. A finite-time matrix exponential can supply arbitrary
+nonnegative column scores, and the proposition can normalize a finite collection
+of such scores. It does not prove that the resulting law has the original branch
+conditionals, a stationary root prior, a Chapman--Kolmogorov semigroup, or any
+particular continuous-time insertion--deletion dynamics.
+
+\section{An obstruction that survives homology quotients}\label{sec:deletion}
+
+Equations~(25)--(27) of Rivas and Eddy~\cite{rivas2008} assign a product of column
+weights and an extra termination factor. Their equation~(28) assigns one factor
+$g^k$ to $k$ invisible columns; equation~(29) sums this as the single denominator
+in \eqref{eq:single}. To compare it with the stated generative process, it is enough
+to set the insertion rate to zero.
+
+At every ordered ancestral site, take two independent leaf survival coins. A coin
+fails with probability $d_1$ or $d_2$ on the corresponding branch. After residue
+identities are summed out, the four complete homology-mask probabilities are
+\[
+ q_{\gap}=d_1d_2,\quad
+ q_{\mathrm L}=(1-d_1)d_2,\quad
+ q_{\mathrm R}=d_1(1-d_2),\quad
+ q_{\mathrm B}=(1-d_1)(1-d_2).
+\]
+They sum to one. Here $\mathrm B$ denotes one ancestral residue surviving at both
+leaves, so the two observed residues are homologous. This calculation applies on
+the original F84 alphabet, without setting substitution rates to zero. Indeed,
+for arbitrary row-stochastic branch matrices $P_1,P_2$ and any normalized root
+composition $\pi$, let
+\[
+ K_e(i,u)=\begin{cases}d_e,&u=\gap,\\(1-d_e)P_e(i,u),&u\in A.\end{cases}
+\]
+For a Boolean survival mask $b$, summing $K_e(i,u)$ over letters with that mask
+gives $d_e$ for absence and $1-d_e$ for presence, independently of $i$.
+Consequently the actual root-and-leaf letter sum for a two-leaf mask is the product
+of these two quantities. Finite distributivity gives the same identity for every
+word length. The Lean module \texttt{LetterMarginal} proves both the single-column
+and every-length identities explicitly.
+
+Let the root length be
+geometric, $\Pr(N=n)=(1-p)p^n$, and let site outcomes be independent conditional
+on $N$. Thus the complete history law is exactly
+\[
+ (1-p)\prod_{j=1}^{n}p q_{x_j}.
+\]
+This is the deletion-only specialization of the original generative construction.
+For a common deletion rate $\mu>0$, $d_1=d_2=1/2$ is realized at branch time
+$t=(\log2)/\mu$; no extra process assumption is needed.
+
+\begin{theorem}[One-homology marginal obstruction]\label{thm:counter}
+On any finite residue alphabet with arbitrary normalized root composition and
+stochastic substitution kernels, take $p=d_1=d_2=1/2$. The event that the observed
+alignment consists of exactly one homologous column $\mathrm B$, with its residue
+identities summed out, has generative probability $4/49$. The
+single-denominator expression gives $1/14$, smaller by $1/98$.
+Consequently no extension preserving that expression at the original parameter
+values can also preserve the generative marginal law.
+\end{theorem}
+\begin{proof}
+All four site outcomes have probability $1/4$. Thus $C=1/2$ and
+$g=v(\mathrm L)=v(\mathrm R)=v(\mathrm B)=1/8$. Formula~\eqref{eq:correct} gives
+\[
+ \Pr(\mathrm B)=\frac{(1/2)(1/8)}{(1-1/8)^2}=\frac4{49},
+ \qquad
+ P_C^{\rm single}(\mathrm B)=\frac{(1/2)(1/8)}{1-1/8}=\frac1{14}.
+\]
+Equivalently, if $k$ ancestral sites are invisible, the one surviving homologous
+site can occupy any of $k+1$ positions in the ordered root sequence. These are
+different ancestral histories with the same observation, and their probabilities
+must be added. This remains true when incomparable insertion columns are identified:
+there are no insertions here and only one visible homologous column.
+\end{proof}
+
+\begin{corollary}[A finite witness]\label{cor:finite}
+The six histories
+\[
+ \mathrm B,\quad \gap\mathrm B,\quad\mathrm B\gap,\quad
+ \gap\gap\mathrm B,\quad\gap\mathrm B\gap,\quad\mathrm B\gap\gap
+\]
+already have total probability
+\[
+ \frac12\left(\frac18+2\left(\frac18\right)^2+
+                  3\left(\frac18\right)^3\right)
+ =\frac{83}{1024}>\frac1{14}.
+\]
+Thus the contradiction does not require an estimate of a long or infinite tail.
+\end{corollary}
+\begin{proof}
+The histories are distinct, each erases to $\mathrm B$, and the displayed weights
+are their actual geometric-root and independent-site probabilities. Add them.
+\end{proof}
+
+The three visible symbols encode homology masks, not a restriction of the residue
+alphabet. Thus the obstruction applies to the original F84 model with arbitrary
+stationary composition and substitutions, as well as to the broader finite kernels
+above. It is a missing marginalization multiplicity. On the full ordered visible
+alphabet of these three patterns, the total
+single-denominator mass is $32/35$ by Corollary~\ref{cor:lost}.
+
+\section{Sharp classification on pure-insertion trees}\label{sec:branching}
+
+Now assume no deletions. Work with a finite rooted binary tree and a finite residue
+alphabet $A$. Each edge $e$ has a parameter $0\le\xi_e<1$, a row-stochastic
+residue matrix $P_e$, and a normalized insertion distribution $\nu_e$. The root
+letters have any normalized distribution $\pi$ and $0\le p<1$. This includes the
+pure-insertion specialization of the original model, and requires neither
+reversibility nor stationarity of the letters.
+
+For a subtree $t$, let $\Omega_t$ be its actual leaf-column space: $A\sqcup\{\gap\}$
+at a tip and the Cartesian product of the two child spaces at a fork. Let $o_t$ be
+its all-gap column. Write $R_t(i,u)$ for a column inherited from residue $i$ at
+the subtree root, and $B_t(u)$ for a column originating from one insertion below
+that root. At a tip,
+\[
+ R_t(i,u)=\mathbf1\{u=i\},\qquad B_t(u)=0.
+\]
+At a fork with children $l,r$, incoming child edges $e,f$, and column $(u,v)$,
+\begin{align*}
+ R_t(i,(u,v))&=
+  \left((1-\xi_e)\sum_jP_e(i,j)R_l(j,u)\right)
+  \left((1-\xi_f)\sum_jP_f(i,j)R_r(j,v)\right),\\
+ B_t(u,v)&=\left(\xi_e\sum_j\nu_e(j)R_l(j,u)+B_l(u)\right)\mathbf1\{v=o_r\}\\
+ &\quad+\mathbf1\{u=o_l\}
+          \left(\xi_f\sum_j\nu_f(j)R_r(j,v)+B_r(v)\right).
+\end{align*}
+These are the pure-insertion versions of the source's single-origin column
+recursions. Both terms vanish on the all-gap column. The complete column weight is
+\[
+ w_t(u)=p\sum_i\pi_iR_t(i,u)+B_t(u).
+\]
+
+Define scalars recursively. At a tip, $D_t=1$ and $F_t=0$. At a fork set
+\begin{equation}\label{eq:DF}
+ D_t=(1-\xi_e)D_l(1-\xi_f)D_r,\qquad
+ F_t=\xi_eD_l+F_l+\xi_fD_r+F_r.
+\end{equation}
+The original termination factor is $C_t=(1-p)D_t$.
+
+\begin{lemma}[Masses of the actual leaf-column recursions]\label{lem:columnmass}
+All the column weights above are nonnegative, their all-gap values vanish, and
+\[
+ \sum_{u\in\Omega_t}R_t(i,u)=D_t\quad\hbox{for every }i,
+ \qquad \sum_{u\in\Omega_t}B_t(u)=F_t.
+\]
+Consequently $\sum_uw_t(u)=pD_t+F_t$.
+\end{lemma}
+\begin{proof}
+At a tip these statements follow from the indicator definition. For a fork,
+the sum of each inherited edge factor is $(1-\xi_e)D_l$ or
+$(1-\xi_f)D_r$, because every row of its residue matrix sums to one.
+The two factors depend on separate child columns, so their sum over the product
+column space is their product. For a born column, the all-gap indicator in the
+other child has sum one. The insertion-letter distribution has sum one, giving
+$\xi_eD_l+F_l$ and $\xi_fD_r+F_r$ for the two terms. Induction proves the
+displayed identities. Nonnegativity and the zero all-gap value follow from the
+same recursions. Averaging the inherited mass against $\pi$ gives the last claim.
+\end{proof}
+
+Call a subtree inactive if all its edge insertion parameters are zero. Say that
+insertion activity is on one lineage if there is a root-to-leaf path containing
+every edge with positive insertion parameter. This condition allows all edges to
+be inactive. Recursively, at a fork either the whole left branch is inactive and
+the right child has the property, or vice versa.
+
+\begin{lemma}[Additive defect and its zero set]\label{lem:defect}
+For each fork put $a_t=(1-\xi_e)D_l$ and $b_t=(1-\xi_f)D_r$.
+Then $0<D_t\le1$, and $D_t=1$ exactly when the subtree is inactive. Moreover,
+\begin{equation}\label{eq:defect}
+ \Delta_t:=D_t+F_t-1
+   =\sum_{v\text{ a fork of }t}(1-a_v)(1-b_v)\ge0.
+\end{equation}
+Equality holds exactly when all insertion activity is on one lineage.
+\end{lemma}
+\begin{proof}
+Every factor defining $D_t$ lies in $(0,1]$, so the product equals one exactly
+when every $\xi_e$ is zero. Equation~\eqref{eq:DF} gives the exact identity
+\[
+ D_t+F_t-1=(D_l+F_l-1)+(D_r+F_r-1)+(1-a_t)(1-b_t).
+\]
+Sum recursively from the tips to obtain \eqref{eq:defect}. Its terms are
+nonnegative. At a fork a zero total defect requires zero defects in both children
+and either $a_t=1$ or $b_t=1$. The first means that the entire left branch is
+inactive; the second means that the entire right branch is inactive. Induction
+therefore gives precisely the stated lineage condition. Conversely, that condition
+makes every fork term zero.
+\end{proof}
+
+\begin{theorem}[Complete ordered-normalization classification]\label{thm:tree}
+For the above pure-insertion tree, assign every finite ordered alignment
+$x\in\Omega_t^*$ the source's product weight $C_t\prod_jw_t(x_j)$. This is a
+normalized probability law if and only if all positive insertion parameters lie
+on one root-to-leaf lineage. More precisely, put $S_t=pD_t+F_t$. If $S_t<1$,
+the total mass is
+\[
+ \frac{(1-p)D_t}{1-S_t}=1+\frac{\Delta_t}{1-S_t}.
+\]
+If $S_t\ge1$, the nonnegative mass series diverges. Thus every tree outside the
+lineage class has mass strictly greater than one or has a divergent mass series.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:columnmass} supplies the actual column mass $S_t$, and
+$C_t>0$ by Lemma~\ref{lem:defect}. Apply Theorem~\ref{thm:word}. The normalization
+identity $C_t=1-S_t$ is equivalent to $D_t+F_t=1$, hence to
+$\Delta_t=0$. Conversely, $\Delta_t=0$ gives $S_t=1-C_t<1$. The mass formula
+follows by rearranging $C_t-(1-S_t)=\Delta_t$, and the strictness follows from
+Lemma~\ref{lem:defect}. An all-gap column has weight zero, so allowing it in the
+word alphabet adds no positive mass.
+\end{proof}
+
+\begin{example}[Two-tip witnesses]\label{ex:two}
+On two tips with insertion parameters $x,y$, one has
+$D=(1-x)(1-y)$, $F=x+y$, and $\Delta=xy$. With $p=1/2$ and
+$x=y=1/4$, the total ordered mass is $9/7$. With $p=1/2$ and $x=y=1/2$,
+the column mass is $9/8$, so the mass series diverges. Both parameter choices
+are attained at finite positive times in the original pure-insertion formulas.
+\end{example}
+
+\paragraph{Why the convention matters here.}
+Insertions in disjoint branches can generate incomparable columns. Counting every
+linear order of those columns counts more objects than a homology quotient or a
+canonical representative system. Theorem~\ref{thm:tree} deliberately concerns
+literal ordered words; it does not exclude normalization on another sample space.
+Theorem~\ref{thm:counter} is independent of that caveat: a hidden ancestral residue
+before or after the one homologous visible residue represents a different root
+history, while the visible homology is identical.
+
+\section{Computation, formal correspondence, and remaining question}
+
+For an explicitly supplied finite column-weight vector, all formulas in
+Section~\ref{sec:words} use its total mass and the hidden mass. Evaluating a visible
+word then needs a product of its $L$ weights and the stated powers. On the
+pure-insertion tree, \eqref{eq:DF} and \eqref{eq:defect} are postorder scalar
+recursions, so its normalization class and exact total mass can be tested in linear
+time in the number of tree edges. No enumeration of all leaf-column patterns is
+required for this test. The actual inherited/born recursion is retained in the
+proof and independently enumerated in the checks.
+
+The Lean draft proves statements about actual lists, actual erasure fibres, actual
+finite leaf-column spaces, and the displayed stochastic coin experiment. It uses
+Mathlib's established finite-sum and absolutely convergent geometric-series theory.
+It does not postulate a column-mass formula, a fibre probability, or a tree
+normalization assertion. All novel numbered results above are covered by the
+following proof modules.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.62\linewidth}}
+\toprule
+Paper result & Lean module and principal declarations\\\midrule
+Theorem~\ref{thm:word} & \texttt{WordLaw}: \texttt{word\_law\_normalized\_iff},
+  \texttt{word\_law\_hasSum}, \texttt{word\_law\_not\_summable}\\
+Lemma~\ref{lem:fibre} & \texttt{Erasure}: \texttt{inflate\_injective},
+  \texttt{inflate\_surjective\_fiber}, \texttt{wordWeight\_inflate}\\
+Theorem~\ref{thm:erase}, Corollary~\ref{cor:lost} & \texttt{Erasure}:
+  \texttt{erased\_mass\_hasSum}, \texttt{erased\_mass\_normalized},
+  \texttt{single\_factor\_correct\_iff}, \texttt{single\_factor\_total\_mass}\\
+Proposition~\ref{prop:activity} & \texttt{WordLaw}, \texttt{Erasure}:
+  \texttt{activity\_normalized}, \texttt{activity\_erased\_normalized}\\
+Theorem~\ref{thm:counter}, Corollary~\ref{cor:finite} & \texttt{Deletion}, \texttt{LetterMarginal}:
+  \texttt{labelled\_deletion\_geometric\_word},
+  \texttt{deletion\_history\_normalized}, \texttt{deletion\_marginal\_disagrees},
+  \texttt{short\_deletion\_fibre}, \texttt{short\_deletion\_mass}\\
+Lemma~\ref{lem:columnmass} & \texttt{TreeColumns}: \texttt{inherited\_sum},
+  \texttt{born\_sum}, \texttt{tree\_column\_sum}\\
+Lemma~\ref{lem:defect}, Theorem~\ref{thm:tree} & \texttt{Branching}:
+  \texttt{defect\_identity}, \texttt{defect\_zero\_iff},
+  \texttt{tree\_ordered\_normalized\_iff}, \texttt{tree\_ordered\_mass},
+  \texttt{tree\_ordered\_diverges}\\
+Example~\ref{ex:two} & \texttt{Main}: \texttt{two\_tip\_quarter\_mass},
+  \texttt{two\_tip\_half\_diverges}\\\bottomrule
+\end{tabular}
+\end{center}
+
+The independent Challenge and Solution both import only Mathlib and copy the
+concrete definitions. The Solution contains complete source-reviewed proof scripts;
+the Challenge replaces theorem proofs by the intended holes. No Lean compilation,
+kernel verification, axiom audit execution, or Comparator execution is claimed.
+Continuous-time realizability of the elementary scalar branch probabilities is
+standard background from the cited model, not a newly formalized process theorem.
+
+The independent exact-rational checks enumerate 23,065 complete ordered histories
+and 3,414 erasure fibres, inspect all 7,401 chosen small-tree parameter assignments,
+and evaluate the literal column recursion for 184 finite-alphabet models comprising
+17,692 leaf-column patterns. They also derive the deletion probabilities directly
+from independent coins, rather than entering the desired answers as assumptions,
+and verify the arbitrary-letter mask marginal on 34,192 labelled history words.
+These finite checks support the all-size proofs but do not replace them.
+
+The original arbitrary-rate question remains broader than these results. A new
+continuous-time sequence process with residue-dependent deletion, arbitrary
+substitution, and arbitrary insertion composition would need its own generative
+law and likelihood algorithm. The precise conclusion here is that preserving the
+published hidden-column formula cannot meet that goal even at its original
+deletion-only parameter values. The corrected finite-column law is a valid
+alternative when that is the desired modeling object; changing its normalization
+does not establish the missing evolutionary-process properties.
+
+\clearpage
+\begin{thebibliography}{9}
+\bibitem{rivas2008}
+E. Rivas and S. R. Eddy.
+Probabilistic phylogenetic inference with insertions and deletions.
+\emph{PLoS Computational Biology} 4(9):e1000172, 2008.
+\href{https://doi.org/10.1371/journal.pcbi.1000172}{doi:10.1371/journal.pcbi.1000172}.
+Equations (12), (25)--(29), Discussion p.~18, and Appendices~1--3.
+
+\bibitem{lebre2010}
+S. L\`ebre and C. J. Michel.
+A stochastic evolution model for residue insertion--deletion independent from substitution.
+\emph{Computational Biology and Chemistry} 34:259--267, 2010.
+\href{https://doi.org/10.1016/j.compbiolchem.2010.09.001}{doi:10.1016/j.compbiolchem.2010.09.001}.
+
+\bibitem{rivas2015}
+E. Rivas and S. R. Eddy.
+Parameterizing sequence alignment with an explicit evolutionary model.
+\emph{BMC Bioinformatics} 16:406, 2015.
+\href{https://doi.org/10.1186/s12859-015-0832-5}{doi:10.1186/s12859-015-0832-5}.
+
+\bibitem{holmes2017}
+I. H. Holmes.
+Solving the master equation for indels.
+\emph{BMC Bioinformatics} 18:255, 2017.
+\href{https://doi.org/10.1186/s12859-017-1665-1}{doi:10.1186/s12859-017-1665-1}.
+\end{thebibliography}
+\end{document}
