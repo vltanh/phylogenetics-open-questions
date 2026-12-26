@@ -88,3 +88,36 @@ def normal_spines(segments):
     for tip in endpoints:
         graph.add(tip, label=0)
     return SpineExample(graph, tuple(tuple(path) for path in spines), tuple(hybrids))
+
+
+def spine_order(example):
+    """Eliminate each hybrid exit, then process the remaining spine vertices in order."""
+    endpoints = tuple(v for hybrid, leaf in example.hybrids for v in (leaf, hybrid))
+    seen = set(endpoints)
+    return (*endpoints, *(v for v in range(len(example.graph.labels)) if v not in seen))
+
+
+def wide_exits(length, width):
+    """Place alternating exits inside the blob containing a clique minor."""
+    if width < 3 or length < 1:
+        raise ValueError("expected at least three spines and a positive length")
+    graph = Network([None], [])
+    ends = [graph.root]
+    while len(ends) < width:
+        v = ends.pop()
+        ends.extend([graph.add(v), graph.add(v)])
+    for i in range(width):
+        for j in range(i):
+            h = graph.add(ends[i], ends[j])
+            graph.add(h, label=0)
+            ends[i] = graph.add(ends[i])
+            ends[j] = graph.add(ends[j])
+            if (i, j) == (1, 0):
+                for step in range(length):
+                    middle = graph.add(ends[0])
+                    exit_hybrid = graph.add(ends[0], middle)
+                    graph.add(exit_hybrid, label=1-step % 2)
+                    ends[0] = graph.add(middle)
+    for v in ends:
+        graph.labels[v] = 0
+    return graph

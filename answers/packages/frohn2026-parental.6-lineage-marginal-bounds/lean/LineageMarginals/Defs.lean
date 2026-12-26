@@ -177,6 +177,13 @@ def Junction.valid (J : Junction) (N : Network) : Prop :=
     J.parent i ∈ J.region.ids ∧ J.depth (J.parent i) < J.depth i) ∧
   J.region.links = (J.region.ids.erase J.root).image (fun i => (J.parent i,i))
 
+/-- A rooted tree of bags permits disconnected occurrences of an individual vertex. -/
+def Junction.linkTree (J : Junction) : Prop :=
+  J.root ∈ J.region.ids ∧
+  (∀ i ∈ J.region.ids.erase J.root,
+    J.parent i ∈ J.region.ids ∧ J.depth (J.parent i) < J.depth i) ∧
+  J.region.links = (J.region.ids.erase J.root).image (fun i => (J.parent i,i))
+
 def Junction.separator (J : Junction) (i : ℕ) : Finset ℕ :=
   if i = J.root then ∅ else J.region.set i ∩ J.region.set (J.parent i)
 

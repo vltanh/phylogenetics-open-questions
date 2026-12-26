@@ -1,23 +1,33 @@
-"""Regenerate standalone challenge and solution targets from the Lean draft."""
-from pathlib import Path
+"""Check theorem signatures, Comparator order and the audit module list without writing files."""
 
-lean = Path(__file__).resolve().parents[1] / "lean"
-theory = "LineageMarginals"
-challenge_namespace = theory + "Challenge"
-defs = (lean / theory / "Defs.lean").read_text()
-main = (lean / theory / "Main.lean").read_text()
-definitions = defs.split(f"namespace {theory}\n", 1)[1].rsplit(f"end {theory}", 1)[0]
-theorems = main.split(f"namespace {theory}\n", 1)[1].rsplit(f"end {theory}", 1)[0]
-directory = lean / "palomar" / theory
-options = "set_option autoImplicit false\n\n@[expose] public section\n\n"
-claims = f"namespace {challenge_namespace}\n\nopen {theory}\n{theorems}end {challenge_namespace}\n"
-challenge = (
-    "module\n\npublic import Mathlib\n\n"
-    "/-! Networks are finite directed arc sets with numbered leaf labels.\n"
-    "Both the lifted marginals and the native PPS rows use rational variables.\n"
-    "Lineage configurations are finite sets of vertex-state pairs. -/\n\n"
-    f"{options}namespace {theory}\n{definitions}end {theory}\n\n{claims}"
-)
-solution = f"module\n\npublic import {theory}.Defs\n\n{options}{claims}"
-for filename, content in (("Challenge.lean", challenge), ("Solution.lean", solution)):
-    (directory / filename).write_text(content)
+from pathlib import Path
+import json
+import re
+
+root = Path(__file__).resolve().parents[1] / "lean"
+palomar = root / "palomar/LineageMarginals"
+config = json.loads((palomar / "comparator.json").read_text())
+
+
+def signatures(name):
+    text = (palomar / f"{name}.lean").read_text()
+    return re.findall(r"^theorem (\w+)([\s\S]*?) := by\n", text, re.MULTILINE)
+
+
+challenge = signatures("Challenge")
+if not challenge or challenge != signatures("Solution"):
+    raise SystemExit("Challenge and Solution signatures differ.")
+names = [f"LineageMarginalsChallenge.{name}" for name, _ in challenge]
+if names != config["theorem_names"] or len(set(names)) != len(names):
+    raise SystemExit("Comparator targets differ from the ordered Solution declarations.")
+audit = (root / "scripts/Audit.lean").read_text()
+modules = {f"LineageMarginals.{p.stem}" for p in (root / "LineageMarginals").glob("*.lean")}
+modules.add("LineageMarginals.Solution")
+if set(re.findall(r"^import all ([\w.]+)$", audit, re.MULTILINE)) != modules:
+    raise SystemExit("Audit imports differ from the library and Solution modules.")
+for field, expected in (("included", sorted(modules)), ("required", names)):
+    row = next(line for line in audit.splitlines() if line.startswith(f"  let {field} :"))
+    actual = re.findall(r"`([\w.]+)", row)
+    if (sorted(actual) if field == "included" else actual) != expected:
+        raise SystemExit(f"Audit declaration list differs from {field}.")
+print("Signatures, target order and audit imports agree.")

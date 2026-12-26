@@ -1,9 +1,13 @@
 version: v0.4
 project:
   name: Lineage-marginal lower bounds for parental parsimony
-  description: Exact objective projection and junction-tree certificates for a lifted PPS bound.
+  description: For parental parsimony on binary tree-child networks, a lineage-set marginal LP projects to Frohn’s
+    native relaxation with identical objective under any indicator pins. A tree of scopes and a distinguished-state
+    projection bound every inclusion and exclusion in O(|V|p + |H|) time for p states and pins H at arbitrary
+    width. The resulting screen can eliminate every proposed trial inside a blob of unbounded width. Junction
+    trees give exact conditional optima.
   authors:
-  - Formal Phylogenetics research draft
+  - Formal Phylogenetics contributors
   license: Apache-2.0
   responsible_maintainers:
   - The-Anh Vu-Le
@@ -13,47 +17,122 @@ classification:
   - math.OC
   - q-bio.PE
   msc2020:
-  - '90C10'
+  - 90C10
   - 92D15
 sources:
 - title: Lineage-marginal lower bounds for parental parsimony
   authors:
-  - Formal Phylogenetics research draft
+  - Formal Phylogenetics contributors
   type: original-proof
   location: ../../../docs/paper.pdf
-  relationship: other
-  note: Manuscript, cached solver, and native LP and integer checks accompany the statements.
+  relationship: formalizes
+  note: The improvement concerns computing lower bounds and certified pruning. Full search time depends on branching
+    and approximation policies.
 - title: The parental parsimony problem on binary, tree-child phylogenetic networks
   authors:
   - Martin Frohn
   type: preprint
-  location: SSRN 7070483, Formulation 1, Algorithm 4, and section 6
+  location: Section 4, Formulation 1 and Algorithm 4, pp. 14 to 15 and Section 6, p. 18
   relationship: background
   author_endorsement: not-contacted
+  id: doi:10.2139/ssrn.7070483
 status:
-  scope: Five unfinished theorem statements. Lean compilation and Comparator are deferred.
-  sorry_count: 5
+  scope: The rational proofs cover marginal projection, integer decoding, separator certificates, simultaneous
+    conditional optima, trial pruning without running intersection and the distinguished-state projection. The
+    paper derives the projected algorithm, size bounds and separating families. The native integer comparison
+    assumes an internal root. The improvement concerns computing lower bounds and certified pruning. Full search
+    time depends on branching and approximation policies.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6.2
-    framework: OpenAI Codex
-    tool_setup: Primary-source audit, exact lifted-bound derivation, solver comparisons, and Lean drafting.
+    tool_setup: Lean proof elaboration, finite enumerations, LP and integer checks, declaration audit, dependency
+      comparison and local Comparator replay.
 fidelity:
-  divergences: The model uses all finite vertex-state configurations and omits optional path-count pruning. Running-time claims and the cached implementation are documented in the manuscript.
+  divergences: The improvement concerns computing lower bounds and certified pruning. Full search time depends
+    on branching and approximation policies.
 review:
-  status: unreviewed
-theorems:
-- id: factor_projection
-  lean: LineageMarginalsChallenge.factor_projection
-- id: deterministic_lift
-  lean: LineageMarginalsChallenge.deterministic_lift
-- id: exact_junction_bound
-  lean: LineageMarginalsChallenge.exact_junction_bound
-- id: home_pin_propagates
-  lean: LineageMarginalsChallenge.home_pin_propagates
-- id: separator_potential_certificate
-  lean: LineageMarginalsChallenge.separator_potential_certificate
+  status: agent-reviewed
+  notes: Lean, NanoDa and verified Con-Ron accepted the local Comparator replay. Declaration and proof dependency
+    audits passed. Independent checks compare exhaustive row minima, continuous region LPs and native integer
+    programs under pins.
+alignment:
+  namespace: LineageMarginalsChallenge
+  statements:
+  - lean: LineageMarginalsChallenge.factor_projection
+    source: Theorem 1
+    module: LineageMarginals.Solution
+    status: lean-verified
+  - lean: LineageMarginalsChallenge.deterministic_lift
+    source: Theorem 1
+    module: LineageMarginals.Solution
+    status: lean-verified
+  - lean: LineageMarginalsChallenge.exact_junction_bound
+    source: Theorem 4
+    module: LineageMarginals.Solution
+    status: lean-verified
+  - lean: LineageMarginalsChallenge.home_pin_propagates
+    source: Lemma 2
+    module: LineageMarginals.Solution
+    status: lean-verified
+  - lean: LineageMarginalsChallenge.separator_potential_certificate
+    source: Lemma 2
+    module: LineageMarginals.Solution
+    status: lean-verified
+  - lean: LineageMarginalsChallenge.native_positive
+    source: Theorem 1
+    module: LineageMarginals.Solution
+    status: lean-verified
+  - lean: LineageMarginalsChallenge.integer_equivalence
+    source: Theorem 1
+    module: LineageMarginals.Solution
+    status: lean-verified
+  - lean: LineageMarginalsChallenge.home_pin_general
+    source: Lemma 2
+    module: LineageMarginals.Solution
+    status: lean-verified
+  - lean: LineageMarginalsChallenge.sweep_exists
+    source: Theorem 3
+    module: LineageMarginals.Solution
+    status: lean-verified
+  - lean: LineageMarginalsChallenge.prescribed_row
+    source: Theorem 3
+    module: LineageMarginals.Solution
+    status: lean-verified
+  - lean: LineageMarginalsChallenge.exact_regions
+    source: Theorem 4
+    module: LineageMarginals.Solution
+    status: lean-verified
+  - lean: LineageMarginalsChallenge.strong_branch
+    source: Theorem 5
+    module: LineageMarginals.Solution
+    status: lean-verified
+  - lean: LineageMarginalsChallenge.native_strong_branch
+    source: Theorem 5
+    module: LineageMarginals.Solution
+    status: lean-verified
+  - source: Theorem 3
+    module: LineageMarginals.Solution
+    lean: LineageMarginalsChallenge.relaxed_passes
+    status: lean-verified
+  - source: Theorem 3
+    module: LineageMarginals.Solution
+    lean: LineageMarginalsChallenge.relaxed_row
+    status: lean-verified
+  - source: Theorem 6
+    module: LineageMarginals.Solution
+    lean: LineageMarginalsChallenge.relaxed_branch
+    status: lean-verified
+  - source: Theorem 6
+    module: LineageMarginals.Solution
+    lean: LineageMarginalsChallenge.screen_pin
+    status: lean-verified
+  - source: Theorem 7
+    module: LineageMarginals.Solution
+    lean: LineageMarginalsChallenge.state_projection
+    status: lean-verified
