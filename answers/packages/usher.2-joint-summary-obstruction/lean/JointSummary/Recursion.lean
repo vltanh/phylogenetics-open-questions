@@ -1,4 +1,6 @@
 import JointSummary.Projection
+open scoped Classical
+
 namespace JointSummary
 open scoped BigOperators
 

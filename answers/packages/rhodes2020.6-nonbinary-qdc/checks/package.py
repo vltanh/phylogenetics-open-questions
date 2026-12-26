@@ -16,8 +16,7 @@ def main():
                    and p.suffix not in SUFFIXES
                    and not any(part in {"__pycache__", ".lake", ".git"} for part in p.parts))
     manifest = {"question_id": "rhodes2020.6", "status": "Partial",
-                "new_finite_theorems": "Claimed", "lean_compiled": False,
-                "kernel_checked": False, "comparator_run": False, "submitted": False,
+                "verification_record": "VERIFICATION.md",
                 "project_path": ROOT.name + "/lean",
                 "files": {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
                           for p in files}}

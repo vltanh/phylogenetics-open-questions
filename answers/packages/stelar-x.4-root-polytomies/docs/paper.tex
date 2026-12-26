@@ -1,0 +1,213 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Preserving multifurcating roots in STELAR-X}
+\author{Formal Phylogenetics project}
+\date{4 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+STELAR-X v2.0.0 has an option that retains internal gene-tree polytomies
+during species-tree inference. Its Newick parser still rejects a
+multifurcating root. For gene trees whose roots are supplied, we give
+an exact adapter using one synthetic sister taxon. The lifted rooted
+triplet score differs by a known constant for every candidate.
+One administrative all-taxon star supplies a prescribed lifted root
+transition, even when every observed locus misses taxa. Its addition
+preserves the native local search space on the original taxa and
+does not resolve any old gene node. We verify fixed-tree scores and
+species-tree inference against the released executable.
+\end{abstract}
+
+\section{Scope of the published implementation}
+
+Saha and Bayzid~\cite[Discussion, p.~10]{original} ask for explicit
+treatment of gene-tree polytomies within the triplet-based
+STELAR-X formulation. Their stated baseline resolves them before
+search. The v2.0.0 release~\cite{release} adds
+\texttt{--keep-polytomy-during-inference}. With this flag,
+\texttt{Main} passes \texttt{keepPolytomy=true} to the parser during
+inference and retains unresolved gene trees for Phase~4 partition
+extraction and Phase~6 weighting~\cite{native}. The default refines
+internal polytomies deterministically for inference and rescoring the
+result against the unresolved inputs can produce a different value.
+In particular, the final reported score by itself does not identify
+which objective the search optimized.
+
+The native unresolved weight can be seen directly. Let $(A\mid B)$
+be a proposed species-tree split, and let $C_1,\dots,C_d$ be the
+actual child leaf sets at an internal gene node. Write
+$a_i=|A\cap C_i|$, $b_i=|B\cap C_i|$, $a=\sum_i a_i$ and
+$b=\sum_i b_i$. The local resolved triplet count is
+\[
+  \sum_{i=1}^d
+    \left[\binom{a_i}{2}(b-b_i)+\binom{b_i}{2}(a-a_i)\right].
+\]
+Indeed, the pair must lie in one gene child and the outlier
+in another, and their restriction to the candidate split must
+place the pair together. The common ancestor of the three
+leaves determines the one gene node contributing the triple.
+When all three occupy distinct gene children the gene triple
+is unresolved and contributes zero. The formula takes linear
+time in $d$ given the intersections. The partition code also
+skips nodes all of whose children are singletons, because no
+resolved triple is attributed to those nodes. This released score
+gives an explicit treatment for internal multifurcations.
+
+There is a separate root restriction. In the build source,
+\texttt{TreeParser.validateAndConvert} requires two children
+at the top-level Newick node. It rejects a rooted input whose
+top-level node has three children even with the keep flag
+or in score-only mode. The following transformation handles
+roots that the input explicitly supplies. An unrooted
+multifurcation would require a separate choice of root.
+
+\section{An exact score transformation}
+
+Let $X$ be the union of the original labels, with $|X|\ge3$, and
+let $G=(g_1,\dots,g_m)$ be any list of rooted gene trees with
+distinct labels within each tree. Their leaf sets $X_j\subseteq X$
+may differ. Internal nodes have at least two children and may have more
+than two children. Let $T$ be a rooted species tree on $X$.
+Write $s(T,G)$ for the number of resolved rooted triplets
+displayed by both $T$ and a locus tree, summed over loci. A
+triplet on a missing label or with an unresolved gene restriction
+does not contribute. The same convention counts resolved
+triplets of a multifurcating candidate $T$ as a mathematical score.
+
+Choose a new label $z\notin X$. Write $t^+$ for the tree obtained
+by attaching the original root of $t$ and the new leaf $z$ as
+the two children of a new root.
+\begin{theorem}\label{thm:offset}
+For every $T$ on $X$,
+\[
+  s(T^+,G^+)=s(T,G)+\sum_{j=1}^m \binom{|X_j|}{2}.
+\]
+Thus the transformation preserves the exact comparison of all
+candidates from any prescribed family.
+\end{theorem}
+\begin{proof}
+The triples on three old labels keep the same least common
+ancestors relative to one another. The new triples on a locus
+consist precisely of $x,y,z$ with $x,y\in X_j$ distinct.
+Both lifted trees display $xy\mid z$, because $x$ and $y$ lie
+in the old root subtree. Thus every such triple adds one to that
+locus's score, independently of $T$.
+\end{proof}
+
+For fixed binary species candidates the release can score the
+transformed inputs directly using \texttt{--score-species-tree};
+the displayed score can be adjusted by subtracting the offset.
+The theorem about the mathematical score also allows multifurcating
+species trees. We use the native fixed-tree scorer only for binary
+species candidates: its software interface builds split states
+at binary nodes, so the proof does not assume its native handling
+of a supplied multifurcating candidate.
+
+\section{An exact transfer of the local search}
+
+Consider the native rooted S1 candidate-state rule on the old labels.
+Each binary gene node emits its one child split, and each polytomous
+gene node emits no split of its own. Its children are still visited.
+For a current cluster $C$, the DP uses binary transitions with
+parent $C$. A singleton terminates, and a larger nonempty cluster
+without a transition uses the native unresolved-star fallback.
+This definition does not require a complete observed locus.
+
+Let $A_X$ be the administrative star whose only internal node
+has the old taxa as its children. Supply STELAR-X with
+$g_1^+,\ldots,g_m^+,A_X^+$, retaining polytomies in search
+and using S1 without completion or cross-tree enrichment.
+
+\begin{theorem}\label{thm:search}
+In this lifted local search the root split is forced to
+$\{z\}\mid X$. The local candidate states below $X$ are exactly
+those of the original rooted inputs. Deleting $z$ and its parent
+therefore transfers every feasible output of the lifted search
+to a feasible old output, with optimal scores differing by
+\[
+ \sum_{j=1}^m \binom{|X_j|}{2}+\binom{|X|}{2}.
+\]
+This statement includes the local unresolved-star fallback at
+any cluster without transitions.
+\end{theorem}
+\begin{proof}
+In the released rooted local traversal every candidate transition
+comes from an actual binary node. Grafting adds just one binary
+node per tree, whose split is $\{z\}\mid X_j$ in the observed
+locus and $\{z\}\mid X$ in the administrative star. Any such
+transition spanning all $X\cup\{z\}$ therefore has exactly the
+split $\{z\}\mid X$. The administrative star ensures that this
+transition exists. No other new transition has an old-only
+parent. The star itself emits no binary split since $|X|\ge3$,
+and every old input node retains its arity and child sets.
+Consequently, on clusters within $X$, the transition sets and
+no-transition fallback choices are unchanged.
+
+The administrative star resolves no old triple. Its lifted
+score is $\binom{|X|}{2}$ by Theorem~\ref{thm:offset}, and
+every candidate in the lifted local search has root split
+$\{z\}\mid X$. Each candidate thus has the corresponding old
+score plus the displayed constant. This proves the equivalence
+of the two optimizations within their local search spaces.
+\end{proof}
+
+Writing the auxiliary files costs time linear in their size. A scan
+of the input identifies suffixes to avoid when selecting the synthetic
+label. The original
+algorithm is called on one extra leaf per locus and one additional
+star. The optimization equivalence concerns the native local
+candidate family, subject to the same hash identification and
+integer arithmetic assumptions as the scoring engine.
+Other search-space enrichments may change the set of candidate
+transitions. The procedure applies to supplied rooted topology,
+including unresolved old roots, and does not require information
+about branch lengths.
+
+\section{Release replay and formal scope}
+The artifact is the Linux x86-64 v2.0.0 archive with SHA-256
+\texttt{04c1149509e8448d7c1a189d9cfb6bcde913039d98f42cde0ceb558303fa0f7e}.
+Its build-info file identifies commit
+\texttt{d54bbeef6b8876c05e011e84029ac29636cd3d2b}. This is the code revision
+we examined. The release tag resolves to a subsequent metadata commit.
+The replay checks binary candidates with missing and multifurcating
+gene inputs across I1--I4 on CPU. Independent LCA enumeration gives
+unlifted scores 3, 6 and 2, with common offset 24.
+The test also confirms rejection of a top-level three-child input,
+the exact S1 transfer with no complete observed locus, and a five-locus
+example where retaining polytomies selects $AC\mid B$ at a native
+score of 16 and default inference returns $AB\mid C$ at a native
+final score of 15. In both scores the external common leaf contributes
+15. The administrative-star adapter then returns $AC\mid B$ and score
+19, with offset 18. It also checks quoted taxon names and annotated
+input.
+
+Saha and Bayzid and the STELAR-X contributors supply the released
+polytomy kernel and workflow. The-Anh Vu-Le directed the research.
+Lean proves the score offsets and the emitted-transition statements
+using finite labeled trees and leaf paths. The equivalence of feasible
+search outputs, the inference fallback, and native execution are
+established by the manuscript, source analysis and release replay.
+
+\begin{thebibliography}{9}
+\bibitem{original} Anik Saha and Md. Shamsuzzoha Bayzid.
+Scaling coalescent-based species tree inference to 100,000 taxa
+with STELAR-X. \emph{Genome Research}, 2026.
+\href{https://doi.org/10.1101/gr.282257.126}{Journal DOI},
+\href{https://www.biorxiv.org/content/10.1101/2025.11.22.689894v4}{version 4 of the preprint}.
+\bibitem{release} Anik Saha and STELAR-X contributors.
+\href{https://github.com/aaniksahaa/STELAR-X/releases/tag/v2.0.0}{STELAR-X v2.0.0 release}, 18 September 2026.
+\bibitem{native} STELAR-X contributors.
+Version-pinned \href{https://github.com/aaniksahaa/STELAR-X/blob/d54bbeef6b8876c05e011e84029ac29636cd3d2b/src/stelarx/Main.java}{driver},
+\href{https://github.com/aaniksahaa/STELAR-X/blob/d54bbeef6b8876c05e011e84029ac29636cd3d2b/src/stelarx/tree/TreeParser.java}{Newick parser},
+\href{https://github.com/aaniksahaa/STELAR-X/blob/d54bbeef6b8876c05e011e84029ac29636cd3d2b/src/stelarx/partition/PartitionTable.java}{rooted partitions},
+\href{https://github.com/aaniksahaa/STELAR-X/blob/d54bbeef6b8876c05e011e84029ac29636cd3d2b/src/stelarx/dp/DPTable.java}{local transitions},
+\href{https://github.com/aaniksahaa/STELAR-X/blob/d54bbeef6b8876c05e011e84029ac29636cd3d2b/src/stelarx/dp/Inference.java}{inference}
+and
+\href{https://github.com/aaniksahaa/STELAR-X/blob/d54bbeef6b8876c05e011e84029ac29636cd3d2b/src/stelarx/weight/WeightTable.java}{triplet weights}.
+\end{thebibliography}
+\end{document}

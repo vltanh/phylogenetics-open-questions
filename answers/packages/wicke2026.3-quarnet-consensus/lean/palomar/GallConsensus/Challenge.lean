@@ -3,7 +3,6 @@ import Mathlib
 -- Independent copied definitions; no proof-library import.
 namespace GallConsensus
 open Finset
-variable {α : Type*} [DecidableEq α]
 
 def loss {α : Type*} [DecidableEq α] (a b : α) : ℕ := if a = b then 0 else 1
 
@@ -161,6 +160,8 @@ def tfReduce {Fixed : Type*} : PrunedGall Fixed → ReducedQuarnet Fixed
   | .hybridFourPorts o => .cycle (cycleCode o)
   | .ordinaryFourPorts o => .tree (treeCode o)
 
+variable {α : Type*} [DecidableEq α]
+
 inductive Row (α : Type*)
   | cycle (ports : Fin 3 ↪ α) (target : Fin 3) (weight : ℕ)
   | tree (ports : Fin 4 ↪ α) (target : Finset (Fin 4))
@@ -208,8 +209,8 @@ def quartetLoss {m K : ℕ} (g : Gall m) (r : Ranking m)
   (if H.card = 1 then if O.card = 0 then if V.card = 3 then
     loss (middleSet g.variable V) (middleSet (fun x => (r.rank x).val) V) else 0 else 0 else 0) +
   (if H.card = 0 then if O.card = 1 then if V.card = 3 then
-    loss (splitSet (fun x => (g.rank x).val) (insert 0 (variableSet V)))
-      (splitSet (inputRank r) (insert 0 (variableSet V))) else 0 else 0 else 0) +
+    loss (splitSet (fun x => (g.rank x).val) (insert (⟨0, Nat.zero_lt_succ m⟩ : Fin (m + 1)) (variableSet V)))
+      (splitSet (inputRank r) (insert (⟨0, Nat.zero_lt_succ m⟩ : Fin (m + 1)) (variableSet V))) else 0 else 0 else 0) +
   (if H.card = 0 then if O.card = 0 then if V.card = 4 then
     loss (splitSet g.variable V) (splitSet (fun x => (r.rank x).val) V) else 0 else 0 else 0)
 

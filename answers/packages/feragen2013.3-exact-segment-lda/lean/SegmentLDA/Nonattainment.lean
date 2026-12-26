@@ -116,8 +116,8 @@ theorem radius_fisher_bound {ι : Type*} [Fintype ι]
       S = ∑ i, ((r i*f i - (6-r i)*f i)/2 - μ*(r i-3)) := by
         exact Finset.sum_congr rfl (fun i _ => hi i)
       _ = ((∑ i, r i*f i)-(∑ i, (6-r i)*f i))/2 - μ*(∑ i, (r i-3)) := by
-        simp only [div_eq_mul_inv, Finset.sum_sub_distrib, Finset.mul_sum,
-          Finset.sum_mul, sub_mul]
+        rw [Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.sum_div,
+          Finset.sum_sub_distrib]
       _ = (30*d)*(mA-mB) := by rw [haF, hbF, hcenter]; ring
   have hcs := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ
     (fun i => r i-3) (fun i => f i-μ)
@@ -127,7 +127,7 @@ theorem radius_fisher_bound {ι : Type*} [Fintype ι]
     have hp : 0 < (20*d/3) := by positivity
     have hm : (20*d/3)*(135*d*(mA-mB)^2) ≤ (20*d/3)*(6*Q) := by
       nlinarith
-    exact (mul_le_mul_left hp).mp hm
+    exact (mul_le_mul_iff_right₀ hp).mp hm
   have hpool := balanced_scatter_decomposition r (fun i => 6-r i) f
     (60*d) mA mB ha hb haF hbF
   have hleft : (∑ i, (r i+(6-r i))*(f i-(mA+mB)/2)^2) = 6*Q := by
@@ -189,7 +189,8 @@ theorem escaping_score_tendsto (d : ℝ) (hd : 0 < d) :
   have hc : ContinuousAt (fun ε : ℝ => 16/(1680*d+1080*ε^2)) 0 := by
     apply ContinuousAt.div continuousAt_const
     · exact continuousAt_const.add (continuousAt_const.mul (continuousAt_id.pow 2))
-    · norm_num [ne_of_gt hd]
+    · change (1680*d+1080*(0:ℝ)^2) ≠ 0
+      positivity
   have hlim : (16:ℝ)/(1680*d+1080*(0:ℝ)^2) = 1/(105*d) := by
     field_simp [ne_of_gt hd]
     ring

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the submission layout and Lean source agreement without compiling."""
+"""Check the submission layout, target inventory and manuscript scope."""
 import json
 from pathlib import Path
 import runpy
@@ -24,6 +24,7 @@ subprocess.run([sys.executable, str(ROOT / "lean/scripts/sync_challenge_defs.py"
 paper = (ROOT / "docs/paper.tex").read_text()
 assert paper.count(r"\begin{theorem}") == 5
 assert "entire deletion pattern is independent" in paper
-assert "not run" in paper and "Partial" in paper
-print(json.dumps({"layout": "complete", "paper_theorems": 5, "status": "Partial",
-                  "compiled": False, "kernel_checked": False}, indent=2))
+assert "partial" in paper.lower() and "transitive axiom audit" in paper
+assert "Local Comparator" in paper
+print(json.dumps({"layout": "complete", "paper_theorems": paper.count(r"\begin{theorem}"),
+                  "status": "Partial"}, indent=2))

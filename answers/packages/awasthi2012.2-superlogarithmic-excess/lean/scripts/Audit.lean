@@ -1,0 +1,10 @@
+import CubePadding.Solution
+
+#print axioms CubePadding.spanning_budget_iff
+#print axioms CubePaddingChallenge.spanning_budget_iff
+#print axioms CubePadding.optimal_padding_excess
+#print axioms CubePaddingChallenge.optimal_padding_excess
+#print axioms CubePadding.padded_coordinates_vary
+#print axioms CubePaddingChallenge.padded_coordinates_vary
+#print axioms CubePadding.padded_radius_two
+#print axioms CubePaddingChallenge.padded_radius_two

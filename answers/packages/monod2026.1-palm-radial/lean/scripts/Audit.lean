@@ -1,0 +1,5 @@
+import PalmRadial.Results
+
+#print axioms PalmRadialDraft.envelope_dominates_centered_kernel
+#print axioms PalmRadialDraft.rejection_density_identity
+#print axioms PalmRadialDraft.unrooted_coordinate_box

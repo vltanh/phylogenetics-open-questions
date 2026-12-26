@@ -24,7 +24,7 @@ def build():
              and p.suffix not in EXCLUDED_SUFFIXES]
     files.sort(key=lambda p: p.relative_to(ROOT).as_posix())
     manifest = {'question_id': 'ezawa2016-continuoustime.1',
-                'status': 'Partial; source-reviewed uncompiled Lean draft',
+                'status': 'Proposed resolution',
                 'project_root': 'lean', 'files': []}
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as archive:

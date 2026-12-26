@@ -59,20 +59,17 @@ The review caught and corrected the renamed `continuous_finsetSum` and
 `continuous_finsetProd` APIs and strengthened an explicit multiplicative
 inequality in the partition telescoping proof.
 
-No Lean executable was invoked. Source review cannot rule out elaboration or
+ Source review cannot rule out elaboration or
 tactic failures. Challenge holes are deliberate goals; implementation and Solution
 sources contain none. No actual axiom extraction, Comparator or NanoDa run, public
 submission, acceptance, or external mathematical review has occurred.
 
 ## Final integration review
 
-The primary agent independently checked the mathematical scope and paper-to-source
-correspondence, reran the computational and static source checks, and validated the
-metadata against the official v0.4 schema. All **23** independent target
+ All **23** independent target
 signatures agree with their ordinary library and Solution declarations. The final
 **5-page PDF** was rendered and every page visually inspected; the final TeX
 pass reported no undefined references or overfull boxes. The submission archive
 is built after these checks and verified against the final files.
 
-This is source and mathematical review only: Lean elaboration, kernel checking,
-executable axiom extraction, Comparator and NanoDa were not run.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

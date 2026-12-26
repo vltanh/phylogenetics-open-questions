@@ -17,6 +17,7 @@ theorem mass_productLaw_one (v : ι → κ → ℝ) (hv : ∀ i, ∑ a, v i a = 
   rw [mass_productLaw]
   simp [hv]
 
+set_option maxHeartbeats 900000 in
 theorem marginal_productLaw (v : ι → κ → ℝ) (hv : ∀ j, ∑ b, v j b = 1)
     (i : ι) (a : κ) : marginal (productLaw v) i a = v i a := by
   classical
@@ -41,7 +42,7 @@ theorem marginal_productLaw (v : ι → κ → ℝ) (hv : ∀ j, ∑ b, v j b = 
       simp [w]
     · simp [w, h, hv j]
   calc
-    marginal (productLaw v) i a = ∑ x, ∏ j, w j (x j) := by
+    marginal (productLaw v) i a = ∑ x : ι → κ, ∏ j, w j (x j) := by
       unfold marginal
       apply Finset.sum_congr rfl
       intro x _

@@ -1,0 +1,430 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,amssymb,geometry,hyperref}
+\geometry{margin=1in}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\NAE}{\operatorname{NAE}}
+\newcommand{\US}{\mathrm{US}}
+\newcommand{\NP}{\mathrm{NP}}
+\newcommand{\coNP}{\mathrm{coNP}}
+\newcommand{\PP}{\mathrm P}
+\title{Unique trinet display, ordered sides and weighted reconstruction}
+\author{Draft for the phylogenetics open questions catalogue}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We count label-preserving isomorphism classes of rooted 1-nested networks.
+Deciding whether a partial trinet table has exactly one realization is
+$\US$-complete. It is $\NP$-complete if and only if $\NP=\coNP$.
+A parsimonious construction uses only rooted triplets and same-side
+trinets with a common bottom. Every pair of taxa occurs in a report and
+every solution is binary with a single cycle. A cut-based dynamic program
+finds a maximum-weight consistent subcollection, counts all optimal
+networks and produces witnesses in single exponential time in the number
+of taxa. A polynomial minimum-cut heuristic is exact on compatible rooted
+triplets.
+\end{abstract}
+
+\section{Comparison class and certificates}
+Fix a labelled ground set $X$ of size $n\ge3$. Use simple rooted acyclic
+digraphs with all sinks labelled leaves of indegree one. The root has at
+least two children, other vertices of indegree one which are not leaves
+have at least two children, and hybrids have positive outdegree.
+Distinct undirected cycles may meet in at most one vertex. This includes
+the nonbinary networks of Fig.~2 of \cite{hm}. A restriction to three
+taxa retains the paths from their last common stable ancestor, suppresses
+vertices with indegree and outdegree one, and coalesces parallel arcs
+until stable. A realization must give exactly each reported restriction.
+We compare within this class, as in the discussion of Fig.~11
+in \cite[Section 8]{hm}. A stem above the reduced root is immaterial
+and is excluded, as in the recoverability convention of Corollary~1 there.
+
+The comparison class matters. If arbitrary unrecoverable networks
+compete, the literal uniqueness condition of \cite[p.~719]{hm} cannot
+hold. Above an existing root put a new root with children $a,b$, join
+each of $a,b$ to each of $c,d$, give $c,d$ the common child $e$, and
+make the old root a child of $e$. Every restriction starts at or below
+the old root. The new network is admissible as an unrestricted network
+and has more vertices. Even a unary stem would defeat uniqueness if
+distinguished. The results below concern the within-class question.
+
+A complete table determines the network by \cite[Theorem 2]{hm} and
+BuildNet tests and constructs it by Theorem~3 there. Fig.~2 gives
+labelled orbit sizes, in order $T_1,T_2,N_1,\ldots,N_{12}$,
+\[
+3,1,\quad 3,6,3,3,6,6,6,6,3,3,6,6.
+\]
+Indeed the symmetric cherries, opposite sides with single attachments,
+and equal sibling positions allow a swap, the star allows every
+permutation and the remaining roles are distinct. The grammar below
+gives an independent enumeration. Reject incompatible reports on a common
+cell and identify duplicates for exact display. Filling each of the $h$
+absent cells from the 61 labelled types and running BuildNet gives a
+bijection from accepted fillings to realizations, in total time
+$61^h\operatorname{poly}(|I|)$ for explicit input $I$ including $X$.
+The search can return a unique realization or two distinct witnesses of
+ambiguity. The same certificate works in the binary single-cycle class
+by filtering the reconstructed graph.
+
+\section{Blocks and restriction}
+A rooted expression $N$ is a leaf or a vertex bearing a nonempty forest
+$F$ of outgoing units, other than a lone bridge. A unit $U$ is a bridge
+to an $N$ or a cycle. A cycle has an end with a forest and an unordered
+pair of sides. Each side is a possibly empty sequence of vertices, each
+bearing a forest off the cycle. At least one side is nonempty. A forest
+is an unordered nonempty collection of units. Label sets are disjoint
+at each product. Attaching a forest identifies its vertex with the
+specified vertex of the host, allowing cycles to touch.
+
+\begin{lemma}\label{grammar}
+These expressions describe the comparison class uniquely. Restriction
+can be evaluated from the leaves up using empty traces for missing taxa.
+\end{lemma}
+\begin{proof}
+The underlying graph is a cactus. Each nontrivial block is a cycle
+(otherwise a chord or an additional ear would give intersecting cycles
+sharing an edge). A block has a unique entry from the root in the
+block-cut tree. All its vertices are reachable from the entry within
+the block, since excursions through attached components could only
+return at their attachment. A cycle thus has a source at its entry
+and nowhere else, hence precisely one sink on it. Its two directed
+paths to that end give the sides. At each internal point of a side
+there must be an extra outgoing unit by the tree degree condition.
+The end must have outgoing material too. All units carry labels since
+a path ends at a leaf. This proves the description recursively and
+the converse follows by gluing at single vertices. Children of each
+unordered constructor are distinguished by their label sets. In
+particular, there is no hidden symmetry factor. The expression has
+linear size because each branching operation separates nonempty
+label sets and chains of unary constructors have bounded length.
+
+For projection remove empty units and empty side positions. A forest
+used at a free root gives an empty result if empty, the target of its
+bridge if a lone bridge, and a rooted network otherwise. A bridge to
+an empty result vanishes. Keep a cycle when the end and some side
+position survive. If only the end survives the two paths coalesce
+and give a bridge to the free-root result at the end. If the end is
+lost, each surviving side gives a bridge to a chain. Build the chain
+backwards by adjoining a bridge to the rest, when present, to the
+current forest and applying the free-root rule. Both sides empty and
+no end gives the empty forest.
+
+These operations delete precisely the unused paths, contract the
+unary vertices and identify duplicate arcs of an empty pair of sides.
+A unary prefix at the root is stripped. To see that the root is
+correct, a fork with surviving labels in distinct units has no
+strictly lower common dominator. The same holds for a surviving cycle
+with side and end occupied, since the opposite path bypasses the
+occupied side. With the end absent and both sides occupied the claim
+holds for the resulting fork. All other prefixes reduce to a single
+child, so the free-root rule starts the network at the required
+stable ancestor. This also proves the rules in the presence of
+several cycles incident at one vertex.
+\end{proof}
+
+\section{A parsimonious construction}
+Write $T(x,y;z)$ for the tree $xy\mid z$ and $S(x,y;b)$ for a cycle
+with bottom leaf $b$ below the end, one empty side and a side bearing
+$x$ then $y$ from top to bottom. Here $S$ is $S_2$ of \cite{hv}.
+The set-splitting argument of \cite[Theorem 4]{hv} uses cyclic
+precedences. For counting, we need to control where every leaf attaches,
+including the order between clauses.
+
+\begin{theorem}\label{hard}
+There is a polynomial parsimonious reduction from Boolean circuit
+satisfaction to realization, using just $T$ and $S$ with a common $b$
+for all $S$. Each pair of labels occurs together, there is at most one
+report per triple, and every realization has one cycle with individual
+leaves attached at distinct side positions and $b$ below the end.
+\end{theorem}
+\begin{proof}
+Use the not-all-equal predicate $\NAE$. Reserve a symbol $0$ fixed
+false. Use disjunction and complemented wires. For a gate $z=x\lor y$
+impose
+\[
+\NAE(\neg x,z,0),\quad \NAE(\neg y,z,0),\quad \NAE(x,y,\neg z).
+\]
+The first constraints propagate a true input. If both are false the
+last forces $z$ false. For either true input the forced value satisfies
+the last constraint. Require output $o$ by $\NAE(o,0,0)$.
+Replace each formal complement by its own symbol, with
+$\NAE(v,\bar v,\bar v)$ for every wire and constant. This forces
+opposite truth values and gives a unique extension. Add seed blocks
+$(0,\bar 0,v)$ for every symbol including complements and any unused
+input. These impose no restriction on $v$ and the seed for $0$
+itself enforces complementation of the constant. A block means an
+ordered triple required to satisfy $\NAE$. Mark the last slot of
+each seed as representative of $v$. Every input assignment extends
+uniquely through the gates and complement symbols if accepted, and
+has no extension otherwise.
+
+Order all blocks. Within each use the directed triangle on the slots
+$0\to1\to2\to0$. Direct all edges between blocks from earlier to
+later. Write $p\to q$ for this tournament. Slot $p$ has leaves
+$p^+,p^-$ in this order. Besides $b$ there are no other leaves. Give
+the following reports.
+\begin{enumerate}
+\item Give $S(p^+,p^-;b)$ for every slot.
+\item Link each nonrepresentative slot to its representative. For a
+link directed $p\to q$ by the tournament give $S(p^+,q^+;b)$.
+\item For every $p\to q$ give both $T(q^+,q^-;p^-)$ and
+$T(q^+,q^-;p^+)$.
+\end{enumerate}
+The cell types are disjoint, and the last rule covers all pairs
+between slots. The input size is quadratic in the block count.
+
+Consider any realization. Along the block path to $b$, list in order
+the cycles traversed through their end. In a report $S(x,y;b)$ the
+cycle survives from a unique such cycle by Lemma~\ref{grammar}.
+Each of $x,y$ leaves the path at a distinct position of that same
+side, in the specified order. Indeed a visible cycle needs an occupied
+end and an occupied side. Its bottom labels are exactly those below
+its end, and empty positions can disappear but cannot split an
+attachment into two. A leaf hanging off one such cycle cannot hang
+off another on the path. Thus each slot has a layer (cycle index),
+a side and strictly ordered positions, and each link equates layers
+and sides.
+
+An edge $p\to q$ forces the layer of $p$ to be at most that of $q$.
+If $p$ were deeper, $p^-$ would be below the end at $q$, leaving a
+cycle in the first tree report. At equal layers and on the same side,
+$p^-$ must be strictly above $q^+$. Otherwise the chain with its end
+deleted groups the later two leaves, or an attachment tie at one of
+the $q$ positions gives a star or groups leaves at that position.
+In detail, a tie at $q^+$ puts the continuation to $q^-$ in a
+separate outgoing branch there. The two off-side leaves can group
+together, carry a cycle, or separate at that vertex. None gives
+$q^+q^-\mid p^-$. A tie at $q^-$ places both later leaves below
+$q^+$. Thus the required order is strict even for nonbinary hosts.
+
+Weak layer inequalities around each triangle imply equality. Each
+slot links to a representative (or is one), and every representative
+block contains a slot for the constant $0$. Hence all layers agree.
+Orient the sides by declaring the representative of $0$ false.
+Each symbol has one color. A monochromatic triangle would require
+cyclic strict precedence, so the colors satisfy every block.
+
+Every pair of slots on one side is separated and ordered. The
+resulting description determines the graph. All side leaves occupy
+distinct positions, with only $b$ below the end. Any additional
+position, outgoing unit, or structure above the split would need
+another label by Lemma~\ref{grammar}. An attached forest with one
+label can only consist of a bridge to that leaf. This rules out
+refinements as well as extra cycles.
+
+Conversely, use the truth values as sides. Each side has at most
+two slots per block, so the tournament restricted to it is a linear
+order. Put the pairs in that order, consecutively within each pair,
+and put $b$ below the end. The side and link reports follow at once.
+On deleting the bottom, slots on opposite sides separate at the
+split, and a preceding slot on the same side separates before the
+later pair. Both tree reports therefore hold. Reading the oriented
+sides recovers the assignment. This gives the bijection.
+\end{proof}
+
+\begin{theorem}\label{class}
+For arbitrary partial tables, existence is $\NP$-complete, counting
+is $\#\mathrm P$-complete under parsimonious reductions, and exactly
+one realization is $\US$-complete under deterministic polynomial
+many-one reductions. These classifications hold under the restrictions
+of Theorem~\ref{hard}, including when solutions are required to be
+binary with exactly one cycle.
+\end{theorem}
+\begin{proof}
+The class $\US$ of \cite{bg} tests whether a polynomially bounded
+polynomial-time relation has exactly one witness. Multiple witnesses
+are a negative instance, with no promise. Section~1 gives one
+certificate per solution using a fixed cell order and a fixed code
+per labelled type. This proves all upper bounds. Alternatively use
+the canonical expressions of Lemma~\ref{grammar} with a fixed
+serialization. For hardness, for each input to a witness relation
+form the polynomial-size circuit evaluating the deterministic
+verifier on its witness bits. Variable lengths may use a length field
+with canonical zero padding, rejecting other representations. The
+usual time-unrolling uses a layer of configuration bits per step and
+local Boolean updates with initial data fixed except for the witness.
+Only the witness bits are free, so counts are preserved. Apply
+Theorem~\ref{hard}.
+
+Exactly one is the intersection of existence and the complement of
+existence of two different witnesses, so lies in $\mathrm{DP}$.
+Allowing a single dummy accepting input in a disjoint branch makes
+uniqueness equivalent to absence of an original witness. Thus even
+on guaranteed realizable instances the uniqueness test is
+$\coNP$-hard. Membership in $\NP$ would give $\NP=\coNP$.
+Conversely that equality puts $\mathrm{DP}$ in $\NP$ and makes
+$\coNP$-hardness sufficient for $\NP$-hardness. A polynomial
+uniqueness test exists exactly if $\PP=\NP$. In particular there
+can be no general polynomial Aho-type test unless $\PP=\NP$.
+\end{proof}
+
+The restricted construction answers the exclusion of $S_1$ in
+\cite[Section 7]{hv}. It leaves the exclusion of $S_2$ unresolved.
+For the binary existence theorem in that paper this is an alternative
+hardness proof. Its polynomial tiny-cycle algorithm concerns inputs
+excluding both large-cycle shapes.
+
+\section{Exact weighted reconstruction}
+Give each report a nonnegative integer weight. Duplicate reports add
+weight and incompatible reports may coexist. Loss is the total weight
+of reports not displayed exactly.
+
+\begin{theorem}\label{dp}
+Minimum loss, the exact number of optimal networks and representatives
+(up to two) can be computed in $2^{O(n)}\operatorname{poly}(|I|)$
+time and space. With unit weights a positive minimum precludes exact
+display. Otherwise the optimal count tests uniqueness. The algorithm
+also maximizes agreement on noisy dense tables.
+\end{theorem}
+\begin{proof}
+Use binary constructors for the grammar in Lemma~\ref{grammar}.
+At a forest sum split off the unit containing the least label. When
+both sides are present put the side containing the least side label
+first. Lists split at the first item. With $L$ a nonempty list and
+$D$ a nonempty collection of sides, the rules are
+\[
+\begin{array}{rl}
+ N &\to \text{tip}\mid \text{sum}(U,F)\mid \text{cycle}(F,D),\\
+ U &\to \text{bridge}(N)\mid\text{cycle}(F,D),\\
+ F &\to \text{bridge}(N)\mid\text{cycle}(F,D)\mid\text{sum}(U,F),\\
+ L &\to [F]\mid F::L,\\
+ D &\to \{L\}\mid\{L,L\}.
+\end{array}
+\]
+Thus derivations are disjoint and products are unrestricted for fixed
+child sets. Unary steps at unchanged support are acyclic.
+
+For each sort the trace on no marked leaf is empty and on one marked
+leaf is unique. In a forest or unit the latter is a bridge to the leaf,
+in a list or side collection a singleton of the corresponding sort.
+This follows directly from the projection rules. On two markers
+$0,1$ the domains for $N,F,U,L,D$ have sizes bounded respectively by
+$3,6,6,8,9$. A rooted pair is a fork or an oriented triangle. A forest
+may in addition be a lone bridge to such a network. A projected unit
+can give a forest when a cycle loses its bottom. A list also permits
+two separate positions in either order, and the side collection also
+permits opposite sides. Empty positions disappear. The order conventions
+for full expressions impose no restrictions on the smaller traces.
+
+At a state of sort $R$ with label set $Y$, remember for each
+$z\in X\setminus Y$ a map from the two-marker domain of $R$ to
+complete trinets on $0,1,2$. It gives the result for that pair and
+external marker $2$ at $z$. Markers $0,1$ are assigned in increasing
+label order. Charge this state for all reports with at least two
+labels in $Y$. Those entirely inside use the ordinary free-root
+projection. For $F,U$ this means taking a free root on the resulting
+forest, for $L$ forming a chain and for $D$ joining the chains at
+the split with empty bottom. All ancestors with empty siblings leave
+this normalized result unchanged by Lemma~\ref{grammar}. The initial
+state is $N$ on $X$ with no maps.
+
+Given a rule and a partition, construct a child's map for $z$ by
+putting its pair trace in that child. If $z$ is in the sibling, join
+with the sibling's singleton trace for $2$ and normalize at the parent.
+Otherwise join with the empty trace and apply the parent's map for $z$.
+Unary rules use the second case. Reordering sides or units during
+projection always uses the restricted structures. The maps need not
+know any unmarked subtree. If the pair splits between children and
+$z$ is external to the parent, use both singleton traces and the parent
+map to charge the loss locally. Every other report in the state goes
+to exactly one child since no triple can have two labels in each.
+Singleton states have zero loss and one derivation.
+
+It follows by induction that each product takes the local loss plus
+child minima and multiplies child multiplicities. Minimize over
+partitions and rules, adding the counts on ties. Having up to two
+representatives per child suffices by injectivity and disjointness.
+Each external map has a constant number of possibilities, giving
+single exponential state count. Partition enumeration costs at most
+another single exponential factor. Counts have $O(n\log(n+1))$ bits by
+the linear expression size over a fixed alphabet with labelled leaves.
+This proves the bit complexity claim.
+\end{proof}
+
+\section{Aho cuts and a polynomial construction}
+For a forest sum on $Y$, build a graph from the reports entirely in
+$Y$. A common root unit of the reported trinet forces its leaves to
+stay together across the sum if the report is to survive. Indeed,
+when both parts survive, their units are juxtaposed at the root and
+no unit can span the parts. For a triplet this gives exactly the
+Aho edge on the cherry. A root cycle containing all leaves of a
+report forces the whole triple together. At zero loss a sum must
+respect every connected component. A connected graph rules out the
+sum but still permits the cycle alternative.
+
+Give the forced pair edge capacity $2w$ or the forced triple triangle
+capacity $w$ per edge for weight $w$. Stars contribute nothing.
+The capacity crossing a cut is twice the weight of reports violating
+these requirements. This is a lower bound on twice the loss. Try
+sum cuts in increasing capacity, pruning only above twice the incumbent.
+This keeps tied optimal counts. The first sum cut is a global minimum
+cut since either side containing the least label can serve as the
+distinguished unit on its label set. The exact recursion retains the
+other constructors and may require positive cuts.
+
+\begin{lemma}
+On rooted triplet input a polynomial minimum-cut construction displays
+all positive-weight reports if they are jointly tree-compatible.
+\end{lemma}
+\begin{proof}
+On a nonsingleton set take a global minimum cut and recurse on both
+parts. One may minimize source-to-sink cuts from a fixed label over
+all other sinks using shortest augmenting paths. Score, on the current
+subset, a fork on the results, each triangular cycle with one result
+hanging by a bridge on the side and the other below the end, and
+the union of their root forests (use a bridge for a singleton).
+Take minimum loss, preferring the fork on ties. Each option is legal
+by Lemma~\ref{grammar}. There are linearly many recursive calls and
+the cut and scoring operations are polynomial.
+
+For rooted triplets compatible with a tree, the root partition of
+a witnessing reduced tree gives a zero cut at every restriction.
+An arbitrary minimum cut then keeps each reported cherry together.
+Crossing triplets are satisfied by the fork and internal ones by
+induction, so it is chosen. For general reports this construction is
+a heuristic. Its candidate can bound the exact search at the root,
+but a single greedy split need not represent all possible solutions.
+\end{proof}
+
+\section{Verification scope}
+In \texttt{TrinetOrder}, \texttt{Layers} derives common depth, strict
+separation, model extraction and rigidity of the side order from
+\texttt{Fits}. This predicate records the report implications for
+layers, sides and endpoint positions in Theorem~\ref{hard}.
+\texttt{Construction} proves the gate identity, transitivity within
+a color, the predecessor-rank construction and the bijection for
+layouts under the graph interface. That interface requires valid
+layouts for realizations, injectivity of the separated side-order
+description and realizability of packed valid colors.
+\texttt{Tables} proves the complement and seed identities, the
+completion correspondence given dense correctness and injectivity,
+the alphabet-based bound, the dummy witness and the exact-one
+intersection. \texttt{Dynamic} proves the local routing identity,
+summation, product and alternative rules for attained minima and
+multiplicities, and the weighted cut and pruning inequalities.
+
+The graph arguments including Lemma~\ref{grammar}, the interpretation
+of the reports, the circuit and instance construction, dense decoding,
+the trace domains, complexity bounds and the polynomial heuristic are
+mathematical arguments in this paper. The accompanying programs test
+the constructions separately. They are not code extracted from the
+proofs.
+
+\begin{thebibliography}{9}
+\bibitem{hm} K. T. Huber and V. Moulton.
+Encoding and constructing 1-nested phylogenetic networks with trinets.
+\emph{Algorithmica} 66 (2013), 714--738.
+\href{https://doi.org/10.1007/s00453-012-9659-x}{Publisher}.
+\bibitem{hv} K. T. Huber, L. van Iersel, V. Moulton, C. Scornavacca and T. Wu.
+Reconstructing phylogenetic level-1 networks from nondense binet and trinet sets.
+\emph{Algorithmica} 77 (2017), 173--200.
+\href{https://doi.org/10.1007/s00453-015-0069-8}{Publisher}.
+\bibitem{bg} A. Blass and Y. Gurevich.
+On the unique satisfiability problem.
+\emph{Information and Control} 55 (1982), 80--88.
+\href{https://doi.org/10.1016/S0019-9958(82)90439-9}{Publisher}.
+\end{thebibliography}
+\end{document}

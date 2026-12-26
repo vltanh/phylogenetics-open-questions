@@ -1,7 +1,7 @@
 import Mathlib
 
-/-! Literal finite profile-path witnesses. No compilation or kernel checking has
-been performed. Every finite certificate below uses `decide`, never native code.
+/-! Literal finite profile-path witnesses.
+Every finite certificate below uses `decide`, never native code.
 The alphabet, score, legal paths, and complete path enumeration are explicit. -/
 namespace GuideTies.Witnesses
 
@@ -110,7 +110,7 @@ def columns (rows : List (List Letter)) : Columns :=
 
 /-- Restore the original labels after merging a selected pair first. -/
 def reorder (order : List Nat) (cs : Columns) : Columns :=
-  cs.map fun c => order.map (fun i => c[i]?.getD gap)
+  cs.map fun c => order.map (fun i => List.getD c i gap)
 
 structure Case where
   first : List Letter
@@ -183,9 +183,30 @@ def unstableCases : List Case :=
    ⟨word0, wordUnstable, word1, straight, straight, [0, 2, 1], unstableStraight⟩,
    ⟨word1, wordUnstable, word0, shiftedPair, shiftedFinal, [2, 0, 1], unstableShifted⟩]
 
-/-- All six guides have unique intermediate and final profile optima. -/
+private def pathRows : Nat → Nat → List Path :=
+  Nat.rec (motive := fun _ => Nat → List Path)
+    (Nat.rec (motive := fun _ => List Path) [[]] (fun _ xs => xs.map (right :: ·)))
+    (fun _ row => Nat.rec (motive := fun _ => List Path)
+      ((row 0).map (left :: ·))
+      (fun n ys => (row n).map (diagonal :: ·) ++
+        (row (n + 1)).map (left :: ·) ++ ys.map (right :: ·)))
+
+private theorem paths_eq_rows (m n : Nat) : paths m n = pathRows m n := by
+  induction m generalizing n with
+  | zero =>
+    induction n with
+    | zero => rw [paths]; rfl
+    | succ n ih => rw [paths, ih]; rfl
+  | succ m ih =>
+    induction n with
+    | zero => rw [paths, ih]; rfl
+    | succ n ihn => rw [paths, ih, ih, ihn]; rfl
+
+/-- Every guide has unique intermediate and final profile optima. -/
 theorem all_cases_checked : (stableCases ++ unstableCases).all checked = true := by
-  decide
+  unfold checked uniqueBest
+  simp only [paths_eq_rows]
+  decide +kernel
 
 def candidateScores (c : Case) : Int × Int :=
   (score 1 1 (singleton c.first) (singleton c.second) c.firstPath,
@@ -197,7 +218,8 @@ theorem exact_candidate_scores :
   decide
 
 theorem literal_path_counts : (paths 5 5).length = 1683 ∧ (paths 6 5).length = 3653 := by
-  decide
+  simp only [paths_eq_rows]
+  decide +kernel
 
 theorem distinct_sequences :
     [word0, word1, wordStable].Nodup ∧ [word0, word1, wordUnstable].Nodup := by

@@ -11,9 +11,9 @@ variable {n E : Type*} [Fintype n] [Fintype E] [DecidableEq n]
 /-- The elementary spectral inequality used for the certificate. -/
 theorem logdet_le_trace_sub_card (K : Matrix n n ℝ) (hK : K.PosDef) :
     Real.log K.det ≤ K.trace - Fintype.card n := by
-  rw [hK.isHermitian.det_eq_prod_eigenvalues,
-    Real.log_prod (fun i _ => (hK.eigenvalues_pos i).ne'),
-    hK.isHermitian.trace_eq_sum_eigenvalues]
+  rw [hK.isHermitian.det_eq_prod_eigenvalues, hK.isHermitian.trace_eq_sum_eigenvalues]
+  simp only [RCLike.ofReal_real_eq_id, id_eq]
+  rw [Real.log_prod (fun i _ => (hK.eigenvalues_pos i).ne')]
   calc
     (∑ i, Real.log (hK.isHermitian.eigenvalues i)) ≤
         ∑ i, (hK.isHermitian.eigenvalues i - 1) :=

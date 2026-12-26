@@ -1,0 +1,94 @@
+version: v0.4
+project:
+  name: Certifying fragment anchors and divide-and-conquer alignment cuts
+  description: An affine projected sum-of-pairs certificate for hard fragment anchors
+    and recursive prefix cuts.
+  authors:
+  - The-Anh Vu-Le
+  - OpenAI Codex
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.QM
+  msc2020:
+  - 68W32
+  - 92D20
+  - 05C85
+sources:
+- title: Certifying fragment anchors and divide-and-conquer alignment cuts
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: other
+- title: Multiple sequence alignment with the divide-and-conquer method
+  authors:
+  - Jens Stoye
+  type: article
+  id: doi:10.1016/S0378-1119(98)00097-3
+  location: Section 2.3, pp. GC47–GC48 and Section 4, p. GC55
+  relationship: background
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Nine draft statements with nine explicit unfinished proofs.
+  sorry_count: 9
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6
+    framework: OpenAI Codex
+    tool_setup: Primary source audit, affine alignment recurrences, graph cut bounds,
+      integer checks and Lean draft.
+fidelity:
+  divergences: Lean uses nonnegative substitution scores and extended nonnegative
+    reals to express impossible avoidance. The two-tile transfer gives the induction
+    step for longer partitions. Operation counts, the dense minimum-cut implementation,
+    and the fragment proposal heuristics are in the manuscript and checker.
+review:
+  status: self-assessed
+  notes: Lean and Comparator compilation were deferred.
+alignment:
+  namespace: AnchorTilesChallenge
+  statements:
+  - source: Theorem 4, affine replay composes using the outgoing gap direction
+    lean: AnchorTilesChallenge.pair_replay_append
+    module: AnchorTiles.Solution
+    status: draft
+  - source: Theorem 4, a full-column anchor resets the pair state
+    lean: AnchorTilesChallenge.full_column_resets
+    module: AnchorTiles.Solution
+    status: draft
+  - source: Theorem 4, exact minimum over the intermediate pair-gap modes at a cut
+    lean: AnchorTilesChallenge.exact_two_tile_transfer
+    module: AnchorTiles.Solution
+    status: draft
+  - source: Lemma 1, exact antidiagonal avoidance formula for a pair prefix
+    lean: AnchorTilesChallenge.rank_complement
+    module: AnchorTiles.Solution
+    status: draft
+  - source: Lemma 1, exact crossing-label avoidance formula for a pair match
+    lean: AnchorTilesChallenge.match_complement
+    module: AnchorTiles.Solution
+    status: draft
+  - source: Lemma 2, all pair projections visit the cut precisely if the full alignment
+      does
+    lean: AnchorTilesChallenge.cut_projection_equivalence
+    module: AnchorTiles.Solution
+    status: draft
+  - source: Lemma 2, lower bound for omitting a multiple-alignment cut
+    lean: AnchorTilesChallenge.cut_omission_bound
+    module: AnchorTiles.Solution
+    status: draft
+  - source: Lemma 3, weighted minimum-cut lower bound for omitting a full anchor column
+    lean: AnchorTilesChallenge.anchor_omission_bound
+    module: AnchorTiles.Solution
+    status: draft
+  - source: Theorem 5, global score and strict certificate from the constrained optimum
+    lean: AnchorTilesChallenge.plan_certificate
+    module: AnchorTiles.Solution
+    status: draft

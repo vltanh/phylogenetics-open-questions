@@ -47,7 +47,7 @@ def build() -> tuple[bytes, str, dict]:
         "payload_files": len(payloads),
         "manifest": "manifest.sha256",
         "reproducible": True,
-        "lean_status": "source-reviewed; uncompiled",
+        "lean_status": "see the catalogue assessment for this source revision",
         "submission_status": "prepared; not submitted",
     }
     return data, manifest, report

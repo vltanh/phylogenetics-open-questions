@@ -119,5 +119,5 @@ for cov in [[[2,.4],[.4,1]],[[1,-.6],[-.6,3]]]:
 
 result={'checks':counts,'max_independent_derivative_error':max_derivative_error,
         'max_central_formula_difference':max_density_error,
-        'status':'passed','lean_compilation':'not run','numerics':'non-certified regression checks'}
+        'status':'passed','numerics':'non-certified regression checks'}
 print(json.dumps(result,indent=2))

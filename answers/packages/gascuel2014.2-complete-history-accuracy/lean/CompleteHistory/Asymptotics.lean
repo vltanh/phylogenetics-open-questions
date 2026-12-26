@@ -1,12 +1,6 @@
 import CompleteHistory.Defs
 
-/-!
-Exact scalar bounds for complete-history accuracy.
-
-This is a source-reviewed proof draft. No compilation or kernel replay has been
-performed. The probability-to-recurrence bridge is proved in the other modules;
-this file works with precisely the recurrence in `CompleteHistory.Defs`.
--/
+/-! Bounds on the dominant root and complete-history accuracy. -/
 
 namespace CompleteHistory
 

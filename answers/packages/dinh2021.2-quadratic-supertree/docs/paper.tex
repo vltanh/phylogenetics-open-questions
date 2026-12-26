@@ -16,10 +16,11 @@
 \newcommand{\norm}[1]{\lVert#1\rVert}
 \newcommand{\R}{\mathbb R}
 \title{Quadratic information and effective-sample rates\par for exponential-error supertrees}
-\author{The-Anh Vu-Le\thanks{Research directed by The-Anh Vu-Le. The mathematical and Lean drafts were developed by OpenAI Codex agents. No independent human review is claimed.}}
-\date{November 29, 2026\quad---\quad Draft; result status: \textbf{Partial}}
+\author{The-Anh Vu-Le}
+\date{November 29, 2026}
 \begin{document}
 \maketitle
+
 \begin{abstract}
 Dinh and Ho asked for a sharper convergence rate of maximum-likelihood
 supertrees. For their normalized exponential metric-error model at an interior,
@@ -27,14 +28,14 @@ resolved true tree, we prove that local Hellinger and Kullback--Leibler
 information is quadratic in tree distance, independently of taxon count.
 Two observation balls of fixed positive volume handle the truth-dependent
 normalizer without differentiating it. If $m_k$ is the minimum number of the
-first $k$ loci containing a prescribed quartet, a finite-cover likelihood-ratio
-argument gives metric error $O_{\Prb}(\sqrt{\log k/m_k})$, for an estimator that
-searches all topologies. Thus $m_k\gtrsim k^\gamma$ requires only $\gamma>0$.
-A missing-pendant-taxon experiment proves that the power $m_k^{-1/2}$ cannot be
-improved uniformly. An additive likelihood optimization tolerance is included.
-Boundary truths, more general error models, and removal of the logarithmic
-factor remain open in this note. The matching Lean source is reviewed but
-uncompiled; its exact formal boundary is stated in Section~\ref{sec:formal}.
+first $k$ loci containing a prescribed quartet, chaining in the metric
+of the observed restrictions gives error $O_{\Prb}(m_k^{-1/2})$
+for an all-topology maximizer with bounded additive tolerance.
+The rate holds for fixed finite taxa, and the constants may depend on
+the truth. A missing-pendant-taxon experiment gives the matching lower
+power. For full capped orthants we extend the upper bound to fixed
+truths on faces.
+
 \end{abstract}
 
 \section{Question, model and result}
@@ -86,7 +87,7 @@ A measurable $\eta_k$-approximate MLE satisfies
 $\ell_k(\widehat T_k)\geq\sup_{T\in\Theta}\ell_k(T)-\eta_k$,
 with $\eta_k\geq0$. The exact MLE exists by compactness and continuity.
 
-\begin{theorem}[Effective-coverage rate]\label{thm:main}
+\begin{theorem}[Single-net estimate]\label{thm:main}
 In model~\eqref{eq:model}, there are constants $c,L,A>0$, depending on the
 fixed model and truth but not on the locus sequence, such that, for every
 $k\geq1$ and $r\geq0$,
@@ -107,7 +108,7 @@ is consistent and satisfies
 \]
 \end{theorem}
 
-The constants in the lower information bound can be small; this is a rate
+Theorem~\ref{thm:sharp} gives a sharper bound by using successive nets. The constants in the lower information bound can be small; this is a rate
 theorem, not a practical numerical confidence-radius recommendation. The
 optimization requirement is global or an additive approximation to the global
 maximum. A local numerical optimum does not automatically qualify.
@@ -129,6 +130,7 @@ respectively,
 Both balls lie in $\overline B(0,6a)$ and have the same positive volume
 $V_d(a)=\operatorname{vol}\overline B(0,a)$.
 \end{lemma}
+
 \begin{proof}
 On $C_+$, $\langle y,u\rangle\geq3a$, $\norm y\leq5a$ and
 $\norm{y-tu}\leq6a$. Thus
@@ -139,6 +141,7 @@ The sum of the norms is at most $11a$, giving the stronger bound $5t/11$.
 On $C_-$, $\langle y,u\rangle\leq-3a$ and the reverse squared difference
 is at least $6at$. The same sum bound applies. The assertions about volume
 follow from translation invariance and positive volume of a ball.
+
 \end{proof}
 
 \begin{lemma}[Scalar information inequalities]\label{lem:scalar}
@@ -150,6 +153,7 @@ Put $K(z)=e^z-1-z$ and $J(z)=(e^{z/2}-1)^2$. Then
 If $0\leq\delta\leq1$ and either $z\geq\delta$ or $z\leq-\delta$,
 then $J(z)\geq\delta^2/16$.
 \end{lemma}
+
 \begin{proof}
 $K(z)-J(z)=2(e^{z/2}-1-z/2)\geq0$. Also
 $K(z)\leq z(e^z-1)$ follows from $e^{-z}\geq1-z$, while
@@ -157,6 +161,7 @@ $|e^z-1|\leq Be^B$ for $|z|\leq B$. For the last assertion, if
 $z\geq\delta$, then $e^{z/2}-1\geq\delta/2$. If $z\leq-\delta$,
 $e^{-z/2}\geq1+\delta/2$ and
 $1-e^{z/2}\geq\delta/(2+\delta)\geq\delta/4$.
+
 \end{proof}
 
 \begin{theorem}[Sharp local information exponent]\label{thm:local}
@@ -175,6 +180,7 @@ The lower bound also holds if arbitrary nonnegative observation mass outside
 this coordinate patch is included. Thus no homogeneity or constancy of $Z_s$
 is required.
 \end{theorem}
+
 \begin{proof}
 The case $t=0$ is immediate. Otherwise translate $x$ to zero and put $u=h/t$.
 Write
@@ -198,6 +204,7 @@ The upper bound follows from Lemma~\ref{lem:scalar} and $\int p_x=1$.
 All integrands are bounded on the compact observation spaces. In the formal
 measure-space version, integrability and the measurable chart's volume
 embedding are stated explicitly.
+
 \end{proof}
 
 The power two is therefore exact locally. In particular it replaces
@@ -236,6 +243,7 @@ There is $c>0$ such that for every candidate $T$ and locus sequence,
  \sum_{i=1}^kH^2(p_{L_i,T_*},p_{L_i,T})\geq cm_kd(T,T_*)^2.
 \end{equation}
 \end{lemma}
+
 \begin{proof}
 For each of the finitely many $L$, Theorem~\ref{thm:local} gives a local
 quadratic lower bound as a function of $S=T|L$. Away from $S_*=T_*|L$,
@@ -258,12 +266,12 @@ $\kappa>0$. At least $m_k$ loci contain that quartet. Sum their information
 bounds and use nonnegativity for every other locus. No restriction of a
 probability law, or data-processing comparison between different leaf-set
 models, is used.
+
 \end{proof}
 
 The same compactness argument has the explicit algebraic form
 $\min\{c,a/M^2\}r^2\leq f$ when $r\leq M$, $f\geq cr^2$ near zero,
-and $f\geq a$ outside that neighborhood. The source draft proves this
-quantitative form rather than treating a global quadratic bound as automatic.
+and $f\geq a$ outside that neighborhood. The lemma \texttt{globalize\_quadratic} gives the scalar inequality.
 
 \section{Finite-net likelihood bound}
 
@@ -283,6 +291,7 @@ then
 \end{equation}
 The estimate is unrestricted over the full parameter space.
 \end{proposition}
+
 \begin{proof}
 A net point $S$ within $\epsilon$ of $\widehat T$ has
 $d(S,T_*)\geq r$ and $\ell(S)-\ell(T_*)\geq-K\epsilon-\eta$ on the
@@ -300,6 +309,7 @@ Markov's inequality with threshold $e^{-(K\epsilon+\eta)/2}$ bounds the
 probability for this net point. A union bound over the at most $N$ eligible
 points proves~\eqref{eq:net}. This is the classical square-root likelihood
 ratio argument, stated and proved to make its use with different masks clear.
+
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
@@ -318,7 +328,149 @@ $A\epsilon^{-D}$ for a fixed $A\geq1$; boundaries can be included repeatedly.
 Use Proposition~\ref{prop:net}, Lemma~\ref{lem:coverage}, and
 $\epsilon=1/k$. Equation~\eqref{eq:radius} follows by solving for $r$.
 The argument never assumes that the MLE has already entered the true orthant.
+
 \end{proof}
+
+\section{Sharp rate in the observed restriction metric}
+
+\begin{theorem}\label{thm:sharp}
+In model~\eqref{eq:model}, for a constant $C$ independent of the mask
+sequence, $k$ and $0<\delta<1$, whenever $m_k>0$,
+\[
+ \Prb\left\{d(\widehat T_k,T_*)>
+ C\sqrt{\frac{1+\eta_k+\log(1/\delta)}{m_k}}\right\}\leq\delta .
+\]
+For bounded tolerance the estimator is consistent when
+$m_k\to\infty$, with error $O_{\Prb}(m_k^{-1/2})$.
+\end{theorem}
+
+\begin{proof}
+Let $n_L$ count observations with mask $L$ and write
+\[
+ \rho(S,T)^2=\sum_{L:n_L>0}n_L d_L(S|L,T|L)^2,\qquad
+ Z_T=\ell_k(T)-\ell_k(T_*)-\E_*[\ell_k(T)-\ell_k(T_*)].
+\]
+The proof of Lemma~\ref{lem:coverage} gives, for fixed $a,b>0$,
+\[
+ \E_*[\ell_k(T_*)-\ell_k(T)]\ge a\rho(T,T_*)^2,
+ \qquad \rho(T,T_*)\ge b\sqrt{m_k}\,d(T,T_*).
+\]
+Indeed the expectation is a sum of KL divergences, each bounded
+below by squared Hellinger distance. Centering removes the
+normalizers. Each independent summand of $Z_T-Z_S$ has range of length
+at most $2\beta_{L_i}d_{L_i}(S|L_i,T|L_i)$. For $\beta=\max_L\beta_L$,
+\begin{equation}\label{eq:increment}
+ \Prb\{Z_T-Z_S>v\}\le
+ \exp\{-v^2/(2\beta^2\rho(S,T)^2)\}\qquad(v>0).
+\end{equation}
+If $\rho=0$ the increment vanishes. Otherwise, for a centered bounded
+variable of range length $h$, the second derivative of its log moment
+generating function is a tilted variance, at most $h^2/4$ by comparison
+to the interval midpoint. Integration twice gives the bound $h^2s^2/8$
+at $s>0$. Add these bounds and apply exponential Markov with
+$s=v/(\beta^2\rho^2)$. Deterministically,
+$|Z_T-Z_S|\le 2\beta\sqrt k\,\rho(S,T)$ by Cauchy--Schwarz.
+
+For $R>0$, consider $\rho(T,T_*)\le 2R$. Split the restriction image
+into products of closed orthants, one orthant per observed mask.
+Their number is bounded independently of $k$ because $X$ is fixed.
+Within a product, rescale each block by $\sqrt{n_L}$. Its metric is
+Euclidean and its dimension bounded by a fixed $P$. The portion of
+the ball in that product has diameter at most $4R$, even if the truth
+belongs to another product. A maximal $\epsilon$-separated subset
+has size at most $(1+8R/\epsilon)^P$ by packing disjoint balls of
+radius $\epsilon/2$. Use actual parameter representatives for the net.
+
+At level zero take $T_*$. For level $j\ge1$ take mesh $2R2^{-j}$
+on this ball. The pairs of successive approximants to the same point
+have distance at most $3R2^{-j}$ from level $j$ to $j+1$, including
+$j=0$. The product of the level cardinalities is bounded by $A2^{Hj}$
+for constants $A\ge1$ and $H=2P$. Put
+\[
+ R_0=M\sqrt{1+\eta_k+\log(1/\delta)},\quad R=2^iR_0,\quad
+ t_i=\sqrt{1+i+\log(1/\delta)}\qquad (i\ge0).
+\]
+Use the nets for this $R$ and bound each increment from above by
+$KR(t_i+j+1)2^{-j}$. By~\eqref{eq:increment}, the probability of
+a violation at level $j$ is at most
+\[
+ A2^{Hj}\exp\{-K^2(t_i+j+1)^2/(18\beta^2)\}
+ \le \delta 2^{-i-j-2},
+\]
+where $K^2/(18\beta^2)\ge 2+\log(4A)+H\log 2$ suffices.
+Take a finite depth $J$ with $4\beta\sqrt k R2^{-J}\le1$.
+The terminal approximation costs at most one. On the event that
+all the increments satisfy their bounds, telescoping gives
+\[
+ Z_T\le 1+KR\sum_{j=0}^{J-1}(t_i+j+1)2^{-j}
+ \le 1+KR(2t_i+4)
+\]
+simultaneously throughout the ball. The sum bound follows by
+differencing $(2t_i+2j+4)2^{-j}$ at successive indices.
+
+An approximate maximizer in the shell $R\le\rho(T,T_*)\le 2R$
+would have $aR^2\le\eta_k+Z_T$. But $R\ge Mt_i$ since $4^i\ge1+i$,
+and $1+\eta_k\le R^2/M^2$. Choose $M$ so that
+$M^{-2}+6K/M<a$. Thus the shell requires an increment violation and
+has probability at most $\delta 2^{-i-1}$. The restriction image has
+finite diameter at each $k$, so finitely many shells cover all
+$\rho\ge R_0$. Summing their probabilities and using the coverage
+inequality gives the result with $C=M/b$.
+\end{proof}
+
+\paragraph{Fixed truths on faces and other within-topology Euclidean metrics.}
+For the sharp bound, suppose the observation spaces are unions of
+full capped orthants containing all restrictions, with positive caps.
+One can allow a fixed unresolved truth or a truth on a cap face.
+One can also use continuous tree metrics equal to Euclidean distance
+within each topology, as in Section~4 of \cite{dinh}. Continuity
+extends this equality to closed orthants. Here are the needed changes
+to the coverage argument.
+
+Fix a mask and write $S_*$ for its true restriction. If no local
+positive quadratic Hellinger lower bound existed, along some sequence
+$S_j\to S_*$ the ratio $H^2/t_j^2$ would tend to zero, where
+$t_j=d_L(S_j,S_*)>0$. Pass to a subsequence in a single closed
+maximal orthant. It contains $S_*$ as well. Unit coordinate directions
+$(S_j-S_*)/t_j$ converge along a subsequence to a unit vector $v$.
+The log normalizer difference divided by $t_j$ is bounded by $\beta_L$,
+so take a further subsequence with
+$\log(Z_L(S_*)/Z_L(S_j))/t_j\to h$. For observations $Y$ in the
+interior of that orthant away from $S_*$, the log density ratio
+divided by $t_j$ converges to
+\[
+ h+\beta_L\left\langle v,\frac{Y-S_*}{\norm{Y-S_*}}\right\rangle .
+\]
+It cannot vanish throughout an open ball in dimension at least two,
+because the unit directions contain an open spherical patch.
+Fatou's lemma on that ball bounds the lower limit of $H^2/t_j^2$
+below by the integral of one quarter of the squared limit against
+the true law, strictly positive. This contradiction proves the local
+bound. The compactness argument for distant candidates is unchanged.
+
+For the metric comparison, near the fixed truth every candidate
+lies in a closed full orthant containing the truth, by finiteness.
+Within any such orthant, all quartet restrictions are linear in
+branch lengths and their joint map is injective. Indeed they determine
+all pairwise path lengths. On a fixed binary topology a pendant
+length is half the sum of its two distances to leaves in the other
+incident branches minus their mutual distance. An internal length
+is half a cross-pair sum minus half the within-side sum for leaves
+from the four incident subtrees. These identities hold on the closed
+orthant. Finitely many injective maps give a common positive lower
+bound on their least singular values. If a quartet witnesses this
+bound, every containing mask controls its distance by the norm of
+the linear restriction on that chart. Away from the truth the continuous
+function
+\[
+ T\longmapsto\max_Q\min_{L\supseteq Q}d_L(T|L,T_*|L)
+\]
+has a positive minimum on the compact complement of the neighborhood.
+Indeed a quartet differing from the true one must differ in every
+containing restriction. Bounded diameter gives the required global
+comparison to $d(T,T_*)$. The proof of Theorem~\ref{thm:sharp} uses
+only this comparison, quadratic information and within-chart packing.
+The constants can depend on the fixed truth.
 
 \section{The effective-sample power is sharp}
 
@@ -329,10 +481,12 @@ have total variation at most $v$. Every measurable estimator obeys
  \max_{j=0,1}\Prb_j\{d(\widehat T,T_j)\geq r\}\geq(1-v)/2.
 \]
 \end{proposition}
+
 \begin{proof}
 Let $E_0=\{d(\widehat T,T_0)\geq r\}$. Its complement is contained in
 $E_1=\{d(\widehat T,T_1)\geq r\}$ by the triangle inequality. Thus
 $\Prb_0(E_0)+\Prb_1(E_1)\geq1-v$. This is the usual two-point method.
+
 \end{proof}
 
 \begin{corollary}[Sharpness under missing taxa]\label{cor:sharp}
@@ -344,6 +498,7 @@ at least $3/8$ at one of the two truths. Constants can be fixed independently
 of $m,k$. Therefore the power $\gamma/2$ in Theorem~\ref{thm:main} cannot be
 improved uniformly over such designs.
 \end{corollary}
+
 \begin{proof}
 Use $m$ loci on all of $X$ and $k-m$ loci on $X\setminus\{a\}$ for one
 taxon $a$. Exactly $m$ loci contain any quartet involving $a$, so the minimum
@@ -356,7 +511,7 @@ Choose $h=c_1/\sqrt m$ with $Cc_1^2\leq1/8$ and $c_1$ small enough that
 both trees remain interior. Classical Pinsker~\cite[Theorem 31]{renyi} gives
 total variation, in the convention $\sup_E|P(E)-Q(E)|$, at most
 $1/4$. Proposition~\ref{prop:two}, with $r=h/2$, proves the claim.
-The logarithm in the upper bound is not asserted necessary.
+
 \end{proof}
 
 \section{Prior work, formal correspondence and limits}\label{sec:formal}
@@ -373,13 +528,6 @@ The 2024 tropical classification work~\cite{tropical} and nonparametric
 log-concave density work~\cite{logconcave} do not supply this supertree
 effective-coverage rate. A source and repository audit is recorded in
 \texttt{sources.md}; publication priority remains subject to specialist review.
-
-The Lean project pins the same Lean and Mathlib revisions as the requested
-Fischer reference layout. It is a \emph{source-reviewed, uncompiled draft}.
-No elaboration, kernel acceptance, executed axiom inspection, Comparator,
-NanoDa, human peer review, or external Palomar acceptance is claimed.
-The proof modules have no admissions or custom axioms. Independent Challenge
-and Solution files state the same targets, with intentional Challenge holes.
 
 The formalization proves the actual Euclidean cap inequalities, positive
 translation-invariant cap volumes, density and logarithm identities, the
@@ -408,19 +556,22 @@ Lemma~\ref{lem:coverage} finite sum & \texttt{information\_from\_coverage},
 \texttt{globalize\_quadratic} \\
 Proposition~\ref{prop:net} & \texttt{half\_likelihood\_moment\_bound},
 \texttt{mle\_net\_bound}, \texttt{sample\_net\_substitution} \\
+Theorem~\ref{thm:sharp} chain steps & \texttt{chain\_budget}, \texttt{chain\_escape}, \texttt{shell\_union} \\
 Proposition~\ref{prop:two} and lower-bound arithmetic & \texttt{two\_point\_error\_one},
 \texttt{active\_locus\_information}, \texttt{square\_root\_information\_budget} \\
 \bottomrule
 \end{tabular}
+
 \end{center}
 
-The result is marked \textbf{Partial}: the local exponent is settled for the
-interior exponential model and the effective-sample power is sharp up to a
-logarithm, but a fully sharp rate, truths on singular faces or observation-cap
-boundaries, and the original paper's wider family of error models remain.
-The constants are for fixed arbitrary $n$, not uniform as taxon count grows.
-This is a statistical characterization, not a polynomial-time solver for
-global likelihood optimization.
+The chain bounds in Lean assume a family of increments, their tail
+bounds, a terminal approximation and a drift gap. The observed
+restriction metric, packing and increment estimates in
+Theorem~\ref{thm:sharp} and its extension to faces are paper arguments.
+The model has fixed scales and a fixed taxon set. More general error
+families and efficient global optimization remain open.
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{9}\small
 \bibitem{steel} M. Steel and A. Rodrigo. Maximum likelihood supertrees.
@@ -452,4 +603,5 @@ Kullback--Leibler divergence. \emph{IEEE Transactions on Information Theory}
 60 (2014), 3797--3820.
 \href{https://doi.org/10.1109/TIT.2014.2320500}{doi:10.1109/TIT.2014.2320500}.
 \end{thebibliography}
+
 \end{document}

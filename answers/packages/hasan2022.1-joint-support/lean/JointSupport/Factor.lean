@@ -16,7 +16,7 @@ theorem root_factor (p : Law S) :
   rw [indicator_covariance]
   have hm : ∀ a, marginal p id a = p.mass a := by
     intro a; simp [marginal, mean]
-  simp only [id_eq] at hm
+  change ∀ a, marginal p (fun x => x) a = p.mass a at hm
   rw [hm, hm]
   symm
   calc
@@ -66,6 +66,7 @@ theorem transport_indicator_covariance (m : S → ℝ) (P : Kernel S) (b d : S) 
     _ = _ := by
       simp only [delta, mul_ite, mul_one, mul_zero]
       simp [nextMass, Finset.sum_mul, Finset.mul_sum]
+      exact Finset.sum_comm
 
 /-- Theorem 3: one true nucleotide-process extension preserves the covariance factor.
 Repeated application to `root_factor` covers any finite rooted tree in parent-before-child order. -/
@@ -84,7 +85,8 @@ theorem extend_factor (p : Law Ω) (X : V → Ω → S) (parent : V) (P : Kernel
     | inr u =>
       simp only [extendStates, extendFactor, Fintype.sum_sum_type, zero_mul,
         Finset.sum_const_zero, add_zero]
-      rw [extend_cross_covariance]
+      rw [extend_cross_covariance p (X parent) P (fun x => delta (X v x) b) d]
+      unfold IsStateFactor at hF
       simp_rw [hF]
       calc
         _ = ∑ a, ∑ z, P.entry a d * (F v b z * F parent a z) := by
@@ -100,7 +102,8 @@ theorem extend_factor (p : Law Ω) (X : V → Ω → S) (parent : V) (P : Kernel
       rw [covariance_comm]
       simp only [extendStates, extendFactor, Fintype.sum_sum_type, mul_zero,
         Finset.sum_const_zero, add_zero]
-      rw [extend_cross_covariance]
+      rw [extend_cross_covariance p (X parent) P (fun x => delta (X w x) d) b]
+      unfold IsStateFactor at hF
       simp_rw [hF]
       calc
         _ = ∑ a, ∑ z, P.entry a b * (F w d z * F parent a z) := by
@@ -133,6 +136,7 @@ theorem score_factor (p : Law Ω) (X : V → Ω → S)
       (fun x => ∑ b, f i b * delta (X i x) b) := by
     intro i; funext x; simp [delta, eq_comm]
   rw [he v, he w, covariance_linear]
+  unfold IsStateFactor at hF
   simp_rw [hF]
   exact (gram_linear (f v) (f w) (F v) (F w)).symm
 

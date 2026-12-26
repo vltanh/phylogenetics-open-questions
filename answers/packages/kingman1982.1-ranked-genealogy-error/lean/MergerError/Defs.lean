@@ -15,13 +15,13 @@ def overlap {k : ℕ} (a q p : Rates k) := ∑' w : Waits k,min (weight a q w) (
 -- The other histories can be represented by a single atom for this comparison,
 -- since the Kingman record assigns them all zero probability.
 def timedTV {k : ℕ} (a q p : Rates k) :=
-  (|1-binaryMass a q| + ∑ z : Choices k, ∑' w : Waits k,
+  (|1-binaryMass a q| + ∑ _ : Choices k, ∑' w : Waits k,
     |weight a q w/(Fintype.card (Choices k):ℝ)-weight p p w/(Fintype.card (Choices k):ℝ)|)/2
 def rankedTV {k : ℕ} (a q : Rates k) :=
-  (|1-binaryMass a q|+∑ z : Choices k,
+  (|1-binaryMass a q|+∑ _ : Choices k,
     |binaryMass a q/(Fintype.card (Choices k):ℝ)-1/(Fintype.card (Choices k):ℝ)|)/2
 def affinity {k : ℕ} (a q p : Rates k) :=
-  ∑ z : Choices k, ∑' w : Waits k, Real.sqrt
+  ∑ _ : Choices k, ∑' w : Waits k, Real.sqrt
     ((weight a q w/(Fintype.card (Choices k):ℝ))*(weight p p w/(Fintype.card (Choices k):ℝ)))
 def floorConditions {k : ℕ} (a q p : Rates k) := (∀ i,p i≤q i) ∧ (∏ i,a i)≤∏ i,p i
 def boxOverlap {k : ℕ} (a q p : Rates k) (stop : Fin k → ℕ) :=

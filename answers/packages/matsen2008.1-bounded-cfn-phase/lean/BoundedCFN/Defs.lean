@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 /-! Canonical definitions. No research-result proofs are imported here. -/
 namespace BoundedCFN
 
@@ -81,6 +83,8 @@ def endpoint (a b c : ℝ) (i : Fin 16) : Edges :=
    midpoint a b + halfwidth a b * sig4 i, c⟩
 
 def balanced (i : Fin 16) : Prop := i = 5 ∨ i = 6 ∨ i = 9 ∨ i = 10
+
+instance (i : Fin 16) : Decidable (balanced i) := by unfold balanced; infer_instance
 
 def weights (r : ℝ) (i : Fin 16) : ℝ :=
   (r + if balanced i then 4 * (1 - r) else 0) / 16

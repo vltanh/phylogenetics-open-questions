@@ -264,12 +264,12 @@ theorem properClusters_eq_image :
 
 theorem main_code_card : Fintype.card (MainCode G) = partitionFunction G := by
   classical
-  simp [MainCode, partitionFunction, Fintype.card_sigma, Fintype.card_fun]
+  simp only [MainCode, partitionFunction, Fintype.card_sigma, Fintype.card_fun, Fintype.card_bool, Fintype.card_coe]
 
 theorem local_code_card :
     Fintype.card (LocalCode G) = ∑ i : Fin n, 2 ^ (incident G i).card := by
   classical
-  simp [LocalCode, Fintype.card_sigma, Fintype.card_fun]
+  simp only [LocalCode, Fintype.card_sigma, Fintype.card_fun, Fintype.card_bool, Fintype.card_coe]
 
 /-- The original paper's proper edge-cluster convention. -/
 theorem exact_cluster_count :

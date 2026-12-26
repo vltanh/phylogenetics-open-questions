@@ -1,0 +1,9 @@
+import SuccessorPartitions.Solution
+
+#print axioms SuccessorPartitions.inversion
+#print axioms SuccessorPartitions.path_composition
+#print axioms SuccessorPartitions.quartet_positive_mixture
+#print axioms SuccessorPartitions.subtree_recurrence
+#print axioms SuccessorPartitions.quartet_contrast
+#print axioms SuccessorPartitions.six_leaf_count
+#print axioms SuccessorPartitions.forest_invariant_basis

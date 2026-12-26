@@ -41,10 +41,12 @@ theorem anchor_gram {k : ℕ} (owner : R → S) (P : Matrix R R ℝ)
   congr 1
   apply Finset.sum_congr rfl
   intro i hi
-  rw [fiber_subtype_sum]
+  change (∑ r : {r : R // owner r = z i}, P a r.val * P b r.val) = _
+  rw [fiber_subtype_sum owner (z i) (fun r => P a r * P b r)]
   unfold fiberSum anchorProduct
   apply Finset.sum_congr rfl
   intro r hr
+  change fiberIndicator owner (z i) r * (P a r * P b r) = _
   rw [hP.symmetric b r]
   ring
 
@@ -138,7 +140,6 @@ theorem next_gram (D : Matrix R R ℝ) (U : Matrix R K ℝ) (H : Matrix K K ℝ)
     Matrix.fromCols_mul_fromBlocks, Matrix.fromCols_mul_fromRows]
   congr 1
   simp only [Matrix.mul_zero, add_zero, Matrix.add_mul, Matrix.transpose_mul, hD, Matrix.mul_assoc]
-  abel
 
 /-- Exact closure of the compact representation under the unmasked ProbCons
 operator with the full self-sequence blocks reset to identity on every round. -/
@@ -228,5 +229,10 @@ def bilinear (H : Matrix K K ℝ) (x y : K → ℝ) : ℝ := ∑ i : K, ∑ j : 
       rw [Finset.sum_comm]
     _ = bilinear H (featureSum U A) (featureSum U B) := by
       simp only [bilinear, featureSum, Finset.sum_mul, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro i _
+      apply Finset.sum_congr rfl
+      intro j _
+      exact Finset.sum_comm
 
 end AnchorConsistency

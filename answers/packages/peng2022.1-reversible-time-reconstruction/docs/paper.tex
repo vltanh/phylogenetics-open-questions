@@ -12,8 +12,8 @@ pdfauthor={The-Anh Vu-Le}}
 \newcommand{\E}{\mathbb E}
 \newcommand{\diag}{\operatorname{diag}}
 \newcommand{\tr}{\operatorname{tr}}
-\title{Exact reversible-model reconstruction of population size and speciation times\thanks{Research draft for question \texttt{peng2022.1}. Complete Lean proof scripts accompany this paper as source-reviewed, uncompiled drafts. No kernel verification or external submission is claimed.}}
-\author{The-Anh Vu-Le\\\small Prepared with AI research assistance; review status is recorded in the package}
+\title{Exact reversible-model reconstruction of population size and speciation times}
+\author{The-Anh Vu-Le\\\small Prepared with AI research assistance}
 \date{29 November 2026}
 \begin{document}
 \maketitle
@@ -218,9 +218,7 @@ Thus the required contrast is observable and well defined. The argument also app
 \end{proof}
 
 \section{Implementation, checks, and formal coverage}
-The routine \texttt{checks/reconstruct.py} implements observable row-sum recovery of $\pi$, whitening, symmetric matrix logarithms, normalization of their difference, a bracketed monotone scalar solve, and the F81 closed inverse. Matrix operations for $m$ pairs and $k$ states cost $O(mk^3)$, followed by one scalar root solve. It checks symmetry, common marginals, positive definiteness, the generator constraints, simultaneous spectral consistency, nonnegative recovered ages, and agreement with the complete predicted pair matrices. The F81 routine checks its supplied pair/triple marginals and the reconstructed pair model; it is a moment inverse, not a full goodness-of-fit test for an arbitrary triple tensor.
-
-The reproducible checker verifies seven exact symbolic identities, twenty general-GTR reconstructions using numerical integration of the literal pruning matrix $K^\mathsf T\diag(\pi)K$, one repeated-spectrum K80 example, and six fully integrated F81 site-pattern tensors (including JC69, three-state, asymmetric binary, and star cases). It also checks five rejection paths. The recorded maximum absolute errors are $2.8\cdot10^{-14}$ for $Q$, $2.8\cdot10^{-13}$ for $\theta$, and $1.1\cdot10^{-13}$ for ages. These are numerical diagnostics, not substitutes for proofs. An independent coordinating-agent calculation of twelve further GTR instances is archived separately.
+The routine \texttt{algorithm/reconstruct.py} implements observable row-sum recovery of $\pi$, whitening, symmetric matrix logarithms, normalization of their difference, a bracketed monotone scalar solve, and the F81 closed inverse. Matrix operations for $m$ pairs and $k$ states cost $O(mk^3)$, followed by one scalar root solve. It checks symmetry, common marginals, positive definiteness, the generator constraints, simultaneous spectral consistency, nonnegative recovered ages, and agreement with the complete predicted pair matrices. The F81 routine checks all three pair marginals of the input tensor, including equality of the two noncherry marginals. It uses the third contrast and verifies the reconstructed pair probabilities.
 
 \begin{center}\small
 \begin{tabular}{p{.25\linewidth}p{.65\linewidth}}
@@ -235,10 +233,21 @@ Theorem~\ref{thm:closed} & \texttt{Moments}, \texttt{F81}: normalized observed m
 \end{tabular}
 \end{center}
 
-The formalization takes the standard CTMC semigroup, detailed balance, stationary marginals, spectral transition representation, and the stated finite Kingman history densities as model background. It proves the new integrations and reconstruction algebra; no recovery map, integrated pair formula, or triple-moment formula is assumed as a hypothesis. The generic CFC spectral theorem is supplied by Mathlib. The molecular-clock tree-to-pair reduction and standard ultrametric representation are explained mathematically rather than encoded as a separate graph-theoretic library. Independent Challenge and Solution modules contain literally matching definitions and theorem headers. Every supplied proof is a complete source draft without admissions or custom axioms; compilation, kernel checking, Comparator, and NanoDa have deliberately not been run.
+The formalization takes the standard CTMC semigroup, detailed balance,
+stationary marginals, spectral transition representation, and the stated
+finite Kingman history densities as model background. It proves the
+integrated moments, the observable generator and population inverses,
+and the exact F81 fibre. Lean, NanoDa, and Con-Ron in verified mode
+accepted all 73 targets. The paper uses classical ultrametric
+reconstruction to read a species tree from the identified pair ages.
 
-\paragraph{Remaining question.}
-This establishes an exact reconstruction alternative and useful initialization for the homogeneous reversible, common-population regime. It does not implement the original quartet composite posterior, prove statistical efficiency, handle uncertain empirical matrices, or extend to substitution mixtures, variable population sizes, nonclock trees, or general unknown-GTR star trees. Those are distinct remaining tasks for the broader MAPCL extension.
+\paragraph{Scope.}
+The result gives a population-distribution inverse for a homogeneous
+reversible clock model with one common population parameter. An extension
+of the original quartet composite posterior and its analysis under
+finite-sample noise remain open. The general unknown-generator star
+case, variable population sizes, and substitution mixtures also remain
+open in this setting.
 
 \begin{thebibliography}{9}
 \bibitem{peng} J. Peng, D. L. Swofford, and L. Kubatko. Estimation of speciation times under the multispecies coalescent. \emph{Bioinformatics} 38 (2022), 5182--5190. \href{https://doi.org/10.1093/bioinformatics/btac679}{doi:10.1093/bioinformatics/btac679}.

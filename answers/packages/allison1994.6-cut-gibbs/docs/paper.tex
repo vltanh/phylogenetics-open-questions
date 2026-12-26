@@ -1,0 +1,97 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\proj}{\operatorname{proj}}
+\title{Cut-based stochastic sampling under multiple alignment scores}
+\author{Formal Phylogenetics Project}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Allison and Wallace proposed extending their conditional realignment sampler to all-pairs and star costs. We prove an exact criterion for when a family of cuts reaches every ordered alignment. The all-pairs Gibbs distribution is a product of pairwise laws conditioned on compatibility. A fixed-center star has multiple ordered displays for the same branch alignments. We count these displays and give the weight adjustment that preserves the intended branch law.
+\end{abstract}
+
+\section{Conditional realignment}
+
+Fix input strings $x_1,\ldots,x_r$. As in Allison and Wallace \cite[pp.~422--423]{AW}, an alignment is an ordered list of nonempty columns. Equivalently a column is its nonempty set of advancing rows, since the residues within each row occur in the prescribed order. For $S$ a set of rows, $\proj_S$ restricts each column to $S$ and erases empty columns. Let $\mathcal A$ be the finite set of alignments with the given input strings. An energy $C$ assigns a finite real number to each alignment. Write
+\[
+ W_\beta(a)=R(a)2^{-\beta C(a)}
+\]
+for a fixed positive reference weight $R$, with inverse temperature $\beta\ge0$. The normalized $W_\beta$ defines a Gibbs law on ordered matrices.
+
+A cut is a bipartition $S\mid\bar S$ of the rows. Write $[a]_S$ for the fiber of alignments having the same two projections $\proj_S$ and $\proj_{\bar S}$ as $a$. Choose a cut at random from a fixed nonempty family, with positive probabilities independent of the current alignment. Replace $a$ by $b\in[a]_S$ with probability proportional to $W_\beta(b)$. This is Allison and Wallace's update with a general score and a fixed score parameter. Their running estimates of mutation parameters are not part of this kernel.
+
+\begin{theorem}\label{t:cuts}
+Each cut kernel, and their fixed mixture, is reversible for the Gibbs law. The mixture is irreducible on $\mathcal A$ if and only if every two distinct nonempty input rows are separated by at least one cut. In the irreducible case the Gibbs law is the unique stationary law and the fixed-temperature chain converges to it.
+\end{theorem}
+
+\begin{proof}
+Within a fiber, the detailed-balance numerator for $a\to b$ is $W_\beta(a)W_\beta(b)$ divided by the same fiber total in either direction. Outside a common fiber both terms vanish. This proves reversibility after mixing. Every state has a positive self-transition.
+
+If no chosen cut separates two nonempty rows, their pairwise projection never changes and two distinct interleavings of the first residues are possible. Hence the chain is reducible. Conversely assume the separation condition. In a column containing at least two rows, choose a cut that separates two such rows. Replace the column by its nonempty intersections with the two sides, in either order. The two fixed projections remain unchanged. Repeating produces singleton columns. Two adjacent singleton columns in distinct rows can be swapped by choosing a cut separating them. Such swaps sort any singleton alignment into a fixed row order. All these moves have positive probability, and reversing a move is again possible. Hence every state reaches every other. The convergence conclusion is the standard finite irreducible and aperiodic Markov-chain theorem.
+\end{proof}
+
+When $R=1$ and $C$ is a sum of column costs, a fiber can be sampled with a two-dimensional partition-function dynamic program of the type in \cite{AW}. The two fixed projections act as strings of columns. A step emits the next column on one side or combines the next columns on both sides. The three moves describe each completion once. Multiply each step by its Boltzmann weight, sum all successor contributions at each cell, and sample a path using the conditional successor weights. The table uses $O((m+1)(n+1))$ steps and cells for projection widths $m,n$, given a constant-time column weight lookup. This includes arbitrary pair weights under column-additive pair costs. For an arbitrary finite energy, the fiber sum defines an exact kernel without a polynomial-time claim.
+
+If only evaluations of a general score or reference weight are available, a full-support Metropolis--Hastings version can split any column into two ordered nonempty disjoint parts or merge adjacent disjoint columns \cite{Hastings}. These moves are symmetric as a neighbor relation, and the singleton argument above proves connectivity. With uniform neighbor proposals the acceptance ratio for $a\to b$ is $W_\beta(b)\deg(a)/(W_\beta(a)\deg(b))$, truncated at one. Add a holding probability of $1/2$, with the lone state absorbing when there are no moves. For masks $M_i$ in the columns, the degree is the sum of $2^{|M_i|}-2$ over columns plus the number of adjacent disjoint mask pairs. Different moves have different first altered columns or different first replacement masks. No enumeration over exponentially many neighbors is needed to choose one uniformly: sample a move class with its contribution to the degree and then a uniform nontrivial subset in a split class.
+
+As $\beta$ increases, the stationary law puts increasing mass on the minimum-energy set and tends to the reference weight conditioned on that set. Indeed the relative weight of every nonminimizer decays by the factor $2^{-\beta(C(a)-C_{\min})}$. This is a limit of stationary laws and supports annealing through equilibrated stages. It gives no mixing-time or cooling-rate estimate for the historical implementation.
+
+\section{What the scores mean}
+
+For an all-pairs score let
+\[
+ C(a)=\sum_{i<j} w_{ij} C_{ij}(\proj_{\{i,j\}}a),
+\]
+with finite pair energies and weights. Define independent pair-alignment laws proportional to $2^{-\beta w_{ij}C_{ij}}$ and call their tuple compatible if it is the full set of projections of some alignment.
+
+\begin{proposition}\label{p:allpairs}
+The all-pairs Gibbs law with $R=1$ is the law of those independent pair draws conditioned on compatibility, read as an ordered alignment.
+\end{proposition}
+
+\begin{proof}
+Index each residue by its row and position. A projected pair alignment records whether two residues in distinct rows are ordered left to right, right to left, or share a column. Within each row the original order is fixed. Thus a compatible tuple gives every pairwise comparison of residues, which determines the ordered list of column equivalence classes. Each compatible tuple has exactly one preimage. Its conditioned probability is therefore proportional to the product of the pair factors, equal to $2^{-\beta C(a)}$.
+\end{proof}
+
+This is a probability law for fixed input strings and the specified scores. It is a loss-based update with uniform reference weights in the sense of \cite{BHW}. Compatibility conditioning can change the separate pair marginals. The construction does not identify a joint evolutionary model that generated the input strings.
+
+\section{A fixed-center star}
+
+Include a fixed center string $x_0$ as an aligned row. The branch tuple consists of the projections onto $(0,j)$ for all leaves $j$. Fix such a tuple $b$. Every center position has a forced column recording the leaf residues matched to it. Between successive center positions, and before the first and after the last, the branch projections specify a word of inserted residues for each leaf. In each of these slots let $\ell=(\ell_1,\ldots,\ell_k)$ be their lengths. Let
+\[
+ D(\ell)=\begin{cases}
+  1 & \ell=0,\\
+  \displaystyle\sum_{\varnothing\ne J\subseteq\{j:\ell_j>0\}}
+       D(\ell-\mathbf 1_J)&\ell\ne0 .
+ \end{cases}
+\]
+
+\begin{theorem}\label{t:star}
+The number $M(b)$ of ordinary ordered matrices having branch tuple $b$ is the product of $D(\ell)$ over all center slots. Every branch tuple is realizable. If its intended branch weight is $V(b)=\prod_j V_j(b_j)>0$, then weighting each matrix in its fiber by $V(b)/M(b)$ gives the independent normalized branch laws as its pushforward. The naive per-matrix product weight has pushforward proportional to $M(b)V(b)$.
+\end{theorem}
+
+\begin{proof}
+Each center-free column in a slot advances a nonempty subset of the remaining leaf words in order. Choosing that first subset gives the recurrence, and every resulting row alignment projects to the same specified branches. Slots and forced center columns concatenate uniquely. This proves the product count and existence. Summing the weights over each fiber proves the two pushforward identities.
+\end{proof}
+
+The corrected measure can be sampled by the same cut method with reference weight $1/M(b)$, or directly by drawing the branch alignments and then drawing uniformly within each slot by the count recurrence. If $V_j$ are actual edge likelihoods for branch alignments and the known leaf string conditional on the fixed center string, the pushforward is the independently normalized evolutionary branch posterior. Co-columns of independently inserted residues in the unrestricted matrices are display choices. When the model requires each center-free column to carry only one leaf residue, the same argument uses the multinomial count $({\sum_j\ell_j})!/\prod_j\ell_j!$ in each slot. If only branch coordinates are retained, the display count never enters. Redelings and Suchard use branch coordinates and their own model for internal sequence lengths \cite[pp.~405--406, eqs.~(8)--(10)]{RS}. The result here conditions on a supplied center and gives the conversion to ordered displays.
+
+For one-letter center and two one-letter leaves with uniform branch factors, the event that both leaf letters occur before the center has probability $1/9$ under the independent branch law. Its fiber has three matrices, and all matrices together number thirteen. The naive uniform matrix sampler instead gives $3/13$.
+
+\section{Scope and sources}
+
+Allison and Wallace propose the score extension on p.~429. Kim et al. implement simulated annealing under natural sum-of-pairs costs with fixed-width pseudo-alignments \cite{Kim}. Notredame and Higgins optimize weighted pair costs through a genetic algorithm \cite{SAGA}. These establish related optimization methods. The present analysis concerns the support of the actual cut-realignment update, and the distinguishable probability laws for complete and star projections. It leaves latent-center evolutionary inference, finite-time mixing and empirical comparisons open.
+
+\begin{thebibliography}{9}
+\bibitem{AW} L. Allison and C. S. Wallace. The posterior probability distribution of alignments and its application to parameter estimation of evolutionary trees and to optimization of multiple alignments. \emph{J. Mol. Evol.} 39 (1994), 418--430. \href{https://doi.org/10.1007/BF00160274}{doi:10.1007/BF00160274}.
+\bibitem{Hastings} W. K. Hastings. Monte Carlo sampling methods using Markov chains and their applications. \emph{Biometrika} 57 (1970), 97--109. \href{https://doi.org/10.1093/biomet/57.1.97}{doi:10.1093/biomet/57.1.97}.
+\bibitem{BHW} P. G. Bissiri, C. C. Holmes and S. G. Walker. A general framework for updating belief distributions. \emph{JRSS B} 78 (2016), 1103--1130. \href{https://doi.org/10.1111/rssb.12158}{doi:10.1111/rssb.12158}.
+\bibitem{RS} B. D. Redelings and M. A. Suchard. Joint Bayesian estimation of alignment and phylogeny. \emph{Syst. Biol.} 54 (2005), 401--418. \href{https://doi.org/10.1080/10635150590947041}{doi:10.1080/10635150590947041}.
+\bibitem{Kim} J. Kim, S. Pramanik and M. J. Chung. Multiple sequence alignment using simulated annealing. \emph{CABIOS} 10 (1994), 419--426. \href{https://doi.org/10.1093/bioinformatics/10.4.419}{doi:10.1093/bioinformatics/10.4.419}.
+\bibitem{SAGA} C. Notredame and D. G. Higgins. SAGA: Sequence alignment by genetic algorithm. \emph{Nucleic Acids Res.} 24 (1996), 1515--1524. \href{https://doi.org/10.1093/nar/24.8.1515}{doi:10.1093/nar/24.8.1515}.
+\end{thebibliography}
+\end{document}

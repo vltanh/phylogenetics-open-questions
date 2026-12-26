@@ -1,6 +1,6 @@
 module
 public import Mathlib
-public section
+@[expose] public section
 -- BEGIN SHARED DEFINITIONS
 noncomputable section
 open scoped Classical
@@ -46,5 +46,9 @@ abbrev Cube (h : ℕ) := Fin h → ZMod 2
 def characterCuts (h : ℕ) : System (Cube h) :=
   (Finset.univ.erase (0 : Cube h)).image fun s =>
     univ.filter fun x : Cube h => (∑ i, s i * x i) = 1
+def Closed (F : System α) :=
+  ∀ ⦃A B C D : Finset α⦄, partition4 A B C D →
+    hasSide F (A ∪ B) → hasSide F (A ∪ C) → ¬hasSide F A →
+      hasSide F (A ∪ D) ∧ A.card * D.card ≤ B.card * C.card
 end OrderlySplits
 -- END SHARED DEFINITIONS

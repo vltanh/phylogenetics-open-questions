@@ -1,4 +1,8 @@
-import NetworkMoments.Histograms
+module
+
+public import NetworkMoments.Histograms
+
+@[expose] public section
 
 namespace NetworkMoments
 

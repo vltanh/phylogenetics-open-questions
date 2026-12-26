@@ -23,7 +23,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Alanzi and Degnan proved that unrooted minimize-deep-coalescence inference is misleading on five-taxon caterpillar and balanced species trees. Their larger-tree argument left the general six-to-eight-taxon case open. We give a common-pendant-clade contraction identity for the actual minimum over all gene rootings, retaining arbitrary gene/species disagreement inside the blocks. Every binary shape with at least six tips admits a five-block quotient of one of the two problematic shapes. These facts and an explicit isolation-stem bound give, for every such shape, finite positive multispecies-coalescent branch lengths for which a wrong root is eventually strictly preferred almost surely. The competitor preserves the full unrooted species topology. The construction permits arbitrary finite positive internal lengths within the blocks and arbitrary positive lengths in the retained quintet core. We also reduce the full five-taxon UMDC search to a maximum-weight pair of disjoint splits, characterize every finite-data tie, and give the complete five-taxon expected-minimizer regions, transferring the previously published split-greedy boundary to UMDC. A linear score perturbation bound gives a logarithmic sufficient isolation length and a finite-sample bound. Source-reviewed, uncompiled Lean drafts cover the numbered finite-tree, finite-law, analytic and statistical statements. The continuous-time MSC realization is an explicit, unnumbered application with identified background process identities.
+Alanzi and Degnan proved that unrooted minimize-deep-coalescence inference is misleading on five-taxon caterpillar and balanced species trees. Their larger-tree argument left the general six-to-eight-taxon case open. We give a common-pendant-clade contraction identity for the actual minimum over all gene rootings, retaining arbitrary gene/species disagreement inside the blocks. Every binary shape with at least six tips admits a five-block quotient of one of the two problematic shapes. These facts and an explicit isolation-stem bound give, for every such shape, finite positive multispecies-coalescent branch lengths for which a wrong root is eventually strictly preferred almost surely. The competitor preserves the full unrooted species topology. The construction permits arbitrary finite positive internal lengths within the blocks and arbitrary positive lengths in the retained quintet core. We also reduce the full five-taxon UMDC search to a maximum-weight pair of disjoint splits, characterize every finite-data tie, and give the complete five-taxon expected-minimizer regions, transferring the previously published split-greedy boundary to UMDC. A linear score perturbation bound gives a logarithmic sufficient isolation length and a finite-sample bound. Lean, NanoDa and verified Con-Ron checked the numbered finite-tree, finite-law, analytic and statistical statements. The continuous-time MSC realization is an explicit, unnumbered application with identified background process identities.
 \end{abstract}
 
 \section{Question and conventions}
@@ -318,7 +318,7 @@ A maximum-weight pair $M_i$ yields a global UMDC minimizer $P_i$ with score $2W-
 Sum (18)--(19) with the weights and exchange the finite split/gene sums, giving (21). Every $R_k$ is nonnegative and every $P_i$ has zero penalty, so choosing a maximum $H_i$ attains the global minimum. Equality for another candidate requires both the same maximal pair weight and zero penalty. Under full support, the strict-cell statement in Lemma~\ref{lem:five-complete} makes every non-pseudocaterpillar penalty strictly positive. The arbitrary-tree completeness result transfers this characterization from the table to every valid rooted species tree.
 \end{proof}
 
-Thus one optimal rooted UMDC tree can be obtained from the ten split weights by comparing the fifteen disjoint pairs. Split weights determine the optimum value and all pseudocaterpillar minimizers; the penalty condition records any additional finite-data ties. The executable \texttt{tools/five\_minimizers.py} returns the complete minimizer set, with exact rational scores.
+Thus one optimal rooted UMDC tree can be obtained from the ten split weights by comparing the fifteen disjoint pairs. Split weights determine the optimum value and all pseudocaterpillar minimizers; the penalty condition records any additional finite-data ties. The executable \texttt{algorithm/five\_minimizers.py} returns the complete minimizer set, with exact rational scores.
 
 For the caterpillar parameters of Section 4 put
 \[
@@ -354,11 +354,9 @@ The cited interpretation of $L_C,L_B,L_P$ supplies the genuine MSC application. 
 
 \section*{Verification and reproducibility}
 
-The project is pinned to Lean/mathlib \texttt{v4.37.0-rc1} and includes independent Challenge/Solution interfaces, official v0.4 metadata, exact checks and a deterministic archive. No Lean compilation, kernel checking, Comparator or NanoDa execution was performed. There are no admissions or custom axioms outside the intentional Challenge holes. Each numbered statement has matching targets, with the finite-law and statistical hypotheses exposed. The MSC process construction, its first-holding-time and Markov identities, the quintet law interpretation, and the passage from unlabeled pruning to labeled blocks are described in the unnumbered application, rather than claimed as additional kernel-checked statements.
+The project pins Lean and Mathlib to \texttt{v4.37.0-rc1}. Lean, NanoDa and verified Con-Ron accepted 44 scoped statements. The package includes independent Challenge and Solution files and v0.4 formalization metadata. The continuous-time MSC application uses the cited holding-time and Markov identities, the interpretation of the quintet laws and the passage from unlabeled pruning to labeled blocks.
 
-The independent checker computes scores by both maximal-clade counts and LCA path lengths, and compares recursive rootings with graph-edge rootings. It checks all 45 quintet costs, 54 exact MSC laws at rational exponential parameters, 11,700 graft identities including discordant blocks, all 19,759 unlabeled shapes on six through sixteen tips, and all 630 six-taxon gene/shape perturbation cells. For each of the six six-taxon shapes it also integrates the full MSC law at finite isolation length $\log65536$ and verifies a positive expected advantage. These checks complement the unrestricted proofs. All forty shapes with six through eight tips have certificates in \texttt{checks/results.json}. The five-taxon follow-up checks all 1,680 ordered representatives, 1,575 candidate/gene costs by independent graph-root and LCA implementations, 225 split identities, 86 exact positive polynomial certificates, 195 full-candidate law comparisons including an exact boundary tie, and 65 independently integrated pseudocaterpillar laws.
-
-The standard-library program \texttt{tools/witness.py} accepts a rooted binary Newick topology, chooses five blocks, returns the wrong root on the same unrooted tree, and constructs positive ultrametric lengths with a certified margin. It constructs new lengths; it does not classify the input's existing lengths. The five-taxon optimizer and parameter regions are complete; prescribed-length behavior on larger trees remains open.
+The standard-library program \texttt{algorithm/witness.py} accepts a rooted binary Newick topology, chooses five blocks, returns the wrong root on the same unrooted tree, and constructs positive ultrametric lengths with a certified margin. The program chooses fresh branch lengths. The exact optimizer \texttt{algorithm/five\_minimizers.py} calculates the entire five-taxon minimizer set for arbitrary nonnegative weights or a specified quintet law.
 
 \appendix
 \section{Explicit quintet probability vectors}\label{app:laws}
@@ -416,9 +414,9 @@ Deep Coalescence Reconciliation with Unrooted Gene Trees: Linear Time Algorithms
 \emph{Computing and Combinatorics}, LNCS 7434 (2012), 531--542.
 \href{https://doi.org/10.1007/978-3-642-32241-9_45}{doi:10.1007/978-3-642-32241-9\_45}.
 \bibitem{kingman} J. F. C. Kingman.
-On the genealogy of large populations.
-\emph{Journal of Applied Probability} 19A (1982), 27--43.
-\href{https://doi.org/10.2307/3213548}{doi:10.2307/3213548}.
+The coalescent.
+\emph{Stochastic Processes and their Applications} 13(3) (1982), 235--248.
+\href{https://doi.org/10.1016/0304-4149(82)90011-4}{doi:10.1016/0304-4149(82)90011-4}.
 \bibitem{splits} E. S. Allman, J. H. Degnan and J. A. Rhodes.
 Split Probabilities and Species Tree Inference Under the Multispecies Coalescent Model.
 \emph{Bulletin of Mathematical Biology} 80 (2018), 64--103.

@@ -88,7 +88,7 @@ theorem tropicalDist_reindex {ι κ : Type*} [Fintype ι] [Fintype κ]
 
 theorem edgeLevel_surjective (q : ℕ) : Function.Surjective (@edgeLevel q) := by
   intro k
-  refine ⟨⟨(⟨0, by omega⟩, ⟨k.val + 1, by omega⟩), by simp; omega⟩, ?_⟩
+  refine ⟨⟨(⟨0, by omega⟩, ⟨k.val + 1, by omega⟩), Nat.zero_lt_succ k.val⟩, ?_⟩
   apply Fin.ext
   simp [edgeLevel]
 

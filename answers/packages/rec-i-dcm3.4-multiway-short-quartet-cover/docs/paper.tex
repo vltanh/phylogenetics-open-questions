@@ -1,0 +1,338 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,geometry}
+\usepackage[hidelinks]{hyperref}
+\geometry{margin=1in}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Optimal multiway disk covers from short quartets of a guide tree}
+\author{Formal Phylogenetics research draft}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We construct overlapping disks directly from an edge-weighted binary
+guide tree. For any disk size cap $B\ge4$, the algorithm finds the
+fewest disks obtainable by cutting a representative bag tree and
+taking unions of its connected pieces. It takes linear time and
+space, retains a definitive set of guide-tree quartets, and
+duplicates at most three taxon entries per cut. Independently
+estimated binary trees for the disks can always be amalgamated.
+On a synthetic million-taxon guide with cap 64, the reference
+implementation produced 16,394 disks containing 1,049,179 taxon
+entries in total.
+\end{abstract}
+
+\section{The source and the decomposition problem}
+Roshan et al.~\cite[Sections~4.1--4.2 and 7]{roshan}
+use a guide tree to decompose taxa into overlapping sets.
+An internal edge of a binary tree singles out four incident
+directions. A short quartet uses one closest leaf from each
+direction, and the source considers all ties.
+The implemented heuristic typically obtains four disks around
+one centroid edge. In Section~7, PDF p.~6, the authors ask
+for a more discriminating use of the guide tree that yields
+more than four disks, as needed at million-sequence scales.
+
+DACTAL's padded recursive DCM3~\cite[Section~2]{dactal}
+already obtains many overlapping groups by recursively
+decomposing with padding. PASTA's centroid
+decomposition~\cite[Step~1]{pasta} and TreeCluster's
+max-size min-cut~\cite[section on PASTA]{treecluster}
+make many size-bounded, disjoint taxon groups. The
+latter also reviews Kundu and Misra's minimum-cardinality
+tree partition~\cite{kundu} for additive vertex weights.
+Here the cardinality charged to a connected component
+is a union of shared taxon labels. The exact local charge
+depends on the intersection at a boundary edge.
+
+Let $T$ be an unrooted binary tree on $n\ge4$ labeled leaves,
+with nonnegative edge lengths. Fix a total order of the labels
+once. Representatives minimize weighted distance, with ties
+resolved by that order. In particular, the tie rule is shared
+by all edges and remains stable under adding the same distance
+to every candidate in a direction.
+
+\section{Representative bags and multiway cuts}
+For an internal vertex $u$, let $B_u$ contain the nearest leaf
+in each of the three incident directions. At a leaf $x$, set
+$B_x=\{x\}$. The three representatives at an internal
+vertex use the stable-transversal construction of
+Huber and Steel~\cite[Example~2 and Section~4]{huber}.
+Make a new tree $H$ by subdividing each internal
+edge $uv$ of $T$ once, with inserted vertex $z_{uv}$, and set
+$B_{z_{uv}}=B_u\cup B_v$. We call each such set a bag.
+For a set $F$ of edges of $H$, remove $F$ and let $C$ range
+over the connected components. Its taxon disk is
+$D_C=\bigcup_{v\in C} B_v$. The optimization is
+to minimize the number of components subject to $|D_C|\le B$
+for every $C$. Since every bag has at most four taxa,
+a feasible partition exists for every $B\ge4$.
+
+\begin{lemma}[Bag size and connected occurrences]\label{lem:bags}
+For an internal edge $uv$, $B_{z_{uv}}$ is the four-taxon
+short quartet on $uv$ with the specified tie rule. Its
+neighbors' bags are subsets of it. Every taxon occurs in a
+nonempty connected subtree of $H$, and adjacent bags have
+intersection of size at most three.
+\end{lemma}
+\begin{proof}
+At $u$, the representative toward $v$ is the better of the
+two representatives beyond $v$ in directions other than $u$,
+since the distance through $uv$ is a common added constant.
+The same holds at $v$. The union therefore consists of the
+four winning leaves in the four disjoint subtrees and no
+others. For connectivity, suppose $x\in B_u$ at an original
+vertex. On the path from $u$ to $x$, each subsequent internal
+vertex compares a smaller set of candidates containing $x$.
+Subtracting the common path-to-vertex distance and keeping
+the same tie order cannot displace $x$ from its winning
+position. Thus every original vertex on the path contains
+$x$, and every inserted vertex between them contains $x$
+by the union rule. If $x$ occurs in an inserted bag, it
+occurs at one of its endpoints too. This proves connectivity
+to the leaf bag $B_x$. For an internal half edge, one
+endpoint has size three. For a pendant edge, one endpoint
+has size one.
+\end{proof}
+
+There is a linear two-pass computation of the representative
+bags. Root the original tree at a leaf. A bottom-up pass
+gives the best leaf reachable from each vertex through a
+child direction, using the pair (distance, label), and
+a top-down pass gives the best leaf in the parent direction.
+For the latter, compare the parent's other directions,
+then add the edge length. A leaf at the root contributes
+its own label when it is the parent. Every vertex performs
+a bounded number of comparisons. This is a directional
+variant of the nearest-leaf propagation used by
+TreeCluster~\cite[Algorithm~2]{treecluster}.
+
+\begin{proposition}[Exact overlap and number of references]\label{prop:overlap}
+Across any cut $uv\in F$, the intersection of the disk on
+one side and the disk on the other side equals $B_u\cap B_v$.
+The same identity holds for the intersection of the unions
+of all disks on the two sides. For $k=|F|+1$ disks,
+\[
+  \sum_C |D_C|=n+\sum_{uv\in F}|B_u\cap B_v|
+              \le n+3(k-1).
+\]
+\end{proposition}
+\begin{proof}
+If $x$ occurs on both sides of the cut, its occurrences
+form a connected subtree and must include both endpoints.
+Conversely the endpoint bags appear in the two neighboring
+disks. A taxon occurring in $j$ disks has a connected
+$j$-vertex subtree in the tree obtained by contracting the
+components. It crosses exactly $j-1$ cut edges.
+Sum over taxa and apply Lemma~\ref{lem:bags}.
+\end{proof}
+
+\section{An exact bottom-up minimum-disk algorithm}
+Root $H$ at an original leaf. At a vertex $u$ consider a
+partition of its descendant tree by edge cuts there.
+The \emph{open component} contains $u$, and all other
+components below $u$ are closed. Require all these disks,
+including the open one, to have at most $B$ taxa.
+Among such partitions prefer fewer closed components, then
+smaller size of the open disk. When a child $v$ has already
+been optimized, denote its closed count and open size
+by $(c_v,s_v)$. Write $a_v=|B_u\cap B_v|$ for the
+overlap on its edge to $u$.
+
+\begin{theorem}[Optimal covers under a disk cap]\label{thm:optimal}
+At $u$, begin by keeping all child edges, making the open
+size $|B_u|+\sum_v(s_v-a_v)$. If this exceeds $B$, cut
+child edges in decreasing order of $s_v-a_v$ until the
+open size fits. Each cut adds one closed component.
+These decisions attain the stated two-stage optimum for
+every descendant tree and give the minimum possible number
+of disks at the root. The computation, disk output and
+cut list take $O(n)$ time and space on the representative
+bag tree. In particular $n>4B$ implies more than four disks.
+\end{theorem}
+\begin{proof}
+The connected occurrence property shows that a kept child
+contributes exactly $s_v-a_v$ new taxa to the parent's open
+disk. Indeed, any taxon in that open child disk and also at
+$u$ or in another child must occur at both $u$ and $v$.
+These are precisely the taxa counted in $a_v$. Thus the
+contributions of different kept children outside $B_u$
+are disjoint and nonnegative.
+
+Induct from the leaves. A child partition with the minimum
+closed count can use the least open size among such
+partitions without making any ancestor worse. If another
+child partition closes more than $c_v$ components, then
+cutting the child edge with the preferred child partition
+closes at most as many components as that alternative
+and contributes zero to the parent's open disk. If the
+alternative itself cuts the child edge the same replacement
+also weakly improves the count. This dominance argument
+leaves just two choices per child, keeping the preferred
+partition or cutting its edge at cost one. Cutting the
+largest contributions first minimizes the number of cuts
+needed to fit. Among subsets using that number of cuts it
+also minimizes the remaining open size. This proves the
+induction. A child open disk exceeding the cap could never
+be repaired by merging it upward, since taking a union
+only increases its size.
+
+There are at most two children at each vertex with the
+chosen root. Each step uses constant work and records which
+edges to cut. In a preorder traversal output the whole
+bag at the top of a component and then, at each other vertex,
+only taxa absent from the parent bag. Connected occurrences
+ensure that each taxon appears once per disk via this rule.
+The number of emitted entries is linear by
+Proposition~\ref{prop:overlap}. Finally the disks cover all
+$n$ taxa, so $kB\ge n$.
+\end{proof}
+
+The proof applies to any rooted bounded-degree tree with
+bounded bags having connected occurrences. Its pruning
+argument extends the additive Kundu--Misra recurrence by
+subtracting the exact boundary overlap. Optimality is over
+cuts of this guide-dependent bag tree. Arbitrary overlapping
+subsets can have a smaller cardinality, and the result
+specifies a size cap rather than an intracluster diameter cap.
+
+\section{Quartet information and amalgamation}
+\begin{theorem}[Quartet decisiveness at a correct guide]\label{thm:linked}
+The $n-3$ short quartets selected by Lemma~\ref{lem:bags}
+are definitive for $T$: a binary tree displaying them
+all equals $T$. Each is contained in a disk for any choice
+of cuts. Consequently if the guide is the true tree and
+the base method returns the true induced tree on each disk,
+any binary supertree displaying all those induced trees
+is the true tree.
+\end{theorem}
+\begin{proof}
+Each selected quartet distinguishes its own unique
+internal edge. If edges $uv$ and $vw$ are adjacent, their
+short quartets share exactly three representatives.
+One is the winner in the third direction from $v$.
+The winner toward $u$ at $v$ belongs to the two $u$-side
+representatives for $uv$, and the winner toward $w$ at $v$
+belongs to the two $w$-side representatives for $vw$.
+These are three different taxa. The quartets differ
+on the remaining two directions, one toward $u$ and the
+other toward $w$. Thus adjacent internal edges give
+linked quartets as in Moan and Rusinko~\cite[Theorem~3.1]{moan}.
+The adjacency graph on internal edges of a binary tree
+is connected, so their definitive linked-system theorem
+applies. The disk containing the inserted vertex for
+$uv$ contains all four taxa of its quartet. Hence every
+supertree of the disk trees displays all the selected
+quartets under the stated hypotheses.
+\end{proof}
+
+\begin{proposition}[Compatibility for arbitrary disk trees]\label{prop:amalgam}
+Assign any unrooted binary tree to each disk, allowing the
+unique singleton, pair and triple tree as needed. There
+exists a binary supertree on all taxa displaying every
+disk tree.
+\end{proposition}
+\begin{proof}
+Contract each component of $H\setminus F$ to a vertex.
+This is a tree of disks. If a disk is a leaf in it, its
+intersection with the union of all other disks is exactly
+the set of shared labels on its one boundary edge.
+By Proposition~\ref{prop:overlap} this set has size at
+most three. It is nonempty in this construction, since
+a pendant edge shares its leaf and every internal half
+edge shares the original endpoint bag.
+
+Two unrooted binary trees on label sets sharing at most
+three labels always have a common amalgamation. For two
+or three shared labels, place their identical shared
+restriction, then reattach the side subtrees of the two
+input trees along the edges of that restriction. Each
+side's order of attachment points on each edge is preserved,
+by concatenating the two orders starting from an arbitrarily
+oriented end. If the overlap is a singleton and both trees
+have other labels, attach their incident subtrees to a new
+degree-three node with the common label as its third
+neighbor. When one tree has only the shared labels,
+the other already displays it. These operations preserve
+both restrictions. Starting with any disk, add disks in
+an order with connected processed part. Running intersection
+makes each new disk's intersection with that processed
+union exactly its boundary labels. The two-tree
+construction gives the result by induction.
+\end{proof}
+
+With an imperfect guide, general recovery and unique
+amalgamation do not follow. The selected representatives
+retain one shortest quartet per edge. Retaining all ties
+as in the source may enlarge a single bag beyond $B$,
+even if distances are all zero. With independently
+estimated trees from an imperfect guide, likelihood and
+topology accuracy depend on the underlying data, the local
+solver and the choice among eligible amalgamations.
+
+\section{Checks and scaling}
+The reference program finds representatives, computes the
+optimal cuts, and writes disk contents. It accepts
+nonnegative integer edge lengths whose sum fits in an
+unsigned 64-bit integer and uses a leaf's integer label for
+tie-breaking. One verifier compares the output to explicit
+closest-leaf searches and exhaustive cut sets, and checks
+overlap counts, connected occurrences and quartet
+definitiveness on small trees. A second verifier enumerates
+feasible connected components from each possible root and
+checks disk contents and optimal disk count with interleaved
+leaf and internal vertex labels.
+
+A streamed synthetic caterpillar on one million leaves,
+with unit edges and cap 64, produced 16,394 disks.
+The largest has 64 taxa. The total of 1,049,179 taxon
+entries is the leaf count plus three per cut. This
+exercises the guide decomposition only. Alignment,
+subtree estimation and iterative million-sequence runs
+are outside the reported experiment. Attachment-order
+amalgamation above is a construction, and the reference
+program returns the overlap disks and cut edges for use
+by a merger.
+
+\section*{Credit}
+Usman Roshan, Bernard M. E. Moret, Tiffani L. Williams
+and Tandy Warnow posed the question. The-Anh Vu-Le
+directed the catalogue research.
+
+\begin{thebibliography}{9}
+\bibitem{roshan} U. Roshan, B. M. E. Moret, T. L. Williams and
+T. Warnow. Rec-I-DCM3: A fast algorithmic technique for
+reconstructing large phylogenetic trees.
+\emph{Proc. IEEE Computer Society Bioinformatics Conference}
+(2004), 98--109.
+\href{https://doi.org/10.1109/CSB.2004.1332422}{DOI}.
+\bibitem{dactal} S. Nelesen, K. Liu, L.-S. Wang, C. R. Linder
+and T. Warnow. DACTAL: divide-and-conquer trees (almost)
+without alignments. \emph{Bioinformatics} 28 (2012), i274--i282.
+\href{https://doi.org/10.1093/bioinformatics/bts218}{DOI}.
+\bibitem{pasta} S. Mirarab, N. Nguyen, S. Guo, L.-S. Wang, J. Kim
+and T. Warnow. PASTA: Ultra-large multiple sequence
+alignment for nucleotide and amino-acid sequences.
+\emph{J. Comput. Biol.} 22 (2015), 377--386.
+\href{https://doi.org/10.1089/cmb.2014.0156}{DOI}.
+\bibitem{treecluster} M. Balaban, N. Moshiri, U. Mai, X. Jia and
+S. Mirarab. TreeCluster: Clustering biological sequences
+using phylogenetic trees. \emph{PLOS ONE} 14 (2019), e0221068.
+\href{https://doi.org/10.1371/journal.pone.0221068}{DOI}.
+\bibitem{kundu} S. Kundu and J. Misra.
+A linear tree partitioning algorithm.
+\emph{SIAM J. Comput.} 6 (1977), 151--154.
+\href{https://doi.org/10.1137/0206012}{DOI}.
+\bibitem{huber} K. T. Huber and M. Steel.
+Tree Reconstruction from Triplet Cover Distances.
+\emph{Electron. J. Combin.} 21 (2014), P2.15.
+\href{https://doi.org/10.37236/3388}{DOI}.
+\bibitem{moan} E. Moan and J. Rusinko.
+Combinatorics of linked systems of quartet trees.
+\emph{Involve} 9 (2016), 171--180.
+\href{https://doi.org/10.2140/involve.2016.9.171}{DOI}.
+\end{thebibliography}
+\end{document}

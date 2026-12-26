@@ -1,9 +1,5 @@
-# Prepared submission bundle
+# Local verification archive
 
-`palomar-submission.tar.gz` contains the paper, proof draft, independent Challenge/Solution, pinned Lean project, metadata and reproduction scripts.
+`palomar-submission.tar.gz` contains the paper, Lean project, metadata and checks. After extraction, use `chockalingam2020.1-indel-acs/lean` for Lean and Comparator. See `docs/SUBMISSION.md` for commands and scope.
 
-After extraction, the Palomar project path is `chockalingam2020.1-indel-acs/lean`. The comparator configuration and formalization metadata are under `lean/palomar/`.
-
-Run the commands in the package README to compile the proof and execute Comparator. The current package has been reviewed as source; Lean compilation, kernel axiom audit, Comparator and NanoDa have not been run. No submission or acceptance is claimed.
-
-This build contains 30 files. Archive contents were compared byte for byte with the source files. SHA-256 is recorded in `SHA256SUMS`. Rebuild with `python3 checks/package_submission.py`.
+The build compares archived bytes to the sources and records the digest in `SHA256SUMS`. Rebuild with `python3 checks/package_submission.py`.

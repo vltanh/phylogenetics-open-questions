@@ -35,11 +35,11 @@ theorem family_probability_positive (t : Topology) (q x : ℝ)
     0 < familyProbability t q x p := by
   have hc : 0 < (1 - q) ^ 2 := pow_pos (by linarith) 2
   have hd : 0 < 1 - q ^ 2 := by nlinarith [mul_pos (by linarith : 0 < 1 - q)
-    (by linarith : 0 < 1 + q)]
+                                               (by linarith : 0 < 1 + q)]
   have hqx : 0 ≤ q * x := mul_nonneg hq₀.le hx.1
   have hqx' : q * x ≤ q := by nlinarith [mul_nonneg hq₀.le (show 0 ≤ 1 - x by linarith [hx.2])]
   fin_cases t <;> fin_cases p <;>
-    norm_num [familyProbability, familyA, familyB, familyC, familyD] <;> nlinarith
+    norm_num [familyProbability, familyA, familyB, familyC, familyD, abs_of_pos hq₀] <;> nlinarith
 
 theorem family_likelihood_factor (t : Topology) (q x : ℝ) :
     familyDataLikelihood t q x =
@@ -51,8 +51,8 @@ theorem family_likelihood_factor (t : Topology) (q x : ℝ) :
 theorem kernel_factor (s : ℕ) (A c x : ℝ) (hA : A ≠ 0) :
     (A + c * x) ^ 10 * (A - c * x) ^ s =
       A ^ (10 + s) * gKernel s (c / A) x := by
-  have hp : A * (1 + (c / A) * x) = A + c * x := by field_simp [hA]; ring
-  have hm : A * (1 - (c / A) * x) = A - c * x := by field_simp [hA]; ring
+  have hp : A * (1 + (c / A) * x) = A + c * x := by field_simp [hA] <;> ring
+  have hm : A * (1 - (c / A) * x) = A - c * x := by field_simp [hA] <;> ring
   rw [← hp, ← hm, mul_pow, mul_pow]
   simp only [gKernel, pow_add]
   ring
@@ -65,12 +65,10 @@ theorem family_normalization (t : Topology) (q x : ℝ) (hA : familyA q ≠ 0) :
   have hratio : 1 - familyParameter q = familyC q / familyA q := by
     rw [hC]
     dsimp [familyParameter]
-    field_simp [hA]
-    ring
+    field_simp [hA] <;> ring
   have hpower : familyA q ^ 18 * (familyC q / familyA q) ^ 4 =
       familyA q ^ 14 * familyC q ^ 4 := by
-    field_simp [hA]
-    ring
+    field_simp [hA] <;> ring
   rw [family_likelihood_factor]
   fin_cases t
   · change (familyD q ^ 24 / 16 ^ 50) *

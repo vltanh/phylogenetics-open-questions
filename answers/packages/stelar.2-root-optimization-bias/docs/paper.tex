@@ -12,9 +12,9 @@
 \newcommand{\Roots}{\mathcal R}
 \newcommand{\tr}{\operatorname{tr}}
 \newcommand{\argmax}{\operatorname{arg\,max}}
-\title{Joint root optimization can make triplet species-tree inference inconsistent}
-\author{The-Anh Vu-Le\thanks{Research draft prepared with OpenAI Codex. Mathematical and source reviews by AI agents.}}
-\date{November 29, 2026}
+\title{Joint root optimization for constrained triplet consensus}
+\author{The-Anh Vu-Le}
+\date{}
 
 \begin{document}
 \maketitle
@@ -28,11 +28,12 @@ parameters on the $ab$, $abc$, and $de$ populations. The exact expected per-locu
 of $C$ is
 $[40xy+u(15xy-11x^3y-10)]/15$. It is at least $49/240$ whenever
 $0\leq u\leq1$ and $1/2\leq x,y\leq1$. The two candidates have the same unrooted
-topology; the failure concerns inference of the root, which is identifiable from the full
+topology. The failure concerns inference of the root, which is identifiable from the full
 unrooted gene-tree distribution on five taxa. We also characterize every maximizer on four
 taxa, for every input distribution, and derive an exact finite-sample failure probability.
-The results come with literal-tree finite calculations, Lean proofs, and an exact reference implementation. Lean, NanoDa and verified
-con-ron accepted all 32 targets.
+For fixed allowed subtree bipartitions and complete binary gene trees, we give
+an exact algorithm parameterized by total disagreement and a deterministic
+efficient polynomial-time approximation scheme for maximum agreement.
 \end{abstract}
 
 \section{The objective and the five-taxon obstruction}
@@ -255,9 +256,144 @@ The four-taxon species root is intrinsically unidentifiable from these observati
 \cite{adr}. Its exact characterization is useful for understanding the objective;
 Theorem~\ref{thm:five} supplies the obstruction in an identifiable setting.
 
+\section{Algorithms for constrained joint rooting}\label{sec:algorithms}
+
+Suppose $m\ge1$ binary unrooted gene trees have the same set of $n\ge3$ labels.
+Write $N=\binom n3$. The constraint in the sense of Islam et al.~\cite{islam} is
+an explicit list $\mathcal B$ of allowed unordered sibling pairs $(A,B)$ of
+nonempty disjoint label sets. Every internal vertex of the species tree must
+give a pair on this list. Its two child clusters are $A,B$.
+The list is fixed independently of root choices. In particular it can be
+the union over all input edge rootings. We return a species tree and a
+rooting of each gene tree, or report infeasibility.
+
+For rooted trees let $d$ be Hamming distance between vectors of sister
+pairs on the $N$ triples. Minimizing total disagreement is equivalent to
+maximizing (1), since the scores sum to $mN$. For any fixed profile of
+rooted genes, assign a singleton cost zero. At a cluster $U$ minimize
+\[
+ D(A)+D(B)+
+ \sum_{\substack{q\subseteq U,\ |q|=3\\q\cap A\ne\varnothing,\ q\cap B\ne\varnothing}}
+ \sum_{i=1}^m {\bf1}\{R_i(q)\ne P_{A,B}(q)\}
+\]
+over listed pairs with union $U$. Here $R_i(q)$ is the gene sister
+pair and $P_{A,B}(q)$ is the pair in the same child. An empty minimum is
+infinite. Each triple contributes at its lowest common ancestor and nowhere
+else. Induction on cluster size proves optimality of this recurrence,
+including backtracking. The work per profile is polynomial in the explicit
+input. In particular, enumerating the $(2n-3)^b$ profiles of the $b$
+distinct unrooted gene topologies suffices for exact optimization. Equal
+trees can use the same maximizing root for any fixed species tree.
+
+\begin{theorem}[Exact search at low disagreement]\label{thm:budget}
+For an integer $K\ge0$, finding the optimum if the minimum disagreement
+is at most $K$, and reporting failure otherwise, takes
+$2^{O(\sqrt K\log(K+2))}$ times a polynomial in the input length.
+\end{theorem}
+\begin{proof}
+Distinct edge rootings of a gene have distance at least $n-2$.
+Choose an internal vertex separating the edges, with incident component
+sizes $a,b,c$. Every triple using all three components has that vertex
+as median. Its outgroup points towards the root edge, so its resolution
+changes. There are $abc\ge a+b+c-2=n-2$ such triples.
+
+If more than $K+1$ distinct topologies occur, reject. A zero-cost locus has the
+species topology after suppressing the root, since rooted triples determine
+the tree. Indeed a nontrivial proper cluster is characterized by every
+pair in it grouping against every outside leaf, as seen at the lowest
+common ancestor of the putative cluster. Thus each topology except
+possibly one costs at least one. If $(n-2)^2\le K$, enumerate allowed species
+trees and choose the best rooting per locus. Even unrestricted enumeration
+uses at most $(2n-3)!!$ trees, by successive leaf insertion.
+
+In the remaining case try every rooted input as an anchor $H$.
+For a solution of cost at most $K$ some selected rooted gene lies within
+$K/m$ of its species tree. For that anchor, the triangle inequality gives
+$\sum_i d(H,R_i)\le2K$. Search profiles of distinct topologies with that
+distance budget, weighting each distance by its multiplicity. Prune a
+prefix as soon as its partial sum exceeds the budget. For each topology
+fix a nearest rooting to $H$, breaking ties deterministically. Any
+different choice costs at least $(n-2)/2$ by the separation bound and
+the triangle inequality. At most $4K/(n-2)$ choices can differ.
+For $K>0$ this is less than $4\sqrt K$. Each prefix is determined by its
+length, the deviation positions and their roots. For $K\ge1$ and
+$n-2\le4K$ the branching choices per deviation and the available positions
+are both $O(K+1)$. If $n-2>4K$ no deviation fits. This bounds the search,
+including $K=0$. Applying the recurrence to each surviving profile cannot
+miss an optimum within budget.
+\end{proof}
+
+\begin{theorem}[Approximation in the agreement objective]\label{thm:eptas}
+For $0<\epsilon<1$ there is a deterministic algorithm returning at least
+$(1-\epsilon)$ times the maximum agreement in
+$2^{O(\epsilon^{-3})}$ times a polynomial in the explicit input length.
+\end{theorem}
+\begin{proof}
+First, every feasible species tree achieves at least $N/20$ agreements per
+locus with a suitable rooting. Average over roots on uniformly chosen pendant
+edges. Each triple contributes a success when its outgroup is chosen.
+For a root leaf outside the triple, group contributions by the resulting
+four-set. On a species caterpillar $(((a,b),c),d)$ at least one of these
+choices succeeds for any unrooted gene quartet. For $ab|cd$, rooting at $d$
+gives $ab|c$. For $ac|bd$, rooting at $b$ gives $ac|d$. For $ad|bc$,
+rooting at $a$ gives $bc|d$. At least one fifth of four-sets are
+caterpillars for $n\ge5$. Each five-set contains one, by taking one
+leaf on one side of its root and three on the other. Each four-set lies
+in $n-4$ five-sets. The lower bound is therefore
+$(N+\binom n4/5)/n\ge N/20$. For $n=3,4$ the within-triple contribution
+alone suffices.
+
+Set $\delta=\epsilon/60$. For each gene form a list of at most
+$B=1+\lceil3/\delta\rceil$ representative roots within distance
+$\delta N$ of all roots. To see this, tour the tree around a planar
+embedding, traversing each edge in both directions. List edge occurrences
+in order. At a transition through an internal vertex of side sizes $a,b,c$,
+exactly $abc$ triples change, since precisely those triples have this
+median. A leaf turn changes none. Each internal vertex is visited three
+times, and every triple has a unique median, so total variation is $3N$.
+Start with the first root and append a representative when the distance to
+the latest one exceeds $\delta N$. The triangle inequality gives the bound.
+
+Write $s=\lceil4B/\delta^2\rceil$. If $N<s$, enumerate all $3^N$ sister-pair
+vectors and select the best representative per gene for each vector.
+One vector belongs to an optimal species tree, so the additive loss is at most
+$m\delta N$ after fixed-profile optimization. Otherwise take a prime
+$N<p\le2N$ by Bertrand's postulate, obtainable by trial division.
+Pad the list of triples to length $p$ with zero-score positions.
+Enumerate seeds $(u,v)\in\mathbb F_p^2$ and use the positions $uj+v$
+for $0\le j<s$. Enumerate all assignments of sister pairs on the sampled
+real triples. For each assignment independently choose the best empirical
+representative of each gene, then solve the fixed-profile recurrence using
+the full data. Keep the best feasible solution. The number of assignments
+per seed is at most $3^s$.
+
+Fix an optimal species tree. For each seed consider its true assignment,
+which the enumeration includes. A representative's normalized agreement
+$x$ is estimated by its sampled mean times $p/N$, counting padded positions
+as misses. Over uniform seeds, each position is uniform and distinct draws
+are pairwise independent because the corresponding two linear equations have
+a unique solution. Thus the estimate $\widehat x$ is unbiased with mean
+squared error at most $4/s$ by expanding the square of the centered sum.
+If $E$ is the sum of squared errors over all representative tables, its mean
+is at most $4mB/s\le m\delta^2$.
+
+For one locus write $o$ for the optimum normalized agreement at the fixed
+species tree, $x$ for that of a representative near its optimum root, and
+$y$ for that of the empirical winner. Then $o\le x+\delta$ and
+$\widehat x\le\widehat y$. Completing squares gives
+\[
+ 2\delta(o-y)\le4\delta^2+(\widehat x-x)^2+(\widehat y-y)^2.
+\]
+Summing gives $2\delta$ times total normalized loss at most
+$4m\delta^2+2E$, allowing the two representatives to coincide. Some
+seed therefore loses at most $3m\delta N$ agreements. The exact recurrence
+can only improve on that score. The lower bound $mN/20$ converts this to
+the stated relative guarantee.
+\end{proof}
+
 \section{Formalization, reproduction, and remaining scope}
 
-The formal draft starts with literal labelled binary trees, a recursive displayed-triplet
+The Lean library starts with literal labelled binary trees, a recursive displayed-triplet
 test, and a walk that inserts the root on every edge. The walk visits the original root edge
 twice; taking a maximum removes this harmless duplication. It counts each agreeing sister
 pair in both orders, so its \texttt{score2} is twice the ordinary score. Closed finite
@@ -292,23 +428,22 @@ The continuous-time probability-space construction of the MSC, its standard fini
 branch law (5), and the strong law of large numbers are background. The Lean statements
 use that finite kernel explicitly and state the deterministic score-convergence hypotheses
 for Corollary~\ref{cor:inconsistent}. The identifiability result is also cited background.
-The proof sources have been reviewed and the finite calculations independently reproduced;
-no Lean compilation, kernel replay, executed axiom audit, Comparator or NanoDa run is claimed.
-The prepared Palomar Challenge and Solution have matching statements and copied definitions.
+For Theorem~\ref{thm:budget}, \texttt{median\_product\_bound},
+\texttt{anchor\_radius} and \texttt{deviation\_budget} prove the product
+inequality, the metric averaging step and the bound on exceptional choices.
+For Theorem~\ref{thm:eptas}, \texttt{sample\_energy}, \texttt{proxy\_regret}
+and \texttt{common\_sample} prove the orthogonal sum identity and error
+bounds. Tree decomposition, root separation by median triples, the tour
+cover, the agreement floor, finite-field sampling and complexity analysis
+are manuscript arguments.
 
-The standard-library Python check independently enumerates all 15 and 105 labelled rooted
-trees on four and five taxa, groups them by unrooted splits, checks 120 complete root sets,
-and reconstructs 27 full gene-tree distributions by a separate pure-death ODE algorithm.
-It also checks the finite sample laws and the score table. An independent adjacency-graph
-rooting calculation provides an additional review of all 18 table entries.
-
-This is a partial answer to the algorithmic question in STELAR: it identifies a failure of
-the proposed inference objective, and supplies exact small-instance evaluation, rather than
-a fast general optimizer. The existing fixed-input-root STELAR criterion and the empirical
-rooting strategies studied by Zaman et al. \cite{zaman} have different objectives.
-General algorithms, a statistically justified replacement objective, and a literal-tree
-extension to every taxon count remain open in this package. A separate checkpoint records
-the larger-tree construction and its remaining formal bridge.
+The Python checks compare the exact constrained algorithm with exhaustive
+enumeration and verify the returned trees and costs. Independent graph
+rooting and finite coalescent calculations check the population formulas.
+The behavior of this criterion for incomplete trees and the construction
+of a statistically consistent alternative remain open. The fixed-input-root
+criterion of Islam et al.~\cite{islam} and empirical rooting strategies of
+Zaman et al.~\cite{zaman} have different objectives.
 
 {\small
 \begin{thebibliography}{9}

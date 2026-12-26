@@ -16,7 +16,8 @@ theorem terminal_compose (n : ℕ) (u v : Fin n → ℝ) (x y : Character n) :
           bitKernel (v i) (z i) (y i) := by
       simp only [terminalKernel, prod_mul_distrib]
     _ = ∏ i, ∑ z : Bool, bitKernel (u i) (x i) z * bitKernel (v i) z (y i) :=
-      (Fintype.prod_sum _).symm
+      (Fintype.prod_sum (fun (i : Fin n) (b : Bool) =>
+        bitKernel (u i) (x i) b * bitKernel (v i) b (y i))).symm
     _ = _ := by simp only [bit_compose, terminalKernel]
 
 theorem leaf_compose (n : ℕ) (u v : Fin n → ℝ) (core : Character n → ℝ) :
@@ -62,7 +63,7 @@ theorem angle_rate_valid (s : ℝ) (hs : Angle s) :
     0 ≤ Real.sin s ^ 2 ∧ Real.sin s ^ 2 ≤ 1 / 2 := by
   refine ⟨sq_nonneg _, ?_⟩
   have h := bit_floor s hs false false
-  simp only [bitAmplitude, if_pos rfl] at h
+  simp only [bitAmplitude, if_true] at h
   nlinarith [Real.sin_sq_add_cos_sq s]
 
 theorem regularize_rates_valid (n : ℕ) (s : ℝ) (hs : Angle s)

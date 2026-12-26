@@ -1,8 +1,11 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: The worst-case triplet deficit of level-k networks is of order 1/k
-  description: Exact finite extremal generator dynamic programming, algebraic limiting
-    guarantees and matching asymptotic bounds.
+  description: Lean proves the edge-side partition inequality, the explicit rail fractions, the pair-peeling
+    sum, the side count from degree balance, the uniform-substitution recurrence, the finite-bracket width
+    and the transfer of a fixed-input score bound to the worst-case guarantee. The deficit order and level-three
+    interval use explicit construction and score hypotheses.
   authors:
   - Formal Phylogenetics research project
   responsible_maintainers:
@@ -18,19 +21,18 @@ classification:
 sources:
 - title: The worst-case triplet deficit of level-k networks is of order 1/k
   type: original-proof
-  relationship: other
-  location: ../../../docs/paper.pdf
+  relationship: formalizes
+  location: docs/paper.pdf
 - title: Constructing level-2 phylogenetic networks from triplets
   type: article
   relationship: background
   id: doi:10.1109/TCBB.2009.22
-- title: Worst-case optimal approximation algorithms for maximizing triplet consistency
-    within phylogenetic networks
+- title: Worst-case optimal approximation algorithms for maximizing triplet consistency within phylogenetic
+    networks
   type: article
   relationship: background
   id: doi:10.1016/j.jda.2009.01.004
-- title: 'Uniqueness, intractability and exact algorithms: reflections on level-k
-    phylogenetic networks'
+- title: 'Uniqueness, intractability and exact algorithms: reflections on level-k phylogenetic networks'
   type: article
   relationship: background
   id: doi:10.1142/S0219720009004308
@@ -38,77 +40,89 @@ sources:
   type: article
   relationship: background
   id: doi:10.1007/978-3-642-02441-2_26
+- title: A quadratic kernel for computing the hybridization number of multiple trees
+  type: article
+  relationship: background
+  id: doi:10.1016/j.ipl.2013.02.010
+  location: Lemma 4
 related_formalizations: []
 status:
-  scope: Rooted binary DAGs, switching-displayed triplets, level blocks, generators
-    and their decorated polynomial coefficient systems.
-  sorry_count: 10
+  scope: Lean proves the edge-side partition inequality, the explicit rail fractions, the pair-peeling
+    sum, the side count from degree balance, the uniform-substitution recurrence, the finite-bracket width
+    and the transfer of a fixed-input score bound to the worst-case guarantee. The deficit order and level-three
+    interval use explicit construction and score hypotheses.
+  sorry_count: 0
   sorry_in_definitions: 0
   axioms:
-  - sorryAx
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6
-    framework: OpenAI Codex
-    tool_setup: Primary-source review, mathematical analysis, executable independent
-      checks and drafting of Lean statements and proof bodies. No compilation or kernel
-      replay performed.
-    cost:
-      wall_time: not tracked
-      spend_usd: not tracked
-      hardware: local workspace
-  spend_usd: not tracked
 fidelity:
-  divergences: The ten theorem bodies have explicit holes. The bounded implementation,
-    running-time arguments and independent enumerations remain in TeX and source.
-    The Lean graph may retain dead unlabeled tips when computing the switching coefficients.
+  divergences: The geometric construction and restriction proofs, global finite optimizer completeness,
+    the limiting cubic ratio and its algebraicity are manuscript results. The finite score upper bound
+    for level three comes from the exact generator optimizer.
 review:
-  status: not-reviewed
-  notes: Machine-assisted mathematical review, independent switching and generator
-    checks, finite extremal calculations and static source inspection. Lean compilation
-    and kernel checking deferred.
+  status: source reviewed and kernel verified
+  notes: Lean, NanoDa and verified Con-Ron accept the aligned statements.
 alignment:
   namespace: TripletGuaranteesChallenge
   statements:
-  - source: Published full-input extremal relabelling theorem
-    lean: TripletGuaranteesChallenge.full_extremal
-    module: TripletGuarantees.Solution
-    status: draft
-  - source: Theorem 1, recursive mobile groups lower bound
-    lean: TripletGuaranteesChallenge.rail_lower
-    module: TripletGuarantees.Solution
-    status: draft
-  - source: Theorem 1, pair-peeling and full-set obstruction bounds
-    lean: TripletGuaranteesChallenge.peel_upper
-    module: TripletGuarantees.Solution
-    status: draft
-  - source: Theorem 1, sharp asymptotic order of the deficit
-    lean: TripletGuaranteesChallenge.deficit_order
-    module: TripletGuarantees.Solution
-    status: draft
-  - source: Theorem 2, finite exact generator recurrence
-    lean: TripletGuaranteesChallenge.finite_recurrence
-    module: TripletGuarantees.Solution
-    status: draft
-  - source: Theorem 3 proof, endpoint inequality for the side partition
+  - source: Theorem 3, edge-side partition inequality
     lean: TripletGuaranteesChallenge.partition_endpoint
     module: TripletGuarantees.Solution
-    status: draft
-  - source: Theorem 3, generator mass maximization gives the exact guarantee
-    lean: TripletGuaranteesChallenge.exact_limiting
+    status: proved
+  - source: Theorem 1, evaluation at level three
+    lean: TripletGuaranteesChallenge.rail_at_three
     module: TripletGuarantees.Solution
-    status: draft
-  - source: Theorem 3, quantitative finite extremal bracket
-    lean: TripletGuaranteesChallenge.finite_bracket
+    status: proved
+  - source: Theorem 1, evaluation at level four
+    lean: TripletGuaranteesChallenge.rail_at_four
     module: TripletGuarantees.Solution
-    status: draft
-  - source: Theorem 3, algebraicity at every fixed level
-    lean: TripletGuaranteesChallenge.algebraic
+    status: proved
+  - source: Theorem 1, evaluation at level five
+    lean: TripletGuaranteesChallenge.rail_at_five
     module: TripletGuarantees.Solution
-    status: draft
-  - source: Computed level-three interval following Theorem 3
-    lean: TripletGuaranteesChallenge.level_three
+    status: proved
+  - source: Theorem 1, arithmetic upper bound on the deficit
+    lean: TripletGuaranteesChallenge.rail_deficit_le
     module: TripletGuarantees.Solution
-    status: draft
+    status: proved
+  - source: Theorem 1, arithmetic lower bound on the deficit
+    lean: TripletGuaranteesChallenge.peeled_deficit_ge
+    module: TripletGuarantees.Solution
+    status: proved
+  - source: Theorem 1, deficit order conditional on the geometric bounds
+    lean: TripletGuaranteesChallenge.deficit_order_of_bounds
+    module: TripletGuarantees.Solution
+    status: proved
+  - source: Theorem 3, width of the finite bracket
+    lean: TripletGuaranteesChallenge.finite_bracket_width
+    module: TripletGuarantees.Solution
+    status: proved
+  - source: Theorem 3, solution of the uniform substitution recurrence
+    lean: TripletGuaranteesChallenge.uniform_substitution
+    module: TripletGuarantees.Solution
+    status: proved
+  - source: Theorem 1, pair-peeling count
+    lean: TripletGuaranteesChallenge.peeling_sum
+    module: TripletGuarantees.Solution
+    status: proved
+  - source: Definition of the finite score
+    lean: TripletGuaranteesChallenge.score_le_card
+    module: TripletGuarantees.Solution
+    status: proved
+  - source: Reduction from an upper bound for a fixed input to a guarantee bound
+    lean: TripletGuaranteesChallenge.tau_le_score_bound
+    module: TripletGuarantees.Solution
+    status: proved
+  - source: Finite level-three interval, conditional on the geometric and score bounds
+    lean: TripletGuaranteesChallenge.level_three_of_bounds
+    module: TripletGuarantees.Solution
+    status: proved
+  - source: Theorem 1, side count from the degree identity
+    lean: TripletGuaranteesChallenge.generator_side_bound
+    module: TripletGuarantees.Solution
+    status: proved

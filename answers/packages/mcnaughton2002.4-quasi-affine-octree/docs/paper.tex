@@ -1,0 +1,293 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\bits}[1]{\mathbf{1}_{#1}}
+\title{History-conditioned octree bounds for quasi-natural affine alignment}
+\author{The-Anh Vu-Le}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+McNaughton, Lu, Schaeffer and Szafron proposed using Altschul's
+quasi-natural affine gap convention in their octree-supported search for
+an optimal multiple sequence alignment. We give exact A* for that
+objective using pair and triplet suffix bounds indexed by the preceding
+column mask. The bounds are consistent even when a full alignment step
+disappears in a projection. A triplet octree that retains refinement
+along one path uses quadratic auxiliary space in the longest triplet
+length for a fixed leaf size, including temporary space during
+regeneration. The space bound is for one heuristic table and does not
+bound the search queue.
+\end{abstract}
+
+\section{Quasi-natural alignment and the boundary state}
+
+Let \(S_1,\ldots,S_k\) be finite strings and \(N=(|S_i|)_{i=1}^k\).
+An alignment consumes all symbols in order by a sequence of nonempty
+sets \(a\subseteq\{1,\ldots,k\}\) of advancing rows. At \(x\), the vector
+of symbols consumed, such a step is legal if \(x+\bits a\le N\)
+coordinatewise. Its column puts the next symbol in every row in \(a\)
+and a gap in every other row. The initial coordinate is \(0\).
+
+Each pair \(e=\{i,j\}\) has a nonnegative weight \(w_e\). A column with
+both \(i,j\) in \(a\) incurs its weighted substitution cost. A column with
+neither in \(a\) contributes zero for that pair. When \(a\cap e\) is a
+singleton the cost for the pair is
+\[
+ w_e\bigl(\epsilon+\gamma\mathbf{1}_{p\cap e\ne a\cap e}\bigr),
+ \qquad \gamma\ge0,
+ \tag{1}\label{eq:cost}
+\]
+where \(p\) is the immediately preceding full column's advancement set.
+Thus \(\epsilon\) is the charge for every gap column and \(\gamma\)
+is an additional opening charge. We permit finite signed substitution
+costs and use the same rule for leading, internal and trailing gaps.
+At the start, set \(p=\varnothing\). The definition is Altschul's
+quasi-natural convention \cite[Table 2 and pp.~304--305]{altschul}.
+For example, a column in which neither row of a pair advances contributes
+zero and resets the pair's previous orientation for the next column.
+An equal-direction gap after this double gap pays a new opening.
+Under natural affine scoring, such double gaps are deleted before
+scoring and the gap direction would persist.
+
+Write \(c(x,p,a)\) for the sum of the weighted pair costs. The state is
+\((x,p)\), and the corresponding arc goes to \((x+\bits a,a)\).
+Every complete path in this finite acyclic graph is a legal alignment
+and has exactly its quasi-natural cost. This is the adjacent-edge
+construction of Reinert, Stoye and Will \cite[p.~809 and Fig.~1]{reinert};
+the number of predecessor masks is at most \(2^k-1\) at noninitial
+reachable coordinates. The published implementation uses pair suffix
+bounds. We study how to use the higher-dimensional suffix tables of
+McNaughton et al.\ \cite[pp.~739--740, 742--743]{mcnaughton}.
+
+\section{A consistent lower bound from pairs and triplets}
+
+For a subset \(T\) of two or three row indices, let
+\(H_T(x_T,p_T)\) be the minimum cost of aligning the remaining symbols
+of those rows, scoring only their pairs by \eqref{eq:cost} and using
+\(p_T\) as the previous mask. Here \(p_T=p\cap T\) and can be
+empty even at an interior full coordinate. We allow every \(p_T\)
+at every projected coordinate to define a boundary condition.
+At the target coordinate \(H_T(N_T,p_T)=0\) for every mask. Otherwise,
+\[
+ H_T(x_T,p_T)=
+ \min_{\substack{\varnothing\ne b\subseteq T\\x_T+\bits b\le N_T}}
+ \{c_T(x_T,p_T,b)+H_T(x_T+\bits b,b)\}.
+ \tag{2}\label{eq:dp}
+\]
+Every minimum is attained by finite induction on the number of
+remaining symbols, since each column consumes at least one.
+For every \(p_T\),
+\[
+ H_T(x_T,p_T)\le H_T(x_T,\varnothing).
+ \tag{3}\label{eq:empty}
+\]
+Indeed for the same projected suffix, replacing \(p_T\) by
+\(\varnothing\) can only increase a gap-opening charge in the first
+column, and has no further effect.
+
+Choose a collection \(\mathcal T\) of triples whose pair sets are
+disjoint. They can share a single row. Add each uncovered pair as
+a two-element member of \(\mathcal T\), so each unordered row pair
+appears in exactly one member. Let
+\[
+ h(x,p)=\sum_{T\in\mathcal T}H_T(x_T,p\cap T).
+\]
+
+\begin{theorem}\label{thm:search}
+The function \(h\) is admissible and consistent for every state and legal
+arc of the quasi-natural alignment graph. A* with this bound returns the
+optimum score and an attaining alignment. For the same weights and
+incoming full mask, \(h\) is at least the bound using only conditioned
+pairs.
+\end{theorem}
+
+\begin{proof}
+For a legal full step \(a\), put \(b=a\cap T\) and \(y=x+\bits a\).
+If \(b\ne\varnothing\), the first move \(b\) in the projected lattice
+has exactly the costs of the full move for the pairs of \(T\), since
+their current and preceding masks are unchanged by this restriction.
+In particular a column retained by \(T\) can still be a double gap
+for one of its pairs, and the following projected step sees the reset.
+The recurrence gives
+\[
+ H_T(x_T,p\cap T)
+ \le c_T(x_T,p\cap T,b)+H_T(y_T,b).
+\]
+If \(b=\varnothing\), the move disappears from the projected sequence
+of columns. Its cost for all pairs of \(T\) is zero, the projected
+coordinate stays at \(x_T\), and the next full state supplies the
+projected boundary mask \(\varnothing\). Inequality \eqref{eq:empty}
+gives exactly the same inequality for this zero-cost projected step.
+This also handles a run of deleted columns and an incoming prefix
+ending inside a gap. Summing over \(T\) counts each weighted pair
+contribution once and proves consistency. Iteration along any suffix
+path to \(N\) proves admissibility.
+
+For optimality, reweight every arc \(s\to t\) by
+\(c(s,t)+h(t)-h(s)\), which is nonnegative by the one-step inequality.
+The accumulated reweighted prefix cost is \(g(s)+h(s)-h(0,\varnothing)\).
+Every terminal state has \(h=0\), so minimum reweighted terminal cost
+gives minimum original cost. A* is Dijkstra's algorithm in this
+reweighting, on full states \((x,p)\). With a stale-entry check and
+ordinary relaxation, its first extracted terminal state has optimal
+cost, and predecessor pointers recover an attaining path.
+The argument covers finite signed original costs.
+
+Finally, within each triplet, repeat the one-step argument for its
+three projections onto pairs and sum their inequalities along any
+complete triplet suffix. Minimizing over triplet suffixes proves
+\(H_T(x_T,p_T)\ge\sum_{e\subset T,\ |e|=2}H_e(x_e,p_T\cap e)\).
+The sum over the chosen partition proves the bound comparison.
+\end{proof}
+
+\begin{proposition}\label{prop:failure}
+A fresh suffix bound can overestimate the continuation cost. Minimizing
+over starting masks repairs admissibility but can destroy consistency.
+\end{proposition}
+
+\begin{proof}
+Use two rows \(AA\) and \(B\), zero cost for a match, cost 20 for
+a mismatch, \(\epsilon=1\) and \(\gamma=5\). At \(x=(1,0)\) with
+\(p=\{1\}\), the remaining \(A\) and \(B\) can be consumed in
+separate columns in that order at costs \(1,6\). Matching them
+costs 20, and the opposite order costs \(6+6\). The true suffix value
+is 7. A fresh boundary requires both openings when the symbols
+are consumed separately and has value 12.
+If we minimize over incoming masks, the bound is 7 at \((1,0)\)
+and 1 at \((2,0)\). The edge using \(a=\{1\}\) costs 1 under its
+true previous mask. Thus \(7>1+1\) violates consistency.
+The example can be embedded in more rows by assigning zero
+weights to the extra pairs.
+\end{proof}
+
+\section{An octree with quadratic auxiliary space}
+
+The triplet table has a vector of eight previous-mask values per
+coordinate. Its dependency directions are unchanged from the linear-gap
+table, since \eqref{eq:dp} only reads a neighboring coordinate reached
+by increasing one or more coordinates by one. For an inclusive block
+\(B=\prod_{j=1}^3[\ell_j,u_j]\) of integer coordinates, store the
+upper shell
+\[
+ \mathcal H(B)=\left(\prod_{j=1}^3 [\ell_j,u_j+1]\right)
+                    \setminus B,
+\]
+intersected with the full triplet lattice. Edges and corners of this
+shell account for simultaneous advances in two or three directions.
+Every legal dependency outside \(B\) lies in \(\mathcal H(B)\).
+The root has empty shell.
+
+\begin{theorem}\label{thm:octree}
+Let \(L\) be the largest number of coordinate values on a triplet axis,
+and \(b\ge 1\) the maximum side length of a full leaf. The following
+octree lookup returns exactly \(H_T\) for every query order. It uses
+\(O(L^2+\min(L,b)^3)\) auxiliary words for one table at a time, including
+temporary regeneration and its retained data. For fixed \(b\) this is
+\(O(L^2)\).
+\end{theorem}
+
+\begin{proof}
+Using exact values on \(\mathcal H(B)\), compute all eight values
+at each position of \(B\) in descending lexicographic order.
+The recurrence reads the current and next planes in the first
+coordinate, or values on the shell. Thus it needs only two planes
+of working space unless values are requested for storage.
+To split \(B\), halve each nondegenerate axis by its midpoint.
+Every child shell can be filled either from the parent shell or
+from the one regeneration pass over \(B\), since a child shell point
+outside \(B\) lies in \(\mathcal H(B)\). At most eight child shells
+are needed for a split. At a leaf with sides at most \(b\),
+store its dense block after regenerating it from its shell.
+The exactness of newly stored values follows from \eqref{eq:dp}
+by induction down the recursion tree, independent of query order.
+
+Retain the child shells at every ancestor on the path of the current
+full leaf, and retain only that leaf's dense interior. When a query
+leaves this path at some ancestor, discard the interiors and
+descendants in the child it leaves, keeping that child's own shell.
+The new branch can then be rebuilt, because the shell alone is
+sufficient. At depth \(j\) the largest block side is at most
+\(\lceil L/2^j\rceil\). Its shell, the union of its children's
+shells, the working planes and the lookup bookkeeping upon a split
+each take \(O((1+\lceil L/2^j\rceil)^2)\) words. This holds
+also when an axis has only one coordinate. Summing that bound
+over \(0\le j\le\lceil\log_2 L\rceil\) gives \(O(L^2)\).
+There is at most one retained dense leaf, of size
+\(O(\min(L,b)^3)\). A temporary regeneration belongs to one
+of the same levels; the fixed eight-mask factor does not alter
+any of these bounds.
+\end{proof}
+
+Root regeneration can cost cubic time, and an alternating query order
+can trigger repeated regenerations. The result concerns the table storage
+and exact search objective. Total memory also includes the A* search
+records and any other pair or triplet tables. The source's suggestion
+about agreement with biological reference alignments is a separate
+empirical comparison.
+
+\section{Prior work and replay}
+
+Altschul gives the previous-edge state and the pairwise projection
+inequality for a complete alignment \cite{altschul}. Reinert, Stoye and
+Will give an A* implementation for the quasi-natural
+objective \cite[pp.~809--812]{reinert}. Their equation (1) uses a pair
+suffix bound. The archived OMA source separately calculates suffixes
+backwards and omits an interior first-column opening in its
+coordinate-only estimate. Proposition~\ref{prop:failure} identifies
+the limits of the two natural coordinate-only readings on unrestricted
+scoring inputs. We use the previous mask for every bound in
+Theorem~\ref{thm:search}. The triplet bound conditions on the projected predecessor mask and
+stores projected values in a bounded-space octree. The original octree paper
+suggests recycling full leaves to obtain quadratic storage for its
+linear-gap table. We specify a retention policy for the full set of
+mask-conditioned values, including the retained shells and working planes. The octree A* paper
+\cite{mcnaughton}, the partial-expansion benchmark \cite{yoshizumi},
+and the divide-and-conquer frontier A* comparison \cite[Section 6.1]{hohwald}
+use linear costs for their reported experiments. Schr\"odl's
+affine iterative-deepening DP accounts for one half of an opening
+at each end and uses partially materialized projected tables
+\cite[p.~597 n.~1 and Section 6.1]{schroedl}. Hatem and Ruml
+report that cubic triplet table storage limits their use of those
+bounds in exact external partial-expansion search
+\cite[pp.~414--415]{hatem}.
+
+The reference checks compare octree lookups with dense suffix values,
+an exhaustive alignment scorer, and an independent forward search on a
+finite alignment graph. They cover arbitrary incoming masks, signed
+costs, thin boxes and switches between retained branches.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{altschul} S. F. Altschul.
+Gap costs for multiple sequence alignment.
+\emph{Journal of Theoretical Biology} 138 (1989), 297--309.
+\href{https://doi.org/10.1016/S0022-5193(89)80196-1}{DOI}.
+\bibitem{reinert} K. Reinert, J. Stoye and T. Will.
+An iterative method for faster sum-of-pairs multiple sequence alignment.
+\emph{Bioinformatics} 16 (2000), 808--814.
+\href{https://doi.org/10.1093/bioinformatics/16.9.808}{DOI}.
+\bibitem{mcnaughton} M. McNaughton, P. Lu, J. Schaeffer and D. Szafron.
+Memory-efficient A* heuristics for multiple sequence alignment.
+AAAI (2002), 737--743.
+\href{https://cdn.aaai.org/AAAI/2002/AAAI02-111.pdf}{Proceedings}.
+\bibitem{yoshizumi} T. Yoshizumi, T. Miura and T. Ishida.
+A* with partial expansion for large branching factor problems.
+AAAI (2000), 923--929.
+\href{https://aaai.org/papers/00923-aaai00-142-a-with-partial-expansion-for-large-branching-factor-problems/}{Proceedings}.
+\bibitem{hohwald} H. Hohwald, I. Thayer and R. E. Korf.
+Comparing best-first search and dynamic programming for optimal
+multiple sequence alignment. IJCAI (2003), 1239--1244.
+\href{https://ijcai.org/proceedings/2003/176}{Proceedings}.
+\bibitem{schroedl} S. Schr\"odl. An improved search algorithm for optimal multiple-sequence alignment.
+\emph{Journal of Artificial Intelligence Research} 23 (2005), 587--623.
+\href{https://doi.org/10.1613/jair.1534}{DOI}.
+\bibitem{hatem} M. Hatem and W. Ruml.
+External memory best-first search for multiple sequence alignment.
+AAAI (2013), 409--416. \href{https://doi.org/10.1609/AAAI.V27I1.8626}{DOI}.
+\end{thebibliography}
+\end{document}

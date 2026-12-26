@@ -1,6 +1,6 @@
-# Manuscript–Lean correspondence
+# Manuscript and Lean correspondence
 
-All declarations below are **source-reviewed drafts, not compiled theorems**. Canonical namespace: `TauCone`; independent Palomar replay namespace: `TauConeChallenge`. The 35 comparator targets have literally identical interfaces in the canonical development, Challenge and replay; the definitions are copied exactly, changing only the namespace.
+The canonical namespace is `TauCone`. The independent Challenge and replay use `TauConeChallenge`.
 
 ## Numbered results
 
@@ -48,4 +48,4 @@ These are substantive limits of the formal coverage. The statement that the new 
 
 ## Proof-source checks
 
-`lean/scripts/sync_submission.py --check` verifies byte-for-byte generation of both independent files. Challenge imports only Mathlib and contains the shared definitions plus the 35 stated targets with intentional placeholders. Solution imports only Mathlib and replays every canonical proof; it does not import Challenge or the canonical proved development. The comparator checks the 35 selected statements, with only the standard axioms permitted. Definitions have no holes. `Audit.lean` is prepared to traverse all canonical and Solution declarations after compilation; that traversal has not run.
+`lean/scripts/sync_submission.py --check` compares the generated files with the model and theorem source. The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

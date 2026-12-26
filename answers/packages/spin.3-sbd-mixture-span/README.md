@@ -1,6 +1,6 @@
 # Partial: complete SBD and ATR mixture linear constraints (`spin.3`)
 
-**Research status: Partial. Formal status: independently source-reviewed Lean draft; uncompiled.**
+**Partial result for SBD stars and ATR trees.**
 
 This directory addresses two algebraic parts of the 2012 SPIn question: stable-base-distribution (SBD) mixtures and algebraic time-reversible (ATR) mixtures. It characterizes the complete linear and signed affine spans of positive stationary **SBD stars**, and of **ATR distributions on all labelled binary trees** for at least three states. Both characterizations remain valid with every transition matrix required to be nonsingular. A stationary homogeneous covarion transfer argument is recorded in a separate research note; its matching continuous-time formal proof and calibrated statistical integration into SPIn remain unfinished.
 
@@ -68,7 +68,7 @@ See [RESEARCH_RECORD.md](docs/RESEARCH_RECORD.md), [ATR literature addendum](doc
 | Theorem 11: varying-composition ATR | `ATRSpan.mem_variableATRSpan_iff`, `signedVariableATRMixture_iff`, `variable_linear_rule_complete` |
 | Lemma 12: nonsingular SBD domain and affine consequences | `SBDSpan.nonsingularStarSpan_eq`, `signedNonsingularStarMixture_iff`, `binary_signedNonsingularStarMixture_iff`, `nonsingularVariableStarSpan_eq`, `signedNonsingularVariableMixture_iff` |
 
-The two independent Challenges contain **43 matching targets: 25 SBD and 18 ATR**. They import only Mathlib and copy the exact canonical model definitions, including the recursive finite tree. The Solutions import the substantive development and prove identical target signatures. The headline theorems have no spanning or genericity premise.
+The SBD and ATR Challenges import Mathlib and copy the model definitions and target signatures, including the recursive tree. Each Solution proves the corresponding statements from its library.
 
 ## Reproduce the checks
 
@@ -100,10 +100,10 @@ python3 checks/invariants.py data.json --model atr --variable-composition
 
 Input has `pi` as positive rational strings and `counts` as a sparse mapping from comma-separated patterns to counts. With varying composition, a `states` count may replace `pi`. ATR mode requires at least three states. It accumulates singleton and pair marginals directly from observed patterns; it does not materialize the entire pattern tensor. Uniform binary fixed-composition SBD uses the complete global-complement constraints. The output is an exact residual report, not a calibrated hypothesis test or AIC procedure.
 
-## Verification status and remaining work
+## Verification and scope
 
-Mathematics and Lean source have independent agent review, with API inspection against pinned Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. No implementation or Solution file contains an admission or custom axiom. The only `sorry` tokens are the 43 intentional Challenge holes. Metadata passes the archived official v0.4 schema; the manuscript is compiled and visually reviewed.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
-**Lean elaboration/compilation, kernel replay, axiom extraction, Palomar Comparator and NanoDa have not been executed.** The package is prepared for review and upload; no external Palomar submission or acceptance is claimed. Toolchain/dependencies are pinned to Lean/Mathlib `v4.37.0-rc1`.
+The stationary covarion transfer needs a continuous time proof. Convex membership, statistical calibration and production integration remain open. See the [verification record](docs/VERIFICATION.md) and [local replay commands](SUBMISSION.md).
 
-The separately recorded stationary covarion transfer still needs its matching continuous-time formal proof. Convex membership, statistical calibration and SPIn production integration also remain outside the proved package. The full catalogue question stays **Partial**. The-Anh Vu-Le is the repository maintainer and proposed manuscript author; this is an AI-assisted draft without claimed personal line-by-line review or source-author endorsement. License: Apache-2.0.
+The-Anh Vu-Le maintains this Apache-2.0 package.

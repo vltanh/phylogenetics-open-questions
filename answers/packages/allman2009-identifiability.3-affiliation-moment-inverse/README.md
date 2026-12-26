@@ -38,11 +38,11 @@ The decoder outputs rate parameters, the unknown group count, and an exact finit
 
 ## Formal status
 
-**Source-reviewed, uncompiled Lean drafts.** No Lean elaboration, compilation, kernel replay, runtime axiom audit, Comparator or NanoDa execution was performed. The proof library and Solution contain no `sorry`, `admit`, or newly declared axioms. Challenge proof holes are intentional. Each numbered paper statement has matching formal targets.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the Challenge with Lean, NanoDa and verified Con-Ron.
 
 The formal model is the actual finite conditional-label sums for stars, paths, wedges and cycles. The ordinary conditional-independence interpretation as observed motif expectations is spelled out in the paper; a probability-space construction and Python software correctness are not separately mechanized. `SameFourData` means equality of observable finite moments, not equality of parameters. The atomic proof allows an arbitrary competing support and class count.
 
-The package is prepared for Palomar submission review. No external submission or acceptance is claimed.
+The independent Challenge contains the theorem statements and the fixed definitions.
 
 ## Credits and license
 

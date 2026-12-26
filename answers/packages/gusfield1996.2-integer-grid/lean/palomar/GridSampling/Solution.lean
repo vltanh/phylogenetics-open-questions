@@ -62,4 +62,39 @@ theorem universal_mesh (rows : List Halfplane) (B : ℕ) (hB : 1≤B)
     (∀ h : ℕ, 6*B^3<h → ∃ u v : ℤ, inside rows ((u:ℝ)/h) ((v:ℝ)/h)) :=
   GridSampling.universal_mesh rows B hB normals hb nonempty
 
+theorem pam_envelope (levels : List ℕ) (pos : ∀ j ∈ levels, 0<j)
+    (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) (free : Bool) :
+    PamOptimum levels x y free (pamEnvelope levels x y) :=
+  GridSampling.pam_envelope levels pos x y hx hy free
+
+theorem pam_switch (j : ℕ) (x y : ℝ) :
+    (44*(j:ℝ) < 50*(j:ℝ)-2*j*x-2*y ↔ y < (j:ℝ)*(3-x)) ∧
+    (44*(j:ℝ) = 50*(j:ℝ)-2*j*x-2*y ↔ y = (j:ℝ)*(3-x)) :=
+  GridSampling.pam_switch j x y
+
+theorem fan_lattice (S T : Finset ℕ) (large : ∀ j ∈ S, 10 ≤ j) :
+    (∃ x y : ℤ, FanCell S T x y) ↔ T = ∅ ∨ T = S :=
+  GridSampling.fan_lattice S T large
+
+theorem fan_count (S : Finset ℕ) (ne : S.Nonempty) (large : ∀ j ∈ S, 10 ≤ j) :
+    ∃ cells grid : Finset (Finset ℕ),
+      (∀ T, T ∈ cells ↔ ∃ x y : ℝ, FanCell S T x y) ∧
+      (∀ T, T ∈ grid ↔ ∃ x y : ℤ, FanCell S T x y) ∧
+      cells.card = S.card+1 ∧ grid.card = 2 ∧ (cells \ grid).card = S.card-1 :=
+  GridSampling.fan_count S ne large
+
+theorem matched_composition (n : ℕ) :
+    (∀ b c, (pamRow (spread n) b).Perm (pamRow (concentrated n) c)) ∧
+    (spread n).toFinset.card = n+1 ∧ (concentrated n).toFinset.card = 1 ∧
+    (∀ j ∈ spread n, 10 ≤ j) ∧ (∀ j ∈ concentrated n, 10 ≤ j) :=
+  GridSampling.matched_composition n
+
+theorem exact_mixture (p : ℝ) (hp : 0 ≤ p) (hp' : p < 1) :
+    ∃ n : ℕ, ∃ q : ℝ, 0 ≤ q ∧ q ≤ 1 ∧ q*((n:ℝ)/(n+2))=p :=
+  GridSampling.exact_mixture p hp hp'
+
+theorem attainable_probability (p ε : ℝ) (hp : 0 ≤ p) (hp' : p ≤ 1) (he : 0 < ε) :
+    ∃ n : ℕ, ∃ q : ℝ, 0 ≤ q ∧ q ≤ 1 ∧ |q*((n:ℝ)/(n+2))-p| < ε :=
+  GridSampling.attainable_probability p ε hp hp' he
+
 end GridSamplingChallenge

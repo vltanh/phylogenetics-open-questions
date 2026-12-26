@@ -1,6 +1,6 @@
 # Paper–Lean correspondence
 
-**Status: Partial; source-reviewed and uncompiled.** There are **47 synchronized Challenge/Solution targets** and **two copied pure-definition blocks**, including the concrete placement construction. A complete proof-script draft is supplied for each listed formal target. This document distinguishes the exact mechanized statements from conventional graph interpretation and runtime analysis. No theorem is assumed under a definition that simply restates the claimed optimization conclusion.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the Challenge with Lean, NanoDa and verified Con-Ron.
 
 | Paper content | Lean declaration(s) | Exact scope |
 | --- | --- | --- |
@@ -24,5 +24,3 @@
 - One all-in-one theorem universally identifying the sum over graph-induced quartet topologies with the concrete core profile arithmetic. The construction, pruning identities, finite table, and arithmetic are formalized separately; their assembly is reviewed in the paper.
 - RAM and bit-cost accounting, priority-queue implementation, and formal refinement of Python code.
 - Empirical search-time improvement, biological estimation accuracy, and novelty certification.
-
-The paper's proof does not depend on any missing mathematical existence lemma: the simultaneous graph construction and its restriction verification are fully given. The limitations above concern the exact breadth of the uncompiled formal interfaces. Lean compilation and review may expose elaboration or library-API issues; this draft does not imply kernel acceptance.

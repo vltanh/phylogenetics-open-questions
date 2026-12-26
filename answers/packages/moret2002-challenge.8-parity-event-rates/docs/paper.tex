@@ -1,0 +1,353 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newcommand{\sgn}{\operatorname{sgn}}
+\title{Identifying inversion and transposition counts from signed genome parities}
+\author{OpenAI Codex\\Research direction by The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a tree of signed circular genomes under uniform-cut rearrangements,
+three observable parity correlations give additive distances. Their edge
+lengths identify the expected numbers of inversions, transpositions, and
+inverted transpositions separately, even when the mixture of event types
+varies across edges. The inversion and inverted-transposition columns
+are distinct for every genome with at least three markers. Their separation
+is of order one over the marker count, yielding matching quadratic
+replicate dependence for this parity summary in a fixed bounded regime.
+The result explains what phylogenetic and event-type information signed
+orders can carry under this model. The Campanulaceae event frequencies
+remain an empirical question.
+\end{abstract}
+
+\section{Question and model}
+Moret and Warnow~\cite[\S8.4.3, p.~172]{original} took the Campanulaceae
+analysis as evidence that gene order can inform phylogeny and that
+inversions are a major rearrangement mechanism in those plastids.
+Cosner, Raubeson, and Jansen~\cite[Results and Conclusions]{cosner} give
+rearrangement-only trees and compare them with sequence analyses.
+Knox~\cite[Results, pp.~11098--11099]{knox} reports more than fifty large
+inversions in Campanulaceae and documents other rearrangement types
+in the wider clade. The practical question of historical event frequencies
+in those genomes has additional observables and biological complications.
+We ask when the idealized signed-order model alone identifies a
+phylogeny and the expected counts of the different events.
+
+Our move distributions are the signed circular generalized
+Nadeau--Taylor conventions of Wang and Warnow
+\cite[\S\S2.4--2.5 and 4.3, pp.~106--107]{wang}. Each edge has
+independent Poisson counts of the three event types. We allow the
+three means to vary separately on each edge, whereas their GNT model
+uses the same type proportions on all edges. Their Theorems 2 and 9
+concern expected-breakpoint calculations and bounds for estimating
+the total number of moves with the model weights given. The construction
+below identifies the three contributions using instead a projection
+to parity characters. The earlier invariant approach of Sankoff and
+Blanchette~\cite[\S\S2--3]{invariants} follows gene-successor states with
+other model constraints. Signed circular permutation models and the
+enumeration of cut classes are also treated by Stevenson et
+al.~\cite[\S\S2 and 4]{stevenson}; Simper~\cite[\S\S3--4]{simper} treats
+lumping and rearrangements on double cosets, including repeated markers.
+
+Fix a circular chromosome of $m+1\ge3$ distinct markers. The same
+markers occur exactly once in every genome. Orient and rotate every
+order to put a specified shared marker first with positive sign.
+Its identity is a coordinate choice. Every unordered pair or triple
+of circular gaps remains eligible. Ignoring the first marker gives a
+signed word of length $m$. The positions $0,\ldots,m$ in that word
+denote the $m+1$ circular gaps, with the two sides of the omitted marker
+represented by $0$ and $m$.
+
+Write $\chi_1$ for the product of the $m$ signs, $\chi_2$ for the parity
+sign of the unsigned marker permutation relative to a fixed reference
+order, and $\chi_3=\chi_1\chi_2$. For a move let $(b_1,b_2)\in\{0,1\}^2$
+be its flip bits for $\chi_1,\chi_2$. Let $r(s)=\binom{s}{2}\bmod 2$.
+The move rules are the following.
+\begin{itemize}
+\item An inversion, denoted $I$, chooses two distinct gaps uniformly
+and inverts the intervening arc. Inverting the complementary arc gives
+the same circular order up to reverse read and sign reversal. For gaps
+$i<j$ use the non-anchor arc of length $\ell=j-i$. Its flip bits are
+$(\ell\bmod2,r(\ell))$.
+\item A transposition, denoted $T$, chooses three distinct gaps uniformly.
+The two arcs away from the anchor have lengths $a=j-i$ and $b=k-j$.
+They are swapped without reversal. The bits are $(0,ab\bmod2)$.
+\item An inverted transposition, denoted $X$, chooses three distinct gaps
+and chooses one of their three arcs uniformly to reverse during the move.
+If either non-anchor arc is selected, swap the two non-anchor arcs
+and reverse the selected one. If the anchor arc is selected, the canonical
+order after reorientation instead reverses both non-anchor arcs without
+swapping. The cases give, respectively,
+\[
+  (a,ab+r(a)),\qquad (b,ab+r(b)),\qquad
+  (a+b,r(a)+r(b)),
+\]
+with both coordinates read modulo two.
+\end{itemize}
+The formulas follow from the $\binom{s}{2}$ pair exchanges made by a
+reversal and the $ab$ pair exchanges made by swapping lengths $a,b$.
+Changing the signs of $s$ markers multiplies $\chi_1$ by $(-1)^s$.
+The bits depend only on the sampled positions and event type, not on
+the starting genome. The probability of flipping $\chi_3$ uses
+$b_1+b_2$ modulo two.
+
+\section{The parity matrix}
+Let $p_{je}$ for $j=1,2,3$ and $e=I,T,X$ be the probability that
+$\chi_j$ flips in one move of type $e$. Denote the three-by-three
+matrix by $P$. It is explicitly computable by counting pairs of gaps
+and triples of gaps with their marked arc. Put
+\[
+ A_I=p_{3I}-p_{2I},\qquad A_X=p_{3X}-p_{2X}.
+\]
+
+\begin{lemma}[Full rank and separation]\label{lem:rank}
+For all $m\ge2$,
+$p_{1I}=p_{1X}=p>0$, $p_{1T}=0$, and
+$p_{2T}=p_{3T}=q>0$. Moreover
+\[
+ A_I-A_X =
+ \frac{4}{(m-1)\binom{m+1}{2}}
+    \sum_{j\ge0}(m-1-4j)_+ >0,
+ \qquad u_+=\max(u,0).
+\]
+Therefore $P$ is invertible, with $|\det P|=pq(A_I-A_X)$.
+Every entry in row two is strictly positive.
+\end{lemma}
+\begin{proof}
+The two boundary gaps of the chosen reversed arc in type $X$ are
+uniform over unordered gap pairs: any pair and any other gap give one
+designated arc having that pair as its boundaries. For either event
+type $I$ or $X$, the first bit is the parity of the length between the
+two boundary gaps measured along the non-anchor word. This follows
+also when the reversed arc contains the anchor, because the other two
+arcs' signs are then flipped in the canonical order. This proves the
+identity for $p$. The other row-one and transposition identities
+follow from the rules. A pair of length one gives $p>0$ and a triple
+with $a=b=1$ gives $q>0$.
+
+For any move $A=p_3-p_2=\mathbb E[(-1)^{b_2}\mathbf1_{b_1=1}]$.
+Fix a gap pair $0\le i<j\le m$ of odd separation $\ell$. For an
+inversion at this pair, the conditional value of $(-1)^{b_2}$ is
+$(-1)^{(\ell-1)/2}$. For type $X$ the third gap is uniform over the
+other $m-1$ gaps. When it is inside $(i,j)$, the anchor lies in the
+selected arc, and the other two lengths $a,b$ satisfy $a+b=\ell$ and
+$ab$ even. The second bit is $r(a)+r(b)=r(\ell)$ modulo two.
+If the third gap is outside, it makes a non-anchor neighbor of length
+$t=i-k$ or $t=k-j$ and the second bit differs from $r(\ell)$
+precisely when $t$ is odd. The conditional difference for the fixed
+pair is consequently $(-1)^{(\ell-1)/2}$ times
+$2(\lceil i/2\rceil+\lceil (m-j)/2\rceil)/(m-1)$.
+
+Average over the gap pair and group lengths $\ell=2h+1$.
+For $F(u)=\sum_{i=0}^u\lceil i/2\rceil$ and $F(u)=0$ for $u<0$, the
+result is $4/[(m-1)\binom{m+1}{2}]$ times
+$\sum_{h\ge0}(-1)^h F(m-2h-1)$. Pair the terms and use
+$F(u)-F(u-2)=u$ for $u\ge0$. This proves the displayed formula.
+Subtract row two from row three to compute the determinant.
+For positivity of row two, use an inversion of length two, a
+transposition with both lengths one, and the same triple with either
+non-anchor arc selected for an inverted transposition.
+\end{proof}
+
+\section{Identifiability and finite replication}
+Let the signed genomes evolve on an unrooted binary leaf tree with
+a root chosen at an existing vertex. A root inserted along an edge
+would yield only the sum of the event means on its two subedges. Denote the finite event-count means on
+edge $e$ by the column vector
+$\theta_e=(\theta_{I,e},\theta_{T,e},\theta_{X,e})^{\mathsf T}$.
+Conditional on a count, positions are sampled independently and uniformly
+for each move. Edge increments are independent. The root genome can
+have any distribution, independent of the move randomization.
+There is no duplication, gene loss, or exchange between chromosomes.
+
+\begin{theorem}[Topology and expected event counts]\label{thm:population}
+Suppose the sum of the three expected counts is positive on every
+internal edge. Define observable correlations and transformed distances
+for leaves $x,y$ and $j=1,2,3$ by
+\[
+ \rho_j(x,y)=\mathbb E[\chi_j(G_x)\chi_j(G_y)],\qquad
+ D_j(x,y)=-\tfrac12\log\rho_j(x,y).
+\]
+Then all three correlations are positive and $D_j$ is the additive
+path sum with nonnegative edge lengths $(P\theta_e)_j$. The three
+correlations identify the unrooted labelled topology and all three
+expected counts on each edge, including an edge with zero counts of
+one or more types.
+\end{theorem}
+\begin{proof}
+A Poisson number of independent changes with mean $\theta_{k,e}$
+and flip probability $p_{jk}$ has expected sign multiplier
+$\exp(-2 p_{jk}\theta_{k,e})$, by the Poisson generating function.
+Multiply over types to obtain $\exp(-2(P\theta_e)_j)$.
+Flip bits depend only on the sampled gaps, and multipliers commute
+under the projected representation, so conditioning on the start or
+interleaving the events does not change this identity. For two leaves,
+their shared ancestral multiplier cancels in the product of their two
+signs. The other edges are the path between them and are independent.
+This proves the distance formula.
+
+The second row of $P$ is strictly positive by Lemma~\ref{lem:rank}, so
+$D_2$ has positive internal edge lengths. The strict four-point tests
+determine every displayed quartet and the binary tree, as recalled in
+\cite[\S8.5.1]{original}. On the known tree one can compute each edge
+length for every $D_j$. For an internal edge choose two leaves $a,b$
+on its left, one in each of the other incident branches, and two
+$c,d$ on its right in the same way. Its length is
+$[D_j(a,c)+D_j(b,d)-D_j(a,b)-D_j(c,d)]/2$. For a pendant edge with
+leaf $a$, choose $b,c$ in the other two branches at its neighbor.
+Its length is $[D_j(a,b)+D_j(a,c)-D_j(b,c)]/2$.
+These formulas also hold when some edge lengths vanish for a given $j$.
+Applying $P^{-1}$ gives the expected event counts.
+\end{proof}
+
+A direct inversion formula illustrates the separated contributions.
+On an edge write $L_j=(P\theta)_j$ and $s=L_1/p$.
+Then $s=\theta_I+\theta_X$ and
+\[
+ \theta_I=\frac{L_3-L_2-A_Xs}{A_I-A_X},\qquad
+ \theta_X=s-\theta_I,\qquad
+ \theta_T=\frac{L_2-p_{2I}\theta_I-p_{2X}\theta_X}{q}.
+\]
+Thus even allowing a different mixture on every edge, the model could
+test whether $\theta_I>\theta_T+\theta_X$ on specified edges or in
+the sum over the tree. These are expected event counts and comparisons,
+not the realized historical counts.
+
+\begin{theorem}[Finite sample recovery]\label{thm:finite}
+Assume $n\ge4$ labelled leaves and $N$ independent replicate chromosomes,
+with the same marker count and edge parameters.
+Let $\rho_* = \min_{j,x\ne y}\rho_j(x,y)>0$ and let $w_*$ be the
+smallest internal edge length for $D_2$. Fix $0<\varepsilon<\min(1/2,w_*/2)$.
+With probability at least
+\[
+  1-6\binom n2\exp(-N\rho_*^2\varepsilon^2/2)
+\]
+the parity sample-means followed by the log transformation and
+four-point reconstruction recover the topology. On that event,
+each event-count vector estimate differs from its true vector by at
+most $2\|P^{-1}\|_\infty\varepsilon$ in maximum coordinate norm.
+Here the matrix norm on $P^{-1}$ is its maximum absolute row sum.
+\end{theorem}
+\begin{proof}
+Each pair and parity statistic is the average of $N$ independent
+$\{-1,1\}$ values of mean $\rho_j(x,y)$. Hoeffding's inequality
+and a union bound show that, with the stated probability, all means
+are within $\rho_*\varepsilon$ of their targets. They are positive
+on this event. One can define the algorithm arbitrarily if any observed
+mean is nonpositive or if the quartet tests disagree. Each logarithmic
+distance now differs by at most $\varepsilon$, since the derivative
+of $-\tfrac12\log x$ on $x\ge\rho_*/2$ has magnitude at most
+$1/\rho_*$. Each true four-point gap is at least $2w_*$, while its
+error is at most $4\varepsilon$. The quartet decisions are therefore
+correct. The edge formulas in Theorem~\ref{thm:population} use at most
+four terms divided by two, yielding error $2\varepsilon$ for each
+component before multiplying by $P^{-1}$.
+\end{proof}
+
+An edgewise inversion-dominance comparison is certified on the same
+event if the true margin $|\theta_I-\theta_T-\theta_X|$ is greater
+than $6\|P^{-1}\|_\infty\varepsilon$. For the sum over edges, the
+same argument multiplies this threshold by the number of included edges.
+The analysis permits correlations among parity summaries on a given
+replicate. For fixed trees and marker counts, the strong law and the
+positive quartet gaps also give eventual correct topology and almost
+sure convergence of the event-count estimates.
+
+\section{Dependence on the number of markers}
+\begin{theorem}[Information in the parity projection]\label{thm:scale}
+As $m\to\infty$, $\|P^{-1}\|_\infty=\Theta(m)$.
+For any fixed positive expected count $t$, consider testing a pure
+inversion edge of mean $t$ against a pure inverted-transposition edge of
+mean $t$. From the projected parity states, even with a known initial
+state, achieving average error at most $1/4$ requires $\Omega(m^2)$
+independent replicates. The constant can depend on $t$.
+\end{theorem}
+\begin{proof}
+For a uniform pair of gaps the separation modulo four becomes uniform
+up to $O(1/m)$. To see this, group consecutive length values in
+sets of four. Their multiplicities $m+1-\ell$ vary by at most three
+within a group and there are $O(m)$ groups. Divide their summed
+discrepancies by $\binom{m+1}{2}$. For a uniform triple, group the
+positive lengths $(a,b)$ in four-by-four squares. In full squares all
+residue pairs occur and the multiplicity $m+1-a-b$ varies by at most
+six. There are $O(m^2)$ full squares, and at most $O(m)$ boundary
+squares, each of total weight $O(m)$. Thus the distribution of the
+two residues differs from the uniform distribution by $O(1/m)$
+after division by $\binom{m+1}{3}$.
+
+With uniform residues, type $I$ is uniform on its four possible flip
+vectors. So is type $X$: in the first two cases the recurrence
+$r(a)=\lfloor a/2\rfloor\bmod2$ is independent of $a\bmod2$,
+and in the third case the sums of the two bits remain independent and
+fair. Consequently both columns have all entries $1/2+O(1/m)$.
+Type $T$ has $p_{2T}=p_{3T}=1/4+O(1/m)$.
+The sum in Lemma~\ref{lem:rank} is of order $m^2$, so
+$A_I-A_X=\Theta(1/m)$. The determinant is of order $1/m$,
+and the bounded entries give $\|P^{-1}\|_\infty=O(m)$ via the adjugate.
+Apply $P$ to $(1,0,-1)^{\mathsf T}$ to get the matching lower bound.
+
+For a known initial parity state the two Poisson edge transition
+vectors on $\{0,1\}^2$ have Fourier coordinates
+$1,\exp(-2tp_{1k}),\exp(-2tp_{2k}),\exp(-2tp_{3k})$
+for the respective type $k$. Both converge to the vector
+$(1,e^{-t},e^{-t},e^{-t})$ in Fourier coordinates and their corresponding
+state probabilities differ by $O(1/m)$. Every limiting probability is
+positive, since for nonzero flips it is $(1-e^{-t})/4$. The one-replicate
+Kullback--Leibler divergence is at most
+$\sum_s (u_s-v_s)^2/v_s=O(m^{-2})$ for the two state laws $u,v$.
+Add this bound over replicates and apply Pinsker's inequality.
+The total variation must be at least $1/2$ for average error at most
+$1/4$, so the replicate count is $\Omega(m^2)$. The same lower-bound
+construction can be placed on one edge of a fixed tree, keeping all
+other edge laws equal and then retaining only the leaves.
+\end{proof}
+
+For fixed bounded phylogenetic signal and a fixed event-count margin,
+Theorems~\ref{thm:finite} and \ref{thm:scale} therefore give quadratic
+dependence on $m$ for this summary, up to the displayed confidence and
+taxon factors. Other functions of the full genome may carry more
+information. A single plastome per taxon does not provide the independent
+replication used in the theorem. Unequal marker content, nonuniform
+cut rates, and deciding the actual historical mix in Campanulaceae
+remain outside the guarantee.
+
+\paragraph{Credit.}
+Bernard M. E. Moret and Tandy Warnow posed the question. OpenAI Codex
+derived and drafted these results under The-Anh Vu-Le's direction.
+The paper follows Wang and Warnow's signed circular event conventions.
+
+\begin{thebibliography}{8}
+\bibitem{original} B. M. E. Moret and T. Warnow.
+Reconstructing optimal phylogenetic trees: a challenge in experimental algorithmics.
+LNCS 2547, 163--180, 2002.
+\href{https://doi.org/10.1007/3-540-36383-1_8}{DOI}.
+\bibitem{cosner} M. E. Cosner, L. A. Raubeson, and R. K. Jansen.
+Chloroplast DNA rearrangements in Campanulaceae: phylogenetic utility of highly rearranged genomes.
+BMC Evolutionary Biology 4, 27, 2004.
+\href{https://doi.org/10.1186/1471-2148-4-27}{DOI}.
+\bibitem{knox} E. B. Knox.
+The dynamic history of plastid genomes in the Campanulaceae sensu lato is unique among angiosperms.
+PNAS 111, 11097--11102, 2014.
+\href{https://doi.org/10.1073/pnas.1403363111}{DOI}.
+\bibitem{wang} L.-S. Wang and T. Warnow.
+Reconstructing chromosomal evolution.
+SIAM Journal on Computing 36, 99--131, 2006.
+\href{https://doi.org/10.1137/S0097539701397229}{DOI}.
+\bibitem{invariants} D. Sankoff and M. Blanchette.
+Probability models for genome rearrangement and linear invariants for phylogenetic inference.
+Proc. RECOMB, pp. 302--309, 1999.
+\href{https://static.aminer.org/pdf/PDF/000/559/069/probability_models_for_genome_rearrangement_and_linear_invariants_for_phylogenetic.pdf}{Paper}.
+\bibitem{stevenson} J. Stevenson, V. Terauds, and J. Sumner.
+Rearrangement events on circular genomes.
+Bulletin of Mathematical Biology 85, 107, 2023.
+\href{https://doi.org/10.1007/s11538-023-01209-5}{DOI}.
+\bibitem{simper} M. A. Simper.
+Genome rearrangements as double coset Markov chains.
+Journal of Mathematical Biology 93, 25, 2026.
+\href{https://doi.org/10.1007/s00285-026-02450-x}{DOI}.
+\end{thebibliography}
+\end{document}

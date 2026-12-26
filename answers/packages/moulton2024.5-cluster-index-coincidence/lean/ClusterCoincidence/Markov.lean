@@ -17,10 +17,11 @@ theorem stochastic_nonnegative_stationary [Nonempty V] (P : Matrix V V ℝ)
     norm_num at hi
   have hker : (1 - P) *ᵥ (fun _ : V => (1 : ℝ)) = 0 := by
     ext i
-    simp [Matrix.sub_mulVec, Matrix.mulVec, dotProduct, hr]
+    rw [Matrix.sub_mulVec, Matrix.one_mulVec]
+    simp [Matrix.mulVec, dotProduct, hr]
   have hdet : (1 - P).det = 0 :=
     Matrix.exists_mulVec_eq_zero_iff.mp ⟨_, hone, hker⟩
-  have hdetT : ((1 - P)ᵀ).det = 0 := by simpa using hdet
+  have hdetT : ((1 - P)ᵀ).det = 0 := by simpa only [Matrix.det_transpose] using hdet
   obtain ⟨v, hv, hMv⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hdetT
   have hstat : ∀ i, ∑ j, P j i * v j = v i := by
     have hvec : Pᵀ *ᵥ v = v := by
@@ -135,7 +136,8 @@ theorem stationary_on_closed_set (P : Matrix V V ℝ)
             le_antisymm (le_of_not_gt (fun h => hi (hclosed j hjS i h))) (hp j i)
           simp [hji]
         · simp [v, hjS]
-      simp [heq, v, hi]
+      rw [heq]
+      simp [v, hi]
   · intro i hi
     simp [v, hi]
 

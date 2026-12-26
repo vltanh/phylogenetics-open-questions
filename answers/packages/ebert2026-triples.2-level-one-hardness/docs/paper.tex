@@ -1,0 +1,380 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+
+\title{Required and forbidden LCA triples are NP-complete at level one}
+\author{Formal Phylogenetics research draft}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Ebert, Lindeberg and Hellmuth ask whether their LCA-based consistency
+problem for required and forbidden rooted triples remains tractable on
+restricted network classes. We prove NP-completeness on level-one
+networks whose reticulations have indegree two and outdegree one, with
+or without a binary restriction on the tree vertices. The reduction
+uses just two required triples and has binary normal witnesses with
+one reticulation. We also prove a fixed-degree dichotomy at level
+zero. Arbitrarily multifurcating trees admit the known polynomial
+algorithm, while for every fixed upper bound \(d\ge2\) on tree
+outdegree the problem is NP-complete with forbidden triples alone.
+\end{abstract}
+
+\section{Scope and the Boolean source problem}
+
+In a rooted DAG \(G\), write \(u\prec v\) when \(u\) is a proper
+descendant of \(v\). A triple \(xy\mid z\) is displayed in the
+ancestor-based sense if all three pairwise least common ancestors
+are unique and
+\[
+  \operatorname{lca}(x,y)\prec
+  \operatorname{lca}(x,z)=\operatorname{lca}(y,z).
+\]
+An instance is \((R,F)\) with \(R\) required and \(F\) forbidden.
+The network has exactly the leaf labels in the two sets. This is
+condition (T1) of Ebert, Lindeberg and Hellmuth~\cite{ebert}, who
+ask about restrictions on the realizing network in Section~7.
+The reduction uses this equality and comparison, which can fail
+even if the network contains an embedded triple. The usual
+notion of tree display agrees with (T1) on trees.
+The level-one algorithms for embedded triples in Jansson and
+Sung~\cite[Sections 1 and 4]{jansson} assume dense required input.
+The mixed-triplet network hardness in He et al.~\cite[Theorem 3]{he}
+also uses embedding. Our input has two required triples and
+the forbidden set is tested using (T1).
+
+Here a phylogenetic network is a finite simple rooted DAG with
+no vertices of indegree at most one and outdegree one. Leaves
+are labelled. In the semi-binary version, every vertex of indegree
+larger than one has indegree two and outdegree one. The binary
+version additionally has two children at each nonleaf other
+than a reticulation. A level-one network has at most one
+reticulation in every undirected biconnected component. This
+agrees on semi-binary networks with a level bound defined by
+total indegree excess in each component. A normal network is
+tree-child (each nonleaf has a child of indegree one) and has no
+shortcut (arc whose endpoints are connected by a second directed path).
+
+We reduce from positive NAE-3-SAT with distinct variables per
+clause, NP-complete even with four occurrences per variable
+\cite[Theorem 1]{darmann}. Use the Boolean relation
+\[
+ C(x,y,z) \quad\Longleftrightarrow\quad (x\ne y)\ \lor\ (y=z).
+\tag{1}
+\]
+It forbids exactly \(x=y\ne z\). For each variable \(x\), introduce
+a second variable \(\bar x\) and impose
+\(C(x,\bar x,0)\) and \(C(x,\bar x,1)\); together these force opposite
+values. Replace a positive NAE clause on \(x,y,z\) by
+\(C(x,y,\bar z)\). This system, with constants allowed, is
+satisfiable exactly when the NAE instance is satisfiable.
+
+\section{Localizing the two choices in a level-one network}
+
+We use the rooted block--vertex incidence tree. Its nodes are
+the vertices and the blocks of the underlying graph, where a
+bridge is also a block. Incidences give an undirected tree
+rooted at the network root. Every nontrivial block of a
+semi-binary level-one network is a cycle oriented as two
+directed arms from an entry \(t\) to a reticulation \(r\).
+Indeed, every root path to a vertex within the block starts
+through its entry, and there is a directed path inside the
+block from \(t\) to each vertex. An excursion outside the block
+and back would either give an undirected alternative between
+different block vertices or revisit the same vertex.
+Each nonentry vertex thus has an incoming arc in the block,
+and the entry has none in the block. Since at most one
+reticulation can add one incoming arc, the number of block
+arcs is at most the number of vertices. Biconnectivity for
+a nontrivial block forces minimum undirected degree two.
+Equality gives a simple cycle, and the unique sink is its
+reticulation.
+
+A leaf below a cycle block in the incidence tree has an
+attachment vertex in the cycle, where its incidence-tree path
+leaves the block. Say it is \emph{bottom} when this vertex is
+the reticulation \(r\), and otherwise it is a \emph{side} leaf on
+one of the two arms. Its side attachment is written \(p(x)\).
+Side attachments exclude the entry \(t\), since the incidence
+tree was oriented away from the block's entry. Leaves within
+one attachment group may be below several branches, or even
+below further blocks. For two different side attachments,
+the LCA is the higher attachment on one arm, or the entry \(t\)
+for opposite arms. A side leaf \(x\) and a bottom leaf have
+LCA \(p(x)\). Two leaves at one attachment have LCA at or below
+it; two bottom leaves have LCA properly below \(r\), since
+the reticulation has just one outgoing arc. These statements
+follow by the incidence-tree separation at each vertex and the
+two directed arms in the cycle. They also give pairwise
+uniqueness by descending to the least incidence-tree node
+containing the given pair. This agrees with the more general
+level-one unique LCA property in~\cite[Lemma 49]{hellmuth}.
+
+\begin{lemma}\label{lem:anchor}
+Let \(a,b,d,s\) be distinct labels in a semi-binary level-one
+network. Suppose that all three triples on \(\{a,b,d\}\) are
+forbidden and the two triples
+\[
+  sa\mid b,\qquad ad\mid s
+\tag{2}
+\]
+are required. Then there is a cycle block whose bottom group
+contains \(d\), and whose opposite arms contain \(a\) and \(b\).
+For any other leaf \(x\), if all three anchor-pair triples
+\(ab\mid x,ad\mid x,bd\mid x\) and \(dx\mid a\) are forbidden,
+then \(x\) is on one of those two arms.
+\end{lemma}
+\begin{proof}
+Take the least common ancestor \(H\) of the four leaves in
+the rooted incidence tree. If \(H\) is a vertex \(v\) of the
+network, distinct outgoing branches of the incidence tree
+meet at \(v\), and every pair from different branches has
+LCA \(v\). The first required triple puts \(s,a\) in a common
+branch and the second puts \(a,d\) in that branch. Therefore
+\(b\) is in another branch. The first triple gives
+\(\operatorname{lca}(s,a)\prec v\), and the second gives
+\(\operatorname{lca}(a,d)\prec\operatorname{lca}(s,a)\).
+This displays \(ad\mid b\), a contradiction. Thus \(H\) is a
+block. It has more than one child in the incidence tree, so
+it is a cycle block.
+
+First suppose that \(a,b,d\) are all side leaves in this
+block. If \(s\) is bottom, \(sa\mid b\) implies
+\(p(a)\prec p(b)=\operatorname{lca}(a,b)\), and \(ad\mid s\)
+implies \(\operatorname{lca}(a,d)\prec p(a)=p(d)\).
+As \(b\) attaches above \(a,d\), this displays \(ad\mid b\).
+If \(s\) is side and \(p(a)=p(s)\), then \(ad\mid s\) forces
+\(p(d)=p(a)\), since otherwise \(\operatorname{lca}(a,d)\)
+could not be below \(\operatorname{lca}(a,s)\). Now \(b\)
+has a different attachment from the other three (by the
+choice of \(H\)), and again \(ad\mid b\) is displayed.
+Finally if \(s\) is side and \(p(a)\ne p(s)\), let \(v\)
+be their LCA on the two-arm tree with the reticulation
+removed. By \(sa\mid b\), the attachment of \(b\) lies
+outside the subtree of this tree rooted at \(v\), and
+by \(ad\mid s\), the attachment of \(d\) lies inside.
+Thus \(\operatorname{lca}(a,b)=\operatorname{lca}(d,b)\)
+is above \(v\), and \(ad\mid b\) again follows.
+
+Two bottom anchors and one side anchor would give a resolved
+triple on the three anchors. If all three anchors are
+bottom, \(s\) must be side by the choice of \(H\), and
+\(sa\mid b\) fails. Thus exactly one anchor is bottom.
+If \(a\) is bottom, \(s\) must be side since \(ad\mid s\)
+rules out two bottom leaves \(a,s\). Then \(sa\mid b\)
+requires \(p(s)\prec p(b)\) and \(ad\mid s\) requires
+\(p(d)\prec p(s)\). These attachments are ordered on one arm,
+and \(ad\mid b\) follows. If \(b\) is bottom, \(s\) is side
+because of \(sa\mid b\). This triple also requires
+\(\operatorname{lca}(s,a)\prec p(s)=p(a)\).
+For \(ad\mid s\) to hold, \(d\) must have the same attachment
+and \(\operatorname{lca}(a,d)\prec\operatorname{lca}(s,a)\).
+Again \(ad\mid b\) follows.
+
+Consequently \(d\) is bottom. The requirement \(ad\mid s\)
+puts \(s\) above \(a\) on its arm, as it forces
+\(p(a)\prec p(s)=\operatorname{lca}(a,s)\). If \(b\) were
+on the same arm, \(sa\mid b\) would put it strictly above
+\(s\). This would display \(ad\mid b\). Thus \(a,b\)
+are on opposite arms.
+
+For a leaf \(x\) outside the descendant part of \(H\) in
+the incidence tree, its LCA with either \(a\) or \(d\)
+is the same vertex at or above the entry \(t\). Indeed,
+its common ancestors with either anchor are precisely its
+common ancestors with \(t\), since every path into that
+part must pass through \(t\). This would display \(ad\mid x\).
+If \(x\) is bottom, then \(dx\mid a\) is displayed. The
+remaining leaves are on one of the two arms.
+\end{proof}
+
+\section{Hardness at level one}
+
+\begin{theorem}\label{thm:hard}
+The required-and-forbidden LCA rooted-triple consistency
+problem is NP-complete for semi-binary level-one networks.
+It is NP-complete also when the solution must be binary
+level one, or binary normal with exactly one reticulation.
+The reduction uses two required triples.
+\end{theorem}
+\begin{proof}
+Take a Boolean instance as in~(1). Include four anchor
+labels \(a,b,d,s\), one master leaf \(m_v\) for every
+Boolean variable \(v\), and a fresh leaf for every
+occurrence in every Boolean constraint (including constant
+occurrences). Require exactly the two triples~(2), and
+forbid the three triples on \(a,b,d\). For every
+master or occurrence leaf \(x\), forbid \(ab\mid x\),
+\(ad\mid x\), \(bd\mid x\), and \(dx\mid a\).
+
+Let \(x\) be an occurrence of variable \(v\). Forbid
+\(ax\mid m_v\) and \(bx\mid m_v\). For an occurrence \(x\)
+of 0 forbid \(bx\mid a\), and for an occurrence of 1 forbid
+\(ax\mid b\). For each Boolean constraint, let \(x,y,z\)
+be its three occurrence leaves and forbid \(xy\mid z\).
+
+In any satisfying semi-binary level-one network, by
+Lemma~\ref{lem:anchor} the arms of \(a,b\) define binary
+values 0 and 1, and every master or occurrence leaf is on
+one of these arms. If two such leaves are on the same arm,
+their LCA is below the entry. Their LCAs with a leaf on
+the other arm equal the entry. Consequently different
+arm values for a master and its occurrence violate one
+of the two equality forbiddens. The two possible pin
+forbiddens impose the corresponding constants. The
+forbidden clause triple excludes a same-arm pair with a
+third leaf on the opposite arm, as required by (1).
+The decoded values solve the Boolean instance.
+
+Conversely, given satisfying Boolean values, build a
+network with entry \(t\), left arm \(t\to u\to p\to r\),
+right arm \(t\to q\to r\), bottom leaf \(d\) below \(r\),
+and sentinel leaf \(s\) at \(u\). At \(p\) attach
+the 0-subtree and at \(q\) the 1-subtree. In the
+0-subtree put \(a\) as a sister to all its master and
+occurrence leaves; in the 1-subtree put \(b\) similarly.
+For a clause with all three occurrences on one arm,
+group its occurrence leaves in their own subtree with
+topology \(xz\mid y\). Every occurrence belongs to
+only one clause, so these subtrees are disjoint and can
+be combined with the remaining leaves by any binary joins.
+
+This realizes both required triples and the unresolved
+anchor triple. For a leaf \(x\) in the 0-subtree the pair
+\(a,x\) has LCA below \(p\). For the 1-subtree the
+corresponding statement holds for \(b,x\) below \(q\).
+Hence none of the forbidden anchor-pair or bottom
+triples for \(x\) is displayed. Occurrences equal their
+masters' arm values. If the anchor in an equality
+forbidden is on that arm, its two nonanchor tips are
+closer to each other; if it is on the opposite arm,
+they are again closer to each other. This satisfies all
+equalities, and the pins hold because of the two arms.
+A clause with split values satisfies its forbidden
+triple by (1), and a monochromatic clause satisfies it by
+the chosen local topology. The two parents of \(r\) are
+incomparable, and all nonleaves have a tree child, so
+the intended witness is binary normal with one reticulation.
+The input has linear size in the Boolean instance.
+
+For NP membership in the level-one versions, a cycle
+block has at least two distinct exit subtrees with leaves.
+The reticulation has one such exit, and one arm has a
+tree vertex between entry and reticulation since parallel
+arcs are prohibited. This arm vertex has an outgoing
+branch outside the block since its outdegree is at least
+two. These exits give distinct leaf-containing branches
+of the block node in the incidence tree. Thus the number
+of cycle blocks, equal to the number \(r\) of reticulations,
+is at most \(n-1\) for \(n\) leaves. If there are \(t'\) other
+nonleaves, including the root, indegree counting gives
+\(n+2r+t'-1\) arcs and outdegree counting gives at least
+\(2t'+r\). Therefore \(t'\le n+r-1\) and the certificate
+has \(O(n)\) vertices. Graph degree and block conditions
+and the LCA comparisons can be checked in polynomial
+time. The one-reticulation normal version has the same
+certificate size bound.
+\end{proof}
+
+\section{Level zero and fixed tree outdegrees}
+
+\begin{theorem}\label{thm:degree}
+For each fixed maximum tree outdegree \(d\ge2\), the problem
+on rooted phylogenetic trees with that degree bound is
+NP-complete even with \(R=\varnothing\). With unrestricted
+tree outdegree the problem on trees is solvable in polynomial
+time.
+\end{theorem}
+\begin{proof}
+Use the same Boolean instances, master leaves and occurrences.
+Create \(d\) anchor leaves including \(a,b\), and forbid
+\(ij\mid x\) for every pair \(i,j\) of distinct anchors and
+every third leaf \(x\). If two anchors share a child of the
+root, some leaf outside that child yields a forbidden triple.
+Thus the degree bound forces exactly \(d\) root branches,
+one per anchor. For every extra anchor \(h\) and Boolean
+label \(x\), forbid \(hx\mid a\). This bars any master or
+occurrence from an extra branch. Use the same equality,
+constant and clause forbiddens as above. Their implication
+on the two truth branches is identical.
+
+A satisfying assignment yields a tree with root children
+the extra singleton anchors and the two truth subtrees
+constructed above. Thus the only node whose outdegree can
+exceed two is the root of degree \(d\). All anchor-pair
+forbiddens hold since the anchors are in distinct
+branches. The remaining tests are as in the network
+construction. Membership in NP is immediate.
+The binary endpoint of this hardness result was proved by
+Bryant~\cite[Theorem 2.20]{bryant}.
+
+The unrestricted-degree assertion is Theorem 1 of He,
+Huynh, Jansson and Sung~\cite{he}, which applies since
+their embedded tree triples coincide with the LCA condition
+on rooted trees. At each recursive leaf set their algorithm
+takes connected components of the close-pair graph of
+the required triples. It merges the component of a forbidden
+outgroup into its close pair's component whenever both
+close leaves are already together. Each such merge is forced
+in any root partition. If there is more than one final
+component, the algorithm uses them as root children and
+recurses. This gives time
+\(O(n|R|+n|F|\log n+n^2\log n)\).
+\end{proof}
+
+The level-one proof uses its single-reticulation blob
+structure. General binary networks or higher fixed levels
+are separate cases of the source question. The result
+concerns ordinary rooted triples in the ancestor-based
+sense.
+
+\paragraph{Reproducibility and credits.}
+The Python code builds the reductions and agreeing witnesses,
+and verifies the LCA conditions in small blob placements. The
+accompanying Lean draft contains unfinished theorem targets
+and has not been compiled. Patricia A. Ebert, Anna Lindeberg
+and Marc Hellmuth posed the question. The-Anh Vu-Le directed
+the research. OpenAI Codex (GPT-6.2) assisted with the source
+audit, reductions, manuscript, runnable checks and Lean
+drafting.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{ebert}
+P. A. Ebert, A. Lindeberg and M. Hellmuth.
+Novel triple-based problems for the construction of phylogenetic
+networks via least common ancestors.
+\href{https://arxiv.org/abs/2606.24415}{arXiv:2606.24415}, 2026.
+\bibitem{darmann}
+A. Darmann and J. D\"ocker. On a simple hard variant of
+Not-All-Equal 3-Sat. \emph{Theoretical Computer Science}
+815:147--152, 2020.
+\href{https://doi.org/10.1016/j.tcs.2020.02.010}{doi:10.1016/j.tcs.2020.02.010}.
+\bibitem{bryant}
+D. Bryant. \emph{Building trees, hunting for trees, and comparing trees:
+Theory and methods in phylogenetic analysis}.
+PhD thesis, University of Canterbury, 1997.
+\href{https://doi.org/10.26021/2479}{doi:10.26021/2479}.
+\bibitem{jansson}
+J. Jansson and W.-K. Sung.
+Inferring a level-1 phylogenetic network from a dense set of rooted triplets.
+\emph{Theoretical Computer Science} 363:60--68, 2006.
+\href{https://doi.org/10.1016/j.tcs.2006.06.022}{doi:10.1016/j.tcs.2006.06.022}.
+\bibitem{hellmuth}
+M. Hellmuth, D. Schaller and P. F. Stadler.
+Clustering systems of phylogenetic networks.
+\emph{Theory in Biosciences} 142:301--358, 2023.
+\href{https://doi.org/10.1007/s12064-023-00398-w}{doi:10.1007/s12064-023-00398-w}.
+\bibitem{he}
+Y.-J. He, T. N. D. Huynh, J. Jansson and W.-K. Sung.
+Inferring phylogenetic relationships avoiding forbidden rooted
+triplets. \emph{Journal of Bioinformatics and Computational
+Biology} 4(1):59--74, 2006.
+\href{https://doi.org/10.1142/S0219720006001709}{doi:10.1142/S0219720006001709}.
+\end{thebibliography}
+\end{document}

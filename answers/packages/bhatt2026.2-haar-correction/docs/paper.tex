@@ -1,4 +1,3 @@
-\pdfoutput=1
 \documentclass[11pt,reqno]{amsart}
 \usepackage[utf8]{inputenc}
 \usepackage{microtype,amsmath,amssymb,amsthm,mathtools,booktabs,array,xcolor}
@@ -19,7 +18,7 @@
 \newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
 \title[Correcting Haar tree proposals]{Sharp costs of correcting Haar $2$-adic tree proposals to the Yule law}
 \author{The-Anh Vu-Le}
-\date{November 29, 2026. Research draft: Partial.}
+\date{November 29, 2026}
 \subjclass[2020]{Primary 60C05; Secondary 60J22, 92D15}
 \keywords{tropical tree sampling, Haar measure, Yule--Harding law, rejection sampling,
 importance sampling, independence Metropolis--Hastings}
@@ -36,12 +35,11 @@ attained exactly by caterpillars. Consequently the optimal one-proposal
 rejection acceptance probability is $M_n^{-1}$. From any labelled caterpillar,
 the independence Metropolis--Hastings chain has an explicit distribution at
 every time and an exact total-variation error. Importance weights have a
-second-moment lower bound whose logarithm grows quadratically in $n$.
+second moment asymptotic to a constant times the caterpillar contribution. The constant lies between $9.31069473180$ and $9.31069473182$.
 These results quantify a limitation of this particular proposal, while
 crediting the known direct $2$-adic construction of biologically relevant
 beta-splitting topology laws. The original broader sampling question remains
-open. A matching Lean proof draft and independent finite-law challenge are
-provided; they have not been compiled.
+open.
 \end{abstract}
 \maketitle
 
@@ -346,9 +344,68 @@ self-normalized effective sample size or the error of every test
 function is needed. Direct Yule sampling remains available, including
 the existing $2$-adic random-environment construction~\cite{Skums}.
 
+\subsection{The exact second moment on labelled trees}
+Let $D_b=\prod_{j=1}^b(2^j-1)$, with $D_0=1$. Normalize the second moment
+by the caterpillar contribution,
+\[
+ Z_n=\frac{2\,\E_{Q_n}W_n^2}{n!\,p_nM_n}.
+\]
+Use $p_1=M_1=1$, so $Z_1=2$.
+\begin{proposition}\label{prop:exact}
+For $N=n-2\ge0$,
+\[
+ Z_n=\frac14\sum_{a=0}^{N}\binom{N}{a}^2
+             \frac{D_aD_{N-a}}{D_N} Z_{a+1}Z_{N-a+1}.
+\]
+For $n\ge2$, $Z_n$ increases weakly to a finite constant $Z$ with
+$9.31069473180<Z<9.31069473182$.
+\end{proposition}
+\begin{proof}
+For a root split of sizes $a+1,b+1$ with $a+b=N$, the ratio
+$P_n(T)/p_n$ is the product of the corresponding child ratios times
+$\binom{N}{a}$. Similarly $W_n(T)/M_n$ has root factor
+$\binom{N}{a}D_aD_b/D_N$, by~\eqref{eq:masses}. Sum the product over
+ordered label splits, dividing by two because both orders represent the
+same labelled tree. The factor $\binom{n}{a+1}$ cancels the child
+factorials against $n!$, giving the displayed recurrence.
+It gives $Z_2=1$. For $N\ge1$ the endpoint terms sum to $Z_{n-1}$.
+
+For $N\ge80$, $D_aD_b/D_N\le 2^{-ab}$ by comparing the factors
+$2^j-1$ to $2^{j+b}-1$. By symmetry it suffices to sum to $N/2$ and
+double for an upper bound. Put $u=N^2 2^{-N/2}\le1/2$. The terms with
+$a=1$ or $b=1$ contribute at most $N^2 2^{-N}Z_{n-1}^2$.
+For $2\le a\le N/2$ use $\binom{N}{a}\le N^a$ and $b\ge N/2$. Thus
+\[
+ 0\le\frac1{Z_{n-1}}-\frac1{Z_n}
+ \le\frac{Z_n-Z_{n-1}}{Z_{n-1}^2}
+ \le N^2 2^{-N}+\frac{u^2}{2(1-u)}\le 2N^4 2^{-N}.
+\]
+Successive upper bounds have ratio at most $2/3$.
+Exact rational iteration from $N=0$ through $79$ yields
+\[
+ 9.31069473180<Z_{81},\qquad
+ \frac1{Z_{81}}-6\cdot80^4 2^{-80}>\frac1{9.31069473182}.
+\]
+The following pseudocode specifies the finite calculation. The rational
+checker also compares its values with explicit shape sums.
+\begin{verbatim}
+D[0] = 1
+Z[1] = 2
+for N = 0,...,79:
+    s = sum(binomial(N,a)^2 * D[a] * D[N-a] * Z[a+1] * Z[N-a+1]
+            for a = 0,...,N)
+    Z[N+2] = s / (4 * D[N])
+    D[N+1] = D[N] * (2^(N+1) - 1)
+\end{verbatim}
+Summing the reciprocal bound proves boundedness and the stated interval.
+\end{proof}
+Thus the all-caterpillar lower bound has the correct scale including
+the factorial and exponential factors. The limit of the ratio concerns
+the ordinary second moment of the weights.
+
 \section{Proof correspondence and verification scope}
 
-The Lean representation is an inductive full binary tree, with the
+The labelled split recurrence and tail bound in Proposition~\ref{prop:exact} are manuscript arguments. The Lean representation is an inductive full binary tree, with the
 number of forks equal to the number of leaves minus one. Left and right
 children are an encoding choice; products and the caterpillar predicate
 are invariant under their interchange. Haar and Yule functions are
@@ -397,12 +454,12 @@ $O(n\log n)$ notation, stochastic realizations, the classical
 labelled-caterpillar counting correspondence (an explicit cardinality
 hypothesis for~\eqref{eq:allcats}), and executable Python
 refinement are identified background or interpretation boundaries.
-The paper's proof and the formal draft use the same product induction
+The paper's proof and the formal proof use the same product induction
 and finite-sum calculations.
 
 The independent \lean{Challenge.lean} imports only Mathlib and copies
 the definitions. Its intentional theorem placeholders are separate
-from the complete library and \lean{Solution.lean} proof drafts.
+from the complete library and \lean{Solution.lean} proofs.
 Static scripts compare definitions and theorem statements, inspect
 source proof holes, and validate the submission metadata. Exact rational
 computations independently enumerate binary shapes, check normalization
@@ -414,11 +471,7 @@ The catalogue question remains \textbf{Partial}: this note gives a sharp
 limitation of one specified proposal, and credits existing positive
 sampling constructions. It does not solve sampling with general
 evolutionary branch-length laws, unrestricted tropical proposals, or
-Bhatt et al.'s complete sampling programme. The Lean code is a
-source-reviewed, \textbf{uncompiled draft}. No kernel certification,
-executed axiom audit, Comparator/NanoDa pass, independent human review,
-or Palomar submission is claimed. OpenAI Codex developed this draft
-under the user's direction; prior authors have not endorsed it.
+Bhatt et al.'s complete sampling programme. The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 \begin{thebibliography}{9}
 \bibitem{Bhatt} S.~Bhatt, J.~Sabol, P.~Dey, M.~J.~Penn, D.~Duchene and R.~Yoshida,

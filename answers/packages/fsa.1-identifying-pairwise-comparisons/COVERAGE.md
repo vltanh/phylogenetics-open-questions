@@ -1,17 +1,17 @@
-# Paper / Lean correspondence
+# Paper and Lean correspondence
 
-All listed Lean proofs are **source-reviewed drafts; no compilation was performed**. Their concrete definitions and proof bodies are replayed in the independent Palomar Solution under namespace `PairCertificatesChallenge`. The library namespace is `PairCertificates`.
+The library uses `PairCertificates`. The independent Challenge and standalone Solution use `PairCertificatesChallenge`.
 
 ## Model correspondence
 
 - A residue has a row and a natural-number position (`RowData`). Coordinates are injective. `Valid` requires labels to increase strictly along each row.
 - `SameHomology` is equality of the two residue-equivalence relations. No theorem treats an arbitrary display order of incomparable columns as extra biological information.
-- `Observes` contains the full equality iff for every residue pair in queried rows: nonmatches are included.
+- `Observes` contains the full equality iff for every residue pair in queried rows. Nonmatches are included.
 - `MatchPath` is an actual path through observed positive matches. `ColumnPath` is a nonempty path of actual within-row precedence steps. These definitions are not assumed black-box graph interfaces.
 - `splitMap` and `mergeLabel` are the explicit numerical constructions in Theorem 1.
-- `Incidence` gives one residue per support/row occurrence. Its numeric position is the column index; skipped positions do not affect order.
-- `DesignQuery` is an actual finite set of rows. Lower bounds allow arbitrary extra query objects, making them stronger; `ProperQueries` restricts each member to cardinality two. The final proper-query budget theorem supplies valid two-row witnesses.
-- `DesignRow` permits infinitely many unused connector names. Every residue instance and every query set is finite. The canonical witness uses exactly the finitely many named rows in the paper; unused names can only contribute useless extra queries to a lower bound.
+- `Incidence` gives one residue per support/row occurrence. Its numeric position is the column index. Skipped positions do not affect order.
+- `DesignQuery` is an actual finite set of rows. Lower bounds allow arbitrary extra query objects, making them stronger. `ProperQueries` restricts each member to cardinality two. The final proper-query budget theorem supplies valid two-row witnesses.
+- `DesignRow` permits infinitely many unused connector names. Every residue instance and every query set is finite. The canonical witness uses exactly the finitely many named rows in the paper. Unused names can only contribute useless extra queries to a lower bound.
 
 ## Central statements
 
@@ -32,14 +32,8 @@ All listed Lean proofs are **source-reviewed drafts; no compilation was performe
 | Theorem 4, explicit attaining witness | `Cost.lean`, `Reduction.lean` | `canonical_optimal`, `graph_canonical_identifies`, `graph_canonical_card`, `graph_canonical_proper` |
 | Theorem 4, column occupancy | `Reduction.lean` | `graph_columns_small` |
 
-The full **33-target** map is machine recorded in [formalization.yaml](lean/palomar/PairCertificates/formalization.yaml); [inventory.json](lean/palomar/PairCertificates/inventory.json) records all copied definitions and their source modules. Challenge contains all definitions and exactly these target statements. Solution contains all auxiliary lemmas and complete proof bodies. Neither imports the project library, the other environment, or a compiled theorem wrapper.
+[Metadata](lean/palomar/PairCertificates/formalization.yaml) maps the statements to the paper. The [inventory](lean/palomar/PairCertificates/inventory.json) links copied definitions to source modules. Both comparison environments import only Mathlib.
 
-## Exact boundaries
+Lean characterizes identification up to homology for exact match and nonmatch observations, constructs ambiguity witnesses, and proves the budget equivalence for unordered pairs on the guarded alignment. The paper uses polynomial encoding, topological sorting and classical Vertex Cover hardness to establish NP-completeness of the decision problem and NP-hardness of optimization.
 
-The formal reduction is the all-budget equivalence, which is stronger than a single optimum equality. The paper's `OPT=5m−2+vc(G)` follows by taking a minimum cover and applying the lower bound; `canonical_optimal` also supplies the corresponding minimum-witness comparison. The generic existence of finite minima is standard and is not packaged as a separate new target.
-
-Vertex Cover NP-completeness, machine encodings of polynomial reductions, finite topological sorting and explicit runtime/space bounds are ordinary background or paper-level arguments. They are **not** asserted as new Lean axioms. The `6m−2` number of possible column indices is in the formal construction; the `13m−4` residue count and `|V|+2m` named-row count are elementary counts in the paper and executable checks, without separate Lean cardinality declarations.
-
-The observation-only implementation constructs and checks the finest positive quotient; its mathematical uniqueness specialization is formalized. The disjoint-set implementation, invalid-input rejection, topological ordering code and Python-to-Lean refinement are not formally verified. Greedy selection is an implementation utility with no approximation theorem.
-
-Nothing in this package claims Lean kernel acceptance, a completed axiom audit, a Comparator/NanoDa run or a solution of noisy statistical pair selection.
+The construction uses `6m−2` possible column indices. The paper and executable checks derive the residue count `13m−4`. The observation-only theorem assumes a valid, positively connected alignment. The program constructs the positive quotient, checks validity and orders it topologically. The program and its rejection of invalid input are tested separately.

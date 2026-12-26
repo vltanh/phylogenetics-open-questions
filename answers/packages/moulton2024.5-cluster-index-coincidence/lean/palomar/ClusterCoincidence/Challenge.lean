@@ -124,6 +124,10 @@ def TripleCenter (F : Finset (Finset α)) (C : Finset α) (x : α) : Prop :=
   x ∈ C ∧ (((triplePairs F C).card = 1 ∧ pairDegree F C x = 0) ∨
     ((triplePairs F C).card = 2 ∧ pairDegree F C x = 2))
 
+instance (F : Finset (Finset α)) (C : Finset α) (x : α) : Decidable (TripleCenter F C x) := by
+  unfold TripleCenter
+  infer_instance
+
 def rankThreeDefect (F : Finset (Finset α)) (C : Finset α) (x : α) : ℝ :=
   if C.card = 3 ∧ ((triplePairs F C).card = 1 ∨ (triplePairs F C).card = 2) then
     ((if TripleCenter F C x then 3 else 0) - indicator C x) / 12
@@ -164,7 +168,7 @@ theorem esCoeff_support (F : Finset (Finset α)) (C : Finset α) (x : α)
 /-- Lemma 2.1: source definition. -/
 theorem esCoeff_source_cases (F : Finset (Finset α)) (C : Finset α) (x : α) :
     esCoeff F C x = if x ∉ C then 0 else
-      if x ∈ clean F C then 1 / arity F C else
+      if x ∈ clean F C then (1 : ℝ) / arity F C else
         (∑ D ∈ (children F C).attach, esCoeff F D.1 x) / arity F C := by
   sorry
 

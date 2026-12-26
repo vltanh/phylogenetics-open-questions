@@ -1,0 +1,324 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\emergencystretch}{2em}
+\title{The unrestricted Potts complexity threshold can exceed the reconstruction threshold}
+\author{Formal Phylogenetics research draft}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+M\'ezard and Montanari expected that minimizing their complexity
+over consistent trial laws would give a threshold strictly between
+Kesten--Stigum and reconstruction when those thresholds differ.
+For five states and a binary tree we prove the opposite ordering:
+the optimized complexity becomes negative at strictly higher
+noise than reconstruction permits. The trial has two
+full-support posteriors with uniform barycenter, and the
+nonreconstruction bound verifies a polynomial inequality for
+the exact Potts entropy contraction. Rational certificates give further parameter pairs with the same reversal.
+A small-mass expansion also proves that the optimized
+complexity threshold exceeds Kesten--Stigum for every
+ferromagnetic Potts alphabet and branching degree.
+\end{abstract}
+
+\section{The question and normalization}
+
+Section 3.3, p.~1331 of M\'ezard and Montanari~\cite{mm}
+compares the Kesten--Stigum noise threshold
+\(\varepsilon_{\rm KS}\), the supremum \(\varepsilon_c\) of
+noise with negative minimized complexity, and the
+reconstruction threshold \(\varepsilon_r\).
+They expect the strict ordering
+\(\varepsilon_{\rm KS}<\varepsilon_c<\varepsilon_r\)
+when \(\varepsilon_{\rm KS}<\varepsilon_r\).
+Their plots use a single-parameter color-invariant trial family.
+The question about \(\varepsilon_c\) quantifies over all consistent
+trial laws. This is catalogue question \texttt{mezard2005.3}.
+
+Write \(k\ge2\) for the number of children and \(d=k+1\).
+With \(q\ge2\) states, \(u=(1/q,\ldots,1/q)\),
+the ferromagnetic channel is
+\(M_\lambda=\lambda I+(1-\lambda)J/q\), \(0<\lambda<1\).
+In the source's parameterization,
+\(\varepsilon=(q-1)(1-\lambda)/q\) and the
+Kesten--Stigum eigenvalue is \(1/\sqrt{k}\).
+A law \(Q\) is consistent when its mean posterior is \(u\).
+For independent \(Q\)-distributed posteriors \(\eta_i\), put
+\(V_i(a)=q\eta_i(a)-1\), and let \(h(x)=(1+x)\log(1+x)-x\),
+with \(h(-1)=1\). The conditional-law form in Eqs.~(24)--(26) of~\cite{mm}
+weights the edge and vertex logarithms by their normalized
+overlaps. The edge term is also explicit in their Eq.~(A1).
+The two ratios relative to uniform posteriors become
+\[
+ A=1+\frac{\lambda}{q}\sum_a V_1(a)V_2(a),\qquad
+ B=\frac1q\sum_a\prod_{i=1}^{d}(1+\lambda V_i(a)).
+\]
+Both ratios have expectation one by consistency. Therefore
+the source's functional is exactly
+\begin{equation}\label{eq:complexity}
+ \Sigma_\lambda(Q)=\frac d2\,\mathbb E h(A-1)-\mathbb E h(B-1).
+\end{equation}
+This keeps the source's sign and the \(k+1\) vertex degree.
+
+\begin{theorem}\label{thm:main}
+For the ferromagnetic five-state channel on the binary tree,
+\[
+ \varepsilon_{\rm KS}<\varepsilon_r\le \frac{33}{125}
+       <\frac{4}{15}\le\varepsilon_c.
+\]
+The last comparison is witnessed by a consistent two-point
+law on strictly positive posteriors at \(\lambda=2/3\).
+The same strict reversal \(\varepsilon_r<\varepsilon_c\)
+holds for the additional \((q,k)\) pairs in
+Table~\ref{tab:examples}, all satisfying the source's
+hypothesis \(\varepsilon_{\rm KS}<\varepsilon_r\).
+\end{theorem}
+
+\section{A rare color-biased posterior}
+
+Let \(v=(q-1,-1,\ldots,-1)\).
+For \(0<t\le1\) and \(0<p<1/(1+(q-1)t)\), take
+\(V=tXv\), with \(X=1\) of probability \(p\) and
+\(X=-p/(1-p)\) otherwise. The posterior \(\eta=(1+V)/q\)
+has mean \(u\), and both atoms are strictly positive
+when \(t<1\). Define \(c=(q-1)t^2\).
+
+\begin{lemma}\label{lem:rare}
+For fixed \(q,k,\lambda,t\) in the ranges above, the trial satisfies
+\[
+ \frac{\Sigma_\lambda(Q)}{p^2}
+ \longrightarrow \frac d2\bigl[h(\lambda c)-k h(\lambda^2c)\bigr]
+ \qquad (p\downarrow0).
+\]
+The bracket has a unique zero in \((1/k,1/\sqrt{k})\).
+In particular the optimized threshold obeys
+\(\varepsilon_c>\varepsilon_{\rm KS}\) for every \(q,k\ge2\).
+\end{lemma}
+
+\begin{proof}
+Call an input active when \(X=1\).
+The edge with two active inputs contributes \(p^2h(\lambda c)\).
+One active input gives an argument of order \(p\) to \(h\),
+with probability of order \(p\), and zero active inputs
+give an argument of order \(p^2\). These two contributions
+are \(O(p^3)\), since \(h(x)=O(x^2)\) at zero.
+At the vertex, if exactly two inputs are active, the other
+factors converge to one, so \(B-1=\lambda^2c+O(p)\),
+with total probability \(\binom d2p^2+O(p^3)\).
+With exactly one active input \(B-1=O(p)\); with no
+active input \(B-1=O(p^2)\) because the first-order term
+sums to zero over colors. The probability of three or more
+active inputs is \(O(p^3)\), and \(h\) is bounded on their
+range of arguments. Substituting in Eq.~\eqref{eq:complexity}
+gives the limit.
+
+For \(x>0\), \(h(x)/x\) is strictly increasing and
+\[
+ \frac{h(x)}{x^2}=\int_0^1\frac{1-s}{1+sx}\,ds
+\]
+is strictly decreasing. Thus
+\(1<x h'(x)/h(x)<2\), by strict convexity and differentiation
+under the integral. The logarithmic derivative of
+\(h(\lambda^2c)/h(\lambda c)\) with respect to \(\log\lambda\)
+is strictly positive, since it is twice an elasticity
+above \(1\) minus an elasticity below \(2\).
+At \(1/k\) the first monotonicity gives
+\(h(\lambda c)>k h(\lambda^2c)\);
+at \(1/\sqrt{k}\) the second gives the strict opposite inequality.
+Continuity and monotonicity prove the zero claim.
+Fix a \(\lambda<1/\sqrt{k}\) sufficiently close to that
+endpoint and then take \(p>0\) small enough for negativity.
+\end{proof}
+
+The negative-sign region for unrestricted trials is an interval.
+If \(Q\) has negative complexity at \(\lambda\), and
+\(\mu>\lambda\), move each \(V\) to \((\lambda/\mu)V\).
+This is a consistent trial at \(\mu\) with the same
+vertex overlaps. The edge argument replaces
+\(\lambda\) by \(\lambda^2/\mu\) and moves toward zero.
+Convexity of \(h\), with \(h(0)=0\), shows that its
+edge contribution cannot increase.
+
+\section{An entropy contraction certificate}
+
+\begin{lemma}\label{lem:KL}
+For \(0<\lambda<1\) and \(a=(1-\lambda)/q\), if
+\begin{equation}\label{eq:discriminant}
+ (1-2a-k\lambda)^2-4(k-1)a(1-a)<0,
+\end{equation}
+then reconstruction is impossible for this channel and all
+smaller nonnegative eigenvalues on the \(k\)-ary tree.
+\end{lemma}
+
+\begin{proof}
+Gu and Polyanskiy~\cite[Theorem 4, Eq.~(30)]{gp}
+express the exact input-restricted KL contraction coefficient
+as the supremum of \(\psi(a+\lambda x)/\psi(x)\) over
+\(x\in(1/q,1]\), where
+\[
+ \psi(x)=x\log(qx)+(1-x)\log\!\left(\frac{q(1-x)}{q-1}\right).
+\]
+Their Theorem 6 applies when \(k\) times this coefficient is
+strictly below one, since the channel is symmetric, \(u\)
+is stationary, and the branching number is \(k\).
+Let \(y=a+\lambda x\). The second derivative ratio of
+\(\psi(y)\), viewed as a function of \(x\), to \(\psi(x)\) is
+\(R(x)=\lambda^2x(1-x)/(y(1-y))\).
+The difference between its denominator and \(k\) times its
+numerator is the quadratic
+\[
+ y(1-y)-k\lambda^2 x(1-x)
+ =a(1-a)+\lambda(1-2a-k\lambda)x+(k-1)\lambda^2x^2.
+\]
+Condition~\eqref{eq:discriminant} and the positive leading
+coefficient make it positive. The continuous ratio on
+\([1/q,1]\) therefore has maximum strictly below \(1/k\).
+Both functions and their first derivatives vanish at \(x=1/q\).
+Integration twice gives the same uniform bound for the
+divergence ratio, extended to \(x=1\) by continuity.
+For a smaller \(\lambda\), the numerator divergence
+cannot increase at fixed \(x\ge1/q\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Set \(q=5\), \(k=2\), \(\lambda=2/3\), \(p=1/1000\), and
+\(t=199/200\). The exact finite formula~\eqref{eq:complexity}
+is evaluated by summing over the binomial count \(j\)
+of active inputs. With \(b=-p/(1-p)\), its edge and star
+overlaps are
+\[
+ A_j=1+\lambda c b^{2-j},\qquad
+ B_j=\frac{(1+(q-1)\lambda t)^j(1+(q-1)\lambda tb)^{d-j}
+        +(q-1)(1-\lambda t)^j(1-\lambda tb)^{d-j}}q .
+\]
+The bounds in Appendix~\ref{sec:exact} give
+\(-30\cdot10^{-9}<\Sigma_{2/3}(Q)<-28\cdot10^{-9}\).
+Thus the variational supremum is at least \(4/15\).
+At \(\lambda=67/100\), Eq.~\eqref{eq:discriminant} is
+strictly negative with \(a=33/500\). All smaller eigenvalues
+are nonreconstructible by Lemma~\ref{lem:KL}, giving
+\(\varepsilon_r\le (4/5)(33/100)=33/125\).
+Finally \(q=5\) and \(k=2\) satisfy the hypotheses of
+Sly's Theorem 1.2~\cite{sly}, which proves
+ferromagnetic reconstruction for some
+\(\lambda<1/\sqrt{k}\) for all \(q\ge5,\ k\ge2\).
+This gives the required strict Kesten--Stigum gap.
+For Table~\ref{tab:examples}, use its negativity and
+nonreconstruction eigenvalues and the same three steps.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrr@{\hspace{1.5cm}}rrrr}
+\toprule
+\(q\)&\(k\)&\(1000\lambda_0\)&\(1000\lambda_1\)&
+\(q\)&\(k\)&\(1000\lambda_0\)&\(1000\lambda_1\)\\
+\midrule
+5&3&531&532&7&3&520&521\\
+5&4&456&457&8&2&650&651\\
+5&5&407&408&8&3&516&517\\
+6&2&658&659&9&2&646&647\\
+6&3&525&526&10&2&643&644\\
+6&4&451&452&11&2&641&642\\
+7&2&653&654&12&2&638&639\\
+\bottomrule
+\end{tabular}
+\caption{Additional certified reversals. At \(\lambda_0\) the
+two-point trial with \(p=10^{-6}\) and \(t=9999/10000\)
+has strictly negative complexity. At \(\lambda_1>\lambda_0\)
+the contraction certificate still excludes reconstruction.}
+\label{tab:examples}
+\end{table}
+
+\section{Color invariance alone}
+
+The two-point laws in Theorem~\ref{thm:main} are consistent
+under the source's definition and privilege one color.
+The comparison under a color-invariant trial restriction
+in precisely those \(q,k\) cases remains open here.
+There is nevertheless an obstruction to relying on
+color invariance as a general repair for the broader
+negative-complexity conjecture.
+
+\begin{corollary}\label{cor:invariance}
+For every \(q\ge3,\ k\ge2\), color-invariant consistent
+trials have negative complexity for some
+\(\lambda<1/\sqrt{k}\). For \(q=3\) and all sufficiently
+large \(k\), these trials give negative complexity in
+the nonreconstruction region.
+\end{corollary}
+
+\begin{proof}
+Take \(V=0\) with probability \(1-p\); otherwise let
+\(V=t\,v'\), where \(v'\) is a uniform permutation of \(v\).
+With two active inputs, put \(C=q^{-1}\sum_a v_1'(a)v_2'(a)\).
+This takes \(q-1\) with probability \(1/q\) and \(-1\)
+otherwise. Thus \(\mathbb E C^3=(q-1)(q-2)>0\).
+The two-active expansion as \(p\downarrow0\) now gives
+the coefficient
+\[
+ \frac d2\,\mathbb E\bigl[h(\lambda t^2 C)-k h(\lambda^2t^2 C)\bigr].
+\]
+At \(\lambda=1/\sqrt{k}\), the quadratic powers of \(t^2\)
+cancel in \(h(x)=x^2/2-x^3/6+O(x^4)\).
+The \(t^6\) coefficient is
+\(-d(\lambda^3-k\lambda^6)\mathbb E C^3/12<0\).
+First choose small \(t>0\), then move \(\lambda\) slightly below
+the threshold, and choose sufficiently small \(p>0\).
+For \(q=3\) and sufficiently large \(k\),
+Sly~\cite[Theorem 1.1]{sly} proves that the
+Kesten--Stigum threshold is sharp.
+\end{proof}
+
+The binary consistent-law obstruction investigated in
+a separate draft~\cite{binary} does not address the strict-gap
+hypothesis, since binary reconstruction is at Kesten--Stigum.
+Theorem~\ref{thm:main} concerns exactly the strict-gap regime.
+The proof bounds the reconstruction threshold for the
+certified parameter pairs. The ordering on other parameter
+pairs and under restrictions motivated by the actual
+posterior recursion remains open.
+
+\appendix
+\section{Rational certificates}\label{sec:exact}
+
+For rational \(x\in[1,2]\), put \(y=(x-1)/(x+1)\).
+The truncated series
+\(2\sum_{j=0}^{N-1}y^{2j+1}/(2j+1)\)
+bounds \(\log x\) from below, with error at most
+\(2y^{2N+1}/[(2N+1)(1-y^2)]\).
+Reduce other positive arguments by inversion and by powers
+of two, using the same bound for \(\log2\).
+The bundled checker uses \(N=24\) and exact rational arithmetic.
+It bounds \(h(A_j-1)\) and \(h(B_j-1)\) separately,
+multiplies by positive binomial masses, and uses opposite
+interval endpoints for the subtraction in
+Eq.~\eqref{eq:complexity}. It also checks every discriminant
+and both eigenvalue inequalities in Table~\ref{tab:examples}.
+
+\begin{thebibliography}{9}
+\bibitem{mm}
+M. M\'ezard and A. Montanari. Reconstruction on trees and
+spin glass transition. \emph{J. Stat. Phys.} 124, 1317--1350
+(2006). \href{https://doi.org/10.1007/s10955-006-9162-3}{DOI}.
+\bibitem{sly}
+A. Sly. Reconstruction for the Potts model.
+\emph{Ann. Probab.} 39, 1365--1406 (2011).
+\href{https://doi.org/10.1214/10-AOP584}{DOI}.
+\bibitem{gp}
+Y. Gu and Y. Polyanskiy. Non-linear log-Sobolev inequalities
+for the Potts semigroup and applications to reconstruction
+problems. \emph{Commun. Math. Phys.} 404, 769--831 (2023).
+\href{https://doi.org/10.1007/s00220-023-04851-1}{DOI}.
+\bibitem{binary}
+Formal Phylogenetics. Negative complexity without reconstruction
+for a symmetric binary channel. Draft (2026).
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1324/commits/aea43abdeb2ecfcb267e80522b2ed0fbeca7da90}{Pinned draft}.
+\end{thebibliography}
+\end{document}

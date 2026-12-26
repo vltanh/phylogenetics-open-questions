@@ -1,0 +1,88 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.88in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\hypersetup{hidelinks}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\title{Certified split refinement with StrAl vector scores}
+\author{Formal Phylogenetics}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a refinement step for StrAl vector scoring with projected affine sum-of-pairs gaps. A synthetic example shows that improving the published profile surrogate can lower the fixed projected score. We use exact rescoring for acceptance and an adjustable suffix-history dynamic program to bound the best score of each split. The bounds improve with the history limit. For a charged gap with positive opening cost and both rows previously seen, the sharp depth is one more than the sum of their trailing gap lengths. The resulting strict-improvement procedure terminates and certifies the remaining gain on each requested split.
+\end{abstract}
+
+\section{The score to refine}
+Dalli, Wilm, Mainz and Steger~\cite[Discussion, p.~1597]{stral} propose a recursive refinement step after StrAl's progressive alignment. They point to Gotoh's review~\cite{gotohreview}. Earlier randomized split and realign methods are described by Gotoh~\cite{gotoh93}, and exact affine profile merging by Kececioglu and Starrett~\cite{ks}. Optimistic and pessimistic gap estimates for fast alignment of profiles are already developed by Kececioglu and Zhang~\cite{kz}. Likewise, X-INS-i and LocARNA-P refine multiple RNA alignments using their respective structure and consistency scores~\cite{mafft,locarna}. We keep StrAl's vector match score, distinguish its heuristic group-gap charges from projected affine gaps, and derive a history-length certificate for refinement.
+
+Each residue has the fixed downstream and upstream pairing probabilities $p^+,p^-$ and the unpaired probability $p^0=1-p^+-p^-$. StrAl's Eq.~(1) assigns residues $i,j$ the score
+\[
+ s(i,j)=\alpha\big(\sqrt{p_i^+p_j^+}+\sqrt{p_i^-p_j^-}\big)
+           +d(i,j)\sqrt{p_i^0p_j^0}.
+\]
+Here $d(i,j)$ is a fixed substitution score for their letters. The source's \S4.1.1 also uses $p^0=1$ in the sequence term. The vector probabilities and all scoring parameters stay fixed throughout refinement.
+
+For a whole alignment $A$, let $F(A)$ be the sum over pairs of rows of their vector pair scores, less affine gap costs in their two-row projections. Projection first deletes all columns with two gaps. Each remaining gap run of length $\ell$ costs $g_o+\ell g_e$. One may exempt terminal gaps, as in StrAl. For a pair with free ends, a gap extension or opening is charged precisely when the stationary row has already consumed at least one residue and has at least one residue left. The costs are nonnegative, with $g_o$ common to all pairs. The refinement method uses these fixed projected gap counts. The source's group recurrence instead uses occupancy-scaled costs for whole-profile gaps.
+
+\begin{proposition}[A failure of surrogate acceptance]\label{prop:example}
+There are three short rows for which the unique improving StrAl-profile merge lowers $F$ at the default free-end setting.
+\end{proposition}
+\begin{proof}
+Use the synthetic rows \texttt{A}, \texttt{A}, and \texttt{CC}, with zero paired probabilities, $g_o=8$, $g_e=1/2$, $d(A,A)=4$ and $d(A,C)=0$ as in the simpler matrix listed by StrAl. Split off the first row. The other profile has columns $(-,C)$, $(A,-)$ and $(-,C)$. Start by placing the first row's $A$ before all three columns, so the profile surrogate is zero. The unique best profile merge pairs it to the middle column, of score $4$. Its remaining whole-profile gaps are terminal and free. Matching either other column yields zero, and any alignment with no diagonal also scores at most zero.
+
+In the initial alignment only the second row's $A$ forms an internal gap against \texttt{CC}, giving $F=-17/2$. In the new alignment both $A$ residues do, with a match between them of score $4$. The new value is $4-17=-13$. Thus exact maximization of the profile surrogate alone can accept a strict decrease of $F$.
+\end{proof}
+
+\section{Bounds from a finite suffix of the merge}
+Fix the two profiles obtained by cutting the current alignment along a row bipartition and deleting columns all-gap on their own side. A merge path consumes the next column of the first profile, the next of the second, or both. Expanding these moves preserves both profile projections. The incumbent is one feasible merge. All within-profile pair scores are unchanged because pair projection commutes with these profile projections. Therefore comparing cross-profile scores is equivalent to comparing whole-alignment scores.
+
+Consider a cross pair and an emitted column in which only that pair's left or right row has a residue. Call that its current orientation. Gap extension and terminal status are known from the two prefix lengths, because they determine how many residues from each row have been consumed. To charge a gap opening one needs the most recent retained column in this pair. It has either the same orientation, the opposite orientation, two residues, or there was no retained column.
+
+\begin{theorem}[Monotone history bounds]\label{thm:hierarchy}
+For each history length $k\ge0$ there are affine-grid-style scores $L_k(H)$ and $U_k(H)$ such that every merge path $H$, of cross-profile score $f(H)$, satisfies
+\[
+      L_k(H)\le L_{k+1}(H)\le f(H)\le U_{k+1}(H)\le U_k(H).
+\]
+The optima of the two bounds can be found with at most $3^k$ history states per prefix cell. For lengths $a,b$ and $r,s$ rows on each side, a direct algorithm takes
+$O((a+1)(b+1)3^k(1+k)(1+rs))$ arithmetic operations.
+\end{theorem}
+\begin{proof}
+Inspect the preceding $k$ physical merge moves. The current prefix and these moves give every corresponding input column. If the previous retained column for the pair occurs in that suffix, its orientation is known. If the suffix has no retained column, the pair has one of three possible consumed-prefix statuses. If both rows have no consumed residues, the gap must open. If exactly one has a consumed residue, the last orientation is that one. If both do, their latest order is unknown from these observations.
+
+Charge all known openings in both scores. Charge no unknown opening in the upper score, and charge every unknown opening in the lower score. The other terms, including which gaps are charged at the ends, are exact. Whenever a longer suffix resolves an opening it replaces either bound by the exact charge. This proves the pathwise inequalities. Both scores admit a longest-path computation that keeps only the length-$k$ move suffix at each prefix. When the full path is shorter than $k$, its history length is smaller. At any fixed prefix with such a path, histories of different lengths can coexist. Alternatively pad all histories with a distinguished initial marker. For the stated bound, note that a short history at a prefix is a complete path from the origin, while a length-$k$ history is a suffix. No two distinct histories at one prefix can be a proper suffix of each other. Extending short histories on the left to a fixed length $k$ yields disjoint sets of extensions, so at most $3^k$ states occur. Each transition checks at most $rs$ cross pairs against the suffix and prefix counts, within the work bound.
+\end{proof}
+
+\section{A sharp input-driven exact depth}
+For a given prefix $i$ of one profile, the last occupied column of each row is a deterministic position. If the row has a consumed residue, let its trailing gap length be the distance from the prefix endpoint to that position. Consider a charged gap event with both rows previously seen. Write $t_L,t_R$ for the two trailing gap lengths before that event, counting within their input profiles.
+
+\begin{theorem}[Exact per-event memory threshold]\label{thm:sharp}
+For $g_o>0$ the smallest history length that resolves the opening of this event uniformly over all merge prefixes at its cell is $t_L+t_R+1$. Thus taking $k$ equal to the maximum of these thresholds, or $0$ if there are no such events, makes both dynamic programs exact for any fixed pair of profiles.
+\end{theorem}
+\begin{proof}
+After the most recent retained column, every physical merge step omits both rows of the pair. Each such step consumes at least one of the $t_L+t_R$ post-residue input columns. There are therefore at most $t_L+t_R$ such steps. A suffix of length one larger sees that retained column. Events with fewer than two previously seen rows are resolved even with zero history.
+
+For sharpness, use any merge to just before the last occupied column of each row. Consume these two occupied columns separately in the two possible orders. The most recent orientation differs between the prefixes. Then consume all their trailing columns separately in one common order. For this pair those $t_L+t_R$ steps are all double gaps, though each is a valid profile move. The pair now has the same frontier and identical last $k$ moves whenever $k\le t_L+t_R$. The fixed next gap opens under one order and extends under the other. Since the event is charged, the open-cost difference is $g_o$. Taking the maximum over events proves the uniform threshold for exact gap recognition.
+\end{proof}
+
+The maximum can be computed without examining merge paths. For a left-residue gap event, the moving row needs an occupied next column and a previously consumed residue. The stationary row needs a previously consumed residue and, when ends are free, a remaining residue. These requirements are independent across profiles. For each orientation take the maximum of the relevant moving-row trailing lengths and add the maximum of the stationary-row trailing lengths. A whole-column gap move realizes any such event. A diagonal with this pair's opposite row currently absent uses the same two prefix conditions. The possible events and depths are therefore accounted for by scanning the two profiles. In particular if trailing gap lengths are bounded by $G_L,G_R$, depth $G_L+G_R+1$ is sufficient. The threshold describes local gap recognition, and a particular split may certify optimality at a much smaller depth.
+
+\section{Refinement, certificates and verification}
+Choose a finite family of split bipartitions. A sweep tries each cut on the current alignment. For each cut we optimize $U_k$ for a sequence of allowed depths and rescore each proposed merge with literal pair projection. If the cross score strictly increases, accept it and start a new sweep. If a bound is already at most the incumbent cross score, the split admits no strict gain. One may use Theorem~\ref{thm:sharp} as the final allowed depth for an exact sweep. Alternatively stop at a caller's history cap and report the remaining upper bound. A final sweep with no accepted move has one common incumbent. The difference between its best upper-bound score and its cross score for each split bounds the remaining true improvement on that split.
+
+Every accepted move strictly increases $F$ and preserves the finite ordered row strings. The set of possible complete alignments is finite, since every column consumes a residue and no all-gap columns are permitted. Thus the procedure terminates. In exact mode its output is optimal against each listed one-step split realignment. In capped mode the explicit gain bounds identify any unresolved split. The guarantees concern the chosen split neighborhood.
+
+The refiner takes a supplied progressive alignment and the vector scores. The reference uses rational gap weights and exact comparisons of sums of square roots. Its work bounds count arithmetic operations. The synthetic example of Proposition~\ref{prop:example}, starting at the profile optimum $-13$, accepts gains $9/2$ and $25/2$ and finishes at $4$, with every singleton split certified. Exact enumeration checks paths on both free and charged terminal-gap models. Synthetic cases cover two-sided trailing gaps, irrational scores, and positive gain bounds at a finite cap. The procedure provides the requested refinement step with the published vector match score. Integration into the historical executable and biological timing and accuracy tests remain open.
+
+Deniz Dalli, Andreas Wilm, Indra Mainz and Gerhard Steger posed this question. The-Anh Vu-Le directed the research.
+
+\begin{thebibliography}{9}\small
+\bibitem{stral} D.~Dalli, A.~Wilm, I.~Mainz and G.~Steger. StrAl: progressive alignment of non-coding RNA using base pairing probability vectors in quadratic time. Bioinformatics 22(13), 1593--1599, 2006. \href{https://doi.org/10.1093/bioinformatics/btl142}{doi:10.1093/bioinformatics/btl142}.
+\bibitem{gotohreview} O.~Gotoh. Multiple sequence alignment: algorithms and applications. Adv. Biophys. 36, 159--206, 1999. \href{https://doi.org/10.1016/S0065-227X(99)80007-0}{doi:10.1016/S0065-227X(99)80007-0}.
+\bibitem{gotoh93} O.~Gotoh. Optimal alignment between groups of sequences and its application to multiple sequence alignment. Comput. Appl. Biosci. 9(3), 361--370, 1993. \href{https://doi.org/10.1093/bioinformatics/9.3.361}{doi:10.1093/bioinformatics/9.3.361}.
+\bibitem{kz} J.~Kececioglu and W.~Zhang. Aligning alignments. CPM 1998, pp.~189--208. \href{https://doi.org/10.1007/BFb0030790}{Proceedings}.
+\bibitem{ks} J.~Kececioglu and D.~Starrett. Aligning alignments exactly. RECOMB 2004, pp.~85--96. \href{https://doi.org/10.1145/974614.974626}{doi:10.1145/974614.974626}.
+\bibitem{mafft} K.~Katoh and H.~Toh. Improved accuracy of multiple ncRNA alignment by incorporating structural information into a MAFFT-based framework. BMC Bioinformatics 9, 212, 2008. \href{https://doi.org/10.1186/1471-2105-9-212}{doi:10.1186/1471-2105-9-212}.
+\bibitem{locarna} S.~Will, T.~Joshi, I.~L.~Hofacker, P.~F.~Stadler and R.~Backofen. LocARNA-P: Accurate boundary prediction and improved detection of structural RNAs. RNA 18(5), 900--914, 2012. \href{https://doi.org/10.1261/rna.029041.111}{doi:10.1261/rna.029041.111}.
+\end{thebibliography}
+\end{document}

@@ -32,9 +32,15 @@ theorem expectation_fork (w : κ → ℝ) (l r : Shape)
         w a * treeLaw (leftRootKernel M a) l (leftKernels M) u *
           treeLaw (rightRootKernel M a) r (rightKernels M) v * (F u * G v) := by
       unfold expectation
-      rw [sum_function_sum]
-      simp only [treeLaw_fork, leftPattern, rightPattern, Sum.elim_inl, Sum.elim_inr,
-        Finset.sum_mul]
+      let e : ((l.Leaf → κ) × (r.Leaf → κ)) ≃ (Shape.Leaf (.fork l r) → κ) :=
+        (Equiv.sumArrowEquivProdArrow l.Leaf r.Leaf κ).symm
+      rw [← e.sum_comp, Fintype.sum_prod_type]
+      apply Finset.sum_congr rfl
+      intro u _
+      apply Finset.sum_congr rfl
+      intro v _
+      rw [treeLaw_fork, Finset.sum_mul]
+      rfl
     _ = ∑ u : Shape.Leaf l → κ, ∑ a : κ, ∑ v : Shape.Leaf r → κ,
         w a * treeLaw (leftRootKernel M a) l (leftKernels M) u *
           treeLaw (rightRootKernel M a) r (rightKernels M) v * (F u * G v) := by
@@ -89,15 +95,18 @@ theorem expectation_one (t : Shape) :
   | leaf =>
     intro w M _
     unfold expectation
-    rw [sum_function_unit]
+    let e : κ ≃ (Shape.Leaf .leaf → κ) := (Equiv.funUnique Unit κ).symm
+    have he (a : κ) : e a = (fun _ => a) := rfl
+    rw [← e.sum_comp]
+    simp only [he]
     simp [treeLaw_leaf]
   | fork l r hl hr =>
     intro w M hM
     have hleft (a : κ) : expectation (leftRootKernel M a) l (leftKernels M) (fun _ => 1) = 1 := by
-      rw [hl _ _ (fun e => hM (Sum.inl (Sum.inr e)))]
+      rw [hl _ (leftKernels M) (fun e => hM (Sum.inl (Sum.inr e)))]
       exact hM (Sum.inl (Sum.inl ())) a
     have hright (a : κ) : expectation (rightRootKernel M a) r (rightKernels M) (fun _ => 1) = 1 := by
-      rw [hr _ _ (fun e => hM (Sum.inr (Sum.inr e)))]
+      rw [hr _ (rightKernels M) (fun e => hM (Sum.inr (Sum.inr e)))]
       exact hM (Sum.inr (Sum.inl ())) a
     simpa only [mul_one, hleft, hright] using
       expectation_fork w l r M (fun _ => 1) (fun _ => 1)
@@ -117,7 +126,7 @@ theorem stationary_product (π : κ → ℝ) (A B : Kernel κ)
   intro b
   simp only [Matrix.mul_apply, Finset.mul_sum, ← mul_assoc]
   rw [Finset.sum_comm]
-  simp_rw [← Finset.sum_mul, hA]
+  simp_rw [← Finset.sum_mul, hA _]
   exact hB b
 
 theorem reversible_one (π : κ → ℝ) : Reversible π (1 : Kernel κ) := by
@@ -168,9 +177,11 @@ theorem pathKernel_stationary (π : κ → ℝ) (t : Shape) :
   | fork l r hl hr =>
     intro M hM i
     cases i with
-    | inl i => exact stationary_product π _ _ (hM (Sum.inl (Sum.inl ())))
+    | inl i =>
+      exact stationary_product π _ _ (hM (Sum.inl (Sum.inl ())))
         (hl (leftKernels M) (fun e => hM (Sum.inl (Sum.inr e))) i)
-    | inr i => exact stationary_product π _ _ (hM (Sum.inr (Sum.inl ())))
+    | inr i =>
+      exact stationary_product π _ _ (hM (Sum.inr (Sum.inl ())))
         (hr (rightKernels M) (fun e => hM (Sum.inr (Sum.inr e))) i)
 
 theorem pathKernel_reversible (π : κ → ℝ) (t : Shape) :
@@ -209,32 +220,35 @@ theorem expectation_single (t : Shape) :
     intro w M hM i a
     cases i
     unfold expectation
-    rw [sum_function_unit]
+    let e : κ ≃ (Shape.Leaf .leaf → κ) := (Equiv.funUnique Unit κ).symm
+    have he (a : κ) : e a = (fun _ => a) := rfl
+    rw [← e.sum_comp]
+    simp only [he]
     simp [treeLaw_leaf, pathKernel, singleTest, Matrix.one_apply, mul_ite]
   | fork l r hl hr =>
     intro w M hM i a
     have hleft (b : κ) : expectation (leftRootKernel M b) l (leftKernels M) (fun _ => 1) = 1 := by
-      rw [expectation_one l _ _ (fun e => hM (Sum.inl (Sum.inr e)))]
+      rw [expectation_one l _ (leftKernels M) (fun e => hM (Sum.inl (Sum.inr e)))]
       exact hM (Sum.inl (Sum.inl ())) b
     have hright (b : κ) : expectation (rightRootKernel M b) r (rightKernels M) (fun _ => 1) = 1 := by
-      rw [expectation_one r _ _ (fun e => hM (Sum.inr (Sum.inr e)))]
+      rw [expectation_one r _ (rightKernels M) (fun e => hM (Sum.inr (Sum.inr e)))]
       exact hM (Sum.inr (Sum.inl ())) b
     cases i with
     | inl i =>
       calc
         _ = ∑ b, w b * expectation (leftRootKernel M b) l (leftKernels M) (singleTest i a) := by
-          simpa only [hright, mul_one] using
+          simpa only [hright, mul_one] using!
             expectation_fork w l r M (singleTest i a) (fun _ => 1)
         _ = _ := by
-          simp_rw [hl _ _ (fun e => hM (Sum.inl (Sum.inr e)))]
+          simp_rw [hl _ (leftKernels M) (fun e => hM (Sum.inl (Sum.inr e)))]
           rfl
     | inr i =>
       calc
         _ = ∑ b, w b * expectation (rightRootKernel M b) r (rightKernels M) (singleTest i a) := by
-          simpa only [hleft, mul_one, one_mul] using
+          simpa only [hleft, mul_one, one_mul] using!
             expectation_fork w l r M (fun _ => 1) (singleTest i a)
         _ = _ := by
-          simp_rw [hr _ _ (fun e => hM (Sum.inr (Sum.inr e)))]
+          simp_rw [hr _ (rightKernels M) (fun e => hM (Sum.inr (Sum.inr e)))]
           rfl
 
 theorem marginal_eq_expectation (w : κ → ℝ) (t : Shape)
@@ -269,11 +283,11 @@ theorem expectation_lift_left (π : κ → ℝ) (l r : Shape)
     expectation π (.fork l r) M (fun x => F (leftPattern x)) =
       expectation π l (leftKernels M) F := by
   have hright (b : κ) : expectation (rightRootKernel M b) r (rightKernels M) (fun _ => 1) = 1 := by
-    rw [expectation_one r _ _ (fun e => hst (Sum.inr (Sum.inr e)))]
+    rw [expectation_one r _ (rightKernels M) (fun e => hst (Sum.inr (Sum.inr e)))]
     exact hst (Sum.inr (Sum.inl ())) b
   calc
     _ = ∑ b, π b * expectation (leftRootKernel M b) l (leftKernels M) F := by
-      simpa only [hright, mul_one] using expectation_fork π l r M F (fun _ => 1)
+      simpa only [hright, mul_one] using! expectation_fork π l r M F (fun _ => 1)
     _ = _ := expectation_stationary_mixture π _ hstat l _ F
 
 theorem expectation_lift_right (π : κ → ℝ) (l r : Shape)
@@ -282,11 +296,11 @@ theorem expectation_lift_right (π : κ → ℝ) (l r : Shape)
     expectation π (.fork l r) M (fun x => G (rightPattern x)) =
       expectation π r (rightKernels M) G := by
   have hleft (b : κ) : expectation (leftRootKernel M b) l (leftKernels M) (fun _ => 1) = 1 := by
-    rw [expectation_one l _ _ (fun e => hst (Sum.inl (Sum.inr e)))]
+    rw [expectation_one l _ (leftKernels M) (fun e => hst (Sum.inl (Sum.inr e)))]
     exact hst (Sum.inl (Sum.inl ())) b
   calc
     _ = ∑ b, π b * expectation (rightRootKernel M b) r (rightKernels M) G := by
-      simpa only [hleft, mul_one, one_mul] using expectation_fork π l r M (fun _ => 1) G
+      simpa only [hleft, mul_one, one_mul] using! expectation_fork π l r M (fun _ => 1) G
     _ = _ := expectation_stationary_mixture π _ hstat r _ G
 
 theorem pairMarginal_eq_expectation (w : κ → ℝ) (t : Shape)
@@ -303,7 +317,7 @@ theorem pairMarginal_fork_left (π : κ → ℝ) (l r : Shape)
     (hstat : Stationary π (leftRootKernel M)) (i j : Shape.Leaf l) (a b : κ) :
     pairMarginal (treeLaw π (.fork l r) M) (Sum.inl i) (Sum.inl j) a b =
       pairMarginal (treeLaw π l (leftKernels M)) i j a b := by
-  rw [pairMarginal_eq_expectation, pairMarginal_eq_expectation]
+  erw [pairMarginal_eq_expectation, pairMarginal_eq_expectation]
   exact expectation_lift_left π l r M hst hstat
     (fun x => singleTest i a x * singleTest j b x)
 
@@ -312,7 +326,7 @@ theorem pairMarginal_fork_right (π : κ → ℝ) (l r : Shape)
     (hstat : Stationary π (rightRootKernel M)) (i j : Shape.Leaf r) (a b : κ) :
     pairMarginal (treeLaw π (.fork l r) M) (Sum.inr i) (Sum.inr j) a b =
       pairMarginal (treeLaw π r (rightKernels M)) i j a b := by
-  rw [pairMarginal_eq_expectation, pairMarginal_eq_expectation]
+  erw [pairMarginal_eq_expectation, pairMarginal_eq_expectation]
   exact expectation_lift_right π l r M hst hstat
     (fun x => singleTest i a x * singleTest j b x)
 
@@ -322,14 +336,14 @@ theorem pairMarginal_fork_cross (π : κ → ℝ) (l r : Shape)
     pairMarginal (treeLaw π (.fork l r) M) (Sum.inl i) (Sum.inr j) a b =
       ∑ c, π c * pathKernel (.fork l r) M (Sum.inl i) c a *
         pathKernel (.fork l r) M (Sum.inr j) c b := by
-  rw [pairMarginal_eq_expectation]
+  erw [pairMarginal_eq_expectation]
   calc
     _ = ∑ c, π c * expectation (leftRootKernel M c) l (leftKernels M) (singleTest i a) *
         expectation (rightRootKernel M c) r (rightKernels M) (singleTest j b) :=
       expectation_fork π l r M (singleTest i a) (singleTest j b)
     _ = _ := by
-      simp_rw [expectation_single l _ _ (fun e => hst (Sum.inl (Sum.inr e))),
-        expectation_single r _ _ (fun e => hst (Sum.inr (Sum.inr e)))]
+      simp_rw [expectation_single l _ (leftKernels M) (fun e => hst (Sum.inl (Sum.inr e))),
+        expectation_single r _ (rightKernels M) (fun e => hst (Sum.inr (Sum.inr e)))]
       rfl
 
 theorem weighted_cross_symmetric (π : κ → ℝ) (A B : Kernel κ)
@@ -389,7 +403,7 @@ theorem treeLaw_pair_symmetric (π : κ → ℝ) (t : Shape) :
   induction t with
   | leaf =>
     intro M hM i j a b
-    have hij : i = j := Subsingleton.elim _ _
+    have hij : i = j := @Subsingleton.elim Unit _ i j
     subst j
     simp only [pairMarginal, and_comm]
   | fork l r hl hr =>
@@ -435,14 +449,14 @@ theorem marginal_relabel (labels : ν ≃ ι) (p : Tensor ν κ) (i : ι) (a : �
       SBDSpan.marginal p (labels.symm i) a := by
   have h := (Equiv.arrowCongr labels (Equiv.refl κ)).symm.sum_comp
     (fun y : ν → κ => if y (labels.symm i) = a then p y else 0)
-  simpa [SBDSpan.marginal, Equiv.arrowCongr_apply, Function.comp_apply] using h
+  simpa [SBDSpan.marginal, Equiv.arrowCongr_apply, Function.comp_apply] using! h
 
 theorem pairMarginal_relabel (labels : ν ≃ ι) (p : Tensor ν κ) (i j : ι) (a b : κ) :
     pairMarginal (fun x : ι → κ => p (x ∘ labels)) i j a b =
       pairMarginal p (labels.symm i) (labels.symm j) a b := by
   have h := (Equiv.arrowCongr labels (Equiv.refl κ)).symm.sum_comp
     (fun y : ν → κ => if y (labels.symm i) = a ∧ y (labels.symm j) = b then p y else 0)
-  simpa [pairMarginal, Equiv.arrowCongr_apply, Function.comp_apply] using h
+  simpa [pairMarginal, Equiv.arrowCongr_apply, Function.comp_apply] using! h
 
 theorem linearConstraints_relabel (π : κ → ℝ) (labels : ν ≃ ι)
     (p : Tensor ν κ) (hp : LinearConstraints π p) :

@@ -1,0 +1,115 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Joint tree and alignment sampling with critical FID bridges}
+\author{Formal Phylogenetics project}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Metzler's FID model has equal fragment insertion and deletion rates and a pair likelihood conditional on lengths and homologous flanks. We construct a proper tree model whose conditional branch laws are these exact FID bridges. A symmetric gap generating function gives orientation-invariant branch homology weights, and the resulting tree model is independent of its computational root. A proper prior on internal lengths allows simultaneous tree and alignment sampling without a stationary length law. Proposals that redraw the affected branch homologies from their bridge distributions cancel the corresponding indel factors in the Metropolis--Hastings ratio.
+\end{abstract}
+
+\section{Source model and scope}
+Metzler \cite[\S2, Table~1 and \S6 p.~498]{metzler03} proposes using the fragment insertion--deletion (FID) model in simultaneous multiple alignment and tree inference. Its birth and death rates coincide. Fragment lengths are geometric, fragments remain indivisible along an edge, and observed pairs are cut between homologous flanks. At fixed lengths the pair construction starts in a nonemitting homologous state and is conditioned on the next transition after all observed residues being homologous. There is no finite equilibrium length distribution. Metzler~\cite[\S2.2, p.~491]{metzler03} states reversal at the level of homology structures after forgetting the order of the gap emissions.
+
+Metzler et al. \cite[\S3.6, Eq.~(18)]{metzler05} give a fixed-tree FID construction with fragmentation that varies across edges and a prefix likelihood with extra memory states. Its silent equations can be expensive for many leaves. Fleißner et al. \cite[Methods, Eqs.~(2)--(3), (6)--(7), and Fig.~3]{fleissner} estimates a topology and a history together. Its likelihood uses subcritical TKF2 and its stationary length distribution. The StatAlign model and its sequence--structure application likewise use a subcritical TKF92 model with a stationary-length factor \cite{stat,herman}. These fragment models use stationary length factors.
+
+Here every edge uses the exact conditionally normalized FID pair bridge. We condition on observed leaf lengths and give the unobserved internal lengths a separate proper prior. Conditioning each edge on its endpoints' lengths separately specifies the tree model. The internal-length prior is an independent modeling choice relative to the globally anchored construction of Metzler et al. Within each branch, the fragment model and flanking convention remain those of Metzler's pair law.
+
+\section{Symmetric conditional FID edge weights}
+Write \(x=\lambda t>0\), where \(t\) is the edge time, \(\gamma\ge1\) for the mean fragment length, \(s=e^{-x}\) and \(d=\gamma(1+x)\). Let \(M,D,I\) denote the states emitting two homologous residues, just a residue in the first row, or just a residue in the second row, respectively. Metzler's Table~1 gives the transition matrix
+\[
+ P =
+ \begin{pmatrix}
+ 1-(1+x-s)/d & x/d & (1-s)/d\\
+ s/d & 1-1/d & (1-s)/d\\
+ xs/((1-s)d) & (1-s(1+x))/((1-s)d) & 1-1/d
+ \end{pmatrix}.
+\]
+All entries are positive under the stated conditions. In particular \(1-s(1+x)>0\) and \(1+x-s<d\).
+
+For observed lengths \(n,m\) consider all state paths beginning at an invisible \(M\), consuming exactly \((n,m)\), and then making one final transition to another invisible \(M\). Multiply the transitions in each path, including the final transition. Under the TKF gap-order convention these paths can distinguish different arrangements of gaps with the same observed homology. A homology \(h\) is the increasing partial matching specified by its paired emissions. Write \(w_t(h;n,m)\) for the sum of path weights inducing \(h\), and \(Z_t(n,m)=\sum_h w_t(h;n,m)\). Because increments always consume at least one residue, this is a finite sum. There is a path for each increasing partial matching, so all the weights and \(Z_t\) are positive.
+
+\begin{theorem}[Reversal of the exact bridge]
+With \(h^\top\) the matching with its directions swapped,
+\[
+ w_t(h;n,m)=w_t(h^\top;m,n),\qquad Z_t(n,m)=Z_t(m,n).
+\]
+Consequently \(b_t(h;n,m)=w_t(h;n,m)/Z_t(n,m)\) is a proper symmetric bridge on homology structures, with the same fixed-length boundary law as Metzler's model.
+\end{theorem}
+\begin{proof}
+Between consecutive paired states, including the two invisible flanks, let \(g_{ab}\) be the total path weight with \(a\) first-row and \(b\) second-row unpaired emissions. Write \(r=P_{DD}=P_{II}\), \(u=P_{DI}, v=P_{ID}\), \(a_0=P_{MD}, b_0=P_{MI}, c_0=P_{DM}, d_0=P_{IM}\). Summing all gap-state walks gives the formal power series
+\[
+ \sum_{a,b\ge0}g_{ab}z^a w^b
+ =
+ P_{MM}+\frac{
+ a_0c_0 z+b_0d_0 w+zw(a_0u d_0+b_0v c_0-r(a_0c_0+b_0d_0))
+ }{(1-rz)(1-rw)-uvzw}.
+\]
+Indeed the nonempty term is the row vector \((a_0 z,b_0 w)\) times the inverse of
+\(\left(\begin{smallmatrix}1-rz&-uw\\-vz&1-rw\end{smallmatrix}\right)\)
+times the column vector \((c_0,d_0)^\top\).
+The transition identity \(a_0c_0=b_0d_0=xs/d^2\) makes this series symmetric. The same identity follows by reversing and swapping a word within an interval. Let \(\sigma\) exchange \(D,I\) and fix \(M\), and put \(G(M)=1\) and \(G(D)=G(I)=(1-s)/s\). The table gives \(G(i)P_{ij}=G(j)P_{\sigma(j)\sigma(i)}\) for every transition. The intermediate factors cancel along a path with homologous endpoints. Thus every inter-match interval has the same weight when its gap counts are swapped. The full weight is the product of the interval weights, including the terminal interval, since paired states reset the transition row to \(M\). Summing over all matchings then also gives symmetric \(Z_t\).
+\end{proof}
+
+An ordinary forward table with three states computes \(Z_t\). The initial cell has unit mass at \(M\), a step into each state uses its specified emission increments, and the last cell contributes \(\sum_v F_{n,m,v}P_{vM}\). Backward sampling from those contributions draws an exact bridge state path. Keep only its paired positions to sample \(b_t\). This takes \(O((n+1)(m+1))\) arithmetic with the fixed matrices. For scoring a specific matching, one can use the same recurrence confined to its inter-match rectangles and multiply the resulting interval weights.
+
+\section{A normalized tree model}
+Fix the observed leaf lengths. Choose an unrooted tree \(T\) with positive edge times and a proper prior on the structural parameters. At each internal vertex choose a length from a proper distribution \(r\) on nonnegative integers, for example a bounded full-support law on a selected range. This law can be common to all internal vertices, independent of the computational root. Conditional on the lengths, sample independent edge matchings \(h_e\) from their respective FID bridge laws \(b_{t_e}\). An edge may fragment the shared sequence differently from its other incident edges; no cross-edge fragment identity is retained.
+
+Let \(\pi\) be a strictly positive substitution equilibrium distribution and \(Q\) a reversible continuous-time rate matrix with this equilibrium. Put \(K_t=e^{Qt}\). At an arbitrary computational root sample its letters independently from \(\pi\). Along an oriented edge sample each matched child residue via \(K_t\) from its parent residue. Sample each unmatched child residue independently from \(\pi\). Observe only the tip letters.
+
+\begin{theorem}[Root-independent joint likelihood]
+At fixed lengths and structural parameters the law of letters and edge matchings is proper and independent of the choice of computational root. It has density
+\[
+ \left(\prod_{u}\prod_{i=1}^{n_u}\pi(s_{ui})\right)
+ \prod_{e=\{u,v\}}
+ \left[
+ b_{t_e}(h_e;n_u,n_v)
+ \prod_{(i,j)\in h_e}\frac{K_{t_e}(s_{ui},s_{vj})}{\pi(s_{vj})}
+ \right].
+\]
+The displayed orientation in an edge factor may be chosen arbitrarily. Any supplied collection of edge matchings induces a feasible leaf homology structure. The substitution factor summed over all internal letters can be computed by ordinary pruning on connected components of the residue matching graph.
+\end{theorem}
+\begin{proof}
+The generative procedure has normalized conditional distributions. For an oriented edge, multiply and divide each matched-child letter factor by its stationary probability to obtain the product form, with a stationary factor for every residue. Theorem~1 and detailed balance for \(K_t\) prove orientation invariance. On the tree with two leaves and a single edge, this is exactly the length-conditioned FID pair bridge with independent stationary substitutions.
+
+To obtain a joint alignment display, attach the vertices to an existing rooted subtree one at a time. The parent row already orders its occupied columns. An increasing child-to-parent matching assigns child residues to some of these columns in order. Place the unmatched child residues in their order in the appropriate intervals, using new columns. This preserves the prior display and realizes the new edge matching. Restricting the completed display to the leaves and deleting all-gap columns gives a feasible leaf homology. Concerning the likelihood, each residue has at most one matched neighbor along each adjacent tree edge. A simple residue-graph path therefore projects to a nonbacktracking path in the base tree. This rules out cycles and repeated base vertices in each connected component. With the root chosen nearest the computational root for each such component, its letters evolve as a substitution tree, independently of the other components. Standard pruning sums its unobserved letters.
+\end{proof}
+
+With transition matrices supplied, the substitution calculation takes \(O(|\Sigma|^2\sum_u n_u)\) arithmetic. Unmatched components with no observed residues have likelihood one. The likelihood model conditions on all specified leaf lengths and uses the bridge with unobserved flanks. Lengths define the conditional experiment.
+
+\section{Exact simultaneous updates}
+Write \(z\) for the tree, times, lengths and substitution and FID parameters, and \(p(z)\) for their prior conditional on leaf lengths. The target after integrating internal letters is proportional to
+\[
+ p(z)\,S(z,h)\prod_{e\in E(z)} b_e(h_e;z),
+\]
+where \(S\) is the substitution part from Theorem~2 and \(h\) denotes all branch matchings. The prior is proper. Empty matchings and strictly positive equilibrium letter probabilities already give positive probability to the observed words. If substitutions are irreducible and times positive, then every matching has positive likelihood. The conditional word likelihood and the jointly sampled tree and alignments use the same model.
+
+\begin{theorem}[Bridge resampling]
+Let \(q(z,z')\) be any structural proposal with computable forward and reverse probabilities relative to reference measures. For deterministic continuous transformations, include the corresponding Jacobian in the reverse-to-forward factor. Keep matchings on unchanged edges, delete matchings of removed edges, and redraw matchings independently from the new conditional bridges on the remaining affected edges. The set of preserved edges is fixed by the pair \((z,z')\), is the same for its reverse, and includes only edges with the same endpoints, endpoint lengths and bridge laws. Then the Hastings acceptance is
+\[
+ \min\left(1,\frac{p(z')S(z',h')q(z',z)}
+                    {p(z)S(z,h)q(z,z')}\right).
+\]
+It gives exact joint updates on topology and matchings, for example through nearest-neighbor interchange and the corresponding edge redraws. It also applies to internal length changes.
+\end{theorem}
+\begin{proof}
+In the forward proposal the affected new matchings have exactly the factors \(b'_e\) in the target. In the reverse proposal the affected old matchings have exactly the corresponding \(b_e\). Matchings and factors on preserved edges agree in both states. All these factors cancel in the MH ratio. A held structural value can instead use an edge heat-bath proposal for a selected matching with the same cancellation and just a substitution likelihood ratio. For an internal length drawn from its prior, its prior and proposal density factors cancel as well.
+\end{proof}
+
+For a concrete NNI proposal on an unrooted binary tree, use stable labels for the internal vertices. Draw an internal edge \(uv\) uniformly and order its endpoints by their labels. Draw one of the two off-edge neighbors \(a\) of \(u\) and one of the two off-edge neighbors \(b\) of \(v\) uniformly. Swap the attachments of the \(a\) and \(b\) subtrees, carrying their respective branch times, and redraw those two edge matchings. In the new tree, drawing the same central edge with \(b\) and \(a\) as the chosen off-edge neighbors reverses the swap, with the same witness probability. It also reverses the branch-time permutation, which has unit Jacobian. The same matching identities hold separately for each paired forward and reverse witness, so summing over witness choices preserves detailed balance. The central edge and all other edge matchings are retained.
+
+Each of these updates draws only the affected bridges. Using its forward table and traceback costs \(O((n_u+1)(n_v+1))\) arithmetic on each affected edge. A parameter move at fixed endpoint lengths can retain all matchings and evaluate the changed bridge weights and normalizers explicitly. On a fixed finite support of structures with positive times and rates, if the structural proposal graph is connected with positive reverse moves and the target is positive, the chain is irreducible with additional single-edge refreshes. Holding allows aperiodicity. In general these are per-update complexity and exactness results. Mixing and biological performance under a selected length prior remain to be measured.
+
+\begin{thebibliography}{8}
+\bibitem{metzler03} D.~Metzler. Statistical alignment based on fragment insertion and deletion models. \emph{Bioinformatics} 19 (2003), 490--499. \href{https://doi.org/10.1093/bioinformatics/btg026}{DOI}.
+\bibitem{metzler05} D.~Metzler, R.~Fleißner, A.~Wakolbinger and A.~von Haeseler. Stochastic insertion-deletion processes and statistical sequence alignment. In \emph{Interacting Stochastic Systems} (2005), 247--267. \href{https://www.math.uni-frankfurt.de/~ismi/wakolbinger/research/MFWvH04.pdf}{Author copy}.
+\bibitem{fleissner} R.~Fleißner, D.~Metzler and A.~von Haeseler. Simultaneous statistical multiple alignment and phylogeny reconstruction. \emph{Syst. Biol.} 54 (2005), 548--561. \href{https://doi.org/10.1080/10635150590950371}{DOI}.
+\bibitem{stat} Á.~Novák, I.~Miklós, R.~Lyngsø and J.~Hein. StatAlign: an extendable software package for joint Bayesian estimation of alignments and evolutionary trees. \emph{Bioinformatics} 24 (2008), 2403--2404. \href{https://doi.org/10.1093/bioinformatics/btn457}{DOI}.
+\bibitem{herman} J.~L.~Herman, C.~J.~Challis, Á.~Novák, J.~Hein and S.~C.~Schmidler. Simultaneous Bayesian estimation of alignment and phylogeny under a joint model of protein sequence and structure. \emph{Mol. Biol. Evol.} 31 (2014), 2251--2266. \href{https://doi.org/10.1093/molbev/msu184}{DOI}.
+\end{thebibliography}
+\end{document}

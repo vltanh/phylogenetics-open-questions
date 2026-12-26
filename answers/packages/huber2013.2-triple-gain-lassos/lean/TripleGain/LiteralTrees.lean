@@ -82,6 +82,7 @@ theorem cutValue_append (es fs : Cuts X) (A : Finset X) :
     simp only [List.cons_append, cutValue, ih]
     ring
 
+open scoped Classical in
 theorem cutValue_lift_left (es : Cuts X) (S : Finset X) (B : Finset Y)
     (hB : B.Nonempty) :
     cutValue (liftLeft es) (selected S B) = rootedValue es S := by
@@ -94,6 +95,7 @@ theorem cutValue_lift_left (es : Cuts X) (S : Finset X) (B : Finset Y)
       (if Hit C S then w else 0) + rootedValue es S
     rw [crosses_lift_left C S B hB, ih]
 
+open scoped Classical in
 theorem cutValue_lift_right (es : Cuts Y) (S : Finset X) (B : Finset Y)
     (hS : S.Nonempty) :
     cutValue (liftRight es) (selected S B) = rootedValue es B := by
@@ -122,8 +124,8 @@ theorem anchor_padding [Fintype X] (es : Cuts X) (fs : Cuts Y)
   simp only [cutValue, if_pos hc]
   ring
 
-theorem base_binary : BinaryHierarchy baseHierarchy := by decide
-theorem alternate_binary : BinaryHierarchy alternateHierarchy := by decide
+theorem base_binary : BinaryHierarchy baseHierarchy := by unfold BinaryHierarchy; decide +kernel
+theorem alternate_binary : BinaryHierarchy alternateHierarchy := by unfold BinaryHierarchy; decide +kernel
 
 theorem distinct_hierarchies : baseHierarchy ≠ alternateHierarchy := by decide
 
@@ -133,11 +135,13 @@ theorem distinguishing_cluster :
 
 theorem base_cuts_match (h : Fin 4 → ℝ) :
     ((baseCuts h).map Prod.fst).toFinset ∪ {Finset.univ} = baseHierarchy := by
-  decide
+  simp only [baseCuts, List.map_cons, List.map_nil]
+  decide +kernel
 
 theorem alternate_cuts_match (h : Fin 4 → ℝ) :
     ((alternateCuts h).map Prod.fst).toFinset ∪ {Finset.univ} = alternateHierarchy := by
-  decide
+  simp only [alternateCuts, List.map_cons, List.map_nil]
+  decide +kernel
 
 theorem base_positive : ∀ e ∈ baseCuts baseHeights, 0 < e.2 := by
   norm_num [baseCuts, baseHeights]
@@ -148,7 +152,7 @@ theorem alternate_positive : ∀ e ∈ alternateCuts alternateHeights, 0 < e.2 :
 theorem base_cut_rows (h : Fin 4 → ℝ) (i : Fin 4) :
     cutValue (baseCuts h) (observedTriple i) = baseEval 2 h i := by
   fin_cases i <;>
-    norm_num [cutValue, baseCuts, observedTriple, Crosses, Hit, baseEval] <;> ring
+    simp (config := { decide := true }) [cutValue, baseCuts, observedTriple, Crosses, Hit, baseEval] <;> ring
 
 theorem literal_base_injective :
     Function.Injective (fun h : Fin 4 → ℝ =>
@@ -162,7 +166,7 @@ theorem literal_base_injective :
 theorem alternate_cut_rows (h : Fin 4 → ℝ) (i : Fin 4) :
     cutValue (alternateCuts h) (observedTriple i) = alternateEval 2 h i := by
   fin_cases i <;>
-    norm_num [cutValue, alternateCuts, observedTriple, Crosses, Hit, alternateEval] <;> ring
+    simp (config := { decide := true }) [cutValue, alternateCuts, observedTriple, Crosses, Hit, alternateEval] <;> ring
 
 theorem base_rooted_rows (h : Fin 4 → ℝ) (i : Fin 4) :
     rootedValue (baseCuts h) (observedTriple i) = h 3 + baseEval 1 h i := by
@@ -295,9 +299,11 @@ theorem padded_calibrated_injective {C D : Type*} (calibrate : C → D)
   apply calibrated_injective calibrate hcal
     (fun c => rootHeight c + rootedValue (anchorCuts c) B)
   apply Prod.ext
-  · exact congrArg Prod.fst he
+  · have hf := congrArg Prod.fst he
+    exact hf
   · funext i
     have hi := congrFun (congrArg Prod.snd he) i
+    dsimp only at hi
     rw [padded_base_rows (anchorCuts x.1) B hB,
       padded_base_rows (anchorCuts y.1) B hB] at hi
     exact hi

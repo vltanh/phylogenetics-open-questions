@@ -50,6 +50,14 @@ definitions = definitions.replace("namespace RadialDistributions", "namespace Ra
 definitions = definitions.rsplit("end RadialDistributions", 1)[0]
 challenge = definitions + "\n"
 solution = definitions.replace("import Mathlib", "import RadialDistributions.Center") + "\n"
+solution += """
+private theorem historyCount_eq (d : ℕ) :
+    historyCount d = RadialDistributions.historyCount d := by
+  induction d with
+  | zero => rfl
+  | succ d ih => simp only [historyCount, RadialDistributions.historyCount, ih]
+
+"""
 current = None
 for module, name, args in TARGETS:
     if module != current:
@@ -62,7 +70,12 @@ for module, name, args in TARGETS:
         solution += header
     sig = signature(module, name)
     challenge += sig + " := by\n  sorry\n\n"
-    solution += sig + " := by\n  exact RadialDistributions." + name + " " + args + "\n\n"
+    solution += sig + " := by\n"
+    if module == "Histories":
+        if name != "history_factorial_identity":
+            solution += "  unfold starNormalizer\n"
+        solution += "  rw [historyCount_eq]\n"
+    solution += "  exact RadialDistributions." + name + " " + args + "\n\n"
 footer = f"end {current}Targets\n\nend RadialDistributionsChallenge\n"
 challenge += footer
 solution += footer

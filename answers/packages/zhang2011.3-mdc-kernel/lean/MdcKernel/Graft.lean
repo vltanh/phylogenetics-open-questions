@@ -98,7 +98,7 @@ application proves score preservation for the kernel's common caterpillar. -/
   · intro he j
     have hle : ∀ i, cost i (best i) ≤ cost i (t i) := fun i => hmin i (t i) (ht i)
     have hz : ∑ i, (cost i (t i) - cost i (best i)) = 0 := by
-      rw [Finset.sum_tsub_distrib (fun i _ => hle i), he, Nat.sub_self]
+      rw [Finset.sum_tsub_distrib Finset.univ (fun i _ => hle i), he, Nat.sub_self]
     have hij := Finset.single_le_sum (fun _ _ => Nat.zero_le _)
       (Finset.mem_univ j) (f := fun i => cost i (t i) - cost i (best i))
     have hj := hle j

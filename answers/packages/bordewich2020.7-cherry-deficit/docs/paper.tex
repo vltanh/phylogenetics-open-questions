@@ -4,22 +4,24 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
-\title{Recognizing tree-child display near the maximum cherry count}
-\author{Formal Phylogenetics research project}
+\title{The complexity of displaying rooted trees in a binary tree-child network}
+\author{}
 \date{Research draft}
 \begin{document}
 \maketitle
 \begin{abstract}
-For rooted binary trees on the same $n$ taxa, let $c$ count the different
-unordered pairs that occur as cherries. We decide whether one binary
-tree-child network displays every input tree in polynomial time for each
-fixed $d=2n-3-c\ge0$, and construct a network on the same taxa in
-the affirmative case. The number of input trees and the number of
-reticulations may both grow. We also characterize the exact power of
-cherry data alone: a graph of individually requested cherries is
-realizable if and only if it is 2-degenerate. A linear-time algorithm gives
-a single network realizing all the requested cherries in suitable
-switchings. Unrestricted binary tree-child co-display remains open.
+Deciding whether a single binary tree-child network on the given
+taxa can display a set of rooted binary trees is NP-complete. The
+reduction uses an unbounded number of trees, each formed by hanging
+leaves and cherries along two paths meeting at the root. The order
+of each pair of taxa encodes a color. Demands on attachment positions
+force each color class to induce an acyclic digraph.
+
+For $n$ taxa and $c$ distinct input cherries, the decision and construction
+problems admit polynomial algorithms for each fixed deficit
+$d=2n-3-c\ge0$. If the requests specify only cherries and allow a
+separate switching for each cherry, a covering network exists exactly
+when the requested pairs form a 2-degenerate graph.
 \end{abstract}
 
 \section{Path components and the question}
@@ -54,25 +56,39 @@ normal network. Here every reticulation is binary, and the input is
 a subset of the required network's display set.
 
 \paragraph{Path description.}
-By Wu and Zhang~\cite[Lemma~3.6]{wz}, a binary tree-child network on
-$X$ is displayed by one on $X$ whose tree components each contain one
-labelled leaf. Thus we may enlarge a witness to have this form. Deleting
-the arcs entering reticulations gives $n$ paths, one ending in each
-taxon. Write $P_x$ for the path ending at $x$. The root belongs to
-the first path. Every other path starts with a reticulation and receives
-two arcs whose tails are distinct vertices (attachment sites, or slots)
-of earlier paths in some topological ordering of the paths. They may
-both be slots on the same donor path. The component multigraph $D$
-has one vertex per taxon and an arc $x\to y$ per slot on $P_x$ entering
-$P_y$. It is acyclic with $2n-2$ arcs. The root component has indegree
-zero and every other vertex has indegree two.
+The following normalization is a form of Wu and Zhang's
+Lemma~3.6~\cite{wz}. Choose a continuing arc from every nonleaf
+to a child of indegree one. These arcs occur in every switching.
+They partition the vertices into paths ending in distinct taxa,
+including paths of length zero. Every remaining arc enters the top
+of a path. Indeed a vertex with a continuing arc entering it has
+indegree one. Order the paths by the positions of their tops in
+a topological order of the network. Every remaining arc goes from
+an earlier path to a later one.
+
+Write $P_x$ for the path ending at $x$. Record each remaining arc
+from $P_x$ to $P_y$ as a slot labelled $y$ on $P_x$, in top-down order.
+The root path receives no slots. Any other path receives one or two.
+For each target with only one incoming slot, append a second one to
+the root path. To realize an original switching, use precisely its
+chosen incoming slots and ignore the appended copies. Tracing the
+continuing paths gives the same branching events in the same order.
+Unary vertices disappear under suppression.
+
+Thus the path diagram consists of a component order and one slot list
+per taxon. Its component multigraph $D$ has an arc $x\to y$ for every
+slot labelled $y$ on $P_x$. The arcs go forward, the first vertex has
+indegree zero, and each other vertex has indegree two. There are
+$2n-2$ slots. Both incoming slots of a receiver can occur on one path.
 
 Conversely an acyclic multigraph with these indegrees, a unique root,
 and ordered outgoing arcs at each vertex gives a binary tree-child
 network. For each taxon, lay out the slots on its path in the given
 order, followed by its leaf. Put a reticulation above this path unless
 it is the root path. Draw from every slot the one arc to the reticulation
-for which it was assigned. On the root path the first slot is the root.
+for which it was assigned. The second
+component in the order must receive both slots from the first.
+The first slot of the root path serves as the network root.
 The graph is simple even when a donor has two slots with the same
 target. Reachability follows from the unique source. Every switching
 leaves a spanning tree after unary suppression.
@@ -94,7 +110,7 @@ certifying impossibility, can be constructed in $O(n+|E(F)|)$ time.
 \begin{proof}
 Normalize a covering network to singleton paths as above. In a switched
 tree, if $x,y$ form a cherry, the branching vertex must lie on $P_x$ or
-$P_y$: its continuing path leads to its own leaf. Following the
+$P_y$ because its continuing path leads to its own leaf. Following the
 side branch leads to the unique leaf at the end of the receiving
 path, which must be the other cherry leaf. Thus $xy$ belongs to the
 underlying simple graph of $D$. Its component order gives each taxon at
@@ -122,8 +138,10 @@ after unary suppression. Scanning and maintaining the low-degree
 queue takes linear time. A failed peeling leaves the stated certificate.
 \end{proof}
 
-In particular $c=|E(F)|\le 2n-3$, recovering the bound of~\cite{wz}.
-Theorem~\ref{ch} tests whether all individual cherry requests can be met. For example $K_{3,3}$ violates degeneracy although its every
+In particular $c=|E(F)|\le 2n-3$ since the first two
+paths require a repeated edge among the $2n-2$ slots. This is the
+bound of~\cite{wz}.
+Theorem~\ref{ch} tests whether all individual cherry requests can be met. For example $K_{3,3}$ violates degeneracy although every
 subset of $k\ge2$ vertices spans at most $2k-3$ edges. Adding an isolated
 taxon also provides a low-degree vertex for the global cherry-degree
 test. Three perfect matchings of $K_{3,3}$ can be made actual cherries
@@ -138,7 +156,8 @@ each input tree $T$ label each subtree by its smallest descendant
 taxon. At each fork continue down the child retaining its label $i$
 and record the other child's label $j$ in a string $s_i(T)$ in order
 from root to leaf on this path. Every taxon except the first appears
-once in these strings. The path for its minimum starts at the root.
+once in these strings. The path for its minimum starts at the root. The rows may
+depend on the chosen component order.
 
 \begin{lemma}\label{strings}
 The trees are displayed by some ordering of the slots of $D$ if and
@@ -157,6 +176,8 @@ A taxon $j$ occurs precisely once as a target in a tree, so the selected
 slots give exactly one parent for its path. Reattaching the paths at
 those slots reconstructs that tree, by the same fork decomposition.
 Every input uses the same slot order on each donor.
+The forward argument applies to every topological order, so no
+search over topological orders is needed.
 \end{proof}
 
 \begin{lemma}\label{row}
@@ -177,8 +198,9 @@ all precedence edges represent strict spatial order.
 For fixed ordered distinguished slots assign them odd stages
 $1,3,\ldots,4p-1$. The gaps, including both ends, have even stages
 $0,2,\ldots,4p$. Each private occurrence can take either odd stage
-assigned to its symbol; a shared vertex can occupy any even gap.
-For an edge $a\to b$ require the stage to increase strictly if
+assigned to its symbol. A shared vertex can occupy any even gap.
+Order the shared vertices by their positions in a topological order
+of the precedence graph. For an edge $a\to b$ require the stage to increase strictly if
 either endpoint is private and weakly otherwise. Different labels in
 a given string cannot occupy the same distinguished slot.
 In a topological order of the precedence graph, choose the earliest
@@ -187,15 +209,18 @@ is pointwise at least this greedy one, by induction. Failure excludes
 the proposed slot order. On success place the shared vertices within
 each gap in their topological order and insert the distinguished slots
 between gaps. This gives the desired row. It includes unused slots
-and every string embeds with its original strict order. Conversely a
-common row supplies a slot order and an assignment, so the procedure
-will find a witness.
+and every string embeds with its original strict order. Conversely a common row supplies a slot order
+and an assignment by counting preceding distinguished slots, with the
+singletons ordered as in the row. Hence the procedure finds a witness.
+Equivalently, a certificate gives the stage for each occurrence and a
+single order of all singletons. Stages increase along each string except
+that ties are permitted for singletons in their specified order.
 \end{proof}
 
 \section{The cherry deficit algorithm}
 
 \begin{theorem}\label{def}
-For any number of binary trees on $n$ common leaves with $c$ distinct
+For any positive number of binary trees on $n$ common leaves with $c$ distinct
 cherries and $d=2n-3-c\ge0$, binary tree-child co-display and network
 construction take time
 \[
@@ -205,7 +230,7 @@ for $m$ input trees. Instances with $c>2n-3$ are infeasible.
 \end{theorem}
 \begin{proof}
 Form the graph of input cherries and run the peeling test. Every
-singleton-path witness has $2n-2$ component arcs; its underlying
+singleton-path witness has $2n-2$ component arcs. Its underlying
 undirected multigraph contains one occurrence of every cherry edge.
 Guess the missing multiset of $d+1$ unordered pairs of distinct taxa.
 The displayed binomial coefficient counts all choices with repetition.
@@ -235,8 +260,173 @@ $c=2n-3$, and on each fixed-deficit class. These bounds allow
 unbounded taxon sets and reticulation numbers. The spanning simple
 graphs of the extremal individual-cherry systems are exactly the
 2-degenerate graphs with $2n-3$ edges, by Theorem~\ref{ch} and the
-edge bound. The unrestricted complexity of deciding whether complete
-trees can be co-displayed remains unresolved.
+edge bound.
+
+\section{Hardness without a deficit bound}
+
+\begin{theorem}\label{np}
+Given a set of at least three rooted binary trees on a common leaf set,
+deciding whether some binary tree-child network on that set displays
+them all is NP-complete. This holds even if every tree consists of two
+combs joined at the root, with each side branch of a comb a leaf or a
+cherry.
+\end{theorem}
+
+Membership in NP follows from the path representation. Guess an ordered
+diagram, check its incoming degrees and order, and perform the subsequence
+tests of Lemma~\ref{strings}. The certificate has $O(n)$ slots and each
+test takes polynomial time. The proof of hardness proceeds through a
+coloring problem. For a directed graph $G$, call a coloring red and blue
+\emph{admissible} if both color classes induce acyclic digraphs.
+Equivalently, there is an integer rank increasing on every arc with
+endpoints of the same color. Topological orders supply such ranks.
+
+\begin{lemma}\label{circuit}
+From a 3-CNF formula one can construct in linear size a loopless digraph
+with an admissible coloring exactly when the formula is satisfiable.
+\end{lemma}
+\begin{proof}
+Use a hub for each signed variable and hubs $F,T$ for false and true.
+Join each pair of opposite hubs by arcs in both directions, including
+$F$ and $T$. For a clause $(L_1\lor L_2\lor L_3)$ make a directed
+cycle of four fresh vertices in the order $F,L_1,L_2,L_3$. Each vertex
+is joined in both directions to the hub opposite its label. Repeated
+literals use separate cycle vertices.
+
+A pair of opposite arcs forces opposite colors. Hence each occurrence
+has the color of its own hub. Interpret the color of $T$ as true.
+Every clause cycle contains the color of $F$ and must contain the color
+of $T$, so the induced truth assignment satisfies every clause.
+Conversely, color hubs and occurrences by their truth values.
+All bidirectional pairs cross colors. The only remaining possible
+monochromatic cycles are the clause cycles, each broken by a true
+literal and its false marker.
+\end{proof}
+
+\paragraph{The trees.}
+Take four disjoint copies of the digraph $G$ and let $I$ index their
+vertices. Fix any common ordering of $I$. Use leaves $x,y$ and, for
+every $i\in I$, distinct leaves $a_i,b_i$ with cherry
+$P_i=(a_i,b_i)$. For an ordered list of trees $S$, let $C_z(S)$ be a
+comb ending in $z$, with the side branches in $S$ from top to bottom.
+In particular,
+\[
+ C_z(())=z,\qquad
+ C_z((A,S'))=(C_z(S'),A),
+\]
+where $(A,S')$ in the argument means prepending $A$ to the list $S'$.
+For active set $J$ and side list $S$, take the tree
+\[
+ \big(C_x(S),\,C_y((P_i:i\in I\setminus J))\big).
+\]
+The $y$ side retains the fixed order. Use the following choices.
+\[
+\begin{array}{lcc}
+ \text{test}&J&S\\ \hline
+ \text{base}&\varnothing&()\\
+ \text{joined, for each }i &\{i\}&(P_i)\\
+ \text{apart, for each }i &\{i\}&(a_i,b_i)\\
+ \text{arc, for each }i\to j &\{i,j\}&(a_i,P_j,b_i)
+\end{array}
+\]
+Loops are absent, so each leaf occurs exactly once. In the base tree
+$x$ is a child of the root. For any fixed $i$, the joined and apart
+trees have a larger $x$ side and differ on whether $a_i,b_i$ are a
+cherry. This gives at least three distinct trees even with unordered
+children whenever $G$ is nonempty.
+
+\begin{lemma}\label{equiv}
+For a nonempty loopless $G$, the test trees are co-displayed by a
+binary tree-child network if and only if $G$ admits an admissible coloring.
+\end{lemma}
+\begin{proof}
+Suppose first that a diagram passes all tests. Use its component
+order and let $e_i$ be the earlier of $a_i,b_i$. No position is
+prescribed for $x$ or $y$. The following exceptions account for
+every possible order.
+\begin{itemize}
+\item If $e_i$ precedes $x$, the joined test requires a slot for $x$
+on the path of $e_i$. The donors are distinct, so there are at most
+two such indices.
+\item In the base tree, mark the minimum leaf of the entire $y$
+side. At most one pair contains this minimum.
+\end{itemize}
+Some copy has no exceptional index. Work inside that copy. The taxon
+$x$ precedes both leaves of each pair. On the $y$ side of the base
+tree, each of the pair leaves occurs as a target exactly once by the
+minimum rule. The donor is different from $x$. Thus each pair leaf
+has at most one slot on the path of $x$. The apart test forces both
+slots there in the order $a_i,b_i$. Write $p(v)$ for the unique
+position of such a leaf on that path. Each arc test forces
+\[
+                 p(a_i)<p(e_j)<p(b_i).
+\]
+This reasoning uses rows inside the indicated subtrees, so the
+choice of continuation at the root cannot affect the inequalities.
+Color $i$ red when $e_i=a_i$ and blue when $e_i=b_i$. Along red arcs
+$p(a_i)$ strictly increases. Along blue arcs $-p(b_i)$ strictly
+increases. This gives the required coloring of $G$.
+
+Conversely copy an admissible coloring to all copies. For red vertices
+take $e_i=a_i$ and for blue vertices take $e_i=b_i$. Let $f_i$ be the
+other leaf of the pair. Order the components as $x,y$, then all $e_i$,
+then all $f_i$, using the fixed order within each group. Give $y$ the
+slot list of all $e_i$ in fixed order, give $e_i$ the single slot $f_i$,
+and give $f_i$ no slots. Start the list of $x$ with $y,y$ and follow it
+by the blocks
+\[
+ \underbrace{a_i\ (i\text{ blue})}_{\text{fixed}},
+ \quad\underbrace{a_i\ (i\text{ red})}_{\text{topological}},
+ \quad\underbrace{b_i\ (i\text{ blue})}_{\text{reverse topological}},
+ \quad\underbrace{b_i\ (i\text{ red})}_{\text{fixed}} .
+\]
+Every nonroot path receives exactly two slots from earlier paths.
+Each $a_i$ precedes $b_i$. On an arc $i\to j$ with $j$ red,
+$a_j$ follows $a_i$ by block order or red topological order,
+and precedes every $b$ slot. When $j$ is blue, $b_j$ follows
+every $a$ slot and precedes $b_i$ by block order or reverse blue
+topological order. This proves both required inequalities.
+
+For each tree select the first $y$ slot. For each inactive pair use
+the $y$ slot for $e_i$ and the $e_i$ slot for $f_i$. A side branch
+$P_i$ on the $x$ comb uses the $x$ slot for $e_i$ and the $e_i$
+slot for $f_i$. Separate leaves there use their own $x$ slots.
+These choices reconstruct every test tree.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{np}]
+Satisfiability is NP-complete even with at most three literals
+per clause~\cite{karp}. Repeat literals to pad any shorter nonempty
+clause. A formula containing an empty clause can be replaced by
+\[
+ (v\lor v\lor v)\land(\neg v\lor\neg v\lor\neg v).
+\]
+Lemma~\ref{circuit} gives a nonempty graph even if there are no clauses.
+For $q$ vertices and $m$ arcs the construction uses $8q+2$ taxa and
+at most $1+8q+4m$ trees. For any index set of size $h$, the test
+family needs at most $2+2h$ taxa
+and $1+h(2+h)$ trees, by counting the tests at each index. Explicitly writing their leaf-labelled nodes
+is polynomial in the formula size. The equivalence of
+Lemma~\ref{equiv} proves hardness, and the certificate argument gives
+membership.
+\end{proof}
+
+Thus a polynomial algorithm for the unrestricted question exists
+exactly if $\mathrm{P}=\mathrm{NP}$. The reduction lets the family size
+grow. It gives no hardness assertion for exactly three trees.
+
+\paragraph{Formal scope.}
+The theorem \texttt{binary\_reduction} starts from a formula with a
+triple of signed literals per clause. It proves the size lower bound
+on the set of test trees, their common taxon condition, and the
+equivalence of satisfiability with display by an actual binary
+tree-child network. Tree constructors have ordered arguments.
+The switching relation permits either order at every fork. The
+finite enumerations used to name taxa and order side branches can
+be chosen arbitrarily. The theorem \texttt{output\_bounds} gives the bounds in $h$. The running time analysis, the use of
+3-SAT hardness and the greedy implementation of the stage test are
+paper arguments. The certificate equivalence in Lemma~\ref{row}
+is \texttt{stage\_iff}.
 
 \begin{thebibliography}{9}
 \bibitem{dag} M.~Bordewich et al., Algorithms and Complexity in
@@ -258,5 +448,8 @@ and the shortest common supersequence problem for permutation strings.
 \bibitem{normal} M.~Bordewich, S.~Linz and C.~Semple, When is a set of
 phylogenetic trees displayed by a normal network?
 \href{https://arxiv.org/abs/2407.06638}{arXiv:2407.06638}, JCSS (2026).
+\bibitem{karp} R.~M.~Karp, Reducibility among combinatorial problems.
+\href{https://www.cs.umd.edu/~gasarch/BLOGPAPERS/Karp.pdf}{Complexity
+of Computer Computations} (1972), pp.~85--103.
 \end{thebibliography}
 \end{document}

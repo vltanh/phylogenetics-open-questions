@@ -23,7 +23,8 @@ theorem edge_off_pair {a b c d : ℕ} (hab : a ≠ b) (hcd : c ≠ d)
 
 theorem insertEdge_swap (C : Graph) (a b p x : ℕ) :
     insertEdge C a b p x = insertEdge C b a p x := by
-  apply Graph.ext rfl
+  apply Graph.ext
+  · rfl
   intro u v
   simp only [insertEdge, edge]
   ring
@@ -33,7 +34,7 @@ theorem insertEdge_of_pair_eq (C : Graph) {a b c d p x : ℕ}
     insertEdge C a b p x = insertEdge C c d p x := by
   rcases pair_eq_cases hab hcd h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   · rfl
-  · exact insertEdge_swap C d c p x
+  · exact insertEdge_swap C _ _ p x
 
 /-- Exhaustive classification of the edges of a one-leaf card.
 This is the finite representation bridge used in reconstruction. -/
@@ -46,9 +47,9 @@ theorem insertion_edge_cases {C : Graph} {c d q y a b p x : ℕ}
     ({a, b} : Finset ℕ) = {q, d} ∨
     ({a, b} : Finset ℕ) = {q, y} := by
   have ha : a ∈ C.vertices ∨ a = q ∨ a = y := by
-    simpa [insertEdge] using h.a_mem
+    simpa [insertEdge, or_assoc, or_comm, or_left_comm] using h.a_mem
   have hb : b ∈ C.vertices ∨ b = q ∨ b = y := by
-    simpa [insertEdge] using h.b_mem
+    simpa [insertEdge, or_assoc, or_comm, or_left_comm] using h.b_mem
   have hsym := insertion_symmetric hc.2.1 c d q y
   have hp := (inserted_neighbourhoods hc.1 g).2.2.2
   have hy := (inserted_neighbourhoods hc.1 g).1.2.2.2
@@ -78,11 +79,11 @@ theorem insertion_edge_cases {C : Graph} {c d q y a b p x : ℕ}
         rw [hz, edge_off_pair h.ends_ne g.ends_ne hneq] at hpresent
         simpa using hpresent
       exact Or.inl ⟨ha, hb, hab, hneq⟩
-    · have he := at_parent a ha ((hsym q a).trans h.edge_present)
+    · have he := at_parent a ha ((hsym _ a).trans h.edge_present)
       rcases he with rfl | rfl
-      · exact Or.inr (Or.inl (Finset.pair_comm c q))
-      · exact Or.inr (Or.inr (Or.inl (Finset.pair_comm d q)))
-    · have he := (hsym y a).trans h.edge_present
+      · exact Or.inr (Or.inl (Finset.pair_comm _ _))
+      · exact Or.inr (Or.inr (Or.inl (Finset.pair_comm _ _)))
+    · have he := (hsym _ a).trans h.edge_present
       rw [hy] at he
       simp [delta, (old_ne a ha).1] at he
   · rcases hb with hb | rfl | rfl
@@ -95,7 +96,7 @@ theorem insertion_edge_cases {C : Graph} {c d q y a b p x : ℕ}
     · have he := h.edge_present
       rw [hy] at he
       simp [delta, (old_ne b hb).1] at he
-    · exact Or.inr (Or.inr (Or.inr (Finset.pair_comm y q)))
+    · exact Or.inr (Or.inr (Or.inr (Finset.pair_comm _ _)))
     · exact (h.ends_ne rfl).elim
 
 theorem independent_insertions_commute (C : Graph) (a b c d p q x y : ℕ) :
@@ -103,7 +104,7 @@ theorem independent_insertions_commute (C : Graph) (a b c d p q x y : ℕ) :
       insertEdge (insertEdge C a b p x) c d q y := by
   apply Graph.ext
   · ext v
-    simp [insertEdge, or_assoc, or_left_comm, or_comm]
+    simp [insertEdge, or_left_comm]
   · intro u v
     simp only [insertEdge]
     ring
@@ -113,7 +114,7 @@ theorem half_left_switch (C : Graph) (c d p q x y : ℕ) :
       insertEdge (insertEdge C c d p x) p d q y := by
   apply Graph.ext
   · ext v
-    simp [insertEdge, or_assoc, or_left_comm, or_comm]
+    simp [insertEdge, or_left_comm]
   · intro u v
     simp only [insertEdge, edge]
     ring
@@ -123,7 +124,7 @@ theorem half_right_switch (C : Graph) (c d p q x y : ℕ) :
       insertEdge (insertEdge C c d p x) c p q y := by
   apply Graph.ext
   · ext v
-    simp [insertEdge, or_assoc, or_left_comm, or_comm]
+    simp [insertEdge, or_left_comm]
   · intro u v
     simp only [insertEdge, edge]
     ring
@@ -133,7 +134,7 @@ theorem pendant_switch (C : Graph) (c d p q x y : ℕ) :
       insertEdge (insertEdge C c d q x) q x p y := by
   apply Graph.ext
   · ext v
-    simp [insertEdge, or_assoc, or_left_comm, or_comm]
+    simp [insertEdge, or_left_comm]
   · intro u v
     simp only [insertEdge, edge]
     ring

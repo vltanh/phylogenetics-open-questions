@@ -1,0 +1,33 @@
+{
+  "id": "lean4-astral-iii.1",
+  "source": {
+    "original": {
+      "authors": [
+        "vltanh"
+      ],
+      "date": "2026-12-14",
+      "context": "ASTRAL-III (Zhang, Rabiee, Sayyari, Mirarab 2018) bounds its running time (Theorem 1, p. 19 of 62) by $O(D|Y|) = O(D|X|^{1.726})$, counting $O(D)$ operations for the weight of each tripartition of $Y$, and states that the running time of ASTRAL is dominated by computing the weights. The Lean formalization lean4-astral-iii (https://github.com/formal-phylogenetics/lean4-astral-iii) proves Theorem 1 with this accounting, and its report observes that the proof does not count the search, for each cluster $A$, for the clusters $A' \\subset A$ of $X$ with $A - A' \\in X$. ASTRAL-II's bound $O(nk|X|^2)$ absorbed a search over $O(|X|^2)$ pairs of clusters, which $O(D|X|^{1.726})$ does not absorb once $|X|^{0.274} > D$, and the paper does not say how $Y$ is found in $O(D|Y|)$."
+    }
+  },
+  "statement": "Let $L$ be a set of $n$ species, $X$ a set of clusters of $L$ closed under complements, and $Y = \\{(A', A - A', L - A) : A' \\subset A,\\ A, A', A - A' \\in X\\}$ the tripartitions of ASTRAL-III's dynamic program. Given $k$ gene trees on $L$, with $D$ the sum of the degrees of their distinct nodes, can $Y$ be listed in time $O(D|X|^{1.726})$ for every such $X$, as Theorem 1 of ASTRAL-III (Zhang, Rabiee, Sayyari, Mirarab 2018) needs, or at least for the sets $X$ of size $O(nk)$ that ASTRAL-III builds from the gene trees, so that ASTRAL-III, the search for its tripartitions included, runs in time $O(D(nk)^{1.726})$? If not, what is the running time of its dynamic program with that search counted?",
+  "kind": "theoretical",
+  "hub": "species-tree",
+  "family": "Quartet inference",
+  "related_questions": [
+    {
+      "id": "astral-pro.8",
+      "relation": "related"
+    },
+    {
+      "id": "astral.2",
+      "relation": "related"
+    }
+  ],
+  "known": "With one weight of $O(D)$ operations and one step of the recursion for each tripartition, and the bound $|Y| \\le |X|^{1.726}$ of Kane and Tao (2017, doi:10.37236/6797), ASTRAL-III takes at most $28D|X|^{1.726}$ operations on $n \\ge 3$ species (Theorem 1, proved in Lean by lean4-astral-iii). With the search counted as one operation for each pair $A' \\subset A$ of clusters of $X \\cup \\{L\\}$, lean4-astral-iii proves a bound of $28D|X|^{1.726} + 2|X|^2$ operations. Whether ASTRAL-III's construction of $X$ can give $|X|^{0.274} > D$, where the second term dominates, has not been shown either way. ASTRAL-MP (Yin, Zhang, Mirarab 2019, doi:10.1093/bioinformatics/btz211) finds $Y$ by a randomized test over the $O(|X|^2)$ pairs of clusters.",
+  "credits": [
+    {
+      "contributor": "vltanh",
+      "role": "author"
+    }
+  ]
+}

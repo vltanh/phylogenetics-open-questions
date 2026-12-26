@@ -1,0 +1,324 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newcommand{\idle}{\mathsf{I}}
+\title{Exact profile grouping and anchor certificates for PRIME's gap objective}
+\author{OpenAI Codex, directed by The-Anh Vu-Le}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The 2008 PRIME implementation added anchoring and subtree
+grouping, reporting faster computation with small benchmark
+score decreases. We give exact counterparts for the fixed-profile
+weighted sum-of-pairs objective in the 2006 paper. Rows with
+the same gap pattern share a run state, even if their residues
+differ. For a gap penalty given by the lower envelope of
+$L$ affine functions, the grouped solver uses $1+2L$ states
+per positive-weight pair of patterns, independent of the
+gap breakpoint. A separable update evaluates all joint
+states without testing their Cartesian square. Independent
+pairwise through-edge bounds certify mandatory anchors,
+and their unrestricted optima certify when a proposed
+profile split cannot improve the incumbent. A fixed anchor
+block permits independent scores on either side when
+every weighted pair sees an aligned residue pair inside it.
+\end{abstract}
+
+\section{Scope and objective}
+Yamada, Gotoh and Yamana~\cite[Discussion, p.~14]{prime}
+proposed incorporating the anchoring and grouping heuristics of
+Prrn to improve PRIME's speed without losing alignment accuracy.
+Gotoh~\cite[Alignment methods and Fig.~9]{prrn} fixes conserved
+regions and some closely related subfamilies during refinement.
+The later PRIME program~\cite[Section~2.2, Tables~2--5]{follow}
+implements conservation-based selection at the first pass
+and comparison-based selection of unchanged columns or
+subfamilies later. In the piecewise version, BAliBASE 3.0
+time fell from $1.1\cdot10^6$ to $3.6\cdot10^5$ seconds while
+overall SP and column measures changed from $0.858$ to $0.855$
+and $0.568$ to $0.560$. In PREFAB the reported total for its
+main and weighting sets fell from $5.4\cdot10^5$ to
+$2.1\cdot10^5$ seconds, and the separately reported long-gap
+quality score fell from $0.657$ to $0.642$.
+These are results for external reference-alignment measures.
+
+The mathematical target here is the weighted score for a merge
+of two \emph{fixed} profiles $A,B$, with column counts $I,J$ and
+cross-pair weights $w_{pq}\ge0$. A move consumes the next
+column of both profiles or of one profile, inserting an all-null
+column in the other profile. Every merge is a path from
+$(0,0)$ to $(I,J)$ using these three moves. For a cross pair,
+project to the two rows and remove every double-null column.
+A residue pair adds its substitution score. A maximal run of
+$x\ge1$ one-sided gaps with unchanged orientation adds
+\[
+ g(x)=\max_{1\le\ell\le L}(-u_\ell x-v_\ell),
+\]
+as in Equation (9) of Yamada et al.~\cite{prime}, with a
+common collection of gap lines. Within-profile pair projections
+are unchanged by any such merge: inserting a null column
+introduces only double-null columns for those pairs. Thus
+improving cross score is equivalent to improving total weighted
+SP for the current split and weights.
+
+This problem has an exact optimum. The recurrences (1)--(4)
+in the 2006 implementation keep selected best histories and
+explicitly omit the full candidate lists
+\cite[Review of previous algorithm, p.~3]{prime}. The results
+below optimize the stated score for fixed profiles and preserve
+the optimum under certified restrictions. Legacy traceback and
+benchmark reference scores are different observables.
+
+\section{Eliminating redundant gap histories}
+For a row, record its full profile's Boolean residue/null
+pattern. Rows from one side with the same pattern belong to
+one class. For a left class $X$ and right class $Y$ write
+\[
+ w_{XY}=\sum_{p\in X,\ q\in Y} w_{pq}.
+\]
+Ignore the class pairs of total weight zero and let $d$ be the
+number of remaining class pairs.
+
+\begin{lemma}\label{lem:group}
+For every merge path the weighted gap score of a class pair
+is exactly $w_{XY}$ times the gap score of its common
+residue/null event sequence. Substitutions can be scored
+separately as the original weighted sum on each diagonal.
+\end{lemma}
+
+\begin{proof}
+On a fixed merge path, the status of each row in a class
+is determined by its common input pattern and by which
+columns advance. Thus every pair of rows of the two classes
+has the same ordered sequence of gap orientations, residue
+pairs and double-null pairs. It follows that the projected
+gap runs, their orientations and lengths are identical for all
+such row pairs. Sum their weights. The residue identities
+can differ and enter the diagonal substitution sum unchanged.
+\end{proof}
+
+For a single class pair use $R=1+2L$ states: idle, and
+one state for each combination of gap orientation and affine
+line. A double-null event is the identity. A residue-pair
+event returns to idle, with substitution added separately.
+If the gap orientation changes or starts from idle, choose a
+line $\ell$ and pay $-w_{XY}(u_\ell+v_\ell)$.
+Continuing the same orientation keeps the same line and
+pays $-w_{XY}u_\ell$. Terminal states need no closing cost.
+This is the affine-regime form of the single-pair long-gap
+recurrence; see Gotoh~\cite[Section~2]{gotoh90}.
+
+\begin{theorem}\label{thm:tensor}
+For every fixed merge path, the maximum score over the joint
+regime traces equals its exact weighted SP cross score. The
+exact profile optimum can therefore be computed by a lattice
+DP with $R^d$ joint states at each coordinate. Each lattice
+arc applies its joint-state transition in $O((d+1)R^d)$
+arithmetic operations after its substitution score is supplied.
+\end{theorem}
+
+\begin{proof}
+For a fixed projected run of length $x$, using one line
+$\ell$ throughout pays $-w_{XY}(u_\ell x+v_\ell)$. Maximizing
+over $\ell$ gives $w_{XY}g(x)$ because the weight is
+nonnegative. The line choices are independent across
+distinct runs and class pairs. Lemma~\ref{lem:group} and the
+unchanged substitution sum establish the claim for each path.
+Taking the maximum over lattice paths gives the exact optimum.
+
+For the complexity, store the scores over all joint states as
+a $d$-dimensional array. On a fixed lattice arc, the event in
+each class pair is fixed. Transform one index at a time,
+holding the other indices fixed within each fiber. The
+transition weights add across class pairs, so successive
+maximizations over old indices compute the same values as a
+joint maximization. A double-null fiber is unchanged. For
+a residue pair take a maximum over the old states and place
+it in the idle state. For a gap orientation, compute the best
+old value outside that orientation once. For each line
+take the maximum of its same-line continuation and the best
+outside value minus its opening and extension. Each fiber
+therefore costs $O(R)$, with $R^{d-1}$ fibers per axis
+when $d>0$. The scalar substitution is added once to each
+output. This proves the stated bound.
+\end{proof}
+
+Thus the dense score computation takes
+$O((I+1)(J+1)(d+1)R^d)$ operations in addition to
+substitution scores and profile preparation. Keeping
+the two necessary lattice rows takes $O((\min(I,J)+1)R^d)$
+space for the optimum value. Traceback in the prototype
+stores full predecessor information. The source's frequency
+profiles in Equation (10) apply when the weights factorize.
+The prototype instead accumulates the exact diagonal scores
+on demand. The bound is useful when the number of gap patterns
+is small. It remains exponential in their cross product.
+
+\section{Certificates for anchors and skipped splits}
+For each positively weighted original pair $(p,q)$, form the
+two ungapped words. Use the one-pair regime recurrence to
+compute unrestricted prefix and suffix values at every
+residue coordinate and every incoming state. At a residue
+coordinate $(r,t)$, let $T_{pq}$ be the maximum through-node
+score, joining prefix and suffix at the same regime state.
+At a residue advance edge $a$, let $T_{pq}(a)$ be the exact
+maximum score of a pair path using $a$, again conditioning
+on the common state at its source and target. These quantities
+are available by one forward and one backward pass per pair.
+Pair tables can be reused for identical ungapped words and
+fixed scoring. Their construction costs
+$O(R\sum_{p,q}(N_p+1)(M_q+1))$ operations before reuse,
+where $N_p,M_q$ are the ungapped lengths.
+
+A profile edge $e$ induces the unique relevant coordinate
+and move in each pair, given by row prefix residue counts.
+Write $T_{pq}(e)$ for the corresponding through-edge score.
+If the move projects to two nulls, use the through-node
+score at the residue coordinate instead. Define
+\[
+ U(e)=\sum_{p,q}w_{pq}T_{pq}(e),
+ \qquad
+ U_0=\sum_{p,q} w_{pq}
+   \max_{\text{pair paths }P}\mathrm{score}_{pq}(P).
+\]
+
+\begin{theorem}\label{thm:cert}
+Any full profile merge using $e$ has score at most $U(e)$,
+and every merge has score at most $U_0$.
+Let $B_0$ be the score of a feasible incumbent for the
+current split. For a proposed diagonal $e^*$ consuming a
+particular column of $A$, if
+\[
+  \max_{\substack{e\ne e^*:\\
+        e\text{ consumes that }A\text{ column}}} U(e) < B_0,
+\]
+every optimal merge uses $e^*$. Under the strict-improvement
+rule for a refinement split, $U_0\le B_0$ certifies that
+solving that split cannot improve the incumbent.
+\end{theorem}
+
+\begin{proof}
+Project a full merge to a pair and remove its double-null
+columns. For an edge with a projected residue event the
+resulting pair path uses the specified edge. If the event
+vanishes, the path still passes its residue coordinate.
+In either case the pair score is bounded by the
+corresponding exact through score. Multiply by nonnegative
+weights and sum. Dropping the through condition gives
+$U_0$. Every full merge consumes the specified column of $A$
+via exactly one edge. An optimum scores at least $B_0$,
+so it cannot use any competing edge if the displayed strict
+inequality holds. Finally the total weighted score changes by
+precisely its cross-score change on this split. The upper
+bound $U_0\le B_0$ excludes a strict improvement.
+\end{proof}
+
+A proposed anchor may come from the published heuristics.
+The inequality is a certificate on the current profiles and
+weights. Anchor rectangles can be reused for this merge;
+the next split or an accepted alignment change requires
+checking the conditions for that new instance.
+Section~2.1.1, step 6(f), in the 2008 follow-up explicitly
+uses a strictly improving score as its acceptance rule.
+The skip certificate matches that rule for the exact
+objective, with the within-split profiles and weights fixed.
+
+\begin{proposition}\label{prop:sync}
+Consider a prescribed consecutive block of profile moves.
+If every positive-weight class pair sees a residue-pair event
+somewhere in that block, the exact value of the block from
+incoming joint state $s$ to outgoing joint state $t$ has
+the form $P(s)+Q(t)+c$, allowing $-\infty$ for impossible
+outgoing states. The regions on either side can be optimized
+independently with terminal scores $P$ and initial scores $Q$.
+In particular, one fully occupied diagonal has this property.
+\end{proposition}
+
+\begin{proof}
+For each class pair, choose one of its residue-pair events
+in the block. That event resets the state to idle, irrespective
+of its old state. The optimal cost contribution for that pair
+separates into the part up to this idle state and the part
+from idle to its prescribed outgoing state. For a fixed block
+all pair events are given, so these optimizations are independent
+among class pairs. Add their contributions and all fixed
+substitutions to obtain the claimed form. Maximizing the total
+including the flanking regions now separates over $s$ and $t$.
+\end{proof}
+
+A diagonal containing nulls need not satisfy this condition.
+Take $A=(\texttt{AAA})$ and $B=(\texttt{-C},\texttt{BC})$,
+with the path left, diagonal, left, right. The first diagonal
+preserves a right-row gap in the first pair. With lines
+$(u,v)=(5,1),(2,8)$, match score seven and mismatch score
+$-12$, the intact path scores $-50$. Scoring the two pieces
+on either side of the diagonal independently with fresh gap
+states scores $-53$. An anchor edge may be certified while
+its incoming state still has to be propagated.
+
+\clearpage
+\section{Validation and relation to earlier work}
+The verifier explicitly deletes double-null columns, reads
+runs and scores each literal path. A block with no fully occupied
+diagonal was also checked for the factorization of
+Proposition~\ref{prop:sync} at all 625 state pairs. It compared 256 pairwise
+through-node and through-edge values, 96 full-profile optima
+over 1,700 enumerated paths, 1,555 upper bounds for profile
+edges and 59 strict anchor certificates. A separate long-gap
+case crossed PRIME's reported breakpoint after scaling the
+piecewise gap parameters to integers. On a deliberately
+repeated-pattern example with 10 rows against 12, the
+exact tensor had five states. Certification of all 18
+diagonals reduced the coordinates visited by its lattice
+recurrence from 361 to 19. These are synthetic checks and
+counts, independent of the draft Lean.
+
+Exact single-pair piecewise alignment is due to Gotoh
+\cite{gotoh90}. Exact affine profile merging and its difficulty
+are established by Gotoh~\cite{gotoh93} and Kececioglu and
+Starrett~\cite{alignalign}. The latter use exact shapes and
+pruning for affine gaps. This draft uses complete residue/null
+patterns to group cross-pair gap histories, applies the
+piecewise recurrence by separate tensor axes, and connects
+pairwise through-edge bounds to exact certificates for the
+two PRIME heuristic decisions. Comparative runtime of those
+certificates and reference-alignment accuracy on biological
+benchmarks remain empirical questions.
+
+\begin{thebibliography}{9}
+\bibitem{prime} S.~Yamada, O.~Gotoh and H.~Yamana.
+Improvement in accuracy of multiple sequence alignment using novel
+group-to-group sequence alignment algorithm with piecewise linear
+gap cost. \emph{BMC Bioinformatics} 7, 524 (2006).
+\href{https://doi.org/10.1186/1471-2105-7-524}{DOI}.
+\bibitem{follow} S.~Yamada, O.~Gotoh and H.~Yamana.
+Improvement in speed and accuracy of multiple sequence alignment
+program PRIME. \emph{IPSJ Trans. Bioinform.} 1, 2--12 (2008).
+\href{https://doi.org/10.2197/ipsjtbio.1.2}{DOI}.
+\bibitem{gotoh90} O.~Gotoh. Optimal sequence alignment allowing
+for long gaps. \emph{Bull. Math. Biol.} 52, 359--373 (1990).
+\href{https://doi.org/10.1007/BF02458577}{DOI}.
+\bibitem{gotoh93} O.~Gotoh. Optimal alignment between groups of
+sequences and its application to multiple sequence alignment.
+\emph{Comput. Appl. Biosci.} 9, 361--370 (1993).
+\href{https://doi.org/10.1093/bioinformatics/9.3.361}{DOI}.
+\bibitem{prrn} O.~Gotoh. Significant improvement in accuracy of
+multiple protein sequence alignments by iterative refinement as
+assessed by reference to structural alignments.
+\emph{J. Mol. Biol.} 264, 823--838 (1996).
+\href{https://doi.org/10.1006/jmbi.1996.0679}{DOI}.
+\bibitem{alignalign} J.~Kececioglu and D.~Starrett.
+Aligning alignments exactly. \emph{RECOMB}, 85--96 (2004).
+\href{https://doi.org/10.1145/974614.974626}{DOI}.
+\bibitem{cl} H.~Carrillo and D.~Lipman.
+The multiple sequence alignment problem in biology.
+\emph{SIAM J. Appl. Math.} 48, 1073--1082 (1988).
+\href{https://doi.org/10.1137/0148063}{DOI}.
+\end{thebibliography}
+\end{document}

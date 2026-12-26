@@ -70,14 +70,3 @@ general incompatible-input algorithms, optimal approximation ratios, and
 structural restrictions on the support hypergraph that improve tractability.
 The full set of triplets of one tree is distinct from an arbitrary compatible
 sparse subset; the latter is the class proved hard here.
-
-Lean kernel checking, specialist novelty review and external Palomar
-submission remain pending. No source authors were contacted.
-# Publication-time refresh
-
-The all-state PR inventory was refreshed to 325 entries before publication.
-The 39 additions after the original 286-entry selection audit were checked
-by question identifier and by the mathematical topics in their titles and
-descriptions. No overlap with this leaf-budget correspondence was found.
-This does not turn a bounded literature search into a publication-priority
-certification.

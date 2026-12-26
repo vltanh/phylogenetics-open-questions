@@ -1,0 +1,345 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\RF}{d_{\mathrm{RF}}}
+\title{Direct hardwired Robinson--Foulds distance\\ by forest leaf groups}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A cluster can split at most one leaf group of its own network. To find
+the groups it splits in the other network, it suffices to test a sparse
+set of labels and the leaves in its own component. Once the split groups
+agree, a possible difference between the clusters is confined to a single
+intersection of groups. Integer moments decide equality there. The
+algorithm streams word masks and uses linear space. A reduction from
+Orthogonal Vectors limits the possible polynomial improvement on general
+inputs under the low dimensional hypothesis.
+\end{abstract}
+
+\section{Problem and bound}
+
+Use the rooted simple directed acyclic graphs of Asano et al.\
+\cite[Section 1.1]{asano}. Every sink carries a distinct label within
+its graph. Write $U$ for the union of the label sets and $n=|U|$.
+A vertex reaches itself. Every vertex, including each sink, contributes
+one occurrence of its set of reachable labels. Labels missing from a
+network have membership bit zero everywhere in it. If $m_A(S),m_B(S)$
+count occurrences of $S$, the target is
+\[
+  \RF(A,B)=\tfrac12\sum_{S\subseteq U}|m_A(S)-m_B(S)|
+     = M/2-\sum_{S\subseteq U}\min\{m_A(S),m_B(S)\},
+\]
+where $M$ and $E$ are the combined vertex and arc counts and $h$ counts
+vertices of indegree at least two across the inputs. The distance can
+be half integral.
+
+In each network remove every arc whose head has several parents.
+The remaining out-forest partitions the original labelled sinks
+by tree. Ignore trees without such sinks when forming groups.
+Put the labels missing from this side in a separate group if necessary.
+Let $X,Y$ be the resulting partitions of $U$ in $A,B$ respectively and
+$g=|X|+|Y|$. Each tree starts at the root or a multiple-parent vertex, so
+\[
+                 g\leq \min\{h+4,2n\}.
+\]
+
+\begin{theorem}\label{thm}
+With word-sized label identifiers, exact multiset RF can be computed
+directly in deterministic time
+\[
+  O\big((M+E)(1+g/w)\big)
+\]
+and $O(M+E)$ words on a word RAM with $w=\Theta(\log(M+E+2))$
+bits, sufficient to address the input. The algorithm does not store
+either collection of descendant sets.
+\end{theorem}
+
+In particular the time is linear when $g=O(w)$, even for unbounded
+reticulation indegree or many components without labelled sinks.
+For example, a root can feed a pair of vertices at each successive
+layer by complete bipartite arcs between successive pairs, with the
+last pair feeding a common vertex above a large star. Only the last
+component contains labelled sinks. The number of reticulations and
+the star size can grow independently.
+
+Theorem 5 of \cite{asano} gives the general packed bound
+$O(ne/\log n)$ with $e$ the larger arc count. For $n$ growing, $M=O(E)$
+and $w=\Omega(\log n)$, so $g=o(n)$ gives a strict asymptotic improvement
+over this bound. For $g=\Theta(n)$ and polynomial input size in $n$,
+the time estimates can coincide. Section 7 of \cite{asano} asks for a
+faster direct method. A strict general improvement remains open.
+
+\section{Local structure}
+
+Call a function $f:U\to\{0,1\}$ a row when it records reachability
+from a vertex $v$. Write $x(z),y(z)$ for the groups of $z$. Give each
+forest a depth-first order of its labelled sinks, concatenating trees
+and appending missing labels. An unlabelled tip of the forest contributes
+nothing to the order.
+
+\begin{lemma}\label{shape}
+For a row of $A$, every $X$ group outside the tree of $v$ is constant.
+In its own tree the selected labelled sinks form the depth-first
+interval of the subtree at $v$. The same statements hold in $B$ for $Y$.
+\end{lemma}
+\begin{proof}
+An arc entering another tree must enter its root. Thus reaching a label
+in another tree entails reaching that root and hence every label there.
+Leaving and reentering the tree of $v$ would give a nonempty directed
+walk from $v$ through its tree root and back to $v$. An arc removed
+within a tree is likewise impossible since it would enter its own
+tree root. Thus paths ending in the same tree stay in its subtree.
+Depth-first traversal lists that subtree consecutively. Missing labels
+are constant by convention.
+\end{proof}
+
+A group is \emph{split} if both bits occur. A local split is found
+by comparing the interval length to zero and to the tree's labelled
+sink count. A vertex in a tree without labelled sinks has no local
+group. Choose representative labels $r_i$ for $X_i$ and $t_j$ for
+$Y_j$. Use positive group indices and reserve zero for absence.
+
+\section{Detecting splits across networks}
+
+Make a bipartite graph on the groups. A label $z$ joins $x(z)$ to
+$y(z)$. Merge parallel edges, keeping an arbitrary witness label per
+edge. Only the graph used for sparse tests is simplified. The full
+set of labels participates in the forest computation and the final
+comparison.
+
+Use successive scan-first forests as in Cheriyan, Kao and
+Thurimella~\cite{scan}. In each component mark a root and repeatedly
+scan a marked unscanned vertex, marking every unmarked neighbor and
+recording its parent edge. Breadth-first order suffices. Delete the
+recorded forest edges before the next pass. Let $F$ be the labels
+witnessing the edges of the first three forests.
+
+\begin{lemma}\label{cert}
+After deletion of any set of at most two group vertices, the edges
+of $F$ preserve the connected components of the surviving graph.
+There are $O(g)$ tests and construction takes $O(n+g)$ time.
+\end{lemma}
+\begin{proof}
+In general take $k+1$ forests and remove a vertex set $S$ with
+$|S|\leq k$. It suffices to show that any binary coloring constant
+across surviving forest edges is constant across all surviving
+edges. Otherwise coloring one surviving forest component differently
+would witness a failure. For $k=0$ or $S$ empty the first forest spans.
+
+For $k>0$ and $S$ nonempty take the earliest scanned $v$ of $S$ in
+the first pass. Any neighbor $b$ of $v$ in the residual graph was
+marked before $v$ was scanned. A component root has no residual
+incident edge. Hence $b$ has a parent scanned before $v$, and so
+do all the nonroot vertices on the rest of its parent path.
+All internal vertices and the root on this path precede $v$ in scan
+order. For $b\notin S$ the path therefore avoids $S$, and $b$ has
+the root's color. Restore $v$ in the residual graph with that color.
+Every surviving edge of the later forests respects the coloring for
+$S\setminus\{v\}$, including those at $v$. Induction on the residual
+graph gives the desired property there. The first forest already
+respects the coloring for $S$.
+
+Radix grouping the pairs of endpoints selects the witnesses.
+Each pass scans linear adjacency lists and chooses fewer than $g$
+edges. Isolated vertices cause no difficulty.
+\end{proof}
+
+For a row $f$ of $A$ mark a group $Y_j$ if a tested label $z$ in
+it has $f(z)\ne f(t_j)$. Test every label in $F$ and every label
+in the local group of $v$, if present. Use the symmetric rule for $B$.
+
+\begin{lemma}\label{marks}
+Two distinct marks imply that the row has no match on the other
+side. With at most one mark the marks are exactly the split groups
+of the other partition.
+\end{lemma}
+\begin{proof}
+Each mark certifies a real split. Lemma~\ref{shape} excludes a match
+if several groups of the other partition split. Otherwise delete
+the local $X$ group if present, and the marked $Y$ group if present.
+Color every surviving $X$ vertex by the constant row value on it
+and every surviving $Y_j$ by $f(t_j)$. The tested edges respect
+these colors. Lemma~\ref{cert} implies equality on every surviving
+edge. This covers parallel labels as well because the surviving
+$X$ groups are constant. Labels incident to the deleted $X$ group
+were tested directly. Hence every unmarked $Y$ group is constant.
+\end{proof}
+
+\section{Exact comparison}
+
+Discard the rows excluded by Lemma~\ref{marks} from matching, retaining
+their contribution to $M$. For every remaining row store its values
+on all representatives as a joint equivalence class and the indices
+$i,j$ of the splits in $X,Y$ respectively. When $i,j>0$, consider the
+selected labels $T$ of the row in $X_i\cap Y_j$. Append to its key
+\[
+             |T|,\qquad \sum_{z\in T} a_z,\qquad \sum_{z\in T} a_z^2,
+\]
+where $a_z$ is the rank of $z$ in the order of $A$. Use zeroes for
+an absent cell.
+
+\begin{lemma}\label{keys}
+For a row of $A$ and a row of $B$ the keys agree exactly when the
+rows agree.
+\end{lemma}
+\begin{proof}
+Equal rows survive and have the same splits, representative values
+and sums. Conversely, consider equal keys. In any unsplit group both
+rows agree with the same representative. Only the indicated cell
+could differ. If present, the selected labels of the first row in
+this cell are precisely those whose ranks belong to a half-open
+interval $[l,u)$, by Lemma~\ref{shape}. There may be gaps in the
+ranks of the cell. The polynomial
+\[
+                   (2a+1-2l)(2a+1-2u)
+\]
+is strictly negative at the integer ranks in the interval and strictly
+positive elsewhere. Among all subsets of the cell its sum is uniquely
+minimized by the first row's subset. Equal moments give equal sums
+and hence identical subsets. The argument includes empty intersections
+and needs no interval assumption on the second row in the first order.
+\end{proof}
+
+A key containing rows of both sides therefore represents a single
+common cluster. Every copy belongs to that key. Keys present on just
+one side need not distinguish its rows. Taking the minimum of the side
+counts for each shared key and subtracting their sum from $M/2$ gives
+the required distance.
+
+\section{Implementation and cost}
+
+\begin{proof}[Proof of Theorem~\ref{thm}]
+Match labels by radix sorting. In linear time compute the
+forests, depth-first endpoints and topological orders.
+Use batches of $b=\max(1,\lfloor\log_2(M+2)/2\rfloor)$ bits. Since
+the graphs are simple, $E=O(M^2)$ and $b=\Theta(w)$. A table of size
+$O(2^b)$ gives the first and last set positions of each nonzero mask.
+It can be filled in increasing order by shifting off the low bit.
+
+\paragraph{Representative values.}
+Use identical batches of representative labels on both sides. At each
+labelled sink set the bits of its occurrences in the batch, including
+repetitions. Take bitwise unions of child masks in reverse topological
+order on the original DAG. An absent label contributes no bits.
+Induction gives exactly the selected labels of the batch. Starting
+with a common class, refine together by stable counting sorts of
+the pair consisting of the preceding class and current mask. Equal
+class indices then mean agreement on all representatives processed
+so far. Retain only the class and reuse the mask storage.
+
+\paragraph{Sparse tests.}
+For rows of $A$ bucket the witnesses in $F$ by $Y$ group.
+Propagate one batch of labels and the corresponding batch of
+representatives in the same positions. Their exclusive OR marks
+disagreements. The extreme set positions identify the first and last
+marked group of the batch. Over all batches it suffices to retain the
+extremes, since two different indices exclude a row. The ordering by
+group is essential here.
+
+\paragraph{Local tests.}
+Batch consecutive $Y$ groups, propagating their representatives as
+above to obtain mask $P$ at each vertex. Using only the forest, compute
+$I$ for the groups of the labels inside the vertex subtree, by unions
+from children and the original sink bits. Compute $O$ for groups of
+labels elsewhere in the same tree by a forward traversal. At a root
+$O$ is empty. At a child it is the union of the parent's outside
+mask and the inside masks of all siblings. Prefix and suffix unions
+over the child list give linear work even for high degree. A group
+may be present in both masks. The local mismatch mask is
+\[
+                  (I\mathbin{\&}\neg P)\ \lor\ (O\mathbin{\&}P).
+\]
+This tests exactly the labels in the local group by Lemma~\ref{shape}.
+Combine its extremes with those of the sparse tests. Exchange the
+sides to process rows of $B$.
+
+\paragraph{Cell sums.}
+For a surviving row of $A$ with both splits, the split in $X$ is
+its local group. Request the difference of prefix summaries for
+color $j$ at the endpoints of its subtree interval. Bucket requests
+by endpoint. Sweep the order of $A$, maintaining the count and sums
+of ranks and squared ranks per $Y$ group. Answer events at position
+$p$ before processing the label of zero-based rank $p$. Repeat for
+$B$ in its own order, grouping by $X$ and still using the ranks of
+$A$ for the summands. The subtracted range is local, so contributions
+of earlier groups cancel. All requests together take linear time.
+
+\paragraph{Resources.}
+There are $O(1+g/b)$ batches in total. Each costs $O(M+E)$ time and
+words reused between batches. Counters and sums are bounded by
+$O((M+2)^3)$ and use a constant number of words. Arithmetic including
+squaring is constant cost with word multiplication, or squares of
+successive ranks can be tabulated by adding successive odd integers.
+The final keys have a constant number of base-$2^b$ digits. Stable
+radix sorting and a scan give the common multiplicity in linear time.
+These bounds prove the claim.
+\end{proof}
+
+\section{A conditional obstruction}
+
+\begin{proposition}
+A deterministic $O((M+E)^{2-\delta})$ algorithm on unrestricted
+networks for some fixed $\delta>0$ would refute the low dimensional
+Orthogonal Vectors hypothesis.
+\end{proposition}
+\begin{proof}
+Use the hypothesis that for each $\epsilon>0$ there is a constant $c$
+for which detecting an orthogonal pair across two lists of $N$ Boolean
+vectors in dimension $\lceil c\log_2 N\rceil$ has no deterministic
+$O(N^{2-\epsilon})$ algorithm. See \cite{ov} for the low dimensional
+problem. Denote the lists by $p_i,q_j$.
+
+Use distinct sink labels $b_1,\ldots,b_N$ and guards $s,t$. In $A$
+join the root directly to every sink and to each row vertex $v_i$.
+Join $v_i$ to both guards and to each coordinate vertex $k$ with
+$p_i[k]=1$. Join coordinate $k$ to $s$ and to every $b_j$ with
+$q_j[k]=1$. Keep only coordinates used on both sides.
+This simple DAG is rooted, and each nonsink has at least two children.
+Coordinate vertices miss $t$. A row vertex reaches $b_j$ exactly
+when $p_i$ and $q_j$ share a set bit. Thus precisely the root and
+the rows with no orthogonal partner have the full cluster.
+
+Let $B$ have the same sinks and a chain of $N+1$ internal vertices.
+Each nonfinal chain vertex has its successor and $s$ as children,
+and the last has every sink as a child. Each internal cluster is full.
+The common multiplicity is exactly
+\[
+                 n+1+|\{i:\ \forall j,\ p_i\cdot q_j>0\}|.
+\]
+Indeed the leaves match once each and $B$ has enough full copies.
+The RF value recovers this number. It falls below $n+1+N$ exactly
+when an orthogonal pair exists. Construction and size are
+$O(N\log N)$ for fixed $c$. A fixed polynomial saving absorbs the
+logarithmic factor, contradicting the hypothesis.
+\end{proof}
+The reduction leaves logarithmic improvements possible.
+
+\paragraph{Formal scope.}
+The Lean statements cover forest reachability, propagation and
+deletion for scan forests satisfying the parent and scan-order
+conditions, split witnesses, interval separation, comparison of
+surviving rows, common multiplicities, RF arithmetic and the Boolean
+orthogonality criterion. The construction of the scan forests,
+depth-first indexing, the packed algorithms, graph reduction and
+complexity analysis are arguments in this manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{asano} T. Asano, J. Jansson, K. Sadakane, R. Uehara and
+G. Valiente. \href{https://doi.org/10.1016/j.ins.2012.01.038}{Faster
+computation of the Robinson--Foulds distance between phylogenetic networks}.
+Information Sciences 197 (2012), 77--90.
+\bibitem{scan} J. Cheriyan, M.-Y. Kao and R. Thurimella.
+\href{https://doi.org/10.1137/0222013}{Scan-First Search and Sparse
+Certificates: An Improved Parallel Algorithm for $k$-Vertex Connectivity}.
+SIAM Journal on Computing 22 (1993).
+\bibitem{ov} L. Chen and R. Williams.
+\href{https://arxiv.org/abs/1811.12017}{An Equivalence Class for
+Orthogonal Vectors}. SODA 2019.
+\end{thebibliography}
+\end{document}

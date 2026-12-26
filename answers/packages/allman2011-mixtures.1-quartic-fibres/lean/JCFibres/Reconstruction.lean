@@ -18,10 +18,10 @@ theorem nonzero_candidate (v : Params) (hn : Nonzero v)
   have hds : delta (observe (swap v)) ≠ 0 := by simpa [observe_swap] using hd
   have hAa := leftA_recover v hd ha2
   have hAb : leftA (observe v) (ratioB v) = v.b1 := by
-    simpa [swap, observe_swap, ratioA, ratioB] using leftA_recover (swap v) hds hb2
+    simpa only [observe_swap] using! leftA_recover (swap v) hds hb2
   have hLa := leftL_recover v hd ha1 ha2
   have hLb : leftL (observe v) (ratioB v) = v.b1*v.b2 := by
-    simpa [swap, observe_swap, ratioA, ratioB] using leftL_recover (swap v) hds hb1 hb2
+    simpa only [observe_swap] using! leftL_recover (swap v) hds hb1 hb2
   have hda := left_difference_ne v hd hb2
   have hdb : v.b1-ratioA v*v.b2 ≠ 0 := by
     simpa [swap, observe_swap, ratioA, ratioB] using left_difference_ne (swap v) hds ha2
@@ -70,11 +70,11 @@ theorem decode_forward (d : Obs) (hplane : planeCompatible d)
   have hu2 := hdu 2
   have hm0 : ∀ j, (observe (decode d t u)).m 0 j = d.m 0 j := by
     intro j
-    fin_cases j <;> dsimp only [observe, decode, cherry] <;>
+    fin_cases j <;> simp [observe, decode, cherry] <;>
       field_simp <;> unfold dual <;> ring
   have hm1 : ∀ j, (observe (decode d t u)).m 1 j = d.m 1 j := by
     intro j
-    fin_cases j <;> dsimp only [observe, decode, cherry] <;>
+    fin_cases j <;> simp [observe, decode, cherry] <;>
       field_simp <;> unfold dual <;> ring
   have hnewplane : ∀ j, ell1 d * (observe (decode d t u)).m 0 j +
       ell2 d * (observe (decode d t u)).m 1 j + (observe (decode d t u)).m 2 j = 0 := by
@@ -93,16 +93,24 @@ theorem decode_forward (d : Obs) (hplane : planeCompatible d)
         cherry (decode d t u).a3 (decode d t u).a4 j +
       (1-(decode d t u).p)*(decode d t u).f*((decode d t u).b1*(decode d t u).b2)*
         cherry (decode d t u).b3 (decode d t u).b4 j) = 0
-    dsimp only [decode] at *
-    linear_combination weight d t u * (decode d t u).e *
+    change ell1 d * (decode d t u).a1 + ell2 d * (decode d t u).a2 +
+      (decode d t u).a1 * (decode d t u).a2 = 0 at hpt
+    change ell1 d * (decode d t u).b1 + ell2 d * (decode d t u).b2 +
+      (decode d t u).b1 * (decode d t u).b2 = 0 at hpu
+    linear_combination (decode d t u).p * (decode d t u).e *
         cherry (decode d t u).a3 (decode d t u).a4 j * hpt +
-      (1-weight d t u) * (decode d t u).f *
+      (1-(decode d t u).p) * (decode d t u).f *
         cherry (decode d t u).b3 (decode d t u).b4 j * hpu
   have hx : (observe (decode d t u)).x = d.x := by
     dsimp only [observe, decode]
-    unfold weight leftL
-    field_simp
-    ring
+    calc
+      _ = weight d t u * leftL d t + (1 - weight d t u) * leftL d u := by
+        unfold leftL
+        ring
+      _ = d.x := by
+        unfold weight
+        field_simp [hL]
+        ring
   have hEt := quartic_root_equation d t ht ht0 ht1 hft
   have hEu := quartic_root_equation d u hu hu0 hu1 hfu
   have hy : weight d t u * rightR d u + (1-weight d t u)*rightR d t = d.y := by
@@ -121,6 +129,7 @@ theorem decode_forward (d : Obs) (hplane : planeCompatible d)
     · exact hm1 j
     · have hn := hnewplane j
       rw [hm0 j, hm1 j] at hn
+      change (observe (decode d t u)).m 2 j = d.m 2 j
       linarith [hplane j]
   · exact hx
   · dsimp only [observe, decode]

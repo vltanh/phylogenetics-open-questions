@@ -1,0 +1,144 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\title{A certified positional-mean inverse for a binary insertion--deletion process}
+\author{The-Anh Vu-Le \quad with OpenAI Codex assistance}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a direct polynomial-time population inverse for the root word in the insertion--deletion model of Xue, Legried and Fan. The positional means of a trace compose the root-word polynomial with a linear-fractional family-size generating function. Moving the evaluation points to the relevant circle permits Fourier inversion and gives an explicit error bound for every ancestral position. A reverse observation can tighten the bound, and a perturbation bound covers errors in the estimated rates. In a weak-indel regime the certified reconstruction has polynomial sample complexity. For all fixed rates, an adaptation of mean trace reconstruction gives a subexponential sample bound using linear programs instead of exhaustive decoding.
+\end{abstract}
+
+\section{Source question and model}
+
+Xue, Legried and Fan \cite[Section 5.3, Algorithm 3 and p.~23]{XLF} reconstruct a binary root word from independent observations at a leaf. They estimate first-symbol probabilities at several later times and solve a Vandermonde inverse or search over binary candidates. Their experiments report precision issues for larger root lengths, particularly when the insertion rate exceeds the deletion rate, and ask for more stable, scalable methods on p.~23. Their setting supplies or estimates the root length and the mutation parameters before this step.
+
+We use the same binary process without immigration. Each symbol independently gives birth immediately to its right at rate $\lambda$, dies at rate $\mu$, and at rate $\nu$ is refreshed from a binary law assigning probability $p$ to $1$. Newborn symbols start at that same law. The nonempty root word $x=(x_0,\ldots,x_{M-1})$ is fixed. We observe independent traces generated for a common positive time $t$, with $\lambda,\mu>0$, $\nu\ge0$, and known $p$ and $M$. The main formula uses known scaled parameters and allows supplied bounds on parameter errors. Results include $\lambda>\mu$ and $\lambda=\mu$. The sibling results \cite{critical,alphabet} address population identifiability by first-symbol and length statistics. Here all positions in each trace contribute and we address sensitivity.
+
+Let
+\[
+ \beta=e^{(\lambda-\mu)t},\qquad
+ c=\lambda\int_0^t e^{(\lambda-\mu)v}\,dv,\qquad u=e^{-(\mu+\nu)t},
+ \qquad D(z)=1+c(1-z).
+\]
+The size of the family of a single founder has generating function
+$G(z)=1+\beta(z-1)/D(z)$, from the birth--death backward equation. Families concatenate in the initial order. Let $A(w)=\sum_{i=0}^{M-1}(x_i-p)w^i$ and $A^{\rm rev}(w)=\sum_{i=0}^{M-1}(x_i-p)w^{M-1-i}$.
+
+\begin{lemma}[Two positional generating functions]\label{lem:transform}
+For a trace $Y=(Y_0,\dots,Y_{L-1})$ of random length $L$ define
+\[
+ F_+(z)=\E\sum_{j=0}^{L-1}(Y_j-p)z^j,\qquad
+ F_-(z)=\E\sum_{j=0}^{L-1}(Y_j-p)z^{L-1-j}.
+\]
+Then $F_+(z)=uA(G(z))$ and $D(z)F_-(z)=uA^{\rm rev}(G(z))$ for $|z|\le1$, and also in a neighborhood of $1$.
+\end{lemma}
+\begin{proof}
+Conditional on the untyped history, only original symbols that survive and have no refresh can contribute a nonzero centered expectation. An original symbol in family $i$ has these events with joint probability $u$, and, when present, is the first among its own descendants. Its forward position therefore equals the total sizes of preceding families, independently of survival and refresh in its own family. This gives the first formula. In reverse order, add the number of members to its right in its own family. Conditional on survival of the original, these descend from independent rate-$\lambda$ births along its lifetime. Their size generating function is
+$\exp(\lambda\int_0^t(G_v(z)-1)\,dv)=D(z)^{-1}$, since the time derivative of $c_v$ is $\lambda e^{(\lambda-\mu)v}$. Multiply by the generating functions of all later families. Absolute integrability beyond $|z|=1$ follows from the length generating function $G(z)^M$, whose first positive real pole is $1+1/c$.
+\end{proof}
+
+\section{Inversion and error certificates}
+
+Let $r=\beta/(1+2c)$ and $a=1-r$. Here $0<r<1$ since $G(-1)=1-2r$ is the expectation of $(-1)^{Z}$ for a single family of size $Z$ with both parities having positive probabilities. For $|\omega|=1$ set
+\[
+ z(\omega)=\frac{c+(1+c)\omega}{1+c+c\omega}.
+\]
+The denominator has magnitude at least $1$, $|z(\omega)|=1$, and $G(z(\omega))=a+r\omega$. Thus, for an integer $K\ge M$, values of $F_+(z(\omega_\ell))/u$ at the $K$th roots of unity $\omega_\ell$ give the Fourier values of $B(w)=A(a+rw)$. A discrete inverse Fourier transform exactly recovers the coefficients $b_j$ of $B$ since its degree is at most $M-1$.
+
+\begin{theorem}[Coefficient error and binary certification]\label{thm:error}
+Suppose each supplied normalized Fourier value differs from its exact value by at most $\epsilon$ in complex magnitude. Write $\widehat b_j$ for its inverse transform and set
+\[
+ \widehat d_i = \sum_{j=i}^{M-1}{j\choose i}(-a)^{j-i}r^{-j}\widehat b_j,
+ \qquad
+ \kappa_i(a,r) =\sum_{j=i}^{M-1}{j\choose i}a^{j-i}r^{-j}.
+\]
+Then $|\widehat d_i-(x_i-p)|\le\epsilon\kappa_i(a,r)$. If the evaluation and final coefficient calculations have further certified errors, add their contributions to this bound. Any position with bound below $1/2$ is recovered exactly by rounding $\Re(\widehat d_i)+p$.
+
+Apply the same inverse to $D(z)F_-(z)/u$ to recover the reversed word. With separate input error bounds for the two directions, a position can use whichever directional certificate is tighter.
+\end{theorem}
+\begin{proof}
+All inverse Fourier weights have magnitude $1/K$, so every computed coefficient has error at most $\epsilon$ in exact arithmetic. Expand $A(w)=B((w-a)/r)$ to obtain the displayed formula. The triangle inequality yields the bound. Each true $x_i$ is binary, so real-part rounding with error below $1/2$ selects the unique correct symbol.
+\end{proof}
+
+Take $K$ to be the least power of two at least $M$. The transform takes $O(M\log M)$ arithmetic operations and the final dense coefficient conversion takes $O(M^2)$. For $K=M$ and an empirical trace mean polynomial of degree $J-1$, direct Horner evaluation costs $O(MJ)$ operations; the radix-two choice also gives this order. Construct the empirical trace mean coefficients by one pass through the trace positions. The inverse does not extrapolate to further observation times or search all binary words. The certificate quantifies stability. At fixed strong indel rates it can still require very small input errors.
+
+\paragraph{Parameter estimates.}
+The same calculation can handle perturbed valid parameters $\widehat\beta,\widehat c,\widehat u$ in the forward direction. Assume $\widehat c\ge0$, $0<\widehat\beta\le1+\widehat c$, $\widehat u>0$, and $0<\widehat r=\widehat\beta/(1+2\widehat c)\le1$. The valid family generating functions map the unit disk into itself. On that disk,
+\[
+ |G(z)-\widehat G(z)|
+ \le 2|\beta-\widehat\beta|+4\widehat\beta|c-\widehat c|,
+\]
+by $\Re D(z)\ge1$, the analogous bound for $\widehat D$, and $|z-1|\le2$. If $\widehat F_+$ has uniform error $\eta$ at the points chosen with $\widehat c$, the error against $A(\widehat G(z))$ of $\widehat F_+(z)/\widehat u$ is at most
+\[
+ \epsilon=\frac{\eta+M|u-\widehat u|}{\widehat u}
+   +\frac{M(M-1)}2\left(2|\beta-\widehat\beta|+4\widehat\beta|c-\widehat c|\right).
+\]
+Here $|A(w)|\le M$ and $|A'(w)|\le M(M-1)/2$ on the unit disk. Apply Theorem~\ref{thm:error} with $\widehat a=1-\widehat r,\widehat r$. This bound uses supplied parameter-error bounds, and gives no such bound for a particular earlier rate estimator.
+
+\section{Statistical guarantees}
+
+Use padded signed positional variables $V_j=(Y_j-p)\mathbf 1_{\{L>j\}}$, taking zero when the position is absent. Each has range of width $1$. Let $\widehat m_j$ be its empirical mean over $n$ independent traces. For $J$ positions, Hoeffding's inequality and a union bound give
+\[
+ \Prb\!\left(\max_{0\le j<J}|\widehat m_j-\E V_j|>\xi\right)
+ \le 2J e^{-2n\xi^2}.
+\]
+On the unit circle this bounds the error of the truncated mean polynomial by
+$J\xi+\sum_{j\ge J}\Prb(L>j)$. For any $1<R<1+1/c$, the tail is at most $G(R)^M R^{-J}/(1-R^{-1})$ by Markov's inequality.
+
+\begin{corollary}[A polynomial regime]\label{cor:poly}
+Suppose a family of problems with root length $M$ has $M(1-r)=O(\log M)$, has $c$ and $\beta$ bounded above, and $u$ bounded below by a positive constant. With known parameters, the forward inverse recovers the whole word with probability at least $1-\varepsilon$ using a number of traces polynomial in $M$ and logarithmic in $1/\varepsilon$.
+\end{corollary}
+\begin{proof}
+Using the binomial theorem and $a=1-r$,
+$\sum_i\kappa_i=\sum_{j=0}^{M-1}((1+a)/r)^j$. If $M$ is large then $a\le1/2$, and $\log((1+a)/r)\le4a$. The total amplification is therefore polynomial in $M$. A fixed $R>1$ sufficiently close to $1$ is below every pole, with $G(R)$ uniformly bounded. Take $J$ a sufficiently large constant multiple of $M$ to make the tail exponentially small. Then take $\xi$ inverse polynomial so the normalized Fourier errors meet the rounding requirement. The displayed concentration bound gives polynomial sample size.
+\end{proof}
+
+\begin{theorem}[Fixed-rate mean-based sample bound]\label{thm:samples}
+For fixed $\lambda t,\mu t,\nu t$ and known $p$, the entire root word can be recovered uniformly over binary words of length $M$ with probability at least $1-\varepsilon$ from $\exp(O(M^{1/3}))\log(2/\varepsilon)$ independent traces. The decoder uses only the first $O(M)$ expected positional variables and at most $2M$ linear feasibility problems of polynomial size.
+\end{theorem}
+\begin{proof}
+This adapts the arc argument of Nazarov and Peres \cite[Lemma 2.2 and Section 5]{NP} and the fractional-prefix decoding of De, O'Donnell and Servedio \cite[Section 3.2 and Appendix A]{DOS}. Consider a true binary word $x$ and a fractional candidate $y\in[0,1]^M$ whose prefix agrees with $x$ through some point and whose next coordinate is fixed to the wrong binary value. The difference polynomial $C(w)=\sum_i(x_i-y_i)w^i$ has coefficients of magnitude at most $1$, and its first nonzero coefficient has magnitude $1$. Divide by its lowest power of $w$ on the unit circle. Corollary~3.2 of Borwein--Erd\'elyi \cite{BE} gives a point $w=e^{i\theta}$ with $|\theta|\le h$ and $|C(w)|\ge e^{-C_0/h}$ for small $h>0$. The inverse of $G$ is analytic near $1$, fixes $1$, and has real derivative there. Thus the squared modulus of $z=G^{-1}(e^{i\theta})$ has derivative zero at $\theta=0$, and $|z|\le e^{C_1 h^2}$ on the arc. For small enough $h$, this is also at most $\sqrt{R}$ for some fixed $1<R<1+1/c$. The forward identity gives a difference in expected trace polynomials of at least $u e^{-C_0/h}$ in magnitude at this $z$.
+
+The linear transform extends to $y\in[0,1]^M$ by independently randomizing each founder symbol with success probability $y_i$. This does not change the length law. For $J=\lceil A_0 M\rceil$ and sufficiently large fixed $A_0$, the tail of the difference evaluated at $z$ is at most $2G(R)^M R^{-J/2}/(1-R^{-1/2})$, by the same tail argument with the factor $|z|^j$. The first $J$ positional means therefore differ in maximum coordinate norm by at least $u e^{-C_0/h}/(2J e^{C_1 J h^2})$ for all sufficiently large $M$. Choose $h=M^{-1/3}$ and denote this separation by $\Delta$. The constants can be adjusted for smaller $M$, using the same arc argument at small fixed $h$ and a larger $J$ if necessary.
+
+Write $T_{ji}=u[z^j]G(z)^i$ for the $J$-by-$M$ forward mean map, so the means of a fractional candidate are $T(y-p\mathbf1)$. Its columns can be computed from left to right in $O(JM)$ operations: if $D(z)=D_0+D_1z$ and $D(z)G(z)=N_0+N_1z$, then
+\[
+ D_0T_{j,i+1}=N_0T_{ji}+N_1T_{j-1,i}-D_1T_{j-1,i+1}
+\]
+with entries at index $-1$ taken as zero. Choose a tolerance $e<\Delta/5$. Use the concentration bound to estimate each mean to within $e/2$ and round the estimates with additional error at most $e/2$. Approximate the matrix entries and $p$ by rationals within $e/(2M)$, keeping the approximate $p$ in $[0,1]$. Each $T_{ji}$ lies in $[0,1]$, so the predicted means have error at most $e$, uniformly for $y\in[0,1]^M$. Use each candidate next bit in turn with the already determined prefix, and leave later coordinates free in $[0,1]$. The feasibility constraints require the approximate predicted means to be within $2e$ of the empirical means. The true word remains feasible. Any feasible wrong next bit would produce a fractional word with exact means within $4e$ of the true means, a contradiction. The resulting rational linear programs have polynomially many variables and constraints, and the precision requirement is $\log(1/e)=O(M^{1/3})$ bits for the chosen tolerance. Polynomial factors in the number of traces can be absorbed into the exponential.
+\end{proof}
+
+\section{Checks and scope}
+
+The prototype evaluates signed means, inverts the circle by radix-two Fourier transform and coefficient conversion, and returns a certificate for each symbol with supplied input and arithmetic bounds. The checks use only synthetic coefficients, compare numerical recovery against original words and independent finite family-size calculations, and exercise both critical and insertion-dominant parameters. Precision bounds and the polynomial weak-indel regime address part of the practical request. The fixed-rate decoder uses polynomial-size programs but the sample bound is subexponential and the error coefficients can grow exponentially for the fast inverse at fixed rates. Larger empirical benchmarks and smaller fixed-rate sample bounds remain open. Lean states the deterministic finite algebra and rounding conditions, with four unfinished proofs.
+
+\begin{thebibliography}{9}
+\bibitem{XLF} A. Xue, B. Legried, and L. W.-T. Fan.
+\emph{Joint Identifiability of Ancestral Sequence, Phylogeny, and Mutation Rates Under an Indel Model}.
+Journal of Computational Biology, 2026. \href{https://doi.org/10.1177/15578666261504447}{doi:10.1177/15578666261504447}.
+\bibitem{NP} F. Nazarov and Y. Peres.
+\emph{Trace reconstruction with $\exp(O(n^{1/3}))$ samples}.
+\href{https://arxiv.org/abs/1612.03599v1}{arXiv:1612.03599v1}.
+\bibitem{DOS} A. De, R. O'Donnell, and R. A. Servedio.
+\emph{Optimal mean-based algorithms for trace reconstruction}.
+\href{https://arxiv.org/abs/1612.03148}{arXiv:1612.03148}.
+\bibitem{BE} P. Borwein and T. Erd\'elyi.
+\emph{Littlewood-type problems on subarcs of the unit circle}.
+Indiana University Mathematics Journal 46(4), 1323--1346, 1997.
+\href{https://doi.org/10.1512/iumj.1997.46.1435}{doi:10.1512/iumj.1997.46.1435}.
+\bibitem{critical} The-Anh Vu-Le with OpenAI Codex assistance.
+\emph{Joint identifiability at equal birth and death rates in a binary word process}.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1827}{Repository draft \#1827}.
+\bibitem{alphabet} The-Anh Vu-Le with OpenAI Codex assistance.
+\emph{Finite-alphabet word and generator identifiability with independent insertions and deletions}.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1831}{Repository draft \#1831}.
+\end{thebibliography}
+\end{document}

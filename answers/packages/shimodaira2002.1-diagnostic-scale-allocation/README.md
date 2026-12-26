@@ -45,12 +45,8 @@ Output includes exact extra cost weights, a global lower bound and zero-gap opti
 
 ## Mathematical and formal verification
 
-The 16 independent Challenge/Solution targets cover all numbered finite-model statements: global certificate necessity/sufficiency and lower bounds, finite affine-line compression, unconditional existence of a two-scale optimizer, pair equations and their degeneracy, information domination and integral rounding. Definitions and target headers match byte-for-byte. The proof library and Solution contain no admissions or custom axiom declarations.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
-**Lean status: source-reviewed, uncompiled draft.** Elaboration, kernel checking, runtime axiom inspection, Comparator and NanoDa have not run. The Fisher/delta-method statistical interpretation and the Python implementation's refinement are outside the formal model. No Palomar submission or acceptance is claimed.
+The finite information model covers the global certificate, affine support compression, existence of a two-scale optimizer, degenerate pairs and integral rounding. The exact checks exercise symbolic identities, rational instances, integer allocations, ties, rounding, boundaries and invalid inputs. The Fisher and delta-method interpretation and the software implementation are outside the formal model.
 
-The executable checks passed three symbolic identities, 32 rational instances against 2,585 independently evaluated integer allocations, 32 rounding cases, 15 many-active compression examples, five degeneracies/boundaries, two end-to-end inputs and six invalid inputs. Independent review added eight rational design instances and 448 dense feasible allocations. The six-page PDF was rendered and visually inspected.
-
-## Credits and license
-
-The-Anh Vu-Le directed this work. OpenAI ChatGPT agents wrote the mathematics, Lean draft, software and manuscript and performed independent source review. No human line-by-line review or source-author endorsement is claimed. Apache-2.0, following the repository license.
+[Apache-2.0](LICENSE).

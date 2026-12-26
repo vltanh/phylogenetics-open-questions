@@ -28,11 +28,29 @@ TARGETS = [
     ("Boundary", "pair_factorization_gap", "e t"),
     ("Boundary", "pair_factorization_fails", "e t he ht"),
     ("Main", "factorable_nonlocal_family", "e hl hu he"),
+    ("Main", "layout_code", ""),
+    ("Main", "cut_unit", "e r"),
+    ("Main", "cut_positive", "e hl hu r b"),
+    ("Main", "cut_nonlocal", "e he"),
+    ("Main", "layout_increment", "e r b"),
+    ("Main", "order_cancellation", "e i j"),
+    ("Main", "layout_forward", "e x"),
+    ("Main", "layout_unique", "e x p q hp hq"),
+    ("Main", "layout_normalized", "e t x"),
+    ("Main", "layout_nonneg", "e t hl hu ht x y"),
+    ("Main", "layout_diagonal", "e t x"),
+    ("Main", "layout_factorization", "e t x y"),
+    ("Main", "uniform_counterexample", "e hl hu he"),
+    ("Main", "alignment_product", "e x p hp t a b"),
+    ("Main", "double_deletion", "e t ht i j"),
+    ("Main", "mask_product", "n e x p hp t D hd"),
+    ("Main", "inert_layout", "e t n hn D"),
 ]
 DEFINITIONS = ["State", "Rates", "unitRates", "outgoing", "incoming", "Nonnegative",
                "Balanced", "forward", "IsForwardSolution", "profile", "noEvent",
                "localFactor", "iidLaw", "Local", "cycleRates", "pairRates", "pairLaw",
-               "historyMass"]
+               "historyMass",
+               "Region", "Layout", "cutSize", "layoutLength", "cutRate", "regionLaw", "layoutLaw", "slotFlow", "layoutFlow", "LayoutSolution", "layoutExit", "RateLocal", "destination", "alignmentLaw", "Run", "Positioned", "DistinctEnds", "leftRun", "rightRun", "maskLaw"]
 
 
 def make():
@@ -49,13 +67,13 @@ def make():
         end = text.index(" :=", start)
         header = text[start:end]
         challenge += header + " := by\n  sorry\n\n"
-        solution += header + f" := by\n  exact BalancedDeletion.{name} {args}\n\n"
+        solution += header + f" := by\n  exact BalancedDeletion.{name}{(' ' + args) if args else ''}\n\n"
     challenge += "end BalancedDeletionChallenge\n"
     solution += "end BalancedDeletionChallenge\n"
     comparator = {"challenge_module": "BalancedDeletion.Challenge",
                   "solution_module": "BalancedDeletion.Solution",
                   "theorem_names": [f"BalancedDeletionChallenge.{x[1]}" for x in TARGETS],
-                  "definition_names": [f"BalancedDeletion.{x}" for x in DEFINITIONS],
+                  "definition_names": [],
                   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
                   "enable_nanoda": True}
     out = ROOT/"palomar/BalancedDeletion"

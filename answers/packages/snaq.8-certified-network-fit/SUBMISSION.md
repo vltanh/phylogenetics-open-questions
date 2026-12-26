@@ -1,16 +1,14 @@
 # Palomar submission package
 
-**Status: Partial; complete proof source draft, not compiled.** No external submission has occurred.
+**Partial result.** The exact continuous four-cycle profile assumes a prescribed cyclic order.
 
 - Repository: `https://github.com/vltanh/phylogenetics-open-questions`
-- Branch: `research/snaq8-certified-network-fit-20261129`
-- Revision: use the exact final commit of this PR (`git rev-parse HEAD` after checkout).
-- Project path: `snaq.8-certified-network-fit/lean`
+- Project path: `answers/packages/snaq.8-certified-network-fit/lean`
 - Challenge: `palomar/NetworkFit/Challenge.lean`
 - Solution: `palomar/NetworkFit/Solution.lean`
 - Comparator configuration: `palomar/NetworkFit/comparator.json`
 - Registry metadata: `palomar/NetworkFit/formalization.yaml`
-- Target namespace: `NetworkFitChallenge`; **36 target declarations**.
+- Target namespace: `NetworkFitChallenge`.
 
 The Challenge imports only Mathlib and copies the definitions. The Solution imports the proof
 library and repeats every target header literally. The root namespace contains the same definitions
@@ -26,9 +24,9 @@ python lean/scripts/sync_palomar.py --check
 ```
 
 These are rational execution and source/statement checks. The metadata conforms to the official
-`formalization.yaml` v0.4 schema. Successful elaboration and axiom closure are not inferred from them.
+`formalization.yaml` v0.4 schema.
 
-## Verification commands prepared for replay
+## Local verification
 
 ```sh
 cd lean
@@ -36,14 +34,12 @@ lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
 python scripts/sync_palomar.py --check
-lake env lake comparator --config=palomar/NetworkFit/comparator.json
+lake comparator --config=palomar/NetworkFit/comparator.json
 ```
 
-These Lean/Comparator/NanoDa commands **have not been executed**. The pinned toolchain is
-`leanprover/lean4:v4.37.0-rc1`; Mathlib is pinned by the manifest to
-`31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. Comparator requires its usual runtime support.
-The allowed axioms are the standard `propext`, `Quot.sound`, and `Classical.choice`; the prepared
-runtime audit must confirm the actual dependencies before a machine-verification claim.
+The project uses `leanprover/lean4:v4.37.0-rc1` and pins Mathlib to `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`.
+
+The pinned Lake build passes. The transitive axiom audit of the library and Solution found no dependencies outside `propext`, `Classical.choice` and `Quot.sound`. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 ## Claim boundaries for submission
 
@@ -56,6 +52,4 @@ identifiability result are outside scope.
 
 Cai–Ané's published solution to the original 2016 request and established universal/composite
 inference are credited, as are Baños's four-cycle image and classical order-restricted multinomial
-likelihood methods. Submission should describe a concrete application and formal proof draft with
-complete local four-cycle profiling and a partial global computational scope, not a first solution
-of network goodness of fit or a new general statistical principle.
+likelihood methods. The explicit network-CF application gives exact local profiles under the stated model assumptions.

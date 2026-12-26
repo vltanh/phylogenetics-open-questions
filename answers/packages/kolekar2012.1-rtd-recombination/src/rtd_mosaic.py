@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Exact RTD sufficient statistics and a boundary-correct breakpoint scan.
 
-The matching convention is that of Kolekar's public implementation: greedy,
-non-overlapping literal matches; the return is the number of intervening letters.
+Kolekar's convention selects greedy, non-overlapping literal matches.
+The return is the number of intervening letters.
 No evolutionary model or statistical significance is asserted.
 """
 from __future__ import annotations
@@ -55,7 +55,9 @@ def profile(sequence: str, k: int) -> dict[str, tuple[int, ...]]:
     if k < 1:
         raise ValueError("k must be positive")
     words = {sequence[i:i+k] for i in range(len(sequence)-k+1)}
-    return {word: tuple(sorted(raw_returns(sequence, word))) for word in words}
+    # Missing words and single matches both represent the empty multiset.
+    return {word: tuple(sorted(gaps)) for word in words
+            if (gaps := raw_returns(sequence, word))}
 
 
 def long_run_sequence(separator: int, runs: list[int]) -> str:
@@ -63,10 +65,10 @@ def long_run_sequence(separator: int, runs: list[int]) -> str:
 
 
 def run_formula(separator: int, runs: list[int], word: str) -> Counter[int]:
-    """Closed formula from Proposition 2.2; not used by the breakpoint algorithm."""
+    """Closed formula from Proposition 2.2."""
     k, r = len(word), len(runs)
-    if not k or not runs or min([separator] + runs) < k:
-        raise ValueError("formula requires nonempty runs of length at least k")
+    if not k or min([separator] + runs) < k:
+        raise ValueError("require 1 <= k <= each run length including the separator")
     if set(word) == {"A"}:
         return Counter({0: sum(a // k - 1 for a in runs)}) + Counter(
             separator + a % k for a in runs[:-1])

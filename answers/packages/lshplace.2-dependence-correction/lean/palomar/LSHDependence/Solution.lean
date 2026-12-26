@@ -21,7 +21,7 @@ theorem dominant_leaf (pa pb pc : ℝ)
     (hc0 : 0 < pc) (hc1 : pc < 1 / 2)
     (hdom : pa * (1 - pb) * (1 - pc) < (1 - pa) * pb * pc)
     (H : Bool → ℝ) (hH : ∀ y, 0 ≤ H y) (hs : 0 < ∑ y : Bool, H y)
-    (a b : Bool) : rootLike pa pb pc a b (!a) < rootLike pa pb pc a b a := by
+    (a b : Bool) : rootLike pa pb pc a b H (!a) < rootLike pa pb pc a b H a := by
   exact LSHDependence.dominant_leaf pa pb pc ha0 ha1 hb0 hb1 hc0 hc1 hdom H hH hs a b
 
 theorem extreme_likelihoods (pa pb pc : ℝ) (a : Bool) :
@@ -36,7 +36,7 @@ theorem dominance_iff (pa pb pc : ℝ)
     (hc0 : 0 < pc) (hc1 : pc < 1/2) (a : Bool) :
     (∀ (b : Bool) (H : Bool → ℝ), (∀ y, 0 ≤ H y) →
       0 < (∑ y : Bool, H y) →
-      rootLike pa pb pc a b (!a) < rootLike pa pb pc a b a) ↔
+      rootLike pa pb pc a b H (!a) < rootLike pa pb pc a b H a) ↔
     pa*(1-pb)*(1-pc) < (1-pa)*pb*pc := by
   exact LSHDependence.dominance_iff pa pb pc ha0 ha1 hb0 hb1 hc0 hc1 a
 

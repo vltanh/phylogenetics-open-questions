@@ -4,8 +4,8 @@ noncomputable section
 namespace SpiderPCA
 
 /-- A directed matching between two parametrized sets controls their distance functions. -/
-theorem locus_residual_comparison {X W Z : Type*} [PseudoMetricSpace X]
-    [Nonempty W] [Nonempty Z] (b : W → X) (c : Z → X) (x : X) (ρ : ℝ)
+theorem locus_residual_comparison {X W Z : Type*} [instPseudoMetricSpaceX : PseudoMetricSpace X]
+    [instNonemptyW : Nonempty W] [instNonemptyZ : Nonempty Z] (b : W → X) (c : Z → X) (x : X) (ρ : ℝ)
     (hmatch : ∀ z, ∃ w, dist (c z) (b w) ≤ ρ) :
     Metric.infDist x (Set.range b) ≤ Metric.infDist x (Set.range c) + ρ := by
   have hne : (Set.range c).Nonempty := Set.range_nonempty c
@@ -19,7 +19,7 @@ theorem locus_residual_comparison {X W Z : Type*} [PseudoMetricSpace X]
   linarith
 
 /-- In particular, paired vertex perturbations inherited by barycenters control whole loci. -/
-theorem locus_hausdorff_bound {X W : Type*} [PseudoMetricSpace X]
+theorem locus_hausdorff_bound {X W : Type*} [instPseudoMetricSpaceX : PseudoMetricSpace X]
     (b c : W → X) {δ : ℝ} (hδ : 0 ≤ δ)
     (hmatch : ∀ w, dist (b w) (c w) ≤ δ) :
     Metric.hausdorffDist (Set.range b) (Set.range c) ≤ δ := by
@@ -40,8 +40,8 @@ lemma square_error_bound {a b D ρ : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     _ = 2 * D * ρ := by ring
 
 /-- Projection-loss stability needs neither a unique projection nor a convex locus. -/
-theorem locus_loss_stability {X W Z : Type*} [PseudoMetricSpace X]
-    [Nonempty W] [Nonempty Z] (b : W → X) (c : Z → X) (x : X)
+theorem locus_loss_stability {X W Z : Type*} [instPseudoMetricSpaceX : PseudoMetricSpace X]
+    [instNonemptyW : Nonempty W] [instNonemptyZ : Nonempty Z] (b : W → X) (c : Z → X) (x : X)
     {D ρ : ℝ} (hρ : 0 ≤ ρ)
     (hb : ∀ w, dist x (b w) ≤ D) (hc : ∀ z, dist x (c z) ≤ D)
     (hbc : ∀ w, ∃ z, dist (b w) (c z) ≤ ρ)
@@ -51,15 +51,15 @@ theorem locus_loss_stability {X W Z : Type*} [PseudoMetricSpace X]
   have h₂ := locus_residual_comparison c b x ρ hbc
   have hbd : Metric.infDist x (Set.range b) ≤ D := by
     let w : W := Classical.choice inferInstance
-    exact (Metric.infDist_le_dist_of_mem ⟨w, rfl⟩).trans (hb w)
+    exact (Metric.infDist_le_dist_of_mem (x := x) (Set.mem_range_self w : b w ∈ Set.range b)).trans (hb w)
   have hcd : Metric.infDist x (Set.range c) ≤ D := by
     let z : Z := Classical.choice inferInstance
-    exact (Metric.infDist_le_dist_of_mem ⟨z, rfl⟩).trans (hc z)
+    exact (Metric.infDist_le_dist_of_mem (x := x) (Set.mem_range_self z : c z ∈ Set.range c)).trans (hc z)
   exact square_error_bound Metric.infDist_nonneg Metric.infDist_nonneg hbd hcd hρ
     (abs_le.mpr ⟨by linarith, by linarith⟩)
 
 /-- The weighted barycenter objective is 4S-Lipschitz on a ball of radius S. -/
-theorem weighted_objective_lipschitz {X I : Type*} [PseudoMetricSpace X] [Fintype I]
+theorem weighted_objective_lipschitz {X I : Type*} [instPseudoMetricSpaceX : PseudoMetricSpace X] [instFintypeI : Fintype I]
     (w : I → ℝ) (v : I → X) (o z y : X) {S : ℝ}
     (hw : ∀ i, 0 ≤ w i) (hsum : ∑ i, w i = 1)
     (hv : ∀ i, dist (v i) o ≤ S) (hz : dist z o ≤ S) (hy : dist y o ≤ S) :
@@ -99,7 +99,7 @@ theorem weighted_objective_lipschitz {X I : Type*} [PseudoMetricSpace X] [Fintyp
 
 /-- A finite spatial minimization converts a Lipschitz objective error into a squared
 distance error using the CAT(0) barycenter variance inequality. -/
-theorem barycenter_net_certificate {X : Type*} [PseudoMetricSpace X]
+theorem barycenter_net_certificate {X : Type*} [instPseudoMetricSpaceX : PseudoMetricSpace X]
     (F : X → ℝ) (b near best : X) {L h β : ℝ} (hL : 0 ≤ L) (hβ : 0 ≤ β)
     (hvariance : dist best b ^ 2 ≤ F best - F b)
     (hnear : dist near b ≤ h) (hlip : F near - F b ≤ L * dist near b)
@@ -111,7 +111,7 @@ theorem barycenter_net_certificate {X : Type*} [PseudoMetricSpace X]
 
 /-- Combining a simplex net with certified approximate barycenters gives two-sided
 matching of the full locus and a finite set. -/
-theorem approximate_locus_matching {X W G : Type*} [PseudoMetricSpace X]
+theorem approximate_locus_matching {X W G : Type*} [instPseudoMetricSpaceX : PseudoMetricSpace X]
     (b : W → X) (weights : G → W) (approx : G → X) {κ β : ℝ}
     (hκ : 0 ≤ κ)
     (hnet : ∀ w, ∃ g, dist (b w) (b (weights g)) ≤ κ)
@@ -130,7 +130,7 @@ theorem approximate_locus_matching {X W G : Type*} [PseudoMetricSpace X]
     exact ⟨weights g, (happrox g).trans (by linarith)⟩
 
 /-- Shrinking a candidate to a subset which retains all projections preserves loss. -/
-theorem trimming_preserves_loss {X : Type*} [PseudoMetricSpace X]
+theorem trimming_preserves_loss {X : Type*} [instPseudoMetricSpaceX : PseudoMetricSpace X]
     (S T : Set X) (π : X → X) (x : X) (hsub : T ⊆ S)
     (hproj : π x ∈ T) (hnearest : dist x (π x) = Metric.infDist x S) :
     Metric.infDist x T = Metric.infDist x S := by
@@ -140,8 +140,8 @@ theorem trimming_preserves_loss {X : Type*} [PseudoMetricSpace X]
 
 /-- Bounded population risk and nonexpansive projection locate every projected support
 point in the ball of radius 3R. CAT(0) segment projection supplies the hypotheses. -/
-theorem projection_three_radius_bound {X : Type*} [PseudoMetricSpace X]
-    [MeasurableSpace X] (μ : MeasureTheory.Measure X) [MeasureTheory.IsProbabilityMeasure μ]
+theorem projection_three_radius_bound {X : Type*} [instPseudoMetricSpaceX : PseudoMetricSpace X]
+    [instMeasurableSpaceX : MeasurableSpace X] (μ : MeasureTheory.Measure X) [instIsProbabilityMeasureμ : MeasureTheory.IsProbabilityMeasure μ]
     (S : Set X) (π : X → X) (o : X) {R : ℝ} (hR : 0 ≤ R)
     (hsupport : ∀ᵐ x ∂μ, dist x o ≤ R)
     (hint : MeasureTheory.Integrable (fun x => (Metric.infDist x S) ^ 2) μ)
@@ -173,7 +173,7 @@ theorem projection_three_radius_bound {X : Type*} [PseudoMetricSpace X]
   linarith
 
 /-- Compact reduction proves existence without assuming an unconstrained optimizer. -/
-theorem compact_reduction_attains {Θ : Type*} [TopologicalSpace Θ]
+theorem compact_reduction_attains {Θ : Type*} [instTopologicalSpaceΘ : TopologicalSpace Θ]
     (K : Set Θ) (F : Θ → ℝ) (hK : IsCompact K) (hne : K.Nonempty)
     (hF : ContinuousOn F K) (hreduce : ∀ θ, ∃ v ∈ K, F v ≤ F θ) :
     ∃ v ∈ K, ∀ θ, F v ≤ F θ := by

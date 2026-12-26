@@ -58,7 +58,17 @@ elab "#audit_ultrametric" : command => do
     ``UltrametricGaussianChallenge.finite_cell_transfer,
     ``UltrametricGaussianChallenge.finite_grid_envelope,
     ``UltrametricGaussianChallenge.confidence_interval_contains,
-    ``UltrametricGaussianChallenge.confidence_envelope_valid]
+    ``UltrametricGaussianChallenge.confidence_envelope_valid,
+    ``UltrametricGaussian.site_null,
+    ``UltrametricGaussian.nearest_count,
+    ``UltrametricGaussian.forced_mixture,
+    ``UltrametricGaussian.mixture_bound,
+    ``UltrametricGaussian.discrete_valid,
+    ``UltrametricGaussianChallenge.site_null,
+    ``UltrametricGaussianChallenge.nearest_count,
+    ``UltrametricGaussianChallenge.forced_mixture,
+    ``UltrametricGaussianChallenge.mixture_bound,
+    ``UltrametricGaussianChallenge.discrete_valid]
   for target in targets do
     let axioms ← liftCoreM <| collectAxioms target
     if axioms.any (!allowed.contains ·) then

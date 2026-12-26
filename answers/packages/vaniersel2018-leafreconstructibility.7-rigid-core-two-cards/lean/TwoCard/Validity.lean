@@ -39,7 +39,7 @@ theorem insertion_simple {C : Graph} {a b p x : ℕ}
       · subst u
         rw [hn.2.2.2]
         by_cases hvx : v = x <;> by_cases hva : v = a <;> by_cases hvb : v = b <;>
-          simp_all [delta, g.ends_ne]
+          simp_all [delta, g.ends_ne]; exact g.ends_ne rfl
       · by_cases hvx : v = x
         · subst v
           rw [hs, hn.1.2.2.2]
@@ -48,7 +48,7 @@ theorem insertion_simple {C : Graph} {a b p x : ℕ}
           · subst v
             rw [hs, hn.2.2.2]
             by_cases hua : u = a <;> by_cases hub : u = b <;>
-              simp_all [delta, g.ends_ne]
+              simp_all [delta, g.ends_ne]; exact g.ends_ne rfl
           · have hz : (insertEdge C a b p x).arc u v = C.arc u v - edge a b u v := by
               simp [insertEdge, edge, delta, hup, hvp]
             rw [hz]
@@ -56,14 +56,15 @@ theorem insertion_simple {C : Graph} {a b p x : ℕ}
               by_cases hva : v = a <;> by_cases hvb : v = b
             all_goals
               simp_all [edge, delta, g.ends_ne, hc.2.1 b a, g.edge_present,
-                hc.2.2.1, hc.2.2.2]
+                hc.2.2.1, hc.2.2.2] <;> exact g.ends_ne rfl
   · intro u
     by_cases hua : u = a <;> by_cases hub : u = b <;>
       by_cases hup : u = p <;> by_cases hux : u = x <;>
-      simp_all [insertEdge, edge, delta, hc.2.2.2, g.ends_ne, g.px_ne]
+      simp_all [insertEdge, edge, delta, hc.2.2.2, g.ends_ne, g.px_ne] <;>
+        first | exact g.ends_ne rfl | exact g.px_ne rfl
 
 theorem insertion_core_edge {C : Graph} {c d q y a b p x : ℕ}
-    (g : EdgeInsertion C c d q y)
+    (_g : EdgeInsertion C c d q y)
     (h : EdgeInsertion (insertEdge C c d q y) a b p x)
     (ha : a ∈ C.vertices) (hb : b ∈ C.vertices) (he : C.arc a b = 1) :
     EdgeInsertion C a b p x where
@@ -76,7 +77,7 @@ theorem insertion_core_edge {C : Graph} {c d q y a b p x : ℕ}
   px_ne := h.px_ne
 
 theorem fresh_pair_of_nested {C : Graph} {c d q y a b p x : ℕ}
-    (g : EdgeInsertion C c d q y)
+    (_g : EdgeInsertion C c d q y)
     (h : EdgeInsertion (insertEdge C c d q y) a b p x) :
     p ∉ C.vertices ∧ x ∉ C.vertices ∧
       p ≠ q ∧ p ≠ y ∧ x ≠ q ∧ x ≠ y := by

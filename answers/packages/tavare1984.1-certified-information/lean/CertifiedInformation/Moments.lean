@@ -20,22 +20,25 @@ theorem budget_fixedpoint {θ z : ℝ} (h : admissible θ z) (d : ℕ) :
   constructor
   · simp only [G, prod_range_succ, mutation, coalescence]
     dsimp [den] at *
+    push_cast at *
     field_simp
     ring
   constructor
   · simp only [U, G, L, prod_range_succ, sum_range_succ, mutation, coalescence]
     dsimp [den] at *
+    push_cast at *
     field_simp
     ring
   · simp only [H, U, G, L, V, prod_range_succ, sum_range_succ, mutation, coalescence]
     dsimp [den] at *
+    push_cast at *
     field_simp
     ring
 
 theorem prefMoment_terminal (θ z : ℝ) (f M : ℕ) :
     prefMoment θ z f 0 M 0 = 1 ∧ prefMoment θ z f 0 M 1 = 0 ∧
       prefMoment θ z f 0 M 2 = 0 := by
-  simp [prefMoment, siteF, jone, jzero]
+  simp [prefMoment, siteF, jone, jzero, apply_ite Prod.fst, mul_ite]
 
 theorem prefMoment_nofuel (θ z : ℝ) (d M p : ℕ) :
     prefMoment θ z 0 (d+1) M p = 0 := by
@@ -61,22 +64,38 @@ theorem prefMoment_step (θ z : ℝ) (f d M : ℕ) :
       (mutation θ (d+1)).1*z *
         (prefMoment θ z f (d+1) M 2 + 2*prefMoment θ z f (d+1) M 1 +
           prefMoment θ z f (d+1) M 0) := by
+  have step (p : ℕ) :
+      prefMoment θ z (f+1) (d+1) (M+1) p =
+        (coalescence θ (d+1)).1 * prefMoment θ z f d (M+1) p +
+          (mutation θ (d+1)).1*z *
+            ∑ s ∈ range (M+1), ((s : ℝ)+1)^p * z^s * (siteF θ f (d+1) s).1 := by
+    unfold prefMoment
+    rw [sum_range_succ' _ (M+1), sum_range_succ' _ (M+1)]
+    rw [mul_add, add_right_comm (_ * _) (_ * _) (_ * _)]
+    apply congrArg₂ (· + ·)
+    · rw [mul_sum, mul_sum, ← sum_add_distrib]
+      apply sum_congr rfl
+      intro s hs
+      simp only [siteF, jadd, jmul, Nat.cast_add, Nat.cast_one, pow_succ]
+      ring
+    · simp only [siteF, jadd, jmul, jzero]
+      ring
   constructor
-  · simp only [prefMoment, sum_range_succ', siteF, jadd, jmul, jzero,
-      Nat.cast_zero, Nat.cast_add, Nat.cast_one, pow_zero, pow_succ,
-      mul_zero, zero_mul, zero_add, add_zero, one_mul, mul_one]
-    simp_rw [mul_add, add_mul, sum_add_distrib, ← mul_sum, ← sum_mul]
-    ring
+  · simpa only [prefMoment, pow_zero] using step 0
   constructor
-  · simp only [prefMoment, sum_range_succ', siteF, jadd, jmul, jzero,
-      Nat.cast_zero, Nat.cast_add, Nat.cast_one, pow_zero, pow_one, pow_succ,
-      mul_zero, zero_mul, zero_add, add_zero, one_mul, mul_one]
-    simp_rw [mul_add, add_mul, sum_add_distrib, ← mul_sum, ← sum_mul]
+  · rw [step]
+    unfold prefMoment
+    rw [← sum_add_distrib]
+    congr 2
+    apply sum_congr rfl
+    intro s hs
     ring
-  · simp only [prefMoment, sum_range_succ', siteF, jadd, jmul, jzero,
-      Nat.cast_zero, Nat.cast_add, Nat.cast_one, pow_zero, pow_succ,
-      mul_zero, zero_mul, zero_add, add_zero, one_mul, mul_one]
-    simp_rw [add_sq, mul_add, add_mul, sum_add_distrib, ← mul_sum, ← sum_mul]
+  · rw [step]
+    unfold prefMoment
+    rw [mul_sum _ _ 2, ← sum_add_distrib, ← sum_add_distrib]
+    congr 2
+    apply sum_congr rfl
+    intro s hs
     ring
 
 /-- Exact geometric-product moment majorants for every finite event budget. -/
@@ -171,7 +190,7 @@ theorem weighted_envelope_bound {θ z : ℝ} (h : admissible θ z) (d M : ℕ) :
   have h0 := mul_le_mul_of_nonneg_left hm.1 (sq_nonneg (C θ d))
   have h2 := div_le_div_of_nonneg_right hm.2.2 (sq_nonneg θ)
   dsimp [tailConstant, H] at h2 ⊢
-  nlinarith
+  exact (add_le_add h0 h2).trans_eq (by ring)
 
 theorem tail_envelope_bound {θ z : ℝ} (h : admissible θ z) (d M N : ℕ) :
     (∑ s ∈ (range (N+1)).filter (fun s => M < s), envelope θ d s) ≤

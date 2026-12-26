@@ -1,8 +1,9 @@
 module
 public import Mathlib
 @[expose] public section
-namespace WeightedFitChallenge
 open scoped BigOperators
+
+namespace WeightedFit
 
 -- Independent definitions; this file imports no proof-library module.
 
@@ -98,9 +99,14 @@ def fibre (t : ℝ) : Six :=
 noncomputable def profile : Fin 15 → ℝ :=
   ![2/29,2/19,2/19,1/5,1/5,3/5,1/15,1/15,1/5,2/19,1/15,1/15,1/5,2/19,2/29]
 
-noncomputable def weightedFit {Q : Type*} [Fintype Q] (a b : Q → Fin 3) (u v : Q → ℝ) : ℝ :=
+noncomputable def weightedFit {Q : Type*} [finite : Fintype Q] (a b : Q → Fin 3) (u v : Q → ℝ) : ℝ :=
   (∑ q, (if a q = b q then 2 else -1) * u q * v q) /
   (∑ q, ((u q)^2 + (v q)^2))
+
+noncomputable def localQuartetWeight (i p : ℝ) : ℝ := 2*i/(p+2*i)
+
+def catMatched (l : Six) : Prop :=
+  l 0 = l 1 ∧ l 4 = l 5 ∧ l 2 = l 0 + l 6 ∧ l 3 = l 4 + l 8
 
 abbrev Seven := Fin 11 → ℝ
 
@@ -205,17 +211,17 @@ def CatChartCondition (l : Six) : Prop :=
   l 0 ≠ l 1 ∨ l 4 ≠ l 5 ∨
     (l 0 = l 1 ∧ l 4 = l 5 ∧ l 2 = l 0 + l 6 ∧ l 3 = l 4 + l 8)
 
-noncomputable def localQuartetWeight (i p : ℝ) : ℝ := 2*i/(p+2*i)
-
-def catMatched (l : Six) : Prop :=
-  l 0 = l 1 ∧ l 4 = l 5 ∧ l 2 = l 0 + l 6 ∧ l 3 = l 4 + l 8
-
 def HomotheticSeven (l m : Seven) : Prop := ∃ r : ℝ, 0 < r ∧ ∀ i, m i = r*l i
 
 noncomputable def catSevenWeight (l : Seven) (q : Fin 35) : ℝ :=
-  2*catSevenI l q/(catSevenP l q+2*catSevenI l q)
+  localQuartetWeight (catSevenI l q) (catSevenP l q)
 
-theorem weightedFit_one_iff {Q : Type*} [Fintype Q] [Nonempty Q]
+end WeightedFit
+
+namespace WeightedFitChallenge
+open WeightedFit
+
+theorem weightedFit_one_iff {Q : Type*} [finite : Fintype Q] [nonempty : Nonempty Q]
     (a b : Q → Fin 3) (u v : Q → ℝ)
     (hu : ∀ q, 0<u q) (hv : ∀ q, 0<v q) :
     weightedFit a b u v=1 ↔ ∀ q, a q=b q ∧ u q=v q := by

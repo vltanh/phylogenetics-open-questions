@@ -1,8 +1,10 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: When do rooted triplets have a unique network witness?
-  description: Uniqueness under two binary network conventions, triangle fibers and
-    exact counts for signed triplet observations.
+  description: Binary degree and side counts, exact canonical graph encodings, finite isomorphism classes under
+    a vertex cap, the branching-excess size and count bounds, triangle-choice multiplicity, and the five-taxon
+    recurrence example.
   authors:
   - Formal Phylogenetics research project
   responsible_maintainers:
@@ -19,9 +21,8 @@ sources:
 - title: When do rooted triplets have a unique network witness?
   type: original-proof
   relationship: other
-  location: ../../../docs/paper.pdf
-- title: Level-k Phylogenetic Networks Are Constructable from a Dense Triplet Set
-    in Polynomial Time
+  location: docs/paper.pdf
+- title: Level-k Phylogenetic Networks Are Constructable from a Dense Triplet Set in Polynomial Time
   type: article
   relationship: background
   id: doi:10.1007/978-3-642-02441-2_25
@@ -33,68 +34,86 @@ sources:
   type: article
   relationship: background
   id: doi:10.1109/TCBB.2009.22
-- title: On the challenge of reconstructing level-1 phylogenetic networks from triplets
-    and clusters
+- title: On the challenge of reconstructing level-1 phylogenetic networks from triplets and clusters
   type: article
   relationship: background
   id: doi:10.1007/s00285-016-1068-3
+- title: On encodings of phylogenetic networks of bounded level
+  type: article
+  relationship: background
+  location: https://arxiv.org/abs/0906.4324
 related_formalizations: []
 status:
-  scope: Eight draft targets on infinite witnesses, contraction fibers, full-data
-    characterization, finite isomorphism classes and the positive level-one count.
-  sorry_count: 8
+  scope: Binary degree and side counts, exact canonical graph encodings, finite isomorphism classes under a
+    vertex cap, the branching-excess size and count bounds, triangle-choice multiplicity, and the five-taxon
+    recurrence example.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6
     framework: OpenAI Codex
-    tool_setup: Mathematical proof review, independent finite verification and static
-      metadata and source inspection.
 fidelity:
-  divergences: The general signed generator DP is in the manuscript and Python. Lean
-    models exact finite classes via canonical graphs and gives the explicit level-one
-    recurrence. Its counting complexity and generator symmetry proofs remain paper
-    arguments.
+  divergences: The manuscript establishes the exit hierarchy used as a hypothesis in Lean, the full triangle
+    fibre, the padding and full-data uniqueness claims, and the correctness and complexity of the general recurrences.
+    The Lean legal graph class extends the binary convention to a degenerate singleton for recursion.
 review:
-  status: agent-reviewed
-  notes: Independent review of the two-exit and single-exit gadgets. Full switching
-    enumeration and a separate degree-constrained graph generator tested the counting
-    algorithms.
+  status: source reviewed and kernel verified
+  reviewers:
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted twelve scoped targets.
 alignment:
   namespace: TripletUniquenessChallenge
   statements:
-  - source: Theorem 1, degree-convention witnesses
-    lean: TripletUniquenessChallenge.unbounded_witnesses
+  - lean: TripletUniquenessChallenge.sum_indegrees
+    source: Theorem 4, total indegree
     module: TripletUniqueness.Solution
-    status: draft
-  - source: Theorem 1, uncapped reduced competition
-    lean: TripletUniquenessChallenge.reduced_uncapped
+    status: proved
+  - lean: TripletUniquenessChallenge.sum_outdegrees
+    source: Theorem 4, total outdegree
     module: TripletUniqueness.Solution
-    status: draft
-  - source: Theorem 2, triangle fiber cardinality
-    lean: TripletUniquenessChallenge.triangle_count
+    status: proved
+  - lean: TripletUniquenessChallenge.binary_degree_identity
+    source: Theorem 4, binary vertex count
     module: TripletUniqueness.Solution
-    status: draft
-  - source: Theorem 2, equality of switched trees
-    lean: TripletUniquenessChallenge.triangle_tree_sets
+    status: proved
+  - lean: TripletUniquenessChallenge.reduced_size_of_exit_budget
+    source: Theorem 4, vertex cap from the exit hierarchy certificate
     module: TripletUniqueness.Solution
-    status: draft
-  - source: Corollary 3, structural characterization
-    lean: TripletUniquenessChallenge.full_characterization
+    status: proved
+  - lean: TripletUniquenessChallenge.generator_sides_bound
+    source: Theorem 4, side count for a generator with a given arc balance
     module: TripletUniqueness.Solution
-    status: draft
-  - source: Theorem 4, bounded vertex count
-    lean: TripletUniquenessChallenge.reduced_size
+    status: proved
+  - lean: TripletUniquenessChallenge.triangle_choices
+    source: Theorem 2, count of the three choices at each split
     module: TripletUniqueness.Solution
-    status: draft
-  - source: Theorem 4, canonical isomorphism classes
-    lean: TripletUniquenessChallenge.reduced_count
+    status: proved
+  - lean: TripletUniquenessChallenge.iso_vertex_count
+    source: Theorem 1, vertex count as an isomorphism invariant
     module: TripletUniqueness.Solution
-    status: draft
-  - source: Section 4, positive level-one counting recurrence
-    lean: TripletUniquenessChallenge.positive_recurrence
+    status: proved
+  - lean: TripletUniquenessChallenge.canon_eq_iff_iso
+    source: Theorem 4, canonical equality exactly for labelled isomorphism
     module: TripletUniqueness.Solution
-    status: draft
+    status: proved
+  - lean: TripletUniquenessChallenge.bounded_code_representatives
+    source: Theorem 4, finite classes of bounded legal networks
+    module: TripletUniqueness.Solution
+    status: proved
+  - lean: TripletUniquenessChallenge.sample_count
+    source: Section 2, five-label example with one reduced and three binary witnesses in the recurrence
+    module: TripletUniqueness.Solution
+    status: proved
+  - lean: TripletUniquenessChallenge.orientation_selects_min
+    source: Section 4, root-side orientation by minimum label
+    module: TripletUniqueness.Solution
+    status: proved
+  - lean: TripletUniquenessChallenge.reduced_count_of_exit_budget
+    source: Theorem 4, finite reduced isomorphism classes from the exit hierarchy certificate
+    module: TripletUniqueness.Solution
+    status: proved

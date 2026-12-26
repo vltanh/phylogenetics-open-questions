@@ -3,11 +3,11 @@ import Mathlib
 namespace TropicalLineSearchChallenge
 open Set
 
-def profile (C P Q : ℝ) : ℝ := C - P ^ 2 / Q
+noncomputable def profile (C P Q : ℝ) : ℝ := C - P ^ 2 / Q
 
 def quadratic (A B C t : ℝ) : ℝ := A * t ^ 2 + B * t + C
 
-def ratio (a b c d e t : ℝ) : ℝ := (a * t + b) ^ 2 / (c * t ^ 2 + 2 * d * t + e)
+noncomputable def ratio (a b c d e t : ℝ) : ℝ := (a * t + b) ^ 2 / (c * t ^ 2 + 2 * d * t + e)
 
 def candidate (a b c d e l r t : ℝ) : Prop :=
   t = l ∨ t = r ∨

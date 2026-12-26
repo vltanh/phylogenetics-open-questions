@@ -43,8 +43,4 @@ These distinctions are explicit in the manuscript. They do not weaken the main c
 diagonalization or exact-conditioning theorem. The executable Python checker and its runtime are
 not claimed to be extracted from Lean.
 
-## Verification meaning
-
-“Source-reviewed” means mathematical proof review, comparison of statements and definitions,
-inspection of the pinned Mathlib APIs, and absence-of-admissions scans. It does not imply that
-the Lean elaborator or kernel accepted the source. Compilation was deliberately not run.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

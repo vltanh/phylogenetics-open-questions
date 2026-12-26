@@ -22,8 +22,8 @@ theorem survival_formula (k t : ℕ) (hk : 2 ≤ k) :
     have h3 : (k:ℝ)+(t:ℝ)-1 ≠ 0 := by linarith
     have h4 : (k:ℝ)+(t:ℝ) ≠ 0 := by linarith
     have h5 : (k:ℝ)+(t:ℝ)+1 ≠ 0 := by positivity
-    simp only [survival, ih, Nat.cast_add, Nat.cast_one]
-    field_simp
+    simp only [survival, ih, Nat.cast_add, Nat.cast_one, ← add_assoc, add_sub_cancel_right]
+    field_simp [h1,h2,h3,h4,h5]
     <;> ring
 
 theorem cherry_tail_formula (k t : ℕ) (hk : 2 ≤ k) :
