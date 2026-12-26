@@ -1,0 +1,356 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype,xcolor}
+\usepackage[colorlinks=true,allcolors=blue!45!black]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\supp}{\mathcal S}
+\newcommand{\code}{\mathcal C}
+\newcommand{\dist}{d_{\mathrm H}}
+\DeclareMathOperator{\norm}{norm}
+\title{A sharp marker-cut criterion for robust abundance aggregation}
+\author{The-Anh Vu-Le}
+\date{Source-reviewed draft, 29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+How should abundance profiles from different marker genes be combined when
+markers observe different taxon sets and some whole-gene profiles are unreliable?
+For exact positive population profiles and known positive detection efficiencies,
+we characterize recovery under arbitrary whole-marker errors and flagged
+erasures. The minimum distance of the conditional-profile code is the minimum
+number of marker supports crossing a nontrivial taxon cut. Consequently,
+correction of every pattern of at most $r$ errors and $e$ erasures is possible
+exactly when every cut is crossed by at least $2r+e+1$ markers. A decoder multiplies
+ratios along $2r+1$ marker-disjoint paths and takes their strict majority.
+It has a polynomial implementation using standard integral max flow. The
+result answers a precise robust, incomplete-profile case of TIPP's 2014
+aggregation question; it does not assert exact recovery from finite noisy read
+counts. A matching Lean proof draft, independent Palomar statements, and an
+exact-rational prototype accompany the paper. Lean compilation and Comparator
+execution have not been performed.
+\end{abstract}
+
+\section{Question, model, and contribution}
+
+Nguyen et al.\ \cite{tipp} estimate abundance by pooling the reads assigned to
+their marker genes and suggest combining the individual marker distributions
+more carefully. This is catalogue question \texttt{tipp.3}. TIPP3 still describes
+pooling read classifications for its final abundance profile \cite{tipp3}.
+Here the goal is a complete recovery criterion for one explicit aggregation
+model, together with an implementable certificate-based combiner.
+
+Let $T$ be a finite taxon set, $|T|\ge2$, and $G$ a finite set of marker indices.
+Marker $g$ observes a known support $S_g\subseteq T$. Equal supports at distinct
+indices are retained as distinct markers. Empty and singleton supports are
+allowed, although they contain no comparative information. The unknown positive
+weights are $x_i>0$, with desired composition
+\[
+ \norm(x)_i=x_i/\sum_{j\in T}x_j.
+\]
+An uncorrupted nonempty marker reports
+\begin{equation}\label{eq:model}
+ q_{gi}=\frac{w_{gi}x_i}{\sum_{j\in S_g}w_{gj}x_j},\qquad i\in S_g,
+\end{equation}
+where the efficiencies $w_{gi}>0$ are known. The special case $w_{gi}=1$ is
+conditional sampling on $S_g$. Multiplicative efficiency models have an
+established metagenomic interpretation \cite{mclaren}; estimating those
+efficiencies is a separate task. Arbitrary marker-level total yields disappear
+on conditioning. No independence assumption is made between markers.
+
+The statistical scope matters. Equation~\eqref{eq:model} describes exact
+population profiles, or exactly represented idealized inputs. Ordinary finite
+read counts fluctuate even at good markers and do not satisfy it exactly.
+Unknown support, unknown efficiency, genuine zero abundance, and systematic
+taxonomic coarsening require additional models. The present results do not
+identify unknown species or establish a finite-sample advantage over TIPP.
+
+The proof uses familiar ingredients: finite-code error/erasure correction,
+hypergraph cuts, integral flow, and disjoint-path majority. The latter has a
+classical fault-tolerant communication precedent \cite{dolev}. Robust group
+synchronization already treats adversarial pairwise data \cite{lerman}, and
+higher-order synchronization treats hyperedge measurements \cite{duncan}.
+We claim the explicit conditional-marker formulation, its exact marker-budget
+criterion, and its application to abundance aggregation, not the invention of
+these general principles. A literature search found no identical TIPP-facing
+cut characterization, but this is a novelty assessment rather than a priority
+certificate.
+
+\section{From normalized profiles to a finite code}
+
+For a support $A$, define a ratio profile $C_A(x)$ on ordered taxon pairs:
+it is $x_i/x_j$ if $i,j\in A$, and zero otherwise. The complete codeword is
+$\code(x)=(C_{S_g}(x))_{g\in G}$. A disagreement is one whole marker whose ratio
+profile differs, regardless of how many of its individual ratios differ.
+Two weight vectors are projectively equal, written $x\sim y$, if
+$x_i y_j=y_i x_j$ for every $i,j$.
+
+\begin{lemma}[Calibration]\label{lem:calibration}
+For positive $x,w$ and $i,j\in S_g$, the measured profile in
+\eqref{eq:model} satisfies
+\[
+ \frac{q_{gi}/w_{gi}}{q_{gj}/w_{gj}}=\frac{x_i}{x_j}.
+\]
+\end{lemma}
+\begin{proof}
+The denominator in \eqref{eq:model} is positive. Cancel it and the two positive
+efficiencies. Thus a known calibrated profile gives exactly the code symbol.
+\end{proof}
+
+\begin{lemma}[Composition equality]\label{lem:composition}
+For positive weight vectors on a nonempty finite taxon set,
+$x\sim y$ if and only if $\norm(x)=\norm(y)$.
+On any support $A$, $C_A(x)=C_A(y)$ if and only if
+$x_i y_j=y_i x_j$ for all $i,j\in A$.
+\end{lemma}
+\begin{proof}
+All denominators are positive. Equality of ratios is equivalent to cross
+multiplication. If every global cross product agrees, summing
+$x_i y_j=y_i x_j$ over $j$ gives equality of normalized coordinates.
+Conversely, multiply the normalized-coordinate equalities for $i$ and $j$
+by their totals and eliminate the common positive totals.
+\end{proof}
+
+For $\varnothing\ne A\subsetneq T$, let
+\[
+ \partial A=\{g:S_g\cap A\ne\varnothing,\ S_g\setminus A\ne\varnothing\},
+ \qquad \lambda=\min_{\varnothing\ne A\subsetneq T}|\partial A|.
+\]
+This is the unweighted minimum cut of the support hypergraph, counting marker
+indices with multiplicity.
+
+\begin{theorem}[Exact profile-code distance]\label{thm:distance}
+The minimum Hamming distance between codewords of distinct positive
+compositions is exactly $\lambda$. More explicitly:
+\begin{enumerate}
+\item If $x\not\sim y$, some nontrivial $A$ satisfies
+$\partial A\subseteq\{g:C_{S_g}(x)\ne C_{S_g}(y)\}$.
+\item For every nontrivial $A$, the vectors $x_i=1$ and
+$y_i=2$ on $A$, $y_i=1$ on $T\setminus A$, are not projectively equal and
+disagree at exactly $\partial A$.
+\end{enumerate}
+Equivalently, for every integer $k\ge0$, all distinct positive compositions
+have distance at least $k$ exactly when all nontrivial cuts have at least $k$
+crossing markers.
+\end{theorem}
+\begin{proof}
+Choose taxa $a,b$ with $x_a y_b\ne y_a x_b$, and let
+$A=\{i:y_i/x_i=y_a/x_a\}$. Then $a\in A$ and $b\notin A$.
+If a marker crosses $A$ and its two profiles agree, choose
+$i\in S_g\cap A$ and $j\in S_g\setminus A$. Equality of the local ratios
+implies $y_i/x_i=y_j/x_j$, contradicting the definition of $A$.
+This proves the lower bound. For the stated two-level construction, $y$ is
+constant on every support that does not cross $A$, so its conditional ratios
+equal those of $x$. A crossing support contains one level of each kind and
+therefore disagrees. A pair on opposite sides also proves $x\not\sim y$.
+The finite minimum over cuts is thus attained by an explicit positive pair.
+\end{proof}
+
+An uncovered taxon gives a zero cut, so additional data cannot recover its
+relative abundance without an extra assumption. Disconnected marker-support
+components have the same obstruction. No universal marker is necessary:
+overlapping small supports can give arbitrarily large $\lambda$.
+
+\section{Sharp errors and erasures}
+
+An erased set $E\subseteq G$ is flagged and visible to the decoder. At most $r$
+of the remaining symbols may be replaced arbitrarily. We permit arbitrary
+ratio-array replacements, a model at least as strong as corrupting normalized
+positive profiles. A pair of codewords is \emph{confusable} if some common
+erased set with $|E|\le e$ and one report agree with each candidate at all but
+at most $r$ nonerased markers.
+
+\begin{lemma}[Error/erasure ambiguity]\label{lem:ambiguity}
+For arbitrary functions $u,v$ from a finite marker set to any alphabet,
+$u$ and $v$ are confusable with budgets $(r,e)$ if and only if
+$\dist(u,v)\le2r+e$.
+\end{lemma}
+\begin{proof}
+For necessity, every disagreement between $u$ and $v$ lies in the erased set
+or one of their two sets of errors relative to the common report.
+Their union has size at most $e+2r$.
+For sufficiency, let $D=\{g:u_g\ne v_g\}$. Erase a subset of $D$ of size
+$\min(e,|D|)$, leaving $R$ with $|R|\le2r$. Choose
+$B\subseteq R$ with $|B|=\min(r,|R|)$ and put $z_g=v_g$ on $B$ and
+$z_g=u_g$ elsewhere. Outside the erased set, $z$ differs from $u$ only on $B$
+and from $v$ only on $R\setminus B$, each of size at most $r$.
+This includes $e\ge|D|$, when every disagreement is erased.
+\end{proof}
+
+\begin{theorem}[Sharp robust identifiability]\label{thm:robust}
+Every positive composition is uniquely determined under every pattern of
+at most $r$ arbitrary whole-marker errors and $e$ flagged erasures if and
+only if
+\[
+ \lambda\ge2r+e+1.
+\]
+\end{theorem}
+\begin{proof}
+If the inequality holds, Theorem~\ref{thm:distance} and
+Lemma~\ref{lem:ambiguity} exclude any two distinct compatible compositions.
+If it fails, choose a deficient cut and the two explicit positive vectors from
+Theorem~\ref{thm:distance}. Lemma~\ref{lem:ambiguity} constructs an ambiguous
+report. Moreover, this report is a coordinatewise hybrid of two valid positive
+profiles, so the impossibility remains valid even when every unflagged report
+must itself be a valid conditional profile. Lemma~\ref{lem:composition}
+translates projective uniqueness into composition uniqueness.
+\end{proof}
+
+\section{A decoder with explicit certificates}
+
+A marker path from $a$ to $b$ is an alternating sequence
+$a=v_0,g_1,v_1,\ldots,g_\ell,v_\ell=b$, with
+$v_{j-1},v_j\in S_{g_j}$. Its reported product is
+$\prod_{j=1}^{\ell}z_{g_j}(v_{j-1},v_j)$.
+Distinct paths in a certificate must use disjoint sets of marker indices;
+taxa may be shared. The empty path has product one.
+
+\begin{lemma}[Telescoping and corruption accounting]\label{lem:paths}
+An uncorrupted path has product $x_a/x_b$. Among any family of
+marker-disjoint paths, at most $|B|$ paths contain a marker in $B$.
+\end{lemma}
+\begin{proof}
+The ratio product telescopes, with positive intermediate weights cancelling.
+For the second claim, select one bad marker from each contaminated path.
+Marker disjointness makes this selection injective into $B$.
+\end{proof}
+
+\begin{theorem}[Certified decoder]\label{thm:decoder}
+Suppose the observed arrays agree with $\code(x)$ outside $B\cup E$, where
+$|B|\le r$. Given $2r+1$ marker-disjoint paths from $a$ to $b$ avoiding $E$,
+the strict majority of their reported products exists and equals $x_a/x_b$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:paths}, at most $r$ products are contaminated and at least
+$r+1$ are exactly $x_a/x_b$. A strict majority value is unique, because the
+occurrence sets of two different values are disjoint and cannot both occupy
+more than half the index set. Thus arbitrary, mutually dependent corruption
+of all ratios within each of the $r$ bad markers is tolerated.
+\end{proof}
+
+\begin{corollary}[Full abundance recovery]\label{cor:normalize}
+Fix a root taxon $b$. If the certificates of Theorem~\ref{thm:decoder} are
+provided for every taxon $a$, normalizing the recovered values $x_a/x_b$
+returns $\norm(x)$.
+\end{corollary}
+\begin{proof}
+Their sum is $(\sum_a x_a)/x_b>0$, so the common factor $1/x_b$ cancels.
+\end{proof}
+
+\paragraph{Producing certificates: standard external flow dependency.}
+Remove the flagged markers. For each remaining $g$, introduce $g_{\rm in}$
+and $g_{\rm out}$ and an arc of capacity one from in to out. For every
+$i\in S_g$, add arcs $i\to g_{\rm in}$ and $g_{\rm out}\to i$ of capacity
+$M=|G|+1$. A taxon cut can be extended to a network cut whose unit arcs are
+exactly its crossing markers: put both marker vertices on its support's side
+for a noncrossing marker, and put in on the source side and out on the target
+side for a crossing marker. Conversely, any network cut of capacity below
+$M$ cannot cut an incidence arc, and must cut the unit arc of each crossing
+marker. Thus the minimum network cut equals the minimum separating marker cut.
+
+Theorem~\ref{thm:robust}'s hypothesis leaves every cut at least $2r+1$ after
+at most $e$ markers are erased. Integral max-flow/min-cut \cite{ford} therefore
+provides the required paths to the root. Unit marker arcs ensure that paths
+share no marker. This is a standard graph-algorithm dependency, supplied here
+with its reduction, not a theorem formalized in the Lean project. The numbered
+decoder theorem takes actual certificates and proves the complete recovery
+claim from them; it does not assume that an abstract decoder is correct.
+
+Let $n=|T|$, $m=|G|$, $p=\sum_g|S_g|$, and $k=2r+1$. An augmenting-path
+implementation can stop after $k$ unit augmentations for each of $n-1$ targets.
+Network construction, breadth-first search, and flow decomposition give
+$O(nk(p+n+m))$ elementary graph operations. Ratios are evaluated on demand;
+there is no need to materialize all $|S_g|^2$ pairs. At most $m$ marker steps
+occur across one target's disjoint paths. Even a quadratic strict-majority
+selection adds $O(nk^2)$ equality comparisons, absorbed by the preceding bound
+on successful instances since $k\le m$. A streamed implementation uses
+$O(p+n+m)$ working storage. The accompanying prototype retains every target's
+certificate for inspection and uses an additional $O(nm)$ storage.
+These are arithmetic/graph-operation bounds, not bit-complexity claims;
+exact rational numerator and denominator lengths can grow along paths.
+
+\section{Example, verification, and remaining work}
+
+Take four taxa, one marker for each pair (the six edges of $K_4$), and true
+weights $(1,2,3,5)$. Every marker is incomplete, but the minimum marker cut is
+three. Thus one arbitrary marker profile can be corrected. With unit
+efficiencies, replace the profile on pair $\{0,1\}$ by $(99/100,1/100)$.
+The exact prototype recovers $(1,2,3,5)/11$. Equal-depth pooling instead gives
+\[
+ (211/900,\ 487/4200,\ 23/80,\ 365/1008).
+\]
+This is an algebraic illustration of the model, not a biological benchmark.
+
+The deterministic check suite executes 181,369 exact comparisons: all
+three-taxon support families and many positive profile pairs; every two-level
+cut witness; small error/erasure ambiguity instances; direct cuts versus flow;
+and calibrated decoding with corrupted and erased markers on up to six taxa.
+Repeated supports, empty supports, and disconnected designs are included.
+
+The Lean project uses the same positive weights, conditional calibration,
+marker-level disagreement, adversarial error/erasure definition, and explicit
+paths as this paper. The distance statement is expressed by its equivalent
+``all distances at least $k$ iff all cuts at least $k$'' form, together with
+exact two-level attainment. All numbered results are represented. Twelve
+Palomar targets have independent copied definitions and literal matching
+Challenge/Solution signatures. There are no proof-development holes or custom
+axiom declarations in the source; this is a source-reviewed, uncompiled draft.
+Compilation, the enforcing axiom audit, and Comparator remain to be run.
+
+\begin{center}\small
+\begin{tabular}{ll}\toprule
+Paper & Lean declarations in \texttt{MarkerAggregation}\\\midrule
+Lemma 1 & \texttt{calibrated\_ratio}\\
+Lemma 2 & \texttt{sameGlobal\_iff\_normalized\_eq}, \texttt{sameRatios\_iff\_profile\_eq}\\
+Theorem 3 & \texttt{cut\_subset\_disagreements}, \texttt{twoLevel\_distance},\\
+ & \texttt{twoLevel\_not\_same}, \texttt{distanceBound\_iff\_cutBound}\\
+Lemma 4 & \texttt{confusable\_iff\_distance\_le}\\
+Theorem 5 & \texttt{robust\_iff\_cut}\\
+Lemma 6 & \texttt{path\_product\_exact}, \texttt{contaminated\_paths\_le}\\
+Theorem 7 & \texttt{decoder\_correct}\\
+Corollary 8 & \texttt{normalize\_ratios}\\\bottomrule
+\end{tabular}
+\end{center}
+
+The full TIPP aggregation question remains open beyond this model. Immediate
+next steps are confidence bounds for finite noisy counts, efficiency
+calibration, and treatment of sampling zeros and taxonomically coarsened
+profiles. Replacing exact majority by a robust approximate-ratio estimator
+requires a separate error analysis; the present implementation intentionally
+reports failure if it finds no exact majority. The graph criterion is useful
+as a redundancy diagnostic and design certificate before such statistical
+extensions are attempted.
+
+\paragraph{Credits.} The-Anh Vu-Le directed the project. OpenAI ChatGPT
+(GPT-6 Astra Pro, multi-agent session) developed the argument, proof draft,
+implementation, and manuscript. Source review by agents is not human peer
+review or Lean kernel verification.
+
+\begin{thebibliography}{9}\small
+\bibitem{tipp} N.-P. Nguyen, S. Mirarab, B. Liu, M. Pop, and T. Warnow.
+TIPP: taxonomic identification and phylogenetic profiling.
+\emph{Bioinformatics} 30 (2014), 3548--3555.
+\href{https://doi.org/10.1093/bioinformatics/btu721}{doi:10.1093/bioinformatics/btu721}.
+\bibitem{tipp3} C. Shen, E. Wedell, M. Pop, and T. Warnow. TIPP3 and TIPP3-fast: Improved abundance
+profiling in metagenomics. \emph{PLOS Computational Biology} (2025), e1012593.
+\href{https://doi.org/10.1371/journal.pcbi.1012593}{doi:10.1371/journal.pcbi.1012593}.
+\bibitem{mclaren} M. R. McLaren, A. D. Willis, and B. J. Callahan.
+Consistent and correctable bias in metagenomic sequencing experiments.
+\emph{eLife} 8 (2019), e46923.
+\href{https://doi.org/10.7554/eLife.46923}{doi:10.7554/eLife.46923}.
+\bibitem{lerman} G. Lerman and Y. Shi. Robust group synchronization via
+cycle-edge message passing. \emph{Foundations of Computational Mathematics} 22 (2022), 1665--1741.
+\href{https://doi.org/10.1007/s10208-021-09532-w}{doi:10.1007/s10208-021-09532-w}.
+\bibitem{duncan} A. L. Duncan and J. Kileel. Higher-order group synchronization.
+\emph{Research in the Mathematical Sciences} 13 (2026), 48.
+\href{https://doi.org/10.1007/s40687-026-00627-w}{doi:10.1007/s40687-026-00627-w}.
+\bibitem{dolev} D. Dolev. The Byzantine generals strike again.
+\emph{Journal of Algorithms} 3 (1982), 14--30.
+\href{https://doi.org/10.1016/0196-6774(82)90004-9}{doi:10.1016/0196-6774(82)90004-9}.
+\bibitem{ford} L. R. Ford Jr. and D. R. Fulkerson. Maximal flow through a network.
+\emph{Canadian Journal of Mathematics} 8 (1956), 399--404.
+\href{https://doi.org/10.4153/CJM-1956-045-5}{doi:10.4153/CJM-1956-045-5}.
+\end{thebibliography}
+\end{document}
