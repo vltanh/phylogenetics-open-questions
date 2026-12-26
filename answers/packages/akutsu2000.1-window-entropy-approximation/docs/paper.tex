@@ -1,0 +1,184 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\NP}{\mathrm{NP}}
+\newcommand{\RP}{\mathrm{RP}}
+\newcommand{\PP}{\mathrm P}
+\title{Approximation limits for gapless local alignment under information content}
+\author{}
+\date{}
+\begin{document}\maketitle
+\begin{abstract}
+A polynomial algorithm achieving any positive constant fraction of optimal average information content would imply $\PP=\NP$, even for equal-length binary strings with uniform background. An expected constant fraction would imply $\RP=\NP$. The reduction encodes projection constraints by periodic binary words. Long separators prevent a window from taking data from different labels, and different periods control correlations even across arbitrarily shifted boundaries. For a fixed positive background, a randomized algorithm attains an expected fraction of order $1/M$ where $M$ is the largest number of distinct windows in a row. A deterministic algorithm for fixed alphabets attains $1/L$ where $L$ is the window width.
+\end{abstract}
+
+\section{The score}
+Choose a contiguous width-$L$ window in each of $N$ finite strings over a common alphabet, with $N,L>0$ and every string of length at least $L$. Write $p_{ja}$ for the empirical frequency of letter $a$ at column $j$ of the selected windows. A positive rational background $q$ has total mass one. The score is
+\[
+ I=\frac1{L\ln 2}\sum_j D(p_j\|q),\qquad
+ D(p\|q)=\sum_a p_a\ln(p_a/q_a),
+\]
+with zero contribution from absent letters. There are no pseudocounts. Akutsu, Arimura and Shimozono \cite{AAS,hard} gave APX-hardness and asked whether a constant approximation fraction is possible \cite[Sec.~6]{hard}. The additive guarantee of Li, Ma and Wang \cite{LMW} yields a relative bound when $\OPT=\max I$ is bounded below by a known positive constant.
+
+\begin{theorem}\label{th:hard}
+For any fixed $0<\rho\le1$, a deterministic polynomial-time algorithm returning legal windows with $I\ge\rho\OPT$ implies $\PP=\NP$. A randomized polynomial-time algorithm returning legal windows with $\EE I\ge\rho\OPT$ implies $\RP=\NP$. Both implications hold for the uniform binary background and strings of equal length.
+\end{theorem}
+
+\begin{lemma}[Quadratic comparison]\label{lem:bounds}
+Put $E=L^{-1}\sum_{j,a}(p_{ja}-q_a)^2/q_a$ and $R=1/\min_a q_a>1$. For $\phi(z)=z\ln z-z+1$ and $\gamma(R)=\phi(R)/(R-1)^2$,
+\[
+ \gamma(R)E\le(\ln 2)I\le E.
+\]
+For uniform binary $q$ the bounds improve to $E/2\le(\ln 2)I\le(\ln 2)E$.
+\end{lemma}
+\begin{proof}
+Summing $q_a\phi(p_a/q_a)$ cancels the affine terms. The upper bound is $\ln z\le z-1$ multiplied by $z$, with equality in the resulting bound at zero. The difference $(z-1)^2/2-\phi(z)$ increases on $[0,\infty)$ by the same logarithm inequality and continuity. Thus $\gamma(R)\le1/2$ and $\phi(z)\ge (z-1)^2/2$ on $[0,1]$. On $(1,\infty)$ the derivative of $\gamma$ has the sign of $2(z-1)-(z+1)\ln z$. This is nonpositive since $\ln z-1+1/z\ge0$ is the derivative of $(z+1)\ln z-2(z-1)$.
+
+For a binary column let $u=p_0-p_1$. Its quadratic is $u^2$ and its divergence is
+\[
+ H(u)=\tfrac12\big((1+u)\ln(1+u)+(1-u)\ln(1-u)\big).
+\]
+By symmetry take $0\le u\le1$. Here $H(0)=H'(0)=0$ and $H''(u)=1/(1-u^2)$ in the interior. Hence $u\le H'(u)\le u/(1-u^2)$. Integration gives $H(u)\ge u^2/2$. The derivative of $uH'(u)-2H(u)$ is nonnegative, so $H(u)/u^2$ increases up to $H(1)=\ln 2$ by continuity. The constants are sharp at the limit $u\to0$ and at $u=1$ respectively. A singleton alphabet has zero score.
+\end{proof}
+
+\section{A binary reduction}
+Use the Label Cover gap in \cite[Theorem~33]{LC}. For arbitrarily small fixed rational $\epsilon>0$, it is NP-hard to distinguish satisfiable instances from those with value at most $\epsilon$. The graph is bipartite and biregular. It has $n$ left vertices, $m$ right vertices of common degree $d$, alphabet $[k]$ on both sides and a map $\pi_{iv}$ on each edge. All parameters are positive. A left label $a$ and right label $b$ satisfy $iv$ if $\pi_{iv}(a)=b$. The value is the maximum fraction of satisfied edges. We take $0<\epsilon<1$. Only regularity on the right is used below.
+
+\paragraph{Replicated choices.}
+Create $r$ rows for each left vertex. A row $x$ has left endpoint $i(x)$. For any assignment $f$ of labels to these $N=rn$ rows, let $c_{vb}$ count rows adjacent to $v$ that project to $b$. Define
+\[
+ C(f)=\sum_{v,b}c_{vb}^2,\qquad Q=m(rd)^2.
+\]
+The count $C(f)$ sums agreements over ordered pairs of rows, including identical rows, and right vertices. A satisfying assignment, repeated on every layer, gives $C(f)=Q$. If the value is at most $\alpha$, choose a right label attaining $\max_b c_{vb}$ at each $v$. In each replication layer these right labels satisfy at most $\alpha md$ edges against the labels of that layer. Thus
+\[
+ C(f)\le rd\sum_v\max_b c_{vb}\le\alpha Q.
+\]
+The bound holds even if copies of the same vertex choose different labels.
+
+\paragraph{Words with small correlations.}
+A key with prime period $p$ spells the signs $s_p(t)=(-1)^{t\bmod p}$ at positions $0\le t<T$. Assign distinct primes to distinct keys. For shifts $a,b\ge0$, distinct periods $p,q$ and $0\le h\le T$,
+\[
+ \left|\sum_{t=0}^{h-1}s_p(a+t)s_q(b+t)\right|
+ \le h/(pq)+pq.
+\]
+Over a full period $pq$ the Chinese remainder theorem gives each pair of residues once. The absolute product of the alternating sums is at most one. The remaining interval has length less than $pq$. Given $\delta>0$, choose periods and $T$ so that $1/(pq)\le\delta/2$ and $pq\le\delta T/2$. Every such correlation then has magnitude at most $\delta T$.
+
+\paragraph{Strings.}
+Use $L=mT$. In each row concatenate, for each possible label $a$ in order, a data region of length $L$ followed by a separator of length $L$, including the final separator. Each region has a tile of length $T$ for each right vertex $v$. At a data tile with edge $i(x)v$ use key $(v,\pi_{i(x)v}(a))$. All other tiles receive private keys unique to the row and the tile, disjoint from the data keys. A tile spells its key's word from position zero, mapping $+1$ to bit zero and $-1$ to bit one. Each string has length $2kL$. Only the strings and $L$ are supplied to the optimizer.
+
+\begin{lemma}[Window power]\label{lem:power}
+Write $z_{xj}$ for the selected sign at column $j$ of row $x$ and put $F=\sum_j(\sum_x z_{xj})^2$. For any $f$, starts aligned with its data regions give $F\ge TC(f)-N^2m\delta T$. Conversely, for every vector of legal starts one can assign $f$ such that
+\[
+ F\le TC(f)+N^2(2km)^2\delta T+NmT.
+\]
+\end{lemma}
+\begin{proof}
+Expand $F$ into inner products over ordered pairs of rows. In aligned windows, each agreeing projection contributes exactly $T$, and all other corresponding tiles contribute at least $-\delta T$ each. A shared private key on the diagonal can only improve this lower bound.
+
+An arbitrary window meets at most one data region since the intervening separator has width $L$. Decode that region's label, using an arbitrary label for a window contained in a separator. A row paired with itself costs $L$. For a pair of distinct rows, split its inner product by pairs of tiles. Each overlap is an interval of length at most $T$. Different keys cost at most $\delta T$ per tile pair by the shifted correlation bound. Equal keys on a nonempty overlap must use the decoded labels, the same right vertex and identical projected labels. For a fixed row pair and right vertex there is at most one such tile pair. Charge at most $T$ to its agreement. Summing gives the bound, allowing the nonnegative diagonal agreements in $C(f)$.
+\end{proof}
+
+\paragraph{Parameters and size.}
+Set
+\[
+ r=\lceil n/\epsilon\rceil+1,\qquad
+ \delta=\frac{\epsilon Q}{N^2(m+(2km)^2)},\qquad Z=TQ.
+\]
+Then $Nm\le\epsilon Q$ since $n\le\epsilon r$ and $d\ge1$. Each error term of Lemma~\ref{lem:power} is at most $\epsilon Z$. Take $J=\lceil 2/\delta\rceil+1$, skip the first $J$ primes and assign successive primes to keys. With $B$ one more than the largest assigned prime, $T=JB^2$ works. In particular private tiles in different rows have inner product strictly less than $T$ for $\epsilon<1$, so these strings are distinct.
+
+There are at most $mk+2Nkm$ keys. Both $J$ and this quantity are polynomially bounded for fixed $\epsilon$. For clarity, the prime of index $s$ is polynomial in $s$. In $\binom{2t}t$, each prime power $p^a\le2t$ contributes at most one to the exponent of $p$ by the factorial floor formula. Each prime therefore contributes a factor at most $2t$. Comparing with $4^t/(2t+1)$, a lower bound on the central coefficient, gives $\pi(2t)\ge (2t\ln 2-\ln(2t+1))/\ln(2t)$ for the prime counting function. Taking $t=s^2$ suffices for large $s$. Trial division, explicit string generation and the length of the instance are consequently polynomial in the explicit graph size.
+
+\begin{theorem}[Finite separation]\label{th:gap}
+Let $W=2N^2 L\ln 2$. On the constructed binary strings, a satisfiable instance has $W\OPT\ge(1-\epsilon)Z$. If the value is at most $\epsilon$, every choice has $WI\le6\epsilon Z$ and $F\le3\epsilon Z$.
+\end{theorem}
+\begin{proof}
+The binary frequency difference at column $j$ is $\sum_x z_{xj}/N$. Thus $E=F/(N^2L)$ and Lemma~\ref{lem:bounds} gives
+$F\le WI\le 2(\ln 2)F\le2F$. Apply the agreement bounds and Lemma~\ref{lem:power} to obtain the claims. More generally, value at most $\alpha$ implies $F\le(\alpha+2\epsilon)Z$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:hard}]
+Fix rational $0<\epsilon\le\rho/48$. Accept precisely if the returned windows have $F>3\epsilon Z$. This comparison uses integers after clearing denominators. In the low-value case no output passes. In the satisfiable case the expected score guarantee gives $\EE[WI]\ge\rho Z/2$. If the test passes with probability $p$, then
+\[
+ \rho Z/2\le 2\EE F\le6\epsilon Z+4pZ,
+\]
+since $F\le(1+2\epsilon)Z\le2Z$ always. Hence $p\ge\rho/16$. A deterministic algorithm distinguishes the cases exactly. Independent repetitions a constant number of times give a one-sided randomized decision procedure with success probability at least $1/2$ on yes instances. The cited hardness theorem gives the complexity consequences.
+
+Conversely, under $\PP=\NP$ one can optimize exactly. A certificate of starts allows rational comparisons via
+\[
+ 2^{NLI}=\prod_{j,a:p_{ja}>0}(p_{ja}/q_a)^{Np_{ja}}.
+\]
+The exponents sum to $NL$, polynomial in the explicit input length. Both numerator and denominator have at most a computable polynomial number $b$ of bits, so distinct values differ by at least $2^{-2b}$. Binary search with NP threshold queries on $[0,2^b]$ isolates the optimum. Fix starts one at a time by querying whether a completion reaches the final feasible threshold. Under $\NP=\RP$ the same polynomial search succeeds with probability at least $1/2$ by amplification and a union bound over the adaptive queries. Check the output for legality and use any legal alignment if necessary, giving a positive expected fraction by nonnegativity.
+\end{proof}
+
+\section{Guarantees with bounded choice}
+Represent a window $w$ by $v(w)_{ja}=\mathbf1[w_j=a]-q_a$. Use the inner product $\langle v,w\rangle=\sum_{j,a}v_{ja}w_{ja}/q_a$. For any feasible $S=\sum_i v(w_i)$ one has $\|S\|^2=N^2LE$. For the remainder of this section assume at least two letters. Let $m_i$ be the number of distinct windows in row $i$, and $M=\max_i m_i$. Repeat a final option to obtain $P_i=2^{\lceil\log_2 m_i\rceil}$ (including $P_i=1$). Write $P=\max_iP_i<2M$. Set $K=1$ if $P\le2$ and $K=\sqrt P$ otherwise.
+
+\begin{lemma}[Directional decoding]\label{lem:decode}
+One can represent every feasible total as $u=b+\sum_{i,j>0}s_{ij}w_{ij}$ with signs $s_{ij}$. Conversely any such direction yields in polynomial time a feasible total $S$ with $\|u\|^2\le K^2\|S\|^2$.
+\end{lemma}
+\begin{proof}
+Index each padded row by bit vectors with zero index denoted by $0$. Put
+\[
+ H_{aj}=(-1)^{a\cdot j},\quad
+ w_{ij}=P_i^{-1}\sum_a H_{aj}v_{ia},\quad b=\sum_i w_{i0}.
+\]
+Two distinct Walsh rows are orthogonal by toggling a bit on which their indices differ. Taking the signs from the desired row of $H$ therefore selects its option exactly. For arbitrary signs set $s_{i0}=1$ and $\lambda_{ia}=P_i^{-1}\sum_j H_{aj}s_{ij}$. By orthogonality the coefficients have sum one and sum of squares one. Thus their absolute mass is at most $\sqrt{P_i}$ by Cauchy--Schwarz. For $P_i\le2$ every allowed sign tuple is a Walsh row and the mass is one. Combining duplicate options preserves the sum and cannot increase the absolute mass.
+
+Expanding the transform gives $u=\sum_{i,a}\lambda_{ia}v_{ia}$. In row $i$ let $l_i,h_i$ be the extreme projections $\langle u,v_{ia}\rangle$. Centering at their midpoint gives
+\[
+ \sum_a \lambda_{ia}\langle u,v_{ia}\rangle
+ \le (h_i+l_i)/2 + K(h_i-l_i)/2.
+\]
+Sum over rows. Selecting all maximizers or all minimizers, whichever gives larger absolute total projection, yields $\|u\|^2\le K|\langle u,S\rangle|$. The norm claim follows by Cauchy--Schwarz, including the zero direction. The weighted inner product is Euclidean after dividing each coordinate by $\sqrt{q_a}$. Computationally all projections can use the rational weights directly.
+\end{proof}
+
+\begin{theorem}[Bounded choices]\label{th:positive}
+For any fixed rational $0<\eta<2/\pi$, a polynomial-time randomized algorithm attains
+\[
+ \EE I\ \ge\ (2/\pi-\eta)\frac{\gamma(R)}{K^2}\OPT .
+\]
+For uniform binary background replace $\gamma(R)$ by $1/(2\ln 2)$. In particular, for at most two distinct options per row the binary fraction approaches $1/(\pi\ln 2)$.
+\end{theorem}
+\begin{proof}
+Add a sign on $b$ and normalize all signs by this sign before decoding. This leaves the squared norm unchanged. The Gram matrix $G$ of $b$ and the $w_{ij}$ is rational positive semidefinite. Maximize $\langle G,X\rangle$ over positive semidefinite $X$ with diagonal one. Sign outer products are feasible. Take signs of projections of a Gram factor of $X$ onto a common standard Gaussian vector. The angle formula gives expected quadratic value
+\[
+ (2/\pi)\langle G,\arcsin[X]\rangle\ge(2/\pi)\langle G,X\rangle.
+\]
+Here $\arcsin$ acts entrywise. Its series after the linear term has positive coefficients, and entrywise powers of a positive semidefinite matrix are positive semidefinite by the Schur product theorem. This is Nesterov's rounding \cite{Nes}.
+
+Here are bit precision details for $p$ signs. All Gram entries have polynomial bit length. Trace zero gives a zero matrix and any output suffices. Otherwise scale $G$ by its trace so that the SDP optimum is at least one by $X=\mathrm{Id}$. Every sign value lies in $[0,p]$. The correlation body in its affine hull contains a Frobenius ball of radius $1/2$ about the identity and lies in the ball of radius $p$ there. Apply \cite[Theorem~1.1]{SDP} to $-G$ to obtain a rational feasible matrix within $\eta/4$ of the optimum. The scalar case is immediate.
+
+A rational symmetric elimination with positive diagonal pivots, omitting zero rows of the residual, factors this matrix as $ADA^\top$ with diagonal $D\ge0$. The entries are ratios of minors and have polynomial bit length. Approximate $A\sqrt D$ to any polynomial number of bits by bisection. To see that polynomially many random bits suffice, take $\tau=\eta/(100p^2)$ and an integer $B\ge 10p/\eta$. The chance that any normal coordinate exceeds $B$ in magnitude is at most $p/B^2$. On the box round each coordinate to grid spacing at most $\tau/(4p)$, and use factor entries of absolute error at most $\tau/(4p(B+1))$. Each exact row has norm one, so every projection changes by less than $\tau$. The chance of any original projection within $\tau$ of zero is at most $p\tau$ by the standard normal density.
+
+Each coordinate grid has polynomial size. Assign the discarded tails to the boundary cells. Symmetry and integration of the Taylor polynomial of $e^{-x^2/2}$ on $[0,B]$ give the cell probabilities to inverse polynomial precision. Indeed the remainder is bounded by $(B^2/2)^{h+1}/(h+1)!$ at degree $h$ in $x^2/2$, so $O(B^2+\log(1/e))$ terms suffice for uniform error $e$. The normalizing constant can be computed to the same accuracy, for instance by the alternating arctangent series for $\pi/4$. Round cumulative probabilities to a dyadic mesh, preserving monotonicity by taking running maxima and fixing the endpoints. With error at most $\tau$ divided by the grid size per cumulative probability, the product law changes by at most $p\tau$ in total variation. Sampling this law has a fixed polynomial bit budget. The combined expected loss from numerical rounding is bounded by $p(p/B^2+2p\tau)<\eta/2$. Together with SDP optimization error this leaves fraction at least $2/\pi-\eta$ of the relaxed optimum.
+
+Since all feasible totals occur among the signs, Lemma~\ref{lem:decode} yields expected quadratic fraction at least $c=(2/\pi-\eta)/K^2$. In general if $a LE\le L(\ln 2)I\le b LE$ with $0\le a$, $b>0$, any algorithm attaining expected quadratic fraction $c$ attains expected information fraction $ca/b$ using the same machine and random tape. Apply Lemma~\ref{lem:bounds}.
+\end{proof}
+
+\begin{theorem}[Fixed alphabet]\label{th:column}
+For a fixed alphabet a deterministic polynomial-time algorithm attains $I\ge\OPT/L$.
+\end{theorem}
+\begin{proof}
+For every column and permutation of the alphabet choose in each row a window giving the highest attainable letter in that order. Keep the output of highest full score using the rational comparison above. For a fixed column of an optimal alignment write $p$ for its profile. One tested order ranks letters by $p_a/q_a$ with arbitrary tie breaking. This order gives profile $t$ supported on the support of $p$ since each row's original letter has positive ratio. Rowwise improvement and the divergence inequality yield
+\[
+ D(p\|q)\le\sum_{a:t_a>0}t_a\ln(p_a/q_a)\le D(t\|q).
+\]
+For the second inequality sum $t_a\ln(p_a/t_a)\le p_a-t_a$ over positive $t_a$. The same argument gives nonnegative divergence in all columns. Some column of an optimal alignment has divergence at least $(\ln 2)\OPT$, which proves the result. Enumerating all orders is polynomial for fixed alphabet size.
+\end{proof}
+
+\section{Formal scope}
+The Lean definitions use actual lists, letter counts and admissible start positions. The finite gap theorem, existence of parameters, correlation bounds and finite random-tape test are formalized in \texttt{WindowEntropy}. The complexity consequence invokes the external Label Cover theorem and the polynomial size and search arguments in the text. The formal bounds on the positive side cover divergence, Walsh coefficients, projection decoding, the column comparison and the transfer of an expected quadratic guarantee to an information guarantee. The weighted-coordinate representation, semidefinite optimization, hyperplane rounding and the construction and runtime of the algorithms are manuscript arguments. The propositions in \texttt{MachineGoals} specify these polynomial machine goals without asserting proofs of them. The numerical example uses floating-point SDP and exact comparisons of the resulting windows.
+
+\begin{thebibliography}{9}\small\setlength{\itemsep}{1pt}
+\bibitem{AAS} T. Akutsu, H. Arimura and S. Shimozono. On approximation algorithms for local multiple alignment. RECOMB 2000. \href{https://doi.org/10.1145/332306.332311}{Article}.
+\bibitem{hard} T. Akutsu, H. Arimura and S. Shimozono. Hardness results on local multiple alignment of biological sequences. IPSJ Digital Courier 3 (2007), 174--182. \href{https://www.jstage.jst.go.jp/article/ipsjdc/3/0/3_0_174/_article}{Article}.
+\bibitem{LMW} M. Li, B. Ma and L. Wang. Finding similar regions in many sequences. J. Comput. Syst. Sci. 65 (2002), 73--96. \href{https://doi.org/10.1006/jcss.2002.1823}{Article}.
+\bibitem{LC} M. Hoefer, P. Manurangsi and A. Psomas. Algorithmic persuasion with evidence. ACM Trans. Econ. Comput. 12 (2024), Article 12. \href{https://doi.org/10.1145/3696470}{Theorem 33} states the Label Cover gap using parallel repetition.
+\bibitem{Nes} Y. Nesterov. Semidefinite relaxation and nonconvex quadratic optimization. Optimization Methods and Software 9 (1998), 141--160. \href{https://doi.org/10.1080/10556789808805690}{Article}.
+\bibitem{SDP} E. de Klerk and F. Vallentin. On the Turing model complexity of interior point methods for semidefinite programming. \href{https://arxiv.org/abs/1507.03549}{Preprint}, Theorem 1.1.
+\end{thebibliography}
+\end{document}

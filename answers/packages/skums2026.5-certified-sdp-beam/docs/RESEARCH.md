@@ -1,0 +1,11 @@
+# Sources and verification
+
+Skums Section 4, item (iv), p. 8, asks for alternative agglomerative merges in SDP rounding. Section 2.4, equations (32) and (33), gives the relaxation and profile matrix. The separability and profile rules supply priorities, and arithmetic-mean contraction supplies the state update. The beam uses a single cherry per transition, matching the default in Section 2.4. [Skums 2026](https://doi.org/10.1093/bioinformatics/btag591)
+
+Catanzaro, Dehaybe and Pesenti Section 3.3 gives BeamNJ and BeamLPNJ. Equation (22) uses a fresh conditional LP for each child. Equation (24) ranks from the parent LP solution. Section 4.3 reports an objective gap against a separate LP reference bound. Kraft-based bounds and exact BME branch-and-bound give the prior optimization context. [BeamLPNJ](https://doi.org/10.1093/bioinformatics/btaf361) [Kraft-based bounds](https://doi.org/10.1016/j.orl.2020.04.010) [Exact branch-and-bound](https://doi.org/10.1016/j.cor.2023.106308) [Weight-space formulation](https://arxiv.org/abs/2610.23947v1)
+
+The public relaxation returns unscaled level matrices and the normalized co-membership arrays. The adapter scores these with the full profile and separability formulas. The public greedy driver drops the candidate coordinates from the profile difference, uses selected levels and records one maximizing pair per level. The solver output supplies only priority information. [Pinned relaxation routine](https://github.com/compbel/SDPTree/blob/244a0f75e462332d352587f52be0cd2d3a951bd7/code/solveSDPRelaxation.m) [Pinned greedy driver](https://github.com/compbel/SDPTree/blob/244a0f75e462332d352587f52be0cd2d3a951bd7/code/solveSDP.m)
+
+Independent edge-insertion enumeration checks the cherry correspondence, both row bounds and the beam certificates. Metric and signed synthetic matrices exercise width and fanout exclusions. The priority fixture uses a tree-realizable point. The native MATLAB, YALMIP and MOSEK run and empirical performance comparisons are outside these checks.
+
+The Lean Solution proves the contraction arithmetic, sorted row bound, disjoint-row refinement and frontier interval given a verified cover. The manuscript proves the graph path-weight identities, the lower-bound scan and the search coverage.

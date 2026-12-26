@@ -1,0 +1,13 @@
+# Certifying the three-parameter Smith–Waterman alignment diagram
+
+**waterman1992.3 · Literature for practical higher-dimensional alignment · Claimed local specialization.** Waterman, Eggert and Lander subtracted a variable offset from PAM250 and charged two parameters for gap opening and extension. They displayed two-dimensional slices of the local alignment diagram. Subsequent work established practical automatic higher-dimensional alignment with large-scale computations for several global/anchored scoring models. [Original question and Figure 4](https://doi.org/10.1073/pnas.89.13.6090) · [XPARAL](https://doi.org/10.1016/S0076-6879(96)66030-3) · [Three- to five-dimensional alignment polytopes](https://doi.org/10.1371/journal.pcbi.0020073)
+
+This package computes the diagram for the original local scoring family, with any integral base matrix (rational inputs can be scaled together with the parameters). At most **H + V** local-alignment queries suffice in a full-dimensional bounded rational parameter polytope, where H counts robust score planes and V counts vertices of the final lower graph. A projective chart gives the entire nonnegative octant without choosing upper cutoffs. A traceback DAG at any face's relative interior recovers every tied alignment there. Polyhedral bookkeeping and optional traceback have additional costs. The published large-scale study used different scoring families. [Paper](docs/paper.pdf) · [TeX source](docs/paper.tex)
+
+Run `python -B checks/verify.py`. From Python, `certify(x,y,matrix,box)` returns a map from raw score planes to their cells' rational vertices and an oracle-call count. `certify_octant` returns transformed planes and simplex coordinates. `face_points` and `traceback` recover boundary optima. The tests exhaust every local path in six short examples, check 236 faces, compare all eight signed charts, and reproduce a synthetic 35-by-35 comparison with six planes, 22 vertices and 28 calls. [Implementation](checks/envelope.py) · [Exhaustive checks](checks/verify.py)
+
+## Lean formalization
+
+The proofs cover the [affine comparison keys](lean/LocalParameterBox/Keys.lean), [local alignment dynamic program](lean/LocalParameterBox/Grid.lean), [geometry, vertex certificate, and face ties](lean/LocalParameterBox/Geometry.lean), and [unbounded-domain coordinate charts](lean/LocalParameterBox/Charts.lean). The manuscript gives the geometry operation count and the traceback data structure.
+
+Run `lake build` from `lean/` using the pinned toolchain. Lean, NanoDa, and verified Con-Ron accepted all 19 targets. The [source archive](submission.zip) contains the manuscript, proofs, and executable examples. [Formalization metadata](lean/palomar/LocalParameterBox/formalization.yaml)

@@ -1,0 +1,105 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\supp}{supp}
+\title{Identifying finite site-rate distributions\protect\\on reversible star trees}
+\author{Formal Phylogenetics research draft}
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+For stationary four-state reversible substitution on a star, the joint leaf law identifies any distribution with at most $K$ positive site rates and an optional invariant atom, together with the substitution generator and every pendant length, from $4K+2$ leaves. No generic branch-length condition is needed. With equal pendant lengths $4K$ leaves suffice and the star is identified against arbitrary tree competitors. In the equal-input equal-pendant case the sharp bound is $2K+1$ leaves. These results apply to discrete gamma plus invariable sites, including an unknown positive category count bounded by $K$.
+\end{abstract}
+
+\section{Model and earlier results}
+
+Let $Q$ be an irreducible four-state Markov generator with stationary vector $\pi>0$ and reversible with respect to $\pi$. We normalize $-\sum_x\pi_xQ_{xx}=1$. Conditional on the site rate $R=r$, the root state is sampled from $\pi$ and every edge of length $t$ uses transition matrix $\exp(rtQ)$. Substitutions on outgoing edges are conditionally independent given their ancestral state and $R$. The rate law has at least one and at most $K$ distinct positive values, arbitrary positive weights on its support, and an optional atom at zero. We normalize $\mathbb E[R\mid R>0]=1$ and denote its zero mass by $p$. This sets lengths in expected substitutions per variable site. The stationary composition is shared with the invariant class. Trees have labeled leaves, no degree-two vertices and positive edges. Equal joint distributions and all recovery claims concern the population pattern law.
+
+Borges and Kosiol~\cite[Introduction, p.~1]{borges} ask for rigorous identifiability of GTR+$\Gamma$+I, citing continuous-rate arguments without specifying a gamma discretization. Chai and Housworth~\cite[Theorem and Appendix]{chai} prove the continuous model identifiable from pair tables when there are at least two distinct nonzero eigenvalues and three distinct leaf-pair distances, or three distinct nonzero eigenvalues and two distinct distances. This repairs the generic part of the earlier pairwise argument. The existing quartet draft~\cite{quartet} covers remaining continuous shared-composition cases on at least four leaves. A separate discrete-rate draft~\cite{finite} gives generic length results from pairwise laws, with six leaves for Yang's conditional-mean discretization at any fixed generator, and four leaves under its spectral and binary-tree assumptions. That length qualification does not imply the present results for every star. We use joint moments beyond pairs and apply them to finite rate distributions without assuming a gamma shape.
+
+For a pair at distance $d$, divide its joint matrix by $\diag(\pi)$ on the left. The resulting conditional matrix is
+\begin{equation}\label{eq:pair}
+ P_d=\mathbb E[e^{R d Q}].
+\end{equation}
+This follows by reversibility, rerooting to one member of the pair, and the semigroup property along the path. On the $Q$ eigenspace with eigenvalue $-\lambda$ the pair matrix has eigenvalue $L(d\lambda)$, where $L(x)=\mathbb E[e^{-Rx}]$. Because $\Pr(R>0)>0$, $L$ strictly decreases from $1$ to $p$. The leaf law supplies $\pi$. One positive-distance pair therefore supplies an eigenfunction $f$ of $Q$ with eigenvalue $-\lambda<0$. In a competitor with the same pair law, the same function is an eigenfunction of its generator, even when eigenspaces have dimension greater than one. The decay rate may differ before calibration.
+
+On a star with pendant lengths $t_i$, conditioning on the center state and the site rate gives, for any nonempty even set $S$ of distinct leaves,
+\begin{equation}\label{eq:moment}
+ \frac{\mathbb E[\prod_{i\in S} f(X_i)]}{\mathbb E_\pi[f^{|S|}]}
+        = L\!\left(\lambda\sum_{i\in S} t_i\right).
+\end{equation}
+Indeed, the conditional expectation at leaf $i$ is $e^{-R\lambda t_i}f(X_{\rm center})$. The denominator is positive for even $|S|$ because $f$ is nonzero and $\pi$ is positive. We also use the empty reading $1$.
+
+\section{Arbitrary positive pendant lengths}
+
+\begin{theorem}[Unrestricted star lengths]\label{thm:star}
+On a star with at least $4K+2$ leaves, the joint law determines $\pi$, $Q$, every pendant length, and the complete rate law among stationary reversible star models with the stated atom bound.
+\end{theorem}
+\begin{proof}
+Take $2K+1$ disjoint pairs of leaves. For a pair $j$ let $a_j$ be $\lambda$ times the sum of its two pendant lengths, so $a_j>0$. Formula~\eqref{eq:moment} supplies $L(\sum_{j\in U}a_j)$ for every subset of these pairs. Divide the pairs into two ordered groups of $K$ pairs and a last pair, with length parameter $a_*>0$. Let $u_i$ and $v_j$ be the first- and second-group prefix sums, with $u_0=v_0=0$. Read off the matrices indexed by $0\le i,j\le K$,
+\[
+   C_0(i,j)=L(u_i+v_j),\qquad C_1(i,j)=L(u_i+v_j+a_*).
+\]
+Write the true rate atoms as $r_1,\dots,r_m$, including zero when occupied, with weights $w_c>0$. Define $A_{ic}=e^{-u_i r_c}$, $B_{jc}=e^{-v_j r_c}$ and $z_c=e^{-a_*r_c}$. Then
+\[
+C_0=A\diag(w)B^{\mathsf T},\qquad C_1=A\diag(w)\diag(z)B^{\mathsf T}.
+\]
+
+For $m$ distinct reals $d_c$ and $m$ distinct reals $x_i$, the matrix $(e^{-d_c x_i})$ is invertible. To see this, a nonzero combination of $m$ distinct exponentials has at most $m-1$ distinct zeros. Factor one exponential and apply Rolle's theorem to its derivative, a combination of at most $m-1$ exponentials, and induct. If the derivative is zero identically, the remaining function is constant. The first $m$ rows of $A$ and $B$ have distinct prefix values and hence are invertible. Because the weights are positive, the leading $m\times m$ block of $C_0$ is invertible and $\rank C_0=m$.
+
+Let $U,V$ be the leading $m$ squares in $C_0,C_1$, respectively, and $A_m,B_m$ the first $m$ rows of $A,B$. The matrix
+\[
+       VU^{-1}=A_m\diag(z)A_m^{-1}
+\]
+has the distinct real eigenvalues $z_c$ in $(0,1]$. Normalize its eigenvectors to have first coordinate $1$, since $u_0=0$. This gives the columns of $A_m$ in the ordering of the recovered $z_c$. The first column of $A_m^{-1}U=\diag(w)B_m^{\mathsf T}$ gives $w$. This recovers the law of $Z=e^{-a_* R}$. In particular, the mass at $Z=1$ is exactly the invariant mass. The conditional mean $\mathbb E[-\log Z\mid Z<1]=a_*$ restores the scale, and $-\log Z/a_*$ gives the physical rate law.
+
+With the recovered $L$, invert $L$ on the eigenvalues of any pair matrix $P_d$ to get $d\lambda$ for every eigenspace. The spectral reconstruction thus gives $dQ$. Its normalized mean substitution rate $-\sum_x\pi_x(dQ)_{xx}$ equals $d$, and division gives $Q$. Repeat the distance readout for each pair. On a star, $t_i=(d_{ij}+d_{ik}-d_{jk})/2$ for any distinct $i,j,k$. These quantities are all determined from the joint law and agree in every competing star.
+\end{proof}
+
+The pencil uses two tables of $(K+1)^2$ population readings. The matrix products and solves take $O(K^3)$ arithmetic operations and the pencil requires a real eigendecomposition of size at most $K+1$. The method is a population inverse. Conditioning of the pencil and stability at finite sample sizes are separate statistical questions.
+
+\section{Equal pendants and a sharp equal-input bound}
+
+\begin{theorem}[Equal pendant lengths]\label{thm:equal}
+If the true tree is a star with equal pendant lengths, then $4K$ leaves suffice to identify the entire model even among competitors on arbitrary trees with positive edges and the same atom bound.
+\end{theorem}
+\begin{proof}
+All observed pair matrices are identical. In a competing reversible model with positive active probability, equation~\eqref{eq:pair} and strict monotonicity give equal pair distances whenever the pair matrices agree. A positive internal edge would create a resolved quartet with smaller within-split sum than the two crossing sums, by the four-point condition. Equal pair distances therefore force a star, and its lengths are equal by the star distance formula.
+
+In the equal-pendant model put $Z=e^{-2\lambda tR}$. Taking even sets of sizes $2,4,\dots,4K$ in~\eqref{eq:moment} reads off $m_j=\mathbb E[Z^j]$, $0\le j\le 2K$. Let $s_j=m_j-m_{j+1}$. These are the moments of the positive measure $(1-Z)\,d\mathcal L(Z)$, with at most $K$ atoms, all strictly below one. The Hankel matrix $(s_{i+j})_{0\le i,j<K}$ factors through the monomial Vandermonde with positive weights. Its rank is the active atom count $k_+$. Its leading $k_+$ square and its one-step shifted counterpart give a matrix pencil exactly as in Theorem~\ref{thm:star}. This yields the active support and their weighted masses, which division by $1-z$ converts to the original masses. The remainder is the mass at one. No nonzero atom is at one because $\lambda t>0$. Normalize and reconstruct $Q$ and $t$ as above.
+\end{proof}
+
+\begin{theorem}[Sharp equal-input threshold]\label{thm:f81}
+For a four-state equal-input generator on an equal-pendant star, $2K+1$ leaves suffice under the same competition as in Theorem~\ref{thm:equal}. For every $K\ge 1$, there are two equal-pendant equal-input models on $2K$ leaves with the same full pattern law and different rate distributions or lengths. For the two-leaf case the length refers to the induced path between the leaves.
+\end{theorem}
+\begin{proof}
+All pair matrices agree, so a competitor on $2K+1$ leaves is an equal-pendant star. The pair has exactly one distinct nonstationary eigenvalue, so the competitor also has an equal-input generator \cite[Section following the Theorem]{chai}. Indeed reversibility and one decay imply $Q=-\lambda(I-\mathbf1\pi^{\mathsf T})$. The rate normalization determines $\lambda$ from $\pi$.
+
+Choose a state of stationary probability $b<1/2$ and set $f=\mathbf1_{\{x\}}-b$. For every $j\ge 2$, its stationary $j$th moment is nonzero: it is positive for even $j$, and for odd $j\ge3$ it equals $b(1-b)^j-(1-b)b^j>0$. Thus the same conditional expectation calculation reads off $\mathbb E[Z^j]$ for $j=0,2,3,\ldots,2K+1$, now with $Z=e^{-\lambda tR}$. The union of supports of two candidate laws has at most $2K+1$ nodes, as the only additional atom is the common possible endpoint $1$. The generalized Vandermonde matrix for those nodes and the indicated powers has full column rank by the distinct-exponential argument applied to $\log z$. These readings determine the law. Normalize rates and pendant length as before.
+
+For the lower bound take $2K+1$ distinct nodes in $(0,1]$, in increasing order and with last node $1$. The matrix of exponents $0,2,\dots,2K$ on these nodes has $2K$ rows and every maximal square minor is nonzero. The minor signs are equal because the determinant is continuous and nonzero on the connected domain of increasing positive nodes. A null vector formed from signed maximal minors therefore alternates signs and can be chosen positive on the last node. Split it into positive and negative parts and normalize by their common total mass, which is common because the exponent-zero row is ones. The positive part has $K$ interior nodes and the optional endpoint, and the negative part has $K$ interior nodes. These distinct laws on $Z$ agree on all measured exponents. Each yields a physical rate law with conditional mean one by using $a=\mathbb E[-\log Z\mid Z<1]$, $t=a/\lambda$ and $R=-\log Z/a$. For the same fixed $\pi$ and equal-input generator, all joint pattern probabilities are determined by these exponents: expand in a leaf-function basis of constants and centered functions. A tensor with one centered factor has expectation zero. A tensor with $j\ge2$ centered factors has expectation its same-state center expectation multiplied by $\mathbb E[Z^j]$. Thus the two full laws agree at $2K$ leaves, while the physical model parameters differ.
+\end{proof}
+
+\section{Discrete gamma interpretation and limitations}
+
+Yang's conditional-mean discretization~\cite[pp.~307--308]{yang} splits the mean-one gamma law of shape $\alpha>0$ into equiprobable bins and uses their distinct conditional means. Recovering the finite physical law gives the bin count and invariant fraction. With at least two bins it also determines $\alpha$. Here is one way to see the last assertion. For $0<\alpha_1<\alpha_2$, take independent $X\sim\Gamma(\alpha_1,1)$ and $Y\sim\Gamma(\alpha_2-\alpha_1,1)$. The beta--gamma identity gives $\mathbb E[X/\alpha_1\mid X+Y]=(X+Y)/\alpha_2$. Conditional Jensen for $(c-R)_+$ is strict for any $c>0$ on the event $X+Y>\alpha_1 c$, since then $X/\alpha_1$ has support on both sides of $c$. Thus the stop-loss expectation strictly decreases with shape. The first-bin mean times its probability $u$ equals $\max_c(uc-\mathbb E[(c-R)_+])$, attained at the $u$ quantile, by differentiating in $c$. Evaluate this objective for the larger shape at the smaller-shape quantile to get a strict increase. The first-bin mean therefore distinguishes shapes. For one bin the positive rate is always $1$.
+
+The sharp equal-input lower bound concerns freely positioned rates and weights. The pair of constructed mixing laws need not belong to Yang's parametric family. The arbitrary-pendant result compares star models and gives a guaranteed calibration on those trees. General non-star trees at nongeneric parameter points in the discrete model are outside these results. The sources and draft Lean concern theoretical population laws.
+
+\paragraph{Credits.}
+Borges and Kosiol posed the catalogue question. Chai and Housworth proved the published continuous result. The-Anh Vu-Le directed the research. OpenAI Codex developed the star moments, pencil, sharp equal-input theorem and checks, and drafted the paper and Lean sources. Lean compilation is deferred.
+
+\begin{thebibliography}{9}
+\bibitem{borges} R. Borges and C. Kosiol. Consistency and identifiability of the polymorphism-aware phylogenetic models. \emph{Journal of Theoretical Biology} 486, 110074, 2020. \href{https://doi.org/10.1016/j.jtbi.2019.110074}{DOI}.
+\bibitem{chai} J. Chai and E. A. Housworth. On Rogers' proof of identifiability for the GTR+$\Gamma$+I model. \emph{Systematic Biology} 60, 713--718, 2011. \href{https://doi.org/10.1093/sysbio/syr023}{DOI}.
+\bibitem{yang} Z. Yang. Maximum likelihood phylogenetic estimation from DNA sequences with variable rates over sites: Approximate methods. \emph{Journal of Molecular Evolution} 39, 306--314, 1994. \href{https://doi.org/10.1007/BF00160154}{DOI}.
+\bibitem{quartet} Formal Phylogenetics. Four taxa identify reversible DNA evolution with gamma rates and invariant sites. \href{https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/allman2008-gamma.1-f81-gamma-invariant}{Research draft}.
+\bibitem{finite} Formal Phylogenetics. Recovering site rates and an unrooted phylogeny from pairwise distributions. \href{https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/allman2008-gamma.3-pairwise-rate-calibration/finite-rate-pairwise}{Research draft}.
+\end{thebibliography}
+\end{document}

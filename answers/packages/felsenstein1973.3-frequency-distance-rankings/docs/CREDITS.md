@@ -1,0 +1,3 @@
+# Sources and review
+
+Felsenstein proposed inserting a gene-frequency measure into his Brownian likelihood and normalized the Cavalli-Sforza–Edwards and Kurczynski formulas. His 1985 follow-up used finite drift calculations to evaluate several measures. Reynolds, Weir and Cockerham studied estimation of drift divergence, and Takezaki and Nei compared recovery of true topologies in simulations of other marker models. [Finite-state pruning](https://doi.org/10.1007/BF01734359) gives the exact likelihood. [Felsenstein (1973)](https://pmc.ncbi.nlm.nih.gov/articles/PMC1762641/) · [Felsenstein (1985)](https://doi.org/10.1093/sysbio/34.3.300) · [Reynolds et al.](https://doi.org/10.1093/genetics/105.3.767) · [Takezaki and Nei](https://doi.org/10.1093/genetics/144.1.389)

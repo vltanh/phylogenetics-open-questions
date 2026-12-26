@@ -1,0 +1,20 @@
+import MedianObstruction.Canonical
+
+#print axioms MedianObstruction.full_median_lower
+#print axioms MedianObstruction.full_median_attained
+#print axioms MedianObstruction.full_unique_median
+#print axioms MedianObstruction.full_fit_lower
+#print axioms MedianObstruction.full_centered_fit_lower
+#print axioms MedianObstruction.full_best_fit_attained
+#print axioms MedianObstruction.full_centered_fit_attained
+#print axioms MedianObstruction.no_optimal_segment_contains_median
+#print axioms MedianObstruction.all_same_binary_topology
+#print axioms MedianObstruction.extended_fit_lower
+#print axioms MedianObstruction.extended_centered_fit_lower
+#print axioms MedianObstruction.extended_unique_median
+#print axioms MedianObstruction.extended_median_attained
+#print axioms MedianObstruction.extended_best_fit_attained
+#print axioms MedianObstruction.extended_centered_fit_attained
+#print axioms MedianObstruction.graft_new_triple
+#print axioms MedianObstruction.extended_best_fit_canonical
+#print axioms MedianObstruction.extended_centered_fit_canonical

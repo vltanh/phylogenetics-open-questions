@@ -1,0 +1,176 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\ed}{\operatorname{ed}}
+\title{Exact near-between languages for two sequence graphs}
+\author{}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For two finite languages $X,Y$ and an integer budget $B$, we construct
+a finite acyclic graph spelling precisely the strings $z$ with
+$\ed(z,X)+\ed(z,Y)\le B$ under unit edit costs. A center letter aligned
+against two blanks costs two. Removing these letters expresses the entire
+language as a cost-bounded insertion closure of the regular fork alignments
+used in weighted sequence graphs. The regularity restriction is exact
+through one unit of excess cost and can lose strings at two units.
+For two identical sources $0^n$ over a binary alphabet and excess $2k$,
+exact representation requires and suffices to have $(n+1)(k+1)$ states
+in an epsilon-NFA.
+\end{abstract}
+
+\paragraph{Status and formal scope.}
+The historical near-optimum graph-comparison proposal was implemented
+in published weighted detour graphs with regular forks. The exact
+unrestricted unit-edit language and sharp bounds studied here are
+unpublished claimed extensions. The original pinned Lean build, all
+nine targets, and Comparator using con-ron, NanoDa and Lean kernels
+passed on December 1, 2026. The enforcing axiom audit checked 198
+library/Solution declarations with only the three standard logical axioms.
+Input normalization, candidate enumeration and elementary finite-state
+counting are explained in prose and tested separately from the Lean
+path-language and decreasing-rank theorems.
+
+\section{The detour question}
+Hein represented all strings between two endpoints by finite acyclic
+sequence graphs and asked for near-optimum graph comparisons
+\cite[eqs.~2--4, pp.~629--631 and p.~644]{H}. In the unit model an
+insertion, deletion or substitution of different letters costs one.
+Schwikowski and Vingron introduced weighted detour graphs, deriving
+a fork construction for near-optimal centers while explicitly restricting
+the construction to \emph{regular} fork alignments \cite[Sec.~6]{SV}.
+They also give a weighted extension for progressive comparison.
+We study the full center language for the unit metric of Hein's introductory
+construction. Each finite input graph represents a language of paths. Set
+$D=\min_{x\in X,y\in Y}\ed(x,y)$ when $X,Y$ are nonempty, choose
+nonnegative slack $\Delta$, and put $B=D+\Delta$. Our construction also
+takes an absolute budget $B$ directly.
+
+\section{Deleting unsupported center letters}
+An arm aligns a center $z$ with an endpoint $x$. An endpoint letter alone
+costs one. A center letter consumes an optional endpoint letter at cost
+zero for a match and one otherwise. A fork consists of two arms sharing
+the ordered center letters. It is regular when every center letter consumes
+at least one endpoint letter. Write $v\preceq z$ for subsequence.
+
+\begin{theorem}[Unrestricted detours]
+The minimum arm cost is attained and equals unit edit distance. The minimum
+fork cost for $x,y,z$ is attained and equals $\ed(z,x)+\ed(z,y)$.
+Consequently $z$ lies within budget $B$ of the two languages in the
+sum-of-distances sense if and only if there exist $x\in X,y\in Y$,
+$v\preceq z$, and a regular fork for $x,y,v$ of cost $d$ such that
+\[
+                       d+2(|z|-|v|)\le B.
+\]
+\end{theorem}
+\begin{proof}
+Pair alignments admit the usual matches, substitutions, insertions and
+deletions. The achievable costs are a nonempty subset of the nonnegative
+integers. Align the center letters of two minimum arms in order, inserting
+all pending endpoint-only letters of either arm before their next center
+letter. The result is a fork of the sum cost. Projecting any fork gives
+two arms with precisely that total cost.
+Delete every center letter unsupported by either endpoint. No endpoint
+letter disappears, and each deleted letter saves exactly two. Conversely,
+fix a subsequence embedding of a regular center in $z$, insert all missing
+letters with a blank on both arms, and pay exactly two per insertion.
+\end{proof}
+
+\begin{theorem}[Sharp threshold for regularity]
+For $B=D+1$ the regular fork language already contains every center in
+budget. The same holds for $B=D$. For two empty endpoints, any single letter
+is an unrestricted center at cost two and has no regular fork.
+\end{theorem}
+\begin{proof}
+A fork of cost $d$ projects to an alignment of its endpoints of cost at
+most $d$, by the triangle inequality for the alphabet with a blank.
+The regular witness in Theorem~1 thus costs at least $D$. One unit of
+slack cannot purchase an unsupported letter. When both endpoints are
+empty the only possible center letters have a blank on each arm.
+\end{proof}
+
+\section{An ordinary acyclic output graph}
+Write the input graphs with single-letter edges, allowing several final
+vertices. A set-valued input edge may be split into parallel letter
+choices. Epsilon edges in an input DAG can be removed by computing its
+epsilon closures, taking each possible next letter after a closure, and
+marking a vertex final if its closure meets an old final. These operations
+preserve exactly the words obtained on paths. The following graph uses
+empty output labels.
+
+\begin{theorem}[Product graph]
+Use states $(u,v,t)$, where $u,v$ are input vertices and $0\le t\le B$
+is remaining budget. From a pair of sources at $t=B$, accept at a pair
+of finals with any remaining $t$. The following moves spell exactly the
+language of Theorem~1.
+\begin{enumerate}
+\item Traverse one edge of one input alone, emit nothing, and pay one.
+\item Emit a letter $c$. In each graph consume one letter or stay put.
+Charge one per arm whose consumed symbol differs from $c$, counting a
+stay as a blank.
+\end{enumerate}
+For either move deduct the charge from $t$ and keep nonnegative budgets.
+If each input is acyclic, the output is acyclic and has at most
+$(B+1)|V_1||V_2|$ states.
+\end{theorem}
+\begin{proof}
+A path gives the consumed input walks and a fork whose cost is precisely
+the budget spent. Conversely follow any two input walks and an associated
+fork one column at a time. Each fork column specifies one permitted move.
+The equivalence follows from the minimum-fork formula. Assign each input
+vertex its maximum remaining path length. Their sum plus $t$ strictly
+decreases on a move, since a move advancing neither input spends two.
+Counting the Cartesian product gives the state bound.
+\end{proof}
+The bound is on output states after input normalization. Reachable-state
+construction examines, per visited state, the two sets of outgoing input
+edges and up to $|\Sigma|(1+\deg u)(1+\deg v)$ candidate center edges.
+Enumerating all accepted strings may require much more time.
+
+\begin{theorem}[An exact state requirement]
+For $X=Y=\{0^n\}$ over $\{0,1\}$ and $B=2k$, the smallest ordinary NFA
+with epsilon transitions has $(n+1)(k+1)$ states. Both parameters may be
+zero.
+\end{theorem}
+\begin{proof}
+The language is the radius-$k$ edit ball of $0^n$. Use states from
+$\{0,\ldots,n\}\times\{0,\ldots,k\}$, initially $(n,k)$, recording
+remaining source zeros and budget. Match or substitute an emitted symbol
+for a source zero, omit a remaining source zero at cost one, or emit an
+extra symbol at cost one. Accept when the first coordinate reaches zero.
+Paths are exactly pair alignments of cost at most $k$. This is the
+classical layered edit-neighborhood construction \cite[Prop.~2.2]{NRS}.
+
+For the lower bound use the accepting-run concatenation test of Glaister
+and Shallit \cite{GS}. For $0\le i\le n$, $0\le j\le k$, use the words
+\[
+                   u_{ij}=0^i1^j,\qquad v_{ij}=0^{n-i}1^{k-j}.
+\]
+Every diagonal concatenation has $n$ zeros and $k$ ones, so deleting the
+ones produces the source in budget. Every accepted word has at most
+$n+k$ symbols and at most $k$ ones. If both cross-concatenations for two
+indices are accepted, the latter inequality forces $j=j'$ and the former
+forces $i=i'$. For each diagonal word choose an accepting run and a state
+at the cut between its two parts. Reusing this state for a second index
+would accept both crossed words. Thus all $(n+1)(k+1)$ cut states differ.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{H} J. Hein. Unified approach to alignment and phylogenies.
+\emph{Methods in Enzymology} 183 (1990), 626--645.
+\href{https://doi.org/10.1016/0076-6879(90)83041-7}{doi:10.1016/0076-6879(90)83041-7}.
+\bibitem{SV} B. Schwikowski and M. Vingron. Weighted sequence graphs:
+boosting iterated dynamic programming using locally suboptimal solutions.
+\emph{Discrete Applied Mathematics} 127 (2003), 95--117.
+\href{https://doi.org/10.1016/S0166-218X(02)00288-3}{doi:10.1016/S0166-218X(02)00288-3}.
+\bibitem{NRS} T. Ng, D. Rappaport and K. Salomaa.
+State complexity of neighbourhoods and approximate pattern matching.
+\emph{Developments in Language Theory} (2015).
+\href{https://people.cs.uchicago.edu/~timng/papers/neighbourhoods-dlt2015.pdf}{Authors' manuscript}.
+\bibitem{GS} I. Glaister and J. Shallit. A lower bound technique for the
+size of nondeterministic finite automata. \emph{Information Processing
+Letters} 59 (1996), 75--77.
+\end{thebibliography}
+\end{document}

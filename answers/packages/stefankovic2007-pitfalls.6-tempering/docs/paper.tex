@@ -1,0 +1,426 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,geometry}
+\geometry{margin=1in}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\ee}{\varepsilon}
+\newcommand{\E}{\mathbb E}
+\title{How hot must a replica be to cross a phylogenetic likelihood barrier?}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+On the common-topology mixture of \v{S}tefankovi\v{c} and Vigoda,
+with exponentially high probability over the sites, a coupled
+chain using local tree moves needs at least
+$e^{c bN}/(4kK)$ updates from the worst start, where $b$ is the
+smallest inverse temperature, $N$ the alignment length, $k$ the
+number of replicas and $K$ a prior factor. The bound applies to
+the cold topology itself, even with arbitrary replica permutations.
+For a random-scan chain with local topology proposals, fresh branch
+lengths and direct swaps with the hottest replica, assuming
+inverse-polynomial attempt probabilities, we prove a
+$\operatorname{poly}(N,k)e^{O(bN)}$ upper bound on the full chain.
+This gives a polynomial mixing criterion for that sampler without
+a spacing condition on intermediate temperatures.
+\end{abstract}
+
+\section{Question, mixture and dynamics}
+
+The question on p.~119 of \cite{sv} concerns the convergence of
+Metropolis-coupled MCMC (MC$^3$) on the mixture in Figure~6.
+We study worst-start total variation distance. In a fixed
+ladder the barrier persists for the class of topology moves
+below. With changing ladders the choice of kernel matters.
+For instance, inserting arbitrarily long random holding times
+can slow any chain without changing its ladder or target.
+
+An unrooted binary five-leaf tree is specified by two disjoint
+cherries. Write $A=(12,34)$, $B=(14,23)$, with leaf 5 central,
+and $C$ for the remaining trees. Use the same letters for the
+corresponding fibers in the joint space of topologies and edge
+parameters. The Jukes--Cantor (JC) root is uniform, and the
+transition on edge $e$ has off-diagonal probability $p_e$
+and diagonal probability $1-3p_e$. In both generating components
+the topology is $A$, the internal probabilities are $16x^2$,
+and the pendant probabilities are
+\[
+ (1/8,1/8,1/8,1/8,1/8)\ \pm\ x(1,-1,-1,1,0).
+\]
+Choose the sign with equal probability independently at each site.
+Fix $x>0$ sufficiently small. Write $p_s$ for the resulting site
+law. We fit a \emph{single} JC tree, with edge probabilities in
+$(0,1/4)$, over all topologies. For parameter state $u$, set
+$z_s(u)=\log P_u(s)$ and $\ell(u)=N\sum_s f_s z_s(u)$, where
+$f_s$ is the observed proportion among $N\ge1$ sites.
+Thus $z_s(u)\le0$ and all these logs are finite.
+
+Start with a product target $\Pi=\bigotimes_{i=1}^k\nu_i$, where
+\[
+ d\nu_i(u)=Z_i^{-1} e^{\beta_i\ell(u)} q_i(u)\,dm(u),
+ \qquad 0\le b=\min_i\beta_i\le\beta_i\le1,\qquad \beta_1=1 .
+\]
+Each nonnegative measurable $q_i$ has finite integral and
+positive integral on each interior box of positive volume in
+each fiber. This includes likelihood heating with a full-support
+prior and posterior-density heating with proper integrable
+prior powers of full support in the specified coordinates. All normalizers are
+positive. The same notation applies when the reference measure
+contains the prior. A state with zero fitted pattern probability
+can be left out for the continuous interior priors considered here.
+
+An elementary update preserves $\Pi$ and either permutes replica
+states or changes one replica by at most one tree bisection and
+reconnection (TBR). This includes nearest-neighbor interchange
+(NNI) and subtree pruning and regrafting (SPR). Within a replica the
+parameters may change arbitrarily. Independent simultaneous
+local kernels can be serialized, measuring cost in elementary
+updates. For a Markov chain $Y$ let
+\[
+ d(t)=\sup_y\|\mathcal L_y(\operatorname{top}(Y_{t,1}))
+                 -\nu_1\circ\operatorname{top}^{-1}\|_{\TV}.
+\]
+Here total variation is the supremum over events.
+We use the first time after which distance stays at most $1/4$.
+The lower bounds apply even to the first time it reaches $1/4$.
+
+\section{A barrier for local topology moves}
+
+\begin{theorem}\label{bar}
+There are fixed interior patches $D_A\subset A$, $D_B\subset B$
+and $g,c>0$ such that, with probability at least $1-e^{-cN}$
+over the independent sites for all sufficiently large $N$, every
+such ladder satisfies
+\[
+ d(t)\ge \tfrac12-tK\sum_i e^{-\beta_iNg}
+      \ge\tfrac12-tkKe^{-bNg},\qquad
+ K=\max_{1\le i\le k,\ S\in\{A,B\}}
+ \frac{\int_C q_i\,dm}{\int_{D_S}q_i\,dm}.
+\]
+In particular $d(t)\le1/4$ requires $bNg\le\log(4tkK)$.
+\end{theorem}
+\begin{proof}
+Write $s_p(u)=\sum_s p_s z_s(u)$. We use the strict comparison
+\[
+ \sup_C s_p < \min\{\sup_A s_p,\sup_B s_p\}.
+\]
+The source proves the NNI comparisons \cite[\S9]{long}.
+Remark~33 states the global comparison and points out the
+difficulty with infeasible internal weights. The constrained
+calculation in \cite{gap} gives a proof for the remaining
+competitors as well. In detail, after subtracting the star
+score the optimized gains are $x^4 C_T+O(x^6)$, with both
+peak coefficients above $3724$ and the others below $3606$.
+The calculation restricts the two internal directions to be
+nonnegative. The supremum over the open cube is unchanged
+since finite boundary scores can be approximated from inside,
+and zeros give population score $-\infty$ by full support.
+Only this population comparison is needed.
+
+By continuity around interior near-maximizers choose compact
+boxes $D_S$ with $s_p\ge L$ there and $s_p\le U<L$ on $C$.
+Choose $0<\eta<1$ with $g=(1+\eta)L-(1-\eta)U>0$.
+The failure probability for
+$(1-\eta)p_s\le f_s\le(1+\eta)p_s$ simultaneously is bounded by
+$2\cdot4^5\exp(-2N\eta^2\min_s p_s^2)$ by Hoeffding's inequality.
+On this event of simultaneous control, nonpositivity gives
+\[
+ (1+\eta)s_p(u)\le \ell(u)/N\le(1-\eta)s_p(u)
+\]
+throughout the open model, including parameters arbitrarily
+near a face. Integrate the upper bound on the tempered density
+over $C$ and the lower bound over $D_S$. This gives
+$\nu_i(C)\le K e^{-\beta_iNg}\nu_i(S)$ with $\nu_i(S)>0$.
+The data event does not depend on the ladder.
+
+A single TBR cannot join $A$ to $B$. An internal cut preserves
+a cherry split. A pendant cut preserves the quartet obtained by
+deleting the cut leaf. Neither test succeeds. In deletion order
+$1,\ldots,5$ the splits are
+\[
+\begin{array}{c|ccccc}
+ A&25|34&15|34&12|45&12|35&12|34\\
+ B&23|45&14|35&14|25&15|23&14|23 .
+\end{array}
+\]
+Choose $S$ with $\nu_1(S)\le1/2$.
+Use the stationary trajectory conditioned on $Y_0\in S^k$,
+as in the product argument of \cite{escape}. A permutation
+cannot leave this set. At a first exit some coordinate $i$
+is in $C$ and every other coordinate is in $S$. At any fixed
+time the unconditional probability of this layer is at most
+\[
+ \sum_i \nu_i(C)\prod_{j\ne i}\nu_j(S).
+\]
+Divide by $\Pi(S^k)$ and sum over the first $t$ steps. The
+result bounds the probability of exit. Survival implies
+membership of the cold topology in $S$. Subtracting its
+stationary probability gives the displayed bias, which is at
+most the worst point-start discrepancy by averaging. Rearranging
+and taking logs proves the resource bound.
+\end{proof}
+
+For fixed priors and a fixed positive ladder the lower bound
+is exponential. If $kK$ grows at most polynomially, polynomial
+mixing requires $bN=O(\log N)$. For the ladder
+$\beta_i=1/(1+\lambda(i-1))$ with fixed $\lambda>0$ this
+requires $k=\Omega(N/\log N)$. The next sections give a
+converse for a particular chain.
+
+\section{Refreshment through a hot replica}
+
+Take $k\ge2$, $q_i=1$ and $m$ uniform on topologies and on
+the seven-dimensional open edge cube. The edge coordinates
+follow a fixed ordering on each topology. Let $h$ have
+$\beta_h=b$. Use fixed probabilities to select an elementary
+attempt independently at every step, with positive probability
+for a local attempt at $h$ and for each swap $(h,i)$, $i\ne h$.
+Denote the least of those probabilities by $\sigma$. Other
+attempts can be any replica pair swap or a local attempt at
+any replica. A local proposal picks the current topology or
+one of its four NNI neighbors uniformly, then redraws all
+edge coordinates independently from the uniform law.
+The NNI graph is regular, so this proposal is symmetric with
+respect to $m$. Use the usual Metropolis rule for local and
+swap proposals, preserving $\Pi$ by detailed balance. Call
+the kernel $P$.
+
+Put $L_*=\max_u \exp(\ell(u))$, taking the continuous likelihood
+on the closed parameter cubes, and $w=\exp(\ell)/L_*$ on the
+open space. Thus $0<w\le1$. Define
+\[
+ Z'_i=\int w^{\beta_i}dm,\quad r=\frac1{14(N+1)},\quad
+ a=\frac{r^7}{30},\quad D=5N\log 8,\quad
+ c_0=\frac{15}{5^3}\,2^{-14}.
+\]
+Let $H_i$, for $i\ne h$, replace replicas $i,h$ independently
+by draws from $\nu_i,\nu_h$ while retaining the other replicas.
+
+\begin{lemma}\label{minor}
+For every alignment, $Z'_i\ge a$ and for each $i\ne h$
+\[
+ P^7(y,\cdot)\ \ge\ \ee H_i(y,\cdot),\qquad
+ \ee=\sigma^7 c_0^2 e^{-4bD}a^2 .
+\]
+\end{lemma}
+\begin{proof}
+At a maximizing topology and edge vector $u_*$ consider the
+image of the open cube under $v\mapsto (1-r)u_*+rv$.
+Each transition entry is affine, hence retains at least $1-r$
+times its value at $u_*$. For a fixed choice of hidden states
+there are $7N$ entries in the product, apart from the constant
+root factors. Summing the products gives
+$w\ge(1-r)^{7N}\ge 1-7Nr\ge1/2$. Integrating over that image
+of $m$-mass $r^7/15$ proves the first assertion for all
+$0\le\beta_i\le1$.
+
+For any starting and ending topology choose a path of three
+NNI steps, allowing stays. Such a step is exactly retention of a
+cherry. For distinct trees sharing a cherry the other cherry
+can be changed by exchanging a leaf with the central leaf.
+If a starting cherry is disjoint from an ending cherry,
+use the tree containing both and pad with a stay. Otherwise
+the cherries cross on the same four leaves. One can retain
+a starting cherry and pair the fifth leaf with a leaf outside
+that cherry. This new pair misses an ending cherry, so the
+preceding construction completes the path.
+
+Use three local attempts at $h$, a swap with $i$, and three
+more local attempts at $h$. Restrict to accepted proposals.
+In each triple use the chosen path for each possible endpoint
+topology and restrict the first two proposed edge vectors to
+$[1/8,1/4)^7$. Each such box has probability $2^{-7}$.
+Its site probabilities are at least $8^{-5}$ by conditioning on
+the internal states and bounding the pendant factors. Hence
+its normalized log likelihood is at least $-D$ since $L_*\le1$.
+For the endpoint of each triple the proposal lower bound
+relative to $m$ contributes $15/5^3$ including the prescribed
+intermediate topologies. Together with the boxes this gives
+$c_0$ per triple before acceptances.
+
+For log weights $x,y\le0$ the acceptance
+$\min(1,\exp(\alpha(y-x)))$ is at least $\exp(\alpha y)$
+for $\alpha\ge0$. Denote the proposed first endpoint by $u$,
+the old state at $i$ by $v$ and the last endpoint by $t$.
+The swap ratio is $(w(u)/w(v))^{\beta_i-b}$.
+The first triple and swap therefore contribute at least
+$e^{-2bD} w(u)^{\beta_i}$ in acceptances. The second triple
+starts at $v$ and contributes at least $e^{-2bD} w(t)^b$.
+Integrate over the product of the endpoint laws $m$ and the
+normalized intermediate boxes. The resulting endpoint
+integral is $Z'_i Z'_h H_i(y,E)$ for any destination event
+$E$, with the other coordinates fixed. Multiplying by the
+schedule probability and using the lower bounds on the
+normalizers proves the lemma.
+\end{proof}
+
+\section{From arbitrary starting states to total variation}
+
+\begin{theorem}\label{upper}
+For the random-scan chain, let $j=k-1$ and choose integers
+$S,n$ such that
+\[
+ S\ge\frac{k}{\ee}\log(16k),\qquad
+ T=7S,\quad \delta=\frac1{448T},\quad
+ M=(15T)^k \delta^{-5Nk},\qquad
+ n\ge\frac{j}{\ee}\log(64M).
+\]
+Then $P^{T+7n}$ is within total variation $1/4$ of $\Pi$
+from every starting state, for every alignment.
+\end{theorem}
+\begin{proof}
+First consider the centered space $L^2_0(\Pi)$. Write $F=P^7$
+as an operator on functions. Each $H_i$ is an orthogonal
+projection by product integration. They commute, and applying
+all of them erases a centered function. If $f$ is centered then
+\[
+ \|f\|_2^2\le\sum_{i\ne h}\|f-H_i f\|_2^2 .
+\]
+Indeed telescope the squared norm losses along the projections.
+An individual loss is the squared norm of the residual at that
+step, and earlier projections applied to $f-H_i f$ only decrease
+its norm. For each $i$, $(F-\ee H_i)/(1-\ee)$ is a Markov
+kernel preserving $\Pi$ by Lemma~\ref{minor}. Jensen's inequality
+makes it an $L^2$ contraction, giving
+\[
+ \|F f\|_2\le (1-\ee)\|f\|_2+\ee\|H_i f\|_2.
+\]
+Multiply the corresponding lower bound for the loss of norm
+by $2\|f\|_2$ and use Pythagoras. We obtain
+$\ee\|f-H_i f\|_2^2\le
+2\|f\|_2(\|f\|_2-\|Ff\|_2)$.
+Summing over $i$ and iterating yields
+\[
+ \|F^n f\|_2\le (1-\ee/(2j))^n\|f\|_2
+      \le e^{-n\ee/(2j)}\|f\|_2 .
+\]
+
+A point start need not have a density. Fix its finite set of
+edge vectors and let $R$ count coordinates still carrying any
+of these vectors, with multiplicity. $R$ cannot increase almost
+surely since a fresh proposal has a continuous density.
+Whenever $R>0$, select a pair $(h,i)$ containing an old vector.
+The refreshment in Lemma~\ref{minor} reduces $R$ by at least one
+almost surely. Integrating the nonnegative drop against the
+minorized kernel gives
+$\E[R_{\rm next}\mid y]\le R(y)-\ee\le (1-\ee/k)R(y)$
+over a block, with the last bound valid also at zero.
+After $S$ blocks the chance of any old vector is at most
+$k(1-\ee/k)^S\le1/16$.
+
+Pre-sample one independent uniform branch vector per elementary
+attempt, ignoring it at swaps. The chance that any entry is
+below $\delta$ is at most $28T\delta=1/16$. Off the union of
+these exceptional events, the final vectors are drawn from
+distinct slots, since local proposals replace one state and
+swaps move states without copying them. Write the law at time
+$T$ as a sum of subprobabilities $\mu+\rho$ on the good and
+exceptional events. In particular $\rho(1)\le1/8$.
+For any measurable set, union bound over injections of
+coordinates into slots and over final topology assignments.
+For fixed injection and topology tuple $\tau$, let $m_\tau(E)$
+be the uniform branch-vector probability of the $\tau$ section
+of an event $E$, restricted to entries at least $\delta$.
+The selected slots are independent uniform vectors before
+any acceptance restrictions. Dropping those restrictions gives
+\[
+ \mu(E)\le T^k\sum_\tau m_\tau(E)
+      =(15T)^k m^{\otimes k}(E\cap\{\min p_e\ge\delta\}),
+\]
+where the minimum ranges over all edges in all replicas. There each fitted
+pattern probability is at least $\delta^5$, and $Z'_i\le1$,
+so the product target density relative to $m^{\otimes k}$ is
+at least $\delta^{5Nk}$. Thus $\mu\le M\Pi$. No independence
+is required of the selected vectors conditional on acceptance.
+
+For an event $E$ take $f=1_E-\Pi(E)$ and $u=F^n f$.
+Then $|u|\le1$, $\|f\|_2\le1$ and $M\|u\|_2^2\le1/64$.
+Integrating $|u|\le 1/16+4u^2$ over $\mu$ gives at most $1/8$,
+while the contribution of $\rho$ is at most $1/8$. This proves
+the claimed uniform bound. Further iterations cannot increase
+the full-chain distance.
+\end{proof}
+
+Choose the least allowed integers in Theorem~\ref{upper}.
+If $\sigma^{-1}$ grows at most polynomially in $N,k$ then
+$\ee^{-1}=\operatorname{poly}(N,k)e^{O(bN)}$ as an upper
+bound, and $\log M=O(kN\log(448T))$. Hence the same form
+bounds the mixing time. For deterministic ladders with $k$ and $\sigma^{-1}$
+polynomially bounded this proves the following criterion on
+the Figure~6 mixture. A polynomial bound with high probability
+holds exactly when $bN=O(\log N)$, both for the cold topology
+and for the full chain. Indeed $K$ is constant, so along any
+subsequence with $bN/\log N\to\infty$ Theorem~\ref{bar} rules
+out every polynomial bound with exponentially high probability.
+For a fixed positive ladder and fixed scan probabilities the
+mixing time is $e^{\Theta(N)}$.
+
+\section{Scope and verification}
+
+The topology moves in the lower bound include the unrooted
+NNI, SPR and TBR classes relevant to the MC$^3$ question
+\cite{manual}. The upper bound specifies fresh edge proposals
+and direct hot swaps. It does not determine the rate for
+adaptive tuning, the full MrBayes transition kernel, ladders
+limited to adjacent swaps or particular randomized starts.
+General sufficient conditions for rapid tempering appear in
+\cite{wsh}. Here a finite sequence of proposals provides
+the simultaneous two-coordinate minorization.
+
+The Lean theorem \texttt{barrier} takes the population patch
+bounds, relative frequency event, measurability, integrability,
+normalization and stationary trajectory hypotheses. It bounds the cold event bias at each time conditional on
+starting every coordinate in the selected peak. Section 2 passes
+to a worst point start by averaging.
+The five-leaf encoding uses label 0 for leaf 5 and retains
+labels 1 through 4. The Lean library verifies the nonadjacency
+and padded paths in this encoding. Sections 1 and 2 supply the
+JC interpretation, statistical concentration and use of the
+external likelihood comparison.
+
+For Section 3, \texttt{shrink} works on the expanded product
+terms and \texttt{normalizer} integrates the near-optimal
+bound. The theorem \texttt{refresh} assumes a lower bound
+$P^7(y,E)\ge c\int_{E'} F\,dm'$ from the chosen paths,
+where $E'$ is the pullback of $E$ to the proposal draws,
+$F$ is the product of acceptances, $c=\sigma^7 c_0^2$, and $m'$ includes the box draws.
+It proves the minorization using the endpoint integral identity.
+Section 3 constructs these inputs for the sampler.
+
+The formal Section 4 arguments use commuting linear maps
+with the projection identities on a normed space. The paper
+identifies those maps on centered functions by product
+integration and derives the residual norm bound by Jensen's
+inequality. Lean verifies the drop estimate, its iteration,
+the union bound given the independent slot law, contraction,
+and the total variation estimate for a warm submeasure plus a
+small exceptional mass. The paper constructs the decomposition
+from the proposal stream, relates the operator norm to the
+centered event integral and draws the asymptotic conclusions.
+
+\begin{thebibliography}{9}
+\bibitem{sv} D. \v{S}tefankovi\v{c} and E. Vigoda.
+\href{https://doi.org/10.1080/10635150701245388}{Pitfalls of heterogeneous
+processes for phylogenetic reconstruction}. Systematic Biology, 2007.
+\bibitem{long} D. \v{S}tefankovi\v{c} and E. Vigoda.
+\href{https://www.cs.rochester.edu/~stefanko/Publications-new/J12.pdf}{Phylogeny
+of mixture models}. Journal of Computational Biology, 2007.
+\bibitem{gap} \href{https://github.com/vltanh/phylogenetics-open-questions/tree/61106db23438abe67bb65f1b8c54723077bfe148/answers/packages/stefankovic2007-pitfalls.5-jc-spr-tbr}{The five-taxon
+Jukes--Cantor likelihood barrier persists under TBR}. Catalogue draft,
+Section 2 and rational coefficient checker.
+\bibitem{escape} \href{https://github.com/vltanh/phylogenetics-open-questions/tree/61106db23438abe67bb65f1b8c54723077bfe148/answers/packages/mossel2005.1-tempering-barriers}{Fixed heating leaves an exponential barrier in phylogenetic MC3}.
+Catalogue draft, Theorems 2.4 and 3.3, building on
+\href{https://doi.org/10.1214/105051600000000538}{Mossel and Vigoda,
+Annals of Applied Probability, 2006}, Lemma 22.
+\bibitem{manual} \href{https://raw.githubusercontent.com/NBISweden/MrBayes/develop/doc/manual/Manual_MrBayes_v3.2.pdf}{MrBayes 3.2 manual},
+Chapters 2 and 5.
+\bibitem{wsh} D. B. Woodard, S. C. Schmidler and M. Huber.
+\href{https://arxiv.org/abs/0906.2341}{Conditions for rapid mixing of
+parallel and simulated tempering on multimodal distributions}.
+Annals of Applied Probability, 2009.
+\end{thebibliography}
+\end{document}

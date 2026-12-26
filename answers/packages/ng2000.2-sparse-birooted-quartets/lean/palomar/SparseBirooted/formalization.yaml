@@ -1,0 +1,112 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "A rare reference taxon does not make quartet compatibility tractable"
+  description: >-
+    An exact padding reduction for bi-rooted quartet compatibility on literal finite binary
+    trees. Adding p fresh cherries through quartets xa|b_i c_i preserves compatibility and
+    rare-root incidence, adds exactly 2p active taxa and p records, and preserves ordinary
+    incidence connectedness when it was present. Choosing p=r^d establishes a polynomial-size
+    reduction to instances with r^d at most their taxon count for every fixed d. The standard
+    NP-completeness consequence uses the published theorem of Ng, Steel, and Wormald (2000).
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["cs.CC", "math.CO", "q-bio.PE"]
+  msc2020: ["68Q17", "05C05", "92D15"]
+sources:
+  - title: "A rare reference taxon does not make quartet compatibility tractable"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/main/ng2000.2-sparse-birooted-quartets"
+    relationship: other
+    note: "The accompanying docs/paper.tex and docs/paper.pdf; all numbered original mathematical claims have matching Lean proofs."
+  - title: "The difficulty of constructing a leaf-labelled tree including or avoiding given subtrees"
+    authors: ["Meei Pyng Ng", "Mike Steel", "Nicholas C. Wormald"]
+    id: "doi:10.1016/S0166-218X(99)00160-2"
+    type: article
+    location: "Discrete Applied Mathematics 98 (2000), 227-235"
+    relationship: background
+    note: >-
+      Section 2 states the low-reference-frequency question and proves the NP-complete
+      source problem. Section 3 gives the 5^k exceptional-quartet algorithm. These published
+      complexity theorems are cited, not assumed as Lean axioms or re-proved in Lean.
+    author_endorsement: not-contacted
+  - title: "Inferring a tree from lowest common ancestors with an application to the optimization of relational expressions"
+    authors: ["Alfred V. Aho", "Yehoshua Sagiv", "Thomas G. Szymanski", "Jeffrey D. Ullman"]
+    id: "doi:10.1137/0210030"
+    type: article
+    location: "SIAM Journal on Computing 10 (1981), 405-421"
+    relationship: background
+    note: "Polynomial rooted-tree compatibility underlies the known algorithm discussed in the paper."
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    The complete original structural reduction: literal binary-tree restriction and extension,
+    compatibility iff, taxon and record counts, root occurrences, validity, distinctness,
+    activity, exactly-one-reference preservation, connectedness preservation, and all fixed
+    polynomial exponents. The complexity-class inference from published NP-completeness is
+    prose, and no general frequency dichotomy is claimed. The proof library and Solution have
+    no holes; the independent Challenge has intentional theorem placeholders.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["ChatGPT"]
+      framework: "OpenAI ChatGPT"
+      tool_setup: "A parallel research agent developed the padding result, Lean proofs, independent graph checks, and manuscript; the coordinating agent audited the scope and packaged the repository PR."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared workspace"
+      prompting_notes: "Select longstanding theoretical hardness questions, prove meaningful results, and produce a matching Lean/paper/Palomar package."
+  spend_usd: "not tracked"
+  notes: "The maintainer directed the work. AI systems wrote the formalization and draft. No independent human review is claimed."
+fidelity:
+  divergences: >-
+    All original numbered mathematical statements and structural arguments match the Lean
+    proofs. The standard rooted encoding of an unrooted binary tree is described in the paper.
+    Published NP-completeness, formal complexity classes, and the inherited 5^k algorithm
+    are not formalized; the paper explicitly identifies this boundary.
+review:
+  status: self-assessed
+  reviewers: ["none"]
+  notes: >-
+    Lake build, the axiom audit of all 294 library/Solution declarations, copied-definition
+    checking, and independent adjacency-list/path tests passed. A clean sandboxed comparator
+    run was blocked before challenge compilation by the host prohibition on NETLINK_ROUTE
+    socket creation. No comparator or NanoDa acceptance is claimed; rerun on a supported host.
+    Independent human review remains pending.
+alignment:
+  namespace: "SparseBirootedChallenge"
+  statements:
+    - source: "Theorem 2, exact compatibility equivalence"
+      lean: "SparseBirootedChallenge.padding_iff"
+      module: "SparseBirooted.Solution"
+      status: proved
+      note: "Constructive forward witnesses and deletion/suppression of arbitrary reverse witnesses."
+    - source: "Theorem 3, exact output and root-frequency formulas"
+      lean: "SparseBirootedChallenge.polynomial_padding"
+      module: "SparseBirooted.Solution"
+      status: proved
+      note: "Every natural exponent, with p=r^d."
+    - source: "Theorem 3, polynomial size upper bounds"
+      lean: "SparseBirootedChallenge.polynomial_size"
+      module: "SparseBirooted.Solution"
+      status: proved
+      note: "Uses r at most the number of original records."
+    - source: "Ordinary-label incidence paragraph"
+      lean: "SparseBirootedChallenge.connected_padding"
+      module: "SparseBirooted.Solution"
+      status: proved
+      note: "Preserves connectedness; does not assert a separate connected-source NP-hardness theorem."
+    - source: "Theorem 2, activity and validity"
+      lean: "SparseBirootedChallenge.active_padding"
+      module: "SparseBirooted.Solution"
+      status: proved
+      note: "Additional Challenge theorems cover validity, record/taxon distinctness, and exactly-one-root preservation."
+acknowledgements: "Lean 4 and its standard distribution."

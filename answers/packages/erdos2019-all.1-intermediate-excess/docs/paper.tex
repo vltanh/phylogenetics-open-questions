@@ -1,0 +1,81 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.88in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype,hyperref}
+\hypersetup{colorlinks=true,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Counterexamples throughout the formerly open intermediate excess interval\\for leaf-deletion reconstructibility}
+\author{The-Anh Vu-Le\thanks{Prepared with OpenAI research assistance; external mathematical review is pending.}}
+\date{November 30, 2026\\\small Claimed corollary of PR \#466 with compiled Lean proofs}
+\begin{document}
+\maketitle
+\begin{abstract}
+Erd\H{o}s, van Iersel and Jones (2019) asked whether unrooted phylogenetic networks are leaf-reconstructible when the edge excess lies strictly between $3$ and their exponential counterexample threshold $2^{r-1}(r-1)-2r$ for $r$ leaves. The construction in PR \#466 yields nonisomorphic binary networks with equal leaf-deletion decks and excess exactly $4r-10$ for every $r\ge4$. We prove the elementary but necessary strict inequalities placing that excess inside the previously open interval for all these leaf counts. The resulting counterexamples give a negative answer to the 2019 interval question for every $r\ge4$. The Lean corollary imports the graph construction, and all three Solution targets passed the pinned build and axiom audit.
+\end{abstract}
+
+\section{Original interval question}
+A phylogenetic network on $r$ labelled leaves has $|E|-|V|$ as its \emph{edge excess}. Isomorphisms preserve labels and leaf-deletion cards are obtained by deleting one labelled leaf and suppressing degree-two vertices, retaining multiplicities if created. For an $r$-leaf network, Erd\H{o}s, van Iersel and Jones\cite{EIJ2019} observed that the reconstructible low-excess range includes $|E|-|V|\le3$, while their binary counterexample has
+\[
+ U_r=2^{r-1}(r-1)-2r.
+\]
+They asked whether networks with $3<|E|-|V|<U_r$ are necessarily leaf-reconstructible, and especially whether counterexamples with linear edge excess exist.
+
+A separate draft PR \#466, addressing the latter question, constructs for every $r\ge4$ two simple binary networks $N_r^0,N_r^1$ on the same labelled leaf set, with $N_r^0\not\cong N_r^1$ but $(N_r^0)_x\cong(N_r^1)_x$ for every leaf $x$, and with exact counts
+\[
+ |V(N_r^i)|=10r-20,\qquad |E(N_r^i)|=14r-30,
+ \qquad |E(N_r^i)|-|V(N_r^i)|=4r-10.
+ \tag{1}
+\]
+That construction, its nonisomorphism proof and its card isomorphisms are \emph{imported without modification} as a dependency. This short note contains no independent proof of (1), nor does it claim an independent construction.
+
+\section{Strict interval inclusion}
+\begin{lemma}\label{lem:power}
+For every integer $r\ge4$, $2r\le2^{r-1}$.
+\end{lemma}
+\begin{proof}
+Equality holds at $r=4$. If $2r\le2^{r-1}$, then for $r\ge4$,
+\[
+ 2(r+1)=2r+2\le4r\le2\cdot2^{r-1}=2^r.
+\]
+The claim follows by induction.
+\end{proof}
+
+\begin{lemma}\label{lem:window}
+For every integer $r\ge4$,
+\[
+ 3<4r-10<2^{r-1}(r-1)-2r.
+\]
+\end{lemma}
+\begin{proof}
+The first inequality is immediate from $r\ge4$. For the second, Lemma~\ref{lem:power} and $r-1\ge3$ give
+\[
+ 2^{r-1}(r-1)\ge2r(r-1)\ge6r> (4r-10)+2r.
+\]
+Subtracting $2r$ completes the proof. These are strict inequalities, including at $r=4$.
+\end{proof}
+
+\begin{theorem}[Conditional closure of the 2019 question]\label{thm:main}
+Assuming the explicit all-$r$ counterexample theorem of draft PR \#466, for every $r\ge4$ there are two nonisomorphic simple binary unrooted phylogenetic networks on $r$ labels with identical leaf-deletion decks, satisfying
+\[
+ 3<|E|-|V|<2^{r-1}(r-1)-2r.
+\]
+In particular the proposed universal leaf-reconstructibility claim for the intermediate excess interval is false.
+\end{theorem}
+\begin{proof}
+Use the pair $N_r^0,N_r^1$ of (1). Their nonisomorphism and card equivalences are supplied by PR \#466. Lemma~\ref{lem:window} places their common excess strictly in the required interval. Nothing else is needed.
+\end{proof}
+
+\section{Dependencies, limits and reproducibility}
+The two problem IDs \texttt{erdos2019-all.1} and \texttt{erdos2019-all.2} are distinct questions in the research catalogue; solving .2 implies a negative answer to .1. No earlier repository PR targeting .1 was located by a current all-state PR and issue search. The original paper\cite{EIJ2019} provides both problem statements. The present search found no independent published resolution of the intermediate range, but this is not a guarantee of mathematical priority.
+
+The Lean development imports \texttt{LinearCFI.Main} from the draft branch of PR \#466. The imported graph and card definitions quantify over unrestricted label-preserving isomorphisms of actual graphs and all actual leaf-deleted cards, rather than assuming a gadget-preserving map. The third Palomar target combines the imported infinite-family theorem with the newly proved strict window bounds. The two shorter targets certify the arithmetic. The library contains no intended admissions or added axioms, while the Challenge has exactly three intentional target holes.
+
+\textbf{Status: Claimed, dependent on PR \#466.} The pinned Lean builds and axiom audits passed for both packages. Comparator, NanoDa, and external Palomar submission remain pending.
+
+\begin{thebibliography}{9}
+\bibitem{EIJ2019} P.~L. Erd\H{o}s, L.~van Iersel and M.~Jones, \emph{Not all phylogenetic networks are leaf-reconstructible}, Journal of Mathematical Biology 79 (2019), 1623--1638, Section~5. \url{https://doi.org/10.1007/s00285-019-01405-9}.
+\bibitem{CFI} J.-Y. Cai, M. F\"urer and N. Immerman, \emph{An optimal lower bound on the number of variables for graph identification}, Combinatorica 12 (1992), 389--410. \url{https://doi.org/10.1007/BF01305232}. Underlying parity gadget used by PR~\#466.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,271 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\OPT}{\mathrm{OPT}}
+\title{Hardness and approximation bounds for maximum-weight trace}
+\author{}
+\date{}
+\begin{document}\maketitle
+\begin{abstract}
+No polynomial-time algorithm approximates maximum-weight trace
+within a constant factor unless $\mathrm P=\mathrm{NP}$.
+A bounded integer difference equation gives an order-preserving
+block of matches. For every alignment a column argument bounds
+the score by four times the block length times the best equation
+value. The resulting hardness holds even for pairwise alignment graphs.
+For total positive input weight $W$ and maximum active row length
+$L\ge2$, a polynomial-time algorithm attains $W/[4(L-1)]$.
+A minimum cut and a spanning forest give further certificates.
+An independent construction limits guarantees measured against $W$.
+\end{abstract}
+
+\section{Which approximation problem?}
+Kececioglu defines the objective in Definition 3 and asks in Section 6 about a constant worst-case approximation for maximum-weight trace~\cite{K}. Each character belongs to an ordered row. A trace is a subset of the candidate matches whose connected components admit a linear order respecting the strict order within every row. Its score is the sum of selected weights. We consider rational weights to specify the algorithm's input. Deleting nonpositive matches preserves feasibility and cannot lower the score. Keep the $N$ positions incident to the remaining matches $E$, and put $W=\sum_{e\in E}w_e$. When $W=0$ the empty trace is optimal. Below $W>0$ and $N\ge2$.
+
+A nonnegative integer label $t_v$ for each retained position, strictly increasing along each row, gives a feasible trace consisting of all matches with equally labeled endpoints. Conversely, topologically ordering the components of any feasible trace gives such labels and keeps every one of its matches. If several components occupy a column, they can be ordered arbitrarily within it because every directed row constraint strictly increases the label. Thus optimizing the total weight of equalities gives the original optimum. Removing blank columns bounds labels by $0,\ldots,N-1$ and weakly decreases pairwise displacement. Omitted characters can be reinserted by spacing the retained columns more widely than the longest original row, preserving their equalities and order.
+
+Kececioglu and Myers~\cite[Section 5.2]{KM} report a spanning-tree approximation attaining $2/k$ of optimum on $k$ rows. The branch-and-cut treatment of Reinert et al.~\cite{R} addresses exact optimization. Korostensky and Gonnet~\cite{KG} approximate a circular-tour scoring function. Our guarantees below parameterize the original trace objective by row length, mean displacement, and the interaction graph.
+
+\section{The approximation gap}\label{sec:hard}
+
+\begin{theorem}\label{th:gap}
+For every fixed rational $0<\eta<1/2$ it is NP-hard to distinguish
+instances with $\OPT\ge(1-\eta)W$ from instances with $\OPT\le\eta W$.
+The hardness holds for positive integer weights, even when every pair
+of rows carries an order-preserving matching and all rows have equal
+length bounded by a constant depending on $\eta$.
+Consequently a polynomial-time algorithm guaranteeing any fixed positive
+fraction of $\OPT$ on general instances exists if and only if
+$\mathrm{P}=\mathrm{NP}$.
+\end{theorem}
+
+\paragraph{Source of hardness.}
+Use the Unique Games Theorem~\cite{UG,M} and the bounded integer
+difference gap of O'Donnell, Wu and Zhou~\cite[Theorem I.1]{OWZ}.
+For any fixed small $\delta,\sigma>0$ there is a fixed integer $q\ge1$
+for which the following distinction is NP-hard. The input is a weighted
+system of equations
+\[
+ X_i-X_j=d,\qquad d\in\mathbb Z,\quad |d|\le q
+\]
+of total weight $B>0$. In the yes case some integer assignment satisfies
+weight at least $(1-\delta)B$. In the no case every assignment modulo
+$q$ satisfies weight at most $\sigma B$. The latter bound therefore
+holds over the integers. Positive rational weights can be scaled to
+integers by multiplying by the product of the denominators, whose bit
+length is at most the sum of their bit lengths.
+
+For clarity, the cited reduction has completeness $1-\epsilon-3\gamma$
+and soundness $q\Lambda_{1-\epsilon}(1/q)+\kappa$. Choose
+$0<\epsilon<1$ and $\gamma>0$ with $\epsilon+3\gamma\le\delta$ and
+$\kappa<\sigma/2$. For fixed correlation $\rho=1-\epsilon<1$,
+$\Lambda_\rho(1/q)$ is the joint upper tail above $z$ of standard
+normals $G,H$ of correlation $\rho$, where $\Pr(G\ge z)=1/q$.
+The sum $G+H$ has variance $2+2\rho$, so the joint tail is at most
+$\exp(-z^2/(1+\rho))$ by the Gaussian exponential moment. Integrating
+the marginal density on $[z,z+1/z]$ gives a lower bound
+$\exp(-(z+1/z)^2/2)/(z\sqrt{2\pi})$ for $1/q$ when $z>0$.
+The ratio tends to zero. Thus a large fixed $q$ suffices.
+The reduction in \cite{OWZ} is stated as Unique Games hardness.
+The implication from that hardness to NP-hardness uses \cite{UG}.
+The combinatorial reduction below works given just the stated equation gap.
+
+\paragraph{One difference per row pair.}
+Orient each pair with $i<j$, reversing the sign if necessary.
+A tautological loop can be replaced by equality on a private pair
+of fresh variables. Delete impossible loops, keeping $B$ as the original
+weight. Group parallel equations by their signed difference and
+sum their weights. Keep a heaviest difference on each pair, with
+its own weight, breaking ties arbitrarily. If an assignment satisfies
+weight $b$ out of $B_{ij}$ on this pair, it still satisfies at least
+$2b-B_{ij}$. Indeed if its difference was discarded then $B_{ij}\ge 2b$.
+The retained system thus has total weight $B'\le B$, yes value at least
+$(1-2\delta)B$ and no value at most $\sigma B$.
+
+\paragraph{Block construction.}
+Make a row of length $2q$ for each variable with positions
+$0,\ldots,2q-1$. Write $d=a-b$ with $a=\max(d,0)$ and
+$b=\max(-d,0)$. An equation of weight $w$ gives the matches
+\[
+ (i,a+h)\ \sim\ (j,b+h),\qquad 0\le h<q,
+\]
+each of weight $w$. They form an increasing matching. Their total
+weight across equations is $W=qB'$. Let $V$ denote the greatest
+satisfied weight over the integers in the retained system. We claim
+\[
+                    qV\le\OPT\le4qV.                    \tag{1}
+\]
+For the lower bound, set the label of position $p$ in row $i$ to
+$p+C-X_i$, with $C$ an integer at least as large as all $X_i$.
+Every match of a satisfied equation is realized. The labels are strictly
+increasing within each row.
+
+For the converse take \emph{any} alignment. Choose $x_i$ in
+$\{0,\ldots,2q-1\}$ maximizing the satisfied weight among assignments
+in that box. For each occupied column $c$ consider a separate change
+to this same assignment. Set $x_i$ to the position of row $i$ in $c$
+whenever present, leaving the other variables alone. This is well
+defined since the row labels increase strictly. Every match in column
+$c$ comes from an equation satisfied by the changed assignment.
+At most one match of any given block occurs there. The equations
+touching no row in $c$ retain their original contributions.
+By maximality, the match weight of $c$ is at most the weight of the
+originally satisfied equations touching a row in $c$. Summing over
+columns charges each such equation at most $4q$ times, since its rows
+have $2q$ positions each. This gives (1). The maximizing assignment
+is used only to prove the inequality.
+
+\begin{proof}[Proof of Theorem~\ref{th:gap}]
+Set $\delta=\eta/2$ and $\sigma=\eta(1-\eta)/4$. If
+$B'<(1-\eta)B$ the input cannot be a yes instance. For a many-one
+reduction output a fixed no instance in that case. Such an instance
+exists by Theorem~\ref{th:barrier} below with $1/L+\varepsilon<\eta$.
+For fixed $\eta$ it can be found by finite search, independent of
+the input size. Rows in either construction may be padded at their
+ends with unmatched positions to reach the same fixed length.
+Otherwise $B'\ge(1-\eta)B>0$. In the yes case
+$\OPT\ge q(1-\eta)B\ge(1-\eta)W$.
+In the no case $\OPT\le 4q\sigma B\le\eta W$.
+The construction is polynomial for fixed $\eta$.
+
+For any proposed constant guarantee $\rho>0$ take $\eta$ so small
+that $\rho(1-\eta)>\eta$. A returned score above $\eta W$
+separates the cases. Conversely, trace feasibility and a score
+threshold have polynomial certificates. Under $\mathrm P=\mathrm{NP}$,
+binary search after rational scaling finds the optimum value.
+One can recover a witness by fixing successive match decisions
+using the same NP feasibility test with a prescribed prefix.
+\end{proof}
+
+The row bound depends on the requested gap. This dependence permits
+positive guarantees at any one fixed row length.
+
+\section{A cut and a rounding algorithm}
+Write $d_e(t)=|t_u-t_v|$ for a match $e=uv$, $D(t)=\sum_e w_e d_e(t)$, and $S(t)=\sum_{e:d_e(t)=0}w_e$. Minimize $D$ over ordered integer labels and call its minimum $D^*$.
+\begin{theorem}\label{th:cut}
+A single minimum cut computes $D^*$ and minimizing labels $t^*$. Moreover
+\[
+ W-D^*\ \le\ S(t^*)\ \le\ \OPT\ \le\ W-\frac{D^*}{N-1}.
+\]
+\end{theorem}
+\begin{proof}
+Use a threshold vertex $(v,h)$ for each $1\le h<N$, with source-side membership meaning $t_v\ge h$. Write $(v,0)=s$ and $(v,N)=z$ for the terminals. Add arcs $(v,h+1)\to(v,h)$ for $1\le h<N-1$. For consecutive surviving positions $u,v$ of a row add $(u,h)\to(v,h+1)$ for $0\le h<N$. Give all these arcs capacity $1+(N-1)W$. For each match add arcs both ways of capacity $w_e$ between its endpoints at each same threshold $1\le h<N$. There are $O(N^2)$ vertices and $O(N^2+N|E|)$ arcs. Distinct consecutive labels assigned by scanning one row at a time exhibit a cut costing at most $(N-1)W$. A minimum cut consequently respects every implication. Its threshold prefixes describe precisely the ordered labels. A match crosses in the charged direction at $d_e(t)$ thresholds. Hence the finite cut cost is exactly $D(t)$. This construction specializes the ordered-label cut technique of Ishikawa~\cite{I}. Rational capacities may be scaled by a common denominator of polynomial bit length.
+
+Every missed match has positive integer displacement, so the total missed weight for $t^*$ is at most $D^*$. Take an optimal trace, label its occupied columns consecutively, and count only its missed matches in $D$. Each costs at most $(N-1)w_e$, whence $D^*\le (N-1)(W-\OPT)$.
+\end{proof}
+
+\begin{theorem}\label{th:shift}
+Given feasible labels $t$ and integer $K\ge1$, a deterministic polynomial-time algorithm for $K=O(N)$ returns feasible labels of score at least
+\[
+ G_t(K)=\sum_e w_e\frac{(K-d_e(t))_+}{K^2}\ \ge\ \frac{W}{K}-\frac{D(t)}{K^2}.
+\]
+For labels in $0,\ldots,N-1$, the best value over all positive integer widths occurs with $K\le\max(1,2\max_e d_e(t))$.
+\end{theorem}
+\begin{proof}
+Shift each row by an independent uniform integer in $0,\ldots,K-1$. The ordering within a row is preserved. For endpoints in distinct rows with gap $d$, exactly $(K-d)_+$ of the $K^2$ ordered pairs of offsets make their new labels equal. The formula follows by linearity of expectation and $(K-d)_+\ge K-d$. Fix the row offsets in order. The conditional mean before a choice is the average of the $K$ conditional means afterwards, so selecting a maximizer preserves the bound. To score one candidate offset it suffices to evaluate its incident matches. A fixed neighbor gives a deterministic equality and a free one gives probability $1/K$ or zero. With $K\ge\max d_e(t)$ the displayed bound is an equality. For $K>k=\max(1,2\max_e d_e(t))$, the difference between the contributions of a match at widths $k$ and $K$, divided by its weight, is
+\[
+ \frac{(K-k)(Kk-d_e(t)(K+k))}{K^2k^2}\ge0
+\]
+since $2d_e(t)\le k\le K$. The zero-gap case attains $W$ at $K=1$.
+\end{proof}
+
+\begin{corollary}\label{cor:bounds}
+Put $A=D^*/W$. Optimizing the width from the cut labels returns at least $W/(2\max(1,\lceil2A\rceil))$. If $L$ is the largest number of retained positions in any row, a second run from the consecutive within-row ranks returns at least $W/[4(L-1)]$ for $L\ge2$, and $W$ for $L=1$. Both bounds also hold with $\OPT$ in the numerator.
+\end{corollary}
+\begin{proof}
+At $K=\max(1,\lceil2A\rceil)$, $D^*\le WK/2$. Theorem~\ref{th:shift} gives $W/(2K)$. For rank labels, $d_e\le L-1$. At $K=2(L-1)$ each edge contributes at least $w_e/[4(L-1)]$. Exhaustive width selection is at least as good, even if the displayed width lies past the searched interval. For $L=1$ all rank labels coincide. Finally $W\ge\OPT$.
+\end{proof}
+
+\section{Combining certificates with the spanning-tree method}
+Let $P_{ij}$ be the optimal pairwise trace weight and $P=\sum_{i<j}P_{ij}$. A two-row dynamic program computes $P_{ij}$. At prefix $(a,b)$ choose the maximum of skipping either last position or coalescing them and adding the sum of their positive match weights (zero for a missing edge). Store traceback pairs of positive weight. In the row interaction graph, give edge $ij$ weight $P_{ij}$ and let $F$ be a maximum-weight spanning forest. Write $p(F)=\sum_{ij\in F}P_{ij}$.
+\begin{lemma}\label{lem:forest}
+The forest gives a trace worth at least $p(F)$ and $\OPT\le P$. In particular $p(F)\ge 2P/k$ for $k\ge2$ participating rows. If the interaction graph is covered by $a\ge1$ forests, $p(F)\ge P/a$.
+\end{lemma}
+\begin{proof}
+Restricting an alignment to one pair proves the upper bound.
+Root the forest and insert rows in parent-before-child order.
+For a new leaf $i$ with parent $j$, let $t$ denote the existing labels
+and $s$ an optimal pair alignment of $i,j$. Define
+\[
+ f(x)=x+\max(\{0\}\cup\{s_v:v\text{ in }j,\ t_v\le x\}),\quad
+ g(y)=y+\max(\{0\}\cup\{t_v:v\text{ in }j,\ s_v\le y\}).
+\]
+Both maps increase strictly and $f(t_v)=t_v+s_v=g(s_v)$ on the
+parent row. Use $f$ on existing labels and $g$ on the leaf's labels.
+All old equalities survive and the desired new ones hold.
+A component root can start anywhere in its own row order.
+Equivalently the implementation identifies the selected matches and
+topologically sorts their components. The explicit labels rule out
+a directed cycle. Each star is a forest, and summing star weights
+counts every pair twice. A cover by $a$ forests counts every positive
+pair weight at least once. No forest exceeds $p(F)$.
+\end{proof}
+Return the best trace from both shift runs and the spanning forest. An instance then carries the lower certificate from its actual score and the upper certificate $\min(P,W-D^*/(N-1))$. Equality certifies optimality. For a forest interaction graph the pairwise upper bound is attained exactly.
+
+\section{A limitation of total-input-weight bounds}
+\begin{theorem}\label{th:barrier}
+For each integer $L\ge1$ and $\varepsilon>0$ there exist rows of length $L$ with one unit match per unordered row pair and $\OPT\le (1/L+\varepsilon)W$.
+\end{theorem}
+\begin{proof}
+For $k$ rows choose one of the $L^2$ possible position pairs
+independently and uniformly in each of the $M=\binom{k}{2}$ row
+pairs. Fix any labeling increasing along each row. At most $L$
+position pairs in a given row pair have equal labels since their
+projection onto the first row is injective. Write $H$ for the number
+of realized matches. With $u=L\varepsilon/2$ and $s=\log(1+u)$,
+independence gives
+\[
+ \mathbb E\exp(sH)\le(1+u/L)^M\le\exp(Mu/L).
+\]
+Compression preserves equalities and leaves at most $(kL)^{kL}$
+labelings to check. Summing the exponential moments over them
+gives a draw for which each such labeling satisfies
+\[
+ s H \le kL\log(kL)+ M u/L .
+\]
+Indeed, for some draw the sum is at most its expectation,
+and every term is nonnegative.
+The quantity $d=(1/L+\varepsilon)s-u/L$ is positive since
+$\log(1+u)\ge u/(1+u)$ and $u<L\varepsilon$.
+Choose $k$ with $kL\log(kL)<Md$. For example take $k=a^2$
+with $a>12L/d+L+2$, use $\log(kL)\le 3a$ and $4M\ge k^2$.
+This gives the claimed bound simultaneously for all labelings.
+\end{proof}
+The example concerns the fraction of all input weight that a feasible
+trace can retain. Theorem~\ref{th:gap} concerns the
+computational cost of approaching the best feasible trace.
+
+\section{Verification}
+The Lean library checks the score comparison (1) and the oracle
+separation for integer differences and rational weights. It verifies
+order preservation for a common offset pair per row pair and the
+inequality for choosing a heaviest difference. The global grouping,
+the complexity reductions, the cited hardness theorems and the
+translation between component orders and labels are outside the
+kernel proof. For the algorithmic results Lean checks the cut
+inequalities, the offset average and existence of feasible rounded
+labels, the forest inequalities given optimal pair scores and a
+maximum forest, and the exponential-moment argument. Conditional
+expectation, flow, dynamic programming and the implementation are
+described or tested separately.
+
+\begin{thebibliography}{9}
+\bibitem{K} J. Kececioglu. The maximum weight trace problem in multiple sequence alignment. CPM 1993, pp. 106--119, especially p. 118. \href{https://www2.cs.arizona.edu/~kece/Research/papers/K93a.pdf}{Author's copy}.
+\bibitem{KM} J. Kececioglu and E. W. Myers. Combinatorial algorithms for DNA sequence assembly. Algorithmica 13 (1995), 7--51. \href{https://doi.org/10.1007/BF01188580}{DOI}.
+\bibitem{R} K. Reinert, H.-P. Lenhof, P. Mutzel, K. Mehlhorn and J. Kececioglu. A branch-and-cut algorithm for multiple sequence alignment. RECOMB 1997. \href{https://experts.arizona.edu/en/publications/branch-and-cut-algorithm-for-multiple-sequence-alignment/}{Publication record}.
+\bibitem{KG} C. Korostensky and G. H. Gonnet. Near optimal multiple sequence alignments using a traveling salesman problem approach. SPIRE 1999. \href{https://people.inf.ethz.ch/gonnet/papers/spirefinal/node4.html}{Scoring function}.
+\bibitem{I} H. Ishikawa. Exact optimization for Markov random fields with convex priors. IEEE TPAMI 25 (2003), 1333--1336. \href{https://hfs.w.waseda.jp/MRF.pdf}{Author's copy}.
+\bibitem{OWZ} R. O'Donnell, Y. Wu and Y. Zhou.
+Hardness of Max-2Lin and Max-3Lin over integers, reals, and large cyclic groups.
+\emph{ACM Transactions on Computation Theory} 7(2), Article 9 (2015).
+\href{https://doi.org/10.1145/2751322}{DOI}.
+\href{https://www.cs.cmu.edu/~yuanzhou/papers/linz.pdf}{Conference version, Theorem I.1}.
+\bibitem{UG} \href{https://github.com/openai/math/blob/main/preprints/The-Unique-Games-Theorem-September-23-2026/paper.pdf}{The Unique Games Theorem}. Preprint (2026).
+\bibitem{M} D. Moshkovitz. On the Proof of the Unique Games Conjecture.
+\href{https://eccc.weizmann.ac.il/report/2026/353/}{ECCC TR26-353} (2026), Theorem 2.
+\end{thebibliography}
+\end{document}

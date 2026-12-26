@@ -1,0 +1,508 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Minimax split accuracy at a fixed phylogenetic diameter}
+\author{Formal Phylogenetics contributors}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a fixed positive diameter and any finite alignment length,
+the minimax expected fraction of correct full-tree splits is
+exactly that of an optimal estimator that ignores the data if
+positive internal branches may be arbitrarily short. We
+characterize the optimum by a caterpillar adversary and a
+quadratic dynamic program. Its accuracy is
+\(2/n^2+O(n^{-3})\) for \(n\) taxa. With known groups of three
+taxa and known backbone, we also give finite binomial bounds
+on split errors under the stationary equal-rates model. These
+bounds match in the exponential dependence on sequence length,
+terminal divergence, and the variable internal branch length.
+The same construction gives a sharp full-topology sample
+complexity in a class with fixed diameter and a positive
+internal-edge lower bound.
+\end{abstract}
+
+\section{Question and loss}
+
+Nakhleh, Moret, Roshan, St.~John, Sun and Warnow
+\cite[\S6, manuscript p.~11]{nakhleh} ask for quantitative
+statements about accuracy achievable by any reconstruction
+method as a function of model parameters. Their simulations
+vary the number of taxa, sequence length and tree diameter
+under Jukes--Cantor and Kimura two-parameter with gamma rates.
+We use their split metric from \cite[\S3.4]{nakhleh}.
+For unrooted binary trees \(T,\widehat T\) on \(n\) leaves,
+write \(\Sigma(T)\) for the \(n-3\) internal splits, and set
+\[
+ R(T,\widehat T)=\frac{|\Sigma(T)\cap\Sigma(\widehat T)|}{n-3},
+ \qquad
+ E(T,\widehat T)=1-R(T,\widehat T).
+ \tag{1}
+\]
+For binary reports the two kinds of split error are equal,
+so \(E\) is the normalized Robinson--Foulds error in the
+source. The risks are over the sites and any randomness
+of the estimator.
+
+\section{Exact minimax accuracy without a positive edge lower bound}
+
+Diameter is the maximum sum of edge lengths on a
+leaf-to-leaf path. All lengths here are positive. In this
+section a fixed finite-state stationary continuous-time
+Markov model, including an optional fixed distribution of
+iid site rates, generates \(m\) aligned iid sites. The
+model and exact diameter \(D>0\) may be disclosed.
+
+For \(2\le a\le n-2\), define
+\(w_n(a)=2/\binom{n}{a}\). Set \(F(1)=0\), and set
+\[
+ F(s)=w_n(s)+\max_{1\le i<s}\{F(i)+F(s-i)\}
+       \quad (2\le s\le n-1),
+       \qquad w_n(n-1)=0 .
+ \tag{2}
+\]
+In this recurrence \(n\) is fixed.
+
+\begin{theorem}\label{thm:baseline}
+For \(n\ge4\) and every finite \(m\), let \(\mathcal T_D\)
+be the class of binary models of exact diameter \(D\) with
+positive lengths and the specified evolutionary model.
+Then
+\[
+  \sup_{\widehat T}\inf_{T\in\mathcal T_D}
+      \mathbb E_T R(T,\widehat T)
+    = B_n :=\frac{F(n-1)}{n-3}
+     =\frac{2}{n^2}+O(n^{-3}) .
+ \tag{3}
+\]
+The optimum is attained by randomly relabelling a
+shape obtained from (2), independently of the data.
+For every estimator and every \(\gamma>0\),
+\(\inf_{T\in\mathcal T_D}\Pr_T(R\ge\gamma)\le B_n/\gamma\).
+\end{theorem}
+
+\begin{proof}
+First consider the game without observations. A caterpillar
+is a binary tree whose internal vertices form a path. Its
+internal edges correspond to successive cuts along the
+path. On a uniformly relabelled caterpillar, a specified
+split with a side of size \(a\) occurs with probability
+\(w_n(a)\). Indeed, for \(a<n/2\) there are two path
+cuts of that smaller-side size and each smaller side is a
+uniform \(a\)-subset. When \(2a=n\), the single balanced
+cut has two possible orientations and the same formula
+holds. Therefore the best expected count against the
+caterpillar prior is
+\(
+ V_n=\max_S\sum_{e\text{ internal in }S} w_n(a(e)).
+\)
+To compute it, root \(S\) at the vertex incident to a
+fixed outgroup leaf which is then removed. Every proper
+rooted cluster of size at least two represents one internal
+split, and the whole \(n-1\)-leaf cluster has no cost.
+Splitting the two subtrees at the root of a cluster gives
+exactly (2), so \(V_n=F(n-1)\).
+
+We verify that the caterpillar is least favorable for
+uniformly relabelling a maximizing shape \(S\). Write
+\(C=\lfloor n/2\rfloor\) for the maximum number of cherries,
+attainable by adding a labelled pair at each leaf of a
+smaller tree, with one singleton if \(n\) is odd.
+For \(n\ge6\), a maximizing shape with \(c\) cherries
+must satisfy
+\[
+ Cw_n(2)\ \le\ c w_n(2)+(n-3-c)w_n(3).
+ \tag{4}
+\]
+This uses \(w_n(3)\) as a bound for all noncherry
+splits. Because \(w_n(3)/w_n(2)=3/(n-2)\), (4) gives
+\(C-c\le 3(n-3-C)/(n-5)\le 3/2\), hence \(c\ge C-1\).
+For \(n\ge8\) we have \(n-3-c\le c\) and
+\(w_n(3)\le w_n(2)/2\). The expected overlap against a
+caterpillar is at most \(3c w_n(2)/2\).
+Every noncaterpillar has at least three cherries, since
+cherries are exactly the leaves of the internal tree.
+Uniformly relabelling \(S\) gives an expected overlap of
+at least \(3c/\binom{n}{2}=3c w_n(2)/2\) against any such
+tree from cherries alone. For \(n=6,7\), all noncherry
+splits have smaller side three, so a maximizing shape has
+\(c=C=3\). Its contribution from noncherry splits is at most
+\(c w_n(2)/2\), giving the same comparison. For \(n=4,5\)
+all shapes are caterpillars. Thus the displayed randomized
+estimator guarantees \(V_n/(n-3)\) against every tree.
+
+To show that finite alignments cannot improve this minimax
+value, give each internal edge of the labelled caterpillar
+length \(u>0\) and each pendant edge length
+\((D-(n-3)u)/2\). For small \(u>0\) this is a valid binary
+tree of diameter exactly \(D\). As \(u\downarrow0\), its
+one-site law tends to the law of the star with terminal
+lengths \(D/2\), identically for every labelling. This
+follows by continuity of the transition matrices at zero
+and at \(D/2\), summing over the finitely many internal
+states. For iid rate mixtures use dominated convergence
+conditional on the site rate. Convergence in total
+variation for any finite number of sites follows from
+finite pattern spaces. Against the uniform caterpillar prior
+the limiting observation is independent of the labelling,
+so the average accuracy of every estimator tends to at most
+\(V_n/(n-3)\). The infimum over positive lengths is no
+greater than this limit. This argument bounds randomized
+and deterministic estimators, even when the model and
+diameter are known.
+
+The lower and upper bounds
+\[
+ C w_n(2)\ \le\ V_n\ \le\
+ C w_n(2)+(n-3-C)w_n(3)
+\]
+give the displayed asymptotic expansion. The tail statement
+follows from Markov's inequality and the worst-case
+expected-accuracy bound.
+\end{proof}
+
+This is a worst-case statement over the positive branch
+lengths, with the least favorable lengths allowed to depend
+on the finite sample size. The normalization makes shared
+cherries contribute at order \(n^{-2}\) in this game.
+The earlier calculations of Steel and Penny
+\cite[pp.~129--132]{steelpenny} compare tree distance
+distributions. Here the two sides choose their shapes
+adversarially, and the star limit transfers the resulting
+game to sequence data.
+
+\section{Matching fraction-error bounds on a triplet family}
+
+For the remaining results take the \(q\)-state stationary
+equal-rates model, \(q\ge2\), with transition matrix
+\[
+ K_t(z,x)=q^{-1}+e^{-\lambda t}
+                   (\mathbf1\{x=z\}-q^{-1}),
+ \qquad \lambda>0 .
+ \tag{5}
+\]
+Jukes--Cantor has \(q=4,\lambda=4/3\) in expected
+substitutions per site. The caterpillar comparison in the
+proof of Theorem~\ref{thm:baseline} has a direct finite
+version under (5). If its internal edge length is \(u\),
+its one-site law is within total variation
+\[
+ a_q\big[(n-3)(1-e^{-\lambda u})+
+           n(1-e^{-\lambda(n-3)u/2})\big]
+\]
+of the common star, where \(a_q=1-1/q\).
+Couple the two trees by taking the same root state,
+testing every internal transition for a change, and
+extending each star pendant by \((n-3)u/2\) beyond the
+coupled terminal transition. A union bound gives the
+displayed distance because the coupled leaves agree
+whenever no internal or extra terminal transition changes
+its state. Multiplying by \(m\) bounds the possible
+increase over \(B_n\) in prior-average expected recall
+for these positive-length caterpillars.
+
+Fix \(g\ge3\) and a binary backbone
+with \(g\) labelled ends and diameter \(\beta>0\). Replace
+each end with a rooted three-leaf clade. Its rooted split
+chooses one of the three possible cherries. The two
+cherry pendant lengths are \(h\), the length from the
+clade root to their parent is \(f>0\), and the singleton
+pendant length is \(h+f\). Take \(h\ge h_0>0\). The
+backbone, all labelled groups of three, and the parameters
+may be supplied to the estimator. The \(3^g\) trees have
+\(n=3g\) and common exact diameter \(D=\beta+2(h+f)\).
+There are \(g\) variable cherry splits. All other
+\(2g-3\) splits are shared by the family. Within each group
+the three proposed cherry splits are pairwise incompatible.
+
+Set
+\[
+ \theta=e^{-\lambda h},\qquad \phi=e^{-\lambda f},\qquad
+ \Delta=\theta^2(1-\phi^2),\qquad
+ a_q=1-1/q,\qquad b_q=(1-e^{-\lambda h_0})/q.
+\]
+The gap in pair-mismatch probability between a nonsister
+pair and the sister pair is \(a_q\Delta\).
+
+\begin{theorem}\label{thm:binomial}
+Let \(C_q=16a_q^2/b_q^3\) and \(c_q=a_q^2/2\). Put
+\[
+ p_-=\tfrac16e^{-C_qm\Delta^2},
+ \qquad p_+=\min\{2/3,\,2e^{-c_qm\Delta^2}\}.
+ \tag{6}
+\]
+For every integer \(1\le k\le g\), the minimum worst-case
+probability of losing at least \(k\) full-label splits in
+this family lies between the two binomial tails
+\[
+ \Pr\{\operatorname{Bin}(g,p_-)\ge k\}
+ \ \le\ \inf_{\widehat T}\sup_T
+         \Pr_T\{(n-3)E(T,\widehat T)\ge k\}
+ \ \le\ \Pr\{\operatorname{Bin}(g,p_+)\ge k\}.
+ \tag{7}
+\]
+In particular the minimax expected error lies between
+\(g p_-/(n-3)\) and \(g p_+/(n-3)\).
+\end{theorem}
+
+\begin{proof}
+For the lower bound, give the estimator the actual states
+of every clade root at every site as an oracle. Use
+independent uniform priors over the three cherries in each
+group. The roots have a law determined by the common
+backbone, independent of those choices. Conditional on the
+roots, the groups and sites are independent. At each group
+and site, relabel states by a permutation sending that root
+state to zero. By symmetry of (5), the resulting
+conditioned clade law agrees with the fixed-root law for
+root zero. The recoded observations are therefore an
+independent product across groups and sites, separately
+from the oracle states. The posterior over cherries
+factors into independent three-way posteriors, one for
+each group.
+
+For the local comparison, take a single known root state
+\(z\) and let \(U\) be the state at the cherry parent,
+with \(\pi_i=K_f(z,i)\). The marginal of each leaf is
+\(p_i=K_{h+f}(z,i)\). The covariance correction to the
+product law for the sisters' two states is
+\[
+   \theta^2(\pi_i\mathbf1\{i=j\}-\pi_i\pi_j).
+ \tag{8}
+\]
+This follows by multiplying the two conditional transitions
+\(K_h(U,i)\) and \(K_h(U,j)\), subtracting the product of
+their means, and using the covariance of two indicators
+of \(U\). The singleton is independent of the sister pair
+given \(z\). Since
+\(\sum_i\pi_i^2=q^{-1}+a_q\phi^2\), summing absolute
+values in (8) gives \(2a_q\Delta\). Thus each possible
+cherry law is within \(L^1\) distance \(2a_q\Delta\)
+of the common product of the leaf marginals, and two
+cherry laws differ by at most \(4a_q\Delta\) in \(L^1\).
+Every conditioned leaf triple has probability at least
+\(b_q^3\) under each law, by multiplying the conditional
+pendant transition lower bounds and averaging over \(U\).
+For two distinct cherries with single-site laws \(P,Q\)
+we obtain
+\[
+ D_{\mathrm{KL}}(P\Vert Q)
+ \ \le\ \sum_x\frac{(P(x)-Q(x))^2}{Q(x)}
+ \ \le\ C_q\Delta^2 .
+ \tag{9}
+\]
+The KL bound adds over \(m\) sites. The binary sum of
+testing errors is at least \(1-\operatorname{TV}(P^m,Q^m)\),
+which is at least \(e^{-m C_q\Delta^2}/2\) by
+Bretagnolle--Huber~\cite{bh}. This last inequality also
+follows from the affinity bound
+\(\sum_x\sqrt{P^m(x)Q^m(x)}\ge e^{-D_{\mathrm{KL}}(P^m\Vert Q^m)/2}\)
+and Cauchy--Schwarz. Testing only two of the three
+equiprobable cherries shows that the local oracle Bayes
+error \(p_{\rm or}\) is at least \(p_-\).
+
+A reported tree can display at most one of the three
+candidate splits for a group. Turn its report into a
+cherry decision in each group, guessing if it displays
+none. The number of wrong decisions is at most the
+number of missed true splits. Given the augmented data,
+the posterior wrong-decision indicators for a fixed vector
+of guesses are independent. Choosing a posterior mode in
+each coordinate minimizes each error probability and
+therefore minimizes every upper tail of their sum.
+Randomized decision vectors are mixtures of these fixed
+decisions. The coordinatewise posterior-mode decisions
+are independent also under the joint prior and sampling
+law because the recoded data factor, and their common
+unconditional error probability is \(p_{\rm or}\).
+Thus the Bayes probability of at least \(k\) wrong
+decisions is at least the tail of
+\(\operatorname{Bin}(g,p_{\rm or})\) for every estimator.
+Worst-case loss is at least prior-average loss, and losing
+the oracle cannot improve it.
+
+For the upper bound, choose the pair with the least
+empirical mismatch in each group, breaking ties by
+independent uniform randomization. The mismatch mean
+difference between a given competitor and the
+true sister pair is \(a_q\Delta\).
+The sitewise difference lies in \([-1,1]\), so Hoeffding's
+inequality bounds the chance that the competitor equals
+or beats the true pair by \(e^{-c_qm\Delta^2}\).
+There are two competitors. A uniform guess gives error
+\(2/3\). Use the
+better guaranteed rule. Each group's rule is invariant
+to a simultaneous permutation of nucleotide states
+within one site, so the joint law of these decisions is
+unchanged by the root recoding. The errors are independent
+across groups and have the same probability by
+permutation symmetry of the three labels, at most
+\(p_+\). The reported tree fixes every shared split
+and substitutes the chosen cherries. This yields the
+upper tail of (7), and the expected-error bounds follow
+from the same analysis.
+\end{proof}
+
+The family therefore needs order
+\(\Delta^{-2}\log(1/\epsilon)\) sites to make expected
+normalized split error at most a sufficiently small target
+\(\epsilon\). In contrast, full recovery with error
+probability \(\delta\le1/4\) takes order
+\(\Delta^{-2}\log(g/\delta)\) sites. Indeed the probability
+of no errors lies between the bounds from
+\((1-p_+)^g\) and \((1-p_-)^g\); the upper sample bound
+can also use \(g p_+\) for the failure probability.
+The lower bound for full recovery uses full alignments
+and all known parameters, including information outside
+each clade. The oracle argument permits that information.
+
+Roch~\cite[\S\S5, 7--8]{roch} computes the classic
+molecular-clock local triplet upper bound and the CFN
+\(f^{-2}\) lower scale for three taxa. Fischer and Steel's
+symmetric quartet lower bound \cite[Theorem 3.1]{fischer},
+and the different long-outgroup construction of
+Martyn and Steel~\cite[Theorem 3.1]{martyn}, demonstrate
+the interplay between short and long branches.
+The results above amplify local limits into a distribution
+on full-label split errors under explicit diameter and
+sampling assumptions.
+
+\section{An exact-recovery consequence for unknown topologies}
+
+The triplet family gives a lower bound on any larger class
+containing it, even if the estimator has no backbone
+information. In the other direction one can use all pair
+distances without knowing the groups or the topology.
+
+\begin{theorem}\label{thm:global}
+For stationary equal-rates data on any positive binary tree
+of diameter at most \(D\) whose internal edges have
+length at least \(f>0\), a polynomial-time estimator
+recovers all splits with probability at least \(1-\delta\)
+from
+\[
+ m\ \ge\
+ \frac{128\,e^{2\lambda D}}{a_q^2\lambda^2f^2}
+        \log\frac{n(n-1)}{\delta}
+ \tag{10}
+\]
+iid sites. Fix \(q,\lambda,h_0,\beta,f_{\max}>0\) with
+\(q\ge2\) an integer. For \(n=3g\), let \(d_B\) be the
+graph diameter of any chosen binary \(g\)-leaf backbone.
+If \(0<f\le\min(f_{\max},\beta/d_B)\) and
+\(D\ge\beta+2(h_0+f)\), the minimax sample complexity
+of full recovery at confidence \(1-\delta\),
+\(0<\delta\le1/4\), is
+\[
+                 \Theta\!\left(e^{2\lambda D} f^{-2}
+                                    \log(n/\delta)\right)
+ \tag{11}
+\]
+with constants depending only on the fixed parameters.
+The lower bound holds with exact diameter \(D\).
+\end{theorem}
+
+\begin{proof}
+A pair of distance \(d\) has mismatch probability
+\(a_q(1-e^{-\lambda d})\). Use the empirical mismatch
+proportion to estimate the correlation and clip it to
+\([e^{-\lambda D}/2,1]\). The clipped error is at most
+the pre-clipping correlation error. The inverse
+\(-\lambda^{-1}\log(\cdot)\) has derivative magnitude
+at most \(2e^{\lambda D}/\lambda\) on this interval.
+Thus it is sufficient to estimate every mismatch probability
+to accuracy \(a_q\lambda f e^{-\lambda D}/16\), giving
+corrected distance error at most \(f/8\). Hoeffding
+and a union bound over \(\binom n2\) pairs give (10).
+Each quartet has an induced interior path containing at least
+one original internal edge, so its true four-point
+gap is at least \(2f\). Perturbing the six distances
+by at most \(f/8\) preserves the split. A fixed
+outgroup's quartets, interpreted as rooted triples,
+recover the tree in polynomial time by BUILD
+\cite{aho}; see also the distance radius approach in
+\cite{atteson}.
+
+For the lower bound scale all backbone edges to
+\(\beta/d_B\), and use \(h=(D-\beta)/2-f\) in the
+triplet family. All its internal edges have length at
+least \(f\) and its diameter is exactly \(D\).
+Taking \(k=1\) in (7), if worst-case failure is at
+most \(\delta\), then necessarily
+\[
+ m\ \ge\ \frac{1}{C_q\Delta^2}
+        \log\!\left(\frac{g}{6[-\log(1-\delta)]}\right).
+ \tag{12}
+\]
+Here we used \(1-(1-p_-)^g\ge1-e^{-g p_-}\).
+Now \(\Delta^{-2}=e^{2\lambda(D-\beta-2f)}
+(1-e^{-2\lambda f})^{-2}\) is bounded above and below
+by constant multiples of \(e^{2\lambda D}f^{-2}\)
+in the stated range. For \(g\ge3,\,\delta\le1/4\),
+the logarithm in (12) is bounded below by a positive
+constant multiple of \(\log(n/\delta)\). This proves
+(11) together with (10).
+\end{proof}
+
+A balanced choice of the backbone has \(d_B=O(\log g)\).
+The matching statement covers the corresponding
+small-\(f\) regime at fixed \(\beta\). The optimal
+fraction-error tradeoff for general unknown backbones
+with a positive minimum edge length, and analogous
+matching bounds for the full gamma-rate simulation models,
+remain open here.
+
+\paragraph{Credits.}
+Luay Nakhleh, Bernard Moret, Usman Roshan,
+Katherine St.~John, Jerry Sun and Tandy Warnow posed the
+research question. The-Anh Vu-Le directed this work.
+OpenAI Codex (GPT-6.2) assisted with the mathematical draft,
+exact finite checks, and Lean statements.
+
+\begin{thebibliography}{10}
+\bibitem{nakhleh} L. Nakhleh, B. M. E. Moret, U. Roshan,
+K. St.~John, J. Sun, and T. Warnow.
+The accuracy of fast phylogenetic methods for large datasets.
+\emph{Pacific Symposium on Biocomputing} 7, 211--222, 2002.
+\href{https://doi.org/10.1142/9789812799623_0020}{DOI}.
+\bibitem{steelpenny} M. Steel and D. Penny.
+Distributions of tree comparison metrics---some new results.
+\emph{Systematic Biology} 42(2), 126--141, 1993.
+\href{https://doi.org/10.1093/sysbio/42.2.126}{DOI}.
+\bibitem{bh} J. Bretagnolle and C. Huber.
+Estimation des densit\'es: risque minimax.
+\emph{Zeitschrift f\"ur Wahrscheinlichkeitstheorie
+und Verwandte Gebiete} 47, 119--137, 1979.
+\href{https://doi.org/10.1007/BF00535278}{DOI}.
+\bibitem{roch} S. Roch. Hands-on introduction to
+sequence-length requirements in phylogenetics.
+Tutorial, 2018.
+\href{https://web.math.wisc.edu/~roch/research_files/seqlen.pdf}{Author manuscript}.
+\bibitem{fischer} M. Fischer and M. Steel.
+Sequence length bounds for resolving a deep phylogenetic
+divergence. \emph{Journal of Theoretical Biology} 256,
+247--252, 2009.
+\href{https://doi.org/10.1016/j.jtbi.2008.09.031}{DOI}.
+\bibitem{martyn} I. Martyn and M. Steel. The impact and
+interplay of long and short branches on phylogenetic
+information content. \emph{Journal of Theoretical Biology}
+314, 157--163, 2012.
+\href{https://doi.org/10.1016/j.jtbi.2012.08.040}{DOI}.
+\bibitem{aho} A. V. Aho, Y. Sagiv, T. G. Szymanski,
+and J. D. Ullman. Inferring a tree from lowest common
+ancestors with an application to the optimization of
+relational expressions.
+\emph{SIAM Journal on Computing} 10(3), 405--421, 1981.
+\href{https://doi.org/10.1137/0210030}{DOI}.
+\bibitem{atteson} K. Atteson. The performance of neighbor-joining
+methods of phylogenetic reconstruction.
+\emph{Algorithmica} 25, 251--278, 1999.
+\href{https://doi.org/10.1007/PL00008277}{DOI}.
+\end{thebibliography}
+\end{document}

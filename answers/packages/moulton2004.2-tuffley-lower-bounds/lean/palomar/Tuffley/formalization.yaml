@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: 'Common lower bounds of semilabelled forests: a polynomial-time characterization of the Tuffley
+    poset'
+  description: A forced-merger closure decides common lower-bound existence for any family of semilabelled
+    forests on a finite taxon set. The final partition is a constructive witness or supplies an impossibility
+    certificate, is independent of merge order, and refines the component partition of every common lower
+    bound. The order is defined by the original compatible-split conditions (O1)--(O2).
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 05C05
+  - 06A07
+  - 92D15
+sources:
+- title: 'Common lower bounds of semilabelled forests: a polynomial-time characterization of the Tuffley
+    poset'
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: https://github.com/vltanh/phylogenetics-open-questions/tree/geometry-verified-results-20261129/moulton2004.2-tuffley-lower-bounds
+  relationship: other
+  note: Accompanying docs/paper.pdf; all numbered new results follow the Lean proof.
+- title: Peeling phylogenetic oranges
+  authors:
+  - Vincent Moulton
+  - Mike Steel
+  id: doi:10.1016/j.aam.2004.03.003
+  type: article
+  location: Advances in Applied Mathematics 33 (2004), 710-727
+  relationship: background
+  note: Section 3 supplies the split definition (O1)--(O2); Section 4, p.720 asks the common-lower-bound
+    question. Proposition 2.1 is the background correspondence with graph trees.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Every numbered new result of the paper, on arbitrary finite taxon types and arbitrary indexed
+    families, using the source-compatible split representation. The classical split-to-graph theorem and
+    the operation-count discussion are not re-formalized. Python is an independent implementation, not
+    extracted code.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI Codex
+    tool_setup: One root agent developed this proof while three agents independently worked on other geometry
+      questions; the proof and paper use the same forced-merger argument.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared workspace
+    prompting_notes: Choose geometry open questions, strengthen the result, provide verified Lean and
+      a matching draft with Palomar packaging.
+  spend_usd: not tracked
+  notes: AI-generated proof and manuscript under maintainer direction; no source-author endorsement or
+    human line-by-line review.
+fidelity:
+  divergences: 'None for the new numbered results: identical split definitions, statements and arguments.
+    The background graph equivalence is cited. Executable Python and complexity discussion are outside
+    the kernel verification boundary.'
+review:
+  status: self-assessed
+  reviewers:
+  - none
+  notes: Local kernel checking, axiom audit and independent exhaustive small-instance tests. No human
+    peer review.
+alignment:
+  namespace: TuffleyChallenge
+  statements:
+  - source: 'Lemma 3.2: finite stabilization'
+    lean: TuffleyChallenge.closure_stable
+    module: Tuffley.Solution
+    status: proved
+  - source: 'Theorem 3.3: existence criterion'
+    lean: TuffleyChallenge.common_lower_bound_iff
+    module: Tuffley.Solution
+    status: proved
+  - source: 'Theorem 3.3: constructive witness'
+    lean: TuffleyChallenge.canonical_lower_bound
+    module: Tuffley.Solution
+    status: proved
+  - source: 'Corollary 3.4: finest partition'
+    lean: TuffleyChallenge.finest_lower_partition
+    module: Tuffley.Solution
+    status: proved
+  - source: 'Corollary 3.4: impossibility certificate'
+    lean: TuffleyChallenge.obstruction_iff
+    module: Tuffley.Solution
+    status: proved
+  - source: 'Theorem 3.5: order independence'
+    lean: TuffleyChallenge.terminal_unique
+    module: Tuffley.Solution
+    status: proved
+acknowledgements: Lean 4 and Mathlib; the source paper of Moulton and Steel.

@@ -1,0 +1,313 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\C}{C}
+\newcommand{\Hh}{H}
+\title{Counting compatible Phylo2Vec orderings by a hook-length formula}
+\author{The-Anh Vu-Le\thanks{Draft prepared with OpenAI Codex. The accompanying Lean proofs are kernel checked; no human review of the mathematical model or manuscript is claimed.}}
+\date{November 29, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Penn and collaborators conjectured that balanced phylogenetic trees admit a
+factorial number of compatible taxon orderings for their terminal-attachment
+representation. We count the orderings for every rooted binary tree with
+distinguishable tips. If $n_v$ is the number of descendant tips of an internal
+vertex $v$, the answer is
+\[
+ \C(T)=\frac{2^{n-1}(n-1)!}{\prod_{v\text{ internal}}(n_v-1)}.
+\]
+For a complete balanced tree on $n=2^h$ tips we prove the explicit bounds
+$n!\leq 2^{n-1}\C(T)\leq 2^{n-1}n!$, which establish factorial growth in a
+precise sense. The formula is an application of the classical rooted-tree
+history count, not a new hook-length identity. The contribution is its exact
+connection to compatible tip permutations, including a proof that different
+birth descriptions cannot give the same ordering, and a Lean verification of
+the resulting count and bounds. The same bijection supplies a rejection-free
+uniform sampler over all compatible orderings.
+\end{abstract}
+
+\section{The question and its context}
+
+In the ordered part of Phylo2Vec, one starts with a tip numbered $0$ and, for
+$j=1,\ldots,n-1$, attaches a new tip numbered $j$ to a terminal edge. Each
+attachment replaces a tip by a cherry. A fixed leaf-labelled topology cannot
+be obtained with every numbering of its tips. The number of admissible
+numberings therefore matters when a continuous tree-search procedure changes
+the taxon ordering while retaining its current topology.
+
+Penn et al.\ \cite{penn2023}, in the Methods subsection ``Orderings'', give a
+lower bound of $2^{n-1}$ compatible orderings and conjecture factorial growth
+for flat, balanced trees. Their Queue Shuffle uses a particular
+generation-ordered schedule. It is useful for their search procedure, but it
+does not enumerate every possible schedule. We address the counting question
+for all rooted binary topologies and interpret ``balanced'' quantitatively for
+complete balanced trees. No assertion is made that all loosely defined flat
+tree families have the same bound, or that a uniform shuffle improves GradME's
+empirical optimization performance.
+
+\paragraph{Prior work and novelty.}
+Terminal bifurcation and the distribution of rooted tree shapes have a long
+history, including Harding\ \cite{harding} and the Yule-model analysis of
+Steel and McKenzie\ \cite{steel}. For a fixed rooted binary topology, the
+number of ancestor-respecting rankings of its internal vertices is the
+classical hook-length count $(n-1)!/\prod_v(n_v-1)$. Fuchs\ \cite{fuchs}
+states both the subtree recurrence and this product formula explicitly in
+equations (2.2)--(2.3). Multiplying the history count by $2^{n-1}$ suggests the
+answer here, but this multiplication counts tip orderings only after one
+excludes collisions between different histories and continuation choices.
+The bijection below makes that step explicit.
+
+The general Phylo2Vec representation was subsequently published by Penn
+et al.\ \cite{penn2025}. Its ordered vectors number $(n-1)!$ when a taxon
+numbering is fixed. That is a different count: this paper fixes the topology
+and counts its compatible numberings. Accordingly, the present result is a
+verified application of classical counting to an author-stated conjecture,
+rather than a claim of a new enumerative principle. The search consulted the
+source paper, the subsequent representation paper, and the explicit history
+formula; it does not constitute a proof of exhaustive priority.
+
+\section{Actual tip permutations and their birth descriptions}
+
+Fix a rooted binary tree $T$ whose tips are distinguishable. An arbitrary
+left/right designation at each internal vertex is used only to write recursive
+definitions; the tips are not identified under tree automorphisms. Write
+$m(T)=n(T)-1$ for the number of internal vertices. A compatible ordering is a
+bijection from the tips to $\{0,\ldots,m(T)\}$ produced by terminal births.
+Equivalently, expand internal vertices after their ancestors, giving one child
+the parent's existing label and the other the next unused label.
+
+We use the following recursive formulation of that growth operation. A
+one-tip tree has the unique rank assignment $0$. For $T=(L,R)$ with
+$a=m(L)$ and $b=m(R)$, a birth description consists of
+\begin{enumerate}
+\item a choice of which child subtree receives rank $0$; the other receives
+rank $1$;
+\item an $a$-element subset $S$ of the $a+b$ later ranks
+$\{2,\ldots,a+b+1\}$ to be assigned to $L$;
+\item compatible birth descriptions for $L$ and $R$.
+\end{enumerate}
+The two child rank assignments are embedded increasingly into their allotted
+rank sets. This produces an actual permutation of the tips of $T$.
+The recursive description is the root decomposition of the terminal-birth
+process: its later births split into a left-subtree subsequence and a
+right-subtree subsequence. Conversely, either subsequence can be interleaved
+with the other, since a terminal birth in one child does not alter the other.
+The source's ordered-vector interpretation follows the same terminal-growth
+operation; its supplementary Lemmas 6--8 justify its labelling procedure.
+
+\begin{theorem}[Unique description]\label{thm:bijection}
+For each fixed rooted binary tree, two birth descriptions that produce the
+same tip permutation are equal. A compatible tip permutation therefore has
+exactly one birth description.
+\end{theorem}
+\begin{proof}
+Induct on $T$. The assertion is immediate for one tip. For $T=(L,R)$, the
+permutation itself determines the set of ranks assigned to the named tips of
+$L$. Its intersection with $\{0,1\}$ determines the continuation choice, and
+its intersection with $\{2,\ldots,a+b+1\}$ determines $S$. Once these sets
+are fixed, the increasing embeddings used to assign child ranks are fixed
+and injective. Equality of the final permutations thus gives equality of the
+two relative child permutations. The induction hypotheses identify both child
+descriptions. Existence is exactly the recursive compatibility condition.
+\end{proof}
+
+The last sentence specifies the formal model precisely: in Lean,
+\texttt{Compatible} is the range of the explicitly defined terminal-birth
+labelling map into tip-rank equivalences. The theorem proves injectivity of
+that map, rather than silently counting decorated histories as if they were
+distinct output orderings. The software implementation of the general
+Phylo2Vec encoder is not formalized.
+
+\section{The exact count}
+
+Let $\C(T)$ be the number of compatible tip permutations, and let
+\[
+ \Hh(T)=\prod_{v\text{ internal}}m(T_v)
+\]
+be the product of internal subtree sizes, with empty product $1$.
+
+\begin{theorem}[Recurrence and product formula]\label{thm:count}
+For a one-tip tree, $\C(T)=1$. For $T=(L,R)$ with $a=m(L)$ and $b=m(R)$,
+\[
+ \C(T)=2\binom{a+b}{a}\C(L)\C(R).
+\]
+For every rooted binary tree,
+\[
+ \C(T)\Hh(T)=2^{m(T)}m(T)!,\qquad
+ \C(T)=\frac{2^{m(T)}m(T)!}{\Hh(T)}.
+\]
+In particular, the quotient is an integer.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:bijection} identifies the output permutations with the
+Cartesian product consisting of a two-element continuation choice, an
+$a$-subset of an $(a+b)$-set, and the two sets of child descriptions. This
+gives the recurrence.
+
+The product identity follows by induction. At a fork,
+$\Hh(T)=(a+b+1)\Hh(L)\Hh(R)$. Multiplying the recurrence by this expression
+and applying the induction hypotheses gives
+\begin{align*}
+ \C(T)\Hh(T)
+ &=2\binom{a+b}{a}(a+b+1)\,
+       2^a a!\,2^b b!\\
+ &=2^{a+b+1}(a+b+1)!,
+\end{align*}
+using $\binom{a+b}{a}a!b!=(a+b)!$. All hook factors are positive, so division
+gives the formula.
+\end{proof}
+
+The formula is shape-sensitive and applies to arbitrarily many tips. A
+bottom-up traversal computes subtree sizes and the hook product. The
+arithmetic integers can be large; a linear number of arithmetic operations
+does not imply a linear bit complexity. The implementation also provides the
+binomial recurrence, avoiding a division with a non-integral intermediate.
+
+\section{A quantified balanced-tree result}
+
+Define $B_0$ to be a one-tip tree and $B_{h+1}=(B_h,B_h)$. Thus
+$n(B_h)=2^h$.
+
+\begin{lemma}[Balanced hook bound]\label{lem:hooks}
+For every $h\geq0$, writing $m=m(B_h)$,
+\[
+ \Hh(B_h)(m+1)\leq 4^m.
+\]
+\end{lemma}
+\begin{proof}
+The assertion holds at $h=0$. Set $H=\Hh(B_h)$ and assume
+$H(m+1)\leq4^m$. The next tree has $2m+1$ internal vertices and hook product
+$(2m+1)H^2$. Therefore
+\[
+ (2m+1)H^2(2m+2)
+ \leq4\{H(m+1)\}^2
+ \leq4(4^m)^2=4^{2m+1}.
+\]
+This completes the induction.
+\end{proof}
+
+\begin{theorem}[Factorial-scale growth]\label{thm:balanced}
+For $n=2^h$,
+\[
+ n!\ \leq\ 2^{n-1}\C(B_h)\ \leq\ 2^{n-1}n!.
+\]
+\end{theorem}
+\begin{proof}
+Every compatible ordering is a permutation, which proves the upper bound.
+For the lower bound, multiply Lemma~\ref{lem:hooks} by $\C(B_h)$ and use
+Theorem~\ref{thm:count}. With $m=n-1$, this gives
+$2^m n!\leq4^m\C(B_h)$. Cancelling the positive factor $2^m$ yields the
+claim.
+\end{proof}
+
+This answers the balanced-tree conjecture with an explicit meaning of
+factorial scale: the count lies between $n!/2^{n-1}$ and $n!$. The result is
+not a statement about a fixed finite list of tip counts.
+
+\begin{center}
+\begin{tabular}{rrr}
+\toprule
+Tips $n$ & $\Hh(B_h)$ & $\C(B_h)$\\
+\midrule
+1 & 1 & 1\\
+2 & 1 & 2\\
+4 & 3 & 16\\
+8 & 63 & 10,240\\
+16 & 59,535 & 719,742,566,400\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Sampling, verification, and remaining scope}
+
+The bijection gives a simple sampler: choose the root continuation fairly,
+choose its allotted subset uniformly, and independently recurse in the two
+subtrees. Every description has the same probability, so uniqueness of
+descriptions gives uniformity on all compatible output permutations. This
+sampler has full support; generation-ordered Queue Shuffle intentionally uses
+a restricted schedule. Whether replacing or mixing its proposals with this
+sampler improves optimization is an empirical question not settled here.
+The Python sampler is not extracted from Lean, and no Lean probability theorem
+is claimed: uniformity is the elementary probabilistic consequence of the
+formally verified unique-description bijection.
+
+The Python reference implementation performs the recursive subset sampler
+and the counting recurrence. Its independent check recognizes an ordering
+using the original terminal-attachment condition in reverse: delete the last
+arriving tip, which must have a tip sibling, and suppress their parent.
+Every proposed ordering of every non-plane binary shape with at most seven
+tips, together with every ordering of the complete eight-tip tree, was
+checked. The 100,497 permutations across 26 named topologies agree with the
+formula. These finite checks are supplementary; the arbitrary-tree proof is
+in Lean.
+
+\paragraph{Formal alignment.}
+The proof project uses Lean 4.37.0-rc1 and a pinned Mathlib revision. There
+are no proof placeholders in its solution modules. The separate Palomar
+Challenge intentionally omits proofs. The audit checks the solution
+declarations for dependence only on the standard logical axioms.
+
+\begin{center}
+\small
+\begin{tabular}{p{0.29\textwidth}p{0.61\textwidth}}
+\toprule
+Statement & Lean declaration(s)\\
+\midrule
+Theorem~\ref{thm:bijection} & \texttt{labeling\_injective}, \texttt{compatible\_iff\_unique\_code}\\
+Theorem~\ref{thm:count} & \texttt{count\_tip}, \texttt{count\_fork}, \texttt{count\_mul\_hooks}, \texttt{count\_formula}\\
+$n(B_h)=2^h$ & \texttt{perfect\_tips}\\
+Lemma~\ref{lem:hooks} & \texttt{perfect\_hook\_bound}\\
+Theorem~\ref{thm:balanced} & \texttt{perfect\_factorial\_lower\_bound}, \texttt{count\_le\_factorial}\\
+Balanced-tree count table & \texttt{balanced\_table}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The formalized objects are rooted binary trees with distinguishable tip
+positions and their terminal-birth permutations. Unrooted topologies,
+nonbinary vertices, the general encoder implementation, and empirical
+performance claims are outside this statement. Arbitrary choices of names
+for the distinguishable tips do not affect the count.
+
+\begin{thebibliography}{9}
+\bibitem{penn2023}
+M.~J. Penn et al.,
+\emph{Leaping through Tree Space: Continuous Phylogenetic Inference for Rooted
+and Unrooted Trees}, Genome Biology and Evolution 15 (2023), evad213.
+\href{https://doi.org/10.1093/gbe/evad213}{doi:10.1093/gbe/evad213}.
+
+\bibitem{harding}
+E.~F. Harding,
+\emph{The probabilities of rooted tree-shapes generated by random bifurcation},
+Advances in Applied Probability 3 (1971), 44--77.
+\href{https://doi.org/10.2307/1426329}{doi:10.2307/1426329}.
+
+\bibitem{steel}
+M. Steel and A. McKenzie,
+\emph{Properties of phylogenetic trees generated by Yule-type speciation
+models}, Mathematical Biosciences 170 (2001), 91--112.
+\href{https://doi.org/10.1016/S0025-5564(00)00061-4}{doi:10.1016/S0025-5564(00)00061-4}.
+
+\bibitem{fuchs}
+M. Fuchs,
+\emph{Shape parameters of evolutionary trees in theoretical computer science},
+Philosophical Transactions of the Royal Society B 380 (2025), 20230304.
+\href{https://doi.org/10.1098/rstb.2023.0304}{doi:10.1098/rstb.2023.0304}.
+
+\bibitem{penn2025}
+M.~J. Penn, N. Scheidwasser, M.~P. Khurana, D.~A. Duch\^ene,
+C.~A. Donnelly and S. Bhatt,
+\emph{Phylo2Vec: A Vector Representation for Binary Trees},
+Systematic Biology 74 (2025), 250--266; published online 2024.
+\href{https://doi.org/10.1093/sysbio/syae030}{doi:10.1093/sysbio/syae030}.
+\end{thebibliography}
+\end{document}

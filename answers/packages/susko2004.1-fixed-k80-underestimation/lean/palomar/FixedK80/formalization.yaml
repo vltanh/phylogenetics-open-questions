@@ -1,0 +1,126 @@
+version: "v0.4"
+project:
+  name: "Underestimation and spectral bounds for fixed K80, HKY85 and TN93 distances"
+  description: >-
+    A partial answer to Susko, Inagaki and Roger (2004), question susko2004.1.
+    Fixed K80 with kappa >= 0 has a computable spectral bracket for every positive
+    local likelihood optimum and no population overestimation under arbitrary
+    nonnegative integrable mean-one rates. Fixed unequal-frequency HKY85 with
+    kappa >= 1 and TN93 with both transition exchangeabilities at least the
+    transversion exchangeability satisfy the sharper transversion bound
+    s_star <= -log B <= t. Continuous, discrete, mixed and invariant-site laws are included.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["q-bio.PE", "math.ST"]
+  msc2020: ["92D15", "62F10", "60J27"]
+sources:
+  - title: "Underestimation and spectral bounds for fixed K80, HKY85 and TN93 distances"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "docs/paper.tex"
+    relationship: other
+    note: "The accompanying manuscript; partial answer to the original fixed-matrix question."
+  - title: "On Inconsistency of the Neighbor-Joining, Least Squares, and Minimum Evolution Estimation When Substitution Processes Are Incorrectly Modeled"
+    authors: ["Edward Susko", "Yuji Inagaki", "Andrew J. Roger"]
+    id: "doi:10.1093/molbev/msh159"
+    type: article
+    location: "Molecular Biology and Evolution 21 (2004), 1629-1642, especially p. 1634"
+    relationship: background
+    note: "Poses the fixed-Q underestimation question; the present result covers fixed K80 and unequal-frequency HKY85/TN93 when transition exchangeabilities are at least the transversion exchangeability."
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    Explicit four-state K80 and TN93 stochastic semigroups, TN93 and HKY85 generators,
+    physical mean-rate normalization, actual sixteen-cell likelihood derivatives,
+    and entrywise arbitrary probability-law kernel averages. K80 has an all-local-optimum
+    spectral bracket for every kappa >= 0. For arbitrary strictly positive fixed
+    stationary frequencies, fixed TN93 with kappa_R,kappa_Y >= 1, including HKY85
+    with kappa >= 1, has a binary-channel score decomposition and every positive
+    local/global population optimum satisfies s_star <= -log B <= t for t >= 0.
+    Rates are nonnegative, integrable, and have mean one on any probability space.
+    No existence, uniqueness, finite-sample error bound, unequal-frequency kappa < 1,
+    jointly fitted rate-matrix parameter, or PAM claim.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: "Parallel research agent developed the fixed-K80 and unequal-frequency HKY85/TN93 proofs, concrete Lean model, exact checks and draft; root supplied probability power Jensen and reviewed integration; two agents reviewed scope."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local machine and GitHub Actions"
+      prompting_notes: "Choose unclaimed theoretical evolution-modeling questions and supply matching Lean proofs, papers and Palomar packages."
+  spend_usd: "not tracked"
+  notes: "AI-assisted research draft; no human line-by-line review, submission or author endorsement."
+fidelity:
+  divergences: "The paper and formal statements have the same K80 and unequal-frequency HKY85/TN93 scope. The latter requires both transition exchangeabilities to be at least the transversion exchangeability; the remaining regimes and PAM are explicitly excluded."
+review:
+  status: self-assessed
+  reviewers: ["none"]
+  notes: >-
+    CI run 46280863171, FixedK80 job 141402479011, at source commit
+    ead7bd59004a66c86b2b05e3d64bafd25ab99650 on 2026-11-29 passed the complete
+    Lean build, a production audit of 233 declarations with only propext,
+    Classical.choice and Quot.sound, all eleven strict Challenge/Solution
+    comparisons, and both the NanoDa and Lean default kernels. The module-based
+    production audit includes FixedHKY declarations housed in FixedK80 modules.
+    The official v0.4 metadata schema validates. The nine-page manuscript builds
+    in CI, and the committed PDF was visually reviewed.
+    Independent exact checks pass 108 K80 and 216 unequal-frequency HKY85/TN93 cases.
+    Two separate agents checked the arbitrary-law paper-to-statement scope, the
+    concrete model bridge, and t=0 boundary. No human peer review has occurred.
+alignment:
+  namespace: "FixedK80Challenge"
+  statements:
+    - source: "Theorem 2: spectral bracket"
+      lean: "FixedK80Challenge.local_max_log_bracket"
+      module: "FixedK80.Solution"
+      status: proved
+    - source: "Lemma 4: finite Laplace bound"
+      lean: "FixedK80Challenge.finite_laplace_lower"
+      module: "FixedK80.Solution"
+      status: proved
+    - source: "Theorem 5: negative score beyond truth"
+      lean: "FixedK80Challenge.mixture_score_negative"
+      module: "FixedK80.Solution"
+      status: proved
+    - source: "Theorem 5: no overestimating global optimum"
+      lean: "FixedK80Challenge.global_max_no_overestimate"
+      module: "FixedK80.Solution"
+      status: proved
+    - source: "Theorem 6: probability-law Laplace bound"
+      lean: "FixedK80Challenge.probability_laplace_lower"
+      module: "FixedK80.Solution"
+      status: proved
+    - source: "Theorem 6: probability-law no-overestimation"
+      lean: "FixedK80Challenge.probability_global_max_no_overestimate"
+      module: "FixedK80.Solution"
+      status: proved
+    - source: "Theorem 6: integrated stochastic kernel"
+      lean: "FixedK80Challenge.probability_mixture_kernel"
+      module: "FixedK80.Solution"
+      status: proved
+    - source: "Proposition 7: TN93 integrated stochastic kernel"
+      lean: "FixedK80Challenge.tn93_probability_mixture_kernel"
+      module: "FixedK80.Solution"
+      status: proved
+    - source: "Theorem 10: TN93/HKY85 bound for every positive local maximum"
+      lean: "FixedK80Challenge.tn93_population_local_max_bound"
+      module: "FixedK80.Solution"
+      status: proved
+    - source: "Theorem 10: TN93/HKY85 bound for every positive global maximum"
+      lean: "FixedK80Challenge.tn93_population_global_max_bound"
+      module: "FixedK80.Solution"
+      status: proved
+    - source: "Proposition 7: exact fixed-HKY85 generator"
+      lean: "FixedK80Challenge.hky_generator_off_diagonal"
+      module: "FixedK80.Solution"
+      status: proved
+acknowledgements: "Lean 4 and Mathlib."

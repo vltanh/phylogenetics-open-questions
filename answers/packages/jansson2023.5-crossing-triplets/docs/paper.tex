@@ -1,0 +1,187 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\mass}{m}
+\newcommand{\pairs}{e_2}
+\newcommand{\cross}{\mathrel{\#}}
+\title{Rooted triplet distance via sparse clade intersections and common leaf orders}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For rooted trees on $n$ common leaves with $K$ pairs of overlapping, nonnested clades, we compute the triplet distance and the full agreement profile in deterministic $O(n+K)$ time and space. A chain of containing clades contributes a single term. If both trees admit a common leaf order, a sweep of interval partitions gives linear time and space even when $K$ is quadratic. Both methods allow arbitrary vertex degrees and product weights. Counting strict inversions reduces to exact binary caterpillar distance in linear additional time, connecting the general linear-time question to packed dictionary matching.
+\end{abstract}
+
+\section{The question and previous work}
+Jansson, Mampentzidis and Sandhya ask for a worst-case $O(n)$ algorithm in their open-problems section \cite[\S6, p.~18]{jms}. The WABI formulation is on p.~1:13 \cite{jmsw}. Jansson and Rajaby \cite[\S6, p.~125]{jr} and Sand et al.\ \cite[p.~1190]{sand} raise the same rooted-tree question. The latter also ask about the unrooted quartet problem. The inputs have distinct corresponding taxon labels, no unary vertices, and arbitrary vertex degree. Each three-element subset gives one shape in each tree, either a pair with an outgroup, written $xy|z$, or a fan. A discrepancy costs one, including a fan compared with a resolved shape.
+
+Bansal, Dong and Fern\'andez-Baca \cite[Prop.~7.1, Lemmas~7.1--7.6, Thm.~7.1]{bdf} give the five-category accounting, a dense intersection table and a quadratic algorithm. Their unique inducing edge starts at the LCA of the close pair. We choose the child edge at the LCA of all three leaves to make containing clades telescope. Brodal et al.\ \cite{brodal} obtain $O(n\log n)$ in general. Jansson et al.\ \cite[Thm.~5.1]{jms} give $O(n\min(q_1,q_2))$ for internal vertex counts $q_i$. Repository draft \href{https://github.com/vltanh/phylogenetics-open-questions/pull/156}{\#156} obtains $O(n+q_1q_2)$, with product weights. Jansson and Lee \cite[Thm.~2]{cat} give $O(n\sqrt{\log n})$ when both trees are caterpillars. Weller \cite{weller} lists conflicts of binary trees in $O(n+d)$, where $d$ is the number reported. Lafond \cite[Lemmas~4--5, Thm.~6]{lafond} constructs the clade incompatibility graph in $O(n+K)$. We use the same postorder characterization and extend its output with additive intersection statistics. The sparse summation, including nested and equal pairs, produces the numeric distance even when $d$ is cubic and $K$ is constant.
+
+\section{A sparse sum for the complete profile}
+Identify each vertex with its descendant set of labels. For tree $i$ let $E_i$ denote the proper internal clades of that tree. Each member of $E_i$ contains at least two leaves. The root has no parent edge. For $U\in E_1,V\in E_2$ put $P=\mathrm{parent}_1(U)$, $Q=\mathrm{parent}_2(V)$. Write $U\cross V$ when $U\cap V,U\setminus V,V\setminus U$ are all nonempty, and $K=|\{(U,V):U\cross V\}|$. Let $f(U)$ be the smallest second-tree clade containing $U$, possibly the root. Let $g(V)$ be its first-tree analogue. These maps are also defined on singleton and root clades. Taxa have nonnegative weights $w_i$. An unordered triple of distinct taxa has weight $w_i w_j w_k$. Put
+\[
+m(S)=\sum_{i\in S}w_i,\quad s(S)=\sum_{i\in S}w_i^2,\quad
+e_2(S)=\big(m(S)^2-s(S)\big)/2,\quad m_{UV}=m(U\cap V).
+\]
+The ordinary problem uses $w_i=1$. Let $A$ and $B$ denote the weights of triplets resolved identically and differently in both trees, respectively.
+
+\begin{lemma}\label{lem:strip}
+The contributions of a pair $U,V$ to $A,B$ are respectively
+\begin{align*}
+ a_{UV}&=e_2(U\cap V)(m_{PQ}-m_{UQ}-m_{PV}+m_{UV}),\\
+ b_{UV}&=m_{UV}(m_{UQ}-m_{UV})(m_{PV}-m_{UV}).
+\end{align*}
+Summing over $E_1\times E_2$ gives $A,B$. All nonzero $b_{UV}$ have $U\cross V$.
+\end{lemma}
+\begin{proof}
+For $xy|z$, the LCA of all three has a unique child $U$ containing both $x,y$ and its parent $P$ contains $z\in P\setminus U$. This is an exact assignment of every resolved triplet to an edge. For equal resolutions choose two labels in $U\cap V$ and one in $(P\setminus U)\cap(Q\setminus V)$. For opposite resolutions write the two close pairs as $xy$ and $xz$, in tree order. The unique common label $x$ is in $U\cap V$, $y$ is in $U\cap(Q\setminus V)$, and $z$ is in $V\cap(P\setminus U)$. These three regions are disjoint. Their product counts each opposite resolution once and forces a crossing.
+\end{proof}
+
+\begin{theorem}\label{thm:tel}
+For an equal clade $U=V$ write $P,Q$ for its two parents. Then
+\begin{align*}
+A={}&\sum_{U\in E_1} e_2(U)\big(m(P)-m_{P,f(U)}\big)
+ +\sum_{V\in E_2} e_2(V)\big(m(Q)-m_{g(V),Q}\big)\\
+&-\sum_{U=V} e_2(U)\big(m_{PQ}-m(U)\big)
+ +\sum_{U\cross V}a_{UV},\qquad B=\sum_{U\cross V}b_{UV}.
+\end{align*}
+\end{theorem}
+\begin{proof}
+Fix $U$. The proper second-tree clades containing $U$ run from $f(U)$ to the child of the root on its ancestor path. Their strips $Q\setminus V$ partition $X\setminus f(U)$. If $f(U)$ is the root the partition is empty. For these pairs $e_2(U\cap V)=e_2(U)$. Intersecting the strips with $P\setminus U$ gives $P\setminus f(U)$. Sum over $U$ and exchange the trees for the reverse containment. An equal proper clade is counted twice with strip intersection $(P\cap Q)\setminus U$. Disjoint pairs contribute zero, leaving the crossing terms of Lemma~\ref{lem:strip}.
+\end{proof}
+
+The total weight $R_i$ resolved in one tree is $\sum_{U\in E_i}e_2(U)(m(\mathrm{parent}(U))-m(U))$. Put $C=R_1-A-B$, $D=R_2-A-B$, and $F=e_3(X)-A-B-C-D$, where $e_3$ is the third elementary symmetric sum. These are the first-only, second-only, and shared-fan masses. The question's distance is $B+C+D$, and the parametric distance at penalty $p$ is $B+p(C+D)$.
+
+\section{Intersection moments on the incompatibility graph}
+\begin{lemma}\label{lem:mom}
+For arbitrary additive leaf data of constant dimension, all values on $U\cap V$ with $U\cross V$ can be computed and stored in $O(n+K)$ time and space. A batch of $t$ other clade-pair queries can then be answered in $O(n+K+t)$ total time without hashing.
+\end{lemma}
+\begin{proof}
+Preprocess subtree ancestry and constant-time LCA in each tree in linear time \cite[Thm.~2]{lafond}. With the taxa numbered consistently, postorder LCA aggregation computes $f,g$ in linear time. Postorder addition computes whole-clade totals. Below means descendant or equal.
+
+Process first-tree vertices $U$ in postorder. For every child $H$ its completed list of crossings and their moments is available. Let $L_U$ be the union of paths $[f(H),f(U))$ in the second tree, each read from bottom to top, excluding $f(U)$. The candidates are the vertices of $L_U$ and the crossings on the lists for the children. This is Lafond's child/path characterization \cite[Lemma~5]{lafond}. Indeed a crossing $V$ meets some child $H$. If $H\subseteq V$, then $f(H)\subseteq V\subsetneq f(U)$, so $V$ lies on the path. Otherwise $V\subseteq H$ is impossible since $V\not\subseteq U$, and $V$ crosses $H$. In the other direction every candidate already meets $U$. Retain exactly those strictly below $f(U)$ with $g(V)$ outside the subtree rooted at $U$. These tests express $U\not\subseteq V$ and $V\not\subseteq U$ for candidates. A singleton has an empty list. Zero weights do not affect the structural tests.
+
+Use a node array stamped by $U$ to build the union of the paths. From each start ascend to $f(U)$ or to a previously visited vertex. Child lists are read only once for their parent, over all $U$ costing $O(K)$. Each pair $(U,V)$ produced by the paths either crosses, or $H\subseteq V\subseteq U$ for a child $H$. In the latter case $V$ determines $U$ uniquely. If $V$ is a first-tree clade then $V=H$, since no clade lies strictly between a child and its parent, and $U$ is the first-tree parent of $V$. Otherwise $H\subsetneq V$ forces $g(V)=U$. These alternatives are disjoint, so there are at most $|V_2|$ noncrossing visits, where $V_2$ is the vertex set of the second tree. In particular
+\[
+ \sum_{U\in V_1}|L_U|\le K+|V_2|.
+\]
+The extra stopping checks cost at most one per child edge.
+
+At each nonempty path start $f(H)$ deposit the whole moment of $H$ into a local accumulator. Aggregate these deposits upwards over the path union, using child counts and a queue ordered from descendants to ancestors. At $V\in L_U$ the result is the sum of the moments of all children $H\subseteq V$. The path for each such child passes through $V$. A crossing candidate $V$ outside the union has no contained children. For each carried child crossing $(H,V)$ add its previously stored intersection moment to the output for $(U,V)$ if that pair was retained. Disjoint children add zero. A retained $V$ cannot be contained in any $H$. These cases partition $U\cap V$, proving correctness. A second stamping array handles candidate and carry accumulation in constant time per visit.
+
+For arbitrary batch pairs bucket requests by $U$. Install its crossing-row entries in a second-tree array stamped by $U$. If $f(U)\subseteq V$ or $g(V)\subseteq U$ return the contained clade's whole moment. Otherwise a stamped value is the intersection and an unstamped value means disjoint. The stated bound follows.
+\end{proof}
+
+\begin{theorem}\label{thm:main}
+All five weighted categories and the rooted triplet distance are computable in deterministic $O(n+K)$ arithmetic operations and space. For unit weights, or polynomially bounded nonnegative integer weights, these are word-RAM bounds with $\Theta(\log n)$-bit words and constant-word exact counters.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:mom} to $(w,w^2)$. The formula in Theorem~\ref{thm:tel} uses only $O(n+K)$ additional intersection queries. Equal proper clades are detected by containment and unweighted leaf count. Whole-clade elementary symmetric sums through degree three are obtained by a linear traversal or by multiplying the factors $1+w_i t$ modulo $t^4$. Substitute the five-category identities. Taking units yields the original metric. For exact rational weights, the operation bound is in arithmetic operations and bit costs depend on the encodings.
+\end{proof}
+In particular, the running time is linear for $K=O(n)$, even with arbitrary polytomies. Since no crossing clade can be common, $K$ is also bounded by the product of the numbers of clades unique to the two trees. For the unit-weight metric, dovetail this algorithm with the general $O(n\log n)$ algorithm to obtain time $O(n+\min(K,n\log n))$. No estimate of $K$ is required.
+
+\begin{proposition}\label{prop:examples}
+There are pairs with $n=3s$, $K=1$, and $s^3$ distinct resolved conflicts. There are pairs of caterpillars with $K=\Theta(n^2)$. Strict inversion counting on an array of length $n$ with values in $[0,n)$ reduces in $O(n)$ additional time to two exact unit-weight binary caterpillar distance calls.
+\end{proposition}
+\begin{proof}
+Take three disjoint $s$-leaf trees $X,Y,Z$ and join them as $((X,Y),Z)$ and $(X,(Y,Z))$. Every internal block clade is shared. Only $X\cup Y$ crosses $Y\cup Z$. Exactly the triples using all three blocks change. For the quadratic example take forward and reverse caterpillars. Proper suffixes of sizes $i$ and proper prefixes of sizes $j$ cross whenever $2\le i,j<n$ and $i+j>n$.
+
+For an array $r$ sort the labels $0,\ldots,n-1$ by $(r_i,i)$, using stable buckets in linear time. The key $nr_i+i$ induces the same order. The suffixes and all singletons are the clades of a binary caterpillar, since each nonsingleton suffix splits into its first label and the next suffix. The earliest of three labels is the outgroup. Compare with the caterpillar of increasing indices. For $a<b<c$ the outgroups agree exactly when $r_a\le r_b$ and $r_a\le r_c$. Thus the unit distance is
+\[
+ d_n(r)=\sum_{a<b<c<n} [r_b<r_a\ \lor\ r_c<r_a].
+\]
+Append a label $n$ of value $n$ to both orders. All original summands persist. The summands with $c=n$ count precisely the pairs $a<b<n$ with $r_b<r_a$. The difference of the two distances is therefore the strict inversion count, including for arrays with ties.
+\end{proof}
+
+\section{A linear sweep for a common leaf order}
+
+Call an order \emph{common} if every clade in both trees is an interval. The two opposite caterpillars in Proposition~\ref{prop:examples} have a common order even though their incompatibility graph is dense. Relabel the leaves by positions $0,\ldots,n-1$ and carry the weights along. On a triple $x<y<z$, interval convexity excludes $xz|y$. Thus the only resolved shapes are $xy|z$ and $yz|x$.
+
+\begin{lemma}\label{lem:sweep}
+For each tree and outgroup position $z$, the prefix $[0,z)$ admits a fine partition and a coarse partition into consecutive blocks. For $x<y<z$, membership of $x,y$ in a common block means
+\[
+ \text{fine}\quad xy|z,\qquad
+ \text{coarse}\quad \neg(yz|x).
+\]
+Both partitions start empty. To pass from $c$ to $d=c+1$, append the singleton $c$. Write $P$ for the least clade containing $c,d$ and $H$ for its child containing $c$. With $\ell=\min H$ in the fine partition and $\ell=\min P$ in the coarse partition, delete every cut strictly greater than $\ell$. Cut $j$ lies just before position $j$.
+\end{lemma}
+\begin{proof}
+Write $R_z(x,y)$ for the indicated predicate in either mode. For $x<c$, $R_d(x,c)$ holds exactly when $\ell\le x$. In the fine case, every clade containing $c$ but excluding $d$ lies in $H$. In the coarse case, $cd|x$ holds exactly when $x$ lies outside $P$. The two endpoint tests follow by convexity.
+
+For $x<y\le c$ we have
+\[
+ R_d(x,y)\ \Longleftrightarrow\
+ (y<c\ \land\ R_c(x,y))\ \lor\ R_d(x,c).
+\]
+Indeed, a witness to $xy|d$ either excludes $c$ or contains it. A witness to $xy|c$ excludes $d$ by convexity, and a witness to $xc|d$ contains $y$. For the coarse case, $yd|x$ holds exactly if both $yc|x$ and $cd|x$ hold. In one direction the witness contains $c$. In the other, the witnesses meet at $c$, so the larger contains $y,d$ and excludes $x$. When $y=c$ the singleton witnesses $yc|x$.
+
+No block of the appended partition straddles $\ell$. If $x<\ell<c$ and $R_c(x,\ell)$ held, the recurrence would give $R_d(x,\ell)$. Together with $R_d(\ell,c)$ this would give $R_d(x,c)$, a contradiction. The transitivity used here follows in the fine case by taking the larger of intersecting witnesses. In the coarse case any clade containing $c,d$ and excluding $x$ either contains $\ell$ or excludes it, contradicting one of the two premises. For $\ell=c$ the appended singleton supplies the boundary. The recurrence thus prescribes exactly the stated suffix merge. This proves the assertion by induction.
+\end{proof}
+
+\begin{lemma}\label{lem:overlay}
+For any two choices $I,J$ of tree and mode, write $\mathcal P_z(I,J)$ for their common refinement. Then
+\[
+ L(I,J)=\sum_z w_z \sum_{B\in\mathcal P_z(I,J)}e_2(B)
+\]
+takes $O(n)$ time and space in the arithmetic model.
+\end{lemma}
+\begin{proof}
+Compute the least and greatest leaf of each clade by postorder aggregation. A child $H$ ending at $c$ with parent $P$ ending later determines the endpoints for $c,d=c+1$. Indeed $d$ lies in $P$ outside $H$, and $P$ is their least common ancestor. Conversely its child containing $c$ must end at $c$. A traversal over child edges fills both arrays, independently of arity.
+
+The cuts of the refinement are the union of the cuts. Keep each partition's cuts in increasing order on a stack, with a count of the stacks holding each cut. Maintain the union in a doubly linked list with endpoints $0,z$. On extension, the right endpoint $c$ becomes a cut of both partitions, and $d$ is the new right endpoint. The singleton adds zero to the pair sum. Ignore the permanent left endpoint $0$. Pop the cuts prescribed by Lemma~\ref{lem:sweep}. When a count drops to zero, let $a,b$ be the current neighbors of the cut $j$. Delete $j$ from the list and add
+\[
+ m([a,j))\,m([j,b))
+\]
+to the pair sum. These are exactly the newly joined pairs, and prefix sums give both masses in constant time. At position $z$ multiply the resulting pair sum by $w_z$ and accumulate. This counts each qualifying triple at its largest position.
+
+Through position $z$, the number of pops plus the residual stack size is at most $z$ for each stack. Each transition inserts at most one cut, and a pop spends one insertion. All other work is constant per position or pop.
+\end{proof}
+
+\begin{theorem}\label{thm:ordered}
+For trees admitting a common order, the product-weighted profile and the rooted triplet distance take deterministic linear arithmetic time and space, irrespective of $K$.
+\end{theorem}
+\begin{proof}
+Let $F_i,G_i$ denote the fine and coarse choices for tree $i$. Write $\bar L$ for the same computation with the leaf order and weights reversed. Then
+\begin{align*}
+ A &= L(F_1,F_2)+\bar L(F_1,F_2),\\
+ B &= L(F_1,F_1)-L(F_1,G_2)+L(F_2,F_2)-L(F_2,G_1),\\
+ R_i &= L(F_i,F_i)+\bar L(F_i,F_i).
+\end{align*}
+The two directions for $A$ separate the possible outgroups. Subtracting $L(F_1,G_2)$ leaves exactly $xy|z$ in tree 1 and $yz|x$ in tree 2. The reverse assignment accounts for the remaining conflicts. The formula for $R_i$ uses the same tree twice. Apply the profile identities following Theorem~\ref{thm:tel}.
+
+To find an order, take disjoint copies of the trees, join matched leaves by edges and join the roots by a further edge. Handle $n=1$ directly. A common order gives a plane drawing by arranging each tree's children by their intervals, drawing the matching between the trees and routing the root edge outside. Conversely, take disjoint closed regular neighborhoods of the embedded trees on the sphere. Each is a disk. The portions of the joining edges outside the disks form disjoint arcs between the two boundary components of an annulus. Cutting along the root arc yields a disk, so the matching arcs have the same linear order on the two sides when read in corresponding directions. Each subtree is visited in one interval by the boundary walk started at the root arc, since its sole attachment is its parent edge. This gives the desired order. Linear-time planar embedding \cite{bm} and a boundary walk suffice. For a supplied order it suffices to check that each clade's span equals its leaf count.
+\end{proof}
+
+\section{A word-RAM consequence for caterpillars}
+
+\begin{corollary}\label{cor:dict}
+Use the word RAM of Kempa and Kociumaka \cite[Thm.~1.3]{kk} with $1+\log_2 N\le w=O(\log N)$ bits per word. A uniform $o(n\sqrt{\log n})$ exact algorithm for unit-weight binary caterpillar distance in this model would imply $o(N/\sqrt{\log N})$ time for their packed binary Dictionary Matching problem. Linear time would imply $O(N/\log N)$ time for that problem.
+\end{corollary}
+\begin{proof}
+Problem~11.1 of \cite{kk} uses an array of $n$ integers from $[0,n)$, one per word, within an $N$-bit input. Stable bucketing followed by Proposition~\ref{prop:examples} takes $O(n)$ time plus the two calls at $n$ and $n+1$. Counts through cubic size use constantly many words. Since $n\le N/w$, the worst time over all admissible arrays has the claimed asymptotic bound. Theorem~1.3 of \cite{kk} transfers the inversion bound to their Problem~7.1 with at most $N$ binary symbols. For text length $t$ the task is to decide whether any of $\lfloor t/\log_2 t\rfloor$ distinct patterns of length $2\lfloor\log_2 t\rfloor$ occurs.
+\end{proof}
+This implication gives a conditional obstruction at the caterpillar upper bound of \cite{cat}. It supplies no unconditional superlinear lower bound.
+
+\section{Scope and verification}
+The Lean library uses full laminar families on a finite label set and rational weights. Its strip and moment identities, the path incidence bound, the stable-order caterpillar construction and inversion identity, the cut transitions, weighted merge formula, stack bound and both sweep directions correspond to the arguments above. The scan statements use leaf indices in a given common order. The paper supplies implementation costs, extraction of a common order, the extremal families and the external complexity transfer. The accompanying program takes a supplied order for the sweep. The unrestricted linear-time question and the unrooted quartet question remain open here.
+
+\begin{thebibliography}{10}\small
+\bibitem{jms} J.~Jansson, K.~Mampentzidis and T.~P.~Sandhya. Building a small and informative phylogenetic supertree. \emph{Information and Computation} 294, 105082 (2023). \href{https://doi.org/10.1016/j.ic.2023.105082}{doi:10.1016/j.ic.2023.105082}.
+\bibitem{jmsw} The same authors. WABI 2019, pp.~1:1--1:14. \href{https://doi.org/10.4230/LIPIcs.WABI.2019.1}{doi:10.4230/LIPIcs.WABI.2019.1}.
+\bibitem{jr} J.~Jansson and R.~Rajaby. A more practical algorithm for the rooted triplet distance. \emph{J.~Comput. Biol.} 24 (2017). \href{https://doi.org/10.1089/cmb.2016.0185}{doi:10.1089/cmb.2016.0185}.
+\bibitem{sand} A.~Sand et al. Algorithms for computing the triplet and quartet distances for binary and general trees. \emph{Biology} 2 (2013), 1189--1209. \href{https://doi.org/10.3390/biology2041189}{doi:10.3390/biology2041189}.
+\bibitem{bdf} M.~S.~Bansal, J.~Dong and D.~Fern\'andez-Baca. Comparing and aggregating partially resolved trees. \emph{Theor. Comput. Sci.} 412 (2011), 6634--6652. \href{https://doi.org/10.1016/j.tcs.2011.08.027}{doi:10.1016/j.tcs.2011.08.027}.
+\bibitem{brodal} G.~S.~Brodal et al. Efficient algorithms for computing the triplet and quartet distance between trees of arbitrary degree. SODA 2013. \href{https://doi.org/10.1137/1.9781611973105.130}{doi:10.1137/1.9781611973105.130}.
+\bibitem{cat} J.~Jansson and W.~L.~Lee. Fast algorithms for the rooted triplet distance between caterpillars. FCT 2021, pp.~327--340. \href{https://doi.org/10.1007/978-3-030-86593-1_23}{doi:10.1007/978-3-030-86593-1\_23}.
+\bibitem{weller} M.~Weller. Listing conflicting triples in optimal time. \href{https://arxiv.org/abs/1911.11048}{arXiv:1911.11048}, 2019.
+\bibitem{lafond} M.~Lafond. Constructing incompatibility graphs of pairs of trees in optimal output-sensitive time. WABI 2026, article~25. \href{https://doi.org/10.4230/LIPIcs.WABI.2026.25}{doi:10.4230/LIPIcs.WABI.2026.25}.
+\bibitem{bm} J.~M. Boyer and W.~J. Myrvold. On the cutting edge. Simplified $O(n)$ planarity by edge addition. \emph{J. Graph Algorithms Appl.} 8 (2004), 241--273. \href{https://doi.org/10.7155/jgaa.00091}{doi:10.7155/jgaa.00091}.
+\bibitem{kk} D.~Kempa and T.~Kociumaka. On the hardness hierarchy for the $O(n\sqrt{\log n})$ complexity in the word RAM. \href{https://arxiv.org/abs/2503.21049v2}{arXiv:2503.21049v2}, 2026.
+\end{thebibliography}
+\end{document}

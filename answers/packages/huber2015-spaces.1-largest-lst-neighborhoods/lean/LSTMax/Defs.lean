@@ -1,0 +1,115 @@
+import Std
+
+/-!
+# Block-tree encoding of binary unrooted level-1 networks
+
+A leaf is distinguished as the root, and is not included in `Block.leaves`.
+Contract every cycle, orient away from that leaf, and order the children.
+An ordinary internal vertex has two children.  A cycle of length `r + 3`
+has two distinguished children and a forest of length `r`.
+
+The LST neighborhood score below is the expression in Theorem 3 of
+Huber--Linz--Moulton--Wu (2016).  This project proves its exact maximum
+directly on the block grammar; the published identification with the
+number of distinct LST neighbors is an explicit external dependency.
+-/
+
+namespace LSTMax
+
+mutual
+inductive Block where
+  | leaf : Block
+  | fork : Block → Block → Block
+  | cycle : Block → Block → Forest → Block
+  deriving Repr
+inductive Forest where
+  | nil : Forest
+  | cons : Block → Forest → Forest
+  deriving Repr
+end
+
+def Forest.length : Forest → Nat
+  | .nil => 0
+  | .cons _ f => f.length + 1
+
+/-- All fields count local features of the represented block tree.
+`roots` counts cycle roots (one or zero on a block); `debt` records the
+unused child slots at ordinary vertices after accounting for cycle roots. -/
+structure Counts where
+  leaves : Nat := 0
+  ordinary : Nat := 0
+  cycles : Nat := 0
+  triangles : Nat := 0
+  squares : Nat := 0
+  excess : Nat := 0
+  links : Nat := 0
+  roots : Nat := 0
+  debt : Nat := 0
+  deriving Repr, DecidableEq
+
+def Counts.add (x y : Counts) : Counts where
+  leaves := x.leaves + y.leaves
+  ordinary := x.ordinary + y.ordinary
+  cycles := x.cycles + y.cycles
+  triangles := x.triangles + y.triangles
+  squares := x.squares + y.squares
+  excess := x.excess + y.excess
+  links := x.links + y.links
+  roots := x.roots + y.roots
+  debt := x.debt + y.debt
+
+def Counts.fork (x y : Counts) : Counts :=
+  { x.add y with
+    ordinary := x.ordinary + y.ordinary + 1
+    roots := 0
+    debt := x.debt + y.debt + (1 - x.roots) + (1 - y.roots) }
+
+def Counts.cycle (r : Nat) (x : Counts) : Counts :=
+  { x with
+    cycles := x.cycles + 1
+    triangles := x.triangles + if r = 0 then 1 else 0
+    squares := x.squares + if r = 1 then 1 else 0
+    excess := x.excess + (r - 2)
+    links := x.links + x.roots
+    roots := 1 }
+
+mutual
+def Block.counts : Block → Counts
+  | .leaf => { leaves := 1 }
+  | .fork a b => Counts.fork a.counts b.counts
+  | .cycle a b f => Counts.cycle f.length ((a.counts.add b.counts).add f.counts)
+def Forest.counts : Forest → Counts
+  | .nil => {}
+  | .cons a f => a.counts.add f.counts
+end
+
+def Block.taxa (T : Block) : Nat := T.counts.leaves + 1
+
+/-- The known LST neighborhood cardinality expression, over the integers
+so that its definition does not silently truncate subtraction. -/
+def Block.score (T : Block) : Int :=
+  2 * (T.taxa : Int) - 6 + 6 * T.counts.cycles - 5 * T.counts.triangles
+    - 2 * T.counts.squares - 2 * T.counts.links + T.counts.ordinary
+
+def Block.deficit (T : Block) : Nat :=
+  T.counts.ordinary + T.counts.triangles + 2 * T.counts.excess + 2 * T.counts.links
+
+def Block.waste (T : Block) : Nat := T.counts.debt + (1 - T.counts.roots)
+
+mutual
+def Block.goodCycles : Block → Prop
+  | .leaf => True
+  | .fork a b => a.goodCycles ∧ b.goodCycles
+  | .cycle a b f =>
+      (f.length = 1 ∨ f.length = 2) ∧ a.goodCycles ∧ b.goodCycles ∧ f.goodCycles
+def Forest.goodCycles : Forest → Prop
+  | .nil => True
+  | .cons a f => a.goodCycles ∧ f.goodCycles
+end
+
+def bound (n : Nat) : Int := 4 * (n : Int) - 10 - ((n + 1) / 7 : Nat)
+
+def Block.isExtremalForm (T : Block) : Prop :=
+  T.goodCycles ∧ T.counts.links = 0 ∧ T.counts.ordinary = (T.taxa + 1) / 7
+
+end LSTMax

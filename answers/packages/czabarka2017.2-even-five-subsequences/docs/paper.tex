@@ -1,0 +1,589 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,hyperref,booktabs}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\e}{\mathrm E}
+\newcommand{\q}{\mathsf q_5}
+\title{The finite even-tree conjecture}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove the finite even-tree conjecture of Czabarka, Sz\'ekely
+and Wagner. Among rooted binary trees of a given size, the tree
+that splits every subtree as evenly as possible maximizes the
+number of leaf sets inducing the even pattern of any prescribed
+size. The proof exchanges grandchildren across a root split. Its
+key inequality orders the relative first differences of consecutive
+pattern counts. Deletion and doubling bounds control the contribution
+of copies lying inside a child. For the five-leaf pattern a polynomial
+identity gives all equality cases.
+
+\end{abstract}
+
+\section{The finite even-tree theorem}
+A rooted binary tree is either a leaf or a root with two children.
+Its size is its number of leaves. A tree is \emph{even} if the sizes
+of the child subtrees at every split differ by at most one. Up to
+child swaps there is a unique even tree \(E_n\) of each positive
+size \(n\), obtained by splitting into the floor and ceiling halves.
+
+A set of leaves induces a rooted tree by retaining the paths from
+its least common ancestor to those leaves and suppressing every
+vertex with just one surviving child. Write \(Q_k(T)\) for the
+number of \(k\)-element leaf sets inducing \(E_k\). We prove
+Conjecture~2.8 of Czabarka, Sz\'ekely and Wagner \cite{CSW2017}.
+The quartet case follows from \cite{Coronado2019}. Limit densities
+and their optimization are studied in \cite{CSW2017,SOS2025}.
+
+\begin{theorem}\label{thm:main}
+For every \(1\le k\le n\) and every rooted binary tree \(T\)
+with \(n\) leaves,
+\[
+                         Q_k(T)\le Q_k(E_n).
+\]
+\end{theorem}
+A maximizing tree can have an unequal root split even when the host
+size is even. For \(k=8\), both \(E_{10}\) and the tree with children
+\(E_4,E_6\) have nine copies. Indeed the four-leaf counts at even
+hosts of sizes \(4,5,6\) are \(1,3,9\), respectively, and all
+eight-leaf copies in these examples cross the root.
+
+\subsection{The recurrence}
+Put \(f_k(n)=Q_k(E_n)\) and \(f_k(0)=0\) for \(k\ge1\).
+For \(k\ge2\) set \(i=\lfloor k/2\rfloor\), \(j=\lceil k/2\rceil\)
+and let \(w_k=1/2\) if \(k\) is even, \(w_k=1\) otherwise. Define
+\[
+ H_k(a,b)=w_k\bigl(f_i(a)f_j(b)+f_j(a)f_i(b)\bigr).
+\]
+If both sides of a root are occupied by a selection, that root
+survives. Its sides must induce the two child patterns in either
+order. When \(i=j\), the factor \(1/2\) counts each selection once.
+If one side is empty the other side carries the whole pattern.
+These disjoint possibilities give
+\begin{equation}\label{eq:rec}
+ f_k(a+b)=f_k(a)+f_k(b)+H_k(a,b)\qquad (|a-b|\le1).
+\end{equation}
+The formula extends to zero sides by convention. We have
+\(f_1(n)=n\), and \(f_k(n)>0\) precisely when \(n\ge k\), by
+induction using the two halves of \(n\) for the crossing copies.
+Set \(H_1=0\).
+
+Let \(S_K\) denote the family of split inequalities
+\begin{equation}\label{eq:S}
+ f_k(a+b)\ge f_k(a)+f_k(b)+H_k(a,b)
+ \qquad (1\le k\le K,\ a,b\ge0).
+\end{equation}
+Under \(S_K\) each such \(f_k\) is nondecreasing. Applying the same
+root partition to an arbitrary host, and using induction on the host
+and nonnegativity of the factors, gives Theorem~\ref{thm:main} for
+all these patterns. For each \(k\le3\) there is a unique rooted shape,
+so \(f_k(n)=\binom nk\) and the inequalities are equalities.
+
+\subsection{Induction scheme}
+Let \(P_K\) denote the order property
+\begin{equation}\label{eq:Porder}
+ f_i(a)f_j(b)\ge f_j(a)f_i(b)
+       \qquad (1\le i\le j\le K,\ 0\le a\le b).
+\end{equation}
+The proof has two implications. First \(S_J,P_J\) imply the
+split inequality at \(k\ge4\) for \(J=\lceil k/2\rceil\).
+Second \(S_K\) implies \(P_K\) at the same cutoff. Thus induction
+on the pattern size only needs order properties at smaller sizes.
+The inductions on host size inside these implications keep the
+pattern cutoff fixed.
+
+\section{Exchanging the grandchildren}
+\begin{lemma}\label{lem:exchange}
+Suppose \(k\ge4\), \(J=\lceil k/2\rceil\) and both \(S_J,P_J\)
+hold. Then \eqref{eq:S} holds for \(k\).
+\end{lemma}
+\begin{proof}
+Induct on the total size. Order the two parts from smaller to larger.
+Zero parts give equality, as do balanced parts. Otherwise write the
+parts as \(a+b,c+d\), splitting each into its floor and ceiling halves
+in that order. Thus \(a\le c\), \(b\le d\), and the new parts
+\(a+d,b+c\) differ by at most one. Each is strictly smaller than
+the total. Apply \eqref{eq:rec} to the new root and the inductive
+inequality to its two children. Expand the old children by
+\eqref{eq:rec}. After cancelling the grandchild terms, it suffices
+to prove
+\begin{align}
+ H_k(a+d,b+c)+H_k(a,d)+H_k(b,c)
+ \ \ge\ H_k(a+b,c+d)+H_k(a,b)+H_k(c,d).
+ \label{eq:exchange}
+\end{align}
+
+Write \(i=\lfloor k/2\rfloor\), \(j=J\). In the first term on the
+left replace each \(f_s(u+v)\), \(s=i,j\), by its lower bound
+\(f_s(u)+f_s(v)+H_s(u,v)\) from \(S_J\). In the first term
+on the right the corresponding substitution is exact. Divide the
+difference by \(w_k\). Terms using no child crossing counts cancel
+against the single-pair terms of \eqref{eq:exchange}. The terms
+linear in child crossing counts are
+\(\mathcal L(f_i,H_j)+\mathcal L(f_j,H_i)\), where
+\begin{align*}
+ \mathcal L(g,H)={}&(g(a)+g(d))H(c,b)+(g(b)+g(c))H(a,d)\\
+                  &-(g(a)+g(b))H(c,d)-(g(c)+g(d))H(a,b).
+\end{align*}
+For a summand \(H(s,t)=u(s)v(t)\) this is
+\begin{align*}
+ &(v(d)-v(b))(u(a)g(c)-g(a)u(c))\\
+ &\qquad +(u(c)-u(a))(v(b)g(d)-g(b)v(d)).
+\end{align*}
+Here the indices of \(u,v\) are at most that of \(g\), since
+\(\lceil j/2\rceil\le i\). All factors are nonnegative by
+monotonicity and \(P_J\).
+
+The remaining expression is
+\begin{align*}
+ &H_i(a,d)H_j(b,c)+H_j(a,d)H_i(b,c)\\
+ &\qquad -H_i(a,b)H_j(c,d)-H_j(a,b)H_i(c,d).
+\end{align*}
+For \(j=i+1\) one kernel is \(u(s)u(t)\), the other
+\(u(s)v(t)+v(s)u(t)\) for the same \(u\), so expansion gives zero.
+For \(i=j\) even it is zero as well. For \(i=j\) odd, put
+\(u=f_{\lfloor i/2\rfloor}, v=f_{\lceil i/2\rceil}\).
+The expression equals
+\[
+ 2\bigl(u(a)v(c)-v(a)u(c)\bigr)
+  \bigl(u(b)v(d)-v(b)u(d)\bigr)\ge0
+\]
+by \(P_J\). This proves \eqref{eq:exchange}.
+\end{proof}
+
+\section{Growth of the even-host counts}
+Throughout this section assume \(S_K\). The goal is \(P_K\).
+For \(m\ge k\) put
+\[
+ D_k(m)=m\left(1-\frac{f_k(m-1)}{f_k(m)}\right).
+\]
+For \(m<k\) set \(D_k(m)=k\). This convention gives a zero product when the corresponding
+count vanishes in the recurrence. In particular \(D_k(k)=k\).
+
+\begin{lemma}\label{lem:mass}
+For \(1\le k\le K\) we have \(0\le D_k(m)\le k\). For
+\(y\le x\le y+1\),
+\[
+ 2^k(f_k(x)+f_k(y))\le2f_k(x+y).
+\]
+\end{lemma}
+\begin{proof}
+Monotonicity gives the lower bound. For the upper bound prove
+\((m-k)f_k(m)\le m f_k(m-1)\) for all positive \(m\) by induction
+on \(m\), simultaneously for the indicated patterns. The case
+\(m=1\) and the pattern \(k=1\) are immediate. Split \(m=x+y\)
+evenly with positive parts. Multiply \eqref{eq:S} at \((x-1,y)\)
+by \(x\) and at \((x,y-1)\) by \(y\), then add. The internal terms
+give at least \((m-k)(f_k(x)+f_k(y))\) by induction. A product
+\(f_i(x)f_j(y)\) in the crossing term contributes at least
+\(((x-i)+(y-j))f_i(x)f_j(y)\). Since \(i+j=k\), summing gives the
+claim by \eqref{eq:rec}.
+
+For the second assertion use induction on \(x\). At \(x\le1\) or
+\(k=1\) it follows directly. Write \(x=a+b\) with \(a\le b\le a+1\)
+and \(y=a+z\). Then \(z=b\) or \(b-1\), and \(a,z\) are balanced.
+Split \(x+y\) as \(2a,b+z\) in \eqref{eq:S}. The induction
+hypothesis bounds \(f_k(2a)\) below by \(2^k f_k(a)\) and
+\(f_k(b+z)\) by \(2^{k-1}(f_k(b)+f_k(z))\). For the crossing terms,
+\[
+ f_i(2a)f_j(b+z)\ge
+ 2^{k-1} f_i(a)\bigl(f_j(b)+f_j(z)\bigr).
+\]
+The swapped product obeys the same bound with the indices exchanged.
+Apply \eqref{eq:rec} at \(a,b\) and \(a,z\).
+\end{proof}
+
+\subsection{Internal and crossing contributions}
+For \(m=x+y\ge k\ge2\), take \(y\le x\le y+1\) and set
+\[
+ s=m/x,\qquad \alpha_k=f_k(x)/f_k(m),\qquad
+ W_k=(f_k(x)+f_k(y))/f_k(m).
+\]
+Monotonicity, \eqref{eq:rec} and Lemma~\ref{lem:mass} imply
+\[
+ 0\le\alpha_k\le W_k\le 2\alpha_k,\qquad W_k\le 2/2^k,\qquad W_k\le1.
+\]
+For \(i=\lfloor k/2\rfloor\) put \(p=D_i(x)\). If \(k=2i\)
+let \(C_k=p\). If \(k=2i+1\) put \(q=D_{i+1}(x)\) and define
+\[
+ C_k=
+ \begin{cases}
+ (p+q)/2& x=y,\\[2pt]
+ p+\dfrac{(q-p)(x-p)}{2x-p-q}& x=y+1.
+ \end{cases}
+\]
+In the latter case \(x\ge i+1\) and \(p\le i,\ q\le i+1\),
+so \(2x-p-q>0\). The crossing contribution satisfies
+\[
+ C_k H_k(x,y)=x\bigl(H_k(x,y)-H_k(x-1,y)\bigr).
+\]
+Indeed \(f_i(x-1)=f_i(x)(1-p/x)\), and likewise for \(i+1\).
+When \(k\) is odd and \(x=y+1\), the two terms weight \(p,q\)
+proportionally to \(x-q,x-p\), respectively. Since \(x-1,y\) are
+balanced too, subtracting \eqref{eq:rec} for the two sizes gives
+\begin{equation}\label{eq:response}
+ D_k(m)=s\bigl(C_k+\alpha_k D_k(x)-W_k C_k\bigr).
+\end{equation}
+In particular, if \(C_k\ge b\), \(D_k(x)\ge l\) and
+\(0\le l\le2b\), then
+\begin{equation}\label{eq:lower}
+ D_k(m)\ge s\left(b-\frac{2}{2^k}(b-l/2)\right)
+\end{equation}
+by \(\alpha_k\ge W_k/2\).
+
+\begin{lemma}\label{lem:small}
+For indices at most \(K\), we have \(D_k(m)=k\) when \(k\le3\), and
+\[
+ D_4(m)\ge10/3,\qquad D_4(m)\ge7/2\ \ (m\ge6),\qquad
+ D_5(m)\ge9/2,\qquad D_6(m)\ge26/5.
+\]
+\end{lemma}
+\begin{proof}
+The binomial formula proves the first claim. For the others use
+induction on \(m\). The cases \(m\le k\) follow from \(D_k(m)=k\).
+For \(z\le x\), \(z\ge1\), we have \(s\ge2-1/z\).
+
+For \(k=4\), \(C_4=2\). When \(x\le4\), take \(b=2,l=4\)
+in \eqref{eq:lower}. Here \(x\ge3\), and for \(m\ge6\) either
+\(x=y\) or \(x\ge4\). For \(x\ge5\) take \(b=2,l=10/3\).
+The bound is at least \((9/5)(2-1/24)>7/2\).
+
+For \(k=5\), take \(l=9/2\). When \(x=y\) use \(b=5/2\)
+and \(s=2\). Otherwise \(x\ge4\) and
+\(C_5=5/2+1/(2(2x-5))\). At \(x=4,5\) use \(b=13/5\),
+\(s\ge7/4\), and at \(x\ge6\) use \(b=5/2\), \(s\ge11/6\).
+Each substitution gives at least \(9/2\).
+For \(k=6\) use \(C_6=b=3,l=26/5\) and \(s\ge7/4\).
+\end{proof}
+
+\subsection{Ordering consecutive pattern sizes}
+\begin{theorem}\label{thm:growth}
+Under \(S_K\), for \(1\le k< K\) and \(m\ge k+1\),
+\[
+ D_{k+1}(m)-D_k(m)\ge g(k,m),\qquad
+ g(k,m)=
+ \begin{cases}
+ 1/2& k=4\text{ or }(k=3\text{ and }m\ge6),\\
+ 1/k&\text{otherwise}.
+ \end{cases}
+\]
+\end{theorem}
+\begin{proof}
+Induct on \(m\) for all eligible indices together. For \(k\le5\)
+use Lemma~\ref{lem:small} and \(D_k\le k\).
+Take \(k\ge6\) and put \(i=\lfloor k/2\rfloor\),
+\(p=D_i(x)\), \(q=D_{i+1}(x)\) and \(g=g(i,x)\).
+We have \(i+1\le x\), so \(q-p\ge g\) and \(0<g\le1/2\).
+
+\paragraph{Separation of crossing terms.}
+We claim that
+\begin{equation}\label{eq:centergap}
+ s(C_{k+1}-C_k)\ge \beta g,\qquad
+ \beta=\begin{cases}
+ 2/3&x<k,\\
+ 11/12&x\ge k,\ k=6,\\
+ 4/5&x\ge k,\ k\ge7.
+ \end{cases}
+\end{equation}
+For \(x=y\) the left side equals \(q-p\). Otherwise the odd
+index of the pair uses the weighted mean of \(p,q\). For even \(k\)
+this mean exceeds \(p\) by at least \(g/2\), since \(x-p\ge x-q\).
+Use \(x\ge4\), and \(x\ge6\) when \(x\ge k\).
+For odd \(k\), writing \(t=q-p\), \(u=x-q\), the difference
+\(C_{k+1}-C_k\) is \(tu/(2u+t)\). Here \(x\ge i+2\) because
+\(2x-1\ge k+1\). Hence \(u\ge1\). The expression increases with
+both arguments, giving at least \(g/(2+g)\ge2g/5\).
+If \(x\ge k\), then \(u\ge i\ge3\) and the bound improves to
+\(6g/13\). Multiply by \(s\ge7/4\) in the first case and
+\(s\ge13/7\) in the second to obtain \eqref{eq:centergap}.
+
+\paragraph{Controlling internal copies.}
+For \(r=k,k+1\) set \(e_r=D_r(m)-sC_r\) and
+\(\delta_r=3\) for \(r=6\), zero otherwise. We have
+\begin{equation}\label{eq:error}
+ -\frac{2\lceil r/2\rceil}{2^r}\le e_r
+        \le \frac{4(r-\delta_r)}{2^r}.
+\end{equation}
+If \(x<r\), the internal contribution vanishes. Otherwise
+\(0\le C_r\le\lceil r/2\rceil\) and the induction hypothesis at \(x\)
+gives \(C_r\le D_r(x)\) by consecutive comparisons. For the lower
+bound use \eqref{eq:lower} with \(b=l=C_r\) and \(s\le2\).
+For the upper bound use \(W_r\ge\alpha_r\), \(D_r(x)\le r\),
+\(C_r\ge\delta_r\) and \(\alpha_r\le2/2^r\) in \eqref{eq:response}.
+
+\paragraph{Combining the estimates.}
+If \(x<k\) then both errors vanish and \(g\ge2/k\) suffices.
+For \(x\ge k\) it remains to show
+\[
+ \frac1k+\frac{4(k-\delta_k)+\lceil(k+1)/2\rceil}{2^k}
+       \le\beta g.
+\]
+For \(k=6,7,8,9\) we have \(g=1/2\). The numerators of the
+error terms are \(16,32,37,41\), respectively, giving the stated
+inequality by substitution. For \(k\ge10\), use \(g\ge2/k\) and
+\(5k/2^k\le3/(5k)\). The latter holds at ten and persists since
+\((k+1)^2\le2k^2\). This completes the induction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Under \(S_K\), Theorem~\ref{thm:growth} gives \(D_i(m)\le D_j(m)\)
+for \(1\le i\le j\le\min(K,m)\). Thus
+\[
+ f_j(m-1) f_i(m)\le f_i(m-1) f_j(m).
+\]
+For \(a\ge i\), chain the successive comparisons for the ratio
+\(f_j/f_i\) from \(a\) to \(b\), using zero for the numerator below
+size \(j\). The ratio is therefore nondecreasing there.
+When \(a<i\), both counts at \(a\) vanish. This proves \(P_K\).
+Starting at \(S_3\), Lemma~\ref{lem:exchange} therefore proves
+\(S_K\) for every \(K\) by induction. Apply the host recursion
+following \eqref{eq:S}.
+\end{proof}
+
+\section{The five-leaf pattern and its equality cases}
+For \(k=5\) an energy identity gives exact values along
+subsequences and characterizes all maximizers. Write
+\(\q(T)=Q_5(T)\) and put
+\begin{equation}\label{eq:P}
+P(n)=\frac{n(n-1)(n-2)(n-4)(7n-11)}{1260}.
+\end{equation}
+Our bounds are rational-valued, while \(\q(T)\) is an integer.
+
+\begin{theorem}[Exact five-leaf energy identity]\label{thm:identity}
+For every rooted binary tree \(T\), with \(n=|T|\),
+\begin{equation}\label{eq:energy}
+P(n)-\q(T)=\sum_{v\text{ internal}}
+\frac{a_v b_v(a_v-b_v)^2\bigl(7(a_v+b_v)-27\bigr)}{252},
+\end{equation}
+where \(a_v,b_v\) are the numbers of leaves below the two children of \(v\).
+\end{theorem}
+
+\begin{theorem}[Global bound and exact maximizers on two subsequences]\label{thm:extremal}
+For every rooted binary tree \(T\) with \(n\) leaves,
+\begin{equation}\label{eq:global}
+\q(T)\le P(n)+\frac{n}{63}.
+\end{equation}
+For every \(h\ge0\), equality in \eqref{eq:global} at \(n=3\cdot2^h\) is attained, and the only maximizing unlabelled rooted shape at this size is \(E_{3\cdot2^h}\).
+
+For every \(h\ge2\), all rooted binary trees with \(n=2^h\) leaves satisfy the sharper bound
+\begin{equation}\label{eq:power}
+\q(T)\le P(2^h)=\q(E_{2^h}).
+\end{equation}
+Equality holds exactly when every vertex having at least eight descendant leaves has two equal-size child subtrees. The four-leaf subtrees need not be balanced. In particular, the number \(A_h\) of maximizing unlabelled shapes at \(n=2^h\) is given by \(A_2=2\) and \(A_{h+1}=A_h(A_h+1)/2\) for \(h\ge2\).
+\end{theorem}
+
+\subsection{Polynomial identity}
+At the root of \(T=(L,R)\), put \(a=|L|\) and \(b=|R|\). Since every induced rooted binary tree on two leaves is a cherry and every such tree on three leaves is the unique three-leaf shape,
+\begin{equation}\label{eq:recur}
+\q(T)=\q(L)+\q(R)+\binom a2\binom b3+\binom a3\binom b2.
+\end{equation}
+Indeed an inducing five-set lies entirely inside one child, or meets the two children in \(2+3\) leaves, respectively \(3+2\). These cases partition the sets without multiplicity.
+
+\begin{lemma}[Split factorization]\label{lem:split}
+For positive integers \(a,b\), set
+\(B_5(a,b)=\binom a2\binom b3+\binom a3\binom b2\) and
+\(G(a,b)=ab(a-b)^2(7a+7b-27)/252\). Then
+\begin{equation}\label{eq:split}
+P(a+b)=P(a)+P(b)+B_5(a,b)+G(a,b).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Substitute \(\binom z2=z(z-1)/2\) and
+\(\binom z3=z(z-1)(z-2)/6\). Expanding and collecting powers
+gives \eqref{eq:split}.
+
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:identity}]
+Apply \eqref{eq:split} at the root and subtract \eqref{eq:recur}. The resulting difference is \(G(a,b)\) plus the corresponding differences of the children. Iterate down the tree using \(P(1)=\q(\mathrm{leaf})=0\). This proves \eqref{eq:energy} exactly.
+
+\end{proof}
+
+\subsection{Universal and sharp bounds}
+Write \(\mathcal E(T)=P(|T|)-\q(T)\).
+
+\begin{lemma}[Local inequalities]\label{lem:local}
+The following estimates hold for positive integers \(a,b\).
+\begin{enumerate}
+\item If \(a+b\ge4\), then \(G(a,b)\ge0\). If \(a+b=3\), then \(G(a,b)=-1/21\). At \(a=b=1\), \(G=0\).
+\item If \(a+b\ge5\) and \(a\ne b\), then \(G(a,b)>(a+b)/63\).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For part (1), only \(7(a+b)-27\) can be negative. At total size \(3\), the split is \(1+2\), yielding \(-1/21\). For part (2), \(ab\ge a+b-1\), \((a-b)^2\ge1\), and \(7(a+b)-27\ge8\). Thus \(G(a,b)\ge2(a+b-1)/63>(a+b)/63\), as \(a+b\ge5\).
+
+\end{proof}
+
+\begin{lemma}[Uniform lower bound on energy]\label{lem:lower}
+For every rooted binary tree \(T\),
+\(\mathcal E(T)\ge-|T|/63\). Equality occurs only at \(T=E_{3\cdot2^h}\), \(h\ge0\).
+\end{lemma}
+
+\begin{proof}
+Induct on the tree. At sizes one and two the energy is zero. At size three the unique rooted binary shape has energy \(-1/21=-3/63\). At size at least four, part (1) of Lemma~\ref{lem:local} and the induction hypotheses give
+\(\mathcal E(T)=\mathcal E(L)+\mathcal E(R)+G(a,b)\ge-(a+b)/63\).
+Equality at a vertex of size at least four requires \(a=b\) and equality in each child. The factor \(7(a+b)-27\) is positive, so \(G(a,b)=0\) only for equal children. Since the size-one and size-two base cases are strict, equality means every branch eventually terminates at the unique three-leaf tree, after repeated equal splits. This is exactly \(E_{3\cdot2^h}\), and those trees indeed attain equality.
+
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:extremal}]
+The first assertion follows from Lemma~\ref{lem:lower} and the definition of energy, including its equality classification.
+
+For \(n=4\), no five-leaf pattern can occur and \(P(4)=0\), so \eqref{eq:power} holds, with either of the two rooted binary four-leaf shapes attaining equality. Induct from \(n=2^h\) to \(2n\), for \(h\ge2\). Let \(T=(L,R)\) have \(2n\) leaves. If \(|L|=|R|=n\), the inductive bound in the two children and \(G(n,n)=0\) yield \(\q(T)\le P(2n)\). Equality requires that both child trees were optimal.
+
+If \(a=|L|\ne|R|=b\), then \(2n\ge8\). Lemmas~\ref{lem:lower} and~\ref{lem:local} imply
+\[
+\mathcal E(T)=\mathcal E(L)+\mathcal E(R)+G(a,b)
+> -\frac{a+b}{63}+\frac{a+b}{63}=0.
+\]
+Thus \(\q(T)<P(2n)\) in this case. Balanced branching down to every four-leaf subtree attains the bound by repeated application of \eqref{eq:split}. The equality characterization follows, and at each level an unlabelled root consists of an unordered pair of independently maximizing equal-size children, giving the stated recurrence for \(A_h\).
+
+\end{proof}
+
+At \(n=6\) the additive term in \eqref{eq:global} is necessary,
+since \(\q(E_6)=6\) while \(P(6)=124/21\).
+
+\subsection{All host sizes for the five-leaf pattern}
+
+\begin{theorem}[Finite even-tree conjecture for $k=5$]\label{thm:alln}
+For every $n\ge5$ and every rooted binary tree $T$ with $n$ leaves,
+\begin{equation}\label{eq:alln}
+\q(T)\le\q(E_n).
+\end{equation}
+Equality holds if and only if at every internal vertex with at least
+five descendant leaves the two children have leaf counts differing by
+at most one. Unbalanced four-leaf terminal subtrees are permitted.
+For $n<5$ all trees attain the trivial maximum zero.
+\end{theorem}
+
+\begin{lemma}[Cubic certificate for the balanced host]\label{lem:cubic}
+Put $B(n)=\mathcal E(E_n)$. Then $B(n)\le n^3/108$ for every $n\ge1$.
+\end{lemma}
+
+\begin{proof}
+Induct on $n$. At $n=1$ the energy is zero. If $n=2k$, the root
+splits $k+k$ and $G(k,k)=0$, so
+$B(n)=2B(k)\le 2k^3/108\le n^3/108$.
+If $n=2k+1$ with $k\ge1$, then
+\[
+k^3+(k+1)^3=\frac{n^3+3n}{4},\qquad
+G(k,k+1)=\frac{(n^2-1)(7n-27)}{1008}
+  \le\frac{n^3-n}{144}.
+\]
+The inductive bounds and the displayed inequality give
+$B(n)\le(n^3+3n)/432+(n^3-n)/144=n^3/108$.
+
+\end{proof}
+
+\begin{lemma}[Unbalanced roots have a strict loss]\label{lem:rootloss}
+If $T=(L,R)$ has $n\ge7$ leaves and
+$\lvert\,|L|-|R|\,\rvert\ge2$, then
+$\mathcal E(T)>B(n)$.
+\end{lemma}
+
+\begin{proof}
+Put $a=|L|$, $b=|R|$, $n=a+b$, $d=a-b$. The identity
+\[
+ab d^2-(n^2-4)=(ab-1)(d^2-4)\ge0
+\]
+is exact, since $n^2=d^2+4ab$, $ab\ge1$ and $d^2\ge4$. As
+$7n-27>0$, we have
+\[
+G(a,b)\ge\frac{(n^2-4)(7n-27)}{252}.
+\]
+Moreover,
+\begin{align*}
+\frac{(n^2-4)(7n-27)}{252}-\frac{n^3}{108}-\frac n{63}
+&=\frac{14n^3-81n^2-96n+324}{756}\\
+&=\frac{(n-7)(14n^2+17n+23)+485}{756}>0.
+\end{align*}
+Using Lemma~\ref{lem:lower} on both children,
+$\mathcal E(T)\ge-n/63+G(a,b)>n^3/108\ge B(n)$, where the
+last step is Lemma~\ref{lem:cubic}.
+
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:alln}]
+Strong induction on the number of leaves. For $n\le4$ all induced
+five-leaf counts vanish. For $n=5$, the root splits $2+3$ and $1+4$
+give, respectively, $1$ and $0$ copies. For $n=6$, the splits
+$3+3$, $2+4$ and $1+5$ have respective maximum counts $6$, $4$
+and $1$ (the last uses the $n=5$ case). Thus for $n=5,6$ the
+balanced root is uniquely optimal by split size, and the child
+shapes are optimal automatically.
+
+Suppose $n\ge7$ and let $T=(L,R)$. If its root is nonbalanced, meaning
+$||L|-|R||\ge2$, Lemma~\ref{lem:rootloss} makes its energy strictly
+greater than that of $E_n$, so it cannot maximize $\q$. Otherwise the
+root's child sizes are $\lfloor n/2\rfloor,\lceil n/2\rceil$, up
+to order. By induction, each child's energy is at least the energy of
+$E_{\lfloor n/2\rfloor}$ or $E_{\lceil n/2\rceil}$, respectively.
+The root gap $G(a,b)$ is identical for $T$ and $E_n$, so the energy
+recurrence gives $\mathcal E(T)\ge\mathcal E(E_n)$. Equality holds
+precisely when both child trees are maximizing. The base cases imply
+that this recursion requires a balanced root at every node of size
+at least five and imposes no restriction on four-leaf subtrees.
+
+\end{proof}
+
+\section{Formalization and finite checks}
+A Lean \texttt{RTree} stores its children in order. A
+\texttt{Mask} makes a Boolean choice independently at every leaf
+occurrence. By \texttt{masks\_all}, the enumeration contains every
+such choice. The predicate \texttt{inducesEven} tests balance
+at each node with selected leaves on both sides and skips the
+test otherwise. These are precisely the branching vertices in
+the induced tree, so induction from the leaves identifies the
+nonempty accepted selections of size \(k\) with copies of \(E_k\).
+Swapping children transposes the masks in that product and
+preserves the predicate. This gives a bijection of selections for
+any two ordered representatives of the same shape.
+
+The identity \texttt{selections\_count} sums the indicator of this
+test over all choices. A selection entirely on one side uses the
+unique empty selection on the other. For a crossing selection,
+the integer count has the same rational expression with factor
+\(w_k\) as the recurrence. The theorem
+\texttt{finite\_even\_subsets} is Theorem~\ref{thm:main} for these
+finite sets. Its hypotheses are positive pattern size, an even
+comparison tree and equal host sizes. The theorem
+\texttt{even\_existence} supplies the comparison tree.
+
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+Argument & Declarations in \texttt{EvenFive}\\
+\midrule
+Lemma~\ref{lem:exchange} & \texttt{optimal\_of\_ordered}\\
+Lemma~\ref{lem:mass} & \texttt{deletion\_bound}, \texttt{doubling}\\
+Theorem~\ref{thm:growth} & \texttt{pattern\_growth}, \texttt{ordered\_of\_through}\\
+Pattern induction & \texttt{through\_all}, \texttt{split\_maximum}\\
+Host induction & \texttt{copies\_bound}, \texttt{copies\_even}\\
+Theorem~\ref{thm:identity} & \texttt{potential\_split}, \texttt{energy\_telescope}\\
+Theorem~\ref{thm:alln} & \texttt{five\_specialization}, \texttt{five\_optimal\_subsets}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The executable diagnostics prune actual leaf subsets, suppress
+unary vertices and compare unordered shapes. They check split
+inequalities and growth bounds by exact arithmetic. A separate
+dynamic program computes five-leaf maxima and the number of
+maximizing shapes up to child swaps.
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+
+\begin{thebibliography}{9}
+\bibitem{CSW2017} \'E. Czabarka, L. A. Sz\'ekely and S. Wagner, \emph{Inducibility in binary trees and crossings in random tanglegrams}, SIAM J. Discrete Math. 31 (2017), 1732--1750. \href{https://doi.org/10.1137/16M1060741}{doi:10.1137/16M1060741}.
+\bibitem{Coronado2019} T. M. Coronado, A. Mir, F. Rossell\'o and G. Valiente, \emph{A balance index for phylogenetic trees based on rooted quartets}, J. Math. Biol. 79 (2019), 1105--1148. \href{https://doi.org/10.1007/s00285-019-01377-w}{doi:10.1007/s00285-019-01377-w}.
+\bibitem{SOS2025} \emph{Getting to the root of the problem: sums of squares for limits of trees}, Math. Program. (2025). \href{https://doi.org/10.1007/s10107-025-02305-1}{doi:10.1007/s10107-025-02305-1}.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,19 @@
+# Drawing an X-tree using a Yushmanov order
+
+**Question** [makarenkov1997.5](../../../questions/makarenkov1997.5.json)
+
+Makarenkov and Leclerc propose using Yushmanov orders to draw X-trees from dissimilarity data. Their example is a hierarchical drawing with a selected root at the top, horizontal bars for latent vertices, vertical edges and a circular right-to-left leaf order. The question concerns a drawing of a phylogenetic tree with leaves labeled by the input taxa. [Makarenkov and Leclerc (1997), Section 5, p. 206 and Figure 14](https://doi.org/10.1090/dimacs/037/11).
+
+## Exact tree metrics
+
+For a complete additive metric in the paper's reduced X-tree model, Algorithm 1 computes a Yushmanov order from the distance matrix in $O(n^2)$ time. Theorem 3.4 identifies such orders with the circular orders of planar drawings of the represented tree. Given the order $(x_1,\ldots,x_n)$, Algorithm 2 reconstructs the valued X-tree using the $2n-3$ distances from $x_1$ and between successive leaves. For the next leaf $x_{k+1}$, the length from $x_1$ to the attachment on the current path from $x_1$ to $x_k$ is
+\[
+\frac{d(x_1,x_k)+d(x_1,x_{k+1})-d(x_k,x_{k+1})}{2}.
+\]
+The proof of Proposition 3.3 places the new edge on the free side of the boundary path from $x_k$ to $x_1$. This construction yields a planar embedding that realizes the specified order. The source also exhibits the hierarchical format in Figure 14. The original model permits zero lengths only on pendant edges, and the reconstruction treats internal vertices of degree two as suppressed. The metric determines the valued tree, while ties and choices of start and end labels can give different valid drawings. [Makarenkov and Leclerc (1997), Sections 2.1, 3.1 and 3.3, especially Algorithm 2, Proposition 3.3 and Theorem 3.4](https://doi.org/10.1090/dimacs/037/11).
+
+## Drawing from a general dissimilarity
+
+The same greedy ordering applies to an arbitrary complete dissimilarity matrix. The original Algorithms 4–5 use that order to fit a valued X-tree by adding leaves in sequence. T-REX implements circular-order reconstruction as a tree-fitting option for a supplied dissimilarity matrix. Its drawing menu can render the obtained tree hierarchically, select a root and display edges with equal or proportional lengths. The later web-server paper documents both the distance-based circular-order option and the hierarchical tree output. Its Figure 1 illustrates the output style using a neighbor-joining example. This workflow starts with a dissimilarity and returns a drawing of a fitted X-tree, with exact distance recovery reserved for the additive reconstruction above. The software documentation does not specify arbitrary user-prescribed display order support. [Makarenkov and Leclerc (1997), Section 4, Algorithms 4–5](https://doi.org/10.1090/dimacs/037/11), [Makarenkov (2001), Systems and Methods and Main Features, pp. 665–666](https://doi.org/10.1093/bioinformatics/17.7.664), [Boc, Diallo and Makarenkov (2012), Materials and Methods and Output, pp. W574–W576](https://doi.org/10.1093/nar/gks485).
+
+Neighbor-Net uses circular orders to visualize weighted split systems that can include mutually incompatible splits. For example, a unit square cycle has adjacent distance 1 and opposite distance 2. Its three quartet sums are 2, 4 and 2, so it is Kalmanson in the perimeter order and violates the four-point rule for a tree metric, which requires the two largest sums to tie. A planar split-network drawing therefore gives a different output in this case. The repository's neighboring work on Yushmanov orders treats quartet, split and spanning-path criteria for orders. [Levy and Pachter (2011), Definitions 2 and 7 and Theorems 4 and 8](https://doi.org/10.1016/j.aam.2010.09.002), [Bryant and Huson (2023), Section 5.1, Theorem 5](https://doi.org/10.3389/fbinf.2023.1178600), [PR #917](https://github.com/vltanh/phylogenetics-open-questions/pull/917).

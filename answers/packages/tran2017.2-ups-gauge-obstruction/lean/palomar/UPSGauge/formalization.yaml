@@ -1,0 +1,271 @@
+version: v0.4
+project:
+  name: Score-equivalent alignment problems can reverse or erase UPS rankings
+  description: Each residue contributes the same shift on every alignment of its input words. The UPS guard
+    and denominator change with this shift. The strict reversal persists in any ordering of the replicated rows
+    because every mixed pair contributes the same signed difference. The projected deficit removes double gaps
+    and cancels the shift. It detects every pairwise optimum exactly when pairing each possible residue pair
+    scores at least as well as splitting it into indels. The proposal addresses sensitivity to score representation
+    and padding. Its invariance alone does not establish greater biological accuracy.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.QM
+  msc2020:
+  - 68W32
+  - 92B05
+sources:
+- title: Score-equivalent alignment problems can reverse or erase UPS rankings
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: formalizes
+  note: The source convention erases padding before every Needleman–Wunsch call and reoptimizes even the singleton.
+    For either witness alignment Lean permits any Boolean assignment of rows to both nonempty groups. It proves
+    legality, the exact changes in UPS, additive sum of pairs and projected deficit, and the reversal. Biological
+    accuracy and released software behavior are outside the model.
+- title: A Novel Method for Multiple Sequence Alignment Using Morphing Techniques
+  authors:
+  - Quoc-Nam Tran
+  - Mike Wallinga
+  id: doi:10.4172/jhim.1000107
+  type: article
+  location: Algorithm 7 on page 12 and future work on page 16
+  relationship: adapts
+  author_endorsement: not-contacted
+  note: UPS formula interpreted with explicit erasure of preexisting padding gaps before each global NW call.
+    The source does not specify this convention.
+- title: A general method applicable to the search for similarities in the amino acid sequence of two proteins
+  authors:
+  - Saul B. Needleman
+  - Christian D. Wunsch
+  id: doi:10.1016/0022-2836(70)90057-4
+  type: article
+  relationship: background
+  author_endorsement: not-contacted
+  note: Global alignment dynamic programming.
+related_formalizations: []
+status:
+  scope: The source convention erases padding before every Needleman–Wunsch call and reoptimizes even the singleton.
+    For either witness alignment Lean permits any Boolean assignment of rows to both nonempty groups. It proves
+    legality, the exact changes in UPS, additive sum of pairs and projected deficit, and the reversal. Biological
+    accuracy and released software behavior are outside the model. The proposal addresses sensitivity to score
+    representation and padding. Its invariance alone does not establish greater biological accuracy.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI Codex
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared workspace
+    prompting_notes: Score-equivalent alignment problems can reverse or erase UPS rankings
+  spend_usd: not tracked
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+fidelity:
+  divergences: The source convention erases padding before every Needleman–Wunsch call and reoptimizes even
+    the singleton. For either witness alignment Lean permits any Boolean assignment of rows to both nonempty
+    groups. It proves legality, the exact changes in UPS, additive sum of pairs and projected deficit, and the
+    reversal. Biological accuracy and released software behavior are outside the model. The proposal addresses
+    sensitivity to score representation and padding. Its invariance alone does not establish greater biological
+    accuracy.
+review:
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  namespace: UPSGaugeChallenge
+  statements:
+  - source: NW model and attainment
+    lean: UPSGaugeChallenge.score_le_optimum
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: NW model and attainment
+    lean: UPSGaugeChallenge.nw_attained
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 1, coordinate equivalence
+    lean: UPSGaugeChallenge.score_gauge
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 1, coordinate equivalence
+    lean: UPSGaugeChallenge.score_order_gauge
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 1, coordinate equivalence
+    lean: UPSGaugeChallenge.nw_gauge
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 3, nonpositive branch and finite-family collapse
+    lean: UPSGaugeChallenge.partition_bound
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 1, coordinate equivalence
+    lean: UPSGaugeChallenge.partitionTerms_gauge
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 3, nonpositive branch and finite-family collapse
+    lean: UPSGaugeChallenge.nonpositive_branch_skipped
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 3, nonpositive branch and finite-family collapse
+    lean: UPSGaugeChallenge.ups_nonpositive
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 3, nonpositive branch and finite-family collapse
+    lean: UPSGaugeChallenge.exists_flat_finite_family
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 3, nonpositive branch and finite-family collapse
+    lean: UPSGaugeChallenge.family_zero_of_pair_zero
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 1, coordinate equivalence
+    lean: UPSGaugeChallenge.weighted_order_gauge
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Ordinary-regret comparison
+    lean: UPSGaugeChallenge.regret_nonnegative
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Ordinary-regret comparison
+    lean: UPSGaugeChallenge.regret_zero_iff
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Ordinary-regret comparison
+    lean: UPSGaugeChallenge.regret_gauge
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Ordinary-regret comparison
+    lean: UPSGaugeChallenge.regret_projection
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Ordinary-regret comparison
+    lean: UPSGaugeChallenge.regret_order
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 5, projected repair and exact certification class
+    lean: UPSGaugeChallenge.projectedDeficit_nonnegative
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 5, projected repair and exact certification class
+    lean: UPSGaugeChallenge.projectedDeficit_bounds
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 5, projected repair and exact certification class
+    lean: UPSGaugeChallenge.projectedDeficit_regret_bounds
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 5, projected repair and exact certification class
+    lean: UPSGaugeChallenge.projectedDeficit_zero_iff
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 5, projected repair and exact certification class
+    lean: UPSGaugeChallenge.projectedDeficit_certifies_iff
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 5, projected repair and exact certification class
+    lean: UPSGaugeChallenge.projectedDeficit_gauge
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 5, projected repair and exact certification class
+    lean: UPSGaugeChallenge.projectedDeficit_projection
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 5, projected repair and exact certification class
+    lean: UPSGaugeChallenge.projectedDeficit_blank_insert
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 2, strict positive-denominator reversal
+    lean: UPSGaugeChallenge.witness_rows
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 2, strict positive-denominator reversal
+    lean: UPSGaugeChallenge.witness_base_values
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 2, strict positive-denominator reversal
+    lean: UPSGaugeChallenge.witness_conventional_signs
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 2, strict positive-denominator reversal
+    lean: UPSGaugeChallenge.witness_positive_optima
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 2, strict positive-denominator reversal
+    lean: UPSGaugeChallenge.witness_ups_values
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 2, strict positive-denominator reversal
+    lean: UPSGaugeChallenge.strict_gauge_reversal
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 2, strict positive-denominator reversal
+    lean: UPSGaugeChallenge.witness_true_gap
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 2, strict positive-denominator reversal
+    lean: UPSGaugeChallenge.witness_true_preference
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 5, projected repair and exact certification class
+    lean: UPSGaugeChallenge.witness_repaired_values
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Proposition 4, padding sensitivity
+    lean: UPSGaugeChallenge.witness_padding_changes_ups
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 2, strict positive-denominator reversal
+    lean: UPSGaugeChallenge.witness_msa_valid
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 2, strict positive-denominator reversal
+    lean: UPSGaugeChallenge.witness_msa_ups_values
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 2, strict positive-denominator reversal
+    lean: UPSGaugeChallenge.witness_msa_strict_reversal
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 2, strict positive-denominator reversal
+    lean: UPSGaugeChallenge.witness_msa_true_gap
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 6, replicated rows
+    lean: UPSGaugeChallenge.replicated_valid
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 6, replicated rows
+    lean: UPSGaugeChallenge.mixed_pos
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 6, replicated rows
+    lean: UPSGaugeChallenge.replicated_values
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 6, replicated rows
+    lean: UPSGaugeChallenge.replicated_reversal
+    module: UPSGauge.Solution
+    status: lean-verified
+  - source: Theorem 6, replicated rows
+    lean: UPSGaugeChallenge.replicated_deficit
+    module: UPSGauge.Solution
+    status: lean-verified
+acknowledgements: Lean 4, Mathlib, and primary sources credited in the manuscript.

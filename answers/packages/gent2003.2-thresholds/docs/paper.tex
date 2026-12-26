@@ -1,0 +1,137 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Least feasible pair depths for rooted supertree constraints}
+\author{Formal Phylogenetics research project\\\small AI-assisted research draft}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We revisit Gent et al.'s request for a more efficient min-ultrametric supertree
+encoding. Moore and Prosser's CPBuild is the published solution. We give a
+threshold implementation that also returns the least feasible pair depths
+under arbitrary specified lower and upper bounds. For $n$ labels, $m$ triple
+and fan observations, $b$ supplied intervals and integer depth bound $H$, it
+uses $O(n^2+(H+1)(n+b+m)\log(2n))$ time. This gives a nearly quadratic
+matrix algorithm for linear-size observations and $H=O(n)$.
+\end{abstract}
+
+\section{The original formulation}
+Gent, Prosser, Smith and Wei~\cite[\S3, p.~841]{gent} ask for a more efficient
+version of their constraint program on $O(n^2)$ pair variables with $O(n)$
+possible values and $O(n^3)$ ternary ultrametric constraints. Moore and
+Prosser~\cite[Theorem~4 and \S4.3.1, pp.~921--922]{mp} solve their
+compatibility problem in $O(n^4)$ time by bounds propagation. Their single
+matrix propagator uses quadratic space for the ultrametric matrix and its
+implicit triple constraints, apart from explicit observations and inputs.
+Their fixed-point lower bounds produce a tree without backtracking. They
+allow resolved triples and hard fans, and distinguish hard from soft
+interpretations of polytomies. Their Section~6.1 includes constraints on
+ancestral divergence, and Theorem~4's discussion already permits additional
+constraints with mutually supporting lower bounds. Our contribution is a
+different propagation algorithm and an explicit bound that depends on
+the number of supplied constraints. The feasibility of triples and fans
+also has the earlier OneTree algorithm of Ng and Wormald~\cite{ng}.
+
+\section{Propagation one threshold at a time}
+On $X$ with $|X|=n\ge2$, the unknown symmetric matrix has off-diagonal
+integer entries $0\le d_{ij}\le H$, where $H\ge0$. Give each diagonal
+entry the sentinel $H+1$. Demand $d_{ik}\ge\min(d_{ij},d_{jk})$.
+For three distinct labels,
+a rooted triple $ab|c$ requires $d_{ab}>d_{ac}=d_{bc}$, and a hard
+fan requires $d_{ab}=d_{ac}=d_{bc}$. A supplied closed interval
+$\ell_{ij}\le d_{ij}\le u_{ij}$ concerns two distinct labels and
+$0\le\ell_{ij}\le u_{ij}\le H$. Unspecified pairs have the whole domain.
+A one-unit translation of all off-diagonal values accommodates a positive
+lower endpoint convention. In uncalibrated topology tests $H=n-2$
+suffices by assigning depths from the root.
+
+Write $E_h$ for an equivalence relation on $X$ and $ij\in E_h$ for an
+identified pair. Start with $E_0=X^2$. For $h=1,\ldots,H+1$, initialize
+a fresh relation on singletons and carry out these operations:
+\begin{enumerate}
+\item Join $i,j$ whenever an explicit lower bound has $\ell_{ij}\ge h$.
+For every $ab|c$ with $ac\in E_{h-1}$ join $a,b$.
+\item Take the least equivalence relation containing those joins and closed
+under the following implications at the current level. For $ab|c$ use
+$ac\Rightarrow bc$ and $bc\Rightarrow ac$. For a fan use the cycle
+$ab\Rightarrow bc\Rightarrow ac\Rightarrow ab$.
+\item Reject if $ij\in E_h$ for an interval with $h>u_{ij}$, or if
+$h=H+1$ and a nonsingleton class persists. Otherwise retain $E_h$ and continue.
+\end{enumerate}
+For accepted instances put $d_{ij}=\max\{h:ij\in E_h\}$.
+
+\begin{lemma}\label{thresholds}
+The relations are nested. Every feasible matrix $d^*$ has
+$ij\in E_h\Rightarrow d^*_{ij}\ge h$.
+\end{lemma}
+\begin{proof}
+The closure in step 2 is monotone in its seed joins. Each set of lower-bound
+joins decreases with $h$, as does the set of strict-triple joins by induction
+from $E_1\subseteq E_0$. For a feasible $d^*$ the pairs of depth at least
+$h$ form an equivalence relation by the min-ultrametric condition. It
+satisfies the implications. If $ac\in E_{h-1}$, induction gives
+$d^*_{ac}\ge h-1$, hence $d^*_{ab}\ge h$ for $ab|c$. This verifies all
+seeds and proves the second assertion.
+\end{proof}
+
+\begin{theorem}\label{least}
+Rejection is equivalent to infeasibility. On acceptance, $d$ is the
+componentwise least feasible matrix.
+\end{theorem}
+\begin{proof}
+Every rejection contradicts the preceding lemma. On acceptance, the nested
+equivalences give a symmetric min-ultrametric with the specified diagonal
+and global upper bound. Lower bounds enter as seed joins and upper bounds
+are tested. A same-level implication is a weak inequality of pair depths.
+For $ab|c$ the two implications give $d_{ac}=d_{bc}$. At threshold
+$h=d_{ac}+1$, which is visited even when $d_{ac}=H$, the strict-triple
+seed gives $d_{ab}\ge h$. The fan implications similarly force three
+equal depths. Thus $d$ is feasible; the lemma gives minimality.
+\end{proof}
+
+\begin{theorem}\label{cost}
+The matrix can be computed in
+$O(n^2+(H+1)(n+b+m)\log(2n))$ time and $O(n^2+b+m)$ space.
+\end{theorem}
+\begin{proof}
+Store each implication by its two antecedent labels, in incidence lists.
+At a level, initialize component identifiers and member lists once, and
+queue all seed joins. On a successful merge, transfer the smaller list
+into the larger, set the new component identifiers and examine the incidence
+lists of the transferred labels. For each antecedent whose endpoints now
+agree, queue the prescribed pair. Every newly enabled nontrivial antecedent
+has a transferred endpoint. Redundant queue entries are harmless. A label
+is transferred at most $\lfloor\log_2 n\rfloor$ times since its component
+size doubles. This bounds all incidence scans, queued joins and label
+updates by $O((n+b+m)\log(2n))$ per level. To keep queue space linear,
+mark each implication once per level at its first firing. The reference
+implementation uses this mark.
+
+For the output, group each previous class by its current children, using
+arrays indexed by component identifiers. For every pair of distinct children,
+write $h-1$ on their cross pairs. Each unordered pair of labels separates
+exactly once, by the final singleton test. Grouping costs $O(n)$ per layer,
+and all cross-pair writes together cost $O(n^2)$. The implementation uses
+arrays indexed by component identifiers for this grouping. Holding
+two partitions suffices.
+\end{proof}
+
+When the input is a partially dated topology, the nested classes also give
+a tree by taking the distinct classes and joining consecutive inclusions.
+The off-diagonal entries provide the corresponding internal-node levels.
+This restores the tree semantics of the matrix and permits multifurcations.
+
+\begin{thebibliography}{9}
+\bibitem{gent} I. P. Gent, P. Prosser, B. M. Smith and W. Wei. Supertree
+construction with constraint programming. \emph{CP 2003}, 837--841.
+\href{https://doi.org/10.1007/978-3-540-45193-8_63}{DOI}.
+\bibitem{mp} N. C. A. Moore and P. Prosser. The ultrametric constraint
+and its application to phylogenetics. \emph{JAIR} 32 (2008), 901--938.
+\href{https://doi.org/10.1613/jair.2580}{DOI}.
+\bibitem{ng} M. P. Ng and N. C. Wormald. Reconstruction of rooted trees
+from subtrees. \emph{Discrete Applied Mathematics} 69 (1996), 19--31.
+\end{thebibliography}
+\end{document}

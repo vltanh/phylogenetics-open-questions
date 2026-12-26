@@ -1,0 +1,266 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Spherical NJ--BME agreement and disagreement for every tree shape}
+\author{Formal Phylogenetics research draft}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove that for every unrooted binary topology on at least five
+leaves, both neighbor-joining agreement and disagreement have positive
+spherical volume within its balanced minimum evolution cone.
+An explicit cherry duplication operation lifts strict five-leaf witnesses.
+We also give finite-sample confidence intervals for the caterpillar
+comparison on seven and eight leaves, with certified integer
+classifications and a proved bound on the sampling approximation.
+\end{abstract}
+
+\section{Measures and the conjecture}
+
+Let $d\in\mathbb R^{\binom n2}$ have coordinates $d_{ij}=d_{ji}$,
+and let $w_T(i,j)=2^{-k_T(i,j)}$, where $k_T(i,j)$ counts the internal
+vertices on the path between leaves $i,j$ of the unrooted binary tree $T$.
+The BME objective is $w_T\cdot d$, minimized over labeled topologies.
+The neighbor-joining (NJ) output is obtained from the usual linear
+$Q$-criterion and pair reduction. The BME cone of $T$ is where
+it minimizes the objective. Its NJ region is the union of NJ
+history cones giving $T$. A ratio in Conjecture~6.3
+of Eickmeyer et al.~\cite{EHPY} is the conditional probability
+of NJ returning $T$ given that BME returns $T$.
+
+The leaf-shift subspace $L$ is the set of vectors with
+$d_{ij}=c_i+c_j$. BME scores on it are identical because
+$\sum_{j\ne i}w_T(i,j)=1$. The latter identity follows by walking
+from a leaf, choosing either onward branch with probability $1/2$
+at each internal vertex. NJ scores change by the same constant
+$-2\sum_i c_i$ at each selection, and the reduction preserves
+the shifts on unmerged leaves and assigns shift zero to the
+new cluster. Hence both decisions depend only on the orthogonal
+projection onto $L^\perp$. Leaf permutations are orthogonal and
+preserve both $L$ and the positive orthant.
+
+We use two measures. The first is the ambient unit sphere
+restricted to the positive orthant, as described in
+Section~5 and used in Table~3 of the original paper.
+It can be sampled by taking absolute values coordinatewise
+of an independent standard Gaussian vector and removing its radius.
+The second is uniform spherical measure on $L^\perp$, as one
+can use for the pointed cones in Sections~3 and~4. Its decisions
+can be computed on an independent ambient standard Gaussian
+before orthogonal projection, since the projection is isotropic
+on $L^\perp$. The projected orthant distribution generally differs
+from this isotropic distribution. The proof, samples and reported
+intervals distinguish those measures.
+
+For either measure, fixed labeled trees of the same shape have
+equal conditional probabilities by leaf permutation symmetry.
+Thus grouping samples by shape estimates the same conditional
+ratio as conditioning on one fixed labeled tree. Ties of BME
+and of genuinely distinct $Q$ comparisons have measure zero.
+At four clusters, complementary $Q$ choices are tied identically
+and encode the same split. A fixed NJ reduction map is surjective
+onto the reduced distance coordinates, by duplicating a reduced row
+with the paired distance zero. Thus proper tie hyperplanes in
+the reduced space stay proper under pullback.
+
+\section{Strict witnesses for all shapes}
+
+\begin{theorem}\label{thm:witness}
+For every labeled unrooted binary topology $T$ on $n\ge5$ leaves
+there is an open set of dissimilarities for which $T$ is the
+unique BME minimizer and NJ outputs $T$. There is another open
+set on which $T$ is the unique BME minimizer and NJ outputs
+a different tree. Both sets have positive spherical volume
+in the positive orthant and after quotienting by leaf shifts.
+Consequently every ratio in the conjecture is strictly between
+zero and one under either convention.
+\end{theorem}
+
+\begin{proof}
+For five leaves take $T$ with cherries $13$ and $24$.
+For pair order $12,13,14,15,23,24,25,34,35,45$ the strict
+agreement and disagreement witnesses are
+\[
+ (4,1,4,3,4,2,3,4,3,3),\qquad
+ (12,4,3,2,4,1,6,12,9,3).
+\]
+There are fifteen candidate pairs of disjoint cherries.
+Scaled BME weights are $4$ within the cherries, $2$ from the
+central leaf and $1$ otherwise. Direct computation with these
+weights and with the first NJ selection followed by the
+four-cluster split verifies uniqueness. For the disagreement
+witness the smallest two scaled BME scores are $91,93$,
+with the minimum on $T$, while the first NJ cherry is $23$
+and the final other cherry is $15$. For the agreement
+witness the first NJ cherry is $13$ and the other is $24$.
+The bundled rational checker replays both cases.
+
+To lift an $n$-leaf instance, replace a leaf $z$ by two leaves
+$u,v$ with distances to each other $-M$ and distances to every
+other leaf $i$ both equal to $d_{zi}$. All other distances stay
+fixed. In the first NJ step on $n+1$ leaves, the coefficient
+of $M$ in $Q_{uv}$ is $-(n-3)$, in any $Q$ involving exactly
+one of $u,v$ it is $1$, and in all other $Q$ it is zero.
+So NJ selects $uv$ uniquely for all sufficiently large $M$.
+Reduction gives $d_{z'i}=d_{zi}+M/2$, a shift of the old
+instance. For BME the varying term is $-M w_T(u,v)$.
+Its coefficient favors exactly the trees that have the cherry
+$uv$, because the maximum possible weight is $1/2$ and this
+characterizes a cherry. On any such tree the sum of the two
+weights to each old leaf equals the weight from the corresponding
+leaf of the contracted tree. The remaining BME scores are thus
+those of the old instance plus the fixed term $-M/2$.
+So the BME minimizer and the NJ output are precisely the
+cherry expansions of their old answers.
+
+Every binary topology on more than five leaves has a cherry
+to contract, since an endpoint of its internal-vertex tree
+has two leaf neighbors. Iterate the inverse operation from
+the relabeled five-leaf witnesses. Every comparison remains strict
+except the structural final quartet pairing tie, so the outputs
+are stable in open neighborhoods. Adding a sufficiently large
+constant to all off-diagonal distances puts those neighborhoods
+inside the positive orthant, without changing either decision.
+In fact, it can also enforce strict triangle inequalities.
+The strict inequalities also persist on a neighborhood of the
+orthogonal projection to $L^\perp$. The resulting nonzero
+open cone patches have positive spherical volume, giving the ratios.
+\end{proof}
+
+\section{Finite-sample comparisons with explicit error bounds}
+
+We ran $120{,}000$ trials for each seven-leaf measure and
+$180{,}000$ for each eight-leaf measure.
+The sampler reads random words from the operating system.
+The statistical confidence statement below assumes that
+these words are independent and uniform. A run is not
+replayed from the stored counts, but the integer algorithm
+and rational interval calculations are both included.
+
+\paragraph{Integer sampler.}
+Divide $[-8,8]$ into $2^{23}$ equal cells. Their midpoints are
+$t=y/2^{20}$ for odd signed integers $y$ in the sampler.
+Propose a uniform midpoint and accept with probability $A_y/2^{63}$.
+To compute $A_y$, let $q=t^2/2$, $S=2^{63}$,
+and $J=2^{34}$. Start with $\lfloor S(1-q/J)\rfloor$ and square
+$34$ times rounding down after each rescaling by $S$.
+Couple the accepted midpoint to a uniform point in its cell.
+The resulting density is proportional to the piecewise constant
+weight $A_y/S$.
+
+For $0\le q\le32$,
+\[
+ 0\le e^{-q}-(1-q/J)^J\le q^2/(J-q)<2^{-23}.
+\]
+This follows from the logarithmic series and
+$1-e^{-a}\le a$ for $a\ge0$. The rounding error accumulated
+through the squarings is at most $(2J-1)/S<2^{-28}$,
+by the factor-$2$ Lipschitz bound for squaring on $[0,1]$.
+The error of the midpoint weight is therefore below $2^{-22}$.
+Since $|\frac{d}{dt}e^{-t^2/2}|\le1$, the additional within-cell
+error is at most $2^{-20}$. The mean of $e^{-t^2/2}$ on $[-8,8]$
+is at least $1/16$, by integration on $[-1,1]$.
+Normalizing the two densities changes the total variation bound
+by at most the reciprocal of this mean, giving
+$16(2^{-20}+2^{-22})$. The excluded Gaussian tail is less
+than $2^{-40}$ by the elementary Gaussian tail integral bound.
+Write
+\[
+ \delta_n=\binom n2\bigl[16(2^{-20}+2^{-22})+2^{-40}\bigr].
+\]
+Product coupling gives total variation at most $\delta_n$
+on the vector. For the orthant case, taking absolute values
+of the vector can only reduce total variation.
+
+\paragraph{Stable classifications.}
+The actual point in any midpoint cell can differ by at most
+one in the scaled integer coordinate $y$. BME evaluates all
+labeled trees, generated without repetition by inserting the
+next labeled leaf onto every edge. The coefficient vectors
+scaled by $2^{n-2}$ have nonnegative integers summing to
+$n2^{n-3}$. Thus the smallest score separated from the second
+by more than $n2^{n-2}$ determines BME throughout the cell.
+
+NJ uses the raw $Q$-scores with integer distances.
+Multiply reduced distances by two at each step to avoid fractions.
+The current maximum coordinate error can grow by at most a
+factor of three per step. With $m$ clusters and current error $E$,
+a $Q$-score error is at most $(3m-4)E$. A gap of more than
+$2(3m-4)E$ therefore certifies the selected cherry. At four
+clusters compare the three sums of opposite distances, with gap
+threshold $4E$. If any comparison lacks the required gap, the trial
+is unresolved and contributes only to the conservative error
+bounds. This classification uses no approximate real arithmetic.
+
+\paragraph{Confidence calculation.}
+For one shape let $a$ be its resolved BME count, $b$ its resolved
+agreement count, $u$ the total unresolved count and $N$ the
+number of trials. In the coupled sample from the piecewise
+constant law $Q$, the actual shape count lies in $[a,a+u]$ and
+the actual agreement count in $[b,b+u]$.
+Choose a rational $\varepsilon_m$ with $2m\varepsilon_m^2\ge20$
+by rounding $\sqrt{10/m}$ upward to six decimals.
+A Hoeffding bound gives $Q(\mathrm{shape})\ge a/N-\varepsilon_N$.
+Conditionally on the actual shape count, the shape agreement
+indicators have the conditional Bernoulli law, so a second
+Hoeffding bound yields the interval
+$[b/(a+u)-\varepsilon_a,\,(b+u)/a+\varepsilon_a]$ for
+$Q(\mathrm{agreement}\mid\mathrm{shape})$.
+Each statement has failure probability at most $2e^{-20}$.
+The target conditional probability differs by at most
+$\delta_n/(a/N-\varepsilon_N-\delta_n)$ when that denominator
+is positive. Indeed for any event $A$ and $B\subseteq A$,
+subtract the conditional probabilities and separate the
+differences of the masses of $B$ and $A\setminus B$.
+Their absolute differences are each at most $\delta_n$,
+giving the stated bound after normalization by the target
+mass of $A$.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Leaves & Shape & Ambient orthant & Uniform quotient \\
+\midrule
+7 & Caterpillar & $[.77577,.80359]$ & $[.83440,.86616]$ \\
+7 & Three cherries & $[.80905,.84054]$ & $[.88004,.90576]$ \\
+8 & Caterpillar & $[.60107,.63465]$ & $[.67389,.71993]$ \\
+8 & Three cherries, no close pair & $[.70311,.73601]$ & $[.79802,.82581]$ \\
+8 & Three cherries, one close pair & $[.68085,.72010]$ & $[.78438,.81919]$ \\
+8 & Four cherries & $[.65765,.76050]$ & $[.79175,.84515]$ \\
+\bottomrule
+\end{tabular}
+\caption{Outward-rounded simultaneous confidence intervals for the
+agreement ratio. A close pair of cherries has parents at distance two.}
+\label{tab:result}
+\end{table}
+
+In Table~\ref{tab:result}, the caterpillar's upper endpoint is
+below every competing lower endpoint in each case.
+The joint failure probability of the twelve intervals is bounded
+by $48e^{-20}<48/2^{20}<1/16384$ under the stated sampling model.
+These are probabilistic comparisons. The deterministic theorem
+on positive agreement and disagreement applies to every shape,
+but the cherry operation is not an angular isometry, so this
+argument leaves a deterministic ranking and general $n$ open.
+
+\paragraph{Scope and credit.}
+Kord Eickmeyer, Peter Huggins, Lior Pachter and Ruriko Yoshida
+posed the conjecture and reported the original numerical comparisons.
+The-Anh Vu-Le directed the investigation. OpenAI Codex
+developed the cherry lifting proof, sampler certificate and
+confidence calculation, and prepared the manuscript and draft Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{EHPY}
+K. Eickmeyer, P. Huggins, L. Pachter and R. Yoshida.
+On the optimality of the neighbor-joining algorithm.
+\emph{Algorithms for Molecular Biology} 3:5, 2008.
+\href{https://doi.org/10.1186/1748-7188-3-5}{DOI}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,247 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Weighted quartet depth on nearly clocklike trees}
+\author{OpenAI Codex}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For the weighted depth of Erd\H{o}s, Steel, Sz\'ekely, and Warnow, a
+root whose leaf heights lie in $[m,M]$ guarantees weighted depth at
+least $2m$ and diameter at most $2M$. For every $0<m\le M$ we realize
+both bounds simultaneously on one positive binary tree. The diameter
+midpoint minimizes $M-m$. On a given weighted topology we compute its
+depth and the optimal sup-norm distance to a clocklike reweighting in
+linear time. The results quantify the room for a separation between
+the sequence-length upper bounds in the original question.
+\end{abstract}
+
+\section{Question and notation}
+Section 8, pp.~114--115 of \cite{essw} asks whether biologically
+realistic weighted trees have much smaller weighted depth than
+diameter. Corollary 1 compares two sequence-length upper bounds
+depending exponentially on these quantities. The same section
+observes that the two quantities coincide for an exact molecular
+clock. We quantify departure from that case and give a statistic
+computable on a weighted tree, such as a tree estimated from data.
+
+Let $T$ be an unrooted binary tree on $n\ge4$ labeled leaves with
+positive internal edge lengths and nonnegative pendant lengths.
+Distances in its metric realization are denoted by $d$.
+Write $D=\max_{x,y}d(x,y)$ for its leaf diameter. For each internal
+edge $uv$, a representative quartet consists of one leaf from each
+of the two directions at $u$ away from $v$ and the two directions at
+$v$ away from $u$. Its diameter is its maximum pair distance.
+As in \cite[p.~114]{essw}, $W$ is the maximum over internal edges
+of the minimum representative-quartet diameter for that edge.
+A point $r$ of the tree, including a point within an edge, has minimum
+and maximum leaf heights $m(r)=\min_x d(r,x)$ and $M(r)=\max_x d(r,x)$.
+
+\section{A sharp bound from leaf heights}
+\begin{theorem}\label{thm:clock}
+For every point $r$,
+\[
+ 2m(r)\ \le\ W\ \le\ D\ \le\ 2M(r).
+\]
+If $c$ is the midpoint of any diameter path, then
+$M(c)=D/2$ and $c$ minimizes $M(r)-m(r)$ over points $r$.
+In particular,
+\[
+ D-W\ \le\ 2(M(c)-m(c)).
+\]
+For every $0<m\le M$, a positive binary tree has a diameter midpoint
+$c$ with $m(c)=m$, $M(c)=M$, $W=2m$, and $D=2M$.
+\end{theorem}
+\begin{proof}
+If $r$ lies in an internal edge, each representative quartet for
+that edge has a pair crossing $r$. If $r$ is an internal vertex,
+choose an incident internal edge. Such an edge exists since $n\ge4$.
+Each representative quartet then has two leaves in distinct
+directions at $r$. If $r$ lies on a pendant edge, choose an internal
+edge incident to the internal endpoint of that edge. Every
+representative quartet contains the pendant leaf and another leaf
+whose path to it passes through $r$. Thus in each case a witness
+edge forces a pair at distance at least $2m(r)$. The other
+inequalities follow from the definitions and the triangle inequality.
+
+Let $x,y$ be diameter endpoints. For any point $z$ of the tree,
+the farther of $x,y$ from $z$ is at distance $D/2+d(c,z)$.
+For a leaf $z$ this distance is at most $D$, giving $M(c)=D/2$.
+For arbitrary $r$ this also gives $M(r)\ge D/2+d(c,r)$.
+Choose a leaf attaining $m(c)$. Its distance to $r$ is at most
+$m(c)+d(c,r)$, so $m(r)\le m(c)+d(c,r)$, and the assertion follows.
+
+For sharpness put $s=m/8$ and $b=2s$. Take a central edge of length
+$2b$, midpoint $c$, with two identical caterpillar arms. On each
+arm the spine vertices are $v_0,\ldots,v_K$, at distances $b+is$
+from $c$, where $K=\lfloor(M-b-s)/s\rfloor\ge5$. Each $v_i$ for
+$i<K$ has one pendant leaf of length
+$p_i=\max(s,m-b-is)$. The last vertex has two pendant leaves
+of length $p_K=M-b-Ks\in[s,2s)$. The leaf heights on each arm
+lie between $m$ and $M$, and both extremes are attained. A pair
+of leaves at height $M$ on opposite arms yields $D=2M$.
+For the central edge, choose the leaves at indices $0,1$ on
+each arm. For the first spine edge on either arm, choose its
+leaves at indices $0,1,2$ and the opposite leaf at index $0$.
+All chosen leaves in those cases have height $m$, so their pair
+distances are at most $2m$. For every later spine edge
+$v_i v_{i+1}$, take the leaves at indices $i-1,i,i+1,i+2$,
+using both terminal leaves if $i+1=K$. Two chosen leaf attachment
+vertices are at most $3s$ apart. If the two leaves have height
+$m$, their pair distance is at most $2m$ by the triangle
+inequality at $c$. Otherwise at least one pendant length is at
+most $2s$, while the other is at most $m-b=6s$. Their distance
+is at most $11s<2m$. These witnesses show $W\le2m$.
+\end{proof}
+
+If edge lengths are time lengths times rates in $[a,b]$ with
+$0<a\le b$, and time from the root to each leaf equals $H>0$, then
+\[
+ \frac{W}{D}\ \ge\ \frac{a}{b}.
+\]
+This uses $m(r)\ge aH$ and $M(r)\le bH$ even for rates dependent
+across edges. For a stochastic version, keep the clock time tree
+fixed and take independent rates with mean one in $[a,b]$, where
+$a<b$. For each leaf $x$ let the time lengths on its path be $t_e$
+and put $S=\max_x\sum_{e\in r\leadsto x}t_e^2$.
+For $0<\delta<1$, the usual bounded-sum inequality
+\cite[Theorem 2]{hoeffding} and a union bound place every weighted
+leaf height in $[H-z,H+z]$ with probability at least $1-\delta$,
+where $z=(b-a)\sqrt{S\log(2n/\delta)/2}$. Then $D-W\le4z$.
+Leaf heights need only concentrate jointly as stated. They do
+not need to be independent.
+
+\section{Computing depth and the nearest clock}
+For a directed edge, the minimum distance from its initial vertex
+to a leaf across the edge is its length plus the minimum of the
+corresponding distances in the other directions at its terminal
+vertex, with terminal leaves at distance zero. Two tree passes
+give the values in all directions. If the four resulting minima
+for the incident directions of an internal edge are $a,b,c,d$,
+where $a,b$ are on its first side, its minimum representative
+diameter is
+\begin{equation}\label{eq:quartet}
+ \max\{a+b,\ c+d,\ \ell+\max(a,b)+\max(c,d)\},
+\end{equation}
+where $\ell$ is the edge length. Every pair distance is monotone
+in its own two representative lengths. The four minima can be
+chosen independently in their disjoint components, proving the
+formula and an $O(n)$ algorithm.
+
+Let $E(T)$ be the infimum over clocklike reweightings of the same
+unrooted topology of the maximum error in leaf-pair distance.
+Each reweighting may place a clock root anywhere. We allow
+zero edge lengths in the optimization, with the designated
+topology still used for quartets. If strict positivity is required,
+a convex mixture with any strictly positive clock on the same
+rooted topology proves that the infimum is unchanged.
+
+\begin{theorem}\label{thm:fit}
+Let $c$ be the diameter midpoint. Then
+\[
+ (D-W)/2\ \le\ E(T)\ \le\ M(c)-m(c).
+\]
+Both inequalities are attained in the sharp examples of
+Theorem~\ref{thm:clock}. The minimum with nonnegative lengths
+and a realizing clock reweighting are computable in $O(n)$
+arithmetic operations and space.
+\end{theorem}
+\begin{proof}
+For a fixed unrooted topology, each leaf-pair maximum and the
+minimum over representative quartets change by at most the
+sup-norm change in pair distances. Thus $D$ and $W$ each change
+by at most the fitting error. A clock has $D=W$ by
+Theorem~\ref{thm:clock}. Although its clock fit may have zero
+edge lengths, all path and quartet arguments of that theorem
+apply to the designated topology. This gives the lower bound.
+
+For the upper bound, root the given weighted tree at $c$ and write
+$h_v=d(c,v)$. Set $H=(M(c)+m(c))/2$. Give each internal vertex
+new height $\min(h_v,H)$ and each leaf height $H$. These heights
+are nondecreasing along root paths, so their differences define
+a nonnegative clock on the same rooted tree. For leaves $i,j$
+with lowest common ancestor $v$, its distance is
+$\max(0,2H-2h_v)$ and the original distance is $h_i+h_j-2h_v$.
+The latter is nonnegative, so clipping the former at zero can
+only decrease their difference. Before clipping that difference
+in absolute value is at most $M(c)-m(c)$.
+At a midpoint in a pendant, the inserted root can still be
+regarded as a degree-two vertex, and suppressing it preserves
+leaf distances.
+
+For the exact fit, first fix a rooted topology obtained by
+inserting a degree-two root in an unrooted edge. For each internal
+vertex $v$, let $a_v$ be the minimum original distance among
+pairs with lowest common ancestor $v$. Let $B_v$ be the maximum
+original distance among all pairs of leaves below $v$.
+A clock fit assigns the same pair distance $z_v$ to the pairs
+with lowest common ancestor $v$. It is characterized by
+$z_v\ge z_w\ge0$ when $w$ is a child of $v$, and by setting the
+leaf labels $z$ to zero. An edge from $v$ to $w$ then has length
+$(z_v-z_w)/2$. An error budget $\varepsilon$ implies
+$B_v-\varepsilon\le z_v\le a_v+\varepsilon$ by taking the maximum
+over pairs beneath $v$ and the minimum among pairs crossing its
+child components. Conversely the choice $z_v=\max(0,B_v-\varepsilon)$
+has the required monotonicity and fits every pair when these
+intervals intersect for all $v$. Therefore the optimal error is
+\begin{equation}\label{eq:fit}
+ \tfrac12\max_v(B_v-a_v)_+.
+\end{equation}
+This is a tree-order sup-norm isotonic regression, related to the
+general rooted-tree algorithms of Stout \cite[Theorem 2]{stout}.
+Here each vertex has an interval from its leaf-pair observations,
+and the intervals vary with the root.
+
+For every oriented component with root $v$ and the neighbor $u$
+removed, store the minimum and maximum distances from $v$ to its
+leaves, the maximum within-component pair distance $B$, and the
+maximum $F$ of the terms $(B_w-a_w)_+$ in that component. A
+component consisting of a leaf has all four values zero. Otherwise
+there are two child components. Their extrema determine the minimum
+and maximum crossing pair sums at $v$, including the two child-edge
+lengths. The maximum crossing sum and the two child values $B$
+give the new $B$. The maximum of the two child values $F$ and
+$(B-a_v)_+$ gives the new $F$. Root the input tree once and use
+an upward and downward pass to evaluate these constant-time
+updates for all oriented components. At a root inserted in edge
+$uv$, its $a$ is the edge length plus the two component minimum
+distances; its $B$ is $D$. Its score in \eqref{eq:fit} is half the
+maximum of $D-a$ and the two component $F$ values. Scanning every
+edge and then assigning the labels from the minimizing root
+takes linear time. Any root at a vertex can be represented by a
+root inserted in an incident edge with a new zero-length edge to
+that vertex. Thus the edge scan includes every possible objective
+value from such a root. The sharp examples give equality in both
+bounds because their endpoints coincide.
+\end{proof}
+
+The deterministic bounds separate the effects of root-to-leaf
+rate variation and topology on this comparison. For a specified
+weighted tree the depth algorithm gives the exact comparison
+in Corollary 1 of \cite{essw}. That corollary gives sufficient
+sequence lengths. A lower bound or an empirical comparison of
+the methods on realistic trees requires further evidence.
+
+\section*{Attribution}
+P\'eter L. Erd\H{o}s, Mike A. Steel, L\'aszl\'o A. Sz\'ekely, and
+Tandy J. Warnow posed the question. OpenAI Codex developed the
+draft, exact checks, and Lean statements under vltanh's direction.
+Lean and Comparator compilation were deferred.
+
+\begin{thebibliography}{9}
+\bibitem{essw} P. L. Erd\H{o}s, M. A. Steel, L. A. Sz\'ekely, and
+T. J. Warnow. A few logs suffice to build (almost) all trees:
+Part II. \emph{Theoretical Computer Science} 221:77--118, 1999.
+\href{https://doi.org/10.1016/S0304-3975(99)00028-6}{doi:10.1016/S0304-3975(99)00028-6}.
+\bibitem{hoeffding} W. Hoeffding. Probability inequalities for sums
+of bounded random variables. \emph{JASA} 58:13--30, 1963.
+\href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
+\bibitem{stout} Q. F. Stout. $L_\infty$ isotonic regression for
+linear, multidimensional, and tree orders. 2015.
+\href{https://arxiv.org/abs/1507.02226}{arXiv:1507.02226}.
+\end{thebibliography}
+\end{document}

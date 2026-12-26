@@ -1,0 +1,30 @@
+# A local statistical homology test with evolutionary cores
+
+Hein et al.'s global test compares a finite common ancestor for two complete words with two independent equilibrium words. Its statistic is a likelihood ratio and its parametric bootstrap repeats the fitting on every simulated pair. The Discussion asks for the corresponding test when only subsequences are homologous. [Hein et al., pp. 274–276 and Fig. 10 bottom](https://doi.org/10.1006/jmbi.2000.4061).
+
+## The local evolutionary alternative
+
+Rivas and Eddy's E2pair joins two time-parameterized evolutionary pair-HMMs at an unknown common ancestor. A core sums over ancestral letters, invisible double-deletion histories and the two descendant alignments. In the local version the prefix states $N_1,N_2$ and suffix states $C_1,C_2$ generate background letters with row-specific frequencies $f_1,f_2$. The BB entry and EE exit states bound the forward recursion for a homologous core. The $J_1,J_2$ return path lets unrelated sequence separate successive cores. Geometric flank loops and the return probability give normalized placement and number weights. Setting both the flank and return parameters to zero recovers a global comparison. The model is implemented in e2msa and supports TKF91 as well as other evolutionary cores. [Rivas and Eddy, Methods, pp. 16–21, Table 1 and Figs. 11–13](https://doi.org/10.1186/s12859-015-0832-5).
+
+The Forward algorithm marginalizes over possible starts, ends and alignments. With model parameters fixed, it evaluates $O((m+1)(n+1))$ lattice cells. Figure 12 requires entrance into at least one evolutionary core. This stipulation concerns the latent ancestry. If the alternative specifically requires a shared ancestral residue still visible in both words, use the accepted subpaths that include at least one doubly surviving match. A single Boolean flag in the Forward state records this event, with the same condition in the normalizing calculation below. [Rivas and Eddy, Figs. 11–13](https://doi.org/10.1186/s12859-015-0832-5).
+
+## The independent null and its normalization
+
+Let $F_\theta(x,y)$ be the Forward probability of the entire observed pair under the local model and $A_\theta(m,n)$ its length-pair probability at $m=|x|$, $n=|y|$. Bucher and Hofmann make the length-pair distribution the same under the two hypotheses. Applied to the evolutionary Forward calculation, this gives the likelihood ratio
+$$
+ R_\theta(x,y)=\frac{F_\theta(x,y)}
+ {A_\theta(m,n)\prod_{i=1}^m f_1(x_i)\prod_{j=1}^n f_2(y_j)}
+$$
+for positive $A_\theta(m,n)$ and positive background probabilities. The numerator divided by $A_\theta(m,n)$ is the alternative probability conditional on the observed lengths. The remaining denominator is the iid independent-word null. It is also Hein's null of independent equilibrium sequence draws conditional on the two lengths, when their equilibrium letter distributions equal $f_1,f_2$. The unconditional likelihood in Hein's original test additionally uses the independent equilibrium length probabilities. [Bucher and Hofmann, pp. 45–46, Eqs. (4)–(13)](https://cdn.aaai.org/ISMB/1996/ISMB96-005.pdf), [Hein et al., p. 274](https://doi.org/10.1006/jmbi.2000.4061).
+
+The denominator's length mass is a second run over the same Forward lattice. Replace the emitted-letter likelihood at each step by its sum over that step's possible letters. The length moves, geometrically weighted placements and termination probabilities still enter this pass. Equivalently, keep the alternative's path-length weights and emit each position independently from its background on every path, so their product factors outside the path sum. This shows why using just the background-letter product with the unconditioned numerator would let the alternative's length distribution affect the score. The matched-length method applies to a selected set of paths as well, provided both passes apply the same selection. [Bucher and Hofmann, Eqs. (9)–(13) and Fig. 1](https://cdn.aaai.org/ISMB/1996/ISMB96-005.pdf), [Rivas and Eddy, Fig. 13](https://doi.org/10.1186/s12859-015-0832-5).
+
+With fixed background frequencies, draw independent pairs of the observed lengths and run the same score calculation, including any alternative-side parameter fitting, for each draw. For a score where greater means stronger evidence, $(1+\#\{\text{simulated scores}\ge\text{observed score}\})/(B+1)$ is conservative under the conditional null by exchangeability of the $B+1$ scores. If using unknown iid compositions, conditioning also on each word's counts gives uniform random permutations within each row, to which the same rank applies. Calibration assumes the corresponding iid or conditional exchangeable null. [Hemerik and Goeman, Section 2 and Theorem 2](https://doi.org/10.1007/s11749-017-0571-1).
+
+## Published performance and scope
+
+Rivas and Eddy tested 36,404 protein pairs with homologous cores embedded in randomized flanks. For example, their optimal-branch AFG core gave a local alignment-accuracy F-summary AUC of 73.6% and a homology-coverage F-summary AUC of 78.2%, compared with 71.7% and 77.1% for SSEARCH. This is evidence for competitive localization on those inputs. The reported TKF91 scores were lower on those two measures. The paper measures placement and coverage, without a database-search speed or significance comparison for the conditioned evolutionary test above. Frith separately reports approximate iid-null E-values with a seed-and-extension search that sums alternate local paths through a selected core. Those E-values concern a different statistic. [Rivas and Eddy, Tables 3–4 and Methods, pp. 13–20](https://doi.org/10.1186/s12859-015-0832-5), [Frith, Eqs. (7)–(14) and Figs. 5–6](https://doi.org/10.1101/gr.279464.124).
+
+The earlier **hein2000.2** record replaces the equilibrium length law in the global test. This record addresses the positions and boundaries of shared ancestry. [PR #984](https://github.com/vltanh/phylogenetics-open-questions/pull/984).
+
+The published benchmarks measure localization or evaluate a separate similarity score. Competitive detection and calibration of this combined test remain open.

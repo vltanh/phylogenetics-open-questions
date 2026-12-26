@@ -1,0 +1,317 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\SN}{\operatorname{SN}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\binexp}{\operatorname{bin}}
+\newcommand{\supp}{\operatorname{supp}}
+\title{Closed sets of nonbinary triplet systems\ in optimal cubic time}
+\author{AI-assisted research draft}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{center}\small
+\textbf{Status: Claimed.} Question \texttt{huber2018-hierarchies.5}.\\
+The finite Lean proofs passed compilation, an axiom audit and default-kernel Comparator.
+\end{center}
+\begin{abstract}
+Huber, Moulton and Wu asked whether the complete hierarchy of closed sets associated
+with a dense, possibly nonbinary triplet system can be computed faster than their
+$O(n^5)$ construction. Replacing each unresolved triplet by all three resolved
+triplets preserves every closed set and every seed closure. This exact reduction
+transfers the published cubic binary SN-tree algorithm to the full nonbinary input
+class. An implicit-neighbour implementation uses $O(n^3)$ time and $O(n^2)$ auxiliary
+space, excluding the dense input, and supports a seed closure query in time linear
+in the seed and its output. We also prove a finite query lower bound: on every dense
+input in which $A$ is closed, an exact deterministic algorithm must inspect all
+$\binom{|A|}{2}|B|$ supports with two taxa in $A$ and one in any disjoint $B$.
+Balanced blocks give a cubic lower bound. The binary SCC characterization is credited
+prior work; the nonbinary reduction, lower bound and executable adaptation are the
+contributions of this note.
+\end{abstract}
+
+\section{Problem and input convention}
+Let $X$ be a finite taxon set of size $n$. A triplet is either a resolved rooted tree
+$ab\mid c$, where $a,b$ form the cherry, or the unresolved star $a\mid b\mid c$.
+The taxa in a triplet are distinct. A system $R$ is a set of triplets on $X$; several
+shapes on the same support may coexist. It is \emph{dense} when every three-element
+support has at least one shape.
+
+For nonempty $A\subseteq X$, the generalized SN-set condition is
+\begin{equation}\label{eq:closed}
+  R|_{\{a,b,c\}}\subseteq\{ab\mid c\}
+  \quad\text{whenever }a,b\in A,\ c\notin A,\ a\ne b.
+\end{equation}
+We call such a set closed. Singletons and $X$ are closed; the empty set is excluded
+from the SN-family. For closure intersections only, we also allow the empty closed
+set. The closure $\cl_R(S)$ is the intersection of all closed supersets of $S$.
+For dense $R$, the nonempty closed sets form a hierarchy. When $R$ is the complete
+triplet system of a phylogenetic network, these sets equal the lowest-stable-ancestor
+closed sets of that network \cite[Corollary 5.7]{HMW}.
+
+The question in \cite[Section 8, p.~230]{HMW} explicitly concerns arbitrary dense
+triplet systems, and asks to improve an $O(n^5)$ construction. The binary cubic
+SN-tree algorithm is already due to Jansson, Nguyen and Sung \cite[Theorem 5]{JNS};
+it is not a new result of this note.
+
+Our input representation gives one four-bit mask per unordered triple. In the order
+$a<b<c$, bits $1,2,4,8$ stand for $ab\mid c$, $ac\mid b$, $bc\mid a$ and the star.
+A dense mask lies in $\{1,\ldots,15\}$. A query reads a whole mask. Time and space
+bounds use a word RAM with $O(\log n)$-bit indices and constant-time mask access.
+
+\begin{theorem}\label{thm:main}
+For every dense, possibly nonbinary triplet system on $n\ge1$ taxa, the entire
+SN-hierarchy can be constructed in $O(n^3)$ time and $O(n^2)$ auxiliary space,
+excluding the input. After this construction, a nonempty seed of size $k$ has its
+closure node found in $O(k)$ time; listing that closure takes an additional time
+proportional to its size. The worst-case mask-query complexity of exact deterministic
+construction is $\Theta(n^3)$, already if the task only asks whether one prescribed
+subset is closed.
+\end{theorem}
+The upper bound follows from Section~3 and the credited binary algorithm. The lower
+bound is proved in Section~4. The latter concerns arbitrary dense tables: it makes
+no promise that a perturbed table is exactly the displayed-triplet set of a network.
+It is therefore not a lower bound for algorithms given a compressed network directly.
+
+\section{An exact reduction to binary triplets}
+For a single triplet, put
+\[
+ \binexp(ab\mid c)=\{ab\mid c\},\qquad
+ \binexp(a\mid b\mid c)=\{ab\mid c,ac\mid b,bc\mid a\},
+\]
+and let $\binexp(R)$ be the union of these sets over all triplets in $R$.
+If a star and resolved triplets coexist, the resulting mask is simply $7$.
+For a set $A$, call a triplet \emph{compatible with the boundary of $A$} when it does
+not violate \eqref{eq:closed}.
+
+\begin{proposition}\label{prop:local}
+A triplet is compatible with the boundary of $A$ if and only if every member of its
+binary expansion is compatible with that boundary.
+\end{proposition}
+\begin{proof}
+Only a star needs consideration. If zero, one or three of its taxa lie in $A$, none
+of its three resolutions violates the boundary condition. If exactly two lie in
+$A$, the star violates it, and precisely two of the resolutions also violate it.
+This proves both implications.
+\end{proof}
+
+\begin{theorem}\label{thm:expansion}
+For every triplet system $R$, whether dense or not:
+\begin{enumerate}
+\item a subset is closed for $R$ exactly when it is closed for $\binexp(R)$;
+\item $\cl_R(S)=\cl_{\binexp(R)}(S)$ for every seed $S\subseteq X$;
+\item $\binexp(R)$ contains only valid binary triplets, and is dense if $R$ is dense.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Closedness is the conjunction of compatibility with each input triplet, so
+Proposition~\ref{prop:local} proves (a). The families of closed supersets in the two
+closure intersections are consequently identical, proving (b). Expansion neither
+changes a triplet's support nor introduces repeated taxa, and each input triplet
+has a resolution. This proves (c).
+\end{proof}
+Density is needed for the hierarchy algorithm, but not for this reduction. For
+example, with an empty nondense system every subset is closed, so the family need
+not be a hierarchy. The implementation rejects a zero mask instead of silently
+applying the dense algorithm to this different problem.
+
+\section{A cubic implementation with quadratic workspace}
+We use the published pair-graph characterization of the binary SN-tree
+\cite[Section 3.1]{JNS}. Its vertices are the singletons and unordered pairs of taxa.
+The pair $ab$ has arcs to the singleton vertices $a,b$. A resolved triplet $ab\mid c$
+adds the four arcs
+\[
+ ac\longrightarrow ab,\quad ac\longrightarrow bc,\quad
+ bc\longrightarrow ab,\quad bc\longrightarrow ac.
+\]
+For dense binary inputs, the strongly connected components correspond bijectively
+to the SN-sets. Their condensation reachability gives reverse inclusion of the
+associated clusters, and there are at most $2n-1$ components. These are the
+established structural facts used below.
+
+The expansion need not be materialized. For distinct $a,b,c$, let
+\[
+ F(a,b;c)\quad\Longleftrightarrow\quad
+ R|_{\{a,b,c\}}\not\subseteq\{ab\mid c\}.
+\]
+The outgoing neighbours of $ab$ are $a,b$ and, for every $c$ with $F(a,b;c)$, the two
+vertices $ac,bc$. The incoming neighbours of a singleton $a$ are all pairs $ab$.
+The incoming neighbours of a pair $ab$ are $ac$ whenever $F(a,c;b)$ and $bc$ whenever
+$F(b,c;a)$. Thus each iterator examines $O(n)$ cells and needs constant local state.
+The local reduction proves that these are exactly the arcs of the binary expanded
+pair graph.
+
+\medskip\noindent\textbf{Algorithm.}
+\begin{enumerate}
+\item Run iterative two-pass depth-first search \cite{Sharir} using the outgoing
+and incoming iterators to compute the pair graph's components.
+\item Scan the implicit outgoing arcs again to construct the Boolean condensation
+matrix, deleting diagonal entries.
+\item For each component, traverse the condensation and record its reachable
+singleton taxa. This is its closed set.
+\item Give every component its smallest strict containing component as parent: among
+other components that can reach it, choose the one with the smallest cluster.
+This produces the inclusion hierarchy.
+\item Fill an all-node lowest-common-ancestor table in a root-before-descendant
+order. Fold this table over the singleton nodes of a query seed.
+\end{enumerate}
+
+The component parent is uniquely determined because the family is laminar.
+For the final table, if $u=v$ return $u$; otherwise replace the deeper argument by
+its parent. Nested iteration in root-before-descendant order has already evaluated
+the needed entry: a shallower first argument occurs in an earlier row, and a
+shallower second argument occurs earlier in its row.
+
+\medskip\noindent\textbf{Correctness and cost.}
+Theorem~\ref{thm:expansion} and the published binary characterization prove that
+Steps 1--4 return exactly the desired closed sets. A seed's closure is its lowest
+containing hierarchy node, so Step~5 is correct. There are $O(n^2)$ pair vertices
+and $O(n)$ work per adjacency iterator; the first three graph scans cost $O(n^3)$.
+After condensation there are $O(n)$ vertices. All condensation traversals together
+cost $O(n^3)$; parent selection and the LCA table take $O(n^2)$ time. Explicit leaf
+lists for all hierarchy clusters have total size $O(n^2)$.
+
+The DFS arrays, stacks and pair indexing occupy $O(n^2)$ words. No original graph
+edges or binary expansion records are stored. The condensation, reachability,
+cluster and LCA tables also occupy $O(n^2)$ words. This proves the upper bound in
+Theorem~\ref{thm:main}. The implementation uses arrays rather than hash tables for
+these graph operations. Its Python version counts integer arithmetic operations;
+a unit-cost bit-complexity claim for arbitrary-size Python integers is not made.
+
+\section{A cubic query lower bound}
+The proof works for every dense input having a nontrivial closed set, not only for
+one specially chosen system. A deterministic algorithm's transcript on a table
+consists of the supports it inspected and their complete masks.
+
+\begin{lemma}\label{lem:perturb}
+Let $R$ be valid and dense, let $A$ be closed, and let $a,b\in A$, $c\notin A$ be
+distinct. Inserting the star $a\mid b\mid c$ preserves validity and density, changes
+only the mask on $\{a,b,c\}$, and makes $A$ nonclosed. If that support is not queried,
+the two inputs give identical query answers.
+\end{lemma}
+\begin{proof}
+The inserted shape has the same three distinct taxa. Density is preserved by
+adding a record. Closedness fails on this crossing triple. All other supports keep
+exactly the same records. The original crossing mask contains only $ab\mid c$,
+so the insertion really changes this cell.
+\end{proof}
+
+\begin{theorem}\label{thm:allqueries}
+On a dense input $R$ in which $A$ is closed, every exact deterministic algorithm
+that decides closedness of $A$ must query every support containing two taxa of $A$
+and one taxon outside $A$.
+\end{theorem}
+\begin{proof}
+Suppose a crossing support is not queried in the run on $R$. Insert its star as in
+Lemma~\ref{lem:perturb}. By induction over the adaptive query transcript, the
+algorithm makes the same queries and receives the same answers, so returns the
+same output. The correct answer changed, a contradiction. A correct full-family
+algorithm also decides this membership question.
+\end{proof}
+
+\begin{lemma}\label{lem:count}
+For disjoint finite sets $A,B$, exactly $\binom{|A|}{2}|B|$ supports have two taxa
+in $A$ and one in $B$.
+\end{lemma}
+\begin{proof}
+Map $(P,c)$, where $P$ is a two-subset of $A$ and $c\in B$, to $P\cup\{c\}$.
+The inverse reads the two elements in $A$ and the unique element in $B$.
+Disjointness makes this map injective, so the product count is exact.
+\end{proof}
+
+\begin{theorem}\label{thm:lower}
+Let $A,B\subseteq X$ be disjoint. If $R$ is valid and dense and $A$ is closed in $R$,
+then an exact deterministic closedness algorithm must make at least
+$\binom{|A|}{2}|B|$ distinct mask queries on $R$.
+\end{theorem}
+\begin{proof}
+Combine Theorem~\ref{thm:allqueries} and Lemma~\ref{lem:count}.
+\end{proof}
+
+\begin{corollary}\label{cor:family}
+For every two disjoint finite taxon sets $A,B$, there is a valid dense system on
+$A\cup B$ attaining the hypotheses of Theorem~\ref{thm:lower}.
+Consequently the worst-case deterministic query complexity is $\Omega(n^3)$.
+\end{corollary}
+\begin{proof}
+For each ordered triple $(a,b,c)$ of distinct taxa choose $ab\mid c$ if $a,b\in A$;
+otherwise choose $ac\mid b$ if $a,c\in A$; otherwise choose $bc\mid a$.
+Take the union of these records. Each chosen record is compatible with $A$, every
+support receives a record, and all records are valid. Thus $A$ is closed in the
+resulting dense system. Choose $|A|=\lfloor n/2\rfloor$ and
+$|B|=\lceil n/2\rceil$. The lower bound is $n^3/16+O(n^2)$.
+Together with the upper bound this proves Theorem~\ref{thm:main}.
+\end{proof}
+
+\section{Source proofs, validation and scope}
+The accompanying Lean library and Solution compile without admissions. The bundled
+axiom audit accepted 100 declarations, and Comparator checked 14 principal targets
+with Lean's default kernel. The independent Challenge supplies the target statements.
+The formal statement
+\texttt{transport\_binary\_engine} transfers any correct binary engine to the
+nonbinary input; its engine-correctness premise explicitly records the cited
+Jansson--Nguyen--Sung theorem. The graph algorithm, asymptotic cost accounting and
+Python implementation are not presented as a Lean refinement proof.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.35\linewidth}p{0.58\linewidth}@{}}
+\toprule
+Paper result & Principal Lean declarations\\\midrule
+Proposition~\ref{prop:local} & \texttt{expandOne\_compatible\_iff}\\
+Theorem~\ref{thm:expansion}(a,b) & \texttt{closed\_expand\_iff}, \texttt{snFamily\_expand},
+ \texttt{closure\_expand}\\
+Theorem~\ref{thm:expansion}(c) & \texttt{valid\_expand}, \texttt{dense\_expand},
+ \texttt{binary\_expand}\\
+Lemma~\ref{lem:perturb} & \texttt{agreesOn\_insert\_of\_unqueried},
+ \texttt{not\_closed\_insert\_star}\\
+Theorem~\ref{thm:allqueries} & \texttt{every\_crossing\_probe}\\
+Lemma~\ref{lem:count}, Theorem~\ref{thm:lower} & \texttt{crossings\_card},
+ \texttt{crossing\_probe\_lower\_bound}\\
+Corollary~\ref{cor:family} (finite statement) & \texttt{baseline\_closed},
+ \texttt{baseline\_valid}, \texttt{baseline\_dense}, \texttt{dense\_hard\_family}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+An independent oracle evaluates \eqref{eq:closed} directly. It agrees with the
+implementation on every one of the $15^4=50{,}625$ dense four-taxon tables, every
+smaller dense table and 450 additional tables on five to seven taxa: 51,092 tables
+and 781,434 seed queries in total. Expansion equivalence is also checked on all
+$16^4=65{,}536$ possibly nondense four-taxon tables. All 924 crossing-star
+perturbations of balanced two-block tree tables with 3--16 taxa destroy the
+prescribed closed set. These finite checks supplement the proofs; they are not a
+replacement for the arbitrary-size argument.
+
+The original requested dense-table algorithm is claimed resolved. The note does
+not solve the other questions about 2-terminal networks or trinet reconstruction,
+does not claim novelty for the binary SN-tree algorithm, and does not claim a cubic
+lower bound for compressed network input. Repository and targeted primary-literature
+searches are recorded in \texttt{PRIOR\_WORK.md}; independent publication-priority
+and human review remain pending.
+
+\begin{thebibliography}{9}
+\bibitem{HMW}
+K.~T. Huber, V.~Moulton and T.~Wu.
+Hierarchies from lowest stable ancestors in nonbinary phylogenetic networks.
+\emph{Journal of Classification} 36 (2019), 200--231.
+\href{https://doi.org/10.1007/s00357-018-9279-5}{doi:10.1007/s00357-018-9279-5}.
+Published online November 16, 2018.
+\bibitem{JNS}
+J.~Jansson, N.~B. Nguyen and W.-K. Sung.
+Algorithms for combining rooted triplets into a galled phylogenetic network.
+\emph{SIAM Journal on Computing} 35 (2006), 1098--1121.
+\href{https://doi.org/10.1137/S0097539704446529}{doi:10.1137/S0097539704446529}.
+\bibitem{Sharir}
+M.~Sharir. A strong-connectivity algorithm and its applications in data flow analysis.
+\emph{Computers \& Mathematics with Applications} 7 (1981), 67--72.
+\href{https://doi.org/10.1016/0898-1221(81)90008-0}{doi:10.1016/0898-1221(81)90008-0}.
+\end{thebibliography}
+\end{document}

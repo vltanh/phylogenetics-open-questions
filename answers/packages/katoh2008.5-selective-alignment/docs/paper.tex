@@ -1,0 +1,297 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{example}{Example}
+\setlength{\emergencystretch}{2em}
+\title{Selecting rows and regions from an ensemble of multiple alignments}
+\author{Formal Phylogenetics research draft}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A selective multiple alignment may leave uncertain residues and entire rows
+unreported. We study this decision for a coherent distribution of candidate
+alignments and a residue-weighted loss on exact column claims. If there are
+$m$ input rows, every column with marginal support strictly above $1-1/m$
+can be retained simultaneously, and the cutoff is sharp. At lower
+confidence, exact optimization factors into strongly connected
+components of a precedence graph. A sparse construction finds these
+components without materializing all pairwise precedence relations.
+Examples distinguish retained support from a common pairwise crop and
+from posterior decoding through observed gap contexts.
+\end{abstract}
+
+\paragraph{Question.}
+Katoh and Toh ask whether a multiple sequence alignment method can itself
+choose appropriate sequences and positions. They discuss fragmentary and
+unusual sequences, suggest alternating alignment and MaxAlign, and caution
+that a region common to all pairwise local alignments may discard genuinely
+alignable residues \cite[pp.\ 294--295]{katoh}. MaxAlign selects rows of a
+given alignment to maximize gap-free area \cite[Overview and Methods]{maxalign}.
+We allow a retained column to span a subset of rows, and a row to contribute
+only the portions supported by the ensemble.
+
+\paragraph{Prior work.}
+MAFFT's \texttt{--addfragments} adds fragments to a supplied alignment
+\cite[\S2]{add}. Its variable scoring matrix suppresses alignments of
+poorly similar segments \cite[\S2]{shift}. PREQUAL filters before multiple
+alignment by pairwise posterior evidence \cite[\S2]{prequal}.
+Divvier partitions individual input alignment columns according to
+probabilistic pairwise support \cite[Materials and Methods]{divvier}.
+These methods can address components of the motivating problem.
+Here the input is instead a distribution of multiple alignments on all
+the rows, and the decision considers columns from the entire distribution.
+Herman et al.\ use exact column marginals that ignore gap placement,
+false positive penalties, and residue-count weights in their
+minimum-risk framework \cite[Equations~(16)--(19)]{herman}.
+We use that scoring principle. Their Algorithm~2 optimizes over full
+paths within a DAG of observed column contexts. We allow any compatible
+partial collection of the supported columns and give an exact algorithm
+for that decision space. The use of directed cycles to test column
+order follows Pitschi, Devauchelle and Corel \cite[Methods]{pitschi}.
+
+\section{Selective alignment and order}
+
+For $m\ge2$ rows, let residue $(i,t)$ denote position $t$ of row $i$.
+A column is a nonempty set with at most one residue per row.
+A full alignment is an ordered list of columns using each residue once
+and obeying strict row order. A partial decision is a set $D$ of
+columns of size at least two that admits such a strict ordering of
+its own residues. Every partial decision extends to a full alignment
+by interspersing unused positions as singleton columns. For each row,
+insert the unused positions that precede a retained position immediately
+before its column, in row order, and insert the trailing positions at the
+end. The relative ordering of such singleton columns between rows is free.
+
+A finite ensemble assigns nonnegative masses summing to one to full
+alignments $T$. Define $p_C=\Pr(C\text{ is a column of }T)$ for each
+non-singleton column $C$, with equality of residue sets. In particular,
+replacing a column by a subcolumn changes the event. Unreported residues
+are abstentions. An unreported row has no retained residues.
+
+For distinct candidate columns $C,C'$ add a directed arc $C\to C'$
+if there are $(i,s)\in C,(i,t)\in C'$ with $s\le t$. Equal positions
+create both arcs. Strict inequality records precedence. For a family
+$D$, this is the induced digraph on $D$, using all comparisons
+between its columns.
+
+\begin{theorem}[Order and small obstructions]\label{thm:orders}
+A set of candidate columns is a partial decision if and only if its induced
+digraph is acyclic. Every incompatible set has an incompatible subset
+of size at most $m$.
+\end{theorem}
+\begin{proof}
+A legal order respects strict precedence and uses each residue once.
+Conversely, a topological order of an acyclic induced digraph obeys
+all row constraints. A shared residue would create a directed
+two-cycle and therefore cannot appear twice.
+
+Take a shortest directed cycle, of length $k$. A two-cycle suffices
+when $k=2$. For $k\ge3$, every arc between its vertices must be an arc
+of the cycle, since any other arc closes a shorter directed cycle.
+Thus any row appearing in three of the cycle's columns would impose
+three pairwise comparisons, including either two opposite arcs or
+a transitive triple. The arcs of a directed cycle of length at least
+three contain neither. A row can therefore witness at most one of
+the cycle's arcs. Each arc has a witness row, so $k\le m$.
+\end{proof}
+
+\begin{theorem}[Sharp simultaneous confidence]\label{thm:confidence}
+For any coherent distribution of full alignments on $m\ge2$ rows, the
+columns with $p_C>1-1/m$ form a partial decision. This holds componentwise
+with $m$ replaced by $\max(2,\min(k,r))$, where the precedence component has
+$k$ vertices and $r$ distinct rows occurring in at least two of its
+columns. For each $m\ge2$ there is a finite ensemble with $m$ incompatible
+claims of support exactly $1-1/m$.
+\end{theorem}
+\begin{proof}
+If an incompatible set exists, take a cycle on a shortest list of
+distinct vertices $B$. A realized alignment cannot contain all of $B$,
+so the events that individual columns of $B$ are absent cover the sample
+space. The union bound gives $\sum_{C\in B}(1-p_C)\ge1$. By
+Theorem~\ref{thm:orders}, $|B|\le m$, contrary to the strict cutoff.
+Every directed cycle lies in a single strongly connected component.
+If its length exceeds two, its witness rows each occur in at least two
+columns of that component. This gives the componentwise version.
+
+For sharpness, index $m$ length-two rows and $m$ columns by
+$\mathbb{Z}/m\mathbb{Z}$. Column $C_i$ contains the first position in row
+$i$ and the second position in row $i-1$. Row $i$ implies $C_i\to C_{i+1}$.
+These arcs form exactly the directed cycle, and dropping any $C_i$ leaves
+a compatible path. Use the uniform ensemble of $m$ alignments that
+contain all but one of the nominated columns, with the omitted residues
+placed as singletons. Each nominated column has support $1-1/m$.
+\end{proof}
+
+\section{Exact risk minimization}
+
+Let $A(T)$ be the sum of the sizes of the non-singleton true columns,
+let $R(D)$ be the sum of the sizes of the reported columns, and let
+$Q(D,T)$ be the sum of the sizes of the reported columns that are exactly
+true. For $\lambda\ge0$, charge
+\[
+ \mathcal{L}(D,T)=A(T)-Q(D,T)+\lambda\bigl(R(D)-Q(D,T)\bigr).
+\]
+An unrecovered alignable residue costs one. Each retained residue in an
+erroneous column costs a further $\lambda$. Thus a partially correct
+column can still incur a penalty under this exact-column loss.
+
+\begin{theorem}[Optimal selective decoding]\label{thm:opt}
+The minimum expected loss equals
+\[
+ \mathbb{E}A(T)-\max_{D\text{ compatible}}\sum_{C\in D} g_C,\qquad
+ g_C=|C|\bigl((1+\lambda)p_C-\lambda\bigr).
+\]
+There is an optimum using only positive-gain columns in the ensemble.
+On this filtered precedence graph, each strongly connected component can be
+optimized independently and the local optima united. If $\lambda\ge m-1$,
+all positive-gain columns can be retained, and together are optimal.
+\end{theorem}
+\begin{proof}
+Linearity of expectation gives the gain formula. Feasibility is
+downward closed, so removing nonpositive terms can only improve or
+tie the score. Unobserved columns have probability zero. A directed
+cycle in any selected family must be within one of the original
+strongly connected components, so selecting an acyclic set in each
+component is necessary and sufficient. Gains add across the partition.
+Finally, $\lambda\ge m-1$ implies every positive-gain column has
+$p_C>\lambda/(1+\lambda)\ge 1-1/m$. Apply Theorem~\ref{thm:confidence}.
+\end{proof}
+
+\paragraph{Sparse representation.}
+After computing column marginals, let $P$ be the number of residue
+occurrences across positive candidate columns. For each row create one
+auxiliary vertex per distinct candidate position. Join consecutive
+position vertices in increasing order and join each candidate
+bidirectionally to its own position vertices. This graph has $O(P)$
+vertices and arcs. Its reachability restricted to candidate vertices
+agrees with that of the original precedence graph. Indeed, a row
+comparison is reproduced by a path along the row's position vertices.
+Conversely, any path segment between candidate vertices with no
+candidate in between advances along a single row, and gives a
+nondecreasing comparison. Discarding the auxiliary vertices from each
+strongly connected component therefore recovers the desired partition.
+Sorting and the graph traversal take $O(P\log(2+P))$ time.
+
+\paragraph{Exact local optimization.}
+Materialize the strict and equal-position comparisons only inside each
+component. For a component $S$ with $b$ vertices, set $F(\varnothing)$
+true. For each nonempty $B\subseteq S$, set $F(B)$ true if some
+$v\in B$ has no predecessor in $B$ and $F(B\setminus\{v\})$ is true.
+The source condition is necessary in a nonempty acyclic directed graph
+and sufficient by adjoining $v$ first. Score the feasible subsets and
+select a maximizer. Each subset uses at most $b$ predecessor-mask
+queries and a gain can be obtained by adding the gain of a removed
+source to the previously computed gain. If $P_S$ counts occurrences in
+component $S$, pair comparisons within a row of $S$ take
+$O(bP_S)$ time. After aggregating ensemble frequencies the resulting
+bound is
+\[
+ O\!\left(P\log(2+P)+
+   \sum_S\bigl(|S|P_S+|S|2^{|S|}\bigr)\right)
+\]
+in arithmetic and bit-mask operations. The exponential space is used
+one component at a time. To output a topological order, construct
+successor arcs among consecutive retained positions on each row.
+Every comparison among the retained columns is implied by these arcs.
+All operations can be done exactly for rational input weights.
+
+\section{Examples and scope}
+
+\begin{example}[Fragmentary overlap]
+One row contributes positions $a_1,a_2,a_3$, a second contributes $b$,
+and a third contributes $c$. Put mass one on an alignment with non-singleton
+columns $\{a_1,b\}$ and $\{a_3,c\}$. The middle residue $a_2$ and
+any completely unsupported row may be left unreported. Both columns
+are retained for every finite $\lambda$. A column common to all three
+rows is absent despite the four certain homologous residues. On the
+three-row example, maximizing gap-free area over row subsets yields at
+most three residues even if a one-row alignment is allowed.
+\end{example}
+
+\begin{example}[Pairwise modes omit a supported column]
+Take three rows with three positions each, and let $C_0,C_1,C_2$ each
+contain one aligned position from all three rows at the corresponding
+index. Assign masses $2/5,1/5,1/5,1/5$ to alignments with non-singleton
+column sets
+\[
+ \{C_1,C_2\}, \qquad \{C_0,C_1\}, \qquad
+ \{C_0,C_2\}, \qquad \{C_0\},
+\]
+respectively. Use singletons for the remaining residues. Every pairwise
+projection has a unique most probable pairwise homology pattern, matching
+the last two positions only. But $p_{C_0}=3/5$, and all three columns
+have positive gain for $\lambda=1$. They are simultaneously retained.
+This separates selection from intersection of pairwise modal matches
+even when those pairwise distributions are projections of the same
+ensemble.
+\end{example}
+
+\begin{example}[Unobserved gap context]
+Use two rows with positions $a_0,a_1$ and $b_0,b_1$, and a third row with
+a single residue $c$. One full alignment has columns
+$\{c\},\{a_0,b_0\},\{a_1\},\{b_1\}$.
+The other has columns $\{a_0\},\{b_0\},\{a_1,b_1\},\{c\}$.
+Give each alignment mass $1/2$. In the context-specific DAG of
+Herman et al., the early matching column occurs only when row $c$ is
+already consumed and the later matching column only when it is still
+unconsumed. Hence no path includes both. In the selective decision space
+the two non-singleton columns can both be kept, and both have positive
+gain at $\lambda=1/2$.
+\end{example}
+
+The guarantees are relative to the supplied ensemble and the stated
+exact-column loss. A high-confidence exact column is a column claim
+as a whole, and the simultaneous guarantee concerns the existence of an
+ordered alignment, irrespective of the probability that all retained
+claims are true simultaneously. Short input fragments may contribute a
+single supported region. Ensemble inference from raw strings, calibration
+to biological homology, and recovery of a reliably correct subset of a
+column whose exact membership is uncertain remain separate problems.
+The result gives a partial answer to \texttt{katoh2008.5}.
+
+\paragraph{Credits.}
+Kazutaka Katoh and Hiroyuki Toh posed the question. The project lead
+directed the research. OpenAI Codex assisted with the source audit,
+mathematical derivations, implementation, checks, manuscript and
+draft Lean statements. Synthetic examples are included with the source.
+
+\begin{thebibliography}{9}
+\bibitem{katoh} K.~Katoh and H.~Toh.
+Recent developments in the MAFFT multiple sequence alignment program.
+\emph{Briefings in Bioinformatics}, 9:286--298, 2008.
+\href{https://doi.org/10.1093/bib/bbn013}{doi:10.1093/bib/bbn013}.
+\bibitem{maxalign} R.~Gouveia-Oliveira, P.~Sackett and A.~G.~Pedersen.
+MaxAlign: maximizing usable data in an alignment.
+\emph{BMC Bioinformatics}, 8:312, 2007.
+\href{https://doi.org/10.1186/1471-2105-8-312}{doi:10.1186/1471-2105-8-312}.
+\bibitem{add} K.~Katoh and M.~C.~Frith.
+Adding unaligned sequences into an existing alignment using MAFFT and LAST.
+\emph{Bioinformatics}, 28:3144--3146, 2012.
+\href{https://doi.org/10.1093/bioinformatics/bts578}{doi:10.1093/bioinformatics/bts578}.
+\bibitem{shift} K.~Katoh and D.~M.~Standley.
+A simple method to control over-alignment in the MAFFT multiple sequence alignment program.
+\emph{Bioinformatics}, 32:1933--1942, 2016.
+\href{https://doi.org/10.1093/bioinformatics/btw108}{doi:10.1093/bioinformatics/btw108}.
+\bibitem{prequal} S.~Whelan, I.~Irisarri and F.~Burki.
+PREQUAL: detecting non-homologous characters in sets of unaligned homologous sequences.
+\emph{Bioinformatics}, 34:3929--3930, 2018.
+\href{https://doi.org/10.1093/bioinformatics/bty448}{doi:10.1093/bioinformatics/bty448}.
+\bibitem{divvier} S.~Whelan, I.~Irisarri and F.~Burki.
+Identifying clusters of high confidence homologies in multiple sequence alignments.
+\emph{Molecular Biology and Evolution}, 36:2340--2351, 2019.
+\href{https://doi.org/10.1093/molbev/msz142}{doi:10.1093/molbev/msz142}.
+\bibitem{herman} J.~L.~Herman, \'A.~Nov\'ak, R.~B.~Lyngs\o, A.~Szab\'o,
+I.~Mikl\'os and J.~Hein. Efficient representation of uncertainty in multiple
+sequence alignments using directed acyclic graphs.
+\emph{BMC Bioinformatics}, 16:108, 2015.
+\href{https://doi.org/10.1186/s12859-015-0516-1}{doi:10.1186/s12859-015-0516-1}.
+\bibitem{pitschi} F.~Pitschi, C.~Devauchelle and E.~Corel.
+Automatic detection of anchor points for multiple sequence alignment.
+\emph{BMC Bioinformatics}, 11:445, 2010.
+\href{https://doi.org/10.1186/1471-2105-11-445}{doi:10.1186/1471-2105-11-445}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,164 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: A two-path criterion for uniformly Kalmanson resistance
+  description: >-
+    Partial answer to forcey2020-networks.3. A finite connected graph has
+    Kalmanson effective resistance in a prescribed terminal order for every
+    positive conductance assignment exactly when it contains no vertex-disjoint
+    paths joining alternating terminals. A crossing spanning two-forest yields
+    explicit rational conductances violating both inequalities. The graph bridge,
+    forest coefficients, witness bounds, and finite test family are proved in Lean.
+  authors:
+    - Formal Phylogenetics contributors
+  license: Apache-2.0
+  responsible_maintainers:
+    - The-Anh Vu-Le
+classification:
+  arxiv: [math.CO, q-bio.PE]
+  msc2020: [05C50, 05C40, 92D15]
+sources:
+  - title: A two-path criterion for resistance metrics that remain Kalmanson under every weighting
+    authors: [Formal Phylogenetics contributors]
+    type: original-proof
+    location: ../../../docs/paper.pdf
+    relationship: other
+    note: The proof map aligns the manuscript with the Lean declarations.
+  - title: Phylogenetic Networks as Circuits With Resistance Distance
+    authors: [Stefan Forcey, Drew Scalzo]
+    id: doi:10.3389/fgene.2020.586664
+    type: article
+    location: Frontiers in Genetics 11 (2020), 586664
+    relationship: background
+    note: Section 5.3 asks the broader necessary-conditions question. The Lean statements fix an order and quantify over all positive conductances.
+    author_endorsement: not-contacted
+  - title: Circular Planar Electrical Networks, Split Systems, and Phylogenetic Networks
+    authors: [Stefan Forcey]
+    id: doi:10.1137/22M1473844
+    type: article
+    location: SIAM Journal on Applied Algebra and Geometry 7(1) (2023), 49-76
+    relationship: background
+    note: Theorem 4.2 establishes Kalmanson resistance for circular planar networks.
+    author_endorsement: not-contacted
+  - title: A Combinatorial Proof of the All Minors Matrix Tree Theorem
+    authors: [Seth Chaiken]
+    id: doi:10.1137/0603033
+    type: article
+    location: SIAM Journal on Algebraic and Discrete Methods 3(3) (1982), 319-329
+    relationship: background
+    note: The all-minors matrix-tree theorem gives the electrical interpretation of the weighted forest quotient.
+    author_endorsement: not-contacted
+  - title: A Polynomial Solution to the Undirected Two Paths Problem
+    authors: [Yossi Shiloach]
+    id: doi:10.1145/322203.322207
+    type: article
+    location: Journal of the ACM 27(3) (1980), 445-456
+    relationship: background
+    note: Gives the established polynomial algorithm used in the paper's recognition consequence; its implementation and complexity are outside the formalization.
+    author_endorsement: not-contacted
+  - title: Electrical networks and data analysis in phylogenetics
+    authors: [Vasily Gorbounov, Alexander Kazakov]
+    id: arxiv:2501.01383
+    type: article
+    location: https://arxiv.org/abs/2501.01383
+    relationship: background
+    author_endorsement: not-contacted
+  - title: Metric properties of electrical networks and the graph reconstruction problems
+    authors: [Vasily Gorbounov, Alexander Kazakov]
+    id: arxiv:2601.08465
+    type: article
+    location: https://arxiv.org/abs/2601.08465
+    relationship: background
+    note: Theorems 3.3 and 3.4 characterize circular electrical realizability of metrics.
+    author_endorsement: not-contacted
+  - title: Space of Generalized Electric M-Metrics
+    authors: [Ivan Tarasov]
+    type: thesis
+    location: https://www.hse.ru/en/edu/vkr/1162697106
+    relationship: background
+    note: The public abstract describes grove split decompositions and fixed-order Kalmanson tests via response minors.
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    Spanning two-forest definitions, linkage and forest equivalence, quartet
+    slack identities, constructive rational witness, finite test family, and
+    pendant cancellation. Resistance uses the classical weighted Kirchhoff forest quotient.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Quot.sound, Classical.choice]
+automation:
+  methods:
+    - method: agent
+      models: [GPT-6 Astra Pro]
+      framework: OpenAI Codex
+      tool_setup: >-
+        Independent mathematics and source review, exact path and forest enumeration,
+        and rational grounded-Laplacian inversion.
+      cost:
+        wall_time: not tracked
+        spend_usd: not tracked
+        hardware: shared executor
+      prompting_notes: >-
+        Check the universal-weight theorem and its exact finite Lean targets
+        against the original weighted-network question.
+  spend_usd: not tracked
+fidelity:
+  divergences: >-
+    Lean permits terminal maps with repetitions. The paper uses distinct terminals.
+    The electrical interpretation uses the classical matrix-tree and series laws.
+    The recognition bound uses the classical two-paths algorithm.
+review:
+  status: agent-reviewed
+  notes: >-
+    Independent mathematical and source review, exact graph and voltage checks,
+    pinned Lean build, project-wide standard-axiom audit, and Comparator acceptance
+    in Lean, NanoDa and verified Con-Ron.
+alignment:
+  namespace: ResistanceKalmansonChallenge
+  statements:
+    - source: "Lemma 3: connected completion"
+      lean: ResistanceKalmansonChallenge.extend_connected_pair
+      module: ResistanceKalmanson.Solution
+      status: comparator-verified
+    - source: "Lemma 4 and Theorem 1: linkage-forest equivalence"
+      lean: ResistanceKalmansonChallenge.linkage_iff_crossingForest
+      module: ResistanceKalmanson.Solution
+      status: comparator-verified
+    - source: "Proposition 2: first slack identity"
+      lean: ResistanceKalmansonChallenge.resistance_slack
+      module: ResistanceKalmanson.Solution
+      status: comparator-verified
+    - source: "Proposition 2: second slack identity"
+      lean: ResistanceKalmansonChallenge.resistance_slack_second
+      module: ResistanceKalmanson.Solution
+      status: comparator-verified
+    - source: "Proposition 2: fixed-weight criterion"
+      lean: ResistanceKalmansonChallenge.fixed_weight_criterion
+      module: ResistanceKalmanson.Solution
+      status: comparator-verified
+    - source: "Theorem 5 and Corollary 6: forest count bound"
+      lean: ResistanceKalmansonChallenge.twoForests_card_le
+      module: ResistanceKalmanson.Solution
+      status: comparator-verified
+    - source: "Theorem 5: explicit simultaneous violation"
+      lean: ResistanceKalmansonChallenge.crossing_forest_witness
+      module: ResistanceKalmanson.Solution
+      status: comparator-verified
+    - source: "Theorem 1: fixed-quartet universal criterion"
+      lean: ResistanceKalmansonChallenge.uniform_quartet_iff
+      module: ResistanceKalmanson.Solution
+      status: comparator-verified
+    - source: "Theorem 1: prescribed-order universal criterion"
+      lean: ResistanceKalmansonChallenge.uniform_order_iff
+      module: ResistanceKalmanson.Solution
+      status: comparator-verified
+    - source: "Corollary 6: finite test family"
+      lean: ResistanceKalmansonChallenge.finite_test_family
+      module: ResistanceKalmanson.Solution
+      status: comparator-verified
+    - source: "Proposition 7: pendant invariance"
+      lean: ResistanceKalmansonChallenge.pendant_invariance
+      module: ResistanceKalmanson.Solution
+      status: comparator-verified
+acknowledgements: Lean 4 and Mathlib; classical Kirchhoff and matrix-tree identities; the undirected two-disjoint-paths algorithm.

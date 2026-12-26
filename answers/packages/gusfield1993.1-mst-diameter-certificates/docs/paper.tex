@@ -1,0 +1,399 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\OPT}{\operatorname{OPT}}
+\newcommand{\MST}{\operatorname{MST}}
+\newcommand{\R}{\mathbb R}
+\title{Sharp instance-dependent certificates\break for MST evolutionary trees}
+\author{The-Anh Vu-Le\\\small Research and formalization draft prepared with OpenAI Codex}
+\date{November 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Gusfield's 1993 approximation analysis asks how to compute an input-dependent guarantee
+for the minimum-spanning-tree method under the evolutionary-tree objective. If $M$ is the
+terminal metric MST weight and $D$ the terminal diameter, every evolutionary tree has
+weight at least $(M+D)/2$. Consequently the MST approximation ratio is at most
+$2M/(M+D)$, improving the classical $2(k-1)/k$ guarantee whenever
+$M<(k-1)D$. We give a constructive traversal proof, characterize the bound as the strongest
+universal bound using only $k,M,D$, and realize scaled rational extremal instances by
+actual strings under unit insertion/deletion costs. A stronger certificate subtracts a
+nonnegative packing of terminal cuts: if the residual matrix has MST weight $N$ and
+diameter $R$, the lower bound is $\sum_i\lambda_i+(N+R)/2$. The residual need not be a
+metric. For a supplied finite cut family the weights can be improved by an LP with MST
+separation. True additive-tree splits give the exact metric-tree weight; optimality in
+the space of ancestral strings additionally requires a realizing string-labelled tree.
+The package includes an exact-rational certificate checker and complete, source-reviewed
+Lean proof drafts. No Lean compilation or kernel verification is claimed. These results
+apply standard metric-Steiner ideas to the catalogue question; no priority claim is made
+for a new general Steiner-tree approximation technique.
+\end{abstract}
+
+\section{The question, model and literature boundary}
+
+Gusfield~\cite{gusfield} proves that the MST on $k$ input strings has evolutionary-tree
+cost at most $2(k-1)/k$ times optimum. The paragraph following that analysis asks how to
+compute a better bound from a particular input, as is possible for the sum-of-pairs
+objective. The catalogue identifies this question as \texttt{gusfield1993.1}. Here the
+tree topology and ancestral strings are unrestricted. The later lower bounds of
+Gusfield and Wang~\cite{uniform}, including the edge-length LP attributed there to Ravi,
+concern a specified topology. They are relevant background, but a different optimization
+domain. Tour and 1-tree lower bounds for general metric Steiner trees are also established
+tools; for example, Hougardy, Silvanus and Vygen~\cite{hsv} use them in exact Steiner-tree
+search. Our contribution is a sharp, explicit certificate and its strengthening, their
+connection to the original alignment question, actual string extremizers, and auditable
+proof and certificate artifacts. An exhaustive publication-priority audit has not been
+performed.
+
+Let $d$ be a nonnegative symmetric distance with $d(x,x)=0$ and the triangle inequality.
+Distinct labels may have distance zero. Let $S$ be a nonempty finite set of observed
+labels, $k=|S|$, $M$ its metric MST weight, and $D=\max_{x,y\in S}d(x,y)$. An evolutionary
+tree is a finite tree whose vertices have labels in the ambient distance space and whose
+label set contains $S$. Its weight is the sum of distances on its edges. Labels may repeat.
+Observed labels at internal vertices can instead be attached as zero-length leaves. For
+sequence alignment the ambient labels are strings and the edge distance is the metric
+edit distance. Write $\OPT$ for the infimum of evolutionary-tree weights, or their
+minimum when attained. All lower bounds below hold for every individual tree, so do not
+require the existence of an optimum.
+
+\paragraph{The formal tree representation.}
+Lean uses a labelled singleton and a graft operation joining the roots of two disjoint
+tree copies. Every finite rooted tree is represented by recursively grafting its child
+subtrees to its root. Repeated labels denote different vertex occurrences. The formal
+definition of an MST minimizes over these trees with label set exactly $S$. This is
+equivalent to the usual graph MST: identify equal labels, discard loops, and retain one
+copy of each repeated edge. The resulting graph on $S$ is connected, because original
+tree paths project to walks. Delete cycle edges until a spanning tree remains; nonnegative
+edge weights ensure that its cost has not increased. Conversely, any ordinary spanning
+tree is a graft tree with the same cost. This identification argument is supplied here
+mathematically; translation to a separate graph datatype and correctness of a particular
+MST implementation are outside the Lean targets. The traversal, shortcutting and
+optimization arguments inside the stated representation are proved in the scripts.
+
+\section{A constructive certificate}
+
+\begin{theorem}[Endpoint traversal]\label{thm:walk}
+For every finite labelled tree $T$ of weight $W$, and any two labels $a,b$ occurring in
+$T$, there is an $a$--$b$ walk visiting every label of $T$ whose length is at most
+$2W-d(a,b)$. Vertices and labels may repeat along the walk.
+\end{theorem}
+\begin{proof}
+A closed traversal of a grafted tree is constructed recursively by traversing the first
+subtree, crossing the joining edge, traversing the second, and crossing back. Its length
+is exactly twice the tree weight. A root-to-$b$ covering walk is built similarly: visit
+every other branch by a closed excursion and visit the branch containing $b$ last.
+Induction and the triangle inequality give length at most $2W-d(\text{root},b)$.
+
+For arbitrary endpoints, induct on a graft joining rooted trees $T_1,T_2$. If the endpoints
+belong to different subtrees, reverse the root-to-$a$ walk in $T_1$, cross the joining
+edge, then follow the root-to-$b$ walk in $T_2$. The triangle inequality bounds the sum
+of the two endpoint-to-root distances and the joining distance below by $d(a,b)$.
+If both endpoints lie in one subtree, use its inductively constructed covering walk.
+It visits the joining root; insert there a closed excursion through the other subtree.
+Its added cost is exactly twice the weight of that subtree and the joining edge.
+This proves the claim in all cases, without presupposing a traversal certificate.
+\end{proof}
+
+\begin{theorem}[MST--diameter certificate]\label{thm:base}
+Every evolutionary tree $T$ spanning $S$, of weight $W$, satisfies
+\[
+ M+d(a,b)\leq 2W\quad(a,b\in S),\qquad
+ B_0:=\frac{M+D}{2}\leq W.
+\]
+The certificate needs only the input distance matrix, one MST computation, and its maximum entry.
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:walk}, and shortcut all nonterminal vertices. Each shortcut replaces
+two adjacent edges by a direct edge and cannot increase length. The resulting terminal
+walk still visits all of $S$. Its path-shaped labelled tree is feasible for the formal
+MST minimum, hence has weight at least $M$. The covering walk therefore yields
+$M\leq2W-d(a,b)$. Choose endpoints attaining $D$. The argument permits equal endpoints
+and zero distances.
+\end{proof}
+
+\begin{corollary}[Ratios and an exactness test]\label{cor:ratio}
+Suppose $M+D>0$ and an optimal evolutionary tree of weight $W$ exists. Then
+\[
+ 0<W,\qquad \frac{M}{W}\leq\frac{2M}{M+D}
+ \leq\frac{2(k-1)}{k}\quad(k\geq2).
+\]
+The last inequality is strict exactly when $M<(k-1)D$. If $M=D$, the terminal MST itself
+is an optimal evolutionary tree, including the case $M=D=0$.
+\end{corollary}
+\begin{proof}
+The first bound is Theorem~\ref{thm:base}, with positive denominators. A star rooted at any
+terminal has $k-1$ edges of weight at most $D$, so $M\leq(k-1)D$. Cross-multiplication
+gives the second bound and its strictness condition. When $M=D$, the lower bound is $M$,
+attained by the terminal MST. No ratio is asserted when its denominator is zero.
+\end{proof}
+
+\begin{theorem}[Endpoint lower bounds]\label{thm:path}
+Let $H_{ab}$ be a lower bound on the cost of every terminal-only covering walk from $a$
+to $b$, where $a,b\in S$. Then $(H_{ab}+d(a,b))/2$ is a lower bound on every evolutionary
+tree spanning $S$.
+\end{theorem}
+\begin{proof}
+Use the constructed walk and the same metric shortcutting as in Theorem~\ref{thm:base}.
+Its cost lies between $H_{ab}$ and $2W-d(a,b)$.
+\end{proof}
+
+For distinct endpoints, a covering walk can also be shortcut to a Hamiltonian path while
+preserving those endpoints, so Hamiltonian-path relaxations can supply such a bound.
+The cut certificate in Section~\ref{sec:cuts} instead proves its lower bound directly for
+covering walks, and consequently also works when the endpoints coincide. We do not use
+a Hamiltonian-path LP theorem as an unproved formal assumption.
+
+\section{Sharpness from the two input statistics}
+
+Fix an integer $m\geq1$ and $0\leq a\leq b$. Take a star with $m$ leaves of radius $a$
+and two leaves of radius $b$, together with its centre. Distances between different
+vertices are the sums of their radii; the centre radius is zero. Its terminal count is
+$k=m+2$. Zero radii are allowed, so the model includes pseudometrics.
+
+\begin{theorem}[The extremal star family]\label{thm:star}
+For this family,
+\[
+ D=2b,\qquad M=2ma+2b,\qquad \OPT=ma+2b=\frac{M+D}{2}.
+\]
+The MST value is the minimum over all terminal-labelled tree topologies, and the
+Steiner optimum is attained by the displayed star.
+\end{theorem}
+\begin{proof}
+The two radius-$b$ leaves attain the diameter, and all other terminal distances are at
+most $2b$. Root a terminal star at one radius-$a$ leaf. Its weight is
+$(m-1)2a+2(a+b)=2ma+2b$.
+
+For completeness, the MST lower bound does not assume the root or shape of a candidate
+tree. Assign charge zero to that selected small leaf and charge $r_x+a$ to each other
+terminal $x$, where $r_x$ is its radius. Every edge between different terminal labels has
+cost at least the charge of either endpoint. A graft induction shows that the sum of
+charges of distinct labels of a tree is at most its edge cost plus the charge of any
+chosen anchor label in the tree. When the two graft subtrees overlap in labels, subtract
+the charges in their intersection; if their root labels coincide, this intersection
+contains the root charge and pays for the otherwise missing edge charge. Thus the
+zero-charge anchor gives an edge-cost lower bound equal to the total charge,
+$2ma+2b$. This covers repeated labels as well as ordinary graph trees.
+
+The centre star has weight $ma+2b$. Theorem~\ref{thm:base}, using the established $M,D$,
+gives the matching lower bound for every evolutionary tree.
+\end{proof}
+
+\begin{theorem}[Best possible dependence on $k,M,D$]\label{thm:sharp}
+For every integer $k=m+2\geq3$ and real numbers
+\[
+ 0\leq D\leq M\leq(k-1)D,
+\]
+there is a $k$-terminal pseudometric instance with exactly these MST and diameter values
+and optimum $(M+D)/2$. Thus no universally valid lower bound using only $k,M,D$ can
+exceed $(M+D)/2$ at any feasible triple in this domain.
+\end{theorem}
+\begin{proof}
+Set $a=(M-D)/(2m)$ and $b=D/2$. The displayed inequalities give $0\leq a\leq b$.
+Substitution into Theorem~\ref{thm:star} proves every claimed value. For $D>0$ and $M>D$
+all terminal radii are positive. At $M=D$, the small leaves have zero distance from the
+centre and from one another. At $D=0$, necessarily $M=0$ and all distances vanish.
+For $k=2$, $M=D$ already gives exactness by Corollary~\ref{cor:ratio}.
+\end{proof}
+
+\section{Actual sequence realizations and duplicate labels}
+
+\begin{lemma}[MST values survive noninjective isometries]\label{lem:image}
+If $f$ preserves pairwise distances between all labels of one pseudometric space and
+their images in another, then the MST value of $S$ equals the MST value of $f(S)$.
+The terminal diameter is also preserved. Injectivity is unnecessary.
+\end{lemma}
+\begin{proof}
+Map a minimizing terminal tree through $f$ to get one inequality. For the other, lift
+each label of an image tree to one chosen preimage in $S$. Distances and cost are
+preserved. Some labels in $S$ may be missing because several labels share an image.
+Attach each missing label as a new leaf at an already present label with the same
+image. The new edge has cost zero. This restores all of $S$ without increasing cost.
+The diameter assertion follows by lifting or mapping a pair attaining the maximum.
+The Lean proof explicitly constructs each zero-cost attachment.
+\end{proof}
+
+The sequence metric used here charges one for insertion or deletion of one symbol.
+Substitution can be performed by a deletion and insertion at cost two. A script may
+apply these operations anywhere in a string. Distance is the least script cost.
+
+\begin{theorem}[String extremizers]\label{thm:strings}
+For distinct symbols $x\ne y$ and integers $p,q\geq0$,
+\[
+ d(x^p,y^q)=p+q,\qquad d(x^p,\varepsilon)=p.
+\]
+For integers $m\geq1$ and $0\leq a\leq b$, assign a different symbol to every leaf in
+Theorem~\ref{thm:star}, encode that leaf by its symbol repeated $a$ or $b$ times, and
+encode the centre by the empty string. This preserves the entire star distance matrix.
+In the full space of possible ancestral strings, the resulting observed strings have
+\[
+ M=2ma+2b,\quad D=2b,\quad \OPT=ma+2b.
+\]
+These formulas remain true when zero-length strings coincide.
+\end{theorem}
+\begin{proof}
+Deleting one word and inserting the other proves the upper bound $p+q$. For the lower
+bound, assign weight $+1$ to symbol $x$ and $-1$ to every other symbol, and sum these
+weights along a string. One insertion or deletion changes this signed count by at most
+one. Its values on $x^p$ and $y^q$ are $p$ and $-q$, so any script costs at least $p+q$.
+The empty-string formula follows similarly from length. Symmetry follows by reversing
+scripts and the triangle inequality by concatenating them; these properties are proved
+from the script datatype in Lean.
+
+The distance formulas establish the isometry, even at zero lengths. Lemma~\ref{lem:image}
+transfers the MST and diameter values to the actual set of strings. The empty-centred
+star is a string-valued tree attaining $ma+2b$. Applying Theorem~\ref{thm:base} in the
+full string space proves that no alternative ancestral strings improve it.
+\end{proof}
+
+Every rational triple in Theorem~\ref{thm:sharp} has such a unit-cost sequence realization
+after multiplication by a common positive integer making $a,b$ integral. This scaling
+preserves the approximation ratio. The alphabet grows with the number of terminals;
+we make no fixed-DNA- or fixed-protein-alphabet sharpness claim for arbitrary $k$.
+When $a=0<b$, the $m$ small observed words are repeated copies of the empty word; their
+set has fewer than $m+2$ distinct strings. The reported $M,D,\OPT$ are unchanged, but
+$m+2$ then counts input occurrences. If all inputs coincide, the optimum and both
+certificates are zero and no $0/0$ ratio is reported.
+
+\section{A stronger certificate from supplied terminal cuts}\label{sec:cuts}
+
+Supply a finite family of nontrivial cuts $C_i\subset S$ with weights $\lambda_i\geq0$.
+Let $\chi_i(x,y)$ be one when the cut separates $x,y$, and zero otherwise. Suppose
+\[
+ c_\lambda(x,y):=\sum_i\lambda_i\chi_i(x,y)\leq d(x,y)\quad(x,y\in S).
+\]
+Define the nonnegative residual $r=d-c_\lambda$, its ordinary terminal MST weight $N$,
+and its maximum entry $R$. No triangle inequality is required of $r$.
+
+\begin{theorem}[Residual-MST cut certificate]\label{thm:cuts}
+Every evolutionary tree of weight $W$ spanning $S$ satisfies, for $a,b\in S$,
+\[
+ W\geq \frac{N+2\sum_i\lambda_i-c_\lambda(a,b)+d(a,b)}2.
+\]
+Consequently
+\[
+ B_\lambda:=\sum_i\lambda_i+\frac{N+R}{2}\leq W.
+\]
+Taking all cut weights zero recovers $B_0$. Maximizing over a family of feasible choices,
+including zero, can only improve the certificate.
+\end{theorem}
+\begin{proof}
+Construct and shortcut the covering walk using the original metric $d$, so its cost is
+at most $2W-d(a,b)$ and it contains only terminals. Its residual cost is at least $N$,
+because its path-shaped tree spans $S$. Every nontrivial cut is crossed at least twice
+when the endpoints are on the same side, and at least once otherwise. Thus its cut
+cost is at least $\sum_i\lambda_i(2-\chi_i(a,b))$. Adding residual and cut costs proves
+the first inequality. Maximizing $d(a,b)-c_\lambda(a,b)=r(a,b)$ gives the second.
+The crossing bound is proved inductively over actual walks in Lean.
+\end{proof}
+
+\begin{corollary}[Exact decompositions and realizability]\label{cor:cuts}
+If $d=c_\lambda$ on $S$, then $\sum_i\lambda_i$ is a lower bound on every evolutionary
+tree weight. If there is an actual labelled tree spanning $S$ of weight
+$\sum_i\lambda_i$, that tree is optimal.
+\end{corollary}
+\begin{proof}
+The residual matrix is zero and has MST weight zero. Theorem~\ref{thm:cuts} gives the
+lower bound. The supplied realizing tree attains it.
+\end{proof}
+
+For an additive distance matrix, take the edge-induced terminal splits of its minimal
+realizing weighted tree. Every edge split is nontrivial and their weighted cut distances
+sum to $d$. The certificate therefore equals that metric tree's total weight. An
+additive matrix alone does not imply that all its internal labels can be chosen as
+strings. For example, three different one-letter strings under substitution cost one
+have mutual distance one. Their abstract realizing star has weight $3/2$, whereas
+every string-valued evolutionary tree has integral cost and its optimum is two.
+Corollary~\ref{cor:cuts} asserts actual string optimality only when a string-valued
+realization is supplied.
+
+\subsection*{Weight selection and an auditable implementation}
+
+For fixed endpoints $a,b$ and a supplied family of $h$ cuts, introduce a variable $z$ and
+maximize
+\[
+ z+2\sum_i\lambda_i-c_\lambda(a,b)+d(a,b)
+\]
+subject to $\lambda_i\geq0$, the pair constraints $c_\lambda(x,y)\leq d(x,y)$, and
+\[
+ z\leq\sum_{xy\in E(U)}\bigl(d(x,y)-c_\lambda(x,y)\bigr)
+ \quad\text{for every terminal spanning tree }U.
+\]
+For fixed weights, the best $z$ is $N$. Separation of the tree inequalities is one MST
+computation. Standard separation-based linear programming therefore gives a polynomial
+algorithm in the size of the supplied cut family and rational input~\cite{gls}. This
+does not enumerate or assume access to all $2^k$ cuts. One may choose singleton cuts,
+splits of an approximate tree, or another explicit polynomial-size family. Different
+endpoint choices give further bounds.
+
+The supplied implementation uses a simpler capped constraint-generation loop with SciPy
+to propose weights. We do not claim a polynomial iteration bound or numerical LP
+optimality for this implementation. Its safety comes from a separate rational stage:
+round the proposed nonnegative weights down, repair any remaining pair violation by
+exact common scaling, verify every inequality using \texttt{Fraction}, and recompute
+the residual MST and maximum entry exactly. Optional numerical optimization affects
+only certificate strength. Certificates with supplied rational weights require no
+optimization dependency. The original matrix is checked for the metric law; only
+nonnegativity is checked for the residual.
+
+As a small example, the four-point matrix with rows
+$(0,2,5,3)$, $(2,0,3,5)$, $(5,3,0,2)$ and $(3,5,2,0)$ has $M=7,D=5$ and $B_0=6$.
+Singleton cuts at the second and fourth points, each of weight two, leave residual MST
+weight one and residual diameter five. Thus $B_\lambda=4+(1+5)/2=7$, certifying that
+the terminal MST is optimal. The exact checker includes this example.
+
+\section{Formalization and verification boundary}
+
+Every numbered mathematical result is matched by complete Lean proof scripts. The
+independent Challenge imports only Mathlib and contains the shared definitions and
+target statements; the Solution replays the proof sources and the identical target
+statements. The project pins Lean and Mathlib to \texttt{v4.37.0-rc1}.
+
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+Paper result & Representative declarations\\\midrule
+Theorem~\ref{thm:walk} & \texttt{Tree.open\_walk}\\
+Theorem~\ref{thm:base}, Corollary~\ref{cor:ratio} & \texttt{mst\_diameter\_bound}, \texttt{certified\_ratio},\\
+ & \texttt{ratio\_improves\_prior}, \texttt{mst\_is\_optimal\_of\_diameter}\\
+Theorem~\ref{thm:path} & \texttt{endpoint\_path\_certificate}\\
+Theorems~\ref{thm:star}--\ref{thm:sharp} & \texttt{sharp\_star\_mst}, \texttt{sharp\_star\_optimum},\\
+ & \texttt{sharp\_parameters}\\
+Lemma~\ref{lem:image} & \texttt{mst\_isometric\_image}, \texttt{diameter\_isometric\_image}\\
+Theorem~\ref{thm:strings} & \texttt{homopolymer\_distance}, \texttt{homopolymer\_isometry},\\
+ & \texttt{homopolymer\_mst}, \texttt{homopolymer\_optimum}\\
+Theorem~\ref{thm:cuts}, Corollary~\ref{cor:cuts} & \texttt{split\_certificate\_bound}, \texttt{exact\_cut\_realization}\\
+\bottomrule
+\end{tabular}\end{center}
+
+The scripts are manually reviewed drafts, with no compilation, kernel checking,
+Comparator or NanoDa acceptance claimed. The graph-representation equivalence described
+in Section 1, the separation-to-polynomial-time LP theorem, the Python implementation,
+and machine/bit complexity are outside the Lean targets. Independent finite checks test
+string distances, extremal families including zero radii, arbitrary tree splits, a
+nonmetric residual example, and MST costs against exhaustive small spanning trees.
+They support the implementation and transcription; they do not replace the proofs.
+No result here supplies a new uniform approximation factor below two for unrestricted
+multiple sequence alignment, or proves the statistical accuracy of inferred homology.
+
+\begin{thebibliography}{9}
+\bibitem{gusfield} D. Gusfield, Efficient methods for multiple sequence alignment with
+guaranteed error bounds, \emph{Bulletin of Mathematical Biology} 55 (1993), 141--154.
+\href{https://doi.org/10.1007/BF02460299}{doi:10.1007/BF02460299}.
+Author preprint: \url{https://csiflabs.cs.ucdavis.edu/~gusfield/multmaster.pdf}.
+\bibitem{uniform} D. Gusfield and L. Wang, New uses for uniform lifted alignments,
+\emph{Mathematical Support for Molecular Biology}, DIMACS Series 47 (1999), 33--52.
+\url{https://csiflabs.cs.ucdavis.edu/~gusfield/uniform.pdf}.
+\bibitem{hsv} S. Hougardy, J. Silvanus and J. Vygen, Dijkstra meets Steiner: a fast exact
+goal-oriented Steiner tree algorithm, arXiv:1406.0492, version 3 (2015), Section 3.
+\url{https://arxiv.org/abs/1406.0492}.
+\bibitem{gls} M. Gr\"otschel, L. Lov\'asz and A. Schrijver, The ellipsoid method and its
+consequences in combinatorial optimization, \emph{Combinatorica} 1 (1981), 169--197.
+\href{https://doi.org/10.1007/BF02579273}{doi:10.1007/BF02579273}.
+\end{thebibliography}
+\end{document}

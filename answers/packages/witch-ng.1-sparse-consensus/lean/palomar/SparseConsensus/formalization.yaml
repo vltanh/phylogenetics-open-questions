@@ -1,0 +1,170 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Sparse WITCH-NG consensus with exact dense traceback ties
+  description: A sparse matcher preserves the WITCH-NG traceback, including ties. With linear input enumeration
+    it takes $O(r\log(r+1)+r\log(b+1)+n)$ operations and $O(r+b+n)$ space for $r$ supplied cells, $b$ active columns
+    and query length $n$. On generated fragments of backbone width 960, the median paired speedup was 64.01 times
+    for matching and 1.114 times for the full add command. All recorded alignments match the upstream control
+    byte for byte.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.QM
+  msc2020:
+  - 68W32
+  - 92D20
+sources:
+- title: Sparse WITCH-NG consensus with exact dense traceback ties
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: other
+  note: Lean verifies exact rational scores and traceback, the support bound under per-alignment cardinality limits,
+    and equivalence to the numeric dense walk for arbitrary deterministic rational extensions with a zero stop.
+    Monotone extensions give a greatest folded score. A uniform error at evaluated cells bounds the loss against
+    exact weights. The binary64 interpretation, array operations, complexity and pipeline measurements are outside
+    Lean.
+- title: 'WITCH-NG: efficient and accurate alignment of datasets with sequence length heterogeneity'
+  authors:
+  - Baqiao Liu
+  - Tandy Warnow
+  id: doi:10.1093/bioadv/vbad024
+  type: article
+  location: Bioinformatics Advances 3(1), vbad024 (2023)
+  relationship: background
+  author_endorsement: not-contacted
+  note: Defines the consensus optimization and asks about speeding it up in Section 7.
+- title: A fast algorithm for computing longest common subsequences
+  authors:
+  - James W. Hunt
+  - Thomas G. Szymanski
+  id: doi:10.1145/359581.359603
+  type: article
+  relationship: background
+  note: Gives sparse longest common subsequence matching.
+- title: 'Sparse dynamic programming I: linear cost functions'
+  authors:
+  - David Eppstein
+  - Zvi Galil
+  - Raffaele Giancarlo
+  - Giuseppe F. Italiano
+  id: doi:10.1145/146637.146650
+  type: article
+  relationship: background
+  note: Develops sparse dynamic programming for sequence problems.
+- title: A new data structure for cumulative frequency tables
+  authors:
+  - Peter M. Fenwick
+  id: doi:10.1002/spe.4380240306
+  type: article
+  relationship: background
+  note: Describes binary indexed trees for prefixes.
+related_formalizations: []
+status:
+  scope: Lean verifies exact rational scores and traceback, the support bound under per-alignment cardinality
+    limits, and equivalence to the numeric dense walk for arbitrary deterministic rational extensions with a zero
+    stop. Monotone extensions give a greatest folded score. A uniform error at evaluated cells bounds the loss
+    against exact weights. The binary64 interpretation, array operations, complexity and pipeline measurements
+    are outside Lean.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI Codex
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared workspace
+    prompting_notes: Check dense and sparse ties, deterministic extensions, exact loss and the WITCH-NG runtime
+      measurements.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+review:
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+fidelity:
+  divergences: Lean verifies exact rational scores and traceback, the support bound under per-alignment cardinality
+    limits, and equivalence to the numeric dense walk for arbitrary deterministic rational extensions with a zero
+    stop. Monotone extensions give a greatest folded score. A uniform error at evaluated cells bounds the loss
+    against exact weights. The binary64 interpretation, array operations, complexity and pipeline measurements
+    are outside Lean.
+alignment:
+  namespace: SparseConsensusChallenge
+  status: lean-verified
+  statements:
+  - source: Lemma 1
+    lean:
+    - SparseConsensusChallenge.chain_weight_le_endpoint
+    - SparseConsensusChallenge.endpoint_attained
+    status: lean-verified
+  - source: Theorem 2
+    lean: SparseConsensusChallenge.rectangle_optimal
+    status: lean-verified
+  - source: Theorem 3
+    lean: SparseConsensusChallenge.sparse_dense_value
+    status: lean-verified
+  - source: Theorem 4
+    lean:
+    - SparseConsensusChallenge.dense_first_iff_preferred
+    - SparseConsensusChallenge.preferred_unique
+    - SparseConsensusChallenge.diagonal_guard
+    - SparseConsensusChallenge.up_guard
+    status: lean-verified
+  - source: Corollary 5
+    lean:
+    - SparseConsensusChallenge.sparse_trace_iff_dense
+    - SparseConsensusChallenge.sparse_trace_unique
+    - SparseConsensusChallenge.sparse_trace_exists
+    - SparseConsensusChallenge.sparse_trace_optimal
+    status: lean-verified
+  - source: Theorem 6(a)
+    lean: SparseConsensusChallenge.effective_dense
+    status: lean-verified
+  - source: Theorem 6(a)
+    lean: SparseConsensusChallenge.effective_endpoint
+    status: lean-verified
+  - source: Theorem 6(a)
+    lean: SparseConsensusChallenge.extended_equal
+    status: lean-verified
+  - source: Theorem 6(b)
+    lean: SparseConsensusChallenge.extended_diagonal
+    status: lean-verified
+  - source: Theorem 6(b)
+    lean: SparseConsensusChallenge.extended_up
+    status: lean-verified
+  - source: Theorem 6(b)
+    lean: SparseConsensusChallenge.extended_trace
+    status: lean-verified
+  - source: Theorem 6(b)
+    lean: SparseConsensusChallenge.extended_attains
+    status: lean-verified
+  - source: Theorem 6(c)
+    lean: SparseConsensusChallenge.extended_optimal
+    status: lean-verified
+  - source: Section 2, support bound
+    lean: SparseConsensusChallenge.support_bound
+    status: lean-verified
+  - source: Theorem 7
+    lean: SparseConsensusChallenge.trace_length
+    status: lean-verified
+  - source: Theorem 7
+    lean: SparseConsensusChallenge.extension_regret
+    status: lean-verified
+acknowledgements: Lean, Mathlib, the WITCH/WITCH-NG authors, and the cited sparse-DP and prefix-data-structure
+  literature.

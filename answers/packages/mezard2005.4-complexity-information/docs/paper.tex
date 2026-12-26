@@ -1,0 +1,334 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\TC}{\operatorname{TC}}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\E}{\mathbb E}
+\title{Boundary entropy and the reconstruction complexity functional}
+\author{OpenAI Codex, directed by The-Anh Vu-Le}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We express the M\'ezard--Montanari complexity of a consistent
+posterior law as an edge mutual information minus a star total
+correlation, with the coefficients of the original functional.
+For actual broadcast observations, the functional is a difference
+of boundary-layer entropies. Its limit measures the balance
+between information across an edge and the constant-order term
+in the growth of a cavity boundary's entropy. At a reconstruction
+fixed point it is also the decrease in Bethe entropy when one
+conditions on reconstruction signals. The results give a direct
+interpretation of the $m=1$ functional on trees.
+\end{abstract}
+
+\section{Broadcast experiments and posterior signals}
+
+M\'ezard and Montanari~\cite{mm} ask in Section 8 (pp.~1345--1346)
+for a concrete reconstruction interpretation of the complexity
+functional in Section 3.1. In Section 6.3 (pp.~1340--1341) they also
+ask about the function of free energy density that counts pure
+states on random regular graphs. The two requests are catalogued
+together as \texttt{mezard2005.4}. We address the functional,
+including its value at the actual reconstruction limit.
+
+Let $P(y\mid x)$ be a transition kernel on a finite set $A$, with
+strictly positive stationary law $p$ and detailed balance.
+The source's symmetric channel and uniform prior are the special
+case $p(x)=1/|A|$. Write $k\ge1$ for cavity branching and $d=k+1$
+for the degree of the regular tree. A consistent law $Q$ of belief
+vectors $\eta\in\Delta(A)$ has barycenter $p$. It is the posterior
+law of the experiment
+\begin{equation}\label{eq:kernel}
+ K(x,d\eta)=\frac{\eta(x)}{p(x)}Q(d\eta).
+\end{equation}
+Indeed, consistency normalizes $K$, the unconditional signal law
+is $Q$, and $\Pr(X=x\mid\eta)=\eta(x)$ under prior $p$.
+For the uniform prior this is the conditional law used before
+Eq.~(24) of~\cite{mm}.
+
+Send neighboring spins $X,X'$ through independent copies of $K$,
+giving signals $U,V$. For a different experiment, draw a central
+spin $X$, broadcast across $d$ edges independently conditional
+on $X$, and apply $K$ independently to each child spin to give
+$Y_1,\ldots,Y_d$. Put
+\[
+ a_x(\eta)=\sum_y P(y\mid x)\frac{\eta(y)}{p(y)} .
+\]
+The likelihood ratios of the signal-pair and the star signal
+tuple against the product of their marginal laws are, respectively,
+\begin{align}
+ r_e(\eta_1,\eta_2)
+   &=\sum_{x,y}p(x)P(y\mid x)
+      \frac{\eta_1(x)}{p(x)}\frac{\eta_2(y)}{p(y)},\\
+ r_j(\eta_1,\ldots,\eta_j)
+   &=\sum_x p(x)\prod_{i=1}^j a_x(\eta_i)
+     \quad (1\le j\le d).
+\end{align}
+The same central spin and $j$ branches define the $j$-star.
+For uniform $p$, these are the ratios in equations (21)--(22)
+of~\cite{mm}, with $r_d$ in equation (22).
+The denominators there are $1/|A|$ and $|A|^{1-d}$, respectively.
+We write the complexity using these normalized ratios as
+\begin{equation}\label{eq:complex}
+ \Sigma(Q)=\frac d2\int r_e\log r_e\,dQ^2
+             -\int r_d\log r_d\,dQ^d .
+\end{equation}
+As usual $0\log0=0$. The ratios are bounded continuous functions
+of their inputs, including when $P$ has zero entries.
+
+For arbitrary signals, total correlation is
+$\TC(Y_1,\ldots,Y_j)=\KL(\mathcal L(Y_1,\ldots,Y_j)\|
+\bigotimes_i\mathcal L(Y_i))$. We use mutual information between
+two variables in the same relative-entropy sense. For finite
+variables these can also be written as differences of Shannon
+entropies. Conditional entropies of finite spins and conditional
+mutual informations with those spins are defined by averaging
+their posterior entropies.
+
+\begin{theorem}\label{thm:decomposition}
+For every consistent $Q$,
+\begin{equation}\label{eq:info}
+ \Sigma(Q)=\frac d2 I(U;V)-\TC(Y_1,\ldots,Y_d)
+          =\frac d2 I(U;V)-d I(X;Y_1)+I(X;Y_{1:d}).
+\end{equation}
+Both terms in the first difference are intrinsic to an experiment
+with posterior law $Q$. In particular, a raw signal on a finite
+alphabet can replace its posterior vector in~\eqref{eq:info}.
+\end{theorem}
+
+\begin{proof}
+The edge law is obtained by multiplying independent copies of
+$Q$ by the density $r_e$, using the joint spin law
+$p(x)P(y\mid x)$. The $j$-star similarly has density $r_j$,
+because the branch signals are independent given $X$.
+Their marginal laws are all $Q$. This gives the first identity.
+The second follows by taking the relative entropy of the joint
+star law with its central spin against $p\otimes Q^d$.
+The chain rule and conditional independence give, respectively,
+$I(X;Y_{1:d})+\TC(Y_{1:d})$ and $d I(X;Y_1)$.
+For a raw signal obtained from a hidden spin, its conditional
+law given that spin has density $\eta(x)/p(x)$ relative to its
+unconditional law. The pair and star density calculations thus
+depend only on the raw signals' posterior vectors and give
+the same relative entropies.
+\end{proof}
+
+\section{Exact boundary formulas and the entropy correction}
+
+Write $B_n$ for the spins at depth $n$ of a stationary $k$-ary
+broadcast, with $B_0$ the root spin. Let $Q_n$ be the law of
+its root posterior, and put $F_n=H(B_n)$. For a vertex of the
+$d$-regular tree denote its sphere at radius $n+1$ by $S_{n+1}$.
+For an unoriented edge, cut the edge and let $B_n^-,B_n^+$
+be the depth-$n$ boundaries of the two remaining rooted halves.
+They are still jointly distributed in the original broadcast.
+Let $E_n=(B_n^-,B_n^+)$ and $I_{n,m}=I(B_n^-;B_m^+)$.
+In particular $I_{n,n}$ is denoted $I_n$.
+
+\begin{theorem}\label{thm:boundary}
+The following formulas hold at every depth:
+\begin{align}
+ \Sigma(Q_n)&=H(S_{n+1})-\frac d2 H(E_n),\\
+ \Sigma(Q_n)&=F_{n+1}-kF_n+
+    \left(\frac d2-1\right)I_n+
+    (I_n-I_{n,n+1}),\\
+ 0&\le I_n-I_{n,n+1}\le I_n-I_{n+1}.
+\end{align}
+In particular, the last error term is summable and its sum is
+at most $I_0$. If $k\ge2$, there exist $h_\partial,c_\partial$
+such that
+\begin{align}
+ H(B_n)&=k^n h_\partial+c_\partial+o(1),\\
+ \Sigma(Q_\infty)&=(k-1)
+      \left(\frac12 I_\infty-c_\partial\right),
+ \qquad I_\infty=\lim_n I_n .
+\end{align}
+Here $Q_\infty$ is the actual cavity root posterior law in the
+reconstruction limit.
+\end{theorem}
+
+\begin{proof}
+In the star experiment at $Q_n$, take the raw signals in each
+branch to be the descendant depth-$n$ boundary of its neighboring
+spin. Together they give $S_{n+1}$. In the edge experiment they
+give $E_n$. Thus the information terms in~\eqref{eq:info} are
+$2F_n-H(E_n)$ and $dF_n-H(S_{n+1})$. Their difference has
+the stated boundary form. Both entropies count the same leading
+number of spins after applying the coefficient $d/2$.
+
+The first $k$ branches form a cavity boundary $B_{n+1}$ of
+entropy $F_{n+1}$. Their total correlation is $kF_n-F_{n+1}$.
+Adding the last branch increases their total correlation by
+$I_{n,n+1}$, the information between opposite half-boundaries
+at depths $n$ and $n+1$. Data processing in the two halves gives
+$I_{n+1,n+1}\le I_{n,n+1}\le I_{n,n}$. More precisely, the
+error $I_n-I_{n,n+1}$ is the conditional information
+$I(B_n^-;B_n^+\mid B_{n+1}^+)$. These identities prove the
+second formula and the summability.
+
+The law $Q_n$ converges weakly to $Q_\infty$ by the reverse
+martingale for posterior probabilities conditional on all
+generations at distance at least $n$. The tree Markov property
+makes this the same posterior as conditioning on generation
+$n$. This also gives the fixed point Eq.~(18) by Bayesian
+recursion, as in Proposition 1 of~\cite{mm}. Continuity of the
+bounded functions $r_e\log r_e$ and $r_j\log r_j$ on a finite
+product of compact simplexes gives convergence of the
+corresponding integrals. In particular, putting
+$C_n=kF_n-F_{n+1}$ yields
+$C_n\to C_\infty=\TC(Y_{1:k})$ at $Q_\infty$.
+All $C_n$ are nonnegative and bounded. For example
+conditional independence given the central spin and the chain
+rule for total correlation give $C_n\le(k-1)H(p)$ by
+data processing. For $k\ge2$, $F_n/k^n$ decreases to a
+nonnegative limit $h_\partial$, with
+\[
+ F_n-k^nh_\partial
+   =\sum_{j\ge0}\frac{C_{n+j}}{k^{j+1}}
+   \longrightarrow \frac{C_\infty}{k-1}=c_\partial .
+\]
+The summable error tends to zero. Taking limits in the
+second formula and using $d=k+1$ proves the final identity.
+\end{proof}
+
+\section{The Bethe entropy decrease at a fixed point}
+
+Let $Q$ be fixed by the Bayesian $k$-branch update, meaning
+that the posterior of the central spin given $Y_{1:k}$ has
+marginal law $Q$. This is the source's Eq.~(18) at uniform prior.
+Let $H_v=H(X\mid Y_{1:d})$ and
+$H_e=H(X,X'\mid U,V)$. The unconditioned and conditioned
+site-edge entropy expressions are
+\[
+ s_{\rm prior}=\frac d2 H(X,X')-(d-1)H(X),\qquad
+ s_{\rm post}=\frac d2 H_e-(d-1)H_v .
+\]
+These are the pairwise Bethe entropy expressions using a
+single typical vertex and edge, with each edge counted once.
+For the general entropy expansion on factor graphs that are
+trees see Yedidia, Freeman and Weiss~\cite[Section V, Eq.~(38)]{yfw}.
+
+\begin{theorem}\label{thm:bethe}
+At a consistent fixed point $Q$, the marginal conditional
+entropy of each endpoint in the edge experiment is $H_v$,
+and
+\begin{align}
+ \Sigma(Q)
+  &=s_{\rm prior}-s_{\rm post}\label{eq:bethe}\\
+  &= I(X;Y_{1:d})-\frac d2\bigl(
+       I(X;X')-I(X;X'\mid U,V)\bigr).\label{eq:bethe-info}
+\end{align}
+For the actual law $Q_\infty$, these conditional entropies
+are obtained by observing the true infinite reconstruction
+tails at the vertex and on the two sides of the edge.
+\end{theorem}
+
+\begin{proof}
+A signal $U$ with kernel~\eqref{eq:kernel} can be generated
+by observing $k$ branches and reporting their posterior.
+Indeed, the updated belief is a posterior with law $Q$, so
+its conditional law given the root spin is~\eqref{eq:kernel}.
+The posterior suffices for this spin and hence for predicting
+the independent other branch and its spins. Replacing $U$ in the
+edge experiment by the underlying $k$ branch observations
+preserves $I(U;V)$, as well as the endpoint posterior when
+these are combined with $V$. The resulting observations at
+that endpoint are the $d$-star. Reversibility gives the same
+claim at the other endpoint. In particular
+\[
+ I(U;V)=I(Y_{1:k};Y_d),\qquad
+ H(X\mid U,V)=H(X'\mid U,V)=H_v.
+\]
+
+Write $A=I(X;Y_{1:k})=I(X;U)$, $J=I(X;Y_1)$,
+$M=I(U;V)$ and $D=I(X;Y_{1:d})$.
+The chain rule with conditional independence gives
+$D=A+J-M$. Also by the chain rule and independence of the signals
+given the spin pair,
+\[
+ I(X,X';U,V)
+   = I(X;U)+I(X';V)-I(U;V)=2A-M .
+\]
+For general belief-vector signals this identity uses only finite
+spin entropies and finite relative entropies. The joint-densities
+proof can use the reference measure $Q^2$: the conditional
+divergences are $I(X;U)+I(X';V)$ before subtraction of the
+signal divergence $M$. Therefore
+\[
+ s_{\rm prior}-s_{\rm post}
+  =\frac d2(2A-M)-(d-1)D
+  =D-dJ+\frac d2M=\Sigma(Q).
+\]
+Expanding the joint entropies in the Bethe expressions, using
+their endpoint marginals, gives~\eqref{eq:bethe-info}.
+
+For $Q_\infty$, use the tail of each amputated branch as a
+raw signal and then report its posterior. The half-tree tails
+are independent conditional on the adjacent spins. At a vertex,
+the tails of its finitely many branches are independent
+conditional on its spin. The same posterior entropies are
+limits of the edge and vertex posterior entropies at finite
+depth. To see the equality with the full exterior tail, use
+the posterior formula with likelihood ratios for each
+branch. The branch posteriors converge almost surely by the
+reverse martingale. The normalized product formula therefore
+converges to the posterior obtained from the joined individual
+tails. The limiting normalizer is positive almost surely under
+the actual signal law, which has density $r_e$ or $r_d$.
+The reverse martingale on the joint exterior fields gives the
+same limit, and conditioning on each finite boundary suffices
+for the corresponding exterior.
+\end{proof}
+
+\section{Relation to the spin-glass question}
+
+Section 6.3 of~\cite{mm} introduces a free-energy-indexed count
+of pure states on large random regular graphs. The identities
+above evaluate the Section 3.1 functional on each Bayesian trial
+experiment and identify its value on the broadcast limit.
+They give the entropy lost under observation in the Bethe
+site-edge expression. The difference can have either sign across trial experiments.
+For the identity channel
+and the fully revealing posterior, for instance, the edge
+information is $H(p)$ and the star redundancy is $(d-1)H(p)$.
+The complexity is then $(1-d/2)H(p)<0$ for $d>2$ and a
+nondegenerate prior. For a binary symmetric channel with small
+positive eigenvalue $t$ and a fully revealing signal, the
+edge information is $t^2/2+O(t^4)$. The star density under
+independent uniform signs is $r_d=1+O(t^2)$, because its odd terms
+cancel on averaging over the central spin. Since $r_d$ integrates
+to one, the star divergence is $O(t^4)$. The complexity is
+therefore positive for all sufficiently small $t>0$.
+
+The free-energy-indexed graph count remains open under these
+results. Separate work on reconstruction and graph clustering,
+and on annealed microstate counts, uses specific random graph
+ensembles and limits~\cite{mrt,shriver}.
+
+\begin{thebibliography}{9}
+\bibitem{mm} M. M\'ezard and A. Montanari. Reconstruction on trees
+and spin glass transition. \emph{Journal of Statistical Physics}
+124, 1317--1350, 2006.
+\url{https://doi.org/10.1007/s10955-006-9162-3}.
+
+\bibitem{yfw} J. S. Yedidia, W. T. Freeman and Y. Weiss.
+Constructing free-energy approximations and generalized belief
+propagation algorithms. \emph{IEEE Transactions on Information
+Theory} 51(7), 2282--2312, 2005.
+\url{https://doi.org/10.1109/TIT.2005.850085}.
+
+\bibitem{mrt} A. Montanari, R. Restrepo and P. Tetali.
+Reconstruction and clustering in random constraint satisfaction
+problems. \emph{SIAM Journal on Discrete Mathematics} 25(2),
+771--808, 2011.
+\url{https://doi.org/10.1137/090755862}.
+
+\bibitem{shriver} C. Shriver. The relative $f$-invariant and
+non-uniform random sofic approximations. \emph{Ergodic Theory
+and Dynamical Systems} 43(6), 2073--2110, 2023.
+\url{https://doi.org/10.1017/etds.2022.27}.
+\end{thebibliography}
+\end{document}

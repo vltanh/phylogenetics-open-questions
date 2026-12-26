@@ -1,0 +1,277 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Root dependence with unique tracebacks in optimization alignment}
+\author{Formal Phylogenetics Project}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Wheeler conjectured that the root dependence of optimization alignment
+was related to non-unique local ancestors. Three short sequences show
+different rooted scores even though every local alignment traceback is
+unique. A second example shows that retaining every optimal local
+ancestral string can still miss a strictly better global solution.
+For three leaves we characterize the best score over all tracebacks by
+the metric interval between the two leaves in the first merge.
+A cubic prefix dynamic program computes it without materializing that
+interval. Exact tree alignment is root-invariant, and a sharp gap-cost
+condition makes the original down-pass reduce to Fitch parsimony.
+\end{abstract}
+
+\section{What can be unique}
+The question is the causal interpretation in Wheeler's 1996 discussion,
+p.~8 \cite{w96}. With the same unrooted tree and symmetric edit costs,
+different roots can give different down-pass costs. The discussion
+also describes a traceback preference among tied alignments.
+Wheeler revisited the issue in 2002
+\cite[\S4, Figs.~12--13 and \S\S5.1--5.3]{w02}.
+The chapter identifies a strictly suboptimal local ancestor that is
+globally optimal, considers retaining tied preliminary solutions,
+and proposes virtual roots. The examples below test whether retaining
+all local ties is sufficient and distinguish unique alignments from
+unique concrete ancestors.
+
+Use global unit edit distance $e$ on strings, with one step per
+substitution, insertion or deletion including terminal indels.
+Wheeler's equal-cost down-pass aligns profiles whose columns are
+nonempty state sets. Inserting a gap supplies $\{-\}$. Two profiles
+are aligned with cost zero for intersecting state sets and one
+otherwise. The ancestral column is their intersection when nonempty
+and their union otherwise. Columns that are only a gap are removed.
+Write $W(P)$ for the concrete strings represented by profile $P$:
+choose one state in each column and erase all gaps.
+
+For two concrete strings $y,z$, a locally optimal ancestor $m$
+minimizes $e(y,m)+e(m,z)$. The minimum is $e(y,z)$ by the triangle
+inequality, since the choice $m=y$ attains it. The choice $m=z$
+also attains it. Thus a unique locally optimal concrete string
+is possible only when $y=z$, and positive unit edit distance then
+makes $y$ the unique word. This argument applies to any metric.
+A unique alignment traceback imposes no such restriction.
+
+\section{The best all-traceback score on three leaves}
+Let $I(y,z)=\{m:e(y,m)+e(m,z)=e(y,z)\}$ be the metric interval.
+With three leaves there is a single unrooted binary topology.
+Write $H(x;y,z)$ for the smallest down-pass cost attainable
+when the root is placed on the edge to $x$, so $y,z$ merge first.
+The minimum allows every optimal traceback in both merges.
+
+\begin{lemma}\label{l:profile}
+The optimal alignment cost of two profiles $P,Q$ in the equal-cost
+down-pass is
+\[
+  \min_{u\in W(P),\,v\in W(Q)}e(u,v).
+\]
+For two concrete strings $y,z$, the union of $W(P)$ over the profiles
+of all optimal tracebacks is exactly $I(y,z)$.
+\end{lemma}
+
+\begin{proof}
+In any profile alignment choose concrete states realizing the cost
+in each column. All choices are independent, so the two rows are
+concrete expansions in order, with optional gaps deleted. Removing
+double gaps produces an ordinary alignment at the same cost.
+Conversely choose concrete expansions and an ordinary alignment
+of their ungapped words. Restore the dropped optional positions as
+zero-cost gap steps in their specified positions relative to
+the retained symbols. At a gap run all the restored positions from
+one side can be taken before those from the other side. The retained
+columns have set costs at most their chosen concrete costs.
+This proves the first equality.
+
+In a fixed optimal alignment of $y,z$, each common symbol is forced
+at the ancestor, and each mismatch allows either endpoint state,
+including a possible gap. These choices realize two alignments
+with total cost $e(y,z)$, so their resulting word is in $I(y,z)$.
+For the converse, let $m$ belong to $I(y,z)$ and take an optimal
+alignment of $y$ with $m$ and one of $m$ with $z$. Synchronize the
+nongap symbols in the two $m$ rows. Refine their gap runs by
+concatenating the two runs and padding the other side with gaps.
+This gives three rows whose projections on the two edges keep
+their costs. Project to $y,z$ and remove double gaps. Its cost
+is between $e(y,z)$ and $e(y,m)+e(m,z)$ by the unit column
+triangle inequality. All these quantities are equal. Every column
+therefore has equality in its triangle inequality. The $m$ entry is
+a common endpoint when the endpoints agree and one of the two
+endpoints when they differ. In particular a double gap at the
+endpoints forces a gap at $m$. Thus the word $m$ is represented
+by the profile of this optimal traceback.
+\end{proof}
+
+\begin{theorem}\label{t:root}
+In Wheeler's equal-cost down-pass,
+\[
+        H(x;y,z)=e(y,z)+\min_{m\in I(y,z)}e(x,m).
+\]
+The minimum exact tree-alignment cost on the three-leaf tree is
+\[
+   E(x,y,z)=\min_m \bigl(e(x,m)+e(y,m)+e(z,m)\bigr).
+\]
+The all-traceback score equals $E(x,y,z)$ at every root if and only if
+each of the three pair intervals contains a minimizer of the
+unrestricted expression.
+\end{theorem}
+
+\begin{proof}
+The first merge costs $e(y,z)$ and its optimal profiles represent
+exactly $I(y,z)$ by Lemma~\ref{l:profile}. Merging a profile with the
+third leaf costs its least edit distance to a represented word.
+This gives the formula. Under exact tree alignment the central
+vertex can use any string. Subdividing an edge to insert a root
+cannot reduce the cost by the triangle inequality and cannot
+increase it because the new vertex can copy an endpoint.
+The fixed-root score is the same triple objective restricted
+to its pair interval. Each interval is finite, since any word on
+it has length at most $\min(|y|,|z|)+e(y,z)$. The unrestricted
+objective attains its minimum since it takes nonnegative integer
+values and is feasible at one of the leaf words. The equality
+criterion follows.
+\end{proof}
+
+The score can be computed directly in
+$O((1+|x|)(1+|y|)(1+|z|))$ arithmetic and comparison operations.
+Each state is a vector of consumed leaf lengths. A step consumes
+a nonempty subset of next symbols and emits gaps in the other rows.
+For the resulting column $(a,b,c)$, minimize lexicographically
+the total of pairs of contributions
+\[
+              \left(\mathbf 1_{b\ne c},\ \mathbf 1_{a\notin\{b,c\}}\right).
+\]
+The first component finds exactly the minimum cost on $y,z$,
+as any $y,z$ alignment can be padded to include $x$. Keeping
+that minimum forces the first-merge projection to be optimal.
+The second component uses a best allowed ancestral symbol in
+every column. These choices represent members of the first merge's
+profile, and the second component is their alignment cost to $x$.
+Conversely align any member of any optimal profile with $x$
+and synchronize the expansions as in Lemma~\ref{l:profile}.
+Each step of that alignment lifts to a column in the three leaf
+rows except for columns of all leaf gaps, which can be deleted.
+The resulting second component is no larger than that alignment
+cost. The components thus give precisely the two summands of
+the formula. Each prefix state has at most seven moves.
+If only the score is needed, slabs in the longest dimension
+give space proportional to the product of the two shorter
+prefix counts.
+
+There is a distinction between the effect of choosing one
+tied ancestor and variation in the global costs of tied
+ancestors. Suppose that at each of the three roots every
+word in its pair interval has the same distance to the third
+tip. Since each pair interval contains both its endpoints,
+the three pair distances must all equal one value $D$.
+The formula then gives the common rooted cost $2D$. Thus
+some variation among local ancestor costs is necessary for
+root dependence on three leaves. It is insufficient by itself.
+For the three homopolymers of lengths one, two and three,
+the first-merge interval with the two longer words contains
+both endpoint lengths, giving two different distances to the
+short tip. Every root score is nevertheless two.
+
+\section{Two exact witnesses}
+Take $x=\texttt{A}$, $y=\texttt{ACC}$, $z=\texttt{GGA}$. The
+pair distances are $e(x,y)=e(x,z)=2$ by length and
+$e(y,z)=3$. Their optimal alignments are unique. For $y,z$, a
+cost below three would need two substitutions or one deletion
+and one insertion with a common subsequence of length two.
+All three corresponding symbols differ, and the only common
+symbol is the single \texttt{A}. At cost three, an alignment
+using gaps would need one deletion and one insertion with at
+least one match in the two diagonal positions. The common
+\texttt{A} occurs first in $y$ and last in $z$, so such an
+alignment cannot match it with only one deletion and insertion.
+The optimal alignment is therefore diagonal. Its allowed
+ancestors are the eight distinct length-three words obtained
+from the three two-symbol sets; each is at edit distance at
+least two from $x$, and some have distance two. Thus $H(x;y,z)=5$.
+The other two rootings score $4$, since their intervals include
+$x$ and their total cannot be less than the unrestricted
+minimum. That minimum is $4$, attained by $m=x$ and bounded
+below by the ceiling of the half-sum of the pair distances.
+At the expensive root, substituting $m=x$ costs $4$ on the two
+cherry edges rather than the locally optimal $3$. Its cost
+to $x$ is zero, so this deliberately suboptimal local ancestor
+is globally optimal.
+
+An example with unique tracebacks at every vertex of every
+rooting uses
+\[
+     X=\texttt{GAACC},\qquad
+     Y=\texttt{GCCCCGGA},\qquad
+     Z=\texttt{CGACAAA}.
+\]
+For clarity the following table gives the pair alignment minima,
+traceback counts and root minima. The count concerns individual
+paths through the alignment grid, before merging or discarding
+columns.
+\[
+\begin{array}{c|rr|rr|r}
+\text{root edge}&\text{cherry cost}&\text{cherry count}&
+        \text{root cost}&\text{root count}&\text{total}\\\hline
+X&5&1&4&1&9\\
+Y&4&1&4&1&8\\
+Z&5&1&3&1&8
+\end{array}
+\]
+All entries follow by the global prefix recurrence on the two
+profiles. At each cell consider the three legal moves, add the
+cost of the resulting state sets, and take the minimum. Sum the
+traceback counts on ties. Keep the merged profile for the
+unique optimal path. This retains the optional-gap symbols
+of the cherry before applying the same recurrence at the root.
+The checker supplies the exact counts, cross-checks the
+three-leaf formula by lexicographic dynamic programming, and
+finds exact total cost $8$ by minimizing all three-leaf column
+parsimony costs. There is no choice of local traceback that
+changes either of the two rooted scores. The example retains
+ambiguity inside some ancestral columns, as every positive-cost
+cherry must for symmetric unit edits.
+
+\section{An explicit root-invariant regime}
+\begin{theorem}\label{t:high}
+Suppose all input words have the same positive length $L$.
+Use one cost $s>0$ for unequal letters, one cost $g>0$ for
+each indel, and the same costs on every branch. If $2g>Ls$,
+then every merge on every rooted binary tree has a unique
+diagonal alignment and a profile with no gap states. The
+down-pass score is $s$ times the fixed-coordinate Fitch
+score and is root-invariant. The bound is sharp for guaranteeing
+a diagonal-only optimal traceback for every input pair.
+\end{theorem}
+\begin{proof}
+Proceed inductively from the singleton leaf profiles. If the
+child profiles have no gap states and length $L$, any
+non-diagonal global alignment has at least one gap step on
+each side, hence cost at least $2g$. The diagonal costs
+at most $Ls$. Thus the trace is uniquely diagonal and the
+intersection/union rule never introduces gaps. The resulting
+per-column computation is Fitch parsimony \cite{fitch}.
+Its score is the symmetric discrete metric sum on the
+unrooted tree, which is unchanged by orientation or by
+inserting a degree-two root. For sharpness, take two length-$L$
+alternating strings on two symbols, starting with opposite
+symbols. Their diagonal costs $Ls$, while deleting the first
+symbol and adding a last symbol costs $2g$. When $2g\le Ls$
+there is an optimum with a gap step.
+\end{proof}
+
+Per-character virtual roots select the best of the rooted down-pass
+scores. Exact optimization on the unrooted edit tree is invariant
+under edge subdivision by Theorem~\ref{t:root}.
+
+\begin{thebibliography}{9}
+\bibitem{w96} W. Wheeler. Optimization alignment: the end of multiple
+sequence alignment in phylogenetics? \emph{Cladistics} 12, 1--9, 1996.
+\href{https://doi.org/10.1111/j.1096-0031.1996.tb00189.x}{DOI}.
+\bibitem{w02} W. Wheeler. Optimization alignment: down, up, error, and
+improvements. In \emph{Techniques in Molecular Systematics and Evolution},
+55--69, 2002. \href{https://doi.org/10.1007/978-3-0348-8125-8_3}{DOI}.
+\bibitem{fitch} W. Fitch. Toward defining the course of evolution:
+minimum change for a specific tree topology. \emph{Systematic Zoology}
+20, 406--416, 1971. \href{https://doi.org/10.1093/sysbio/20.4.406}{DOI}.
+\end{thebibliography}
+\end{document}

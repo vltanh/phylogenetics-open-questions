@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Rational weights cannot give sound Colless-like indices"
+  description: >-
+    Lean proof of Mir, Rotger and Rossello's conjecture that no natural-valued
+    weight function yields a sound Colless-like index. Rational values at internal
+    degrees 2,3,4 suffice; the leaf weight is arbitrary. An affine degree-minus-one
+    extension gives equal-leaf-count, equal-weight, nonisomorphic fully symmetric
+    trees whose binary join has index zero. All witness outdegrees are at most four.
+    The pinned Lean build and axiom audit passed.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["math.CO", "q-bio.PE"]
+  msc2020: ["05C05", "05A16", "92D15"]
+sources:
+  - title: "Rational weights cannot give sound Colless-like indices: an obstruction of maximum outdegree four"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "docs/paper.tex in mir2018.2-rational-colless-obstruction"
+    relationship: formalizes
+    note: "AI-assisted manuscript with matching verified Lean proofs."
+  - title: "Sound Colless-like balance indices for multifurcating trees"
+    authors: ["Arnau Mir", "Lucia Rotger", "Francesc Rossello"]
+    id: "doi:10.1371/journal.pone.0203401"
+    type: article
+    location: "PLoS ONE 13(9), e0203401 (2018), Sound Colless-like indices and Conclusions"
+    relationship: background
+    note: "Source definitions and natural-valued soundness conjecture; published sound weights are credited."
+    author_endorsement: not-contacted
+  - title: "Tree Balance Indices: A Comprehensive Survey"
+    authors: ["Mareike Fischer", "Lina Herbst", "Sophie Kersting", "Annemarie Luise Kuhn", "Kristina Wicke"]
+    id: "doi:10.1007/978-3-031-39800-1"
+    type: book
+    location: "Springer, 2023; Colless-like indices"
+    relationship: background
+    note: "Records the natural-valued conjecture as open."
+    author_endorsement: not-contacted
+status:
+  scope: >-
+    Lean proofs cover every numbered manuscript result. The main
+    theorem constructs actual finite rooted trees, uses unordered child isomorphism,
+    and proves zero for the actual recursive Colless-like index. The 225-cell
+    certificate is checked using ordinary exact arithmetic proofs. Seven independent
+    Palomar targets passed the Comparator with Lean and NanoDa.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: agent
+      framework: "ChatGPT multi-agent research"
+      tool_setup: "Primary-source research, mathematical proof development, Lean source review, exact Python checks, static definition/signature comparison, pinned Lean build and axiom audit, and Comparator replay."
+      prompting_notes: "Select long-standing theoretical combinatorics questions; produce a paper, matching Lean proofs, and a Palomar package."
+  notes: "AI-assisted formalization with independent agent review and kernel verification."
+fidelity:
+  divergences: >-
+    No mathematical model substitution. The source dissimilarity on nonempty tuples
+    is extended by zero on the empty tuple, which the recursive index never evaluates
+    at a leaf. The obstruction uses only vanishing on constant tuples. Child positions
+    are concrete, and the Iso relation permits arbitrary sibling permutations. The certified
+    block cardinality reindexes the same recursively defined codes by Fin blockCount,
+    which avoids expanding the concrete sum type during elaboration.
+review:
+  status: "agent-reviewed and kernel-verified"
+  reviewers: ["authoring agent", "coordinating agent"]
+  notes: "Mathematical and source review, exact computational checks, and static matching passed. The axiom audit covered 583 project declarations, and Lean and NanoDa accepted all seven Comparator targets."
+alignment:
+  namespace: "CollessObstructionChallenge"
+  statements:
+    - source: "Lemma 6: equal-leaf collision"
+      lean: "CollessObstructionChallenge.natural_word_collision"
+      module: "CollessObstruction.Solution"
+      status: proved
+    - source: "Lemma 7: affine cancellation"
+      lean: "CollessObstructionChallenge.affine_word_identity"
+      module: "CollessObstruction.Solution"
+      status: proved
+    - source: "Theorem 1: affine obstruction with actual trees and index"
+      lean: "CollessObstructionChallenge.affine_obstruction"
+      module: "CollessObstruction.Solution"
+      status: proved
+    - source: "Theorem 1: failure of soundness"
+      lean: "CollessObstructionChallenge.affine_not_sound"
+      module: "CollessObstruction.Solution"
+      status: proved
+    - source: "Corollary 2: natural-valued conjecture"
+      lean: "CollessObstructionChallenge.natural_not_sound"
+      module: "CollessObstruction.Solution"
+      status: proved
+    - source: "Corollary 2: only three internal rational values suffice"
+      lean: "CollessObstructionChallenge.rational_internal_not_sound"
+      module: "CollessObstruction.Solution"
+      status: proved
+    - source: "Corollary 2: all nonnegative rational weights"
+      lean: "CollessObstructionChallenge.rational_not_sound"
+      module: "CollessObstruction.Solution"
+      status: proved
+acknowledgements: "Lean 4, Mathlib, and the original problem authors."

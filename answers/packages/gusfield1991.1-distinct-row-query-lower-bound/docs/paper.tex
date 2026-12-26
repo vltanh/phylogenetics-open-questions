@@ -1,0 +1,369 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\title{Distinct taxa do not reduce the entry-query complexity of perfect phylogeny}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Gusfield asked in 1991 whether deciding binary perfect phylogeny still requires
+$\Omega(nm)$ entry queries when the $n$ rows of the $n\times m$ character matrix
+are pairwise distinct. We give a uniform affirmative answer for every
+$n\ge4$ and $m\ge n-1$. An explicit compatible matrix with distinct rows has
+$(n-2)m-1$ entries whose individual reversal both preserves distinctness and
+destroys rooted compatibility. Every correct adaptive decision tree must query
+all these entries on that matrix. For unknown ancestral states the same matrix
+gives the lower bound $(n-2)m-2$. A coupling argument extends each bound by the
+factor $1-2\varepsilon$ to expected queries of finite randomized mixtures with
+worst-case error at most $\varepsilon$. The construction, its exact cardinality,
+the preservation of the promise, the incompatibility witnesses, the adaptive
+query argument, and the randomized inequality are formalized in Lean.
+\end{abstract}
+
+\section{The question and its computational meaning}
+
+A binary character matrix records presence or absence of each character in each
+taxon. In the rooted perfect-phylogeny model, the ancestral state is zero and
+each character is gained once. Gusfield's linear-time algorithm decides whether
+the observations fit this model. His lower-bound adversary uses repeated taxon
+rows, and Section 1.3 of his paper explicitly leaves the distinct-row restriction
+open~\cite{gusfield}. This restriction matters because repeated observations
+can be removed before inference: an input-size lower bound should survive that
+basic preprocessing if it is to describe the cost of analyzing genuinely
+different observations.
+
+We work in the entry-query model of the original lower-bound argument. A query
+reveals one binary matrix entry; its location may depend on all answers obtained
+so far. Computation between queries is free. The algorithm is promised that the
+rows are pairwise distinct and need only be correct on matrices satisfying this
+promise. We construct a single positive instance at each pair of dimensions
+and show that changing any of almost all its entries gives a negative instance
+that still satisfies the promise.
+
+There is a necessary dimensional qualification. A rooted-compatible matrix
+with distinct rows has at most $m+1$ rows, as proved below. Thus dimensions
+$n>m+1$ admit immediate rejection from the promise alone. Our lower bounds
+cover the whole remaining dimension range for $n\ge4$.
+
+The consequence is a query lower bound, not an NP-hardness result. It establishes
+that removing duplicate taxa does not permit sublinear-in-input-size recognition
+in this access model. It does not assert the same bound for an instruction that
+reads a packed word of many bits, or for a property-testing task that may accept
+inputs a small Hamming distance from compatibility. The negative instances here
+are deliberately at distance one from a positive instance.
+
+\paragraph{Relationship to earlier work.}
+The characterization and recognition algorithm are due to
+Gusfield~\cite{gusfield}; we do not replace either. The method of turning
+sensitive coordinates into decision-tree lower bounds belongs to the standard
+query-complexity framework, including the sensitivity and block-sensitivity
+theory of Nisan~\cite{nisan}; Buhrman and de Wolf~\cite{buhrman} survey this
+framework. The contribution is a promise-preserving, almost fully sensitive
+family of perfect-phylogeny matrices, its exact size, and its rooted and
+unrooted consequences. Targeted searches for the distinct-row question and
+perfect-phylogeny entry-query lower bounds did not identify an earlier answer;
+this draft makes no claim to an exhaustive bibliographic review of all
+subsequent perfect-phylogeny algorithms.
+
+\paragraph{Scope of the formalization.}
+We use the standard equivalent characterizations of perfect phylogeny by column
+supports and by forbidden gametes. These are definitions of compatibility in
+both the paper and the Lean development. Their equivalence to evolutionary
+trees is the published characterization, rather than a newly formalized graph
+theorem. All numbered mathematical statements below, including the query
+models to which they apply, have Lean proofs listed in Section~\ref{sec:lean}.
+
+\section{A matrix with many promise-preserving sensitive entries}
+
+Index rows by $0,\ldots,n-1$ and columns by $0,\ldots,m-1$. The support of
+column $j$ is $O_j=\{i:M_{ij}=1\}$. Define \emph{rooted compatibility} by
+requiring for every two columns that their supports are nested or disjoint.
+Equivalently, no two columns contain all three row patterns $11,10,01$.
+Define \emph{unrooted compatibility} by excluding all four patterns
+$11,10,01,00$ on every pair of columns. These are respectively the directed
+criterion in~\cite{gusfield} and the Four-Gametes Theorem, stated explicitly
+in Gusfield's later exposition~\cite{treesfirst}, Theorem~1.3.2.
+
+\begin{lemma}[Feasible dimensions]\label{lem:dimension}
+If an $n\times m$ matrix has distinct rows and is rooted compatible, then
+$n\le m+1$. Consequently, if $n>m+1$, every promised input is negative.
+\end{lemma}
+\begin{proof}
+Assign the zero row, if present, a special symbol. For every nonzero row $i$,
+choose a column $j$ of smallest support cardinality among those containing $i$.
+If another column $k$ contains $i$, its support intersects $O_j$. Nestedness
+and minimality imply $O_j\subseteq O_k$: if instead $O_k\subseteq O_j$,
+minimality forces equality. Therefore two rows assigned the same column
+have identical character vectors. Distinctness makes this assignment
+injective into the $m$ columns plus the special symbol.
+\end{proof}
+
+For $n\ge4$ and $m\ge n-1$, put
+\[
+ t_j=\min(j,n-2),\qquad
+ B_{ij}=\mathbf1\{i\le t_j\}.
+\]
+The first $n-1$ columns are the successive nonempty proper initial segments
+of the row set. Further columns repeat the last of these segments.
+For example, the $5\times6$ matrix is
+\[
+ B=\begin{pmatrix}
+ 1&1&1&1&1&1\\
+ 0&1&1&1&1&1\\
+ 0&0&1&1&1&1\\
+ 0&0&0&1&1&1\\
+ 0&0&0&0&0&0
+ \end{pmatrix}.
+\]
+If $e$ is an entry, write $B^e$ for the matrix with that entry reversed.
+
+\begin{lemma}\label{lem:base}
+The matrix $B$ has distinct rows and is rooted compatible, and hence unrooted
+compatible.
+\end{lemma}
+\begin{proof}
+The column supports are nested. If $i<k$, column $i$ exists because
+$i\le n-2<m$, and it contains a one in row $i$ and a zero in row $k$.
+Thus the rows are distinct. Nested or disjoint supports cannot exhibit all
+four gametes.
+\end{proof}
+
+For $0\le a<n-2$ and $0\le j<m$, define
+\[
+ r(a,j)=\begin{cases}a,&a<t_j,\\a+2,&a\ge t_j,\end{cases}
+ \qquad e(a,j)=(r(a,j),j).
+\]
+Let $C_R$ consist of these entries except $e(0,1)$, and let $C_U$ be
+$C_R$ with $e(n-3,n-3)$ also removed. Both exceptional parameters exist
+under the stated dimension assumptions, and they are different.
+
+\begin{lemma}\label{lem:card}
+The map $(a,j)\mapsto e(a,j)$ is injective. Consequently,
+\[
+ |C_R|=(n-2)m-1,\qquad |C_U|=(n-2)m-2.
+\]
+\end{lemma}
+\begin{proof}
+Different columns remain different. Within a column, the first part of the row
+map takes values below $t_j$, whereas the second part takes values at least
+$t_j+2$; each part is injective. There are $(n-2)m$ parameter pairs before
+the one or two indicated deletions.
+\end{proof}
+
+\begin{lemma}\label{lem:distinct}
+For every candidate entry $e(a,j)$, including the two exceptional entries,
+the rows of $B^{e(a,j)}$ remain distinct.
+\end{lemma}
+\begin{proof}
+Each row of $B$ is nondecreasing from left to right. If $a<t_j$, reversing
+entry $(a,j)$ produces a zero in column $j$ after an unchanged one in
+column $a<j$. If $a\ge t_j$, then $t_j=j$ since $a<n-2$; reversing the
+entry in row $a+2$ produces a one in column $j$ before an unchanged zero
+in column $j+1$. This next column exists since $j\le a\le n-3$ and
+$m\ge n-1$. In either case the changed row is not any original row, while
+all unchanged rows remain different by Lemma~\ref{lem:base}.
+\end{proof}
+
+\begin{theorem}[Sensitive entries]\label{thm:sensitive}
+For every $e\in C_R$, the matrix $B^e$ has distinct rows and is not rooted
+compatible. For every $e\in C_U$, it has distinct rows and is not unrooted
+compatible.
+\end{theorem}
+\begin{proof}
+Distinctness is Lemma~\ref{lem:distinct}. There are two types of reversal.
+
+\emph{Deleting a one.} Here $r=a<t_j$. Write $t=t_j$. Since the pair
+$(a,j)=(0,1)$ is excluded, $t\ge2$: the only smaller positive threshold
+permitting $a<t$ is $t=1$, which forces $j=1$ and $a=0$. Compare columns
+$j$ and $t-1$. They exhibit patterns $01$ in row $a$, $10$ in row $t$,
+and $11$ in row $1$ if $a=0$, or in row $0$ otherwise. These rows are
+unchanged except for the intended reversal. The last row $n-1$ is still
+zero in both columns, giving $00$ as well. Thus the reversal violates both
+compatibility criteria.
+
+\emph{Adding a one.} Here $r=a+2\ge t_j+2$, so $t_j=j$. Compare columns
+$j$ and $j+1$. Row $0$ gives $11$, row $r$ gives $10$, and row $j+1$
+gives $01$. Hence rooted compatibility fails. If $r\ne n-1$, the last row
+still gives $00$. If $r=n-1$, use row $n-2$ for $00$; this works unless
+$j=n-3$. That excluded case is precisely
+$(a,j)=(n-3,n-3)$, the additional deletion defining $C_U$.
+\end{proof}
+
+\section{Adaptive and randomized algorithms}
+
+A deterministic query tree has Boolean answers at its leaves and an entry
+address at each internal node; its two outgoing edges correspond to the two
+possible entry values. Let $V(T,M)$ denote the set of entries visited when
+$T$ runs on matrix $M$, and let $Q(T,M)$ count queries, including repeats.
+Thus $|V(T,M)|\le Q(T,M)$.
+
+\begin{lemma}[Indistinguishability]\label{lem:queries}
+If matrices $M$ and $N$ agree on $V(T,M)$, their runs in $T$ give the same
+answer. If $M$ is a positive promised input, and reversing every entry of
+a set $C$ produces a negative promised input, then every correct query tree
+visits every member of $C$ on $M$ and $Q(T,M)\ge |C|$.
+\end{lemma}
+\begin{proof}
+Induct on the query tree. At an internal node, the observed bit is the same,
+so both runs select the same subtree; agreement persists on that subtree's
+visited entries. For the second assertion, if $e\in C$ is unvisited on $M$,
+then $M^e$ agrees with $M$ on all visited entries and receives the same answer.
+This contradicts correctness on the two promised inputs. The query count is
+at least the number of distinct visited entries.
+\end{proof}
+
+\begin{theorem}[Deterministic lower bounds]\label{thm:det}
+For $n\ge4$ and $m\ge n-1$, every deterministic entry-query algorithm correct
+on all distinct-row inputs uses at least $(n-2)m-1$ queries on $B$ to decide
+rooted compatibility. For unrooted compatibility it uses at least
+$(n-2)m-2$ queries on the same $B$.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:queries} to the positive input in Lemma~\ref{lem:base},
+the sensitive entries in Theorem~\ref{thm:sensitive}, and the cardinalities in
+Lemma~\ref{lem:card}.
+\end{proof}
+
+For randomization, fix a finite seed set $S$, nonnegative real weights
+$w_s$ summing to one, and a deterministic query tree $T_s$ for every seed.
+This permits arbitrary real probabilities, rather than only uniform seeds.
+Its error probability and expected cost are the corresponding weighted sums.
+The theorem below concerns exactly this finite-mixture model; it does not
+need an unformalized reduction from an unrestricted probabilistic machine.
+
+\begin{lemma}[Coupling inequality]\label{lem:coupling}
+Suppose the mixture's error is at most $\varepsilon$ on a positive input $M$
+and on each negative input $M^e$ for $e\in C$. Then
+\[
+ \PP(e\in V(T_s,M))\ge1-2\varepsilon\quad(e\in C),\qquad
+ \EE Q(T_s,M)\ge (1-2\varepsilon)|C|.
+\]
+\end{lemma}
+\begin{proof}
+Use the same seed on the two inputs. If the run on $M$ never queries $e$,
+the answers are equal by Lemma~\ref{lem:queries}, so at least one run is
+incorrect. For each seed the sum of the two error indicators and the
+indicator of querying $e$ is therefore at least one. Multiplication by
+$w_s$ and summation give the first inequality. Summing this inequality over
+$e\in C$, exchanging the two finite sums, and observing that the number
+of visited entries from $C$ is at most the number of queries give the second.
+\end{proof}
+
+\begin{theorem}[Randomized lower bounds]\label{thm:rand}
+Let a finite randomized mixture have error at most $\varepsilon$ on every
+distinct-row input. At $B$, its expected number of queries is at least
+\[
+ (1-2\varepsilon)((n-2)m-1)
+\]
+for rooted compatibility, and at least
+\[
+ (1-2\varepsilon)((n-2)m-2)
+\]
+for unrooted compatibility. In particular, each fixed
+$0\le\varepsilon<1/2$ retains an $\Omega(nm)$ lower bound throughout
+$n\ge4$, $m\ge n-1$.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:coupling} to $C_R$ or $C_U$, using
+Theorem~\ref{thm:sensitive} and Lemma~\ref{lem:card}. For the order statement,
+$n-2\ge n/2$ and $nm\ge12$, so
+$(n-2)m-2\ge nm/2-2\ge nm/3$.
+\end{proof}
+
+\section{Verification and remaining questions}\label{sec:lean}
+
+The Lean project uses Lean and Mathlib \code{v4.37.0-rc1}. The matrix entries
+are Booleans, rows and columns are finite types, the sensitive entry sets are
+explicit finite sets, and the algorithm is the inductive type
+\code{QueryTree}. The randomization weights are real numbers. The following
+table maps every numbered result to its proof declarations; auxiliary lemmas
+implement the same proof steps given above.
+
+The complete project builds. The audited proofs use only the standard axioms
+\code{propext}, \code{Classical.choice}, and \code{Quot.sound}.
+Palomar Comparator accepts all four submitted statements, and both the Lean
+default kernel and the independent Nanoda kernel accept the solution.
+These checks passed on 29 November 2026 in
+\href{https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46270754720/job/141370894995}{the recorded CI job}.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.20\linewidth}p{0.73\linewidth}@{}}
+\toprule
+Paper result & Lean declarations in namespace \code{DistinctRows}\\
+\midrule
+Lemma~\ref{lem:dimension} & \code{rooted\_dimension\_bound},
+\code{no\_rooted\_above\_dimension}\\[2pt]
+Lemma~\ref{lem:base} & \code{staircase\_rooted}, \code{staircase\_distinct},
+\code{rooted\_implies\_unrooted}\\[2pt]
+Lemma~\ref{lem:card} & \code{candidateCell\_injective}, \code{rootedCells\_card},
+\code{unrootedCells\_card}\\[2pt]
+Lemma~\ref{lem:distinct} & \code{candidate\_flip\_distinct}\\[2pt]
+Theorem~\ref{thm:sensitive} & \code{rooted\_sensitive}, \code{unrooted\_sensitive}\\[2pt]
+Lemma~\ref{lem:queries} & \code{QueryTree.run\_eq\_of\_agree},
+\code{sensitive\_subset\_visited}, \code{sensitive\_query\_lower\_bound}\\[2pt]
+Theorem~\ref{thm:det} & \code{rooted\_query\_lower\_bound},
+\code{unrooted\_query\_lower\_bound}\\[2pt]
+Lemma~\ref{lem:coupling} & \code{queryMass\_lower\_bound},
+\code{randomized\_sensitive\_lower\_bound}\\[2pt]
+Theorem~\ref{thm:rand} & \code{rooted\_randomized\_lower\_bound},
+\code{unrooted\_randomized\_lower\_bound}, \code{uniform\_linear\_bound}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The Palomar challenge states the four principal query bounds, using the same
+definitions as the library; its solution imports the proofs and restates those
+statements exactly. The challenge deliberately contains proof placeholders,
+whereas the proof library and solution contain none. An audit lists the axioms
+of the submitted theorems. The independent Python script checks the entire
+explicit sensitivity construction for several small dimensions; it is a check
+of the implementation, not a substitute for the uniform Lean proofs.
+
+The original rooted distinct-row question is answered in its entry-query
+model. We do not determine the exact worst-case query complexity, since the
+lower bounds still differ from the trivial $nm$-query upper bound. Other
+potential extensions include additional promises on the columns, compressed
+input representations, and quantitative property testing. They are separate
+questions, not prerequisites of the result proved here.
+
+\paragraph{Authorship and review.}
+The construction, manuscript, and Lean formalization were prepared with
+OpenAI Codex at the maintainer's request. The kernel checks the formal
+statements; equivalence to biological terminology uses the explicitly cited
+published characterization. This is a research draft requiring independent
+mathematical and bibliographic review.
+
+\begin{thebibliography}{9}
+\bibitem{gusfield}
+D. Gusfield, Efficient algorithms for inferring evolutionary trees,
+\emph{Networks} \textbf{21} (1991), 19--28.
+\href{https://doi.org/10.1002/net.3230210104}{doi:10.1002/net.3230210104}.
+Author's accessible manuscript:
+\url{https://csiflabs.cs.ucdavis.edu/~gusfield/nperfect.pdf}.
+
+\bibitem{treesfirst}
+D. Gusfield, \emph{Trees First}, author's chapter manuscript, Section~1.3,
+Theorem~1.3.2, available from
+\url{https://www.cs.ucdavis.edu/~gusfield/cs224f11/perfect224.pdf}.
+
+\bibitem{nisan}
+N. Nisan, CREW PRAMs and decision trees,
+\emph{SIAM Journal on Computing} \textbf{20} (1991), 999--1007.
+\href{https://doi.org/10.1137/0220062}{doi:10.1137/0220062}.
+
+\bibitem{buhrman}
+H. Buhrman and R. de Wolf, Complexity measures and decision tree complexity:
+a survey, \emph{Theoretical Computer Science} \textbf{288} (2002), 21--43.
+\href{https://doi.org/10.1016/S0304-3975(01)00144-X}{doi:10.1016/S0304-3975(01)00144-X}.
+\end{thebibliography}
+\end{document}

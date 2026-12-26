@@ -1,0 +1,134 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.88in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\E}{\mathbb E}
+\title{Likelihood and parameter-volume order can disagree on free-length quartets}
+\author{OpenAI Codex\\Research direction by The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We disprove a general monotonic relation between a topology's optimized likelihood and the determinant of its estimated parameter covariance. Two binary symmetric quartets fitted to the same site frequencies have unique interior optima with all five lengths free. The better likelihood has the smaller covariance determinant, whether the covariance uses inverse observed information, inverse score products, or a sandwich. An exact rational interval certificate and stability of the optima give an open set of counterexamples and actual finite alignments. When instead the four pendant fidelities are fixed to a common value, an exact formula explains an interior regime where the original trend does hold.
+\end{abstract}
+
+\section{The question and comparison}
+Waddell, Kishino and Ota \cite[\S3.2, pp.~85--87]{wko} compare candidate tree likelihoods with covariance volume in a determinant correction to BIC. Their example usually gives higher \(\log\det V\) for better fitted trees, and they ask how generally the trend holds. Their \(V\) is the inverse of an information matrix, for which they also mention products of site scores. We compare both at the maximum likelihood fit in fixed physical branch-length coordinates. Marginal likelihood approximations for phylogenetic topologies require a prior and regularity conditions \cite[the Laplace approximation subsection]{magee}. The result below is about the covariance-volume trend and its implication for the sign of the regular Laplace correction under equal local prior densities.
+
+Use a binary symmetric continuous-time model with fair stationary root. An edge of length \(t\) has fidelity \(e^{-2t}\). Its child spin equals its parent spin times an independent sign of that mean. Consider the quartet split \(ij\mid kl\) with pendant fidelities \(a,b,c,d\) in that order and internal fidelity \(h\), all in \((0,1)\). A simultaneous sign reversal leaves the probability unchanged, so we group complementary patterns. The complement classes are equivalent to the familiar CFN split-pattern spectrum \cite[\S2]{matsen}. Their probabilities are twice the probabilities of their representatives. Using class likelihoods adds the same per-site constant to both raw log likelihoods and does not change their derivatives.
+
+\section{A global fitting criterion}
+For a fixed split set
+\[
+ U=X_iX_j,\qquad V=X_kX_l,\qquad W=X_iX_k.
+\]
+These three signs identify each complement class. The marginal signs \(U,V\) are independent in the model, with means \(r=ab\) and \(s=cd\). Conditional on \(U=u,V=v\),
+\begin{equation}
+ m_{uv}=\E[W\mid U=u,V=v]=h\frac{a+u b}{1+u r}\frac{c+v d}{1+v s}.
+ \label{eq:cond}
+\end{equation}
+Indeed, each pair sign uses just the two pendant noises at its own cherry. Given their product, the first noise's conditional mean is \((a+ub)/(1+uab)\). The two pendant conditional means multiply with the independent internal mean. Thus in the model \(m_{uv}\) has rank one as a \(2\times2\) matrix.
+
+Let \(p\) be any strictly positive empirical distribution on the eight classes. Compute \(r,s\) now as its marginal means, and \(m_{uv}\) as its four conditional means. Suppose \(r,s\in(0,1)\), \(z=m_{++}>0\), and \(m_{--}m_{++}=m_{-+}m_{+-}\). Define
+\[
+ x=m_{-+}/z,\quad y=m_{+-}/z,\qquad
+ D_r=(1+r)^2-x^2(1-r)^2,\quad D_s=(1+s)^2-y^2(1-s)^2 .
+\]
+For \(D_r,D_s>0\), put \(u_+=2\sqrt{r/D_r}\) and \(v_+=2\sqrt{s/D_s}\). The inverse parameter formulas are
+\begin{equation}
+ a,b=\frac{u_+}{2}\big((1+r)\mathbin{\pm}(1-r)x\big),\quad
+ c,d=\frac{v_+}{2}\big((1+s)\mathbin{\pm}(1-s)y\big),\quad
+ h=\frac{z}{u_+v_+}.
+ \label{eq:inverse}
+\end{equation}
+
+\begin{lemma}[Rank-one conditional fit]\label{lem:fit}
+If these reconstructed fidelities all lie in \((0,1)\), they give the unique global maximum for the split, even over its closed fidelity box \([0,1]^5\). The fitted probability of \((u,v,w)\) is \((1+ur)(1+vs)(1+w m_{uv})/8\).
+\end{lemma}
+\begin{proof}
+The likelihood decomposes as the two marginal sign likelihoods plus one conditional sign likelihood for every \((u,v)\). Each term is maximized by the corresponding empirical mean. The two marginal fits and the four conditional fits are all attained by \eqref{eq:inverse}. For example \((a+b)^2-(a-b)^2=4r\) forces \(u_+\), because \(a+b=(1+r)u_+\) and \(a-b=(1-r)x u_+\). Similarly the right pair and the internal fidelity are forced. The positive empirical distribution makes the optimizing sign means unique. An alternative maximum anywhere in the closed box would have those same means, and a zero probability would give log likelihood \(-\infty\). Positive \(r,s,z\) force the uniquely reconstructed parameters also for a candidate in the closed box. Hence the calculated interior fit is the only global maximum.
+\end{proof}
+
+\section{Information in length coordinates}
+Write \(H\) for negative Hessian of log likelihood per site at the fit and \(G\) for the empirical mean of the outer products of individual site scores there. We first use the smooth coordinates \((r,s,x,y,z)\) around the fit in Lemma~\ref{lem:fit}. The conditional means are \(z,zx,zy,zxy\), with \(x\) attached to \(u=-1\) and \(y\) to \(v=-1\). Write \(p_{uv}\) for the empirical marginal weight and let
+\[
+ C=\sum_{u,v} \frac{p_{uv}}{1-m_{uv}^2}\nabla m_{uv}\nabla m_{uv}^{\mathsf T},
+\]
+where the gradient acts on \((x,y,z)\). The fitted conditional residuals vanish within each \((u,v)\), so \(C\) is both the conditional Hessian block and the conditional score-product block. It is positive definite since the gradients at \(++,-+,+-\) span three dimensions for \(z>0\). The two marginal blocks of \(H\) have diagonal entries \(1/(1-r^2)\) and \(1/(1-s^2)\) and zero cross entry. In \(G\) the marginal scores are \((U-r)/(1-r^2)\) and \((V-s)/(1-s^2)\), so their cross entry is \((d_4-rs)/((1-r^2)(1-s^2))\), with \(d_4=\E_p UV\). Marginal-to-conditional score cross entries vanish by conditioning. Therefore \(\det G/\det H=1-(d_4-rs)^2/((1-r^2)(1-s^2))=B\), with \(B>0\) because all four pairs have positive empirical mass.
+
+The determinant for the change from physical lengths to \((r,s,x,y,z)\) has absolute value
+\begin{equation}
+ J=\frac{4rD_r}{1-r^2}\frac{4sD_s}{1-s^2}(2z).
+ \label{eq:jac}
+\end{equation}
+For one cherry, write \(x=((1+r)/(1-r))(a-b)/(a+b)\) and use \(a'= -2a\) in its length and \(b'=-2b\) in its length. The two derivatives of \(r\) are both \(-2r\). The difference of the two length derivatives of \(x\) eliminates the derivative of \((1+r)/(1-r)\) and yields the absolute two-dimensional determinant \(16 r^2(1+r)/((a+b)^2(1-r))=4rD_r/(1-r^2)\). The other cherry gives the other factor. The internal length derivative of \(z\) is \(-2z\) and the other four coordinates do not depend on internal length. The score equation cancels second derivatives of the coordinate map in transforming the Hessian. Thus in the physical branch lengths,
+\begin{equation}
+ \det H=\frac{J^2\det C}{(1-r^2)(1-s^2)},\qquad
+ \det G=B\det H,\qquad
+ \det(H^{-1}GH^{-1})=B/\det H .
+ \label{eq:curvature}
+\end{equation}
+
+\section{An open set of reversals}
+Let \(A=12\mid34\) and \(B_0=13\mid24\). Define a distribution by the conditional means of split \(A\) in \eqref{eq:cond} with fidelities
+\[
+ (a,b,c,d,h)=(9/10,9/10,2/5,4/5,2/5),
+\]
+and give \(U,V\) the joint probabilities \((1+ur+vs+uv\tau)/4\), with \(r=81/100\) and \(s=8/25\). In the other split the three signs have different labels but are obtained from the same eight empirical classes. In this new ordering let
+\[
+ R(\tau)=m_{--}m_{++}-m_{-+}m_{+-}.
+\]
+The rational endpoints \(0.3873014828\) and \(0.3873014830\) have strictly positive and negative residuals, respectively. All eight probabilities stay positive throughout this interval. By continuity there is an interior \(\tau_*\) with \(R(\tau_*)=0\). For split \(A\) the rank-one condition already holds throughout. The following rigorous enclosures, valid for every such root, suffice to compare the two global optima.
+\[
+\begin{array}{lrr}
+\toprule
+ \text{per-site quantity}& A & B_0\\
+\midrule
+\text{fitted log likelihood} & > -1.5985 & < -1.6386\\
+\det H & > 1.6381 & < 1.1062\\
+\det G & > 1.54 & < 0.97\\
+\det(H^{-1}GH^{-1}) & < 0.59 & > 0.77\\
+\bottomrule
+\end{array}
+\]
+
+The accompanying rational certificate permutes the complement classes to get both parity tables. It computes the residual signs exactly. For the whole interval it encloses each factor of the inverse in \eqref{eq:inverse} by testing positivity and the squares of the five fidelities directly, so it needs no rounded square root. It then evaluates \eqref{eq:curvature} by rational interval arithmetic. For the likelihood bounds, scale each positive logarithm argument into \([1,2]\) by powers of two. With \(u=(t-1)/(t+1)\) on that interval, use the first 20 terms of \(\log t=2\sum_{j\ge0}u^{2j+1}/(2j+1)\) and bound the omitted terms by \(2u^{41}/(41(1-u^2))\). The resulting comparisons are strict before any decimal output.
+
+\begin{theorem}[Reversal with all lengths free]\label{thm:reversal}
+There is an open set of positive quartet site-class distributions for which the two stated topologies have unique interior maximum likelihood fits with all five edge lengths free. The better likelihood has the smaller determinant of each of \(H^{-1}\), \(G^{-1}\), and \(H^{-1}GH^{-1}\) in length coordinates. Some finite alignments, and all their exact replications, have this property.
+\end{theorem}
+\begin{proof}
+At the certified root both fits meet Lemma~\ref{lem:fit}. The strict intervals prove all four required orderings. At each optimum the Hessian is negative definite. The implicit function theorem gives a smooth locally unique fit as the empirical weights vary near this point. These fits remain globally unique there. To see this, use the compact fidelity box. Since every empirical probability stays bounded away from zero, candidates assigning probability sufficiently close to zero to any class have strictly worse log likelihood, uniformly on a small empirical neighborhood. On the remaining compact set the objective is jointly continuous. Any sequence of global optima as the empirical distribution tends to the witness has subsequential limits, and every such limit must be a global optimum at the witness. Its unique interior optimum is the only possible limit. Hence all nearby global optima lie in the implicit function neighborhood. The likelihoods and determinant comparisons are continuous there. Positive rational probability vectors are dense, so choose one in the common neighborhood and realize its counts on an alignment. Replication multiplies the log likelihoods and total information by the same sample-size factor, preserving the comparison.
+\end{proof}
+
+With equal local length prior densities, the regular log-Laplace odds correction to the dimension-corrected maximized log-likelihood odds is \(-\tfrac12\log(\det H_A/\det H_{B_0})\) to leading order. In this example it reduces the odds of the better fitted tree. A coordinate change multiplies the raw covariance volume by a Jacobian factor and the prior density by its reciprocal. Their product in the Laplace term is invariant. The example uses the same physical length convention on both trees.
+
+\section{A regime where the observed trend holds}
+When the four pendant fidelities are fixed to a common value \(a\), let \(x=a^2\), \(C_0=(1+x)^2\) and \(C_1=(1-x)^2\). For topology \(j\), the constant complement class has probability \((C_0+4xh)/8\), its concordant split class \((C_0-4xh)/8\), and each other split class \(C_1/8\). The singleton classes have probabilities independent of the candidate and \(h\). Let \(N_0\) and \(N_j\) be the counts for the constant and concordant classes.
+
+\begin{theorem}[Fixed equal pendants]\label{thm:equal}
+In the fixed equal-pendant regime, among interior fits a larger concordant count \(N_j\) gives a higher optimized log likelihood and larger inverse observed information for the internal length.
+\end{theorem}
+\begin{proof}
+Differentiation in \(h\) gives \(4x\widehat h=C_0(N_0-N_j)/(N_0+N_j)\). At an interior fit \(0<N_j<N_0\). Evaluating the log likelihood as a function of the concordant count \(n\) on a fixed alignment, up to terms shared by candidates, gives
+\[
+ N_0\log\frac{2C_0 N_0}{N_0+n}+n\log\frac{2C_0 n}{N_0+n}-n\log C_1 .
+\]
+Its derivative is \(\log(2C_0n/(C_1(N_0+n)))>0\), since \(C_0-4x\widehat h>C_0-4x=C_1\). The count interval between any two interior candidates also stays interior. For internal length \(t=-\log h/2\) the observed information, at the fit, is
+\[
+ (N_0-N_j)^2(1/N_0+1/N_j).
+\]
+Both positive factors decrease as \(N_j\) increases, so the inverse information increases.
+\end{proof}
+
+The free-length reversal answers the general ordering question. It does not quantify how commonly the trend holds on any particular ensemble of real or simulated alignments.
+
+\begin{thebibliography}{9}
+\bibitem{wko} P. J. Waddell, H. Kishino and R. Ota. Very fast algorithms for evaluating the stability of ML and Bayesian phylogenetic trees from sequence data. \emph{Genome Informatics} 13 (2002), 82--92. \href{https://doi.org/10.11234/gi1990.13.82}{DOI}.
+\bibitem{matsen} F. A. Matsen. Fourier transform inequalities for phylogenetic trees. \emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics} 6 (2009), 89--95. \href{https://doi.org/10.1109/TCBB.2008.68}{DOI}.
+\bibitem{magee} M. Fourment et al. 19 dubious ways to compute the marginal likelihood of a phylogenetic tree topology. \emph{Systematic Biology} 69 (2020), 209--220. \href{https://doi.org/10.1093/sysbio/syz046}{DOI}.
+\end{thebibliography}
+\noindent\textbf{Attribution.} Peter J. Waddell, Hirohisa Kishino and Rissa Ota formulated the question. The-Anh Vu-Le directed the research. OpenAI Codex developed the proof, interval certificate and draft Lean statements. The proof bodies in the Lean draft are unfinished.
+\end{document}

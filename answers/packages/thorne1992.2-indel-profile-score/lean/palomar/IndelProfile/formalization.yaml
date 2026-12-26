@@ -1,0 +1,235 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Indel-rate profiling and the cost of fixing base frequencies in statistical alignment
+  description: For stationary TKF91 every positive-likelihood interior local maximum with a free substitution
+    mixture satisfies $\lambda/\mu=N/(N+2)$ at total length $N$. With a fixed transition matrix a singleton
+    row can violate conditional stationarity at this ratio. For homogeneous TKF92 with positive fragment continuation,
+    explicit pairs of length $16k$ per row have unrestricted likelihood supremum at least $(101/100)^k$ times
+    the supremum at pooled base frequencies for $k\ge6$, even after optimizing the remaining parameters. The
+    loss concerns the global joint likelihood in the homogeneous fragment model. The construction isolates the
+    cost of pooled composition even with a free birth rate. It leaves open the separate cost of the rate restriction
+    at positive continuation, typical sampling bias and uncertainty calibration.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.ST
+  msc2020:
+  - 92D15
+  - 62F10
+sources:
+- title: Indel-rate profiling and the cost of fixing base frequencies in statistical alignment
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: https://github.com/vltanh/phylogenetics-open-questions/blob/main/answers/packages/thorne1992.2-indel-profile-score/docs/paper.pdf
+  relationship: other
+  note: Lean proves the TKF91 recurrence and score results and the TKF92 profile inequalities for finite distributions
+    of pairings with the prescribed probability of singleton fragments and no indels. It derives the substitution
+    expansion and the likelihood lower bound. The paper identifies these distributions from the continuous-time
+    model and interprets the suprema.
+- title: 'Inching toward reality: An improved likelihood model of sequence evolution'
+  authors:
+  - Jeffrey L. Thorne
+  - Hirohisa Kishino
+  - Joseph Felsenstein
+  id: doi:10.1007/BF00163848
+  type: article
+  location: Journal of Molecular Evolution 34 (1992), 3–16
+  relationship: background
+  author_endorsement: not-contacted
+  note: Section 4.1 and Eq.12 supply the original question and rate-ratio shortcut.
+- title: 'Statistical Alignment: Recent Progress, New Applications, and Challenges'
+  authors:
+  - Gerton Lunter
+  - Alexei J. Drummond
+  - István Miklós
+  - Jotun Hein
+  type: article
+  location: https://www.cs.auckland.ac.nz/~alexei/2005_Lunter_etal_bookchapter.pdf
+  relationship: background
+  author_endorsement: not-contacted
+  note: The mean-length prescription and signed TKF91 recurrence are credited prior work.
+related_formalizations: []
+status:
+  scope: Lean proves the TKF91 recurrence and score results and the TKF92 profile inequalities for finite distributions
+    of pairings with the prescribed probability of singleton fragments and no indels. It derives the substitution
+    expansion and the likelihood lower bound. The paper identifies these distributions from the continuous-time
+    model and interprets the suprema. The loss concerns the global joint likelihood in the homogeneous fragment
+    model. The construction isolates the cost of pooled composition even with a free birth rate. It leaves open
+    the separate cost of the rate restriction at positive continuation, typical sampling bias and uncertainty
+    calibration.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    models:
+    - OpenAI ChatGPT (runtime model identifier not recorded)
+    framework: OpenAI Codex
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared container
+    prompting_notes: Indel-rate profiling and the cost of fixing base frequencies in statistical alignment
+  spend_usd: not tracked
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+fidelity:
+  divergences: Lean proves the TKF91 recurrence and score results and the TKF92 profile inequalities for finite
+    distributions of pairings with the prescribed probability of singleton fragments and no indels. It derives
+    the substitution expansion and the likelihood lower bound. The paper identifies these distributions from
+    the continuous-time model and interprets the suprema. The loss concerns the global joint likelihood in the
+    homogeneous fragment model. The construction isolates the cost of pooled composition even with a free birth
+    rate. It leaves open the separate cost of the rate restriction at positive continuation, typical sampling
+    bias and uncertainty calibration.
+review:
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  namespace: IndelProfileChallenge
+  statements:
+  - source: Lemma 1, weighted homogeneity
+    lean: IndelProfileChallenge.kernel_homogeneous
+    module: IndelProfile.Solution
+    status: lean-verified
+  - source: Theorem 2, exact likelihood rescaling
+    lean: IndelProfileChallenge.likelihood_scale
+    module: IndelProfile.Solution
+    status: lean-verified
+  - source: Theorem 2, score along the scaling curve
+    lean: IndelProfileChallenge.scalePolynomial_derivative
+    module: IndelProfile.Solution
+    status: lean-verified
+  - source: Theorem 2, stationary ratio equation
+    lean: IndelProfileChallenge.scale_stationary_iff
+    module: IndelProfile.Solution
+    status: lean-verified
+  - source: Equation 3, physical coordinates
+    lean: IndelProfileChallenge.decay_bounds
+    module: IndelProfile.Solution
+    status: lean-verified
+  - source: Equation 3, positive inverse indel time
+    lean: IndelProfileChallenge.physical_time_pos
+    module: IndelProfile.Solution
+    status: lean-verified
+  - source: Theorem 2, local physical feasibility
+    lean: IndelProfileChallenge.scalePoint_eventually_feasible
+    module: IndelProfile.Solution
+    status: lean-verified
+  - source: Theorem 2, interior local-maximum characterization
+    lean: IndelProfileChallenge.interior_local_max_ratio
+    module: IndelProfile.Solution
+    status: lean-verified
+  - source: Lemma 3, one-row marginal
+    lean: IndelProfileChallenge.lineageSum_eq_oneRow
+    module: IndelProfile.Solution
+    status: lean-verified
+  - source: Theorem 4, strict sign of the logarithmic remainder
+    lean: IndelProfileChallenge.logRemainder_neg
+    module: IndelProfile.Solution
+    status: lean-verified
+  - source: Theorem 4, survival derivative
+    lean: IndelProfileChallenge.survival_direction_derivative
+    module: IndelProfile.Solution
+    status: lean-verified
+  - source: Theorem 4, literal likelihood derivative
+    lean: IndelProfileChallenge.oneRow_direction_derivative
+    module: IndelProfile.Solution
+    status: lean-verified
+  - source: Theorem 4, exact conditional score identity
+    lean: IndelProfileChallenge.oneRow_score_identity
+    module: IndelProfile.Solution
+    status: lean-verified
+  - source: Theorem 4, nonzero conditional score
+    lean: IndelProfileChallenge.oneRow_score_ne_zero
+    module: IndelProfile.Solution
+    status: lean-verified
+  - source: Theorem 4, obstruction along the correction curve
+    lean: IndelProfileChallenge.oneRow_not_local_max
+    module: IndelProfile.Solution
+    status: lean-verified
+  - source: Theorem 4, physical conditional correction
+    lean: IndelProfileChallenge.conditionalCurve_eventually_physical
+    module: IndelProfile.Solution
+    status: lean-verified
+  - source: Theorem 4, physical conditional local-maximum obstruction
+    lean: IndelProfileChallenge.oneRow_not_local_max_on
+    module: IndelProfile.Solution
+    status: lean-verified
+  - source: Corollary 5, empirical contrast identity
+    lean: IndelProfileChallenge.empiricalContrast_formula
+    module: IndelProfile.Solution
+    status: lean-verified
+  - source: Corollary 5, strict empirical contrast sign
+    lean: IndelProfileChallenge.empiricalContrast_neg
+    module: IndelProfile.Solution
+    status: lean-verified
+  - source: Proposition 6, exact survival probability
+    lean: IndelProfileChallenge.conditional_witness_survival
+    module: IndelProfile.Solution
+    status: lean-verified
+  - source: Proposition 6, exact rational likelihood gap
+    lean: IndelProfileChallenge.conditional_witness_gap
+    module: IndelProfile.Solution
+    status: lean-verified
+  - source: Theorem 7, singleton growth
+    lean: IndelProfileChallenge.singleton_lower
+    module: IndelProfile.Solution
+    status: lean-verified
+  - source: Theorem 7, hit threshold
+    lean: IndelProfileChallenge.shift_comparison
+    module: IndelProfile.Solution
+    status: lean-verified
+  - source: Theorem 7, informative draw
+    lean: IndelProfileChallenge.shift_first
+    module: IndelProfile.Solution
+    status: lean-verified
+  - source: Theorem 7, finite gap
+    lean: IndelProfileChallenge.finite_profile_loss
+    module: IndelProfile.Solution
+    status: lean-verified
+  - source: Theorem 7, exponential gap
+    lean: IndelProfileChallenge.exponential_profile_loss
+    module: IndelProfile.Solution
+    status: lean-verified
+  - source: Theorem 7, shifted density
+    lean: IndelProfileChallenge.counts_shifted
+    module: IndelProfile.Solution
+    status: lean-verified
+  - source: Theorem 7, pooled density
+    lean: IndelProfileChallenge.counts_pooled
+    module: IndelProfile.Solution
+    status: lean-verified
+  - source: Theorem 7, no-indel evaluation
+    lean: IndelProfileChallenge.no_change_identity
+    module: IndelProfile.Solution
+    status: lean-verified
+  - source: Theorem 7, profile comparison for latent counts
+    lean: IndelProfileChallenge.fragment_profile_gap
+    module: IndelProfile.Solution
+    status: lean-verified
+  - source: Theorem 7, site product expansion
+    lean: IndelProfileChallenge.site_expansion
+    module: IndelProfile.Solution
+    status: lean-verified
+  - source: Theorem 7, no-indel contribution
+    lean: IndelProfileChallenge.site_lower
+    module: IndelProfile.Solution
+    status: lean-verified
+  - source: Theorem 7, profile loss for the fragment pairings
+    lean: IndelProfileChallenge.site_profile_gap
+    module: IndelProfile.Solution
+    status: lean-verified
+acknowledgements: Lean 4, Mathlib, and the primary authors of the TKF models and likelihood recursions.

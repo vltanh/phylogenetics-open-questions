@@ -1,0 +1,126 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Constructive local ambiguity in the two-taxon strand-symmetric model"
+  description: >-
+    Explicit positive one-parameter families preserve the actual two-leaf Markov
+    distribution at every strictly positive, nonsingular model whose root fails
+    Kaehler's compositional asymmetry condition. The proof gives a certified
+    interval, pairwise inequivalence under all hidden-state permutations,
+    convergence to the original model and preservation after arbitrary fixed
+    descendant emission channels. The pinned Lean build and both Comparator
+    kernels verified all seven targets.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["q-bio.PE", "math.ST"]
+  msc2020: ["62B10", "92D15"]
+
+sources:
+  - title: "Constructive local ambiguity at every exceptional root in the two-taxon strand-symmetric model"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "docs/paper.tex"
+    relationship: other
+    note: >-
+      AI-assisted research manuscript accompanying the formal draft. Six numbered
+      new theorems and the exact conversion of the source's asymmetry condition.
+      The formal targets passed kernel replay. External mathematical review is pending.
+  - title: "Full reconstruction of non-stationary strand-symmetric models on rooted phylogenies"
+    authors: ["Benjamin D. Kaehler"]
+    id: "doi:10.1016/j.jtbi.2017.03.007"
+    type: article
+    location: "Journal of Theoretical Biology 420 (2017), 144-151; arXiv:1610.05057v2"
+    relationship: background
+    note: >-
+      Definition 3.2 gives compositional asymmetry; Lemma 3.1 proves the existing
+      sufficient two-taxon condition. Section 5 poses the inference-limit and
+      condition-refinement questions. Published sufficiency is contextual prior
+      work and is not asserted as part of the new Lean formalization.
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    All six numbered new manuscript statements and the positive-root equivalence
+    between the polynomial collision condition and failure of Kaehler's original
+    compositional asymmetry condition. The finite-state observation is the actual
+    hidden-state Markov sum. The model uses strictly positive discrete-time
+    transition matrices and row independence as nonsingularity. The arbitrary
+    descendant-channel law is a finite contraction; a graph-level tree process
+    construction is outside the formal scope. The elaborated axiom audit passed.
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        A delegated agent derived the finite-involution perturbation, wrote the
+        mathematical proof, Lean draft, exact reference code and package. The
+        root agent reviewed algebra and identified the need for an explicit
+        convergence theorem and source-condition equivalence, which were added.
+      prompting_notes: >-
+        Select long-standing identifiability questions, strengthen results in the
+        original model, prepare a matching manuscript and Lean/Palomar package.
+        The initial package was prepared for source review.
+  notes: >-
+    Source signature, exact rational and symbolic checks passed. The pinned
+    build, elaborated axiom audit, and both Comparator kernels passed. AI
+    assistance is disclosed in the manuscript.
+
+fidelity:
+  divergences: >-
+    The new numbered mathematical statements match the source draft and independent
+    Challenge signatures. The contextual sharp-threshold statement additionally
+    invokes Kaehler's published sufficient condition, which is clearly identified
+    as prior work outside the Lean project. Python is checked reference code,
+    not formally extracted code. Graph-level phylogenetic disintegration is not
+    formalized; the descendant-channel contraction is formalized exactly.
+
+review:
+  status: self-assessed
+  reviewers: ["AI source review only"]
+  notes: >-
+    Mathematical and source-level inspection accompanied the build, elaborated
+    axiom audit, and both Comparator kernels. External review remains pending.
+
+alignment:
+  namespace: "StrandFibresChallenge"
+  statements:
+    - source: "Theorem 1: exact distribution identity"
+      lean: "StrandFibresChallenge.observation_invariant"
+      module: "StrandFibres.Solution"
+      status: "verified in Lean and NanoDa"
+    - source: "Theorem 2: admissibility with an explicit interval"
+      lean: "StrandFibresChallenge.perturb_interior"
+      module: "StrandFibres.Solution"
+      status: "verified in Lean and NanoDa"
+    - source: "Theorem 3: pairwise inequivalence"
+      lean: "StrandFibresChallenge.perturb_not_relabelled"
+      module: "StrandFibres.Solution"
+      status: "verified in Lean and NanoDa"
+    - source: "Theorem 4: complete exceptional-locus obstruction"
+      lean: "StrandFibresChallenge.exceptional_family"
+      module: "StrandFibres.Solution"
+      status: "verified in Lean and NanoDa"
+    - source: "Theorem 5: approach to the original model"
+      lean: "StrandFibresChallenge.perturb_tendsto"
+      module: "StrandFibres.Solution"
+      status: "verified in Lean and NanoDa"
+    - source: "Theorem 6: preservation after two descendant channels"
+      lean: "StrandFibresChallenge.extended_observation_invariant"
+      module: "StrandFibres.Solution"
+      status: "verified in Lean and NanoDa"
+    - source: "Section 5: exact asymmetry/collision conversion"
+      lean: "StrandFibresChallenge.collision_iff_not_asymmetric"
+      module: "StrandFibres.Solution"
+      status: "verified in Lean and NanoDa"
+
+acknowledgements: "Lean 4, Mathlib and SymPy."

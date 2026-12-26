@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Exact sparse insertion likelihoods on a fixed phylogeny
+  description: Exact single-origin insertion likelihoods on a fixed tree, with a sparse skeleton, path
+    transport and an indexed algorithm.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - q-bio.PE
+  - cs.DS
+  msc2020:
+  - 92D15
+  - 68R05
+sources:
+- title: Exact sparse insertion likelihoods on a fixed phylogeny
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: answers/packages/maple.3-sparse-insertion-likelihood/docs/paper.tex
+  relationship: formalizes
+  note: The algebraic results cover exact summary preservation, support size, path regrouping and an operation
+    budget for a supplied skeleton. Construction of the path index and runtime bounds are paper arguments.
+    The tree, parameters and column homology are fixed.
+- title: Maximum likelihood pandemic-scale phylogenetics
+  id: doi:10.1038/s41588-023-01368-0
+  type: article
+  relationship: background
+  location: Discussion p.751
+  author_endorsement: not-contacted
+- title: Evolutionary inference via the Poisson Indel Process
+  id: doi:10.1073/pnas.1220450110
+  type: article
+  relationship: background
+  location: Section 3
+  note: Existing model, MRCA localization and O(nm) likelihood. CTMC/Poisson machinery is not formalized
+    here.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: The algebraic results cover exact summary preservation, support size, path regrouping and an
+    operation budget for a supplied skeleton. Construction of the path index and runtime bounds are paper
+    arguments. The tree, parameters and column homology are fixed.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    tool_setup: Lean and Mathlib with the pinned manifest, library and Solution axiom audit, independent
+      finite checks and statement review.
+fidelity:
+  divergences: No intended divergence for the numbered statements. Lean generalizes their algebra to any
+    commutative semiring. The manuscript explicitly separates unformalized index implementation, standard
+    complexity analysis and probabilistic background.
+review:
+  status: agent-reviewed
+  notes: AI review checked the empty, unary and branching cases, the diagonal sibling factor, the active
+    first edge and transport of ancestor births. Lean verified the library and Solution using only standard
+    axioms.
+alignment:
+  namespace: SparseInsertionChallenge
+  statements:
+  - source: Theorem 1
+    lean: SparseInsertionChallenge.compile_correct
+    module: SparseInsertion.Solution
+    status: verified
+  - source: Theorem 2
+    lean: SparseInsertionChallenge.compile_tips
+    module: SparseInsertion.Solution
+    status: verified
+  - source: Theorem 2
+    lean: SparseInsertionChallenge.compile_nodes
+    module: SparseInsertion.Solution
+    status: verified
+  - source: Theorem 2
+    lean: SparseInsertionChallenge.compile_empty_nodes
+    module: SparseInsertion.Solution
+    status: verified
+  - source: Theorem 3(a)
+    lean: SparseInsertionChallenge.pathTransfer_correct
+    module: SparseInsertion.Solution
+    status: verified
+  - source: Theorem 3(b)
+    lean: SparseInsertionChallenge.pathTransfer_append
+    module: SparseInsertion.Solution
+    status: verified
+  - source: Theorem 3(c)
+    lean: SparseInsertionChallenge.pushSource_correct
+    module: SparseInsertion.Solution
+    status: verified
+  - source: Theorem 3(d)
+    lean: SparseInsertionChallenge.sourcePath_correct
+    module: SparseInsertion.Solution
+    status: verified
+  - source: Theorem 3(e)
+    lean: SparseInsertionChallenge.pathTransfer_chunks
+    module: SparseInsertion.Solution
+    status: verified
+  - source: Theorem 3(f)
+    lean: SparseInsertionChallenge.selectedChunks_bound
+    module: SparseInsertion.Solution
+    status: verified
+  - source: Proposition 4
+    lean: SparseInsertionChallenge.virtual_query_budget
+    module: SparseInsertion.Solution
+    status: verified
+acknowledgements: Lean 4, Mathlib, and the cited primary research.

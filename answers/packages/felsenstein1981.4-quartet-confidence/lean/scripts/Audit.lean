@@ -1,0 +1,17 @@
+module
+
+import QuartetConfidence.Solution
+
+#print axioms QuartetConfidenceChallenge.bound_le_quarter
+#print axioms QuartetConfidenceChallenge.singleton_wrong_le_bound
+#print axioms QuartetConfidenceChallenge.binary_uniform_bound
+#print axioms QuartetConfidenceChallenge.four_state_uniform_bound
+#print axioms QuartetConfidenceChallenge.compatible_wrong_pairs
+#print axioms QuartetConfidenceChallenge.cut_classification
+#print axioms QuartetConfidenceChallenge.conditional_wrong_le
+#print axioms QuartetConfidenceChallenge.boundary_wrong_mass
+#print axioms QuartetConfidenceChallenge.site_wrong_le
+#print axioms QuartetConfidenceChallenge.bernoulli_tail_dominated
+#print axioms QuartetConfidenceChallenge.exclusion_requires_wrong_support
+#print axioms QuartetConfidenceChallenge.wrong_winner_requires_wrong_support
+#print axioms QuartetConfidenceChallenge.independent_site_calibration

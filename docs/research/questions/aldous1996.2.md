@@ -1,0 +1,5 @@
+# Group elimination for random cladograms
+
+Aldous conjectured that exchangeability and labelled-complement group elimination characterize the Yule, uniform and comb laws. The published results establish that the named models satisfy elimination and connect the bicomb class with the absence of a five-leaf restriction. [Aldous, §3](https://www.stat.berkeley.edu/~aldous/Papers/me69.pdf#page=8) · [Published results](../../../answers/packages/aldous1996.2-published-elimination-and-bicombs/README.md)
+
+The draft disproves the conjecture using a uniform order and one marker, and classifies exchangeable, sampling-consistent bicomb families satisfying pair elimination. The Lean scope includes the marked hierarchy restriction, clade placement counts, labelled witnesses and the restriction on possible coefficient degrees. A separate result characterizes the laws under Markov branching. [Draft](../../../answers/packages/aldous1996.2-two-comb-counterexample/README.md) · [Lean claim map](../../../answers/packages/aldous1996.2-two-comb-counterexample/CLAIM_MAP.md) · [Markov branching](../../../answers/packages/aldous1996.2-group-elimination/README.md)

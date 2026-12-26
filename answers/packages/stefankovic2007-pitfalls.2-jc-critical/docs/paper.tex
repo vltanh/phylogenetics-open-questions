@@ -1,0 +1,355 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\title{The critical internal probability in the Jukes--Cantor quartet mixture}
+\author{Formal Phylogenetics research draft}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For the \v{S}tefankovi\v{c}--Vigoda equal Jukes--Cantor quartet mixture,
+we determine the critical internal probability by an exact convergent
+series with computable rational-function coefficients. For each fixed
+admissible mean pendant probability and sufficiently small positive
+heterogeneity, this is the only equality of the optimized scores of
+the two competing trees throughout the internal edge range.
+We give the leading coefficient explicitly and an exact next
+coefficient at the mean probability $1/8$.
+\end{abstract}
+
+\section{Model and result}
+
+For $K_p(a,b)=p$ when $a\ne b$ and $K_p(a,a)=1-3p$,
+the edge parameter $p$ is a probability of changing to one specified
+other nucleotide. Let $T_1=12\mid34$, $T_2=13\mid24$ and
+$T_3=14\mid23$. The two components in Figure~2 of
+\v{S}tefankovi\v{c} and Vigoda~\cite{SV} are on $T_1$, each with
+internal probability $\alpha$ and with pendant probabilities
+$C+xv_i$ and $C-xv_i$, respectively, for $v=(1,-1,-1,1)$.
+Write $D$ for their uniform mixture. The admissible parameters are
+$0<C<1/4$, $0<x<\min(C,1/4-C)$, $0\le\alpha\le1/4$.
+For a topology $T_i$ let $L_i(D)$ be its maximal expected log
+likelihood under a single JC tree with all five probabilities free
+in $[0,1/4]$. Boundary fits with finite score can be approached
+from the open cube. Fits assigning zero mass to a positive data
+pattern have score $-\infty$.
+
+The journal p.~116 asks for the exact transition point in this
+example. Supplementary Theorem~1 establishes existence for each
+fixed $C$ and all sufficiently small $x$, and its Section~2.4
+uses leading score terms. The ambiguity is an equality of
+optimized homogeneous likelihoods. The source explains that the
+underlying JC mixture is topologically identifiable at that point.
+The regime is sufficiently small positive $x$ for each fixed admissible $C$.
+
+\begin{theorem}\label{thm:main}
+Set $z=x^2$ and $r=C/(1-3C)$. For every fixed $0<C<1/4$ and all
+sufficiently small $x>0$ there is exactly one equality
+$L_1(D)=L_3(D)$ in $0\le\alpha\le1/4$. At it both scores strictly
+exceed $L_2(D)$. Below it $T_3$ has the unique highest score, and
+above it $T_1$ does. Its exact value is the convergent series
+\begin{equation}\label{eq:main}
+\begin{aligned}
+ & \alpha_c(C,x)=z\sum_{n\ge0}\beta_n(C)z^n,\\
+ & \beta_0(C)=
+ \frac{4(1+3r)^4(1+11r+7r^2+13r^3)}
+ {(1-r)^2(1+r)(1+4r+46r^2+20r^3+57r^4)} .
+\end{aligned}
+\end{equation}
+The coefficients $\beta_n(C)\in\mathbb Q(C)$ are given by the
+finite recursion in Section~\ref{sec:recurrence}. In particular,
+\[
+ \alpha_c(1/8,x)=\frac{1792}{57}x^2
+    -\frac{73405119954944}{43472636937}x^4+O(x^6).
+\]
+\end{theorem}
+
+\section{Reference star and normal profile}
+
+Set $\alpha=\beta z$. On bounded $\beta$ intervals the data are
+$P+z(\beta J_1+M)+O(z^2)$. Here $P$ is the JC star with all
+pendants $C$, $J_i$ is the internal probability derivative at that
+star for split $T_i$, and $M$ is the sum of the mixed pendant
+derivatives with coefficients $v_iv_j$ for unordered leaf pairs.
+Indeed on each topology the law is multilinear in the five
+probabilities. The equal mixture cancels odd powers of $x$,
+and the internal probability contributes $\beta z J_1$.
+
+On probability directions set
+$\ip{u}{w}=\sum_y u(y)w(y)/P(y)$. Let $V$ be the span of the
+four pendant derivatives and write $\bar u$ for projection onto
+$V^\perp$. Put
+\[
+ b=\|\bar J_i\|^2,\quad o=\ip{\bar J_i}{\bar J_j}\quad (i\ne j),
+ \quad m_i=\ip{M}{\bar J_i}.
+\]
+The numbers $b,o$ are common by permutation symmetry of $P,V$.
+The normal scores on the three topologies are
+\[
+ \lambda_1=b\beta+m_1,\qquad \lambda_2=o\beta+m_2,\qquad
+ \lambda_3=o\beta+m_3 .
+\]
+
+\begin{lemma}\label{lem:quadratic}
+Let $D_\beta=\beta J_1+M$. Uniformly for $\beta$ in a fixed compact
+interval, as $z\downarrow0$ the optimized score satisfies
+\[
+ L_i(D)-\ell_D(P)
+ =z^2\left(\tfrac12\|\operatorname{proj}_{V}D_\beta\|^2
+    +\frac{\max(0,\lambda_i)^2}{2b}\right)+O(z^3).
+\]
+If $\lambda_i$ is uniformly positive on the interval, the optimizing
+parameters are interior there for small positive $z$ and extend
+real-analytically in $(z,\beta)$ across $z=0$.
+\end{lemma}
+\begin{proof}
+A centered state contrast has path correlation given by products of
+the edge fidelities $1-4p_e$. At the reference star all six pair
+correlations equal $(1-4C)^2>0$. If a fit realizes $P$, its
+negative log edge fidelities are finite and are recovered from the
+six path sums on its fixed topology. For a pendant edge, use a
+three-leaf path contrast at its parent. For the internal edge,
+use the sum of two cross distances minus the sum of two within-side
+distances, divided by two. These formulas also show that the
+five fitting derivatives are independent. The unique parameter
+assignment realizing $P$ is the star point, and the Gram Hessian
+of the score at $D=P$ is negative definite.
+
+By compactness, global optimizers for small $z$ and bounded $\beta$
+lie in a neighborhood of the star. Otherwise, a limiting subsequence
+would realize the maximal star score at another parameter point.
+A limit with a zero candidate pattern cannot be maximizing because
+$D$ has positive support bounded away from zero near $P$.
+The score is smooth even for signed internal perturbations near
+this point, and its Hessian remains uniformly negative definite
+in a small convex neighborhood. Its first derivative at the star
+is $O(z)$, so a maximizing parameter differs from the star by
+$O(z)$, comparing its score to the star using strong concavity.
+
+Scale that difference by $z$. For each bounded scaled direction $h$,
+the gain over the star to order $z^2$ is
+$\ip{D_\beta}{Jh}-\|Jh\|^2/2$, where $J$ is the candidate tangent
+matrix. The only surviving constraint is nonnegativity of the
+internal direction. Optimize first over $V$ and then over the
+nonnegative multiple of $\bar J_i$. The resulting expression is
+the stated one. The bounded quadratic optimizer is a feasible
+scaled displacement for all sufficiently small $z>0$, so the
+upper and lower errors are both $O(z^3)$. If $\lambda_i>0$, the
+analytic implicit function theorem on the unrestricted score
+gradient gives internal probability $z\lambda_i/b+O(z^2)>0$.
+This analytic optimizer then attains the true constrained maximum.
+\end{proof}
+
+\section{Exact coefficient and global uniqueness}
+
+Let $W$ be the sum of the four pendant derivatives. For each
+$J_i$ and for $M$, the projection to $V$ lies on the line
+spanned by $W$. The Klein four subgroup of double transpositions
+fixes each of these directions, permutes the four pendant
+columns transitively, and preserves the inner product. If $\gamma
+=\ip{J_1}{W}/\|W\|^2$, the projected residuals are
+$\bar J_i=J_i-\gamma W$.
+
+\begin{lemma}\label{lem:signs}
+For $0<C<1/4$ one has $b>0$, $o<0$, $m_1=m_2<0$, and
+$m_3>-m_1$. Also $(m_3-m_1)/(b-o)$ equals the rational
+function in~\eqref{eq:main}.
+\end{lemma}
+\begin{proof}
+The following finite formulas give an exact check with small
+polynomial coefficients. Use $r=C/(1-3C)$, $s=(1+3r)^{-1}$.
+On a pattern $y$, let $k(a,y_i)$ be $1$ for a match and $r$
+otherwise, and let $d(a,y_i)=1-4\boldsymbol1_{a=y_i}$.
+Use the row entries
+\begin{align*}
+ P'&=\sum_a\prod_i k(a,y_i),\\
+ W'&=\sum_{a,i}d(a,y_i)\prod_{j\ne i}k(a,y_j),\\
+ J'_k&=\sum_{a,b}d(a,b)
+       \prod_{i\in U_k}k(a,y_i)\prod_{i\notin U_k}k(b,y_i),\\
+ M'&=\sum_{a,i<j}v_iv_jd(a,y_i)d(a,y_j)
+       \prod_{\ell\ne i,j}k(a,y_\ell),
+\end{align*}
+where $U_k$ is either side of split $T_k$.
+The corresponding physical columns are
+\[
+ s^4P'/4,\qquad s^3 W'/4,\qquad s^4J'_k/4,\qquad s^2M'/4.
+\]
+Denote by $[F,G]=\sum_y F(y)G(y)/P'(y)$ the corresponding raw
+inner product. The sum can use the 15 set partitions of four
+leaves, each weighted by the number of assignments of distinct
+nucleotides to its classes.
+
+Write $q'=[W',J'_1]/[W',W']$ and $R'_k=J'_k-q'W'$.
+The raw coefficients are
+$b'=[R'_1,R'_1]$, $o'=[R'_1,R'_2]$ and $m'_k=[R'_k,M']$.
+Their physical versions are $b=s^4b'/4$, $o=s^4o'/4$ and
+$m_k=s^2m'_k/4$. The positivity of $b$ also follows from tangent
+independence. In the rational sums above, the simplified
+$-o'$, $-m'_1=-m'_2$ and $m'_3+m'_1$ factor into positive
+constants, powers of $r$ and $1-r$, and polynomials with
+nonnegative coefficients. The included symbolic checker verifies
+these factorizations and the identity
+$s^{-2}(m'_3-m'_1)/(b'-o')=\beta_0(C)$ directly from the row
+formulas. All comparisons use exact polynomial arithmetic on
+$0<r<1$.
+\end{proof}
+
+For the ratio, the common projection cancels in $b-o$ and $m_3-m_1$.
+The contributing color partitions have either two pairs of equal
+states or one pair. Their raw star probabilities are
+$P_d=2r^2(1+r^2)$ and $P_s=r^2(1+r)^2$, respectively.
+The differences in internal derivative across the split classes
+are $J_d=(1-r)^2((1+r)^2+4r^2)$ and $J_s=2r(1-r)^2(1+r)$.
+Grouping the corresponding rows gives
+\[
+ b-o=\frac{s^4}{4}\left(12\frac{J_d^2}{P_d}
+       +48\frac{J_s^2}{P_s}\right),\qquad
+ m_3-m_1=\frac{s^2}{4}\left(
+       48(1+3r)^2\frac{J_d}{P_d}
+       +96(1+3r)^2\frac{J_s}{P_s}\right).
+\]
+
+Now $\lambda_2<0$ for $\beta\ge0$, and the other two normal
+scores meet at $\beta_0=(m_3-m_1)/(b-o)>0$. Their common value
+$\lambda_*=(b m_3-o m_1)/(b-o)$ is positive because
+$|o|\le b$ by Cauchy--Schwarz and $m_3>|m_1|$.
+Since $\lambda_3$ decreases and $\lambda_1$ increases in $\beta$,
+$\lambda_3$ is positive on the left and $\lambda_1$ on the right.
+The signed difference of the two squared positive parts has
+the sign of $\beta-\beta_0$. At their common zero of the
+difference its derivative after division by $2b$ is
+$\lambda_*(b-o)/b>0$. Lemma~\ref{lem:quadratic} thus gives the
+strict score order on compact $\beta$ intervals away from
+$\beta_0$, and a uniform gap between $L_2$ and the larger of
+$L_1,L_3$ there and near $\beta_0$.
+
+In a small neighborhood of $\beta_0$, both optimizing fits are
+analytic. Their difference divided by $z^2$ is analytic across
+$z=0$, because its zeroth and first coefficients vanish. Its
+$\beta$ derivative at $(0,\beta_0)$ is the strictly positive
+quantity just calculated. The analytic implicit function
+theorem yields a single analytic root $\beta(z)$ there and
+strict opposite signs on its two sides.
+
+It remains to exclude equalities at arbitrarily large $\beta$.
+Write $f=1-4C$, $A=f^2-16z$, $B=f^2+16z$ and $t=1-4\alpha$.
+The six data pair correlations are $A,A,tA,tA,tB,tB$, in
+split-pair order $T_1,T_2,T_3$. The four cross-edge correlations
+on any single topology satisfy equality of the two cross-pair
+products. On $T_3$, the data violate that invariant by
+$A^2(1-t^2)$. On $T_2$ they violate it by $A^2-t^2 B^2$.
+Both are at least $c_1\alpha-c_2 z$ for fixed $C$ and small
+$z$, for some $c_1>0,c_2>0$. The invariant is Lipschitz on
+the pattern simplex. Pinsker's inequality therefore gives
+a KL loss at least a constant times $(c_1\alpha-c_2z)^2$
+when this lower bound on violation is positive.
+On $T_1$, fit the generating internal probability $\alpha$ and
+all four pendants $C$. Its pattern law differs from $D$ by
+$O(z)$ uniformly in $\alpha$, by cancellation of order $x$.
+Its pattern probabilities are bounded below uniformly, by
+conditioning on the hidden states and using positive pendant
+probabilities. Its KL loss is thus $O(z^2)$, by the logarithmic
+upper bound from chi-square divergence. Taking $M$ sufficiently
+large proves that $T_1$ strictly dominates both others for
+$\alpha\ge Mz$. The compact $\beta$ argument with this $M$
+covers the rest of $[0,1/4]$ and proves the uniqueness and
+ranking assertions.
+
+\section{Exact finite equation and convergent series}\label{sec:recurrence}
+
+The maximizing JC fit near the root on $T_1$ or $T_3$ has
+all four pendant probabilities equal. Both the data and each
+candidate family are invariant under the Klein four subgroup.
+Strict concavity and localization give uniqueness of the fit
+in the full five-parameter space, so the fitted pendants
+are fixed by this transitive action.
+
+For $k=1,3$, define the polynomial candidate probability
+\[
+ Q_k(y;p,a)=\tfrac14\sum_{u,v}K_a(u,v)
+       \prod_{i\in U_k}K_p(u,y_i)
+       \prod_{i\notin U_k}K_p(v,y_i).
+\]
+The data row $D_y=D_y(C,z,\beta)$ is polynomial in its arguments
+by averaging the two original components at $\alpha=\beta z$.
+Use all patterns or the set-partition rows with multiplicities.
+The two fitted probabilities $p_k(z,\beta),a_k(z,\beta)$ are the
+unique analytic branches through $(C,0)$ of the two explicit
+polynomial equations, for $s=p,a$,
+\begin{equation}\label{eq:fit}
+ \sum_y D_y\,\partial_s Q_k(y;p,a)
+          \prod_{y'\ne y}Q_k(y';p,a)=0 .
+\end{equation}
+Here the displayed product uses all $4^4$ patterns. If using
+representative rows, weight the summands by their multiplicities
+and use the product only over those rows. The removed factors
+are positive near the star, and the corresponding rational
+equations are the two ordinary score equations. Their Jacobian
+at the star is minus the Gram matrix of $W,J_k$ and is invertible.
+
+Define
+\begin{equation}\label{eq:root}
+ H(z,\beta)=z^{-2}\sum_y D_y
+      \log\frac{Q_1(y;p_1(z,\beta),a_1(z,\beta))}
+                {Q_3(y;p_3(z,\beta),a_3(z,\beta))}.
+\end{equation}
+Use its analytic extension at $z=0$. The exact answer is
+$z\beta(z)$, where $\beta(z)$ is the unique local solution of
+$H(z,\beta(z))=0$ with $\beta(0)=\beta_0$. The preceding section
+shows this describes the unique global likelihood crossing
+for the same sufficiently small positive $x$ regime.
+
+The following recursion evaluates that solution without
+likelihood optimization. Expand each pair of fitted parameters
+in powers of $z$ at fixed $\beta$. Starting with $(C,0)$, at each
+order set the unknown new coefficient temporarily to zero in the
+two rational score equations. Solve the fixed $2\times2$ star
+Jacobian system against the negative of that residual coefficient.
+This gives the next coefficient. Each is rational in $C,\beta$.
+Evaluate $H$ by expanding $\log(1+u)$ on probability ratios
+with constant value one. Starting from the explicit $\beta_0$,
+for $n\ge1$ use
+\begin{equation}\label{eq:recur}
+ \beta_n=
+ -\frac{[z^n]H\bigl(z,\sum_{j<n}\beta_j z^j\bigr)}
+        {\lambda_*(b-o)/b}.
+\end{equation}
+The coefficient of the missing $\beta_n$ in the order-$n$
+equation is exactly the denominator. This gives all
+$\beta_n\in\mathbb Q(C)$ and converges for $z$ sufficiently
+small because it is the Taylor series of the analytic root.
+
+For the displayed benchmark, at fixed $\beta=\beta_0$ write
+$D=P+zd+z^2e+O(z^3)$ and the candidate along the linear fitted
+direction as $P+zU+z^2V+O(z^3)$. The coefficient of $z^3$ in the
+fitted gain over $P$ is
+\[
+ \sum_y\left(\frac{eU+(d-U)V}{P}
+       -\frac{dU^2}{2P^2}+\frac{U^3}{3P^2}\right).
+\]
+An optimizing parameter's second-order displacement contributes
+an extra tangent term paired with $d-U$, which vanishes by the
+first-order unconstrained fit condition. The checker computes
+this coefficient in rational arithmetic on both topologies at
+$C=1/8$, then applies~\eqref{eq:recur} for $n=1$.
+
+\paragraph{Credit.}
+Daniel
+\v{S}tefankovi\v{c} and Eric Vigoda posed the question and
+derived the original example and leading-order methodology.
+The-Anh Vu-Le directed the investigation.
+
+\begin{thebibliography}{9}
+\bibitem{SV}
+D. \v{S}tefankovi\v{c} and E. Vigoda.
+Pitfalls of heterogeneous processes for phylogenetic reconstruction.
+\emph{Systematic Biology} 56(1), 113--124, 2007.
+\href{https://doi.org/10.1080/10635150701245388}{DOI} and
+\href{https://www.cs.rochester.edu/~stefanko/Publications-new/J11.pdf}{author-hosted paper and supplement}.
+\end{thebibliography}
+\end{document}

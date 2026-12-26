@@ -1,0 +1,9 @@
+import CommonCps.Solution
+
+#print axioms CommonCps.pick_eq_raw_pick
+#print axioms CommonCps.common_search_complete
+#print axioms CommonCps.no_common_minimal_of_search_failure
+#print axioms CommonCps.spine_concrete_search_failure
+#print axioms CommonCps.normal_concrete_search_failure
+#print axioms CommonCps.spine_concrete_no_common_minimal
+#print axioms CommonCps.normal_concrete_no_common_minimal
