@@ -995,11 +995,11 @@ theorem floor_of_bounds {x : ℝ} {k : ℤ}
   sorry
 
 theorem near_source_cone {N : ℕ} {ε : ℝ} (hε : ε < 1/2) :
-    Cone (nearSource (N:= by
+    Cone (nearSource (N:=N) ε) := by
   sorry
 
 theorem near_target_translate {N : ℕ} (ε : ℝ) :
-    nearTarget (N:= by
+    nearTarget (N:=N) ε = fun i => nearSource ε i+(1+2*ε) := by
   sorry
 
 theorem near_source_floor {N : ℕ} {ε : ℝ} (hε : 0 < ε) (hε' : ε < 1/2)
@@ -1011,20 +1011,25 @@ theorem near_target_floor {N : ℕ} {ε : ℝ} (hε : 0 < ε) (hε' : ε < 1/2)
   sorry
 
 theorem near_centered_translate {N : ℕ} {ε : ℝ} (hε : 0 < ε) (hε' : ε < 1/2) :
-    centeredClock 1 (nearTarget (N:= by
+    centeredClock 1 (nearTarget (N:=N) ε) =
+      fun i => centeredClock 1 (nearSource ε) i+2 := by
   sorry
 
 theorem sharp_rounding_family {N : ℕ} {C : Type*}
     {Adj : Slot N → C → C → Prop} (c : C)
     {ε : ℝ} (hε : 0 < ε) (hε' : ε < 1/2) :
-    distance Adj l1 (c,centeredClock 1 (nearSource (N:= by
+    distance Adj l1 (c,centeredClock 1 (nearSource (N:=N) ε))
+      (c,centeredClock 1 (nearTarget ε)) -
+    distance Adj l1 (c,nearSource ε) (c,nearTarget ε) = (N:ℝ)*(1-2*ε) := by
   sorry
 
 theorem sharp_rounding_coefficient {N : ℕ} (hN : 0 < N) {C : Type*}
     {Adj : Slot N → C → C → Prop} (c : C) {a : ℝ}
     (ha : 0 ≤ a) (haN : a < N) :
     ∃ ε : ℝ, 0 < ε ∧ ε < 1/2 ∧
-      a < distance Adj l1 (c,centeredClock 1 (nearSource (N:= by
+      a < distance Adj l1 (c,centeredClock 1 (nearSource (N:=N) ε))
+        (c,centeredClock 1 (nearTarget ε)) -
+      distance Adj l1 (c,nearSource ε) (c,nearTarget ε) := by
   sorry
 
 end

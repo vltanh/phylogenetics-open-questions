@@ -1,0 +1,58 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Minimum witness treewidth for positive rooted triplets}
+\author{Formal Phylogenetics research project}
+\date{}
+\begin{document}\maketitle
+\begin{abstract}
+For any set of positive rooted triplets on at least two taxa, the minimum treewidth of a displaying binary phylogenetic network is one if the data are compatible with a tree and two otherwise. This remains true after moralization and when the witness must be tree-based. The universal network of van Iersel, Kelk and Mnich has a width-two tree decomposition and a width-three path decomposition even after moralization. On the full input its treewidth is two and its pathwidth at most three at the minimum possible level and graph size. The required level grows linearly in the number of taxa.
+\end{abstract}
+
+\section{Two optimizations}
+Habib and To \cite[\S6, p.~1250013-29]{HT} ask what structure can be derived from the analogy between treerank and graph treewidth. For a dense triplet set, treerank is the minimum level of a consistent network. Here we minimize graph width over the same witnesses. Markin, Vijendran and Eulenstein \cite[Theorems 1--3]{MVE} study upper bounds on the width of a specified network from its level. The distinction matters in reconstruction since the input specifies triplets and the graph is unknown.
+
+Use binary rooted acyclic networks on $X$. The root has two children, the leaves are bijectively labelled by $X$, and internal nonroot vertices have indegree/outdegree $(1,2)$ or $(2,1)$. An indegree-two vertex is a reticulation. We may impose the usual reduction that each nontrivial biconnected component has at least three outgoing arcs. Level is the maximum number of reticulations in a biconnected component. A switching chooses one incoming arc at each reticulation. The triplet $ab|c$ is displayed if some switching has a vertex ancestral to $a,b$ but not $c$. Different requests may use different switchings. Trees may be refined to binary; all observations are positive. A network is tree-based if a switching spans all its vertices and has only the labelled leaves as sinks.
+
+Let $U(N)$ be the underlying undirected graph. Its moralization $M(N)$ adds an edge between the two parents of every reticulation. A tree decomposition is a tree of vertex bags covering all vertices and edges, with the bags containing any one vertex forming a connected subtree. The width is the largest bag size minus one. A path decomposition uses a path as its index tree.
+
+\section{Width certificates for the universal witness}
+\begin{theorem}
+For $n=|X|\ge3$, one tree-based binary network displays all $3\binom n3$ possible triplets. It has level $n-1$, $4n-3$ vertices, $5(n-1)$ arcs, $\operatorname{tw}(M(N))=2$, and $\operatorname{pw}(M(N))\le3$.
+\end{theorem}
+\begin{proof}
+Use the network $N_F(n)$ in \cite[Fig.~3, Propositions 1--2 and Lemma~3]{IKM}. The following description fixes all edges. Put $m=n-2$. A root $\rho$ starts two paths $L_1,\ldots,L_m$ and $R_1,\ldots,R_m$. Each pair $L_i,R_i$ parents a common reticulation $H_i$ which parents $x_i$. Extend $R_m$ to $b$. Make $L_m,b$ parents of $H_{n-1}$, give this reticulation child $x_{n-1}$ and give $b$ its other child $x_n$. The listed degree pairs give the stated sizes. Removing leaves leaves a biconnected ladder: suppress its degree-two subdivision vertices to see a chain of cycles joined along rungs (equivalently, start with its outside cycle and add each remaining rung as an ear). It has $n$ exits, so satisfies the reduction. Its $n-1$ reticulations lie in that block.
+
+Each leaf other than $x_n$ can choose its root side independently. If $x_n$ is in the requested pair, assign that pair to the right and the outgroup to the left. Otherwise assign the pair to the left and the outgroup to the right. Choosing the left incoming arc at every reticulation gives a spanning switching: both rails retain a path to a labelled leaf, including $R_m$ through $b$ to $x_n$. This proves the display and tree-based assertions.
+
+Start a backbone of bags at $\{\rho,L_1,R_1\}$. For $i<m$ append $\{L_i,R_i,L_{i+1}\}$, then $\{R_i,L_{i+1},R_{i+1}\}$. At a backbone bag containing $L_i,R_i$ attach $\{L_i,R_i,H_i\}$, followed by $\{H_i,x_i\}$. From the final backbone bag append $\{L_m,R_m,b\}$ and $\{L_m,b,H_{n-1}\}$. Attach $\{H_{n-1},x_{n-1}\}$ and $\{b,x_n\}$ to the latter. Each arc and each pair of co-parents occurs together in a bag. Each rail vertex occupies an interval of the backbone together with branches attached inside that interval. The terminal and leaf bags satisfy connectedness directly. The bags have size at most three. A cycle gives the lower bound two.
+
+For a path, process each rail pair in order. Insert $\{L_i,R_i,H_i,x_i\}$ at its backbone position before advancing to the next pair. At the tail append $\{L_m,R_m,b\},\{L_m,b,H_{n-1},x_{n-1}\},\{b,x_n\}$. The intervals for each vertex and coverage of every moral edge are immediate from this sequence. The largest bag has size four.
+\end{proof}
+
+\begin{theorem}
+On $n\ge2$ labels the minimum width of a displaying network equals one for tree-compatible data and two otherwise, in each of the four choices of raw or moral graph and unrestricted or tree-based witness.
+\end{theorem}
+\begin{proof}
+Every connected graph with at least two vertices has an edge. In a rooted binary network with $r$ reticulations, summing indegrees gives $|E|=|V|-1+r$. Thus a width-one underlying graph, being a forest, requires $r=0$. The moral graph contains the underlying graph, and a tree has no additional moral edges. A displaying binary tree witnesses width one whenever possible. On two taxa it always exists; the preceding theorem supplies the other case on three or more taxa.
+\end{proof}
+
+\begin{corollary}
+No function of minimum witness treewidth, or of minimum witness pathwidth, bounds dense treerank. This remains true with tree-based witnesses and with moral graphs.
+\end{corollary}
+\begin{proof}
+Take every possible positive triplet. Proposition~2 of \cite{IKM} requires level $n-1$. The displayed family has width two and pathwidth at most three for every $n$. Its graph size is optimal for this input by \cite[Lemma~3]{IKM}. Hence imposing minimum level or minimum size on this family does not remove the separation.
+\end{proof}
+
+\section{Construction and checks}
+Test tree compatibility using BUILD \cite{Aho}. A direct version links the paired taxa of each retained observation at the current recursion node. With more than one label, a connected graph certifies failure; otherwise recurse independently on the components, retaining only internal observations, and join their roots, with arbitrary binary refinement. At any displaying root the paired taxa of a crossing observation must lie below the same root child; conversely every crossing observation in the construction has its outgroup outside the component containing the pair. This proves the recursion. On failure one can return the ladder and its bags in linear additional time. On one taxon the singleton has width zero. The implementation provides the two witnesses and an independent verifier. The checker compares small positive tables with exhaustive binary-tree profiles and verifies both decompositions and the switching witnesses of the ladder. The result concerns positive display; requiring the network to display precisely the given set changes the optimization.
+
+\begin{thebibliography}{9}
+\bibitem{HT} M. Habib and T.-H. To. Constructing a minimum phylogenetic network from a dense triplet set. JBCB (2012). \href{https://doi.org/10.1142/S0219720012500138}{doi:10.1142/S0219720012500138}.
+\bibitem{IKM} L. van Iersel, S. Kelk and M. Mnich. Uniqueness, intractability and exact algorithms: reflections on level-$k$ phylogenetic networks. JBCB (2009). \href{https://doi.org/10.1142/S0219720009004308}{doi:10.1142/S0219720009004308}.
+\bibitem{MVE} A. Markin, S. Vijendran and O. Eulenstein. Bounds on the treewidth of level-$k$ rooted phylogenetic networks. \href{https://arxiv.org/abs/2411.13380}{arXiv:2411.13380}.
+\bibitem{Aho} A. Aho, Y. Sagiv, T. Szymanski and J. Ullman. Inferring a tree from lowest common ancestors with an application to the optimization of relational expressions. SIAM J. Comput. 10 (1981), 405--421. \href{https://doi.org/10.1137/0210030}{doi:10.1137/0210030}.
+\end{thebibliography}
+\end{document}

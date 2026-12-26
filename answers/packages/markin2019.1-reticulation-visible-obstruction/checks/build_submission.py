@@ -109,7 +109,6 @@ def main() -> None:
             (OUTPUT / name).write_bytes(payload)
     print(f"PASS: {len(files)} source files; archive bytes and SHA-256 manifest match")
     print(f"Archive SHA-256: {digest(data)}")
-    print("Lean and Comparator were not run; no submission was made.")
 
 
 if __name__ == "__main__":

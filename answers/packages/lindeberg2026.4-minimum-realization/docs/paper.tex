@@ -1,0 +1,96 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\lca}{\operatorname{lca}}
+\newcommand{\OPT}{\operatorname{opt}}
+\newcommand{\NP}{\mathsf{NP}}
+\title{Minimum-vertex DAGs and networks realizing LCA constraints}
+\author{Formal Phylogenetics research project}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+The budget decision problem for a minimum-vertex realization of a relation on taxon pairs is NP-complete, even when a height-two tree realizes every input. From a graph $H$ with $n$ vertices and no isolates we obtain a relation whose minimum DAG, network and tree sizes all equal $2n+1+\chi(H)$. The number of vertices is computable with logarithmically many NP queries and is complete for that function class under metric reductions. On arbitrary input, partitioning the supported nonsingleton pairs by their intended least common ancestors gives a witness-producing fixed-parameter algorithm in their number. Only one additional, unassigned root can be required.
+\end{abstract}
+
+\section{Which realizations count?}
+Lindeberg, Alfonsson, Moulton, Scholz and Hellmuth ask for the computational complexity of finding a smallest DAG or network realizing a given relation~\cite[\S9, Underlying Optimization Problems]{lca}. Theorem~38 constructs feasible witnesses in polynomial time. The canonical DAG and network have at most $|X|+s$ and $|X|+s+1$ vertices, respectively, by counting extended-support classes (Theorem~16 and Definitions~26 and~36). Figures~8 and~11 show that canonical solutions can exceed the optimum.
+
+Let $X$ be a finite nonempty set. A DAG on $X$ is a finite acyclic digraph whose sinks are exactly the distinct labelled leaves $X$. A network is such a DAG with one source, and a tree is a network with no vertex having two parents. Outdegree and leaf indegree are unrestricted in the DAG and network questions. Write $u\le v$ when there is a path from $v$ to $u$, allowing a path of length zero. The LCA of a singleton is the leaf itself. A pair $p=xy$ of distinct taxa has a defined $\lca(p)$ if its common ancestors have exactly one minimal element. In a finite poset this element is below \emph{every} common ancestor.
+
+Write $P_2(X)$ for the sets of one or two taxa. The support of $R\subseteq P_2(X)^2$ consists of its endpoints. Under Definition~4 of~\cite{lca} a realization has a defined LCA for every supported pair and every singleton. For $pRq$, require $\lca(p)=\lca(q)$ if $q$ reaches $p$ by a positive-length chain of raw comparisons in $R$, and $\lca(p)<\lca(q)$ otherwise. Unspecified comparisons impose no direct test. We count all vertices, including the $|X|$ fixed leaves.
+
+\section{Exact transfer from coloring}
+Jansson, Lemence and Lingas used two taxon copies per graph vertex and four rooted triplets per edge to transfer chromatic number to minimum internal vertices in \emph{trees}~\cite[\S3, Lemmas 3.1--3.2 and Theorem 3.3]{minrs}. Their lower bound uses the branching structure of a tree. The following construction uses the paired labels and two raw comparisons per edge. Its lower bound follows directly from LCAs in any DAG.
+
+Let $H=(V,E)$ be a simple nonempty finite graph without isolates, $n=|V|$. Give $i\in V$ the taxa $a_i,b_i$. For each edge $ij$ introduce the comparisons
+\[
+ p_i\ R_H\ e_{ij},\quad p_j\ R_H\ e_{ij},
+ \qquad p_i=a_ib_i,\quad e_{ij}=a_i a_j .
+\]
+All comparisons go from the first layer to the second, so all are strict. Every comparison involves three distinct taxa. On the support the underlying comparison graph is exactly the graph obtained by subdividing every edge of $H$ once.
+
+\begin{theorem}\label{color}
+The minimum number of vertices realizing $R_H$ is $2n+1+\chi(H)$, for each of DAGs, networks and trees. One optimum is a height-two phylogenetic tree with indegree-one leaves.
+\end{theorem}
+\begin{proof}
+In a realizing DAG put $u_i=\lca(p_i)$ and $w_{ij}=\lca(e_{ij})$. These are internal vertices. If $u_i=u_j$ on an edge $ij$, this vertex is a common ancestor of $a_i,a_j$. Hence $w_{ij}\le u_i$, contradicting $u_i<w_{ij}$. Thus the distinct $u_i$ color the graph properly. Choose a maximal member of the finite set $\{u_i:i\in V\}$, say $u_i$. The vertex $i$ has a neighbor $j$, so $w_{ij}>u_i$ lies outside that set. We have found $2n$ leaves and at least $\chi(H)+1$ internal vertices, without any common-root or unique-path assumption.
+
+Given a coloring with $\chi(H)$ nonempty classes, make one root, one child of the root per class, and attach both leaves of each vertex to its class child. Adjacent vertices use different children. Then $u_i$ is the class child and $w_{ij}$ is the root. All specified pairs have unique LCAs and all comparisons hold strictly. The graph has an edge, so the root has at least two children, as does each class child.
+\end{proof}
+
+\begin{corollary}\label{complexity}
+For DAGs and networks, existence of a realization with at most $b$ vertices is NP-complete, even for feasible inputs with a planar raw comparison graph of maximum degree four and $b=|X|+4$. Computing the optimum value, with a special infeasibility output, is $\mathsf{FP}^{\NP[O(\log L)]}$-complete under polynomial-time metric reductions, where $L$ is the input length. Finding a minimum witness is NP-hard and belongs to $\mathsf{FP}^{\NP}$.
+\end{corollary}
+\begin{proof}
+Three-colorability is NP-complete for planar 4-regular graphs~\cite{dailey}. Subdivision preserves planarity and the bound on degree. By Theorem~\ref{color} the budget of four internal vertices tests precisely three-colorability. A polynomial-size certificate suffices, even when the input budget is encoded in binary. A feasible instance has a polynomial-size canonical witness in each convention~\cite[Theorem~38]{lca}. A smallest witness is no larger. One verifies the sink labels, acyclicity, the root requirement if present, and all required comparisons and unique LCAs using reachability in polynomial time.
+
+Binary search up to the polynomial bound uses $O(\log L)$ NP queries. Given the optimum, recover an adjacency matrix of that size by polynomially many NP prefix-extension queries. For the value lower bound use Krentel's metric completeness of CHROMATIC NUMBER~\cite{krentel}. Isolates can be deleted whenever there is an edge. Edgeless graphs have known chromatic number and can be mapped to a fixed instance with the postprocessor returning that known answer. For all remaining graphs, subtracting $2n+1$ from the returned optimum gives $\chi(H)$.
+\end{proof}
+
+On this same family there are two sharp positive boundaries. A budget of three internal vertices is equivalent to bipartiteness and a breadth-first coloring constructs the tree. At maximum degree three the optimum can always be found in linear time. Test each component for bipartiteness and for being $K_4$. A remaining nonbipartite component needs exactly three colors by Brooks' theorem (including odd cycles). A constructive linear-time version supplies the coloring~\cite{brooks,bconstruct}. Reuse the component palettes and use Theorem~\ref{color}. Degree four already gives Corollary~\ref{complexity}. These two positive conclusions concern the encoded family. The linear-time boundary of three internal vertices proved in~\cite[\S4]{minrs} concerns triplets and tree witnesses.
+
+There is also a gap for approximating the \emph{internal} cost. From a DAG with $h$ internal vertices realizing $R_H$ one extracts a proper coloring with at most $h-1$ colors by the proof of Theorem~\ref{color}. An approximation within $|X|^{1-\epsilon}$, $0<\epsilon<1$, would thus approximate graph coloring on $n$ vertices within $(2n)^{1-\epsilon}(1+1/\chi(H))\le n^{1-\epsilon/2}$ for all sufficiently large $n$, contrary to Zuckerman's Theorem~1.2 unless $\mathsf{P}=\NP$~\cite{zuck}. For arbitrary input graphs delete isolates and reinsert them using an existing color. This transfer applies to internal cost because the leaves contribute a fixed $|X|$ vertices.
+
+\section{An exact algorithm for arbitrary relations}
+Write $s$ for the number of supported two-element pairs. The following bound underlies the search.
+\begin{lemma}\label{retain}
+In a realizing DAG retain all leaves and the LCAs of all $s$ pairs. For a network also retain its root. The order induced on these vertices realizes the same relation. Consequently a minimum DAG has at most $|X|+s$ vertices and a minimum network at most $|X|+s+1$.
+\end{lemma}
+\begin{proof}
+Use the strict reachability order as the arc set on retained vertices, directed downwards. Every retained internal nonroot vertex is an LCA of two different leaves and has a leaf below it. A retained root has a leaf below it unless the whole network consists of one vertex. Therefore exactly $X$ are sinks and a retained network root still reaches every vertex. All comparisons of retained vertices are unchanged. For each supported pair the retained LCA is below every retained common ancestor and is still a common ancestor.
+\end{proof}
+
+Enumerate partitions $\Pi$ of the $s$ supported two-element pairs. Let $U$ consist of all taxa and one fresh name per block. Assign each nonsingleton pair to its block name and each singleton to its taxon, writing $f(p)$ for the assignment. For DAGs work on $U$. For networks with at least two leaves, try each block name as root and one more choice, a fresh root outside $U$. For $|X|=1$ take the single-vertex network, which realizes every relation on this singleton.
+
+Start a reflexive relation $\preceq$ on these names. Reject if a raw cyclic comparison has distinct endpoint names or a raw strict comparison has equal names. Add $x\preceq f(xy)$ and $y\preceq f(xy)$ for every supported two-element pair and $f(p)\preceq f(q)$ for every $pRq$. Put every vertex below the designated root where applicable. Close under transitivity and repeat the following rule up to a fixed point:
+\[
+ x\preceq z,\quad y\preceq z \quad\Longrightarrow\quad f(xy)\preceq z
+ \qquad(xy\text{ a supported two-element pair}).
+\]
+Reject if two distinct names are mutually related or if a taxon has a different vertex below it. Otherwise output the strict part of the resulting order, directed from ancestor to descendant.
+
+\begin{theorem}\label{search}
+For a prescribed partition and optional root, the test succeeds precisely when a realization exists with those identifications and the designated root, if specified. The smallest returned graph over the search is a minimum realization. For $W=|X|+s+1$ and Bell number $B_s$, one implementation runs in $O\big((s+1)B_s W^5+L^3\big)$ time and polynomial working space, and returns a witness or reports infeasibility.
+\end{theorem}
+\begin{proof}
+If a witness exists, retain its vertices as in Lemma~\ref{retain}. The assigned names denote distinct vertices, each initial comparison holds in their order, and the fixed-point rule follows from leastness of the assigned LCA. Induction puts every derived comparison in that order. Neither rejection test can fail in it. Conversely the accepted order is antisymmetric and realizes its own reachability by its strict arcs. Every block vertex has two distinct taxa below it and any additional root reaches all leaves. The sink test ensures precisely the given leaf set. The defining implications place $f(xy)$ below every common ancestor and above both leaves. All input comparisons have the required strictness or equality. The returned graph therefore realizes $R$ with exactly the given names. Every optimum occurs in the search after retention, and every output is feasible.
+
+Raw transitive closure gives cyclic comparisons once. There are $B_s$ partitions, enumerated by restricted growth strings using polynomial space. A partition has at most $s+1$ root choices. At most $W^2$ strict additions can occur, and a transitive closure with one full scan of the pair rules costs $O(W^3)$. Store only the best witness. Here $B_0=1$. An empty relation admits $|X|$ isolated leaves in the DAG convention and a rooted star for $|X|\ge2$ in the network convention.
+\end{proof}
+
+\paragraph{Reproduction and scope.}
+The reference implementation emits labelled witnesses. An exact check enumerates small topologically ordered DAGs and compares their minimum realization sizes with the partition search. The Lean declarations cover the structural bounds, the exact coloring transfer and fixed-name saturation in the reachability-order model. This paper counts vertices and permits multifurcations. Minimizing hybrid vertices and optimizing a realizable subrelation are separate questions in~\cite{lca}.
+\begin{thebibliography}{10}
+\bibitem{lca} A. Lindeberg, A. Alfonsson, V. Moulton, G. E. Scholz, M. Hellmuth. Inferring DAGs and phylogenetic networks from least common ancestors. Theoretical Computer Science (2026). \href{https://doi.org/10.1016/j.tcs.2026.116114}{doi:10.1016/j.tcs.2026.116114}. Author version \href{https://arxiv.org/abs/2511.07965}{arXiv:2511.07965v3}.
+\bibitem{minrs} J. Jansson, R. S. Lemence, A. Lingas. The complexity of inferring a minimally resolved phylogenetic supertree. SIAM J. Comput. 41 (2012), 272--291. \href{https://doi.org/10.1137/100811489}{doi:10.1137/100811489}.
+\bibitem{dailey} D. P. Dailey. Uniqueness of colorability and colorability of planar 4-regular graphs are NP-complete. Discrete Math. 30 (1980), 289--293. \href{https://doi.org/10.1016/0012-365X(80)90236-8}{doi:10.1016/0012-365X(80)90236-8}.
+\bibitem{krentel} M. W. Krentel. The complexity of optimization problems. J. Comput. System Sci. 36 (1988), 490--509. \href{https://doi.org/10.1016/0022-0000(88)90039-6}{doi:10.1016/0022-0000(88)90039-6}.
+\bibitem{brooks} R. L. Brooks. On colouring the nodes of a network. Proc. Cambridge Philos. Soc. 37 (1941), 194--197. \href{https://doi.org/10.1017/S030500410002168X}{doi:10.1017/S030500410002168X}.
+\bibitem{bconstruct} B. Baetz, D. R. Wood. Brooks' vertex-colouring theorem in linear time. \href{https://arxiv.org/abs/1401.8023}{arXiv:1401.8023}.
+\bibitem{zuck} D. Zuckerman. Linear degree extractors and the inapproximability of max clique and chromatic number. Theory Comput. 3 (2007), 103--128. \href{https://doi.org/10.4086/toc.2007.v003a006}{doi:10.4086/toc.2007.v003a006}.
+\end{thebibliography}
+\end{document}

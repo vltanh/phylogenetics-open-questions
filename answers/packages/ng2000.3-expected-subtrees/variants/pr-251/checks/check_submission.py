@@ -85,7 +85,6 @@ def main():
         'targets': len(cfg['theorem_names']),
         'challenge_lines': len(challenge.read_text().splitlines()),
         'challenge_bytes': challenge.stat().st_size,
-        'lean_compilation': 'not run', 'comparator': 'not run', 'palomar_submission': 'not made',
     }
     (ROOT / 'checks/submission-review.json').write_text(json.dumps(receipt, indent=2) + '\n')
     print(json.dumps(receipt, indent=2))

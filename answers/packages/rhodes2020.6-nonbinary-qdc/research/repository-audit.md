@@ -4,15 +4,15 @@ questions.tsv exact family='Quartet inference', kind='theoretical'. Screened **5
 
 ## Priorities among unworked candidates
 
-1. **shekhar2018.4** — 2018 concrete data requirement under gene-tree estimation error; high-impact sharp rates/hardness possible, but avoid generic channel bounds.
-2. **rhodes2020.6** — 2020 precise nonbinary QDC extension. Strong chance of complete theorem/algorithm; must credit existing quartet-star tests and distinguish consistency from fixed significance.
-3. **rhodes2020.8** — 2020 broad comparison narrowed to exact characterizations/separation families for QDS versus maximum quartet consistency.
-4. **distique.6** — 2016 oldest untouched precise method-integration suggestion; topology-only SVDQuartets output may lack required probabilities. Need substantive bridge or obstruction.
-5. **distique.4** — 2016 co-estimation direction potentially high impact but broad, likely slower to produce substantive scope.
-6. **rhodes2020.2** — 2020 QDS-specific metric optimization; possible algorithmic characterization but should avoid repackaging known NJ/FastME.
-7. **davidson2018.4** — 2018 sparse network EQS; significant network model ambiguity makes quick complete result unlikely.
-8. **astral.2** — 2014 original asymptotic improvement request likely superseded by ASTRAL-II/III/ASTER; literature correction may be appropriate, not a novelty target.
-9. **astral.1** — 2014 candidate-search improvement request likely extensively addressed by later ASTRAL work; audit before attempting.
+1. **shekhar2018.4** (2018), concrete data requirement under gene-tree estimation error; high-impact sharp rates/hardness possible, but avoid generic channel bounds.
+2. **rhodes2020.6** (2020), precise nonbinary QDC extension. Strong chance of complete theorem/algorithm; must credit existing quartet-star tests and distinguish consistency from fixed significance.
+3. **rhodes2020.8** (2020), broad comparison narrowed to exact characterizations/separation families for QDS versus maximum quartet consistency.
+4. **distique.6** (2016), oldest untouched precise method-integration suggestion; topology-only SVDQuartets output may lack required probabilities. Need substantive bridge or obstruction.
+5. **distique.4** (2016), co-estimation direction potentially high impact but broad, likely slower to produce substantive scope.
+6. **rhodes2020.2** (2020), QDS-specific metric optimization; possible algorithmic characterization but should avoid repackaging known NJ/FastME.
+7. **davidson2018.4** (2018), sparse network EQS; significant network model ambiguity makes quick complete result unlikely.
+8. **astral.2** (2014), original asymptotic improvement request likely superseded by ASTRAL-II/III/ASTER; literature correction may be appropriate, not a novelty target.
+9. **astral.1** (2014), candidate-search improvement request likely extensively addressed by later ASTRAL work; audit before attempting.
 
 ## Full exclusion matrix
 
@@ -91,10 +91,10 @@ questions.tsv exact family='Quartet inference', kind='theoretical'. Screened **5
 - **tree-qmc.3**: `research/species-tree-20261129:questions.tsv`; `research/species-distique-anchors-20261129:distique.1-sparse-anchor-inconsistency/SOURCES.md`.
 ## Reference package layout
 
-`fischer2025-perfect.3-fixing-taxon-extremum` contains `README.md`, `docs/paper.tex`, `docs/paper.pdf`, `checks/verify.py`, a pinned `lean/` project, proof library under `lean/<Namespace>/`, and `lean/palomar/<Namespace>/{Challenge.lean,Solution.lean,comparator.json,formalization.yaml}`. Scripts include `lean/scripts/Audit.lean` and `sync_challenge_defs.py`. The reference pins Lean/Mathlib `v4.37.0-rc1` and v0.4 metadata. Challenge imports only Mathlib and copies definitions; Solution repeats target statements exactly and proves from the library. Only Challenge targets may have intentional holes. New drafts must not inherit the reference's compilation/kernel-checked claims when no compilation is performed.
+`fischer2025-perfect.3-fixing-taxon-extremum` contains `README.md`, `docs/paper.tex`, `docs/paper.pdf`, `checks/verify.py`, a pinned `lean/` project, proof library under `lean/<Namespace>/`, and `lean/palomar/<Namespace>/{Challenge.lean,Solution.lean,comparator.json,formalization.yaml}`. Scripts include `lean/scripts/Audit.lean` and `sync_challenge_defs.py`. The reference pins Lean/Mathlib `v4.37.0-rc1` and v0.4 metadata. Challenge imports only Mathlib and copies definitions; Solution repeats target statements exactly and proves from the library. Only Challenge targets may have intentional holes.
 
 ## Limits
 
-- Fresh parallel PRs may appear after snapshot; root must recheck selected IDs before publication.
+- The repository audit is limited to the dated snapshot.
 - No-hit claims are bounded repository evidence, not proof of literature novelty.
 - No full text semantic search can certify all indirect conceptual overlaps.

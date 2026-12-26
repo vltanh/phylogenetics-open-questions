@@ -1,0 +1,11 @@
+import ArbitraryBirth.Main
+
+#print axioms ArbitraryBirthChallenge.active_series_summable
+#print axioms ArbitraryBirthChallenge.birth_series_tail
+#print axioms ArbitraryBirthChallenge.finite_mean_field_bound
+#print axioms ArbitraryBirthChallenge.marked_law_split
+#print axioms ArbitraryBirthChallenge.sample_point_norm
+#print axioms ArbitraryBirthChallenge.fourier_sample_error
+#print axioms ArbitraryBirthChallenge.fourier_alias_tail_bound
+#print axioms ArbitraryBirthChallenge.fourier_root_filter
+#print axioms ArbitraryBirthChallenge.coefficient_error_of_alias

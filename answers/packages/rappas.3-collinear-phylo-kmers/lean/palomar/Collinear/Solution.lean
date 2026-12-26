@@ -2,9 +2,11 @@ import Collinear.Main
 import Collinear.DatabaseRisk
 
 noncomputable section
+open scoped NNReal
+
 namespace CollinearChallenge
 open Collinear Collinear.JC
-local attribute [instance] Classical.propDecidable
+open scoped Classical
 
 theorem fresh_after {k : ℕ} {a b : Anchor} (hab : follows k a b)
     {p : ℕ × ℕ} (hp : p ∈ fresh k a b) :

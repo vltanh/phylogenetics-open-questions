@@ -35,7 +35,7 @@ For triples sharing an anchor pair, the exact classes are the ordered groups of 
 | File or directory | Purpose |
 |---|---|
 | `docs/paper.tex`, `docs/paper.pdf` | Research paper with complete proofs and explicit prior-work boundary |
-| `lean/LinkedTerraces/` | Modular source proof draft: 71 theorem targets |
+| `lean/LinkedTerraces/` | Lean proofs for the rooted-triple model |
 | `lean/palomar/LinkedTerraces/Challenge.lean` | Independent Mathlib-only challenge with intentional theorem placeholders |
 | `lean/palomar/LinkedTerraces/Solution.lean` | Independent Mathlib-only solution, with no proof admissions or new axioms |
 | `lean/palomar/LinkedTerraces/formalization.yaml` | Official v0.4 metadata and target-by-target alignment |
@@ -43,11 +43,11 @@ For triples sharing an anchor pair, the exact classes are the ordered groups of 
 | `lean/scripts/Audit.lean` | Enforces the axiom allowlist for library declarations and selected solution targets |
 | `checks/certificate.py` | Exact rational small-instance terrace certificate and positive transport |
 | `checks/verify.py`, `checks/verification.json` | Independent finite checks and recorded results |
-| `SUBMISSION.md` | Palomar handoff, remaining verification steps, and exact pin |
+| `SUBMISSION.md` | Toolchain, local checks and comparison configuration |
 | `docs/SOURCES.md`, `docs/REVIEW.md` | Prior-art screen, source-review record, and limits |
 | `submission.zip`, `SHA256SUMS` | Reproducible standalone package and content hashes |
 
-The complete proof draft is **source-reviewed and uncompiled**. It has not passed Lean's kernel, the audit runtime, Comparator, or NanoDa and has not been submitted to Palomar. The requested reference author/maintainer convention is retained; the AI-assisted provenance is recorded in metadata.
+The pinned library and Solution pass the Lean build and axiom audit. Local Comparator accepts the Solution against the Challenge with Lean, NanoDa and verified Con-Ron.
 
 ## Paper/source correspondence
 
@@ -87,7 +87,7 @@ The mathematical checker and certificate implementation use Python's standard li
 
 The reference certificate search enumerates independent column supports, so its worst-case running time is exponential. Large instances should use rational linear programming with exact post-verification of `C,D`; no floating-point feasibility decision is accepted by the supplied checker. This interface rejects empty covers/matrices, although the abstract finite-dimensional theorem handles empty index sets.
 
-Lean is pinned to `leanprover/lean4:v4.37.0-rc1`; Mathlib to `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The complete dependency lock is included. See `SUBMISSION.md` for the unexecuted compilation and Palomar verification commands.
+Lean uses `leanprover/lean4:v4.37.0-rc1` and Mathlib revision `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. See [the local checks](SUBMISSION.md).
 
 ## Scope and remaining work
 

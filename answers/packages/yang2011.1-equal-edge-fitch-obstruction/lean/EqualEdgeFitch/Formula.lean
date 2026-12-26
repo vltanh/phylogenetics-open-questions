@@ -1,8 +1,9 @@
 import EqualEdgeFitch.History
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
+set_option maxRecDepth 3200
+set_option maxHeartbeats 1800000
+set_option Elab.async false
 
 namespace EqualEdgeFitch
 
@@ -66,7 +67,7 @@ theorem sign_criterion (r : ℕ) (hr : 2 ≤ r) (x : ℝ)
     ring
   rw [← sub_neg, hm]
   simpa only [mul_zero] using
-    (mul_lt_mul_left hc :
+    (mul_lt_mul_iff_right₀ hc :
       ((((r : ℝ)-1)*x^2*(1-x))/(3*(r : ℝ)^3))*cubic r x <
       ((((r : ℝ)-1)*x^2*(1-x))/(3*(r : ℝ)^3))*0 ↔ cubic r x < 0)
 

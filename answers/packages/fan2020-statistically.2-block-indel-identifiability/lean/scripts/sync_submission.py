@@ -38,6 +38,8 @@ def main():
     defs = (ROOT / "BlockIndel/Defs.lean").read_text()
     begin, end = "-- BEGIN SHARED DEFINITIONS\n", "-- END SHARED DEFINITIONS\n"
     shared = defs[defs.index(begin):defs.index(end) + len(end)]
+    fixed = re.findall(r"^(?:def|abbrev|structure)\s+([\w.]+)\b", shared, re.MULTILINE)
+    assert fixed == DEFINITIONS
     header = ("namespace BlockIndelChallenge\n\nopen BlockIndel Set Filter\n"
               "open scoped Topology\n\n"
               "variable {S : Type*} [DecidableEq S] {G : EventGenerator S}\n\n")
@@ -53,7 +55,7 @@ def main():
     comparator = {"challenge_module": "BlockIndel.Challenge",
                   "solution_module": "BlockIndel.Solution",
                   "theorem_names": ["BlockIndelChallenge." + n for n, _ in TARGETS],
-                  "definition_names": ["BlockIndel." + n for n in DEFINITIONS],
+                  "definition_names": [],
                   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
                   "enable_nanoda": True}
     outputs = {

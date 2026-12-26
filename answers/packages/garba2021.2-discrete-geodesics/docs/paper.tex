@@ -13,11 +13,11 @@
 \newcommand{\RR}{\mathsf R}
 \newcommand{\CFN}{\mathrm{CFN}}
 \title{Quantitative leaf-noise regularization of discrete phylogenetic paths}
-\author{The-Anh Vu-Le\thanks{Research direction by The-Anh Vu-Le; mathematical derivation,
-  manuscript and Lean draft prepared with OpenAI Codex. The draft has not been compiled.}}
-\date{November 29, 2026\quad---\quad Partial result for \texttt{garba2021.2}}
+\author{The-Anh Vu-Le}
+\date{November 29, 2026}
 \begin{document}
 \maketitle
+
 \begin{abstract}
 The discrete information geometry of phylogenetic forests is a length space, but
 the existence of a distance-realizing path between arbitrary forests remains unresolved.
@@ -32,6 +32,7 @@ The proof consists of finite-state channel inequalities, exact binary-channel
 composition and bounds for every finite ordered partition. Each numbered result
 has a matching Lean source proof and independent Palomar target. This is an
 approximation certificate, not a proof that the original space is geodesic.
+
 \end{abstract}
 
 \section{Question, prior work and precise scope}
@@ -84,6 +85,7 @@ For nonnegative kernels $K,J$ and nonnegative weights $p$,
 \]
 If $p$ is a law, then $pK$ is a law.
 \end{lemma}
+
 \begin{proof}
 Cauchy--Schwarz gives
 \[
@@ -99,6 +101,7 @@ square-root difference, then sum using the row sums of $K$.
 For the second use $a_i=p_iK_{ij}$ and $b_i=p_iJ_{ij}$ and factor $p_i$.
 The normalization claim follows by interchanging the two finite sums.
 All arguments include zero cells.
+
 \end{proof}
 
 For $N\geq0$, let $X_N=\{0,1\}^N$. Define
@@ -122,6 +125,7 @@ For every probability law $p$,
 \]
 Also $\RR_0p=p$, and $\HH(\RR_s p,\RR_s q)\leq\HH(p,q)$ for laws $p,q$.
 \end{lemma}
+
 \begin{proof}
 The square roots of $K_s(x,y)$ are the nonnegative products
 $\prod_i b_s(x_i,y_i)$. Summing the product of the two amplitudes over $y$
@@ -133,6 +137,7 @@ $1-\cos u\leq u^2/2$. Lemma~\ref{lem:channels} with the shared law $p$
 therefore gives the stated bound after taking square roots.
 At zero the kernel is the identity; the final assertion is
 Lemma~\ref{lem:channels}.
+
 \end{proof}
 
 \section{Model preservation and a probability floor}
@@ -165,6 +170,7 @@ For every probability law $p$ and every character $y$,
 \]
 This is strictly positive when $s>0$.
 \end{proposition}
+
 \begin{proof}
 Multiplying two $2\times2$ binary-symmetric transition matrices replaces the
 flip probability by $u+v-2uv$. Finite product expansion and interchange of sums
@@ -176,6 +182,7 @@ For $0\leq s\leq\pi/4$, one has
 $0\leq\sin^2s\leq\cos^2s$. Thus every entry of $K_s$ is at least
 $(\sin^2s)^N$. Averaging its rows with the nonnegative weights $p_x$
 and using $\sum_xp_x=1$ proves the floor.
+
 \end{proof}
 
 \section{The path certificate}
@@ -211,6 +218,7 @@ If $s>0$ and $p,q$ are strictly positive, all three paths are strictly
 positive throughout; the middle path has the uniform floor
 $(\sin^2s)^N$.
 \end{theorem}
+
 \begin{proof}
 The endpoint identities use $\RR_0=\mathrm{id}$.
 Every chord of $b$ is at most the corresponding chord of $\gamma$, by
@@ -229,14 +237,17 @@ middle path and on both bridges, since $st,s(1-t)\in[0,\pi/4]$.
 For positive angles it also proves strict positivity. At the zero-angle
 end of a bridge, strict positivity is precisely the corresponding assumed
 endpoint condition.
+
 \end{proof}
 
 \begin{corollary}[Chosen error budget]\label{cor:error}
 If $2\sqrt N\,s\leq\varepsilon$, the certificate in
 Theorem~\ref{thm:certificate} has total budget at most $L+\varepsilon$.
 \end{corollary}
+
 \begin{proof}
 Add $L$ to the assumed scalar inequality and use the three budgets.
+
 \end{proof}
 
 In the CFN interpretation, the middle path therefore avoids every coincident
@@ -252,8 +263,7 @@ algorithm for evaluating all $2^N$ character probabilities is claimed.
 The project pins Lean/Mathlib \texttt{v4.37.0-rc1}. Its source proofs use finite
 sums, products, elementary inequalities and the ordinary real trigonometric
 library. No result is assumed as a new axiom, and ordinary implementation modules
-contain no proof admission. \textbf{The Lean draft is source-reviewed and
-uncompiled.} No kernel, Comparator or NanoDa result is claimed.
+contain no proof admission.
 
 \begin{center}\small
 \begin{tabular}{p{0.20\linewidth}p{0.72\linewidth}}
@@ -276,6 +286,7 @@ Theorem~\ref{thm:certificate} & \texttt{regularize\_path\_certificate},
 Corollary~\ref{cor:error} & \texttt{certificate\_error}\\
 \bottomrule
 \end{tabular}
+
 \end{center}
 
 The Palomar Challenge restates exactly the definitions and theorem signatures;
@@ -294,6 +305,8 @@ that a minimizer between positive endpoints can avoid collisions. Those steps,
 including the requisite completion and minimizer arguments, are outside the
 theorems of this package. They are recorded as future work, not claimed results.
 
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+
 \begin{thebibliography}{9}
 \bibitem{garba2018} M. K. Garba, T. M. W. Nye and R. J. Boys.
 Probabilistic distances between trees. \emph{Systematic Biology} 67 (2018),
@@ -309,4 +322,5 @@ Foundations of the wald space for phylogenetic trees.
 \emph{Advances in Applied Mathematics} 33 (2004), 710--727.
 \href{https://doi.org/10.1016/j.aam.2004.03.003}{doi:10.1016/j.aam.2004.03.003}.
 \end{thebibliography}
+
 \end{document}

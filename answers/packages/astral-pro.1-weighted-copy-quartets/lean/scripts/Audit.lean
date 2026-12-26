@@ -1,0 +1,5 @@
+import WeightedCopyQuartets.Solution
+
+#print axioms WeightedCopyQuartetsChallenge.distinct_arm_source
+#print axioms WeightedCopyQuartetsChallenge.off_path_total
+#print axioms WeightedCopyQuartetsChallenge.virtual_merge_cross_total

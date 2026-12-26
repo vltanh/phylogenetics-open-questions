@@ -15,7 +15,7 @@ theorem mass_continuous (δ q : ℝ) : Continuous (branchMass δ q) := by
   exact h.parametric_intervalIntegral.continuous
 
 theorem mass_zero (δ q : ℝ) : branchMass δ q 0 = 2 := by
-  simp [branchMass, branchIntegrand]
+  norm_num [branchMass, branchIntegrand]
 
 theorem mass_pos (δ q d : ℝ) : 0 < branchMass δ q d := by
   apply intervalIntegral.integral_pos (by norm_num : (0 : ℝ) < 1)
@@ -26,9 +26,9 @@ theorem mass_pos (δ q d : ℝ) : 0 < branchMass δ q d := by
 
 theorem integral_affine (A B : ℝ) :
     (∫ t in (0 : ℝ)..1, A + B * t) = A + B / 2 := by
-  rw [intervalIntegral.integral_add (continuous_const.intervalIntegrable : IntervalIntegrable (fun _ : ℝ => A) volume 0 1)
-    ((continuous_const.mul continuous_id).intervalIntegrable : IntervalIntegrable (fun t : ℝ => B * t) volume 0 1),
-    intervalIntegral.integral_const_mul, intervalIntegral.integral_id]
+  erw [intervalIntegral.integral_add (continuous_const.intervalIntegrable 0 1 : IntervalIntegrable (fun _ : ℝ => A) volume 0 1)
+    ((continuous_const.mul continuous_id).intervalIntegrable 0 1 : IntervalIntegrable (fun t : ℝ => B * t) volume 0 1),
+    intervalIntegral.integral_const_mul, integral_id]
   simp [div_eq_mul_inv]
 
 theorem mass_linear_lower (δ q d : ℝ) :
@@ -37,7 +37,7 @@ theorem mass_linear_lower (δ q d : ℝ) :
       2 - (δ + 2 * q) * d := by rw [integral_affine]; ring
   rw [← hpoly]
   apply intervalIntegral.integral_mono_on (by norm_num)
-    ((by fun_prop : Continuous (fun t : ℝ => 2 + (-2 * δ - 2 * q) * d + (2 * δ * d) * t)).intervalIntegrable) (integrand_continuous δ q d).intervalIntegrable
+    ((by fun_prop : Continuous (fun t : ℝ => 2 + (-2 * δ - 2 * q) * d + (2 * δ * d) * t)).intervalIntegrable 0 1) ((integrand_continuous δ q d).intervalIntegrable 0 1)
   intro t ht
   have h₁ := Real.add_one_le_exp (slopePlus δ q t * d)
   have h₂ := Real.add_one_le_exp (slopeMinus δ q t * d)
@@ -51,7 +51,7 @@ theorem slope_bounds {δ q t : ℝ} (hδ : 0 ≤ δ) (hδ' : δ ≤ 1)
   have h₂ := mul_nonneg hδ (sub_nonneg.mpr ht.2)
   have h₃ := mul_nonneg (sub_nonneg.mpr hδ') ht.1
   have h₄ := mul_nonneg (sub_nonneg.mpr hδ') (sub_nonneg.mpr ht.2)
-  constructor <;> rw [abs_le] <;> unfold slopePlus slopeMinus <;> constructor <;> nlinarith
+  constructor <;> rw [abs_le] <;> simp only [slopePlus, slopeMinus] <;> constructor <;> nlinarith
 
 theorem exp_quadratic_upper {x : ℝ} (hx : |x| ≤ 1) :
     Real.exp x ≤ 1 + x + x ^ 2 := by
@@ -66,8 +66,8 @@ theorem mass_quadratic_upper {δ q d : ℝ} (hδ : 0 ≤ δ) (hδ' : δ ≤ 1)
       2 - (δ + 2 * q) * d + 8 * d ^ 2 := by rw [integral_affine]; ring
   rw [← hpoly]
   apply intervalIntegral.integral_mono_on (by norm_num)
-    (integrand_continuous δ q d).intervalIntegrable
-    ((by fun_prop : Continuous (fun t : ℝ => 2 + (-2 * δ - 2 * q) * d + 8 * d ^ 2 + (2 * δ * d) * t)).intervalIntegrable)
+    ((integrand_continuous δ q d).intervalIntegrable 0 1)
+    ((by fun_prop : Continuous (fun t : ℝ => 2 + (-2 * δ - 2 * q) * d + 8 * d ^ 2 + (2 * δ * d) * t)).intervalIntegrable 0 1)
   intro t ht
   obtain ⟨hp, hm⟩ := slope_bounds hδ hδ' hq hq' ht
   have hap : |slopePlus δ q t * d| ≤ 1 := by
@@ -146,8 +146,9 @@ theorem mass_strictConvex {δ q : ℝ} (hq : q < 1) :
     (((integrand_continuous δ q x).const_mul a).add
       ((integrand_continuous δ q y).const_mul b)).continuousOn
     (fun t _ => hpoint t) ⟨1, by simp, hstrict⟩
-  rw [intervalIntegral.integral_add ((integrand_continuous δ q x).const_mul a).intervalIntegrable
-    ((integrand_continuous δ q y).const_mul b).intervalIntegrable,
+  simp only [Pi.add_apply] at hint
+  rw [intervalIntegral.integral_add (((integrand_continuous δ q x).const_mul a).intervalIntegrable 0 1)
+    (((integrand_continuous δ q y).const_mul b).intervalIntegrable 0 1),
     intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul] at hint
   simpa only [branchMass, smul_eq_mul] using hint
 
@@ -164,12 +165,11 @@ theorem mass_coercive_lower {δ q d : ℝ} (hδ : 0 ≤ δ)
     linarith
   have hrel : (1 + δ) * L = (1 - q) / 2 := by
     dsimp [L]
-    field_simp [ne_of_gt (by linarith : 0 < 1 + δ)]
-    ring
+    field_simp [ne_of_gt (by linarith : 0 < 1 + δ)] <;> ring
   have hinter : (∫ t in (1 - L)..1, 1 + A * d) ≤
       ∫ t in (1 - L)..1, branchIntegrand δ q d t := by
-    apply intervalIntegral.integral_mono_on (by linarith) continuous_const.intervalIntegrable
-      (integrand_continuous δ q d).intervalIntegrable
+    apply intervalIntegral.integral_mono_on (by linarith) (continuous_const.intervalIntegrable (1-L) 1)
+      ((integrand_continuous δ q d).intervalIntegrable (1-L) 1)
     intro t ht
     have hslope : A ≤ slopePlus δ q t := by
       have hh := mul_le_mul_of_nonneg_left ht.1 (by linarith : 0 ≤ 1 + δ)
@@ -185,9 +185,10 @@ theorem mass_coercive_lower {δ q d : ℝ} (hδ : 0 ≤ δ)
       (by linarith) le_rfl
     · exact Filter.Eventually.of_forall (fun t =>
         add_nonneg (Real.exp_nonneg _) (Real.exp_nonneg _))
-    · exact (integrand_continuous δ q d).intervalIntegrable
+    · exact ((integrand_continuous δ q d).intervalIntegrable 0 1)
   have := hinter.trans hsub
-  simpa [intervalIntegral.integral_const, smul_eq_mul, L, A] using this
+  simp [intervalIntegral.integral_const, smul_eq_mul, L, A] at this
+  nlinarith
 
 theorem branch_min_exists_unique {δ q : ℝ} (hδ : 0 ≤ δ)
     (hq : -1 < q) (hq' : q < 1) :
@@ -205,6 +206,7 @@ theorem branch_min_exists_unique {δ q : ℝ} (hδ : 0 ≤ δ)
     simpa [mass_zero] using hmin (show (0 : ℝ) ∈ Icc 0 R from ⟨le_rfl, hR.le⟩)
   have hglobal : IsMinOn (branchMass δ q) (Ici 0) d := by
     intro x hx
+    change branchMass δ q d ≤ branchMass δ q x
     by_cases hxR : x ≤ R
     · exact hmin ⟨hx, hxR⟩
     · have hxR' : R ≤ x := (lt_of_not_ge hxR).le
@@ -226,9 +228,11 @@ theorem branch_zero_min_iff {δ q : ℝ} (hδ : 0 ≤ δ) (hδ' : δ < 1)
     by_contra h
     obtain ⟨hd, himp⟩ := explicit_improvement hδ hδ' hq hq' (lt_of_not_ge h)
     have hbad := hmin hd.le
+    change branchMass δ q 0 ≤ branchMass δ q ((δ + 2 * q) / 16) at hbad
     rw [mass_zero] at hbad
     linarith
   · intro hη x hx
+    change branchMass δ q 0 ≤ branchMass δ q x
     rw [mass_zero]
     have hprod := mul_nonpos_of_nonpos_of_nonneg hη hx
     linarith [mass_linear_lower δ q x]

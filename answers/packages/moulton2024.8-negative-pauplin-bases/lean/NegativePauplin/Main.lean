@@ -12,7 +12,7 @@ theorem pair_cut_column {α : Type*} [DecidableEq α] (u v x y : α)
       (if u = y ∨ v = y then (1 : ℝ) else 0) -
       2 * (if (u = x ∧ v = y) ∨ (u = y ∧ v = x) then (1 : ℝ) else 0) := by
   by_cases hux : u = x <;> by_cases huy : u = y <;>
-    by_cases hvx : v = x <;> by_cases hvy : v = y <;> simp_all
+    by_cases hvx : v = x <;> by_cases hvy : v = y <;> simp_all <;> norm_num
 
 @[simp] theorem cut_core_zero {m : ℕ} (w : Weight m) : cutMap w (core 0) = degA w := by
   simp [cutMap, core]
@@ -43,8 +43,9 @@ theorem pair_cut_column {α : Type*} [DecidableEq α] (u v x y : α)
   ring
 @[simp] theorem recoverStem_cutMap {m : ℕ} (w : Weight m) (i : Fin m) :
     recoverStem (cutMap w) i = w (stem i) := by
-  simp only [recoverStem, cut_stem, recoverLeft_cutMap, recoverRight_cutMap,
-    recoverPair_cutMap, degLeaf]
+  rw [recoverStem, show recoverPair (cutMap w) = (fun p => w (pair p)) from funext (recoverPair_cutMap w)]
+  simp only [cut_stem, recoverLeft_cutMap, recoverRight_cutMap,
+    degLeaf]
   ring
 
 /-- Theorem 2.1: the explicit reconstruction is a left inverse on all pair coordinates. -/
@@ -52,7 +53,7 @@ theorem reconstruct_cutMap {m : ℕ} (w : Weight m) : reconstruct (cutMap w) = w
   funext x
   rcases x with i | i
   · fin_cases i <;>
-      simp [reconstruct, residualA, residualB, residualC, core, degA, degB, degC] <;> ring
+      simp [reconstruct, residualA, residualB, residualC, degA, degB, degC] <;> ring_nf <;> rfl
   · rcases i with i | i
     · simpa [reconstruct, stem] using recoverStem_cutMap w i
     · rcases i with i | i
@@ -154,7 +155,10 @@ theorem incidentPair_constant {m : ℕ} (i : Fin m) (a : ℝ) :
       (if i < j then a else 0) + (if j < i then a else 0) =
       a - (if j = i then a else 0) := by
     intro j
-    rcases lt_trichotomy i j with h | h | h <;> simp_all [ne_of_lt, ne_of_gt]
+    rcases lt_trichotomy i j with h | h | h
+    · simp [h, not_lt.mpr h.le, h.ne']
+    · simp [h]
+    · simp [h, not_lt.mpr h.le, h.ne]
   rw [hsub, Fintype.sum_prod_type]
   simp_rw [hterm, Finset.sum_add_distrib]
   rw [hfirst, hsecond, ← Finset.sum_add_distrib]
@@ -289,6 +293,7 @@ theorem sum_edgeDegree {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V]
     have hi : ∀ x : V, (if u e = x ∨ v e = x then w e else 0) =
         (if u e = x then w e else 0) + (if v e = x then w e else 0) := by
       intro x
+      have huv := h e
       by_cases hu : u e = x <;> by_cases hv : v e = x <;> simp_all
     simp_rw [hi]
     simp [Finset.sum_add_distrib, eq_comm]

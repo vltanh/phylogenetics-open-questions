@@ -1,11 +1,5 @@
 #!/usr/bin/env python3
-"""Independent exact checks; no floating logarithms and no Lean invocation.
-
-Likelihood comparisons use rational products raised to integer data counts.
-The CFN generator enumerates independent edge increments; a separate pruning
-calculation enumerates ancestral states. These are finite validation examples,
-not substitutes for the all-size mathematical proofs.
-"""
+"""Compare exact likelihood products, ancestral pruning and edge sampling."""
 from fractions import Fraction as Q
 from itertools import product
 from math import lcm, prod
@@ -44,7 +38,7 @@ def interpolate(p, q, t):
 def segment_checks():
     model = frequency_grid(4, 3)
     data = frequency_grid(3, 3)
-    # Add a finite nonsaturated model with a real distribution tie.
+    # A nonsaturated model has a tie between distinct distributions.
     models = [model, [(Q(3, 4), Q(1, 4), Q(0)),
                       (Q(1, 4), Q(3, 4), Q(0)),
                       (Q(1, 4), Q(1, 4), Q(1, 2))]]
@@ -84,7 +78,7 @@ PATTERNS = list(product(range(2), repeat=3))
 
 
 def cfn_independent_increments(rates, cherry):
-    """Root bit and four independent edge-flip bits; edges c, a, b, outgroup."""
+    """Root bit and four independent edge-flip bits for edges c, a, b, outgroup."""
     other = next(i for i in range(3) if i not in cherry)
     out = {p: Q(0) for p in PATTERNS}
     for root, ec, ea, eb, eo in product(range(2), repeat=5):
@@ -142,11 +136,90 @@ def generator_checks():
             'exact_self_likelihood_comparisons': exact_comparisons}
 
 
+def tie_checks():
+    grid = [Q(k, 16) for k in range(-4, 5)]
+    models = []
+    for j, cherry in enumerate([(0, 1), (1, 2), (0, 2)]):
+        model = {}
+        for x in grid:
+            rates = (Q(1, 4), Q(1, 4), Q(1, 2)-x, Q(1, 2))
+            law = cfn_ancestral_pruning(rates, cherry)
+            assert law == cfn_independent_increments(rates, cherry)
+            row = [Q(0)]*4
+            for (a, b, c), w in zip(PATTERNS, law):
+                row[2*(a ^ b)+(b ^ c)] += w
+            assert row == [(1+x)/4 if i in (0, j+1) else (1-x)/4 for i in range(4)]
+            model[x] = row
+        models.append(model)
+
+    def winners(p):
+        best = [max(likelihood(p, q) for q in m.values()) for m in models]
+        return [j for j, value in enumerate(best) if value == max(best)]
+
+    for j, m in enumerate(models):
+        for x in [grid[0], grid[-1]]:
+            assert winners(integer_counts(m[x])) == [j]
+    for p in compositions(8, 4):
+        for j in winners(p):
+            if 2*(p[0]+p[j+1]) == sum(p):
+                assert p == (2, 2, 2, 2)
+    return {'center_tie': winners((1, 1, 1, 1)), 'endpoint_winners_unique': True}
+
+
+def strict_checks():
+    """Compute the three likelihood curves directly from binary edge transitions."""
+    def reduced(x, cherry):
+        other = next(i for i in range(3) if i not in cherry)
+        e = (Q(1, 2), x, Q(1, 2))
+        rates = (Q(1, 4),) + tuple((1-e[i])/2 for i in (*cherry, other))
+        laws = cfn_ancestral_pruning(rates, cherry)
+        assert laws == cfn_independent_increments(rates, cherry)
+        assert sum(laws) == 1 and min(laws) > 0
+        rows = [Q(0)]*4
+        for (a, b, c), w in zip(PATTERNS, laws):
+            rows[2*(a ^ b)+(b ^ c)] += w
+        return tuple(rows)
+
+    grid = [Q(i, 16) for i in range(-8, 9)]
+    ab, bc, ac = ({x: reduced(x, u) for x in grid} for u in [(0, 1), (1, 2), (0, 2)])
+    assert ab[0] == bc[0]
+    for x in grid:
+        assert ab[x] == tuple(v/32 for v in (9+6*x, 7+2*x, 7-2*x, 9-6*x))
+        assert bc[x] == tuple(v/32 for v in (9+6*x, 7-2*x, 7+2*x, 9-6*x))
+        assert ac[x] == ((10+4*x)/32, Q(6, 32), Q(6, 32), (10-4*x)/32)
+        if x:
+            p = integer_counts(ab[x])
+            assert all(likelihood(p, ab[x]) > likelihood(p, u[y])
+                       for y in grid for u in (ac, bc))
+    for p in compositions(12, 4):
+        g = 7*(p[0]-p[3])+3*(p[1]-p[2])
+        optimum = max(likelihood(p, q) for q in ab.values())
+        rival = max(likelihood(p, q) for u in (bc, ac) for q in u.values())
+        if not g:
+            assert optimum == likelihood(p, ab[0]) <= rival
+        if optimum > rival:
+            assert all(g*x > 0 for x in grid if likelihood(p, ab[x]) == optimum)
+    return {'shared_row': [str(t) for t in ab[0]],
+            'negative': integer_counts(ab[min(grid)]),
+            'positive': integer_counts(ab[max(grid)])}
+
+
+def clock_checks():
+    # A stationary cyclic chain with unequal clockwise and reverse probabilities.
+    b = [[Q((3, 2, 1)[(j-i) % 3], 6) for j in range(3)] for i in range(3)]
+    p = [[Q(i == j) for j in range(3)] for i in range(3)]
+    agreement = lambda a: sum(x*x for row in a for x in row)/3
+    for _ in range(12):
+        q = [[sum(b[i][k]*p[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+        assert Q(1, 3) < agreement(q) < agreement(p)
+        p = q
+    return {'last_agreement': str(agreement(p))}
+
+
 def main():
-    report = {'status': 'passed; exact rational arithmetic',
-              'segment': segment_checks(), 'finite_generator': generator_checks(),
-              'lean_compilation_performed': False,
-              'scope': 'Finite validation only; the all-size result is the mathematical/Lean draft.'}
+    report = {'status': 'passed', 'segment': segment_checks(),
+              'finite_generator': generator_checks(),
+              'ties': tie_checks(), 'strict': strict_checks(), 'clock': clock_checks()}
     (ROOT/'checks/verification.json').write_text(json.dumps(report, indent=2)+'\n')
     print(json.dumps(report, indent=2))
 

@@ -1,0 +1,111 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\M}{\mathrm M}
+\newcommand{\D}{\mathrm D}
+\title{TKF91 insertion processes between sites of a tree HMM}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A tree HMM evolves hidden match and delete signals along a phylogeny. We retain these signals and place independent TKF91 insertion processes in the gaps between scaffold sites. Hidden column classes govern the scaffold and its insertions. The augmented process is stationary and reversible. A finite multi-output HMM evaluates the likelihood of unaligned leaves, integrating the scaffold length, classes, signals and insertion histories. A two-site example shows that the raw-word transition kernel obtained at stationarity can fail the Chapman--Kolmogorov identity.
+\end{abstract}
+
+\section{The proposed fusion}
+
+Holmes and Bruno distinguish the links process from the tree HMM of Mitchison and Durbin \cite[\S1.3 and Fig.~3]{hb}\cite{md}. A site has a match track that emits a letter and a delete track that is silent. Each track's departure signal can direct the path straight ahead or across to the other track. Signals evolve along the tree, including signals off the observed path. On p.~818 Holmes and Bruno propose adding insertions or using several classes of columns, with hydrophobic and hydrophilic sites as examples. Their citation to Mitchison (1999b) denotes a personal communication. Mitchison's published Fig.~9 proposes assigning fresh match states to inserted blocks \cite[pp.~21--22]{m99}.
+
+Holmes's evolutionary HMM construction and Bradley and Holmes's transducer account compose link insertions across branches \cite{h03,bh}. Satija et al.'s SAPF combines branch transducers for geometric indels and shared fast and slow column states, and computes alignment and class posteriors \cite[\S\S2.1--2.3 and Fig.~2]{sapf}. BigFoot uses a Markov class process at the root and TKF92-based transducers on the segments of a fixed tree \cite[Model Summary and Modeling molecular evolution]{bigfoot}. The model here attaches TKF91 spacers to the original two-track signals, retaining the possibility of restoring hidden scaffold residues.
+
+\section{State and observation}
+
+Let \(\mathcal A\) be a finite alphabet and \(\mathcal C\) a nonempty finite class set. Draw a scaffold length \(N\), either fixed at \(n\) or geometric with \(\Pr(N=n)=(1-\theta)\theta^n\), \(0<\theta<1\), for \(n\ge0\). Conditional on length, choose site classes \(C_1,\ldots,C_N\) by a Markov chain with initial law \(\alpha\) and transition matrix \(P\). Length and class choices are made once for the family and inherited without change. Both may be hidden in the observations.
+
+Each scaffold site \(j\) has two binary signals \(B_j^\M,B_j^\D\) and a residue \(X_j\). Conditional on its class these are independent stationary continuous-time Markov chains evolving on the phylogeny. A signal's value is \(0\) for staying on its track and \(1\) for changing tracks. Signal generators and stationary distributions may differ by class and track. The residue generator and stationary distribution are also class-specific. We require reversible chains and specify their stationary root laws. A node's readout starts on the match track. At site \(j\) it first emits \(X_j\) on the match track, or emits nothing on the delete track. It then follows the selected signal to determine the track at site \(j+1\). Either track may terminate the last site.
+
+Place a spacer word \(G_j\) after each site \(j\) and a leading spacer \(G_0\) before site \(1\). Read \(G_j\) after site \(j\) even if the site is on the delete track. The spacers are independent of the site chains and each other conditional on length and classes. Each spacer evolves as stationary TKF91 with \(0<\lambda<\mu\), reversible substitutions and its own immortal link \cite[pp.~116--118 and Eqs.~(9)--(10)]{tkf}. Its parameters may depend on the class to its left. The leading spacer has its own fixed parameters. A spacer birth creates a fresh residue lineage which is never a scaffold site. A scaffold residue can leave and reenter the readout through a signal change. Its hidden substitution process continues while it is absent.
+
+For each tree edge, evolve the entire augmented state for that edge's time. Children evolve independently given the same parental augmented state. Observation retains only the concatenated readout word at each leaf. Scaffold sites, both signals, classes, spacer assignments and internal words are latent.
+
+\begin{theorem}[Augmented kernel]\label{thm:kernel}
+The augmented process is normalized, nonexplosive and reversible in the specified root law. Its transition kernels form a semigroup on augmented states, so edge subdivision preserves the observation law. At \(N=0\) its observation law is the leading TKF91 spacer law. If the spacer birth rates are set to zero and spacers start empty, the readout reduces to the classified two-track model.
+\end{theorem}
+
+\begin{proof}
+Conditional on \(N\) and the classes, the state is a finite product of independent processes with their stationary reversible laws. Substitution and signal coordinates are finite chains. Each TKF91 spacer has geometric stationary length with iid stationary letters given length. Its linear total jump rate in the current length gives nonexplosion, for instance by comparison with a pure birth process of rate \(a+b\ell\) after each jump. The resulting product transition kernels are stochastic and obey detailed balance and the semigroup property. Mixing over length and classes preserves these properties since the mixed variables remain part of the state and never change. Composing kernels after an edge split and applying the same leaf readout gives the original observation law. The two special cases follow by reading the remaining coordinates.
+\end{proof}
+
+\section{Exact likelihood of unaligned leaves}
+
+Write \(\mathcal R=\{\M,\D\}^k\) for the vector of incoming tracks at the \(k\) leaves. For a site of class \(c\), let \(M(r)=\{i:r_i=\M\}\) for \(r\in\mathcal R\). Given incoming tracks \(r\), outgoing tracks \(r'\) and candidate emitted letters \(y=(y_i:i\in M(r))\), put
+\begin{equation}\label{eq:scaffold}
+ E_c(r,r';y)=
+ T_c^\M\bigl((1_{r_i\ne r'_i})_{i:r_i=\M}\bigr)
+ T_c^\D\bigl((1_{r_i\ne r'_i})_{i:r_i=\D}\bigr)
+ X_c\bigl((y_i)_{i\in M(r)}\bigr).
+\end{equation}
+Here \(T_c^\M,T_c^\D\) and \(X_c\) are the phylogenetic probabilities for the indicated partial leaf data under the corresponding stationary signal or residue chain. Every unspecified leaf is summed out. For a chosen column type, these are three ordinary pruning computations on the same tree. Their product is the complete probability of that site's track changes and emissions because the three chains are conditionally independent. Internal nodes' readout tracks need not be retained. Their signal and residue values evolve independently of the readout.
+
+\begin{theorem}[Leaf likelihood and class posteriors]\label{thm:dp}
+For the geometric scaffold prior, there is a finite multi-output HMM for the raw leaf words. Its states can be chosen from a leading spacer, the scaffold phase with current class and leaf track vector, and the class-specific spacer phase with the saved leaf track vector. It emits at most one residue per leaf per transition. For fixed tree, alphabet, number of classes and parameters, it computes the raw likelihood using \(O(\prod_i(L_i+1))\) arithmetic operations and space for leaf lengths \(L_i\). When the likelihood is positive, the same order suffices for posterior probabilities that each observed residue was emitted from a given scaffold class or a spacer. For fixed scaffold length \(n\) the same method uses \(O((n+1)\prod_i(L_i+1))\) operations and space.
+\end{theorem}
+
+\begin{proof}
+Use the leaf-emitting tree HMM for a stationary TKF91 word \cite[Eqs.~(15)--(22)]{hjp} for each spacer class, including the leading spacer. It sums ancestral words and histories in finite states, with one output column at a time. Run the leading spacer, then stop with probability \(1-\theta\) or choose the first class by \(\alpha\), with total continuation probability \(\theta\). Begin the scaffold in the all-match leaf track vector. At a scaffold site, emit according to \eqref{eq:scaffold}, save the outgoing track vector and run that site's spacer machine. Its end state stops with probability \(1-\theta\) or continues with probability \(\theta\), chooses the next class by \(P\), and takes the saved track vector into that site.
+
+The machine weight of any block realization is the class and stop weight times the product of its site factors and spacer history weights. The stationary components are independent conditional on classes, and the deterministic track rule separates sites once incoming leaf tracks are given. Summing over compatible machine paths therefore gives the raw observation probability. Each spacer terminates almost surely and the geometric number of sites is almost surely finite, so the entire machine terminates almost surely.
+
+For each prefix vector, split outgoing transitions into those that consume one or more observed letters and those that consume none. The latter have a fixed finite nonnegative matrix \(Q\). Restrict to states reachable with positive probability in the generative HMM. Almost-sure termination implies that from any such state the probability of taking \(m\) successive silent transitions tends to zero as \(m\) grows. Finiteness gives an exponent at which every row sum of \(Q^m\) is bounded above by a common constant below one. Powers at multiples of that exponent decay geometrically in the maximum row-sum norm, so \((I-Q)^{-1}\) sums all silent paths. Compute this inverse once. Process the lattice in decreasing total consumed length for the backward sum and increasing order for the forward sum. At the full vector include the probability of terminating. Each advancing transition is allowed just when its letters match the next observed ones.
+
+The lattice has \(\prod_i(L_i+1)\) cells, each with a fixed number of states and transitions for the geometric prior. An emission advances each leaf coordinate at most once, so a path produces any observed residue at exactly one transition. Summing its forward weight times the emission-transition weight times the backward weight over the relevant class transitions, and dividing by the raw likelihood, gives its class posterior. Silent loops are included in the forward and backward weights. For a fixed \(n\), index phases by the number of scaffold sites completed, stop exactly after the prescribed count and omit the geometric stopping weights. This introduces at most \(n+1\) layers. The triangular layer order lets each layer use the same fixed-size silent solve.
+\end{proof}
+
+\section{Additivity after observing only words}
+
+Holmes and Bruno write additivity as Eq.~(3) and note that ignoring off-path signals can break it \cite[\S1.3]{hb}. Let \(Z_t\) be the augmented process started in its stationary law \(\omega\). Write \(W(Z_t)\) for the observed word and \(K_t\) for the conditional kernel of \(W(Z_t)\) given \(W(Z_0)\). Let \(S_t\) be the full Markov operator on \(L^2(\omega)\), and let \(\Pi\) be orthogonal projection onto functions of the observed word, given by conditional expectation.
+
+\begin{lemma}[Compression of a reversible kernel]\label{lem:compress}
+Identify \(K_t\) with \(\Pi S_t\Pi\) on functions of the observed word. For any \(f\) in that subspace,
+\[
+ \langle f,(K_{2t}-K_t^2)f\rangle=\|(I-\Pi)S_tf\|_2^2 .
+\]
+Hence \(K_{2t}=K_t^2\) holds as operators if and only if \(S_t\) preserves the observable subspace.
+\end{lemma}
+
+\begin{proof}
+The conditional kernel is \(\Pi S_t\Pi\) by its definition in stationarity. The semigroup property gives the difference
+\(\Pi S_t^2\Pi-\Pi S_t\Pi S_t\Pi=\Pi S_t(I-\Pi)S_t\Pi\).
+Reversibility gives \(S_t^*=S_t\) and \(I-\Pi\) is an orthogonal projection. Evaluating the quadratic form proves the identity. Vanishing for all observable \(f\) is equivalent to \((I-\Pi)S_tf=0\) for all such \(f\).
+\end{proof}
+
+\begin{theorem}[A two-site obstruction]\label{thm:nonmarkov}
+Assume that \(N=2\) has positive probability and a class pair with positive probability permits the following choices. The first stationary residue law assigns positive mass to a letter \(a\), and the second assigns positive mass to both \(a\) and another letter \(b\). The signal on the first match track has strictly positive rates in both directions. With the TKF91 spacers as specified in the model, \(K_{2t}\ne K_t^2\) for every sufficiently small positive \(t\).
+\end{theorem}
+
+\begin{proof}
+Consider two augmented states with this class pair, all spacers empty, the first residue \(a\), and the first match signal set to cross. At the second site the readout is therefore on the delete track. The second residue is \(a\) in one state and \(b\) in the other, and all other coordinates agree. Choose the unused signals in the support of their stationary laws. Both states have positive stationary mass, and both output the one-letter word \(a\).
+
+Let \(f(Z)=1_{\{W(Z)=aa\}}\). A flip of the first match signal restores the second scaffold letter to the observable word. This contributes its positive flip rate to the generator applied to \(f\) in the first state and contributes zero in the second. The only other one-event way to obtain \(aa\) is a spacer birth of \(a\), which has the same rate in both states. At a fixed finite augmented state, the total event rate and the rates of all possible one-event successors are finite. Thus \(S_tf(Z)=f(Z)+t\,\mathcal Lf(Z)+o(t)\) at both states, with distinct derivatives. For sufficiently small \(t>0\), \(S_tf\) differs at these two states of the same observed word. Hence it is not a function of the observed word up to stationary null sets, and Lemma~\ref{lem:compress} gives strict inequality for its quadratic form.
+\end{proof}
+
+The obstruction applies to the stationary conditional raw kernels. The augmented kernel and its exact tree likelihood remain valid at those times. The scaffold is persistent, its classes are inherited, and births are confined to spacers. Promoting an inserted spacer residue to a permanent scaffold site would require a different state process.
+
+\section*{Credits}
+Holmes and Bruno formulated the fusion question. Mitchison and Durbin supplied the two-track model. Thorne, Kishino and Felsenstein supplied TKF91, and Hein, Jensen and Pedersen supplied its leaf-emitting tree recurrence.
+
+\begin{thebibliography}{9}
+\bibitem{hb} I. Holmes and W. J. Bruno. Evolutionary HMMs: a Bayesian approach to multiple alignment. Bioinformatics 17 (2001), 803--820. \url{https://doi.org/10.1093/bioinformatics/17.9.803}
+\bibitem{md} G. Mitchison and R. Durbin. Tree-based maximal likelihood substitution matrices and hidden Markov models. J. Mol. Evol. 41 (1995), 1139--1151. \url{https://doi.org/10.1007/BF00173195}
+\bibitem{m99} G. Mitchison. A probabilistic treatment of phylogeny and sequence alignment. J. Mol. Evol. 49 (1999), 11--22. \url{https://doi.org/10.1007/PL00006524}
+\bibitem{h03} I. Holmes. Using guide trees to construct multiple-sequence evolutionary HMMs. Bioinformatics 19 (2003), i147--i157. \url{https://doi.org/10.1093/bioinformatics/btg1019}
+\bibitem{bh} R. K. Bradley and I. Holmes. Transducers: an emerging probabilistic framework for modeling indels on trees. Bioinformatics 23 (2007), 3258--3262. \url{https://doi.org/10.1093/bioinformatics/btm402}
+\bibitem{sapf} R. Satija, L. Pachter and J. Hein. Combining statistical alignment and phylogenetic footprinting to detect regulatory elements. Bioinformatics 24 (2008), 1236--1242. \url{https://doi.org/10.1093/bioinformatics/btn104}
+\bibitem{bigfoot} R. Satija, A. Nov\'ak, I. Mikl\'os, R. Lyngs\o{} and J. Hein. BigFoot: Bayesian alignment and phylogenetic footprinting with MCMC. BMC Evol. Biol. 9 (2009), 217. \url{https://doi.org/10.1186/1471-2148-9-217}
+\bibitem{tkf} J. L. Thorne, H. Kishino and J. Felsenstein. An evolutionary model for maximum likelihood alignment of DNA sequences. J. Mol. Evol. 33 (1991), 114--124. \url{https://doi.org/10.1007/BF02193625}
+\bibitem{hjp} J. Hein, J. L. Jensen and C. N. S. Pedersen. Recursions for statistical multiple alignment. Proc. Natl. Acad. Sci. USA 100 (2003), 14960--14965. \url{https://doi.org/10.1073/pnas.2036252100}
+\end{thebibliography}
+\end{document}

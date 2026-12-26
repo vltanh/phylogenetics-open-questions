@@ -1,0 +1,12 @@
+import DeweyLocalSDP.Solution
+
+#print axioms DeweyLocalSDPChallenge.pool_membership
+#print axioms DeweyLocalSDPChallenge.partition_count
+#print axioms DeweyLocalSDPChallenge.partition_sum
+#print axioms DeweyLocalSDPChallenge.best_branch_ge_mean
+#print axioms DeweyLocalSDPChallenge.trace_reaches_mean
+#print axioms DeweyLocalSDPChallenge.local_threshold
+#print axioms DeweyLocalSDPChallenge.direct_arithmetic_bound
+#print axioms DeweyLocalSDPChallenge.predecessor_convolution
+#print axioms DeweyLocalSDPChallenge.row_split_convolution
+#print axioms DeweyLocalSDPChallenge.split_work_bound

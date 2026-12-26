@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 namespace EnsembleCoverageChallenge
 
@@ -70,12 +74,13 @@ theorem probability_mono {Ω : Type*} [Fintype Ω]
 
 theorem probability_compl {Ω : Type*} [Fintype Ω] [Nonempty Ω]
     (P : Ω → Prop) : probability (fun x => ¬ P x) = 1 - probability P := by
-  have hi : (fun x : Ω => (if ¬ P x then 1 else 0 : ℚ)) =
-      (fun x => 1 - (if P x then 1 else 0 : ℚ)) := by
-    funext x
-    by_cases h : P x <;> simp [h]
   unfold probability
-  rw [hi, uniformAverage_sub, uniformAverage_const]
+  calc
+    _ = uniformAverage (fun x : Ω => 1 - (if P x then 1 else 0 : ℚ)) := by
+      apply congrArg uniformAverage
+      funext x
+      by_cases h : P x <;> simp [h]
+    _ = _ := by rw [uniformAverage_sub, uniformAverage_const]
 
 theorem probability_eq_card {Ω : Type*} [Fintype Ω] (P : Ω → Prop) :
     probability P = ((Finset.univ.filter P).card : ℚ) /
@@ -98,13 +103,17 @@ theorem iid_probability_all {Seed : Type*} [Fintype Seed]
     probability (fun x : Fin m → Seed => ∀ i, P (x i)) =
       (probability P) ^ m := by
   classical
-  have hprod (x : Fin m → Seed) :
-      (if ∀ i, P (x i) then 1 else 0 : ℚ) =
-        ∏ i, (if P (x i) then 1 else 0 : ℚ) := by
-    exact (Fintype.prod_boole (p := fun i => P (x i))).symm
-  simp only [probability]
-  simp_rw [hprod]
-  exact iid_average_product m (fun s => if P s then 1 else 0)
+  calc
+    _ = uniformAverage (fun x : Fin m → Seed => ∏ i, (if P (x i) then 1 else 0 : ℚ)) := by
+      unfold probability
+      apply congrArg uniformAverage
+      funext x
+      by_cases hx : ∀ i, P (x i)
+      · simp [hx]
+      · obtain ⟨i, hi⟩ := not_forall.mp hx
+        rw [if_neg hx]
+        exact (Finset.prod_eq_zero (Finset.mem_univ i) (by simp [hi])).symm
+    _ = _ := iid_average_product m (fun s => if P s then 1 else 0)
 
 /-- Uniform averaging over a finite product is iterated uniform averaging.
 This is the independence bridge used for the complete adaptive sampling tape. -/
@@ -220,7 +229,7 @@ theorem zero_discovery_probability
     (h : Stratum) (m : ℕ) :
     probability (fun batch : Batch Seed m =>
       ∀ i, output h (batch i) ⊆ seen) = (1 - risk output seen h) ^ m := by
-  rw [iid_probability_all]
+  rw [iid_probability_all m (fun seed => output h seed ⊆ seen)]
   have hc : probability (fun seed => output h seed ⊆ seen) =
       1 - risk output seen h := by
     simpa only [not_not, risk] using
@@ -236,7 +245,7 @@ theorem all_strata_pass_probability
       (1 - probability (fun seed => ∃ h, ¬ output h seed ⊆ seen)) ^ m := by
   change probability (fun batch : Batch Seed m =>
     ∀ i, ∀ h, output h (batch i) ⊆ seen) = _
-  rw [iid_probability_all]
+  rw [iid_probability_all m (fun seed => ∀ h, output h seed ⊆ seen)]
   have hc : probability (fun seed => ∀ h, output h seed ⊆ seen) =
       1 - probability (fun seed => ∃ h, ¬ output h seed ⊆ seen) := by
     simpa only [not_exists, not_not] using
@@ -432,7 +441,9 @@ theorem tape_probability_eq_failureProbability
             DrawTape Seed policy.batchSize fuel (epoch + 1) =>
           if badAcceptanceEvent output ε policy (fuel + 1) epoch state tape
             then 1 else 0) = _
-      rw [uniformAverage_prod]
+      rw [uniformAverage_prod (fun (batch : Batch Seed (policy.batchSize epoch))
+          (rest : DrawTape Seed policy.batchSize fuel (epoch + 1)) =>
+        if badAcceptanceEvent output ε policy (fuel + 1) epoch state (batch, rest) then 1 else 0)]
       change uniformAverage (fun batch : Batch Seed (policy.batchSize epoch) =>
           uniformAverage (fun rest : DrawTape Seed policy.batchSize fuel (epoch + 1) =>
             if badAcceptanceEvent output ε policy (fuel + 1) epoch state (batch, rest)
@@ -492,9 +503,14 @@ theorem adaptive_failure_le_budget
               Passes output (policy.seen epoch state) batch ∧
                 Unsafe output (policy.seen epoch state) ε) + tail := by
           rw [uniformAverage_add, uniformAverage_const]
-          rfl
+          apply congrArg (· + tail)
+          unfold probability
+          apply congrArg uniformAverage
+          funext batch
+          by_cases h : Passes output (policy.seen epoch state) batch ∧
+              Unsafe output (policy.seen epoch state) ε <;> simp [h]
         _ ≤ budget epoch + tail := by
-          apply add_le_add_right
+          apply add_le_add_left
           exact (one_epoch_bad_bound output (policy.seen epoch state)
             ε hε (policy.batchSize epoch)).trans (hsize epoch)
         _ = remainingBudget budget (fuel + 1) epoch := rfl
@@ -564,8 +580,10 @@ theorem adaptive_certificate_random_initial
     (maxEpoch : ℕ) (initial : Initial → State) :
     probability (fun sample : Initial × DrawTape Seed policy.batchSize maxEpoch 0 =>
       badAcceptanceEvent output ε policy maxEpoch 0 (initial sample.1) sample.2) ≤ δ := by
-  unfold probability
-  rw [uniformAverage_prod]
+  simp only [probability]
+  rw [uniformAverage_prod (fun (x : Initial)
+      (tape : DrawTape Seed policy.batchSize maxEpoch 0) =>
+    if badAcceptanceEvent output ε policy maxEpoch 0 (initial x) tape then 1 else 0)]
   calc
     _ ≤ uniformAverage (fun _ : Initial => δ) := by
       apply uniformAverage_mono
@@ -592,7 +610,7 @@ theorem badUnionAcceptanceEvent_eq_merged [Fintype Stratum]
     (tape : DrawTape Seed policy.batchSize fuel epoch) :
     badUnionAcceptanceEvent output ε policy fuel epoch state tape =
       badAcceptanceEvent (mergedOutput output) ε policy fuel epoch state tape := by
-  induction fuel generalizing epoch state tape with
+  induction fuel generalizing epoch state with
   | zero => rfl
   | succ fuel ih =>
       simp only [badUnionAcceptanceEvent, badAcceptanceEvent,
@@ -631,8 +649,10 @@ theorem adaptive_union_certificate_random_initial [Fintype Stratum]
     (maxEpoch : ℕ) (initial : Initial → State) :
     probability (fun sample : Initial × DrawTape Seed policy.batchSize maxEpoch 0 =>
       badUnionAcceptanceEvent output ε policy maxEpoch 0 (initial sample.1) sample.2) ≤ δ := by
-  unfold probability
-  rw [uniformAverage_prod]
+  simp only [probability]
+  rw [uniformAverage_prod (fun (x : Initial)
+      (tape : DrawTape Seed policy.batchSize maxEpoch 0) =>
+    if badUnionAcceptanceEvent output ε policy maxEpoch 0 (initial x) tape then 1 else 0)]
   calc
     _ ≤ uniformAverage (fun _ : Initial => δ) := by
       apply uniformAverage_mono
@@ -980,6 +1000,7 @@ theorem oneMatch_realized {L : ℕ} (p : MatchChoice L) :
   ext c
   rcases c with i | (j | q)
   · change (leftColumn i ∈ alignmentColumns (oneMatchAlignment p)) ↔ _
+    change leftColumn i ∈ alignmentColumns (oneMatchAlignment p) ↔ leftColumn i ∈ oneMatchColumns p
     rw [left_mem_oneMatch]
     simp only [alignmentColumns, Finset.mem_filter, Finset.mem_univ, true_and,
       columnOccurs, leftColumn, ne_eq, oneMatch_collision]
@@ -989,6 +1010,7 @@ theorem oneMatch_realized {L : ℕ} (p : MatchChoice L) :
     · intro hi j h
       exact hi h.1
   · change (rightColumn j ∈ alignmentColumns (oneMatchAlignment p)) ↔ _
+    change rightColumn j ∈ alignmentColumns (oneMatchAlignment p) ↔ rightColumn j ∈ oneMatchColumns p
     rw [right_mem_oneMatch]
     simp only [alignmentColumns, Finset.mem_filter, Finset.mem_univ, true_and,
       columnOccurs, rightColumn, ne_eq, oneMatch_collision]
@@ -998,6 +1020,7 @@ theorem oneMatch_realized {L : ℕ} (p : MatchChoice L) :
     · intro hj i h
       exact hj h.2
   · change (matchColumn q ∈ alignmentColumns (oneMatchAlignment p)) ↔ _
+    change matchColumn q ∈ alignmentColumns (oneMatchAlignment p) ↔ matchColumn q ∈ oneMatchColumns p
     rw [match_mem_oneMatch]
     simp only [alignmentColumns, Finset.mem_filter, Finset.mem_univ, true_and,
       columnOccurs, matchColumn, oneMatch_collision, Prod.ext_iff]
@@ -1020,7 +1043,7 @@ theorem oneMatch_card {L : ℕ} (p : MatchChoice L) :
   have hb : Function.Injective (@rightColumn L) := by
     intro i j h
     simpa [rightColumn] using h
-  rw [oneMatchColumns, Finset.card_insert_of_not_mem hn,
+  rw [oneMatchColumns, Finset.card_insert_of_notMem hn,
     Finset.card_union_of_disjoint hd,
     Finset.card_image_of_injective _ ha, Finset.card_image_of_injective _ hb]
   simp only [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ,
@@ -1038,11 +1061,13 @@ theorem oneMatch_difference_subset {L : ℕ} (p q : MatchChoice L) :
   rcases c with i | (j | r)
   · change leftColumn i ∈ _
     have hi : i = q.1 := by
+      change leftColumn i ∉ oneMatchColumns q at hq
       simpa only [left_mem_oneMatch, not_not] using hq
     subst i
     simp
   · change rightColumn j ∈ _
     have hj : j = q.2 := by
+      change rightColumn j ∉ oneMatchColumns q at hq
       simpa only [right_mem_oneMatch, not_not] using hq
     subst j
     simp
@@ -1128,19 +1153,20 @@ choice introduces its distinctive matched column, and no seen choice is novel. -
 theorem oneMatch_risk_exact {L : ℕ} (hL : 0 < L) (D : Finset (MatchChoice L)) :
     oneMatchRisk D = 1 - (D.card : ℚ) / ((L : ℚ) ^ 2) := by
   classical
-  have hf : (Finset.univ.filter (fun p : MatchChoice L =>
-      ¬ oneMatchColumns p ⊆ seenOneMatchColumns D)) = Dᶜ := by
+  have hprob : oneMatchRisk D = ((Dᶜ).card : ℚ) / Fintype.card (MatchChoice L) := by
+    rw [oneMatchRisk, probability_eq_card]
+    apply congrArg (fun n : ℕ => (n : ℚ) / Fintype.card (MatchChoice L))
+    apply congrArg Finset.card
     ext p
     simp [oneMatch_seen_iff]
   have hc : D.card ≤ L * L := by
     simpa [MatchChoice, Fintype.card_prod] using Finset.card_le_univ D
   have hq : (L : ℚ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hL)
-  rw [oneMatchRisk, probability_eq_card, hf, Finset.card_compl]
+  rw [hprob, Finset.card_compl]
   simp only [MatchChoice, Fintype.card_prod, Fintype.card_fin]
   rw [Nat.cast_sub hc]
   push_cast
   field_simp [hq]
-  ring
 
 def observedChoices {L t : ℕ} (samples : Fin t → MatchChoice L) :
     Finset (MatchChoice L) := Finset.univ.image samples

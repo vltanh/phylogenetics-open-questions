@@ -121,7 +121,7 @@ theorem rational_factor_identity (p q : ℝ) (hq : 0 ≤ q) (hqp : q < p) :
   have hpq : p+q ≠ 0 := by linarith
   unfold factor rationalTilt rationalFactor
   field_simp [hp,hpq]
-  <;> ring
+  ring
 
 theorem rational_factor_bounds (p q : ℝ) (hv : (Rates.mk p q).Valid) (hqp : q < p) :
     0 ≤ rationalFactor p q ∧ rationalFactor p q < 1 := by
@@ -191,7 +191,7 @@ theorem optimal_factor (u v z : ℝ) (hz : 0 < z) :
     _ = factor ⟨u^2,v^2⟩ z := by
       unfold factor
       field_simp [hz.ne']
-      <;> ring
+      ring
 
 /-- Exact optimized categorical Chernoff bound, including its best tilt. Formal part of `thm:iid`. -/
 theorem iid_optimal_bound (u v : ℝ) (hu : 0 < u) (hv : 0 < v)
@@ -203,7 +203,7 @@ theorem iid_optimal_bound (u v : ℝ) (hu : 0 < u) (hv : 0 < v)
   have h := iid_tilt_bound (u^2) (v^2) hvalid (v/u) hz hz1 m
   have he : 1-u^2-v^2+u^2*(v/u)+v^2/(v/u) = 1-(u-v)^2 := by
     field_simp [hu.ne',hv.ne']
-    <;> ring
+    ring
   simpa [he] using h
 
 end FastMulRFS

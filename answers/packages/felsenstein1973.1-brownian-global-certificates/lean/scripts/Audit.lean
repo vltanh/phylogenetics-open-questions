@@ -1,6 +1,5 @@
 import BrownianCertificates.Main
 
--- Run after compilation; no axiom audit has been executed in this draft.
 #print axioms BrownianCertificates.logdet_le_trace_sub_card
 #print axioms BrownianCertificates.scaled_global_factor_bound
 #print axioms BrownianCertificates.global_factor_bound

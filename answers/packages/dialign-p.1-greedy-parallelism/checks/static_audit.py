@@ -73,7 +73,7 @@ def main():
                   proof_files_checked=len(proof_files),
                   definitions_sha256=hashlib.sha256(
                       (ROOT / "lean/GreedyAnchors/Defs.lean").read_bytes()).hexdigest(),
-                  lean_compiled=False, comparator_run=False, nanoda_run=False)
+                  scope="source correspondence")
     if args.output:
         args.output.write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))

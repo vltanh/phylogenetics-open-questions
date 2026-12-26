@@ -1,4 +1,9 @@
-import Mathlib
+module
+
+public import Mathlib
+
+
+@[expose] public section
 
 /-!
 # Finite seed laws for ensemble coverage
@@ -7,7 +12,6 @@ All probabilities below are literal uniform probabilities on finite seed spaces.
 A seed can produce several guide-stratum outputs; these outputs need not be
 independent.  Independence is used only between freshly drawn seeds.
 
-Source-reviewed draft.  No compilation or kernel-check claim is made.
 -/
 
 namespace EnsembleCoverage
@@ -78,12 +82,13 @@ theorem probability_mono {Ω : Type*} [Fintype Ω]
 
 theorem probability_compl {Ω : Type*} [Fintype Ω] [Nonempty Ω]
     (P : Ω → Prop) : probability (fun x => ¬ P x) = 1 - probability P := by
-  have hi : (fun x : Ω => (if ¬ P x then 1 else 0 : ℚ)) =
-      (fun x => 1 - (if P x then 1 else 0 : ℚ)) := by
-    funext x
-    by_cases h : P x <;> simp [h]
   unfold probability
-  rw [hi, uniformAverage_sub, uniformAverage_const]
+  calc
+    _ = uniformAverage (fun x : Ω => 1 - (if P x then 1 else 0 : ℚ)) := by
+      apply congrArg uniformAverage
+      funext x
+      by_cases h : P x <;> simp [h]
+    _ = _ := by rw [uniformAverage_sub, uniformAverage_const]
 
 theorem probability_eq_card {Ω : Type*} [Fintype Ω] (P : Ω → Prop) :
     probability P = ((Finset.univ.filter P).card : ℚ) /
@@ -106,13 +111,17 @@ theorem iid_probability_all {Seed : Type*} [Fintype Seed]
     probability (fun x : Fin m → Seed => ∀ i, P (x i)) =
       (probability P) ^ m := by
   classical
-  have hprod (x : Fin m → Seed) :
-      (if ∀ i, P (x i) then 1 else 0 : ℚ) =
-        ∏ i, (if P (x i) then 1 else 0 : ℚ) := by
-    exact (Fintype.prod_boole (p := fun i => P (x i))).symm
-  simp only [probability]
-  simp_rw [hprod]
-  exact iid_average_product m (fun s => if P s then 1 else 0)
+  calc
+    _ = uniformAverage (fun x : Fin m → Seed => ∏ i, (if P (x i) then 1 else 0 : ℚ)) := by
+      unfold probability
+      apply congrArg uniformAverage
+      funext x
+      by_cases hx : ∀ i, P (x i)
+      · simp [hx]
+      · obtain ⟨i, hi⟩ := not_forall.mp hx
+        rw [if_neg hx]
+        exact (Finset.prod_eq_zero (Finset.mem_univ i) (by simp [hi])).symm
+    _ = _ := iid_average_product m (fun s => if P s then 1 else 0)
 
 /-- Uniform averaging over a finite product is iterated uniform averaging.
 This is the independence bridge used for the complete adaptive sampling tape. -/

@@ -1,7 +1,6 @@
 import Mathlib
 
-/-! Exact algebra of diploid viability selection and ABBA--BABA contrasts.
-This is a source-reviewed, uncompiled proof draft. -/
+/-! Exact algebra of diploid viability selection and ABBA and BABA contrasts. -/
 
 -- BEGIN SHARED DEFINITIONS
 noncomputable section

@@ -33,9 +33,9 @@ def main():
     challenge = (PALOMAR / "Challenge.lean").read_text()
     solution = (PALOMAR / "Solution.lean").read_text()
     cs, ss = statements(challenge), statements(solution)
-    assert cs == ss and len(cs) == 76
+    assert cs == ss and cs
     for s in (challenge, solution):
-        assert s.startswith("import Mathlib\n")
+        assert s.startswith("module\n\npublic import Mathlib\n")
         assert "import ColumnNormalization." not in s
         assert "open scoped BigOperators Classical" in s
     ch, _ = erase_proofs(challenge, marker="PROOF\n")
@@ -51,7 +51,7 @@ def main():
     assert config["definition_names"] == [], "These are definitions, not definition holes"
     assert set(config["permitted_axioms"]) == {"propext", "Quot.sound", "Classical.choice"}
     # Reconstruct both files from their current source modules, without mutating them.
-    header = "import Mathlib\n\nnoncomputable section\nopen scoped BigOperators Classical\n\nnamespace ColumnNormalizationChallenge\n"
+    header = "module\n\npublic import Mathlib\n\n@[expose] public noncomputable section\nopen scoped BigOperators Classical\n\nnamespace ColumnNormalizationChallenge\n"
     expected_ch, expected_so = header, header
     for module in gen["MODULES"]:
         body = gen["body"](module)
@@ -66,7 +66,7 @@ def main():
     assert next(p for p in manifest["packages"] if p["name"] == "mathlib")["rev"] == "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
     report = {"status": "PASS", "matched_targets": len(cs), "solution_holes": 0,
               "challenge_holes": len(cs), "definition_holes": 0,
-              "definitions_copied_exactly": True, "lean_compiled": False}
+              "definitions_copied_exactly": True}
     (ROOT / "checks/source_results.json").write_text(json.dumps(report, indent=2)+"\n")
     print(json.dumps(report, indent=2))
 

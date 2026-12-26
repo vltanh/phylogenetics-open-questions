@@ -1,8 +1,7 @@
 import Mathlib
 
 /-! Sparse rational polynomials and sound coefficient bounds on real boxes.
-The operations, including exponent collection, are executable over rationals.
-This file is a source-reviewed draft; compilation has not been run. -/
+The operations, including exponent collection, are executable over rationals. -/
 namespace PolynomialBox
 open scoped BigOperators
 
@@ -43,7 +42,7 @@ def mul {d : ℕ} : Poly d → Poly d → Poly d
 
 def const {d : ℕ} (c : ℚ) : Poly d := [⟨c, fun _ => 0⟩]
 
-def variable {d : ℕ} (i : Fin d) : Poly d :=
+def «variable» {d : ℕ} (i : Fin d) : Poly d :=
   [⟨1, fun j => if j = i then 1 else 0⟩]
 
 /-- Pointwise finite comparison keeps normalization computational. -/
@@ -108,9 +107,9 @@ lemma eval_const {d : ℕ} (c : ℚ) (x : Fin d → ℝ) :
   simp [const, eval, termEval, monomial]
 
 lemma eval_variable {d : ℕ} (i : Fin d) (x : Fin d → ℝ) :
-    eval (variable i) x = x i := by
+    eval («variable» i) x = x i := by
   classical
-  simp only [variable, eval, termEval, Rat.cast_one, one_mul, add_zero, monomial]
+  simp only [«variable», eval, termEval, Rat.cast_one, one_mul, add_zero, monomial]
   calc
     (∏ j, x j ^ (if j = i then 1 else 0)) =
         ∏ j, if j = i then x i else 1 := by
@@ -129,7 +128,8 @@ lemma eval_insertTerm {d : ℕ} (t : Term d) (p : Poly d) (x : Fin d → ℝ) :
   | cons u p ih =>
       by_cases h : ∀ i, t.expo i = u.expo i
       · have he : t.expo = u.expo := funext h
-        simp only [insertTerm, if_pos h, eval, termEval, Rat.cast_add, he]
+        rw [insertTerm, if_pos h]
+        simp only [eval, termEval, Rat.cast_add, he]
         ring
       · simp only [insertTerm, if_neg h, eval, ih]
         ring
@@ -180,7 +180,7 @@ theorem eval_abs_le_radiusNorm {d : ℕ} (p : Poly d) (x : Fin d → ℝ)
   | nil => simp [eval, radiusNorm]
   | cons t p ih =>
       rw [eval, radiusNorm, Rat.cast_add]
-      exact (abs_add (termEval t x) (eval p x)).trans
+      exact (abs_add_le (termEval t x) (eval p x)).trans
         (add_le_add (termEval_abs_bound t x r hx) ih)
 
 /-- Normalization is sound; finite rational inequalities certify all real inputs. -/

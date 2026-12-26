@@ -1,0 +1,187 @@
+version: v0.4
+project:
+  name: Sparse refinement of fragment placements with anchored distances
+  description: Given the correct unrooted binary backbone topology and alignment, a centroid search infers the
+    placement edge for each fragment. A sweep of observed ancestor depths constructs a unique positive-length
+    binary topology or distinct compatible witnesses. For $b$ backbone leaves, $f$ fragments and $m$ supplied
+    overlaps, it uses $O((b+f+m)\log(2+b+f+m))$ unit-cost operations and linear storage. Under stationary JC69,
+    alternatives have the same law on every supplied mask. A separation bound allows estimated distances.
+  authors:
+  - Formal Phylogenetics project
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.CO
+  msc2020:
+  - 92D15
+  - 05C05
+sources:
+- title: Sparse refinement of fragment placements with anchored distances
+  authors:
+  - Formal Phylogenetics project
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: formalizes
+  note: Lean proves the exact split and feasibility criteria, recursive identification up to child swaps, placement
+    and error inequalities, clipped JC69 inversion and simultaneous error control from marginal concentration
+    bounds. The manuscript supplies the additive path geometry, centroid and sparse algorithms, cost analysis,
+    likelihood interpretation and application of Hoeffding's inequality. The Python implementation is tested separately.
+- title: Phylogeny Estimation Given Sequence Length Heterogeneity
+  authors:
+  - Vladimir Smirnov
+  - Tandy Warnow
+  id: doi:10.1093/sysbio/syaa058
+  type: article
+  location: Systematic Biology 70(2), Conclusion
+  relationship: background
+  note: Poses the problem of refining many independent placements.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Lean proves the exact split and feasibility criteria, recursive identification up to child swaps, placement
+    and error inequalities, clipped JC69 inversion and simultaneous error control from marginal concentration
+    bounds. The manuscript supplies the additive path geometry, centroid and sparse algorithms, cost analysis,
+    likelihood interpretation and application of Hoeffding's inequality. The Python implementation is tested separately.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+  - declaration: FragmentRefinement.characterize_root_split
+    file: lean/FragmentRefinement/Criteria.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/FragmentRefinement/comparator.json
+  - declaration: FragmentRefinement.threshold_coloring
+    file: lean/FragmentRefinement/Color.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/FragmentRefinement/comparator.json
+  - declaration: FragmentRefinement.unique_root_split
+    file: lean/FragmentRefinement/Color.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/FragmentRefinement/comparator.json
+  - declaration: FragmentRefinement.feasible_iff
+    file: lean/FragmentRefinement/Feasible.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/FragmentRefinement/comparator.json
+  - declaration: FragmentRefinement.anchor_geometry
+    file: lean/FragmentRefinement/Examples.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/FragmentRefinement/comparator.json
+  - declaration: FragmentRefinement.shallow_anchor_recovers
+    file: lean/FragmentRefinement/Examples.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/FragmentRefinement/comparator.json
+  - declaration: FragmentRefinement.deeper_anchor_ambiguous
+    file: lean/FragmentRefinement/Examples.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/FragmentRefinement/comparator.json
+  - declaration: FragmentRefinement.recursive_uniqueness
+    file: lean/FragmentRefinement/Recursive.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/FragmentRefinement/comparator.json
+  - declaration: FragmentRefinement.jc_distance_error
+    file: lean/FragmentRefinement/Noise.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/FragmentRefinement/comparator.json
+  - declaration: FragmentRefinement.level_comparison
+    file: lean/FragmentRefinement/Noise.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/FragmentRefinement/comparator.json
+  - declaration: FragmentRefinement.jc_uniform_tail
+    file: lean/FragmentRefinement/Noise.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/FragmentRefinement/comparator.json
+  - declaration: FragmentRefinement.anchor_error
+    file: lean/FragmentRefinement/Placement.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/FragmentRefinement/comparator.json
+  - declaration: FragmentRefinement.pair_error
+    file: lean/FragmentRefinement/Placement.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/FragmentRefinement/comparator.json
+  - declaration: FragmentRefinement.probe_error
+    file: lean/FragmentRefinement/Placement.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/FragmentRefinement/comparator.json
+  - declaration: FragmentRefinement.centroid_choice
+    file: lean/FragmentRefinement/Placement.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/FragmentRefinement/comparator.json
+automation:
+  methods:
+  - method: agent
+    tool_setup: Lean, Mathlib, independent kernel replay, sparse witness and placement tests and metadata validation.
+review:
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  namespace: FragmentRefinementChallenge
+  statements:
+  - lean: FragmentRefinementChallenge.characterize_root_split
+    source: Lemma 1
+    module: FragmentRefinement.Solution
+    status: lean-verified
+  - lean: FragmentRefinementChallenge.threshold_coloring
+    source: Theorem 2
+    module: FragmentRefinement.Solution
+    status: lean-verified
+  - lean: FragmentRefinementChallenge.unique_root_split
+    source: Theorem 1
+    module: FragmentRefinement.Solution
+    status: lean-verified
+  - lean: FragmentRefinementChallenge.feasible_iff
+    source: Theorem 2
+    module: FragmentRefinement.Solution
+    status: lean-verified
+  - lean: FragmentRefinementChallenge.anchor_geometry
+    source: Section 2
+    module: FragmentRefinement.Solution
+    status: lean-verified
+  - lean: FragmentRefinementChallenge.shallow_anchor_recovers
+    source: Section 3
+    module: FragmentRefinement.Solution
+    status: lean-verified
+  - lean: FragmentRefinementChallenge.deeper_anchor_ambiguous
+    source: Section 3
+    module: FragmentRefinement.Solution
+    status: lean-verified
+  - lean: FragmentRefinementChallenge.recursive_uniqueness
+    source: Theorem 1
+    module: FragmentRefinement.Solution
+    status: lean-verified
+  - lean: FragmentRefinementChallenge.jc_distance_error
+    source: Theorem 4
+    module: FragmentRefinement.Solution
+    status: lean-verified
+  - lean: FragmentRefinementChallenge.level_comparison
+    source: Theorem 4
+    module: FragmentRefinement.Solution
+    status: lean-verified
+  - lean: FragmentRefinementChallenge.jc_uniform_tail
+    source: Theorem 4
+    module: FragmentRefinement.Solution
+    status: lean-verified
+  - lean: FragmentRefinementChallenge.anchor_error
+    source: Theorem 4
+    module: FragmentRefinement.Solution
+    status: lean-verified
+  - lean: FragmentRefinementChallenge.pair_error
+    source: Theorem 4
+    module: FragmentRefinement.Solution
+    status: lean-verified
+  - lean: FragmentRefinementChallenge.probe_error
+    source: Theorem 4
+    module: FragmentRefinement.Solution
+    status: lean-verified
+  - lean: FragmentRefinementChallenge.centroid_choice
+    source: Theorem 4
+    module: FragmentRefinement.Solution
+    status: lean-verified
+fidelity:
+  divergences: Lean proves the exact split and feasibility criteria, recursive identification up to child swaps,
+    placement and error inequalities, clipped JC69 inversion and simultaneous error control from marginal concentration
+    bounds. The manuscript supplies the additive path geometry, centroid and sparse algorithms, cost analysis,
+    likelihood interpretation and application of Hoeffding's inequality. The Python implementation is tested separately.
+acknowledgements: Lean, Mathlib and the authors of the placement methods cited in the manuscript.

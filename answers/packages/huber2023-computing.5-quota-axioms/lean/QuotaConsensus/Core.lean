@@ -114,8 +114,11 @@ theorem consensus_compatible (hw : Weights w) (hP : ∀ i, Compatible (P i))
     have ha' := (mem_consensus p q a).mp ha
     have hm := support_mono hw a (stem a) (fun i hi => (hP i).stems a hi hne)
     apply (mem_consensus p q (stem a)).mpr
-    simp only [quota, stem, hne, if_false, if_true] at ha' ⊢
-    linarith
+    have haQuota : quota p q a = q := by simp [quota, hne]
+    have hsQuota : quota p q (stem a) = p := by simp [quota, stem]
+    rw [haQuota] at ha'
+    rw [hsQuota]
+    exact lt_of_le_of_lt hpq (ha'.trans_le hm)
   · intro a ha
     have ha' := (mem_consensus p q a).mp ha
     linarith [quota_half hp hq a]

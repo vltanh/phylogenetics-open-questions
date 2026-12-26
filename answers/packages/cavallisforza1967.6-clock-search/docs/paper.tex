@@ -1,0 +1,358 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,geometry,hyperref}
+\geometry{margin=1in}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\R}{\mathbb R}
+\newcommand{\tr}{\operatorname{tr}}
+\title{Global likelihood search for Brownian population trees}
+\author{Draft for \texttt{cavallisforza1967.6} and \texttt{felsenstein1973.1}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+On every rooted binary form with at least three contemporary tips,
+fitting ancestral coordinates in a product of transition densities
+has infinite supremum. For the observed-tip likelihood with a clock
+and unknown root mean, we give an exact search over all labelled
+forms and times. The same method works for contrast likelihood,
+with or without a clock. A scale fit turns the comparison into
+determinant minimization. Pair separation and pruning bound every
+competitive edge. A search by polynomial equations on faces handles singular
+stationary sets and all topology ties. An explicit rectangle has a
+continuum of globally optimal free-branch lengths.
+\end{abstract}
+
+\section{What is maximized}\label{sec:models}
+Cavalli-Sforza and Edwards \cite[pp.~557, 560--562]{ce} ask for
+likelihood search in place of selecting promising forms by clustering.
+Write $x_i\in\R^p$ for contemporaneous observations, $n\ge2$, $p\ge1$.
+Take independent Brownian coordinates in variance units. A fixed
+positive definite character covariance can be absorbed by whitening.
+No branching prior or measurement error is included.
+
+Their original product uses the transition density on each branch and
+fits unobserved ancestral states. With $n\ge3$, order splits strictly
+from oldest to youngest. The next split after the root is its child.
+Set the endpoint states equal and move that split towards the root
+keeping the other ages fixed. Twice the negative log product, up to a
+constant, is $p\log t+R(t)$, where $t>0$ is the shrinking length and
+the remaining terms are bounded near zero. This proves divergence even
+with distinct observations \cite{yang}. Profiling over states can only
+increase the product. For two contemporary tips there is no such
+internal edge. With distinct data the profiled product then equals
+the rooted model below.
+
+\begin{theorem}\label{thm:main}
+For pairwise distinct observations the following criteria attain finite
+maxima over trees with nonnegative edge variances and nonsingular
+observation laws.
+\begin{enumerate}
+\item Thompson's rooted tip likelihood \cite[Sec.~3.1]{th} with
+common root-to-tip time, fitted root vector and integrated nonroot
+ancestors.
+\item Felsenstein's likelihood of contrasts \cite[Appendix]{fe} with
+common root-to-tip time or with free edge variances.
+\end{enumerate}
+For algebraic input an exact algorithm finds the optimal value of the
+fitted determinant, identifies all optimal faces and describes every
+optimizer by polynomial conditions. Repeated observations give
+unbounded likelihood in each model.
+\end{theorem}
+
+There is no restriction on $p$ relative to $n$ and no empirical
+nonsingularity requirement. Estimates concern the variance-time
+product. The search does not estimate an unrestricted covariance
+between characters. Thompson's local moves \cite[Secs.~4.5 and 5.1]{th}
+and unrooted free-variance rearrangements \cite{free} address different
+search spaces. The one-sample free-variance model has special exact
+methods \cite{single}.
+
+\section{A common residual and fitted scale}\label{sec:scale}
+Write $X$ for the row data, $H$ for the matrix of contrasts to leaf 0
+with rows $e_i-e_0$, and $S=HXX^TH^T$. With a clock let $C$ be the
+shared-path covariance. For root age $T$ its diagonal is $T$ and
+entry $ij$ for $i\ne j$ is $T-t_{\mathrm{LCA}(i,j)}$.
+Let $A=HCH^T$. For free variances use instead
+$A=\sum_e l_e b_e b_e^T$, where $b_e$ indicates the leaves separated
+from 0 by edge $e$. This is the covariance of the same contrasts.
+Define
+\[
+ M=\det A,\qquad N=\tr(\operatorname{adj}(A)S),\qquad Q=N/M.
+\]
+In the rooted model set $D=\det C$ and $d=n$. For contrasts set
+$D=M$ and $d=n-1$. Twice the negative log likelihood up to a constant
+is
+\begin{equation}\label{eq:cost}
+ p\log D+Q .
+\end{equation}
+Indeed in the rooted case minimizing one column's quadratic over its
+constant mean is equivalent to minimizing $v^TC^{-1}v$ subject to
+$Hv=Hx$. The minimizer $CH^TA^{-1}Hx$ has the required contrasts and
+is orthogonal in that metric to constants. The mean estimate is
+$\mathbf 1^TC^{-1}x/(\mathbf 1^TC^{-1}\mathbf 1)$. Thus the residual
+is shared while the determinant terms differ.
+
+Scaling all lengths by $s>0$ replaces $(D,Q)$ by $(s^d D,Q/s)$.
+For distinct observations $Q>0$. The unique minimum on this ray has
+$s=Q/(pd)$, by $\log u\le u-1$ applied to the ratio of optimal to
+trial scale, with strictness off 1. On the fitted section $Q=pd$,
+comparison reduces to minimizing $D$.
+
+\section{Separation, pruning and existence}\label{sec:bound}
+For a fixed tree take the least sum, over edges, of squared coordinate
+increments divided by variance, enforcing equality on zero edges
+and optimizing every ancestral state. This minimum is $Q$.
+Indeed, write each increment as $\sqrt{l_e}z_e$. The resulting
+linear observation map to contrasts has Gram matrix $A$.
+For each column the squared least norm of $z$ is therefore the
+contrast quadratic, by the same projection calculation as above.
+A path between observed labels $i,j$ gives by Cauchy--Schwarz
+\[
+ \|x_i-x_j\|^2\le \operatorname{dist}(i,j)\,Q.
+\]
+On the fitted section all leaf distances are at least
+$h=\min_{i\ne j}\|x_i-x_j\|^2/(pd)>0$.
+
+Resolve multifurcations with zero edges, and root a free tree by
+subdividing an edge. At a leaf take effective variance $v=0$.
+At a binary join with incident child lengths $a,b$ put
+\[
+ u=a+v_L,\quad w=b+v_R,\quad
+ W=u+w,\qquad v=\frac{uw}{u+w}.
+\]
+The pivot $W$ is the variance of the difference of child means.
+The propagated mean is $(w x_L+u x_R)/W$. It is uncorrelated with
+the difference and has variance $v$ relative to the join. A zero
+child variance simply passes its mean. At each step the linear
+change of rows has absolute determinant one. The contrast rows
+together with the final mean have the same absolute determinant as
+the reference differences together with a reference observation,
+since both changes have unit absolute determinant and the last
+row in each sums to one. The two sets of difference rows span the
+zero-sum space when pivots are positive. Hence $M=\prod W$ and in
+the clock case $D=v_{\rm root}M$.
+
+\begin{lemma}\label{lem:box}
+On a subtree with $k$ leaves, $k v$ is at least the shortest length
+to a descendant leaf. Each pivot is at least $c=h/n$. Each edge
+is bounded by its parent's pivot.
+\end{lemma}
+\begin{proof}
+The assertion holds at leaves. At a join let $r_L,r_R$ be the nearest
+distances through the respective children. By induction $r_L\le k_L u$
+and $r_R\le k_R w$. Thus
+$h\le r_L+r_R\le(k_L+k_R)W$, ensuring positivity.
+For $r=\min(r_L,r_R)$, multiply $r\le k_Lu$ by $w$ and
+$r\le k_Rw$ by $u$ and add. This proves the assertion for $v$.
+The edge bound follows from nonnegativity.
+\end{proof}
+
+The argument for pivot positivity uses only pair separation and the
+tree recursion, so separated shapes automatically have nonsingular
+contrast laws. In the clock case $T\ge h/2$, hence
+$v_{\rm root}\ge h/(2n)$. Take $b=h/(2n)$ for rooted likelihood
+and $b=1$ for contrasts. On the fitted section with $D\le U$,
+where $U$ comes from any fitted competitor,
+\[
+  0\le l_e\le U/(b c^{n-2}).
+\]
+Indeed $D\ge b\prod W$, and one pivot dominates $l_e$.
+A star gives a competitor. Within the box, impose the closed
+clock constraints where applicable, the distance bounds,
+$N=pdM$ and $D\le U$. All are polynomial conditions and singular
+laws have been excluded. Compactness and finitely many forms imply
+attainment. This proof also works for contrasts on a finite union
+of closed polyhedral length cones admitting a separated tree,
+including sampling-time offsets proportional to a common nonnegative
+rate. For constraints with strict inequalities one must test
+attainment on the allowed faces of the closure.
+
+For equal observations take those labels as a cherry of age
+$\epsilon$ below a root of age one, with other tips on unit branches.
+Resolve simultaneous splits by zero edges. The cherry pivot tends to
+zero, other pivots stay bounded and $Q$ stays bounded by a trial
+assignment giving the cherry ancestor its observed value. For $n=2$
+let the root age shrink instead. This proves the unbounded assertion.
+If strictly positive binary resolutions are required, approximate
+each fixed positive-definite observation law by such resolutions
+before taking the limit.
+
+\section{Exact search over faces}\label{sec:search}
+For clock models enumerate rooted binary labelled trees. Mark each
+internal edge positive or zero and contract zero edges. Pendant
+lengths are positive by pair separation. Use one age variable per
+internal vertex of the resulting tree, with positive ages and
+strict decrease down the tree. Incomparable vertices can have equal
+ages. For free contrasts enumerate rooted binary trees on the labels
+other than 0 and attach 0 above the root. Each clade including
+singletons and the top gives an edge split away from 0. Choose every
+subset to carry positive lengths, with others zero. Discard choices
+failing to separate a pair. Both enumerations cover all laws by
+binary refinement. Duplicate descriptions can be identified by their
+active clades. Here a face means one such open parameter domain with
+its fixed identifications.
+
+In these coordinates all covariance entries are linear. At an
+optimum in a face, differentiation of \eqref{eq:cost} in each
+coordinate $j$ gives
+\[
+  p D_j M^2 + D(N_j M-N M_j)=0 .
+\]
+Impose $N=pdM$. The derivative tests become
+\begin{equation}\label{eq:crit}
+ D(N_j-pdM_j)+pMD_j=0.
+\end{equation}
+With $D=M$ this reduces to $N_j=p(d-1)M_j$. No transverse derivative
+condition is required. Even a minimum on a boundary is interior on its
+own contracted face.
+
+\begin{lemma}\label{lem:finite}
+The fitted determinant takes finitely many values on the stationary
+sets, even when the fitted parameters vary continuously.
+\end{lemma}
+\begin{proof}
+On each face consider the rational function
+$G=D(N/(pdM))^d$. It gives the fitted determinant for any input
+lengths. At a solution of \eqref{eq:crit} with $N=pdM$, its logarithmic
+derivative vanishes and $G=D$. The critical values of this smooth
+semialgebraic function on the open face have measure zero by Sard's
+theorem, and form a semialgebraic subset of the line by projection
+\cite{sard}. Such a set is finite. Take the union over faces.
+\end{proof}
+
+Use a real closed field decision procedure with sample points to find
+a solution of these polynomial constraints, and repeat with $D$
+strictly below the incumbent. Lemma~\ref{lem:finite} proves
+termination. Existence in Section~\ref{sec:bound} ensures that if each face excludes strict improvement, the incumbent is globally optimal. Equality to the winning value on each face gives
+all optimizers and tests which binary refinements realize the optimum
+only on a boundary. To recover ranked histories one can further split
+the domain by all weak orderings of the ages. This proves
+Theorem~\ref{thm:main}. The algorithm can be expensive even for
+small data. It requires no genericity of the critical points.
+
+\paragraph{Implementation.}
+The reference program takes rational rows. It uses SymPy for
+polynomials and Z3 for real arithmetic \cite{nlsat}, retaining one
+witness per winning face. Indeterminate solver responses raise an
+error. On small free faces it augments the equations with consequences
+from a Gr\"obner basis after adjoining $zM=1$. On clock faces with
+at most three ages it can first fix the root age to one. Then for
+each remaining variable the derivative of $\log G$ gives
+\[
+ D_jNM+dD(MN_j-NM_j)=0.
+\]
+Factors dividing powers of $DMN$ can be removed. With two remaining
+variables eliminate one by a resultant. For each irreducible
+projection factor with roots in $(0,1)$, a linear relation in the
+eliminated variable from a lexicographic basis recovers it modulo that
+factor. A repeated linear root at a rational projected value can also
+be recovered by taking the square-free part. Check the original
+equations and strict inequalities and isolate the real roots. For a
+polynomial image of an isolated root, a resultant contains its value
+and refining the input interval isolates the image by interval
+evaluation. Restore the scale $N/(pdM)$. A degenerate elimination
+or an unresolved fibre leads to the full face search.
+The program compares algebraic numbers directly.
+
+\section{The three-population threshold}\label{sec:threshold}
+For a proposed cherry $i,j$ and remaining tip $l$, set
+$r=\|x_i-x_j\|^2$, $k=(x_l-x_i)\cdot(x_l-x_j)/r$.
+The squared median is $(k+1/4)r$ so $k\ge-1/4$.
+For unit root age and cherry age $u\in(0,1]$, pruning gives
+\[
+ D=u(2-u),\qquad Q=\frac{r}{2u}+\frac{2(k+1/4)r}{4-u}.
+\]
+Putting $x=1/u-1$ gives $DQ^3=(2r)^3 f_k(x)$ with
+\[
+ f_k(x)=\frac{(1+2x)(1+x+k)^3(1+x)}{(3+4x)^3}.
+\]
+Its derivative has the sign of
+$2+2x^2(8x+9)/(8x^2+12x+3)-k$ on $x\ge0$.
+The expression before subtracting $k$ increases strictly from two
+to infinity. Thus the unique optimum is the star for $k\le2$,
+including equality. Otherwise it is the unique positive root.
+For squared sides $a,b,c$, two competing strict proposals require
+$b+c>5a$ and $a+c>5b$, contradicting $c\le2(a+b)$.
+Every form shares the star, giving Thompson's comparison
+\cite[Sec.~3.3(ii)]{th}.
+
+\section{A continuum of exact fits}\label{sec:rect}
+Take the rows $(0,0),(1,0),(0,2),(1,2)$ in that order.
+For a free quartet resolution let $L,R>0$ be within-pair distances.
+Use fractions $u,v\in[0,1]$ for the locations of the branch points
+along the two pairs. Pruning gives
+$B=e+Lu(1-u)+Rv(1-v)$ for central edge $e\ge0$.
+If $a$ is the common squared within-pair difference and $q$ the
+squared separation of the interpolated means, then
+$D=LRB$ and $Q=a/L+a/R+q/B$. At fitted scale $Q=6$.
+The arithmetic-geometric mean inequality gives
+$8D\ge a^2q$, with equality for $q>0$ just when each residual term
+is two.
+
+\begin{theorem}
+The free contrast optimum is $D=1/2$. The entire minimizing family
+has horizontal pairs, $L=R=1/2$, $u=v\in[0,1]$ measured from the
+left, and $e=2-u(1-u)$.
+\end{theorem}
+\begin{proof}
+For horizontal pairs $a=1$, $q=4+(u-v)^2$, giving the bound and
+the stated equality cases, all feasible. For vertical pairs $a=4$
+and $q\ge1$, so $D\ge2$.
+For diagonal pairs use fractions measured up each diagonal. Then
+$a=5$ and
+\[
+ q=(u+v-1)^2+4(u-v)^2
+ =1-2(u(1-u)+v(1-v))+3(u-v)^2 .
+\]
+Since $5/L+5/R\le6$, $LR\ge25/9$. If $B\ge1/5$ this suffices.
+Otherwise $L,R\ge5/6$ gives $u(1-u)+v(1-v)<6/25$, so $q>1/2$
+and the product bound is strict relative to $1/2$.
+\end{proof}
+
+The reference search on the rectangle returns rooted determinant
+$1/16$ with ages $(5/8,1/4,1/4)$ and clock contrast determinant
+$1/2$ with ages $(9/8,1/4,1/4)$, listing the root first. The free
+contrast witnesses include the two endpoint faces and the interior
+family. On scalar data $0,1,3,5$, the fitted rooted determinant
+is algebraic of degree seven in $(36.90506,36.90507)$.
+The contrast determinants are 49 with the clock and 16 with free
+variances.
+
+\section{Formal scope}
+Lean proves the shrinking-edge inequality for a bounded remainder,
+local pruning and energy identities, recursive separation bounds, the
+compact-set minimum argument, scale comparison, stationary equations
+and the global implication from coverage and absence of a better
+critical value. It proves the threshold test and the rectangle
+inequalities with equality conditions. The Gaussian projection,
+translation of trees into the recursions and face domains, polynomial
+elimination and finiteness via Sard's theorem are paper arguments.
+The computed examples and external software are tested separately.
+
+\begin{thebibliography}{9}
+\bibitem{ce} L.~L. Cavalli-Sforza and A.~W.~F. Edwards.
+Phylogenetic analysis. Models and estimation procedures.
+\emph{Evolution} 21 (1967), 550--570.
+\bibitem{yang} Z. Yang. AWF Edwards and the origin of Bayesian
+phylogenetics. \href{https://discovery.ucl.ac.uk/id/eprint/1476160/}{Accepted manuscript}, p.~2.
+\bibitem{th} E.~A. Thompson. \emph{Human Evolutionary Trees}.
+Cambridge University Press, 1975.
+\bibitem{fe} J. Felsenstein. Maximum-likelihood estimation of evolutionary
+trees from continuous characters. \emph{Am.\ J.\ Hum.\ Genet.} 25
+(1973), 471--492.
+\bibitem{free} J. Felsenstein. Evolutionary trees from gene frequencies
+and quantitative characters. Finding maximum likelihood estimates.
+\emph{Evolution} 35 (1981), 1229--1242.
+\bibitem{single} M. Truell et al. Maximum likelihood estimation for Brownian
+motion tree models based on one sample.
+\href{https://arxiv.org/abs/2112.00816}{arXiv:2112.00816}.
+\bibitem{sard} K. Kurdyka, P. Orro and S. Simon.
+Semialgebraic Sard theorem for generalized critical values.
+\emph{J.\ Differential Geom.} 56 (2000), 67--92.
+\bibitem{nlsat} D. Jovanovi\'c and L. de Moura.
+Solving non-linear arithmetic. \emph{IJCAR} (2012), 339--354.
+\end{thebibliography}
+\end{document}

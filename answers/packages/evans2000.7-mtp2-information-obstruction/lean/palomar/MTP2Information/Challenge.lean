@@ -3,7 +3,7 @@ import Mathlib
 /-! Independent statements for the Partial result on evans2000.7.
 Only this Challenge contains intentional theorem placeholders. It imports no
 proof module. The Solution is intended to be checked against these statements.
-This draft has not been compiled or kernel-checked.
+
 -/
 
 noncomputable section

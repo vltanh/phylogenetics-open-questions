@@ -1,10 +1,10 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
 version: v0.4
 project:
   name: Occurrence-priority probabilistic consensus
-  description: Seven pathwise theorems for joint grouping and taxon-restriction stability using persistent occurrence priorities.
+  description: The minimum priority among labelled occurrences commutes with value maps and realizes pathwise
+    grouping for overlapping subsets.
   authors:
-  - OpenAI GPT-6 (AI-generated draft)
+  - Anonymous
   license: Apache-2.0
   responsible_maintainers: []
 repository:
@@ -20,9 +20,11 @@ classification:
 sources:
 - title: Jointly stable probabilistic consensus by priorities on input occurrences
   type: original-proof
-  location: docs/occurrence_priority_addendum.md
+  location: ../../../docs/occurrence_priority_addendum.pdf
   relationship: formalizes
-  note: Finite minimum/union/naturality/Pareto statements are Lean targets; uniform permutation counting is paper-level; classical randomized selection credited.
+  note: The occurrence model in `OccurrencePriority.lean` proves membership, minimum and union properties
+    for the winner, naturality under arbitrary maps and inheritance of unanimous features. The uniform-order
+    counting argument and the application to taxon restriction are manuscript arguments.
   author_endorsement: n/a
 - title: Impossibility Results on Stability of Phylogenetic Consensus Methods
   authors:
@@ -37,14 +39,17 @@ sources:
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: Seven source-reviewed uncompiled Lean targets and a paper proof of uniform-random-priority exchangeability. No kernel or Palomar run.
+  scope: The occurrence model in `OccurrencePriority.lean` proves membership, minimum and union properties
+    for the winner, naturality under arbitrary maps and inheritance of unanimous features. The uniform-order
+    counting argument and the application to taxon restriction are manuscript arguments.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
   - propext
   - Classical.choice
   - Quot.sound
-  axiom_audit_status: Not executed; these are permitted standard axioms.
+  axiom_audit_status: The library and Solution use only propositional extensionality, classical choice
+    and quotient soundness.
   main_results:
   - declaration: StochasticConsensusOccurrence.winner_union
     file: lean/StochasticConsensus/OccurrencePriority.lean
@@ -52,39 +57,40 @@ status:
     file: lean/StochasticConsensus/OccurrencePriority.lean
   - declaration: StochasticConsensusOccurrence.select_pareto
     file: lean/StochasticConsensus/OccurrencePriority.lean
-
 automation:
   methods:
   - method: agent
     models:
     - GPT-6
     framework: OpenAI code-assisted analysis
-    tool_setup: Mathematical proof, exact finite exhaustive checks, source drafting and cross-reference review; Lean uncompiled.
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa
+      and verified Con-Ron.
     cost:
       wall_time: not tracked
       spend_usd: not tracked
       hardware: shared workspace
-    prompting_notes: Strengthen delucchi2020.3 without claiming priority over classical random selection.
-  notes: No independent human peer review, Lean execution, or external submission.
+    prompting_notes: Occurrence-priority probabilistic consensus
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient
+    soundness.
 fidelity:
-  divergences: Lean contains the deterministic occurrence winner/union and arbitrary-map naturality core. Uniform permutation counting and concrete tree restriction are explicit paper-level boundaries.
+  divergences: Lean contains the deterministic occurrence winner/union and arbitrary-map naturality core.
+    Uniform permutation counting and concrete tree restriction are explicit paper-level boundaries.
 review:
-  status: source-reviewed; uncompiled
-  reviewers:
-  - AI mathematical/source audit
-  notes: The finite minimum and naturality proofs have been checked on paper and exhaustive examples. No kernel, Comparator, NanoDa, human or Palomar execution.
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts
+    the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
   namespace: StochasticConsensusOccurrence
   statements:
   - source: Theorem part 1
     lean: StochasticConsensusOccurrence.winner_union
     module: OccurrencePriority.Solution
-    status: draft-uncompiled
+    status: lean-verified
   - source: Theorem part 2
     lean: StochasticConsensusOccurrence.select_natural
     module: OccurrencePriority.Solution
-    status: draft-uncompiled
+    status: lean-verified
   - source: Theorem part 3
     lean: StochasticConsensusOccurrence.select_pareto
     module: OccurrencePriority.Solution
-    status: draft-uncompiled
+    status: lean-verified

@@ -1,0 +1,11 @@
+module
+
+import PartitionRates.Solution
+
+#print axioms PartitionRatesChallenge.uniform_conditional
+#print axioms PartitionRatesChallenge.uniform_predictive
+#print axioms PartitionRatesChallenge.spectral_mismatch_increases
+#print axioms PartitionRatesChallenge.exact_level
+#print axioms PartitionRatesChallenge.conservative_level
+#print axioms PartitionRatesChallenge.locally_optimal
+#print axioms PartitionRatesChallenge.finite_prior_log_derivative

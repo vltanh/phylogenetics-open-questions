@@ -8,8 +8,21 @@
   },
   "statement": "Does the QMC approach maximize the number of consistent quartets, or return an optimal tree? The method, two interwoven heuristics, has no proven guarantee on its performance or its running time.",
   "kind": "theoretical",
-  "related_questions": [],
-  "known": "A draft on GitHub shows that the exact-ratio Quartets MaxCut rule can miss the optimum on compatible input, even on arbitrarily large unweighted instances. Guarantees for heuristic implementations remain open.",
+  "related_questions": [
+    {
+      "id": "lean4-qmc.1",
+      "relation": "related"
+    },
+    {
+      "id": "davidson2018.1",
+      "relation": "related"
+    },
+    {
+      "id": "wqmc.1",
+      "relation": "related"
+    }
+  ],
+  "known": "With an exact MaxCut, Parametric MaxCut returns a cut whose ratio of good to bad edges is within $\\varepsilon$ of the largest ratio $\\rho^*$ when $0 < \\varepsilon < 1$, and for every $\\varepsilon > 0$ when its first call returns a nonempty cut; the paper's Observation 7, stated for every $\\varepsilon$, fails for $\\varepsilon \\ge 1$. It calls MaxCut at most $2 \\log_2 |Q| + \\log_2 \\max(1, 1/\\varepsilon) + 6$ times (Corollary 3, whose proof does not use the exactness of MaxCut). On four taxa or more with a nonempty set of quartet trees, some cut with at least two taxa on each side has ratio at least 2, and QMC terminates when the cut found at each step has at least two taxa on each side; and when the quartet trees are consistent with a tree and every cut found is consistent with the quartet trees of its step, QMC returns a tree consistent with them (the paper's Claim, whose proof by induction on the number of splits has a gap). The Lean formalization lean4-qmc proves these statements. The largest ratio need not be attained at a split of a tree that displays the input: on Moan and Rusinko's linked system $12|35, 13|45, 14|56$, displayed by a single tree (Moan, Rusinko 2016), the only cut of largest ratio, $\\{1,2,4\\}|\\{3,5,6\\}$, is not a split of that tree, and Parametric MaxCut with an exact MaxCut and $0 < \\varepsilon < 1$ returns it (lean4-qmc, in Lean), so that QMC with exact ratio maximization does not return that tree. A draft gives a sharp one-third worst-case agreement bound for exact good-to-bad cut ratio maximization with weight-preserving marker recursion and at least two leaves per side. Thin compatible inputs approach the bound. The analysis does not establish the quality or cost of heuristic implementations. Under the Unique Games Conjecture, no polynomial-time algorithm guarantees to satisfy a fraction of the quartet trees larger by a constant than one third, the fraction that a random tree satisfies, even on nearly consistent inputs (Chatziafratis, Makarychev, FOCS 2023; wqmc.1).",
   "credits": [
     {
       "contributor": "vltanh",

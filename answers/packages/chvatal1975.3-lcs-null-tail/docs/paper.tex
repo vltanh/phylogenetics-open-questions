@@ -1,0 +1,101 @@
+\documentclass[10pt]{article}
+\usepackage[margin=.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\LCS}{\operatorname{LCS}}
+\title{Exact significance tails for two random words and the mean volume of a radius-two fixed-length Levenshtein ball}
+\author{Formal Phylogenetics project}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Fu and Lou's finite distribution theorem answers the non-Monte-Carlo significance question in Chv\'atal and Sankoff's 1975 paper. We give an exact upper-tail computation whose state count depends only on the deficit from a perfect match. For deficit two, the ordered pair counts for every alphabet size $q$ obey the same order-15 recurrence up to the parameter $q$. The mean size of a radius-two fixed-length Levenshtein ball is asymptotic to $(q-1)^4n^4/(4q^2)$ for fixed $q\ge2$. A finite polynomial-identity certificate gives the recurrence and the coefficient.
+\end{abstract}
+
+\section{The question and its published answer}
+Let two words be independent with $n$ iid uniform letters on $[q]$ each. Put $L_n=\LCS(X,Y)$, the maximum length of a word occurring as a subsequence in each input. The upper significance probability for an observed score $\ell$ is $\Pr(L_n\ge\ell)$. Chv\'atal and Sankoff \cite{cs}, Section~1, p.~306, ask how to judge unusually many correspondences without simulation. Their averaging model assigns equal weight to every ordered pair of words. Conditioning on observed letter counts gives a different null. In Section~2, pp.~307--308, they already group complete pairs under simultaneous relabelling and compute small-length counts. Their questions on the limiting mean and variance in Section~5 are separate.
+
+\begin{theorem}[Fu and Lou, Theorem 3, equation (4.3)]\label{published}
+For $1\le\ell\le n\le N$, condition on the shorter word $x$. Let $K_{\ell,x}$ be the substochastic transition matrix for a uniform independent letter, killed when any length-$\ell$ subsequence of $x$ has occurred as a subsequence. With $e$ the starting row,
+\[
+  \Pr(\LCS(X_{1:n},Y_{1:N})<\ell)
+    =q^{-n}\sum_{x\in[q]^n}e K_{\ell,x}^{\,N}\mathbf1.
+\]
+\end{theorem}
+\begin{proof}
+The matrix counts the probability of still waiting after $N$ letters. For example, keep one unfinished suffix for each distinct length-$\ell$ subsequence of $x$. Advance its head greedily on a matching letter and absorb when any suffix becomes empty. Independence of the letters gives the matrix power, and averaging over $x$ gives the formula. Fu and Lou~\cite{fl} allow more general letter probabilities. Section~4 treats subsequences with gaps. Section~3 and Theorem~2 concern contiguous matches. Set $N=n$ and take the complement for the original upper-tail test.
+\end{proof}
+Booth et al.~\cite{booth} also computed small binary distributions by enumeration. The catalogue's composition-preserving permutation problems in PRs 501, 502 and 517 use a different conditioning. Asymptotic normality under a linear-variance hypothesis \cite{clt} is a separate question, as are biased Bernoulli variance lower bounds \cite{lm}. The finite formula applies at equiprobable letters without a variance hypothesis. In particular, the exact finite tail says nothing by itself about whether the binary limiting mean exceeds $4/5$ or about variance order.
+
+\section{A width determined by the target score}
+Write $A_{n,d}(q)$ for the number of ordered word pairs with $L_n\ge n-d$, where $d\ge0$. Then $A_{n,d}/q^{2n}$ is the upper tail and $A_{n,d}/q^n$ is the uniform mean ball size at fixed-length Levenshtein distance $d$. This distance charges one for a deletion followed by an insertion, with the two positions arbitrary. Bar-Lev, Etzion and Yaakobi \cite{bley}, Theorem~13, compute the mean at radius one for $n,q>1$. Consecutive burst deletions impose a different restriction \cite{burst}.
+
+\begin{lemma}\label{band}
+On the insertion and deletion grid with zero-cost matching diagonals and horizontal and vertical steps of cost one, truncate at $2d+1$ and discard cells with $|i-j|>d$. At $(t,t)$ the resulting value is at most $2d$ exactly when $\LCS(X_{1:t},Y_{1:t})\ge t-d$. A rejected equal-length prefix can never be accepted by later paired extensions.
+\end{lemma}
+\begin{proof}
+A path with $s$ matching diagonals to $(t,t)$ has $t-s$ steps in each of the other directions. If $s\ge t-d$ its prefix imbalance never exceeds $d$. Conversely an accepted path gives such a subsequence. Clipping cannot alter a successful path because its costs are nonnegative. On extending both words by a letter, an increasing matching uses at most one matched pair outside the old square: separate uses of the last row and last column would cross. Thus the deficit $t-L_t$ never decreases.
+\end{proof}
+
+\begin{theorem}\label{orbit}
+At every fixed deficit $d$, $A_{n,d}(q)$ is computable using $n f(d)$ integer arithmetic operations, apart from initialization bounded in terms of $d$ and operations on the alphabet size. Its generating function in $n$ is rational. The number of states needed is independent of both $q$ and $n$. The model uses the genuine two-word equality distribution.
+\end{theorem}
+\begin{proof}
+On the boundary of the prefix square keep row and column arms indexed by $h=0,\ldots,b$, $b=\min(t,d)$. They store the clipped values at $(t,t-h)$ and $(t-h,t)$. Remember only the last $b$ letters of each word. The initial arms consist of $0$. When reading new letters $a,b'$, update the row arm at $h>0$ in decreasing order, using the already computed new entry at $h+1$ plus one, old entry $h-1$ plus one, and old entry $h$ if $a$ matches the $h$-th most recent old second-word letter. Missing cells cost $2d+1$; clip again. At a boundary where the shorter prefix is empty the entry is $h$. Swap the roles to update the column. At zero use the two new offset-one entries plus one and the old diagonal if $a=b'$. Discard a rejected diagonal by Lemma~\ref{band}. Keep the last $d$ symbols on each side.
+
+Identify states whose remembered symbols differ by a simultaneous alphabet permutation. The canonical name of each symbol is its first occurrence index among distinct symbols in the concatenated suffixes. Suppose $s$ distinct names survive. For an appended pair, each choice of two named letters has weight one. For one new and one named letter each order and named choice has weight $q-s$. Two equal new letters have weight $q-s$ and two distinct new letters have weight $(q-s)(q-s-1)$. Only realizable choices are used. After forgetting the oldest entries, canonicalize again. Every concrete prefix in a state has precisely these extension counts. Induction therefore counts each word pair once.
+
+With $B_j$ the Bell numbers ($B_0=1$), the number of live states is bounded by
+\[
+    S_d=(d+1) B_{2d}(2d+2)^{2d+1}.
+\]
+Indeed the two arms share entry zero, and the equality pattern partitions at most $2d$ places. At most $(2d+2)^2$ append types need inspecting per state. These finite bounds give the stated arithmetic complexity. The integral matrix $M$ of weighted live transitions gives $A_{n,d}=eM^n\mathbf1$, hence generating function $e(I-zM)^{-1}\mathbf1$. A fixed-width model may approximate a mean score~\cite{bandmodel}; the width here makes the specified tail exact.
+\end{proof}
+
+\section{Radius two}
+Put $a_n=A_{n,2}(q)$ and
+\[
+ D_q(z)=(1-qz)^5(1-z)^5(1+z)(1+z+z^2)^2=\sum_{j=0}^{15}c_j(q)z^j .
+\]
+\begin{theorem}\label{two}
+For every integer $q\ge1$ and $n\ge15$, $\sum_{j=0}^{15}c_j(q)a_{n-j}=0$. The first fifteen values are given by Theorem~\ref{orbit}. For fixed $q\ge2$,
+\[
+ \frac{a_n}{q^n}=\frac{(q-1)^4}{4q^2}\,n^4+O_q(n^3).
+\]
+After initialization the recurrence gives the exact radius-two tail in $O(\log(n+1))$ integer arithmetic operations.
+\end{theorem}
+\begin{proof}
+Here is a finite certificate for the recurrence. For $q\ge6$ enumerate all live states reachable from the empty state in Theorem~\ref{orbit} with $d=2$. There are 173. At most four names survive, so both fresh letters are always available. The graph and its canonical ordering are independent of $q$; entries of its weighted matrix $M(q)$ are polynomials of degree at most two. To check the identity
+\[
+   \sum_{j=0}^{15} c_j(q)M(q)^{15-j}\mathbf1=0                         \tag{1}
+\]
+compute $v_0=\mathbf1$, $v_{i+1}(s)=\sum_{s'}M(s,s')v_i(s')$ to $i+1=15$. Test the sum for every component, in exact integer arithmetic. Each component of (1) is a polynomial of degree at most 30, since $\deg c_j\le\min(5,j)$. At $q=6,7,\ldots,36$ all 173 components vanish; these 31 distinct roots suffice identically. Direct checks on the reachable graphs for $1\le q\le5$ also give zero. Multiplying (1) by $eM^{n-15}$ proves the recurrence. The checks are reproduced by \texttt{checks/radius\_two.py}, using the transition specified above.
+
+For the leading coefficient write $C(z)=D_q(z)/(1-qz)^5$ and
+$N_q(z)=\sum_{i=0}^{14}z^i\sum_{j=0}^i c_j a_{i-j}$. The recurrence gives $\sum a_n z^n=N_q(z)/D_q(z)$. For $q\ge2$ its nearest possible pole is at $1/q$. The coefficient of $q^n n^4$ is $N_q(1/q)/(24C(1/q))$, since $[z^n](1-qz)^{-5}=q^n\binom{n+4}{4}$. The identity giving the value above is
+\[
+    q^{14}N_q(1/q)=6q^{12}C(1/q)(q-1)^4 .
+\]
+The left side is a polynomial of degree at most 28: $a_i$ counts full equality patterns with their falling-factorial multiplicities and has degree at most $2i$, as in Section~2 of~\cite{cs}. The right side has degree at most 16. Exact evaluation at $q=2,\ldots,30$ verifies all 29 values, proving the identity. All other poles lie on the unit circle and contribute at most polynomial growth before division by $q^n$. Binary powering of the shift modulo the monic degree-15 recurrence polynomial evaluates any coefficient in logarithmically many arithmetic operations. This operation count excludes the bit cost of large integers.
+\end{proof}
+
+For $q=4$, $n=100$, the exact numerator $a_{100}$ is
+\[
+\begin{split}
+&195859727447538144369802042369446912501674578863790263665774628931852 .
+\end{split}
+\]
+Its significance probability is this integer divided by $4^{200}$. Uniform letters and independence of the two sequences are essential to that denominator. The executable checks compare band events with unrestricted LCS, reproduce selected CDF values in Table~2 of~\cite{fl}, and compare binary powering with direct transfer. The explicit denominator and leading coefficient concern radius two. A practical central-score approximation for long uniform words and the limiting law remain separate problems.
+
+\begin{thebibliography}{9}
+\bibitem{cs} V. Chv\'atal and D. Sankoff. \href{https://doi.org/10.2307/3212444}{Longest common subsequences of two random sequences}. J. Appl. Prob. 12 (1975), 306--315.
+\bibitem{fl} J. C. Fu and W. Y. W. Lou. \href{https://doi.org/10.1016/j.jspi.2007.03.063}{Distribution of the length of the longest common subsequence of two multi-state biological sequences}. J. Stat. Plann. Inference 138 (2008), 3605--3615.
+\bibitem{booth} H. S. Booth, S. F. MacNamara, O. M. Nielsen and S. R. Wilson. \href{https://doi.org/10.1023/B:MCAP.0000045088.88240.3a}{An iterative approach to determining the length of the longest common subsequence of two strings}. Methodol. Comput. Appl. Probab. 6 (2004).
+\bibitem{bley} D. Bar-Lev, T. Etzion and E. Yaakobi. \href{https://doi.org/10.1109/TIT.2022.3227128}{On the size of balls and anticodes of small diameter under the fixed-length Levenshtein metric}. IEEE Trans. Inform. Theory 69 (2023), Theorem 13.
+\bibitem{burst} Y. Xi, Y. Sun and G. Ge. \href{https://arxiv.org/abs/2506.07817}{On the fixed-length-burst Levenshtein ball with unit radius}, 2025, model defined in Section I.
+\bibitem{bandmodel} N. Chia and R. Bundschuh. \href{https://asc-bioserv.asc.ohio-state.edu/~rbund/home/lcscorr.pdf}{Finite width model sequence comparison}.
+\bibitem{clt} C. Houdr\'e and \"U. I\c{s}lak. \href{https://doi.org/10.1214/22-EJP894}{A central limit theorem for the length of the longest common subsequences in random words}. Electron. J. Probab. 28 (2023), 1--24.
+\bibitem{lm} J. Lember and H. Matzinger. \href{https://doi.org/10.1214/08-AOP436}{Standard deviation of the longest common subsequence}. Ann. Probab. 37 (2009), 1192--1235.
+\end{thebibliography}
+\end{document}

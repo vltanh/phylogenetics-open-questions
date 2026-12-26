@@ -101,7 +101,7 @@ theorem uniform_normalized (q : Finset α) (hq : q.card = 4) :
   · calc
       (∑ p ∈ q.powersetCard 2, uniformWeight q p) =
           ∑ _p ∈ q.powersetCard 2, (1 / 3 : ℝ) := Finset.sum_congr rfl hpval
-      _ = 2 := by norm_num [Finset.card_powersetCard, hq]
+      _ = 2 := by norm_num [Finset.card_powersetCard, hq, show Nat.choose 4 2 = 6 from rfl]
   · intro p hp
     simp [uniformWeight, hp]
 
@@ -156,7 +156,7 @@ theorem signal_normalized (q r : Finset α) (hq : q.card = 4)
         have hh := congrArg (fun z : Finset α => q \ z) h
         simpa [complement_twice q p hps] using hh
     rw [hval p hp, hval (q \ p) hpcmp]
-    rw [← hiff1, ← hiff2]
+    simp only [← hiff1, ← hiff2]
     ring
   · calc
       (∑ p ∈ q.powersetCard 2, signal q r p) =
@@ -165,7 +165,7 @@ theorem signal_normalized (q r : Finset α) (hq : q.card = 4)
               (if p = q \ r then 1 / 2 else 0)) := Finset.sum_congr rfl hval
       _ = 2 := by
         simp only [Finset.sum_add_distrib, Finset.sum_ite_eq', hrmem, hcmem, if_true]
-        norm_num [Finset.card_powersetCard, hq]
+        norm_num [Finset.card_powersetCard, hq, show Nat.choose 4 2 = 6 from rfl]
   · intro p hp
     have hpr : p ≠ r := by
       intro heq

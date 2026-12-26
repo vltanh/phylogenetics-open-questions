@@ -145,4 +145,12 @@ def network (a b c d : Channel) (n : Blob) (i j k l : State) : ℝ :=
 
 def boundary : Channel := ⟨3/5,1/5,3/5⟩
 
+/-- K3P rate inequalities for positive Fourier eigenvalues. -/
+def K3Rates (a : Channel) : Prop :=
+  a.y * a.z ≤ a.x ∧ a.z * a.x ≤ a.y ∧ a.x * a.y ≤ a.z
+
+def K3Edges (b : Blob) : Prop :=
+  K3Rates (mul b.rootU b.rootV) ∧ K3Rates b.uL ∧ K3Rates b.vL ∧
+  K3Rates b.uR ∧ K3Rates b.vR ∧ K3Rates b.outL ∧ K3Rates b.outR
+
 end RootBlobImage

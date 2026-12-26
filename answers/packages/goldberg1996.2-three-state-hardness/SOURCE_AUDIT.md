@@ -1,0 +1,7 @@
+# Primary sources and scope
+
+Goldberg, Goldberg, Phillips, Sweedyk and Warnow define phylogenetic number by the maximum number of connected components over states and characters. Section 7(ii), p. 135, asks about unrestricted inference at fixed alphabet size. Section 2 and Lemma 3 use Hamming-budget saturation with a growing alphabet. Theorem 13 assumes a supplied topology. Corollary 15 of Section 6.2 assumes every vertex has an input label. Fact 1 gives a polynomial-size certificate for unrestricted instances. [Minimizing phylogenetic number to find good evolutionary trees](https://doi.org/10.1016/S0166-218X(96)00060-1)
+
+Bodlaender, Fellows and Warnow prove NP-completeness of unrestricted perfect phylogeny in Section 3. That reduction allows growing state alphabets. Agarwala and Fernández-Baca give a polynomial-time algorithm for perfect phylogeny with a fixed state bound. Their algorithm applies at component budget one. [Two Strikes Against Perfect Phylogeny](https://doi.org/10.1007/3-540-55719-9_80), [A Polynomial-Time Algorithm for the Perfect Phylogeny Problem When the Number of Character States Is Fixed](https://doi.org/10.1137/S0097539793244587)
+
+The draft reduction uses an unrestricted three-state target with an input-dependent component budget. The forward tree contains novel ancestral vectors in marked fibers. The binary-only and jointly fixed-state, fixed-budget regimes remain outside the result.

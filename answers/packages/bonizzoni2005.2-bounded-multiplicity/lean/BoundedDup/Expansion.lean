@@ -29,7 +29,7 @@ theorem expansion_injective (e : Path) : Function.Injective (expand e) := by
 theorem expansion_lcp (e p q : Path) :
     expand e (lcp p q) = lcp (expand e p) (expand e q) := by
   induction e generalizing p q with
-  | nil => simp only [expand, lcp, if_pos rfl]
+  | nil => simp only [expand, lcp, if_true]
   | cons a e ih =>
     cases p with
     | nil => simp [expand, lcp]
@@ -40,8 +40,8 @@ theorem expansion_lcp (e p q : Path) :
         by_cases hbc : b = c
         · subst c
           by_cases hab : a = b
-          · simp only [lcp, if_pos rfl, expand, if_pos hab, ih]
-          · simp only [lcp, if_pos rfl, expand, if_neg hab]
+          · simp only [lcp, if_true, expand, if_pos hab, ih]
+          · simp only [lcp, if_true, expand, if_neg hab]
         · simp only [lcp, if_neg hbc, expand]
 
 theorem rootImage_expansion {α : Type*} (e : Path) (loc : α → Path) (g : Tree α) :

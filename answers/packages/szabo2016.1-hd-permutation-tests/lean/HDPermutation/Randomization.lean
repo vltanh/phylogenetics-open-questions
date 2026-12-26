@@ -11,10 +11,13 @@ finite weights. Dividing by the total weight gives the corresponding rejection
 probability. In particular, no independence of the taxa is an assumption.
 -/
 
+noncomputable section
+
+open scoped Classical
+
 namespace HDPermutation
 
 open scoped BigOperators
-noncomputable section
 
 /- BEGIN CHALLENGE DEFINITIONS -/
 
@@ -90,7 +93,7 @@ theorem exact_group_rank_bound {G Ω B : Type*} [Group G] [Fintype G]
     [Fintype Ω] [MulAction G Ω] [LinearOrder B]
     (weight : Ω → ℝ) (statistic : Ω → B)
     (hw : ∀ x, 0 ≤ weight x)
-    (hinv : ∀ g x, weight (g • x) = weight x) (k : ℕ) :
+    (hinv : ∀ (g : G) x, weight (g • x) = weight x) (k : ℕ) :
     (Fintype.card G : ℝ) *
         rejectionMass weight (orbitScores statistic) k (1 : G) ≤
       (k : ℝ) * ∑ x, weight x := by
@@ -99,7 +102,7 @@ theorem exact_group_rank_bound {G Ω B : Type*} [Group G] [Fintype G]
   have h := rejectionMass_transport weight (orbitScores statistic) k
     (actionEquiv g) (rightMulEquiv g)
     (fun x => hinv g x)
-    (fun x j => by simp only [orbitScores, actionEquiv, rightMulEquiv, mul_smul])
+    (fun x j => by simp only [orbitScores, actionEquiv, rightMulEquiv, Equiv.coe_fn_mk, mul_smul])
     (1 : G)
   simpa only [rightMulEquiv, Equiv.coe_fn_mk, one_mul] using h.symm
 
@@ -169,7 +172,7 @@ law, for rejection purposes, to the exchangeable all-draws experiment. -/
 theorem identity_rejectionMass_eq {G Ω I B : Type*} [Group G] [Fintype G]
     [Fintype Ω] [Fintype I] [MulAction G Ω] [DecidableEq I] [LinearOrder B]
     (weight : Ω → ℝ) (statistic : Ω → B)
-    (hinv : ∀ g x, weight (g • x) = weight x) (i : I) (k : ℕ) :
+    (hinv : ∀ (g : G) x, weight (g • x) = weight x) (i : I) (k : ℕ) :
     rejectionMass (fun z : Ω × (I → G) => weight z.1)
         (identityDrawScores statistic i) k i =
       rejectionMass (fun z : Ω × (I → G) => weight z.1)
@@ -195,13 +198,17 @@ theorem identity_rejectionMass_eq {G Ω I B : Type*} [Group G] [Fintype G]
 theorem identity_draws_rank_bound {G Ω I B : Type*} [Group G] [Fintype G]
     [Fintype Ω] [Fintype I] [MulAction G Ω] [DecidableEq I] [LinearOrder B]
     (weight : Ω → ℝ) (statistic : Ω → B) (hw : ∀ x, 0 ≤ weight x)
-    (hinv : ∀ g x, weight (g • x) = weight x) (i : I) (k : ℕ) :
+    (hinv : ∀ (g : G) x, weight (g • x) = weight x) (i : I) (k : ℕ) :
     (Fintype.card I : ℝ) *
         rejectionMass (fun z : Ω × (I → G) => weight z.1)
           (identityDrawScores statistic i) k i ≤
       (k : ℝ) * ∑ z : Ω × (I → G), weight z.1 := by
   rw [identity_rejectionMass_eq weight statistic hinv]
-  exact all_draws_rank_bound weight statistic hw i k
+  have h := all_draws_rank_bound (G := G) weight statistic hw i k
+  have he : (fun a b : I => Classical.propDecidable (a = b)) =
+      (inferInstance : DecidableEq I) := Subsingleton.elim _ _
+  rw [he] at h
+  exact h
 
 theorem identity_cons_score {G Ω B : Type*} [Group G] [MulAction G Ω]
     (statistic : Ω → B) (b : ℕ) (x : Ω) (a : G) (g : Fin b → G) :
@@ -221,7 +228,7 @@ theorem plus_one_rank_formula {G Ω B : Type*} [Group G] [MulAction G Ω]
   classical
   unfold upperRank
   rw [Finset.card_eq_sum_ones, Finset.sum_filter, Fin.sum_univ_succ]
-  simp [plusOneScores, Finset.sum_filter, Finset.card_eq_sum_ones]
+  simp [plusOneScores]
 
 /-- Remove the temporary, unused distinguished draw from a finite experiment. -/
 theorem sum_forget_first_draw {G Ω : Type*} [Fintype G] [Fintype Ω]
@@ -247,7 +254,7 @@ observed identity score. b and the statistic are fixed before sampling. -/
 theorem monte_carlo_plus_one_bound {G Ω B : Type*} [Group G] [Fintype G]
     [Fintype Ω] [MulAction G Ω] [LinearOrder B]
     (weight : Ω → ℝ) (statistic : Ω → B) (hw : ∀ x, 0 ≤ weight x)
-    (hinv : ∀ g x, weight (g • x) = weight x) (b k : ℕ) :
+    (hinv : ∀ (g : G) x, weight (g • x) = weight x) (b k : ℕ) :
     ((b + 1 : ℕ) : ℝ) *
         rejectionMass (fun z : Ω × (Fin b → G) => weight z.1)
           (plusOneScores statistic b) k (0 : Fin (b + 1)) ≤
@@ -308,7 +315,7 @@ theorem exact_group_probability_bound {G Ω B : Type*} [Group G] [Fintype G]
     [Fintype Ω] [MulAction G Ω] [LinearOrder B]
     (weight : Ω → ℝ) (statistic : Ω → B) (hw : ∀ x, 0 ≤ weight x)
     (hnorm : ∑ x, weight x = 1)
-    (hinv : ∀ g x, weight (g • x) = weight x) (k : ℕ) :
+    (hinv : ∀ (g : G) x, weight (g • x) = weight x) (k : ℕ) :
     rejectionMass weight (orbitScores statistic) k (1 : G) ≤
       (k : ℝ) / Fintype.card G := by
   have hG : (0 : ℝ) < Fintype.card G := by exact_mod_cast Fintype.card_pos
@@ -322,15 +329,18 @@ theorem monte_carlo_probability_bound {G Ω B : Type*} [Group G] [Fintype G]
     [Fintype Ω] [MulAction G Ω] [LinearOrder B]
     (weight : Ω → ℝ) (statistic : Ω → B) (hw : ∀ x, 0 ≤ weight x)
     (hnorm : ∑ x, weight x = 1)
-    (hinv : ∀ g x, weight (g • x) = weight x) (b k : ℕ) :
+    (hinv : ∀ (g : G) x, weight (g • x) = weight x) (b k : ℕ) :
     rejectionMass (fun z : Ω × (Fin b → G) => weight z.1)
         (plusOneScores statistic b) k (0 : Fin (b + 1)) /
           ((Fintype.card G ^ b : ℕ) : ℝ) ≤
       (k : ℝ) / (b + 1 : ℕ) := by
   have htotal : (∑ z : Ω × (Fin b → G), weight z.1) =
       ((Fintype.card G ^ b : ℕ) : ℝ) := by
-    simpa only [Fintype.card_fin, hnorm, mul_one] using
-      (draw_total_weight (G := G) (I := Fin b) weight)
+    have h := draw_total_weight (G := G) (I := Fin b) weight
+    have he : (fun a b : Fin b => Classical.propDecidable (a = b)) =
+        (inferInstance : DecidableEq (Fin b)) := Subsingleton.elim _ _
+    rw [he] at h
+    simpa only [Fintype.card_fin, hnorm, mul_one] using h
   have hG : 0 < Fintype.card G := Fintype.card_pos
   have hpos : (0 : ℝ) < ((Fintype.card G ^ b : ℕ) : ℝ) := by
     exact_mod_cast pow_pos hG b

@@ -1,0 +1,264 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Sharp correction bounds for selected rooted subnetworks}
+\author{The-Anh Vu-Le}
+\date{December 2026 \\ Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The DIMPLE authors ask whether a merger can revise erroneous
+subnetwork relationships. For rooted networks encoded by their
+trinets, the minimum Hamming distance between selected topology
+profiles is exactly the smallest number of selected subsets
+containing any required triple, even with the true tree of blobs
+held fixed between the competing networks. This is sharp via a
+rooted gall swap that changes exactly the records containing
+one prescribed triple. Local trinet majority corrects adversarial
+subnetwork errors and erasures up to the sharp threshold, and
+then allows each selected subnetwork to be revised by restriction
+from the reconstructed network. Positive record weights admit
+an exact ambiguity threshold from a two-way partition of the
+weights of occurrences of a triple. The result includes recoverable
+binary level-at-most-two networks and binary orchard networks.
+\end{abstract}
+
+\section{Observed records and revisions}
+Guang et al.~\cite[Section 5, p.~16]{dimple} propose letting
+DIMPLE's merger revise erroneous subnetwork relationships.
+Their native merger first selects displayed trees and compatible
+constraints, then applies a heuristic backbone and reticulation
+search~\cite[Sections 2.3--2.4]{dimple}. We specify a robustness
+guarantee for its selected-subnetwork topology data under a
+different error model. A record has a known selected taxon set
+$Y_i\subseteq X$ and, when correct, supplies the exact rooted
+topological restriction $N|Y_i$. An arbitrary replacement of
+that entire topology is one error. An erasure means that the
+record is unavailable and its index is known. One does not need
+independence between records. Subsets may recur at distinct
+indices, with no assumptions on how the candidate schedule
+was generated. Replication only counts when the corresponding
+observations are indexed separately.
+
+The convention is the standard lowest-stable-ancestor rooted
+restriction used for trinets. Take paths from the lowest stable
+ancestor of $Y$ to its leaves and repeatedly suppress
+in-degree-one out-degree-one vertices and parallel
+arcs~\cite[Section 1.2]{orchard}. In this convention
+further restriction is transitive. Indeed, the smaller
+lowest stable ancestor survives the path trimming and
+degree-two simplifications for the larger set, since it
+cannot have a single distinct successor on all its paths.
+Path avoidance of surviving vertices is preserved
+~\cite[Lemmas 2.1--2.2]{orchard}. Smaller path reduction
+then agrees with direct restriction as in the coverage
+argument~\cite{coverage}. The true rooted tree of blobs
+(ToB) may be given without error. Native DIMPLE seed
+generation has additional reticulation-edge cleanup steps;
+the oracle here is the standard rooted topology.
+
+\section{Separation and its sharp witness}
+For a triple $T$ let
+\[
+ I(T)=\{i:T\subseteq Y_i\},\qquad
+ d=\min_T |I(T)|.
+\]
+For the general classes use all taxon triples. For rooted
+simple galls with an externally specified hybrid port $h$,
+one may use only the triples through $h$. Each rooted
+simple gall is given by its two ordered lists of ordinary
+exits on directed root-to-hybrid paths. They are unordered
+as a pair, and one list may be empty.
+
+\begin{lemma}[A prescribed difference set]\label{lem:witness}
+For every required triple $\{h,x,y\}$ there are two different
+simple rooted galls with the same true rooted ToB whose
+restrictions differ exactly on those subsets containing
+all three labels.
+\end{lemma}
+\begin{proof}
+Use $h$ as hybrid port and put $x,y$ last on the same arm,
+in opposite orders in the two candidates. Choose every
+other position identically. Both candidates have a single
+blob with the same star ToB, and are tree-child and hence
+orchard. If $h$ is present, retaining both $x,y$ preserves
+their order along the same arm. If either of these ordinary
+taxa is absent, the switch is erased by degree-two
+suppression. When $h$ is omitted, both arms become rooted
+caterpillar branches. The last two retained labels of an
+arm are siblings, so swapping $x,y$ is invisible then too.
+\end{proof}
+
+\begin{theorem}[Exact minimum distance]\label{thm:dist}
+For recoverable binary level-at-most-two networks, rooted binary
+orchard networks and rooted simple galls, the minimum Hamming
+distance of the indexed restriction profiles is $d$.
+The same minimum holds when comparing only pairs with the
+same guide, and for known-hybrid galls using the anchored
+triples to compute $d$.
+\end{theorem}
+\begin{proof}
+Any distinct candidates in these classes differ in at least
+one required trinet. For the level-at-most-two and orchard
+classes this is the full trinet encoding theorem
+~\cite[Corollary 1]{level2}\cite[Theorem 1.3(i)]{orchard}.
+For known-hybrid galls, each anchored trinet gives the relative
+arm and any within-arm order of its ordinary pair. These
+records determine both arm lists. A different trinet $T$
+implies different restrictions at every index in $I(T)$
+by transitivity. This proves the lower bound, regardless
+of the guide. For a triple attaining $d$,
+Lemma~\ref{lem:witness} gives a same-guide pair differing
+precisely on its indices. For a fixed externally prescribed
+guide other than the star, the same lower bound applies,
+while a minimum need not attain it.
+\end{proof}
+
+\section{Repair with errors, erasures and weights}
+For each required triple, project each of its available
+enclosing records to a trinet and take the strict majority
+topology. Reconstruct the full network from the resulting
+deck, then replace each selected topology by its restriction
+from that network. For galls the deck determines the arm
+labels and orders directly. For recoverable binary
+level-at-most-two networks the van Iersel et al.\ algorithm
+reconstructs the full network from its
+trinets~\cite[Algorithm 1 and Theorem 3]{algorithm}. For
+orchard networks the analogous program takes $O(|V|^6)$
+time given the full deck~\cite[Theorem 1.3(ii)]{orchard}.
+
+\begin{theorem}[Sharp correction and erasure guarantee]\label{thm:repair}
+With at most $t$ corrupted records and at most $e$ known
+erasures, every clean network in the specified classes is
+uniquely recoverable if $2t+e<d$. Strict local trinet
+majority followed by full-deck reconstruction achieves
+this bound and repairs every selected topology. If
+$2t+e\ge d$ there is an ambiguous input with those budgets
+and with a common true guide.
+\end{theorem}
+\begin{proof}
+For any required triple there are at least $d-e$ surviving
+votes. At most $t$ can come from corrupt records. Hence its
+true trinet has strictly more than half the weight of the
+surviving votes. The reconstructed network is the truth and
+every repaired restriction follows. This proof also gives a
+nonuniform criterion: at each triple more enclosing records
+must be correct than corrupt after erasures. It may hold
+above the uniform error budget.
+
+Conversely, take a witness pair for a triple with $d$
+occurrences. Erase up to $e$ of the differing indices.
+Because $2t+e\ge d$, the remaining differing indices
+can be partitioned into two groups of size at most $t$.
+Give the received profile the first candidate's values on
+one group and the second's on the other. On all agreeing
+records use their common value. Either candidate can be the
+truth under the same guide, and each respects the budget.
+\end{proof}
+
+Below this radius the true network uniquely minimizes
+the number of disagreeing observed records over the
+candidate class. This is the topology-compatibility part of
+the maximum-compatible-subset objective. The guarantee does
+not certify the separate event-provenance and pseudo-likelihood
+conditions of DIMPLE's Definition 4. For a simple gall its
+true hybrid is nevertheless visible in the correct anchored
+records used by the decoder.
+
+For positive record weights $w_i$ let $E$ be the observed
+erasure set and $w(J)=\sum_{i\in J}w_i$. An adversary can
+replace records of total weight at most $B$. Put
+$K_T=I(T)\setminus E$ and define
+\[
+ b_T=\min_{J\subseteq K_T}\max\{w(J),w(K_T\setminus J)\},
+ \qquad B^* = \min_T b_T .
+\]
+
+\begin{theorem}[Exact weighted ambiguity budget]\label{thm:weighted}
+For the fixed erased indices $E$, the weighted decoder is
+uniformly correct for $B<B^*$. For $B\ge B^*$ there is a
+same-guide ambiguous input. Strict weighted trinet majority
+achieves the bound.
+\end{theorem}
+\begin{proof}
+For each required triple, the corrupt surviving indices
+$J\subseteq K_T$ have weight at most $B$. If also
+$w(K_T\setminus J)\le B$, the choice of $J$ would imply
+$b_T\le B$, a contradiction. Thus the correct vote weight
+is larger than $B$ and larger than the corrupt weight.
+Decode as before. At the threshold, choose a triple
+attaining $B^*$ and a partition attaining $b_T$.
+Lemma~\ref{lem:witness} gives a pair disagreeing on
+exactly the triple's indices. Mix the two values on the
+two parts of the surviving indices. The weight of errors
+under each possible truth is at most $B$.
+\end{proof}
+
+For integer weights, compute $b_T$ by subset sum on the
+weights of $K_T$: if $z$ is the largest attainable
+subset weight at most $w(K_T)/2$, then $b_T=w(K_T)-z$.
+The bitset reference implements this exact check. Voting
+itself only uses weighted sums and does not require subset
+sum. With equal weights $b_T=\lceil|K_T|/2\rceil$.
+With indivisible unequal weights the exact threshold can
+exceed half the surviving coverage weight. For example,
+weights $9,2,2$ on three records give threshold $9$.
+A minimum uniform multiplicity $d$ also gives a direct
+design target. Each disjoint capacity-$s$ partition can
+supply at most the packed binomial count per round, so
+requiring multiplicity $d$ multiplies the basic lower
+bound for coverage rounds by $d$. Distinct schedules or
+replicated observations must actually supply the desired
+indices for the bound to apply.
+
+\section{Scope and verification}
+The decoder projects at most $\sum_i\binom{|Y_i|}{3}$
+trinets, takes local votes and then invokes the applicable
+full-deck algorithm. This is a certified edit rule for
+the standard rooted topology records and the stated
+classes. Auxiliary gene trees and lengths, a wrong guide,
+and higher-level classes outside full-trinet encoding are
+separate sources of information or error.
+
+The reference verifies the weighted ambiguity formula
+and actual mixed ambiguous observations on enumerated
+synthetic galls, the sharp same-guide witness and robust
+reconstruction. Guang et al.\ posed the question.
+The-Anh Vu-Le directed this work. OpenAI Codex drafted the
+proof, reference, checks and Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{dimple}
+Z. Guang, N. Sapoval, Z. Yan, M. Kessler and L. Nakhleh.
+DIMPLE: A tree-guided divide-and-conquer framework for
+ILS-aware phylogenetic network inference on large-scale data.
+bioRxiv, 2026.
+\href{https://doi.org/10.64898/2026.10.12.758494}{doi:10.64898/2026.10.12.758494}.
+
+\bibitem{coverage}
+T.-A. Vu-Le. Which selected subnetworks identify a rooted
+network? Research draft, 2026.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1853}{DIMPLE.1 package}.
+
+\bibitem{level2}
+L. van Iersel and V. Moulton.
+Trinets encode tree-child and level-2 phylogenetic networks.
+\emph{Journal of Mathematical Biology} 68, 1707--1729, 2014.
+\href{https://arxiv.org/abs/1210.0362}{arXiv:1210.0362}.
+
+\bibitem{algorithm}
+L. van Iersel, S. Kole, V. Moulton and L. Nipius.
+An algorithm for reconstructing level-2 phylogenetic networks
+from trinets. \emph{Information Processing Letters}, 2022.
+\href{https://arxiv.org/abs/2109.11244}{arXiv:2109.11244}.
+
+\bibitem{orchard}
+C. Semple and G. Toft. Trinets encode orchard phylogenetic
+networks. \emph{Journal of Mathematical Biology} 83, 28, 2021.
+\href{https://arxiv.org/abs/2012.02231}{arXiv:2012.02231}.
+\end{thebibliography}
+\end{document}

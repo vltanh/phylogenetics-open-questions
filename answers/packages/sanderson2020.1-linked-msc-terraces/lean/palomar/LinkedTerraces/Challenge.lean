@@ -91,10 +91,14 @@ def InternalEdge {α : Type*} [Fintype α] [DecidableEq α] (T : Hierarchy α) :
   {C : Finset α // C ∈ T.clusters ∧ 2 ≤ C.card ∧ C ≠ Finset.univ}
 
 instance {α : Type*} [Fintype α] [DecidableEq α] (T : Hierarchy α) :
-    Fintype (InternalEdge T) := Fintype.ofFinite _
+    Fintype (InternalEdge T) := by unfold InternalEdge; infer_instance
 
 def separates {α : Type*} [DecidableEq α] (C : Finset α) (a b c : α) : Prop :=
   a ∈ C ∧ b ∈ C ∧ c ∉ C
+
+instance {α : Type*} [DecidableEq α] (C : Finset α) (a b c : α) : Decidable (separates C a b c) := by
+  unfold separates
+  infer_instance
 
 def tripleIncidence {α R : Type*} [Fintype α] [DecidableEq α]
     (T : Hierarchy α) (a b c : R → α) : Matrix R (InternalEdge T) ℝ :=
@@ -104,6 +108,11 @@ def tripleIncidence {α R : Type*} [Fintype α] [DecidableEq α]
 def onTriplePath {α : Type*} [Fintype α] [DecidableEq α]
     (T : Hierarchy α) (a b c : α) (e : InternalEdge T) : Prop :=
   mrca T {a, b} ⊆ e.val ∧ e.val ⊂ mrca T {a, b, c}
+
+instance {α : Type*} [Fintype α] [DecidableEq α] (T : Hierarchy α)
+    (a b c : α) (e : InternalEdge T) : Decidable (onTriplePath T a b c e) := by
+  unfold onTriplePath
+  infer_instance
 
 def triplePathLength {α : Type*} [Fintype α] [DecidableEq α]
     (T : Hierarchy α) (a b c : α) (length : InternalEdge T → ℝ) : ℝ :=

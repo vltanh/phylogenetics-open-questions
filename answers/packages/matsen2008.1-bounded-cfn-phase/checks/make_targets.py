@@ -34,7 +34,7 @@ def headers():
 
 def generate(check=False):
     hs=headers()
-    challenge='import BoundedCFN.Defs\n\n/-! Independent statements, with intentional challenge proof holes only. -/\nnamespace BoundedCFNChallenge\nopen BoundedCFN\nopen scoped BigOperators\n\n'
+    challenge='import BoundedCFN.Defs\n\nnoncomputable section\n\n/-! Independent statements, with intentional challenge proof holes only. -/\nnamespace BoundedCFNChallenge\nopen BoundedCFN\nopen scoped BigOperators\n\n'
     solution='import BoundedCFN.Main\n\nnamespace BoundedCFNChallenge\nopen BoundedCFN\nopen scoped BigOperators\n\n'
     for name,source,args in TARGETS:
         header=hs[name][0]

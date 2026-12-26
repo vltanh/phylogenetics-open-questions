@@ -6,7 +6,7 @@ pages, identification of the spine, and closure under cross-page crossings.
 The manuscript proves that these are exactly the geodesic convexity rules
 for the product metric on `R^d × Spider_k`.
 
-This is a source-reviewed, uncompiled proof draft.
+
 -/
 
 noncomputable section
@@ -17,7 +17,7 @@ abbrev Vec (d : ℕ) := Fin d → ℝ
 abbrev Chart (d : ℕ) := Vec d × ℝ
 
 /-- The finite binary convex-combination closure of a set. -/
-inductive Hull {E : Type*} [AddCommGroup E] [Module ℝ E]
+inductive Hull {E : Type*} [instAddCommGroupE : AddCommGroup E] [instModuleE : Module ℝ E]
     (S : Set E) : E → Prop
   | point {x : E} (hx : x ∈ S) : Hull S x
   | mix {x y : E} (hx : Hull S x) (hy : Hull S y)
@@ -94,11 +94,11 @@ def sqDist {d : ℕ} (p q : Chart d) : ℝ :=
 def ProjectionCertificate {d : ℕ} (S : Set (Chart d)) (z y : Chart d) : Prop :=
   Hull S y ∧ ∀ v ∈ S, 0 ≤ dot (y - z) (v - y)
 
-def foldedTarget {d : ℕ} {K : Type*} [DecidableEq K]
+def foldedTarget {d : ℕ} {K : Type*} [instDecidableEqK : DecidableEq K]
     (targetPage page : K) (z : Chart d) : Chart d :=
   (z.1, if page = targetPage then z.2 else -z.2)
 
-def bookSqDist {d : ℕ} {K : Type*} [DecidableEq K]
+def bookSqDist {d : ℕ} {K : Type*} [instDecidableEqK : DecidableEq K]
     (targetPage : K) (z : Chart d) (page : K) (p : Chart d) : ℝ :=
   sqDist (foldedTarget targetPage page z) p
 

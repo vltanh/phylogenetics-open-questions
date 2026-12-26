@@ -27,7 +27,7 @@ def permitted(partition, p, q, k):
     return False
 
 def pair_counts(partition, p, q):
-    # Actual SP columns: 0=gap, 1=A, 2=B; sum all unordered row pairs.
+    # Sum all unordered row pairs with 0 for gaps, 1 for A and 2 for B.
     cells = [[0] * len(partition) for _ in range(p + q)]
     for j, col in enumerate(partition):
         for row in col:
@@ -43,7 +43,7 @@ def pair_counts(partition, p, q):
                 gap += 1
     return mismatch, gap
 
-parameters = [(1, 1), (1, 2), (2, 1), (3, 2), (Fraction(3, 2), Fraction(1, 3))]
+parameters = [(0, 0), (0, -1), (1, Fraction(-1, 3)), (1, 1), (1, 2), (2, 1), (3, 2), (Fraction(3, 2), Fraction(1, 3))]
 counts = dict(alignments=0, neighborhood_decisions=0, exact_optima=0)
 for total in range(2, 7):
     for p in range(1, total // 2 + 1):

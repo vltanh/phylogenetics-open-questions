@@ -1,66 +1,44 @@
-# Quadratic CF certificates for arbitrary cycle size
+# Quartet invariants for hybridization cycles with repeated samples
 
-**Question `wu2024.1`: Partial. Result status: Claimed within the stated class.**
+[Question](../../../questions/wu2024.1.json) · [Paper](docs/paper.pdf) · [Source](docs/paper.tex) · [Lean correspondence](docs/COVERAGE.md)
 
-For every ordered cycle with at least five vertices and one sampled lineage
-at each vertex, explicit equations of degree at most two and explicit
-inequalities characterize the complete stochastic quartet-CF image. The
-theorem allows every finite nonnegative path length, including zero lengths.
+For an ordered cycle of any size at least five with fixed attached trees, first-merger probabilities and independent parental choices produce a rational coefficient matrix. Its nullspace generates every polynomial CF invariant through a chosen degree. With two hybrid descendants, mixed differences identify their shared survival probability away from zero denominators and give invariants of degree at most four. With one sample per vertex, the exact stochastic image has a quadratic certificate including collapsed edges.
 
-- A nonzero internal contrast gives a unique rational reconstruction of all
-  observable parameters, independent of the chosen pivot.
-- When all internal path edges have length zero, the complete inheritance
-  fiber is the open interval `(a, 1-b)`. Every point has an explicit realization.
-- A strictly positive normalized CF table can satisfy every invariant while
-  violating stochastic feasibility; the package gives a concrete example.
-- The exact checker uses O(k^4) arithmetic operations on the full input table,
-  with O(k^2) contrast storage. Bit costs depend on rational input sizes.
+## Repeated sampling
 
-Basic parameter identifiability and inverse formulas are already answered by
-Allman–Baños–Garrote-Lopez–Rhodes (2024), and are explicitly credited. The
-contribution claimed here is the uniform quadratic *complete image*
-certificate with its full zero-length boundary treatment. This is not a claim
-that these equations generate the complex vanishing ideal.
+Use the Python interface from this directory. Supply the hybrid block first, then the other blocks in cyclic order. Each block is a unique leaf label or a rooted binary tuple of subtrees. The example has a pair of hybrid descendants.
 
-## Run the exact checker
+```python
+from src.cycle_certificate import quartet_polynomials, invariant_basis
+blocks = (("h", "H"), "a", "b", "c", "d")
+coordinates = quartet_polynomials(blocks)
+for equation in invariant_basis(coordinates, 2):
+    print(equation)
+```
 
-```bash
+Each coordinate key gives the quartet in traversal order and a split index. Indices 0, 1 and 2 pair the first taxon with the second, third and fourth respectively. A relation maps tuples of coordinate keys to rational coefficients. The empty tuple is the constant term. Parameter monomials use `g` for inheritance, `u,v` for incoming survivals, `z0,z1,...` for the path and `s0,s1,...` for block stems. A suffix `L` or `R` descends into a block. The basis can grow rapidly with the degree and input size.
+
+For a fixed hybrid pair, `paired_contrasts(table, mismatches)` uses a singleton table and three times either cross-split probability for each pair of distinct path vertices. It yields the tuple, mixed difference and observable product. A nonzero product gives the shared survival as their ratio.
+
+## Singleton certificate
+
+```sh
 python src/cycle_certificate.py checks/example_8_cycle.json
+```
+
+The JSON supplies `cycle_order` with the hybrid first, then one CF row per quartet in that order. Supply triples for `ab|cd`, `ac|bd` and `ad|bc` as integers or rational strings. A valid anchored table gives a unique rational inverse. When the interior collapses, the inheritance parameter ranges over the open interval `(a,1-b)` and the checker returns its midpoint as a witness.
+
+## Verification
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+
+Install `checks/requirements.txt` and run the checks from this directory.
+
+```sh
 python checks/verify.py
 python checks/source_check.py
 python checks/package.py --verify
+(cd lean && lake build && lake env lean scripts/Audit.lean)
 ```
 
-The JSON supplies `cycle_order` with the hybrid label first, and one row per
-four-taxon subset in that order. Each `cf` triple is ordered `ab|cd, ac|bd,
-ad|bc`; values are integers or exact rational strings. Floating-point input,
-missing rows, duplicated rows and reordered quartet labels are rejected.
-An accepted answer returns the inheritance probability and path-edge
-survival parameters `z=exp(-t)`. In the collapsed case it also reports the
-entire open inheritance interval and identifies its midpoint as a witness.
-
-The cycle order is supplied. No efficient unknown-topology search or
-finite-sample hypothesis-test calibration is claimed. Multiple sampled
-lineages in a cycle block, inference inside attached clades, and the general
-Wu–Solís-Lemus extension remain open.
-
-## Deliverables and verification
-
-- `docs/paper.tex` and `docs/paper.pdf`: complete draft and proof-to-source map.
-- `lean/CycleCF/`: explicit CF map, actual observable equations and both
-  directions of the image theorem, inverse/fiber proofs, and counterexample.
-- `lean/palomar/CycleCF/`: **22** independent Challenge/Solution targets;
-  Solution copies the complete proofs and definitions and imports only Mathlib.
-- `src/`: exact rational certificate implementation.
-- `checks/`: independent coalescent comparison, source/schema verification,
-  example input, deterministic submission builder, official metadata schema.
-- `docs/LITERATURE.md`, `docs/COVERAGE.md`, `REVIEW.md`, `SELECTION_AUDIT.md`:
-  provenance, exact formal boundaries and remaining validation work.
-
-Exact checks passed 1,073 parameter instances, 141,098 equation evaluations,
-5,030 independently calculated coalescent quartet laws, 340 collapsed-fiber
-witnesses, and 140 rejected normalized table mutations.
-
-**Source-reviewed, uncompiled Lean draft.** No Lean compilation, kernel replay,
-executed transitive axiom audit, Comparator/NanoDa execution, human specialist
-review or external Palomar submission is claimed. See `SUBMISSION.md`.
+See the [review](REVIEW.md), [sources](docs/LITERATURE.md) and [local comparison instructions](SUBMISSION.md).

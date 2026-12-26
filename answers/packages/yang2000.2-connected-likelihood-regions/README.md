@@ -1,44 +1,32 @@
-# Connected maximum-likelihood regions
+# When are maximum-likelihood tree regions connected?
 
-**Catalogue status: Partial. Mathematical statements: Claimed, independently agent-reviewed; human review pending. Lean: source-reviewed, uncompiled draft.**
+For continuous pattern frequencies, including all tied winners gives a connected region for each connected model family scored by the likelihood supremum. Fixed-priority and strict regions are path-connected for the stationary clock models in the manuscript. In a positive discrete-time Markov tree family, the strict region for one topology has exactly two path components. Giving it last priority yields a disconnected cell of the maximum-likelihood partition. For a symmetric tree family on sign-paired frequencies every deterministic choice of maximizing topology gives disconnected cells.
 
-Question `yang2000.2` asks whether each tree topology has a contiguous region of the sample space under maximum likelihood beyond Yang's three-species example ([2000, §5(a)](https://doi.org/10.1098/rspb.2000.0974)).
+## A test case
 
-## Result
+Use binary states with a uniform root. An edge of fidelity `x` flips with probability `(1-x)/2`. Give every edge fidelity `1/2` except the pendant edge of leaf B, whose fidelity ranges over `[-1/2, 1/2]`. Fit each rooted topology on A, B and C. Record the products of signs AB and BC in order `(++,+-,-+,--)`.
 
-Let `M` be any model in a finite multinomial simplex, and let `A ⊆ M` be a nonempty path-connected set of distributions for one topology or specified stratum. Then the datasets having **an attained finite global maximum-likelihood fit in `A`** form a path-connected region.
+For cherry AB the count vectors `(3,3,4,6)` and `(6,4,3,3)` are strict winners. Every continuous path between them in frequency space meets the plane
 
-If `q` fits data `p`, move along `p(t) = (1−t)p + tq`. The same `q` stays optimal and becomes the unique maximizing distribution for every `t > 0`. Connect fitted endpoints within `A` to obtain a path between any two winning datasets. The proof handles zero frequencies and zero model probabilities with explicit support conditions.
+```text
+7(p0 - p3) + 3(p1 - p2) = 0.
+```
 
-Further results:
+On that plane, the common AB and BC law at zero fidelity matches or beats every AB fit. The disconnected strict cell becomes a partition cell when AB has last priority. The clock theorem uses stationary continuous-time evolution and has different transition constraints.
 
-- Strict topology-winning regions are path-connected when the exclusive distribution core is path-connected and disjoint from the competing models. Pointwise strict comparisons become strict optimized-score comparisons when competitors attain their maxima.
-- Any choice between tied maximizing distributions works, even a discontinuous selector, if topology labels are fixed on the distributions and their fibers are path-connected.
-- The optimizer incidence space strongly deformation retracts to the distribution stratum.
-- A quantitative interpolation margin holds for uniformly approximate fits.
-- A literal finite-generator theorem proves normalization, continuity and connectedness for arbitrary finite observation maps. Finite-state Markov trees of every size are instances by pre-sampling root and edge responses.
+For the symmetric model of Theorem 6.2 each topology wins strictly at opposite ends of a segment of sign-paired frequencies. Any connected cell for that label must include the uniform law, which a tie rule can assign to only one label.
 
-## Scope and literature
+## Proofs and reproduction
 
-**An ingredient is already answered in the literature:** Alexandr and Heaton's [Logarithmic Voronoi cells (2021)](https://doi.org/10.2140/astat.2021.12.75) establishes convexity of individual inverse-likelihood cells. Gibbs' inequality and affine likelihood comparisons are classical. This package credits those facts and develops their application to Yang's question; it does not claim a new convexity theorem.
+See the [paper](docs/paper.pdf), [theorem map](THEOREM_MAP.md) and [mathematical sources](PRIOR_WORK.md). The Python source audit uses PyYAML and jsonschema. From the package root run the following commands.
 
-The original wording does not specify labels at overlapping or degenerate model strata. We therefore retain **Partial**, with exact theorems for the three interpretations above. Arbitrary nonidentifiable mixture labels, arbitrary compactifications, unattained maxima, and finite alignment grids are not settled. A connected model can have a disconnected **exclusive** core; that distinction is essential. No fast global optimizer or convexity of a topology region is claimed.
-
-## Deliverables
-
-- [Draft paper](docs/paper.pdf), [LaTeX](docs/paper.tex).
-- [Theorem map and formalization boundary](THEOREM_MAP.md).
-- [Repository and literature audit](PRIOR_WORK.md), including the parked structural-consensus avenue and older exclusions.
-- [Lean library](lean/MLRegions/), pinned to Lean/Mathlib `v4.37.0-rc1`.
-- [Standalone Challenge](lean/palomar/MLRegions/Challenge.lean), [Solution](lean/palomar/MLRegions/Solution.lean), [comparator](lean/palomar/MLRegions/comparator.json), and official v0.4 [metadata](lean/palomar/MLRegions/formalization.yaml).
-- [Reproducible Palomar archive](submission/yang2000.2-connected-likelihood-regions.tar.gz) and [submission instructions](PALOMAR.md).
-
-## Verification
-
-`python checks/verify.py` performs independent exact rational generator and likelihood comparisons. `python lean/scripts/sync_palomar.py --check` checks literal Challenge/Solution synchronization. `python checks/package.py --check` checks the complete archive and manifest. The metadata schema and source admission audit are checked by `checks/source_audit.py`.
-
-No Lean compilation, axiom command, comparator run, NanoDa verification, or Palomar submission has been performed. The proof library and Solution contain no `sorry`, `admit`, or added axioms; the Challenge has 19 intentional target placeholders. Source review is not a kernel-verification claim.
-
-The main general theorem uses actual likelihood functions and actual `IsPathConnected`; neither connectedness of the output region nor a winning-segment assertion is assumed. The finite-generator theorem uses actual finite sums and products. Standard model interpretation and attainment facts are separated in the paper and theorem map.
-
-License: Apache-2.0, as in the repository. Prepared with OpenAI Codex; original authors have not been contacted and no endorsement is implied.
+```sh
+python3 lean/scripts/sync_palomar.py --check
+python3 checks/verify.py
+python3 checks/source_audit.py
+python3 checks/package.py --check
+cd lean
+lake build
+lake env lean scripts/Audit.lean
+lake comparator --config=palomar/MLRegions/comparator.json
+```

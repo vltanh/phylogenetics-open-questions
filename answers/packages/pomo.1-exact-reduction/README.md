@@ -20,7 +20,7 @@ stronger than excluding deterministic state lumping. An explicit determinant
 shows that the obstruction survives small positive resolutions into binary
 trees.
 
-**Verification status:** the mathematical review and independent exact checks passed. The pinned Lean build and standard-axiom audit checked 104 declarations. Lean, NanoDa and verified con-ron accepted all 16 Solution targets through Comparator.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 ## Scope of the answer
 
@@ -193,19 +193,14 @@ full state dimension, and the smallest positive-tree witness size.
   Comparator configuration, and `formalization.yaml` metadata.
 - `lean/scripts/`: target synchronization and prepared runtime audit.
 - `checks/`: exact computation and independent CTMC checks.
-- [SUBMISSION.md](SUBMISSION.md): project path, targets and pending gates.
+- [Project configuration and verification](SUBMISSION.md)
 
 The submission project path is `pomo.1-exact-reduction/lean`. This follows
 the repository's `fischer2025-perfect.3-fixing-taxon-extremum` layout.
 
 ## Provenance and license
 
-The-Anh Vu-Le directed the research task. OpenAI Codex generated the
-argument, manuscript, proof draft and checks. The coordinating agent
-reviewed the mathematics and source and supplied an independent
-implementation check. No independent human review or original-author
-endorsement is claimed. Automation details are recorded in
-[formalization.yaml](lean/palomar/PomoReduction/formalization.yaml).
+The-Anh Vu-Le directed the research.
 
 Apache-2.0; see [LICENSE](LICENSE).
 

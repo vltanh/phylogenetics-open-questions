@@ -1,0 +1,114 @@
+version: "v0.4"
+
+project:
+  name: "Selective reopening of group alignments for Divide-ant-msa"
+  description: "Exact progressive merging with open windows and a sharp obstruction to frozen group profiles."
+  authors: ["OpenAI Codex"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["cs.DS", "q-bio.QM"]
+  msc2020: ["68W40", "92B05"]
+
+sources:
+  - title: "Selective reopening of group alignments for Divide-ant-msa"
+    type: original-proof
+    authors: ["OpenAI Codex"]
+    location: "docs/paper.pdf"
+    relationship: other
+    note: "Quadratic score loss, constrained window merging and duplicate fragment compression."
+  - title: "An efficient algorithm for multiple sequence alignment based on ant colony optimisation and divide-and-conquer method"
+    type: article
+    authors: ["Wei Liu", "Ling Chen", "Juan Chen"]
+    id: "doi:10.1080/00288230709510330"
+    location: "Pages 623–625, equations (4)–(5) and the last paragraph of the experiments"
+    relationship: background
+    note: "Poses the transverse grouping question and supplies the source score."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: "Thirteen draft targets on the native score, open-window merge, group work and the witness family."
+  sorry_count: 13
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "TeX proof draft, independent synthetic Python checks and a pinned Lean/Palomar archive."
+  spend_usd: "not tracked"
+  notes: "See docs/CREDITS.md."
+
+fidelity:
+  divergences: >-
+    The product-path result assumes group graphs that realize the open-window
+    and locked-column languages. The manuscript constructs those graphs and
+    derives the work and storage bounds. The Lean declarations state score
+    equivalence, optimum values and prefix and group counting formulas.
+    The runtime and BAliBASE scope are in the manuscript.
+
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: "Primary sources and synthetic executable checks reviewed. Lean elaboration and Comparator compilation are deferred."
+
+alignment:
+  namespace: "WindowMergeChallenge"
+  statements:
+    - source: "Section 1 (native scoring equals fixed baseline minus unit-metric cost)"
+      lean: "WindowMergeChallenge.native_unit_metric"
+      module: "WindowMerge.Solution"
+      status: stated
+    - source: "Lemma 2 proof (synchronizing fragments preserves or improves score)"
+      lean: "WindowMergeChallenge.duplicate_compression"
+      module: "WindowMerge.Solution"
+      status: stated
+    - source: "Lemma 2 (every optimum synchronizes duplicate fragments)"
+      lean: "WindowMergeChallenge.optimal_fragments_already_synchronized"
+      module: "WindowMerge.Solution"
+      status: stated
+    - source: "Section 3 (opening and coalescing do not weaken the optimum)"
+      lean: "WindowMergeChallenge.window_monotonicity"
+      module: "WindowMerge.Solution"
+      status: stated
+    - source: "Theorem 3 proof (projection and product paths)"
+      lean: "WindowMergeChallenge.product_path_iff"
+      module: "WindowMerge.Solution"
+      status: stated
+    - source: "Theorem 3 (exact admissible optimum)"
+      lean: "WindowMergeChallenge.product_optimum"
+      module: "WindowMerge.Solution"
+      status: stated
+    - source: "Section 3 (prefix/window/suffix decomposition for ranking)"
+      lean: "WindowMergeChallenge.split_around_window"
+      module: "WindowMerge.Solution"
+      status: stated
+    - source: "Section 4 (number of prefix states in one window)"
+      lean: "WindowMergeChallenge.vertex_count"
+      module: "WindowMerge.Solution"
+      status: stated
+    - source: "Section 4 (sum of squares of group sizes)"
+      lean: "WindowMergeChallenge.ant_group_factor"
+      module: "WindowMerge.Solution"
+      status: stated
+    - source: "Section 2 (separate optimal profiles of the witness)"
+      lean: "WindowMergeChallenge.group_optima_unique"
+      module: "WindowMerge.Solution"
+      status: stated
+    - source: "Theorem 1 (unrestricted witness score)"
+      lean: "WindowMergeChallenge.witness_unrestricted"
+      module: "WindowMerge.Solution"
+      status: stated
+    - source: "Theorem 1 (frozen witness score)"
+      lean: "WindowMergeChallenge.witness_frozen"
+      module: "WindowMerge.Solution"
+      status: stated
+    - source: "Section 3 (single-window witness repair)"
+      lean: "WindowMergeChallenge.witness_reopened"
+      module: "WindowMerge.Solution"
+      status: stated

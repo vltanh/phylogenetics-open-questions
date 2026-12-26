@@ -1,7 +1,7 @@
 import SBDSpan.Solution
 import ATRSpan.Solution
 
-/-! Future axiom report; not executed for this source-reviewed draft. -/
+/-! Axiom dependencies of the SBD and ATR targets. -/
 #print axioms SBDSpanChallenge.mem_starSpan_iff
 #print axioms SBDSpanChallenge.signedStarMixture_iff
 #print axioms SBDSpanChallenge.largeAlphabet_signedStarMixture_iff

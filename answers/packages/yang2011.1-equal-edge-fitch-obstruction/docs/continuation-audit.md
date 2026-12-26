@@ -1,12 +1,11 @@
 # Continuation audit: fixed-alphabet limits
 
-The further exploratory pass did not change the paper's
-theorems or the Lean targets. The original question remains **Partial**.
+The original question is **Partial**. The finite-height comparison concerns a four-leaf tree. The limit problem fixes the alphabet and edge parameters while the height grows.
 
 ## Repository and source check
 
 After fetching all origin heads, all-ref path/commit searches and all-state PR
-searches for `yang2011` found only our [PR #310](https://github.com/vltanh/phylogenetics-open-questions/pull/310).
+searches for `yang2011` found only [PR #310](https://github.com/vltanh/phylogenetics-open-questions/pull/310).
 A separate search for `yang2011.2` found no prior PR. The
 [original paper](https://doi.org/10.1186/1471-2105-12-18), Results and Discussion,
 explicitly emphasizes large height and asymptotic behavior. Searches of later
@@ -43,12 +42,4 @@ The source's `yang2011.2` question takes height to infinity at each fixed finite
 alphabet before asking about alphabet growth. No justification for exchanging
 these two limits was established. Likewise, extending counterexamples to every
 finite height with the alphabet and retention depending on height would still
-not settle fixed-alphabet infinite-height behavior. Such an extension was not
-added to this package.
-
-## Stopping point
-
-No credible short route to eventual fixed-alphabet dominance or the full UA
-crossover was found. The sharp four-leaf characterization remains the claimed
-result. Continue with another untouched question rather than relabeling a
-reversed-order limit or varying-parameter family as a solution.
+not settle fixed-alphabet infinite-height behavior. Eventual fixed-alphabet dominance and the unambiguous-accuracy crossover remain open.

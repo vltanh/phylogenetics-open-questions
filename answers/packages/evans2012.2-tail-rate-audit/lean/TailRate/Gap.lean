@@ -43,7 +43,7 @@ theorem centered_star_eq (lam eps : ℝ) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     norm_num [centeredStar, centering, starDepths, starMatrix,
-      Matrix.mul_apply, Fin.sum_univ_succ] <;> ring
+      Matrix.mul_apply, Matrix.vecMul, dotProduct, Matrix.diagonal, Matrix.vecHead, Matrix.vecTail, Fin.sum_univ_succ] <;> ring
 
 /-- Paper Theorem 6(c): its whole characteristic determinant, not merely two eigenpairs. -/
 theorem star_characteristic (lam eps t : ℝ) :
@@ -60,7 +60,7 @@ theorem physical_star_normalization (lam eps : ℝ) :
       = centeredStar lam eps := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [centeredStar, centering, starDepths, Matrix.mul_apply,
+    norm_num [centeredStar, centering, starDepths, Matrix.mul_apply, Matrix.vecMul, dotProduct, Matrix.diagonal, Matrix.vecHead, Matrix.vecTail,
       Matrix.smul_apply, Fin.sum_univ_succ] <;> ring
 
 /-- Paper Theorem 7: at any threshold the leading approximation can exceed every
@@ -78,7 +78,7 @@ theorem rank_two_ratio_small (nu : Measure (ℝ × ℝ)) [IsProbabilityMeasure n
   refine ⟨s ^ 2, sq_pos_of_pos hs, ?_, ?_⟩
   · nlinarith
   · have hlead : rankTwoLeading lam (s ^ 2) x = H / s := by
-      simpa only [rankTwoLeading, Real.sqrt_sq hs.le]
+      simp only [rankTwoLeading, Real.sqrt_sq hs.le, H]
     have hp : rankTwoTail nu lam (s ^ 2) x ≤ 1 := measureReal_le_one
     rw [hlead]
     have hleadpos : 0 < H / s := div_pos hH hs

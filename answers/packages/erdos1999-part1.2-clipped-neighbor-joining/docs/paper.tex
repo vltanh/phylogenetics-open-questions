@@ -1,0 +1,221 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\title{Clipped neighbor joining on uniform and Yule--Harding phylogenies}
+\author{Formal Phylogenetics research project}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Capping the Neyman two-state log distance makes all entries finite. On uniform leaf-labelled binary trees, a bounded assignment of edge lengths forces neighbor joining to start with a wrong pair with probability tending to one for \(L\ge C\log n\) and \(\log L=o(\sqrt n/\log^2 n)\). For root-suppressed Yule--Harding trees the same construction gives failure at \(L=\lceil n^b\rceil\) for \(0<b<2c(\alpha+2)\), with internal length \(c\) and binary search tree height constant \(\alpha\). The proof controls fluctuations about the individual row expectations. On uniform trees nearby rows suffice for the comparison. On Yule trees a short pair deep in the tree has nearly maximal expected rows.
+\end{abstract}
+
+\section{Clipping and the first join}
+Erd\H{o}s, Steel, Sz\'ekely and Warnow ask for sequence lengths for neighbor joining (NJ) and the algorithm of Agarwala et al.\ on random trees~\cite[\S6.3, p.~181]{essw}. The uniform and Yule--Harding topology laws are described in their \S6.2. Part II gives diameter-based sufficient lengths~\cite[Eq.~(37)]{part2}. The literal correction studied in~\cite{literal} stops if some pair has nonpositive observed correlation. Here we analyze the NJ decision on a finite matrix produced by clipping.
+
+Fix constants \(a,\lambda>0\) and \(\lambda\le c\le3\lambda\). Each internal edge has length \(c\). An edge incident to a leaf has length \(3\lambda\) if the leaf is in a cherry, and \(\lambda\) otherwise. A cherry consists of leaves with a common neighbor in the unrooted binary tree. Conditional on this tree, generate \(L\ge2\) independent sites under the stationary two-state model. On a length \(t\) edge copy the parent with probability \(e^{-t}\) and otherwise draw a fresh fair state, independently across edges. This gives flip probability \((1-e^{-t})/2\). Write \(t_{ij}\) for true path length, \(n\) for leaf count, \(\widehat p_{ij}\) for mismatch fraction and
+\[
+d_{ij}=-\log\max\{1-2\widehat p_{ij},L^{-a}\},\qquad
+R=a\log L,\qquad H=\tfrac12\log L.
+\]
+These entries are in \([0,R]\), including \(d_{ii}=0\). The common factor \(1/2\) in the source distance is immaterial to NJ. The cap \(R\) and the sampling scale \(H\) need not coincide.
+
+For any matrix \(d\) write \(\bar d_i=n^{-1}\sum_jd_{ij}\). The initial NJ join minimizes
+\[
+Q_{ij}=d_{ij}-\frac{n}{n-2}(\bar d_i+\bar d_j),\qquad i\ne j.
+\]
+In a correct binary reconstruction the first join must be a true cherry~\cite{saitou}. Cherries have length \(6\lambda\). In a pendant rooted four-leaf caterpillar, the side leaves at the top and the next internal vertex form a noncherry of length \(2\lambda+c\le5\lambda\), provided the parent side at the top is not a single leaf. We use only occurrences satisfying this condition. Call this pair a witness.
+
+\begin{lemma}\label{margin}
+For \(n\ge6\), suppose each observed cherry distance is at least \(6\lambda-\lambda/4\). Suppose for every cherry \(k,l\) there is a distinct pair \(i,j\) with \(d_{ij}\le5\lambda+\lambda/4\) and
+\[
+\bar d_k-\bar d_i,\ \bar d_l-\bar d_j\le\lambda/8 .
+\]
+Then all first-join minimizers are noncherries.
+\end{lemma}
+\begin{proof}
+The distance gap is at least \(\lambda/2\), while the disadvantage in the row corrections is at most \(n\lambda/(4(n-2))<\lambda/2\). More generally, row gaps at most \(\epsilon\) cost at most \(2n\epsilon/(n-2)\). When every row is within \(\epsilon\) of a common center, use \(2\epsilon\) for the row gaps.
+\end{proof}
+
+Since \(1-2\widehat p_{ij}\) is a mean of independent signs of expectation \(e^{-t_{ij}}\), Hoeffding's inequality gives simultaneous accuracy \(\lambda/4\) in the distances for cherries and witnesses with probability tending to one when \(L\ge C_\lambda\log n\). Indeed all their correlations are at least \(e^{-6\lambda}\). Use an absolute correlation tolerance \(e^{-6\lambda}\min(1/2,\lambda/8)\) and take \(C_\lambda\) large enough for a union bound over all pairs. Eventually \(R>6\lambda\). In general, relative correlation error at most \(\delta\le1/2\) implies
+\[
+|d_{ij}-\min(t_{ij},R)|\le2\delta
+\]
+by applying the logarithm to the ratio and using that capping is nonexpansive. This covers short distances even if some observed pairs elsewhere are saturated.
+
+\section{Concentration about the expected rows}
+Let \(D_{ij}=\E[d_{ij}\mid T]\), with the lengths fixed by the topology. For graph radius \(s\), let \(B_s\) be the maximum number of leaves in a ball centered at any vertex. Put
+\[
+U(n,K,R)=R\left(K/n+\sqrt{3K\log n/n}\right).
+\]
+
+\begin{lemma}\label{rows}
+Choose an integer \(r\ge1\) such that \(\rho_*=e^{-\lambda r}\le1/2\) and put \(K=B_{2r}\).
+Except with probability at most \(4n^{-4}\) conditional on the tree,
+\[
+\max_i|\bar d_i-\bar D_i|
+\le 2U(n,K,R)+4R\rho_*\sqrt{12\log n}.
+\]
+\end{lemma}
+
+\begin{proof}
+Greedily color the leaves, requiring distinct colors for leaves at graph distance at most \(2r\). At most \(K\) classes suffice by the degree bound in this conflict graph. Fix a focal leaf \(i\) and root the process there by reversibility. Discard leaves less than \(r\) edges from \(i\) for this comparison. Their total centered contribution has absolute value at most \(RK\). In a retained class of size \(m\), terminal segments consisting of the last \(r\) edges are disjoint.
+
+\paragraph{The conditional mean.}
+For a retained leaf let \(z\in\{0,1\}^L\) record mismatches between the start of its terminal segment and the focal sequence. Write \(\rho\le\rho_*\) for the exponential of minus the terminal length. Given the upstream history, the mismatch bits at the leaf have independent Bernoulli parameters \((1+\rho)/2\) where \(z=1\), and \((1-\rho)/2\) elsewhere. Let \(g(z)\) be the expectation of \(F\) of their total, where \(F(j)=-\log\max(1-2j/L,L^{-a})\). Then \(\E g=D_{ij}\).
+
+Changing one bit of \(z\) changes \(g\) by at most \(4R\rho/\sqrt L\). To prove this, orient the change from an endpoint where the bit belongs to a group \(J\) of at least \(L/2\) identical bits. Write \(p\) for their common Bernoulli parameter and \(q\) for the changed value. Let \(Y_j\) denote the independent output bits and \(V=F(\sum Y_j)\). Changing just the parameter of bit \(j\in J\) changes the mean by
+\[
+\Delta=(q-p)\E[V(Y_j-p)]/[p(1-p)].
+\]
+This follows by conditioning on that bit. The shift is the same for all \(j\in J\) by permutation symmetry. Sum over the group. The centered bits are orthogonal and their sum has variance \(|J|p(1-p)\), so Cauchy--Schwarz gives
+\[
+|\Delta|\le \rho R/\sqrt{|J|p(1-p)}\le 4R\rho/\sqrt L
+\]
+since \(p\in[1/4,3/4]\). This bound uses only symmetry and the range of \(F\).
+
+
+\paragraph{Centering and exposure.}
+For independent bits and a function with coordinate changes at most \(b\), its centered exponential moment at \(s\) is at most \(\exp(Ls^2 b^2/2)\). To see this, condition on all but one bit. For the centered two-point variable \(Z\), multiply its exponential moment by \(\E e^{-sZ}\ge1\) and use an independent copy. The resulting moment is at most \(\cosh(sb)\le e^{s^2b^2/2}\). The mean over the removed bit retains the coordinate bounds, so induction proves the claim. For each leaf the input bits to \(g\) are independent across sites. With \(b=4R\rho/\sqrt L\), exponential Markov bounds in both directions give
+\[
+|g(z)-D_{ij}|\le4R\rho_*\sqrt{12\log n}
+\]
+except with probability \(2n^{-6}\). This estimate is marginal for each pair and precedes the union bound.
+
+Within the class expose leaves in order of nondecreasing depth from \(i\). At each step reveal missing upstream states on the current path up to the terminal segment, then reveal its terminal innovations. If an earlier path has depth \(l\), the current one depth \(u\) and their shared prefix length is \(h\), then \(l\le u\) and \((l-h)+(u-h)>2r\). Thus \(h\le u-r\). No preceding reveal has used the current terminal innovations. This order matters because an upstream path to a deeper leaf can traverse part of a shallower leaf's terminal segment.
+
+The residuals \(d_{ij}-g(z)\) have absolute value at most \(R\) and conditional mean zero after their upstream reveals, hence also given the earlier residuals. The chord bound on \([-R,R]\) bounds each conditional exponential moment by \(\cosh(sR)\le e^{s^2R^2/2}\). Iteration gives the moment bound \(e^{ms^2R^2/2}\) for the class sum, so its absolute value is at most \(2R\sqrt{3m\log n}\) except with probability \(2n^{-6}\). Both tail calculations use the implication
+\(\E e^{sY}\le e^{s^2v/2}\) for all \(s\) implies \(\Pp(|Y|>\sqrt{12v\log n})\le2n^{-6}\) for \(v>0\).
+Sum the class bounds using \(\sum\sqrt m\le\sqrt{Kn}\), include discarded leaves, and divide by \(n\). Union over at most \(n^2\) ordered pairs and \(n^2\) nonempty focal-leaf classes.
+\end{proof}
+
+\paragraph{Fair comparison.}
+Let \(\mu_L\) be the expectation of \(F\) for a binomial count with fair bits. For a pair of true length \(t\), set \(r_0=e^{-t}\). Its mismatch probability is \((1-r_0)/2\). Monotonicity in the mismatch count gives \(D_{ij}\le\mu_L\). Equivalently the likelihood relative to fair bits is decreasing in the count whereas \(F\) is increasing. This likelihood has mean one and second moment \((1+r_0^2)^L\) by independence. Cauchy--Schwarz therefore gives
+\begin{equation}\label{fair}
+0\le\mu_L-D_{ij}\le R\sqrt{\exp(Le^{-2t})-1}.
+\end{equation}
+At \(t\ge H+w\) for \(w\ge0\) the bound is at most \(2R e^{-w}\), by \(e^x-1\le 2x\) for \(0\le x\le1\).
+
+\paragraph{A direct reset bound.}
+There is a simpler global comparison if \(r\) is large. For each retained leaf-site with no reset along its terminal segment, substitute a fresh fair state. Otherwise keep the state from the last reset. Within a class the resulting sequences are independent fair sequences conditional on the focal sequence, because only disjoint terminal innovations and the fresh states enter. The chance of any required substitution over all comparisons is at most \(n^2 L e^{-\lambda r}\), at most \(n^{-\gamma}\) for \(\lambda r\ge\log L+(2+\gamma)\log n\).
+Hoeffding at \(R\sqrt{3m\log n}\) in each class, the discarded contribution and Cauchy--Schwarz give
+\[
+\Pp\!\left(\max_i|\bar d_i-\mu_L|>U(n,K,R)\mid T\right)
+\le2n^{-4}+n^2 L e^{-\lambda r}.
+\]
+When \(\log L\) is large, using smaller terminal segments as in Lemma~\ref{rows} allows a comparison of nearby rows.
+
+\section{Uniform unrooted topologies}
+Remove a specified outgroup leaf and root at its neighbor. The resulting unordered labelled tree is uniform by bijection. Order its children fairly and independently. Each labelled tree has the same number of orders, and every ordered shape has the same number of labellings. Hence the shape is a critical plane binary Galton--Watson tree with offspring zero or two, each with probability \(1/2\), conditioned on \(N=2n-3\) vertices~\cite{gw}. The conditioning probability is of order \(N^{-3/2}\) by the Catalan count and Stirling's formula.
+
+\begin{lemma}\label{geom}
+With probability tending to one the following properties hold.
+\begin{enumerate}
+\item For any specified deterministic integer radius \(s=s_n\ge1\), \(B_s=O((s+1)^2\log n)\).
+\item From every leaf, each graph-distance level has at most \(O(\sqrt{n\log n})\) leaves.
+\item Every leaf lies within \(O(\log n)\) edges of both members of some witness.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+In the unconditioned tree let \(Z_j\) be the number of vertices through generation \(j\), including the root. For \(t=1/(100(d+1)^2)\),
+\(M_j=\E e^{tZ_j}\) satisfies \(M_0=e^t\), \(M_j=e^t(1+M_{j-1}^2)/2\).
+For \(u=M_{j-1}-1\le1/4\) the bound \(e^t\le1/(1-t)\) gives \(M_j-1\le u+2t+u^2\). Inductively \(M_j-1\le3t(j+1)\) through generation \(d\), since \((3tj)^2\le t\) there. Thus \(M_d\le2\). In the independent preorder offspring stream each suffix generates an unconditioned tree. On size \(N\) the first \(N\) starting positions generate the corresponding fringe subtrees. A union bound and division by the conditioning probability give probability \(O(N^{5/2}n^{-A/100})\) of any descendant neighborhood through depth \(d\) exceeding \(A(d+1)^2\log n\).
+Take \(d=2s\). A graph ball is contained in the descendant neighborhood of depth \(2s\) at its highest ancestor, obtained by climbing at most \(s\) steps from its center. Restoring the outgroup adds at most one leaf. A ball centered there is covered using its neighbor as center. This proves the first assertion for large fixed \(A\).
+
+For the level bound, root in turn at the neighbor of each removed focal leaf. The breadth-first queue starts at one and changes by independent symmetric unit steps before extinction in the unconditioned law. At the start of each generation its size equals that generation's width. The probability of exceeding \(A\sqrt{n\log n}\) by step \(N\) is at most \(N\exp(-(A\sqrt{n\log n}-1)^2/(2N))\) by Hoeffding and a union bound. Divide by the size probability and union over all choices of the focal leaf, taking \(A\) sufficiently large. Distances from the restored leaf differ from rooted levels by one.
+
+For proximity take \(m=\lceil C\log n\rceil\). The level bound ensures every such rooting has depth at least \(m\), since \(m\,O(\sqrt{n\log n})=o(n)\). An ordered caterpillar with preorder offspring word \((2,0,2,0,2,0,0)\) has unconditioned probability \(2^{-7}\). The expected number of downward root paths of length \(m\) whose sibling subtrees all avoid this exact shape at their roots is \((1-2^{-7})^m\). Each prescribed direction word needs \(m\) successive binary parents and has independent sibling subtrees, and there are \(2^m\) direction words. Divide by the size probability and union over focal leaves as before, choosing \(C\) large. Thus a path has a sibling subtree of the required shape within \(m+O(1)\) of the focal leaf. Its upper attachment has an internal parent, and its side leaves are noncherries.
+\end{proof}
+
+
+\begin{theorem}\label{uniform}
+For the uniform law on unrooted binary trees with \(n\) named leaves, let
+\[
+L\ge C_\lambda\log n,\qquad
+\log L=o(\sqrt n/\log^2 n).
+\]
+With the lengths of Section~1, clipped NJ starts with a noncherry with probability tending to one. This includes every fixed positive polynomial power of \(n\) rounded up.
+\end{theorem}
+\begin{proof}
+Set \(r=\lceil4\log n/\lambda\rceil\). Lemma~\ref{geom} gives \(K=O(\log^3 n)\) with high probability. Lemma~\ref{rows} then gives
+\(\max_i|\bar d_i-\bar D_i|=o(1)\)
+with high probability since \(R\log^2 n/\sqrt n=o(1)\).
+
+For a cherry \(k,l\), take a witness \(i,j\) within \(O(\log n)\) edges of \(k\). Then \(l\) and \(j\) are also within \(O(\log n)\) of one another. We prove \(|\bar D_k-\bar D_i|=o(1)\) uniformly. There is a fixed \(M\) such that
+\(\left|t_{kx}-t_{ix}\right|\le M\log n\) for all leaves \(x\), by the triangle inequality. Divide the leaves according to \(t_{kx}\).
+\begin{itemize}
+\item If \(t_{kx}>H+(M+4)\log n\), both expectations differ from \(\mu_L\) by at most \(2R n^{-4}\) by \eqref{fair}.
+\item If \(t_{kx}<H-(M+4)\log n\), both correlations are at least \(n^4/\sqrt L\). The probability of empirical correlation error greater than \(n/\sqrt L\) is at most \(2e^{-n^2/2}\) for each. Hence each expected entry differs from the corresponding capped true length by at most \(2n^{-3}+2R e^{-n^2/2}\). Their difference is \(O(\log n)\). These leaves occupy at most \(O(\log L+\log n)\) graph levels.
+\item In the intervening shell the cost per leaf is at most \(R\). The shell occupies only \(O(\log n)\) levels, because for distinct leaves the length is \(c\) times graph distance plus bounded pendant corrections. The diagonal can add a single level.
+\end{itemize}
+By the simultaneous level bound this gives
+\[
+|\bar D_k-\bar D_i|
+\le 4Rn^{-4}+O\left(\frac{(\log L+\log n)\log n\sqrt{n\log n}}{n}\right)=o(1).
+\]
+Apply the same argument to \(l,j\). The observed short distances satisfy the bounds of Section~1 with high probability, so Lemma~\ref{margin} applies simultaneously to all cherries.
+\end{proof}
+
+For comparison the direct reset bound with \(r=\lceil(\log L+3\log n)/\lambda\rceil\) gives a global approximation by \(\mu_L\). If \(K\le C(\log L+\log n)^d\log n\) with \(d=2\) or \(3\), then \(U=o(1)\) when \((\log L)^{d+2}\log^2 n=o(n)\) and \(L\to\infty\). Indeed replace both logarithms in the power by their maximum, and treat the case in which \(\log n\) is larger using \(\log^{d+4}n=o(n)\). Lemma~\ref{geom} supplies the quadratic bound. The local comparison uses terminal radius of order $\log n$ independently of $L$.
+
+\section{Root-suppressed Yule--Harding topologies}
+The rooted process splits a uniformly chosen leaf at each step, followed by uniform naming. Suppress the root before assigning edge lengths. In the ordered version the counts on the two root sides evolve as a P\'olya urn starting from \((1,1)\). By induction the left count is uniform on \(1,\ldots,n-1\). Conditional on the counts, the shapes are independent Yule trees since the side choices can be generated separately from independent within-side split streams.
+
+The same recursion results from giving the \(n-1\) gaps between ordered leaves independent continuous uniform keys, then recursively splitting at the largest key in each interval. For a block of four interior leaves, require the bounding keys to exceed all three internal keys and the largest internal key to be one of the outer two internal gaps. The order probability is \(\binom52^{-1}(2/3)=1/15\), corresponding to eight of the \(5!\) orders. The block is a caterpillar clade. Disjoint five-gap windows supply independent opportunities. Thus a Yule subtree with diverging size contains a witness with probability tending to one. A block strictly interior to a proper descendant subtree retains an internal parent after suppression of the global root.
+
+\begin{theorem}\label{yule}
+Let \(\alpha>2\) solve \(\alpha\log(2e/\alpha)=1\). Under the root-suppressed Yule--Harding law and the lengths of Section~1, clipped NJ makes a wrong first join with probability tending to one for
+\[
+L=\lceil n^b\rceil,\qquad 0<b<2c(\alpha+2).
+\]
+In particular the interval \([\lambda,3\lambda]\) permits the choice \(c=3\lambda\), giving the range \(0<b<6\lambda(\alpha+2)\).
+\end{theorem}
+\begin{proof}
+Choose \(0<\epsilon<1/4\) small enough that
+\[
+b/2+\epsilon<c\left((1-\epsilon)(\alpha-\epsilon)+(2-\epsilon)-2\epsilon\right).
+\]
+For \(r=\lceil\epsilon\log n\rceil\), every binary tree has \(K\le3\cdot2^{2r}=O(n^{2\epsilon\log 2})\), since the degree is at most three. Thus \(U=o(1)\), and \(R\rho_*\sqrt{\log n}=O(n^{-\lambda\epsilon}\log^{3/2}n)=o(1)\). The row concentration in Lemma~\ref{rows} applies.
+
+\paragraph{A deep witness.}
+Run rate-one exponential clocks on the leaves, replacing a splitting leaf by two children. The next selected leaf is uniform. Starting at a root at depth zero, the population at time \(t\) is geometric with parameter \(e^{-t}\) on the positive integers, by the forward equations with birth rates \(j\) in state \(j\). Thus the time \(\tau_n\) of reaching \(n\) leaves satisfies \(\tau_n=\log n+O_{\Pp}(1)\), by comparing populations at \(\log n\pm K_0\) for large fixed \(K_0\).
+
+The maximum graph depth at time \(t\) is \(\alpha t+o_{\Pp}(t)\). For completeness, the expected number at depth \(k\) is \(e^{-t}(2t)^k/k!\), by the gain from depth \(k-1\) and loss from depth \(k\). At depth \(\lceil ut\rceil\) its exponential rate is \(u(1+\log(2/u))-1\), which is negative for \(u>\alpha\). A geometric tail gives the upper bound. For \(2<u<\alpha\) choose a fixed large block duration \(T\) so the expected number at depth \(\lceil uT\rceil\) exceeds one. Keeping just descendants at this depth increment at successive block times gives a supercritical Galton--Watson process with positive survival probability. Start independent trials from the leaves at time \(\sqrt t\), whose number diverges in probability. With high probability some trial survives, giving maximum depth at least \(ut-o(t)\) by monotonicity. Taking \(u\) arbitrarily close to \(\alpha\) proves the assertion.
+
+At time \((1-\epsilon)\log n\) choose a deepest leaf by a fixed tie rule. Its depth is at least \((1-\epsilon)(\alpha-\epsilon)\log n\) with high probability. Its descendant population at \(\tau_n\) diverges in probability by comparison with time \((1-\epsilon/2)\log n\), using the geometric law in its own subtree. Given its final count and the history at selection, the within-subtree shape is Yule. Indeed the choices of which subtree grows use only their counts, independently of the within-subtree choices. The gap construction therefore supplies a witness \(i,j\) under this leaf with high probability.
+
+\paragraph{Distances to the remaining leaves.}
+For some \(\delta>0\), all but \(O(n^{1-\delta})\) leaves have rooted depth at least \((2-\epsilon)\log n\) with high probability. To see this let \(W_n=\sum_x e^{-s\,\mathrm{depth}(x)}\) at the \(n\)-leaf stage with \(s>0\) small. Splitting a uniform leaf gives
+\[
+\E[W_{n+1}\mid T_n]=\left(1+\frac{2e^{-s}-1}{n}\right)W_n.
+\]
+Thus \(\E W_n=O(n^{2e^{-s}-1})\), and the expected number of shallow leaves is \(O(n^{(2-\epsilon)s+2e^{-s}-1})\). The exponent equals one at zero with derivative \(-\epsilon\), so Markov's inequality gives the assertion after decreasing \(\delta\).
+
+At the cut time \(\epsilon\log n/10\), the maximum depth is below \(\epsilon\log n\) with high probability since \(\alpha<5\). Every lineage there has at most \(n^{1-\epsilon/20}\) descendants at \(\tau_n\) with high probability. Indeed at the deterministic time \((1+\epsilon/40)\log n\) its count is geometric with mean \(n^{1-3\epsilon/40}\). The chance of exceeding the bound is \(\exp(-\Omega(n^{\epsilon/40}))\). Sum over the cut using the expected cut population \(n^{\epsilon/10}\), and use the hitting-time estimate. Outside the cut lineage containing the deep witness, common ancestors with that witness have depth below \(\epsilon\log n\).
+
+Consequently for each witness member and all but \(O(n^{1-\delta'})\) leaves, for some \(\delta'>0\), the distance is at least
+\[
+c\left((1-\epsilon)(\alpha-\epsilon)+(2-\epsilon)-2\epsilon\right)\log n-O(1).
+\]
+The constant absorbs root suppression and the pendant adjustments. This is at least \(H+\epsilon\log n/2\) eventually. By \eqref{fair} both expected witness rows are at least \(\mu_L-O(R(n^{-\epsilon/2}+n^{-\delta'}))=\mu_L-o(1)\), whereas every expected row is at most \(\mu_L\). Lemma~\ref{rows} and the short-distance estimate give the row and distance gaps of Lemma~\ref{margin} for this witness against every cherry.
+\end{proof}
+
+\section{Scope}
+The failure event rules out every cherry as a minimizing pair, so the conclusion holds for every rule for breaking score ties. It gives an obstruction for fixed bounded assignments that depend on topology. It does not identify sharp clipped thresholds, the behavior for independent edge lengths, or the accuracy of the Agarwala fit on a completed matrix. The full-matrix stopping criterion of~\cite{literal} concerns a separate procedure. The four-state caterpillar analysis of Lacey and Chang~\cite{lacey} addresses a different topology and distance model.
+
+\begin{thebibliography}{9}
+\bibitem{essw} P. L. Erd\H{o}s, M. A. Steel, L. A. Sz\'ekely and T. J. Warnow. A few logs suffice to build (almost) all trees (I). \emph{Random Structures \& Algorithms} 14(2), 153--184 (1999). \href{https://users.renyi.hu/~elp/Short/ErdosSSW-RSA99.pdf}{Author copy}.
+\bibitem{part2} P. L. Erd\H{o}s, M. A. Steel, L. A. Sz\'ekely and T. J. Warnow. A few logs suffice to build (almost) all trees, Part II. \emph{Theoretical Computer Science} 221, 77--118 (1999). \href{https://doi.org/10.1016/S0304-3975(99)00028-6}{DOI}.
+\bibitem{literal} T.-A. Vu-Le. Sequence-length bounds for two full-distance methods on random phylogenetic trees. \href{https://github.com/vltanh/phylogenetics-open-questions/blob/0124590588b68fbbb38dae72f70510c28164a2b3/answers/packages/erdos1999-part1.2-random-tree-sequence-length/docs/paper.pdf}{Draft}.
+\bibitem{gw} F. Bienvenu and M. Steel. 0--1 laws for pattern occurrences in phylogenetic trees and networks. \emph{Bulletin of Mathematical Biology} 86, Article 94 (2024). \href{https://doi.org/10.1007/s11538-024-01316-x}{DOI}.
+\bibitem{saitou} N. Saitou and M. Nei. The neighbor-joining method: a new method for reconstructing phylogenetic trees. \emph{Molecular Biology and Evolution} 4, 406--425 (1987). \href{https://doi.org/10.1093/oxfordjournals.molbev.a040454}{DOI}.
+\bibitem{lacey} M. R. Lacey and J. T. Chang. A signal-to-noise analysis of phylogeny estimation by neighbor-joining: Insufficiency of polynomial length sequences. \emph{Mathematical Biosciences} 199, 188--215 (2006). \href{https://doi.org/10.1016/j.mbs.2005.11.003}{DOI}.
+\end{thebibliography}
+\end{document}

@@ -31,8 +31,10 @@ theorem cap_coeff (j : ℕ) (q : ℝ) (s : ℕ) :
 theorem coeff2_cap (j : ℕ) (q : ℝ) (s h : ℕ) :
     coeff2 (cap j q) s h = atomTable j q s h := by
   rw [coeff2, cap_coeff]
-  by_cases hs : s ≤ j <;>
-    simp [hs, atomTable, Polynomial.coeff_monomial_apply, eq_comm]
+  by_cases hs : s ≤ j
+  · rw [if_pos hs, Polynomial.coeff_monomial_apply]
+    simp [atomTable, hs, eq_comm]
+  · simp [hs, atomTable]
 
 theorem coeff2_mul (P Q : Poly2) (s h : ℕ) :
     coeff2 (P * Q) s h = convolution (coeff2 P) (coeff2 Q) s h := by
@@ -43,7 +45,7 @@ theorem dynamic_eq_coeff2 (j : ℕ) (q : List ℝ) (s h : ℕ) :
     dynamic j q s h = coeff2 (rivals j q) s h := by
   induction q generalizing s h with
   | nil =>
-      simp [dynamic, rivals, coeff2, Polynomial.coeff_one, eq_comm, and_comm,
+      by_cases hs : s = 0 <;> simp [hs, dynamic, rivals, coeff2, Polynomial.coeff_one, eq_comm, and_comm,
         ite_and]
   | cons x xs ih =>
       simp only [dynamic, rivals, List.map_cons, List.prod_cons]
@@ -92,7 +94,7 @@ theorem coeff2_rivals_eq_enumeration (j : ℕ) (q : List ℝ) (s h : ℕ) :
   intro a _
   by_cases hs : (∑ i, (a i).val) = s <;>
     by_cases hh : (∑ i, if (a i).val = j then 1 else 0) = h <;>
-    simp [Polynomial.coeff_monomial_apply, hs, hh]
+    simp only [Polynomial.coeff_monomial_apply, hs, hh, if_true, if_false, and_self, false_and, true_and, Polynomial.coeff_zero]
 
 /-- The algorithm computes the explicit finite multinomial law, at every sample size. -/
 theorem algorithm_exact (m : ℕ) (p : ℝ) (q : List ℝ) :

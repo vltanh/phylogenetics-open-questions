@@ -17,8 +17,8 @@ theorem arbitrary_error_margin (M : Fin 3 → Fin 3 → ℝ)
   have h12 := hM 1 2
   have h20 := hM 2 0
   have h21 := hM 2 1
-  fin_cases i <;> fin_cases j <;> norm_num at hij ⊢ <;>
-    simp only [trueMass, estimatedMass, errorMass] <;> nlinarith
+  fin_cases i <;> fin_cases j <;> norm_num at hij <;>
+    norm_num [trueMass, estimatedMass, errorMass] <;> linarith!
 
 /-- The coefficient two is attained by moving η mass from label zero to label one. -/
 theorem one_way_error_sharp (p₀ p₁ p₂ η : ℝ) :
@@ -75,5 +75,47 @@ theorem locus_budget (M δ m Δ error : ℝ) (hM : 0 < M) (hδ : 0 < δ)
     error ≤ M * Real.exp (-(m * Δ ^ 2 / 8)) := herror
     _ ≤ M * Real.exp (-Real.log (M / δ)) := mul_le_mul_of_nonneg_left he hM.le
     _ = δ := hid
+
+
+/-- Cap the conditional union bound before taking its mean. -/
+theorem cap_union (D y : ℝ) (hd : 1 ≤ Real.log D) :
+    min 1 (D * Real.exp (-y)) ≤ Real.exp 1 * Real.exp (-y / Real.log D) := by
+  have hp : 0 < Real.log D := by linarith
+  rw [← Real.exp_add]
+  by_cases h : y ≤ Real.log D
+  · refine (min_le_left _ _).trans (Real.one_le_exp_iff.mpr ?_)
+    rw [neg_div]
+    linarith [(div_le_one hp).mpr h]
+  · apply (min_le_right _ _).trans
+    by_cases hD : 0 < D
+    · have he : D * Real.exp (-y) = Real.exp (Real.log D - y) := by
+        rw [sub_eq_add_neg, Real.exp_add, Real.exp_log hD]
+      rw [he, Real.exp_le_exp]
+      have hmul : Real.log D * (Real.log D - y) ≤ Real.log D - y := by
+        nlinarith [mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr hd) (sub_nonpos.mpr (le_of_not_ge h))]
+      rw [← sub_le_iff_le_add', le_div_iff₀ hp]
+      linarith
+    · exact (mul_nonpos_of_nonpos_of_nonneg (le_of_not_gt hD) (Real.exp_pos _).le).trans
+        (Real.exp_pos _).le
+
+/-- Survival clock lower bound for a single edge and the total time. -/
+theorem edge_clock_bound (s T R W d k : ℝ)
+    (hs : 0 ≤ s) (hw : 0 ≤ W) (hk : 1 ≤ k)
+    (hT : T ≤ R + W) (hd : W ≤ k * d) :
+    clippedClock s W * Real.exp (-s * R) ≤
+      k * (min d 1 * Real.exp (-s * T)) := by
+  have hk' : 0 < k := by linarith
+  have h₁ : min W 1 ≤ k * min d 1 := by
+    rcases le_total d 1 with h|h
+    · rw [min_eq_left h]
+      exact (min_le_left _ _).trans hd
+    · rw [min_eq_right h, mul_one]
+      exact (min_le_right _ _).trans hk
+  have h₂ : Real.exp (-s * W) * Real.exp (-s * R) ≤ Real.exp (-s * T) := by
+    rw [← Real.exp_add, Real.exp_le_exp]
+    nlinarith [mul_le_mul_of_nonneg_left hT hs]
+  unfold clippedClock
+  rw [mul_assoc, ← mul_assoc k]
+  exact mul_le_mul h₁ h₂ (by positivity) ((le_min hw zero_le_one).trans h₁)
 
 end EstimatedGenes

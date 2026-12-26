@@ -1,0 +1,219 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\D}{\mathrm D}
+\title{Universal phylogenetic decisiveness with heterogeneous taxon sampling}
+\author{Formal Phylogenetics research project}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Suppose coverage across taxa and loci are independent and the taxa belong
+to finitely many classes with different sampling probabilities and
+different population growth exponents. We identify the sharp coefficient
+of $\log n$ loci for simultaneously distinguishing every unrooted binary
+tree. The coefficient is computed from a convex optimization over seven
+pattern probabilities for each triple of classes. Dependencies on shared
+taxa require all seven nonempty coordinate projections. A two-class
+example has universal decisiveness with probability tending to one even
+as the expected number of uncovered triples diverges. The one-class case recovers the homogeneous coefficient.
+\end{abstract}
+
+\section{Question and sampling assumptions}
+Sanderson, McMahon and Steel \cite[pp.~6--7, 10]{sms} distinguish coverage
+that identifies a specified tree from coverage that works for every tree.
+In the latter case a single matrix must separate the restriction words of
+every pair of binary unrooted leaf-labelled trees. Their Theorem~2
+concerns a specified tree and allows each induced internal branch to survive
+with probability $q$. In their definition of universal \emph{coverage}
+decisiveness one compares the exact induced restrictions, corresponding to
+$q=1$. Discordant gene trees motivate the simultaneous quantifier.
+Reconstruction from noisy discordant inputs requires a separate observation model.
+
+Steel and Sanderson \cite[Thm.~2]{ss} proved that universal decisiveness
+is equivalent to every four-way partition into nonempty classes being
+crossed by a locus meeting all four. Write $G_r$ for the event that
+every such partition is crossed at least $r$ times, counting repeated
+loci separately. Thus $G_r$ is decisiveness after arbitrary deletion of
+up to $r-1$ loci when there are at least $r$ loci.
+The homogeneous threshold manuscript \cite[Thm.~1.1 and section on sampling
+bounds]{prior} gives the homogeneous threshold, critical window and
+hitting-time equivalence, and a finite heterogeneous upper bound. Its
+correlated-coverage companion lets the sampling probability depend on
+the locus, shared across taxa. Its contraction companion gives
+model-specific finite and asymptotic results for lost branches and
+discordance. Taxon sampling probabilities are fixed within classes, and a class can
+have sublinear cardinality.
+
+Let $n$ be the total number of taxa. There are $d$ fixed nonempty classes,
+with $N_a(n)=n^{\alpha_a+o(1)}$, $0<\alpha_a\le1$, and fixed
+$0<p_a<1$. At each of $k$ loci every taxon of class $a$ is included
+independently with probability $p_a$, independently across all loci.
+Fix $r\ge1$. For an ordered triple $t=(a_1,a_2,a_3)$, repetitions
+allowed, write $P_t=\bigotimes_{i=1}^3\operatorname{Bern}(p_{a_i})$.
+For nonempty $J\subseteq[3]$, let $A_t(J)=\sum_{i\in J}\alpha_{a_i}$ and
+let $P_{t,J},Q_J$ be marginal laws. Define
+\[
+ I(t)=\min_{Q(111)=0}\ \max_{\varnothing\ne J\subseteq[3]}
+       \frac{\D(Q_J\Vert P_{t,J})}{A_t(J)},\qquad
+ c_* = \frac{1}{\min_{t\in[d]^3} I(t)} .
+\]
+The minimum ranges over probability distributions on the other seven binary
+words. Write $\D(R\Vert P)=\sum_z R(z)\log(R(z)/P(z))$,
+with $0\log0=0$.
+The objective is continuous and convex on a compact simplex. It is
+finite and strictly positive: the full projection has divergence at least
+$-\log(1-P_t(111))>0$, by conditioning on the seven allowed words.
+The program has fixed dimension even when $n$ grows.
+
+\begin{theorem}\label{t:main}
+If $k/\log n\to c\in(0,\infty)$, then $\Pp(G_r)\to1$ for $c>c_*$
+and $\Pp(G_r)\to0$ for $c<c_*$. Thus the same leading coefficient
+works for any fixed erasure tolerance.
+\end{theorem}
+
+\section{Local types and four-way partitions}
+Let a triple be deficient if its three taxa appear together at fewer
+than $r$ loci. The four-way cut condition admits a reduction to triples under a locus intersection hypothesis.
+\begin{lemma}\label{l:cut}
+Assume $n\ge4$. If $G_r$ holds, then no triple is deficient. If every
+four distinct loci have a taxon in common and no triple is deficient,
+then $G_r$ holds.
+\end{lemma}
+\begin{proof}
+Three singleton parts and their complement give necessity. For
+sufficiency choose four representatives, one in each part. If fewer than
+$r$ rows cross, each of the four triples of representatives is contained
+in some noncrossing row. That row misses exactly the part of the omitted
+representative. The four chosen rows are distinct and have empty
+intersection, a contradiction.
+\end{proof}
+The empty-intersection probability is at most
+$\binom{k}{4}\prod_a(1-p_a^4)^{N_a}$, which tends to zero for
+$k=O(\log n)$. This reduces the threshold calculation to deficient triples.
+
+For a triple of type $t$, let $Q$ denote its empirical distribution on
+the eight row patterns. Its probability of having exact type $Q$ is
+the multinomial coefficient times $\prod_zP_t(z)^{kQ(z)}$. It lies between
+$(k+1)^{-8}e^{-k\D(Q\Vert P_t)}$ and $e^{-k\D(Q\Vert P_t)}$.
+Indeed after replacing $P_t$ by $Q$, the desired multinomial term is a
+mode, and the number of types is at most $(k+1)^8$. The change of
+measure contributes exactly $e^{-k\D}$. The same bounds hold for every projection by applying the method of types
+to its marginal law. Related subset constraints
+occur in multivariate covering for independent codebooks
+\cite[Thm.~1 and Sec.~4]{nel} and in threshold results for uniform random codes
+\cite[Sec.~3]{gmr}. Here the three sampling laws may differ from the target
+marginals. Taxon positions with the same class draw from a shared pool.
+
+\paragraph{Upper side.}
+For each deficient type, $Q(111)\le(r-1)/k$. If $c>c_*$, compactness
+and continuity imply a uniform $\epsilon>0$ such that for every such type
+and all sufficiently large $k$ some nonempty $J$ has
+$c\D(Q_J\Vert P_{t,J})\ge A_t(J)+\epsilon$. Otherwise a convergent
+subsequence with $Q(111)\to0$ would contradict the definition of $I(t)$.
+The number of taxon tuples for this projection is at most
+$\prod_{i\in J}N_{a_i}=n^{A_t(J)+o(1)}$.
+The type upper bound and a union bound show that the probability of
+even that projected tuple occurring is $O(n^{-\epsilon/2})$.
+Summing over at most $d^3(k+1)^8$ candidate types gives $o(1)$.
+Lemma~\ref{l:cut} proves the upper side. For $n\ge4$ and $k\ge1$, a finite version is
+\begin{equation}\label{finite}
+ \Pp(G_r^c)\le {k\choose4}\prod_a(1-p_a^4)^{N_a}
+ +\sum_{t}\sum_{kQ(111)<r}\min_{\varnothing\ne J\subseteq[3]}
+ \left[\prod_{i\in J}N_{a_i}\ \Pp_{P_{t,J}}(\mathrm{type}=Q_J)\right].
+\end{equation}
+The inner sum is over empirical types with denominator $k\ge1$.
+The bound may be capped at one. Repeated class choices cause only an
+overcount in this upper bound.
+
+\paragraph{Lower side.}
+Choose a triple of classes attaining the lowest $I(t)$ and a minimizing
+$Q$. For $c<c_*$ every nonempty $J$ satisfies
+$c\D(Q_J\Vert P_{t,J})<A_t(J)$. Round $Q$ on its seven allowed
+coordinates to a denominator-$k$ type $Q^{(k)}\to Q$, keeping mass zero
+on $111$. For each position choose a disjoint taxon pool of the indicated
+class. Split its taxa into equal-size pools up to rounding if that class
+is used more than once.
+Pool $i$ has size $m_i=n^{\alpha_{a_i}+o(1)}$. Let $Z$ count triples with
+one taxon per pool whose exact type is $Q^{(k)}$. If $Z>0$, some triple
+was never covered.
+
+Let $b$ be the probability of the full type and $b_J$ that of its
+projection. Two triples sharing exactly the positions $J$ have joint
+type-event probability $b^2/b_J$. Conditional on the shared columns the
+two completions are independent. A completion to the full type
+requires the prescribed projection type. Two shared-column arrays of
+that type differ by a row permutation, which preserves the product
+measure of each completion. The conditional probability is thus
+constant and equals $b/b_J$. This also handles identical triples.
+Disjoint triples are independent. The proportion of ordered pairs of
+triples agreeing on every position in $J$ is $\prod_{i\in J}m_i^{-1}$.
+Discarding negative variance terms gives
+\[
+ \frac{\mathrm{Var}(Z)}{(\mathbb EZ)^2}
+ \le\sum_{\varnothing\ne J\subseteq[3]}\frac{1}{b_J\prod_{i\in J}m_i}
+ \le(k+1)^8\sum_J n^{-A_t(J)+c\D(Q_J\Vert P_{t,J})+o(1)}=o(1).
+\]
+Chebyshev gives $Z>0$ with probability tending to one. This proves
+Theorem~\ref{t:main}.
+
+\section{A homogeneous check and a heterogeneous obstruction}
+For one class $\alpha=1$ choose $Q=P_t(\cdot\mid 111\text{ absent})$.
+It minimizes full divergence. By exchangeability the entropy per coordinate
+of a $j$-projection is at least the entropy per coordinate of the full
+triple: the successive conditional entropies decrease under conditioning.
+The cross-entropy per coordinate with respect to the Bernoulli product
+law is constant. Hence $\D(Q_J\Vert P_J)/|J|\le\D(Q\Vert P)/3$.
+The full projection attains equality and
+$c_*=3/[-\log(1-p^3)]$, recovering the homogeneous rate.
+When every class has exponent one, monotone coupling to
+homogeneous sampling at $\min_a p_a$, and necessity of covering all
+triples in a least-sampled class of size $n^{1+o(1)}$, give the same
+formula with $p=\min_a p_a$.
+
+\begin{corollary}\label{example}
+Let the poorly sampled class $A$ contain $n^{1/1000+o(1)}$ taxa with
+$p_A=1/10$, and let all remaining taxa belong to class $B$ with probability $9/10$.
+At $k=\lceil60\log n\rceil$ universal decisiveness holds with probability
+tending to one although the expected number of never-covered $AAB$ triples
+diverges.
+\end{corollary}
+\begin{proof}
+That expectation has exponent $1.002+60\log(1-0.009)>0$ in $n$.
+Every $AA$ pair occurs together in at least $0.008k$ loci except with
+probability at most $n^{0.002+o(1)}e^{-0.0002k}=o(1)$, by the
+multiplicative Chernoff bound. Given the two $A$ columns, one $B$
+taxon is absent from their common loci with probability at most
+$10^{-0.008k}$ on this good event. A union bound over $AAB$ triples
+tends to zero since $1.002-0.48\log 10<0$. For $AAA,ABB,BBB$ the
+ordinary triple union bounds have negative exponents respectively
+$0.003+60\log(0.999)$, $2.001+60\log(0.919)$ and $3+60\log(0.271)$.
+Lemma~\ref{l:cut} completes the proof.
+\end{proof}
+
+Equation~\eqref{finite} bounds the failure probability for finite samples.
+Critical windows for heterogeneous coverage, universal decisiveness with
+independently contracted edges, and noisy or discordant observations
+require separate guarantees.
+
+\begin{thebibliography}{9}
+\bibitem{sms} M.~J. Sanderson, M.~M. McMahon and M. Steel. Phylogenomics
+with incomplete taxon coverage: the limits to inference. \emph{BMC Evol.
+Biol.} 10 (2010), 155. \href{https://doi.org/10.1186/1471-2148-10-155}{DOI}.
+\bibitem{ss} M. Steel and M.~J. Sanderson. Characterizing phylogenetically
+decisive taxon coverage. \emph{Appl. Math. Lett.} 23 (2010), 82--86.
+\href{https://doi.org/10.1016/j.aml.2009.08.009}{DOI}.
+\bibitem{prior} Formal Phylogenetics. The last covered triple determines
+phylogenetic decisiveness, with companions on correlation, fixed trees
+and edge collapse. \href{https://github.com/vltanh/phylogenetics-open-questions/tree/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/drafts/sanderson2010.4-decisive-locus-threshold}{Pinned source}.
+\bibitem{nel} P. Noorzad, M. Effros and M. Langberg. The multivariate
+covering lemma and its converse. 2015. \href{https://arxiv.org/abs/1508.03349}{Preprint}.
+\bibitem{gmr} V. Guruswami, J. Mosheiff, N. Resch, S. Silas and
+M. Wootters. Sharp threshold rates for random codes. \emph{ITCS} 2021,
+5:1--5:20. \href{https://doi.org/10.4230/LIPIcs.ITCS.2021.5}{DOI}.
+\end{thebibliography}
+\end{document}

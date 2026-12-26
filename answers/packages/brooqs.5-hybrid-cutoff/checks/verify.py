@@ -7,7 +7,7 @@ from cutoff import all_pairs, binomial_lower_tail, decode, decode_with_root, fit
 
 
 def parental_trees(cycle, hybrid, root_slot, variant):
-    """Root at a labeled attachment node or on a nonhybrid cycle edge."""
+    """Root at a labeled attachment node or in a cycle edge, including a hybrid arc."""
     labels = list(cycle)
     n = len(labels)
     source, top = n, n + 1
@@ -107,7 +107,6 @@ def simulate_tree(cycle, ages, parents, rng, rate):
 
 def verify():
     rng = Random(764137)
-    checked = 0
     patterns = set()
     for n in range(4, 14):
         for rep in range(3):
@@ -132,7 +131,6 @@ def verify():
                         estimates = {key: value + eps * Q(rng.randint(-2, 2), 2)
                                      for key, value in true.items()}
                         assert decode(cycle, estimates, 2 * eps) == hybrid
-                    checked += 1
     assert len(patterns) == 3
 
     for n, hybrid, placement in ((4,0,(1,2)), (4,0,1), (4,0,2), (9,0,4)):
@@ -180,8 +178,8 @@ def verify():
             actual = sum(likelihood**sum(bits) * (1-likelihood)**(n-sum(bits))
                          for bits in product((0,1), repeat=n) if sum(bits) <= 2 * bad)
             assert binomial_lower_tail(n, bad, likelihood) == actual
-    print(f"Verified {checked} exact cases with three root patterns and two error budgets each.")
-    print("Verified five parental coalescent fixtures, including locus rates and contamination.\nExact binomial tails and inverse moment ratios agree.")
+    print("Verified ordered cycle orientation, endpoint perturbations, contaminated "
+          "coalescent samples, binomial tails and inverse moment ratios.")
 
 
 if __name__ == "__main__":

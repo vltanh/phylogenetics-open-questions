@@ -1,0 +1,182 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\DeclareMathOperator{\sw}{sw}
+\DeclareMathOperator{\dcw}{dcw}
+\DeclareMathOperator{\indeg}{in}
+\title{A polynomial-time approximation for edge scanwidth}
+\author{Formal Phylogenetics}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a polynomial-time \(O(\sqrt n\log^2 n)\)-approximation
+for the edge scanwidth of a rooted simple DAG on \(n\) vertices. For
+bounded outdegree the factor is \(O(\log^2 n)\).
+The algorithm returns a scan order and its canonical tree extension.
+It combines a comparison between scanwidth and directed cutwidth
+with a bound on the outdegree within any biconnected block.
+\end{abstract}
+
+Berry, Scornavacca and Weller ask in Section 1 of \cite{bsw}
+whether scanwidth can be approximated efficiently. Their definition
+of a phylogenetic network allows tree vertices of arbitrary outdegree
+and reticulations of arbitrary indegree. The degree restriction matters:
+the directed cutwidth of an outward star with \(n-1\) leaves is \(n-1\),
+although its scanwidth is one. The algorithm below handles unrestricted
+degrees by approximating the blocks separately.
+
+A tree extension \(T\) of a nonempty weakly connected DAG \(G=(V,E)\)
+is a rooted tree on \(V\) in which the tail of each arc is a strict
+ancestor of its head. Write \(D_v\) for the subtree vertex set at \(v\)
+and \(b(v)=|\delta^-_G(D_v)|\), where \(\delta^-_G(S)\) consists of
+the arcs with tail outside \(S\) and head in \(S\).
+The width of \(T\) is \(\max_v b(v)\) and \(\sw(G)\) is its minimum
+over tree extensions. The tree extension is canonical if every
+\(G[D_v]\) is weakly connected. A topological order lists tails before
+heads. At its prefix \(P\) the directed cut has size
+\(|\delta^-_G(V\setminus P)|\). The minimum of the maximum prefix
+cut size over topological orders is \(\dcw(G)\).
+
+Berry et al.\ \cite[Proposition 1(a)]{bsw} equate the optimum over
+orders and over tree extensions. Holtgrefe et al.\
+\cite[Definition 2.4 and Proposition 2.5]{hij} describe the canonical
+construction and its connected descendant sets. For any topological order, reverse
+it to a leaf-first scan order. The arcs entering the weak component of
+its current vertex in the scanned suffix give precisely the local
+scan set. The canonical tree extension constructed from the scan
+order has the same width. Each local scan set is a subset of the
+order's directed cut at the complementary prefix.
+
+\begin{lemma}\label{lem:linear}
+If a weakly connected DAG on \(n\geq 1\) vertices has scanwidth
+\(k\) and maximum outdegree \(\Delta\), then
+\[
+ k\leq\dcw(G)\leq k+(k+\Delta)\lfloor\log_2 n\rfloor .
+\]
+\end{lemma}
+\begin{proof}
+The scan sets of a reversed topological order give the lower bound.
+For the upper bound, take an optimal canonical tree extension
+and mark a largest child subtree at every vertex having children.
+Use preorder, visiting the marked child last. All arcs go
+from ancestors to descendants, so this is a topological order.
+
+Consider the cut just before visiting \(v\). The unvisited vertices
+consist of \(D_v\) and the still unvisited sibling subtrees along
+the root--\(v\) path. The contribution of \(D_v\) is at most \(k\).
+For an ancestor \(u\), group the still unvisited siblings of
+the path child of \(u\) into a set \(S_u\). All arcs entering \(S_u\)
+have tail \(u\) or a strict ancestor of \(u\). Those from strict
+ancestors belong to \(\delta^-_G(D_u)\), and the arcs from \(u\)
+number at most \(\Delta\). Thus this group contributes at most
+\(k+\Delta\).
+
+A nonempty group occurs only when the path takes an unmarked child.
+Such a child has at most half the parent's subtree size,
+since the marked child has at least its size. There are at most
+\(\lfloor\log_2 n\rfloor\) such steps. The empty final cut contributes
+zero.
+\end{proof}
+
+\begin{lemma}\label{lem:degree}
+If a DAG \(H\) has at least one arc and its underlying simple
+undirected graph is biconnected, counting a single bridge as a block,
+then its maximum outdegree is at most \(\sw(H)^2\).
+\end{lemma}
+\begin{proof}
+Put \(k=\sw(H)\geq 1\) and use an optimal canonical tree extension.
+The root has at most one child, since distinct child subtrees have
+no arcs between them and deleting the root leaves a connected graph.
+Its outgoing arcs all enter this one subtree and hence number at
+most \(k\).
+
+At a nonroot vertex \(v\), each child subtree \(D_c\) must receive an
+arc from a strict ancestor of \(v\). Otherwise \(D_c\) would have no
+edge to the rest after deleting \(v\), and that rest contains the
+root. The arc must point into \(D_c\) by the defining ancestor
+condition. Different children provide different arcs in
+\(\delta^-_H(D_v)\), so there are at most \(k\) children. Each
+child subtree receives at most \(k\) arcs from outside it, including
+the arcs from \(v\) entering it. All arcs from \(v\) have their head
+in one of the child subtrees. The bound follows. The root argument
+also covers a block consisting of one arc.
+\end{proof}
+
+\begin{theorem}\label{thm:approx}
+There is a polynomial-time algorithm that returns a scan order and
+a canonical tree extension of width \(O(\sqrt n\log^2(n+1))\sw(G)\)
+for every \(n\)-vertex rooted simple DAG \(G\). If the maximum outdegree
+is at most \(\Delta\), the same algorithm has factor
+\(O((1+\Delta)\log^2(n+1))\). The one-vertex input is solved exactly.
+\end{theorem}
+\begin{proof}
+Use the usual undirected blocks, including the bridges. By
+Holtgrefe, van Iersel and Jones \cite[Theorem 3.2 and
+Corollary 3.3]{hij}, scanwidth of a rooted DAG is the maximum of
+the scanwidths of its blocks. The proof gives a gluing procedure
+for arbitrary given scan orders, with width the maximum of their
+widths. In leaf-first orientation, a pendant block with attachment
+vertex \(v\) has \(v\) as its only source. Prepend its leaf-first
+order with \(v\) omitted to the order for the remainder. Until
+\(v\) is scanned the two pieces have separate weak components.
+After \(v\) is scanned every arc of the pendant block is internal
+to the scanned set and changes no entering cut. Repeating the
+construction glues all the block orders in polynomial time.
+
+On each block \(H\) use Anand's Minimum Storage algorithm
+\cite[Theorem 6.1]{anand} to find a topological order of directed
+cutwidth at most \(C\log(|V(H)|+1)\dcw(H)\) for an absolute
+constant \(C\). Its objective counts individual arcs crossing
+prefixes and its output respects all arc directions. Reverse
+the order and keep the resulting scan sets or build the canonical
+tree extension after gluing. Its scanwidth on \(H\) is at most the
+cutwidth of the order.
+
+For \(j=\sw(H)\geq 1\), Lemma~\ref{lem:degree} and simplicity
+give \(\Delta_H\leq\min(j^2,|V(H)|-1)\). In particular
+\[
+ \Delta_H/j\leq\min(j,(|V(H)|-1)/j)\leq\sqrt{|V(H)|-1}.
+\]
+By Lemma~\ref{lem:linear} the factor for \(H\) is at most
+\[
+ C\log(|V(H)|+1)
+ \bigl(1+(1+\sqrt{|V(H)|-1})\lfloor\log_2|V(H)|\rfloor\bigr).
+\]
+If the full graph has outdegree at most \(\Delta\), also use
+\(\Delta_H/j\leq\Delta\). Take the maximum over the blocks.
+Finding the blocks, running a polynomial-time layout algorithm
+on each one, gluing the orders and constructing the canonical
+extension are all polynomial-time steps.
+\end{proof}
+
+\paragraph{Relation to prior work.}
+Holtgrefe et al.\ \cite[Corollaries 4.12--4.13]{hij}
+give an exact algorithm in XP with respect to scanwidth on a
+single-root DAG and in FPT with respect to network level. Their
+Theorem 5.4 gives a polynomial-time cut-splitting heuristic, and
+Section 6.4 reports empirical ratios. Those
+ratios describe the tested instances. Theorem~\ref{thm:approx}
+gives a worst-case approximation for the same edge measure, with
+a factor depending on \(n\). The constant-factor question discussed
+in \cite[Conclusion]{ijw} remains open here. The approximation
+subroutine in our proof comes from a preprint.
+
+\begin{thebibliography}{9}
+\bibitem{bsw} V. Berry, C. Scornavacca and M. Weller.
+Scanning Phylogenetic Networks Is NP-hard. SOFSEM 2020, pp. 519--530.
+\href{https://doi.org/10.1007/978-3-030-38919-2_42}{doi:10.1007/978-3-030-38919-2\_42}.
+\bibitem{hij} N. Holtgrefe, L. van Iersel and M. Jones.
+Exact and Heuristic Computation of the Scanwidth of Directed
+Acyclic Graphs. J. Comput. Syst. Sci. 160 (2026), 103802.
+\href{https://doi.org/10.1016/j.jcss.2026.103802}{doi:10.1016/j.jcss.2026.103802}.
+\bibitem{anand} A. Anand. Greedy Region Growing: Improved
+Approximations for Cutwidth, Pathwidth, Flow-Expander Decomposition,
+and More. Preprint, 2026.
+\href{https://arxiv.org/abs/2610.17237v2}{arXiv:2610.17237v2}.
+\bibitem{ijw} L. van Iersel, M. Jones and M. Weller. Tree Containment
+Parameterized by Scanwidth. Preprint, 2026.
+\href{https://arxiv.org/abs/2605.31071v2}{arXiv:2605.31071v2}.
+\end{thebibliography}
+\end{document}

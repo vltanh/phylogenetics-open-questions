@@ -12,6 +12,7 @@ variable {Ω Ω' C I : Type*} [Fintype Ω] [Fintype Ω'] [Fintype C]
 theorem product_mean_mul (p : Law Ω) (q : Law Ω') (f : Ω → ℝ) (g : Ω' → ℝ) :
     mean (productLaw p q) (fun x => f x.1 * g x.2) = mean p f * mean q g := by
   simp only [mean, productLaw, Fintype.sum_prod_type, Finset.sum_mul, Finset.mul_sum]
+  conv_rhs => rw [Finset.sum_comm]
   apply Finset.sum_congr rfl; intro x _
   apply Finset.sum_congr rfl; intro y _; ring
 
@@ -33,6 +34,7 @@ theorem product_sum_covariance (p : Law Ω) (q : Law Ω') (f g : Ω → ℝ)
   unfold covariance
   rw [he]
   simp only [mean_add, product_mean_mul, product_mean_left, product_mean_right]
+  rw [product_mean_left p q (fun x => f x * g x), product_mean_right p q (fun x => f' x * g' x)]
   ring
 
 theorem covariance_scaled (p : Law Ω) (f g : Ω → ℝ) (a b : ℝ) :
@@ -83,7 +85,6 @@ theorem iid_average_covariance (p : Law Ω) (f g : Ω → ℝ) (n : ℕ) (hn : 0
   rw [covariance_scaled, repeated_sum_covariance]
   have h : (n:ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hn)
   field_simp [h]
-  <;> ring
 
 /-- Proposition 11(c): a class chosen once per alignment has an unscaled between-class term. -/
 theorem global_class_average_covariance (w : Law C) (p : C → Law Ω)
@@ -94,7 +95,7 @@ theorem global_class_average_covariance (w : Law C) (p : C → Law Ω)
       (∑ c, w.mass c * (covariance (p c) (f c i) (f c j) / (n:ℝ))) +
       ∑ c, w.mass c * (mean (p c) (f c i) - mixtureMean w p f i) *
         (mean (p c) (f c j) - mixtureMean w p f j) := by
-  rw [mixture_covariance]
+  rw [mixture_covariance w (fun c => repeatLaw (p c) n) (fun c i => repeatedAverage (f c i) n) i j]
   simp only [iid_average_covariance _ _ _ n hn, iid_average_mean _ _ n hn, mixtureMean]
 
 end

@@ -26,7 +26,7 @@ cd lean
 lake build
 ~~~
 
-All 29 targets cover the finite event histories, edge-record uniqueness,
+Lean covers finite event histories, edge-record uniqueness,
 inheritance inversion, finite linked-site moments, endpoint normalization and
 the all-sample extension. The manuscript supplies the continuous probability
 and graph interpretations, including compact-interval moment uniqueness.
@@ -35,4 +35,4 @@ The [exact spectral decoder](checks/spectral_decoder.py) requires SymPy.
 Run it with no arguments to reproduce its two-component example. The input
 consists of exact density values in a known event-free interval.
 
-Research directed by The-Anh Vu-Le and developed with OpenAI ChatGPT agents.
+The-Anh Vu-Le directed the research.

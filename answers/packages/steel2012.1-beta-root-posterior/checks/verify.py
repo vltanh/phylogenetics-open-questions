@@ -132,7 +132,6 @@ def verify():
         'parameters':[str(b) for b in BETAS],
         'optional_accuracy_formula_checked':True,
         'success_rows':success_rows,
-        'lean_compiled':False,
     }
     Path(__file__).with_name('verification.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps({k:v for k,v in result.items() if k!='success_rows'},indent=2))

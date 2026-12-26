@@ -32,7 +32,7 @@ theorem dominant_leaf (pa pb pc : ℝ)
     (hc0 : 0 < pc) (hc1 : pc < 1 / 2)
     (hdom : pa * (1 - pb) * (1 - pc) < (1 - pa) * pb * pc)
     (H : Bool → ℝ) (hH : ∀ y, 0 ≤ H y) (hs : 0 < ∑ y : Bool, H y)
-    (a b : Bool) : rootLike pa pb pc a b (!a) < rootLike pa pb pc a b a := by
+    (a b : Bool) : rootLike pa pb pc a b H (!a) < rootLike pa pb pc a b H a := by
   let S : ℝ := ∑ y : Bool, H y
   have hS : 0 < S := hs
   have hma := message_bounds pc (le_of_lt hc1) H hH a
@@ -45,14 +45,14 @@ theorem dominant_leaf (pa pb pc : ℝ)
     le_trans (le_of_lt (mul_pos hc0 hs)) hma.1
   have hmN : 0 ≤ message pc H (!a) :=
     le_trans (le_of_lt (mul_pos hc0 hs)) hmn.1
-  have hA : (1 - pa) * pb * pc * S ≤ rootLike pa pb pc a b a := by
+  have hA : (1 - pa) * pb * pc * S ≤ rootLike pa pb pc a b H a := by
     have hpA : (1 - pa) * pb ≤ (1 - pa) * transition pb a b :=
       mul_le_mul_of_nonneg_left (transition_bounds pb (le_of_lt hb1) a b).1
         (by linarith)
     have h := mul_le_mul hpA hma.1 (by positivity : 0 ≤ pc * S)
       (mul_nonneg (by linarith) htA)
     simpa [rootLike, transition, S, mul_assoc] using h
-  have hN : rootLike pa pb pc a b (!a) ≤ pa * (1 - pb) * (1 - pc) * S := by
+  have hN : rootLike pa pb pc a b H (!a) ≤ pa * (1 - pb) * (1 - pc) * S := by
     have hpN : pa * transition pb (!a) b ≤ pa * (1 - pb) :=
       mul_le_mul_of_nonneg_left (transition_bounds pb (le_of_lt hb1) (!a) b).2
         (le_of_lt ha0)
@@ -76,7 +76,7 @@ theorem dominance_iff (pa pb pc : ℝ)
     (hc0 : 0 < pc) (hc1 : pc < 1/2) (a : Bool) :
     (∀ (b : Bool) (H : Bool → ℝ), (∀ y, 0 ≤ H y) →
       0 < (∑ y : Bool, H y) →
-      rootLike pa pb pc a b (!a) < rootLike pa pb pc a b a) ↔
+      rootLike pa pb pc a b H (!a) < rootLike pa pb pc a b H a) ↔
     pa*(1-pb)*(1-pc) < (1-pa)*pb*pc := by
   constructor
   · intro h

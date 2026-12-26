@@ -52,7 +52,11 @@ theorem cfc_entry (S : Matrix κ κ ℝ) (hS : S.IsHermitian)
       (hS.eigenvectorUnitary : Matrix κ κ ℝ) i k * f (hS.eigenvalues k) *
         (hS.eigenvectorUnitary : Matrix κ κ ℝ) j k := by
   rw [hS.cfc_eq, Matrix.IsHermitian.cfc, Unitary.conjStarAlgAut_apply]
-  simp [Matrix.mul_apply, Matrix.mul_diagonal, Function.comp_def, Matrix.star_apply]
+  rw [Matrix.mul_apply]
+  apply Finset.sum_congr rfl
+  intro k _
+  rw [Matrix.mul_diagonal]
+  simp [Function.comp_def, Matrix.star_apply]
 
 theorem integrate_cfc_entry (S : Matrix κ κ ℝ) (hS : S.IsHermitian)
     (f : ℝ → ℝ → ℝ)
@@ -74,9 +78,8 @@ theorem pair_density_integrable {c z : ℝ} (hc : 0 < c) (hz : z ≤ 0) (t : ℝ
   have he : (fun x : ℝ => c * Real.exp (-c * x) * Real.exp (2 * (t + x) * z)) =
       (fun x => (c * Real.exp (2 * t * z)) * Real.exp ((-c + 2 * z) * x)) := by
     funext x
-    rw [mul_assoc, ← Real.exp_add, mul_assoc, ← Real.exp_add]
-    congr 2
-    ring
+    rw [mul_assoc, ← Real.exp_add]
+    rw [show -c*x + 2*(t+x)*z = 2*t*z + (-c+2*z)*x by ring, Real.exp_add, ← mul_assoc]
   rw [he]
   exact (integrableOn_exp_mul_Ioi (by linarith : -c + 2 * z < 0) 0).const_mul _
 
@@ -187,8 +190,8 @@ theorem observed_pair_marginal (π : κ → ℝ) (K : ℝ → Matrix κ κ ℝ)
   unfold observedPair
   rw [← integral_finsetSum Finset.univ (fun j hj => hint j)]
   simp_rw [← Finset.mul_sum, gene_pair_marginal π _ (hrow _) (hstat _)]
-  rw [integral_mul_const, integral_const_mul,
-    exponential_tail (div_pos (by norm_num) hθ)]
+  have hcpos : 0 < coalescentRate θ := div_pos (by norm_num) hθ
+  rw [integral_mul_const, integral_const_mul, exponential_tail hcpos]
   have hc : coalescentRate θ ≠ 0 := ne_of_gt (div_pos (by norm_num) hθ)
   field_simp [hc]
 

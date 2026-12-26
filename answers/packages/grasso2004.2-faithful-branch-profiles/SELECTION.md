@@ -53,10 +53,6 @@ this package's source notes and paper. Established banding, Markov factorization
 probabilistic-automata, and dynamic-programming techniques are not themselves
 claimed as new.
 
-## Completion standard
+## Coverage
 
-Each question has its own directory and separate PR. The paper, concrete Lean
-statements, independent Challenge/Solution, executable checks, and submission
-metadata are reviewed together. Lean compilation is intentionally omitted under
-the task instruction; these are source-reviewed proof drafts, not kernel-checked
-proofs. No external Palomar submission or acceptance is claimed.
+Deterministic refinement preserves tags and normalized continuation probabilities on positive prefix rows. Calibration uses the stated finite mixture. The result leaves downstream progressive alignment accuracy open.

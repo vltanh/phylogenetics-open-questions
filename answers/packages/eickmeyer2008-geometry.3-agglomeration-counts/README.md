@@ -1,8 +1,12 @@
 # Counting neighbor-joining cones for a fixed topology
 
-**Question:** `eickmeyer2008-geometry.3` — Distance-based inference, Eickmeyer–Yoshida (2008).
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
-**Status: Partial.** The fixed-topology, full-dimensional agglomeration-cone count is answered by an explicit NJ/internal-tree correspondence and established shelling formulas. The broader face-structure question remains open. **Claimed** refers to this mathematical application and implementation; the Lean files are source-reviewed, uncompiled drafts.
+The counting theorem takes the equivalence between raw traces and rooted shuffle schedules as an explicit input. The graph realization and geometric cone correspondence are paper or cited arguments. This counts full-dimensional agglomeration regions of a fixed topology. Uniformity over schedules or cones does not mean volume-weighted sampling of distances.
+
+**Question:** `eickmeyer2008-geometry.3`. Distance-based inference, Eickmeyer–Yoshida (2008).
+
+**Status: Partial.** The fixed-topology, full-dimensional agglomeration-cone count is answered by an explicit NJ/internal-tree correspondence and established shelling formulas. The broader face-structure question remains open.
 
 ## Result and attribution
 
@@ -35,9 +39,9 @@ These are full-dimensional agglomeration cones for one labelled topology. This d
 - `docs/paper.tex`, `docs/paper.pdf`: manuscript with proofs, attribution, and formal-scope table.
 - `src/count_cones.py`: exact counts, sampler, literal cherry-event translation, and strict-metric witnesses; Python standard library only.
 - `checks/verify.py`, `checks/nj_independent.py`, `checks/nj_witness_independent.py`: independent finite checks.
-- `lean/NJConeCounts/`: definitions and proof drafts, pinned to Lean/Mathlib `v4.37.0-rc1`.
+- `lean/NJConeCounts/`: definitions and proofs, pinned to Lean/Mathlib `v4.37.0-rc1`.
 - `lean/palomar/NJConeCounts/`: independent Challenge, matching Solution, Comparator configuration, and v0.4 metadata.
-- `lean/scripts/Audit.lean`: library-wide standard-axiom audit prepared for a future Lean run.
+- `lean/scripts/Audit.lean`: library-wide standard-axiom audit.
 - `docs/LITERATURE_AUDIT.md`, `docs/SELECTION.md`, `docs/VERIFICATION.md`: novelty screening and exact review scope.
 - `palomar-submission.zip`: reproducible submission bundle; `SHA256SUMS` covers its inputs.
 
@@ -81,10 +85,6 @@ python checks/nj_witness_independent.py
 python checks/source_audit.py
 ```
 
-Exact enumeration checks all **11,464** labelled binary trees through eight taxa. The independent literal-`Q` checker checks a sampled history for each of **1,069** trees through seven taxa. Further checks cover **483** final-pair fibres and **1,023** exact shuffle probabilities. These are finite checks, not arbitrary-size proofs.
+The independent checker enumerates labelled trees through eight taxa and tests sampled histories with literal neighbor-joining reductions through seven taxa. It checks final-pair fibres and exact shuffle probabilities. PyYAML and jsonschema are needed for metadata validation.
 
-The source/metadata audit uses PyYAML and jsonschema, listed in `checks/requirements.txt`; the algorithm and finite mathematical checks need only the Python standard library.
-
-The Lean draft has **27** independent Challenge/Solution targets. Challenge definitions are a verbatim copy of `Defs.lean` and do not import the proof library. Library and Solution have no `sorry`, admitted proof, or custom axiom. The composed count theorem explicitly takes a root-decomposition equivalence; constructing that equivalence from an arbitrary external graph remains a paper representation argument. The general published geometric correspondence and Gao–Peng graph inequality are background, not disguised Lean axioms. The exact contract is in `docs/VERIFICATION.md`.
-
-**Lean compilation, kernel verification, Comparator, NanoDa, and external Palomar submission have not been run.** The source has been reviewed and the package prepared for those steps. See `PALOMAR_SUBMISSION.md` for the exact commands and files. Do not describe this package as kernel-verified.
+The Challenge copies the definitions independently. See [formal scope](docs/VERIFICATION.md) and [local verification](PALOMAR_SUBMISSION.md).

@@ -59,7 +59,7 @@ def SignedStarMixture (π : κ → ℝ) (p : Tensor ι κ) : Prop :=
     (∀ q ∈ t, q ∈ starSet π) ∧ (∑ q ∈ t, c q) = 1 ∧
     (∑ q ∈ t, c q • q) = p
 
-def uniformBinary (_ : Bool) : ℝ := 1 / 2
+def uniformBinary (_ : Bool) : ℝ := 1 / ((2 : ℕ) : ℝ)
 
 def flipPattern (x : ι → Bool) : ι → Bool := fun i => !(x i)
 

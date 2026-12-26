@@ -1,9 +1,9 @@
 # Review and limits
 
-The developing agent and coordinating agent independently checked the two-sided log-Fourier inverse, normalization at the zero coordinate, sparse/sign characterization, explicit hidden-flip factorization, duplicate-mask aggregation, four-state inverse, and inadmissible positive-eigenvalue example. No mathematical gap was identified in those deterministic statements.
+The mathematical review checks the two-sided log-Fourier inverse, zero-coordinate normalization, support and sign characterization, hidden-flip factorization, repeated-mask aggregation, four-state inverse and inadmissible positive-eigenvalue example.
 
-Lean source review covered concrete recursive types, induction structure, the change of variables under XOR, standard `Real.log_exp` / `Real.exp_log` APIs, and the exact Challenge/Solution correspondence. A final source pass made dependent hypotheses explicit before list induction and replaced a vector congruence shortcut with coordinatewise finite case analysis. No compilation was run.
+The Lean review covers recursive cubes, induction, the XOR change of variables, logarithm and exponential identities and the correspondence of Challenge and Solution.
 
-The five-page PDF was rendered and every page visually inspected. No clipping or overlapping content was observed. Bibliographic page range for Fourier calculus was checked against the author's original manuscript (200–216).
+**AI reviewed and Lean verified.** The pinned Lake build passes. The transitive axiom audit of the library and Solution found no dependencies outside `propext`, `Classical.choice` and `Quot.sound`. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
-A classic theorem may be independently reproved without becoming new. This package makes no new mathematical recovery claim, and says the positive group-based feasibility question is already answered. General-Markov results are credited but not formalized here. Neither sample-complexity guarantees nor model selection follow from the inverse.
+Fourier inversion and positive group-based recovery have prior literature. The bibliography credits the source article in *Advances in Applied Mathematics* 14 (1993), 200–216. The formalization excludes general-Markov recovery, sample complexity and model selection.

@@ -122,9 +122,14 @@ class RankedTree:
 
 def search(genes, transfers=2, width=2, rounds=2, costs=(1, 1, 1), loss_rule="2018"):
     """Return a backbone, transfer slots and exact summed score of the returned graph."""
-    if not genes or min(transfers, rounds) < 0 or width < 1 or min(costs) < 0:
-        raise ValueError("expected gene trees, nonnegative budgets and positive beam width")
+    if isinstance(genes, (str, bytes)):
+        raise ValueError("expected a collection of gene trees")
     genes = [tree(g) for g in genes]
+    if not genes or min(transfers, rounds) < 0 or width < 1:
+        raise ValueError("expected gene trees, nonnegative budgets and positive beam width")
+    costs = tuple(Fraction(cost) for cost in costs)
+    if len(costs) != 3 or min(costs) < 0 or loss_rule not in ("2004", "2018"):
+        raise ValueError("expected three nonnegative event costs and a supported loss convention")
     sets = [frozenset(labels(g)) for g in genes]
     taxa = sorted(set.union(*(set(s) for s in sets)))
     start = taxa[0]
@@ -178,9 +183,10 @@ if __name__ == "__main__":
     parser.add_argument("--width", type=int, default=2)
     parser.add_argument("--rounds", type=int, default=2)
     parser.add_argument("--costs", type=Fraction, nargs=3, default=(1, 1, 1))
+    parser.add_argument("--loss-rule", choices=("2004", "2018"), default="2018")
     args = parser.parse_args()
     result = search(json.loads(Path(args.input).read_text()), args.transfers,
-                    args.width, args.rounds, args.costs)
+                    args.width, args.rounds, args.costs, args.loss_rule)
     value = result["score"]
     result["score"] = int(value) if value.denominator == 1 else str(value)
     print(json.dumps(result))

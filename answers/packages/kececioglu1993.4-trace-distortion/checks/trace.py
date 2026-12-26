@@ -1,6 +1,6 @@
 """Maximum-weight trace by global ordered labels and derandomized row shifts.
 
-Input: row lengths and matches (row, position, row, position, weight), with
+The inputs are row lengths and matches (row, position, row, position, weight), with
 zero-based indices and rational weights. Edges of nonpositive weight may be omitted. The return value includes
 a feasible alignment and upper and lower certificates. Integer labels on each
 row, together with their ordering across rows, describe all alignment columns.
@@ -12,7 +12,7 @@ from forest import forest_labels
 
 
 def minimum_cut(graph, source, sink):
-    """Edmonds--Karp with exact residual capacities; return source-side vertices."""
+    """Return the source side using Edmonds and Karp’s method with exact capacities."""
     while True:
         parent = {source: None}
         queue = deque([source])
@@ -120,14 +120,15 @@ def score(labels, edges):
 
 def trace(lengths, edges):
     lengths = list(lengths)
-    if any(not isinstance(n, int) or n < 0 for n in lengths):
+    if any(type(n) is not int or n < 0 for n in lengths):
         raise ValueError("Invalid row length.")
     original_edges = list(edges)
     matches = []
     active = [set() for _ in lengths]
     for i, a, j, b, w in original_edges:
         if not (
-            0 <= i < len(lengths)
+            all(type(x) is int for x in (i, a, j, b))
+            and 0 <= i < len(lengths)
             and 0 <= j < len(lengths)
             and i != j
             and 0 <= a < lengths[i]

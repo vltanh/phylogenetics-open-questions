@@ -1,3 +1,4 @@
+from certify import certify
 from functools import lru_cache
 from itertools import combinations, product
 
@@ -56,6 +57,17 @@ for lengths in [(0,0,0),(1,1,1),(2,1,1),(2,2,1),(2,2,2),(3,2,1),(1,1,1,1),(2,1,1
         for p in parts:groups.setdefault(observation(p,queried,owner),[]).append(p)
         for obs,alternatives in groups.items():
             assert criterion(obs,queried,lengths,offsets,owner)==(len(alternatives)==1),(lengths,queried,obs)
+            def coord(i):
+                return (owner[i], i - offsets[owner[i]])
+            answer = certify(lengths, queried, [(coord(a), coord(b)) for a,b in obs])
+            assert answer["identified"] == (len(alternatives) == 1)
+            def partition(key):
+                return tuple(sorted(tuple(sorted(offsets[a]+b for a,b in col))
+                                    for col in answer[key]))
+            assert partition("columns") in alternatives
+            if not answer["identified"]:
+                assert partition("alternative") in alternatives
+                assert partition("alternative") != partition("columns")
             count+=1;local+=1
     print(lengths,'homology partitions',len(parts),'observation classes',local)
 print('PASS',partitions,'partitions',count,'observation classes')

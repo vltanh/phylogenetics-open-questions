@@ -1,0 +1,248 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\mrca}{\operatorname{MRCA}}
+\newcommand{\depth}{\operatorname{depth}}
+\newcommand{\restrict}[2]{#1\!\upharpoonright_{#2}}
+\title{Backbone constraints for a rooted mtDNA origin criterion}
+\author{Formal Phylogenetics Project}
+\date{Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A topological criterion used by Penny et al. for an African root of sampled
+human mitochondrial sequences requires two consecutive exclusively African
+side branches from an outgroup-rooted human tree. We show that this is equivalent
+to a depth threshold for the most recent common ancestor of the non-African
+tips. A threshold of $d$ on a general target set is exactly the union of at most
+$|A|(|A|-1)\cdots(|A|-d+1)$ partial backbone constraint sets, where $A$ is the
+complement of the target set. Each backbone uses the same target tips and
+$d$ ordered witness tips. Using a fixed outgroup, these are ordinary partial
+unrooted split constraints and can be supplied to existing maximum likelihood
+search software. Taking their maximum gives the constrained profile likelihood
+in the likelihood-ratio test proposed by Huelsenbeck, Hillis and Nielsen.
+\end{abstract}
+
+\section{Question and definitions}
+
+Huelsenbeck, Hillis and Nielsen \cite[pp.~547--549, 555--556]{HHN96} maximize the
+sequence likelihood over all trees for the general hypothesis and over trees
+satisfying a search constraint for the null. They propose extending the approach
+beyond one monophyly or nonmonophyly constraint, using an African origin of modern
+humans as an example. The Discussion leaves the geographic criterion unspecified.
+Penny et al.~\cite[p.~874, Placing the Root of the Tree]{Penny95} give a
+specific topology rule in their chimpanzee-outgroup analysis. One side of the
+human root must consist entirely of African sequences, and at least one child
+of its sister must also consist entirely of African sequences. We formalize
+this rule for the sampled gene tree.
+
+Let $T$ be a rooted binary topology with a set $X$ of distinctly labelled tips,
+$|X|\ge 2$. Let $B\subseteq X$ be a nonempty set of target tips and $A=X\setminus B$.
+For $Y\subseteq X$, $Y\ne\varnothing$, $\restrict{T}{Y}$ is the rooted induced
+topology. Delete tips outside $Y$ and their extinct lineages, and suppress
+single-child vertices, including a single-child root. Depth counts edges from
+the root. Set
+\[
+D_B(T)=\depth_T(\mrca_T(B)),
+\qquad
+\mrca_T(\{b\})=b.
+\]
+When $B$ is nonempty, the Penny rule holds precisely when $D_B(T)\ge2$.
+In one direction, the first exclusively African daughter forces all $B$ tips
+into its sister, and the second exclusively African side branch forces them
+into one granddaughter of the root. In the other direction the two sister
+subtrees along this path contain only tips in $A$. This includes the case of
+one non-African tip, with a terminal granddaughter allowed.
+
+\section{Compiling a depth threshold}
+
+Fix $d\ge 0$. For an ordered list $\boldsymbol a=(a_1,\ldots,a_d)$ of distinct
+tips in $A$, put $Y_{\boldsymbol a}=B\cup\{a_1,\ldots,a_d\}$. Write
+$C_{\boldsymbol a}$ for the full-label trees for which
+$\restrict{T}{Y_{\boldsymbol a}}$ has shape
+\[
+(a_1,(a_2,\ldots,(a_d,T_B)\ldots)),
+\]
+where $T_B$ can be any rooted binary topology on $B$, including a single tip.
+At $d=0$ the shape is just $T_B$.
+
+\begin{theorem}[Depth constraint as a union of backbones]\label{thm:depth}
+For fixed $X$, nonempty $B\subseteq X$ and integer $d\ge 0$, the sets of binary topologies on $X$ satisfy
+\[
+\{T:D_B(T)\ge d\}=\bigcup_{\boldsymbol a\in A^{\underline d}} C_{\boldsymbol a}.
+\]
+Here $A^{\underline d}$ is the set of ordered length-$d$ lists of distinct
+elements of $A$.
+\end{theorem}
+
+\begin{proof}
+If $D_B(T)\ge d$, write $v_0,\ldots,v_{D_B(T)}$ for the successive vertices from
+the root to $\mrca_T(B)$. For $1\le j\le d$, the parent $v_{j-1}$ has a child
+off this path whose subtree contains at least one tip and no tips of $B$.
+Choose $a_j$ there. The off-path subtrees are disjoint, so the witnesses are
+distinct. After restricting to the witness tips and $B$, the first $d$ path
+vertices each retain exactly one witness on the side. The path below those
+vertices and above $\mrca_T(B)$ contracts, giving the indicated shape.
+
+Conversely, all tips of $B$ are retained. The $B$ ancestor survives restriction,
+either as the same branching vertex joining two retained lineages or as the
+retained singleton tip. Each of the $d$ strict ancestors of that vertex on the
+specified restricted spine comes from a distinct strict ancestor in $T$.
+Hence $D_B(T)\ge d$. The empty list gives every tree when $d=0$. If $d>|A|$,
+each strict ancestor of $\mrca_T(B)$ needs a distinct off-path tip in $A$, so
+no tree satisfies the threshold.
+\end{proof}
+
+\paragraph{Input to constrained search.}
+Assume a specified single outgroup $o\notin X$. Removing $o$ from an unrooted
+binary tree on $X\cup\{o\}$ makes its former neighbor the human root. Conversely,
+attach $o$ to the human root to unroot. For each ordered witness list, the
+unrooted backbone on $Y_{\boldsymbol a}\cup\{o\}$ requires precisely the
+nontrivial splits
+\[
+\big(B\cup\{a_{j+1},\ldots,a_d\}\big)
+\mid
+\{o,a_1,\ldots,a_j\},
+\qquad 1\le j\le d.
+\]
+When $d=0$ there is no split. When $|B|=1$, the $j=d$ split is trivial and
+can be omitted. To see the correspondence, restrict the unrooted tree to the
+backbone tips, suppress degree-two vertices, and root by removing $o$.
+This gives the same tree as first rooting then restricting the ingroup.
+Each split is equivalent to one rooted spine cluster, since the side without
+$o$ is the descendant side. These successive clusters and their single-tip
+differences fix the spine by binary branching, with the rest below it on $B$.
+
+For $d=2$, write the polytomous backbone
+\verb|(o,a1,(a2,(b1,b2,...)));| using valid Newick labels and the actual $B$
+tip list. For a single target tip, write \verb|(o,a1,(a2,b1));|. In
+general nest another witness when increasing the depth. The search must
+enforce these splits after restriction to the constraint tips. The other tips
+can occur anywhere compatible with that induced topology. A backbone with no
+nontrivial split is unconstrained. PAUP 3.1 documents rooted and unrooted
+backbone constraints for parsimony searches \cite[pp.~44--47]{PAUP31}.
+IQ-TREE 2 provides a split-constrained likelihood search with \verb|-g| and supports missing taxa in the constraint design.
+\cite[New Options for Tree Search]{IQTREE2}\cite[Constrained tree search]{IQTREEDOC}
+
+Given the target and complement lists, enumerate the ordered witness lists
+and stream one Newick tree per list. The number emitted for $0\le d\le |A|$
+is $|A|!/(|A|-d)!$. With unit-cost labels, the output and generation time
+are $O((|B|+d)\,|A|!/(|A|-d)!)$ plus reading the input labels.
+Thus the compiler calls at most $|A|(|A|-1)$ constrained searches for the
+historical $d=2$ rule. The searches are independent and the cost within each backbone is separate.
+For an existing tree, a single traversal marking subtrees with any $B$ leaf
+and a walk down the unique marked child until it ends or bifurcates suffice
+to compute $D_B$ in linear time with constant-time tip classification.
+
+\begin{proposition}\label{prop:single-clade}
+With two target tips and two other ingroup tips, the $d=2$ feasible set
+cannot be specified by one clade constraint or its complement.
+\end{proposition}
+\begin{proof}
+The $B$ tips must form a cherry below the two other tips on the rooted spine.
+The two orders of those tips give exactly two of the fifteen rooted binary
+topologies. Any prescribed clade of two leaves occurs in three topologies,
+obtained by contracting the clade and resolving the resulting three-tip
+tree. A clade of three leaves likewise occurs in three topologies, by
+resolving within that clade. The complement of either constraint has size
+twelve. Trivial clades only yield the full or empty set.
+\end{proof}
+
+\section{The likelihood-ratio statistic}
+
+For any observed or simulated alignment $Y$, write $\ell_Y(T)$ for the log
+likelihood profiled over all continuous substitution and branch parameters
+at $T$ using the same model in every search. If the continuous optimum is
+unattained, interpret a profile as a supremum. Theorem~\ref{thm:depth} gives
+\[
+\max_{D_B(T)\ge d} \ell_Y(T)
+= \max_{\boldsymbol a \in A^{\underline d}}
+  \max_{T\in C_{\boldsymbol a}} \ell_Y(T)
+\]
+when the null set is nonempty. The topology space is finite. Overlap
+between witness classes has no effect on the maximum. In the parametric
+bootstrap of Huelsenbeck et al.~\cite[pp.~547--549]{HHN96}, use the best
+constrained fit as the simulation model when a maximizer is available.
+For the observed alignment and for each simulated alignment, obtain the
+unrestricted optimum and take the maximum across the whole witness union
+for the constrained optimum. Twice the difference is the statistic. If an unrestricted global maximizer
+already satisfies the depth threshold, the statistic is zero.
+The identity requires a maximization before calibration. Calibrating
+each backbone separately gives a different collection of statistics.
+Church et al. give the corresponding workflow for a single constraint tree
+in SOWHAT.\cite[Fig.~1 and Implementation of the SOWH test with SOWHAT]{Church15}
+
+The reduction is exact for optimal scores on the stated topologies.
+With a reversible likelihood, the alignment includes the outgroup and the
+root is interpreted at its attachment. IQ-TREE's constrained and
+unconstrained searches use heuristic optimization. Search quality and uniform
+statistical calibration for a composite null are separate questions.
+Ordinary plug-in parametric bootstrap uses a fitted null, here chosen
+over the union.
+
+\section{Scope of the geographic claim}
+
+The rule fixes an outgroup, a nonempty subset of sampled tips and a
+particular topological meaning of an African root. It concerns the ancestry
+of sampled mtDNA sequences under Penny et al.'s rule. Huelsenbeck and Imennov
+\cite[pp.~156--158, 161--164]{HI02} used a different rule, reconstructing the
+root continent by parsimony for each topology and averaging over the posterior
+on trees. Their Bayes factor uses marginal likelihoods. Their work also
+separates the geographic origin of one nonrecombining locus from that of an
+entire population.
+
+If geographic compatibility means the existence of a binary Africa/non-Africa
+assignment to internal vertices with a given root state and arbitrary changes
+along edges, every topology is compatible with an African root. Label all
+internal vertices African and put any necessary changes on terminal edges.
+Under that definition the sequence-only topology statistic for African-root
+compatibility is $\delta=0$. A geographic process with state-dependent
+probabilities would change the likelihood model. Penny et al.'s rule gives
+a topology subset for the original sequence-based test.
+
+\begin{thebibliography}{9}
+\bibitem{HHN96}
+J. P. Huelsenbeck, D. M. Hillis and R. Nielsen.
+A likelihood-ratio test of monophyly.
+\emph{Systematic Biology} 45(4):546--558, 1996.
+\href{https://doi.org/10.1093/sysbio/45.4.546}{doi:10.1093/sysbio/45.4.546}.
+
+\bibitem{Penny95}
+D. Penny, M. Steel, P. J. Waddell and M. D. Hendy.
+Improved analyses of human mtDNA sequences support a recent African origin for
+\emph{Homo sapiens}.
+\emph{Molecular Biology and Evolution} 12(5):863--882, 1995.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a040263}{doi:10.1093/oxfordjournals.molbev.a040263}.
+
+\bibitem{HI02}
+J. P. Huelsenbeck and N. S. Imennov.
+Geographic origin of human mitochondrial DNA: Accommodating phylogenetic
+uncertainty and model comparison.
+\emph{Systematic Biology} 51(1):155--165, 2002.
+\href{https://doi.org/10.1080/106351502753475934}{doi:10.1080/106351502753475934}.
+
+\bibitem{Church15}
+S. H. Church, J. F. Ryan and C. W. Dunn.
+Automation and evaluation of the SOWH test with SOWHAT.
+\emph{Systematic Biology} 64(6):1048--1058, 2015.
+\href{https://doi.org/10.1093/sysbio/syv055}{doi:10.1093/sysbio/syv055}.
+
+\bibitem{PAUP31}
+D. L. Swofford and D. P. Begle.
+\emph{PAUP Version 3.1 User's Manual}. Smithsonian Institution, 1993.
+\href{https://teaching.healthtech.dtu.dk/material/22115/Paup_Doc_31.pdf}{Reference manual}.
+
+\bibitem{IQTREE2}
+B. Q. Minh et al.
+IQ-TREE 2: New models and efficient methods for phylogenetic inference in the genomic era.
+\emph{Molecular Biology and Evolution} 37(5):1530--1534, 2020.
+\href{https://doi.org/10.1093/molbev/msaa015}{doi:10.1093/molbev/msaa015}.
+
+\bibitem{IQTREEDOC}
+IQ-TREE developers.
+\href{https://iqtree.github.io/doc/Advanced-Tutorial#constrained-tree-search}{Advanced Tutorial, Constrained tree search}.
+\end{thebibliography}
+\end{document}

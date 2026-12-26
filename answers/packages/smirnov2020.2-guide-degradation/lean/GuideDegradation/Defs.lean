@@ -1,4 +1,5 @@
-import Mathlib
+module
+public import Mathlib
 
 /-!
 Finite split coordinates for attaching two disjoint trees.
@@ -9,6 +10,7 @@ is laminar, contains every non-reference singleton and `U.erase a`.
 `rootSides` explicitly constructs the local sides of the global splits after
 subdividing edge `e` and attaching the other tree there.
 -/
+@[expose] public section
 namespace GuideDegradation
 
 open Finset
@@ -93,9 +95,7 @@ def balance (k : ℕ) : Split α β → ℕ
 def Centroid (k : ℕ) (T : Finset (Split α β)) (s : Split α β) : Prop :=
   s ∈ T ∧ ∀ t ∈ T, balance k t ≤ balance k s
 
-/-- Every possible output of one exact-constraint, two-block centroid step.
-The only branch used in the theorem has the uniquely balanced bridge. On
-other inputs this deliberately leaves the pipeline unspecified. -/
+/-- Exact two-block optimization on the unique balanced bridge branch. -/
 noncomputable def stepOutputs (k : ℕ) (C : Finset (Finset (Split α β)))
     (G T : Finset (Split α β)) : Finset (Finset (Split α β)) := by
   classical

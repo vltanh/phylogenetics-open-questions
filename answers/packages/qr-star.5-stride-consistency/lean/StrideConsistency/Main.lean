@@ -1,2 +1,3 @@
 module
 public import StrideConsistency.Probability
+public import StrideConsistency.Disco

@@ -1,0 +1,106 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Calibrated protein-diagonal scores from adjacent aligned residue pairs}
+\author{}
+\date{Research draft for catalogue question \texttt{morgenstern1996.2}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a segment-based similarity score for protein diagonals using transition counts of adjacent aligned residue pairs. Positive row normalization makes it the likelihood ratio of two finite-state models, so a finite maximal inequality calibrates a search over all diagonal lengths and start pairs. Optimizing the sum of the resulting nonnegative significance weights over a pairwise chain of fragments takes $O(mn)$ operations for sequence lengths $m,n$. Under an independent-column null, the expected log evidence in a stationary Markov alternative exceeds the best normalized single-column score by exactly the adjacent mutual information per transition. The construction supplies calibrated scoring and a tractable objective, alongside published dipeptide matrices and their mixed empirical performance.
+\end{abstract}
+
+\section{Question and related scores}
+Morgenstern, Dress and Werner~\cite[\S5.2, p.~12101]{mdw} propose replacing the protein-diagonal match count with a sum of residue scores and judging it by its probability in random sequences. They ask for similarity matrices estimated from sequence statistics tied directly to segment comparisons. BLOSUM estimates residue-pair scores from single columns in ungapped blocks~\cite[pp.~10915--10916]{blosum}. Gonnet, Cohen and Benner~\cite{gonnet} estimated a $400\times400$ empirical dipeptide table. Crooks, Green and Brenner~\cite[\S\S2.1--2.3, Eqs.~(1)--(6)]{crooks} developed doublet log-odds corrections from aligned blocks and an efficient local alignment algorithm. Their remote homology comparison with tuned Smith--Waterman found no statistically significant coverage gain at 0.01 errors per query (Fig.~4). DIALIGN~2 and DIALIGN-T use fragment tail tables based on conventional residue scores~\cite[pp.~213--214]{dialign2}\cite[Methods]{dialignt}. We give a directly estimated transition score with a finite-sample bound for searching all ungapped diagonals and an exact chain recurrence for those weights.
+
+\section{A score estimated from contiguous blocks}
+Let $\mathcal A$ be a finite amino acid alphabet and let $z_i=(x_i,y_i)$ be the ordered pair of residues in the $i$th column of an ungapped diagonal. Its state space is $\mathcal Z=\mathcal A^2$. Write $Q_e=(\mu_e,K_e)$ for a positive initial distribution and positive stochastic transition table on $\mathcal Z$, where $e=0$ denotes background and $e=1$ denotes homologous segment pairs. For independent stationary background sequences with initial distributions $p_X,p_Y$ and transition matrices $A_X,A_Y$, use
+\[
+\mu_0(x,y)=p_X(x)p_Y(y),\qquad K_0((x,y),(u,v))=A_X(x,u)A_Y(y,v).
+\]
+The fixed start of any segment pair then has this background prefix law. The two sequences can have different compositions and serial dependence.
+
+Estimate $\mu_1$ from weighted first-column counts and $K_1$ from weighted adjacent-column counts of ungapped homologous segment pairs. For example, with nonnegative counts $C_0,C$ and a prechosen $\eta>0$, put
+\[
+\mu_1(z)=\frac{C_0(z)+\eta\mu_0(z)}{\sum_u C_0(u)+\eta},\qquad
+K_1(z,z')=\frac{C(z,z')+\eta K_0(z,z')}{\sum_u C(z,u)+\eta}.
+\]
+Each row sums to one. Adjacent pairs are counted only within a block. Training weights can correct redundant homologues. The calibrated null holds conditionally on a fitted alternative obtained from independent training data. The background probabilities in that guarantee describe the query null and are assumed known. Treat the two ordered sequences consistently in training and scoring. When row exchange is intended as a symmetry, augment the weighted training counts by their exchanged copies and use a symmetric background.
+
+For $z=(z_1,\ldots,z_\ell)$ define an initial score $b$ and transition score $g$ by
+\begin{equation}\label{eq:lr}
+ b(u)=\log\frac{\mu_1(u)}{\mu_0(u)},\qquad
+ g(u,v)=\log\frac{K_1(u,v)}{K_0(u,v)},\qquad
+ S(z)=b(z_1)+\sum_{i=2}^{\ell}g(z_{i-1},z_i).
+\end{equation}
+The ratio $L(z)=e^{S(z)}$ is precisely $Q_1(z)/Q_0(z)$, including the left boundary. A protein alphabet of size 20 gives a 400-state transition table that can be indexed by the two corresponding dipeptides. These scores retain differences among arrangements with the same residue-pair counts. Crooks et al.'s adjacent correction agrees with the transition part after combining it with their single-column score if the singlet and adjacent doublet probabilities are the consistent stationary marginals of these two Markov laws. The normalized row model makes the full prefix law explicit and supplies the next section's calibration.
+
+\section{Calibrating a search over lengths}
+Let the two query sequences have lengths $m,n>0$. A feasible start pair $(i,j)$ gives nested ungapped diagonal prefixes up to the first sequence end reached. Let $N=mn$ or the number of start pairs in a predeclared smaller start set. Define the adjusted value of any scanned diagonal $D$ by
+\begin{equation}\label{eq:scanvalue}
+ p(D)=\min\{1,N/L(D)\}.
+\end{equation}
+\begin{theorem}[Finite all-length scan bound]\label{thm:scan}
+For every $0<\alpha<1$, under the independent stationary row background,
+\[
+  \Pr_0\{\exists D\text{ at a scanned start with }p(D)\le\alpha\}\le\alpha.
+\]
+The lengths can be chosen after reading the queries and the diagonals may overlap.
+\end{theorem}
+\begin{proof}
+For each fixed start, put $L(\varnothing)=1$. Summing the next-symbol ratio against its conditional background probability gives conditional expectation one. Thus the prefix likelihood ratios form a nonnegative null martingale. The finite maximal bound can also be seen directly. The words first crossing $U>0$ before the horizon are prefix-free. Each such word $w$ has $Q_0(w)\le Q_1(w)/U$. Their cylinder events are disjoint under both models, so the sum of the $Q_0(w)$ is at most $1/U$. This is the finite Ville bound~\cite[Lemma~1]{ville}. Apply it at $U=N/\alpha$ to each start and use the union bound. No independent-start assumption is used.
+\end{proof}
+
+The per-diagonal weight $-\log p(D)=\max(0,S(D)-\log N)$ therefore handles different lengths with a common start correction. It is a finite-sample upper-bound calibration. Sharper asymptotic methods under more specialized distributions, such as Karlin and Altschul~\cite[Theorem~1 and sequence comparison, pp.~2265--2266]{karlin}, have different approximations and hypotheses. The calibrated value concerns evidence for a scanned fragment. The sum of weights of a chain is an alignment objective. For many prespecified sequence pairs one can also use a union bound across pairs. If the background is estimated from the tested sequences, Theorem~\ref{thm:scan}'s known-null premise must be replaced by a separate calibration argument.
+
+\section{Exact pairwise fragment chaining}
+For the two sequences let $z_{ij}=(x_i,y_j)$ and let $\lambda\ge0$ be a fixed cost per fragment. The calibrated choice is $\lambda=\log N$. A chain consists of disjoint increasing diagonals whose last coordinates precede the next first coordinates in both sequences. Unaligned residues are free. Use the raw weight $S(D)-\lambda$ or its positive part. The optimal chain value is the same because any negatively weighted fragment can be omitted, and an empty chain is always allowed.
+
+\begin{theorem}[Quadratic pairwise optimization]\label{thm:dp}
+Let $H(i,j)$ be the best raw-weight chain in the prefix rectangle, and $G(i,j)$ the best such chain with a last fragment ending at $(i,j)$. Then the boundary values $H(i,0)=H(0,j)=0$, $G(i,0)=G(0,j)=-\infty$, and
+\begin{align*}
+G(i,j)&=\max\{H(i-1,j-1)+b(z_{ij})-\lambda,\ G(i-1,j-1)+g(z_{i-1,j-1},z_{ij})\},\\
+H(i,j)&=\max\{H(i-1,j),H(i,j-1),G(i,j)\}
+\end{align*}
+compute the optimum in $O(mn)$ arithmetic operations. Omit the extension term where its predecessor is absent. Backtracking gives an optimal chain in $O(mn)$ space. Value-only evaluation uses $O(\min(m,n))$ space.
+\end{theorem}
+\begin{proof}
+If the last fragment has length one, its predecessors are an arbitrary chain in the smaller diagonal rectangle. Restarting costs $\lambda$ and contributes $b(z_{ij})$. If the last fragment is longer, removing its final residue pair leaves its initial score and cost intact and loses precisely one transition score. These cases partition the chains counted at $G$. Any chain in the prefix either ends at $(i,j)$ or omits the last coordinate of at least one row, giving the recurrence for $H$. Each cell requires a bounded number of score operations. Retaining one maximizing predecessor per state permits traceback, and only the previous row and current left neighbor are needed for values. The grid can be traversed with the shorter input indexing each row while preserving the order in each residue pair.
+\end{proof}
+
+With the prefix term removed from the start of $G$, the recurrence gives the maximum raw odds of a single diagonal in $O(mn)$ operations. This first-stage search yields the smallest adjusted value in Eq.~\eqref{eq:scanvalue}. The chain recurrence specializes the usual start-or-extend decomposition to the normalized fragment weights. In the reference checker all weights are stored as positive rational odds and the recurrences use multiplication and maximum. This avoids tie decisions based on rounded logarithms. The operation bounds count score arithmetic, with bit complexity for exact rationals depending on the input probabilities and chain lengths.
+
+\section{What adjacent columns add}
+Assume now that the alternative is stationary with positive marginal $v$ and transition matrix $K_1$. Consider an iid alternative numerator with marginal $q$, over the same positive background law. That iid numerator maximizes the expected log odds among iid numerators at $q=v$. Indeed the expected log numerator for $\ell$ columns is $\ell\sum_z v(z)\log q(z)$ and the denominator is common.
+
+\begin{proposition}[Exact gain over iid numerator scores]\label{prop:gain}
+For a stationary $Q_1$, the expected gain of its Markov log odds over the best iid numerator with the same null is $(\ell-1) I$, where
+\[
+I=\sum_{u,v'}v(u)K_1(u,v')\log\frac{K_1(u,v')}{v(v')}
+\]
+is the mutual information of adjacent aligned residue-pair states. It vanishes exactly when every row of $K_1$ equals $v$. If the null is iid with positive marginal $q_0$, the expected gain is also the difference from the best additive column score satisfying $\sum_z q_0(z)e^{s(z)}\le1$ at one column.
+\end{proposition}
+\begin{proof}
+Subtract the two log odds. The alternative initial terms agree, and each transition in the Markov numerator contributes $\log(K_1(u,v')/v(v'))$. Stationarity gives expectation $I$ for every transition. The identity for $I$ is a positive mixture of relative entropies, so equality means each row equals $v$. With an iid null, set $Z=\sum_z q_0(z)e^{s(z)}$ and $r(z)=q_0(z)e^{s(z)}/Z$. Then $\mathbb E_v s=D(v\|q_0)-D(v\|r)+\log Z\le D(v\|q_0)$, attained by $s=\log(v/q_0)$. Sum over columns.
+\end{proof}
+
+A binary example isolates the adjacent information even when the two separate rows are iid under both hypotheses. Take $\mu_0=\mu_1$ uniform on the four residue pairs. Under $K_1$, keep the equality status of the pair with probability $3/4$ or change it with probability $1/4$, and choose uniformly one of the two states with the specified status. This preserves the uniform marginal and gives fair individual letters in the next column conditional on the entire earlier path. Under the null the two rows are independent iid fair bits. For pairs $z=(0,0)$ and $w=(0,1)$, the words $zzww$ and $zwzw$ share all residue-pair counts. Their odds are $9/8$ and $1/8$, respectively. Here $I=(3/4)\log(3/2)+(1/4)\log(1/2)>0$, while every normalized additive one-column score has nonpositive expected evidence.
+
+\section{Scope}
+The direct use of adjacent aligned pairs has published precedents. The normalized finite-state construction supplies one replacement for DIALIGN's segment significance score under the specified Markov null, and the fragment objective can be optimized exactly in the pairwise stage. The theoretical gain concerns expected evidence under a specified stationary alternative. Real protein alignments require a separate comparison with trained singlet scores and with Crooks et al.'s doublet method. Their remote-homology benchmark measures retrieval in a database search. The DIALIGN multiple alignment objective requires its own performance comparison. A multiple alignment can use the resulting candidate diagonals in the existing consistency step.
+
+\begin{thebibliography}{9}
+\bibitem{mdw} B. Morgenstern, A. Dress, and T. Werner. Multiple DNA and protein sequence alignment based on segment-to-segment comparison. \emph{Proc. Natl. Acad. Sci. USA} 93 (1996), 12098--12103. \href{https://doi.org/10.1073/pnas.93.22.12098}{DOI}.
+\bibitem{blosum} S. Henikoff and J.~G. Henikoff. Amino acid substitution matrices from protein blocks. \emph{Proc. Natl. Acad. Sci. USA} 89 (1992), 10915--10919. \href{https://doi.org/10.1073/pnas.89.22.10915}{DOI}.
+\bibitem{gonnet} G.~H. Gonnet, M.~A. Cohen, and S.~A. Benner. Analysis of amino acid substitution during divergent evolution: The 400 by 400 dipeptide substitution matrix. \emph{Biochem. Biophys. Res. Commun.} 199 (1994), 489--496. \href{https://doi.org/10.1006/bbrc.1994.1255}{DOI}.
+\bibitem{crooks} G.~E. Crooks, R.~E. Green, and S.~E. Brenner. Pairwise alignment incorporating dipeptide covariation. \emph{Bioinformatics} 21 (2005), 3704--3710. \href{https://doi.org/10.1093/bioinformatics/bti616}{DOI}.
+\bibitem{dialign2} B. Morgenstern. DIALIGN 2: Improvement of the segment-to-segment approach to multiple sequence alignment. \emph{Bioinformatics} 15 (1999), 211--218. \href{https://doi.org/10.1093/bioinformatics/15.3.211}{DOI}.
+\bibitem{dialignt} A.~R. Subramanian, J. Weyer-Menkhoff, M. Kaufmann, and B. Morgenstern. DIALIGN-T: An improved algorithm for segment-based multiple sequence alignment. \emph{BMC Bioinformatics} 6 (2005), 66. \href{https://doi.org/10.1186/1471-2105-6-66}{DOI}.
+\bibitem{ville} S.~R. Howard, A. Ramdas, J. McAuliffe, and J. Sekhon. Time-uniform Chernoff bounds via nonnegative supermartingales. \emph{Probab. Surv.} 17 (2020), 257--317. \href{https://doi.org/10.1214/18-PS321}{DOI}.
+\bibitem{karlin} S. Karlin and S.~F. Altschul. Methods for assessing the statistical significance of molecular sequence features by using general scoring schemes. \emph{Proc. Natl. Acad. Sci. USA} 87 (1990), 2264--2268. \href{https://doi.org/10.1073/pnas.87.6.2264}{DOI}.
+\end{thebibliography}
+\end{document}

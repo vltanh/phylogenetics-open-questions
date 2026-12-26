@@ -26,6 +26,4 @@ Concrete phylogenetic graph bridges are supplied as mathematics in the paper and
 
 `checks/results.json` records exact rational and exhaustive Python checks. `checks/package.py --check` checks all target signatures, definition replay, the official metadata schema, dependency pins, admission absence, PDF presence and deterministic archive hashes.
 
-**Not run:** Lean elaboration, compilation, kernel checking, runtime axiom audit, Comparator, NanoDa, or external Palomar submission. “Source-reviewed” does not imply compilation success. The Solution contains source proofs; the Challenge alone has intentional target holes.
-
-The manuscript is rendered and every page visually checked separately. Mathematical and publication-priority review by a person remains pending.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

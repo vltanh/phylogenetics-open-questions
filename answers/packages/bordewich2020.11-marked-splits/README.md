@@ -1,11 +1,19 @@
 # Marking invisible splits in four-tree hybridization
 
-**Partial** for `bordewich2020.11`. The question asks for single-exponential construction in reticulation budget k for four rooted binary trees on the same taxa. The construction marks a network split unseen by all four trees as a branching point by adding a fresh taxon, with no additional reticulation. On a standard quadratic kernel it gives a sound search costing 2^O(k+s log(k+2)) times a polynomial, where s bounds the number of invisible splits in a normalized optimum represented on the deletion-forest candidate list.
+**Result status Partial.** One fresh taxon per invisible split makes that split visible in an augmented compact witness while preserving rank. For normalized four-tree instances, the manuscript gives a constructive search whenever a suitable witness has its deletion forest on the candidate list. The time is single exponential in \(k\) when the invisible-split count is \(O(k/\log(k+2))\), or when all splits are fully visited and the positions in each colour have bounded width. The latter promise also permits a linear number of invisible splits. The unrestricted four-tree single-exponential question remains open.
 
-If all four images visit every invisible split and their projected orders have width at most w, the bound becomes 2^O(k+s log(w+1)) times a polynomial. Thus every fixed width gives single-exponential search with up to 2k fully visited invisible splits. The unrestricted single-exponential question is open.
+- [Manuscript](docs/paper.pdf)
+- [Lean theorem targets](lean/palomar/MarkedSplits/comparator.json)
+- [Standalone package](submission.zip)
 
-- [Manuscript](docs/paper.pdf), [TeX](docs/paper.tex), [audit](docs/REPORT.md), and [sources](docs/CREDITS.md)
-- [Marker construction](checks/markers.py), [four-colour signature decoder](checks/signature.py), and [checks](checks/verify.py)
-- [Lean definitions](lean/MarkedSplits/Defs.lean), [theorem statements](lean/MarkedSplits/Results.lean), and [Palomar source](lean/palomar/MarkedSplits)
+Lean, NanoDa and verified Con-Ron accepted 16 scoped statements. They cover local marker insertion and visibility, rank and contracted-forest bounds, and finite width-controlled enumeration. The manuscript gives the complete conditional search arguments.
 
-Run `python checks/verify.py` to replay the finite checks. The standalone source contains six unfinished library proofs. Lean compilation was deferred.
+The Python module `algorithm/markers.py` constructs the augmentation from a supplied compact witness and its four images. The companion `algorithm/signature.py` reconstructs a signature from its specified local port data.
+
+Build the Lean project from the standalone package.
+
+```sh
+sha256sum -c MANIFEST.sha256
+cd lean
+lake build
+```

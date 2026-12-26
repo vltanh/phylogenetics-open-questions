@@ -1,0 +1,201 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\ed}{\operatorname{ed}}
+\title{An exact cost-parameter algorithm for restricted tandem repeat history}
+\author{The-Anh Vu-Le}
+\date{2 December 2026 \quad\textup{(draft)}}
+\begin{document}
+\maketitle
+\begin{abstract}
+The restricted tandem repeat history problem of Jaitly, Kearney, Lin and Ma asks
+for an ordered binary tree minimizing the sum of unit edit distances between its
+node words. All words, including ancestral words, have the same prescribed length.
+We give an exact algorithm for the cost bound $K$ in
+$2^{O(K\log(K+2))}$ times a polynomial in the input size. Consecutive equal
+leaves can be contracted without changing the optimum. An inexpensive tree has
+at most $2K+1$ surviving leaves. For a fixed surviving topology, a banded
+alignment dynamic program keeps the number of letters used at every vertex within
+$K$ of the number used at a reference leaf. The algorithm answers the cost
+parameter question in the unit-cost model and leaves the general efficient approximation
+scheme question open.
+\end{abstract}
+
+\section{Question and model}
+
+Gramm \cite[Sec.~10.1.3, p.~175]{gramm} asks whether the polynomial-time approximation
+scheme (PTAS) of Jaitly et al. can be replaced by an efficient PTAS (EPTAS),
+whose polynomial exponent is independent of the approximation accuracy.
+Their original problem is \emph{Restricted Tandem Repeat History} (RTRH)
+\cite[Sec.~1]{jklm}. The input is a nonempty ordered list of words $S_1,\ldots,S_n$ in
+$\Sigma^m$. Every vertex of the solution ordered full binary tree carries a word in $\Sigma^m$,
+and its leaves have exactly the given labels in order. A contraction replaces two adjacent
+length-$m$ words by one length-$m$ word. The root label is free. Cost is the sum
+of pairwise distances over the edges. We consider unit Levenshtein distance
+$\ed$ and, separately, Hamming distance. In the edit model, the alignment gap
+is a new symbol even when an input alphabet symbol itself represents a gap in
+the data's prealignment.
+
+Jaitly et al., Theorem~3, use $r$-lifted components, with $r$ depending on accuracy.
+Step~1 enumerates $r$-subsets of the leaves, and their bound for Step~2 is
+$O(n^{2r+1})$. Chen and Wang \cite{cw} study a different feasible set that also permits
+copying a block of two repeats, with a $2.5+\epsilon$ approximation in that model.
+Cost and number of chronological duplication events are different parameters.
+The adjacent-copy model here always has one event per internal vertex, namely
+$n-1$ events before reduction of the input. The draft for
+\texttt{gramm2003-consensus.36} \cite{adjacent} treats variable-size blocks and
+the number of events, and does not give the cost-bound result below.
+
+\section{Run reduction}
+
+For a list $S$, let $R(S)$ retain the first word of each maximal run of equal
+consecutive words. This is a reduction on the list of leaves, not on the symbols
+within any given word.
+
+\begin{lemma}\label{lem:runs}
+For any metric on the permitted node labels, the two ordered history optima for
+$S$ and $R(S)$ are equal. If a tree for $S$ costs at most $K$ and distinct labels
+are at distance at least one, then $|R(S)|\le 2K+1$.
+\end{lemma}
+
+\begin{proof}
+Delete all but one leaf in each run. When a vertex has just one remaining child,
+suppress it and replace its two incident edges by the single shortcut if it is
+not the root. The triangle inequality gives the cost comparison. A root with
+one child can be removed by using the child as the new root. Choose any tree
+with the original leaf order and repeat the operation until only the selected
+leaves remain. The other direction grafts an ordered tree of the required
+multiplicity at each retained leaf and gives every new vertex the same label.
+The graft costs zero.
+
+The contour walk of an ordered rooted tree encounters its leaves in order.
+Its segments between consecutive first visits to leaves use each edge at most
+twice in total. By the triangle inequality, the sum of distances of consecutive
+leaf labels is at most twice the total cost. This sum is at least $|R(S)|-1$,
+as each transition between unequal words costs at least one.
+\end{proof}
+
+\section{Banded alignment on a fixed tree}
+
+For a fixed tree $T$ with $p$ vertices, a column has one entry in
+$\Sigma\cup\{\bot\}$ at each vertex, where $\bot$ is the alignment gap. Its cost is
+the number of edges with differing entries. A sequence of columns spells a
+word at each vertex after gaps are removed. Its score is the sum of column costs.
+
+\begin{lemma}\label{lem:glue}
+For any fixed labeled tree, the minimum column score spelling all its labels
+equals the sum of edge Levenshtein distances. An optimum requires no all-gap
+columns.
+\end{lemma}
+
+\begin{proof}
+Projecting the columns onto the endpoints of an edge and dropping double gaps
+gives a valid pair alignment. This bounds the edge distance by the edge's
+part of the score.
+
+For the reverse inequality, choose an optimal pair alignment on every edge.
+Build a profile by adding one vertex at a time with exactly one neighbor in
+the built part, which is possible because the graph is a tree. Synchronize that
+neighbor's row in the current profile with its row in the pair alignment.
+Match successive nongap positions in the two copies of the row. Between these
+positions, interleave gaps along the row in their original order on each side,
+giving gaps to the missing rows. This preserves every already-built pair
+projection and the new pair projection, up to insertion of double-gap columns.
+Induction gives one profile attaining the total pair cost. All-gap columns
+change no score or word and can be dropped.
+\end{proof}
+
+\begin{lemma}\label{lem:band}
+For every prefix of an alignment of score at most $K$, the number of letters
+consumed in each vertex row differs from the number consumed in any reference
+row by at most $K$.
+\end{lemma}
+
+\begin{proof}
+A column where all vertices have the same entry contributes equally to the
+two prefix counts being compared. Any other column costs at least one, because
+a tree is connected and some edge then has unequal endpoints. There are at most
+$K$ such columns and each changes a difference of prefix counts by at most one.
+\end{proof}
+
+\begin{theorem}\label{thm:fpt}
+For an RTRH instance with nonempty $S$ of words in $\Sigma^m$ and any integer
+$K\ge0$, feasibility at cost $K$ and a witness if feasible can be computed in
+$2^{O(K\log(K+2))}$ times a polynomial in the input size, for either unit
+Levenshtein or Hamming distance.
+\end{theorem}
+
+\begin{proof}
+Reduce the leaves by Lemma~\ref{lem:runs} and reject more than $2K+1$ surviving
+leaves. Enumerate all ordered full binary tree shapes on the surviving leaves.
+There are fewer than $4^{2K+1}$ and each has $p\le4K+1$ vertices.
+
+For edit distance and one such shape, use a vector of prefix lengths
+$(i_v)_{v\in V(T)}$. Each $i_v$ is in $[0,m]$ and satisfies
+$|i_v-i_{v_0}|\le K$, where $v_0$ is the first leaf. A move chooses a nonempty
+subset of vertices to receive letters in the next column. Their counts increase
+by one. A chosen leaf supplies its next input letter. A chosen internal vertex
+supplies any one of $\Sigma$. Unchosen vertices receive a gap. Every move stays
+within the band. Compute its least cost by tree dynamic programming over possible
+entries: at a fixed entry for a parent, minimize over the allowed entry of each child
+the sum of the child's recursively computed value and the edge mismatch indicator.
+The leaves use their forced entries. The move cost is that minimum at the root.
+Choices in different columns are independent once the emitting vertices and
+leaf positions are fixed. In particular, the internal labels need only have
+the prescribed length when the path finishes.
+
+The moves are acyclic because the prefix vector increases coordinatewise,
+with at least one strict increase. The path must go from the zero vector to
+the all-$m$ vector. Its columns spell the required leaves and internal labels
+of length $m$. Lemma~\ref{lem:glue} gives exactness between alignment and tree
+cost at threshold $K$. Lemma~\ref{lem:band} ensures that no witness of cost at
+most $K$ needs an excluded vector. Backtracking returns optimal choices along
+an accepted path and Lemma~\ref{lem:runs} restores deleted leaves.
+
+There are at most $(m+1)(2K+1)^{p-1}$ states for a shape, with at most $2^p-1$
+moves per state and $O(p(|\Sigma|+1)^2)$ time for each move. Lexicographic
+state order is topological because the moves increase coordinates; it can be
+generated by nested loops over the band of the reference coordinate, placing
+that coordinate first. The state count and sum over shapes give the claimed
+bound. Hamming cost uses the same per-column optimization directly on the
+common input coordinates, without gaps and without banded states.
+\end{proof}
+
+\section{What this says about approximation}
+
+For the integer objectives in this draft, an EPTAS would give a cost-parameter
+algorithm, by choosing $\epsilon=1/(K+1)$ and accepting if the returned
+solution costs at most $K$. On a yes-instance its cost is below $K+1$,
+hence at most $K$. The converse does not follow from Theorem~\ref{thm:fpt}.
+The theorem rules out a hardness argument based on this cost parameter for
+these metrics, unless the parameterized complexity classes collapse. The
+exponent of $n$ in the published lifting scheme still depends on accuracy,
+and the cost bound $K$ can grow with input size. A general EPTAS for these
+implicit word spaces remains open here.
+
+\section*{Credits}
+Jens Gramm posed the question. Deep Jaitly, Paul Kearney, Guohui Lin and
+Bin Ma specified the restricted problem and supplied its PTAS. OpenAI Codex
+developed this algorithm and drafted the manuscript, finite checks and Lean
+statements at the direction of The-Anh Vu-Le. Lean compilation and independent
+mathematical review are pending.
+
+\begin{thebibliography}{9}
+\bibitem{gramm} Jens Gramm. \emph{Fixed-Parameter Algorithms for the Consensus
+Analysis of Genomic Data}. Dissertation, Universit\"at T\"ubingen, 2003.
+\href{https://d-nb.info/973911271/34}{German National Library}.
+\bibitem{jklm} Deep Jaitly, Paul Kearney, Guohui Lin and Bin Ma.
+Methods for reconstructing the history of tandem repeats and their application to
+the human genome. \emph{Journal of Computer and System Sciences} 65(3), 494--507, 2002.
+\href{https://doi.org/10.1016/S0022-0000(02)00006-5}{DOI}.
+\bibitem{cw} Zhi-Zhong Chen and Lusheng Wang. Improved approximation algorithms for
+reconstructing the history of tandem repeats. \emph{IEEE/ACM Transactions on
+Computational Biology and Bioinformatics} 6(3), 438--453, 2009.
+\href{https://doi.org/10.1109/TCBB.2008.122}{DOI}.
+\bibitem{adjacent} The-Anh Vu-Le. Chronological tandem history with an event cap.
+Draft for \texttt{gramm2003-consensus.36}.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1119}{PR 1119}.
+\end{thebibliography}
+\end{document}

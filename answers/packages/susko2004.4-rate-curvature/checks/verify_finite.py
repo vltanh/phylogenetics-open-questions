@@ -150,7 +150,7 @@ def main():
     print("PASS: 7 exact arbitrary-finite certificates; independent Fraction numerator reconstruction;")
     print("recomputed rational Sturm chains, multiplicities, all root intervals and sign samples.")
     print("Three-rate example: four simple positive-time changes, signs + - + - +.")
-    print("Sturm/root-isolation code is external to Lean; no Lean or Comparator execution.")
+    print("Sturm isolation uses exact external arithmetic.")
 
 if __name__=="__main__":
     main()

@@ -1,0 +1,11 @@
+import SoftContainment.Solution
+
+#print axioms SoftContainment.cut_arc_head_unique
+#print axioms SoftContainment.cut_arc_is_selected
+#print axioms SoftContainment.distinct_ports_disjoint
+#print axioms SoftContainment.unique_projection_location
+#print axioms SoftContainment.expansion_projects
+#print axioms SoftContainment.projection_expands
+#print axioms SoftContainment.crossing_precludes_membership
+#print axioms SoftContainment.proper_cluster_projection
+#print axioms SoftContainment.cut_arc_reduction

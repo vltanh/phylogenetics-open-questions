@@ -1,0 +1,366 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,geometry,hyperref}
+\geometry{margin=1in}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\res}[2]{#1|_{#2}}
+\newcommand{\R}{1+\sqrt{2}}
+\title{Joint cherry branching for agreement forests on multiple trees}
+\author{Formal Phylogenetics research project}
+\date{Draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+Given binary forests on a common set of labels, we refine a
+partition simultaneously in every input. A cherry chosen in one
+restriction determines a partition of the remaining leaves by
+their attachments in all restrictions. The joint partition gives
+both the choices and their costs. When it has only two cells,
+deleting either cherry leaf gives equivalent subproblems. For
+order bound $K$ and total input size $N$ the running times are
+$O(3^{K-1}N)$ for unrooted inputs and $O((\R)^{K-1}N)$ for rooted
+inputs. The number of forests is unrestricted.
+\end{abstract}
+
+\section{Problem and bounds}
+Use the binary $X$-forests of Shi et al.~\cite[Sections 2 and 5]{s}.
+Each label of the nonempty set $X$ occurs once in each forest.
+The span of a nonempty set of labels in one component is its minimal
+connecting subtree. For a singleton take the leaf. The restriction
+suppresses unlabelled degree-two vertices except for the root of
+a rooted span. This root is the least common ancestor, or the
+distinguished root leaf $\rho$ when present. In data structures we
+can put a temporary root on the edge incident to $\rho$, making
+$\rho$ a child of that root. This preserves the position of the
+planted root and permits ordinary rooted restriction when $\rho$
+is absent. A singleton $\rho$ needs no edge.
+
+An agreement partition has each block in one component of every
+input. Its block spans are pairwise vertex-disjoint within each
+forest and the labelled restrictions on a block agree over all
+inputs, respecting roots in the rooted case. These conditions are
+equivalent to common subforest membership. Take the union of the
+spans in one direction. Conversely each connected piece must contain
+its span and reduces to its restriction by pruning and suppression.
+The order is the number of blocks. A maximum agreement forest
+minimizes order.
+
+\begin{theorem}\label{result}
+For $K\ge1$, a minimum agreement partition of order at most $K$,
+or a report of infeasibility, can be obtained in
+$O(3^{K-1}N)$ time in the unrooted case and $O((\R)^{K-1}N)$ in the
+rooted case. Here $N$ counts all input vertices and labels are
+integers from a common dense range on a word RAM. More precisely,
+let $p_0$ be the number of nonempty intersections in the common
+refinement of all component partitions. If $K<p_0$, $O(N)$ time
+suffices. Otherwise one may replace $K-1$ by $K-p_0$ in both bounds.
+\end{theorem}
+
+Theorems 4.4 and 4.5 of \cite{s} give $O(3^K N)$ rooted and
+$O(4^K N)$ unrooted. The hard multifurcation algorithm of Shi,
+Chen, Feng and Wang \cite[Section 2.2 and Theorem 5.1]{h} accepts
+order at most the largest input order plus a parameter. For
+$m$ connected inputs on $n$ labels that parameter is $K-1$ and
+their time is $O(2.42^{K-1}m^3n^4)$. Their proof already uses
+the branching number $\R$. Here we obtain it with a linear input
+factor for binary inputs. Faster results for a pair of trees
+\cite{split} and kernel bounds depending on $m$ \cite{kernel}
+address related regimes.
+
+\section{Partitions and overlaps}
+A state consists of a partition of the active labels into groups.
+Only refinements are sought. Initialize with the common refinement
+of the component partitions, so every group lies in a component
+of each forest. A state of order $p$ has remaining budget $K-p$.
+Discard negative budgets. Each subdivision into $t$ nonempty groups
+costs $t-1$. These subdivisions are simultaneous constraints on
+the solution. They need not themselves be obtainable by cuts in
+any one input.
+
+\begin{lemma}\label{edge}
+If two groups span an edge in one input, branch on which group
+to split along that edge. Both choices cost one and cover all
+feasible refinements.
+\end{lemma}
+\begin{proof}
+At most one final block can cross an edge. Thus in one of the two
+groups each final block stays on a single side. Both sides within
+the chosen group are nonempty. Conversely a refinement of either
+child still refines the original groups.
+\end{proof}
+
+Repeat this test at each state. In a binary component two spans on
+disjoint label sets meeting at a vertex must share an edge. The
+vertex cannot be a labelled leaf and each span needs at least two
+of the at most three incident edges. Thus in the absence of an
+overlap we may work within the restricted trees of each group.
+For a refinement, distinct groups cannot interfere. Restricting
+again gives the same labelled trees as direct restriction, since
+pruning and suppression compose. A suppressed chain has a single
+bipartition of the retained labels, so internal edge sharing is
+preserved. The remaining budget is shared across the groups.
+
+\section{A cherry in one restriction}
+If a group has identical restrictions, keep it intact. Otherwise
+choose leaves $a,b$ forming a cherry in the first restriction, a
+pair of siblings in the rooted case. In unrooted trees use groups
+of size at least four, since smaller groups need no branch.
+In rooted restrictions suppressing the temporary root next to
+$\rho$ is unnecessary. For a group containing $\rho$ and at least
+two other leaves choose ordinary siblings below it.
+
+A cherry common to all the restrictions contracts to a single
+representative. Deleting $b$ cannot increase the optimum. Conversely
+reinsert $b$ beside $a$ in the representative's block. All
+restrictions extend identically, and a span avoiding the cherry
+leaves cannot use their parent. This holds also when the
+representative was alone. Store the contraction for reconstruction
+and repeat until finished or until the chosen cherry fails in some
+input.
+
+\paragraph{Attachment cells.}
+In each restriction remove the vertices of the path between $a$
+and $b$. The leaf sets of the hanging subtrees are its arms.
+For rooted restrictions attach an extra marker above the root
+(the temporary binary root when $\rho$ is present),
+and regard the tree as unrooted for this definition. The arm
+containing the marker consists of the marker and all leaves
+outside the descendants of the least common ancestor of $a,b$.
+The marker is never a real label or a separate component. Give
+each outside leaf, and the marker if present, the vector of its
+arm identifiers across inputs. The equal-vector classes are the
+cells. Write $t$ for their number. A noncommon cherry gives
+$t\ge2$, and the number of arms in any restriction is at most $t$.
+
+\begin{lemma}\label{branch}
+The following alternatives cover every agreement refinement.
+\begin{itemize}
+\item Isolate $a$ or isolate $b$, at unit cost.
+\item Keep the cells separate, attaching $\{a,b\}$ to one of them.
+In the rooted case only the marker cell is allowed. Drop the marker.
+Each such choice costs $t-1$.
+\end{itemize}
+The attachment choice allows further subdivision, including a final
+block consisting of just $a,b$.
+\end{lemma}
+\begin{proof}
+If the leaves are separated and neither is singleton, their block
+spans both need the cherry parent in the first tree. Suppose they
+are together. Every other block avoids their path, so belongs to
+one arm in every restriction. If outside leaves $x,y$ join $a,b$,
+the first restriction displays the quartet $ab\mid xy$. This is
+true in another restriction exactly when $x,y$ belong to the
+same arm there, since the two connecting paths must be disjoint.
+Thus the outside members of the cherry block also lie in one cell.
+In the rooted case every outside member $x$ gives rooted triple
+$ab\mid x$, forcing it to lie in the marker arm of every input.
+Attaching to a marker-only cell simply gives the pair. The new
+groups are nonempty and exactly $t$ in number.
+\end{proof}
+
+\begin{lemma}\label{short}
+When $t=2$ one of the two singleton branches suffices.
+\end{lemma}
+\begin{proof}
+In each tree there are at most two arms. If $a,b$ are a cherry,
+deleting either leaves the same tree up to the name of the survivor.
+Otherwise their path has two internal vertices, each with an arm.
+Deleting either leaf and suppressing its parent puts the surviving
+leaf at the junction of those same arms. In the rooted version
+the marker stays fixed throughout. Hence a solution with $b$ alone
+gives one with $a$ alone by deleting the singleton, renaming $a$ to
+$b$ and restoring $a$ as the singleton. Because the restricted
+trees agree under this renaming in every input, all other block
+topologies and disjointness relations are preserved. An isolated
+leaf cannot obstruct a different block's span.
+\end{proof}
+
+In terms of edge splits this last test is particularly local. Take
+both sides of each unrooted edge, or all descendant clusters of a
+rooted tree, including the entire label set. A side separating
+$a$ from $b$ is a singleton, its corresponding complement in the
+unrooted case, or the union of one leaf and an arm. In the latter
+case removing that leaf or including the opposite leaf gives
+available sides. For rooted clusters this uses the side below the
+path and the full cluster at its top. This proves the cut condition
+used by the formal deletion argument.
+
+\section{Search cost}
+Take the least feasible order over the alternatives, storing one
+witness. To justify this choice, each child witness lifts at equal
+cost by restoring contracted cherries. For each parent solution
+some child admits a solution of no greater cost, by restriction
+and the branch lemmas. Thus failure in every child is equivalent
+to parent infeasibility. Otherwise lift the least of the child
+optima. Its order cannot exceed that of any parent solution, and
+its feasibility supplies the other inequality. A zero residual budget permits only the current partition,
+tested by disjointness and equality of the restrictions. For a
+positive budget, omit alternatives that would exceed it. Each
+paid step increases order, and common cherry steps decrease
+the number of active labels. The preceding lemmas therefore give
+termination and correctness by induction. In particular the singleton
+symmetry preserves an optimum even though it can discard some
+solutions at the same order.
+
+Let $r$ be the exponential base and $x=1/r$. For a branch of cost
+$d$ use weight $x^d$. Overlaps have total weight $2x$. For unrooted
+forests put $r=3$. At $t=2$ Lemma~\ref{short} gives total weight
+$3x=1$. For $t\ge3$ the bound is
+\[
+                  2x+t x^{t-1}\le 2x+3x^2=1.
+\]
+Indeed the ratio of successive last terms is $(t+1)x/t<1$.
+For rooted forests put $r=\R$. At $t=2$ the weight is $2x$,
+and at $t\ge3$ it is at most $2x+x^{t-1}\le2x+x^2=1$.
+
+Bundle all contractions and terminal tests into a search node.
+Every branching node has at least two affordable children, since
+at $t=2$ all costs are one and otherwise both singleton choices
+are available. For residual budget $k$ the number $V$ of nodes
+satisfies $V+1\le 2r^k$. This holds at a terminal node. Otherwise
+for costs $d_i$ and child sizes $V_i$,
+\[
+ V+1=2+\sum_i V_i\le\sum_i(V_i+1)
+      \le 2r^k\sum_i x^{d_i}\le 2r^k.
+\]
+
+\section{Linear work per node}
+\begin{proof}[Completion of the proof of Theorem~\ref{result}]
+Cap $K$ at the number of labels. Store group numbers and active
+flags in arrays. Intersect two partitions by bucketing on the first
+group number. Within each bucket, use the second group number as
+an array index, marking entries with the bucket number to avoid
+clearing the array between buckets. Assign a fresh dense identifier
+on the first occurrence of a pair. Thus incorporating a component
+partition costs $O(n)$ for $n$ labels, or $O(mn)$ for all $m$ forests.
+This is $O(N)$ since every forest contains all labels. The same
+procedure forms the joint cells from the arm partitions, using one
+extra array position for the marker.
+
+For disjointness and restriction use a bottom-up scan in each
+component. In the unrooted case subdivide an arbitrary edge for a
+temporary traversal root. Inactive leaves contribute nothing.
+A subtree reports any group with labels both inside and outside it,
+together with its inside count and partial restriction. Stop upon an
+overlap, so at most one unfinished group comes from each child.
+If different groups arrive from the children, both groups cross
+the edge above the current vertex. Indeed neither has a label in
+the opposite child, since that child would have reported it as well
+or already found a conflict. Thus both must extend upwards. This
+cannot happen at the component root. Split either group by scanning
+the subtree to collect its side. Otherwise combine reports of the
+same group, passing a sole report through unchanged. When a count
+reaches its group size, store the restriction and pass no report.
+With pointers, each merge and count test costs constant time.
+Suppress the temporary traversal root of an unrooted restriction
+if it has degree two. This yields all restrictions in linear time
+or an edge for Lemma~\ref{edge}.
+
+To contract common cherries, orient the unrooted restrictions of
+each group away from the same chosen leaf, excluding that leaf
+from the sibling search. This recovers the unrooted tree by restoring
+the edge to the chosen leaf. In the rooted case use the inherited
+orientation. Process sibling pairs in postorder in the first input.
+Keep for each representative its current vertex in every input.
+A candidate is common exactly when the parent pointers agree within
+each input. On a match replace both representatives by their parent,
+retaining one label and recording the other. A full pass certifies
+agreement by reversing the contractions. Stop at the first mismatch.
+Every check or update costs $O(m)$ and there are $O(n)$ candidates.
+
+To assign arms, mark the path vertices in each restriction and
+traverse the hanging subtrees. Equivalently, in a rooted traversal
+record which of $a,b$ each subtree contains. At a node containing
+just one, the child subtree containing neither is an arm. The
+unassigned outside leaves form the arm toward the traversal root,
+if any. All these traversals are linear since the hanging subtrees
+are disjoint. Inactive labels are ignored. The rooted marker is in
+the arm toward the root. Empty arms after restriction are discarded.
+
+Create children on demand, charging $O(N)$ to each for its
+partition and for comparing and restoring the best witness.
+There is no loop materializing unaffordable children. Expanding
+contracted labels in reverse order restores the partition at the
+parent. The stored input trees with inactive labels ignored
+suffice at every node by composition of restriction. The final
+forest itself can be recovered from one input by another scan.
+The initial order $p_0$ is at least the maximum input order.
+A budget failure here costs just the initial scan. Otherwise the
+node bound with $k=K-p_0\le K-1$ gives the theorem.
+\end{proof}
+
+\section{Verification scope}
+Within each input, component membership is imposed first. For
+labels from the same component let $Q_i(x,y,z,w)$ mean that an edge
+separates $x,y$ from $z,w$ in input $i$. For rooted restrictions
+let $R_i(x,y,z)$ mean that the rooted triple is $xy\mid z$,
+and take $R_i$ constantly false in the unrooted version. On
+repeated arguments use set separation for $Q_i$ and existence of
+a descendant cluster containing $x,y$ but excluding $z$ for the
+rooted test. Validity needs the latter only on distinct triples.
+Within a block require these tests to agree across inputs.
+Between blocks require each pair from one block to be separated
+from each pair from the other in every input. If the two blocks
+are already in different components, declare this test true. For
+Lemma~\ref{edge} the conflict lies in one component of the
+offending input. The cherry arguments use a single restricted
+group.
+
+These tests express the forest conditions. Distinct block spans
+in the same component are disjoint precisely when every pair of
+paths, one per block, is disjoint. This holds exactly when an
+edge separates the two paths.
+For an unrooted block a bipartition with nonsingleton sides is
+an edge split exactly when every pair from one side is separated
+from every pair from the other. This follows by applying the same
+span test to the sides. Singleton splits are forced. Orienting
+splits away from a fixed leaf gives a hierarchy determining the
+tree by inclusion. In a rooted block a proper nonsingleton cluster
+is characterized by all its pairs being sisters against every
+outside leaf. If an outside leaf lay below its least common
+ancestor, a pair drawn from different child subtrees would
+violate that test. The cluster hierarchy again recovers the
+tree. The planted convention is recovered by placing $\rho$
+at the root of its component.
+
+The Lean library \texttt{JointArms} works with these predicates
+and colorings of the labels by blocks. It proves branch coverage
+from the local path and edge properties in Sections 2 and 3.
+It proves deletion symmetry from the cut condition, and restriction
+and expansion of valid colorings from the behavior of quartet
+and triple tests under cherry contraction. When both cherry
+leaves occur in a quartet they must be on the same side of a
+displayed split. When both occur in a rooted triple they are the
+sisters. Tests with only one are unchanged by substitution.
+The library proves the initial order bound from refinement and
+the minimum-witness selection argument of Section 4 given the
+order and lifting properties above. It proves the numerical branch
+bounds and propagates
+correctness and the node bound through a search with valid local
+tests, coverage and charges. It derives the time bound given
+linear aggregate work per node. The tree interpretation, the
+construction of the search and witness lifts, and implementation analysis
+are manuscript arguments. The executable solvers and independent
+edge-cut enumeration are separate.
+
+\begin{thebibliography}{9}
+\bibitem{s} F. Shi, J. Wang, J. Chen, Q. Feng and J. Guo.
+\href{https://doi.org/10.1016/j.tcs.2013.12.025}{Algorithms for
+parameterized maximum agreement forest problem on multiple trees}.
+Theoretical Computer Science, 2014.
+\bibitem{h} F. Shi, J. Chen, Q. Feng and J. Wang.
+\href{https://doi.org/10.1016/j.jcss.2018.03.002}{A parameterized
+algorithm for the Maximum Agreement Forest problem on multiple
+rooted multifurcating trees}. JCSS 97 (2018), 28--44.
+\bibitem{split} D. Mestel, S. Chaplick, S. Kelk and R. Meuwese.
+\href{https://doi.org/10.1016/j.jcss.2026.103800}{Split-or-decompose:
+improved FPT branching algorithms for maximum agreement forests}.
+JCSS, 2026.
+\bibitem{kernel} S. Kelk, L. van Iersel and R. Meuwese.
+\href{https://doi.org/10.7155/jgaa.v30i1.3194}{A kernel for the maximum
+agreement forest problem on multiple binary phylogenetic trees}.
+Journal of Graph Algorithms and Applications, 2026.
+\end{thebibliography}
+\end{document}

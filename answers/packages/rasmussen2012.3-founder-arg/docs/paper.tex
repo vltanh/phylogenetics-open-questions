@@ -1,0 +1,77 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\TV}{\mathrm{TV}}
+\title{A founder-conditioned ancestral recombination graph on a locus tree}
+\author{The-Anh Vu-Le\\Formal Phylogenetics}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+DLCoal forces the ancestry of a daughter locus through one founder at its duplication. We extend the same locus-tree factorization to an ancestral recombination graph on a finite ordered set of sites. Conditioning an entire daughter component on one ancestral carrier gives an exact finite-state bridge with event-level traceback. The model reduces to DLCoal for zero crossover rates. A two-site calculation shows that conditioning the whole graph can change even a single site's coalescence-time law.
+\end{abstract}
+
+\section{The founder condition}
+Rasmussen and Kellis \cite[Discussion, p.~762]{rk} propose replacing the gene tree by an ancestral recombination graph (ARG). Their construction cuts the locus tree at daughter edges, keeping the daughter edge in the daughter component. Each daughter component evolves under a bounded multispecies coalescent (BMC); the original locus has no founder bound. Their Methods, pp.~762--763, join component histories at duplications. This retains the birth--death law for locus histories. At the start of a new locus, all surviving daughter-locus ancestry traces back to one chromosome. With recombination, one ancestor per site can leave those ancestors on several different chromosomes. The one-chromosome endpoint represents the single origin used here.
+
+Fix any finite sampled, dated locus tree from that model, with a mother/daughter orientation, dated samples, and positive daughter stem lengths. Prune locus branches with no sample descendants. At each locus species branches merge backward at speciations. Distinct extant loci evolve independently between duplication boundaries, as in DLCoal. On each finite time interval between deterministic boundaries, active pools have finite constant pair merger rates $\lambda_e>0$ and crossover rates $r_{eb}\ge0$ at the cut $b$ between sites $b$ and $b+1$ of $[\ell]=\{1,\ldots,\ell\}$. Splitting at rate changes allows arbitrary piecewise constant rates. Sites have matching labels between duplicate and donor. The modification concerns crossover within a locus. It retains the locus-tree law and its assumptions about persistent locus copies and interlocus independence.
+
+A carrier in pool $e$ has a nonempty site mask $A\subseteq [\ell]$. A crossover at $b$ replaces $A$ with $A\cap[ b]$ and $A\setminus[b]$ if both are nonempty. A merger of any distinct pair $A,B$ in one pool replaces them by $A\cup B$. Pairs with disjoint masks also merge. A merger creates coalescence at sites shared by the pair and still joins both masks on one chromosome elsewhere. Keep all ancestral material until the relevant founder boundary, even after a site has one remaining copy. At a deterministic boundary insert sampled carriers, unite pools at species divergences, or insert the founder carrier from a daughter component at its duplication. Unions of masks through a daughter component are determined by inputs, so each nonempty daughter contributes a carrier with a deterministic mask at a deterministic point of the mother schedule. The component containing the original locus continues above the root in one ancestral pool with positive constant pair rate and finite constant crossover rates until the process first reaches one carrier. If records of additional ancestry above the marginal roots are unnecessary they can be discarded after constructing the graph.
+
+Unconditioned crossover and merger moves are the ancestry dynamics used in coalescents with recombination. See Griffiths and Marjoram \cite{gm}, and Baumdicker et al. \cite[Table 1 and the ancestry simulation discussion]{bm} for the discrete-coordinate setting and the role of disjoint-carrier mergers. Teshima and Innan \cite[Model and Simulation, Fig.~2]{ti} already model an ARG with crossovers within duplicated sequence in a single population, with copy-number classes, a frequency trajectory and an optional recurrent duplication rate. Thornton \cite[Simulation]{thornton} models crossovers between two copies, with intralocus crossovers excluded. SimPhy \cite[Evolutionary Processes Implemented]{simphy} treats gene histories on general locus trees and explicitly retains the no-intralocus-crossover assumption. The result below supplies the DLCoal component law for arbitrary dated locus trees. It uses a different founder model from a frequency-trajectory coalescent.
+
+\section{Finite-state bridge and exact graph sampling}
+Write $x$ for the tuple of carrier multisets in contemporaneous pools. If $B$ is the sum of mask sizes of all external arrivals in the component, then the total mask mass $\sum_A |A|$ at any instant is at most $B$. Splits preserve that mass and mergers can only decrease it. Boundary operations add at most the mass counted for their arrivals. With $q$ pools the number of possible states is bounded by $\binom{B+q(2^\ell-1)}{B}$. Let $Q_j$ be the finite rate matrix in slice $j$, with all rates summed for transitions to the same multiset. The deterministic boundary gives a row-stochastic routing matrix $D_j$ (including the identity when the last slice has no boundary). Let $z$ be the state consisting of one carrier with the union of all incoming masks in the final daughter pool. The original locus has no terminal conditioning.
+
+\begin{theorem}[Component bridge and DLCoal reduction]\label{thm:model}
+Every nonempty daughter component has positive probability of ending in $z$. Write $K_j=\exp(t_jQ_j)D_j$ for $j=1,\ldots,J$ and set $h_J(x)=\mathbf1\{x=z\}$. Define
+\begin{equation}\label{eq:messages}
+ h_{j-1}(x)=\sum_y K_j(x,y)h_j(y).
+\end{equation}
+The exact conditional endpoint transition in slice $j$ from any state of positive continuation is $K_j(x,y)h_j(y)/h_{j-1}(x)$. Sample slice histories conditionally and join the daughter carrier into the mother process at its duplication time. This specifies a labelled ARG conditional on the locus tree. With all $r_{eb}=0$ and full masks on all samples, the shared site genealogy has the DLCoal law.
+\end{theorem}
+\begin{proof}
+For positive terminal mass, forbid random events before all pools have united on the final daughter stem. Such an event has positive probability since all rates are bounded. A sequence of pair mergers can then combine all existing carriers within that positive-length stem. The probability of no subsequent event before the duplication is positive. This is a terminal condition. In the calculation a state with one complete carrier can still split before the boundary. Equation (\ref{eq:messages}) is the Markov continuation probability, so Bayes' rule gives the conditional transition.
+
+Before a boundary, given post-boundary endpoint $y$, sample the pre-boundary state $w$ with weights $\exp(t_jQ_j)(x,w)D_j(w,y)$. To sample the history conditional on $x,w$, pick $\omega_j>0$ at least the maximum exit rate and let $R_j=I+Q_j/\omega_j$. The virtual step count $N$ has weights $e^{-\omega_jt_j}(\omega_jt_j)^n(R_j^n)(x,w)/n!$. Conditional on $N=n$, sample the discrete $R_j$ bridge and independently sort $n$ uniforms in the slice. This is the finite CTMC uniformization of Hobolth and Stone \cite[Eq.~(2.9) and Algorithm~5]{hs}. Drop virtual steps, and at each real jump select a pair of labelled carriers or a labelled carrier and breakpoint with probabilities proportional to their rates among the events realizing that jump. This reconstructs the labelled graph because the aggregate outgoing rate into each mask state is the same for all histories with those masks. Future conditioning depends only on the resulting mask state, so it does not bias selection between these events.
+
+Run components in descendant-first order. Each daughter carrier attaches to the mother's current pool as an additional carrier, at its deterministic duplication time and with its incoming graph label. Its mask is the deterministic union, so daughter graph details do not change the mother's mask law. A founder in the original ancestral pool is reached almost surely because in any positive time interval the finite chain has a positive probability from each state of reaching one carrier by mergers alone. Time homogeneity and finiteness give a positive lower bound on that probability for every successive time block. The Markov property then bounds the probability of never reaching one carrier by a geometric tail.
+
+With no crossovers, all atoms carry the full mask. Every unordered pair merges at the DLCoal coalescent rate of the current pool. Each daughter condition is then exactly complete coalescence by its duplication time, and the deterministic arrivals from younger duplicates are the usual daughter lineages in the known mother components. Therefore component conditioning and joining give precisely the BMC/MSC decomposition in \cite[Methods, The multilocus coalescent]{rk}. Sampling the original birth--death locus tree before this construction gives an unconditional DLCoal extension with the same zero-rate reduction.
+\end{proof}
+
+\begin{proposition}[Truncation with a conditional error bound]\label{prop:bound}
+If the virtual count in slice $j$ is cut off at $m_j$, put $\epsilon=\sum_j \Prob(\mathrm{Pois}(\omega_j t_j)>m_j)$ and write $h$ for the true terminal probability from the given start. The unnormalized retained terminal probability $\widehat h$ satisfies $0\le h-\widehat h\le\epsilon$. When $\widehat h>0$, the graph distribution computed with truncated slice matrices and renormalization is within $\min(1,\epsilon/h)$ in total variation of the exact graph distribution. Replacing $h$ in the bound by $\widehat h$ gives a bound from the truncated computation.
+\end{proposition}
+\begin{proof}
+The discarded event is that at least one of the independent Poisson slice counts exceeds its cutoff. Its unconditioned probability is at most $\epsilon$ by the union bound. Intersecting with endpoint success gives the lost terminal mass. The truncated conditional distribution of the paths is the true bridge conditioned on having retained counts. This incurs total variation $(h-\widehat h)/h$ on the augmented history. Passing to the labelled graph can only decrease that distance.
+\end{proof}
+
+\begin{proposition}[Single-site bounded laws change]\label{prop:marginal}
+In one pool start with two carriers of both sites, with pair coalescence rate $\lambda>0$ and effective crossover rate $r>0$. Let $\tau$ be the first merger sharing site 1, and $F$ the event that one carrier remains at time $T$. For fixed $0<u<1$, as $T$ decreases to zero,
+\[
+ \Prob(\tau\le uT\mid F)-\frac{1-e^{-\lambda uT}}{1-e^{-\lambda T}}
+    =\tfrac12 r u(1-u)T+O(T^2).
+\]
+The probability of terminal success is $\lambda T+O(T^2)$.
+\end{proposition}
+\begin{proof}
+Every real jump changes the number of carriers by one, so a successful path has an odd number of jumps. Since the rates are bounded, paths with at least three jumps have probability $O(T^3)$. For one jump only, the transition is the merger of the two full carriers at time $s$. Its unnormalized density is $\lambda e^{-(\lambda+2r)s-r(T-s)}$, because the initial total exit rate is $\lambda+2r$ and a single full carrier can split at rate $r$. Thus the numerator at $uT$ and the denominator at $T$ are proportional to $1-e^{-(\lambda+r)uT}$ and $1-e^{-(\lambda+r)T}$ respectively, with additive errors $O(T^3)$ before dividing. The denominator is $\lambda T+O(T^2)$, so the normalized error is $O(T^2)$. The expansion of $(1-e^{-a uT})/(1-e^{-aT})$ is $u+a u(1-u)T/2+O(T^2)$. Set $a=\lambda+r$ for the bridge and $a=\lambda$ for ordinary BMC.
+\end{proof}
+
+A merger followed by a split has positive probability before the deadline and can leave masks $\{1\},\{2\}$ in different carriers. Thus independently enforcing complete coalescence at sites would miss both a terminal constraint and the change in a marginal law. The bridge is intended for small loci or sparse breakpoint models. The finite state bound is combinatorial in sites and carriers. Efficient inference of unknown locus trees from sequence data remains open here.
+
+\begin{thebibliography}{99}
+\bibitem{rk} M. D. Rasmussen and M. Kellis. Unified modeling of gene duplication, loss, and coalescence using a locus tree. \emph{Genome Research} 22, 755--765, 2012. \href{https://doi.org/10.1101/gr.123901.111}{doi:10.1101/gr.123901.111}.
+\bibitem{gm} R. C. Griffiths and P. Marjoram. Ancestral inference from samples of DNA sequences with recombination. \emph{J. Comput. Biol.} 3, 479--502, 1996. \href{https://doi.org/10.1089/cmb.1996.3.479}{doi:10.1089/cmb.1996.3.479}.
+\bibitem{bm} F. Baumdicker et al. Efficient ancestry and mutation simulation with msprime 1.0. \emph{Genetics} 220, iyab229, 2022. \href{https://doi.org/10.1093/genetics/iyab229}{doi:10.1093/genetics/iyab229}.
+\bibitem{ti} K. M. Teshima and H. Innan. The coalescent with selection on copy number variants. \emph{Genetics} 190, 1077--1086, 2012. \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC3296243/}{Publisher full text}.
+\bibitem{thornton} K. Thornton. The neutral coalescent process for recent gene duplications and copy-number variants. \emph{Genetics} 177, 987--1000, 2007. \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC2034660/}{Publisher full text}.
+\bibitem{simphy} D. Mallo, L. de Oliveira Martins and D. Posada. SimPhy: phylogenomic simulation of gene, locus and species trees. \emph{Syst. Biol.} 65, 334--344, 2016. \href{https://doi.org/10.1093/sysbio/syv082}{doi:10.1093/sysbio/syv082}.
+\bibitem{hs} A. Hobolth and E. A. Stone. Simulation from endpoint-conditioned, continuous-time Markov chains on a finite state space. \emph{Ann. Appl. Stat.} 3, 1204--1231, 2009. \href{https://doi.org/10.1214/09-AOAS247}{doi:10.1214/09-AOAS247}.
+\end{thebibliography}
+\end{document}

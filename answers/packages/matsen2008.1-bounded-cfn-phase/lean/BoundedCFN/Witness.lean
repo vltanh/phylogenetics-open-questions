@@ -52,7 +52,7 @@ theorem witness_formula (a b c r : ℝ)
   fin_cases T <;> fin_cases j <;>
     norm_num [weights, balanced, fourier, relabel, base, endpoint,
       midpoint, halfwidth, sig1, sig2, sig3, sig4, commonPoint, Fin.sum_univ_succ]
-  all_goals first | ring | nlinarith [hrel]
+  all_goals first | ring1 | nlinarith [hrel]
 
 theorem common_witness {a b lo c r : ℝ} (hband : Band a b lo c)
     (hr0 : 0 ≤ r) (hr1 : r ≤ 1)

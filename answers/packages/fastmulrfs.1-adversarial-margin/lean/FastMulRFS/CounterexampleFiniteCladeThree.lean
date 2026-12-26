@@ -37,7 +37,7 @@ theorem clade_three_checked_row13 : branchCount branch13 cladeThree true = 30 :=
 
 theorem clade_three_checked_row14 : branchCount branch14 cladeThree true = 30 := by decide +kernel
 
-/-- Original finite count, assembled from exact bounded first-merger rows. -/
+/-- Count by the first merger. -/
 theorem clade_three_checked : sixCount cladeThree true = 135 := by
   rw [sixCount_branches]
   norm_num only [clade_three_checked_row0, clade_three_checked_row1, clade_three_checked_row2, clade_three_checked_row3, clade_three_checked_row4, clade_three_checked_row5, clade_three_checked_row6, clade_three_checked_row7, clade_three_checked_row8, clade_three_checked_row9, clade_three_checked_row10, clade_three_checked_row11, clade_three_checked_row12, clade_three_checked_row13, clade_three_checked_row14]
