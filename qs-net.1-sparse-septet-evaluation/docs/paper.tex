@@ -1,0 +1,413 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\wt}{\omega}
+\title{Sparse QS-Net septet evaluation and certificates for positive full splits}
+\author{Research draft directed by The-Anh Vu-Le\\Prepared with OpenAI Codex}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+QS-Net computes a dense table of $35\binom n7$ weights of $3\mid4$ partial splits,
+identified by its authors as a computational bottleneck. We give an exact sparse replacement.
+Given a dictionary containing only positive rational sextet weights on $s$ distinct six-taxon supports, the replacement uses
+$O(n+s+s(n-6))$ expected dictionary operations and exact arithmetic operations, and
+$O(n+s)$ working storage excluding streamed output. Every positive septet is reported once;
+all unreported weights are zero. No promise of phylogenetic compatibility is required.
+A constant positive sextet table makes all $35\binom n7$ outputs positive, so dense output
+itself precludes a sub-septic worst-case bound. We also classify a four-sextet family and
+exhibit a three-column DNA alignment for which a positive septet extends a zero sextet.
+This corrects a pruning rationale in the paper's six-taxon initialization; the released
+implementation starts from seven taxa and does not make that initialization error.
+For the later full-split stage, we give a complete decoder: every positive split
+with at least four taxa on each side is determined by an anchored triple and a
+minimizing opposite quadruple. There are at most
+$\binom{n-1}{2}\binom{n-3}{4}$ such full splits. A supplied exact reconstruction
+routine verifies these candidates directly; its dense bound is $O(n^{14})$,
+so this characterization is not a dense runtime improvement.
+\end{abstract}
+
+\section{Question and exact objective}
+\textbf{Status: Partial.} The sparse septet stage is resolved in the stated input model.
+Improving the dense QS-Net reconstruction bound remains open in this work.
+
+Tan et al.\ \cite{tan} ask for faster computation of the $3\mid4$ splits used by QS-Net
+(catalogue question \texttt{qs-net.1}). Their implementation explicitly allocates
+$35\binom n7$ septet records \cite{code}. We improve this stage for sparse sextet
+input, with the weights already supplied. A second result characterizes the positive
+balanced full splits and gives a complete candidate algorithm. It does not improve
+the dense runtime of the full pipeline or its alignment preprocessing.
+
+A sextet is an unordered pair $A\mid B$ of disjoint three-element taxon sets.
+Let $w(A\mid B)\in\mathbb Q_{\geq0}$ be its weight, with absent records interpreted as zero. In the
+paper's alignment initializer, $w(A\mid B)$ is the fraction of columns constant on
+$A$ and on $B$, with distinct states on the two sides. Integer site counts may be
+used until the final division by the alignment length.
+
+For seven distinct taxa define
+\begin{align*}
+E_w(a,b,c;d,e,f,g)={}&w(abc\mid def)-w(abg\mid def)+w(abg\mid cde)\\
+&-w(afg\mid cde)+w(afg\mid bcd)-w(efg\mid bcd)+w(efg\mid abc).
+\end{align*}
+Here a string such as $abc$ denotes an unordered set. For $|A|=3$, $|B|=4$,
+with $A\cap B=\varnothing$, the QS-Net formula is
+\begin{equation}\label{eq:septet}
+\wt_w(A\mid B)=\frac12\max\left\{0,
+ \min_{(a,b,c)\in\operatorname{Perm}(A),\ (d,e,f,g)\in\operatorname{Perm}(B)}
+ E_w(a,b,c;d,e,f,g)\right\}.
+\end{equation}
+There are $6\cdot24=144$ orders. Combining equal coefficient rows leaves 72 rows.
+Our exact extraction audit matches those 72 rows, with neither omission nor addition,
+to \texttt{MinSeptet.cpp} at commit
+\texttt{d121ba9cea8105caed4bd0836ec23f8347935646}. The proofs and operation budget below
+allow all 144 orders; correctness does not depend on this constant-factor reduction.
+
+\section{Sparse support generation and exact reporting}
+Let $U$ be the $n$-taxon universe. Define the active six-supports by
+\[
+ \cS=\{A\cup B:w(A\mid B)\ne0\},\qquad s=|\cS|.
+\]
+Each support contains at most ten unordered sextets. The support table and the weight table
+therefore occupy $O(s)$ records. Define the candidate seven-supports by
+\[
+ \cC=\{T\cup\{x\}:T\in\cS,\ x\in U\setminus T\}.
+\]
+
+\begin{lemma}[Zero locality]\label{lem:zero}
+If all sextet weights on a seven-set $Q$ vanish, every septet on $Q$ has weight zero.
+\end{lemma}
+\begin{proof}
+Every term in every expression in \eqref{eq:septet} is a sextet on $Q$.
+All expressions, their minimum, and its nonnegative part are zero.
+\end{proof}
+
+\begin{lemma}[Candidate characterization]\label{lem:candidate}
+For every seven-set $Q\subseteq U$, one has $Q\in\cC$ if and only if some
+$T\in\cS$ is contained in $Q$.
+\end{lemma}
+\begin{proof}
+One implication follows from the definition. Conversely, $|T|=6$ and $|Q|=7$
+imply that $Q\setminus T=\{x\}$ for one $x\in U\setminus T$.
+Then $Q=T\cup\{x\}\in\cC$.
+\end{proof}
+
+A dictionary of active supports permits the following streaming algorithm.
+Taxon labels are integers and all fixed-size keys are stored increasingly.
+For every $T\in\cS$ and every $x\in U\setminus T$, form $Q=T\cup\{x\}$.
+Examine its seven six-subsets and retain this visit only when $T$ is the
+lexicographically least active six-subset of $Q$.
+On a retained visit, evaluate \eqref{eq:septet} for the 35 triples $A\subset Q$,
+with $B=Q\setminus A$, and emit precisely the positive weights.
+No global set of generated seven-sets is maintained.
+
+\begin{theorem}[Exact sparse septet enumeration]\label{thm:algorithm}
+Given the dictionary of nonzero sextet weights, the streaming algorithm emits every positive QS-Net septet exactly once and no zero
+septets. Every unreported septet has weight zero. It makes exactly $s(n-6)$ candidate
+generation visits, and processes at most $s(n-6)$ distinct seven-supports.
+For $n\geq7$, it uses
+\[
+ O(n+s+s(n-6))
+\]
+expected dictionary operations and exact arithmetic operations, and $O(n+s)$ working
+storage excluding output. At most $35\cdot144\cdot7=35280$ sextet-weight probes
+per processed support suffice for the evaluations. Seven active-support probes per
+generation visit suffice for ownership.
+\end{theorem}
+\begin{proof}
+A noncandidate $Q$ contains no active six-support by Lemma~\ref{lem:candidate}.
+Every sextet on $Q$ is therefore zero, and Lemma~\ref{lem:zero} shows that omitting
+$Q$ loses no positive output.
+
+Every candidate $Q$ has at least one active six-subset, so the least one, $T_Q$, exists
+and is unique. A visit survives exactly when its support is $T_Q$.
+For this fixed owner, $Q\setminus T_Q$ contains exactly one taxon, so there is exactly
+one surviving visit. Evaluating all 35 triples on that visit is complete and duplicate free.
+
+Each active support generates precisely $n-6$ visits. Thus there are $s(n-6)$ visits
+and at most that many distinct processed supports. Ownership inspects seven subsets.
+A local expression reads seven weights; at most 144 expressions are evaluated for each
+of 35 triples. The stated probe budget follows. Add $O(n+s)$ input processing; no
+sorting of the outer taxon list or support list is needed. Keys of sizes at most seven
+have constant construction and comparison cost in this model.
+
+The weight dictionary has at most $10s$ entries, the support dictionary has $s$ entries,
+and the taxon list has $n$ entries. The generator holds only its current support, taxon,
+seven-set, constant-size local expression data, and scalar accumulator. Immediate output
+streaming gives the claimed storage bound.
+\end{proof}
+
+The expectation concerns standard hash-table access only. Balanced dictionaries instead
+give a deterministic bound
+$O(n+s+s(n-6)\log(2+s))$, with the same working-space order. Arithmetic is exact;
+these are arithmetic-operation bounds, not unit-cost claims for arbitrarily large integers.
+The reference program retains integer counts and returns twice the unnormalized weight,
+so an $L$-column alignment requires division by $2L$ at output.
+If the input contains $m$ records including explicit zeros or duplicates, add $O(m)$
+for reading and normalization, giving $O(n+m+s(n-6))$ expected time.
+Its included alignment initializer is a transparent small-input reference routine,
+not part of the sparse-stage bound.
+
+\begin{proposition}[Dense output barrier]\label{prop:dense}
+For a constant sextet table $w(A\mid B)=c>0$, every septet weight equals $c/2$.
+Consequently all $35\binom n7$ septets are positive. Any algorithm explicitly reporting
+all positive septets needs that many output records in the dense case.
+\end{proposition}
+\begin{proof}
+Each expression is $c-c+c-c+c-c+c=c$. A seven-set has $\binom73=35$ triples,
+each specifying one distinct $3\mid4$ split. There are $\binom n7$ seven-sets.
+\end{proof}
+Thus the improvement is a sparse, streaming replacement for mandatory dense allocation;
+it is not a claim that the dense seven-taxon output can always be computed in sub-septic time.
+
+\section{A sharp family and the initialization issue}
+Fix $A=\{a,b,c\}$ and $B=\{b_0,b_1,b_2,b_3\}$.
+Consider the four-sextet table
+\[
+ w(A\mid B\setminus\{b_i\})=q_i\geq0\quad(0\leq i\leq3),
+\]
+with every other sextet on $A\cup B$ equal to zero.
+
+\begin{proposition}[Complete star family]\label{prop:star}
+For this table,
+\[
+ \wt_w(A\mid B)=\frac12\min_{i<j}(q_i+q_j).
+\]
+Equivalently, it is half the sum of the two smallest $q_i$. It is positive exactly when
+at most one of the four $q_i$ vanishes.
+\end{proposition}
+\begin{proof}
+In every expression $E_w(a,b,c;d,e,f,g)$, only the first and last terms can be nonzero.
+They are $q_i$ and $q_j$, where $b_i=g$ and $b_j=d$; $i\ne j$.
+All ordered pairs of distinct endpoints occur among the 24 orders of $B$.
+The minimum is therefore $\min_{i<j}(q_i+q_j)$; it is nonnegative, so clipping
+has no effect. The minimum pair sum is the sum of the two smallest entries.
+For nonnegative entries it vanishes exactly when two entries vanish.
+\end{proof}
+
+\begin{proposition}[Literal DNA obstruction]\label{prop:dna}
+For the following three-column alignment, every sextet on taxa $1,\ldots,6$ has zero
+weight, whereas $\wt(123\mid4567)=1/6$:
+\[
+\begin{array}{c|c@{\qquad}c|c}
+\text{taxon}&\text{sequence}&\text{taxon}&\text{sequence}\\\hline
+1&AAA&4&GCC\\
+2&AAA&5&CGC\\
+3&AAA&6&CCG\\
+ &&7&CCC
+\end{array}
+\]
+\end{proposition}
+\begin{proof}
+The only nonzero sextet counts are
+$w(123\mid457)=w(123\mid467)=w(123\mid567)=1$ before division by three.
+All contain taxon 7. Proposition~\ref{prop:star} with $q=(1,1,1,0)$ gives
+unnormalized weight $1/2$, hence normalized weight $1/6$.
+\end{proof}
+
+The paper asserts that a zero sextet cannot extend to a positive split and describes
+six-taxon initialization followed by expansion and zero pruning \cite{tan}.
+Proposition~\ref{prop:dna} disproves that implication for the empirical-weight formula.
+In this example, all initial six-taxon sextets are zero and the positive target has
+its newly added taxon on the four-element side, so it is not among new triples containing
+that taxon. That literal initialization would miss it.
+
+The released implementation makes a different choice: \texttt{GenerateSeptet.cpp}
+constructs all seven-taxon weights; \texttt{ExpandAlignmentMin.cpp} starts from the first
+seven-taxon table, forms eight-taxon splits, and only then prunes. We therefore do not
+claim this example breaks the released full implementation. The sparse algorithm safely
+replaces that initial dense seven-taxon table because it prunes only entire supports
+whose relevant sextet inputs all vanish. The next section gives a separate exact
+characterization of the later full-split phase.
+
+\section{Certificates for positive full splits}
+Write $F(T,D)$ for the septet weight, where $|T|=3$ and $|D|=4$.
+This section permits an arbitrary nonnegative rational table $F$, including one
+obtained by the preceding sparse algorithm. Missing entries are zero.
+For $|E|\geq4$ define
+\[
+ H(T,E)=\min_{D\subseteq E,\ |D|=4}F(T,D),\qquad
+ \Delta(T,D,x)=F(T,D)-H(T,D\cup\{x\}).
+\]
+The source's equations (2)--(4), implemented in \texttt{CalWeiMin.cpp}\ \cite{tan,code}, are
+\begin{align*}
+ W(T,E)&=H(T,E) && (|T|=3),\\
+ G(C,D)&=\min\bigl(\{\Delta(C\setminus\{x\},D,x):x\in C\}
+                 \cup\{\Delta(D\setminus\{y\},C,y):y\in D\}\bigr)
+                    && (|C|=|D|=4),\\
+ W(A,B)&=\min_{C\subseteq A,\ D\subseteq B,\ |C|=|D|=4}G(C,D)
+                    && (|A|,|B|\geq4).
+\end{align*}
+All elementary differences are nonnegative, since $D$ itself occurs in the
+minimum defining $H(T,D\cup\{x\})$. Flattening the two minima in the last
+display gives all $\Delta(T,D,x)$ with $T\subseteq A$, $|T|=3$,
+$x\in A\setminus T$, and $D\subseteq B$, $|D|=4$, together with the
+opposite orientation. The change of indices is $C=T\cup\{x\}$.
+This is the definition \texttt{balancedWeight} in the formal model.
+
+\begin{theorem}[Full-split decoder]\label{thm:decoder}
+Let $A\mid B$ partition $U$, with $|A|,|B|\geq4$ and $W(A,B)>0$.
+Choose any triple $T\subseteq A$ and a quadruple $D\subseteq B$ minimizing
+$F(T,D)$ among the quadruples of $B$. Then
+\[
+ A=T\cup\{x\in U\setminus(T\cup D):
+                 H(T,D\cup\{x\})<F(T,D)\}.
+\]
+Moreover, $F(T,D)>0$.
+\end{theorem}
+\begin{proof}
+For $x\in A\setminus T$, positivity of the full weight implies positivity
+of the term $\Delta(T,D,x)$ belonging to the restriction
+$(T\cup\{x\})\mid D$. Thus the decoder includes $x$.
+For $x\in B\setminus D$, every quadruple of $D\cup\{x\}$ lies in $B$.
+The minimizing choice of $D$ therefore gives
+$H(T,D\cup\{x\})\geq F(T,D)$, so the decoder excludes $x$.
+The taxa of $T$ and $D$ are assigned explicitly to their correct sides.
+Finally $A\setminus T\ne\varnothing$; choose $x$ there. Its positive difference,
+together with $H\geq0$, implies $F(T,D)>0$.
+\end{proof}
+
+\begin{theorem}[Complete polynomial certificate set]\label{thm:fullcount}
+Fix $r\in U$, and orient every balanced full split with $r\in A$.
+Every positive such split has a certificate $(T,D)$ with $r\in T$, $|T|=3$,
+$|D|=4$, $T\cap D=\varnothing$, and $F(T,D)>0$, from which
+Theorem~\ref{thm:decoder} recovers $A$.
+There are at most
+\[
+ C_n=\binom{n-1}{2}\binom{n-3}{4}
+\]
+certificates, and hence at most $C_n$ positive balanced full splits.
+If $P$ is the number of positive anchored septets, the bound improves to $P$.
+\end{theorem}
+\begin{proof}
+Choose the other two members of $T$ within $A\setminus\{r\}$, and then
+choose a minimizing $D$ within $B$; both choices exist. Theorem~\ref{thm:decoder}
+applies. There are $\binom{n-1}{2}$ choices for the anchored triple and
+$\binom{n-3}{4}$ disjoint quadruples. One certificate decodes only one side $A$,
+so the positive sides form a subset of the image of this certificate set.
+Restricting the set to positive entries retains a certificate for every positive
+split and proves the $P$ bound.
+\end{proof}
+
+The executable \texttt{code/reconstruct\_full.py} enumerates the positive anchored
+septets, decodes each side, removes repeated candidates, and evaluates the actual
+$W(A,B)$ before reporting a positive balanced split. Decoding alone is not an
+acceptance test. The same program evaluates $H(T,U\setminus T)$ for every triple
+$T$, giving all positive full splits with minimum side size at least three,
+for $n\geq7$. The separate quartet-based $1\mid m$ and $2\mid m$ formulas are
+outside this routine.
+
+Each decoder uses at most $5n$ table probes, including its initial lookup:
+there are at most $n-7$ outside taxa, and each has five quadruples to test.
+Verification uses at most $48\binom n4^2$ probes per candidate: each
+$4\mid4$ restriction has eight differences, each requiring one base lookup
+and at most five lookups for $H$.
+Thus decoding and verification require at most $5nP$ and
+$48\binom n4^2P$ probes, respectively, with $P\leq C_n$.
+The triple-sided phase adds $O(n^7)$ probes. This yields a dense arithmetic bound
+$O(n^{14})$; it is a complete certificate algorithm, not a faster dense replacement
+for the article's stated bound. With $m_7$ stored septets and $C\leq P$ distinct
+decoded candidates, the implementation uses $O(n+m_7+nC)$ working storage.
+
+The polynomial output bound rules out an exponential-output obstruction for these
+formulas. In particular, constant positive sextet input does not give exponentially
+many positive full splits: it gives constant positive $F$, constant $H$, and hence
+zero $G$. The dense septet-output barrier and the full-split output question are
+different counting problems.
+
+\section{Formal correspondence and reproducibility}
+The Lean project follows the Fischer reference layout. It contains literal unordered
+sextet keys, the seven-term formula, all within-side label orders, insertion-generated
+candidate supports, canonical ownership, count bounds, and the displayed DNA columns.
+The modules \texttt{SparseSeptet.FullDefs} and \texttt{SparseSeptet.Full} additionally
+contain the original larger-split differences, their flattened minimum, the decoder,
+the actual anchored certificate pool, and its cardinality and probe budgets.
+All numbered mathematical results have the following proof targets.
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{.19\linewidth}>{\raggedright\arraybackslash}p{.73\linewidth}}
+\toprule
+Paper & Lean declarations in namespace \texttt{SparseSeptet}\\\midrule
+Lemma~\ref{lem:zero} & \texttt{zero\_table}\\
+Lemma~\ref{lem:candidate} & \texttt{candidate\_iff}\\
+Theorem~\ref{thm:algorithm} & \texttt{sparse\_omission\_exact}, \texttt{unique\_owner},
+\texttt{unique\_extension}, \texttt{candidate\_visits\_exact},
+\texttt{candidate\_count\_bound}, \texttt{evaluation\_budget},
+\texttt{total\_probe\_budget}, \texttt{owner\_probes\_per\_support}\\
+Proposition~\ref{prop:dense} & \texttt{constant\_table}, \texttt{septets\_per\_support},
+\texttt{dense\_output\_count}\\
+Proposition~\ref{prop:star} & \texttt{cycle\_star}, \texttt{star\_formula}, \texttt{star\_positive\_iff};
+\texttt{star\_formula} retains the clip and holds even for signed rational inputs\\
+Proposition~\ref{prop:dna} & \texttt{dna\_star\_bridge}, \texttt{dna\_counterexample},
+\texttt{dna\_zero\_initial\_sextets}\\
+Theorem~\ref{thm:decoder} & \texttt{full\_split\_decoder},
+\texttt{positive\_certificate\_weight} (module \texttt{Full})\\
+Theorem~\ref{thm:fullcount} & \texttt{full\_certificate\_exists},
+\texttt{mem\_full\_certificates}, \texttt{full\_certificate\_count},
+\texttt{positive\_balanced\_covered}, \texttt{positive\_full\_count},
+\texttt{positive\_full\_count\_sparse}, \texttt{positive\_certificate\_count}
+(module \texttt{Full})\\\bottomrule
+\end{tabular}
+\end{center}
+The formal cost model counts candidate visits and local weight probes. Standard dictionary
+and memory accounting connects those counts to the stated implementation bounds; Python's
+interpreter and hash-table implementation are not formalized. The numerical-rank definition
+of ownership accommodates the lexicographic key order used by the reference implementation.
+No theorem assumes the result it is intended to prove.
+The two full-stage probe envelopes are recorded in
+\texttt{full\_decode\_probe\_budget} and \texttt{full\_verification\_probe\_budget}.
+
+The scripts are reviewed drafts with no admitted proof in the proof library. Lean
+elaboration, kernel checking, Comparator, and NanoDa have not been run. Intentional holes
+in the independent Palomar Challenge are separate from the supplied Solution.
+These are prepared verification targets, not a claim of kernel-certified results.
+
+The reference implementation is \texttt{code/sparse\_septets.py}. Run the following
+commands for exact regression checks and the DNA witness, respectively:
+{\small\begin{verbatim}
+python3 checks/verify.py
+python3 code/sparse_septets.py checks/dna_counterexample.json
+python3 checks/verify_full.py
+python3 code/reconstruct_full.py checks/dna_counterexample.json
+\end{verbatim}}
+The independent oracle replays all 144 orders directly rather than
+using the implementation's 72 coefficient rows. Recorded checks include 6,300 local
+comparisons, 256 rational star instances, 1,575 dense positive outputs, canonical-owner
+uniqueness, order-independent input, zero input, and the DNA initialization obstruction.
+The full-stage checks independently replay the source's eight differences on a
+planted positive split with rational perturbations, a constant table, and a zero
+table, and compare all full outputs under opposite anchor orders.
+These finite checks support the arbitrary-order proofs; they do not replace them.
+
+\section{Prior-work boundary and next direction}
+The local formula, the split-weight objective, and the identification of the expensive
+septet stage belong to Tan et al.\ \cite{tan}. Sparse default-zero dictionaries and
+canonical ownership are elementary algorithmic techniques. The contribution here is
+the exact support certificate applying them to all QS-Net septets, the complete streaming
+algorithm and count bounds, and the explicit boundary of the source's zero-extension
+rationale. A targeted literature and repository-PR search found no prior package for
+\texttt{qs-net.1}; this is not an exhaustive historical-priority certificate.
+
+A practical next step is to integrate the sparse table into the released C++ program,
+using on-demand zero returns in subsequent weight queries. The full-split decoder gives
+a completeness certificate and polynomial output bound for the larger-split formulas;
+improving its verification cost remains open. The work remains a partial answer to the
+authors' runtime question. No claim about statistical consistency or network
+identifiability is made here.
+
+\begin{thebibliography}{9}
+\bibitem{tan}
+M. Tan, H. Long, B. Liao, Z. Cao, D. Yuan, G. Tian, J. Zhuang, and J. Yang.
+QS-Net: Reconstructing Phylogenetic Networks Based on Quartet and Sextet.
+\emph{Frontiers in Genetics} 10 (2019), 607.
+\href{https://doi.org/10.3389/fgene.2019.00607}{doi:10.3389/fgene.2019.00607}.
+\bibitem{code}
+Tmyiri. QS-Net reference implementation (2019),
+\href{https://github.com/Tmyiri/QS-Net/tree/d121ba9cea8105caed4bd0836ec23f8347935646/cpp}{pinned C++ sources at commit \texttt{d121ba9}}.
+\end{thebibliography}
+\end{document}
