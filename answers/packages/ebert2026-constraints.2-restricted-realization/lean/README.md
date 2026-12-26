@@ -1,9 +1,10 @@
-# Lean draft
+# RestrictedLCA
 
-Four statements cover the root-partition rules, exclusive binary child
-sets, the Boolean exactly-one gadget, and forcing the Boolean selector
-on an always-feasible input. The paper gives the recursive tree argument
-and the graph bridge and complexity consequences for binary networks.
+Use the pinned Lean toolchain and mathlib revision. Run the checks from this directory.
 
-The four proofs are unfinished. Lake pins the toolchain and Mathlib
-revision. Lean and Comparator compilation were deferred.
+```sh
+lake build
+lake env lean scripts/Audit.lean
+```
+
+[Main](RestrictedLCA/Main.lean) contains the paper targets. [Challenge](palomar/RestrictedLCA/Challenge.lean) imports the definition modules and uses placeholders for comparison. [Solution](palomar/RestrictedLCA/Solution.lean) proves the corresponding statements. [Audit](scripts/Audit.lean) checks the library and Solution declarations for nonstandard axioms and writes TeX label references in `.lake/route_deps.tsv`. The [Comparator configuration](palomar/RestrictedLCA/comparator.json) lists the checked targets and the [alignment](palomar/RestrictedLCA/formalization.yaml) records the proof scope.
