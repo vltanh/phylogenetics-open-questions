@@ -1,0 +1,127 @@
+[
+  {
+    "module": "BoundedDup.LCA",
+    "name": "rootImage_greatest_prefix",
+    "header": "theorem rootImage_greatest_prefix {α : Type*} (loc : α → Path) (g : Tree α) (p : Path) :\n    Prefix p (rootImage loc g) ↔ ∀ a ∈ leaves g, Prefix p (loc a)"
+  },
+  {
+    "module": "BoundedDup.LCA",
+    "name": "shared_label_forces_duplication",
+    "header": "theorem shared_label_forces_duplication {α : Type*} (loc : α → Path)\n    (l r : Tree α) (a : α) (hl : a ∈ leaves l) (hr : a ∈ leaves r) :\n    event loc l r = 1"
+  },
+  {
+    "module": "BoundedDup.Composition",
+    "name": "composition_cost",
+    "header": "theorem composition_cost {α : Type*} (b : Tree (Tree α)) (h : OverlapPlan b)\n    (loc : α → Path) : cost loc (flatten b) = forestCost loc b + innerCount b"
+  },
+  {
+    "module": "BoundedDup.Composition",
+    "name": "common_label_cost",
+    "header": "theorem common_label_cost {α : Type*} (b : Tree (Tree α)) (a : α)\n    (h : CommonLabel a b) (loc : α → Path) :\n    cost loc (flatten b) = forestCost loc b + (leafCount b - 1)"
+  },
+  {
+    "module": "BoundedDup.Composition",
+    "name": "flatten_leafCount",
+    "header": "theorem flatten_leafCount {α : Type*} (b : Tree (Tree α)) :\n    leafCount (flatten b) = leafSum leafCount b"
+  },
+  {
+    "module": "BoundedDup.Composition",
+    "name": "flatten_copies",
+    "header": "theorem flatten_copies {α : Type*} [DecidableEq α] (b : Tree (Tree α)) (a : α) :\n    copies a (flatten b) = leafSum (copies a) b"
+  },
+  {
+    "module": "BoundedDup.Composition",
+    "name": "multiplicity_bound",
+    "header": "theorem multiplicity_bound {α : Type*} [DecidableEq α] (b : Tree (Tree α))\n    (h : All Unique b) (a : α) : copies a (flatten b) ≤ leafCount b"
+  },
+  {
+    "module": "BoundedDup.Composition",
+    "name": "five_tree_transfer",
+    "header": "theorem five_tree_transfer {α : Type*} [DecidableEq α] (b : Tree (Tree α))\n    (a : α) (ha : CommonLabel a b) (hu : All Unique b) (hf : leafCount b = 5)\n    (loc : α → Path) :\n    cost loc (flatten b) = forestCost loc b + 4 ∧\n      ∀ x, copies x (flatten b) ≤ 5"
+  },
+  {
+    "module": "BoundedDup.Reduction",
+    "name": "threshold_equivalence",
+    "header": "theorem threshold_equivalence {α : Type*} (b : Tree (Tree α)) (h : OverlapPlan b)\n    (D : Set (α → Path)) (k : ℕ) :\n    (∃ loc ∈ D, cost loc (flatten b) ≤ k + innerCount b) ↔\n      ∃ loc ∈ D, forestCost loc b ≤ k"
+  },
+  {
+    "module": "BoundedDup.Reduction",
+    "name": "minimizers_equivalence",
+    "header": "theorem minimizers_equivalence {α : Type*} (b : Tree (Tree α)) (h : OverlapPlan b)\n    (D : Set (α → Path)) (loc : α → Path) :\n    Minimizes D (fun s => cost s (flatten b)) loc ↔\n      Minimizes D (fun s => forestCost s b) loc"
+  },
+  {
+    "module": "BoundedDup.Reduction",
+    "name": "minimum_value_equivalence",
+    "header": "theorem minimum_value_equivalence {α : Type*} (b : Tree (Tree α))\n    (h : OverlapPlan b) (D : Set (α → Path)) (k : ℕ) :\n    MinimumValue D (fun s => cost s (flatten b)) (k + innerCount b) ↔\n      MinimumValue D (fun s => forestCost s b) k"
+  },
+  {
+    "module": "BoundedDup.Reduction",
+    "name": "excess_cost_preserved",
+    "header": "theorem excess_cost_preserved {α : Type*} (b : Tree (Tree α)) (h : OverlapPlan b)\n    (loc : α → Path) (k : ℕ) :\n    cost loc (flatten b) - (k + innerCount b) = forestCost loc b - k"
+  },
+  {
+    "module": "BoundedDup.Reduction",
+    "name": "offset_optimum_bound",
+    "header": "theorem offset_optimum_bound (k c : ℕ) (hk : 0 < k) : k + c ≤ (c + 1) * k"
+  },
+  {
+    "module": "BoundedDup.Reduction",
+    "name": "approximation_transfer",
+    "header": "theorem approximation_transfer {α : Type*} (b : Tree (Tree α)) (h : OverlapPlan b)\n    (loc : α → Path) (k : ℕ) (hk : 0 < k) (ε : ℝ) (hε : 0 ≤ ε)\n    (ha : (cost loc (flatten b) : ℝ) ≤\n      (1 + ε) * ((k : ℝ) + (innerCount b : ℝ))) :\n    (forestCost loc b : ℝ) ≤ (1 + (leafCount b : ℝ) * ε) * (k : ℝ)"
+  },
+  {
+    "module": "BoundedDup.Reduction",
+    "name": "five_tree_decision",
+    "header": "theorem five_tree_decision {α : Type*} [DecidableEq α] (b : Tree (Tree α))\n    (a : α) (ha : CommonLabel a b) (hu : All Unique b) (hf : leafCount b = 5)\n    (D : Set (α → Path)) (k : ℕ) :\n    ((∃ loc ∈ D, cost loc (flatten b) ≤ k + 4) ↔\n      ∃ loc ∈ D, forestCost loc b ≤ k) ∧\n      (∀ x, copies x (flatten b) ≤ 5)"
+  },
+  {
+    "module": "BoundedDup.Unique",
+    "name": "ownLoc_is_leafPath",
+    "header": "theorem ownLoc_is_leafPath {α : Type*} [DecidableEq α] (t : Tree α) (h : Unique t)\n    (a : α) (ha : a ∈ leaves t) : (a, ownLoc t a) ∈ leafPaths t"
+  },
+  {
+    "module": "BoundedDup.Unique",
+    "name": "unique_self_cost_zero",
+    "header": "theorem unique_self_cost_zero {α : Type*} [DecidableEq α] (t : Tree α)\n    (h : Unique t) : cost (ownLoc t) t = 0"
+  },
+  {
+    "module": "BoundedDup.Unique",
+    "name": "unique_minimum_zero",
+    "header": "theorem unique_minimum_zero {α : Type*} [DecidableEq α] (t : Tree α) (h : Unique t) :\n    MinimumValue (SpeciesCodes (leaves t).toFinset) (fun loc => cost loc t) 0"
+  },
+  {
+    "module": "BoundedDup.Expansion",
+    "name": "expansion_injective",
+    "header": "theorem expansion_injective (e : Path) : Function.Injective (expand e)"
+  },
+  {
+    "module": "BoundedDup.Expansion",
+    "name": "expansion_lcp",
+    "header": "theorem expansion_lcp (e p q : Path) :\n    expand e (lcp p q) = lcp (expand e p) (expand e q)"
+  },
+  {
+    "module": "BoundedDup.Expansion",
+    "name": "cost_expansion",
+    "header": "theorem cost_expansion {α : Type*} (e : Path) (loc : α → Path) (g : Tree α) :\n    cost (fun a => expand e (loc a)) g = cost loc g"
+  },
+  {
+    "module": "BoundedDup.Expansion",
+    "name": "cost_expansions",
+    "header": "theorem cost_expansions {α : Type*} (es : List Path) (loc : α → Path) (g : Tree α) :\n    cost (fun a => expandMany es (loc a)) g = cost loc g"
+  },
+  {
+    "module": "BoundedDup.Apparent",
+    "name": "unique_apparent_zero",
+    "header": "theorem unique_apparent_zero {α : Type*} [DecidableEq α] (t : Tree α)\n    (h : Unique t) : apparentCount t = 0"
+  },
+  {
+    "module": "BoundedDup.Apparent",
+    "name": "composition_apparent",
+    "header": "theorem composition_apparent {α : Type*} [DecidableEq α] (b : Tree (Tree α))\n    (h : OverlapPlan b) :\n    apparentCount (flatten b) = leafSum apparentCount b + innerCount b"
+  },
+  {
+    "module": "BoundedDup.Apparent",
+    "name": "five_tree_apparent",
+    "header": "theorem five_tree_apparent {α : Type*} [DecidableEq α] (b : Tree (Tree α))\n    (a : α) (ha : CommonLabel a b) (hu : All Unique b) (hf : leafCount b = 5) :\n    apparentCount (flatten b) = 4"
+  }
+]

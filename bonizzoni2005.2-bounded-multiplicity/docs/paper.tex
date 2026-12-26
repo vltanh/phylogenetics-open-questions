@@ -1,0 +1,365 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,array}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\dc}{d}
+\newcommand{\OPT}{\operatorname{OPT}}
+\newcommand{\LCA}{\operatorname{LCA}}
+\title{From a shared-taxon gene forest to one bounded-copy tree\\
+\large A consequence for the 2005 duplication-parsimony question}
+\author{Research draft prepared for The-Anh Vu-Le\\
+\small with OpenAI ChatGPT research and formalization assistance}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{center}
+\textbf{Status: Partial.}\quad Conventional LCA duplication parsimony.\\
+\small Source-reviewed, uncompiled Lean draft; independent human review pending.
+\end{center}
+
+\begin{abstract}
+Blin et al. proved in 2014 that minimizing the total duplication cost of five
+uniquely labelled gene trees is APX-hard. We make explicit its consequence
+for one gene tree with bounded label multiplicity. If several input trees
+share a species, joining them under any binary backbone adds exactly one
+unavoidable duplication at every joining vertex, independently of the
+species tree. A forest of five trees therefore becomes one tree with at
+most five copies of every species and exactly four extra duplications.
+This gives NP-completeness and APX-hardness for the conventional single-tree
+problem with multiplicity at most five, even with exactly four apparent
+duplications. It preserves every minimizer and
+every additive approximation error. The construction also applies to
+joining plans with different overlap witnesses. The complexity conclusion
+is an explicit corollary of published hardness, not a new hardness
+framework. Multiplicities two through four and the distinct weak-map MDMT
+problem are not resolved here.
+\end{abstract}
+
+\section{Question and model}
+
+The catalogue entry \texttt{bonizzoni2005.2} attributes to Section~7 of
+Bonizzoni, Della Vedova and Dondi~\cite{bdv} a question about uniquely
+labelled inputs and bounded occurrences of a label. Its quoted acronym
+``MDT'' is not defined in the catalogue's source audit. The accessible
+author-posted conference version distinguishes two optimization problems:
+MDP, using the conventional LCA map, and MDMT, optimizing a weaker
+inclusion-preserving map as well as the species tree. We address MDP.
+The result must not be transferred to MDMT merely because the two use
+the word duplication. The latter objective can charge fewer events than
+the LCA objective; the repository already has a separate partial MDMT
+investigation.
+
+All trees here are finite, rooted and binary. A gene tree $G$ has species
+labels at its leaves, with repetition allowed. Write $\Lambda(G)$ for
+the set of leaf occurrences, $L(G)$ for the set of its species labels,
+and $m_G(a)$ for the number of its leaves labelled $a$.
+A species tree $S$ has each of its species labels exactly once.
+For a gene vertex $v$, $M_S(v)$ is the LCA in $S$ of all species below $v$.
+An internal gene vertex with children $u,w$ is a duplication precisely when
+\[
+ M_S(v)=M_S(u)\quad\text{or}\quad M_S(v)=M_S(w).
+\]
+A vertex is an \emph{apparent duplication} when its two child species
+sets intersect; write $A(G)$ for their number. Let $\dc(G,S)$ count
+the LCA-duplication vertices, once each. For the list of input trees
+$\mathcal F=(G_1,\ldots,G_q)$, with $q\ge1$, put
+$\dc(\mathcal F,S)=\sum_i\dc(G_i,S)$ and $X=\bigcup_i L(G_i)$.
+The feasible species topologies have exactly $X$ as their label set.
+Allowing extra, unused species gives the same optimization problem, by
+Lemma~\ref{lem:unused} below.
+
+The known five-tree theorem~\cite[Theorem~1]{blin} already settles the
+forest interpretation of the bounded-input question. The additional point
+needed for the literal single-tree interpretation is an objective-preserving
+composition. It is short and uses the familiar apparent-duplication
+observation~\cite{lafond}.
+
+\section{A composition with a constant objective shift}
+
+Choose arbitrary left/right coordinates on $S$. A vertex is its binary
+word from the root, ancestry is the prefix order, and an LCA is the longest
+common prefix. This is the primitive representation in the Lean draft.
+The recursive root image is proved to be the greatest common prefix of
+all descendant leaf addresses, rather than assumed to have that property.
+
+\begin{lemma}[Shared species]\label{lem:shared}
+If $L(A)\cap L(B)\ne\varnothing$, the new root of the gene tree
+$(A,B)$ is a duplication for every feasible species tree.
+\end{lemma}
+\begin{proof}
+Choose $a\in L(A)\cap L(B)$. Both root images lie on the root-to-$a$
+path of $S$, and so they are comparable. The LCA of two comparable
+vertices is one of them. This is exactly the duplication predicate.
+In address coordinates, both root words are prefixes of the address of
+$a$; two prefixes of one word are comparable.
+\end{proof}
+
+A \emph{joining plan} is a rooted binary tree $B$ whose $q$ leaf
+occurrences are the input trees. Replacing each leaf by its corresponding
+gene tree produces $J(B)$. A plan is an \emph{overlap plan} if, at every
+internal vertex of $B$, the species appearing in the two child
+subfamilies intersect. The witnessing species can differ from vertex to
+vertex. This is a property of the actual input label sets.
+
+\begin{theorem}[Exact composition]\label{thm:compose}
+For every overlap plan $B$ and every species tree $S$ on $X$,
+\[
+ \dc(J(B),S)=\dc(\mathcal F,S)+q-1.                 \tag{1}
+\]
+For each species $a$,
+\[
+ m_{J(B)}(a)=\sum_{i=1}^q m_{G_i}(a),\qquad
+ |\Lambda(J(B))|=\sum_{i=1}^q|\Lambda(G_i)|.       \tag{2}
+\]
+In particular, if each input tree is uniquely labelled, every species
+occurs at most $q$ times in $J(B)$. If all input trees share one species,
+every binary joining plan is an overlap plan. Moreover,
+$A(J(B))=\sum_i A(G_i)+q-1$, so for uniquely labelled input trees
+$A(J(B))=q-1$.
+\end{theorem}
+\begin{proof}
+The images and event predicates of vertices inside each $G_i$ depend only
+on their descendant species and $S$, so attaching the tree below a new
+root does not change them. Each of the $q-1$ new internal vertices is a
+duplication by Lemma~\ref{lem:shared}. Equivalently, induction on $B$
+adds the two child identities and one event. The same induction gives
+(2), since no leaf is removed, relabelled or duplicated. Summing the
+per-input bound $m_{G_i}(a)\le1$ proves the multiplicity bound.
+If a species occurs in every input tree, it witnesses the overlap at
+each joining vertex. All those vertices are apparent duplications by
+definition. Every old vertex retains its two child species sets, proving
+the apparent-count identity; a uniquely labelled tree has no intersecting
+child sets.
+\end{proof}
+
+The construction needs $q-1$ new vertices and no new species.
+Its mathematical input/output size is linear. A serialized tree has
+linear size in the total number of input vertices.
+
+There is a useful extension of the common-species case. Form the graph on
+input-tree occurrences with an edge when the two species sets intersect.
+If this graph is connected, traverse a spanning tree from a chosen root.
+Join each newly visited tree to the current aggregate; its parent in the
+traversal supplies a shared species. This constructs an overlap plan.
+The supplied program uses the equivalent breadth-first traversal of the
+tree--species incidence graph and emits the shared-species certificate
+for every join. The formal guarantee is Theorem~\ref{thm:compose} for
+every such certificate; the Python traversal itself is not extracted or
+verified Lean code. For example, $(a,b),(b,c),(c,d)$ admit this
+construction although no species occurs in all three trees.
+
+\begin{corollary}[Solutions and approximation errors]\label{cor:solutions}
+Fix an overlap plan, and put $c=q-1$. For every threshold $k\ge0$,
+\[
+ \exists S:\dc(J(B),S)\le k+c
+ \quad\Longleftrightarrow\quad
+ \exists S:\dc(\mathcal F,S)\le k.
+\]
+The two problems have the same set of minimizing species topologies,
+their optimum values differ by $c$, and for every feasible $S$,
+\[
+ \dc(J(B),S)-\OPT(J(B))
+   =\dc(\mathcal F,S)-\OPT(\mathcal F).
+\]
+If $\OPT(\mathcal F)=k\ge1$, a $(1+\varepsilon)$ approximation for the
+joined tree is a $(1+q\varepsilon)$ approximation for the forest,
+for every $\varepsilon\ge0$.
+\end{corollary}
+\begin{proof}
+All assertions follow pointwise from (1), with the same species-tree
+domain on both sides. For the last assertion, writing $f=\dc(\mathcal F,S)$,
+\[
+ f+c\le(1+\varepsilon)(k+c)
+ \quad\Longrightarrow\quad
+ f\le k+\varepsilon(k+c)\le (1+q\varepsilon)k,
+\]
+because $c=q-1\ge0$ and $k\ge1$.
+\end{proof}
+
+\begin{lemma}[Unused species]\label{lem:unused}
+Deleting species outside $X$ from a species tree, then suppressing unary
+vertices, preserves the duplication score of every gene tree on a subset
+of $X$. Thus source species-tree conventions allowing supersets of $X$
+and the exact-$X$ convention above have identical optimum values.
+\end{lemma}
+\begin{proof}
+Every LCA used by a gene vertex survives the restriction: a singleton
+LCA is a retained species leaf, and a nonsingleton LCA has retained
+descendants in both of its child branches. Different used LCA vertices
+therefore remain different, and equal ones remain equal.
+
+One may express the same proof locally. Restoring an unused branch at
+address $e$ inserts a binary parent, with the old subtree on its left.
+On retained addresses this is the map $E_e$ that inserts one $0$ immediately
+after the prefix $e$, leaving words not extending $e$ unchanged.
+Words properly shorter than $e$ are also unchanged. Direct induction on
+$e$ proves that $E_e$ is injective and preserves longest common prefixes.
+It consequently preserves every duplication equality test and every
+score. Iteration handles any finite restoration sequence, including
+insertions above the root. The Lean draft proves these local and iterated
+address identities. Identifying ordinary pruning with such a restoration
+sequence is the standard coordinate interpretation used here.
+\end{proof}
+
+\section{The bounded-copy consequence}
+
+\begin{corollary}[Five copies suffice for hardness]\label{cor:hard}
+In the conventional LCA model, minimizing $\dc(G,S)$ for a single
+binary gene tree $G$ is APX-hard even when $m_G(a)\le5$ for every
+species $a$, even when $A(G)=4$. Its threshold decision version on this
+class is NP-complete.
+Consequently the same statements hold for every fixed multiplicity
+bound $b\ge5$. In contrast, a uniquely labelled input has optimum zero.
+\end{corollary}
+\begin{proof}
+Use the five-tree hard family of Blin et al.~\cite[Section~3]{blin}.
+Their Lemma~1 makes each tree uniquely labelled. Their construction
+retains the scaffold labels $f_1,\ldots,f_{|V|+1}$ in all five trees
+(the order differs in $T_5$), so they share a species. Join those five
+trees under any binary backbone. Theorem~\ref{thm:compose} gives at most
+five occurrences of each label, exactly four apparent duplications,
+and the pointwise identity
+\[
+ \dc(J(B),S)=\dc(\mathcal F,S)+4.
+\]
+Lemma~\ref{lem:unused} aligns the source's permissible species supersets
+with the exact union convention. The map $K\mapsto K+4$ and the identity
+map on species-tree solutions give a polynomial decision reduction.
+Membership in NP follows by guessing a binary species tree on $X$ and
+computing all gene LCAs and the duplication count in polynomial time.
+
+For completeness, the additive shift also transfers APX-hardness.
+On the published nonempty cubic-graph source family the forest optimum
+is positive. Indeed, Lemma~4 of~\cite{blin} with $p=0$ would turn any
+score at most $5|V|+3|E|$ into an empty vertex cover, impossible for
+such a graph. If $k=\OPT(\mathcal F)\ge1$, then
+$\OPT(J(B))=k+4\le5k$. The identity solution map preserves additive
+excess exactly, by Corollary~\ref{cor:solutions}. These are the two
+L-reduction inequalities with constants $\alpha=5$, $\beta=1$.
+Composition with the published L-reduction proves APX-hardness.
+The four apparent duplications are exactly the joining-backbone vertices;
+any fixed binary shape for that backbone works. The input family for
+bound five is contained in every class with bound
+$b\ge5$. Finally, when $G$ is uniquely labelled, take $S=G$; each gene
+vertex maps to itself and every internal vertex is a speciation.
+\end{proof}
+
+The initial NP-hardness and the five-tree APX-hardness are prior work;
+the contribution of this note is to expose and certify the exact
+single-tree bridge. Bansal and Shamir~\cite{bansal} give other hardness
+results for gene-duplication inference, but they do not provide the
+constant-copy argument used here. Targeted title, acronym and
+bounded-multiplicity searches did not identify an explicit later
+single-tree statement. This bounded search does not establish priority,
+and no originality claim is needed for the corollary.
+
+The note does not settle the multiplicity-two, -three or -four classes.
+The bound on apparent duplications gives a separate consequence: the parameter consisting only of the number of apparent
+duplications cannot yield an FPT algorithm unless $P=NP$, because hardness
+already holds at value four. We make no claim about exemplar-constrained
+variants, weak-map MDMT, duplication-loss, transfer,
+or incomplete-lineage-sorting objectives. The catalogue question is
+therefore marked \emph{Partial}, with the conventional bounded-copy
+negative answer recorded as a consequence of the literature.
+
+\section{Formal correspondence and verification}
+
+The Lean source uses primitive binary gene/species trees and binary
+addresses. The function \texttt{ownLoc} gives the actual leaf addresses
+of a uniquely labelled species tree, with membership in its leaf-address
+list proved explicitly. \texttt{SpeciesCodes} is the set of these codes
+for all species trees on $X$. The principal reduction statements are
+stronger than necessary: they hold for every label-to-address map and
+every chosen domain of maps, hence for \texttt{SpeciesCodes} in particular.
+No duplication event at a joining vertex is an assumed input.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.65\linewidth}}
+\toprule
+Paper content & Lean declarations in \texttt{BoundedDup}\\
+\midrule
+LCA interpretation and Lemma~\ref{lem:shared} &
+\texttt{rootImage\_greatest\_prefix},
+\texttt{shared\_label\_forces\_duplication}\\
+Theorem~\ref{thm:compose} &
+\texttt{composition\_cost}, \texttt{common\_label\_cost},
+\texttt{flatten\_leafCount}, \texttt{flatten\_copies},
+\texttt{multiplicity\_bound}, \texttt{composition\_apparent}\\
+Corollary~\ref{cor:solutions} &
+\texttt{threshold\_equivalence}, \texttt{minimizers\_equivalence},
+\texttt{minimum\_value\_equivalence},
+\texttt{excess\_cost\_preserved}, \texttt{approximation\_transfer}\\
+Lemma~\ref{lem:unused}, address identities &
+\texttt{expansion\_injective}, \texttt{expansion\_lcp},
+\texttt{cost\_expansion}, \texttt{cost\_expansions}\\
+Corollary~\ref{cor:hard}, exact reduction &
+\texttt{five\_tree\_transfer}, \texttt{five\_tree\_decision},
+\texttt{offset\_optimum\_bound}, \texttt{five\_tree\_apparent}\\
+Corollary~\ref{cor:hard}, unique-label boundary &
+\texttt{ownLoc\_is\_leafPath}, \texttt{unique\_self\_cost\_zero},
+\texttt{unique\_minimum\_zero}, \texttt{unique\_apparent\_zero}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The published source construction and hardness theorem, the conventional
+complexity-class definitions and membership accounting, ordinary
+pruning-to-address identification, and Python data-structure/runtime
+correctness are explicit paper-level dependencies. They are not claimed
+as newly formalized complexity theory. All new LCA and reduction
+identities in the table have complete proof drafts, with no proof holes
+outside the intentional standalone Challenge. The accompanying Solution
+has exactly matching statements. Lean/Mathlib are pinned to
+\texttt{v4.37.0-rc1}.
+
+The independent checker constructs species trees as explicit vertex and
+parent-pointer graphs, finds LCAs by ancestor-set intersection, and
+compares the resulting scores with the separate address implementation.
+It checks 59,375 objective identities across 4,775 instances, all
+minimizer sets and additive errors on those finite domains, 18,048
+threshold comparisons, 480 five-copy instances, 2,733 connected forests,
+642 disconnected rejections, 1,070 unique-label zero-score cases and
+14,088 exact-rational approximation implications. There are also 4,775 apparent-count checks and 3,452 unused-species
+insertion checks for the source-model bridge; exact counts are in
+\texttt{checks/results.json}. These are corroboration, not proofs of
+the unbounded statements.
+
+No Lean compilation, elaboration, kernel axiom extraction, Comparator,
+NanoDa run, external submission, acceptance, author endorsement or human
+proof review is claimed. The paper and sources are a reviewable research
+package, prepared for subsequent machine checking and Palomar submission.
+
+\footnotesize
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}
+\bibitem{bdv}
+P. Bonizzoni, G. Della Vedova and R. Dondi.
+Reconciling a gene tree to a species tree under the duplication cost model.
+\emph{Theoretical Computer Science} 347 (2005), 36--53.
+\href{https://doi.org/10.1016/j.tcs.2005.05.016}{doi:10.1016/j.tcs.2005.05.016}.
+Accessible author-posted conference version:
+\emph{Reconciling Gene Trees to a Species Tree}, CIAC 2003, pp.~120--131,
+\href{https://www.academia.edu/14815572/Reconciling_a_gene_tree_to_a_species_tree_under_the_duplication_cost_model}{author page}.
+\bibitem{blin}
+G. Blin, P. Bonizzoni, R. Dondi, R. Rizzi and F. Sikora.
+Complexity insights of the Minimum Duplication problem.
+\emph{Theoretical Computer Science} 530 (2014), 66--79.
+\href{https://doi.org/10.1016/j.tcs.2014.02.025}{doi:10.1016/j.tcs.2014.02.025}.
+\href{https://boa.unimib.it/retrieve/handle/10281/59865/89489/1-s2.0-S0304397514001315-main.pdf}{Open publisher manuscript}.
+\bibitem{bansal}
+M. S. Bansal and R. Shamir.
+A note on the fixed parameter tractability of the gene-duplication problem.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+8 (2011), 848--850.
+\href{https://doi.org/10.1109/TCBB.2010.74}{doi:10.1109/TCBB.2010.74}.
+\bibitem{lafond}
+M. Lafond, K. M. Swenson and N. El-Mabrouk.
+Gene tree correction for reconciliation and species tree inference.
+\emph{Algorithms for Molecular Biology} 7 (2012), 31.
+\href{https://doi.org/10.1186/1748-7188-7-31}{doi:10.1186/1748-7188-7-31}.
+\end{thebibliography}
+\end{document}
