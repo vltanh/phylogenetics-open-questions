@@ -3,7 +3,7 @@
 from itertools import combinations, product
 
 from reduction import (Builder, Network, boolean_constraints, boolean_relation, build_instance,
-                       construct_witness, decode_master_colors, sorted_triples, triple, truth)
+                       construct_witness, decode_master_colors, triple, truth)
 
 
 def check_witnesses():
@@ -24,11 +24,14 @@ def check_witnesses():
                 counts[0] += 1
                 if not expected:
                     continue
-                for style, degree in (("level-one", 2), ("tree", 2), ("tree", 3), ("tree", 5)):
+                for style, degree in (("level-one", 2), ("reduced", 2), ("tree", 2),
+                                      ("tree", 3), ("tree", 5), ("fixed-level", 2),
+                                      ("fixed-level", 4)):
                     inst = build_instance(n, clauses, style, degree)
                     assert not inst.required & inst.forbidden
                     witness = construct_witness(inst, assignment)
                     assert {v for v in witness.parents if v not in witness.children} == set(inst.labels)
+                    assert set(inst.labels) == {u for q in inst.required | inst.forbidden for u in q}
                     assert witness.agreeing(inst), (style, clauses, assignment)
                     assert decode_master_colors(inst, witness) == {
                         ref: truth(ref, assignment) for ref in inst.masters
@@ -41,9 +44,18 @@ def check_witnesses():
                             assert len(witness.children[v]) == 1
                         else:
                             if v in witness.children:
-                                assert 2 <= len(witness.children[v]) <= degree
+                                maxdegree = degree if style == "tree" else 2
+                                assert 2 <= len(witness.children[v]) <= maxdegree
                             assert len(parents) == (v != witness.root)
-                    assert sum(len(p) == 2 for p in witness.parents.values()) == (style == "level-one")
+                    expected_hybrids = degree if style == "fixed-level" else int(style != "tree")
+                    assert sum(len(p) == 2 for p in witness.parents.values()) == expected_hybrids
+                    if style == "fixed-level":
+                        assert witness.lca(2, 5) is None
+                        assert not witness.displays(2, 5, 3 * degree)
+                    for children in witness.children.values():
+                        assert any(len(witness.parents[v]) == 1 for v in children)
+                        for x, y in combinations(children, 2):
+                            assert x not in witness.ancestors(y) and y not in witness.ancestors(x)
                     counts[1] += 1
     return counts
 
@@ -81,9 +93,7 @@ def projected_blob(arms, placements):
 def check_anchor():
     a, b, d, s, x = range(5)
     required = (triple(s, a, b), triple(a, d, s))
-    forbidden = sorted_triples(a, b, d) + (
-        triple(a, b, x), triple(a, d, x), triple(b, d, x), triple(d, x, a),
-    )
+    forbidden = (triple(a, d, b), triple(a, d, x), triple(d, x, a))
     tested, passed = 0, 0
     for left, right in product((1, 2), repeat=2):
         positions = (
@@ -105,6 +115,10 @@ def check_anchor():
 
 
 def main():
+    fano = [(1, 2, 3), (1, 4, 5), (1, 6, 7), (2, 4, 6), (2, 5, 7), (3, 4, 7), (3, 5, 6)]
+    rows = boolean_constraints(7, fano)
+    assert all(not all(boolean_relation(*(truth(ref, assignment) for ref in row)) for row in rows)
+               for assignment in product((False, True), repeat=7))
     tested, witnesses = check_witnesses()
     arrangements, anchored = check_anchor()
     print(f"{tested} Boolean comparisons, {witnesses} agreeing witnesses, "

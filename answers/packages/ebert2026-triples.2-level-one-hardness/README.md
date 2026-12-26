@@ -1,24 +1,24 @@
-# Required and forbidden LCA triples are NP-complete at level one
+# Required and forbidden LCA triples at bounded level
 
-Draft answer to `ebert2026-triples.2`, the restriction question in Section 7 of [Ebert, Lindeberg and Hellmuth](https://arxiv.org/abs/2606.24415).
+[The manuscript](docs/paper.pdf) studies the restriction question in Section 7 of [Ebert, Lindeberg and Hellmuth](https://arxiv.org/abs/2606.24415). Under their condition (T1), a rooted triple has a unique LCA for each pair, equal cross LCAs and a close-pair LCA strictly below them.
 
-Deciding agreement is NP-complete for semi-binary level-one phylogenetic networks, where reticulations have indegree two and outdegree one. The reduction uses two required triples. It also proves hardness for binary level-one networks and for binary normal networks with exactly one reticulation. It uses the source's LCA test, with three unique pairwise LCAs and equal cross-pair LCAs above the close pair LCA.
+Deciding agreement is NP-complete for rooted cactus networks, including the semi-binary and binary level-one classes. Two required triples suffice. Positive instances of the reduction have binary normal witnesses with exactly one reticulation. For every fixed higher level k, a separate reduction forces a block of rank k. This yields NP-completeness at level at most k and at level exactly k, including for binary normal networks. The rank convention counts indegree excess in each block. Unrestricted binary networks and counting reticulation vertices with unbounded indegrees are separate questions.
 
-At level zero, for every fixed maximum outdegree at least two, the forbidden-only problem is NP-complete. Bryant proved the binary endpoint. With unbounded outdegree, the mixed problem has the polynomial algorithm of He et al. The questions for unrestricted binary networks, higher fixed levels, and broader reticulation degree conventions remain open here. [Bryant, Theorem 2.20](https://doi.org/10.26021/2479) · [He et al., Theorem 1](https://doi.org/10.1142/S0219720006001709)
+At level zero the forbidden-only problem is NP-complete for every fixed maximum outdegree at least two. The mixed problem on trees of unrestricted outdegree has the polynomial algorithm of [He et al.](https://doi.org/10.1142/S0219720006001709).
 
-- [Draft manuscript](docs/paper.pdf) and [TeX](docs/paper.tex).
-- [Source audit](SOURCE_AUDIT.md).
-- [Exact reducer and witness generator](checks/reduction.py) and [executable checks](checks/verify.py).
-- [Lean definitions](lean/LevelOneTriples/Defs.lean), [theorem targets](lean/LevelOneTriples/Main.lean) and [standalone Palomar archive](submission/palomar-submission.tar.gz) with [SHA-256](submission/SHA256SUMS).
+See the [source audit](SOURCE_AUDIT.md), [TeX](docs/paper.tex), [proof map](docs/FORMALIZATION.md), [Lean statements](lean/palomar/LevelOneTriples/Challenge.lean) and [comparator configuration](lean/palomar/LevelOneTriples/comparator.json). Lean proves the explicit satisfiability equivalences. The complexity and certificate-size arguments are in the paper.
 
 ```sh
 python3 checks/verify.py
-python3 checks/reduction.py 3 '[[1,2,3]]' --assignment '[0,1,0]'
+python3 checks/reduction.py 3 '[[1,2,3]]' --style reduced --assignment '[0,1,0]'
 python3 checks/reduction.py 3 '[[1,2,3]]' --style tree --degree 5
+python3 checks/reduction.py 3 '[[1,2,3]]' --style fixed-level --degree 4 --assignment '[1,0,0]'
+python3 checks/sync_palomar.py --check
+cd lean
+lake build
+lake env lean scripts/Audit.lean
 ```
 
-The first command requires Python 3.10 or later and only the standard library. It checks the truth relation, witness agreement and decoded choices, and a finite survey of anchor placements. The reducer uses one-based positive input variables. Its JSON output records labelled vertices and triple sets, and optionally emits the agreeing network for a supplied satisfying assignment.
+The Python commands use the standard library of Python 3.10 or later. The reducer takes one-based variable indices and emits labelled triple sets and an optional network for a supplied satisfying assignment. The finite tests cover Boolean constraints, decoded assignments, graph and display checks and a survey of anchor placements. The Lean project pins the toolchain and Mathlib revision in [lean-toolchain](lean/lean-toolchain) and [lakefile.toml](lean/lakefile.toml).
 
-Lean 4 is pinned to `v4.37.0-rc1` and mathlib to `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. All three theorem targets contain unfinished proofs. Lean and Comparator checks are deferred. The manuscript proves the graph-theoretic, certificate-size and complexity statements. The draft Lean targets state correctness of the explicit reductions.
-
-Patricia A. Ebert, Anna Lindeberg and Marc Hellmuth posed the question. The-Anh Vu-Le directed the research. OpenAI Codex (GPT-6.2) assisted with the source audit, reductions, manuscript, checks and Lean draft. The package is licensed under Apache-2.0.
+Patricia A. Ebert, Anna Lindeberg and Marc Hellmuth posed the question. The-Anh Vu-Le directed the research. The package is licensed under Apache-2.0.

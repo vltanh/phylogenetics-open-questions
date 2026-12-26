@@ -1,9 +1,12 @@
 version: v0.4
 project:
-  name: Required and forbidden LCA triples are NP-complete at level one
-  description: Correctness of the positive NAE-3-SAT reductions for level-one networks and fixed-degree rooted trees.
+  name: Required and forbidden LCA triples at bounded level
+  description: Under (T1), agreement with required and forbidden triples is NP-complete on rooted cactus networks
+    even with two required triples, and for every fixed positive bound on block cycle rank or exact positive level,
+    including binary normal networks. On trees the forbidden-only problem is NP-complete for every fixed maximum
+    outdegree at least two.
   authors:
-  - Formal Phylogenetics research draft
+  - The-Anh Vu-Le
   license: Apache-2.0
   responsible_maintainers:
   - The-Anh Vu-Le
@@ -15,13 +18,14 @@ classification:
   - 05C85
   - 92D15
 sources:
-- title: Required and forbidden LCA triples are NP-complete at level one
+- title: Required and forbidden LCA triples at bounded level
   authors:
-  - Formal Phylogenetics research draft
+  - The-Anh Vu-Le
   type: original-proof
   location: ../../../docs/paper.pdf
-  relationship: other
-  note: The manuscript and exact checks are bundled.
+  relationship: formalizes
+  note: For LCA display, a draft proves NP-completeness at each fixed positive level by block cycle rank, including
+    binary normal networks, and on trees of bounded outdegree. Unrestricted binary networks remain open.
 - title: Novel Triple-Based Problems for the Construction of Phylogenetic Networks via Least Common Ancestors
   authors:
   - Patricia A. Ebert
@@ -31,26 +35,74 @@ sources:
   location: Definition 1.1 and Section 7
   relationship: background
   author_endorsement: not-contacted
+  id: arXiv:2606.24415
 status:
-  scope: Three explicit reduction-correctness targets with unfinished proofs. Lean and Comparator checks are deferred.
-  sorry_count: 3
+  scope: The Lean proofs construct the networks and recover the Boolean assignment from every realization under
+    the bound. The manuscript supplies the block interpretation, complexity arguments and comparison with the
+    polynomial algorithm on unrestricted trees. The binary case without a level bound and counting reticulation
+    vertices for unbounded indegree remain open here.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6.2
-    framework: OpenAI Codex
-    tool_setup: Primary source and repository audit, reduction design, exact checks, and Lean drafting.
+    framework: Lean 4 and Python
+    tool_setup: Mathematical and source review, exact computational checks, pinned Lake build, transitive axiom
+      audit and local Comparator with Lean, NanoDa and verified Con-Ron.
+    prompting_notes: Review mathematical statements against the source and check their correspondence with Lean
+      and executable examples.
+  notes: The all-module axiom audit covers the library and the Solution. The local Comparator checks the Solution
+    against the independent Challenge.
 fidelity:
-  divergences: The semi-binary level-one condition uses the equivalent cactus property. Triples store an ordering of the two close labels, which has no effect on the display test. The certificate-size and runtime arguments are in the manuscript.
+  divergences: The level-one condition uses the equivalent undirected cactus property. Triple close labels are
+    ordered without changing display. The block characterization, certificate-size and runtime arguments, external
+    source problem complexity, unrestricted tree algorithm and Python execution are outside Lean.
 review:
-  status: unreviewed
-theorems:
-- id: level_one_reduction_correct
-  lean: LevelOneTriplesChallenge.level_one_reduction_correct
-- id: normal_one_reticulation_reduction_correct
-  lean: LevelOneTriplesChallenge.normal_one_reticulation_reduction_correct
-- id: bounded_tree_reduction_correct
-  lean: LevelOneTriplesChallenge.bounded_tree_reduction_correct
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical self-review
+  notes: Mathematical and source review cover the (T1) display condition, graph classes, Boolean constraints,
+    and both directions of the reductions. The pinned build, transitive axiom audit and local Comparator check
+    the formal proofs.
+alignment:
+  namespace: LevelOneTriplesChallenge
+  verification_status: Lean verified
+  statements:
+  - source: lem:cactus
+    lean:
+    - cactus_lca
+    - one_reticulation_level_one
+  - source: lem:anchor
+    lean:
+    - anchor_color
+  - source: thm:hard
+    lean:
+    - level_one_reduction_correct
+    - normal_one_reticulation_reduction_correct
+    - encode_equivalence
+    - ordered_forbiddens
+    - decode_forbiddens
+    - network_witness
+    - cactus_reverse
+    - reduced_cactus_correct
+    - reduced_normal_correct
+  - source: lem:packed
+    lean:
+    - global_level
+    - forcing_lower
+    - k_color
+  - source: thm:fixed
+    lean:
+    - k_witness
+    - fixed_level_reverse
+    - fixed_level_normal
+    - fixed_level_correct
+  - source: thm:degree
+    lean:
+    - tree_color
+    - tree_witness
+    - bounded_tree_reduction_correct
