@@ -1,0 +1,97 @@
+version: v0.4
+project:
+  name: A sharded A* queue for OMA's final exact alignment
+  description: Exact shared-memory final pass and deterministic expansion for weighted quasi-natural
+    alignment.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 68W10
+  - 92D20
+sources:
+- title: A sharded A* queue for OMA's final exact alignment
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: other
+- title: An iterative method for faster sum-of-pairs multiple sequence alignment
+  authors:
+  - Knut Reinert
+  - Jens Stoye
+  - Torsten Will
+  type: article
+  id: doi:10.1093/bioinformatics/16.9.808
+  location: The A* algorithm in multiple alignment, pp. 809–810, and Implementation, Parallelization,
+    p. 812
+  relationship: background
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Conditional suffix minima, consistency of the actual weighted score, strict priority
+    on legal steps, incumbent bounds, and deterministic same-state reconciliation.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+fidelity:
+  divergences: The manuscript proves optimal settlement, trace recovery, complete serial-batch
+    equivalence, and synthetic frontier size. The implementation uses binary heaps, OpenMP mailboxes,
+    and bounded integers.
+review:
+  status: independently-verified
+  notes: The extracted archive is checked by Lean, NanoDa and verified Con-Ron.
+alignment:
+  namespace: OmaParallelChallenge
+  statements:
+  - source: Lemma 1, projecting a full column to an empty pair step resets the suffix lane
+    lean: OmaParallelChallenge.empty_pair_step_resets_lane
+    module: OmaParallel.Solution
+    status: proved
+  - source: Lemma 1, goal value of the conditional pair sum
+    lean: OmaParallelChallenge.lower_bound_vanishes_at_goal
+    module: OmaParallel.Solution
+    status: proved
+  - source: Equation (3), strict lexicographic priority increase even on a reduced-cost tie
+    lean: OmaParallelChallenge.transition_increases_priority
+    module: OmaParallel.Solution
+    status: proved
+  - source: Lemma 1, telescoping consistency along a route
+    lean: OmaParallelChallenge.route_preserves_lower_bound
+    module: OmaParallel.Solution
+    status: proved
+  - source: Theorem 2, feasible bound keeps prefixes leading to a goal within the bound
+    lean: OmaParallelChallenge.prefixes_of_bounded_goal_are_admitted
+    module: OmaParallel.Solution
+    status: proved
+  - source: Theorem 2, every retained successor follows its source batch
+    lean: OmaParallelChallenge.generated_candidates_have_later_keys
+    module: OmaParallel.Solution
+    status: proved
+  - source: Theorem 2, associative reduction of candidate labels
+    lean: OmaParallelChallenge.reconciliation_is_associative
+    module: OmaParallel.Solution
+    status: proved
+  - source: Theorem 2, order-independent same-state reconciliation
+    lean: OmaParallelChallenge.reconciliation_is_commutative
+    module: OmaParallel.Solution
+    status: proved
+  - source: Lemma 1, one-step consistency for the actual weighted quasi-natural score
+    lean: OmaParallelChallenge.pair_suffix_is_consistent
+    module: OmaParallel.Solution
+    status: proved
+  - source: Equation (3), at least one residue is consumed by a nonempty step
+    lean: OmaParallelChallenge.nonempty_mask_increases_rank
+    module: OmaParallel.Solution
+    status: proved
+  - source: Equation (3), the actual weighted OMA step strictly increases lexicographic priority
+    lean: OmaParallelChallenge.oma_step_increases_priority
+    module: OmaParallel.Solution
+    status: proved

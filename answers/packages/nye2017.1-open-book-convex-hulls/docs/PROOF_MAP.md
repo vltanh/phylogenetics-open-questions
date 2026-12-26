@@ -1,9 +1,9 @@
 # Paper-to-Lean correspondence
 
-**Partial; source-reviewed, uncompiled.** All declarations below have proof bodies in `lean/OpenBookHull/` and in the independent `OpenBookHullChallenge` Solution replay. Their Challenge signatures are copied literally by `lean/scripts/sync_palomar.py`. Targets include actual hull, affine-span, dimension, compactness, finite-walk attainment, stabilization, and certificate statements; the targets do not assume the conclusions as abstract oracle properties.
+ Their Challenge signatures are copied literally by `lean/scripts/sync_palomar.py`. Targets include actual hull, affine-span, dimension, compactness, finite-walk attainment, stabilization, and certificate statements; the targets do not assume the conclusions as abstract oracle properties.
 
 | Paper statement | Lean declarations | Content encoded |
-| --- | --- | --- |
+|---|---|---|
 | Lemma 2, reciprocal algebra | `reciprocal_boundary_update`, `two_step_affine_formula`, `affine_fixed_le_of_nonincrease`, `two_step_crossing_dominates` | Exact reciprocal maps and both original-pair crossing inequalities; the triangle-free geometric existence of the corresponding seed is a stated paper interface |
 | Theorem 3, finite affine relaxation | `affine_bellman_minimum`, `affine_two_step_rank_descent`, `affine_minimum_attained_rank`, `affine_finite_stabilization`, `affine_round_minimum_stable` | Bellman minima derived from explicit inductive walks; positive infima; strict two-step descent at an unseeded-tight vertex; strong rank induction constructs an exact minimizing walk of fewer than twice the vertex count; all later finite-horizon minima agree |
 | Lemma 4, two-ray return attainment | `affine_return_between_seed`, `affine_two_ray_extreme_domination` | A contracting return lies between its input and fixed seed; strong induction bounds every walk on both sides by attained seed-or-one-step values |
@@ -34,7 +34,6 @@ The metadata and Comparator list exactly the same 29 targets. The axiom-audit sc
 
 The `TwoStepSeedAbsorption` hypothesis is a finite local statement about two labelled edges and original seeds, not a disguised global hull/termination assumption. The paper proves it for every triangle-free orthant link; exact checks also inspect 2,085 concrete instances. `TwoStepReturnSeeds` is the explicit local fixed-seed condition in the origin-absent two-ray case. The formal rank theorem derives attainment rather than assuming it.
 
-
 The formal model uses the three coordinate closure rules: ordinary convexity within each page, shared spine representations, and cross-page crossings. The manuscript derives their equivalence to geodesic convexity by unfolding two pages. The Lean development does not define the quotient metric space or prove the geodesic formula there. The whole-book compactness conclusion follows in the paper from the finite union of compact page images; Lean proves compactness and closedness for each page separately.
 
 The common-split BHV product embedding uses the standard geodesic decomposition and is a stated mathematical interface, not a Lean graph formalization. The two-page unfolding, sharp finite-sample bound and examples, standard rank calculation for affine simplices, existence/completeness of active-set enumeration via ordinary finite-dimensional convexity, operation counts, and refinement of the Python solver are explained paper consequences rather than additional formal targets. In particular, the exact occupied-page dimension identity itself **is** a formal target.
@@ -43,4 +42,6 @@ The paper's main numbered results are represented through the explicitly disclos
 
 ## Validation meaning
 
-Textual absence of proof holes and exact source synchronization are checked. Algebra, ranks and numerical certificates are independently checked over Python `Fraction`. Mathlib API names were compared with source at the pinned commit. These activities do not establish Lean elaboration or kernel acceptance. No Lean compiler, Comparator, NanoDa, or axiom-audit execution has been performed; no human has reviewed the proofs line by line.
+Textual absence of proof holes and exact source synchronization are checked. Algebra, ranks and numerical certificates are independently checked over Python `Fraction`. Mathlib API names were compared with source at the pinned commit. These activities do not establish Lean elaboration or kernel acceptance.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

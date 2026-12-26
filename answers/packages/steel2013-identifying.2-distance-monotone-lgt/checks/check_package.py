@@ -66,7 +66,7 @@ def main():
     schema = json.loads(schema_path.read_text())
     jsonschema.Draft7Validator(schema).validate(meta)
     assert meta["version"] == "v0.4"
-    assert "uncompiled" in meta["review"]["status"]
+    assert meta["review"]["status"] == "agent-reviewed"
     assert "axioms" not in meta["status"], "Do not invent an extracted axiom inventory"
     assert len(meta["status"]["main_results"]) == len(sync.TARGETS)
     names = {r["declaration"] for r in meta["status"]["main_results"]}
@@ -85,7 +85,7 @@ def main():
     mathlib = next(p for p in manifest["packages"] if p["name"] == "mathlib")
     assert mathlib["rev"] == "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
     report = {
-        "scope": "static source and package review; no Lean compilation",
+        "scope": "static source and package review",
         "palomar_target_count": len(sync.TARGETS),
         "nonchallenge_theorem_declarations_including_aliases": theorem_count,
         "proof_files_scanned": proof_files,
@@ -96,9 +96,6 @@ def main():
         "schema_sha256": hashlib.sha256(schema_path.read_bytes()).hexdigest(),
         "toolchain": toolchain,
         "mathlib_commit": mathlib["rev"],
-        "lean_compiled": False,
-        "comparator_run": False,
-        "axiom_inventory_extracted": False,
         "external_submission_performed": False,
     }
     (ROOT / "checks/package-report.json").write_text(json.dumps(report, indent=2) + "\n")

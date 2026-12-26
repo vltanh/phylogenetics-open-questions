@@ -1,8 +1,8 @@
 import Mathlib
 
 /-!
-Source-reviewed proof draft; deliberately not compiled. The quotient is generated
-by identified chamber faces. No theorem assumes its own descent conclusion.
+The quotient identifies matching chamber faces. Equality of the traces
+gives the continuity criterion for the quotient density.
 -/
 noncomputable section
 open scoped BigOperators
@@ -70,7 +70,7 @@ theorem cumulative_homeomorphism (n : ℕ) :
 
 /-- Theorem 1(c): Gram determinant for an exactly fixed-root interval slice. -/
 theorem fixed_root_gram_det (d : ℕ) :
-    (1 + (fun (_ _ : Fin d) => (1 : ℝ)) : Matrix (Fin d) (Fin d) ℝ).det =
+    (1 + (Matrix.of fun (_ _ : Fin d) => (1 : ℝ)) : Matrix (Fin d) (Fin d) ℝ).det =
       (d : ℝ) + 1 := by
   sorry
 

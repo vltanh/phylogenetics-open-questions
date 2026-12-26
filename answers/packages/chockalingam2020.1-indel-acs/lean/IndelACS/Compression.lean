@@ -33,7 +33,7 @@ theorem leftExtent_spec (a : Anchor x y) (e : ℕ) :
     exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), left_zero a e⟩
   have hm := maximum_mem (leftLengths a e) hz
   obtain ⟨hr, he⟩ := Finset.mem_filter.mp hm
-  exact ⟨he, by have := Finset.mem_range.mp hr; omega⟩
+  exact ⟨he, Nat.le_of_lt_succ (Finset.mem_range.mp hr)⟩
 
 theorem rightExtent_spec (a : Anchor x y) (e : ℕ) :
     RightReach a e (rightExtent a e) ∧ rightExtent a e ≤ a.afterX.length := by
@@ -42,7 +42,7 @@ theorem rightExtent_spec (a : Anchor x y) (e : ℕ) :
     exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), right_zero a e⟩
   have hm := maximum_mem (rightLengths a e) hz
   obtain ⟨hr, he⟩ := Finset.mem_filter.mp hm
-  exact ⟨he, by have := Finset.mem_range.mp hr; omega⟩
+  exact ⟨he, Nat.le_of_lt_succ (Finset.mem_range.mp hr)⟩
 
 theorem leftReach_le {a : Anchor x y} {e u : ℕ} (h : LeftReach a e u) :
     u ≤ leftExtent a e := by
@@ -51,7 +51,7 @@ theorem leftReach_le {a : Anchor x y} {e u : ℕ} (h : LeftReach a e u) :
   have hb := suffix_length_le hx
   have hm : u ∈ leftLengths a e := Finset.mem_filter.mpr
     ⟨Finset.mem_range.mpr (by omega), ⟨sx, sy, hx, hy, hlen, he⟩⟩
-  exact Finset.le_sup hm
+  exact Finset.le_sup (f := id) hm
 
 theorem rightReach_le {a : Anchor x y} {e u : ℕ} (h : RightReach a e u) :
     u ≤ rightExtent a e := by
@@ -60,7 +60,7 @@ theorem rightReach_le {a : Anchor x y} {e u : ℕ} (h : RightReach a e u) :
   have hb := prefix_length_le hx
   have hm : u ∈ rightLengths a e := Finset.mem_filter.mpr
     ⟨Finset.mem_range.mpr (by omega), ⟨sx, sy, hx, hy, hlen, he⟩⟩
-  exact Finset.le_sup hm
+  exact Finset.le_sup (f := id) hm
 
 /-- Each one of the k+1 candidates concatenates real edit transcripts. -/
 theorem candidate_anchored (a : Anchor x y) {k e : ℕ} (he : e ≤ k) :
@@ -94,11 +94,13 @@ theorem anchored_realizable {a : Anchor x y} {k first last : ℕ}
   refine ⟨sx ++ a.word ++ tx, sy ++ a.word ++ ty,
     ⟨px, qx, ?_, hpxlen, ?_⟩, ⟨py, qy, ?_⟩,
     edit_mono (edit_append hmiddle hright) hef⟩
-  · rw [a.source_eq, hpx, hqx]
+  · refine a.source_eq.trans ?_
+    rw [hpx, hqx]
     simp [List.append_assoc]
   · simp only [List.length_append]
     omega
-  · rw [a.target_eq, hpy, hqy]
+  · refine a.target_eq.trans ?_
+    rw [hpy, hqy]
     simp [List.append_assoc]
 
 theorem anchored_bounds {a : Anchor x y} {k first last : ℕ}
@@ -169,7 +171,7 @@ theorem exactProfile_eq_compressed (a : Anchor x y) (k i : ℕ) :
         have hm : candidateRight a k e - i ∈
             (Finset.range (x.length + 1)).filter (fun length => Covered a k i (i + length)) :=
           Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), hc⟩
-        simpa only [intervalValue, if_pos hl] using Finset.le_sup (f := id) hm
+        simpa only [intervalValue, if_pos hl, id_eq] using Finset.le_sup (f := id) hm
       · have hz : candidateRight a k e - i = 0 := by omega
         simp [intervalValue, hl, hz]
     · simp [intervalValue, hl]
@@ -189,6 +191,7 @@ theorem exactProfile_length_bound (a : Anchor x y) (k i : ℕ) :
   intro length hlength
   have hc := (Finset.mem_filter.mp hlength).2
   have hb := realizable_length_bound (covered_realizable hc)
+  change length ≤ _
   omega
 
 end

@@ -14,7 +14,8 @@ theorem left_tail_chebyshev {Ω : Type*} [MeasurableSpace Ω]
       apply measure_mono
       intro ω hω
       have h := neg_le_abs (X ω - ∫ z, X z ∂μ)
-      dsimp only [Set.mem_setOf_eq] at hω ⊢
+      change X ω ≤ 0 at hω
+      change δ ≤ |X ω - ∫ z, X z ∂μ|
       linarith
     _ ≤ ENNReal.ofReal (ProbabilityTheory.variance X μ/δ^2) :=
       ProbabilityTheory.meas_ge_le_variance_div_sq hX hδ

@@ -1,7 +1,7 @@
 import RareRoute.Main
 
-/-! Exact Challenge interfaces, proved from the source-reviewed library.
-This file has not been compiled. -/
+/-! Exact Challenge interfaces, proved from the Lean library.
+-/
 
 namespace RareRouteChallenge
 

@@ -1,15 +1,21 @@
 # Constructing level-1 networks from sparse trinets at bounded treewidth
 
-**Claimed.** The third open question in §5.1 of the Dagstuhl seminar report asks for a fixed-parameter algorithm for constructing level-1 networks from nondense trinets. The [paper](docs/paper.pdf) shows that treewidth of the taxon co-occurrence graph is such a parameter. It gives an exact algorithm for the more general objective of maximizing the weight of exactly displayed trinets, binets or larger constraints. [Original problem, p. 150](https://doi.org/10.4230/DagRep.9.10.134)
+The third open question in §5.1 of the Dagstuhl seminar report asks for a fixed-parameter algorithm for reconstructing level-1 networks from nondense trinets. This result uses the treewidth of the taxon co-occurrence graph. The algorithm also maximizes the total weight of displayed constraints and constructs a network attaining that optimum. [Dagstuhl report, p. 150](https://doi.org/10.4230/DagRep.9.10.134) · [Manuscript](docs/paper.pdf)
 
-The [Python solver](code/solve.py) accepts a supplied tree decomposition and returns an optimal score and a witnessing network. The paper uses an existing treewidth approximation to obtain a decomposition and derives the uniform running time of $2^{O((w+1)\log(w+2))}\operatorname{poly}(|I|)$. The structural parameter permits arbitrarily large biconnected co-occurrence graphs even when its value is two. The general exponential algorithm, tiny-cycle polynomial algorithm and unrestricted hardness are due to Huber et al. [Earlier trinet results](https://doi.org/10.1007/s00453-015-0069-8) · [Decomposition algorithm](https://doi.org/10.1137/130947374)
+The Python function maximize in code/solve.py takes parent-first bags, a list of parent indices with None at the root, and pairs of an ordinary network and a nonnegative integer weight. Constructors are in code/networks.py. Run this example from the package directory.
 
-## Run the checks
+```python
+import sys
 
-Run `python -B code/check.py` from this directory. The checks cover 10,845 directed-graph restrictions, 467,640 decorated restrictions, 18,762 compatible joins, and 1,296 single-label pastes. Forty weighted instances match exhaustive search on four taxa, and six branching or path-shaped three-bag instances match exhaustive search through all 20,280 five-taxon networks.
+sys.path.insert(0, "code")
+from networks import fork, tip
+from solve import maximize
 
-The `maximize` function takes parent-first bags, a list of parent indices with `None` at the root, and pairs of an ordinary network and a nonnegative integer weight. The [network constructors](code/networks.py) implement leaves, unordered forks and galls with a bottom and two ordered sides. The branch construction in the check script exercises this interface.
+constraint = fork(tip("a"), tip("b"))
+score, network = maximize([("a", "b")], [None], [(constraint, 3)])
+assert score == 3
+```
 
-## Formalization
+Lean checks trace composition, decoding, key equality under orientation flips, the equal-binet obstruction, separator extensions for zero or one shared taxon, and conversion from incidence to primal decompositions. The weighted recurrence and its witness and feasibility statements take the general separator-extension theorem as a premise. The manuscript proves that theorem, connects the decorated coding to directed-network restriction, and gives the state enumeration and running-time bounds. [Lean proofs](lean/TrinetBlocks)
 
-The [twenty-one Lean targets](lean/TrinetBlocks/Results.lean) cover graph expansion and cleaned restriction, the separator extension criterion, the obstruction with identical binets, the weighted dynamic program, its exact feasibility criterion for positive weights, and state-size and incidence-width bounds. The draft has thirteen explicit proof obligations. No Lean build, comparator execution, or kernel replay has been run. The [Palomar metadata](lean/palomar/TrinetBlocks/formalization.yaml) documents the exact scope of the draft. The complexity analysis of bit operations and the external treewidth approximation are in the paper.
+Run lake build from lean/ with the pinned toolchain. Lean, NanoDa, and verified Con-Ron accepted all 19 listed targets. [Formalization metadata](lean/palomar/TrinetBlocks/formalization.yaml) · [Source archive](submission.zip)

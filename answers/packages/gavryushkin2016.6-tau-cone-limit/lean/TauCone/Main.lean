@@ -47,7 +47,7 @@ theorem finite_bound_rate {n r : ℕ} (hr : 2 ≤ r) (hn : r^2+2 ≤ n) :
     apply (div_le_div_iff₀ hN2 hr0).mpr
     nlinarith
   unfold finiteBound
-  linarith
+  exact (add_le_add (add_le_add ha hb) hc).trans_eq (by ring)
 
 theorem rate_choice_valid {n r : ℕ} (hr : 2 ≤ r) (hn : r^2+2 ≤ n) :
     2*r ≤ n := by

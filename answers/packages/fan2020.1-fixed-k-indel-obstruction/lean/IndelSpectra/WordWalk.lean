@@ -1,25 +1,8 @@
-import Mathlib
+import IndelSpectra.WordDefs
 
-/-!
-Exact word-reader identities used by the protected-template argument.
-Rewards may be vectors of integer edge counts, or any additive commutative
-group.  No probabilistic assertion or local limit theorem is assumed here.
--/
+/-! Exact word-reader identities for buffered replacements. -/
 
 namespace IndelSpectra
-
-def wordEnd {A S : Type*} (step : S → A → S) (s : S) : List A → S
-  | [] => s
-  | a :: w => wordEnd step (step s a) w
-
-def wordReward {A S G : Type*} [AddMonoid G]
-    (step : S → A → S) (emit : S → A → G) (s : S) : List A → G
-  | [] => 0
-  | a :: w => emit s a + wordReward step emit (step s a) w
-
-def wordScan {A S G : Type*} [AddMonoid G]
-    (step : S → A → S) (emit : S → A → G) (s : S) (w : List A) : S × G :=
-  (wordEnd step s w, wordReward step emit s w)
 
 theorem wordEnd_append {A S : Type*} (step : S → A → S)
     (s : S) (u v : List A) :
@@ -66,23 +49,6 @@ theorem protected_loop_endpoint {A S : Type*}
       wordEnd step q (pre ++ marker ++ u ++ marker ++ post) := by
   simp only [wordEnd_append, hreset]
 
-/-- A block replacement with a state-independent reward increment. -/
-structure WordReplacement (A G : Type*) where
-  left : List A
-  right : List A
-  delta : G
-  chosen : Bool
-
-namespace WordReplacement
-
-def selected {A G : Type*} (p : WordReplacement A G) : List A :=
-  if p.chosen then p.right else p.left
-
-def increment {A G : Type*} [Zero G] (p : WordReplacement A G) : G :=
-  if p.chosen then p.delta else 0
-
-end WordReplacement
-
 /-- Simultaneous switches add their increments exactly, even when arbitrary
 residual blocks are interspersed.  A residual block uses equal left/right
 words and zero increment. -/
@@ -125,19 +91,6 @@ theorem many_word_replacements {A S G : Type*} [AddCommGroup G]
       · rw [hpReward, ht.2]
         abel
 
-/-- Indicator vector of one edge or state. -/
-def basisCount {I : Type*} [DecidableEq I] (i : I) : I → ℤ :=
-  fun j => if j = i then 1 else 0
-
-/-- The edge counts of the literal run through a labelled directed graph. -/
-def walkCounts {A S : Type*} [DecidableEq A] [DecidableEq S]
-    (step : S → A → S) (s : S) (w : List A) : S × A → ℤ :=
-  wordReward step (fun r a => basisCount (r, a)) s w
-
-def flowBoundary {A S : Type*} [Fintype A] [Fintype S]
-    [DecidableEq S] (step : S → A → S) (c : S × A → ℤ) (v : S) : ℤ :=
-  ∑ e, c e * ((if v = e.1 then 1 else 0) - (if v = step e.1 e.2 then 1 else 0))
-
 theorem flowBoundary_zero {A S : Type*} [Fintype A] [Fintype S]
     [DecidableEq S] (step : S → A → S) (v : S) :
     flowBoundary step (fun _ => 0) v = 0 := by
@@ -162,7 +115,7 @@ theorem walkCounts_boundary {A S : Type*} [Fintype A] [Fintype S]
     flowBoundary step (walkCounts step s w) v =
       (if v = s then 1 else 0) - (if v = wordEnd step s w then 1 else 0) := by
   induction w generalizing s with
-  | nil => simp [walkCounts, wordReward, wordEnd, flowBoundary]
+  | nil => by_cases h : v = s <;> simp [walkCounts, wordReward, wordEnd, flowBoundary, h]
   | cons a w ih =>
       change flowBoundary step (basisCount (s, a) + walkCounts step (step s a) w) v = _
       rw [flowBoundary_add, flowBoundary_basis, ih]
@@ -177,12 +130,6 @@ theorem closed_walk_circulation {A S : Type*} [Fintype A] [Fintype S]
   intro v
   rw [walkCounts_boundary, hclosed]
   exact sub_self _
-
-/-! The literal suffix reader for k-mers.  A state stores the preceding
-`width = k - 1` letters in reverse order. -/
-
-def suffixStepCore {A : Type*} (width : ℕ) (s : List A) (a : A) : List A :=
-  (a :: s).take width
 
 theorem take_append_truncated {A : Type*} (width : ℕ) (u v : List A) :
     (u ++ v.take width).take width = (u ++ v).take width := by
@@ -201,15 +148,6 @@ theorem suffix_reader_formula {A : Type*} (width : ℕ) (s w : List A) :
       rw [ih]
       simpa [List.reverse_cons, List.append_assoc] using
         take_append_truncated width (w.reverse ++ [a]) s
-
-def SuffixState (A : Type*) (width : ℕ) := {s : List A // s.length = width}
-
-def suffixStep {A : Type*} (width : ℕ) (s : SuffixState A width) (a : A) :
-    SuffixState A width :=
-  ⟨suffixStepCore width s.val a, by simp [suffixStepCore, s.property]⟩
-
-def constantSuffix {A : Type*} (width : ℕ) (a : A) : SuffixState A width :=
-  ⟨List.replicate width a, by simp⟩
 
 theorem suffix_end_value {A : Type*} (width : ℕ)
     (s : SuffixState A width) (w : List A) :
@@ -232,11 +170,6 @@ theorem constant_marker_resets {A : Type*} (width length : ℕ) (a : A)
   rw [hs] at hr
   simpa [constantSuffix, List.reverse_replicate, List.take_append,
     Nat.min_eq_left hlen, Nat.sub_eq_zero_of_le hlen] using hr
-
-/-- A suffix state followed by its next character is the literal k-word.
-Using a coordinate feature as `feature` gives the projected spectrum reader. -/
-def kmerEmission {A G : Type*} (width : ℕ) (feature : List A → G)
-    (s : SuffixState A width) (a : A) : G := feature (s.val.reverse ++ [a])
 
 theorem emitted_word_length {A : Type*} (width : ℕ)
     (s : SuffixState A width) (a : A) :

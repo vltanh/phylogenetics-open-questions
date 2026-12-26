@@ -243,6 +243,64 @@ def graph_checks():
             "reticulations": 2, "level": 2}
 
 
+def k3_rates(e):
+    x,y,z=e
+    return x>=y*z and y>=x*z and z>=x*y
+
+
+def k3_lift(e):
+    n=lift(e)
+    t=n["rootU"][0]
+    c=(t**3+t**5)/2
+    # Sort by coordinate value and restore the original character order at the end.
+    order=sorted(range(3),key=e.__getitem__,reverse=True)
+    x,y,z=(e[i]/c for i in order)
+    u=(x+y)/(1+z)
+    def restore(v):
+        return tuple(v[order.index(i)] for i in range(3))
+    n.update(uL=restore((u,u*z,z)),vL=restore((u*z,u,z)),
+             outL=(t,t,t),p=(x-u*z)/(u-u*z))
+    assert 0<n["p"]<1
+    assert all(strict(n[k]) and k3_rates(n[k]) for k in KEYS)
+    assert effective(n)==e
+    return n
+
+
+def check_exits():
+    # The attachment vertices L,R each have a private leaf and a child
+    # leading to a shared reticulation. The induced region has four crossing edges.
+    inside={"u","v","hL","hR","L","R"}
+    arcs=[("u","v"),("u","hL"),("u","hR"),("v","hL"),("v","hR"),
+          ("hL","L"),("hR","R"),("L","a"),("R","b"),("L","x"),
+          ("R","y"),("x","c"),("y","d"),("x","z"),("y","z"),("z","e")]
+    crossing=[(a,b) for a,b in arcs if (a in inside)!=(b in inside)]
+    assert {a for a,b in crossing}=={"L","R"}
+    assert len({b for a,b in crossing})==len(crossing)==4
+    for a,b in arcs:
+        if not {a,b}<=inside:
+            continue
+        seen={a}
+        while True:
+            more=seen.union(*(set(e) for e in arcs if e!=(a,b) and seen.intersection(e)))
+            if more==seen:
+                break
+            seen=more
+        assert b in seen
+    # Joint laws for a common amplifier, including exterior switches
+    # that use just one of the sampled exit states.
+    w=(F(1,3),F(2,3))
+    lengths=(1,5)
+    t=F(99,100)
+    q=F(7,10)
+    b=q/sum(x*t**k for x,k in zip(w,lengths))
+    assert 0<b<1
+    def joint(x,y,s):
+        return (1+(3 if x==y else -1)*s)/16
+    for x,y in product(range(4),repeat=2):
+        assert sum(p*joint(x,y,b*t**k) for p,k in zip(w,lengths))==joint(x,y,q)
+        assert sum(joint(x,r,q) for r in range(4))==F(1,4)
+
+
 def verify():
     rng = random.Random(20261129)
     report = {"arithmetic": "fractions.Fraction only", "graph": graph_checks()}
@@ -271,6 +329,17 @@ def verify():
             assert all(k2p(n[k]) and rate_compatible(n[k]) for k in KEYS)
         if k2p(e):
             assert all(k2p(n[k]) for k in KEYS)
+    target=(F(2,5),F(2,5),F(1,10))
+    assert strict(target) and not k3_rates(target)
+    for e in [e for e in grid if strict(e)]+[e for e,_ in families]+[target]:
+        k3_lift(e)
+    n=k3_lift(target)
+    pendants=[(F(1,2),)*3]*4
+    law=ordinary_quartet(target,pendants)
+    assert law==ordinary_network(n,pendants)==ordinary_semidirected_network(n,pendants)
+    check_exits()
+    report["k3_rate_lift"]={"outside_single_edge":list(map(str,target)),"pruning":"passed"}
+    report["two_exit_marginals"]="passed"
     report["constructive_lifts"] = len(families)
     for e, _ in families:
         lengths = [rng.randrange(1, 21) for _ in range(rng.randrange(1, 10))]

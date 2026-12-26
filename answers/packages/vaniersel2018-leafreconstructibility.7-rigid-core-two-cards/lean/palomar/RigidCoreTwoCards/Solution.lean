@@ -118,7 +118,7 @@ section
 theorem original_pairing_bijection (Internal Label : Type*) :
     Nonempty
       ({P : Pairing (OriginalStubs Internal Label) // OriginalEvent P} ≃
-        Σ p : Label↪Internal, Σ κ : Label→Fin 3, MarkedPairing (StubCore p) Label) := by
+        Σ p : Label↪Internal, Σ _κ : Label→Fin 3, MarkedPairing (StubCore p) Label) := by
   exact TwoCard.original_pairing_bijection Internal Label
 
 end
@@ -180,8 +180,9 @@ section
 theorem fixed_mark_hit_probability_le {Core Label : Type*}
     [LinearOrder Core] [Fintype Core] [Fintype Label]
     (Q : Pairing Core) (D : Finset (EdgeRepresentative Q)) :
-    finiteProbability (MarkHit (Label := by
-  exact TwoCard.fixed_mark_hit_probability_le Q D
+    finiteProbability (MarkHit (Label := Label) Q D) ≤
+      (Nat.card Label : ℝ) * (D.card : ℝ) / (Nat.card Core / 2 : ℕ) := by
+  exact TwoCard.fixed_mark_hit_probability_le (Label := Label) Q D
 
 end
 
@@ -190,8 +191,10 @@ section
 theorem joint_mark_probability_eq {Core Label : Type*}
     [LinearOrder Core] [Fintype Core] [Fintype Label] [Fintype (Pairing Core)]
     (D : ∀ Q : Pairing Core, Finset (EdgeRepresentative Q)) :
-    finiteProbability (JointMarkHit (Label := by
-  exact TwoCard.joint_mark_probability_eq D
+    finiteProbability (JointMarkHit (Label := Label) D) =
+      (∑ Q : Pairing Core, finiteProbability (MarkHit (Label := Label) Q (D Q))) /
+        (Nat.card (Pairing Core) : ℝ) := by
+  exact TwoCard.joint_mark_probability_eq (Label := Label) D
 
 end
 
@@ -200,8 +203,10 @@ section
 theorem joint_mark_probability_le {Core Label : Type*}
     [LinearOrder Core] [Fintype Core] [Fintype Label] [Fintype (Pairing Core)]
     (D : ∀ Q : Pairing Core, Finset (EdgeRepresentative Q)) :
-    finiteProbability (JointMarkHit (Label := by
-  exact TwoCard.joint_mark_probability_le D
+    finiteProbability (JointMarkHit (Label := Label) D) ≤
+      (Nat.card Label : ℝ) / (Nat.card Core / 2 : ℕ) *
+        ((∑ Q : Pairing Core, ((D Q).card : ℝ)) / (Nat.card (Pairing Core) : ℝ)) := by
+  exact TwoCard.joint_mark_probability_le (Label := Label) D
 
 end
 
@@ -221,6 +226,7 @@ variable (G X : Type*) [Group G] [MulAction G X]
   [Fintype G] [Fintype X] [Fintype (OrbitSpace G X)]
 variable [Nonempty X]
 
+open scoped Classical in
 theorem orbit_bad_probability_identity (bad : OrbitSpace G X → Prop) :
     orbitBadProbability G X bad =
       (∑ x : X, if bad (classOf G x) then (stabilizerSize G x : ℝ) else 0) /
@@ -260,6 +266,219 @@ theorem orbit_probability_tendsto_zero
       (fun n => orbitBadProbability (G n) (X n) (bad n))
       Filter.atTop (nhds 0) := by
   exact TwoCard.orbit_probability_tendsto_zero G X bad hl ha
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem internal_vertex {V S : Finset ℕ} (p : InternalPerm V S) (v : ℕ) (hv : v ∈ V) :
+    Equiv.Perm.ofSubtype p v ∈ V := by
+  exact TwoCard.internal_vertex p v hv
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem internal_iso {G H : Graph} {V S : Finset ℕ}
+    (hg : G.vertices = V) (hh : H.vertices = V)
+    (hs : Supported G) (ht : Supported H) :
+    Equivalent S G H ↔ ∃ p : InternalPerm V S, relabel p G = H := by
+  exact TwoCard.internal_iso hg hh hs ht
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem network_action (V S : Finset ℕ) (F : Finset Graph)
+    (hmem : ∀ G ∈ F, G.vertices = V ∧ Supported G)
+    (hc : ∀ p : InternalPerm V S, ∀ G ∈ F, relabel p G ∈ F) :
+    ∃ _act : MulAction (InternalPerm V S) ↥F,
+      (∀ p : InternalPerm V S, ∀ G : ↥F, (p • G : ↥F).val = relabel p G) ∧
+      (∀ G H : ↥F, classOf (InternalPerm V S) G = classOf (InternalPerm V S) H ↔
+        Equivalent S G H) ∧
+      (∀ G : ↥F, ∀ p : InternalPerm V S,
+        p ∈ MulAction.stabilizer (InternalPerm V S) G ↔ relabel p G = G.val) := by
+  exact TwoCard.network_action V S F hmem hc
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem built_rigid {S : Finset ℕ} {D : Graph} (h : Built S D) :
+    Simple D ∧ Rigid S D ∧ S ⊆ D.vertices := by
+  exact TwoCard.built_rigid h
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem separated_reconstructs {S : Finset ℕ} {D : Graph} (h : SeparatedHistory S D) :
+    HasPair S D := by
+  exact TwoCard.separated_reconstructs h
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem distinct_reconstructs {S : Finset ℕ} {D : Graph} (h : DistinctMarks S D) :
+    EveryPair S D := by
+  exact TwoCard.distinct_reconstructs h
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem frequency_mono (F : Finset Graph) {P Q : Graph → Prop}
+    (h : ∀ G ∈ F, P G → Q G) : freq F P ≤ freq F Q := by
+  exact TwoCard.frequency_mono F h
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem frequency_bound (F : Finset Graph) (P : Graph → Prop) :
+    0 ≤ freq F P ∧ freq F P ≤ 1 := by
+  exact TwoCard.frequency_bound F P
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem distinguish_marks {C D : Graph} {S : Finset ℕ} {a b p c d q : ℕ → ℕ}
+    (hc : Simple C) (hd : Simple D) (g : DecorationGeometry C S a b p)
+    (g' : DecorationGeometry D S c d q) (T : Finset ℕ) (ht : T ⊆ S)
+    (f : Iso T (decorate C T a b p) (decorate D T c d q)) :
+    ∃ σ : Iso ∅ C D, (∀ i, σ.toFun i = f.toFun i) ∧
+      ∀ x ∈ T, ({a x, b x} : Finset ℕ).image σ.toFun = {c x, d x} := by
+  exact TwoCard.distinguish_marks hc hd g g' T ht f
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem placement_count {S : Finset ℕ} {B F : Finset Graph} {M : ℕ}
+    (s : Stock S B F M) (hl : S.card < M) :
+    B.card * M.descFactorial S.card ≤
+      (F.filter (EveryPair S)).card := by
+  exact TwoCard.placement_count s hl
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem correction_limit (l : ℕ) :
+    Tendsto (correction l) atTop (nhds 1) := by
+  exact TwoCard.correction_limit l
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem fixed_leaf_limit (S : Finset ℕ) (B F : ℕ → Finset Graph)
+    (W a b : ℕ → ℝ) (c : ℝ) (hc : 0 < c)
+    (ha : Tendsto a atTop (nhds c)) (hb : Tendsto b atTop (nhds c))
+    (hs : ∀ᶠ n in atTop, Stock S (B n) (F n) (3*n))
+    (hl : ∀ᶠ n in atTop, a n * correction S.card n * W n ≤
+      ((B n).card : ℝ) * (3*n).descFactorial S.card)
+    (hu : ∀ᶠ n in atTop, ((F n).card : ℝ) ≤ b n * W n)
+    (hn : ∀ᶠ n in atTop, (F n).Nonempty) :
+    Tendsto (fun n => freq (F n) (EveryPair S)) atTop (nhds 1) := by
+  exact TwoCard.fixed_leaf_limit S B F W a b c hc ha hb hs hl hu hn
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem parallel_penalty (M l : ℝ) (hM : 0 < M) (hl : 3 ≤ l) :
+    2*l / (M+l-1+l*(l-1)/2) ≤ 2 / Real.sqrt M := by
+  exact TwoCard.parallel_penalty M l hM hl
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem joint_bound (M l N B A T R H : ℝ)
+    (hM : 0 < M) (hl : 3 ≤ l) (hn : 0 < N) (ha : 0 < A) (ht : 0 < T)
+    (hr : 0 ≤ R) (hh : 0 ≤ H)
+    (hu : B ≤ R*T + H*T*(2*l/(M+l-1)))
+    (hd : A*T*(1+l*(l-1)/(2*(M+l-1))) ≤ N) :
+    B / N ≤ R / A + H / A * (2 / Real.sqrt M) := by
+  exact TwoCard.joint_bound M l N B A T R H hM hl hn ha ht hr hh hu hd
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem joint_limit (M l N B A T R H : ℕ → ℝ) (K : ℝ)
+    (hm : Tendsto M atTop atTop) (hr : Tendsto (fun i => R i / A i) atTop (nhds 0))
+    (hh : ∀ᶠ i in atTop, H i / A i ≤ K)
+    (hp : ∀ᶠ i in atTop, 3 ≤ l i ∧ 0 < N i ∧ 0 < A i ∧ 0 < T i ∧
+      0 ≤ R i ∧ 0 ≤ H i ∧ 0 ≤ B i)
+    (hu : ∀ᶠ i in atTop, B i ≤ R i*T i + H i*T i*(2*l i/(M i+l i-1)))
+    (hd : ∀ᶠ i in atTop, A i*T i*(1+l i*(l i-1)/(2*(M i+l i-1))) ≤ N i) :
+    Tendsto (fun i => B i / N i) atTop (nhds 0) := by
+  exact TwoCard.joint_limit M l N B A T R H K hm hr hh hp hu hd
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem side_count (l M : ℕ) (hl : 1 ≤ l) (hm : 1 ≤ M) :
+    (M+l-1).descFactorial l = (M+l-1)*(M+l-2).descFactorial (l-1) := by
+  exact TwoCard.side_count l M hl hm
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem joint_reconstruction (S : ℕ → Finset ℕ) (F : ℕ → Finset Graph)
+    (D : ℕ → Graph → Prop) (M A R H T : ℕ → ℝ) (K : ℝ)
+    (hm : Tendsto M atTop atTop)
+    (hr : Tendsto (fun i => R i / A i) atTop (nhds 0))
+    (hh : ∀ᶠ i in atTop, H i / A i ≤ K)
+    (hp : ∀ᶠ i in atTop, 3 ≤ ((S i).card : ℝ) ∧ (F i).Nonempty ∧
+      0 < A i ∧ 0 < T i ∧ 0 ≤ R i ∧ 0 ≤ H i)
+    (hu : ∀ᶠ i in atTop,
+      (((F i).filter (fun G => ¬(D i G ∨ SeparatedHistory (S i) G))).card : ℝ)
+        ≤ R i*T i + H i*T i*(2*(S i).card/(M i+(S i).card-1)))
+    (hd : ∀ᶠ i in atTop, A i*T i*
+      (1+((S i).card : ℝ)*((S i).card-1)/(2*(M i+(S i).card-1))) ≤ (F i).card) :
+    Tendsto (fun i => freq (F i) (fun G => D i G ∨ HasPair (S i) G)) atTop (nhds 1) := by
+  exact TwoCard.joint_reconstruction S F D M A R H T K hm hr hh hp hu hd
 
 end
 

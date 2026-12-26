@@ -1,16 +1,12 @@
 # Paper / Lean correspondence
 
-The paper and Lean draft use the same model: three states, a complete binary
+The paper and Lean library use the same model: three states, a complete binary
 tree of height `n`, identical channel retention `theta` on every edge, exact
 leaf states, literal Fitch intersections/unions, and uniform root tie breaking.
 The final theorem quantifies over every natural height, including zero.
 
-There are twelve numbered theorem/proposition/lemma/corollary statements in the manuscript.
-The independent Palomar interface exposes 26 targets covering them and their
-probability-model prerequisites.
-
 | Paper statement | Lean declarations | Correspondence |
-| --- | --- | --- |
+|---|---|---|
 | Theorem 1: uniform reconstruction | `uniform_signal`, `three_state_reconstruction` | For algebraically specified equilibrium data and `0 < theta <= 1` with `theta * kappa > 1`, gives a positive bound valid at every height of `treeLaw`. |
 | Proposition 2: exact recurrence and accuracy | `fitch_is_literal`, `merge_reduction`, `treeLaw_eq`, `accuracy_formula` | Derives the five-coordinate recurrence from finite subset sums and the actual edge channel, then identifies the exact-leaf orbit and uniform-tie accuracy. |
 | Lemma 3: invariant region and signal bound | `good_next`, `trajectory_good`, `signal_next_lower` | The physical region and inequalities are invariant; `L(next m) >= (theta/12) L(m)`. |
@@ -22,7 +18,8 @@ probability-model prerequisites.
 | Proposition 9: exact finite certificate | `Tube.certificate_valid` | Checks all 117 rational frames, transitions and accuracy bounds; generic `PolynomialBox.normalized_certificate` proves the coefficient test sound for every real box input. |
 | Theorem 10: interval accuracy | `parameter_interval_accuracy` | Only interval membership and natural height are hypotheses. The literal actual trajectory is proved to stay in the certified successive frames. |
 | Corollary 11: rational sufficient condition | `rational_reconstruction` | For every `19/25 <=theta <=1`, proves a positive advantage at every height by combining the interval theorem and the algebraic theorem. |
-| Corollary 12: below-boundary and critical reconstruction | `linear_boundary_not_necessary`, `critical_accuracy` | Exact algebraic isolation gives `80/61 <kappa <25/19`; the left endpoint is below linear criticality and the old critical point is in the certified interval. |
+| Corollary 12: below-boundary and critical reconstruction | `linear_boundary_not_necessary`, `critical_accuracy` | Exact algebraic isolation gives `80/61 <kappa <25/19`; the left endpoint is below linear criticality and the critical point is in the certified interval. |
+| Theorem 13: exponential decay | `decay_estimate`, `accuracy_limit` | A sum of nonnegative terms bounds the potential difference. Scaling the signal covers smaller retention values. |
 
 ## The bridge to exact observations
 
@@ -46,18 +43,7 @@ it has no decimal approximation hypothesis. The linearization matrix is the
 linear part of the explicit polynomial recurrence; the Lean proof uses its
 coefficient identities, without a separate calculus-library Jacobian theorem.
 
-The main mathematical claims have source proof drafts. They have not been
-compiled or replayed by Lean's kernel, so elaboration errors may remain.
-Implementation and Solution source must contain no admitted proofs or added
-axioms; the independent Challenge intentionally contains proof placeholders.
-Statement synchronization and source scans do not replace kernel verification.
-
-The critical equality case at the linear boundary is now covered. No true
-sharp global threshold, below-transition nonreconstruction theorem,
-arbitrary-weight theorem, irregular-cutset theorem or convergence theorem
-is represented as established.
-
-## Continuation certificate correspondence
+## Parameter certificate
 
 `TubeDefs` translates the same four normalized coordinates into executable
 rational list polynomials. `eval_nextPolys` and `eval_transformedPolys` prove
@@ -70,5 +56,6 @@ absolute weighted coefficients bounds every real point in the box.
 serialization. `certificate_valid` is a finite decidable arithmetic proof
 script, not a new axiom or an external-oracle assumption. The generic
 soundness proof and induction in `certified_trajectory` connect its result to
-the actual all-height orbit. The Lean proof script remains unexecuted; the
-independent Python fraction checker has executed all certificate checks.
+the actual all-height orbit.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

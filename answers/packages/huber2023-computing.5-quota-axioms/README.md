@@ -2,7 +2,7 @@
 
 **Question:** `huber2023-computing.5`. **Status: Partial.**
 
-The broad axiomatic question remains open. This draft completely characterizes the two-quota rule for arbitrary finite rationally weighted profiles:
+The broad axiomatic question remains open. The result characterizes the two-quota rule for arbitrary finite rationally weighted profiles:
 
 `p >= 1/2`, `q >= 2/3`, and **`p <= q`** are necessary and sufficient.
 
@@ -13,13 +13,11 @@ For every pair of quotas above the separate lower bounds, a single addition pass
 - [Paper](docs/paper.pdf) and [LaTeX](docs/paper.tex).
 - [Exact rational algorithm](algorithms/consensus.py) and [four-input example](algorithms/example.json).
 - [Proof sources](lean/QuotaConsensus), [independent Challenge](lean/palomar/QuotaConsensus/Challenge.lean), and [Solution](lean/palomar/QuotaConsensus/Solution.lean).
-- [Verification and theorem map](docs/verification.md), [research decisions](docs/research-log.md), and [Palomar handoff](PALOMAR.md).
+- [Verification and theorem map](docs/verification.md), [research decisions](docs/research-log.md), and [Palomar coordinates](PALOMAR.md).
 
-## Verification status
+## Verification
 
-The complete Lean proof drafts are source-reviewed and **uncompiled**. No kernel acceptance, executed axiom audit, Comparator or NanoDa result is claimed. Intentional holes occur only in the independent Challenge. Every numbered new theorem in the paper has the same statement and proof in the source draft; the published network/encoding equivalence is a cited prerequisite, not a newly formalized graph theorem.
-
-Independent checks cover four literal graph encodings, 126 invalid-quota witnesses, 2,880 weighted profile/quota combinations and 125,041 enumerated repair comparisons. These checks include exact threshold ties and zero weights.
+The [verification record](docs/verification.md) gives the scope of the pinned Lean build, standard-axiom audit, and independent kernel checking. The graph interpretation uses Huber, Moulton and Spillner's encoding theorem. Independent computational checks cover the literal graphs, rational quota boundaries, and extremal repairs.
 
 ## Reproduce
 
@@ -30,6 +28,8 @@ python checks/audit_package.py
 python checks/build_submission.py
 ```
 
-Build the manuscript with `pdflatex` in `docs/`. A later formal checking stage can run `lake build` in `lean/`; dependencies are pinned. This task deliberately did not run Lean compilation.
+The package audit uses PyYAML and jsonschema. Lean verification commands are in [PALOMAR.md](PALOMAR.md).
 
-No external submission has been made. The work follows `fischer2025-perfect.3-fixing-taxon-extremum` and adds one question directory only.
+## Credits
+
+The-Anh Vu-Le directed the research. OpenAI Codex assisted with the manuscript, code, and independent review.

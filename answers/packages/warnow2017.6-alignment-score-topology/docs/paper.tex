@@ -1,0 +1,263 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Alignment scores can vary independently of the inferred tree}
+\author{Formal Phylogenetics project}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Warnow asks why alignment scores and inferred-tree accuracy can rank
+methods differently and how to predict phylogenetic accuracy. We
+characterize the possible limiting pairwise and total-column recovery
+scores for a gapless reference, independently of which binary tree
+is inferred. The construction preserves every unaligned sequence and
+works for maximum parsimony and common-mechanism Jukes--Cantor
+likelihood. A second result gives a column-based certificate bounding
+the split error of a parsimony tree against a specified reference
+topology. It counts contributions that distinguish a split and
+charges other columns by the largest possible improvement over the
+reference tree.
+\end{abstract}
+
+\section{Setting}
+
+Warnow~\cite[\S9.16.3, p.~220]{warnow} notes that on the Indelible
+10K datasets in Nguyen et al.~\cite[Table~2]{nguyen}, MAFFT has both
+lower SP-error and lower tree error than MUSCLE, while MUSCLE has
+the higher total-column score. Other studies report both associations
+on average and examples of disagreement~\cite{ogden,simmons}.
+The question asks for an explanation and for alignment criteria that
+predict tree accuracy.
+
+Fix \(n\ge4\) labelled taxa and a gapless reference alignment \(A_0\)
+of length \(D>0\). An alignment of the same input strings preserves
+the order of all their residues in each row. A residue is identified
+by taxon and its position in that string. A cross-taxon homology pair
+is recovered when both residues of a reference pair appear in the
+same candidate column. Write \(R\) for the fraction of reference
+pairs recovered, \(P\) for precision among candidate pairs, and
+\(C\) for the fraction of full reference columns reproduced as sets
+of residue identities. Thus SP-error in the Nguyen et al. convention
+is \(1-(R+P)/2\), and \(C\) is the total-column score. A constant
+column with missing entries is treated as a partially observed
+character. Missing entries themselves have no parsimony cost.
+We use unrooted binary trees and a finite substitution alphabet.
+All columns in the constructions use only \(A,C,G\).
+
+\section{The feasible alignment scores}
+
+\begin{theorem}
+For any gapless reference and candidate alignment of the same
+sequences, their scores satisfy
+\[
+  0\le C\le R\le C+(1-C)\frac{n-2}{n}.
+\]
+Conversely, let \((c,r)\) be any point in this triangle and
+\(T_0,T_1\) any two binary trees on the taxa. There is a family of
+gapless references and candidate alignments of the same sequences
+such that \((C,R,P)\to(c,r,r)\), the reference has unique
+parsimony tree \(T_0\), and the candidate has unique parsimony
+tree \(T_1\). The same two topologies are the unique
+common-mechanism Jukes--Cantor maximum-likelihood topologies for all
+sufficiently long members of the family.
+\end{theorem}
+
+\begin{proof}
+In a reference column, partition its \(n\) residues by the candidate
+column to which they move. If all belong to a single part, the
+column is recovered. Otherwise the number of recovered pairs is
+\(\sum_i\binom{b_i}{2}\) for part sizes \(b_i\), and its maximum is
+\(\binom{n-1}{2}\). To see the maximum, merge parts as long as two
+parts remain. For two positive sizes \(b,n-b\) maximizing the
+sum is equivalent to minimizing \(b(n-b)\), attained at \(b=1\).
+There are \(D\binom n2\) reference pairs. Summing the column bounds
+proves the inequality.
+
+Here is how to separate the topologies. Pair up the \(n-3\)
+nontrivial splits of \(T_0\) and \(T_1\) arbitrarily.
+For each pair \(S,S'\), choose binary encodings \(x,y\) of the
+two splits. Put \(b=2(n-3)(n-1)+2\) columns into a signal block.
+In row \(i\), use alternating bases \(x_i,1-x_i,x_i,\ldots\),
+with \(0,1\) written as \(A,C\). Align them without gaps in the
+reference. To produce the candidate block, delay each row whose
+encodings differ by one column, filling the ends with gaps.
+All internal columns are then complete and have split \(S'\)
+or its complement. Each signal block contributes at least
+\(b-1\) full supporting columns. There are at most two additional
+incomplete columns per block. The score of any column ranges from
+zero to \(n-1\), since all internal states can be set to one state
+and disagreements charged to the pendant edges. A full binary
+character with split \(S\) costs one on a tree displaying it,
+and at least two on a tree without it, because the two state classes
+must be separated by one edge to have score one. Any binary tree
+other than \(T_1\) misses one of its splits. Its disadvantage on
+full columns is at least \(b-1\), greater than the maximum
+possible advantage \(2(n-3)(n-1)\) on the incomplete columns.
+For the reference the same argument has no incomplete columns,
+so its unique optimum is \(T_0\). Append one complete singleton
+column for each taxon, aligned identically in both alignments.
+These columns each cost one on every tree, and make all of the
+unaligned strings distinct.
+
+Now prepend up to three blocks with all residues equal to \(G\)
+in every row. Their reference alignment is gapless. In the
+candidate, leave all rows aligned, shift only the last row by one
+position, or shift all rows by distinct offsets \(0,\ldots,n-1\).
+In every case insert gaps to make a rectangular block. In a block
+of length \(M_j\), two rows recover all their reference pairs
+exactly when their offsets agree. Otherwise they recover none.
+An exact column is recovered precisely if the entire offset vector
+is constant. The three block types therefore contribute the
+three vertices \((1,1),(0,(n-2)/n),(0,0)\) in the \((C,R)\)
+plane. Choose proportions of blocks approaching convex weights
+for \((c,r)\). The finite signal contributes a vanishing fraction
+of the reference pairs and columns. Each padding block loses at
+most \((n-1)\binom n2\) predicted pairs, since in a pair of rows
+the overlap differs from its original length by at most \(n-1\).
+Thus precision and recall have the same limit.
+No padding column changes parsimony scores, so the two unique
+topologies remain as before. The likelihood assertion follows from
+Lemma~\ref{lem:likelihood}, applied to each alignment.
+\end{proof}
+
+For example, leaving the neutral regions aligned in the incorrect
+candidate and shifting all neutral rows in the correct candidate
+can make the better tree have worse scores by both criteria. If
+the correct candidate shifts just one row in its entire neutral
+region, while the incorrect candidate aligns a fraction
+\(0<a<(n-2)/n\) perfectly and shifts every row by a distinct
+offset elsewhere, the correct candidate has better SP-error and
+worse TC. The reverse ordering follows by exchanging these two
+padding choices. These are distinct mechanisms for disagreement
+even though each alignment uses the same observed residue strings.
+
+\begin{lemma}\label{lem:likelihood}
+In the common-mechanism Jukes--Cantor model with uniform stationary
+root, fix finitely many possibly incomplete columns \(G\). Add
+\(m\) identical complete constant columns and any bounded number of
+partially observed constant columns. For each tree \(T\), the
+optimized negative log likelihood is
+\[
+  m\log 4 + S_T(G)\log m + O(1+\log\log m)
+\]
+as \(m\to\infty\), where \(S_T\) is the parsimony score with
+missing states unobserved.
+\end{lemma}
+
+\begin{proof}
+This is a constant-column argument of the type used by
+Tuffley and Steel~\cite{tuffley} and Roch~\cite[\S3]{roch}.
+Write \(p_e\in[0,1/4]\) for the probability of a transition to a
+given different nucleotide on edge \(e\). On any tree, use
+\(p_e=1/m\) on all edges. For each column retain just one
+minimizing ancestral extension in its likelihood sum. This gives
+a factor of at least
+\(4^{-1}p_e^{\ell}(1-3p_e)^{|E(T)|-\ell}\) for a column of
+parsimony cost \(\ell\). Summing negative logs gives the
+required upper bound with \(O(1)\) remainder.
+
+For the reverse bound, consider parameters with normalized
+negative log likelihood no larger than this benchmark.
+The complete constant-column probability is at most \(1/4\).
+Choose leaves on opposite sides of any edge \(e\). The probability
+they both show the constant nucleotide is at most
+\(4^{-1}(1-3p_e)\), since composing Jukes--Cantor transitions
+multiplies their fidelities \(1-4p_e\in[0,1]\).
+All other columns make nonnegative contributions to negative log
+likelihood. Hence, by \(-\log(1-3p_e)\ge3p_e\),
+\(p_e=O(\log m/m)\) for all edges. Each extension of a column of
+cost \(\ell\) then has probability at most
+\((O(\log m/m))^\ell\), and there are only a fixed number of
+extensions for fixed taxa. This gives \(S_T(G)\log m\) minus
+\(O(1+\log\log m)\) for those columns, and at least
+\(m\log4\) from the complete padding. Parameters worse than
+the benchmark already meet this lower bound. The argument permits
+zero branch lengths by a limit. Since the topology set is finite,
+the leading score difference of any other topology with larger
+parsimony eventually dominates the remainder.
+\end{proof}
+
+\section{A split-error certificate}
+
+For an arbitrary candidate alignment \(A\), column \(j\) has \(d_j\)
+observed distinct states. Put \(B(A)=\sum_j\max\{d_j-1,0\}\).
+Every tree has score at least \(B(A)\): contracting all unchanged
+edges separates at least \(d_j\) observed state classes.
+For a reference binary tree \(T_0\), let \(w_e\) count the full
+two-state columns of \(A\) that encode its internal split \(e\).
+Let \(E(A)=S_{T_0}(A)-B(A)\). The weights and \(E(A)\) can
+be computed by split lookup and scoring the single tree \(T_0\).
+
+\begin{theorem}
+If \(S_{\widehat T}(A)\le S_{T_0}(A)+z\) for a binary tree
+\(\widehat T\), then
+\[
+  \sum_{e\in\operatorname{splits}(T_0)\setminus
+             \operatorname{splits}(\widehat T)} w_e \le E(A)+z.
+\]
+In particular \(w_{\min}>E(A)+z\) certifies the full topology,
+and the longest increasing-weight prefix with sum at most
+\(E(A)+z\) bounds the number of missing reference splits.
+The strict threshold is sharp already on four leaves.
+\end{theorem}
+\begin{proof}
+Each full two-state column supporting a missed split contributes at
+least one above its lower bound \(d_j-1=1\).
+All other columns contribute at least their lower bounds.
+Summing subtracts at most the known excess of the reference score
+over \(B(A)\). Distinct binary trees on the same taxa differ by at
+least one internal split. For equality on four leaves, take one
+column for the reference split and one for a different split.
+The two trees tie, and each column distinguishing the reference
+edge has weight one, equal to the excess on the reference.
+\end{proof}
+
+The certificate applies to parsimony with a specified reference
+topology. It gives a deterministic accuracy guarantee when there
+is sufficient split-specific signal. The model examples demonstrate
+a mechanism for score reversals. They do not estimate the shares of
+different alignment errors in the published Indelible runs or assess
+how the certificate ranks their alignments.
+
+\paragraph{Attribution.}
+Tandy Warnow posed the research question. OpenAI Codex developed this
+draft and the finite checks under research direction from vltanh.
+
+\begin{thebibliography}{9}
+\bibitem{warnow}
+T.~Warnow. \emph{Computational Phylogenetics}.
+Cambridge University Press, 2017.
+\href{https://doi.org/10.1017/9781316882313.011}{Chapter 9}.
+\bibitem{nguyen}
+N.-p.~D. Nguyen, S.~Mirarab, K.~Kumar, and T.~Warnow.
+Ultra-large alignments using phylogeny-aware profiles.
+\emph{Genome Biology} 16:124, 2015.
+\href{https://doi.org/10.1186/s13059-015-0688-z}{DOI}.
+\bibitem{ogden}
+T.~H. Ogden and M.~S. Rosenberg.
+Multiple sequence alignment accuracy and phylogenetic inference.
+\emph{Systematic Biology} 55:314--328, 2006.
+\href{https://academic.oup.com/sysbio/article-abstract/55/2/314/1623777}{Article}.
+\bibitem{simmons}
+M.~P. Simmons, K.~F. M\"uller, and C.~T. Webb.
+The deterministic effects of alignment bias in phylogenetic inference.
+\emph{Cladistics} 27:402--416, 2011.
+\href{https://doi.org/10.1111/j.1096-0031.2010.00333.x}{DOI}.
+\bibitem{tuffley}
+C.~Tuffley and M.~Steel.
+Links between maximum likelihood and maximum parsimony under a
+simple model of site substitution.
+\emph{Bulletin of Mathematical Biology} 59:581--607, 1997.
+\href{https://doi.org/10.1016/S0092-8240(97)00001-3}{DOI}.
+\bibitem{roch} S.~Roch.
+A short proof that phylogenetic tree reconstruction by maximum
+likelihood is hard.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+3:92--94, 2006.
+\href{https://arxiv.org/abs/math/0504378v2}{Author version}.
+\end{thebibliography}
+\end{document}

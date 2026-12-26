@@ -97,7 +97,7 @@
   {
     "name": "poisson_tail_positive",
     "source_module": "Main.lean",
-    "statement": "theorem poisson_tail_positive (\u03bb : \u211d) (h\u03bb : 0 < \u03bb) : tailPositive (poissonWeight \u03bb)"
+    "statement": "theorem poisson_tail_positive (rate : \u211d) (hrate : 0 < rate) : tailPositive (poissonWeight rate)"
   },
   {
     "name": "balanced_strict",
@@ -112,17 +112,17 @@
   {
     "name": "path_exponential",
     "source_module": "Main.lean",
-    "statement": "theorem path_exponential (\u03bb : \u211d) (ls : List \u211d) :\n    pathUnresolved (collapseProbability \u03bb) ls = collapseProbability \u03bb ls.sum"
+    "statement": "theorem path_exponential (rate : \u211d) (ls : List \u211d) :\n    pathUnresolved (collapseProbability rate) ls = collapseProbability rate ls.sum"
   },
   {
     "name": "collapse_probability_bounds",
     "source_module": "Main.lean",
-    "statement": "theorem collapse_probability_bounds (\u03bb l : \u211d) (h\u03bb : 0 \u2264 \u03bb) (hl : 0 \u2264 l) :\n    0 < collapseProbability \u03bb l \u2227 collapseProbability \u03bb l \u2264 1"
+    "statement": "theorem collapse_probability_bounds (rate l : \u211d) (hrate : 0 \u2264 rate) (hl : 0 \u2264 l) :\n    0 < collapseProbability rate l \u2227 collapseProbability rate l \u2264 1"
   },
   {
     "name": "poisson_path_retention",
     "source_module": "Main.lean",
-    "statement": "theorem poisson_path_retention (\u03bb : \u211d) (ls : List \u211d) :\n    1 - pathUnresolved (collapseProbability \u03bb) ls = 1 - Real.exp (-\u03bb * ls.sum)"
+    "statement": "theorem poisson_path_retention (rate : \u211d) (ls : List \u211d) :\n    1 - pathUnresolved (collapseProbability rate) ls = 1 - Real.exp (-rate * ls.sum)"
   },
   {
     "name": "subdivision_iff",
@@ -202,7 +202,7 @@
   {
     "name": "poisson_bounded",
     "source_module": "Bounds.lean",
-    "statement": "theorem poisson_bounded (\u03bb l : \u211d) : poissonWeight \u03bb l \u2264 1"
+    "statement": "theorem poisson_bounded (rate l : \u211d) : poissonWeight rate l \u2264 1"
   },
   {
     "name": "strict_quartet_signal",
@@ -217,7 +217,7 @@
   {
     "name": "poisson_signal",
     "source_module": "Bounds.lean",
-    "statement": "theorem poisson_signal (s t \u03bb : \u211d) (hs : 0 < s) (ht : 0 \u2264 t) (h\u03bb : 0 < \u03bb)\n    (q : Fin 3) (hq : q \u2260 0) :\n    balancedScore s t q (poissonWeight \u03bb) < balancedScore s t 0 (poissonWeight \u03bb) \u2227\n    caterpillarScore s t q (poissonWeight \u03bb) < caterpillarScore s t 0 (poissonWeight \u03bb)"
+    "statement": "theorem poisson_signal (s t rate : \u211d) (hs : 0 < s) (ht : 0 \u2264 t) (hrate : 0 < rate)\n    (q : Fin 3) (hq : q \u2260 0) :\n    balancedScore s t q (poissonWeight rate) < balancedScore s t 0 (poissonWeight rate) \u2227\n    caterpillarScore s t q (poissonWeight rate) < caterpillarScore s t 0 (poissonWeight rate)"
   },
   {
     "name": "carrier_count_rename",
@@ -303,5 +303,20 @@
     "name": "full_threshold_of_long_edge",
     "source_module": "Carriers.lean",
     "statement": "theorem full_threshold_of_long_edge (\u03c4 l : \u211d) (ls : List \u211d)\n    (hl : l \u2208 ls) (h\u03c4 : \u03c4 \u2264 l) : fullThresholdWeight \u03c4 ls = 1"
+  },
+  {
+    "name": "coupling_margin",
+    "source_module": "Carriers.lean",
+    "statement": "theorem coupling_margin {\u03a9 : Type*} [Fintype \u03a9]\n    (p : \u03a9 \u2192 \u211d) (a b : \u03a9 \u2192 Fin 4) (j : Fin 4) (hp : \u2200 i, 0 \u2264 p i)\n    (\u03b4 \u03b5 : \u211d)\n    (hgap : \u03b4 \u2264 \u2211 i, p i * ((if a i = 0 then 1 else 0 : \u211d) - (if a i = j then 1 else 0)))\n    (herr : (\u2211 i, if a i = b i then 0 else p i) \u2264 \u03b5) :\n    \u03b4 - 2 * \u03b5 \u2264 \u2211 i, p i * ((if b i = 0 then 1 else 0 : \u211d) - (if b i = j then 1 else 0))"
+  },
+  {
+    "name": "bootstrap_loss",
+    "source_module": "Carriers.lean",
+    "statement": "theorem bootstrap_loss {\u03a9 : Type*} [Fintype \u03a9]\n    (p f : \u03a9 \u2192 \u211d) (hp : \u2200 i, 0 \u2264 p i) (hf : \u2200 i, 0 \u2264 f i)\n    (b \u03b7 : \u211d) (hb : b < 1) (he : (\u2211 i, p i * f i) \u2264 \u03b7) :\n    (\u2211 i, if 1 - f i \u2264 b then p i else 0) \u2264 \u03b7 / (1 - b)"
+  },
+  {
+    "name": "four_point_stable",
+    "source_module": "Carriers.lean",
+    "statement": "theorem four_point_stable (a b c d A B C D \u03b3 : \u211d) (hg : 0 < \u03b3)\n    (hgap : a + b + 2 * \u03b3 \u2264 c + d)\n    (ha : |A - a| \u2264 \u03b3/4) (hb : |B - b| \u2264 \u03b3/4)\n    (hc : |C - c| \u2264 \u03b3/4) (hd : |D - d| \u2264 \u03b3/4) : A + B < C + D"
   }
 ]

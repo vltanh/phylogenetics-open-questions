@@ -1,6 +1,6 @@
 import QuartetErrors.Main
 
-/-! Complete proof-script draft. Elaboration and kernel validation are pending. -/
+/-! Verified proofs of the original targets. -/
 namespace QuartetErrorsChallenge
 open QuartetErrors
 

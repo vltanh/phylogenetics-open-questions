@@ -1,8 +1,8 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: Counting Sackin-minimal binary tree shapes near powers of two
-  description: A finite sum over compressed pairwise branching depths and an exact
-    evaluator for A299037.
+  description: A finite sum over compressed pairwise branching depths and an exact evaluator for A299037.
   authors:
   - Formal Phylogenetics research project
   responsible_maintainers:
@@ -20,6 +20,7 @@ sources:
   type: original-proof
   relationship: other
   location: ../../../docs/paper.pdf
+  note: The manuscript proves the full orbit formula and the evaluation bounds.
 - title: Extremal Values of the Sackin Tree Balance Index
   type: article
   relationship: background
@@ -28,70 +29,92 @@ sources:
   type: book
   relationship: background
   id: doi:10.1007/978-3-031-39800-1_5
+- title: B2 index, Chapter 11 of Tree Balance Indices
+  type: book
+  relationship: background
+  id: doi:10.1007/978-3-031-39800-1_11
+  note: Remark 11.1 and Proposition 11.5 identify the binary maximizers with Sackin minimizers.
 related_formalizations: []
 status:
-  scope: Draft statements for the orbit count, fixed-offset coefficients, exact counting
-    algorithm and column and row identities. Compilation deferred.
-  sorry_count: 9
+  scope: Exact tree code and Sackin minimum characterization, mark expansion, empty/complement symmetry,
+    power-of-two uniqueness, ternary prefix distances and conditional Newton recovery.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6
     framework: OpenAI Codex
-    tool_setup: Primary-source comparison, independent proof review, exact finite
-      enumeration and static package inspection.
+  notes: Lean, NanoDa, and verified Con-Ron accepted the 14 listed targets.
 fidelity:
-  divergences: Unordered rooted trees are coded by pairing sorted child codes. The
-    marked tree uses binary words and common-prefix isometries. The degree statement
-    follows from the formula and positive top coefficient. Arithmetic-operation costs
-    have a manuscript proof only.
+  divergences: Lean proves the two-depth minimum criterion and marked expansion on the original binary tree
+    model. It verifies complement symmetry and the prefix-depth triple rule on actual mark positions. The
+    passage to orbit cardinality, Burnside formula and degree, unordered-pair product, column and row-sum
+    identities and running-time analysis are in the manuscript.
 review:
-  status: agent-reviewed
-  notes: Independent review checked threshold classes, the boundary case with one
-    mark, complementation and extension by flips on unoccupied branches.
+  status: source reviewed and kernel verified
+  reviewers:
+  - OpenAI Codex
+  notes: Lean, NanoDa, and verified Con-Ron accepted the 14 listed targets.
 alignment:
   namespace: SackinOrbitsChallenge
   statements:
-  - source: Section 1, unordered binary tree code
+  - source: Unordered binary tree code is equivalent to rooted tree isomorphism
     lean: SackinOrbitsChallenge.code_iff_iso
     module: SackinOrbits.Solution
-    status: draft
-  - source: Lemma 1, expansions of marked leaves
-    lean: SackinOrbitsChallenge.minimizers_as_marks
+    status: proved
+  - source: Supporting line for the Sackin score at heights h and h+1
+    lean: SackinOrbitsChallenge.sackin_lower_bound
     module: SackinOrbits.Solution
-    status: draft
-  - source: Lemma 1, complement symmetry
+    status: proved
+  - source: Equality characterizes the two-depth leaf profiles
+    lean: SackinOrbitsChallenge.sackin_equality_iff
+    module: SackinOrbits.Solution
+    status: proved
+  - source: All leaf totals between successive powers of two are attained
+    lean: SackinOrbitsChallenge.at_levels_exists
+    module: SackinOrbits.Solution
+    status: proved
+  - source: Exact minimizer criterion at a fixed leaf total
+    lean: SackinOrbitsChallenge.minimum_iff_at_levels
+    module: SackinOrbits.Solution
+    status: proved
+  - source: Representation of all minimizing codes by depth profiles
+    lean: SackinOrbitsChallenge.minimum_codes_profile
+    module: SackinOrbits.Solution
+    status: proved
+  - source: Complement symmetry of the mark orbits
     lean: SackinOrbitsChallenge.complement
     module: SackinOrbits.Solution
-    status: draft
-  - source: Theorem 2, finite sum for marked subsets
-    lean: SackinOrbitsChallenge.marked_depth_formula
+    status: proved
+  - source: Uniqueness of the empty marking orbit
+    lean: SackinOrbitsChallenge.orbit_empty
     module: SackinOrbits.Solution
-    status: draft
-  - source: Theorem 2, Sackin minimum count
-    lean: SackinOrbitsChallenge.sackin_count
+    status: proved
+  - source: Unique minimizing rooted shape at a power of two
+    lean: SackinOrbitsChallenge.power_of_two_minimizer
     module: SackinOrbits.Solution
-    status: draft
-  - source: Theorem 2, degree for fixed number of marks
-    lean: SackinOrbitsChallenge.top_positive
+    status: proved
+  - source: The actual pairwise prefix lengths of three different marks
+    lean: SackinOrbitsChallenge.word_branching_triple
     module: SackinOrbits.Solution
-    status: draft
-  - source: Section 3, unordered pair coefficient product
-    lean: SackinOrbitsChallenge.product_row
-    module: SackinOrbits.Solution
-    status: draft
-  - source: Section 3, forward-difference evaluator
+    status: proved
+  - source: Recovery of the coefficients under the binomial expansion hypothesis
     lean: SackinOrbitsChallenge.newton_difference
     module: SackinOrbits.Solution
-    status: draft
-  - source: Corollary 3, the first four columns
-    lean: SackinOrbitsChallenge.first_columns
+    status: proved
+  - source: Exact leaves and profile of each marked expansion
+    lean: SackinOrbitsChallenge.marked_tree_profile
     module: SackinOrbits.Solution
-    status: draft
-  - source: Corollary 3, dyadic row sums
-    lean: SackinOrbitsChallenge.row_sums
+    status: proved
+  - source: Every two-depth plane representative has a marked expansion
+    lean: SackinOrbitsChallenge.marked_tree_surjective
     module: SackinOrbits.Solution
-    status: draft
+    status: proved
+  - source: Every minimizing code has a marked expansion and conversely
+    lean: SackinOrbitsChallenge.minimum_codes_marked
+    module: SackinOrbits.Solution
+    status: proved

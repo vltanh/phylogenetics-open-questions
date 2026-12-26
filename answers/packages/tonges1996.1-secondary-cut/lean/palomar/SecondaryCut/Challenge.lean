@@ -1,7 +1,6 @@
 module
 public import Mathlib
-public section
-noncomputable section
+@[expose] public noncomputable section
 namespace SecondaryCut
 def edit (d : Option α → Option α → Nat) : List α → List α → Nat
   | [],ys => (ys.map (fun b => d none (some b))).sum
@@ -65,18 +64,18 @@ def decode (G : Graph n) (c : V n → CutPos) (v : V n) := decide (repair G c v 
 
 -- The anchor is held separately, including when its word also occurs among the others.
 def feasible (rows : V n → List α) (c : V n → Nat) := ∀ i, c i ≤ (rows i).length
-def factCost (d : Option α → Option α → Nat) (a : List α) (h : Nat) (λ₀ : ℝ)
+def factCost (d : Option α → Option α → Nat) (a : List α) (h : Nat) (anchorWeight : ℝ)
     (rows : V n → List α) (w : V n → ℝ) (c : V n → Nat) : ℝ :=
-  (∑ i, λ₀*w i*secondary d a (rows i) h (c i)) +
+  (∑ i, anchorWeight*w i*secondary d a (rows i) h (c i)) +
   ∑ e ∈ pairs n, w e.1*w e.2*secondary d (rows e.1) (rows e.2) (c e.1) (c e.2)
 def types [DecidableEq α] (rows : V n → List α) := Finset.univ.image rows
 def mass [DecidableEq α] (rows : V n → List α) (w : V n → ℝ) (t : List α) :=
   ∑ i, if rows i=t then w i else 0
 def groupCost [DecidableEq α] (d : Option α → Option α → Nat) (a : List α)
-    (h : Nat) (λ₀ : ℝ) (rows : V n → List α) (w : V n → ℝ) (g : List α → Nat) : ℝ :=
+    (h : Nat) (anchorWeight : ℝ) (rows : V n → List α) (w : V n → ℝ) (g : List α → Nat) : ℝ :=
   let T := types rows
   let W := mass rows w
-  (∑ t ∈ T, λ₀*W t*secondary d a t h (g t)) +
+  (∑ t ∈ T, anchorWeight*W t*secondary d a t h (g t)) +
   (∑ t ∈ T, ∑ u ∈ T, W t*W u*secondary d t u (g t) (g u))/2
 end SecondaryCut
 
@@ -149,22 +148,22 @@ theorem same_word_zero (d : Option α → Option α → Nat) (hm : IsMetricCost 
   sorry
 
 theorem coalesce [DecidableEq α] (d : Option α → Option α → Nat) (hm : IsMetricCost d)
-    (a : List α) (h : Nat) (λ₀ : ℝ) (h₀ : 0 ≤ λ₀) (rows : V n → List α)
+    (a : List α) (h : Nat) (anchorWeight : ℝ) (h₀ : 0 ≤ anchorWeight) (rows : V n → List α)
     (w : V n → ℝ) (hw : ∀ i, 0 ≤ w i) (c : V n → Nat) (hc : feasible rows c) :
     ∃ g : List α → Nat, (∀ t ∈ types rows, g t ≤ t.length) ∧
-      factCost d a h λ₀ rows w (fun i => g (rows i)) ≤ factCost d a h λ₀ rows w c := by
+      factCost d a h anchorWeight rows w (fun i => g (rows i)) ≤ factCost d a h anchorWeight rows w c := by
   sorry
 
 theorem aggregated_value [DecidableEq α] (d : Option α → Option α → Nat) (hm : IsMetricCost d)
-    (a : List α) (h : Nat) (λ₀ : ℝ) (rows : V n → List α) (w : V n → ℝ) (g : List α → Nat) :
-    groupCost d a h λ₀ rows w g = factCost d a h λ₀ rows w (fun i => g (rows i)) := by
+    (a : List α) (h : Nat) (anchorWeight : ℝ) (rows : V n → List α) (w : V n → ℝ) (g : List α → Nat) :
+    groupCost d a h anchorWeight rows w g = factCost d a h anchorWeight rows w (fun i => g (rows i)) := by
   sorry
 
 theorem exact_type_search [DecidableEq α] (d : Option α → Option α → Nat) (hm : IsMetricCost d)
-    (a : List α) (h : Nat) (λ₀ : ℝ) (h₀ : 0 ≤ λ₀) (rows : V n → List α)
+    (a : List α) (h : Nat) (anchorWeight : ℝ) (h₀ : 0 ≤ anchorWeight) (rows : V n → List α)
     (w : V n → ℝ) (hw : ∀ i, 0 ≤ w i) (U : ℝ) :
-    (∃ c, feasible rows c ∧ factCost d a h λ₀ rows w c ≤ U) ↔
-    (∃ g : List α → Nat, (∀ t ∈ types rows, g t ≤ t.length) ∧ groupCost d a h λ₀ rows w g ≤ U) := by
+    (∃ c, feasible rows c ∧ factCost d a h anchorWeight rows w c ≤ U) ↔
+    (∃ g : List α → Nat, (∀ t ∈ types rows, g t ≤ t.length) ∧ groupCost d a h anchorWeight rows w g ≤ U) := by
   sorry
 
 end SecondaryCutChallenge

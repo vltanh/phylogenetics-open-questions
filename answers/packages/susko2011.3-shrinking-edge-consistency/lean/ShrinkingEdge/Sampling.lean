@@ -20,7 +20,7 @@ theorem expect_const {α : Type*} [Fintype α] (p : α → ℝ) (hp : IsLaw p)
 theorem expect_add {α : Type*} [Fintype α] (p : α → ℝ) (n : ℕ)
     (f g : Sample α n → ℝ) :
     expect p n (fun w => f w + g w) = expect p n f + expect p n g := by
-  induction n generalizing f g with
+  induction n with
   | zero => rfl
   | succ n ih =>
       simp only [expect, ih, mul_add, Finset.sum_add_distrib]
@@ -28,7 +28,7 @@ theorem expect_add {α : Type*} [Fintype α] (p : α → ℝ) (n : ℕ)
 theorem expect_mul {α : Type*} [Fintype α] (p : α → ℝ) (n : ℕ)
     (z : ℝ) (f : Sample α n → ℝ) :
     expect p n (fun w => z * f w) = z * expect p n f := by
-  induction n generalizing f with
+  induction n with
   | zero => rfl
   | succ n ih =>
       simp only [expect, ih, Finset.mul_sum]
@@ -54,7 +54,7 @@ theorem expect_div {α : Type*} [Fintype α] (p : α → ℝ) (n : ℕ)
 theorem expect_sum {α β : Type*} [Fintype α] [Fintype β]
     (p : α → ℝ) (n : ℕ) (f : β → Sample α n → ℝ) :
     expect p n (fun w => ∑ b, f b w) = ∑ b, expect p n (f b) := by
-  induction n generalizing f with
+  induction n with
   | zero => rfl
   | succ n ih =>
       simp only [expect, ih, Finset.mul_sum]
@@ -63,8 +63,8 @@ theorem expect_sum {α β : Type*} [Fintype α] [Fintype β]
 theorem expect_mono {α : Type*} [Fintype α] (p : α → ℝ)
     (hp : ∀ a, 0 ≤ p a) (n : ℕ) (f g : Sample α n → ℝ)
     (h : ∀ w, f w ≤ g w) : expect p n f ≤ expect p n g := by
-  induction n generalizing f g with
-  | zero => exact h ()
+  induction n with
+  | zero => exact h PUnit.unit
   | succ n ih =>
       apply Finset.sum_le_sum
       intro a _
@@ -72,7 +72,7 @@ theorem expect_mono {α : Type*} [Fintype α] (p : α → ℝ)
 
 theorem counts_size {α : Type*} [Fintype α] [DecidableEq α]
     (n : ℕ) (w : Sample α n) : size (counts w) = n := by
-  induction n generalizing w with
+  induction n with
   | zero => simp [size, counts]
   | succ n ih =>
       rcases w with ⟨a, w⟩
@@ -139,7 +139,8 @@ theorem expected_count_square {α : Type*} [Fintype α] [DecidableEq α]
             intro u _
             ring
           _ = _ := by rw [hhit]; ring
-      rw [hhit, hcross, ← Finset.sum_mul, hp.2]
+      rw [hhit, hcross]
+      simp only [Finset.sum_add_distrib, ← Finset.sum_mul, hp.2, one_mul]
       push_cast
       ring
 
@@ -199,16 +200,15 @@ theorem probability_not {α : Type*} [Fintype α]
     (p : α → ℝ) (hp : IsLaw p) (n : ℕ) (event : Sample α n → Prop) :
     probability p n (fun w => ¬ event w) = 1 - probability p n event := by
   classical
-  have heq : expect p n (fun w => (if event w then (1 : ℝ) else 0) +
-      (if ¬ event w then (1 : ℝ) else 0)) = 1 := by
+  have heq : probability p n event + probability p n (fun w => ¬ event w) = 1 := by
+    unfold probability
+    rw [← expect_add]
     calc
       _ = expect p n (fun _ => (1 : ℝ)) := by
         apply expect_congr
         intro w
         by_cases h : event w <;> simp [h]
       _ = 1 := expect_const p hp n 1
-  rw [expect_add] at heq
-  change probability p n event + probability p n (fun w => ¬ event w) = 1 at heq
   linarith
 
 theorem bad_fit_risk {α : Type*} [Fintype α] [DecidableEq α]

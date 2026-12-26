@@ -84,6 +84,6 @@ neither Lean elaboration nor kernel verification was performed.
 
 No external Palomar submission has been made.
 
-## Executed compiler and kernel verification
+## Verification
 
-The earlier uncompiled statements record original source-review provenance. The current pinned build, all 19 targets,402-declaration whole audit and actual con-ron (16,481)/NanoDa/Lean now pass. The question remains Partial. See AUDIT.md for exact current scope, source fidelity and proof routes.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The conditional means describe a positive balanced species quartet. The ambiguity is about these length moments. Higher moments and other data can add information.

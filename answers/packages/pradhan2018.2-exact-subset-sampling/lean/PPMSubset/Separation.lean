@@ -1,6 +1,7 @@
 import PPMSubset.Main
 
 open scoped BigOperators
+open Classical
 namespace PPMSubset
 noncomputable section
 
@@ -53,9 +54,9 @@ theorem ranked_injective_chain {n : ℕ} (p : Fin n → Fin (n + 1))
   have hv : ∀ k, ∀ hk : k < n, (p ⟨k, hk⟩).val = k := by
     intro k
     induction k using Nat.strong_induction_on with
-    | h k ih =>
+    | ind k ih =>
       intro hk
-      have hle := hr ⟨k, hk⟩
+      have hle : (p ⟨k, hk⟩).val ≤ k := hr ⟨k, hk⟩
       by_contra hne
       have hlt : (p ⟨k, hk⟩).val < k := by omega
       let y : Fin n := ⟨(p ⟨k, hk⟩).val, by omega⟩
@@ -74,7 +75,7 @@ theorem chain_feasible (n : ℕ) :
   intro v
   constructor
   · intro x hx
-    have he : chainParent n x = v := mem_children.mp hx
+    have he : chainParent n x = v := (mem_children _ _ _).mp hx
     have hv := congrArg Fin.val he
     simpa [chainParent] using hv.ge
   · intro s
@@ -85,7 +86,7 @@ theorem chain_feasible (n : ℕ) :
       have := (separation_bounds n v).1
       linarith
     · obtain ⟨x, hx⟩ := Finset.nonempty_iff_ne_empty.mpr hempty
-      have hxv : chainParent n x = v := mem_children.mp hx
+      have hxv : chainParent n x = v := (mem_children _ _ _).mp hx
       have hone : children (chainParent n) v = {x} := by
         ext y
         simp only [mem_children, Finset.mem_singleton]
@@ -128,7 +129,7 @@ noncomputable def rankedParentsEquiv (n : ℕ) :
 
 theorem rank_choice_product (n : ℕ) :
     (∏ x : Fin n, (x.val + 1)) = n.factorial := by
-  rw [Fin.prod_univ_eq_prod_range]
+  rw [Fin.prod_univ_eq_prod_range (fun i : ℕ => i + 1) n]
   induction n with
   | zero => simp
   | succ n ih => simp [Finset.prod_range_succ, Nat.factorial_succ, ih, Nat.mul_comm]

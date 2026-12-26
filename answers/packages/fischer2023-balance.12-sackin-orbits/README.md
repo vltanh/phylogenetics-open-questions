@@ -2,8 +2,17 @@
 
 **Claimed for fischer2023-balance.12.** The number of unlabelled, unordered binary minimizers on any positive number of leaves is a finite sum of binomial coefficients with explicit coefficients. The height enters only through those binomial coefficients. For a fixed distance from a power of two, the formulas give the entire column, including the first three nontrivial columns conjectured in OEIS A299037. The same count applies to binary trees maximizing the B₂ index in fischer2023-balance.19. [Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex)
 
-Fischer characterized the minimizers and gave a leaf-count recursion in Theorems 2 and 3. Chapter 5 of the survey asks for a closed formula on page 49. The finite sum uses pairwise branching depths of marked leaves, orbit counting and interpolation in height. The original source, the survey, A299037, the repository draft index, and open and closed PRs for the question and Sackin minimizers were checked. The related draft for fischer2021.2 studies additive scores that preserve minimizers. [Fischer (2021)](https://doi.org/10.1007/s00026-021-00539-2) · [Survey chapter](https://doi.org/10.1007/978-3-031-39800-1_5) · [A299037](https://oeis.org/A299037)
+Fischer characterized the minimizers and gave a leaf-count recursion in Theorems 2 and 3. Chapter 5 of the survey records the question on page 49. The finite sum uses marked leaves, their pairwise branching depths, and finite-group orbit counting. [Fischer (2021)](https://doi.org/10.1007/s00026-021-00539-2) · [Survey chapter](https://doi.org/10.1007/978-3-031-39800-1_5) · [A299037](https://oeis.org/A299037)
 
-From this directory, run `python3 checks/count.py 1027` to count minimizers or `python3 checks/verify.py` to reproduce finite checks. The checks compared the matrix formula through four marks, enumerated every tree shape through 16 leaves, compared Fischer's recursion at leaf counts 1 through 256, and tested fixed offsets at heights through 12 and an example at height 1000.
+Run `python3 checks/count.py 1027` from this directory to count minimizers. This example has 45.
 
-[Lean results](lean/SackinOrbits/Results.lean) · [Palomar sources](lean/palomar/SackinOrbits). The library has ten theorem targets and nine explicit proof holes. The target for the final count combines two pending lemmas. The running-time proof is in the manuscript. TeX compilation, exact Python checks, statement and metadata comparisons, and source policy checks ran. Lean compilation, the axiom audit, and Comparator execution are deferred.
+## Lean and Palomar
+
+Lean verifies the characterization of Sackin minimizers by their two possible leaf depths, the reconstruction by marked leaves, uniqueness at powers of two, complement symmetry, and the branching-depth rule on three distinct leaf positions. The finite-difference theorem assumes the binomial expansion. The manuscript proves the passage to mark orbits, the Burnside formula and its degree, the column and row-sum identities, and the evaluator's arithmetic complexity.
+
+```sh
+cd lean
+lake build
+```
+
+[Extremal proofs](lean/SackinOrbits/Results.lean) · [Marked reconstruction](lean/SackinOrbits/Marking.lean) · [Branching depths and differences](lean/SackinOrbits/Depths.lean) · [Palomar metadata](lean/palomar/SackinOrbits/formalization.yaml) · [Standalone archive](submission.zip)

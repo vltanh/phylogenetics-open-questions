@@ -1,0 +1,152 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\BME}{\mathcal L}
+\title{Finite-taxon safety radii for balanced SPR}
+\author{Draft by OpenAI Codex, directed by The-Anh Vu-Le}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For every fixed number \(n\ge4\) of taxa we give a balanced subtree-prune-and-regraft (BSPR) safety radius strictly greater than \(1/3\) from an arbitrary starting tree. The proof bounds the perturbation of a move joining specific true sibling clades, and the bound is sharp for that move. An exhaustive integer check gives the sharp unrestricted-start radius \(1/2\) for \(4\le n\le8\). Starting from exact GreedyBME, NJ, or BIONJ instead gives radius \(1/2\) on any number of taxa by applying known robustness results to these FastME initializers. The unrestricted-start radius for \(n\ge9\) remains open.
+\end{abstract}
+
+\section{Question and conventions}
+
+Warnow asks for the safety radius of FastME using BSPR in \S5.10 of \emph{Computational Phylogenetics}~\cite{warnow}. Definition 5.12 measures error relative to the shortest internal edge. BSPR can mean the improvement rule acting on a supplied tree or an entire pipeline with a specified distance-based initializer. Those are different quantifiers over starting trees.
+
+Let \(X\) be a set of \(n\ge4\) taxa. The true tree \(T_*\) is unrooted and binary with nonnegative pendant lengths and positive internal lengths. Write \(d_*\) for its additive leaf dissimilarity and \(f>0\) for its least internal length. The input \(D\) is symmetric with zero diagonal and \(\eps=\max_{x\ne y}|D_{xy}-d_{*,xy}|\). We allow arbitrary real off-diagonal entries, which includes nonnegative dissimilarities and metrics. For any tree \(T\) let
+\[
+ w_T(x,y)=2^{-i_T(x,y)},\qquad
+ \BME(T,D)=\sum_{\{x,y\}\subseteq X}w_T(x,y)D_{xy},
+\]
+where \(i_T(x,y)\) counts internal vertices on the path between \(x,y\), and the sum is over unordered pairs of distinct leaves. Each row of \(w_T\) sums to one. Indeed, start at \(x\), then follow either of the two forward edges with equal probability at each internal vertex until a leaf is reached. It follows that pendant shifts, which add \(b_x+b_y\) to each off-diagonal entry, add \(\sum_x b_x\) to the score of every tree. An SPR move cuts a branch, suppresses the degree-two vertex in the retained component, and reattaches the pruned component by subdividing a retained edge. Exact BSPR repeatedly applies any SPR move strictly decreasing \(\BME\) until no such move exists.
+
+For each \(n\) the arbitrary-start radius is the supremum of \(r\) such that \(\eps<rf\) gives convergence to \(T_*\) from every start, regardless of which improving move is taken. The universal radius is the infimum over \(n\). Bordewich, Gascuel, Huber and Moulton~\cite{bghm} prove an arbitrary-start lower bound of \(1/3\) in Lemma~5.1 and Theorem~5.2 in their preprint numbering. Their all-edge minimum can also be replaced by the internal minimum by pendant shifts. Pardi, Guillemot and Gascuel~\cite{pgg} give radius \(1/2\) for the global BME optimum. Their all-edge formulation suffices here, since shifting all true pendant lengths to be at least \(f\) preserves both errors and all BME comparisons.
+
+\section{An improved arbitrary-start bound}
+
+For integers \(k\ge1\), put
+\[
+ A_k=\frac{1-2^{-k}}2,\qquad
+ G_k=\frac{(1-2^{-\lfloor k/2\rfloor})(1-2^{-\lceil k/2\rceil})}{2},
+ \qquad R_k=\frac{A_k}{2A_k+G_k}.
+\]
+
+\begin{theorem}\label{thm:bound}
+On \(n\) taxa, arbitrary-start exact BSPR has radius at least \(R_{n-3}\). For every finite \(k\ge1\), \(R_k>1/3\), and \(R_k\) decreases to \(1/3\).
+\end{theorem}
+
+Fix a wrong current tree \(T\ne T_*\). Contract cherries common to the two trees repeatedly. The resulting different trees have at least four leaves. Take a cherry \(B,D\) in the reduced true tree. Its ports are not siblings in the reduced current tree once there are no common cherries. The clades \(B,D\) represent identical attached rooted trees in both original trees and their union is a true clade with an internal stem of length \(w\ge f\). This is the common-cherry reduction of \cite[Lemma 2.1]{bghm}. The path in the current tree between their ports contains \(k\ge1\) internal edges, and there is one further pendant block \(C_i\) at each path vertex, numbered \(i=0,\ldots,k\) from \(B\) to \(D\). Thus \(k+3\le n\). Let \(U\) prune \(B\) and reattach it next to \(D\).
+
+Every block has a distribution on its leaves from a fair forward walk from its attachment. A Pauplin coefficient between distinct blocks factors as the product of those two probabilities and the coefficient between their ports. The within-block coefficients do not change under this SPR. Consequently the full \(\ell_1\) norm of the change equals the port \(\ell_1\) norm, and the score difference on any dissimilarity is the port coefficient difference applied to its corresponding averages. This calculation uses the same leaf distributions in both scores. The \(C_i\) need no clade realization in \(T_*\).
+
+\begin{lemma}\label{lem:mass}
+The positive mass of the coefficient change \(w_U-w_T\) is \(2A_k+G_k\), and its \(\ell_1\) norm is \(2(2A_k+G_k)\).
+\end{lemma}
+\begin{proof}
+The \(BD\) coefficient grows from \(2^{-(k+1)}\) to \(1/2\). Suppressing the path vertex adjacent to \(B\) doubles the coefficient of \(C_0C_j\) for \(1\le j\le k\), giving increment \(2^{-(j+1)}\) and total \(A_k\). Other \(C\)-pair coefficients stay the same.
+For \(1\le i\le k\), the old coefficients for \(BC_i,DC_i\) are \(2^{-(i+1)},2^{-(k-i+1)}\), respectively. Both become \(2^{-(k-i+2)}\). The new coefficients for \(BC_0,DC_0\) are both \(2^{-(k+1)}\). Thus the remaining increases occur exactly for \(BC_i\) with \(2i>k+1\). Summing their increments gives
+\[
+ \sum_{i=\lfloor(k+1)/2\rfloor+1}^{k}
+ \left(2^{-(k-i+2)}-2^{-(i+1)}\right)=G_k.
+\]
+The signed changes sum to zero by the row-sum identity.
+\end{proof}
+
+\begin{lemma}\label{lem:stem}
+The true-score gain \(\BME(T,d_*)-\BME(U,d_*)\) is at least \(2wA_k\).
+\end{lemma}
+\begin{proof}
+Let \(v\) be the true vertex where the two blocks \(B,D\) meet. Write \(s_i\) for the average distance from \(v\) to a leaf of \(C_i\), and write \(s_B,s_D\) analogously. The \(BC_i,DC_i,BD\) average distances are \(s_B+s_i,s_D+s_i,s_B+s_D\). Pendant shifts on ports eliminate the terms \(s_B,s_D,s_i\), leaving the true gain equal to
+\[
+ \sum_{j=1}^k 2^{-(j+1)}
+   \bigl(s_0+s_j-\overline d_*(C_0,C_j)\bigr).
+\]
+Every two outside leaves have paths from \(v\) sharing at least the stem of length \(w\). Hence each parenthesis is at least \(2w\), also after averaging.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bound}]
+Lemmas~\ref{lem:mass} and~\ref{lem:stem} give the move's gain on measured input:
+\begin{equation}\label{eq:gain}
+ \BME(T,D)-\BME(U,D)\ge 2wA_k-2\eps(2A_k+G_k).
+\end{equation}
+This is positive for \(\eps<wR_k\). To compare successive values, for \(z=2^{-m}\) the ratios \(G_{2m}/A_{2m}\) and \(G_{2m+1}/A_{2m+1}\) are \((1-z)/(1+z)\) and \((1-z)(1-z/2)/(1-z^2/2)\). For \(m\ge1\) the latter lies strictly between \((1-z)/(1+z)\) and \((1-z/2)/(1+z/2)\) by cross-multiplying the positive denominators. At \(k=1\) the ratio is zero. The ratios increase to one, proving the assertions about \(R_k\). In particular \(\eps<fR_{n-3}\) ensures an improving move from each wrong topology. A strictly improving run must stop because there are finitely many trees. The only possible endpoint is \(T_*\), which is also the unique global optimum under this error bound.
+\end{proof}
+
+\begin{proposition}\label{prop:sharp}
+The threshold \(wR_k\) in~\eqref{eq:gain} is sharp for this directed sibling-joining move, even for metric input with \(w=f=1\).
+\end{proposition}
+\begin{proof}
+Make the blocks singleton leaves. In the true tree \(B,D\) form a cherry, and at the far endpoint of its stem attach \(C_0\) on one side and all \(C_1,\ldots,C_k\) on the other. Give true internal edges length one and pendants length two. The triangle slacks in Lemma~\ref{lem:stem} then equal \(2w\). Set \(D_{xy}=d_{*,xy}+wR_k\operatorname{sgn}(w_U(x,y)-w_T(x,y))\) off the diagonal. This gives equality in~\eqref{eq:gain} and its right side is zero. All off-diagonal distances are positive and all triangle slacks remain positive, since each true triangle slack is at least four and at most \(3wR_k\le3/2\) is lost. This example allows other improving moves from \(T\).
+\end{proof}
+
+\section{Exact arbitrary-start radius through eight taxa}
+
+For a true internal edge \(e\) inducing split \(S_e\mid X\setminus S_e\), set
+\[
+ b_e(T,U)=\sum_{x\in S_e,\,y\notin S_e}(w_T(x,y)-w_U(x,y)).
+\]
+Writing the additive metric as the weighted sum of its cuts and canceling pendant contributions gives the following test.
+
+\begin{lemma}\label{lem:certificate}
+Suppose every \(b_e(T,U)\ge0\), and \(2\sum_e b_e(T,U)\ge \lVert w_T-w_U\rVert_1>0\). Then \(U\) improves on \(T\) for every choice of true lengths and every input with \(\eps<f/2\).
+\end{lemma}
+\begin{proof}
+The true gain is \(\sum_e \ell(e)b_e\ge f\sum_e b_e\). The perturbation is bounded in magnitude by \(\eps\lVert w_T-w_U\rVert_1\).
+\end{proof}
+
+\begin{theorem}\label{thm:small}
+For each \(4\le n\le8\), arbitrary-start exact BSPR has radius \(1/2\).
+\end{theorem}
+\begin{proof}
+The accompanying exact verifier finds a neighbor satisfying Lemma~\ref{lem:certificate} for every wrong current tree relative to each representative true shape. It generates all labeled trees by inserting the last leaf on every edge of each preceding tree. The inverse operation removes precisely this leaf and suppresses its incident internal vertex. True shapes are deduplicated by sorting the rooted subtree codes at every internal root and taking their lexicographically minimal code. A rooted code uniquely determines the rooted shape, so equality of minima is equivalent to unrooted shape isomorphism. Each possible oriented cut is tried and the pruned component is reattached on each eligible retained edge. All norm and cut comparisons use integers after scaling Pauplin coefficients by \(2^{n-2}\). The counts of wrong current trees tested across true shapes for \(n=4,5,6,7,8\) are \(2,14,208,1888,41576\), respectively. The checker also verifies the number of generated trees, the number of true shapes and that each retained certificate uses a distinct nonzero coefficient vector. Termination follows as in Theorem~\ref{thm:bound}.
+
+For the upper bound, take either of the quartet splits \(01\mid23\) and \(02\mid13\), with all lengths one. For \(n>4\), substitute the same rooted binary subtree with \(n-3\) leaves for leaf 3 in both trees, retaining its attachment length and using unit lengths in the subtree. Their distances differ by at most one in every entry and their shortest internal lengths are one. The entrywise midpoint, a metric, has error exactly \(1/2\) from both. A single output from this input and the same starting tree cannot recover both distinct true topologies, as required for a radius greater than \(1/2\). This upper bound holds for every \(n\ge4\), also for initialized pipelines.
+\end{proof}
+
+\section{Initialized FastME}
+
+With error below \(f/2\), the input is quartet consistent with \(T_*\). In a true quartet each cross-pair sum exceeds the within-pair sum by at least \(2f\), and an error in the difference uses at most four entries. Theorem 3.1(2) of Bordewich and Mihaescu~\cite{bm} gives recovery by GreedyBME on this domain. The radius of the global BME optimum~\cite{pgg} then ensures that exact refinement makes no move. Corollary 3.3 of~\cite{bm} gives a separate edge-preservation guarantee for this pipeline.
+
+BIONJ and NJ are relevant to other FastME builds. The algorithm of Gascuel~\cite[eqs. (1), (4), (9)]{bionj} selects the usual NJ minimum \(Q\)-pair and uses a convex reduction. The BIONJ radius is known with the all-edge convention~\cite[p.~256]{atteson}\cite[\S1.6.3]{dg}. The following argument explicitly handles the internal-edge convention and any sequence of convex weights.
+
+\begin{lemma}\label{lem:convex}
+For \(\lambda\in[0,1]\), errors of magnitude at most \(\eps\) in two entries give error at most \(\eps\) in their \(\lambda,1-\lambda\) average after subtracting the same scalar from both averages.
+\end{lemma}
+\begin{proof}
+The difference is the convex combination of the two errors.
+\end{proof}
+
+\begin{proposition}\label{prop:init}
+At \(\eps<f/2\), exact minimum-\(Q\) agglomeration with convex reductions recovers \(T_*\). Exact BSPR initialized by this agglomeration or by GreedyBME has radius \(1/2\).
+\end{proposition}
+\begin{proof}
+On \(m\) current leaves, the criterion is \(Q_{ij}=(m-2)D_{ij}-\sum_kD_{ik}-\sum_kD_{jk}\). Under any off-diagonal pendant shift \(b_i+b_j\) every \(Q_{ij}\) changes by \(-2\sum_k b_k\). Thus we may shift the observed matrix and the reference additive array together so that reference pendant lengths are at least \(f\) and observed entries are nonnegative. By Atteson's minimum-\(Q\) cherry result~\cite[pp.~254--256]{atteson}, every minimizing pair is a true cherry.
+
+Reduce by replacing joined leaves \(i,j\) by one leaf and setting its distance to each other taxon \(k\) to \(\lambda D_{ik}+(1-\lambda)D_{jk}-c\) for a single \(\lambda\in[0,1]\) and a single real \(c\). Apply the same formula to the true array. The reference topology is the cherry-contracted tree, internal lengths stay the same where present, and the new pendant length is \(\lambda p_i+(1-\lambda)p_j-c\). A potentially negative pendant is handled by the next pendant shift. Lemma~\ref{lem:convex} preserves the error bound with the original \(f\). Both \(\lambda\) and \(c\) may be chosen adaptively on the observed array. Repeat down to the unique three-leaf tree and reverse the joins. By the global BME radius, exact BSPR stays at the true topology. The upper bound is the same midpoint argument as in Theorem~\ref{thm:small}.
+\end{proof}
+
+FastME 2.0 offers a choice of distance-based builders and SPR refinement~\cite{fastme}. The pinned program snapshot~\cite{code} provides standard BIONJ as the default initializer, TaxAdd BalME as a GreedyBME option, and a user-supplied starting tree option. Proposition~\ref{prop:init} concerns the first two algorithmic presets and ordinary NJ in exact arithmetic. The code's finite-precision comparisons and stopping tolerances are outside this result. The arbitrary-start guarantee is an independent property of the BSPR neighborhood and score. For \(n\ge9\) an improved uniform bound or a strict sub-half counterexample would resolve the remaining question. Proposition~\ref{prop:sharp} explains why optimizing the bound for just the one sibling-joining move cannot establish a larger uniform radius.
+
+\paragraph{Credits.} Tandy Warnow formulated the question. The manuscript credits the earlier authors at each use of their results. The-Anh Vu-Le directed the research and packaging. OpenAI Codex produced the derivations, draft, exact checker and uncompiled Lean statements. The finite enumeration provides reproducible exact computational evidence. The Lean draft has unfinished proofs.
+
+\begin{thebibliography}{10}
+\bibitem{warnow} T. Warnow. \emph{Computational Phylogenetics}. Cambridge University Press, 2017, \S5.10 and Definition 5.12. \href{https://doi.org/10.1017/9781316882313.007}{Chapter DOI}.
+\bibitem{bghm} M. Bordewich, O. Gascuel, K. T. Huber and V. Moulton. Consistency of topological moves based on the balanced minimum evolution principle of phylogenetic inference. \emph{IEEE/ACM Trans. Comput. Biol. Bioinform.} 6 (2009), 110--117. \href{https://doi.org/10.1109/TCBB.2008.37}{DOI}. \href{https://api.newton.ac.uk/website/v0/events/preprints/NI07081}{Author preprint}.
+\bibitem{pgg} F. Pardi, S. Guillemot and O. Gascuel. Robustness of phylogenetic inference based on minimum evolution. \emph{Bull. Math. Biol.} 72 (2010), 1820--1839. \href{https://doi.org/10.1007/s11538-010-9510-y}{DOI}.
+\bibitem{bm} M. Bordewich and R. Mihaescu. Accuracy guarantees for phylogeny reconstruction algorithms based on balanced minimum evolution. \emph{IEEE/ACM Trans. Comput. Biol. Bioinform.} 10 (2013), 576--583. \href{https://doi.org/10.1109/TCBB.2013.39}{DOI}.
+\bibitem{atteson} K. Atteson. The performance of neighbor-joining methods of phylogenetic reconstruction. \emph{Algorithmica} 25 (1999), 251--278. \href{https://doi.org/10.1007/PL00008277}{DOI}.
+\bibitem{bionj} O. Gascuel. BIONJ: An improved version of the NJ algorithm based on a simple model of sequence data. \emph{Mol. Biol. Evol.} 14 (1997), 685--695. \href{https://doi.org/10.1093/oxfordjournals.molbev.a025808}{DOI}.
+\bibitem{dg} R. Desper and O. Gascuel. The minimum-evolution distance-based approach to phylogeny inference. In \emph{Mathematics of Evolution and Phylogeny}, Oxford University Press, 2005, pp. 1--32. \href{https://hal-lirmm.ccsd.cnrs.fr/lirmm-00106579}{Author copy}.
+\bibitem{fastme} V. Lefort, R. Desper and O. Gascuel. FastME 2.0: A comprehensive, accurate, and fast distance-based phylogeny inference program. \emph{Mol. Biol. Evol.} 32 (2015), 2798--2800. \href{https://doi.org/10.1093/molbev/msv150}{DOI}.
+\bibitem{code} FastME source snapshot, commit \texttt{08e2150495640a45b89fb816edd894bec8219186}. \href{https://gite.lirmm.fr/atgc/FastME/-/tree/08e2150495640a45b89fb816edd894bec8219186}{Source and README}.
+\end{thebibliography}
+
+\end{document}

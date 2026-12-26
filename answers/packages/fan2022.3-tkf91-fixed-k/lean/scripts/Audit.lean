@@ -1,0 +1,10 @@
+module
+
+import TkfWordOverlap.Solution
+
+#print axioms TkfWordOverlapChallenge.divergence_and_retained_reconstruct
+#print axioms TkfWordOverlapChallenge.geometricWeight_normalized
+#print axioms TkfWordOverlapChallenge.geometricWeight_tail
+#print axioms TkfWordOverlapChallenge.geometricWeight_mean
+#print axioms TkfWordOverlapChallenge.geometricWeight_scaled_mean
+#print axioms TkfWordOverlapChallenge.eventMass_tendsto_zero_of_comparison

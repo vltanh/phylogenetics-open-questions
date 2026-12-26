@@ -45,7 +45,7 @@ theorem jc_scaled_covariance (u v w : ℝ) (hu : u ≠ 0) (hv : v ≠ 0) (hw : w
       ((u*v) * (u*w)) = 3 / 16 * (1/u^2 + 2/u - 3) := by
   rw [jc_triplet_covariance]
   field_simp [hu, hv, hw]
-  <;> ring
+  ring
 
 /-- Proposition 10: the two mixed mismatch means. -/
 theorem jc_rate_mixture_means :

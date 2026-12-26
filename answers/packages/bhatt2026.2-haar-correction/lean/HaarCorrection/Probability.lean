@@ -126,7 +126,7 @@ theorem mh_at_max (L : ProbabilityPair Ω) {M : ℝ} (hM : 0 < M)
     mhKernel L x = mixture L.P x (1 - 1 / M) := by
   have hrow : (∑ z, accepted L x z) = 1 / M := by
     simp_rw [accepted_at_max L hM hb x hx]
-    rw [Finset.sum_div, L.p_sum]
+    rw [← Finset.sum_div, L.p_sum]
   funext y
   rw [mhKernel, accepted_at_max L hM hb x hx, hrow]
   by_cases h : x = y

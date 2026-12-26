@@ -1,4 +1,5 @@
 import MultistateRecovery.Defs
+open scoped Classical
 
 namespace MultistateRecovery
 
@@ -18,8 +19,9 @@ theorem incidence_edges {r : ℕ} (board : Finset (Fin r × Fin r)) :
   classical
   ext edge
   refine Sym2.ind (fun u v => ?_) edge
-  cases u <;> cases v <;>
-    simp [incidence, cellEdge, Finset.mem_map, Sym2.eq_iff, eq_comm]
+  rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet, Finset.mem_map]
+  change (incidence board).Adj u v ↔ ∃ p ∈ board, s(Sum.inl p.1, Sum.inr p.2) = s(u,v)
+  cases u <;> cases v <;> simp [incidence, Sym2.eq_iff, eq_comm]
 
 /-- The standard pairwise compatibility representation gives an observable necessary condition. -/
 theorem compatible_sparse {X : Type*} [Fintype X] {r : ℕ} (hr : 2 ≤ r)
@@ -39,7 +41,7 @@ theorem sparsePair_symm {X : Type*} [Fintype X] {r : ℕ} (f g : Character X r) 
     SparsePair f g ↔ SparsePair g f := by
   classical
   have hs : support (pairWord g f) = (support (pairWord f g)).image Prod.swap := by
-    simp [support, pairWord, Finset.image_image, Function.comp_def]
+    simp [support, pairWord, Finset.image_image, Function.comp_def] <;> rfl
   have hinj : Function.Injective (Prod.swap : Fin r × Fin r → Fin r × Fin r) :=
     fun _ _ h => Prod.swap_injective h
   unfold SparsePair

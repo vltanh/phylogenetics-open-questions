@@ -26,11 +26,16 @@ theorem leaves_pos (t : Tree) : 0 < t.leaves := by
 
 theorem card_words (t : Tree) : Fintype.card t.Word = 4 ^ t.leaves := by
   induction t with
-  | leaf => norm_num [Word, leaves]
-  | fork l r il ir => simpa [Word, leaves, pow_add] using congrArg₂ (· * ·) il ir
+  | leaf =>
+      change Fintype.card Letter = 4
+      simp
+  | fork l r il ir =>
+      change Fintype.card (l.Word × r.Word) = 4 ^ (l.leaves + r.leaves)
+      rw [Fintype.card_prod, il, ir, pow_add]
 
 theorem card_zeroWords (t : Tree) : Fintype.card t.zeroWords = t.stateCount .zero := by
   classical
+  change Fintype.card {w : t.Word // t.state w = .zero} = t.stateCount .zero
   rw [Fintype.card_subtype, Finset.card_filter]
   rfl
 
@@ -43,31 +48,36 @@ theorem sum_by_state (t : Tree) (f : Kind → ℕ) :
   intro w hw
   simp [ite_mul]
 
+set_option maxHeartbeats 800000 in
 theorem stateCount_fork (l r : Tree) (k : Kind) :
     (Tree.fork l r).stateCount k = ∑ a : Kind, ∑ b : Kind,
       if Kind.merge a b = k then l.stateCount a * r.stateCount b else 0 := by
   calc
     _ = ∑ u : l.Word, ∑ v : r.Word,
         if Kind.merge (l.state u) (r.state v) = k then 1 else 0 := by
-      simp only [stateCount, state, Fintype.sum_prod_type]
+      change (∑ w : l.Word × r.Word, if Kind.merge (l.state w.1) (r.state w.2) = k then 1 else 0) = _
+      rw [Fintype.sum_prod_type]
     _ = ∑ u : l.Word, ∑ b : Kind, r.stateCount b *
         (if Kind.merge (l.state u) b = k then 1 else 0) := by
       apply Finset.sum_congr rfl
       intro u hu
-      exact sum_by_state r _
+      exact sum_by_state r (fun b : Kind => if Kind.merge (l.state u) b = k then 1 else 0)
     _ = ∑ a : Kind, l.stateCount a * (∑ b : Kind, r.stateCount b *
-        (if Kind.merge a b = k then 1 else 0)) := sum_by_state l _
+        (if Kind.merge a b = k then 1 else 0)) := by
+      exact sum_by_state l (fun a : Kind => ∑ b : Kind, r.stateCount b *
+        (if Kind.merge a b = k then 1 else 0))
     _ = _ := by
       simp_rw [Finset.mul_sum]
       apply Finset.sum_congr rfl
       intro a ha
       apply Finset.sum_congr rfl
       intro b hb
-      split_ifs <;> simp
+      by_cases h : Kind.merge a b = k <;> simp [h]
 
 theorem stateCount_leaf (k : Kind) :
     Tree.leaf.stateCount k = if k = .zero then 0 else 1 := by
-  cases k <;> norm_num [stateCount, state, Fin.sum_univ_succ]
+  change (∑ w : Letter, if ![Kind.e, Kind.full, Kind.r, Kind.y] w = k then 1 else 0) = _
+  cases k <;> decide +kernel
 
 theorem singleton_counts (t : Tree) :
     t.stateCount .e = 1 ∧ t.stateCount .r = t.leaves ∧ t.stateCount .y = t.leaves := by

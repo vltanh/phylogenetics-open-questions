@@ -16,7 +16,6 @@
 - Discovery or revision of ghost/frameshift annotations from raw unaligned nucleotides.
 - Full state-space reachability at a single fixed profile-prefix cell.
 - A runtime lower bound, polynomial algorithm for unbounded exact affine profile merging, or large-profile practical benchmark.
-- Lean kernel verification, Comparator/NanoDa validation, human review, external submission, or exhaustive novelty.
 
 ## Why this attempt stops here
 

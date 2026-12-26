@@ -41,7 +41,9 @@ theorem quantize_facet {N : ℕ} {δ : ℝ} {u : Clock N} (i : Slot N)
 theorem slack_facet {N : ℕ} (δ : ℝ) {u : IClock N} (i : Slot N)
     (hunit : u i.hi = u i.lo + 1) : slack δ u i.lo = slack δ u i.hi := by
   have hr : (u i.hi : ℝ) = (u i.lo : ℝ) + 1 := by exact_mod_cast hunit
-  simp only [slack, hr, Slot.lo, Slot.hi, Nat.cast_add, Nat.cast_one]
+  unfold slack
+  rw [hr]
+  simp only [Slot.lo, Slot.hi, Nat.cast_add, Nat.cast_one]
   ring
 
 theorem l1_slack {N : ℕ} {δ : ℝ} (hδ : 0 ≤ δ) (u v : IClock N) :
@@ -130,15 +132,22 @@ theorem liftWalk_cost_bound {N : ℕ} {C : Type*}
     (w : Walk Adj x y) :
     δ * gridCost (liftWalk δ hδ w) ≤ walkCost l1 w + δ * walkError w := by
   induction w with
-  | nil c u hu => simp [liftWalk, gridCost, walkCost, walkError, walkSegments, walkFacets]
+  | nil c u hu =>
+      change δ * 0 ≤ 0 + δ * (2 * (N : ℝ) * (0 : ℕ) + (0 : ℕ))
+      simp
   | @segment c u v hu hv z tail ih =>
       have h := quantize_segment_bound hδ u v
-      simp only [liftWalk, gridCost, walkCost, walkError, walkSegments, walkFacets,
-        Nat.cast_add, Nat.cast_one] at ih ⊢
+      change δ * (il1 (quantize δ u) (quantize δ v) + gridCost (liftWalk δ hδ tail)) ≤
+        l1 u v + walkCost l1 tail +
+          δ * (2 * (N : ℝ) * ((walkSegments tail + 1 : ℕ) : ℝ) + (walkFacets tail : ℝ))
+      unfold walkError at ih
+      push_cast
       nlinarith
   | @facet c d i u hu tie edge z tail ih =>
-      simp only [liftWalk, gridCost, walkCost, walkError, walkSegments, walkFacets,
-        Nat.cast_add, Nat.cast_one] at ih ⊢
+      change δ * (1 + gridCost (liftWalk δ hδ tail)) ≤ walkCost l1 tail +
+        δ * (2 * (N : ℝ) * (walkSegments tail : ℝ) + ((walkFacets tail + 1 : ℕ) : ℝ))
+      unfold walkError at ih
+      push_cast
       nlinarith
 
 theorem projectGridWalk_cost_bound {N : ℕ} {C : Type*}
@@ -184,9 +193,14 @@ theorem closeGridWalk_cost_bound {N : ℕ} {C : Type*}
   have hq := projectGridWalk_cost_bound (le_of_lt hδ) q
   have hu' := roundedSlack_l1_error hδ u
   have hv' := roundedSlack_l1_error hδ v
-  simp only [closeGridWalk, walkCost, appendWalk_cost, add_zero]
+  let p := projectGridWalk δ (le_of_lt hδ) q
+  let r : Walk Adj (d, roundedSlack δ v) (d,v) :=
+    .segment d (roundedSlack δ v) v (roundedSlack_cone hδ hv) hv (.nil d v hv)
+  change l1 u (roundedSlack δ u) + walkCost l1 (appendWalk p r) ≤ _
+  rw [appendWalk_cost l1 p r]
+  change l1 u (roundedSlack δ u) + (walkCost l1 p + (l1 (roundedSlack δ v) v + 0)) ≤ _
   rw [l1_symm (roundedSlack δ v) v]
-  change walkCost l1 (projectGridWalk δ (le_of_lt hδ) q) ≤ _ at hq
+  change walkCost l1 p ≤ _ at hq
   linarith
 
 theorem walkCost_l1_nonneg {N : ℕ} {C : Type*} {Adj : Slot N → C → C → Prop}

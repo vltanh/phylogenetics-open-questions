@@ -11,7 +11,7 @@ import all TropicalKernels.Radial
 import all TropicalKernels.Witnesses
 import all TropicalKernels.Solution
 
-/-! Future compiled axiom/dependency audit adapted from the reference layout. Not run. -/
+/-! Kernel dependency audit. -/
 
 open Lean Elab Command
 

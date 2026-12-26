@@ -1,0 +1,274 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Input-linear-space exact NNI refinement of an ASTRAL-X tree}
+\author{The-Anh Vu-Le}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Saha and Bayzid proposed refining the output of ASTRAL-X with
+unrestricted local moves. We give exact steepest nearest-neighbor
+interchange search for their unweighted quartet score and input
+of possibly incomplete binary gene trees. For \(L\) input leaf
+occurrences on \(n\) taxa, an initial pass scores both alternatives
+at every edge in \(O(L\log^3 n)\) arithmetic operations and
+\(O(L+n)\) space. Each accepted move requires at most five fresh
+edge tallies and amortized \(O(L+n)\) additional operations
+with a lazy heap. The reference program takes
+the starting tree and its gene trees in Newick format.
+\end{abstract}
+
+\section{Exact local objective}
+
+Saha and Bayzid~\cite{ax}, \S4, p.~40, suggest use of the ASTRAL-X
+tree as an input to NNI or SPR refinement beyond its candidate
+space. For taxon set \(X\) of size \(n\), use their \S2.1 score
+\[
+ S(T)=\sum_{g\in G}\sum_{q\in\binom{X_g}{4}}
+       \mathbf1\{T|q=g|q\},\qquad L=\sum_{g\in G}|X_g|,
+\]
+where the species tree and the input gene trees are unrooted,
+binary and single-copy. \(X_g\subseteq X\) may vary with \(g\).
+Each taxon in \(X\) occurs among the genes. Gene trees on fewer
+than four taxa contribute zero. The terminal guarantee concerns
+local optimality for this score.
+
+\begin{lemma}\label{lem:local}
+Let the four components incident to a species edge have taxon
+sets \(A,B,C,D\), with current split \(AB\mid CD\). Write
+\((c_0,c_1,c_2)\) for gene support of \(AB\mid CD\), \(AC\mid BD\)
+and \(AD\mid BC\), counting only quartets with one leaf from each
+of \(A,B,C,D\). The exact NNI gains are \(c_1-c_0\) and \(c_2-c_0\).
+After exchanging two adjacent components, only the central edge
+and edges incident to either of its two endpoints need new
+tallies.
+\end{lemma}
+\begin{proof}
+Contract the four incident components to four terminals. The swap
+changes the quartet induced on one terminal from each component.
+If two or more of the four leaves are from the same component,
+their internal order relative to the rest depends only on that
+component rooted at its original attachment. The relationships among
+at most three selected components are otherwise unique. Thus all
+other quartet contributions cancel in the score difference.
+For an edge away from the two central endpoints, each of its
+four adjacent leaf groups is unchanged: the swap acts inside one
+of the groups, or outside a component viewed through its same
+attachment edge. Hence its entire score triple stays the same.
+The possible affected list consists of the central edge and at
+most four neighboring edges, including any new adjacent edges.
+\end{proof}
+
+This uses the same raw quadripartition tallies as branch support
+methods~\cite{sayyari}, with unnormalized counts of induced
+quartets for the ASTRAL-X objective.
+
+\section{Dynamic colored tallies on gene trees}
+
+Assign each species one of four colors, representing the four
+groups adjacent to a species edge. For a rooted representation
+of a binary gene tree, retain a fixed vector of counts in each
+gene subtree: the empty selection, singletons, pairs, rooted
+three-leaf shapes, and unrooted four-leaf splits. Select at most
+one leaf of each color. The mask of selected colors is part
+of the state. There are \(1+4+6+12+3=26\) states.
+An edge-rooted representation of the gene tree is sufficient.
+The artificial root changes no induced unrooted quartet.
+
+When combining two child subtrees, combine states of disjoint
+color mask and multiply their counts. Empty is an identity. Two
+selected leaves in one child and one in the other give the
+rooted triple whose cherry is the pair. A \(2+2\) combination
+gives the split between the two selected pairs. A \(1+3\)
+combination splits the rooted triple's cherry from its remaining
+leaf together with the singleton. Once four colors have been
+selected, only its unrooted split is needed because the only
+compatible subsequent combination is with an empty selection.
+Every selection decomposes uniquely between the two children.
+
+\begin{lemma}\label{lem:counter}
+A fixed binary gene tree of \(m\) leaves admits \(O(m)\)-space
+preprocessing supporting changes of one leaf color in
+\(O(\log^2(m+1))\) arithmetic operations and constant-time access
+to all three root quartet counts, after each update.
+\end{lemma}
+\begin{proof}
+For a child on the heavy edge of a heavy-light decomposition,
+the map from its state vector to the parent vector is a constant
+size linear matrix once the light child vector is fixed, since
+the state combination is bilinear. Store the ordered product of
+these matrices for every heavy path in its own balanced segment
+tree. The terminal leaf supplies a constant vector, which may
+be encoded as a matrix applied to the empty unit. Each heavy-path
+output is therefore available from its stored product. A change
+to one input leaf modifies a single matrix in that path, then
+modifies the light-child map at its next ancestor above the path.
+It crosses \(O(\log(m+1))\) light edges because the subtree size
+at least doubles on each upward light step. Each path changes
+one matrix and updates \(O(\log(m+1))\) products. The total number
+of matrix slots is linear, with constant matrix size. The same
+proof allows arbitrary initial leaf colors.
+\end{proof}
+
+Store the current forest total and the list of leaf occurrences
+of each taxon. On one species recoloring update only its own
+occurrences. Adjust the forest total by the old and new root
+counts for each affected gene. The fact that some genes
+lack the recolored species therefore causes no extra factor.
+
+\section{A small-to-large pass over the starting tree}
+
+Take the neighbor of one outgroup leaf as a root of the rest of the
+species tree. Keep the outgroup in color 0. For each internal node
+\(u\), its larger child is heavy and its other child light, by
+leaf count. The pass recurses on the light subtree and clears it,
+then recurses on the heavy subtree and retains it entirely in
+color 1. Next color the light subtree 2. At this stage all
+outside leaves are 0. To query either internal child edge of \(u\),
+temporarily recolor the smaller grandchild on that edge to color 3,
+query the three forest counts, and restore that grandchild. Thus
+each query sees exactly the two sides below the child, the sibling
+side, and the outside side above \(u\). Finally convert the light
+child to 1 when retaining \(u\), or clear its whole subtree to 0
+when called without retention. For a leaf, emit color 1 only
+when requested to retain it.
+
+Every traversal call starts with no retained colors in its own
+or any disjoint subtree. After the light call has cleared all
+its colors, the heavy call has the same clean invariant. The
+only mixed colorings used for queries are then those just
+described. The initial pass changes each leaf's color
+\(O(\log n)\) times. Indeed all full-subtree scans other than
+the one-leaf base case charge to membership in a light
+subtree, and each is charged only a constant number of
+times. A temporary recoloring below a queried child also
+charges to membership in its light grandchild. Subtree sizes
+at least double across each upward light step, so there are
+at most \(\lfloor\log_2 n\rfloor\) such memberships per leaf.
+Euler intervals implement each scan in time proportional to
+the number of its leaf changes or attempted changes. A
+species occurring \(k_x\) times in the gene forest thus
+causes \(O(k_x\log n)\) gene-leaf recolorings.
+
+\begin{theorem}\label{thm:refine}
+Given any ASTRAL-X starting tree, the algorithm initializes all
+NNI scores in \(O(L\log^3 n)\) operations and \(O(L+n)\) space.
+For \(h\) accepted moves it uses \(O(L\log^3 n+h(L+n))\)
+operations and the same space bound. It takes the exact largest
+positive NNI gain at each step, with deterministic tie resolution,
+and ends at an unrestricted NNI local maximum if run without a
+move budget.
+\end{theorem}
+\begin{proof}
+The coloring pass evaluates every internal edge once, and
+Lemma~\ref{lem:counter} gives the initial bound after summing
+gene-leaf occurrences. Record the gains in a priority queue.
+After executing an NNI, invalidate the affected old edge
+scores and recompute the at most five new or changed tallies
+by one static traversal per tally, using Lemma~\ref{lem:local}.
+
+For the static traversal, compute each of the four color counts
+in every arm incident to a gene vertex by subtree sums and
+complements. For a desired split, count separately the gene
+vertices at which the first pair diverges on two different
+arms and the other pair lies in the third arm, and the
+vertices with the roles reversed. The product of the
+four color counts in these assigned arms counts those
+quartets. Each agreeing selection is counted once at each
+of its two branching vertices, so divide the total by two.
+All this takes \(O(L)\) operations. Building the species
+groups for one affected edge costs \(O(n)\), and each queue
+update costs \(O(\log n)\). A lazy queue can use a periodic
+rebuild when the stale entries exceed a constant times
+the number of current entries, retaining linear space and
+with linear total additional rebuild work in the number of
+queue updates. Each stale entry is removed at most once. There
+are only a constant number of affected queue entries per accepted
+move, so stale searches and rebuilds satisfy the total bound.
+A heap with indexed deletion gives a worst-case bound per move.
+
+A chosen positive gain increases the finite integer objective.
+A terminal queue with no positive gain certifies all NNI
+alternatives on the final tree, including moves that use new
+bipartitions. If a move budget is imposed, every accepted move
+still raises the score.
+\end{proof}
+
+The analysis counts words for indexed topologies after Newick
+parsing. Degree bounds make the numbers of species and gene
+vertices linear in their respective tip counts, and aggregate
+coverage gives $n\le L$. Each selection count is at most the
+number of choices of at most four tips in a gene, and the score
+is at most $\sum_g\binom{|X_g|}{4}\le Ln^3$. Every accepted
+move raises this score, so queue version numbers also remain
+polynomial in $L+n$. The arithmetic and storage bounds count
+words with $O(\log(L+n))$ bits and constant-time indexed
+access. Taxon strings, comments and branch-length text contribute
+their own parsing and storage costs. The reference stores exact
+integer counts and uses Python hash tables for its identifiers.
+
+\section{Relation to prior implementations}
+
+Sayyari and Mirarab~\cite{sayyari}, Calculation of Quartet Support,
+count the three resolutions around an edge, and obtain branch
+statistics over a species tree by repeated linear-in-gene-input
+traversals. Brodal et al.~\cite{brodal} use a hierarchical
+decomposition and small-to-large coloring for quartet distances.
+Zhang and Mirarab~\cite{weighted}, supplementary placement
+algorithm, use small-to-large color updates in their weighted
+quartet search. ASTER~\cite{aster} refines its own initial
+trees by NNI before a constrained dynamic program. Its implementation,
+\texttt{src/algorithms.hpp}, \texttt{nnMove2}, applies local
+updates during a colored recursive traversal. The supplied-seed sweep evaluates the whole neighborhood
+before its first move, and subsequent steps use a heap of
+the current exact gains.
+Arasti and Mirarab~\cite{spr} give efficient optimal SPR moves
+for their median-quartet search and report postprocessing
+of ASTRAL-III or ASTER trees. The bounds here apply to the NNI neighborhood.
+
+The supplied Python reference uses exact integer counts and reads
+an ASTRAL-X Newick seed and its single-copy binary gene trees.
+It implements the described sweep and cache. Large-scale CPU or
+GPU benchmarking, optimized counters for gene support weights,
+and comparison of phylogenetic accuracy are separate from these
+operation counts.
+
+\begin{thebibliography}{10}
+\bibitem{ax} A. Saha and M. S. Bayzid.
+ASTRAL-X: scaling coalescent-based species tree inference to
+300,000 taxa. bioRxiv preprint (2026).
+\href{https://doi.org/10.64898/2026.07.31.742122}{doi:10.64898/2026.07.31.742122}.
+
+\bibitem{sayyari} E. Sayyari and S. Mirarab.
+Fast coalescent-based computation of local branch support from
+quartet frequencies. \emph{Mol Biol Evol} 33, 1654--1668 (2016).
+\href{https://doi.org/10.1093/molbev/msw079}{doi:10.1093/molbev/msw079}.
+
+\bibitem{brodal} G. S. Brodal, R. Fagerberg, T. Mailund,
+C. N. S. Pedersen and A. Sand.
+Efficient algorithms for computing the triplet and quartet distance
+between trees of arbitrary degree. \emph{SODA}, 1814--1832 (2013).
+\href{https://doi.org/10.1137/1.9781611973105.130}{doi:10.1137/1.9781611973105.130}.
+
+\bibitem{weighted} C. Zhang and S. Mirarab.
+Weighting by gene tree uncertainty improves accuracy of quartet-based
+species trees. \emph{Mol Biol Evol} 39, msac215 (2022).
+\href{https://doi.org/10.1093/molbev/msac215}{doi:10.1093/molbev/msac215}.
+
+\bibitem{aster} C. Zhang, R. Nielsen and S. Mirarab.
+ASTER: a package for large-scale phylogenomic reconstructions.
+\emph{Mol Biol Evol} 42, msaf172 (2025).
+\href{https://doi.org/10.1093/molbev/msaf172}{doi:10.1093/molbev/msaf172}.
+\href{https://github.com/chaoszhang/ASTER/blob/ddc3dc6b28b20cecfec18cede8c6247decc82b77/src/algorithms.hpp}{Pinned source}.
+
+\bibitem{spr} S. Arasti and S. Mirarab.
+Median quartet tree search algorithms using optimal subtree prune and
+regraft. \emph{Algorithms Mol Biol} 19, 12 (2024).
+\href{https://doi.org/10.1186/s13015-024-00257-3}{doi:10.1186/s13015-024-00257-3}.
+\end{thebibliography}
+\end{document}

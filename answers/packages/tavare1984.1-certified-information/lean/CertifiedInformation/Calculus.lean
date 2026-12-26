@@ -19,7 +19,7 @@ theorem isJet_scale {x : ℝ → Jet} {θ : ℝ} (a : ℝ) (hx : IsJet x θ) :
 
 theorem isJet_mul {x y : ℝ → Jet} {θ : ℝ} (hx : IsJet x θ) (hy : IsJet y θ) :
     IsJet (fun t => jmul (x t) (y t)) θ := by
-  simpa only [IsJet, jmul] using hx.mul hy
+  simpa only [IsJet, jmul] using! hx.mul hy
 
 theorem isJet_mix {x y : ℝ → Jet} {θ : ℝ} (a : ℝ)
     (hx : IsJet x θ) (hy : IsJet y θ) : IsJet (fun t => jmix a (x t) (y t)) θ :=
@@ -29,13 +29,15 @@ theorem isJet_mutation {θ : ℝ} (hθ : 0 < θ) (j : ℕ) :
     IsJet (fun t => mutation t j) θ := by
   have hn : θ+(j : ℝ) ≠ 0 := ne_of_gt (by positivity)
   have ht := (hasDerivAt_id θ).div ((hasDerivAt_id θ).add_const (j : ℝ)) hn
-  convert ht using 1 <;> simp only [IsJet, mutation, id_eq] <;> ring
+  unfold IsJet mutation
+  convert ht using 1 <;> first | rfl | (simp only [id_eq]; ring)
 
 theorem isJet_coalescence {θ : ℝ} (hθ : 0 < θ) (j : ℕ) :
     IsJet (fun t => coalescence t j) θ := by
   have hn : θ+(j : ℝ) ≠ 0 := ne_of_gt (by positivity)
   have ht := (hasDerivAt_const θ (j : ℝ)).div ((hasDerivAt_id θ).add_const (j : ℝ)) hn
-  convert ht using 1 <;> simp only [IsJet, coalescence, id_eq] <;> ring
+  unfold IsJet coalescence
+  convert ht using 1 <;> first | rfl | (simp only [id_eq]; ring)
 
 theorem jointF_isJet {θ : ℝ} (hθ : 0 < θ) (f d r s k : ℕ) :
     IsJet (fun t => jointF t f d r s k) θ := by
@@ -80,7 +82,7 @@ theorem sites_hasDerivAt {θ : ℝ} (hθ : 0 < θ) (d s : ℕ) :
   have he : (fun t => sites t d s) = fun t => jointF t (d+s) d 0 s 0 := by
     funext t
     symm
-    simpa only [jetSum, Finset.sum_range_one, Prod.eta] using
+    simpa only [jetSum, Nat.zero_add, Finset.sum_range_one, Prod.eta] using!
       jointF_marginal t (d+s) d 0 s (by omega)
   change IsJet (fun t => sites t d s) θ
   rw [he]

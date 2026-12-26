@@ -18,12 +18,9 @@
 \newcommand{\card}[1]{\lvert #1\rvert}
 \title{Recovering multistate compatible characters\\by state-pair counts}
 \author{The-Anh Vu-Le}
-\date{29 November 2026\\\small Research draft; source-reviewed Lean proof draft, uncompiled}
+\date{29 November 2026}
 \begin{document}
 \maketitle
-\noindent\textbf{Catalogue result: Partial.} The compatibility recovery theorem is proved under explicit balance conditions; the general multistate parsimony comparison remains open.
-
-
 \begin{abstract}
 Scotland and Steel asked how their separation between compatible signal and random
 characters extends from binary to unordered multistate data. We establish a
@@ -338,16 +335,53 @@ separate perfect-phylogeny task. The nearby repository work on
 \texttt{scotland2015.2} concerns a binary parsimony obstruction and is not
 reproduced here.
 
-\section{Proof-source correspondence and verification}
+\section{Parsimony bias on six taxa}
+Let $B$ be the six-leaf tree with cherries $\{1,2\}$, $\{0,4\}$ and
+$\{3,5\}$. Let $C$ be the caterpillar with the two ends $\{1,2\}$ and
+$\{0,5\}$, and with leaves $3,4$ attached in that order moving away
+from the first end. For a uniform $r$-state random character $f$, with
+parsimony score denoted by $\ell$,
+\[
+ \mathbb E[\ell(f,B)-\ell(f,C)]
+ =\frac{2(r)_3}{r^6}
+ =\frac{2(r-1)(r-2)}{r^5}.
+\]
+This is positive for $r\ge3$.
 
-The Lean project pins Lean and Mathlib to \texttt{v4.37.0-rc1}. It has 16
-independent Palomar target statements. Definitions are copied verbatim into the
-Challenge and Solution; the latter contains the complete proofs rather than
-importing the Challenge. The source contains no proof placeholders or additional
-axioms outside the intentional Challenge holes. No Lean compilation,
-elaboration, kernel checking, Comparator run, NanoDa run, or human review is
-claimed. ``Source-reviewed'' records mathematical review and checks against the
-pinned Mathlib declarations, not a successful build.
+The equality partition of the six leaves determines each score.
+Represent the partition by a word $(a_0,\ldots,a_5)$ with $a_0=0$ and
+$0\le a_i\le 1+\max_{j<i}a_j$. For a word using $k$ labels, assign the
+four internal vertices of each tree all $k^4$ possible tuples of observed
+labels. Take the minimum number of edges changing label. Any unused
+internal labels can be mapped to one fixed observed label without
+increasing the number of changes, so this minimum gives the score.
+The resulting sums of signed score differences are
+\[
+\begin{array}{c|rrrrrr}
+k&1&2&3&4&5&6\\\hline
+\text{partitions}&1&31&90&65&15&1\\
+\text{sum of }\ell(f,B)-\ell(f,C)&0&0&2&0&0&0.
+\end{array}
+\]
+Each partition with $k$ blocks has $(r)_k$ injective state labellings.
+Weighting the sums by these multiplicities and dividing by $r^6$ gives
+the expectation.
+
+With a fixed signal alignment on $B$, independent uniform noise
+characters make $C$ beat $B$ with probability tending to one as the
+number of noise characters grows. The law of large numbers gives a
+strictly positive limiting average score difference, and the signal
+contributes a fixed total. The compatibility bound in
+Theorem~\ref{thm:main} permits growing noise in a growing-taxon regime.
+A parsimony comparison at the same time would require an increasing
+family with a quantitative parsimony bias and with anchors and noise
+counts satisfying the compatibility bound.
+
+\section{Lean formalization}
+
+Lean, NanoDa and verified Con-Ron accepted the 16 original targets.
+They share the definitions of words, graphs and finite probability laws.
+The six-taxon score calculation is established above by finite enumeration.
 
 The new results are statements about literal finite words, their observed
 supports, actual finite graph degrees, and explicit finite probability laws.
@@ -382,21 +416,14 @@ Theorem~\ref{thm:main}, finite bound & \texttt{paper\_bad\_probability},
 \end{longtable}
 \normalsize
 
-The support-count occupancy formula is the formal target; its Stirling notation,
-the elementary asymptotic reading \eqref{eq:exponential}, and standard operation
-counts are explanatory consequences. Python execution, sorting internals,
-hash-table costs and the external tree-convexity characterization are not
-represented as newly proved Lean theorems. Independent exact checks enumerate
-26,219 words, all 66,064 state-pair boards for $2\le r\le4$, 31 anchor-class-size
-vectors, and 34,730 separated graphs. The tests verify support counts, row
-budgets, exact finite inequalities, the degree procedure, and uniqueness by
-independent clique enumeration on the smaller graphs. Finite tests support but
-do not replace the universal source proofs.
+The occupancy target counts words by their exact supports. The Stirling
+notation, operation counts, and asymptotic interpretation are in the
+manuscript.
 
 \paragraph{Credits.}
-The-Anh Vu-Le directed the work. OpenAI ChatGPT (GPT-6 Astra Pro), operating as
-parallel research agents, developed the argument, executable, manuscript and
-Lean draft. No author of the cited papers has endorsed this draft.
+The-Anh Vu-Le directed the work. OpenAI ChatGPT (GPT-6 Astra Pro), developed the argument,
+executable, manuscript and Lean formalization. OpenAI Codex reviewed the
+result and verified the proofs.
 
 \begin{thebibliography}{9}
 \bibitem{SS2015}

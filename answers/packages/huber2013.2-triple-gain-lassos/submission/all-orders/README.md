@@ -1,15 +1,12 @@
-# All-order fixed-topology subtree lasso Palomar supplement
+# Local comparison
 
-Catalogue question: huber2013.2. Status: Partial. The five-target Mathlib-only
-Challenge/Solution matches the general linear-observation proof in
-docs/all_orders_rank_addendum.md and its PDF.
-Theorem A covers unrooted tree edge weights; Theorem B covers rooted equidistant
-heights. The combinatorial tree cut and height-matrix interpretations, rank
-algorithms, and representable-matroid greedy are paper-level boundaries.
-The kernel/weight-lasso equivalence is formalized from explicit rich-domain
-hypotheses. No topology inference or general corralling theorem is claimed.
+Run these commands at the extracted archive root.
 
-No Lean compilation, kernel, Comparator, NanoDa or Palomar execution has
-been performed. Only the Challenge has intentional submission holes.
-Existing eight-target sparse-triple package in PR #461 is unchanged.
-Test: python3 checks/all_orders_rank_check.py.
+```sh
+lake build
+lake env lean scripts/Audit.lean
+lake comparator --config=palomar/AllOrders/comparator.json
+lake comparator --config=palomar/TripleGain/comparator.json
+```
+
+Lean represents rooted trees by laminar families, positive internal support and nonnegative pendants. The all-order targets prove the cut formula and exact sign tests for weight, weak and topological lassos. With observations present they prove that corralling implies weight uniqueness and topology implies strong lassoing. Lean checks the triple forest certificates, literal base examples and padding with an injective calibration map. The graph interpretation, cycle classification, calibration basis existence and algorithmic complexity are manuscript arguments.

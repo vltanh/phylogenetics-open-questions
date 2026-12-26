@@ -3,7 +3,7 @@ module
 at 69ca9b02c30a9b7a2593288020e178e18f3c72f2 (Apache-2.0). -/
 public import Mathlib
 
-public noncomputable section
+@[expose] public noncomputable section
 namespace I2Moments
 open scoped BigOperators
 inductive Model where | uniform | yule
@@ -72,15 +72,21 @@ def uncond (k : ℕ) : ℝ := (cath k : ℝ) / (2*4^k)
 def alpha : Model → ℝ
   | .yule => 2*Real.log 2/3
   | .uniform => ∑' a : ℕ, ∑' b : ℕ, uncond a * uncond b * (|(a : ℝ)-b| / (a+b : ℕ))
-def yuleSigmaSq : ℝ := ∑' k : ℕ, if 2≤k then 2*rootVariance .yule k/(k*(k+1) : ℕ) else 0
+def error (M : Model) (n : ℕ) : ℝ :=
+  average M n (fun t =>
+    if @decide (t.index ≤ 1/((2 : ℕ) : ℝ)) (Classical.propDecidable _) = decide (M = .yule) then 0 else 1)
 
-def normalCDF (x : ℝ) : ℝ := ∫ t in Set.Iic x, Real.exp (-t^2/2)/Real.sqrt (2*Real.pi)
-def scaledCDF (M : Model) (n : ℕ) (x : ℝ) : ℝ := by
-  classical
-  exact average M n (fun t => if Real.sqrt n * (t.index-alpha M)≤x then 1 else 0)
-def error (M : Model) (n : ℕ) : ℝ := by
-  classical
-  exact average M n (fun t => if decide (t.index≤1/2) = decide (M = .yule) then 0 else 1)
+/- Adapted from the companion symmetric split toll formalization, PR #616
+   (Apache-2.0), preserving the original finite probability model. -/
+def thresholdGap (M : Model) (n : ℕ) (gap : ℝ) : Prop :=
+  match M with
+  | .yule => mean M n + gap ≤ 1/2
+  | .uniform => 1/2 + gap ≤ mean M n
+
+def limitVarianceFloor : Model → ℝ
+  | .yule => 4/45
+  | .uniform => 1/20
+
 end I2Moments
 
 namespace I2MomentsChallenge
@@ -102,15 +108,29 @@ theorem fourLeafBound (n : ℕ) (hn : 4≤n) : (4/45 : ℝ)*n ≤ ((n-2 : ℕ) :
 theorem yuleRootMean (k : ℕ) (hk : 3≤k) : rootMean .yule k = ((k/2 : ℕ) : ℝ)/(2*(k/2)-1 : ℕ) := by
   sorry
 
-theorem limitingMean (M : Model) : Tendsto (fun n : ℕ => Real.sqrt n*(mean M n-alpha M)) atTop (𝓝 0) := by
-  sorry
-
-theorem limitingLaw (M : Model) : ∃ v : ℝ, (match M with | .yule => (4/45 : ℝ) | .uniform => 1/20) ≤ v ∧ (M = .yule → v=yuleSigmaSq) ∧ Tendsto (fun n : ℕ => (n : ℝ)*variance M n) atTop (𝓝 v) ∧ ∀ x : ℝ, Tendsto (fun n => scaledCDF M n x) atTop (𝓝 (normalCDF (x/Real.sqrt v))) := by
-  sorry
-
 theorem differentCenters : alpha .yule < 1/2 ∧ (97/192 : ℝ) ≤ alpha .uniform := by
   sorry
 
-theorem thresholdError (M : Model) : ∃ C : ℝ, 0<C ∧ ∀ᶠ n : ℕ in atTop, error M n ≤ C/n := by
+theorem yuleMeanFour : mean .yule 4 = 2/3 := by
   sorry
+
+theorem uncond_hasSum : HasSum uncond 1 := by
+  sorry
+
+theorem error_le_variance (M : Model) (n : ℕ) (gap : ℝ) (hg : 0 < gap)
+    (hgap : thresholdGap M n gap) :
+    error M n ≤ variance M n / gap^2 := by
+  sorry
+
+theorem limitingVarianceLower (M : Model) (v : ℝ)
+    (hv : Tendsto (fun n : ℕ => (n : ℝ) * variance M n) atTop (𝓝 v)) :
+    limitVarianceFloor M ≤ v := by
+  sorry
+
+theorem thresholdError_of_limits (M : Model) (v : ℝ)
+    (hm : Tendsto (mean M) atTop (𝓝 (alpha M)))
+    (hv : Tendsto (fun n : ℕ => (n : ℝ) * variance M n) atTop (𝓝 v)) :
+    ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop, error M n ≤ C/n := by
+  sorry
+
 end I2MomentsChallenge

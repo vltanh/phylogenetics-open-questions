@@ -57,7 +57,8 @@ theorem destroyed_card (S : Finset α) (x : Move α) :
     (destroyed S x).card = S.card.choose 4 - (survivors S x).card.choose 4 := by
   have h : quartets (survivors S x) ⊆ quartets S :=
     Finset.powersetCard_mono (survivors_subset S x)
-  simp only [destroyed, Finset.card_sdiff_of_subset h, quartets, Finset.card_powersetCard]
+  rw [destroyed, Finset.card_sdiff_of_subset h]
+  simp only [quartets, Finset.card_powersetCard]
 
 /-- Birth means a quartet containing the fresh component; no other quartet is rescored. -/
 theorem born_membership (S : Finset α) (x : Move α) (hf : x.fresh ∉ survivors S x)
@@ -87,8 +88,7 @@ theorem born_card (S : Finset α) (x : Move α) (hf : x.fresh ∉ survivors S x)
     Finset.powersetCard_mono (survivors_subset_after S x)
   rw [born, Finset.card_sdiff_of_subset hsubset]
   simp only [quartets, Finset.card_powersetCard, after, Finset.card_insert_of_notMem hf]
-  rw [Nat.choose_succ_succ]
-  omega
+  rw [Nat.choose_succ_succ, Nat.add_sub_cancel]
 
 /-- A birth cannot have been evaluated when every old key used older components. -/
 theorem born_not_previously_seen (S U : Finset α) (x : Move α)
@@ -110,7 +110,7 @@ theorem shifted_hockey (t k : ℕ) :
       rw [Finset.sum_range_succ, ih]
       have h : t + 1 + k = (t + k) + 1 := by omega
       rw [h, Nat.choose_succ_succ]
-      omega
+      exact Nat.add_comm _ _
 
 theorem full_calls_closed (t : ℕ) : fullCalls t = (t + 5).choose 5 := by
   simpa [fullCalls, Nat.add_assoc] using shifted_hockey (t + 1) 4
@@ -127,10 +127,10 @@ theorem death_calls_closed (t : ℕ) : deathCalls t + 1 = birthCalls t := by
       rw [birth_calls_closed] at ih ⊢
       have h1 : t + 1 + 4 = (t + 4) + 1 := by omega
       have h2 : t + 1 + 3 = t + 4 := by omega
-      rw [h1, h2, Nat.choose_succ_succ]
-      have hp := Nat.choose_succ_succ (t + 3) 3
-      have h3 : t + 3 + 1 = t + 4 := by omega
-      rw [h3] at hp
+      rw [h1, h2]
+      have h4 : (t + 4 + 1).choose 4 = (t + 4).choose 3 + (t + 4).choose 4 := Nat.choose_succ_succ _ _
+      have h3 : (t + 4).choose 4 = (t + 3).choose 3 + (t + 3).choose 4 := Nat.choose_succ_succ _ _
+      have h2' : (t + 4).choose 3 = (t + 3).choose 2 + (t + 3).choose 3 := Nat.choose_succ_succ _ _
       omega
 
 theorem recompute_calls_closed (t : ℕ) :
@@ -142,8 +142,8 @@ theorem recompute_calls_closed (t : ℕ) :
 /-- An entirely local identity for the number of removed quartets. -/
 theorem destroyed_pascal_count (m : ℕ) :
     (m + 2).choose 4 - m.choose 4 = (m + 1).choose 3 + m.choose 3 := by
-  have h1 := Nat.choose_succ_succ (m + 1) 3
-  have h2 := Nat.choose_succ_succ m 3
+  have h1 : (m + 2).choose 4 = (m + 1).choose 3 + (m + 1).choose 4 := Nat.choose_succ_succ _ _
+  have h2 : (m + 1).choose 4 = m.choose 3 + m.choose 4 := Nat.choose_succ_succ _ _
   omega
 
 end SuperquartetCache

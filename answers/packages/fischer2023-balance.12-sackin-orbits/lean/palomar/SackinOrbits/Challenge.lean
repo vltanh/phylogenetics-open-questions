@@ -1,121 +1,68 @@
 module
-public import Mathlib
+
+public import SackinOrbits.Defs
+
 public noncomputable section
-
-namespace SackinOrbits
-
-inductive Tree where
-  | leaf
-  | fork (left right : Tree)
-  deriving DecidableEq
-
-def Tree.leaves : Tree → ℕ
-  | .leaf => 1
-  | .fork a b => a.leaves + b.leaves
-
-def Tree.sackin : Tree → ℕ
-  | .leaf => 0
-  | .fork a b => a.sackin + b.sackin + a.leaves + b.leaves
-
-def Tree.code : Tree → ℕ
-  | .leaf => 0
-  | .fork a b => 1 + Nat.pair (min a.code b.code) (max a.code b.code)
-
-inductive Iso : Tree → Tree → Prop where
-  | leaf : Iso .leaf .leaf
-  | direct {a b c d} : Iso a c → Iso b d → Iso (.fork a b) (.fork c d)
-  | swap {a b c d} : Iso a d → Iso b c → Iso (.fork a b) (.fork c d)
-
-def minCodes (n : ℕ) : Set ℕ :=
-  {c | ∃ t : Tree, t.code = c ∧ t.leaves = n ∧
-          ∀ u : Tree, u.leaves = n → t.sackin ≤ u.sackin}
-
-abbrev Word (h : ℕ) := Fin h → Bool
-
-def prefixLength {h : ℕ} (x y : Word h) : ℕ := by
-  classical
-  exact (Finset.univ.filter (fun t : Fin h => ∀ i : Fin h, i ≤ t → x i = y i)).card
-
-def markOrbit {h : ℕ} (s : Finset (Word h)) : Set (Finset (Word h)) :=
-  {t | ∃ f : Equiv.Perm (Word h),
-         (∀ x y, prefixLength (f x) (f y) = prefixLength x y) ∧ s.map f.toEmbedding = t}
-
-def orbitCount (h j : ℕ) : ℕ :=
-  ({o : Set (Finset (Word h)) | ∃ s : Finset (Word h), s.card = j ∧ markOrbit s = o} : Set _).ncard
-
-abbrev Depths (j r : ℕ) := Fin j → Fin j → Fin (r + 1)
-
-def binaryTriple (a b c : ℕ) : Prop :=
-  (a = b ∧ b < c) ∨ (a = c ∧ c < b) ∨ (b = c ∧ c < a)
-
-def admissible {j r : ℕ} (m : Depths j r) : Prop :=
-  (∀ i l, m i l = m l i) ∧
-  (∀ i l, (m i l).val = r ↔ i = l) ∧
-  (∀ q : Fin r, ∃ i l, i ≠ l ∧ (m i l).val = q.val) ∧
-  (∀ i l t, i ≠ l → l ≠ t → i ≠ t →
-     binaryTriple (m i l).val (m i t).val (m l t).val)
-
-def coefficient (j r : ℕ) : ℕ := by
-  classical
-  exact (∑ p : Equiv.Perm (Fin j),
-    (Finset.univ.filter (fun m : Depths j r =>
-      admissible m ∧ ∀ i l, m (p i) (p l) = m i l)).card) / j.factorial
-
-def closed (h j : ℕ) : ℕ :=
-  if j = 0 then 1 else ∑ r ∈ Finset.range j, coefficient j r * Nat.choose h r
-
-def offset (n : ℕ) : ℕ :=
-  let N := 2 ^ n.log2
-  min (n - N) (2*N - n)
-
-def rowSum (h : ℕ) : ℕ :=
-  ∑ j ∈ Finset.range (2^h), (minCodes (2^h+j+1)).ncard
-
-end SackinOrbits
-
 namespace SackinOrbitsChallenge
 open SackinOrbits
 
 theorem code_iff_iso (a b : Tree) : a.code = b.code ↔ Iso a b := by
   sorry
 
-theorem minimizers_as_marks (n : ℕ) (hn : 0 < n) :
-    (minCodes n).ncard = orbitCount n.log2 (offset n) := by
+theorem sackin_lower_bound (t : Tree) (h : ℕ) :
+    (h+2)*t.leaves ≤ t.sackin + 2^(h+1) := by
+  sorry
+
+theorem sackin_equality_iff (t : Tree) (h : ℕ) :
+    t.sackin + 2^(h+1) = (h+2)*t.leaves ↔ AtLevels h t := by
+  sorry
+
+theorem at_levels_exists (h k : ℕ) (hk : k ≤ 2^h) :
+    ∃ t : Tree, t.leaves = 2^h + k ∧ AtLevels h t := by
+  sorry
+
+theorem minimum_iff_at_levels (h : ℕ) (t : Tree)
+    (lower : 2^h ≤ t.leaves) (upper : t.leaves ≤ 2^(h+1)) :
+    (∀ u : Tree, u.leaves = t.leaves → t.sackin ≤ u.sackin) ↔ AtLevels h t := by
+  sorry
+
+theorem minimum_codes_profile (n : ℕ) (hn : 0 < n) :
+    minCodes n = {c | ∃ t : Tree, t.code = c ∧ t.leaves = n ∧ AtLevels n.log2 t} := by
   sorry
 
 theorem complement (h j : ℕ) (hj : j ≤ 2^h) :
     orbitCount h j = orbitCount h (2^h-j) := by
   sorry
 
-theorem marked_depth_formula (h j : ℕ) : orbitCount h j = closed h j := by
+theorem orbit_empty (h : ℕ) : orbitCount h 0 = 1 := by
   sorry
 
-theorem sackin_count (n : ℕ) (hn : 0 < n) :
-    (minCodes n).ncard = closed n.log2 (offset n) := by
+theorem power_of_two_minimizer (h : ℕ) :
+    minCodes (2^h) = {(Tree.perfect h).code} := by
   sorry
 
-theorem top_positive (j : ℕ) (hj : 0 < j) : 0 < coefficient j (j-1) := by
+theorem word_branching_triple {h : ℕ} {x y z : Word h}
+    (xy : x ≠ y) (xz : x ≠ z) (yz : y ≠ z) :
+    binaryTriple (prefixLength x y) (prefixLength x z) (prefixLength y z) := by
   sorry
 
-theorem product_row (h j : ℕ) :
-    2 * orbitCount (h+1) j =
-      (∑ i ∈ Finset.range (j+1), orbitCount h i * orbitCount h (j-i)) +
-      (if 2 ∣ j then orbitCount h (j/2) else 0) := by
-  sorry
-
-theorem newton_difference (j r : ℕ) (hj : 0 < j) (hr : r < j) :
+theorem newton_difference (j r : ℕ) (hj : 0 < j) (hr : r < j)
+    (expansion : ∀ h, orbitCount h j = closed h j) :
     (coefficient j r : ℤ) = ∑ i ∈ Finset.range (r+1),
       (-1 : ℤ)^(r-i) * (Nat.choose r i : ℤ) * (orbitCount i j : ℤ) := by
   sorry
 
-theorem first_columns (h : ℕ) :
-    orbitCount h 2 = h ∧ orbitCount h 3 = Nat.choose h 2 ∧
-    orbitCount h 4 = Nat.choose h 2 + 2 * Nat.choose h 3 ∧
-    orbitCount h 5 = 3 * Nat.choose h 3 + 5 * Nat.choose h 4 := by
+theorem marked_tree_profile (h : ℕ) (marks : Finset (Word h)) :
+    (markedTree h marks).leaves = 2^h + marks.card ∧ AtLevels h (markedTree h marks) := by
   sorry
 
-theorem row_sums (h : ℕ) : rowSum 0 = 1 ∧
-    2 * rowSum (h+1) = rowSum h * (rowSum h + 3) := by
+theorem marked_tree_surjective {h : ℕ} {t : Tree} (ht : AtLevels h t) :
+    ∃ marks, markedTree h marks = t := by
+  sorry
+
+theorem minimum_codes_marked (n : ℕ) (hn : 0 < n) :
+    minCodes n = {c | ∃ marks : Finset (Word n.log2),
+      marks.card = n - 2^n.log2 ∧ (markedTree n.log2 marks).code = c} := by
   sorry
 
 end SackinOrbitsChallenge

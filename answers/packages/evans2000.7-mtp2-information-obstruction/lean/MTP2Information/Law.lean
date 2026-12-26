@@ -9,8 +9,7 @@ lemma denom_pos (m : ℕ) : 0 < denom m := by
   positivity
 
 lemma denom_succ_gt_one (m : ℕ) : 1 < denom (m + 1) := by
-  unfold denom
-  positivity
+  exact lt_add_of_pos_left _ (by positivity : 0 < (2 : ℝ) ^ (m+1))
 
 lemma const_ne {m : ℕ} (hm : 0 < m) {a b : Bit} (h : a ≠ b) :
     const m a ≠ const m b := by
@@ -45,7 +44,7 @@ lemma mass_exchangeable (n : ℕ) (e : Equiv.Perm (Fin n)) (w : Word n) :
   have hc (b : Bit) : w ∘ e = const n b ↔ w = const n b := by
     constructor
     · intro h
-      ext i
+      funext i
       have hi := congrFun h (e.symm i)
       simpa [Function.comp_def, const] using hi
     · intro h
@@ -60,10 +59,10 @@ lemma flip_eq_const (n : ℕ) (w : Word n) (b : Bit) :
     flip w = const n b ↔ w = const n (flipBit b) := by
   constructor
   · intro h
-    ext i
+    funext i
     exact (flipBit_eq (w i) b).mp (congrFun h i)
   · intro h
-    ext i
+    funext i
     apply (flipBit_eq (w i) b).mpr
     exact congrFun h i
 
@@ -110,10 +109,10 @@ private lemma mass_extreme (n : ℕ) (w : Word (n + 1)) :
   rw [mass, extremeWeight, ← const_zero_bot, ← const_one_top]
   by_cases h0 : w = const (n + 1) 0
   · have h1 : w ≠ const (n + 1) 1 := by simpa [h0] using hc
-    simp [h0, h1]
+    norm_num [h0, h1, hc, hc.symm]
   by_cases h1 : w = const (n + 1) 1
-  · simp [h0, h1]
-  · simp [h0, h1]
+  · norm_num [h0, h1, hc, hc.symm]
+  · norm_num [h0, h1, hc, hc.symm]
 
 lemma mass_mtp2 (n : ℕ) : MTP2 (n + 1) (mass (n + 1)) := by
   classical

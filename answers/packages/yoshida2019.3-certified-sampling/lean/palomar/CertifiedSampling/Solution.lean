@@ -9,7 +9,7 @@ variable {A : Type*} {S : Finset A} (hS : S.Nonempty) (V : A → Point)
 /-- Section 2: standard residuated projection reproved without an oracle. Source-reviewed uncompiled draft. -/
 theorem projection_exact (x : Point) :
     InHull S hS V (projection S hS V x) ∧
-      ∀ y, InHull S hS V y → dist x (projection S hS V x) ≤ dist x y := by
+      ∀ y, InHull S hS V y → CertifiedSampling.dist x (projection S hS V x) ≤ CertifiedSampling.dist x y := by
   exact CertifiedSampling.projection_exact hS V x
 
 end
@@ -19,7 +19,7 @@ variable {S : Finset ℝ} (hS : S.Nonempty)
 
 /-- Theorem 1: exact cyclic residual including doubled exterior tails. Source-reviewed uncompiled draft. -/
 theorem curve_distance (t : ℝ) :
-    dist (curve t) (projection S hS curve (curve t)) = residual S hS t := by
+    CertifiedSampling.dist (curve t) (projection S hS curve (curve t)) = residual S hS t := by
   exact CertifiedSampling.curve_distance hS t
 
 end
@@ -84,7 +84,7 @@ section
 
 /-- Equation (7): duplication preserves tropical distance. Source-reviewed uncompiled draft. -/
 theorem repeat_distance (x y : Point) :
-    dist6 (repeatCoordinates x) (repeatCoordinates y) = dist x y := by
+    dist6 (repeatCoordinates x) (repeatCoordinates y) = CertifiedSampling.dist x y := by
   exact CertifiedSampling.repeat_distance x y
 
 end
@@ -93,10 +93,10 @@ section
 
 /-- Equation (7): duplication commutes with tropical combinations. Source-reviewed uncompiled draft. -/
 theorem repeat_combination {A : Type*} (S : Finset A) (hS : S.Nonempty)
-    (V : A → Point) (λ : A → ℝ) (c : Fin 6) :
-    repeatCoordinates (combine S hS V λ) c =
-      S.sup' hS (fun s => λ s+repeatCoordinates (V s) c) := by
-  exact CertifiedSampling.repeat_combination S hS V λ c
+    (V : A → Point) (coeff : A → ℝ) (c : Fin 6) :
+    repeatCoordinates (combine S hS V coeff) c =
+      S.sup' hS (fun s => coeff s+repeatCoordinates (V s) c) := by
+  exact CertifiedSampling.repeat_combination S hS V coeff c
 
 end
 
@@ -129,7 +129,7 @@ section
 
 /-- Theorem 2: the synthetic triangle has zero original projection loss. Source-reviewed uncompiled draft. -/
 theorem unrestricted_zero_fit (D : Finset ℝ) (hD : D.Nonempty) (w : ℝ → ℝ) :
-    ∑ t ∈ D, w t * dist (curve t)
+    ∑ t ∈ D, w t * CertifiedSampling.dist (curve t)
       (projection Finset.univ Finset.univ_nonempty
         (enclosingVertices (lo D hD) (hi D hD)) (curve t)) = 0 := by
   exact CertifiedSampling.unrestricted_zero_fit D hD w

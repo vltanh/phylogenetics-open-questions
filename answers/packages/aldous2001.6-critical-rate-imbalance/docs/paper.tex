@@ -1,0 +1,309 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Y}{\mathrm{Y}}
+\title{Rate variation can increase or decrease imbalance\\in a critical two-type branching model}
+\author{The Phylogenetics Open Questions contributors}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Aldous asked whether unequal species rates tend to increase tree imbalance when
+each species' speciation and extinction rates are equal. Start with one species
+of type \(A\). It produces daughters of type \(B\) at rate \(\lambda\), and
+type \(B\) species produce type \(B\) daughters at rate \(\mu\). Each type
+has extinction rate equal to its own speciation rate. We derive the full
+tree-shape recursion conditional on origin age, extant count and founder
+survival. For every count of at least four, both the root's smaller-daughter
+size and the mean Colless index indicate increased imbalance when
+\(0<\lambda/\mu<1\) or \(\lambda/\mu>2\) and decreased imbalance when
+\(1<\lambda/\mu<2\). The unmarked shape has the Yule law at ratios \(1\) and
+\(2\). Both strict regimes persist at sufficiently young fixed ages when
+conditioning on the extant count alone.
+\end{abstract}
+
+\section{Model and comparison}
+
+Aldous's general neutral branching model lets a species of type \(x\) give
+birth to a daughter of type \(y\) at rate \(\beta(x,y)\), and die at rate
+\(\alpha(x)=\sum_y\beta(x,y)\) \cite[Sections 5.1--5.2]{aldous}. The parent
+continues beyond a birth and one new species is added. Aldous allows type
+changes along a species lineage. Set their rates to zero and take
+\[
+ \beta(A,B)=\lambda,\qquad \beta(B,B)=\mu,\qquad
+ \alpha(A)=\lambda,\quad \alpha(B)=\mu,\qquad \lambda,\mu>0,
+\]
+with the other birth rates zero. Initially there is one species of type \(A\).
+All clocks act independently. The total event rate is at most
+\(2\max(\lambda,\mu)\) times the count, so the process is nonexplosive by
+comparison with linear pure birth. Let \(Z_t\) be the number of surviving species
+at fixed age \(t>0\), and let \(S_t\) be the event that the founder survives.
+The reconstructed tree connects the \(Z_t\) survivors, pruning extinct branches
+and suppressing unary vertices. Its shape ignores branch lengths and species
+names. We use the founder marker only to orient a root split.
+
+The homogeneous critical model conditioned on \(Z_t=n\) has the Yule shape
+law. This follows by conditioning on the demographic history and using
+uniform species choices, as in \cite[Section 5.1]{aldous}. It also follows
+from the i.i.d.\ continuous node heights in
+\cite[Proposition 1]{aldous-popovic}: the maximum is at a uniform one of the
+\(n-1\) positions, and, given that position and height, the two subtrees
+have independent recursively uniform splits. The proposition is for
+unit rate and general positive rates follow by time rescaling. The
+uniform-prior model elsewhere in that paper mixes ages, but its
+Proposition 1 is stated at fixed age. For comparison let \(M=\min(i,j)\)
+for the two daughter sizes at a root split, following the statistic in
+\cite[Section 4.1]{aldous}. We also use the unnormalized Colless index
+\(C(T)=\sum_v |i_v-j_v|\), where \(v\) runs over all internal vertices
+and \(i_v,j_v\) are their daughter sizes \cite[Section 4.3]{aldous}.
+
+Let \(\rho=\lambda/\mu\), and put
+\[
+ w_k(\rho)=\frac{(\rho)_k}{k!},
+ \qquad (\rho)_0=1,\qquad
+ (\rho)_k=\prod_{h=0}^{k-1}(\rho+h)\quad (k\ge1).
+\]
+
+\section{Exact shape law with a surviving founder}
+
+\begin{theorem}\label{thm:root}
+For every \(t>0\), \(n\ge2\) and \(\rho>0\), conditional on \(S_t\) and
+\(Z_t=n\), the daughter side containing the founder has size \(I\) with
+\[
+ \pr(I=i\mid S_t,Z_t=n)
+ =\frac{w_{i-1}(\rho)}{\sum_{k=0}^{n-2}w_k(\rho)},\qquad 1\le i<n.
+ \tag{1}\label{eq:split}
+\]
+Given \(I=i\), the two daughter shapes are independent. The founder side
+follows the same recursion at size \(i\). The other side is Yule with
+\(n-i\) leaves. In particular the whole shape law is independent of \(t\).
+\end{theorem}
+
+\begin{proof}
+Conditional on \(S_t\), the founder's births are a rate-\(\lambda\) Poisson
+process of immigrating \(B\) species. A clone begun by one \(B\) species
+has at age \(r\) the generating function
+\[
+ F_r(z)=1-\frac{1-z}{1+\mu r(1-z)},\qquad
+ p_r=\frac{1}{1+\mu r},\quad q_r=1-p_r .
+\]
+The generating function solves the first-event equation
+\(\partial_r F_r=\mu(F_r-1)^2\) with \(F_0=z\). In particular a clone
+survives with probability \(p_r\) and has size \(j\ge1\) with probability
+\(p_r^2 q_r^{j-1}\). With \(r\) time available for immigration, the
+total \(B\) population has generating function
+\[
+ \exp\left\{\lambda\int_0^r (F_u(z)-1)\,du\right\}
+       = (1+\mu r(1-z))^{-\rho}.
+\]
+Its coefficient at size \(k\) is \(p_r^\rho w_k(\rho)q_r^k\). This is also
+the critical exponential-lifetime case of the marked Poisson immigration
+calculation of \cite[Theorem 4.1]{lambert}. That theorem counts clone
+sizes without ordering. Here the first founding birth with surviving
+descendants determines the root.
+
+Write \(r\in(0,t)\) for the age of that clone. No older successful clone
+can be present, an event of probability
+\[
+ \exp\left\{-\lambda\int_r^t p_u\,du\right\}
+       = \left(\frac{1+\mu r}{1+\mu t}\right)^\rho.
+\]
+By independence of Poisson marks in disjoint age intervals, the joint density
+for the oldest successful clone at age \(r\) of size \(j=n-i\), and a
+founder side of size \(i\), is
+\begin{align*}
+ &\lambda
+ \left(\frac{1+\mu r}{1+\mu t}\right)^\rho
+ \left(p_r^2 q_r^{j-1}\right)
+ \left(p_r^\rho w_{i-1}(\rho) q_r^{i-1}\right)\\
+ &\hspace{2em}=\lambda p_t^\rho\,w_{i-1}(\rho)\,p_r^2q_r^{n-2}.
+\end{align*}
+Integration over \(r\) and division by the sum over \(i\) give
+\eqref{eq:split}. The integral of \(p_r^2q_r^{n-2}\) is
+\(q_t^{n-1}/(\mu(n-1))>0\) because \(q'_r=\mu p_r^2\).
+
+Given \(r,i,j\), the oldest successful clone evolves independently of the
+younger immigrants and their clones. Its shape is the homogeneous
+critical shape at age \(r\), conditional on size \(j\), hence Yule. The
+founder side uses the younger immigrations over age \(r\) and has the
+same model at size \(i\) with the founder alive. By induction on total
+size, its shape law depends on \(i\) and \(\rho\) only. Thus neither
+conditional law depends on \(r\), and averaging the product of the
+conditional laws preserves independence conditional on \(i\).
+\end{proof}
+
+\section{Imbalance throughout the rate family}
+
+\begin{theorem}\label{thm:order}
+Use the conditioning of Theorem~\ref{thm:root}. For every \(n\ge4\) and every
+integer \(2\le m\le\lfloor n/2\rfloor\), relative to the Yule law on \(n\)
+leaves, \(\pr(M\ge m)\) is strictly smaller when
+\(0<\rho<1\) or \(\rho>2\), and strictly larger when \(1<\rho<2\).
+The mean Colless index is strictly larger in the first two intervals and
+strictly smaller in the third. At \(\rho=1\) and \(\rho=2\), the entire
+unmarked shape has the Yule law.
+\end{theorem}
+
+\begin{proof}
+Let \(N=n-2\), and retain the shorthand \(w_k=w_k(\rho)\).
+In the Yule law the oriented size is uniform on \(1,\ldots,n-1\).
+After folding both laws by \(i\mapsto\min(i,n-i)\), the ratio of masses at
+\(k+1\), for \(0\le k\le\lfloor n/2\rfloor-1\), is a positive constant
+times
+\[
+ d_k=w_k+w_{N-k}.
+\]
+The formula holds at a central split since both the numerator and the
+reference each count its sole orientation once. Equivalently the factor
+is \((n-1)/(2\sum_{h=0}^{N}w_h)\), with \(d_k=2w_k\) at that split.
+Directly from the rising factorial,
+\[
+ w_{k+2}-2w_{k+1}+w_k
+ = \frac{w_k(\rho-1)(\rho-2)}{(k+1)(k+2)}.
+ \tag{2}\label{eq:curvature}
+\]
+For adjacent \(k,k+1\) in the folded support,
+\(d_{k+1}-d_k=(w_{k+1}-w_k)-(w_{N-k}-w_{N-k-1})\), in which \(k<N-k-1\).
+Thus \(d_k\) decreases strictly toward the center when
+\((\rho-1)(\rho-2)>0\), increases strictly when that product is negative,
+and is constant when it is zero. In each case \(\pr(M\ge m)\) differs
+from its Yule counterpart by the Yule covariance of the likelihood ratio
+with \(\mathbf{1}_{M\ge m}\). A strictly monotone likelihood ratio has
+strict covariance of the corresponding sign for every interior tail,
+because both the tail and its complement have positive Yule mass. This
+proves the root comparison. At \(\rho=1,2\), the folded laws agree,
+and induction in Theorem~\ref{thm:root} gives equality of the whole
+unmarked shapes. Once the marks are ignored, any change in which side
+has the founder is immaterial at these ratios.
+
+Let \(Y_n\) be the Yule mean Colless index. Theorem 1 of \cite{mir-rossello}
+gives the equivalent harmonic-number expression
+\[
+ Y_n=nH_{\lfloor n/2\rfloor}-2\lfloor n/2\rfloor,\qquad
+ H_j=\sum_{h=1}^{j} h^{-1},\quad H_0=0 .
+\]
+The formula holds at \(n=1\) directly from the zero index. Its increments
+are \(Y_{2j}-Y_{2j-1}=H_{j-1}\) and
+\(Y_{2j+1}-Y_{2j}=H_j\) for \(j\ge1\), so the sequence is convex.
+Consequently for \(1\le m\le\lfloor n/2\rfloor\)
+\[
+ g_n(m)=n-2m+Y_m+Y_{n-m}
+\]
+is strictly decreasing, by at least two per step. This is the
+conditional mean contribution from the root and independent Yule subtrees.
+If \(C_{\rho,n}\) is the mean in the two-type model under the
+founder-survival conditioning, the shape recursion gives
+\[
+ C_{\rho,n}
+   =\E_\rho[g_n(M)]+\E_\rho[C_{\rho,I}-Y_I].
+ \tag{3}\label{eq:colless}
+\]
+At \(n\le3\) there is only one unmarked shape for each size. In the regimes
+with smaller root tails, strict ordering and decreasing \(g_n\) give
+\(\E_\rho[g_n(M)]>\E_\Y[g_n(M)]=Y_n\) for \(n\ge4\). The second term
+in \eqref{eq:colless} is nonnegative by induction on \(n\). With larger
+root tails the same two comparisons reverse. This yields the strict
+signs for total Colless.
+\end{proof}
+
+For four leaves, the balanced-root probability is
+\(\rho/(1+\rho+\rho(\rho+1)/2)\). For example, \(\rho=3/2\) gives
+\(12/35>1/3\) and mean Colless \(69/35<2\), while \(\rho=3\) gives
+\(3/10<1/3\) and mean Colless \(21/10>2\). The folded comparisons apply
+even when the mean of the rates across surviving tips is held fixed on \(S_t\).
+That mean is \((\lambda+(n-1)\mu)/n\), and the variance across tips is
+\((n-1)(\lambda-\mu)^2/n^2\). At fixed mean \(a>0\), choose
+\(\mu=na/(\rho+n-1)\) and \(\lambda=\rho\mu\). Then the variance increases
+strictly as \(\rho\) rises from \(1\), while the shape passes from Yule to
+more balanced, back to Yule and then to more imbalanced.
+
+\section{Conditioning on the extant count alone}
+
+\begin{theorem}\label{thm:extant}
+Fix \(n\ge4\) and rates \(\lambda,\mu>0\) with
+\(\rho\notin\{1,2\}\). At every sufficiently small positive fixed age
+\(t\), the strict root-tail and mean-Colless comparisons of
+Theorem~\ref{thm:order} also hold conditional on \(Z_t=n\) alone.
+In fact, for fixed \(n\ge2\) the conditional shape laws given \(Z_t=n\),
+with or without \(S_t\), differ in total variation by \(O(t^2)\) as
+\(t\downarrow0\).
+\end{theorem}
+
+\begin{proof}
+There is positive probability of precisely \(n-1\) births by the founder
+and no other events. For fixed \(n\), a bound from the waiting-time densities
+is \(e^{-2n\max(\lambda,\mu)t}\lambda^{n-1} t^{n-1}/(n-1)!\).
+Thus \(\pr(Z_t=n)\) is bounded below by a positive constant times \(t^{n-1}\)
+as \(t\downarrow0\). If the founder dies and \(Z_t=n\), there is at least
+one death, and the number of births minus deaths is \(n-1\). Such a path
+contains at least \(n+1\) events. Up to the first \(n+1\) events the
+population is at most \(n+1\) just before each of them. The conditional
+density of each next event along every history is bounded by
+\(2(n+1)\max(\lambda,\mu)\). Integrating over ordered event times gives
+probability \(O(t^{n+1})\) for at least that many events. Hence
+\(\pr(S_t^c\mid Z_t=n)=O(t^2)\).
+
+The size-conditioned shape law is a mixture with an
+\(O(t^2)\) weight on founder loss. This proves the total variation bound
+and, for fixed \(n\), the same order of error for expected Colless, which
+is a bounded statistic on \(n\)-leaf shapes. There are finitely many
+interior root tails and their strict margins and the mean-Colless margin
+from Theorem~\ref{thm:order} are independent of \(t\). They therefore
+persist for sufficiently small positive \(t\).
+\end{proof}
+
+\section{Scope and provenance}
+
+The family satisfies Aldous's rate identity species by species. Its
+positive and negative regimes give conditions on a specific type-inheritance
+rule, even after removing the observation of founder survival at young
+ages. An unrestricted monotone implication from rate variation to imbalance
+therefore fails in the general neutral class. Comparisons at arbitrary
+ages given only extant count and extensions to general type transition
+and offspring kernels remain open. The common baseline is the homogeneous
+critical fixed-age law.
+
+Aldous cites Heard's simulations of several varying-rate models
+\cite{heard}; those use pure birth. Later simulations study, among other
+things, speciation rates that depend on species age \cite{hagen}.
+Lambert's positive clone-size frequencies \cite[Theorem 4.1 and
+Corollary 4.2]{lambert} recover the count law used here; the root theorem
+also identifies the oldest successful clone and its reconstructed
+genealogy. The calculations and comparisons above use the conditioned
+extant genealogy of a locally critical process. Aldous posed the question.
+The Phylogenetics Open Questions contributors prepared this draft with
+OpenAI Codex (GPT-6) assistance.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{aldous} D. J. Aldous. Stochastic models and descriptive
+statistics for phylogenetic trees, from Yule to today.
+\emph{Statistical Science} 16 (2001), 23--34.
+\href{https://doi.org/10.1214/ss/998929474}{doi:10.1214/ss/998929474}.
+\bibitem{aldous-popovic} D. Aldous and L. Popovic.
+A critical branching process model for biodiversity.
+\emph{Advances in Applied Probability} 37 (2005), 1094--1115.
+\href{https://arxiv.org/abs/math/0410402}{arXiv:math/0410402}.
+\bibitem{lambert} A. Lambert. Species abundance distributions in neutral
+models with immigration or mutation and general lifetimes.
+\emph{Journal of Mathematical Biology} 63 (2011), 57--72.
+\href{https://arxiv.org/abs/1009.0118}{arXiv:1009.0118}.
+\bibitem{mir-rossello} A. Mir and F. Rossell\'o. Two results on expected
+values of imbalance indices of phylogenetic trees.
+\href{https://arxiv.org/abs/1201.3884}{arXiv:1201.3884} (2012).
+\bibitem{heard} S. B. Heard. Patterns in phylogenetic tree balance with
+variable and evolving speciation rates.
+\emph{Evolution} 50 (1996), 2141--2148.
+\href{https://doi.org/10.1111/j.1558-5646.1996.tb03604.x}{doi:10.1111/j.1558-5646.1996.tb03604.x}.
+\bibitem{hagen} O. Hagen, K. Hartmann, M. Steel and T. Stadler.
+Age-dependent speciation can explain the shape of empirical phylogenies.
+\emph{Systematic Biology} 64 (2015), 432--440.
+\href{https://doi.org/10.1093/sysbio/syv001}{doi:10.1093/sysbio/syv001}.
+\end{thebibliography}
+\end{document}

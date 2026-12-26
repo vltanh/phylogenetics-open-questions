@@ -4,6 +4,8 @@ public import HDPermutation.Defs
 
 @[expose] public section
 
+open scoped Classical
+
 namespace HDPermutation
 
 /-- Complete invariant for the three-state automaton. -/

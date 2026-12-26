@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Build or verify the deterministic, self-contained question submission ZIP.
 
-Only Python's standard library is used. This packages existing artifacts; it
-does not execute mathematical checks, Lean, Comparator, or a submission service.
+The archive uses the existing artifacts and the Python standard library.
 """
 from __future__ import annotations
 
@@ -24,6 +23,7 @@ MODE = (stat.S_IFREG | 0o644) << 16
 ROOT_INPUTS = {"README.md", "SUBMISSION.md", "LICENSE", "LICENSE.md", "LICENSE.txt"}
 LEAN_CONFIG = {"lean-toolchain", "lake-manifest.json", "lakefile.toml", "lakefile.lean"}
 SUFFIXES = {
+    "progress": {".md", ".py"},
     "docs": {".md", ".tex", ".bib", ".pdf"},
     "checks": {".py", ".json", ".md", ".csv", ".tsv", ".txt", ".yaml", ".yml"},
     "lean": {".lean", ".py", ".sh", ".json", ".yaml", ".yml", ".md", ".toml"},

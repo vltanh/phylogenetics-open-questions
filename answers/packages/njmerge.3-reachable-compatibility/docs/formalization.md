@@ -1,62 +1,54 @@
 # Paper-to-Lean correspondence
 
-This is a complete proof **draft**, reviewed at source level and not compiled.
 All public target signatures and the Challenge's definitions are mechanically copied
 from the library. The Solution imports the proof library and restates those signatures.
 The Challenge is independent and imports Mathlib only.
 
 | Paper result or component | Library source and declarations | Palomar target |
-| --- | --- | --- |
-| Lemma 2: disjoint initial occurrence copies | `Occurrences.disjoint_initial_occurrences` | Same name |
-| Lemma 2: explicit step | `Occurrences.label_transition` | Same name |
-| Lemma 2: skipped first occurrences | `Occurrences.first_step_unchanged` | Same name |
-| Lemma 2: both merged labels are present | `Occurrences.nonfirst_step_labels` | Same name |
-| Lemma 2: no input row contains both labels | `Occurrences.no_row_contains_both` | Same name |
-| Lemma 2: actual binary tree for every intermediate pair | `Trees.Tree.pairwise_tree`, `Occurrences.current_pair_tree` | `current_pair_tree` |
-| Lemma 2: source/terminal compatibility equivalence | `Trees.compatible_lift_iff`, `Occurrences.terminal_compatibility_iff` | `terminal_compatibility_iff` |
-| Lemma 3: pendant score invariance | `Matrix.qScore_pendant` | Same name |
-| Lemma 3: covariance under reduction | `Matrix.reduce_pendant` | Same name |
-| Lemma 4: literal row and Q formulas, strict forcing | `Force.q_expand_pair`, `q_expand_mixed`, `q_expand_rest`, `forces_expand` | `forces_expand` |
-| Lemma 4: exact reverse-reduction formula and bounds | `Matrix.reduce_expand`, `bounded_expand` | Used by metric target |
-| Proposition 5: arbitrary schedules, strict metrics and amplitude/length bounds | `Schedule.schedule_realization`, `realizes_pendant_iff`, `amplitude_bound`, `steps_bound`, `strict_metric_realization` | `strict_metric_realization` |
+|---|---|---|
+| Lemma 2, disjoint initial occurrence copies | `Occurrences.disjoint_initial_occurrences` | Same name |
+| Lemma 2, explicit step | `Occurrences.label_transition` | Same name |
+| Lemma 2, skipped first occurrences | `Occurrences.first_step_unchanged` | Same name |
+| Lemma 2, both merged labels are present | `Occurrences.nonfirst_step_labels` | Same name |
+| Lemma 2, no input row contains both labels | `Occurrences.no_row_contains_both` | Same name |
+| Lemma 2, actual binary tree for every intermediate pair | `Trees.Tree.pairwise_tree`, `Occurrences.current_pair_tree` | `current_pair_tree` |
+| Lemma 2, source/terminal compatibility equivalence | `Trees.compatible_lift_iff`, `Occurrences.terminal_compatibility_iff` | `terminal_compatibility_iff` |
+| Lemma 3, pendant score invariance | `Matrix.qScore_pendant` | Same name |
+| Lemma 3, covariance under reduction | `Matrix.reduce_pendant` | Same name |
+| Lemma 4, literal row and Q formulas, strict forcing | `Force.q_expand_pair`, `q_expand_mixed`, `q_expand_rest`, `forces_expand` | `forces_expand` |
+| Lemma 4, exact reverse-reduction formula and bounds | `Matrix.reduce_expand`, `bounded_expand` | Used by metric target |
+| Proposition 5, arbitrary schedules, integer strict metrics and amplitude/length bounds | `Schedule.schedule_realization`, `realizes_pendant_iff`, `amplitude_bound`, `steps_bound`, `strict_metric_realization` | `strict_metric_realization` |
+| Lemma 7, splitting labels | `Main.compatible_preimage` | Same name |
+| Lemma 7, disjoint input compatibility | `Main.initial_compatible` | Same name |
+| Lemma 7, compatible prefixes | `Main.compatible_prefix` | Same name |
+| Lemma 7, first incompatible update | `Main.first_bad_update` | Same name |
+| Proposition 9, singleton | `Main.feasible_singleton` | Same name |
+| Proposition 9, split recurrence | `Main.feasible_split` | Same name |
+| Proposition 9, full profile | `Main.compatible_feasible` | Same name |
+| Theorem 11, existence of an admissible pair | `Main.exact_progress` | Same name |
+| Theorem 11, reconstruction of the previous profile | `Main.exact_lift` | Same name |
+| Theorem 11, redundant row | `Main.collapsed_side` | Same name |
+| Theorem 11, conflicting row | `Main.collapsed_conflict` | Same name |
+| Lemma 10, private label elimination | `Main.private_reduction` | Same name |
 
-The declaration namespace is `ReachableNJ`; target wrappers use `ReachableNJChallenge`.
-Module prefixes in the table describe files, not extra declaration namespaces.
+## Representation
 
-## Exact semantics
+The canonical namespace is `ReachableNJ` and the comparison targets use `ReachableNJChallenge`. File names in the table identify source modules. `Tree.WellFormed` enforces disjoint label sets at each split. `Tree.Displays` asks for a descendant cluster containing one side and excluding the other. `Compatible` requires the exact union of the profile labels. `Feasible` uses a supplied nonempty set, permitting unconstrained active labels. Only rows meeting the set in at least three labels must be displayed.
 
-- `Tree` is an inductive leaf/node binary tree. `WellFormed` recursively requires
-  distinct leaf labels. `Displays` searches actual descendant edge clusters for one
-  separating the two quartet pairs. The artificial root can be suppressed.
-- `Compatible` quantifies a literal well-formed tree on exactly the profile's taxon set.
-  The lift/project equivalence proves both directions and uses the exact leaf-set condition.
-- `SideSeparated` means disjoint chosen two-element sides, not a substituted arbitrary
-  feasibility predicate. The sufficient direction is proved by constructing two cherries
-  and attaching all remaining labels.
-- `occurrenceLabel` is the explicit prefix-collapse map in the manuscript. Its taxon
-  projection is literal `Prod.fst`; its transition is a concrete two-label absorption.
-- `Schedule` stores a finite succession of pairs through bijections of finite label types.
-  `Realizes` uses the literal Q comparisons and reduced matrices. Realizability is concluded,
-  never assumed as a field of a schedule.
+The matrix entries are rational. `strict_metric_realization` includes a separate integer witness for each entry and quantitative upper and lower bounds off the diagonal. `Schedule` records the pair and relabeling bijections. The implementation and paper may order identifications differently within the permitted history. The proof of the first incompatible step uses prefix order.
 
-## Formal boundary
+`Allowed` identifies the second label with the first, keeps the active labels except the second, and tests every mapped row. The executable uses a fresh name. By symmetry of the two sides and the labels within each side, the collapsed row lemmas apply to any orientation. Similarly the private-label lemma places the private label in the first slot.
 
-The theorem assembling the finite pieces into a named NJMerge run is paper-level glue:
-an ordinary sequence of two-label identifications is encoded by the schedule's finite
-bijections; silent first-occurrence stages are dropped; each strict minimum passes the
-two displayed tests; and `N−n` counts the within-class identifications.
+## Scope
 
-The side-separation criterion's **sufficient direction and witness** are formalized.
-Its standard converse, that distinct resolutions on the same four taxa cannot be
-displayed simultaneously, is cited elementary tree background in the complexity reduction.
-The fixed five-taxon no-instance uses the elementary classification by two disjoint
-cherries; its 15 actual unrooted trees are checked independently in Python.
+The formal construction covers occurrence maps, actual binary trees, integer-valued forcing matrices, compatible prefixes and the first incompatible update. The formal test gives the split equivalence, private-label removal, collapsed row rules, progress and lifting on quartet profiles. The reduction to typed schedules, complexity arguments, binary input encoding and Python implementation are paper-level steps. The exact quartet rule always makes progress on compatible inputs. It addresses the failure mechanism in NJMerge and gives a test parameterized by the residual taxon set. Worst-case scalability and performance on large empirical data remain unresolved.
 
-The paper's NP-completeness corollary composes the exact finite reduction with Steel's
-classical theorem. Complexity classes, the external NP-hardness reduction, bit-operation
-accounting and extraction of the Python implementation are not formalized. The finite
-amplitude and step inequalities giving the polynomial bit bound are formalized.
+The finite proof gives a sufficient two-cherry construction for pairwise compatibility. The converse criterion, the five-leaf classification and the complexity consequences use the paper arguments. The exact progress result applies to an individual step. Induction on label count and expansion of the recorded pairs give the full output tree.
 
-No newly introduced assumption asserts the desired compatibility, Q-order or endpoint.
-There are no implementation/Solution admissions or custom axioms. The supplied audit will
-reject nonstandard compiled dependencies when it is run after elaboration.
+## Verification
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+
+The inverse matrices have integer entries and a uniform integral shift makes the inequalities strict. Pendant covariance preserves the forced suffix. For a relabeling, take inverse images of clusters and suppress empty parts. Occurrence projection and terminal lifting yield the rejection criterion. The subtree recurrence excludes sibling witnesses for required triples. Erasing a private leaf and expanding its mate give inverse feasibility implications. Joint membership in every nonsingleton cluster preserves each separation under cherry contraction.
+
+The [graph checks](../checks/verify.py) use edge removal to test displayed quartets. They compare the solver to enumeration, reconstruct the join tree, check exact decisions along forced histories, and exercise chains where private labels eliminate the entire input or leave an incompatible core.

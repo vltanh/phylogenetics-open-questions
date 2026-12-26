@@ -38,7 +38,8 @@ theorem root_tail {Ω V : Type*} [Fintype Ω] [Fintype V]
     _ ≤ 2 * n * (18 * B * L * D / (4 * B * L) ^ 2) := h1
     _ = (9 / 4 : ℝ) * n * D / (B * L) := by field_simp [ne_of_gt hB, ne_of_gt hL]; ring
     _ ≤ 3 * n * D / (B * L) := by
-      have hn : 0 ≤ n := by nlinarith [Nat.cast_nonneg (Fintype.card V)]
+      have hcard0 : (0 : ℝ) ≤ Fintype.card V := by positivity
+      have hn : 0 ≤ n := by linarith
       apply div_le_div_of_nonneg_right _ (by positivity)
       nlinarith [mul_nonneg hn hD]
 
@@ -89,13 +90,13 @@ construction is a disclosed model bridge, not hidden in this theorem.
 -/
 
 theorem finite_reconstruction_certificate
-    {Η Σ V E W P : Type*}
-    [Fintype Η] [Fintype Σ] [Fintype V] [Fintype E] [Fintype W] [Fintype P]
-    (p : Law Η) (q : Η → Law Σ)
+    {Η Ξ V E W P : Type*}
+    [Fintype Η] [Fintype Ξ] [Fintype V] [Fintype E] [Fintype W] [Fintype P]
+    (p : Law Η) (q : Η → Law Ξ)
     (Z : V → Η → ℝ) (zm : V → ℝ)
     (F : E → Η → ℝ) (fm target : E → ℝ)
     (N : W → Η → ℝ) (nm : W → ℝ)
-    (X : Η → P → Σ → ℝ) (xm : Η → P → ℝ) (truth : P → ℝ)
+    (X : Η → P → Ξ → ℝ) (xm : Η → P → ℝ) (truth : P → ℝ)
     (n B L D H R C s : ℝ)
     (hn : 0 ≤ n) (hB : 0 < B) (hL : 0 < L) (hD : 0 ≤ D)
     (hH : 0 < H) (hDH : 2 * D ≤ H) (hR : 0 < R)
@@ -165,7 +166,7 @@ theorem finite_reconstruction_certificate
       _ ≤ (Fintype.card P : ℝ) * ((C / B) / s ^ 2) := ht
       _ ≤ n ^ 2 * ((C / B) / s ^ 2) :=
         mul_le_mul_of_nonneg_right hPcard (by positivity)
-      _ = C * n ^ 2 / (B * s ^ 2) := by field_simp [ne_of_gt hB, ne_of_gt hs]; ring
+      _ = C * n ^ 2 / (B * s ^ 2) := by field_simp [ne_of_gt hB, ne_of_gt hs] <;> ring
   have hmix := finite_mixture_event_bound p q good _
     (C * n ^ 2 / (B * s ^ 2)) (by positivity) hbound
   unfold finiteRisk

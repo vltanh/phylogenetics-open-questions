@@ -28,9 +28,11 @@ def rootRatio {α : Type*} (p q : α → ℝ) (a : α) : ℝ :=
 def hellingerSq {α : Type*} [Fintype α] (p q : α → ℝ) : ℝ :=
   ∑ a, p a * (rootRatio p q a - 1) ^ 2
 
+universe u
+
 /-- A sample is an ordered tuple, defined recursively to make the iid sum explicit. -/
-def Sample (α : Type*) : ℕ → Type _
-  | 0 => Unit
+def Sample (α : Type u) : ℕ → Type u
+  | 0 => PUnit
   | n + 1 => α × Sample α n
 
 def counts {α : Type*} [DecidableEq α] : {n : ℕ} → Sample α n → α → ℕ
@@ -40,7 +42,7 @@ def counts {α : Type*} [DecidableEq α] : {n : ℕ} → Sample α n → α → 
 /-- The actual finite iid expectation, with no moment assumptions. -/
 def expect {α : Type*} [Fintype α] (p : α → ℝ) :
     (n : ℕ) → (Sample α n → ℝ) → ℝ
-  | 0, f => f ()
+  | 0, f => f PUnit.unit
   | n + 1, f => ∑ a, p a * expect p n (fun w => f (a, w))
 
 def probability {α : Type*} [Fintype α] (p : α → ℝ) (n : ℕ)

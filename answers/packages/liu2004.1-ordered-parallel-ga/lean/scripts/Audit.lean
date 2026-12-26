@@ -1,0 +1,9 @@
+import OrderedParallelGA.Proof
+
+#print axioms OrderedParallelGA.first_fresh_characterization
+#print axioms OrderedParallelGA.batch_replay
+#print axioms OrderedParallelGA.batch_overhead
+#print axioms OrderedParallelGA.batch_overhead_tight
+#print axioms OrderedParallelGA.trajectory_congr
+#print axioms OrderedParallelGA.block_worker_load
+#print axioms OrderedParallelGA.splice_preserves_ungapped_row

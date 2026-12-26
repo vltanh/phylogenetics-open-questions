@@ -15,7 +15,7 @@ theorem pd_det {M : Sym2} (h : PD M) : 0 < det M := by
   have hh := h (-M.b) M.a (Or.inr (ne_of_gt ha))
   have he : quad M (-M.b) M.a = M.a * det M := by unfold quad det; ring
   rw [he] at hh
-  exact pos_of_mul_pos_left hh (le_of_lt ha)
+  exact pos_of_mul_pos_right hh (le_of_lt ha)
 
 theorem pd_of_entries {M : Sym2} (ha : 0 < M.a) (hd : 0 < det M) : PD M := by
   intro x y hxy
@@ -28,7 +28,7 @@ theorem pd_of_entries {M : Sym2} (ha : 0 < M.a) (hd : 0 < det M) : PD M := by
       simpa [hy] using sq_pos_of_ne_zero (mul_ne_zero (ne_of_gt ha) hx)
     · have hs : 0 < y^2 := sq_pos_of_ne_zero hy
       nlinarith [sq_nonneg (M.a*x+M.b*y), mul_pos hd hs]
-  exact pos_of_mul_pos_left hp (le_of_lt ha)
+  exact pos_of_mul_pos_right hp (le_of_lt ha)
 
 theorem quad_info {ι : Type*} [Fintype ι] (M : Sym2) (u v w : ι → ℝ) (x y : ℝ) :
     quad (info M u v w) x y = quad M x y + ∑ i, w i*score (u i) (v i) x y := by
@@ -36,8 +36,8 @@ theorem quad_info {ι : Type*} [Fintype ι] (M : Sym2) (u v w : ι → ℝ) (x y
       (∑ i, w i*(u i)^2)*x^2 + 2*(∑ i, w i*u i*v i)*x*y +
         (∑ i, w i*(v i)^2)*y^2 := by
     calc
-      _ = ∑ i, (w i*(u i)^2)*x^2 + 2*(w i*u i*v i)*x*y +
-          (w i*(v i)^2)*y^2 := by
+      _ = ∑ i, ((w i*(u i)^2)*x^2 + 2*(w i*u i*v i)*x*y +
+          (w i*(v i)^2)*y^2) := by
         apply Finset.sum_congr rfl
         intro i hi
         unfold score
@@ -163,8 +163,8 @@ theorem two_cost_rounding {α β a b θ C : ℝ}
   have hlb' := (div_le_iff₀ hb).1 hlb
   have hua' := mul_lt_mul_of_pos_left hua ha
   have hub' := mul_lt_mul_of_pos_left hub hb
-  have hea : a*(θ*α/a)=θ*α := by field_simp [ne_of_gt ha]; ring
-  have heb : b*(θ*β/b)=θ*β := by field_simp [ne_of_gt hb]; ring
+  have hea : a*(θ*α/a)=θ*α := by field_simp [ne_of_gt ha] <;> ring
+  have heb : b*(θ*β/b)=θ*β := by field_simp [ne_of_gt hb] <;> ring
   rw [mul_add, hea, mul_one] at hua'
   rw [mul_add, heb, mul_one] at hub'
   constructor
@@ -212,7 +212,6 @@ theorem integer_pair_guarantee {M : Sym2} (hM : PD M)
       C/(C-a-b)*value (pairInfo M u₁ v₁ u₂ v₂ α β) := by
     dsimp [θ]
     field_simp [ne_of_gt hC,ne_of_gt hnum]
-    ring
   exact ⟨hr.1,hfactor ▸ hv⟩
 
 end ScaleDesign

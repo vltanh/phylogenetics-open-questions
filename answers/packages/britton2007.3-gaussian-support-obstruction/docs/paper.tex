@@ -9,9 +9,8 @@
 \newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\RR}{\mathbb R}
 \newcommand{\dd}{\,\mathrm d}
-\title{Exact obstructions to a profile-to-marginal support comparison\texorpdfstring{\\}{ }in a CFN family}
-\author{Research draft for question britton2007.3}
-\date{November 29, 2026\quad---\quad Partial research draft}
+\title{Profile and marginal support on CFN and Jukes--Cantor quartets}
+\date{November 29, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -26,9 +25,10 @@ topology, but its profile support is approximately $0.79144016$, whereas its pos
 support is approximately $0.77442344$. A polynomial certificate proves the same direction
 for every squared pendant fidelity $q\in[3/17,1)$ with the observed alignment fixed.
 At the exact witness, any surrogate preserving all relevant peaks and integrated masses
-to $2.5\%$ multiplicative error must also reverse the proposed order. These are finite
-obstructions to an unconditional transfer of the comparison; the general asymptotic
-Gaussian-reparameterization question and the comparison with bootstrap support remain open.
+to $2.5\%$ multiplicative error must also reverse the proposed order.
+With all branch lengths free in both CFN and four-state JC, a strict
+reversal occurs with probability bounded away from zero on a star and
+on local resolved alternatives.
 \end{abstract}
 
 \section{Question and scope}
@@ -52,14 +52,9 @@ Britton et al.'s own Tables~1--2 have numerical exceptions to their proposed ord
 their reported frequencies of $\mathrm{mrpl}<\mathrm{BPP}$ include $3/5$, $7/8$
 and $5/6$. Thus finite reversal itself is not a new discovery.
 
-Our contribution is an exact rational certificate with positive counts for all patterns,
-strictly interior optimizing internal edges, the same unique winning topology, an
-explicit continuum of pendant parameters, and a quantitative approximation obstruction.
-The four pendant lengths are known and fixed in each model. They are not optimized or
-integrated out. The model is binary CFN; the source's simulations use the four-state JC model
-with all branch lengths unknown. No theorem here compares posterior probability with bootstrap
-support or asserts an asymptotic failure of Gaussianity. These limitations are why the
-catalogue result is marked \textbf{Partial}.
+The finite CFN certificate fixes the pendant lengths.
+Section~\ref{sec:local} treats unknown branch lengths under CFN and
+four-state JC. The bootstrap comparison is outside our scope.
 
 \section{Model and an exact alignment}
 
@@ -234,7 +229,7 @@ With $u=(100v-51)/49$, the exact polynomial identity is
 The positive integer $H$ and all nineteen positive integers $b_j$ are given
 in Appendix~\ref{sec:certificate}. This identity is checked coefficient by
 coefficient in rational arithmetic and by polynomial normalization in the
-Lean draft. On $0\le u\le1$, all summands are nonnegative; the first is
+Lean library. On $0\le u\le1$, all summands are nonnegative. The first is
 positive for $u<1$, and the last is positive at $u=1$.
 \end{proof}
 
@@ -270,7 +265,7 @@ support inequality. The CFN normalization above transports it to the actual
 model likelihood without a change of integration measure.
 \end{proof}
 
-\section{A quantitative obstruction to comparison-compatible surrogates}
+\section{Surrogate approximation error}
 
 \begin{theorem}[A $2.5\%$ obstruction]\label{thm:approx}
 Let $\widetilde P_0,\widetilde P_1,\widetilde M_0,\widetilde M_1$ approximate
@@ -306,15 +301,145 @@ these comparisons can be applied. Separate Gaussian approximations inside
 each topology do not by themselves impose a common ordering of their
 integrated masses relative to their peaks.
 
-\section{Verification, novelty and what remains open}
+\section{Estimated pendant edges near a star}\label{sec:local}
+
+The following argument uses the topology-specific boundary integration
+of the kind studied by Susko~\cite{susko}. We give the localization
+argument for these finite pattern models to specify the joint limit
+of the peaks and the integrals.
+
+\begin{theorem}\label{thm:local}
+Use either binary CFN or four-state JC with uniform root, equal topology
+priors, all edges free and independent uniform priors on edge fidelities.
+Let the pendant fidelities be $(9/10,9/10,3/10,3/10)$. Generate $n$
+independent sites, on any one of the quartet splits, with internal
+fidelity $1-h/\sqrt n$ for fixed $h\ge0$ and sufficiently large $n$.
+There is an $\epsilon>0$ such that
+\[
+ \liminf_{n\to\infty}\Pr\left(
+  \arg\max_i R_i=\arg\max_i B_i=\{1\},\quad R_1>B_1+\epsilon
+ \right)>0 .
+\]
+One can require in addition that all topology fits be interior.
+The conclusion holds for any common prior density on the edge fidelities
+that is continuous and strictly positive at the star.
+\end{theorem}
+
+\begin{proof}
+With $q=2$ or $4$ states write $K_a(z,y)=a\,1_{z=y}+(1-a)/q$.
+For a set of leaves $D$ put
+\[
+ p_D(y)=q^{-1}\sum_z\prod_{i\in D}K_{a_i}(z,y_i).
+\]
+For split $L\mid R$ the full pattern probability is
+$(1-d)p+dp_Lp_R$, where $p=p_{\{1,2,3,4\}}$ and $d=1-x$ is the loss
+of internal fidelity. This follows by copying the root state or
+resampling uniformly. At the star all pattern probabilities are positive.
+
+Form a column vector $v(y)$ of the four pendant derivatives of $p$
+and the three derivatives $p_Lp_R-p$ in topology order. Write
+\[
+ J=\sum_y v(y)v(y)^{\mathsf T}/p(y)
+ =\begin{pmatrix}A&C\\ C^{\mathsf T}&D\end{pmatrix},
+ \qquad S=D-C^{\mathsf T}A^{-1}C .
+\]
+For both state counts $J$ is positive definite, $S_{11}=S_{22}$ (using
+indices $0,1,2$), and $9<S_{11}/S_{00}<16$. For reproducibility, sum
+over all $q^4$ words, replacing the $i$th factor in $p$ by
+$1_{z=y_i}-1/q$ for its derivative. Eliminate the first row and column
+of each successive matrix $M$ by $M_{ij}\gets M_{ij}-M_{i1}M_{1j}/M_{11}$
+on the trailing block. All pivots are positive. After the pendant pivots
+the trailing block is $S$. The ratios for CFN and JC respectively are
+\[
+ \frac{561457567}{43857567},\qquad
+ \frac{10451128273612170929173694947656437}{842625346931146548215547681092877}.
+\]
+The function \texttt{information} in \path{checks/verify.py} checks these
+finite rational calculations.
+
+Let $(U,V)=n^{-1/2}\sum_{k=1}^n v(Y_k)/p(Y_k)$. If the generating
+split is $j$, this vector converges in distribution to a normal vector
+with covariance $J$ and mean $h$ times the column of $J$ for split $j$.
+Indeed $\sum_y v(y)=0$ and the generating law is exactly
+$p+h v_{4+j}/\sqrt n$ with zero-based indexing. The summands before
+scaling are bounded and their covariances converge to $J$, giving the
+joint triangular-array central limit theorem. Put
+$W=V-C^{\mathsf T}A^{-1}U$ and $z_i=W_i/\sqrt{S_{ii}}$. The limit
+of $W$ has covariance $S$, so every open ball of standardized scores
+has positive limiting Gaussian probability.
+
+We justify simultaneous maximization and integration on the local scale.
+At each topology the star parameter is the unique representation of
+the star law on the closed fidelity cube. Indeed, the pairwise
+correlations, obtained by the affine rescaling
+$(q\Pr(Y_i=Y_k)-1)/(q-1)$, are products along paths. All are positive.
+The product of the within-side correlations equals the product over
+any cross pairing at the star. Their ratio forces $x^2=1$, whence
+$x=1$, and the positive pair products determine every pendant fidelity.
+Consequently outside any fixed neighborhood there is a strict population
+log likelihood gap by compactness and strictness of relative entropy.
+The empirical gap holds with high probability. Near a vanishing pattern
+probability, its empirical frequency is bounded below by half the minimum
+star probability with high probability, and all remaining log probabilities
+are nonpositive. Elsewhere uniform convergence follows by the finite alphabet.
+
+Locally write the pendant displacement as $u/\sqrt n$ and $d=s/\sqrt n$
+with $s\ge0$. On bounded sets the log likelihood relative to the star on
+topology $i$ equals, uniformly up to $o_{\Pr}(1)$,
+\[
+ u^{\mathsf T}U+s V_i
+ -\tfrac12(u^{\mathsf T}Au+2s u^{\mathsf T}C_i+s^2 D_{ii}),
+\]
+where $C_i$ is column $i$. This follows by Taylor expansion since the
+pattern probabilities are positive nearby and the empirical Hessian
+per site converges uniformly there to its star-law expectation as a
+function of the fitted parameters. At the star the negative expectation
+is the corresponding positive definite principal block of $J$. Thus in
+a small fixed neighborhood, on events of arbitrarily high probability,
+the relative log likelihood is bounded above by $K t-c t^2$ for
+$t=\|(u,s)\|$, $c>0$ and sufficiently large fixed $K$. This localizes
+the maxima and bounds the integral tails after multiplying by $n^{5/2}$.
+Outside that neighborhood the exponential gap beats this factor. The
+local prior density is bounded and converges on bounded rescaled sets
+to its positive common value.
+
+Complete the nuisance square, then maximize or integrate over $s\ge0$.
+After cancellation of topology-independent factors, including the
+nuisance Gaussian factor and prior value, the normalized supports are
+the normalizations of
+\[
+ P_i^*=\exp((z_i^+)^2/2),\qquad
+ M_i^*=\frac{\exp(z_i^2/2)\Phi(z_i)}{\sqrt{S_{ii}}},
+\]
+up to errors tending to zero in probability. Here $\Phi$ is the
+standard normal distribution function and $z^+=\max(z,0)$.
+On compact sets of positive scores bounded away from zero, the quadratic
+maximizers have $s=W_i/S_{ii}>0$. With bounded nuisance scores the
+quadratic gap and uniform approximation force interior fits there.
+
+At $z=(1,2,1)$ set $r=\sqrt{S_{11}/S_{00}}$, $E=e^{3/2}$,
+$u_0=\Phi(1)$ and $v_0=\Phi(2)$. The weight vectors are proportional
+to $(1,E,1)$ and $(r u_0,E v_0,u_0)$. Since $3<r<4<E$ and
+$1/2<u_0<v_0<1$, topology 1 wins uniquely under both measures.
+The profile support is strictly larger since $(r+1)u_0>2v_0$.
+All gaps persist with positive margins in a small open ball. The joint
+normal limit assigns positive probability to this ball together with
+bounded nuisance scores because the transformation to $(U,W)$ is
+invertible. The vanishing approximation errors therefore yield the
+asserted lower bound.
+\end{proof}
+
+At $h=0$ the generating tree is a star. For $h>0$ it is resolved at every
+sufficiently large sample size. Thus the support comparison cannot
+hold uniformly up to the star boundary with probability tending to one.
+This leaves open pointwise approximation at a fixed positive internal
+length and says nothing about the bootstrap step.
+
+\section{Verification and scope}
 
 The exact proof uses finite sums of CFN transition products, the elementary
 log inequality, polynomial integration and one polynomial positivity certificate.
-Every numbered mathematical result above has matching Lean source, including
-the model-to-kernel bridge. The source was independently reviewed by another
-agent, and the rational calculations were independently executed. Lean and the
-Palomar comparator were \emph{not run}; compilation and a kernel axiom audit
-remain pending. The term ``Lean draft'' refers to that precise status.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. Lean proves the finite CFN peak and integral comparisons, the continuum certificate, the surrogate obstruction and the strict comparison of limiting weights under the stated scalar bounds. The joint score limit, localization and boundary integration are manuscript arguments. The Fisher calculation uses exact external arithmetic.
 
 \begin{center}
 \small\begin{tabular}{p{.27\textwidth}>{\raggedright\arraybackslash}p{.62\textwidth}}
@@ -335,22 +460,12 @@ Theorem~\ref{thm:family} & \path{family_normalization}, \path{family_parameter_r
 \path{kernel8_peak}, \path{kernel4_peak},
 \path{continuum_same_unique_best}, \path{continuum_support_reversal}\\
 Theorem~\ref{thm:approx} & \path{no_close_B_surrogate}\\
+Theorem~\ref{thm:local}, scalar comparison & \path{star_weight_reversal}\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-The unresolved target is a rigorous Gaussian approximation with stated
-coordinates, measure, domain, error and asymptotic regime for the usual
-phylogenetic model with unknown pendant lengths. The present finite alignment
-and known-pendant family do not settle that target. They rule out an
-unconditional support-order argument and impose an explicit finite accuracy
-barrier on any comparison-compatible replacement at the witness.
-
-Repository audit excluded earlier work on related questions: PR~\#178 treats
-\texttt{britton2007.2}, the bootstrap-to-profile step (A), and does not treat
-the Gaussian-coordinate step (B). Targeted searches found the numerical
-precedents discussed above; the exact continuum and approximation certificate
-are presented as a draft extension, with no priority claim beyond that search.
+These obstructions rule out a uniform transfer of the support ordering near the star. Fixed resolved generating trees and the bootstrap comparison remain separate questions.
 
 \appendix
 \section{Exact positive certificate}\label{sec:certificate}
@@ -361,6 +476,11 @@ normalized-basis certificate, and the checking script verifies the conversion.
 \input{certificate.tex}
 
 \begin{thebibliography}{9}
+\bibitem{susko}
+E.~Susko.
+Bayesian long branch attraction bias and corrections.
+\emph{Systematic Biology} 64 (2015), 243--255.
+\href{https://doi.org/10.1093/sysbio/syu099}{doi:10.1093/sysbio/syu099}.
 \bibitem{britton}
 T.~Britton, B.~Svennblad, P.~Erixon and B.~Oxelman.
 Bayesian support is larger than bootstrap support in phylogenetic inference:

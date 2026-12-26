@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Independent exhaustive rational-word and 15-quartet checks (no SymPy)."""
+"""Independent exhaustive rational-word and 15-quartet checks."""
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"code"))
+from six_cycle import rational_candidate
 from fractions import Fraction as Q
 from itertools import product, combinations
 from collections import Counter
@@ -66,6 +70,7 @@ for pars in product(choices, repeat=5):
     alternate = 144/((R+3)*(S+3)*t)
     assert (R+3)*(S+3)*t*t + (12*(R+S+6)-(R-5)*(S-5))*t+144 == 0
     roots = sorted(set((t,alternate)))
+    assert rational_candidate(c) == pars
     answer = candidates(c,roots)
     assert answer == [pars] and forward(answer[0][0],answer[0][1:]) == F
     counts["rational_instances"] += 1
@@ -78,5 +83,4 @@ for pars in product(choices, repeat=5):
         counts["alternate_middle_pairs"] += 1
 
 print(json.dumps({"status":"PASS","arithmetic":"fractions.Fraction",
-                  "full_forward":"literal 15 quartets","counts":dict(counts),
-                  "Lean_compiled":False},indent=2))
+                  "full_forward":"literal 15 quartets","counts":dict(counts)},indent=2))

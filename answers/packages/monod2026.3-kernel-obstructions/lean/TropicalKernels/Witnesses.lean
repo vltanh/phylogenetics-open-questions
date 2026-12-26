@@ -57,26 +57,25 @@ theorem witness_exponent_coe (i j : Fin 8) :
     (witnessExponent i j : ℝ) = witnessDistance i j := by
   fin_cases i <;> fin_cases j <;> norm_num [witnessExponent, witnessDistance]
 
-theorem witness_laplace_every_bandwidth (λ : ℝ) (hλ : 0 < λ) :
-    qform (fun i j => Real.exp (-λ * tropicalDist
-      (fun k => (1 / (1000 * λ)) * witness i k + 3 / (1000 * λ))
-      (fun k => (1 / (1000 * λ)) * witness j k + 3 / (1000 * λ))))
+theorem witness_laplace_every_bandwidth (lam : ℝ) (hlam : 0 < lam) :
+    qform (fun i j => Real.exp (-lam * tropicalDist
+      (fun k => (1 / (1000 * lam)) * witness i k + 3 / (1000 * lam))
+      (fun k => (1 / (1000 * lam)) * witness j k + 3 / (1000 * lam))))
         witnessWeight < 0 := by
-  have hs : 0 ≤ 1 / (1000 * λ) := by positivity
+  have hs : 0 ≤ 1 / (1000 * lam) := by positivity
   have hd (i j : Fin 8) : tropicalDist
-      (fun k => (1 / (1000 * λ)) * witness i k + 3 / (1000 * λ))
-      (fun k => (1 / (1000 * λ)) * witness j k + 3 / (1000 * λ)) =
-        (1 / (1000 * λ)) * witnessDistance i j :=
+      (fun k => (1 / (1000 * lam)) * witness i k + 3 / (1000 * lam))
+      (fun k => (1 / (1000 * lam)) * witness j k + 3 / (1000 * lam)) =
+        (1 / (1000 * lam)) * witnessDistance i j :=
     tropicalDist_eq_of_certificate _ _ _
       (scale_span_certificate _ _ _ _ _ _ (witness_certificate i j) hs)
   have he (i j : Fin 8) :
-      Real.exp (-λ * ((1 / (1000 * λ)) * witnessDistance i j)) =
+      Real.exp (-lam * ((1 / (1000 * lam)) * witnessDistance i j)) =
         Real.exp (-1 / 1000) ^ witnessExponent i j := by
     rw [← witness_exponent_coe]
-    have ha : -λ * ((1 / (1000 * λ)) * (witnessExponent i j : ℝ)) =
+    have ha : -lam * ((1 / (1000 * lam)) * (witnessExponent i j : ℝ)) =
         (-1 / 1000 : ℝ) * (witnessExponent i j : ℝ) := by
-      field_simp [ne_of_gt hλ]
-      ring
+      field_simp [ne_of_gt hlam] <;> ring
     rw [ha, Real.exp_mul_natCast]
   have hlo : (199 / 200 : ℝ) ≤ Real.exp (-1 / 1000) := by
     have h := Real.add_one_le_exp (-1 / 1000 : ℝ)
@@ -117,8 +116,11 @@ theorem witness_ultrametric (i : Fin 8) :
       ∀ e : Edge 4, 0 < witness i (edge4Index e) + 3 := by
   constructor
   · intro a b c hab hbc
-    fin_cases i <;> fin_cases a <;> fin_cases b <;> fin_cases c <;>
-      norm_num [Function.comp_def, edge4Index, witness] at *
+    have triples : (a = 0 ∧ b = 1 ∧ c = 2) ∨ (a = 0 ∧ b = 1 ∧ c = 3) ∨
+        (a = 0 ∧ b = 2 ∧ c = 3) ∨ (a = 1 ∧ b = 2 ∧ c = 3) := by omega
+    rcases triples with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
+      ⟨rfl, rfl, rfl⟩ <;> fin_cases i <;>
+      norm_num [Function.comp_def, edge4Index, witness, Fin.lt_def] at *
   · rintro ⟨⟨a, b⟩, hab⟩
     fin_cases i <;> fin_cases a <;> fin_cases b <;>
       norm_num [edge4Index, witness] at *
@@ -130,7 +132,10 @@ theorem binary_witness_strict (i : Fin 8) :
     fin_cases i <;> fin_cases a <;> fin_cases b <;>
       norm_num [Function.comp_def, edge4Index, binaryWitness] at *
   · intro a b c hab hbc
-    fin_cases i <;> fin_cases a <;> fin_cases b <;> fin_cases c <;>
+    have triples : (a = 0 ∧ b = 1 ∧ c = 2) ∨ (a = 0 ∧ b = 1 ∧ c = 3) ∨
+        (a = 0 ∧ b = 2 ∧ c = 3) ∨ (a = 1 ∧ b = 2 ∧ c = 3) := by omega
+    rcases triples with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
+      ⟨rfl, rfl, rfl⟩ <;> fin_cases i <;>
       norm_num [Function.comp_def, edge4Index, binaryWitness] at *
 
 theorem binary_witness_upper (i : Fin 8) (k : Fin 6) : binaryWitness i k ≤ 3 := by
@@ -152,8 +157,8 @@ theorem extended_binary_distance (n : ℕ) (hn : 4 ≤ n) (i j : Fin 8) :
     tropicalDist (@extendedBinary n i) (@extendedBinary n j) = binaryDistance i j := by
   unfold extendedBinary
   rw [tropicalDist_common_offset]
-  rw [tropicalDist_reindex extensionIndex (extensionIndex_surjective n hn)]
-  exact binary_distance i j
+  exact (tropicalDist_reindex extensionIndex (extensionIndex_surjective n hn)
+    (binaryWitness i) (binaryWitness j)).trans (binary_distance i j)
 
 theorem extended_binary_new {n : ℕ} (i : Fin 8) (e : Edge n)
     (he : ¬ e.val.2.val < 4) : extendedBinary i e = (e.val.2.val : ℝ) := by

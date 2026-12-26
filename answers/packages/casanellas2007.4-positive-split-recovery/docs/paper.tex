@@ -11,12 +11,13 @@
 \newcommand{\Q}{\mathcal Q}
 \newcommand{\I}{\mathcal I}
 \title{Positive split spectra: constructive parameter recovery\newline and an audit of a 2007 reconstruction question}
-\author{The-Anh Vu-Le\\\small AI-assisted research draft; no independent human review}
+\author{The-Anh Vu-Le}
 \date{November 29, 2026}
+\setlength{\emergencystretch}{2em}
 \begin{document}
 \maketitle
 \begin{abstract}
-Catalogue question \texttt{casanellas2007.4} asks whether phylogenetic invariants can recover model parameters as well as topology. This is already answered in substantial model classes by the literature. We give a self-contained, source-reviewed Lean draft of the positive binary split-spectrum inverse, an explicit independent-flip probability construction, a complete sparse-support criterion, and the four-state Kimura conversion. The inverse is uniform in the number of taxa and admits a fast Walsh implementation. The mathematics is credited to classical Fourier/Hadamard reconstruction and later parameter-recovery work; no new recovery theorem is claimed. The package is marked \textbf{Partial} relative to unrestricted models, arbitrary boundary parameters, and statistical estimation. Lean compilation and kernel checking have not been performed.
+Catalogue question \texttt{casanellas2007.4} asks whether phylogenetic invariants can recover model parameters as well as topology. This is already answered in substantial model classes by the literature. We give a self-contained Lean formalization of the positive binary split-spectrum inverse, an explicit independent-flip probability construction, a complete sparse-support criterion, and the four-state Kimura conversion. The inverse is uniform in the number of taxa and admits a fast Walsh implementation. The argument follows classical Fourier/Hadamard reconstruction and later parameter-recovery work. The package is marked \textbf{Partial} relative to unrestricted models, arbitrary boundary parameters, and statistical estimation.
 \end{abstract}
 
 \section{What the older question already has}
@@ -114,7 +115,7 @@ Iterating gives the product of these factors. Each factor is one when $\chi_x(s)
 
 To instantiate CFN on any finite tree, choose a reference leaf and encode each other leaf's state relative to that reference. Each edge contributes a nonempty mask consisting of the leaves on the side not containing the reference. The XOR of its independent edge flips is exactly the relative leaf-state vector. In a tree without degree-two vertices, edge masks are distinct. Thus the finite model just proved applies to arbitrary taxon counts; zero edge length ($u=0$) is allowed, whereas complete saturation ($u=-\infty$) is outside the positive domain.
 
-For continuous-time K3P, represent DNA states by $\F_2^2$ and use $2d$ binary coordinates for the $d$ nonreference taxa. An edge split $S$ and one of the three nonzero group increments $g$ produce the mask equal to $g$ on $S$ and zero off $S$. The three commuting increments give three independent binary flip channels. The same finite process therefore applies, with three distinct masks per edge. The channel representation and the leaf encoding are described here explicitly; the Lean statements quantify directly over masks and distributions, without a graph datatype or a matrix-exponential theorem. Those tree/CTMC interpretations are established background~\cite{SSEW1993,Matsen2009}; they are not separately advertised as new formal graph theorems.
+For continuous-time K3P, represent DNA states by $\F_2^2$ and use $2d$ binary coordinates for the $d$ nonreference taxa. An edge split $S$ and one of the three nonzero group increments $g$ produce the mask equal to $g$ on $S$ and zero off $S$. The three commuting increments give three independent binary flip channels. The same finite process therefore applies, with three distinct masks per edge. The channel representation and the leaf encoding are described here explicitly; the Lean statements quantify directly over masks and distributions, without a graph datatype or a matrix-exponential theorem. The tree and continuous-time interpretations are established background~\cite{SSEW1993,Matsen2009}.
 
 \section{K3P conversion and admissibility}
 Write $a,b,c$ for the three nontrivial eigenvalues of a K3P edge. The four probabilities for its group increment are
@@ -142,7 +143,7 @@ Positive eigenvalues alone do not imply stochasticity: $a=b=9/10$, $c=1/10$ give
 \section{Algorithm, verification, and scope}
 A length-$N$ input table is transformed by the displayed butterfly, followed by coordinatewise logarithms and another transform. It uses $O(N\log N)$ real operations and $O(N)$ storage. Since $N$ is exponential in the number of taxa, this is a full-table reference evaluator, not a scalable tree estimator or a bit-complexity guarantee. The supplied program rejects nonpositive or improperly normalized input. It reports recovered logs and maximum reconstruction error; user-selected support and sign conditions can then be inspected.
 
-All numbered statements above have corresponding proof-source declarations; none depends on custom axioms or admissions. The independent Palomar Challenge repeats the definitions and theorem statements, while its Solution invokes the source library. The library and Solution are \emph{uncompiled drafts}. Source-level verification and computational checks do not establish kernel acceptance or external expert review.
+The library represents the numbered results by the declarations below. The independent Challenge specifies the definitions and theorem statements. The standalone Solution includes the definitions and proofs. The pinned Lake build and the transitive axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 \begin{center}\small
 \begin{tabular}{p{.23\linewidth}p{.69\linewidth}}

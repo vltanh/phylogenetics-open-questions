@@ -1,0 +1,13 @@
+# Certified comparisons of trees using indel and signed gene-order likelihoods
+
+MOLPHY §5.4, p. 130 proposes combining evidence from insertions and deletions, sequence substitutions and genome rearrangements. Kishino, Miyata and Hasegawa already scored substitutions and a two-state indel pattern together on each of 15 candidate topologies. Later PIP supplies an explicit generative sequence likelihood, and Larget et al. supply a separate likelihood for signed orders under Poisson inversions. Their simultaneous use was proposed in the BADGER paper's discussion. [MOLPHY](https://stat.sys.i.kyoto-u.ac.jp/titech/class/doc/csm96.pdf#page=130) · [Kishino et al., Eqs. 28–35](https://doi.org/10.1007/BF02109483) · [PIP](https://doi.org/10.1073/pnas.1220450110) · [BADGER](https://doi.org/10.1093/molbev/msi032).
+
+The [draft paper](docs/paper.pdf) applies those component likelihoods to a finite candidate list with parameter values supplied for each candidate. A Markov model on anchored signed permutations respects the fact that one inversion can affect several adjacencies simultaneously. A rational bound on the probability of the omitted Poisson counts gives a rigorous whole-order likelihood interval. A strict likelihood gap guarantees that repeated refinement eventually identifies the winner when the input sequence likelihood intervals also converge.
+
+The scope assumes a common fixed set of uniquely identified markers and conditional independence of the two data components given a candidate. The method evaluates supplied likelihood intervals for the sequence component. The demonstration uses separate binary characters for substitutions and a homologous presence/absence stretch. Scaling beyond short orders remains limited by factorial state growth. Continuous branch-length fitting and an empirical test of model adequacy fall outside the comparison.
+
+Run `python checks/verify.py` from this package. The check compares conditional-pruning results to exact event and ancestral-state enumeration on 36 cases with one to three markers. It also certifies a winning quartet at cutoff 2 when the synthetic sequence and arrangement components favor different trees. The rational code requires only the Python standard library.
+
+The pinned Lean project is an uncompiled draft. It includes six unfinished proofs in the Solution. Consult [LEAN.md](LEAN.md) for the correspondence and [palomar-source.zip](palomar-source.zip) for a standalone source package. Lean compilation and Comparator were deferred.
+
+The-Anh Vu-Le directed the work. OpenAI Codex checked the cited sources, developed the proof, implemented the checks and drafted the formalization.

@@ -1,6 +1,6 @@
 module
 public import Mathlib
-public noncomputable section
+@[expose] public noncomputable section
 
 namespace TemporalRefinement
 
@@ -109,110 +109,119 @@ def resolutionBound (P : Profile) : ℕ := (maximalRows P).sup fun t => (resolut
 def starProfile (m : ℕ) : Profile :=
   ⟨Finset.range (m+1), (Finset.range m).image (fun i => ({ {i,m} } : Row))⟩
 
-/-- Binary, length-delimited, independent of numeric label magnitude. -/
-def encNat (n : ℕ) : List Bool :=
-  let ds := Nat.toDigits 2 n
-  List.replicate ds.length true ++ [false] ++ ds.map (· == '1')
-def encV : V → List Bool
-  | .inl n => false :: encNat n
-  | .inr n => true :: encNat n
-def encList {α : Type} (f : α → List Bool) (xs : List α) : List Bool :=
-  encNat xs.length ++ xs.flatMap f
-def vKey : V → ℕ
-  | .inl x => 2*x
-  | .inr x => 2*x+1
-def vList (U : Finset V) : List V := U.toList.mergeSort (fun v w => decide (vKey v ≤ vKey w))
-def aList (A : Finset Arc) : List Arc := A.toList.mergeSort fun u v =>
-  decide (Nat.pair (vKey u.1) (vKey u.2) ≤ Nat.pair (vKey v.1) (vKey v.2))
+end TemporalRefinement
 
-def encNums (xs : Finset ℕ) : List Bool := encList encNat (xs.toList.mergeSort (· ≤ ·))
-def orderBits (xs : List (List Bool)) := xs.mergeSort fun a b =>
-  decide (Encodable.encode a ≤ Encodable.encode b)
-def encode (P : Profile) (k : ℕ) : List Bool :=
-  encNat k ++ encNums P.taxa ++ encList id (orderBits (P.rows.toList.map fun t =>
-    encList id (orderBits (t.toList.map encNums))))
+@[expose] public noncomputable section
+namespace TemporalRefinement
+open scoped BigOperators
 
-inductive Action where
-  | halt (answer : Bool)
-  | step (next : ℕ) (symbol : Option Bool) (right : Bool)
-structure Machine where
-  states : ℕ
-  run : ℕ → Option Bool → Action
+def searchNodes (R : ℕ) : ℕ → ℕ
+  | 0 => 1
+  | d+1 => 1+R*searchNodes R d
 
-def FiniteControl (M : Machine) : Prop :=
-  0 < M.states ∧ ∀ q < M.states, ∀ s q' b d, M.run q s = .step q' b d → q' < M.states
+section Coverage
+variable {α β : Type*} [DecidableEq α] [DecidableEq β]
 
-def readOutput : List (Option Bool) → List Bool
-  | [] => []
-  | none :: _ => []
-  | some b :: rest => b :: readOutput rest
+def Covered (choices : α → Finset β) (W : Finset β) (r : α) : Prop :=
+  ∃ x ∈ choices r, x ∈ W
 
-def simulate (M : Machine) : ℕ → ℕ → List (Option Bool) → Option Bool → List (Option Bool) → Option (Bool × List Bool)
-  | 0, _, _, _, _ => none
-  | fuel+1, q, L, x, R =>
-    match M.run q x with
-    | .halt ans => some (ans,readOutput (x::R))
-    | .step q' b true => simulate M fuel q' (b::L) (R.head?.join) (R.drop 1)
-    | .step q' b false => simulate M fuel q' (L.drop 1) (L.head?.join) (b::R)
+end Coverage
 
-def encodeNet (N : Graph) : List Bool :=
-  encV N.root ++ encList encV (vList N.vertices) ++ encList (fun e => encV e.1 ++ encV e.2) (aList N.arcs)
+def allSwitchings (N : Graph) : Finset (Finset Arc) := by
+  classical
+  exact N.arcs.powerset.filter (switching N)
 
-def FindsIn (binary : Bool) (M : Machine) (P : Profile) (k time : ℕ) : Prop :=
-  let bits := (encode P k).map some
-  ∃ ans out, simulate M time 0 [] bits.head?.join (bits.drop 1) = some (ans,out) ∧
-    (ans = true ↔ Feasible binary P k) ∧ (ans = true →
-      ∃ N, valid binary N P.taxa ∧ (∀ t ∈ P.rows, Displays N P.taxa t) ∧ rank N ≤ k ∧
-        (∀ r, Feasible binary P r → rank N ≤ r) ∧ out = encodeNet N)
+def switchingRows (N : Graph) (X : Finset ℕ) : Row → Prop :=
+  fun row => row ∈ (allSwitchings N).image (fun A => clades N A X)
 
-def FPTBuild (binary : Bool) (parameter : Profile → ℕ → ℕ) : Prop :=
-  ∃ (M : Machine) (f : ℕ → ℕ) (c : ℕ), FiniteControl M ∧ Computable f ∧
-  ∀ P k, good P → FindsIn binary M P k (f (parameter P k) * ((encode P k).length+1)^c)
+/-- The core leaf has label `none`, and each potential donor has label `some i`. Each
+row prescribes its core-donor cherry and attaches all other leaves to the root. -/
+def starSiblings {m : ℕ} (row : Fin m) : Option (Fin m) → Finset (Option (Fin m))
+  | none => {some row}
+  | some j => if j = row then {none} else
+      ((Finset.univ.erase j).erase row).image some
 
-
-def FPTOn (binary : Bool) (eligible : Profile → ℕ → Prop) : Prop :=
-  ∃ (M : Machine) (f : ℕ → ℕ) (c : ℕ), FiniteControl M ∧ Computable f ∧
-  ∀ P k, good P → eligible P k → FindsIn binary M P k (f k * ((encode P k).length+1)^c)
+def StarCover {m : ℕ} (pick : Option (Fin m)) (D : Finset (Option (Fin m))) : Prop :=
+  ∀ row : Fin m, Covered (fun i => starSiblings i pick) D row
 
 end TemporalRefinement
 
+public noncomputable section
 namespace TemporalRefinementChallenge
 open TemporalRefinement
+open scoped BigOperators
+variable {α β : Type*} [DecidableEq α] [DecidableEq β]
 
-theorem shared_safe {m : Bool} {P : Profile} {x y k : ℕ} (hp : good P) (h : Shared P x y) :
-    Feasible m P k ↔ Feasible m (restrict P x) k := by
-  sorry
-
-theorem bottom_cap {m : Bool} {P : Profile} {t : Row} {k : ℕ}
-    (hp : good P) (hn : 2 ≤ P.taxa.card) (hr : Reduced P) (ht : t ∈ P.rows) (hf : Feasible m P k) :
-    (bottoms P.taxa t).card ≤ 2*k := by
+theorem bottom_below {X : Finset ℕ} {t : Row} {C : Finset ℕ}
+    (hX : X.Nonempty) (ht : ∀ D ∈ t, 2 ≤ D.card)
+    (hc : C ∈ hierarchy X t) (hsize : 2 ≤ C.card) :
+    ∃ B ∈ bottoms X t, B ⊆ C := by
   sorry
 
 theorem polytomy_cap {X : Finset ℕ} {t : Row} (hp : good ⟨X,{t}⟩) :
     (polytomies X t).card ≤ (bottoms X t).card * depth X t := by
   sorry
 
-theorem binary_oracle (m : Bool) : FPTOn m (fun P _ => allBinary P) := by
+theorem depth_bound_from_bottom_cap {X : Finset ℕ} {t : Row} {k : ℕ}
+    (hp : good ⟨X,{t}⟩) (hb : (bottoms X t).card ≤ 2*k) :
+    (polytomies X t).card ≤ 2*k*depth X t := by
   sorry
 
-theorem fpt_resolutions (m : Bool) : FPTBuild m (fun P k => k + resolutionBound P) := by
+theorem search_nodes_eq_sum (R d : ℕ) :
+    searchNodes R d = ∑ i ∈ Finset.range (d+1), R^i := by
   sorry
 
-theorem certificate {m : Bool} {P : Profile} {k R : ℕ} (hp : good P) (hr : resolutionBound P ≤ R)
-    (h : ¬ Feasible m P k) :
-    ∃ S ⊆ P.rows, S.Nonempty ∧ S.card ≤ (Finset.range (2^k+1)).sum (fun i => R^i) ∧
-      ¬ Feasible m { P with rows := S } k := by
+theorem bounded_choice_certificate (rows : Finset α) (choices : α → Finset β)
+    (Valid : Finset β → Prop) (bound R : ℕ) (hR : ∀ r ∈ rows, (choices r).card ≤ R)
+    (h0 : Valid ∅)
+    (hno : ¬ ∃ W, Valid W ∧ W.card ≤ bound ∧ ∀ r ∈ rows, Covered choices W r) :
+    ∃ S ⊆ rows, S.Nonempty ∧ S.card ≤ searchNodes R bound ∧
+      ¬ ∃ W, Valid W ∧ W.card ≤ bound ∧ ∀ r ∈ S, Covered choices W r := by
   sorry
 
-theorem fpt_depth (m : Bool) : FPTBuild m (fun P k => k + maxDegree P + maxDepth P) := by
+theorem parent_choice_bound {ι : Type*} (R : Finset ι) (d : ι → ℕ)
+    (hd : ∀ i ∈ R, 1 ≤ d i) :
+    (∏ i ∈ R, d i) ≤ 2^(∑ i ∈ R, (d i-1)) := by
   sorry
 
-theorem star_optimum {m : ℕ} (hm : 2 ≤ m) :
-    Feasible false (starProfile m) (m-1) ∧ ∀ k, Feasible false (starProfile m) k → m-1 ≤ k := by
+theorem switching_count_valid {binary : Bool} {N : Graph} {X : Finset ℕ}
+    (hv : valid binary N X) : (allSwitchings N).card ≤ 2^(rank N) := by
   sorry
 
-theorem star_binary_obstruction {m : ℕ} (hm : 3 ≤ m) (k : ℕ) :
-    ¬ Feasible true (starProfile m) k := by
+theorem switching_cover_bound {binary : Bool} {P : Profile} {k : ℕ} {N : Graph}
+    (hv : valid binary N P.taxa) (hk : rank N ≤ k)
+    (hdisplay : ∀ t ∈ P.rows, Displays N P.taxa t) :
+    ∃ R : Finset Row, R.card ≤ 2^k ∧ ∀ t ∈ P.rows, ∃ C ∈ R, t ⊆ C := by
+  sorry
+
+theorem profile_certificate_from_lists {binary : Bool} (P : Profile) (k R : ℕ)
+    (choices : Row → Finset Row) (hbound : ∀ t ∈ P.rows, (choices t).card ≤ R)
+    (hrefines : ∀ t ∈ P.rows, ∀ u ∈ choices t, t ⊆ u)
+    (hrecovers : ∀ N, valid binary N P.taxa → rank N ≤ k → ∀ t ∈ P.rows,
+      Displays N P.taxa t → ∃ u ∈ choices t, switchingRows N P.taxa u)
+    (h0 : ∃ N, valid binary N P.taxa ∧ rank N ≤ k)
+    (hbad : ¬ Feasible binary P k) :
+    ∃ S ⊆ P.rows, S.Nonempty ∧ S.card ≤ searchNodes R (2^k) ∧
+      ¬ Feasible binary { P with rows := S } k := by
+  sorry
+
+theorem star_center_cover_card {m : ℕ} (D : Finset (Option (Fin m))) (h : StarCover none D) :
+    m ≤ D.card := by
+  sorry
+
+theorem star_donor_cover_card {m : ℕ} (hm : 2 ≤ m) (j : Fin m)
+    (D : Finset (Option (Fin m))) (h : StarCover (some j) D) :
+    3 ≤ D.card := by
+  sorry
+
+theorem star_donor_cover_three {m : ℕ} {j a b : Fin m}
+    (ha : a ≠ j) (hb : b ≠ j) (hab : a ≠ b) :
+    StarCover (some j) {none, some a, some b} := by
+  sorry
+
+theorem star_first_pick_exceeds_binary_cap {m : ℕ} (hm : 3 ≤ m)
+    (pick : Option (Fin m)) (D : Finset (Option (Fin m))) (h : StarCover pick D) :
+    2 < D.card := by
   sorry
 
 end TemporalRefinementChallenge

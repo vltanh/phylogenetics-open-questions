@@ -1,8 +1,8 @@
 import Lean.Elab.Command
 import WeightedCluster.Solution
 
-/-! Prospective enforcing audit for all Palomar targets and their dependencies.
-Run after compilation. It has not been executed for this draft. -/
+/-! Kernel audit for all Palomar targets and their dependencies.
+-/
 open Lean Elab Command
 
 elab "#audit_weighted_cluster" : command => do

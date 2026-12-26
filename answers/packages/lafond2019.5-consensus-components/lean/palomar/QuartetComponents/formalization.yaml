@@ -1,0 +1,85 @@
+version: v0.4
+project:
+  name: Exact quartet consensus from strict consensus refinements
+  description: Proxy-score averaging, product optima, and the exact tripartition subset recurrence.
+  authors:
+    - Formal Phylogenetics Project
+  responsible_maintainers:
+    - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv: [cs.DS, math.CO, q-bio.PE]
+  msc2020: [05C05, 05C85, 92D15]
+sources:
+  - title: Every quartet median refines the strict consensus
+    type: original-proof
+    location: ../../../docs/paper.pdf
+    relationship: other
+  - title: On the Weighted Quartet Consensus problem
+    authors: [Manuel Lafond, Céline Scornavacca]
+    type: article
+    id: doi:10.1016/j.tcs.2018.10.005
+    location: Sections 6 and 7
+    relationship: background
+  - title: "ASTRAL: genome-scale coalescent-based species tree estimation"
+    type: article
+    id: doi:10.1093/bioinformatics/btu462
+    location: Section 2 and supplement
+    relationship: background
+related_formalizations: []
+status:
+  scope: Finite proxy and partition arithmetic, independent optimum counts, and the exact tripartition score recurrence.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Quot.sound, Classical.choice]
+automation:
+  methods:
+    - method: agent
+fidelity:
+  divergences: The proxy construction, centered quartet partition, full gluing bijection, two-anchor geometry and runtime estimates are manuscript results.
+review:
+  status: agent-reviewed
+  notes: Finite averaging yields the optimality implication, independent scores factor, and maxima of subtree scores are attained for nonempty leaf sets.
+alignment:
+  namespace: QuartetComponents
+  statements:
+    - source: No missed two-to-two quartet is equivalent to displaying the split
+      lean: QuartetComponents.missed_eq_zero_iff
+      module: QuartetComponents.Solution
+      status: proved
+    - source: Some split-displaying repair reaches the finite mean lower bound
+      lean: QuartetComponents.projected_candidate_of_score_sum
+      module: QuartetComponents.Solution
+      status: proved
+    - source: The quantitative repair bound forces every optimum to preserve shared splits
+      lean: QuartetComponents.allSplits_of_projection_bound
+      module: QuartetComponents.Solution
+      status: proved
+    - source: The fixed and centered quartet groups give the total score under the partition hypotheses
+      lean: QuartetComponents.scoreParts_of_partition
+      module: QuartetComponents.Solution
+      status: proved
+    - source: Summing independent proxy marginals gives the replicated score
+      lean: QuartetComponents.proxy_marginal_sum
+      module: QuartetComponents.Solution
+      status: proved
+    - source: An independent tuple maximizes the sum exactly when each coordinate does
+      lean: QuartetComponents.additiveOptimal_iff_coordinates
+      module: QuartetComponents.Solution
+      status: proved
+    - source: The independent optimum count is the product of the local counts
+      lean: QuartetComponents.additiveOptimal_count
+      module: QuartetComponents.Solution
+      status: proved
+    - source: The exact best attainable subtree score satisfies the split recurrence
+      lean: QuartetComponents.recurrence
+      module: QuartetComponents.Solution
+      status: proved
+    - source: The tripartition total equals the weighted sum over quartet multiplicities
+      lean: QuartetComponents.accumulate_tripCount
+      module: QuartetComponents.Solution
+      status: proved
+    - source: Two contributions per displayed quartet yield twice the weighted score
+      lean: QuartetComponents.doubleScore_of_two_anchors
+      module: QuartetComponents.Solution
+      status: proved

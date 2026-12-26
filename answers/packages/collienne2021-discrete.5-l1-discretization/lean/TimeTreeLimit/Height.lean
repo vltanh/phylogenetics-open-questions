@@ -103,7 +103,9 @@ theorem bounded_competitor {N : ℕ} {C : Type*} {Adj : Slot N → C → C → P
   have h : ∃ q : Walk Adj (x.1,clipClock H x.2) (y.1,clipClock H y.2),
       walkBounded H q ∧ walkCost norm q ≤ walkCost norm w :=
     ⟨clipWalk H hH w,clip_walk_bounded H hH w,clip_walk_cost H hH norm contract w⟩
-  simpa only [clip_clock_fixed hx,clip_clock_fixed hy,Prod.eta] using h
+  have ex : (x.1,clipClock H x.2) = x := Prod.ext rfl (clip_clock_fixed hx)
+  have ey : (y.1,clipClock H y.2) = y := Prod.ext rfl (clip_clock_fixed hy)
+  rwa [ex, ey] at h
 
 end
 

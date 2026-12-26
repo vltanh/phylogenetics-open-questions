@@ -45,6 +45,7 @@ theorem affine_holes_linear (i j k l : ℕ) (hne : (i,j) ≠ (k,l)) :
 
 private theorem affineHole_injective : Function.Injective (fun p : ℕ × ℕ => affineHole p.1 p.2) := by
   intro p q he
+  change affineHole p.1 p.2 = affineHole q.1 q.2 at he
   have ha : (0,p.1) ∈ affineHole q.1 q.2 := he ▸ (by simp [affineCoordinate] : (0,p.1) ∈ affineHole p.1 p.2)
   have hb : (1,p.2) ∈ affineHole q.1 q.2 := he ▸ (by simp [affineCoordinate] : (1,p.2) ∈ affineHole p.1 p.2)
   apply Prod.ext

@@ -15,7 +15,7 @@ TARGETS = [
     'alternative_sum_upper', 'aligned_evidence', 'corner_min_weighted',
     'corner_products', 'sharp_lower_bound', 'posterior_corner',
     'threshold_corner_iff', 'upper_bound', 'optimistic_threshold_iff',
-    'exists_best_corner', 'high_support_profile', 'signal_interior',
+    'exists_best_corner', 'posterior_range', 'high_support_profile', 'signal_interior',
     'reduction_profiles', 'reduction_posterior', 'general_scalar_posterior',
     'high_support_reduction', 'fixed_high_support_no',
 ]
@@ -48,46 +48,14 @@ def expected():
         'theorem_names': ['ScalarSupport.' + n for n in TARGETS],
         'definition_names': [],
         'permitted_axioms': ['propext', 'Quot.sound', 'Classical.choice'],
-        'enable_nanoda': True,
+        'external_kernels': {'nanoda': ['nanoda_bin'],
+                             'con-ron': ['con-ron', '--verified', '--jobs=1']},
     }
-    names = re.findall(r'^(?:def|theorem) (\w+)\b', all_source, re.M)
-    quote_names = ',\n   '.join('``ScalarSupport.' + name for name in names)
-    audit = '''import ScalarSupport.Solution
-import Lean
-
-/-! Run only after compilation is authorized and completed. This file has not been run.
-The standalone Solution contains all definitions and proofs. The independent Challenge
-must never be imported here. Legacy (non-module) Solution exports its proof terms. -/
-
-open Lean Elab Command
-
-namespace ScalarSupportAudit
-
-def declarations : List Name :=
-  [''' + quote_names + ''']
-
-def permitted : List Name := [``propext, ``Quot.sound, ``Classical.choice]
-
-elab "#audit_scalar_support" : command => do
-  let mut bad : Array Name := #[]
-  for n in declarations do
-    let axs ← liftCoreM <| collectAxioms n
-    logInfo m!"{n}: {axs}"
-    if axs.any (!permitted.contains ·) then bad := bad.push n
-  unless bad.isEmpty do
-    throwError m!"Nonstandard axioms in {bad}"
-  logInfo m!"Audited {declarations.length} declarations; standard axioms only."
-
-end ScalarSupportAudit
-
-#audit_scalar_support
-'''
     palomar = LEAN/'palomar'/'ScalarSupport'
     return {
         palomar/'Challenge.lean': challenge,
         palomar/'Solution.lean': solution,
         palomar/'comparator.json': json.dumps(comparator, indent=2) + '\n',
-        LEAN/'scripts'/'Audit.lean': audit,
     }
 
 

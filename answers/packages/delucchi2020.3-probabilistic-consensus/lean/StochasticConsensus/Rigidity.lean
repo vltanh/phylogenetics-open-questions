@@ -21,7 +21,9 @@ theorem point_injective : Function.Injective (point : S → S → ℝ) := by
 
 theorem left_product (K : Kernel S) (x y : S) :
     (left K x).comp (left K y) = ∑ z, K.prob x y z • left K z := by
-  ext v w
+  apply LinearMap.ext
+  intro v
+  funext w
   simp only [LinearMap.comp_apply, LinearMap.sum_apply, LinearMap.smul_apply,
     Finset.sum_apply, Pi.smul_apply, smul_eq_mul, left_apply]
   calc
@@ -172,7 +174,7 @@ def deterministicKernel (m : S → S → S)
     rw [hi x]
   assoc := by
     intro x y z w
-    simp [point, ite_mul, mul_ite, ha]
+    simp only [point, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, if_true, ha]
 
 theorem semilattice_kernel_exists (m : S → S → S)
     (hc : ∀ x y, m x y = m y x) (hi : ∀ x, m x x = x)

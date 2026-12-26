@@ -364,10 +364,10 @@ theorem atomic_risk_formula {A R : Type*} [Fintype A] [Fintype R] [DecidableEq R
     intro a
     by_cases heq : p.ray a = j
     · subst j
-      simp only [squaredDistance, if_pos rfl]
+      simp only [squaredDistance, ite_true]
       ring
     · have hne : j ≠ p.ray a := Ne.symm heq
-      simp only [squaredDistance, if_neg hne, if_neg heq]
+      simp only [squaredDistance, ite_eq_right hne, ite_eq_right heq]
       ring
   unfold atomicRisk
   simp_rw [each]
@@ -442,7 +442,7 @@ theorem realize_moments_with_support {R : Type*} [Fintype R] [DecidableEq R]
     refine ⟨p, ?_, ?_, ?_⟩
     · funext j
       simp [p, atomicFirst, Fintype.sum_option, mul_ite, product]
-    · simp only [p, atomicSecond, Fintype.sum_option, zero_pow, mul_zero, zero_add]
+    · simp only [p, atomicSecond, Fintype.sum_option, zero_pow (by decide : (2 : ℕ) ≠ 0), mul_zero, zero_add]
       calc
         (∑ j, (m.first j * M / m.second) * (m.second / M) ^ 2) =
             ∑ j, m.first j * (m.second / M) := by
@@ -667,10 +667,10 @@ theorem upper_pool_valid {I R : Type*} [Fintype I] [DecidableEq R]
     by_cases hj : 0 < (s i).radius ∧ (s i).ray = j
     · by_cases hk : 0 < (s i).radius ∧ (s i).ray = k
       · exact False.elim (hjk (hj.2.symm.trans hk.2))
-      · simp [upperScore, hj, hk]
+      · simp [upperScore, hj, hk, hjk, Ne.symm hjk]
     · by_cases hk : 0 < (s i).radius ∧ (s i).ray = k
-      · simp [upperScore, hj, hk]
-      · simp only [upperScore, if_neg hj, if_neg hk]
+      · simp [upperScore, hj, hk, hjk, Ne.symm hjk]
+      · simp only [upperScore, ite_eq_right hj, ite_eq_right hk]
         linarith [(s i).radius_nonneg]
   unfold upperPool
   rw [← Finset.sum_add_distrib]
@@ -691,7 +691,7 @@ theorem interval_mix {L U t : ℝ} (hL : L ≤ t) (hU : t ≤ U) :
   by_cases heq : U = L
   · refine ⟨0, le_refl 0, by norm_num, ?_⟩
     linarith
-  · have hd : 0 < U - L := by linarith
+  · have hd : 0 < U - L := sub_pos.mpr (lt_of_le_of_ne (hL.trans hU) (Ne.symm heq))
     refine ⟨(t - L) / (U - L), div_nonneg (by linarith) (le_of_lt hd), ?_, ?_⟩
     · apply (div_le_iff₀ hd).mpr
       linarith
@@ -1088,14 +1088,14 @@ theorem universal_pooling_iff_folded {R : Type*} [Fintype R] [DecidableEq R]
       refine ⟨le_of_lt ht, ?_, ?_⟩
       · intro hzero; linarith
       · intro hp
-        rw [hz]
-        simp only [if_pos rfl]
+        dsimp only
+        rw [hz j, ite_eq_left rfl]
         dsimp [t]
         ring
     have hother := (h z (1 / 2) (by norm_num) (by norm_num) j t).mp hmean
     have heq := hother.2.2 ht
-    rw [hz] at heq
-    simp only [if_pos rfl] at heq
+    dsimp only at heq
+    rw [hz j, ite_eq_left rfl] at heq
     dsimp [t] at heq
     linarith
   · intro h z w hw0 hw1 j r
@@ -1265,8 +1265,8 @@ theorem product_risk_minimum {F : Type*} {R : F → Type*}
     (Q : F → ℝ) {j : (a : F) → R a} {r : F → ℝ}
     (hm : ∀ a, MeanScore (f a) (j a) (r a))
     (k : (a : F) → R a) (t : F → ℝ) (ht : ∀ a, 0 ≤ t a) :
-    (∑ a, Q a + (r a) ^ 2 - 2 * r a * f a (j a)) ≤
-      ∑ a, Q a + (t a) ^ 2 - 2 * t a * f a (k a) := by
+    (∑ a, (Q a + (r a) ^ 2 - 2 * r a * f a (j a))) ≤
+      ∑ a, (Q a + (t a) ^ 2 - 2 * t a * f a (k a)) := by
   apply Finset.sum_le_sum
   intro a ha
   exact mean_score_minimizes (valid a) (hm a) (Q a) (k a) (t a) (ht a)

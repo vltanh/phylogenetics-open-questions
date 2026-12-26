@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Exact coefficient certificate for the cherry-balanced switched minimum.
 
-Uses integer binomial arithmetic only. --write regenerates the reviewed Lean
-certificate; without it, verifies byte-for-byte equality. Does not invoke Lean.
+Uses integer binomial arithmetic only. --write regenerates the Lean
+certificate. With no argument it checks the generated source.
 """
 from pathlib import Path
 from math import comb
@@ -35,6 +35,8 @@ lean='''import RateThreshold.BalancedModel
 set_option autoImplicit false
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
+
+noncomputable section
 
 namespace RateThreshold
 
@@ -81,4 +83,4 @@ p=ROOT/'lean/RateThreshold/BalancedCertificate.lean'
 parser=argparse.ArgumentParser();parser.add_argument('--write',action='store_true');args=parser.parse_args()
 if args.write:p.write_text(lean)
 else:assert p.read_text()==lean,'Certificate source has drifted; review before regenerating.'
-print(json.dumps({'positive_coefficients':len(terms),'degree':N,'strict_coefficient':48,'admissions':0,'lean_compiled':False}))
+print(json.dumps({'positive_coefficients':len(terms),'degree':N,'strict_coefficient':48}))

@@ -5,3 +5,9 @@ import SparseCompatibility.Certificate
 #print axioms SparseCompatibility.finite_sample_bound
 #print axioms SparseCompatibility.finite_sample_bound_exp
 #print axioms SparseCompatibility.sparse_sample_bound
+#print axioms SparseCompatibility.variable_threshold
+#print axioms SparseCompatibility.missing_second_moment
+#print axioms SparseCompatibility.competitor_bound
+#print axioms SparseCompatibility.optimal_competitor
+#print axioms SparseCompatibility.recovery_bound
+#print axioms SparseCompatibility.sample_size

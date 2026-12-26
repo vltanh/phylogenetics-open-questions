@@ -1,15 +1,6 @@
 # Repository and literature audit
 
-Question: **durand2011.1**. Status: **Partial**. Audit date: November 29, 2026.
-
-## Repository
-
-Baseline main: `0960bcc7ac47dc7e28b8be676aaefecac5665507`.
-The initial clone exposed 308 remote refs. Main, top-level paths on all refs, branch names, commit subjects, and a later all-ref text search were checked. No `durand2011.*` theorem directory was found. A literature-only screen occurs at:
-
-`origin/research/kolbow2026-shared-quartet-dp-20261129:kolbow2026.1-shared-quartet-dp/RESEARCH.md`
-
-It notes later selection-bias work and chooses another question; it contains no original attempt at the viability-selection classification developed here. The present package does not claim that the question was never mentioned. `durand2011.2` was separately excluded in prior Yang-package literature notes.
+This literature audit concerns selection in `durand2011.1`.
 
 ## Primary literature
 
@@ -23,19 +14,13 @@ Searches used both search engines and included the original titles; “D statist
 
 ## Proposed extension
 
-The new draft result is the exact attainable interval of the D contrast under arbitrary positive diploid viability fitnesses and arbitrary finite frequency spectra, with the if-and-only-if spectrum-independent calibration. It extends to every finite sequence of time-varying multiplicative-selection episodes and supplies a model-based inverse correction and exact ordered informative-outcome likelihood.
+The calibration gives the exact attainable interval of the D contrast under arbitrary positive diploid viability fitnesses and arbitrary finite frequency spectra, with the if-and-only-if spectrum-independent calibration. It extends to every finite sequence of time-varying multiplicative-selection episodes and supplies a model-based inverse correction and exact ordered informative-outcome likelihood.
 
-A final extension classifies arbitrary positive one-episode fitness triples in both sisters: spectrum independence occurs exactly for proportional triples or for two multiplicative triples. Three interior-frequency odds comparisons certify the property. This is a D-specific algebraic classification; the viability model and multiplicative-fitness condition themselves are classical.
+The two-sister model classifies arbitrary positive one-episode fitness triples in both sisters: spectrum independence occurs exactly for proportional triples or for two multiplicative triples. Three interior-frequency odds comparisons certify the property. This is a D-specific algebraic classification; the viability model and multiplicative-fitness condition themselves are classical.
 
-## Stopping boundary
+## Finite-sample ratio
 
-No attempt is made to turn this into a universal selection test. Drift, selected genealogies, linkage, and estimation of unknown fitnesses require further theory. The full catalogue question remains Partial. Finite rational verification supports, but does not replace, the general algebraic proofs and future Lean kernel checking.
-
-## November 30 continuation: the actual finite-sample ratio
-
-The original package carefully analyzed `D*`, a ratio of expected counts. That did not resolve the authors' specific concern about few observed loci. The extension therefore studies the full sampled ratio, including uninformative outcomes and conditioning on a positive random denominator.
-
-A fresh all-ref directory audit covered **402 refs**. Its `durand2011.1` entry contained only `durand2011.1-diploid-selection-calibration` on the branch of this PR; `durand2011.2` had no directory. The present extension belongs to the existing question/PR rather than a new package. The earlier literature-only screen remains disclosed above.
+The population contrast `D*` divides the expected difference by the expected total. With few observed loci, the random denominator changes the conditional expectation. The finite experiment retains uninformative outcomes and conditions on a positive denominator.
 
 ### Additional primary sources checked
 
@@ -47,7 +32,7 @@ A fresh all-ref directory audit covered **402 refs**. Its `durand2011.1` entry c
 
 Additional queries included “D statistic finite sample denominator selection,” “ABBA BABA sign reversal selection,” “Poisson sampling ratio estimator exact expectation,” “sample mean Poisson sampling expectation bias,” and exact titles of the above papers. Both search engines were used. The source review supports a bounded novelty assessment, not exhaustive historical priority.
 
-### Exact new conclusions
+### Bias formula and sign reversal
 
 For each supplied independent locus, let `t_i=A_i+B_i`, `d_i=(A_i−B_i)/t_i`, and `e_i=E[1/(1+M_{−i})]`. The conditional mean is `μ=Σ t_i d_i e_i / Z`, where `Z=P(M>0)=Σ t_i e_i`. Its difference from `D*` has an exact pairwise decomposition with strictly positive kernel `κ_ij=E[1/((1+K_ij)(2+K_ij))]`:
 
@@ -57,6 +42,6 @@ For a common positive diploid fitness triple, `d_i−d_j` is exactly `2(ab−h²
 
 The biological reversal uses common fitnesses `(1,2,1)`, initial sister frequencies `1/10,7/10`, and a common third-population frequency `z`. For **every** `52/189<z≤1`, `D*=13/4695>0` but `E[Dhat|M>0]<0`. At the interior point `z=9/10`, the latter is `−1181/162285`. The reversal therefore does not rely on setting the third-population frequency to a boundary or tuning it separately by locus. Exact independent ternary enumeration verifies the example and the broader law.
 
-### Precise closure barrier
+### Biological scope
 
-The complete independent-locus sampling law is now determined for the supplied deterministic viability model, with arbitrary dominance and heterogeneous locus parameters. A stronger answer to the original general selection question requires specifying and deriving the joint biological law that generates the frequencies or genealogies: selection histories, population sizes and drift, linkage, and ascertainment. Those inputs are not identifiable from one D ratio and are not supplied by the question. Integrating a new selected coalescent or linked Wright–Fisher model would be a separate research project, not an omitted algebraic step in the count calculation. This package remains Partial and does not present the bounded-model closure as a general selection-versus-migration test.
+The exact contrast and conditional count law assume deterministic viability selection with common initial sister frequencies and independent loci. Linkage, drift and selected genealogies remain open.

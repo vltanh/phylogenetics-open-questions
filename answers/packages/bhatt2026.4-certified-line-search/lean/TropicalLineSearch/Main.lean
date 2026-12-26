@@ -191,15 +191,15 @@ theorem affine_regime (u v t : ℝ) (active normalized : Bool)
 theorem raw_affine_regime (u v t : ℝ) (active : Bool)
     (ha : if active then v ≤ u + t else u + t ≤ v) :
     rawCoord u v t = affineCoord u v active false t := by
-  cases active <;> simp_all [rawCoord, affineCoord, max_eq_left, max_eq_right]
+  cases active <;> simp_all [rawCoord, affineCoord] <;> ring
 
 theorem max_three_point (a b c d e f t : ℝ)
     (ha : a ≤ max b c) (hd : d ≤ max e f) :
     max (a + t) d ≤ max (max (b + t) e) (max (c + t) f) := by
   apply max_le
   · rcases le_max_iff.mp ha with hab | hac
-    · exact (le_max_of_le_left (add_le_add_right hab t)).trans (le_max_left _ _)
-    · exact (le_max_of_le_left (add_le_add_right hac t)).trans (le_max_right _ _)
+    · exact (le_max_of_le_left (add_le_add_left hab t)).trans (le_max_left _ _)
+    · exact (le_max_of_le_left (add_le_add_left hac t)).trans (le_max_right _ _)
   · rcases le_max_iff.mp hd with hde | hdf
     · exact (le_max_of_le_right hde).trans (le_max_left _ _)
     · exact (le_max_of_le_right hdf).trans (le_max_right _ _)
@@ -221,8 +221,14 @@ theorem ratio_hasDerivAt (a b c d e t : ℝ) (hQ : c * t ^ 2 + 2 * d * t + e ≠
   have hq : HasDerivAt (fun x : ℝ => c * x ^ 2 + 2 * d * x + e)
       (2 * c * t + 2 * d) t := by
     convert ((((hasDerivAt_id t).pow 2).const_mul c).add
-      ((hasDerivAt_id t).const_mul (2 * d))).add_const e using 1 <;> ring
-  convert (hp.pow 2).div hq hQ using 1 <;> unfold ratio <;> ring
+      ((hasDerivAt_id t).const_mul (2 * d))).add_const e using 1
+    · funext x
+      simp [Pi.pow_apply, Pi.add_apply, id]
+      <;> ring
+    · simp [id]
+      <;> ring
+  unfold ratio
+  convert (hp.pow 2).div hq hQ using 1 <;> simp [Pi.pow_apply] <;> ring
 
 theorem piece_optimum (a b c d e l r : ℝ) (hlr : l ≤ r)
     (hp : ∀ t ∈ Icc l r, 0 < a * t + b)

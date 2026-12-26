@@ -7,9 +7,7 @@ open scoped BigOperators
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 
-/-! The finite certificates below are ordinary `decide` proofs: kernel-reduced
-finite propositions, without `native_decide`, evaluation axioms or oracles.
-They are source-reviewed drafts; no successful compilation is asserted. -/
+/-! The finite certificates use kernel reduction through `decide`. -/
 
 theorem profiles_distinct : Function.Injective profiles5 := by decide
 
@@ -241,5 +239,34 @@ theorem six_decoder_obstruction (decode : (Pair6 → ℕ) → Tree6) :
       score6 witnessB6 (decode (summary6 witnessB6)) ≤ 8 := by
   rw [← six_summary]
   exact six_no_common_optimum (decode (summary6 witnessA6))
+
+theorem six_optimal_lottery :
+    ∃ a b : Tree6, score6 witnessA6 a = 9 ∧ score6 witnessB6 a = 8 ∧
+      score6 witnessA6 b = 8 ∧ score6 witnessB6 b = 9 := by
+  obtain ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ := six_optima_realizable
+  have cross : ∀ t : Tree6,
+      (signature6 t = optimumA6 → score6 witnessB6 t = 8) ∧
+      (signature6 t = optimumB6 → score6 witnessA6 t = 8) := by decide
+  exact ⟨a, b, (six_unique_A a).2.mpr ha, (cross a).1 ha,
+    (cross b).2 hb, (six_unique_B b).2.mpr hb⟩
+
+theorem six_randomized_obstruction {Ω : Type*} [Fintype Ω]
+    (w : Ω → ℝ) (decode : (Pair6 → ℕ) → Ω → Tree6)
+    (hnonneg : ∀ ω, 0 ≤ w ω) (hmass : ∑ ω, w ω = 1) :
+    (∑ ω, w ω * (score6 witnessA6 (decode (summary6 witnessA6) ω) : ℝ)) ≤ 17 / 2 ∨
+    (∑ ω, w ω * (score6 witnessB6 (decode (summary6 witnessB6) ω) : ℝ)) ≤ 17 / 2 := by
+  rw [← six_summary]
+  let t := decode (summary6 witnessA6)
+  have bound (ω : Ω) : (score6 witnessA6 (t ω) : ℝ) + score6 witnessB6 (t ω) ≤ 17 := by
+    have ha := (six_unique_A (t ω)).1
+    have hb := (six_unique_B (t ω)).1
+    have hc := six_no_common_optimum (t ω)
+    exact_mod_cast (show score6 witnessA6 (t ω) + score6 witnessB6 (t ω) ≤ 17 by omega)
+  have total := Finset.sum_le_sum (s := Finset.univ)
+    (fun ω _ => mul_le_mul_of_nonneg_left (bound ω) (hnonneg ω))
+  simp only [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, hmass, one_mul] at total
+  dsimp [t] at total
+  by_contra! h
+  linarith [h.1, h.2]
 
 end QDSInformation

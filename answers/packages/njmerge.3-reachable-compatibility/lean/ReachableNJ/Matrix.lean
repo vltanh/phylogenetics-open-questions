@@ -21,7 +21,7 @@ theorem row_pendant [Fintype α] [DecidableEq α] (D : Matrix α) (a : α → �
     row (pendant D a) i = row D i + ((Fintype.card α : ℚ) - 2) * a i + ∑ j, a j := by
   simp only [row, pendant, Finset.sum_sub_distrib, Finset.sum_add_distrib]
   simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
-    Finset.sum_ite_eq', Finset.mem_univ, if_true]
+    Finset.sum_ite_eq', Finset.sum_ite_eq, Finset.mem_univ, if_true]
   ring
 
 theorem qScore_pendant [Fintype α] [DecidableEq α]
@@ -60,26 +60,26 @@ theorem forces_pendant_iff [Fintype α] [DecidableEq α]
     refine ⟨?_, ?_, ?_⟩
     · intro i
       specialize h₁ i
-      rw [qScore_pendant D a (by decide), qScore_pendant D a (by simp)] at h₁
+      rw [qScore_pendant D a (show Sum.inl false ≠ (Sum.inl true : Sum Bool α) by simp), qScore_pendant D a (show Sum.inl false ≠ (Sum.inr i : Sum Bool α) by simp)] at h₁
       linarith
     · intro i
       specialize h₂ i
-      rw [qScore_pendant D a (by decide), qScore_pendant D a (by simp)] at h₂
+      rw [qScore_pendant D a (show Sum.inl false ≠ (Sum.inl true : Sum Bool α) by simp), qScore_pendant D a (show Sum.inl true ≠ (Sum.inr i : Sum Bool α) by simp)] at h₂
       linarith
     · intro i j hij
       specialize h₃ i j hij
-      rw [qScore_pendant D a (by decide), qScore_pendant D a (by simpa)] at h₃
+      rw [qScore_pendant D a (show Sum.inl false ≠ (Sum.inl true : Sum Bool α) by simp), qScore_pendant D a (show Sum.inr i ≠ (Sum.inr j : Sum Bool α) by simpa using hij)] at h₃
       linarith
   · rintro ⟨h₁, h₂, h₃⟩
     refine ⟨?_, ?_, ?_⟩
     · intro i
-      rw [qScore_pendant D a (by decide), qScore_pendant D a (by simp)]
+      rw [qScore_pendant D a (show Sum.inl false ≠ (Sum.inl true : Sum Bool α) by simp), qScore_pendant D a (show Sum.inl false ≠ (Sum.inr i : Sum Bool α) by simp)]
       exact sub_lt_sub_right (h₁ i) _
     · intro i
-      rw [qScore_pendant D a (by decide), qScore_pendant D a (by simp)]
+      rw [qScore_pendant D a (show Sum.inl false ≠ (Sum.inl true : Sum Bool α) by simp), qScore_pendant D a (show Sum.inl true ≠ (Sum.inr i : Sum Bool α) by simp)]
       exact sub_lt_sub_right (h₂ i) _
     · intro i j hij
-      rw [qScore_pendant D a (by decide), qScore_pendant D a (by simpa)]
+      rw [qScore_pendant D a (show Sum.inl false ≠ (Sum.inl true : Sum Bool α) by simp), qScore_pendant D a (show Sum.inr i ≠ (Sum.inr j : Sum Bool α) by simpa using hij)]
       exact sub_lt_sub_right (h₃ i j hij) _
 
 theorem reduce_pendant [DecidableEq α] (D : Matrix (Sum Bool α))
@@ -102,7 +102,7 @@ theorem reduce_expand [DecidableEq α] (E : Matrix (Option α)) (M : ℚ)
       match x with | none => M / 2 | some _ => 0) := by
   ext i j
   cases i <;> cases j
-  · simp [reduce, expand, pendant, h.1]
+  · simp [reduce, expand, pendant, h.1] <;> ring
   · simp [reduce, expand, pendant] <;> ring
   · simp [reduce, expand, pendant] <;> ring
   · rename_i i j

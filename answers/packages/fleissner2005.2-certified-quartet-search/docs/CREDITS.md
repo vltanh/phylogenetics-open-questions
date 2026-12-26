@@ -1,0 +1,3 @@
+- Roland Fleißner, Dirk Metzler and Arndt von Haeseler posed the speed and stopping questions and devised the original tree/history optimization.
+- Korbinian Strimmer, Le Sy Vinh and Arndt von Haeseler developed quartet puzzling or the important-quartet tree search used for comparison. W. K. Hastings and Bruce Hajek supply the acceptance and cooling precedents.
+- OpenAI Codex drafted the weighted proposal, exact filter, stopping analysis, implementation and Lean statements. The-Anh Vu-Le directed the catalogue research and maintains the repository.

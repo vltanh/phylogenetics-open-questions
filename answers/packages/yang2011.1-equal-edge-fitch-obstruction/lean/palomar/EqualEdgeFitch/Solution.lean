@@ -1,8 +1,11 @@
 import Mathlib
 
+noncomputable section
+
 set_option autoImplicit false
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
+set_option maxRecDepth 3200
+set_option maxHeartbeats 1800000
+set_option Elab.async false
 
 namespace EqualEdgeFitchChallenge
 
@@ -15,7 +18,7 @@ def patterns : ℕ → List (List ℕ)
   | n + 1 => (patterns n).flatMap fun w =>
       (List.range (maxLabel w + 2)).map fun a => w ++ [a]
 
-def histories : Finset (List ℕ) := (patterns 6).toFinset
+@[irreducible] def histories : Finset (List ℕ) := (patterns 6).toFinset
 
 def edges : List (ℕ × ℕ) := [(0,1), (0,2), (1,3), (1,4), (2,5), (2,6)]
 
@@ -106,21 +109,50 @@ def deficit (r : ℝ) : ℝ :=
 
 def alphabetLimit : ℝ := 407 / 4478976
 
+private theorem patterns_nodup (n : ℕ) : (patterns n).Nodup := by
+  induction n with
+  | zero => simp [patterns]
+  | succ n ih =>
+    rw [patterns, List.nodup_flatMap]
+    constructor
+    · intro w _
+      exact List.nodup_range.map (fun a b h => by simpa using h)
+    · refine ih.imp ?_
+      intro w v hne l hw hv
+      obtain ⟨a, _, ha⟩ := List.mem_map.mp hw
+      obtain ⟨b, _, hb⟩ := List.mem_map.mp hv
+      exact hne (List.append_inj_left' (ha.trans hb.symm) rfl)
+
 /-- The generator enumerates Bell(7) canonical equality patterns, without duplicates. -/
-theorem history_count : histories.card = 877 ∧ (patterns 6).Nodup := by decide
+theorem history_count : histories.card = 877 ∧ (patterns 6).Nodup := by
+  refine ⟨?_, patterns_nodup 6⟩
+  rw [histories, List.toFinset_card_of_nodup (patterns_nodup 6)]
+  decide +kernel
 
 theorem pattern_bounds : ∀ w ∈ histories,
     w.length = 7 ∧ maxLabel w < 7 ∧ changes w < 7 ∧
-    0 < (rootSet w).card ∧ (rootSet w).card ≤ 4 := by decide
+    0 < (rootSet w).card ∧ (rootSet w).card ≤ 4 := by
+  simp only [histories, List.mem_toFinset]
+  decide +kernel
 
 /-- No integer truncation is hidden in the tie payoff. -/
 theorem payoff_exact : ∀ w ∈ histories,
     (score w : ℚ) / 12 =
-      if 0 ∈ rootSet w then 1 / ((rootSet w).card : ℚ) else 0 := by decide
+      if 0 ∈ rootSet w then 1 / ((rootSet w).card : ℚ) else 0 := by
+  intro w hw
+  obtain ⟨hp, hu⟩ := (pattern_bounds w hw).2.2.2
+  unfold score
+  split
+  · interval_cases (rootSet w).card <;> norm_num
+  · norm_num
 
-theorem score_histogram_exact : ∀ a : Key, histogram a = scoreTable a := by decide
+theorem score_histogram_exact : ∀ a : Key, histogram a = scoreTable a := by
+  simp only [histogram, histories, List.sum_toFinset _ (patterns_nodup 6)]
+  decide +kernel
 
-theorem mass_histogram_exact : ∀ a : Key, massHistogram a = massTable a := by decide
+theorem mass_histogram_exact : ∀ a : Key, massHistogram a = massTable a := by
+  simp only [massHistogram, histories, List.sum_toFinset _ (patterns_nodup 6)]
+  decide +kernel
 
 lemma weight_key (r : ℕ) (q p : ℝ) (w : List ℕ) (hw : w ∈ histories) :
     weight r q p w = (multiplicity r (key w).1.val : ℝ) *
@@ -268,7 +300,7 @@ theorem sign_criterion (r : ℕ) (hr : 2 ≤ r) (x : ℝ)
     ring
   rw [← sub_neg, hm]
   simpa only [mul_zero] using
-    (mul_lt_mul_left hc :
+    (mul_lt_mul_iff_right₀ hc :
       ((((r : ℝ)-1)*x^2*(1-x))/(3*(r : ℝ)^3))*cubic r x <
       ((((r : ℝ)-1)*x^2*(1-x))/(3*(r : ℝ)^3))*0 ↔ cubic r x < 0)
 

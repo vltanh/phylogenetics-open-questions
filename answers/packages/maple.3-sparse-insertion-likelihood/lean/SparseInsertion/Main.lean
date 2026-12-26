@@ -1,6 +1,5 @@
 import SparseInsertion.Defs
 
-/- Source-reviewed draft: not compiled in this task. -/
 namespace SparseInsertion
 
 variable {R : Type*} [CommSemiring R] {d : ℕ}

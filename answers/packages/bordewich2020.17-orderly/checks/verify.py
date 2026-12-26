@@ -66,7 +66,47 @@ def cube(h, weights):
     assert delta == [sum(w*parity(s,t) for s,w in enumerate(coords,1)) for t in range(n)]
 
 
+def boundary():
+    """Classify every possible omitted split on a quartet by exact cut arithmetic."""
+    taxa = range(4)
+    pairs = list(it.combinations(taxa, 2))
+    full = (1 << 4) - 1
+
+    def mask(*side):
+        s = sum(1 << x for x in side)
+        return min(s, full ^ s)
+
+    def cut(s, x, y):
+        return ((s >> x) ^ (s >> y)) & 1
+
+    circular = circular_families(4)
+    for family in it.combinations(range(1, 8), 6):
+        assert rank(4, family) == 6
+        missing = next(iter(set(range(1, 8)) - set(family)))
+        if missing.bit_count() == 2:
+            assert frozenset(family) in circular
+            continue
+        assert frozenset(family) not in circular
+        a = next(i for i in taxa if mask(i) == missing)
+        for b, c, d in it.permutations(set(taxa) - {a}):
+            omega = {mask(a, b): 3, mask(a, c): 1, mask(b, c): 1, mask(d): 1}
+            assert omega.keys() <= set(family)
+            D = [[sum(w * cut(s, x, y) for s, w in omega.items())
+                  for y in taxa] for x in taxa]
+            strict = Counter(mask(*(z for z in taxa if D[z][u] < D[z][v]))
+                             for u, v in it.permutations(taxa, 2))
+            assert strict == {mask(a): 1, mask(b): 1, mask(d): 2, mask(a, b): 8}
+            coeff = {mask(c): -1, mask(d): 1, mask(a, b): 9,
+                     mask(a, c): 1, mask(b, c): 1}
+            for x, y in pairs:
+                delta = sum(abs((D[x][u] < D[x][v]) - (D[y][u] < D[y][v]))
+                            for u, v in it.permutations(taxa, 2))
+                assert delta == sum(coeff.get(s, 0)*cut(s, x, y) for s in family)
+            assert coeff[mask(c)] < 0
+
+
 def main():
+    boundary()
     n=5
     universe = range(1,1<<(n-1))
     circular = circular_families(n)

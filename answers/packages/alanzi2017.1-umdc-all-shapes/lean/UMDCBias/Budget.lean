@@ -14,7 +14,7 @@ lemma lineages_le_inter_card (g : Tree α) (valid : g.Valid) (C : Finset α) :
           apply Finset.card_pos.mpr
           obtain ⟨a, ha⟩ := (node l r).taxa_nonempty
           exact ⟨a, Finset.mem_inter.mpr ⟨ha, h ha⟩⟩
-        simpa only [lineages, taxa, if_pos h] using hp
+        simpa only [lineages, taxa, if_pos h] using (Nat.succ_le_of_lt hp)
       · have hd : Disjoint (l.taxa ∩ C) (r.taxa ∩ C) :=
           valid.2.2.mono Finset.inter_subset_left Finset.inter_subset_left
         have heq : (l.taxa ∪ r.taxa) ∩ C = (l.taxa ∩ C) ∪ (r.taxa ∩ C) := by

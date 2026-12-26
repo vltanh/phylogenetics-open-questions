@@ -98,12 +98,11 @@ def main():
         'minimum_frame_accuracy_display':float(minaccuracy),
         'invariant_max_ratio_exact':str(maxratio),
         'invariant_max_ratio_display':float(maxratio),
-        'lean_compiled':False,
+
         'scope':'Exact rational verification of all coefficients and inequalities in the finite certificate.'}
     (ROOT/'checks/tube_results.json').write_text(json.dumps(report,indent=2)+'\n')
     print(f'PASS:117 frames,468 coordinate transitions,32 inverse identities,117 accuracy bounds.')
     print(f'Every height and every theta in [19/25,61/80]: RA>=9/20. Entry height116.')
     print(f'Display only: minimum frame bound={float(minaccuracy):.15f}; maximum invariant ratio={float(maxratio):.15f}.')
-    print('Lean remains uncompiled.')
 
 if __name__=='__main__':main()

@@ -1,8 +1,5 @@
 # Triple population calibration for site-based species-tree inference
 
-**Verification update (2026-12-01): Partial scope preserved.** The pinned build and all 19 original targets pass. Con-ron, NanoDa and Lean accept the solution; the enforcing whole-library audit checks 121 public/private declarations using only the standard three axioms. See [the current audit](docs/AUDIT.md). The original manuscript/PDF are retained unchanged; their source-creation verification wording is historical.
-
-
 **Question:** `svdquartets.2` (Chifman–Kubatko, 2014). **Status:** partial research draft.
 
 This package gives a closed-form population calibration, a complete feasible-image
@@ -81,7 +78,7 @@ class the three moments determine all 64 ordered DNA-pattern probabilities.
 - `SOURCE_REVIEW.md`: original question, prior work, and model/novelty limits.
 - `SUBMISSION.json`, `submission.zip`, and its checksums: standalone source package.
 
-The pinned build, all 19 original targets, enforcing whole-library audit and con-ron/NanoDa/Lean checks passed. Intentional placeholders occur only in the independent Challenge. The catalogue scope remains Partial; no external registry submission is claimed.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The comparison uses `checks/integration-evidence/comparator-both.json`.
 
 ## Run the direct estimator
 

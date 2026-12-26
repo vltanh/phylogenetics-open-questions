@@ -4,6 +4,10 @@ namespace ShrinkingEdge
 open scoped BigOperators
 noncomputable section
 
+@[fun_prop] private theorem continuous_kernel (r : ℕ) (i j : Fin r) :
+    Continuous (fun x : ℝ => kernel r x i j) := by
+  by_cases hij : i = j <;> simp only [kernel, hij, ite_true, ite_false] <;> fun_prop
+
 theorem ml_quartet_exists (r : ℕ) (c₀ : Pattern r → ℕ) :
     ∃ f : QuartetFit, IsMLQuartet r c₀ f := by
   classical
@@ -18,9 +22,9 @@ theorem ml_quartet_exists (r : ℕ) (c₀ : Pattern r → ℕ) :
     unfold likelihood topologyLaw
     split_ifs
     all_goals
-      unfold quartetLaw hiddenLaw tensor4 kernel
+      unfold quartetLaw hiddenLaw tensor4
       fun_prop
-  let zeroEdge : Edge := ⟨0, by norm_num⟩
+  let zeroEdge : Edge := ⟨0, by norm_num [Edge]⟩
   let seed : Θ := (0, fun _ => zeroEdge)
   obtain ⟨z, _, hz⟩ := (isCompact_univ : IsCompact (Set.univ : Set Θ)).exists_isMaxOn
     ⟨seed, Set.mem_univ seed⟩ hcont.continuousOn

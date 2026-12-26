@@ -1,0 +1,6 @@
+import SquareFreeOrientation.Solution
+
+#print axioms SquareFreeOrientation.wire_certificate
+#print axioms SquareFreeOrientation.wire_cut
+#print axioms SquareFreeOrientation.fork_forces_central_input
+#print axioms SquareFreeOrientation.fork_witness

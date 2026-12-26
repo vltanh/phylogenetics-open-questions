@@ -1,0 +1,136 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Constrained persistent perfect phylogeny with few loss choices}
+\author{The-Anh Vu-Le\\Formal Phylogenetics project}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Constrained Persistent Perfect Phylogeny permits each character at most one gain and one subsequent loss, with designated taxon--character pairs required to have no gain on the observed path. We prove that unconflicted columns can be removed and restored as irreversible. We give a constructive fixed-parameter algorithm in the number of remaining characters permitting loss on any observed path. Its search enumerates inclusion forests of gain and loss clusters, and Horn propagation completes each forest. We also give a polynomial algorithm when each column permits loss at at most one observed zero, even with a complete conflict graph. The general complexity question remains open in this investigation.
+\end{abstract}
+
+\section{Problem and prior work}
+
+Let $S$ be the set of observed taxa and $C$ the set of characters, with sizes $n$ and $m$. Each column $c$ specifies its positive set $P_c\subseteq S$ and its eligible zeros $O_c\subseteq S\setminus P_c$. The remaining zeros are forbidden to have a gain on their root paths. A realization is a rooted tree with observations placed at nodes, an all-zero root, and at most one gain and one later descendant loss for each character. Each edge changes at least one character. In this paper a label at a node may contain several observations. This is the CPPP instance $(M,F)$ of Bonizzoni, Carrieri, Della Vedova and Trucco \cite[Definition 1 and p.~4]{bc}, with
+\[
+ P_c=\{s:M[s,c]=1\},\qquad
+ O_c=\{s:M[s,c]=0,\ (c,s)\notin F\}.
+\]
+Their construction on pp.~4--5 replaces these three kinds of cells by the GCC states $\{1\}$, $\{0,2\}$ and $\{0\}$ respectively. The transition graph is $0\to1\to2$, with state 2 recording a completed gain and loss. In the opposite direction substitute binary 0 for both history states 0 and 2, and forbid gains on paths ending in a singleton $\{0\}$. This is the tree version of case 6 of Della Vedova et al.\ \cite[Table 1, pp.~7--8]{dv}. Its subcase 5 omits mandatory ancestral zeros. Ma\v{n}uch et al.\ study output paths and branches \cite{man}; a hardness result for output paths does not transfer to arbitrary trees.
+
+The original paper gives a polynomial algorithm for edgeless conflict graphs and a search exponential in the number of characters \cite[Theorem 6 and the subsequent search-tree algorithm]{bc}. Gusfield uses an integer program with equalities between gain and loss indicators for eligible zeros \cite[Sections 3--3.1]{gus}. A 2016 preprint claims a polynomial algorithm for unrestricted matrices in the absence of cell constraints \cite[Theorem 33]{unconstrained}. Two 2025 treatments give a polynomial algorithm for unconstrained maximal graphs \cite[Sections 5--6 of the open version]{maximal} and an exponential recursive characterization for unrestricted unconstrained input \cite[Theorem 27 and Section 5]{dolphin}. The reductions below use the exact constrained completion problem. Gusfield \cite[Section 4.1]{gus} also notes that unconflicted columns can be removed on unconstrained input. The extension below gives an explicit reinsertion that preserves forbidden cells. The polynomial cases here retain cell constraints, and their supports can conflict.
+
+\section{Realization as laminar completion}
+
+Write $\operatorname{comp}(A,B)$ when $A\subseteq B$, $B\subseteq A$, or $A\cap B=\varnothing$. A family is laminar when its members are pairwise compatible in this sense. Write $L_c$ for the set of observations descended from the loss of $c$, and $A_c$ for the set descended from its gain, with an empty set when the relevant event is absent. In every realization $L_c\subseteq O_c$ and $A_c=P_c\cup L_c$. On columns with no positive observations $P_c=\varnothing$, set both event clusters to empty. This normalization preserves realizability because the character can be set to zero throughout the tree and any edges thereby emptied of events can be contracted.
+
+\begin{theorem}\label{thm:laminar}
+An instance admits a CPPP realization if and only if it admits a normalized laminar completion, that is, sets $L_c\subseteq O_c$ with $L_c=\varnothing$ when $P_c=\varnothing$, for which all $A_c=P_c\cup L_c$ and $L_c$ form a laminar family.
+\end{theorem}
+\begin{proof}
+In a tree, two event edges lie on one root path in some order, or have disjoint descendant subtrees. Their sets of observed descendants are therefore compatible. Paths with state 1 end below the gain and outside the loss. The only possible zero observations below the gain must be below the loss and must be eligible. For columns with no positive observations, replace both sets by empty.
+
+For the converse, add an external root above the inclusion forest of the distinct nonempty clusters in the family. Strict supersets of a nonempty cluster are totally ordered, so each nonmaximal cluster has a unique parent in the forest. Label the edge into each cluster by all events naming that cluster. Place an observation at its smallest containing cluster, or at the external root if there is none. Thus each event's extent is its descendant observations. The nonempty loss cluster is strictly contained in its gain cluster since an active column has $P_c\ne\varnothing$ and $P_c\cap O_c=\varnothing$. On a taxon path, there is consequently no event, the gain alone, or the ordered pair gain and loss. These cases give the specified zeros, ones and eligible zeros, respectively. The construction allows simultaneous events from distinct columns and gives every nonroot edge at least one event.
+\end{proof}
+
+\section{Deleting unconflicted characters}
+
+Call a column unconflicted when its positive support is compatible with every other positive support. The usual conflict test additionally lists pattern $00$, which is supplied by the all-zero root. Equivalently, this is the absence of the three patterns $11,10,01$ together, and also the source paper's conflict test after appending an all-zero outgroup. Appending this row at the root never changes feasibility.
+
+\begin{theorem}\label{thm:unconflicted}
+If $c$ is unconflicted, deleting $c$ preserves CPPP feasibility. Every completion of the smaller instance can be changed to one for the original instance with $L_c=\varnothing$. This change keeps every formerly empty loss extent empty. Thus all initially unconflicted columns can be deleted and restored as irreversible characters in $O((n+1)(m+1)^2)$ total time.
+\end{theorem}
+\begin{proof}
+Deletion just restricts a completion. For reinsertion write $B=P_c$ and let $L_c$ be empty. If $B$ is empty, the existing completion works unchanged. Otherwise, replace each older gain and loss extent $X$ for a column $d$ with $P_d\subseteq B$ by $X\cap B$. For the remaining columns use the map
+\[
+ \phi_B(X)=
+ \begin{cases}
+ X, & B\subseteq X,\\
+ X\setminus B, & B\not\subseteq X.
+ \end{cases}
+\]
+Both maps preserve inclusion and disjointness individually. Under the second map each extent either contains $B$ or is disjoint from it, so every cross pair between the two classes is compatible, and all extents are compatible with $B$.
+
+For the first class, restricting both extents to $B$ preserves $A_d=P_d\cup L_d$ because all positives are in $B$. In the second class, if $B\subset P_d$, neither extent changes: the gain contains $B$ and the loss avoids it. Otherwise $P_d\cap B=\varnothing$ by the unconflicted hypothesis. Here $A_d\cap B=L_d\cap B$ gives $\phi_B(A_d)=P_d\cup\phi_B(L_d)$. Both maps can only remove observations, so the loss constraints and normalization persist. All restored loss extents are empty, and any subsequently applied map also keeps emptiness.
+
+Compute the set of unconflicted columns by pairwise comparisons. Insert them in any order since their supports are compatible with every original support. There are at most $m$ insertions, each scanning at most $2m$ extents. This proves the running-time claim.
+\end{proof}
+
+\section{Parameterizing by the characters with optional loss}
+
+A column is flexible when $P_c\ne\varnothing$ and $O_c\ne\varnothing$. First remove all unconflicted columns by Theorem~\ref{thm:unconflicted}. Let $k$ be the number of flexible columns remaining. For each retained column outside these $k$, any nonempty gain is the fixed cluster $P_c$ and the loss extent is empty. Reject outright if the fixed clusters are not laminar.
+
+\begin{theorem}\label{thm:horn}
+For every valid instance, CPPP feasibility is equivalent to laminarity of the retained fixed clusters and satisfiability of the Horn theory below for at least one parent forest on its $2k$ labeled flexible events. There are at most $(2k+1)^{2k}$ candidate parent maps. With explicit matrix input this gives a constructive algorithm in time
+\[
+ O\big((n+1)(m+1)^2
+   +(2k+1)^{2k}(n+1)(k+1)(k+m+1)\big).
+\]
+\end{theorem}
+\begin{proof}
+Each flexible gain and loss is an event label, even when its extent is empty. Enumerate maps from these labels to the same labels plus an external root, discarding a map if iteration from any label fails to reach the external root. A laminar assignment of event extents can be represented by such a forest. Order equal nonempty extents in chains, order the distinct nonempty extents by inclusion, and attach labels with empty extent as extra children of the external root. Within a chain or from a child to an ancestor the extent must be included in the higher extent. For incomparable labels the extents must be disjoint.
+
+A candidate forest specifies one Horn theory. For every flexible event $e$ and taxon $s$, let $x_{e,s}$ assert that $s$ is in the event extent. For pairs of gain and loss variables of the same character, use unit clauses $(x_+,\neg x_-)$ on positives, the two implications $x_+\leftrightarrow x_-$ on eligible zeros, and $(\neg x_+,\neg x_-)$ on forbidden zeros. For every strict ancestor $f$ of $e$ require $x_{e,s}\Rightarrow x_{f,s}$ for each $s$. For each pair of incomparable labels impose $(x_{e,s}\wedge x_{f,s})\Rightarrow\bot$.
+
+For each flexible event $e$ and fixed cluster $B$, use two auxiliary variables $u$ and $v$ indexed by $(e,B)$. Impose $x_{e,s}\Rightarrow u$ for $s\in B$, and $x_{e,s}\Rightarrow v$ for $s\notin B$. Finally impose $(u\wedge v)\Rightarrow x_{e,s}$ for each $s\in B$. If the extent meets both $B$ and its complement, these clauses force all of $B$ into that extent. This is precisely compatibility with $B$. Conversely, if compatible, choose $u$ and $v$ to be the actual two intersection indicators. Empty extents and equal extents satisfy the same description.
+
+A satisfying assignment therefore gives a normalized laminar completion by Theorem~\ref{thm:laminar}. A completion yields a parent forest as described and a satisfying assignment. For a fixed forest, initialize the true-variable set by the positive units and add each implication's conclusion when all of its premises become true. A rule with conclusion $\bot$ signals impossibility. Every satisfying assignment contains every variable added by this procedure. If the procedure terminates without $\bot$, setting just the reached variables to true satisfies every rule. Counters for the unsatisfied premises and incident-rule lists implement propagation in linear theory size.
+
+Deleting and restoring unconflicted columns takes $O((n+1)(m+1)^2)$. Testing the at most $m$ retained fixed extents pairwise costs $O((n+1)(m+1)^2)$. Each parent-map check and ancestor table cost $O((k+1)^2)$ by following parent chains. Per candidate there are $O(nk)$ cell clauses, $O(nk^2)$ event pair clauses and $O(nkm)$ clauses for the fixed clusters. The same bounds pay for scanning and reading witnesses. Build the inclusion forest of the final completion by pairwise comparisons and place observations as in Theorem~\ref{thm:laminar}, in $O((n+1)(m+1)^2)$ total time. Thus the claimed bound includes reconstruction.
+\end{proof}
+
+\section{One eligible zero and sparse exceptions}
+
+When $|O_c|\le 1$, a column has at most two locally legal choices of loss extent. An empty column has only the normalized empty choice. For a column with just one choice, use two identical alternatives.
+
+\begin{theorem}\label{thm:sat}
+If $|O_c|\le1$ for all $c$, CPPP feasibility is equivalent to satisfiability of the 2-CNF formula with one Boolean choice variable per character and one clause forbidding each incompatible pair of alternatives from distinct columns. A realization can be found in $O((n+1)(m+1)^2)$ time. For arbitrary instances, first remove unconflicted columns and define
+\[
+ b=\sum_{c\ 	ext{retained}:P_c\ne\varnothing,\ |O_c|>1}|O_c|.
+\]
+Fixing one loss subset for each summand column and applying the same 2-CNF test to the remaining choices gives a constructive algorithm in $O(2^b(n+1)(m+1)^2)$ time.
+\end{theorem}
+\begin{proof}
+For distinct columns $c,d$ and alternatives indexed by $a,b'\in\{0,1\}$, examine the four cross pairs of gain and loss clusters. Add the clause $(z_c\ne a)\vee(z_d\ne b')$ if at least one pair is incompatible. Within each column compatibility holds since its loss extent is included in its gain extent. A clause-satisfying assignment therefore selects exactly a laminar completion, and every laminar completion supplies a satisfying assignment. Compute at most four clauses per unordered column pair by scanning the taxa. Solve the formula in linear time in its size by strongly connected components of the implication graph, and reconstruct the event tree from the selected sets. In the extension, duplicate the single selected alternative in each preassigned column when generating the formula. The enumeration has $2^b$ branches because choices of subsets in distinct columns are independent until the compatibility test.
+\end{proof}
+
+The one-zero regime includes solvable instances with arbitrarily large complete conflict graphs. For $m\ge3$, take distinct observations $1,\ldots,m$ and an all-zero outgroup. Let $P_c=\{1,\ldots,m\}\setminus\{c\}$ and $O_c=\{c\}$. Each pair of columns exhibits all four two-character patterns, yet taking $L_c=\{c\}$ gives equal gain clusters and pairwise disjoint losses. With every zero instead forbidden, the incompatible forced gains exclude a solution on the same binary matrix.
+
+Allowing branches changes the feasible set in the path-constrained GCC reduction target. For example, the input consisting only of fully constrained rows $100,010,001$ is realized on a three-edge star and has no path realization rooted at any node. The full complexity classification of unrestricted CPPP, with both unbounded $k$ and unbounded $b$, remains the open part of Bonizzoni et al.'s question.
+
+\paragraph{Credits.}
+The-Anh Vu-Le directed the investigation. OpenAI Codex developed the reductions, draft manuscript, implementation and uncompiled Lean statements. The original question and the constrained model are due to Paola Bonizzoni, Anna Paola Carrieri, Gianluca Della Vedova and Gabriella Trucco.
+
+\begin{thebibliography}{9}
+\bibitem{bc} P. Bonizzoni, A. P. Carrieri, G. Della Vedova and G. Trucco.
+Explaining evolution via constrained persistent perfect phylogeny.
+\emph{BMC Genomics} 15(Suppl 6), S10 (2014).
+\href{https://doi.org/10.1186/1471-2164-15-S6-S10}{DOI}.
+\bibitem{dv} G. Della Vedova, M. Patterson, R. Rizzi and M. Soto.
+Character-based phylogeny construction and its application to tumor evolution.
+\emph{CiE 2017}, LNCS 10307, 3--13.
+\href{https://doi.org/10.1007/978-3-319-58741-7_1}{DOI}.
+\bibitem{man} J. Ma\v{n}uch, M. Patterson and A. Gupta.
+Towards a characterisation of the generalised cladistic character compatibility problem for non-branching character trees.
+\emph{ISBRA 2011}, LNBI 6674, 440--451.
+\href{https://doi.org/10.1007/978-3-642-21260-4_41}{DOI}.
+\bibitem{gus} D. Gusfield.
+Persistent phylogeny: a galled-tree and integer linear programming approach.
+\emph{ACM-BCB 2015}, 443--451.
+\href{https://doi.org/10.1145/2808719.2808765}{DOI}.
+\bibitem{unconstrained} P. Bonizzoni, G. Della Vedova and G. Trucco.
+Solving the Persistent Phylogeny Problem in polynomial time.
+\href{https://arxiv.org/abs/1611.01017}{arXiv:1611.01017} (2016).
+\bibitem{maximal} P. Bonizzoni, G. Della Vedova, M. Soto Gomez and G. Trucco.
+On recognizing graphs representing persistent perfect phylogenies.
+\emph{Natural Computing} 24, 781--795 (2025).
+\href{https://doi.org/10.1007/s11047-025-10039-4}{DOI}.
+\bibitem{dolphin} D. W. Feng and M. El-Kebir.
+Dolphyin: a combinatorial algorithm for identifying 1-Dollo phylogenies in cancer.
+\emph{WABI 2025}, LIPIcs 344, 9:1--9:23.
+\href{https://doi.org/10.4230/LIPIcs.WABI.2025.9}{DOI}.
+\end{thebibliography}
+\end{document}

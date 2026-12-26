@@ -78,7 +78,7 @@ def main():
         else:
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(content)
-    print(f"PASS: {len(names)} exact targets; independent definition copies and source scans. Lean uncompiled.")
+    print("Target signatures, shared definitions and proof sources checked.")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-# Audit and disposition — 29 November 2026
+# Audit and disposition. 29 November 2026
 
 ## Original question
 
@@ -30,7 +30,7 @@ here and does not answer the proposed placement-network formulation.
 ## Literature checked
 
 | Source | What already exists | Relationship to this draft |
-| --- | --- | --- |
+|---|---|---|
 | De Maio et al., SPRTA (2025), DOI above | Placement support and a network-summary direction; two-sided unrooted recipe is already explicitly described | Motivation, not a new unrooted-normalization claim |
 | MAPLE repository README, https://github.com/NicolaDM/MAPLE | Alternative-placement output already described as interpretable as a phylogenetic network | We do not claim to invent such output |
 | IQ-TREE 3 (2026), https://doi.org/10.1093/molbev/msag117; official command reference https://iqtree.github.io/doc/Command-Reference | Existing SPRTA implementation through CMAPLE | Implementation availability does not by itself imply a globally acyclic alternative-arc union |
@@ -60,18 +60,8 @@ hard instances arise as likelihood scores from one alignment. It also does not
 identify product proposal weights with the likelihood or posterior of a joint
 tree, and does not claim distinct selections have distinct displayed trees.
 
-## Lean and computational audit
+## Model and checks
 
-The graph proof explicitly models zero-length walks and forbids nonempty closed
-walks. It does not define acyclicity as the existence of a ranking or assume a
-path/rank correspondence. Main implementation declarations contain no `sorry`,
-`admit`, or additional `axiom`. Challenge placeholders are intentional and are
-kept separate from the Solution build. Compilation, axiom output, and Comparator
-have not been run and are not claimed successful.
+The formal targets use actual nonempty closed walks. The weighted threshold reduction preserves the selected index set and its retained weight. The binary-tree encoding and complexity transfer are paper arguments.
 
-The coordinating task's independent reviewer checked the interaction proof,
-line-digraph/port reduction, and Python solver. Binary scaffold translation and
-suppression, generic complexity, and runtime conclusions remain manuscript
-arguments; source metadata identifies that boundary. The independent Python
-checker constructs connected binary graphs, rather than only the formal port
-chains, and compares exact retention with exhaustive search.
+The checker constructs connected binary graphs and compares retained weight with exhaustive search.

@@ -1,0 +1,256 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\N}{\mathbb N}
+\title{Counting minimum-Colless shapes by branching levels\\and their entropy along dyadic rays}
+\author{Formal Phylogenetics research project}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The number of unordered binary tree shapes minimizing the Colless index
+has a positive finite formula indexed by branching levels. The formula
+counts compressed marked trees and gives a combinatorial interpretation
+of every Newton coefficient in the fixed-offset count. The logarithmic count per base slot has a limit at every dyadic
+proportion of marked slots. The limit is positive in the interior. At proportions
+$x=2^{-k}$ it is asymptotic to $x\log k$, whereas the Takagi function giving
+the minimum score itself equals $kx$. Thus multiplicity and score have
+different endpoint behavior even after exponential growth is removed.
+\end{abstract}
+
+\section{Which trees are counted}
+Let $M(n)$ count unlabelled, unordered rooted full binary shapes with $n\ge1$
+leaves that minimize $C(T)=\sum_v|a_v-b_v|$, where $a_v,b_v$ are child
+leaf counts. All logarithms below are natural. Fischer et al.\
+\cite[pp.~135 and 145, Thm.~13.2]{survey} ask for a closed form. Their
+corrected index differs on each $n\ge3$ by a positive scalar, and for $n=1,2$
+there is just one shape. Coronado et al.\ \cite[Prop.~4, p.~2022,
+and discussion p.~2034]{coronado} give a recurrence and ask how the graph of
+$M$ relates to the Takagi profile of the minimum score. Their Algorithm~1
+generates minimizing shapes. Remark~3 concerns the leaf-labelled count. The companion manuscript
+\cite{labelled} gives a formula for that count.
+
+The companion fixed-offset manuscript \cite{prior} already gives a closed
+formula in binomial coefficients with coefficients expressed by polynomial
+substitution or alternating sums over marked bit strings. It proves the
+marked-slot correspondence and reflection. The ranked-core formula
+gives a combinatorial count of the coefficients. The dyadic analysis
+keeps the proportion of occupied slots fixed as the height grows.
+
+\section{A finite positive formula}
+Write $P(t)=\sum_{i=0}^{t-1}\operatorname{popcount}(i)$.
+Call a pair $a,b$ admissible if
+$P(a+b)=P(a)+P(b)+\min(a,b)$.
+On $2^h+s$ leaves, $0\le s\le2^h$, a marked placement expands $s$ leaves
+of a perfect height-$h$ tree to cherries. Its shape depends on the orbit of
+the marks under interchanging siblings. Every minimizer is a placement,
+by the minimum-Sackin property of Colless minimizers
+\cite[Prop.~9]{coronado} and the characterization of binary Sackin
+minimizers \cite{fischer}. Equivalently, its leaf depths are $h$ and $h+1$,
+allowing just one of those depths at an endpoint.
+
+If $a,b$ count the marked slots below two children, their contribution
+to the score is $|a-b|$. Summing gives $hs-2\sum\min(a,b)$.
+Graham's digit-sum inequality $P(a+b)\ge P(a)+P(b)+\min(a,b)$
+\cite{graham} telescopes to the upper bound $P(s)$ for that last sum.
+Splitting the marks equally up to rounding attains it, by the even and
+odd digit-sum identities. Hence a placement is globally minimal exactly
+when every split is admissible. Complementing marks preserves every
+$|a-b|$ and yields $M(2^h+s)=M(2^{h+1}-s)$, by the marked-slot reflection of \cite{prior}.
+
+For $s\ge1$, let $B(s,j)$ be the following explicit finite count.
+List the rooted plane full binary trees with $s$ leaves, and assign to their
+$s-1$ internal nodes integers from $0$ through $j-1$. Keep an assignment
+when (i) every level in this range occurs, (ii) levels increase strictly
+from ancestors to descendants, (iii) each split of leaf counts is
+admissible, and (iv) the two decorated child trees at every vertex occur in
+nondecreasing canonical order. For instance, order leaves by code $0$,
+and code a node of level $r$ with children of codes $u,v$ by
+$1+\langle r,\langle u,v\rangle\rangle$, using any fixed injective natural
+pairing. Each unordered levelled shape has one canonical representative,
+by induction. Include the single leaf for $(s,j)=(1,0)$.
+This count can be expanded as a sum of indicator functions over the
+Catalan parenthesis words on $s$ leaves and their $j^{s-1}$ assignments.
+It involves no minimizing-tree count.
+\begin{theorem}\label{t:count}
+For $1\le s\le 2^h$,
+\[
+  M(2^h+s)=\sum_{j=0}^{s-1}\binom hj B(s,j).
+\]
+In particular $B(s,j)$ is the Newton coefficient of order $j$ in
+\cite[Thm.~1]{prior}. For $s=0$ there is one minimizing shape.
+\end{theorem}
+\begin{proof}
+Restrict the height-$h$ skeleton to paths leading to marks. Suppress every
+one-child vertex, including any one-child stem. The remaining internal
+vertices carry their original depths in $\{0,\ldots,h-1\}$. A suppressed
+vertex had a zero-mark child, which always gives an admissible split.
+Record the set of $j$ occupied branching depths and replace each by its
+zero-based rank in that set. The result is one of the $B(s,j)$ objects.
+
+Conversely expand the ranks into the selected depths. Insert one-child
+paths to realize all assigned depths, extend each terminal path to depth
+$h$, then fill every missing child with a perfect, unmarked subtree of
+the required height. At a one-child vertex the side occupied by the
+marked child makes no difference up to sibling interchange. These
+constructions are mutually inverse up to unordered isomorphism, including
+a single marked slot and the case of a vertex whose two children are
+identical. There are at most $s-1$ occupied depths. The coefficients in a
+binomial-basis polynomial are unique, proving the last identification.
+\end{proof}
+
+\section{Dyadic growth}
+For $q\ge0$, $0\le p\le 2^q$, put $x=p/2^q$ and define
+\[
+ H(x)=\lim_{m\to\infty}\frac{\log M(2^m(2^q+p))}{2^{m+q}} .
+\]
+\begin{theorem}\label{t:limit}
+The limit exists, depends only on $x$, and satisfies $H(x)=H(1-x)$.
+It vanishes at $0$ and $1$ and is positive at every other dyadic $x$.
+\end{theorem}
+\begin{proof}
+The published minimum-score recurrence gives $c_{2n}=2c_n$
+\cite[Cor.~3]{coronado}. Joining any unordered pair of minimizers of size
+$n$ thus gives a minimizer of size $2n$. Hence
+$M(2n)\ge M(n)(M(n)+1)/2$. Subtracting $\log 2$ from the numerator
+in the limit produces a nondecreasing sequence; the subtracted quantity
+divided by $2^{q+m}$ tends to zero. The number of plane full binary
+shapes on $n$ leaves is at most $4^{n-1}$, providing a finite upper bound.
+Changing dyadic representation merely shifts the sequence, and the reflection
+of the marked slots proves the symmetry. At a dyadic interval endpoint
+the perfect tree is the unique minimizer.
+
+For interior $x$ put $n=2^q+p$, which is not a power of two.
+The recursively balanced tree of size $n$ has a three-leaf subtree:
+at every nonpower size other than three at least one of the two halves
+is a smaller nonpower. Indeed consecutive powers of two can only be one
+and two, and equal power-of-two halves have power-of-two sum.
+Graft a perfect four-leaf tree to every leaf. This multiplies every
+old contribution by four and adds zero, giving a minimizer of size
+$4n$. Its marked three-leaf subtree has become a 12-leaf minimizer.
+There are at least three alternatives there: on six leaves the optimal
+splits $2+4$ and $3+3$ yield two distinct shapes of score two; a pair of
+any two such shapes yields three 12-leaf minimizers. Replacing the chosen
+subtree gives different whole shapes. To see this even with repeated
+isomorphic siblings, compare the multiset of 12-leaf fringe shapes:
+the replacement changes exactly one entry. Ancestors have more leaves.
+Thus $M(4n)\ge3$ and the monotone normalized sequence is positive
+from that term on.
+\end{proof}
+
+\begin{lemma}\label{l:core}
+When $s=2^m$ all minimizing cores in Theorem~\ref{t:count} have the
+underlying perfect shape of height $m$. In a skeleton of height $m+k$
+their branch depths can be written as $d+u_v$ for a vertex at core depth
+$d$, where $0\le u_v\le k$ and $u_v$ is nondecreasing down paths.
+All such assignments occur, up to automorphisms of the core.
+\end{lemma}
+\begin{proof}
+For $m=0$ the core is a leaf. For $m\ge1$ the only positive admissible split of $2^m$ is the equal split.
+For $0<a<2^{m-1}$, complementing the last $a$ binary words gives
+$P(2^m-a)=P(2^m)-ma+P(a)$. The deficit in the digit-sum
+equality is $(m-1)a-2P(a)>0$. Indeed the binary integers $0$ through
+$a-1$ form a nonempty proper initial subset of the $(m-1)$-cube.
+In each coordinate at most half of this subset has a one, by the injection
+flipping a one to zero. Equality in every coordinate would close the
+subset under every flip, forcing the entire cube. The half split attains
+equality. Induction gives the perfect core.
+Labels must allow the remaining branching levels to fit, so $d\le
+d+u_v\le d+k$. Strict increase of depths is precisely weak increase
+of these integer slacks. The expansion in Theorem~\ref{t:count} realizes
+every assignment.
+\end{proof}
+
+\begin{theorem}\label{t:algorithm}
+Set $D_m(k)=M(2^{m+k}+2^m)$. Then $D_0(k)=1$ and
+\[
+ D_{m+1}(k)=\sum_{i=0}^{k}\binom{D_m(i)+1}{2}.
+\]
+The exact count takes $O(m(k+1)+1)$ integer operations and $O(k+1)$
+integer registers. For each $m,k$ it also certifies the interval
+\[
+ \frac{\log D_m(k)-\log 2}{2^m}\le 2^kH(2^{-k})\le
+ \frac{\log D_m(k)+\log(k+1)}{2^m}.
+\]
+\end{theorem}
+\begin{proof}
+After choosing root slack $k-i$, subtract it from every descendant slack.
+The children form an unordered pair, with repetition, from $D_m(i)$ choices.
+The root slack and this pair determine the entire shape. Each sum is a
+prefix sum for the row; one pass computes the next row. The term $i=k$
+bounds $D_{m+1}(k)$ below by $D_m(k)^2/2$. Monotonicity in $i$ bounds it
+above by $(k+1)D_m(k)^2$, since $D_m(k)\ge1$.
+Iterate these two logarithmic inequalities from $m$ onwards, divide by the
+power of two and sum the geometric tail. The limit from
+Theorem~\ref{t:limit} gives the stated endpoints. This cost counts
+arithmetic operations; exact count bit lengths grow with $m$.
+\end{proof}
+
+\begin{theorem}\label{t:end}
+As $k\to\infty$, $H(2^{-k})\sim 2^{-k}\log k$.
+At these same points the Takagi function equals $k2^{-k}$. In particular
+the dyadic entropy cannot be a constant multiple of the score profile.
+\end{theorem}
+\begin{proof}
+Put $s=2^m$ and $h=m+k$. The $s-1$ slack labels in
+Lemma~\ref{l:core} have at most $(k+1)^{s-1}$ assignments.
+For $1\le t\le m$ set $L=\lfloor(k+1)/t\rfloor$ and assume $L\ge1$.
+In the bottom $t$ internal levels allow each vertex at level $i$ from the
+top of this band ($0\le i<t$) to choose its own slack from
+$[iL,(i+1)L-1]$. Give every higher vertex slack zero.
+All choices meet the path inequalities. There are $s(1-2^{-t})$
+vertices in the band. An ordered assignment has at most $2^{s-1}$
+representatives under swaps; hence
+\[
+ \frac{L^{s(1-2^{-t})}}{2^{s-1}}\le
+ M(2^{m+k}+2^m)\le(k+1)^{s-1}.
+\]
+After taking logs, dividing by $s$, and sending $m$ to infinity, the bounds are
+$(1-2^{-t})\log L-\log 2\le 2^k H(2^{-k})\le\log(k+1)$.
+For each fixed $t$, divide by $\log k$ and let $k\to\infty$.
+The lower limiting ratio is at least $1-2^{-t}$; now let $t\to\infty$.
+The first $k$ summands in
+$\sum_{i\ge0}2^{-i}\operatorname{dist}(2^ix,\mathbb Z)$ each equal
+$2^{-k}$ at $x=2^{-k}$ and all later ones vanish.
+Coronado et al.\ \cite[Cor.~4]{coronado} identify this function with the
+normalized minimum score. The ratio tends to zero, while
+Theorem~\ref{t:limit} gives positive interior entropy.
+\end{proof}
+
+\section{Scope and verification}
+The construction gives a direct coefficient count for both survey questions.
+The normalized logarithmic profile is defined along fixed dyadic rays.
+The existence and regularity of a profile on arbitrary real proportions,
+and any fractal dimension of its graph, remain open here.
+
+Lean verifies convergence and positivity under explicit counting
+hypotheses, passage to a rescaled dyadic representation, and reflection
+from a finite count symmetry. It verifies the row inequalities, the
+conditional entropy interval and the exact Takagi values. The manuscript
+supplies the ranked-core and row counting correspondences and the sharp
+entropy asymptotic. The exact checkers compare the score recurrence,
+triangle wave, marked-slot orbits and compressed counts.
+
+\begin{thebibliography}{9}
+\bibitem{survey} M. Fischer, L. Herbst, S. Kersting, A.~L. K\"uhn
+and K. Wicke. \emph{Tree Balance Indices: A Comprehensive Survey}. Springer,
+2023. \href{https://doi.org/10.1007/978-3-031-39800-1}{DOI}.
+\bibitem{coronado} T.~M. Coronado, M. Fischer, L. Herbst, F. Rossell\'o
+and K. Wicke. On the minimum value of the Colless index and the
+bifurcating trees that achieve it. \emph{J. Math. Biol.} 80 (2020),
+1993--2054. \href{https://doi.org/10.1007/s00285-020-01488-9}{DOI}.
+\bibitem{fischer} M. Fischer. Extremal values of the Sackin tree balance
+index. \emph{Ann. Comb.} 25 (2021), 515--541.
+\href{https://doi.org/10.1007/s00026-021-00539-2}{DOI}.
+\bibitem{graham} R.~L. Graham. On primitive graphs and optimal vertex
+assignments. \emph{Ann. N.Y. Acad. Sci.} 175 (1970), 170--186.
+\href{https://doi.org/10.1111/j.1749-6632.1970.tb56468.x}{DOI}.
+\bibitem{prior} Formal Phylogenetics Catalogue. Counting minimum-Colless
+tree shapes by dyadic offset. \href{https://github.com/vltanh/phylogenetics-open-questions/tree/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/drafts/fischer2023-balance.21-colless-minimizer-count}{Pinned manuscript and source}.
+\bibitem{labelled} Formal Phylogenetics project. Counting leaf-labelled
+minimum-Colless trees at every dyadic offset.
+\href{https://github.com/vltanh/phylogenetics-open-questions/blob/e1a3949e1349e0ed412726008f469e423280b580/drafts/coronado2020.3-labelled-offsets/docs/paper.tex}{Pinned manuscript}.
+\end{thebibliography}
+\end{document}
