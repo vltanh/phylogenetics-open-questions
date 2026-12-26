@@ -88,6 +88,13 @@ def sides(tree, order):
     return by_edge
 
 
+def increment(truth, estimated, s, t):
+    """Increase in missing splits for two oriented insertion sides."""
+    assert s in truth and t in estimated
+    return int(s != t) + sum(((a & s) == s) != ((a & t) == t)
+                             for a in (truth & estimated) - {s, t})
+
+
 def delta(data, result, names, queries):
     n = len(names)
     mask = (1 << n) - 1
@@ -102,10 +109,13 @@ def delta(data, result, names, queries):
     assert len(before) == len(base)
     missing = len(before - base)
     out = {}
+    distances = []
     for i, query in enumerate(queries):
         q = 1 << (n + i)
         after = {a & (mask | q) for a in ref} - {0}
         assert len(after) == 2 * (n + 1) - 3
+        true_side, = (a for a in before if a in after and a | q in after)
+        assert after == {a | q if a & true_side == true_side else a for a in before} | {q, true_side}
         out[query] = {}
         for build in ("stock", "stride"):
             edge = result[build][query]["edge"]
@@ -113,8 +123,13 @@ def delta(data, result, names, queries):
             placed = {a | q if s & a == s else a for a in base} | {q, s}
             assert len(placed) == len(after)
             diff = len(after - placed) - missing
-            assert diff >= 0
+            assert diff == increment(before, base, true_side, s)
             out[query][build] = dict(edge=edge, delta=diff)
+        original, revised = (edges[result[b][query]["edge"]] for b in ("stock", "stride"))
+        distance = increment(base, base, original, revised)
+        assert abs(out[query]["stock"]["delta"] - out[query]["stride"]["delta"]) <= distance
+        distances.append(distance)
+    print(n, "sum and maximum of split distances", sum(distances), max(distances), flush=True)
     return dict(backbone_fn=missing, queries=out)
 
 

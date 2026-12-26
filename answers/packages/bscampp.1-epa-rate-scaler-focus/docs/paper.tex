@@ -12,12 +12,12 @@
 \maketitle
 
 \begin{abstract}
-EPA-ng v0.3.8 switches automatically to per-rate scaling above 2,000 tips. When the first retained base of a query lies after the first column of a shared alignment, the focused evaluator can combine conditional likelihood vectors with the wrong scale counters. We bound the change in the log score, including the cap on relative counters. A stride-only intervention restores the copied-tip placement in an exhaustive synthetic test. In a paired experiment with short fragments held out of the BSCAMPP example, mean delta error at 5,000 tips falls from \(147/64\) to \(34/64\). The intervention makes no difference at 2,000 tips under automatic scaling. The size of this effect on the historical batches remains open.
+EPA-ng v0.3.8 switches automatically to per-rate scaling above 2,000 tips. When the first retained base of a query lies after the first column of a shared alignment, the focused evaluator can combine conditional likelihood vectors with the wrong scale counters. We bound the change in the log score, including the cap on relative counters. An independent likelihood bound excludes the affected synthetic score by more than 1,200 log units. A stride-only intervention restores the copied-tip placement in an exhaustive synthetic test. In a paired experiment with short fragments held out of the BSCAMPP example, mean delta error at 5,000 tips falls from \(147/64\) to \(34/64\). The intervention makes no difference at 2,000 tips under automatic scaling. The size of this effect on the historical batches remains open.
 \end{abstract}
 
 \section{Original observation and comparison}
 
-Wedell, Shen and Warnow~\cite[\S\S II, VI, p.~1603]{bscampp} report increased EPA-ng placement delta error as RNASim backbones increase from 2,000 to 5,000 tips. The increase is larger for fragments of about 10\% of full length. They ask whether numerical issues explain it. Their earlier manuscript~\cite[\S2, Fig.~1]{earlier} compares 200 independently placed queries with a joint batch of those queries. The jump appeared in the short-query batch, while their one-by-one placements improved with taxon count. Their published major experiments used EPA-ng v0.3.8 and tailored model and branch-length estimates (\S IV-A--B). They also found a gap between full-tree EPA-ng and placement-subtree pipelines on a 180,000-tip reference (\S V-E and Fig.~7). Benchmark comparisons can change estimated backbone parameters, permitted edges, query masks and batch composition. We use controlled comparisons to isolate the arithmetic defect.
+Wedell, Shen and Warnow~\cite[\S\S II, VI, p.~1603]{bscampp} report increased EPA-ng placement delta error as RNASim backbones increase from 2,000 to 5,000 tips. The increase is larger for fragments of about 10\% of full length. They ask whether numerical issues explain it. Their earlier manuscript~\cite[\S2, Fig.~1]{earlier} compares 200 independently placed queries with a joint batch of those queries. The jump appeared in the short-query batch, while their one-by-one placements improved with taxon count. Their published major experiments used EPA-ng v0.3.8 and tailored model and branch-length estimates (\S IV-A and IV-B). They also found a gap between full-tree EPA-ng and placement-subtree pipelines on a 180,000-tip reference (\S V-E and Fig.~7). Benchmark comparisons can change estimated backbone parameters, permitted edges, query masks and batch composition. We use controlled comparisons to isolate the arithmetic defect.
 
 Numerical underflow under joint rate scaling is a known issue in likelihood-based inference. Izquierdo-Carrasco, Smith and Stamatakis~\cite[\S Numerical scaling]{scale} explain that rates can differ enough that a common counter cannot represent all category likelihoods. The defect here is in reading counters themselves once the per-rate representation is in use. The SCAMPP/SCAMPP+FastTree studies concern scalability, including numerical difficulties in pplacer and a dependence on the parameters supplied to pplacer~\cite{scampp,fasttree}.
 
@@ -36,7 +36,7 @@ A site contributes \(R\) consecutive counters with rates indexed from zero. The 
 
 For example, when \(R=4\) and \(b=20\), the first focused site's four correct counter indices are 80--83. In a reference child buffer the focused view reads 20--23, the counters for site 5. The conditional likelihood vector advances to site 20. During \path{optimize_branch_triplet}, \path{traverse_update_partials} recomputes the working partial. In \path{core_partials.c}, \path{fill_parent_scaler} takes the available shifted child counters before local scaling. A newly computed parent counter can thus inherit a wrong exponent. Counter values can coincide by accident and avoid a score change. The intervention multiplies the signed scaler offset by \(R\) in per-rate mode and by one otherwise. In the integer model the return displacement is the negative of the forward displacement, so the sum is zero.
 
-This identity concerns arithmetic. The C++14 caller negates an unsigned \path{range.begin} before converting to \texttt{int}. The tested GNU build gives the intended signed values at these offsets, but the conversion is implementation-defined. The routine also shifts conditional likelihood vector slots and the invariant pointer, even where those buffers may be unallocated. The experiment leaves this code, mode dispatch, masks, candidate selection and optimizer unchanged. It does not certify the routine's pointer operations.
+The signed offset and its product with the stride must be representable in the implementation. The C++14 caller negates an unsigned \path{range.begin} before converting to \texttt{int}. The tested GNU build gives the intended signed values at these offsets, but the conversion is implementation-defined. The routine also shifts conditional likelihood vector slots and the invariant pointer, even where those buffers may be unallocated. The experiment leaves this code, mode dispatch, masks, candidate selection and optimizer unchanged. It does not certify the routine's pointer operations.
 
 \section{Effect on the score}
 
@@ -77,11 +77,11 @@ There is a separate mask effect. Suppose an unknown query contributes a transiti
  \sum_{i,k} f_i \bigg(\sum_j A_{ij}B_{jk}\sum_h T_{jh}\bigg)g_k
  =\sum_{i,k} f_i C_{ik}g_k .
 \]
-Indeed the query factor is one and the remaining sum composes the transitions. With the rest of the reference likelihood fixed, omitting an unknown column can therefore change the score by a common term. Independent optimization of the split lengths need not preserve \(AB=C\). A raw batch versus singleton score difference alone is inconclusive.
+Indeed the query factor is one and the remaining sum composes the transitions. With the rest of the reference likelihood fixed, omitting an unknown column can therefore change the score by a common term. The default sliding optimizer in \path{optimize.cpp} splits the original length \(l\) into \(x,l-x\), so a common time-homogeneous transition law preserves \(AB=C\) in exact arithmetic. Independent optimization of those lengths need not preserve this identity. A raw batch versus singleton score difference alone is inconclusive.
 
 \section{Controlled placement evidence}
 
-We compare the unmodified EPA-ng source to a build changing only the scaler increment. The synthetic comparison uses the same libpll pin, CMake and GNU compilers, CPU and single worker. A deterministic fixture uses 40 reference columns, 20 for each of two disjoint query fragments. The later query copies the corresponding 20 columns from tip \(\lfloor n/2\rfloor\). The trees are reference-balanced with lengths 0.12 and the model is \verb|GTR+G4{0.5}|. Both searches use \verb|--no-heur|. The table reports the chosen edge and log likelihood for the later query. The edge number belonging to the copied tip is reported from each emitted jplace tree.
+We compare the unmodified EPA-ng source to a build changing only the scaler increment. The synthetic comparison uses the same libpll pin, CMake and GNU compilers, CPU and single worker. A deterministic fixture uses 40 reference columns, 20 for each of two disjoint query fragments. The later query copies the corresponding 20 columns from tip \(\lfloor n/2\rfloor\). The trees are reference-balanced with lengths 0.12 and the model is \verb|GTR+G4{0.5}|. Both searches use \verb|--no-heur|. The table reports the chosen edges and the log likelihood difference for the later query. The edge number belonging to the copied tip is reported from each emitted jplace tree.
 
 \begin{center}
 \begin{tabular}{rlrrr}
@@ -99,15 +99,63 @@ Tips & setting & batch edge & singleton edge & batch minus singleton log score \
 
 At 2,001 tips the affected run reports a finite score and rounds its best-edge likelihood weight to one, even though its own corrected run places the query on the copied-tip edge. A negative-infinite log-likelihood check would miss this example. The v0.3.8 executable distributed by BSCAMPP reproduces the controlled original-auto result on this platform. The repair matches the singleton log likelihood to all printed digits in the controlled run. The first query starts at offset zero. Its chosen edge, printed score and weight agree between batch and singleton in each configuration. The disjoint blocks leave the same original columns for the corresponding focused query. The copied-tip target is a designed placement control, without a stochastic generating tree for the queries.
 
+\subsection{An absolute check on the printed scores}
+
+A copied tip need not be a likelihood maximizer. An upper bound independent of the search distinguishes a score error from a difference in optimization.
+
+\begin{proposition}[Mismatch bound]
+Consider one site in the exact four-state model. Select disjoint intact sibling pairs with a common row-stochastic pendant transition matrix in each latent configuration. The two children of each such pair have the same parent state. Given the site category and internal states, the terminal transitions are independent. Let \(d\) be the number of these pairs with distinct observed letters. Suppose that for every set of at most four unordered mismatch types, at least \(k\) of the \(d\) pairs have a type outside that set. Then the site probability is at most \(2^{-(2d+k)}\).
+\end{proposition}
+\begin{proof}
+For distinct letters \(a,b\), the ordered observations have conditional probability \(p_a p_b\le (p_a+p_b)^2/4\le1/4\) in a stochastic row \(p\). We use the unordered type to index this product. We do not sum over the two possible orders. In a row at most one type can have product greater than \(1/8\). For types sharing a letter this follows from \(p_a(p_b+p_c)\le1/4\). For disjoint types, each would need mass greater than \(1/2\) on its own letters.
+
+Across the four rows, at most four types can exceed \(1/8\). For a fixed configuration, at least \(k\) factors are at most \(1/8\) and the rest are at most \(1/4\). The product bound follows. Summing over latent configurations preserves it, since the nonnegative weights sum to at most one. Factors for observations outside the selected pairs can only decrease the bound. This argument permits dependent parent states and a different matrix for each site and category.
+\end{proof}
+
+For each of the later query's 20 sites, let \(D_i\) count mismatched cherries in the original tree. Let \(K_i\) be the sum of the two smallest counts among all six unordered mismatch types, including absent types. Every original pendant length is \(0.12\). The optimizer changes only the graft triplet. At most one original cherry loses an equal-length pendant pair. Hence \(d_i\ge D_i-1\) and \(k_i=K_i-1\) suffices, since at least two types lie outside any four. All \(K_i\) are positive in the fixture. With unit pattern weights, the exact joint log likelihood is bounded above by
+\[
+ -B\log 2,\qquad B=\sum_i (2D_i+K_i-3).
+\]
+The bound holds for any candidate edge and graft lengths. It applies to the intended uncapped stochastic likelihood. The correctly indexed capped approximation can itself deviate from that likelihood.
+
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+Tips & \(\sum D_i\) & \(\sum K_i\) & \(B\) & Upper bound & Stock score\\
+\midrule
+2,000 (on) & 11,538 & 3,504 & 26,520 & \(-18{,}382.26\) & \(-16{,}972.91\)\\
+2,001 (auto) & 11,497 & 3,478 & 26,412 & \(-18{,}307.40\) & \(-17{,}102.22\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The table rounds to two decimals. Since \(B\ge26{,}412\), \(\log 2>0.6931471803\) and each affected reading exceeds \(-17{,}103\), each is more than 1,200 log units above every admissible exact score. Each stride score falls below its bound. Passing this upper-bound test alone cannot establish that a score is correct.
+
 \section{Public example and placement error}
 
-The RNAsim-VS example distributed with BSCAMPP~\cite{example} supplies a 10,000-tip tree with FastTree lengths, a substitution model and aligned fragments. We use automatic scaling and default prescoring. In a batch of the first 12 records of \path{query100.fa.gz}, the stride correction changes six choices. For \verb|L126660| the stock batch selects edge 4038 while the corrected batch and both singletons choose 4039. With the full file the stock batch selects 4040 for this same query. At full size the original and corrected singleton runs agree for every record. Relative to these singleton edges the original batch disagrees on 49 of 100 queries and the corrected batch agrees throughout. The optimized log scores differ between corrected batch and singleton for every query. Different masks can leave distinct columns within a fragment. The edge comparison measures reproducibility without a truth label.
+The RNAsim-VS example distributed with BSCAMPP~\cite{example} supplies a 10,000-tip tree with FastTree lengths, a substitution model and aligned fragments. We use automatic scaling and default prescoring. In a batch of the first 12 records of \path{query100.fa.gz}, the stride correction changes six choices. For \verb|L126660| the stock batch selects edge 4038 while the corrected batch and both singletons choose 4039. With the full file the stock batch selects 4040 for this same query. At full size the original and corrected singleton runs agree for every record. Relative to these singleton edges the original batch disagrees on 49 of 100 queries and the corrected batch agrees throughout. Among the 49 disagreements, 27 original batch placements have a reported likelihood weight of one at twelve decimal places. The optimized log scores differ between corrected batch and singleton for every query. Different masks can leave distinct columns within a fragment. The edge comparison measures reproducibility without a truth label.
 
 \subsection{Paired deletion experiment}
 
 To measure placement error, we withhold 64 leaves from the example reference alignment. A fixed shuffle of sorted labels with Python seed 73419 selects these leaves followed by nested backbones. Each query retains a window from a uniformly drawn start in its ungapped sequence through the 150th base inclusive, in alignment coordinates. We restrict \path{ref10000.fasttree.tre} to each backbone, adding lengths when suppressing degree-two vertices. We use the supplied model throughout. This is a controlled deletion experiment. The full tree and model may carry information from the withheld sequences. The supplied \path{ref10000.tre} defines the evaluation topology, without any assumption about its provenance. Its restrictions have the same unrooted splits as the placement backbones.
 
 Following the delta-error criterion of \cite[\S IV-G]{bscampp}, subtract the number of missing reference splits before insertion from the number missing after adding the query to the target set. Both reference trees are restrictions of the evaluation topology. For each placement use the edge label in the output tree. Orient split sides away from a fixed backbone leaf. When inserting \(q\) on side \(s\), add \(q\) to each side containing \(s\), retain \(s\) separately, and add \(\{q\}\). Indeed, an ancestral edge subtends the query precisely above its insertion, and the split edge has sides \(s\) and \(s\cup\{q\}\) in this orientation. Pendant splits are common to both trees and cancel.
+
+\begin{proposition}[Increment in missing splits]
+Write \(T,B\) for the target and estimated backbone side families, oriented away from the same leaf. Let \(s\in T\) and \(t\in B\) be the true and estimated insertion sides. For a family \(T\), let \(I(T,s)\) denote the sides after insertion, omitting the common query singleton. Then
+\[
+ |I(T,s)\setminus I(B,t)|-|T\setminus B|
+ =\mathbf{1}_{s\ne t}+|C|,
+\]
+where \(C\) consists of \(a\in(T\cap B)\setminus\{s,t\}\) containing exactly one of \(s,t\) as a subset. This holds even when the backbones disagree.
+\end{proposition}
+\begin{proof}
+Encode a lifted side by \(a\) and the bit for query membership. The insertion side has both bits. Every other side has the bit given by containment of the insertion side. Each \(a\in T\setminus B\) contributes one missing side, plus one if \(a=s\). On common sides, equal insertion sides contribute no difference. For distinct insertion sides, a shared \(s\) loses one bit and a shared \(t\) loses none. Each other shared side loses one exactly when the containment bits differ. Summing gives the identity.
+\end{proof}
+
+For two proposed sides \(b,t\in B\), set \(d_B(b,t)=|I(B,b)\setminus I(B,t)|\). The formula makes this distance symmetric. For any target family \(A\), a side missing from \(I(B,t)\) either is absent from \(I(B,b)\) or belongs to \(I(B,b)\setminus I(B,t)\). Therefore the change in missing-split loss is at most \(d_B(b,t)\) in absolute value.
+
+This gives a version of the ranking bound that tolerates nearby errors. Let the absolute errors in edge scores be at most \(E\). If the reference score of \(b\) exceeds that of every \(t\) with \(d_B(b,t)>r\) by more than \(2E\), then any perturbed maximizer lies within distance \(r\). Otherwise its perturbed score would be strictly below that of \(b\). Its delta error is at most the delta error of \(b\) plus \(r\). This conditional guarantee requires no margin for nearer placements. The experimental measurements use the observed sides directly.
 
 \begin{center}
 \begin{tabular}{rrrrrr}
@@ -121,13 +169,13 @@ Tips & Stock mean & Stride mean & Lower & Equal & Higher\\
 \end{tabular}
 \end{center}
 
-The final columns classify the change in delta error from the stock to the stride build for the same fragments. At 2,000 tips the printed placements coincide. The stock mean increases across the cutoff. The corrected means at 2,000 and 2,001 tips agree. Some individual errors increase. The comparisons are paired within size, and the backbone itself changes across sizes.
+The final columns classify the change in delta error from the stock to the stride build for the same fragments. At 2,000 tips the printed placements coincide. The stock mean increases across the cutoff. The corrected losses at 2,000 and 2,001 tips agree query by query. At 2,001 tips, the stock and stride choices have total distance \(156\) and maximum distance \(18\). At 5,000 tips, the corresponding distances are \(137\) and \(13\). Some individual errors increase. The comparisons are paired within size, and the backbone itself changes across sizes.
 
 \section{Historical attribution and formal scope}
 
 The addressing defect has the threshold and batch asymmetry described by Wedell, Shen and Warnow. It causes an increase in mean delta error in the deletion experiment. The historical study used its own sampled trees, model estimates, fragments and batches. The 180,000-tip comparison also changes the search space. Quantifying historical attribution requires rerunning those inputs with the same masks and candidates, changing the stride alone, and comparing missing reference splits with the same labels. The paired measurements above establish neither that fraction nor a guarantee for other data.
 
-Lean checks the layout and signed restoration, the exact compensation identity, mixture and capped bounds, their weighted sum, the supremum and ranking arguments and the transition identity. The correspondence with the pinned sources, binary runs, tree restrictions and measurement of delta error are empirical or source-level checks outside Lean.
+Lean checks the layout and signed restoration, the exact compensation identity, mixture and capped bounds, their weighted sum, the supremum and ranking arguments and the transition identity. It proves the mismatch bound for finite mixtures of conditional products and the numerical exclusion given the bit bound and reported score threshold. It proves the missing-split identity for side families and the loss guarantee under a score margin. The correspondence with the pinned sources, interpretation of the stochastic model, fixture counts, binary runs, tree restrictions and measured losses are checked outside Lean.
 
 \begin{thebibliography}{9}
 \bibitem{bscampp} E. Wedell, C. Shen and T. Warnow. BSCAMPP: Batch-Scaled Phylogenetic Placement on Large Trees. \emph{IEEE Trans. Comput. Biol. Bioinform.} 22 (2025), 1593--1605. \href{https://doi.org/10.1109/TCBBIO.2025.3562281}{DOI}.

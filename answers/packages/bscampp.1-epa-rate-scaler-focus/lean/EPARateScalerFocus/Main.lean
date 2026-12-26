@@ -1,4 +1,6 @@
 module
+public import EPARateScalerFocus.Cherry
+public import EPARateScalerFocus.Delta
 public import EPARateScalerFocus.Layout
 public import EPARateScalerFocus.Capped
 public import EPARateScalerFocus.Optimum
