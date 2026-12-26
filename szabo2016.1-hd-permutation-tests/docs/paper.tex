@@ -1,0 +1,351 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\HD}{\mathrm{HD}}
+\newcommand{\A}{\mathrm{A}}
+\newcommand{\Hh}{\mathrm{H}}
+\newcommand{\Dd}{\mathrm{D}}
+\newcommand{\gap}{\texttt{-}}
+\newcommand{\one}{\mathbf 1}
+\title{Exact conditional HD-motif tests:\\sparse counting hardness and a multiplicity algorithm}
+\author{AI-assisted research draft}
+\date{29 November 2026\quad\textbf{Partial: catalogue question \texttt{szabo2016.1}}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Szab\'o asked for an automatic test of unexpectedly high HD-motif prevalence in
+protein subtrees. We give an exact conditional test and a reference implementation
+for shared column permutations, optionally restricted by known ancestral or site
+classes. The statistic detects HD after removing alignment gaps, and can scan a
+whole prescribed family of candidate clades. We give a three-state-per-taxon
+automaton and an exact multiplicity recurrence with at most
+$3^r\prod_{j=1}^d(m_j+1)$ states. It is polynomial in alignment length for fixed
+numbers of taxa and site classes. Conversely, counting labelled column orders
+whose HD prevalence exceeds a supplied threshold is \#P-complete, even over the
+ordinary amino-acid alphabet $\{\Hh,\Dd,\A\}$, with one H and one D in each row
+and only three non-A entries in each column. The proof is a parsimonious reduction
+from directed Hamiltonian paths. Standard finite randomization theory supplies
+an inexpensive fixed-sample Monte Carlo alternative. Column exchangeability is
+an explicit null assumption; uncertain alignment, inferred ancestral classes,
+and general indel evolution are not resolved. The Lean development is a
+source-reviewed, uncompiled proof draft, not a kernel certificate.
+\end{abstract}
+
+\section{Question, contribution, and scope}
+
+The HD dyad is the consecutive amino-acid pair histidine--aspartate. Its position
+may differ among homologous proteins. Mikl\'os and Z\'adori~\cite{miklos} tested
+the number of motif-bearing sequences by simulating neutral evolution. Szab\'o's
+protein-search pipeline finds subtrees with many such sequences and asks for an
+automatic statistical evaluation~\cite[Sections 5.4 and 5.6]{szabo}.
+
+We address a precisely specified conditional version. An input is an $r\times L$
+alignment $M$, optionally with a fixed class $s_i$ for each column position $i$.
+Gaps are deleted within each row before looking for HD. A column permutation is
+applied \emph{jointly to all taxa}; independent row permutations would discard
+phylogenetic dependence. Columns are labelled by their original positions even
+when their contents coincide. Let $G$ be the group of permutations preserving
+the classes. Its order is $D=\prod_s L_s!$, where $L_s$ is the size of class $s$.
+One class gives $G=S_L$ and $D=L!$.
+
+Shared column randomization and finite permutation tests are established
+methods~\cite{multiperm,hemerik,phipson}. We do not claim those ideas as new.
+The contributions here are the exact HD-counting problem, its sparse
+parsimonious hardness reduction, the gap-aware multiplicity algorithm, and a
+reviewable implementation of the conditional test requested by the catalogue.
+The original question is marked \textbf{Partial}: the test does not establish
+motif-specific biological selection merely by rejecting its exchangeability null.
+
+\section{Conditional null and testing rule}
+
+Write $Z(M)\subseteq\{1,\ldots,r\}$ for the rows whose degapped strings contain
+HD. For a fixed nonempty candidate clade $C$, its prevalence is
+$|Z(M)\cap C|/|C|$. A nontrivial scan statistic is
+\[
+ T(M)=\max_{C\in\mathcal C}\frac{|Z(M)\cap C|}{|C|},
+\]
+with a fixed minimum clade size if desired. A raw count maximum over all rooted
+subtrees would always be attained at the root. The implementation also permits
+one-clade counts or prevalence centred by its conditional null mean. The family
+$\mathcal C$ must be nonempty and fixed or invariant under $G$. More general data-dependent
+selection is valid only when the entire selection procedure is rerun inside
+$T(gM)$ for each $g$. Our supplied program scans a supplied candidate family;
+it does not infer a tree or rerun an arbitrary external pipeline.
+
+The null is that the distribution of $M$ is invariant under every $g\in G$.
+It imposes no independence between taxa. Here is a useful sufficient condition
+that includes a specified ancestral sequence.
+
+\begin{proposition}[Known site classes]\label{prop:classes}
+Suppose the probability of an alignment is
+\[
+ \Pr(M)=\prod_{i=1}^L q_{s_i}(M_i),
+\]
+where $M_i$ is the full leaf-pattern column and each $q_s$ is an arbitrary
+probability law. Then $\Pr(gM)=\Pr(M)$ for every class-preserving permutation.
+\end{proposition}
+\begin{proof}
+For $g$ preserving classes,
+$q_{s_i}(M_{g(i)})=q_{s_{g(i)}}(M_{g(i)})$. Reindexing the product by the
+bijection $g$ gives the original product.
+\end{proof}
+
+Under an independent-site substitution model on any fixed tree, the law
+$q_{a,c}$ is obtained by summing the usual product of edge-transition
+probabilities over internal states, with root state $a$ and process class $c$.
+Thus the known pair (ancestral residue, site class) supplies valid strata.
+No numerical knowledge of $q_{a,c}$ is needed by the conditional test. An
+unstratified shuffle does not follow merely from a claim of neutrality with a
+fixed, nonexchangeable ancestral word. Inferring the ancestor from the same
+observed order also requires a separate justification. These restrictions
+matter even when all substitutions are neutral.
+
+\begin{lemma}[Finite upper ranks; standard]\label{lem:ranks}
+For any score list $t_1,\ldots,t_N$ in a linearly ordered set, put
+$R_i=|\{j:t_j\ge t_i\}|$. For every integer $k\ge0$,
+$|\{i:R_i\le k\}|\le k$, and every $R_i\ge1$.
+\end{lemma}
+\begin{proof}
+If the indicated set is nonempty, take a member $i$ with the smallest score.
+Every indicated member belongs to the upper tail of $t_i$, which has size at
+most $k$. The observation itself belongs to its upper tail.
+\end{proof}
+
+The exact conditional p-value is
+\begin{equation}\label{eq:pvalue}
+ p(M)=D^{-1}|\{g\in G:T(gM)\ge T(M)\}|.
+\end{equation}
+Ties are included. Under the invariant null, conditioning on a permutation orbit
+makes its distinct alignments uniform; every such alignment has the same number
+of preimages in $G$. Lemma~\ref{lem:ranks}, or the equivalent finite group
+averaging argument, therefore gives
+$\Pr\{p(M)\le\alpha\}\le\alpha$.
+This controls rejection of the global invariant null for the entire scan.
+It is not a claim of strong familywise control under arbitrary combinations of
+null and non-null clades.
+
+For a fixed number $B$ of independent uniform group draws, use the standard
+Monte Carlo value
+\begin{equation}\label{eq:mc}
+ p_B(M)=\frac{1+\sum_{b=1}^B\one\{T(g_bM)\ge T(M)\}}{B+1}.
+\end{equation}
+Conditional on an orbit, the observed alignment and the $B$ randomized
+alignments are exchangeable. Averaging Lemma~\ref{lem:ranks} over their joint
+law proves the same level bound, with the usual discrete grid. The positive
+numerator and nonstrict comparisons are essential. We credit the statistical
+result to the existing theory~\cite{hemerik,phipson}; the formal draft includes
+its finite rank and invariant-law bookkeeping. Adaptive stopping is outside
+this procedure. The prototype uses a seeded pseudorandom generator; its theorem
+assumes ideal independent uniform permutations.
+
+\section{Exact counting with gaps and repeated columns}
+
+Only H, D, gap, and ``other amino acid'' affect HD detection. Other residues can
+therefore be collapsed to A \emph{for computation of the statistic}. Their
+original column labels and their fixed strata are retained in the counting.
+Each row has three memory states: clear (no motif, last nongap not H), pending
+(no motif, last nongap H), and seen (a motif has appeared). The transition is
+\[
+\begin{array}{c|cccc}
+ &\Hh&\Dd&\A&\gap\\\hline
+\text{clear}&\text{pending}&\text{clear}&\text{clear}&\text{clear}\\
+\text{pending}&\text{pending}&\text{seen}&\text{clear}&\text{pending}\\
+\text{seen}&\text{seen}&\text{seen}&\text{seen}&\text{seen}
+\end{array}
+\]
+
+\begin{lemma}[Automaton]\label{lem:automaton}
+Starting clear, the terminal state is seen exactly when the degapped row
+contains HD. For $r$ rows, the product automaton has $3^r$ states.
+\end{lemma}
+\begin{proof}
+For any initial memory $q$ and suffix $w$, the final state is seen exactly if
+$q$ was seen, or $q$ was pending and the first nongap symbol of $w$ is D,
+or the degapped suffix already contains HD. Induction on $w$ proves this
+invariant using the displayed table. Each of the $r$ rows independently
+contributes one of three memory coordinates; this is a state count, not a
+probabilistic independence assumption.
+\end{proof}
+
+Group labels by their pair (fixed stratum, compressed column type). Let the
+$d$ observed types have multiplicities $m_1,\ldots,m_d$. A state is a remaining
+multiplicity vector $\mathbf a$ and an automaton vector $q$. At the next position
+$i=L-\sum_j a_j+1$, only types in stratum $s_i$ are permitted. For any terminal
+acceptance function $f$ (in particular an indicator of a tail or a final
+motif-bearing set), define
+\begin{equation}\label{eq:recurrence}
+ F(\mathbf0,q)=f(q),\qquad
+ F(\mathbf a,q)=\sum_{\substack{j:a_j>0\\s(j)=s_i}}
+        a_j F(\mathbf a-\mathbf e_j,\delta(q,j)).
+\end{equation}
+
+\begin{theorem}[Multiplicity algorithm]\label{thm:algorithm}
+The value $F(\mathbf m,\mathrm{clear})$ equals the sum of $f$ over all labelled
+class-preserving column orders. In particular, indicator $f$ gives the exact
+tail numerator, and $f\equiv1$ gives $D$. At most
+\[
+ 3^r\prod_{j=1}^d(m_j+1)
+\]
+states are needed, each with at most $d$ outgoing transitions. With $s$ fixed
+classes, $d\le s4^r$, so for fixed $r,s$ the computation is polynomial in $L$.
+\end{theorem}
+\begin{proof}
+First consider exhaustive branching over the remaining distinct column labels.
+Every valid complete branch chooses each label once, and every allowed order
+has exactly one branch. Choosing a label of type $j$ changes the automaton in
+the same way for all $a_j$ labels of that type. Removing any one of them changes
+the type-count vector by the same unit decrement. Grouping the exhaustive sum
+by type proves~\eqref{eq:recurrence} by induction on the remaining length.
+The labels within each stratum may be ordered freely at that stratum's fixed
+positions, giving $\prod_s L_s!$ valid complete branches.
+
+For the state bound, coordinate $a_j$ has $m_j+1$ choices and the row memory
+has $3^r$ choices. The remaining length, hence the next position, is determined
+by the count vector. Each type supplies at most one transition. There are at
+most $4^r$ compressed column types in each class. Since $m_j\le L$ and $r,s$
+are fixed, the stated bound is polynomial. This is a bound on state transitions,
+not a claim that arbitrary-precision arithmetic is unit cost. For indicator
+acceptance functions, counts have at most $O(L\log(L+1))$ bits. Automaton
+transitions and terminal scan scores have polynomial evaluation cost, so the
+polynomial bound for fixed $r,s$ also holds in the bit model. The exponent may
+depend on $r,s$; no fixed-parameter tractable bound is claimed.
+\end{proof}
+
+The implementation records a distribution over final seen-row masks, so one
+run supports all tail thresholds and all statistics of these masks. It stores
+one layer at a time, uses exact integers and rational comparisons, and fails
+explicitly if a user-set state budget is exceeded. It does not report a
+truncated count as a probability. Conditional marginal motif probabilities,
+needed for optional centering, are obtained by the same algorithm with one row.
+This practical exact method has an exponential worst case; fixing $r$ is an
+algorithmic tractability statement, not a claim that the biological problem
+has only a fixed number of taxa.
+
+\section{Sparse counting hardness}
+
+Define \textsc{HD-Tail-Count} to take an alignment $M$ and a supplied integer
+threshold $k$, and return
+\[
+ C(M,k)=|\{\pi\in S_L:|Z(\pi M)|\ge k\}|.
+\]
+The threshold is part of the input. In particular it need not be the score of
+the displayed column order.
+
+\begin{theorem}[Literal arc encoding]\label{thm:encoding}
+Let $E$ be the arc set of a finite simple directed graph on $n\ge1$ vertices.
+Construct one column per vertex and one row per arc $e=(u,v)$, placing H in
+column $u$, D in column $v$, and A elsewhere. For every vertex order
+$w=(v_1,\ldots,v_n)$,
+\[
+ |Z(wM)|=|E\cap\{(v_i,v_{i+1}):1\le i<n\}|\le n-1.
+\]
+Equality holds exactly when $w$ is a directed Hamiltonian path. Consequently
+$C(M,n-1)$ is exactly the number of directed Hamiltonian paths in $E$.
+\end{theorem}
+\begin{proof}
+The row for $(u,v)$ has a unique H and a unique D. It contains HD after the
+column reorder precisely when $u$ is immediately followed by $v$. Therefore
+the set of motif-bearing rows is exactly the displayed intersection. As $w$
+has no repeated vertices, its $n-1$ consecutive pairs are distinct. The
+intersection has size $n-1$ exactly when every consecutive pair is an arc.
+The same ordering is the witness on both sides, so the correspondence is
+bijective and preserves counts without a multiplicative factor.
+\end{proof}
+
+\begin{samepage}
+\begin{corollary}[Complexity consequence]\label{cor:hardness}
+\textnormal{\textsc{HD-Tail-Count}} is \#P-complete. The existence of a permutation attaining
+a supplied threshold is NP-complete. Both results hold for gap-free inputs
+over $\{\Hh,\Dd,\A\}$ with exactly one H and one D in every row, and exactly
+three non-A entries in every column (at most two H and at most two D).
+The number of rows is $3n/2$ for $n$ columns.
+\end{corollary}
+\end{samepage}
+\begin{proof}
+Bosboom et al.~\cite[Theorem 3.2]{bosboom} prove counting Hamiltonian paths,
+without specified endpoints, \#P-complete on simple planar 3-regular directed
+graphs of maximum indegree and outdegree two, with parsimonious reductions.
+Apply Theorem~\ref{thm:encoding}. Every column has non-A entries exactly in the
+incident arc rows, giving the promised sparsity. A permutation has a canonical
+polynomial-size encoding and its motif score is computable in polynomial time.
+Thus the integer count is in \#P, and its positive-support decision problem is
+in NP. The same source reduction supplies hardness of both.
+\end{proof}
+
+The normalized, arbitrary-threshold tail $C(M,k)/L!$ is consequently \#P-hard
+to evaluate exactly. We do \emph{not} infer the same hardness statement for
+the observed-threshold p-value~\eqref{eq:pvalue}: constructing an input order
+whose score already equals $n-1$ would supply a Hamiltonian path. No such
+observed-threshold reduction is asserted. This distinction does not affect the
+algorithm, which computes both kinds of tail, or the hardness of the general
+exact-distribution task.
+
+\section{Implementation, formal correspondence, and remaining work}
+
+The Python program accepts equal-length protein rows, an optional fixed root
+or stratum vector, and a candidate clade family. It supports exact counts,
+rational tail probabilities, prevalence scans, centred scans, and fixed-$B$
+Monte Carlo tests. Independent checks compare the automaton with literal
+gap deletion and substring search, grouped counts with labelled permutations,
+and the graph encoding with independently enumerated Hamiltonian paths.
+These checks are finite diagnostics, not proofs of the unrestricted statements.
+
+The Lean draft uses finite lists, finite sets, finite permutations, and ordinary
+real-valued probability weights. Its definitions do not assume the counting
+identity or the desired p-value bound. The automaton is proved against the
+separate degapped-word predicate; the algorithm is proved against exhaustive
+labelled orders; the reduction refers to actual H/D/A rows. The statistical
+bookkeeping derives its symmetry from invariant finite laws. The package has
+independent Challenge definitions, matching Solution targets, pinned
+dependencies, and Palomar metadata.
+
+The formalized content is the finite mathematics of
+Proposition~\ref{prop:classes}, Lemmas~\ref{lem:ranks} and~\ref{lem:automaton},
+Theorems~\ref{thm:algorithm} and~\ref{thm:encoding}, and the finite testing
+argument. The classical definition and completeness theory of NP/\#P,
+Bosboom et al.'s source theorem, and the usual interpretation of state-transition
+counts as bit complexity are external background; they are not introduced as
+new Lean axioms. The precise declaration map records this boundary. Python
+correctness and pseudorandom generation are independently checked, not
+mechanically extracted or verified by Lean.
+
+No Lean compilation, kernel check, Comparator run, NanoDa run, or Palomar
+submission is claimed. The paper and proof sources require independent human
+review. Remaining biological work includes model adequacy and power,
+uncertain or data-estimated alignments and ancestors, dependent indels,
+and validating the complete original filtering pipeline. None is silently
+closed by the conditional result.
+
+\begin{thebibliography}{9}
+\bibitem{szabo} A. Szab\'o. \emph{Approaches to Efficient Multiple Sequence
+Alignment and Protein Search}. PhD thesis, E\"otv\"os Lor\'and University, 2016.
+\href{https://doi.org/10.15476/elte.2016.008}{doi:10.15476/elte.2016.008}.
+\bibitem{miklos} I. Mikl\'os and Z. Z\'adori. Positive evolutionary selection of
+an HD motif on Alzheimer precursor protein orthologues suggests a functional
+role. \emph{PLOS Computational Biology} 8:e1002356, 2012.
+\href{https://doi.org/10.1371/journal.pcbi.1002356}{doi:10.1371/journal.pcbi.1002356}.
+\bibitem{multiperm} P. Anandam, E. Torarinsson, and W. L. Ruzzo.
+Multiperm: shuffling multiple sequence alignments while approximately
+preserving dinucleotide frequencies. \emph{Bioinformatics} 25:668--669, 2009.
+\href{https://doi.org/10.1093/bioinformatics/btp006}{doi:10.1093/bioinformatics/btp006}.
+\bibitem{hemerik} J. Hemerik and J. Goeman. Exact testing with random
+permutations. \emph{TEST} 27:811--825, 2018.
+\href{https://doi.org/10.1007/s11749-017-0571-1}{doi:10.1007/s11749-017-0571-1}.
+\bibitem{phipson} B. Phipson and G. K. Smyth. Permutation p-values should
+never be zero: calculating exact p-values when permutations are randomly drawn.
+\emph{Statistical Applications in Genetics and Molecular Biology} 9(1):39, 2010.
+\href{https://doi.org/10.2202/1544-6115.1585}{doi:10.2202/1544-6115.1585}.
+\bibitem{bosboom} J. Bosboom et al. Edge matching with inequalities,
+triangles, unknown shape, and two players. \emph{Journal of Information
+Processing} 28:987--1007, 2020.
+\href{https://doi.org/10.2197/ipsjjip.28.987}{doi:10.2197/ipsjjip.28.987}.
+\end{thebibliography}
+\end{document}
