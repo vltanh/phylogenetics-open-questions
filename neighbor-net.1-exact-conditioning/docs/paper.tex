@@ -1,0 +1,358 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert_2}
+\DeclareMathOperator{\diag}{diag}
+\title{Exact conditioning and certified split weights\\for NeighborNet}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft; independent review pending}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For the full circular-split design matrix on $n\ge2$ taxa we give an explicit
+unitary diagonalization and all singular values. Its inverse is one half of
+the second compound of an antiperiodic cyclic difference matrix. In particular,
+the Euclidean condition number is $2/(1-\cos(\pi/n))-1$ when $n$ is even and
+$2/(1-\cos(\pi/n))-2$ when $n$ is odd. This answers the exact-conditioning
+question stated by Bryant and Huson in 2023. The smallest singular value stays
+above $1/2$, despite a condition number of quadratic order. We also give an
+exact rational certificate for a proposed nonnegative split-weight vector:
+quadratically many arithmetic operations provide an objective-gap bound,
+coefficient-error bounds and safe exclusion of zero-weight splits.
+The 2004 efficiency programme already has published algorithmic advances.
+Our status for that broader catalogue question is \textbf{Partial}; we do
+not assert a faster general NNLS optimizer. The mathematics and Lean source
+have been reviewed by agents; Lean compilation has not been performed.
+\end{abstract}
+
+\section{Question, scope, and prior work}
+Question \texttt{neighbor-net.1} asks for substantial improvements to
+NeighborNet's nonnegative least-squares edge-weighting step
+\cite{bm2004}. Bryant and Huson \cite{bh2023} already give quadratic-time
+matrix operations and several optimized NNLS strategies. The 2026
+\texttt{fast-nnt} implementation reports further practical improvements
+\cite{fastnnt}. Those are prior answers to the original algorithmic request,
+and are not contributions of this draft. The four-point inverse used below
+is likewise classical; see Chepoi and Fichet \cite{cf1998} and the explicit
+inverse discussion in \cite{hms2024}.
+
+Section 4.1.3 of \cite{bh2023} explicitly leaves an analytical formula for
+the Euclidean condition number unavailable. We address that remaining
+question by identifying the inverse as a compound matrix. A repository
+history note had previously screened the 2004 request and stopped after
+finding the 2023 algorithms. We found no earlier repository derivation of
+the spectrum or conditioning formula. The search record and exact prior
+note are in \texttt{research/selection.md}. Publication priority remains
+subject to specialist review.
+
+We fix the circular ordering throughout. The results do not certify that
+the selected order is optimal, identify a reticulation history, or give a
+statistical significance test. Runtime statements count exact arithmetic
+operations; arbitrary-precision bit costs are separate.
+
+\section{A concrete inverse as a second compound}
+Fix an integer $n\ge2$ throughout. Let $P_n=\{(i,j):0\le i<j<n\}$ and
+$m=\binom n2$. The split associated
+with $(i,j)$ has interval side $S_{ij}=\{i+1,\ldots,j\}$. Define the real
+$m\times m$ matrix
+\[
+ A_{pq,ij}=\begin{cases}1,&|\{p,q\}\cap S_{ij}|=1,\\0,&\text{otherwise.}\end{cases}
+\]
+Rows and columns are both indexed by $P_n$ in the same order. Relabeling
+the taxa or permuting either coordinate system changes no singular value.
+For an $n\times n$ matrix $M$, its second compound is
+\[
+ M^{[2]}_{ij,pq}=M_{ip}M_{jq}-M_{iq}M_{jp}.
+\]
+Let $C$ have rows $e_i^\top-e_{i+1}^\top$ for $i<n-1$ and
+$e_{n-1}^\top+e_0^\top$ for its last row. The plus sign at the last row is
+essential.
+
+\begin{theorem}[Concrete compound inverse]\label{thm:inverse}
+For every $n\ge2$, $B=\tfrac12 C^{[2]}$ satisfies $BA=AB=I_m$.
+Equivalently, for a symmetric zero-diagonal distance array $d$, with indices
+taken cyclically,
+\begin{equation}\label{eq:inverse}
+ (Bd)_{ij}=\tfrac12(d_{ij}+d_{i+1,j+1}-d_{i,j+1}-d_{i+1,j}).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Give a split $S_{ab}$ the sign vector $s_x=1$ on its interval side and
+$s_x=-1$ elsewhere. Its distance is $\delta(x,y)=(1-s_xs_y)/2$.
+Substitution in the right-hand side of \eqref{eq:inverse} gives
+\[
+ -\tfrac14(s_i-s_{i+1})(s_j-s_{j+1}).
+\]
+The sign difference is $-2$ at $i=a$, $2$ at $i=b$, and zero at every
+other cyclic gap. Since $i<j$, this expression is one precisely at
+$(i,j)=(a,b)$ and zero otherwise. Thus the displayed operator is a left
+inverse of $A$, hence also a right inverse.
+
+To identify its matrix, use the symmetric coordinate array that is one
+at $(p,q),(q,p)$ and zero elsewhere. In a nonwrapping row pair, the four
+terms of \eqref{eq:inverse} are the $2\times2$ minor of the corresponding
+difference rows. For the last row, cyclic reordering of a pair changes
+the exterior-coordinate sign; $e_{n-1}+e_0$ produces exactly this sign.
+The diagonal entries vanish, including when two successive indices
+coincide. Expansion therefore gives $B=\tfrac12 C^{[2]}$ also for adjacent
+pairs and $n=2$.
+\end{proof}
+
+\section{The full spectrum and exact conditioning}
+For $0\le k<n$, set
+\[
+ \zeta_k=\exp\!\left(\frac{(2k+1)\pi\mathrm i}{n}\right),\qquad
+ F_{ik}=\zeta_k^i,\qquad W=\frac1n F^{[2]}.
+\]
+We use complex matrices to diagonalize the real matrix $A$. All operator
+norms below are Euclidean operator norms.
+
+\begin{theorem}[Explicit unitary diagonalization]\label{thm:spectrum}
+The matrix $W$ is unitary and
+\[
+ B W=W\diag\!\left(\frac{(1-\zeta_k)(1-\zeta_\ell)}2\right)_{k<\ell},
+ \qquad
+ A W=W\diag\!\left(\frac{2}{(1-\zeta_k)(1-\zeta_\ell)}\right)_{k<\ell}.
+\]
+Consequently the complete multiset of singular values of $A$ is
+\begin{equation}\label{eq:all-singular}
+ \left\{\frac{1}{2\sin\!\left(\frac{(2k+1)\pi}{2n}\right)
+                         \sin\!\left(\frac{(2\ell+1)\pi}{2n}\right)}:
+                  0\le k<\ell<n\right\}.
+\end{equation}
+Multiplicity in this expression is retained.
+\end{theorem}
+\begin{proof}
+The ratio of two distinct $\zeta$'s is a nontrivial $n$th root of unity.
+The geometric-series identity therefore gives $F^*F=nI$. Directly from
+$\zeta_k^n=-1$, including the last row, $CF=F\diag(1-\zeta_k)$.
+
+For completeness, the second-compound multiplication identity is
+$(UV)^{[2]}=U^{[2]}V^{[2]}$. Expanding a minor of $UV$, terms with repeated
+intermediate indices cancel, and the terms indexed by $(p,q)$ and $(q,p)$
+combine into the product of their two minors. Compound formation commutes
+with conjugate transpose, and $(nI)^{[2]}=n^2I$. Hence
+$(F^{[2]})^*F^{[2]}=n^2I$, so $W^*W=I$. Applying compound multiplication
+to $CF$ and using Theorem~\ref{thm:inverse} gives both diagonalizations.
+None of the diagonal factors vanishes. Finally,
+$|1-\zeta_k|=2\sin((2k+1)\pi/(2n))$, where the sine is positive.
+Unitary diagonalization gives \eqref{eq:all-singular}.
+\end{proof}
+
+\begin{corollary}[Exact extreme singular values]\label{cor:conditioning}
+Put $\alpha_n=1-\cos(\pi/n)$ and
+\[
+ \beta_n=\begin{cases}
+ 1+\cos(\pi/n),& n\text{ even},\\
+ 2\cos(\pi/n),& n\text{ odd}.
+ \end{cases}
+\]
+Then
+\[
+ \sigma_{\max}(A)=\alpha_n^{-1},\qquad
+ \sigma_{\min}(A)=\beta_n^{-1},\qquad \norm{B}=\beta_n<2,
+\]
+and
+\begin{equation}\label{eq:condition}
+ \kappa_2(A)=\begin{cases}
+ \displaystyle\frac{2}{1-\cos(\pi/n)}-1,&n\text{ even},\\[4pt]
+ \displaystyle\frac{2}{1-\cos(\pi/n)}-2,&n\text{ odd}.
+ \end{cases}
+\end{equation}
+\end{corollary}
+\begin{proof}
+The two smallest values among $2\sin((2k+1)\pi/(2n))$ are both
+$2\sin(\pi/(2n))$. Their product divided by two is $\alpha_n$.
+For even $n$, the two largest are both $2\cos(\pi/(2n))$, giving
+$\beta_n=1+\cos(\pi/n)$. For odd $n$, the largest is the single value
+$2$, and the next largest is $2\cos(\pi/n)$, giving
+$\beta_n=2\cos(\pi/n)$. These are the extreme singular values of $B$;
+inversion yields the assertions for $A$ and \eqref{eq:condition}.
+\end{proof}
+
+The formula gives $\kappa_2(A)\sim4n^2/\pi^2$. Quadratic relative
+conditioning comes from the largest singular value; absolute inverse
+amplification remains below two. These facts are compatible: relative
+error also depends on the ratio between data and coefficient norms.
+Normal equations have condition number $\kappa_2(A)^2$.
+
+\section{Certificates for nonnegative least squares}
+For a real $r\times m$ matrix $M$, let
+\[
+ f_d(w)=\tfrac12\norm{Mw-d}^2,\quad
+ g_d(w)=M^\top(Mw-d),\quad
+ G_d(w,y)=f_d(w)+\tfrac12\norm y^2+d^\top y.
+\]
+A vector $w$ is feasible if $w\ge0$ coordinatewise. The KKT conditions
+are $w\ge0$, $g_d(w)\ge0$ and $w_i g_d(w)_i=0$ for every $i$.
+For the invertible $A$ above, coercivity gives existence and strict
+convexity gives uniqueness of the NNLS minimizer; the KKT conditions
+characterize it.
+
+\begin{proposition}[Generic exact certificates]\label{prop:certificates}
+For all $M,d,w,y$,
+\begin{equation}\label{eq:gap}
+ G_d(w,y)=\tfrac12\norm{Mw-d-y}^2+w^\top M^\top y.
+\end{equation}
+If $w\ge0$, $M^\top y\ge0$, and $z$ satisfies KKT, then
+\begin{align}
+ f_d(w)-f_d(z)&\le G_d(w,y),\label{eq:objbound}\\
+ \norm{M(w-z)}^2&\le2G_d(w,y),\label{eq:fitbound}\\
+ \norm{y-(Mz-d)}^2&\le2G_d(w,y).\label{eq:dualbound}
+\end{align}
+If also $\mu\norm h^2\le\norm{Mh}^2$ for every $h$, then
+$\mu\norm{w-z}^2\le2G_d(w,y)$.
+Let $s=M^\top y$ and $c_i=\sum_jM_{ji}^2$. If $s_i>0$ and
+$s_i^2>2G_d(w,y)c_i$, then $z_i=0$.
+\end{proposition}
+\begin{proof}
+Expand both sides of \eqref{eq:gap} and use
+$w^\top M^\top y=(Mw)^\top y$. Feasibility makes the right side
+nonnegative. The objective difference identity is
+\[
+ f_d(v)-f_d(z)=g_d(z)^\top(v-z)+\tfrac12\norm{M(v-z)}^2.
+\]
+KKT and $v\ge0$ make its first term nonnegative. Weak duality at $z$
+then gives \eqref{eq:objbound}, and combining the two inequalities gives
+\eqref{eq:fitbound}. Apply \eqref{eq:gap} at $z$ and use
+$z^\top M^\top y\ge0$ and $f_d(z)\le f_d(w)$ to obtain
+\eqref{eq:dualbound}. The curvature assumption gives the coefficient
+bound directly.
+
+If $z_i>0$, KKT forces $M_i^\top(Mz-d)=0$, where $M_i$ is column $i$.
+Thus $s_i=M_i^\top[y-(Mz-d)]$, whose square is at most
+$c_i\norm{y-(Mz-d)}^2\le2Gc_i$ by Cauchy--Schwarz. This contradicts
+the strict screening test.
+\end{proof}
+
+To use this proposition for circular splits, start with any $w\ge0$ and
+compute
+\begin{equation}\label{eq:algorithm}
+ r=Aw-d,\qquad g=A^\top r,\qquad s_i=\max(g_i,0),\qquad y=B^\top s.
+\end{equation}
+Because $BA=I$, $A^\top y=s\ge0$ exactly. Formula \eqref{eq:gap}
+gives a nonnegative rational $G$ for rational inputs, without subtracting
+two nearly equal objective values. Proposition~\ref{prop:certificates}
+and Corollary~\ref{cor:conditioning} imply
+\[
+ f_d(w)-f_d(w^*)\le G,\qquad
+ \norm{Aw-Aw^*}^2\le2G,\qquad
+ \norm{w-w^*}^2\le2\beta_n^2G<8G\quad(G>0).
+\]
+The universally valid bound is $\norm{w-w^*}^2\le8G$, including $G=0$.
+Column $(i,j)$ separates exactly $(j-i)(n-j+i)$ taxon pairs, giving
+the explicit safe screening test
+\[
+ s_{ij}>0,\qquad s_{ij}^2>2G(j-i)(n-j+i).
+\]
+This certifies that a weight is zero at the optimizer, rather than merely
+small at the current iterate. At an exact optimum, $s=g$, $y=r$ and $G=0$.
+
+\begin{proposition}[Fixed-order stability]\label{prop:stability}
+Let $w_d$ and $w_e$ be the NNLS minimizers for distance vectors $d$ and $e$
+in the same circular order. Then
+\[
+ \norm{A(w_d-w_e)}\le\norm{d-e},\qquad
+ \norm{w_d-w_e}\le\beta_n\norm{d-e}.
+\]
+Both inequalities allow zero weights and changes in the active set.
+\end{proposition}
+\begin{proof}
+The two KKT variational inequalities, tested at each other's feasible
+point and added, give
+\[
+ \norm{A(w_d-w_e)}^2
+ \le \langle A(w_d-w_e),d-e\rangle
+ \le \norm{A(w_d-w_e)}\norm{d-e}.
+\]
+Cancellation (or the zero case) gives the first bound. Apply the proved
+inverse $B$ and its exact norm $\beta_n$ for the second.
+\end{proof}
+
+\paragraph{Quadratic arithmetic cost.}
+Store the weights in a strictly upper-triangular array $U_{ij}=w_{ij}$.
+For $p<q$,
+\[
+ (Aw)_{pq}=\sum_{i<p,\ p\le j<q}U_{ij}
+             +\sum_{p\le i<q,\ q\le j<n}U_{ij}.
+\]
+Both are rectangle sums from a two-dimensional prefix table. For a
+symmetric zero-diagonal residual array $R$,
+\[
+ (A^\top r)_{ij}=
+   \sum_{i<p\le j,\ 0\le q\le i}R_{pq}
+   +\sum_{i<p\le j,\ j<q<n}R_{pq}.
+\]
+These again use two rectangle sums per split. The product $B^\top s$
+uses four signed updates per split from \eqref{eq:inverse}, omitting
+diagonal entries. Thus \eqref{eq:algorithm}, the gap and every screening
+test use $O(n^2)$ arithmetic and memory. This does not bound the iterations
+needed to produce a good candidate. The operations and their classical
+quadratic-cost principle are credited to prior work; the reference
+implementation makes the resulting certificate exact over rationals.
+
+\section{Verification and formal correspondence}
+The project follows the repository's Fischer reference layout. Its
+\texttt{Core.lean} defines the literal interval-split matrix and proves
+Theorem~\ref{thm:inverse}. The spectral source proves the compound and
+Fourier identities used by Theorem~\ref{thm:spectrum}; the precise
+declaration map and any remaining source boundary are recorded in
+\texttt{docs/paper-lean-map.md}. The generic certificate statements in
+\texttt{Certificates.lean} carry exactly the feasibility, KKT and
+curvature hypotheses of Proposition~\ref{prop:certificates}. They do not
+assume the desired error bound or a successful NNLS algorithm.
+
+The standard equivalence of KKT and optimality, existence of the finite
+NNLS optimum, scalar consequences of the spectral formulas, and arithmetic
+operation counting are distinguished from the formal targets in the map.
+No numerical experiment substitutes for an all-$n$ proof. Independent
+checks compare literal matrices with all four fast products, verify both
+inverse identities with exact integers, and compare the complete spectrum
+numerically. Exhaustive exact active-set enumeration on small instances
+supplies independent optimizers for testing every certificate and screen.
+
+The supplied Lean proof bodies have no intentional admissions. Only the
+independent Challenge file contains the expected proof holes. Compilation,
+kernel checking, Comparator, NanoDa and external Palomar submission have
+not been run. ``Claimed'' describes the mathematical assertion, not a
+kernel-certified or peer-reviewed result. The overall catalogue status
+remains \textbf{Partial} because a generally faster weighting optimizer
+has not been established here.
+
+\paragraph{Credits and availability.}
+The-Anh Vu-Le directed the research. OpenAI ChatGPT agents developed and
+cross-reviewed the proof, source and implementation. No human line-by-line
+review or original-author endorsement is asserted. Source, reproduction
+commands, exact scope and a Palomar archive accompany this draft.
+
+\begin{thebibliography}{9}
+\bibitem{bm2004} D. Bryant and V. Moulton.
+Neighbor-Net: An agglomerative method for the construction of phylogenetic networks.
+\emph{Molecular Biology and Evolution} 21 (2004), 255--265.
+\href{https://doi.org/10.1093/molbev/msh018}{doi:10.1093/molbev/msh018}.
+\bibitem{bh2023} D. Bryant and D. H. Huson.
+NeighborNet: Improved algorithms and implementation.
+\emph{Frontiers in Bioinformatics} 3 (2023), 1178600.
+\href{https://doi.org/10.3389/fbinf.2023.1178600}{doi:10.3389/fbinf.2023.1178600}.
+\bibitem{cf1998} V. Chepoi and B. Fichet.
+A note on circular decomposable metrics.
+\emph{Geometriae Dedicata} 69 (1998), 237--240.
+\href{https://doi.org/10.1023/A:1004907919611}{doi:10.1023/A:1004907919611}.
+\bibitem{hms2024} V. Moulton, A. Spillner, and K. Wicke.
+Phylogenetic diversity indices from an affine and projective viewpoint.
+\emph{Bulletin of Mathematical Biology} (2024), Theorem 7.2.
+\href{https://doi.org/10.1007/s11538-024-01332-x}{doi:10.1007/s11538-024-01332-x}.
+\bibitem{fastnnt} Fast-nnt: Fast, reproducible, and scalable neighbour network analysis in R,
+Python, and CLI. \emph{Bioinformatics} 42 (2026), btag577.
+\href{https://doi.org/10.1093/bioinformatics/btag577}{doi:10.1093/bioinformatics/btag577}.
+\end{thebibliography}
+\end{document}
