@@ -1,0 +1,173 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Three-state Fitch reconstruction below the linear instability boundary
+  description: Partial response to catalogue question roch2021.2. For the actual exact-leaf
+    three-state symmetric model on complete binary trees, Fitch reconstruction with uniform
+    ties has accuracy at least 9/20 for every height and every common edge parameter theta in
+    [19/25,61/80]. An exact 117-frame rational certificate proves the statement. Together with
+    the algebraic instability theorem, this gives uniform reconstruction for every theta>=19/25,
+    equivalently conservation q>=21/25. The former linear critical point also reconstructs,
+    and linear instability is not necessary. The true global phase boundary and unequal-edge
+    extension remain open. Complete mathematically and source-reviewed Lean drafts are supplied;
+    compilation and kernel checking have not been run.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - math.PR
+  - q-bio.PE
+  msc2020:
+  - 60J80
+  - 92D15
+sources:
+- title: Three-state Fitch reconstruction below the linear instability boundary
+  type: original-proof
+  location: docs/paper.pdf, this question directory
+  relationship: formalizes
+  note: AI-assisted research draft prepared at the direction of The-Anh Vu-Le. Its twelve numbered
+    statements are covered by 26 independent targets. Original catalogue status Partial; the
+    restricted mathematical theorems are claimed.
+- title: Sufficient condition for root reconstruction by parsimony on binary trees with general
+    weights
+  authors:
+  - Sebastien Roch
+  - Kun-Chieh Wang
+  id: doi:10.1214/21-ECP423
+  type: article
+  location: Electronic Communications in Probability 26 (2021), paper 55, discussion after Corollary
+    1.4
+  relationship: background
+  note: Proposes the multistate extension of the instability argument. No theorem of this source
+    is assumed as an axiom.
+  author_endorsement: not-contacted
+- title: Analysis on the reconstruction accuracy of the Fitch method for inferring ancestral
+    states
+  authors:
+  - Jialiang Yang
+  - Jun Li
+  - Liuhuan Dong
+  - Stefan Grünewald
+  id: doi:10.1186/1471-2105-12-18
+  type: article
+  location: BMC Bioinformatics 12 (2011), 18; main text and Additional Files 1-2
+  relationship: background
+  note: Credits the multistate recurrence and numerical threshold estimates. The recurrence
+    is rederived from literal finite laws.
+  author_endorsement: not-contacted
+- title: 'Toward defining the course of evolution: minimum change for a specific tree topology'
+  authors:
+  - Walter M. Fitch
+  id: doi:10.2307/2412116
+  type: article
+  relationship: background
+  note: The classical estimator. The source model directly implements its root-set operation.
+  author_endorsement: not-contacted
+status:
+  scope: Partial original question. All twelve numbered manuscript statements have matching
+    proof-source declarations, including the actual all-height interval theorem and rational
+    sufficient condition. The exact rational certificate and polynomial soundness bridge are
+    included; there is no assumed persistence, convergence, or orbit-entry condition in the
+    main targets. No compilation, kernel replay, executed axiom audit, Comparator or NanoDa
+    run has been performed; elaboration errors may remain. Permitted standard axioms below are
+    not an executed dependency report.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+  main_results:
+  - declaration: ThreeStateFitch.parameter_interval_accuracy
+    file: ThreeStateFitch/Tube.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    comparator_config: palomar/ThreeStateFitch/comparator.json
+    literature_dependencies: []
+  - declaration: ThreeStateFitch.rational_reconstruction
+    file: ThreeStateFitch/Strengthened.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    comparator_config: palomar/ThreeStateFitch/comparator.json
+    literature_dependencies: []
+  - declaration: ThreeStateFitch.linear_boundary_not_necessary
+    file: ThreeStateFitch/Strengthened.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    comparator_config: palomar/ThreeStateFitch/comparator.json
+    literature_dependencies: []
+  - declaration: ThreeStateFitch.critical_accuracy
+    file: ThreeStateFitch/Strengthened.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    comparator_config: palomar/ThreeStateFitch/comparator.json
+    literature_dependencies: []
+  - declaration: ThreeStateFitch.three_state_reconstruction
+    file: ThreeStateFitch/Main.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    comparator_config: palomar/ThreeStateFitch/comparator.json
+    literature_dependencies: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI ChatGPT
+    tool_setup: Parallel question selection and source audits, exact symbolic/rational checks,
+      mathematical derivation, Lean source drafting and independent reviews. The parent agent
+      supplied and reviewed the scalar persistence argument and reviewed all mathematical stages.
+      Two other agents reviewed the final manuscript and source independently.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared workspace
+    prompting_notes: Choose untouched ancestral reconstruction questions, strengthen toward
+      the original authors' direction, provide matching uncompiled Lean drafts and a Palomar
+      package, with one question per PR.
+  notes: The user directed the work. AI agents wrote the research, source and package. No human
+    peer review, original-author endorsement or external submission is claimed.
+review:
+  status: agent-reviewed
+  reviewers:
+  - primary research agent
+  - parent mathematical reviewer
+  - two independent research agents
+  notes: The initial stochastic recurrence, cone, blind attraction and persistence proof were
+    independently reviewed by the parent and two other research agents. The continuation certificate
+    was checked using exact rational arithmetic. The parent supplied and reviewed the generic
+    polynomial bound and strengthened algebraic isolation, and reviewed the entire transformed
+    recurrence, finite certificate, stochastic bridge and combined corollaries. All nine updated
+    PDF pages were rendered and visually inspected. Lean was not compiled.
+fidelity:
+  divergences: The source uses the same five-coordinate encoding of the seven-set probability
+    law, with a proved treeLaw bridge. The continuation eliminates z by normalization and formally
+    relates the resulting four-coordinate map to the actual trajectory. Rational certificate
+    literals are copied independently into the Challenge and synchronized with the exact checker
+    data. Algebraic constants use polynomial equations; approximate values are display summaries
+    only. A true global sharp threshold is not claimed.
+alignment:
+  namespace: ThreeStateFitchChallenge
+  status: source-reviewed-uncompiled
+  statements_file: scripts/target-map.json
+  main_statement: ThreeStateFitchChallenge.rational_reconstruction
+  target_count: 26
+acknowledgements: Lean 4, Mathlib, and the authors of the cited primary sources.
