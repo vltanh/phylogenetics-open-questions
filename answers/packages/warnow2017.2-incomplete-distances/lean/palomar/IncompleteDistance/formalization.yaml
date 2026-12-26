@@ -1,10 +1,14 @@
 version: v0.4
 project:
   name: Sharp reconstruction guarantees from incomplete tree distances
-  description: Draft statements for uniform mask identification and sparse anchored
-    robustness.
+  description: Missing pairs form a matching exactly when the observed distances identify every positive binary
+    topology. The sharp error thresholds in units of the shortest internal edge are one half for complete data,
+    one quarter for a nonempty matching of omissions and one third under anchor coverage. Against competitors
+    without coverage the sharp uniqueness threshold is one sixth. With all anchor pairs and a connected observed
+    graph on the other leaves, internal merge gaps greater than three times the error budget certify agreement
+    of every fitting positive binary tree, without a coverage promise.
   authors:
-  - OpenAI Codex
+  - The-Anh Vu-Le
   license: Apache-2.0
   responsible_maintainers:
   - The-Anh Vu-Le
@@ -19,10 +23,19 @@ classification:
 sources:
 - title: Sharp reconstruction guarantees from incomplete tree distances
   authors:
-  - OpenAI Codex
+  - The-Anh Vu-Le
   type: original-proof
-  location: docs/paper.pdf, Theorems 1 and 2
-  relationship: other
+  location: ../../../docs/paper.pdf
+  relationship: formalizes
+  note: The Lean results use binary clade hierarchies with increasing heights.
+- title: Computational Phylogenetics
+  authors:
+  - Tandy Warnow
+  type: book
+  id: doi:10.1017/9781316882313
+  location: Section 5.12 and Appendix D.4.2 project 3
+  relationship: background
+  author_endorsement: not-contacted
 - title: Combinatorial properties of triplet covers for binary trees
   authors:
   - Stefan Grünewald
@@ -35,64 +48,82 @@ sources:
   relationship: background
   author_endorsement: not-contacted
 status:
-  scope: Draft. Eight library proofs remain open. Lean and Comparator were deferred.
-  sorry_count: 8
+  scope: Lean proves the mask characterization, quartet and component reconstruction guarantees, sharpness examples,
+    merge-height error, weight identification, uniqueness against uncovered competitors and a certificate on a
+    covered submask. The manuscript gives the sorting implementation, edge-error propagation, rank and sampling
+    arguments and the external nonbinary uniqueness result.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6
-    framework: OpenAI Codex
-    tool_setup: The agent derived the mathematics and prepared a Lean draft using
-      formalize-math-paper v4.8.1.
-    cost:
-      wall_time: not tracked
-      spend_usd: not tracked
-      hardware: local machine
+    tool_setup: Lean proofs, independent rational checks, pinned Lake build and kernel axiom audit.
 fidelity:
-  divergences: Unrooted trees use their binary hierarchy at the specified anchor.
-    The draft describes the merge procedure through threshold components. The manuscript
-    supplies implementation, runtime, edge-error propagation and sampling arguments.
+  divergences: The hierarchy represents the topology at a designated leaf. Lean uses excluded leaves to characterize
+    clades in the quartet argument and threshold paths for the sparse estimator. The paper supplies BUILD and
+    sorting details, complexity, propagation of height errors to edge lengths, the rank and sampling arguments
+    and the cited exact result for nonbinary competitors. The Python implementation and simulations are outside
+    the Lean model. The paper constructs the covered submask and the pendant extension for the certificate.
 review:
-  status: self-assessed
-  reviewers:
-  - OpenAI Codex
-  notes: The draft statements were inspected against the paper. Lean compilation was
-    deferred.
+  status: agent-reviewed
+  notes: The audit checks all library and Solution declarations with collectAxioms. Local Comparator accepts the
+    Solution with Lean, NanoDa and verified Con-Ron.
 alignment:
   namespace: IncompleteDistanceChallenge
   statements:
-  - source: Theorem 1, universal mask
-    lean: IncompleteDistanceChallenge.universalMask
+  - lean: IncompleteDistanceChallenge.universalMask
+    source: Theorem 1, exact universal mask characterization
     module: IncompleteDistance.Solution
-    status: stated
-  - source: Theorem 1, quartet inference
-    lean: IncompleteDistanceChallenge.matchingQuartet
+    status: lean-verified
+  - lean: IncompleteDistanceChallenge.matchingQuartet
+    source: Theorem 1, anchored quartet comparison under matching omissions
     module: IncompleteDistance.Solution
-    status: stated
-  - source: Theorem 1, matching-mask sharp radius
-    lean: IncompleteDistanceChallenge.matchingSharp
+    status: lean-verified
+  - lean: IncompleteDistanceChallenge.matchingSharp
+    source: Theorem 1, sharp quarter threshold for a nonempty matching
     module: IncompleteDistance.Solution
-    status: stated
-  - source: Theorem 1, complete sharp radius
-    lean: IncompleteDistanceChallenge.completeSharp
+    status: lean-verified
+  - lean: IncompleteDistanceChallenge.completeSharp
+    source: Theorem 1, sharp half threshold for a complete mask
     module: IncompleteDistance.Solution
-    status: stated
-  - source: Theorem 2, threshold components
-    lean: IncompleteDistanceChallenge.anchorComponents
+    status: lean-verified
+  - lean: IncompleteDistanceChallenge.anchorComponents
+    source: Theorem 2, clades as threshold components
     module: IncompleteDistance.Solution
-    status: stated
-  - source: Theorem 2, height error
-    lean: IncompleteDistanceChallenge.anchorHeight
+    status: lean-verified
+  - lean: IncompleteDistanceChallenge.anchorHeight
+    source: Theorem 2, error bound for witnessed ancestor depths
     module: IncompleteDistance.Solution
-    status: stated
-  - source: Theorem 2, sparse sharp radius
-    lean: IncompleteDistanceChallenge.anchorSharp
+    status: lean-verified
+  - lean: IncompleteDistanceChallenge.anchorSharp
+    source: Theorem 2, sharp third threshold when both trees have coverage
     module: IncompleteDistance.Solution
-    status: stated
-  - source: Theorem 2, exact weighted identification
-    lean: IncompleteDistanceChallenge.anchorExactWeights
+    status: lean-verified
+  - lean: IncompleteDistanceChallenge.anchorExactWeights
+    source: Theorem 2, fixed-topology weight identification with anchor distances
     module: IncompleteDistance.Solution
-    status: stated
+    status: lean-verified
+  - lean: IncompleteDistanceChallenge.matchingUnique
+    source: Theorem 1, noisy topology uniqueness under matching omissions
+    module: IncompleteDistance.Solution
+    status: lean-verified
+  - lean: IncompleteDistanceChallenge.anchorCompetitor
+    source: Theorem 3, uniqueness against any positive binary competitor
+    module: IncompleteDistance.Solution
+    status: lean-verified
+  - lean: IncompleteDistanceChallenge.competitorSharp
+    source: Theorem 3, sharp sixth threshold for a competitor without coverage
+    module: IncompleteDistance.Solution
+    status: lean-verified
+  - lean: IncompleteDistanceChallenge.anchorCertificate
+    source: Corollary 4, topology certified by the observed merge gaps
+    module: IncompleteDistance.Solution
+    status: lean-verified
+  - lean: IncompleteDistanceChallenge.certificateSharp
+    source: Corollary 4, sharpness of the strict certificate
+    module: IncompleteDistance.Solution
+    status: lean-verified

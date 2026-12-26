@@ -1,9 +1,14 @@
 # Controlled reconstruction checks
 
-Run python checks/verify.py from the package root. The checker evaluates
-912 matching-mask and 256 sparse-anchor error corner cases with exact
-rational arithmetic, as well as the shared-leaf ambiguity and sharp
-quarter and third threshold examples.
+Run `python3 checks/verify.py` from the package root. The deterministic checks use exact rational arithmetic. On quartets they try each missing matching and the corners of an error box just below the applicable threshold. On the sparse examples they verify the midpoint ambiguities and distinguish a covered competitor from an uncovered one.
+
+The six-taxon checks construct every binary hierarchy on the leaves other than the reference taxon. For each hierarchy they exercise every matching mask and every minimal anchor cover. They compare the returned clades with the original hierarchy, check exact lengths in the noiseless case and test the height, internal-edge and pendant-edge bounds under signed perturbations. Exhausting masks on these examples does not exhaust the possible noise values.
+
+The [estimators](../checks/reconstruct.py) accept a dictionary keyed by ordered pairs with the smaller label first. `matching_topology` takes a lower bound on the internal lengths as its tolerance. `anchored_tree` records binary merges and clipped edge lengths with linear output size. `anchored_topology` materializes the sets of leaves in each clade, which can require quadratic output size. Either procedure can abstain outside its coverage conditions.
+
+The function `certified_topology(taxa, distances, anchor, epsilon)` interprets its numeric inputs as exact rationals. It returns the labels and merges if every internal height difference exceeds three times the error budget. Missing anchor distances, disconnection or failure of a strict gap test give `None`. The certificate concerns every fitting positive binary tree and makes no assertion of existence. The checks include equality, a noisy anchor edge with negative raw length and signed perturbations below the one-sixth threshold.
+
+## Controlled sampling
 
 The seeded simulations used two positively weighted eight-taxon trees,
 one balanced and one caterpillar. The minimum internal edge length was
@@ -15,8 +20,8 @@ upper path-length bound. There were 12 repetitions per row. The
 matching estimator used the known simulation lower bound on internal
 edge length as its tie tolerance.
 
-- Anchor triples observed a locus containing the reference taxon and
-  one witness per internal vertex. This yields 13 observed pairs.
+- The anchor design used a locus containing the reference taxon and
+  a witnessing pair for each internal vertex. This yields 13 observed pairs.
 - Paired exclusion loci observed one chosen member of each of four
   disjoint pairs. All sixteen choices were included, yielding all
   pair distances except the four paired exclusions.

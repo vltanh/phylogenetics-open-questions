@@ -5,7 +5,7 @@ from itertools import combinations, product
 from math import exp, log1p
 from random import Random
 
-from reconstruct import anchored_topology, matching_topology, pair
+from reconstruct import certified_topology, anchored_tree, anchored_topology, matching_topology, pair
 
 
 def axis(tree):
@@ -101,6 +101,137 @@ def exact_anchor():
     return 2**(len(mask)+1)
 
 
+def depth_metric(leaves, internal):
+    """Distances from given tip depths and nested internal clade depths."""
+    pairs = {pair(0, i): value for i, value in leaves.items()}
+    for i, j in combinations(sorted(leaves), 2):
+        height = max(h for c, h in internal.items() if i in c and j in c)
+        pairs[i, j] = leaves[i]+leaves[j]-2*height
+    return pairs
+
+
+def covered(clades, mask):
+    for clade in clades:
+        if not any({i, j} <= clade and
+                   all(not {i, j} <= other for other in clades if other < clade)
+                   for i, j in mask):
+            return False
+    return True
+
+
+def uncovered_competitor():
+    a = frozenset((1, 2))
+    y = frozenset((1, 2, 3, 4))
+    true = {a: F(4), a | {3}: F(3), y: F(2)}
+    rival = {a: F(4), y-a: F(23, 6), y: F(5, 2)}
+    dt = depth_metric({1: F(17, 3), 2: F(5), 3: F(7), 4: F(7)}, true)
+    du = depth_metric({1: F(16, 3), 2: F(16, 3), 3: F(20, 3), 4: F(22, 3)}, rival)
+    mask = {(0, x) for x in y} | {(1, 2), (1, 3), (2, 4)}
+    assert covered(true, mask) and not covered(rival, mask)
+    data = midpoint(dt, du, mask)
+    for d in (dt, du):
+        assert max(abs(d[p]-value) for p, value in data.items()) == F(1, 6)
+    assert set(anchored_topology(range(5), data, 0)) == set(true)
+    exact = {p: dt[p] for p in mask}
+    assert max(abs(dt[p]-du[p]) for p in mask) == F(1, 3)
+    for observations, threshold in ((exact, F(1, 3)), (data, F(1, 6))):
+        assert certified_topology(range(5), observations, 0, threshold) is None
+        assert certified_topology(range(5), observations, 0, threshold-F(1, 1000))
+    # The error on a pendant length can exceed the length itself.
+    short = {p: d - (F(199, 100) if 0 in p else 0) for p, d in exact.items()}
+    shifted = {p: d - (F(1, 50) if 0 in p else 0) for p, d in short.items()}
+    result = certified_topology(range(5), shifted, 0, F(1, 50))
+    assert result and result[1][-1][2] < 0
+
+
+def rooted_shapes(vertices):
+    if len(vertices) == 1:
+        yield vertices[0]
+        return
+    i, *others = vertices
+    for size in range(len(others)):
+        for left in combinations(others, size):
+            right = tuple(v for v in others if v not in left)
+            yield from product(rooted_shapes((i, *left)), rooted_shapes(right))
+
+
+def all_witnesses(tree):
+    if isinstance(tree, int):
+        return []
+    x, y = tree
+    left, _ = axis(x)
+    right, _ = axis(y)
+    return [[pair(i, j) for i in left for j in right],
+            *all_witnesses(x), *all_witnesses(y)]
+
+
+def all_matchings(vertices):
+    if not vertices:
+        yield set()
+        return
+    i, *rest = vertices
+    yield from all_matchings(rest)
+    for j in rest:
+        for m in all_matchings([k for k in rest if k != j]):
+            yield m | {pair(i, j)}
+
+
+def check_fit(taxa, data, true, epsilon):
+    labels, merges, edges = anchored_tree(taxa, data, 0)
+    members = [frozenset([v]) for v in labels]
+    for l, r, h in merges:
+        assert members[l].isdisjoint(members[r])
+        c = members[l] | members[r]
+        assert abs(h-true[c]) <= F(3, 2)*epsilon
+        members.append(c)
+    assert set(members[1:]) == set(true)
+    assert len(edges) == 2*len(taxa)-3
+    assert {v for _, v, _ in edges} == set(range(1, len(members)))
+    for u, v, length in edges:
+        assert length >= 0
+        child = members[v]
+        parent_depth = 0 if u == 0 else true[members[u]]
+        bound = F(5, 2) if u == 0 or len(child) == 1 else 3
+        assert abs(length-(true[child]-parent_depth)) <= bound*epsilon
+
+
+def exact_shapes():
+    taxa = list(range(6))
+    matchings = list(all_matchings(taxa))
+    shapes = list(rooted_shapes(taxa[1:]))
+    assert len(shapes) == 105
+    assert len(matchings) == 76
+    for tree in shapes:
+        _, target, full, edges = additive(tree)
+        depth = {0: F(0)}
+        for parent, child, length in edges:
+            depth[child] = depth[parent]+length
+        true = {axis(k)[0]: v
+                for k, v in depth.items() if k != 0}
+        for choices in product(*all_witnesses(tree)):
+            mask = {(0, x) for x in taxa[1:]} | set(choices)
+            assert len(mask) == 2*len(taxa)-3
+            assert covered(target, mask)
+            check_fit(taxa, {p: full[p] for p in mask}, true, F(0))
+            e = F(333, 1000)
+            data = {p: full[p] + (-1)**i*e for i, p in enumerate(sorted(mask))}
+            check_fit(taxa, data, true, e)
+            e = F(166, 1000)
+            data = {p: full[p] + (-1)**i*e for i, p in enumerate(sorted(mask))}
+            labels, merges = certified_topology(taxa, data, 0, e)
+            members = [frozenset([x]) for x in labels]
+            for i, j, _ in merges:
+                members.append(members[i] | members[j])
+            assert set(members[len(labels):]) == target
+        for missing in matchings:
+            e = F(249 if missing else 499, 1000)
+            data = {p: full[p] + (-1)**i*e
+                    for i, p in enumerate(sorted(set(full)-missing))}
+            assert matching_topology(taxa, data, 0, 1) == target
+    assert anchored_tree(taxa, {(0, x): F(7) for x in taxa[1:]}, 0) is None
+    print('Verified minimal anchor covers, fitted lengths and matching masks on six taxa.')
+
+
 def sample_distances(edges, blocks, loci_length, bound, rng):
     transitions = [(p, c, (1-exp(-2*float(length)))/2) for p, c, length in edges]
     mismatches, depths = {}, {}
@@ -149,6 +280,8 @@ def experiment():
 def main():
     print(f"Verified {exact_matching()} matching-mask and {exact_anchor()} anchored "
           "corner perturbations, plus the exact obstructions.")
+    uncovered_competitor()
+    exact_shapes()
     experiment()
 
 

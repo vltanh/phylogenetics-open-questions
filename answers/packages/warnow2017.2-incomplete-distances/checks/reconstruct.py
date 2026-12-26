@@ -1,5 +1,6 @@
 """Reference estimators. Keys of the distance dictionary are ordered taxon pairs."""
 
+from fractions import Fraction
 from itertools import combinations
 
 
@@ -68,18 +69,34 @@ def matching_topology(taxa, distances, anchor, tolerance):
     return build(rest, triples)
 
 
-def anchored_topology(taxa, distances, anchor):
-    """Return a dictionary of clades and merge heights, or None on disconnection."""
-    rest = set(taxa) - {anchor}
-    tips = {v: distances.get(pair(anchor, v)) for v in rest}
-    if any(d is None for d in tips.values()):
+def anchored_tree(taxa, distances, anchor):
+    """Return leaf labels, binary merge records and clipped edge lengths.
+
+    Leaf identifiers index the label list, starting at the anchor. Merge k gets
+    identifier len(labels)+k. Each merge records its children and depth. Edges
+    point away from the anchor and store (parent, child, length).
+    """
+    taxa = set(taxa)
+    if anchor not in taxa or len(taxa) < 3:
+        return None
+    labels = [anchor, *sorted(taxa-{anchor})]
+    index = {x: i for i, x in enumerate(labels)}
+    depths = [0]+[distances.get(pair(anchor, x)) for x in labels[1:]]
+    if any(d is None for d in depths):
         return None
 
-    events = sorted(((tips[u]+tips[v]-d)/2, u, v)
-                    for (u, v), d in distances.items() if u in rest and v in rest)
-    roots = {v: v for v in rest}
-    members = {v: {v} for v in rest}
-    heights = {}
+    events = []
+    for (x, y), d in distances.items():
+        if x == anchor or y == anchor or x == y or x not in index or y not in index:
+            continue
+        i, j = index[x], index[y]
+        events.append(((depths[i]+depths[j]-d)/2, i, j))
+
+    roots = list(range(len(labels)))
+    sizes = [1]*len(labels)
+    nodes = roots[:]
+    merges = []
+    edges = []
 
     def root(v):
         while roots[v] != v:
@@ -87,12 +104,57 @@ def anchored_topology(taxa, distances, anchor):
             v = roots[v]
         return v
 
-    for h, u, v in reversed(events):
-        a, b = root(u), root(v)
-        if a != b:
-            if len(members[a]) < len(members[b]):
-                a, b = b, a
-            roots[b] = a
-            members[a].update(members.pop(b))
-            heights[frozenset(members[a])] = h
-    return heights if len(members) == 1 else None
+    for h, i, j in sorted(events, reverse=True):
+        a, b = root(i), root(j)
+        if a == b:
+            continue
+        if sizes[a] < sizes[b]:
+            a, b = b, a
+        roots[b] = a
+        sizes[a] += sizes[b]
+        left, right = nodes[a], nodes[b]
+        nodes[a] = len(depths)
+        merges.append((left, right, h))
+        depths.append(h)
+        for child in (left, right):
+            edges.append((nodes[a], child, max(0, depths[child]-h)))
+    if len(merges) != len(labels)-2:
+        return None
+    edges.append((0, len(depths)-1, max(0, depths[-1])))
+    return labels, merges, edges
+
+
+def anchored_topology(taxa, distances, anchor):
+    """Expand the compact reconstruction into an explicit clade dictionary."""
+    tree = anchored_tree(taxa, distances, anchor)
+    if tree is None:
+        return None
+    labels, merges, _ = tree
+    members = [frozenset([x]) for x in labels]
+    heights = {}
+    for i, j, h in merges:
+        clade = members[i] | members[j]
+        members.append(clade)
+        heights[clade] = h
+    return heights
+
+
+def certified_topology(taxa, distances, anchor, epsilon):
+    """Certify the topology of every fitting positive binary tree or abstain.
+
+    Distances and epsilon are interpreted as exact rationals. No existence
+    claim is made. The return value contains labels and binary merges.
+    """
+    epsilon = Fraction(epsilon)
+    if epsilon < 0:
+        raise ValueError("negative error budget")
+    data = {key: Fraction(value) for key, value in distances.items()}
+    tree = anchored_tree(taxa, data, anchor)
+    if tree is None:
+        return None
+    labels, merges, _ = tree
+    for left, right, height in merges:
+        for child in (left, right):
+            if child >= len(labels) and merges[child-len(labels)][2] - height <= 3*epsilon:
+                return None
+    return labels, merges
