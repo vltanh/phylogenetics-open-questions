@@ -1,0 +1,417 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,microtype,needspace}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{application}{Application (mathematical interpretation; not formalized)}
+\newcommand{\NNI}{\operatorname{NNI}}
+\newcommand{\card}[1]{\lvert#1\rvert}
+\title{Exact nearest-neighbor-interchange neighborhoods\ through radius five}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For every unrooted binary phylogenetic tree with an arbitrary number of labelled
+leaves, we give exact counts of its nearest-neighbor-interchange spheres at
+radii zero through five. A constant-state dynamic program computes these six
+counts in linear arithmetic time. We also give an exact nineteen-term
+nonnegative degree-profile formula for the distance distribution, through
+radius five, of two independent uniformly sampled labelled trees. Thus both
+conditional and unconditional chance probabilities can be computed without
+enumerating the ambient tree space. The reduction proves that a pair at NNI
+distance at most five has a shortest path preserving all common splits. It
+reduces the counting problem to eleven finite internal skeletons on at most
+six vertices. Explicit graph certificates provide the local constants.
+The mathematical results are claimed; the unrestricted-radius programme is
+partial. The accompanying Lean sources give a partial formalization of the paper: matched core statements with explicit interfaces, reviewed and uncompiled.
+\end{abstract}
+
+\section{Question, scope, and prior work}
+Robinson's crossover operation is the unrooted NNI move. His 1971 question
+asks to extend chance probabilities beyond radius three, specifically
+suggesting that radius four should be accessible \cite{Robinson}.
+De Jong, McLeod, and Steel review exact counts at radii one, two, and three
+and prove asymptotic estimates for every fixed radius \cite{DeJong}; those
+established results are credited here. The present contribution is an exact,
+finite local construction through radius five, a linear arithmetic algorithm
+for a specified source tree, and an exact unconditional formula.
+Collienne and Matsen's recent existence theorem gives paths of non-increasing
+Robinson--Foulds distance \cite{Collienne}; it does not assert that such paths
+are shortest. We use a separate bounded-distance argument.
+Targeted searches did not locate an earlier exact fourth/fifth-neighborhood
+formula or this degree-profile construction. This is a scoped priority audit,
+not a claim of exhaustive bibliographic review.
+
+Let $\mathcal B_n$ be the unrooted binary trees whose leaves have a prescribed
+set of $n\ge3$ distinct labels. Internal vertices have degree three. Write
+$\Sigma(T)$ for the nontrivial edge splits, and put
+\[
+ b_n=\card{\mathcal B_n}=(2n-5)!!
+     =\frac{(2n-4)!}{2^{n-2}(n-2)!}.
+\]
+An NNI move replaces one split by another. For a source $T$, let
+$N_s(T)=\card{\{U:d_{\NNI}(T,U)=s\}}$ and
+$P_s(n)=\sum_{T\in\mathcal B_n}N_s(T)$, an \emph{ordered}-pair count.
+All polynomials below are truncated modulo $z^6$ when used as generating
+functions. No result for arbitrary radii, a polynomial algorithm for general
+NNI distance, or a global common-split convexity theorem is claimed. General NNI split convexity is false \cite{Li}.
+
+\paragraph{Classical structural input.}
+We use the split-equivalence description of trees: maximal compatible sets of
+nontrivial splits are binary trees; compatible sets are uniquely represented
+by unresolved trees. The refinements of one unresolved tree are obtained by
+independently resolving its vertices. An NNI preserving its splits acts in
+exactly one such resolution. This follows directly by cutting at the fixed
+edges and treating the resulting incident branches as distinct port labels;
+gluing the port-labelled resolutions is inverse to cutting. The split
+correspondence and the elementary labelled-tree enumerator are classical
+\cite{Semple,DeJong}. We spell out their use rather than assume a new formula
+for NNI distance.
+
+\section{Why radius five is local}
+\begin{lemma}[Excursion identity and cost]\label{lem:excursion}
+For finite sets $A,B,X$,
+\[
+ |A\setminus X|+|X\setminus B|
+ =|A\setminus B|+|(A\cap B)\setminus X|+|X\setminus(A\cup B)|.
+\]
+If $A,B$ are compatible split sets and $X$ is a maximal compatible split set
+missing a split of $A\cap B$, any NNI walk from $A$ to $B$ that visits $X$
+has length at least $|A\setminus B|+2$.
+\end{lemma}
+\begin{proof}
+The identity partitions the union of the two disjoint sets on the left into
+the three disjoint sets on the right. Choose a missing common split $c$.
+Maximality of $X$ supplies $x\in X$ incompatible with $c$. Since $c$ belongs
+to both compatible endpoint sets, $x$ belongs to neither endpoint. Thus both
+additional terms are positive. A prefix ending at $X$ must remove every
+member of $A\setminus X$, and a suffix starting at $X$ must remove every
+member of $X\setminus B$. Each NNI removes one split, proving the bound.
+Merely counting a temporarily lost split would not prove the extra two;
+maximal compatibility is essential.
+\end{proof}
+
+For $D=\Sigma(T)\setminus\Sigma(U)$, contract in $T$ exactly the edges in
+$D$. The resulting tree is the common unresolved scaffold. A nonempty
+connected component with $s$ contracted edges has $s+1$ internal vertices
+and $s+3$ incident ports, since $3(s+1)-2s=s+3$. Its source and target are
+binary port-labelled trees with no common internal split. Components are
+independent if every common split is preserved.
+The complete four-, five-, and six-port NNI graphs have maximum distances
+$1,3,5$, respectively. Section~\ref{sec:tables} supplies explicit finite
+certificates; these are small fixed computations, not an assumption about
+arbitrary trees. Consequently if $m=|D|\le3$, a common-split-preserving
+path has length at most $2m-1$ when $m>0$, and zero when $m=0$: sum the
+bounds $2s-1$ over the nonempty components.
+
+\begin{theorem}[Radius-five transport in a compatible split graph]\label{thm:local}
+Let $f$ assign coherent maximal compatible finite split sets to the states of
+a graph, each move removing at most one split. Fix states $a,b$ and write
+$m=|f(a)\setminus f(b)|$. Suppose that when $m\le3$ there is a walk
+preserving $f(a)\cap f(b)$ of length at most $\max(2m-1,0)$.
+Every walk from $a$ to $b$ of length $k\le5$ can then be replaced by such a
+preserving walk of length at most $k$. Consequently unrestricted and
+preserving reachability, exact spheres, and finite sphere sets agree
+through radius five, with the common set chosen separately for each target.
+\end{theorem}
+\begin{proof}
+If the supplied walk preserves the common set, retain it. Otherwise
+Lemma~\ref{lem:excursion} gives $m+2\le k$, hence $m\le3$.
+The explicit local premise gives a preserving walk of length at most
+$\max(2m-1,0)\le m+2\le k$. Conversely every preserving walk is an
+unrestricted walk. Apply these implications to each radius up to five;
+subtract the lower reachability predicates to obtain the exact spheres.
+\end{proof}
+\begin{application}[Common splits on short NNI geodesics]
+If $d_{\NNI}(T,U)\le5$, some shortest NNI path preserves every common split.
+The finite core diameter bounds and the cutting/gluing argument above
+instantiate precisely the local premise of Theorem~\ref{thm:local}.
+Applying it to a shortest path and using minimality proves the assertion.
+This actual-tree model identification remains a prose argument here.
+\end{application}
+
+The theorem asserts existence, not that every shortest path preserves
+common splits. The proof permits tied excursions only at $m=3$ and $k=5$; it does not assert that such a tie is attained.
+For a fixed scaffold the graph of preserving refinements is the Cartesian
+product of the port graphs: cutting projects every step to one factor, and
+local paths lift and concatenate. Its shortest distance is therefore the
+sum of the local distances. By Theorem~\ref{thm:local}, this sum equals the
+unrestricted distance whenever the latter is at most five. Conversely a
+sum at most five provides a global path of that length; applying the theorem
+to any shorter global path excludes overcounting at a wrong radius.
+
+\section{Finite local tables and certificates}\label{sec:tables}
+Let $H$ be the internal-edge skeleton of a port-labelled binary tree $S$.
+Define
+\[
+ W_H(z)=\sum_{U:\Sigma(S)\cap\Sigma(U)=\varnothing}
+             z^{d_{\NNI}(S,U)} \pmod {z^6}.
+\]
+Its value depends only on the unlabelled shape $H$. The two trees in this
+local definition have the \emph{same fixed port labels}; labels are never
+quotiented out of the count. For $s=0$ the unique empty resolution has
+$W=1$. A path with $s$ edges is denoted $P_{s+1}$; the other shapes are
+specified by their branch lengths from the unique vertex of degree three,
+or by two adjacent vertices of degree three.
+
+\begin{theorem}[Complete local data through five changed splits]\label{thm:table}
+In the six concrete finite clade graphs generated by \texttt{insertionTrees},
+the eleven literal source representatives have the following full-change
+histograms. The $a_H$ values count the displayed concrete internal-shape
+classifications of all generated source encodings on $d=s+3$ ports.
+Their interpretation as label orbits of abstract trees uses the explicit
+model bridge described below.
+\begin{center}
+\begin{tabular}{clrr}
+\toprule
+$s$ & Internal skeleton $H$ & $a_H$ & $W_H(z)$\\
+\midrule
+0 & one vertex & 1 & $1$\\
+1 & $P_2$ & 3 & $2z$\\
+2 & $P_3$ & 15 & $8z^2+2z^3$\\
+3 & $P_4$ & 90 & $36z^3+34z^4+4z^5$\\
+3 & three branches $(1,1,1)$ & 15 & $24z^3+44z^4$\\
+4 & $P_5$ & 630 & $168z^4+320z^5$\\
+4 & three branches $(1,1,2)$ & 315 & $112z^4+304z^5$\\
+5 & $P_6$ & 5040 & $796z^5$\\
+5 & three branches $(1,1,3)$ & 2520 & $528z^5$\\
+5 & three branches $(1,2,2)$ & 2520 & $528z^5$\\
+5 & two adjacent degree-three vertices & 315 & $384z^5$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+\begin{proof}[Certificate construction and verification]
+Root at port 0 and encode every nontrivial split by the bit mask of its side
+not containing 0. Generate the complete tree universe by inserting the
+largest new leaf in each edge of each smaller tree. Deleting that leaf and
+suppressing its degree-two neighbor is the unique inverse, so there are no
+duplicates and no missing trees. For a clade $C$, let $P$ be its parent,
+let $A,B$ be its two child clades, including singleton children, and put
+$D=P\setminus C$. The two NNI replacements of $C$ are $A\cup D$ and
+$B\cup D$. All other splits remain fixed.
+
+For each shape representative the certificate assigns a nonnegative integer
+$\ell(v)$ to every graph vertex. It verifies: only the source has label zero;
+$\ell(v)\le\ell(w)+1$ on every directed edge; and every positive-labelled
+vertex has a neighbor of label one smaller. The last condition constructs a
+walk to the source of length $\ell(v)$, and the second lower-bounds every
+such walk by $\ell(v)$. Thus the labels are exact distances. Retaining only
+vertices whose split sets are disjoint from the source gives the displayed
+histograms. Classifying each generated source by its internal shape gives
+$a_H$. The shape list is exhaustive for subcubic trees on at most six
+vertices: either it is a path, it has one degree-three vertex with the
+listed positive arm lengths, or it has two adjacent degree-three vertices.
+
+The supplied certificates cover 11,464 vertices and 112,206 directed edges
+across the six graphs, with eleven source representatives. Independently,
+recursive bipartitions give the identical universes, and grouping trees by
+a shared codimension-one split face gives the identical adjacency lists.
+The explicit distance labels, graph definitions, and local histogram checks
+also occur in the Lean draft; they are not unchecked axioms.
+\end{proof}
+
+\section{A linear arithmetic algorithm for a source tree}
+Let $G(T)$ be the tree formed by the internal vertices and internal edges of
+$T$. For an edge subset $D$, let $\mathcal C(D)$ denote the components with
+at least one selected edge. Empty products have value one.
+\begin{theorem}[Weighted scaffold-fibre algebra]\label{thm:algebra}
+For a finite list of fibres, let each fibre contain a finite list of component
+cost lists. Form its target cost list by all Cartesian choices of one cost
+per component and summing the chosen costs, retaining multiplicities.
+The generating polynomial of the concatenated fibre target lists is the
+sum, over fibres, of the product of their component generating polynomials.
+\end{theorem}
+\begin{proof}
+For cost lists $A,B$, distributivity and $z^{a+b}=z^az^b$ give the
+product rule. Induction over components gives the product for one fibre;
+induction over concatenated fibres gives the sum. These are exactly the
+list operations in \texttt{componentCosts} and
+\texttt{scaffold\_fiber\_enumeration}.
+\end{proof}
+\begin{application}[Source enumeration and linear arithmetic algorithm]
+For every $n\ge3$ and $T\in\mathcal B_n$,
+\[
+ \sum_{s=0}^5 N_s(T)z^s
+ =\left[\sum_{D\subseteq E(G(T)),\,|D|\le5}
+                \prod_{H\in\mathcal C(D)}W_H(z)\right]_{\le5}.
+ \tag{1}
+\]
+All six coefficients can be computed in $O(n)$ arithmetic operations and
+$O(n)$ storage. With an explicit indexed adjacency-list input, validation
+also takes $O(n)$ operations. The supplied Python implementation uses
+integer arithmetic and dictionary tables.
+\end{application}
+\begin{proof}
+For any target, its set of missing source splits is unique. Contracting
+exactly these edges gives a unique scaffold. At each contracted component,
+choose a target resolution that shares none of its source's internal
+splits. Gluing these resolutions gives every target with this exact missing
+split set once. The preceding Cartesian-product argument and
+Theorem~\ref{thm:local} identify all coefficients through degree five with
+the actual NNI spheres. Every selected edge must be changed, so sets with
+more than five edges cannot contribute.
+
+Here is the computation of (1) without enumerating edge subsets. Root
+$G(T)$ at any vertex. A subtree state records its selected component still
+attached to the root, as a rooted shape with at most five edges, together
+with a polynomial counting its already closed components. Initially the
+open shape is an isolated vertex and the polynomial is one. Process each
+child edge in two cases. If it is not selected, multiply by the child's
+closed polynomial and by $W$ of its open component. If it is selected,
+merge the two open shapes across the edge and multiply their closed
+polynomials. Discard an open shape with more than five edges, and discard
+terms of degree above five. Sum states with the same open shape. At the
+root close the final component by multiplication by its $W$.
+
+Induction on processed child edges proves that each selected-edge subset
+contributes exactly its product of closed-component weights to exactly its
+open-shape state. Closing the root proves (1). All open shapes have at most
+six vertices, each input vertex has at most three incident edges, and every
+polynomial has six coefficients. Hence the state set and the work per edge
+are constants. The postorder implementation is iterative; it does not
+recurse down an arbitrarily tall input tree.
+\end{proof}
+The coefficients are bounded by the number of walks of length at most five,
+$1+2(n-3)+\cdots+[2(n-3)]^5$, so their bit length is $O(\log n)$.
+The arithmetic bound does not assume unit-cost operations on arbitrarily
+long integers or arbitrarily long taxon names. The Python dictionary model
+adds the usual expected hashing cost; a deterministic indexed-array
+implementation has the stated arithmetic bound.
+
+\section{Exact chance probabilities for two random trees}
+Define $A_d(z)=\sum_{H:\,|E(H)|=d-3}a_HW_H(z)$. The table gives
+\begin{align*}
+ A_3&=1,& A_4&=6z,& A_5&=120z^2+30z^3,\\
+ A_6&=3600z^3+3720z^4+360z^5,\\
+ A_7&=141120z^4+297360z^5,& A_8&=6793920z^5.
+\end{align*}
+For $\mathbf k=(k_4,\ldots,k_8)$ put
+\[
+ e=\sum_{d=4}^8(d-3)k_d,\qquad
+ k_3=n-2-\sum_{d=4}^8(d-2)k_d,\qquad K=\sum_{d=3}^8k_d.
+\]
+Retain the profiles with $e\le5$ and $k_3\ge0$. There are nineteen possible
+nonbinary profiles before the $n$-dependent feasibility check.
+\begin{theorem}[Nineteen profiles and port arithmetic]\label{thm:profiles}
+Every nonnegative five-entry profile of excess at most five occurs among the
+nineteen profiles enumerated by \texttt{profilesFive}, and no other profile
+occurs. With $k_3\ge0$, $K+e=n-2$. The weighted sums of the local rows give
+exactly the six port polynomials $A_3,\ldots,A_8$ displayed above.
+\end{theorem}
+\begin{proof}
+The entries of a profile of excess at most five are at most five, so bounded
+enumeration loses none. Grouping by total excess gives $1,1,2,3,5,7$
+profiles. Expanding the definitions gives $K+e=n-2$. Multiplying the local
+coefficients by their displayed multiplicities gives the port polynomials.
+\end{proof}
+\Needspace{9\baselineskip}
+\begin{application}[Unconditional ordered-pair formula]
+For every $n\ge3$,
+\[
+ \sum_{s=0}^5P_s(n)z^s
+ =\left[\sum_{\substack{\mathbf k\ge0,\ e\le5\\k_3\ge0}}
+ \frac{(n+K-2)!}
+      {\displaystyle\prod_{d=3}^8 k_d!\,((d-1)!)^{k_d}}
+       \prod_{d=4}^8 A_d(z)^{k_d}\right]_{\le5}.\tag{2}
+\]
+For independent uniform trees, the chance probability of distance at most
+$r\le5$ is $\sum_{s=0}^rP_s(n)/b_n^2$. Conditional on a specified source
+$T$, it is $\sum_{s=0}^rN_s(T)/b_n$.
+\end{application}
+\begin{proof}
+Contract the missing source splits in an ordered pair. A degree-$d$ scaffold
+vertex has a source refinement and a target refinement with no common
+internal split. Summing their local weights is exactly $A_d$. Cutting and
+gluing give inverse constructions, so the scaffold and its decorations
+count each ordered pair exactly once. Independence of vertices gives the
+product of the $A_d$'s. The radius-five theorem again justifies the metric
+interpretation of the truncated coefficients.
+
+The classical degree-sequence enumeration of leaf-labelled trees gives
+\[
+ \frac{(n+K-2)!}{\prod_d k_d!((d-1)!)^{k_d}}
+\]
+scaffolds with these internal degrees. For completeness, assign distinct
+temporary labels to the $K$ internal vertices. Pr\"ufer words contain each
+internal label exactly $d-1$ times and no leaf labels, hence the number is
+$(n+K-2)!/\prod_d((d-1)!)^{k_d}$. There are $K!/\prod_dk_d!$ assignments
+of the degrees to these labels. Divide by $K!$ to remove the temporary
+labels. This action is free: a tree with all leaves fixed and no degree-two
+internal vertices has no nontrivial automorphism. The degree identity
+$\sum_d(d-2)k_d=n-2$ gives the displayed $k_3$. A selected component at a
+degree-$d$ vertex has $d-3$ changed edges, so only excess $e\le5$ contributes.
+The number of nonnegative profiles is $1+1+2+3+5+7=19$. Finally uniform
+probabilities are counts divided by the indicated finite sample-space sizes.
+\end{proof}
+Computing the nineteen terms uses $O(n)$ integer multiplications to prepare
+the required factorials and a constant number of polynomial operations.
+This is an arithmetic statement; $b_n$ and the pair counts have growing bit
+length. The program never samples or enumerates the large tree space.
+
+For example, at $n=8$ the six ordered-pair sphere counts are
+\[
+ (10395,\ 103950,\ 604800,\ 2422980,\ 7297920,\ 16758000).
+\]
+Thus the radius-five probability is $28781/114345$, about $0.25170318$.
+The cases $n=3,4,5,6$ normalize to the full space within radius five;
+for larger $n$ the displayed truncated probabilities need not sum to one.
+
+\section{Verification and formal scope}
+The executable checks compare two tree-universe constructions, two NNI graph
+constructions, exact graph-distance certificates, all local table entries,
+the source dynamic program, and the unconditional formula on every source
+shape through eight leaves. Additional checks cover the split identity,
+component-state aggregation, large iterative inputs, and invalid inputs.
+They are evidence and reproducible finite computations, not a substitute
+for the uniform mathematical arguments.
+
+This is a \textbf{partial formalization of the paper}. The numbered core statements have matching Lean targets; the three named actual-tree applications remain outside their formal conclusions. The Lean draft contains the finite-set excursion proof and bounded-radius
+path replacement theorem with its explicit small-scaffold premise; a generic
+certificate soundness proof; concrete core graph definitions, adjacency
+certificates, all eleven distance-label and histogram certificates and
+source-shape counts; generating-polynomial fibre arithmetic; and the
+nineteen-profile arithmetic. No proof-library or Solution admission or custom
+axiom is intended. Challenge target holes are intentional.
+
+\textbf{Formal boundary.} The standard correspondence between compatible
+splits and actual graph trees, the cutting/gluing equivalence of common
+scaffolds, completeness of the insertion construction as an abstract-tree
+universe, the finite shape-orbit interpretation, Pr\"ufer enumeration, and
+the refinement of the Python dictionary implementation to the polynomial
+state recurrence are supplied as the mathematical arguments above. They are
+not claimed as kernel-checked graph/model transport theorems in this draft.
+The generic Lean radius, short-ball, and exact-sphere transport theorems explicitly take the three-split
+small-scaffold premise; they do not silently assume the global conclusion.
+The local finite checks really use the concrete clade NNI graph, rather
+than uninterpreted distance tables. All interfaces and this boundary are
+listed again in \texttt{PROOF\_MAP.md}.
+
+\textbf{No Lean elaboration, compilation, kernel replay, Comparator or NanoDa
+run has been performed.} The package is prepared for independent review;
+no Palomar submission or acceptance is claimed. Further kernel/model
+integration and independent human and priority review remain necessary.
+
+\begin{thebibliography}{9}
+\bibitem{Robinson} D. F. Robinson. Comparison of labeled trees with valency
+three. \emph{J. Combinatorial Theory B} 11 (1971), 105--119.
+\href{https://doi.org/10.1016/0095-8956(71)90020-7}{doi:10.1016/0095-8956(71)90020-7}.
+\bibitem{DeJong} J. V. de Jong, J. C. McLeod, and M. Steel. Neighborhoods of
+phylogenetic trees: exact and asymptotic counts. \emph{SIAM J. Discrete
+Mathematics} 30 (2016), 2265--2287.
+\href{https://doi.org/10.1137/15M1035070}{doi:10.1137/15M1035070}.
+\bibitem{Li} M. Li, J. Tromp, and L. Zhang. On the nearest neighbour
+interchange distance between evolutionary trees. \emph{J. Theoretical
+Biology} 182 (1996), 463--467.
+\href{https://doi.org/10.1006/jtbi.1996.0188}{doi:10.1006/jtbi.1996.0188}.
+\bibitem{Semple} C. Semple and M. Steel. \emph{Phylogenetics}. Oxford
+University Press, 2003. Chapters 2--3 (tree enumeration and split systems).
+\bibitem{Collienne} L. Collienne and F. A. Matsen IV. Tree rearrangement
+graphs admit paths of decreasing Robinson--Foulds distance.
+\emph{Bulletin of Mathematical Biology} 88 (2026), article 200.
+\href{https://doi.org/10.1007/s11538-026-01748-7}{doi:10.1007/s11538-026-01748-7}.
+\end{thebibliography}
+\end{document}
