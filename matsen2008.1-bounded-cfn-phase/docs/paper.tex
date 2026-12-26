@@ -1,0 +1,360 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathcal C}
+\newcommand{\CFN}{\mathrm{CFN}}
+\title{A sharp three-topology boundary for bounded CFN quartet mixtures}
+\author{Automated research draft prepared with OpenAI Codex\\
+\small Human mathematical review pending}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Matsen, Mossel and Steel asked whether the large nonidentifiable regions of CFN
+mixture sets persist without extreme branch lengths. We give an exact answer
+for simultaneous mimicry among all three quartet topologies under a prescribed
+common pendant-fidelity interval $[a,b]\subset(0,1)$ and internal-fidelity
+interval $[\ell,c]\subset(0,1)$. Their three finite-mixture sets have nonempty
+intersection exactly when $4ab\le c(a+b)^2$. At equality the intersection is a
+single specified distribution and every positive component has a forced
+endpoint configuration. Above the threshold we give sixteen-component
+representations and an explicit seven-dimensional common box. A quantitative
+inward construction, when $\ell<c$, places all component fidelities strictly
+inside the original intervals. These results are \textbf{Partial} progress on catalogue
+question \texttt{matsen2008.1}; typical random large-tree ensembles remain
+outside the result. The accompanying Lean proofs are source-reviewed,
+uncompiled drafts, not kernel-verified proofs.
+\end{abstract}
+
+\section{Scope and prior work}
+
+Write $T_0=12|34$, $T_1=13|24$, and $T_2=14|23$. Throughout,
+\begin{equation}\label{eq:band}
+ 0<a<b<1,\qquad 0<\ell\le c<1.
+\end{equation}
+A CFN edge of fidelity $t$ has transition probabilities $(1+t)/2$ for retention
+and $(1-t)/2$ for a change. Under the usual normalization its length is
+$-\tfrac12\log t$. Thus all five edges in every component here have strictly
+positive finite lengths.
+
+For each $T$, let $\C_T(a,b;\ell,c)$ be the set of distributions obtainable
+from an arbitrary finite convex mixture on $T$, with all four pendant
+fidelities in $[a,b]$ and each component's internal fidelity in $[\ell,c]$.
+The internal fidelity can vary between components; the construction will use
+one common value. Mixture classes are unrestricted in the definition.
+
+Positive-length CFN mixture nonidentifiability was already established by
+\v{S}tefankovi\v{c} and Vigoda \cite[Section 6.2]{SV} and by Matsen and Steel
+\cite{MS}. Restricted-edge linear tests also predate this work
+\cite[Section 6.3, Lemma 18]{SV}. In particular, their restriction in centered
+edge weights is equivalent to the familiar pairwise separation boundary
+$a^2+b^2=2a$ when the same fidelity interval $[a,b]$ is used for all five
+edges. We do not claim the existence of finite-length mimicry or that pairwise
+linear test as new.
+
+Matsen, Mossel and Steel \cite[Observations 20--21 and Table 1]{MMS}
+characterized and measured unrestricted quartet mixture intersections, allowing
+zero or infinite component edge lengths. Their concluding question asks for
+more reasonable parameter regimes and random trees. The proposed advance here
+is a sharp \emph{three-topology} threshold for prescribed finite bands, the
+complete distribution at its boundary, and a constructive positive-width
+intersection. Mossel and Roch's large-tree result uses independent random leaf
+labellings and a fixed number of classes \cite[Remark 2.3]{MR}; it addresses a
+different regime. No biological prevalence estimate or result for arbitrary
+large-tree shapes is asserted here.
+
+\section{A sharp threshold}
+
+Represent a complement-symmetric quartet law by its even Fourier moments,
+in the order
+\[
+ q=(q_\varnothing,q_{12},q_{13},q_{14},q_{23},q_{24},q_{34},q_{1234}),
+ \qquad q_\varnothing=1.
+\]
+These seven nonconstant coordinates determine the entire sixteen-pattern law.
+For a component of $T_0$, let $x,y,z,w$ be its pendant fidelities in cherry
+order and $t$ its internal fidelity. Components of $T_1,T_2$ are obtained by
+swapping labels $2,3$ or $2,4$, respectively.
+
+\begin{lemma}[Literal CFN coordinates]\label{lem:law}
+The component's Fourier vector is
+\begin{equation}\label{eq:fourier}
+ (1,xy,txz,txw,tyz,tyw,zw,xyzw).
+\end{equation}
+For signs $s_i\in\{-1,1\}$ its pattern probability is
+\[
+ \frac1{16}\left(1+\sum_{i<j}q_{ij}s_is_j+
+ q_{1234}s_1s_2s_3s_4\right).
+\]
+The same formula, after the indicated relabelling, holds for all three topologies.
+\end{lemma}
+\begin{proof}
+Sum the product of the five transition probabilities over the two hidden
+states, with uniform root probability $1/2$. Expanding the four hidden-state
+summands gives the displayed expression. This is the usual CFN Fourier
+calculation; the Lean source checks the literal hidden-state formula.
+\end{proof}
+
+Define the three split scores
+\[
+ S_0=q_{12}+q_{34},\quad S_1=q_{13}+q_{24},\quad S_2=q_{14}+q_{23},
+ \qquad S=S_0+S_1+S_2.
+\]
+
+\begin{lemma}[Band inequality and its equality case]\label{lem:sos}
+For $x,y,z,w\in[a,b]$,
+\begin{equation}\label{eq:sos}
+\begin{split}
+ &(a+b)^2(xy+zw)-2ab(x+y)(z+w)\\
+ &=(bx-ay)(by-ax)+(bz-aw)(bw-az)+ab(x+y-z-w)^2\ge0.
+\end{split}
+\end{equation}
+Equality holds exactly when each ordered pair $(x,y)$ and $(z,w)$ is either
+$(a,b)$ or $(b,a)$. Consequently every $q\in\C_{T_i}$ satisfies
+\begin{equation}\label{eq:scorebound}
+ 2ab(S-S_i)\le c(a+b)^2S_i,\qquad S_i\ge2a^2>0.
+\end{equation}
+Equality in the first inequality for a positive-weight component forces its
+internal fidelity to equal $c$, as well as the two endpoint conditions.
+\end{lemma}
+\begin{proof}
+Every factor such as $bx-ay=b(x-a)+a(b-y)$ is nonnegative. It vanishes only at
+$x=a,y=b$, since $a,b>0$. The identity follows by expansion; its equality case
+follows from the three nonnegative summands. For a component of $T_i$, its own
+score is $xy+zw$ and the sum of its other scores is $t(x+y)(z+w)$. Multiply
+\eqref{eq:sos} by $c$ and use $t\le c$. The difference added in this last step
+is $2ab(c-t)(x+y)(z+w)$, whose only possible zero has $t=c$.
+The lower bound follows from $xy,zw\ge a^2$. Average these inequalities over
+any finite mixture.
+\end{proof}
+
+\begin{theorem}[Exact three-way threshold]\label{thm:threshold}
+Under \eqref{eq:band},
+\begin{equation}\label{eq:threshold}
+ \C_{T_0}(a,b;\ell,c)\cap\C_{T_1}(a,b;\ell,c)\cap\C_{T_2}(a,b;\ell,c)
+ \ne\varnothing
+ \quad\Longleftrightarrow\quad 4ab\le c(a+b)^2.
+\end{equation}
+For the forward construction put
+\[
+ d=\frac{a+b}{2},\quad e=\frac{b-a}{2},\quad
+ r=\frac{c(a+b)^2-4ab}{(b-a)^2}.
+\]
+Then $0\le r<1$. On each topology use all sixteen pendant assignments in
+$\{a,b\}^4$, with internal fidelity $c$. Give each assignment weight $r/16$,
+and give an additional weight $(1-r)/4$ to each of the four assignments having
+one $a$ and one $b$ in each cherry. The common vector is
+\begin{equation}\label{eq:center}
+ q^*=(1,cd^2,cd^2,cd^2,cd^2,cd^2,cd^2,
+           rd^4+(1-r)(ab)^2).
+\end{equation}
+\end{theorem}
+\begin{proof}
+A common law obeys \eqref{eq:scorebound} for all three scores. Adding gives
+$4abS\le c(a+b)^2S$. Since $S>0$, the threshold follows.
+
+For the converse, the proposed weights are nonnegative and sum to one.
+Their uniform part has each pendant mean $d$. Their balanced part has within-cherry
+moment $ab$ and each cross-cherry moment $d^2$. The identity
+$r(b-a)^2=c(a+b)^2-4ab$ implies $rd^2+(1-r)ab=cd^2$.
+Thus every pair moment equals $cd^2$ and the four-moment is the last coordinate
+of \eqref{eq:center}. Relabelling the cherries therefore leaves the vector
+unchanged. Lemma~\ref{lem:law} turns moment equality into equality of all
+pattern probabilities.
+\end{proof}
+
+\section{The entire boundary}
+
+\begin{theorem}[Singleton and forced component support]\label{thm:boundary}
+If $c(a+b)^2=4ab$, the intersection in \eqref{eq:threshold} is exactly
+\[
+ \{q^0\},\qquad q^0=(1,ab,ab,ab,ab,ab,ab,(ab)^2).
+\]
+In every representation of this law on any of the three topologies with the
+specified bands, each positive-weight component has internal fidelity $c$
+and one pendant fidelity $a$ and one $b$ in each cherry.
+\end{theorem}
+\begin{proof}
+The three nonnegative gaps in \eqref{eq:scorebound} sum to zero at the
+threshold, so each gap vanishes. In a representing mixture, a zero average of
+nonnegative component gaps forces every positive-weight component gap to vanish.
+Lemma~\ref{lem:sos} gives the asserted support. In each topology its two
+within-cherry moments are then $ab$ and its four-moment is $(ab)^2$.
+The three topologies cover all six pair coordinates, proving uniqueness.
+The construction of Theorem~\ref{thm:threshold} with $r=0$ attains this vector.
+\end{proof}
+
+\begin{proposition}[The four balanced weights]\label{prop:weights}
+On $T_0$, order the forced assignments as
+\[ (a,b,a,b),\quad(a,b,b,a),\quad(b,a,a,b),\quad(b,a,b,a). \]
+A normalized weight vector $(u,v,w,z)$ on this table giving $q^0$ is uniquely
+$(1/4,1/4,1/4,1/4)$; the corresponding statement holds after relabelling.
+\end{proposition}
+\begin{proof}
+The $13,14,23,24$ equations are, respectively,
+\begin{align*}
+ c(ua^2+(v+w)ab+zb^2)&=ab,&
+ c(va^2+(u+z)ab+wb^2)&=ab,\\
+ c(wa^2+(u+z)ab+vb^2)&=ab,&
+ c(za^2+(v+w)ab+ub^2)&=ab.
+\end{align*}
+Subtract the first and fourth, and the second and third, to obtain $u=z$ and
+$v=w$, because $c>0$ and $a^2\ne b^2$. Subtract the first two equations to get
+$c(b-a)^2(u-v)=0$. Normalization finishes the proof. Repeated identical
+components may of course split these four aggregate masses.
+\end{proof}
+
+\section{An explicit common neighborhood}
+
+Assume now $4ab<c(a+b)^2$, so $r>0$. Index the sixteen assignments by signs
+$\sigma\in\{-1,1\}^4$, with pendant fidelity $d+e\sigma_i$. Let $h$ be a
+perturbation of the seven nonconstant moments, with $h_\varnothing=0$.
+For $T_0$, set $k_{12}=k_{34}=1$ and $k_{ij}=c$ otherwise, and define
+\begin{equation}\label{eq:inverse}
+ \alpha_{ij}=\frac{h_{ij}}{e^2k_{ij}},\qquad
+ \beta=\frac{h_{1234}-d^2e^2\sum_{i<j}\alpha_{ij}}{e^4}.
+\end{equation}
+For another topology, first relabel $h$ to its cherry order. Write
+$B_T(h)=\sum|\alpha_{ij}|+|\beta|$ for the resulting budget.
+
+\begin{theorem}[Constructive seven-dimensional overlap]\label{thm:interior}
+If $B_T(h)<r$ for every topology, then $q^*+h$ belongs to all three bounded
+mixture sets. Its weights on topology $T$ are the baseline weights of
+Theorem~\ref{thm:threshold} plus
+\begin{equation}\label{eq:bump}
+ \frac1{16}\left(\sum_{i<j}\alpha_{ij}\sigma_i\sigma_j+
+              \beta\sigma_1\sigma_2\sigma_3\sigma_4\right).
+\end{equation}
+Every one of these weights is strictly positive. More explicitly, put
+\[
+ K=\frac{1+(d^2+e^2)(2+4/c)}{e^4},\qquad \rho=\frac{r}{2K}>0.
+\]
+Every $h$ with $h_\varnothing=0$ and $|h_A|\le\rho$ for the seven other
+coordinates has these representations. Thus the intersection has full
+seven-dimensional interior exactly above the threshold.
+\end{theorem}
+\begin{proof}
+Every nonconstant sign monomial has uniform average zero, so \eqref{eq:bump}
+preserves total weight. Its absolute numerator is at most $B_T(h)<r$, whereas
+each baseline weight is at least $r/16$.
+Orthogonality of sign monomials shows that the bump changes each pair moment
+by $k_{ij}e^2\alpha_{ij}=h_{ij}$ and the four-moment by
+$d^2e^2\sum\alpha_{ij}+e^4\beta=h_{1234}$.
+These are finite sixteen-term polynomial identities.
+
+If each $|h_A|\le\varepsilon$, then
+\[
+ \sum|\alpha_{ij}|\le\frac{\varepsilon(2+4/c)}{e^2},\qquad
+ |\beta|\le\frac{\varepsilon+d^2e^2\sum|\alpha_{ij}|}{e^4}.
+\]
+Consequently $B_T(h)\le\varepsilon K$, uniformly over $T$.
+For $\varepsilon=\rho$ this is $r/2<r$. Below the threshold the intersection
+is empty, and at equality Theorem~\ref{thm:boundary} makes it a singleton.
+\end{proof}
+
+\begin{corollary}[Strictly interior component parameters]\label{cor:inward}
+Assume additionally $\ell<c$. Let $G=c(a+b)^2-4ab>0$ and
+\[
+ s=\min\left\{\frac{b-a}{4},\frac{c-\ell}{2},
+                \frac{G}{2((a+b)^2+4(b-a))}\right\}.
+\]
+Then $s>0$, the smaller band $[a+s,b-s]$ and internal upper bound $c-s$
+still satisfy the strict overlap condition. Their construction and common box
+therefore use pendant fidelities strictly between $a,b$ and internal fidelity
+strictly between $\ell,c$.
+\end{corollary}
+\begin{proof}
+The three bounds on $s$ ensure nonempty inner intervals and
+$s((a+b)^2+4(b-a))<G$. Their new gap is exactly
+$G-s((a+b)^2+4(b-a))+4s^2>0$. Apply Theorem~\ref{thm:interior} to the new band.
+\end{proof}
+
+\section{Exact example and executable certificate}
+
+For $a=\ell=1/5$ and $b=c=4/5$, the threshold is $16/25$, $r=4/9$, and
+\[
+ q^*=(1,1/5,1/5,1/5,1/5,1/5,1/5,21/500),\qquad \rho=9/16900.
+\]
+The component edge lengths lie between $-\tfrac12\log(4/5)$ and
+$-\tfrac12\log(1/5)$; no component approaches zero length or saturation.
+The standard-library program \texttt{checks/certificate.py} accepts rational
+band endpoints, returns all component parameters and weights, and evaluates
+all sixteen pattern probabilities. Its \texttt{--inward} option applies
+Corollary~\ref{cor:inward}. It also accepts a user-specified rational Fourier
+perturbation and checks the represented vector exactly.
+
+Independent checks verify 2,304 literal hidden-root pattern equalities,
+1,875 interior-grid inequality and equality cases, twelve threshold fixtures,
+all 128 corners of the example's common box on all three topologies, three
+strictly inward constructions, and the symbolic rank of the four-weight
+boundary system. These computations validate implementation and identities;
+they do not replace the mathematical arguments or Lean kernel checking.
+
+\section{Formal correspondence and remaining work}
+
+The definitions in \texttt{lean/BoundedCFN/Defs.lean} encode arbitrary finite
+mixtures of actual five-edge CFN quartet components. The Challenge imports
+only this definitions module, while the Solution imports the proof library.
+Neither the main threshold nor a representation oracle is assumed.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.27\linewidth}p{0.66\linewidth}@{}}
+\toprule
+Paper result & Lean declaration(s) in namespace \texttt{BoundedCFN}\\
+\midrule
+Lemma~\ref{lem:law} & \texttt{observedAt\_fourier}\\
+Lemma~\ref{lem:sos} & \texttt{triple\_sos}, \texttt{triple\_polynomial\_zero\_iff},\\
+ & \texttt{component\_triple\_bound}, \texttt{component\_equality}\\
+Theorem~\ref{thm:threshold} & \texttt{common\_threshold\_iff}, \texttt{common\_witness}\\
+Theorem~\ref{thm:boundary} & \texttt{common\_boundary\_singleton}, \texttt{boundary\_support}\\
+Proposition~\ref{prop:weights} & \texttt{balanced\_weights\_unique}\\
+Theorem~\ref{thm:interior} & \texttt{bump\_moments}, \texttt{common\_perturbation},\\
+ & \texttt{explicit\_common\_cube}\\
+Corollary~\ref{cor:inward} & \texttt{inward\_step\_properties}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The fourteen selected Palomar targets use the same definitions and statements.
+The proof library and Solution have no admitted proofs or added axioms.
+\textbf{Lean elaboration, compilation, kernel axiom auditing, Comparator, and
+NanoDa have not been run.} Elaboration errors may remain. The supplied
+submission package is prepared for review and has not been submitted or
+accepted. The paper, proofs, and programs were generated by an AI assistant
+and independently source-reviewed by another AI agent; no human endorsement
+is implied.
+
+The broad catalogue question remains \textbf{Partial}. This characterization
+concerns three-way quartet overlap with equal pendant bands; it does not
+classify arbitrary unequal bands, larger trees, fixed small mixture counts,
+or prevalence under a chosen random-parameter law. The sharp threshold and
+its constructive neighborhood provide a finite, reproducible answer in a
+substantial bounded regime of the original question.
+
+\begin{thebibliography}{9}
+\bibitem{SV} D.~\v{S}tefankovi\v{c} and E.~Vigoda.
+Phylogeny of mixture models: Robustness of maximum likelihood and non-identifiable
+distributions. \emph{J. Comput. Biol.} 14 (2007), 156--189.
+\href{https://doi.org/10.1089/cmb.2006.0126}{doi:10.1089/cmb.2006.0126}.
+\bibitem{MS} F.~A.~Matsen and M.~Steel.
+Phylogenetic mixtures on a single tree can mimic a tree of another topology.
+\emph{Syst. Biol.} 56 (2007), 767--775.
+\href{https://doi.org/10.1080/10635150701627304}{doi:10.1080/10635150701627304}.
+\bibitem{MMS} F.~A.~Matsen, E.~Mossel and M.~Steel.
+Mixed-up trees: The structure of phylogenetic mixtures.
+\emph{Bull. Math. Biol.} 70 (2008), 1115--1139.
+\href{https://doi.org/10.1007/s11538-007-9293-y}{doi:10.1007/s11538-007-9293-y}.
+\bibitem{MR} E.~Mossel and S.~Roch.
+Phylogenetic mixtures: Concentration of measure in the large-tree limit.
+\emph{Ann. Appl. Probab.} 22 (2012), 2429--2459.
+\href{https://doi.org/10.1214/11-AAP837}{doi:10.1214/11-AAP837}.
+\end{thebibliography}
+\end{document}
