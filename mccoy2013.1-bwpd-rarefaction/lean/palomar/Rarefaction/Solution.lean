@@ -1,5 +1,7 @@
 import Rarefaction.Depth
 import Rarefaction.BalanceOne
+import Rarefaction.Covariance
+import Rarefaction.Tail
 
 namespace RarefactionChallenge
 open Finset Rarefaction
@@ -81,5 +83,65 @@ theorem expected_bwpd_one_unbiased_iff {α ε : Type*} [DecidableEq α]
     sampleMean U m (bwpd edges A length 1 m) = bwpd edges A length 1 U.card U ↔
       ∀ e ∈ edges, length e = 0 ∨ 2*(A e).card ≤ m := by
   exact Rarefaction.expected_bwpd_one_unbiased_iff U edges A length hAU hsmall hl m hm hmN
+
+theorem three_fiber_card {α : Type*} [DecidableEq α] (A B C : Finset α) (hAB : Disjoint A B) (hAC : Disjoint A C)
+    (hBC : Disjoint B C) (m i j : ℕ) (hij : i + j ≤ m) :
+    ((((A ∪ B) ∪ C).powersetCard m).filter
+      fun S => (S ∩ A).card = i ∧ (S ∩ B).card = j).card =
+        Nat.choose A.card i * Nat.choose B.card j * Nat.choose C.card (m - i - j) := by
+  exact Rarefaction.three_fiber_card A B C hAB hAC hBC m i j hij
+
+theorem sampleMean_three {α : Type*} [DecidableEq α] (A B C : Finset α) (hAB : Disjoint A B)
+    (hAC : Disjoint A C) (hBC : Disjoint B C) (m : ℕ) (h : ℕ → ℕ → ℝ) :
+    sampleMean ((A ∪ B) ∪ C) m (fun S => h (S ∩ A).card (S ∩ B).card) =
+      threeMean A.card B.card C.card m h := by
+  exact Rarefaction.sampleMean_three A B C hAB hAC hBC m h
+
+theorem joint_disjoint {α : Type*} [DecidableEq α] (A B C : Finset α) (hAB : Disjoint A B)
+    (hAC : Disjoint A C) (hBC : Disjoint B C) (m : ℕ) (f g : ℕ → ℝ) :
+    sampleMean ((A ∪ B) ∪ C) m (fun S => f (S ∩ A).card * g (S ∩ B).card) =
+      threeMean A.card B.card C.card m (fun i j => f i * g j) := by
+  exact Rarefaction.joint_disjoint A B C hAB hAC hBC m f g
+
+theorem joint_nested {α : Type*} [DecidableEq α] (A B C : Finset α) (hAB : Disjoint A B)
+    (hAC : Disjoint A C) (hBC : Disjoint B C) (m : ℕ) (f g : ℕ → ℝ) :
+    sampleMean ((A ∪ B) ∪ C) m
+      (fun S => f (S ∩ A).card * g (S ∩ (A ∪ B)).card) =
+      threeMean A.card B.card C.card m (fun i j => f i * g (i + j)) := by
+  exact Rarefaction.joint_nested A B C hAB hAC hBC m f g
+
+theorem sampleMean_joint_laminar {α : Type*} [DecidableEq α] (U A B : Finset α) (hA : A ⊆ U) (hB : B ⊆ U)
+    (hcomp : A ⊆ B ∨ B ⊆ A ∨ Disjoint A B) (m : ℕ) (f g : ℕ → ℝ) :
+    sampleMean U m (fun S => f (S ∩ A).card * g (S ∩ B).card) = jointTable U m A B f g := by
+  exact Rarefaction.sampleMean_joint_laminar U A B hA hB hcomp m f g
+
+theorem variance_sum {α ι : Type*} [DecidableEq α] (U : Finset α) (m : ℕ) (E : Finset ι)
+    (length : ι → ℝ) (F : ι → Finset α → ℝ) :
+    variance U m (fun S => ∑ e ∈ E, length e * F e S) =
+      ∑ e ∈ E, ∑ f ∈ E, length e * length f * covariance U m (F e) (F f) := by
+  exact Rarefaction.variance_sum U m E length F
+
+theorem variance_diversity {α ι : Type*} [DecidableEq α] (U : Finset α) (m : ℕ) (E : Finset ι) (length : ι → ℝ)
+    (side : ι → Finset α) (score : ι → ℕ → ℝ)
+    (hside : ∀ e ∈ E, side e ⊆ U) (hlam : Laminar E side) :
+    variance U m (diversity E side length score) =
+      ∑ e ∈ E, ∑ f ∈ E, length e * length f *
+        (jointTable U m (side e) (side f) (score e) (score f) -
+          hypergeomMean U.card (side e).card m (score e) *
+            hypergeomMean U.card (side f).card m (score f)) := by
+  exact Rarefaction.variance_diversity U m E length side score hside hlam
+
+theorem balanceWeight_eq_balancePower (θ : ℝ) (m k : ℕ) (hk : k ≤ m) :
+    balanceWeight θ m k = balancePower θ m (min k (m - k)) := by
+  exact Rarefaction.balanceWeight_eq_balancePower θ m k hk
+
+theorem balance_tail_transform (m : ℕ) (w h : ℕ → ℝ) (hzero : h 0 = 0) :
+    (∑ k ∈ range (m + 1), w k * h (min k (m - k))) =
+      ∑ r ∈ range (m + 1), (h (r + 1) - h r) *
+        (∑ k ∈ range (m + 1), if r < min k (m - k) then w k else 0) := by
+  exact Rarefaction.balance_tail_transform m w h hzero
+
+theorem triangle_card_le (m : ℕ) : (triangle m).card ≤ (m + 1) ^ 2 := by
+  exact Rarefaction.triangle_card_le m
 
 end RarefactionChallenge

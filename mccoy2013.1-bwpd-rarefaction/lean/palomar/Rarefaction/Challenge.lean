@@ -1,4 +1,4 @@
-import Mathlib.Analysis.Convex.Jensen
+import Mathlib
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -32,6 +32,47 @@ noncomputable def bwpd {α ε : Type*} [DecidableEq α]
 noncomputable def hypergeomMean (N a m : ℕ) (f : ℕ → ℝ) : ℝ :=
   (∑ k ∈ range (m+1), ((a.choose k * (N-a).choose (m-k) : ℕ) : ℝ) * f k) /
     (N.choose m : ℝ)
+
+end Rarefaction
+
+namespace Rarefaction
+open Finset
+variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
+
+noncomputable def balancePower (θ : ℝ) (m r : ℕ) : ℝ :=
+  if r = 0 then 0 else Real.rpow (2 * (r : ℝ) / m) θ
+
+/-- Feasible first two counts for a three-cell partition of an m-subset. -/
+def triangle (m : ℕ) : Finset (ℕ × ℕ) :=
+  ((range (m + 1)) ×ˢ (range (m + 1))).filter fun p => p.1 + p.2 ≤ m
+
+/-- Exact three-cell transform. The third count is forced by the sample size. -/
+noncomputable def threeMean (a b c m : ℕ) (h : ℕ → ℕ → ℝ) : ℝ :=
+  (∑ p ∈ triangle m,
+      ((Nat.choose a p.1 * Nat.choose b p.2 *
+        Nat.choose c (m - p.1 - p.2) : ℕ) : ℝ) * h p.1 p.2) /
+    (Nat.choose (a + b + c) m : ℝ)
+
+/-- A rooted-tree input is supplied through its laminar family of descendant sets. -/
+def Laminar (E : Finset ι) (side : ι → Finset α) : Prop :=
+  ∀ e ∈ E, ∀ f ∈ E, side e ⊆ side f ∨ side f ⊆ side e ∨ Disjoint (side e) (side f)
+
+/-- Joint-moment algorithm for nested/disjoint sides, using three-cell tables. -/
+noncomputable def jointTable (U : Finset α) (m : ℕ) (A B : Finset α)
+    (f g : ℕ → ℝ) : ℝ :=
+  if A ⊆ B then
+    threeMean A.card (B \ A).card (U \ B).card m (fun i j => f i * g (i + j))
+  else if B ⊆ A then
+    threeMean B.card (A \ B).card (U \ A).card m (fun i j => g i * f (i + j))
+  else
+    threeMean A.card B.card (U \ (A ∪ B)).card m (fun i j => f i * g j)
+
+noncomputable def covariance (U : Finset α) (m : ℕ)
+    (F G : Finset α → ℝ) : ℝ :=
+  sampleMean U m (fun S => F S * G S) - sampleMean U m F * sampleMean U m G
+
+noncomputable def variance (U : Finset α) (m : ℕ) (F : Finset α → ℝ) : ℝ :=
+  covariance U m F F
 
 end Rarefaction
 
@@ -114,6 +155,66 @@ theorem expected_bwpd_one_unbiased_iff {α ε : Type*} [DecidableEq α]
     (hl : ∀ e ∈ edges, 0 ≤ length e) (m : ℕ) (hm : 0 < m) (hmN : m ≤ U.card) :
     sampleMean U m (bwpd edges A length 1 m) = bwpd edges A length 1 U.card U ↔
       ∀ e ∈ edges, length e = 0 ∨ 2*(A e).card ≤ m := by
+  sorry
+
+theorem three_fiber_card {α : Type*} [DecidableEq α] (A B C : Finset α) (hAB : Disjoint A B) (hAC : Disjoint A C)
+    (hBC : Disjoint B C) (m i j : ℕ) (hij : i + j ≤ m) :
+    ((((A ∪ B) ∪ C).powersetCard m).filter
+      fun S => (S ∩ A).card = i ∧ (S ∩ B).card = j).card =
+        Nat.choose A.card i * Nat.choose B.card j * Nat.choose C.card (m - i - j) := by
+  sorry
+
+theorem sampleMean_three {α : Type*} [DecidableEq α] (A B C : Finset α) (hAB : Disjoint A B)
+    (hAC : Disjoint A C) (hBC : Disjoint B C) (m : ℕ) (h : ℕ → ℕ → ℝ) :
+    sampleMean ((A ∪ B) ∪ C) m (fun S => h (S ∩ A).card (S ∩ B).card) =
+      threeMean A.card B.card C.card m h := by
+  sorry
+
+theorem joint_disjoint {α : Type*} [DecidableEq α] (A B C : Finset α) (hAB : Disjoint A B)
+    (hAC : Disjoint A C) (hBC : Disjoint B C) (m : ℕ) (f g : ℕ → ℝ) :
+    sampleMean ((A ∪ B) ∪ C) m (fun S => f (S ∩ A).card * g (S ∩ B).card) =
+      threeMean A.card B.card C.card m (fun i j => f i * g j) := by
+  sorry
+
+theorem joint_nested {α : Type*} [DecidableEq α] (A B C : Finset α) (hAB : Disjoint A B)
+    (hAC : Disjoint A C) (hBC : Disjoint B C) (m : ℕ) (f g : ℕ → ℝ) :
+    sampleMean ((A ∪ B) ∪ C) m
+      (fun S => f (S ∩ A).card * g (S ∩ (A ∪ B)).card) =
+      threeMean A.card B.card C.card m (fun i j => f i * g (i + j)) := by
+  sorry
+
+theorem sampleMean_joint_laminar {α : Type*} [DecidableEq α] (U A B : Finset α) (hA : A ⊆ U) (hB : B ⊆ U)
+    (hcomp : A ⊆ B ∨ B ⊆ A ∨ Disjoint A B) (m : ℕ) (f g : ℕ → ℝ) :
+    sampleMean U m (fun S => f (S ∩ A).card * g (S ∩ B).card) = jointTable U m A B f g := by
+  sorry
+
+theorem variance_sum {α ι : Type*} [DecidableEq α] (U : Finset α) (m : ℕ) (E : Finset ι)
+    (length : ι → ℝ) (F : ι → Finset α → ℝ) :
+    variance U m (fun S => ∑ e ∈ E, length e * F e S) =
+      ∑ e ∈ E, ∑ f ∈ E, length e * length f * covariance U m (F e) (F f) := by
+  sorry
+
+theorem variance_diversity {α ι : Type*} [DecidableEq α] (U : Finset α) (m : ℕ) (E : Finset ι) (length : ι → ℝ)
+    (side : ι → Finset α) (score : ι → ℕ → ℝ)
+    (hside : ∀ e ∈ E, side e ⊆ U) (hlam : Laminar E side) :
+    variance U m (diversity E side length score) =
+      ∑ e ∈ E, ∑ f ∈ E, length e * length f *
+        (jointTable U m (side e) (side f) (score e) (score f) -
+          hypergeomMean U.card (side e).card m (score e) *
+            hypergeomMean U.card (side f).card m (score f)) := by
+  sorry
+
+theorem balanceWeight_eq_balancePower (θ : ℝ) (m k : ℕ) (hk : k ≤ m) :
+    balanceWeight θ m k = balancePower θ m (min k (m - k)) := by
+  sorry
+
+theorem balance_tail_transform (m : ℕ) (w h : ℕ → ℝ) (hzero : h 0 = 0) :
+    (∑ k ∈ range (m + 1), w k * h (min k (m - k))) =
+      ∑ r ∈ range (m + 1), (h (r + 1) - h r) *
+        (∑ k ∈ range (m + 1), if r < min k (m - k) then w k else 0) := by
+  sorry
+
+theorem triangle_card_le (m : ℕ) : (triangle m).card ≤ (m + 1) ^ 2 := by
   sorry
 
 end RarefactionChallenge
