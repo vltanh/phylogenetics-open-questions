@@ -1,4 +1,5 @@
 module
+public import CamusCollapse.Experiment
 public import CamusCollapse.Risk
 public import CamusCollapse.Threshold
 public import CamusCollapse.Phase

@@ -9,6 +9,10 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 
+if not __debug__:
+    raise RuntimeError("Run the checker with assertions enabled")
+
+
 def camus(freq, threshold):
     a, b, c = sorted(range(3), key=lambda t: (-freq[t], t))
     if freq[b] - freq[c] > threshold * (freq[b] + freq[c]):

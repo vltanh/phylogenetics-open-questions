@@ -1,5 +1,5 @@
-# CAMUS quartet filtering
+# CAMUS support collapse
 
-Lean proves the filter tests for every tie order, the population thresholds, retention odds, the finite-sample bounds under an explicit product law, calibration and the matched channel transitions including the score comparison. It checks the maximum over a given path and the rational coalescent mixture. The graph interpretation, the derivation of the mixture from the coalescent, numerical probability table and external CAMUS execution are outside Lean.
+Lean proves the tie-aware filter criteria, contamination thresholds, retention odds, product-law risk bounds, pair success event and matched channel decisions across cutoffs. For the supplied candidate tables it checks the optimal scores, next lower scores and cluster losses. Tree interpretation, the coalescent derivation, multinomial evaluation, data simulation, software runs and generation of the candidate table are outside Lean.
 
-Run `lake build` and `lake env lean scripts/Audit.lean`. The [proof map](../README.md) relates the library to the manuscript. [Challenge](palomar/CamusCollapse/Challenge.lean) lists comparison targets. [Solution](palomar/CamusCollapse/Solution.lean) imports the implementation independently.
+Run `lake build` and `lake env lean scripts/Audit.lean`. [Challenge](palomar/CamusCollapse/Challenge.lean) lists the comparison targets. [Solution](palomar/CamusCollapse/Solution.lean) imports the implementation independently. [ExperimentData](CamusCollapse/ExperimentData.lean) encodes clades beyond the common constraint by their taxon masks in the order ABCDEFGHO. Bit zero represents A.
