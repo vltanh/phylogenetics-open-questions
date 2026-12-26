@@ -1,0 +1,13 @@
+import ResistanceKalmanson.Main
+
+#print axioms ResistanceKalmanson.extend_connected_pair
+#print axioms ResistanceKalmanson.linkage_iff_crossingForest
+#print axioms ResistanceKalmanson.resistance_slack
+#print axioms ResistanceKalmanson.resistance_slack_second
+#print axioms ResistanceKalmanson.fixed_weight_criterion
+#print axioms ResistanceKalmanson.twoForests_card_le
+#print axioms ResistanceKalmanson.crossing_forest_witness
+#print axioms ResistanceKalmanson.uniform_quartet_iff
+#print axioms ResistanceKalmanson.uniform_order_iff
+#print axioms ResistanceKalmanson.finite_test_family
+#print axioms ResistanceKalmanson.pendant_invariance
