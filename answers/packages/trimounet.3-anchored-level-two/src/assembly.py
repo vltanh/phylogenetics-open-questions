@@ -1,8 +1,7 @@
-"""Adaptive reconstruction of a known simple level-2 generator from anchored markers."""
+"""Adaptive reconstruction of simple level-two generators from rooted trinets."""
 
 from collections import Counter, defaultdict
-from functools import cmp_to_key
-from itertools import combinations, permutations, product
+from itertools import permutations, product
 
 
 class IncompleteMarker(ValueError):
@@ -17,9 +16,15 @@ GENERATORS = {
 }
 
 
+def _generator(kind):
+    if kind == "1":
+        return ((("r", "v"), ("r", "v")), ("v",))
+    return GENERATORS[kind]
+
+
 def build(kind, sinks, words):
     """Expand each generator arc to its ordered labeled side, top to bottom."""
-    arcs, terminal = GENERATORS[kind]
+    arcs, terminal = _generator(kind)
     graph = {("core", v): set() for arc in arcs for v in arc}
     for side, (a, b) in enumerate(arcs):
         previous = ("core", a)
@@ -80,7 +85,7 @@ def restrict(graph, labels, selected):
 
 def interpretations(graph, kind, sinks, orientation_leaf=None):
     """Read the side words of a small induced DAG under all generator matches."""
-    arcs, terminal = GENERATORS[kind]
+    arcs, terminal = _generator(kind)
     names = sorted({v for edge in arcs for v in edge})
     parents = incoming(graph)
     leaves = {v for v in graph if not graph[v]}
@@ -137,44 +142,160 @@ def location(words, x):
     return next(i for i, word in enumerate(words) if x in word)
 
 
+def _check_marker(graph, selected):
+    """Validate the binary DAG and preserve distinct labeled leaves."""
+    if graph is None:
+        raise IncompleteMarker("trinet unavailable")
+    if len(graph) > 2 * len(selected) + 3:
+        raise IncompleteMarker("marker exceeds the binary level-two size bound")
+    if {v for v, children in graph.items() if not children} != set(selected):
+        raise IncompleteMarker("marker leaf set mismatch")
+    parents = incoming(graph)
+    roots = [v for v in graph if not parents[v]]
+    if len(roots) != 1 or len(graph[roots[0]]) != 2:
+        raise IncompleteMarker("expected a binary rooted marker")
+    retic = []
+    for v, par in parents.items():
+        if par and (len(par), len(graph[v])) not in ((1, 0), (1, 2), (2, 1)):
+            raise IncompleteMarker("invalid vertex degrees")
+        if len(par) == 2:
+            retic.append(v)
+    if len(retic) > 2:
+        raise IncompleteMarker("too many reticulations")
+    ready = roots[:]
+    for v in ready:
+        for w in graph[v]:
+            parents[w].remove(v)
+            if not parents[w]:
+                ready.append(w)
+    if len(ready) != len(graph):
+        raise IncompleteMarker("cyclic marker")
+    return roots[0], retic
+
+
+def _reachable(graph, source, target):
+    wait = [source]
+    visited = set()
+    while wait:
+        u = wait.pop()
+        if u == target:
+            return True
+        if u not in visited:
+            visited.add(u)
+            wait.extend(graph[u])
+    return False
+
+
+def _downstream(kind, sinks, side):
+    arcs, terminal = _generator(kind)
+    graph = defaultdict(set)
+    for u, v in arcs:
+        graph[u].add(v)
+    return next(sink for v, sink in zip(terminal, sinks, strict=True)
+                if _reachable(graph, arcs[side][1], v))
+
+
+def _compare(graph, x, y):
+    parents = incoming(graph)
+    a, = parents[x]
+    b, = parents[y]
+    if a != b:
+        if _reachable(graph, a, b):
+            return True
+        if _reachable(graph, b, a):
+            return False
+    raise IncompleteMarker("parents are not strictly comparable")
+
+
+def _arm(graph, leaf):
+    root, = (v for v, par in incoming(graph).items() if not par)
+    return unique(u for u in graph[root] if _reachable(graph, u, leaf))
+
+
+def _triple(labels, pair):
+    """Complete a pair using the first available filler in the fixed input order."""
+    chosen = set(pair)
+    if len(chosen) == 2:
+        chosen.add(next(x for x in labels if x not in chosen))
+    if len(chosen) != 3:
+        raise ValueError("expected a pair or a triple of distinct labels")
+    return frozenset(chosen)
+
+
+def _sort(xs, compare):
+    if len(xs) < 2:
+        return xs
+    mid = len(xs) // 2
+    a, b = _sort(xs[:mid], compare), _sort(xs[mid:], compare)
+    out = []
+    i = j = 0
+    while i < len(a) and j < len(b):
+        if compare(a[i], b[j]):
+            out.append(a[i])
+            i += 1
+        else:
+            out.append(b[j])
+            j += 1
+    return out + a[i:] + b[j:]
+
+
+def _labels(labels):
+    labels = tuple(labels)
+    if len(labels) < 3 or len(set(labels)) != len(labels):
+        raise ValueError("expected at least three distinct labels without repetition")
+    return labels
+
+
 def assemble(labels, kind, sinks, orientation_leaf, oracle):
-    """Read sides and sort their leaves using marker restrictions on demand."""
-    arcs, _ = GENERATORS[kind]
+    """Locate and sort side leaves using only rooted trinets, given a seed."""
+    labels = _labels(labels)
+    arcs, terminal = _generator(kind)
+    if len(sinks) != len(terminal) or len(set(sinks)) != len(terminal) or not set(sinks) <= set(labels):
+        raise ValueError("invalid sink labels")
+    if kind in ("1", "2c", "2d") and (orientation_leaf not in labels or orientation_leaf in sinks):
+        raise ValueError("an orientation leaf is required")
     cache = {}
 
     def ask(selected):
-        key = frozenset(selected)
+        key = _triple(labels, selected)
         if key not in cache:
-            cache[key] = oracle(key)
-        if cache[key] is None:
-            raise IncompleteMarker(f"unavailable marker {sorted(key)}")
+            graph = oracle(key)
+            _check_marker(graph, key)
+            cache[key] = graph
         return cache[key]
+
+    def locate(x):
+        if kind == "1":
+            if x == orientation_leaf:
+                return 0
+            graph = ask((*sinks, orientation_leaf, x))
+            return int(_arm(graph, x) != _arm(graph, orientation_leaf))
+        if kind == "2d":
+            graph = ask((*sinks, orientation_leaf, x))
+            words = interpretations(graph, kind, sinks, orientation_leaf)
+            return unique(location(w, x) for w in words)
+        graph = ask((*sinks, x))
+        words = interpretations(graph, kind, sinks)
+        if kind != "2c":
+            return unique(location(w, x) for w in words)
+        orbit = (0, 0, 1, 2, 1, 2)
+        code = unique(orbit[location(w, x)] for w in words)
+        same = True
+        if x != orientation_leaf:
+            marker = ask((sinks[-1], orientation_leaf, x))
+            same = _arm(marker, x) == _arm(marker, orientation_leaf)
+        return ((0, 2, 3) if same else (1, 4, 5))[code]
 
     side = [[] for _ in arcs]
     for x in labels:
-        if x in sinks:
-            continue
-        chosen = {*sinks, x}
-        if orientation_leaf is not None:
-            chosen.add(orientation_leaf)
-        words = interpretations(ask(chosen), kind, sinks, orientation_leaf)
-        side[unique(location(w, x) for w in words)].append(x)
+        if x not in sinks:
+            side[locate(x)].append(x)
 
-    def compare(x, y):
-        selected = {*sinks, x, y}
-        orientation = orientation_leaf if kind == "2d" else None
-        if orientation is not None:
-            selected.add(orientation)
-        words = interpretations(ask(selected), kind, sinks, orientation)
-        result = []
-        for w in words:
-            arm = w[location(w, x)]
-            if y not in arm:
-                raise IncompleteMarker("the marker contradicts the side assignment")
-            result.append(-1 if arm.index(x) < arm.index(y) else 1)
-        return unique(result)
+    def ordered(i, leaves):
+        leaf = _downstream(kind, sinks, i)
+        return tuple(_sort(leaves, lambda x, y: _compare(ask((leaf, x, y)), x, y)))
 
-    return tuple(tuple(sorted(leaves, key=cmp_to_key(compare))) for leaves in side), len(cache)
+    return tuple(ordered(i, leaves) for i, leaves in enumerate(side)), len(cache)
 
 
 def partial_order(labels, relations):
@@ -202,7 +323,7 @@ def partial_order(labels, relations):
 
 def marker_signature(graph, labels):
     """Canonical adjacency of a bounded-size rooted labeled marker."""
-    leaves = sorted(labels)
+    leaves = sorted(labels, key=repr)
     labels_at = {v: i for i, v in enumerate(leaves)}
     parent = incoming(graph)
     by_degree = defaultdict(list)
@@ -229,11 +350,10 @@ def voted_oracle(observations):
             if graph is None:
                 continue
             observed += 1
-            if len(graph) > 13 or {v for v, children in graph.items() if not children} != selected:
-                continue
             try:
+                _check_marker(graph, selected)
                 signature = marker_signature(graph, selected)
-            except (ValueError, KeyError, StopIteration):
+            except (ValueError, KeyError, StopIteration, TypeError, AttributeError):
                 continue
             counts[signature] += 1
             witnesses[signature] = graph
@@ -245,28 +365,90 @@ def voted_oracle(observations):
     return request
 
 
-def discover_seed(labels, oracle):
-    """Find a generator-preserving trinet by fixing one reference label."""
-    labels = tuple(labels)
-    if len(labels) < 3:
-        raise ValueError("three taxa are needed for seed discovery")
-    reference, *other = labels
+def _seed(marker, chosen):
+    for kind, (_, terminal) in GENERATORS.items():
+        for sinks in permutations(chosen, len(terminal)):
+            orientation_candidates = (None,)
+            if kind in ("2c", "2d"):
+                orientation_candidates = tuple(x for x in chosen if x not in sinks)
+            for extra in orientation_candidates:
+                try:
+                    interpretations(marker, kind, sinks, extra)
+                except (ValueError, KeyError, StopIteration):
+                    continue
+                return kind, sinks, extra
+    raise IncompleteMarker("no consistent generator match")
+
+
+def discover_seed(labels, oracle, *, allow_cycle=False):
+    """Eliminate candidates with trinet contests, then scan from the survivor."""
+    labels = _labels(labels)
+    index = {v: i for i, v in enumerate(labels)}
     calls = 0
-    for b, c in combinations(other, 2):
-        marker = oracle(frozenset((reference, b, c)))
+
+    def contest(a, b):
+        nonlocal calls
+        query = _triple(labels, (a, b))
+        graph = oracle(query)
         calls += 1
-        if marker is None:
+        _, retic = _check_marker(graph, query)
+        if len(retic) == 2:
+            return _seed(graph, sorted(query, key=index.__getitem__)), None
+        if retic and b in graph[retic[0]]:
+            return None, b
+        return None, a
+
+    winner = labels[0]
+    for x in labels[1:]:
+        seed, winner = contest(winner, x)
+        if seed is not None:
+            return (*seed, calls)
+    for x in labels:
+        if x == winner:
             continue
-        chosen = (reference, b, c)
-        for kind, (_, terminal) in GENERATORS.items():
-            for sinks in permutations(chosen, len(terminal)):
-                orientation_candidates = (None,)
-                if kind in ("2c", "2d"):
-                    orientation_candidates = tuple(x for x in chosen if x not in sinks)
-                for extra in orientation_candidates:
-                    try:
-                        interpretations(marker, kind, sinks, extra)
-                    except (ValueError, KeyError, StopIteration):
-                        continue
-                    return kind, sinks, extra, calls
+        seed, _ = contest(winner, x)
+        if seed is not None:
+            return (*seed, calls)
+    if allow_cycle:
+        return "1", (winner,), next(x for x in labels if x != winner), calls
     raise IncompleteMarker("no generator-preserving trinet found")
+
+
+def reconstruct(labels, oracle, *, allow_cycle=False):
+    """Discover a seed and assemble with a shared cache keyed by trinet leaf sets."""
+    labels = _labels(labels)
+    cache = {}
+
+    def ask(selected):
+        if selected not in cache:
+            cache[selected] = oracle(selected)
+        return cache[selected]
+
+    kind, sinks, extra, _ = discover_seed(labels, ask, allow_cycle=allow_cycle)
+    words, _ = assemble(labels, kind, sinks, extra, ask)
+    return kind, sinks, extra, words, len(cache)
+
+
+def marker_failure_bound(laws, tilt, replacements=0):
+    """Bound the probability of a lost majority at an exact-trace key.
+
+    Each independent repetition supplies unconditional (correct, wrong)
+    masses. Remaining mass is erasure. The tilt is at least one.
+    """
+    from fractions import Fraction
+
+    def mass(value):
+        if not isinstance(value, (int, Fraction)):
+            raise TypeError("use exact integer or rational inputs")
+        return Fraction(value)
+
+    a = mass(tilt)
+    if a < 1 or not isinstance(replacements, int) or replacements < 0:
+        raise ValueError("expected tilt at least one and nonnegative replacement count")
+    bound = a**(2*replacements)
+    for correct, wrong in laws:
+        correct, wrong = mass(correct), mass(wrong)
+        if min(correct, wrong) < 0 or correct + wrong > 1:
+            raise ValueError("invalid mass pair")
+        bound *= 1 - correct - wrong + correct/a + wrong*a
+    return min(1, bound)

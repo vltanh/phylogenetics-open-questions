@@ -1,36 +1,144 @@
 version: v0.4
 project:
-  name: Adaptive anchored marker assembly for simple level-2 networks
-  authors: ["Formal Phylogenetics project"]
-  responsible_maintainers: ["The-Anh Vu-Le"]
+  name: Adaptive trinet assembly for simple rooted level-2 networks
+  authors:
+  - Formal Phylogenetics contributors
+  responsible_maintainers:
+  - The-Anh Vu-Le
   license: Apache-2.0
-  description: Draft statements for restricted arc-side order and the nonadaptive query bound.
+  description: On simple recoverable rooted binary strictly level-2 networks, a tournament and side comparisons
+    reconstruct the labeled network from O(n log n) adaptive rooted trinet queries without a supplied seed. The
+    same query order suffices with a supplied reduced hierarchy of simple components. Finite trace bounds handle
+    erasures, errors and bounded adversarial replacements. Nonadaptive ordering on a known side has an exact pair-cover
+    criterion.
 classification:
-  arxiv: ["math.CO", "q-bio.PE"]
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 05C85
+  - 92D15
+  - 68Q25
 sources:
-  - title: Adaptive anchored marker assembly for simple level-2 networks
-    authors: ["Formal Phylogenetics project"]
-    location: Companion manuscript, Theorem 1, partial-order criterion, and Proposition 3
-    type: original-proof
-    relationship: other
-  - title: "TriMouNet: An Algorithm for Inferring Level-1 Phylogenetic Networks from Multi-Locus Gene Tree Distributions"
-    authors: ["Qiyun Mao", "Stefan Grünewald"]
-    id: "10.64898/2026.02.14.705539"
-    location: https://doi.org/10.64898/2026.02.14.705539
-    relationship: background
-    author_endorsement: not-contacted
+- title: Adaptive trinet assembly for simple rooted level-2 networks
+  authors:
+  - Formal Phylogenetics contributors
+  location: ../../../docs/paper.pdf
+  type: original-proof
+  relationship: formalizes
+  note: Lean proves the suppression invariant, tournament under its survivor laws, reconstruction under decoded
+    marker laws, votes with erasures and replacements, and panel criteria on words. The graph-to-reply arguments,
+    hierarchy extension and translation of panels to graphs are in the paper.
+- title: 'TriMouNet: An Algorithm for Inferring Level-1 Phylogenetic Networks from Multi-Locus Gene Tree Distributions'
+  authors:
+  - Qiyun Mao
+  - Stefan Grünewald
+  id: doi:10.64898/2026.02.14.705539
+  location: Conclusion, p. 13
+  relationship: background
+  author_endorsement: not-contacted
+  type: preprint
+- title: An algorithm for reconstructing level-2 phylogenetic networks from trinets
+  authors:
+  - Leo van Iersel
+  - Sjors Kole
+  - Vincent Moulton
+  - Leonie Nipius
+  type: journal-article
+  id: doi:10.1016/j.ipl.2022.106300
+  location: Definitions 2 and 3, Figure 2 and Theorem 3
+  relationship: background
+  author_endorsement: not-contacted
 automation:
   methods:
-    - method: agent
-      framework: OpenAI Codex
-      tool_setup: Source audit, graph reconstruction, synthetic checks and statement development.
+  - method: agent
+    tool_setup: Lean proof elaboration, graph and word enumerations, declaration audit, dependency comparison
+      and local Comparator replay.
 status:
-  scope: Arc-list projection, adjacent-swap invisibility, and finite pair-cover consequences.
-  sorry_count: 4
+  scope: The input consists of rooted topology reports. Learning these reports from loci, finding an unknown cut-arc
+    hierarchy, coping with permanently missing required markers and benchmarking genomic-scale efficiency remain
+    open. Lean proves the suppression invariant, tournament under its survivor laws, reconstruction under decoded
+    marker laws, votes with erasures and replacements, and panel criteria on words. The graph-to-reply arguments,
+    hierarchy extension and translation of panels to graphs are in the paper.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 review:
-  status: unchecked
-  notes: Lean and Comparator compilation deferred.
+  status: agent-reviewed
+  notes: Lean, NanoDa and verified Con-Ron accepted the local Comparator replay. Declaration and proof dependency
+    audits passed. Finite tests check graph restrictions, recovery with and without a seed, nested components,
+    erasures, majority decisions and order obstructions.
 fidelity:
-  divergences: Graph restriction is abstracted as filtering a side list at the Lean level. Generator parsing, seed discovery, and the noise bound remain in the paper.
+  divergences: Lean proves the suppression invariant, tournament under its survivor laws, reconstruction under
+    decoded marker laws, votes with erasures and replacements, and panel criteria on words. The graph-to-reply
+    arguments, hierarchy extension and translation of panels to graphs are in the paper.
+alignment:
+  namespace: LevelTwoMarkersChallenge
+  statements:
+  - lean: LevelTwoMarkersChallenge.projection_preserves_arc_concatenation
+    source: Lemma 1
+    module: LevelTwoMarkers.Solution
+    status: lean-verified
+  - lean: LevelTwoMarkersChallenge.omitted_adjacent_swap_is_invisible
+    source: Lemma 8
+    module: LevelTwoMarkers.Solution
+    status: lean-verified
+  - lean: LevelTwoMarkersChallenge.all_adjacent_comparisons_fix_permutation
+    source: Lemma 7
+    module: LevelTwoMarkers.Solution
+    status: lean-verified
+  - lean: LevelTwoMarkersChallenge.query_cover_requires_pairs
+    source: Proposition 9
+    module: LevelTwoMarkers.Solution
+    status: lean-verified
+  - lean: LevelTwoMarkersChallenge.sink_survives
+    source: Lemma 2
+    module: LevelTwoMarkers.Solution
+    status: lean-verified
+  - lean: LevelTwoMarkersChallenge.seed_search
+    source: Lemma 3
+    module: LevelTwoMarkers.Solution
+    status: lean-verified
+  - lean: LevelTwoMarkersChallenge.pair_rank
+    source: Theorem 4
+    module: LevelTwoMarkers.Solution
+    status: lean-verified
+  - lean: LevelTwoMarkersChallenge.arc_identification
+    source: Theorem 4
+    module: LevelTwoMarkers.Solution
+    status: lean-verified
+  - lean: LevelTwoMarkersChallenge.replay_sort
+    source: Theorem 4
+    module: LevelTwoMarkers.Solution
+    status: lean-verified
+  - lean: LevelTwoMarkersChallenge.trinet_assembly
+    source: Theorem 4
+    module: LevelTwoMarkers.Solution
+    status: lean-verified
+  - lean: LevelTwoMarkersChallenge.unseeded_assembly
+    source: Theorem 5
+    module: LevelTwoMarkers.Solution
+    status: lean-verified
+  - lean: LevelTwoMarkersChallenge.trace_failure
+    source: Theorem 6
+    module: LevelTwoMarkers.Solution
+    status: lean-verified
+  - lean: LevelTwoMarkersChallenge.panel_iff
+    source: Proposition 9
+    module: LevelTwoMarkers.Solution
+    status: lean-verified
+  - lean: LevelTwoMarkersChallenge.panel_bound
+    source: Proposition 9
+    module: LevelTwoMarkers.Solution
+    status: lean-verified
+  - lean: LevelTwoMarkersChallenge.vote_replacements
+    source: Theorem 6
+    module: LevelTwoMarkers.Solution
+    status: lean-verified
+  - lean: LevelTwoMarkersChallenge.robust_trace
+    source: Theorem 6
+    module: LevelTwoMarkers.Solution
+    status: lean-verified

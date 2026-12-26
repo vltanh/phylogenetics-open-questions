@@ -26,12 +26,12 @@ def case(kind, rng, n):
 
     def oracle(query):
         seen.append(query)
-        assert 2 <= len(query) <= 4
+        assert len(query) == 3
         return restrict(graph, labels, query)
 
     result, calls = assemble(labels, kind, sinks, extra, oracle)
     assert result == tuple(map(tuple, words)), (kind, words, result)
-    assert len(seen) == calls <= len(labels) + n * n.bit_length()
+    assert len(seen) == calls <= len(labels) * (len(labels).bit_length()+2)
     return calls
 
 
@@ -106,7 +106,7 @@ def seed_search(rng):
             inferred, chosen, orientation, queries = discover_seed(labels, oracle)
             result, _ = assemble(labels, inferred, chosen, orientation, oracle)
             assert inferred == kind
-            assert queries <= (len(labels) - 1) * (len(labels) - 2) // 2
+            assert queries <= 2 * len(labels) - 1
             assert iso(truth, build(inferred, chosen, result))
             count += 1
     return count
@@ -137,11 +137,11 @@ def main():
     for kind in GENERATORS:
         for _ in range(40):
             queries += case(kind, rng, rng.randint(5, 45))
-    print(f"160 exact assemblies spanning all four generators, {queries} distinct marker queries")
+    print(f"Exact seeded assembly on every shape used {queries} trinet requests")
     print(f"Adjacent swap invisible in {missing_pair()} trinet/quarnet restrictions omitting its pair")
     print(f"{seed_search(rng)} exact scaffold-free seed searches on simple networks")
     partial_examples(rng)
-    print("200 partial comparison graphs matched exhaustive topological-order checks")
+    print("Partial comparison graphs matched exhaustive topological-order checks")
 
     graph = build("2a", ("a",), (("b",), ("c",), (), (), ()))
     labels = frozenset("abc")

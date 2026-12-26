@@ -1,12 +1,14 @@
-# Lean draft
+# LevelTwoMarkers
 
-Lean v4.37.0-rc1 and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` are pinned. The Lake manifest pins resolved dependencies.
+The Lake project pins Lean v4.37.0-rc1 and Mathlib revision `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. From this directory run
 
-| Theorem in `LevelTwoMarkersChallenge` | Manuscript content |
-| --- | --- |
-| `projection_preserves_arc_concatenation` | Theorem 1, restricting an arc side retains the order of surviving attachments |
-| `omitted_adjacent_swap_is_invisible` | Proposition 3, filtering a side list omitting either swapped taxon does not distinguish the order |
-| `all_adjacent_comparisons_fix_permutation` | Partial-order criterion in Section 3 when every adjacent comparison is available |
-| `query_cover_requires_pairs` | Proposition 3, at most six unordered pairs per four-taxon marker |
+```sh
+lake build
+lake env lean -DwarningAsError=true scripts/Audit.lean
+```
 
-At the statement level a marker is represented by the filter on its arc-side list. The graph restriction proof for all generators, seed discovery and finite probability calculation remain at manuscript level. Four proofs are unfinished and Lean and Comparator compilation are deferred.
+[Challenge](palomar/LevelTwoMarkers/Challenge.lean) imports definitions and contains intentional placeholders. [Solution](palomar/LevelTwoMarkers/Solution.lean) imports the [proof library](LevelTwoMarkers.lean). The [Comparator configuration](palomar/LevelTwoMarkers/comparator.json) lists the targets in the order of the [alignment](palomar/LevelTwoMarkers/formalization.yaml).
+
+The proof of `unseeded_assembly` assumes the decoded marker rules in [MarkerDefs](LevelTwoMarkers/MarkerDefs.lean). It combines seed search with exact side recovery and counts trinet trials and comparison requests. The [suppression theorem](LevelTwoMarkers/Route.lean) gives the graph invariant behind the contest. The companion manuscript proves the translation of the graph restrictions into the decoded replies. The hierarchy extension is a manuscript argument.
+
+The [audit](scripts/Audit.lean) inspects the proof modules and Solution with `collectAxioms`. It checks target presence, permits only `propext`, `Quot.sound` and `Classical.choice`, and writes the paper-level dependency table to `.lake/route_deps.tsv`.
