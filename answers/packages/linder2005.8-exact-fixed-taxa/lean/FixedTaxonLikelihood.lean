@@ -1,1 +1,2 @@
-import FixedTaxonLikelihood.Defs
+module
+public import FixedTaxonLikelihood.Main
