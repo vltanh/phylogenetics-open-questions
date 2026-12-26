@@ -8,7 +8,7 @@ open scoped BigOperators
 
 namespace BSPRRadiusChallenge
 
-open BSPRRadius
+open BSPRRadius Filter Topology
 
 noncomputable section
 
@@ -65,7 +65,7 @@ theorem sharp_disturbance {Pair : Type*} [Fintype Pair]
 
 /-- Lemma 5. The geometry provides an internal cut expansion after
 pendant terms have canceled. The exact verifier supplies these hypotheses
-for one neighbor per wrong tree through eight taxa. -/
+for one neighbor per wrong tree through twelve taxa. -/
 theorem robust_neighbor {Pair Edge : Type*} [Fintype Pair] [Fintype Edge]
     (δ truth observed : Pair → ℝ) (cutMass length : Edge → ℝ) (f ε : ℝ)
     (hf : 0 < f) (edgeExpansion : scoreGain δ truth = ∑ e, length e * cutMass e)
@@ -83,11 +83,56 @@ theorem midpoint_upper_bound {Pair : Type*}
   sorry
 
 /-- Lemma 7. A common scalar shift disappears from the post-reduction error. -/
-theorem convex_reduction_preserves_error (a b estA estB λ c ε : ℝ)
-    (nonneg : 0 ≤ λ) (atMostOne : λ ≤ 1)
+theorem convex_reduction_preserves_error (a b estA estB «λ» c ε : ℝ)
+    (nonneg : 0 ≤ «λ») (atMostOne : «λ» ≤ 1)
     (errorA : |estA - a| ≤ ε) (errorB : |estB - b| ≤ ε) :
-    |(λ * estA + (1 - λ) * estB - c) -
-      (λ * a + (1 - λ) * b - c)| ≤ ε := by
+    |(«λ» * estA + (1 - «λ») * estB - c) -
+      («λ» * a + (1 - «λ») * b - c)| ≤ ε := by
+  sorry
+
+theorem joint_bounds (k K : ℕ) (hk : 4 ≤ k) (hK : k ≤ K) :
+    radius K < finiteRadius K ∧ finiteRadius K ≤ jointRadius k ∧ finiteRadius K ≤ radius 3 := by
+  sorry
+
+theorem opposite_ports (k : ℕ) (hk : 4 ≤ k) :
+    let i := (k+1)/2 + 1
+    1 ≤ i ∧ i < k ∧
+      (1/2 : ℝ)^(i+1) - (1/2 : ℝ)^(k-i+2) ≤ -cancellation k ∧
+      (1/2 : ℝ)^(i+1) - (1/2 : ℝ)^(i+2) = cancellation k := by
+  sorry
+
+theorem paired_norm {P : Type*} [Fintype P] (a b : P → ℝ) (c : ℝ) (p q : P)
+    (ne : p ≠ q) (ap : a p ≤ -c) (bp : b p = c)
+    (aq : a q = c) (bq : b q ≤ -c) :
+    lOne (fun i => a i + b i) ≤ lOne a + lOne b - 4*c := by
+  sorry
+
+theorem joint_improvement {P : Type*} [Fintype P] (k : ℕ) (hk : 4 ≤ k)
+    (w ε : ℝ) (a b truth observed : P → ℝ)
+    (ma : lOne a = 2 * (2 * primaryMass k + secondaryMass k))
+    (mb : lOne b = lOne a)
+    (ga : 2 * w * primaryMass k ≤ scoreGain a truth)
+    (gb : 2 * w * primaryMass k ≤ scoreGain b truth)
+    (p q : P) (ne : p ≠ q)
+    (ap : a p ≤ -cancellation k) (bp : b p = cancellation k)
+    (aq : a q = cancellation k) (bq : b q ≤ -cancellation k)
+    (error : ∀ i, |observed i - truth i| ≤ ε)
+    (small : ε < w * jointRadius k) :
+    0 < scoreGain a observed ∨ 0 < scoreGain b observed := by
+  sorry
+
+theorem joint_finite_radius {Tree : Type*} [Fintype Tree]
+    (K : ℕ) (hK : 4 ≤ K) (f ε : ℝ) (hf : 0 < f)
+    (truth : Tree) (spr : Tree → Tree → Prop) (score : Tree → ℝ)
+    (moves : ∀ t, t ≠ truth → ∃ k w, 1 ≤ k ∧ k ≤ K ∧ f ≤ w ∧
+      (ε < w * (if k < 4 then radius k else jointRadius k) →
+        ∃ u, spr t u ∧ score u < score t))
+    (error : ε < f * finiteRadius K) :
+    ∀ t, LocallyOptimal spr score t ↔ t = truth := by
+  sorry
+
+theorem radius_limits :
+    Tendsto radius atTop (𝓝 (1/3)) ∧ Tendsto finiteRadius atTop (𝓝 (1/3)) := by
   sorry
 
 end

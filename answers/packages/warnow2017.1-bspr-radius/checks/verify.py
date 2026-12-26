@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact integer certificates for all true-shape/candidate pairs through eight taxa."""
+"""Exact integer certificates for all true-shape/candidate pairs through nine taxa."""
 
 from fractions import Fraction
 from itertools import combinations
@@ -119,7 +119,7 @@ def verify_small(n):
     representatives = {}
     for tree in trees:
         representatives.setdefault(shape(tree), split_masks(tree, n))
-    expected = {4: 1, 5: 1, 6: 2, 7: 2, 8: 4}
+    expected = {4: 1, 5: 1, 6: 2, 7: 2, 8: 4, 9: 6}
     assert len(representatives) == expected[n]
     pairs = list(combinations(range(n), 2))
     cuts = {mask: [i for i, (u, v) in enumerate(pairs) if ((mask >> u) ^ (mask >> v)) & 1]
@@ -203,11 +203,32 @@ def verify_path(k):
     error = a/(2*a + g)
     perturbed = [d - (1 if w > 0 else -1 if w < 0 else 0)*error for w, d in zip(delta, additive)]
     assert sum(w*d for w, d in zip(delta, perturbed)) == 0
+    if k >= 4:
+        # Reverse the path to move the other endpoint into the cherry.
+        def flip(v):
+            if v < 0:
+                return v
+            return 1-v if v < 2 else n+1-v
+
+        reverse = {flip(u): {flip(v) for v in sides} for u, sides in moved.items()}
+        target = split_masks(reverse, n)
+        assert any(split_masks(other, n) == target for other in spr_neighbors(start))
+        eta = [Fraction(x-y, scale) for x, y in zip(masses(start, n), masses(reverse, n))]
+        pairs = list(combinations(range(n), 2))
+        i = (k+1)//2+1
+        p = pairs.index((0, i+2))
+        q = pairs.index((1, k-i+2))
+        c = Fraction(1, 2**(i+2))
+        assert delta[p] <= -c and eta[p] == c
+        assert delta[q] == c and eta[q] <= -c
+        assert sum(abs(x+y) for x, y in zip(delta, eta)) <= 4*(2*a+g-c)
+        assert sum(x*y for x, y in zip(eta, additive)) >= 2*a
+        assert min(Fraction(7, 17), a/(2*a+g-c)) > error
     return error
 
 
 if __name__ == '__main__':
-    exact = {n: verify_small(n) for n in range(4, 9)}
+    exact = {n: verify_small(n) for n in range(4, 10)}
     path = [verify_path(k) for k in range(1, 41)]
     assert all(Fraction(1, 3) < bound <= Fraction(1, 2) for bound in path)
     assert sorted(path, reverse=True) == path

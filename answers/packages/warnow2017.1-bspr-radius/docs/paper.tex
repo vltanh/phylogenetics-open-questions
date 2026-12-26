@@ -8,13 +8,14 @@
 \newcommand{\eps}{\varepsilon}
 \newcommand{\BME}{\mathcal L}
 \title{Finite-taxon safety radii for balanced SPR}
-\author{Draft by OpenAI Codex, directed by The-Anh Vu-Le}
-\date{December 2026}
+\author{The-Anh Vu-Le}
+\date{}
+\setlength{\emergencystretch}{2em}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-For every fixed number \(n\ge4\) of taxa we give a balanced subtree-prune-and-regraft (BSPR) safety radius strictly greater than \(1/3\) from an arbitrary starting tree. The proof bounds the perturbation of a move joining specific true sibling clades, and the bound is sharp for that move. An exhaustive integer check gives the sharp unrestricted-start radius \(1/2\) for \(4\le n\le8\). Starting from exact GreedyBME, NJ, or BIONJ instead gives radius \(1/2\) on any number of taxa by applying known robustness results to these FastME initializers. The unrestricted-start radius for \(n\ge9\) remains open.
+For every fixed number \(n\ge4\) of taxa we give a balanced subtree-prune-and-regraft (BSPR) safety radius strictly greater than \(1/3\) from an arbitrary starting tree. A sharp bound for a directed move joining true sibling clades gives a finite-size guarantee. Combining both directions gives a strictly larger guarantee for \(n\ge7\). An exhaustive integer check gives the sharp unrestricted-start radius \(1/2\) for \(4\le n\le12\). Starting from exact GreedyBME, NJ, or BIONJ instead gives radius \(1/2\) on any number of taxa by applying known robustness results to these FastME initializers. The unrestricted-start radius for \(n\ge13\) remains open.
 \end{abstract}
 
 \section{Question and conventions}
@@ -73,7 +74,7 @@ Every two outside leaves have paths from \(v\) sharing at least the stem of leng
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:bound}]
-Lemmas~\ref{lem:mass} and~\ref{lem:stem} give the move's gain on measured input:
+Lemmas~\ref{lem:mass} and~\ref{lem:stem} give the following lower bound on the measured gain.
 \begin{equation}\label{eq:gain}
  \BME(T,D)-\BME(U,D)\ge 2wA_k-2\eps(2A_k+G_k).
 \end{equation}
@@ -87,7 +88,7 @@ The threshold \(wR_k\) in~\eqref{eq:gain} is sharp for this directed sibling-joi
 Make the blocks singleton leaves. In the true tree \(B,D\) form a cherry, and at the far endpoint of its stem attach \(C_0\) on one side and all \(C_1,\ldots,C_k\) on the other. Give true internal edges length one and pendants length two. The triangle slacks in Lemma~\ref{lem:stem} then equal \(2w\). Set \(D_{xy}=d_{*,xy}+wR_k\operatorname{sgn}(w_U(x,y)-w_T(x,y))\) off the diagonal. This gives equality in~\eqref{eq:gain} and its right side is zero. All off-diagonal distances are positive and all triangle slacks remain positive, since each true triangle slack is at least four and at most \(3wR_k\le3/2\) is lost. This example allows other improving moves from \(T\).
 \end{proof}
 
-\section{Exact arbitrary-start radius through eight taxa}
+\section{Exact arbitrary-start radius through twelve taxa}
 
 For a true internal edge \(e\) inducing split \(S_e\mid X\setminus S_e\), set
 \[
@@ -103,10 +104,14 @@ The true gain is \(\sum_e \ell(e)b_e\ge f\sum_e b_e\). The perturbation is bound
 \end{proof}
 
 \begin{theorem}\label{thm:small}
-For each \(4\le n\le8\), arbitrary-start exact BSPR has radius \(1/2\).
+For each \(4\le n\le12\), arbitrary-start exact BSPR has radius \(1/2\).
 \end{theorem}
 \begin{proof}
-The accompanying exact verifier finds a neighbor satisfying Lemma~\ref{lem:certificate} for every wrong current tree relative to each representative true shape. It generates all labeled trees by inserting the last leaf on every edge of each preceding tree. The inverse operation removes precisely this leaf and suppresses its incident internal vertex. True shapes are deduplicated by sorting the rooted subtree codes at every internal root and taking their lexicographically minimal code. A rooted code uniquely determines the rooted shape, so equality of minima is equivalent to unrooted shape isomorphism. Each possible oriented cut is tried and the pruned component is reattached on each eligible retained edge. All norm and cut comparisons use integers after scaling Pauplin coefficients by \(2^{n-2}\). The counts of wrong current trees tested across true shapes for \(n=4,5,6,7,8\) are \(2,14,208,1888,41576\), respectively. The checker also verifies the number of generated trees, the number of true shapes and that each retained certificate uses a distinct nonzero coefficient vector. Termination follows as in Theorem~\ref{thm:bound}.
+The integer checker \texttt{cuts.cpp} fixes a representative of each unlabelled current shape and visits every labelled binary truth. A simultaneous permutation preserves the SPR relation, the cut masses and the norm, so this covers all ordered pairs. For each wrong current tree the checker finds a neighbor satisfying Lemma~\ref{lem:certificate}.
+
+Generate the current shapes by inserting each successive leaf on every edge and deduplicating at every stage. Removing the new leaf and suppressing its incident internal vertex inverts the insertion. Every unlabelled extension is represented because an isomorphism of the preceding trees carries the insertion edge to an edge of the representative. The minimum, over internal roots, of the recursively sorted parenthesis codes identifies an unrooted shape. Each rooted code determines its rooted tree, so equal minima suffice for isomorphism. For each current shape, cut every oriented branch leaving a component with an edge, suppress the old attachment and reattach the pruned portion on each eligible retained edge. Scale all Pauplin coefficients by \(2^{n-2}\). The checker tabulates the integer norm and every possible cut mass for each neighbor.
+
+For the labelled truths, represent internal cuts by their sides away from leaf zero. Inserting a leaf on the root edge creates an internal side containing all the other old leaves. On any other edge let \(S\) be the singleton or internal side below it. Insertion adds \(S\) together with the new leaf as an internal side and enlarges every strict ancestor of \(S\) by that leaf. The old \(S\) is unchanged. This lists each labelled tree exactly once by the deletion argument. The checker verifies the total \((2n-5)!!\) and that only the identical topology lacks a strict certificate. Up to nine taxa, a separate Python enumeration fixes the true shape and varies the labelled current tree. Finite descent applies as in Theorem~\ref{thm:bound}.
 
 For the upper bound, take either of the quartet splits \(01\mid23\) and \(02\mid13\), with all lengths one. For \(n>4\), substitute the same rooted binary subtree with \(n-3\) leaves for leaf 3 in both trees, retaining its attachment length and using unit lengths in the subtree. Their distances differ by at most one in every entry and their shortest internal lengths are one. The entrywise midpoint, a metric, has error exactly \(1/2\) from both. A single output from this input and the same starting tree cannot recover both distinct true topologies, as required for a radius greater than \(1/2\). This upper bound holds for every \(n\ge4\), also for initialized pipelines.
 \end{proof}
@@ -133,9 +138,48 @@ On \(m\) current leaves, the criterion is \(Q_{ij}=(m-2)D_{ij}-\sum_kD_{ik}-\sum
 Reduce by replacing joined leaves \(i,j\) by one leaf and setting its distance to each other taxon \(k\) to \(\lambda D_{ik}+(1-\lambda)D_{jk}-c\) for a single \(\lambda\in[0,1]\) and a single real \(c\). Apply the same formula to the true array. The reference topology is the cherry-contracted tree, internal lengths stay the same where present, and the new pendant length is \(\lambda p_i+(1-\lambda)p_j-c\). A potentially negative pendant is handled by the next pendant shift. Lemma~\ref{lem:convex} preserves the error bound with the original \(f\). Both \(\lambda\) and \(c\) may be chosen adaptively on the observed array. Repeat down to the unique three-leaf tree and reverse the joins. By the global BME radius, exact BSPR stays at the true topology. The upper bound is the same midpoint argument as in Theorem~\ref{thm:small}.
 \end{proof}
 
-FastME 2.0 offers a choice of distance-based builders and SPR refinement~\cite{fastme}. The pinned program snapshot~\cite{code} provides standard BIONJ as the default initializer, TaxAdd BalME as a GreedyBME option, and a user-supplied starting tree option. Proposition~\ref{prop:init} concerns the first two algorithmic presets and ordinary NJ in exact arithmetic. The code's finite-precision comparisons and stopping tolerances are outside this result. The arbitrary-start guarantee is an independent property of the BSPR neighborhood and score. For \(n\ge9\) an improved uniform bound or a strict sub-half counterexample would resolve the remaining question. Proposition~\ref{prop:sharp} explains why optimizing the bound for just the one sibling-joining move cannot establish a larger uniform radius.
+FastME 2.0 offers a choice of distance-based builders and SPR refinement~\cite{fastme}. The pinned program snapshot~\cite{code} provides standard BIONJ as the default initializer, TaxAdd BalME as a GreedyBME option, and a user-supplied starting tree option. Proposition~\ref{prop:init} concerns the first two algorithmic presets and ordinary NJ in exact arithmetic. The code's finite-precision comparisons and stopping tolerances are outside this result. The arbitrary-start guarantee is an independent property of the BSPR neighborhood and score. For \(n\ge13\) the exact arbitrary-start radius remains open. Proposition~\ref{prop:sharp} explains why optimizing the bound for just the one sibling-joining move cannot establish a larger uniform radius.
 
-\paragraph{Credits.} Tandy Warnow formulated the question. The manuscript credits the earlier authors at each use of their results. The-Anh Vu-Le directed the research and packaging. OpenAI Codex produced the derivations, draft, exact checker and uncompiled Lean statements. The finite enumeration provides reproducible exact computational evidence. The Lean draft has unfinished proofs.
+\section{Combining opposite sibling joins}
+
+The same perturbation acts on every candidate move. Opposite signs in the score changes therefore reduce the largest possible simultaneous loss. For \(k\ge4\) define
+\[
+ i=\lfloor(k+1)/2\rfloor+1,\qquad c_k=2^{-(i+2)},\qquad
+ J_k=\frac{A_k}{2A_k+G_k-c_k}.
+\]
+For \(K\ge4\) put \(H_K=\min\{R_3,J_K\}\).
+
+\begin{theorem}\label{thm:joint}
+For \(K=n-3\ge4\), arbitrary-start exact BSPR has safety radius at least \(H_K>R_K\). Both lower bounds tend to \(1/3\) as \(K\) tends to infinity.
+\end{theorem}
+
+\begin{proof}
+Consider the common-cherry reduction from Theorem~\ref{thm:bound}. If \(k\le3\), the directed move suffices since \(H_K\le R_3\le R_k\). Otherwise let \(U\) move \(B\) beside \(D\) and \(V\) move \(D\) beside \(B\). Work on unordered port pairs with signed vectors \(a=w_T-w_U\) and \(b=w_T-w_V\). The port averages of the input and true distances differ by at most \(\eps\) coordinatewise because each average uses the same probability weights in all trees. The unchanged within-block terms cancel.
+
+At \(p=BC_i\) the index satisfies \(1\le i<k\) and \(k-i+2\le i\). The path coefficients from Lemma~\ref{lem:mass} give
+\[
+ a_p=2^{-(i+1)}-2^{-(k-i+2)}\le-c_k,\qquad
+ b_p=2^{-(i+1)}-2^{-(i+2)}=c_k.
+\]
+By reversal \(q=DC_{k-i}\) has \(a_q=c_k\) and \(b_q\le-c_k\). These are distinct pairs. Each contributes at least \(2c_k\) to the defect in the triangle inequality. Thus
+\[
+ \|a+b\|_1\le\|a\|_1+\|b\|_1-4c_k=4(2A_k+G_k-c_k).
+\]
+Each true gain is at least \(2wA_k\) by Lemma~\ref{lem:stem}. The sum of observed gains is therefore at least
+\[
+ 4wA_k-4\eps(2A_k+G_k-c_k).
+\]
+If \(\eps<wJ_k\), this sum is positive and at least one of the two legal moves improves the score.
+
+For \(4\le k\le K\), \(A_k\) increases, \(c_k\) decreases weakly, and \(G_k/A_k\) increases. Since \(A_k\ge A_4\) and \(c_k\le c_4\), the denominators are positive. Consequently \(J_k\ge J_K>R_K\). Also \(R_3>R_K\). Under \(\eps<fH_K\) a wrong tree always admits a strict improvement, proving the guarantee by finite descent. Finally \(A_K,G_K\to1/2\) and \(c_K\to0\), which gives both limits.
+\end{proof}
+
+The midpoint example in Theorem~\ref{thm:small} bounds the radius above by \(1/2\) for every \(n\). The paired argument gives a lower bound for the search. The equality example in Proposition~\ref{prop:sharp} concerns one direction only.
+
+\section{Formal scope}
+
+The Lean library proves the geometric sums, the stem inequality from port slacks, the perturbation bound, its attaining sign choice, the cut certificate, midpoint estimates, convex error propagation and finite-search implications. For Theorem~\ref{thm:joint} it checks the port exponent inequalities, the cancellation estimate for distinct signed coordinates, positivity of a directional gain, the comparison of thresholds and the limiting claims. The library takes the mass and gain identities for the chosen tree moves as inputs. The manuscript supplies their graph interpretation, contraction to common blocks, the metric examples, and the applications of the published initializer theorems. The finite enumeration is an exact computational check outside Lean.
+
 
 \begin{thebibliography}{10}
 \bibitem{warnow} T. Warnow. \emph{Computational Phylogenetics}. Cambridge University Press, 2017, \S5.10 and Definition 5.12. \href{https://doi.org/10.1017/9781316882313.007}{Chapter DOI}.

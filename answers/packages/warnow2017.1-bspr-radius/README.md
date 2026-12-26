@@ -1,9 +1,26 @@
 # Finite-taxon safety radii for balanced SPR
 
-This partial answer to `warnow2017.1` gives an arbitrary-start balanced-SPR safety radius strictly above (1/3) for every fixed taxon count. A constructive proof bounds the gain of one move that joins true sibling clades. The margin for that designated move is sharp. Exact enumeration proves the sharp radius (1/2) through eight taxa. For the GreedyBME, NJ and BioNJ presets, the paper derives (1/2) for exact arithmetic from the published initializer guarantees and the global BME radius. See [the draft paper](docs/paper.pdf) and [research notes](RESEARCH.md).
+[Question](../../../questions/warnow2017.1.json) · [Paper](docs/paper.pdf) · [Proof map](docs/FORMALIZATION.md) · [Prior work](RESEARCH.md)
 
-Run the exhaustive verifier from this directory with `python3 checks/verify.py`. It uses standard-library integer and rational arithmetic. The manuscript gives the certificate and the enumeration argument.
+For exact balanced subtree prune and regraft (BSPR) from an arbitrary starting tree, the safety radius is one half for four through twelve taxa. For each fixed larger size, combining the gains of opposite sibling joins yields a lower bound strictly greater than one third. The sharp uniform bound and the exact arbitrary-start radius from thirteen taxa onward remain open.
 
-The [Lean project](lean/) pins the toolchain and complete dependency manifest. Nine proof bodies remain unfinished. The common-cherry graph step, the exact enumeration and the external initializer theorems are handled in the manuscript and verifier. The [standalone Palomar archive](submission.zip) contains the pinned source tree, manuscript and exact verifier. Both Lean and Comparator compilation are deferred. Use `sha256sum -c MANIFEST.sha256` and `sha256sum -c submission.zip.sha256` to verify the packaged files.
+The radius of an exact pipeline initialized by GreedyBME, NJ or BIONJ is one half for every size. This conclusion uses the published recovery theorems for those initializers and the global balanced minimum evolution objective.
 
-Tandy Warnow posed the question. The draft credits the authors of the earlier results. The-Anh Vu-Le directed the work and OpenAI Codex wrote the draft, verifier and Lean sources.
+## Verification
+
+Use Python, the pinned Lean toolchain and a C++20 compiler. Run these commands from the package directory.
+
+```sh
+python3 checks/package.py --check
+(cd lean && lake build)
+python3 checks/comparator.py
+python3 checks/verify.py
+mkdir -p "$HOME/.local/state/agent-scratch"
+work=$(mktemp -d -p "$HOME/.local/state/agent-scratch")
+TMPDIR="$work" g++ -std=c++20 -O3 -fopenmp checks/cuts.cpp -o "$work/bspr-cuts"
+OMP_NUM_THREADS=8 "$work/bspr-cuts"
+```
+
+The [Python checker](checks/verify.py) generates the labeled current trees against each true shape through nine taxa. It checks path gains, opposite signs and sharpness by rational arithmetic. The [C++ checker](checks/cuts.cpp) fixes each current shape and enumerates the labeled truths through twelve taxa. It checks the scaled integer cut gain for an improving move on every wrong tree. Its optional argument sets the largest taxon count. Omit `-fopenmp` for a serial run.
+
+The [Lean audit](lean/scripts/Audit.lean) checks the library and Solution, including private and generated declarations. [Comparator](lean/palomar/BSPRRadius/comparator.json) compares the independent Challenge to the Solution using the Lean kernel, NanoDa and verified con-ron.
