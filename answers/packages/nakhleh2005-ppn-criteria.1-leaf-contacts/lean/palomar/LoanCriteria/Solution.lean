@@ -1,0 +1,39 @@
+import LoanCriteria.Defs
+
+namespace LoanCriteriaSolution
+open LoanCriteria
+
+theorem colored_history_minimum {L V S : Type*} [Fintype L] [Fintype S]
+    (adj : V → V → Prop) (contacts : L → L → Prop)
+    (symmetric : Symmetric contacts) (parent : L → V) (tip : L → S)
+    (observed : Function.Surjective tip) (color : V → S) (budget : ℕ) :
+    (∃ loanParent, TerminalHistory adj contacts parent tip color loanParent ∧
+      loanCount loanParent ≤ budget) ↔
+    ComponentConditions adj contacts parent tip color ∧
+      predictedLoans parent tip color ≤ budget := by
+  sorry
+
+theorem five_leaf_frontier :
+    (∀ A : Finset (Fin 5 × Fin 5), sortedEdges A → A.card ≤ 2 →
+      ∀ budget, ¬ fitsUnder fiveParents fiveCharacters A budget) ∧
+    (∀ A : Finset (Fin 5 × Fin 5), sortedEdges A → A.card ≤ 3 →
+      ¬ fitsUnder fiveParents fiveCharacters A 5) ∧
+    (∃ A : Finset (Fin 5 × Fin 5), sortedEdges A ∧ A.card = 3 ∧
+      fitsUnder fiveParents fiveCharacters A 6) ∧
+    (∃ A : Finset (Fin 5 × Fin 5), sortedEdges A ∧ A.card = 4 ∧
+      fitsUnder fiveParents fiveCharacters A 4) := by
+  sorry
+
+theorem six_leaf_unique_two (A : Finset (Fin 6 × Fin 6))
+    (sorted : sortedEdges A) (bound : A.card ≤ 2) (budget : ℕ) :
+    fitsUnder sixParents sixCharacters A budget ↔
+      A = {(0, 3), (0, 4)} ∧ 4 ≤ budget := by
+  sorry
+
+theorem six_leaf_three :
+    (∀ A : Finset (Fin 6 × Fin 6), sortedEdges A →
+      ¬ fitsUnder sixParents sixCharacters A 2) ∧
+    fitsUnder sixParents sixCharacters {(0, 3), (0, 4), (2, 5)} 3 := by
+  sorry
+
+end LoanCriteriaSolution

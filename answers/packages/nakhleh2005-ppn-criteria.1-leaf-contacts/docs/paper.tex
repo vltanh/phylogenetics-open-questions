@@ -1,0 +1,259 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Contact edges and borrowing events in perfect linguistic phylogenetic networks}
+\author{OpenAI Codex}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+On a fixed genetic tree with terminal contacts, the minimum number
+of network contacts and the minimum number of borrowing events
+can disagree. Five languages suffice for a strict conflict.
+With six languages, the minimum occurs at two contacts and its
+borrowing score can approach twice the global optimum. We
+give an exact coloring and connectivity calculation of loan
+parsimony and use it to compute the contact-budget tradeoff.
+\end{abstract}
+
+\section{Source and scope}
+Nakhleh, Ringe, and Warnow \cite[\S3, pp.~390--392]{nrw}
+define three criteria for a perfect phylogenetic network (PPN):
+the number of characters incompatible with the underlying
+genetic tree, the number of contact edges in the network, and
+the number of borrowing events explained by those edges.
+Section~7, p.~408 asks how to resolve conflicts among the
+criteria. Appendix~A, Theorem~1 provides an exact search that
+first minimizes the number of contact edges for a fixed tree.
+Nakhleh's dissertation defines weakly acyclic linguistic
+networks in Definition~12.1.1. Its Theorem~19 tests
+compatibility by enumerating displayed trees, and
+Theorem~20 searches for a minimum contact increment
+\cite[pp.~194--195, 201 and 204--205]{thesis}.
+The authors find an Indo-European candidate that simultaneously
+minimizes their criteria within their examined networks.
+
+We study their fixed-tree setting with contacts restricted to
+pairs of terminal lineages. Each edge can be unused for a character,
+or it can be used in either direction by replacing the recipient's
+genetic parent edge. The choices must yield a rooted tree on
+which that character is convex. This is the specialization
+to leaf endpoints of the three resolutions in
+\cite[\S3, Fig.~4 and Appendix~A]{nrw}. There is no directed cycle containing a genetic edge, so
+this host meets the dissertation's weak acyclicity condition.
+The genetic edges between internal vertices therefore stay in every displayed tree.
+A contact transmits one state to its recipient, and each use
+counts separately across characters. Leaf states are fully
+observed. A contact can be permitted or prohibited in advance.
+The examples permit every pair of terminal lineages.
+Earlier parsimony methods for networks with horizontal transfer
+minimize substitution scores on displayed trees \cite{jnp};
+our objective requires a convex history and counts its contact
+transmissions.
+
+\section{Loan score on a given network}
+Let $T$ have leaf set $L$ and internal tree $I$.
+Write $p(x)$ for the genetic parent of leaf $x$.
+Fix a character $c:L\to R$ taking every state in the finite
+set $R$. For a set $A$ of terminal contacts, let $G_s$ be the
+graph on leaves of state $s$, with the same-state contacts
+of $A$ as edges. We call a leaf of state $s$ a match if its
+parent in $I$ has state $s$.
+
+\begin{theorem}\label{thm:score}
+Consider a coloring of the internal vertices by states in $R$.
+A convex character history with that coloring exists if and
+only if all three conditions hold.
+\begin{enumerate}
+\item The internal vertices of each state present in $I$
+form a connected subtree.
+\item For a state present in $I$, every component of $G_s$
+contains a match.
+\item For a state absent from $I$, $G_s$ is connected.
+\end{enumerate}
+If these conditions hold, its minimum number of borrowing
+events is the number of leaves that fail to match, minus the
+number of states absent from $I$. Minimizing over internal
+colorings gives the exact loan score. An empty minimum
+signifies incompatibility.
+\end{theorem}
+\begin{proof}
+In a rooted tree, convexity means connectedness of every state
+class. The internal tree stays intact, so a state occupying
+two internal vertices must occupy their connecting path.
+A displayed history can be normalized to use no contact
+between different states. If a contact enters a leaf with
+another state, that incoming edge is the unique entrance to
+the new state. Substitute the leaf's genetic parent; the
+parent is internal and so lies outside the leaf's descendant
+tree. The state classes remain connected, and the change
+removes a contact from the solution. The same argument applies
+if a state change on a contact was counted as a fresh origin.
+
+In the normalized history, all contacts used for state $s$ are
+inside $G_s$. If $s$ already occupies part of $I$, every
+component of $G_s$ must attach to $I$ through a genetic edge
+to a match to avoid another origin. If $s$ is absent from $I$,
+only one origination is allowed; all of its leaves must be in
+one component of $G_s$. All nonmatches must borrow, with one
+exception for each absent state, namely its founding leaf.
+For sufficiency, take in each component for a present state
+a spanning forest with every tree rooted at one match, and with
+every match serving as a root. Such a forest can be obtained by
+searching in the component starting from all its matches.
+For an absent state, take a spanning tree with any leaf as root.
+Orient forest edges away from roots and retain genetic edges
+for the roots. The internal tree together with the resulting
+forests is a rooted tree, and each state is connected. The
+number of substituted parent edges attains the stated count.
+\end{proof}
+
+The number of borrowed characters equals the number that
+are incompatible with $T$. In fact the compatible characters
+can use a genetic-only history. Consequently, on any
+perfect network with $p$ contacts and $b$ tree-incompatible
+characters its loan score lies between $b$ and $pb$.
+The upper bound follows because each contact can be used at
+most once in a history. This comparison concerns the three
+objectives in the original formulation on a fixed genetic
+tree.
+
+For a fixed number $r=|R|$ of states, Theorem~\ref{thm:score}
+gives a polynomial scoring algorithm. Cut at most $r-1$
+internal edges and assign distinct states to the resulting
+components. Every admissible coloring arises this way. The
+number of choices is at most
+$\sum_{j=1}^r\binom{|I|-1}{j-1}r!/(r-j)!$.
+Each test takes $O(n+|A|)$ by computing same-state components
+and counting matches. For binary characters there are two
+monochromatic colorings and two colorings for each single
+internal cut.
+
+Binary scoring also admits an $O(n\log n+|A|)$ implementation.
+Root $I$ and consider the cut just above vertex $v$.
+For each state, store how many components of $G_s$ have
+at least one parent in the subtree at $v$, and how many
+have all their parents there. The latter is a subtree sum
+of indicators at the lowest common ancestor of each component's
+parent list. For the former, sort each list by preorder and
+put a $+1$ at every parent and a $-1$ at the LCA of each
+consecutive pair. The parents in any subtree form an interval
+of the list, and the posted sum is one exactly when the
+interval is nonempty. A single subtree sum of the aggregated
+lists supplies the statistic at every cut. Preorder sorting
+and logarithmic LCA queries meet the stated time bound.
+A cut with state $0$ below $v$ is feasible if all state-$0$
+components intersect the subtree and no state-$1$ component
+has all parents there. Interchange the labels to handle the
+other orientation. Subtree counts of leaf states give the
+number of nonmatches in either case. Monochromatic cases are
+tested directly.
+
+\section{Conflicts and the tradeoff}
+Let $E$ be the complete allowed contact list. For a feasible
+network $A\subseteq E$ write $L(A)$ for its total loan score.
+It is nonincreasing as contacts are added. A decision maker
+can set a contact budget $p$ and report
+\[
+   F(p)=\min_{\substack{A\subseteq E\\ |A|\le p}} L(A).
+\]
+Its finite strict drops give exactly the nondominated pairs
+of contact number and loan score. For each budget this is
+an exact search over $\sum_{j\le p}\binom{|E|}{j}$ networks
+using Theorem~\ref{thm:score}. Choices of budget or of
+relative objective costs remain historical or statistical
+inputs to this procedure.
+
+\begin{theorem}\label{thm:conflict}
+Five is the smallest number of languages supporting a
+strict conflict in the terminal-contact setting with all
+contacts allowed and complete binary characters. With six
+languages and two contacts as the minimum perfect-network
+size, the ratio of the best two-contact loan score to the
+global best loan score can approach two.
+\end{theorem}
+\begin{proof}
+For five leaves numbered $0,\ldots,4$, use the genetic tree
+with internal path $v_0v_1v_2$ and respective leaf sets
+$\{0,1\},\{2\},\{3,4\}$ at those vertices. Give the states
+equal to one on
+$\{1,3\}$, $\{1,2,3\}$, $\{1,4\}$, and $\{1,2,4\}$.
+All four patterns are incompatible with the genetic tree.
+For at most four leaves, every nontrivial incompatible
+binary character specifies one of the two alternate
+quartet splits, and each can be made convex in one borrowing and needs at least one. With both alternate patterns present,
+two contacts by themselves suffice to realize both optima.
+If a one-contact network ever fits both, each score would
+already be one. This proves minimality.
+
+For six leaves numbered $0,\ldots,5$, use an internal path of
+four vertices. Their attached leaf sets, in order, are
+$\{0,1\}$, $\{2\}$, $\{3\}$, and $\{4,5\}$.
+The three state-one sets are $\{1,2,3\}$, $\{2,5\}$, and
+$\{1,2,4,5\}$. Each is incompatible with the genetic tree.
+Here are the contact-budget checks for the two examples. To
+reproduce them, take, for each example and each contact set of
+the given size, the two constant internal colorings and both
+orientations of each path cut. Keep a coloring if each induced
+same-state contact component satisfies Theorem~\ref{thm:score},
+take the smallest score for each character, and then sum.
+The accompanying checker also enumerates the displayed trees
+by independent orientation and parent substitution.
+
+\[
+\begin{array}{c r r r}
+\toprule
+ \text{Leaves} & \text{Contacts} & \text{Perfect networks} &
+             \text{Minimum loan score}\\
+\midrule
+ 5 & 0,1,2 & 0 & \text{infeasible}\\
+ 5 & 3 & 4 & 6\\
+ 5 & 4 & 34 & 4\\
+ 6 & 0,1 & 0 & \text{infeasible}\\
+ 6 & 2 & 1 & 4\\
+ 6 & 3 & 25 & 3\\
+\bottomrule
+\end{array}
+\]
+For five leaves the four-contact set
+$\{03,04,13,14\}$ attains four events.
+For six leaves the unique two-contact network uses $03,04$
+and has event counts $(1,2,1)$. The contacts $04,25,03$
+attain $(1,1,1)$. Repeat the second character $t$ times,
+keeping the first and third once. Then the minima are
+$2t+2$ at two contacts and $t+2$ globally. Their ratio tends
+to two. The general upper bound $L(A)\le pb$ and lower
+bound $L(A)\ge b$ show the factor is sharp for $p=2$.
+\end{proof}
+
+These results give an explicit conflict and resolve the
+comparison conditional on a specified contact budget.
+They leave optimization over genetic trees, contacts on
+earlier branches, and empirical choice of tradeoff open.
+
+\section*{Attribution}
+Luay Nakhleh, Don Ringe, and Tandy Warnow posed the question.
+OpenAI Codex developed the draft, exact checks, and Lean
+statements under vltanh's direction. Lean and Comparator
+compilation were deferred.
+
+\begin{thebibliography}{9}
+\bibitem{nrw} L.~Nakhleh, D.~Ringe, and T.~Warnow.
+Perfect phylogenetic networks: A new methodology for
+reconstructing the evolutionary history of natural languages.
+\emph{Language} 81(2):382--420, 2005.
+\href{https://doi.org/10.1353/lan.2005.0078}{doi:10.1353/lan.2005.0078}.
+\bibitem{jnp} G.~Jin, L.~Nakhleh, S.~Snir, and T.~Tuller.
+Inferring phylogenetic networks by the maximum parsimony
+criterion: A case study.
+\emph{Molecular Biology and Evolution} 24(1):324--337, 2007.
+\href{https://doi.org/10.1093/molbev/msl163}{doi:10.1093/molbev/msl163}.
+\bibitem{thesis} L.~Nakhleh. \emph{Phylogenetic Networks}.
+Ph.D. dissertation, University of Texas at Austin, 2004.
+\href{https://www.researchgate.net/publication/37255405_Phylogenetic_networks}{Author copy}.
+\end{thebibliography}
+\end{document}
