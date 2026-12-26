@@ -1,0 +1,165 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\VReach}{\rightsquigarrow_F}
+\newcommand{\Reach}{\rightsquigarrow}
+\newcommand{\supp}{\operatorname{supp}}
+\title{A ghost-completion construction for event-labeled gene trees with horizontal transfer}
+\author{The-Anh Vu-Le}
+\date{Research draft, 29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Hellmuth, Huber and Moulton ask for a theory extending their TreeNet reconciliation framework beyond speciation and duplication to horizontal gene transfer. We give a constructive existence theorem for arbitrary finite, possibly nonbinary observed event-labeled gene trees with transfer. Delete the transfer edges, replace each deleted outgoing edge by a terminal occurrence of a vertically descended species, join the resulting components below a crown, and fold terminal occurrences by species. This produces a planted species network with parallel arcs allowed, as in the source's network definition. It has at most $s$ hybrid vertices, all immediately above leaves, and reticulation number exactly $g+t-s$, where $g$ is the number of gene leaves, $t$ the number of transfer edges, and $s$ the number of species. The induced reconciliation preserves vertical ancestry, separates speciation images by distinct successor vertices, and maps every transfer to incomparable positions. Explicit rational dates place each transfer simultaneously on its donor and recipient arcs. The original research question is marked \textbf{Partial}: simple-network construction, parsimony and inference remain open. The Lean files are complete source drafts, not compiled or kernel checked.
+\end{abstract}
+
+\section{Question, previous work and scope}
+
+This paper addresses catalogue question \texttt{hellmuth2019.4}, the last paragraph of the outlook in Hellmuth, Huber and Moulton~\cite{HHM}. Their TreeNet model reconciles speciation/duplication-labelled gene trees with species networks, allowing parallel arcs. They explicitly ask for an extension accommodating horizontal gene transfer (HGT). Gene-tree reconciliation with a species \emph{tree}, including informative triples and time consistency, was developed in~\cite{Hellmuth17,Nojgaard18}; reconstruction of an unknown time-consistent species tree is polynomial~\cite{Lafond20}. Our host is a network, and our contribution is a finite construction of such a host together with its reconciliation and dates.
+
+We retain the source's network conventions. Arcs have identities and may share endpoints; an outdegree counts arcs. A planted root has indegree zero and outdegree one, and its child has indegree one and outdegree at least two. Each other non-leaf vertex is either a tree vertex of indegree one and outdegree at least two, or a hybrid vertex of indegree at least two and outdegree one. Species label the indegree-one leaves bijectively. The graph is finite and acyclic, and every vertex is reachable from the planted root.
+
+The result below is a general existence theorem in this precise model. It does not prove that the constructed network is parsimonious, multi-arc free, binary, or identifiable from data. Dates are strictly increasing along all network arcs. This is a time-consistent reconciliation into a dated DAG; it is not the different convention of a temporal network that assigns equal dates to hybrid-parent events. No claim of an optimal inference method or exhaustive novelty certification is made.
+
+\section{Inputs and reconciliation}
+
+Let $T$ be a rooted finite gene tree, with $g$ leaves, whose internal vertices have at least two children. Each internal vertex is labelled $S$, $D$ or $H$ (speciation, duplication or transfer). Each leaf $v$ has a species label $\sigma(v)$, and all $s$ species occur. A set $E_H$ of $t\geq1$ transfer edges is given. Only $H$ vertices have outgoing transfer edges, and every $H$ vertex has both an outgoing transfer edge and a non-transfer child. Let $F=T-E_H$, retaining vertices and event labels.
+
+Every vertex has a vertically descended gene leaf: repeatedly follow a non-transfer child until a leaf is reached. Write
+\[
+ C(v)=\{\sigma(l):l\text{ is a leaf and }v\VReach l\}.
+\]
+We impose the established observability conditions of~\cite{Hellmuth17}: at a speciation $u$, some distinct children $v,w$ satisfy $C(v)\cap C(w)=\varnothing$; at every transfer edge $u\to v$, $C(u)\cap C(v)=\varnothing$. These conditions are assumptions on the input, not properties of the constructed host.
+
+For a network $N$, positions are its vertices and its individual arcs. Form the incidence subdivision by replacing each arc $a:x\to y$ with $x\to a\to y$. Reachability in this subdivision defines the order of positions. It is precisely the usual vertex--arc ancestry order, including the distinction between parallel arcs. We call two positions incomparable if neither reaches the other.
+
+An HGT--TreeNet reconciliation maps gene leaves to their species, speciations to network vertices, and duplications/transfers to network arcs. It preserves strict vertical ancestry whenever an endpoint is a speciation; weak ancestry suffices between duplication/transfer events. A speciation vertex must separate the head positions of some two child images along paths with \emph{different first successor vertices}. This is the $Q_N^2$ condition of~\cite{HHM}, not a test that merely finds two distinct parallel arcs. Every transfer edge must have incomparable endpoint images. With $E_H$ empty, these conditions are exactly the source's TreeNet conditions. Our construction actually preserves strict ancestry between \emph{every} pair of distinct vertically comparable gene vertices.
+
+A dated reconciliation has increasing dates on all gene edges, increasing dates on all network arcs, equal gene/network dates at speciations and leaves, and an event date strictly inside the arc carrying each duplication or transfer. For clarity we also identify an actual recipient arc that contains the donor transfer date. This strengthens the endpoint conditions alone by supplying a contemporaneous landing position.
+
+\section{Construction and theorem}
+
+For every transfer edge $u\to v$, choose a gene leaf $l_v$ vertically below $u$ and let $c_v=\sigma(l_v)$. Delete that edge and add a new terminal occurrence labelled $c_v$, attached to $u$. These auxiliary occurrences are called ghosts; they are not extra species or observed genes. Hang the roots of all $t+1$ components under a new crown $q$, and add the planted arc $p\to q$.
+
+Let $m_a$ be the number of original and ghost terminal occurrences labelled $a$. If $m_a=1$, retain that terminal as the species leaf $a$. If $m_a\geq2$, replace all its occurrences by one hybrid $h_a$ and one leaf $a$: each old terminal arc becomes an arc into $h_a$, and add $h_a\to a$. Keep the identities of all arcs, including any parallel pair.
+
+The original internal vertices remain distinct. Write $e_v$ for the arc entering the retained copy of an internal gene vertex $v$. Map an $S$ event to this retained vertex and a $D$ or $H$ event to $e_v$. Map each gene leaf to its species leaf. Denote the map by $\mu$.
+
+\begin{theorem}[Ghost-completion extension]\label{thm:main}
+For every input above, the construction is a species network and $\mu$ is an HGT--TreeNet reconciliation. It has at most $s$ hybrid vertices, all terminal, and
+\[
+ r(N)=\sum_{a}(m_a-1)=g+t-s.
+\]
+There are explicit rational gene and species dates making the reconciliation time-consistent. At every transfer $u\to v$, its donor arc and the original incoming arc of the component root $v$ both contain the date of $u$.
+\end{theorem}
+
+\subsection{Graph validity and counts}
+
+\begin{lemma}[Degrees and acyclicity]\label{lem:graph}
+The constructed graph satisfies every network degree condition and is acyclic and rooted at $p$.
+\end{lemma}
+\begin{proof}
+The crown has one incoming arc and $t+1\geq2$ outgoing arcs. Every original internal vertex retains indegree one. Each deleted outgoing transfer arc is replaced by exactly one outgoing ghost arc, so its outdegree is unchanged from $T$ and is at least two. Folding does not change the number of these outgoing arcs. For species $a$ with $m_a\geq2$, $h_a$ has indegree $m_a$ and outdegree one, and its leaf has indegree one. If $m_a=1$, the species leaf has its one original incoming arc. All species leaves have outdegree zero. The planted root has degrees $(0,1)$.
+
+Let $d(v)$ be any nonnegative integer depth increasing strictly on original tree edges, with root depth zero, and $D=\max_v d(v)$. Ordinary tree depth is one such choice. Give $p,q$, original internal vertices, hybrids and leaves ranks $0,1,d(v)+2,D+3,D+4$, respectively. Every arc increases rank: the only arcs between retained internal vertices are original non-transfer parent--child arcs. Thus no directed cycle exists. Every vertex other than $p$ has positive indegree. Following incoming arcs backwards strictly decreases rank and must end at $p$, proving root reachability.
+\end{proof}
+
+There is one hybrid for each species whose multiplicity exceeds one, hence at most $s$. There are $g+t$ terminal occurrences and every species has at least one, so
+\[
+ \sum_a(m_a-1)=\sum_a m_a-s=g+t-s.
+\]
+These are the actual hybrid indegree excesses established in Lemma~\ref{lem:graph}. This also equals $|E(N)|-|V(N)|+1$ by summing indegrees in the rooted graph. Large indegrees and parallel arcs are permitted; replacing $r(N)$ by a count of hybrid vertices would give a different quantity.
+
+\subsection{Paths and transfer incomparability}
+
+\begin{lemma}[Internal paths and species support]\label{lem:paths}
+If an original internal vertex $u$ reaches an original internal vertex $v$ in $N$, then $u\VReach v$. If an original internal vertex $u$ reaches species leaf $a$, then $a\in C(u)$.
+\end{lemma}
+\begin{proof}
+An arc entering an original internal vertex is its original incoming arc. It either comes from the crown, or is an original non-transfer arc inside one component of $F$. No original internal vertex can reach the crown, and arcs leaving terminal hybrids or species leaves cannot return to original internal vertices. Thus every path between such vertices uses only original vertical edges.
+
+For the support assertion, associate $C(u)$ to each original internal vertex, $\{a\}$ to $h_a$ and to leaf $a$, and the full species set to $p,q$. The set at an arc's head is contained in the set at its tail. This holds for original vertical arcs by descendant containment, and for a ghost arc because its species was chosen vertically below its tail. It is immediate at terminal, crown and planted arcs. Inclusion composes along paths; reaching leaf $a$ therefore implies $a\in C(u)$.
+\end{proof}
+
+\begin{lemma}[Transfer positions]\label{lem:transfer}
+For every transfer edge $u\to v$, $\mu(u)$ and $\mu(v)$ are incomparable.
+\end{lemma}
+\begin{proof}
+Project a position to itself if it is a vertex and to its head if it is an arc. Reachability of positions implies reachability of their projections in $N$. The projection of $\mu(u)=e_u$ is the retained internal vertex $u$.
+
+If $v$ is internal, its image projects to $v$. A path $u\Reach v$ would, by Lemma~\ref{lem:paths}, be a vertical path in $F$. But $v$ is a component root because its incoming original edge is a transfer, and $u\ne v$. The reverse path $v\Reach u$ is impossible because ranks of original internal vertices follow original depths, and $d(v)>d(u)$.
+
+If $v$ is a gene leaf with species $a$, a path $u\Reach a$ would imply $a\in C(u)$ by Lemma~\ref{lem:paths}. Since $a\in C(v)$, this contradicts transfer observability. A path from species leaf $a$ back to $u$ is impossible because the leaf has outdegree zero. Both possible position comparisons are therefore excluded.
+\end{proof}
+
+\subsection{Vertical ancestry and speciation separation}
+
+\begin{lemma}[Reconciliation conditions]\label{lem:reconciliation}
+The map $\mu$ satisfies the leaf, event, vertical ancestry, speciation separation and transfer conditions.
+\end{lemma}
+\begin{proof}
+Leaf and event types hold by definition. For a non-transfer gene edge $u\to v$, travel from $\mu(u)$ to the retained vertex $u$ (possibly a zero-length step), then across the original incoming arc of $v$, and finally to $\mu(v)$. If $v$ is a leaf, the final step may include the terminal hybrid arc. This is a nonempty forward path in the incidence subdivision. Its rank strictly increases, so the endpoint images differ. Concatenation proves strict vertical ancestry for every pair of distinct vertically comparable vertices.
+
+For a speciation $u$, choose children $v,w$ with disjoint nonempty supports. Their original arcs still leave $u$ because only $H$ vertices have transfer children. The heads of these two arcs are different. If both children are internal they are distinct retained vertices; if exactly one is internal, it is different from every terminal target. If both are leaves, equality of their folded targets would force the same species and violate disjointness. More generally, equal original targets imply overlapping vertical supports. From these distinct successor vertices, the original paths just described reach the heads of $\mu(v),\mu(w)$. This proves the source's distinct-successor separation requirement. Lemma~\ref{lem:transfer} proves the transfer condition.
+\end{proof}
+
+\subsection{Explicit dates}
+
+Assign all gene leaves date $2D+5$ and each internal gene vertex date
+$\gamma(v)=2d(v)+2$. Assign network dates
+\[
+ \tau(p)=-1,\quad \tau(q)=0,\quad
+ \tau(v)=\begin{cases}2d(v)+2,&v\text{ is }S,\\2d(v)+\tfrac52,&v\text{ is }D\text{ or }H,\end{cases}
+\]
+and $\tau(h_a)=2D+4$, $\tau(a)=2D+5$.
+
+\begin{lemma}[Dating and contemporary landing]\label{lem:time}
+These dates increase on every gene edge and network arc, agree at speciations and leaves, and place each $D/H$ event strictly inside its assigned arc. For a transfer $u\to v$, date $\gamma(u)$ lies inside both $e_u$ and the original arc entering the component rooted at $v$.
+\end{lemma}
+\begin{proof}
+Original integer depths increase by at least one on gene edges. The maximum $D$ puts every original internal event before the terminal dates. Along a vertical internal network arc, the depth contribution increases by at least two and its possible half-unit offset cannot reverse the inequality. Crown, terminal and ghost arcs also strictly increase dates. For a $D/H$ event $u$, the head of $e_u$ has date $\gamma(u)+1/2$, while its tail is either the crown or an original parent at date at most $2d(u)-1/2$. Hence $\gamma(u)$ is strictly inside $e_u$.
+
+The recipient's original incoming arc has tail $q$, because the transfer edge was deleted. Its head is either the retained internal vertex $v$, dated after $\gamma(u)$ because $d(v)\geq d(u)+1$, or a terminal target dated at least $2D+4$. Its tail date is zero, before every internal gene event. Thus the same date $\gamma(u)$ lies inside the recipient arc. Agreement at speciations and leaves follows directly from the formulas.
+\end{proof}
+Lemmas~\ref{lem:graph}--\ref{lem:time}, together with the count calculation, prove Theorem~\ref{thm:main}.
+
+\section{Formal correspondence and executable construction}
+
+The Lean input is an actual finite parent map with event labels, transfer flags, species labels, depths and heights. Its conditions are the rooted-tree and observability assumptions stated above. A vertical leaf is proved to exist by height induction; the ghost label is chosen from that proved witness. The target graph has explicit vertex and arc datatypes and source/target functions. No reconciliation, finished host skeleton, graph validity, path theorem, or timing conclusion is assumed in an input structure.
+
+\begin{center}\small
+\begin{tabular}{p{.37\linewidth}p{.55\linewidth}}
+\toprule
+Paper claim & Lean declaration in \texttt{GhostTransfer}\\
+\midrule
+Vertical-leaf existence & \texttt{vertical\_leaf}\\
+Lemma~\ref{lem:graph} & \texttt{network\_valid}\\
+Hybrid bound and exact excess & \texttt{hybrid\_bound}, \texttt{graph\_reticulation\_exact}\\
+Lemma~\ref{lem:paths} & \texttt{internal\_path}, \texttt{tip\_reachable\_support}\\
+Lemma~\ref{lem:transfer} & \texttt{transfer\_incomparable}\\
+Lemma~\ref{lem:reconciliation} & \texttt{vertical\_ancestry}, \texttt{speciation\_reconciliation}, \texttt{reconciliation\_valid}\\
+Lemma~\ref{lem:time} & \texttt{arc\_dated}, \texttt{gene\_edge\_dated}, \texttt{event\_inside}, \texttt{transfer\_landing\_overlap}\\
+Theorem~\ref{thm:main} & \texttt{universal\_extension}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The runnable standard-library Python construction accepts a literal parent/event/transfer table and outputs every network vertex, every individually identified arc, every gene placement and all rational dates. Its verifier computes graph and incidence-subdivision reachability independently of the proofs, checks actual degrees and exact excess, and tests all event, path and date conditions. Exhaustive small binary cases and larger nonbinary cases are documented in \texttt{checks/verification.json}. Finite testing supports the implementation; it does not replace the arbitrary-size argument.
+
+The source proof drafts, independent Challenge/Solution interfaces, pinned dependencies, theorem map and reproducible archive accompany this paper. Lean compilation, kernel checking, Comparator and NanoDa have not been run. No external submission, author endorsement or Palomar acceptance is claimed. Runtime costs of the Python implementation are not part of the formal theorem.
+
+\section{Remaining scope}
+
+The method turns every missing transfer branch into an auxiliary vertical branch, so ghost species can produce parallel arcs and unnecessary reticulations. Removing those artifacts while preserving all transfer incomparabilities and explicit date intervals is a separate problem. Minimizing hybrid vertices or reticulation excess, restricting the network to a prescribed class, recognizing existence in an already specified undated host, and statistical inference from uncertain event labels are not settled here. The constructive general existence result is the completed advance; the broad source question remains \textbf{Partial}.
+
+\begin{thebibliography}{9}
+\bibitem{HHM} M. Hellmuth, K. T. Huber and V. Moulton. Reconciling event-labeled gene trees with MUL-trees and species networks. \emph{Journal of Mathematical Biology} 79 (2019), 1885--1925. \href{https://doi.org/10.1007/s00285-019-01414-8}{doi:10.1007/s00285-019-01414-8}. See Definition 1, Definition 2 and the final Outlook paragraph.
+\bibitem{Hellmuth17} M. Hellmuth. Biologically feasible gene trees, reconciliation maps and informative triples. \emph{Algorithms for Molecular Biology} 12 (2017), 23. \href{https://doi.org/10.1186/s13015-017-0114-z}{doi:10.1186/s13015-017-0114-z}. See observability conditions O1--O3.
+\bibitem{Nojgaard18} N. N\o jgaard, M. Gei\ss, D. Merkle, P. F. Stadler, N. Wieseke and M. Hellmuth. Time-consistent reconciliation maps and forbidden time travel. \emph{Algorithms for Molecular Biology} 13 (2018), 2. \href{https://doi.org/10.1186/s13015-018-0121-8}{doi:10.1186/s13015-018-0121-8}.
+\bibitem{Lafond20} M. Lafond and M. Hellmuth. Reconstruction of time-consistent species trees. \emph{Algorithms for Molecular Biology} 15 (2020), 16. \href{https://doi.org/10.1186/s13015-020-00175-0}{doi:10.1186/s13015-020-00175-0}.
+\end{thebibliography}
+\end{document}
