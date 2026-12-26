@@ -1,10 +1,13 @@
 version: v0.4
 project:
   name: Aligned sites and matched composition blocks in a Jukes–Cantor quartet
-  description: Local optimal and direct-test comparison of aligned sites and matched
-    composition blocks, with a global-profile error floor.
+  description: For the specified stationary Jukes–Cantor quartet pair approaching a star, the optimal crossover
+    is 171 matched composition blocks per 208 aligned sites for any block length tending to infinity. A quadratic
+    count score attains the optimal limit. With two sites per block the optimal crossover lies between 0.84248
+    and 0.84249 blocks per aligned site, and the score is strictly suboptimal. A fixed finite alignment can outperform
+    every sufficiently long single global profile at fixed positive separation.
   authors:
-  - Formal Phylogenetics contributors
+  - The-Anh Vu-Le
   responsible_maintainers:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -18,16 +21,20 @@ classification:
 sources:
 - title: Aligned sites and matched composition blocks in a Jukes–Cantor quartet
   authors:
-  - Formal Phylogenetics contributors
+  - The-Anh Vu-Le
   type: original-proof
-  relationship: other
-  location: answers/packages/warnow2013.6-alignment-block-efficiency/docs/paper.pdf
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean proves the information constants, exact score means and star variance at arbitrary block length,
+    the normal comparison, a finite excess error inequality and its limiting implication. The Fourier and exponential
+    tilting estimates, covariance interpretation and distributional limits are manuscript proofs. The two-site
+    information bracket is a separate rational enumeration.
 - title: Large-Scale Multiple Sequence Alignment and Phylogeny Estimation
   authors:
   - Tandy Warnow
   type: article
   relationship: background
-  location: Section 6.4.1, p. 123; registered question warnow2013.6
+  location: Section 6.4.1, p. 123
   id: doi:10.1007/978-1-4471-5298-9_6
   author_endorsement: not-contacted
 - title: An impossibility result for phylogeny reconstruction from k-mer counts
@@ -40,8 +47,7 @@ sources:
   location: Theorem 1, global fixed-word count obstruction under CFN
   id: doi:10.1214/22-AAP1805
   author_endorsement: not-contacted
-- title: 'Alignment-free phylogenetic reconstruction: Sample complexity via a branching
-    process analysis'
+- title: 'Alignment-free phylogenetic reconstruction: Sample complexity via a branching process analysis'
   authors:
   - Constantinos Daskalakis
   - Sebastien Roch
@@ -61,74 +67,88 @@ sources:
   id: doi:10.1089/cmb.2015.0216
   author_endorsement: not-contacted
 status:
-  scope: Ten proof obligations remain unfinished. The uniform local limit theorem,
-    Gaussian contrast covariance, and stochastic likelihood-ratio limits are manuscript
-    arguments. Lean and Comparator compilation were deferred.
-  sorry_count: 10
+  scope: The comparison assumes known edge parameters, correct alignment in one experiment and block correspondence
+    in the other. It leaves empirical comparisons with estimated alignments, mixed histories and unknown block
+    boundaries open. Lean proves the information constants, exact score means and star variance at arbitrary block
+    length, the normal comparison, a finite excess error inequality and its limiting implication. The Fourier
+    and exponential tilting estimates, covariance interpretation and distributional limits are manuscript proofs.
+    The two-site information bracket is a separate rational enumeration.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6.2
-    framework: OpenAI Codex
-    tool_setup: Primary-literature audit, exact pruning, count-score moment and information
-      checks, and manuscript and Lean drafts.
-    prompting_notes: Compare aligned sites and matched composition blocks under the
-      direction of The-Anh Vu-Le.
-  spend_usd: not tracked
+    tool_setup: Lean proofs, rational enumeration, axiom audit and local Comparator replay.
 fidelity:
-  divergences: The finite site pattern law, exact count score and comparison constants
-    are represented. The lattice local limit and Gaussian testing arguments remain
-    manuscript bridges.
+  divergences: Lean proves the information constants, exact score means and star variance at arbitrary block length,
+    the normal comparison, a finite excess error inequality and its limiting implication. The Fourier and exponential
+    tilting estimates, covariance interpretation and distributional limits are manuscript proofs. The two-site
+    information bracket is a separate rational enumeration.
 review:
-  status: self-assessed
-  reviewers:
-  - none
-  notes: Checked finite pattern probabilities, information constants and the two-site
-    score variance. Lean compilation was deferred.
+  status: agent-reviewed
+  notes: The proof map distinguishes analytic and finite statements. Comparator accepts the local exports with
+    Lean, NanoDa and verified con-ron.
 alignment:
   namespace: BlockInformationChallenge
   statements:
-  - source: Equation (1), exact aligned-site contrast information
-    lean: BlockInformationChallenge.exact_site_information
+  - lean: BlockInformationChallenge.exact_site_information
+    source: Equation (1)
     module: BlockInformation.Solution
-    status: sorry
-  - source: Section 3, the leaf covariance contrast kills the all-ones vector
-    lean: BlockInformationChallenge.contrast_row_sum
+    status: lean-verified
+  - lean: BlockInformationChallenge.contrast_row_sum
+    source: Section 3
     module: BlockInformation.Solution
-    status: sorry
-  - source: Equation (3), exact long-block contrast information
-    lean: BlockInformationChallenge.exact_gaussian_information
+    status: lean-verified
+  - lean: BlockInformationChallenge.exact_gaussian_information
+    source: Equation (3)
     module: BlockInformation.Solution
-    status: sorry
-  - source: Theorem 2, exact block-to-site threshold
-    lean: BlockInformationChallenge.exact_crossover
+    status: lean-verified
+  - lean: BlockInformationChallenge.exact_crossover
+    source: Theorem 2
     module: BlockInformation.Solution
-    status: sorry
-  - source: Equation (4), direct block score means
-    lean: BlockInformationChallenge.exact_score_means
+    status: lean-verified
+  - lean: BlockInformationChallenge.exact_score_means
+    source: Section 5
     module: BlockInformation.Solution
-    status: sorry
-  - source: Section 5, exact star variance for any block length
-    lean: BlockInformationChallenge.exact_star_score_variance
+    status: lean-verified
+  - lean: BlockInformationChallenge.exact_star_score_variance
+    source: Section 5
     module: BlockInformation.Solution
-    status: sorry
-  - source: Proposition 3, direct-test information at finite block length
-    lean: BlockInformationChallenge.score_efficiency
+    status: lean-verified
+  - lean: BlockInformationChallenge.score_efficiency
+    source: Proposition 3
     module: BlockInformation.Solution
-    status: sorry
-  - source: Theorem 2, crossover from the two limiting normal laws
-    lean: BlockInformationChallenge.crossover_accuracy
+    status: lean-verified
+  - lean: BlockInformationChallenge.crossover_accuracy
+    source: Theorem 2
     module: BlockInformation.Solution
-    status: sorry
-  - source: Theorem 2, sufficient product-TV transfer window
-    lean: BlockInformationChallenge.long_block_approximation
+    status: lean-verified
+  - lean: BlockInformationChallenge.long_block_approximation
+    source: Lemma 1, product consequence
     module: BlockInformation.Solution
-    status: sorry
-  - source: Theorem 4, strict dominance of one fixed short alignment over the global
-      profile
-    lean: BlockInformationChallenge.finite_marker_beats_global
+    status: lean-verified
+  - lean: BlockInformationChallenge.finite_marker_beats_global
+    source: Theorem 4, limiting comparison
     module: BlockInformation.Solution
-    status: sorry
+    status: lean-verified
+  - lean: BlockInformationChallenge.phi_strict
+    source: Theorem 2, monotonicity
+    module: BlockInformation.Solution
+    status: lean-verified
+  - lean: BlockInformationChallenge.compare_limits
+    source: Theorem 2, normal comparison
+    module: BlockInformation.Solution
+    status: lean-verified
+  - lean: BlockInformationChallenge.product_regret
+    source: Equation (6)
+    module: BlockInformation.Solution
+    status: lean-verified
+  - lean: BlockInformationChallenge.vanishing_regret
+    source: Theorem 2, vanishing decision loss
+    module: BlockInformation.Solution
+    status: lean-verified
+acknowledgements: Tandy Warnow posed the question. The proofs use Lean and Mathlib.

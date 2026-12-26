@@ -1,4 +1,7 @@
-import Mathlib
+module
+public import Mathlib
+
+@[expose] public section
 
 /-! Finite JC69 experiments and local comparison constants for warnow2013.6. -/
 
@@ -56,5 +59,20 @@ def blockSecondMoment (b : ℕ) (p : Pattern → ℚ) : ℚ :=
 
 noncomputable def Phi (x : ℝ) : ℝ :=
   ∫ z in Set.Iic x, Real.exp (-(z ^ 2) / 2) / Real.sqrt (2 * Real.pi)
+
+section
+variable {α K : Type} [Fintype α] [CommRing K]
+
+def av (p : α → K) (f : α → K) : K := ∑ x, p x * f x
+def law (p : α → K) (n : ℕ) (x : Fin n → α) : K := ∏ i, p (x i)
+def tot (f : α → K) {n : ℕ} (x : Fin n → α) : K := ∑ i, f (x i)
+
+noncomputable def llr (p q : α → ℝ) (x : α) := Real.log (p x) - Real.log (q x)
+
+/-- Excess equal-prior error over the likelihood rule, breaking ties toward the first law. -/
+noncomputable def regret (p q score : α → ℝ) : ℝ :=
+  (∑ x, (max (p x) (q x) - if 0 ≤ score x then p x else q x)) / 2
+
+end
 
 end BlockInformation
