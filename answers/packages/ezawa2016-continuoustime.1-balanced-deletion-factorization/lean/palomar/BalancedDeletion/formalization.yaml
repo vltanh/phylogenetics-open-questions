@@ -1,11 +1,15 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
 version: v0.4
 project:
-  name: Context-dependent deletions with factorable fixed-ancestor alignment probabilities
-  description: Partial answer to ezawa2016-continuoustime.1. Characterizes every anchored single-site
-    deletion generator with the independent-deletion full-ancestor forward law by outgoing/incoming balances;
-    gives the complete nonlocal three-site family, exact isolated-history factors, minimality in that
-    class, and the smaller-ancestor failure gap. Source-reviewed uncompiled Lean draft.
+  name: Nonlocal deletion rates with factorable pairwise alignment probabilities for every ancestor
+  description: A length-dependent deletion model violates rate locality while preserving the exact product of
+    isolated-history factors for every ancestor and duration. Each active region admits alternative deletion
+    lengths. Opposite changes in their rates cancel in the sum over event orders for each alignment. The exit
+    rate drops by one at every event. A separate balance criterion characterizes single-site deletion generators
+    with the independent rate-one law from a fixed full ancestor. For conditional pairwise alignment probabilities
+    in Ezawa R6, the conjunction of conditions (i) and (ii) is sufficient but unnecessary. The counterexample
+    violates (i) and retains (ii). The factors are evaluated on each actual ancestor. This does not establish
+    invariance of isolated factors across different ancestors or address marginal likelihoods on trees.
   authors:
   - The-Anh Vu-Le
   responsible_maintainers:
@@ -21,15 +25,18 @@ classification:
   - 60J27
   - 92D15
 sources:
-- title: Context-dependent deletions with factorable fixed-ancestor alignment probabilities
+- title: Nonlocal deletion rates with factorable pairwise alignment probabilities for every ancestor
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  location: docs/paper.pdf, Theorem 2.1, Proposition 2.2, Theorem 3.1, Proposition 4.1, Lemma 5.1
+  location: ../../../docs/paper.pdf
   relationship: formalizes
   author_endorsement: n/a
-  note: The accompanying AI-assisted draft presents the proofs formalized here. No human mathematical
-    review or Lean compilation is claimed.
+  note: Lean checks the layout encoding, rate dependence, exit increments, forward equations and uniqueness
+    for every initial layout, positivity of allowed rates, normalization and the isolated-history product for
+    sets of deletion runs, including impossible positions and inert lengths. It also proves the single-site
+    balance criterion and the smaller-ancestor failure formula. The paper interprets the finite states as sequences
+    and uses the finite Markov chain correspondence.
 - title: 'General continuous-time Markov model of sequence evolution via insertions/deletions: are alignment
     probabilities factorable?'
   authors:
@@ -39,17 +46,17 @@ sources:
   location: Results R6 and discussion R9
   relationship: background
   author_endorsement: not-contacted
-  note: Supplies the original question and isolated-history factorization criterion. This package addresses
-    a specified-ancestor counterexample branch, not all arbitrary-indel models.
-- title: 'Erratum to: General continuous-time Markov model of sequence evolution via insertions/deletions:
-    are alignment probabilities factorable?'
+  note: Sections R6 and R9 ask whether the locality conditions are necessary. Equations (R6.3), (R6.7) and (R6.8)
+    specify the factors conditional on the ancestor.
+- title: 'Erratum to: General continuous-time Markov model of sequence evolution via insertions/deletions: are
+    alignment probabilities factorable?'
   authors:
   - Kiyoshi Ezawa
   id: doi:10.1186/s12859-016-1282-4
   type: article
   relationship: background
   author_endorsement: not-contacted
-  note: Formula corrections checked; locality conditions unchanged.
+  note: The correction to Eq. (R6.4) concerns parentheses.
 - title: Markov Chains
   authors:
   - J. R. Norris
@@ -62,18 +69,22 @@ sources:
     construction is formalized. Uniqueness needed for the displayed finite generator is proved directly.
 related_formalizations: []
 status:
-  scope: 'Partial: exact characterization inside the fixed-ancestor anchored single-site-deletion family,
-    not arbitrary indels or uniform all-ancestor factorization. All new mathematical equalities in the
-    paper have explicit proof bodies. Source-reviewed; Lean, Comparator and NanoDa were not run.'
+  scope: Lean checks the layout encoding, rate dependence, exit increments, forward equations and uniqueness
+    for every initial layout, positivity of allowed rates, normalization and the isolated-history product for
+    sets of deletion runs, including impossible positions and inert lengths. It also proves the single-site
+    balance criterion and the smaller-ancestor failure formula. The paper interprets the finite states as sequences
+    and uses the finite Markov chain correspondence. For conditional pairwise alignment probabilities in Ezawa
+    R6, the conjunction of conditions (i) and (ii) is sufficient but unnecessary. The counterexample violates
+    (i) and retains (ii). The factors are evaluated on each actual ancestor. This does not establish invariance
+    of isolated factors across different ancestors or address marginal likelihoods on trees.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: &id001
   - propext
   - Classical.choice
   - Quot.sound
-  axiom_review_note: The listed standard axioms are a conservative permitted bound, not an executed dependency
-    audit. No custom axioms or admissions occur in the proof source; Audit.lean is provided for a future
-    compiled check.
+  axiom_review_note: The library and Solution use only propositional extensionality, classical choice and quotient
+    soundness.
   main_results:
   - declaration: BalancedDeletion.balanced_iff_two_probes
     file: BalancedDeletion/Balance.lean
@@ -206,172 +217,315 @@ status:
     sorry_count: 0
     axioms: *id001
     comparator_config: palomar/BalancedDeletion/comparator.json
-    literature_dependencies: []
+    literature_dependencies: &id002 []
+  - declaration: BalancedDeletion.layout_code
+    file: BalancedDeletion/Main.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/BalancedDeletion/comparator.json
+    literature_dependencies: *id002
+  - declaration: BalancedDeletion.cut_unit
+    file: BalancedDeletion/Main.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/BalancedDeletion/comparator.json
+    literature_dependencies: *id002
+  - declaration: BalancedDeletion.cut_positive
+    file: BalancedDeletion/Main.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/BalancedDeletion/comparator.json
+    literature_dependencies: *id002
+  - declaration: BalancedDeletion.cut_nonlocal
+    file: BalancedDeletion/Main.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/BalancedDeletion/comparator.json
+    literature_dependencies: *id002
+  - declaration: BalancedDeletion.layout_increment
+    file: BalancedDeletion/Main.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/BalancedDeletion/comparator.json
+    literature_dependencies: *id002
+  - declaration: BalancedDeletion.order_cancellation
+    file: BalancedDeletion/Main.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/BalancedDeletion/comparator.json
+    literature_dependencies: *id002
+  - declaration: BalancedDeletion.layout_forward
+    file: BalancedDeletion/Main.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/BalancedDeletion/comparator.json
+    literature_dependencies: *id002
+  - declaration: BalancedDeletion.layout_unique
+    file: BalancedDeletion/Main.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/BalancedDeletion/comparator.json
+    literature_dependencies: *id002
+  - declaration: BalancedDeletion.layout_normalized
+    file: BalancedDeletion/Main.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/BalancedDeletion/comparator.json
+    literature_dependencies: *id002
+  - declaration: BalancedDeletion.layout_nonneg
+    file: BalancedDeletion/Main.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/BalancedDeletion/comparator.json
+    literature_dependencies: *id002
+  - declaration: BalancedDeletion.layout_diagonal
+    file: BalancedDeletion/Main.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/BalancedDeletion/comparator.json
+    literature_dependencies: *id002
+  - declaration: BalancedDeletion.layout_factorization
+    file: BalancedDeletion/Main.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/BalancedDeletion/comparator.json
+    literature_dependencies: *id002
+  - declaration: BalancedDeletion.uniform_counterexample
+    file: BalancedDeletion/Main.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/BalancedDeletion/comparator.json
+    literature_dependencies: *id002
+  - declaration: BalancedDeletion.alignment_product
+    file: BalancedDeletion/Main.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/BalancedDeletion/comparator.json
+    literature_dependencies: *id002
+  - declaration: BalancedDeletion.double_deletion
+    file: BalancedDeletion/Main.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/BalancedDeletion/comparator.json
+    literature_dependencies: *id002
+  - declaration: BalancedDeletion.mask_product
+    file: BalancedDeletion/Main.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/BalancedDeletion/comparator.json
+    literature_dependencies: *id002
+  - declaration: BalancedDeletion.inert_layout
+    file: BalancedDeletion/Main.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/BalancedDeletion/comparator.json
+    literature_dependencies: *id002
 automation:
   methods:
   - method: agent
     models:
     - GPT-6 Astra Pro
     framework: OpenAI Codex
-    tool_setup: Parallel question selection, repository and literature audit, mathematical derivation,
-      source review against pinned Mathlib, exact rational Python checks, LaTeX build and visual PDF review.
-      No Lean compilation.
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
     cost:
       wall_time: not tracked
       spend_usd: not tracked
       hardware: API and shared Linux workspace
-    prompting_notes: Select untouched long-standing theoretical Statistical alignment questions, strengthen
-      the result in the original direction, and prepare one directory with paper, matching uncompiled
-      Lean and Palomar interfaces.
-  notes: AI agents wrote the proof, paper, code and packet under the repository maintainer task. The coordinating
-    agent independently checked mathematical scope and original source correspondence. No person has checked
-    the proof line by line.
+    prompting_notes: Nonlocal deletion rates with factorable pairwise alignment probabilities for every ancestor
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 fidelity:
-  divergences: The paper and draft Lean use the same finite survivor-set generator, real-time forward
-    predicate, balance criterion, family and failure gap. Paper labels 1,2,3 correspond to Lean 0,1,2.
-    Immutable anchors and standard finite-CTMC interpretation are explained mathematically; no stochastic-process
-    probability space is formalized. The original arbitrary-indel question is only partially resolved.
+  divergences: Lean checks the layout encoding, rate dependence, exit increments, forward equations and uniqueness
+    for every initial layout, positivity of allowed rates, normalization and the isolated-history product for
+    sets of deletion runs, including impossible positions and inert lengths. It also proves the single-site
+    balance criterion and the smaller-ancestor failure formula. The paper interprets the finite states as sequences
+    and uses the finite Markov chain correspondence. For conditional pairwise alignment probabilities in Ezawa
+    R6, the conjunction of conditions (i) and (ii) is sufficient but unnecessary. The counterexample violates
+    (i) and retains (ii). The factors are evaluated on each actual ancestor. This does not establish invariance
+    of isolated factors across different ancestors or address marginal likelihoods on trees.
 review:
-  status: agent-reviewed; uncompiled
-  reviewers:
-  - 'Writing agent: mathematical and source review'
-  - 'Coordinating agent: independent mathematical scope and original-source review'
-  notes: No human peer review, Lean-kernel verification, Comparator/NanoDa execution or Palomar acceptance.
-    Exact arithmetic and static interface/schema checks passed; details in VERIFICATION.md.
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
   namespace: BalancedDeletionChallenge
   statements:
   - source: Theorem 2.1, Proposition 2.2, Lemma 5.1
     lean: BalancedDeletionChallenge.balanced_iff_two_probes
     module: BalancedDeletion.Solution
-    status: proof-draft-uncompiled
-    note: Explicit proof body in Balance.lean; identical target signatures generated in Challenge and
-      Solution. Not kernel-checked.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: Theorem 2.1 and Proposition 2.2
     lean: BalancedDeletionChallenge.forward_unique
     module: BalancedDeletion.Solution
-    status: proof-draft-uncompiled
-    note: Explicit proof body in Dynamics.lean; identical target signatures generated in Challenge and
-      Solution. Not kernel-checked.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: Theorem 2.1 and Proposition 2.2
     lean: BalancedDeletionChallenge.iid_forward_iff_balanced
     module: BalancedDeletion.Solution
-    status: proof-draft-uncompiled
-    note: Explicit proof body in Dynamics.lean; identical target signatures generated in Challenge and
-      Solution. Not kernel-checked.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: Theorem 2.1 and Proposition 2.2
     lean: BalancedDeletionChallenge.endpoint_law_iff_balanced
     module: BalancedDeletion.Solution
-    status: proof-draft-uncompiled
-    note: Explicit proof body in Dynamics.lean; identical target signatures generated in Challenge and
-      Solution. Not kernel-checked.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: Theorem 2.1 and Proposition 2.2
     lean: BalancedDeletionChallenge.iid_nonnegative
     module: BalancedDeletion.Solution
-    status: proof-draft-uncompiled
-    note: Explicit proof body in Dynamics.lean; identical target signatures generated in Challenge and
-      Solution. Not kernel-checked.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: Theorem 2.1 and Proposition 2.2
     lean: BalancedDeletionChallenge.iid_normalized
     module: BalancedDeletion.Solution
-    status: proof-draft-uncompiled
-    note: Explicit proof body in Dynamics.lean; identical target signatures generated in Challenge and
-      Solution. Not kernel-checked.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: Theorem 2.1 and Proposition 2.2
     lean: BalancedDeletionChallenge.one_deletion_ratio
     module: BalancedDeletion.Solution
-    status: proof-draft-uncompiled
-    note: Explicit proof body in Dynamics.lean; identical target signatures generated in Challenge and
-      Solution. Not kernel-checked.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: Theorem 2.1 and Proposition 2.2
     lean: BalancedDeletionChallenge.factorization_from_isolated_histories
     module: BalancedDeletion.Solution
-    status: proof-draft-uncompiled
-    note: Explicit proof body in Dynamics.lean; identical target signatures generated in Challenge and
-      Solution. Not kernel-checked.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: Theorem 2.1, Proposition 2.2, Lemma 5.1
     lean: BalancedDeletionChallenge.exit_increment
     module: BalancedDeletion.Solution
-    status: proof-draft-uncompiled
-    note: Explicit proof body in Balance.lean; identical target signatures generated in Challenge and
-      Solution. Not kernel-checked.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: Theorem 2.1, Proposition 2.2, Lemma 5.1
     lean: BalancedDeletionChallenge.history_mass_formula
     module: BalancedDeletion.Solution
-    status: proof-draft-uncompiled
-    note: Explicit proof body in Balance.lean; identical target signatures generated in Challenge and
-      Solution. Not kernel-checked.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: Theorem 3.1 and the two-order witness in Section 5
     lean: BalancedDeletionChallenge.cycle_balanced
     module: BalancedDeletion.Solution
-    status: proof-draft-uncompiled
-    note: Explicit proof body in Cycle.lean; identical target signatures generated in Challenge and Solution.
-      Not kernel-checked.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: Theorem 3.1 and the two-order witness in Section 5
     lean: BalancedDeletionChallenge.cycle_strictly_positive
     module: BalancedDeletion.Solution
-    status: proof-draft-uncompiled
-    note: Explicit proof body in Cycle.lean; identical target signatures generated in Challenge and Solution.
-      Not kernel-checked.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: Theorem 3.1 and the two-order witness in Section 5
     lean: BalancedDeletionChallenge.cycle_not_local
     module: BalancedDeletion.Solution
-    status: proof-draft-uncompiled
-    note: Explicit proof body in Cycle.lean; identical target signatures generated in Challenge and Solution.
-      Not kernel-checked.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: Theorem 3.1 and the two-order witness in Section 5
     lean: BalancedDeletionChallenge.cycle_two_deletion_weights
     module: BalancedDeletion.Solution
-    status: proof-draft-uncompiled
-    note: Explicit proof body in Cycle.lean; identical target signatures generated in Challenge and Solution.
-      Not kernel-checked.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: Theorem 3.1 and the two-order witness in Section 5
     lean: BalancedDeletionChallenge.three_site_classification
     module: BalancedDeletion.Solution
-    status: proof-draft-uncompiled
-    note: Explicit proof body in Cycle.lean; identical target signatures generated in Challenge and Solution.
-      Not kernel-checked.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: Theorem 3.1 and the two-order witness in Section 5
     lean: BalancedDeletionChallenge.three_site_nonnegative_classification
     module: BalancedDeletion.Solution
-    status: proof-draft-uncompiled
-    note: Explicit proof body in Cycle.lean; identical target signatures generated in Challenge and Solution.
-      Not kernel-checked.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: Theorem 3.1 and the two-order witness in Section 5
     lean: BalancedDeletionChallenge.minimal_three_sites
     module: BalancedDeletion.Solution
-    status: proof-draft-uncompiled
-    note: Explicit proof body in Cycle.lean; identical target signatures generated in Challenge and Solution.
-      Not kernel-checked.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: Proposition 4.1
     lean: BalancedDeletionChallenge.cycle_pair_restriction
     module: BalancedDeletion.Solution
-    status: proof-draft-uncompiled
-    note: Explicit proof body in Boundary.lean; identical target signatures generated in Challenge and
-      Solution. Not kernel-checked.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: Proposition 4.1
     lean: BalancedDeletionChallenge.pair_forward
     module: BalancedDeletion.Solution
-    status: proof-draft-uncompiled
-    note: Explicit proof body in Boundary.lean; identical target signatures generated in Challenge and
-      Solution. Not kernel-checked.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: Proposition 4.1
     lean: BalancedDeletionChallenge.pair_factorization_gap
     module: BalancedDeletion.Solution
-    status: proof-draft-uncompiled
-    note: Explicit proof body in Boundary.lean; identical target signatures generated in Challenge and
-      Solution. Not kernel-checked.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: Proposition 4.1
     lean: BalancedDeletionChallenge.pair_factorization_fails
     module: BalancedDeletion.Solution
-    status: proof-draft-uncompiled
-    note: Explicit proof body in Boundary.lean; identical target signatures generated in Challenge and
-      Solution. Not kernel-checked.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: Theorem 3.1 and Proposition 2.2
     lean: BalancedDeletionChallenge.factorable_nonlocal_family
     module: BalancedDeletion.Solution
-    status: proof-draft-uncompiled
-    note: Explicit proof body in Main.lean; identical target signatures generated in Challenge and Solution.
-      Not kernel-checked.
-acknowledgements: Lean 4, Mathlib, and the requested fischer2025-perfect.3-fixing-taxon-extremum repository
-  layout.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
+  - source: Theorem 6.1, uniform counterexample
+    lean: BalancedDeletionChallenge.layout_code
+    module: BalancedDeletion.Solution
+    status: lean-verified
+  - source: Theorem 6.1, uniform counterexample
+    lean: BalancedDeletionChallenge.cut_unit
+    module: BalancedDeletion.Solution
+    status: lean-verified
+  - source: Theorem 6.1, uniform counterexample
+    lean: BalancedDeletionChallenge.cut_positive
+    module: BalancedDeletion.Solution
+    status: lean-verified
+  - source: Theorem 6.1, uniform counterexample
+    lean: BalancedDeletionChallenge.cut_nonlocal
+    module: BalancedDeletion.Solution
+    status: lean-verified
+  - source: Theorem 6.1, uniform counterexample
+    lean: BalancedDeletionChallenge.layout_increment
+    module: BalancedDeletion.Solution
+    status: lean-verified
+  - source: Theorem 6.1, uniform counterexample
+    lean: BalancedDeletionChallenge.order_cancellation
+    module: BalancedDeletion.Solution
+    status: lean-verified
+  - source: Theorem 6.1, uniform counterexample
+    lean: BalancedDeletionChallenge.layout_forward
+    module: BalancedDeletion.Solution
+    status: lean-verified
+  - source: Theorem 6.1, uniform counterexample
+    lean: BalancedDeletionChallenge.layout_unique
+    module: BalancedDeletion.Solution
+    status: lean-verified
+  - source: Theorem 6.1, uniform counterexample
+    lean: BalancedDeletionChallenge.layout_normalized
+    module: BalancedDeletion.Solution
+    status: lean-verified
+  - source: Theorem 6.1, uniform counterexample
+    lean: BalancedDeletionChallenge.layout_nonneg
+    module: BalancedDeletion.Solution
+    status: lean-verified
+  - source: Theorem 6.1, uniform counterexample
+    lean: BalancedDeletionChallenge.layout_diagonal
+    module: BalancedDeletion.Solution
+    status: lean-verified
+  - source: Theorem 6.1, uniform counterexample
+    lean: BalancedDeletionChallenge.layout_factorization
+    module: BalancedDeletion.Solution
+    status: lean-verified
+  - source: Theorem 6.1, uniform counterexample
+    lean: BalancedDeletionChallenge.uniform_counterexample
+    module: BalancedDeletion.Solution
+    status: lean-verified
+  - source: Theorem 6.1, uniform counterexample
+    lean: BalancedDeletionChallenge.alignment_product
+    module: BalancedDeletion.Solution
+    status: lean-verified
+  - source: Theorem 6.1, uniform counterexample
+    lean: BalancedDeletionChallenge.double_deletion
+    module: BalancedDeletion.Solution
+    status: lean-verified
+  - source: Theorem 6.1, uniform counterexample
+    lean: BalancedDeletionChallenge.mask_product
+    module: BalancedDeletion.Solution
+    status: lean-verified
+  - source: Theorem 6.1, uniform counterexample
+    lean: BalancedDeletionChallenge.inert_layout
+    module: BalancedDeletion.Solution
+    status: lean-verified
+acknowledgements: Lean 4 and Mathlib.

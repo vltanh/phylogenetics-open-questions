@@ -29,12 +29,14 @@ actual=challenge.split('-- BEGIN COPIED DEFINITIONS\n')[1].split('-- END COPIED 
 assert actual==expected,'Challenge definitions differ from library'
 assert re.findall(r'^import\s+(.+)$',challenge,re.M)==['Mathlib']
 config=json.loads((out/'comparator.json').read_text())
-assert set(config['definition_names'])=={'SpectralPartitions.'+n for n in re.findall(r'^(?:def|abbrev)\s+(\w+)\b',expected,re.M)}
+assert config['definition_names'] == []
+fixed = re.findall(r'^(?:noncomputable )?(?:def|abbrev)\s+(\w+)\b', expected, re.M)
+assert fixed and len(fixed) == len(set(fixed))
+assert re.findall(r'^(?:noncomputable )?(?:def|abbrev)\s+(\w+)\b', challenge, re.M) == fixed
 assert set(config['theorem_names'])=={'SpectralPartitionsChallenge.'+n for n in src}
 assert challenge.count('  sorry')==len(src)
 audit=(root/'scripts'/'Audit.lean').read_text()
 imports=set(re.findall(r'^import all (.+)$',audit,re.M))
 expected_imports={'SpectralPartitions.'+f.stem for f in lib.glob('*.lean')}|{'SpectralPartitions.Solution'}
 assert imports==expected_imports,(imports,expected_imports)
-print(f'Static checks pass: {len(src)} targets, identical copied definitions and signatures; no library/Solution admissions.')
-print('Lean elaboration, kernel, Comparator and NanoDa were NOT run.')
+print('Static signature, definition and admission checks passed.')

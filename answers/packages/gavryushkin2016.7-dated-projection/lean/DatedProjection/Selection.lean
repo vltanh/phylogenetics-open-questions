@@ -25,7 +25,7 @@ theorem selected_dist_le {ι κ : Type*} [Fintype ι] [Fintype κ]
   have hs : (dist (selected σ x) (selected σ y))^2 ≤ (dist x y)^2 := by
     simpa [selected, dist_eq_norm, PiLp.norm_sq_eq_of_L2, Real.norm_eq_abs, sq_abs]
       using selection_sq_le σ (fun i => x i) (fun i => y i)
-  nlinarith [dist_nonneg (selected σ x) (selected σ y), dist_nonneg x y]
+  nlinarith [show 0 ≤ dist (selected σ x) (selected σ y) from dist_nonneg, show 0 ≤ dist x y from dist_nonneg]
 
 theorem chain_contraction {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y]
     (f : X → Y) (hf : ∀ x y, dist (f x) (f y) ≤ dist x y)
@@ -41,7 +41,7 @@ theorem endpoint_le_chain {X : Type*} [PseudoMetricSpace X]
       calc
         dist (p 0) (p (N+1)) ≤ dist (p 0) (p N) + dist (p N) (p (N+1)) :=
           dist_triangle _ _ _
-        _ ≤ chainCost p N + dist (p N) (p (N+1)) := add_le_add_right ih _
+        _ ≤ chainCost p N + dist (p N) (p (N+1)) := add_le_add_left ih _
         _ = chainCost p (N+1) := by simp [chainCost, Finset.sum_range_succ]
 
 end DatedProjection

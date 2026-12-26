@@ -1,0 +1,7 @@
+module
+
+public import ShimodairaWeights.Coverage
+public import ShimodairaWeights.Minimax
+public import ShimodairaWeights.LimitComparison
+public import ShimodairaWeights.Grid
+public import ShimodairaWeights.FiniteCutoffs

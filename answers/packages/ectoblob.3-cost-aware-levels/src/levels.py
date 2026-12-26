@@ -1,7 +1,7 @@
 """Exact cost calibration for the post-star ECToBlob selection path."""
 
 from bisect import bisect_right
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 from itertools import accumulate
 from typing import Callable
@@ -210,3 +210,72 @@ def optimal_schedule(batches, rule="early"):
         _, (i, j) = suffix[i][j]
         schedule.append((alphas[j], betas[i]))
     return Fit(tuple(reversed(schedule)), risk)
+
+
+def geometric_schedule(batches, ratio, loss_cap, rule="early"):
+    """Return the optimal geometric prefix and a bound on infinite excess risk.
+
+    Use unit-weight input batches and closed bands with nonincreasing lower
+    endpoints. The caller supplies a loss cap valid throughout the sequence.
+    Later stages must continue the band conditions of the infinite theorem.
+    """
+    batches = tuple(batches)
+    if not isinstance(ratio, (int, Q)) or not isinstance(loss_cap, (int, Q)):
+        raise TypeError("use exact rational inputs for the ratio and loss cap")
+    if not 0 < ratio < 1 or loss_cap < 0:
+        raise ValueError("invalid ratio or loss cap")
+    previous = (1, 1)
+    weighted = []
+    for i, batch in enumerate(batches):
+        _check_batch(batch)
+        if batch.weight != 1 or batch.alpha_band is None or batch.beta_band is None:
+            raise ValueError("expected unit weights and closed bands")
+        lower = (batch.alpha_band[0], batch.beta_band[0])
+        if any(a > b for a, b in zip(lower, previous)):
+            raise ValueError("lower endpoints must be nonincreasing")
+        for s in batch.scenarios:
+            worst = (s.false_edge_cost * (len(s.star)-len(s.truth))
+                     + s.missed_edge_cost * len(s.truth))
+            if worst > loss_cap:
+                raise ValueError("scenario costs exceed the uniform cap")
+        weighted.append(replace(batch, weight=(1-ratio)*ratio**i))
+        previous = lower
+    return optimal_schedule(weighted, rule), loss_cap*ratio**len(batches)
+
+
+@dataclass(frozen=True)
+class Calibrated:
+    fit: Fit
+    excess_bound: float
+
+
+def empirical_schedule(batches, edge_cap, cost_cap, failure_probability, rule="early"):
+    """Fit to paired simulation records. Caps must hold for every possible observation.
+
+    Map each independent replicate to one labeled scenario per batch, in the same
+    order across batches. Give scenarios uniform mass. The returned radius uses
+    floating-point arithmetic, while Fraction inputs give an exact Fit.
+    """
+    from math import log, sqrt
+
+    batches = tuple(batches)
+    if not batches or not batches[0].scenarios:
+        raise ValueError("need nonempty batches")
+    if not isinstance(edge_cap, int) or edge_cap < 0 or cost_cap < 0:
+        raise ValueError("need nonnegative edge and cost bounds")
+    if not 0 < failure_probability < 1:
+        raise ValueError("invalid failure probability")
+    m = len(batches[0].scenarios)
+    for batch in batches:
+        if len(batch.scenarios) != m or any(s.mass != Q(1, m) for s in batch.scenarios):
+            raise ValueError("need equally many equiprobable records at each size")
+        for s in batch.scenarios:
+            if len(s.star) > edge_cap or max(s.false_edge_cost, s.missed_edge_cost) > cost_cap:
+                raise ValueError("sample violates the specified population bounds")
+    fit = optimal_schedule(batches, rule)
+    h = len(batches)
+    a = 2*h*((edge_cap + 1)**2 + 2) + 1
+    b = 2*h*(edge_cap + 2) + 1
+    t = sqrt(log(2*h*(m*m*a*b + 1) / float(failure_probability)) / (2*m))
+    cap = float(edge_cap * cost_cap * sum(batch.weight for batch in batches))
+    return Calibrated(fit, cap * min(1.0, 2*t + 2/m))

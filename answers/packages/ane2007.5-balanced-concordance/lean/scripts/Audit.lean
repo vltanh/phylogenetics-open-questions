@@ -1,0 +1,11 @@
+import BalancedConcordance.Main
+
+#print axioms BalancedConcordance.preserve_stratum
+#print axioms BalancedConcordance.dirichlet_ratio_transfer
+#print axioms BalancedConcordance.stratum_event_order
+#print axioms BalancedConcordance.degree_stochastic_order
+#print axioms BalancedConcordance.exact_conditional
+#print axioms BalancedConcordance.two_gap_geometry
+#print axioms BalancedConcordance.two_gap_order
+#print axioms BalancedConcordance.minor_gap_geometry
+#print axioms BalancedConcordance.minor_gap_order

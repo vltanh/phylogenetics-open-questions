@@ -1,0 +1,9 @@
+# Several evolutionary speeds in a regional fragment model
+
+A Markov chain of regions gives each regime its own substitution rates, anchor and fast-fragment length laws, and TKF92 birth and death rates. The column kernel retains the source model's immortal slow anchor and shared geometric length law for fast fragments within a regime. A stationary occupation formula gives the initial law for exact pair likelihood on unaligned prefixes. The recurrence uses work linear in the regimes and allowed switches per grid cell. [Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex)
+
+In the aligned anchor-only redraw submodel, consecutive successes distinguish the attainable number of success-emitting hidden states. Given the redraw probability, the observed moments determine match probabilities and regime frequencies up to relabelling. The rank lower bound persists for sufficiently small positive regional birth rates when a gap breaks a run.
+
+Run `python checks/verify.py` for the exact lattice and moment calculations. Run `python checks/verify_independent.py` for direct alignment-path enumeration, comparison with the source transition matrix, and exact recovery from the moments. The Lean project proves visit existence and uniqueness, stationarity, equality of the compact and dense recurrence, the general Hankel dimension bound, the redraw coefficients, and transformed Hankel positivity. [Lean scope](docs/FORMALIZATION.md) · [Archive](submission/palomar-submission.tar.gz) · [Checksum](submission/SHA256SUMS)
+
+Ana Arribas-Gil, Dirk Metzler and Jean-Louis Plouhinec posed the question and developed the original slow and fast fragment model. Ari Löytynoja and Nick Goldman used regional substitution and affine-gap classes in PRANK. The-Anh Vu-Le directed the research. [Original question](https://doi.org/10.1109/TCBB.2007.70246) · [PRANK regional model](https://doi.org/10.1098/rstb.2008.0170)

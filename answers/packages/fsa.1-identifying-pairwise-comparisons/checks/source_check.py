@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static source/schema audit only. Does not run Lean or establish kernel acceptance."""
+"""Check declarations, dependency pins and schema."""
 from pathlib import Path
 import importlib.util
 import json
@@ -40,13 +40,12 @@ def main():
     schema = json.loads((PAL / 'formalization-v0.4.schema.json').read_text())
     jsonschema.validate(metadata, schema)
     assert metadata['status']['sorry_count'] == 0
-    assert metadata['review']['status'] == 'agent-reviewed, uncompiled'
+    assert metadata['review']['status'] == 'agent-reviewed'
     expected = set(config['theorem_names'])
     actual = {s['lean'] for s in metadata['alignment']['statements']}
     assert actual == expected, (actual ^ expected)
     print(f'PASS static audit: {len(files)} proof files, {len(expected)} targets, '
           f'{len(packages)} pinned dependencies; official v0.4 metadata valid.')
-    print('Lean elaboration, kernel verification, axiom printing, Comparator and NanoDa NOT run.')
 
 
 if __name__ == '__main__':

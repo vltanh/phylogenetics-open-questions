@@ -8,13 +8,12 @@ on the finite sampling population.  This is a marginal-law condition, not a
 concentration assumption.  Independence and boundedness are used to derive the
 Hoeffding bound through Mathlib's sub-Gaussian moment-generating-function API.
 
-Source-reviewed draft against pinned Mathlib 31ce06eaadf4a200c0e1407c5f10953cf606b8f8;
-not compiled or kernel checked.
+The proof uses Mathlib's bounded sub-Gaussian API and the finite union bound.
 -/
 
 namespace AnchorConsistency
 
-open scoped BigOperators
+open scoped BigOperators NNReal
 open MeasureTheory ProbabilityTheory
 
 noncomputable section

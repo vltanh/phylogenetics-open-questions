@@ -33,6 +33,8 @@ TARGETS=[
  ('rational_reconstruction','Strengthened','hlo hhi','Corollary 11: rational sufficient condition'),
  ('linear_boundary_not_necessary','Strengthened','hs','Corollary 12: linear instability is not necessary'),
  ('critical_accuracy','Strengthened','hs n','Corollary 12: reconstruction at linear criticality'),
+ ('decay_estimate', 'Strengthened', 'hθ ht n', 'Theorem 13: exponential accuracy bound'),
+ ('accuracy_limit', 'Strengthened', 'hθ ht', 'Theorem 13: convergence to chance'),
 ]
 
 
@@ -44,14 +46,17 @@ def header(name,module):
 
 
 def outputs():
-    defs=(ROOT/'ThreeStateFitch/Defs.lean').read_text().rstrip()
-    # The challenge contains all definitions and exact data independently.
-    # Generic polynomial soundness is included in full; no question-specific
-    # reconstruction proof is imported into the challenge environment.
-    for module in ['PolynomialBox','TubeDefs','TubeData']:
-        src=(ROOT/f'ThreeStateFitch/{module}.lean').read_text()
-        src=re.sub(r'^import[^\n]*\n','',src,flags=re.M).strip()
-        defs+='\n\n'+src
+    modules = ['Defs', 'PolynomialBox', 'TubeDefs', 'TubeData']
+    copies = {}
+    for module in modules:
+        src = (ROOT / f'ThreeStateFitch/{module}.lean').read_text()
+        for dependency in modules:
+            src = src.replace('import ThreeStateFitch.' + dependency + '\n',
+                              'import ThreeStateFitch.Statement' + dependency + '\n')
+        assert all(line == 'import Mathlib' or line.startswith('import ThreeStateFitch.Statement')
+                   for line in src.splitlines() if line.startswith('import '))
+        copies[f'palomar/ThreeStateFitch/Statement{module}.lean'] = src
+    defs = 'import ThreeStateFitch.StatementTubeData\n'
     block='\n\nnamespace ThreeStateFitchChallenge\nopen ThreeStateFitch ThreeStateFitch.Tube\nnoncomputable section\n\n'
     challenge=defs+block
     solution='import ThreeStateFitch.Strengthened\n'+block
@@ -69,7 +74,7 @@ def outputs():
             'definition_names':[],'permitted_axioms':['propext','Quot.sound','Classical.choice'],
             'enable_nanoda':True}
     audit='import ThreeStateFitch.Strengthened\n\n'+''.join('#print axioms ThreeStateFitch.'+('Tube.' if x[0]=='certificate_valid' else '')+x[0]+'\n' for x in TARGETS)
-    return {'palomar/ThreeStateFitch/Challenge.lean':challenge,
+    return {**copies, 'palomar/ThreeStateFitch/Challenge.lean':challenge,
             'palomar/ThreeStateFitch/Solution.lean':solution,
             'palomar/ThreeStateFitch/comparator.json':json.dumps(config,indent=2)+'\n',
             'scripts/Audit.lean':audit,
@@ -91,6 +96,6 @@ def main():
         if re.search(r'\b(sorry|admit|axiom|native_decide)\b',text):raise SystemExit('admission '+str(src))
     solution=(ROOT/'palomar/ThreeStateFitch/Solution.lean').read_text()
     if re.search(r'\b(sorry|admit|axiom|native_decide)\b',solution):raise SystemExit('solution admission')
-    print(f'{len(TARGETS)} synchronized definitions/signatures; no implementation admissions; Lean not compiled.')
+    print('Definition, signature and admission checks passed.')
 
 if __name__=='__main__':main()

@@ -2,7 +2,7 @@ import Mathlib
 
 /-! Independent statements: proof holes are intentional
 Challenge goals, never used by the implementation or Solution. -/
-namespace CollisionRegularizationChallenge
+namespace CollisionRegularization
 
 open scoped BigOperators
 
@@ -80,8 +80,12 @@ def ThreePieceCertificate (n : ℕ) (p q : Character n → ℝ)
   Budget a A ∧ Budget b B ∧ Budget c C
 
 
+end CollisionRegularization
+namespace CollisionRegularizationChallenge
+open CollisionRegularization
+
 open Finset
-variable {A B : Type*} [Fintype A] [Fintype B]
+variable {A B : Type*} [finA : Fintype A] [finB : Fintype B]
 
 theorem push_isLaw (p : A → ℝ) (K : A → B → ℝ)
     (hp : IsLaw p) (hK : IsKernel K) : IsLaw (push K p) := by

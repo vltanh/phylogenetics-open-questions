@@ -1,0 +1,338 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\emergencystretch}{2em}
+\newcommand{\Opt}{\operatorname{opt}}
+\newcommand{\lca}{\operatorname{lca}}
+\title{Chromatic certificates for minimally resolved rooted supertrees}
+\author{Formal Phylogenetics research draft}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+MinRS asks for a rooted tree with the fewest internal vertices
+displaying a given set of rooted triplets. We give a direct
+chromatic-number reduction on a class of instances defined by
+flat root components and connected outgroup witnesses. The
+coloring graph has at most half as many vertices as taxa.
+The same construction gives a lower and an upper chromatic
+certificate that can coincide even when their graphs differ.
+For unrestricted instances a coloring of the close-pair conflicts
+is sufficient exactly when its chosen groups admit a laminar cluster
+completion. This completion can be tested in polynomial time.
+A seven-taxon instance separates even pairwise feasible merges
+from simultaneous completion.
+\end{abstract}
+
+\section{Source and notation}
+
+Jansson, Lemence and Lingas \cite[\S6, p.\ 289]{jll} ask whether
+ordinary Chromatic Number can be used efficiently to solve
+MinRS exactly. Their reduction from coloring to MinRS uses
+two leaves per vertex. In the other direction, their Section~5
+attempts a coloring of Aho components at each root.
+Its minimum-color rule can be suboptimal, as shown by their
+Theorem~5.1. Jansson, Rajaby and Sung later give an
+$O^*((1+\sqrt3)^n)$ exact weighted component-partition algorithm
+\cite[\S3]{jrs}. A separate draft for \texttt{jansson2012-complexity.1}
+improves that recurrence to $O^*((1+\sqrt2)^n)$ \cite{draft}.
+Here we give an ordinary graph-coloring reduction on a structural
+class and a different exact characterization for unrestricted
+instances. $O^*$ suppresses polynomial factors in input size.
+
+Let $L$ be an explicit set of $n\ge2$ taxa. An input $R$
+consists of rooted triplets $xy\mid z$ with distinct labels in $L$.
+A rooted phylogenetic tree has exactly these leaf labels and
+at least two children at every internal vertex. It displays
+$xy\mid z$ if some cluster contains $x,y$ and excludes $z$.
+Here a cluster is the set of leaves descended from a vertex.
+Equivalently, $\lca(x,y)$ is strictly below the common ancestor
+of all three. Let $\Opt(R,L)$ be the fewest internal vertices
+of a displaying tree, when one exists. The single-taxon case
+has cost zero.
+
+The Aho graph has vertex set $L$ and edge $\{x,y\}$ whenever
+$xy\mid z$ occurs for at least one $z$ \cite{aho}.
+Let $\mathcal C$ consist of its non-singleton connected components.
+Every component lies below one child of the root in every
+displaying tree. Each close pair lies below one child, and
+connectivity propagates this fact across a component
+\cite[Corollary~3.3]{semple}.
+
+\section{Two root chromatic bounds}
+
+For distinct $A,B\in\mathcal C$, let $G_{A\mid B}$ be the
+graph on the whole vertex set $A$, with edge $\{x,y\}$ if
+$xy\mid z$ occurs for some $z\in B$. Define two simple graphs
+on $\mathcal C$:
+\[
+\begin{aligned}
+ \{A,B\}\in E(H_{\rm any}) &\quad\Longleftrightarrow\quad
+  G_{A\mid B}\text{ or }G_{B\mid A}\text{ has an edge},\\
+ \{A,B\}\in E(H_{\rm conn}) &\quad\Longleftrightarrow\quad
+  G_{A\mid B}\text{ or }G_{B\mid A}\text{ is connected}.
+\end{aligned}
+\]
+The first graph is the source's immediate conflict graph
+restricted to non-singleton blocks. The second distinguishes a
+single witnessed pair from a witness graph spanning the block.
+The outgroups in a connectivity witness may be different leaves
+of the other block. Call an instance \emph{flat on root blocks}
+if $R$ has no triplet entirely inside any Aho component.
+
+\begin{theorem}[Chromatic sandwich]\label{t:root}
+For any consistent $R$,
+\[
+                  1+\chi(H_{\rm conn})\le\Opt(R,L).
+\]
+If the instance is flat on root blocks, then
+\[
+                  \Opt(R,L)\le1+\chi(H_{\rm any}).
+\]
+In the flat case, equality of the graph chromatic numbers certifies
+a minimum tree. The least number of internal vertices among
+displaying trees of height at most two is $1+\chi(H_{\rm any})$.
+\end{theorem}
+\begin{proof}
+In a displaying tree, color each $A$ by the vertex $\lca(A)$.
+Every $A\in\mathcal C$ has at least two leaves in one root
+child, so these vertices are internal and different from the root.
+Suppose that $G_{A\mid B}$ is connected and $\lca(A)=\lca(B)=v$.
+The children of $v$ split $A$ into at least two parts, so
+some edge of $G_{A\mid B}$ crosses between two parts.
+Its close pair has LCA $v$, and its witness is in $B$ below
+$v$. This contradicts the corresponding triplet. The same
+argument applies with $A,B$ reversed. This gives a proper
+coloring of $H_{\rm conn}$ by at most $\Opt(R,L)-1$ vertices.
+
+For the upper bound, create a star child at the root containing
+the leaves of each color of $H_{\rm any}$. Attach singleton Aho
+components directly as leaves of the root. The close pair of an
+input triplet is in one block. Flatness puts its outgroup in
+another block. If that is a singleton its separate placement
+satisfies the triplet. Otherwise it is in a different color.
+If the construction had a unary root, all taxa would lie in one
+non-singleton color with no singleton blocks. At least one
+input triplet yields a close pair in that case, and flatness
+would force an edge in $H_{\rm any}$, a contradiction.
+If there are no non-singleton blocks the construction is just a
+rooted star. For the height-two converse, each non-singleton
+root child is a star. A witness between two blocks cannot be
+displayed if the blocks occur in the same star. Those root
+children therefore define a coloring of $H_{\rm any}$.
+\end{proof}
+
+\begin{corollary}[Direct exact reduction]\label{c:reduction}
+A flat instance for which $H_{\rm conn}=H_{\rm any}$ reduces
+directly to chromatic number on $c=|\mathcal C|\le n/2$ vertices.
+More generally, the same bound is certified with two chromatic
+queries whenever the chromatic numbers are equal. An optimal
+tree is obtainable in $O^*(2^c)$ time and space.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{t:root} builds the tree from an optimal coloring.
+Use the $O^*(2^c)$ exact algorithm of Bj\"orklund, Husfeldt
+and Koivisto \cite[Proposition~1]{bhk}. A proper coloring
+can be recovered by a polynomial number of repeated queries
+on graphs no larger than $c$: for each nonadjacent pair,
+contract it if the chromatic number stays the same, and
+otherwise insert the edge. The operation preserves the
+target chromatic number. A complete graph eventually remains.
+\end{proof}
+
+All instances with two-leaf non-singleton Aho blocks satisfy
+the corollary. Each nonempty witness graph on such a block
+is connected. The class also contains arbitrary-size blocks
+with distributed witnesses. For example, a block of three
+leaves may have a path of two witnessed close-pair edges with
+different outgroups in one other block, which suffices in the
+lower graph. An arbitrary graph on $c$ vertices can be encoded
+using two leaves per vertex and one common outgroup $z$:
+add $v_1v_2\mid z$ for each vertex, and for each edge orient
+it arbitrarily as $v\to w$ and add $v_1v_2\mid w_1$.
+The two coloring graphs both equal the input graph.
+This uses $2c+1$ taxa and $c+|E|$ triplets and shows that the
+class contains unrestricted coloring instances. It is a sparse
+variant of the source's graph-to-triplet construction.
+
+\paragraph{A flat family with a large gap.}
+For $k\ge2$ use blocks $\{a_i,b_i,c_i\}$ and singleton $z$.
+Take $a_ic_i\mid z$ for every $i$ and $a_ib_i\mid c_j$ for
+every $i\ne j$. The components are flat. The two root graphs
+are respectively a clique and an edgeless graph because each
+cross-witness graph has just one edge. The minimum height-two
+tree has $k+1$ internal vertices. But there is a tree with
+three internal vertices. Attach $z$ at the root, a cluster of
+all the other leaves below the root, and a cluster of all
+$a_i,b_i$ below that cluster. A tree with only two internal
+vertices would need all close-pair endpoints below its sole
+non-root internal vertex, where the witnesses $c_j$ would then
+also lie. Hence the unrestricted minimum is three. The ratio
+of the source-style minimum root-coloring construction to MinRS
+grows linearly with the number of leaves even on flat
+components and with optimum fixed at three. An earlier draft
+for the adjacent approximation question gives an unbounded
+ratio with nonflat components \cite{gapdraft}.
+
+\section{General colorings and laminar completion}
+
+Use one graph vertex for each distinct unordered close pair
+$p=\{x,y\}$ in $R$. Associate its nonempty forbidden set
+$N_p=\{z:xy\mid z\in R\}$. Join $p$ and $q$ in
+$J_R$ if $p\cap N_q$ or $q\cap N_p$ is nonempty.
+Any displaying tree gives a proper coloring by the LCA of
+each close pair. For a group $U$ of pairs define the sets
+$P_U=\bigcup_{p\in U}p$ and $N_U=\bigcup_{p\in U}N_p$.
+A witness for $U$ is any cluster $S$ with $P_U\subseteq S$
+and $S\cap N_U=\varnothing$. The same witness may serve more
+than one group.
+
+\begin{theorem}[Exact general characterization]\label{t:groups}
+There is a displaying tree with at most $k+1$ internal vertices
+if and only if some proper coloring of $J_R$ with at most $k$
+colors has a simultaneous laminar completion of its witness
+clusters. A fixed grouping can be tested and a completing tree
+constructed in polynomial time.
+\end{theorem}
+\begin{proof}
+A displaying tree with the asserted bound uses at most $k$
+distinct non-root LCA vertices for its close pairs. Their
+clusters are witnesses for the corresponding groups and they
+are laminar. For the converse, add all singletons and $L$
+to the completed family of witnesses and make each cluster a
+child of its smallest proper superset. All witnesses are
+proper subsets because each nonempty group has a forbidden
+leaf, and every witness contains at least two leaves.
+The resulting tree displays each input triplet and has at
+most one root plus one internal vertex per group. Duplicate
+witnesses only reduce the count.
+
+To test the completion, first reject any group with
+$P_U\cap N_U\ne\varnothing$. Replace each group by the
+triplets $ab\mid z$ for distinct $a,b\in P_U$ and $z\in N_U$.
+A witnessing cluster displays all such triplets. Conversely,
+if a tree displays them, the least cluster containing $P_U$
+excludes every $z\in N_U$, since some positive pair spans
+two children of that cluster. Thus ordinary BUILD suffices.
+
+The same test avoids expanding the triplets. In a current
+leaf set $S$, settle a group with $N_U\cap S=\varnothing$
+using witness $S$. Connect the positive leaves of every
+remaining active group by a star and take the resulting
+components. If that graph on $S$ is connected and active
+groups remain, fail. Otherwise pass each active group to
+the component containing all its positives and intersect
+its negatives with the component. These are exactly the
+components of the local Aho graph of the expanded triplets.
+Recurse, collecting settled witnesses. Along a successful
+branch leaf sets strictly shrink, and witnesses on different
+branches are disjoint.
+\end{proof}
+
+The grouped completion problem is incomplete directed perfect
+phylogeny on binary characters, where a column fixes ones on
+$P_U$ and zeros on $N_U$ \cite{ppss,br}.
+One can use the published linear-in-matrix-size IDPP algorithm
+of Bernardini, Bonizzoni and Gawrychowski \cite{br} after building the grouped matrix.
+The simpler sparse recursion above uses
+$O(n^2+n\sum_U(|P_U|+|N_U|))$ graph and incidence work:
+at each depth the leaf sets are disjoint and every active
+requirement belongs to only one component. General exact search
+can start from the chromatic lower bound and enumerate proper
+colorings modulo permutation of color names. A failed
+completion of assigned groups rules out every extension of
+that assignment, since adding more requirements to a group
+can only narrow its witnesses. This uses at most
+$O^*(k^m)$ time for the decision with $k$ colors and $m$
+distinct close pairs, plus the initial coloring computation
+if used. This is a different parameterization from
+the exponential algorithms in the number of taxa.
+It does not give a single efficient ordinary graph coloring
+instance for unrestricted MinRS.
+
+\paragraph{A gap for even pairwise feasible merges.}
+Let $R=\{cd\mid b,\ fg\mid c,\ ad\mid f,\ ae\mid c\}$ on
+$a,b,c,d,e,f,g$. In that order, the conflict edges are
+$(1,2),(2,3),(1,4)$, forming a path. The two-color partition
+must group $(1,3)$ and $(2,4)$. Its first witness contains
+$a,c,d$ and excludes $b,f$. Its second contains $a,e,f,g$
+and excludes $c$. They intersect in $a$, but the forbidden
+leaves prevent either containment. Thus two colors cannot
+complete. The tree
+\[
+             (b,\ (f,g),\ (c,d,(a,e)))
+\]
+displays the input and has four internal vertices.
+
+The three nonedges can individually share an actual LCA in
+some displaying tree. For $(1,3)$ use the displayed tree
+above. For $(2,4)$ use $(b,(c,(e,f,g,(a,d))))$. For $(3,4)$
+use $(b,(f,g),(c,(a,d,e)))$. All these witnesses can be
+checked directly. Even a graph that adds every pair whose
+shared LCA is impossible on its own still gives precisely the
+same path. The accompanying exhaustive seven-leaf check also verifies
+that this input already equals its rooted-triplet closure.
+The obstruction lies in simultaneous merges.
+
+\paragraph{Scope and credits.}
+This is a partial answer to \texttt{jansson2012-complexity.2}.
+The direct reduction and faster bound apply under the
+chromatic certificate, and the general completion adds joint
+constraints beyond plain graph coloring. An unrestricted
+$O^*(2^n)$ algorithm and a direct ordinary graph reduction
+with a comparable vertex bound remain open here.
+Jesper Jansson, Richard S.\ Lemence and Andrzej Lingas
+posed the question. The project lead directed the work.
+OpenAI Codex assisted with proofs, source review, implementation,
+checks and draft Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{jll}
+J.~Jansson, R.~S.~Lemence and A.~Lingas.
+The complexity of inferring a minimally resolved phylogenetic supertree.
+\emph{SIAM J. Comput.}, 41:272--291, 2012.
+\href{https://doi.org/10.1137/100811489}{doi:10.1137/100811489}.
+\bibitem{jrs}
+J.~Jansson, R.~Rajaby and W.-K.~Sung.
+Minimal phylogenetic supertrees and local consensus trees.
+\emph{AIMS Med. Sci.}, 5:181--203, 2018.
+\href{https://doi.org/10.3934/medsci.2018.2.181}{doi:10.3934/medsci.2018.2.181}.
+\bibitem{draft}
+Formal Phylogenetics research draft.
+Faster exact minimally resolved supertrees.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/86}{GitHub PR 86}.
+\bibitem{aho}
+A.~V.~Aho, Y.~Sagiv, T.~G.~Szymanski and J.~D.~Ullman.
+Inferring a tree from lowest common ancestors with an application to the optimization of relational expressions.
+\emph{SIAM J. Comput.}, 10:405--421, 1981.
+\href{https://doi.org/10.1137/0210030}{doi:10.1137/0210030}.
+\bibitem{semple}
+C.~Semple.
+Reconstructing minimal rooted trees.
+\emph{Discrete Appl. Math.}, 127:489--503, 2003.
+\href{https://doi.org/10.1016/S0166-218X(02)00250-0}{doi:10.1016/S0166-218X(02)00250-0}.
+\bibitem{bhk}
+A.~Bj\"orklund, T.~Husfeldt and M.~Koivisto.
+Set partitioning via inclusion--exclusion.
+\emph{SIAM J. Comput.}, 39:546--563, 2009.
+\href{https://doi.org/10.1137/070683933}{doi:10.1137/070683933}.
+\bibitem{ppss}
+I.~Pe'er, T.~Pupko, R.~Shamir and R.~Sharan.
+Incomplete directed perfect phylogeny.
+\emph{SIAM J. Comput.}, 33:590--607, 2004.
+\href{https://doi.org/10.1137/S0097539702406510}{doi:10.1137/S0097539702406510}.
+\bibitem{br}
+G.~Bernardini, P.~Bonizzoni and P.~Gawrychowski.
+Incomplete directed perfect phylogeny in linear time.
+\emph{WADS 2021}, LNCS 12808:172--185.
+\href{https://doi.org/10.1007/978-3-030-83508-8_13}{doi:10.1007/978-3-030-83508-8\_13}.
+\bibitem{gapdraft}
+Formal Phylogenetics research draft.
+An unbounded approximation ratio for coloring-augmented BUILD.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/10}{GitHub PR 10}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,19 @@
+import BipartitionLift.Solution
+
+#print axioms BipartitionLift.isomorphic_refl
+#print axioms BipartitionLift.reverse_isomorphism
+#print axioms BipartitionLift.isomorphic_symm
+#print axioms BipartitionLift.isomorphic_trans
+#print axioms BipartitionLift.map_path
+#print axioms BipartitionLift.cluster_preserved
+#print axioms BipartitionLift.strict_cluster_preserved
+#print axioms BipartitionLift.bipartitions_preserved
+#print axioms BipartitionLift.indegree_preserved
+#print axioms BipartitionLift.cluster_multiplicity_preserved
+#print axioms BipartitionLift.distance_preserves_positive
+#print axioms BipartitionLift.distance_agrees_on_separating_class
+#print axioms BipartitionLift.least_integer_metric_majorant
+#print axioms BipartitionLift.multiplicity_lift_metric
+#print axioms BipartitionLift.lift_metric_iff_fibre_bounds
+#print axioms BipartitionLift.visible_order_preserved
+#print axioms BipartitionLift.isomorphism_iff_anchored_candidate

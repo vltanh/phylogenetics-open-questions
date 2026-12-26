@@ -9,7 +9,7 @@ abbrev Vec (d : ℕ) := Fin d → ℝ
 abbrev Chart (d : ℕ) := Vec d × ℝ
 
 /-- The finite binary convex-combination closure of a set. -/
-inductive Hull {E : Type*} [AddCommGroup E] [Module ℝ E]
+inductive Hull {E : Type*} [instAddCommGroupE : AddCommGroup E] [instModuleE : Module ℝ E]
     (S : Set E) : E → Prop
   | point {x : E} (hx : x ∈ S) : Hull S x
   | mix {x y : E} (hx : Hull S x) (hy : Hull S y)
@@ -86,11 +86,11 @@ def sqDist {d : ℕ} (p q : Chart d) : ℝ :=
 def ProjectionCertificate {d : ℕ} (S : Set (Chart d)) (z y : Chart d) : Prop :=
   Hull S y ∧ ∀ v ∈ S, 0 ≤ dot (y - z) (v - y)
 
-def foldedTarget {d : ℕ} {K : Type*} [DecidableEq K]
+def foldedTarget {d : ℕ} {K : Type*} [instDecidableEqK : DecidableEq K]
     (targetPage page : K) (z : Chart d) : Chart d :=
   (z.1, if page = targetPage then z.2 else -z.2)
 
-def bookSqDist {d : ℕ} {K : Type*} [DecidableEq K]
+def bookSqDist {d : ℕ} {K : Type*} [instDecidableEqK : DecidableEq K]
     (targetPage : K) (z : Chart d) (page : K) (p : Chart d) : ℝ :=
   sqDist (foldedTarget targetPage page z) p
 
@@ -147,7 +147,7 @@ def TwoStepReturnSeeds {V E I : Type*} (G : AffineNetwork V E I) : Prop :=
     ∀ x, min x (G.seedValue i) ≤ affineEval G f (affineEval G e x) ∧
       affineEval G f (affineEval G e x) ≤ max x (G.seedValue i)
 
-def affineRank {V : Type*} [Fintype V] (x : V → ℝ) (v : V) : ℕ := by
+def affineRank {V : Type*} [instFintypeV : Fintype V] (x : V → ℝ) (v : V) : ℕ := by
   classical
   exact (Finset.univ.filter (fun w => x w < x v)).card
 
@@ -156,9 +156,8 @@ def affineBoundedValues {V E I : Type*} (G : AffineNetwork V E I)
   {x | ∃ n, n ≤ rounds ∧ AffineWalk G n v x}
 -- END SHARED DEFINITIONS
 
+section
 variable {d : ℕ} {K : Type*} {A : K → Set (Chart d)}
-
-variable {V E I : Type*} (G : AffineNetwork V E I)
 
 theorem cross_mix (p q w : Chart d) (a b : ℝ)
     (hp : 0 ≤ p.2) (hq : 0 ≤ q.2) (hw : 0 < w.2)
@@ -167,46 +166,96 @@ theorem cross_mix (p q w : Chart d) (a b : ℝ)
       cross (a • p + b • q) w = a' • cross p w + b' • cross q w := by
   sorry
 
+end
+
+section
+variable {d : ℕ} {K : Type*} {A : K → Set (Chart d)}
+
 theorem spine_slice_iff (hA : Nonnegative A) (j : K) (x : Vec d) :
     lift x ∈ pageHull A j ↔ x ∈ spineHull A := by
   sorry
+
+end
+
+section
+variable {d : ℕ} {K : Type*} {A : K → Set (Chart d)}
 
 theorem unoccupied_page_eq (hA : Nonnegative A) (j : K)
     (hj : ∀ p ∈ A j, p.2 = 0) : pageHull A j = lift '' spineHull A := by
   sorry
 
+end
+
+section
+variable {d : ℕ} {K : Type*} {A : K → Set (Chart d)}
+
 theorem bookHull_eq_pageHull (hA : Nonnegative A) (j : K) :
     bookHull A j = pageHull A j := by
   sorry
 
+end
+
+section
+variable {d : ℕ} {K : Type*} {A : K → Set (Chart d)}
+
 theorem bookHull_polytope (hA : Nonnegative A) (j : K) :
     bookHull A j = convexHull ℝ (finitePageSeeds A j) := by
   sorry
+
+end
+
+section
+variable {d : ℕ} {K : Type*} {A : K → Set (Chart d)}
 
 theorem data_nonnegative {n k : ℕ} (page : Fin n → Fin k)
     (x : Fin n → Vec d) (r : Fin n → ℝ) (hr : ∀ a, 0 ≤ r a) :
     Nonnegative (dataFibres page x r) := by
   sorry
 
+end
+
+section
+variable {d : ℕ} {K : Type*} {A : K → Set (Chart d)}
+
 theorem data_spineSeeds_finite {n k : ℕ} (page : Fin n → Fin k)
     (x : Fin n → Vec d) (r : Fin n → ℝ) :
     (spineSeeds (dataFibres page x r)).Finite := by
   sorry
+
+end
+
+section
+variable {d : ℕ} {K : Type*} {A : K → Set (Chart d)}
 
 theorem data_pageSeeds_finite {n k : ℕ} (page : Fin n → Fin k)
     (x : Fin n → Vec d) (r : Fin n → ℝ) (j : Fin k) :
     (finitePageSeeds (dataFibres page x r) j).Finite := by
   sorry
 
+end
+
+section
+variable {d : ℕ} {K : Type*} {A : K → Set (Chart d)}
+
 theorem finite_data_compact {n k : ℕ} (page : Fin n → Fin k)
     (x : Fin n → Vec d) (r : Fin n → ℝ) (hr : ∀ a, 0 ≤ r a) (j : Fin k) :
     IsCompact (bookHull (dataFibres page x r) j) := by
   sorry
 
+end
+
+section
+variable {d : ℕ} {K : Type*} {A : K → Set (Chart d)}
+
 theorem finite_data_closed {n k : ℕ} (page : Fin n → Fin k)
     (x : Fin n → Vec d) (r : Fin n → ℝ) (hr : ∀ a, 0 ≤ r a) (j : Fin k) :
     IsClosed (bookHull (dataFibres page x r) j) := by
   sorry
+
+end
+
+section
+variable {d : ℕ} {K : Type*} {A : K → Set (Chart d)}
 
 theorem recover_projection (Q : AffineSubspace ℝ (Vec d)) (p q r : Chart d)
     (hp : 0 < p.2) (hq : 0 < q.2) (hr : 0 < r.2)
@@ -214,14 +263,29 @@ theorem recover_projection (Q : AffineSubspace ℝ (Vec d)) (p q r : Chart d)
     p.1 ∈ Q := by
   sorry
 
+end
+
+section
+variable {d : ℕ} {K : Type*} {A : K → Set (Chart d)}
+
 theorem spine_affineSpan_eq (hA : Nonnegative A) (T : ThreePages A) :
     affineSpan ℝ (spineHull A) = affineSpan ℝ (projections A) := by
   sorry
+
+end
+
+section
+variable {d : ℕ} {K : Type*} {A : K → Set (Chart d)}
 
 theorem page_affineSpan_iff (hA : Nonnegative A) (T : ThreePages A)
     (j : K) (a : Chart d) (ha : a ∈ A j) (har : 0 < a.2) (p : Chart d) :
     p ∈ affineSpan ℝ (pageHull A j) ↔ p.1 ∈ affineSpan ℝ (projections A) := by
   sorry
+
+end
+
+section
+variable {d : ℕ} {K : Type*} {A : K → Set (Chart d)}
 
 theorem page_affineSpan_product (hA : Nonnegative A) (T : ThreePages A)
     (j : K) (a : Chart d) (ha : a ∈ A j) (har : 0 < a.2) :
@@ -229,18 +293,33 @@ theorem page_affineSpan_product (hA : Nonnegative A) (T : ThreePages A)
       (affineSpan ℝ (projections A)).prod (⊤ : AffineSubspace ℝ ℝ) := by
   sorry
 
+end
+
+section
+variable {d : ℕ} {K : Type*} {A : K → Set (Chart d)}
+
 theorem page_dimension_eq (hA : Nonnegative A) (T : ThreePages A)
     (j : K) (a : Chart d) (ha : a ∈ A j) (har : 0 < a.2) :
     Module.finrank ℝ (affineSpan ℝ (pageHull A j)).direction =
       Module.finrank ℝ (affineSpan ℝ (projections A)).direction + 1 := by
   sorry
 
+end
+
+section
+variable {d : ℕ}
+
 theorem projection_certificate_sound {S : Set (Chart d)} (z y : Chart d)
     (hc : ProjectionCertificate S z y) {p : Chart d} (hp : Hull S p) :
     sqDist z y ≤ sqDist z p := by
   sorry
 
-theorem global_certificate_sound {K : Type*} [DecidableEq K]
+end
+
+section
+variable {d : ℕ}
+
+theorem global_certificate_sound {K : Type*} [instDecidableEqK : DecidableEq K]
     {A : K → Set (Chart d)} (hA : Nonnegative A) (targetPage : K)
     (z : Chart d) (y : K → Chart d)
     (hc : ∀ j, (bookHull A j).Nonempty → ProjectionCertificate (finitePageSeeds A j)
@@ -252,20 +331,40 @@ theorem global_certificate_sound {K : Type*} [DecidableEq K]
       bookSqDist targetPage z best (y best) ≤ bookSqDist targetPage z j p := by
   sorry
 
+end
+
+section
+
+
 theorem reciprocal_boundary_update (c d r : ℝ) (hc : 0 < c) (hd : 0 < d)
     (hr : 0 < r) :
     (d * r / (c + r))⁻¹ = (c / d) * r⁻¹ + 1 / d := by
   sorry
+
+end
+
+section
+
 
 theorem two_step_affine_formula (c d c' d' x : ℝ) (hd : 0 < d) (hc' : 0 < c') :
     (d' / c') * ((c / d) * x + 1 / d) + 1 / c' =
       (c * d' / (d * c')) * x + (d + d') / (d * c') := by
   sorry
 
+end
+
+section
+
+
 theorem affine_fixed_le_of_nonincrease (a b x : ℝ) (ha : 0 < a) (hb : 0 < b)
     (hx : 0 < x) (h : a * x + b ≤ x) :
     a < 1 ∧ b / (1 - a) ≤ a * x + b := by
   sorry
+
+end
+
+section
+
 
 theorem two_step_crossing_dominates (c d c' d' x : ℝ)
     (hc : 0 < c) (hd : 0 < d) (hc' : 0 < c') (hd' : 0 < d') (hx : 0 < x)
@@ -277,16 +376,31 @@ theorem two_step_crossing_dominates (c d c' d' x : ℝ)
       (c * d' / (d * c')) * x + (d + d') / (d * c') := by
   sorry
 
+end
+
+section
+
+
 theorem affine_return_between_seed (a b x : ℝ) (ha : 0 < a) (ha1 : a < 1) :
     min x (b / (1 - a)) ≤ a * x + b ∧
       a * x + b ≤ max x (b / (1 - a)) := by
   sorry
+
+end
+
+section
+variable {V E I : Type*} (G : AffineNetwork V E I)
 
 theorem affine_two_ray_extreme_domination (hreturn : TwoStepReturnSeeds G)
     {n : ℕ} {v : V} {x : ℝ} (hwalk : AffineWalk G n v x) :
     (∃ k y, k ≤ 1 ∧ AffineWalk G k v y ∧ y ≤ x) ∧
     (∃ k y, k ≤ 1 ∧ AffineWalk G k v y ∧ x ≤ y) := by
   sorry
+
+end
+
+section
+variable {V E I : Type*} (G : AffineNetwork V E I)
 
 theorem affine_attained_certificate_sound (z : V → ℝ)
     (hseed : ∀ i, z (G.seedVertex i) ≤ G.seedValue i)
@@ -295,13 +409,23 @@ theorem affine_attained_certificate_sound (z : V → ℝ)
     affineInf G v = z v := by
   sorry
 
-theorem affine_bellman_minimum [Fintype E] [Fintype I]
+end
+
+section
+variable {V E I : Type*} (G : AffineNetwork V E I)
+
+theorem affine_bellman_minimum [instFintypeE : Fintype E] [instFintypeI : Fintype I]
     (hne : ∀ v, (affineValues G v).Nonempty) (v : V) :
     affineInf G v ∈ affineCandidates G v ∧
       ∀ y ∈ affineCandidates G v, affineInf G v ≤ y := by
   sorry
 
-theorem affine_two_step_rank_descent [Fintype E] [Fintype I]
+end
+
+section
+variable {V E I : Type*} (G : AffineNetwork V E I)
+
+theorem affine_two_step_rank_descent [instFintypeE : Fintype E] [instFintypeI : Fintype I]
     (hne : ∀ v, (affineValues G v).Nonempty) (habs : TwoStepSeedAbsorption G)
     (v : V) (hnot : ¬ affineSeedTight G v) (e f : E)
     (he : G.dst e = v) (hf : G.dst f = G.src e)
@@ -310,23 +434,41 @@ theorem affine_two_step_rank_descent [Fintype E] [Fintype I]
     affineInf G (G.src f) < affineInf G v := by
   sorry
 
-theorem affine_minimum_attained_rank [Fintype V] [Fintype E] [Fintype I]
+end
+
+section
+variable {V E I : Type*} (G : AffineNetwork V E I)
+
+theorem affine_minimum_attained_rank [instFintypeV : Fintype V] [instFintypeE : Fintype E] [instFintypeI : Fintype I]
     (hne : ∀ v, (affineValues G v).Nonempty) (habs : TwoStepSeedAbsorption G) (v : V) :
     ∃ n, n ≤ 2 * affineRank (affineInf G) v + 1 ∧
       AffineWalk G n v (affineInf G v) := by
   sorry
 
-theorem affine_finite_stabilization [Fintype V] [Fintype E] [Fintype I]
+end
+
+section
+variable {V E I : Type*} (G : AffineNetwork V E I)
+
+theorem affine_finite_stabilization [instFintypeV : Fintype V] [instFintypeE : Fintype E] [instFintypeI : Fintype I]
     (hne : ∀ v, (affineValues G v).Nonempty) (habs : TwoStepSeedAbsorption G) (v : V) :
     ∃ n, n < 2 * Fintype.card V ∧ AffineWalk G n v (affineInf G v) ∧
       ∀ m y, AffineWalk G m v y → affineInf G v ≤ y := by
   sorry
 
-theorem affine_round_minimum_stable [Fintype V] [Fintype E] [Fintype I]
+end
+
+section
+variable {V E I : Type*} (G : AffineNetwork V E I)
+
+theorem affine_round_minimum_stable [instFintypeV : Fintype V] [instFintypeE : Fintype E] [instFintypeI : Fintype I]
     (hne : ∀ v, (affineValues G v).Nonempty) (habs : TwoStepSeedAbsorption G)
     (rounds : ℕ) (hrounds : 2 * Fintype.card V ≤ rounds) (v : V) :
     sInf (affineBoundedValues G rounds v) = affineInf G v := by
   sorry
+
+end
+
 
 end OpenBookHullChallenge
 end

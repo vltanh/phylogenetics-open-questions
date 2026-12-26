@@ -1,11 +1,6 @@
 import Mathlib
 
-/-!
-The common-prefix block arithmetic giving a uniform upper bound for every
-endpoint permutation, rather than just the reversed endpoint family.
-Concrete prefix blocks are identified in the manuscript. No ratio bound
-is an input assumption: it follows from pair counts and clade separation.
--/
+/-! Pair counts within common hierarchy groups and prefix blocks. -/
 
 noncomputable section
 

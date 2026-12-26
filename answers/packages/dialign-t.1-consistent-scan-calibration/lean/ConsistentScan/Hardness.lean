@@ -7,7 +7,7 @@ open scoped BigOperators
 noncomputable section
 
 /-- A literal one-letter sequence on every row, with no free placement slack. -/
-def singletonLayout (n : ℕ) : Layout (Fin n) where
+abbrev singletonLayout (n : ℕ) : Layout (Fin n) where
   blocks := fun _ => 1
   length := fun _ _ => 1
   slack := fun _ => 0
@@ -28,7 +28,7 @@ def singletonSites (n : ℕ) : Fin n ≃ Site (singletonLayout n) where
     rfl
 
 /-- A graph edge becomes an actual ungapped fragment of positive length one. -/
-def singletonFragment {n : ℕ} (e : Fin n × Fin n) (hne : e.1 ≠ e.2) :
+abbrev singletonFragment {n : ℕ} (e : Fin n × Fin n) (hne : e.1 ≠ e.2) :
     Fragment (singletonLayout n) where
   leftRow := e.1
   rightRow := e.2
@@ -39,8 +39,8 @@ def singletonFragment {n : ℕ} (e : Fin n × Fin n) (hne : e.1 ≠ e.2) :
   rightStart := 0
   size := 1
   positive := by decide
-  leftBound := by decide
-  rightBound := by decide
+  leftBound := by change 1 ≤ 1; exact le_rfl
+  rightBound := by change 1 ≤ 1; exact le_rfl
 
 def singletonFragments {n : ℕ} (E : Finset (Fin n × Fin n))
     (hne : ∀ e ∈ E, e.1 ≠ e.2) : List (Fragment (singletonLayout n)) :=
@@ -63,8 +63,7 @@ def singletonConsistency {n : ℕ} (E : Finset (Fin n × Fin n))
 
 theorem singleton_placement_count (n : ℕ) :
     Fintype.card (Placement (singletonLayout n)) = 1 := by
-  rw [placement_card]
-  simp [singletonLayout]
+  simp [Placement, singletonLayout, Fintype.card_pi, rowPlacement_card]
 
 /-- Canonically ordered simple-graph pairs satisfy the only fragment endpoint
 restriction. No graph-specific alignment or consistency assumption is needed. -/
@@ -82,22 +81,26 @@ theorem singleton_fragment_edges {n : ℕ} (E : Finset (Fin n × Fin n))
   ext z
   constructor
   · intro hz
-    obtain ⟨f, hf, hz⟩ := Finset.mem_biUnion.mp hz
+    simp only [fragmentEdges, Finset.mem_biUnion] at hz
+    obtain ⟨f, hf, hz⟩ := hz
     have hf' : f ∈ singletonFragments E hne := List.mem_toFinset.mp hf
     obtain ⟨e, he, rfl⟩ := List.mem_map.mp hf'
-    obtain ⟨t, _, ht⟩ := Finset.mem_image.mp hz
+    simp only [Finset.mem_image] at hz
+    obtain ⟨t, _, ht⟩ := hz
     have ht0 : t = 0 := Subsingleton.elim _ _
     subst t
     refine Finset.mem_image.mpr ⟨e.val, e.property, ?_⟩
     simpa [singletonFragment, Fragment.leftSite, Fragment.rightSite, singletonSite] using ht
   · intro hz
     obtain ⟨e, he, rfl⟩ := Finset.mem_image.mp hz
-    refine Finset.mem_biUnion.mpr ⟨singletonFragment e (hne e he), ?_, ?_⟩
+    simp only [fragmentEdges, Finset.mem_biUnion]
+    refine ⟨singletonFragment e (hne e he), ?_, ?_⟩
     · apply List.mem_toFinset.mpr
       apply List.mem_map.mpr
       refine ⟨⟨e, he⟩, ?_, rfl⟩
       simp
-    · refine Finset.mem_image.mpr ⟨0, Finset.mem_univ _, ?_⟩
+    · simp only [Finset.mem_image, Finset.mem_univ, true_and]
+      refine ⟨0, ?_⟩
       rfl
 
 def fourMatch (a b : Fin 4) : ℕ := if a = b then 1 else 0
@@ -156,6 +159,7 @@ def singletonTail {n : ℕ} (E : Finset (Fin n × Fin n))
   tail (shapeMass (singletonLayout n) (fun _ _ => (1 / 4 : ℚ)))
     (fun x => (sourceNatScore (singletonFragments E hne) fourMatch x : ℤ)) (t : ℤ)
 
+set_option maxHeartbeats 2000000 in
 /-- The same tail is the actual whole-sequence null probability at the unique
 compatible placement, rather than an abstract graph probability. -/
 theorem singleton_full_sequence_tail {n : ℕ} (E : Finset (Fin n × Fin n))
@@ -164,9 +168,11 @@ theorem singleton_full_sequence_tail {n : ℕ} (E : Finset (Fin n × Fin n))
       (fun x => (sourceNatScore (singletonFragments E hne) fourMatch
         (fun v => x (place (singletonLayout n) g v)) : ℤ)) (t : ℤ) =
       singletonTail E hne t := by
-  apply source_tail_marginal
-  intro r
-  norm_num
+  unfold singletonTail
+  have hp (r : Fin n) : (∑ _ : Fin 4, (1 / 4 : ℚ)) = 1 := by norm_num
+  have h := source_tail_marginal (singletonLayout n) (fun _ _ => (1 / 4 : ℚ)) hp
+    (fun x => (sourceNatScore (singletonFragments E hne) fourMatch x : ℤ)) g (t : ℤ)
+  convert h using 2 <;> exact Subsingleton.elim _ _
 
 /-- Multiplication by 4^n converts the actual uniform-DNA source tail into
 the exact integer assignment count (represented here in the rationals). -/
@@ -183,10 +189,15 @@ theorem singleton_tail_count {n : ℕ} (E : Finset (Fin n × Fin n))
     symm
     refine Fintype.sum_equiv (singletonAssignments n) _ _ ?_
     intro x
-    rw [singleton_source_score, singleton_uniform_mass]
-    have hc : ((t : ℤ) ≤ (monochromatic E x : ℤ)) ↔ t ≤ monochromatic E x := by omega
-    rw [hc]
-    split_ifs <;> simp
+    dsimp only
+    have hc : ((t : ℤ) ≤ (sourceNatScore (singletonFragments E hne) fourMatch
+        (singletonAssignments n x) : ℤ)) ↔ t ≤ monochromatic E x := by
+      rw [singleton_source_score]
+      omega
+    by_cases hx : t ≤ monochromatic E x
+    · rw [if_pos hx, mul_one, if_pos (hc.mpr hx)]
+      exact (singleton_uniform_mass n (singletonAssignments n x)).symm
+    · simp [hx, mt hc.mp hx]
   rw [ht, ← mul_assoc, ← mul_pow]
   norm_num
 

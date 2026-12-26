@@ -1,0 +1,161 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\cut}{\mathcal C}
+\title{Sequential parsimony confidence sets with variable-site sampling}
+\author{}
+\date{Draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give the exact worst-case probability that a quartet parsimony margin crosses a prescribed sequence of thresholds under stationary equal-input evolution. The result allows monitoring after every character. The comparison process counts independent Bernoulli successes. Its probability for varying sites is the all-site probability divided by the chance that independent colors on the least-favorable components are not all equal. The frequency-free parameters are $1/4$ for all sites and $1/3$ for varying sites. The construction gives simultaneous topology confidence sets on finite trees. A finite dynamic program accounts for dependence among overlapping quartets when the edge parameters may vary with history.
+\end{abstract}
+
+\section{Questions and model}
+Cavender \cite[pp.~275--277]{cav} proposed a fixed-sample test using the parsimony margin on a binary quartet. He asked how to monitor it as characters arrive. Felsenstein \cite[p.~375]{fel81} asked for confidence sets for nucleotide sequences and larger taxon sets. His later calculation \cite[pp.~538--539, Table~1]{fel88} gives the symmetric nucleotide quartet probabilities $3/16$ for all sites and $3/15$ for varying sites. Steel \cite[Theorem~8.15]{steel} gives simultaneous confidence sets from quartet restrictions in the binary model. We use the ordinary parsimony margin throughout.
+
+Fix an unrooted binary tree on a finite set of at least four labels and a finite unordered state space with probability vector $\pi$. For each site, start at an arbitrary root with law $\pi$. On each edge copy the parent or make an independent fresh draw from $\pi$. The edge replacement probabilities lie in $[0,1]$. This is the equal-input model of \cite[Eq.~(7)]{fel81}. For binary uniform colors the probability of a flip is half the replacement probability. Thus each independent flip parameter in Cavender's model can be used, and root complementation leaves all margins invariant.
+
+Conditionally on the past, the replacement probabilities may be chosen before the next site. The tree and frequencies are fixed. Within a site the edge coins and fresh draws are independent. Cutting each replacement edge gives independent component colors \cite[Proposition~2]{cs}. This follows directly by drawing a color at the root of each component. Restricting to a quartet preserves this description. Paths contract with copy probability equal to the product of the constituent copy probabilities. A fixed binary refinement with zero internal edge length is allowed.
+
+Two observation plans will be useful. One takes every site. The other samples the conditional law given that the site varies on a specified set of taxa, with positive probability of retention. This set can be a quartet itself or the whole tree. At each retained step the conditional experiment may be specified using the past. For example, one can draw until acceptance using the same edge law for the attempts at that step. A site that varies on a tested quartet varies on any superset. Selection for parsimony information alone has a different effect.
+
+\section{Scoring and probabilities}
+Fix the true split $01\mid23$. Write $T,A,B$ for the cumulative numbers of columns supporting this split and its two alternatives. Support requires a pattern consisting of two pairs of equal states with distinct colors across pairs. A pattern supports the split into its equal pairs.
+
+\begin{lemma}\label{score}
+At a single site the parsimony score plus the support indicator is the same on every quartet split.
+\end{lemma}
+\begin{proof}
+For states $a,b\mid c,d$ the minimum over interior states is
+\[
+ [a\ne b]+[c\ne d]+[\{a,b\}\cap\{c,d\}=\varnothing].
+\]
+Each side pays at least its first or second term. Using an interior state outside its side's set costs at least one more. If the sets are disjoint one must pay either this extra cost or a change across the interior edge. Use a shared color when possible and otherwise one color from each side. This attains the formula. Its value decreases by one for the supported split of a paired pattern, and is the same on all splits for every other equality pattern.
+\end{proof}
+
+With positive integer margin $h$, exclude a candidate if its score exceeds the best score by at least $h$. Exclusion of the truth means $T+h\le\max(A,B)$. Selection of a wrong unique winner by at least $h$ over its runner-up means $\max(T,B)+h\le A$ or $\max(T,A)+h\le B$. Either event requires $A+B\ge h$.
+
+Put
+\[
+ b=\sum_s\pi_s^2(1-\pi_s),\qquad v_j=1-\sum_s\pi_s^j .
+\]
+The quantity $v_j$ is the probability that $j$ independent colors vary.
+\begin{theorem}\label{site}
+The probability of a site supporting either wrong split is at most $b$ for all sites and at most $b/v_3$ conditional on variation on the quartet, provided $v_3>0$ and the conditioning event is possible. Both bounds are sharp. The second bound holds whenever every varying quartet site is retained. For uniform DNA the parameters are $3/16$ and $1/5$. Without frequency information the sharp bounds are $1/4$ and $1/3$.
+\end{theorem}
+\begin{proof}
+Condition on the cut edges. A component containing marked leaves from both color classes prevents that support pattern. The paths within the pairs of a wrong split intersect, so at most one pair can lie together in a component compatible with that split. When such a pair occurs, only its own split can receive wrong support. The remaining marked leaves occupy singleton blocks. Their common color $s$ and the different color of the pair give probability $b$.
+
+With all marked leaves in different components the probability is $2\sum_{s\ne t}\pi_s^2\pi_t^2$. For an unordered pair of masses $x,y$, its contribution is $4x^2y^2\le xy(x+y)$ since $4xy\le(x+y)^2\le x+y$. The sum on the right is $b$. All remaining cut types contribute zero. This gives the all-site calculation used in the fixed-sample quartet test.
+
+Every cut configuration permitting wrong support has at least three marked blocks. Its conditional variation probability is therefore at least $v_3$. In every configuration the wrong-support probability is at most $b/v_3$ times the variation probability. Average this inequality before dividing by the probability of retention. Extra retained constant patterns can only increase the denominator.
+
+For equality, keep the path joining leaves 0 and 2 intact and always redraw on the pendant edges to 1 and 3. There are three independent colors. Only the split $02\mid13$ can receive support, with probability $b$. Variation has probability $v_3$. Conditioning on informative columns alone makes this wrong support certain when $b>0$.
+
+For uniform DNA, $v_3=15/16$. For arbitrary frequencies, $b$ averages $\pi_s(1-\pi_s)\le1/4$ with weights $\pi_s$. Also $v_3-3b$ is the probability of three distinct independent colors. The uniform binary law attains both universal bounds. Larger alphabets with strictly positive probabilities can approximate that law. A point mass produces no wrong support and no variation.
+\end{proof}
+
+\section{Repeated inspection}
+Let $p$ denote the applicable bound from Theorem~\ref{site}. Use positive integer thresholds $h_1,h_2,\ldots$ fixed before sampling. Set $h_t>t$ to skip inspection at time $t$.
+
+\begin{theorem}\label{cross}
+On a quartet, the supremum probability through time $N$ of ever excluding the truth is
+\[
+ \Prob\{\exists t\le N:\ S_t\ge h_t\},\qquad S_t=\sum_{i=1}^t Y_i,
+ \quad Y_i\text{ independent Bernoulli}(p).
+\]
+The same supremum holds for ever selecting a wrong winner with the given margins. Use $p=b$ for all sites or $p=b/v_3$ for sites varying on the quartet. The frequency-free choices take the supremum over frequencies as well.
+\end{theorem}
+\begin{proof}
+For a finite remaining threshold list $L$, let $F_L(k)$ be the probability of a future crossing for the comparison process starting at count $k$. Define $F_\varnothing(k)=0$ and
+\[
+ G_{h,L}(j)=
+ \begin{cases}1& j\ge h,\\F_L(j)&j<h,\end{cases}
+ \qquad F_{(h,L)}(k)=pG_{h,L}(k+1)+(1-p)G_{h,L}(k).
+\]
+Induction gives values in $[0,1]$ that are nondecreasing in the starting count. At any actual history let $k=A+B$. The next increment is binary with conditional success probability at most $p$. An alert requires the updated count to reach the threshold. By backward induction the actual future alert probability is bounded by the same recursion, since the larger continuation value receives weight at most $p$.
+
+At the boundary configuration in Theorem~\ref{site}, take independent sites with the same parameters at every step. The true split and one rival have zero support counts. The remaining count has the comparison law and crossing is equivalent to each alert. This proves sharpness. If edge endpoints are forbidden, the same finite-horizon supremum follows by continuity, including after conditioning with positive retention probability.
+\end{proof}
+
+\paragraph{A single inspection.}
+For a threshold $h$ at $N$, the recursion yields $\Prob\{\operatorname{Bin}(N,p)\ge h\}$. Use the least positive $h$ with this inclusive tail at most $\alpha$, allowing $N+1$. For $N=5$ and $\alpha=1/20$, the symmetric nucleotide cutoffs are $3$ for all sites and $4$ for varying sites. The integer recurrence in the accompanying implementation reproduces the no-clock columns of \cite[Table~1]{fel88}. The clock column has a different sampling law.
+
+\paragraph{Why the schedule matters.}
+With all DNA sites, using the nominal $5\%$ thresholds at times 2 and 5 means $h_2=2$ and $h_5=3$, with other looks disabled. The probability of a crossing is
+\[
+ \Prob\{S_5\ge3\}+\Prob\{S_2=2,\ S_5=2\}
+ =\Prob\{S_5\ge3\}+p^2(1-p)^3
+ =\frac{70911}{1048576}>0.05 .
+\]
+This probability applies to both error events in the least-favorable law.
+
+\begin{theorem}\label{any}
+For $u>1$, $0<\alpha<1$ and $c=1-p+pu$, choose $h_t$ to be the least positive integer with $c^t\le\alpha u^{h_t}$. The chance of ever excluding the truth is at most $\alpha$, including under arbitrary stopping. The same bound holds for ever selecting a wrong winner by the prescribed margin.
+\end{theorem}
+\begin{proof}
+At time $t$ assign count $k$ the upper bound $\alpha u^k/c^t$. At any crossing this is at least one. At the horizon it dominates zero. Before crossing the expectation of the next such bound under a Bernoulli$(p)$ increment equals the current bound. Backward induction therefore bounds the crossing probability for every finite prefix by $\alpha$. Increasing unions give the assertion for an unbounded schedule. Every stopped error lies in this union. In the closed model the exact infinite crossing probability is the increasing limit of the finite recursions, attained by the same boundary law. For interior parameters, approximate a fixed finite prefix first and then increase its length.
+\end{proof}
+
+For the binary experiment of \cite{cav}, $p=1/4$ for all characters. This construction tests the original parsimony margin after each character and permits the observer to stop on the first qualifying gap. The level is an unconditional bound on ever announcing an incorrect winner. Conditioning on an announcement can increase the error probability.
+
+\section{Whole trees}
+Choose a nonempty collection of quartets before sampling and assign them positive budgets with sum at most $\alpha$. Use the same site stream for all tests. Each quartet can use its own threshold schedule, with crossing probability at most its budget. For sites varying on the entire tree, the local upper bound $b/v_3$ still holds because quartet variation implies whole-tree variation.
+
+\begin{theorem}\label{tree}
+Retain each binary topology whose induced splits have never been excluded by the corresponding quartet tests. With probability at least $1-\alpha$ the true topology is retained at every inspection.
+\end{theorem}
+\begin{proof}
+Excluding the true tree implies excluding one of its induced splits. The union bound and Theorems~\ref{cross} and \ref{any} apply regardless of dependence among quartets. The construction uses the simultaneous restriction principle of Steel \cite[Theorem~8.15]{steel}. Membership can be checked from the retained split lists and a candidate's quartet restrictions. This is a coverage guarantee. Long-branch attraction can prevent the lists from shrinking to a single tree.
+\end{proof}
+
+\paragraph{Exact joint calibration for a finite horizon.}
+For a candidate tree, fix the frequencies and a predetermined retention rule on a site, such as variation across all leaves. Each cut set $a$ gives a distribution on leaf patterns by coloring its components. Delete cut sets of zero retention probability and let $K_a$ be the law conditional on retention for the others. Assume at least one remains. For any mixture before retention, the resulting conditional law is a mixture of the $K_a$ with weights proportional to the initial weights times the corresponding retention probabilities.
+
+For a bounded terminal payoff $g$ on site histories (for example, the indicator that some candidate quartet was rejected at any tested time), set
+\[
+ V_0(s)=g(s),\qquad
+ V_{r+1}(s)=\max_{a\in\cut}\sum_x K_a(x)V_r(sx),
+\]
+where $\cut$ is the set of remaining cuts, $x$ a retained column and $sx$ the history with that column appended.
+\begin{proposition}\label{joint}
+$V_N(\varnothing)$ is the exact supremum expected payoff when the edge probabilities may be selected before each new site using the observed history.
+\end{proposition}
+\begin{proof}
+At any history the conditional law is a mixture of the displayed actions, giving the upper bound by induction. A maximizing cut set exists by finiteness. Set its edge replacement probabilities to one and all others to zero, choosing a maximizer at every remaining time and history. This realizes the recursion, including after conditioning. For fixed edge probabilities the value remains an upper bound.
+\end{proof}
+
+The computation can be exponential. For a margin rule, it suffices to store the time, whether an alert has occurred, and both rival support differences on each tested quartet. A test using this calibration may depend on the candidate tree, provided its own worst-case rejection probability is at most the chosen level.
+
+\paragraph{Example.}
+Take the unrooted five-leaf tree with cherries $\{0,1\}$ and $\{3,4\}$ and remaining tip 2. Use uniform DNA and all induced quartets. For a margin of three at the third site, $V_3(\varnothing)=3375/131072$ for all sites. The sum of marginal bounds is $5(3/16)^3=135/4096$. Thus the joint calibration permits this test at level $0.03$ where the sum exceeds the level. For whole-tree varying sites the joint value is $6646/231525$. These values can be computed by tracking just the rivals that have received support at every step. The checks evaluate this reduction by direct edge draws and the full difference recursion by coloring cut partitions.
+
+\section{Formal scope}
+The Lean development minimizes quartet steps, relates score differences to support, classifies cut configurations and sums the color probabilities. It verifies the frequency bounds, conditional calculation, finite crossing comparison, boundary witness, single-look recurrence, geometric bound for every finite prefix, union bound and optimization over finite actions. Histories in the code place the newest observation first. The manuscript identifies the biological law with the cut and history models, supplies the continuity and infinite-horizon arguments and interprets the whole-tree recursion. Exact numerical checks beyond the displayed five-site cutoff proof use the accompanying Python code.
+
+\begin{thebibliography}{9}
+\bibitem{cav} J. A. Cavender. Taxonomy with confidence.
+\emph{Mathematical Biosciences} 40 (1978), 271--280.
+\href{https://doi.org/10.1016/0025-5564(78)90089-5}{DOI}.
+\bibitem{fel81} J. Felsenstein. Evolutionary trees from DNA sequences: a maximum likelihood approach.
+\emph{Journal of Molecular Evolution} 17 (1981), 368--376.
+\href{https://doi.org/10.1007/BF01734359}{DOI}.
+\bibitem{fel88} J. Felsenstein. Phylogenies from molecular sequences: inference and reliability.
+\emph{Annual Review of Genetics} 22 (1988), 521--565.
+\href{https://doi.org/10.1146/annurev.ge.22.120188.002513}{DOI}.
+\bibitem{steel} M. A. Steel. \emph{Distributions on bicoloured evolutionary trees}.
+PhD thesis, Massey University, 1989.
+\href{https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/msteel_thesis.pdf}{Thesis}.
+\bibitem{cs} M. Casanellas and M. Steel. Phylogenetic mixtures and linear invariants for equal input models.
+\emph{Journal of Mathematical Biology} 74 (2017), 1107--1138.
+\href{https://doi.org/10.1007/s00285-016-1055-8}{DOI}.
+\end{thebibliography}
+\end{document}

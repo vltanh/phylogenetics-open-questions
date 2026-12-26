@@ -41,6 +41,6 @@ def main():
     cfg=json.loads((ROOT/'palomar/GlobalPruning/comparator.json').read_text())
     assert cfg['theorem_names']==['GlobalPruningChallenge.'+t['alias'] for t in TARGETS]
     print(f'PASS: {len(TARGETS)} identical statement headers; exact copied definitions; no proof admissions.')
-    print('Lean elaboration, kernel verification and runtime axiom audit were not run.')
+    print('See the package README for the kernel audit.')
 
 if __name__=='__main__':main()

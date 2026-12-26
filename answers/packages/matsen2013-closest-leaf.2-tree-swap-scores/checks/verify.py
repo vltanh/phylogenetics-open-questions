@@ -151,7 +151,18 @@ def run():
     ]:
         obj = SwapScores(Tree(n, edges), demand, fac, selected)
         assert all(delta == 0 for _, row in obj.rows() for delta in row)
-    count["boundary_fixtures"] = 3
+    tiny = Tree(3, [(0, 1, Q(1, 10)), (1, 2, Q(1, 5))])
+    score = SwapScores(tiny, [(0, 1), (0, 2)], [2, 1, 0], [2])
+    assert score.candidates == [0, 1] and score.cost == Q(9, 10)
+    assert score.best() == (Q(-9, 10), 2, 0)
+    for fac, sel in [([0, 0], [0]), ([2], []), ([2], [1]), ([2], [2, 2]),
+                     ([0, -1], [0]), ([0, 3], [0]), ([0, 1], [False])]:
+        try:
+            SwapScores(tiny, [], fac, sel)
+        except ValueError:
+            continue
+        raise AssertionError((fac, sel))
+    count["unsorted_facility_and_boundary_checks"] = "passed"
     path = Path(__file__).with_name("results.json")
     path.write_text(json.dumps(count, indent=2) + "\n")
     print(json.dumps(count, indent=2))

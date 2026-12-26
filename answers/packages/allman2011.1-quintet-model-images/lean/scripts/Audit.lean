@@ -33,3 +33,12 @@ import QuintetImages.Witnesses
 #print axioms QuintetImages.linear_constraints_insufficient
 #print axioms QuintetImages.polynomial_equations_insufficient
 #print axioms QuintetImages.algebraic_witness_extended_parameterization
+#print axioms QuintetImages.prime_nodes
+#print axioms QuintetImages.sample_open
+#print axioms QuintetImages.sparse_zero
+#print axioms QuintetImages.group_powers
+#print axioms QuintetImages.invariant_test
+#print axioms QuintetImages.sample_lower_bound
+#print axioms QuintetImages.six_contrast
+#print axioms QuintetImages.six_average
+#print axioms QuintetImages.balanced_nontrivial

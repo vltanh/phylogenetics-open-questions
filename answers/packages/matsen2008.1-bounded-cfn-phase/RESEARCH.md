@@ -22,7 +22,7 @@ git log --all -G 'matsen2008\.1' -- '*.md' '*.tex'
 The all-state exact-ID PR search returned no `matsen2008.1` hits. Adjacent earlier PRs were inspected to avoid reusing their problem scope:
 
 | Earlier work | Exclusion |
-| --- | --- |
+|. |. |
 | [#39](https://github.com/vltanh/phylogenetics-open-questions/pull/39) | Star-mixture polytopes, including adjacent `matsen2008.2` |
 | [#42](https://github.com/vltanh/phylogenetics-open-questions/pull/42) | Faster pair disentangling, `matsen2008.3` |
 | [#174](https://github.com/vltanh/phylogenetics-open-questions/pull/174) | Molecular-clock mixture direction, adjacent `matsen2008.4` |
@@ -35,7 +35,7 @@ The machine-readable exact-ID outcome and scope exclusions are recorded in `chec
 ## Primary literature and effect on the claim
 
 | Source | What it already supplies | Effect on this result |
-| --- | --- | --- |
+|. |. |. |
 | [Matsen–Mossel–Steel 2008](https://doi.org/10.1007/s11538-007-9293-y), Observations 20–21, Table 1, conclusion | Unrestricted quartet mixture intersections and volumes, using extreme edges | Source question; the current package imposes prescribed finite bands and does not re-claim unrestricted geometry |
 | [Štefankovič–Vigoda 2007](https://www.cs.rochester.edu/~stefanko/Publications-new/J12.pdf), Sections 6.2–6.3, Proposition 17 and Lemma 18 | Positive finite two-class nonidentifiability and a restricted-edge linear test | Finite-length ambiguity and the familiar pairwise band separator are credited prior work |
 | [Matsen–Steel 2007](https://doi.org/10.1080/10635150701627304) | A mixture on one topology mimicking another topology with finite parameters | Existence of reasonable finite-parameter mimicry alone is not a contribution |
@@ -49,8 +49,8 @@ Web searches covered the exact question, source-title citations, bounded-branch 
 
 A single example would not settle whether overlap persists under a chosen band. The threshold gives necessity and sufficiency for *all* bounds in the stated range. Equality is fully classified, including every possible positive component. The strict side gives an exact positive-width family of common distributions and an explicit lifting algorithm for perturbations. The inward construction also removes reliance on endpoint choices relative to the originally prescribed intervals.
 
-The literal hidden-root CFN distribution is linked to its Fourier coordinates in the Lean draft; overlap is defined by finite convex combinations, not by assumed representation certificates. This prevents the formal statement from taking the research conclusion as a hypothesis.
+The literal hidden-root CFN distribution is linked to its Fourier coordinates in the Lean library. Overlap is defined by finite convex combinations, not by assumed representation certificates. This prevents the formal statement from taking the research conclusion as a hypothesis.
 
 ## Next questions
 
-Unequal leaf-specific bands, a useful minimal-class bound for the full neighborhood, and a specified random-parameter measure are natural extensions. No volume proportion or prevalence statement is inferred from the existence of an open intersection. Those extensions were left open to keep this submission concrete and reviewable.
+Unequal leaf-specific bands, a useful minimal-class bound for the full neighborhood, and a specified random-parameter measure are natural extensions. No volume proportion or prevalence statement is inferred from the existence of an open intersection.

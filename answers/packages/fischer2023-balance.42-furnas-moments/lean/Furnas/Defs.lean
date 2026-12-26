@@ -3,7 +3,7 @@ module
 at 69ca9b02c30a9b7a2593288020e178e18f3c72f2 (Apache-2.0). -/
 public import Mathlib
 
-public noncomputable section
+@[expose] public noncomputable section
 namespace Furnas
 open scoped BigOperators
 inductive Model where | uniform | yule
@@ -52,23 +52,26 @@ def Tree.rank : Tree → ℕ
     let y := r.rank
     let a := min x y
     let n := i+j
-    if i<j then offset n i + (x-1)*W j + y
-    else if j<i then offset n j + (y-1)*W i + x
+    if i < j then offset n i + (x-1)*W j + y
+    else if j < i then offset n j + (y-1)*W i + x
     else offset n i + (a-1)*W i - a*(a-1)/2 + max x y
 
 def cat (i : ℕ) : ℝ := (((2*i).choose i : ℕ) : ℝ)/(i+1)
 def p (M : Model) (i a : ℕ) : ℝ := average M i (fun t => if t.rank=a then 1 else 0)
-def split (M : Model) (n i : ℕ) : ℝ :=
-  (if 2*i=n then 1 else 2) * (match M with
+def prob (M : Model) (n i : ℕ) : ℝ :=
+  match M with
   | .yule => (1 : ℝ)/(n-1 : ℕ)
-  | .uniform => cat (i-1)*cat (n-i-1)/cat (n-1))
+  | .uniform => cat (i-1)*cat (n-i-1)/cat (n-1)
+
+def split (M : Model) (n i : ℕ) : ℝ :=
+  (if 2*i=n then 1 else 2) * prob M n i
 def m (M : Model) (n k : ℕ) : ℝ := average M n (fun t => (t.rank : ℝ)^k)
 def pre (M : Model) (n a d : ℕ) : ℝ :=
   ∑ b ∈ Finset.Ioc a (W n), (b : ℝ)^d*p M n b
 def block (M : Model) (n i k : ℕ) : ℝ :=
   let j := n-i
   let off : ℝ := offset n i
-  if i<j then
+  if i < j then
     ∑ a ∈ Finset.range (k+1), ∑ b ∈ Finset.range (k-a+1),
       (k.choose a : ℝ)*((k-a).choose b : ℝ)*(off-W j)^(k-a-b)*(W j : ℝ)^a*m M i a*m M j b
   else ∑ a ∈ Finset.Icc 1 (W i),
@@ -97,4 +100,7 @@ def fixed (ρ : ℝ) (μ : Measure ℝ) : Prop :=
 def center (ρ : ℝ) : ℝ := symbols (U ρ)/(1-symbols (fun i _ => ρ^i))
 def spread (ρ : ℝ) : ℝ :=
   symbols (fun i k => (U ρ i k+ρ^i*center ρ-center ρ)^2)/(1-symbols (fun i _ => ρ^(2*i)))
+def mass (M : Model) (n : ℕ) (u : Tree) : ℝ :=
+  (u.weight M : ℝ) / total M n
+
 end Furnas

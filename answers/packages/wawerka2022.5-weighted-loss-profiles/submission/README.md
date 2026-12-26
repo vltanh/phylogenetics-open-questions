@@ -1,46 +1,9 @@
-# Palomar source package
+# Local verification
 
-Status: **Partial; source-reviewed Lean draft, uncompiled**. The package does not
-claim kernel verification, Comparator acceptance, Palomar submission, or registration.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
-## Public snapshot
+Run `lake build` in `lean/`. The independent Challenge and Solution are specified by the following comparison configurations.
 
-The pull request links an immutable, standalone submission commit in the same
-GitHub repository. That commit contains this question's files and the repository
-licence at its root. Use these paths for that standalone commit:
+- `lean/palomar/WeightedLoss/comparator.json`
 
-| Field | Value |
-| --- | --- |
-| Repository | `vltanh/phylogenetics-open-questions` |
-| Commit | Full 40-character standalone snapshot SHA linked in the pull request |
-| Project path | `lean` |
-| Comparator configuration | `lean/palomar/WeightedLoss/comparator.json` |
-| Formalization metadata | `lean/palomar/WeightedLoss/formalization.yaml` |
-
-The research PR itself adds only `wawerka2022.5-weighted-loss-profiles/`.
-The standalone snapshot avoids changing unrelated research directories: at the
-audited baseline, 209 older Lean files in the full repository lacked the module
-headers required by the current [Palomar source policy](https://palomar-registry.org/how-to-submit).
-The root Apache-2.0 licence is copied unchanged from the research repository.
-
-## Reproduce and inspect
-
-From this directory:
-
-```bash
-python3 -B checks/build_submission.py
-python3 -B checks/build_submission.py --check
-sha256sum --check submission/SHA256SUMS
-```
-
-`source.tar.gz` contains all deliverable sources, the paper PDF, pinned Lean
-configuration, and this guide, with paths relative to this directory. It excludes
-its own generated archive and checksums, caches, and compilation output.
-The archive is deterministic; its separate SHA-256 file and per-file manifest
-are regenerated from the current bytes. The builder verifies every member
-against the source, without running Lean.
-
-For later kernel verification, follow the project README's Lean and Comparator
-commands. No local build or registry submission has been performed. Human
-review of the mathematical claims and authorship metadata remains appropriate
-before registration.
+The contraction preserves both coordinates for regular embeddings. Exact-root lifting gives a one-sided loss bound, enough for nonnegative loss weight.

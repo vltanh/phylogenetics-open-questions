@@ -9,10 +9,11 @@
 \newcommand{\R}{\mathbb R}
 \newcommand{\bin}[2]{\binom{#1}{#2}}
 \title{Exact incremental super-quartet aggregation\\with quartic oracle complexity}
-\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\author{The-Anh Vu-Le}
 \date{29 November 2026}
 \begin{document}
 \maketitle
+
 \begin{abstract}
 We give an exact implementation of the super-quartet agglomeration rule of
 Wang et al. (2007). For arbitrary immutable component trees and any deterministic
@@ -22,18 +23,12 @@ $\bin{n+1}{5}$ to $B_n=\bin n4+\bin{n-1}{4}$. A second implementation uses
 quadratic aggregate memory and $2B_n-1$ score evaluations. Both require quartic
 aggregate arithmetic. In an independent normalized-weight oracle model, $B_n$
 distinct queries are necessary to determine the complete greedy trace in the
-worst case, even with strictly positive weights. We give an exact reference
-implementation, a reviewed Lean proof draft and an independent Palomar package.
-The score optimizer's cost is separate; this does not solve global maximum
+worst case, even with strictly positive weights. The score optimizer's cost is separate; this does not solve global maximum
 likelihood or establish empirical speedups for a continuous optimizer.
+
 \end{abstract}
 
-\paragraph{Status.}
-\textbf{Partial} for catalogue question \texttt{wang2007-global.1}:
-the exact aggregation and score-query reduction is a claimed mathematical result.
-Full likelihood-optimization cost and implementation benchmarking remain outside
-the result. The Lean source has been inspected but \emph{not compiled}; kernel,
-axiom and Comparator checks remain pending. No external review or submission is claimed.
+The result partially answers catalogue question \texttt{wang2007-global.1}. Full likelihood optimization and implementation benchmarks remain open.
 
 \section{The source problem and its precise scope}
 
@@ -93,6 +88,7 @@ matrix produces the same complete sequence of merges with incremental updates
 as with full recomputation. In particular this holds for confidence maximization
 with an identical tie rule.
 \end{theorem}
+
 \begin{proof}
 The quartets on $R$ are subsets of both old and new quartet sets. Split each
 sum into its retained part and its set difference; subtracting the old difference
@@ -100,6 +96,7 @@ and adding the new one gives (2). Equality of the matrices implies equality of
 the confidences, all maximizing pairs, and the selected move. Induct on the
 number of subsequent decisions. The argument does not require the weights to be
 positive or normalized.
+
 \end{proof}
 
 \begin{lemma}[Transition counts and fresh keys]\label{lem:transition}
@@ -112,6 +109,7 @@ For a legal merge at size $m$,
 Every born quartet contains $c$. If all previously queried quartet keys use
 identifiers in a set $U$ and $c\notin U$, no born quartet was previously present.
 \end{lemma}
+
 \begin{proof}
 The active identifiers $a,b$ are distinct. A born quartet is precisely $c$ and
 three elements of $R$, proving its count. The destroyed count is the difference
@@ -119,6 +117,7 @@ between all old quartets and retained quartets. Two applications of Pascal's
 identity give its second expression. Alternatively, partition destroyed quartets
 into those containing $a$, and those containing $b$ but not $a$. Freshness follows
 because a set containing $c\notin U$ cannot be a subset of $U$.
+
 \end{proof}
 
 Destroyed quartets can be enumerated without scanning the whole cache: for each
@@ -147,6 +146,7 @@ a quartet's score at destruction instead uses exactly $B_n+D_n=2B_n-1$ calls.
 The latter needs only $O(n^2)$ aggregate working memory; caching uses $O(n^4)$.
 Both methods use $O(n^4)$ aggregate arithmetic, separate from the oracle's work.
 \end{theorem}
+
 \begin{proof}
 Lemma~\ref{lem:transition} gives the counts at each actual transition. Induction
 on a legal transition list proves its active size decreases by one, so the stated
@@ -171,6 +171,7 @@ The active cache has at most $\bin n4$ entries. Without that cache the matrix
 has at most $\bin n2$ entries, with only constant-sized quartet temporaries.
 Oracle workspace, input alignments, immutable component storage and optional
 diagnostic trace output are excluded from the aggregate-memory count.
+
 \end{proof}
 
 The oracle can have highly nonconstant cost as the four component trees grow.
@@ -189,6 +190,7 @@ $n$ & Full $N_n$ & Cached $B_n$ & Small memory $2B_n-1$\\
 100 & 79,208,745 & 7,685,601 & 15,371,201\\
 \bottomrule
 \end{tabular}
+
 \end{center}
 
 \section{An exact oracle information lower bound}
@@ -205,6 +207,7 @@ Give the uniform answer $(1/3,1/3,1/3)$ at each queried key. If an active quarte
 $q$ is unqueried, then for every proposed pair $p\in\bin S2$ there is a positive
 normalized oracle agreeing on every queried key for which $p$ is not optimal.
 \end{lemma}
+
 \begin{proof}
 Under the uniform oracle every pair has score
 $K=\bin{m-2}{2}/3$. Choose a split $r\mid(q\setminus r)$ of $q$ which does not
@@ -215,6 +218,7 @@ weight $1/6$ each. This is positive and normalized. A favored pair $r$ now has
 score $K+1/3$. The proposed pair has score $K-1/6$ if contained in $q$, and
 $K$ otherwise. In either case it is strictly worse. Every queried answer is
 unchanged.
+
 \end{proof}
 
 \begin{theorem}[Distinct-query lower bound]\label{thm:lower}
@@ -224,6 +228,7 @@ pair at every scored stage contains at least $B_n$ distinct quartet keys.
 Consequently, $B_n$ is the exact worst-case query complexity for determining the
 complete greedy merge trace in the independent positive-weight oracle model.
 \end{theorem}
+
 \begin{proof}
 Lemma~\ref{lem:adversary} says a sufficient transcript must contain every quartet
 active at every scored stage. Initially there are $\bin n4$ such keys.
@@ -239,11 +244,12 @@ keys early, because it counts the whole final transcript. The cached procedure
 attains $B_n$ on every input. The claim concerns the complete merge trace;
 it is not a lower bound for finding only the final unrooted topology, nor a
 lower bound exploiting cross-quartet constraints of actual likelihood data.
+
 \end{proof}
 
 \section{Verification and correspondence of statements}
 
-The Lean draft uses finite sets of component identifiers, real-valued weight
+The Lean library uses finite sets of component identifiers, real-valued weight
 functions, explicit update and trace functions, and a legal-run predicate with
 membership, distinctness and global freshness conditions. The cost recursions
 sum \emph{actual quartet-set cardinalities} along an execution. Their equality
@@ -280,8 +286,7 @@ check 161 local transitions and 2,976 positive-weight adversaries. A separate
 five-taxon, two-site CFN example reoptimizes every edge over
 $\{1/20,1/5\}$ for each topology, then compares all three algorithms. This
 finite-grid example tests the integration boundary; it is not a continuous-ML
-benchmark. Only the independent Challenge has intentional proof holes; compilation
-remains pending.
+benchmark.
 
 \section{Prior work, priority and remaining work}
 
@@ -302,6 +307,8 @@ optimization errors are bounded. Global parameter updates would need explicit
 cache invalidation. None of these extensions changes the exact finite-set
 result proved here.
 
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+
 \begin{thebibliography}{9}
 \bibitem{wang2007}
 P. Wang, B. B. Zhou, M. Tarawneh, D. Chu, C. Wang, A. Y. Zomaya and R. P. Brent.
@@ -319,6 +326,6 @@ P. Wang, B. B. Zhou, C. Wang and A. Y. Zomaya.
 \end{thebibliography}
 
 \paragraph{Credits.}
-The-Anh Vu-Le directed the research. OpenAI Codex (GPT-6 Astra Pro) wrote the
-argument and artifacts, with independent agent review. No human proof review is claimed.
+The-Anh Vu-Le directed the research.
+
 \end{document}

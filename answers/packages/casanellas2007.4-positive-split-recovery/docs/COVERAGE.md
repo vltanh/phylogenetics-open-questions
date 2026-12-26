@@ -1,6 +1,6 @@
 # Paper-to-Lean correspondence
 
-All proof-library declarations are in `lean/PositiveSplitRecovery/Main.lean`; definitions are concrete in `Defs.lean`.
+The proof library is `lean/PositiveSplitRecovery/Main.lean`. Its concrete definitions are in `Defs.lean`.
 
 | Paper | Formal targets |
 | --- | --- |
@@ -20,7 +20,7 @@ All proof-library declarations are in `lean/PositiveSplitRecovery/Main.lean`; de
 | Proposition 5, normalization and stochasticity | `k3p_probability_sum`, `k3p_stochastic_iff` |
 | Proposition 5, three channel logs | `k3p_log_channels` |
 
-The 22 targets restate these formulas verbatim in an independent namespace. The Challenge imports only Mathlib and repeats the concrete definitions; it does not import the proof library. The Solution repeats the same definitions/statements and invokes the library proofs.
+The Challenge and standalone Solution both import Mathlib and define the same recursive cube and operations in the target namespace. The Solution contains the proofs. Local Comparator checks it against the Challenge.
 
 The type `Cube d` is recursively `Unit`, then `Bool × Cube d`. Walsh butterfly, XOR, character signs, sparse-mask point masses, actual hidden-flip updates, exponential parameters, and explicit four-state probabilities are all defined. No inverse identity, spectral bridge, rank condition, or target result is supplied as an axiom or a hypothesis.
 
@@ -28,5 +28,5 @@ The type `Cube d` is recursively `Unit`, then `Bool × Cube d`. Walsh butterfly,
 
 - The graph interpretation of a tree edge as a split mask and matrix-exponential interpretation of the standard CTMC are background, explicitly separate in the paper. The formal theorem covers any supplied finite mask list, a larger concrete algebraic domain, and recovers aggregated parameters for repeated masks.
 - Fast-Walsh operation counts, floating-point stability, CLI refinement, and complexity of tree compatibility are not formal targets.
-- The exact monomial checks in Python supplement the uniform proof draft; they are not axioms.
-- Lean compilation and transitive dependency auditing remain unperformed. This map describes source fidelity, not kernel acceptance.
+- The Python checks independently evaluate exact monomials, hidden assignments and inverse coordinates.
+- The pinned Lake build passes. The transitive axiom audit of the library and Solution found no dependencies outside `propext`, `Classical.choice` and `Quot.sound`. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

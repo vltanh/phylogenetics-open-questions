@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "An exact cost-parameter algorithm for restricted tandem repeat history"
+  description: >-
+    Ordered binary histories with a common prescribed length for the leaf and
+    ancestral words admit an exact decision algorithm parameterized by total
+    unit edit or Hamming cost. The statement draft covers compression of
+    adjacent equal labels, tree alignment by glued pair alignments, and the
+    resulting bound on all prefix-vector differences at a low score.
+  authors: ["The-Anh Vu-Le"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["cs.DS", "math.CO"]
+  msc2020: ["68R15", "68Q25"]
+
+sources:
+  - title: "An exact cost-parameter algorithm for restricted tandem repeat history"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "docs/paper.pdf, Lemmas 1–3 and Theorem 4"
+    relationship: other
+    note: "The manuscript presents the proof arguments. The matching Lean statements are uncompiled."
+  - title: "Fixed-Parameter Algorithms for the Consensus Analysis of Genomic Data"
+    authors: ["Jens Gramm"]
+    id: "https://d-nb.info/973911271/34"
+    type: dissertation
+    location: "§10.1.3, p. 175"
+    relationship: background
+    note: "Poses the EPTAS question and identifies a cost-parameter hardness route."
+    author_endorsement: not-contacted
+  - title: "Methods for reconstructing the history of tandem repeats and their application to the human genome"
+    authors: ["Deep Jaitly", "Paul Kearney", "Guohui Lin", "Bin Ma"]
+    id: "doi:10.1016/S0022-0000(02)00006-5"
+    type: article
+    location: "§1, Restricted Tandem Repeat History definition, and Theorem 3"
+    relationship: background
+    note: "Supplies the ordered binary fixed-length model and a PTAS."
+    author_endorsement: not-contacted
+
+status:
+  scope: >-
+    Run reduction, synchronized alignment equivalence, band constraint and
+    decision semantics for both edit and Hamming distances. Running-time
+    analysis is in the paper. No compilation was performed.
+  sorry_count: 6
+  sorry_in_definitions: 0
+
+automation:
+  methods:
+    - method: agent
+      models: ["OpenAI Codex"]
+      framework: "OpenAI Codex"
+      tool_setup: "Primary source comparison, original argument, TeX, finite Python checks and Lean statement packaging."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "workspace machine"
+  notes: "OpenAI Codex developed the proofs and drafted the files at The-Anh Vu-Le's direction."
+
+fidelity:
+  divergences: >-
+    The proof uses left/right addresses to index the vertices. Exactness is
+    stated as an existential alignment criterion. The bound on time and the
+    explicit backtracking algorithm are in the paper.
+
+review:
+  status: unchecked
+  notes: "The finite replay passed. Lean and independent mathematical review remain pending."
+
+alignment:
+  namespace: "TandemCostChallenge"
+  statements:
+    - {source: "Lemma 1 (preservation)", lean: "TandemCostChallenge.run_preserves_budget", status: draft-uncompiled}
+    - {source: "Lemma 1 (bound)", lean: "TandemCostChallenge.run_count_bound", status: draft-uncompiled}
+    - {source: "Lemma 2", lean: "TandemCostChallenge.glue_alignments", status: draft-uncompiled}
+    - {source: "Lemma 3", lean: "TandemCostChallenge.profile_in_band", status: draft-uncompiled}
+    - {source: "Theorem 4 (edit exactness)", lean: "TandemCostChallenge.banded_search_exact", status: draft-uncompiled}
+    - {source: "Theorem 4 (Hamming exactness)", lean: "TandemCostChallenge.hamming_search_exact", status: draft-uncompiled}

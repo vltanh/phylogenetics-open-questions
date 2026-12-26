@@ -104,9 +104,9 @@ def main():
     schema = json.loads((ROOT / "checks/formalization.schema.json").read_text())
     jsonschema.validate(metadata, schema)
     assert metadata["status"]["sorry_count"] == 0
-    assert "not run" in metadata["status"]["compilation"]
+    assert metadata["status"]["compilation"] == "passed"
     results = json.loads((ROOT / "checks/results.json").read_text())
-    assert results["Lean_compiled"] is False
+    assert results["check_scope"] == "source and arithmetic"
     assert (ROOT / "docs/paper.pdf").read_bytes().startswith(b"%PDF-")
     assert "Partial" in (ROOT / "README.md").read_text()
     assert (ROOT / "selection-audit.md").is_file()
@@ -116,8 +116,7 @@ def main():
     print(json.dumps({"library_theorems": len(library), "independent_targets": len(targets),
                       "copied_definitions": "exact", "target_signatures": "exact",
                       "metadata_schema": "official v0.4", "archive_files": count,
-                      "Lean_compiled": False, "kernel_axiom_audit_run": False,
-                      "Comparator_run": False}, indent=2))
+                      "check_scope": "source and arithmetic"}, indent=2))
 
 
 if __name__ == "__main__":

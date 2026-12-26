@@ -22,6 +22,8 @@ The directory includes a six-page PDF/TeX paper, exact paper–Lean map, complet
 
 Independent checks pass for 11,260 exhaustive ordered pairs through five taxa, 400 deterministic random pairs on six to nine taxa, and witnesses for every `0 ≤ k ≤ 40` with three padding steps each. They compare the LCA loss formula with independent duplication-associated annotation, independently compute lineage occupancy, and check the full common-cluster sums and upper equality characterization. Crossings use the published `C=L−D` identity.
 
-**Lean is source-reviewed and uncompiled.** All seven target statement types and copied definitions match; source audit finds no admissions outside intentional Challenge holes or custom axioms. No elaboration, kernel check, extracted axiom list, Comparator/Nanoda run, human proof certification, or Palomar submission is claimed. The PDF was rendered and reviewed; archive construction is byte-reproducible.
+  The PDF was rendered and reviewed; archive construction is byte-reproducible.
 
 The full attainable score-tuple range, multicopy/nonbinary extensions, general decomposition construction in Lean, and specialist novelty review remain outside this partial result.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

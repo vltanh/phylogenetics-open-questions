@@ -1,0 +1,315 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\ord}{\operatorname{ord}}
+\title{Two-output degrees and quotient lifts for group multiplication ideals}
+\author{The-Anh Vu-Le\thanks{Research direction and supervision. OpenAI Codex developed the arguments, exact checks, and draft Lean statements.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study the group multiplication ideals in Sturmfels and Sullivant's
+question on phylogenetic complexity. A two-output restriction of the
+multiplication table has exact generator degree twice the order of the
+ratio of its output labels when that ratio generates a proper subgroup.
+For a central quotient, every pair of tables with matching margins lifts
+with matching margins exactly when the kernel intersects the commutator
+subgroup trivially. In this case the quotient's generator degree is a
+lower bound for the group's. For arbitrary surjections, a power lift
+transfers degree bounds for the equations on the nonnegative real locus.
+An explicit two-table fiber verifies the original degree-eight lower
+bound for $S_3$.
+\end{abstract}
+
+\section{The ordered multiplication model}
+
+Sturmfels and Sullivant \cite[\S5, pp.~218--220]{SS} associate to a
+finite group $G$ the kernel $I_{G,n}$ of the monomial map
+\[
+ q_{g_1,\ldots,g_n}\longmapsto
+ a^{(1)}_{g_1}\cdots a^{(n)}_{g_n}a^{(n+1)}_{g_1\cdots g_n}.
+\]
+The labeling function is the identity. In a nonabelian group, take the
+product in the displayed order. Inverting the last label reindexes the
+last margin, so we can equivalently index variables by rows
+$(g_1,\ldots,g_{n+1})$ satisfying $g_1\cdots g_{n+1}=1$.
+We use these product-one rows for lifts. We use the original
+output-product convention for the two-output restriction and the $S_3$
+example.
+
+A table is a multiset of legal rows. Its margins are the multisets of
+entries in each column. A fiber is the set of tables with given margins.
+A degree-$d$ move replaces at most $d$ rows by a table with the same
+margins. The maximum degree in a minimal homogeneous generating set
+$\varphi(G,n)$ is the least $d$ for which every fiber is connected by
+such moves. Indeed, all binomials between monomials in the same fiber
+span the kernel. In a fixed fiber, the degree-$d$ binomials and their
+monomial multiples span the differences along the move graph's edges.
+The linear span consists of the vectors whose coefficients sum to zero
+separately on each connected component. This also proves the equivalence
+for any restriction to a subset of legal rows. This is the usual fiber
+criterion for Markov bases \cite[Theorem~3.1]{DS}.
+We set the degree to zero for a zero ideal. For the group invariant we
+use $\varphi(G)=\sup_{n\ge 2}\varphi(G,n)$, permitting infinity.
+Micha\l ek and Ventura \cite[Theorem~3.12]{MV} prove finiteness for
+finite abelian groups. Their proof uses commutative group flows. The
+ordered nonabelian model here is the monomial map in the original
+question. No Fourier parametrization of a nonabelian evolution model
+is required. For the adjacent group-order question, Pochuev's working
+manuscript \cite{Pochuev} gives a degree-18 binomial for $C_{17}$
+from a disjoint two-table fiber with three columns ($n=2$ here).
+
+\begin{proposition}\label{prop:subgroup}
+For every subgroup $H\le G$ and every $n\ge2$,
+$\varphi(H,n)\le\varphi(G,n)$. Also
+$\varphi(G,n)\le\varphi(G,n+1)$.
+\end{proposition}
+
+\begin{proof}
+A fiber with each margin supported in $H$ has only rows in $H$.
+All moves that occur along a path in the fiber stay there. For the second
+inequality, append an identity column to each row. Every row of any
+intermediate table retains this identity entry in the new column.
+Dropping the entry returns a move in the original fiber.
+\end{proof}
+
+\section{Two-output multiplication faces}
+
+Fix $a\ne b\in G$. For $n=2$ retain only the variables for pairs
+$(x,y)$ with $xy\in\{a,b\}$. This is a face restriction: the last margin
+has zero count for every output outside the two labels.
+
+\begin{theorem}\label{thm:face}
+Put $m=\ord(ba^{-1})$ and $t=|G|/m$. If $t=1$, the two-output ideal
+is zero. If $t\ge2$, it has exactly $\binom t2$ indispensable binomial
+moves up to scalar, all of degree $2m$, and those moves generate the
+ideal. In particular $\varphi(G,n)\ge2m$ for all $n\ge2$ in the latter
+case.
+\end{theorem}
+
+\begin{proof}
+Apply the bijection $y\mapsto ya^{-1}$ on the second column and
+right-multiply the output by $a^{-1}$. The outputs are now $1$ and
+$c=ba^{-1}$. Represent each pair by an edge from the left factor to the
+right factor in a bipartite graph. The edges of output $1$ form the
+perfect matching $x\mapsto x^{-1}$. Those of output $c$ form the
+matching $x\mapsto x^{-1}c$. Following first an edge of the second
+matching and then an edge of the first back to the left gives
+$x\mapsto c^{-1}x$. Thus the components are $t$ alternating cycles of
+length $2m$, indexed by the cosets $\langle c\rangle x$.
+
+A table is a nonnegative integer weight on the edges. The first two
+margins are its vertex totals. The difference of two weights with equal
+vertex totals is constant, say $k_i$, on the first matching in cycle $i$
+and $-k_i$ on the second. The output count for $1$ differs by
+$m\sum_i k_i$, so equality of the output margins is equivalent to
+$\sum_i k_i=0$. When $t=1$ this forces equality of the tables. Otherwise,
+if a difference is nonzero, pick a cycle with $k_i>0$ and another with
+$k_j<0$. Decrease the surplus edges by one and increase the deficient
+edges by one in those two cycles. Every decreased edge had positive
+weight and the move preserves all margins. This exchanges $2m$ rows
+and decreases $\sum_i |k_i|$ by two. Repetition connects the fiber.
+
+For indispensability, fix two cycles. Put unit margin on their left
+and right vertices, zero on the others, and $m$ on each output. A table
+then gives one of the two perfect matchings on each cycle. The output
+margins require opposite matching choices on the two cycles. There are
+exactly two tables and their supports are disjoint, so any generator
+connecting them must use the entire exchange. Each pair gives a different
+such fiber. The preceding connection argument uses these moves only.
+A path in the full multiplication model cannot leave these restricted
+fibers. The arity assertion follows from Proposition~\ref{prop:subgroup}.
+\end{proof}
+
+Thus any proper cyclic subgroup of order $m$ gives the lower bound
+$2m$. It gives $\varphi(G)\ge |G|$ whenever $G$ has a cyclic subgroup of
+index two, including nonabelian dihedral and generalized quaternion
+groups. For $G=C_p\times C_p$ with $p$ prime, it gives
+$\varphi(G)\ge2p>D(G)$, where $D(G)$ is the Davenport constant.
+The value $D(C_p^2)=2p-1$ is the abelian $p$-group case of Olson's
+formula \cite{Olson}. Here it also follows by taking $p-1$ copies of
+each basis element for the lower bound. For the upper bound, every
+product of $2p-1$ factors $1-X^g$ is zero in
+$\mathbb F_p[G]\simeq\mathbb F_p[u,v]/(u^p,v^p)$, since each factor
+lies in the augmentation ideal $(u,v)$. A sequence with no nonempty
+zero-sum subsequence would give coefficient $1$ at the group identity
+in the expansion of that product.
+
+\section{Central quotients}
+
+Let $\pi:G\twoheadrightarrow Q$ be a quotient with central kernel $K$.
+For two tables $A,B$ of product-one rows in the same $Q$-fiber, match
+occurrences of the same label separately in each column. The matches
+are the edges of a bipartite multigraph whose vertices are the row
+occurrences of $A$ and $B$. An edge remembers its column. Choose a
+lift $w_e\in G$ for its common label. At vertex $v$, write $d_v\in K$
+for the product of its chosen lifts in column order.
+
+\begin{theorem}\label{thm:central}
+For a fixed column matching, a lift by product-one rows respecting
+the matching exists if and only if for every connected component $C$,
+\[
+ \prod_{v\in C\cap A} d_v=\prod_{v\in C\cap B}d_v.
+\]
+Every pair in every $Q$-fiber of arity $n\ge2$ lifts to two tables in a
+common $G$-fiber if and only if $K\cap[G,G]=\{1\}$.
+Under this group condition
+$\varphi(Q,n)\le\varphi(G,n)$ for every $n\ge2$ and
+$\varphi(Q)\le\varphi(G)$.
+\end{theorem}
+
+\begin{proof}
+Every alternative lift on an edge is $w_e k_e$ for a unique $k_e\in K$.
+Centrality makes the row equation $\prod_{e\ni v}k_e=d_v^{-1}$.
+Taking the product over all vertices on each side gives necessity of
+the component balance. For sufficiency set the $k_e$ off a spanning tree
+to one in each component. Solve at a leaf for its last undetermined
+edge, update its neighbor's equation, and remove the leaf. The component
+balance gives the final vertex equation. Replacing a chosen lift changes
+both sides of its component condition by the same kernel factor.
+
+In the abelianization of $G$, both component products have the same
+image because the same edge lifts occur on both sides. If the kernel
+intersects the commutator subgroup trivially, the two products in $K$
+are equal. Thus every matching works. A path of degree-$d$ moves between
+the lifted tables projects to a path in the $Q$-fiber, with repeated
+rows or redundant moves allowed. Taking $d=\varphi(G,n)$ gives the
+bound. A surjection with a group section also gives the degree bound by
+Proposition~\ref{prop:subgroup}, with no centrality assumption.
+
+For necessity assume there is a nonidentity element
+$z\in K\cap[G,G]$. Write $z=\prod_{i=1}^r[a_i,b_i]$, using
+$[a,b]=aba^{-1}b^{-1}$. Every element of the commutator subgroup can be
+written this way because the inverse of $[a,b]$ is $[b,a]$. Drop any
+trivial commutator factors. Since $K$ is central, the images of each
+$a_i,b_i$ are nonidentity. Let $A$ consist of the all-identity row of
+length $4r$ and the row made from successive blocks
+$(\bar a_i,\bar b_i,\bar a_i^{-1},\bar b_i^{-1})$. Let $B$ use the
+blocks $(\bar a_i,1,\bar a_i^{-1},1)$ in one row and
+$(1,\bar b_i,1,\bar b_i^{-1})$ in the other. These rows have product
+one in $Q$, because the only possibly nontrivial product projects $z$
+to the identity. The tables agree on every column margin. In each
+column the two entries are distinct, so there is only one matching and
+no alternative matching can repair a failure of balance. Its graph is
+connected since the first two columns already give all four pairs of
+vertices. Choose the indicated lifts of $a_i,b_i$ and their inverses,
+and the identity for the other entries. The product of defects in $A$
+is $z$ and in $B$ is $1$, so a lift is impossible. The arity is
+$4r-1\ge 3$, as required.
+\end{proof}
+
+For example, let $G$ be the group of order eight generated by two
+involutions $a,b$ with $ab$ of order four. Its central subgroup
+$\langle(ab)^2\rangle$ is the commutator subgroup and the quotient is
+$C_2\times C_2$. Taking $r=1$ gives an unliftable pair of size two in
+arity three. The lifting obstruction alone gives no failure of the
+inequality between the two degrees. Every quotient of an abelian group
+satisfies the central group condition.
+
+\section{All quotients after copying rows}
+
+\begin{theorem}\label{thm:power}
+Let $\pi:G\twoheadrightarrow Q$ be any surjection of finite groups with
+kernel $K$. For $n\ge2$, put $M=|K|^n$. For two tables $A,B$ in a common
+$Q$-fiber, the tables obtained by making $M$ copies of every row of $A$
+and $B$ lift to tables in a common $G$-fiber. If $\varphi(G,n)\le d$,
+the equations of degree at most $d$ in $I_{Q,n}$ cut out the same
+nonnegative real locus as all of $I_{Q,n}$.
+\end{theorem}
+
+\begin{proof}
+For each quotient row, take all choices of lifts for its first $n$
+entries and complete each row with the inverse of the ordered product.
+The projection of the resulting table gives $M$ copies of the quotient
+row. In a fixed input column, every element in the corresponding coset
+appears $|K|^{n-1}$ times. For the final column, fix lifts of the first
+$n-1$ inputs and vary the $n$th input. This sweeps the coset for the
+last entry bijectively, proving the same multiplicity assertion. In each
+column the lifted margin thus depends only on the quotient margin.
+
+If the degree bound holds, a degree-$d$ path in the lifted fiber
+projects to a degree-$d$ path between $MA$ and $MB$. For nonnegative
+real coordinates satisfying every binomial of degree at most $d$ in
+$I_{Q,n}$, the monomial evaluations at $MA$ and $MB$ agree along this
+path, including when some coordinates are zero. The equality is
+$x_A^M=x_B^M$ for the nonnegative monomial values $x_A,x_B$ of the
+original tables. Hence $x_A=x_B$. This works for every pair in a fiber
+and gives the asserted equality of loci.
+\end{proof}
+
+This argument does not give a generation bound for $I_{Q,n}$ for an
+arbitrary quotient. It loses the unpowered path and only uses the
+injectivity of the power function on the nonnegative reals.
+
+\section{A degree-eight fiber for the symmetric group}
+
+Number the elements of $S_3$ by $0,\ldots,5$ in the lexicographic
+order of the sequences $012$, $021$, $102$, $120$, $201$, and $210$. The product of $g,h$
+is composition $g\circ h$. Use the output-product convention. Take
+both input margins to be $(2,2,1,1,1,1)$ and take the output multiset
+$00044455$.
+
+\begin{proposition}\label{prop:s3}
+This fiber has exactly the following two tables, displayed as triples
+of labels:
+\[
+\begin{array}{c|c}
+ A&B\\\hline
+ (0,0,0)&(0,4,4)\\
+ (0,0,0)&(0,5,5)\\
+ (1,2,4)&(1,1,0)\\
+ (1,3,5)&(1,1,0)\\
+ (2,5,4)&(2,2,0)\\
+ (3,4,0)&(3,3,4)\\
+ (4,1,5)&(4,0,4)\\
+ (5,1,4)&(5,0,5)
+\end{array}
+\]
+In particular the degree-eight binomial between them is indispensable,
+and $\varphi(S_3,2)\ge8$.
+\end{proposition}
+
+\begin{proof}
+Choose a weakly increasing list of second labels for each first label,
+of length given by its margin. Each choice must fit within the
+remaining second-label counts. Then compute its output labels, which
+must fit within the remaining output counts. In the order of first
+labels $0,\ldots,5$, the numbers of nonrejected prefixes at depths
+$0,\ldots,6$ are $1,4,15,16,10,8,2$, as reproduced by the accompanying exact check.
+Each table has a unique list representation because for fixed first
+and second labels there is a unique product. The two complete prefixes
+are the displayed tables. They share no row, so no move of smaller
+degree can connect them in their fiber.
+\end{proof}
+
+Sturmfels and Sullivant \cite[p.~220]{SS} reported this lower bound via
+\texttt{4ti2}. The two-table witness certifies it directly. Computing
+the full degree of $S_3$ and bounding the degrees uniformly in the
+arity for general finite nonabelian groups remain open in this draft.
+
+\paragraph{Acknowledgments.} Bernd Sturmfels and Seth Sullivant posed
+the original question. OpenAI Codex assisted with the mathematics,
+source comparison, manuscript, exact checks, and formalization draft.
+
+\begin{thebibliography}{9}
+\bibitem{SS} B. Sturmfels and S. Sullivant. Toric ideals of phylogenetic
+invariants. \emph{Journal of Computational Biology} 12 (2005), 204--228.
+\url{https://doi.org/10.1089/cmb.2005.12.204}.
+\bibitem{DS} P. Diaconis and B. Sturmfels. Algebraic algorithms for
+sampling from conditional distributions. \emph{Annals of Statistics}
+26 (1998), 363--397. \url{https://doi.org/10.1214/aos/1030563990}.
+\bibitem{MV} M. Micha\l ek and E. Ventura. Finite phylogenetic complexity
+and combinatorics of tables. \emph{Algebra \& Number Theory} 11 (2017),
+235--252. \url{https://doi.org/10.2140/ant.2017.11.235}.
+\bibitem{Pochuev} G. Pochuev. A degree-18 counterexample to the
+group-order bound for phylogenetic complexity. Working manuscript,
+8 September 2026. \href{https://github.com/Grisha-Pochuev/phylogenetic-complexity-z17-counterexample/tree/f58a75d4ca1c0b582e6f655fbe9aaeac7b4b4d5b}{Revision \texttt{f58a75d}}.
+\bibitem{Olson} J. E. Olson. A combinatorial problem on finite Abelian
+groups, I. \emph{Journal of Number Theory} 1 (1969), 8--10.
+\url{https://doi.org/10.1016/0022-314X(69)90021-3}.
+\end{thebibliography}
+\end{document}

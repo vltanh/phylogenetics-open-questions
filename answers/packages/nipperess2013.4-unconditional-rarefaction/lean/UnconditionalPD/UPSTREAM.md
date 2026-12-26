@@ -16,7 +16,6 @@ The dependency pins and enforcing audit-script scaffold are adapted from
 `0960bcc7ac47dc7e28b8be676aaefecac5665507`. The audit's module inventory,
 theorem targets, namespaces and result labels are specific to this project.
 
-Reuse does not transfer any historical kernel-check status. **Every proof in
-this package is being delivered as an uncompiled draft.** The new result is
-about unconditional original-sample covariance, not the conditional BWPD
-variance treated by the predecessor.
+Reuse does not transfer any historical kernel-check status.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

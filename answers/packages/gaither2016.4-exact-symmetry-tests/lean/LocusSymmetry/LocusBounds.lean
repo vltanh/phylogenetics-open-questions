@@ -1,7 +1,7 @@
 import LocusSymmetry.Patterns
 
 noncomputable section
-attribute [local instance] Classical.propDecidable
+open scoped Classical
 open scoped BigOperators
 namespace LocusSymmetry
 
@@ -25,7 +25,8 @@ theorem siteContrast_l1_le_one {k : ℕ} (x : Site k) :
     change (∑ q : Coord k, |siteContrast p.val q|) ≤ 1
     exact le_of_eq (siteContrast_representative_l1 p)
   · subst d
-    simp [siteContrast, swapSite]
+    have he : swapSite (a,b,c,c) = (a,b,c,c) := rfl
+    simp [siteContrast, he]
   · let p : Coord k := ⟨(a, b, d, c), h⟩
     change (∑ q : Coord k, |siteContrast (swapSite p.val) q|) ≤ 1
     simp_rw [siteContrast_swap, abs_neg]

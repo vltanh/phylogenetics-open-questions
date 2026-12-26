@@ -62,10 +62,10 @@ def definitions():
 def render():
     ts = targets()
     common = "open scoped BigOperators\nopen Classical\n\nnoncomputable section\n\n"
-    challenge = ("module\n\npublic import Mathlib\n\n@[expose] public section\n\n" + common +
+    challenge = ("import Mathlib\n\n" + common +
                  "namespace MultiSpam\n\n-- BEGIN DEFINITIONS\n" + definitions() +
                  "-- END DEFINITIONS\n\nend MultiSpam\n\nnamespace MultiSpamChallenge\n\nopen MultiSpam\n\n")
-    solution = ("module\n\npublic import MultiSpam.Main\n\n@[expose] public section\n\n" + common +
+    solution = ("import MultiSpam.Main\n\n" + common +
                 "namespace MultiSpamChallenge\n\nopen MultiSpam\n\n")
     for target in ts:
         name, header = target["name"], target["header"]

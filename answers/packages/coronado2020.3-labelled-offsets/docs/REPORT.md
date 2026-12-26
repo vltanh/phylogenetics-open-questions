@@ -1,0 +1,23 @@
+# Sources and verification scope
+
+Coronado et al., Remark 3, ask for a recurrence for rooted binary minimum-Colless trees on a fixed leaf-label set. They give the symmetry sum over unordered minimizing shapes. Corollary 7, Proposition 8 and Remark 6 give the boundary and adjacent counts. The exponent in the symmetry factor for $n=2^h-1$ uses the top binary exponent $h-1$. Proposition 4 concerns unordered shape counts. Proposition 9 shows that minimum-Colless trees minimize Sackin. Fischer's characterization gives the two allowed leaf depths for minimum-Sackin trees. [Coronado et al.](https://doi.org/10.1007/s00285-020-01488-9) · [Fischer](https://doi.org/10.1007/s00026-021-00539-2)
+
+Korea Superintelligence Labs, Theorem 3.3 and Corollary 3.5, give the plane recurrence and its labelled transport. Their public manuscript's Lean scope includes the plane recurrence and finite label-weight agreement. General transport is a mathematical argument using the symmetry formula. Section 7(2) asks for a nonrecursive plane count. [Online manuscript v1](https://lean.up.railway.app/papers/colless-min-count-v1.pdf)
+
+The unordered fixed-offset manuscript gives the optimal marking rule and complement symmetry. The ranked-core and dyadic entropy manuscript counts unordered orbits and holds the proportion of marked slots fixed in its limiting argument. The present fixed-label count uses ordered slot placements and holds the offset fixed when deriving the excess law. [Unordered count](https://github.com/vltanh/phylogenetics-open-questions/tree/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/drafts/fischer2023-balance.21-colless-minimizer-count) · [Ranked-core and dyadic entropy manuscript](https://github.com/vltanh/phylogenetics-open-questions/blob/60b0aad216d67479af8607f10672b70016314ddb/answers/packages/fischer2023-balance.21-ranked-cores/docs/paper.tex)
+
+## Mathematical scope
+
+The digit-sum inequality bounds the total smaller-side occupancy. Equality at every split attains the global minimum by the minimum-Sackin containment and the balanced allocation. Slot complementation preserves the score, and the Colless minima agree at complementary offsets. The polynomial recurrence conditions on the ordered root split. Inversion determines each coefficient away from degree one. Evaluation at one slot fixes the linear term. The formula based on dyadic interpolation gives a finite nonrecursive expression. A labelled tree with distinct leaf names has exactly $2^{n-1}$ plane orders, so the spectrum transports coefficientwise.
+
+The random trie has a well-defined excess after its sampled addresses first separate. Conditional on distinct prefixes at depth $h$, their unordered set is uniform among the slot subsets. The chance of a repeated prefix bounds total variation; the pair sum gives the second bound. A balanced finite pattern has positive probability. Every split pattern at offsets up to three is optimal, and a comb witnesses positive excess at every larger offset. At offset four the only optimal positive split is $2+2$, yielding the explicit quartic count and sharp-order correction. Growth of the limiting optimal probability as the offset grows remains open.
+
+`checks/offset.py` compares the polynomial with exhaustive marks, direct plane-tree scores, and the labelled root recurrence. `checks/review.py` independently evaluates dyadic interpolation from direct trie scores, checks full variation distance by exact rational arithmetic, and enumerates the fixed-label counts by distinguishing the root shore containing the least label.
+
+## Lean scope
+
+The library works with the literal bivariate polynomial model, with the slot variable outside the excess variable. `uniquePolynomials` proves existence and uniqueness of the sequence characterized by the dilation equation and the one-slot boundary. `offset_degree` bounds its degree by the offset. `slotSpectrum_eval` proves exact equality with the finite root-split recurrence, and `slotSpectrum_outside` gives zero for offsets above the slot count.
+
+`collision_bound` proves the falling-factorial bound. `variation_bound` proves the finite mixture inequality. `approximation` gives both total-variation bounds when the manuscript's conditional-prefix identity and normalization are stated as hypotheses. The offset-four calculation is carried out in the slot recurrence. Its transport to the minimizing-tree mass takes the tree-to-slot identification as a premise.
+
+The all-size tree-to-slot and plane-to-labelled bijections, limit-law normalization and positivity, interpolation, and complexity remain manuscript results. The library has no proof admissions. Challenge statements are paired with a Solution at the stated scope.

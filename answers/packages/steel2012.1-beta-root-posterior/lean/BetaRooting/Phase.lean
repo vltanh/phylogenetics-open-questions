@@ -12,8 +12,7 @@ lemma vertex_ratio {p : ℕ → ℝ} (hp : ∀ n, 0 < p n) (a c d : Tree α) :
   have hd := ne_of_gt (score_pos hp d)
   have hp0 : ∀ n, p n ≠ 0 := fun n => ne_of_gt (hp n)
   simp only [score, leaves, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]
-  field_simp [ha, hc, hd, hp0]
-  ring
+  field_simp [ha, hc, hd, hp0] <;> ring
 
 /-- Central regime: at a degree-three vertex, the larger sector is preferred. -/
 theorem central_sector_order {b : ℝ} (hb : (1 : ℝ) / 2 < b)
@@ -113,7 +112,8 @@ theorem centroid_root_maximum {b : ℝ} (hb : (1 : ℝ) / 2 < b)
     List.mem_append] at ht
   rcases ht with ht | ht
   · exact central_branch_bound hb a (fork c d) hcent t ht
-  · rcases ht with ht | ht
+  · rw [List.cons_append, List.tail_cons, List.mem_append] at ht
+    rcases ht with ht | ht
     · have h0 := central_branch_bound hb c (fork d a) (by simp only [leaves]; omega) t ht
       have h1 := central_sector_order hb c a d hac
       have heq : score (psi b) (fork c (fork d a)) =

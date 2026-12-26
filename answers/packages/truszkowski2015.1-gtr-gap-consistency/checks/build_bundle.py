@@ -25,7 +25,7 @@ def main():
     records = [dict(path=p.relative_to(ROOT).as_posix(), size=p.stat().st_size,
                     sha256=hashlib.sha256(p.read_bytes()).hexdigest()) for p in files]
     manifest = {'format': 1, 'question_directory': ROOT.name,
-                'verification': 'Source-reviewed Lean draft; uncompiled. No external submission.',
+                'verification': 'See COVERAGE.md for the kernel-checked scope.',
                 'files': records}
     mpath = ROOT / 'MANIFEST.json'
     mpath.write_text(json.dumps(manifest, indent=2) + '\n')

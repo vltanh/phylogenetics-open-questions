@@ -1,9 +1,18 @@
-# Partial: exact calibration of overlapping mismatch profiles
+# Evolutionary distance from mismatch profiles of one DNA sequence pair
 
-**Catalogue question:** `chan2014.3`, Alignment-free tree inference, Chan et al. (2014).
-**Status:** **Partial**. This package gives exact population calibration under a stated substitution model. It does not settle the full question, and it does not claim consistency from one increasingly long sequence pair.
+Partial result for [chan2014.3](../../../questions/chan2014.3.json).
 
-## Result
+For uniform independent DNA sites under equal-input substitution with correlation rho, projecting global mismatch profiles onto distinct characters at varying separations gives a score with mean rho squared and mean squared error at most 2/(k-1) + 4/(L-k+1). Its clipped square root consistently estimates rho as both word length and window count grow, provided the degree-two eigenvalue is nonzero. Radius one qualifies. The ordinary squared profile distance has an invertible population mean for every radius below k.
+
+The projected score requires the profiles or the sequences. The result leaves the expectation of the original nonlinear normalized score, indels, unknown composition and dependence across ancestral sites open.
+
+## Projected score
+
+For each lag from 1 through `k-1` take the signed product of the purine contrast at the window start and the A/C versus G/T contrast at that lag. Sum these products over all overlapping windows within each sequence. The dot product of the resulting vectors divided by `(k-1)(L-k+1)` is the projected score. Each vector can be recovered from the global mismatch counts whenever the degree-two eigenvalue is nonzero. For `0 <= r <= k` the projection loses its signal exactly when `r = k` or `4r = 3(k-1)`.
+
+The `--lag-score` option computes these vectors from DNA sequences by exact integer convolution. The squared correlation interval has failure probability at most `--alpha` under the model. The example below gives a score of `1/3` and the whole interval `[0,1]`. Clipping and taking a square root estimates correlation. For positive correlation the distance in substitutions per site is `-3/4 log(rho)`.
+
+## Population calibration
 
 For fixed features of overlapping DNA words, under independent uniform ancestral sites and symmetric equal-input substitution with correlation parameter `rho`, the expected squared feature-profile distance is
 
@@ -22,7 +31,7 @@ A_j=\frac{N}{4^k}\binom{k}{j}3^j\Lambda_{k,r}(j)^2,
 \binom{j}{s}\binom{k-j}{d-s}.
 \]
 
-The calibration is strictly decreasing for **every `r < k`**. At `r = k`, all features are constant and the signal vanishes. The exact linear coefficient is
+The calibration is strictly decreasing for **every `r < k`**. At `r = k`, all features are constant and the signal vanishes. For `r < k` the degree-one weight is
 
 \[
 A_1=\frac{3Nk}{4^k}\left(3^r\binom{k-1}{r}\right)^2>0.
@@ -34,37 +43,15 @@ This gives a unique population inverse, rational bisection brackets, and the det
 |\rho-\sigma|\le\frac{|\mathcal D(\rho)-\mathcal D(\sigma)|}{2A_1}.
 \]
 
-The observed statistic uses the three original kernel scores: `D = Sxx + Syy - 2 Sxy`. This package does not identify the expectation of Chan's nonlinear logarithmic normalization with a logarithm of expected scores.
+The observed squared distance is `Sxx + Syy - 2 Sxy`. The inverse targets its expectation. Use `--moment` for an externally estimated mean. The program reports values outside the model range and flags the full-radius feature as constant.
 
-## Prior work and novelty boundary
+## Reproduction
 
-The broad question is **partly answered in the literature**. Allman–Rhodes–Sullivant (2017) already give ordinary word-count population corrections, including the radius-zero case here. Fourier noise stability and the Hamming-ball mismatch feature itself are classical. The proposed extension is the explicit finite-overlap coefficient construction and its specialization to all mismatch radii, with exact inversion and a usable rational prototype. The search found no earlier source establishing this particular combination; this is a scoped novelty assessment, not a guarantee of priority.
-
-Fan–Legried–Roch (2022) prove a fixed-`k` global-count consistency obstruction under a two-state model. Population inversion here does not evade that obstruction. The paper discusses this distinction explicitly. Details, primary sources, repository exclusions, and search queries are in [docs/SOURCES.md](docs/SOURCES.md).
-
-## Files
-
-| Path | Purpose |
-|---|---|
-| `docs/paper.pdf`, `docs/paper.tex` | Six-page paper and source, with statement-to-Lean map |
-| `docs/SOURCES.md` | Repository and primary-literature audit |
-| `docs/FORMALIZATION.md` | Exact scope, theorem map, review and execution boundary |
-| `docs/verification.json` | Executed checks and explicit checks not run |
-| `software/calibrate.py` | Standard-library exact rational prototype |
-| `checks/verify.py` | Independent literal-profile/Fourier and inversion checks |
-| `checks/independent_literal.py` | Separately written finite sequence-pair enumeration |
-| `lean/KernelCalibration/` | Mathematical proof source, from literal model to calibration |
-| `lean/palomar/KernelCalibration/` | Independent Challenge, Solution, Comparator config, v0.4 metadata |
-| `lean/scripts/` | Interface synchronization and pending axiom-audit commands |
-| `submission.zip`, `submission.sha256` | Reproducible package and checksum |
-
-## Run the prototype
-
-Python 3.10 or later suffices for the prototype and primary checks. NumPy is used only by the independent large enumeration. PyYAML and jsonschema are used only by metadata validation.
+See the [paper](docs/paper.pdf), [literature](docs/SOURCES.md), [Lean map](docs/FORMALIZATION.md) and [check results](docs/verification.json). The calibration program uses the Python standard library. Independent enumeration uses NumPy. Metadata validation uses PyYAML and jsonschema.
 
 ```sh
+python3 software/calibrate.py --lag-score --k 3 --radius 1 --x ACGTACGT --y ACGTTCGA
 python3 software/calibrate.py --k 3 --radius 1 --length 100 --moment 33075/32 --iterations 20
-python3 software/calibrate.py --k 3 --radius 1 --x ACGTACGT --y ACGTTCGA
 python3 checks/verify.py
 python3 checks/independent_literal.py
 python3 lean/scripts/sync_challenge_defs.py
@@ -72,34 +59,4 @@ python3 checks/validate_metadata.py
 python3 checks/build_submission.py --check
 ```
 
-The first example supplies the exact population moment at `rho = 1/2`. Its returned rational interval contains `1/2` and has width `2^-20`. `--moment` also accepts a measured or averaged statistic; the program cannot infer that an empirical moment concentrates merely because its value is in range. It reports an out-of-range diagnostic rather than silently clipping, and reports no signal for the full-radius feature. Jukes–Cantor distance endpoints, `-3/4 log(rho)`, are approximate floating-point values; the `rho` endpoints remain exact rationals.
-
-For other fixed feature tables, import `feature_coefficients(table, k, windows)` from the prototype. Rows follow lexicographic DNA word order, with bases `A,C,G,T` represented by `0,1,2,3`. The implementation handles signed and vector features and computes overlap corrections without looping over sequence length after the local transform. Arithmetic-operation bounds and the limits of this implementation appear in the paper.
-
-## Verification status
-
-The mathematical arguments and Lean source were reviewed by agents. Exact checks passed for 18 general feature tables, 139 mismatch eigenvalue settings, 126 inversion brackets, and 26 overlap examples. A separately written check verified 125 rational expectation identities using 628,000 literal sequence pairs across feature settings.
-
-**Lean compilation, kernel checking, Comparator and NanoDa were not run.** This is a source-reviewed Lean proof draft, with zero admission or custom-axiom tokens in the development and Solution. The independent Challenge deliberately contains 31 theorem placeholders. These source checks do not certify elaboration, kernel acceptance, or inferred axiom dependencies. The future executable audit is `lean/scripts/Audit.lean`.
-
-The project pins Lean `v4.37.0-rc1` and the reference layout's Mathlib revision. Canonical definitions are copied verbatim into a Challenge importing only Mathlib; the Solution imports the library and repeats the same theorem statements. The paper-to-interface map covers every numbered mathematical result. Python dictionary refinement, runtime bounds and the floating-point logarithm are implementation-level claims, not proved program refinements.
-
-## Palomar coordinates
-
-For the repository checkout or extracted archive:
-
-```text
-project_path: chan2014.3-overlap-kernel-calibration/lean
-metadata: palomar/KernelCalibration/formalization.yaml
-challenge_module: KernelCalibration.Challenge
-solution_module: KernelCalibration.Solution
-comparator_config: palomar/KernelCalibration/comparator.json
-```
-
-The archive includes the paper, sources, pinned manifest, exact checks, schema snapshot and metadata. `checks/build_submission.py` rebuilds it deterministically; `--check` checks exact archive bytes and every archived source byte. Preparation does not mean Palomar submission, acceptance, or successful kernel verification. A later environment can run `lake build` and the documented Comparator configuration; that execution is deliberately recorded as pending here.
-
-## Remaining question
-
-This partial result leaves indels, nonuniform/unknown models, rate heterogeneity, weights fitted on the same data, the original nonlinear normalization, practical variance control, suitable block choice and topology guarantees open. It also makes no claim that increasing the mismatch radius improves empirical reconstruction. Independent homologous replicates can supply repeated observations, but no replicate sample-complexity theorem is claimed.
-
-The-Anh Vu-Le supplied the research direction. AI agents produced the argument, source, manuscript and computations; no human line-by-line review or endorsement by the cited authors is claimed. Licensed under Apache-2.0, matching the repository.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.

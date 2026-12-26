@@ -63,7 +63,7 @@ theorem ideal_parameter_bound (C t r : ℝ) (hC : 10000 ≤ C)
     exact div_le_div_of_nonneg_right hm2 (by norm_num)
   have he : (4/C)*(2/C)^5*(1-5838/C)/972 = 128*(C-5838)/(972*C^7) := by
     field_simp [hCp.ne']
-    <;> ring
+    ring
   simpa only [he,idealLower] using hprod
 
 /-- The explicit rates defeat the true tree by a strictly positive
@@ -79,7 +79,7 @@ theorem counterexample_gap_bound (C t r e actual ideal : ℝ) (hC : 10000 ≤ C)
   have hid : 128*(C-5838)/(972*C^7)-2*(16/C^7) = explicitGap C := by
     unfold explicitGap
     field_simp [hCp.ne']
-    <;> ring
+    ring
   have hg : explicitGap C ≤ actual := by rw [← hid]; linarith
   have hp : 0 < explicitGap C := by
     unfold explicitGap
@@ -101,11 +101,11 @@ theorem adverse_parameter_bound (C t r e q : ℝ) (hC : 10000 ≤ C)
   have hCp : 0 < C := by linarith
   have hpow : r^3 ≤ (6/C)^3 := pow_le_pow_left₀ hr0 hr 3
   have hmul : t*r^3 ≤ (6/C)*(6/C)^3 :=
-    mul_le_mul ht hpow (pow_nonneg hr0 _) (by positivity)
+    (mul_le_mul_of_nonneg_left hpow ht0).trans (mul_le_mul_of_nonneg_right ht (by positivity))
   have hid : (6/C)*(6/C)^3+16/C^7 = adverseUpper C := by
     unfold adverseUpper
     field_simp [hCp.ne']
-    <;> ring
+    ring
   rw [← hid]
   linarith
 
@@ -117,13 +117,13 @@ theorem retained_adverse_bound (C q accept : ℝ) (hC : 10000 ≤ C)
   have hCp : 0 < C := by linarith
   have h4 : 0 < 4/C := by positivity
   have hap : 0 < accept := lt_of_lt_of_le h4 ha
-  have hqhi : 0 ≤ adverseUpper C := by unfold adverseUpper; positivity
+  have hqhi : 0 ≤ adverseUpper C := hq0.trans hq
   calc
     q/accept ≤ adverseUpper C/(4/C) := div_le_div₀ hqhi hq h4 ha
     _ = retainedAdverseUpper C := by
       unfold adverseUpper retainedAdverseUpper
       field_simp [hCp.ne']
-      <;> ring
+      ring
 
 /-- Formal part of `thm:nothreshold`. -/
 theorem retained_adverse_vanishes :
@@ -174,7 +174,7 @@ theorem coupling_score_bound (μ : FamilyLaw Ω)
       have ha := score_difference_bounds (actual x)
       have hi' : (scoreDifference (ideal x) : ℝ) ≤ 1 := by exact_mod_cast hi.2
       have ha' : (-1 : ℝ) ≤ scoreDifference (actual x) := by exact_mod_cast ha.1
-      simp only [indicator,if_pos hb]
+      simp only [indicator,ite_eq_left hb]
       linarith
     · simp [indicator,hb,heq x hb]
   have hs := Finset.sum_le_sum (fun x (_ : x ∈ (Finset.univ : Finset Ω)) =>

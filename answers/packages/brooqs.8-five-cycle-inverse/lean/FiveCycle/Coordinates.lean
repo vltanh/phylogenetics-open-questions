@@ -67,7 +67,7 @@ theorem unique_order (A B C D : ℝ) (hA : 0 < A) (hB : 0 < B)
     NonnegativeOrder (chart A B C D 0) o ↔ o = ![0,1,2,3,4] := by
   constructor
   · intro h
-    simp only [orders,List.mem_cons,List.mem_singleton] at ho
+    simp only [orders,List.mem_cons,List.mem_singleton,List.not_mem_nil,or_false] at ho
     rcases ho with h0|h1|h2|h3|h4|h5|h6|h7|h8|h9|h10|h11
     · exact h0
     · subst o

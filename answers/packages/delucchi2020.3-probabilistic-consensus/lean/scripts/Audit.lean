@@ -11,7 +11,7 @@ import all StochasticConsensus.Coupled
 import all StochasticConsensus.TreeObstruction
 import all StochasticConsensus.Solution
 
-/-! Optional kernel axiom audit, prepared but not executed.
+/-! Kernel axiom audit.
 After a successful build, run `lake env lean scripts/Audit.lean`.
 The Challenge is intentionally excluded: its placeholders are not proofs. -/
 

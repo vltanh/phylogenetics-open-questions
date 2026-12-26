@@ -7,6 +7,7 @@ variable {K X Y W ι : Type*} [Field K] [AddCommGroup X] [Module K X]
   [AddCommGroup Y] [Module K Y] [AddCommGroup W] [Module K W]
   [FiniteDimensional K X]
 
+omit [FiniteDimensional K X] in
 private theorem pick_factor (F : X →ₗ[K] Y →ₗ[K] W)
     (faithful : Function.Injective F) (g : ι → Gate K X Y W) (S : Finset ι)
     (U : Submodule K X) (H : Y →ₗ[K] X) (pos : 0 < finrank K U)
@@ -61,7 +62,7 @@ private theorem cut (a : X →ₗ[K] K) (b : Y →ₗ[K] K)
     have h0 : a (u : X) = 0 := hu
     change a ((u : X)+(H y-(a (H y)+b y) • (z:X)))+b y=0
     have h1 : a (z:X) = 1 := hz
-    simp [h0,h1] <;> ring
+    simp [h0,h1]
 
 /-- Each step deletes one gate and one first-mode dimension. The residual output is
 the original evaluated on the shear, including its possible pure-right term. -/
@@ -103,5 +104,48 @@ theorem eliminate (F : X →ₗ[K] Y →ₗ[K] W) (faithful : Function.Injective
     refine ⟨V,J,A.erase i,by omega,?_,(Finset.erase_subset _ _).trans sub,make V J vs small delta van⟩
     have := Finset.card_erase_add_one hi
     omega
+
+/-- If the coefficients of the free variable separate points, a linear shift
+can annihilate as many forms as the dimension of that variable. -/
+theorem cancel_forms (S : Finset ι) (a : ι → X →ₗ[K] K) (b : ι → Y →ₗ[K] K)
+    (sep : ∀ x, (∀ i ∈ S, a i x = 0) → x = 0) :
+    ∃ (J : Y →ₗ[K] X) (A : Finset ι), A ⊆ S ∧ A.card + finrank K X = S.card ∧
+      ∀ i ∈ S, i ∉ A → ∀ y, a i (J y) + b i y = 0 := by
+  classical
+  have go (d : ℕ) (hd : d ≤ finrank K X) :
+      ∃ (U : Submodule K X) (H : Y →ₗ[K] X) (A : Finset ι),
+        finrank K U + d = finrank K X ∧ A.card + d = S.card ∧ A ⊆ S ∧
+        ∀ i ∈ S, i ∉ A → ∀ (u : U) y, a i ((u:X) + H y) + b i y = 0 := by
+    induction d with
+    | zero => exact ⟨⊤,0,S,by simp,by simp,by rfl,fun i hi h => (h hi).elim⟩
+    | succ d ih =>
+      obtain ⟨U,H,A,dim,sz,sub,van⟩ := ih (by omega)
+      have pick : ∃ i ∈ A, (a i).comp U.subtype ≠ 0 := by
+        by_contra! bad
+        have bot : U = ⊥ := by
+          apply eq_bot_iff.mpr
+          intro x hx
+          apply sep
+          intro i hi
+          by_cases h : i ∈ A
+          · exact DFunLike.congr_fun (bad i h) (⟨x,hx⟩ : U)
+          · simpa using van i hi h ⟨x,hx⟩ 0
+        rw [bot,finrank_bot] at dim
+        omega
+      obtain ⟨i,hi,nz⟩ := pick
+      obtain ⟨V,J,vs,small,delta,z⟩ := cut (a i) (b i) U H nz
+      have := Finset.card_erase_add_one hi
+      refine ⟨V,J,A.erase i,by omega,by omega,(Finset.erase_subset _ _).trans sub,?_⟩
+      intro j hj miss v y
+      by_cases e : j = i
+      · subst j
+        exact z v y
+      have out : j ∉ A := fun h => miss (Finset.mem_erase.mpr ⟨e,h⟩)
+      let u : U := ⟨(v:X) + (J y - H y), U.add_mem (vs v.property) (delta y)⟩
+      have eq : (u:X)+H y = (v:X)+J y := by dsimp [u]; abel
+      rw [←eq]
+      exact van _ hj out u y
+  obtain ⟨U,H,A,_,sz,sub,van⟩ := go _ (le_refl _)
+  exact ⟨H,A,sub,sz,fun i hi h y => by simpa using van i hi h 0 y⟩
 
 end MixedCompression

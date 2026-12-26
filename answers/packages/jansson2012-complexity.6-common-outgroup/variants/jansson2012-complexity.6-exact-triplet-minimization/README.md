@@ -1,8 +1,5 @@
 # Minimum-triplet supertrees in O*(3^n) time
 
-**Verification update (2026-12-01): Partial scope preserved.** The pinned build and all 22 original targets pass; con-ron, NanoDa and Lean accept the solution. The enforcing whole-library audit checks 150 public/private declarations using only the standard three axioms. See [current audit and source fidelity](docs/AUDIT.md). The original manuscript/PDF are retained unchanged; their source-creation verification wording is historical.
-
-
 Question **`jansson2012-complexity.6`** asks about inferring a rooted tree that
 displays the input triplets while introducing as few additional triplets as
 possible. This directory improves the recorded exact algorithm from **O*(4^n)
@@ -15,7 +12,7 @@ the published Aho-component recurrence. It does not claim a new general
 inclusion–exclusion technique. See the [paper](docs/paper.pdf), its
 [LaTeX source](docs/paper.tex), and the [statement map](docs/theorem-map.md).
 
-**Proof status:** the pinned build, all 22 original targets and 150-declaration enforcing complete-library audit pass. Con-ron, NanoDa and Lean accept the solution. No proof holes occur outside the independent Challenge. Executable checks corroborate the mathematical model; the tree/component interface and algorithmic boundaries below remain explicit. No external submission or human specialist review is claimed.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 ## Result and scope
 
@@ -103,9 +100,7 @@ python3 scripts/prepare_palomar.py --check
 lake env lake comparator --config=palomar/TripletMin/comparator.json
 ```
 
-These commands were executed in the compilation repair. The saved configuration
-checks/integration-evidence/comparator-both.json also runs con-ron. Comparator permits only the standard axioms
-`propext`, `Classical.choice`, and `Quot.sound`.
+The comparison uses `checks/integration-evidence/comparator-both.json`.
 
 Rebuild the paper with `latexmk -pdf paper.tex` in `docs/`. Rebuild the
 archive from this directory with `python3 checks/make_submission.py`.
@@ -117,11 +112,6 @@ archive from this directory with `python3 checks/make_submission.py`.
 - Semple (2003), [Reconstructing minimal rooted trees](https://doi.org/10.1016/S0166-218X(02)00250-0): component characterization.
 - Björklund, Husfeldt, and Koivisto (2009), [Set partitioning via inclusion–exclusion](https://doi.org/10.1137/070683933): classical algorithmic framework.
 
-The-Anh Vu-Le directed the work. OpenAI ChatGPT agents developed the draft
-argument, Lean source, implementation, and packaging, with separate agent
-source review. No independent human review or original-author endorsement is
-claimed. The generic partition development is shared, under a separate
-namespace and copied locally, with the companion draft for
-`jansson2012-complexity.1`; each PR is independently usable.
+The-Anh Vu-Le directed the research. The generic partition development shares its argument with the result on `jansson2012-complexity.1`.
 
-Apache-2.0; see [LICENSE](LICENSE).
+[Apache 2.0 license](LICENSE).

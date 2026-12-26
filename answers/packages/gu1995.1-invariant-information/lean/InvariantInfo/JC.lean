@@ -5,7 +5,8 @@ open scoped BigOperators Topology
 
 namespace InvariantInfo
 
-/-- Lemma 2.2: full labeled JC tripod probabilities are constant on equality classes. -/
+set_option maxHeartbeats 1200000 in
+/-- The full labeled JC tripod probabilities are constant on equality classes. -/
 theorem rawTripod_class_formula (u v z : ℝ) (a b c : Fin 4) :
     rawTripod u v z a b c =
       jcClassPolynomial u v z (equalityClass a b c)/
@@ -48,7 +49,7 @@ theorem gamma_class_law_formula (w x y z t : ℝ) (i : Fin 5) :
   fin_cases i <;>
     norm_num [gammaClassLaw, mass, spectralProb, jcMatrix, jcDistances,
       jcLaplaceLaw, Fin.sum_univ_succ]
-  <;> ring
+  <;> ring <;> simp
 
 /-- Lemma 2.2: the equality-class observational law has total mass one. -/
 theorem gamma_class_law_mass (w x y z t : ℝ) :
@@ -148,6 +149,7 @@ theorem jc_relative_efficiency_limit (x y z w : ℝ)
   rw [hend] at h
   apply h.congr'
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
+  simp only [Pi.div_apply]
   by_cases hI : fisherWW w (spectralProb jcMatrix (jcDistances x y z) t) = 0
   · simp [hI]
   field_simp [ht.ne', (shape_pos t).ne', hI]
@@ -173,13 +175,15 @@ theorem jc_constant_positive (x y z : ℝ) (hx : 0 < x) (hy : 0 < y) (hz : 0 < z
 
 lemma logMean_le (x y z : ℝ) (hx : 0 < x) (hy : 0 < y) (hz : 0 < z) :
     logMean x y z ≤ Real.log (2*(x+y+z)/3) := by
-  have h := Real.strictConcaveOn_log_Ioi.concaveOn.le_map_sum
+  have h := strictConcaveOn_log_Ioi.concaveOn.le_map_sum
     (t := Finset.univ) (w := fun _ : Fin 3 => (1/3 : ℝ))
     (p := ![x+y,x+z,y+z]) (fun _ _ => by norm_num)
     (by norm_num [Fin.sum_univ_succ])
     (by intro i _; fin_cases i <;> simp [Set.mem_Ioi] <;> linarith)
   norm_num [Fin.sum_univ_succ, smul_eq_mul] at h
-  convert h using 1 <;> simp only [logMean] <;> congr 1 <;> ring
+  convert h using 1
+  · unfold logMean; ring
+  · congr 1; ring
 
 lemma jc_log_gap_bound (x y z : ℝ) (hx : 0 < x) (hy : 0 < y) (hz : 0 < z) :
     Real.log (3/2 : ℝ) ≤ Real.log (x+y+z)-logMean x y z := by
@@ -233,8 +237,8 @@ theorem jc_constant_minimizers (x y z : ℝ)
     have he1 : Real.log (x+y) = logMean x y z := by nlinarith
     have he2 : Real.log (x+z) = logMean x y z := by nlinarith
     have he3 : Real.log (y+z) = logMean x y z := by nlinarith
-    have hs12 : x+y = x+z := Real.log_injOn_pos (by linarith) (by linarith) (he1.trans he2.symm)
-    have hs13 : x+y = y+z := Real.log_injOn_pos (by linarith) (by linarith) (he1.trans he3.symm)
+    have hs12 : x+y = x+z := Real.log_injOn_pos (show 0 < x+y by linarith) (show 0 < x+z by linarith) (he1.trans he2.symm)
+    have hs13 : x+y = y+z := Real.log_injOn_pos (show 0 < x+y by linarith) (show 0 < y+z by linarith) (he1.trans he3.symm)
     constructor <;> linarith
   · rintro ⟨hxy,hyz⟩
     subst y

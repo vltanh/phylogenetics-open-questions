@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact independent checks; no Lean compilation is performed."""
+"""Exact checks of gene-tree laws and invariants."""
 from fractions import Fraction as F
 from itertools import product,permutations
 from collections import Counter
@@ -7,6 +7,52 @@ import json
 import sympy as sp
 from model import *
 from kingman import gene_law
+
+def check_general():
+    from kingman import distribution, edges, invariant_basis
+    from math import prod
+
+    tree = (((((0, 1), 2), 3), 4), 5)
+    views = [(0, 1, 2, 3, 4), (0, 2, 3, 4, 5), (0, 1, 3, 4, 5)]
+
+    def observed(factors):
+        edge = dict(zip(edges(tree), factors))
+        x, y, z, t = factors
+        laws = []
+        for labels, params in zip(views, [(x, y, z), (y, z, t), (x*y, z, t)]):
+            raw = distribution(tree, edge, sum(1 << i for i in labels))
+            u = tuple(raw[tuple(sorted(relabel_mask(m, labels) for m in pair))]
+                      for pair in TOPOLOGIES)
+            assert u == forward('caterpillar', *params)
+            laws.append(u)
+        return laws
+
+    def residual(laws):
+        u, v, w = (decode('caterpillar', law)['x'] for law in laws)
+        return w - u*v
+
+    left = F(1, 2), F(1, 3), F(1, 5), F(1, 7)
+    right = F(2, 3), F(3, 4), F(4, 5), F(5, 6)
+    a, b = observed(left), observed(right)
+    mixture = [tuple((x+y)/2 for x, y in zip(i, j)) for i, j in zip(a, b)]
+    assert residual(a) == residual(b) == 0
+    assert residual(mixture) == (left[0]-right[0])*(left[1]-right[1])/4 != 0
+
+    keys, columns, basis = invariant_basis(SHAPES['balanced'], 2)
+    assert len(columns) - len(basis) == 14
+    point = dict(zip(TOPOLOGIES, forward('balanced', F(2,3), F(2,5), F(3,7))))
+    row = sp.Matrix([[prod(point[keys[j]] for j in c) for c in columns]])
+    assert all((row*v).is_zero_matrix for v in basis)
+    for witness in [dict(x=F(1,2),r=F(1,2),m=F(1,5),n=F(1,20)),
+                    dict(x=F(1,2),r=F(1,2),m=F(1,4),n=F(1,100))]:
+        point = dict(zip(TOPOLOGIES, encode('balanced', witness)))
+        row = sp.Matrix([[prod(point[keys[j]] for j in c) for c in columns]])
+        assert all((row*v).is_zero_matrix for v in basis) == (witness['m'] == F(1,4))
+    tiny = forward('pseudo', F(1, 10**500), F(1,2), F(1,3))
+    assert classify('pseudo', tiny)['status'] == 'in_model'
+    return dict(six_taxon_mixture=str(residual(mixture)),
+                balanced_quadratic_dimension=len(basis))
+
 
 def check():
     counts=Counter()
@@ -66,6 +112,6 @@ def check():
         counts['all_labelled_positive_models']+=1
     return dict(status='passed',checks=dict(counts),
         witness_laws={'linear':[str(v) for v in witness1],'algebraic':[str(v) for v in witness2]},
-        lean_compiled=False)
+        general=check_general())
 
 if __name__=='__main__':print(json.dumps(check(),indent=2))

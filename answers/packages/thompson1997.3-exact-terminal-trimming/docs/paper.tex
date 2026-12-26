@@ -1,0 +1,94 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Clustal X low-scoring segments for constrained terminal trimming}
+\author{Formal Phylogenetics Project}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Thompson et al. proposed using Clustal X low-scoring segments to trim alignment ends. We turn the original residue marks into an additive trimming criterion, with a mode for individual protein termini and a mode for common alignment columns. Both modes protect supplied anchors and enforce a separate minimum number of retained residues in each sequence. A sweep finds an exact optimum in time linear in the alignment matrix size once the marks are available. A rank test using exchangeable reliable-end alignments optionally bounds the probability of any trim under the complete reliable-end null.
+\end{abstract}
+
+\section{Historical score and related trimming methods}
+Thompson et al. distinguish the column quality graph, exceptional residues, and low-scoring segments within individual rows \cite[pp.~4877--4880]{thompson}. Their final proposal on p.~4882 concerns the last measure. It leaves the choice of whether to crop individual termini or to delete common terminal columns unspecified. The 1997 paper and the authors' subsequent protocol describe displaying marks and selecting regions for realignment \cite[p.~404 and Fig.~1]{jean}. In archived Clustal X 1.83 the calculation stores residue marks and filters their display by segment length \cite[lines 631--671 and 855--937]{source}.
+
+Fix a rectangular protein alignment $A$ with $M\geq 2$ rows and $N$ columns, fixed positive row weights $w_i$, a signed residue matrix $C$, and a gap symbol $-$. The paper uses neighbour-joining branch-proportional weights and offers Gonnet PAM 250 as the default signed matrix. It excludes the scored row from the profile \cite[pp.~4878--4880]{thompson}. A rational scoring convention for the reference implementation is
+\[
+s_{ij}=\frac{\sum_{k\ne i}w_k C(A_{ij},A_{kj})}{\sum_{k\ne i}w_k}
+\quad (A_{ij}\ne -),\qquad C(a,-)=0 .
+\]
+A gap in row $i$ resets both directional sums. On a residue, the forward recurrence is $F_j=\min(0,F_{j-1}+s_{ij})$ starting at zero. It is followed by clearing the maximal trailing nonnegative-score stretch of each negative run. The backward procedure is the forward procedure on the reversed row, with its output reversed back. Mark a residue if both cleaned directional runs include it. This retains some positive-score residues inside a marked segment. The article specifies stripping positive-score edges. Archived 1.83 resets at gaps, strips nonnegative-score edges, and scales scores by an occupancy-dependent column factor before its scans \cite[lines 863--913]{source}. Our scorer uses the stated rational convention with the archived nonnegative-edge rule. Its weights and profile defaults can differ from archived releases, including their occupancy scaling and display cutoffs. The trimmer also accepts a precomputed Clustal X mask directly, so the cuts can use those exact historical marks without reproducing its preprocessing.
+
+Thompson's later RASCAL detects global and subfamily core blocks using NorMD column scores and realigns inter-block and terminal regions \cite[pp.~1156--1157]{rascal}. LEON matches core profiles across subfamilies and chains matching blocks to identify conserved regions \cite[pp.~1300--1301, Figs.~1--2]{leon}. Column trimming based on conserved blocks is also well established. Gblocks applies conservation, gap and flank criteria to interior as well as terminal blocks \cite[pp.~541--543]{gblocks}. BMGE uses a similarity-weighted column entropy and block selection \cite[Methods, Entropy-based character trimming]{bmge}. trimAl uses column gap, similarity and consistency measures and has an option restricting eligible columns to outside the first and last fully occupied columns \cite[p.~1972]{trimal}\cite[\texttt{-terminalonly}]{trimaldoc}. CIAlign's published \emph{Crop ends} replaces individual terminal residues with gaps, using the counts of gaps between successive occupied positions \cite[Methods, Fig.~2]{cialign}. Its \emph{Crop Divergent} feature selects alignment ends by short runs of identity and occupancy \cite[Crop Divergent]{cialigndoc}. Here we use the row-specific negative-profile segments as evidence and solve a constrained optimum for both cuts together.
+
+\section{Evidence and feasible intervals}
+Compute all marks once on the supplied alignment. For a chosen $0<\tau<1$, an occupied position contributes $b-\tau$ where $b=1$ for a marked residue and $b=0$ otherwise. In row mode, let $n$ be one row's number of occupied positions and take these gains in biological residue order. In column mode use $n=N$ and set
+\[
+g_j=\sum_{i:A_{ij}\ne -} w_i(b_{ij}-\tau).
+\]
+For a column of occupied weight $W_j>0$ this is $W_j$ times the excess of the marked fraction above $\tau$. Empty columns contribute zero. The subtraction makes clipping an unmarked residue cost evidence. A short unmarked stretch can be crossed when the combined end provides enough net evidence.
+
+The following cut problem covers both modes. Write $[l,r)$ for the retained interval of zero-based units, with $0\leq l\leq r\leq n$. Prefix $[0,l)$ and suffix $[r,n)$ are trimmed. There are $h$ occupancy rows, with prefix counts $A_i(t)$ counting units strictly before $t$. In row mode $h=1$ and every unit is occupied. In column mode a row contributes one to the count for each of its occupied columns. Fix minimum retained counts $0\leq k_i\leq A_i(n)$, maximum left boundary $a\in[0,n]$, and minimum right boundary $b\in[0,n]$. To protect trusted positions choose $a$ as their first index and $b$ as one past their last index. With no anchors set $(a,b)=(n,0)$. The feasible cuts satisfy
+\[
+l\leq a,\qquad r\geq b,\qquad A_i(l)+k_i\leq A_i(r)\quad(1\leq i\leq h).
+\]
+Choose nonnegative end charges $\lambda_L,\lambda_R$. The gain of a feasible cut is
+\[
+L(l)+R(r),\qquad
+L(l)=\sum_{j<l}g_j-\lambda_L\mathbb 1\{l>0\},\qquad
+R(r)=\sum_{j\geq r}g_j-\lambda_R\mathbb 1\{r<n\}.
+\]
+Maximize gain, then retained width $r-l$, then prefer the smaller $l$. The full interval is feasible with gain zero. Row mode masks the clipped residues with gaps in their original columns. The objective then adds the independent row gains. Column mode deletes the two outside intervals from every row, so all retained column correspondences persist.
+
+\section{Exact sweep}
+\begin{theorem}[Optimal terminal cut]\label{thm:scan}
+For each $r$, define $U_i(r)$ as the largest $l\leq r$ with $A_i(l)+k_i\leq A_i(r)$, or $-1$ if none exists. The feasible left endpoints for $r\geq b$ are precisely $[0,U(r)]\cap\mathbb{Z}$ with
+$U(r)=\min(r,a,U_1(r),\ldots,U_h(r))$.
+A single running maximum of the eligible $L(l)$, keeping the earliest $l$ on ties, and comparison over these right endpoints yields the exact lexicographic optimum. With prefix counts and gain sums, the algorithm uses $O((h+1)(n+1))$ arithmetic and comparison operations and $O(n+1)$ additional storage. Each nonempty removed end earns strictly positive gain after its own charge.
+\end{theorem}
+\begin{proof}
+Every $A_i$ is nondecreasing, so for fixed $r$ the feasible $l$ for row $i$ are all integers from zero through $U_i(r)$. Both $r$ and $A_i(r)$ increase weakly, so $U_i(r)$ and $U(r)$ are nondecreasing. To compute $U_i$ start its pointer at $-1$. At each $r$, while its successor is at most $r$ and satisfies the row inequality, advance it. The next failing test terminates the step. Each pointer advances at most $n+1$ times over the full sweep, and there is at most one failing test per $r$. Compute one row's prefix array at a time and use it to tighten the combined limits in place.
+
+As $r$ increases across $r\geq b$, introduce each new eligible $l$ in order up to $U(r)$. Keep an $L$-maximizer, with its smallest $l$ on ties. At fixed $r$ this also maximizes the retained width among score ties. Add $R(r)$ to its score and compare this interval with the best completed interval by the stated ordering. The full interval initializes the output. The feasibility prefix property and finite sweep consider the best interval at each feasible right endpoint, so the final choice is the unique optimum with the stated tie rules. The gain scan takes $O(n+1)$ work and storage.
+
+If a removed prefix had $L(l)\leq0$, replacing $l$ by zero would preserve feasibility because the interval grows. It would either increase the score or keep the score and increase the retained width. Replacing the right boundary by $n$ proves the same conclusion for the suffix.
+\end{proof}
+For row mode the sum of scan costs is linear in total sequence length plus the number of rows. For column mode the cost is $O(MN)$ on nonempty rectangular matrices. The cut-stage bound counts arithmetic operations on rational scores and is separate from computing the original profile weights. Given the weights, computing a weighted residue count per column and subtracting the scored row's self term costs $O(N(M+|\Sigma|^2))$ for a fixed alphabet $\Sigma$ and dense matrix, followed by two scans per row. Precomputed masks bypass this phase.
+
+\paragraph{Example.}
+Use rows \texttt{DAAAC-}, \texttt{WAAACW}, and \texttt{WAAACW} with equal weights, all identical-residue scores $3$, and all different-residue scores $-2$. The first column gives leave-one-out scores $(-2,1/2,1/2)$. Only the first residue of the first row is marked. Set $\tau=1/2$, zero charges, no anchors and minima four per row. Row mode masks the initial \texttt{D}. Column mode keeps the original alignment since the first column's gain is $-1/2$ and every other occupied column also has negative gain. This difference occurs despite identical row marks.
+
+\section{Optional complete-null calibration}
+Let the score $T$ of an alignment be the optimal gain, or the sum of row optima in row mode. The full interval is returned whenever $T=0$. Choose one analysis mode and one scoring and constraint rule ahead of calibration and apply that rule equally to the target and controls. Let $T_0$ be the target score and $T_1,\ldots,T_K$ scores of complete reliable-end controls. Suppose the joint law of these $K+1$ scores under the target's complete reliable-end null is invariant under permutations. Define
+\[
+p=\frac{\#\{0\leq j\leq K:T_j\geq T_0\}}{K+1}.
+\]
+Apply the proposed cut only if $T_0>0$ and $p\leq\alpha$ for a chosen $0\leq\alpha\leq1$.
+
+\begin{theorem}[Finite calibration]\label{thm:calibration}
+For any deterministic list of $k$ scores and any integer $m\geq0$, at most $m$ of its indices have weak upper rank at most $m$. Consequently for exchangeable complete-null scores the rule above has probability at most $\lfloor(K+1)\alpha\rfloor/(K+1)$ of making any cut.
+\end{theorem}
+\begin{proof}
+Write the scores in decreasing order, with ties in any fixed order. The $j$-th sorted score has weak upper rank at least $j$, so at most the first $m$ indices can qualify. Under exchangeability, every index has the same probability of qualifying. The expected number of qualifying indices is therefore $K+1$ times the probability for index zero, and at most $m$. Set $m=\lfloor(K+1)\alpha\rfloor$. Requiring $T_0>0$ can only reduce the probability.
+\end{proof}
+The rank argument is the exchangeability argument used for conformal inference \cite[\S3.4 and Appendix A]{shafer}. Here it calibrates the maximum over terminal cuts, including the search over boundaries. Exchangeability is a substantive assumption about controls and target under the complete reliable-end null. The bound applies to any trim when all ends are reliable. A real poor end may lead to removing unmarked residues elsewhere in a chosen cut. For $\alpha=0.05$, fewer than 19 controls cannot enable a trim. Testing the relationship between this scoring objective, structural correspondence, and downstream phylogenetic accuracy remains empirical.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{thompson} J.~D. Thompson, T.~J. Gibson, F. Plewniak, F. Jeanmougin and D.~G. Higgins. The CLUSTAL\_X windows interface. \emph{Nucleic Acids Research} 25(24):4876--4882, 1997. \href{https://doi.org/10.1093/nar/25.24.4876}{doi:10.1093/nar/25.24.4876}.
+\bibitem{jean} F. Jeanmougin, J.~D. Thompson, M. Gouy, D.~G. Higgins and T.~J. Gibson. Multiple sequence alignment with Clustal X. \emph{Trends in Biochemical Sciences} 23(10):403--405, 1998. \href{https://doi.org/10.1016/S0968-0004(98)01285-7}{doi:10.1016/S0968-0004(98)01285-7}.
+\bibitem{source} Clustal X 1.83. \href{https://archive.debian.org/debian/pool/non-free/c/clustalx/clustalx_1.83.orig.tar.gz}{Debian source archive}, \texttt{xscore.c}.
+\bibitem{rascal} J.~D. Thompson, J.~C. Thierry and O. Poch. RASCAL. \emph{Bioinformatics} 19(9):1155--1161, 2003. \href{https://doi.org/10.1093/bioinformatics/btg133}{doi:10.1093/bioinformatics/btg133}.
+\bibitem{leon} J.~D. Thompson, V. Prigent and O. Poch. LEON. \emph{Nucleic Acids Research} 32(4):1298--1307, 2004. \href{https://doi.org/10.1093/nar/gkh294}{doi:10.1093/nar/gkh294}.
+\bibitem{gblocks} J. Castresana. Selection of conserved blocks from multiple alignments for their use in phylogenetic analysis. \emph{Molecular Biology and Evolution} 17(4):540--552, 2000. \href{https://doi.org/10.1093/oxfordjournals.molbev.a026334}{doi:10.1093/oxfordjournals.molbev.a026334}.
+\bibitem{bmge} A. Criscuolo and S. Gribaldo. BMGE. \emph{BMC Evolutionary Biology} 10:210, 2010. \href{https://doi.org/10.1186/1471-2148-10-210}{doi:10.1186/1471-2148-10-210}.
+\bibitem{trimal} S. Capella-Guti\'errez, J.~M. Silla-Mart\'inez and T. Gabald\'on. trimAl. \emph{Bioinformatics} 25(15):1972--1973, 2009. \href{https://doi.org/10.1093/bioinformatics/btp348}{doi:10.1093/bioinformatics/btp348}.
+\bibitem{trimaldoc} trimAl documentation, \href{https://trimal.readthedocs.io/en/v1.5.0/usage.html}{Usage, Trimming Parameters}.
+\bibitem{cialign} C. Tumescheit, A.~E. Firth and K. Brown. CIAlign. \emph{PeerJ} 10:e12983, 2022. \href{https://doi.org/10.7717/peerj.12983}{doi:10.7717/peerj.12983}.
+\bibitem{cialigndoc} CIAlign 1.1.0 documentation, \href{https://cialign.readthedocs.io/en/latest/pages/usage.html#crop-divergent}{Usage, Crop Divergent}.
+\bibitem{shafer} G. Shafer and V. Vovk. A tutorial on conformal prediction. \emph{JMLR} 9:371--421, 2008. \href{https://www.jmlr.org/papers/v9/shafer08a.html}{Article}.
+\end{thebibliography}
+\end{document}

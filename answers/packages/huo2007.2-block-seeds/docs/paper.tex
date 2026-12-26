@@ -1,0 +1,107 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\hypersetup{hidelinks}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Small-block alignment seeds for metric sum-of-pairs annealing}
+\author{OpenAI Codex \\ Research direction and review coordination: The-Anh Vu-Le}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Huo and Stojkovic proposed replacing the center-star seed in SASAlign. We assemble exact weighted alignments on small sets of rows and give an upper bound on the resulting metric sum-of-pairs cost. The bound can be minimized over all width-limited block partitions of a fixed guide order. A related algorithm gives an exact global alignment when the graph of pairs whose costs can vary has bounded biconnected blocks. A synthetic seven-row family gives a strict improvement over every center-star seed. With row-preserving moves and a best-seen incumbent, annealing retains this improvement for every finite run. These results concern metric sum-of-pairs cost. Reference-alignment accuracy for a modified SASAlign remains to be evaluated.
+\end{abstract}
+
+\section{The source question and cost model}
+Huo and Stojkovic \cite{huo}, Section~5, propose using other heuristic aligners in place of the center-star seed. Section~3.1, Theorem~3.1, gives the metric sum-of-pairs guarantee due to Gusfield \cite{gusfield}. The experiments instead discuss BLOSUM30 and BLOSUM45 scores for annealing and reference-pair SPS on BAliBASE. We work with the metric cost in Theorem~3.1. Bafna, Lawler and Pevzner \cite{bafna}, Sections~3--6, give stronger metric seeds based on small groups sharing a center. For a balanced collection of $\ell$-stars, their Theorem~1 gives factor $2-\ell/k$ where $k$ is the number of rows and $k-1$ is divisible by $\ell-1$. Their later theorems handle other row counts. We allow groups to share distinct articulation rows. Kim, Pramanik and Chung \cite{kim} give prior use of heuristic initialization and row-preserving swaps in a different annealer.
+
+Fix $k$ input words $S_0,\ldots,S_{k-1}$ over an alphabet $\Sigma$. An alignment has equal-length rows which recover these words on removing gaps. All-gap columns may be removed. Let $d$ be a metric on $\Sigma\cup\{-\}$. In an alignment $A$ let $C_A(i,j)$ be the sum of the column costs $d(A_{it},A_{jt})$ and let $C(A)=\sum_{i<j}C_A(i,j)$. The minimum is $C^*$. Projection onto a set of rows removes columns that are all gaps on those rows and preserves their pair costs, since $d(-,-)=0$. All alignments without all-gap columns have at most $W=\sum_i |S_i|$ columns, so all minima over alignments below are attained.
+
+\section{Routing through small sets of rows}
+Let $\mathcal B$ be a family of bags of at least two rows. Assume its bipartite incidence graph on the bags and all $k$ rows is a tree. For $u\in B$ let $n_{B,u}$ be the number of row vertices in the component containing $u$ after removing the bag vertex $B$. The routing score is
+\[
+ R_{\mathcal B}(A)=\sum_{B\in\mathcal B}\sum_{\substack{u<v\\u,v\in B}}
+                  n_{B,u}n_{B,v}C_A(u,v).
+\]
+Bag-side sizes can be computed by one rooted subtree-count pass. For size-two bags this score is the routing cost of a row spanning tree with pair distances supplied by $A$. Routing-distance bounds for tree alignment precede this work \cite{wu}. When all bags share a center, the formula gives the small-group star scheme \cite{bafna}.
+
+\begin{lemma}[Gluing at a single shared row]\label{lem:glue}
+Suppose two sets of rows meet at a single row and each set has a valid alignment. There is a valid alignment on the union having both alignments as projections, up to all-gap columns.
+\end{lemma}
+\begin{proof}
+Use the occurrences in the common word to split each alignment into columns with a residue of that word and the intervening intervals of columns with a gap in that row. Identify the two columns containing its $t$th residue. In each intervening interval, concatenate the two lists of columns, padding the other rows by gaps. Projection onto either set then deletes only padding columns. The construction also works when the shared word is empty, with one interval and no identified columns.
+\end{proof}
+
+\begin{theorem}[Exact routing certificate]\label{thm:routing}
+For any alignment $A$, $C(A)\le R_{\mathcal B}(A)$. Independently minimizing the weighted sum-of-pairs cost of each bag with pair weights $n_{B,u}n_{B,v}$ and gluing the resulting alignments gives a seed $A_{\mathcal B}$ attaining
+\[
+ C(A_{\mathcal B})\le R_{\mathcal B}(A_{\mathcal B})=
+ \min_A R_{\mathcal B}(A)=:U_{\mathcal B}.
+\]
+If a connected family of bags is replaced by its union, the new incidence graph is a tree and $U_{\mathcal B}$ cannot increase. Here connected means that the selected bag vertices together with their incident rows form a connected subgraph.
+\end{theorem}
+\begin{proof}
+Consider the unique incidence path between any two row vertices. Consecutive row vertices on that path share a bag. The triangle inequality bounds the pair's cost by the sum over these consecutive pairs. The path uses the step $\{u,v\}$ through $B$ precisely when its endpoints lie on sides $u$ and $v$ after deleting $B$, giving the product weights when summed over unordered pairs.
+
+Every global alignment supplies a feasible projection to each bag, so the sum of the separate minima is a lower bound on $\min R_{\mathcal B}$. Root the incidence tree at a bag. On adding a new bag in rooted order its only previously aligned row is its parent row. Lemma~\ref{lem:glue} preserves earlier projections, so the sum is attained and proves the certificate.
+
+The union replaces the connected selected subtree by one bag keeping its incident rows. A path outside that subtree joining two of these rows would have given a cycle before replacement. The new graph is therefore still a tree. A route that previously used several consecutive steps through the selected bags now takes the direct step on the same endpoint rows. Triangle inequality bounds the new route by the old one for every fixed alignment, so the inequality survives minimization.
+\end{proof}
+
+\paragraph{Fixed guide order.}
+Order the rows $0,\ldots,k-1$ along a path. Group adjacent edges into interval bags $[a,b]$ of at most $r$ vertices. The bag's sides have counts $a+1$ at $a$, $k-b$ at $b$, and $1$ at each interior vertex, independently of the other intervals. Let $U(a,b)$ be the exact local minimum with the resulting product weights. The recurrence
+\[
+ F(0)=0,\qquad
+ F(b)=\min_{\max(0,b-r+1)\le a<b}\{F(a)+U(a,b)\}
+\]
+finds the smallest routing bound for this guide order and width, since each admissible partition of the path to $b$ has exactly one last interval. Backtracking specifies the bags, which can be glued as above. There are $O(kr)$ interval evaluations. With maximum word length $L$, a weighted alignment of at most $r$ rows can be computed by prefix-length dynamic programming in $O((L+1)^r 2^r r^2)$ arithmetic operations. Each transition advances a nonempty set of rows and charges the corresponding weighted column cost. Projection and reconstruction require additional polynomial work. Choose a seed by its actual cost if several templates are available. A smaller routing bound need not order actual costs in the same way.
+
+\section{An exact class from pair interactions}
+Define the singleton-column baseline $b_{ij}$ as the sum of $d(x,-)$ over all occurrences in the two words. Co-aligning two nongap letters gives a saving $d(x,-)+d(y,-)-d(x,y)\ge 0$. A pair whose letter sets admit no strictly positive saving has constant cost $b_{ij}$ across alignments. Put an edge between rows precisely when their letter sets admit a positive saving.
+
+\begin{theorem}[Exact alignment on bounded interaction blocks]\label{thm:exact}
+Use the vertex-biconnected blocks of the interaction graph, counting bridges as two-row blocks. Optimize ordinary sum-of-pairs independently within each block, and glue the local optima along the block articulation rows. Align disconnected components in disjoint columns. This produces a global minimum. In particular, maximum block size $r$ gives an algorithm polynomial in the input size for fixed $r$.
+\end{theorem}
+\begin{proof}
+For each connected component with an edge, the block-cut tree with the remaining rows attached as leaves is the incidence tree. Every interaction edge lies in exactly one block. Each within-block pair appears in at most one block. Pairs in no block have constant cost, so the global objective is the sum of the within-block objectives and a constant. Lemma~\ref{lem:glue} makes all local minima simultaneously attainable. An isolated row is aligned by itself. Components have no cross edges, so padding a component's columns does not change any variable cost. The graph can be computed by testing each pair of row letter sets and its blocks by a depth-first traversal. The same weighted prefix dynamic program with unit weights computes the local minima.
+\end{proof}
+
+\section{Strict improvement over all center-star seeds}
+Use the metric $d(x,-)=1$ and $d(x,y)=2$ for unequal letters, with zero for equal entries. Each matched equal-letter pair then saves two. Use seven rows and bags $(0,1,2),(2,3,4),(4,5,6)$. For each bag use two modules with entirely fresh letters $A,B,C$ in each. The three rows $(u,v,w)$ have subwords
+\[
+ A^aB^b,\qquad B^bC^c,\qquad C^cA^a.
+\]
+Choose $(a,b,c)=(h,1,h)$ for the first module and $(1,h,h)$ for the second. Concatenate each row's subwords in bag and module order. Call the repeated symbols heavy and the one-occurrence symbol light. The light pair is $(u,v)$ in the first module and $(u,w)$ in the second.
+
+\begin{theorem}[Seven-row family]\label{thm:witness}
+For integer $h\ge 6$, $C^*=72+120h$. The exact interaction-block seed and the weighted routing seed on the displayed three bags both attain it. A center-star alignment whose projections on the center-to-row pairs are individually optimal has cost at least $C^*+2(h-1)$ regardless of all ties. The best such center-star cost equals this lower bound.
+\end{theorem}
+\begin{proof}
+In any module a positive match count for all three symbols would put a matched $A$ before a matched $B$, that $B$ before a matched $C$, and that $C$ before the same $A$, by inspecting the three row orders. This is impossible. Either two matching blocks can be realized fully: place those matched runs in the common row's order and insert unmatched letters in single-row columns. Hence the maximum saving per module is $4h$. Different modules have disjoint alphabets, so concatenating their optimal alignments attains the sum. There are $6(2+4h)$ input letters and each contributes to six pair baselines. Subtracting the six savings yields $72+120h$. The interaction graph consists of the three triangles joined at articulation rows, so Theorem~\ref{thm:exact} applies.
+
+In the specified routing tree the bag side counts are $(1,1,5),(3,1,3),(5,1,1)$ in row order. Thus the ratio of largest to smallest weight \emph{within each bag} is at most $5$ (the middle bag has weights $3,9,3$). Each weighted light run saves less than either weighted heavy run when $h\ge 6$. The weighted optimum therefore places both heavy matches in every module, and gluing preserves them. Other pairs share no symbols.
+
+Pairwise optimality of a spoke forces all occurrences of every shared module symbol to match, because each pair shares at most one symbol per module and its shared modules occur in the same order. Any center appears in at least one light pair, which forces one heavy match block to be absent in that module. The loss is at least $2(h-1)$. A center appearing in exactly one light pair attains the bound: in each of its modules match the two incident symbol runs, and in all other modules match both heavy runs. Separate module orders give a feasible joint alignment and each spoke attains its own optimum.
+\end{proof}
+
+\section{Annealing with fixed words}
+Section~2.1 of \cite{huo} fixes all ungapped rows. The printed routine in Section~3.2, lines~6--13, proposes substituting a symbol in a row, which need not preserve this condition, and line~15 returns the last iterate. A row-preserving modification pads any seed to the fixed width $W$ with all-gap columns. Propose swapping two adjacent entries in a single row when exactly one is a gap. Each row's word stays fixed. This padded state space is connected since every row can be moved to its left-justified form by adjacent residue--gap swaps and reversed to any target form. A single swap changes only the two columns for the pairs incident to its row, so a trial delta uses $O(k)$ pair evaluations. Kim et al.\ \cite{kim} use gap moves in their earlier annealer.
+
+\begin{theorem}[Finite-run retention]\label{thm:retain}
+Initialize from the minimum-cost candidate among any nonempty finite collection of valid seeds. Retain a least-cost valid alignment seen so far, including the initial state. For every finite run, the output is valid. Its cost is at most the cost of each supplied seed.
+\end{theorem}
+\begin{proof}
+Every swap preserves the ungapped words. Initially the incumbent has minimum seed cost. Updating only upon a decrease proves by induction that its cost remains the minimum over the initial state and the visited states. Removing all-gap columns preserves validity and cost.
+\end{proof}
+
+Using center-star and small-block seeds together therefore retains the center-star metric guarantee on every run, and the published stronger star bound if those seeds are included. The synthetic checks include exhaustive comparisons for the exact block and guide-order cases and verify a strict improvement in Theorem~\ref{thm:witness}. This gives an alternative seed with a proof of improved metric objective in a specified class. The source's empirical question about SPS, running time, and the behavior of a modified SASAlign on BAliBASE remains open in this package.
+
+\begin{thebibliography}{9}
+\bibitem{huo} H. Huo and V. Stojkovic. An efficient multiple sequence alignment method. ICNC 2007, vol. 2, pp. 270--274. \url{https://doi.org/10.1109/ICNC.2007.139}.
+\bibitem{gusfield} D. Gusfield. Efficient methods for multiple sequence alignment with guaranteed error bounds. \emph{Bull. Math. Biol.} 55 (1993), 141--154. Theorem 2.1 and Corollary 2.1. \url{https://doi.org/10.1007/BF02460299}.
+\bibitem{bafna} V. Bafna, E. L. Lawler and P. A. Pevzner. Approximation algorithms for multiple sequence alignment. \emph{Theor. Comput. Sci.} 182 (1997), 233--244. Sections 3--6. \url{https://doi.org/10.1016/S0304-3975(97)00023-6}.
+\bibitem{kim} J. Kim, S. Pramanik and M. J. Chung. Multiple sequence alignment using simulated annealing. \emph{Comput. Appl. Biosci.} 10 (1994), 419--426. Initial alignment and annealing description. \url{https://doi.org/10.1093/bioinformatics/10.4.419}.
+\bibitem{wu} B. Y. Wu, G. Lancia, V. Bafna, K.-M. Chao, R. Ravi and C. Y. Tang. A polynomial-time approximation scheme for minimum routing cost spanning trees. \emph{SIAM J. Comput.} 29 (2000), 761--778. Sections 2.2--2.3. \url{https://doi.org/10.1137/S009753979732253X}.
+\end{thebibliography}
+\end{document}

@@ -9,7 +9,7 @@ from itertools import combinations
 from pathlib import Path
 
 from information import ZERO, add, multiply, scale, joint_rows, information
-from information import tail_certificate, certified_information
+from information import tail_certificate, certified_information, strict_bounds
 
 
 def history_row(n: int, theta: F, sites: int):
@@ -126,6 +126,30 @@ def verify():
             pass
         else:
             raise AssertionError(("invalid input accepted", args))
+    witnesses = []
+    for n, theta in [(1,F(1)), (2,F(1,10)), (2,F(3)), (3,F(1,10)),
+                     (3,F(1)), (4,F(1,2)), (4,F(2)), (5,F(1)), (6,F(1,3))]:
+        b = strict_bounds(n, theta)
+        assert (b["gain_over_sites"] > 0) == (n >= 3)
+        assert (b["gain_over_alleles"] > 0) == (n >= 2)
+        rows = joint_rows(n,theta)
+        end = b.get("row",6)
+        for s in range(end+2):
+            row = next(rows)
+            p, dp = row[n]
+            q, dq = map(sum, zip(*row))
+            if n >= 2 and s == n-1:
+                allele_score = (n-1)/theta-sum(1/(theta+j) for j in range(1,n))
+                assert p*(dp/p-allele_score)**2 >= b["gain_over_alleles"]
+            if n <= 2:
+                assert sum(map(information,row)) == information((q,dq))
+            elif s >= end:
+                conditional = (dp*q-dq*p)/(q*q)
+                assert conditional >= b["conditional_derivative"] > 0
+                assert sum(map(information,row))-information((q,dq)) >= q*conditional**2
+                if s == end:
+                    assert q*conditional**2 >= b["gain_over_sites"]
+                    witnesses.append(dict(n=n,theta=str(theta),row=s))
     examples = []
     for n, theta in [(3, F(1, 10)), (3, F(1)), (5, F(1)), (10, F(1))]:
         cap = 0
@@ -141,7 +165,7 @@ def verify():
             "tail_error_rational": str(result["tail_error"]),
             "tail_error": float(result["tail_error"])})
     return {"passed": True, "counts": counters, "examples": examples,
-        "lean": "source-reviewed, uncompiled; no kernel or Comparator run",
+        "strict_witness_rows": witnesses,
         "method": "exact fractions; independent literal-lineage histories and geometric convolutions"}
 
 

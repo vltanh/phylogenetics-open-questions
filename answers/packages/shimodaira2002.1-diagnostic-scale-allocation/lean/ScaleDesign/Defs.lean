@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 /-! Exact finite design model. The normal-CDF numerical adapter is not part of these definitions. -/
 namespace ScaleDesign
 
@@ -27,9 +29,9 @@ def pairInfo (M : Sym2) (u₁ v₁ u₂ v₂ α β : ℝ) : Sym2 :=
   ⟨M.a+α*u₁^2+β*u₂^2, M.b+α*u₁*v₁+β*u₂*v₂, M.d+α*v₁^2+β*v₂^2⟩
 def score (u v x y : ℝ) : ℝ := (u*x+v*y)^2
 def Certificate {ι : Type*} [Fintype ι]
-    (M : Sym2) (u v w : ι → ℝ) (x y λ : ℝ) : Prop :=
+    (M : Sym2) (u v w : ι → ℝ) (x y rate : ℝ) : Prop :=
   solves (info M u v w) x y ∧
-  (∀ i, score (u i) (v i) x y ≤ λ) ∧
-  (∀ i, 0 < w i → score (u i) (v i) x y = λ)
+  (∀ i, score (u i) (v i) x y ≤ rate) ∧
+  (∀ i, 0 < w i → score (u i) (v i) x y = rate)
 
 end ScaleDesign

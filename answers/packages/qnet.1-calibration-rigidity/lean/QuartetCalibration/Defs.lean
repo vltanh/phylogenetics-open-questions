@@ -2,6 +2,8 @@ import Mathlib
 
 /-! Exact circular split/quartet coordinates. No combinatorial bridge is assumed. -/
 -- BEGIN SHARED DEFINITIONS
+open scoped NNReal
+
 namespace QuartetCalibration
 
 abbrev Split (n : ℕ) := {p : Fin n × Fin n //

@@ -1,0 +1,90 @@
+version: v0.4
+project:
+  name: Optimizing occupied mutation vertices in a FlexTree
+  description: Exact FlexTree haplotype minimization by local parent constraints.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 92D15
+  - 05C05
+sources:
+- title: Optimizing occupied mutation vertices in a FlexTree
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.pdf
+  relationship: other
+  note: Endpoint optimization, local degrees and component factorization.
+- title: An Optimal Algorithm for Perfect Phylogeny Haplotyping
+  authors:
+  - Ravi Vijayasatya
+  - Amar Mukherjee
+  id: doi:10.1089/cmb.2006.13.897
+  type: article
+  location: Section 7.1 pp. 923–924, Table 3 and Figure 16
+  relationship: background
+  note: FlexTree encoding, forced endpoints and open proposal.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Forced last active sites, degree sum and endpoint counts, homozygous endpoints, parity, local dependence and finite
+    occupancy and decomposition identities.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+fidelity:
+  divergences: Lean proves finite degree and occupancy properties. The manuscript gives the full correspondence between row
+    capacities and the pair of root paths, the general endpoint identification, Figure 16 domain coverage and the search algorithm.
+review:
+  status: self-assessed
+  notes: Independent rooted-tree enumeration checks the exact optimizer. Lean, NanoDa and verified Con-Ron check the extracted
+    declarations.
+alignment:
+  namespace: FlexEndpoints
+  statements:
+  - source: Section 3, binary expansion of the degree-one indicator
+    lean: FlexEndpoints.parity_indicator
+    module: FlexEndpoints.Solution
+    status: formalized
+  - source: Theorem 2, degree and occupancy depend only on assignments to this vertex
+    lean: FlexEndpoints.local_dependence
+    module: FlexEndpoints.Solution
+    status: formalized
+  - source: Section 3, parent domain is sound for a deferred alternate
+    lean: FlexEndpoints.deferred_parent_domain
+    module: FlexEndpoints.Solution
+    status: formalized
+  - source: Theorem 2, independent minima add
+    lean: FlexEndpoints.separate_component_minima
+    module: FlexEndpoints.Solution
+    status: formalized
+  - source: Section 2, maximum ending site is forced
+    lean: FlexEndpoints.last_active_forced
+    module: FlexEndpoints.Solution
+    status: formalized
+  - source: Theorem 1, heterozygous subgraph degree sum
+    lean: FlexEndpoints.degree_sum
+    module: FlexEndpoints.Solution
+    status: formalized
+  - source: Theorem 1, number of endpoints under the row capacities
+    lean: FlexEndpoints.heterozygous_endpoint_count
+    module: FlexEndpoints.Solution
+    status: formalized
+  - source: Theorem 1, exact homozygous endpoint set
+    lean: FlexEndpoints.homozygous_endpoints
+    module: FlexEndpoints.Solution
+    status: formalized
+  - source: Section 2, counting the union of the row endpoint sets
+    lean: FlexEndpoints.occupied_count_of_endpoint_sets
+    module: FlexEndpoints.Solution
+    status: formalized

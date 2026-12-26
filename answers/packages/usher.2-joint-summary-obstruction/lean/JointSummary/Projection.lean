@@ -1,4 +1,6 @@
 import JointSummary.Defs
+open scoped Classical
+
 namespace JointSummary
 open scoped BigOperators
 

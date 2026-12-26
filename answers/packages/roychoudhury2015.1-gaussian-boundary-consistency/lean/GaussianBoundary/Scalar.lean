@@ -1,7 +1,11 @@
-import GaussianBoundary.Defs
+module
+
+public import GaussianBoundary.Defs
+
+@[expose] public section
 
 noncomputable section
-open scoped BigOperators
+open scoped Topology BigOperators
 open Filter
 
 namespace GaussianBoundary
@@ -86,7 +90,7 @@ theorem scalar_sublevel_bounds {x d : ℝ} (hx : 0 < x) (hd : scalarGap x ≤ d)
 theorem spectral_bound_tendsto {d : ℕ → ℝ} (hd : Tendsto d atTop (𝓝 0)) :
     Tendsto (fun n => spectralRadiusBound (d n)) atTop (𝓝 0) := by
   have hs : Tendsto (fun n => Real.sqrt (d n)) atTop (𝓝 0) := by
-    simpa using (Real.continuous_sqrt.tendsto 0).comp hd
+    simpa [Function.comp_def] using (Real.continuous_sqrt.tendsto 0).comp hd
   simpa [spectralRadiusBound] using hs.mul (tendsto_const_nhds.add hs)
 
 end GaussianBoundary

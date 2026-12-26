@@ -1,4 +1,8 @@
-import Unrooted.Defs
+module
+
+public import Unrooted.Defs
+
+@[expose] public section
 
 namespace Unrooted
 
@@ -106,4 +110,5 @@ theorem short_facts (c f : ℕ) (hc : 2 ≤ c) (hf : 1 ≤ f) :
   have he : 1+(c-1) = c := by omega
   simp [shortView, View.Valid, View.near, View.far, View.product, hcv, hcl, hfv, hfl, he]
 
+end
 end Unrooted

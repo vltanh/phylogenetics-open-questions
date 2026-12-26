@@ -99,11 +99,29 @@ for bits in itertools.product([False,True],repeat=2):
 assert all(C in q for q in Q) and len(set(Q))==3
 assert [[len(a^b) for b in Q] for a in Q]==[[0,2,4],[2,0,2],[4,2,0]]
 
+# Check the separated competitor independently of the path tables.
+G={(0,1),(1,2),(1,3),(2,11),(2,4),(3,4),(3,5),(4,10),
+   (5,6),(5,7),(6,13),(6,8),(7,12),(7,8),(8,9)}
+M=(R/'lean/VisibleObstruction/Main.lean').read_text()
+body=re.search(r'def splitGall.*?edges := (.*?)\n  root',M,re.S).group(1)
+assert G=={tuple(map(int,x)) for x in re.findall(r'\((\d+),(\d+)\)',body)}
+assert validate(G,set(leaf.values()))==V
+for r,x in [(4,1),(8,0)]:
+    assert leaf[x] not in reachable({e for e in G if r not in e},root)
+F=G-{(3,5)}
+assert 5 not in reachable(F|{(v,u) for u,v in F},3)
+assert {x for x,z in leaf.items() if z in reachable(G,5)}==C
+split_graphs={'split0':G}
+for i,(a,b) in enumerate([(2,6),(2,7),(3,7)]):
+    F={(u,v) for u,v in G if u=={4:a,8:b}.get(v,u)}
+    assert reach_clades(F)==pruned_clades(F)==Q[i]
+    split_graphs['split'+str(i+1)]=F
+
 # Verify the exact Lean reachability matrices and literal path witnesses.
-T=(R/'lean/VisibleObstruction/Tables.lean').read_text()
+T=(R/'lean/VisibleObstruction/Tables.lean').read_text()+M
 mid={(0,1),(1,2),(1,3),(2,6),(2,7),(3,9),(3,4),(4,5),(4,8)}
 count=0
-for name,F in [('base',E),*switch_graphs.items(),('middle',mid)]:
+for name,F in [('base',E),*switch_graphs.items(),('middle',mid),*split_graphs.items()]:
     n=10 if name=='middle' else 14
     mat=re.search(r'def '+name+r'Matrix.*?:= !\[(.*?)\]\n',T,re.S).group(1)
     rows=[set(map(int,re.findall(r'\d+',x))) for x in re.findall(r'\{([^}]+)\}',mat)]
@@ -141,5 +159,5 @@ for i,(x,y,kind) in enumerate([(12,9,'R'),(9,13,'C'),(13,10,'R'),(10,11,'C'),(12
     assert (G,tips)==states[i+1]
 assert states[-1]==({(0,13)},{13})
 print('PASS: graph validity, visible reticulations, all 15 edge deletions and four C-cut candidates')
-print(f'PASS: all 4 switchings agree by two independent graph methods; {count} Lean matrix entries and every positive path checked')
+print(f'PASS: rigid and separated displays agree by both graph methods; {count} Lean matrix entries and every positive path checked')
 print('PASS: exact 3-by-3 RF matrix; no eligible ordering path; six literal orchard reductions and seven valid states')

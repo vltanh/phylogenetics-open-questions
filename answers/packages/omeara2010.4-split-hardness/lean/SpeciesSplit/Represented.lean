@@ -203,6 +203,7 @@ theorem padded_cut_extension (I : Finset ι) (u v : ι → α)
     cutMass (paddedEdges I L) (paddedEndpoint u L false) (paddedEndpoint v L true)
       (paddedColor L color) = cutMass I u v color + (L : ℚ) := by
   simp [cutMass, paddedEdges, paddedEndpoint, paddedColor, Finset.sum_disjSum, cut]
+  rfl
 
 theorem padded_cut_bound (I : Finset ι) (u v : ι → α) (L : ℕ)
     (color : α ⊕ (Fin L × Bool) → Bool) :
@@ -280,7 +281,9 @@ theorem represented_padding_reduction (I : Finset ι) (u v : ι → α) (L K : �
     rw [represented_agrees_formula P U V (1 / 2) extended extended hag, hcard]
     unfold representedThreshold
     have hh := mul_le_mul_of_nonneg_left hr (by norm_num : (0 : ℚ) ≤ 1 / 2)
-    convert hh using 1 <;> simp only [div_mul_eq_div_div] <;> ring
+    convert hh using 1
+    simp only [div_mul_eq_div_div]
+    ring
   · rintro ⟨color, clone, _, hs⟩
     change representedCloneScore P U V (1 / 2) color clone ≤ representedThreshold M t at hs
     have hsmall : representedCloneScore P U V (1 / 2) color clone < 1 :=

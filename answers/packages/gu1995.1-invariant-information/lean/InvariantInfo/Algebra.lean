@@ -43,8 +43,10 @@ theorem fisherWW_formula (w : ℝ) (q : ι → ℝ) (hw : w ≠ 0)
   simp_rw [hterm]
   rw [← Finset.sum_div]
   change (mass q)^2/(1-w*mass q)+mass q/w = _
+  generalize he : 1 - w * mass q = z at hz ⊢
   field_simp [hw, hz]
-  <;> ring
+  rw [← he]
+  ring
 
 theorem fisherWA_formula (w : ℝ) (q d : ι → ℝ) (hw : w ≠ 0)
     (hq : ∀ i, q i ≠ 0) (hz : 1 - w * mass q ≠ 0) :
@@ -91,8 +93,10 @@ theorem efficientInfo_formula (w : ℝ) (q d : ι → ℝ) (hw : w ≠ 0)
   rw [fisherWW_formula w q hw hq hz,
     fisherWA_formula w q d hw hq hz, fisherAA_wedge w q d hw hq hz]
   rw [wedge_identity q d hq] at hden ⊢
+  generalize he : 1 - w * mass q = z at hz ⊢
   field_simp [hw, hz, hden]
-  <;> ring
+  rw [← he]
+  ring
 
 /-- Theorem 2.1: the full two-parameter determinant. -/
 theorem fisher_determinant (w : ℝ) (q d : ι → ℝ) (hw : w ≠ 0)
@@ -102,8 +106,10 @@ theorem fisher_determinant (w : ℝ) (q d : ι → ℝ) (hw : w ≠ 0)
   rw [fisherWW_formula w q hw hq hz,
     fisherWA_formula w q d hw hq hz, fisherAA_formula w q d hw hq,
     wedge_identity q d hq]
+  generalize he : 1 - w * mass q = z at hz ⊢
   field_simp [hw, hz]
-  <;> ring
+  rw [← he]
+  ring
 
 theorem wedge_le_mass_energy (q d : ι → ℝ) (hq : ∀ i, q i ≠ 0) :
     wedge q d ≤ mass q * slopeEnergy q d := by

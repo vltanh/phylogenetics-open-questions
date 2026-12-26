@@ -1,4 +1,3 @@
-import RootOptimization.Main
 import RootOptimization.Solution
 
 #print axioms RootOptimizationChallenge.root_law_valid
@@ -33,3 +32,9 @@ import RootOptimization.Solution
 #print axioms RootOptimizationChallenge.msc_success_mass
 #print axioms RootOptimizationChallenge.msc_success_tends_zero
 #print axioms RootOptimizationChallenge.finite_lengths_give_positive_survival
+#print axioms RootOptimizationChallenge.median_product_bound
+#print axioms RootOptimizationChallenge.anchor_radius
+#print axioms RootOptimizationChallenge.deviation_budget
+#print axioms RootOptimizationChallenge.sample_energy
+#print axioms RootOptimizationChallenge.proxy_regret
+#print axioms RootOptimizationChallenge.common_sample

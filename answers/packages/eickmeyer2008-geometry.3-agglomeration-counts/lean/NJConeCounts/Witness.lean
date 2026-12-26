@@ -64,6 +64,6 @@ theorem lift_triangles (zi zj dij t M : ℚ)
     zi + t + M < (zj + t + M) + dij ∧
     2 * t < (zi + t + M) + (zi + t + M) ∧
     zi + t + M < 2 * t + (zi + t + M) := by
-  repeat' constructor <;> linarith
+  (repeat' apply And.intro) <;> linarith
 
 end NJConeCounts

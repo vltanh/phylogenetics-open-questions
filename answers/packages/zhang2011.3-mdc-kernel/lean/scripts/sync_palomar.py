@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate independent, literal standalone files; --check never modifies."""
+"""Generate standalone files or check alignment without writing."""
 from pathlib import Path
 import argparse
 import json
@@ -32,11 +32,16 @@ while i<len(lines):
     header=[line];i+=1
     while ':= by' not in header[-1]:
         header.append(lines[i]);i+=1
-    out.extend(header);out.append('  sorry\n\n')
+    out.extend(header)
+    if header[-1].partition(':= by')[2].strip():
+        if i < len(lines) and not lines[i].strip():out.append('\n')
+    else:
+        out.append('  sorry\n\n')
     while i<len(lines) and not re.match(r'^( theorem |end |namespace |def |inductive |/--|variable )',lines[i]):i+=1
 challenge=''.join(out).replace('Standalone solution; imports no project proof module.','Standalone challenge; every theorem is an intentional independent obligation.')
+assert re.findall(r'^(?:def|inductive) (\w+)', challenge, re.M) == [n.rsplit('.', 1)[-1] for n in defs]
 config={'challenge_module':'MdcKernel.Challenge','solution_module':'MdcKernel.Solution',
-        'theorem_names':names,'definition_names':defs,
+        'theorem_names':names,'definition_names':[],
         'permitted_axioms':['propext','Quot.sound','Classical.choice'],'enable_nanoda':True}
 paths={'palomar/MdcKernel/Challenge.lean':challenge,'palomar/MdcKernel/Solution.lean':solution,
        'palomar/MdcKernel/comparator.json':json.dumps(config,indent=2)+'\n',

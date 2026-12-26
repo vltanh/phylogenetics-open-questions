@@ -48,7 +48,8 @@ theorem mixture_covariance (w : Law C) (p : C → Law Ω)
       (mean (p c) (f c j) - mixtureMean w p f j) at hcenter
   rw [← hcenter]
   unfold covariance
-  rw [mixture_mean, mixture_mean, mixture_mean]
+  rw [mixture_mean w p (fun c x => f c i x * f c j x),
+    mixture_mean w p (fun c => f c i), mixture_mean w p (fun c => f c j)]
   simp only [mean, mul_sub, Finset.sum_sub_distrib]
   ring
 
@@ -62,7 +63,7 @@ theorem mixture_factor (w : Law C) (p : C → Law Ω) (f : C → I → Ω → �
   rw [mixture_covariance, Fintype.sum_prod_type]
   simp only [Fintype.sum_sum_type, Fintype.sum_unique, mixtureFactor]
   simp_rw [sqrt_pair _ _ _ (w.nonneg _)]
-  simp only [Finset.sum_add_distrib, ← Finset.mul_sum]
+  simp only [Finset.sum_add_distrib]
   congr 1
   apply Finset.sum_congr rfl; intro c _
   rw [hF]

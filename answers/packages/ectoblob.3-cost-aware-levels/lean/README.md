@@ -1,5 +1,10 @@
-# BlobLevels Lean draft
+# BlobLevels
 
-The first two declarations are the comparison-preserving rounding steps of Lemma 1. The third states Theorem 2's suffix-minimum recurrence with infinite costs allowed. The fourth is Proposition 3's weighted error inequality after substituting the lower bound on the sum of the two testing errors. The full statistical model, scenario path generation and optimizer remain in the manuscript and Python implementation.
+Use the pinned Lean toolchain and mathlib revision. Run the checks from this directory.
 
-The toolchain and Mathlib are pinned. The four Solution proofs are unfinished. Lean and Comparator compilation are deferred.
+```sh
+lake build
+lake env lean scripts/Audit.lean
+```
+
+[Main](BlobLevels/Main.lean) contains the paper targets. [Challenge](palomar/BlobLevels/Challenge.lean) imports the definition modules and uses placeholders for comparison. [Solution](palomar/BlobLevels/Solution.lean) proves the corresponding statements. [Audit](scripts/Audit.lean) checks the library and Solution declarations for nonstandard axioms and writes TeX label references in `.lake/route_deps.tsv`. The [Comparator configuration](palomar/BlobLevels/comparator.json) lists the checked targets and the [alignment](palomar/BlobLevels/formalization.yaml) records the proof scope.

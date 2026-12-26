@@ -23,9 +23,7 @@ The draft does not compute realized q=1 moments on arbitrary nonclock trees. Nor
 
 ## Correspondence and review
 
-The 17 exported results are mapped to all numbered paper results in `checks/exports.json`, the README and the manuscript. The library `Defs.lean` is copied literally into the standalone Challenge, which imports only Mathlib. The Solution imports the substantive library and restates every Challenge signature literally. The paper proves the recurrence from actual subsets, then specializes the product weight to the exponential of normalized entropy; the Lean draft follows the same route. The paper's complexity explanation concerns arrays filled once in postorder, whereas the formal cost target proves the explicitly specified recursive budget bound. No extracted-code runtime theorem is claimed.
-
-The drafting agent reviewed the algebra, proof structure and Mathlib declaration signatures against source at the pinned revision. A separate coordinating agent reviewed the finite-subset counting/convolution model and Jensen API uses, and caught corrections to convexity namespace qualification and unary-input handling. This is agent source review, not kernel validation or human peer review.
+The sampling law is uniform over fixed-size subsets on a rooted clock tree. The diversity uses realized entropy. The equality criterion assumes positive common height and a feasible sample size.
 
 ## Checks actually executed
 
@@ -37,8 +35,6 @@ The drafting agent reviewed the algebra, proof structure and Mathlib declaration
 - Metadata validation against the formalization.yaml v0.4 schema.
 - PDF compilation with pdflatex, text extraction, and visual inspection of all five rendered pages.
 
-## Checks deliberately not executed
+## Verification
 
-Lean compilation/elaboration, kernel verification, the enforcing axiom audit, Palomar Comparator/NanoDa, and external Palomar submission have not been run. The proof library and Solution have no intentional `sorry`, `admit`, custom `axiom`, or `unsafe` declarations; this source observation does not prove successful elaboration. The intended permitted axiom set is `propext`, `Classical.choice`, `Quot.sound`; actual dependency closure awaits the included audit. The Challenge's 17 `sorry` placeholders are intentional, independent theorem statements.
-
-The Python nonlinear calculations are numerical Decimal calculations, not exact transcendental or interval-certified values. Fraction-valued generic product checks are exact. Finite computations validate examples and implementation behavior, not the universal mathematics. The unit-cost operation count excludes bit complexity and exp/log evaluation cost.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

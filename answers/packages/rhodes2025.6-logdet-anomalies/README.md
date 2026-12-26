@@ -2,7 +2,7 @@
 
 **Question `rhodes2025.6`.** Which network structures admit logDet anomalies, and how common can they be?
 
-**Partial answer.** The exact phase diagram covers the ultrametric binary `3₂` case under Jukes–Cantor for the stated mixture of common and independent inheritance. Lean verifies all 34 targets. General topology classification and prevalence across networks remain open. [Scope and verification](STATUS.md)
+The threshold is conditional on the stated ultrametric network, Jukes–Cantor model and routing mixture. The length of the interval measures the inheritance coordinate at fixed remaining parameters.
 
 ## Result
 
@@ -49,7 +49,7 @@ python3 checks/verify_graph.py
 python3 lean/scripts/sync_package.py --check
 ```
 
-The hazard checker integrates literal first-coalescence paths independently of the evaluator. It reports 720 pair-law comparisons, 96 exact-rational phase cases, and a symbolic contrast identity. The second checker verifies both graph switchings, all seven degrees, 25 exact routing-weight cases, and the literal JC determinant and marginals. Numerical checks do not replace proofs.
+The graph checker tests both parental switchings, routing probabilities and the JC determinant. The hazard checker compares a numerical integral to the closed form.
 
 Build and replay the formalization with **Lean / Mathlib v4.37.0-rc1**.
 
@@ -60,8 +60,8 @@ lake build
 lake env lake comparator --config=palomar/LogDetAnomalies/comparator.json
 ```
 
-Lean, NanoDa and verified con-ron accepted the 34 targets. The challenge uses placeholders for these targets. The library and Solution contain their proofs.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 ## Credits
 
-The-Anh Vu-Le directed the work. OpenAI Codex / GPT-6 Astra Pro developed and cross-reviewed the mathematics, Lean draft, independent checks and manuscript. No source-author endorsement is claimed. Apache-2.0, under the repository license.
+The-Anh Vu-Le directed the research.

@@ -1,0 +1,319 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\Ga}{\operatorname{Gamma}}
+\title{Rejection-free profile realignment under the Poisson indel process}
+\author{The-Anh Vu-Le}
+\date{4 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The original Poisson indel process sampler proposes a two-profile
+realignment from a product of column probabilities and then corrects for
+the global alignment-width factor by Metropolis--Hastings. We integrate
+the insertion rate under a Gamma prior of integer shape $r+1$. The
+remaining width factor is $\binom{m+r}{r}$ for an $m$-column alignment.
+Tracking $r+1$ coefficients instead of all possible alignment widths
+gives an exact joint Gibbs update of the alignment block and insertion
+rate. For an exponential prior it uses the same two-dimensional
+lattice as the original proposal. The construction also gives anchored
+sub-block updates and an exact local topology-and-alignment kernel.
+\end{abstract}
+
+\section{Source model and conditional fibers}
+
+Bouchard-C\^ot\'e and Jordan \cite[Experiments, p.~1164]{pip}
+ask for more sophisticated MCMC kernels for the Poisson indel process
+(PIP), citing Redelings and Suchard \cite{rs}. Their own supplementary
+Section~3 splits the leaves into two sets, preserves each within-set
+alignment, samples a merge with weight proportional to the product of
+column probabilities, and then corrects the width-dependent factor by
+Metropolis--Hastings. Redelings and Suchard use forward--backward
+blocks and joint topology resampling under their branch-alignment
+model, with a Metropolis--Hastings correction for several moves.
+Maiolo et al.\ \cite{maiolo,propip} develop width-indexed PIP
+maximum likelihood profile merging and later a stochastic traceback
+ensemble for progressive alignment. Our update directly samples a
+full-tree PIP conditional distribution on the same kind of
+two-profile merge with the insertion rate updated jointly.
+
+Fix leaf records $Y$ as finite words in an abstract finite alphabet.
+An alignment $M$ is a matrix of ordered columns whose ungapped rows
+give $Y$, with all-gap columns excluded, as in the original PIP global
+description. Fix a rooted tree $T$, deletion rate $\mu>0$, and
+substitution model. The normalized single-column probabilities
+$p_T(c)$, including the all-gap column $c_\emptyset$, are independent
+of the insertion rate $\lambda$, because it multiplies the entire
+insertion measure. Write
+\[
+ H_T=\operatorname{length}(T)+\mu^{-1},\quad
+ s_T=H_T(1-p_T(c_\emptyset)),\quad v_T(c)=H_Tp_T(c).
+\]
+The root mass $\lambda/\mu$ is included in $\lambda H_T$.
+For an alignment with $n$ columns, the original likelihood
+\cite[Eq.~(1) and Supplementary \S2]{pip} is
+\begin{equation}
+ L_T(M\mid\lambda)=
+   \frac{\lambda^n e^{-s_T\lambda}}{n!}\prod_{c\in M}v_T(c).
+ \label{eq:pip}
+\end{equation}
+We take a conditional prior $\lambda\sim\Ga(r+1,\beta)$ for
+$r\in\mathbb N$ and $\beta>0$ in shape--rate convention. This is
+a choice of prior for the original PIP likelihood. The equations also
+apply at $n=0$.
+
+Partition the leaf labels into $d\ge2$ fixed nonempty parts.
+Project the alignment onto each part, deleting its all-gap columns
+but preserving order. A full-block update conditions on these
+ordered profiles. A smaller update is obtained by choosing one
+row and two distinct, ordered residue indices or alignment-end
+sentinels independently of the current alignment. Condition on the two
+ordered outside blocks, including the selected residue columns,
+and on the $d$ projected profiles strictly between them. The
+conditioned outside blocks and the enclosing residue indices
+remain fixed as the internal merge changes. Every such move is a
+resampling of a fixed conditional fiber. Let $\ell$ denote the
+total number of fixed outside columns, with $\ell=0$ for a
+full-block update.
+
+A merge is a path in the profile-prefix lattice. If profile $i$ has
+$L_i$ columns, coordinate $i$ ranges from $0$ to $L_i$. A step
+advances a nonempty set of coordinates by one and uses the next
+column in those profiles, filling the other rows with gaps. For
+the ordered matrix convention, the aligned residues determine
+which profile coordinates advanced at each column, so paths and
+merged alignments are in bijection. Distinct paths are counted
+once each even when some symbols are repeated.
+
+\section{Collapsed Gibbs update}
+
+\begin{theorem}[Exact alignment and insertion-rate block]
+Set $b_T=\beta+s_T$ and $w_T(c)=v_T(c)/b_T$. Given the
+conditioned profiles and outside columns with positive marginal
+likelihood, the conditional law of a merge path $\pi$ of length
+$m$, after integrating $\lambda$, has unnormalized path weight
+\[
+ \binom{\ell+m+r}{r}\prod_{c\in\pi}w_T(c).
+\]
+It can be sampled by a forward recursion and randomized traceback
+using $r+1$ coefficients per lattice vertex. After sampling $\pi$,
+draw $\lambda\sim\Ga(r+1+\ell+m,b_T)$ to obtain a joint Gibbs
+draw of the alignment block and insertion rate. For fixed $d$, the
+work after the column weights are available is
+$O((r+1)(2^d-1)\prod_i(L_i+1))$ arithmetic operations and the
+forward table uses $O((r+1)\prod_i(L_i+1))$ storage.
+\end{theorem}
+\begin{proof}
+Integrating \eqref{eq:pip} against the normalized Gamma prior
+gives
+\begin{align}
+ \int_0^\infty L_T(M\mid\lambda)\,d\Pr(\lambda)
+ &=\frac{\beta^{r+1}}{r!}\frac{(n+r)!}{n! b_T^{n+r+1}}
+    \prod_{c\in M}v_T(c)\notag\\
+ &=\left(\frac{\beta}{b_T}\right)^{r+1}
+    \binom{n+r}{r}\prod_{c\in M}w_T(c).
+ \label{eq:collapse}
+\end{align}
+On a fixed-tree fiber the outside column product and prefactor are
+constant. The conditional density of $\lambda$ given the sampled
+columns is proportional to $\lambda^{r+\ell+m}e^{-b_T\lambda}$,
+giving the stated restoration draw.
+
+Write $x$ for a formal marker and $F_j(x)$ for a polynomial at
+lattice vertex $j$. Initialize $F_0(x)=1$ and traverse the lattice
+in topological order. For incoming step $i\to j$ with column
+$c(i,j)$, use
+\begin{equation}
+ F_j(x)=\sum_{i\to j}w_T(c(i,j))(1+x)F_i(x)
+          \pmod{x^{r+1}}.
+ \label{eq:recurrence}
+\end{equation}
+At terminal vertex $t$, the normalizer of the path law is
+\begin{equation}
+ Z=[x^r](1+x)^{\ell+r} F_t(x).
+ \label{eq:final}
+\end{equation}
+Inductively, each path of $m$ steps contributes its column product
+times $(1+x)^m$, after coefficient truncation. Equation
+\eqref{eq:final} therefore retains exactly the required
+$\binom{\ell+m+r}{r}$ multiplier. The terminal computation uses
+the $r+1$ binomial coefficients $\binom{\ell+r}{r-j}$.
+They can be built successively from the degree-zero coefficient
+with a constant number of arithmetic operations per degree.
+
+One can view the coefficient as the total weight of paths whose
+columns carry zero or one mark, together with $\ell+r$ extra
+marking slots, using exactly $r$ marks. First sample degree $j$ at
+$t$ with weight $[x^j]F_t(x)\binom{\ell+r}{r-j}$. At state
+$(v,j)$, the weight for predecessor $u$ and marked flag
+$z\in\{0,1\}$ is $w_T(c(u,v))[x^{j-z}]F_u(x)$,
+where negative indices have zero weight. The weights sum to
+$[x^j]F_v(x)$ by \eqref{eq:recurrence}. Multiplication of the
+successive normalized choices cancels the intermediate forward
+masses, giving the desired path law when the marks are discarded.
+Each multiplication by $(1+x)$ costs $O(r+1)$. Each vertex has
+at most $2^d-1$ incoming steps. The bounds exclude the cost of
+computing candidate PIP column probabilities and arithmetic bit
+growth. Exact traceback can store the column weights or reevaluate
+the candidate incoming weights at each visited vertex.
+\end{proof}
+
+For $r=0$, $\binom{\ell+m}{0}=1$ and only one coefficient remains.
+The two-profile update has $O((L_1+1)(L_2+1))$ arithmetic
+work after column scoring. It is quadratic for comparably sized
+profiles and uses the same three moves as the original pair-lattice
+proposal. For $r>0$ the table index is the Gamma-shape offset,
+independent of the maximum possible merge width. A finite mixture
+of integer-shape Gamma priors also works exactly. Compute a table
+for each component and sample its component proportional to its
+prior mixture weight times its integral, keeping the prefactor
+and outside column weights of \eqref{eq:collapse}. Then use the
+corresponding traceback and Gamma restoration draw.
+
+If $\lambda$ instead stays fixed, an exact conditional merge can
+track the full path width with a variable $z$ and transition
+factor $v_T(c)z$, then weight the coefficient of $z^m$ by
+$\lambda^{\ell+m}/(\ell+m)!$. This costs the preceding lattice
+bound with an extra factor $1+\sum_i L_i$ in place of $r+1$.
+It yields a rejection-free update under the original likelihood
+at any fixed insertion rate. The published product proposal
+needs a ratio for changing width. For example, conditional on
+$\lambda H_T=8$, the width factor for two columns is four times
+that for one column. The collapsed algorithm replaces the
+proposal-and-correction step only for the stated conditional
+prior, or uses the width-aware fallback at a fixed rate.
+
+\begin{proposition}[When collapse removes the width index entirely]
+Fix exposure $s\ge0$ and a proper insertion-rate distribution $P$
+on $[0,\infty)$. Suppose there are $K,t>0$ such that for all
+$n\ge0$,
+\[
+ \frac{1}{n!}\int_0^\infty e^{-s\lambda}\lambda^n\,dP(\lambda)
+     = Kt^n.
+\]
+Then $P$ is exponential with rate $t^{-1}-s>0$. Conversely an
+exponential distribution satisfies the identity with
+$t=(\beta+s)^{-1}$.
+\end{proposition}
+\begin{proof}
+Tilting $P$ by $e^{-s\lambda}/K$ gives a probability law with
+moments $n!t^n$. Monotone convergence gives its moment generating
+function $(1-tz)^{-1}$ for $0\le z<t^{-1}$. The same expansion
+holds for $|z|<t^{-1}$ by absolute integrability. Uniqueness of
+moment generating functions identifies the tilted law as
+exponential of rate $t^{-1}$. Undoing the tilt gives a density
+proportional to $\exp(-(t^{-1}-s)\lambda)$, for which the proper
+prior condition requires $t^{-1}-s>0$. The converse follows from
+\eqref{eq:collapse} at $r=0$.
+\end{proof}
+
+\section{Use in a joint sampler}
+
+For a fixed split and fixed boundary choice, all states in a
+fiber are drawn from its exact posterior. The transition satisfies
+detailed balance because the stationary flow between two states
+in the same fiber factors as its marginal mass times the two
+conditional densities. A mixture over splits and boundaries chosen
+with fixed probabilities preserves the posterior. A draw may
+repeat an alignment, and a high update frequency alone does not
+imply rapid mixing.
+
+For fixed tree and other rates, allow positive probability for
+a full-block split isolating each leaf. If all nonempty column
+patterns have positive probability, the projected chain on
+alignments is irreducible. A singleton row can be removed from
+its cross-part homology and appended as columns at the end of the
+complement alignment by a valid two-profile path. Do this for all
+leaves in their chosen canonical order. At the end the columns
+are isolated by leaf and their order is canonical. This sequence
+has positive conditional probability, and the reverse operations
+also have positive probability by reversibility. Each alignment
+has a positive holding probability. A sufficient positivity
+condition is strictly positive edge lengths, an irreducible
+finite-state substitution chain and positive deletion rate: a
+root-origin column can survive to all internal vertices and
+transition to each required letter or gap on the terminal edges.
+This reasoning concerns accessibility on the fixed-tree alignment
+state space.
+
+The same calculation gives a local joint topology and alignment
+update if more than two profiles are acceptable. Eliminate an
+internal edge joining two nonroot vertices of a rooted binary
+tree and retain its length and the four attached components
+with their incident branch lengths. Keep the root in its original
+component. The three NNI resolutions are the three regroupings
+of these components. Freeze the ordered aligned profiles of
+the four components. One may also freeze outside columns using
+a residue-anchor rule as above. For each resolution $T_j$,
+evaluate \eqref{eq:final} using its own column probabilities and
+sample $j$ proportionally to
+\[
+ \pi(T_j)\left(\frac{\beta}{b_{T_j}}\right)^{r+1}
+       \prod_{c\text{ outside}}w_{T_j}(c)\, Z_{T_j}.
+\]
+Here $\pi(T_j)$ is the prior weight or density for the candidate
+topology and lengths in the coordinates of the fixed block,
+conditional on the other parameters. The displayed weights use
+the same prior shape and rate for $\lambda$ in the block.
+Then sample the merge and restore $\lambda$ in that topology. Prior densities for the tree
+need to use the same measure under the edge regrouping, which
+permutes the length coordinates with determinant of magnitude
+one. This is a conditional Gibbs step on the augmented state
+with a distinguished internal edge. To implement the marginal
+step, choose an internal edge uniformly (there are $n-2$ on a
+rooted binary tree with $n$ leaves), and skip any edge incident
+with the root. For an eligible edge, each candidate has the same
+distinguished edge after contracting the central split. Thus
+the event of selecting the block contributes the same $1/(n-2)$
+to every candidate, and the auxiliary edge can be discarded
+after the update. This argument assumes the tree is bifurcating
+and the retained edge lengths are positive. The block holds the length values fixed. Global mixing depends on the
+remaining alignment, topology, and parameter updates.
+
+\section{Audit and computation}
+
+In a two-tip, one-symbol check with deletion rate one and branch
+length \(\log 2\) on each tip edge, the two-tip column has intensity
+\(1/4\) per unit insertion rate from the root atom. Each one-tip
+column has intensity \(3/4\), adding \(1/4\) from the root and
+\(\int_0^{\log 2}e^{-t}\,dt=1/2\) from the corresponding tip
+edge. With one residue at each tip and an exponential prior of
+rate \(1/4\), the updated rate parameter \(b_T\) is \(2\).
+The matched merge has collapsed conditional probability
+\(4/13\) and each of the two ordered one-tip merges has
+probability \(9/26\).
+
+The reference accepts column weights from a supplied scoring routine.
+The verifier enumerates paths independently of the forward recursion,
+checks the Gamma factors and the integer sampling tickets, and compares
+candidate topology normalizers to direct integration over paths.
+Lean proves the positive-rate power integral, the collapse and
+restoration normalizations, the binomial marking identity, and
+finite-fiber normalization and detailed balance. The path recurrence,
+exact traceback, fixed-rate fallback, prior characterization and
+local topology construction have manuscript proofs. Software
+integration and mixing and timing measurements on large datasets
+remain open.
+
+\begin{thebibliography}{9}
+\bibitem{pip} A. Bouchard-C\^ot\'e and M. I. Jordan.
+Evolutionary inference via the Poisson indel process.
+\emph{PNAS} 110 (2013), 1160--1166.
+\href{https://doi.org/10.1073/pnas.1220450110}{doi:10.1073/pnas.1220450110}.
+\bibitem{rs} B. D. Redelings and M. A. Suchard.
+Joint Bayesian estimation of alignment and phylogeny.
+\emph{Syst. Biol.} 54 (2005), 401--418.
+\href{https://doi.org/10.1080/10635150590947041}{doi:10.1080/10635150590947041}.
+\bibitem{maiolo} M. Maiolo et al.
+Progressive multiple sequence alignment with indel evolution.
+\emph{BMC Bioinformatics} 19 (2018), 331.
+\href{https://doi.org/10.1186/s12859-018-2357-1}{doi:10.1186/s12859-018-2357-1}.
+\bibitem{propip} M. Maiolo et al.
+ProPIP: a tool for progressive multiple sequence alignment with Poisson Indel Process.
+\emph{BMC Bioinformatics} 22 (2021), 502.
+\href{https://doi.org/10.1186/s12859-021-04442-8}{doi:10.1186/s12859-021-04442-8}.
+\end{thebibliography}
+\end{document}

@@ -4,7 +4,7 @@ import Mathlib
 Exact integer extraction of the top coefficient of a finite positive polynomial.
 These lemmas supply the arithmetic in the one-query cluster-counting reduction.
 All sums are over actual finite assignment sets; no complexity axiom is used.
-This is a source-reviewed draft and has not been compiled.
+
 -/
 namespace SoftwiredAmplification
 
@@ -24,7 +24,7 @@ private theorem power_mono (B i j : ℕ) (hB : 0 < B) (hij : i ≤ j) :
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hij
   rw [pow_add]
   have hk : 1 ≤ B ^ k := Nat.one_le_pow k B hB
-  nlinarith
+  simpa only [mul_one] using Nat.mul_le_mul_left (B ^ i) hk
 
 /-- Split the weight into its highest coefficient and all lower exponents. -/
 theorem weightedSum_split (s : Finset α) (score : α → ℕ) (B D : ℕ)

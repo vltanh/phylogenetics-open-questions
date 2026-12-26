@@ -1,6 +1,6 @@
 module
 public import Mathlib
-public section
+@[expose] public section
 
 namespace TripletUniqueness
 
@@ -130,20 +130,29 @@ def prefixOK (T : Profile) (B V G : Taxa) : Prop :=
     (t.1 ⊆ V ∪ B → (t.1 ∩ B).card = 1 →
       ((t.1 ∩ G).card = 2 → t.2 ∈ B) ∧ ((t.1 ∩ G).card = 1 → t.2 ∈ B ∪ G))
 
-noncomputable def sideCount (T : Profile) (f : Taxa → Nat) (B : Taxa) :
+instance (T : Profile) (S B L R : Taxa) : Decidable (rootOK T S B L R) := by
+  unfold rootOK
+  infer_instance
+
+instance (T : Profile) (B V G : Taxa) : Decidable (prefixOK T B V G) := by
+  unfold prefixOK
+  infer_instance
+
+def sideCount (T : Profile) (f : Taxa → Nat) (B : Taxa) :
     Nat → Taxa → Nat
   | 0, V => if V = ∅ then 1 else 0
-  | d+1, V => by
-      classical
-      exact if V = ∅ then 1 else ∑ G ∈ V.powerset,
+  | d+1, V => if V = ∅ then 1 else ∑ G ∈ V.powerset,
         if G.Nonempty ∧ prefixOK T B V G then f G * sideCount T f B d (V \ G) else 0
 
 def orientation (U L : Taxa) : Prop := ∃ x ∈ L, ∀ y ∈ U, x ≤ y
 
-noncomputable def netCount (literal : Bool) (T : Profile) : Nat → Taxa → Nat
+instance (U L : Taxa) : Decidable (orientation U L) := by
+  unfold orientation
+  infer_instance
+
+def netCount (literal : Bool) (T : Profile) : Nat → Taxa → Nat
   | 0, S => if S.card = 1 then 1 else 0
-  | d+1, S => by
-      classical
+  | d+1, S =>
       let f := netCount literal T d
       let forks := ∑ L ∈ S.powerset,
         if orientation S L ∧ (S \ L).Nonempty ∧ rootOK T S ∅ L (S \ L)
@@ -156,6 +165,14 @@ noncomputable def netCount (literal : Bool) (T : Profile) : Nat → Taxa → Nat
           let one := if R = ∅ ∧ prefixOK T B L L then f L else 0
           f B * (side L * side R - one)
         else 0
-      exact if S.card ≤ 1 then S.card else (if literal then 3 else 1)*forks + galls
+      if S.card ≤ 1 then S.card else (if literal then 3 else 1)*forks + galls
+
+def reticulations (N : Network) : Taxa :=
+  N.vertices.filter (fun v => (parents N.arcs v).card = 2)
+
+def sampleTaxa : Taxa := {0,1,2,3,4}
+
+def sampleProfile : Profile :=
+  {({0,1,2},2), ({0,2,4},4), ({0,3,4},3), ({0,2,4},0), ({2,3,4},2)}
 
 end TripletUniqueness

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build or byte-check the deterministic self-contained Palomar draft archive."""
+"""Build or byte-check the deterministic self-contained source archive."""
 from pathlib import Path
 import argparse
 import hashlib
@@ -57,8 +57,7 @@ def main():
             assert z.read(ROOT.name + "/" + name) == data
     print(json.dumps({"status": "verified" if args.check else "built-and-verified",
                       "archive": "submission.zip", "sha256": digest,
-                      "archive_members": len(files), "bytes": len(archive),
-                      "lean_compiled": False}, indent=2))
+                      "archive_members": len(files), "bytes": len(archive)}, indent=2))
 
 
 if __name__ == "__main__":

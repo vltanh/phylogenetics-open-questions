@@ -11,8 +11,8 @@ EXCLUDED = {"palomar-submission.zip", "palomar-submission.zip.sha256", "FILES.sh
 
 def files():
     return sorted(p for p in ROOT.rglob("*") if p.is_file() and
-                  p.name not in EXCLUDED and "__pycache__" not in p.parts and
-                  p.suffix not in {".aux", ".log", ".out", ".toc"})
+                  p.name not in EXCLUDED and not {".lake", ".git", "__pycache__"}.intersection(p.parts) and
+                  p.suffix not in {".aux", ".log", ".out", ".toc", ".fls", ".fdb_latexmk", ".pyc"})
 
 
 def build():

@@ -194,4 +194,453 @@ theorem source_optimal_iff (we wr : ℕ) :
     rw [witness_networkCost]
     exact hl
 
+/-- The choice at 4 positions b relative to c and the bridge.
+    The choice at 8 positions a within the cluster below that bridge. -/
+def splitGall : Network 14 2 5 where
+  edges := {(0,1),(1,2),(1,3),(2,11),(2,4),(3,4),(3,5),(4,10),
+    (5,6),(5,7),(6,13),(6,8),(7,12),(7,8),(8,9)}
+  root := 0
+  leaf := ![9,10,11,12,13]
+  retic := ![4,8]
+  parent := ![fun b => if b then 2 else 3, fun b => if b then 7 else 6]
+
+def split0Matrix : Fin 14 → Finset (Fin 14) := ![
+  {0,1,2,3,4,5,6,7,8,9,10,11,12,13},
+  {1,2,3,4,5,6,7,8,9,10,11,12,13},
+  {2,4,10,11},
+  {3,4,5,6,7,8,9,10,12,13},
+  {4,10},
+  {5,6,7,8,9,12,13},
+  {6,8,9,13},
+  {7,8,9,12},
+  {8,9},
+  {9},
+  {10},
+  {11},
+  {12},
+  {13}]
+
+def split0Paths (u v : Fin 14) : List (Fin 14) :=
+  match u.val, v.val with
+  | 0, 1 => [1]
+  | 0, 2 => [1,2]
+  | 0, 3 => [1,3]
+  | 0, 4 => [1,3,4]
+  | 0, 5 => [1,3,5]
+  | 0, 6 => [1,3,5,6]
+  | 0, 7 => [1,3,5,7]
+  | 0, 8 => [1,3,5,7,8]
+  | 0, 9 => [1,3,5,7,8,9]
+  | 0, 10 => [1,3,4,10]
+  | 0, 11 => [1,2,11]
+  | 0, 12 => [1,3,5,7,12]
+  | 0, 13 => [1,3,5,6,13]
+  | 1, 2 => [2]
+  | 1, 3 => [3]
+  | 1, 4 => [3,4]
+  | 1, 5 => [3,5]
+  | 1, 6 => [3,5,6]
+  | 1, 7 => [3,5,7]
+  | 1, 8 => [3,5,7,8]
+  | 1, 9 => [3,5,7,8,9]
+  | 1, 10 => [3,4,10]
+  | 1, 11 => [2,11]
+  | 1, 12 => [3,5,7,12]
+  | 1, 13 => [3,5,6,13]
+  | 2, 4 => [4]
+  | 2, 10 => [4,10]
+  | 2, 11 => [11]
+  | 3, 4 => [4]
+  | 3, 5 => [5]
+  | 3, 6 => [5,6]
+  | 3, 7 => [5,7]
+  | 3, 8 => [5,7,8]
+  | 3, 9 => [5,7,8,9]
+  | 3, 10 => [4,10]
+  | 3, 12 => [5,7,12]
+  | 3, 13 => [5,6,13]
+  | 4, 10 => [10]
+  | 5, 6 => [6]
+  | 5, 7 => [7]
+  | 5, 8 => [7,8]
+  | 5, 9 => [7,8,9]
+  | 5, 12 => [7,12]
+  | 5, 13 => [6,13]
+  | 6, 8 => [8]
+  | 6, 9 => [8,9]
+  | 6, 13 => [13]
+  | 7, 8 => [8]
+  | 7, 9 => [8,9]
+  | 7, 12 => [12]
+  | 8, 9 => [9]
+  | _, _ => []
+
+theorem split0Cert :
+    MatrixCertificate splitGall.edges split0Matrix split0Paths := by decide
+
+def split1Matrix : Fin 14 → Finset (Fin 14) := ![
+  {0,1,2,3,4,5,6,7,8,9,10,11,12,13},
+  {1,2,3,4,5,6,7,8,9,10,11,12,13},
+  {2,4,10,11},
+  {3,5,6,7,8,9,12,13},
+  {4,10},
+  {5,6,7,8,9,12,13},
+  {6,8,9,13},
+  {7,12},
+  {8,9},
+  {9},
+  {10},
+  {11},
+  {12},
+  {13}]
+
+def split1Paths (u v : Fin 14) : List (Fin 14) :=
+  match u.val, v.val with
+  | 0, 1 => [1]
+  | 0, 2 => [1,2]
+  | 0, 3 => [1,3]
+  | 0, 4 => [1,2,4]
+  | 0, 5 => [1,3,5]
+  | 0, 6 => [1,3,5,6]
+  | 0, 7 => [1,3,5,7]
+  | 0, 8 => [1,3,5,6,8]
+  | 0, 9 => [1,3,5,6,8,9]
+  | 0, 10 => [1,2,4,10]
+  | 0, 11 => [1,2,11]
+  | 0, 12 => [1,3,5,7,12]
+  | 0, 13 => [1,3,5,6,13]
+  | 1, 2 => [2]
+  | 1, 3 => [3]
+  | 1, 4 => [2,4]
+  | 1, 5 => [3,5]
+  | 1, 6 => [3,5,6]
+  | 1, 7 => [3,5,7]
+  | 1, 8 => [3,5,6,8]
+  | 1, 9 => [3,5,6,8,9]
+  | 1, 10 => [2,4,10]
+  | 1, 11 => [2,11]
+  | 1, 12 => [3,5,7,12]
+  | 1, 13 => [3,5,6,13]
+  | 2, 4 => [4]
+  | 2, 10 => [4,10]
+  | 2, 11 => [11]
+  | 3, 5 => [5]
+  | 3, 6 => [5,6]
+  | 3, 7 => [5,7]
+  | 3, 8 => [5,6,8]
+  | 3, 9 => [5,6,8,9]
+  | 3, 12 => [5,7,12]
+  | 3, 13 => [5,6,13]
+  | 4, 10 => [10]
+  | 5, 6 => [6]
+  | 5, 7 => [7]
+  | 5, 8 => [6,8]
+  | 5, 9 => [6,8,9]
+  | 5, 12 => [7,12]
+  | 5, 13 => [6,13]
+  | 6, 8 => [8]
+  | 6, 9 => [8,9]
+  | 6, 13 => [13]
+  | 7, 12 => [12]
+  | 8, 9 => [9]
+  | _, _ => []
+
+theorem split1Cert :
+    MatrixCertificate (switching splitGall (chosenSwitches 0)) split1Matrix split1Paths := by decide
+
+def split2Matrix : Fin 14 → Finset (Fin 14) := ![
+  {0,1,2,3,4,5,6,7,8,9,10,11,12,13},
+  {1,2,3,4,5,6,7,8,9,10,11,12,13},
+  {2,4,10,11},
+  {3,5,6,7,8,9,12,13},
+  {4,10},
+  {5,6,7,8,9,12,13},
+  {6,13},
+  {7,8,9,12},
+  {8,9},
+  {9},
+  {10},
+  {11},
+  {12},
+  {13}]
+
+def split2Paths (u v : Fin 14) : List (Fin 14) :=
+  match u.val, v.val with
+  | 0, 1 => [1]
+  | 0, 2 => [1,2]
+  | 0, 3 => [1,3]
+  | 0, 4 => [1,2,4]
+  | 0, 5 => [1,3,5]
+  | 0, 6 => [1,3,5,6]
+  | 0, 7 => [1,3,5,7]
+  | 0, 8 => [1,3,5,7,8]
+  | 0, 9 => [1,3,5,7,8,9]
+  | 0, 10 => [1,2,4,10]
+  | 0, 11 => [1,2,11]
+  | 0, 12 => [1,3,5,7,12]
+  | 0, 13 => [1,3,5,6,13]
+  | 1, 2 => [2]
+  | 1, 3 => [3]
+  | 1, 4 => [2,4]
+  | 1, 5 => [3,5]
+  | 1, 6 => [3,5,6]
+  | 1, 7 => [3,5,7]
+  | 1, 8 => [3,5,7,8]
+  | 1, 9 => [3,5,7,8,9]
+  | 1, 10 => [2,4,10]
+  | 1, 11 => [2,11]
+  | 1, 12 => [3,5,7,12]
+  | 1, 13 => [3,5,6,13]
+  | 2, 4 => [4]
+  | 2, 10 => [4,10]
+  | 2, 11 => [11]
+  | 3, 5 => [5]
+  | 3, 6 => [5,6]
+  | 3, 7 => [5,7]
+  | 3, 8 => [5,7,8]
+  | 3, 9 => [5,7,8,9]
+  | 3, 12 => [5,7,12]
+  | 3, 13 => [5,6,13]
+  | 4, 10 => [10]
+  | 5, 6 => [6]
+  | 5, 7 => [7]
+  | 5, 8 => [7,8]
+  | 5, 9 => [7,8,9]
+  | 5, 12 => [7,12]
+  | 5, 13 => [6,13]
+  | 6, 13 => [13]
+  | 7, 8 => [8]
+  | 7, 9 => [8,9]
+  | 7, 12 => [12]
+  | 8, 9 => [9]
+  | _, _ => []
+
+theorem split2Cert :
+    MatrixCertificate (switching splitGall (chosenSwitches 1)) split2Matrix split2Paths := by decide
+
+def split3Matrix : Fin 14 → Finset (Fin 14) := ![
+  {0,1,2,3,4,5,6,7,8,9,10,11,12,13},
+  {1,2,3,4,5,6,7,8,9,10,11,12,13},
+  {2,11},
+  {3,4,5,6,7,8,9,10,12,13},
+  {4,10},
+  {5,6,7,8,9,12,13},
+  {6,13},
+  {7,8,9,12},
+  {8,9},
+  {9},
+  {10},
+  {11},
+  {12},
+  {13}]
+
+def split3Paths (u v : Fin 14) : List (Fin 14) :=
+  match u.val, v.val with
+  | 0, 1 => [1]
+  | 0, 2 => [1,2]
+  | 0, 3 => [1,3]
+  | 0, 4 => [1,3,4]
+  | 0, 5 => [1,3,5]
+  | 0, 6 => [1,3,5,6]
+  | 0, 7 => [1,3,5,7]
+  | 0, 8 => [1,3,5,7,8]
+  | 0, 9 => [1,3,5,7,8,9]
+  | 0, 10 => [1,3,4,10]
+  | 0, 11 => [1,2,11]
+  | 0, 12 => [1,3,5,7,12]
+  | 0, 13 => [1,3,5,6,13]
+  | 1, 2 => [2]
+  | 1, 3 => [3]
+  | 1, 4 => [3,4]
+  | 1, 5 => [3,5]
+  | 1, 6 => [3,5,6]
+  | 1, 7 => [3,5,7]
+  | 1, 8 => [3,5,7,8]
+  | 1, 9 => [3,5,7,8,9]
+  | 1, 10 => [3,4,10]
+  | 1, 11 => [2,11]
+  | 1, 12 => [3,5,7,12]
+  | 1, 13 => [3,5,6,13]
+  | 2, 11 => [11]
+  | 3, 4 => [4]
+  | 3, 5 => [5]
+  | 3, 6 => [5,6]
+  | 3, 7 => [5,7]
+  | 3, 8 => [5,7,8]
+  | 3, 9 => [5,7,8,9]
+  | 3, 10 => [4,10]
+  | 3, 12 => [5,7,12]
+  | 3, 13 => [5,6,13]
+  | 4, 10 => [10]
+  | 5, 6 => [6]
+  | 5, 7 => [7]
+  | 5, 8 => [7,8]
+  | 5, 9 => [7,8,9]
+  | 5, 12 => [7,12]
+  | 5, 13 => [6,13]
+  | 6, 13 => [13]
+  | 7, 8 => [8]
+  | 7, 9 => [8,9]
+  | 7, 12 => [12]
+  | 8, 9 => [9]
+  | _, _ => []
+
+theorem split3Cert :
+    MatrixCertificate (switching splitGall (chosenSwitches 2)) split3Matrix split3Paths := by decide
+
+
+theorem split_valid : Valid splitGall := by
+  refine ⟨by decide, ?_, ?_⟩
+  · intro v
+    apply (matrix_reach split0Cert splitGall.root v).mpr
+    exact (show ∀ w : Fin 14, w ∈ split0Matrix splitGall.root by decide) v
+  · apply acyclic_of_rank (fun v : Fin 14 => v.val)
+    decide
+
+theorem split_visible : ReticulationVisible splitGall := by
+  let tips : Fin 2 → Fin 5 := ![1,0]
+  let A : Fin 2 → Finset (Fin 14) := ![Finset.univ \ {4,10}, Finset.univ \ {8,9}]
+  intro i
+  refine ⟨tips i, ?_⟩
+  intro h
+  have hc : ∀ j : Fin 2, ∀ u v : Fin 14, u ∈ A j →
+      (u,v) ∈ withoutVertex splitGall.edges (splitGall.retic j) → v ∈ A j := by
+    unfold A
+    decide
+  have hr : ∀ j : Fin 2, splitGall.root ∈ A j := by unfold A; decide
+  have hn : ∀ j : Fin 2, splitGall.leaf (tips j) ∉ A j := by unfold A tips; decide
+  exact hn i (reach_stays_in (hc i) (hr i) h)
+
+theorem split_separated : Separated splitGall commonCluster := by
+  refine ⟨3,5,by decide,?_,?_⟩
+  · rw [cluster_of_certificate split0Cert]
+    decide
+  · let A : Finset (Fin 14) := {0,1,2,3,4,10,11}
+    have hc : ∀ u v : Fin 14, u ∈ A →
+        (u,v) ∈ undirectedAfter splitGall.edges 3 5 → v ∈ A := by unfold A; decide
+    intro h
+    exact (show 5 ∉ A by unfold A; decide)
+      (reach_stays_in hc (show 3 ∈ A by unfold A; decide) h)
+
+theorem middle_separated : Separated middle commonCluster := by
+  refine ⟨1,3,by decide,?_,?_⟩
+  · rw [cluster_of_certificate middle_certificate]
+    decide
+  · let A : Finset (Fin 10) := {0,1,2,6,7}
+    have hc : ∀ u v : Fin 10, u ∈ A →
+        (u,v) ∈ undirectedAfter middle.edges 1 3 → v ∈ A := by unfold A; decide
+    intro h
+    exact (show 3 ∉ A by unfold A; decide)
+      (reach_stays_in hc (show 1 ∈ A by unfold A; decide) h)
+
+theorem split_exact : error splitGall inputTrees chosenSwitches = 0 := by
+  have h0 : display splitGall (chosenSwitches 0) = inputTrees 0 := by
+    change graphClades (switching splitGall (chosenSwitches 0)) splitGall.leaf = _
+    rw [clades_of_certificate split1Cert]
+    decide
+  have h1 : display splitGall (chosenSwitches 1) = inputTrees 1 := by
+    change graphClades (switching splitGall (chosenSwitches 1)) splitGall.leaf = _
+    rw [clades_of_certificate split2Cert]
+    decide
+  have h2 : display splitGall (chosenSwitches 2) = inputTrees 2 := by
+    change graphClades (switching splitGall (chosenSwitches 2)) splitGall.leaf = _
+    rw [clades_of_certificate split3Cert]
+    decide
+
+  simp only [error, h0, h1, h2]
+  decide
+
+/-- A bridge separating the common cluster carries no cost on these inputs. -/
+theorem separated_optimum (we wr : ℕ) :
+    IsLeast {z : ℕ | ∃ n k : ℕ, ∃ N : Network n k 5,
+      Valid N ∧ ReticulationVisible N ∧ Separated N commonCluster ∧
+      networkCost N inputTrees we wr = z}
+      (min (4 * we) (2 * wr)) := by
+  constructor
+  · by_cases h : 2 * wr ≤ 4 * we
+    · refine ⟨14,2,splitGall,split_valid,split_visible,split_separated,?_⟩
+      apply Nat.le_antisymm _ (networkCost_lower _ _ _)
+      apply le_trans (networkCost_le_score _ _ chosenSwitches _ _)
+      simp [score, split_exact, min_eq_right h, Nat.mul_comm wr 2]
+    · refine ⟨10,0,middle,middle_valid,(fun i => Fin.elim0 i),middle_separated,?_⟩
+      rw [middle_networkCost]
+      exact (min_eq_left (by omega)).symm
+  · rintro z ⟨n,k,N,_,_,_,rfl⟩
+    exact networkCost_lower N we wr
+
+
+open scoped symmDiff
+
+theorem rf_include {l : ℕ} {A : Clades l} (B : Clades l) {C : Finset (Fin l)}
+    (h : C ∈ A) :
+    rf A (insert C B) + (if C ∈ B then 0 else 1) = rf A B := by
+  by_cases hb : C ∈ B
+  · simp [hb, Finset.insert_eq_of_mem]
+  · have hd : A ∆ insert C B = (A ∆ B).erase C := by
+      ext x
+      simp only [Finset.mem_symmDiff, Finset.mem_insert, Finset.mem_erase]
+      by_cases hx : x = C
+      · subst x
+        simp [h]
+      · simp [hx]
+    have hm : C ∈ A ∆ B := by simp [Finset.mem_symmDiff, h, hb]
+    unfold rf
+    rw [hd, ite_eq_right hb, Finset.card_erase_add_one hm]
+
+/-- Every consensus cluster belongs to every nearest display in any optimum
+    on this input, including at the weight tie. -/
+theorem consensus_nearest {n k : ℕ} (N : Network n k 5) (we wr : ℕ) (hw : 0 < we)
+    (ho : networkCost N inputTrees we wr = min (4 * we) (2 * wr))
+    (C : Finset (Fin 5)) (hc : ∀ j : Fin 3, C ∈ inputTrees j)
+    (i : Fin 3) (t : Switch k)
+    (ht : embeddingCost N (inputTrees i) = rf (inputTrees i) (display N t)) :
+    C ∈ display N t := by
+  classical
+  have each : ∀ j : Fin 3, ∃ u : Switch k,
+      embeddingCost N (inputTrees j) = rf (inputTrees j) (display N u) := by
+    intro j
+    obtain ⟨u,_,hu⟩ := Finset.exists_mem_eq_inf'
+      (s := (Finset.univ : Finset (Switch k))) Finset.univ_nonempty
+      (fun u => rf (inputTrees j) (display N u))
+    exact ⟨u,hu⟩
+  choose q hq using each
+  let s : Fin 3 → Switch k := fun j => if j = i then t else q j
+  have hs (j : Fin 3) : embeddingCost N (inputTrees j) =
+      rf (inputTrees j) (display N (s j)) := by
+    by_cases h : j = i
+    · subst j
+      simpa [s] using ht
+    · simpa [s,h] using hq j
+  let F : Switch k → Clades 5 := fun u => insert C (display N u)
+  have lo := weighted_lower F inputTrees s we wr input_rf_distances.2.1
+    (by have := input_rf_distances.1; omega)
+    (by have := input_rf_distances.2.2; omega)
+  rw [← ho] at lo
+  simp only [networkCost, hs] at lo
+  have ub := Nat.le_of_mul_le_mul_left (Nat.le_of_add_le_add_right lo) hw
+  have h (j : Fin 3) :
+      rf (inputTrees j) (F (s j)) + (if C ∈ display N (s j) then 0 else 1) =
+      rf (inputTrees j) (display N (s j)) := rf_include _ (hc j)
+  unfold chosenError at ub
+  have h0 := h 0
+  have h1 := h 1
+  have h2 := h 2
+  suffices C ∈ display N (s i) by simpa [s] using this
+  have p0 : C ∈ display N (s 0) := by
+    by_contra hn
+    rw [ite_eq_right hn] at h0
+    omega
+  have p1 : C ∈ display N (s 1) := by
+    by_contra hn
+    rw [ite_eq_right hn] at h1
+    omega
+  have p2 : C ∈ display N (s 2) := by
+    by_contra hn
+    rw [ite_eq_right hn] at h2
+    omega
+  fin_cases i
+  · exact p0
+  · exact p1
+  · exact p2
+
 end VisibleObstruction

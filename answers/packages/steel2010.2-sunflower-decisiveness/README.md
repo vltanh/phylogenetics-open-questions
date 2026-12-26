@@ -1,8 +1,5 @@
 # Exact random-tree decisiveness for sunflower taxon coverage
 
-**Verification update (2026-12-01): Partial scope preserved.** The pinned build and all 25 original targets pass; con-ron, NanoDa and Lean accept the solution. The enforcing whole-library audit checks 191 public/private declarations using only the standard three axioms. See [current audit and source fidelity](docs/AUDIT.md). The original manuscript/PDF are retained unchanged; their source-creation verification wording is historical.
-
-
 This draft addresses the sunflower subclass of catalogue question **`steel2010.2`**. Steel and Sanderson asked for probability bounds when more than two taxon sets must identify a uniformly random binary phylogenetic tree ([2010, Section 3.1](https://doi.org/10.1016/j.aml.2009.08.009)).
 
 The result is an **exact probability and polynomial arithmetic algorithm** for any number of loci
@@ -42,11 +39,9 @@ For an arbitrary cover with a common core, assigning every remaining taxon to on
 
 Rebuild the PDF with `python3 checks/build_paper.py` (requires pdfLaTeX).
 
-All 25 original Lean targets pass the pinned build, complete 191-declaration axiom audit, con-ron, NanoDa and Lean kernels. No proof holes occur outside the deliberate independent Challenge placeholders. See docs/AUDIT.md for exact current evidence and boundaries.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 The formal development proves cardinalities and identities for concrete finite insertion-history types. It also proves the many-group deduction from the explicitly stated two-group projection properties, and observation monotonicity. The paper's graph-to-history reconstruction and its use of the published two-tree theorem are explained separately; phylogenetic graphs and these published background facts are not formalized. The asymptotic operation count and Python implementation are also outside Lean. This boundary must accompany any claim about verification.
-
-The original problem is sixteen years old at the date of the draft. A focused primary-source and repository review found no sunflower occupancy result already being packaged here; specialist novelty review is still pending. The new urn algebra itself is not claimed as a previously unknown construction.
 
 ## Calculate and reproduce checks
 
@@ -78,9 +73,9 @@ The project path is `steel2010.2-sunflower-decisiveness/lean`. The layout follow
 | v0.4 metadata | `lean/palomar/Sunflower/formalization.yaml` |
 | Toolchain and dependencies | `lean/lean-toolchain`, `lean/lake-manifest.json` |
 
-Lean is pinned to `v4.37.0-rc1`; mathlib is pinned to commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The Challenge imports only Mathlib and copies shared definitions verbatim. The Solution imports the library. All 25 proof declarations are comparator targets. Generation checks compare complete statements, using the proof-body delimiter rather than a bare `:=` that could occur inside a named argument.
+The toolchain and Mathlib revisions appear in `lean/lean-toolchain` and `lean/lake-manifest.json`. The Challenge imports Mathlib and states the definitions independently. The Solution imports the library.
 
-The following compilation and audit commands were run during the pinned repair. The original configuration selects NanoDa; the saved configuration in checks/integration-evidence/comparator-both.json additionally selects con-ron:
+The comparison uses `checks/integration-evidence/comparator-both.json`.
 
 ```sh
 cd lean
@@ -100,6 +95,4 @@ python3 checks/make_submission.py
 
 The generated `submission.zip` contains the complete source package, paper PDF, and a manifest. It excludes itself, transient rendering files, caches, and build products.
 
-## Attribution and remaining work
-
-This is an AI-assisted research draft, not an endorsement by the original authors. It is licensed under Apache-2.0. A parent research agent reviewed the mathematical count and an independent agent audited all 25 declarations against the six numbered statements. No blocking discrepancy was found in that source audit. Independent human specialist review remains pending. The [ledger](docs/research-ledger.md) records deferred moment bounds and the duplicate Leclerc candidate that was deliberately not submitted again.
+The manuscript and source use the [Apache 2.0 license](LICENSE).

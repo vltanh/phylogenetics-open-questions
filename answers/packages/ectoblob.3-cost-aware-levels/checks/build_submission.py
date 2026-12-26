@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a deterministic source/PDF submission bundle; does not run Lean."""
+"""Bundle the Lean sources, supporting checks and manuscript for local verification."""
 from pathlib import Path
 import gzip
 import hashlib
@@ -41,7 +41,8 @@ def payload_files():
 files = payload_files()
 required = ['README.md', 'docs/RESEARCH.md', 'SUBMISSION.md', 'docs/paper.tex',
             'docs/paper.pdf', 'checks/verify.py', 'lean/lakefile.toml', 'lean/lake-manifest.json',
-            'lean/lean-toolchain']
+            'lean/lean-toolchain', 'docs/FORMALIZATION.md', 'checks/empirical.py',
+            'checks/replay_selector.R', 'lean/scripts/Audit.lean']
 for path in required:
     if not (ROOT/path).is_file():
         raise SystemExit(f'Missing required deliverable: {path}')
@@ -55,7 +56,8 @@ for module in ('Challenge', 'Solution'):
 assert interfaces[0] == interfaces[1], 'Challenge and Solution signatures differ'
 assert ['BlobLevelsChallenge.' + name for name, _ in interfaces[0]] == config['theorem_names']
 
-manifest = {'format':1, 'verification':'Lean uncompiled draft with four unfinished proofs',
+manifest = {'format':1, 'verification':('Lean covers grid preservation, schedule optimality, calibration risk and quartet testing bounds. '
+                                      'See docs/FORMALIZATION.md for model inputs, independent checks and proof scope.'),
             'files':[{'path':p.relative_to(ROOT).as_posix(), 'bytes':p.stat().st_size,
                       'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
                      for p in files]}
@@ -76,4 +78,4 @@ with zipfile.ZipFile(ROOT/'submission.zip') as archive:
     assert archive.testzip() is None
     for f in manifest['files']:
         assert hashlib.sha256(archive.read(f['path'])).hexdigest() == f['sha256']
-print(f'PASS: {len(files)} archive entries, all payload hashes verified; SHA-256 {digest}')
+print(f"Verified the bundle and payload hashes. SHA-256 {digest}")

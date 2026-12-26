@@ -173,4 +173,15 @@ theorem locus_budget (M δ m Δ error : ℝ) (hM : 0 < M) (hδ : 0 < δ)
     error ≤ δ := by
   sorry
 
+theorem cap_union (D y : ℝ) (hd : 1 ≤ Real.log D) :
+    min 1 (D * Real.exp (-y)) ≤ Real.exp 1 * Real.exp (-y / Real.log D) := by
+  sorry
+
+theorem edge_clock_bound (s T R W d k : ℝ)
+    (hs : 0 ≤ s) (hw : 0 ≤ W) (hk : 1 ≤ k)
+    (hT : T ≤ R + W) (hd : W ≤ k * d) :
+    clippedClock s W * Real.exp (-s * R) ≤
+      k * (min d 1 * Real.exp (-s * T)) := by
+  sorry
+
 end EstimatedGenesChallenge

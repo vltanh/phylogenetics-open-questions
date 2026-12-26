@@ -7,7 +7,7 @@ import all NeighborConditioning.Certificates
 import all NeighborConditioning.Main
 import all NeighborConditioning.Solution
 
-/-! Future executable dependency audit; it has NOT been run in this session.
+/-! Kernel dependency audit.
 After building the project, run `lake env lean scripts/Audit.lean` from lean/.
 All proof modules use `import all`, so their proof bodies are available.
 The independent Challenge is deliberately not imported.
