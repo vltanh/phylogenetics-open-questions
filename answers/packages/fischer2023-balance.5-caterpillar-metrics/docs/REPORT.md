@@ -1,9 +1,13 @@
-# Source and check report
+# Proof and verification scope
 
-The cited discussion names partition, quartet, and Colijn–Plazzotta distances as examples. We use the original unweighted CP metrics and specify the relative-labelling convention for labelled metrics. The rooted partition and triplet formulas allow arbitrary rooted shapes without unary nodes; the CP histogram theorem uses the binary domain of the referenced metrics. The example about unrooted splits and quartets addresses what happens when the root is removed. Arbitrary reweightings and newly chosen tree metrics are outside the question's named examples.
+Fischer, Herbst, Kersting, Kühn and Wicke ask whether distances from trees to the caterpillar define balance or imbalance indices. The root-rank conclusion follows from Rosenberg’s published extrema. The node-label metrics use rooted binary shapes. The rooted partition and triplet formulas apply to unary-free rooted trees, with distance minimized over relative leaf bijections. [Survey question](https://doi.org/10.1007/978-3-031-39800-1_28) · [Balance criteria](https://doi.org/10.1007/978-3-031-39800-1_4) · [Rank extrema](https://doi.org/10.1016/j.dam.2020.11.021)
 
-The root-rank conclusion follows from Rosenberg's existing extrema. New calculations distinguish the two CP histograms, prove the sharp Euclidean bound, give the rooted RF optimum and its global extrema, and optimize triplet label orders explicitly. The original 1993 quartet distance is defined on unrooted trees. The all-state repository PR search found a caterpillar result for discrete coalescent metrics in #283, which addresses a different distance and its ranked domain. The binary extrema in #642 and the multifurcating orders in #646 give related source references.
+| Lean declarations | Scope |
+| --- | --- |
+| `rootRankIdentity` | The caterpillar’s root rank is maximal, giving the subtraction formula for absolute root-rank distance. |
+| `absolute_cherry_bound`, `tiedEight` | A universal upper bound from the shared cherry and distinct eight-leaf maximizers. |
+| `multiplicityBound`, `histogram_cross_bound`, `perfect_multiplicity` | Squared multiplicity, the daughter cross term and sharpness for perfect trees. |
+| `binary_height_capacity`, `rootSuppression` | Binary height capacity with equality and the common four-leaf unrooted split. |
+| `mixed_agreement_bound`, `mixed_agreement_attained`, `binary_split_half`, `binary_local_triplets` | Two-block agreement, attaining interleaving, and the sharp half bound and equality for the binary local triplet sum. |
 
-The standard-library script checked all binary shapes through 16 leaves, including every equality case of the Euclidean and triplet bounds, and all unary-free shapes through 12 for the RF maximum and triplet extrema. It separately compared every possible relative caterpillar labelling on all shapes through seven leaves for rooted RF and through six for rooted triplets. Both exhaustive optima agreed with the formulas.
-
-Tectonic rendered the three-page PDF. Palomar's metadata loader and static source inspection passed. Twelve Challenge, Solution and implementation declarations have textually matching signatures. The implementation has twelve unfinished proofs. Lean compilation, kernel audit and comparator execution were deferred.
+The manuscript proves the full largest-fringe distance formula, the sharp Euclidean distance and equality cases, the rooted partition optimum and degree-excess extremum, and the passage from local triplet sums to globally optimal labellings. The checker enumerates binary and multifurcating shapes and computes independent labelling optima for the small cases. [Manuscript](paper.tex) · [Exact checker](../checks/caterpillar.py)

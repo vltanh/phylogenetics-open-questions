@@ -19,7 +19,7 @@ theorem erase_comm (G : Graph) (S T : Finset ℕ) :
     erase (erase G S) T = erase (erase G T) S := by
   apply Graph.ext
   · ext v
-    simp [erase, and_assoc, and_left_comm, and_comm]
+    simp [erase, and_left_comm, and_comm]
   · intro u v
     by_cases hs : u ∈ S ∨ v ∈ S <;>
       by_cases ht : u ∈ T ∨ v ∈ T <;> simp [erase, hs, ht]
@@ -35,7 +35,7 @@ theorem restore_leaf {G : Graph} {x p : ℕ} (hs : Symmetric G)
   apply Graph.ext
   · ext v
     simp [attach, erase]
-    aesop
+    by_cases h : v = x <;> simp_all
   · intro u v
     by_cases hu : u = x
     · subst u
@@ -44,7 +44,7 @@ theorem restore_leaf {G : Graph} {x p : ℕ} (hs : Symmetric G)
     · by_cases hv : v = x
       · subst v
         rw [hs, row]
-        simp [attach, erase, edge, delta, hu, hxp, eq_comm]
+        simp [attach, erase, edge, delta, hxp, eq_comm]
       · simp [attach, erase, edge, delta, hu, hv]
 
 /-- The raw binary-card equation really inverts to edge insertion.
@@ -59,39 +59,38 @@ theorem binary_inverse {G C : Graph} {x : ℕ} (hs : Symmetric G)
   apply Graph.ext
   · ext v
     simp [insertEdge, rawCard]
-    aesop
+    by_cases h : v = x <;> by_cases k : v = p <;> simp_all
   · intro u v
     by_cases hux : u = x
     · subst u
       rw [rowx]
-      simp [insertEdge, rawCard, erase, edge, delta, hpx, hpa, hpb,
-        hxa, hxb, hab, hxp, eq_comm]
+      simp [insertEdge, rawCard, erase, edge, delta, hpx,
+        hxa, hxb, eq_comm]
     · by_cases hup : u = p
       · subst u
         rw [ht.2.2]
-        simp [insertEdge, rawCard, erase, edge, delta, hpx, hpa, hpb,
-          hxa, hxb, hab, hxp, eq_comm]
+        simp [insertEdge, rawCard, erase, edge, delta, hpa, hpb,
+          hxp, eq_comm]
         ring
       · by_cases hvx : v = x
         · subst v
           rw [hs, rowx]
-          simp [insertEdge, rawCard, erase, edge, delta, hux, hup,
-            hpx, hpa, hpb, hxa, hxb, hab, hxp, eq_comm]
+          simp [insertEdge, rawCard, erase, edge, delta, hup,
+            hpx, hxa, hxb, Ne.symm hup, eq_comm]
         · by_cases hvp : v = p
           · subst v
             rw [hs, ht.2.2]
-            simp [insertEdge, rawCard, erase, edge, delta, hux, hup,
-              hpx, hpa, hpb, hxa, hxb, hab, hxp, eq_comm]
-            ring
+            simp [insertEdge, rawCard, erase, edge, delta, hux,
+              hpa, hpb, hxp, Ne.symm hup, Ne.symm hux, eq_comm] <;> try ring
           · simp [insertEdge, rawCard, erase, edge, delta, hux, hup, hvx, hvp]
 
 theorem deletion_fresh {G C : Graph} {x : ℕ} (d : LeafDeletion G x C) :
     x ∉ C.vertices ∧ d.parent ∉ C.vertices := by
-  rw [d.card]
+  rw [show C.vertices = _ from congrArg Graph.vertices d.card]
   simp [rawCard]
 
-/-- A simple target card forces the newly created edge to be genuinely new
-before suppression. Parallel edges have not been silently merged. -/
+/-- If the target card is simple, the edge created by suppression is absent
+from the original graph. -/
 theorem simple_card_insertion {G C : Graph} {x : ℕ}
     (hg : Simple G) (hc : Simple C) (d : LeafDeletion G x C) :
     EdgeInsertion C d.left d.right d.parent x := by
@@ -99,16 +98,16 @@ theorem simple_card_insertion {G C : Graph} {x : ℕ}
   have hav : d.left ∈ G.vertices := d.triple.2.1 (by simp)
   have hbv : d.right ∈ G.vertices := d.triple.2.1 (by simp)
   have hcoef : C.arc d.left d.right = G.arc d.left d.right + 1 := by
-    rw [d.card]
+    rw [show C.arc = _ from congrArg Graph.arc d.card]
     simp [rawCard, erase, edge, delta, hpa, hpb, hxa, hxb, hab, eq_comm]
   have he : C.arc d.left d.right = 1 := by
     have hn := (hg.2.2.1 d.left d.right).1
     have hu := (hc.2.2.1 d.left d.right).2
     omega
   refine ⟨?_, ?_, he, hab, (deletion_fresh d).2, (deletion_fresh d).1, hpx⟩
-  · rw [d.card]
+  · rw [show C.vertices = _ from congrArg Graph.vertices d.card]
     simpa [rawCard, hpa, hxa, eq_comm] using hav
-  · rw [d.card]
+  · rw [show C.vertices = _ from congrArg Graph.vertices d.card]
     simpa [rawCard, hpb, hxb, eq_comm] using hbv
 
 theorem insertion_symmetric {C : Graph} (h : Symmetric C) (a b p x : ℕ) :
@@ -131,7 +130,7 @@ theorem inserted_neighbourhoods {C : Graph} {a b p x : ℕ}
   · refine ⟨by simp [insertEdge], by simp [insertEdge], Ne.symm g.px_ne, ?_⟩
     intro v
     have hz := hc x v (Or.inl g.x_fresh)
-    simp [insertEdge, hz, edge, delta, g.px_ne, hxa, hxb, eq_comm]
+    simp [insertEdge, hz, edge, delta, g.px_ne, Ne.symm hxa, Ne.symm hxb, eq_comm]
   · refine ⟨?_, ?_, ?_⟩
     · simp [List.nodup_cons, g.px_ne, hpa, hpb, hxa, hxb, g.ends_ne]
     · intro v hv
@@ -154,21 +153,24 @@ theorem inserted_card {C : Graph} {a b p x : ℕ}
   have hxb : x ≠ b := by intro h; exact g.x_fresh (h.symm ▸ g.b_mem)
   apply Graph.ext
   · ext v
-    simp [rawCard, insertEdge, g.p_fresh, g.x_fresh]
-    aesop
+    by_cases hx : v = x
+    · subst v; simp [rawCard, g.x_fresh]
+    by_cases hp : v = p
+    · subst v; simp [rawCard, g.p_fresh]
+    simp [rawCard, insertEdge, hx, hp]
   · intro u v
     by_cases hu : u = x ∨ u = p
-    · rcases hu with rfl | rfl
+    · rcases hu with hu | hu <;> subst u
       · have hz := hc x v (Or.inl g.x_fresh)
         simp [rawCard, erase, edge, delta, hz, hxa, hxb]
       · have hz := hc p v (Or.inl g.p_fresh)
         simp [rawCard, erase, edge, delta, hz, hpa, hpb]
     · by_cases hv : v = x ∨ v = p
-      · rcases hv with rfl | rfl
+      · rcases hv with hv | hv <;> subst v
         · have hz := hc u x (Or.inr g.x_fresh)
-          simp [rawCard, erase, edge, delta, hz, hxa, hxb, eq_comm]
+          simp [rawCard, erase, edge, delta, hz, Ne.symm hxa, Ne.symm hxb, eq_comm]
         · have hz := hc u p (Or.inr g.p_fresh)
-          simp [rawCard, erase, edge, delta, hz, hpa, hpb, eq_comm]
+          simp [rawCard, erase, edge, delta, hz, Ne.symm hpa, Ne.symm hpb, eq_comm]
       · simp only [not_or] at hu hv
         simp [rawCard, erase, insertEdge, edge, delta, hu.1, hu.2, hv.1, hv.2]
 

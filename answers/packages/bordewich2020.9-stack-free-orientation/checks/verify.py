@@ -155,7 +155,7 @@ if __name__ == '__main__':
         return {(u+i,v+i) for u,v in combinations(range(4),2) if (u,v)!=(0,1)} | {(i,i+4),(i+1,i+4)}
     impossible = tuple(pendant(0) | pendant(5) | {(4,10),(9,11),(10,11),(10,12),(11,13)})
     assert minimum_stacks(impossible) is None
-    print('Two subdivided K4 cases:',dict(vals),'; leafless-pendant obstruction verified')
+    print('Two subdivided K4 cases:',dict(vals),'and leafless pendant obstruction')
     for t in range(1,7):
         edges = layers(t)
         adj,root = split_graph(edges,(0,1))

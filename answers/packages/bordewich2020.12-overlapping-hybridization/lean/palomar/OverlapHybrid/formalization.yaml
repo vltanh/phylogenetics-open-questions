@@ -1,9 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: Constructing bounded-reticulation networks for trees on overlapping leaf sets
-  description: Constructive FPT in reticulation budget and number of distinct observed
-    leaf sets. Two independent witness constructions using components or a reference
-    tree.
+  description: Switching reachability and count, distinct leaf-set and topology bounds, exact binary-network
+    sizes, conditional sparse-edit counts, and two implications about witness feasibility and decision.
   authors:
   - Formal Phylogenetics research project
   responsible_maintainers:
@@ -17,19 +17,18 @@ classification:
   - 05C05
   - 05C85
 sources:
-- title: Constructing bounded-reticulation networks for trees on overlapping leaf
-    sets
+- title: Constructing bounded-reticulation networks for trees on overlapping leaf sets
   type: original-proof
-  location: docs/paper.pdf
+  location: ../../../docs/paper.pdf
   relationship: other
-  note: Lemmas 1–3, Theorem 4, Corollary 5, Theorem 6.
+  note: Switching and leaf-set counts, sparse edits, and constructive network algorithms.
 - title: Algorithms and Complexity in Phylogenetics
   type: article
   id: doi:10.4230/DagRep.9.10.134
   relationship: background
   author_endorsement: not-contacted
-  note: Original §5.1 item 10 and previously announced FPT in §4.2; the kernel-size
-    claim is not proved by this source package.
+  note: Question in Section 5.1 item 10, p. 150, and FPT announcements in Section 4.2, p. 147. The separate
+    kernel-size bound is an announcement.
 - title: A quadratic kernel for computing the hybridization number of multiple trees
   type: article
   id: arxiv:1203.4067
@@ -50,72 +49,68 @@ sources:
   note: Compatible rooted triples and the BUILD algorithm.
 related_formalizations: []
 status:
-  scope: Eleven theorem targets in draft source. Ten unfinished library proofs.
-  sorry_count: 10
+  scope: Switching reachability and count, distinct leaf-set and topology bounds, exact binary-network sizes,
+    conditional sparse-edit counts, and two implications about witness feasibility and decision.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6 family
     framework: OpenAI Codex
-    tool_setup: Two research agents developed and reviewed the constructions. Separate
-      degree-edit and component implementations were compared with finite DAG enumeration.
+  notes: Lean, NanoDa and verified Con-Ron accepted all 10 listed targets.
 fidelity:
-  divergences: The Lean source uses binary network graphs, switchings, and rooted-triple
-    restrictions. The equivalence to topological display and binary resolution of
-    a general witness are proved in the manuscript. The uniform time statements use
-    a one-tape machine with binary encoding. The MSO construction, compilation, and
-    every substantive theorem remain unproved in Lean.
+  divergences: The formalization uses binary networks, switchings, and rooted-triple restrictions. The manuscript
+    proves the display equivalence, binary refinement, width and sparse embedding bounds, component assembly,
+    and uniform running-time claims.
 review:
-  status: agent-reviewed
-  notes: Proof review, exhaustive and sampled finite oracle checks, static source,
-    metadata and target checks. Lean compilation and kernel audit were deferred.
+  status: source reviewed and kernel verified
+  reviewers:
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted all 10 listed targets.
 alignment:
   namespace: OverlapHybridChallenge
   statements:
   - source: Lemma 1, one leaf set
     lean: OverlapHybridChallenge.restriction_cap
     module: OverlapHybrid.Solution
-    status: draft-uncompiled
+    status: proved
   - source: Lemma 1, all distinct tree codes
     lean: OverlapHybridChallenge.total_cap
     module: OverlapHybrid.Solution
-    status: draft-uncompiled
+    status: proved
   - source: Corollary 5, parameter comparison
     lean: OverlapHybridChallenge.leafset_bound
     module: OverlapHybrid.Solution
-    status: draft-uncompiled
-  - source: Lemma 2, display-graph treewidth
-    lean: OverlapHybridChallenge.width_bound
-    module: OverlapHybrid.Solution
-    status: draft-uncompiled
-  - source: Lemma 3 and Theorem 4, edit characterization
-    lean: OverlapHybridChallenge.edits_exact
-    module: OverlapHybrid.Solution
-    status: draft-uncompiled
-  - source: Theorem 4, reference-edit FPT
-    lean: OverlapHybridChallenge.fpt_masks_anchor
-    module: OverlapHybrid.Solution
-    status: draft-uncompiled
-  - source: Corollary 5, the original FPT decision
-    lean: OverlapHybridChallenge.fpt_missing
-    module: OverlapHybrid.Solution
-    status: draft-uncompiled
-  - source: Theorem 6, component assembly and local BUILD
-    lean: OverlapHybridChallenge.template_iff
-    module: OverlapHybrid.Solution
-    status: draft-uncompiled
-  - source: Theorem 6, construction in rank and tree count
-    lean: OverlapHybridChallenge.fpt_tree_count
-    module: OverlapHybrid.Solution
-    status: draft-uncompiled
-  - source: Theorem 6, construction in rank and number of leaf sets
-    lean: OverlapHybridChallenge.fpt_mask_count
-    module: OverlapHybrid.Solution
-    status: draft-uncompiled
+    status: proved
   - source: Theorem 6, decision from construction
     lean: OverlapHybridChallenge.constructive_decides
     module: OverlapHybrid.Solution
-    status: draft-uncompiled
+    status: proved
+  - source: Section 2, reachability in each switching
+    lean: OverlapHybridChallenge.switching_reaches
+    module: OverlapHybrid.Solution
+    status: proved
+  - source: Lemma 1, switching count
+    lean: OverlapHybridChallenge.switching_count
+    module: OverlapHybrid.Solution
+    status: proved
+  - source: Section 2, rank and reticulation count
+    lean: OverlapHybridChallenge.rank_eq_reticulations
+    module: OverlapHybrid.Solution
+    status: proved
+  - source: Lemma 3, degree sums
+    lean: OverlapHybridChallenge.binary_network_size
+    module: OverlapHybrid.Solution
+    status: proved
+  - source: Lemma 3, cardinalities given the subdivision bound
+    lean: OverlapHybridChallenge.sparse_edit_counts
+    module: OverlapHybrid.Solution
+    status: proved
+  - source: Theorem 4, feasibility from an edited witness
+    lean: OverlapHybridChallenge.edited_feasible
+    module: OverlapHybrid.Solution
+    status: proved

@@ -1,6 +1,8 @@
-import ColumnNormalization.WordLaw
+module
 
-noncomputable section
+public import ColumnNormalization.WordLaw
+
+@[expose] public noncomputable section
 open scoped BigOperators Classical
 
 namespace ColumnNormalization
@@ -52,7 +54,9 @@ theorem inflate_injective (xs : List α) : Function.Injective (inflate xs) := by
   induction xs with
   | nil =>
       intro n m h
-      simpa [inflate] using congrArg List.length h
+      change List.replicate n (none : Option α) = List.replicate m none at h
+      exact List.length_replicate.symm.trans
+        ((congrArg (@List.length (Option α)) h).trans List.length_replicate)
   | cons a xs ih =>
       rintro ⟨n, r⟩ ⟨m, s⟩ h
       obtain ⟨hnm, hrs⟩ := run_prefix_injective a n m _ _ h
@@ -87,7 +91,7 @@ def inflateEquiv (xs : List α) : GapRuns xs ≃ ErasureFiber xs :=
 theorem runWeight_nonneg (g : ℝ) (hg : 0 ≤ g) (xs : List α) (r : GapRuns xs) :
     0 ≤ runWeight g xs r := by
   induction xs with
-  | nil => exact pow_nonneg hg r
+  | nil => simpa only [runWeight] using pow_nonneg hg (r : ℕ)
   | cons a xs ih => exact mul_nonneg (pow_nonneg hg r.1) (ih r.2)
 
 theorem wordWeight_replicate (w : α → ℝ) (n : ℕ) (a : α) :
@@ -110,11 +114,14 @@ theorem gap_runs_hasSum (g : ℝ) (hg0 : 0 ≤ g) (hg1 : g < 1) (xs : List α) :
     HasSum (runWeight g xs) ((1 - g)⁻¹ ^ (xs.length + 1)) := by
   have hg := hasSum_geometric_of_lt_one hg0 hg1
   induction xs with
-  | nil => simpa [runWeight] using hg
+  | nil =>
+      change HasSum (fun n : ℕ => g ^ n) ((1 - g)⁻¹ ^ (([] : List α).length + 1))
+      simpa only [List.length_nil, Nat.zero_add, pow_one] using hg
   | cons a xs ih =>
       have hh := product_hasSum_nonneg (fun n : ℕ => g ^ n) (runWeight g xs)
         (pow_nonneg hg0) (runWeight_nonneg g hg0 xs) hg ih
-      simpa only [runWeight, List.length_cons, pow_succ, mul_comm] using hh
+      change HasSum (fun r : ℕ × GapRuns xs => g ^ r.1 * runWeight g xs r.2) _
+      simpa only [List.length_cons, pow_succ, mul_comm] using hh
 
 /-- Exact sum over the actual erasure fibre, for every length, including all hidden placements. -/
 theorem erased_mass_hasSum (C g : ℝ) (v : α → ℝ)
@@ -162,7 +169,6 @@ theorem erased_mass_normalized [Fintype α] (g : ℝ) (v : α → ℝ)
   constructor
   · exact (div_lt_one hd).mpr (by linarith)
   · field_simp [ne_of_gt hd]
-    ring
 
 /-- Complete normalized repair for arbitrary finite nonnegative raw weights. -/
 theorem activity_erased_normalized [Fintype α] (g : ℝ) (v : α → ℝ)
@@ -217,7 +223,7 @@ theorem single_factor_mass_lt_one [Fintype α] (g : ℝ) (v : α → ℝ)
 
 /-- The single-denominator marginal is correct at all lengths only in the two degenerate cases. -/
 theorem single_factor_correct_iff [Fintype α] (C g : ℝ) (hC : 0 < C)
-    (hg0 : 0 ≤ g) (hg1 : g < 1) (v : α → ℝ) (hv : ∀ a, 0 ≤ v a) :
+    (hg0 : 0 ≤ g) (hg1 : g < 1) (v : α → ℝ) (_hv : ∀ a, 0 ≤ v a) :
     (∀ xs, erasedMass C g v xs = singleFactorMass C g v xs) ↔
       g = 0 ∨ ∀ a, v a = 0 := by
   constructor
@@ -232,8 +238,14 @@ theorem single_factor_correct_iff [Fintype α] (C g : ℝ) (hC : 0 < C)
         mul_one, List.length_singleton] at ha
       have hd : 1 - g ≠ 0 := ne_of_gt (sub_pos.mpr hg1)
       have heq : C * v a * g = 0 := by
-        field_simp [hd] at ha
-        nlinarith
+        have he : C * v a / (1 - g) ^ 2 = C * v a / (1 - g) := by
+          simpa only [Nat.reduceAdd, mul_div_right_comm] using ha
+        have hm : C * v a = C * v a * (1 - g) := by
+          apply (div_eq_div_iff (pow_ne_zero _ hd) hd).mp at he
+          rw [pow_two] at he
+          apply (mul_right_cancel₀ hd)
+          linear_combination he
+        linear_combination hm
       rcases mul_eq_zero.mp heq with hCv | hgz
       · exact (mul_eq_zero.mp hCv).resolve_left (ne_of_gt hC)
       · exact (hg hgz).elim

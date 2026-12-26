@@ -71,6 +71,4 @@ classification of all shapes attaining the second-largest value open. No claim
 about coalescent-history maxima, likelihood maxima, or efficient gene-tree
 probability computation is inferred from a compact-count extremum.
 
-The new results are paper proofs with matching source-reviewed Lean drafts.
-They still need Lean compilation, independent statement/comparator verification,
-and specialist novelty review. Palomar files are prepared but not submitted.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The counts concern compact matching histories on rooted binary shapes. The Catalan index follows the number of internal vertices. The result determines maxima and leaves the global minimum open.

@@ -1,10 +1,6 @@
 import Mathlib
 
-/-!
-Affine crossing certificates, exact inversion counts, and the full-measure
-simple-crossing condition. These are statements about actual coordinates,
-not an assumed itinerary length.
--/
+/-! Affine crossings, inversion counts and genericity. -/
 
 open scoped BigOperators
 open MeasureTheory Filter
@@ -26,7 +22,7 @@ theorem crossing_scale (u v c : ℝ) (hc : c ≠ 0) :
   rw [← mul_add]
   by_cases h : u+v = 0
   · simp [h]
-  · field_simp [hc,h] <;> ring
+  · field_simp [hc,h]
 
 theorem positive_crossing (u v : ℝ) (hu : 0 < u) (hv : 0 < v) :
     0 < crossing u v ∧ crossing u v < 1 ∧
@@ -90,8 +86,7 @@ theorem crossing_implies_inversion {m : ℕ} (a b : Fin m → ℝ) (ha : StrictM
   nlinarith
 
 
-/-- An interior collision has the claimed pair time, as an equality rather
-than a root-existence assertion. -/
+/-- An interior collision determines the crossing parameter. -/
 theorem collision_time_unique {m : ℕ} (a b : Fin m → ℝ) (ha : StrictMono a)
     (p : Fin m × Fin m) (hp : p ∈ inversions b) (s : ℝ)
     (heq : affine (a p.1) (b p.1) s = affine (a p.2) (b p.2) s) :
@@ -182,13 +177,13 @@ theorem isolated_collision_adjacent_near {ι : Type*} [Fintype ι]
   · have h₁ : ∀ᶠ t in 𝓝 s, u k t < u i t :=
       (isOpen_lt (hu k) (hu i)).mem_nhds hlt
     have h₂ : ∀ᶠ t in 𝓝 s, u k t < u j t :=
-      (isOpen_lt (hu k) (hu j)).mem_nhds (by simpa only [← heq] using hlt)
+      (isOpen_lt (hu k) (hu j)).mem_nhds (by change u k s < u j s; rwa [← heq])
     filter_upwards [h₁, h₂] with t ht₁ ht₂
     exact fun _ _ => Or.inl ⟨ht₁,ht₂⟩
   · have h₁ : ∀ᶠ t in 𝓝 s, u i t < u k t :=
       (isOpen_lt (hu i) (hu k)).mem_nhds hgt
     have h₂ : ∀ᶠ t in 𝓝 s, u j t < u k t :=
-      (isOpen_lt (hu j) (hu k)).mem_nhds (by simpa only [← heq] using hgt)
+      (isOpen_lt (hu j) (hu k)).mem_nhds (by change u j s < u k s; rwa [← heq])
     filter_upwards [h₁, h₂] with t ht₁ ht₂
     exact fun _ _ => Or.inr ⟨ht₁,ht₂⟩
 
@@ -238,7 +233,7 @@ def coincidence {m : ℕ} (a : Fin m → ℝ) (p q : OrderedPair m) :
   toFun b := (a q.val.2-a q.val.1)*(b p.val.1-b p.val.2) -
     (a p.val.2-a p.val.1)*(b q.val.1-b q.val.2)
   map_add' := by intro b c; simp only [Pi.add_apply]; ring
-  map_smul' := by intro c b; simp only [Pi.smul_apply, smul_eq_mul]; ring
+  map_smul' := by intro c b; simp [Pi.smul_apply, smul_eq_mul]; ring
 
 private theorem unique_endpoint {m : ℕ} (p q : OrderedPair m) (hpq : p ≠ q) :
     (p.val.1 ≠ q.val.1 ∧ p.val.1 ≠ q.val.2) ∨
@@ -305,7 +300,7 @@ theorem pair_time_injective_generic {m : ℕ} (a b : Fin m → ℝ)
 
 theorem finite_linear_generic {E ι : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] [Fintype ι]
-    (μ : Measure E) [IsAddHaarMeasure μ] (L : ι → E →ₗ[ℝ] ℝ)
+    (μ : Measure E) [Measure.IsAddHaarMeasure μ] (L : ι → E →ₗ[ℝ] ℝ)
     (hL : ∀ i, L i ≠ 0) :
     (∀ᵐ x ∂μ, ∀ i, L i x ≠ 0) ∧
       IsOpen {x : E | ∀ i, L i x ≠ 0} ∧ Dense {x : E | ∀ i, L i x ≠ 0} := by
@@ -315,7 +310,7 @@ theorem finite_linear_generic {E ι : Type*} [NormedAddCommGroup E] [NormedSpace
     have hn : LinearMap.ker (L i) ≠ ⊤ := by
       intro h
       exact hL i (LinearMap.ker_eq_top.mp h)
-    have hzero := addHaar_submodule μ (LinearMap.ker (L i)) hn
+    have hzero := Measure.addHaar_submodule μ (LinearMap.ker (L i)) hn
     change μ {x | L i x = 0} = 0 at hzero
     exact ae_iff.mpr (by simpa only [not_not] using hzero)
   refine ⟨hae, ?_, MeasureTheory.Measure.dense_of_ae hae⟩

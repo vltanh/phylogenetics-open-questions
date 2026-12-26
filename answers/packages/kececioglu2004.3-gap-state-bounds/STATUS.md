@@ -1,30 +1,7 @@
-# Status
+# Gap state bounds
 
-**Original question `kececioglu2004.3`: Partial.**
+Partial result for `kececioglu2004.3`. The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
-Established as draft mathematical results:
+The Delannoy count applies to interleavings of the last letter blocks. A recent suffix contributes at most its length in anchor blocks plus the rows it misses. For the moment bound, columns are independent draws from the specified Bernoulli law conditioned to be nonempty. Conditioning within a column need not make the row events independent. The joint upper bound suffices for the expansion.
 
-1. Exact raw-shape count for every fixed pair of profiles using their occupied
-   positive last-letter positions, including a lossless row-block decoder.
-2. Sharp, uniform bounded-gap cap, with unary witnesses for every gap budget.
-3. Explicit natural-moment bounds under independent nonempty Bernoulli columns,
-   including the true conditional joint probabilities and suffix-event bridge.
-4. Finite certificates implying polynomial state moments for fixed model
-   parameters, with a useful exact state-budget utility.
-
-Still open:
-
-- The distribution after the actual dominance-pruning rule and a sharp expected
-  list bound for the source's experimental generator.
-- The observed row threshold, constant ceilings under broader random models,
-  and biological correlated-gap models.
-- Sharp stochastic exponents, implementation refinement, and runtime benchmarks.
-
-The raw-state formulas and probabilistic theorems are **Claimed within their
-stated scope**. The independent agent review and finite computations are complete;
-Lean is **source-reviewed and uncompiled**. No Lean elaboration, kernel check,
-axiom audit execution, official Comparator or NanoDa run, human peer review,
-external Palomar submission, or acceptance is asserted.
-
-This track is parked at that boundary so further work can target the actual
-pruning distribution rather than repeat the raw-state analysis.
+The number of raw states bounds every pruned list from above. The distribution of retained states and the observed pruning threshold remain open.

@@ -13,10 +13,11 @@
 \newcommand{\norm}[1]{\left\lVert#1\right\rVert_2}
 \DeclareMathOperator{\diag}{diag}
 \title{Exact conditioning and certified split weights\\for NeighborNet}
-\author{The-Anh Vu-Le\\\small AI-assisted research draft; independent review pending}
+\author{The-Anh Vu-Le}
 \date{November 29, 2026}
 \begin{document}
 \maketitle
+
 \begin{abstract}
 For the full circular-split design matrix on $n\ge2$ taxa we give an explicit
 unitary diagonalization and all singular values. Its inverse is one half of
@@ -30,8 +31,8 @@ quadratically many arithmetic operations provide an objective-gap bound,
 coefficient-error bounds and safe exclusion of zero-weight splits.
 The 2004 efficiency programme already has published algorithmic advances.
 Our status for that broader catalogue question is \textbf{Partial}; we do
-not assert a faster general NNLS optimizer. The mathematics and Lean source
-have been reviewed by agents; Lean compilation has not been performed.
+not assert a faster general NNLS optimizer.
+
 \end{abstract}
 
 \section{Question, scope, and prior work}
@@ -85,6 +86,7 @@ taken cyclically,
  (Bd)_{ij}=\tfrac12(d_{ij}+d_{i+1,j+1}-d_{i,j+1}-d_{i+1,j}).
 \end{equation}
 \end{theorem}
+
 \begin{proof}
 Give a split $S_{ab}$ the sign vector $s_x=1$ on its interval side and
 $s_x=-1$ elsewhere. Its distance is $\delta(x,y)=(1-s_xs_y)/2$.
@@ -105,6 +107,7 @@ the exterior-coordinate sign; $e_{n-1}+e_0$ produces exactly this sign.
 The diagonal entries vanish, including when two successive indices
 coincide. Expansion therefore gives $B=\tfrac12 C^{[2]}$ also for adjacent
 pairs and $n=2$.
+
 \end{proof}
 
 \section{The full spectrum and exact conditioning}
@@ -131,6 +134,7 @@ Consequently the complete multiset of singular values of $A$ is
 \end{equation}
 Multiplicity in this expression is retained.
 \end{theorem}
+
 \begin{proof}
 The ratio of two distinct $\zeta$'s is a nontrivial $n$th root of unity.
 The geometric-series identity therefore gives $F^*F=nI$. Directly from
@@ -146,6 +150,7 @@ to $CF$ and using Theorem~\ref{thm:inverse} gives both diagonalizations.
 None of the diagonal factors vanishes. Finally,
 $|1-\zeta_k|=2\sin((2k+1)\pi/(2n))$, where the sine is positive.
 Unitary diagonalization gives \eqref{eq:all-singular}.
+
 \end{proof}
 
 \begin{corollary}[Exact extreme singular values]\label{cor:conditioning}
@@ -169,6 +174,7 @@ and
  \end{cases}
 \end{equation}
 \end{corollary}
+
 \begin{proof}
 The two smallest values among $2\sin((2k+1)\pi/(2n))$ are both
 $2\sin(\pi/(2n))$. Their product divided by two is $\alpha_n$.
@@ -177,6 +183,7 @@ $\beta_n=1+\cos(\pi/n)$. For odd $n$, the largest is the single value
 $2$, and the next largest is $2\cos(\pi/n)$, giving
 $\beta_n=2\cos(\pi/n)$. These are the extreme singular values of $B$;
 inversion yields the assertions for $A$ and \eqref{eq:condition}.
+
 \end{proof}
 
 The formula gives $\kappa_2(A)\sim4n^2/\pi^2$. Quadratic relative
@@ -214,6 +221,7 @@ $\mu\norm{w-z}^2\le2G_d(w,y)$.
 Let $s=M^\top y$ and $c_i=\sum_jM_{ji}^2$. If $s_i>0$ and
 $s_i^2>2G_d(w,y)c_i$, then $z_i=0$.
 \end{proposition}
+
 \begin{proof}
 Expand both sides of \eqref{eq:gap} and use
 $w^\top M^\top y=(Mw)^\top y$. Feasibility makes the right side
@@ -232,6 +240,7 @@ If $z_i>0$, KKT forces $M_i^\top(Mz-d)=0$, where $M_i$ is column $i$.
 Thus $s_i=M_i^\top[y-(Mz-d)]$, whose square is at most
 $c_i\norm{y-(Mz-d)}^2\le2Gc_i$ by Cauchy--Schwarz. This contradicts
 the strict screening test.
+
 \end{proof}
 
 To use this proposition for circular splits, start with any $w\ge0$ and
@@ -266,6 +275,7 @@ in the same circular order. Then
 \]
 Both inequalities allow zero weights and changes in the active set.
 \end{proposition}
+
 \begin{proof}
 The two KKT variational inequalities, tested at each other's feasible
 point and added, give
@@ -276,6 +286,7 @@ point and added, give
 \]
 Cancellation (or the zero case) gives the first bound. Apply the proved
 inverse $B$ and its exact norm $\beta_n$ for the second.
+
 \end{proof}
 
 \paragraph{Quadratic arithmetic cost.}
@@ -321,18 +332,11 @@ numerically. Exhaustive exact active-set enumeration on small instances
 supplies independent optimizers for testing every certificate and screen.
 
 The supplied Lean proof bodies have no intentional admissions. Only the
-independent Challenge file contains the expected proof holes. Compilation,
-kernel checking, Comparator, NanoDa and external Palomar submission have
-not been run. ``Claimed'' describes the mathematical assertion, not a
-kernel-certified or peer-reviewed result. The overall catalogue status
+independent Challenge file contains the expected proof holes. The overall catalogue status
 remains \textbf{Partial} because a generally faster weighting optimizer
 has not been established here.
 
-\paragraph{Credits and availability.}
-The-Anh Vu-Le directed the research. OpenAI ChatGPT agents developed and
-cross-reviewed the proof, source and implementation. No human line-by-line
-review or original-author endorsement is asserted. Source, reproduction
-commands, exact scope and a Palomar archive accompany this draft.
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{9}
 \bibitem{bm2004} D. Bryant and V. Moulton.
@@ -355,4 +359,5 @@ Phylogenetic diversity indices from an affine and projective viewpoint.
 Python, and CLI. \emph{Bioinformatics} 42 (2026), btag577.
 \href{https://doi.org/10.1093/bioinformatics/btag577}{doi:10.1093/bioinformatics/btag577}.
 \end{thebibliography}
+
 \end{document}

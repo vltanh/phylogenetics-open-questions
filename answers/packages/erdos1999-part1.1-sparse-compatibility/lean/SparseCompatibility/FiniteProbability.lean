@@ -55,6 +55,7 @@ theorem iidWeight_nonneg (p : A → ℝ) (hp : ∀ a, 0 ≤ p a)
     (z : I → A) : 0 ≤ iidWeight p z := by
   exact Finset.prod_nonneg (fun i _ => hp (z i))
 
+open Classical in
 theorem cylinder_mass [DecidableEq I] (p : A → ℝ)
     (hp : ∑ a, p a = 1) (S : Finset I) (P : A → Prop) :
     mass (iidWeight p) (fun z : I → A => ∀ i ∈ S, P (z i)) =
@@ -75,7 +76,16 @@ theorem cylinder_mass [DecidableEq I] (p : A → ℝ)
       symm
       exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp [g, hi, hP])
   unfold mass
-  simp_rw [pointwise]
+  have productForm : (∑ z : I → A, ∏ i, g i (z i)) =
+      ∑ z : I → A, (if ∀ i ∈ S, P (z i) then iidWeight p z else 0) := by
+    apply Finset.sum_congr rfl
+    intro z _
+    exact (pointwise z).symm
+  trans (∑ z : I → A, ∏ i, g i (z i))
+  · rw [productForm]
+    apply Finset.sum_congr rfl
+    intro z _
+    by_cases h : ∀ i ∈ S, P (z i) <;> simp [h]
   rw [← Fintype.prod_sum]
   have one_coordinate (i : I) :
       (∑ a, g i a) = if i ∈ S then (∑ a, if P a then p a else 0) else 1 := by
@@ -98,7 +108,7 @@ theorem unequal_cylinder_mass [DecidableEq I] (p : A → ℝ)
     (hp : ∑ a, p a = 1) (S : Finset I) (a : A) :
     mass (iidWeight p) (fun z : I → A => ∀ i ∈ S, z i ≠ a) = (1 - p a) ^ S.card := by
   classical
-  rw [cylinder_mass p hp]
+  rw [cylinder_mass p hp S (fun b => b ≠ a)]
   have hsum : (∑ b, if b ≠ a then p b else 0) + p a = 1 := by
     calc
       _ = (∑ b, if b ≠ a then p b else 0) +
@@ -111,7 +121,11 @@ theorem unequal_cylinder_mass [DecidableEq I] (p : A → ℝ)
         by_cases h : b = a <;> simp [h]
       _ = 1 := hp
   have : (∑ b, if b ≠ a then p b else 0) = 1 - p a := by linarith
-  rw [this]
+  rw [← this]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro b _
+  by_cases he : b = a <;> simp [he]
 
 theorem coordinate_le_one (p : A → ℝ) (hp0 : ∀ a, 0 ≤ p a)
     (hp1 : ∑ a, p a = 1) (a : A) : p a ≤ 1 := by
@@ -135,7 +149,7 @@ theorem cubic_mass_bound (p : A → ℝ) (hp0 : ∀ a, 0 ≤ p a)
         exact pow_le_pow_left₀ (hp0 a) (hbad a ha) 2
       have hm := mul_le_mul_of_nonneg_left hsq (hp0 a)
       nlinarith
-    _ = (∑ a ∈ bad, p a) * y ^ 2 := (Finset.sum_mul).symm
+    _ = (∑ a ∈ bad, p a) * y ^ 2 := by rw [Finset.sum_mul]
     _ ≤ 1 * y ^ 2 := mul_le_mul_of_nonneg_right hsum (sq_nonneg y)
     _ = y ^ 2 := by ring
 

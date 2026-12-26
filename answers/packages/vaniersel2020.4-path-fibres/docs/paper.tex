@@ -1,0 +1,64 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Finite path cores and infinite distance fibres in level-$k$ networks}
+\author{Formal Phylogenetics research project}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For each $k\ge3$ we characterize identifiability from either shortest inter-leaf distances or complete inter-leaf path-length multisets. A finite list of path gluings determines the whole fibre when the fibre is finite. A single gluing with an internal vertex of degree two certifies an infinite fibre. We obtain polynomial-size nonidentifiability certificates for shortest-distance reconstruction on an explicitly given network and for complete path multisets given in expanded form. An edge-deletion test often detects infinite ambiguity without enumerating gluings.
+\end{abstract}
+
+\section{The reconstruction question}
+Van Iersel, Moulton and Murakami ask for a characterization at levels $k\ge3$ for shortest distances or for multisets of all simple path lengths~\cite[Section~6, p.~28]{vim}. We use their simple, unweighted, connected, undirected graphs with $n\ge2$ labelled leaves of degree one and internal vertices of degree three. Two graphs are considered equal up to a label-preserving isomorphism. Each maximal biconnected subgraph (blob) has cycle rank \emph{at most} $k$~\cite[p.~5]{vim}. A cut edge may have a leaf-empty side~\cite[Definition~2.1 and subsequent paragraph, p.~4]{vim}. The singleton input is separately trivial. Competitors obey the same upper bound. The witnesses below require a rank-three blob, so the argument has no implication about infinite fibres at level one or two.
+
+Lemma~3.2 of~\cite{vim} gives nonisomorphic higher-level networks with equal multisets. Huber et al.~\cite[Theorem~1 and Section~3]{huber} give a sufficient shortest-distance criterion with a leaf on every generator side. Their reduced level-two alt-path criterion uses different hypotheses. The finite quotient construction for a \emph{selected} path length per leaf pair~\cite{sel} is a starting point. That construction need not preserve shortest distances or exact multiplicities; both verifications matter here. Our criterion uses exact observations, distinguishes finite from infinite ambiguity, and also gives an edge-essentiality test. It is a finite algorithmic characterization; the enumeration can be large.
+
+\section{The core list}
+A data set $D$ associates to each unordered pair $x,y$ either a single positive shortest distance, or a nonempty finite multiset of positive lengths (use one mode throughout). Define
+\[
+ P=\sum_{x<y}\sum_{d\in D_{xy}}(d-1),\qquad B=n+P,
+\]
+where the sums count multiplicity. For each occurrence make a string of $d+1$ positions with ends $x,y$. Partition its internal positions jointly with those of all other strings. Classes are disjoint from the taxon labels. Require no repeated vertices along any string. Join consecutive vertices and take the union as a simple graph. Require exactly one neighbor of each label, at most three neighbors at every internal vertex, and level at most $k$. Each internal vertex belongs to a path and so has degree at least two. The graph is connected. Finally recompute the \emph{whole observation} on this graph, rejecting it unless it is exactly $D$. This last test excludes shortcuts in shortest mode and missing or additional paths, including multiplicity discrepancies, in multiset mode. Remove duplicate graphs up to label-preserving isomorphism, forgetting how the paths were chosen. These are the path cores $\mathcal C_k(D)$. Each has at most $B$ vertices. A core is saturated if every internal vertex has degree three.
+
+\begin{theorem}\label{t:fib}
+The level-$k$ fibre above $D$ is infinite exactly when some core is unsaturated. Otherwise the fibre consists of precisely the elements of $\mathcal C_k(D)$. In particular $D$ identifies a network exactly when all its cores are saturated and their number is one. An empty list certifies infeasibility.
+\end{theorem}
+\begin{proof}
+Given a realizing network $N$, choose one geodesic per pair in shortest mode, or all simple paths in multiset mode. The union $H$ of their edges is a subgraph of $N$ containing the labels. Each blob of $H$ lies in a blob of $N$ and its cycle rank cannot increase on restriction. In shortest mode deleting edges creates no shortcut and a selected geodesic remains for every pair. In multiset mode the selected set already contains every path and deletion creates none. Thus $H$ belongs to the list. If $H$ is saturated then each of its vertices has its full ambient degree. Connectedness of $N$ implies $H=N$.
+
+Conversely every unsaturated core has at least one internal vertex $v$ of degree two. At each such vertex attach by a bridge a fresh copy of $K_4$ with one subdivided edge, using the subdividing vertex as the socket. All degrees are now correct. Each new blob has rank three and no simple path between two taxa can enter and return through a bridge. At one selected socket insert any number $r$ of two-port diamonds in series along the attachment bridge. A diamond is $K_4$ with an edge removed; both degree-two endpoints serve as ports and the intervening joins are bridges. These new blobs have rank two. The observations are identical for every $r$, while orders differ by $4r$. Saturated cores already realize $D$. Since only finitely many position partitions exist, this proves the dichotomy and identifies the finite fibre.
+\end{proof}
+
+For a variant requiring maximum blob rank \emph{exactly} $k$, the same infinite test applies. In the finite case discard any saturated core of maximum rank less than $k$. To prove the infinite direction, use a rank-$k$ cap at one deficient vertex. For $k=3$ use the cap above. For $k\ge4$ take the cubic prism $C_{k-1}\mathbin\square K_2$ and subdivide one edge. The prism is biconnected, has $2(k-1)$ vertices and $3(k-1)$ edges, hence rank $k$. Its subdivision is the socket. All other caps and the optional serial diamonds have rank at most $k$. Conversely, the same edge-union argument applies to every exact-level realization.
+
+An equivalent bounded-graph test uses \emph{all} connected subcubic graphs of order at most $B$ with the labelled degree-one vertices, all other degrees two or three, level at most $k$ and observation $D$. It need not test whether the graph is a path union. Every genuine path core is included. Each additional unsaturated graph still gives the infinite family constructed above, and a saturated graph is already a realization. Thus the infinite test and the finite fibre remain unchanged. This form is used in the Lean statements.
+
+\begin{corollary}\label{c:certificate}
+Given any realization $N$ which is ambiguous, there is a nonisomorphic competitor of order at most $n+6P+4$. Shortest-distance identifiability of an explicitly given network is in $\mathrm{coNP}$. The same membership holds for full multisets when the expanded observation accompanies the graph.
+\end{corollary}
+\begin{proof}
+In a finite fibre two different graphs have order at most $B$. Otherwise take an unsaturated path core. It has at most $P$ internal vertices. Capping its deficient vertices with $r=0$ and with $r=1$ at a single socket gives two graphs, of distinct sizes at most $B+5P+4$. At least one differs from $N$.
+
+In shortest mode each $d\le|V(N)|-1$ and there are $\binom n2$ entries. Thus a competing graph of this size has a polynomial encoding. Check degrees, connectivity, blob ranks and breadth-first distances in polynomial time. Bounded-valence graph isomorphism is polynomial~\cite[p.~42]{luks}. Labels can be enforced by replacing the pendant edges with paths of distinct positive lengths in label order. On networks with at least three vertices, the original cubic vertices and the lengths to their pendant leaves identify the labels; the single-edge case is direct. The subdivision step keeps the valence bounded and adds polynomially many vertices.
+
+For complete multisets set $L$ to the total number of listed path occurrences. On a valid input $P\le L|V(N)|$, even when the listed lengths use binary digits. Check an observation by enumerating simple paths up to one beyond the listed multiplicity, per pair. A depth-first prefix search tests residual reachability before extending a prefix to avoid a repeated vertex. Every surviving prefix leads to a solution, so the work per output, including termination, is polynomial in the graph order. Check the resulting lengths and multiplicities. In this statement the expanded observation is part of the input, or is promised as the correct observation of $N$. A compressed histogram with binary counts can have exponentially many occurrences.
+\end{proof}
+
+\begin{corollary}\label{c:edge}
+If deleting an edge of $N$ without suppressing vertices preserves all inter-leaf shortest distances, the shortest-distance fibre of $N$ is infinite. If every edge of every allowed competitor lies on a simple path between taxa, every full-multiset fibre in that restricted class is finite and consists of the saturated path cores satisfying the restriction.
+\end{corollary}
+\begin{proof}
+In the first case take one geodesic per pair after deletion. Their union is a proper subgraph of the connected $N$ and therefore cannot be saturated. Testing all edges this way takes polynomial time. For the second claim take all leaf paths. Their union is the entire graph for every competitor in this class. Conversely each qualifying saturated core realizes the data. In the restricted assertion the competitor class requires every edge to lie on a simple path between taxa.
+\end{proof}
+The unrestricted full-multiset nonidentifiability problem on a graph alone does not inherit the expanded-input complexity bound. Polynomial-time identification and a local forbidden-subgraph description remain open. The core list and its exact observations are implemented as a small-instance reference. The Lean statements prove the path position bound, closure under saturation, exclusion of pendant visits by simple leaf paths, and the completion order estimate. The graph construction and full fibre criterion are proved here.
+\begin{thebibliography}{9}
+\bibitem{vim} L. van Iersel, V. Moulton and Y. Murakami, Reconstructibility of unrooted level-$k$ phylogenetic networks from distances. \emph{Adv. Appl. Math.} 120 (2020), 102075. \href{https://doi.org/10.1016/j.aam.2020.102075}{doi:10.1016/j.aam.2020.102075}.
+\bibitem{huber} K. Huber et al., Level-2 networks from shortest and longest distances. \emph{Discrete Appl. Math.} 306 (2022), 138--165. \href{https://doi.org/10.1016/j.dam.2021.09.026}{doi:10.1016/j.dam.2021.09.026}.
+\bibitem{sel} Formal Phylogenetics research project, Realizing prescribed leaf-to-leaf path lengths in binary networks, \href{https://github.com/vltanh/phylogenetics-open-questions/tree/8276f52aa5b02d7dc7a948aee4567b011e0b5359}{unpublished manuscript, Theorem~1}, 2026.
+\bibitem{luks} E. M. Luks, Isomorphism of graphs of bounded valence can be tested in polynomial time. \emph{J. Comput. Syst. Sci.} 25 (1982), 42--65. \href{https://doi.org/10.1016/0022-0000(82)90009-5}{doi:10.1016/0022-0000(82)90009-5}.
+\end{thebibliography}
+\end{document}

@@ -68,7 +68,7 @@ def Branch.Schedule : Branch → Type
   | .node a b => Slots a.size b.size × a.Schedule × b.Schedule
 
 noncomputable instance slotsFintype (a b : ℕ) : Fintype (Slots a b) :=
-  Fintype.ofFinite _
+  inferInstanceAs (Fintype {S : Finset (Fin (a+b)) // S.card = a})
 
 noncomputable instance scheduleFintype (t : Branch) : Fintype t.Schedule := by
   induction t with

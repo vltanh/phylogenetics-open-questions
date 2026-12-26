@@ -1,6 +1,7 @@
 """Length-specific inversion exposure from synthetic circular signed orders."""
+from collections import Counter
 from cmath import exp
-from math import cos, log, pi
+from math import cos, fsum, isfinite, log, pi
 
 
 def reverse_complement(word):
@@ -46,11 +47,14 @@ def concordances(first, second, ks, align=True):
     if right.keys() != left.keys():
         raise ValueError("the two orders must use the same markers")
     sign_sum = sum(s * right[item][1] for item, (_, s) in left.items())
-    if align and sign_sum < 0:
+    anchor = min(left)
+    if align and (sign_sum < 0 or (sign_sum == 0 and left[anchor][1] != right[anchor][1])):
         right = _index(reverse_complement(second))
-    increments = [(right[item][0] - i, s * right[item][1]) for item, (i, s) in left.items()]
+    increments = Counter()
+    for item, (i, s) in left.items():
+        increments[(right[item][0] - i) % n] += s * right[item][1]
     return [
-        sum(s * exp(2j * pi * ((k * offset) % n) / n) for offset, s in increments) / n
+        sum(s * exp(2j * pi * ((k * offset) % n) / n) for offset, s in increments.items()) / n
         for k in ks
     ]
 
@@ -76,6 +80,63 @@ def estimate(first, second, max_length, floor=1e-12):
     if not 0 < floor < 1:
         raise ValueError("the log floor must lie between zero and one")
     moments = concordances(first, second, frequencies(len(first), max_length))
-    values = [-log(max(floor, min(1, abs(moment)))) for moment in moments]
+    values = [-log(max(floor, abs(moment))) for moment in moments]
     estimates = solve(design(len(first), max_length), values)
     return tuple(max(0, value) for value in estimates)
+
+
+def model_costs(n, exposures):
+    """Per-start negative log weights in a fixed coordinate system."""
+    if len(exposures) < 1 or n < 2 * len(exposures):
+        raise ValueError("use at least twice as many markers as the largest inversion")
+    if any(not isfinite(x) or x < 0 for x in exposures):
+        raise ValueError("exposures must be finite and nonnegative")
+    total = fsum(exposures)
+    if total == 0:
+        raise ValueError("zero exposure permits no edits")
+    log_total = log(total) + log(n)
+    return tuple(log_total - log(x) if x else float("inf") for x in exposures)
+
+
+def project(values, max_length):
+    """Cosine inversion of log data, with out-of-band coefficients set to zero."""
+    n = len(values)
+    if max_length < 1 or n < 2 * max_length:
+        raise ValueError("use at least twice as many markers as the largest inversion")
+    if any(not isfinite(x) for x in values):
+        raise ValueError("the negative log data must be finite")
+    half = values[0] / 2
+    coefficients = [
+        fsum((x - half) * cos(2 * pi * ((d * k) % n) / n)
+             for k, x in enumerate(values)) / n
+        for d in range(max_length)
+    ] + [0.0, 0.0]
+    by_length = tuple(max(0.0, coefficients[j] - coefficients[j + 2])
+                      for j in range(max_length))
+    total = max(0.0, coefficients[0] + coefficients[1])
+    return by_length, total
+
+
+def spectral_estimate(first, second, max_length, floor=1e-12):
+    """Clipped length estimates and a separately clipped total per start."""
+    if not 0 < floor < 1:
+        raise ValueError("the log floor must lie between zero and one")
+    frequencies(len(first), max_length)
+    z = concordances(first, second, range(len(first)))
+    return project([-log(max(floor, abs(x))) for x in z], max_length)
+
+
+def length_distribution(estimates, cutoff):
+    """Normalize the clipped prefix of estimated class exposures.
+
+    A uniform distribution on the prefix breaks a zero-mass tie.
+    """
+    if not estimates or any(not isfinite(x) for x in estimates):
+        raise ValueError("use a nonempty vector of finite estimates")
+    if not isinstance(cutoff, int) or cutoff < 1:
+        raise ValueError("use a positive integer cutoff")
+    size = min(cutoff, len(estimates))
+    clipped = [max(x, 0.) for x in estimates[:size]]
+    total = fsum(clipped)
+    probabilities = tuple(x/total for x in clipped) if total else (1./size,)*size
+    return probabilities + (0.,)*(len(estimates)-size)

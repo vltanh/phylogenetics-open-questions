@@ -1,10 +1,10 @@
-\documentclass[10pt]{article}
+\documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
 \newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}\newtheorem{corollary}[theorem]{Corollary}
 \title{Compressing low-state characters in local obstructions to perfect phylogeny}
 \author{Research draft for \texttt{bordewich2020.13} and \texttt{vaniersel2019-third.1}}
-\date{}
+\date{Research draft, revised December 4, 2026}
 \begin{document}\maketitle
 \begin{abstract}
 For a gapless character profile, let $p$ count the characters with at least four states. If a profile with at most $r$ states per character is incompatible, it has an incompatible subprofile of size at most $\max(3,(2^r-1)p)$. A polynomial algorithm for fixed $r$ can discard all but $2\sum_{i=1}^p(2^{r_i-1}-1)$ binary and ternary characters while preserving the feasibility of every subset of the high-state characters, provided the low-state characters are compatible. For the published eight-state lobster construction we prove that eight is necessary to distinguish an interior deletion witness from its two endpoint trees by any common gapless character. The existence of an obstruction bound depending only on $r$ for $4\le r\le7$ remains open.
@@ -86,6 +86,18 @@ Each entry is obtained by walking between the indicated leaves in the listed spi
 is convex on $A,B$ and rejects $H_i$ \cite[Lemmas A.6, A.10, construction of $A_iB$]{vjk}. This proves the claimed minimum.
 \end{proof}
 The new bound depends on the number of high-state characters. The sharp eight-state calculation applies to the specified pair of endpoint trees and their particular interior splice. A different family of trees may have a different threshold; the gapless local-obstruction question at each fixed $4\le r\le7$ remains open.
+\section{Formalization}
+The Lean project uses compatible full edge splits to represent a tree and
+asks whether they separate each pair of states. Its six verified targets
+count the distinct factors, characterize safety of a set of factors,
+extract a profile preserving every factor or high-state subfamily, establish
+the resulting minimal-obstruction size bound, and exhibit the eight-state
+witness at $n=8$, $i=4$. The compression and bound explicitly use the ternary
+obstruction theorem and the structural results in Lemmas~\ref{fact} and~\ref{one}.
+The manuscript proves the structural lemmas and the sharp splice threshold
+for arbitrary interior indices, and gives the running-time analysis.
+Lean, NanoDa and verified Con-Ron accepted the six stated targets.
+
 \begin{thebibliography}{8}\small
 \bibitem{dag} M. Bordewich, B. Dorn, S. Linz and R. Niedermeier. Algorithms and Complexity in Phylogenetics. Dagstuhl Reports 9 (2019 seminar, published 2020). \href{https://doi.org/10.4230/DagRep.9.10.134}{DOI}.
 \bibitem{vjk} L. van Iersel, M. Jones and S. Kelk. A third strike against perfect phylogeny. Systematic Biology 68 (2019), 814--827. \href{https://doi.org/10.1093/sysbio/syz009}{DOI}.

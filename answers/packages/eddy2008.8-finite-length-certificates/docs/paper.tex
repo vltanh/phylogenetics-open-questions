@@ -1,0 +1,137 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Prb}{\mathbb P}
+\title{Certified finite-length score tails for short profile HMMs}
+\author{Formal Phylogenetics}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give an exact Viterbi endpoint and a polynomial-time certificate for the Forward endpoint and both upper tails at fixed profile size. The certificate brackets null tail probabilities with a specified score tolerance and includes all placements and boundary transitions. In a normalized profile with background insertions, the exact Viterbi endpoint can exceed the full ungapped identity score even as the information content vanishes. For a fixed unihit core and growing target length, we give the limiting odds and a finite-length lower bound on the probability of reaching the Viterbi endpoint.
+\end{abstract}
+
+\section{Source and scope}
+
+Eddy~\cite[Discussion, p.~12]{eddy} asks how finite-length effects alter the score distribution, particularly near a maximum score for short, low-information profiles. On pp.~9--10 the paper explains that long alignments have fewer placements and introduces an empirical correction. Eddy~\cite[statistical calibration and Fig.~3]{accel} uses an empirical coefficient in HMMER3. Newberg~\cite[Methods and Plan7 example]{newberg} estimates the finite-length Viterbi and Forward tails by importance sampling. The finite calculation here takes the generative model of Eddy~\cite[Fig.~1, pp.~4--5]{eddy} and an independent-letter null at the observed length. It allows unihit and multihit. The limiting result concerns unihit. Composition corrections and calibration of the production pipeline have additional inputs.
+
+The Forward endpoint is related to the most probable string of a hidden Markov model. Lyngs\o\ and Pedersen~\cite[Sec.~3]{consensus} prove hardness with variable model size. De la Higuera and Oncina~\cite[bounded decision problem]{mp} give algorithms parameterized by a probability threshold. Our fixed-dimension certificate bounds the full length-specific null survival function, including for nonuniform null letters.
+
+\section{Finite words and boundary weights}
+
+Let $\mathcal A$ be a finite residue alphabet. Under the length-$L$ null, letters are independent with law $R$ and $R(a)>0$ for every $a$. Let $\alpha$, $b$, and $A_a$ be nonnegative rational initial, terminal and letter weights on $d$ states. For either score, divide the weight on each letter-$a$ arc by $R(a)$. Fold the initial silent segment into $\alpha$ and each letter emission followed by its silent segment into $A_a$. The terminal weight $b$ collects the weight at designated final states. This decomposition assigns each silent transition to its preceding emission or to the initial segment. Use summation of path weights for Forward and maximum for Viterbi. The source profile has no silent cycle since every pass through the core emits a match. The folded weights include entry and exit probabilities and may depend on $L$.
+
+Use $\bigoplus$ for summation or maximum, with empty maximum zero. Let
+\[
+ x(wa)_j=\bigoplus_i x(w)_i A_a(i,j),\quad
+ x(\varnothing)=\alpha,\quad Z(w)=\bigoplus_i x(w)_i b_i.
+\]
+The raw odds are $Z(w)/P_R(L)$, where $P_R(L)=(1-r)r^L$ in the source. True length conditioning instead gives $Z(w)/P_H(L)$ when $P_H(L)>0$. The denominator is the total Forward alternative length mass for either scoring mode and can be computed with the Forward matrix $\sum_a R(a)A_a$. We use $Z$ below and rescale thresholds by the length factor for the chosen convention.
+
+\begin{theorem}[Viterbi endpoint and finite-prefix bounds]\label{thm:cap}
+For Viterbi, let $A^\star(i,j)=\max_a A_a(i,j)$. Then $\max_{|w|=L}Z(w)$ is the value of the length-$L$ max-product recurrence with every letter matrix replaced by $A^\star$. An attaining word is obtained along a maximizing path by recording an attaining letter at every step. For either score, set $u_0=v_0=b$ and
+\[
+ u_{h+1}(i)=\max_a\bigoplus_j A_a(i,j)u_h(j),\qquad
+ v_{h+1}(i)=\min_a\bigoplus_j A_a(i,j)v_h(j).
+\]
+For every prefix $w$ and every continuation $s$ of length $h$,
+\[
+ \bigoplus_i x(w)_i v_h(i)\le Z(ws)\le \bigoplus_i x(w)_i u_h(i).
+\]
+Count a prefix of null mass $R(w)$ in full if its lower bound reaches the threshold. Discard it if its upper bound is below the threshold. Recursing on the other prefixes gives the exact upper tail.
+\end{theorem}
+\begin{proof}
+For Viterbi, choosing a word and a path is equivalent to choosing a path and maximizing each of its emissions independently. For the bounds in either mode, the backward value for a fixed suffix is updated by that suffix's first letter matrix and then combined with the forward vector. The updates are coordinate-wise monotone, so induction on suffix length proves both bounds. Prefix cylinders have probability $R(w)$ and partition into the cylinders of their immediate extensions. At depth $L$ both bounds are exact.
+\end{proof}
+
+\begin{theorem}[Certified tail and endpoint at fixed dimension]\label{thm:grid}
+For $L\ge1$ and rational $0<\epsilon\le1$, put $g=1+\epsilon/L$. Round each positive coordinate of $x(wa)$ down to an integer power of $g$ at each letter step, preserving zero. Start with exact $\alpha$ and apply terminal weights without rounding. For the resulting score $\widetilde Z$, in either mode,
+\[
+ g^{-L}Z(w)\le\widetilde Z(w)\le Z(w),\qquad
+ \Prb_R(\widetilde Z\ge t)\le\Prb_R(Z\ge t)
+ \le\Prb_R(\widetilde Z\ge t/g^L) \quad(t>0).
+\]
+The computed endpoint $\widetilde M=\max_w\widetilde Z(w)$ certifies
+$\widetilde M\le\max_w Z(w)\le g^L\widetilde M$. A word attaining $\widetilde M$ is within $\epsilon$ in log score of the true maximum when the latter is positive. Zero endpoints are detected exactly. The rounded law and a maximizing word are computable in time polynomial in $L$, $1/\epsilon$, $|\mathcal A|$, and the rational input bit size when $d$ is fixed.
+\end{theorem}
+\begin{proof}
+Each update is positively homogeneous and coordinate-wise monotone. Once a rounded vector lies between the true vector and that vector divided by $g^j$, scaling and monotonicity preserve the factor $g^j$ at the next update before rounding, and rounding loses at most one more factor of $g$. Applying the terminal weights preserves the bounds. Event inclusions give the probability inequalities and $L\log g\le\epsilon$ gives the log-score claim.
+
+Sum the null probabilities of prefixes with identical rounded vectors. Each such vector sends its probability times $R(a)$ to its rounded update under $a$. Retaining one predecessor per reachable vector at each layer recovers a maximizing word. Choose $B\ge1$ so that every positive input coefficient is in $[2^{-B},2^B]$. After $j$ letters any positive exact coordinate is at least $2^{-B(j+1)}$ and at most $d^j2^{B(j+1)}$ by its path expansion. The rounded positives are at least $g^{-j}2^{-B(j+1)}$ and at most the same upper bound. Thus there are $K=O(L^2(B+\log(d+1))/\epsilon)$ possible values per coordinate, counting zero, and at most $K^d$ vectors per layer. Grid comparisons use exact rational powers and binary search. The power indices are polynomially bounded. Exact null masses have a common denominator dividing the $j$th power of a common denominator of $R$. Both kinds of arithmetic therefore have polynomial bit length.
+\end{proof}
+
+The probability bracket is horizontal in score. At an atom its width can reflect the mass in the score interval. One can intersect the bracket with the exact endpoint bound where available or refine with Theorem~\ref{thm:cap}. A fixed core path of length $h$ has exactly $(L-h+1)_+$ placements. The calculation incorporates this count and the dependence of overlapping placements.
+
+\section{Low information and the maximum score}
+
+\begin{proposition}[Concentration from per-match odds]\label{thm:low}
+Suppose a unihit profile has $N$ match states visited at most once per hit, nonmatch emissions distributed as $R$, and match emission odds in $[1-\delta,1+\delta]$, $0\le\delta<1$. Let $Z_0$ be the score with the same transitions and all emissions replaced by $R$. If $Z_0>0$, every target satisfies
+\[
+ (1-\delta)^{\min(N,L)}Z_0\le Z(w)\le
+ (1+\delta)^{\min(N,L)}Z_0
+\]
+for both scores. The log-score range has width at most $\min(N,L)\log((1+\delta)/(1-\delta))$.
+\end{proposition}
+\begin{proof}
+On each path at most $\min(N,L)$ emitted odds can differ from one. Multiply their bounds and use monotonicity of the sum or maximum over paths. Scaling by a common length factor shifts the log scores equally.
+\end{proof}
+
+\begin{proposition}[A low-information endpoint attained by a shorter hit]\label{thm:example}
+Use Eddy's unihit local model with two match states, uniform selection from the three query fragments, and $R=(1/2,1/2)$. Both matches have emission odds $u(+)=1+\delta$ and $u(-)=1-\delta$ for $0<\delta<1$. In the full fragment the transition to the second match is direct with probability $\tau=1/4$ and via an obligatory background insertion otherwise. At target length two put $p=1/2$, $r=2/3$, $K=9/16$. The raw odds at $(a,b)$ are
+\[
+ Z^{\mathrm{raw}}_V=Kp\max\{u(a),u(b)\},\qquad
+ Z^{\mathrm{raw}}_F=K[\tau u(a)u(b)+2p(u(a)+u(b))].
+\]
+The Viterbi endpoint has null mass $3/4$ and exceeds the odds $K\tau(1+\delta)^2$ of the best full ungapped alignment. The Forward endpoint occurs only at $(+,+)$ and has null mass $1/4$.
+\end{proposition}
+\begin{proof}
+The inserted route cannot emit a length-two word. Each single-match fragment can be placed at either target position, leaving one background flank residue. There are four such paths and one full ungapped path. The factor $K=(1-p)^2/[3(1-r)r^2]$ accounts for the fragment weight and length normalization. Since $\tau(1+\delta)<p$, the full alignment never wins. The Forward expression strictly increases in either residue odds. The probabilities follow from the four equally likely words. As $\delta\downarrow0$ the ratio of the Viterbi endpoint to the full ungapped path approaches $2$, while match relative entropy tends to zero. Any geometric insertion holding probability strictly below one gives the same length-two example.
+\end{proof}
+
+At $N=L\ge2$ with the same odds and direct transition probability at every internal position, the full ungapped path weighs proportionally to $\tau^{N-1}(1+\delta)^N$ and the best single-match path to $p^{N-1}(1+\delta)$, where $p=N/(N+2)$. The single-match path thus beats every full ungapped path also at $N=5$, the short-profile scale in the source.
+
+\section{Fixed unihit profile as target length grows}
+
+Fix a proper unihit core with finitely many ordered match positions, background inserts, and no cycle except geometric insert self-loops. Its paths $h$ have probabilities $\pi_h$ and emitted lengths $\ell_h\ge1$. Each path has at most $N$ informative positions. Let $W_h$ be its odds on a best word before flanks:
+\[
+ W_h=\pi_h\prod_{\text{match states on }h}\max_a P_i(a)/R(a).
+\]
+Let $\mathcal H_0$ be the finite set of paths with zero repetitions of insert self-loops, allowing a visit to an insert. Each such path has a maximizing word, with arbitrary background letters at the insertions. Set $W=\max_{h\in\mathcal H_0}W_h$.
+
+\begin{theorem}[Fixed-core limits and saturation]\label{thm:fixed}
+With Eddy's unihit choice $p_L=L/(L+2)$ and $r_L=L/(L+1)$, on an iid null stream the raw odds satisfy, almost surely,
+\[
+ Z^{\rm raw}_F(X_1\cdots X_L)\longrightarrow 4/e,\qquad
+ L Z^{\rm raw}_V(X_1\cdots X_L)\longrightarrow (4/e)W.
+\]
+The corresponding length-conditioned limits are $1$ and $W$, with the same factor $L$ for Viterbi. For all sufficiently large $L$, let $h_L$ maximize $p_L^{-\ell_h}W_h$ over $\mathcal H_0$ and let $w_L$ be one of its maximizing words of length $m=\ell_{h_L}$. The length-$L$ Viterbi score attains its endpoint with probability at least
+\[
+ 1-\big(1-R(w_L)\big)^{\lfloor L/m\rfloor}.
+\]
+\end{theorem}
+\begin{proof}
+Factor the raw odds by $C_L=(1-p_L)^2p_L^L/[(1-r_L)r_L^L]$, for which $LC_L\to4/e$. The remaining Forward expression sums, for every eligible path $h$, its probability $\pi_h$ times $p_L^{-\ell_h}$ and the sum of its emission odds over all $L-\ell_h+1$ placements. For fixed $h$, the window-odds average tends to one almost surely, by the strong law on each of the $\ell_h$ classes of disjoint windows. The same holds jointly for the countable path set. After division by $L$, every contribution is bounded by $\pi_h e^2D$ where $D$ bounds the products of the at most $N$ match odds, since $p_L^{-\ell_h}\le(1+2/L)^L\le e^2$ for $\ell_h\le L$. Dominated convergence proves the raw Forward limit. The length odds $P_H(L)/P_R(L)$ have the same expression with emission odds set to one and converge to $4/e$.
+
+For Viterbi, a loop repetition in the best possible word adds a multiplicative factor equal to the insert holding probability divided by $p_L$. For large $L$, all such factors are strictly below one. Every shortened path in $\mathcal H_0$ is then feasible and the endpoint is $C_L\max_{h\in\mathcal H_0}p_L^{-\ell_h}W_h$. Any occurrence of $w_L$ attains it. Disjoint windows give the probability bound. Each word in the finite list of selected maximizers appears at some finite position almost surely. Thus the observed Viterbi odds eventually equal the endpoint, and $p_L^{-\ell_h}\to1$ uniformly on $\mathcal H_0$. Dividing by the length odds gives the conditional versions.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{eddy} S. R. Eddy. A probabilistic model of local sequence alignment that simplifies statistical significance estimation.
+\emph{PLoS Computational Biology} 4(5), e1000069, 2008.
+\url{https://doi.org/10.1371/journal.pcbi.1000069}.
+\bibitem{accel} S. R. Eddy. Accelerated profile HMM searches.
+\emph{PLoS Computational Biology} 7(10), e1002195, 2011.
+\url{https://doi.org/10.1371/journal.pcbi.1002195}.
+\bibitem{newberg} L. A. Newberg. Error statistics of hidden Markov model and hidden Boltzmann model results.
+\emph{BMC Bioinformatics} 10, 212, 2009.
+\url{https://doi.org/10.1186/1471-2105-10-212}.
+\bibitem{consensus} R. B. Lyngs\o\ and C. N. S. Pedersen. The consensus string problem and the complexity of comparing hidden Markov models.
+\emph{Journal of Computer and System Sciences} 65(3), 545--569, 2002.
+\url{https://doi.org/10.1016/S0022-0000(02)00009-0}.
+\bibitem{mp} C. de la Higuera and J. Oncina. The most probable string: an algorithmic study.
+\emph{Journal of Logic and Computation} 24(2), 311--335, 2014.
+\url{https://doi.org/10.1093/logcom/exs049}.
+\end{thebibliography}
+\end{document}

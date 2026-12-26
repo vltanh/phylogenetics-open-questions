@@ -1,7 +1,6 @@
 import Mathlib
 
 /-!
-Definitions for the source-reviewed, uncompiled draft.
 The generic measure transfer explicitly exposes classical Gaussian inputs.
 No claim of a Lean implementation of Borell's theorem is made.
 -/
@@ -20,7 +19,7 @@ def ContrastRays (x y : ℝ) : Prop :=
   (x ≤ 0 ∧ y = 0) ∨ (x = 0 ∧ y ≤ 0) ∨ (x = y ∧ 0 ≤ x)
 
 /-- Standard deviations a,b,c correspond to differences x-y,x-z,y-z. -/
-def gapScore (x y z a b c : ℝ) : ℝ :=
+noncomputable def gapScore (x y z a b c : ℝ) : ℝ :=
   max 0 (max (min ((x-y)/a) ((x-z)/b))
     (max (min ((y-x)/a) ((y-z)/c)) (min ((z-x)/b) ((z-y)/c))))
 
@@ -29,7 +28,7 @@ def exceed2 (x y z a c r : ℝ) : Prop := r*a < y-x ∧ r*c < y-z
 def exceed3 (x y z b c r : ℝ) : Prop := r*b < z-x ∧ r*c < z-y
 
 /-- Inverse-covariance quadratic form for a 2 by 2 covariance. -/
-def qnorm (a b c x y : ℝ) : ℝ :=
+noncomputable def qnorm (a b c x y : ℝ) : ℝ :=
   (c*x^2 - 2*b*x*y + a*y^2)/(a*c-b^2)
 
 def clamp (s : ℝ) : ℝ := max 0 s

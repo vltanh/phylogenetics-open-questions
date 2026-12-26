@@ -50,9 +50,11 @@ theorem ae_coordinates_injective (d : ℕ) :
       have heq : f (Pi.single i (1 : ℝ)) = 0 := hx
       simp [f, hij, Ne.symm hij] at heq
     have hnull : volume {x : Fin d → ℝ | x i = x j} = 0 := by
-      convert addHaar_submodule volume f.ker hker using 1
-      ext x
-      simp [f, sub_eq_zero]
+      have eq : {x : Fin d → ℝ | x i = x j} = (f.ker : Set (Fin d → ℝ)) := by
+        ext x
+        simp [f, sub_eq_zero]
+      rw [eq]
+      exact Measure.addHaar_submodule volume f.ker hker
     have hae := measure_eq_zero_iff_ae_notMem.mp hnull
     filter_upwards [hae] with x hx
     intro heq
@@ -68,6 +70,9 @@ theorem chamber_volume (d : ℕ) (r : ℝ) :
   have hp (σ : Equiv.Perm (Fin d)) :
       MeasurePreserving (fun x : Fin d → ℝ => x ∘ σ) volume volume := by
     convert volume_measurePreserving_piCongrLeft (fun _ : Fin d => ℝ) σ.symm using 1
+    funext x i
+    change x (σ i) = (Equiv.piCongrLeft (fun _ : Fin d => ℝ) σ.symm) x i
+    simp [Equiv.piCongrLeft_apply]
   have hc (σ : Equiv.Perm (Fin d)) : MeasurableSet (C σ) :=
     (measurable_chamber d r).preimage (hp σ).measurable
   have hv (σ : Equiv.Perm (Fin d)) : volume (C σ) = volume (chamber d r) := by

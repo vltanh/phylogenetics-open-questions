@@ -1,8 +1,15 @@
 version: v0.4
 project:
-  name: Approximating maximum-weight trace by ordered labels and row shifts
-  description: A row-length approximation, a least-displacement min-cut certificate, forest guarantees,
-    and a limitation on raw-weight bounds.
+  name: Hardness and approximation bounds for maximum-weight trace
+  description: An integer difference is represented by a block of parallel matches. A satisfying assignment
+    translates the rows to realize every corresponding block. Conversely, changing an optimal bounded assignment
+    at the rows present in a column charges its matches to the satisfied equations touching those rows. Each
+    equation is charged at most four times the block length. Retaining a heaviest difference per pair preserves
+    a high satisfied weight in the yes case and yields pairwise alignments. For the maximum-weight trace objective
+    in Definition 3 the reduction gives a negative answer unless P = NP, including pairwise alignment graphs.
+    The proof invokes the Unique Games Theorem and the bounded difference gap of O’Donnell, Wu and Zhou. The
+    fixed length bound can depend on the requested gap. The separate random family limits guarantees relative
+    to total input weight.
   authors:
   - Formal Phylogenetics research project
   license: Apache-2.0
@@ -16,10 +23,15 @@ classification:
   - 68W25
   - 05C85
 sources:
-- title: Approximating maximum-weight trace by ordered labels and row shifts
+- title: Hardness and approximation bounds for maximum-weight trace
   type: original-proof
-  relationship: other
-  location: docs/paper.pdf
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean proves the reduction between bounded integer equations and the ordered-label trace objective. It
+    proves the block score bounds, pairwise compatibility under common offsets, the local loss of retaining
+    a heaviest offset and separation by an approximation oracle. The cut, rounding, forest and random-instance
+    results are formalized. The external hardness theorems, input encoding, global preprocessing, component-order
+    interpretation and polynomial running times are arguments in the paper.
 - title: The maximum weight trace problem in multiple sequence alignment
   authors:
   - John Kececioglu
@@ -45,117 +57,162 @@ sources:
   relationship: background
   location: Ordered-label graph cuts
   author_endorsement: not-contacted
-- title: Probability inequalities for sums of bounded random variables
-  authors:
-  - Wassily Hoeffding
-  id: doi:10.1080/01621459.1963.10500830
+- title: Hardness of Max-2Lin and Max-3Lin over integers, reals, and large cyclic groups
   type: article
+  id: doi:10.1145/2751322
   relationship: background
-  location: Theorem 2, independent bounded summands
-  author_endorsement: not-contacted
+  location: https://www.cs.cmu.edu/~yuanzhou/papers/linz.pdf
+- title: The Unique Games Theorem
+  type: article
+  id: https://github.com/openai/math/blob/main/preprints/The-Unique-Games-Theorem-September-23-2026/paper.pdf
+  relationship: background
+- title: On the Proof of the Unique Games Conjecture
+  type: article
+  id: https://eccc.weizmann.ac.il/report/2026/353/
+  relationship: background
 related_formalizations: []
 status:
-  scope: Uncompiled statement and proof drafts for all numbered manuscript results. Six standalone proof
-    obligations remain. Nine draft proof bodies are present and may depend on an open obligation.
-  sorry_count: 6
+  scope: Lean proves the reduction between bounded integer equations and the ordered-label trace objective.
+    It proves the block score bounds, pairwise compatibility under common offsets, the local loss of retaining
+    a heaviest offset and separation by an approximation oracle. The cut, rounding, forest and random-instance
+    results are formalized. The external hardness theorems, input encoding, global preprocessing, component-order
+    interpretation and polynomial running times are arguments in the paper. For the maximum-weight trace objective
+    in Definition 3 the reduction gives a negative answer unless P = NP, including pairwise alignment graphs.
+    The proof invokes the Unique Games Theorem and the bounded difference gap of O’Donnell, Wu and Zhou. The
+    fixed length bound can depend on the requested gap. The separate random family limits guarantees relative
+    to total input weight.
+  sorry_count: 0
   sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
     models:
     - GPT-6 family
     framework: OpenAI Codex
-    tool_setup: Primary literature search, mathematical argument, Python implementation and uncompiled
-      Lean drafting.
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
     cost:
       wall_time: not individually tracked
       spend_usd: not tracked
       hardware: local machine
+    prompting_notes: Hardness and approximation bounds for maximum-weight trace
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 fidelity:
-  divergences: The cut characterizes every minimum cut in the given threshold network. Lean states existence
-    of rounded offsets, feasible forest extensions and the input-weight obstruction. Polynomial running
-    time and implementation refinements are explained in the paper. End-to-end proof obligations are
-    explicit.
+  divergences: Lean proves the reduction between bounded integer equations and the ordered-label trace objective.
+    It proves the block score bounds, pairwise compatibility under common offsets, the local loss of retaining
+    a heaviest offset and separation by an approximation oracle. The cut, rounding, forest and random-instance
+    results are formalized. The external hardness theorems, input encoding, global preprocessing, component-order
+    interpretation and polynomial running times are arguments in the paper. For the maximum-weight trace objective
+    in Definition 3 the reduction gives a negative answer unless P = NP, including pairwise alignment graphs.
+    The proof invokes the Unique Games Theorem and the bounded difference gap of O’Donnell, Wu and Zhou. The
+    fixed length bound can depend on the requested gap. The separate random family limits guarantees relative
+    to total input weight.
 review:
-  status: unreviewed
-  notes: Finite exact-rational enumeration checks both objectives and the certificates independently.
-    Lean is uncompiled.
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
   namespace: TraceDistortionChallenge
+  status: lean-verified
   statements:
-  - source: Theorem 1, number of crossed thresholds
-    lean: TraceDistortionChallenge.threshold_count
+  - lean: TraceDistortionChallenge.threshold_count
     module: TraceDistortion.Solution
-    status: draft-uncompiled
-    note: Uncompiled proof body.
-  - source: Theorem 2, number of successful offset pairs
-    lean: TraceDistortionChallenge.shift_count
+    status: lean-verified
+    source: Section 3
+  - lean: TraceDistortionChallenge.shift_count
     module: TraceDistortion.Solution
-    status: draft-uncompiled
-    note: Uncompiled proof body.
-  - source: Theorem 2, feasibility after shifting
-    lean: TraceDistortionChallenge.ordered_shift
+    status: lean-verified
+    source: Section 3
+  - lean: TraceDistortionChallenge.ordered_shift
     module: TraceDistortion.Solution
-    status: draft-uncompiled
-    note: Uncompiled proof body.
-  - source: Theorem 1, individual missed-match lower estimate
-    lean: TraceDistortionChallenge.missed_weight
+    status: lean-verified
+    source: Section 3
+  - lean: TraceDistortionChallenge.missed_weight
     module: TraceDistortion.Solution
-    status: draft-uncompiled
-    note: Uncompiled proof body.
-  - source: Theorem 1, individual displacement cap
-    lean: TraceDistortionChallenge.gap_cap
+    status: lean-verified
+    source: Section 3
+  - lean: TraceDistortionChallenge.gap_cap
     module: TraceDistortion.Solution
-    status: draft-uncompiled
-    note: Uncompiled proof body.
-  - source: Theorem 2, truncation inequality
-    lean: TraceDistortionChallenge.positive_part
+    status: lean-verified
+    source: Section 3
+  - lean: TraceDistortionChallenge.positive_part
     module: TraceDistortion.Solution
-    status: draft-uncompiled
-    note: Uncompiled proof body.
-  - source: Theorem 1, minimum cut and two score certificates
-    lean: TraceDistortionChallenge.cut_optimum
+    status: lean-verified
+    source: Section 3
+  - lean: TraceDistortionChallenge.cut_optimum
     module: TraceDistortion.Solution
-    status: draft-uncompiled
-    note: Explicit pending proof obligation.
-  - source: Theorem 2, linear bound for the shift potential
-    lean: TraceDistortionChallenge.potential_bound
+    status: lean-verified
+    source: Section 3
+  - lean: TraceDistortionChallenge.potential_bound
     module: TraceDistortion.Solution
-    status: draft-uncompiled
-    note: Uncompiled proof body.
-  - source: Theorem 2, attainment of the conditional-expectation guarantee
-    lean: TraceDistortionChallenge.shift_rounding
+    status: lean-verified
+    source: Section 3
+  - lean: TraceDistortionChallenge.shift_rounding
     module: TraceDistortion.Solution
-    status: draft-uncompiled
-    note: Explicit pending proof obligation.
-  - source: Theorem 2, bounded search over widths
-    lean: TraceDistortionChallenge.finite_width
+    status: lean-verified
+    source: Section 3
+  - lean: TraceDistortionChallenge.finite_width
     module: TraceDistortion.Solution
-    status: draft-uncompiled
-    note: Explicit pending proof obligation.
-  - source: Corollary 3, mean displacement guarantee for every admissible width
-    lean: TraceDistortionChallenge.mean_certificate
+    status: lean-verified
+    source: Section 3
+  - lean: TraceDistortionChallenge.mean_certificate
     module: TraceDistortion.Solution
-    status: draft-uncompiled
-    note: Uncompiled proof body.
-  - source: Corollary 3, approximation uniform in row count
-    lean: TraceDistortionChallenge.length_certificate
+    status: lean-verified
+    source: Section 3
+  - lean: TraceDistortionChallenge.length_certificate
     module: TraceDistortion.Solution
-    status: draft-uncompiled
-    note: Explicit pending proof obligation.
-  - source: Corollary 3, one participating site per row
-    lean: TraceDistortionChallenge.single_position
+    status: lean-verified
+    source: Section 3
+  - lean: TraceDistortionChallenge.single_position
     module: TraceDistortion.Solution
-    status: draft-uncompiled
-    note: Uncompiled proof body.
-  - source: Lemma 4, spanning forest, pair bound, stars and forest covers
-    lean: TraceDistortionChallenge.forest_certificate
+    status: lean-verified
+    source: Section 3
+  - lean: TraceDistortionChallenge.forest_certificate
     module: TraceDistortion.Solution
-    status: draft-uncompiled
-    note: Explicit pending proof obligation.
-  - source: Theorem 5, existence of a pairwise-compatible obstruction
-    lean: TraceDistortionChallenge.raw_weight_barrier
+    status: lean-verified
+    source: Section 4
+  - lean: TraceDistortionChallenge.raw_weight_barrier
     module: TraceDistortion.Solution
-    status: draft-uncompiled
-    note: Explicit pending proof obligation.
+    status: lean-verified
+    source: Section 5
+  - lean: TraceDistortionChallenge.grid_order
+    module: TraceDistortion.Solution
+    status: lean-verified
+    source: Section 2
+  - lean: TraceDistortionChallenge.grid_score
+    module: TraceDistortion.Solution
+    status: lean-verified
+    source: Section 2
+  - lean: TraceDistortionChallenge.grid_total
+    module: TraceDistortion.Solution
+    status: lean-verified
+    source: Section 2
+  - lean: TraceDistortionChallenge.block_completeness
+    module: TraceDistortion.Solution
+    status: lean-verified
+    source: Section 2
+  - lean: TraceDistortionChallenge.block_soundness
+    module: TraceDistortion.Solution
+    status: lean-verified
+    source: Section 2
+  - lean: TraceDistortionChallenge.transfer_gap
+    module: TraceDistortion.Solution
+    status: lean-verified
+    source: Section 2
+  - lean: TraceDistortionChallenge.block_compatible
+    module: TraceDistortion.Solution
+    status: lean-verified
+    source: Section 2
+  - lean: TraceDistortionChallenge.mode_loss
+    module: TraceDistortion.Solution
+    status: lean-verified
+    source: Section 2
+  - lean: TraceDistortionChallenge.gap_separation
+    module: TraceDistortion.Solution
+    status: lean-verified
+    source: Section 2
 acknowledgements: Lean 4 and Mathlib.

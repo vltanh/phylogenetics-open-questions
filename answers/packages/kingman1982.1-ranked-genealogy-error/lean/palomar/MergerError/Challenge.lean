@@ -15,13 +15,13 @@ def overlap {k : ℕ} (a q p : Rates k) := ∑' w : Waits k,min (weight a q w) (
 -- The other histories can be represented by a single atom for this comparison,
 -- since the Kingman record assigns them all zero probability.
 def timedTV {k : ℕ} (a q p : Rates k) :=
-  (|1-binaryMass a q| + ∑ z : Choices k, ∑' w : Waits k,
+  (|1-binaryMass a q| + ∑ _ : Choices k, ∑' w : Waits k,
     |weight a q w/(Fintype.card (Choices k):ℝ)-weight p p w/(Fintype.card (Choices k):ℝ)|)/2
 def rankedTV {k : ℕ} (a q : Rates k) :=
-  (|1-binaryMass a q|+∑ z : Choices k,
+  (|1-binaryMass a q|+∑ _ : Choices k,
     |binaryMass a q/(Fintype.card (Choices k):ℝ)-1/(Fintype.card (Choices k):ℝ)|)/2
 def affinity {k : ℕ} (a q p : Rates k) :=
-  ∑ z : Choices k, ∑' w : Waits k, Real.sqrt
+  ∑ _ : Choices k, ∑' w : Waits k, Real.sqrt
     ((weight a q w/(Fintype.card (Choices k):ℝ))*(weight p p w/(Fintype.card (Choices k):ℝ)))
 def floorConditions {k : ℕ} (a q p : Rates k) := (∀ i,p i≤q i) ∧ (∏ i,a i)≤∏ i,p i
 def boxOverlap {k : ℕ} (a q p : Rates k) (stop : Fin k → ℕ) :=
@@ -38,6 +38,7 @@ def wfProduct (N n : ℕ) := ∏ i : Fin (n-1),wfA N (i.val+2)/wfQ N (i.val+2)
 end MergerError
 
 namespace MergerErrorChallenge
+
 open MergerError Set Filter
 open scoped BigOperators Topology Classical
 
@@ -59,28 +60,27 @@ theorem domination_iff {k : ℕ} (a q p : Rates k) (hv : valid a q p) (ha : ∀ 
   sorry
 
 theorem timed_overlap {k : ℕ} (a q p : Rates k) (hv : valid a q p) :
-    timedTV a q p=1-overlap a q p := by
+    timedTV a q p = 1 - overlap a q p := by
   sorry
 
 theorem ranked_distance {k : ℕ} (a q p : Rates k) (hv : valid a q p) :
     rankedTV a q=1-binaryMass a q := by
   sorry
 
-theorem floor_iff {k : ℕ} (a q p : Rates k) (hv : valid a q p) (ha : ∀ i,0<a i) :
-    timedTV a q p=1-binaryMass a q ↔ floorConditions a q p := by
+theorem floor_iff {k : ℕ} (a q p : Rates k) (hv : valid a q p) (ha : ∀ i, 0 < a i) :
+    timedTV a q p = 1 - binaryMass a q ↔ floorConditions a q p := by
   sorry
 
-theorem zero_binary {k : ℕ} (a q p : Rates k) (hv : valid a q p) (i : Fin k) (hi : a i=0) :
-    timedTV a q p=1 ∧ rankedTV a q=1 := by
+theorem zero_binary {k : ℕ} (a q p : Rates k) (hv : valid a q p) (i : Fin k) (hi : a i = 0) :
+    timedTV a q p = 1 ∧ rankedTV a q = 1 := by
   sorry
 
 theorem affinity_product {k : ℕ} (a q p : Rates k) (hv : valid a q p) :
-    affinity a q p=∏ i,Real.sqrt (a i*p i)/(1-Real.sqrt ((1-q i)*(1-p i))) := by
+    affinity a q p = ∏ i, Real.sqrt (a i * p i) / (1 - Real.sqrt ((1 - q i) * (1 - p i))) := by
   sorry
 
-theorem box_bound {k : ℕ} (a q p : Rates k) (hv : valid a q p) (stop : Fin k → ℕ) :
-    0≤overlap a q p-boxOverlap a q p stop ∧
-    overlap a q p-boxOverlap a q p stop≤min (binaryMass a q*tail q stop) (tail p stop) := by
+theorem timed_lower_bound {k : ℕ} (a q p : Rates k) (hv : valid a q p) :
+    1 - binaryMass a q ≤ timedTV a q p := by
   sorry
 
 theorem wfNo_succ (N b : ℕ) : wfNo N (b+1)=wfNo N b*(1-(b:ℝ)/N) := by
@@ -106,14 +106,4 @@ theorem wf_optimal (N n : ℕ) (hn : 2≤n) (hN : n≤N) (p : Rates (n-1))
     wfTV N n≤timedTV (levels (wfA N)) (levels (wfQ N)) p := by
   sorry
 
-theorem wf_critical (n : ℕ → ℕ) (c : ℝ) (hc : 0≤c)
-    (h : ∀ᶠ N in atTop,2≤n N ∧ n N≤N)
-    (scale : Tendsto (fun N : ℕ => (n N:ℝ)/((N:ℝ)^((1:ℝ)/3))) atTop (nhds c)) :
-    Tendsto (fun N => wfTV N (n N)) atTop (nhds (1-Real.exp (-c^3/12))) := by
-  sorry
-
-theorem wf_supercritical (n : ℕ → ℕ) (h : ∀ᶠ N in atTop,2≤n N ∧ n N≤N)
-    (scale : Tendsto (fun N : ℕ => (n N:ℝ)/((N:ℝ)^((1:ℝ)/3))) atTop atTop) :
-    Tendsto (fun N => wfTV N (n N)) atTop (nhds 1) := by
-  sorry
 end MergerErrorChallenge

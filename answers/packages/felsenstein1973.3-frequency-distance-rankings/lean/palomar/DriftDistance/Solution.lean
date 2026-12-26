@@ -1,5 +1,6 @@
 module
 public import DriftDistance.Main
+public import DriftDistance.Link
 public noncomputable section
 
 namespace DriftDistanceChallenge
@@ -96,4 +97,43 @@ theorem profiled_reversal :
     (37113/1000000:ℚ)<gap 1 ∧ gap 1<37114/1000000 ∧
     (-1611/1000000:ℚ)<gap 7 ∧ gap 7< -1610/1000000 := by
   exact DriftDistance.profiled_reversal
+
+theorem affinity_formula {N : ℕ} (i j : Count N) :
+    affinitySq i j = (conjScore i j).1 + Real.sqrt (conjScore i j).2 :=
+  DriftDistance.affinity_formula i j
+
+theorem chord_order {N : ℕ} (v : Obs (Count N)) (i : I) :
+    i ∈ chordOut v ↔ ∀ j, affinitySq (v.left j) (v.right j) ≤ affinitySq (v.left i) (v.right i) :=
+  DriftDistance.chord_order v i
+
+theorem kur_frequency {N : ℕ} (hN : 0 < N) (i j : Count N) :
+    let p := (i.val:ℚ)/N
+    let q := (j.val:ℚ)/N
+    (p-q)^2/(p+q) + ((1-p)-(1-q))^2/((1-p)+(1-q)) = kur i j / N :=
+  DriftDistance.kur_frequency hN i j
+
+theorem limit_policy (q : Policy) (hq : Stochastic q) (hit : Bool) :
+    payout q 3 hit + payout q 2 hit ≤ (limitSum hit : ℝ) :=
+  DriftDistance.limit_policy q hq hit
+
+theorem benchmark_gap (hit : Bool) :
+    benchmark hit 3 chordOut + benchmark hit 2 kurOut = limitSum hit + margin hit :=
+  DriftDistance.benchmark_gap hit
+
+theorem no_uniform_rule (q : Policy) (hq : Stochastic q) (hit : Bool) :
+    payout q 3 hit + (margin hit:ℝ)/2 ≤ benchmark hit 3 chordOut ∨
+    payout q 2 hit + (margin hit:ℝ)/2 ≤ benchmark hit 2 kurOut :=
+  DriftDistance.no_uniform_rule q hq hit
+
+theorem nuisance_sets (v : Trial) :
+    best (ages 2 v) = best (Pr 2 2 1 v) ∧ best (unknownRoot v) = best (Pr 2 3 1 v) :=
+  DriftDistance.nuisance_sets v
+
+theorem profiled_rule (q : Policy) (hq : Stochastic q) :
+    let U := fun v => best (unknownRoot v)
+    let V := fun v => best (ages 2 v)
+    refPay q 3 U + (margin true:ℝ)/2 ≤ agreement 2 3 1 chordOut U ∨
+    refPay q 2 V + (margin true:ℝ)/2 ≤ agreement 2 2 1 kurOut V :=
+  DriftDistance.profiled_rule q hq
+
 end DriftDistanceChallenge

@@ -75,7 +75,9 @@ variable {α : Type*} [DecidableEq α]
   | leaf x =>
       have hx : x ∈ a := by simpa [leaves] using h
       simp [lineages, hx]
-  | node l r => simp [lineages, h]
+  | node l r =>
+      change leaves l ∪ leaves r ⊆ a at h
+      simp [lineages, h]
 
  theorem lineages_zero_iff (t : Tree α) (a : Finset α) :
     lineages t a = 0 ↔ Disjoint (leaves t) a := by
@@ -88,7 +90,7 @@ variable {α : Type*} [DecidableEq α]
           intro hd
           exact Finset.disjoint_left.mp hd hx (h hx)
         simp [lineages, leaves, h, hn]
-      · simp [lineages, leaves, h, Nat.add_eq_zero, ihl, ihr, Finset.disjoint_union_left]
+      · simp [lineages, leaves, h, ihl, ihr]
 
  theorem lineages_pos {t : Tree α} {a : Finset α}
     (ha : a.Nonempty) (hs : a ⊆ leaves t) : 1 ≤ lineages t a := by
@@ -119,14 +121,14 @@ variable {α : Type*} [DecidableEq α]
               (((lineages_zero_iff r a).mp hr).symm)
           have hm := ihl hl
           simpa [leaves, clades, Finset.inter_union_distrib_left, hz] using
-            (Finset.mem_insert_of_mem (leaves l ∪ leaves r)
+            (Finset.mem_insert_of_mem
               (Finset.mem_union_left (clades r) hm))
         · have hz : a ∩ leaves l = ∅ := by
             exact Finset.disjoint_iff_inter_eq_empty.mp
               (((lineages_zero_iff l a).mp hl).symm)
           have hm := ihr hr
           simpa [leaves, clades, Finset.inter_union_distrib_left, hz] using
-            (Finset.mem_insert_of_mem (leaves l ∪ leaves r)
+            (Finset.mem_insert_of_mem
               (Finset.mem_union_right (clades l) hm))
 
  theorem missing_clade_cost {g : Tree α} {a : Finset α}

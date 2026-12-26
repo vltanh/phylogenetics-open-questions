@@ -1,9 +1,9 @@
 # Paper–Lean correspondence
 
-All target signatures and shared definitions are identical in the independent Challenge and standalone Solution. The development is source-reviewed and uncompiled. The full mathematical algorithms and geometric counterexample are not claimed completely mechanized.
+All target signatures and shared definitions are identical in the independent Challenge and standalone Solution.  The full mathematical algorithms and geometric counterexample are not claimed completely mechanized.
 
 | Declaration | Module | Exact scope |
-| --- | --- | --- |
+|---|---|---|
 | `clip_left` | `Algebra` | Scalar clipping/moment identities and the real-tree tripod coordinate identity; abstract metric projection is a paper dependency. |
 | `clip_middle` | `Algebra` | Scalar clipping/moment identities and the real-tree tripod coordinate identity; abstract metric projection is a paper dependency. |
 | `clip_right` | `Algebra` | Scalar clipping/moment identities and the real-tree tripod coordinate identity; abstract metric projection is a paper dependency. |
@@ -80,3 +80,5 @@ The new global theorem applies to the original finite vector-attribute source mo
 The nonattainment targets use the actual weighted within-class scatters and verify the radius moments for every dimension; they are not merely a numerical upper bound. Cauchy equality rigidity, explicit projection parameters, score gap/limit and the paired derivative algebra are included. The passage from projection equality to first derivatives on product-geodesic legs, and the global geometric impossibility of the equality statistic, remain the manuscript proof.
 
 The earlier real-tree result retains its stated geometric carrier-cover, sorted-cell-cover, QP existence/necessity, rationality and executable-refinement boundaries. `finite_cover_certificate` requires genuine local certificates and an explicit finite covering contract, rather than assuming a global optimizing conclusion.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

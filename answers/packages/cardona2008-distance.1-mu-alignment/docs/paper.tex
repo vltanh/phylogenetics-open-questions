@@ -1,0 +1,254 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,graphicx,xcolor}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Path-multiplicity alignments for tree-sibling networks}
+\author{Formal Phylogenetics}
+\date{2 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a symmetric partial alignment of semi-binary tree-sibling
+time-consistent phylogenetic networks using their path-multiplicity
+vectors. Roots and corresponding leaves are matched, and a gap is
+charged for each unmatched internal vertex. Linear assignment computes
+an optimum, whose value is a metric on the stated network class.
+At distance zero the reversible network reductions give an actual
+isomorphism. An overlay of any reported alignment records the shared
+and input-specific arcs and determines both input graphs.
+\end{abstract}
+
+\section{The alignment problem}
+
+Cardona, Llabr\'es, Rossell\'o, and Valiente suggest using the
+\(\mu\)-representation to align networks visually
+\cite[Sec.~7, p.~1488]{source}. The surrounding paper concerns
+semi-binary tree-sibling time-consistent networks on a fixed finite
+label set \(X\). These are rooted DAGs with bijectively labelled leaves,
+no tree vertex of outdegree one, and hybrid vertices of indegree two
+and outdegree one whose sole child is a tree vertex. Every hybrid
+has a tree sibling. A time assignment starts at zero at the root,
+increases on arcs entering tree vertices and stays constant on arcs
+entering hybrid vertices.
+
+For a vertex \(v\), \(\mu(v)_x\) is the number of directed paths
+from \(v\) to leaf \(x\), allowing the trivial path. At an internal
+vertex the vectors of the children sum to its own vector.
+Theorem~6 of \cite{source} says that the multiset of these vectors
+determines the network up to leaf-label-preserving isomorphism in the
+stated class.
+
+The work cited in the question, published as
+\cite[Sec.~6, Algorithm~4]{earlier}, aligns tree-child networks by
+an injection from the smaller vertex set into the larger. Its primary
+cost is Manhattan distance of matched \(\mu\)-vectors, with a
+smaller penalty for mixing tree and hybrid vertices. The 2008 companion
+tool \cite[implementation and results]{tool} visualized these
+matchings and the corresponding edges. The one-sided objective can
+have weight zero for unequal network sizes
+\cite[Sec.~6, p.~566]{earlier}. Here each unmatched vertex participates
+in the cost and the remaining network alignments are symmetric.
+
+\section{Anchored assignments and their metric}
+
+Fix a positive integer gap cost \(g\). Force the two roots to match
+and match each labelled leaf to its namesake. If there is one taxon,
+the source class has only the one-vertex network and the distance
+is zero. Assume there are at least two taxa, so the root is internal.
+For the other internal vertices choose a partial bijection.
+Its cost is the sum of the cost
+\[
+ c(\mu,\nu)=\min(2g,\|\mu-\nu\|_1)
+\]
+of the root pair and every matched internal pair, plus \(g\) for
+each unmatched vertex in either graph. Matched leaves cost zero.
+Let \(D_g\) be the minimum. The underlying partial assignment
+is the unnormalized capped assignment construction used in another
+setting by Rahmathullah, Garc\'ia-Fern\'andez, and Svensson
+\cite[Sec.~II.B and Proposition~1]{gospa}. Here its items are vertices,
+so repeated \(\mu\)-vectors remain separate occurrences. Graph GOSPA
+also handles directed graphs and charges for edge mismatches
+\cite[Sec.~V.B, Lemma~4]{graphgospa}. The alignment here uses arc
+occurrences in the display and uses path vectors and gaps in the cost.
+
+\begin{theorem}\label{thm:metric}
+For every \(g\ge1\), \(D_g\) is a metric on the isomorphism classes
+of semi-binary tree-sibling time-consistent networks on \(X\).
+An optimal alignment can be found in polynomial time. It can be chosen
+to report no internal pair at cost \(2g\). When \(D_g=0\),
+it can be chosen to be an actual graph isomorphism in polynomial time.
+\end{theorem}
+
+\begin{proof}
+On vectors, clipping Manhattan distance at \(2g\) preserves
+the triangle inequality. Adjoin a dummy symbol at distance \(g\)
+from every real vector. The cap is exactly what is needed for
+the triangle through the dummy.
+
+For two lists of internal occurrences of sizes \(a,b\), pad
+each to the same length \(L\ge a+b\) with dummy symbols.
+The minimum cost of a perfect matching of the two padded lists
+is precisely that of a partial bijection with gaps. Each unmatched
+real occurrence uses one dummy on the other side. Conversely a
+partial matching can be completed with dummy symbols because there
+are enough on each side. For three lists use one \(L\) at least
+the sum of their sizes. Composing two bijections of padded positions
+and summing the individual triangle inequalities proves triangle
+for the assignment value. The root cost satisfies triangle
+separately. Symmetry is immediate.
+
+Zero cost has no real-to-dummy matches and has equal vectors
+at all matched vertices. With the fixed roots and leaves this
+gives equality of the multisets of all \(\mu\)-vectors. Theorem~6
+of \cite{source} gives isomorphism. Conversely, an isomorphism
+supplies an alignment of cost zero.
+
+Compute the vectors in reverse topological order. At most
+\(2^v\) paths can run between two specified vertices of a DAG
+on \(v\) vertices, since a path is determined by its subset of
+vertices listed in topological order. Thus the integers have
+\(O(v)\) bits. The padded weight matrix has linear dimension
+in the total number of vertices. A standard cubic assignment
+algorithm \cite{assignment} minimizes its sum. Real pairs at
+cost \(2g\) can be replaced by two gaps of that total cost.
+One may use the earlier tree/hybrid preference as a secondary
+cost on pairs below the cap. Multiplying primary costs by one
+more than the matrix dimension makes each unit of primary cost
+dominate the entire secondary sum.
+
+To produce an isomorphism at zero cost, record the reversible
+reductions of \cite[Sec.~4]{source} on each input. Choose the
+same first applicable label pair in a fixed ordering of \(X\),
+with a fixed priority for the \(T,TR,H,HR\) operations.
+These operations are defined by the parent relations and
+outdegrees at the labelled leaves. Since the graphs are already
+known to be isomorphic, the choices agree and the resulting
+smaller graphs are isomorphic. A reduction removes at least
+one vertex and preserves the class. There is an applicable
+reduction until reaching the unique one- or two-leaf tree.
+
+Read the record backwards to extend its leaf-labelled
+isomorphism. For \(T\) match the restored leaf. For \(TR\)
+also match the vertex restored above the surviving sibling.
+For \(H\) match the hybrid restored above the quasi-sibling
+leaf. For \(HR\) also match the tree vertex restored above
+the other leaf. The inverse arcs are determined by the two
+labels and the reduction type. Each check for an applicable
+operation scans at most all leaf pairs and the graph, so the
+whole procedure is polynomial. This establishes the last claim.
+\end{proof}
+
+The anchored cost separates networks even when some \(\mu\)-vectors
+repeat within a network. For example, a hybrid vertex and its only
+child have the same vector, which is why a generic minimum-weight
+matching at zero need not by itself supply a graph isomorphism.
+
+\section{An overlay of the two graphs}
+
+Given an alignment, place a matched pair of vertices at one
+marked position and leave all unmatched vertices separate. For
+each arc record whether it belongs to the first graph, the second,
+or both after this identification. Record vertex occurrences the
+same way. Since each input injects into the marked positions,
+its graph is recovered by keeping its own vertex and arc
+marks and the leaf labels. Shared arcs are exactly those present
+between a pair of matched endpoints in both inputs. If the score
+is zero, the isomorphism from Theorem~\ref{thm:metric} makes every
+vertex and arc shared. A positive score makes no claim about
+preserving the full ancestor order, and the overlay may contain
+directed cycles after aligning distinct histories.
+
+The implementation accepts arc lists and sink labels, and emits
+the correspondence and a Graphviz drawing description. The example
+uses the semi-binary network with two hybrid vertices and a
+tree vertex whose two children are hybrids, as in
+\cite[Fig.~2]{source}. That input is tree-sibling and fails the
+tree-child condition. Figure~\ref{fig:overlay} gives its overlay
+with a tree using gap cost two.
+
+
+\begin{figure}[ht]
+\centering
+\setlength{\unitlength}{1.15pt}
+\begin{picture}(235,102)
+\color{black!85}
+\qbezier(117,91)(75,82)(34,70)
+\qbezier(117,91)(160,82)(201,70)
+\qbezier(34,66)(23,42)(13,19)
+\qbezier(201,66)(212,42)(222,19)
+\color{blue!75!black}
+\qbezier(117,91)(117,82)(117,70)
+\qbezier(34,66)(51,56)(64,45)
+\qbezier(117,66)(91,56)(64,45)
+\qbezier(117,66)(144,56)(171,45)
+\qbezier(201,66)(184,56)(171,45)
+\qbezier(64,41)(70,30)(73,19)
+\qbezier(171,41)(165,30)(162,19)
+\color{orange!78!black}
+\qbezier(34,66)(42,26)(73,19)
+\qbezier(201,66)(194,26)(162,19)
+\color{black}
+\put(117,93){\circle{4}}
+\put(34,68){\circle{4}}
+\put(201,68){\circle{4}}
+\put(13,17){\circle{4}}
+\put(73,17){\circle{4}}
+\put(162,17){\circle{4}}
+\put(222,17){\circle{4}}
+\color{blue!75!black}
+\put(117,68){\circle{4}}
+\put(62,41){\framebox(4,4){}}
+\put(169,41){\framebox(4,4){}}
+\color{black}
+\put(9,5){$1$}\put(69,5){$2$}\put(158,5){$3$}\put(218,5){$4$}
+\end{picture}
+\caption{Overlay with gap cost \(2\) against the tree \(((1,2),(3,4))\).
+Read arcs downward. Black arcs are shared, blue arcs are network-only
+and orange arcs are tree-only. The two squares are hybrid vertices.
+The root pair costs \(2\) and the three unmatched vertices cost \(6\).}
+\label{fig:overlay}
+\end{figure}
+
+\paragraph{Credits.}
+Gabriel Cardona, Merc\`e Llabr\'es, Francesc Rossell\'o, and Gabriel
+Valiente posed the question. The-Anh Vu-Le directed the Formal
+Phylogenetics investigation.
+
+\raggedright
+\begin{thebibliography}{9}
+\setlength{\itemsep}{0pt}
+\bibitem{source}
+G.~Cardona, M.~Llabr\'es, F.~Rossell\'o, and G.~Valiente.
+A distance metric for a class of tree-sibling phylogenetic networks.
+\emph{Bioinformatics}, 24:1481--1488, 2008.
+\href{https://doi.org/10.1093/bioinformatics/btn231}{doi:10.1093/bioinformatics/btn231}.
+\bibitem{earlier}
+G.~Cardona, F.~Rossell\'o, and G.~Valiente.
+Comparison of tree-child phylogenetic networks.
+\emph{IEEE/ACM Trans.\ Comput.\ Biol.\ Bioinform.}, 6:552--569, 2009.
+\href{https://doi.org/10.1109/TCBB.2007.70270}{doi:10.1109/TCBB.2007.70270}.
+\bibitem{tool}
+G.~Cardona, F.~Rossell\'o, and G.~Valiente.
+A Perl package and an alignment tool for phylogenetic networks.
+\emph{BMC Bioinformatics}, 9:175, 2008.
+\href{https://doi.org/10.1186/1471-2105-9-175}{doi:10.1186/1471-2105-9-175}.
+\bibitem{gospa}
+A.~S.~Rahmathullah, \'{A}.~F.~Garc\'ia-Fern\'andez, and L.~Svensson.
+Generalized optimal sub-pattern assignment metric.
+\emph{International Conference on Information Fusion}, 2017.
+\href{https://doi.org/10.23919/ICIF.2017.8009645}{doi:10.23919/ICIF.2017.8009645}.
+\bibitem{graphgospa}
+J.~Gu, \'{A}.~F.~Garc\'{i}a-Fern\'{a}ndez, R.~E.~Firth, and L.~Svensson.
+Graph GOSPA metric: A metric to measure the discrepancy between graphs of different sizes.
+\emph{IEEE Transactions on Signal Processing}, 2024.
+\href{https://doi.org/10.1109/TSP.2024.3449091}{DOI}.
+\bibitem{assignment}
+M.~S.~Hung and W.~O.~Rom.
+Solving the assignment problem by relaxation.
+\emph{Operations Research}, 28:969--982, 1980.
+\href{https://doi.org/10.1287/opre.28.4.969}{doi:10.1287/opre.28.4.969}.
+\end{thebibliography}
+\end{document}

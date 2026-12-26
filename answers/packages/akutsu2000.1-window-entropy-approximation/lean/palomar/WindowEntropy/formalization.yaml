@@ -1,8 +1,15 @@
 version: v0.4
 project:
-  name: A multiplicative guarantee for bounded-window local alignment under information content
-  description: PSD sign rounding for abstract gapless strings scored by average column relative entropy,
-    with a ratio depending on the maximum row window count.
+  name: Approximation limits for gapless local alignment under information content
+  description: Replicating left vertices bounds self correlations. A separator of full window width limits every
+    shifted choice to a single data region. Pairs of distinct prime periods have small correlation on arbitrary
+    subintervals. The right labels maximizing the replicated frequencies bound all agreeing pairs by the Label
+    Cover value times the perfect collision count. The integer sum of squared sign imbalances distinguishes
+    the gap even for expected guarantees. The external hardness input is Theorem 33 of Hoefer, Manurangsi and
+    Psomas. A polynomial-time constant approximation for pure average information content implies P = NP for
+    a deterministic guarantee and RP = NP for an expected guarantee. The construction uses actual contiguous
+    windows, equal lengths and a fixed binary background. Pseudocounts and gapped alignments are outside the
+    model.
   authors:
   - Formal Phylogenetics project
   responsible_maintainers:
@@ -16,11 +23,15 @@ classification:
   - 68W25
   - 68R15
 sources:
-- title: A multiplicative guarantee for bounded-window local alignment under information content
+- title: Approximation limits for gapless local alignment under information content
   type: original-proof
-  location: docs/paper.pdf
-  relationship: other
-  note: Information bounds, Walsh sign embedding and feasible directional decoding.
+  location: ../../../docs/paper.pdf
+  relationship: formalizes
+  note: Lean proves the finite binary reduction for right-regular projection games, existence of parameters,
+    score separation for every legal offset and the random-tape threshold test. It proves the quadratic bounds,
+    Walsh identities, directional decoding, column comparison and transfer from a quadratic machine. Label Cover
+    hardness, polynomial size and runtime, SDP optimization and hyperplane rounding are manuscript arguments.
+    The machine existence propositions in MachineGoals are unproved and outside the registered theorem list.
 - title: On approximation algorithms for local multiple alignment
   type: article
   id: doi:10.1145/332306.332311
@@ -49,90 +60,160 @@ sources:
   relationship: background
   note: PSD Grothendieck rounding guarantee.
   author_endorsement: not-contacted
+- title: Algorithmic persuasion with evidence
+  type: article
+  id: doi:10.1145/3696470
+  relationship: background
+  note: Theorem 33, the external Label Cover gap.
+  author_endorsement: not-contacted
+- title: On the Turing model complexity of interior point methods for semidefinite programming
+  type: article
+  id: arxiv:1507.03549
+  relationship: background
+  note: Theorem 1.1, rational optimization.
+  author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: Draft, uncompiled. Eight analytic or algorithmic obligations remain among thirteen interface targets.
-  sorry_count: 8
+  scope: Lean proves the finite binary reduction for right-regular projection games, existence of parameters,
+    score separation for every legal offset and the random-tape threshold test. It proves the quadratic bounds,
+    Walsh identities, directional decoding, column comparison and transfer from a quadratic machine. Label Cover
+    hardness, polynomial size and runtime, SDP optimization and hyperplane rounding are manuscript arguments.
+    The machine existence propositions in MachineGoals are unproved and outside the registered theorem list.
+    A polynomial-time constant approximation for pure average information content implies P = NP for a deterministic
+    guarantee and RP = NP for an expected guarantee. The construction uses actual contiguous windows, equal
+    lengths and a fixed binary background. Pseudocounts and gapped alignments are outside the model.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
     models:
     - GPT-6 family
     framework: OpenAI Codex
-    tool_setup: One coordinating agent and one research agent using the formalize-math-paper skill.
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
     cost:
       wall_time: not tracked by phase
       spend_usd: not tracked
       hardware: local machine
-    prompting_notes: Prioritize old theoretical catalogue questions, search primary literature, write the
-      full mathematics and a faithful Lean draft.
+    prompting_notes: Approximation limits for gapless local alignment under information content
   spend_usd: not tracked
-  notes: The research agent wrote the draft and implementation. See docs/CREDITS.md.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 fidelity:
-  divergences: The full approximation statements refer to actual legal substring choices, expected information
-    and a finite random-tape polynomial machine. The proofs of eight statements are pending, including numerical
-    optimization and rounding. The five other draft proofs have not been checked by a Lean kernel.
+  divergences: Lean proves the finite binary reduction for right-regular projection games, existence of parameters,
+    score separation for every legal offset and the random-tape threshold test. It proves the quadratic bounds,
+    Walsh identities, directional decoding, column comparison and transfer from a quadratic machine. Label Cover
+    hardness, polynomial size and runtime, SDP optimization and hyperplane rounding are manuscript arguments.
+    The machine existence propositions in MachineGoals are unproved and outside the registered theorem list.
+    A polynomial-time constant approximation for pure average information content implies P = NP for a deterministic
+    guarantee and RP = NP for an expected guarantee. The construction uses actual contiguous windows, equal
+    lengths and a fixed binary background. Pseudocounts and gapped alignments are outside the model.
 review:
-  status: self-assessed
-  reviewers:
-  - Codex coordinating agent
-  - Codex research agent
-  notes: Mathematical statement review and package preflights. No Lean kernel checks.
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
   namespace: WindowEntropyChallenge
+  status: lean-verified
   statements:
-  - source: Theorem 1
-    lean: WindowEntropyChallenge.divergence_phi
+  - lean: WindowEntropyChallenge.divergence_phi
     module: WindowEntropy.Solution
-    status: draft-uncompiled
-  - source: Theorem 1
-    lean: WindowEntropyChallenge.scalar_bounds
+    status: lean-verified
+    source: Section 1, quadratic comparison
+  - lean: WindowEntropyChallenge.scalar_bounds
     module: WindowEntropy.Solution
-    status: draft-uncompiled
-  - source: Theorem 1
-    lean: WindowEntropyChallenge.kl_bounds
+    status: lean-verified
+    source: Section 1, quadratic comparison
+  - lean: WindowEntropyChallenge.kl_bounds
     module: WindowEntropy.Solution
-    status: draft-uncompiled
-  - source: Theorem 1
-    lean: WindowEntropyChallenge.binary_bounds
+    status: lean-verified
+    source: Section 1, quadratic comparison
+  - lean: WindowEntropyChallenge.binary_bounds
     module: WindowEntropy.Solution
-    status: draft-uncompiled
-  - source: Theorem 2
-    lean: WindowEntropyChallenge.walsh_point
+    status: lean-verified
+    source: Section 1, quadratic comparison
+  - lean: WindowEntropyChallenge.walsh_point
     module: WindowEntropy.Solution
-    status: draft-uncompiled
-  - source: Theorem 2
-    lean: WindowEntropyChallenge.affine_coefficients
+    status: lean-verified
+    source: Section 3, directional decoding
+  - lean: WindowEntropyChallenge.affine_coefficients
     module: WindowEntropy.Solution
-    status: draft-uncompiled
-  - source: Theorem 2
-    lean: WindowEntropyChallenge.support_bound
+    status: lean-verified
+    source: Section 3, directional decoding
+  - lean: WindowEntropyChallenge.support_bound
     module: WindowEntropy.Solution
-    status: draft-uncompiled
-  - source: Theorem 2
-    lean: WindowEntropyChallenge.projected_energy
+    status: lean-verified
+    source: Section 3, directional decoding
+  - lean: WindowEntropyChallenge.projected_energy
     module: WindowEntropy.Solution
-    status: draft-uncompiled
-  - source: Theorem 2
-    lean: WindowEntropyChallenge.orthogonal_row_mass
+    status: lean-verified
+    source: Section 3, directional decoding
+  - lean: WindowEntropyChallenge.orthogonal_row_mass
     module: WindowEntropy.Solution
-    status: draft-uncompiled
-  - source: Theorem 2
-    lean: WindowEntropyChallenge.directional_decoder
+    status: lean-verified
+    source: Section 3, directional decoding
+  - lean: WindowEntropyChallenge.directional_decoder
     module: WindowEntropy.Solution
-    status: draft-uncompiled
-  - source: Theorem 3
-    lean: WindowEntropyChallenge.entropy_approx
+    status: lean-verified
+    source: Section 3, directional decoding
+  - lean: WindowEntropyChallenge.correlation
     module: WindowEntropy.Solution
-    status: draft-uncompiled
-  - source: Theorem 3
-    lean: WindowEntropyChallenge.two_binary
+    status: lean-verified
+    source: Section 2, binary reduction and finite threshold test
+  - lean: WindowEntropyChallenge.primes_code
     module: WindowEntropy.Solution
-    status: draft-uncompiled
-  - source: Theorem 4
-    lean: WindowEntropyChallenge.column_guarantee
+    status: lean-verified
+    source: Section 2, binary reduction and finite threshold test
+  - lean: WindowEntropyChallenge.parameters
     module: WindowEntropy.Solution
-    status: draft-uncompiled
+    status: lean-verified
+    source: Section 2, binary reduction and finite threshold test
+  - lean: WindowEntropyChallenge.power_information
+    module: WindowEntropy.Solution
+    status: lean-verified
+    source: Section 2, binary reduction and finite threshold test
+  - lean: WindowEntropyChallenge.entropy_gap
+    module: WindowEntropy.Solution
+    status: lean-verified
+    source: Section 2, binary reduction and finite threshold test
+  - lean: WindowEntropyChallenge.binary_reduction
+    module: WindowEntropy.Solution
+    status: lean-verified
+    source: Section 2, binary reduction and finite threshold test
+  - lean: WindowEntropyChallenge.threshold_no
+    module: WindowEntropy.Solution
+    status: lean-verified
+    source: Section 2, binary reduction and finite threshold test
+  - lean: WindowEntropyChallenge.threshold_yes
+    module: WindowEntropy.Solution
+    status: lean-verified
+    source: Section 2, binary reduction and finite threshold test
+  - lean: WindowEntropyChallenge.information_energy
+    module: WindowEntropy.Solution
+    status: lean-verified
+    source: Section 1, quadratic comparison
+  - lean: WindowEntropyChallenge.binary_energy
+    module: WindowEntropy.Solution
+    status: lean-verified
+    source: Section 1, quadratic comparison
+  - lean: WindowEntropyChallenge.expected_transfer
+    module: WindowEntropy.Solution
+    status: lean-verified
+    source: Section 3, conditional transfer of the quadratic approximation fraction
+  - lean: WindowEntropyChallenge.machine_transfer
+    module: WindowEntropy.Solution
+    status: lean-verified
+    source: Section 3, conditional transfer of the quadratic approximation fraction
+  - lean: WindowEntropyChallenge.column_order
+    module: WindowEntropy.Solution
+    status: lean-verified
+    source: Section 3, fixed alphabet
+  - lean: WindowEntropyChallenge.column_ratio
+    module: WindowEntropy.Solution
+    status: lean-verified
+    source: Section 3, fixed alphabet
 acknowledgements: Lean 4 and Mathlib.

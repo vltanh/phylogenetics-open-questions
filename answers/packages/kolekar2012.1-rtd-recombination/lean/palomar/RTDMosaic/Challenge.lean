@@ -13,13 +13,13 @@ end Base
 
 abbrev DNA := List Base
 
-def prefix : DNA → DNA → Bool
+def «prefix» : DNA → DNA → Bool
   | [], _ => true
   | _ :: _, [] => false
-  | a :: u, b :: v => decide (a = b) && prefix u v
+  | a :: u, b :: v => decide (a = b) && «prefix» u v
 
 def literalStarts (s w : DNA) : List ℕ :=
-  (List.range s.length).filter fun p => prefix w (s.drop p)
+  (List.range s.length).filter fun p => «prefix» w (s.drop p)
 
 def greedyFrom (k ready : ℕ) : List ℕ → List ℕ
   | [] => []
@@ -84,7 +84,7 @@ def offset (d : ℕ) (ps : List ℕ) : List ℕ := ps.map (d + ·)
 def interval (b n : ℕ) : List ℕ := offset b (List.range n)
 
 def progression (b q k : ℕ) : List ℕ := (List.range q).map (fun j => b+j*k)
-def rawRun (n k : ℕ) : List ℕ := if k≤n then interval 0 (n-k+1) else []
+def rawRun (n k : ℕ) : List ℕ := if k ≤ n then interval 0 (n-k+1) else []
 
 def lastPos : List ℕ → ℕ
   | [] => 0
@@ -111,7 +111,7 @@ def SameRunData (as bs : List ℕ) : Prop :=
   (as.dropLast : Multiset ℕ) = (bs.dropLast : Multiset ℕ)
 
 def ShortEqual (K : ℕ) (s t : DNA) : Prop :=
-  ∀ w : DNA, w.length≤K → returnHistogram s w = returnHistogram t w
+  ∀ w : DNA, w.length ≤ K → returnHistogram s w = returnHistogram t w
 
 def pRuns (s t : ℕ) : List ℕ := [s,s,t,s,t,s]
 def qRuns (s t : ℕ) : List ℕ := [s,t,s,t,s,s]
@@ -146,34 +146,34 @@ theorem window_train_cons (L a p k : ℕ) (as : List ℕ)
   sorry
 
 theorem histogram_a (L k : ℕ) (as : List ℕ)
-    (hk : 0<k) (hL : k≤L) (ha : ∀ a∈as,k≤a) :
+    (hk : 0<k) (hL : k ≤ L) (ha : ∀ a∈as,k ≤ a) :
     returnHistogram (train L as) (List.replicate k Base.A) = formulaA L k as := by
   sorry
 
 theorem histogram_c (L k : ℕ) (as : List ℕ)
-    (hk : 0<k) (hL : k≤L) (ha : ∀ a∈as,k≤a) :
+    (hk : 0<k) (hL : k ≤ L) (ha : ∀ a∈as,k ≤ a) :
     returnHistogram (train L as) (List.replicate k Base.C) = formulaC L k as := by
   sorry
 
 theorem histogram_ca (L u v : ℕ) (as : List ℕ)
-    (hu : 0<u) (hv : 0<v) (hL : u+v≤L) (ha : ∀ a∈as,u+v≤a) :
+    (hu : 0<u) (hv : 0<v) (hL : u+v ≤ L) (ha : ∀ a∈as,u+v ≤ a) :
     returnHistogram (train L as) (List.replicate u Base.C ++ List.replicate v Base.A) =
       formulaCA L (u+v) as := by
   sorry
 
 theorem histogram_ac (L u v : ℕ) (as : List ℕ)
-    (hu : 0<u) (hv : 0<v) (hL : u+v≤L) (ha : ∀ a∈as,u+v≤a) :
+    (hu : 0<u) (hv : 0<v) (hL : u+v ≤ L) (ha : ∀ a∈as,u+v ≤ a) :
     returnHistogram (train L as) (List.replicate u Base.A ++ List.replicate v Base.C) =
       formulaAC L (u+v) as := by
   sorry
 
 theorem histogram_other (L : ℕ) (as : List ℕ) (w : DNA)
-    (hw : w ≠ []) (hL : w.length≤L) (ha : ∀ a∈as,w.length≤a)
+    (hw : w ≠ []) (hL : w.length ≤ L) (ha : ∀ a∈as,w.length ≤ a)
     (hnot : ¬simpleWord w) : returnHistogram (train L as) w = 0 := by
   sorry
 
 theorem short_profile_fibre (K L : ℕ) (as bs : List ℕ)
-    (hK : 2≤K) (hL : K≤L) (ha : ∀ a∈as,K≤a) (hb : ∀ b∈bs,K≤b) :
+    (hK : 2 ≤ K) (hL : K ≤ L) (ha : ∀ a∈as,K ≤ a) (hb : ∀ b∈bs,K ≤ b) :
     ShortEqual K (train L as) (train L bs) ↔ SameRunData as bs := by
   sorry
 
@@ -182,7 +182,7 @@ theorem interior_permutation_data (first last : ℕ) (xs ys : List ℕ)
   sorry
 
 theorem arbitrary_bound_mosaic_profiles (K L s t : ℕ)
-    (hL : K≤L) (hs : K≤s) (ht : K≤t) :
+    (hL : K ≤ L) (hs : K ≤ s) (ht : K ≤ t) :
     ShortEqual K (train L (pRuns s t)) (train L (rRuns s t)) ∧
     ShortEqual K (train L (qRuns s t)) (train L (rRuns s t)) := by
   sorry
@@ -197,7 +197,7 @@ theorem family_single_crossover (K : ℕ) :
     familyR K = (familyP K).take (7*K+1) ++ (familyQ K).drop (7*K+1) := by
   sorry
 
-theorem family_novel (K : ℕ) (hK : 1≤K) :
+theorem family_novel (K : ℕ) (hK : 1 ≤ K) :
     familyR K ≠ familyP K ∧ familyR K ≠ familyQ K := by
   sorry
 
@@ -251,7 +251,7 @@ theorem suffix_boundary_summary (k b : ℕ) (ps : List ℕ) :
   sorry
 
 theorem prefix_summary_extend (k p q : ℕ) (ps : List ℕ)
-    (hq : lastPos (p::ps)+k≤q) :
+    (hq : lastPos (p::ps)+k ≤ q) :
     moments (returnGaps k ((p::ps) ++ [q])) =
       addGap (q-(lastPos (p::ps)+k)) (moments (returnGaps k (p::ps))) := by
   sorry

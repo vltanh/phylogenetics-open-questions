@@ -3,7 +3,7 @@ module
 at 69ca9b02c30a9b7a2593288020e178e18f3c72f2 (Apache-2.0). -/
 public import Mathlib
 
-public noncomputable section
+@[expose] public noncomputable section
 namespace CPMoments
 open scoped BigOperators
 inductive Model where | uniform | yule

@@ -1,0 +1,5 @@
+# Ancestral configurations for nonmatching gene and species trees
+
+For any internal species vertex with child label sets $A$ and $B$, a possible configuration consists of one pure-clade frontier from each side. Each side count is the product of the frontier counts within its maximal contained gene clades. Sum the products over internal species vertices to obtain the total. For a fixed species tree, the gene trees maximizing the root count match its root split and have maximizing subtree shapes on each side. [Disanto and Rosenberg, Section 6](https://doi.org/10.1089/cmb.2016.0159) · [Enumeration and extremum](../../../answers/packages/lappo2021.1-frontier-counts/README.md)
+
+Lean proves the finite pure-clade count-product formulas. Direct lineage-merger enumeration checks the same product for sides at internal vertices as well as root splits. The biological realization and fixed-species maximum are mathematical arguments. [Frontier proof](../../../answers/packages/lappo2021.1-frontier-counts/lean/FrontierHistories/Fronts.lean) · [Exact replay](../../../answers/packages/lappo2021.1-frontier-counts/checks/verify.py)

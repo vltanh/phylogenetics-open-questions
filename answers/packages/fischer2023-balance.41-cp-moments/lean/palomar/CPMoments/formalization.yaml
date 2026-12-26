@@ -1,7 +1,10 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: Exact Colijn–Plazzotta moments without enumerating the target shapes
-  description: Finite cumulative-moment algorithm, third-highest rank and the second asymptotic terms.
+  description: Exact finite open-gap, point-boundary, parent-cut and normalization identities, rank bounds
+    by height, leading-rank witnesses, conditional remaining-moment bounds, and the exact variance residual
+    identity.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -16,86 +19,180 @@ classification:
   - 05C05
 sources:
 - title: Exact Colijn–Plazzotta moments without enumerating the target shapes
-  type: other
-  relationship: other
-  location: ../../../docs/paper.pdf
+  type: original-proof
+  relationship: formalizes
+  location: docs/paper.pdf
 - title: Tree Balance Indices, Chapter 21
   type: book
   relationship: background
   id: doi:10.1007/978-3-031-39800-1_21
-- title: Tree Height and the Asymptotic Mean of the Colijn–Plazzotta Rank of Unlabeled Binary Rooted
-    Trees
+  location: Chapter 21, fact sheet, p. 243
+  note: Asks for exact mean and variance under Yule and uniform labelled sampling.
+- title: Tree Height and the Asymptotic Mean of the Colijn–Plazzotta Rank of Unlabeled Binary Rooted Trees
   type: article
   relationship: adapts
   id: doi:10.1007/s11538-025-01538-7
+  location: Section 2, Lemmas 1 and 9, Theorem 10, and Sections 7–8
+  note: Defines the two sampling laws, establishes first-order asymptotics and asks for the exact finite moments.
 - title: A metric on phylogenetic tree shapes
   type: article
   relationship: background
   id: doi:10.1093/sysbio/syx046
+  location: Methods, tree ranking
+  note: Defines the rank recursion with leaf rank one.
 - title: On fast multiplication of polynomials over arbitrary algebras
   type: article
   relationship: background
   id: doi:10.1007/BF01178683
 related_formalizations: []
 status:
-  scope: 9 uncompiled compared statements, with 9 explicit holes in implementation proofs.
-  sorry_count: 9
+  scope: Exact finite open-gap, point-boundary, parent-cut and normalization identities, rank bounds by height,
+    leading-rank witnesses, conditional remaining-moment bounds, and the exact variance residual identity.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6
     framework: OpenAI Codex
-    tool_setup: Original sources, mathematical derivation, exact arithmetic, TeX rendering, and static
-      source inspection.
-  notes: The maintainer requested this project. Contribution and review details appear in docs/CREDITS.md.
 fidelity:
-  divergences: The tree model preserves both sampling weights. The comparator covers the cut updates,
-    finite normalization, support order and two-term expansions. The arithmetic complexity proof is in
-    the manuscript; exact packed convolution is implemented in Python.
+  divergences: The paper establishes the global extremal ordering, probability ratios, asymptotic limits and
+    arithmetic operation bound. Lean verifies the finite identities named in the alignment.
 review:
-  status: agent-reviewed
+  status: source reviewed and kernel verified
   reviewers:
-  - OpenAI Codex coordinating agent
-  notes: Source inspection, mathematical review and executable checks are recorded in docs/REPORT.md.
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted all 31 scoped statements.
 alignment:
-  namespace: CPMomentsChallenge
+  namespace: CPMoments
   statements:
-  - source: Theorem 1, open interval update with one small daughter.
-    lean: CPMomentsChallenge.openGap
+  - lean: CPMoments.h_succ
+    source: Theorem 1, rank order and decomposition by ordered splits, h succ
     module: CPMoments.Solution
-    status: stated
-  - source: Theorem 1, maximum is the cut atom and the smaller rank is bounded.
-    lean: CPMomentsChallenge.pointBoundary
+    status: proved
+  - lean: CPMoments.h_monotone
+    source: Theorem 1, rank order and decomposition by ordered splits, h monotone
     module: CPMoments.Solution
-    status: stated
-  - source: Theorem 1, split transfer at a parent cut identified by both daughter cut coordinates.
-    lean: CPMomentsChallenge.parentCut
+    status: proved
+  - lean: CPMoments.h_strict
+    source: Theorem 1, rank order and decomposition by ordered splits, h strict
     module: CPMoments.Solution
-    status: stated
-  - source: Theorem 1, final normalization of raw moment tables for exact mean and variance.
-    lean: CPMomentsChallenge.finiteMoments
+    status: proved
+  - lean: CPMoments.size_positive
+    source: Theorem 1, rank order and decomposition by ordered splits, size positive
     module: CPMoments.Solution
-    status: stated
-  - source: Theorem 2, support and complete ordering of the three largest ranks.
-    lean: CPMomentsChallenge.threeLargest
+    status: proved
+  - lean: CPMoments.rank_positive
+    source: Theorem 1, rank order and decomposition by ordered splits, rank positive
     module: CPMoments.Solution
-    status: stated
-  - source: Theorem 2, second-shape probabilities under both models.
-    lean: CPMomentsChallenge.secondProbability
+    status: proved
+  - lean: CPMoments.combine_parent_cut
+    source: Theorem 1, rank order and decomposition by ordered splits, combine parent cut
     module: CPMoments.Solution
-    status: stated
-  - source: Theorem 2, finite error after two extremal terms.
-    lean: CPMomentsChallenge.finiteRemainder
+    status: proved
+  - lean: CPMoments.size_of_mem
+    source: Theorem 1, rank order and decomposition by ordered splits, size of mem
     module: CPMoments.Solution
-    status: stated
-  - source: Theorem 2, two-term positive moment asymptotics.
-    lean: CPMomentsChallenge.momentCorrection
+    status: proved
+  - lean: CPMoments.mem_at_size
+    source: Theorem 1, rank order and decomposition by ordered splits, mem at size
     module: CPMoments.Solution
-    status: stated
-  - source: Theorem 2, explicit next-order variance asymptotic.
-    lean: CPMomentsChallenge.varianceCorrection
+    status: proved
+  - lean: CPMoments.sum_forks
+    source: Theorem 1, rank order and decomposition by ordered splits, sum forks
     module: CPMoments.Solution
-    status: stated
+    status: proved
+  - lean: CPMoments.star_on
+    source: Theorem 1, exact finite cumulative-moment updates, star on
+    module: CPMoments.Solution
+    status: proved
+  - lean: CPMoments.star_on_as_pairs
+    source: Theorem 1, exact finite cumulative-moment updates, star on as pairs
+    module: CPMoments.Solution
+    status: proved
+  - lean: CPMoments.rank_mem_cuts
+    source: Theorem 1, exact finite cumulative-moment updates, rank mem cuts
+    module: CPMoments.Solution
+    status: proved
+  - lean: CPMoments.openGap
+    source: Theorem 1, exact finite cumulative-moment updates, openGap
+    module: CPMoments.Solution
+    status: proved
+  - lean: CPMoments.star_scale_add
+    source: Theorem 1, exact finite cumulative-moment updates, star scale add
+    module: CPMoments.Solution
+    status: proved
+  - lean: CPMoments.star_fixed
+    source: Theorem 1, exact finite cumulative-moment updates, star fixed
+    module: CPMoments.Solution
+    status: proved
+  - lean: CPMoments.pointBoundary
+    source: Theorem 1, exact finite cumulative-moment updates, pointBoundary
+    module: CPMoments.Solution
+    status: proved
+  - lean: CPMoments.finiteMoments
+    source: Theorem 1, exact finite cumulative-moment updates, finiteMoments
+    module: CPMoments.Solution
+    status: proved
+  - lean: CPMoments.parentCut
+    source: Theorem 1, exact finite cumulative-moment updates, parentCut
+    module: CPMoments.Solution
+    status: proved
+  - lean: CPMoments.catHeight_succ
+    source: Theorem 2, rank bounds and witnesses for the three extremal ranks, catHeight succ
+    module: CPMoments.Solution
+    status: proved
+  - lean: CPMoments.g_monotone
+    source: Theorem 2, rank bounds and witnesses for the three extremal ranks, g monotone
+    module: CPMoments.Solution
+    status: proved
+  - lean: CPMoments.catHeight_pos
+    source: Theorem 2, rank bounds and witnesses for the three extremal ranks, catHeight pos
+    module: CPMoments.Solution
+    status: proved
+  - lean: CPMoments.catHeight_mono
+    source: Theorem 2, rank bounds and witnesses for the three extremal ranks, catHeight mono
+    module: CPMoments.Solution
+    status: proved
+  - lean: CPMoments.rank_height_interval
+    source: Theorem 2, rank bounds and witnesses for the three extremal ranks, rank height interval
+    module: CPMoments.Solution
+    status: proved
+  - lean: CPMoments.graftOne_rank
+    source: Theorem 2, rank bounds and witnesses for the three extremal ranks, graftOne rank
+    module: CPMoments.Solution
+    status: proved
+  - lean: CPMoments.iterated_graft_size_rank
+    source: Theorem 2, rank bounds and witnesses for the three extremal ranks, iterated graft size rank
+    module: CPMoments.Solution
+    status: proved
+  - lean: CPMoments.leading_seeds
+    source: Theorem 2, rank bounds and witnesses for the three extremal ranks, leading seeds
+    module: CPMoments.Solution
+    status: proved
+  - lean: CPMoments.leading_ranks_attained
+    source: Theorem 2, rank bounds and witnesses for the three extremal ranks, leading ranks attained
+    module: CPMoments.Solution
+    status: proved
+  - lean: CPMoments.leading_ranks_strict
+    source: Theorem 2, rank bounds and witnesses for the three extremal ranks, leading ranks strict
+    module: CPMoments.Solution
+    status: proved
+  - lean: CPMoments.raw_two_atoms
+    source: Theorem 2, moment remainder bounds conditional on the support cutoff and exact variance decomposition,
+      raw two atoms
+    module: CPMoments.Solution
+    status: proved
+  - lean: CPMoments.finiteRemainder_of_rank_cut
+    source: Theorem 2, moment remainder bounds conditional on the support cutoff and exact variance decomposition,
+      finiteRemainder of rank cut
+    module: CPMoments.Solution
+    status: proved
+  - lean: CPMoments.variance_residual_identity
+    source: Theorem 2, moment remainder bounds conditional on the support cutoff and exact variance decomposition,
+      variance residual identity
+    module: CPMoments.Solution
+    status: proved

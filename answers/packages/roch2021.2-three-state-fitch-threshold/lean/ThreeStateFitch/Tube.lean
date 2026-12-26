@@ -1,10 +1,11 @@
 import ThreeStateFitch.TubeData
+import ThreeStateFitch.DenseEvaluation
+import ThreeStateFitch.FrameChecks
 import ThreeStateFitch.Model
 import ThreeStateFitch.Cone
 
 /-! A finite exact certificate for the real, leaf-generated stochastic orbit.
-The certificate is computational rational data; all semantic bridges are proved
-here. These are source-reviewed uncompiled proof drafts. -/
+The certificate bounds the transformed recurrence by exact rational arithmetic. -/
 namespace ThreeStateFitch.Tube
 noncomputable section
 
@@ -12,7 +13,7 @@ lemma eval_affinePolys (A : QMatrix) (f : Frame) (s : ℝ) (u : Fin 4 → ℝ)
     (i : Fin 4) :
     PolynomialBox.eval (affinePolys A f i) (boxVariables s u)=affine A f s u i := by
   simp [affinePolys,sumFour,PolynomialBox.eval_add,PolynomialBox.eval_scale,
-    PolynomialBox.eval_const,PolynomialBox.eval_variable,boxVariables,affine,matVec]
+    PolynomialBox.eval_const,PolynomialBox.eval_variable,boxVariables,affine,matVec,add_assoc]
 
 lemma eval_nextPolys (A : QMatrix) (f : Frame) (s : ℝ) (u : Fin 4 → ℝ)
     (i : Fin 4) :
@@ -21,7 +22,7 @@ lemma eval_nextPolys (A : QMatrix) (f : Frame) (s : ℝ) (u : Fin 4 → ℝ)
   fin_cases i <;>
     simp [nextPolys,reducedNext,PolynomialBox.eval_add,PolynomialBox.eval_scale,
       PolynomialBox.eval_mul,PolynomialBox.eval_const,PolynomialBox.eval_variable,
-      eval_affinePolys,channelPoly,boxVariables] <;> ring
+      eval_affinePolys,channelPoly] <;> simp [boxVariables] <;> ring
 
 lemma eval_transformedPolys (A B : QMatrix) (f g : Frame)
     (s : ℝ) (u : Fin 4 → ℝ) (i : Fin 4) :
@@ -30,9 +31,9 @@ lemma eval_transformedPolys (A B : QMatrix) (f g : Frame)
         ((thetaCenter:ℝ)+(thetaHalfwidth:ℝ)*s) (affine A f s u))) i := by
   simp [transformedPolys,sumFour,PolynomialBox.eval_add,PolynomialBox.eval_scale,
     PolynomialBox.eval_const,PolynomialBox.eval_variable,eval_nextPolys,
-    matVec,residual,boxVariables] <;> ring
+    matVec,residual] <;> simp [boxVariables] <;> ring
 
-/-- Both matrices are exact rational literals, not numerical inverses. -/
+/-- The rational matrices compose to the identity over the reals. -/
 lemma basis_inverse (v : Fin 4 → ℝ) : matVec basis (matVec inverseBasis v)=v := by
   funext i
   fin_cases i <;> norm_num [matVec,basis,inverseBasis] <;> ring
@@ -40,13 +41,44 @@ lemma basis_inverse (v : Fin 4 → ℝ) : matVec basis (matVec inverseBasis v)=v
 lemma first_frame : frames 0 =
     ⟨![1/3,0,1,0],![0,0,0,0],![0,0,0,0]⟩ := rfl
 
-/-- All 117 transitions, including the invariant last frame, are exact rational
-checks. `decide` uses kernel reduction; no native evaluation axiom is introduced.
-This declaration is a draft and has not been executed by Lean. -/
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
+lemma unpack_frames (i : Fin 117) : unpack (packedFrames i) = frames i := by
+  have ext : ∀ f g : Frame, f.center = g.center → f.slope = g.slope →
+      f.radius = g.radius → f = g := by
+    rintro ⟨a,b,c⟩ ⟨x,y,z⟩ h₁ h₂ h₃
+    dsimp only at h₁ h₂ h₃
+    subst x; subst y; subst z; rfl
+  exact ext _ _ (funext fun j => ((row_checked i).1 j).1)
+    (funext fun j => ((row_checked i).1 j).2.1)
+    (funext fun j => ((row_checked i).1 j).2.2.1)
+
+lemma packed_step (f g : PackedFrame) (j : Fin 4)
+    (h : normInt (output f g j) f ≤ scaledLimit g j) :
+    PolynomialBox.radiusNorm
+      (PolynomialBox.normalize (transformedPolys basis inverseBasis (unpack f) (unpack g) j))
+      (boxRadii (unpack f)) ≤ (unpack g).radius j := by
+  have he : ∀ x, PolynomialBox.eval
+      (transformedPolys basis inverseBasis (unpack f) (unpack g) j) x =
+      PolynomialBox.eval (dense (output f g j)) x := by
+    intro x
+    let u : Fin 4 → ℝ := fun k => x k.succ
+    have hx : x = boxVariables (x 0) u := by
+      funext k
+      fin_cases k <;> rfl
+    rw [hx,eval_transformedPolys]
+    symm
+    fin_cases j
+    · exact output_eval0 f g (x 0) u
+    · exact output_eval1 f g (x 0) u
+    · exact output_eval2 f g (x 0) u
+    · exact output_eval3 f g (x 0) u
+  rw [PolynomialBox.norm_unique _ _ _ (dense_nodup _) he]
+  exact bound_sound _ _ _ _ h
+
 theorem certificate_valid : Certificate basis inverseBasis frames := by
-  decide
+  refine ⟨fun i j => ((row_checked i).1 j).2.2.2, ?_, fun i => (row_checked i).2.2⟩
+  intro i j
+  rw [← unpack_frames i,← unpack_frames (advance i)]
+  exact packed_step _ _ _ ((row_checked i).2.1 j)
 
 lemma step_sound (f g : Frame) (s : ℝ) (u : Fin 4 → ℝ)
     (hs : |s| ≤ 1) (hu : ∀ i, |u i| ≤ (f.radius i:ℝ))
@@ -81,8 +113,8 @@ lemma step_sound (f g : Frame) (s : ℝ) (u : Fin 4 → ℝ)
     dsimp [residual]
     ring
 
-lemma lower_product (a b R : ℝ) (hb : |b| ≤ R) : -|a|*R ≤ a*b := by
-  have h : |a*b| ≤ |a|*R := by
+lemma lower_product (a b R : ℝ) (hb : |b| ≤ R) : -|a| * R ≤ a*b := by
+  have h : |a*b| ≤ |a| * R := by
     rw [abs_mul]
     exact mul_le_mul_of_nonneg_left hb (abs_nonneg a)
   have h' := (abs_le.mp h).1
@@ -117,7 +149,7 @@ lemma parameter_representation {θ : ℝ} (hlo : 19/25 ≤ θ) (hhi : θ ≤ 61/
     ring
 
 /-- The actual normalized five-coordinate trajectory lies in the successive
-certified frames; the final frame repeats forever. -/
+certified frames. The final frame repeats forever. -/
 theorem certified_trajectory {θ s : ℝ}
     (hθ : 0 ≤ θ) (hθ' : θ ≤ 1) (hs : |s| ≤ 1)
     (hparam : θ=(thetaCenter:ℝ)+(thetaHalfwidth:ℝ)*s) (n : ℕ) :
@@ -161,7 +193,9 @@ theorem parameter_interval_accuracy {θ : ℝ}
   have hb := Tube.frame_accuracy Tube.basis (Tube.frames (Tube.frameIndex n)) s u hs hu
   have hcert : (9/20:ℝ) ≤
       (Tube.frameAccuracyLower Tube.basis (Tube.frames (Tube.frameIndex n)):ℝ) := by
-    exact_mod_cast Tube.certificate_valid.2.2 (Tube.frameIndex n)
+    have h := Rat.cast_le (K := ℝ) |>.mpr (Tube.certificate_valid.2.2 (Tube.frameIndex n))
+    norm_num at h
+    exact h
   have hn := (trajectory_good hθ hθ' n).1.2.2.2.2.2
   rw [treeLaw_eq,accuracy_formula hn]
   have hd := congrFun heq 2

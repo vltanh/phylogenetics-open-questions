@@ -2,6 +2,7 @@
 """Independent literal-alignment checks of reduction and certifier witnesses."""
 from itertools import combinations
 import random
+import json
 from certify import (certify, observations, pair, reduction, canonical_partition,
                      order_partition, greedy_certificate)
 
@@ -56,7 +57,7 @@ for n in range(2, 5):
                 assert len(q) >= x["offset"] + len(projected)
                 assert len(q) >= x["offset"] + best
             arbitrary += 1
-        greedy = greedy_certificate(lengths, columns)
+        greedy = greedy_certificate(lengths, json.loads(json.dumps(columns)))
         assert greedy["count"] >= x["offset"] + best
         graphs += 1
 
@@ -66,7 +67,17 @@ assert not x["identified"]
 assert canonical_partition(x["columns"]) != canonical_partition(x["alternative"])
 x = certify([2, 1], [(0, 1)], [((0, 0), (1, 0))])
 assert x["identified"]
+for invalid in ([[]], [[[0, 0]], []], [[[False, 0]]], [[[0, 0.0]]]):
+    try:
+        greedy_certificate([1], invalid)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Invalid column accepted")
+assert greedy_certificate([0, 0], [])["count"] == 0
 for lengths, q, matches in [
+    ([1, 1], [(0, 1.0)], []),
+    ([1, 1], [(0, 1)], [((False, 0), (1, 0))]),
     ([2, 2], [(0, 1)], [((0, 0), (1, 1)), ((0, 1), (1, 0))]),
     ([1, 1, 1], [(0, 1), (1, 2), (0, 2)], [((0, 0), (1, 0)), ((1, 0), (2, 0))]),
 ]:

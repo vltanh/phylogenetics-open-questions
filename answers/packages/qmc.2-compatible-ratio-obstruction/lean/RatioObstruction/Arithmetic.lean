@@ -11,7 +11,7 @@ version below has exactly the signed polynomial appearing in the paper.
 The error estimate is proved by factoring the quadratic identity, with all
 denominator and factor signs established explicitly.
 
-This is a source-reviewed draft. No Lean compilation or kernel replay was run.
+
 -/
 
 @[expose] public section

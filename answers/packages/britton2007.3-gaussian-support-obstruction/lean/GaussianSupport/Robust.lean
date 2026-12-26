@@ -20,7 +20,8 @@ private theorem monomial_primitive (c x : ℝ) (n : ℕ) :
 
 theorem gPrimitive_derivative (c : Fin 19 → ℝ) (v x : ℝ) :
     HasDerivAt (gPrimitive c v) (gPolynomial c v x) x := by
-  simpa only [gPrimitive, gPolynomial] using
+  unfold gPrimitive gPolynomial
+  exact
     (HasDerivAt.fun_sum (u := Finset.univ)
       (fun i _ => monomial_primitive (c i * v ^ i.val) x i.val))
 

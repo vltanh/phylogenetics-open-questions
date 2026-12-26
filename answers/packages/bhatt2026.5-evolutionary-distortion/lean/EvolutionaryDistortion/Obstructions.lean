@@ -16,7 +16,7 @@ theorem mixed_rate_shift_obstruction (M : RateMixture J)
   have hder : ∀ x, HasDerivAt (fun x => M.profile (x+c)-M.profile x)
       (M.effective (x+c)-M.effective x) x := by
     intro x
-    simpa using ((profile_derivative M (x+c)).comp x ((hasDerivAt_id x).add_const c)).sub
+    simpa using ((profile_derivative M (x+c)).comp x ((hasDerivAt_id x).add_const c)).fun_sub
       (profile_derivative M x)
   have hanti : StrictAnti (fun x => M.profile (x+c)-M.profile x) := by
     apply strictAnti_of_deriv_neg

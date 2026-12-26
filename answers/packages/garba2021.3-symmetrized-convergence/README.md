@@ -1,6 +1,10 @@
 # Symmetrized projection pursuit: a uniform local obstruction
 
-**Partial — `garba2021.3`.** The original question asks for convergence properties
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+
+The formal derivatives have initial-value and velocity hypotheses. The finite step bound assumes the stated one-step error recurrence and a bounded time horizon. The computation concerns the specified two-pair covariance field. Identifying full wald projection and the algorithm's limiting field requires separate geometric arguments.
+
+**Partial. `garba2021.3`.** The original question asks for convergence properties
 of Garba et al.'s 2021 symmetrized geodesic algorithm. This package establishes an
 exact obstruction for its explicit projected-pursuit field and a quantitative
 error certificate. A full geometric specialization to the original exact-oracle
@@ -34,8 +38,7 @@ counterexample to convergence of the original algorithm.**
 
 ## Files
 
-- [Paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex): all 16 numbered-result
-  targets are matched exactly to the Lean statements.
+- [Paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex) with a map to the formal targets.
 - [Full closure argument](docs/CLOSURE_ARGUMENT.md): proposed full-space proof,
   external geometric inputs, and remaining formal bridges.
 - [Literature and repository audit](docs/LITERATURE.md).
@@ -55,17 +58,9 @@ python3 checks/source_audit.py
 python3 checks/verify.py
 ```
 
-The checks cover three independent symbolic identities, 256 high-precision ratio
-cases, 128 positive determinants, and five increasing finite meshes compared
-with the explicit differential system. The projection diagnostics are restricted
-to the two-pair product and do not verify full-space projection.
+Symbolic checks cover the identities and derivatives. Numerical checks test ratio separation and the differential system at increasing mesh resolutions. The projection diagnostics use the two-pair product, leaving full-space projection as a geometric input.
 
-**Lean is source-reviewed and uncompiled.** The source audit found no ordinary
-proof admissions or custom axioms; it did not execute Lean, extract actual axiom
-dependencies, run Comparator/NanoDa, or submit to Palomar. Challenge proof holes
-are intentional and are replaced by Solution proofs.
-
-When compilation is desired:
+Local verification
 
 ```sh
 cd lean
@@ -78,7 +73,7 @@ lake env lake comparator --config=palomar/PursuitJet/comparator.json
 Lean and Mathlib are pinned to `v4.37.0-rc1`. The Palomar project path is
 `garba2021.3-symmetrized-convergence/lean`. Run `python3 checks/build_package.py`
 from this directory after rebuilding `docs/paper.pdf` to regenerate the
-reproducible submission archive. Submission has not been made.
+reproducible submission archive.
 
 ## Attribution and next step
 
@@ -90,5 +85,4 @@ estimate is standard.
 
 The next formal step is the concrete SPD/correlation-manifold projection theorem
 in `docs/CLOSURE_ARGUMENT.md`, followed by the uniform Taylor specialization.
-The-Anh Vu-Le directed the research; OpenAI Codex (GPT-6 Astra Pro) prepared the proof
-and source draft. License: Apache-2.0.
+License: Apache-2.0.

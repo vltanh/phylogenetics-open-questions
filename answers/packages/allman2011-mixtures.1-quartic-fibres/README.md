@@ -1,10 +1,10 @@
-# Partial: quartic inversion and six stochastic JC preimages
+# Finite stochastic fibres of two-class Jukes–Cantor quartet mixtures
 
-Question **`allman2011-mixtures.1`** asks whether exactly 6, 10 or 12 biologically relevant parameter choices can yield the same two-class Jukes–Cantor distribution on one quartet topology. The original 2011 paper already exhibited 2, 4 and 8. This directory gives a proposed exact six-preimage example and a complete quartic inverse on an explicit regular stratum.
+**Proposed resolution of `allman2011-mixtures.1`.** On one fixed quartet topology, a two-class Jukes–Cantor mixture can have exactly six ordered biological representations. Every finite fibre has at most eight, excluding ten and twelve. The parameters have positive mixing weights and edge factors in $(0,1]$, and class swaps count separately.
 
-**Status: Partial.** The six-existence part is resolved by the draft. On the regular stratum the number of ordered biological preimages is at most eight, so ten and twelve are excluded there. Exceptional finite fibres remain open. The Lean proof sources are **source-reviewed, uncompiled drafts**, with no claim of kernel verification.
+The [paper](docs/paper.pdf) separates the nonzero centered block from the zero block. In the first case, signs limit the ordered pairs of quartic roots. If the polynomial vanishes identically the feasible choices factor into intervals. In the zero-block case the normalized mixing weight varies continuously over an interval, giving infinitely many tuples. The finite sizes two, four and eight are due to Allman, Petrović, Rhodes and Sullivant.
 
-## Results
+## Regular inverse
 
 For split `12|34`, write `u(x,y)=(x,y,xy)` and encode the full distribution by
 
@@ -14,7 +14,7 @@ M=pe\,u(a_1,a_2)u(a_3,a_4)^T+(1-p)f\,u(b_1,b_2)u(b_3,b_4)^T
 
 together with the three moments `X`, `Y`, `Z` in the paper. The 12 observables determine every one of the 256 Fourier coordinates.
 
-The inverse uses one degree-at-most-four polynomial. Each nonzero representation is recovered from its ordered pair of left pendant ratios. All real roots and their pairs can therefore be inspected exactly. Positive mixing weights force the two roots to lie on opposite sides of the observable threshold `X`, reducing the maximum from twelve ordered algebraic candidates to eight biological candidates.
+The inverse uses one degree-at-most-four polynomial. Each regular nonzero representation is recovered from its ordered pair of left pendant ratios. All real roots and their pairs can therefore be inspected exactly. Positive mixing weights force the two roots to lie on opposite sides of the observable threshold `X`, reducing the maximum from twelve ordered algebraic candidates to eight biological candidates.
 
 The exact six-preimage example is
 
@@ -49,10 +49,10 @@ The independent verifier uses only Python's standard library. The exact enumerat
 
 The algorithm works on exact population distributions. It does not fit noisy empirical coordinates, and its Python implementation has no proved bit-complexity bound. A failed algebraic sign certification raises an error rather than guessing.
 
-## Layout
+## Formal scope
 
-The layout follows `fischer2025-perfect.3-fixing-taxon-extremum`: paper, substantive Lean modules, separate Palomar Challenge/Solution, comparator, metadata, and exact checks. `lean/JCFibres/Main.lean` imports the proof development. `Defs.lean` and `WitnessDefs.lean` contain only canonical definitions; the independent Challenge imports only those files.
+Lean verifies the observable table, regular inverse and bound, exact six-preimage witness and scalar lemmas for the exceptional cases. The global finite-fibre theorem uses manuscript arguments for reciprocal parametrization, case assembly and interval continuity. The global bound has no end-to-end Lean proof.
 
-All 23 submission statements are copied directly from the corresponding proof headers and checked for exact source equality. Only the Challenge has intentional proof holes. Lean and Mathlib are pinned to `v4.37.0-rc1`, with the full dependency manifest included. Neither Lean nor Comparator has been executed for this draft.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
-Prepared 29 November 2026 by an automated OpenAI Codex research workflow. No human review, original-author endorsement or external Palomar submission has occurred.
+The [verification map](VERIFICATION.md) lists the declarations and test coverage.

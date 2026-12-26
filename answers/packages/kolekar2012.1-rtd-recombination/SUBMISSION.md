@@ -1,33 +1,9 @@
-# Palomar submission package
+# Local verification
 
-Prepared for review; no external submission or acceptance has occurred.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
-## Coordinates
+Run `lake build` in `lean/`. The independent Challenge and Solution are specified by the following comparison configurations.
 
-- Project directory: `kolekar2012.1-rtd-recombination/lean`
-- Challenge: `palomar/RTDMosaic/Challenge.lean`
-- Solution: `palomar/RTDMosaic/Solution.lean`
-- Comparator configuration: `palomar/RTDMosaic/comparator.json`
-- Metadata: `palomar/RTDMosaic/formalization.yaml`
-- Targets: 22
-- Toolchain and Mathlib: `v4.37.0-rc1`, pinned manifest included
-- Archive: `submission.zip`; checksum: `submission.zip.sha256`
+- `lean/palomar/RTDMosaic/comparator.json`
 
-The independent Challenge imports only Mathlib and copies all canonical definitions in namespace `RTDMosaic`. The Solution imports the proof library, uses the same canonical namespace, and repeats the target statements in `RTDMosaicChallenge`. It never imports the Challenge. This is the same separation as the requested reference layout.
-
-## Source review and future execution
-
-```sh
-python3 lean/scripts/sync_challenge_defs.py --check
-python3 checks/verify.py
-python3 checks/package.py --check
-cd lean
-lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/RTDMosaic/comparator.json
-```
-
-The last four commands have not been run. A submission reviewer must elaborate the drafts, resolve any elaboration errors, run the axiom audit, and execute Comparator/NanoDa before interpreting the source as a kernel certificate. No sandbox bypass or acceptance claim is made.
-
-The complete mathematical statements and limitations are in the manuscript. The Python prototype uses the same moment identities but is not formally extracted or verified code. Catalogue status remains **Partial**.
+The fixed-separator characterization includes the empty list and needs K at least two. The aligned crossover works for every positive K with both raw parents available and only the query compressed. Lean proves the prefix and suffix moment recurrences for occurrence lists. Statistical calibration and algorithm cost are outside the proof.

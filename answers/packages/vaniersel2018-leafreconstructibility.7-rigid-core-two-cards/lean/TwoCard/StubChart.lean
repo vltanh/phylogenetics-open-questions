@@ -12,6 +12,12 @@ abbrev OriginalStubs (Internal Label : Type*) := Label⊕(Internal×Fin 3)
 def FreeVertex {Internal Label : Type*} (p : Label↪Internal) :=
   {v : Internal // v∉Set.range p}
 
+noncomputable instance {Internal Label : Type*} [Fintype Internal]
+    (p : Label ↪ Internal) : Fintype (FreeVertex p) := by
+  classical
+  unfold FreeVertex
+  infer_instance
+
 abbrev StubCore {Internal Label : Type*} (p : Label↪Internal) :=
   FreeVertex p × Fin 3
 
@@ -148,9 +154,7 @@ private def labelChart {Label : Type*} (κ : Label→Fin 3) :
     rcases s with i | ⟨i,k⟩ <;> simp only [Equiv.symm_apply_apply]
   right_inv := by
     rintro ⟨i,k⟩
-    change (match (portChart (κ i)).symm k with
-      | .inl _ => (i,portChart (κ i) (.inl ()))
-      | .inr j => (i,portChart (κ i) (.inr j)))=(i,k)
+    dsimp only
     cases h : (portChart (κ i)).symm k with
     | inl u =>
       cases u
@@ -337,11 +341,10 @@ noncomputable def originalEventDataEquiv (Internal Label : Type*) :
       OriginalData Internal Label :=
   (Equiv.ofBijective OriginalData.toEvent OriginalData.toEvent_bijective).symm
 
-/-- The exact configuration-model decomposition, starting from the
-original stubs rather than assuming a pre-existing splice chart. -/
+/-- Configuration decomposition from the original stubs. -/
 noncomputable def originalPairingEquiv (Internal Label : Type*) :
     {P : Pairing (OriginalStubs Internal Label) // OriginalEvent P} ≃
-      Σ p : Label↪Internal, Σ κ : Label→Fin 3, MarkedPairing (StubCore p) Label :=
+      Σ p : Label↪Internal, Σ _κ : Label→Fin 3, MarkedPairing (StubCore p) Label :=
   (originalEventDataEquiv Internal Label).trans
     (Equiv.sigmaCongrRight (fun p =>
       Equiv.sigmaCongrRight (fun κ =>
@@ -350,7 +353,7 @@ noncomputable def originalPairingEquiv (Internal Label : Type*) :
 theorem original_pairing_bijection (Internal Label : Type*) :
     Nonempty
       ({P : Pairing (OriginalStubs Internal Label) // OriginalEvent P} ≃
-        Σ p : Label↪Internal, Σ κ : Label→Fin 3, MarkedPairing (StubCore p) Label) :=
+        Σ p : Label↪Internal, Σ _κ : Label→Fin 3, MarkedPairing (StubCore p) Label) :=
   ⟨originalPairingEquiv Internal Label⟩
 
 theorem freeVertex_card {Internal Label : Type*} [Fintype Internal] [Fintype Label]
@@ -366,7 +369,7 @@ theorem stubCore_card {Internal Label : Type*} [Fintype Internal] [Fintype Label
     Nat.card (StubCore p)=3*(Nat.card Internal-Nat.card Label) := by
   classical
   rw [Nat.card_prod]
-  change Nat.card (FreeVertex p)*Nat.card (Fin 3)=_
+
   rw [freeVertex_card,Nat.card_fin]
   omega
 

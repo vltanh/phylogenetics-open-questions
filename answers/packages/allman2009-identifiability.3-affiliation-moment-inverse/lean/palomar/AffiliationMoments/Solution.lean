@@ -1,6 +1,7 @@
 import AffiliationMoments.Main
 
-/- Complete uncompiled source proofs of the independent targets. -/
+noncomputable section
+
 namespace AffiliationMomentsChallenge
 open scoped BigOperators
 open AffiliationMoments AffiliationMoments.Atomic
@@ -143,7 +144,7 @@ variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 theorem proportions_recovered (p : ι → ℝ) (q : κ → ℝ)
     (hp : ∀ i, 0 < p i) (hq : ∀ j, 0 < q j)
     (h : ∀ k, k ≤ 2 * (atomSet p).card → moment p p k = moment q q k) :
-    ∀ a, multiplicity p a = multiplicity q a := by
+    ∀ a, Atomic.multiplicity p a = Atomic.multiplicity q a := by
   exact AffiliationMoments.Atomic.proportions_recovered p q hp hq h
 end
 

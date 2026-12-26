@@ -7,7 +7,7 @@ Audit date: 29 November 2026. Catalogue question: **`zhang2011.3`**, “Other su
 The shared checkout included all remote branches. Screening used current and historical file paths, branch contents, research ledgers, and 67 relevant all-state pull-request bodies. A question was excluded if it had been attempted or parked, even without a finished result directory.
 
 | Candidate | Observed prior work or reason to defer |
-| --- | --- |
+|---|---|
 | `than2009.1` | Previously approached through cherry/branch-length calibration. Excluded. |
 | `than2011.1` | Previously approached through anomaly certificates. Excluded. |
 | `than2013.4` | Existing normalized-MDC work. Excluded. |
@@ -38,14 +38,8 @@ Under Zhang's explicit induced-subtree convention, a rooted three-taxon gene sco
 
 The convention matters: on an unreduced species tree, two gene lineages may persist over several edges with missing side taxa, so a triplet need not have cost at most one. No hardness transfer for that different scoring convention is asserted here.
 
-## Why the complete case was tackled first
+## Scope
 
-The selected question is 15 years old and asks directly for an algorithm. The published consensus theorem supplies a strong structural starting point. The new budget argument bounds the entire unresolved part rather than requiring bounded taxon count, bounded locus count or a fixed topology as an extra parameter. It gives a single reduced MDC instance, exact optimum preservation, original-tree witnesses, all-optimum reconstruction, a practical exact subset solver, and a sharp family for the retained-factor size bound.
+The positive results require rooted binary genes with no repeated taxon per tree. The coverage parameter permits an incomplete profile with a nearly complete gene. General incomplete profiles inherit the published MINRTI hardness under induced-subtree scoring.
 
-The claimed contribution is a polynomial-time complete-input kernel with at most `3k` taxa and `k` loci, `O(k²)` vertices, and an algorithm with parameter dependence `O(k³ 2^k + 3^k)` arithmetic operations. The result is **Partial** relative to the catalogue's broad wording. Multi-copy inputs and restricted incomplete-coverage classes are not settled; the unrestricted incomplete induced-subtree case has the credited negative barrier above.
-
-## Verification and remaining boundaries
-
-The numerical audit in `checks/results.json` includes independent literal LCA-edge scores, exhaustive small-profile optima, all consensus-factor lifts, nested factors, reduced-instance inverse lifts, and the budget branches. The final run passed. The Lean implementation and standalone Solution contain no intentional holes or custom axioms; the separate Challenge intentionally leaves theorem proofs open. All 46 theorem targets and 26 model definitions are synchronized by a source-generation check.
-
-Lean is **source-reviewed and uncompiled**. Published Pareto, graph-to-consensus construction, nested quotient/assembly bijections, Python refinement and runtime accounting are explicit boundaries in `COVERAGE.md`. No completed Lean kernel check, actual axiom extraction, Comparator/NanoDa run or external Palomar submission is claimed.
+Lean covers complete-input budget and graft inequalities, Bellman certificates, tree restriction, the mixed-clade bound, averaging and the exact induced-score join. Candidate enumeration, its complexity, the published consensus decomposition and program correctness use manuscript arguments or external results.

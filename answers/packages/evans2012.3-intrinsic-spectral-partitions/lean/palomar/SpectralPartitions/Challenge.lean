@@ -40,25 +40,25 @@ def OrthogonalRows {K : Type*} [Fintype K] [DecidableEq K]
   ∀ i j, ∑ k, R i k * R j k = if i = j then 1 else 0
 
 -- Unit-edge four-arm star; columns are functions constant on each arm.
-def V : Fin 4 → Fin 3 → ℝ :=
+noncomputable def V : Fin 4 → Fin 3 → ℝ :=
   ![![1/2, 1/2, 1/2], ![1/2, -1/2, -1/2],
     ![-1/2, 1/2, -1/2], ![-1/2, -1/2, 1/2]]
-def W : Fin 4 → Fin 3 → ℝ :=
+noncomputable def W : Fin 4 → Fin 3 → ℝ :=
   ![![-1/10, 1/50, 43/50], ![7/10, 23/50, -11/50],
     ![-7/10, 17/50, -19/50], ![1/10, -41/50, -13/50]]
-def H (i j : Fin 4) : ℝ := (if i = j then 1 else 0) - 1/4
+noncomputable def H (i j : Fin 4) : ℝ := (if i = j then 1 else 0) - 1/4
 
-def readProb (U : Fin 4 → Fin 3 → ℝ) (t : ℝ) (i j : Fin 4) : ℝ :=
+noncomputable def readProb (U : Fin 4 → Fin 3 → ℝ) (t : ℝ) (i j : Fin 4) : ℝ :=
   1/4 + (1/8) * ∑ k : Fin 3, U i k * (1 + (k.val : ℝ) * t) * U j k
 
-def readMean (P : Fin 4 → Fin 4 → ℝ) (j : Fin 4) : ℝ :=
+noncomputable def readMean (P : Fin 4 → Fin 4 → ℝ) (j : Fin 4) : ℝ :=
   (∑ i : Fin 4, P i j) / 4
 
-def covariance (P : Fin 4 → Fin 4 → ℝ) (e f : Fin 4) : ℝ :=
+noncomputable def covariance (P : Fin 4 → Fin 4 → ℝ) (e f : Fin 4) : ℝ :=
   (1/4) * ∑ i : Fin 4,
     (P i e - readMean P e) * (P i f - readMean P f)
 
-def eigenvalue (t : ℝ) (k : Fin 3) : ℝ := (1 + (k.val : ℝ) * t)^2 / 256
+noncomputable def eigenvalue (t : ℝ) (k : Fin 3) : ℝ := (1 + (k.val : ℝ) * t)^2 / 256
 
 def rowProduct (U : Fin 4 → Fin 3 → ℝ) (i : Fin 4) : ℝ :=
   ∏ k : Fin 3, U i k
@@ -244,6 +244,7 @@ theorem star_covariance_V (t : ℝ) (e f : Fin 4) :
       ∑ k : Fin 3, eigenvalue t k * V e k * V f k := by
   sorry
 
+set_option maxHeartbeats 1850000 in
 theorem star_covariance_W (t : ℝ) (e f : Fin 4) :
     covariance (readProb W t) e f =
       ∑ k : Fin 3, eigenvalue t k * W e k * W f k := by

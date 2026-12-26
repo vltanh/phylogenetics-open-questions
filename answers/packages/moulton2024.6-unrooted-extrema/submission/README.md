@@ -1,11 +1,11 @@
-# Palomar submission draft
+# Local verification
 
-Question: `moulton2024.6`; catalogue result status: **Partial**. The four all-size sharp comparison results are claimed.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
-The archive `source.tar.gz` contains the complete question directory and its source checksum manifest. Archive path: `moulton2024.6-unrooted-extrema/lean`.
+Run `lake build` in `lean/`. The independent Challenge and Solution are specified by the following comparison configurations.
 
-Independent modules `Unrooted.Challenge` and `Unrooted.Solution` contain **31 matched targets** and **19 copied definitions/types**, including both inductive tree types. The canonical library and independent Solution have no intentional proof holes or custom axioms. Challenge placeholders are deliberate.
+- `lean/palomar/Unrooted/comparator.json`
 
-Lean and Mathlib are pinned to `v4.37.0-rc1`; metadata follows the included v0.4 schema. Comparator permits only `propext`, `Quot.sound` and `Classical.choice`, and requests NanoDa. `lean/scripts/Audit.lean` enforces the same axiom boundary after compilation.
+Lean represents arbitrary-degree trees by rooted branches and views from a leaf to a marked edge. It constructs both views of the separating configuration, proves the coefficient comparisons and the positive reversal for a finite family of views with the indicated marked and pendant entries. The common-neighbour identity uses the shared coefficients off the pendants. Translating labelled graphs to these configurations and the graph enumeration are manuscript and executable arguments.
 
-**Not executed:** Lean compilation/elaboration, kernel checking, axiom audit, Comparator, NanoDa, external Palomar submission or acceptance. This is a source-reviewed submission draft prepared for downstream validation.
+The [archive](source.tar.gz) includes the [source manifest](SHA256SUMS). Check [the digest](ARCHIVE_SHA256) in this directory with `sha256sum -c ARCHIVE_SHA256`.

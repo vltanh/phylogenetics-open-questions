@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Certified likelihood regions for a five-leaf CFN mixture"
+  description: "Full-cube likelihood bounds at two rational mixtures, robust open boxes, and a rational-weight polynomial decision reduction."
+  authors: ["Formal Phylogenetics research draft"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["math.ST", "q-bio.PE"]
+  msc2020: ["62F10", "92D15", "65G20"]
+sources:
+  - title: "Certified likelihood regions for a five-leaf CFN mixture"
+    authors: ["Formal Phylogenetics research draft"]
+    type: original-proof
+    location: "../../../docs/paper.pdf"
+    relationship: other
+    note: "Manuscript bundled with the project and the rational subdivision certificates."
+  - title: "Limitations of Markov chain Monte Carlo algorithms for Bayesian inference of phylogeny"
+    authors: ["Elchanan Mossel", "Eric Vigoda"]
+    type: article
+    id: "doi:10.1214/105051600000000538"
+    location: "Annals of Applied Probability 16(4), 2215–2234 (2006)"
+    relationship: background
+    note: "Section 1.1 and Figure 3 specify the CFN generating topologies and ask for the region of likelihood dominance."
+    author_endorsement: not-contacted
+  - title: "Mixed-up trees: the structure of phylogenetic mixtures"
+    authors: ["Frederick A. Matsen", "Elchanan Mossel", "Mike Steel"]
+    type: article
+    id: "doi:10.1007/s11538-007-9293-y"
+    location: "Bulletin of Mathematical Biology 70(4), 1115–1139 (2008)"
+    relationship: background
+    note: "Proposition 9 gives full-cube convex interpolation for the two-state random cluster model."
+    author_endorsement: not-contacted
+status:
+  scope: "Draft exact CFN statements, with seven unfinished library proofs. The Python certificates are independently replayable. Lean elaboration and Comparator were deferred."
+  sorry_count: 7
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.2"]
+      framework: "OpenAI Codex"
+      tool_setup: "Developed and checked the rational subdivisions, proof draft, TeX and Lean statements. The-Anh Vu-Le directed the work."
+fidelity:
+  divergences: "The Lean targets use a separating value to express strict likelihood comparison on positive candidate support. Zero-probability cases are below every finite separator in the manuscript. Quantifier elimination and the cited Markov-chain corollary are outside the Lean draft."
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: "The exact-integer Python checker replayed the covers. No Lean kernel review is claimed."
+alignment:
+  namespace: "MixtureRegionsChallenge"
+  statements:
+    - source: "Section 2, Fourier inversion of the CFN edge flips"
+      lean: "MixtureRegionsChallenge.invert_flips"
+      module: "MixtureRegions.Solution"
+      status: draft
+    - source: "Section 2, logarithmic tangent inequality"
+      lean: "MixtureRegionsChallenge.tangent_upper"
+      module: "MixtureRegions.Solution"
+      status: draft
+    - source: "Lemma 1, upper and lower bounds at the inclusion center"
+      lean: "MixtureRegionsChallenge.peak_center_scores"
+      module: "MixtureRegions.Solution"
+      status: draft
+    - source: "Lemma 1, upper and lower bounds at the exclusion center"
+      lean: "MixtureRegionsChallenge.excluded_center_scores"
+      module: "MixtureRegions.Solution"
+      status: draft
+    - source: "Theorem 2, open box of generating dominance"
+      lean: "MixtureRegionsChallenge.positive_region"
+      module: "MixtureRegions.Solution"
+      status: draft
+    - source: "Theorem 2, open box of third-topology dominance"
+      lean: "MixtureRegionsChallenge.negative_region"
+      module: "MixtureRegions.Solution"
+      status: draft
+    - source: "Theorem 3, reduction to a polynomial separator"
+      lean: "MixtureRegionsChallenge.rational_separator_iff"
+      module: "MixtureRegions.Solution"
+      status: draft
+acknowledgements: "The original authors, the Formal Phylogenetics catalogue, Lean and Mathlib."

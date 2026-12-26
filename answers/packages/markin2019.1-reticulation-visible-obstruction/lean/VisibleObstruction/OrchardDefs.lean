@@ -7,7 +7,7 @@ public import VisibleObstruction.Defs
 namespace VisibleObstruction
 
 /-!
-Source-reviewed, uncompiled orchard certificate.  The reductions are the binary
+The orchard certificate uses the binary
 planted-network conventions in Cardona--Ribas--Pons, Generation of Orchard and
 Tree-Child Networks, Sections 2--3 (doi:10.1007/s11538-023-01239-z).
 A trivial planted network retains its root-to-leaf edge.

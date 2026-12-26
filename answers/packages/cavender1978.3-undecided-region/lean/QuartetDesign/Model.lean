@@ -19,7 +19,7 @@ theorem mix_close {t a b c d L : ℝ} (ht : 0 ≤ t ∧ t ≤ 1)
   have ht' : 0 ≤ 1-t := sub_nonneg.mpr ht.2
   calc
     |mix t a b - mix t c d| = |(1-t)*(a-c)+t*(b-d)| := by congr 1; unfold mix; ring
-    _ ≤ |(1-t)*(a-c)| + |t*(b-d)| := abs_add _ _
+    _ ≤ |(1-t)*(a-c)| + |t*(b-d)| := abs_add_le _ _
     _ = (1-t)*|a-c| + t*|b-d| := by
       rw [abs_mul, abs_mul, abs_of_nonneg ht', abs_of_nonneg ht.1]
     _ ≤ (1-t)*L + t*L := add_le_add
@@ -27,15 +27,15 @@ theorem mix_close {t a b c d L : ℝ} (ht : 0 ≤ t ∧ t ≤ 1)
     _ = L := by ring
 
 theorem mix_parameter {t u a b L : ℝ} (h : |b-a| ≤ L) :
-    |mix t a b - mix u a b| ≤ |t-u|*L := by
+    |mix t a b - mix u a b| ≤ |t-u| * L := by
   calc
     |mix t a b - mix u a b| = |(t-u)*(b-a)| := by congr 1; unfold mix; ring
-    _ = |t-u|*|b-a| := abs_mul _ _
-    _ ≤ |t-u|*L := mul_le_mul_of_nonneg_left h (abs_nonneg _)
+    _ = |t-u| * |b-a| := abs_mul _ _
+    _ ≤ |t-u| * L := mul_le_mul_of_nonneg_left h (abs_nonneg _)
 
 theorem mix_step {t u a b c d D L : ℝ} (ht : 0 ≤ t ∧ t ≤ 1)
     (hac : |a-c| ≤ D) (hbd : |b-d| ≤ D) (hcd : |d-c| ≤ L) :
-    |mix t a b - mix u c d| ≤ D + |t-u|*L := by
+    |mix t a b - mix u c d| ≤ D + |t-u| * L := by
   exact (abs_sub_le (mix t a b) (mix t c d) (mix u c d)).trans
     (add_le_add (mix_close ht hac hbd) (mix_parameter hcd))
 
@@ -137,7 +137,7 @@ theorem interp1_lipschitz (a1 b1 L1 : ℝ) (f : Bool → ℝ)
     (ha1 : 0 ≤ a1 ∧ a1 ≤ 1)
     (hb1 : 0 ≤ b1 ∧ b1 ≤ 1)
     (hf1 : |f true-f false| ≤ L1)
-    : |interp1 a1 f-interp1 b1 f| ≤ |a1-b1|*L1 := by
+    : |interp1 a1 f-interp1 b1 f| ≤ |a1-b1| * L1 := by
   exact mix_parameter hf1
 
 theorem interp2_lipschitz (a1 a2 b1 b2 L1 L2 : ℝ) (f : Bool → Bool → ℝ)
@@ -147,13 +147,13 @@ theorem interp2_lipschitz (a1 a2 b1 b2 L1 L2 : ℝ) (f : Bool → Bool → ℝ)
     (hb2 : 0 ≤ b2 ∧ b2 ≤ 1)
     (hf1 : ∀ x2, |f true x2-f false x2| ≤ L1)
     (hf2 : ∀ x1, |f x1 true-f x1 false| ≤ L2)
-    : |interp2 a1 a2 f-interp2 b1 b2 f| ≤ |a1-b1|*L1 + |a2-b2|*L2 := by
-  have hfalse : |interp1 a2 (f false)-interp1 b2 (f false)| ≤ |a2-b2|*L2 := by
+    : |interp2 a1 a2 f-interp2 b1 b2 f| ≤ |a1-b1| * L1 + |a2-b2| * L2 := by
+  have hfalse : |interp1 a2 (f false)-interp1 b2 (f false)| ≤ |a2-b2| * L2 := by
     apply interp1_lipschitz
     · exact ha2
     · exact hb2
     · exact hf2 false
-  have htrue : |interp1 a2 (f true)-interp1 b2 (f true)| ≤ |a2-b2|*L2 := by
+  have htrue : |interp1 a2 (f true)-interp1 b2 (f true)| ≤ |a2-b2| * L2 := by
     apply interp1_lipschitz
     · exact ha2
     · exact hb2
@@ -175,8 +175,8 @@ theorem interp3_lipschitz (a1 a2 a3 b1 b2 b3 L1 L2 L3 : ℝ) (f : Bool → Bool 
     (hf1 : ∀ x2 x3, |f true x2 x3-f false x2 x3| ≤ L1)
     (hf2 : ∀ x1 x3, |f x1 true x3-f x1 false x3| ≤ L2)
     (hf3 : ∀ x1 x2, |f x1 x2 true-f x1 x2 false| ≤ L3)
-    : |interp3 a1 a2 a3 f-interp3 b1 b2 b3 f| ≤ |a1-b1|*L1 + |a2-b2|*L2 + |a3-b3|*L3 := by
-  have hfalse : |interp2 a2 a3 (f false)-interp2 b2 b3 (f false)| ≤ |a2-b2|*L2 + |a3-b3|*L3 := by
+    : |interp3 a1 a2 a3 f-interp3 b1 b2 b3 f| ≤ |a1-b1| * L1 + |a2-b2| * L2 + |a3-b3| * L3 := by
+  have hfalse : |interp2 a2 a3 (f false)-interp2 b2 b3 (f false)| ≤ |a2-b2| * L2 + |a3-b3| * L3 := by
     apply interp2_lipschitz
     · exact ha2
     · exact ha3
@@ -184,7 +184,7 @@ theorem interp3_lipschitz (a1 a2 a3 b1 b2 b3 L1 L2 L3 : ℝ) (f : Bool → Bool 
     · exact hb3
     · exact hf2 false
     · exact hf3 false
-  have htrue : |interp2 a2 a3 (f true)-interp2 b2 b3 (f true)| ≤ |a2-b2|*L2 + |a3-b3|*L3 := by
+  have htrue : |interp2 a2 a3 (f true)-interp2 b2 b3 (f true)| ≤ |a2-b2| * L2 + |a3-b3| * L3 := by
     apply interp2_lipschitz
     · exact ha2
     · exact ha3
@@ -213,8 +213,8 @@ theorem interp4_lipschitz (a1 a2 a3 a4 b1 b2 b3 b4 L1 L2 L3 L4 : ℝ) (f : Bool 
     (hf2 : ∀ x1 x3 x4, |f x1 true x3 x4-f x1 false x3 x4| ≤ L2)
     (hf3 : ∀ x1 x2 x4, |f x1 x2 true x4-f x1 x2 false x4| ≤ L3)
     (hf4 : ∀ x1 x2 x3, |f x1 x2 x3 true-f x1 x2 x3 false| ≤ L4)
-    : |interp4 a1 a2 a3 a4 f-interp4 b1 b2 b3 b4 f| ≤ |a1-b1|*L1 + |a2-b2|*L2 + |a3-b3|*L3 + |a4-b4|*L4 := by
-  have hfalse : |interp3 a2 a3 a4 (f false)-interp3 b2 b3 b4 (f false)| ≤ |a2-b2|*L2 + |a3-b3|*L3 + |a4-b4|*L4 := by
+    : |interp4 a1 a2 a3 a4 f-interp4 b1 b2 b3 b4 f| ≤ |a1-b1| * L1 + |a2-b2| * L2 + |a3-b3| * L3 + |a4-b4| * L4 := by
+  have hfalse : |interp3 a2 a3 a4 (f false)-interp3 b2 b3 b4 (f false)| ≤ |a2-b2| * L2 + |a3-b3| * L3 + |a4-b4| * L4 := by
     apply interp3_lipschitz
     · exact ha2
     · exact ha3
@@ -225,7 +225,7 @@ theorem interp4_lipschitz (a1 a2 a3 a4 b1 b2 b3 b4 L1 L2 L3 L4 : ℝ) (f : Bool 
     · exact hf2 false
     · exact hf3 false
     · exact hf4 false
-  have htrue : |interp3 a2 a3 a4 (f true)-interp3 b2 b3 b4 (f true)| ≤ |a2-b2|*L2 + |a3-b3|*L3 + |a4-b4|*L4 := by
+  have htrue : |interp3 a2 a3 a4 (f true)-interp3 b2 b3 b4 (f true)| ≤ |a2-b2| * L2 + |a3-b3| * L3 + |a4-b4| * L4 := by
     apply interp3_lipschitz
     · exact ha2
     · exact ha3
@@ -261,8 +261,8 @@ theorem interp5_lipschitz (a1 a2 a3 a4 a5 b1 b2 b3 b4 b5 L1 L2 L3 L4 L5 : ℝ) (
     (hf3 : ∀ x1 x2 x4 x5, |f x1 x2 true x4 x5-f x1 x2 false x4 x5| ≤ L3)
     (hf4 : ∀ x1 x2 x3 x5, |f x1 x2 x3 true x5-f x1 x2 x3 false x5| ≤ L4)
     (hf5 : ∀ x1 x2 x3 x4, |f x1 x2 x3 x4 true-f x1 x2 x3 x4 false| ≤ L5)
-    : |interp5 a1 a2 a3 a4 a5 f-interp5 b1 b2 b3 b4 b5 f| ≤ |a1-b1|*L1 + |a2-b2|*L2 + |a3-b3|*L3 + |a4-b4|*L4 + |a5-b5|*L5 := by
-  have hfalse : |interp4 a2 a3 a4 a5 (f false)-interp4 b2 b3 b4 b5 (f false)| ≤ |a2-b2|*L2 + |a3-b3|*L3 + |a4-b4|*L4 + |a5-b5|*L5 := by
+    : |interp5 a1 a2 a3 a4 a5 f-interp5 b1 b2 b3 b4 b5 f| ≤ |a1-b1| * L1 + |a2-b2| * L2 + |a3-b3| * L3 + |a4-b4| * L4 + |a5-b5| * L5 := by
+  have hfalse : |interp4 a2 a3 a4 a5 (f false)-interp4 b2 b3 b4 b5 (f false)| ≤ |a2-b2| * L2 + |a3-b3| * L3 + |a4-b4| * L4 + |a5-b5| * L5 := by
     apply interp4_lipschitz
     · exact ha2
     · exact ha3
@@ -276,7 +276,7 @@ theorem interp5_lipschitz (a1 a2 a3 a4 a5 b1 b2 b3 b4 b5 L1 L2 L3 L4 L5 : ℝ) (
     · exact hf3 false
     · exact hf4 false
     · exact hf5 false
-  have htrue : |interp4 a2 a3 a4 a5 (f true)-interp4 b2 b3 b4 b5 (f true)| ≤ |a2-b2|*L2 + |a3-b3|*L3 + |a4-b4|*L4 + |a5-b5|*L5 := by
+  have htrue : |interp4 a2 a3 a4 a5 (f true)-interp4 b2 b3 b4 b5 (f true)| ≤ |a2-b2| * L2 + |a3-b3| * L3 + |a4-b4| * L4 + |a5-b5| * L5 := by
     apply interp4_lipschitz
     · exact ha2
     · exact ha3

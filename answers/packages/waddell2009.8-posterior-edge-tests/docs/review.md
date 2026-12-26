@@ -1,6 +1,6 @@
-# Research and source review record
+# Mathematical scope
 
-Date: 2026-11-29. This is an AI-agent review record, not a human referee report or kernel certificate.
+Calibration assumes independent complement-symmetric binary sites. Fitting and deterministic topology selection depend only on antipodal totals. The central limit argument and characteristic polynomial calculation are manuscript results.
 
 ## Selection
 
@@ -23,10 +23,7 @@ Definitions use the actual finite models and do not assume a desired conclusion 
 The independent challenge copies the definitions, and its solution has identical target signatures.
 The static synchronization script enforces these copies; it does not establish type correctness.
 
-The exact computational checks are corroborating finite evidence. Lean elaboration, kernel proof
-checking, the axiom audit, Comparator, and NanoDa have not been run. The pinned Mathlib source was
-consulted for API names and signatures. Only the independent Challenge contains intended `sorry`
-placeholders; proof modules and Solution contain no `sorry`, `admit`, or custom `axiom` declarations.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 The allowed-axiom configuration is a future verification constraint, not a completed dependency audit.
 
 All PDF pages were rendered and inspected for clipping, overflow, missing glyphs and layout issues.

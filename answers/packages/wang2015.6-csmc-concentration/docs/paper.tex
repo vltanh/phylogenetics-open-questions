@@ -1,0 +1,192 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\R}{\mathbb R}
+\title{Finite-rank concentration and normal limits for combinatorial SMC}
+\author{Formal Phylogenetics}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give finite-particle concentration and a central limit theorem
+for the multinomial combinatorial sequential Monte Carlo algorithm
+of Wang, Bouchard-C\^ot\'e and Doucet. The results apply at fixed
+rank under their bounded-weight hypothesis on general measurable
+spaces. The variance is expressed directly in the forward proposals
+and the corrected weights.
+\end{abstract}
+
+Wang, Bouchard-C\^ot\'e and Doucet \cite[Appendix, p.~1372]{wbd}
+ask to extend their \(L^2\) convergence result for combinatorial
+sequential Monte Carlo (CSMC). We derive tails and asymptotic variance for
+the original algorithm with multinomial resampling at every stage,
+including cases in which several histories lead to the same poset
+state. Standard SMC central limit results are due to Chopin
+\cite[Theorem 1]{chopin} and Del Moral \cite[\S9.4]{delmoral}.
+Del Moral, Doucet and Jasra \cite[\S3.3]{ddj} use backward kernels
+on path spaces. We work directly with the one-stage operator of
+Wang et al.\ so the moment formulas need no history enumeration.
+
+\section{The sampler and its exact counterpart}
+
+Let \(R\geq1\) be fixed, with a deterministic initial state \(x_0\).
+At stage \(r\), \(1\le r\le R\), let \(M_r(x,dy)\) be the forward
+probability kernel and \(w_r(x,y)\) the corrected nonnegative weight.
+All spaces, kernels, weights and tests are measurable.
+Assume \(w_r\leq B\) for a common \(B>0\).
+Define
+\[
+ Q_rf(x)=\int M_r(x,dy)w_r(x,y)f(y),\qquad
+ \gamma_0=\delta_{x_0},\qquad \gamma_r=\gamma_{r-1}Q_r.
+\]
+Write \(Z_r=\gamma_r1\) and assume \(Z_R>0\). This implies
+\(Z_s>0\) for \(s<R\) since \(Z_{s+1}\leq BZ_s\).
+Put \(\eta_r=\gamma_r/Z_r\) and \(Q_{r,R}=Q_{r+1}\cdots Q_R\),
+with \(Q_{R,R}\) the identity.
+
+In the notation of Wang et al.\ \cite[\S3.5 and Lemma A.3]{wbd},
+\(M_r=\nu^+\) on the ambient space and \(w_r=d\tau^-/d\tau^+\).
+Proposals off the next rank carry zero weight. The absolute-continuity and
+rank-support assumptions in their Proposition 2 ensure
+\(\gamma_{r-1}Q_r=\pi_r\) when the targets at rank \(r\) are
+the original \(\pi_r\). The initial restriction is their
+\(\pi_0=\delta_\perp\). Thus \(\eta_R\) is the posterior whenever
+their terminal target is the unnormalized posterior.
+
+For \(K\geq1\), start from \(\gamma^K_0=\gamma_0\).
+Given the particle history through rank \(r-1\), let
+\(Z^K_{r-1}=\gamma^K_{r-1}1\). If \(Z^K_{r-1}>0\), take
+conditionally iid pairs \((X_i,Y_i)\) with law
+\(\eta^K_{r-1}(dx)M_r(x,dy)\), where
+\(\eta^K_{r-1}=\gamma^K_{r-1}/Z^K_{r-1}\).
+Define
+\[
+ \gamma^K_rf
+ =Z^K_{r-1}\frac1K\sum_{i=1}^K w_r(X_i,Y_i)f(Y_i).
+\]
+At zero mass set all later measures to zero. A normalized estimate is
+set to zero on extinction. The bounds will control the probability of
+this event, with no lower bound on the individual weights.
+
+\section{Concentration and limits}
+
+\begin{theorem}\label{thm:concentration}
+For every measurable \(f\) with \(|f|\le M\), \(M>0\),
+\[
+ \E\gamma^K_R f = \gamma_R f,\qquad
+ \Pp\bigl(|\gamma^K_R f-\gamma_R f|\geq t\bigr)
+ \leq 2\exp\left(-\frac{K t^2}{2R M^2B^{2R}}\right)
+ \quad(t>0).
+\]
+In particular \(\gamma^K_R f\to\gamma_R f\) almost surely on any
+common probability space carrying the samplers.
+With the stated extinction convention, for \(0<t\leq2M\) one has
+\[
+ \Pp\bigl(|\eta^K_Rf-\eta_Rf|\geq t\bigr)
+ \leq
+ 2\exp\left(-\frac{K Z_R^2}{8RB^{2R}}\right)
+ +2\exp\left(-\frac{K t^2 Z_R^2}{32R M^2 B^{2R}}\right).
+\]
+\end{theorem}
+
+\begin{proof}
+Let \(\mathcal F_r\) be the history through rank \(r\).
+For \(g_r=Q_{r,R}f\), telescoping gives
+\[
+ \gamma^K_R f-\gamma_R f
+ =\sum_{r=1}^R D_r,\qquad
+ D_r=\gamma^K_r g_r-\gamma^K_{r-1}Q_rg_r.
+\]
+Conditional on \(\mathcal F_{r-1}\), \(D_r\) is a mean of \(K\)
+iid centered variables. Before centering, each is
+\(Z^K_{r-1} w_r(X_i,Y_i)g_r(Y_i)\), which lies in
+\([-MB^R,MB^R]\) since \(Z^K_{r-1}\leq B^{r-1}\) and
+\(\|g_r\|_\infty\leq MB^{R-r}\).
+At extinction \(D_r=0\). The conditional means prove unbiasedness.
+Hoeffding's lemma and iterated conditioning bound the moment generating
+function of the telescoping sum by
+\(\exp(R\lambda^2M^2B^{2R}/(2K))\).
+Optimizing the two Chernoff bounds gives the claimed probability.
+Summability for every fixed positive rational \(t\) gives the
+almost-sure statement by Borel--Cantelli.
+
+For the quotient, put \(h=f-\eta_R f\); then \(\gamma_R h=0\) and
+\(|h|\leq2M\). On \(|Z^K_R-Z_R|<Z_R/2\), the denominator is at least
+\(Z_R/2\). A deviation of \(t\) implies
+\(|\gamma^K_R h|\geq tZ_R/2\). Apply the bound first to \(1\) and
+then to \(h\).
+\end{proof}
+
+\begin{theorem}\label{thm:clt}
+With the same hypotheses,
+\[
+ \sqrt K\,(\gamma^K_R f-\gamma_R f)\ \Longrightarrow\
+ N\bigl(0,V_R(f)\bigr),\qquad
+ V_R(f)=\sum_{r=1}^{R}
+  Z_{r-1}^2\Var_{\eta_{r-1}(dx)M_r(x,dy)}
+       \left[w_r(x,y)\,(Q_{r,R}f)(y)\right].
+\]
+The limit variance for \(\sqrt K(\eta_R^K f-\eta_R f)\) is
+\(V_R(f-\eta_R f)/Z_R^2\). The limit variance of the normalizer
+estimate is \(V_R(1)\). A zero variance denotes the point mass at zero.
+\end{theorem}
+
+\begin{proof}
+For each rank \(r\), write \(V_r^K\) for the conditional variance
+of a single summand \(Z^K_{r-1}w_r(X_i,Y_i)g_r(Y_i)\) before
+division by \(K\), taking zero at extinction. The first and second
+moments before scaling by \(Z^K_{r-1}\) are integrals against
+\(\eta^K_{r-1}\) of the bounded measurable functions
+\[
+ x\mapsto\int M_r(x,dy)\,w_r(x,y)g_r(y),\qquad
+ x\mapsto\int M_r(x,dy)\,w_r(x,y)^2g_r(y)^2.
+\]
+Theorem~\ref{thm:concentration} at rank \(r-1\) and \(Z_{r-1}>0\)
+show \(V_r^K\) converges in probability to
+\(v_r=Z_{r-1}^2\Var_{\eta_{r-1}M_r}[w_rg_r]\).
+The rank-zero terms are deterministic.
+
+For fixed \(u\in\R\), the conditional characteristic function of
+\(\sqrt K D_r\) is the \(K\)-th power of
+\(1-u^2V_r^K/(2K)+O(K^{-3/2})\). The error is uniform in the
+history because the centered summands are bounded by \(2MB^R\).
+It follows that this conditional characteristic function tends to
+\(\exp(-u^2v_r/2)\) in probability and in \(L^1\), since its modulus
+is at most one. Condition first on \(\mathcal F_{R-1}\) and
+replace the last factor by its constant limit. Multiplying the
+difference by the preceding characteristic-function integrand,
+of modulus one, costs at most its \(L^1\) error. Repeat backward
+over the finitely many ranks. The characteristic function of
+\(\sqrt K\sum_r D_r\) converges to
+\(\exp(-u^2\sum_rv_r/2)\). The continuity theorem proves the first
+claim, including \(V_R(f)=0\).
+
+Take \(f=1\) for the normalizer. For the quotient use
+\(h=f-\eta_R f\) and \(Z_R^K\to Z_R>0\) in probability. The event
+of extinction has probability tending to zero, so Slutsky's lemma
+gives the asserted variance.
+\end{proof}
+
+The bounds concern fixed rank, bounded corrected weights, and
+multinomial resampling. The-Anh Vu-Le directed the investigation.
+
+\begin{thebibliography}{9}
+\bibitem{wbd} L. Wang, A. Bouchard-C\^ot\'e and A. Doucet.
+Bayesian phylogenetic inference using a combinatorial sequential
+Monte Carlo method. JASA 110 (2015), 1362--1374.
+\href{https://doi.org/10.1080/01621459.2015.1054487}{doi:10.1080/01621459.2015.1054487}.
+\bibitem{chopin} N. Chopin. Central limit theorem for sequential Monte
+Carlo methods and its application to Bayesian inference.
+Ann. Statist.\ 32 (2004), 2385--2411.
+\href{https://doi.org/10.1214/009053604000000698}{doi:10.1214/009053604000000698}.
+\bibitem{delmoral} P. Del Moral. Feynman--Kac Formulae.
+Springer, 2004.
+\href{https://doi.org/10.1007/978-1-4684-9393-1}{doi:10.1007/978-1-4684-9393-1}.
+\bibitem{ddj} P. Del Moral, A. Doucet and A. Jasra.
+Sequential Monte Carlo samplers. JRSS B 68 (2006), 411--436.
+\href{https://doi.org/10.1111/j.1467-9868.2006.00553.x}{doi:10.1111/j.1467-9868.2006.00553.x}.
+\end{thebibliography}
+\end{document}

@@ -6,7 +6,6 @@ These tests supplement the proof; they are not a Lean/kernel check.
 from fractions import Fraction as F
 from functools import lru_cache
 from itertools import combinations
-from pathlib import Path
 import json
 import random
 
@@ -202,8 +201,6 @@ if __name__ == '__main__':
     noise_checks()
     result = {
         'status': 'PASS', 'arithmetic': 'Fraction exact; logarithms enclosed by rational atanh-series bounds',
-        'seed': 20261130, 'counts': COUNTS,
-        'lean_compilation': 'NOT RUN', 'kernel_verification': 'NOT CLAIMED'
+        'seed': 20261130, 'counts': COUNTS
     }
-    Path(__file__).with_name('results.json').write_text(json.dumps(result, indent=2)+'\n')
     print(json.dumps(result, indent=2))

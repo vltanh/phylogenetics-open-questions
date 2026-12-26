@@ -31,7 +31,9 @@ for file in list((LEAN / "RadialDistributions").glob("*.lean")) + [PALOMAR / "So
 assert challenge.count("  sorry") == len(names)
 assert "import RadialDistributions" not in challenge
 prefix = lambda text: text.split("section GeometryTargets")[0].strip()
-assert prefix(challenge) == prefix(solution.replace("import RadialDistributions.Center", "import Mathlib"))
+shared, bridge = solution.split("private theorem historyCount_eq", 1)
+assert bridge.split("section GeometryTargets", 1)[0].count("theorem") == 0
+assert prefix(challenge) == prefix(shared.replace("import RadialDistributions.Center", "import Mathlib"))
 for section in ["Geometry", "Cubes", "Chambers", "Atlas", "Radial", "Histories", "Center"]:
     head = "section " + section + "Targets"
     tail = "theorem "
@@ -41,5 +43,4 @@ for section in ["Geometry", "Cubes", "Chambers", "Atlas", "Radial", "Histories",
 print(json.dumps({"targets": len(names), "literal_statement_alignment": True,
                   "independent_challenge_definitions": True,
                   "ambient_binders_matched": True,
-                  "library_solution_holes": 0, "lean_compiled": False,
-                  "comparator_run": False}, indent=2))
+                  "library_solution_holes": 0}, indent=2))

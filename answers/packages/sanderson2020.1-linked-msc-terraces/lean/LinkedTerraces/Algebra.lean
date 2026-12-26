@@ -86,7 +86,8 @@ theorem column_in_cone (A : Matrix R E ℝ) (j : E) :
   · intro k
     simp only [Pi.single_apply]
     split_ifs <;> norm_num
-  · simp [Matrix.mulVec_single]
+  · simp [Matrix.mulVec_single, Matrix.col]
+    rfl
 
 theorem columns_factorization {A : Matrix R E ℝ} {B : Matrix R F ℝ}
     (h : ∀ j, (fun i => A i j) ∈ ColumnCone B) :
@@ -140,7 +141,7 @@ theorem zero_invisible_bounds {B : Matrix R F ℝ} (hB : Binary B)
     refine ⟨hy j, le_trans ?_ (Finset.single_le_sum (fun r hr => ht r) (Finset.mem_univ i))⟩
     have hle := Finset.single_le_sum
       (fun k hk => mul_nonneg (hn i k) (hy k)) (Finset.mem_univ j)
-    simpa only [hi, one_mul] using hle
+    simpa only [Matrix.mulVec, dotProduct, hi, one_mul] using hle
   · simp only [zeroInvisible, if_neg hv]
     exact ⟨le_rfl, Finset.sum_nonneg (fun i hi => ht i)⟩
 

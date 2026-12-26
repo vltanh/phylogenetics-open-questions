@@ -13,14 +13,14 @@ abbrev EdgeGeometry := ℝ × ℝ × Option ℝ
 def ExpEdge.geometry (e : ExpEdge) : EdgeGeometry := (e.rate, e.birth, e.death)
 
 theorem at_most_three_rate_jump_detected {n : ℕ} (hn : n ≤ 3)
-    (λ c : Fin n → ℝ) (hλ : Function.Injective λ) (hc : c ≠ 0) :
+    (rates c : Fin n → ℝ) (hRates : Function.Injective rates) (hc : c ≠ 0) :
     (∑ i : Fin n, c i) ≠ 0 ∨
-    (∑ i : Fin n, c i * λ i) ≠ 0 ∨
-    (∑ i : Fin n, c i * λ i ^ 2) ≠ 0 := by
+    (∑ i : Fin n, c i * rates i) ≠ 0 ∨
+    (∑ i : Fin n, c i * rates i ^ 2) ≠ 0 := by
   by_contra h
   push_neg at h
   apply hc
-  apply finite_power_coefficients_unique λ c hλ
+  apply finite_power_coefficients_unique rates c hRates
   intro j
   have hj : (j : ℕ) < 3 := lt_of_lt_of_le j.isLt hn
   have cases : (j : ℕ) = 0 ∨ (j : ℕ) = 1 ∨ (j : ℕ) = 2 := by omega

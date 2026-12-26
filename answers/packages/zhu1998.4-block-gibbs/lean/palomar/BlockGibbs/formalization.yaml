@@ -1,0 +1,101 @@
+version: v0.4
+project:
+  name: A Bayesian block model for multiple sequence alignment
+  description: Exact two-row specialization and profile Gibbs updates for a multirow block posterior.
+  authors:
+  - The Phylogenetics Open Questions contributors
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - stat.CO
+  msc2020:
+  - 92D20
+  - 65C40
+sources:
+- title: A Bayesian block model for multiple sequence alignment
+  authors:
+  - The Phylogenetics Open Questions contributors
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: other
+  note: Draft manuscript.
+- title: Bayesian adaptive sequence alignment algorithms
+  authors:
+  - Jun Zhu
+  - Jun S. Liu
+  - Charles E. Lawrence
+  id: doi:10.1093/bioinformatics/14.1.25
+  type: article
+  location: Bioinformatics 14 (1998), Sections 2.1–2.3 and 5.
+  relationship: background
+  note: The pair posterior and proposed Gibbs extension.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Column normalization, full two-row likelihood fidelity, row-path reconstruction and
+    uniqueness, and heat-bath reversibility and stationarity.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+fidelity:
+  divergences: Row-path bijectivity is stated as unique reconstruction of each admissible path
+    together with the recovery of the original alignment from its encoded path. The manuscript
+    proves the full weighted forward and traceback identities and convergence of the connected
+    finite chain.
+review:
+  status: independently-verified
+  notes: Lean, NanoDa and verified Con-Ron check the extracted archive.
+alignment:
+  namespace: BlockGibbs
+  statements:
+  - source: Theorem 1, normalization by a mixture of anchor row laws
+    lean: BlockGibbs.column_normalized
+    module: BlockGibbs.Solution
+    status: proved
+  - source: Theorem 1, singleton emission is the matrix background
+    lean: BlockGibbs.singleton_emission
+    module: BlockGibbs.Solution
+    status: proved
+  - source: Theorem 1, two-row emission equals the symmetric joint substitution law
+    lean: BlockGibbs.pair_emission
+    module: BlockGibbs.Solution
+    status: proved
+  - source: Theorem 1, exact equality of the weighted pair likelihoods including the background
+      factor
+    lean: BlockGibbs.source_pair_specialization
+    module: BlockGibbs.Solution
+    status: proved
+  - source: Theorem 2, row moves reconstruct the original alignment
+    lean: BlockGibbs.inflate_moves
+    module: BlockGibbs.Solution
+    status: proved
+  - source: Theorem 2, every admissible path determines a unique legal alignment with that profile
+    lean: BlockGibbs.paths_bijective
+    module: BlockGibbs.Solution
+    status: proved
+  - source: Theorem 3, the other row fixes the two-row complement profile
+    lean: BlockGibbs.pair_complement_fixed
+    module: BlockGibbs.Solution
+    status: proved
+  - source: Theorem 3, detailed balance of each heat bath conditionally on its fiber
+    lean: BlockGibbs.heat_bath_balance
+    module: BlockGibbs.Solution
+    status: proved
+  - source: Theorem 3, each supported heat bath is a probability kernel
+    lean: BlockGibbs.heat_bath_row_sum
+    module: BlockGibbs.Solution
+    status: proved
+  - source: Theorem 3, detailed balance is preserved by the random scan
+    lean: BlockGibbs.scan_balance
+    module: BlockGibbs.Solution
+    status: proved
+  - source: Theorem 3, the random scan preserves the target measure
+    lean: BlockGibbs.scan_stationarity
+    module: BlockGibbs.Solution
+    status: proved

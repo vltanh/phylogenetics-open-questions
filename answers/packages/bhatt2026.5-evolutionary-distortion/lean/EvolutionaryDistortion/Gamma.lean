@@ -9,7 +9,8 @@ theorem gamma_derivative (α t : ℝ) (hα : 0 < α) (ht : 0 ≤ t) :
   have hbase : 0 < 1+t/α := by positivity
   have h := (((hasDerivAt_id t).div_const α).const_add 1).log (ne_of_gt hbase)
   have hd : HasDerivAt (gammaProfile α) (α*((1/α)/(1+t/α))) t := by
-    simpa only [gammaProfile] using h.const_mul α
+    change HasDerivAt (fun y => α * Real.log (1 + y / α)) (α * ((1 / α) / (1 + t / α))) t
+    simpa only [id_eq] using h.const_mul α
   apply hd.congr_deriv
   field_simp [ne_of_gt hα, ne_of_gt hbase, ne_of_gt (add_pos_of_pos_of_nonneg hα ht)]
   <;> ring
@@ -17,7 +18,8 @@ theorem gamma_derivative (α t : ℝ) (hα : 0 < α) (ht : 0 ≤ t) :
 theorem gamma_effective_antitone (α : ℝ) (hα : 0 < α) :
     AntitoneOn (fun t => α/(α+t)) (Ici 0) := by
   intro s hs t _ hst
-  exact div_le_div_of_nonneg_left hα.le (by linarith) (by linarith)
+  exact div_le_div_of_nonneg_left hα.le (add_pos_of_pos_of_nonneg hα (Set.mem_Ici.mp hs))
+    (by linarith : α + s ≤ α + t)
 
 theorem gamma_secants (α L H : ℝ) (hα : 0 < α) (hL : 0 ≤ L) (hLH : L<H) :
     SecantBounds (gammaProfile α) L H (α/(α+H)) (α/(α+L)) := by
@@ -64,7 +66,9 @@ theorem gamma_positive_saturation (α ε : ℝ) (hα : 0<α) (hε : 0<ε) :
   refine ⟨cherry T (T+2), cherry (T+1) (T+2),
     cherry_ultra hT.le (by linarith), cherry_ultra (by linarith) (by linarith), ?_, ?_, ?_, ?_⟩
   · intro i
-    by_cases hi : i=0 <;> simp [cherry, hi] <;> constructor <;> linarith
+    have hOne : 0 < T + 1 := by linarith
+    have hTwo : 0 < T + 2 := by linarith
+    by_cases hi : i = 0 <;> simp [cherry, hi, hT, hOne, hTwo]
   · rw [cherry_max (by linarith : T≤T+2), cherry_max (by linarith : T+1≤T+2)]
   · rw [tropical_cherries]
     have h : T-(T+1)= -1 := by ring

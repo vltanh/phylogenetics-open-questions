@@ -54,7 +54,7 @@ lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
 python3 scripts/sync_challenge_defs.py --check
-lake comparator palomar/LogDetBound/comparator.json
+lake comparator --config=palomar/LogDetBound/comparator.json
 ```
 
 The library and Solution contain no `sorry` and no added axioms. Challenge has ten intentional holes. The axiom audit permits only the standard `propext`, `Classical.choice`, and `Quot.sound`. Native compilation and the text alignment check are recorded separately from the sandboxed comparator; comparator status is reported by the enclosing PR's clean CI.

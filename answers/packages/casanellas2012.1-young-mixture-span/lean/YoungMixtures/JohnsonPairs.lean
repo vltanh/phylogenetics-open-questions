@@ -1,4 +1,4 @@
-import YoungMixtures.JohnsonOrbits
+import YoungMixtures.JohnsonDefs
 
 noncomputable section
 open scoped BigOperators Classical
@@ -27,7 +27,11 @@ def leftCount (s : State (α ⊕ β)) : ℕ :=
   simp [leftCount,stateInr,Finset.filter_map]
 
 @[simp] theorem leftCount_cross (a : α) (b : β) : leftCount (cross a b) = 1 := by
-  simp [leftCount,cross]
+  unfold leftCount
+  apply Finset.card_eq_one.mpr
+  refine ⟨Sum.inl a, ?_⟩
+  ext u
+  cases u <;> simp [cross]
 
 def splitMap : State α ⊕ (α × β) ⊕ State β → State (α ⊕ β)
   | .inl s => stateInl s
@@ -44,7 +48,8 @@ theorem splitMap_injective : Function.Injective (splitMap (α := α) (β := β))
   · simp [splitMap] at hc
   · simp [splitMap] at hc
   · simp [splitMap] at hc
-  · have ha : a = a' := by
+  · change cross a b = cross a' b' at h
+    have ha : a = a' := by
       have hm : Sum.inl a ∈ (cross a' b').val := by rw [← h]; simp [splitMap,cross]
       simpa [cross] using hm
     have hb : b = b' := by
@@ -97,19 +102,31 @@ def splitEquiv : (State α ⊕ (α × β) ⊕ State β) ≃ State (α ⊕ β) :=
 @[simp] theorem overlap_inr_inl (a : State β) (b : State α) :
     overlap (stateInr a) (stateInl b) = 0 := by
   apply Fin.ext
-  have h : (stateInr a).val ∩ (stateInl b).val = ∅ := by ext u; cases u <;> simp [stateInr,stateInl]
-  simp [overlap,h]
+  simp only [overlap, Fin.val_zero]
+  apply Finset.card_eq_zero.mpr
+  ext u
+  cases u <;> simp [stateInr, stateInl]
 
 @[simp] theorem overlap_cross_inl (a : α) (b : β) (s : State α) :
     overlap (cross a b) (stateInl s) = if a ∈ s.val then 1 else 0 := by
-  apply Fin.ext
   by_cases ha : a ∈ s.val
-  · have h : (cross a b).val ∩ (stateInl s).val = {Sum.inl a} := by
-      ext u; cases u <;> simp [cross,stateInl,ha]
-    simp [overlap,h,ha]
-  · have h : (cross a b).val ∩ (stateInl s).val = ∅ := by
-      ext u; cases u <;> simp [cross,stateInl,ha]
-    simp [overlap,h,ha]
+  · simp only [ite_eq_left ha]
+    apply Fin.ext
+    simp only [overlap, Fin.val_one]
+    apply Finset.card_eq_one.mpr
+    refine ⟨Sum.inl a, ?_⟩
+    ext u
+    cases u <;> simp [cross, stateInl]
+    intro h
+    simpa only [h] using ha
+  · simp only [ite_eq_right ha]
+    apply Fin.ext
+    simp only [overlap, Fin.val_zero]
+    apply Finset.card_eq_zero.mpr
+    ext u
+    cases u <;> simp [cross, stateInl]
+    intro h
+    simpa only [h] using ha
 
 end SumPairs
 

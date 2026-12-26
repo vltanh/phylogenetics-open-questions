@@ -1,0 +1,15 @@
+# A paired-marker likelihood on a population tree
+
+This is a partial answer to snapp.4. Bryant et al. proposed incorporating linked biallelic markers into SNAPP to exploit linkage disequilibrium. This draft computes the joint likelihood of two phased markers under the full coalescent with recombination on a population tree. It assumes independent two-site blocks and symmetric binary mutation. [Bryant et al. (2012), Discussion p. 1930](https://doi.org/10.1093/molbev/mss086).
+
+The likelihood uses a killed chain on eight counts of ancestral chromosomes typed by observed-site allele constraints. Agreeing constraints merge, incompatible constraints fail, and recombination splits a two-site chromosome. Mergers of disjoint ancestral segments are included. Finite branches use a matrix exponential, child messages combine by count convolution, and the root is a finite absorption problem. The direct likelihood integrates over genealogies for each block and can be used inside a Bayesian species-tree sampler.
+
+Griffiths, Jenkins and Song give two-locus sampling methods for one or several migrating demes. Kamm et al. give an exact single-population likelihood with changing size. Slatkin and Pollack give two-locus topology concordance under a three-species tree. McKenzie and Eaton derive waiting distances under the multispecies sequentially Markov coalescent and discuss the still-prospective SNAPP connection. The draft combines finite-sites allele likelihoods, the branching population tree, and recombination within each pair. [Griffiths et al. (2008), §§2.2 and 4.2](https://doi.org/10.1239/aap/1214950213) · [Kamm et al. (2016), Theorem 1](https://doi.org/10.1534/genetics.115.184820) · [Slatkin and Pollack (2006), Model and Analysis](https://doi.org/10.1534/genetics.105.049593) · [McKenzie and Eaton (2026), Discussion](https://doi.org/10.1093/sysbio/syaf059).
+
+The likelihood applies to phased data under the stated model. The state bound grows rapidly with sample size. The small reference implementation uses rational root solves and floating-point uniformization on finite branches. It has no external dependencies. Overlapping pairs need a separate model or composite likelihood. Native SNAPP integration and chromosome-scale linked likelihood remain open.
+
+- [Manuscript](docs/paper.pdf) and [TeX source](docs/paper.tex).
+- Run `python checks/verify.py` for 4,681 labelled generator checks, exact one-population normalization and agreement, and a two-population likelihood check.
+- [Lean draft](lean/PairedMarkers/Main.lean) and [standalone archive](submission/source.zip). The finite count operations, root boundary system and fixed-graph factor identities have six unfinished proofs. The manuscript connects these calculations to the continuous-time process. Lean and Comparator compilation are deferred.
+
+Bryant, Bouckaert, Felsenstein, Rosenberg and RoyChoudhury posed the question. The-Anh Vu-Le directed the research and OpenAI Codex developed the argument and prepared the draft and checks. The coordinating agent reviewed the mathematical argument.

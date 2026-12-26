@@ -1,30 +1,71 @@
 import FoldingGap.Facts
 namespace FoldingGap
 
+set_option maxHeartbeats 2000000 in
 theorem witness_adjacency (k : ℕ) (u v : OVertex k) :
     Arc (witness k) u v ↔ u ∈ OVertex.parents v := by
-  cases u <;> cases v <;> cases_type* Sum <;>
-    simp only [Arc,witness,OVertex.children,OVertex.parents,OVertex.next,
-      List.mem_cons,List.mem_singleton,List.not_mem_nil] <;>
-    try { split_ifs } <;> simp_all [aTaxon,bTaxon,cTaxon,Fin.ext_iff] <;> omega
+  cases u <;> cases v
+  all_goals first | cases_type* Species | skip
+  all_goals simp only [Arc, witness, OVertex.children, OVertex.parents, OVertex.next,
+    List.mem_cons, List.mem_singleton, List.not_mem_nil]
+  all_goals first | split_ifs | skip
+  all_goals simp_all [aTaxon, bTaxon, cTaxon, Fin.ext_iff, -Fin.val_eq_zero_iff] <;> (try omega)
+  subst k
+  exact Fin.elim0 (by assumption)
+
+private theorem next_rank (k j : ℕ) :
+    OVertex.rank (OVertex.next (k := k) j) = min (j + 1) (k + 1) := by
+  unfold OVertex.next
+  split_ifs <;> simp [OVertex.rank, *] <;> omega
 
 theorem witness_increases (k : ℕ) (u v : OVertex k)
     (h : Arc (witness k) u v) : OVertex.rank u < OVertex.rank v := by
-  cases u <;> simp only [Arc,witness,OVertex.children,List.mem_cons,List.mem_singleton,
-    List.not_mem_nil] at h
-  all_goals try { rcases h with rfl | rfl }
-  all_goals try { subst v }
-  all_goals simp only [OVertex.rank,OVertex.next]
-  all_goals try { split_ifs } <;> simp_all [OVertex.rank] <;> omega
+  cases u with
+  | root =>
+    have eq : v = OVertex.next 0 := by simpa [Arc, witness, OVertex.children] using h
+    subst v
+    change 0 < OVertex.rank (OVertex.next (k := k) 0)
+    rw [next_rank]
+    omega
+  | fork =>
+    simp [Arc, witness, OVertex.children] at h
+    rcases h with rfl | rfl <;> simp [OVertex.rank]
+  | left =>
+    simp [Arc, witness, OVertex.children] at h
+    rcases h with rfl | rfl <;> simp [OVertex.rank]
+  | right =>
+    simp [Arc, witness, OVertex.children] at h
+    rcases h with rfl | rfl <;> simp [OVertex.rank]
+  | hybrid =>
+    simp [Arc, witness, OVertex.children] at h
+    subst v
+    simp [OVertex.rank]
+  | stem i =>
+    simp [Arc, witness, OVertex.children] at h
+    rcases h with rfl | rfl
+    · simp only [OVertex.rank]
+      have hi := i.isLt
+      omega
+    · change i.val + 1 < OVertex.rank (OVertex.next (k := k) (i.val + 1))
+      rw [next_rank]
+      have hi := i.isLt
+      omega
+  | leaf s => simp [Arc, witness, OVertex.children] at h
+
+private theorem leaf_ne_next {k : ℕ} (s : Species k) (j : ℕ) :
+    OVertex.leaf s ≠ OVertex.next j := by
+  by_cases h : j < k <;> simp [OVertex.next, h]
 
 theorem witness_valid (k : ℕ) : Valid (witness k) := by
   constructor
   · intro v
-    cases v <;> cases_type* Sum <;> simp only [witness,OVertex.parents]
-    all_goals try { split_ifs } <;> simp
+    cases v
+    all_goals first | cases_type* Species | skip
+    all_goals simp [witness, OVertex.parents]
+    all_goals split_ifs <;> simp_all
   · intro v
-    cases v <;> simp only [witness,OVertex.children,OVertex.next]
-    all_goals try { split_ifs } <;> simp
+    cases v <;> simp [witness, OVertex.children, leaf_ne_next]
+    all_goals split_ifs <;> simp_all
   · exact witness_adjacency k
   · exact witness_increases k
   · rfl
@@ -40,21 +81,27 @@ theorem witness_valid (k : ℕ) : Valid (witness k) := by
     | inr i => rfl
   · intro s; rfl
   · intro v
-    cases v <;> cases_type* Sum <;> simp only [witness,OVertex.parents,OVertex.children]
-    all_goals try { split_ifs } <;> simp_all
-    all_goals try { exact Or.inr (Or.inl ⟨_,rfl⟩) }
+    cases v
+    all_goals first | cases_type* Species | skip
+    all_goals simp [witness, OVertex.parents, OVertex.children]
+    all_goals split_ifs <;> simp_all
 
 theorem witness_binary (k : ℕ) : Binary (witness k) := by
   intro v
-  cases v <;> cases_type* Sum <;> simp only [witness,OVertex.parents,OVertex.children]
-  all_goals try { split_ifs } <;> simp
+  cases v
+  all_goals first | cases_type* Species | skip
+  all_goals simp [witness, OVertex.parents, OVertex.children]
+  all_goals split_ifs <;> simp_all
 
 theorem witness_hybrid_count (k : ℕ) : hybridCount (witness k) = 1 := by
   have hf : (Finset.univ.filter (fun v : OVertex k =>
       2 ≤ ((witness k).parents v).length)) = {OVertex.hybrid} := by
     ext v
-    cases v <;> cases_type* Sum <;> simp only [witness,OVertex.parents]
-    all_goals try { split_ifs } <;> simp
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
+    cases v
+    all_goals first | cases_type* Species | skip
+    all_goals simp [witness, OVertex.parents]
+    all_goals split_ifs <;> simp_all
   simp only [hybridCount,hf,Finset.card_singleton]
 
 lemma witness_arc {k : ℕ} {u v : OVertex k}
@@ -89,15 +136,15 @@ lemma witness_triple (k : ℕ) (flip : Bool) :
 lemma witness_pad (k : ℕ) (flip : Bool) (j : ℕ) :
     Realizes (witness k) (pad (triple flip) j) (OVertex.next j) := by
   by_cases hj : j < k
-  · rw [pad,dif_pos hj]
+  · rw [pad, dif_pos hj]
+    rw [show OVertex.next (k := k) j = .stem ⟨j, hj⟩ by simp [OVertex.next, hj]]
     change Realizes (witness k)
       (.node (.leaf (Sum.inr ⟨j,hj⟩)) (pad (triple flip) (j+1))) (.stem ⟨j,hj⟩)
     apply realizes_node_of_fork (witness_valid k) (.leaf _) (witness_pad k flip (j+1))
     refine ⟨.leaf (Sum.inr ⟨j,hj⟩),OVertex.next (j+1),
       by simp [Arc,witness,OVertex.children],by simp [Arc,witness,OVertex.children],?_,
       Relation.ReflTransGen.refl,Relation.ReflTransGen.refl⟩
-    unfold OVertex.next
-    try { split_ifs } <;> simp
+    exact leaf_ne_next _ _
   · rw [pad,dif_neg hj]
     simpa [OVertex.next,hj] using witness_triple k flip
 termination_by k-j

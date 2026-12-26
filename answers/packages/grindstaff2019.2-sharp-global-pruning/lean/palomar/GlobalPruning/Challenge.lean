@@ -41,7 +41,7 @@ def fiber (S : Finset (Finset α)) (L t : Finset α) : Finset (Finset α) :=
   S.filter (fun s => s ∩ L = t)
 
 /-- A polygonal BHV path. Each segment is contained in a common closed orthant. -/
-inductive Chain : Weight α → Weight α → Type
+inductive Chain : Weight α → Weight α → Type _
   | nil (x : Weight α) (hx : IsTree x) : Chain x x
   | cons {x y z : Weight α} (hx : IsTree x) (hy : IsTree y)
       (hxy : SameOrthant x y) (tail : Chain y z) : Chain x z
@@ -81,7 +81,7 @@ def CoordinateClose (x y : Weight α) (δ : ℝ) : Prop :=
 def RowsFeasible (L : Finset α) (target : Weight α) (ε : ℝ)
     (S : Finset (Finset α)) (x : Weight α) : Prop :=
   (∀ s, 0 ≤ x s) ∧ (∀ s, s ∉ S → x s = 0) ∧
-    ∀ t, let r := (if t.Nonempty then ∑ s ∈ fiber S L t, x s else 0) - target t
+    ∀ t, let r := (if t.Nonempty then ∑ s ∈ fiber S L t, x s else 0) - target t;
       -ε ≤ r ∧ r ≤ ε
 
 /-- A chain of all possible lengths in one pruning fiber, on m+3 total taxa. -/
@@ -106,6 +106,78 @@ noncomputable def localPerturbed : Weight (Fin 3) :=
 
 end GlobalPruning
 -- END COPIED DEFINITIONS
+
+namespace GlobalPruning
+open scoped BigOperators
+variable {α : Type*} [Fintype α] [DecidableEq α]
+
+@[simp] theorem mem_active (x : Weight α) (s : Finset α) :
+    s ∈ active x ↔ x s ≠ 0 := by simp [active]
+
+ theorem laminar_subset {S T : Finset (Finset α)} (hT : Laminar T) (hST : S ⊆ T) :
+    Laminar S := by
+  intro a ha b hb
+  exact hT a (hST ha) b (hST hb)
+
+ theorem laminar_intersection {S : Finset (Finset α)} (hS : Laminar S) (L : Finset α) :
+    Laminar (S.image (fun s => s ∩ L)) := by
+  intro a ha b hb
+  obtain ⟨s, hs, rfl⟩ := Finset.mem_image.mp ha
+  obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp hb
+  rcases hS s hs t ht with h | h | h
+  · exact Or.inl (Finset.inter_subset_inter h (Finset.Subset.refl _))
+  · exact Or.inr (Or.inl (Finset.inter_subset_inter h (Finset.Subset.refl _)))
+  · exact Or.inr (Or.inr (h.mono Finset.inter_subset_left Finset.inter_subset_left))
+
+@[simp] theorem prune_empty (L : Finset α) (x : Weight α) : prune L x ∅ = 0 := by
+  simp [prune]
+
+ theorem prune_nonnegative (L : Finset α) {x : Weight α}
+    (hx : ∀ s, 0 ≤ x s) : ∀ t, 0 ≤ prune L x t := by
+  intro t
+  simp only [prune, PiLp.toLp_apply]
+  split_ifs
+  · exact Finset.sum_nonneg (fun s _ => by split_ifs <;> simp_all)
+  · exact le_rfl
+
+ theorem active_prune_subset (L : Finset α) (x : Weight α) :
+    active (prune L x) ⊆ (active x).image (fun s => s ∩ L) := by
+  intro t ht
+  have ht0 : prune L x t ≠ 0 := (mem_active _ _).mp ht
+  have htn : t.Nonempty := by
+    by_contra h
+    simp [prune, h] at ht0
+  have hsum : (∑ s : Finset α, if s ∩ L = t then x s else 0) ≠ 0 := by
+    simpa [prune, htn] using ht0
+  obtain ⟨s, _, hs⟩ := Finset.exists_ne_zero_of_sum_ne_zero hsum
+  by_cases he : s ∩ L = t
+  · exact Finset.mem_image.mpr ⟨s, (mem_active _ _).mpr (by simpa [he] using hs), he⟩
+  · simp [he] at hs
+
+ theorem prune_isTree (L : Finset α) {x : Weight α} (hx : IsTree x) :
+    IsTree (prune L x) := by
+  exact ⟨prune_nonnegative L hx.1, prune_empty L x,
+    laminar_subset (laminar_intersection hx.2.2 L) (active_prune_subset L x)⟩
+
+ theorem prune_sameOrthant (L : Finset α) {x y : Weight α}
+    (hxy : SameOrthant x y) : SameOrthant (prune L x) (prune L y) := by
+  apply laminar_subset (laminar_intersection hxy L)
+  intro s hs
+  rcases Finset.mem_union.mp hs with hx | hy
+  · obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp (active_prune_subset L x hx)
+    exact Finset.mem_image.mpr ⟨t, Finset.mem_union_left _ ht, rfl⟩
+  · obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp (active_prune_subset L y hy)
+    exact Finset.mem_image.mpr ⟨t, Finset.mem_union_right _ ht, rfl⟩
+
+/-- Pruning is applied to every vertex, retaining every topology change. -/
+noncomputable def Chain.pruned (L : Finset α) {x y : Weight α} (p : Chain x y) :
+    Chain (prune L x) (prune L y) := by
+  induction p with
+  | nil x hx => exact .nil _ (prune_isTree L hx)
+  | cons hx hy hxy p ih =>
+    exact .cons (prune_isTree L hx) (prune_isTree L hy) (prune_sameOrthant L hxy) ih
+
+end GlobalPruning
 
 namespace GlobalPruningChallenge
 open GlobalPruning
@@ -225,7 +297,7 @@ theorem simultaneous_relaxation_iff_lp {ι : Type*} [Fintype ι]
       ∃ S : Finset (Finset α), Laminar S ∧ ∅ ∉ S ∧
         (∀ s, 0 ≤ x s) ∧ (∀ s, s ∉ S → x s = 0) ∧
         ∀ i t, let r :=
-          (if t.Nonempty then ∑ s ∈ fiber S (L i) t, x s else 0) - target i t
+          (if t.Nonempty then ∑ s ∈ fiber S (L i) t, x s else 0) - target i t;
           -ε ≤ r ∧ r ≤ ε := by
   sorry
 

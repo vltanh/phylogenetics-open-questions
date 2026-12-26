@@ -1,0 +1,286 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+
+\title{Certified compressed scoring for greedy balanced minimum evolution}
+\author{Formal Phylogenetics research draft}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a supplied low-rank approximation to a dissimilarity
+matrix, balanced feature averages give compressed greedy
+BME insertion scores. We derive a sharp error bound for
+each comparison using the topological separation of the
+candidate edges. The resulting margin test certifies exact
+choices and uses an exact fallback only at ambiguous
+steps. No previously approximated averages are reused.
+For fixed-rank exact representations the greedy algorithm
+takes quadratic arithmetic time. In contrast, the proposed
+fixed-radius omission of nested distance updates can
+change the next exact greedy insertion even for positive
+additive inputs.
+\end{abstract}
+
+\section{The one-edge insertion score}
+
+Tapo and Zhu~\cite{tapo}, Discussion lines 195--204, propose
+omitting updates beyond a fixed radius of the insertion
+point. Their nested update (4) multiplies a contrast by
+\(2^{-p}\). At large \(p\) the typed precomputed factor
+can be zero in IEEE arithmetic. We first consider the
+underlying exact greedy criterion, which is the fixed-order
+heuristic of Desper and Gascuel~\cite{dg}. The BME length
+is the sum over unordered leaf pairs \(i,j\) of
+\(2^{1-d_T(i,j)}D_{ij}\), where \(d_T\) counts tree
+edges and \(D\) is the observed symmetric dissimilarity.
+
+For an edge \(e\), let \(A_e,B_e\) be its complementary
+components, each rooted at its endpoint of \(e\).
+The balanced law of a rooted component chooses each
+of its two children with probability \(1/2\), stopping
+at a leaf. Write \(\delta(A,B)\) for the mean of \(D\)
+over independent balanced leaf choices in disjoint
+components. The value for a singleton \(x\) is written
+\(\delta(x,A)\). If \(x\) is the next taxon, its
+insertion on \(e\) changes the Pauplin length by
+\[
+ J_e=\tfrac12\bigl(\delta(x,A_e)+\delta(x,B_e)
+                           -\delta(A_e,B_e)\bigr).
+\tag{1}
+\]
+Indeed, the old pair weights that change are exactly
+those crossing \(e\), where they are the products of
+the two balanced masses and are halved after insertion.
+Each new-to-old pair contributes half the balanced mass
+of its side. The same score identity is used to
+stream split loads in the companion draft~\cite{stream}.
+Here we compute certified comparisons of approximate
+old loads in a compressed representation.
+
+\section{Sharp comparison errors}
+
+Denote by \(P_e\) the law on unordered distinct pairs
+obtained by one balanced leaf draw from each side of
+\(e\). Let \(h(e,f)\) be the distance between the edges
+in the line graph of the binary backbone, so adjacent
+edges have distance one.
+
+\begin{lemma}\label{lem:tv}
+For all edges \(e,f\),
+\[
+        \|P_e-P_f\|_{\rm TV}=1-2^{-h(e,f)}.
+\tag{2}
+\]
+\end{lemma}
+\begin{proof}
+For distinct edges let \(A\) be the terminal component
+of \(e\) away from \(f\), and \(B\) the terminal
+component of \(f\) away from \(e\). The common support
+of the two cross-split laws consists exactly of the
+pairs in \(A\times B\). A draw from the component of
+\(e\) toward \(f\) must take the correct child at each
+of the \(h(e,f)\) intervening binary branch points
+to enter \(B\), giving mass \(2^{-h(e,f)}\).
+The conditional law there is the balanced law of
+\(B\). The reverse statement holds for \(f\) and
+\(A\). Thus the laws coincide on their overlap,
+of precisely the stated mass, and the rest of
+their supports are disjoint. For \(e=f\) the two
+laws agree.
+\end{proof}
+
+Suppose a symmetric surrogate \(\widehat D\) has residuals
+\(D_{ij}-\widehat D_{ij}\in[\ell,u]\) off the diagonal,
+with \(S=u-\ell\). Evaluate \(\widehat J_e\) using the
+surrogate only for \(\delta(A_e,B_e)\) in (1).
+The new taxon's row is still evaluated exactly.
+
+\begin{theorem}\label{thm:margin}
+For every pair of edges,
+\[
+ |(\widehat J_e-\widehat J_f)-(J_e-J_f)|
+       \le \tfrac S2(1-2^{-h(e,f)}).
+\tag{3}
+\]
+The bound is sharp over residuals satisfying the
+given range. A proposed minimum \(e\) is certified
+whenever every competing surrogate score gap
+\(\widehat J_f-\widehat J_e\) exceeds its bound in
+(3). Equality also suffices for a comparison when
+the common tie rule favors \(e\).
+\end{theorem}
+\begin{proof}
+The score comparison error is half the difference
+of expectations of the residual under \(P_e,P_f\).
+Their common mass cancels by Lemma~\ref{lem:tv}.
+Each remaining measure has mass \(1-2^{-h(e,f)}\)
+and disjoint support. This gives the inequality.
+Assigning the upper residual to one exclusive
+support and the lower to the other attains it.
+Adding a sufficiently large constant to both the
+true and surrogate off-diagonal dissimilarities
+makes the true dissimilarities positive and ensures
+the triangle inequality. The margin claim follows
+by subtracting the bound from each gap.
+\end{proof}
+
+\section{Compressed greedy search}
+
+Use a symmetric representation
+\[
+   \widehat D_{ij}=a_i+a_j+\sum_{\nu=1}^r
+                       \lambda_\nu z_{i\nu}z_{j\nu}
+\]
+with supplied features, row offsets and signed factors.
+For a component, take the balanced averages of
+its rows' offsets and feature vectors. Then its
+surrogate mean to another component is the sum of
+the two mean offsets plus the weighted dot product
+of the mean features. Two opposite tree traversals
+give all directional means in \(O(k(r+1))\) arithmetic
+at the \(k\)-leaf step. Include the original distance
+row to the newly inserted taxon in those means.
+For the proposed best edge, traverse the tree from
+its endpoints to get all edge separations in
+\(O(k)\) and test (3).
+
+If the margin test fails, compute the old mean
+exactly on every edge. For one old leaf \(i\), the
+balanced means of its raw distance row on all directed
+components take \(O(k)\) time by the same two
+traversals. Accumulate each edge's cross mean
+using one fixed side to enumerate \(i\) and the
+opposite side's row mean, weighted by the balanced
+probability of \(i\) on the fixed side.
+The total exact fallback cost is \(O(k^2)\), and
+the tree choice uses the same ordered edge tie rule.
+The certified and fallback steps together preserve
+the exact fixed-order greedy sequence by induction.
+
+For \(n\) taxa the arithmetic bound is
+\[
+ O\!\left(n^2(r+1)+\sum_{k\in\mathcal F} k^2\right)
+\]
+where \(\mathcal F\) is the set of ambiguous steps,
+and the auxiliary space is \(O(n(r+1))\) outside
+the read-only input distances. A residual range can
+be checked once in \(O(n^2(r+1))\) time. Finding
+the features, if they are not supplied, is a separate
+cost. With no fallback and fixed rank the search
+is quadratic. The bound counts arithmetic operations.
+If \(S=0\), all steps are certified,
+even with ties, as the residual adds the same constant
+to each old cross average. An exact example is a
+squared Euclidean dissimilarity from supplied
+fixed-dimensional features, using offsets equal to
+squared norms and factors \(-2\). This includes
+normalized Hamming dissimilarities expressed using
+fixed-dimensional one-hot features. The comparisons
+are in exact arithmetic. The certificate depends on
+the current tree, residual range and score gaps.
+
+\section{A fixed update radius can change an additive choice}
+
+\begin{theorem}\label{thm:radius}
+For each finite integer cutoff \(R\ge1\), suppressing
+the update in Eq.~(4) of~\cite{tapo} for \(p>R\)
+can change an exact greedy step for positive additive
+dissimilarities in \([0,1]\).
+\end{theorem}
+\begin{proof}
+From a three-leaf star at \(v\), grow a long comb on
+one arm by repeatedly subdividing the pendant edge
+to a fixed old tip \(a_*\). At each subdivision give
+the new tip the same pendant length as the remaining
+pendant of \(a_*\). Every nested update affecting
+an old disjoint outside component then has zero
+contrast: the distances of the new tip to that
+component are the same as those of \(a_*\).
+The new and specially remapped cells can be
+maintained exactly. The exact-additive choices on
+these prefixes follow directly from Eq.~(2) of
+\cite{tapo}: from any vertex, choosing the edge
+toward the true interior attachment gains a strictly
+positive shared path depth in its component, and
+the other directions have no shared path depth.
+Thus along the path to the true edge the scores
+strictly decrease.
+
+Now insert \(x\) on the active pendant with
+pendant length greater than the old remaining
+length \(\rho\) after subdividing. At the old vertex
+\(v\), label the growing component \(C\) and the
+other arms \(A,B\). The balanced mean \(\delta(C,B)\)
+increases by
+\[
+                   \eta=2^{-p}(\operatorname{pend}(x)-\rho)>0
+\]
+by Eq.~(4). The comb can be made long enough that
+\(p>R\); this value is therefore omitted. The
+mean \(\delta(A,B)\) is unchanged.
+
+Take the next leaf \(y\) to be attached on the
+edge from \(v\) into \(C\), at distance
+\(0<s<\eta/2\) from \(v\), also less than the
+edge length. Its input row is exact. On the
+additive backbone the adjacent score difference
+for moving the insertion from arm \(A\) to
+arm \(C\) is \(-s/2\) by Eq.~(2). One can see
+this by writing the old means as sums of their
+balanced depths from \(v\). The two new means
+have relative depth adjustments \(-s\) and \(+s\).
+The truncated adjacent difference is instead
+\(-s/2+\eta/4>0\), since \(\delta(C,B)\) is too
+small by \(\eta\). Thus the true attachment edge
+is no longer the truncated minimizer. Scaling
+all positive branch lengths by a common factor
+puts the dissimilarities in \([0,1]\) without
+affecting either decision.
+\end{proof}
+
+This obstruction concerns a fixed-radius exact-real
+approximation. In the shipped floating-point implementation,
+skipping an iteration whose stored coefficient is exactly
+zero preserves numerical values with finite intermediate
+averages and contrasts under the same arithmetic and tie
+rule. Such a skip makes
+no assertion about agreement with the exact-real greedy
+criterion. The compressed algorithm uses a comparison
+certificate to bridge that distinction.
+
+\paragraph{Reproducibility and credits.}
+The code checks compressed and fallback steps against
+direct Pauplin scoring, verifies the sharp overlap
+formula, and builds additive comb instances of the
+radius obstruction. Chris Tapo and Qiyun Zhu posed
+the question. The-Anh Vu-Le directed the research.
+OpenAI Codex (GPT-6.2) assisted with the source audit,
+proofs, code, tests and draft Lean targets.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{tapo}
+C. Tapo and Q. Zhu.
+Parallel and scalable balanced minimum evolution algorithm
+for large-scale phylogenetic inference.
+\emph{bioRxiv}, 2026.
+\href{https://doi.org/10.64898/2026.07.27.740982}{doi:10.64898/2026.07.27.740982}.
+\bibitem{dg}
+R. Desper and O. Gascuel.
+Theoretical foundation of the balanced minimum evolution method
+of phylogenetic inference and its relationship to weighted least-squares
+tree fitting.
+\emph{Molecular Biology and Evolution} 21:587--598, 2004.
+\href{https://doi.org/10.1093/molbev/msh049}{doi:10.1093/molbev/msh049}.
+\bibitem{stream}
+Formal Phylogenetics research draft.
+Exact greedy BME in linear working memory.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1843}{Draft package}, 2026.
+\end{thebibliography}
+\end{document}

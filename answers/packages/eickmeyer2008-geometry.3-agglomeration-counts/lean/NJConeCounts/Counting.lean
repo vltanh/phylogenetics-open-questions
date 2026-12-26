@@ -18,10 +18,15 @@ theorem choose_factorials (a b : ℕ) :
 /-- Rooted shuffle count counts an actual finite type of event orders. -/
 theorem count_eq_recCount (t : Branch) : t.count = t.recCount := by
   induction t with
-  | empty => simp [Branch.count, Branch.Schedule, Branch.recCount]
+  | empty =>
+    let e : Branch.empty.Schedule ≃ Unit := Equiv.refl _
+    rw [Branch.count, Fintype.card_congr e, Fintype.card_unit]
+    rfl
   | node a b ha hb =>
-    simp only [Branch.count, Branch.Schedule, Fintype.card_prod, slots_card,
-      Branch.recCount]
+    let e : (Branch.node a b).Schedule ≃ Slots a.size b.size × a.Schedule × b.Schedule :=
+      Equiv.refl _
+    rw [Branch.count, Fintype.card_congr e]
+    simp only [Fintype.card_prod, slots_card, Branch.recCount]
     change (a.size + b.size).choose a.size * (a.count * b.count) = _
     rw [ha, hb]
     ring
@@ -94,7 +99,10 @@ theorem edge_hook_formula (a b c d : Branch) :
 /-- All possible internal-root event positions are counted, not one chosen history. -/
 theorem root_schedule_card (a b c : Branch) :
     Fintype.card (RootSchedule a b c) = rootCount a b c := by
-  simp only [RootSchedule, Fintype.card_prod, slots_card]
+  let e : RootSchedule a b c ≃ Slots a.size (b.size + c.size) × Slots b.size c.size ×
+      a.Schedule × b.Schedule × c.Schedule := Equiv.refl _
+  rw [Fintype.card_congr e]
+  simp only [Fintype.card_prod, slots_card]
   change (a.size + (b.size + c.size)).choose a.size *
     ((b.size + c.size).choose b.size * (a.count * (b.count * c.count))) = _
   rw [count_eq_recCount, count_eq_recCount, count_eq_recCount]

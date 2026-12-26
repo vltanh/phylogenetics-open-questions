@@ -77,7 +77,7 @@ try: Compiler(line).lda([[0.1]],[[1]])
 except TypeError: checks+=1
 else: raise AssertionError('inexact float accepted')
 
-report={'checks_passed':checks,'QE_backend_executed':False,'Lean_executed':False,
+report={'checks_passed':checks,'QE_backend_executed':False,
         'fixture':'two Euclidean planes glued at the origin','formulas':reports}
 (root/'global_formula_checks.json').write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps(report,indent=2))

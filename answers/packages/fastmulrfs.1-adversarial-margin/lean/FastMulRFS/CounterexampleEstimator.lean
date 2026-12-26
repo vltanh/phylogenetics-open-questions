@@ -114,7 +114,7 @@ theorem estimator_true_probability_bound (μ : FamilyLaw Ω)
       · have hall : ∀ x ∈ xs, ¬ W x := by
           intro x hx hWx
           exact hw ⟨x,hx,hWx⟩
-        simpa only [indicator,if_neg ht,if_pos hall,zero_add] using indicator_le_one (select xs = trueSplits)
+        simpa only [indicator,ite_eq_right ht,ite_eq_left hall,zero_add] using indicator_le_one (select xs = trueSplits)
   have htail : familyExpectation (List.replicate m μ)
       (fun xs => indicator (walk (xs.map cat) ≤ 0)) = iidFailure r.p r.q m := by
     simpa [iidFailure,tail,r] using

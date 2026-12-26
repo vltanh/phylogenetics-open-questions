@@ -185,6 +185,74 @@ class ForestPrior:
         return self.unrank_completion(pattern, rng.randrange(self.fiber_count(pattern)))
 
 
+def recalibrate(base, pattern, target):
+    """Preserve conditional weights in each fiber of a finite model.
+
+    Input dictionaries give nonnegative rational state weights and desired
+    pattern probabilities. Missing target entries have mass zero.
+    """
+    base = {x: Fraction(m) for x, m in base.items()}
+    target = {a: Fraction(q) for a, q in target.items()}
+    if any(m < 0 for m in base.values()):
+        raise ValueError("negative base weight")
+    if any(q < 0 for q in target.values()) or sum(target.values()) != 1:
+        raise ValueError("target must be a probability distribution")
+    patterns = {x: pattern(x) for x in base}
+    totals = {}
+    for x, a in patterns.items():
+        totals[a] = totals.get(a, 0) + base[x]
+    if any(q and not totals.get(a) for a, q in target.items()):
+        raise ValueError("target requires an unsupported pattern")
+    return {x: base[x] * target.get(a, 0) / totals[a] if totals[a] else Fraction(0)
+            for x, a in patterns.items()}
+
+
+def glue(left, right):
+    """Glue two finite laws of partitions along their common individuals.
+
+    A partition is a frozenset of nonempty disjoint frozensets. Within each
+    input law the union of blocks must be the same for every partition.
+    """
+    def checked(law):
+        law = {p: Fraction(m) for p, m in law.items()}
+        if any(m < 0 for m in law.values()) or sum(law.values()) != 1:
+            raise ValueError("a partition law must be normalized and nonnegative")
+        domain = frozenset().union(*next(iter(law)))
+        for p in law:
+            if (any(not b for b in p) or sum(map(len, p)) != len(domain)
+                    or frozenset().union(*p) != domain):
+                raise ValueError("invalid partition or inconsistent domain")
+        return domain, law
+
+    ldom, left = checked(left)
+    rdom, right = checked(right)
+    common = ldom & rdom
+
+    def by_separator(law):
+        split, totals = {}, {}
+        for p, m in law.items():
+            if m:
+                trace = frozenset(b & common for b in p if b & common)
+                split.setdefault(trace, []).append((p, m))
+                totals[trace] = totals.get(trace, 0) + m
+        return split, totals
+
+    lparts, ls = by_separator(left)
+    rparts, rs = by_separator(right)
+    if ls != rs:
+        raise ValueError("separator laws disagree")
+    result = {}
+    for trace, total in ls.items():
+        for p, a in lparts[trace]:
+            for q, b in rparts[trace]:
+                blocks = {c for c in p | q if not c & common}
+                mates = {c & common: c for c in p if c & common}
+                blocks.update(c | mates[c & common] for c in q if c & common)
+                key = frozenset(blocks)
+                result[key] = result.get(key, 0) + a * b / total
+    return result
+
+
 if __name__ == "__main__":
     prior = ForestPrior(3, [(0, 1), (1, 2)], [Fraction(1, 2)] * 2)
     for labels in [(0, 0, 0), (0, 0, 1), (0, 1, 1), (0, 1, 0), (0, 1, 2)]:

@@ -83,7 +83,7 @@ theorem rivals_coeff_one (j : ℕ) (hj : 2 ≤ j) (q : List ℝ) :
   have h1j : (1 : ℕ) ≠ j := by omega
   have h1le : 1 ≤ j := by omega
   induction q with
-  | nil => simp [rivals, powerSum]
+  | nil => simp only [rivals, List.map_nil, List.prod_nil, Polynomial.coeff_one]; simp [powerSum]
   | cons x xs ih =>
       rw [rivals_cons, Polynomial.mul_coeff_one, cap_coeff, cap_coeff,
         ih, rivals_coeff_zero j hj0 xs]
@@ -92,14 +92,14 @@ theorem rivals_coeff_one (j : ℕ) (hj : 2 ≤ j) (q : List ℝ) :
 private theorem mul_coeff_two (P Q : Poly2) :
     (P * Q).coeff 2 = P.coeff 0 * Q.coeff 2 +
       P.coeff 1 * Q.coeff 1 + P.coeff 2 * Q.coeff 0 := by
-  rw [Polynomial.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ]
+  rw [Polynomial.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => P.coeff i * Q.coeff j)]
   norm_num [Finset.sum_range_succ]
 
 theorem rivals_two_coeff_two (q : List ℝ) :
     (rivals 2 q).coeff 2 = Polynomial.C (elementary q 2) +
       Polynomial.monomial 1 (powerSum 2 q / 2) := by
   induction q with
-  | nil => simp [rivals, elementary, powerSum]
+  | nil => simp only [rivals, List.map_nil, List.prod_nil, Polynomial.coeff_one]; simp [elementary, powerSum]
   | cons x xs ih =>
       rw [rivals_cons, mul_coeff_two, ih,
         rivals_coeff_one 2 (by decide) xs, rivals_coeff_zero 2 (by decide) xs]

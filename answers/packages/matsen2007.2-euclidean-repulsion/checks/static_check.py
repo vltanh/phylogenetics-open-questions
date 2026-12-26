@@ -62,7 +62,7 @@ def main():
     assert mathlib["inputRev"] == "v4.37.0-rc1"
     descriptor = json.loads((ROOT / "SUBMISSION.json").read_text())
     assert descriptor["question_status"] == "Partial"
-    assert descriptor["verification_status"] == "source-reviewed-uncompiled"
+    assert descriptor["verification_status"] == "lean-verified"
     assert descriptor["theorem_count"] == len(names)
     assert descriptor["submitted"] is False
     result = {"matched_target_signatures": len(names), "proof_admissions": 0,
@@ -75,7 +75,7 @@ def main():
         data = yaml.safe_load((PALOMAR / "formalization.yaml").read_text())
         schema = json.loads(args.schema.read_text())
         jsonschema.Draft7Validator(schema).validate(data)
-        assert data["status"]["verification"] == "source-reviewed-uncompiled"
+        assert data["status"]["verification"] == "lean-verified"
         assert data["status"]["sorry_count"] == 0
         assert {row["lean"] for row in data["alignment"]["statements"]} == set(target_names)
         result["formalization_schema"] = "v0.4 passed"

@@ -1,0 +1,338 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\title{Exact singleton completion and skeleton search for MSAS}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Bilu, Agarwal and Kolodny proposed aligning long segments first and
+then filling singleton regions. For their compressed segment
+matching objective, a fixed skeleton has an exact completion by
+independent strongly connected regions, even with partial-width
+anchors. To optimize the full objective, independent long-segment
+and singleton optima give an upper bound. We certify that bound
+when their column partitions admit a common row order, and otherwise
+branch on a concrete set of match pairs witnessing a mixed
+precedence cycle. We also give a two-row family where freezing the
+best long-only skeleton obtains only $2/m$ of the optimum, and show
+NP-completeness of exact singleton completion after one common
+anchor with at most two singleton segments per row.
+\end{abstract}
+
+\section{Model}
+Section~4.2, p.~417, of Bilu, Agarwal and Kolodny~\cite{bilu} asks
+whether one can first align long segments as a skeleton and then
+match singletons independently in the resulting regions.
+We use their compressed segment graph $G_2$ (Section~3.2). The
+Segment Matching Theorem in Section~3.2 justifies optimizing
+over this graph for their C1 and C2 letter-level objective.
+
+Let the input rows be finite lists of distinct segment occurrences,
+each with a positive integral length. The segment matching graph
+has an allowed undirected pair only between occurrences in
+different rows of equal segment length. A compressed column is
+a nonempty clique of occurrences, with at most one per row.
+Singleton columns containing one occurrence are always allowed.
+A full alignment lists columns so that each row's occurrences
+appear exactly once and in their original order. The total score
+is a sum of fixed compressed column rewards. This permits the
+source's position-independent per-letter reward, multiplied by
+the length of the matched segments. The results also allow arbitrary
+finite clique rewards. Uniform saving $|C|-1$ per letter gives
+compressed reward $l(|C|-1)$ for a column $C$ of length $l$,
+as in the transitive special case of Section~5.
+
+A \emph{singleton segment} has length one. Its compressed column
+may contain multiple singleton segments. A \emph{long segment}
+has length at least two. By C1, each compressed column is entirely
+long or entirely singleton. A skeleton fixes the partition of all
+long segments into admissible columns and may additionally fix
+their relative order.
+
+\section{Independent regions for a fixed skeleton}
+Contract each prescribed long column to a vertex, and keep one
+vertex per singleton segment. Add a directed arc for every
+pair of consecutive occurrences in a row. If the order of long
+columns is prescribed, add a chain of arcs between consecutive
+skeleton vertices. Let $D$ be the resulting precedence graph.
+A self-loop or directed cycle rules out every completion.
+Assume $D$ is acyclic below.
+
+Discard a candidate singleton match if one endpoint reaches the
+other in $D$. Every retained pair can individually be matched,
+because contracting two incomparable vertices of a directed
+acyclic graph preserves acyclicity, and the merged column
+is admissible. Add both directions of each retained match to
+$D$, forming a directed graph $D^+$.
+A strongly connected component of $D^+$ is called a region here.
+
+\begin{theorem}\label{thm:decomposition}
+The optimum completion score equals the sum of the optimum
+scores of the region subproblems. In a region, keep the induced
+row subsequences, any prescribed long columns they contain,
+and the required order between their columns. Concatenating
+optimal region alignments in any topological order of the
+condensation gives an optimal completion. The stated regions are
+the finest partition that keeps all individually feasible
+candidate pairs internal and has an acyclic quotient for
+precedence arcs.
+\end{theorem}
+
+\begin{proof}
+Every legal column is contained in one region. A prescribed
+long column is already one vertex. A singleton column of
+size at least two uses only retained candidate pairs, whose
+endpoints lie in the same region. Therefore a full completion
+restricted to each region has the same total score summed
+over the regions, and is feasible locally. This gives an upper
+bound by the sum of local optima.
+
+Conversely, choose local optima and concatenate them in
+condensation order. This preserves every row precedence arc
+and every additional skeleton order arc. It keeps each
+prescribed column intact and realizes exactly the listed
+column rewards, giving a completion of the upper-bound value.
+
+For fineness, consider any partition keeping every eligible
+pair internal. Any directed walk in $D^+$ maps to a walk in
+the quotient of precedence, allowing a step to stay in the
+same block. Two vertices of one component map to mutually
+reachable quotient blocks. Acyclicity forces those blocks
+to coincide, so the partition can only merge regions.
+\end{proof}
+
+A region using $k_C$ rows and containing $m_{C,i}$ segments
+in its row $i$ can be solved by the usual compressed lattice
+DP with at most $\prod_i(m_{C,i}+1)$ coordinates and $2^{k_C}-1$
+possible masks per coordinate. A move involving a long segment
+must realize its exact prescribed block. A prescribed predecessor
+block in that region must already be consumed. Interregion
+arcs are handled by concatenation. A region consisting of
+one graph vertex has a single prescribed column, so it can
+be scored directly. The factorization replaces a product
+over the entire input by a sum of local products. Its graph
+step after eligibility filtering is linear in the size of the
+precedence and match graph. For a general partial skeleton,
+the eligibility filter can use one reachability search per
+singleton endpoint of a candidate pair. For an ordered skeleton,
+index slots by the number of prescribed columns already consumed.
+Each singleton may use the interval of slots from immediately
+after its nearest preceding long column in its row to immediately
+before its nearest following long column, with open row ends
+bounded by the first and last slots. A pair is individually
+feasible exactly when these intervals overlap. Necessity follows
+from the row orders. For sufficiency put the pair in a common slot
+and align all other singleton segments separately, placing each
+row's earlier and later singletons on the appropriate side of
+the pair within that row's intervals. The two singleton intervals
+can be computed by two scans per row, giving linear graph and
+filter time for the ordered problem.
+
+For example, three rows have long blocks shared by rows
+1 and 2, and rows 2 and 3, in that order. Row 1 has a singleton
+after its long segment and row 3 has a singleton before its
+long segment. If the two singletons are a permitted pair,
+the exact completion can place them together between the
+two partial-width anchors. This yields three distinct
+components. Choosing one region per row without checking
+compatibility can miss such a match.
+
+\section{A globally exact skeleton search}
+For a set $F$ of excluded match pairs, independently run
+compressed MSAS on the long subsequences and on the singleton
+subsequences with those exclusions. Write their optima as
+$L(F)$ and $S(F)$ and put
+\[
+ U(F)=L(F)+S(F).
+\]
+Deleting the other type from a full alignment gives feasible
+class alignments with the same score sum, so $U(F)$ is an
+upper bound. Unpaired long segments can appear in a long-only
+optimum and remain explicitly represented as one-occurrence
+columns.
+
+For chosen class optima, form the quotient of the original
+row-precedence arcs by their combined partition into columns.
+If this graph is acyclic, topologically ordering the same
+columns gives a full alignment of score $U(F)$. The quotient
+is on the column partitions, so a class optimum's arbitrary
+ordering of incomparable columns need not be maintained.
+
+For a cycle in this quotient, choose one original row arc
+for each of its arcs. In a cycle vertex, let $x$ be the
+arrival occurrence of the preceding row arc and $y$ the
+departure occurrence of the outgoing row arc. If $x\ne y$,
+mark the allowed pair $\{x,y\}$ used by the current column.
+Let $W$ be the set of marked pairs.
+
+\begin{theorem}\label{thm:search}
+At an incompatible choice of class optima, $W$ is nonempty
+and every feasible full alignment omits at least one pair
+in $W$. Thus the search can replace node $F$ by children
+$F\cup\{e\}$ for $e\in W$. Pruning whenever $U(F)$ is at most
+the incumbent and accepting a compatible merge otherwise
+returns a globally optimal full alignment.
+\end{theorem}
+
+\begin{proof}
+Any full alignment that retains all pairs in $W$ makes the
+arrival and departure occurrences of each cycle vertex equal
+as columns, while each chosen row arc strictly advances.
+This is impossible around the closed cycle. If $W$ were empty,
+the original row arcs would already form a directed cycle,
+which cannot happen in disjoint row chains. Hence at least
+one available pair must be absent, and the children cover
+all feasible alignments of the parent. The two independent
+class solves give a valid upper bound in each child and in
+every ancestor. When a compatible merge is found it meets
+that node's bound and is optimal there. Strict set growth of
+excluded pairs ensures termination. These facts prove global
+optimality when no active node can improve the incumbent.
+\end{proof}
+
+The natural incumbent uses Theorem~\ref{thm:decomposition}
+on one best long-only skeleton. If its score already reaches
+$U(\varnothing)$, it is globally optimal without any
+branching. In a conflicting node one can use
+$\max_{e\in W}U(F\cup\{e\})$ as a stronger upper bound after
+computing the child values. The prototype memoizes class
+solves by the exclusions in that class and avoids repeated
+nodes. Worst-case search still allows up to $2^{|E|}$ distinct
+exclusion sets for $|E|$ input match pairs. This algorithm
+uses the known mixed-cycle obstruction in a decomposition
+by segment length, and complements the conditional regions
+used to obtain an incumbent.
+
+\clearpage
+\section{Limits of freezing the skeleton}
+
+\begin{proposition}\label{prop:ratio}
+For each $m\ge3$, the optimal completion of the unique best
+long-only skeleton can have score $2$ while unrestricted
+MSAS has score $m$. This holds on two rows under the
+transitive match relation and the uniform residue saving.
+\end{proposition}
+
+\begin{proof}
+Let the first row consist of a length-two segment followed
+by $m$ singleton segments. Let the second row consist of $m$
+singleton segments followed by a length-two segment.
+The only long pair matches the two long segments. The only
+singleton pairs match respective singleton positions in order.
+These candidate pairs are disjoint equivalence classes of
+size two. The best long-only skeleton groups both long
+segments and scores two. That shared column forces all
+singletons in one row after it and all in the other before
+it, so no singleton pair can match. The full alternative
+consumes the two long segments separately on opposite ends
+and matches every singleton pair. Its score is $m$. Every
+full alignment either matches the long pair and scores two,
+or omits it and scores at most $m$.
+\end{proof}
+
+\begin{theorem}\label{thm:hard}
+The decision problem for optimal completion of a fixed
+skeleton is NP-complete even with a single shared length-two
+anchor at the beginning, transitive match compatibility,
+uniform residue saving, and at most two singleton segments
+per row.
+\end{theorem}
+
+\begin{proof}
+A complete list of columns is a polynomial certificate, and
+all the stipulated scoring and legality conditions are
+polynomially checkable. For hardness start with a simple
+undirected graph $G=(V,E)$. For every edge $\{u,v\}$ create two
+rows with singleton words $uv$ and $vu$ after the shared
+anchor. Include a one-letter row for every isolated vertex.
+Permit singleton segments to match precisely if they have the
+same label. Every nonempty column of singleton segments
+then spells a vertex label, and the list of column labels is
+a common supersequence of the input words. Conversely,
+embeddings in a common supersequence make a feasible
+alignment by grouping rows at their embedded positions and
+deleting unused positions. Thus the minimum number of
+singleton columns is the shortest common supersequence length.
+
+That length is $|V|+\tau(G)$, where $\tau(G)$ is the
+minimum vertex cover size. Each vertex must occur in the
+supersequence. For every edge with both orders required,
+at least one endpoint must occur twice or more. The repeated
+vertices therefore cover the edges and give the lower bound.
+For the upper bound, list a minimum cover, then the
+independent complement, then the cover again. For every edge,
+at least one endpoint lies in the cover. A complement endpoint
+lies between the two copies of a cover endpoint. When both
+lie in the cover, choosing one from the first copy and the
+other from the last realizes either order.
+
+If there are $R$ rows and $N_1$ singleton occurrences, the
+anchor's score is $2(R-1)$ and a completion with $t$ singleton
+columns scores $2(R-1)+N_1-t$. An exact optimization or a
+score threshold therefore solves Vertex Cover by the stated
+formula. Equal-label singleton classes and the distinct
+long class give the required transitive match relation.
+\end{proof}
+
+\clearpage
+\section{Prior work and verification}
+Kececioglu's maximum-weight trace formulation uses acyclicity
+of the ordering on trace components~\cite[Definition 2]{kece}.
+Reinert et al.~\cite[Theorem 1 and Section 5, p.~248]{reinert}
+give the mixed-cycle consistency criterion and use strongly
+connected components for exact maximum-weight trace
+subproblems. Myers et al.~\cite[Section 3]{myers} use strong
+components to test whether prescribed match and order
+constraints are consistent. These results supply the graph
+ideas used here. The MSAS application uses equal-length clique
+columns, indivisible prescribed long blocks, and a classwise
+optimal-score upper bound. The length-two hardness argument uses the classical short-word
+supersequence formulation \cite{maier,timkovsky}. The symmetric
+case uses both orders of each edge, so each directed cycle of
+length two requires a repeated endpoint. The reduction realizes
+this vertex-cover threshold in the uniform MSAS objective after
+a fixed anchor.
+
+The exact synthetic checks compare the global optima and ordered and
+unordered skeleton completions against literal alignment enumeration.
+They also test partial-width anchors, cycle witnesses, the two-row gap,
+and the vertex-cover threshold against a shortest-supersequence oracle.
+The guarantees concern the supplied segment graph and compressed
+objective. Segment identification and comparative runtime on the
+authors' inputs are separate empirical questions.
+
+\begin{thebibliography}{9}
+\bibitem{bilu} Y.~Bilu, P.~K. Agarwal and R.~Kolodny.
+Faster algorithms for optimal multiple sequence alignment
+based on pairwise comparisons.
+\emph{IEEE/ACM Trans. Comput. Biol. Bioinform.} 3, 408--422 (2006).
+\href{https://doi.org/10.1109/TCBB.2006.53}{DOI}.
+\bibitem{kece} J.~Kececioglu.
+The maximum weight trace problem in multiple sequence alignment.
+\emph{CPM}, 106--119 (1993).
+\href{https://www2.cs.arizona.edu/~kece/Research/papers/K93a.pdf}{Author copy}.
+\bibitem{reinert} K.~Reinert, H.-P. Lenhof, P.~Mutzel,
+K.~Mehlhorn and J.~D. Kececioglu.
+A branch-and-cut algorithm for multiple sequence alignment.
+\emph{RECOMB}, 241--250 (1997).
+\href{https://doi.org/10.1145/267521.267845}{DOI}.
+\bibitem{myers} G.~Myers, S.~Selznick, Z.~Zhang and W.~Miller.
+Progressive multiple alignment with constraints.
+\emph{J. Comput. Biol.} 3, 563--572 (1996).
+\href{https://doi.org/10.1089/cmb.1996.3.563}{DOI}.
+\bibitem{maier} D.~Maier.
+The complexity of some problems on subsequences and supersequences.
+\emph{J. ACM} 25, 322--336 (1978).
+\href{https://doi.org/10.1145/322063.322075}{DOI}.
+\bibitem{timkovsky} V.~G. Timkovsky.
+Some approximations for shortest common nonsubsequences and
+supersequences. \emph{SPIRE}, 257--268 (2008).
+\href{https://doi.org/10.1007/978-3-540-89097-3_25}{DOI}.
+\end{thebibliography}
+\end{document}

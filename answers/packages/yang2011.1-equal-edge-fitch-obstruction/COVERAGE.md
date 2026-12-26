@@ -36,7 +36,4 @@ is the ordinary analytic consequence of its formal `constant/r` bound; no Lean
 are formalized; equivalence to a continuous-time exponential parametrization is
 background interpretation.
 
-These are source-reviewed proof drafts. All implementation and Solution files
-are admission-free in source, but none has been compiled here. The Challenge
-contains deliberate independent proof placeholders. Static identity checks of
-Challenge/Solution statements are not substitutes for kernel or axiom checks.
+The pinned Lake build passes. The transitive axiom audit of the library and Solution found no dependencies outside `propext`, `Classical.choice` and `Quot.sound`. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

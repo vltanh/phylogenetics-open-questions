@@ -1,6 +1,12 @@
-# Palomar handoff
+# Verification
 
-The package follows `fischer2025-perfect.3-fixing-taxon-extremum` and is prepared for submission validation. It has **not** been submitted, accepted, compiled, or kernel-verified.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+
+The ghost rule deletes a projected column if either member is a ghost. Positive directional opening increments are needed to distinguish every pair of memory states. The interleaving optimum takes fixed input profiles.
+
+A continuation first probes the differing pair and orientation, so other pairs cannot compensate for its opening cost. For ordinary histories the last update times constrain reachable comparisons. The recurrence proves a lower bound over merge scripts and constructs an attaining interleaving, including within-profile costs.
+
+Use `lake build` in `lean/`. The [comparison settings](lean/palomar/GhostMemory/comparator.json) specify the Challenge and Solution.
 
 ## Entry points
 
@@ -14,8 +20,6 @@ The package follows `fischer2025-perfect.3-fixing-taxon-extremum` and is prepare
 - Main paper: `docs/paper.pdf`
 - Archive: `submission.zip`; checksum: `submission.sha256`
 
-The independent Challenge imports only Mathlib and restates the concrete definitions with 23 deliberate proof holes. Solution independently replays the entire proof source, imports only Mathlib, and contains no proof holes. The library and Solution were source-reviewed; no compiled dependency claim is made.
-
 ## Checks already executed
 
 ```bash
@@ -26,13 +30,3 @@ python checks/package.py --check
 ```
 
 The vendored metadata schema is the official `mathlib-initiative/formalization.yaml` v0.4 schema used for this audit. `checks/package.py` rebuilds an archive with fixed ZIP timestamps and an exact payload manifest.
-
-## Remaining validation before representing it as verified
-
-From `lean/`, obtain the pinned dependencies, compile the proof library and both Palomar modules, execute `scripts/Audit.lean`, and run the official Comparator using the supplied JSON configuration. The configuration enables NanoDa and permits only the standard dependency axioms `propext`, `Quot.sound`, and `Classical.choice`. Resolve elaboration/API issues without weakening statements or inserting admissions. Confirm the exact dependency report rather than assuming the allowed ceiling is the actual set.
-
-The original user explicitly did not require compilation, so these steps were not run. The draft is mathematically and textually reviewed, not kernel-certified. No external review request or author contact was made.
-
-## Disclosure for submission
-
-Use the scope and automation sections of `formalization.yaml`: this is an AI-authored partial result for an explicit ghost-transparent model. It is not a solution of all biological FS+ handling in Hein or MACSE, and the original catalogue question remains open. `CHECKPOINT.md` records the substantive missing bridge. No peer-reviewed novelty or human-author endorsement should be inferred.

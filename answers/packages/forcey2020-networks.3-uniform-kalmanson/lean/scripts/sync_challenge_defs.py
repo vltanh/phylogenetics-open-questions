@@ -37,10 +37,10 @@ def build():
                  "open ResistanceKalmanson\n"
                  "variable {V : Type*} [Fintype V] [DecidableEq V]\n"
                  "attribute [local instance] Classical.propDecidable\n\n")
-    challenge = ("import Mathlib\n\n"
+    challenge = ("module\n\npublic import Mathlib\n\n@[expose] public section\n\n"
                  "/-! Independent statement file. Intentional proof holes occur only here. -/\n"
                  + common + "\n" + shared + namespace)
-    solution = ("import ResistanceKalmanson.Main\n\n"
+    solution = ("module\n\npublic import ResistanceKalmanson.Main\n\n@[expose] public section\n\n"
                 "/-! The Challenge's declarations, with exactly matching types. -/\n"
                 + common + namespace)
     for module, name, arguments in SPECS:
@@ -63,8 +63,30 @@ def build():
         "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
         "enable_nanoda": True,
     }
-    audit = "import ResistanceKalmanson.Main\n\n" + "\n".join(
-        f"#print axioms ResistanceKalmanson.{name}" for _, name, _ in SPECS) + "\n"
+    audit = """module
+
+public meta import Lean.Elab.Command
+import all ResistanceKalmanson.Defs
+import all ResistanceKalmanson.Graph
+import all ResistanceKalmanson.Forest
+import all ResistanceKalmanson.Main
+import all ResistanceKalmanson.Solution
+
+open Lean Elab Command
+
+run_cmd do
+  let env ← getEnv
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut checked : Nat := 0
+  for m in env.header.moduleNames, d in env.header.moduleData do
+    if (`ResistanceKalmanson).isPrefixOf m && m != `ResistanceKalmanson.Challenge then
+      for c in d.constNames do
+        for ax in (← liftCoreM <| Lean.collectAxioms c) do
+          unless ax ∈ allowed do throwError m!"{c} depends on {ax}"
+        checked := checked + 1
+  unless checked > 0 do throwError "No package declarations found"
+  logInfo m!"Audited {checked} declarations in the library and its Solution."
+"""
     return {ROOT / "palomar/ResistanceKalmanson/Challenge.lean": challenge,
             ROOT / "palomar/ResistanceKalmanson/Solution.lean": solution,
             ROOT / "palomar/ResistanceKalmanson/comparator.json": json.dumps(comparator, indent=2) + "\n",
@@ -79,4 +101,4 @@ if __name__ == "__main__":
                 raise SystemExit(f"Out of sync: {path.relative_to(ROOT)}")
         else:
             path.write_text(expected)
-    print("PASS: shared definitions and all 11 theorem statements match exactly.")
+    print("PASS: the shared definitions and theorem statements match exactly.")

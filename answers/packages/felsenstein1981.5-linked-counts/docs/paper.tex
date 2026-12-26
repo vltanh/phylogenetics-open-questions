@@ -1,0 +1,207 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\e}{\mathrm e}
+\title{Where linked substitution counts become overdispersed}
+\author{}
+\date{Draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+A pair of sites can have less dispersion across sites than a single site has across replicate populations. We calculate the difference on a finite species tree under the neutral coalescent with recombination. For any bounded branch reward accumulated to the gene root, the covariance between sites is completely monotone in the recombination parameter. Whenever the length varies, each prescribed fraction of lost covariance is reached exactly once. The crossing depends on the branch. For an initial segment of duration $d$ of a two-sample tip, half loss occurs at a rate asymptotic to $3.54/d$ in scaled units. We give a finite matrix calculation for general branches and a closed expression for isolated sister species.
+\end{abstract}
+
+\section{A statistic for the transition}
+Gillespie and Langley \cite{gl} studied variation in substitution counts. Felsenstein \cite[p.~375]{fel} contrasted the excess variance across independent loci with the common Poisson distribution for neighbouring sites sharing a genealogy. He asked where the transition occurs and suggested $r$ near $1/(2N_e)$. We use time in units of $2N_e$ generations for a reference diploid population and put $\rho=4N_e r$. This is the diffusion scaling, so $\rho$ ranges over the nonnegative reals. A fixed finite population has a bounded range of physical recombination fractions.
+
+Let $L_i$ be the length of the specified genealogical segment at site $i$, with mean $\mu$, variance $V$ and between-site covariance $C(\rho)$. Conditional on the genealogies, let $X_i$ independently count actual substitutions with Poisson mean $\lambda L_i$, $\lambda>0$. This describes evolutionary events, including repeated hits. Terminal sequence differences alone need an observation model.
+
+\begin{proposition}\label{counts}
+For equal marginal laws,
+\[
+ \Var X_i=\lambda\mu+\lambda^2 V,\qquad
+ \Cov(X_1,X_2)=\lambda^2 C(\rho),\qquad
+ \E\frac{(X_1-X_2)^2}{2}=\lambda\mu+\lambda^2[V-C(\rho)] .
+\]
+For $m\ge2$ sites the expected ordinary sample variance is the average of the last expression over unordered pairs with their respective rates.
+\end{proposition}
+\begin{proof}
+The raw marginal second moment is $\lambda\mu+\lambda^2(V+\mu^2)$ and the product moment is $\lambda^2(C+\mu^2)$. Subtracting or differencing gives the formulas. Sum the squared differences using
+$\sum_{i,j}(X_i-X_j)^2=2m\sum_i(X_i-\bar X)^2$.
+Only the pair laws are needed. Restricting ancestral material to a pair gives those laws whenever the multilocus process projects to the stated pair rates.
+\end{proof}
+At complete linkage the sites share a random Poisson mean, so the expected within-pair variance equals the mean. Marginal overdispersion across replicate genealogies is present at every rate when $V>0$. We locate the transition by asking what rate retains a fraction $\theta$ of $V$, equivalently realizes a fraction $1-\theta$ of the attainable excess within-pair variance.
+
+\section{Branches and their exact moments}
+Take a finite rooted species tree with a contemporary sample of $n\ge2$ labelled chromosomes each carrying both sites. Boundaries between finitely many epochs move lineages deterministically into parent populations. In each population any unordered pair of lineages merges at the epoch's constant rate $\kappa>0$, including pairs with disjoint material. Different populations evolve independently until they join. Each lineage carrying both sites splits into its two single-site parts at rate $\rho/2$. The final population lasts forever with pair rate $\kappa_*$. At either site the marginal genealogy has precisely the single-site coalescent rates. In particular its law is independent of $\rho$.
+
+Each lineage carries the descendant sets at its sites. Mergers take unions and completed sites may be dropped. Each marginal partition has at most $n$ blocks and the joint state has at most $2n$ lineages. An instantaneous reward $f$ is any bounded function of the marginal state and epoch, set to zero after the site's most recent common ancestor (MRCA). Write $L=\int f\,dt$. For the edge subtending a proper nonempty subset, take its block indicator, optionally restricted to an epoch or population. An absent clade contributes zero. This convention includes discordant gene trees and avoids conditioning on a topology. Counting specified lineages in a population measures total gene length in a species segment. Signed rewards allow contrasts. Poisson counts use nonnegative lengths.
+
+\begin{proposition}\label{matrix}
+The joint first and product moments of accumulated rewards are given by finite linear solves and matrix exponentials. They are real analytic in a neighbourhood of each finite $\rho\ge0$.
+\end{proposition}
+\begin{proof}
+In an epoch let $Q$ be the row generator on labelled states, with absorbed state empty. Use a state space including edges whose rates vanish at zero. For reward columns $f,g$ at the respective sites, write $u,v,w$ for expected remaining rewards and their expected product. As available time at the near end increases, first-step conditioning gives
+\[
+ u'=Qu+f,\quad v'=Qv+g,\quad
+ w'=Qw+\operatorname{diag}(f)v+\operatorname{diag}(g)u .
+\]
+The product of both short reward increments is second order. Initial data at an epoch's older end pull back the next epoch's columns along the parent map. Appending a constant coordinate makes this a homogeneous linear system.
+
+In the infinite root epoch set the derivatives to zero, set absorbed values to zero and solve successively with the transient block of $-Q$. The marginal remaining time there is bounded in law by a sum of independent exponentials with rates $\binom j2\kappa_*$ for $2\le j\le n$. A union bound controls the maximum over the sites, uniformly in $\rho$. Thus absorption is certain with an exponential tail and the transient block is invertible. The generator is affine in $\rho$, giving the asserted analyticity. At $\rho=0$ identical marginal histories give $C(0)=V$.
+\end{proof}
+Labelled recursions for linked loci and Markov reward transforms appear in \cite{lohse,hobolth}. The moment system also yields the joint probability generating function of counts. In the backward calculation replace $Q$ by
+$Q+\operatorname{diag}(\lambda(z_1-1)f+\lambda(z_2-1)g)$ for $0\le z_i\le1$, with absorbed value one. This follows by multiplying by the conditional generating function over each small time interval.
+
+\section{Covariance as a function of recombination}
+\begin{theorem}\label{main}
+For the same reward at both sites, $C$ is completely monotone on $[0,\infty)$ and tends to zero. If $V>0$, it is positive and strictly decreasing. For each $0<\theta<1$ there is a unique $\rho_\theta>0$ with $C(\rho_\theta)=\theta V$. If $V=0$ the curve is identically zero.
+\end{theorem}
+
+\subsection{A product calculation}
+Fix a finite independent array of coordinates. Couple two copies coordinatewise. At a coordinate draw independent values $i,j$ with the coordinate law. Use a common draw with probability $z=(1+\e^{-s\rho})/2$ and separate draws otherwise, randomizing the order in either case. Here $s\ge0$. For a real function $F$ of the array set $K(F,G)=\E[F(U)G(U')]$ on the coupled copies. Centering $F$ by its marginal mean makes $K(F,F)$ a covariance.
+
+\begin{lemma}\label{product}
+$K(F,F)$ is a finite sum of $a\e^{-b\rho}$ with $a,b\ge0$.
+\end{lemma}
+\begin{proof}
+Write $F_i,F_j$ for the sections at the chosen coordinate and $K_*$ for the form on the remaining coordinates. Bilinearity gives
+\[
+ K(F,F)=\tfrac14\E_{i,j}\big[
+ K_*(F_i+F_j,F_i+F_j)+
+ \e^{-s\rho}K_*(F_i-F_j,F_i-F_j)\big].
+\]
+Indeed the diagonal coefficients inside the conditional average are $z/2$ and the cross coefficients are $(1-z)/2$. At an empty array the value is a square. Induction proves the assertion.
+\end{proof}
+
+\subsection{From parent maps to the continuous process}
+Fix a horizon $T>0$. Divide it into $m$ steps of length $h=T/m$ and round epoch boundaries to the nearest grid points, preserving the order of simultaneous relocations. Use $M=\lceil1/(\kappa h)\rceil$ parental slots per population at each step. Every possible child slot has its own independent uniform parent assignment. Distinct incoming slots at a boundary can be given distinct temporary names before drawing their parents. For the two loci use the coupling of Lemma~\ref{product} at each child coordinate with $s=h$. A single locus follows its successive assignments, merging blocks that choose the same slot. The sample starts from distinct slots. Thus the accumulated left-endpoint reward at either locus is the same function of its own array, even though the coordinates queried depend on earlier answers. One common finite uniform alphabet suffices by reduction modulo the slot counts from a common multiple.
+
+For each fixed $\rho$ the labelled transition is $I+hQ+O(h^2)$ within an epoch. Indeed a double lineage separates with probability $(1-z)(1-1/M)=\rho h/2+O(h^2)$. Distinct child slots choose equal parents with probability $1/M=\kappa h+O(h^2)$ within a population. Two separate collisions, a triple collision, two refreshes, or a refresh and a collision each have probability $O(h^2)$ because only boundedly many active slots are queried. Events on unused slots integrate out.
+
+For clarity, center the grid rewards by the exact continuous truncated mean, which is independent of $\rho$. Under a transition matrix $P$ a grid step maps $u$ to $Pu+hf$, $v$ to $Pv+hg$, and $w$ to
+\[
+ Pw+h\operatorname{diag}(f)Pv+h\operatorname{diag}(g)Pu+h^2 f g
+\]
+with pointwise product in the last term. These augmented matrices differ from the continuous step operators by $O(h^2)$ in norm. Their norms are at most $1+O(h)$ and relocations have supremum norm one. Replacing successive steps changes the centered product by $O(h^2)$ per step. Rounding the finite list of boundaries contributes $O(h)$ in total by smooth dependence on epoch durations. For a telescoping comparison with the original durations one can distribute this scalar endpoint correction equally over the $m$ replacements. This gives intermediate values from the continuous centered product to the grid one with increments bounded by $K/m^2$ for large $m$, for a constant depending on $T,\rho$ and the model. Hence the grid product converges to the truncated covariance. Taking $T$ through the positive integers gives $C$ by the marginal second-moment tail bound from Proposition~\ref{matrix}.
+
+\subsection{The high-rate limit}
+Let $\tau$ be the start of the root epoch, $H=\tau+2/\kappa_*$, $k=\max\kappa$ and $B=H\sup |f|$. Every remaining marginal mean has absolute value at most $B$, since $\sum_{j=2}^n1/\binom j2<2$.
+
+\begin{lemma}\label{high}
+For $\rho>0$,
+\[
+ |C(\rho)|\le \frac{4 B^2 k n (n+n^2 k H)}{\rho}.
+\]
+\end{lemma}
+\begin{proof}
+An accrued reward plus its conditional remaining mean is a martingale for the joint history, since projecting onto either marginal preserves its future law. Write $u_1,u_2$ for these remaining means. The covariance is the expected integral of
+\[
+ \sum_{s'} q(s,s')\,[u_1(s')-u_1(s)]\,[u_2(s')-u_2(s)]
+ \tag{1}
+\]
+over time at the current state $s$, with the time argument implicit. Indeed, apply the generator to the product of the martingales. The individual drift terms cancel and the jump product gives (1). At deterministic boundaries there is no jump of conditional value. One may first stop at a finite horizon and then use the exponential tail bound. Only mergers of two double lineages can change both marginal means.
+
+Let $D_t$ count double lineages, set to zero once either site is complete, and $I=\E\int D_t\,dt$. Before that stopping time double lineages are created only by complementary mergers, at total rate at most $n^2 k$. Splits remove them at rate $\rho D_t/2$. All other changes are nonpositive. Relocation preserves their number. Integrating this drift up to the stopping time, whose mean is at most $H$, gives
+$\rho I/2\le n+n^2kH$. The absolute integrand in (1) is bounded by
+$(2B)^2k\binom{D_t}2\le (2B)^2knD_t/2$. This proves the lemma.
+\end{proof}
+The same estimate applies to the covariance of conditional generating functions at possibly different arguments in $[0,1]$, using the martingales of the final bounded quantities $\exp(\lambda(z_i-1)L_i)$. Their jumps have magnitude at most one and only simultaneous marginal changes contribute. Thus the joint count generating function tends to the product of the marginals. The limiting counts are independent mixed Poisson variables.
+
+\subsection{Proof of Theorem~\ref{main}}
+Write $\Delta_h F(x)=F(x)-F(x+h)$ for $h\ge0$. For a sum as in Lemma~\ref{product}, each application multiplies coefficients by $1-\e^{-bh}\ge0$. Further, for all real $t$ and nonnegative $x,y$,
+\[
+ 2tF((x+y)/2)\le F(x)+t^2 F(y)
+ \tag{2}
+\]
+by summing $a(\e^{-bx/2}-t\e^{-by/2})^2\ge0$. Every inequality $\Delta_h^j F(x)\ge0$ and (2) pass through both pointwise limits. Dividing by $h^j$ and taking $h\downarrow0$ gives $(-1)^j C^{(j)}(x)\ge0$ by analyticity. In particular $0\le C(x)\le V$.
+
+Suppose $V>0$. A zero at $y$ forces a zero at $y/2$ by (2) with $x=0$ and arbitrarily large $t$. Iteration contradicts continuity at zero. Equality at $x,x+h$ for $h>0$ forces equality also at $x+2h$ by (2) at the outer points with $t=1$ and monotonicity. Iteration contradicts Lemma~\ref{high}. Continuity and strict decrease therefore give the unique crossing. Bisection with the finite moment calculation locates it. \hfill$\square$
+
+For different branch rewards $f,g$, exchangeability gives the between-site covariance by subtracting the diagonal covariances for $f+g$ and $f-g$ and dividing by four. In particular this treats the sister segments mentioned by Felsenstein. For a vector of branch lengths the between-site covariance matrix decreases in positive semidefinite order since the theorem applies to every linear combination. Individual off-diagonal entries can be negative. For instance, at complete linkage incompatible clades with positive means have zero product.
+
+\section{A published calibration and an isolation calculation}
+Sample one chromosome per sister species, isolated for $t$ time units, with all pair rates one. A fixed tip has length $t+T_i$ where $T_i$ is the ancestral wait at locus $i$. Each marginal wait is exponential of mean one. Put $D=\rho^2+13\rho+18$.
+
+\begin{proposition}\label{sisters}
+Define $a=(2+\rho\e^{-(1+\rho/2)t})/(2+\rho)$. Then
+\[
+ C_t(\rho)=\frac{4+4a+(10+\rho)a^2}{D},\qquad
+ \E\frac{(X_1-X_2)^2}2=\lambda(t+1)+\lambda^2(1-C_t(\rho)).
+\]
+For fixed $\rho>0$ the covariance decreases strictly in $t$. At $\rho=2$ it falls from $5/12$ to the limit $3/16$.
+\end{proposition}
+\begin{proof}
+In a daughter population a double lineage splits at rate $\rho/2$ and complementary singles rejoin at rate one. The probability of a double satisfies $a'=1-(1+\rho/2)a$, $a(0)=1$, giving the stated solution. At ancestral entry the double count is binomial with parameters $2,a$ by independence across daughters.
+
+Write $m_j$ for the conditional product moment of the waits starting with $j$ doubles. While neither site is resolved, each has remaining mean one. The product equation of Proposition~\ref{matrix} has forcing two. With no doubles, four complementary pairs can merge. With one double, the singles can join or the double can split. With two doubles only a split preserves both waits. A common-locus merger kills the product of residual waits. Consequently
+\[
+ 6m_0=2+4m_1,\qquad
+ (3+\rho/2)m_1=2+(\rho/2)m_0+m_2,\qquad
+ (1+\rho)m_2=2+\rho m_1 .
+\]
+The determinant is $D>0$ and $(m_0-1,m_1-1,m_2-1)=(4,6,18+\rho)/D$. Averaging gives $C_t$ and Proposition~\ref{counts} gives the count formula. The numerator increases strictly with $a\ge0$ and $a$ decreases to $2/(2+\rho)$ for positive $\rho$.
+\end{proof}
+For $t=0$ this is the equilibrium height covariance $(18+\rho)/D$. Simonsen and Churchill \cite[pp.~46 and 54, Eq.~(52)]{sc} use $R=\rho/2$. Hudson \cite[p.~186, Eq.~(1)]{hud} attributes the corresponding segregating-site covariance to Griffiths. Equating this height covariance to $1/2$ gives $\rho=(\sqrt{193}-11)/2$. Collier, Gravel and Ragsdale \cite[Fig.~1E]{collier} study a between-population heterozygosity statistic after isolation. Biddanda et al.\ \cite{bid} consider samples separated in time.
+
+\section{No universal branch scale}
+\begin{proposition}\label{short}
+Take two samples from the same population of pair rate one. For a tip restricted to the first $d>0$ units, $L_i=\min(T_i,d)$, one has
+\[
+ C_d(\rho)\ge\e^{-\rho d}V_d,\qquad
+ \rho_\theta\ge-\log(\theta)/d.
+\]
+Moreover $d\rho_\theta$ tends as $d\downarrow0$ to the unique $a>0$ with
+$3\int_0^1\e^{-a y}(1-y)^2\,dy=\theta$.
+\end{proposition}
+\begin{proof}
+Let $P_{22}(s)$ be the probability that neither locus has resolved and there are two doubles at time $s$, starting from two doubles. It is the last diagonal entry of the exponential of $s$ times the transient generator given by the negative coefficient matrix in Proposition~\ref{sisters}. The only common jump in (1) is then a merger of rate one. It removes both residual means $1-\e^{s-d}$. Thus
+\[
+ C_d(\rho)=\int_0^d P_{22}(s)(1-\e^{s-d})^2\,ds,\qquad
+ V_d=\int_0^d \e^{-s}(1-\e^{s-d})^2\,ds>0 .
+\]
+The no-event probability $\e^{-(1+\rho)s}$ bounds $P_{22}(s)$ below. Comparing the integrands proves the inequalities.
+
+Any return after a split requires a merger. With at most four lineages the total merger intensity is at most six, so $0\le P_{22}(s)-\e^{-(1+\rho)s}\le6s$. Set $\rho=a/d$, $s=dy$. Uniformly in $0\le y\le1$, $P_{22}(dy)\to\e^{-ay}$ and $(1-\e^{-d(1-y)})/d\to1-y$. Therefore $V_d/d^3\to1/3$ and $C_d(a/d)/V_d$ tends to the stated integral times three. The limit is continuous, strictly decreasing from one to zero. Evaluation on either side of its unique crossing and monotonicity squeeze the scaled crossings.
+\end{proof}
+
+The limiting half-loss constant is approximately $3.53994$. At $d=0.2,0.1,0.05$ the respective half-loss rates are about $18.342,36.036,71.432$. A different calibration comes from species $A,B,C$ with equal sizes. Let $A,B$ join at time $0.2$ and the root begin at $0.7$. The discordant $AC$ edge occurs with probability $q=\e^{-0.5}/3$, since $A,B$ must escape merger and $A,C$ must then merge first. Its positive duration has the unit exponential law. Its mean is $q$, its variance $2q-q^2$ and its half-loss rate is approximately $0.69731$. The finite matrix algorithm gives these numbers. The short-segment integral provides a separate quadrature check. Thus $\rho=2$ is a useful reference for some branches, with no branch-independent cutoff even at equal population sizes.
+
+\section{Scope of verification}
+The Lean statements use the moment hypotheses of Proposition~\ref{counts}, the first-step system of Proposition~\ref{sisters}, and the independent coordinate calculation of Lemma~\ref{product}. They prove the dispersion identities, exact algebra and limits for isolated species, spectral and finite-difference inequalities, their passage to limits, and the strict crossing theorem for continuous curves satisfying those inequalities and decay. The grid theorem uses the local error bound above. The rate bound uses the occupation and simultaneous jump inequalities of Lemma~\ref{high}. The segment calculation uses the Riemann sum limits and the no-event lower estimate. The stochastic constructions, derivation of the error and drift hypotheses, analytic matrix solution, generating functions and small-duration asymptotic are manuscript arguments. Numerical checks use floating point arithmetic.
+
+\begin{thebibliography}{9}
+\bibitem{gl} J.~H. Gillespie and C.~H. Langley (1979).
+\href{https://doi.org/10.1007/BF01732751}{Are evolutionary rates really variable?}
+\emph{Journal of Molecular Evolution} 13, 27--34.
+\bibitem{fel} J. Felsenstein (1981).
+\href{https://doi.org/10.1007/BF01734359}{Evolutionary trees from DNA sequences: a maximum likelihood approach}.
+\emph{Journal of Molecular Evolution} 17, 368--376.
+\bibitem{hud} R.~R. Hudson (1983).
+\href{https://doi.org/10.1016/0040-5809(83)90013-8}{Properties of a neutral allele model with intragenic recombination}.
+\emph{Theoretical Population Biology} 23, 183--201.
+\bibitem{sc} K.~L. Simonsen and G.~A. Churchill (1997).
+\href{https://doi.org/10.1006/tpbi.1997.1307}{A Markov chain model of coalescence with recombination}.
+\emph{Theoretical Population Biology} 52, 43--59.
+\bibitem{lohse} K. Lohse, R.~J. Harrison and N.~H. Barton (2011).
+\href{https://doi.org/10.1534/genetics.111.129569}{A general method for calculating likelihoods under the coalescent process}.
+\emph{Genetics} 189, 977--987.
+\bibitem{hobolth} A. Hobolth, A. Siri-J\'egousse and M. Bladt (2019).
+\href{https://doi.org/10.1016/j.tpb.2019.02.001}{Phase-type distributions in population genetics}.
+\emph{Theoretical Population Biology} 127, 16--32.
+\bibitem{bid} A. Biddanda et al.\ (2022).
+\href{https://doi.org/10.1093/genetics/iyac038}{Properties of 2-locus genealogies and linkage disequilibrium in temporally structured samples}.
+\emph{Genetics}, iyac038.
+\bibitem{collier} N.~W. Collier, S. Gravel and A.~P. Ragsdale (2026).
+\href{https://doi.org/10.64898/2026.04.11.717825}{Inferring hominin history with recurrent gene flow from single unphased genomes and a two-locus statistic}.
+bioRxiv preprint.
+\end{thebibliography}
+\end{document}

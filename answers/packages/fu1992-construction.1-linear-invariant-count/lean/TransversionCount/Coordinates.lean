@@ -12,26 +12,33 @@ theorem conditional_iff_root_distributions (q : Vec) :
   · intro h p hp hs
     simp only [h, mul_zero, Finset.sum_const_zero]
   · intro h i
-    have hp : ∀ j, 0 ≤ unit i j := by intro j; simp [unit]
-    have hs : (∑ j, unit i j) = 1 := by simp [unit]
-    simpa [unit] using h (unit i) hp hs
+    have hp : ∀ j, 0 ≤ unit i j := by intro j; rw [unit_coordinate]; split <;> norm_num
+    have hs : (∑ j, unit i j) = 1 := by simp [unit_coordinate]
+    simpa [unit_coordinate, ite_mul] using h (unit i) hp hs
 
 theorem observation_inverse (t : Tree) (w z : t.Word) :
     (∑ x, t.observation w x * t.inverseObservation x z) =
       if w = z then 1 else 0 := by
-  induction t generalizing w z with
+  induction t with
   | leaf =>
+      change (∑ x : Fin 4, toStates (unit (show Letter from w)) x *
+        fromStates (unit x) (show Letter from z)) =
+        if (show Letter from w) = (show Letter from z) then 1 else 0
+      rw [Fin.sum_univ_four]
       fin_cases w <;> fin_cases z <;>
-        norm_num [observation, inverseObservation, toStates, fromStates, unit,
-          Fin.sum_univ_succ]
+        norm_num [toStates, fromStates, unit, Pi.single_apply]
   | fork l r il ir =>
-      simp only [Fintype.sum_prod_type, observation, inverseObservation]
+      change (∑ x : l.Word × r.Word, (l.observation w.1 x.1 * r.observation w.2 x.2) *
+        (l.inverseObservation x.1 z.1 * r.inverseObservation x.2 z.2)) =
+        if (w : l.Word × r.Word) = z then 1 else 0
+      rw [Fintype.sum_prod_type]
       calc
         (∑ a, ∑ b, (l.observation w.1 a * r.observation w.2 b) *
             (l.inverseObservation a z.1 * r.inverseObservation b z.2)) =
             (∑ a, l.observation w.1 a * l.inverseObservation a z.1) *
               (∑ b, r.observation w.2 b * r.inverseObservation b z.2) := by
-          simp only [Finset.sum_mul, Finset.mul_sum]
+          rw [Finset.sum_mul]
+          simp_rw [Finset.mul_sum]
           apply Finset.sum_congr rfl
           intro a ha
           apply Finset.sum_congr rfl
@@ -39,25 +46,33 @@ theorem observation_inverse (t : Tree) (w z : t.Word) :
           ring
         _ = if w = z then 1 else 0 := by
           rw [il, ir]
+          have hp : w = z ↔ w.1 = z.1 ∧ w.2 = z.2 := Prod.ext_iff
           by_cases hl : w.1 = z.1 <;> by_cases hr : w.2 = z.2 <;>
-            simp [hl, hr, Prod.ext_iff]
+            simp [hp, hl, hr]
 
 theorem inverse_observation (t : Tree) (x y : t.Word) :
     (∑ w, t.inverseObservation x w * t.observation w y) =
       if x = y then 1 else 0 := by
-  induction t generalizing x y with
+  induction t with
   | leaf =>
+      change (∑ w : Fin 4, fromStates (unit (show Letter from x)) w *
+        toStates (unit w) (show Letter from y)) =
+        if (show Letter from x) = (show Letter from y) then 1 else 0
+      rw [Fin.sum_univ_four]
       fin_cases x <;> fin_cases y <;>
-        norm_num [observation, inverseObservation, toStates, fromStates, unit,
-          Fin.sum_univ_succ]
+        norm_num [toStates, fromStates, unit, Pi.single_apply]
   | fork l r il ir =>
-      simp only [Fintype.sum_prod_type, observation, inverseObservation]
+      change (∑ w : l.Word × r.Word, (l.inverseObservation x.1 w.1 * r.inverseObservation x.2 w.2) *
+        (l.observation w.1 y.1 * r.observation w.2 y.2)) =
+        if (x : l.Word × r.Word) = y then 1 else 0
+      rw [Fintype.sum_prod_type]
       calc
         (∑ a, ∑ b, (l.inverseObservation x.1 a * r.inverseObservation x.2 b) *
             (l.observation a y.1 * r.observation b y.2)) =
             (∑ a, l.inverseObservation x.1 a * l.observation a y.1) *
               (∑ b, r.inverseObservation x.2 b * r.observation b y.2) := by
-          simp only [Finset.sum_mul, Finset.mul_sum]
+          rw [Finset.sum_mul]
+          simp_rw [Finset.mul_sum]
           apply Finset.sum_congr rfl
           intro a ha
           apply Finset.sum_congr rfl
@@ -65,8 +80,9 @@ theorem inverse_observation (t : Tree) (x y : t.Word) :
           ring
         _ = if x = y then 1 else 0 := by
           rw [il, ir]
+          have hp : x = y ↔ x.1 = y.1 ∧ x.2 = y.2 := Prod.ext_iff
           by_cases hl : x.1 = y.1 <;> by_cases hr : x.2 = y.2 <;>
-            simp [hl, hr, Prod.ext_iff]
+            simp [hp, hl, hr]
 
 theorem inverseObservableMap_observableMap (t : Tree) (v : t.Word → ℝ) :
     t.inverseObservableMap (t.observableMap v) = v := by
@@ -98,42 +114,47 @@ def observableEquiv (t : Tree) : (t.Word → ℝ) ≃ₗ[ℝ] (t.Word → ℝ) w
 theorem moment_as_patterns (t : Tree) (d : t.Decor Params) (w : t.Word)
     (i : Letter) : toStates (t.run operator d w) i =
       ∑ x, t.observation w x * t.patternRun d x i := by
-  induction t generalizing d w i with
+  induction t generalizing i with
   | leaf =>
-      change toStates (operator d (unit w)) i =
-        ∑ x, toStates (unit w) x * sourceMatrix d i x
-      rw [← sourceMatrix_action]
-      apply Finset.sum_congr rfl
-      intro x hx
-      ring
+      change toStates (operator (show Params from d) (unit (show Letter from w))) i =
+        ∑ x : Letter, toStates (unit (show Letter from w)) x * sourceMatrix (show Params from d) i x
+      exact (sourceMatrix_action (show Params from d) (unit w) i).symm.trans
+        (Finset.sum_congr rfl fun _ _ => mul_comm _ _)
   | fork l r il ir =>
-      rw [run, ← sourceMatrix_action]
+      change toStates (operator d.1 (multiply (l.run operator d.2.1 w.1) (r.run operator d.2.2 w.2))) i =
+        ∑ x : l.Word × r.Word, (l.observation w.1 x.1 * r.observation w.2 x.2) *
+          (∑ j : Letter, sourceMatrix d.1 i j * (l.patternRun d.2.1 x.1 j * r.patternRun d.2.2 x.2 j))
+      rw [← sourceMatrix_action, Fintype.sum_prod_type]
       simp_rw [toStates_product, il, ir]
-      simp only [Fintype.sum_prod_type, observation, patternRun]
-      simp only [Finset.sum_mul, Finset.mul_sum]
+      simp_rw [Finset.sum_mul, Finset.mul_sum]
       rw [Finset.sum_comm]
       apply Finset.sum_congr rfl
-      intro a ha
+      intro a _
       rw [Finset.sum_comm]
       apply Finset.sum_congr rfl
-      intro b hb
+      intro b _
       apply Finset.sum_congr rfl
-      intro j hj
+      intro j _
       ring
 
 theorem unstem_moment_as_patterns (t : Tree) (d : t.Decor Params)
     (w : t.Word) (i : Letter) : toStates (t.runUnstem operator d w) i =
       ∑ x, t.observation w x * t.patternUnstem d x i := by
   cases t with
-  | leaf => simp [runUnstem, observation, patternUnstem, unit, eq_comm]
+  | leaf =>
+      change toStates (unit (show Letter from w)) i =
+        ∑ x : Letter, toStates (unit (show Letter from w)) x * unit x i
+      simp [unit_coordinate, mul_ite]
   | fork l r =>
-      rw [runUnstem, toStates_product, moment_as_patterns, moment_as_patterns]
-      simp only [Fintype.sum_prod_type, observation, patternUnstem,
-        Finset.sum_mul, Finset.mul_sum]
+      change toStates (multiply (l.run operator d.2.1 w.1) (r.run operator d.2.2 w.2)) i =
+        ∑ x : l.Word × r.Word, (l.observation w.1 x.1 * r.observation w.2 x.2) *
+          (l.patternRun d.2.1 x.1 i * r.patternRun d.2.2 x.2 i)
+      rw [toStates_product, moment_as_patterns, moment_as_patterns, Fintype.sum_prod_type, Finset.sum_mul]
+      simp_rw [Finset.mul_sum]
       apply Finset.sum_congr rfl
-      intro a ha
+      intro a _
       apply Finset.sum_congr rfl
-      intro b hb
+      intro b _
       ring
 
 /-- Exact conversion of arbitrary homogeneous linear relations. -/

@@ -59,8 +59,11 @@ def extendLaw [Fintype Ω] [Fintype S] (p : Law Ω) (X : Ω → S)
   nonneg x := mul_nonneg (p.nonneg x.1) (P.nonneg _ _)
   total := by
     simp only [Fintype.sum_prod_type]
-    simp_rw [← Finset.mul_sum, P.total, mul_one]
-    exact p.total
+    refine Eq.trans ?_ p.total
+    apply Finset.sum_congr rfl
+    intro x _
+    change (∑ y, p.mass x * P.entry (X x) y) = p.mass x
+    rw [← Finset.mul_sum, P.total, mul_one]
 
 def extendStates (X : V → Ω → S) : V ⊕ Unit → Ω × S → S
   | Sum.inl v, x => X v x.1
@@ -85,8 +88,11 @@ def mixtureLaw [Fintype C] [Fintype Ω] (w : Law C) (p : C → Law Ω) : Law (C 
   nonneg x := mul_nonneg (w.nonneg _) ((p _).nonneg _)
   total := by
     simp only [Fintype.sum_prod_type]
-    simp_rw [← Finset.mul_sum, Law.total, mul_one]
-    exact w.total
+    refine Eq.trans ?_ w.total
+    apply Finset.sum_congr rfl
+    intro x _
+    change (∑ y, w.mass x * (p x).mass y) = w.mass x
+    rw [← Finset.mul_sum, Law.total, mul_one]
 
 def mixtureMean [Fintype C] [Fintype Ω] (w : Law C) (p : C → Law Ω)
     (f : C → I → Ω → ℝ) (i : I) : ℝ := ∑ c, w.mass c * mean (p c) (f c i)
@@ -104,8 +110,11 @@ def productLaw [Fintype Ω] [Fintype S] (p : Law Ω) (q : Law S) : Law (Ω × S)
   nonneg x := mul_nonneg (p.nonneg _) (q.nonneg _)
   total := by
     simp only [Fintype.sum_prod_type]
-    simp_rw [← Finset.mul_sum, q.total, mul_one]
-    exact p.total
+    refine Eq.trans ?_ p.total
+    apply Finset.sum_congr rfl
+    intro x _
+    change (∑ y, p.mass x * q.mass y) = p.mass x
+    rw [← Finset.mul_sum, q.total, mul_one]
 
 def RepSpace (Ω : Type u) : ℕ → Type u
   | 0 => PUnit
@@ -116,7 +125,7 @@ instance repSpaceFintype [Fintype Ω] : (n : ℕ) → Fintype (RepSpace Ω n)
   | n+1 => @instFintypeProd (RepSpace Ω n) Ω (repSpaceFintype n) inferInstance
 
 def repeatLaw [Fintype Ω] (p : Law Ω) : (n : ℕ) → Law (RepSpace Ω n)
-  | 0 => ⟨fun _ => 1, fun _ => by norm_num, by simp⟩
+  | 0 => ⟨fun _ => 1, fun _ => by norm_num, by change (∑ _ : PUnit, (1 : ℝ)) = 1; simp⟩
   | n+1 => productLaw (repeatLaw p n) p
 
 def repeatedSum (f : Ω → ℝ) : (n : ℕ) → RepSpace Ω n → ℝ
@@ -143,6 +152,21 @@ def jcTripleMeanJ (u v w : ℝ) : ℝ :=
 def jcTripleCross (u v w : ℝ) : ℝ :=
   ∑ a : Fin 4, ∑ b : Fin 4, ∑ c : Fin 4,
     jcTripleMass u v w a b c * jcMismatch b * jcMismatch c
+
+def repList (X : Ω → S) : (n : ℕ) → RepSpace Ω n → List S
+  | 0, _ => []
+  | n+1, x => X x.2 :: repList X n x.1
+
+def historyPart : (n : ℕ) → RepSpace (Ω × S) n → RepSpace Ω n
+  | 0, _ => PUnit.unit
+  | n+1, x => (historyPart n x.1, x.2.1)
+
+/-- Integrate a statistic of the child multiset, given the parent states. -/
+def passEdge [Fintype S] (P : Kernel S) : List S → (Multiset S → ℝ) → ℝ
+  | [], f => f 0
+  | a :: xs, f => ∑ b, P.entry a b * passEdge P xs (fun z => f (b ::ₘ z))
+
+def hit (d : Ω → Bool) (x : Ω) : ℝ := if d x then 1 else 0
 
 end
 end JointSupport

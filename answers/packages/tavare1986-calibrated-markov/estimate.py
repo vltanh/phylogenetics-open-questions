@@ -1,50 +1,66 @@
 """Calibrated node ages and joint delta-method standard errors from pattern counts."""
 
-from math import log
+from fractions import Fraction
+from math import isfinite, log, log1p, prod
 
 
-def inverse_logdet(table):
+def _inverse_determinant(table):
     size = len(table)
-    work = [row[:] + [int(i == j) for j in range(size)] for i, row in enumerate(table)]
-    sign = 1
-    logdet = 0.0
+    work = [
+        [Fraction(value) for value in row] + [Fraction(i == j) for j in range(size)]
+        for i, row in enumerate(table)
+    ]
+    determinant = Fraction(1)
     for j in range(size):
         pivot = max(range(j, size), key=lambda i: abs(work[i][j]))
         if work[pivot][j] == 0:
             raise ValueError("singular pair frequency table")
         if pivot != j:
             work[pivot], work[j] = work[j], work[pivot]
-            sign = -sign
+            determinant = -determinant
         value = work[j][j]
-        sign *= 1 if value > 0 else -1
-        logdet += log(abs(value))
+        determinant *= value
         work[j] = [x / value for x in work[j]]
         for i in range(size):
             if i != j:
                 scale = work[i][j]
                 work[i] = [a - scale * b for a, b in zip(work[i], work[j])]
-    if sign < 0:
+    if determinant < 0:
         raise ValueError("negative determinant of pair frequency table")
-    return [row[size:] for row in work], logdet
+    return [row[size:] for row in work], determinant
+
+
+def _log_fraction(value):
+    if Fraction(1, 2) <= value <= 2:
+        return log1p(float(value - 1))
+    return log(value.numerator) - log(value.denominator)
+
+
+def inverse_logdet(table):
+    """Return the inverse and natural logarithm of the positive determinant."""
+    inverse, determinant = _inverse_determinant(table)
+    return [[float(value) for value in row] for row in inverse], _log_fraction(determinant)
 
 
 def date_nodes(pattern_counts, node_pairs, calibrated_node, calibration_age):
     """Return (estimated ages, joint covariance) indexed by the input node keys.
 
     Site-pattern tuples use integers 0..3. Each internal node maps to a nonempty
-    sequence of tip-index pairs having that node as their common ancestor.
+    sequence of tip-index pairs having that node as their most recent common ancestor.
     The calibration age is fixed in the requested output units.
     """
     patterns = []
     counts = []
     for pattern, count in pattern_counts.items():
-        if not isinstance(count, int) or count < 0 or any(x not in range(4) for x in pattern):
+        if (not isinstance(count, int) or count < 0
+                or any(not isinstance(x, int) or x not in range(4) for x in pattern)):
             raise ValueError("expected nonnegative integer counts and four-state patterns")
         if count:
             patterns.append(pattern)
             counts.append(count)
     n = sum(counts)
-    if n < 2 or calibration_age <= 0 or calibrated_node not in node_pairs:
+    if (n < 2 or not isfinite(calibration_age) or calibration_age <= 0
+            or calibrated_node not in node_pairs):
         raise ValueError("need at least two sites and a positive node calibration")
     tips = len(patterns[0])
     if any(len(pattern) != tips for pattern in patterns):
@@ -56,13 +72,16 @@ def date_nodes(pattern_counts, node_pairs, calibrated_node, calibration_age):
         table = [[0] * 4 for _ in range(4)]
         for p, c in zip(patterns, counts):
             table[p[a]][p[b]] += c
-        table = [[v / n for v in row] for row in table]
-        inverse, logdet = inverse_logdet(table)
+        inverse, determinant = _inverse_determinant(table)
         rows = [sum(row) for row in table]
         cols = [sum(col) for col in zip(*table)]
-        distance = -logdet / 4 + sum(log(x) for x in rows + cols) / 8
-        gradient = [-inverse[p[b]][p[a]] / 4 + (1 / rows[p[a]] + 1 / cols[p[b]]) / 8
-                    for p in patterns]
+        margin_ratio = prod(rows + cols) / determinant ** 2
+        distance = _log_fraction(margin_ratio) / 8
+        gradient = [
+            n * (-inverse[p[b]][p[a]] / 4
+                 + (Fraction(1, rows[p[a]]) + Fraction(1, cols[p[b]])) / 8)
+            for p in patterns
+        ]
         return distance, gradient
 
     distances = {}

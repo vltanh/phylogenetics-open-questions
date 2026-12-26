@@ -1,0 +1,414 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\title{Global and glocal score laws in a normalized gapped profile}
+\author{Formal Phylogenetics research draft}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a normalized gapped profile for which Eddy's proposed
+universal global and glocal score laws fail in explicitly specified
+asymptotic regimes. Global Forward and Viterbi scores are distinct
+sums of independent increments. Their centered limits are Gaussian,
+and their nonlattice upper tails have threshold-dependent rates.
+Glocal alignment becomes a scan of fixed-size windows. Comparable
+growing core and target lengths give a Brownian scan limit.
+With exponentially many candidate placements, the optimum and
+the summed likelihood have separate large-deviation formulas.
+Exact length conditioning changes only the deterministic score
+offsets.
+\end{abstract}
+
+\section{The scope of the conjectures}
+
+On p.~11 Eddy~\cite{eddy} asks whether the Viterbi Gumbel law
+and the Forward exponential upper tail, both with slope
+$\log z$ in base-$z$ score units, extend to glocal and
+global alignment, perhaps only asymptotically.
+This is catalogue question \texttt{eddy2008.4}.
+On pp.~4--5 glocal means global with respect to the
+query and local with respect to the target. We use the unihit model in Figure 1B and include the
+unaligned target prefix and suffix as generative background
+states. In the global
+case there are no such flanks, so the core takes the
+whole target. Both modes score the full path probability
+in Viterbi and sum those probabilities in Forward.
+We use natural logarithms and take the null residue samples
+at the observed length, as in the simulations in Eddy.
+
+Kann et al.~\cite{ks} model a complete domain aligned
+against some region of a target and analyze their
+semi-global optimum and finite-length E-values. Webber and
+Barton~\cite[Abstract and Results]{wb} fit the distribution
+of standardized optimal global scores on protein domain pairs.
+Kann et al. also report finite empirical miscalibration for
+HMMER's semi-global Gumbel approximation. The
+ordinary optimal global recurrence with zero-initialized
+boundaries in the central conjecture of
+Bundschuh~\cite[Section 2.3.1, equations (13)--(15)]{bund}
+is an auxiliary statistic for estimating a local score
+tail. It need not have the local limiting distribution.
+Here both the optimum and the path sum are taken in
+the same generative profile, including all length factors.
+
+\section{A normalized profile with $2^n$ global paths}
+
+Use alphabet $\{a,b,c\}$, positive null law
+$R=(1/8,1/8,3/4)$, and two informative match laws
+\[
+ P=(7/8,1/16,1/16),\qquad Q=(1/8,3/4,1/8).
+\]
+The profile contains $n$ consecutive blocks with
+shared match anchors at their boundaries. Every
+anchor emits from $R$. Between adjacent anchors
+are two query match states, in order $B,C$. From the
+left anchor, choose either of the following with
+probability $1/2$:
+\begin{itemize}
+\item visit match $B$ with emission law $P$, delete $C$,
+and proceed to the right anchor, or
+\item delete $B$, visit match $C$ with emission law $Q$,
+and proceed to the right anchor.
+\end{itemize}
+All moves along each route after the choice are
+deterministic. These are standard match and delete
+transitions as in Figure 1A of~\cite{eddy}. Neither
+model clips the query. All $2^n$ routes give length
+$m_n=2n+1$. Core path probabilities sum to one.
+The random choices affect the emitted letters at
+positions $2,4,\ldots,2n$, and no path probabilities
+are implicit in the scores.
+
+The single-position odds for the two modes of scoring are
+\begin{align*}
+ u_F(x)&=\frac{P(x)+Q(x)}{2R(x)},&
+       (u_F(a),u_F(b),u_F(c))&=(4,13/4,1/8),\\
+ u_V(x)&=\frac{\max(P(x),Q(x))}{2R(x)},&
+       (u_V(a),u_V(b),u_V(c))&=(7/2,3,1/12).
+\end{align*}
+For $J\in\{F,V\}$ write $Y_J=\log u_J(X)$ with $X\sim R$,
+$\mu_J=\E Y_J$, and $\sigma_J^2=\operatorname{Var}Y_J$.
+Put $\psi_J(s)=\log\E e^{sY_J}$ and
+$I_J(a)=\sup_s\{sa-\psi_J(s)\}$, with finite domain
+$[\min Y_J,\max Y_J]$. Both variances are positive.
+The two laws are nonlattice. Relative to the third
+value, the differences are $\log32,\log26$ in Forward
+and $\log42,\log36$ in Viterbi. A rational ratio in
+either pair would contradict unique factorization by
+the prime $13$ or $7$, respectively.
+
+When conditioning the global models on their common
+observed length $m_n$, the global scores are exactly
+\begin{equation}\label{eq:global}
+ G^J_n=\sum_{j=1}^n \log u_J(X_{2j}).
+\end{equation}
+Both equations follow by factoring the path sum or
+maximum independently at every block. If Eddy's
+geometric null probability of length $m_n$ is
+included in the raw score, it adds
+$-\log[(1-r)r^{m_n}]$, where $r=m_n/(m_n+1)$.
+This deterministic offset is $O(\log n)$.
+
+For glocal alignment of the same query to length $L\ge m_n$,
+set $M=L-m_n+1$, let $p=L/(L+2)$ and $r=L/(L+1)$, and use
+independent geometric prefixes and suffixes of background
+letters. A placement starting at $i\in\{1,\ldots,M\}$
+has block score
+\[
+ S_i^J=\sum_{j=1}^n \log u_J(X_{i+2j-1}).
+\]
+The raw Viterbi and Forward likelihood ratios are the
+maximum and sum of placement odds, each multiplied by
+\[
+ \gamma_{L,n}=
+ \frac{(1-p)^2p^{L-m_n}}{(1-r)r^L}.
+\]
+The two conditional scores, after both models condition
+on exactly $L$, are
+\begin{align}
+ \widehat F_{L,n}
+    &=\log\left(\frac1M\sum_{i=1}^M e^{S_i^F}\right),\
+ \widehat V_{L,n}
+    &=\max_{1\le i\le M} S_i^V-\log M .
+ \label{eq:glocal}
+\end{align}
+Indeed the $M$ choices of flank lengths have equal
+probability before emissions, and their total likelihood
+relative to the null length law is $M\gamma_{L,n}$.
+Raw scores add $\log(M\gamma_{L,n})$ to these
+conditional scores. Uniformly for $L\ge m_n$,
+$\log\gamma_{L,n}=-\log L+O(1)$, because both
+$L\log r$ and $(L-m_n)\log p$ are bounded.
+
+\section{Gaussian and Brownian scan limits}
+
+\begin{theorem}\label{thm:limits}
+The two global scores~\eqref{eq:global} converge to
+standard normal after centering by $n\mu_J$ and scaling
+by $\sigma_J\sqrt n$. For fixed $n$ in glocal mode,
+as $L\to\infty$,
+\[
+ \widehat F_{L,n}\longrightarrow0,qquad
+ \widehat V_{L,n}+\log M\longrightarrow n\max Y_V
+ \quad\text{almost surely}.
+\]
+For growing $n$ with $L/(2n)\to\rho>1$, define
+\[
+ Z_\rho=
+   \max_{b=1,2}\ \sup_{0\le t\le\rho-1}
+       [B_b(t+1)-B_b(t)],
+\]
+where $B_1$ and $B_2$ are independent standard Brownian motions.
+Then
+\[
+ \frac{\widehat F_{L,n}-n\mu_F}{\sigma_F\sqrt n}
+       \ \Rightarrow\ Z_\rho,qquad
+ \frac{\widehat V_{L,n}+\log M-n\mu_V}{\sigma_V\sqrt n}
+       \ \Rightarrow\ Z_\rho .
+\]
+The Brownian scan limit has unbounded upper support and
+a Gaussian upper-tail bound. Neither it nor the global
+normal limit is a Gumbel distribution up to location
+and scale.
+\end{theorem}
+
+\begin{proof}
+The global limit is the ordinary central limit theorem.
+In glocal mode the informative positions of each
+placement form a window of $n$ successive sites on
+one parity subsequence of the interior positions
+$2,\ldots,L-1$. Both parities contribute all windows
+on their respective subsequences. The sequences are
+independent. For fixed $n$, the windows on each
+parity are stationary and finitely dependent. The
+strong law follows by splitting into $n$ independent-window
+subsequences within each parity. Each $e^{S_i^F}$ has
+mean one, so the normalized sum converges to one.
+An all-best-letter block has fixed positive probability
+on independent windows, so almost surely a window
+eventually attains and thereafter retains the fixed
+Viterbi ceiling.
+
+For comparable growing lengths, apply Donsker's
+invariance principle~\cite{donsker} to the centered
+partial sums in each parity, sampled at time spacing
+$1/n$ and interpolated. Standardization by
+$\sigma_J\sqrt n$ gives independent Brownian motions
+on the two parity subsequences. Each parity has
+length divided by $n$ tending to $\rho$; one can
+embed the two partial-sum processes in longer
+independent streams on a common compact time interval.
+The window maximum is the supremum of unit-time
+increments on a grid of mesh $1/n$. By continuity
+of the limiting paths and convergence of the interval
+endpoints, the supremum functional on these grids
+converges in law to $Z_\rho$. For both score types
+the centered window maximum has this law. The
+Forward logarithm of the average in~\eqref{eq:glocal}
+differs from its corresponding window maximum by a
+number in $[-\log M,0]$. This error tends to zero
+after division by $\sqrt n$.
+
+Finally, $Z_\rho\ge B_1(1)$ gives unbounded upper support.
+On each stream the scan is at most twice the
+supremum of the absolute Brownian path up to $\rho$.
+The reflection principle and a Gaussian tail bound
+give $\Prb(Z_\rho>x)\le 8\exp[-x^2/(8\rho)]$ for $x>0$.
+The limit is nondegenerate and its upper tail
+is faster than the exponential upper tail of every
+nondegenerate Gumbel law. The normal law also has
+a Gaussian tail. The convergence-of-types principle
+then precludes a Gumbel limit under other deterministic
+affine normalizations of these same sequences.
+\end{proof}
+
+\section{Upper tails at prescribed score levels}
+
+\begin{theorem}\label{thm:tails}
+For $\mu_J<a<\max Y_J$, let $s_J(a)>0$ be the unique
+solution of $\psi_J'(s)=a$. For each fixed real $t$,
+\[
+ \frac{\Prb(G^J_n\ge na+t)}
+      {\Prb(G^J_n\ge na)}
+       \longrightarrow e^{-s_J(a)t}.
+\]
+If $L\ge m_n$ and $\log L=o(n)$, the conditional glocal
+scores have the same logarithmic rate as the global
+scores at threshold $na$:
+\begin{align*}
+ \lim_n -\frac1n \log\Prb(G^J_n\ge na)&=I_J(a),\\
+ \lim_n -\frac1n \log\Prb(\widehat F_{L,n}\ge na)&=I_F(a),\\
+ \lim_n -\frac1n \log\Prb(\widehat V_{L,n}\ge na)&=I_V(a).
+\end{align*}
+The last two expressions use the range of $a$ for
+the relevant score.
+For $0<a<\max Y_F$, $I_F(a)/a=1$ only at
+$a=\psi_F'(1)$, and all other ratios exceed one.
+For $0<a<\max Y_V$, $I_V(a)/a>1$ throughout.
+\end{theorem}
+
+\begin{proof}
+The global limits follow from the nonlattice sharp
+large-deviation theorem of Bahadur and Ranga Rao
+\cite[Theorem 1, nonlattice case]{br}. The increments
+have bounded support, so exponential moments exist at
+all tilts. Tilting at $s=s_J(a)$ for thresholds
+$na+t$ uses the same centered tilted sum as at
+$na$, with the cutoff shifted by $t$. The nonlattice
+local limit estimate in the sharp large-deviation
+proof multiplies the leading constant by
+$e^{-st}$, from integrating the tilted weight
+$e^{-sy}$ over $y\ge t$ instead of $y\ge0$.
+This gives the ratio, and the logarithmic rates also
+follow directly from Cram\'er's theorem.
+
+In glocal mode the logarithm of the average lies
+between the window maximum minus $\log M$ and that
+maximum. The Viterbi score equals its own window
+maximum minus $\log M$. A union bound supplies the
+upper probability estimate using at most $M$
+identically distributed windows. One fixed window
+supplies the lower estimate at threshold
+$na+\log M$. Since $\log M=o(n)$, continuity of
+$I_J$ within the stated interval gives the limits.
+
+Since $\psi_F(1)=0$, its Legendre transform satisfies
+$I_F(a)\ge a$, with equality exactly when $a$ is the
+tilted mean at $s=1$. That mean is the positive
+relative entropy of $(P+Q)/2$ against $R$. On the
+Viterbi side the total mass of the one-position
+maximized alternative is $7/8$, so
+$\psi_V(1)=\log(7/8)<0$ and
+$I_V(a)\ge a-\log(7/8)>a$. The ratio of shifted
+upper-tail probabilities for the global Forward
+score depends on $a$ as $s_F(a)$ is strictly
+increasing. The logarithmic rates for positive
+thresholds also depend on $a$. For base-$z$ scores the slope at the threshold
+corresponding to $na$ is multiplied by $\log z$,
+because a shift by $t$ in those units is a shift
+by $t\log z$ in natural-log units.
+\end{proof}
+
+\section{Exponential target lengths}
+
+\begin{theorem}\label{thm:exponential}
+Suppose $L\ge m_n$, $n\to\infty$, and $(\log L)/n\to c$
+for $0\le c<\infty$. Write
+$a_J(c)=\max\{a:I_J(a)\le c\}$.
+Then, in probability,
+\begin{align*}
+ \frac{\widehat F_{L,n}}n &\longrightarrow
+       \sup_{I_F(a)\le c}\{a-I_F(a)\},\
+ \frac{\widehat V_{L,n}}n &\longrightarrow a_V(c)-c .
+\end{align*}
+These limits also hold for the raw scores.
+If $c_F=\psi_F'(1)>0$, the Forward limit is
+$a_F(c)-c$ for $0\le c<c_F$ and zero for $c\ge c_F$.
+The Viterbi limit is at most $\log(7/8)<0$ at every $c$.
+It equals $\log(7/2)-c$ for $c\ge\log8$.
+\end{theorem}
+
+\begin{proof}
+If $c=0$, a union bound and a one-window lower bound
+give convergence of $\max_i S_i^J/n$ to $\mu_J$.
+The difference between the normalized window
+maximum and the logarithm of the normalized Forward
+sum is at most $(\log M)/n\to0$. This also handles
+$L=m_n$, when $M=1$.
+
+Suppose $c>0$. The number of windows and the number
+of disjoint windows on a single parity both have
+logarithms equal to $cn+o(n)$. By Cram\'er's theorem,
+a closed interval $A$ of normalized word-window
+scores has one-window probability at most
+$\exp[-n(\inf_A I_J-o(1))]$. An interval with
+$\inf_A I_J>c$ therefore contains no observed windows
+with probability tending to one. For the other
+intervals, Markov's inequality bounds the number
+of windows by $\exp[n(c-\inf_A I_J+\eta)]$ with
+probability tending to one, for any $\eta>0$.
+Using a finite mesh on the bounded score range
+gives the upper bounds for the maximum and the
+exponential sum, by shrinking the mesh and $\eta$.
+The rate functions here are continuous on their
+closed score ranges. At an endpoint the maximizing
+tilt limit gives the negative logarithm of the
+endpoint mass, with the same value by continuity.
+
+For any $a$ with $I_J(a)<c$, the expected number of
+disjoint windows with normalized score in a
+fixed small open neighborhood of $a$ is at least
+$\exp[n(c-I_J(a)-\eta)]$ for large $n$, by the
+large-deviation lower bound. The disjoint windows
+are independent. Their binomial count concentrates
+at relative error tending to zero, since its mean
+grows exponentially. This proves the matching
+lower bounds as the neighborhood shrinks and
+$\eta$ decreases. Boundary points with
+$I_J(a)=c$ follow by approximation toward the
+mean, where the rate is zero. Finally
+$(\log M)/n\to c$ and
+$\log(M\gamma_{L,n})/n\to0$ for these length
+sequences, including the $c=0$ case.
+
+For Forward, $a-I_F(a)$ is uniquely maximized at
+$\psi_F'(1)$ with value zero. On the upper
+side of the mean it increases up to that point.
+If the tilted mean is infeasible, the maximum on
+$I_F(a)\le c$ is at the upper endpoint $a_F(c)$.
+For Viterbi, $a-I_V(a)\le\psi_V(1)=\log(7/8)$,
+so $a_V(c)-c\le\log(7/8)$. The largest possible
+increment is $\log(7/2)$, attained only at letter $a$
+with null mass $1/8$. Its rate is $\log8$, giving
+the saturation formula.
+\end{proof}
+
+These examples use global and unihit glocal normalized
+profile models, with fixed core length for the collapse
+result and a growing family for the nondegenerate limits.
+The Gaussian and Brownian scan limits exclude the
+Gumbel law in the stated growth regimes. The separate
+large-deviation bounds address the proposed Forward
+exponential tail at linear score thresholds. The
+counterexamples concern an unrestricted extension of
+the conjectures. Calibration for other profile
+architectures and length regimes remains open.
+
+\begin{thebibliography}{9}
+\bibitem{eddy} S. R. Eddy. A probabilistic model of local sequence
+alignment that simplifies statistical significance estimation.
+\emph{PLoS Computational Biology} 4(5), e1000069, 2008.
+\url{https://doi.org/10.1371/journal.pcbi.1000069}.
+
+\bibitem{ks} M. G. Kann, S. L. Sheetlin, Y. Park, S. H. Bryant,
+and J. L. Spouge. The identification of complete domains within
+protein sequences using accurate E-values for semi-global
+alignment. \emph{Nucleic Acids Research} 35(14), 4678--4685, 2007.
+\url{https://doi.org/10.1093/nar/gkm414}.
+
+\bibitem{wb} C. Webber and G. J. Barton. Estimation of P-values
+for global alignments of protein sequences.
+\emph{Bioinformatics} 17(12), 1158--1167, 2001.
+\url{https://doi.org/10.1093/bioinformatics/17.12.1158}.
+
+\bibitem{bund} R. Bundschuh. Rapid significance estimation in
+local sequence alignment with gaps. \emph{Journal of
+Computational Biology} 9(2), 243--260, 2002.
+\url{https://doi.org/10.1089/10665270252935449}.
+
+\bibitem{donsker} M. D. Donsker. An invariance principle for
+certain probability limit theorems. \emph{Memoirs of the
+American Mathematical Society}, No.~6, 1951.
+\url{https://doi.org/10.1090/memo/0006}.
+
+\bibitem{br} R. R. Bahadur and R. Ranga Rao. On deviations of the
+sample mean. \emph{The Annals of Mathematical Statistics}
+31(4), 1015--1027, 1960.
+\url{https://doi.org/10.1214/aoms/1177705674}.
+\end{thebibliography}
+\end{document}

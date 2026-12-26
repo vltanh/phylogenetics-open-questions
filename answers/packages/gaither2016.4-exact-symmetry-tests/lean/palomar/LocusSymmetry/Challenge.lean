@@ -4,7 +4,7 @@ import Mathlib
 
 -- BEGIN SHARED DEFINITIONS
 noncomputable section
-attribute [local instance] Classical.propDecidable
+open scoped Classical
 open scoped BigOperators
 
 namespace LocusSymmetry
@@ -183,7 +183,7 @@ end LocusSymmetry
 -- END SHARED DEFINITIONS
 
 noncomputable section
-attribute [local instance] Classical.propDecidable
+open scoped Classical
 open scoped BigOperators
 namespace LocusSymmetryChallenge
 open LocusSymmetry

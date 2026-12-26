@@ -10,7 +10,6 @@ The source deduplicates draws, so an alignment's inclusion probability differs f
 2. Choose the scientific target: a context mixture, endpoint-conditioned diagnostic, or a separate joint alignment posterior. These are different quantities.
 3. Preserve multiplicities and context labels as a low-overhead alternative to deduplication correction; compare efficiency and estimator variance on realistic data.
 4. Validate biological error detection and downstream inference. Finite-design unbiasedness alone does not imply improved accuracy.
-5. Compile and kernel-check the Lean draft, execute the prepared axiom audit, and run Comparator/NanoDa before external submission.
 
 ## Rejected or narrowed routes
 

@@ -2,6 +2,8 @@ import QuartetErrors.Defs
 
 namespace QuartetErrors
 
+theorem fin_three : ∀ i : Fin 3, i=0 ∨ i=1 ∨ i=2 := by decide
+
 lemma spoke_prob {t : ℝ} (ht : 0 ≤ t) (hu : t ≤ 1 / 2) : Prob (spoke t) := by
   constructor
   · intro i
@@ -33,7 +35,7 @@ lemma apply_reset {e : ℝ} {r p : Vec} (hp : Prob p) (j : Fin 3) :
   have hsum := hp.2
   unfold total at hsum
   have hscaled := congrArg (fun x : ℝ => x * (e * r j)) hsum
-  fin_cases j <;> simp [applyChannel, reset] <;> nlinarith
+  rcases fin_three j with rfl | rfl | rfl <;> simp [applyChannel, reset] <;> nlinarith
 
 /-- Paper Lemma 1. A conditional error cap is exactly a survival-mass constraint. -/
 theorem reachable_iff {e : ℝ} {p q : Vec}
@@ -50,7 +52,7 @@ theorem reachable_iff {e : ℝ} {p q : Vec}
     have hdiag := mul_le_mul_of_nonneg_left (hb j) (hp.1 j)
     have hsum := congrFun hMmap j
     unfold applyChannel at hsum
-    fin_cases j
+    rcases fin_three j with rfl | rfl | rfl
     · nlinarith [hb 0, mul_nonneg hp1 hm1, mul_nonneg hp2 hm2]
     · nlinarith [hb 1, mul_nonneg hp0 hm0, mul_nonneg hp2 hm2]
     · nlinarith [hb 2, mul_nonneg hp0 hm0, mul_nonneg hp1 hm1]

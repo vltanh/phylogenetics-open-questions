@@ -1,0 +1,279 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Certified parallel batches for FSA sequence annealing}
+\author{The-Anh Vu-Le}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Fast Statistical Alignment computes pairwise posteriors in parallel but
+performs greedy sequence annealing on one node. We give a certificate for
+committing several of its greedy column contractions at once. The proof
+combines an exact cycle test on a graph of proposed contractions with a
+priority argument for the dynamically reweighted column pairs. It preserves
+the serial contraction trace under a fixed tie rule. Coherent posterior
+examples admit a single round of arbitrarily many contractions, force one
+contraction per round, or give a collective cycle invisible to every proper
+subset of the proposed contractions.
+\end{abstract}
+
+\section{Serial procedure}
+
+Bradley et al.~\cite{fsa}, Methods p.~7, ask to parallelize the annealing
+stage of FSA, separately from its parallel computation of pairwise
+posteriors. Text S1, section 7, pp.~20--23, describes a greedy procedure
+on a partial alignment, represented by its sequence-order DAG. Current
+columns partition residues and contain at most one residue of each input
+row. Draw an arc for each consecutive pair of residues in a row,
+or an equivalent set of arcs imposing the same order. Any admissible
+topological order of the quotient graph displays those columns as an
+alignment. In this manuscript an arc that becomes a self-loop remains
+a violation of strict order.
+
+The serial procedure repeatedly contracts the legal candidate of highest
+current priority above a fixed threshold, including equality in the
+version considered here. We fix a deterministic tie order depending
+only on the two blocks of residues, so the relative order of unchanged
+pairs is stable. The reference orders residue labels within columns
+and then uses lexicographic order of the column pair. All conclusions also hold with a strict acceptance
+threshold. The FSA implementation in Text S1 uses the priority
+\begin{equation}\label{eq:ratio}
+ w(X,Y)=\frac{N(X,Y)}{D(X,Y)},\qquad
+ N(X,Y)=\sum_{x\in X,\,y\in Y}2p_{xy},\quad
+ D(X,Y)=\sum_{x\in X,\,y\in Y}(g_{x\mid y}+g_{y\mid x}),
+\end{equation}
+where \(p_{xy}\) is the supplied match posterior and \(g_{x\mid y}\)
+is the gap probability for \(x\) against \(y\)'s input row.
+Nonnegative sequence-pair weights may multiply both terms. Omit missing
+pair comparisons by assigning both terms zero. Use \(+\infty\) for a
+positive numerator over zero and omit \(0/0\). These conventions
+permit exact arithmetic. For legal columns there is no same-row pair
+in the cross sum. A positive cutoff \(c\) is the maximum of the chosen
+edge threshold and the gap factor in the ratio mode.
+
+The FSA 1.15.9 source \cite{code} contains an average per-pair change,
+named \texttt{maxstep}, in \texttt{src/annealing/alignment\_DAG.cc}.
+The command-line driver selects the ratio routine.
+In that case \(N\) sums \(2p_{xy}-g(g_{x\mid y}+g_{y\mid x})\),
+with the same optional sequence-pair weights, and \(D=|X||Y|\).
+A missing comparison has zero numerator contribution and contributes
+one to this denominator.
+The ratio lemma below covers either formulation. We assume a positive
+cutoff for the comparison to native sparse seeding. With either
+priority, an eligible aggregate must contain a primitive pair of
+priority at least the cutoff. In ratio mode this pair has positive match
+mass. In \texttt{maxstep} mode with positive cutoff and nonnegative
+gap factor it also has positive match mass. From the singleton partition, omitting primitive
+candidates of zero match mass or priority below the cutoff cannot
+remove an eligible aggregate. All cross-pair contributions in the
+supplied posterior representation are still used to reweight a
+projected candidate. This is the mathematical greedy stage with exact
+weights and a specified tie rule. Floating-point operation order,
+native heap ties, anchor inference and subsequent refinement are
+outside the equivalence.
+
+\section{Batch legality and priority}
+
+Write \(x\prec y\) for positive-length reachability in the current DAG.
+For a matching \(S\) of disjoint candidate pairs, define a directed
+graph \(J(S)\) with vertices the pairs \(s\in S\) and an arc \(s\to t\)
+if \(x\prec y\) for some \(x\in s,\ y\in t\). Loops are allowed.
+
+\begin{lemma}\label{lem:cycles}
+Contracting all pairs in \(S\) is legal exactly when \(J(S)\) is
+acyclic. In this event every subset of \(S\) is legal.
+\end{lemma}
+\begin{proof}
+An arc of \(J(S)\) projects to a positive-length directed walk in the
+quotient, with self-loops retained. Therefore a cycle in \(J(S)\)
+projects to a positive-length closed walk. Conversely a cycle in the
+quotient must visit a contracted pair, since the original graph
+was acyclic. Split the cycle into segments between successive
+contracted pairs. Each segment has positive length and lifts to
+an original directed path between an endpoint in the first pair and
+one in the next. This gives a directed closed walk in \(J(S)\).
+A subset of \(S\) has an induced subgraph of \(J(S)\), so acyclicity
+passes to subsets. A cycle also detects placing two residues from the
+same row in the same column, since a positive-length row path connects
+any such residues.
+\end{proof}
+
+\begin{lemma}\label{lem:bound}
+For two admissible quotient columns, their priority is at most the
+maximum priority of their constituent cross pairs of original columns,
+ignoring \(0/0\) pairs. Every such constituent with defined priority
+was a legal pair before contraction.
+\end{lemma}
+\begin{proof}
+Add the numerators and denominators across the corresponding
+Cartesian products. With positive denominators this is the
+denominator-weighted mean used in FSA Text S1, Theorem 7.2.
+A zero denominator and nonzero numerator can occur only with
+positive numerator in ratio mode, in which case the claimed upper
+bound is \(+\infty\). A zero-over-zero term contributes neither
+numerator nor denominator. For legality, let \(P,Q\) be the two
+quotient columns. If constituents \(x\in P\), \(y\in Q\) had been
+comparable, their path would still give a precedence path from \(P\)
+to \(Q\) or the reverse in the legal quotient. This would prohibit
+the proposed quotient merge.
+\end{proof}
+
+\begin{theorem}\label{thm:prefix}
+In a fixed round, list all legal candidates at or above the threshold
+in nonincreasing priority with the fixed tie rule. Take a nonempty
+prefix ending strictly above the priority of every remaining
+candidate, or take the entire list. If the prefix is a matching and
+its interaction graph is acyclic, contracting the prefix in one round
+reproduces exactly that prefix of the serial accepted trace. The
+alignment after the round is the same partition and the same
+sequence-order quotient.
+\end{theorem}
+\begin{proof}
+Every previously accepted pair is disjoint from every unaccepted
+prefix pair. Therefore each unaccepted prefix pair remains unchanged
+and keeps its old priority and tie key. Its legality follows from
+Lemma~\ref{lem:cycles}. Consider any different legal candidate arising
+after a subset of prefix merges. Each constituent cross pair belongs
+to distinct current columns. If that cross pair is an accepted
+prefix candidate, it is now internal to one column, a contradiction.
+If it is an unaccepted prefix candidate, its endpoints are still
+single old columns and the candidate considered would be that same
+prefix pair. Consequently every constituent lies outside the prefix.
+By Lemma~\ref{lem:bound}, every such alternative is strictly below
+the tail priority if there is a strict gap to the omitted candidates.
+A legal constituent below the cutoff cannot affect this inequality
+unless it meets the cutoff, in which case it was already listed.
+If the whole list was chosen, alternatives are below the cutoff
+by the same bound. The next serial choice therefore lies among the
+remaining prefix pairs and has exactly their initial rank. Induction
+proves the trace identity. For disjoint pairs the quotient of the
+whole matching is independent of the order of their contractions.
+\end{proof}
+
+\section{A round and its work}
+
+Use a snapshot of the current columns, precedence arcs and priorities.
+Reachability searches from current vertices can run independently.
+Each worker can evaluate the legal pairs in its part of the snapshot
+and sort the eligible pairs. In particular, computing a priority needs
+only the two columns and their cross-pair posterior terms. Combine
+the sorted candidates to identify the leading matching prefix.
+Within it, test cut positions that end entire priority levels.
+The interaction graph grows by induced subgraphs as a matching prefix
+grows, so legality of these cut positions is monotone. Binary search
+gives the largest eligible cut. If the highest level has no legal
+nonempty matching prefix ending at a strict gap, fall back to the
+single next serial merge. Contract via a shared map from old to
+new column identifiers and relabel arcs in parallel. Repeat until
+no eligible pair remains. A standard canonical topological sort can
+supply a deterministic display after either serial or batched
+execution.
+
+For \(n\) current columns, \(a\) precedence arcs and \(R\) original
+residues, independent searches use \(O(n(n+a))\) work. All cross
+sums from scratch use \(O(R^2)\) work since each residue pair occurs
+in at most one cross product, and balanced summation of each
+candidate takes \(O(\log R)\) arithmetic depth. Alternatively keep
+both aggregate sums for each pair. After a matching, each new pair's
+sums are obtained from at most four of the original pairs, so the
+aggregate refresh uses \(O(n^2)\) work with constant arithmetic depth
+per pair. When reachability is already available, testing one
+prefix of \(b\) pairs uses \(O(b^2)\) work to build \(J\), and
+\(O(b^2)\) for an ordinary topological cycle check. The binary
+search performs at most a logarithmic number of such checks.
+If parallel graph depth is the priority, Boolean matrix squaring
+gives a cycle check of polynomial work and \(O(\log^2 b)\) depth.
+The independent searches and reductions can run across workers
+holding read-only snapshots. The reference implementation uses
+processes on one host. The bounds count arithmetic operations and
+do not assert a speedup for every input or bound network traffic.
+
+\section{Exact examples with coherent posteriors}
+
+Let \(n\) positions on two rows be aligned by diagonals with
+posterior probability \(9/10\), with probability \(1/10\) all
+residues are unmatched. Each diagonal has ratio \(9\), each other
+pair has zero match mass, and all \(n\) diagonal contractions
+form an acyclic matching. The algorithm takes all \(n\) in one
+round at cutoff one.
+
+For the opposite behavior, take \(n\) one-residue rows.
+A posterior alignment puts row \(i\) into one jointly homologous
+column independently with probability \(u_i\), assigning each
+excluded row to a singleton column. Choose
+\(1>u_1>\cdots>u_n>1/\sqrt{2}\). The pair match probability is
+\(u_i u_j\) and \(g_{i\mid j}=1-u_i u_j\). The highest
+candidate first merges rows 1 and 2, then adds one next row at
+a time. Indeed the priority of the growing column \(A\) against
+singleton \(j\) is
+\(\overline{u}_A u_j/(1-\overline{u}_A u_j)\), with
+\(\overline{u}_A\) larger than every remaining \(u_j\).
+There are \(n-1\) accepted contractions with distinct chosen maxima
+and each consecutive pair shares the growing column. A matching
+batch cannot take two of them.
+
+For any \(b\geq2\), take \(b\) two-residue rows \(x_i<y_i\) indexed
+cyclically. Propose \(s_i=\{x_i,y_{i-1}\}\). They are disjoint and
+their interaction graph is the directed cycle
+\(s_1\to s_2\to\cdots\to s_b\to s_1\). Every proper subset is legal.
+Take the posterior that uniformly omits one merge and accepts the
+remaining \(b-1\), with a valid deterministic topological display
+of each resulting partial alignment. Each proposed pair has
+posterior match probability \((b-1)/b\) and priority \(b-1\).
+This shows failure of checking only single pairs or pairwise
+compatibility, even for jointly coherent high posterior probabilities.
+
+\section{Prior work}
+
+Schwartz and Pachter \cite{amap} give the sequence-annealing greedy
+procedure and its ratio priority. Pearce and Kelly \cite{pk} maintain
+a topological order under graph changes, as used in FSA for individual
+consistency checks. The DIALIGN consistency construction of
+Morgenstern et al.~\cite{dialign} uses a different graph on proposed
+homology columns and studies removing conflicting similarities.
+Blelloch, Fineman and Shun \cite{bfs} preserve serial greedy matching
+under a fixed priority in a graph. Here a matching is one batch of
+a sequence of contractions, candidate priorities change between
+rounds, and legality depends on paths of the sequence-order DAG.
+The batch certificate combines these specific properties to preserve
+the FSA trace under its dynamic priorities.
+
+\begin{thebibliography}{10}
+\bibitem{fsa} R. K. Bradley, A. Roberts, M. Smoot, S. Juvekar, J. Do,
+C. Dewey, I. Holmes and L. Pachter.
+Fast statistical alignment. \emph{PLoS Comput Biol} 5, e1000392 (2009).
+\href{https://doi.org/10.1371/journal.pcbi.1000392}{doi:10.1371/journal.pcbi.1000392}.
+\href{https://gensoft.pasteur.fr/docs/fsa/1.15.9/supplementary.pdf}{Text S1}.
+
+\bibitem{code} FSA 1.15.9 source,
+\href{https://deb.debian.org/debian/pool/main/f/fsa/fsa_1.15.9+dfsg.orig.tar.xz}{Debian upstream source archive}.
+See \texttt{alignment\_DAG.cc}, the two edge update functions and the
+candidate construction loop, and the priority comparator in
+\texttt{alignment\_DAG.h}.
+
+\bibitem{amap} A. S. Schwartz and L. Pachter.
+Multiple alignment by sequence annealing. \emph{Bioinformatics} 23,
+e24--e29 (2007).
+\href{https://doi.org/10.1093/bioinformatics/btl311}{doi:10.1093/bioinformatics/btl311}.
+
+\bibitem{pk} D. J. Pearce and P. H. J. Kelly.
+A dynamic topological sort algorithm for directed acyclic graphs.
+\emph{ACM J Exp Algorithmics} 11, Article 1.7 (2007).
+\href{https://doi.org/10.1145/1187436.1210590}{doi:10.1145/1187436.1210590}.
+
+\bibitem{dialign} B. Morgenstern et al.
+A min-cut algorithm for the consistency problem in multiple sequence
+alignment. \emph{Bioinformatics} 26, 1015--1021 (2010).
+\href{https://doi.org/10.1093/bioinformatics/btq082}{doi:10.1093/bioinformatics/btq082}.
+
+\bibitem{bfs} G. E. Blelloch, J. T. Fineman and J. Shun.
+Greedy sequential maximal independent set and matching are parallel
+on average. \emph{SPAA} (2012).
+\href{https://arxiv.org/abs/1202.3205}{arXiv:1202.3205}.
+\end{thebibliography}
+\end{document}
