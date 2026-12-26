@@ -1,32 +1,51 @@
-# Hybrid-component recovery from gene tree branch lengths
+# Resolving hybridization cycles from gene distances
 
-This partial answer to brooqs.5 uses pairwise coalescence-time support endpoints on a positive dated network with one ordered reticulation cycle and attached trees. Every root placement is covered, including a direct edge from the cycle source to the hybrid. Branch lengths can come from unrooted weighted gene trees with a common clock in each locus and contemporaneous representatives.
+The [manuscript](docs/paper.pdf) addresses brooqs.5 for binary, dated, level-one cycles with at least four labeled components. The triple method identifies the hybrid, the root-side label when present, and both directed paths without an input cyclic order. When a rooted tree of blobs is supplied, each eligible cycle can be resolved locally by excluding its known root-side component. A direct source-to-hybrid arc is allowed even when the source is a suppressed root.
 
-The main results include a spectral-method-independent hybrid decoder, exact latent cutoff ratios under independent positive locus-wide rate variation, and a finite-locus binomial error bound allowing bounded measurement errors and a given budget of corrupt loci. The paper also connects the population cutoffs to Bordewich et al.'s theorem on normal networks and shortest up-down distances.
+At each locus, take one contemporaneous representative per component. Use half the path distance between leaves in a weighted gene tree with a common clock. The triple method allows iid, strictly increasing time transformations shared within each locus and independent of parental choices and genealogies. An arbitrary positive locus-wide speed is one example. Correctness needs positive branch durations, coalescence rates and inheritance probabilities. The finite bound needs the separation margins in the paper and controls bounded errors in the triple scores plus a budget of corrupted loci. A wrong nearest pair generally consumes that budget. Inferring the skeleton, general lineage-specific clock distortion and errors from sequence-based gene estimation are outside the guarantee.
 
-- [Paper in PDF](docs/paper.pdf) and [TeX](docs/paper.tex)
-- [Source and literature audit](SOURCE_AUDIT.md)
-- [Python decoder](checks/cutoff.py) and [synthetic checks](checks/verify.py)
-- [Lean statements](lean/HybridCutoff/Main.lean) and [Palomar manifest](lean/palomar/HybridCutoff/formalization.yaml)
-- [Standalone source archive](submission/palomar-submission.tar.gz) and [SHA-256](submission/SHA256SUMS)
+## Using the triple estimator
 
-The Python implementation has no third-party dependency. Its labels can be integers or strings. Give the cyclic order as a list and each locus as a dictionary keyed by unordered pairs. Divide patristic distances by two before calling the routine. The tolerance is in the same units as the inputs.
+The [Python implementation](checks/triples.py) uses the standard library. Each input row maps unordered pairs of labels to nonnegative finite half-distances. Choose the score scale before sampling. Labels can be strings or integers. Their order only indexes the arrays.
 
-    from sys import path
-    path.insert(0, "checks")
-    from cutoff import decode_with_root, fit, pair
+```python
+from sys import path
+path.insert(0, "checks")
+from cutoff import pair
+from triples import evidence, paths, scan
 
-    cycle = ["A", "B", "C", "D"]
-    cutoffs = {
-        pair("A", "B"): 12, pair("A", "C"): 12, pair("A", "D"): 12,
-        pair("B", "C"): 7, pair("B", "D"): 7, pair("C", "D"): 3,
-    }
-    assert decode_with_root(cycle, cutoffs, 0) == ("D", "A")
+labels = ["A", "B", "C", "D"]
+rows = []
+for closest in [pair("C", "D"), pair("B", "D")]:
+    rows.append({pair(u, v): 12 if "A" in (u, v) else
+                 (2 if pair(u, v) == closest else 7)
+                 for i, u in enumerate(labels) for v in labels[i+1:]})
+result = scan(labels, evidence(labels, rows, scale=5), eta=0.001)
+assert result == ({"D"}, {"A"}, set())
+assert {tuple(s) for s in paths(labels, result)} == {("B",), ("C",)}
+```
 
-For a sample call fit with the list of locus dictionaries, a nonnegative max_bad corruption budget, and the tolerance in the paper. It returns the inferred hybrid and estimated pair cutoffs. Unmatched extremum patterns can return None. The finite guarantee presupposes a correct cyclic order and the stated cutoff separation. The general positive-multiplier result identifies ratios from population laws. A finite-data continuation method for general rate distributions and clock variation within a locus remain open.
+This illustrates the decision rule on constructed rows. For a statistical tolerance see Theorem 9. The result contains the proposed hybrids, labels missing from all reporting triples and the ordered pairs of older and younger vertices on the same side. Empty hybrid proposals mean abstention. Conflicting proposals and inconsistent orders should be treated as failure. The root-side interpretation of a missing label requires a complete scan and the stated separation. If the root-side component is already excluded from the input, the missing set should be empty. A tie for the closest pair contributes zeros and counts as a corrupted observation. Include slack for arithmetic error in floating-point comparisons near ties.
 
-    python checks/verify.py
+## Endpoint method
 
-The checks cover 4,065 exact oriented networks across all three placement patterns, two support perturbations per network, five simulated parental-coalescent fixtures, binomial tails, and exact negative-moment ratios. All six Lean targets have unfinished proofs. The Lean scope includes the support mixture, cyclic decoder, rate-ratio target, and finite corruption bound. The normal-network corollary uses the published reconstruction theorem and is recorded in the manuscript. Lean compilation, Comparator, and independent review are deferred.
+The [cutoff decoder](checks/cutoff.py) uses the circular order and pairwise support endpoints. Its root-side interpretation requires a labeled source or ordinary vertices on both paths. A suppressed root that directly parents the hybrid has the same cutoffs as a cycle with a labeled source. The trimmed estimator requires calibrated distances or a strictly positive lower endpoint of the rate distribution. The ratio theorem for general positive rates is an identification statement about marginal laws.
 
-Shayesteh Arasti and Siavash Mirarab posed the question. OpenAI Codex derived the argument, implemented the decoder and drafted its Lean statements under vltanh’s direction.
+## Verification
+
+```sh
+python -B checks/verify.py
+python -B checks/check_triples.py
+cd lean
+lake build
+lake env lean scripts/Audit.lean
+cd ..
+python3 -B checks/comparator.py
+python3 -B checks/package_submission.py
+```
+
+The cutoff checks use parental trees, simulated genealogies and exact arithmetic for the probability identities. The triple checks compare path recovery against explicit parental trees using analytic means, perturbed means, changing clock and population rates, and iid exponential clocks with contaminated loci. The [proof map](docs/FORMALIZATION.md) specifies the mathematical inputs, manuscript deductions and audit scope.
+
+* [TeX source](docs/paper.tex) and [source crosswalk](SOURCE_AUDIT.md)
+* [Lean theorems](lean/HybridCutoff/Main.lean), [Comparator configuration](lean/palomar/HybridCutoff/comparator.json) and [alignment](lean/palomar/HybridCutoff/formalization.yaml)
+* [Source archive](submission/palomar-submission.tar.gz) and [checksum](submission/SHA256SUMS)

@@ -1,7 +1,10 @@
 version: v0.4
 project:
-  name: Identifying the hybrid component of a cycle from pairwise coalescence-time cutoffs
-  description: Dated single-cycle orientation, independent-rate identifiability, and finite trimmed estimation.
+  name: Resolving hybridization cycles from gene distances under variable locus clocks
+  description: A bounded contrast of the closest gene-tree pair and final merger score identifies the hybrid,
+    root entry and directed paths of a dated binary level-one cycle with at least four labeled components. The
+    method requires no cyclic order and tolerates arbitrary independent, strictly increasing time transformations
+    shared within each locus. The finite-sample bound allows contaminated observations.
   authors:
   - Formal Phylogenetics research draft
   license: Apache-2.0
@@ -15,47 +18,129 @@ classification:
   - 92D15
   - 62G05
 sources:
-- title: Identifying the hybrid component of a cycle from pairwise coalescence-time cutoffs
+- title: Resolving hybridization cycles from gene distances under variable locus clocks
   authors:
   - Formal Phylogenetics research draft
   type: original-proof
   location: ../../../docs/paper.pdf
-  relationship: other
-  note: The manuscript includes a source crosswalk and executable examples.
-- title: "BROOQS: Quartet-based Resolution of Level-1 Hybridization Cycles without Tests of Symmetry"
+  relationship: formalizes
+  note: Lean proves the support and endpoint-ratio results, the trimmed decoder, conditional score comparisons,
+    recovery of the hybrid, root entry and path relation, and finite-locus bounds. The manuscript derives the
+    parental geometry and exchangeability inputs, explains the clock interpretation, and assembles the directed
+    cycles.
+- title: 'BROOQS: Quartet-based Resolution of Level-1 Hybridization Cycles without Tests of Symmetry'
   authors:
   - Shayesteh Arasti
   - Siavash Mirarab
   type: preprint
-  location: October 26 2026 revision, sections 2.2.2 and 4
+  location: October 26, 2026 revision, Section 2.2.2, pp. 9–10 and Discussion p. 20, lines 617–623
+  relationship: background
+  author_endorsement: not-contacted
+  id: doi:10.64898/2026.08.31.748319
+- title: The Timing and Direction of Introgression Under the Multispecies Network Coalescent
+  authors:
+  - Mark S. Hibbins
+  - Matthew W. Hahn
+  type: article
+  location: Genetics 211, 1059–1073 (2019)
+  id: doi:10.1534/genetics.118.301831
+  relationship: background
+  author_endorsement: not-contacted
+- title: Recovering normal networks from shortest inter-taxa distance information
+  authors:
+  - Magnus Bordewich
+  - Katharina T. Huber
+  - Vincent Moulton
+  - Charles Semple
+  type: article
+  location: Theorem 2.3, J. Math. Biol. 77 (2018)
+  id: doi:10.1007/s00285-018-1218-x
   relationship: background
   author_endorsement: not-contacted
 status:
-  scope: Six draft statement targets with unfinished proofs. Lean compilation and Comparator are deferred.
-  sorry_count: 6
+  scope: This supplies a branch-length method for four-cycle hybrids and resolves larger cycles on a given rooted
+    tree of blobs using one contemporaneous representative per downward component. It assumes positive durations,
+    coalescence rates and inheritance probabilities under the network multispecies coalescent. Unrestricted lineage-specific
+    rate variation, skeleton discovery and sequence estimation are outside the guarantee. Lean proves the support
+    and endpoint-ratio results, the trimmed decoder, conditional score comparisons, recovery of the hybrid, root
+    entry and path relation, and finite-locus bounds. The manuscript derives the parental geometry and exchangeability
+    inputs, explains the clock interpretation, and assembles the directed cycles.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6.2
-    framework: OpenAI Codex
-    tool_setup: Source audit, mathematical proofs, exact and probabilistic synthetic checks, and Lean drafting.
+    tool_setup: Lean proofs, all-declaration axiom audit, analytic parental means, simulated genealogies and local
+      Comparator replay.
 fidelity:
-  divergences: The statements start from the parental-route lower endpoints and dated cycle paths. The extension using published normal-network reconstruction and empirical gene-tree path extraction are recorded in the paper.
+  divergences: Lean proves the support and endpoint-ratio results, the trimmed decoder, conditional score comparisons,
+    recovery of the hybrid, root entry and path relation, and finite-locus bounds. The manuscript derives the
+    parental geometry and exchangeability inputs, explains the clock interpretation, and assembles the directed
+    cycles.
 review:
-  status: unreviewed
-theorems:
-- id: route_cutoff
-  lean: HybridCutoffChallenge.route_cutoff
-- id: exact_decode
-  lean: HybridCutoffChallenge.exact_decode
-- id: tolerant_decode
-  lean: HybridCutoffChallenge.tolerant_decode
-- id: rate_ratio_identifiability
-  lean: HybridCutoffChallenge.rate_ratio_identifiability
-- id: trimmed_bound
-  lean: HybridCutoffChallenge.trimmed_bound
-- id: sample_bound
-  lean: HybridCutoffChallenge.sample_bound
+  status: agent-reviewed
+  notes: Local Comparator accepted the targets under Lean, NanoDa and verified con-ron. Executable checks include
+    exponential clocks with a zero lower support endpoint, contaminated rows and shortcut cycles.
+alignment:
+  namespace: HybridCutoffChallenge
+  statements:
+  - source: Lemma 1
+    lean: HybridCutoffChallenge.route_cutoff
+    module: HybridCutoff.Solution
+    status: lean-verified
+  - source: Theorem 2
+    lean: HybridCutoffChallenge.exact_decode
+    module: HybridCutoff.Solution
+    status: lean-verified
+  - source: Theorem 2
+    lean: HybridCutoffChallenge.tolerant_decode
+    module: HybridCutoff.Solution
+    status: lean-verified
+  - source: Theorem 3
+    lean: HybridCutoffChallenge.rate_ratio_identifiability
+    module: HybridCutoff.Solution
+    status: lean-verified
+  - source: Theorem 3
+    lean: HybridCutoffChallenge.rate_ratio_integrable
+    module: HybridCutoff.Solution
+    status: lean-verified
+  - source: Theorem 4
+    lean: HybridCutoffChallenge.trimmed_bound
+    module: HybridCutoff.Solution
+    status: lean-verified
+  - source: Theorem 4
+    lean: HybridCutoffChallenge.sample_bound
+    module: HybridCutoff.Solution
+    status: lean-verified
+  - source: Lemma 5
+    lean: HybridCutoffChallenge.coupled_time
+    module: HybridCutoff.Solution
+    status: lean-verified
+  - source: Lemma 5
+    lean: HybridCutoffChallenge.parental_pool
+    module: HybridCutoff.Solution
+    status: lean-verified
+  - source: Theorem 6
+    lean: HybridCutoffChallenge.triplet_recovery
+    module: HybridCutoff.Solution
+    status: lean-verified
+  - source: Theorem 7
+    lean: HybridCutoffChallenge.scan_recovery
+    module: HybridCutoff.Solution
+    status: lean-verified
+  - source: Theorem 8
+    lean: HybridCutoffChallenge.order_recovery
+    module: HybridCutoff.Solution
+    status: lean-verified
+  - source: Theorem 9
+    lean: HybridCutoffChallenge.triplet_sample
+    module: HybridCutoff.Solution
+    status: lean-verified
+  - source: Theorem 9
+    lean: HybridCutoffChallenge.scan_sample
+    module: HybridCutoff.Solution
+    status: lean-verified
