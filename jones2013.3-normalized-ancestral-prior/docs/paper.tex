@@ -1,0 +1,196 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\stir}[2]{\left[{#1\atop #2}\right]}
+\title{A normalized ancestral prior for diploid--allotetraploid histories}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Jones, Sagitov and Oxelman asked for normalized network priors that can be compared when the number of allopolyploid origins changes. We construct an explicit backward ancestral prior on ranked diploid--allotetraploid histories with at least one sampled diploid. It has a deterministic finite event bound and a normalized continuous density in every dimension. The number of hybrid origins has the classical Ewens count law, independently of the diploid-merger rate and sampled diploid count. We give the exact donor-orientation correction in a ranked paired-leg coordinate chart, including sibling donor feet, and allow any prescribed supported origin-count law without an unknown normalizer. The density is scored in linear arithmetic time in the explicit ranked parent-pair chart; all origin-count masses take quadratic arithmetic time. The result is \textbf{Partial} for catalogue question \texttt{jones2013.3}: it supplies a proper ancestral construction, not a forward birth--death--extinction interpretation or a drop-in AlloppNET implementation. Lean source proofs and independent finite checks accompany the manuscript. Lean compilation and kernel audits have not been run.
+\end{abstract}
+
+\section{Question, prior work and scope}
+The question in Jones et al.~\cite{jones2013} concerns comparing priors over different numbers of hybridizations, which change the number of node-height parameters. Jones~\cite{jones2017} repeats this issue for the variable-hybridization AlloppNET model. Their trees-with-legs representation consists of a diploid history tree, with paired donor feet attached to tetraploid component trees. Donor lineages need not themselves be observed at the present.
+
+We use a different prior from the published implementation. In the inspected BEAST source~\cite{beast}, \texttt{loglikelihoodEvents} sums exponential log densities of absolute event heights. A separate, explicitly experimental factor is proportional to $(7\sqrt{n_D})^{-H}$. We do not claim this finite-dimensional model is improper. Our construction instead supplies state-dependent waiting-time factors and an analytically known origin-count distribution, so its dimension constants are explicit.
+
+Process-based network priors are established prior art. Zhang et al.~\cite{zhang2018} give a forward birth--hybridization model. Bartoszek et al.~\cite{bartoszek2013} study a Yule tree with Poisson hybridizations, conditioning on one event. May and Rothfels~\cite{may2026} announce a birth--death--reticulation model including allopolyploidy. Its abstract was located but the full manuscript was not accessible in this audit; no priority claim against its detailed results is made. The Ewens formula and killed-coalescent mechanism used below are classical~\cite{ewens,griffiths}. The contribution here is their use within a fully normalized finite ancestral network construction, with an explicit paired-leg chart and origin-count recalibration.
+
+The scope is deliberate. Sampled diploid and tetraploid taxon sets are fixed and labelled, with sizes $d_0\geq1$ and $t_0\geq0$. Ordinary speciation preserves ploidy; every tetraploid component has one diploid--diploid origin. Higher ploidies, fossil tips, a forward extinction/sampling interpretation, and the optional AlloppNET constraint that both root children have sampled diploid descendants are outside the model. Paired donor feet may be siblings. In a representation that merges each pair of feet into one hybrid vertex this gives parallel incoming edges; these are retained. The inspected \texttt{diphistOK} validator does not exclude sibling feet.
+
+\section{An explicit finite ancestral construction}
+Start backwards at time zero with $d_0$ diploid and $t_0$ tetraploid lineages. Fix $a,\theta,\lambda>0$. A state has $d\geq1$ active diploid and $t\geq0$ active tetraploid lineages. Each possible event has the following individual rate:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Event & Number of choices & Individual rate\\
+\midrule
+Merge an unordered diploid pair & $\binom d2$ & $\lambda a$\\
+Merge an unordered tetraploid pair & $\binom t2$ & $2\lambda$\\
+Replace one tetraploid by two diploid donors & $t$ & $\lambda\theta$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last event creates one hybrid origin when read forward. Give its two new donor feet temporary marks $0,1$. Active lineage lists are canonically ordered; an unordered pair is encoded by its index in the lexicographic list of pairs. Thus each event choice is a concrete finite index, not a topology multiplicity hidden in the notation.
+
+Write
+\[
+ q(d,t)=a\binom d2+2\binom t2+\theta t.
+\]
+At any state except $(1,0)$, draw a waiting time with rate $\lambda q(d,t)$, choose one indexed event with probability $c/q(d,t)$, where $c\in\{a,2,\theta\}$ is its unscaled individual rate, and update the active lineages. Stop at $(1,0)$. The starting counts are fixed, but the number of hybrid origins and total history dimension vary.
+
+\paragraph{Ranked network chart.}
+Each event creates a vertex carrying its chronological rank. A merger vertex has the two selected active lineages as children. A hybrid vertex has the selected tetraploid lineage as child and creates two donor feet in the diploid history. The root is the final diploid lineage. Initial taxon labels, event types/ranks, and these child records determine a marked paired-leg graph. Conversely, scanning such a chronologically valid graph from youngest to oldest reconstructs the active lists and the unique event indices. This is the coordinate convention used here. We do not identify arbitrary unranked graphs or collapse parallel donor edges.
+
+A complete indexed history $u=(e_1,\ldots,e_m)$ and its positive gaps $x=(x_1,\ldots,x_m)$ have density
+\begin{equation}\label{eq:density}
+ f(u,x)=\prod_{j=1}^{m}\lambda c(e_j)
+           \exp\{-\lambda q(d_j,t_j)x_j\}.
+\end{equation}
+The reference measure is counting measure on indexed histories and $m$-dimensional Lebesgue measure on positive gaps. For $m=0$ the empty product is one. The successive event ages are cumulative gap sums. Scoring in another coordinate system requires its ordinary change-of-variables calculation.
+
+\begin{theorem}[Finite dimension and continuous normalization]\label{thm:normal}
+Every complete history with $H$ hybrid origins has
+\[
+ N_D=d_0+2H-1,\qquad N_T=t_0-H,\qquad
+ m=d_0+t_0+2H-1\leq d_0+3t_0-1.
+\]
+The construction terminates with probability one after at most this many events. Summing the integrals of \eqref{eq:density} over all complete indexed histories gives one. Every legal complete history has positive mass and positive density for positive gaps.
+\end{theorem}
+\begin{proof}
+The potential $d+3t$ drops by one at a diploid merger, by three at a tetraploid merger, and by one at a hybrid event. It never drops below one. If the process has not stopped, either $t>0$, providing a positive hybrid rate, or $d\geq2$, providing a positive diploid-merger rate. There is consequently no other terminal state. Counting the changes in $d$ and $t$ gives the displayed identities.
+
+At a nonterminal state the sum of all indexed event rates is $\lambda q$. An individual event density integrates to $c/q$, and their sum is one. Induction on the decreasing potential proves that the sum of the products of jump probabilities over complete indexed histories is one. For each history the waiting densities are independent normalized exponentials, so their iterated integral is one. Multiplying by the jump-weight product yields precisely \eqref{eq:density}. There are finitely many histories by the event bound and finite branching, so summing introduces no convergence issue. All factors are positive on positive gaps. The accompanying enumeration is complete and has no repeated indexed histories.
+\end{proof}
+
+\section{A closed origin-count law}
+Let $P_t(z)$ be the hybrid-count probability generating function. At a state with $t>0$, the total rates of tetraploid mergers and hybrid events are $\lambda t(t-1)$ and $\lambda\theta t$. Diploid events do not change $t$. The finite recurrence from Theorem~\ref{thm:normal} therefore removes these intervening events exactly; no approximation by independent loci or by a forward diversification model is involved.
+
+\begin{theorem}[Exact count law]\label{thm:count}
+For every $d_0\geq1$, $a,\theta,\lambda>0$ and $t=t_0$,
+\begin{align}
+ P_t(z)&=\prod_{i=0}^{t-1}\frac{i+\theta z}{i+\theta},\label{eq:pgf}\\
+ p_t(h):=\Prb(H=h)&=\frac{\stir{t}{h}\theta^h}
+ {\theta(\theta+1)\cdots(\theta+t-1)}.\label{eq:ewens}
+\end{align}
+For $t=0$ this means $p_0(0)=1$. For $t>0$, the support is $1\leq h\leq t$ and every such mass is positive. The law is independent of $a$, $\lambda$, and $d_0$.
+\end{theorem}
+\begin{proof}
+Set $P_0(z)=1$ and
+\[
+ P_{n+1}(z)=\frac{n+\theta z}{n+\theta}P_n(z).
+\]
+Substitution in the complete indexed-history recurrence verifies this solution at every state: the diploid contribution is $a\binom d2 P_t/q$; the remaining two contributions sum to $(2\binom t2+\theta t)P_t/q$. Potential induction establishes equality, including every boundary state. Iteration gives \eqref{eq:pgf}.
+
+Equivalently the coefficients obey
+\[
+ p_{n+1}(h+1)=\frac{n p_n(h+1)+\theta p_n(h)}{n+\theta},
+ \quad p_{n+1}(0)=0.
+\]
+The unsigned Stirling recurrence
+$\stir{n+1}{h+1}=n\stir n{h+1}+\stir n h$
+gives \eqref{eq:ewens} by induction. The same finite indexed-history recurrence, with a count indicator, proves that these coefficients are the actual count-fibre masses. Their strict positivity on $1\leq h\leq t$ follows by induction from the coefficient recurrence. Formula~\eqref{eq:pgf} also identifies $H$ as a sum of independent Bernoulli variables with probabilities $\theta/(\theta+i)$. This is the classical Ewens count mechanism, not a new sampling formula.
+\end{proof}
+
+All masses through $t_0$ are obtained by a triangular recurrence with $O(t_0^2)$ arithmetic operations and $O(t_0)$ working storage. For example, at $t_0=3$ the probabilities for one, two and three origins are
+\[
+ \frac{2}{(\theta+1)(\theta+2)},\qquad
+ \frac{3\theta}{(\theta+1)(\theta+2)},\qquad
+ \frac{\theta^2}{(\theta+1)(\theta+2)}.
+\]
+
+\section{Forgetting donor marks without losing constants}
+Fix a ranked event skeleton: the original tip labels, all nonterminal vertex ranks and types, tetraploid child records, and diploid child incidences after removing all donor-foot incidences. The removed incidences are supplied by the paired-parent vector below; they are not simultaneously fixed in the skeleton. Each hybrid is identified by its own distinct event rank (and hence by a unique tetraploid component). Its two donor feet have a pair of diploid-parent ranks $(r_i,s_i)$. Forgetting marks replaces that ordered pair by an unordered pair. This convention fixes the discrete quotient; it does not quotient the event ages or the taxon labels.
+
+The event-time density depends only on the event-type sequence and the initial counts, not on which of the two donor feet is temporarily called zero. Let $s$ denote the number of origins whose feet are siblings, equivalently $r_i=s_i$.
+
+\begin{theorem}[Exact paired-leg coordinate quotient]\label{thm:quotient}
+For a fixed chronologically valid ranked skeleton with $H$ donor-parent pairs, the number of distinct marked lifts of its unmarked parent-pair vector is $2^{H-s}$. Consequently its unmarked density is
+\begin{equation}\label{eq:quotient}
+ f_{\rm unmarked}(W,x)=2^{H-s} f(u,x),
+\end{equation}
+where $u$ is any marked lift. The finite-fibre pushforward is normalized.
+\end{theorem}
+\begin{proof}
+A pair with equal parent ranks has one orientation. A pair with distinct parent ranks has exactly two, and their resulting parent vectors differ. All asymmetric pairs can be oriented independently. An orientation vector on these pairs therefore maps injectively onto exactly all marked parent-pair vectors. Time constraints and parent incidence depend only on the unordered endpoint pair and are preserved. This proves the count and the lift characterization in the specified coordinate chart.
+
+All nonterminal vertices are fixed by their distinct ranks. Thus forgetting the donor marks has no additional internal-vertex permutation in this chart. The density is constant on each fibre, giving \eqref{eq:quotient}. Summing the fibre densities and then integrating is the same finite sum of marked integrals from Theorem~\ref{thm:normal}. In particular the correction is not invariably $2^H$: a sibling donor pair contributes no factor of two.
+\end{proof}
+
+A marked-history/graph decoder and its inverse are supplied as executable reference code. They check this chart convention explicitly; equivalence to every external graph-storage representation is not asserted by the Lean formalization. Tied nonterminal ages and a quotient that suppresses parallel edges require different charts and are outside Theorem~\ref{thm:quotient}.
+
+\section{A freely chosen number-of-origins prior}
+\begin{theorem}[Exact count recalibration]\label{thm:reweight}
+Let $\pi$ be any probability mass function on $\{1,\ldots,t_0\}$ when $t_0>0$, or on $\{0\}$ when $t_0=0$. On the marked or unmarked chart, the density
+\[
+ f_\pi(W,x)=f(W,x)\frac{\pi(H(W))}{p_{t_0}(H(W))}
+\]
+is normalized, has exactly the origin-count law $\pi$, and preserves the original conditional distribution within every origin-count class with positive target mass.
+\end{theorem}
+\begin{proof}
+The denominator is positive on the permitted count set by Theorem~\ref{thm:count}. Integrating over the $h$th count fibre multiplies $p_{t_0}(h)$ by $\pi(h)/p_{t_0}(h)$, giving $\pi(h)$. Sum over $h$. When $\pi(h)>0$, the multiplying factor is constant and positive within the fibre, so the normalized conditional law is unchanged. The proof is a finite-fibre reweighting identity and does not require simulating the conditioning event.
+\end{proof}
+
+This separates the choice of a scientifically motivated origin-count prior from the relative rates governing within-count ancestry. Point masses yield an exact fixed-count conditional prior. All density constants needed to compare two count classes are explicit. A reversible-jump sampler must still include its own proposal probabilities and transformation Jacobian; this manuscript does not supply or claim mixing guarantees for a complete posterior sampler.
+
+For an ordered history, \eqref{eq:density} needs one rate evaluation per event and the quotient needs one comparison per donor-parent pair. This gives $O(d_0+t_0)$ arithmetic scoring when the event order and parent-pair chart are supplied. The reference graph decoder uses explicit pair enumeration and sorting; its conversion overhead is not included in this bound. These are arithmetic operation counts, not a formal machine-complexity theorem or a graph-isomorphism bound.
+
+\section{Formal correspondence, checks and remaining work}
+The Lean project uses the same indexed finite histories, potential, three rates, exponential densities, exact count recurrences and parent-pair orientation vectors. The library contains explicit history enumeration, completeness and no-duplication arguments, history-sum/recurrence bridges, and actual waiting-density integrals. The correspondence is:
+\begin{center}\small
+\begin{tabular}{p{.18\linewidth}p{.73\linewidth}}
+\toprule
+Paper result & Main Lean declarations\\
+\midrule
+Theorem 1 & \texttt{history\_counts}, \texttt{history\_dimension}, \texttt{path\_density\_positive}, \texttt{histories\_nodup}, \texttt{continuous\_history\_normalized}\\
+Theorem 2 & \texttt{continuous\_count\_mass}, \texttt{all\_histories\_pgf}, \texttt{exact\_hybrid\_count}, \texttt{countMass\_pos}\\
+Theorem 3 & \texttt{markingVector\_injective}, \texttt{markingVector\_complete}, \texttt{distinct\_markings}, \texttt{quotient\_density}, \texttt{fibre\_mass\_preserved}\\
+Theorem 4 & \texttt{retarget\_history\_class}, \texttt{retarget\_normalized}, \texttt{retarget\_conditionals}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The structural formal boundary is the specified history and paired-parent-vector chart. The library does not formalize an arbitrary graph datatype, the Python decoder's refinement, or the mapping to BEAST's internal data structures. The retargeting statements use general finite count fibres; their old fibre masses are supplied by the explicit count theorem. Classical exponential normalization comes from Mathlib. The draft Lean files have no intentional proof admissions outside the independent Palomar Challenge, but have not been elaborated or kernel-checked; source review is not compilation.
+
+Independent exact-rational checks enumerate 9,587 marked histories and 3,317 unmarked ranked graphs. They verify graph decoding/inversion, every orientation fibre, count/dimension identities, normalization, and count recalibration. Another 243 rational parameter/count cases agree with an independently evaluated absorbing-count recurrence and Stirling coefficients through $t_0=8$. These checks support the reference implementation and are not substitutes for the unrestricted proofs.
+
+The original question remains \textbf{Partial}. The central remaining issues are a biologically justified forward diversification interpretation, extinction and incomplete sampling, optional sampled-diploid root constraints, sensitivity to this prior, integration with likelihood and reversible-jump software, and external novelty and mathematical review. We do not claim that the source authors endorsed this construction or that a Palomar submission has been accepted.
+
+\begin{thebibliography}{9}
+\bibitem{jones2013} G. Jones, S. Sagitov and B. Oxelman (2013).
+Statistical inference of allopolyploid species networks in the presence of incomplete lineage sorting.
+\emph{Systematic Biology} 62, 467--478. \href{https://doi.org/10.1093/sysbio/syt012}{doi:10.1093/sysbio/syt012}.
+\bibitem{jones2017} G. Jones (2017).
+Bayesian phylogenetic analysis for diploid and allotetraploid species networks.
+\href{https://doi.org/10.1101/129361}{bioRxiv 129361}.
+\bibitem{beast} BEAST Development Team.
+\texttt{AlloppNetworkPrior.java} and \texttt{AlloppDiploidHistory.java}.
+\href{https://github.com/beast-dev/beast-mcmc/tree/1d463b07feb41afcb722aa1edcb8b3c0beb8026d/src/dr/evomodel/alloppnet/speciation}{Source snapshot 1d463b07feb41afcb722aa1edcb8b3c0beb8026d}, inspected November 29, 2026.
+\bibitem{zhang2018} C. Zhang, H. A. Ogilvie, A. J. Drummond and T. Stadler (2018).
+Bayesian inference of species networks from multilocus sequence data.
+\emph{Molecular Biology and Evolution} 35, 504--517.
+\href{https://doi.org/10.1093/molbev/msx307}{doi:10.1093/molbev/msx307}.
+\bibitem{bartoszek2013} K. Bartoszek, G. Jones, B. Oxelman and S. Sagitov (2013).
+Time to a single hybridization event in a group of species with unknown ancestral history.
+\emph{Journal of Theoretical Biology} 322, 1--6.
+\href{https://doi.org/10.1016/j.jtbi.2013.01.001}{doi:10.1016/j.jtbi.2013.01.001}.
+\bibitem{may2026} M. R. May and C. J. Rothfels (2026).
+An explicit birth-death-reticulation model for studying the diversification of phylogenetic networks.
+\href{https://doi.org/10.64898/2026.09.11.750987}{bioRxiv preprint}. Abstract checked; full-text verification unavailable in this audit.
+\bibitem{ewens} W. J. Ewens (1972).
+The sampling theory of selectively neutral alleles.
+\emph{Theoretical Population Biology} 3, 87--112.
+\href{https://doi.org/10.1016/0040-5809(72)90035-4}{doi:10.1016/0040-5809(72)90035-4}.
+\bibitem{griffiths} R. C. Griffiths and S. Lessard (2005).
+Ewens' sampling formula and related formulae: combinatorial proofs, extensions to variable population size and applications to ages of alleles.
+\emph{Theoretical Population Biology} 68, 167--177.
+\end{thebibliography}
+\end{document}
