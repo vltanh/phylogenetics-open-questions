@@ -1,0 +1,89 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Consistent multidimensional overlap weights for DIALIGN diagonals}
+\author{The-Anh Vu-Le}
+\date{Research draft for catalogue question \texttt{morgenstern1996.1}}
+\begin{document}
+\maketitle
+\begin{abstract}
+The original DIALIGN overlap score adds support from all pairwise diagonals overlapping a focal diagonal, even when those supports could never coexist in one alignment. We replace that sum with the maximum weight of simultaneously realizable, clipped overlaps. Once the focal diagonal is fixed, projected supports factor by their third sequences. A weighted chain of interval blocks computes the exact maximum in $O(m^2\log(m+1))$ time for $m$ candidate overlaps, without expanding long fragments. For inputs from one consistent alignment per pair, one bipartite minimum cut per third sequence gives a second exact algorithm. In that regime the sum of all support weights can overstate realizable support by a factor of two, and the bound is sharp. A greedy multiple-alignment procedure commits the supporting constraints together with each accepted focal diagonal.
+\end{abstract}
+
+\section{DIALIGN's overlap contribution}
+Morgenstern, Dress and Werner~\cite[\S5.1 and Conclusions, pp.~12101--12102]{mdw} use pairwise diagonals to represent segments aligned without gaps. In Eqs.~(12)--(14), when two diagonals $D,E$ share one sequence and overlap there, their positions in the other two sequences induce a third diagonal over that overlap. Its weight $w_v(D,E)$ is added to a priority of $D$ regardless of whether other witnesses for $D$ coexist. They ask for a method based on consistent multidimensional overlaps. We retain the same induced diagonal weights and require the supporting overlaps to occur together in a multiple alignment. The input library can contain pairwise alignments from any source. We use nonnegative weights and forward gapless fragments.
+
+Suppose that the two rows of $D$ are $u$ and $v$, and index its paired columns by $t=0,\dots,L-1$. When $E$ connects either of $u,v$ to a third row $w$, intersect it with $D$ on their shared row. Discard an empty intersection. A nonempty witness $e$ is the clipped interval $[a_e,b_e]$, row $w_e$, and integer displacement $d_e$ such that its residue in $w_e$ is at index $t+d_e$ for $a_e\le t\le b_e$. Its reward $q_e$ is the original induced two-dimensional weight in the other anchor row and $w_e$. We keep witnesses indexed by their source diagonals. Equal clipped constraints contribute their respective rewards if both are present in the library. Equations beyond the clipped intersection of $E$ do not enter this weight.
+
+Let $U(D)=\sum_e q_e$ be the original overlap bonus, with the same library and weights. Call a set of witnesses feasible if there exists a multiple alignment containing both $D$ and all the clipped witness residue matches. Define
+\[
+B(D)=\max\left\{\sum_{e\in H}q_e:H\text{ is feasible}\right\}.
+\]
+Use $w(D)+B(D)$ as the new priority for $D$. At each coordinate $t$, the two anchor residues and all participating third-row residues form one higher-dimensional overlap column. The endpoints of the chosen intervals subdivide $D$ into a collection of genuine multidimensional diagonal segments. Their participating row sets may change at these endpoints. A row can be absent from a segment, as intended by the original method.
+
+\section{Factorization by the third sequence}
+For a fixed row $w$, each of its witnesses prescribes a partial map $t\mapsto t+d_e$ from the anchor coordinates to $w$. A union of prescriptions is increasing if it is a function and is strictly increasing on distinct coordinates in its domain.
+
+\begin{theorem}[Simultaneous realizability]\label{thm:factor}
+A set of witnesses is feasible if and only if in every third row its prescriptions form an increasing partial map. Pairwise consistency of prescriptions within each third row suffices. Hence $B(D)$ is the sum of the independent optimal weights for the third rows.
+\end{theorem}
+\begin{proof}
+Any alignment containing $D$ presents the columns of $D$ in their fixed order. Every sequence occupies each column at most once, and its consecutive residues must occur in strictly increasing columns. These facts give the claimed necessary conditions on any third row. Conversely, construct the anchor columns in order. For each third row assign its prescribed residues to those columns. Within each third row the unassigned residues before the first prescribed residue, between consecutive ones, and after the last one can be inserted in the corresponding gaps between anchor columns. Interleave different rows' inserted residues in each allowed gap, even by using separate columns. Rows without any prescription can occur entirely before or after the anchor. Add the unused residues of $u$ and $v$ in their respective flanks. This yields an alignment of all rows. The function and strict-order conditions concern pairs of coordinates and can be checked for every pair of witnesses in a row. Additivity of reward and independence of the rows now give the last claim.
+\end{proof}
+
+\section{An exact scoring algorithm on compressed intervals}
+Fix one third row, and write $m$ for its number of witnesses. A candidate block is $(a,b,d)$, where $a$ is the start of a witness of displacement $d$, $b$ is the end of such a witness, and $a\le b$. It is rewarded by
+\begin{equation}\label{eq:block}
+V(a,b,d)=\sum_{e:d_e=d,\ a\le a_e\le b_e\le b}q_e.
+\end{equation}
+Its two spans are $[a,b]$ and $[a+d,b+d]$. A block precedes another block if both its ends are strictly smaller than the corresponding starts of the second block.
+
+\begin{theorem}[Exact block chain]\label{thm:block}
+The row contribution to $B(D)$ equals the maximum total weight of a chain of candidate blocks. It and a maximizing witness subset can be found in $O(m^2\log(m+1))$ arithmetic and comparison operations and $O(m^2)$ space for $m>0$. The zero-witness contribution is zero.
+\end{theorem}
+\begin{proof}
+A chain yields a feasible subset consisting of all the witnesses counted by its block weights. Within each block the map has one displacement. Across blocks both spans are strictly ordered. No witness can be counted twice because the reference spans of repeated blocks are disjoint. Conversely, in any increasing union of witnesses, intervals with different displacements cannot meet in the reference row. For each displacement, group the selected witnesses into components of the graph in which reference intervals are adjacent when they intersect. Each component fills its span on the reference interval and has a single translation to the other row. Distinct components have strictly disjoint ordered reference spans, including those of different displacements. Their endpoints are matched in the selected union, so strict increase of the union orders the third-row spans as well. Each component's block counts at least its selected reward by nonnegativity. This gives a chain with weight at least the feasible subset's weight. A candidate block in a computed chain may contain gaps between its contributing witnesses. Its weight counts only the listed witnesses, and removing any additional associations at such gaps preserves feasibility.
+
+There are at most $m^2$ blocks. Within a displacement group, fix a candidate start $a$ and scan its sorted candidate ends. Insert the weights of witnesses whose start is at least $a$ at their ends. The running sum gives Eq.~\eqref{eq:block}, yielding all block weights with $O(m^2)$ operations after sorting. To maximize over chains, sort block start and end events by reference coordinate. At a start $(a,a+d)$, query the best weight terminating at a third-row end strictly below $a+d$. Add the current block reward, saving the predecessor. At an end $(b,b+d)$, insert the block's computed score at $b+d$. Process starts before ends at tied reference coordinates. A coordinate-compressed Fenwick tree stores prefix maxima over the third-row ends and supports queries and insertions in logarithmic time. Consequently each recurrence uses precisely the available preceding blocks. Recover a chain by following predecessors and collect all witnesses contained in its intervals with the same displacement. A scan for each block in the recovered chain suffices. Omitting zero-reward blocks ensures each chosen block contains a distinct positive witness, so this recovery uses at most $O(m^2)$ operations. Scores and memory in this subroutine depend on the number of witnesses and are independent of segment lengths.
+\end{proof}
+
+Summing the bounds over rows is $O(\sum_w m_w^2\log(m_w+1))$, in particular $O(m^2\log(m+1))$ for $m=\sum_w m_w>0$. This arithmetic bound assumes that the clipped weights have been supplied. Computing them from sequence symbols uses the underlying diagonal scoring rule.
+
+\section{One input alignment per pair}
+\begin{proposition}[Conflict cut and sharp inflation bound]\label{prop:cut}
+If the library provides a single consistent pair alignment for each pair of rows, then
+\[
+\tfrac12 U(D)\le B(D)\le U(D).
+\]
+For each third row the exact weight can also be found by a weighted vertex cover in a bipartite graph, using a single source--sink cut. The lower factor $1/2$ is sharp even when $D$ has one column. Also $B(D)=U(D)$ if and only if the positive-reward witnesses are jointly feasible.
+\end{proposition}
+\begin{proof}
+For row $w$, divide the witnesses into those inherited from pair $u,w$ and those from $v,w$. Each part is internally increasing because it is the clipping of a consistent pair alignment, expressed on the increasing coordinates of $D$. Define a conflict edge across parts if the prescriptions of the two witnesses fail to be an increasing partial map. By Theorem~\ref{thm:factor}, a feasible subset is exactly an independent set of this graph. The complement of an independent set is a vertex cover. Make a flow graph with source arcs to one part and sink arcs from the other, at capacities equal to the vertex rewards. Give each conflict arc from the first part to the second capacity greater than the sum of all rewards. A minimum cut avoids crossing any such arc because cutting all source arcs is cheaper. The cut's dropped vertices, first-part vertices on the sink side and second-part vertices on the source side, give a cover with weight equal to the cut. Conversely every cover induces such a cut. This yields the maximum retained weight for the row. Keeping the heavier part by itself retains at least half the total in every row. The parts do not interact across third rows. The upper bound and equality criterion follow from nonnegativity and finiteness.
+
+For sharpness, take $D$ to align the first residues of its two rows. Use one overlap from $u,w$ matching anchor coordinate zero to position zero in $w$, and one from $v,w$ matching it to position one. Give each witness weight one. Each source has one internally consistent fragment. Since only one position of $w$ can share the anchor column, only one of the two rewards can be retained.
+\end{proof}
+
+\section{The multiple-alignment procedure}
+For every focal diagonal attach a maximizing witness set from Theorem~\ref{thm:block}. Visit focal diagonals in decreasing order of $w(D)+B(D)$. At a visit, test the union of the current alignment constraints and the candidate's entire bundle, its focal diagonal plus the selected clipped residues. Add this bundle if the union is feasible. To test feasibility, take equivalence classes generated by the required residue equalities and form a directed graph of adjacent sequence positions between their classes. Keep a self-loop if adjacent positions have the same class. A feasible alignment places classes in columns and every directed edge increases the column. Such a graph is acyclic. Conversely a topological ordering of the classes constructs a valid alignment. Two positions in the same sequence cannot belong to one class in this case because the intervening sequence edges would give a closed walk. The same test proves feasibility of the final alignment and realizes every accepted witness. This is one complete multiple-alignment method with consistent multidimensional overlap priorities. The scoring subproblem is globally exact for a fixed focal diagonal. The choice of mutually compatible bundles is a greedy search over the full library.
+
+For example, anchor coordinates $0,1,2$ can be supported by an overlap of weight 7 in row $w$ using $[0,1]\mapsto[1,2]$ and one of weight 6 using $[1,2]\mapsto[0,1]$. The shared coordinate 1 creates a conflict. A weight-5 overlap in a fourth row with $[0,2]\mapsto[0,2]$ is compatible with either. The raw bonus is 18 and the exact bonus is 12. At the first two coordinates, the selected two overlaps and the focal pair form a four-row aligned segment. This example specifies known overlap weights and shows how a spurious additive priority is removed.
+
+\section{Connections to published algorithms}
+DIALIGN~2 computes the original overlap weights on the optimal pairwise chains and greedily tests the focal diagonals individually~\cite[Fig.~2, pp.~212--213]{dialign2}. Lenhof, Morgenstern and Reinert~\cite[pp.~205--208]{gmt} give branch-and-cut for Generalized Maximum Trace, scoring selected original diagonals, and evaluate it on a sparse pairwise-derived library. The fixed-focal problem here scores induced overlaps and can be solved by interval chaining. Rausch et al.~\cite[\S2.1, Fig.~1]{rausch} refine segment matches and apply a three-way consistency extension with weight equal to the minimum of two segment-edge weights. Their graph is aligned progressively. The present objective maximizes the simultaneous subset of whole clipped witnesses of a specified focal diagonal. Corel, Pitschi and Morgenstern~\cite[\S\S3.1--3.3]{corel} cut edges in a residue incidence graph to separate repeated sequence colors and then remove order cycles in a succession graph. Our factorization incorporates the fixed anchor order in the exact local problem, and the bipartite cut acts on conflicts between whole witnesses. These procedures address related sources of inconsistent support in different optimization domains.
+
+An accepted greedy bundle realizes every credited overlap, even for several third rows at the same anchor column. Biological accuracy, calibration of the original diagonal scores, and global maximization over interacting focal diagonals are separate problems.
+
+The-Anh Vu-Le directed the research.
+
+\begin{thebibliography}{9}
+\bibitem{mdw} B. Morgenstern, A. Dress, and T. Werner. Multiple DNA and protein sequence alignment based on segment-to-segment comparison. \emph{Proc. Natl. Acad. Sci. USA} 93 (1996), 12098--12103. \href{https://doi.org/10.1073/pnas.93.22.12098}{DOI}.
+\bibitem{dialign2} B. Morgenstern. DIALIGN 2: Improvement of the segment-to-segment approach to multiple sequence alignment. \emph{Bioinformatics} 15 (1999), 211--218. \href{https://doi.org/10.1093/bioinformatics/15.3.211}{DOI}.
+\bibitem{gmt} H.-P. Lenhof, B. Morgenstern, and K. Reinert. An exact solution for the segment-to-segment multiple sequence alignment problem. \emph{Bioinformatics} 15 (1999), 203--210. \href{https://doi.org/10.1093/bioinformatics/15.3.203}{DOI}.
+\bibitem{rausch} T. Rausch, A.-K. Emde, D. Weese, A. D\"oring, C. Notredame, and K. Reinert. Segment-based multiple sequence alignment. \emph{Bioinformatics} 24 (2008), i187--i192. \href{https://doi.org/10.1093/bioinformatics/btn281}{DOI}.
+\bibitem{corel} E. Corel, F. Pitschi, and B. Morgenstern. A min-cut algorithm for the consistency problem in multiple sequence alignment. \emph{Bioinformatics} 26 (2010), 1015--1021. \href{https://doi.org/10.1093/bioinformatics/btq082}{DOI}.
+\end{thebibliography}
+\end{document}

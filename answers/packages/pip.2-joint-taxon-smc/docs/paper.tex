@@ -1,0 +1,118 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Sequential Monte Carlo for a Poisson indel tree and alignment}
+\author{The-Anh Vu-Le}
+\date{}
+\newcommand{\Pa}{p_{\theta,T}}
+\newcommand{\nextp}{p_{\theta,T'}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For the Poisson indel process, we construct a particle approximation to the joint posterior of an unrooted, nonclock tree and an ordered multiple sequence alignment from unaligned strings. Each stage attaches a taxon to the tree and simultaneously draws a new row in the alignment. A sum--product dynamic program samples exactly from the alignment extension law conditional on that attachment, including the Poisson length factor. We prove exact one-step transport, unbiased unnormalized estimates, and posterior consistency for fixed data as the number of particles increases.
+\end{abstract}
+
+\section{Model and target}
+
+Bouchard-C\^ot\'e and Jordan \cite{pip}, p.~1164, suggest replacing their joint tree-and-alignment MCMC with an SMC posterior approximation. Their Section~3 gives the probability of an ordered alignment $A=(c_1,\ldots,c_m)$ under PIP:
+\begin{equation}\label{eq:pip}
+ \Pa(A)=\frac{\exp(-\Lambda_T)}{m!}\prod_{i=1}^m \kappa_T(c_i),\qquad
+ \kappa_T(c)=\|\nu_T\|P_{\theta,T}(c),\qquad
+ \Lambda_T=\sum_{c\ne \mathrm{all\ gap}}\kappa_T(c).
+\end{equation}
+Here $\nu_T$ is the insertion measure on the rooted realization with the stationary root atom, and $P_{\theta,T}(c)$ is the column distribution for one insertion drawn from its normalized measure. In particular $\Lambda_T=\|\nu_T\|(1-P_{\theta,T}(\mathrm{all\ gap}))$. The parameters $\theta$ give positive insertion and residue-independent deletion rates and an irreducible reversible substitution generator on a finite alphabet, with its stationary distribution used at insertion. This includes a singleton alphabet. The ordered alignment law is root-invariant. To see this at the level of homology, keep the uniform position mark $x$ of each residue in the stationary process of \cite[Proposition~2]{pip}. On an edge of length $t$, marks present at both ends form a Poisson process with joint letter intensity $(\lambda/\mu)e^{-\mu t}\,dx\,\pi_a(e^{tQ})_{ab}$, where $Q$ is the substitution generator and $\pi$ in this expression is its stationary letter law. Detailed balance exchanges the two endpoint letters. Poisson thinning gives an independent process of marks present only at the start with intensity $(\lambda/\mu)(1-e^{-\mu t})\,dx\,\pi_a$. A separate process of surviving new insertions has the same intensity at the end. This decomposition makes the stationary marked process reversible across each edge. Moving the root across an edge exchanges a stationary marginal times the transition with its reversed version and leaves the off-edge conditionals unchanged. Subdivision allows the same argument for an interior root. Leaf mark equality and order determine $A$, proving the claimed invariance. Every admissible column has positive intensity when edge lengths are positive. For two or more leaves, an insertion present at the stationary root can survive to every specified residue and delete on each terminal edge whose row is a gap. Rooting in the interior of an edge ensures this also covers the two-leaf tree. For one leaf the positive stationary residue law suffices.
+
+Fix an order of $n$ labeled taxa and their observed ungapped strings $y_1,\ldots,y_n$. At stage $k$, let $A$ range over alignments with these first $k$ ungapped rows, and let $T$ range over unrooted binary trees on the first $k$ labels with positive finite lengths. For $k=1$ the tree is a point and for $k=2$ it is a single edge. With respect to counting measure on topologies and alignments and Lebesgue measure on branch lengths, the unnormalized target is
+\begin{equation}\label{eq:target}
+ \gamma_k(d\theta,dT,dA)
+ = \pi(d\theta)\,\pi_k(T\mid\theta)\,p_{\theta,T}(A)\,dT\,dA .
+\end{equation}
+Each $\pi_k$ is an evaluable, positive, proper tree density, and $\pi_n$ is the desired tree prior. Use a point mass $\pi$ for fixed evolutionary parameters, or a proper parameter prior that can be sampled. Conditional tree priors may change with $k$. The stage densities and proposal kernels are measurable with respect to the topology and length coordinates. The observed strings determine the allowed alignments, so $\gamma_k(1)=Z_k\in(0,1]$ and the terminal $\gamma_n/Z_n$ is the desired posterior.
+
+\section{Joint extensions and their weights}
+
+At stage $k\ge3$, propose an edge $e$ with a fixed orientation, a distance $u\in(0,\ell_e)$ measured from its first endpoint, and a new pendant length $v>0$. The attachment replaces edge length $\ell_e$ by $u,\ell_e-u$ and connects taxon $k$ using $v$. Let $q_T(e,u,v\mid\theta,T)$ be a proper strictly positive probability/density in those coordinates. The inverse operation deletes taxon $k$ and suppresses its degree-two neighbor, adding the two adjacent lengths. It also identifies $e,u,v$ uniquely. The linear map from $(\ell_e,u,v)$ to $(u,\ell_e-u,v)$ has absolute determinant one. For $k=2$ attach by drawing only $v$. Whenever a formula involves $q_T$ it uses these different coordinates at $k=2$.
+
+Fix the attached tree $T'$. Write $A=(a_1,\ldots,a_m)$ and $y_k=b_1\cdots b_L$. Any new alignment $A'$ that restricts to $A$ by dropping row $k$ and removing resulting all-gap columns is in bijection with a monotone path from $(0,0)$ to $(m,L)$, with steps
+\[
+ O=(1,0), \quad N=(0,1), \quad B=(1,1).
+\]
+The emitted columns on entering $(i,j)$ are $(a_i,-)$, $(-,\ldots,-,b_j)$ and $(a_i,b_j)$, respectively. Every column retains an old residue, a new residue, or both. This determines the step from the column and then determines its indices from the prefix. The bijection tolerates repeated identical letters in the strings and empty rows.
+
+\begin{lemma}[Extension mass and draw]\label{lem:dp}
+Let $D(i,j,r)$ sum the products of $\kappa_{T'}$ over paths to $(i,j)$ with $r$ steps of type $B$. Set $D(0,0,0)=1$ and give inadmissible states weight zero. On valid nonorigin states the table obeys
+\begin{align*}
+D(i,j,r)={}&D(i-1,j,r)\,\kappa_{T'}(a_i,-)\\
+ &+ D(i,j-1,r)\,\kappa_{T'}(-,\ldots,-,b_j)\\
+ &+ D(i-1,j-1,r-1)\,\kappa_{T'}(a_i,b_j),
+\end{align*}
+with terms omitted when their preceding states are inadmissible. Then the PIP mass of all extensions is
+\begin{equation}\label{eq:H}
+  H(T',A,y_k)=\exp(-\Lambda_{T'})
+    \sum_{r=0}^{\min(m,L)}\frac{D(m,L,r)}{(m+L-r)!}.
+\end{equation}
+Choose endpoint $r$ proportionally to its summand and traverse predecessors backward, with weights given by the corresponding summands of the recurrence. The resulting proposal probability is $\nextp(A')/H(T',A,y_k)$ for each extension $A'$.
+\end{lemma}
+\begin{proof}
+Partition paths by last step for the recurrence. A path with $r$ pairs has $m+L-r$ emitted columns, which gives \eqref{eq:H} by \eqref{eq:pip}. Along a traceback, multiplying each predecessor probability cancels the intermediate entries of $D$. The initial value $1$ and normalization of the endpoint probabilities give exactly the asserted probability.
+\end{proof}
+
+The table needs $O((m+1)(L+1)(1+\min(m,L)))$ arithmetic operations and storage with cached column weights. A fixed alphabet and the original pruning algorithm give $O(k)$ per distinct column, with at most $m+L+mL$ of those columns plus the all-gap calculation. In numerical work one can store log weights, use log-sum-exp and evaluate log-factorials. The alignment proposal integrates over all ways to insert row $k$ for an attachment, while $q_T$ still proposes the tree attachment.
+
+\begin{lemma}[Predictive bound]\label{lem:project}
+If $T$ is the tree obtained by deleting taxon $k$ from $T'$, then
+\[
+ \sum_{y'} H(T',A,y')=p_{\theta,T}(A).
+\]
+The sum runs over all finite strings on the alphabet, including the empty string. In particular $H(T',A,y_k)/p_{\theta,T}(A)$ is a conditional predictive probability.
+\end{lemma}
+\begin{proof}
+Place the root at an old leaf in both trees, using root invariance. In the global PIP construction, insertion points on the added pendant edge cannot yield any old residue. The Poisson birth measure on the old part is unchanged by edge subdivision, including its root atom. The ancestral states along an old edge can be integrated over a new degree-two point by the Markov semigroup. The independent uniform position marks order the columns, and restriction keeps the relative order after discarding invisible columns. The resulting old ordered alignment therefore has the original law on $T$. Partition the preimage by the ungapped new string to obtain the sum.
+\end{proof}
+
+Give a transition from $(\theta,T,A)$ to $(\theta,T',A')$ the incremental weight
+\begin{equation}\label{eq:weight}
+ W_k=\frac{\pi_k(T'\mid\theta)}
+           {\pi_{k-1}(T\mid\theta)\,q_T(e,u,v\mid\theta,T)}
+      \frac{H(T',A,y_k)}{p_{\theta,T}(A)}.
+\end{equation}
+For a uniform topology prior with independent exponential branch lengths of rate $\alpha$, one simple proposal chooses the edge uniformly, $u$ uniformly within its length, and $v$ exponentially with rate $\alpha$. At $k\ge3$ the tree factor is $\alpha\ell_e$: the number of topologies multiplies by the number of old edges, $2k-5$, and total tree length increases by $v$. At $k=2$ simply draw $v$ from its prior and the tree factor is one.
+
+\begin{theorem}[Posterior approximation]\label{thm:smc}
+Let $Q_k f(x)=\mathbb E[W_k f(X')\mid X=x]$ for the joint proposal above. Then $\gamma_{k-1}Q_k=\gamma_k$. Initialize $N$ particles at $k=1$ by drawing $\theta$ from $\pi$ and weighting the unique one-row alignment by its PIP probability. At each following stage independently resample $N$ parents multinomially according to the current normalized weights, propose the joint extensions, and weight by \eqref{eq:weight}. Use $\widehat Z_0=1$ and let $\widehat Z_k$ be the product of the first $k$ stages' mean incremental weights. For any $\gamma_k$-integrable $f$, the unnormalized particle estimate
+\[
+ \widehat\gamma_k(f)=\widehat Z_{k-1}\,\frac1N\sum_{i=1}^N W_{k,i} f(X_{k,i})
+\]
+is unbiased and converges in probability to $\gamma_k(f)$ at any fixed $k$ as $N\to\infty$. In particular $\widehat\gamma_n(f)/\widehat Z_n$ converges in probability to the joint posterior expectation.
+\end{theorem}
+
+\begin{proof}
+Multiply the source density in \eqref{eq:target}, the tree proposal, the alignment proposal of Lemma~\ref{lem:dp}, and \eqref{eq:weight}. The product in extension coordinates is $\pi_k(T'\mid\theta)p_{\theta,T'}(A')$. Every admissible terminal pair has exactly one parent under the deletions described above, and the tree change of variables has absolute determinant one. This proves transport by a change of variables. Conditioning on the previous particle system gives $\mathbb E[\widehat\gamma_k(f)\mid \text{previous}]=\widehat\gamma_{k-1}(Q_kf)$. Unbiasedness follows by induction, starting with iid prior samples. Apply the nonnegative version first and then split any integrable function into positive and negative parts.
+
+For convergence, the first stage uses the integrable iid law of large numbers. Inductively $\widehat\gamma_{k-1}(Q_kf)\to\gamma_k(f)$ in probability since $\gamma_{k-1}(|Q_kf|)\le\gamma_k(|f|)$. For a fixed truncation $B>0$, replace the proposed integrand $W_k f$ by that integrand times $\mathbf 1_{\{|W_kf|\le B\}}$. The conditional variance of its sample mean is at most $B^2/N$. The multiplier $\widehat Z_{k-1}$ is tight by its finite fixed expectation. Thus the truncated, scaled estimate and its conditional mean differ by a term going to zero in probability. The expected absolute omitted part and the expected absolute omission in the conditional mean are each bounded by
+\[
+ \int \gamma_{k-1}(dx)\,\mathbb E[|W_k f(X')|\,\mathbf 1_{\{|W_k f(X')|>B\}}\mid x].
+\]
+This tends to zero as $B\to\infty$, because without the indicator the integral is $\gamma_k(|f|)<\infty$. Markov's inequality gives the claim for the untruncated estimate. Since $\widehat\gamma_k(1)=\widehat Z_k$ and $Z_n>0$, division gives posterior convergence.
+\end{proof}
+
+\section{Relation to prior work and limits}
+
+The reference in the original question \cite{poset} and its subsequent combinatorial treatment \cite{csmc} build trees using forests with aligned substitution data in their applications. Dinh, Darling and Matsen \cite[Figure~1 and Equation~(2)]{online} use the same taxon-attachment geometry for a tree posterior conditional on aligned data. Hajiaghayi et al.\ \cite[Section~3.1 and Figure~1]{tips} combine phylogenetic SMC and path-based CTMC likelihood estimates for unaligned data with a more general string model in their tree experiments. Their separate PIP example estimates an indel parameter using grouped-independence Metropolis--Hastings. Maiolo et al.\ \cite[Equations~(6)--(8)]{progressive} give a length-indexed fixed-guide-tree PIP alignment dynamic program, and ProPIP \cite[Implementation, \emph{Stochastic backtracking}]{propip} adds temperature-controlled stochastic backtracking within that setting. The sum--product extension law here is used within each particle's paired tree-and-alignment state. Its exact mass supplies a joint change-of-measure correction.
+
+The result applies to the ordered PIP alignment model with positive branch lengths and full-support densities. The theorem concerns fixed numbers of taxa and residues and increasing particle count. A finite run may lose early alignments or attachments that later data favor, and the recurrence can be expensive for long old alignments. Its relative effective sample size and computational cost against the original MCMC require separate study.
+
+\begin{thebibliography}{9}
+\bibitem{pip} A. Bouchard-C\^ot\'e and M. I. Jordan. Evolutionary inference via the Poisson indel process. \emph{PNAS} 110(4):1160--1166, 2013. \href{https://doi.org/10.1073/pnas.1220450110}{doi:10.1073/pnas.1220450110}.
+\bibitem{poset} A. Bouchard-C\^ot\'e, S. Sankararaman and M. I. Jordan. Phylogenetic inference via sequential Monte Carlo. \emph{Systematic Biology} 61(4):579--593, 2012. \href{https://doi.org/10.1093/sysbio/syr131}{doi:10.1093/sysbio/syr131}.
+\bibitem{csmc} L. Wang, A. Bouchard-C\^ot\'e and A. Doucet. Bayesian phylogenetic inference using a combinatorial sequential Monte Carlo method. \emph{JASA} 110(512):1362--1374, 2015. \href{https://doi.org/10.1080/01621459.2015.1054487}{doi:10.1080/01621459.2015.1054487}.
+\bibitem{online} V. Dinh, A. E. Darling and F. A. Matsen IV. Online Bayesian phylogenetic inference: theoretical foundations via sequential Monte Carlo. \emph{Systematic Biology} 67(3):503--517, 2018. \href{https://doi.org/10.1093/sysbio/syx087}{doi:10.1093/sysbio/syx087}.
+\bibitem{tips} M. Hajiaghayi, B. Kirkpatrick, L. Wang and A. Bouchard-C\^ot\'e. Efficient continuous-time Markov chain estimation. \emph{ICML}, PMLR 32(1):638--646, 2014. \href{https://proceedings.mlr.press/v32/hajiaghayi14.html}{PMLR article}.
+\bibitem{progressive} M. Maiolo, X. Zhang, M. Gil and M. Anisimova. Progressive multiple sequence alignment with indel evolution. \emph{BMC Bioinformatics} 19:331, 2018. \href{https://doi.org/10.1186/s12859-018-2357-1}{doi:10.1186/s12859-018-2357-1}.
+\bibitem{propip} M. Maiolo, L. Gatti, D. Frei, T. Leidi, M. Gil and M. Anisimova. ProPIP: a tool for progressive multiple sequence alignment with Poisson indel process. \emph{BMC Bioinformatics} 22:518, 2021. \href{https://doi.org/10.1186/s12859-021-04442-8}{doi:10.1186/s12859-021-04442-8}.
+\end{thebibliography}
+\end{document}

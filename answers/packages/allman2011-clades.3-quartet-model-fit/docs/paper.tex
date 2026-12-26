@@ -1,0 +1,362 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Certified fitting of multispecies-coalescent quartet clade probabilities}
+\author{Formal Phylogenetics project}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a rooted-quartet estimator using all ten clade frequencies
+under the multispecies coalescent. An affine inverse for each
+topology yields complete nonlinear equalities and branch inequalities,
+and narrows a rational interval search that certifies an additive
+distance tolerance. The estimator is consistent on every positive
+four-taxon model. On an explicit rectangle of caterpillar branch
+parameters, for every $m\ge150000$, it returns the true topology
+while greedy consensus fails on the same sample with probability
+greater than $0.988$.
+\end{abstract}
+
+\section{The data and the question}
+Allman, Degnan and Rhodes \cite[p.~97]{original} ask how to use
+clade invariants in a practical method that improves on greedy
+consensus. They point to higher-degree equalities and inequalities
+beyond the linear invariants and to estimation error in the input
+clade frequencies. This is catalogue question
+\texttt{allman2011-clades.3}.
+
+The observable here is the vector $p=(p_C)$ for the ten subsets $C$
+of size two or three of a fixed set of four leaves. The component
+$p_C$ is the probability that the \emph{full} rooted gene tree
+displays $C$ as a clade. We assume one gene lineage per species,
+the standard multispecies coalescent (MSC), and independent loci
+under a common rooted species tree. The probability comparison
+uses correctly observed rooted gene trees. A bias bound below
+also describes the effect of perturbed means. These input
+coordinates are distinct from the probabilities of the three
+topologies on a restricted set of three leaves. The original
+paper's Appendix~A shows the absence of a topology-independent
+linear marginalization rule for the raw clade vector.
+
+The published STAR method already gives a consistent method from
+raw clade frequencies \cite[Theorem~3.2, Proposition~5.1 and
+Corollary~5.2]{star}. STRAW implements STAR from rooted gene trees \cite{straw}.
+The use of rooted triples in our
+proof is through inequalities in the full four-taxon clade
+vector. In contrast, R* consensus estimates triplet frequencies
+by actually restricting gene trees \cite[Theorem~3]{consensus}.
+Quintet Rooting uses distributions of restricted unrooted gene
+trees \cite[\S2]{qr}. The repository's separate clade-hybrid
+draft \cite{hybrid} uses a high-frequency cutoff and the linear
+subset-sum invariants, has an exact example where greedy fails,
+and treats arbitrary taxon sets. We use the full nonlinear
+model on four taxa and give a probability comparison uniform
+over a positive-area rectangle of branch parameters.
+
+\section{Full model equations on each topology}
+Use labels $A,B,C,D$. A finite internal branch length $t$ in
+coalescent units has survival parameter $e^{-t}$. Put $x$ on
+the $AB$ branch. Put $y$ on the $ABC$ branch of the caterpillar
+$(((A,B),C),D)$ or the $CD$ branch of the balanced tree
+$((A,B),(C,D))$. Ignore pendant lengths in this one-lineage
+model. Write $F_T(x,y)$ for the model vector on a topology
+$T$, using relabeling as needed. Table~\ref{tab:model} gives the
+polynomials from the source's Table~A1. We use the closed
+parameter square $[0,1]^2$ for fitting, allowing the closure
+values of infinite and zero lengths.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lll}
+\toprule
+Clade & Caterpillar & Balanced \\
+\midrule
+$AB$ & $1-2x/3-xy^3/9$ & $1-2x/3-xy/9$ \\
+$AC,BC$ & $x/3-xy^3/9$ & $2xy/9$ \\
+$AD,BD$ & $xy/6+xy^3/18$ & $2xy/9$ \\
+$CD$ & $y/3-xy/6+xy^3/18$ & $1-2y/3-xy/9$ \\
+$ABC$ & $1-2y/3-xy/3+xy^3/6$ & $y/3-xy/6$ \\
+$ABD$ & $y/3-xy/6$ & $y/3-xy/6$ \\
+$ACD,BCD$ & $xy/6$ & $x/3-xy/6$ \\
+\bottomrule
+\end{tabular}
+\caption{The complete rooted clade vector on each canonical quartet.}
+\label{tab:model}
+\end{table}
+
+\begin{theorem}[Exact model membership]\label{thm:membership}
+Define the affine coordinate map $L_T$ for the two shapes by
+\[
+\begin{aligned}
+L_{(((A,B),C),D)}(p)
+ &=\bigl(1-p_{AB}+p_{AC},\ 3(p_{ABD}+p_{ACD})\bigr),\\
+L_{((A,B),(C,D))}(p)
+ &=\tfrac32\bigl(1-p_{AB}-p_{AC}/2,\ 1-p_{CD}-p_{AC}/2\bigr).
+\end{aligned}
+\]
+Then $p$ belongs to the closed model of $T$ if and only if
+both coordinates of $L_T(p)$ are in $[0,1]$ and
+$p=F_T(L_T(p))$. The parameter pair is unique in that
+model. For strictly positive finite branch lengths the
+corresponding inequalities are strict.
+\end{theorem}
+\begin{proof}
+Substitution of Table~\ref{tab:model} gives
+$L_T(F_T(x,y))=(x,y)$ for both shapes. The converse just
+substitutes the feasible pair $L_T(p)$. This argument holds
+at the endpoints as well.
+\end{proof}
+
+The criterion incorporates the whole polynomial vector in the
+score, including the quartic monomial $xy^3$ for the caterpillar,
+and bounds on both transformed branch parameters. It preserves
+all linear constraints automatically. It requires no
+selection of a generating set of invariants.
+For example, averaging two balanced population clade vectors
+at $(1/4,1/4)$ and $(3/4,3/4)$ preserves every affine invariant.
+Its affine coordinates are $(1/2,1/2)$, but its $AC$ coordinate
+is $5/72$, whereas the exact balanced model at those affine
+coordinates requires $1/18$. The branch inequalities also add
+a constraint. Substitution of $(11/10,1/2)$ in the balanced table
+gives a vector satisfying all polynomial equalities for that
+topology and with entries in $[0,1]$. The affine inverse fails its
+upper bound on $x$.
+
+\section{Fitting and certification}\label{sec:fit}
+Given the input $z$ and tolerance $\tau>0$, seek a feasible
+$T,x,y$ within $\tau$ of the smallest possible residual
+\[
+   d(z)=\min_{T}\min_{(u,v)\in[0,1]^2}
+          \|z-F_T(u,v)\|_\infty .
+\]
+The outer minimum is over the 12 labelled caterpillars and
+the three balanced quartets. The model union is compact.
+For rational clade frequencies the following operations can
+all use exact rational arithmetic.
+
+First compute one feasible point per topology by clipping
+$L_T(z)$ to $[0,1]^2$. Let $U_0$ be the best residual so
+obtained. The per-coordinate Lipschitz constants for the
+affine maps in the sup norm are $(2,6)$ and $(9/4,9/4)$,
+respectively, by summing absolute coefficients. A point
+$F_T(u,v)$ with residual at most $U_0$ must have its branch
+coordinates in the rectangle
+\[
+ \prod_{i=1}^2
+ \bigl[ (L_T(z))_i-b_i U_0,\ (L_T(z))_i+b_i U_0\bigr]\ \cap\ [0,1]^2,
+\]
+where $b_i$ is the corresponding Lipschitz constant.
+It follows that these smaller boxes retain all global minima.
+
+In a box $B$, enclose each coordinate of $F_T(B)$
+in $[\ell_C,h_C]$. Use interval arithmetic on the monotone
+monomials $1,u,v,uv,uv^3$. A lower bound on the box residual is
+\[
+  \max_C \max\{0,\ell_C-z_C,z_C-h_C\}.
+\]
+Use box centers to update the best feasible residual $U$.
+Process boxes in increasing order of their lower bound and
+bisect the longest side. Discard any box whose lower bound
+is at least $U-\tau$. Stop when the queue cannot improve $U$
+by more than $\tau$.
+
+\begin{theorem}[Certified finite search]\label{thm:search}
+This procedure returns a feasible fit of residual $U$ with
+$\max(0,U-\tau)\le d(z)\le U$. It terminates after
+$O(\max\{1,\tau^{-2}\})$ boxes per topology.
+\end{theorem}
+\begin{proof}
+In a box of maximum side width $w$, the five monomial interval
+widths are at most $0,w,w,2w,4w$. For every coordinate of
+Table~\ref{tab:model} the sum of these widths weighted by
+the absolute coefficients is at most $2w$. Thus the
+difference between the residual of the center and the
+box lower bound is at most $2w$. A box with $2w\le\tau$
+is discarded on or before evaluating its center, since the
+center itself gives a feasible upper bound. Each side is
+bisected at most $\max\{0,\lceil\log_2(2/\tau)\rceil\}$
+times on a retained path. This gives the box count.
+A discarded lower bound remains valid as $U$ decreases.
+The initial rectangles contain a global minimizer.
+Any box remaining at termination has lower bound at least
+$U-\tau$. The incumbent is a feasible point, so its residual
+is a valid upper bound.
+\end{proof}
+
+\section{Separation and finite samples}
+The STAR co-clade score for a pair on four leaves is
+\[
+   S_{ij}(p)=p_{ij} +\sum_{C\supset\{i,j\},\ |C|=3} p_C .
+\]
+It is an affine rescaling of the STAR distance on that
+pair \cite[Proposition~5.1]{star}. Put
+$\Gamma(x,y)=\min\{(1-x)(1+y/3),(1-y)(1+x/3)\}$.
+
+\begin{lemma}[Separation, including closed rival images]\label{lem:gap}
+Let $p=F_T(x,y)$ with $(x,y)\in[0,1]^2$. Every rival
+topology $V\ne T$ and every pair $(u,v)\in[0,1]^2$ obey
+\[
+    \|p-F_V(u,v)\|_\infty\ \ge\ \Gamma(x,y)/4 .
+\]
+If $T$ is the caterpillar, a second lower bound is
+\begin{equation}\label{eq:catgap}
+ \Delta(x,y)=\tfrac12 \min\left\{1-x,                 (1-y)\left(1-xy(1+y)/6\right)\right\}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For the caterpillar, substitution in Table~\ref{tab:model}
+gives $S_{AB}-S_{AC}=(1-x)(1+y/3)$ and
+$S_{AC}-S_{AD}=(1-y)(1+x/3)$, with $S_{AC}=S_{BC}$ and
+$S_{AD}=S_{BD}=S_{CD}$. For the balanced tree the four
+cross-cherry scores agree. The differences from this common
+score are $(1-x)(1+y/3)$ for $AB$ and $(1-y)(1+x/3)$ for
+$CD$. Thus within each rooted species triple the chosen pair
+has score at least $\Gamma(x,y)$ above the others. At
+boundary parameters these statements become weak inequalities.
+Distinct rooted quartets choose different pairs on at least
+one triple, since the displayed triples determine the rooted
+topology. Consequently some pair contrast of size at least
+$\Gamma$ on the source is nonpositive on the rival. Such a
+contrast involves only four clade coordinates, as the triple
+common to both scores cancels. This proves the first bound.
+
+For the caterpillar, $p_{ABC}-p_{ABD}$ equals the second
+term in the minimum of \eqref{eq:catgap}. The other two
+differences from $p_{ABC}$ are at least as large, since
+$p_{ABD}-p_{ACD}=y(1-x)/3\ge0$ and $p_{BCD}=p_{ACD}$.
+A rival caterpillar with a different outside leaf has another
+maximal triple coordinate. A balanced rival has a tied maximum
+triple coordinate. Either rival has a nonpositive contrast
+between $ABC$ and some other triple. Finally, a caterpillar
+with the same outside leaf and another cherry cannot have
+$p_{AB}$ greater than its own cherry probability. On the
+source, $p_{AB}$ exceeds either other pair in $ABC$ by
+$1-x$. Each of these contrasts involves two coordinates,
+proving \eqref{eq:catgap}.
+\end{proof}
+
+\begin{theorem}[Finite-sample recovery]\label{thm:recover}
+Let $p=F_T(x,y)$, let $\delta$ be either available separation
+bound from Lemma~\ref{lem:gap}, and let the residual fit have
+tolerance $\tau$. If $\|z-p\|_\infty\le\epsilon$ and
+$2\epsilon+\tau<\delta$, then the fitted topology is $T$.
+For empirical frequencies $z$ from $m$ independent
+observed rooted gene trees under $p$, this recovery has
+probability at least $1-20\exp(-2m\epsilon^2)$.
+\end{theorem}
+\begin{proof}
+The true model offers a feasible residual at most $\epsilon$,
+and every rival has residual at least $\delta-\epsilon$.
+The additive search tolerance leaves the fitted topology
+unique under the stated strict inequality. Each raw clade
+frequency is an average of independent Bernoulli indicators
+with the stated mean. Apply the two-sided Hoeffding
+inequality to each and take the union bound over ten
+coordinates. Dependence among clades on the same gene
+tree does not enter the union bound.
+\end{proof}
+
+For fixed positive finite branches, $\Gamma>0$. Taking
+$\tau$ to zero with sample size proves consistency.
+If the input clade indicators come from independent noisy
+gene-tree calls, with mean clade vector $\bar p$ satisfying
+$\|\bar p-p\|_\infty\le b$, the same argument uses
+$\epsilon+b$ in the deterministic inequality and
+$20\exp(-2m\epsilon^2)$ as the error bound. This uses
+Hoeffding around $\bar p$ and allows independent
+nonidentically distributed calls.
+
+\begin{theorem}[Uniform comparison on a caterpillar rectangle]\label{thm:better}
+Let the generating topology be any caterpillar, with
+\[
+   9/10\le x\le19/20,\qquad 24/25\le y\le97/100 .
+\]
+Use $\tau=1/4000$ in the fit. For $m$ independent correctly
+observed gene trees under this model, the event that this fit
+returns the true topology and greedy consensus fails has
+probability at least $1-20\exp(-m/20000)$. For
+$m\ge150000$ this is greater than $0.988$. The difference of
+the two methods' probabilities of exact topology recovery is
+at least $1-40\exp(-m/20000)$.
+\end{theorem}
+\begin{proof}
+Take $\epsilon=1/200$. Throughout the rectangle,
+\[
+\begin{split}
+\Delta(x,y)
+&\ge \tfrac12 \min\left\{1/20,\ (3/100)
+     \left(1-\frac{(19/20)(97/100)(197/100)}6\right)\right\}
+ >41/4000=2\epsilon+\tau .
+\end{split}
+\]
+Also
+\[
+  p_{CD}-p_{ABC}=y-1+\frac{xy(3-2y^2)}{18}
+  \ \ge\ -1/25+
+        \frac{(9/10)(24/25)\,[3-2(97/100)^2]}{18}
+   >1/80>2\epsilon .
+\]
+If $\|z-p\|_\infty\le\epsilon$, then empirical $CD$ outranks
+$ABC$. A greedy procedure following decreasing empirical
+frequency already fails if it has accepted any false clade
+before considering $CD$. Otherwise the only possible earlier
+nontrivial clade is $AB$. The clade $CD$ is compatible with
+$AB$ and must be accepted before $ABC$, so greedy again fails.
+This uses a strict comparison and works with any tie rule.
+The fit succeeds by Theorem~\ref{thm:recover}, on the same
+event. Its probability bound gives the result and bounds
+the possible opposite paired outcome by the complementary
+probability.
+\end{proof}
+
+The same argument works at every positive point in the strict
+quartet too-greedy zone \cite[Appendix~7 and inequality~(5)]{consensus}:
+choose $2\epsilon+\tau<\Delta(x,y)$ and
+$2\epsilon<p_{CD}-p_{ABC}$. The displayed rectangle gives
+a uniform numerical bound in that zone. The theorem does not impose a
+distribution over other species trees or branch parameters.
+It gives a finite and uniform comparison on that rectangle,
+while the prevalence of improvement across typical
+biological datasets and larger taxon sets remains open.
+
+\paragraph{Credits.}
+Elizabeth S. Allman, James H. Degnan, and John A. Rhodes
+posed the original question. The-Anh Vu-Le directed research
+for the Formal Phylogenetics project. OpenAI Codex developed
+the draft argument, implementation and Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{original}
+E. S. Allman, J. H. Degnan, and J. A. Rhodes.
+\emph{Determining species tree topologies from clade probabilities
+under the coalescent}. J. Theor. Biol. 289, 96--106, 2011.
+\href{https://doi.org/10.1016/j.jtbi.2011.08.006}{DOI}.
+\bibitem{star}
+E. S. Allman, J. H. Degnan, and J. A. Rhodes.
+\emph{Species tree inference by the STAR method and its generalizations}.
+J. Comput. Biol. 20, 50--61, 2013.
+\href{https://doi.org/10.1089/cmb.2012.0101}{DOI}.
+\bibitem{consensus}
+J. H. Degnan, M. DeGiorgio, D. Bryant, and N. A. Rosenberg.
+\emph{Properties of consensus methods for inferring species trees from gene trees}.
+Syst. Biol. 58, 35--54, 2009.
+\href{https://doi.org/10.1093/sysbio/syp008}{DOI}.
+\bibitem{qr}
+Y. Tabatabaee, K. Sarker, and T. Warnow.
+\emph{Quintet Rooting: rooting species trees under the multi-species
+coalescent model}. Bioinformatics 38(S1), i109--i117, 2022.
+\href{https://doi.org/10.1093/bioinformatics/btac224}{DOI}.
+\bibitem{straw}
+T. I. Shaw, Z. Ruan, T. C. Glenn, and L. Liu.
+\emph{STRAW: Species TRee Analysis Web server}.
+Nucleic Acids Res. 41, W238--W241, 2013.
+\href{https://doi.org/10.1093/nar/gkt377}{DOI}.
+\bibitem{hybrid}
+Formal Phylogenetics project.
+\emph{A sparse hybrid of clade frequencies and clade invariants}.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/359}{Draft and PR \#359}.
+\end{thebibliography}
+\end{document}

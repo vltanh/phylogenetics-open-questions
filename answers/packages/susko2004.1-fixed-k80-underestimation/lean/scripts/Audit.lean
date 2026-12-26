@@ -1,0 +1,22 @@
+import FixedK80.Solution
+
+#print axioms FixedK80Challenge.local_max_log_bracket
+#print axioms FixedK80Challenge.finite_laplace_lower
+#print axioms FixedK80Challenge.mixture_score_negative
+#print axioms FixedK80Challenge.global_max_no_overestimate
+#print axioms FixedK80.mixture_kernel
+#print axioms FixedK80.pair_likelihood_eq
+#print axioms FixedK80.transition_semigroup
+
+#print axioms FixedK80Challenge.probability_laplace_lower
+#print axioms FixedK80Challenge.probability_global_max_no_overestimate
+#print axioms FixedK80Challenge.probability_mixture_kernel
+
+#print axioms FixedK80Challenge.tn93_probability_mixture_kernel
+#print axioms FixedK80Challenge.tn93_population_local_max_bound
+#print axioms FixedK80Challenge.tn93_population_global_max_bound
+#print axioms FixedK80Challenge.hky_generator_off_diagonal
+#print axioms FixedHKY.pair_likelihood_hasDerivAt
+#print axioms FixedHKY.transition_semigroup
+#print axioms FixedHKY.expected_substitution_rate_pos
+#print axioms FixedK80.probabilityLaplace_rpow_le

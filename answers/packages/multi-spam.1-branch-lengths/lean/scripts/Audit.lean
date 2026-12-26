@@ -1,0 +1,31 @@
+import MultiSpam.Solution
+
+#print axioms MultiSpamChallenge.nonisolated_cut
+#print axioms MultiSpamChallenge.complete_fiber_iff
+#print axioms MultiSpamChallenge.score_symmetric
+#print axioms MultiSpamChallenge.score_bounds
+#print axioms MultiSpamChallenge.dna_complete_fiber
+#print axioms MultiSpamChallenge.maximal_rest_rule
+#print axioms MultiSpamChallenge.iid_weight_nonneg
+#print axioms MultiSpamChallenge.iid_weight_total
+#print axioms MultiSpamChallenge.iid_weight_split
+#print axioms MultiSpamChallenge.coordinate_sum_factor
+#print axioms MultiSpamChallenge.coordinate_factor
+#print axioms MultiSpamChallenge.selected_coordinate_factor
+#print axioms MultiSpamChallenge.selected_mean_sum
+#print axioms MultiSpamChallenge.block_score_split
+#print axioms MultiSpamChallenge.remainder_symmetric
+#print axioms MultiSpamChallenge.keep_implies_acceptance
+#print axioms MultiSpamChallenge.selected_keep_coordinate
+#print axioms MultiSpamChallenge.selected_keep_pooled
+#print axioms MultiSpamChallenge.pooled_recovery
+#print axioms MultiSpamChallenge.block_score_replace
+#print axioms MultiSpamChallenge.block_accepts_replace
+#print axioms MultiSpamChallenge.keep_iff_all_replacements
+#print axioms MultiSpamChallenge.dna_safe_rest_exists_iff
+#print axioms MultiSpamChallenge.dna_three_columns_sharp
+#print axioms MultiSpamChallenge.all_high_margin_columns_kept
+#print axioms MultiSpamChallenge.jc_inverse
+#print axioms MultiSpamChallenge.retained_jc_distance
+#print axioms MultiSpamChallenge.quartet_branch_inverse
+#print axioms MultiSpamChallenge.quartet_branch_identifiable

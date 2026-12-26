@@ -1,0 +1,279 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\ww}{\boldsymbol{p}}
+\title{Which ambiguous super-quartet merges can occur together?}
+\author{The-Anh Vu-Le}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The global super-quartet algorithm repeatedly merges the pair of active rooted
+components with largest aggregated quartet weight. We give an exact certificate
+for which merge histories and final unrooted trees can arise when profiled
+likelihoods are given by positive intervals. Normalization maps each interval
+box to a polytope. A single linear program tests an entire history, keeping the
+same weights for any quartet that survives successive merges. Exact pairwise
+bounds can screen decisions early. A six-leaf instance has two locally feasible
+successive choices that no fixed table can realize together. On a five-leaf
+finite likelihood grid, allowing one quartet's score to vary recovers a tree
+missed by the point-score greedy run. Even arbitrarily narrow independent
+boxes can admit every topology, which bounds the scope of enumeration.
+\end{abstract}
+
+\section{Source question and prior results}
+Wang et al.\ \cite[Section~3, pp.~4--5]{wang} place four current rooted
+component trees around an unrooted quartet. They profile the likelihood for
+its three resolutions and normalize the three positive numbers with a
+uniform prior. For \(k\) active components, the contribution to a pair is its
+resolution's normalized score, summed over the \(\binom{k-2}{2}\) quartets
+that contain it. The pair maximizing the sum therefore maximizes the
+original confidence. It forms a new rooted component. The last three
+components attach to a common vertex. The authors ask how to identify
+critical ambiguous merges and generate multiple trees in Section~5, p.~8.
+We retain this objective and use a fixed total order on pairs for ties.
+
+The authors' earlier leaf-quartet algorithm branches at an ambiguous
+pair, preserving the three groupings of a selected triple when a competing
+pair exceeds a confidence-ratio threshold \cite[Section~3]{zhou05}. Its
+revision uses a score-dependent threshold and an output limit
+\cite[Section~2.2 and Figure~4]{zhou06}. Their weights refer to quartets of
+individual leaves with updates after each merge. Quartet puzzling resamples
+ties and input orders in a sequential insertion algorithm
+\cite[p.~965]{qp}. Both approaches motivate multiple outputs. In the
+super-quartet setting Section~4 of Wang et al.\ suggests selective
+recalculation by confidence or outgroup. The adjacent catalogue package
+gives exact reuse of unchanged rows along a fixed trace \cite{cache}.
+We take score intervals as inputs
+and test all choices jointly across the trace. Interval construction,
+statistical coverage, and the behavior of unrestricted whole-tree likelihood
+search are independent questions.
+
+\section{Positive likelihood boxes}
+Let \(q=(a,b,c,d)\) be four distinct rooted components, in a canonical order.
+A component key includes the rooted topology as well as its leaves. Denote
+the three resolutions by the partner of \(a\), in order \(b,c,d\). For a pair
+\(e\subset q\), let \(i_q(e)\) be its split index. Each split contributes to
+both complementary pairs. Indexing only by component leaves would lose
+information when two different rooted topologies have the same leaves.
+
+A box consists of \(0<\ell_{qi}\le u_{qi}\) for \(i=1,2,3\). A likelihood
+table \(L\) chooses one number in each interval once, and uses it every time
+\(q\) occurs. A new component after a merge creates new keys. The normalized
+row is \(p_{qi}=L_{qi}/\sum_jL_{qj}\). For a state \(S\), use
+\[
+   M_S(e;\ww)=\sum_{\substack{q\subset S\\ |q|=4,\ e\subset q}}p_{q,i_q(e)}.
+\]
+The profile definition and its fitter must keep the score of a given quartet
+key independent of the rest of the active set. The box family can contain
+likelihood tables from several parameter fits, rounding intervals or multiple
+evaluations. A single alignment may impose relations across rows. The
+independent boxes enclose its possibilities whenever all row bounds hold.
+
+\begin{theorem}[Exact image of normalization]\label{thm:box}
+A vector \(p\) is the normalization of a row in \([\ell,u]\) exactly when
+\[
+   p_i\ge0,\qquad \sum_i p_i=1,\qquad \ell_i p_j\le u_j p_i
+   \quad(i,j\in\{1,2,3\}).
+\]
+Equivalently one may use a shared row scale \(s\ge0\) and constraints
+\(\ell_i s\le p_i\le u_i s\) with the simplex condition.
+\end{theorem}
+\begin{proof}
+Normalization immediately gives the inequalities. In the other direction,
+if \(p_i=0\), choosing \(p_j>0\) contradicts \(\ell_i p_j\le0\).
+Thus \(\max_i \ell_i/p_i \le \min_j u_j/p_j\). Any \(D\) between
+these bounds gives \(L_i=Dp_i\) and \(\sum_iL_i=D\). Taking \(s=1/D\)
+gives the lifted form. The simplex equation and upper inequalities force
+\(s>0\) in that form.
+\end{proof}
+
+\begin{lemma}[Exact pairwise screening]\label{lem:corners}
+On independent boxes the minimum and maximum of \(M_S(e)-M_S(f)\) are the
+sums of per-quartet extremes. Each extreme is attained at one of the eight
+corners of its raw likelihood box. Compare the upper bound to zero to rule
+out \(e\) in favor of \(f\): a negative bound suffices, and zero suffices
+when \(f\) wins ties against \(e\).
+\end{lemma}
+\begin{proof}
+Cancel equal terms for a common quartet. The remainder for each quartet is
+\(c\cdot L/(L_1+L_2+L_3)\), for \(c\in\{-1,0,1\}^3\). With two
+coordinates fixed its derivative in the third has constant sign, since its
+numerator after differentiation is independent of the free coordinate.
+Move each coordinate to an extreme without worsening the objective. The
+coordinates for different quartets can be chosen independently. A shared
+quartet can give the same split index to both pairs, in which case its
+contribution cancels identically.
+\end{proof}
+
+\section{One linear program for a whole history}
+A syntactically legal prefix is \(P=((S_t,e_t))_{t=0}^{h-1}\), starting with
+the singleton state and following merges, possibly stopping before three
+components remain. Introduce the polytope of Theorem~\ref{thm:box} once for
+every quartet key ever present along this prefix. Add \(0\le\delta\le1\)
+and, for each alternative \(f\ne e_t\) at the same state,
+\begin{equation}\label{eq:program}
+    M_{S_t}(e_t)-M_{S_t}(f)\ge
+     \begin{cases}
+       \delta,&f\text{ precedes }e_t,\\
+       0,&e_t\text{ precedes }f.
+     \end{cases}
+\end{equation}
+A polynomial-time linear program for rational boxes maximizes \(\delta\).
+There are at most \(3\sum_t\binom{|S_t|}{4}+1\) real variables and
+\(O(\sum_t (\binom{|S_t|}{4}+\binom{|S_t|}{2}))\) inequalities.
+Fixed rows can be substituted. A supplied joint polytope of valid
+normalized tables can be intersected with the constraints. Include all variables that occur in those additional constraints, or use
+the exact projection to the variables on the prefix. The same feasibility
+claim applies to the resulting intersection.
+
+\begin{theorem}[Prefix and output certificates]\label{thm:trace}
+For positive boxes and the stated tie order, a prefix occurs under one fixed
+table if and only if its program is feasible with \(\delta>0\).
+Starting with the empty prefix, generate every legal child, discard any
+child excluded by Lemma~\ref{lem:corners} or by its program, and continue
+until three components remain. The distinct unrooted output trees are
+exactly those possible under the boxes. Consequently a singleton output
+certifies topology stability, even when different traces terminate at
+that topology.
+\end{theorem}
+\begin{proof}
+For a realized prefix, the chosen score beats any earlier rival strictly
+and is at least the score of every later rival. The minimum of one and
+all required strict margins is positive. With no required strict margins
+take one. Conversely, a common solution supplies every row used on the
+prefix. Theorem~\ref{thm:box} lifts the rows to fixed positive likelihoods;
+rows outside the prefix can be filled independently in their boxes. At each
+state the inequalities give precisely the desired tie-broken winner.
+Induction shows that the table generates the prefix. For rational bounds
+and coefficients, the bounded rational program has a rational optimum
+when feasible. Screening never discards a realizable prefix. Every
+realizable full trace survives and every completed retained trace has a
+witness table. The last three rooted components join at one vertex, and the
+internal bipartitions identify the unrooted binary topology.
+\end{proof}
+
+A candidate qualifies as ambiguous at a feasible prefix if at least two
+distinct next pairs have feasible extensions. One can report the corresponding
+sets of final trees, or stop after finding two distinct trees to certify
+instability. A quartet destroyed by a merge cannot return along that trace.
+In a solver that drops old variables, retain the existential projection of
+all earlier comparisons onto surviving variables. Retaining only the current
+box rows and inequalities can create histories that no fixed table realizes.
+Simple enumeration uses all prefix constraints. A budget can pause the
+enumeration, retaining the unexamined feasible prefix frontier and witnessed
+outputs.
+
+\begin{theorem}[Every topology is possible near a tied table]\label{thm:all}
+For \(n\ge4\), take the same positive box \([1,H]^3\) for every quartet,
+where \(H>1\). Every unrooted binary tree on the \(n\) labels is an output
+for some fixed table in these boxes. Hence even arbitrarily small widths
+can require listing \((2n-5)!!\) trees.
+\end{theorem}
+\begin{proof}
+Fix a target tree \(T\). A rooted component is compatible if it is the
+pendant tree cut from \(T\) at an edge, rooted at the cut endpoint inside
+the component. For a quartet of disjoint compatible components, define
+its raw scores as \(H\) on the resolution displayed by \(T\) after choosing
+one leaf from each component and 1 on the others. The resolution is independent
+of the representatives because each component attaches by only one edge.
+Use scores all 1 on remaining keys. In a state obtained by cherry collapses
+in \(T\), the active components contract to leaves of an unrooted binary
+tree. A cherry receives \(H/(H+2)\) in every quartet containing it. For a
+noncherry pair, the path between the two leaves has at least two distinct
+internal vertices. Choose one leaf off the path at each of those vertices.
+Their quartet groups the given leaves on different sides, so that the pair
+receives \(1/(H+2)\) there and at most \(H/(H+2)\) elsewhere. Every maximizing
+pair is therefore a cherry, and induction preserves the target until the
+terminal join. To count trees, insert the next labeled leaf by subdividing
+one edge. A binary tree with \(j\) leaves has \(2j-3\) edges, and deleting
+the next leaf reverses the insertion. Start with the unique three-leaf tree.
+\end{proof}
+
+\section{Exact finite examples}
+\paragraph{Shared rows matter.}
+Start with \(A,B,C,D,E,F\) and let \(p_{CDEF}=(x,(1-x)/2,(1-x)/2)\) with
+\(x\in[1/5,3/5]\). This is the image of
+\([1/2,3]\times\{1\}\times\{1\}\). Use the fixed rows in
+Table~\ref{tab:fixture} and the default raw row \((1,2,3)\) on other keys.
+The first choice \(AB\) is feasible, for example at \(x=1/4\).
+Its score difference against \(EF\) is \(4247/9360-x\), so
+it requires \(x\le4247/9360\). After forming \(U=(A,B)\), the next choice
+\(CD\) is locally feasible at \(x=3/5\). The score of \(CD\) minus that of
+\(UE\) is \(x-97/180\), so it requires \(x>97/180\), since \(UE\) precedes \(CD\).
+These intervals are disjoint. Using one variable across both states rules
+out the concatenation. The included exact checker also compares enumeration
+against a complete arrangement of affine score crossings for this table.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{ll@{\qquad}ll@{\qquad}ll}
+\toprule
+Key & Raw row & Key & Raw row & Key & Raw row \\
+\midrule
+$UCDE$ & $(4,5,4)$ & $ABCD$ & $(1,1,3)$ & $ACDE$ & $(2,2,2)$ \\
+$UCDF$ & $(7,6,7)$ & $ABCE$ & $(5,2,1)$ & $ACDF$ & $(2,6,2)$ \\
+$UCEF$ & $(2,4,6)$ & $ABCF$ & $(7,4,5)$ & $ACEF$ & $(6,5,2)$ \\
+$UDEF$ & $(3,5,1)$ & $ABDE$ & $(7,4,1)$ & $ADEF$ & $(2,7,7)$ \\
+$BCDE$ & $(5,1,5)$ & $ABDF$ & $(5,3,4)$ & $BCDF$ & $(7,6,6)$ \\
+$BCEF$ & $(5,3,1)$ & $ABEF$ & $(5,4,6)$ & $BDEF$ & $(6,2,1)$ \\
+\bottomrule
+\end{tabular}
+\caption{Fixed raw rows in the six-component example. Put \(U\) before
+the singleton labels in edge and quartet order.}\label{tab:fixture}
+\end{table}
+
+\paragraph{A discarded likelihood optimum.}
+Take five labels \(A,\ldots,E\). In the symmetric binary substitution model
+with uniform starting state, use change probabilities
+\(\{1/16,4/16,7/16\}\) independently on each edge. The data use lexicographic
+binary patterns starting with zero, with multiplicities
+\[
+(1,1,0,1,2,1,2,1,0,0,0,0,1,0,2,0).
+\]
+For each initial quartet project the patterns to the four selected labels
+and maximize its likelihood over the grid. When four components include a
+rooted pair, profile the three complete trees consistent with that pair.
+Enumerating all \(15\) complete topologies and all grid assignments finds
+that the greedy scores strictly choose \(AE\) first, hence missing the
+unique best topology with cherries \(AB,CD\). Its profiled likelihood
+exceeds the best tree consistent with \(AE\) by a factor between 1.046 and
+1.047. The exact check sums all internal binary states before multiplying
+site likelihoods. Increasing only the upper endpoint for the \(AB|CD\) score of \(ABCD\)
+by a factor of \(11/10\) gives exactly two output topologies, including
+the optimum. This is a constructed grid example of a lost first
+merge. The interval theorem guarantees coverage of compatible greedy traces;
+a likelihood maximizer in unrestricted search need not yield any such trace.
+
+\paragraph{Formal scope.}
+Lean proves the normalization and corner bounds and the joint prefix
+and output equivalences, taking legal histories and terminal topology
+identification as inputs. It proves the strict score comparison for a
+given discordant quartet and the arithmetic contradiction for the
+shared-row example. Tree contraction, topology counting and the
+finite likelihood-grid example are manuscript and executable claims.
+
+\begin{thebibliography}{9}
+\bibitem{wang} P. Wang, B. B. Zhou, M. Taraeneh, D. Chu, C. Wang, A. Y. Zomaya
+and R. P. Brent. \emph{A global maximum likelihood super-quartet phylogeny
+method}. Held manuscript, Sections 3--5.
+\href{https://maths-people.anu.edu.au/~brent/pd/rpb228.pdf}{Author copy}.
+\bibitem{zhou05} B. B. Zhou et al. \emph{A novel quartet-based method for
+phylogenetic inference}. BIBE 2005, pp. 32--39.
+\href{https://maths-people.anu.edu.au/~brent/pd/rpb220.pdf}{Author copy}.
+\bibitem{zhou06} B. B. Zhou et al. \emph{On a new quartet-based phylogeny
+reconstruction algorithm}. BIOCOMP 2006.
+\href{https://maths-people.anu.edu.au/~brent/pd/rpb223.pdf}{Author copy}.
+\bibitem{qp} K. Strimmer and A. von Haeseler. Quartet puzzling: a quartet
+maximum-likelihood method for reconstructing tree topologies.
+\emph{Mol. Biol. Evol.} 13(7):964--969, 1996.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a025664}{DOI}.
+\bibitem{cache} The-Anh Vu-Le. Exact incremental super-quartet updates.
+Draft catalogue package for \texttt{wang2007-global.1}.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/346}{PR \#346}.
+\end{thebibliography}
+\end{document}

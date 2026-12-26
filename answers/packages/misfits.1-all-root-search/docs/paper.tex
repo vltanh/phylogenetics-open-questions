@@ -1,0 +1,320 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\F}{\mathcal F}
+\newcommand{\Pp}{\mathcal P}
+\title{Exact root search for MISFITS by cached Fitch messages}
+\author{The-Anh Vu-Le\\\small AI-authored research draft with Lean-verified results}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The root-search question left by MISFITS concerns a joint optimization: one
+root must serve every exchanged site pattern, and the transportation matching
+must be optimized for that root. We give an exact implementation based on
+cached directional Fitch summaries. For each transformed character, all
+$2n-3$ edge-root costs require exactly $5n-8$ binary summary merges in the
+specified traversal. Integer transportation certificates then certify every
+root optimum and the global choice. We characterize the exact lower bound
+obtained by allowing a different root for each pattern pair, characterize
+when a common root attains it, and prove a sharp sensitivity bound equal to
+the transported mass. A quartet shows why independent pair rooting can
+underestimate the answer. The package includes a capacity-aware solver,
+independent finite checks, and matching Lean proof-source drafts.
+\end{abstract}
+
+\section{Question, inputs, and attribution}
+
+Nguyen, Klaere and von Haeseler proposed searching for the root that minimizes
+MISFITS extra substitutions \cite{nguyen}. Their fixed-root procedure converts
+each source/target pattern pair into a character and then minimizes a
+transportation cost. Fischer et al. established its group-theoretic
+interpretation and explicitly use a root with one outgoing stem edge
+\cite{fischer}. We retain that stem. Fitch parsimony \cite{fitch} and
+transportation optimization \cite{munkres} are established ingredients.
+The contribution here is a complete root-search implementation and its
+cost, sensitivity, and equality certificates, rather than a new parsimony
+or min-cost-flow primitive.
+
+Let $T$ be an unrooted binary tree on $n\geq2$ taxa. A candidate root is placed
+in one of its $2n-3$ edges, and a stem with prescribed state $0$ is attached
+above the resulting binary crown. Positions within the same edge have the
+same unit-change objective. For source types $i\in I$ and destination types
+$j\in J$, let $h_{ij}$ be the transformed leaf character. For DNA the code
+uses the Klein four group, with $A,C,G,T$ represented by $0,1,2,3$ and
+$h_{ij}(x)=p_i(x)\mathbin{\mathrm{xor}}q_j(x)$. The mathematical results
+apply to any finite collection of transformed characters over an arbitrary
+alphabet with decidable equality.
+
+The nonnegative integer supply and demand margins are fixed. Write
+$N=\sum_i s_i=\sum_j d_j$ and
+\[
+ \Pp(s,d)=\{X\in\mathbb N^{I\times J}:\ \sum_jX_{ij}=s_i,
+                  \ \sum_iX_{ij}=d_j\}.
+\]
+At root edge $e$, $c_e(i,j)$ is the minimum changed-edge count for $h_{ij}$,
+including the stem. The objective is
+\[
+ M_e=\min_{X\in\Pp(s,d)}\sum_{i,j}X_{ij}c_e(i,j),\qquad
+ M_* =\min_e M_e.                                      \tag{1}
+\]
+The requested root search is exactly (1) after the upstream pattern sets
+and counts have been fixed. Destination capacities are also supported: an
+additional zero-cost source fills unused slots. Unit supplies and capacities
+recover rectangular matching. The paper does not refit a nonreversible
+likelihood, alter the supplied counts, or identify a biologically correct root.
+
+\section{Directional summaries and the all-root pass}
+
+A binary rooted component has summary $(m,S)$, where $m$ is its minimum
+unrestricted internal change count and $S$ is its nonempty Fitch state set.
+For two summaries define
+\[
+ (m,S)\star(k,R)=
+ \begin{cases}(m+k,S\cap R),&S\cap R\ne\varnothing,\\
+ (m+k+1,S\cup R),&S\cap R=\varnothing.
+ \end{cases}                                           \tag{2}
+\]
+A leaf in state $a$ has summary $(0,\{a\})$. Its response to a parent state
+$b$ is $m+\ind[b\notin S]$.
+
+\begin{lemma}[Literal extension semantics and score invariance]\label{lem:fitch}
+For every binary component and parent state $b$, the response is a lower
+bound on the changed-edge count of every ancestral assignment, including
+the boundary edge, and some assignment attains it. For any three summaries,
+the score coordinate of $(A\star B)\star C$ equals that of
+$A\star(B\star C)$. Consequently the unrestricted score $m(h)$ of a
+character is unchanged by edge rerooting. The set coordinate need not be
+associative.
+\end{lemma}
+\begin{proof}
+For child sets $S,R$, write $\epsilon=\ind[S\cap R=\varnothing]$ and let
+$U$ be their merged set. For every node state $a$ and parent state $b$,
+\[
+ \epsilon+\ind[b\notin U]
+ \leq \ind[a\notin S]+\ind[a\notin R]+\ind[a\ne b].       \tag{3}
+\]
+If the intersection is nonempty, take $a=b$ when $b$ lies in it, and
+otherwise choose an element of the intersection. If the intersection is
+empty, take $a=b$ when $b\in S\cup R$ and otherwise take an element of $S$.
+These choices give equality in (3). Induction proves both the lower bound
+and attainment for actual assignments.
+
+The two successive merge increments are zero if the three sets share an
+element, one if they do not but some pair intersects, and two otherwise.
+This description is symmetric in the three sets. The score identity
+follows, and each reroot step is such a rotation or an interchange of
+children.
+\end{proof}
+
+Cut a distinguished edge into components $L,R$. First cache the summary of
+every rooted subcomponent. To scan a component $U$ with outside summary $O$,
+emit the stem response of $\operatorname{summary}(U)\star O$. At an
+internal node $U=(V,W)$, continue with $(V,\operatorname{summary}(W)\star O)$
+and $(W,\operatorname{summary}(V)\star O)$. Scan $L$ against $R$ and $R$
+against $L$, dropping the duplicate distinguished-edge output.
+
+\begin{theorem}[Exact all-root cost table]\label{thm:scan}
+The cached scan returns the literal fixed-stem optimum at every one of the
+$2n-3$ root edges. Its two postorder builds and two preorder scans use exactly
+$5n-8$ binary merges per character. Applying the scan to each $h_{ij}$
+therefore computes all root cost matrices with $ab(5n-8)$ merges, where
+$a=|I|$ and $b=|J|$.
+\end{theorem}
+\begin{proof}
+The recursive root list for $(U,O)$ begins with $(U,O)$ itself. If
+$U=(V,W)$, the remainder is the root list for $(V,(W,O))$ followed by that
+for $(W,(V,O))$. Induction gives exact equality between the cached outputs
+and evaluation of this literal root list. Each node of the two components
+corresponds to an edge location, with the distinguished edge counted twice;
+the result after deleting one copy is $2n-3$.
+
+A component with $k$ leaves uses $k-1$ build merges. A scan uses one merge
+at a leaf and three at an internal node, hence $4k-3$. Summing the builds
+and scans of components with $k$ and $n-k$ leaves gives $5n-8$.
+\end{proof}
+
+The reference implementation uses value stacks and append-only output, so
+the traversal is linear in $n$ for a fixed alphabet and word-sized integer
+arithmetic. The Lean resource theorem counts merges; it does not assign
+machine costs to persistent-list concatenation or integer arithmetic.
+With an exact transportation primitive of cost $\mathcal T(a,b,N)$, the
+full method uses $O(nab+n\mathcal T(a,b,N))$ operations in that model.
+For destination capacities, replace the transportation arguments by
+$(a+1,b,D)$, where $D$ is the total balanced mass after adding any slack
+source; the zero-cost slack row needs no character scan.
+All cost matrices and output certificates require $O(nab)$ space; one
+character pass needs $O(n)$ auxiliary storage.
+
+\section{The precise independent-root lower bound}
+
+Let $Z(h)$ mean that at least one leaf of character $h$ has state $0$, and
+let $S_e(h)$ be the Fitch set at the crown of root $e$.
+
+\begin{theorem}[Individual-root minimum]\label{thm:pair}
+For every character $h$,
+\[
+ b(h):=\min_e c_e(h)=m(h)+\ind[\neg Z(h)],                \tag{4}
+\]
+and
+\[
+ c_e(h)=b(h)+q_e(h),\qquad
+ q_e(h)=\ind[Z(h)\text{ and }0\notin S_e(h)]\in\{0,1\}. \tag{5}
+\]
+Thus for DNA the extra term in (4) is one precisely when the source and
+destination differ at every taxon.
+\end{theorem}
+\begin{proof}
+Every Fitch set is contained in the leaf-state set. If $0$ is absent from
+the leaves, the stem costs one at every root. If a zero leaf exists, root
+on its pendant edge. Merging $\{0\}$ with the opposite summary always
+retains $0$, so the stem costs zero. Lemma~\ref{lem:fitch} gives the common
+unrestricted score. These facts also prove (5).
+\end{proof}
+
+Put $b_{ij}=b(h_{ij})$ and
+$B=\min_{X\in\Pp(s,d)}\sum_{ij}X_{ij}b_{ij}$.
+This is a transportation lower bound with each pair separately allowed to
+choose its root. It is stronger than using only unrestricted parsimony:
+for an all-nonzero transformed character the latter omits an unavoidable
+stem change.
+
+\section{Certificates, root sensitivity, and equality}
+
+\begin{theorem}[Certified global root choice]\label{thm:cert}
+For each root, suppose an integer feasible flow $X^e$ and integer potentials
+$u_i^e,v_j^e$ satisfy
+\[
+ u_i^e+v_j^e\leq c_e(i,j),\qquad
+ \sum_{ij}X^e_{ij}c_e(i,j)=\sum_i s_i u_i^e+\sum_j d_jv_j^e. \tag{6}
+\]
+Then $X^e$ minimizes the transport cost at that root. Selecting the smallest
+of these certified values returns a globally optimal common root and flow.
+All roots with the smallest value are optimal, irrespective of transport ties.
+\end{theorem}
+\begin{proof}
+For any feasible $Y$, multiply each inequality in (6) by $Y_{ij}$ and sum.
+The row and column constraints give
+$\sum_{ij}Y_{ij}c_e(i,j)\geq\sum_i s_i u_i^e+\sum_jd_jv_j^e$.
+Equality for $X^e$ proves its optimality. A finite minimum of the certified
+root values is no greater than the cost of any root and any feasible flow.
+\end{proof}
+
+\begin{theorem}[Sharp bounds and common-root criterion]\label{thm:bounds}
+For every root $e$,
+\[
+ B\leq M_e\leq B+N,\qquad |M_e-M_f|\leq N\quad(e,f\in E(T)). \tag{7}
+\]
+Moreover $M_e=B$ if and only if there is a $b$-optimal transport $X$ such that
+\[
+ X_{ij}>0\ \Longrightarrow\
+   \bigl(Z(h_{ij})\Longrightarrow 0\in S_e(h_{ij})\bigr).  \tag{8}
+\]
+Consequently $M_*=B$ precisely when some one edge satisfies (8) for some
+$b$-optimal flow. With destination capacities, the bound remains the mass
+of real sources; unused slots do not contribute to it.
+\end{theorem}
+\begin{proof}
+Equation (5) gives, for every feasible $X$,
+\[
+ \langle b,X\rangle\leq\langle c_e,X\rangle
+ \leq\langle b,X\rangle+N.
+\]
+Test the right inequality on a $b$-optimal flow and minimize the left one.
+For the difference bound, test the objective at $e$ on an optimum for $f$.
+This also shows the statement remains valid when optima are not unique.
+
+Equality to $B$ forces both $\langle b,X\rangle=B$ and
+$\sum_{ij}X_{ij}q_e(h_{ij})=0$. Nonnegativity makes the latter equivalent
+to (8). Conversely such a flow has cost $B$ at $e$. A slack source is
+represented by constant-zero characters, which cost zero at every root.
+More generally, if row $i$ has penalty bound $r_i$, the same sum proof gives
+the bound $\sum_i s_i r_i$; choose $r_i=1$ on real rows and $0$ on slack.
+\end{proof}
+
+\begin{proposition}[A common-root obstruction and sharpness]\label{prop:example}
+On the quartet $12\mid34$, exchange two copies of $AAAA$ for one copy each
+of $ACCC$ and $CACC$. The independent-root bound is $B=2$, but $M_*=3$.
+For one source $AAAA$ and target $ACCC$, each with multiplicity $N$, the
+range of optimal root costs is exactly $N$, for every integer $N\geq0$.
+\end{proposition}
+\begin{proof}
+In the order internal edge, pendant edges $1,2,3,4$, the two cost vectors are
+$(2,1,2,2,2)$ and $(2,2,1,2,2)$. The unique feasible two-destination flow
+therefore has costs $(4,3,3,4,4)$, whereas each pair separately has minimum
+one. Replicating the first pair gives $(2N,N,2N,2N,2N)$.
+\end{proof}
+
+\section{Implementation, formal correspondence, and limits}
+
+The command-line program accepts a binary edge decomposition and DNA
+pattern counts. It returns every root value, every minimizing root, the
+independent-root lower bound, and an exact flow/potential certificate for
+each root. Its transportation routine uses residual shortest augmenting
+paths, sends full bottleneck capacities, and checks (6) independently.
+Counts are not expanded into individual copies. The simple implementation
+has at most $D$ augmentations, where $D$ is the total balanced mass after
+adding any slack source ($D=N$ in the balanced case), each using
+Bellman--Ford; no strongly
+polynomial phase bound is claimed. A different exact transportation solver
+can replace it without changing the results above.
+
+The Lean development uses actual binary trees and ancestral assignments.
+\texttt{stem\_\allowbreak{}optimal} proves Lemma~\ref{lem:fitch}.
+For Theorem~\ref{thm:scan}, \texttt{allScores\_\allowbreak{}correct} and
+\texttt{matrix\_\allowbreak{}scan\_\allowbreak{}correct} certify the scan, while
+\texttt{allRootings\_\allowbreak{}length} and \texttt{totalWork\_\allowbreak{}count} give the counts.
+The target \texttt{individual\_\allowbreak{}root\_\allowbreak{}minimum} proves Theorem~\ref{thm:pair}. The transportation certificate, all-root selection,
+concrete bounds, equality criterion, and two witnesses correspond directly
+to Theorems~\ref{thm:cert}--\ref{thm:bounds} and
+Proposition~\ref{prop:example}. Twenty-two independent Palomar targets give
+the detailed map. The published OSM interpretation, general transportation
+solver theory, Python refinement, and machine-cost accounting are identified
+background or implementation arguments, not assumed Lean axioms.
+
+Finite checks compare 2,108 rooted cache outputs to literal rerooted Fitch
+evaluation; a separate direct ancestral-state enumeration checks 3,840
+four-state quartet root cases. Capacity tests include 500 exhaustive small
+transport comparisons and a two-billion-unit instance solved in two
+augmentations. A 5,000-taxon caterpillar checks the exact merge count.
+These tests supplement the formal verification.
+
+The pinned Lean build passed. Comparator replayed all 22 targets in the
+Lean and NanoDa kernels. The dependency audit covered 418 declarations
+in the proof library and Solution and found only standard Lean axioms.
+The work answers the finite optimization/implementation task with frozen
+inputs; validation as a biological rooting method and bootstrap calibration
+after root optimization remain separate questions. A targeted literature
+screen found no matching root-search implementation, but does not establish
+publication priority. All proofs and the manuscript are AI-authored drafts.
+
+\begin{thebibliography}{9}
+\bibitem{nguyen}
+M.~A.~T. Nguyen, S. Klaere and A. von Haeseler.
+MISFITS: Evaluating the Goodness of Fit between a Phylogenetic Model and an Alignment.
+\emph{Molecular Biology and Evolution} 28 (2011), 143--152.
+\href{https://doi.org/10.1093/molbev/msq180}{doi:10.1093/molbev/msq180}.
+
+\bibitem{fischer}
+M. Fischer, S. Klaere, M.~A.~T. Nguyen and A. von Haeseler.
+On the group theoretical background of assigning stepwise mutations onto phylogenies.
+\emph{Algorithms for Molecular Biology} 7 (2012), 36.
+\href{https://doi.org/10.1186/1748-7188-7-36}{doi:10.1186/1748-7188-7-36}.
+
+\bibitem{fitch}
+W.~M. Fitch. Toward Defining the Course of Evolution: Minimum Change for a Specific Tree Topology.
+\emph{Systematic Zoology} 20 (1971), 406--416.
+\href{https://doi.org/10.1093/sysbio/20.4.406}{doi:10.1093/sysbio/20.4.406}.
+
+\bibitem{munkres}
+J. Munkres. Algorithms for the Assignment and Transportation Problems.
+\emph{Journal of the Society for Industrial and Applied Mathematics} 5 (1957), 32--38.
+\href{https://doi.org/10.1137/0105003}{doi:10.1137/0105003}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,389 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,hyperref}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{lemma}{Lemma}
+\newcommand{\R}{\mathbb R}
+\newcommand{\sech}{\operatorname{sech}}
+\title{One crossing for a two-rate eigenvalue ratio}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft; human review pending}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+McGahan conjectured in 2016 that two functions arising from differentiation of a
+two-rate eigenvalue ratio each cross the positive axis exactly once. We prove
+this assertion for the entire stated parameter range. The inverse transport
+$h=\mu_s^{-1}\circ\mu_r$, with
+$\mu_r(x)=e^x\cosh((1-r)x)$ and $0<r<s<1$, has elasticity $xh'(x)/h(x)$
+with exactly one peak. Consequently $h(x)/h(Bx)$, for every $B>1$, has one
+strict minimum and every horizontal line meets its positive-axis graph at most
+twice. We give the complete zero/one/two-point classification of its level
+fibres. The two numerator functions tend to zero. The key step is an explicit
+positive certificate for strict logarithmic concavity of the positive curvature
+$h''$. Complete Lean proof-script drafts accompany the manuscript; mathematical
+and source-level reviews have been performed, but compilation and kernel checking
+have not.
+\end{abstract}
+
+\section{The question and its precise scope}
+
+Set $a=1-r$, $b=1-s$, so the parameter conditions are
+\[
+ 0<b<a<1.
+\]
+Write
+\[
+ G_a(x)=x+\log\cosh(ax),\qquad h(x)=G_b^{-1}(G_a(x)).
+\]
+Since $\mu_r=\exp\circ G_a$, this is exactly the inverse transport in
+McGahan's report~\cite{McGahan}. For $B>1$, define on $x>0$
+\begin{align*}
+ R_B(x)&=\frac{h(x)}{h(Bx)},\\
+ L_B(x)&=\frac{h(Bx)h'(x)}{B h(x)h'(Bx)}-1,\\
+ T_B(x)&=\left(\frac1B-1\right)
+       \frac{h(Bx)}{h(x)}\frac{h'(x)}{h'(Bx)}+B-1.
+\end{align*}
+The report alternates between uppercase $B$ and lowercase $b$ for the scaling
+parameter. We normalize that notation to $B$ throughout; our $b=1-s$ is separate.
+Direct algebra gives $T_B=-(B-1)L_B$. The source's Part 3 asks whether these
+functions each cross the axis only once. Part 2 asks about their asymptotes.
+
+\begin{theorem}[One crossing and at most two level intersections]\label{thm:main}
+For every $0<b<a<1$ and $B>1$, there is a unique $c_B>0$ such that
+$L_B(c_B)=0$. Moreover,
+\[
+ L_B(x)<0\quad(0<x<c_B),\qquad L_B(x)>0\quad(x>c_B).
+\]
+The function $T_B$ has the same unique zero and the opposite strict sign pattern.
+The ratio $R_B$ is strictly decreasing on $(0,c_B]$ and strictly increasing on
+$[c_B,\infty)$. In particular, no three distinct positive arguments have the same
+ratio value. More precisely, writing $m_B=R_B(c_B)$, the positive solutions
+of $R_B(x)=C$ number
+\[
+\begin{cases}
+0,& C<m_B\ \text{or}\ C\geq1/B,\\
+1,& C=m_B,\\
+2,& m_B<C<1/B.
+\end{cases}
+\]
+In the two-solution case one solution lies on each side of $c_B$.
+\end{theorem}
+
+\begin{corollary}[The asymptote question]\label{cor:limits}
+Under the same assumptions,
+\[
+ \lim_{x\to\infty}L_B(x)=\lim_{x\to\infty}T_B(x)=0.
+\]
+The ratio satisfies $0<R_B(x)<1/B$ for every $x>0$, and its limits at both
+$0+$ and $+\infty$ are $1/B$.
+\end{corollary}
+
+These are statements about the literal positive-axis functions in the source.
+They do not, without further analysis of the physical sign conventions and the
+remaining parameters, assert identifiability of the full discrete-gamma GTR
+model. The present package addresses catalogue question
+\texttt{mcgahan2016.4}; Corollary~\ref{cor:limits} also answers the related
+analytic limit question \texttt{mcgahan2016.3}. It does not duplicate the
+separate calibration results recorded under the source's first two questions.
+
+\section{The inverse transport and an entropy identity}
+
+For $0<a<1$,
+\[
+ G_a'(x)=1+a\tanh(ax)>1-a>0.
+\]
+The curve is smooth, strictly increasing and surjective onto $\R$. For instance,
+monotonicity of $G_a(x)-(1-a)x$ gives a linear lower bound at positive $x$ and
+a linear upper bound at negative $x$. Thus $h$ is a smooth, globally defined
+inverse composition. Its positive-axis properties will suffice below.
+
+Write
+\[
+ y=h(x),\quad A=a\tanh(ax),\quad z=b\tanh(by),\quad
+ u=h'(x)=\frac{1+A}{1+z},\quad \beta=b^2-z^2.
+\]
+For $x>0$, comparing $G_b(x)$ and $G_a(x)$, and then comparing
+$G_b((a/b)x)$ with $G_a(x)$, gives
+\begin{equation}\label{eq:bounds}
+ x<h(x)<\frac abx,\qquad 0<by<ax.
+\end{equation}
+Since $\tanh$ is increasing and positive on the positive axis,
+\begin{equation}\label{eq:coefficient-bounds}
+ 0<z<b<1,\quad A>z,\quad u>1,\quad \beta>0,\quad \beta+z^2=b^2<1.
+\end{equation}
+
+Let
+\[
+ \Psi(t)=t\tanh t-\log\cosh t.
+\]
+Its derivative is $\Psi'(t)=t\sech^2t>0$ for $t>0$. From
+$G_b(y)=G_a(x)$ one obtains the exact identity
+\begin{equation}\label{eq:entropy}
+ (1+z)\bigl(xu-y\bigr)=\Psi(ax)-\Psi(by)>0.
+\end{equation}
+Consequently the elasticity
+\[
+ E(x)=\frac{xh'(x)}{h(x)}
+\]
+satisfies $E(x)>1$ everywhere on $x>0$. This fact will also give the sign of its
+derivative after the inflection point. The Lean proof uses the ordinary
+mean-value monotonicity theorem for $\Psi$ and the exact identity
+\eqref{eq:entropy}; it does not assume a shape property of $E$.
+
+We will need only elementary asymptotic facts. Put
+\[
+ \lambda=\frac{1+a}{1+b},\qquad \tau(t)=\log(1+e^{-2t}).
+\]
+The exact decomposition
+\[
+ G_a(x)=(1+a)x-\log2+\tau(ax)
+\]
+gives
+\begin{equation}\label{eq:error}
+ h(x)-\lambda x=\frac{\tau(ax)-\tau(bh(x))}{1+b}<0.
+\end{equation}
+The inequality follows from \eqref{eq:bounds} and strict decrease of $\tau$.
+As $x\to\infty$, both tail terms tend to zero, so
+\begin{equation}\label{eq:limits}
+ h(x)-\lambda x\longrightarrow0,\qquad
+ \frac{h(x)}x\longrightarrow\lambda,\qquad
+ u(x)\longrightarrow\lambda,\qquad E(x)\longrightarrow1.
+\end{equation}
+The third limit follows directly from the formula for $u$ and $\tanh t\to1$.
+No conclusion about $x(u-\lambda)$ is inferred from that limit.
+
+\section{A strict logarithmic concavity certificate}
+
+Let $H=h''$. Differentiating the transport equation gives
+\[
+ H=\frac{a^2-A^2-\beta u^2}{1+z},\qquad H(0)=a^2-b^2>0.
+\]
+Also $z'=\beta u$ and $\beta'=-2z\beta u$. Define
+\begin{align*}
+ m&=2\bigl(u(1+z)-1\bigr)+\frac{3\beta u}{1+z},\\
+ n&=\frac{2\beta u^2(u-1)}{1+z}.
+\end{align*}
+A further differentiation, using $u(1+z)=1+A$, yields
+\begin{equation}\label{eq:ode}
+ H'=-mH-n.
+\end{equation}
+Both $m$ and $n$ are strictly positive by \eqref{eq:coefficient-bounds}.
+In particular $H'<0$ wherever $H\geq0$, and every positive-axis zero of $H$
+is a strict downward crossing.
+
+\begin{theorem}[One inflection and logarithmic concavity]\label{thm:curvature}
+There is a unique $t>0$ such that $H(t)=0$, with $H>0$ on $(0,t)$ and
+$H<0$ on $(t,\infty)$. On its positive interval, $H$ is strictly logarithmically
+concave:
+\[
+ HH''-(H')^2<0.
+\]
+\end{theorem}
+\begin{proof}
+We first show that $H$ is negative somewhere. Otherwise $u$ is nondecreasing on
+the positive axis. Its limit $\lambda$ then implies $u\leq\lambda$, so
+$h(x)-\lambda x$ is nonincreasing. It is strictly negative at $x=1$ by
+\eqref{eq:error}, contradicting its zero limit. Continuity and $H(0)>0$ give a
+positive zero. Equation~\eqref{eq:ode} makes every zero a strict downward
+crossing, hence there can be only one, with the asserted strict sign pattern.
+
+For the curvature inequality, set $d=1+z$ and
+\[
+ C=H\left(2d+\frac{3\beta}{d}\right)
+ +\beta u^2\left(\frac{1-z}{d}
+       +\frac{4(u-1)}{ud}
+       +\frac{3(1-z^2-\beta)}{d^2}\right).
+\]
+Every displayed summand is positive when $H>0$, by
+\eqref{eq:coefficient-bounds}. Differentiating \eqref{eq:ode} and collecting
+terms gives the identity
+\begin{equation}\label{eq:certificate}
+ HH''-(H')^2
+ =-\left[C H^2+n\left(2(u-1)+\frac{2\beta u}{d}\right)H+n^2\right]<0.
+\end{equation}
+This is an explicit algebraic certificate: it has no unproved monotonicity
+hypothesis. The companion Lean proof derives the derivative expressions and
+verifies the identity by clearing the nonzero denominators and polynomial
+arithmetic. An independent symbolic calculation checks the same identity.
+\end{proof}
+
+We use the following elementary zero-crossing principle repeatedly. If a
+differentiable function on an interval has negative derivative at each of its
+zeros, it has at most one zero; if a zero exists, the function is strictly positive
+before it and strictly negative after it. To see the obstruction to a second
+zero, start at the first zero. A first-exit argument keeps the function
+nonpositive to its right. At a subsequent zero, left difference quotients would
+then give a nonnegative derivative. The Lean draft implements this with a
+standard derivative-boundary comparison theorem and the left slope limit.
+
+\section{From curvature to a unique elasticity peak}
+
+\begin{theorem}[Elasticity shape]\label{thm:elasticity}
+There is $p>0$ such that $E$ is strictly increasing on $(0,p]$ and strictly
+decreasing on $[p,\infty)$. In particular $E$ has exactly one peak.
+\end{theorem}
+\begin{proof}
+Let $t$ be the unique inflection point from Theorem~\ref{thm:curvature}, and set
+\[
+ F(x)=\frac{xH(x)}{u(x)}.
+\]
+It is continuous on $[0,t]$, positive on $(0,t)$ and zero at both endpoints.
+Rolle's theorem gives an interior zero of $F'$. We show that every such zero
+is a strict downward crossing.
+
+On $(0,t)$, put $q=-H'/H$ and $k=H/u$. Equation~\eqref{eq:ode} gives $q>0$,
+and \eqref{eq:certificate} gives $q'>0$. Since
+\[
+ (\log F)'=\frac1x-q-k,\qquad k'=-qk-k^2,
+\]
+at a zero of $F'$ we have $1/x=q+k$ and therefore
+\[
+ (\log F)''=-q^2-qk-q'<0.
+\]
+Thus $F''<0$ at every zero of $F'$. The crossing principle yields a unique
+$q_0\in(0,t)$ with $F'>0$ on $(0,q_0)$ and $F'<0$ on $(q_0,t)$.
+
+For precision, the Lean draft uses the same calculation without differentiating
+logarithms. If $J=H'$ and $K=H''$, the equation $F'=0$ is
+$(H+xJ)u=xH^2$. It implies
+\[
+ F''=\frac{x}{Hu}(HK-J^2)-\frac{xJ^2}{Hu}+\frac{xHJ}{u^2}<0,
+\]
+because $J<0$ and $HK-J^2<0$. Clearing denominators verifies the identity.
+
+Now let $D=xu-h$. We have $D(0)=h(0)=0$, $D'=xH$ and $h'=u>0$.
+Cauchy's mean value theorem gives, for every $x>0$, a point $\xi\in(0,x)$
+with
+\begin{equation}\label{eq:average}
+ E(x)-1=\frac{D(x)}{h(x)}=F(\xi).
+\end{equation}
+Also direct differentiation gives
+\begin{equation}\label{eq:Eprime}
+ E'=\frac{u}{h}\bigl(F-(E-1)\bigr)
+   =\frac{xhH-uD}{h^2}.
+\end{equation}
+For $0<x\leq q_0$, strict increase of $F$ on $[0,q_0]$ and
+\eqref{eq:average} show $E'(x)>0$. For $x\geq t$, we have $H\leq0$ and
+$D>0$ by \eqref{eq:entropy}, so $E'(x)<0$.
+
+Continuity gives a zero of $E'$ between $q_0$ and $t$. Any positive-axis zero
+must lie in that interval. At a zero, differentiation of
+\eqref{eq:Eprime} cancels the two terms containing $F-(E-1)$ and $E'$, leaving
+\[
+ E''=\frac{u}{h}F'<0.
+\]
+The crossing principle therefore supplies a unique zero of $E'$, with the
+required strict derivative signs and monotonicity.
+\end{proof}
+
+\section{Dilation, the original crossing and the ratio}
+
+A strictly unimodal function has a simple dilation property. If its peak is at
+$p$ and $B>1$, the equation $E(x)=E(Bx)$ has exactly one solution in
+$(p/B,p)$. For $x\leq p/B$, both arguments lie on the increasing side, so
+$E(x)<E(Bx)$. For $x\geq p$, both lie on the decreasing side, and the
+inequality reverses. On $(p/B,p)$, $E(x)$ is strictly increasing while $E(Bx)$
+is strictly decreasing, so continuity gives one crossing and strict monotonicity
+gives uniqueness.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+An exact rearrangement gives
+\[
+ L_B(x)=\frac{E(x)}{E(Bx)}-1.
+\]
+The denominator is positive. Theorem~\ref{thm:elasticity} and the dilation
+property give the unique zero and the two strict signs. The identity
+$T_B=-(B-1)L_B$ gives the statement for $T_B$.
+Finally,
+\[
+ R_B'(x)=\frac{B h(x)h'(Bx)}{h(Bx)^2}\,L_B(x).
+\]
+Its prefactor is positive, so $R_B$ has the stated strict valley. If
+$0<x<y<z$ all had the same ratio value, then either $y\leq c_B$, contradicting
+strict decrease between $x$ and $y$, or $y>c_B$, contradicting strict increase
+between $y$ and $z$. The complete fibre classification follows from the strict
+valley and the endpoint facts proved in Corollary~\ref{cor:limits}: intermediate
+value on each branch supplies one solution for every level strictly between the
+minimum and $1/B$, branch injectivity gives uniqueness, and the strict global
+minimum and upper bound exclude all remaining levels. The formal proof records
+the two solutions and proves that they exhaust the positive level set.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:limits}]
+Equation~\eqref{eq:limits} gives $E(x)\to1$ and $E(Bx)\to1$. The expression
+$L_B=E(x)/E(Bx)-1$ therefore tends to zero, as does its constant multiple $T_B$.
+This argument establishes the numerator-function limits directly; it does not
+infer a derivative limit merely from convergence of the original ratio.
+
+The entropy identity gives $(h(x)/x)'=D(x)/x^2>0$. Hence
+$h(x)/x<h(Bx)/(Bx)$ and $0<R_B(x)<1/B$. At infinity, apply
+$h(x)/x\to\lambda$ to the numerator and denominator after dividing each by
+its argument. At zero, $h(0)=0$ and $h'(0)=1$ give $h(x)/x\to1$ by the
+derivative limit. Both ratio limits are therefore $1/B$.
+\end{proof}
+
+The strict valley reduces level-root searches to at most two monotone branches.
+A numerical implementation can locate the unique zero of $L_B$ and then bracket
+level roots separately on each side. The supplied numerical checks use a monotone
+bracket for the inverse transport and higher precision near small parameter gaps.
+No finite-precision correctness or complexity theorem is claimed for that code;
+the formal result is the exact positive-axis crossing bound.
+
+\section{Formalization, checks and limits of verification}
+
+The definitions in \texttt{Defs.lean} use the actual inverse function
+\texttt{Function.invFun}, not a function supplied together with the desired
+shape. \texttt{Transport.lean} proves bijectivity, inverse differentiation and
+parameter inequalities. \texttt{Curvature.lean} derives the differential equation
+and its sign certificate. \texttt{Asymptotics.lean} proves the exact affine error
+and limiting statements, then the unique inflection. \texttt{Elasticity.lean}
+proves the auxiliary and elasticity peaks. \texttt{Shape.lean} contains proved
+generic real-variable lemmas, and \texttt{Main.lean} derives the original
+crossings and level bound.
+
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+Manuscript result & Lean declaration in \texttt{RatioCrossings}\\
+\midrule
+Theorem 1, signs & \texttt{single\_crossing}\\
+Theorem 1, unique zeros & \texttt{exactly\_one\_crossing},\\
+ & \texttt{rhs\_exactly\_one\_crossing}\\
+Theorem 1, ratio & \texttt{ratio\_valley}, \texttt{ratio\_no\_three\_equal\_levels},\\
+ & \texttt{ratio\_level\_fibres}\\
+Corollary 2 & \texttt{lhs\_rhs\_limit}, \texttt{ratio\_endpoint\_limits},\\
+ & \texttt{ratio\_below\_endpoint}\\
+Theorem 3 & \texttt{unique\_inflection}, \texttt{curvature\_log\_strict}\\
+Theorem 4 & \texttt{elasticity\_unimodal}\\
+Entropy consequence & \texttt{defect\_positive}, \texttt{elasticity\_gt\_one}\\
+Transport and asymptotics & \texttt{transport\_moment}, \texttt{transport\_error\_limit},\\
+ & \texttt{speed\_limit}, \texttt{elasticity\_limit}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The manuscript and proof-script drafts follow the same arguments. The independent
+Palomar Challenge copies the canonical definitions and states the exported
+results. The proof library and Solution contain no proof holes or added axioms;
+the Challenge deliberately leaves its theorem bodies open. Lean and Mathlib are
+pinned to the reference project's versions. Independent mathematical reviews,
+source API inspection, exact symbolic identities and numerical stress checks have
+been performed. Lean compilation, kernel checking, the axiom-audit command and
+Comparator have \emph{not} been run. Accordingly this is a reviewed formalization
+draft, not a claim of a kernel-verified theorem. No human endorsement or Palomar
+submission is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{McGahan}
+K. McGahan,
+\emph{GTR+$\Gamma$+I model identifiability using a discrete gamma distribution},
+Indiana University Research Experience for Undergraduates Research Reports,
+2016, pp.~109--118. In particular, Part 2, p.~117, and Part 3, p.~118.
+\url{https://math.indiana.edu/documents/reu/reu2016.pdf}.
+\end{thebibliography}
+\end{document}

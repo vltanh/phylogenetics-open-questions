@@ -1,0 +1,216 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\KL}{\operatorname{KL}}
+\title{Partial-alignment seeds with a likelihood certificate for profile-HMM optimization}
+\author{The-Anh Vu-Le}
+\date{Research draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We initialize profile-HMM particles using partial alignments and
+give a computable lower bound on the change in ordinary sequence
+log likelihood. The bound separates a count-based update from a
+Bernoulli relative entropy for enforcing the annotations. A
+smoothed update gives positive probability rows, and a candidate
+can be screened without another model likelihood pass. The
+certificate applies to the log-odds fitness of Rasmussen and
+Krink's PSO--EA method.
+\end{abstract}
+
+\section{Source and setting}
+Rasmussen and Krink \cite[Sec.~8, p.~15]{rk} propose incorporating
+prior information or known partial alignments into the initial
+particle population. They fix the profile length using the mean
+observed sequence length (Sec.~3.2), evaluate a normalized copy of
+each particle (Sec.~5, Fig.~3), and initialize a mixture of small
+perturbations around Dayhoff/Baum--Welch parameters, random
+particles, and two optimized starts (Sec.~6.3, pp.~11--12).
+The log-odds objective in Eq.~(5) is the mean base-two logarithm
+of the forward likelihood divided by a fixed null likelihood.
+Their separate sum-of-pairs objective measures an induced
+alignment. We certify changes in the former objective.
+
+Previously, Krogh et al.\ \cite[pp.~1508, 1528]{krogh} described starting a
+profile model from a small aligned set and then training on a
+larger unaligned set. The likelihood bound here uses the same
+conditional-expectation argument as EM \cite[Sec.~3, Eq.~(3.2) and Lemma~1]{dlr}.
+The new elements for this initialization are one cached evaluation
+at a baseline particle, a continuous family of annotation-biased
+count updates, and an explicit certificate for the original
+unannotated fitness.
+
+Consider a finite profile with no silent cycles. Transition and
+emission probabilities on its allowed entries are positive and
+each row sums to one. The position of match columns is fixed. Each observation has at
+least one feasible path. For a training sequence \(x_i\), let \(C_i\) be the set of
+feasible paths that agree with trusted correspondence constraints.
+For example, a prescribed residue can be restricted to a
+particular match state; unanchored residues can use all the
+normal moves. The set of paths for a fixed observation is finite.
+We take \(C_i\) to be the entire set when no alignment information
+is available. Each constraint used for conditioning must have
+positive baseline posterior mass.
+
+\section{A one-baseline likelihood certificate}
+Fix a baseline with parameter rows \(p\). Write \(L_i(p)\) for the
+forward likelihood of \(x_i\), and \(P_i(h)\) for the posterior
+probability of path \(h\) at \(p\). For a nonempty usable constraint
+let \(\gamma_i=P_i(C_i)>0\). With an annotation weight
+\(0\le\eta_i\le1\), use the auxiliary path law
+\[
+ Q_i=(1-\eta_i)P_i+\eta_i P_i(\,\cdot\mid C_i).
+\]
+Let \(a_i=Q_i(C_i)=\gamma_i+\eta_i(1-\gamma_i)\).
+Define \(c_{rk}\) as the sum of the expected number of uses of
+entry \(k\) in row \(r\), over the path laws \(Q_i\).
+Use the convention that a zero-probability term contributes zero
+to relative entropy. If \(\gamma_i=1\) the penalty in the
+following theorem is zero.
+
+\begin{theorem}[Likelihood gain certificate]\label{thm:cert}
+For any strictly positive candidate probability rows \(q\),
+\[
+ \sum_i\bigl[\log L_i(q)-\log L_i(p)\bigr]\ \ge\
+ \sum_{r,k}c_{rk}\log\frac{q_{rk}}{p_{rk}}
+   -\sum_i \operatorname{BernKL}(a_i,\gamma_i).
+\]
+Here \(\operatorname{BernKL}(a,b)=a\log(a/b)+(1-a)\log((1-a)/(1-b))\).
+Thus a nonnegative right side certifies nondecrease of the
+source's log-odds fitness. The exact difference from the bound
+is \(\sum_i\KL(Q_i\|P_i^q)\), where \(P_i^q\) is the candidate path
+posterior.
+\end{theorem}
+
+\begin{proof}
+Let \(p_i(x_i,h)\) and \(q_i(x_i,h)\) be the joint masses under
+the two models. On the support of \(Q_i\),
+\[
+ \log\frac{q_i(x_i,h)}{p_i(x_i,h)}
+ =\log\frac{L_i(q)}{L_i(p)}
+   +\log\frac{P_i^q(h)}{P_i(h)}.
+\]
+Take expectations under \(Q_i\) and rearrange to obtain the claim
+with penalty \(\KL(Q_i\|P_i)\) and nonnegative remainder
+\(\KL(Q_i\|P_i^q)\). The ratio \(Q_i(h)/P_i(h)\) is constant on
+\(C_i\) and on its complement. Summing each constant contribution
+gives the Bernoulli divergence. Joint path mass is a product
+of transition and emission entries, so expected log mass ratios
+give the displayed sum of expected counts. The null model terms
+cancel and the source's mean and conversion to base two preserve
+the inequality's sign.
+\end{proof}
+
+\begin{theorem}[Positive seed rows]\label{thm:rows}
+For any \(\kappa_r>0\), the choice
+\[
+ q_{rk}=\frac{c_{rk}+\kappa_r p_{rk}}{\sum_\ell c_{r\ell}+\kappa_r}
+\]
+is positive and normalized. It maximizes the regularized objective
+\(\sum_k(c_{rk}+\kappa_r p_{rk})\log q_{rk}\) over probability rows.
+Its gain also satisfies
+\[
+ \sum_k c_{rk}\log(q_{rk}/p_{rk})\ge \kappa_r\KL(p_r\|q_r)\ge0.
+\]
+\end{theorem}
+\begin{proof}
+The normalized pseudocount vector is positive. The difference
+between its regularized objective and that at a candidate is
+\((\sum_k c_{rk}+\kappa_r)\) times the relative entropy of the
+normalized vector with respect to the candidate. In particular its
+regularized objective is at least that of \(p_r\).
+Subtracting the pseudocount contribution gives the inequality.
+A candidate with a zero allowed entry has regularized objective
+negative infinity because that entry has a positive pseudocount.
+\end{proof}
+
+\section{Initializing a population}
+Use an ordinary forward--backward run at the baseline to get
+the unconstrained expected counts, and a run that excludes incompatible
+path contributions to get the conditional counts and
+\(\gamma_i\). The mask leaves the probabilities of compatible
+paths intact. Choose \(\gamma_i\) from the restricted likelihood
+divided by the unrestricted one. The expected counts for a
+candidate annotation weight are a linear mixture of these two
+tables. Unit weight uses the fully restricted posterior. Zero
+weight uses ordinary Baum--Welch expected counts and zero
+annotation penalty. After caching the counts, all smoothed
+rows and the certificate for a candidate can be evaluated
+without a new forward pass. With a single weight for the annotated
+set, aggregate the counts before testing weights. Each candidate then
+needs \(O(d+N)\) arithmetic and logs for \(d\) parameters and
+\(N\) sequences.
+The ordinary and masked runs suffice for allowed-state
+annotations. Profile position constraints that require an
+extra automaton memory state can be included in a product
+forward--backward computation.
+
+For each baseline particle chosen for modification, replace it
+only if the candidate has a nonnegative certificate. Keep the
+baseline otherwise. This rule retains at least the best original
+initial log-odds fitness, with the same population size. A seed
+row already sums to one, so it can be placed directly in the
+source's raw position vector. The velocities and the subsequent
+particle updates can use the original scheme. For robust rounding,
+evaluate log expressions with rigorous enclosing intervals and use
+a candidate only if the lower endpoint is nonnegative.
+For positive rational inputs, write each log argument as
+\(2^m r\), where \(1\le r<2\). Put \(z=(r-1)/(r+1)\).
+The logarithm of \(r\) is enclosed by
+\[
+ S_j=2\sum_{i=0}^{j-1}\frac{z^{2i+1}}{2i+1},
+ \qquad
+ S_j+\frac{2z^{2j+1}}{(2j+1)(1-z^2)}.
+\]
+The bounds follow by integrating the geometric series for
+\(2/(1-z^2)\). The same enclosure at \(r=2\) bounds
+\(\log 2\). Rational interval arithmetic combines the
+terms in the certificate.
+
+A hard annotation can give a harmful seed. For example, consider
+a start row splitting equally between two routes with fixed
+probabilities \(1/10\) and \(9/10\) of emitting the observed
+letter. If the annotation forces the first route, then
+\(\gamma=1/10\); with \(\eta=1\) and \(\kappa=1\) the new
+start probability of that route is \(3/4\). The letter
+likelihood falls from \(1/2\) to \(3/10\). The certificate
+is \(\log(3/2)-\log 10<0\) and the rule declines the seed.
+Consider a two-state model
+on symbols \(0,1\). Let the first entries of the start row,
+the transition rows, and the emission rows be
+\(1/2,9/10,1/2,1/2,7/10\), with each second entry its complement.
+The observations are \(10\) and \(111\), with first states fixed
+to \(0\) and \(1\), respectively. With unit smoothing and
+\(\eta=1/2\), rational enclosures put the certificate above
+one. The exact joint observation likelihood is more than
+\(1.01\) times that of the unannotated smoothed update.
+
+The result addresses initialization and fitness under fixed
+profile coordinates. It leaves the quality of the final alignment,
+the induced sum-of-pairs score, and the behavior of later
+particle trajectories as separate questions. The tests enumerate
+short finite HMM paths and check the certificate identities and
+initialization rule numerically with high precision.
+
+\section*{Credits}
+T. K. Rasmussen and T. Krink posed the question.
+The-Anh Vu-Le directed this investigation.
+
+\begin{thebibliography}{9}
+\bibitem{rk} T. K. Rasmussen and T. Krink.
+Improved Hidden Markov Model training for multiple sequence alignment
+by a particle swarm optimization--evolutionary algorithm hybrid.
+\emph{BioSystems} 72:5--17, 2003.
+\href{https://doi.org/10.1016/S0303-2647(03)00131-X}{DOI}.
+\bibitem{krogh} A. Krogh et al. Hidden Markov models in computational
+biology: Applications to protein modeling.
+\emph{J. Mol. Biol.} 235:1501--1531, 1994.
+\href{https://doi.org/10.1006/jmbi.1994.1104}{DOI}.
+\bibitem{dlr} A. P. Dempster, N. M. Laird and D. B. Rubin.
+Maximum likelihood from incomplete data via the EM algorithm.
+\emph{J. R. Stat. Soc. Ser. B} 39:1--22, 1977.
+\href{https://doi.org/10.1111/j.2517-6161.1977.tb01600.x}{DOI}.
+\end{thebibliography}
+\end{document}

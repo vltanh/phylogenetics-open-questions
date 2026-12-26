@@ -1,0 +1,114 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Nonstar unique tropical medians of essential ultrametric samples"
+  description: >-
+    A partition construction prescribes unique ambient tropical Fermat-Weber points.
+    Every positive ultrametric with at least three distinct distance levels is the
+    unique ambient median of an essential sample of ultrametrics with the same
+    distance order. An explicit four-taxon sample contradicts Lin and Yoshida's
+    universal star-only Conjecture 23, retaining essentiality and proving the
+    stronger ambient uniqueness. A global linear objective gap and a perturbation
+    guarantee are included.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["math.CO", "q-bio.PE"]
+  msc2020: ["05C05", "52B20", "92D15"]
+sources:
+  - title: "Nonstar unique tropical medians of essential ultrametric samples"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/research/metric-space-unclaimed-20261129/lin2018.1-essential-ultrametric-medians"
+    relationship: other
+    note: "The draft docs/paper.tex and docs/paper.pdf accompanying the formalization."
+  - title: "Tropical Fermat-Weber points"
+    authors: ["Bo Lin", "Ruriko Yoshida"]
+    id: "doi:10.1137/16M1071122"
+    type: paper
+    location: "SIAM Journal on Discrete Mathematics 32 (2018), 1229-1245"
+    relationship: background
+    note: "Conjecture 23, interpreted with Section 4's essentiality hypothesis and uniqueness of the intersection with ultrametric tree space. The explicit counterexample satisfies the stronger ambient uniqueness."
+    author_endorsement: not-contacted
+  - title: "Tropical Fermat-Weber polytropes"
+    authors: ["John Sabol", "David Barnhill", "Ruriko Yoshida", "Keiji Miura"]
+    id: "doi:10.1007/s00454-026-00864-4"
+    type: paper
+    location: "Discrete & Computational Geometry (2026)"
+    relationship: background
+    note: "Existing polytrope geometry and minimum-cost-flow algorithms; not claimed as new here."
+    author_endorsement: not-contacted
+  - title: "Tropical Fermat-Weber points over spaces of M-ultrametrics"
+    authors: ["Shelby Cox", "John Sabol", "Roan Talbut", "Ruriko Yoshida"]
+    id: "doi:10.1007/s10013-026-00799-6"
+    type: paper
+    location: "Vietnam Journal of Mathematics (2026)"
+    relationship: background
+    note: "Existing existence and projection theorem for medians in M-ultrametric spaces."
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    All numbered mathematical results: the arbitrary finite partition objective
+    gap, exact center and pairwise distances, essentiality, unique ambient median,
+    preservation of the ultrametric inequalities and distance order for arbitrary
+    finite taxon sets with three or more distance levels, the four-taxon
+    counterexample, and stability for approximate minimizers of perturbed samples.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: "A parallel research agent developed the block construction, formalization, manuscript and exact-arithmetic checks; the coordinating agent independently checked the gap argument and handled integration and verification."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local machine and repository CI"
+      prompting_notes: "Choose unclaimed and unsolved metric-space questions, strengthen results in the source authors' direction, and supply matching Lean proofs, a paper and a Palomar package."
+  spend_usd: "not tracked"
+  notes: "The user directed the research. No human line-by-line proof review or source-author endorsement is claimed."
+fidelity:
+  divergences: >-
+    Taxon coordinates use oriented off-diagonal pairs, repeating the usual
+    unordered-pair coordinates without changing extrema or the tropical distance.
+    Equality in projective space is expressed as an explicit constant shift rather
+    than using a quotient type. The paper uses precisely the same predicates and
+    arguments. The six Challenge holes are intentional and are not imported into
+    the proof library or Solution.
+review:
+  status: agent-reviewed
+  reviewers: ["OpenAI Codex coordinating agent", "OpenAI Codex independent research agent"]
+  notes: "A separate AI research agent and the coordinating agent reviewed the mathematics and scope. Full Lean build, sandboxed Comparator, NanoDa, axiom audit, and independent checks passed; see VERIFICATION.md. No human peer review or source-author endorsement."
+alignment:
+  namespace: "EssentialMedianChallenge"
+  statements:
+    - source: "Theorem 2.1: global objective gap"
+      lean: "EssentialMedianChallenge.partition_gap"
+      module: "EssentialMedian.Solution"
+      status: proved
+      note: "Arbitrary finite nonempty coordinate sets and partitions into at least three blocks; all real epsilon."
+    - source: "Corollary 2.3: uniqueness modulo constants"
+      lean: "EssentialMedianChallenge.partition_median_iff"
+      module: "EssentialMedian.Solution"
+      status: proved
+    - source: "Corollary 2.3: essentiality"
+      lean: "EssentialMedianChallenge.partition_essential"
+      module: "EssentialMedian.Solution"
+      status: proved
+    - source: "Theorem 1.1: ultrametric realization"
+      lean: "EssentialMedianChallenge.ultrametric_realization"
+      module: "EssentialMedian.Solution"
+      status: proved
+    - source: "Theorem 5.1: perturbation guarantee"
+      lean: "EssentialMedianChallenge.median_stability"
+      module: "EssentialMedian.Solution"
+      status: proved
+    - source: "Theorem 4.1: explicit essential nonstar counterexample"
+      lean: "EssentialMedianChallenge.four_counterexample"
+      module: "EssentialMedian.Solution"
+      status: proved
+acknowledgements: "Lean 4 and Mathlib."

@@ -1,0 +1,418 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,longtable}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Sset}{\mathcal S}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert_2}
+\newcommand{\code}[1]{\texttt{\footnotesize #1}}
+\title{Exact comparison of the neighbor-joining and\newline
+spectral neighbor-joining recovery certificates}
+\author{The-Anh Vu-Le\thanks{AI-assisted research draft. OpenAI Codex developed the proof,
+Lean source, computational checks, and manuscript under the author's direction.
+No independent human review is claimed.}}
+\date{November 30, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Jaffe and coauthors asked for a rigorous comparison of Atteson's neighbor-joining
+certificate with their spectral neighbor-joining certificate. We give the exact
+containment classification for every finite unrooted binary tree with positive
+edge lengths, arbitrary heterogeneous affinities, and both regimes of their
+spectral radius bound. In affinity coordinates, Atteson's certificate is an
+asymmetric box. Its exact spectral inradius is
+$(1-\sqrt\eta)\min_{i\ne j}R_{ij}$ and its exact outer radius is
+$(\eta^{-1/2}-1)\norm{R-I}$, where $\eta$ is the largest edge affinity.
+The original spectral certificate never contains the whole Atteson box.
+Consequently the spectral certificate is either strictly contained in the
+Atteson certificate, or the two are incomparable; one explicit scalar
+inequality decides which. Reverse noncontainment has a witness strictly
+inside the Atteson box that comes from shortening only the pendant edges of
+the same tree. These are comparisons of sufficient certificates, with no
+claim about comparative reconstruction probabilities or algorithm failures.
+The accompanying Lean development compiles in its pinned environment;
+independent Lean and NanoDa checks verify the eighteen original targets.
+\end{abstract}
+
+\section{Question, notation, and answer}
+
+Jaffe et al.\ \cite[Section 6]{jaffe} compare their spectral neighbor-joining
+(SNJ) guarantee with the Atteson neighbor-joining (NJ) guarantee and ask for
+a more rigorous comparison. Their discussion assumes equal adjacent
+affinities and considers one of the two regimes in their Theorem 4.9.
+We compare the full sufficient-condition sets in one common matrix space.
+The standard matrix inequalities used below are background; the contribution
+is the exact classification, including a universal obstruction to one direction
+of containment and a witness within the same-topology tree model.
+
+Let $T$ be a finite unrooted binary tree with $m\ge4$ leaves and edge
+affinities $r_e\in(0,1)$. Write
+\[
+ R_{ii}=1,\qquad R_{ij}=\prod_{e\in\operatorname{path}(i,j)}r_e
+ \quad(i\ne j),\qquad B=R-I.
+\]
+Set $\eta=\max_e r_e$ and $q=\sqrt\eta$. Thus $0<q<1$ and the
+smallest edge length in the additive metric $-\log r_e$ is
+$-\log\eta=-2\log q$. Choose bounds
+\begin{equation}\label{bounds}
+ 0<\delta\le r_e\le\eta\le\xi<1\quad\text{for all edges }e.
+\end{equation}
+Under the source's Markov assumptions, its directed determinant bounds imply
+these bounds for the symmetric edge affinities. We retain any source-admissible
+$\delta,\xi$; replacing a directed determinant bound by a tighter symmetric
+affinity bound is not required for our conclusion.
+
+All error matrices $E$ below are real, symmetric, and have zero diagonal.
+Their norm is the Euclidean operator norm, also called the spectral norm.
+Put
+\begin{align}
+ \A &=\left\{E:
+ qR_{ij}\le R_{ij}+E_{ij}\le R_{ij}/q\quad(i\ne j)\right\},\label{A}\\
+ \Sset_b&=\{E:\norm E\le b\}.\label{S}
+\end{align}
+The first set is exactly the closed logarithmic certificate
+\begin{equation}\label{logbox}
+ \left|\log(R_{ij}+E_{ij})-\log R_{ij}\right|\le-\log q
+       \quad(i\ne j),
+\end{equation}
+with positive estimated affinities. This is the Atteson certificate used in
+\cite[Eq. (8)]{jaffe}, based on \cite{atteson}. We compare its closed
+neighborhood with the closed spectral neighborhood used in the source;
+algorithmic behavior at equality and tie-breaking are not new claims here.
+
+The radius of \cite[Theorem 4.9]{jaffe} is
+\begin{equation}\label{tau}
+ \tau=\tau(m,\delta,\xi)=
+ \begin{cases}
+ \displaystyle\frac14(2\delta^2)^{\log_2(m/2)}\delta(1-\xi^2),
+       &\delta^2\le\tfrac12,\\[3pt]
+ \displaystyle\frac12\delta^3(1-\xi^2),&\delta^2>\tfrac12.
+ \end{cases}
+\end{equation}
+Define
+\begin{equation}\label{radii}
+ r_* =\min_{i\ne j}R_{ij},\qquad
+ a=(1-q)r_*,\qquad z=(q^{-1}-1)\norm B.
+\end{equation}
+
+\begin{theorem}[Complete comparison]\label{main}
+Under \eqref{bounds}, the following statements hold.
+\begin{enumerate}
+\item For every $b\ge0$,
+\[
+ \Sset_b\subseteq\A\iff b\le a,
+ \qquad
+ \A\subseteq\Sset_b\iff z\le b.
+\]
+The first equivalence is unchanged if the spectral neighborhood is restricted
+to estimates with $0<R_{ij}+E_{ij}<1$ for every $i\ne j$.
+\item For the original SNJ radius, $\tau<z$ for every such tree.
+Consequently
+\[
+ \begin{cases}
+ \Sset_\tau\subsetneq\A,&\tau\le a,\\
+ \Sset_\tau\text{ and }\A\text{ are incomparable},&\tau>a.
+ \end{cases}
+\]
+The same classification holds after restricting both sets to positive
+estimated affinities below one.
+\item The noncontainment $\A\nsubseteq\Sset_\tau$ has a witness
+strictly inside the off-diagonal inequalities defining $\A$. The estimated
+affinity matrix of this witness is realized by a positive-edge tree obtained
+by shortening only the pendant edges of $T$.
+\end{enumerate}
+\end{theorem}
+
+The comparison therefore reduces to evaluating $\tau\le(1-q)r_*$;
+no eigenvalue computation is needed to decide the containment relation for
+these two certificates. The outer radius remains useful as an exact measure
+of the size of the part of $\A$ missed by a spectral ball.
+
+\section{Exact geometry of the Atteson box}
+
+The first two lemmas are elementary operator-norm facts, included to make
+the argument self-contained.
+
+\begin{lemma}[Absolute domination]\label{dom}
+If $A,C$ are real square matrices and $|A_{ij}|\le C_{ij}$ entrywise, then
+$\norm A\le\norm C$. Also $|A_{ij}|\le\norm A$ for every entry.
+\end{lemma}
+\begin{proof}
+For every vector $x$, entrywise triangle inequalities give
+$|Ax|\le C|x|$. The Euclidean norm is monotone on nonnegative vectors,
+and $\norm{|x|}=\norm x$. Thus
+$\norm{Ax}\le\norm{C|x|}\le\norm C\norm x$.
+For the second assertion, apply $A$ to the $j$th coordinate vector and take
+the absolute value of its $i$th coordinate.
+\end{proof}
+
+\begin{lemma}[One-pair errors]\label{spike}
+For $i\ne j$, let $H_{ij}(s)$ have entries $s$ at $(i,j)$ and $(j,i)$ and
+zero elsewhere. Then $\norm{H_{ij}(s)}=|s|$.
+\end{lemma}
+\begin{proof}
+For any $x$, $\norm{H_{ij}(s)x}^2=s^2(x_i^2+x_j^2)\le s^2\norm x^2$.
+Equality is attained at the $i$th coordinate vector.
+\end{proof}
+
+\begin{theorem}[Exact radii]\label{exact}
+Let $B$ be any real symmetric matrix with zero diagonal and strictly positive
+off-diagonal entries, and let $0<q<1$. Define $\A$ by
+\[
+ -(1-q)B_{ij}\le E_{ij}\le(q^{-1}-1)B_{ij},
+\]
+and let $a,z$ be as in \eqref{radii}, with $r_*=\min_{i\ne j}B_{ij}$.
+Then both equivalences in Theorem~\ref{main}(1) hold.
+If all $B_{ij}<1$ off the diagonal, failure of the first containment has a
+witness with estimated affinities strictly between zero and one.
+\end{theorem}
+\begin{proof}
+Write $l=1-q$ and $u=q^{-1}-1$. Then $0<l\le u$.
+If $\norm E\le b\le lr_*$, Lemma~\ref{dom} gives
+$-lB_{ij}\le-b\le E_{ij}\le b\le lB_{ij}\le uB_{ij}$.
+Conversely, choose a pair with $B_{ij}=r_*$. The matrix $H_{ij}(-b)$
+belongs to $\Sset_b$ and can belong to $\A$ only if $b\le lr_*$.
+
+If $b>a$ and a positive-affinity witness is desired, put
+\[
+ s=\frac{a+\min(b,r_*)}{2}.
+\]
+Since $0<a<r_*$, we have $a<s<r_*$ and $s<b$.
+The matrix $H_{ij}(-s)$ lies in the spectral ball, violates the lower
+Atteson inequality, and leaves all estimated affinities in $(0,1)$.
+
+For every $E\in\A$, $|E_{ij}|\le uB_{ij}$; Lemma~\ref{dom} yields
+$\norm E\le u\norm B=z$. The upper corner $E=uB$ belongs to $\A$
+and has norm exactly $z$. These two facts prove the second equivalence.
+Finally, multiplying the inequalities in \eqref{logbox} by the increasing
+exponential, or using monotonicity of the logarithm, proves \eqref{A}.
+\end{proof}
+
+\begin{lemma}[A strict upper witness]\label{strict}
+If $0\le b<z$, there is $t\in(0,u)$ with $t\norm B>b$.
+Then $E=tB$ satisfies all off-diagonal Atteson inequalities strictly and
+does not belong to $\Sset_b$.
+\end{lemma}
+\begin{proof}
+The hypothesis implies $\norm B>0$. Take
+$t=(u+b/\norm B)/2$. Its norm is
+$t\norm B=(z+b)/2>b$, and $0<t<u$.
+Because $B_{ij}>0$, the upper inequalities are strict; the lower bounds
+are negative while all off-diagonal entries of $E$ are positive.
+\end{proof}
+
+\section{A universal gap for binary trees}
+
+We use a recursive representation also used by the Lean source. A planted
+branch is either a single leaf with a weighted stem or a weighted stem
+followed by two planted branches. Choose any internal vertex of an unrooted
+binary tree as a root: its three incident planted branches represent the
+whole tree. Leaf affinities are products along paths. This representation
+allows arbitrary shapes and any finite number of leaves.
+
+For a planted branch $C$, let $d_C(i)$ be the affinity from its parent to
+leaf $i$, and let $M(C)=\sum_i d_C(i)$ be its mass. Its off-diagonal
+within-branch affinity matrix is denoted $B_C$. If the stem has weight $w$
+and children $L,R$, then
+\[
+ M(C)=w\bigl(M(L)+M(R)\bigr).
+\]
+For $s\ge0$ define
+\[
+ F(C,s;i)=\sum_j(B_C)_{ij}+d_C(i)s.
+\]
+This is the row sum obtained when the rest of the tree contributes parent-side
+mass $s$.
+
+\begin{lemma}[Binary-tree norm bounds]\label{treebounds}
+If every edge affinity is at least $\delta>0$, then
+$\norm B\ge\delta^2$.
+If in addition $\delta\ge\tfrac12$, then every off-diagonal row sum of $R$
+is at least $2\delta^2$, and $\norm B\ge2\delta^2$.
+\end{lemma}
+\begin{proof}
+A planted branch is either a leaf or contains a cherry, by induction on its
+two children. Applied to the three branches at the chosen root, this gives
+two leaves whose connecting path consists of two edges (if all three
+branches are leaves, choose any pair). Their affinity is at least $\delta^2$.
+The entry bound in Lemma~\ref{dom} proves the first assertion.
+
+Now suppose $\delta\ge\tfrac12$. Induction gives $M(C)\ge\delta$:
+it holds for a single leaf, and at a fork the child masses sum to at least
+$2\delta\ge1$, so multiplication by the stem weight gives at least $\delta$.
+We next prove
+\begin{equation}\label{external}
+ s\ge2\delta\quad\Longrightarrow\quad F(C,s;i)\ge2\delta^2.
+\end{equation}
+For a leaf, $F(C,s;i)=ws\ge2\delta^2$. If $i$ lies in the left child of a
+fork, direct expansion of the path products gives
+\[
+ F(C,s;i)=F\bigl(L,M(R)+ws;i\bigr).
+\]
+Here $M(R)+ws\ge\delta+2\delta^2\ge2\delta$, so induction applies.
+The right-child case is identical. At the three-way root, the two other
+branches contribute total mass at least $2\delta$, proving the row bound.
+
+For completeness, if a matrix has every row sum at least $r\ge0$, then
+its operator norm is at least $r$: apply it to the all-ones vector and
+compare coordinatewise with $r$ times that vector. Apply this with
+$r=2\delta^2$.
+\end{proof}
+
+\begin{lemma}[Uniform upper bound on the source radius]\label{radiusbound}
+For $m\ge4$, $\delta>0$, and $0\le\xi<1$,
+\[
+ 0\le\tau(m,\delta,\xi)\le\frac12\delta^3(1-\xi^2).
+\]
+\end{lemma}
+\begin{proof}
+The high-affinity case is an equality. In the other case,
+$0<2\delta^2\le1$ and $\log_2(m/2)\ge1$, so
+$(2\delta^2)^{\log_2(m/2)}\le2\delta^2$.
+Substitution in \eqref{tau} gives the bound. All factors are nonnegative.
+\end{proof}
+
+\begin{theorem}[The Atteson box always escapes the SNJ ball]\label{universal}
+Under the hypotheses of Theorem~\ref{main}, $\tau<z$.
+\end{theorem}
+\begin{proof}
+Let $u=q^{-1}-1>0$. Since $\xi\ge q^2$, Lemma~\ref{radiusbound} gives
+\begin{equation}\label{factor}
+ \tau\le\frac12\delta^3(1-q^4)
+ =u\delta^2\left[\frac\delta2 q(1+q)(1+q^2)\right].
+\end{equation}
+The factor $q(1+q)(1+q^2)$ is strictly between zero and four.
+If $\delta\le\tfrac12$, the bracket in \eqref{factor} is strictly below one;
+Lemma~\ref{treebounds} gives
+$\tau<u\delta^2\le u\norm B=z$.
+If $\delta>\tfrac12$, then $\delta\le q^2<1$, so the bracket is strictly
+below two; the stronger bound in Lemma~\ref{treebounds} gives
+$\tau<2u\delta^2\le u\norm B=z$.
+This includes both regimes of \eqref{tau} and their common boundary.
+\end{proof}
+
+\section{Witnesses within the tree model}
+
+\begin{theorem}[Pendant-edge realization]\label{pendant}
+Under \eqref{bounds}, for every $0\le t\le q^{-1}-1$ there is a tree
+$T'$ with the same topology, with all edge affinities in $(0,1)$, whose
+off-diagonal affinity matrix is $(1+t)B$. Only pendant-edge affinities change.
+\end{theorem}
+\begin{proof}
+Multiply every pendant-edge affinity by $c=\sqrt{1+t}>0$ and leave the
+internal edges unchanged. Every path between distinct leaves uses exactly
+two pendant edges, so all off-diagonal products are multiplied by $c^2=1+t$.
+The same identity follows recursively: parent-to-leaf products gain a factor
+$c$, within-child products use induction, and cross-child products gain $c^2$.
+
+Each original pendant affinity is at most $q^2$. Moreover
+\[
+ (cq^2)^2=(1+t)q^4\le q^3<1.
+\]
+Thus every new pendant affinity is positive and below one; the internal
+affinities already satisfy this condition. For $t>0$, increasing the affinity
+strictly shortens the corresponding length $-\log r_e$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Theorem~\ref{exact} proves the exact radii and the forward containment
+classification, including positive-affinity restrictions.
+Theorem~\ref{universal} rules out reverse containment.
+Lemma~\ref{strict}, followed by Theorem~\ref{pendant}, supplies the
+same-topology strict witness for that failure.
+In particular all its estimated affinities lie in $(0,1)$.
+When $\tau>a$, the positive one-pair witness in Theorem~\ref{exact}
+establishes the other noncontainment. This proves every assertion.
+\end{proof}
+
+\section{Scope, computation, and formal correspondence}
+
+This answers the catalogue question \code{jaffe2020.1} for the two specified
+sufficient-condition sets, uniformly over binary trees and edge parameters.
+Neither failure of a sufficient condition nor noncontainment of two such
+conditions implies that either algorithm fails. The tree-model witness in
+Theorem~\ref{pendant} even has the original topology. Finite-sample success
+probabilities, expected accuracy, optimal algorithm-specific neighborhoods,
+and stronger NJ certificates remain separate questions. Broader NJ guarantees
+were already established by Mihaescu, Levy, and Pachter~\cite{mlp}.
+
+The checks construct trees as adjacency lists by subdividing graph edges,
+then calculate path products independently of the recursive Lean encoding.
+Exact rational checks cover 84 trees with 4--32 leaves, 9,732 off-diagonal
+path entries, 84 cherry bounds, 522 row bounds, and 9,732 pendant-scaling
+identities. Numerical spectral checks enumerate all 13,056 interval-box
+vertices for the selected four- and five-leaf instances. They also check
+77 positive one-pair witnesses and 84 strict upper witnesses. The largest
+observed difference between the enumerated norm maximum and the upper
+corner norm is below $2\cdot10^{-16}$. These finite checks support the
+implementation; the proofs above are uniform and do not depend on them.
+
+The Lean source uses \code{Matrix.Norms.L2Operator}, transporting the actual
+Euclidean operator norm through \code{Matrix.toEuclideanCLM}.
+Its \code{Branch} type is precisely the planted full binary tree described
+above, and \code{Tripod} joins three branches at one internal vertex.
+\code{IsOffdiagMinimum} records the finite minimum and an attaining pair;
+\code{offdiagMinimum\_exists} proves existence for every nontrivial finite
+index set. No spectral-radius value or tree norm lower bound is assumed.
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.62\textwidth}}
+\toprule
+Paper statement & Lean declarations in \code{GuaranteeComparison}\\
+\midrule
+Logarithmic form & \code{log\_interval\_iff}, \code{box\_iff\_log}\\
+Lemma~\ref{dom} & \code{abs\_entry\_le\_opNorm}, \code{opNorm\_le\_of\_abs\_le}\\
+Lemma~\ref{spike} & \code{spike\_opNorm}\\
+Theorem~\ref{exact} & \code{ball\_subset\_box\_iff}, \code{box\_subset\_ball\_iff},
+\code{positive\_spike\_separator}, \code{positive\_ball\_subset\_box\_iff}\\
+Lemma~\ref{strict} & \code{strict\_upper\_separator}\\
+Lemma~\ref{treebounds} & \code{Tripod.cherry}, \code{Branch.mass\_lower},
+\code{Branch.externalRow\_lower}, \code{Tripod.row\_lower},
+\code{Tripod.opNorm\_lower\_cherry}, \code{Tripod.opNorm\_lower\_large}\\
+Lemma~\ref{radiusbound} & \code{snjRadius\_nonneg}, \code{snjRadius\_le\_simple}\\
+Theorem~\ref{universal} & \code{universal\_outer\_gt\_snj}, \code{tree\_box\_not\_subset\_snj}\\
+Theorem~\ref{pendant} & \code{Branch.scalePendants\_kernel},
+\code{Tripod.scalePendants\_interior}, \code{proportional\_error\_realized}\\
+Theorem~\ref{main} & \code{tree\_comparison}, the exact-radius declarations,
+and the two constructive witness declarations above\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The development compiles with Lean v4.37.0-rc1 and the pinned Mathlib revision.
+Comparator accepts all eighteen original target signatures with both the Lean
+and NanoDa kernels. A transitive audit of all 235 development declarations
+finds only the standard dependencies \code{propext},
+\code{Classical.choice}, and \code{Quot.sound}. The proof library and
+Solution contain no admissions or project axioms.
+The supplied Challenge states independent copies of the definitions and
+the exact targets. Its placeholders are intentional; the Solution imports
+the proof library. Published NJ and SNJ recovery theorems provide the
+background interpretation and are not assumed as new formal targets.
+
+\begin{thebibliography}{9}
+\bibitem{atteson}
+K. Atteson. The performance of neighbor-joining methods of phylogenetic
+reconstruction. \emph{Algorithmica} 25 (1999), 251--278.
+\href{https://doi.org/10.1007/PL00008277}{doi:10.1007/PL00008277}.
+
+\bibitem{jaffe}
+A. Jaffe, N. Amsel, Y. Aizenbud, B. Nadler, J. T. Chang, and Y. Kluger.
+Spectral neighbor joining for reconstruction of latent tree models.
+\emph{SIAM Journal on Mathematics of Data Science} 3 (2021), 113--141.
+\href{https://doi.org/10.1137/20M1365715}{doi:10.1137/20M1365715}.
+
+\bibitem{mlp}
+R. Mihaescu, D. Levy, and L. Pachter. Why neighbor-joining works.
+\emph{Algorithmica} 54 (2009), 1--24.
+\href{https://doi.org/10.1007/s00453-007-9116-4}{doi:10.1007/s00453-007-9116-4}.
+\end{thebibliography}
+\end{document}

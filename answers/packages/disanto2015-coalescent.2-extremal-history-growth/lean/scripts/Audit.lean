@@ -1,0 +1,25 @@
+import HistoryGrowth.Main
+import HistoryGrowth.Solution
+
+#print axioms HistoryGrowth.power_sum_lower
+#print axioms HistoryGrowthChallenge.power_sum_lower
+#print axioms HistoryGrowth.hook_heap_lower
+#print axioms HistoryGrowthChallenge.hook_heap_lower
+#print axioms HistoryGrowth.exists_balanced
+#print axioms HistoryGrowthChallenge.exists_balanced
+#print axioms HistoryGrowth.balanced_hook_upper
+#print axioms HistoryGrowthChallenge.balanced_hook_upper
+#print axioms HistoryGrowth.heap_history_embedding
+#print axioms HistoryGrowthChallenge.heap_history_embedding
+#print axioms HistoryGrowth.heap_le_history_stem
+#print axioms HistoryGrowthChallenge.heap_le_history_stem
+#print axioms HistoryGrowth.balanced_stem_lower
+#print axioms HistoryGrowthChallenge.balanced_stem_lower
+#print axioms HistoryGrowth.finite_construction
+#print axioms HistoryGrowthChallenge.finite_construction
+#print axioms HistoryGrowth.uniform_large_exponent
+#print axioms HistoryGrowthChallenge.uniform_large_exponent
+#print axioms HistoryGrowth.uniform_upper
+#print axioms HistoryGrowthChallenge.uniform_upper
+#print axioms HistoryGrowth.leading_exponent_certificate
+#print axioms HistoryGrowthChallenge.leading_exponent_certificate

@@ -1,0 +1,7 @@
+# Reproducible submission package
+
+The catalogue classification is **Claimed**. This is the project's unpublished answer for the fixed geometric quartet method. Read [REPORT.md](docs/REPORT.md) for its literal algorithm scope, prior-work credit and formalization boundaries. All fourteen original Lean targets are proved; the full estimator and spectral/recovery proofs remain manuscript arguments.
+
+From this directory, run `python3 checks/verify.py` for the original exact finite checks, and run `python3 checks/audit.py` in an environment with PyYAML and jsonschema for static source/metadata/fidelity checks. From `lean/`, run `lake build`, `lake env lean scripts/Audit.lean`, and `lake env lake comparator --config=../checks/integration-evidence/comparator-both.json`. The latter additionally requires `con-ron` and `nanoda_bin` on PATH. The original Comparator config is unchanged. Build the PDF from `docs/paper.tex` with Tectonic or a standard LaTeX installation.
+
+`python3 checks/build_submission.py` rebuilds the deterministic source/PDF/evidence ZIP. `python3 checks/build_submission.py --check` checks exact source parity, payload SHA-256 hashes, every CRC, fixed ZIP metadata and the external archive checksum. The archive contains sources, metadata, measured evidence, PDF and internal SHA256SUMS; caches and build outputs are excluded. This file records packaging, not a submission to an external registry.

@@ -1,0 +1,205 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Reversible triple spectra under the multispecies coalescent
+  description: Exact finite-state reversible triple moments with unequal internal/root coalescence rates,
+    arbitrary terminal mutation exposures, scalar population clocks, a resonance-safe Laplace window,
+    and finite tensor inversion. A scoped analytic extension of smrt.2; no novelty claim for general coalescent
+    machinery and no GTR SMRT-ML consistency claim.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.PR
+  msc2020:
+  - 92D15
+  - 60J28
+  - 60J27
+sources:
+- title: Reversible triple spectra under the multispecies coalescent
+  authors:
+  - The-Anh Vu-Le
+  type: manuscript
+  relationship: formalizes
+  location: docs/paper.tex, Lemmas 2.1–2.2, Theorems 3.1–3.2 and Corollaries 3.3–3.6
+  note: The supplied AI-assisted research draft. The numbered results and proof routes are matched to
+    source Lean; no historical priority for equivalent formulas is asserted.
+  author_endorsement: n/a
+- title: Fast and Consistent Estimation of Species Trees Using Supermatrix Rooted Triples
+  authors:
+  - Michael DeGiorgio
+  - James H. Degnan
+  id: doi:10.1093/molbev/msp250
+  type: article
+  relationship: background
+  location: Discussion, Summary, p. 566; catalogue question smrt.2
+  note: Asks for analytic extensions beyond CFN or to more taxa. This draft handles finite reversible
+    triple models with scalar population clocks.
+  author_endorsement: not-contacted
+- title: Identifiability of the unrooted species tree topology under the coalescent model with time-reversible
+    substitution processes, site-specific rate variation, and invariable sites
+  authors:
+  - Julia Chifman
+  - Laura Kubatko
+  id: doi:10.1016/j.jtbi.2015.03.006
+  type: article
+  relationship: background
+  note: Prior reversible coalescent site-pattern framework and JC quartet calculations; no claim that
+    this draft first extends the analytic program beyond CFN.
+  author_endorsement: not-contacted
+- title: 'Site pattern probabilities under the multispecies coalescent and a relaxed molecular clock:
+    Theory and applications'
+  authors:
+  - Andrew Richards
+  - Laura Kubatko
+  id: doi:10.1016/j.jtbi.2022.111078
+  type: article
+  relationship: background
+  note: Prior relaxed-clock JC quartet work. Publisher abstract and PubMed record inspected; full text
+    was inaccessible in this environment.
+  author_endorsement: not-contacted
+- title: 'Inferring Species Trees Directly from Biallelic Genetic Markers: Bypassing Gene Trees in a Full
+    Coalescent Analysis'
+  id: doi:10.1093/molbev/mss086
+  type: article
+  relationship: background
+  note: SNAPP exact biallelic likelihood machinery is prior work.
+  author_endorsement: not-contacted
+- title: A General Method for Calculating Likelihoods Under the Coalescent Process
+  authors:
+  - Konrad Lohse
+  - Richard J. Harrison
+  - Nicholas H. Barton
+  id: doi:10.1534/genetics.111.129569
+  type: article
+  relationship: background
+  note: General genealogy generating-function machinery is prior work.
+  author_endorsement: not-contacted
+- title: Rooting phylogenetic trees under the coalescent model using site pattern probabilities
+  authors:
+  - Yuan Tian
+  - Laura Kubatko
+  id: doi:10.1186/s12862-017-1108-7
+  type: article
+  relationship: background
+  note: Prior site-pattern rooting applications; no new rooting guarantee claimed here.
+  author_endorsement: not-contacted
+status:
+  scope: Pinned Lean build and Comparator in Lean and NanoDa passed all 15 targets. Formalizes finite transition-kernel
+    contraction, actual interval/improper real integral evaluations, algebraic specializations and finite
+    tensor inversion. The MSC is specified by four standard coalescent-history integrals. The finite-dimensional
+    spectral theorem, the probability-space construction, and a certified implementation are outside the
+    formal scope. The axiom audit checked 56 project declarations.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI Codex
+    tool_setup: One research agent derived and source-reviewed the formula and proof drafts, wrote the
+      evaluator and manuscript, and ran independent genealogy quadrature. The coordinating agent independently
+      derived the generalized formula and reviewed the mathematical scope and source APIs. The follow-up checks used the pinned Lean build, axiom audit, and both
+      Comparator kernels.
+    prompting_notes: Choose longstanding concatenation questions; strengthen the result, produce a matching
+      manuscript, Lean draft and Palomar package, one directory per question.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+  notes: Exact model formulas were checked against independent numerical genealogy integration.
+review:
+  status: agent-reviewed
+  reviewers:
+  - OpenAI Codex research agent
+  - OpenAI Codex coordinating agent
+  notes: Independent analytic derivations agree. The pinned build and axiom audit passed,
+    and both Lean and NanoDa accepted all Comparator targets.
+fidelity:
+  divergences: No divergence in numbered algebraic or integral statements. The paper explicitly separates
+    standard spectral/probabilistic model interpretation from the new finite-kernel and real-integral
+    proofs. The stochastic-process construction and spectral theorem are not claimed as formalized.
+alignment:
+  namespace: ReversibleTriplesChallenge
+  statements:
+  - source: Lemma 2.1(a)
+    lean: ReversibleTriplesChallenge.integral_laplaceWindow
+    module: ReversibleTriples.Solution
+    status: verified-by-lean-and-nanoda
+    note: The statement matches the independent Challenge and passed both Comparator kernels.
+  - source: Lemma 2.1(b)
+    lean: ReversibleTriplesChallenge.continuous_laplaceWindow
+    module: ReversibleTriples.Solution
+    status: verified-by-lean-and-nanoda
+    note: The statement matches the independent Challenge and passed both Comparator kernels.
+  - source: Lemma 2.1(c)
+    lean: ReversibleTriplesChallenge.laplaceWindow_nonneg
+    module: ReversibleTriples.Solution
+    status: verified-by-lean-and-nanoda
+    note: The statement matches the independent Challenge and passed both Comparator kernels.
+  - source: Lemma 2.1(d)
+    lean: ReversibleTriplesChallenge.decayBridge_eq
+    module: ReversibleTriples.Solution
+    status: verified-by-lean-and-nanoda
+    note: The statement matches the independent Challenge and passed both Comparator kernels.
+  - source: Lemma 2.1(e)
+    lean: ReversibleTriplesChallenge.decayBridge_symm
+    module: ReversibleTriples.Solution
+    status: verified-by-lean-and-nanoda
+    note: The statement matches the independent Challenge and passed both Comparator kernels.
+  - source: Lemma 2.1(f)
+    lean: ReversibleTriplesChallenge.decayBridge_nonneg
+    module: ReversibleTriples.Solution
+    status: verified-by-lean-and-nanoda
+    note: The statement matches the independent Challenge and passed both Comparator kernels.
+  - source: Lemma 2.2 (finite-kernel identity)
+    lean: ReversibleTriplesChallenge.geneMoment_factor
+    module: ReversibleTriples.Solution
+    status: verified-by-lean-and-nanoda
+    note: The statement matches the independent Challenge and passed both Comparator kernels.
+  - source: Lemma 2.2 (spectral specialization)
+    lean: ReversibleTriplesChallenge.geneMoment_spectral
+    module: ReversibleTriples.Solution
+    status: verified-by-lean-and-nanoda
+    note: The statement matches the independent Challenge and passed both Comparator kernels.
+  - source: Theorem 3.1
+    lean: ReversibleTriplesChallenge.historyMoment_closed
+    module: ReversibleTriples.Solution
+    status: verified-by-lean-and-nanoda
+    note: The statement matches the independent Challenge and passed both Comparator kernels.
+  - source: Theorem 3.1 (physical-domain corollary)
+    lean: ReversibleTriplesChallenge.historyMoment_closed_nonneg
+    module: ReversibleTriples.Solution
+    status: verified-by-lean-and-nanoda
+    note: The statement matches the independent Challenge and passed both Comparator kernels.
+  - source: Theorem 3.2
+    lean: ReversibleTriplesChallenge.triple_inversion
+    module: ReversibleTriples.Solution
+    status: verified-by-lean-and-nanoda
+    note: The statement matches the independent Challenge and passed both Comparator kernels.
+  - source: Corollary 3.3
+    lean: ReversibleTriplesChallenge.clock_formula
+    module: ReversibleTriples.Solution
+    status: verified-by-lean-and-nanoda
+    note: The statement matches the independent Challenge and passed both Comparator kernels.
+  - source: Corollary 3.4
+    lean: ReversibleTriplesChallenge.zero_mode
+    module: ReversibleTriples.Solution
+    status: verified-by-lean-and-nanoda
+    note: The statement matches the independent Challenge and passed both Comparator kernels.
+  - source: Corollary 3.5
+    lean: ReversibleTriplesChallenge.cherry_symmetry
+    module: ReversibleTriples.Solution
+    status: verified-by-lean-and-nanoda
+    note: The statement matches the independent Challenge and passed both Comparator kernels.
+  - source: Corollary 3.6
+    lean: ReversibleTriplesChallenge.finite_mixture_closed
+    module: ReversibleTriples.Solution
+    status: verified-by-lean-and-nanoda
+    note: The statement matches the independent Challenge and passed both Comparator kernels.
+acknowledgements: Lean 4, Mathlib, NumPy and SciPy.

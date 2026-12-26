@@ -1,0 +1,168 @@
+version: v0.4
+project:
+  name: Subquadratic excess for binary near-perfect phylogeny
+  description: For binary data of optimum Hamming Steiner length $d+q$, a deterministic polynomial-time construction
+    gives length at most $d+1920q(1+\log((24q+1)(3q+1)))$, hence $d+O(q\log(q+1))$. Here $d$ counts varying coordinates.
+    The algorithm allows repeated columns and needs no estimate of $q$. When an observed terminal is within distance
+    two of every terminal, a separate algorithm gives $d+2q$.
+  authors:
+  - Formal Phylogenetics research project
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 68W25
+  - 05C85
+  - 92D15
+sources:
+- title: Subquadratic excess for binary near-perfect phylogeny
+  type: original-proof
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean verifies the flow escape inequality, the disjoint path and separator bounds with their rooted path
+    hypotheses, least cut consistency, the harmonic estimate, the cost calculation from the stated certificates
+    and the radius-two component inequality. The manuscript constructs the compatible tree, feasible program,
+    cells, partitions and cube paths and proves polynomial running time. The full algorithm and its implementation
+    have no end-to-end Lean proof.
+- title: Additive Approximation for Near-Perfect Phylogeny Construction
+  type: article
+  relationship: background
+  location: https://doi.org/10.1007/978-3-642-32512-0_3
+- title: The Steiner Problem in the Hypercube
+  type: article
+  relationship: background
+  location: https://sites.miamioh.edu/millerz/files/2022/01/Steiner192.pdf#page=15
+- title: A tight bound on approximating arbitrary metrics by tree metrics
+  type: article
+  relationship: background
+  location: https://doi.org/10.1016/j.jcss.2004.04.011
+related_formalizations: []
+status:
+  scope: Lean verifies the flow escape inequality, the disjoint path and separator bounds with their rooted path
+    hypotheses, least cut consistency, the harmonic estimate, the cost calculation from the stated certificates
+    and the radius-two component inequality. The manuscript constructs the compatible tree, feasible program,
+    cells, partitions and cube paths and proves polynomial running time. The full algorithm and its implementation
+    have no end-to-end Lean proof.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    prompting_notes: Verify the flow and cut bounds and the dependence on optimum excess for arbitrary binary
+      matrices.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+fidelity:
+  divergences: Lean verifies the flow escape inequality, the disjoint path and separator bounds with their rooted
+    path hypotheses, least cut consistency, the harmonic estimate, the cost calculation from the stated certificates
+    and the radius-two component inequality. The manuscript constructs the compatible tree, feasible program,
+    cells, partitions and cube paths and proves polynomial running time. The full algorithm and its implementation
+    have no end-to-end Lean proof.
+review:
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  status: lean-verified
+  statements:
+  - lean: ExcessFlowChallenge.escape
+    module: ExcessFlow.Solution
+    status: lean-verified
+    source: Lemma 4, conservation on a coloured cell
+  - lean: ExcessFlowChallenge.charge
+    module: ExcessFlow.Solution
+    status: lean-verified
+    source: Lemma 4, sum over owners
+  - lean: ExcessFlowChallenge.leak_budget
+    module: ExcessFlow.Solution
+    status: lean-verified
+    source: Lemma 4, incidence budget between cells
+  - lean: ExcessFlowChallenge.packed
+    module: ExcessFlow.Solution
+    status: lean-verified
+    source: Lemma 4, charge for the selected paths
+  - lean: ExcessFlowChallenge.nested
+    module: ExcessFlow.Solution
+    status: lean-verified
+    source: Lemma 3, nested prescriptions
+  - lean: ExcessFlowChallenge.separate
+    module: ExcessFlow.Solution
+    status: lean-verified
+    source: Lemma 3, disjoint prescriptions
+  - lean: ExcessFlowChallenge.least_exists
+    module: ExcessFlow.Solution
+    status: lean-verified
+    source: Section 5, least optimal port set
+  - lean: ExcessFlowChallenge.harmonic_bound
+    module: ExcessFlow.Solution
+    status: lean-verified
+    source: Lemma 5, radii per pair in centre order
+  - lean: ExcessFlowChallenge.radius_total
+    module: ExcessFlow.Solution
+    status: lean-verified
+    source: Lemma 5, weighted sum over pairs
+  - lean: ExcessFlowChallenge.refinement
+    module: ExcessFlow.Solution
+    status: lean-verified
+    source: Lemma 5, geometric sum after refinement
+  - lean: ExcessFlowChallenge.dyadic
+    module: ExcessFlow.Solution
+    status: lean-verified
+    source: Lemma 5, minimum in each disjoint band
+  - lean: ExcessFlowChallenge.binary_step
+    module: ExcessFlow.Solution
+    status: lean-verified
+    source: Lemma 2, representative potential at a fork
+  - lean: ExcessFlowChallenge.witness_price
+    module: ExcessFlow.Solution
+    status: lean-verified
+    source: Lemma 2, program value from the witness estimates
+  - lean: ExcessFlowChallenge.contract
+    module: ExcessFlow.Solution
+    status: lean-verified
+    source: Section 4, contracted count and residual mass
+  - lean: ExcessFlowChallenge.level
+    module: ExcessFlow.Solution
+    status: lean-verified
+    source: Theorem 1, link costs at one level
+  - lean: ExcessFlowChallenge.total
+    module: ExcessFlow.Solution
+    status: lean-verified
+    source: Theorem 1, aggregate cost given the separation estimates
+  - lean: ExcessFlowChallenge.radius_two
+    module: ExcessFlow.Solution
+    status: lean-verified
+    source: Proposition 6, the component inequality
+  - lean: ExcessFlowChallenge.log_harmonic
+    module: ExcessFlow.Solution
+    status: lean-verified
+    source: Theorem 1, logarithmic bound on the harmonic sum
+  - lean: ExcessFlowChallenge.logarithmic
+    module: ExcessFlow.Solution
+    status: lean-verified
+    source: Theorem 1, length from the witness and rounding bounds
+  - lean: ExcessFlowChallenge.transversal
+    module: ExcessFlow.Solution
+    status: lean-verified
+    source: Lemma 4, greedy selection for rooted path families
+  - lean: ExcessFlowChallenge.hit_cost
+    module: ExcessFlow.Solution
+    status: lean-verified
+    source: Lemma 4, colouring reachable ports outside the separator
+  - lean: ExcessFlowChallenge.port_charge
+    module: ExcessFlow.Solution
+    status: lean-verified
+    source: Lemma 4, mixed bags from packing and incidence separation
+  - lean: ExcessFlowChallenge.two_sides
+    module: ExcessFlow.Solution
+    status: lean-verified
+    source: Lemma 4, one outward orientation per cut edge

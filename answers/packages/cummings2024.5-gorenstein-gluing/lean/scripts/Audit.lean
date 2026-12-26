@@ -1,0 +1,45 @@
+import GorensteinGluing.Main
+
+-- Run from the Lean project after building it.
+#print axioms GorensteinGluing.degree_ray_sum
+#print axioms GorensteinGluing.generated_degree_zero
+#print axioms GorensteinGluing.generated_degree_one
+#print axioms GorensteinGluing.canonical_at_six
+#print axioms GorensteinGluing.canonical_at_seven
+#print axioms GorensteinGluing.translated_ray_injective
+#print axioms GorensteinGluing.port_rule_iff
+#print axioms GorensteinGluing.canonical_port_match_iff
+#print axioms GorensteinGluing.mismatched_port_obstruction
+#print axioms GorensteinGluing.Bigrading.matched_shift_principal
+#print axioms GorensteinGluing.Bigrading.mismatch_lower
+#print axioms GorensteinGluing.Bigrading.mismatch_minimum_iff
+#print axioms GorensteinGluing.Bigrading.mismatch_minimum_point
+#print axioms GorensteinGluing.Bigrading.two_minima_not_principal
+#print axioms GorensteinGluing.Bigrading.mismatch_not_principal
+#print axioms GorensteinGluing.sum_vertexLoad
+#print axioms GorensteinGluing.treeIncidence_sum
+#print axioms GorensteinGluing.treeIncidence_injective
+#print axioms GorensteinGluing.treeIncidence_solve
+#print axioms GorensteinGluing.treeIncidence_image_iff
+#print axioms GorensteinGluing.sum_freeLoad
+#print axioms GorensteinGluing.boundary_sum
+#print axioms GorensteinGluing.solveBoundary
+#print axioms GorensteinGluing.bit_sub_eq_add
+#print axioms GorensteinGluing.boundary_card_succ
+#print axioms GorensteinGluing.boundary_card_zero
+#print axioms GorensteinGluing.boundary_card_of_pos
+#print axioms GorensteinGluing.leafless_balanced_boundary_even
+#print axioms GorensteinGluing.boundary_type_counts
+#print axioms GorensteinGluing.sum_fixedBoundaryBias
+#print axioms GorensteinGluing.fixed_bias_zero_of_even
+#print axioms GorensteinGluing.leafless_fixed_bias_zero
+#print axioms GorensteinGluing.leafless_boundary_card
+#print axioms GorensteinGluing.boundary_card
+#print axioms GorensteinGluing.free_count_decomposition
+#print axioms GorensteinGluing.forest_boundary_card
+#print axioms GorensteinGluing.block_tree_leaf_count
+#print axioms GorensteinGluing.mismatch_exponent_at_least_five
+#print axioms GorensteinGluing.smallest_counterexample_leaves
+#print axioms GorensteinGluing.seven_leaf_count
+#print axioms GorensteinGluing.eight_leaf_count
+#print axioms GorensteinGluing.glued_numerator_not_symmetric

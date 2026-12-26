@@ -1,0 +1,324 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Eq}{\operatorname{Eq}}
+\title{Common lower bounds of semilabelled forests:\\a polynomial-time characterization of the Tuffley poset}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Moulton and Steel asked in 2004 for a useful characterization of the collections
+of elements of the Tuffley poset that have a common lower bound. We give a
+forced-merger criterion for an arbitrary number of semilabelled forests on an
+arbitrary finite taxon set. Starting with singleton blocks, merge two blocks
+whenever they lie in one input component but no input edge separates them.
+Take equivalence closure and repeat. The resulting partition admits a common
+lower bound exactly when each of its blocks lies in a component of every input
+forest. On success, one vertex per block constructs a lower bound; on failure,
+a merged pair in different input components certifies impossibility. The
+partition is independent of the order of forced merges and refines the
+component partition of every common lower bound. At most $|X|^2$ simultaneous
+rounds suffice, giving a polynomial-time decision procedure. Lean verifies the
+criterion, the finite bound, the witnesses, and order independence using the
+source paper's split-system definition of the order. An independent Python
+implementation checks all pairs on up to four taxa and all triples on three.
+\end{abstract}
+
+\section{The question and its geometric setting}
+A phylogenetic tree need not have one taxon at each leaf. In a semilabelled tree,
+labels may occur at internal vertices, and several taxa may label the same
+vertex. A forest additionally allows independent components. These objects
+describe the boundary strata of the edge-product space, where contracting an
+edge identifies its endpoints and an edge with limiting product weight zero
+separates components. Their face order is the Tuffley poset.
+
+Given forests $F_1,\ldots,F_k$, the question is whether some forest $G$ can be
+obtained from every $F_i$ by the allowed contractions and deletions. Such a $G$
+is a common lower bound. The problem concerns agreement among boundary
+degenerations, rather than reconstruction of one fully resolved tree from
+partial observations. Internal and coincident labels matter: for ordinary
+leaf-labelled input trees, the forest of isolated labelled vertices is already
+a common lower bound.
+
+Moulton and Steel introduced the split description of this order and asked for
+a characterization of common lower bounds for an arbitrary collection
+\cite[Section 4, p.~720]{MS}. They distinguish this problem from the
+upper-bound problem, which includes character compatibility and is
+NP-complete. Their question permits all semilabelled forests and does not fix
+either the number of taxa or the number of inputs. Our criterion has that same
+scope.
+
+Subsequent work has developed the geometry and topology of the space.
+Gill, Linusson, Moulton and Steel proved that its cell decomposition is regular,
+and studied shellability of the associated intervals \cite{GLMS}. Hersh and
+Kenyon supplied explicit interval shellings through uncrossing posets
+\cite{HK}. Stadnyk proved gallery connectivity and failure of shellability for
+the full edge-product space \cite{Stadnyk}. Those results describe cells and
+intervals; the present argument addresses the existence of a common face for
+an arbitrary collection. A search of these primary sources did not locate this
+forced-merger criterion. This is a research draft, not a claim of independent
+peer review.
+
+The algorithm uses a simple asymmetry. An edge of a common lower forest is
+unnecessary for deciding existence: contract all its edges. What remains is a
+partition of the labels. Distinct blocks must be separable in every relevant
+input component. Failure of separation forces equality, and such forced
+equalities propagate monotonically.
+
+\section{Definitions in split coordinates}
+Let $X$ be a finite set of size $n$. Represent a partition by an equivalence
+relation $R$ on $X$, writing $[x]_R$ for the block of $x$. We write $R\subseteq S$
+when every $R$-block is contained in an $S$-block. The discrete partition is
+$\Delta$.
+
+An input forest $F$ consists of its component equivalence relation $C_F$ and
+its edge splits. Each split is a bipartition $A\mid B$ of one component, with
+both sides nonempty. Splits within a component are compatible: for two splits
+$A\mid B$ and $D\mid E$ at least one of $A\cap D,A\cap E,B\cap D,B\cap E$ is
+empty. Both orientations of every split may be stored. By the classical split
+equivalence recalled in \cite[Proposition 2.1]{MS}, this is an exact
+representation of semilabelled forests, up to labelled isomorphism. We use
+this representation as the definition in both the paper and Lean.
+
+For an arbitrary equivalence relation $R$, say that
+\[
+ \operatorname{Sep}_F(R;x,y)
+ \quad\Longleftrightarrow\quad
+ \exists\, A\mid B\in\Sigma(F),\quad [x]_R\subseteq A,\quad [y]_R\subseteq B.
+\]
+The source order $G\preceq F$ says:
+\begin{enumerate}
+\item $C_G\subseteq C_F$;
+\item every split of a component of $G$ is the restriction of a split of $F$
+      to that component;
+\item if $x\,C_F\,y$ but $x\not\mathrel{C_G}y$, then
+      $\operatorname{Sep}_F(C_G;x,y)$.
+\end{enumerate}
+These are exactly conditions (O1), (O2)(i), and (O2)(ii) of
+\cite[Section 3]{MS}. In particular, condition 3 requires separation of entire
+blocks, not just separation of the two representative labels.
+
+Write $Z(R)$ for the rank-zero forest with component partition $R$ and no
+edges. Call $R$ \emph{admissible} for a family $\mathcal F=(F_i)$ if
+\[
+ R\subseteq C_{F_i}\quad\text{and}\quad
+ \bigl(x\,C_{F_i}\,y\ \land\ x\not\mathrel R y\bigr)
+ \Longrightarrow\operatorname{Sep}_{F_i}(R;x,y)
+\]
+for every $i,x,y$.
+
+\begin{lemma}[Reduction to partitions]\label{lem:zero}
+The family has a common lower bound if and only if it has an admissible
+partition. Moreover, $R$ is admissible if and only if $Z(R)\preceq F_i$ for
+every $i$.
+\end{lemma}
+\begin{proof}
+For $Z(R)$ the split-restriction condition is vacuous, and the other two order
+conditions are exactly admissibility. Conversely, if $G\preceq F_i$ for all
+$i$, its component partition satisfies those same two conditions. Thus
+$Z(C_G)$ is also a common lower bound.
+\end{proof}
+
+\section{Forced-merger closure}
+For a partition $R$, call $(x,y)$ a forced pair when some input satisfies
+\[
+ x\,C_{F_i}\,y\qquad\text{and}\qquad
+ \neg\operatorname{Sep}_{F_i}(R;x,y).
+\]
+Let $B(R)$ be this relation. Define
+\[
+ \Phi(R)=\Eq\bigl(R\cup B(R)\bigr),\qquad
+ R_0=\Delta,\qquad R_{t+1}=\Phi(R_t),
+\]
+where $\Eq$ denotes the smallest equivalence relation containing a relation.
+Call $R$ stable if $\Phi(R)\subseteq R$. Inflationarity then gives equality.
+
+\begin{lemma}[Monotonicity and forced equalities]\label{lem:forcing}
+The map $\Phi$ is inflationary and monotone. Every admissible partition is
+stable. If $S$ is stable, then $R_t\subseteq S$ for every $t$.
+\end{lemma}
+\begin{proof}
+Inflationarity follows from the definition. If $R\subseteq S$, a split
+separating the $S$-blocks also separates the corresponding $R$-blocks.
+Consequently $B(R)\subseteq B(S)$, and equivalence closure is monotone.
+
+Let $S$ be admissible and let $(x,y)\in B(S)$ be witnessed by $F_i$. If
+$x\not\mathrel S y$, admissibility supplies a separating split, contradicting
+the witness. Thus every forced pair already belongs to $S$, proving stability.
+
+Finally, $\Delta\subseteq S$. If $R_t\subseteq S$, monotonicity and stability
+give $R_{t+1}=\Phi(R_t)\subseteq\Phi(S)=S$. Induction completes the proof.
+\end{proof}
+
+\begin{lemma}[Finite stabilization]\label{lem:finite}
+$R_{n^2}$ is stable. It is contained in every stable partition.
+\end{lemma}
+\begin{proof}
+If $R_t=R_{t+1}$, all later stages are equal: alternatively apply the last
+assertion of Lemma~\ref{lem:forcing} with $S=R_t$ and use the increasing chain.
+Suppose $R_{n^2}$ were not stable. Each of the first $n^2+1$ transitions would
+then be strict. View every $R_t$ as a subset of $X\times X$. Strict inclusion
+increases its cardinality by at least one, so $|R_{n^2+1}|\geq n^2+1$, which is
+impossible in a set of size $n^2$. Containment in every stable partition is
+Lemma~\ref{lem:forcing}. This argument also includes $X=\varnothing$.
+\end{proof}
+
+Put $R_*=R_{n^2}$. This is the computable closure, independent of any
+pre-existing choice of a common lower bound.
+
+\begin{theorem}[Common lower bounds]\label{thm:criterion}
+For every finite taxon set and every family of semilabelled forests,
+\[
+ \mathcal F\text{ has a common lower bound}
+ \quad\Longleftrightarrow\quad
+ R_*\subseteq C_{F_i}\text{ for all }i.
+\]
+When this condition holds, $Z(R_*)$ is a common lower bound.
+\end{theorem}
+\begin{proof}
+If a common lower bound exists, Lemma~\ref{lem:zero} gives an admissible
+partition $S$. Lemma~\ref{lem:forcing} gives $R_*\subseteq S$, and
+$S\subseteq C_{F_i}$ gives the required inclusions.
+
+Conversely, suppose those inclusions hold. By Lemma~\ref{lem:finite}, $R_*$ is
+stable. If $x\,C_{F_i}\,y$ and $x\not\mathrel{R_*}y$, failure of separation
+would put $(x,y)$ in $B(R_*)$, hence in $\Phi(R_*)=R_*$, a contradiction.
+Thus $R_*$ is admissible. Lemma~\ref{lem:zero} constructs $Z(R_*)$.
+\end{proof}
+
+\begin{corollary}[Canonical partition and obstruction]\label{cor:certificate}
+The partition $R_*$ refines the component partition of every common lower
+bound. There is no common lower bound exactly when some $i,x,y$ satisfy
+\[
+ x\,R_*\,y\quad\text{and}\quad x\not\mathrel{C_{F_i}}y.
+\]
+\end{corollary}
+\begin{proof}
+The component partition of any common lower bound is admissible, so the first
+claim is Lemma~\ref{lem:forcing}. Negating the inclusions in
+Theorem~\ref{thm:criterion} proves the second.
+\end{proof}
+
+The canonical assertion is about refinement of component partitions. It does
+not assert the existence of a greatest lower bound in the Tuffley order.
+Rank-zero forests associated with different partitions are different minimal
+elements of that order.
+
+\begin{theorem}[Order independence]\label{thm:order}
+Start with $\Delta$ and repeatedly replace the current partition $R$ by any
+partition $S$ with $R\subseteq S\subseteq\Phi(R)$. Every such run that ends at
+a stable partition ends at $R_*$. This includes any terminating sequence of
+single forced merges.
+\end{theorem}
+\begin{proof}
+Inductively every partition in the run is contained in $R_*$: if
+$R\subseteq R_*$, then $S\subseteq\Phi(R)\subseteq\Phi(R_*)=R_*$. A stable
+terminal partition contains $R_*$ by Lemma~\ref{lem:finite}. Antisymmetry
+therefore gives equality. No fairness assumption is hidden in this statement:
+termination at a stable partition is explicit.
+\end{proof}
+
+\section{Algorithm, examples, and computational checks}
+For finite explicit input, compute each round by scanning the pairs of current
+blocks and the given splits. Store partitions as equivalence matrices or by
+union--find. The simultaneous version takes equivalence closure after a round;
+the supplied Python implementation merges one pair at a time and stops early
+if a block crosses an input component boundary. Early rejection is sound
+because every performed merge is forced in every admissible partition.
+
+For a conservative operation count, let $M$ be the total number of listed
+oriented splits and $k$ the number of forests. Store the sides of each split
+and the component relations explicitly. A round checks at most $n^2$ taxon
+pairs, using at most $M$ subset tests of length $n$ and $k$ component tests
+per pair. Equivalence closure can be obtained in $O(n^3)$ operations. The
+$n^2$ round bound gives $O((M+k+1)n^5)$ elementary Boolean operations for
+$n\geq1$. This deliberately loose polynomial bound suffices for the decision
+question. The executable implementation uses fewer rounds by merging distinct
+blocks; we make no claim that its Python code or this cost model is extracted
+from Lean.
+
+For a rejecting example, take $X=\{a,b,c\}$. Let $F_1$ be the one-edge tree
+with split $\{a,b\}\mid\{c\}$, so $a,b$ label the same vertex. Let $F_2$ have
+components $\{a\}$ and $\{b,c\}$, the latter a one-edge tree. The first forest
+forces $a$ and $b$ to merge, whereas the second requires them to be in different
+components. The forced pair is a complete rejection certificate. This example
+is provided as \texttt{checks/example.json}.
+
+The independent checker enumerates every set partition and every compatible
+split system on its blocks. It obtains $1,3,15,121$ forests for $n=1,2,3,4$,
+respectively. For all ordered pairs at these sizes and all $15^3$ ordered
+triples at $n=3$, it compares the algorithm with enumeration of every possible
+rank-zero lower partition. All 18,251 families agree. It also replays every
+merge certificate and checks the reversed merge order; empty input and empty
+taxon sets are checked separately. These finite checks support the
+implementation; the unrestricted claims are the Lean theorems.
+
+\section{Formal correspondence and scope}
+The Lean project is pinned to Lean and Mathlib \texttt{v4.37.0-rc1}.
+\texttt{Forest} stores compatible split systems and component equivalences;
+\texttt{Below} is the displayed three-part order definition. There is no
+assumption that the inputs possess a common lower bound. The finite taxon
+type is arbitrary, as is the index type of the family. The correctness theorem
+therefore also covers an infinitely indexed family on a finite taxon set;
+the algorithmic running-time statement concerns finite explicit input.
+
+\begin{center}\small
+\begin{tabular}{p{.26\linewidth}p{.64\linewidth}}
+\toprule
+Paper result & Lean declarations in namespace \texttt{Tuffley} \\
+\midrule
+Lemma~\ref{lem:zero} & \texttt{lower\_bound\_iff\_admissible},
+\texttt{admissible\_iff\_zero\_below} \\
+Lemma~\ref{lem:forcing} & \texttt{le\_step}, \texttt{step\_mono},
+\texttt{admissible\_stable}, \texttt{stage\_le\_stable} \\
+Lemma~\ref{lem:finite} & \texttt{closure\_stable}, \texttt{closure\_le\_stable} \\
+Theorem~\ref{thm:criterion} & \texttt{common\_lower\_bound\_iff},
+\texttt{canonical\_lower\_bound} \\
+Corollary~\ref{cor:certificate} & \texttt{finest\_lower\_partition},
+\texttt{obstruction\_iff} \\
+Theorem~\ref{thm:order} & \texttt{terminal\_unique} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Every numbered result is proved by the argument given here. The split-to-graph
+equivalence is a cited background theorem, not a newly formalized graph
+reconstruction theorem. The Python implementation and operation-count
+discussion are separate from the kernel proof. The Palomar Challenge copies
+the definitions independently, and its Solution restates and proves the same
+main statements. An axiom audit checks the proved declarations for dependence
+only on Lean's standard axioms. No human has reviewed the new proof line by
+line; the metadata records the automated provenance and this limitation.
+
+The lower-bound existence question is answered in its stated semilabelled
+scope. Computing all maximal common lower bounds, describing the entire
+intersection of lower ideals, and determining the M\"obius function are
+different problems and are not claimed here. The finest partition theorem
+provides a common constraint for those subsequent investigations.
+
+\begin{thebibliography}{9}
+\bibitem{MS} V. Moulton and M. Steel.
+Peeling phylogenetic `oranges'.
+\emph{Advances in Applied Mathematics} 33 (2004), 710--727.
+\href{https://doi.org/10.1016/j.aam.2004.03.003}{doi:10.1016/j.aam.2004.03.003}.
+\bibitem{GLMS} J. Gill, S. Linusson, V. Moulton and M. Steel.
+A regular decomposition of the edge-product space of phylogenetic trees.
+\emph{Advances in Applied Mathematics} 41 (2008), 158--176.
+\href{https://doi.org/10.1016/j.aam.2006.07.007}{doi:10.1016/j.aam.2006.07.007}.
+\bibitem{HK} P. Hersh and R. Kenyon.
+Shellability of face posets of electrical networks and the CW poset property.
+\emph{Advances in Applied Mathematics} 127 (2021).
+\href{https://arxiv.org/abs/1803.06217}{arXiv:1803.06217}.
+\bibitem{Stadnyk} G. Stadnyk.
+The edge-product space of phylogenetic trees is not shellable.
+\emph{Advances in Applied Mathematics} (2022), 102311.
+\href{https://doi.org/10.1016/j.aam.2021.102311}{doi:10.1016/j.aam.2021.102311}.
+\end{thebibliography}
+\end{document}

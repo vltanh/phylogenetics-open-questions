@@ -1,0 +1,323 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Cov}{\operatorname{Cov}}
+\title{Identifying reticulation order from lagged displayed trees}
+\author{Formal Phylogenetics}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Pardi and Scornavacca give two networks with identical weighted displays
+and inheritance frequencies, but different orders of consecutive
+reticulations. We show that lagged observations distinguish their
+example under stationary independent binary inheritance chains.
+The test uses just one display indicator at lags zero, one and two.
+More generally, a finite collection of lagged tree-pair probabilities
+identifies binary reticulation decision hierarchies and all their switch
+parameters, with no separation assumption on the nonzero switch
+eigenvalues. We also give a labelled-emission reduction and an
+explicit open set on which the original weighted example is
+distinguishable from the law of ordered site observations.
+\end{abstract}
+
+\section{Model and question}
+
+Pardi and Scornavacca \cite[p.~16]{ps} ask whether preserving
+the order of sites or of the genomic windows that support displayed
+trees can resolve ambiguities caused by discarding order. Figure~3
+and the supplement's Figure~S10 \cite[pp.~20--21]{pssupp} give a
+weighted pair that differs in the order of reticulations. At fixed
+positive edge lengths as specified there, the network pair has
+the same three rooted weighted displayed trees. The stationary
+inheritance probabilities can also be chosen to give those three
+trees exactly the same probabilities.
+
+We study a reticulation region in which the backward ancestry of
+one pendant cluster follows a binary decision tree of reticulations
+to a terminal attachment. Each terminal induces a distinct displayed
+tree label. Choices at unvisited reticulations do not affect the
+display label. A model consists of a rooted full binary decision
+tree with its leaves bijectively labelled by a set \(\mathcal L\).
+A leaf label represents the entire displayed tree associated with
+reaching that terminal, with edge lengths if supplied. Start at the
+root and at each internal vertex \(v\) follow the child chosen by
+\(X_v(t)\in\{0,1\}\). The observable \(Y_t\) is the terminal label.
+We observe \(Y_t\) at equally spaced, aligned positions. Tree labels
+come from the same set at every position. In each network of
+Figure~S10 its two reticulations give exactly such a decision tree.
+
+Across vertices the processes \(X_v\) are independent. At each
+vertex they form a stationary two-state Markov chain, with
+stationary probabilities \(p_v(0),p_v(1)>0\) adding to one, and
+second eigenvalue \(\rho_v\) satisfying \(0<|\rho_v|<1\). In
+particular the probabilities of changing and holding both states
+must be valid. Writing \(P_v\) for the transition matrix, for integers
+\(k\ge0\),
+\[
+ (P_v^k)_{xy}=p_v(y)+\rho_v^k\bigl(\mathbf 1_{x=y}-p_v(y)\bigr).
+ \tag{1}
+\]
+Indeed if the off-diagonal transition probabilities are \(a,b\),
+then \(\rho_v=1-a-b\), and \(P_v=\Pi_v+\rho_v(I-\Pi_v)\),
+where \(\Pi_v\) has both rows equal to \(p_v\).
+Positive persistence gives a simple admissible family for every
+stationary distribution. The proof allows negative admissible
+eigenvalues as well. Reconstruction concerns the decision hierarchy,
+as distinct from the entire network embedding of the attachment
+points and edge lengths.
+
+\section{Lagged pairs recover the hierarchy}
+
+For different labels \(i,j\) put \(\pi_i=\Prob(Y_0=i)\) and
+\[
+ F_{ij}(k)=\frac{\Prob(Y_0=i,Y_k=j)}{\pi_i\pi_j}.
+\]
+Let \(u\) be the lowest common ancestor of terminal labels \(i\)
+and \(j\). For a strict ancestor \(v\) of \(u\), write \(s_v\)
+for the stationary probability of their common branch at \(v\).
+
+\begin{lemma}[Cross-return expansion]\label{lem:pair}
+For every integer \(k\ge0\),
+\[
+ F_{ij}(k)=(1-\rho_u^k)
+    \prod_{v\text{ strict ancestor of }u}
+      \left(1+\frac{1-s_v}{s_v}\rho_v^k\right).
+ \tag{2}
+\]
+In the expansion as a sum of exponentials \(c_b b^k\) with distinct
+bases and nonzero coefficients, the unique base of smallest
+absolute value is the signed product \(b_u=\prod_{v\preceq u}\rho_v\)
+along the path through \(u\), including \(u\).
+\end{lemma}
+\begin{proof}
+The event \(Y_t=i\) specifies precisely the switches on its own
+root-to-leaf path. A vertex used at only one of the two positions
+contributes a stationary probability that cancels upon normalizing.
+For a common vertex above \(u\), the same state is required at
+both positions. Formula (1) gives the corresponding normalized
+factor \(1+(1-s_v)\rho_v^k/s_v\). At \(u\) the states must
+differ, giving \(1-\rho_u^k\). Independence gives (2).
+In the product expansion the term using every vertex has coefficient
+\(-\prod_{v\prec u}(1-s_v)/s_v\ne0\). Omitting any vertex
+strictly increases the absolute value of the base since
+\(0<|\rho_v|<1\). No other term can cancel that coefficient.
+\end{proof}
+
+\begin{theorem}[Finite reconstruction]\label{thm:reconstruct}
+Let \(d\) bound the number of internal vertices on any root-to-leaf
+path and put \(M=2^d\). The marginals and pair laws at integer lags
+\(0,\ldots,2M-1\) identify the leaf-labelled binary decision hierarchy
+and the two-state transition law at every internal vertex, up to
+exchanging the names of a vertex's children and their switch states
+together. Repeated eigenvalues and coincident subset products of
+eigenvalues are permitted. For \(m=|\mathcal L|\), one may use
+\(d=m-1\) when no sharper bound is known.
+\end{theorem}
+\begin{proof}
+Equation (2) has at most \(M\) exponential terms after merging
+repeated bases and dropping zero coefficients. For a pair of
+labels, write \(f(k)=F_{ij}(k)=\sum_{\alpha=1}^r c_\alpha
+b_\alpha^k\) in this form. The matrix
+\((f(s+t))_{0\le s,t<M}\) has rank \(r\), since its factorization
+is \(V\operatorname{diag}(c_\alpha)V^\top\), with \(V\) the
+rectangular Vandermonde matrix. Its \(r\)-by-\(r\) leading minor
+is nonsingular by the square version of the factorization. Solve
+for \(a_0,\ldots,a_{r-1}\) in the equations
+\[
+ \sum_{j=0}^{r-1} a_j f(s+j)=-f(s+r),\qquad 0\le s<r.
+\]
+The polynomial \(z^r+\sum_{j=0}^{r-1}a_jz^j\) has precisely the
+bases \(b_\alpha\) as roots. This is Prony's method \cite{prony},
+valid here for signed coefficients and signed bases.
+
+Recover the signed \(b_u\) in Lemma~\ref{lem:pair} for every label
+pair. Its absolute value strictly decreases at every descent between
+internal vertices. Give each pair \(i,j\) dissimilarity \(|b_u|\)
+and each label zero self-dissimilarity. On a set of labels below
+an internal vertex, its maximum dissimilarity is that vertex's
+height. The relation of having dissimilarity strictly below the
+maximum partitions the set exactly into the two child clades.
+Recursing determines every clade and retains each signed \(b_u\)
+from a pair split at that clade. Let \(b_{\mathrm{parent(root)}}=1\).
+Then \(\rho_u=b_u/b_{\mathrm{parent}(u)}\). Each child probability
+\(p_u(x)\) is the sum of \(\pi_i\) over the child clade divided
+by the sum over the parent clade. Equation (1) at lag one
+reconstructs the transition law. All steps use the specified finite
+pair laws and marginals. The single-label case has no switches.
+\end{proof}
+
+The bound comes from the maximum expanded term count and can be
+exponential in depth. The proof uses exact moments and does not
+give a uniform numerical conditioning guarantee. At the boundary
+\(\rho_v=0\) the conclusion can fail: if every switch is fresh
+at each position, any decision hierarchy realizes any strictly
+positive leaf distribution by using its child mass ratios. The
+whole observed process is then independent with this marginal.
+
+\section{A three-lag test for the published example}
+
+The labels \(T_1,T_2,T_3\) in Figure~S10 have one-site probabilities
+\[
+ (p_1,(1-p_1)(1-q_1),(1-p_1)q_1)
+ \quad\text{and}\quad
+ (p_2q_2,1-p_2,p_2(1-q_2))
+ \tag{3}
+\]
+in \(N_1,N_2\) respectively. In \(N_1\), \(T_1\) is selected by one
+state of the switch nearest \(b\), irrespective of the other switch.
+In \(N_2\) it requires a specified state of both switches. In the
+latter network \(T_2\) is selected directly. Source parameters
+\(p_2=1-(1-p_1)(1-q_1)\), \(q_2=p_1/p_2\) make (3) equal,
+for every \(0<p_1,q_1<1\); the resulting \(p_2,q_2\) are interior.
+
+\begin{theorem}[Separation of Figure S10]\label{thm:pair}
+Observe \(I_t=\mathbf 1_{\{Y_t=T_1\}}\), and let
+\(c_k=\Cov(I_0,I_k)\). Under the model above, for any admissible
+switch parameters including those matching the marginals in (3),
+\[
+ c_0c_2-c_1^2=0\ \text{in }N_1,\qquad
+ c_0c_2-c_1^2>0\ \text{in }N_2.
+ \tag{4}
+\]
+\end{theorem}
+\begin{proof}
+For a direct event with stationary mass \(p\), (1) gives
+\(c_k=p(1-p)\rho^k\). For an event requiring both switches with
+chosen state masses \(p,q\), its cross-time self-return probability
+factors. Subtracting the square of its marginal gives
+\[
+ c_k=A\rho_1^k+B\rho_2^k+C(\rho_1\rho_2)^k,\quad
+ A=p(1-p)q^2,\quad B=p^2q(1-q),\quad C=p(1-p)q(1-q).
+\]
+For a sum \(\sum_i a_i r_i^k\), direct expansion gives
+\(c_0c_2-c_1^2=\sum_{i<j}a_i a_j(r_i-r_j)^2\).
+All three weights here are positive. The product base has absolute
+value strictly smaller than either factor, even if those factors
+coincide or have opposite signs. This proves (4).
+\end{proof}
+
+For a fixed such model with strictly positive transitions, estimating
+these covariances on a stationary sequence gives a consistent
+classifier by comparing the estimated determinant with
+\(L^{-1/4}\) for sequence length \(L\). Each bounded lag statistic
+is an average of finite windows of a finite ergodic Markov chain
+with exponentially decaying dependence, so its error is
+\(O_{\mathbb P}(L^{-1/2})\). The positive determinant can be
+arbitrarily small across models, so this is pointwise.
+
+\section{A bridge to ordered site observations}
+
+Let a common emission matrix \(E\) have one column for the
+distribution of a site pattern conditional on each displayed tree
+label, with conditional independence across positions. For a positive
+lag \(k\), let \(J_k\) be the joint probability matrix of displayed
+labels at the two positions. The pattern-pair probability matrix
+is \(EJ_k E^\top\), and the single-site law is \(E\pi\). If \(E\)
+is known with full column rank, multiplication by a left inverse
+recovers \(J_k\) and \(\pi\), handling lag zero directly as
+\(\operatorname{diag}(\pi)\).
+
+\begin{proposition}[Explicit full-rank emissions]\label{prop:site}
+The common emissions in Figure~S10 have full column rank for
+an open set of its shared positive tree lengths under a stationary
+binary symmetric continuous-time model. Hence on this set the
+two networks with equal emissions and (3) yield distinct
+pattern-pair laws at lag one or two.
+\end{proposition}
+\begin{proof}
+Take the symmetric process with flip rate one per unit length,
+and write the two states as \(+1,-1\). Then
+\(\E[S_b S_x\mid T]=\exp(-2d_T(b,x))\). Form a \(3\times3\)
+matrix from the three rows \(x=a,c,d\) and columns
+\(T_1,T_2,T_3\); it is a fixed linear compression of \(E\).
+Choose \(\lambda_1,\lambda_2,\lambda_3,\lambda_{10}=2\)
+and every other \(\lambda_i=1/100\) in Figure~3. Choose
+\(x=0\) and \(y=1/200\) in that figure's permitted edge-length
+assignment for \(N_2\). In each of the three matched positions
+the path from \(b\) to its selected \(a,c\), or \(d\) is a sum of
+at most four short edges. Every nonmatched path includes at least
+one long edge. Thus a diagonal entry is at least \(e^{-0.08}\),
+and each off-diagonal entry is at most \(e^{-4}\). Strict diagonal
+dominance proves invertibility. The strict inequalities persist
+in an open neighborhood of these positive lengths. Equality of
+the pattern-pair laws at both lags would thus give equality of
+the tree-pair laws, contradicting (4).
+\end{proof}
+
+This bridge compares the published pair with the same three weighted
+emissions in both networks. It gives reconstruction via \(E\) when
+\(E\) is known. It does not assert joint inference with unknown
+and unequal emission matrices, or account for population coalescence
+within a display.
+
+\section{Prior work and scope}
+
+The Net-HMM model of Snir and Tuller \cite{snir}, cited by the
+source as Ref.~56, uses position order, with restrictions on the
+allowed display-state transitions. This yields an inference method,
+while the results here isolate a specific additional identifiability
+effect of ordering. Francis and Moulton's Theorem~6.1 and
+Corollaries~6.2--6.3 \cite{fm} give ordered-sequence identifiability
+in a different setting, on rooted binary tree-child networks
+with fixed reticulation count and no root-adjacent reticulation,
+under their common-switch recombination-mutation model at
+sufficiently chosen block length and switching probability.
+Their argument recovers a family of embedded spanning trees
+including vertices of degree two, with a common mutation model
+per edge. Figure~S10 is outside the tree-child class because
+one reticulation has a reticulation child. Its emission coordinates
+also coincide for some hidden configurations: the switch at an
+unvisited vertex does not enter the displayed tree. The standard
+full-rank, distinct-emission HMM theorem \cite{ahl} does not directly
+apply at this duplication. The lag formulas above exploit that
+each terminal has a single chain of visited switches.
+Zhu and Degnan \cite[Fig.~2 and Decomposition of Networks]{zd}
+also distinguish the source pair by using additional sampled
+lineages under the multispecies network coalescent. Their signal
+is in the distribution of gene trees. The present criterion uses
+one displayed tree label at each position and its dependence
+across positions.
+
+\section*{Attribution}
+Fabio Pardi and C\'eline Scornavacca posed the question and gave
+the weighted pair. The-Anh Vu-Le directed research for Formal
+Phylogenetics. OpenAI Codex derived the results and prepared the
+manuscript, checks and draft Lean. Lean and Comparator compilation
+were deferred.
+
+\begin{thebibliography}{99}
+\bibitem{ps} F. Pardi and C. Scornavacca.
+Reconstructible phylogenetic networks: do not distinguish the
+indistinguishable. \emph{PLoS Comput. Biol.} 11 (2015), e1004135.
+\href{https://doi.org/10.1371/journal.pcbi.1004135}{doi:10.1371/journal.pcbi.1004135}.
+\bibitem{pssupp} F. Pardi and C. Scornavacca. Supporting Information
+S1 Text, Figure S10 and accompanying discussion.
+\href{https://doi.org/10.1371/journal.pcbi.1004135.s001}{doi:10.1371/journal.pcbi.1004135.s001}.
+\bibitem{fm} A. Francis and V. Moulton. Identifiability of tree-child
+phylogenetic networks under a probabilistic recombination-mutation
+model of evolution. \emph{J. Theor. Biol.} 446 (2018), 160--167.
+\href{https://doi.org/10.1016/j.jtbi.2018.03.011}{doi:10.1016/j.jtbi.2018.03.011}.
+\bibitem{snir} S. Snir and T. Tuller. The Net-HMM approach.
+\emph{J. Bioinform. Comput. Biol.} 7 (2009), 625--644.
+\href{https://doi.org/10.1142/S021972000900428X}{doi:10.1142/S021972000900428X}.
+\bibitem{ahl} G. Alexandrovich, H. Holzmann and A. Leister.
+Nonparametric identification and maximum likelihood estimation for
+hidden Markov models. \emph{Biometrika} 103 (2016), 423--434.
+\href{https://doi.org/10.1093/biomet/asw001}{doi:10.1093/biomet/asw001}.
+\bibitem{zd} S. Zhu and J. H. Degnan. Displayed trees do not determine
+distinguishability under the network multispecies coalescent.
+\emph{Syst. Biol.} 66 (2017), 283--298.
+\href{https://doi.org/10.1093/sysbio/syw097}{doi:10.1093/sysbio/syw097}.
+\bibitem{prony} D. Potts and M. Tasche. Parameter estimation for
+nonincreasing exponential sums by Prony-like methods.
+\emph{Linear Algebra Appl.} 439 (2013), 1024--1039.
+\end{thebibliography}
+\end{document}

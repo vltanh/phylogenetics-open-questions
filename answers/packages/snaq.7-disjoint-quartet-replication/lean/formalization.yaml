@@ -1,0 +1,118 @@
+version: v0.4
+project:
+  name: Sharp dependence of taxon-disjoint quartet scores
+  description: Finite weighted-score, mixture, holding-time, pruning and calibration results.
+    The manuscript proves the MSC construction and sharp variance extremum for actual trees.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.ST
+  msc2020:
+  - 92D15
+  - 62E17
+sources:
+- title: Sharp dependence of taxon-disjoint quartet scores under the multispecies
+    coalescent
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex, six numbered finite statements
+  relationship: other
+  note: The finite results are formalized. Section 3 proves the actual MSC application.
+  author_endorsement: n/a
+- title: Inferring Phylogenetic Networks with Maximum Pseudolikelihood Under Incomplete
+    Lineage Sorting
+  authors:
+  - Claudia Solís-Lemus
+  - Cécile Ané
+  id: doi:10.1371/journal.pgen.1005896
+  type: paper
+  location: 'Discussion: Uncertainty in the number of hybridizations'
+  relationship: background
+  note: Question snaq.7. Both taxon overlap and internal-edge disjointness are retained
+    when quoting the published independence condition.
+  author_endorsement: not-contacted
+- title: Assessing the fit of the multi-species network coalescent to multi-locus
+    data
+  authors:
+  - Ruoyi Cai
+  - Cécile Ané
+  id: doi:10.1093/bioinformatics/btaa863
+  type: paper
+  relationship: background
+  note: Existing goodness-of-fit and dependence correction, explicitly credited.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Finite weighted scores, mixtures, stem reduction, disjoint quartets, graft pruning and
+    calibration. The continuous-time model, moment integration, sampling consistency,
+    support and supremum passage are manuscript arguments.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    tool_setup: Mathematical proof, formalization, source review and exact checks.
+fidelity:
+  divergences: The Lean project checks the finite results and the algebra of the stem bound.
+    The manuscript identifies their probabilistic interpretation in the MSC.
+review:
+  status: agent-reviewed
+  notes: Reviewed the paper statements, actual MSC construction and source condition.
+    The project builds and passes its axiom audit. Comparator accepts the Solution in Lean,
+    NanoDa and verified Con-Ron.
+alignment:
+  namespace: QuartetReplicationChallenge
+  statements:
+  - source: 'Theorem 1: finite energy envelope and strictness'
+    lean: QuartetReplicationChallenge.weighted_energy_le
+    module: QuartetReplication.Solution
+    status: verified
+    additional:
+    - weighted_energy_lt
+    - weighted_gap_identity
+  - source: 'Theorem 2: common-core mixture and inflation'
+    lean: QuartetReplicationChallenge.mixture_energy
+    module: QuartetReplication.Solution
+    status: verified
+    additional:
+    - mixture_coordinate_mean
+    - mixture_coordinate_energy
+    - inflation_bounds
+    - effective_replication_bound
+  - source: 'Lemma 3: holding-time product and conditional bound'
+    lean: QuartetReplicationChallenge.kingmanMGF_closed
+    module: QuartetReplication.Solution
+    status: verified
+    additional:
+    - conditional_survival_bound
+    - finite_stem_tail
+  - source: 'Theorem 4: complete finite four-stem reduction'
+    lean: QuartetReplicationChallenge.four_stem_weighted_bounds
+    module: QuartetReplication.Solution
+    status: verified
+    additional:
+    - explicit_stem_length
+  - source: 'Lemma 5: disjoint taxa and graft restriction'
+    lean: QuartetReplicationChallenge.prune_graft
+    module: QuartetReplication.Solution
+    status: verified
+    additional:
+    - quartet_card
+    - quartet_disjoint
+  - source: 'Proposition 6: finite calibration identities'
+    lean: QuartetReplicationChallenge.simultaneous_coupling
+    module: QuartetReplication.Solution
+    status: verified
+    additional:
+    - test_mixture_error
+    - replicated_log_score
+    - replicated_contrast
+  unformalized: Section 3 actual-MSC interpretation and supremum theorem; scope intentionally
+    partial.

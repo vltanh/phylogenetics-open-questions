@@ -1,0 +1,120 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\title{A local gene-order likelihood for PrIME-GSR with hidden duplications}
+\author{Formal Phylogenetics research draft}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We extend the duplication--loss and relaxed-clock model of PrIME-GSR by attaching a signed local gene-order mark to every copy of a focal family. Along a lineage, inversions change the mark. At a duplication one child inherits the mark and the other draws a new context. A hidden duplication can change the mark of the sole surviving lineage, so ordinary inversion pruning on the reconstructed tree omits a contribution. We obtain a closed-form correction from the original scalar one-lineage propagator, then lift PrIME-GSR's reconciliation-time dynamic program. The original sequence-only model is the marginal obtained by omitting all order observations.
+\end{abstract}
+
+\section{A local-order extension of GSR}
+{\AA}kerborg et al. combine a duplication--loss process inside a known dated species tree \(S\), a relaxed substitution clock and a sequence likelihood. They integrate over gene duplication times and retain a distribution on gene trees. Their discussion asks to incorporate gene order, with a probabilistic inversion model as a possible starting point~\cite[Eq.~(1) and p.~5719]{akerborg}. The time variable below is elapsed evolutionary time in the species tree. The substitution-length and rate factors from the original likelihood keep their own arguments.
+
+For one focal gene family, let \(A\) be a finite set of contexts. One choice of \(A\) consists of signed permutations of a focal token and a fixed set of uniquely named local markers. An interval inversion reverses the corresponding subword and flips the signs. With fixed rates for the interval reversals, inversions define a continuous-time Markov chain \(Q\) on \(A\). Each reversal is an involution, so in the equally rated model the uniform distribution is stationary. This is the conventional signed-order inversion representation~\cite{larget}.
+
+Every living copy carries a context. The birth and loss rates \(\lambda,\mu\) are independent of the context, as are the substitution clock and the sampling rule. At a species split, both child lineages start in the current context. At a duplication, designate the retaining child by a fair coin and reset the other context to an independent draw from a probability vector \(\pi\). We assume \(\pi Q=0\) and may use a different context generator on each species branch, with the same \(\pi\). At an observed tip \(v\) the order-data contribution \(g_v(a)\) is a conditional probability under an observation model with true context \(a\). Exact observations use indicators. Missing observations use \(g_v\equiv1\). Conditional on the complete family history, sequence observations and context observations are generated independently. These are single-family local-order assumptions. They do not impose joint consistency on overlapping neighborhoods of different families.
+
+\section{The marked one-lineage propagator}
+Consider a species branch segment ending at a boundary \(y\) and of duration \(t\) extending back from \(y\). Let \(\epsilon(u)\) be the probability that a lineage at age \(u\) measured back from \(y\) leaves no sampled descendant, with \(\epsilon(0)=\epsilon_y\) determined by the species tree below \(y\).
+Define \(F(u)_{ab}\) to be the sum of birth--death weights with initial context \(a\), one distinguished boundary lineage of context \(b\), and all other boundary lineages destined to go extinct. Each possible choice of distinguished lineage contributes one summand. No extinction condition is assigned to that distinguished lineage, because its contribution is supplied by the downstream recursion. This is the marked counterpart of the original \(p_{11}\) in {\AA}kerborg et al., p.~5716.
+
+Write \(P(u)=e^{uQ}\), \(J_{ab}=\pi_b\), and \(h(u)=\lambda\int_0^u\epsilon(v)\,dv\).
+\begin{theorem}[Closed form for a species segment]
+For a segment with constant parameters,
+\[
+ F(u)=p_{11}(u)\left[e^{-h(u)}P(u)+(1-e^{-h(u)})J\right],\qquad
+ h(u)=\frac{\log p_{11}(u)+(\lambda+\mu)u}{2}.
+\]
+Thus \(F(u)/p_{11}(u)\) is a stochastic matrix and uses only the ordinary inversion transition, the stationary background and the original scalar propagator.
+\end{theorem}
+\begin{proof}
+A first-event decomposition gives
+\(\epsilon'=\mu-(\lambda+\mu)\epsilon+\lambda\epsilon^2\).
+On the distinguished lineage, an initial inversion is represented by \(QF\). The waiting term contributes \(-(\lambda+\mu)F\). An initial duplication has two ordered choices for the child with a distinguished descendant. The other child goes extinct with probability \(\epsilon(u)\), irrespective of its mark. Marginalizing a single child of the duplication kernel gives \((I+J)/2\) for either child. The differential equation and boundary condition are therefore
+\[
+ F'=\left[Q-(\lambda+\mu)I+\lambda\epsilon(u)(I+J)\right]F,\qquad F(0)=I.
+\]
+The same first-event reasoning gives \(p_{11}'=(-(\lambda+\mu)+2\lambda\epsilon)p_{11}\) and \(p_{11}(0)=1\). This also follows by taking row sums. Consequently \(K=F/p_{11}\) satisfies \(K'=[Q+\lambda\epsilon(u)(J-I)]K\). Since \(Q\) has zero row sums and \(\pi Q=0\), we have \(QJ=JQ=0\), and \(J^2=J\). The coefficient matrices commute. Exponentiating gives \(K=P(u)[e^{-h}I+(1-e^{-h})J]\), and \(P(u)J=J\). Integrating the scalar differential equation gives the stated expression for \(h\).
+\end{proof}
+
+For a direct scalar computation set \(r=\lambda-\mu\), \(w=1-\epsilon_y\),
+\[
+ d(u)=1+\lambda w\int_0^u e^{rv}\,dv,\qquad
+ 1-\epsilon(u)=\frac{w e^{ru}}{d(u)}.
+\]
+The latter expression solves the logistic equation for survival. Differentiating the extinction probability by its boundary value \(\epsilon_y\) sums over choices of the distinguished boundary lineage and gives \(p_{11}=e^{ru}/d(u)^2\). Equivalently, this expression solves the scalar equation above with the same initial value. Thus \(e^{-h}=d(u)e^{-\lambda u}\). The integral is \(u\) when \(r=0\) and \((e^{ru}-1)/r\) otherwise. This expression also covers zero birth or loss rates and either boundary extinction extreme.
+
+For more general normalized ordered duplication kernels \(B(a,b,c)\), let \(B_L\) and \(B_R\) be its two marginal transition matrices. The same argument gives \(F'=[Q-(\lambda+\mu)I+\lambda\epsilon(B_L+B_R)]F\), with unchanged row sums. The closed form above uses the symmetric inherit-or-reset kernel. General kernels require a matrix differential equation.
+
+\begin{corollary}[Effect of ignoring hidden duplications]
+For an edge segment and any starting mark \(a\), the total variation distance between the correct conditional endpoint law and pure inversion evolution is
+\[
+ (1-e^{-h})\,\|P(u)_{a,\cdot}-\pi\|_{\mathrm{TV}}.
+\]
+On a fixed reconciled gene tree, the discrepancy between the joint tip laws is at most
+\(1-\exp(-\sum_i h_i)\), where the sum ranges over its one-lineage segments. Both laws use the same duplication kernels at visible nodes.
+\end{corollary}
+\begin{proof}
+The edge identity follows by subtraction. Couple each segment through its pure inversion component of weight \(e^{-h_i}\), keeping the continuing marks equal on this event whenever their inputs agree. Share visible-node transitions while states agree. The independent component choices give probability \(\exp(-\sum_i h_i)\) of a coupling using only the common components. The tip-data discrepancy is at most the coupling disagreement probability.
+\end{proof}
+In particular, if \(Q=0\) and \(h>0\), a previously absent mark \(b\) can appear with probability \((1-e^{-h})\pi_b\) on a reconstructed branch with no visible events. An unmarked inversion-only transition on that branch would assign probability zero to this change.
+
+\section{An exact lift of the GSR time-grid sum}
+In the original calculation, \(s(x,y,u)\) is the weight for the planted gene subtree at \(u\), with the parent lineage starting at grid location \(x\) and the event at \(u\) placed at \(y\). Cases 1--6 of the published recurrence distinguish sampled genes, true speciations, visible duplications, propagation across ordinary grid points, and passage through a species split with one side extinct~\cite[pp.~5716--5717]{akerborg}. Let \(z\) denote the local order observations. For fixed gene topology \(G\), substitution lengths \(\ell\), and other parameters \(\theta\), retain every legal time-grid placement and all original scalar factors. Then make the following changes.
+\begin{enumerate}
+\item Replace the tip value \(1\) by \(g_v(a)\).
+\item Replace an original one-lineage traversal by its original scalar factor times
+      \(H\mapsto K H\), using the kernel above. Along a path of species segments compose their kernels in chronological order. At an extinct sister side of a species split, keep the original extinction factor. The mark passes through the split unchanged.
+\item At a true speciation take the pointwise product of the two child vectors. Use the original admissible child placement sets on the left and right species branches.
+\item At a visible duplication replace the scalar product of its child sums by the vector
+\[
+  a\longmapsto \frac{L(a)\langle\pi,R\rangle+R(a)\langle\pi,L\rangle}{2}.
+\]
+      Multiply by the same original duplication event weight, including the factor \(2\lambda\) where used by the source convention.
+\item Keep the original sums over placements, including the relaxed-clock weights, and average the resulting root vector with the founder-context distribution.
+\end{enumerate}
+One can implement a transfer in the original incremental form, multiplying each scalar transfer factor by a mark kernel, or collapse transfers between specified locations on the unique species path. When collapsing them, count the incoming gene edge's clock factor once using its total elapsed time. The reference implementation accepts the collapsed transfer weights and legal placements.
+
+\begin{theorem}[Time-grid correctness and marginalization]
+The lifted program computes the joint duplication--loss, clock and order weight on the original finite time grid. Multiplying by the original substitution likelihood yields the joint sequence and order likelihood at the fixed MCMC state. Summing over possible observed order data gives the original GSR sequence-state likelihood. The same identity holds with every order observation missing. For cached transfer kernels on \(q=|A|\) states the propagation cost is \(O(q^2)\) per original scalar transfer term, and the additional work for each paired child event after its child sums is \(O(q)\).
+\end{theorem}
+\begin{proof}
+For any fixed placement, species branches carrying the single retained lineage have the tilted distributions already summed by \(F\), and branch factors for extinct lineages do not depend on the mark. Conditional on mark and placement, child histories are independent after sampling the two starting marks according to the event kernel. The tip, propagation and visible-node expressions therefore give the conditional sum over all marks by induction on the planted subtrees. Distributing the unchanged scalar sums over this calculation sums the same terms over all compatible placements. The substitution factor depends on \(G,\ell\) as in the original probability and multiplies the result. Every transition, duplication and observation kernel is normalized. Summing the observation probabilities yields all-one tip vectors, on which the mark factors reduce to the original scalar recurrence. With a finite context space the contraction at an edge is a matrix--vector product. The visible duplication expression uses two dot products and a pointwise combination.
+\end{proof}
+Consequently one may use the original proposal mechanisms with the joint weight in the Metropolis--Hastings ratio, or retain the same state space and additionally infer context parameters with priors and proposals. Exactness here is relative to the existing finite grid. The original discretization of duplication times is still required. The costs above exclude construction or numerical evaluation of the inversion kernels. For fixed-size windows this is a bounded state-space cost, but the state space of full signed orders grows factorially with the window size.
+
+\section{Prior work and verification}
+Semeria, Tannier and Gu\'eguen give a likelihood for adjacencies of two already reconciled gene families, with duplication inheritance rules and fixed input trees~\cite{semeria}. Binary-state diversification and more general multitype birth--death models use first-event equations for marked sampled trees~\cite{maddison,stadler}; the scalar extinction and asymmetric retaining/redrawn child roles have direct analogues there. Here the stationary background gives the closed-form kernel in terms of the GSR propagator, and the lifted time grid handles uncertain placements, gene order and sequences together. PrIME-DLRS, the published later implementation of the original family model, takes a species tree and a sequence alignment~\cite{dlrs}. We supply an interface-level recurrence and executable reference code for the stated context model. The original binaries have no added synteny option in this work. Joint neighborhood constraints across families and empirical model calibration remain open.
+
+The checks cover 108 two-state first-event systems by independent numerical integration, a pure-birth explicit series over boundary descendant counts, all 48 signed orders of three tokens, and exact rational comparison against enumeration of placements and hidden states on a small time grid. The rational test sums all eight tip mark patterns and recovers the direct scalar likelihood. The Lean draft states finite-state normalization, the algebra and differential target for the stationary reset formula, and finite time-grid marginalization. Derivation of the birth--death first-event equations and runtime bounds are given in the manuscript. Compilation is deferred.
+
+\paragraph{Credits.} {\O}rjan {\AA}kerborg, Bengt Sennblad, Lars Arvestad and Jens Lagergren formulated the question and developed GSR. The-Anh Vu-Le directed this research. OpenAI Codex derived the extension and drafted the manuscript, checks and Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{akerborg} {\O}. {\AA}kerborg, B. Sennblad, L. Arvestad and J. Lagergren.
+Simultaneous Bayesian gene tree reconstruction and reconciliation analysis. \emph{PNAS} 106 (2009), 5714--5719.
+\href{https://doi.org/10.1073/pnas.0806251106}{doi:10.1073/pnas.0806251106}.
+\bibitem{larget} B. Larget, D. L. Simon and J. B. Kadane.
+Bayesian phylogenetic inference from animal mitochondrial genome arrangements. \emph{JRSS B} 64 (2002), 681--693.
+\href{https://doi.org/10.1111/1467-9868.00356}{doi:10.1111/1467-9868.00356}.
+\bibitem{semeria} M. Semeria, E. Tannier and L. Gu\'eguen.
+Probabilistic modeling of the evolution of gene synteny within reconciled phylogenies.
+\emph{BMC Bioinformatics} 16 (2015), S5. \href{https://doi.org/10.1186/1471-2105-16-S14-S5}{doi:10.1186/1471-2105-16-S14-S5}.
+\bibitem{maddison} W. P. Maddison, P. E. Midford and S. P. Otto.
+Estimating a binary character's effect on speciation and extinction. \emph{Systematic Biology} 56 (2007), 701--710.
+\href{https://doi.org/10.1080/10635150701607033}{doi:10.1080/10635150701607033}.
+\bibitem{stadler} A. MacPherson, S. Louca, A. McLaughlin, J. B. Joy and M. W. Pennell.
+Unifying phylogenetic birth--death models in epidemiology and macroevolution.
+\emph{Systematic Biology} 71 (2022), 172--189.
+\href{https://doi.org/10.1093/sysbio/syab049}{doi:10.1093/sysbio/syab049}.
+\bibitem{dlrs} J. Sj\"ostrand, B. Sennblad, L. Arvestad and J. Lagergren.
+DLRS: gene tree evolution in light of a species tree. \emph{Bioinformatics} 28 (2012), 2994--2995.
+\href{https://doi.org/10.1093/bioinformatics/bts548}{doi:10.1093/bioinformatics/bts548}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,22 @@
+import MultiParent.Main
+import MultiParent.Solution
+
+#print axioms MultiParent.distance_eq_summary
+#print axioms MultiParent.sameDistances_iff_summary_eq
+#print axioms MultiParent.probabilityFiber_iff
+#print axioms MultiParent.fiber_realization
+#print axioms MultiParent.complete_fiber
+#print axioms MultiParent.known_probabilities_identify
+#print axioms MultiParent.transfer_in_fiber
+#print axioms MultiParent.transfer_distinct
+#print axioms MultiParent.transfer_parameters_distinct
+#print axioms MultiParent.identifiable_iff_sampling
+#print axioms MultiParent.scaffold_pendant_inverse
+#print axioms MultiParent.scaffold_child_inverse
+#print axioms MultiParent.scaffold_identifiable
+#print axioms MultiParentChallenge.scaffold_pendant_inverse
+#print axioms MultiParentChallenge.scaffold_child_inverse
+#print axioms MultiParentChallenge.scaffold_identifiable
+#print axioms MultiParentChallenge.sameDistances_iff_summary_eq
+#print axioms MultiParentChallenge.complete_fiber
+#print axioms MultiParentChallenge.identifiable_iff_sampling

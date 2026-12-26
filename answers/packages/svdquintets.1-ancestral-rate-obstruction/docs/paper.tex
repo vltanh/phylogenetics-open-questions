@@ -1,0 +1,443 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\Flat}{\operatorname{Flat}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\title{An ancestral-rate obstruction to quintet rank tests}
+\author{The-Anh Vu-Le}
+\date{Research draft, 29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The rank-ten characterization underlying SVDQuartets has been proposed for
+five-taxon species-tree inference under a relaxed molecular clock. We give
+an exact obstruction under the multispecies coalescent and stationary JC69:
+changing the mutation rate on one ancestral population makes a genuine
+$2\mid3$ split have full flattening rank sixteen. Every population has the
+same positive coalescence rate; all durations and mutation rates are positive.
+The witness is certified by four explicit rational Fourier minors, and its
+literal site-pattern flattening has the same rank. The obstruction persists
+on an open parameter region and implies a structural classification: for
+five or more taxa, under freely varying population-specific JC rates, a
+two-leaf flattening is generically rank ten for a rooted cherry and rank
+sixteen otherwise. In particular, a valid unrooted cherry need not have
+rank ten. All quartet marginalizations of the witness retain the correct
+rank-ten condition. This settles the unrestricted population-rate version
+of catalogue question \code{svdquintets.1}, without claiming inconsistency of
+the SVDquintets score-based algorithm itself. The pinned Lean build and
+axiom audit passed for all 32 configured targets.
+\end{abstract}
+
+\section{The question and its precise scope}
+
+\paragraph{Research status: Claimed.}
+We claim a negative answer to the rank-characterization question for the
+explicit population-specific relaxed-clock model, including internal-rate
+variation, stated below. Every nontrivial split on five taxa has a
+two-leaf side and a three-leaf side. Score-based estimator consistency is
+a separate question.
+
+The flattening-rank framework for SVDQuartets uses a rank-ten threshold
+for a valid quartet split \cite{ck,testing}. Richards proposed SVDquintets after computing
+five-taxon site-pattern probabilities under JC69, the multispecies
+coalescent (MSC), and a relaxed molecular clock \cite{quintets}. The
+catalogue records as open whether the corresponding rank characterization
+holds for five taxa. The preprint's public abstract describes the rank
+evidence as empirical. Its full text was not retrievable during the present
+source audit, so we do not attribute additional model restrictions or a
+specific implementation failure to that paper.
+
+We treat the ordinary population-specific relaxed-clock model: every
+population, including an ancestral population, may have its own positive
+constant mutation rate. This is explicitly the relaxed-clock framework of
+Richards' preceding work: the four-taxon formulation has separate rates
+on internal as well as pendant populations \cite{richards,thesis}.
+The counterexample changes only one internal population rate. Thus it
+addresses this model, rather than a terminal-edge-only relaxation.
+
+The distinction between rooted and unrooted cherries is essential.
+An unrooted quartet split always has a rooted cherry on at least one side;
+this fact underlies the exchangeability proof of its rank bound
+\cite{symmetry}. For the rooted quintet
+\[
+        T=(a,(b,(c,(d,e)))),
+\]
+the valid split $ab\mid cde$ has no rooted cherry on its two-leaf side.
+The rooted cherry $de$ reduces the number of distinct columns on the other
+side, but does not bound a $16\times64$ flattening by ten.
+
+The new result is an exact MSC witness, its open-region and generic
+consequences, and the resulting rank classification. Fourier changes of
+basis, cherry exchangeability, MSC sampling consistency, and standard
+quartet rank results are background. A positive SVD score on a true split
+alone does not prove that a false split has a smaller score; no such
+algorithmic inconsistency is asserted here.
+
+\section{Model and an exact charged-lineage calculation}
+
+There is one sampled sequence per leaf of a rooted binary species tree.
+Leaves have time zero and internal node ages increase strictly toward the
+root. On population $e$, pairs of gene lineages coalesce at rate $c_e>0$.
+The population above the root continues indefinitely. Substitutions follow
+stationary JC69, with decay rate $r_e>0$ on population $e$; the ordinary
+JC mutation rate is $3r_e/4$. All lineages in a population experience its
+rate. These are fixed population parameters, not random rate mixtures.
+
+Identify the four states with $G=\mathbb Z_2^2$, represented by $0,1,2,3$;
+write $\oplus$ for bitwise XOR. The Fourier coordinate indexed by leaf
+charges $g_1,\ldots,g_n\in G$ is zero unless their XOR is zero. Conditional
+on a gene tree, a nonzero charge on a lineage contributes decay at rate
+$r_e$; two charges merge by XOR when their lineages coalesce. This follows
+directly from the three identical nontrivial JC eigenvalues. The root's
+uniform state distribution kills a final nonzero charge.
+
+Zero-charge lineages may be omitted: their merger with a charged lineage
+does not change the charge, and Kingman's pair rate among the remaining
+lineages is unchanged. The independent numerical check supplied with the
+package retains all labeled zero-charge lineages and verifies the same
+calculation.
+
+For the exact witness, $c_e=1$ everywhere. A charge state is a triple
+$s=(n_1,n_2,n_3)$ counting nonzero charges, with $k=n_1+n_2+n_3$.
+Its six possible transition types are
+\[
+\begin{array}{c|c|c}
+\text{pair}&\text{new state}&\text{multiplicity}\\\hline
+i,i&s-2e_i&\binom{n_i}{2}\quad (i=1,2,3)\\
+i,j&s-e_i-e_j+e_{i\oplus j}&n_i n_j\quad (1\leq i<j\leq3).
+\end{array}
+\]
+Only positive multiplicities are included. Write $m(s,s')$ for these rates
+and
+\[
+             \lambda_r(s)=\binom{k}{2}+rk.
+\]
+The root factor $F$ satisfies
+\begin{equation}
+ F(0)=1,\qquad
+ F(s)=\frac{\sum_{s'}m(s,s')F(s')}{\lambda_1(s)}\quad(k>0).
+ \label{eq:root}
+\end{equation}
+For an arbitrary terminal function $f$, let $U_{r,t}f(s)$ denote propagation
+through a population of duration $t$ and decay rate $r$. Conditioning on
+the first coalescence gives
+\begin{equation}
+ U_{r,t}f(s)=e^{-\lambda_r(s)t}f(s)+
+ \sum_{s'}m(s,s')\int_0^t e^{-\lambda_r(s)u}
+                  U_{r,t-u}f(s')\,du.\label{eq:edge}
+\end{equation}
+These are exact continuous-time MSC formulas, not time discretizations.
+
+Every positive transition decreases $k$ by one or two. Consequently,
+recursion terminates, and all exponents in the child expression have
+smaller exit rates than the current one. If a child term is
+$v e^{-bt}$ and the current exit rate is $a>b$, its contribution to
+\eqref{eq:edge} is exactly
+\begin{equation}
+       mv\frac{e^{-bt}-e^{-at}}{a-b}.\label{eq:convolution}
+\end{equation}
+No denominator vanishes. Five recursive steps suffice for five leaf
+charges. At integer rates and $t=\log2$, every exponential in this
+calculation is a rational power of $1/2$. Equations
+\eqref{eq:root}--\eqref{eq:convolution} thus give a finite exact rational
+algorithm.
+
+\section{One altered ancestral rate gives full rank}
+
+\begin{theorem}[Positive-parameter witness]\label{thm:witness}
+Take $T=(a,(b,(c,(d,e))))$ with internal ages $t_i=i\log2$ for
+$i=1,2,3,4$, ordered from the $de$ ancestor to the root.
+Set every pair coalescence rate to one.
+Set every JC decay rate to one, except the finite population ancestral to
+$\{b,c,d,e\}$, whose decay rate is two. Then the literal site-pattern
+flattening for the genuine split $ab\mid cde$ has rank sixteen.
+\end{theorem}
+
+\begin{proof}
+The pendant durations, in units of $\log2$, are $(4,3,2,1,1)$.
+Their Fourier attenuations are nonzero. Factoring them from rows and
+columns does not change rank. Write $q(a,b,c,d,e)$ for the resulting
+reduced Fourier moment. It is zero for nonzero total XOR. Otherwise it
+is obtained by the following fully specified use of \eqref{eq:edge}:
+start with charges $d,e$; propagate for $\log2$ at rate one; add $c$;
+propagate for $\log2$ at rate one; add $b$; propagate for $\log2$ at
+rate two; add $a$; apply \eqref{eq:root}.
+
+Group rows and columns by their total charge $h$. For $h=0$, choose rows
+$(0,0),(1,1),(2,2),(3,3)$ and columns
+$(0,0,0),(0,1,1),(0,2,2),(0,3,3)$. The resulting block is
+\[
+B_0=\begin{pmatrix}
+1&A&A&A\\ B&C&D&D\\ B&D&C&D\\ B&D&D&C
+\end{pmatrix},\qquad
+A=\frac{5089}{15360},\ B=\frac1{12},\
+C=\frac{16001}{573440},\ D=\frac{1142353}{41287680}.
+\]
+For $h=1$, choose rows
+$(0,1),(1,0),(2,3),(3,2)$ and columns
+$(0,0,1),(0,2,3),(1,1,1),(1,2,2)$. The block is
+\begingroup\small
+\[
+B_1=\begin{pmatrix}
+\frac{49}{960}&\frac{1537}{61440}&\frac{6856349}{183500800}&\frac{1368326711}{39636172800}\\[3pt]
+\frac1{48}&\frac{377}{36864}&\frac{629641}{41287680}&\frac{13972531}{990904320}\\[3pt]
+\frac{17}{2304}&\frac{156193}{41287680}&\frac{107043449}{19818086400}&\frac{67356701}{13212057600}\\[3pt]
+\frac{17}{2304}&\frac{156193}{41287680}&\frac{107043449}{19818086400}&\frac{101045009}{19818086400}
+\end{pmatrix}.
+\]
+\endgroup
+For $h=2,3$, apply the permutation interchanging nonzero charges $1$ and
+$h$ to the $h=1$ row and column lists. JC symmetry gives the same block
+$B_1$. Off-diagonal charge blocks are zero. The selected $16\times16$
+minor is therefore a block diagonal matrix with blocks $B_0,B_1,B_1,B_1$.
+
+Direct exact arithmetic gives
+\begin{align*}
+ \det B_0&=\frac{160296856817}{7038197350156940083200}>0,\\
+ \det B_1&=\frac{27403040569}{11119547447836518824017920000}>0.
+\end{align*}
+The minor is nonzero, so the reduced Fourier flattening has rank sixteen.
+The proof source recomputes all its entries from the charged recurrences;
+it does not assume the displayed blocks.
+
+Finally, the ordinary site-pattern flattening is the inverse Walsh transform
+\[
+ P_{ab\mid cde}=4^{-5}(H\otimes H)\,Q_{ab\mid cde}\,
+                         (H\otimes H\otimes H),
+\]
+where $H_{g,x}=(-1)^{g\cdot x}$ and $Q$ includes the positive pendant
+factors. Since $H$ is invertible, the literal site-pattern flattening has
+the same rank.
+\end{proof}
+
+The exact diagnostic independently computes all $1024$ Fourier entries by
+a forward individual-charge implementation, then computes all $1024$
+site probabilities by inverse Walsh transformation. They are strictly
+positive and sum to one. It verifies that every two-leaf flattening except
+$de\mid abc$ has rank sixteen, while $de\mid abc$ has rank ten. Setting
+the sole changed rate back to one gives rank ten for both valid quintet
+splits. Every four-taxon marginal of the witness has rank ten on its correct
+quartet split. These are checks supporting the theorem, not additional
+assumptions of its proof.
+
+\begin{corollary}[Open and generic failure]\label{cor:generic}
+For the rooted caterpillar topology and freely varying positive
+population-specific JC rates, the valid $ab\mid cde$ flattening has rank
+sixteen on a nonempty open set and for generic parameter values.
+\end{corollary}
+\begin{proof}
+The displayed minor is continuous and nonzero at the witness, proving the
+open-set statement. More strongly, each Fourier coordinate is real analytic
+in positive population parameters and allowed node ages. To see this directly,
+replace $\lambda_r(k)$ by $c\binom{k}{2}+rk$ and $m$ by $cm$ in the finite
+recurrences. Their denominators remain nonzero and every operation is a
+finite sum, product, quotient or exponential. The same holds for the
+minor. A nonzero real-analytic function on the connected positive parameter
+domain has a zero set of measure zero \cite{mityagin}. Outside it, rank is sixteen.
+\end{proof}
+
+\section{Which two-leaf splits retain rank ten?}
+
+\begin{lemma}[Rooted cherries and marginalization]\label{lem:structure}
+For any number of taxa, a rooted cherry $\{a,b\}$ has flattening rank at
+most ten under population-specific JC rates. Separately, marginalizing
+taxa on one side of a flattening cannot increase its rank.
+\end{lemma}
+\begin{proof}
+Remove the two invertible pendant JC transitions. The two lineages then
+enter their common ancestral population simultaneously, so relabeling them
+leaves the full joint distribution unchanged. Rows $(i,j)$ and $(j,i)$
+are equal. There are four diagonal and six unordered off-diagonal row
+types, giving rank at most ten. Restoring the pendant transitions multiplies
+by an invertible Kronecker product and preserves rank. This is the usual
+cherry-exchangeability argument \cite{symmetry}.
+
+If a flattening $M$ has columns indexed by $(j,k)$, summing over $k$ gives
+$M K$, where $K_{(j,k),j'}=1_{j=j'}$. Hence
+$\rank(MK)\leq\rank(M)$. In particular, a marginal with full row rank
+forces the full matrix to have full row rank.
+\end{proof}
+
+\begin{theorem}[Generic rank classification]\label{thm:classification}
+Fix a rooted binary species-tree topology on $n\geq5$ leaves, and allow
+arbitrary positive population-specific JC decay rates, positive population
+coalescence rates and positive admissible branch durations. For each pair
+$\{a,b\}$, the $16\times4^{n-2}$ flattening generically has rank
+\[
+\begin{cases}
+10,&\text{if }\{a,b\}\text{ is a rooted cherry},\\
+16,&\text{otherwise}.
+\end{cases}
+\]
+The exceptional sets for all pairs can be excluded simultaneously.
+In particular, among valid unrooted two-leaf splits, rank ten generically
+detects precisely those whose pair is also a rooted cherry.
+\end{theorem}
+\begin{proof}
+For a rooted cherry the upper bound follows from Lemma~\ref{lem:structure}.
+Retain any two other leaves $c,d$, and consider the two possible rooted
+quartet shapes up to relabeling within pairs: $((a,b),(c,d))$ and
+$(((a,b),c),d)$. In the balanced shape let the two cherries have ages
+$\log 2$ and $2\log 2$ respectively and the root have age $3\log 2$.
+In the pectinate shape use the same three ages in increasing order. Set
+all coalescence and JC decay rates to one. On each side of the quartet
+Fourier flattening select the ten charge pairs $(x,y)$ with $x\leq y$.
+Their total charges split the $10\times10$ minor into one $4\times4$ block
+and three $2\times2$ blocks. Equations~\eqref{eq:root}--\eqref{eq:edge},
+including pendant factors, give the following exact block determinants:
+\[
+ \begin{array}{lcc}
+ & \text{charge zero} & \text{each nonzero charge} \\
+ \text{balanced} & 1/59373627899904000 & 1/125829120 \\
+ \text{pectinate} & 1/14495514624000 & 1/7864320
+ \end{array}
+\]
+The accompanying exact verifier recomputes both minors. Extend the quartet
+parameters to the original topology by subdividing paths with positive
+durations and preserving rates on their pieces. MSC sampling consistency
+and Lemma~\ref{lem:structure} give rank at least ten in the full flattening.
+
+If $\{a,b\}$ is not even an unrooted cherry, some quartet containing them
+has a different split. The standard generic rank-sixteen result for an
+incorrect quartet flattening \cite{symmetry} gives a full-rank marginal,
+and the same argument lifts it.
+
+It remains to consider an unrooted cherry that is not rooted. The root
+must lie on the pendant side of one of its two leaves, so, after swapping
+$a,b$ if needed, the rooted tree is $(a,(b,R))$. Because $n\geq5$, the
+subtree $R$ has at least three leaves. Choose three of them, labeled so
+that the induced rooted triple is $(c,(d,e))$. The resulting five-taxon
+restriction is exactly the topology of Theorem~\ref{thm:witness}.
+
+Extend the witness to the full tree by assigning positive heights to the
+additional nodes between the selected heights and keeping the same rates
+on every subdivided selected path. Omitted lineages have no effect on the
+selected marginal by MSC sampling consistency. Its two-leaf flattening
+has rank sixteen, and Lemma~\ref{lem:structure} lifts this rank to the
+full flattening. Thus a nonzero sixteen-minor exists for this topology.
+The analytic argument of Corollary~\ref{cor:generic} gives each generic
+claim. There are finitely many pairs, so the union of exceptional zero
+sets still has measure zero.
+\end{proof}
+
+For five taxa this gives a simple distinction. A rooted topology with two
+rooted cherries has the expected two rank-ten valid splits. A rooted
+caterpillar has only one rooted cherry: one valid split has rank ten and
+the other is generically full rank. The four-taxon exception is explained
+by the complementary pair, which is a rooted cherry whenever the first
+pair is not. The obstruction therefore appears at the smallest possible
+number of taxa.
+
+\section{Formal verification and scope}
+
+The Lean development starts with charge counts, the six Kingman merger
+multiplicities, the root recurrence, and the evaluated first-event
+convolution. It evaluates the three finite populations before exhibiting
+the minor. The finite rational equality between the model and the selected
+block matrix is a proof target in its own right. No nonzero minor or
+rank condition is a model hypothesis.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.69\textwidth}}
+\toprule
+Paper claim & Principal Lean declarations\\
+\midrule
+Theorem~\ref{thm:witness}, model calculation &
+\code{model\_minor\_eq\_certificate}, \code{certificate\_zero\_det},
+\code{certificate\_one\_det}, \code{model\_minor\_det\_ne\_zero}\\
+Theorem~\ref{thm:witness}, literal site patterns &
+\code{reduced\_flat\_rank\_sixteen}, \code{actual\_fourier\_rank\_sixteen},
+\code{site\_flattening\_rank\_sixteen}\\
+Corollary~\ref{cor:generic}, openness &
+\code{nonzero\_minor\_near}, \code{full\_rank\_near}\\
+Corollary~\ref{cor:generic}, density &
+\code{analytic\_nonzero\_dense}, \code{analytic\_full\_rank\_dense};
+the parameterized minor's analyticity is an explicit input.\\
+Lemma~\ref{lem:structure} &
+\code{symmetric\_pair\_rank\_le\_ten},
+\code{cherry\_with\_leaf\_channels\_rank\_le\_ten},
+\code{marginal\_as\_product}, \code{marginal\_rank\_le}\\
+Theorem~\ref{thm:classification}, matrix implication &
+\code{full\_rank\_lifts\_from\_marginal};
+the tree restriction and genericity arguments use the external background
+listed below.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The standard stochastic interpretation of the charged process, evaluation
+of its first-event density integral, MSC sampling consistency, JC Fourier
+diagonalization, elementary tree restriction/extension facts, known quartet
+rank results, and the zero-set theorem for real-analytic functions are
+external mathematical background. The Lean development verifies the exact
+closed model computation, the real rank conclusion, pendant and Walsh
+transport, the cherry dimension bound, explicit marginalization, and
+neighborhood persistence. It also proves density of full rank from one
+witness and an analytic minor, through Mathlib's analytic identity principle.
+It does not formalize a full random genealogy,
+the graph-theoretic classification or an analytic measure-zero theory from
+first principles. This boundary is also recorded in the proof map.
+
+Two exact implementations agree on all Fourier coordinates: one propagates
+individual charges forward; the other evaluates the count-state
+first-event recursion backward. The package also supplies an independently
+written full labeled-partition CTMC check using matrix exponentials,
+retaining zero-charge lineages. It agrees on all 256 total-charge-zero
+coordinates of both the witness and its clock control, with maximum
+absolute difference $2.23\times10^{-16}$. Exact elimination checks the
+literal site-pattern ranks, the displayed rational determinants and the
+quartet marginals.
+
+The library and independent Solution build with the pinned Lean and
+Mathlib revisions. All 32 configured targets passed the axiom audit. The
+exact certificate is evaluated in the Lean kernel. Local Comparator
+replay passed with NanoDa disabled. The Challenge module contains
+intentional placeholders. NanoDa replay, external Palomar submission and
+human expert review are pending.
+
+This work does not compare population SVD scores or prove inconsistency of
+SVDquintets' topology selection. It does not invalidate SVDQuartets, and it
+does not address a model that changes only pendant rates or imposes further
+clock constraints. The rank obstruction identifies precisely why the
+unrestricted rank-ten extension needs additional assumptions.
+
+\paragraph{Credits.}
+The-Anh Vu-Le directed the work. OpenAI Codex drafted the mathematics,
+Lean source, exact calculations and manuscript; coordinating agents supplied
+independent source and model checks. No original author was contacted or
+endorsed this draft.
+
+\clearpage
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{ck} J. Chifman and L. Kubatko.
+Identifiability of the unrooted species tree topology under the coalescent
+model with time-reversible substitution processes, site-specific rate
+variation, and invariable sites. \emph{J. Theor. Biol.} 374 (2015), 35--47.
+\href{https://doi.org/10.1016/j.jtbi.2015.03.006}{doi:10.1016/j.jtbi.2015.03.006}.
+\bibitem{quintets} A. Richards. SVDquintets: a New Tool for Species Tree
+Inference. \emph{bioRxiv} (2022).
+\href{https://doi.org/10.1101/2022.06.01.494348}{doi:10.1101/2022.06.01.494348}.
+\bibitem{richards} A. Richards and L. Kubatko.
+Site pattern probabilities under the multispecies coalescent and a relaxed
+molecular clock: Theory and applications. \emph{J. Theor. Biol.} 542 (2022),
+111078. \href{https://doi.org/10.1016/j.jtbi.2022.111078}{doi:10.1016/j.jtbi.2022.111078}.
+\bibitem{thesis} A. Richards. \emph{New Species Tree Inference Methods Under
+the Multispecies Coalescent Model}. Ph.D. thesis, Ohio State University,
+2021, Chapter 3. \href{https://rave.ohiolink.edu/etdc/view?acc_num=osu1618507147603501}{OhioLINK: osu1618507147603501}.
+\bibitem{symmetry} E. S. Allman, C. Long and J. A. Rhodes.
+Phylogenomic models from tree symmetries.
+\href{https://arxiv.org/abs/2303.07383}{arXiv:2303.07383} (2023), Sections 2--3.
+\bibitem{testing} J. D. Mitchell, E. S. Allman and J. A. Rhodes.
+Hypothesis testing with rank conditions in phylogenetics.
+\emph{Front. Genet.} 12 (2021), 664357.
+\href{https://doi.org/10.3389/fgene.2021.664357}{doi:10.3389/fgene.2021.664357}.
+\bibitem{mityagin} B. Mityagin. The zero set of a real analytic function.
+\href{https://arxiv.org/abs/1512.07276}{arXiv:1512.07276} (2015).
+\end{thebibliography}
+\end{document}

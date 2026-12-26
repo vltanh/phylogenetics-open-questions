@@ -1,0 +1,259 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: A common atom in balanced split scores and an exponential information gap
+  description: Finite restriction and weighted Gram certificates, the Jukes–Cantor conditional collision moment
+    and common score atom, the score-only exponential sample condition, and logarithmic central-split recovery.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.ST
+  msc2020:
+  - 92D15
+  - 62F03
+  - 15A18
+sources:
+- title: A common atom in balanced split scores and an exponential information gap
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.pdf
+  relationship: formalizes
+  note: The formal library proves the numbered finite and statistical calculations. The manuscript supplies
+    their tree application.
+- title: 'Split Scores: A Tool to Quantify Phylogenetic Signal in Genome-Scale Data'
+  authors:
+  - Elizabeth S. Allman
+  - Laura S. Kubatko
+  - John A. Rhodes
+  id: doi:10.1093/sysbio/syw103
+  type: article
+  location: The split-score definition and Discussion, Detecting True Splits in a Tree, p. 634
+  relationship: background
+  note: Catalogue question allman2017.1, the score definition and original distributional question. This package
+    gives a large common atom and information-loss regime, not the full distribution.
+  author_endorsement: not-contacted
+- title: Hypothesis Testing With Rank Conditions in Phylogenetics
+  authors:
+  - Colby Long
+  - Laura Kubatko
+  id: doi:10.3389/fgene.2021.664357
+  type: article
+  location: Sections 2 and 3, SVD score and hypothesis tests
+  relationship: background
+  note: Prior rank-score tests, approximations and concentration bounds. No claim to invent those methods or
+    generic concentration inequalities.
+  author_endorsement: not-contacted
+- title: Evaluation of the Relative Performance of the Subflattenings Method for Phylogenetic Inference
+  authors:
+  - Joshua Stevenson
+  - Barbara Holland
+  - Michael Charleston
+  - Jeremy Sumner
+  id: doi:10.1007/s11538-023-01120-z
+  type: article
+  location: Sections 3.2 and 4.1, sparsity and score distributions
+  relationship: background
+  note: Subflattenings and empirical balance/sparsity results. The present lower bound is specifically for
+    the designated balanced flattening-score vector.
+  author_endorsement: not-contacted
+- title: Parsimony and the rank of a flattening matrix
+  authors:
+  - Jandre Snyman
+  - Colin Fox
+  - David Bryant
+  id: doi:10.1007/s00285-023-01875-y
+  type: article
+  location: Theorem 8, population rank
+  relationship: background
+  note: Published population rank characterization, not claimed as new.
+  author_endorsement: not-contacted
+- title: Probability Inequalities for Sums of Bounded Random Variables
+  authors:
+  - Wassily Hoeffding
+  id: doi:10.1080/01621459.1963.10500830
+  type: article
+  location: Journal of the American Statistical Association 58 (1963), 13–30
+  relationship: background
+  note: Standard bounded-variable concentration. The actual Mathlib bounded-MGF and independent-sum theorems
+    are applied in Hoeffding.lean to derive the two-sided tail and recovery bound.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Finite restriction and weighted Gram certificates, the Jukes–Cantor conditional collision moment and
+    common score atom, the score-only exponential sample condition, and logarithmic central-split recovery.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    framework: OpenAI Codex
+fidelity:
+  divergences: Lean verifies the effective compression, the Gram spectrum, finite conditional laws, the common-component
+    bound, and the recovery guarantee for bounded independent indicators. The paper gives the binary graph
+    construction, the standard JC interpretation, zero-padding invariance and the bootstrap interpretation.
+    The probability calculation uses original sampled columns before duplicates are combined.
+review:
+  status: source reviewed and kernel verified
+  reviewers:
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted all 36 scoped theorem statements.
+alignment:
+  namespace: SplitCollapse
+  statements:
+  - source: Lemma 2.1, restrictions and agreement sets
+    lean: SplitCollapse.restriction_eq_iff
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Lemma 2.1, exact certificate characterization
+    lean: SplitCollapse.separation_iff_all_restrictions
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Theorem 2.2, both split restrictions are injective
+    lean: SplitCollapse.simultaneous_sides
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Definition (1), actual real Gram matrix
+    lean: SplitCollapse.gram_hermitian
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Definition (1), ordered Gram eigenvalue bridge
+    lean: SplitCollapse.squared_spectrum_eigenvalues
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Theorem 2.2, literal count entries
+    lean: SplitCollapse.weighted_matrix_pullback
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Theorem 2.2, compressed flattening diagonalization
+    lean: SplitCollapse.observed_matrix_reindex
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Theorem 2.2, full squared singular-value multiset
+    lean: SplitCollapse.diagonal_gram_roots
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Theorem 2.2, exact weighted score
+    lean: SplitCollapse.observed_score_common
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Theorem 2.2, every eligible split simultaneously
+    lean: SplitCollapse.simultaneous_weighted_scores
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Equation (3), unweighted common score
+    lean: SplitCollapse.unit_weight_score
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Section 2, every bootstrap reweighting preserves the tie
+    lean: SplitCollapse.bootstrap_persistence
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Section 3, actual stochastic JC transitions
+    lean: SplitCollapse.jc_normalized
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Section 5, composition along a JC path
+    lean: SplitCollapse.jc_composition
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Lemma 3.1, literal four-state coincidence probability
+    lean: SplitCollapse.jc_collision_formula
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Equation (4), normalized actual ancestral/tip mixture
+    lean: SplitCollapse.pair_mixture_probability
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Equation (4), explicit joint-law marginalization
+    lean: SplitCollapse.ancestral_joint_marginal
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Lemma 3.1, conditional moment factorization
+    lean: SplitCollapse.conditional_pair_moment
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Lemma 3.1, mixture bound for observed pair law
+    lean: SplitCollapse.ancestral_pair_moment_bound
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Theorem 3.2, union over site pairs only
+    lean: SplitCollapse.simultaneous_collision_bound
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Theorem 3.2, common atom of the actual score vector
+    lean: SplitCollapse.simultaneous_score_atom
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Equation (7), homogeneous optimized exponential factor
+    lean: SplitCollapse.homogeneous_balanced_ratio
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Equation (8), rational positive JC specialization
+    lean: SplitCollapse.rational_balanced_separation
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Theorem 4.1, sharp common-component decision bound
+    lean: SplitCollapse.many_hypotheses_success
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Section 4, necessary failure budget for success 2/3
+    lean: SplitCollapse.two_hypothesis_necessary
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Section 4, explicit exponential squared sample condition
+    lean: SplitCollapse.exponential_sample_lower_bound
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Section 5, literal JC path kernel
+    lean: SplitCollapse.jc_path_product
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Section 5, strictly positive finite branch fidelities
+    lean: SplitCollapse.binary_fidelity_valid
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Proposition 5.1, uniform within-path lower bound
+    lean: SplitCollapse.binary_path_product_lower
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Proposition 5.1, within-side coincidence lower bound
+    lean: SplitCollapse.binary_within_match
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Proposition 5.1, cross-side coincidence upper bound
+    lean: SplitCollapse.binary_cross_match
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Theorem 5.2, deterministic threshold and half-gap
+    lean: SplitCollapse.threshold_separation
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Theorem 5.2, exact anchor-side classifier
+    lean: SplitCollapse.central_split_threshold
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Theorem 5.2, bounded independent indicators and both tails
+    lean: SplitCollapse.hoeffding_pair_accuracy
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Theorem 5.2, explicit 2(n−1) exponential failure bound
+    lean: SplitCollapse.measure_central_split_failure
+    module: SplitCollapse.Solution
+    status: proved
+  - source: Equation (10), logarithmic sample budget
+    lean: SplitCollapse.logarithmic_central_split_recovery
+    module: SplitCollapse.Solution
+    status: proved
+  status: All aligned targets were proved and kernel verified.
+acknowledgements: Lean 4 and Mathlib; the published split score and JC model; Hoeffding concentration. Prior
+  rank tests, subflattenings and population rank theorems are credited and not claimed as new.

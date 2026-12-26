@@ -1,0 +1,101 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\clip}{\operatorname{clip}}
+\title{Exact tolerance selection in least-squares-parsimony tree growth\thanks{Research draft for catalogue question \texttt{makarenkov1999.1}.}}
+\author{The Phylogenetics Open Questions contributors}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Makarenkov and Leclerc proposed choosing the shortest new edge among taxa whose best weighted least-squares insertion scores are equal or close. We give a complete tolerance path for this source rule on a fixed growing tree, including zero weights and degenerate placement edges. For sparse exact distances we characterize all zero-residual grafts and the shortest new edge. The characterization shows how the length tie-break can move a fitted taxon off the span of its observed leaves. We also give an exact variant that allows reallocating the residual budget between taxon choice and placement.
+\end{abstract}
+
+\section{The rule posed in 1999}
+Let $T$ be the current weighted tree on old leaves $X$ and assume nonnegative edge lengths. A trial graft inserts a taxon $x\notin X$ at a point $p$ on an edge and gives the new pendant edge length $h\ge0$. Its incremental objective is
+\[
+ Q_x(p,h)=\sum_{i\in X} w_{xi}(D_{xi}-d_T(p,i)-h)^2,
+ \qquad w_{xi}\ge0.
+\]
+All old leaf-to-leaf distances are unchanged. Thus the full residual is the common old residual plus $Q_x$, and the total length is the common old length plus $h$. Signed input entries $D_{xi}$ are permitted by the source and do not change the optimization.
+
+This is the fitting model in Makarenkov and Leclerc \cite{mw}, Section~2, pp.~7--10. Their ordinary MW step selects by residual alone. The end of Section~2 proposes a least-squares-parsimony variant: find a best placement for each remaining taxon by weighted least squares, then use new pendant length when the fitted residuals are equal or close. Here we resolve their unspecified meaning of closeness by an absolute tolerance $\eta\ge0$. Let $q_x=\min_{p,h}Q_x(p,h)$. For each taxon take a minimum-pendant placement among its $q_x$ minimizers, with length $h_x$. This specifies ties between multiple equally good places of the same taxon. The rule chooses the shortest $h_x$ among those with $q_x\le q_*+\eta$, where $q_*=\min_x q_x$. Remaining ties are broken by a fixed order of taxa. In particular, a candidate with zero total observation weight has both fitted values zero. This uses the source's tree-length comparison. Section~6, p.~24 proposes using this criterion in the tree-generating stage, before a separate fixed-topology length refit.
+
+\section{Exact fits on the frozen tree}
+Orient an edge from $u$ toward $v$, with length $\ell$. Set $t=d_T(u,p)$ on it. For each old leaf define $r_i=D_{xi}-d_T(u,i)$ and $s_i=+1$ on the $u$ side or $-1$ on the $v$ side. Then
+\[
+ Q_x(t,h)=U+W(t^2+h^2)+2Sth-2Pt-2Rh,\qquad
+ 0\le t\le\ell,\quad h\ge0,\tag{1}\label{eq:quad}
+\]
+where
+\[
+ W=\sum_i w_{xi},\quad R=\sum_iw_{xi}r_i,\quad U=\sum_iw_{xi}r_i^2,
+ \quad S=\sum_iw_{xi}s_i,\quad P=\sum_iw_{xi}s_ir_i .
+\]
+Write $[z]_0^\ell=\min(\ell,\max(0,z))$.
+
+\begin{theorem}[Edge and candidate certificate]\label{thm:edge}
+For $W>0$, the least residual and then least pendant length on an edge can be found among
+\[
+ \begin{split}
+ &(t,h)=\bigl(0,[R/W]_+\bigr),\quad
+ \bigl(\ell,[(R-S\ell)/W]_+\bigr),\quad
+ \bigl([P/W]_0^\ell,0\bigr),\quad\text{and}\\
+ &(t,h)=\left(\frac{WP-SR}{W^2-S^2},\frac{WR-SP}{W^2-S^2}\right)
+ \end{split}
+\]
+where the last pair is included only if $W^2>S^2$ and it is feasible, and $[z]_+=\max(0,z)$. If $W=0$, the pair $(0,0)$ suffices. Minimizing the pair $(Q_x,h)$ lexicographically over the returned fits for all edges gives $(q_x,h_x)$.
+\end{theorem}
+\begin{proof}
+Expansion of $\sum_iw_{xi}(r_i-s_it-h)^2$ yields \eqref{eq:quad}. Its Hessian is positive semidefinite since $|S|\le W$. Because $t$ is bounded and the coefficient of $h^2$ is positive when $W>0$, the minimum is attained. The first three candidates minimize on the three boundary faces, including their corners. An interior minimum for $W^2>S^2$ is stationary and gives the displayed linear solve. With one sign of positive weight, $W^2=S^2$ and the function depends on the single coordinate $h+s_it$ for that sign. At an interior minimum one can keep that coordinate fixed and decrease $h$ along a line until hitting a face. Thus a least-pendant minimizer is on the boundary, and a collapsed interval $\ell=0$ is already a face. If $W=0$, all weights vanish. The tree is the union of its closed edges, so comparing the edge optima certifies the taxon's result.
+\end{proof}
+
+For one query, moments are available for all edges in two tree passes. A contribution at one vertex is the triple $(W,R,U)$ restricted to a set of leaves. Triples add over disjoint sets. Across a length $\ell$ toward a vertex farther from those leaves, update by
+\[
+ (W,R,U)\longmapsto(W,R-\ell W,U-2\ell R+\ell^2W).
+\]
+Root $T$ at any vertex, and calculate the moments of descendant leaves at their root by postorder traversal. At a parent $u$, the child-side triple is the corresponding shifted triple. In preorder, subtract it from the total at $u$ to get the other side, shift that remainder to the child, and add the child's unshifted descendant triple. Differences of the opposite-side $W$ and $R$ entries give $S$ and $P$ in \eqref{eq:quad}. Induction on each pass shows every leaf contributes exactly once to each appropriate side. For $k$ old leaves on a binary tree, this uses $O(k)$ time and space per remaining taxon. The source's Section~3 already gives an $O(n^3)$ one-seed WLS sweep by updating edge coefficients between stages. The two-pass calculation here has the same asymptotic sweep cost and handles the stated tie and degeneracy rules directly. By processing queries one at a time and keeping their winning fits, it uses $O(k+m)$ working memory at a stage with $m$ candidate taxa, beyond the supplied matrices and any saved output from earlier stages.
+
+\section{All tolerances, and a continuous budget variant}
+\begin{theorem}[All tolerances in the source rule]\label{thm:tolerance}
+With $m$ remaining taxa, the sorted pairs $(q_x,h_x)$ and the fixed taxon order give an exact step function of $\eta$. Its only possible positive breakpoints are $q_x-q_*$. At each sorted residual level, insert every candidate at that level before recording the smallest pair $(h_x,\operatorname{order}(x))$ among those inserted. This gives all interval winners and a certificate of the chosen edge for every $\eta\ge0$ in $O(m\log(m+1))$ time after the fits. A single tolerance needs only a linear scan.
+\end{theorem}
+\begin{proof}
+The candidates enter permanently at their inclusive residual thresholds. Processing a residual tie as one group gives the correct eligible set at the threshold. An induction over the groups shows that the stored minimum is exactly the minimum-length eligible taxon with the stated tie order. The taxon's stored fit certifies its residual, edge, location and length by Theorem~\ref{thm:edge}. Sorting dominates the scan.
+\end{proof}
+For a full run on $n$ taxa from a supplied seed pair, the per-stage evaluation costs $O(k(n-k))$ and the sorting costs $O((n-k)\log(n-k+1))$. The total is $O(n^3)$ arithmetic operations and comparisons. This computes the tolerance path for the current tree at each step. Changing the tolerance and the chosen taxon can change the subsequent tree.
+
+One can also allow a taxon to trade within-edge residual for length during placement. This variant chooses the smallest $h$ over all $x$, edges and points satisfying $Q_x(t,h)\le q_*+\eta$. For a fixed edge and height $h$, if $W>0$ its minimizing location is
+\[
+ t(h)=[(P-Sh)/W]_0^\ell .
+\]
+The reduced function $Q_x(t(h),h)$ is continuous, with at most three quadratic pieces on $h\ge0$ because clipping a linear function has at most two transitions. It is convex by joint convexity and projection over the interval. On each piece, solve the scalar quadratic inequality $Q_x(t(h),h)\le q_*+\eta$ on that closed interval and keep the least feasible height. The constant and linear cases follow by solving the corresponding inequalities. This is an exact constant-size calculation per edge, using square roots when necessary. For an edge with $W=0$ the height zero already fits. Comparing the resulting heights gives the global answer for this step and this explicit budget. For example, if the tree is an edge of length $2$ between two leaves both at target distance $2$ with unit weights, the source rule keeps $t=1,h=1$. With a residual budget of $1/2$, the continuous-budget variant gives $t=1,h=1/2$.
+
+\section{Sparse exact distances}
+Regard $T$ as its geometric realization with zero-length edges contracted. Let $O=\{i:w_{xi}>0\}$ be nonempty and let $C$ be the smallest connected subtree containing $O$, a singleton if $|O|=1$. Denote projection onto $C$ by $\pi_C$.
+
+\begin{theorem}[Zero-residual placements]\label{thm:sparse}
+Suppose the positive-weight distances are $D_{xi}=d_T(p,i)+h$ from a true graft $(p,h)$, $h\ge0$. Put $z=\pi_C(p)$ and $H=h+d_T(p,z)$. Then the complete zero-residual set consists of
+\[
+ (q,H-d_T(q,z))\quad\text{with}\quad \pi_C(q)=z,\ d_T(q,z)\le H.
+\]
+The shortest fitted new edge has length $\max(0,H-R_z)$, where
+$R_z=\max_{\pi_C(q)=z}d_T(q,z)$. In particular, when $C=T$, the location and pendant length are uniquely identified in the geometric tree.
+\end{theorem}
+\begin{proof}
+Every path from a point $q$ to an observed leaf passes through $\pi_C(q)$. The observed distances from a graft are therefore those from its projection plus a common offset. The projection is determined by the vector up to a common offset: if $z,z'$ are distinct points of $C$, the segment between them is part of a path between observed leaves $i,j$ on opposite sides. Then the difference $d_T(z,i)-d_T(z,j)$ changes by $2d_T(z,z')$ when moving from $z$ to $z'$. Such leaves exist because removing a subsegment from a minimal span separates observed leaves, and the statement for a singleton is immediate. Thus an exact fit has projection $z$ and offset $H$. Conversely every listed graft fits these distances. The projection fiber is a compact subtree containing $z$. The path to a farthest point attains all radii in $[0,R_z]$, proving the minimum length formula.
+\end{proof}
+If $O$ is empty, every placement fits and the shortest pendant is zero. On a three-leaf unit star with only two observed leaves, a true graft at the center with pendant $1/2$ has the same observed distances as a graft halfway along the third branch with pendant zero. The length preference therefore changes the geometric placement even with exact observations. With all old leaves observed, the observed span is all of $T$. For an exact full input tree metric, the fit then recovers the induced next tree at each stage from any exact seed. Any ambiguity from zero edges only concerns the uncontracted display.
+
+\section{Relation to earlier algorithms}
+The two-variable convex placement problem comes from the source itself. Balaban, Sarmashghi and Mirarab \cite{apples}, Theorem~1 and pp.~568--569, give a linear-time solution for fixed-backbone placement of one query. Their hybrid ranks its top $\log_2 n$ least-squares edges by minimum evolution. APPLES-2 then considers a backbone restricted to the leaves whose distances are retained for a query \cite[\S2.1]{apples2}. The sparse-placement theorem here characterizes all exact placements on the original backbone, including points outside the observed-leaf span. Makarenkov and Lapointe's MW$^*$ \cite{mwstar}, p.~2117, chooses an unplaced taxon by total available weight first and then weighted residual on ties. The present result concerns an inclusive residual-gap threshold across different taxa after their globally best WLS fits. Minimum-evolution tree search with refitted branches \cite{dg} uses another objective because old lengths can vary. Our certificates apply to the first tree-generating stage.
+
+\begin{thebibliography}{5}
+\bibitem{mw} V. Makarenkov and B. Leclerc. An algorithm for the fitting of a tree metric according to a weighted least-squares criterion. \emph{Journal of Classification} 16, 3--26 (1999). \url{https://doi.org/10.1007/s003579900040}.
+\bibitem{apples} M. Balaban, S. Sarmashghi, and S. Mirarab. APPLES: Scalable distance-based phylogenetic placement with or without alignments. \emph{Systematic Biology} 69, 566--578 (2020). \url{https://doi.org/10.1093/sysbio/syz063}.
+\bibitem{apples2} M. Balaban, Y. Jiang, D. Roush, Q. Zhu, and S. Mirarab. Fast and accurate distance-based phylogenetic placement using divide and conquer. \emph{Molecular Ecology Resources} 22, 1213--1227 (2022). \url{https://doi.org/10.1111/1755-0998.13527}.
+\bibitem{mwstar} V. Makarenkov and F.-J. Lapointe. A weighted least-squares approach for inferring phylogenies from incomplete distance matrices. \emph{Bioinformatics} 20, 2113--2121 (2004). \url{https://doi.org/10.1093/bioinformatics/bth211}.
+\bibitem{dg} R. Desper and O. Gascuel. Theoretical foundation of the balanced minimum evolution method of phylogenetic inference and its relationship to weighted least-squares tree fitting. \emph{Molecular Biology and Evolution} 21, 587--598 (2004). \url{https://doi.org/10.1093/molbev/msh049}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,89 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+\title{Exact recovery of genus-size distributions after Yule's cataclysm}
+\author{Research draft}
+\date{30 November 2026}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\begin{document}
+\maketitle
+\begin{abstract}
+Yule asked in Section IV of his 1925 paper for the distribution of genus sizes after independent species extinction and subsequent evolution. Under his original per-genus generic-mutation and per-species specific-mutation model, we give the normalized expected genus-size distribution for an arbitrary starting law. The formula is exact for arbitrary finite ages, rates, and survival probabilities, and permits iteration through any finite sequence of pulses. A geometric-mixture form supplies explicit probabilities and an exponential bound on the influence of the pre-pulse size law. These are elementary generating-function consequences of the classical branching-process framework, not a claim that mass-extinction branching theory is new.
+\end{abstract}
+\section{Problem and scope}
+Yule \cite[pp.\ 59--60]{yule} posited a pulse retaining every species independently with probability \(p\), and asked for the size law after a later interval of evolution. He assumes generic mutations occur at rate \(g\) per extant genus and produce a new monotypic genus without changing the mother genus; within each genus specific mutations occur at rate \(s\) per species. Extinct genera are removed. Between pulses these rates are constant. We take \(s,g>0\), \(0<p\le1\), and time \(t\ge0\). The frequency in question is the expected count of genera of size \(n\) divided by the expected count of extant genera (Yule's deterministic cohort-frequency convention); it is not the expectation of a random ratio in a finite realization. The latter need not be equal after selection of surviving genera. The result is conditional on the model, not a fit to fossil observations.
+
+\section{Kernel identities}
+Write \(G_k(z)=z/[1+k(1-z)]\) for the pgf of a positive geometric law of mean \(1+k\), \(k\ge0\). A pure-birth process from one species at time \(u\) has \(k=e^{su}-1\) (Yule, Section I); the generating function of the descendants of \(m\) independent initial species is \(G_k(z)^m\). Let
+\[
+ W(k,p)=\frac{p(1+k)}{1+kp},\qquad K(k,l)=k+l+kl.
+\]
+\begin{lemma}[Thinning, composition and survival]\label{lem:kernel}
+For \(k,l\ge0\), \(0\le p,z\le1\),
+\begin{align}
+ G_k(1-p+pz)-G_k(1-p)&=W(k,p)G_{kp}(z),\\
+ G_k(G_l(z))&=G_{K(k,l)}(z),\\
+ 1-G_k(1-p)&=W(k,p),\\
+ G_k(1-p+pG_l(z))-G_k(1-p)&=W(k,p)G_{K(kp,l)}(z).
+\end{align}
+\end{lemma}
+\begin{proof}
+In the first difference the two denominators are \(1+kp(1-z)\) and \(1+kp\). Clearing these positive denominators gives the displayed identity by expansion. For the second identity, the denominator of the outer fraction simplifies to
+\[
+ 1+k\left(1-\frac{z}{1+l(1-z)}\right)
+ =\frac{1+K(k,l)(1-z)}{1+l(1-z)}.
+\]
+Cancel the positive denominator. Put \(z=1\) in the first identity to obtain the third; substitute \(G_l(z)\in[0,1]\) in the first and apply the second to obtain the fourth.
+\end{proof}
+
+\section{Exact solution}
+Suppose immediately before the pulse the expected normalized positive-size law has pgf \(F(z)\), with positive expected genus count \(N\). Set \(l=e^{st}-1\), \(c=e^{-gt}\), \(S=1-F(1-p)\), and
+\[
+ J_t(z)=\int_0^t g e^{-gu}G_{e^{su}-1}(z)\,du.
+\]
+\begin{theorem}[Recovery]\label{thm:recovery}
+The normalized expected size pgf at time \(t\) after the pulse is
+\[
+ H_t(z)=c\,\frac{F(1-p+pG_l(z))-F(1-p)}{S}+J_t(z).
+\tag{5}
+\]
+This applies to every positive-integer starting law \(F\). If \(F(z)=E[G_k(z)]\) for any probability measure on nonnegative odds \(k\), then equivalently
+\[
+ H_t(z)=c\,\frac{E[W(k,p)G_{K(kp,l)}(z)]}{E[W(k,p)]}+J_t(z).
+\tag{6}
+\]
+In particular (6) holds in Yule's original finite-age model: for elapsed pre-pulse time \(T\), take \(k=e^{sA}-1\) where \(A\) has an atom of weight \(e^{-gT}\) at \(T\) and density \(g e^{-ga}\) on \(0<a<T\).
+\end{theorem}
+\begin{proof}
+For an initial genus of size \(m\), surviving species have binomial pgf \((1-p+pz)^m\). Each surviving species has independent descendants with pgf \(G_l\); thus the descendant genus has pgf \((1-p+pG_l(z))^m\). Remove the extinct-genus mass \((1-p)^m\). Average over the pre-pulse size law. The expected surviving genus count is \(NS>0\); because generic mutations do not alter the mother's size, the expected size generating function of old genera at time \(t\) is \(N[F(1-p+pG_l(z))-F(1-p)]\). The expected extant genus count at elapsed time \(v\) is \(NS e^{gv}\). New genera of age \(u\) at time \(t\) have expected cohort intensity \(gNS e^{g(t-u)}\,du\) and each starts from one species. Dividing the sum of old and new contributions by \(NS e^{gt}\) proves (5); \(J_t(1)=1-c\) verifies normalization. The fourth and third identities of Lemma~\ref{lem:kernel} give (6) by pointwise equality inside the expectation. The original age distribution follows from the same cohort argument starting from monotypic founder genera. In the limiting infinite-age case the atom vanishes and the exponential density extends to infinity.
+\end{proof}
+
+This determines each individual mass explicitly: set \(m_n(k)=(1+k)^{-1}[k/(1+k)]^{n-1}\), \(n\ge1\). Then
+\[
+ \Pr_{\rm freq}(n)=
+ \frac{c\,E[W(k,p)m_n(K(kp,l))]}{E[W(k,p)]}
+ +\int_0^t g e^{-gu}m_n(e^{su}-1)\,du.
+\]
+The expression is a sum of nonnegative one-dimensional integrals, with at most one additional atom for Yule's finite-age starting law. It avoids an infinite binomial convolution. At \(t=0\) it gives the conditional post-pulse size law, answering the distribution part of the preceding question but not its unspecified goodness-of-fit criterion. At \(p=1\) the old odds grow by \(K(k,l)\) and the formula reduces to undisturbed Yule evolution. At \(p=0\) there are no survivors and no normalized size law. For any finite sequence of pulses and intervals the current pgf can be substituted for \(F\) in (5) at the next step. In the geometric representation, reweight by \(W\), transform odds by \(K(kp,l)\), and add the young-cohort measure; induction gives an exact mixture algorithm. No distributional closure assumption on the starting pgf is needed for (5).
+
+\begin{theorem}[Forgetting the initial law]
+Let \(H_t,\widetilde H_t\) be the recovery laws under the same rates and elapsed time, with arbitrary positive starting pgfs and possibly different positive retention probabilities. Their total variation distance (supremum over events) is at most \(e^{-gt}\).
+\end{theorem}
+\begin{proof}
+For any event, the two probabilities have the form \(cu+(1-c)v\) and \(cw+(1-c)v\), where \(u,w\in[0,1]\) and \(v\) is the common conditional new-genus law when \(c<1\). If \(c=1\), choose any \(v\). Their absolute difference is \(c|u-w|\le c\); take the supremum.
+\end{proof}
+In particular the size frequency loses memory of the extinction pulse exponentially in generic-mutation time even if the size distribution itself has a heavy tail. This conclusion depends on the constant \emph{per-genus} birth rate.
+
+\section{Literature and formal scope}
+Reed and Hughes \cite{reed} derive pioneering and derived genus sizes in a different model where genera originate at rates proportional to species counts. The 2025 centenary work on ages, sizes and trees within trees \cite{centenary} covers general within-genus extinction processes, and the companion historical study \cite{history} discusses Yule's catastrophe assumptions. The present formula specializes standard branching pgf operations to a synchronous independent pulse followed by Yule's original per-genus recovery model. We did not establish that this specialization is absent from all prior literature; it is an explicit answer, not a priority claim.
+
+Lean draft: declarations \texttt{thin}, \texttt{compose}, \texttt{survival}, \texttt{pulse\_recover} correspond exactly to the four identities of Lemma~\ref{lem:kernel}; \texttt{mixture\_recovery} proves the equality of (5) in its expectation-of-differences form and (6), for an arbitrary functional \(E\), arbitrary \(J\), and nonnegative odds. The use of a functional avoids a commitment to a particular measure implementation; it is instantiated here by integration over the geometric mixing law. \texttt{memory\_bound} is the event-wise inequality in the last theorem. The stochastic construction of Yule's standard geometric law, cohort expectation derivation, pgf uniqueness, coefficient extraction and iteration are supplied mathematically in the text, not encoded as stochastic-process Lean theorems. The pinned Lean build checks all six Solution theorems. The axiom audit reports only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. The integration replay passed all 1,750 exact rational cases. Comparator and NanoDa replay remain pending.
+\begin{thebibliography}{9}
+\bibitem{yule} G. U. Yule. A mathematical theory of evolution, based on the conclusions of Dr. J. C. Willis, F.R.S. \emph{Philosophical Transactions of the Royal Society B} 213:21--87 (1925). \url{https://doi.org/10.1098/rstb.1925.0002}.
+\bibitem{reed} W. J. Reed and B. D. Hughes. Theoretical size distribution of fossil taxa: analysis of a null model. \emph{Theoretical Biology and Medical Modelling} 4:12 (2007). \url{https://doi.org/10.1186/1742-4682-4-12}.
+\bibitem{centenary} Ages, sizes and (trees within) trees of taxa and of urns, from Yule to today (2025). \url{https://pubmed.ncbi.nlm.nih.gov/39976410/}.
+\bibitem{history} Reading Yule in light of the history and present of macroevolution (2025). \url{https://pubmed.ncbi.nlm.nih.gov/39976403/}.
+\end{thebibliography}
+\end{document}

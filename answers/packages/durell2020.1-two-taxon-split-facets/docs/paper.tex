@@ -1,0 +1,317 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\ifdefined\pdfmapfile\pdfmapfile{+lm.map}\fi
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,tikz}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\R}{\mathbb R}
+\newcommand{\BME}{\operatorname{BME}}
+\newcommand{\ord}{\operatorname{ord}}
+\title{Two-taxon split facets of the level-1 network polytopes}
+\author{The-Anh Vu-Le}
+\date{Draft, 29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Durell and Forcey conjectured that every split with a two-taxon part gives a facet
+of their level-1 network polytope whenever the bridge count is below the tree
+endpoint. We prove the conjecture: for every $N\ge4$ and $0\le k\le N-3$, the
+upper coordinate face $x_{ij}=2^k$ of $\BME(N,k)$ is a facet if and only if
+$k<N-3$. The new uniform argument starts with nine explicit five-leaf networks
+and lifts their complete real affine-normal certificate by pendant-cherry
+extension. Published nesting then covers every smaller bridge count. At the tree
+endpoint the face is the familiar cherry face, of codimension $N-2$. The Lean
+draft proves the exact weighted-point certificate and its coordinate arithmetic;
+the graph interpretation, boundary cases and cited nesting theorem are explicitly
+separated background bridges.
+\end{abstract}
+
+\section{The certificate and its geometric application}
+All coordinates are indexed by unordered pairs of distinct labels. We write them
+as symmetric arrays with zero diagonal. A coefficient array $A$ acts by
+$\langle A,y\rangle=\tfrac12\sum_{i,j}A_{ij}y_{ij}$.
+Fix distinguished labels $0,1$. For a point $y$ on a label set $X$, and
+$p\in X\setminus\{0,1\}$, its pendant-cherry extension to $X\cup\{z\}$ is
+\begin{align}
+ (E_p y)_{pz}&=1,&
+ (E_p y)_{iq}&=y_{iq} &&(i,q\in X\setminus\{p\}),\
+ (E_p y)_{pi}&=(E_p y)_{zi}=y_{pi}/2 &&(i\ne p).
+ \label{eq:extension}
+\end{align}
+Let $\mathcal W_5$ be the nine points whose doubled coordinates are the rows of
+Table~\ref{tab:base}. Recursively put
+$\mathcal W_{N+1}=\{E_p y:y\in\mathcal W_N,\ p\ne0,1\}$.
+Duplicate points, if any, are harmless.
+
+\begin{theorem}[Complete affine-normal certificate]\label{thm:main}
+For every $N\ge5$, a real symmetric coefficient array $A$ is constant on
+$\mathcal W_N$ if and only if there are real numbers $(f_i)_{i\in X}$ and $t$ such that
+\begin{equation}\label{eq:normal}
+ A_{ij}=f_i+f_j+t\,\mathbf1_{\{i,j\}=\{0,1\}}\qquad(i\ne j).
+\end{equation}
+These $N+1$ parameters are unique. The common objective value is $2\sum_i f_i+t$.
+Consequently
+\[
+ \operatorname{aff}(\mathcal W_N)
+ =\{y:\ \sum_{j\ne i}y_{ij}=2\text{ for every }i,\ y_{01}=1\},
+ \qquad
+ \dim\operatorname{aff}(\mathcal W_N)=\binom N2-N-1.
+\]
+\end{theorem}
+
+The precise proved Lean statement is
+\texttt{point\_affine\_normal\_certificate}, with $N=n+5$.
+The exact common value is \texttt{normal\_value}; parameter independence is
+\texttt{normal\_unique}. The affine-hull and dimension
+formulations are the standard finite-dimensional annihilator interpretation of these
+statements, rather than a separate graph formalization.
+
+\begin{corollary}[Complete two-taxon split classification]\label{cor:facets}
+For every $N\ge4$ and $0\le k\le N-3$, the face of $\BME(N,k)$ defined by
+$x_{ij}=2^k$ is a facet if and only if $k<N-3$. In this range its dimension is
+$\binom N2-N-1$. At $k=N-3$ its dimension is $(N-1)(N-4)/2$, and its
+codimension is $N-2$.
+\end{corollary}
+
+This is exactly the two-taxon split question in \cite[Section 6]{DF}.
+With normalized coordinates $y=2^{-k}x$, all row sums are two. For the split
+$\{i,j\}\mid X\setminus\{i,j\}$, its cut sum is $4-2y_{ij}$, so its split
+inequality $4-2y_{ij}\ge2$ is equivalent to $y_{ij}\le1$.
+A network displaying this split need not have $i,j$ as a cherry: a cycle can also
+realize the split. The tree endpoint is known not to give facets; we include its
+exact dimension to make the classification complete.
+
+\section{The five-label starting family}
+For the base network, attach a cherry with leaves $a,b$ at one vertex of a four-cycle,
+put a leaf $c$ at the opposite vertex, and put the remaining leaves $u,v$ at the other
+two vertices (Figure~\ref{fig:base}). We denote this network by $(ab;c)$.
+The nine choices are
+\[
+ (01;2),(01;3),(01;4),\quad
+ (23;0),(24;0),(34;0),\quad
+ (23;1),(24;1),(34;1).
+\]
+They all have one nontrivial bridge. The normalized vector is $y=x/2$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.9,every node/.style={font=\small}]
+\coordinate (a0) at (0,1);\coordinate (a1) at (1.5,2);\coordinate (a2) at (3,1);
+\coordinate (a3) at (1.5,0);\coordinate (t) at (-1,1);
+\draw (a0)--(a1)--(a2)--(a3)--cycle;
+\draw (a0)--(t)--(-1.7,1.6) node[left]{$a$};
+\draw (t)--(-1.7,.4) node[left]{$b$};
+\draw (a1)--(1.5,2.8) node[above]{$u$};
+\draw (a2)--(4,1) node[right]{$c$};
+\draw (a3)--(1.5,-.8) node[below]{$v$};
+\foreach \q in {a0,a1,a2,a3,t}\fill (\q) circle (2pt);
+\node[font=\small] at (-.45,1.35) {bridge};
+\end{tikzpicture}
+\caption{The template $(ab;c)$. Its zero coordinates join $c$ to $a,b$, or $u$ to $v$.
+The cherry coordinate is $1$, cycle-adjacent singleton coordinates are $1$, and
+cherry-to-adjacent-singleton coordinates are $1/2$.}
+\label{fig:base}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{l*{10}{r}}
+\toprule
+Network &01&02&03&04&12&13&14&23&24&34\\\midrule
+$(01;2)$&2&0&1&1&0&1&1&2&2&0\\
+$(01;3)$&2&1&0&1&1&0&1&2&0&2\\
+$(01;4)$&2&1&1&0&1&1&0&0&2&2\\
+$(23;0)$&2&0&0&2&1&1&0&2&1&1\\
+$(24;0)$&2&0&2&0&1&0&1&1&2&1\\
+$(34;0)$&2&2&0&0&0&1&1&1&1&2\\
+$(23;1)$&2&1&1&0&0&0&2&2&1&1\\
+$(24;1)$&2&1&0&1&0&2&0&1&2&1\\
+$(34;1)$&2&0&1&1&2&0&0&1&1&2\\\bottomrule
+\end{tabular}
+\caption{The doubled normalized coordinates $2y$ defining $\mathcal W_5$.}
+\label{tab:base}
+\end{table}
+
+Every row has row sums $2$ after division by two, and coordinate $01$ equal to one.
+Equating the nine objective values forces exactly
+\begin{align*}
+ A_{03}&=A_{02}+A_{34}-A_{24},&
+ A_{04}&=A_{02}+A_{34}-A_{23},\\
+ A_{13}&=A_{12}+A_{34}-A_{24},&
+ A_{14}&=A_{12}+A_{34}-A_{23}.
+\end{align*}
+For an explicit elimination certificate, let $D_r$ be row $r$ minus row $0$ of
+the displayed integer table, starting at $r=1$. The four left-minus-right
+coefficient vectors above are, respectively,
+\[
+ \begin{gathered}
+ \tfrac13(-2D_1-D_2+D_3+2D_4),\qquad
+ \tfrac13(-D_1-2D_2+2D_3+D_4),\\
+ \tfrac13(-D_1+D_2-D_3-2D_4),\qquad
+ \tfrac13(D_1-D_2-2D_3-D_4).
+ \end{gathered}
+\]
+These four relations give \eqref{eq:normal}: take
+\[
+ f_2=\tfrac12(A_{23}+A_{24}-A_{34}),\quad
+ f_3=\tfrac12(A_{23}+A_{34}-A_{24}),\quad
+ f_4=\tfrac12(A_{24}+A_{34}-A_{23}),
+\]
+then $f_0=A_{02}-f_2$, $f_1=A_{12}-f_2$, and $t=A_{01}-f_0-f_1$.
+This proves the base case without a numerical-rank assumption.
+
+\section{The uniform rank lift}
+The following six-equation calculation is the only local algebra needed.
+\begin{lemma}[Four-label calculation]\label{lem:local}
+If six real numbers $A,B,C,D,E,F$ satisfy
+\begin{align*}
+ A/2+F&=B/2+E,& A/2+F&=D/2+C,\\
+ A/2+F&=B+E/2,& A/2+F&=D+C/2,\\
+ A+F/2&=B/2+E,& A+F/2&=D+C/2,
+\end{align*}
+then all six numbers are equal.
+\end{lemma}
+\begin{proof}
+Subtracting the first and third equations gives $B=E$; subtracting the second
+and fourth gives $C=D$. Comparing the first and fifth gives $A=F$.
+The first and second then give $A=B$ and $A=C$.
+\end{proof}
+
+We prove Theorem~\ref{thm:main} by induction. Assume the certificate for $N$,
+and suppose that a coefficient array $A$ is constant on $\mathcal W_{N+1}$.
+Subtract the row-potential array with potential $A_{zi}$ at every old label $i$
+and potential zero at $z$. This subtraction preserves constancy because all
+extended points have row sums two. The resulting coefficients on edges incident
+to $z$ are zero. Write its old coefficients as
+\[
+ g_{ij}=A_{ij}-A_{zi}-A_{zj}.
+\]
+By \eqref{eq:extension}, pulling this normalized objective back along $E_p$
+halves exactly the old coefficients incident to $p$. The pulled-back array must,
+by induction, be a row-potential array plus a possible contribution on edge $01$.
+
+Choose any three ordinary labels $p,q,r$ and a fourth label $s$ distinct from them.
+The exceptional edge $01$ does not occur among these four labels.
+For each pivot $p,q,r$, a row-potential array has equal sums on the three perfect
+matchings of the four labels. Applied to
+\[
+ A=g_{pq},\ B=g_{pr},\ C=g_{qr},\ D=g_{ps},\ E=g_{qs},\ F=g_{rs},
+\]
+these are exactly the six equations of Lemma~\ref{lem:local}. Hence all six
+coefficients are equal.
+
+Take $s=0$. There are at least three ordinary labels. The preceding calculation
+shows that every ordinary-to-ordinary coefficient and every ordinary-to-$0$
+coefficient has one common value $c$. Taking $s=1$ gives that same value for all
+ordinary-to-$1$ coefficients. Thus $g_{ij}=c$ except possibly at $01$.
+Return to the original array and set
+\[
+ f_z=-c/2,\qquad f_i=A_{zi}+c/2\ (i\in X),\qquad t=g_{01}-c.
+\]
+This proves \eqref{eq:normal} on the enlarged label set.
+
+Conversely, all points retain row sums two and coordinate $01$ one, so every
+array of the form \eqref{eq:normal} has common value $2\sum_i f_i+t$.
+For uniqueness, a zero array of this form restricts to a zero row-potential array
+on any triangle of ordinary labels. Its three potentials are zero. Edges from one
+of those labels force every remaining potential to be zero; edge $01$ then forces
+$t=0$. There are $N+1$ independent normals in an ambient space of dimension
+$\binom N2$, completing the affine-hull and dimension statements.
+
+\section{Realization and transfer to every bridge count}
+We now justify the graph application; none of its new geometric assumptions are
+left implicit. For a binary, triangle-free level-1 network with $k$ nontrivial
+bridges, Durell--Forcey's coordinate definition is
+\[
+ x_{ij}=\begin{cases}2^{k-b_{ij}},&\text{if some consistent circular order makes
+ $i,j$ adjacent},\\0,&\text{otherwise},\end{cases}
+\]
+where $b_{ij}$ counts nontrivial bridges separating $i,j$.
+Thus $y=2^{-k}x$ has row sums two \cite[Definition 4.1 and Theorem 5.8]{DF}.
+
+The base graphs in Figure~\ref{fig:base} give exactly Table~\ref{tab:base}:
+leaves in opposite four-cycle blocks can never be adjacent in a consistent circular
+order, and the unique cherry bridge is crossed precisely by cherry-to-singleton
+pairs. For a pendant-cherry extension, subdivide the edge incident to leaf $p$ and
+attach the new leaf $z$ at the subdivision vertex. The resulting network remains
+binary and level-1, its unique cycle remains a four-cycle, and exactly one
+nontrivial bridge is added. For pairs away from $p,z$, the bridge count and
+possible circular adjacency are unchanged. For a pair joining $p$ or $z$ to an
+old third leaf, the bridge count increases by one and circular-adjacency
+possibility is unchanged. The pair $p,z$ is a cherry. These facts give precisely
+\eqref{eq:extension}. In particular, every point of $\mathcal W_N$ belongs to
+$2^{-(N-4)}\BME(N,N-4)$ and still has coordinate $01$ one.
+
+Write $P_k=2^{-k}\BME(N,k)$. The published nesting theorem states
+\begin{equation}\label{eq:nesting}
+ P_{k+1}\subseteq P_k\qquad(0\le k<N-3)
+ \quad\text{\cite[Theorem 5.7]{DF}}.
+\end{equation}
+The orientation matters: adding a bridge expresses a normalized point as the
+\emph{average} of two points with one fewer bridge. Consequently, for every
+$k\le N-4$ the upper coordinate face of $P_k$ contains $\mathcal W_N$.
+Its affine dimension is at least $\binom N2-N-1$ by Theorem~\ref{thm:main} and
+at most that value by the row-sum equations and $y_{01}=1$.
+Each $P_k$ has dimension $\binom N2-N$ \cite[Theorem 5.8]{DF}, and the face is
+proper since the nested tree polytope contains a tree without cherry $01$,
+whose coordinate $y_{01}$ is strictly below one.
+Therefore it is a facet. Relabeling proves Corollary~\ref{cor:facets} for every pair.
+
+For $N=4,k=0$, the three Hamilton cycles give a triangle. Exactly two contain a
+specified edge, so its upper coordinate face is an edge and is a facet.
+
+For the remaining endpoint $k=N-3$, the non-facet conclusion is already known
+\cite[Section 6]{DF}. We recall the standard cherry-contraction explanation and
+its exact dimension. All vertices are trees and their normalized coordinates
+are $y_{ij}=2^{-b_{ij}}$ \cite[Definition 4.3]{DF}. Thus $y_{01}=1$ if and only if no nontrivial
+bridge separates $0,1$, which in a binary tree is equivalent to their sharing a
+parent. The vertices of this face are exactly the trees with cherry $01$.
+Contract that cherry to a single leaf. This is a bijection with binary trees on
+$N-1$ labels, and the inverse is exactly the affine coordinate extension
+\eqref{eq:extension}, now at the contracted leaf. It is injective: recover each
+coordinate incident to that leaf by doubling the corresponding expanded
+coordinate, and leave all other coordinates unchanged. Hence the whole cherry
+face is affinely isomorphic to $2^{-(N-4)}\BME(N-1,N-4)$.
+The latter has dimension $(N-1)(N-4)/2$, including the one-point three-leaf
+polytope when $N=4$. Its codimension in the $N$-leaf tree polytope is $N-2\ge2$,
+so it is not a facet. This proves the endpoint assertion in
+Corollary~\ref{cor:facets} and completes the classification.
+
+\section{Verification boundary and reproducibility}
+The Lean project has no proof placeholders in its solution modules and uses real
+coefficients. It encodes the nine base vectors, the actual coordinate expansion,
+the dot-product pullback identity, the inductive affine-normal theorem, and the
+independence of its parameters. The graph realization, four-label boundary and cherry-contraction arguments above,
+and the published nesting theorem, are background bridges, not an implemented general theory of
+phylogenetic graph embeddings. The affine dimension is read from the proved
+complete normal space by elementary finite-dimensional linear algebra.
+
+The pinned Lean build and local axiom audit pass for all six Solution targets.
+The independent Challenge retains its intentional proof placeholders.
+Comparator and NanoDa validation are pending.
+The exact checker reproduces all nine graphs and their vectors, the base rank
+four, the local rank-five elimination, expanded affine dimensions $8,13,19$ at
+six, seven, eight labels, and 162 independent graph-versus-coordinate expansion
+checks. It also checks the three four-label tour vectors and both boundary-face
+dimensions. These finite checks supplement the uniform proof; they do not replace it.
+
+\paragraph{Authorship and review.}
+This manuscript and proof draft were prepared with OpenAI Codex agents at the
+maintainer's request. No claim of independent human review is made.
+
+\begin{thebibliography}{9}
+\bibitem{DF} C.~Durell and S.~Forcey.
+Level-1 phylogenetic networks and their balanced minimum evolution polytopes.
+\emph{Journal of Mathematical Biology} 80 (2020), 1235--1263.
+\href{https://doi.org/10.1007/s00285-019-01458-w}{doi:10.1007/s00285-019-01458-w}.
+Author version: \url{https://sforcey.github.io/sf34/bme_nk_paper1.pdf}.
+\bibitem{FS} S.~Forcey and D.~Scalzo.
+Galois connections for phylogenetic networks and their polytopes.
+\emph{Journal of Algebraic Combinatorics} (2021).
+\href{https://doi.org/10.1007/s10801-020-00974-z}{doi:10.1007/s10801-020-00974-z}.
+\end{thebibliography}
+\end{document}

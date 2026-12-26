@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "SATCHMO merge orientation with trusted column pairs"
+  description: >-
+    Exact worst-case difference in alignment loss for the two directions
+    of a fixed profile merge, with fast updates as trusted pairs are added.
+  authors: ["The-Anh Vu-Le"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["cs.DS", "q-bio.QM"]
+  msc2020: ["68W01", "92D20"]
+
+sources:
+  - title: "Choosing the template at a fixed SATCHMO merge using trusted column pairs"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "docs/paper.pdf, Theorems 1–3 and the worst-regret derivation after Theorem 1"
+    relationship: other
+    note: "The paper gives the proofs. All five Lean statements are uncompiled."
+  - title: "SATCHMO: sequence alignment and tree construction using hidden Markov models"
+    authors: ["Robert C. Edgar", "Kimmen Sjölander"]
+    id: "doi:10.1093/bioinformatics/btg158"
+    type: article
+    location: "§2.5 Equation (4), §2.8 Step 2, and §5"
+    relationship: background
+    note: "Asks for a better target and template choice after identifying the closest pair."
+    author_endorsement: not-contacted
+  - title: "COACH: profile–profile alignment of protein families using hidden Markov models"
+    authors: ["Robert C. Edgar", "Kimmen Sjölander"]
+    id: "doi:10.1093/bioinformatics/bth091"
+    type: article
+    location: "§3.5, p. 1312, and §4"
+    relationship: background
+    note: "Chooses the shorter template in semi-global mode on weak unreported evidence."
+    author_endorsement: not-contacted
+
+status:
+  scope: >-
+    Attained loss bounds, dominance, worst-case regrets, cross-loss
+    characterization, and the compatible interval and mass change after
+    witness insertion. The Python reference and complexity analysis are
+    outside the Lean statements. Lean and Comparator execution are deferred.
+  sorry_count: 5
+  sorry_in_definitions: 0
+
+automation:
+  methods:
+    - method: agent
+      models: ["OpenAI Codex"]
+      framework: "OpenAI Codex"
+      tool_setup: "Source comparison, proofs, finite replay and draft Lean packaging."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "workspace machine"
+  notes: "OpenAI Codex drafted the manuscript, finite checks, and Lean statements at The-Anh Vu-Le's direction."
+
+fidelity:
+  divergences: >-
+    Lean coordinates are zero based. The witness update is split into
+    index and mass claims. The array algorithm and complexity analysis
+    appear in the manuscript.
+
+review:
+  status: unchecked
+  notes: "Finite replay passed. Lean elaboration and independent review are pending."
+
+alignment:
+  namespace: "WitnessOrientationChallenge"
+  statements:
+    - {source: "Theorem 1", lean: "WitnessOrientationChallenge.loss_difference_bounds", status: draft-uncompiled}
+    - {source: "Worst-regret derivation after Theorem 1", lean: "WitnessOrientationChallenge.minimax_regrets", status: draft-uncompiled}
+    - {source: "Theorem 2", lean: "WitnessOrientationChallenge.uniform_choice_iff_zero_cross_loss", status: draft-uncompiled}
+    - {source: "Theorem 3 (index geometry)", lean: "WitnessOrientationChallenge.incompatible_range", status: draft-uncompiled}
+    - {source: "Theorem 3 (mass update)", lean: "WitnessOrientationChallenge.optional_anchor_update", status: draft-uncompiled}

@@ -1,0 +1,7 @@
+# Source and prior work
+
+Bauman and Rosenberg propose combining basis statistics with metaconcepts in Section 7.1, p. 23. Sections 3.2 to 3.4 define the clade- and daughter-number coordinates. Sections 3.5.1 and 3.5.2 derive the affine dimension bounds, and Eqs. 3.9 and 3.10 give the daughter-flow identities. The draft attains these bounds and characterizes the profiles satisfying the identities. [Bauman and Rosenberg, arXiv v1](https://arxiv.org/abs/2610.40894v1)
+
+Fischer, Hamann and Wicke define the general metaconcept in Section 2.1 and study the balance-value and clade-size specializations in Sections 3.2.1 and 3.2.2. A first-order metaconcept sums a function of a single vertex value. The fixed-size classification uses the integer values of the toll. The all-size results distinguish a universal representation up to a size correction from exact equality. [Fischer, Hamann and Wicke](https://doi.org/10.1007/s11538-025-01509-y)
+
+Bauman and Rosenberg's Proposition 4.1 and Appendix A.11 give the quadratic Colless representation through the Sackin and total cophenetic statistics. Appendix B.1 gives the ordinary Colless obstruction. The draft gives the full fixed-size family containing the quadratic example and specifies the free endpoint. The result applies to rooted binary trees and the first-order balance-value and clade-size metaconcepts. [Bauman and Rosenberg, arXiv v1](https://arxiv.org/abs/2610.40894v1)

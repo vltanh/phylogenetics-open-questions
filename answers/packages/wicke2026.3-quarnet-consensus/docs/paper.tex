@@ -1,0 +1,770 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,urlcolor=MidnightBlue,citecolor=MidnightBlue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\med}{\operatorname{mid}}
+\newcommand{\spq}{\operatorname{split}}
+\newcommand{\loss}{\mathbf 1}
+\newcommand{\Kend}{\operatorname{Kend}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\title{Exact quarnet consensus on semi-directed level-1 networks}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Given frequencies of observed triangle-free quarnets on $n$ taxa, we minimize
+total disagreement over all binary triangle-free semi-directed level-1
+networks. A subset dynamic program selects the tree of blobs, the hybrid
+attachments and the cyclic orders together. It uses $O(n^4 5^n)$ operations
+and $O(n^4+4^n)$ words after tabulation. Each quartet is decided at the
+unique piece with at least three selected descendants and no child with
+three. Compatible strict pluralities determine the optimum up to
+isomorphism. A reverse pass finds the fewest extra quarnet votes
+needed to realize each possible view in an optimum. For a specified gall with $d$ ordinary ports, a smaller
+program uses $O(d^4 2^d)$ operations. Even with four input networks on
+one common gall, the decision problem is NP-complete both for the
+fixed scaffold and for unrestricted candidates in the level-1 class.
+The unrestricted reduction projects candidate attachments onto paths
+between actual anchor taxa.
+\end{abstract}
+
+\section{Networks and the frequency objective}
+
+Wicke et al.~\cite[\S4, p.~31]{wicke} ask how to construct a consensus
+network from four-taxon frequencies, with a possible level bound to
+retain reticulation information. We use the triangle-free quarnets of
+Squirrel~\cite{holtgrefe}. The objective allows conflicting frequencies at
+each taxon subset. The output is an exact median within a specified
+network class. We first analyze a fixed gall and then optimize over all
+rootable topologies in the class.
+
+Work with a set $X$ of $n\ge4$ labelled leaves. Our candidates are connected
+simple binary semi-directed level-1 networks without triangles. Equivalently
+for the construction here, the unlabelled vertices have degree three, the
+cycles are vertex-disjoint and have length at least four, and each cycle
+has a single marked hybrid vertex. Direct both cycle edges at that vertex
+into it. The marks must admit a rooting, with a binary root inserted on
+an edge, two parents and one child at each hybrid and one parent and two
+children at each other internal vertex. The orientations must be acyclic. The other directions are forgotten
+after suppressing the root. Contracting each cycle gives the \emph{tree of
+blobs}, whose vertices of degree at least four carry the order of incident
+arms around the cycle and a distinguished hybrid arm. A tree itself is
+allowed. Neither a common outgroup nor any common internal structure is
+required of the input profile.
+
+A triangle-free quarnet (tf-quarnet) on $Q\in\binom X4$ is a resolved
+quartet split or a four-cycle with specified hybrid taxon and opposite
+taxon. Write $N|_Q$ for the restriction obtained by deleting unselected
+leaves and exhaustively deleting unlabelled tips and degree-two
+reticulations, suppressing ordinary degree-two vertices, and reducing
+parallel edges and triangles as in \cite{holtgrefe}. For each possible
+view $v$ on $Q$ let $w_Q(v)$ be a nonnegative integer frequency. Set
+\[
+ C_Q(v)=\sum_u w_Q(u)-w_Q(v), \qquad
+ \mathcal L(N)=\sum_{Q\in\binom X4} C_Q(N|_Q).
+\]
+An omitted observation has frequency zero. We allow any nonnegative
+integer penalty table $C$ as well. For frequencies from a profile
+$N_1,\ldots,N_M$ we obtain the sum of Hamming distances
+$\mathcal L(N)=\sum_i d_\tf(N,N_i)$, with
+\[
+ d_\tf(N,N')=\sum_{Q\in\binom X4}\loss\{N|_Q\ne N'|_Q\}.
+\]
+Squirrel uses weighted consistency and proves exact reconstruction
+from an uncorrupted full collection. See also \cite{frohn} for results on
+network determination. Here all admissible candidates compete even when
+the observed views disagree.
+
+\paragraph{The fixed-gall subproblem.}
+Fix pairwise disjoint nonempty taxon groups $X_H$ and $X_i$ for $i\in U$, and
+fix one rooted binary pendant tree for each group. The hybrid port is $H$.
+For a linear order $\sigma$ of $U$, join attachment vertices in the cycle
+\[
+ H,\sigma_1,\ldots,\sigma_d,H,\qquad d=|U|\ge3,
+\]
+direct the two edges incident with $H$ into $H$, and attach the fixed pendant
+tree at each port. The resulting semi-directed network is binary, has one
+nontrivial blob, and is triangle-free. Every order is a valid such network. One can insert a root in an ordinary cycle edge and direct the two paths
+toward $H$. Reversing the order gives the same network, so keeping both
+orientations in the search space causes harmless duplicates. All input and
+candidate networks in this subproblem have the same tree of blobs and hybrid port.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.85, every node/.style={font=\small},
+ port/.style={circle,draw,fill=white,inner sep=2pt}, >=Stealth]
+\node[port] (H) at (0,-1.4) {$H$};
+\node[port] (O) at (-1.8,-.5) {$O$};
+\node[port] (a) at (-1.3,1.2) {$a$};
+\node[port] (b) at (.6,1.6) {$b$};
+\node[port] (c) at (1.9,0) {$c$};
+\draw[->,thick] (O)--(H);
+\draw[->,thick] (c)--(H);
+\draw[thick] (O)--(a)--(b)--(c);
+\draw (a)--(-2,1.9) node[above] {$x_a$};
+\draw (b)--(.7,2.4) node[above] {$x_b$};
+\draw (c)--(2.9,.3) node[right] {$x_c$};
+\draw (H)--(0,-2);
+\draw[fill=blue!8] (0,-2)--(-.65,-2.9)--(.65,-2.9)--cycle;
+\node at (0,-3.25) {$K$ taxa};
+\draw (O)--(-2.6,-.8);
+\draw[fill=blue!8] (-2.6,-.8)--(-3.7,-.7)--(-3.2,-1.8)--cycle;
+\node at (-3.6,-2.1) {$K$ taxa};
+\node[align=left,anchor=west] at (4.2,0) {Same pendant trees in every input.\\
+Only the cycle order changes.\\[5pt]
+Each enlarged group contains\\$K$ labelled taxa.};
+\end{tikzpicture}
+\caption{The hardness family for three variable ports. In the four inputs
+$O$ is adjacent to $H$. Candidates are allowed to place $O$ anywhere.}
+\end{figure}
+
+\section{The exact quarnet loss inside a gall}
+
+The cycle word is also a direct combinatorial representation of these
+networks. Suppression of an unrepresented ordinary port deletes its letter.
+If $H$ is absent, its degree-two reticulation is deleted and the retained word
+is a path. A surviving cycle of size at most three contracts. Pendant-tree
+restrictions are retained throughout these operations.
+
+For distinct $a,b,c\in U$, write $\med_\sigma(a,b,c)$ for the middle member
+in $\sigma$. For four distinct ordinary ports, $\spq_\sigma(a,b,c,e)$ is the
+unordered split separating the first two from the last two in $\sigma$.
+Let $h=|X_H|$ and $s_i=|X_i|$.
+
+\begin{theorem}[Restriction and multiplicities]\label{thm:restriction}
+If a taxon quartet repeats an attachment, its tf-quarnet is independent of
+the cyclic order. If it uses four distinct attachments, the following cases apply.
+\begin{enumerate}
+\item With $H$ and ordinary ports $a,b,c$, it is the four-cycle whose port
+opposite $H$ is $\med_\sigma(a,b,c)$.
+\item With four ordinary ports, it is the tree quartet
+$\spq_\sigma(a,b,c,e)$.
+\end{enumerate}
+Consequently,
+\begin{align}
+d_\tf(N_\sigma,N_\tau)
+={}&h\sum_{\{a,b,c\}\in\binom U3}s_as_bs_c
+\loss\{\med_\sigma(a,b,c)\ne\med_\tau(a,b,c)\}\notag\\
+&+\sum_{\{a,b,c,e\}\in\binom U4}s_as_bs_cs_e
+\loss\{\spq_\sigma(a,b,c,e)\ne\spq_\tau(a,b,c,e)\}.
+\label{eq:loss}
+\end{align}
+\end{theorem}
+
+\begin{proof}
+Suppose the retained ports include $H$ and three ordinary ports,
+which occur in order $a',b',c'$. The reduced cycle follows
+$H,a',b',c',H$. Its opposite port $b'$ determines the labelled cycle.
+Without $H$, deletion of the hybrid opens the cycle into a path. Its
+middle edge separates the first pair of retained ports from the last pair.
+
+If some attachment is repeated, at most three attachment ports remain.
+With $H$ present the reduced cycle has at most three vertices and contracts.
+Without $H$ the reduced path connects at most three attachment subtrees and
+has no nontrivial split between ports. After degree-two suppression it is
+the unique tree connecting those at most three ports. The quartet's remaining
+resolution lies within the fixed pendant subtrees and is the same in every
+candidate. This also covers three or four sampled taxa in one attachment.
+Finally, independent choices of one taxon in each of four distinct groups
+give the product of their cardinalities. These classes partition all taxon
+quartets, proving~\eqref{eq:loss}.
+
+\end{proof}
+
+This formula permits exact optimization from attachment orders and group
+sizes without explicitly listing $\binom{|X|}{4}$ taxon quartets. More
+generally, arbitrary weighted tf-quarnet frequencies can be aggregated into
+cost tables. Let $A(a,x,b)$ be the total disagreement cost for selecting $x$
+as the middle port of the cycle on $H,a,x,b$, symmetric in $a,b$. Let
+$B(ax\mid bc)$ be the total disagreement cost for the indicated tree split.
+For profiles in this class the weights come from~\eqref{eq:loss}.
+A noisy observation can ask for a shape unavailable on its sampled ports.
+For example, an observed tree on distinct ports including $H$ disagrees
+with every candidate. Put all such losses and those on repeated ports
+into a constant $C$, using the common pendant restriction to score
+repetitions. Each remaining observation gives a row of nonnegative integer
+weight with a target middle or a target split. For the indicated ports,
+subtract the weight of matching rows from their total weight to get
+$A$ or $B$. Add $C$ to the optimum to recover the full cost. For profiles
+from the specified class $C=0$.
+
+\section{An exact subset dynamic program}
+
+For an already placed set $S\subseteq U$ and a next port $x\notin S$, put
+$R=U\setminus(S\cup\{x\})$ and define
+\begin{equation}
+c(S,x)=\sum_{a\in S,\ b\in R} A(a,x,b)
+       +\sum_{a\in S,\ \{b,c\}\in\binom R2} B(ax\mid bc).
+\label{eq:charge}
+\end{equation}
+Set $F(U)=0$ and, in descending subset size, compute
+\begin{equation}
+F(S)=\min_{x\in U\setminus S}\bigl(c(S,x)+F(S\cup\{x\})\bigr).
+\label{eq:dp}
+\end{equation}
+Store one minimizing next port in each state.
+
+\begin{theorem}[Exact optimization]\label{thm:dp}
+Backtracking~\eqref{eq:dp} gives a cyclic order minimizing the full tf-quarnet
+disagreement cost in the specified gall class. For $M$ network inputs the
+arithmetic work is $O(Md^4+d^4 2^d)$ and working memory is $O(d^4+2^d)$ when
+the input profile is streamed into its cost tables. This holds for cost tables
+$A,B$ obtained from arbitrary nonnegative integer-weighted quarnet frequencies,
+including incompatible observations.
+\end{theorem}
+
+\begin{proof}
+Consider one hybrid-containing quartet. When its middle ordinary port is
+appended, exactly one of its other two ordinary ports lies in $S$ and the
+other lies in $R$. At earlier or later insertions this condition fails.
+Thus its cost occurs exactly once in the first sum of~\eqref{eq:charge}.
+For a quartet not containing $H$, its second ordinary port is appended
+exactly when one of its other ports is in $S$ and two are in $R$. The first
+two are the displayed split side. Its cost therefore occurs exactly once
+in the second sum. Summing these identities shows that the cost of an order
+is the sum of its successive insertion charges.
+
+Every completion of a prefix chooses one next port and then completes the
+remaining set. Induction on the number of unplaced ports proves both that
+$F(S)$ is a lower bound for every completion and that a minimizing choice
+attains it. The base case is the empty remainder. This proves optimality
+without a compatibility assumption on $A,B$.
+
+There are $2^d$ states and at most $d$ possible next ports in each. Computing
+one charge takes $O(d^3)$ operations, since only triples and quartets
+containing the new port are inspected. The tables take $O(Md^4)$ operations
+to prepare and $O(d^4)$ entries. Memoization and backtracking use $O(2^d)$
+entries. Each input can update these tables and then be discarded. We count
+integer arithmetic operations. Bit costs also depend on
+the encoded frequencies and attachment sizes.
+
+\end{proof}
+
+\section{Four-input hardness with a known tree of blobs}
+
+We reduce the published NP-complete Kemeny decision problem for four complete
+rankings~\cite[Theorem 11, Appendix B]{dwork}. For clarity, the construction
+there can be counted directly. Subdivide each arc of a loopless directed
+graph once, giving $p$ vertices in total and $2e$ arcs for $e$ original arcs.
+In two rankings put each original vertex immediately before its block of
+outgoing subdivision vertices. Reverse the block order and the internal
+order of each list of subdivisions for the second ranking, keeping the
+original vertex first in each block. In two further rankings use incoming
+subdivisions, with the original vertex last in each block. Each subdivided
+arc receives a three-to-one vote in its direction. Every other unordered
+pair is tied, including nonincident pairs of an original and a subdivision
+vertex. Thus a ranking with $b$ backward arcs has total disagreement
+$2\binom p2-2e+2b$. Minimizing $b$ gives the minimum feedback arc set
+size, unchanged by subdivision since each original arc can be cut on
+either half and any cut projects back to original arcs.
+
+For a profile $\pi_1,\ldots,\pi_M$ of rankings of
+$m\ge2$ variable ports, let
+\[
+\Kend(\pi)=\sum_{v=1}^M\sum_{\{a,b\}}
+\loss\{\pi\text{ and }\pi_v\text{ order }a,b\text{ differently}\}.
+\]
+Create ports $H,O,1,\ldots,m$. Give $H$ and $O$ fixed pendant binary trees
+with $K$ labelled leaves each, and every variable port one leaf. Input $v$
+has cyclic order $H,O,\pi_v,H$. Candidates allow every linear order of
+$O,1,\ldots,m$, with $H$ distinguished as before.
+
+For a candidate $\sigma$, let $a(\sigma)$ be its aggregate disagreement on
+the representative quartets $H,O,i,j$. This number is integral. If $O$ is
+first in $\sigma$, it is precisely the Kemeny score of the remaining order.
+
+\begin{lemma}[Unfolding the anchor]\label{lem:unfold}
+Every candidate $\sigma$ determines a ranking $\rho$ of the variable ports
+such that $\Kend(\rho)\le a(\sigma)$. No endpoint condition on the candidate
+is required.
+\end{lemma}
+
+\begin{proof}
+Write $\sigma=L,O,R$ and set $\rho=R,L^{\rm rev}$. If $i,j$ are on the same
+side of $O$, the nearer of them to $O$ is the opposite port in the cycle
+$H,O,i,j$. Its identity is unchanged by replacing $\sigma$ with $O,\rho$.
+If they lie on opposite sides, $O$ is opposite $H$ in the candidate cycle,
+whereas every input has either $i$ or $j$ opposite $H$. The candidate thus
+loses all $M$ votes for that pair. The repaired ranking loses at most $M$.
+Summing the pairwise inequalities proves the claim.
+
+In zero-based positions, the explicit rank of a variable originally at $t$,
+when $O$ is at $o$, is $t-o-1$ for $t>o$ and $m-1-t$ for $t<o$.
+These ranks lie in $[0,m-1]$ and are pairwise distinct. The two sides occupy
+disjoint intervals. This is the map used in the Lean library.
+
+\end{proof}
+
+\begin{lemma}[Exact amplification]\label{lem:scale}
+For every candidate,
+\begin{equation}
+S_K(\sigma)=\sum_{v=1}^M d_\tf(N_\sigma,N_v)
+=K^2 a(\sigma)+E(\sigma),\qquad
+0\le E(\sigma)\le R_K=M\left(2K\binom m3+\binom m4\right).
+\label{eq:amplify}
+\end{equation}
+For
+\begin{equation}
+K=2M\binom m3+M\binom m4+1,
+\label{eq:K}
+\end{equation}
+we have $R_K<K^2$, and, for every integer $B\ge0$,
+\begin{equation}
+S_K(\sigma)\le K^2 B+R_K\quad\Longleftrightarrow\quad a(\sigma)\le B.
+\label{eq:threshold}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Quartets choosing one taxon from each of $H,O$ and two variable ports occur
+in $K^2$ copies per pair and give the first term. The remaining varying
+quartets choose $H$ and three variables, $O$ and three variables, or four
+variables. Their counts are respectively $K\binom m3$, $K\binom m3$, and
+$\binom m4$. Each contributes at most one disagreement per input. Repeated
+attachments contribute zero by Theorem~\ref{thm:restriction}.
+
+Write $A=2M\binom m3$ and $D=M\binom m4$. Then $K=A+D+1$, $R_K=AK+D$,
+and $K^2-R_K=K(D+1)-D>0$. If $a\le B$,~\eqref{eq:threshold} follows from
+$E\le R_K$. If $a\ge B+1$, then
+$S_K\ge K^2(B+1)>K^2B+R_K$. In particular,
+$\lfloor S_K(\sigma)/K^2\rfloor=a(\sigma)$. Minimizing and applying
+Lemma~\ref{lem:unfold}, with the endpoint order for the opposite
+inequality, shows that the quotient of the optimal score is exactly
+the optimal Kemeny cost.
+
+\end{proof}
+
+\begin{theorem}[Four-input NP-completeness]\label{thm:hardness}
+Minimizing full tf-quarnet Hamming distance over the fixed-scaffold gall
+class is NP-hard, and its decision problem is NP-complete, even for four
+input networks agreeing on the tree of blobs and hybrid attachment.
+\end{theorem}
+
+\begin{proof}
+Given four Kemeny rankings and a bound $B$, construct the four networks above
+with~\eqref{eq:K}, and use the distance threshold $K^2B+R_K$.
+If a ranking $\pi$ has Kemeny score at most $B$, the candidate with order
+$O,\pi$ has $a(\sigma)=\Kend(\pi)\le B$ and passes the threshold.
+Conversely, any candidate passing the threshold has $a(\sigma)\le B$ by
+Lemma~\ref{lem:scale}. Lemma~\ref{lem:unfold} then gives a ranking with
+Kemeny score at most $B$.
+
+For fixed $M=4$, $K=O(m^4)$, so the constructed networks have $2K+m=O(m^4)$
+taxa and polynomial explicit size. The reduction is therefore polynomial.
+A candidate cycle order is a polynomial-size certificate, and either
+enumerating all taxon quartets or evaluating~\eqref{eq:loss} verifies its
+score in polynomial time. This proves membership in NP.
+
+\end{proof}
+
+\section{Allowing every tree of blobs}
+
+\paragraph{Rooted pieces.}
+Call a leaf admissible if it lies outside the hybrid arm of every cycle.
+A rootable candidate always has such a leaf. In a rooting, each
+nonleaf has a nonhybrid child since two hybrid children would require
+overlapping cycles. Following such children from the root gives an
+admissible leaf. Conversely, given an admissible leaf $x$, root on its
+incident edge. At each cycle the arm toward $x$ is ordinary, so orient
+the two paths from that entry vertex to the hybrid, with all remaining
+attachments outgoing. The bridges point away from $x$ in the tree of
+blobs, so these orientations have the required degrees and no directed
+cycle. Thus all choices can be represented by ranging over $x\in X$.
+The rooted pieces serve as a computational representation of a
+semi-directed output.
+
+For a cluster $S$ attached through its parent edge, the incoming arm has
+taxa $P=X\setminus S$. At the start $S=X\setminus\{x\}$. A singleton
+cluster is its leaf. At a larger cluster choose a nonempty proper subset
+$H\subset S$, then form a linear word of blocks consisting of an ordered
+partition of $S\setminus H$ and the incoming arm $P$ inserted anywhere.
+The block $H$ followed by this word describes the circular order, with
+$H$ the hybrid arm. Recurse on $H$ and every other child block. If there
+are only two child blocks, make an ordinary binary fork without a
+hybrid. Either child can play the role of $H$ in this case. Thus every
+construction is rootable and every candidate in the class is represented.
+A root choice, reversal or designation of a child at a fork can duplicate
+a network without changing its score.
+
+\paragraph{Where to charge a quartet.}
+Fix $Q\in\binom X4$ and write $z(A)=|Q\cap A|$. At a cluster having
+$z(S)\ge3$, descend into the unique child with at least three selected
+taxa if there is one. Otherwise decide $Q$ at this cluster. For a
+hybrid block with $z(H)=2$, record the split with side $H\cap Q$.
+If $z(H)\le1$, scan the ordinary blocks, including the incoming arm,
+until the second selected ordinary taxon is reached. Let $D$ be the
+block in which this happens.
+\begin{itemize}
+\item If $z(D)=2$, record the split with side $D\cap Q$.
+\item If $z(D)=1$ and $z(H)=1$, record the cycle with hybrid in
+$H\cap Q$ and opposite in $D\cap Q$.
+\item Otherwise $z(D)=1$ and $z(H)=0$. Record the split of the
+first two ordinary selections against the last two.
+\end{itemize}
+
+\begin{lemma}[Unique charge]\label{lem:charge}
+Every quartet receives exactly one charge and the recorded view is its
+tf-quarnet. In a partially built word the decision needs only the
+cluster, $H$, the remaining ordinary taxa, whether the incoming arm
+is pending, and the proposed next block.
+\end{lemma}
+\begin{proof}
+The initial cluster contains at least three selected taxa. The descent
+is unique because distinct children are disjoint. At the deciding
+cluster every child has at most two selected taxa, and the incoming
+arm has at most one. If a block is doubled, the bridge to it separates
+the quartet into pairs. At every cycle in the restricted graph at most
+three arms then occur. Indeed four occupied arms at any cycle would
+make a four-way star on $Q$ in the tree of blobs, incompatible with
+the bridge split. A cycle with at most three occupied arms reduces to
+the unique tree connecting those arms, by the same port deletion as in
+Theorem~\ref{thm:restriction}. This argument applies recursively to
+pendant networks since each meets the rest in just its attachment. In
+particular an empty arm disappears, and a cycle seen through just one
+arm contributes no branching. If there is no doubled block, there
+are four occupied arms at this vertex and all other cycles have at
+most three. The four-port rules give exactly the recorded view.
+
+For a doubled ordinary block, the second ordinary selection either lies
+in that block or precedes it. In the latter case both remaining
+selections must be the doubled block and $z(H)=0$, so the first-two
+split is again correct. With just one hybrid selection and a singleton
+crossing block, there are precisely three occupied ordinary blocks.
+Thus the cycle rule cannot assign a cycle to an ordinary binary fork.
+
+More explicitly, write $R$ for unprocessed ordinary child taxa and
+$b\in\{0,1\}$ for a pending incoming arm. The number of ordinary
+selections before the next block is
+\[
+   a=4-z(H)-z(R)-b\,z(P).
+\]
+A word state has a charge still pending exactly when
+$z(S)\ge3$, $z(H)\le1$ and $a<2$. On appending $D$, this count
+increases by $z(D)$. The current state charges exactly when
+\[
+ z(S)\ge3,\quad z(H)\le1,\quad z(D)\le2,\quad a<2\le a+z(D).
+\]
+In the singleton case the earlier selection is unique, and the suffix
+taxa are known. If a block contains at least three selections it must
+be a child and its own subproblem takes over. No subsequent state in
+the word can then charge. At the choice of $H$ the corresponding
+condition for a charge is $z(S)\ge3$ and $z(H)=2$. These tests establish
+the one-charge property without recording past block boundaries.
+\end{proof}
+
+\paragraph{Recurrence.}
+Let $F(S)$ be the minimum score charged in the piece at $S$. It is zero
+for $|S|\le1$, with $\varnothing$ a dummy child. Let $G(S,H,R,b)$
+be the minimum remaining cost along the word, including the subproblems
+of the remaining ordinary children. Use $c_0(S,H)$ for the sum of
+the penalties at the choice of $H$, and $c_1(S,H,R,b,B)$ for the
+penalties when appending a block. Use $B=\varnothing$ to signal
+$D=P$ and otherwise put $D=B$. Then
+\begin{align*}
+ F(S)&=\min_{\varnothing\ne H\subsetneq S}
+      \{c_0(S,H)+F(H)+G(S,H,S\setminus H,1)\},\\
+ G(S,H,R,b)&=\min_B\{c_1(S,H,R,b,B)+F(B)+
+        G(S,H,R\setminus B,b\,\loss\{B\ne\varnothing\})\}.
+\end{align*}
+The latter minimum ranges over nonempty $B\subseteq R$ and, when
+$b=1$, also $B=\varnothing$. Set $G(S,H,\varnothing,0)=0$.
+The final objective is $\min_{x\in X}F(X\setminus\{x\})$.
+
+\begin{theorem}[General exact consensus]\label{thm:exact}
+The recurrence minimizes $\mathcal L$ over all binary triangle-free
+semi-directed level-1 networks on $X$. Traceback returns an optimal
+network. After tabulating the penalties, the algorithm takes
+$O(n^4 5^n)$ operations and $O(n^4+4^n)$ words for the tables and
+traceback, with taxon subsets represented by masks.
+\end{theorem}
+\begin{proof}
+The costs in Lemma~\ref{lem:charge} are functions of the displayed states.
+Once a block becomes a child, every charge inside it sees all outside
+taxa through one incoming arm. Thus its optimum is independent of all
+order and topology choices outside it. Every legal move contributes
+its own charge and the scores of its two successor pieces. Give
+$F(S)$ rank $3|S|$ and $G(S,H,R,b)$ rank $3|R|+b+1$. Both successors
+have strictly smaller rank at each move. Induction shows the stated
+values bound every completion from below and are attained by storing
+minimizers. In particular a recursion with fuel $3n$ suffices, and all
+fuel values at least the rank give the same minimum. The rooted
+representation proves coverage and soundness of the final minimization.
+
+A word state puts each taxon outside $S$, in $H$, among the placed
+ordinary children, or in $R$. For a transition, divide $R$ further into
+the next block and the rest. Thus at most $2\cdot4^n$ word states and
+$2\cdot5^n$ word transitions suffice, including the bit for the parent.
+Cluster choices cost at most $3^n$ transitions over all subsets.
+The same tables work for every admissible root. Scanning the quartets
+takes $O(n^4)$ per transition. There are at most fifteen views per
+quartet. This counts word operations with masks and arithmetic on
+scores. Bit complexity incurs polynomial factors in $n$ and the
+bit lengths of the weights.
+
+For profile input one can tabulate directly in $O(Mn^5)$ word
+operations. Each graph has linear size, since the tree of blobs has
+no degree-two vertices and the sum of the degrees of its blob vertices
+bounds the total length of expanded cycles. Compute the sides of all
+bridges and the incident arm sets of the cycles. For each quartet,
+a bridge separating two pairs supplies the split. Otherwise a unique
+cycle has four occupied arms, giving the view by reading its retained
+order. This inspection takes $O(n)$ operations per quartet.
+\end{proof}
+
+\section{What frequency agreement determines}
+
+\begin{theorem}[Plurality recovery]\label{thm:vote}
+Suppose a candidate $N_*$ realizes a strict frequency plurality on
+every quartet. Then the minimizing semi-directed network is unique
+up to labelled isomorphism and equals $N_*$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:charge} each candidate contributes exactly one
+well-formed view at each quartet. Any change from the strict winners
+increases at least one penalty and cannot decrease any. Thus every
+minimum has the full view collection of $N_*$. Reconstruction in this
+class follows from Squirrel's consistency result~\cite{holtgrefe}.
+Here is a direct argument.
+
+A nontrivial bipartition $A\mid B$ is a bridge split if and only if every
+choice of $a,a'\in A$ and $b,b'\in B$ with four distinct taxa gives
+the tree $aa'\mid bb'$. Necessity follows by restriction. For sufficiency
+consider the two minimal spanning subtrees for $A$ and $B$ in the tree
+of blobs. If they share an edge, each side has members of both sets.
+Choosing one of each on each side produces a different split. If the
+subtrees meet only at a vertex $v$, each set uses at least two incident
+arms there. No arm is mixed, since its edge would belong to both
+subtrees. Thus $v$ has degree at least four. Select two arms of
+each color including the hybrid arm, producing a marked cycle. Both
+possibilities contradict the test. Disjoint subtrees are separated by
+an edge, as required.
+
+The bridge splits recover the tree of blobs. Indeed, orient its splits
+away from a fixed leaf and use containment of the resulting clusters,
+including the trivial splits, to recover parents. At each blob,
+four-arm samples containing the hybrid give marked cycles. Any such
+cycle identifies the hybrid arm. In samples with that arm and three
+others, the opposite gives the middle of the ordinary triple. The two
+ordinary endpoints are exactly the arms never occurring as a middle.
+Choosing one as first, the middle in each triple containing it orders
+the other two arms. This recovers the word up to reversal, hence the
+marked undirected cycle and its incoming arrows. All attachments are
+therefore determined.
+\end{proof}
+
+\paragraph{Example.}
+On $\{A,B,C,D,E\}$ take the following inputs. Write $[U,V,W,\ldots]$
+for a cycle beginning with its hybrid arm, and $AB$ or $CE$ for an
+attached cherry. Take $[E,C,AB,D]$, $[C,E,D,B,A]$, $[C,B,D,A,E]$,
+and the tree with cherries $AB,CE$ and remaining leaf $D$. The
+consensus is $[C,AB,D,E]$. In the table $x:y$ means a cycle marked at
+$x$ with opposite $y$.
+\[
+\begin{array}{c|cccc|c}
+ Q&1&2&3&4&\text{consensus}\\ \hline
+ ABCD & AB\mid CD&C:B&C:D&AB\mid CD&AB\mid CD\\
+ ABCE & AB\mid CE&C:B&C:A&AB\mid CE&AB\mid CE\\
+ ABDE & AB\mid DE&AB\mid DE&BD\mid AE&AB\mid DE&AB\mid DE\\
+ ACDE & E:A&C:D&C:A&AD\mid CE&C:D\\
+ BCDE & E:B&C:D&C:D&BD\mid CE&C:D
+\end{array}
+\]
+The row minima sum to $10$, attained by the displayed consensus.
+The respective input scores are $11,12,14,11$. To attain $10$ a
+candidate must realize all the strict rows. The first three force
+the cherry $AB$ by the bridge test. Thus the view on $ACDE$ is
+obtained from that on $BCDE$ by replacing $B$ by $A$. This resolves
+the tie in the fourth row and gives a unique optimum.
+
+\section{Hardness for varying topology}
+
+An unrestricted candidate may scatter the copies of $H$ and $O$ across
+several blobs. To control the effect, fix one actual leaf $h\in X_H$
+and one $o\in X_O$ in the input family of Theorem~\ref{thm:hardness}.
+Call the collection of quartets $\{h,o,i,j\}$ over all variable pairs
+one \emph{slice}. In each input they are marked cycles with hybrid $h$
+and opposite the earlier variable in the input ranking.
+
+\begin{lemma}[Projection onto a path]\label{lem:slice}
+For any candidate in the level-1 class and any such slice there is a
+ranking of the variables whose Kendall loss against each input ranking
+is at most the disagreement on that slice against that input.
+\end{lemma}
+\begin{proof}
+Project each variable $i$ to the first vertex where its path in the
+candidate's tree of blobs reaches the $h$-to-$o$ path. To agree with
+an input on $\{h,o,i,j\}$ there must be four distinct arms of a
+common blob separating these leaves, with hybrid arm toward $h$.
+Thus $i,j$ must project to that same vertex and be in distinct
+off-path arms. Otherwise the candidate loses every vote on the pair.
+
+At each eligible projection vertex read the order of ordinary arms
+starting just after the hybrid. Number them from zero and let $a$ be
+the position of the arm toward $o$. For each projected variable let
+$t$ be its arm position. Use a common upper bound $w$ on positions,
+for example $w=n$. Give it the key $t-a-1$ if $t>a$, or $w-1-t$
+if $t<a$, as in Lemma~\ref{lem:unfold}. At ineligible projections use
+any fixed key. Sort all variables by key, breaking ties by variable
+index. Keys from distinct eligible arms of the same blob are distinct.
+For a pair of such arms on one side of $a$, the earlier key is the
+opposite of $h$ in the candidate cycle. For arms straddling $a$, the
+opposite is $o$, giving no agreement. Thus every agreement implies
+the ranking respects that pair. Summation proves the bound.
+\end{proof}
+
+\begin{theorem}[Unrestricted four-input hardness]\label{thm:general}
+Deciding whether some binary triangle-free semi-directed level-1
+network on the common taxa has aggregate tf-quarnet disagreement at
+most a given threshold is NP-complete, even for four networks on a
+common single-gall scaffold. In this reduction the quotient of the
+minimum score by $K^2$, rounded down, equals the optimal Kemeny score.
+\end{theorem}
+\begin{proof}
+Let $b$ be the minimum Kemeny cost. The $K^2$ choices of $h,o$ give
+disjoint slices of actual taxon quartets. By Lemma~\ref{lem:slice}
+each costs at least $b$ for every candidate. Other quartets have
+nonnegative costs. The fixed-gall endpoint construction from
+Theorem~\ref{thm:hardness} supplies a candidate of cost at most
+$K^2 b+R_K$. Thus the optimum $V$ satisfies
+\[
+ K^2 b\le V\le K^2 b+R_K<K^2(b+1)
+\]
+by Lemma~\ref{lem:scale}. In particular $V\le K^2B+R_K$ if and only
+if $b\le B$. The instance still has polynomial size. A candidate
+certificate can be its tree of blobs with orders, hybrid marks and
+one admissible leaf. Rootability and scores can be verified by the
+polynomial checks of Theorem~\ref{thm:exact}. This proves the decision
+claim.
+\end{proof}
+
+\section{How many extra votes can change a consensus?}
+
+Let $V$ be the minimum loss and $V_Q(v)$ the minimum among candidates
+whose restriction to $Q$ is $v$. Every valid view is attainable. Start
+with that quartet tree or marked cycle and add the remaining taxa by
+subdividing a pendant edge and attaching one new leaf at a time. These
+operations preserve the original restriction and admit a rooting.
+
+\begin{theorem}[Exact support thresholds]\label{thm:support}
+Allow additional unit observations, each specifying one quartet and one
+view on it. The least number of additions that can make $v$ occur at
+$Q$ in some optimum is
+\[
+ d_Q(v)=V_Q(v)-V.
+\]
+Adding $d_Q(v)$ copies of that observation suffices. Adding more than
+$d_Q(v)$ such copies makes every optimum display $v$ at $Q$.
+All the thresholds together take $O(n^4 5^n)$ operations and
+$O(n^4+4^n)$ words after tabulation.
+\end{theorem}
+\begin{proof}
+Adding $m$ votes anywhere increases every score by a value in $[0,m]$.
+If a network with view $v$ becomes optimal, it costs at least $V_Q(v)$
+and cannot exceed the new cost of a former minimizer, at most $V+m$.
+Conversely, by Lemma~\ref{lem:charge}, $m$ votes for $v$ at $Q$
+increase a score by exactly $m$ when the view differs and leave every
+matching candidate unchanged. Thus $m=d_Q(v)$ suffices, with strict
+separation for larger $m$. In particular one can compute $V_Q(v)$ by
+Theorem~\ref{thm:exact} using $B+1$ such votes, where $B$ bounds the
+original cost of a matching candidate. The total input weight is a
+valid $B$ for disagreement scores.
+
+To compute the values simultaneously, let $I(s)$ denote the minimum
+internal cost of state $s$ in the recurrence of Theorem~\ref{thm:exact}.
+For each state compute an outside cost $O(s)$, the minimum cost paid
+above it and in the branches off its path. Initialize it to zero for
+each starting cluster $X\setminus\{x\}$ and to infinity elsewhere.
+Visit the reachable states in decreasing rank. At a move from $s$ with
+local cost $c$ and successors $a,b$, relax
+\[
+ O(a)\gets\min\{O(a),O(s)+c+I(b)\},\qquad
+ O(b)\gets\min\{O(b),O(s)+c+I(a)\}.
+\]
+For every view $v$ charged at $Q$ by this move, offer
+$O(s)+c+I(a)+I(b)$ to the minimum for $V_Q(v)$.
+
+Every path contributing a finite outside cost extends to a full plan
+by filling each branch off the path with a minimizing subplan.
+Induction along the path proves this statement because the child
+states determine their possible completions independently.
+The same construction fills both successors of the charging move.
+By Lemma~\ref{lem:charge} the prescribed view is then the unique
+one recorded for $Q$. Conversely, follow the path to that charge
+in any plan with the prescribed view. Replacing the off-path
+subplans and both successors by minimizing ones cannot increase
+cost or remove the charge. Thus the least offer equals $V_Q(v)$.
+
+The rank decreases on both successor edges. The reverse pass therefore
+computes all outside minima by considering all incoming moves before
+processing a state. Regenerating the moves and their charges uses the
+same asymptotic work as the internal pass. It stores one additional
+value per state, the order of states and the quartet tables.
+\end{proof}
+
+In particular the zero thresholds are precisely the views represented
+in some optimum. They need not occur jointly. In the worked example
+the row $ACDE$ has a frequency tie, yet $C{:}D$ is the only view there
+at zero threshold. The tree $AD\mid CE$ has threshold one. The tree
+input realizes this view at cost $11$, and uniqueness at cost $10$
+rules out a smaller gap.
+
+\section{Verification and scope}
+
+The Lean model uses port words for a fixed gall and recursive rooted
+plans for the general class. It proves the retained-word identities,
+the charging arithmetic, existence and optimality of the Bellman
+solutions and recovery of each winning view under a compatible strict
+plurality. It proves the score change for a repeated observation, the
+conditional minimum, the vote threshold and the equivalence between
+an outside path through a local charge and a complete plan within budget.
+It counts actual labelled taxon choices in the amplification
+and proves the projection-ranking inequality. The general reduction
+uses a set of attainable scores containing the fixed-gall scores, with
+each score bounding a sum of projected slice losses from above.
+The graph arguments establishing these hypotheses, the interpretation
+of plans and pruning, reconstruction up to isomorphism, complexity and
+the external Kemeny result belong to the mathematical proof.
+
+The executable method accepts graph profiles or weighted observations
+and returns a marked graph. The checks compare with exhaustive
+enumeration through six taxa, including conflicting rows. They also
+compare graph pruning with the view calculation, test the bridge
+criterion and projection inequalities, compare every support threshold
+with direct scoring and verify the displayed example.
+The method targets simple binary triangle-free level-1 networks.
+Triangle locations, directions on ordinary edges, a distinguished
+root and unrestricted higher-level blobs are outside its guarantee.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{wicke} K. Wicke, H. Ba\~nos, N. Holtgrefe, E. S. Allman, C. An\'e,
+and O. Gascuel. Consensus methods for trees of blobs and level-1 phylogenetic
+networks. \emph{bioRxiv}, 2026.
+\href{https://doi.org/10.64898/2026.10.31.763369}{doi:10.64898/2026.10.31.763369}.
+\bibitem{holtgrefe} N. Holtgrefe, K. T. Huber, L. van Iersel, M. Jones,
+S. Martin, and V. Moulton.
+Squirrel: Reconstructing semi-directed phylogenetic level-1 networks from
+four-leaved networks or sequence alignments. \emph{Molecular Biology and
+Evolution} 42(4), msaf067, 2025.
+\href{https://doi.org/10.1093/molbev/msaf067}{doi:10.1093/molbev/msaf067}.
+\bibitem{frohn} K. T. Huber, L. van Iersel, M. Jones, V. Moulton,
+and L. Veenema-Nipius.
+When are quarnets sufficient to reconstruct semi-directed phylogenetic
+networks? \emph{Bulletin of Mathematical Biology}, 2025.
+\href{https://doi.org/10.1007/s11538-025-01510-5}{doi:10.1007/s11538-025-01510-5}.
+\bibitem{dwork} C. Dwork, R. Kumar, M. Naor, and D. Sivakumar.
+Rank aggregation methods for the Web. \emph{Proceedings of WWW 2001},
+613--622. Theorem 11 and Appendix B.
+\href{https://archives.iw3c2.org/www10/cdrom/papers/577/}{Conference archive}.
+\end{thebibliography}
+
+\end{document}

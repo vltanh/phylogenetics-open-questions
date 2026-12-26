@@ -1,0 +1,108 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{result}{Result}
+\newtheorem{lem}[result]{Lemma}
+\newtheorem{thm}[result]{Theorem}
+\newtheorem{propn}[result]{Proposition}
+\newtheorem{cor}[result]{Corollary}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\reg}{\operatorname{regret}}
+\title{Four-point control of Yushmanov tours}
+\author{Formal Phylogenetics research draft}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Makarenkov and Leclerc asked what Yushmanov orders say about dissimilarities beyond tree metrics. We measure the closed tour in the original table. With anchor $r$ and $n\ge3$ labels, every choice of the other endpoint and every resolution of ties have additive tour error at most $(n-3)\Delta_r$. Here $\Delta_r$ is the greatest four-point violation on quartets containing $r$. On quartets the worst tour error recovers the violation exactly. In particular all Yushmanov orders minimize tour length on every induced subset precisely for four-point tables. A family of metrics of four-point slack one has error at least $(n-1)/3$, so a bound linear in the number of labels is necessary.
+\end{abstract}
+
+\section{The ordering and the objective}
+Let $d$ be a symmetric real table on the labels. Only off-diagonal entries will be used. Algorithm 1 of Makarenkov and Leclerc \cite{ml} fixes $x_1$ and $x_n$ and builds the order backwards by choosing $x_{k-1}$ to minimize $d(x_k,w)-d(x_1,w)$ among the unused labels. Their Theorem 3.4 identifies these orders with the circular orders of an additive tree. Their Section 5 asks about other dissimilarities.
+
+Write $r=x_1$ and let $P=(x_n,\dots,x_2)$ be the order traversed by the algorithm. Its initial label can be chosen arbitrarily. We compare the cost $C_r(P)$ of the closed tour $(r,P,r)$ with the costs of all tours of the same labels. We assign cost zero to an empty traversal. For a nonnegative $e$, say that $d$ has \emph{four-point slack at most $e$ at $r$} when
+\begin{equation}
+d_{ik}+d_{rj}\leq \max(d_{ij}+d_{rk},d_{jk}+d_{ri})+e
+\label{eq:fp}
+\end{equation}
+for every ordered triple $i,j,k$ distinct from each other and from $r$. On a finite set the least such $e$, denoted $\Delta_r$, is the largest difference between the largest and second largest of the three opposite-pair sums on a quartet containing $r$. The empty maximum is zero. Four-point tables have $\Delta_r=0$ for every root. The definitions admit arbitrary signed symmetric weights and need no triangle inequality.
+
+\section{A bound on every run}
+Put $H_{ij}=d_{ij}-d_{ri}-d_{rj}$ on the non-root labels. Let $L_H(P)$ be the sum of the consecutive edge weights of the open path $P$.
+
+\begin{lem}
+For every list $P$ of non-root labels,
+\[
+ C_r(P)=L_H(P)+2\sum_{i\in P}d_{ri},
+\]
+where the sum counts list positions.
+\end{lem}
+\begin{proof}
+In the sum of centered weights each interior position contributes two subtracted root distances and each endpoint contributes one. Adding the constant restores the interior terms and supplies the two closing edges. For the one-position list the tour traverses the same edge twice. For the empty list both sides vanish.
+\end{proof}
+
+\begin{thm}
+Assume \eqref{eq:fp} at $r$. For every Yushmanov traversal $P$ and every permutation $Q$ of its distinct labels,
+\[
+C_r(P)\le C_r(Q)+\max(0,|P|-2)e.
+\]
+Here the total number of labels in the tour is $|P|+1$.
+\end{thm}
+\begin{proof}
+Centering transforms \eqref{eq:fp} into $H_{uv}\le\max(H_{ux},H_{xv})+e$ for distinct non-root labels. Subtracting the constant $d_{rx}$ from the selection score at $x$ shows that the next choice $y$ minimizes $H_{xy}$. We prove the claimed inequality for $L_H$ by induction on $|P|$.
+
+Delete the first vertex $x$ of $P$ from $Q$. If $x$ is an endpoint, the edge removed has weight at least $H_{xy}$. If $x$ lies between $u$ and $v$, deletion replaces the two edges by $uv$. The saving is at least
+\[
+H_{ux}+H_{xv}-\max(H_{ux},H_{xv})-e
+=\min(H_{ux},H_{xv})-e\ge H_{xy}-e.
+\]
+The remaining traversal is greedy on the shorter list. An interior deletion can occur only with at least three labels left, so induction charges $e$ at most $\max(0,|P|-2)$ times. On empty lists and singletons the path has cost zero. Lemma 1 adds the same constant for $P$ and $Q$.
+\end{proof}
+
+\section{What the quartets measure}
+\begin{lem}
+On a quartet $r,x,y,z$, put $A=d_{rx}+d_{yz}$, $B=d_{ry}+d_{xz}$, and $D=d_{rz}+d_{xy}$. There is a Yushmanov traversal starting with $x$ and a comparison tour for which the signed cost difference is $A-\max(B,D)$.
+\end{lem}
+\begin{proof}
+If $D\le B$, the selection rule allows $y$ to follow $x$. The resulting tour has length $A+D$. Otherwise take $z$ after $x$, giving $A+B$. The comparison traversal $(y,x,z)$ costs $B+D$ in both cases.
+\end{proof}
+
+\begin{thm}
+For $e\ge0$, the following are equivalent at a fixed anchor $r$.
+\begin{enumerate}
+\item Inequality \eqref{eq:fp} holds on every quartet through $r$.
+\item On every such quartet, each Yushmanov tour costs at most $e$ more than any comparison tour.
+\end{enumerate}
+In particular on a single quartet the largest error above optimum equals the difference between the two largest opposite-pair sums.
+\end{thm}
+\begin{proof}
+Apply Theorem 2 with $|P|=3$ for the forward implication. For the reverse implication apply the assumed bound to the two tours of Lemma 3, using $j$ for $x$, $i$ for $y$ and $k$ for $z$. The resulting inequality is \eqref{eq:fp}. Taking a quartet by itself and putting the largest pairing sum in the role of $A$ gives the last assertion, including ties.
+\end{proof}
+
+\begin{cor}
+Every Yushmanov tour is optimal for every choice of endpoint, anchor and induced subset if and only if $d$ satisfies the four-point condition on distinct indices.
+\end{cor}
+\begin{proof}
+Apply Theorem 2 at slack zero. In the other direction apply Theorem 4 to each quartet.
+\end{proof}
+
+\section{A family requiring linear error}
+\begin{propn}
+Take a root and groups of three labels, each group having a centre and two tips. Give distinct members of one group distance one when a centre is involved and distance two otherwise. Distances between groups and distances from the root are three. This is a metric. Its least global four-point slack is one when a group is present. On $m$ groups there is a Yushmanov tour exceeding the length of another tour by $m$.
+\end{propn}
+\begin{proof}
+Within a group the three distances are $1,1,2$. Any triangle using more than one group has two sides equal to three, with the root treated as a singleton group. For four distinct labels in different groups or with multiplicities $2+1+1$ or $2+2$, two largest opposite-pair sums tie. With multiplicities $3+1$ the three sums are four, four and five. All four cannot occupy one group. The root and any complete group attain slack one.
+
+Visit each group consecutively in a fixed order, following centre, left tip, right tip. Root distances are constant, so nearest unvisited distances determine the greedy choices. At the centre a tip costs one, then the other tip costs two. Leaving a finished group costs three and any vertex in the next group can be selected. In the comparison tour change the order within every group to left tip, centre, right tip. All group crossings and root edges retain their cost, while the two internal edges lose one unit per group. For $m=0$ the traversals are both empty. The coefficient $n-3$ in Theorem 2 is exact for four labels; the family proves linear dependence is necessary for larger $n$ without fixing the best coefficient there.
+\end{proof}
+
+\paragraph{Prior work.}
+Makarenkov and Leclerc give the quadratic-time selection algorithm and its exact geometric interpretation on trees \cite{ml}. Thuillard studies contradictions with Kalmanson inequalities for fixed candidate orders using the closely related root-based Farris transform \cite{thuillard}. Exact TSP and Hamiltonian path problems for circular decomposable metrics also occur in the work of Prohaska et al.\ \cite{prohaska}. The tour comparison here takes every output of the specified greedy traversal, with a bound in the four-point slack at its chosen anchor.
+\paragraph{Formalization.}
+The Lean library compares lists that are permutations and explicitly checks distinctness and exclusion of the root. The Challenge gives eight declarations for the tour identity, regret bound, quartet witness, quartet calibration, hereditary equivalence and the metric, traversals and slack of the block examples. Its path and cycle costs are sums in the original traversal order.
+\begin{thebibliography}{9}
+\bibitem{ml} V. Makarenkov and B. Leclerc. Circular orders of tree metrics, and their uses for the reconstruction and fitting of phylogenetic trees. \emph{DIMACS Series} 37 (1997), 183--208. \href{https://doi.org/10.1090/dimacs/037/11}{doi:10.1090/dimacs/037/11}.
+\bibitem{thuillard} M. Thuillard. Minimum contradiction matrices in whole genome phylogenies. \emph{Evolutionary Bioinformatics} 4 (2008). \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC2614196/}{Open article}.
+\bibitem{prohaska} The Students of the Graphs and Biological Networks Lab 2017, S. J. Prohaska et al. Expansion of gene clusters, circular orders, and the shortest Hamiltonian path problem. \emph{Journal of Mathematical Biology} 77 (2018), 313--341. \href{https://doi.org/10.1007/s00285-017-1197-3}{doi:10.1007/s00285-017-1197-3}.
+\end{thebibliography}
+\end{document}

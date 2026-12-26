@@ -1,0 +1,294 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,longtable}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\spn}[2]{#1\mid #2}
+\newcommand{\restr}[2]{#1|_{#2}}
+\newcommand{\Z}{\mathsf Z}
+\title{Strict supernetwork consensus can retain incompatible splits}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Huson, Rupp and Scornavacca conjectured that applying the strict support filter to
+splits obtained by Z-closure from partial trees always produces compatible splits.
+We give four quartet trees on five taxa and a complete, productive, fourteen-step
+run of their fixed-array algorithm whose strict output consists of the five
+pendant splits and two incompatible nontrivial splits. Every input tree is relevant
+to both retained splits, so the failure does not use vacuous support. Replacing the
+five taxa by arbitrary nonempty blocks preserves the Z relations, strict support
+and incompatibility. We also prove that four-cell taxon coverage suffices to restore
+compatibility. The accompanying Lean source is a reviewed proof draft with eight
+independent Challenge/Solution targets; it has not been compiled or kernel-checked.
+\end{abstract}
+
+\section{The source question and its definitions}
+The question is catalogue entry \texttt{huson2010.6}, from Section 11.2, p.~271
+of \cite{HRSc}. We use Algorithm 11.2.1 and Definition 11.2.2 as stated there.
+A partial split is a pair $A\mid B$ of disjoint nonempty taxon sets; reversing the
+parts gives the same split. Its support is $A\cup B$. A split on the full taxon
+set $X$ is complete. Two splits are compatible if at least one of the four
+intersections between their parts is empty.
+
+For partial splits $A\mid B$ and $C\mid D$, the oriented Z relation requires
+\[
+ A\cap C\ne\varnothing,\qquad B\cap C\ne\varnothing,\qquad
+ B\cap D\ne\varnothing,\qquad A\cap D=\varnothing.
+\]
+Its outputs are
+\begin{equation}\label{eq:z}
+ A\mid (B\cup D),\qquad (A\cup C)\mid D.
+\end{equation}
+The algorithm starts with the union of \emph{all} edge splits of the input trees,
+including pendant splits, held in an array. A productive operation replaces its
+two input slots by the outputs of \eqref{eq:z}; an operation is productive when at
+least one underlying split changes. At termination the complete splits are retained
+and all complete pendant splits are added. The algorithm and its closure motivation
+originate in \cite{HDKS}.
+
+A partial tree $T$ with taxon set $X_T$ is relevant to a complete split $A\mid B$
+when both $A\cap X_T$ and $B\cap X_T$ are nonempty. The split is supported by $T$
+when its restriction $(A\cap X_T)\mid(B\cap X_T)$ is an edge split of $T$.
+The strict filter retains candidates supported by every relevant input tree.
+In particular, pendant restrictions count as support. This convention is essential
+to faithfully formulate the question; no minimum of two observed taxa per side is
+part of the source definition.
+
+\section{A complete five-taxon counterexample}
+Let $X=\{a,b,c,d,e\}$ and consider the four unrooted quartet trees
+\begin{equation}\label{eq:profile}
+ T_1=\spn{ad}{bc},\qquad T_2=\spn{ac}{bd},\qquad
+ T_3=\spn{ab}{ce},\qquad T_4=\spn{ab}{de}.
+\end{equation}
+A displayed quartet denotes its internal split together with the four pendant
+splits on its four taxa. Thus these are actual resolved quartet trees, not arbitrary
+collections of partial splits. The first two trees have the same taxon set and
+different internal edges, which is allowed in a collection of gene trees.
+
+\begin{theorem}[Literal algorithm counterexample]\label{thm:main}
+For the profile \eqref{eq:profile}, the initial unordered split union has sixteen
+members. The fourteen productive fixed-array steps in Table~\ref{tab:trace} lead
+to a terminal array whose slots are all complete. The strict output is exactly
+\[
+ \{\spn{a}{bcde},\spn{b}{acde},\spn{c}{abde},
+   \spn{d}{abce},\spn{e}{abcd},\spn{abd}{ce},\spn{abc}{de}\}.
+\]
+The last two splits are incompatible. In particular, the stated strict-supernetwork
+compatibility conjecture is false.
+\end{theorem}
+\begin{proof}
+Index the union of the input edge splits as follows; orientations are only notational.
+\begin{center}
+\begin{tabular}{rlrl}
+\toprule
+Slot&Split&Slot&Split\\\midrule
+0&$\spn{abc}{d}$&8&$\spn{acd}{b}$\\
+1&$\spn{abc}{e}$&9&$\spn{ace}{b}$\\
+2&$\spn{abd}{c}$&10&$\spn{ac}{bd}$\\
+3&$\spn{abd}{e}$&11&$\spn{ade}{b}$\\
+4&$\spn{abe}{c}$&12&$\spn{ad}{bc}$\\
+5&$\spn{abe}{d}$&13&$\spn{a}{bcd}$\\
+6&$\spn{ab}{ce}$&14&$\spn{a}{bce}$\\
+7&$\spn{ab}{de}$&15&$\spn{a}{bde}$\\\bottomrule
+\end{tabular}
+\end{center}
+The first Z operation, on slots 12 and 6, uses $A=ad$, $B=bc$, $C=ab$, $D=ce$.
+The three required nonempty intersections contain $a,b,c$, respectively, and the
+fourth intersection is empty. It produces $\spn{ad}{bce}$ and
+$P=\spn{abd}{ce}$. The second operation uses the disjoint slots 10 and 7, with
+$A=ac$, $B=bd$, $C=ab$, $D=de$, and produces $\spn{ac}{bde}$ and
+$Q=\spn{abc}{de}$. Thus neither operation needs to reuse a split that the other
+operation has overwritten.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{rrllll}
+\toprule
+$i$&$j$&Old slot $i$&Old slot $j$&New slot $i$&New slot $j$\\\midrule
+12&6 &$ad|bc$ &$ab|ce$ &$ad|bce$ &$abd|ce$\\
+10&7 &$ac|bd$ &$ab|de$ &$ac|bde$ &$abc|de$\\
+0&6 &$abc|d$ &$abd|ce$ &$abce|d$ &$abd|ce$\\
+1&6 &$abc|e$ &$abd|ce$ &$abcd|e$ &$abd|ce$\\
+2&7 &$abd|c$ &$abc|de$ &$abde|c$ &$abc|de$\\
+3&7 &$abd|e$ &$abc|de$ &$abcd|e$ &$abc|de$\\
+4&6 &$abe|c$ &$abd|ce$ &$abde|c$ &$abd|ce$\\
+5&6 &$abe|d$ &$abd|ce$ &$abce|d$ &$abd|ce$\\
+6&8 &$abd|ce$ &$acd|b$ &$abd|ce$ &$acde|b$\\
+6&11&$abd|ce$ &$ade|b$ &$abd|ce$ &$acde|b$\\
+6&13&$abd|ce$ &$a|bcd$ &$abd|ce$ &$a|bcde$\\
+6&15&$abd|ce$ &$a|bde$ &$abd|ce$ &$a|bcde$\\
+7&9 &$abc|de$ &$ace|b$ &$abc|de$ &$acde|b$\\
+7&14&$abc|de$ &$a|bce$ &$abc|de$ &$a|bcde$\\\bottomrule
+\end{tabular}
+\caption{A complete productive in-place run, with slots numbered from zero.
+Each row permits reversal of the displayed input and output parts.}\label{tab:trace}
+\end{table}
+
+All rows satisfy the Z relation in a suitable orientation, and each enlarges at
+least one support. After the table, every slot has support $X$, so no productive
+operation remains. Besides the five pendant splits, the distinct terminal splits
+are $P,Q,\spn{ac}{bde},\spn{ad}{bce}$. The last two fail strict support in $T_1$
+and $T_2$, respectively. The restrictions of $P,Q$ are:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Input&Restriction of $P=abd|ce$&Restriction of $Q=abc|de$\\\midrule
+$T_1$&$abd|c$ (pendant)&$abc|d$ (pendant)\\
+$T_2$&$abd|c$ (pendant)&$abc|d$ (pendant)\\
+$T_3$&$ab|ce$ (internal)&$abc|e$ (pendant)\\
+$T_4$&$abd|e$ (pendant)&$ab|de$ (internal)\\\bottomrule
+\end{tabular}
+\end{center}
+Both splits are therefore supported by all four relevant trees. Their four
+intersection cells are $ab,d,c,e$, all nonempty, proving incompatibility.
+\end{proof}
+
+\begin{lemma}[Complete-split persistence]\label{lem:persistence}
+Suppose the oriented Z relation holds for $p=A|B$ and $q=C|D$, with both supports
+contained in $X$. If $p$ is complete, its first output equals $p$. If $q$ is
+complete, its second output equals $q$.
+\end{lemma}
+\begin{proof}
+If $A\cup B=X$ and $A\cap D=\varnothing$, then $D\subseteq B$, so
+$A|(B\cup D)=A|B$. If $C\cup D=X$, the same disjointness implies
+$A\subseteq C$, so $(A\cup C)|D=C|D$. Reversing a split does not change its
+support or its underlying bipartition.
+\end{proof}
+The theorem therefore concerns a legal run of the source's in-place algorithm;
+it is not merely an inference in a closure that retains overwritten parents.
+The same witness also applies when outputs from several runs are pooled.
+
+\section{Arbitrary nonempty taxon blocks}
+Replace $a,b,c,d,e$ by disjoint nonempty finite blocks $A,B,C,D,E$.
+In each quartet tree replace each old leaf by a star whose leaves are the members
+of its block; a singleton block leaves that leaf unchanged. The new input trees
+have split encodings consisting of the lifted old edge splits and the new individual
+pendant splits. Write $F(S)$ for the inverse image of a split under the surjective
+block-label map $f:X'\to\{a,b,c,d,e\}$.
+
+\begin{theorem}[Block-lifted obstruction]\label{thm:blocks}
+The four inflated input split encodings are tree encodings. The two relations
+\[
+ F(ad|bc)\ \Z\ F(ab|ce),\qquad
+ F(ac|bd)\ \Z\ F(ab|de)
+\]
+hold in the orientations used above. Their second outputs are, respectively,
+\[
+ P'= (A\cup B\cup D)\mid(C\cup E),\qquad
+ Q'= (A\cup B\cup C)\mid(D\cup E).
+\]
+These outputs are complete, are supported by every relevant inflated input tree,
+and are incompatible.
+\end{theorem}
+\begin{proof}
+Inverse images preserve unions, intersections and disjointness. Surjectivity also
+preserves nonemptiness in both directions. Hence the Z conditions and output
+identities lift from the five-taxon calculation. Each lifted old split is valid,
+and any two such splits remain compatible within an input tree. The added
+individual pendant splits are compatible with every valid split; their complements
+are nonempty because each input has four nonempty taxon blocks. These observations
+verify the tree-encoding conditions, including all pendant edges.
+
+Restriction commutes with inverse image. Every displayed restriction in the
+support table lifts to a displayed restriction in the corresponding inflated
+input, so strict support persists. The four intersection cells of $P'$ and $Q'$
+are $A\cup B,D,C,E$, which are nonempty.
+\end{proof}
+The formal statement of Theorem~\ref{thm:blocks} is precisely the tree-encoding,
+Z-relation, output-identity, completeness, support and incompatibility statement
+above. It does not assert a formalized terminal run for every block size. The
+usual monotone-support termination argument for the source algorithm
+\cite[Algorithm 11.2.1]{HRSc}, combined with Lemma~\ref{lem:persistence}, supplies
+that algorithmic continuation. No new termination or complexity bound is claimed.
+
+\section{A coverage condition that restores compatibility}
+A collection of sampled taxon sets has \emph{four-cell coverage} when every pair
+of incompatible complete splits has incompatible restrictions on at least one
+sampled set. Equivalently, some sampled set meets all four nonempty intersections
+of the two split parts. This is the familiar four-way partition property in split
+coordinates; its role in phylogenetic decisiveness is due to Steel and Sanderson
+\cite{SS}. Their characterization of decisiveness is background here, not a new
+claim of this paper or part of the Lean development.
+
+\begin{theorem}[Coverage repair]\label{thm:coverage}
+Assume four-cell coverage and valid tree split encodings for all inputs. Any two
+complete splits supported by every relevant input tree are compatible.
+Consequently, every candidate generator followed by the strict support filter
+produces compatible complete splits under this hypothesis.
+\end{theorem}
+\begin{proof}
+Suppose two unanimously supported complete splits were incompatible. Coverage
+provides an input whose restrictions are incompatible. Both restrictions have
+nonempty parts, so that input is relevant to both splits. Unanimous support makes
+both restrictions edge splits of the same input tree, contradicting the pairwise
+compatibility of its split encoding.
+\end{proof}
+This is a sufficient repair for Z-generated candidates. We do not claim that it is
+necessary for every Z-generated strict output to be compatible. Nor does the
+counterexample characterize all profiles or all execution orders that fail.
+The five-taxon profile exposes the missing four-cell observation directly: no
+input contains one taxon from each of $ab,d,c,e$.
+
+\section{Formal correspondence and verification status}
+The formal split representation is an oriented pair of finite sets, with the two
+orientations identified by \texttt{SameSplit}. A tree is represented by valid
+splits with a common support, pairwise compatibility, and all pendant edges.
+The classical equivalence between such an encoding and a tree is background
+\cite[Theorem 5.3.2]{HRSc}; no extra axiom asserting it is introduced. For the four
+base quartets the graphs are explicit, and the independent Python checker extracts
+splits by deleting edges from those graphs. It does the same for 243 block profiles
+with all five block sizes in $\{1,2,3\}$.
+
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+Paper statement&Lean declarations in \texttt{StrictSupernetwork.Main}\\\midrule
+Theorem~\ref{thm:main}: inputs&\texttt{input\_trees\_valid}\\
+Theorem~\ref{thm:main}: algorithm&\texttt{source\_algorithm\_trace}\\
+Theorem~\ref{thm:main}: failure&\texttt{strict\_counterexample}\\
+Theorem~\ref{thm:main}: exact output&\texttt{exact\_strict\_output}\\
+Lemma~\ref{lem:persistence}&\texttt{full\_first\_persists}, \texttt{full\_second\_persists}\\
+Theorem~\ref{thm:blocks}&\texttt{arbitrary\_block\_counterexample}\\
+Theorem~\ref{thm:coverage}&\texttt{four\_cell\_coverage\_suffices}\\\bottomrule
+\end{tabular}
+\end{center}
+All eight statements are repeated verbatim in independent Challenge and Solution
+modules, sharing the theorem-free canonical definitions. The source library and
+Solution contain no \texttt{sorry}, added axioms, or \texttt{native\_decide}.
+The Challenge alone has eight intentional proof holes. The concrete proof drafts
+use ordinary \texttt{decide}; the general results use the set arguments given here.
+Source checks confirm exact Challenge/Solution headers, the intended import
+boundary, and absence of proof placeholders in the proved source.
+
+\textbf{No Lean compilation, kernel replay, NanoDa run, or Comparator acceptance
+is claimed.} The request for this work explicitly allowed uncompiled proof drafts.
+The package pins Lean and Mathlib, supplies the intended Comparator configuration
+and registry metadata, and records the remaining compilation gate. The mathematical
+counterexample has been checked independently from literal graphs and exact set
+operations; that is distinct from verification of the Lean implementation. No
+external Palomar or journal submission has been made.
+
+A targeted source and later-literature search on 29 November 2026 did not locate
+an earlier resolution of this precise conjecture. This is a novelty check, not a
+claim of exhaustive bibliographic coverage. The work and the source review were
+prepared by OpenAI Codex agents; external mathematical review remains outstanding.
+
+\begin{thebibliography}{9}
+\bibitem{HRSc} D.~H. Huson, R. Rupp and C. Scornavacca.
+\emph{Phylogenetic Networks: Concepts, Algorithms and Applications}.
+Cambridge University Press, 2010. Section 11.2, pp.~268--271.
+\href{https://doi.org/10.1017/CBO9780511974076}{doi:10.1017/CBO9780511974076}.
+\bibitem{HDKS} D.~H. Huson, T. Dezulian, T. Kl\"opper and M.~A. Steel.
+Phylogenetic super-networks from partial trees.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+1(4):151--158, 2004.
+\href{https://doi.org/10.1109/TCBB.2004.44}{doi:10.1109/TCBB.2004.44}.
+\bibitem{SS} M. Steel and M.~J. Sanderson.
+Characterizing phylogenetically decisive taxon coverage.
+\emph{Applied Mathematics Letters} 23:82--86, 2010.
+\href{https://doi.org/10.1016/j.aml.2009.08.009}{doi:10.1016/j.aml.2009.08.009}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,207 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks=true]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\title{Parsimony and compatibility with dependent blocks of characters}
+\author{Formal Phylogenetics Project}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a fixed finite collection of trees, suppose a stationary irreducible finite Markov chain selects a distribution on blocks of characters. The characters in a block may evolve jointly. A tree uniquely minimizes an additive integer cost with probability tending to one precisely when its expected block cost is strictly smaller than each rival's. We give finite bounds including the boundary of equal expected costs. In rooted irreversible and unrooted multistate examples the same single-edge change probabilities can give opposite limiting tree choices under both parsimony and compatibility. For larger fixed trees we give a sufficient condition in terms of single-edge and joint change probabilities.
+\end{abstract}
+
+\section{The sampling unit and the decision}
+
+Felsenstein \cite[pp.~402--408]{F} identifies two limitations of the consistency examples, independence of characters and a common model across characters. We keep a fixed set of taxa and allow persistent changes of mechanism as well as dependence within a block. Fix a finite set of candidate trees including the generating tree. A block contains a fixed positive number of columns. A score can depend on the column position in the block. Sum costs over blocks and ask whether the generating tree is the \emph{unique} optimum. A tie counts as failure. In particular the question differs from whether the true tree belongs to the set of population optimizers. Uniqueness is independent of any convention for breaking ties.
+
+Let the hidden state $H_t$ have stochastic matrix $P$ on a finite set, with stationary initial law $\pi$. Assume irreducibility, allowing periodicity. Given the hidden sequence draw blocks $A_t$ independently, with $A_t$ having law $e_i$ in state $i$. The block alphabet is finite. This includes the discrete hidden-rate model \cite{FC}. One can put a pair of interacting sites, a whole codon or a short region with different position-specific mechanisms in a block. Adjacent blocks can have correlated distributions through their hidden states. A block can include a latent history if the scoring rule uses only its observed part.
+
+Use integer costs. Fitch parsimony counts the fewest changes over all internal state assignments. For convex-character compatibility assign cost zero if the least number of changes equals the number of observed states minus one, and one otherwise. In the rooted binary problem, a stem starts at zero, only gains are permitted, and the parsimony cost is the minimum number of gains. Compatibility asks whether at most one gain suffices. In both settings a simultaneous compatible subset on a given tree consists of individually compatible columns, since their extensions may be chosen separately. The largest such subset is found by minimizing the sum of incompatibility costs.
+
+\begin{theorem}\label{rule}
+For each rival $i$ let $G_i$ be its block cost minus the cost on the designated tree. Define
+\[
+ \mu_i=\sum_j\pi_j\sum_a e_j(a)G_i(j,a).
+\]
+The probability of a unique win tends to one if and only if every $\mu_i>0$. In this case the failure probabilities are summable in the number of blocks, and the designated tree wins eventually almost surely. Any strict population winner, including a wrong tree, satisfies the same result. If some $\mu_i<0$, the designated tree eventually loses to that rival almost surely.
+\end{theorem}
+
+The statement concerns complete blocks. For a strict winner, a final incomplete block with bounded cost cannot change eventual selection, since the proof gives linear growth of each margin. Failure of consistency along complete blocks already prevents consistency along all lengths.
+
+\section{A finite calculation for a strict gap}
+
+Write $X_t=(H_t,A_t)$, $p(j,a)=\pi_j e_j(a)$ and $K((j,a),(k,b))=P_{jk}e_k(b)$. This is a stochastic kernel with $pK=p$, by summing first over $a$. For one rival put $g=G_i$ and $\mu=pg$. We use the equation
+\begin{equation}\label{poisson}
+ h-Kh=g-\mu\mathbf 1 .
+\end{equation}
+For a function $b$ on hidden states the operator $u\mapsto u-Pu+(\pi u)\mathbf 1$ preserves the stationary mean. A vector in its kernel has mean zero and satisfies $u=Pu$. The set of maximizers then has no outgoing positive transition. Irreducibility makes it the full set, so $u=0$. Finite-dimensional injectivity gives surjectivity. Thus for $b(j)=\sum_a e_j(a)g(j,a)$ there is a solution to $u-Pu=b-\mu\mathbf 1$. Take
+\[
+ h(j,a)=g(j,a)-b(j)+u(j).
+\]
+Its conditional mean given $j$ is $u(j)$, which proves \eqref{poisson} even for categories with zero probability of particular emissions.
+
+Choose $B>0$ bounding the span $\max h-\min h$. For $n$ complete blocks set
+\[
+ S_n=\sum_{t=0}^{n-1}g(X_t),\quad
+ D_{t+1}=h(X_{t+1})-(Kh)(X_t),\quad M_n=\sum_{t=0}^{n-1}D_{t+1}.
+\]
+The increments have conditional mean zero given the past through $X_t$ and absolute value at most $B$. Summation gives
+\begin{equation}\label{bridge}
+ S_n=n\mu+h(X_0)-h(X_n)+M_n .
+\end{equation}
+The extra state $X_n$ requires no observed column to evaluate $S_n$. Put $v=\sum_{x,y}p(x)K(x,y)(h(y)-(Kh)(x))^2$. By expanding squares conditionally and using stationarity,
+\[
+ \E M_n=0,\quad \E S_n=n\mu,\quad \E M_n^2=nv,\qquad 0\le v\le B^2 .
+\]
+For $|d|\le B$,
+\[
+ (x+d)^4\le x^4+4x^3d+8B^2x^2+3B^4
+\]
+since $4xd^3\le2x^2d^2+2d^4$. The term linear in $d$ disappears on conditioning. The expected increase at step $t$ is at most $(8t+3)B^4$, giving $\E M_n^4\le4B^4n^2$ by induction. If $\mu>0$ and $n\mu>B$, a loss or tie requires $-M_n\ge n\mu-B$, whence
+\begin{equation}\label{strict}
+ \Pr(S_n\le0)\le\frac{4B^4 n^2}{(n\mu-B)^4}
+ \le\frac{64B^4}{n^2\mu^4}\quad\text{for the second bound when }n\mu\ge2B .
+\end{equation}
+The same summability holds for $\Pr(S_n<1)$ since eventually this event forces $2|M_n|\ge n\mu$. For negative mean reverse the sign. More generally for any $\epsilon>0$ the deviations $|S_n-n\mu|\ge n\epsilon$ have summable probabilities by the same argument. For any tail of a summable sequence of event probabilities, its sum bounds the probability of any event in that tail. The sums tend to zero. Applying this to rational $\epsilon>0$ gives $S_n/n\to\mu$ almost surely.
+
+\section{Equal mean costs}
+
+Assume $\mu=0$. If $v>0$ and $nv\ge4B^2$, then for $n\ge1$
+\[
+ \E S_n^2\ge nv/4,\qquad \E S_n^4\le40 B^4 n^2 .
+\]
+Indeed $M_n^2\le2S_n^2+2B^2$ and $S_n^4\le8M_n^4+8B^4$. For $a\ge0$ and all $x$,
+\[
+ a^2x^2\le x^4+a^3x+2a^4\ind_{\{x<0\}} .
+\]
+For $x\ge0$ split at $x=a$. For negative $x$ the slack is
+$(x^2-a^2)^2+a^2(x+a/2)^2+3a^4/4$. Apply this to $S_n$, take expectations and set $a^2=320B^4 n/v$. It follows that
+\[
+ \Pr(S_n<0)\ \ge\ v^2/(5120B^4).
+\]
+Reversing the sign gives the same bound on strict wins against that rival. This argument also works for periodic chains.
+
+If $v=0$, the centered sum $M_n$ vanishes almost surely, so $|S_n|\le B$ and $\E S_n=0$. In particular the chance of a margin less than one cannot tend to zero. A finite inequality valid on every path, including paths of zero probability, is
+\[
+ 1\le S_n+M_n^2+(B+2)\ind_{\{S_n<1\}} .
+\]
+For $S_n<1$ use $S_n\ge M_n-B$ and $M_n^2+M_n\ge-1/4$. Thus $\Pr(S_n<1)\ge1/(B+2)$. For example, deterministic alternation of gaps $1,-1$ with a stationary start gives exact ties at every even length. Nonzero variance of a single column would not resolve this case.
+
+\begin{proof}[Conclusion of Theorem~\ref{rule}]
+For integer differences each failure event is the union over rivals of $\{S_n<1\}$. Its probability dominates each individual failure probability and is bounded above by their sum. The preceding calculations give both directions and summability in the strict case. They require no independence between the rival comparisons.
+\end{proof}
+
+\section{Observable scores in the small trees}
+
+\paragraph{Rooted triples.}
+On the proposed cherry $AB$ with outgroup $C$, a column votes for $AB$ if its pattern is $110$, in $A,B,C$ order. The alternatives are $101$ and $011$. An all-zero column costs zero, a single one costs one, and three ones cost one on the stem. For a pair of ones the parsimony cost is one on the tree it supports and two on the others. The incompatibility cost is zero on the supported tree and one on the others. Thus both criteria maximize the number of votes, including all ties. These score statements do not require the columns to be generated by irreversible evolution.
+
+For an irreversible generating tree with cherry $AB$, let $r,q,a,b,c$ be conditional gain probabilities on the stem, the internal edge and the pendant edges in order. Within a category draw potential gains independently, realizing a gain only on an edge whose parent is zero. The respective vote probabilities are
+\begin{align*}
+ T&=(1-r)(q+(1-q)ab)(1-c),\\
+ W&=(1-r)(1-q)a(1-b)c,\\
+ V&=(1-r)(1-q)(1-a)bc.
+\end{align*}
+A stem gain precludes every vote. Only the first pattern permits a gain on the internal edge. For example, the first margin against $AC$ is the block sum of $T-W$ averaged over categories. Linearity requires only the marginal laws at the different positions of a block.
+
+\paragraph{Unrooted quartets.}
+For $AB\mid CD$ a vote is the pattern $xxyy$ with $x\ne y$. Use $T,W,V$ for support probabilities of $AB\mid CD$, $AC\mid BD$, $AD\mid BC$ respectively. With $l$ observed states, the Fitch minimum is
+\[
+ l-1+\ind_{\{\text{a vote for a rival}\}} .
+\]
+Indeed a cherry needs at least one change for distinct leaves. If its internal label is outside the leaf pair it pays at least one extra. If the two pairs of labels intersect, assigning a common label to both internal nodes attains the sum of the cherry minima. If disjoint, one further change is necessary and sufficient. This gives the formula for all multiplicities and shows that here too parsimony and compatibility maximize votes \cite{SP,S}.
+
+In the symmetric $k$-state model with $k\ge2$, set $R_u(i,j)=(1-u)/k+u\ind_{\{i=j\}}$. Change probability $p$ corresponds to $u=1-kp/(k-1)$. Write $a,b,c,d$ for the pendant fidelities and $e$ for the internal fidelity. Given a state $i$ at the $AB$ end, draw the other state $j$ from $R_e(i,\cdot)$ and evolve down the pendant edges independently. The support differences are
+\begin{align}
+ T-W&=\frac{k-1}{k^2}\big[ab+cd-e(ac+bd)+(k-2)(1-e)abcd\big],\label{gap}\\
+ W-V&=\frac{k-1}{k^2}e(a-b)(c-d).\label{other}
+\end{align}
+To see this, compare the probabilities of the pair equalities, which each include the same all-equal probability. The match probability for two leaves with respective starting states $i,j$ and fidelities $u,v$ is $R_{uv}(i,j)$ by symmetry and multiplication. With $Z=k\ind_{\{i=j\}}-1$ the match probability is $(1+Zuv)/k$. Conditional on $i$, $\E Z=(k-1)e$ and $\E Z^2=(k-1)(1+(k-2)e)$. Thus $k^2$ times the probability of the crossed equalities is the expectation of $(1+Zac)(1+Zbd)$. For the true pairing it is $(1+(k-1)ab)(1+(k-1)cd)$. Subtract and interchange $c,d$ for the remaining comparison. Substitution of the change probabilities gives Schulmeister's inequality (1) in the direction $T<W$ and her equation (4) \cite{Sch}. When averaging categories, the signs of the differences may vary. The comparison must use the averages of the full expressions.
+
+\section{Reversal at fixed marginal probabilities}
+
+Use a stationary chain with two categories, each with probability $1/2$. It stays in its category with probability $\rho$ and switches otherwise, $0\le\rho<1$. Emit one character per step. On the rooted tree take $r=.1$, $q=b=.08$ and $a=c=p$ in the notation for gain probabilities. For the quartet take the pendant \emph{change probabilities} to be $(p,q,p,q)$ and the internal probability $q$. Set $q=.08$ for binary characters and $.04$ for four states. Compare constant $p=.25$ to a chain with $p=.05,.45$ respectively. The potential gain probabilities averaged over categories, or the single-edge change probabilities for the symmetric model, agree. In the rooted example eligibility is independent of category because the stem and internal parameters are fixed.
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{Constant parameters} & \multicolumn{2}{c}{Mixture}\\
+ & $T-W$ & $W-V$ & $T-W$ & $W-V$\\
+\midrule
+Rooted binary & .018810 & .035190 & $-.014310$ & .068310\\
+Unrooted binary & .009324 & .024276 & $-.024276$ & .057876\\
+Unrooted four-state & .006672 & .013916 & $-.004675$ & .026538\\
+\bottomrule
+\end{tabular}
+\end{center}
+The signs follow by rational substitution, with values rounded here. In each row $T$ wins for the constant parameters and $W$ wins for the mixture. The two pendants assigned $p$ can both change with conditional probability $p^2$ when both are eligible. The mean of $p^2$ is $.1025$ in the mixture and $.0625$ in the constant case. Persistence changes finite behavior while leaving the limiting choice fixed. To isolate its effect, the following probabilities use 50 rooted columns.
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$\rho$ & $AB$ alone & $AC$ alone & $BC$ alone & tied maximum\\
+\midrule
+0 & .31298 & .53051 & .00291 & .15360\\
+$1/2$ & .31888 & .52676 & .00292 & .15145\\
+$19/20$ & .38248 & .49634 & .00291 & .11827\\
+\bottomrule
+\end{tabular}
+\end{center}
+The recursion starts at zero counts with a uniform hidden state. Track the margins of the first and third vote totals over the second. In a category with probabilities $T,W,V$ add $(1,0),(-1,-1),(0,1)$ respectively, or $(0,0)$ with the residual probability. Then apply the category transition. These are exact finite sums before rounding. At $\rho=1$ there is no switching and irreducibility fails. The slow and fast categories in the rooted example choose different trees almost surely in the limit, so stationary averages alone would give a wrong prediction.
+
+\paragraph{A published parameter grid.}
+For Yang's Tree 3A \cite[Table 3]{Y} use lengths $(.1,.1,.5,.2,1)$ in internal, $A,B,C,D$ order. In $T,C,A,G$ nucleotide order, off-diagonal rates are proportional to the target frequency times $\kappa$ for a transition or one for a transversion. Scale to unit stationary mean rate. Use uniform frequencies for K80 and $(.1,.2,.3,.4)$ for HKY85. For each $\kappa\in\{1,5,20\}$ use rate one or conditional means on the four equiprobable intervals of a mean-one gamma law of shape $.8$ or $.2$. These means are the increments of the unit-scale gamma CDF of shape $\alpha+1$ at the quartiles for shape $\alpha$, multiplied by four, by integrating the density times the rate.
+
+Numerically, $W$ exceeds both rivals throughout this grid. The smallest $W-T$ is about $.0002613$ for K80 and $.0006726$ for HKY85. These values come from a separate floating-point calculation summing the joint law over internal labels, rate categories and the indicated tip patterns. Yang reports inconsistency for Tree 3A in the discussion of Table 4 for K80 and in the separate discussion of HKY85. Table 4 gives finite-sample recovery frequencies for K80. The same support probabilities apply to convex compatibility and to hidden categories with the indicated stationary weights. These conclusions concern the specified parameter settings.
+
+\section{A sufficient condition on larger trees}
+
+Fix fully resolved trees and a rival missing an internal split of the true unrooted tree, or a nontrivial clade in the rooted case. Distinct binary trees have such a difference. In the rooted case the clades ordered by inclusion recover parenthood by minimal strict containment. In the unrooted case orient all splits away from a fixed leaf to obtain the rooted description. In any column of a block let $k$ be the number of edges with different endpoint states in the generating history, and $H$ the indicator of change on a chosen missing edge. In the rooted case use histories obeying the irreversible constraint. Set $d$ equal to rival minus true cost.
+
+\begin{theorem}\label{signal}
+For either method the following condition, for every rival, implies unique recovery with summable failure probabilities. The expectation is under the stationary block law and sums run over its columns.
+\[
+ \E\sum H>\E\sum\left[\binom{k}{2}+H(k-1)\right].
+\]
+For a common marginal law with pairwise independent change indicators on distinct edges, let $q_e$ denote their probabilities and $s=\sum_e q_e$. It suffices that $s<1$ and for every internal distinguishing edge
+\[
+ q_e>\frac{s^2}{2(1-s)} .
+\]
+\end{theorem}
+\begin{proof}
+When $k=0$ the cost difference vanishes. When $k=1$, the true tree attains minimum cost and $d\ge H$. A solitary change on the missing edge yields a split or a set of ones that cannot be explained by one change on the rival. When $k\ge2$, $d\ge1-k$. For parsimony the true minimum is at most $k$ and a rival of cost zero forces true cost zero. For compatibility the cost difference is at least $-1$. Therefore
+\[
+ d\ge H-\binom{k}{2}-H(k-1).
+\]
+This also holds if $H$ counts changes on several missing edges, since at $k\ge2$ its coefficient $2-k$ is nonpositive. Sum over columns and use Theorem~\ref{rule}.
+
+For a single chosen edge $e$, the expected penalty under pairwise independence is
+\[
+ \sum_{i<j} q_i q_j + q_e\sum_{j\ne e}q_j
+ =\tfrac12(s^2-\sum_i q_i^2)+q_e(s-q_e)
+ \le s^2/2+q_es .
+\]
+The assumed strict inequality makes this less than $q_e$. Without independence use the actual joint change probabilities in these sums.
+\end{proof}
+
+The symmetric multistate model with independent edge decisions meets the within-column independence assumption. In an irreversible model, eligibility may induce dependence even with independent potential gains. For mixtures, average joint probabilities within categories before applying the bound. Steel's Theorem 1(A) \cite{S} uses $s<1$ and $q_-\ge s^2/(1-s)$ for parsimony, where $q_-$ is the smallest internal probability. For positive $s$ our condition permits a smaller lower bound in the same symmetric setting. The comparison does not extend uniformly to Steel's separate binary compatibility bound in terms of the largest edge probability. No growth of the tree with sample size is assumed here.
+
+\section{Verification and scope}
+
+The Lean probability calculation uses successive finite sums. The path recursion adds the current gap, takes the transition expectation, and projects vector costs onto individual rivals. An augmented state records the initial state, last state and $M_n$. Equation \eqref{bridge} links these recursions. Lean proves existence of the correction, the moment and risk bounds, the limit criterion, summability and the hidden-emission reduction. The margin threshold is one for real-valued functions in the formal criterion, equivalent to strict victory for integer scores. The passage from summable finite probabilities to almost sure statements is given in the text.
+
+The rooted minimum uses a penalty of five for a forbidden reversal. Assigning zero to internal states costs at most three, so an illegal assignment cannot minimize. The unrooted formalization minimizes over every pair of internal labels. Lean checks these scores, vote identities, the matched-pair differences, the exact signs in the reversal table and the history inequalities in Theorem~\ref{signal}. Tree reconstruction from splits, the interpretation of a single change and the transfer to each scoring rule on general trees are arguments here. The package supplies reproducible calculations for the finite table and the separate numerical grid. No claim is made about a universal ordering of methods, general long-range dependence or an unbounded taxon set.
+
+\begin{thebibliography}{9}
+\bibitem{F} J. Felsenstein (1978). \href{https://doi.org/10.1093/sysbio/27.4.401}{Cases in which parsimony or compatibility methods will be positively misleading}. Systematic Zoology 27, 401--410.
+\bibitem{FC} J. Felsenstein and G. A. Churchill (1996). \href{https://doi.org/10.1093/oxfordjournals.molbev.a025575}{A hidden Markov model approach to variation among sites in rate of evolution}. Molecular Biology and Evolution 13, 93--104.
+\bibitem{SP} M. Steel and D. Penny (2000). \href{https://doi.org/10.1093/oxfordjournals.molbev.a026364}{Parsimony, likelihood, and the role of models in molecular phylogenetics}. Molecular Biology and Evolution 17, 839--850.
+\bibitem{S} M. Steel (2000). \href{https://doi.org/10.1137/S0895480198343571}{Sufficient conditions for two tree reconstruction techniques to succeed on sufficiently long sequences}. SIAM Journal on Discrete Mathematics 14, 36--48.
+\bibitem{Sch} S. Schulmeister (2004). \href{https://doi.org/10.1080/10635150490445788}{Inconsistency of maximum parsimony revisited}. Systematic Biology 53, 521--528.
+\bibitem{Y} Z. Yang (1996). \href{https://doi.org/10.1007/BF02198856}{Phylogenetic analysis using parsimony and likelihood methods}. Journal of Molecular Evolution 42, 294--307.
+\end{thebibliography}
+\end{document}

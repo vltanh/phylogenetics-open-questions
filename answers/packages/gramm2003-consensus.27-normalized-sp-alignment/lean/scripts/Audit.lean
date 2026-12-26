@@ -1,0 +1,37 @@
+import NormalizedSP.Main
+
+#print axioms NormalizedSP.synchronize_one
+#print axioms NormalizedSP.synchronize_all
+#print axioms NormalizedSP.synchronized_preserves_input
+#print axioms NormalizedSP.hamming_eq_zero_iff
+#print axioms NormalizedSP.compress_alignment
+#print axioms NormalizedSP.pairCost_perm
+#print axioms NormalizedSP.weighted_expansion
+#print axioms NormalizedSP.interclass_sharp_lower
+#print axioms NormalizedSP.interclass_linear_lower
+#print axioms NormalizedSP.single_heavy_interMass
+#print axioms NormalizedSP.class_bound
+#print axioms NormalizedSP.compressed_alignment_class_bound
+#print axioms NormalizedSP.nonconstant_column_lower
+#print axioms NormalizedSP.alignment_prefix_band
+#print axioms NormalizedSP.weighted_alignment_band
+#print axioms NormalizedSP.row_column_identity
+#print axioms NormalizedSP.rows_to_columns_cost
+#print axioms NormalizedSP.chosen_rows_column_alignment
+#print axioms NormalizedSP.columns_to_path
+#print axioms NormalizedSP.path_to_columns
+#print axioms NormalizedSP.banded_alignment_decision
+#print axioms NormalizedSP.normalized_weighted_decision
+#print axioms NormalizedSP.normalized_original_decision
+#print axioms NormalizedSP.normalized_original_value
+#print axioms NormalizedSP.banded_alignment_threshold
+#print axioms NormalizedSP.normalized_original_threshold
+#print axioms NormalizedSP.normalized_original_optimal_value
+#print axioms NormalizedSP.original_class_count
+#print axioms NormalizedSP.odd_class_bound_tight
+#print axioms NormalizedSP.bellman_correct
+#print axioms NormalizedSP.lattice_path_fuel
+#print axioms NormalizedSP.state_count_as_card
+#print axioms NormalizedSP.work_bound_from_classes
+#print axioms NormalizedSP.inputBandCode_injective
+#print axioms NormalizedSP.input_band_state_count

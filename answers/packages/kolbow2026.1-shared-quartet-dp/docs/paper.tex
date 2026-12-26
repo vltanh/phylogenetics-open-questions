@@ -1,0 +1,183 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\CF}{\operatorname{CF}}
+\newcommand{\ee}{\mathbf e}
+\newcommand{\uu}{\mathbf u}
+\newcommand{\A}{A}
+\newcommand{\B}{B}
+\newcommand{\C}{C}
+\title{One shared dynamic program for all quartet concordance factors\newline on a phylogenetic network}
+\author{The-Anh Vu-Le\thanks{Research directed by The-Anh Vu-Le. Draft mathematics, implementation and Lean source prepared with OpenAI Codex. The finite Lean targets are kernel-checked; specialist human endorsement and external acceptance remain pending.}}
+\date{Draft, December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Kolbow, Justison and Sol\'is-Lemus ask whether expected quartet concordance factors can be computed in place, avoiding repeated network copying and reduction. We give a single shared table indexed by four labelled vertex locations. Before the first coalescence, no genealogy needs to be stored; after it, the unrooted quartet is fixed. A deterministic descendant-first schedule makes vertex locations sufficient and permits memoization across different input quartets. On a rooted acyclic network with $V$ vertices and at most two parents per vertex, all quartet concordance factors require $O(V^4)$ arithmetic operations and storage, independently of network level. Each table entry has at most four continuations. The method includes parallel parent arcs, zero-length edges, boundary inheritance probabilities, and the exchangeable correlated-inheritance model. For $V=O(n)$, the time order matches the number of explicit quartet outputs. An exact-rational implementation and an independent full-genealogy oracle accompany a kernel-checked Lean development of the finite recurrence and its bounds.
+\end{abstract}
+
+\section{Question, contribution and prior work}
+Question \texttt{kolbow2026.1} records the implementation direction in Section 2.2 of \cite{kolbow}: compute expected quartet concordance factors directly on the full network, avoiding separate copies and reductions for each four-taxon subset. The local coalescent calculations are established theory. General gene-tree probability algorithms and weighted ancestral configurations were developed in \cite{yu2012,yu2013}; a quartet-specific recursive network-reduction algorithm, including correlated inheritance, appears in \cite{ane}. The first-merger observation and exchangeability also appear explicitly in the identifiability arguments of \cite{allman}. Cummings et al.\ \cite{cummings} provide a general symbolic CF algorithm: their Section 3.2 first restricts to the taxa of a supplied gene tree and recursively modifies the network and gene tree, enumerating gene trees and taxon subsets for all marginal CFs. These works already compute general network probabilities; our claim concerns one shared four-location table and its all-quartet complexity.
+
+Our contribution is a shared, fixed-graph state space and its all-quartet bound. The table stores the joint locations of all four surviving singleton lineages, so it does not combine independently computed descendant probabilities or retain a vector of past reticulation choices. Two calculations reaching the same four labelled locations have exactly the same continuation law. One table therefore serves every initial leaf quartet, rather than a separate dynamic program being run on each quartet or each reduced network. This is a claimed draft algorithmic resolution of the stated question. Empirical speed relative to optimized SNaQ, Julia integration and external validation remain future work; no such performance claim is made here.
+
+\section{Network and four-lineage states}
+Let the vertices be $0,\ldots,V-1$, in a topological order with every parent smaller than its child. Vertex $0$ is the unique root. A nonroot vertex has one or two parent arcs. A parent arc $e$ has pair-survival probability $z_e=\exp(-t_e)\in(0,1]$ for finite nonnegative length; the formulas also extend continuously to $z_e=0$, the infinite-length limit. Parallel parent arcs are allowed and represent distinct populations. Unary subdivisions and arbitrary outdegrees are harmless. A reticulation has inheritance probability $g\in[0,1]$ and, optionally, inheritance correlation $r\in[0,1]$ under the model of \cite{ane}; parameters may differ among reticulations. Random inheritance mechanisms at distinct reticulations are independent, as in that model.
+
+A state $s=(s_0,s_1,s_2,s_3)$ records the locations of four labelled singleton lineages, conditional on no coalescence having been processed. Its output vector is ordered as
+\[
+ 01\mid23,\qquad 02\mid13,\qquad 03\mid12.
+\]
+Write $\ee_{ij}$ for the unit vector for the split $ij\mid\{0,1,2,3\}\setminus\{i,j\}$ and $\uu=(1/3,1/3,1/3)$. Repeated locations are essential; repeated initial locations also permit multiple samples from a species.
+
+\begin{lemma}[Persistence and compatible early mergers]\label{lem:persistence}
+After two singleton leaves $i,j$ merge, the rooted clade $\{i,j\}$ remains in every completion of that genealogy. Its induced unrooted quartet split is $ij\mid kl$. If another coalescence occurs in a population incomparable to the first, it can involve only the disjoint pair $k,l$, and gives the same split.
+\end{lemma}
+\begin{proof}
+Every later merger replaces two rooted components by their parent, preserving all rooted subtrees already formed. The clade $\{i,j\}$ therefore persists. Suppressing the root of a four-leaf binary genealogy turns this clade into the indicated quartet split. An event involving $i$ or $j$ must follow their ancestral lineage, so a coalescence in an incomparable population uses the other two singleton lineages. Complementary pairs determine the same split.
+\end{proof}
+
+\begin{lemma}[Exchangeable terminal states]\label{lem:uniform}
+If three of the four singleton lineages occupy the same vertex, the continuation quartet vector is $\uu$. Algebraically, a stochastic vector with three equal coordinates is $\uu$.
+\end{lemma}
+\begin{proof}
+The future local coalescent and inheritance rules are invariant under permuting those three lineages. Their three-cycle permutes the three quartet splits transitively, even when the fourth lineage is elsewhere. The probabilities are equal and sum to one. This uses exchangeable correlated inheritance, not independence among the three lineages.
+\end{proof}
+
+\paragraph{Why a topological schedule is valid.}
+Process the largest occupied vertex and move every lineage at that vertex through its parent arc or arcs. No remaining lineage can later enter a vertex already processed: all remaining positions and all parents are smaller. This is a valid population-by-population construction of the network coalescent. Population-edge randomness is independent once its incoming lineages are specified. Reordering incomparable population operations commutes in the full genealogical process. Stopping at the first \emph{processed} merger, instead of the chronologically first merger, does not change the quartet by Lemma~\ref{lem:persistence}. Thus the algorithm does not assume that coalescent lengths form a common clock, or that its topological order is a time order. It only uses the usual edge-population construction of the model.
+
+\section{The concrete recurrence}
+For a nonterminal state let $v=\max_i s_i$. There are one or two labels at $v$: three or more would be terminal by Lemma~\ref{lem:uniform}. If two occur, call them $i,j$. Let $s^{i\to p}$ and $s^{ij\to p,q}$ denote the corresponding coordinate updates. Define $F(s)$ by the following cases.
+
+If any three locations agree, set $F(s)=\uu$. For a singleton at a one-parent vertex with parent $p$,
+\begin{equation}\label{eq:one}
+ F(s)=F(s^{i\to p}).
+\end{equation}
+For a singleton at a two-parent vertex with parents $p,q$,
+\begin{equation}\label{eq:singlehybrid}
+ F(s)=gF(s^{i\to p})+(1-g)F(s^{i\to q}).
+\end{equation}
+For a pair at a one-parent vertex with arc survival $z$,
+\begin{equation}\label{eq:pair}
+ F(s)=(1-z)\ee_{ij}+zF(s^{ij\to p,p}).
+\end{equation}
+
+For a pair at a reticulation define
+\begin{align*}
+ A&=g^2+rg(1-g),& B&=(1-g)^2+rg(1-g),& C&=(1-r)g(1-g).
+\end{align*}
+These are the probabilities that both choose the first parent, both the second, or one specified ordered split of the two parents. They are the two-lineage marginals of the P\'olya-urn model in \cite{ane}; $r=0$ is independent inheritance and $r=1$ is common inheritance. With parent-arc survivals $z,w$,
+\begin{align}\label{eq:hybrid}
+ F(s)={}&[A(1-z)+B(1-w)]\ee_{ij}
+       +AzF(s^{ij\to p,p})+BwF(s^{ij\to q,q})\notag\\
+       &+CF(s^{ij\to p,q})+CF(s^{ij\to q,p}).
+\end{align}
+The formula still applies when $p=q$, because the two arcs are different populations; their routing events must be summed, not collapsed prematurely.
+
+\begin{lemma}[Concrete selection and descent]\label{lem:descent}
+Choose the first maximal label $i$, and the first different label $j$ at that same maximum if one exists. In a nonterminal state these labels exhaust the maximal group. Every continuation in \eqref{eq:one}--\eqref{eq:hybrid} has strictly smaller height $H(s)=\sum_i s_i$. All continuations stay in $\{0,\ldots,V-1\}^4$.
+\end{lemma}
+\begin{proof}
+A third label in the maximal group would create a terminal triple. Every member of the maximal group moves to a strictly smaller parent, and every unselected location is already smaller than $v$. Hence the maximum decreases. At least one coordinate decreases and none increases, giving the height claim. Parent indices remain in the vertex range.
+\end{proof}
+
+\begin{lemma}[Local stochasticity]\label{lem:stochastic}
+For $g,r,z,w\in[0,1]$, the routing coefficients satisfy $A,B,C\ge0$ and $A+B+2C=1$. Each recurrence case maps stochastic continuation vectors to a stochastic vector, including all parameter endpoints.
+\end{lemma}
+\begin{proof}
+Nonnegativity follows directly from the displayed factorizations. Expansion gives $A+B+2C=1$. In the pair-reticulation case the sum of the coefficients is
+\[
+ A(1-z)+B(1-w)+Az+Bw+2C=A+B+2C=1.
+\]
+The other cases are immediate convex combinations. No division by an edge length, inheritance weight or correlation parameter is used.
+\end{proof}
+
+\paragraph{Correspondence with the NMSC.}
+For one lineage there is no coalescence on a population edge. For two lineages the probability of no merger on an edge of coalescent length $t$ is $e^{-t}$, and a merger determines the quartet. Conditioning on the single or paired parent choices gives exactly the four formulas above. If a coalescence has already been processed, the remainder of the network cannot affect the output by Lemma~\ref{lem:persistence}. If no coalescence has occurred, the joint vertex locations and unchanged singleton labels contain all information needed for future population and reticulation operations. Past routes do not change unvisited transition mechanisms. Together with the topological-schedule argument, this proves that the recurrence evaluates the NMSC quartet probabilities, without a network reduction or reconstruction of a gene tree.
+
+\section{One table, every quartet}
+Let $F_m$ be the recurrence unrolled for $m$ steps, with the arbitrary stochastic terminal value $F_0(s)=\uu$ at the depth limit. This is a finite definition; it is not the implementation's evaluation strategy.
+
+\begin{theorem}[Finite recurrence and exact table solution]\label{thm:recurrence}
+For every valid parent-indexed network, $F_m(s)$ is stochastic for every $m,s$. If $m>H(s)$ then $F_m(s)$ is independent of further increases in $m$. The function
+\[
+ \widehat F(s)=F_{H(s)+1}(s)
+\]
+is the unique solution of the concrete recurrence. Consequently a table filled in increasing height, or a memoized recursive evaluation, returns this same value at every initial state.
+\end{theorem}
+\begin{proof}
+Stochasticity is induction on $m$ using Lemma~\ref{lem:stochastic}. Each continuation has smaller height by Lemma~\ref{lem:descent}; induction on the available depth shows that additional depth no longer changes a value once it exceeds the state's height. Applying that stabilization to every child establishes the recurrence for $\widehat F$. If two functions solve the recurrence, strong induction on height identifies their child values and hence their value at the current state. The table and memoized evaluator use only these earlier values, so they produce the unique solution.
+\end{proof}
+
+\begin{theorem}[Shared all-quartet bound]\label{thm:bound}
+The labelled state space has exactly $V^4$ elements. For any set $R$ of computed states, there are at most $4|R|\le4V^4$ continuation terms. Thus one shared table returns all $3\binom n4$ quartet concordance factors in $O(V^4)$ arithmetic operations and $O(V^4)$ scalar storage. The bound does not depend exponentially on the number of reticulations or on network level.
+\end{theorem}
+\begin{proof}
+A state is a function from four labels to $V$ vertices, so there are $V^4$ states. Every nonterminal formula has at most four continuation terms and a constant number of arithmetic operations. A memo table computes each state at most once, using constant-time array lookup in the dense version. The location of a leaf is just its vertex index: every quartet is a different initial state in the same table. Extracting all output triples takes $O(n^4)\le O(V^4)$ further work. The network itself is stored once. The sparse implementation uses dictionary lookup and only reaches states needed by the requested queries; its expected dictionary-operation count has the same bound. This is an arithmetic-RAM statement, not a unit-cost claim for arbitrarily large rational integers.
+\end{proof}
+
+For a rooted binary network with $n$ leaves and $h$ reticulations, $V=2n+2h-1$ under the usual degree conventions. When $h=O(n)$, explicit output already contains $\Theta(n^4)$ scalars, so the arithmetic time order is optimal for listing all outputs. For a sparse quartet sample, the reachable-state count $|R|$ is the relevant bound; the theorem does not predict superiority over a small reduced network on every individual query.
+
+\paragraph{Label symmetry in the implementation.}
+Permuting the four labelled positions only permutes the three split coordinates. The Python implementation optionally sorts the four locations to form a canonical cache key and then undoes the induced coordinate permutation. This reduces storage constants without changing the recurrence. The $V^4$ bound and the Lean theorem use the simpler labelled table, so they do not depend on this optimization.
+
+\section{Implementation, checks and formal scope}
+\texttt{src/quartet\_dp.py} accepts parent-before-child JSON nodes, rational survival probabilities, inheritance probabilities and optional correlations. It computes exact fractions and shares its cache across every requested quartet. Parallel parent arcs, arbitrary-level acyclic topologies, zero and one probabilities, and repeated initial positions are supported. It never copies or prunes a network. A recursion-depth limitation of the Python interpreter can affect extremely long networks; a dense height-ordered implementation avoids it. No Julia integration or wall-clock benchmark against SNaQ is claimed.
+
+The independent oracle in \texttt{checks/verify.py} keeps complete rooted genealogies, enumerates every ordered Kingman merger sequence on each edge, and routes each already merged lineage as one lineage. For $k$ incoming lineages, one specified sequence ending at $\ell$ lineages has probability
+\[
+ \sum_{a=\ell}^{k}\frac{z^{\binom a2}}
+ {\prod_{b=\ell,\,b\ne a}^{k}(\binom b2-\binom a2)},
+\]
+with the no-event case treated separately. This oracle does not use first-merger absorption or triple-state uniformity. Checks include 20 exact edge laws, 411 full-history comparisons, 336 canonicalization comparisons and five known tree formulas. A valid binary network with two reticulations in one blob is checked across 48 inheritance/correlation settings; 27 cases use distinct parallel parent arcs. An eight-taxon tree's 70 quartet queries use 226 shared states versus 626 separate states. These are correctness examples, not a general empirical speed estimate. An independent coordinating-agent audit also reorders a binary level-2 graph with an outgroup through 228 valid topological schedules and checks all five quartets, giving 1,140 exact agreements.
+
+\paragraph{Lean boundary.}
+The Lean files contain complete source proofs without admissions in the library or Solution. The pinned Lean/Mathlib build and all 19 target axiom audits pass. Comparator accepts the independently exported Solution with both Lean and NanoDa kernels. A complete audit of all 286 project/Solution declarations finds only \texttt{propext}, \texttt{Quot.sound} and \texttt{Classical.choice}. All 34 original library theorem headers and all definition bodies retain their original meaning; the latter require four noncomputable annotations. The formal objects are the concrete parent arrays, four-position states, local recurrence and finite genealogy invariants, not an independently constructed continuous-time NMSC probability space. The standard edge-population interpretation, exchangeability of that process, root suppression, commuting of incomparable population operations, and the programming-language/array cost argument are explained in the text. They are not disguised as proved Lean probability theorems. Thus the finite recurrence statements match literally, while the NMSC application is a mathematical bridge supplied here and checked against the independent oracle. The Python implementation is not extracted from Lean.
+
+\begin{center}\small
+\begin{tabular}{p{.24\linewidth}p{.68\linewidth}}
+\toprule
+Paper statement & Lean declarations or explicit boundary\\
+\midrule
+Lemma~\ref{lem:persistence} & \texttt{completed\_pair\_remains\_clade}, \texttt{disjoint\_pairs\_same\_split}; root suppression and process interpretation are the stated bridge.\\
+Lemma~\ref{lem:uniform} & \texttt{exchangeable\_uniform}; NMSC exchangeability is derived in the text.\\
+Lemma~\ref{lem:descent} & \texttt{selected\_group\_complete}, \texttt{raw\_step\_lower}, \texttt{raw\_step\_closed}; the formal ranking is height.\\
+Lemma~\ref{lem:stochastic} & \texttt{routing\_mass}, \texttt{routing\_nonnegative}, \texttt{hybrid\_mass}, \texttt{step\_preserves\_stochastic}.\\
+Theorem~\ref{thm:recurrence} & \texttt{eval\_stochastic}, \texttt{eval\_stable}, \texttt{solved\_satisfies}, \texttt{unique\_solution}, \texttt{solved\_stochastic}.\\
+Theorem~\ref{thm:bound} & \texttt{state\_count}, \texttt{table\_cardinality\_bound}, \texttt{table\_continuation\_bound}, \texttt{all\_table\_work\_bound}; RAM implementation and output counting are text arguments.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Priority and limitations.}
+The source and repository screen found no earlier package for \texttt{kolbow2026.1}. It credits existing ancestral-configuration, quartet-reduction and correlated-inheritance results. A bounded literature search cannot establish exhaustive priority. The main mathematical claim concerns exact expected quartets on a supplied network. It does not solve network search, statistical identifiability or the selection of the number of hybridizations. Cross-reticulation correlated latent variables are outside the local independent-mechanism model.
+
+\begin{thebibliography}{9}
+\bibitem{kolbow} N. Kolbow, J. Justison and C. Sol\'is-Lemus.
+Beyond Level-1: Fast Inference of Generic Semi-directed Phylogenetic Networks.
+bioRxiv (2026). \url{https://doi.org/10.64898/2026.04.17.719296}.
+\bibitem{yu2012} Y. Yu, J. H. Degnan and L. Nakhleh.
+The probability of a gene tree topology within a phylogenetic network with applications to hybridization detection.
+PLoS Genetics 8 (2012), e1002660. \url{https://doi.org/10.1371/journal.pgen.1002660}.
+\bibitem{yu2013} Y. Yu, N. Ristic and L. Nakhleh.
+Fast algorithms and heuristics for phylogenomics under ILS and hybridization.
+BMC Bioinformatics 14, Suppl.~15 (2013), S6. \url{https://doi.org/10.1186/1471-2105-14-S15-S6}.
+\bibitem{ane} C. An\'e, J. Fogg, E. S. Allman, H. Ba\~nos and J. A. Rhodes.
+Anomalous networks under the multispecies coalescent: theory and prevalence.
+Journal of Mathematical Biology 88 (2024), 29. \url{https://doi.org/10.1007/s00285-024-02050-7}.
+\bibitem{allman} E. S. Allman, H. Ba\~nos, M. Garrote-L\'opez and J. A. Rhodes.
+Identifiability of level-1 species networks from gene tree quartets.
+Bulletin of Mathematical Biology 86 (2024), 110. \url{https://doi.org/10.1007/s11538-024-01339-4}.
+\bibitem{cummings} J. Cummings, M. Curiel, B. Currie, B. Kagy, U. Ranasinghe and J. A. Rhodes.
+Identifiability of phylogenetic networks and quintet concordance factors.
+arXiv:2608.03544 (2026). \url{https://arxiv.org/abs/2608.03544}.
+\end{thebibliography}
+\end{document}

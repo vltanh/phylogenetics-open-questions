@@ -1,0 +1,96 @@
+version: v0.4
+project:
+  name: The protein maximum-likelihood extension proposed by Felsenstein
+  description: A source comparison and four draft targets for the finite-state pruning identity, repeated-site
+    vectors and preservation of maximizing candidates for the published protein extension.
+  authors:
+  - Formal Phylogenetics project literature note
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.PR
+  msc2020:
+  - 92D15
+  - 60J10
+sources:
+- title: 'Evolutionary trees from DNA sequences: a maximum likelihood approach'
+  authors:
+  - Joseph Felsenstein
+  id: doi:10.1007/BF01734359
+  type: article
+  location: https://doi.org/10.1007/BF01734359
+  relationship: adapts
+  note: Pages 369–371 give the likelihood recurrence. Page 374 proposes extension to protein data.
+  author_endorsement: not-contacted
+- title: Maximum likelihood inference of protein phylogeny and the origin of chloroplasts
+  authors:
+  - Hirohisa Kishino
+  - Takashi Miyata
+  - Masami Hasegawa
+  id: doi:10.1007/BF02109483
+  type: article
+  location: https://doi.org/10.1007/BF02109483
+  relationship: adapts
+  note: Pages 152–154, equations (9)–(10), specialize finite-state likelihood to twenty amino acids on
+    a quartet.
+  author_endorsement: not-contacted
+- title: Efficient detection of repeating sites to accelerate phylogenetic likelihood calculations
+  authors:
+  - K. Kobert
+  - A. Stamatakis
+  - T. Flouri
+  id: doi:10.1093/sysbio/syw075
+  type: article
+  location: https://doi.org/10.1093/sysbio/syw075
+  relationship: adapts
+  note: Observation 2 on repeated subtree likelihood vectors.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Lean, NanoDa and verified con-ron accepted all four targets for the twenty-state likelihood model.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6
+    framework: OpenAI Codex
+    tool_setup: Source comparison, manuscript, Lean proofs, exact arithmetic, TeX rendering
+      and static packaging checks.
+  notes: The repository user directed the literature review. The roles of the original authors and the
+    drafting agent appear in docs/REPORT.md.
+fidelity:
+  divergences: Finite twenty-state real matrices encode the probabilities conditional on branch lengths.
+    Tip observations are real-valued likelihoods, including indicator masks. The formal targets transcribe
+    marginalization, site repeats, and equality of the score order; numeric matrix exponentiation, model
+    estimation and empirical fits are in the cited literature.
+review:
+  status: source reviewed and kernel verified
+  reviewers:
+  - OpenAI Codex
+  notes: The compared statements were checked against the literature note and primary sources. All
+    four targets passed local kernel replay.
+alignment:
+  namespace: ProteinPruningChallenge
+  statements:
+  - source: Proposition 1, sum over complete descendant assignments
+    lean: ProteinPruningChallenge.prune_sum
+    module: ProteinPruning.Solution
+    status: stated
+  - source: Proposition 1, marginal site likelihood at a stationary or nonstationary root prior
+    lean: ProteinPruningChallenge.protein_site
+    module: ProteinPruning.Solution
+    status: stated
+  - source: Proposition 2, equality of repeated conditional-likelihood vectors
+    lean: ProteinPruningChallenge.same_conditional_vector
+    module: ProteinPruning.Solution
+    status: stated
+  - source: Corollary 3, maximizer sets on a common candidate domain
+    lean: ProteinPruningChallenge.same_maximizers
+    module: ProteinPruning.Solution
+    status: stated

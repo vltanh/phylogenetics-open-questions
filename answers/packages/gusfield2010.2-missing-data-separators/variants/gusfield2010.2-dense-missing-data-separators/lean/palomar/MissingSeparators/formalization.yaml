@@ -1,0 +1,152 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Exponentially many legal separators in compatible binary data with arbitrarily low missingness
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  description: Explicit binary partial matrices with distinct rows and an explicit perfect-phylogeny completion
+    have exactly 2^q minimal separators of a specified pair, all legal and of size below the number of
+    characters. Marker padding makes every individual row and column arbitrarily complete with dimensions
+    linear in q. The Lean build and axiom audit passed.
+classification:
+  arxiv:
+  - math.CO
+  - cs.DM
+  - q-bio.PE
+  msc2020:
+  - 05C40
+  - 05C85
+  - 92D15
+sources:
+- title: Exponentially many legal separators in compatible binary data with arbitrarily low missingness
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex, Lemmas 1–3, Theorem 4 and Corollary 5
+  relationship: formalizes
+  note: AI-generated manuscript in this directory; original-proof refers to this explicit matrix and density
+    refinement, not to the classical underlying graph example.
+- title: 'The Multi-State Perfect Phylogeny Problem with Missing and Removable Data: Solutions via Integer-Programming
+    and Chordal Graph Theory'
+  authors:
+  - Dan Gusfield
+  id: doi:10.1089/cmb.2009.0200
+  type: article
+  location: Journal of Computational Biology 17(3), 383–399 (2010), Section 4.3.1, p. 394
+  relationship: background
+  note: Source of the missing-data extension question. The accessible RECOMB 2009 version states the same
+    question after Theorem 5, p. 305.
+  author_endorsement: not-contacted
+- title: An Introduction to Clique Minimal Separator Decomposition
+  authors:
+  - Anne Berry
+  - Romain Pogorelcnik
+  - Geneviève Simonet
+  id: doi:10.3390/a3020197
+  type: article
+  location: Algorithms 3(2), 197–215 (2010), Figure 3
+  relationship: adapts
+  note: Classical product construction for exponentially many minimal graph separators. It is explicitly
+    credited, not claimed as new.
+  author_endorsement: not-contacted
+- title: Potential Maximal Clique Algorithms for Perfect Phylogeny Problems
+  authors:
+  - Rob Gysel
+  id: arXiv:1303.3931
+  type: preprint
+  location: Introduction (2013)
+  relationship: background
+  note: Acknowledges general exponential separator counts and develops algorithms polynomial in their
+    number.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: 'Lean proofs for every numbered manuscript statement: literal partial matrix,
+    co-observation PI graph, walk separation and minimality, exact family and output-length bound, all-row
+    and all-column density, and an explicit parent-tree realization. Lean and NanoDa accepted all ten
+    Comparator targets.'
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI Codex
+    tool_setup: Parallel agents selected distinct questions. This package was developed by the compatibility
+      agent; root independently reviewed the mathematical construction and proof source. Literature search,
+      exact Python enumeration, static signature comparison, schema validation, Lean build and axiom audit,
+      and Comparator replay were used.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared container
+    prompting_notes: Prioritize old, reachable combinatorics questions and strengthen results in the original
+      authors direction; provide a paper, Lean formalization, and Palomar package.
+  notes: Agent mathematical review, kernel verification, and independent computational checks.
+fidelity:
+  divergences: 'The manuscript and Lean library use the same matrix, adjacency, deleted-vertex walks and minimality.
+    TreeRealizes is a concrete rooted parent-tree certificate: depth descent, exactly the designated taxon
+    leaves, and one specified mutation edge per character. The standard interpretation of the finite list-length
+    bound as an explicit-output running-time obstruction is stated outside the formal machine model. Subdivision
+    vertices are allowed.'
+review:
+  status: agent-reviewed and kernel-verified
+  reviewers:
+  - OpenAI Codex compatibility agent
+  - OpenAI Codex root agent
+  notes: Mathematical source-model definitions, separator classification, compatibility construction and
+    density inequalities were manually audited. Independent checks passed on finite matrices and trees.
+    Static checks compare all ten Challenge/Solution signatures and copied definitions. Runtime audits
+    covered 363 project declarations. Lean and NanoDa accepted all ten Comparator targets.
+alignment:
+  namespace: MissingSeparatorsChallenge
+  statements:
+  - source: 'Lemma 1: dimensions'
+    lean: MissingSeparatorsChallenge.matrix_dimensions
+    module: MissingSeparators.Solution
+    status: proved
+  - source: 'Lemma 1: distinct rows and both observed states'
+    lean: MissingSeparatorsChallenge.distinct_rows_and_states
+    module: MissingSeparators.Solution
+    status: proved
+  - source: 'Lemma 1: all missing-entry counts'
+    lean: MissingSeparatorsChallenge.missing_counts
+    module: MissingSeparators.Solution
+    status: proved
+  - source: 'Lemma 2: actual parent-tree completion'
+    lean: MissingSeparatorsChallenge.explicit_perfect_phylogeny
+    module: MissingSeparators.Solution
+    status: proved
+  - source: 'Lemma 3: separation criterion'
+    lean: MissingSeparatorsChallenge.separator_criterion
+    module: MissingSeparators.Solution
+    status: proved
+  - source: 'Theorem 4: exact classification'
+    lean: MissingSeparatorsChallenge.minimal_classification
+    module: MissingSeparators.Solution
+    status: proved
+  - source: 'Theorem 4: exact 2^q count'
+    lean: MissingSeparatorsChallenge.exact_family_count
+    module: MissingSeparators.Solution
+    status: proved
+  - source: 'Theorem 4: legality and size below m'
+    lean: MissingSeparatorsChallenge.legal_separator_size
+    module: MissingSeparators.Solution
+    status: proved
+  - source: 'Theorem 4: finite output-length lower bound'
+    lean: MissingSeparatorsChallenge.listing_lower_bound
+    module: MissingSeparators.Solution
+    status: proved
+  - source: 'Corollary 5: density of every row and column'
+    lean: MissingSeparatorsChallenge.dense_rows_and_columns
+    module: MissingSeparators.Solution
+    status: proved
+acknowledgements: Lean 4, Mathlib, and the classical graph construction of Berry, Pogorelcnik and Simonet.

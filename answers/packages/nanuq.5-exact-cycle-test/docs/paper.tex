@@ -1,0 +1,138 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newcommand{\prob}{\mathbb P}
+\newcommand{\cf}{\mathcal H}
+\newcommand{\dd}{\Delta_2}
+\title{An exact finite-count test for a quartet three-cycle}
+\author{A draft for the phylogenetics open-question catalogue\\The-Anh Vu-Le (research direction), with OpenAI Codex}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+NANUQ proposed adding a test for quartet networks with a $3_2$-cycle, whose concordance-factor model consists of three truncated segments crossing at the star. We calibrate the likelihood-ratio test exactly for independent gene quartet counts by maximizing a univariate Bernstein tail polynomial. Binomial prefix sums and interval searches build this polynomial in $O(n\log n)$ arithmetic comparisons per quartet after precomputation for $n$ loci. Rational subdivisions bound the maximum and certify a decision without an asymptotic reference law. A closed distance formula gives finite power bounds off the segments. We also delimit which type claims are possible from a single quartet. The anomalous arm overlaps the positive 4-cycle image, and the union of positive 4-cycle images is dense in the simplex.
+\end{abstract}
+
+\section{Question and concordance-factor model}
+
+Allman, Ba\~nos and Rhodes~\cite[Testing empirical quartet counts, p.~19]{nanuq} propose testing the additional $3_2$-cycle model in a future version of NANUQ. Their basic data are three counts of resolved topological gene quartets, with independent loci at a \emph{fixed} set of four taxa. The data therefore have a multinomial count law with a probability vector $p\in\dd=\{p_i\geq0,\ \sum_i p_i=1\}$. A $3_2$-cycle is a three-cycle with two sampled leaves descended from the hybrid node in the induced quartet. Its distinguished coordinate $i$ corresponds to the split after contracting that cycle. Proposition~9(2) and Fig.~4(C) of NANUQ give its three-segment geometry. Ba\~nos~\cite[Proposition~7, p.~520]{banos} proves that the open truncated segments form the attainable concordance-factor locus. The test proposed on p.~19 of NANUQ asks for compatibility with this probability model, before any network reconstruction.
+
+Write $q_i(x)$ for the vector with entry $x$ at index $i$ and $(1-x)/2$ at the two other indices. The closed null that we test is
+\[
+ \cf_a=\bigcup_{i=1}^3\{q_i(x):a\leq x\leq1\},\qquad a=1/6 .
+\]
+The cut-test null in the appendix of NANUQ$^+$~\cite{nanuqplus} uses all equality lines ($a=0$). The $T_3$ tree test of Mitchell et al.~\cite[\S\S2, 7]{mitchell} uses $a=1/3$. They analyze a Gaussian approximation to a likelihood-ratio distribution around the singularity. The same template below can also calibrate these two nulls, which differ in their segment lengths. The multinomial maximization follows the general unconditional exact-testing idea~\cite{barnard}. In the present model, the symmetry, branchwise binomial reduction and finite interval search apply directly to the truncated $3_2$ locus.
+
+\begin{proposition}[Attainment and closure, after Ba\~nos]\label{prop:image}
+On an isolated $3_2$ quartet shape with positive finite coalescent lengths and inheritance probability strictly between zero and one, the attained concordance-factor vectors are exactly $q_i(x)$ for $1/6<x<1$ on its distinguished segment. The closed three-segment null is the closure obtained by relabeling. The endpoints are included for calibration, without assertion that they arise at positive finite lengths.
+\end{proposition}
+\begin{proof}[Alternate derivation for the isolated positive-length quartet]
+On Fig.~5(L) of~\cite{nanuq}, with $x_j=e^{-t_j}$ and inheritance $\gamma$, Eq.~(1) and the p.~7 factors give
+\[
+ p_i=1-\tfrac23 x_1 A,\qquad
+ A=(1-\gamma)^2 x_2+\gamma(1-\gamma)(3-x_3)+\gamma^2 x_4,
+\]
+and the other two coordinates agree. Here $0<A<1+\gamma(1-\gamma)\leq5/4$ and $0<x_1<1$, so $1/6<p_i<1$. For any such target $p_i$, put $h=3(1-p_i)/2\in(0,5/4)$. Take $\gamma=1/2$, $x_2=x_4=1-\delta$ and $x_3=\delta$ for sufficiently small $\delta\in(0,1)$, which gives $A=5/4-3\delta/4>h$. Then $x_1=h/A$ is positive and below one. This attains the full open segment with finite positive lengths. For the larger class of induced $3_2$ quartet networks, including configurations with additional cycles allowed by level 1, Proposition~9(2) of~\cite{nanuq} ensures containment in the same closed locus.
+\end{proof}
+
+\section{The exact likelihood-ratio test}
+
+Let $y=(y_1,y_2,y_3)$ be nonnegative counts summing to $n\geq1$. Use $0^0=1$ in the likelihood. The saturated maximum likelihood is $M(y)=\prod_i(y_i/n)^{y_i}$. The branch maximum over index $i$ is
+\[
+ M_i(y)=z_i^{y_i}\left((1-z_i)/2\right)^{n-y_i},
+ \qquad z_i=\max(a,y_i/n).
+\]
+This follows from the binomial likelihood for $y_i$, with the remaining fair split contributing a factor independent of $x$. The likelihood ratio is
+\[
+ R(y)=\max_i M_i(y)/M(y),
+\]
+and small ratios are extreme. For an observed $y$, write $s=R(y)$. Define the inclusive null tail at index $i$ and $x$ as $\prob_{q_i(x)}\{R(Y)\leq s\}$.
+
+\begin{theorem}[One polynomial and finite validity]\label{thm:test}
+All three branch tail functions are the same polynomial $B_s(x)$, with
+\[
+ B_s(x)=\sum_{m=0}^n b_m\binom nm x^m(1-x)^{n-m},\qquad
+ b_m=\frac{1}{2^{n-m}}\sum_{\substack{0\leq j\leq n-m\\
+  R(m,j,n-m-j)\leq s}}\binom{n-m}{j}.
+\]
+The exact composite p-value is $p^\star(y)=\max_{x\in[a,1]} B_{R(y)}(x)$. For every $q\in\cf_a$ and level $\alpha\in[0,1]$,
+\[
+ \prob_q\{p^\star(Y)\leq\alpha\}\leq\alpha.
+\]
+The same size bound holds if a certified upper bound on $p^\star$ is used. Ties in the likelihood ratio are included in the tail.
+\end{theorem}
+\begin{proof}
+Condition on the distinguished count $Y_i=m$, which has $\operatorname{Bin}(n,x)$ law on branch $i$. The other two are split by a fair binomial of size $n-m$. The formula extends to endpoints by continuity, or by keeping only the supported values of $m$. The statistic is permutation invariant, so the three branches give the same polynomial. Maxima exist on the compact interval. For any fixed null $q$, the inclusive tail computed under that $q$ is superuniform: among the finitely many score thresholds with tail at most $\alpha$, the largest one gives a rejection event of probability at most $\alpha$. The composite p-value is at least that fixed-null tail on each sample, proving the size bound at every branch, including their intersection and endpoints.
+\end{proof}
+
+\begin{theorem}[Shared precomputation for coefficient construction]\label{thm:fast}
+Fix $n$ and a rational $0\leq a<1$. After $O(n^2)$ shared binomial prefix sums and precomputation of count likelihood factors, each new observed quartet requires $O(n\log(n+1))$ exact likelihood comparisons and $O(n)$ binomial prefix operations to determine all the coefficients $b_m$. These are arithmetic operation counts, with no fixed-width assumption on integers.
+\end{theorem}
+\begin{proof}
+For fixed $m$ write $y(j)=(m,j,n-m-j)$. The complement of the inclusive tail in its $j$ row is the union over $i$ of strict acceptance sets $\{j:M_i(y(j))/M(y(j))>s\}$. For each $i$ this is an integer interval, possibly empty. In fact the negative log of its branch ratio at real nonnegative counts of sum $n$ is
+\[
+ F_i(y)= V_a(y_i)
+ +y_h\log\frac{2y_h}{y_h+y_k}
+ +y_k\log\frac{2y_k}{y_h+y_k},
+ \qquad \{h,k\}=\{1,2,3\}\setminus\{i\},
+\]
+where $V_a(t)$ is $t\log(t/(na))+(n-t)\log((n-t)/(n(1-a)))$ for $t<na$ and zero otherwise, with $V_0=0$. Continuous endpoint limits handle zero counts. The derivative of the binary divergence is increasing and equals zero at $t=na$, so its lower-side truncation is convex. The other two terms together are the perspective of the convex function $v\log(2v)+(1-v)\log(2(1-v))$. Thus $F_i(y(j))$ is convex in $j$ for each axis. Its discrete first differences are nondecreasing, so one binary search finds a minimum and two further binary searches find the strict sublevel interval. The test compares exact likelihood ratios by cross multiplication. For $a$ of denominator $v$, all branch maxima and the saturated maximum can be stored after multiplying by the common denominator $(2vn)^n$. Their numerators are products of cached factors depending only on individual counts.
+
+Take the union of the at most three intervals for each $m$ and subtract its fair binomial mass using prefix sums. Pascal's recurrence builds the prefix sums for sizes $0$ through $n$ in $O(n^2)$ arithmetic operations. The binary comparisons and interval sums give the per-quartet bound; for a single quartet a direct $O(n^2)$ enumeration is also valid.
+\end{proof}
+
+\section{Certified maximization and sample separation}
+
+For a rational interval $[\ell,r]\subseteq[a,1]$, restrict the polynomial to $x=\ell+(r-\ell)t$. Its degree-$n$ Bernstein controls $c_k$ can be computed by de Casteljau interpolation. Equivalently,
+\[
+ c_k=\mathbb E[b_{U+V}],\qquad
+ U\sim\operatorname{Bin}(n-k,\ell),\quad V\sim\operatorname{Bin}(k,r)
+\]
+with $U,V$ independent. To see this, generate each of $n$ Bernoulli trials by first selecting parameter $r$ with probability $t$ and otherwise parameter $\ell$. The number of selections of $r$ is binomial with parameter $t$, giving the restricted representation. The usual interpolation recursion computes the controls by successive affine averages, giving the equivalent formula. In particular the endpoint values are $c_0,c_n$, and the entire polynomial lies between $\min c_k$ and $\max c_k$ on the interval.
+
+Bisect the interval with highest current upper bound and retain as lower bound the largest value seen at endpoints or midpoints. Discard a child interval only when its upper bound is already no greater than the running lower bound. All comparisons and splits can be made with rational arithmetic. Switching one trial in the control's defining expectation from parameter $\ell$ to $r$ gives $|c_{k+1}-c_k|\leq(r-\ell)\max_j|b_{j+1}-b_j|\leq r-\ell$. Hence the interval bound is within $n(r-\ell)$ of an endpoint value. This guarantees a bracket of any positive width tolerance after finitely many splits. The reference implementation can return a wider bracket at a supplied budget, or stop early when either end certifies the decision. If the bracket contains the threshold, leaving the decision unresolved preserves finite validity. Alternatively, deciding whether $B_s-\alpha$ is positive anywhere on $[a,1]$ by real-root isolation gives an exact decision for rational $\alpha$, including ties.
+
+For $y=(10,9,1)$, the maximum is internal with $p^\star$ between $0.21971$ and $0.21973$. Evaluating only the lower endpoint $1/6$, star $1/3$, and upper endpoint $1$ would give respective tails of about $0.12885$, $0.00975$, and zero. For $y=(40,40,0)$, the lower and upper certified bounds coincide at a value between $4.87\cdot10^{-7}$ and $4.89\cdot10^{-7}$. Those same counts fit the full cut-equality model exactly at its boundary, so its inclusive test gives p-value one. The example isolates the effect of truncation and does not depend on interpreting a chi-square approximation.
+
+\begin{theorem}[Distance and finiteness of power]\label{thm:power}
+For $p\in\dd$, let $d(p)=\inf_{q\in\cf_a}\|p-q\|_1$. Then
+\[
+ d(p)=\min_i \left\{ \delta_i+\max(\delta_i,|p_h-p_k|)\right\},
+ \qquad \delta_i=\max(0,a-p_i),\quad \{h,k\}=\{1,2,3\}\setminus\{i\}.
+\]
+If $d=d(p)>0$ and $\binom{n+2}{2}e^{-nd^2/8}\leq\alpha$, the exact p-value test at $\alpha$ rejects with probability at least $1-8e^{-nd^2/8}$ under $p$.
+\end{theorem}
+\begin{proof}
+The two other coordinate errors for $q_i(x)$ add to $x-p_i$ and differ by $p_h-p_k$. The sum of their absolute values is $\max(|x-p_i|,|p_h-p_k|)$. Adding the distinguished coordinate error and minimizing in $x$ gives the distance formula, since the sum is nondecreasing in $|x-p_i|$. For a sample $\widehat p=Y/n$, $-\log R(Y)=n\min_{q\in\cf_a}D(\widehat p\Vert q)$. Pinsker's inequality then gives $R(Y)\leq e^{-nd(\widehat p)^2/2}$. The probability of any count vector under any null $q$ is at most its likelihood ratio, since its multinomial probability at the saturated estimate is at most one. Thus $p^\star(Y)\leq\binom{n+2}{2}R(Y)$. Each subset probability of $\widehat p$ is an average of independent indicators, and $\|\widehat p-p\|_1$ is twice the largest positive subset discrepancy. One-sided Hoeffding and the union bound over eight subsets show $\|\widehat p-p\|_1\leq d/2$ with probability at least $1-8e^{-nd^2/8}$. On that event $d(\widehat p)\geq d/2$, proving the claimed power.
+\end{proof}
+
+\section{What testing the null says about cycle type}
+
+\begin{proposition}[An overlap and a dense competing class]\label{prop:dense}
+Among single-quartet concordance factors, the portion $1/6<x<1/3$ of each $3_2$ segment is also attained by positive finite-length $4_1$ networks with inheritance probability strictly between zero and one. The portion $1/3<x<1$ is attained by positive finite-length trees. The set of concordance factors attained by positive $4_1$ networks with arbitrary circular order is dense in $\dd$. Thus, for any fixed $n$, any test with rejection probability at most $\alpha$ throughout that $4_1$ null has rejection probability at most $\alpha$ at every $p\in\dd$. The final conclusion includes $3_2$ points even when the competing positive models have no parameter with exactly that vector.
+\end{proposition}
+\begin{proof}
+The tree formula is $x=1-(2/3)e^{-t}$, $t>0$. For the $4_1$ image use Ba\~nos's Example~4 and Eq.~(8)~\cite{banos}, with coordinates relabeled so $q_2$ is the strictly smallest. The image includes every $q$ with $0<q_2<\min(q_0,q_1)$. Concretely set $\gamma=(1+q_1-q_0)/2$, $u=3q_2/(1+q_0-q_1)$, and $v=3q_2/(1+q_1-q_0)$. Then $\gamma,u,v\in(0,1)$, since each denominator for $u,v$ is $2q_i+q_2>3q_2$ for the relevant higher coordinate. The formula has $q_2=((1-\gamma)u+\gamma v)/3$, $q_0-q_2=(1-\gamma)(1-u)$ and $q_1-q_2=\gamma(1-v)$, as required. This is the same explicit inverse recorded in the proof of the interior 4-cycle image in the catalogue's NANUQ$^+$ error-region draft~\cite{errorregions}. In particular the anomalous arms have a unique minimum and lie in the image. The union over all three minima is dense by perturbing any probability vector to positive, pairwise distinct entries. For fixed $n$, even randomized rejection probabilities are continuous polynomials in $p$, since they are finite sums of count probabilities with fixed rejection weights. The supremum bound on the dense set therefore holds on its closure.
+\end{proof}
+
+Failure to reject $\cf_{1/6}$ leaves $3_2$ compatibility, including points shared with a tree or a 4-cycle. Rejection can exclude both a tree and a $3_2$ network, since the entire tree model is contained in the null. If the true model is an induced binary level-1 quartet network, the alternatives in NANUQ Proposition~9 then restrict the remaining type to $4_1$. This conclusion assumes the NMSC model and accurate gene quartets. A chosen circular order, model restrictions that give positive separation, or multiple related quartets pose different inference problems. The larger-network identifiability results in Allman et al.~\cite[Theorem~19]{allman} use concordance factors for many overlapping quartets and do not conflict with this single-quartet obstruction. The sequential equality-axis tests for dependent quartet families in the catalogue~\cite{seq} address a different, enlarged null.
+
+\paragraph{Scope and credits.}
+The package implements the single-quartet test as a standalone reference, with no modifications to upstream NANUQ or MSCquartets. Calibration assumes independent, correctly observed gene quartets across loci at the selected four taxa. Genome linkage, estimated gene-tree errors and multi-quartet reconstruction require additional assumptions. Elizabeth S.~Allman, Hector Ba\~nos and John A.~Rhodes posed the question. The-Anh Vu-Le directed the research, with OpenAI Codex assistance for the proof, code and draft Lean statements. A separate Codex agent independently reviewed the arguments.
+
+\begin{thebibliography}{99}
+\bibitem{nanuq} E. S. Allman, H. Ba\~nos and J. A. Rhodes. NANUQ: a method for inferring species networks from gene trees under the coalescent model. \emph{Algorithms for Molecular Biology} 14, 24, 2019. \href{https://doi.org/10.1186/s13015-019-0159-2}{DOI}.
+\bibitem{nanuqplus} E. S. Allman, H. Ba\~nos, J. A. Rhodes and K. Wicke. NANUQ$^+$: A divide-and-conquer approach to network estimation. \emph{Algorithms for Molecular Biology} 20, 14, 2025. \href{https://doi.org/10.1186/s13015-025-00274-w}{DOI}.
+\bibitem{mitchell} J. D. Mitchell, E. S. Allman and J. A. Rhodes. Hypothesis testing near singularities and boundaries. \emph{Electronic Journal of Statistics} 13(1), 2150--2193, 2019. \href{https://doi.org/10.1214/19-EJS1576}{DOI}.
+\bibitem{banos} H. Ba\~nos. Identifying species network features from gene tree quartets under the coalescent model. \emph{Bulletin of Mathematical Biology} 81, 494--534, 2019. \href{https://doi.org/10.1007/s11538-018-0485-4}{DOI}.
+\bibitem{allman} E. S. Allman, H. Ba\~nos, M. Garrote-L\'opez and J. A. Rhodes. Identifiability of level-1 species networks from gene tree quartets. \emph{Bulletin of Mathematical Biology} 86, 110, 2024. \href{https://doi.org/10.1007/s11538-024-01339-4}{DOI}.
+\bibitem{barnard} G. A. Barnard. Significance tests for $2\times 2$ tables. \emph{Biometrika} 34, 123--138, 1947. \href{https://doi.org/10.1093/biomet/34.1-2.123}{DOI}.
+\bibitem{errorregions} Formal Phylogenetics project. Sharp error budgets for quartet reticulation signals. Catalogue draft for \texttt{nanuq-plus.3}.
+\bibitem{seq} Formal Phylogenetics project. Exact sequential quartet tests under within-locus dependence. Catalogue draft for \texttt{nanuq.3}.
+\end{thebibliography}
+\end{document}

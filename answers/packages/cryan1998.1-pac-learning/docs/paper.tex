@@ -1,0 +1,134 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\KL}{D}
+\title{Learning product mixtures as Markov stars}
+\author{}
+\date{Mathematical note}
+\begin{document}
+\maketitle
+
+\section{The learning guarantee}
+Cryan, Goldberg and Goldberg \cite[Section 1.3]{c} call a law on binary
+strings \emph{pure} when the coordinates are independent with arbitrary
+biases. Their proposed generalization to $j$ states would give a learner
+for mixtures of $j$ pure laws. The mixture consequence admits a direct
+solution.
+
+\begin{theorem}[Feldman, O'Donnell and Servedio \cite{f}, Theorems 1 and 2]
+For fixed component count $k$ and fixed coordinate alphabet size $b$,
+a mixture $P$ of $k$ product laws on $n$ coordinates can be learned from
+independent samples in time $\operatorname{poly}(n/\eta)\log(1/\delta)$.
+With probability at least $1-\delta$ the output is a mixture $Q$ of
+$k$ product laws with $\KL(P\Vert Q)\le\eta$.
+\end{theorem}
+
+The divergence is $\sum_{s:P(s)>0}P(s)\log(P(s)/Q(s))$ with natural
+logarithms and value $+\infty$ if a positive mass of $P$ has zero mass
+under $Q$. The guarantee requires neither distinct components nor
+positive lower bounds on weights or marginal probabilities.
+The degree of the polynomial may depend on $k$ and $b$.
+
+\section{Mixtures and stars}
+For a finite coordinate set $I$, component set $H$ and alphabet $A$,
+let $w$ be the component probabilities and $r_{hi}$ the probability law
+of coordinate $i$ in component $h$. Then
+\[
+ P(s)=\sum_{h\in H} w_h\prod_{i\in I}r_{hi}(s_i).
+\]
+Summing over all $s$ replaces each factor by its row sum one, leaving
+$\sum_h w_h=1$. On a star with root state $h$, use $w$ at the root and
+$r_{hi}$ as the row of edge $i$ indexed by $h$. Conditional independence
+gives the displayed expression. Conversely, the parameters of any such
+star give this mixture.
+
+For a common state alphabet $H$ and an injection $e:A\hookrightarrow H$,
+use the stochastic rows
+\[
+ R_{hi}(v)=\sum_{a:e(a)=v}r_{hi}(a).
+\]
+The resulting star gives mass $P(s)$ to $e\circ s$ because $e$ is
+injective. Any pattern outside this image has some coordinate outside
+$e(A)$, so its mass is zero in every component. Thus using the same
+injection for a target and a hypothesis preserves their full
+$\ell_1$ distance exactly.
+
+Set $k=j$ and use $b=2$ for the pure-distribution question with $j\ge2$.
+For the whole $j$-state star model use $b=j$ and the identity injection.
+Choosing $\eta=\varepsilon^2/2$ gives full $\ell_1$ error at most
+$\varepsilon$ by Lemma~\ref{lem:pinsker} on the same success event.
+The edge tables are obtained by copying and padding rows in polynomial
+time. This gives a proper star hypothesis. On a general tree, leaves in the same branch may still be dependent
+conditional on the root state.
+
+\section{Error conversion}
+\begin{lemma}[Pinsker's inequality]\label{lem:pinsker}
+For finite probability laws with $Q>0$ on the support of $P$,
+\[
+ \lVert P-Q\rVert_1^2\le 2\KL(P\Vert Q).
+\]
+The coefficient two is optimal even for binary laws.
+\end{lemma}
+
+\begin{proof}
+Use the scalar bound in the proof of Pinsker's inequality in
+\cite{d}. To verify it for $t>0$ write
+\begin{align*}
+ \phi(t)&=2(t\log t-t+1)-3(t-1)^2/(t+2)\\
+        &=2t\log t-5t+14-27/(t+2).
+\end{align*}
+We have $\phi(1)=\phi'(1)=0$ and
+$\phi''(t)=2(t-1)^2(t+8)/(t(t+2)^3)\ge0$. Thus $\phi(t)\ge0$.
+Putting $t=p/q$ and multiplying by $q(p+2q)$ gives
+\begin{equation}\label{eq:scalar}
+ 3(p-q)^2\le 2(p+2q)\bigl(p\log(p/q)-p+q\bigr)
+\end{equation}
+for positive masses. If $p=0$, the logarithmic contribution is zero and
+the inequality reduces to $3q^2\le4q^2$. The support condition excludes
+$p>0$ with $q=0$.
+
+For any real $u$, expand $(3|p-q|-u(p+2q))^2\ge0$ and apply
+\eqref{eq:scalar} to obtain
+\[
+ 6u|p-q|\le6\bigl(p\log(p/q)-p+q\bigr)+u^2(p+2q).
+\]
+Division by $p+2q$ in this calculation is valid unless both masses
+vanish, in which case the conclusion is equality. Sum over the alphabet
+and set $u=\lVert P-Q\rVert_1$. Normalization gives
+$6u^2\le6\KL(P\Vert Q)+3u^2$.
+
+For sharpness take $0\le c<2$, $t=(2-c)/4$, $P=(1/2,1/2)$ and
+$Q=((1-t)/2,(1+t)/2)$. The full distance is $t$. The inequality
+$\log v\ge 1-1/v$ at $v=1-t^2$ gives
+\[
+ 0<2\KL(P\Vert Q)=-\log(1-t^2)\le t^2/(1-t^2).
+\]
+Since $c<2(1-t^2)$, the coefficient $c$ fails. These laws occur in
+mixtures with identical components. Adding deterministic coordinates
+preserves the distance and divergence.
+\end{proof}
+
+\section{Formal scope}
+The Lean development treats finite normalized laws and makes the
+support condition explicit wherever a finite divergence is used. It
+proves Lemma~\ref{lem:pinsker}, row normalization, preservation of mass on
+the image, zero mass elsewhere and the error guarantee for the star.
+The learner in Theorem~1, its running time and the probability of its
+success event are inputs from the cited work.
+
+\begin{thebibliography}{9}
+\bibitem{c}
+M.~Cryan, L.~A.~Goldberg and P.~W.~Goldberg.
+\href{https://doi.org/10.1109/SFCS.1998.743494}{Evolutionary trees can be learned in polynomial time in the two-state general Markov model}.
+FOCS, 1998.
+\bibitem{f}
+J.~Feldman, R.~O'Donnell and R.~A.~Servedio.
+\href{https://doi.org/10.1137/060670705}{Learning mixtures of product distributions over discrete domains}.
+SIAM Journal on Computing, 2008, Section~1.3.
+\bibitem{d}
+\href{https://sites.math.washington.edu/~ddrusv/crs/Math_581_2023/Slides_6.pdf#page=12}{University of Washington, Math 581, Minimax lower bounds, slide 34, proof of Pinsker's inequality}.
+\end{thebibliography}
+\end{document}

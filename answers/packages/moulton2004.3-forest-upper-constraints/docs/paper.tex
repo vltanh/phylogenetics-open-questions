@@ -1,0 +1,192 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,hyperref,longtable}
+\usepackage[margin=1in]{geometry}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\calF}{\mathcal F}
+\newcommand{\calH}{\mathcal H}
+\newcommand{\calD}{\mathcal D}
+\newcommand{\cl}{\mathcal C}
+\newcommand{\partn}{\pi}
+\title{Common upper bounds of semilabelled forests:\\sparse constraints and canonical joins}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give an explicit reduction from common-upper-bound existence for arbitrary families of semilabelled forests to compatibility of partial splits, and then to rank-zero forests whose partitions have at most two nonsingleton blocks. For any nonempty family with a common component partition, we prove an exact compatibility criterion and construct an upper forest lying below every common upper bound, including upper forests that merge components. These are restricted structural advances toward the upper-bound questions of Moulton and Steel; we do not settle their general pair characterization. The known rank-zero compatibility equivalence and NP-completeness are credited to their original paper, and the known M\"obius formula to Gill et al. Complete Lean proof drafts accompany the numbered mathematical statements. They were reviewed at source level but were not compiled; no kernel-verification claim is made.
+\end{abstract}
+
+\section{Question, source audit, and scope}
+Moulton and Steel define a partial order on semilabelled forests by edge contractions and deletions and ask for further structural properties, including common upper bounds for pairs \cite[Section 4]{MS04}. Their Proposition 4.3 already identifies common upper bounds of rank-zero forests with character compatibility and observes its NP-completeness. Neither that equivalence nor that hardness observation is new here. Gill, Linusson, Moulton and Steel later determine the M\"obius function \cite[Corollary 3.2]{GLMS08}. Thus those portions of the 2004 research agenda must not be advertised as newly open problems.
+
+Our contribution in this draft is a completely explicit, formally specified reduction for arbitrary forests, a constructive canonical-join theorem for a common component partition, and exact reference implementations. The usual compatible-split/tree representation is classical background \cite[Proposition 2.1]{MS04}. The new formal development works directly in those coordinates. We make no priority claim for elementary consequences of the established theory of compatible split systems. The general two-partition criterion in Section~\ref{sec:frontier} remains a conjectural next step.
+
+\section{Forest coordinates and the original order}
+Fix a nonempty finite taxon set $X$. A semilabelled $B$-tree has a map from $B$ to its vertices, with every unlabelled vertex of degree at least three. Labels need not be distinct vertices or leaves. An $X$-forest $F$ consists of a partition $\partn_F$ of $X$ and a semilabelled tree on each block.
+
+Root a component tree at any vertex and orient each edge away from that vertex. The sets of labels beyond the oriented edges form a laminar family $\cl_F(B)$: any two members are nested or disjoint. Conversely, a laminar family of subsets of $B$ determines the compatible splits
+\[
+ \{C\mid B\setminus C:C\in\cl_F(B),\ \varnothing\ne C\ne B\},
+\]
+and hence a semilabelled tree. Empty or full clusters and repeated complementary descriptions are redundant coordinates. The Lean structure permits them; its order predicate ignores the degenerate splits. No uniqueness of raw hierarchy records is asserted. For the canonical-join criterion we use nonempty clusters oriented away from a fixed taxon of each block, removing the complement ambiguity.
+
+For a cluster $S$ and nonempty disjoint sets $A,B$, write $S\mathrel{\Vert}(A,B)$ when
+\[
+ (A\subseteq S\text{ and }S\cap B=\varnothing)
+ \quad\text{or}\quad
+ (B\subseteq S\text{ and }S\cap A=\varnothing).
+\]
+A partial-split demand is a pair $(A,B)$ of nonempty disjoint subsets of $X$. A hierarchy satisfies a demand when one of its clusters separates its sides. A family of demands is compatible when one laminar hierarchy satisfies every member.
+
+In these coordinates the order $F\preceq G$ is precisely:
+\begin{enumerate}
+\item[(O1)] Every block $B\in\partn_F$ lies in a block $A\in\partn_G$.
+\item[(O2i)] Every active cluster $C\in\cl_F(B)$ is the restriction of a component split of $G$: there is $S\in\cl_G(A)$ with $S\cap B=C$ or $B\setminus S=C$.
+\item[(O2ii)] If distinct $B,C\in\partn_F$ lie in the same $A\in\partn_G$, some $S\in\cl_G(A)$ separates $B$ and $C$.
+\end{enumerate}
+These are the original conditions, not an alternative order chosen for the reduction. The following elementary equivalence will be used repeatedly:
+\begin{lemma}\label{lem:restriction}
+If $C\subseteq B$, then $S\cap B=C$ or $B\setminus S=C$ if and only if $S\mathrel{\Vert}(C,B\setminus C)$.
+\end{lemma}
+\begin{proof}
+The first equality says that $S$ contains $C$ and avoids $B\setminus C$. The second says that $S$ contains $B\setminus C$ and avoids $C$. The converse follows by intersecting with $B$ in the first case and taking the difference from $B$ in the second.
+\end{proof}
+
+\section{An explicit reduction for arbitrary families}
+For a forest $F$ define
+\begin{align*}
+ D(F)={}&\{(C,B\setminus C):B\in\partn_F,\ C\in\cl_F(B),\ \varnothing\ne C\ne B\}\\
+ &\cup\{(B,C):B,C\in\partn_F,\ B\ne C\}.
+\end{align*}
+The second set may be represented using one orientation per unordered pair. For a family $\calF$, put $D(\calF)=\bigcup_{F\in\calF}D(F)$.
+
+\begin{lemma}\label{lem:completion}
+For any forest $G$, the family
+\[
+ H(G)=\partn_G\ \cup\ \bigcup_{A\in\partn_G}\cl_G(A)
+\]
+is laminar.
+\end{lemma}
+\begin{proof}
+Two clusters associated with different component blocks are disjoint. Within one component, two local clusters are laminar by definition, and the component block contains every local cluster. These exhaust the cases.
+\end{proof}
+Geometrically, this construction joins rooted component trees to a new central vertex, suppressing an unlabelled degree-two vertex if necessary. It is explicit and does not assume a connected upper witness.
+
+\begin{theorem}\label{thm:constraints}
+A family $\calF$ of $X$-forests has a common upper bound if and only if $D(\calF)$ is compatible.
+\end{theorem}
+\begin{proof}
+Suppose $G$ is a common upper bound. Lemma~\ref{lem:completion} gives a laminar hierarchy $H(G)$. A demand coming from a component edge is satisfied by (O2i) and Lemma~\ref{lem:restriction}. Consider a demand $(B,C)$ coming from distinct components of an input forest. If $B,C$ lie in the same component of $G$, use (O2ii). If they lie in distinct components $A,A'$ of $G$, the cluster $A\in H(G)$ contains $B$ and is disjoint from $C$. Thus every demand is satisfied.
+
+Conversely, let $H$ be a satisfying hierarchy. Form the single-component forest on $X$ with cluster family $H$. Condition (O1) holds because every input block is contained in $X$. Its edge demands give (O2i) by Lemma~\ref{lem:restriction}; its component-pair demands give (O2ii). This forest is a common upper bound.
+\end{proof}
+
+For a demand $d=(A,B)$ let
+\[
+ P_d=\{A,B\}\cup\{\{x\}:x\in X\setminus(A\cup B)\}.
+\]
+Let $Z_d$ be the rank-zero forest having partition $P_d$ and no component edges. Its partition has at most two nonsingleton blocks.
+
+\begin{theorem}\label{thm:rankzero}
+The family $\calF$ has a common upper bound if and only if the family
+$\{Z_d:d\in D(\calF)\}$ has a common upper bound.
+\end{theorem}
+\begin{proof}
+We first prove that any valid demand family $D$ is compatible if and only if the associated rank-zero forests have a common upper bound. Given a satisfying hierarchy, add all singleton clusters. Laminarity is preserved: a singleton is either contained in a cluster or disjoint from it. For $P_d$, the two designated blocks are separated by the demand witness; every other pair of distinct blocks contains a singleton and is separated by its singleton cluster. The single-component forest of this enlarged hierarchy lies above every $Z_d$, since (O2i) is vacuous.
+
+Conversely, apply the explicit completion of any common upper forest of the $Z_d$. For each $d=(A,B)$, the two blocks $A,B$ in $P_d$ yield a separator in that completion, exactly as in the forward proof of Theorem~\ref{thm:constraints}. This gives a satisfying hierarchy. Combine this equivalence with Theorem~\ref{thm:constraints}.
+\end{proof}
+
+The construction emits at most $e(F)+\binom{k(F)}2$ demands from an input forest with $e(F)$ distinct edge splits and $k(F)$ components, before deduplication. Each output character has at most $|X|$ blocks. It is therefore a polynomial transformation of finite encodings. This running-time statement concerns the explicit implementation; Lean proves the mathematical equivalence, not a machine-cost model.
+
+\begin{proposition}\label{prop:one}
+Every family of rank-zero forests whose partitions each have at most one nonsingleton block has a common upper bound: the star with all taxa as leaves.
+\end{proposition}
+\begin{proof}
+Every pair of distinct blocks in one such partition contains a singleton. Its pendant split separates that singleton from the other block. The star therefore satisfies (O2ii), while (O2i) is vacuous and (O1) holds.
+\end{proof}
+As a credited complexity consequence, allowing two nonsingleton blocks already permits the usual quartet-compatibility instances: represent $ab\mid cd$ by the rank-zero partition with blocks $\{a,b\},\{c,d\}$ and all other taxa singleton. A maximal upper tree exists precisely when it displays every input quartet. Steel's NP-completeness theorem \cite{Steel92} therefore applies, even when both nonsingleton blocks have size two. The characterization of rank-zero upper bounds and the general hardness conclusion were already present in \cite[Proposition 4.3]{MS04}; we claim no new general hardness result.
+
+\section{Canonical joins for a common component partition}
+Let $\calF$ be nonempty, with $\partn_F=P$ for every $F\in\calF$. Choose one taxon $r_B\in B$ for each $B\in P$ and orient every component split away from $r_B$. All resulting clusters are nonempty and avoid $r_B$. Put
+\[
+ U_B=\bigcup_{F\in\calF}\cl_F(B).
+\]
+
+\begin{lemma}\label{lem:root}
+Suppose $S,T$ are laminar clusters of an upper component, and their split restrictions to $B$ have sides $C,D$ avoiding $r\in B$. Then $C,D$ are laminar.
+\end{lemma}
+\begin{proof}
+Each restricted side is either the intersection with the original cluster or its complement in $B$. If neither is complemented, laminarity follows by intersection. If only $D$ is complemented, $r\notin S$ and $r\in T$. The possibility $T\subseteq S$ is therefore excluded. If $S\subseteq T$, the restricted sides are disjoint; if $S,T$ are disjoint, then $C\subseteq D$. The case with only $C$ complemented is symmetric. If both are complemented, $r$ belongs to both original clusters, so their disjointness is excluded; complementation reverses whichever containment holds.
+\end{proof}
+
+\begin{theorem}\label{thm:join}
+For a nonempty family sharing $P$, the following are equivalent:
+\begin{enumerate}
+\item it has a common upper bound;
+\item $U_B$ is laminar for every $B\in P$;
+\item the union of its component split systems is pairwise compatible on every block.
+\end{enumerate}
+When these conditions hold, the forest $J$ with partition $P$ and cluster families $U_B$ is an upper bound and satisfies $J\preceq G$ for every common upper bound $G$.
+\end{theorem}
+\begin{proof}
+For necessity, let $G$ be a common upper bound and let $C,D\in U_B$, possibly supplied by different input forests. The two (O1) containers of $B$ in $G$ coincide, since partition blocks containing a taxon of the nonempty set $B$ must be equal. By (O2i), $C,D$ restrict from two clusters in that component of $G$. Lemma~\ref{lem:root} proves their laminarity. The equivalence with pairwise compatibility of the corresponding splits follows because all clusters avoid the same taxon; the fourth compatibility alternative, that two cluster sides cover $B$, is impossible.
+
+For sufficiency, the union families define a forest $J$. Every input split is a split of $J$ in the same component, so (O2i) holds. Condition (O1) is immediate. Distinct blocks of $P$ cannot both be contained in one block of $P$, making (O2ii) vacuous.
+
+Finally let $G$ be any common upper bound. Select one input forest $F_0$. Use its (O1) relation to choose the containing component of $G$ for every $B\in P$. For each edge of $J$, choose an input forest supplying it. That forest's containing component of $G$ is the same one, again by uniqueness of a partition block containing $B$. Its display witness supplies (O2i) for $J$. Condition (O2ii) for $J$ is exactly the condition already supplied by $F_0$, since their component partitions agree. Hence $J\preceq G$.
+\end{proof}
+The leastness statement holds among all upper forests, including those with coarser component partitions. In the actual Tuffley poset, antisymmetry \cite[Lemma 3.1]{MS04} gives uniqueness of the least upper element. The Lean theorem proves the stated upperness and leastness, avoiding an incorrect antisymmetry assertion about redundant hierarchy records.
+
+The implementation groups inputs by component block, takes split unions, and tests pairwise compatibility. It returns either the canonical join or an incompatible split pair. For $M$ stored input splits, the compatibility stage uses at most $O(M^2)$ set comparisons, each costing $O(|X|)$ with a direct bit-vector representation. This is a complete polynomial algorithm for this unrestricted common-partition class.
+
+\section{Formal correspondence and validation}
+The project is pinned to Lean/Mathlib v4.37.0-rc1. All proof sources contain complete proof bodies and no added axioms or proof holes. They have \emph{not} been compiled. ``Verified draft'' here means source-level statement/proof review plus independent finite computations, not kernel verification. The Challenge intentionally contains six theorem holes; the separate Solution has none.
+
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+Paper result & Lean declaration (namespace \texttt{ForestUpper})\\
+\midrule
+Lemma~\ref{lem:restriction} & \texttt{restricts\_iff\_separates}\\
+Lemma~\ref{lem:completion} & \texttt{completion\_laminar}\\
+Theorem~\ref{thm:constraints} & \texttt{hasUpper\_iff\_compatible}\\
+Theorem~\ref{thm:rankzero} & \texttt{forest\_upper\_rankZero\_reduction}\\
+Proposition~\ref{prop:one} & \texttt{one\_nonsingleton\_common\_upper}\\
+Lemma~\ref{lem:root} & \texttt{rooted\_restrictions\_laminar}\\
+Split compatibility equivalence & \texttt{rooted\_split\_compatible\_iff}\\
+Theorem~\ref{thm:join}, criterion & \texttt{fixedPartition\_iff}\\
+Theorem~\ref{thm:join}, upperness & \texttt{below\_unionForest}\\
+Theorem~\ref{thm:join}, leastness & \texttt{unionForest\_le\_upper}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The graph/compatible-split representation, the existing order's antisymmetry, and the prior NP-completeness theorem are cited background rather than extra Lean axioms. The implementation is an independently checked reference program, not extracted verified code. Source-level synchronization checks copy definitions into an independent Mathlib-only Challenge and compare the six statement headers verbatim. The supplied kernel audit and Palomar comparator commands remain to be run.
+
+Exact computational checks enumerate all semilabelled forests on up to five taxa. They compare the original O1/O2 relation with the demand reduction and atomized rank-zero instances, check the common-partition criterion against actual binary upper witnesses, and check leastness against all semilabelled upper forests up to four taxa. The generic reference solver is exponential; only the common-partition join algorithm is claimed polynomial.
+
+\section{The unresolved general pair gate}\label{sec:frontier}
+For two arbitrary forests $F,G$, form the bipartite graph whose vertices are their component blocks and whose edges are the nonempty intersections. The following candidate criterion is \emph{conjectural in this package}:
+\begin{enumerate}
+\item this component-overlap graph is a forest;
+\item in every input component, no edge splits two distinct nonempty overlap blocks;
+\item on every overlap, the two restricted split systems have compatible union.
+\end{enumerate}
+An independent search agrees with common-upper existence on all 120 pairs of the 15 forests on three taxa, all 7,381 pairs of the 121 forests on four taxa, and all 1,085,601 pairs of the 1,473 forests on five taxa, including equal pairs. It also agrees on 20,000 sampled six-taxon pairs. These are finite checks, not a proof.
+
+The exact remaining sufficiency gate is to prove that local compatible refinements can be chosen simultaneously while keeping different overlap hulls disjoint, and then to glue the resulting component trees along the acyclic overlap graph. A plausible geometric argument is not yet a faithful formal proof. Accordingly no general-pair theorem or Palomar target is claimed, and the original question remains only partially advanced.
+
+\paragraph{Credits and status.}
+The-Anh Vu-Le directed this research. OpenAI Codex developed the arguments, Lean drafts, source audit, and reference computations. No independent human review or Palomar submission is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{MS04} V. Moulton and M. Steel, \emph{Peeling phylogenetic `oranges'}, Advances in Applied Mathematics 33 (2004), 710--727. \href{https://doi.org/10.1016/j.aam.2004.03.003}{doi:10.1016/j.aam.2004.03.003}.
+\bibitem{GLMS08} J. Gill, S. Linusson, V. Moulton and M. Steel, \emph{A regular decomposition of the edge-product space of phylogenetic trees}, Advances in Applied Mathematics 41 (2008), 158--176. \href{https://doi.org/10.1016/j.aam.2006.07.007}{doi:10.1016/j.aam.2006.07.007}.
+\bibitem{Steel92} M. Steel, \emph{The complexity of reconstructing trees from qualitative characters and subtrees}, Journal of Classification 9 (1992), 91--116. \href{https://doi.org/10.1007/BF02618470}{doi:10.1007/BF02618470}.
+\end{thebibliography}
+\end{document}

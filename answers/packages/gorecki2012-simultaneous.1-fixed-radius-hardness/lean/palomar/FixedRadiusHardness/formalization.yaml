@@ -1,0 +1,188 @@
+version: v0.4
+project:
+  name: Fixed-radius gene-tree correction does not make species inference tractable
+  description: Concrete repeated-copy amplification, all-edge rooting invariance, bounded influence of
+    unrooted NNI correction, exact threshold decoding and optimizer-preserving reduction. Claimed resolution
+    of gorecki2012-simultaneous.1; source-reviewed and kernel-checked.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 68Q17
+  - 92D15
+  - 05C05
+sources:
+- title: Fixed-radius gene-tree correction does not make species inference tractable
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.pdf
+  relationship: other
+  note: Claimed. Five numbered statements correspond exactly to the finite Lean targets. External rooted
+    hardness, representation equivalence, finite search-space accounting and conventional complexity are
+    paper-level background/consequences.
+- title: 'Algorithms: simultaneous error-correction and rooting for gene tree reconciliation and the gene
+    duplication problem'
+  authors:
+  - Paweł Górecki
+  - Oliver Eulenstein
+  id: doi:10.1186/1471-2105-13-S10-S14
+  type: article
+  location: BMC Bioinformatics 13(Suppl 10) (2012), S14
+  relationship: background
+  note: Original kNNIST model and unresolved complexity conjecture; cost formula and weak-edge variant.
+  author_endorsement: not-contacted
+- title: From Gene Trees to Species Trees
+  authors:
+  - Bin Ma
+  - Ming Li
+  - Louxin Zhang
+  id: doi:10.1137/S0097539798343362
+  type: article
+  location: SIAM Journal on Computing 30(3) (2000), 729–752
+  relationship: background
+  note: External rooted duplication/mutation-cost hardness, corroborated for duplication–loss by the 2012
+    and 2020 primary papers. The publisher abstract was accessed; full proof was not available. No complexity
+    axiom is installed in Lean.
+- title: Exact median-tree inference for unrooted reconciliation costs
+  authors:
+  - Paweł Górecki
+  - Alexey Markin
+  - Oliver Eulenstein
+  id: doi:10.1186/s12862-020-01700-w
+  type: article
+  location: BMC Evolutionary Biology 20 (2020), 136
+  relationship: background
+  note: Explicitly states rooted duplication/loss/DL hardness and the then-open unrooted complexity; supplies
+    context for the optimal-root plateau theory.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Claimed; source-reviewed and kernel-checked on 2026-11-30. Concrete species/gene trees, literal
+    LCA costs, explicit edge-root traversal, root-representation invariance, exact repeated-copy amplification,
+    every-root NNI matching, score bounds, exact threshold equivalence, ceiling decoder, optimizer preservation
+    and exact output size are proved in source. Minima are explicit IsLeast hypotheses for numerical minimum
+    statements; decision and optimizer transfer quantify actual corrected forests and need no minimum-existence
+    axiom. The elementary finiteness of the correction space, conventional representation equivalence,
+    runtime/NP-membership accounting, external rooted NP-hardness, pure-duplication and nonuniform-budget
+    complexity consequences are stated separately in the manuscript. Pinned Lean/Mathlib v4.37.0-rc1 full
+    build and all seventeen target axiom audits pass. Comparator accepts all seventeen targets using both
+    Lean and NanoDa kernels. An exhaustive audit of all 367 imported project/Solution declarations finds
+    only propext, Quot.sound and Classical.choice.
+  sorry_count: 0
+  sorry_in_definitions: 0
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI Codex
+    tool_setup: Parallel mathematical research; independent parent source review; graph-adjacency edge-rooting
+      and NNI reference checker; pinned Lean/Mathlib full build, target and complete declaration axiom
+      extraction, independent Challenge/Solution Comparator with Lean and NanoDa kernels.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared container
+    prompting_notes: Continue previously untouched GDL questions, prioritize high-impact attainable results,
+      strengthen in the original model, and prepare one question directory per PR with paper and matching
+      Lean/Palomar package.
+  notes: Author-directed research. AI drafted and source-reviewed the development. No original-author
+    endorsement or human line-by-line certification.
+fidelity:
+  divergences: No intended divergence for the five numbered statements. The amplifier uses a binary copy
+    spine. Generic address bounds strengthen their application to actual species trees. Numerical optimum
+    statements expose IsLeast; decision transfer is fully constructive at the level of candidate trees.
+    Conventional complexity and external source hardness are explicitly not formalized. Pure duplication
+    follows at paper level from the weighted local lemmas, without a separate integer duplication reduction
+    target.
+review:
+  status: agent-reviewed
+  reviewers:
+  - producing tree-enumeration research agent
+  - parent Codex agent
+  notes: 'Original source/model and all 82 library theorem statements checked against the archived PR.
+    One target conclusion now explicitly annotates S'' : Species A, without changing its mathematical
+    domain or assumptions. Reserved local is escaped as «local» and Tree is disambiguated; definition
+    bodies are unchanged. Pinned full build, 17 target axiom audits, a 367-declaration exhaustive axiom
+    audit, and both Comparator kernels pass. Graph reference checks, official metadata schema, generated
+    signatures, PDF layout and archive bytes are checked separately. No specialist human review, source-author
+    endorsement or external submission is claimed.'
+acknowledgements: Lean 4, Mathlib, and the authors of the source reconciliation and rooted-hardness results.
+alignment:
+  namespace: FixedRadiusHardnessChallenge
+  statements:
+  - source: 'Lemma 1: exact local reroot identity'
+    lean: FixedRadiusHardnessChallenge.outward_difference
+    module: FixedRadiusHardness.Solution
+    status: kernel-checked; Lean and NanoDa Comparator accepted
+  - source: 'Lemma 1: nonnegative outward rerooting'
+    lean: FixedRadiusHardnessChallenge.outward_nonnegative
+    module: FixedRadiusHardness.Solution
+    status: kernel-checked; Lean and NanoDa Comparator accepted
+  - source: 'Theorem 2: exact amplification under unrestricted rerooting'
+    lean: FixedRadiusHardnessChallenge.copy_root_identity
+    module: FixedRadiusHardness.Solution
+    status: kernel-checked; Lean and NanoDa Comparator accepted
+  - source: 'Theorem 2: exact occurrence count'
+    lean: FixedRadiusHardnessChallenge.copies_tips
+    module: FixedRadiusHardness.Solution
+    status: kernel-checked; Lean and NanoDa Comparator accepted
+  - source: 'Theorem 2: unchanged species set'
+    lean: FixedRadiusHardnessChallenge.copies_labels
+    module: FixedRadiusHardness.Solution
+    status: kernel-checked; Lean and NanoDa Comparator accepted
+  - source: 'Lemma 3: one unrooted NNI cost bound'
+    lean: FixedRadiusHardnessChallenge.nni_cost_bound
+    module: FixedRadiusHardness.Solution
+    status: kernel-checked; Lean and NanoDa Comparator accepted
+  - source: 'Lemma 3: radius-k NNI cost bound'
+    lean: FixedRadiusHardnessChallenge.within_cost_bound
+    module: FixedRadiusHardness.Solution
+    status: kernel-checked; Lean and NanoDa Comparator accepted
+  - source: 'Theorem 4: exact uncorrected endpoint'
+    lean: FixedRadiusHardnessChallenge.uncorrected_amplified_total
+    module: FixedRadiusHardness.Solution
+    status: kernel-checked; Lean and NanoDa Comparator accepted
+  - source: 'Theorem 4: minimum correction interval'
+    lean: FixedRadiusHardnessChallenge.minimum_correction_interval
+    module: FixedRadiusHardness.Solution
+    status: kernel-checked; Lean and NanoDa Comparator accepted
+  - source: 'Theorem 4: restricted correction policies'
+    lean: FixedRadiusHardnessChallenge.allowed_minimum_interval
+    module: FixedRadiusHardness.Solution
+    status: kernel-checked; Lean and NanoDa Comparator accepted
+  - source: 'Theorem 5: threshold equivalence at each species tree'
+    lean: FixedRadiusHardnessChallenge.fixed_species_threshold
+    module: FixedRadiusHardness.Solution
+    status: kernel-checked; Lean and NanoDa Comparator accepted
+  - source: 'Theorem 5: exact species-inference decision reduction'
+    lean: FixedRadiusHardnessChallenge.species_threshold_reduction
+    module: FixedRadiusHardness.Solution
+    status: kernel-checked; Lean and NanoDa Comparator accepted
+  - source: 'Theorem 5: exact ceiling decoder'
+    lean: FixedRadiusHardnessChallenge.exact_integer_decoder
+    module: FixedRadiusHardness.Solution
+    status: kernel-checked; Lean and NanoDa Comparator accepted
+  - source: 'Theorem 5: every corrected optimizer is a source optimizer'
+    lean: FixedRadiusHardnessChallenge.optimal_species_preserved
+    module: FixedRadiusHardness.Solution
+    status: kernel-checked; Lean and NanoDa Comparator accepted
+  - source: 'Complexity proof: exact output occurrence count'
+    lean: FixedRadiusHardnessChallenge.amplified_tip_count
+    module: FixedRadiusHardness.Solution
+    status: kernel-checked; Lean and NanoDa Comparator accepted
+  - source: 'Theorem 5: literal minimum-value threshold equivalence'
+    lean: FixedRadiusHardnessChallenge.minimum_threshold
+    module: FixedRadiusHardness.Solution
+    status: kernel-checked; Lean and NanoDa Comparator accepted
+  - source: 'Theorem 5: literal minimum-value optimizer preservation'
+    lean: FixedRadiusHardnessChallenge.minimum_optimizer_preserved
+    module: FixedRadiusHardness.Solution
+    status: kernel-checked; Lean and NanoDa Comparator accepted

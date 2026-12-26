@@ -1,0 +1,11 @@
+import BreakpointCenter.Solution
+
+#print axioms BreakpointCenterChallenge.counting
+#print axioms BreakpointCenterChallenge.balance
+#print axioms BreakpointCenterChallenge.progress
+#print axioms BreakpointCenterChallenge.branch_bound
+#print axioms BreakpointCenterChallenge.search_sound
+#print axioms BreakpointCenterChallenge.search_complete
+#print axioms BreakpointCenterChallenge.search_correct
+#print axioms BreakpointCenterChallenge.rank_compression
+#print axioms BreakpointCenterChallenge.preserve_forced_joins

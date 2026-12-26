@@ -1,0 +1,198 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: A compatible-input obstruction for exact-ratio Quartets MaxCut
+  description: For exact-ratio Quartets MaxCut with both parts of size at least two and weight-preserving marker
+    recursion, the worst-case agreement relative to optimum has infimum $1/3$. Thin unweighted compatible inputs
+    with a unique first split force agreement $(k+1)/(3k+1)$ for every positive integer $k$. Exhaustive cut
+    search takes $O(m2^n+n^2)$ unit-cost operations on $n$ leaves and $m$ records.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - math.CO
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 05C05
+  - 05C85
+  - 92D15
+sources:
+- title: A compatible-input obstruction for exact-ratio Quartets MaxCut
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: formalizes
+  note: Lean proves the six-taxon obstruction, class expansion and Pell bounds in the split model. For the sharp
+    bound it proves the decision inequality, color and sibling identities, variance summation, strictness criterion
+    and parameter estimates. The hierarchy, sampling law, cyclic expansion, recursion and cost analysis are
+    manuscript arguments.
+- title: 'Quartets MaxCut: A Divide and Conquer Quartets Algorithm'
+  authors:
+  - Sagi Snir
+  - Satish Rao
+  id: doi:10.1109/TCBB.2008.133
+  type: article
+  location: IEEE/ACM TCBB 7(4), 704–718 (2010); catalogue qmc.2
+  relationship: background
+  note: The target further-work question. Full 2010 author PDF was unavailable; algorithm semantics were checked
+    in the accessible primary 2012 and Snir–Yuster texts.
+  author_endorsement: not-contacted
+- title: 'Quartet MaxCut: A Fast Algorithm for Amalgamating Quartet Trees'
+  authors:
+  - Sagi Snir
+  - Satish Rao
+  id: doi:10.1016/j.ympev.2011.06.021
+  type: article
+  location: Molecular Phylogenetics and Evolution 62 (2012), 1–8, Section 2.1.1
+  relationship: background
+  note: Primary graph and recursive-routing conventions. The claimed obstruction concerns an ideal exact-ratio
+    optimizer.
+  author_endorsement: not-contacted
+- title: Reconstructing Approximate Phylogenetic Trees from Quartet Samples
+  authors:
+  - Sagi Snir
+  - Raphael Yuster
+  type: article
+  location: SODA 2010 author manuscript, Section 2.2; https://math.haifa.ac.il/raphy/papers/quartets.pdf
+  relationship: background
+  note: Good and bad graph edges and cut outcome contributions. Sampled-input guarantees are not contradicted
+    by this adversarial input.
+  author_endorsement: not-contacted
+- title: Optimal Phylogenetic Reconstruction from Sampled Quartets
+  authors:
+  - Dionysis Arvanitakis
+  - Vaggos Chatziafratis
+  - Yiyuan Luo
+  - Konstantin Makarychev
+  id: arxiv:2604.17461
+  type: article
+  location: STOC 2026; doi:10.1145/3798129.3800885
+  relationship: background
+  note: Credited later progress resolving the screened sampled-reconstruction direction, not presented as a
+    new result.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Lean proves the six-taxon obstruction, class expansion and Pell bounds in the split model. For the
+    sharp bound it proves the decision inequality, color and sibling identities, variance summation, strictness
+    criterion and parameter estimates. The hierarchy, sampling law, cyclic expansion, recursion and cost analysis
+    are manuscript arguments. The guarantee assumes exact maximization, preservation of every routed record
+    and progress on both sides. It leaves the performance and running time of approximate and randomized implementations
+    open.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI ChatGPT
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    prompting_notes: A compatible-input obstruction for exact-ratio Quartets MaxCut
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+fidelity:
+  divergences: Lean proves the six-taxon obstruction, class expansion and Pell bounds in the split model. For
+    the sharp bound it proves the decision inequality, color and sibling identities, variance summation, strictness
+    criterion and parameter estimates. The hierarchy, sampling law, cyclic expansion, recursion and cost analysis
+    are manuscript arguments.
+review:
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  namespace: RatioObstructionChallenge
+  statements:
+  - source: 'Theorem 2.1: complete weighted inequality'
+    lean: RatioObstructionChallenge.seed_deficit_nonneg
+    module: RatioObstruction.Solution
+    status: lean-verified
+  - source: 'Theorem 2.1: strict equality classification'
+    lean: RatioObstructionChallenge.seed_deficit_zero
+    module: RatioObstruction.Solution
+    status: lean-verified
+  - source: 'Theorem 2.1: exact rival threshold'
+    lean: RatioObstructionChallenge.sharp_threshold
+    module: RatioObstruction.Solution
+    status: lean-verified
+  - source: 'Lemma 3.1 and Theorem 3.2: unique expanded ratio maximum'
+    lean: RatioObstructionChallenge.unique_ratio
+    module: RatioObstruction.Solution
+    status: lean-verified
+  - source: 'Theorem 3.2: explicit compatible source splits'
+    lean: RatioObstructionChallenge.compatible_family
+    module: RatioObstruction.Solution
+    status: lean-verified
+  - source: 'Theorem 3.2: at most one input per four-taxon support'
+    lean: RatioObstructionChallenge.thin_family
+    module: RatioObstruction.Solution
+    status: lean-verified
+  - source: 'Theorem 3.2: every taxon appears'
+    lean: RatioObstructionChallenge.active_family
+    module: RatioObstruction.Solution
+    status: lean-verified
+  - source: 'Theorem 3.2: every completion has exact displayed count'
+    lean: RatioObstructionChallenge.forced_agreement
+    module: RatioObstruction.Solution
+    status: lean-verified
+  - source: 'Corollary 3.3: every n at least six'
+    lean: RatioObstructionChallenge.every_order
+    module: RatioObstruction.Solution
+    status: lean-verified
+  - source: 'Theorem 4.1: integer recurrence invariant'
+    lean: RatioObstructionChallenge.pell_invariant
+    module: RatioObstruction.Solution
+    status: lean-verified
+  - source: 'Theorem 4.1: width growth'
+    lean: RatioObstructionChallenge.pell_growth
+    module: RatioObstruction.Solution
+    status: lean-verified
+  - source: 'Theorem 4.1: quantitative error bound'
+    lean: RatioObstructionChallenge.ratio_error
+    module: RatioObstruction.Solution
+    status: lean-verified
+  - source: 'Theorem 4.1: arbitrary positive tolerance'
+    lean: RatioObstructionChallenge.ratios_approach
+    module: RatioObstruction.Solution
+    status: lean-verified
+  - source: 'Theorem 3.2: exact agreement fraction'
+    lean: RatioObstructionChallenge.forced_fraction
+    module: RatioObstruction.Solution
+    status: lean-verified
+  - source: 'Theorem 4.1: actual admissible unweighted family'
+    lean: RatioObstructionChallenge.pell_instances
+    module: RatioObstruction.Solution
+    status: lean-verified
+  - source: Theorem 5.1, decision share
+    lean: RatioObstructionChallenge.decision_share
+    module: RatioObstruction.Solution
+    status: lean-verified
+  - source: Theorem 5.1, color energy
+    lean: RatioObstructionChallenge.color_energy
+    module: RatioObstruction.Solution
+    status: lean-verified
+  - source: Theorem 5.1, sibling energy
+    lean: RatioObstructionChallenge.sibling_energy
+    module: RatioObstruction.Solution
+    status: lean-verified
+  - source: Theorem 5.1, variance budget
+    lean: RatioObstructionChallenge.variance_budget
+    module: RatioObstruction.Solution
+    status: lean-verified
+  - source: Theorem 5.1, sharp certificate
+    lean: RatioObstructionChallenge.sharp_certificate
+    module: RatioObstruction.Solution
+    status: lean-verified
+  - source: Theorem 5.1, third limit
+    lean: RatioObstructionChallenge.third_limit
+    module: RatioObstruction.Solution
+    status: lean-verified

@@ -1,0 +1,42 @@
+{
+  "id": "literature--rappas.1-parallel-phylo-kmers",
+  "title": "OpenMP query placement in the IPK and EPIK successor to RAPPAS",
+  "statement": "EPIK, the official successor to RAPPAS, implements shared-memory parallel alignment-free placement. Given an IPK phylo-k-mer database, it scores queries in batches, sharing the read-only index among OpenMP workers while allocating separate branch-score and count arrays to each worker. The published strong and weak scaling experiments report useful scaling through 16 threads. Database loading and batch input and output are sequential.",
+  "publication": "published",
+  "standing": "current",
+  "sources": [
+    {
+      "paper": "epik",
+      "location": "§2.3, Eq. (3), §3.2, §4.1, and Supplementary §§S3–S5 and S7, Algorithm 1 and Fig. S2",
+      "shows": "With a fixed index, each query scores branches by summing its phylo-k-mer log scores with a threshold floor. Supplementary §S4 assigns disjoint sets of queries in a batch to workers with private scoring arrays and a shared read-only database. Source v0.2.0 schedules distinct sequences dynamically with OpenMP and writes the completed batch to jplace sequentially. On three datasets, Fig. S2 reports good-to-moderate strong scaling through 16 threads on 100,000 queries and good weak scaling through 16 at 10,000 queries per thread. These comparisons with EPA-ng exclude EPIK database loading. Section 4.1 reports small rounding differences between unfiltered EPIK and RAPPAS."
+    },
+    {
+      "paper": "epik",
+      "location": "§§2.5, 3.1 and 4.3–4.4, Fig. 4 and Table 2",
+      "shows": "In separate single-thread runs, EPIK placed ten million queries against D652 in 29 minutes versus 6 hours 49 minutes for RAPPAS, excluding database construction. IPK accelerates database construction by using a divide-and-conquer enumeration algorithm and supports in-memory and on-disk indexing. The single-thread comparisons measure changes in implementation and algorithms, with the database needed by each placer already built."
+    },
+    {
+      "paper": "rappas",
+      "location": "§§2.2–2.3, pp. 3304–3306, and §4.1, p. 3310",
+      "shows": "RAPPAS separates reference preprocessing from query placement and uses the query’s weighted phylo-k-mer votes against its fixed database to rank edges. Section 4.1 proposes parallelization for faster placement. The last tagged Java release v1.22 still iterates serially over queries. Its build-phase threads option configures RAxML-NG ancestral reconstruction, and the maintainers direct users to EPIK for the successor workflow."
+    }
+  ],
+  "credits": [
+    {
+      "contributor": "codex",
+      "role": "curator"
+    }
+  ],
+  "attribution_note": "Benjamin Linard, Krister Swenson and Fabio Pardi posed the RAPPAS question. Romashchenko, Linard, Pardi and Rivals published IPK and EPIK and their benchmarks. OpenAI Codex compared the sources and pinned implementations to the original proposal.",
+  "dependencies": [],
+  "references": [
+    "https://pmc-oa-opendata.s3.amazonaws.com/PMC10701097.1/btad692_supplementary_data.pdf",
+    "https://github.com/phylo42/EPIK/blob/a63077805f50cbccae51770142b6b6549b81a43a/epik/src/epik/place.cpp#L201-L267",
+    "https://github.com/phylo42/EPIK/blob/a63077805f50cbccae51770142b6b6549b81a43a/epik/src/epik/place.cpp#L320-L339",
+    "https://github.com/phylo42/EPIK/blob/a63077805f50cbccae51770142b6b6549b81a43a/epik/src/epik/main.cpp#L263-L294",
+    "https://github.com/phylo42/IPK/blob/588ed02b4e4c13d5637a247b20db680cf300c83e/ipk/src/db_builder.cpp#L600-L620",
+    "https://github.com/phylo42/IPK/blob/588ed02b4e4c13d5637a247b20db680cf300c83e/ipk/src/ar.cpp#L660-L674",
+    "https://github.com/phylo42/RAPPAS/blob/a4386853c63a798b5cbf66800a8a47b86d4bfbba/README.md",
+    "https://github.com/phylo42/RAPPAS/blob/a4386853c63a798b5cbf66800a8a47b86d4bfbba/src/core/algos/PlacementProcess.java#L559-L590"
+  ]
+}

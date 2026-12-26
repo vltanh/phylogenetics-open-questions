@@ -1,0 +1,104 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\KL}{D}
+\newcommand{\R}{\mathbb R}
+\title{Certifying global binary phylogenetic likelihood near an exact fit\thanks{Research draft for catalogue question \texttt{chor2000-likelihood.6}.}}
+\author{The Phylogenetics Open Questions contributors}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a deterministic certificate for globally maximizing Cavender--Farris--Neyman likelihood over unrooted binary trees and their unrestricted edge fidelities. A discrepancy from one feasible distribution bounds the pair correlations of every likelihood competitor. Quartet margins exclude other topologies, and pair correlations bound every remaining edge fidelity. A rational curvature check certifies a unique global optimum and yields arbitrary-precision optimization in this box. Every strictly interior exact fit on a binary tree has an open neighborhood of certifiable data. The complexity for a supplied certificate is polynomial in the pattern input size, the certificate's conditioning and the requested number of accuracy bits.
+\end{abstract}
+
+\section{Model and input}
+Take an unrooted binary tree $T$ with $n\ge 3$ labelled leaves, with edge set $E$ and $d=2n-3$. Under the symmetric two-state model in Chor, Hendy, Holland and Penny \cite{chor}, use spins $-1,+1$, a uniform root and conditionally independent edge flips of probability $(1-\theta_e)/2$, with $0\le\theta_e\le1$. Equivalently, each edge independently multiplies the parent spin by a sign of mean $\theta_e$. The distribution is invariant under simultaneous reversal of all spins. We work with the induced distribution $P_{T,\theta}$ on the complementary classes of full leaf patterns, represented by the patterns with first spin $+1$. For the original raw-pattern likelihood this folding drops a constant independent of $T,\theta$.
+
+From a nonempty alignment let $r_x$ be the empirical frequency of class $x$ and let
+\[
+ f(T,\theta)=\sum_{x:r_x>0}r_x\log P_{T,\theta}(x).
+\]
+A positive-weight term at probability zero has value $-\infty$. The input may be sparse counts. If one feasible point has finite objective, a maximizer exists on the finite union of compact parameter cubes: the unlogged product over observed classes is continuous and has a positive maximum there. The model uses no clock and no parameters for individual sites. It sums over unobserved ancestors.
+
+Chor et al. pose the request for computable special cases in the Conclusions (p.~1539), after discussing both topology and branch optimization (pp.~1529--1530). They conjecture on p.~1530 that likelihood is uniquely globally maximized on a given tree by data near an exact fit. We give an explicit sufficient condition that also handles topology.
+
+\section{From likelihood to a branch box}
+For preference comparisons, define
+\[
+ \chi^2(r,q)=\sum_{x:r_x>0}r_x^2/q_x-1,
+ \qquad C_{ij}(q)=\mathbb E_q[X_iX_j].
+\]
+Here $q=P_{T,t}$ is a feasible reference on a binary tree with centre $t\in(0,1)^d$, so all $q_x$ are positive. The correlation under the CFN model is the product of the fidelities on the $i,j$ path.
+
+\begin{lemma}[Localization of all competitors]\label{lem:local}
+Choose $s>0$ with $s^2>8\chi^2(r,q)$. Let $G=\min_{i<j}C_{ij}(q)$ and assume $s<G/2$. On each quartet, assume the product of the two within-split correlations of $T$ exceeds each of the other two pair products at $q$ by more than $4s$. Every model $p$ whose likelihood is at least that of $q$ has topology $T$ and edge fidelities $\theta$ satisfying $\|\theta-t\|_\infty< R:=4s/G$.
+\end{lemma}
+\begin{proof}
+The preference comparison says $\KL(r\|p)\le\KL(r\|q)$. The inequality $\log z\le z-1$ gives $\KL(r\|q)\le\chi^2(r,q)$. For finite probabilities, $\|a-b\|_1\le\sqrt{2\KL(a\|b)}$: lump the states into the set on which $a\ge b$ and its complement. The log-sum inequality bounds the divergence below by the binary divergence, whose second derivative in the first argument is at least $4$, hence at least twice the squared difference in the first probability. Applying this bound to both $r,p$ and $r,q$ gives $\|p-q\|_1<s$. In particular each pair correlation changes by less than $s$. Correlation products of two pairs lie in $[0,1]$ and change by less than $2s$. Thus every quartet of $p$ has the same unique largest product as $q$. Positive correlations exclude every zero-fidelity edge, since every edge lies on a leaf-to-leaf path. With positive fidelities, the product on the true split of an induced quartet is the product of the four induced pendant fidelities, and the other products are that number times the square of the induced internal fidelity. A unique largest product identifies the displayed split. The displayed quartets determine the binary tree: a pair is a cherry exactly when grouped together in every quartet containing it, and contraction and reinsertion of cherries prove uniqueness by induction.
+
+Put $D_{ij}=-\log C_{ij}$ for the additive path length in fidelity units. Both $p$ and $q$ have correlations greater than $G/2$, so each $D_{ij}$ differs by less than $2s/G$. For a pendant edge at leaf $i$, choose leaves $a,b$ in the other two branches at its adjacent vertex. Its length is $(D_{ia}+D_{ib}-D_{ab})/2$. For an internal edge, choose $a,b$ in its two incident off-edge branches at one endpoint and $c,d$ at the other. The length is $(D_{ac}+D_{bd}-D_{ab}-D_{cd})/2$. Each edge length changes by less than $4s/G$. Since $e^{-z}$ is $1$-Lipschitz for $z\ge0$, so does each fidelity.
+\end{proof}
+
+The quartet condition is vacuous for the unique three-leaf tree. The lemma allows arbitrary competitors on the closed edge cubes, including saturated and zero-length boundaries. For candidates that pass the lemma and satisfy $R<\min_e(t_e,1-t_e)$, the retained box $B=\prod_e[t_e-R,t_e+R]$ is strictly interior.
+
+\section{Curvature and an optimization guarantee}
+Let $H(u)$ be the Hessian of $f(T,u)$ in edge fidelities on $B$. Set
+\[
+ b=\max_e(1-t_e-R)^{-1},\qquad L=2d b^2,\qquad M=6d^2 b^3R .
+\]
+All certificate inputs $r,t,s,\mu$ may be rational. The branch box bounds and quartet tests use rational operations.
+
+\begin{theorem}[Global certificate and fitting]\label{thm:global}
+Assume the tests of Lemma~\ref{lem:local}, the interior-box test, and
+\[
+ \mu>0,\qquad -H(t)-(M+\mu)I \quad\text{is positive definite}.
+\]
+Then there is a unique global maximizer $(T,\theta^*)$, with $\theta^*$ in the interior of $B$. For any $x\in B$ a computable upper bound on the error in normalized log likelihood is
+\[
+ 0\le f(T,\theta^*)-f(T,x)\le \frac{\|\nabla f(T,x)\|_2^2}{2\mu}.
+\]
+Projected gradient ascent on $B$ with step $1/L$ converges to the maximizer. The certificate and error bound can be checked by rational pruning and linear algebra; projected gradient with rational rounding achieves any positive additive error in a number of iterations polynomial in $L/\mu$ and logarithmic in the inverse tolerance.
+\end{theorem}
+\begin{proof}
+Every fully specified ancestral assignment contributes a nonnegative product with one transition factor $(1\pm u_e)/2$ per edge. On $B$, dividing its absolute derivative in any set of $k$ distinct edge coordinates by the original product gives a ratio at most $b^k$. Repeated differentiation of a transition factor gives zero. Summing over ancestries and over the two raw patterns in a class gives $|\partial_{i_1\cdots i_k}P_x|\le b^k P_x$ for $k=1,2,3$, including repeats. Differentiating the logarithm shows that second and third log derivatives are bounded entrywise by $2b^2$ and $6b^3$, respectively. The same holds after averaging with weights $r_x$. Thus $\|H(u)\|_2\le L$ and $\|H(u)-H(t)\|_2\le M$ by the line integral and the bound $d$ times the maximal entry for the operator norm. The positive definite test gives $-H(u)\succeq\mu I$ throughout $B$. A global maximizer lies in the interior by Lemma~\ref{lem:local}, and strong concavity gives its uniqueness and stationarity. The bound on the objective follows by maximizing the strong-concavity quadratic upper bound
+\[
+ f(T,y)\le f(T,x)+\nabla f(T,x)\cdot(y-x)-\tfrac{\mu}2\|y-x\|_2^2
+\]
+over all $y\in\R^d$.
+
+The segment-averaged Hessian and nonexpansiveness of projection show that the update $x\mapsto \operatorname{proj}_B(x+\nabla f(T,x)/L)$ contracts Euclidean distance to $\theta^*$ by $1-\mu/L$. After projection, round each coordinate to a grid of mesh $h$ and project again. This adds at most $dh$ to the error per iteration. For desired objective error $\epsilon>0$, set $a=\min(1,2\mu\epsilon/L^2)$, and choose $h\le a\mu/(2dL)$. Once the decaying part of the error $dR(1-\mu/L)^k$ is at most $a/2$, the Euclidean distance is at most $a$ and the gradient bound is at most $L^2a^2/(2\mu)\le\epsilon$. This gives the claimed iteration bound and an independently checkable gradient stopping rule.
+
+Pruning evaluates $P_x$ in $O(n)$ arithmetic operations and any specified mixed partial of order at most two with the same complexity by replacing the corresponding edge factors with their derivatives. For $m$ observed classes the curvature check takes $O(n^4+mn d^2+d^3)$ rational operations, using paths, quartet products and positive-definiteness by elimination. A gradient step takes $O(mnd)$. Pruning sums products of at most $d$ rational edge factors, so fixed-mesh rounding bounds the bit sizes in successive iterates. The iteration count depends on the accepted condition number $L/\mu$, and this gives no uniform polynomial bound in the encoded length alone.
+\end{proof}
+
+\begin{theorem}[Open class at every interior exact fit]\label{thm:open}
+Let $r^*=P_{T,\theta^*}$ for any binary $T$ with all fidelities in $(0,1)$. There is a relatively open neighborhood of $r^*$ in the simplex of folded pattern frequencies such that every empirical frequency vector in it admits a certificate from Theorem~\ref{thm:global}. A candidate can be formed from empirical pair products and a sufficiently fine fixed dyadic mesh for that neighborhood.
+\end{theorem}
+\begin{proof}
+The positive correlations at the exact fit have strict quartet margins. The branch formulas in the proof of Lemma~\ref{lem:local}, exponentiated, give a smooth local left inverse of the map $\theta\mapsto(C_{ij}(P_{T,\theta}))_{i<j}$. Therefore the Jacobian $J$ of $\theta\mapsto P_{T,\theta}$ has full column rank there. Since $\sum_x P_{T,\theta}(x)=1$, at $r^*$ and $\theta^*$ one has
+\[
+ -H(\theta^*)=J^\mathsf{T}\operatorname{diag}(1/r_x^*)J\succ0 .
+\]
+Choose $s$ and then $\mu$ positive and small enough for all strict tests at the exact fit, where $\chi^2=0$. All certificate tests remain true when $r$ and the candidate $t$ are sufficiently close to $r^*$ and $\theta^*$. In particular one fixed nearby rational $t$ already suffices for such a neighborhood.
+
+For a candidate reconstruction from the input alone, choose the largest empirical pair product on each quartet, then reconstruct the corresponding tree by its cherries. In this neighborhood the empirical correlations are positive and the largest pair products determine $T$. Solve the pair path formulas for each edge fidelity using positive square roots. For example, a pendant edge uses $\theta_i^2=C_{ia}C_{ib}/C_{ab}$ and an internal edge uses $\theta_e^2=C_{ac}C_{bd}/(C_{ab}C_{cd})$. Use rational comparisons and dyadic approximations to the square roots. The reconstructed centre approaches $\theta^*$ as the data tend to $r^*$ and the mesh is refined. Thus a sufficiently fine fixed mesh works on a possibly smaller neighborhood. The certificate tests still decide acceptance using the full observed-pattern likelihood. An implementable choice for $s$ is the least positive dyadic mesh multiple with $s^2>8\chi^2$, computable by an integer square root. Increasing the slack mesh precision can reduce this rounding loss. After testing positive definiteness with $\mu=0$, a positive rational $\mu$ can be chosen by halving a trial margin until the strict test passes.
+\end{proof}
+
+\section{Scope and relation to known results}
+Theorem~\ref{thm:open} includes off-model data as soon as there are four or more leaves. At four leaves one can perturb just the fourth moment, leaving all pair correlations unchanged, by transferring a small amount of probability in the direction of the four-spin product. The pair formulas fix all edge fidelities at those correlations, hence the perturbed distribution is not a tree distribution. The reference checks an explicit rational perturbation and attainability of the certificate on six leaves. The sufficient condition can be conservative and makes no statement about the absence of other local maxima outside $B$. It uses the actual empirical full-alignment likelihood; pair correlations serve only to initialize and exclude models.
+
+The three-leaf analytic solution of Hill, Roch and Rodriguez \cite[Theorem~2.4]{hill} treats all inputs under two genericity assumptions (all four folded counts positive and pair correlations nonzero and distinct), and includes boundary optima. Chor and Snir \cite{fork} and Chor, Khetan and Snir \cite{comb} solve four-leaf molecular-clock forks and combs respectively, where edge lengths are linked. Clancy, Lyu and Roch \cite{clancy} analyze a region around the true parameters for fixed-tree estimation deep in the Kesten--Stigum reconstruction regime, obtaining high-probability rates with polynomially many sites for balanced trees. The present deterministic test handles the global topology and length objective without that generating regime. It does not imply the statistical sample complexity or the broadly applicable approximation guarantee of the fixed-tree scheme proposed by Foroughmand-Araabi and Goliaei \cite[Theorem~1]{ptas}.
+
+\begin{thebibliography}{6}
+\bibitem{chor} B. Chor, M. D. Hendy, B. R. Holland, and D. Penny. Multiple maxima of likelihood in phylogenetic trees: an analytic approach. \emph{Mol. Biol. Evol.} 17, 1529--1541 (2000). \url{https://doi.org/10.1093/oxfordjournals.molbev.a026252}.
+\bibitem{hill} M. Hill, S. Roch, and J. I. Rodriguez. Maximum likelihood estimation for unrooted 3-leaf trees: an analytic solution for the CFN model. \emph{Bull. Math. Biol.} 86, 106 (2024). \url{https://doi.org/10.1007/s11538-024-01340-x}.
+\bibitem{fork} B. Chor and S. Snir. Molecular clock fork phylogenies: closed form analytic maximum likelihood solutions. \emph{Syst. Biol.} 53, 963--967 (2004). \url{https://doi.org/10.1080/10635150490522728}.
+\bibitem{comb} B. Chor, A. Khetan, and S. Snir. Maximum likelihood molecular clock comb: analytic solutions. \emph{J. Comput. Biol.} 13, 819--837 (2006). \url{https://doi.org/10.1089/cmb.2006.13.819}.
+\bibitem{clancy} D. Clancy, Jr., H. Lyu, and S. Roch. Sample complexity of branch-length estimation by maximum likelihood. \emph{Proc. ICML}, PMLR 267, 11042--11063 (2025). \url{https://proceedings.mlr.press/v267/clancy25a.html}.
+\bibitem{ptas} M.-H. Foroughmand-Araabi and S. Goliaei. Small maximum likelihood on fixed Cavender--Farris--Neyman trees: an approximation scheme and limits to fully polynomial approximation. Preprint (2026). \url{https://arxiv.org/abs/2611.15784}.
+\end{thebibliography}
+\end{document}

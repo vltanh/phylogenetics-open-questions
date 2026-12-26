@@ -1,0 +1,97 @@
+version: v0.4
+project:
+  name: Safe variable reduction for gapped-trace alignment
+  description: Exact forced pair bounds, gap corrections at a shared cut, and a full-variable dual certificate.
+  authors:
+  - Formal Phylogenetics project
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+sources:
+- title: Safe variable reduction for gapped-trace alignment
+  type: original-proof
+  location: ../../../docs/paper.pdf, Theorems 1–3
+  relationship: other
+  authors:
+  - Formal Phylogenetics project
+- title: Multiple sequence alignment with arbitrary gap costs
+  authors:
+  - Ernst Althaus
+  - Alberto Caprara
+  - Hans-Peter Lenhof
+  - Knut Reinert
+  id: doi:10.1093/bioinformatics/18.suppl_2.s4
+  type: article
+  location: Variable reduction, pp. S8–S9, and Conclusion, p. S11
+  relationship: background
+  author_endorsement: not-contacted
+- title: A branch-and-cut algorithm for multiple sequence alignment
+  authors:
+  - Ernst Althaus
+  - Alberto Caprara
+  - Hans-Peter Lenhof
+  - Knut Reinert
+  id: doi:10.1007/s10107-005-0659-3
+  type: article
+  location: §3.2, Variable reduction and Heuristics, and §4.1, pricing
+  relationship: background
+  author_endorsement: not-contacted
+classification:
+  arxiv:
+  - q-bio.QM
+  - cs.DS
+related_formalizations: []
+automation:
+  methods:
+  - method: agent
+status:
+  scope: Pair graph trace bijection and path decomposition, split gap premiums and projection caps, shared-cut
+    sum, and full, forced-one and pricing LP certificates.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+fidelity:
+  divergences: The shared-cut bound uses a supplied aligned cut and upper scores for the pair fragments.
+    The manuscript gives the construction from a multiple alignment, the dynamic-programming and complexity
+    argument, and the finite row-and-column iteration.
+review:
+  status: agent-reviewed
+  notes: Direct alignment column and rational arithmetic checks accompany the source and proof review.
+alignment:
+  namespace: SafeTrace
+  statements:
+  - source: Theorem 1, canonical trace and path
+    lean: SafeTrace.canonicalWalk
+    module: SafeTrace.Solution
+    status: proved
+  - source: Theorem 1, decomposition through a forced arc
+    lean: SafeTrace.forcedDecomposition
+    module: SafeTrace.Solution
+    status: proved
+  - source: Equations (1)–(2), premiums for split maximal runs
+    lean: SafeTrace.cutPremium
+    module: SafeTrace.Solution
+    status: proved
+  - source: Equation (2), pair cap from fragment upper bounds and the full pair upper bound
+    lean: SafeTrace.projectedCutCap
+    module: SafeTrace.Solution
+    status: proved
+  - source: Theorem 2, the same cut on both projections
+    lean: SafeTrace.sharedCut
+    module: SafeTrace.Solution
+    status: proved
+  - source: Theorem 3, full dual upper bound
+    lean: SafeTrace.fullDualBound
+    module: SafeTrace.Solution
+    status: proved
+  - source: Theorem 3, one variable fixed to one
+    lean: SafeTrace.forcedDualBound
+    module: SafeTrace.Solution
+    status: proved
+  - source: Theorem 3, separation and pricing stopping certificate
+    lean: SafeTrace.pricedOptimum
+    module: SafeTrace.Solution
+    status: proved

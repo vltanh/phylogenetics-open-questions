@@ -1,0 +1,32 @@
+module
+
+public import MetricProjection.Witness
+public import MetricProjection.HypermetricWitness
+public import MetricProjection.ColumnWitness
+public import MetricProjection.Solution
+
+#print axioms MetricProjection.pairCost_metric
+#print axioms MetricProjection.certificate_bound
+#print axioms MetricProjection.certificate_consistent
+#print axioms MetricProjection.maximum_consistent
+#print axioms MetricProjection.potential_bound
+#print axioms MetricProjection.pair_optimal
+#print axioms MetricProjection.triple_optimal
+#print axioms MetricProjection.strict_witness
+#print axioms MetricProjection.unit_pairCost_hypermetric
+#print axioms MetricProjection.reoptimized_admissible
+#print axioms MetricProjection.reoptimized_empty
+#print axioms MetricProjection.reoptimized_consistent
+#print axioms MetricProjection.metric_columnClosed
+#print axioms MetricProjection.hypermetric_columnClosed
+#print axioms MetricProjection.aligns_iff_grid
+#print axioms MetricProjection.metric_grid_consistent
+#print axioms MetricProjection.hypermetric_grid_consistent
+#print axioms MetricProjection.column_witness_optimal
+#print axioms MetricProjection.column_hypermetric_witness_optimal
+#print axioms MetricProjection.HyperWitness.pair_optimal
+#print axioms MetricProjection.HyperWitness.triple_optimal
+#print axioms MetricProjection.HyperWitness.five_hypermetric_certificate
+#print axioms MetricProjection.HyperWitness.unit_pathCost_integral
+#print axioms MetricProjection.HyperWitness.strict_hypermetric_witness
+#print axioms MetricProjection.HyperWitness.full_hypermetric_relaxation

@@ -1,0 +1,358 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\normone}[1]{\left\lVert#1\right\rVert_1}
+\title{Branch lengths from complement-clade probabilities\\in anchored cherry stars}
+\author{Automated research draft\\\small Prepared by OpenAI Codex agents; human authorship unassigned}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Allman, Degnan, and Rhodes asked whether marginal clade probabilities determine
+species-tree branch lengths under the multispecies coalescent, including when
+several individuals are sampled per species. We give a global, quantitative
+answer for an arbitrary-dimensional family: $r\geq1$ disjoint two-tip clades
+whose ancestral edges meet at a common root, together with $s\geq1$ singleton
+anchors. Only $r$ probabilities are needed, each for the complement of one
+chosen tip of a different cherry. Writing $x_i=e^{-t_i}$, $n=2r+s$, and
+$Q(x)$ for these probabilities, we prove on the whole closed cube that
+\[
+ \normone{Q(x)-Q(y)}\ \geq\
+ \frac{2s}{n(n-1)(n-2)}\,\normone{x-y}.
+\]
+Thus all positive ancestral lengths are globally identifiable, and a forward
+residual gives an explicit inverse-error certificate. The proof counts root
+coalescent mergers, obtains finite Bernoulli vertex differences, and telescopes
+coordinate replacements. A rational calculator, independent labelled-block
+checks, and a source-reviewed Lean proof draft accompany the paper.
+\textbf{Scope:} when $r+s>2$, the root is a polytomy (or has only zero-length
+resolutions). This result does not settle the conjecture for arbitrary
+positive-length binary species trees. No Lean compilation, kernel check, axiom
+audit, or Palomar comparator run is claimed.
+\end{abstract}
+
+\section{Question, class, and observations}
+In Section 7 of \cite{ADR}, Allman, Degnan, and Rhodes posed branch-length
+identifiability from marginal gene-clade probabilities, observing that some
+small polynomial systems could be solved while a method for arbitrary trees
+was missing. Their discussion also includes additional branch parameters
+arising from multiple individuals sampled within species. General forward
+monophyly algorithms subsequently treated arbitrary species trees and sample
+sizes \cite{MBR}; forward evaluation and the inverse question are distinct.
+
+We fix the following known, labelled topology. There are $r$ disjoint cherries
+$\{a_i,b_i\}$, $1\leq i\leq r$, and $s$ singleton anchor tips. The $r$ cherry
+ancestors and the $s$ anchors attach directly to a common root. The edge from
+cherry ancestor $i$ to the root has unknown coalescent length $t_i$. There are
+$n=2r+s$ sampled tips. Pendant edges with one sampled lineage carry no
+topological information and are not parameters being identified here.
+
+There is an equivalent multiple-sample interpretation: a star species tree
+with two sampled individuals in each of $r$ populations, one sample in each
+of $s$ other populations, and unknown coalescent lengths of the doubly sampled
+population branches. Different effective population sizes can make these
+coalescent lengths distinct even for contemporaneously sampled populations.
+In the first interpretation the $t_i$ are internal edges of a cherry-star
+species topology; in the second they are sampled terminal-population edges.
+Neither interpretation introduces positive internal edges between root children.
+
+Write $X$ for the set of sampled labels. Our observations are
+\[
+ q_i=\Prb\{X\setminus\{a_i\}\text{ is a gene-tree clade}\},
+ \qquad 1\leq i\leq r.
+\]
+These are ordinary full-taxon-set clade marginals, not restricted-tree triple
+probabilities, joint clade events, or complete gene-tree distributions. One
+may use either tip of each cherry. No anchor-deletion probability is required
+by the main result, and the cherry pairing and anchor labels are known.
+
+\section{A finite coalescent reduction}
+Set $x_i=e^{-t_i}$. On a branch containing exactly two lineages, $x_i$ is the
+probability they remain distinct at its upper end. Branch processes on
+disjoint cherries are independent under the standard multispecies coalescent.
+Thus the split set $S\subseteq[r]$ has probability
+\[
+ p_x(S)=\prod_{i\in S}x_i\prod_{i\notin S}(1-x_i).
+\]
+We also allow $x\in[0,1]^r$ as the continuous finite-model closure: $x_i=1$
+means a zero-length cherry edge and $x_i=0$ an infinite-length limit.
+Conditional on $S$, the root receives $K=B+|S|$ lineages, where $B=r+s$:
+one per merged cherry, two per split cherry, and one per anchor.
+The Kingman jump chain merges each unordered pair with the same probability
+\cite{Kingman}. Descendant block sizes do not change that pair probability.
+
+\begin{lemma}[Root complement survival]\label{lem:root}
+For $K\geq2$ root lineages, including one distinguished singleton, the
+probability that all other lineages form a clade is
+\[
+ w(K)=\frac{2}{K(K-1)}.
+\]
+There are $K(K-1)$ oriented merger pairs, of which $(K-1)(K-2)$ avoid
+the distinguished lineage. The success probabilities satisfy $W_2=1$ and
+$W_K=(K-2)W_{K-1}/K$ for $K\geq3$.
+\end{lemma}
+\begin{proof}
+As long as more than one other block remains, a merger involving the
+distinguished singleton prevents the desired complement clade. A merger of
+two other blocks reduces the same problem from $K$ to $K-1$ lineages.
+The safe-pair ratio is $(K-2)/K$, whether pairs are counted as ordered or
+unordered. Induction gives the formula. The Lean definition
+\texttt{rootSurvival m} uses $K=m+2$ and this counted recurrence, not the
+closed formula.
+\end{proof}
+
+If cherry $i$ has already merged below the root, $X\setminus\{a_i\}$ cannot
+be a gene clade. It intersects $\{a_i,b_i\}$ at $b_i$, but neither set
+contains the other: the complement excludes $a_i$ and contains an anchor.
+This violates compatibility of rooted-tree clades. If cherry $i$ is split,
+$a_i$ is a singleton root lineage and Lemma~\ref{lem:root} applies.
+
+\begin{proposition}[Finite mixture and subset form]\label{prop:mixture}
+The complement-clade marginals in the specified model are
+\[
+ Q_i(x)=\sum_{S\subseteq[r]}\one_{i\in S}\,w(B+|S|)p_x(S).
+ \tag{1}\label{eq:forward}
+\]
+For $I\subseteq[r]$, put $F_I(x)=\sum_{i\in I}Q_i(x)$ and
+$v_I(S)=|I\cap S|w(B+|S|)$. Then
+\[
+ F_I(x)=\sum_S v_I(S)p_x(S).
+ \tag{2}\label{eq:subset}
+\]
+The masses $p_x$ are nonnegative on the closed cube and sum to one.
+\end{proposition}
+\begin{proof}
+Condition on the independent split set and use the root event described above;
+this gives (1). Interchanging finite sums gives (2). Nonnegativity is
+factorwise, and normalization is $\prod_i((1-x_i)+x_i)=1$.
+\end{proof}
+
+\paragraph{Formalization boundary.}
+The Lean core represents tip sets, pre-root cherry blocks, the number of
+root lineages, safe merger pairs, the recurrence, Bernoulli masses, and
+the finite mixtures. It proves the incompatibility argument and counted
+recurrence rather than postulating the inverse result.
+The continuous-time MSC process, its exponential two-lineage waiting law,
+and independence on disjoint populations form the cited process interface;
+a measure-theoretic construction of all MSC histories is outside this draft.
+The finite inverse theorem itself assumes only the cube constraints and
+the concrete formula (1).
+
+\section{The sign structure of all subset sums}
+Let
+\[
+ c=c_{r,s}=\frac{2s}{n(n-1)(n-2)},\qquad n=2r+s.
+ \tag{3}\label{eq:c}
+\]
+This constant is strictly positive for $r,s\geq1$.
+
+\begin{lemma}[Vertex differences]\label{lem:vertices}
+Fix $j\notin S$, set $K=B+|S|$ and $k=|I\cap S|$. If $j\in I$, then
+\[
+ v_I(S\cup\{j\})-v_I(S)
+ =\frac{2(K-1-2k)}{(K-1)K(K+1)}\ \geq\ c.
+ \tag{4}\label{eq:inside}
+\]
+If $j\notin I$, then
+\[
+ v_I(S\cup\{j\})-v_I(S)
+ =\frac{-4k}{(K-1)K(K+1)}\ \leq\ 0.
+ \tag{5}\label{eq:outside}
+\]
+\end{lemma}
+\begin{proof}
+The first difference is $(k+1)w(K+1)-kw(K)$; substitution gives (4).
+Since $k\leq|S|\leq r-1$,
+$K-1-2k\geq r+s-1-|S|\geq s$.
+Also $2\leq K\leq n-1$, so the positive denominator is at most
+$(n-2)(n-1)n$. These comparisons prove the bound.
+For $j\notin I$, the count $k$ is unchanged and the difference is
+$k(w(K+1)-w(K))$, giving (5).
+\end{proof}
+
+\begin{lemma}[Coordinate comparison]\label{lem:coordinates}
+Fix all coordinates other than $j$ in $[0,1]$, and let $a\leq b$.
+If $j\in I$, then
+\[
+ F_I(x[j\leftarrow b])-F_I(x[j\leftarrow a])\geq c(b-a).
+ \tag{6}\label{eq:coordinateinside}
+\]
+If $j\notin I$, the same difference is nonpositive.
+Consequently, for $x,y\in[0,1]^r$ with $x_i\geq y_i$ on $I$ and
+$x_i\leq y_i$ off $I$,
+\[
+ F_I(x)-F_I(y)\geq c\sum_{i\in I}(x_i-y_i).
+ \tag{7}\label{eq:subsetcomparison}
+\]
+\end{lemma}
+\begin{proof}
+Pair each configuration on the other $r-1$ coordinates with its two
+extensions at $j$. Expanding (2) gives
+\begin{align*}
+&F_I(x[j\leftarrow b])-F_I(x[j\leftarrow a])\\
+&\quad=(b-a)\sum_{S\subseteq[r]\setminus\{j\}}
+ \bigl(v_I(S\cup\{j\})-v_I(S)\bigr)
+ \prod_{i\in S}x_i\prod_{\substack{i\notin S\\i\ne j}}(1-x_i).
+\end{align*}
+The weights are nonnegative and normalized, so Lemma~\ref{lem:vertices}
+proves the coordinate statements. Replace the coordinates of $y$ by those
+of $x$ one at a time. Replacements on $I$ increase $F_I$ by at least $c$
+times the increment. Off $I$, the coordinate decreases and $F_I$ cannot
+decrease. Summing these finite increments proves (7); no differential or
+mean-value theorem is used.
+\end{proof}
+
+\section{Global recovery and an error certificate}
+\begin{theorem}[Raw-marginal recovery]\label{thm:main}
+For all $r,s\geq1$ and $x,y\in[0,1]^r$,
+\[
+ c_{r,s}\normone{x-y}\leq\normone{Q(x)-Q(y)}.
+ \tag{8}\label{eq:inverse}
+\]
+The $r$ raw probabilities $Q_i$ globally identify every split probability
+on the closed cube. For positive finite lengths, $x_i=e^{-t_i}$, they
+identify every $t_i$.
+\end{theorem}
+\begin{proof}
+Let $I=\{i:x_i\geq y_i\}$ and $J=[r]\setminus I$.
+Apply (7) to $(x,y,I)$ and to $(y,x,J)$:
+\[
+ c\sum_{i\in I}(x_i-y_i)\leq\sum_{i\in I}(Q_i(x)-Q_i(y)),\qquad
+ c\sum_{i\in J}(y_i-x_i)\leq\sum_{i\in J}(Q_i(y)-Q_i(x)).
+\]
+Adding and bounding each signed output difference by its absolute value
+proves (8). Equal outputs force equal inputs because $c>0$.
+Finally, $e^{-t_i}=e^{-u_i}$ implies $t_i=u_i$ by exponential injectivity.
+\end{proof}
+
+\begin{corollary}[Residual certificate]\label{cor:certificate}
+If $q=Q(x)$ for an unknown $x\in[0,1]^r$, every proposed
+$\widehat x\in[0,1]^r$ satisfies
+\[
+ \normone{\widehat x-x}\leq
+ \frac{\normone{Q(\widehat x)-q}}{c_{r,s}}.
+ \tag{9}\label{eq:certificate}
+\]
+The bound is independent of how $\widehat x$ was obtained.
+\end{corollary}
+\begin{proof}
+Apply (8) to $\widehat x,x$ and divide by the positive constant.
+\end{proof}
+
+The certificate does not assert that arbitrary empirical frequencies lie in
+the model image. If an observation-error tolerance is known, the triangle
+inequality permits it to be added to the forward residual before division
+by $c$. Statistical guarantees need an appropriate sampling or observation
+model, which is not assumed here. The bound controls $x=e^{-t}$, not $t$
+uniformly near $x=0$: arbitrarily long edges cannot have a uniform
+logarithmic inverse-error bound.
+
+An additional anchor-deletion marginal detects endpoints. Write
+\[
+ q_0=\sum_S w(B+|S|)p_x(S)>0,\qquad m_i=Q_i(x)/q_0.
+\]
+\begin{proposition}[Endpoint detection]\label{prop:boundary}
+For every strictly positive weight function on the Boolean cube and every
+$x\in[0,1]^r$, its normalized weighted Bernoulli mean satisfies
+$m_i=0$ if and only if $x_i=0$, and $m_i=1$ if and only if $x_i=1$.
+In particular these equivalences hold for the root weights above.
+\end{proposition}
+\begin{proof}
+Positive reweighting preserves whether a nonnegative event mass is zero.
+The ordinary Bernoulli masses of $i\in S$ and $i\notin S$ are $x_i$ and
+$1-x_i$. Normalization divides by a positive number, proving both claims.
+This diagnostic is not needed for Theorem~\ref{thm:main}.
+\end{proof}
+
+\section{Calculator and independent checks}
+The prototype \texttt{checks/calculator.py} evaluates (1), fits a candidate
+in the closed cube by bounded numerical least squares, and reports its
+forward residual. A separate rational mode evaluates the residual certificate
+exactly. Neither optimizer convergence nor floating-point evaluation is
+certified by Lean.
+
+Forward evaluation groups the Bernoulli sum by its split count.
+The coefficients of $\prod_i(1-x_i+x_i z)$ are computed by polynomial
+multiplication, and a leave-one-out vector gives
+$Q_i=x_i\sum_k[z^k]\prod_{j\ne i}(1-x_j+x_jz)\,w(B+k+1)$.
+The numerical implementation recomputes each omitted product using
+nonnegative coefficient operations. The rational implementation divides
+the full product by each known affine factor, using a nonzero constant
+or linear coefficient even at endpoints. This takes $O(r^2)$ rational
+arithmetic operations; bit complexity is not bounded here.
+The implementation and operation count are not Lean-extracted or
+separately formalized claims.
+
+Independent exact checks recursively enumerate actual unordered Kingman
+mergers of labelled tip blocks. A state is rejected if a merged block
+crosses the target-clade boundary and accepted when the target block appears.
+This checker does not use the root-survival formula. It verifies 35
+singleton-root complement events and 96 conditional full-tip deletion
+events for cherry-star mixtures. Other checks cover 6,372 Boolean vertex
+differences, 630 rational forward evaluations and inverse inequalities,
+and 2,520 endpoint tests. Six numerical round trips use
+$r=1,2,4,8,12,16$; the largest observed $\ell^1$ split-probability error
+is below $4\times10^{-15}$. These finite checks support the implementation
+and catch transcription errors; they do not prove arbitrary-dimensional
+claims.
+
+\section{Lean correspondence and remaining question}
+Every numbered result has targets in the standalone Palomar Challenge and
+a same-signature Solution. The library uses no \texttt{sorry} or added axiom;
+intentional Challenge holes occur only in theorem stubs. The proofs have
+been inspected at source level only and may need elaboration repairs.
+The package pins the reference project's Lean and Mathlib versions.
+Textual synchronization is distinct from compilation and comparator
+verification.
+
+\begin{center}\small
+\begin{tabular}{p{0.20\linewidth}p{0.71\linewidth}}
+\toprule
+Paper result & Principal Lean declarations\\\midrule
+Lemma 1 & \texttt{safe\_ratio\_formula}, \texttt{root\_survival\_formula}\\
+Proposition 2 & \texttt{root\_lineage\_count}, \texttt{merged\_cherry\_blocks\_deletion},
+\texttt{subset\_deletion\_expectation}, \texttt{bernoulli\_total}\\
+Lemma 3 & \texttt{kingman\_inside\_slope}, \texttt{kingman\_outside\_slope},
+\texttt{subset\_vertex\_inside}, \texttt{subset\_vertex\_outside}\\
+Lemma 4 & \texttt{bernoulli\_extension\_difference}, \texttt{subset\_coordinate\_increase},
+\texttt{subset\_coordinate\_decrease}, \texttt{subset\_coordinate\_comparison}\\
+Theorem 5 & \texttt{raw\_deletion\_l1\_inverse}, \texttt{raw\_deletion\_injective},
+\texttt{raw\_positive\_lengths\_identified}\\
+Corollary 6 & \texttt{raw\_residual\_certificate}\\
+Proposition 7 & \texttt{weighted\_mean\_zero\_iff}, \texttt{weighted\_mean\_one\_iff}\\\bottomrule
+\end{tabular}
+\end{center}
+
+The result applies for unbounded $r$, uses one scalar marginal per unknown
+length, and is global rather than generic or local. Its principal limitation
+is topological: positive branches between root children are excluded.
+For $r+s>2$, a positive-length binary resolution changes the root-entry
+distribution and invalidates the independent-cherry reduction.
+The original arbitrary-binary-tree branch-length conjecture remains
+unresolved by this work. The case $s=0$ is also outside the proved constant,
+which then vanishes. A contraction algorithm for the raw map and extensions
+to recursively attached positive subtrees remain future work, without a
+theorem claim.
+
+\begin{thebibliography}{9}
+\bibitem{ADR} E.~S. Allman, J.~H. Degnan, and J.~A. Rhodes,
+Determining species tree topologies from clade probabilities under the coalescent,
+\emph{Journal of Theoretical Biology} \textbf{289} (2011), 96--106.
+\href{https://doi.org/10.1016/j.jtbi.2011.08.006}{doi:10.1016/j.jtbi.2011.08.006}.
+\bibitem{Kingman} J.~F.~C. Kingman, The coalescent,
+\emph{Stochastic Processes and their Applications} \textbf{13} (1982), 235--248.
+\href{https://doi.org/10.1016/0304-4149(82)90011-4}{doi:10.1016/0304-4149(82)90011-4}.
+\bibitem{MBR} R.~S. Mehta, D. Bryant, and N.~A. Rosenberg,
+The probability of monophyly of a sample of gene lineages on a species tree,
+\emph{Proceedings of the National Academy of Sciences} \textbf{113} (2016),
+8002--8009. \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC4961160/}.
+\end{thebibliography}
+\end{document}

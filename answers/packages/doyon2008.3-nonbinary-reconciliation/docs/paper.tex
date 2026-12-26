@@ -1,0 +1,426 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\pref}{\preceq}
+\newcommand{\R}{\mathcal R}
+\newcommand{\C}{\mathcal C}
+\newcommand{\ch}{\operatorname{ch}}
+\newcommand{\rk}{\operatorname{rk}}
+\title{Exact profiles and order structure of reconciliations with hard species polytomies}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Doyon, Chauve and Hamel ask for counting and exploration algorithms beyond
+binary gene and species trees. We give a precise hard-speciation extension:
+species splits may have arbitrary degree, gene duplications remain binary, and
+a gene vertex of degree greater than two can only be a simultaneous speciation.
+The daughter branch occupied by each observed gene subtree is forced by its
+leaf labels. This yields an exact local characterization, a canonical product
+decomposition, and joint duplication/loss generating functions. The loss count
+includes the unused daughters of a retained speciation and every unused
+daughter at a skipped species vertex. The concrete reconciliation space is
+closed under coordinatewise minimum and maximum of cell ranks. Its rank
+encoding consequently admits feasible coordinate-median consensus.
+An executable computes profiles with $O(|G||S|)$ semiring operations using
+species aggregates; its full traversal and resource bound are text arguments
+and independent computational checks. Lean source drafts formalize the event
+model, counting specification, coefficient theorem, daughter and loss lemmas,
+and order closure. They have been source-reviewed, not compiled. The result is
+partial progress on the original nonbinary question: soft-polytomy refinement,
+incomplete lineage sorting and combined losses across unknown refinements are
+outside the model.
+\end{abstract}
+
+\section{Question, scope and earlier work}
+
+The 2008 conference paper and 2009 journal paper of Doyon, Chauve and Hamel
+develop exact counting, uniform generation and exploration of reconciliation
+maps for binary trees, and ask for extensions to nonbinary inputs
+\cite{doyon08,doyon09}. The present package addresses catalogue question
+\texttt{doyon2008.3}; \texttt{doyon2009.3} repeats this direction.
+
+A polytomy must be given a meaning before it can be reconciled. Vernot et al.
+distinguish hard species splits from unresolved, soft splits; their loss
+optimization also permits losses to be combined through unknown ancestral
+species resolutions \cite{vernot08}. Zheng, Wu and Zhang study binary
+refinements of both input trees and state a hardness result for the general problem
+\cite{zheng12}. Jacox et al. give subset/tripartition dynamic programming for
+soft gene-polytomy resolution in a binary species tree, including transfers
+\cite{jacox17}. We do not claim these resolution algorithms, generic
+sum--product dynamic programming, or the binary counting method as new.
+
+Here every represented species split is hard and every input gene vertex
+denotes one retained event. A nonbinary gene vertex therefore has to be a
+simultaneous species split. We do not replace a binary duplication by a
+multiple duplication. In particular, a soft three-child gene polytomy cannot
+be treated as one of our hard vertices without changing the problem.
+The common case of a binary gene tree and a hard nonbinary species tree is
+fully included; its reconciliation space may be empty in the absence of a
+stem edge. This is a legitimate model outcome, not a missing algorithmic case.
+
+\section{A concrete finite event model}
+
+Species vertices are finite addresses over $\mathbb N$. The root is the empty
+address, and $p\pref q$ means that $p$ is a prefix of $q$. A species tree is a
+finite prefix-closed set of addresses containing the root; its children are
+the one-step address extensions present in the set. We usually exclude unary
+species vertices. All statements remain valid with such vertices, whose
+passage cost is zero. Write $d(p)=|\ch(p)|$.
+
+A species cell is a pair $c=(p,e)$, with $e=0$ for vertex $p$ and $e=1$ for
+the edge immediately above $p$. The root incoming edge is absent unless a
+single stem cell is explicitly enabled. Set
+\[
+ c\succcurlyeq d\quad\Longleftrightarrow\quad
+ c.p\pref d.p\ \hbox{and}\ (c.p\ne d.p\ \hbox{or}\ c.e=1).
+ \tag{1}
+\]
+The notation means that an event at $d$ may descend from an event at $c$.
+Several duplications may occupy the same species edge; their gene ancestry
+orders them. A vertex event cannot be its own strict gene descendant.
+
+The gene tree is finite and rooted, with at least two children at each
+internal vertex and an observed species-leaf address on every gene leaf.
+Gene copies have distinct positions in the input tree even when their species
+labels agree. The children of a given input vertex are indexed once and for
+all. This indexing introduces no permutation factor.
+
+For a subtree $G_u$, write $M(u)$ for the longest common prefix of its leaf
+labels. An event cell is \emph{allowed} at $u$ as follows.
+\begin{itemize}
+\item A gene leaf must occupy its given species-leaf vertex.
+\item An internal gene vertex may occupy an edge only if it has exactly two
+children and the edge's lower endpoint is a common ancestor of all its leaves.
+\item A gene vertex with $k$ children may occupy species vertex $p$ only if
+$p=M(u)$ and its child subtrees occupy distinct daughter cones: there are
+distinct $w_1,\ldots,w_k\in\ch(p)$ such that every leaf of child $i$ descends
+from $w_i$.
+\end{itemize}
+
+\begin{definition}
+A hard reconciliation is an assignment $a$ of allowed cells to the gene
+vertices for which $a(u)\succcurlyeq a(v)$ holds for every strict
+gene-ancestor pair $u,v$. Denote this finite space by $\R(G,S)$.
+A root restriction, such as $a(r_G)=M(r_G)$ at a vertex, means taking the
+corresponding root fibre of this space.
+\end{definition}
+
+These are maps of retained events. Continuous event times, hidden extinct
+duplications, binary resolutions of the inputs, and unrecorded loss placements
+are not distinct elements of $\R(G,S)$. Losses below are the canonical immediate
+losses completing a retained map, with extinct daughters cut at their first
+unused outgoing species edge.
+
+\begin{proposition}[Local characterization and forced daughters]\label{prop:local}
+The full ancestor condition is equivalent to checking (1) on gene edges.
+At an allowed vertex event, the daughter $w_i$ belonging to each child
+subtree is unique. In a locally valid map the actual root cell of that child
+lies in the cone below $w_i$. In particular $k\le d(p)$, and a gene vertex
+with more than two children cannot be a duplication.
+\end{proposition}
+\begin{proof}
+Relation (1) is transitive. Prefixes compose. If its first pair uses distinct
+addresses, equality of the first and last address would force equality of the
+intermediate address as well; otherwise the first event is on an edge and
+the required exceptional equality is already permitted. Induction down the
+gene tree gives the equivalence of local and full ancestry.
+
+Every gene subtree has an observed leaf. If two daughter addresses both
+contain all its leaves, they are equal-length prefixes of one such leaf and
+hence equal. For a vertex parent $p$, the child's root address is a strict
+extension of $p$ and is a prefix of the same observed leaf. Its length is
+at least $|p|+1=|w_i|$, so it extends $w_i$. Injectivity of the daughter list
+gives $k\le d(p)$. The last assertion is part of the binary duplication event
+condition.
+\end{proof}
+
+The distinctness condition cannot be replaced by the binary test
+$M(u_i)\ne M(u)$ for every child. For species tree
+$((A,B,C),D)$ and hard gene star $(A,B,D)$ all three child LCAs are
+strictly below the root, yet the first two children use the same daughter.
+There is no hard reconciliation of that three-way event. The executable
+checks this obstruction directly.
+
+\section{Correct loss accounting}
+
+For compatible cells $c,d$, let
+\[
+ I(c,d)=\{p:\ c.p\pref p,\ (c.p\ne p\text{ or }c.e=1),
+                     \ p\pref d.p,\ p\ne d.p\}.
+\]
+These are the species vertices strictly crossed by the gene edge. Define
+\[
+ L(c,d)=\sum_{p\in I(c,d)}(d(p)-1),\qquad
+ L_u(c)=\begin{cases}d(c.p)-k,&c\text{ is a speciation with }k\text{ children},\\
+                                  0,&c\text{ is a duplication or leaf}.
+                  \end{cases} \tag{2}
+\]
+The total duplication count $D(a)$ is the number of occupied edge events,
+and the total loss count is
+\[
+ L(a)=\sum_{u\text{ internal}}L_u(a(u))+
+             \sum_{(u,v)\in E(G)}L(a(u),a(v)). \tag{3}
+\]
+
+\begin{proposition}[Unused-daughter identity]\label{prop:loss}
+The canonical completion has exactly (3) losses. At a retained $k$-child
+speciation it has $d(p)-k$ losses; at each species vertex traversed by a
+single surviving gene lineage it has $d(p)-1$ losses. Every strict route
+has a unique next daughter. If $w\in\ch(p)$ lies above $d$, then
+\[
+ L((p,1),d)=d(p)-1+L((w,1),d). \tag{4}
+\]
+\end{proposition}
+\begin{proof}
+An injective list of $k$ used daughters removes exactly $k$ elements from
+the daughter set. A passage uses one daughter. A nonempty suffix of a
+descendant address has a first entry, giving the next daughter; prefix
+closure puts it in the species tree. The choice is unique because two
+different equal-length prefixes cannot lead to the same descendant.
+Tag each missing daughter by its retained gene event, or by its gene edge
+and crossed species vertex. These tags are disjoint, so the sum is exact.
+For (4), the intermediate species vertices are $p$ together with precisely
+the intermediate vertices below the incoming edge of $w$. Summing their
+$d(q)-1$ contributions proves the identity.
+\end{proof}
+
+For example, keeping three children at a four-way species split incurs one
+loss, even though no species vertex is strictly skipped on any child edge.
+Counting only skipped vertices is therefore incorrect outside binary trees.
+We do not combine sibling losses through a hypothetical soft species
+refinement, which would be a different optimization problem.
+
+\section{Exact profiles and canonical output}
+
+Let $R$ be any commutative semiring. Give an allowed cell at gene vertex $u$
+a weight $v_u(c)$ and a gene edge from $c$ to $d$ a weight $e(c,d)$.
+The weight of a complete map is the product of all these factors.
+For a leaf, $Z_u(c)=v_u(c)$ at its allowed cell and is zero elsewhere.
+For a vertex with indexed children $u_1,\ldots,u_k$, set
+\[
+ Z_u(c)=\mathbf 1_{\{c\text{ allowed at }u\}}v_u(c)
+       \prod_{i=1}^k\left(\sum_{d:\,c\succcurlyeq d}e(c,d)Z_{u_i}(d)\right).
+ \tag{5}
+\]
+
+\begin{theorem}[Exact map and coefficient specification]\label{thm:count}
+For every finite hard instance and every cell $c$, recurrence (5) is exactly
+the sum of weights of maps in $\R(G,S)$ whose root cell is $c$.
+For a fixed allowed parent cell, its valid rooted maps are in bijection
+with the product, over its indexed children, of valid child maps satisfying
+the parent--child cell constraint.
+
+With $R=\mathbb N[x,y]$, $v_u(c)=x^{\mathbf 1_{\{c\text{ edge}\}}}y^{L_u(c)}$
+and $e(c,d)=y^{L(c,d)}$, the coefficient $[x^dy^\ell]Z_r(c)$ is the number
+of reconciliations in the root fibre with exactly $d$ duplications and
+$\ell$ canonical losses. All pairs are included, whether Pareto-optimal or
+dominated.
+\end{theorem}
+\begin{proof}
+At a leaf the assertion is immediate. At an internal vertex, a complete map
+is uniquely its root cell together with one complete map on each indexed
+child subtree. Proposition~\ref{prop:local} identifies exactly which such
+tuples are globally valid. The child map has one root cell, so partitioning
+its weighted sum by that cell neither omits nor repeats a map. Distribute
+the product over these independent sums. This proves (5) by induction and
+also supplies the stated bijection. With monomial weights, multiplication
+adds precisely the local counts in (2)--(3). Taking the two coefficients
+therefore counts exactly the indicated fibre.
+\end{proof}
+
+The bijection supports duplicate-free productive traversal and exact uniform
+generation using subtree counts. A uniform draw chooses each disjoint option
+with probability equal to its number of completions divided by the parent
+count, and then makes independent uniform child draws. The factors telescope
+to the reciprocal of the total count. This counting argument and the
+executable traversal are text-level algorithm descriptions; the Lean draft
+formalizes the bijection and weighted-count identity, not a probabilistic
+program semantics or the Python implementation.
+
+\subsection*{Species aggregates used by the executable}
+
+For readability, write $X_u(p)$ for the profile rooted at species vertex $p$
+and $D_u(p)$ for the profile rooted at its incoming edge, setting an absent
+edge's profile to zero. Write $E_u(p)$ for profiles of all child roots at or
+below that incoming edge, including their canonical passage losses. A
+postorder calculation uses
+\setcounter{equation}{5}
+\begin{align}
+ D_u(p)&=x E_{u_1}(p)E_{u_2}(p) &&\text{for a binary gene vertex},\label{eq:dup}\\
+ X_u(p)&=y^{d(p)-k}\prod_{i=1}^k E_{u_i}(w_i)
+            &&\text{at an allowed speciation},\label{eq:spec}\\
+ E_u(p)&=D_u(p)+X_u(p)+y^{d(p)-1}\sum_{w\in\ch(p)} E_u(w)
+            &&\text{for an internal species vertex}.\label{eq:agg}
+\end{align}
+At species leaves the last sum is empty and $E_u=D_u+X_u$.
+All other vertex/edge values are zero, except the prescribed gene-leaf value
+one. Formula (4) supplies the factor in~\eqref{eq:agg}. Each descendant root
+has exactly one first daughter, while the roots at the incoming edge and at
+the vertex are separate alternatives. This partitions (5).
+
+The possible $w_i$ are obtained from the child LCAs and tested for
+distinctness. Speciation is possible only at $M(u)$, so the implementation
+does not enumerate injections of children into species daughters.
+Each binary gene vertex makes a constant number of semiring operations per
+species vertex, each hard speciation multiplies one factor per gene child,
+and each aggregate visits each species edge once. After the ancestry/LCA
+data are available, this is $O(|G||S|)$ semiring operations and
+$O(|G||S|)$ stored semiring values. Integer bit costs and sparse-polynomial
+convolution costs are additional. The supplied literal-address preprocessing
+has additional path-manipulation costs. We do not claim constant-delay
+succinct editing between consecutive outputs.
+
+The full aggregate partition and operation count are proved in this text
+and checked independently against complete mappings. The Lean draft proves
+(4), (5) and its exact coefficients. It does \emph{not} formalize the full
+aggregate traversal, its asymptotic resource model, or extracted executable
+code. This boundary is deliberate and recorded in the theorem map.
+
+\section{Order structure and consensus}
+
+Give a species cell rank
+\[
+ \rk(p,e)=2|p|+\begin{cases}0,&e=1,\\1,&e=0.\end{cases}
+\]
+All allowed cells of one gene vertex lie on the path to any one of its
+observed leaves. On that path rank is injective. For allowed cells of a gene
+parent and child, (1) is equivalent to
+\[
+ a<b\quad\text{or}\quad(a=b\text{ and }a\text{ is even}), \tag{9}
+\]
+where $a,b$ are their ranks. The even equality is exactly a shared edge.
+
+\begin{theorem}[Concrete order closure]\label{thm:lattice}
+For any two hard reconciliation maps, the maps that choose the smaller,
+respectively larger, rank at every gene vertex are again hard
+reconciliations. This holds with a fixed root fibre. When the space is
+nonempty, its coordinate rank order is a finite distributive lattice.
+\end{theorem}
+\begin{proof}
+The chosen cell is always one of the two original allowed cells, so all
+event and daughter conditions remain valid. Relation (9) is preserved by
+simultaneous minimum and by simultaneous maximum of two valid pairs.
+For example, if minimum parent and child ranks coincide, the pair
+responsible for the minimum child either already has equal ranks or has a
+parent no smaller than the minimum parent. Equality at an odd rank would
+violate that pair's (9). The maximum argument is dual; the same statements
+follow immediately by the four choices of which input realizes the two
+extrema. The rank characterization and local/global equivalence now give
+actual cell-map closure. Fixed coordinates remain fixed. Injectivity of
+the coordinate encoding transfers the distributive laws of minimum and
+maximum on chains to the finite map space.
+\end{proof}
+
+\begin{corollary}[Three-map consensus]\label{cor:median}
+For three valid rank assignments, the coordinate median is valid and
+minimizes the sum of their $L^1$ rank distances, even against unrestricted
+rank assignments. Thus it is an optimal feasible consensus for this
+explicit distance. No equality with NMC, PLR or event-set distances is
+asserted.
+\end{corollary}
+\begin{proof}
+The scalar median can be written
+$\max(\min(a,b),\min(\max(a,b),c))$, so validity follows from minimum and
+maximum closure. In one dimension a median minimizes the sum of the three
+absolute deviations; checking the possible positions of a fourth value
+proves the inequality directly. Sum over gene vertices. The Lean statement
+uses an arbitrary finite index type, its actual allowed-rank predicates,
+and its directed gene-edge relation. The concrete rank characterization
+above explains its application to these cell maps.
+\end{proof}
+
+\section{Verification and exact proof boundary}
+
+The proof sources target Lean and Mathlib \texttt{v4.37.0-rc1}. No compilation
+was performed for this package; consequently these are source-reviewed
+proof drafts, not kernel-verified results. The solution sources contain no
+admitted proof or added axiom. The separate Palomar Challenge contains the
+intentional statement placeholders and imports only the shared definitions.
+The supplied configuration requests permitted-axiom and external-kernel
+checks when the package is actually built and compared.
+
+\begingroup\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{.25\textwidth}>{\raggedright\arraybackslash}p{.66\textwidth}}
+\toprule
+Paper result & Lean draft declarations or explicit boundary \\
+\midrule
+Proposition~\ref{prop:local} & \texttt{global\_iff\_local}, \texttt{daughter\_witness\_unique},
+\texttt{child\_image\_in\_daughter}, \texttt{speciation\_arity\_le},
+\texttt{nonbinary\_not\_duplication}. \\
+Proposition~\ref{prop:loss} & \texttt{missing\_daughters}, \texttt{passage\_daughters},
+\texttt{speciation\_losses}, \texttt{route\_losses},
+\texttt{next\_daughter\_exists}, \texttt{edgeLoss\_first\_daughter}.
+The disjoint tagging of a global completed history is text-level bookkeeping;
+the formal cost is the corresponding recursive sum. \\
+Theorem~\ref{thm:count} & \texttt{child\_decomposition}, \texttt{dp\_eq\_specification},
+\texttt{monomial\_weight}, \texttt{joint\_coefficient}. \\
+Theorem~\ref{thm:lattice} & \texttt{allowed\_rank\_injective}, \texttt{compatible\_iff\_rank\_of\_allowed},
+\texttt{hard\_local\_iff\_rank\_local}, \texttt{hard\_min\_max\_closed}.
+The distributive-lattice terminology is the direct order consequence of
+this concrete embedding and closure. \\
+Corollary~\ref{cor:median} & \texttt{median\_feasible}, \texttt{scalar\_median\_optimal},
+\texttt{median\_consensus}; the finite rank-coordinate statement. \\
+Aggregate implementation & Formula (4) has a Lean draft; the full species
+aggregate partition, traversal and resource bounds remain text arguments.
+The Python program is not extracted from Lean. \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+The independent checker evaluates 972 instances, varying stem availability
+and the root convention. Whole-map enumeration, checking every ancestor
+pair, agrees with all joint profiles and the productive generator on 666
+valid maps. Explicit missing-branch sets agree with the loss formula, 3,092
+pairs pass concrete minimum/maximum closure, and 822 sampled outputs are
+valid. Sampling validity tests do not establish exact uniformity; that
+property rests on the integer-weighted choice argument. These finite checks
+are reproducible evidence for the implementation, not a substitute for the
+unrestricted mathematical arguments.
+
+\section{What remains open}
+
+The original question also concerns uncertainty represented by soft
+polytomies. Counting binary refinements and identifying maps after
+contracting those refinements are different tasks: many resolutions can
+collapse to the same map. The present canonical daughter test does not
+solve that quotient-counting problem. Nor does it solve Vernot et al.'s
+combined-loss inference with conditional duplications and incomplete
+lineage sorting. A direct next step is to augment a credited soft-resolution
+grammar with a proved output identity, specifying which refinements are
+distinguished. Replacing a hard speciation by a multiple duplication, or
+silently adding all resolution multiplicities, would not be a valid
+extension of the results here.
+
+\clearpage
+\begin{thebibliography}{9}
+\bibitem{doyon08} J.-P. Doyon, C. Chauve, S. Hamel.
+Algorithms for exploring the space of gene tree/species tree reconciliations.
+\emph{LNCS} 5267 (2008), 1--13.
+\href{https://doi.org/10.1007/978-3-540-87989-3_1}{doi:10.1007/978-3-540-87989-3\_1}.
+\bibitem{doyon09} J.-P. Doyon, C. Chauve, S. Hamel.
+Space of gene/species trees reconciliations and parsimonious models.
+\emph{J. Comput. Biol.} 16 (2009), 1399--1418.
+\href{https://doi.org/10.1089/cmb.2009.0095}{doi:10.1089/cmb.2009.0095}.
+\bibitem{vernot08} B. Vernot, M. Stolzer, A. Goldman, D. Durand.
+Reconciliation with non-binary species trees.
+\emph{J. Comput. Biol.} 15 (2008), 981--1006.
+\href{https://doi.org/10.1089/cmb.2008.0092}{doi:10.1089/cmb.2008.0092}.
+\bibitem{zheng12} Y. Zheng, T. Wu, L. Zhang.
+Reconciliation of gene and species trees with polytomies.
+\href{https://arxiv.org/abs/1201.3995}{arXiv:1201.3995}, version 2 (2012).
+\bibitem{jacox17} E. Jacox, M. Weller, E. Tannier, C. Scornavacca.
+Resolution and reconciliation of non-binary gene trees with transfers,
+duplications and losses.
+\emph{Bioinformatics} 33 (2017), 980--987.
+\href{https://doi.org/10.1093/bioinformatics/btw778}{doi:10.1093/bioinformatics/btw778}.
+\end{thebibliography}
+\end{document}

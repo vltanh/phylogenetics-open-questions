@@ -1,0 +1,7 @@
+# Exact maximum triplet consistency in level-one networks
+
+Van Iersel, Kelk and Mnich give an $O(m4^n)$ exact algorithm for $n$ taxa and $m$ distinct rooted triplets. Huber et al. give a faster exact algorithm over simple networks. Simple networks have only leaf arcs as cut arcs, which permits optimizing a single gall on a supplied leaf set. [Original question, Section 7, p. 620](https://ir.cwi.nl/pub/13333/13333B.pdf#page=17) · [Simple-network algorithm, Section 5.1](https://arxiv.org/pdf/0910.4067#page=10)
+
+Theorem 2 of the weighted-network manuscript replaces the per-partition scan with rectangular sums. At unit weights it constructs an optimal reduced binary level-at-most-one network for arbitrary triplet sets in $O(4^n+m)$ operations and $O(3^n)$ working words. Each distinct observed resolution contributes once if displayed. The test oracle evaluates returned networks by switching, including sparse and conflicting inputs. [Algorithm and verification scope](../../../answers/packages/vaniersel2009-uniqueness.2-3-scope/README.md)
+
+Lean checks the gall transition and state bounds and the preprocessing inequality. The weighted-network formalization gives the rectangular partition identity. The network recurrence, traceback and word-operation analysis are proved in the manuscript. [Role-count proof](../../../answers/packages/vaniersel2009-uniqueness.2-3-scope/lean/LevelOneCounts/Main.lean) · [Weighted-network manuscript](../../../answers/packages/vaniersel2009-uniqueness.4-optimal-weighted-networks/docs/paper.pdf)

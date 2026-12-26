@@ -1,0 +1,340 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\gconv}{\operatorname{gconv}}
+\title{Finite geodesic hulls in open books of arbitrary dimension}
+\author{Automated research draft}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give an exact finite description of the geodesic convex hull of an arbitrary
+finite sample in $\R^d\times T_k$, where $T_k$ is a star with $k$ rays.
+For each page, take its sample points, all original spine points, and the spine
+crossings of all pairs of positive-height sample points on different pages.
+Their ordinary convex hull is exactly the corresponding page of the geodesic
+hull. The common spine section is the ordinary convex hull of the spine seeds.
+Consequently the hull is a compact polyhedral complex with a quadratic-size
+generator description, and membership is a linear feasibility problem.
+The iterated union-of-geodesics construction reaches the hull after at most
+$\min\{d+3,1+m+m^2\}$ rounds for $m$ input points.
+These results address the open-book subclass of the orthant-space questions of
+Lin, Sturmfels, Tang and Yoshida. They extend the one-dimensional-spine tripod
+calculation in Takazawa and Sei; they do not settle the general orthant-space
+questions. The accompanying Lean files contain complete proof scripts without
+proof holes in the library or solution, but have only been inspected as source:
+they have not been compiled or checked by Lean's kernel.
+\end{abstract}
+
+\section{Question, scope, and prior work}
+Lin, Sturmfels, Tang and Yoshida ask whether geodesic triangles in orthant
+spaces are closed, whether finite geodesic hulls are polyhedral complexes, and
+whether repeated formation of geodesics terminates or converges
+\cite[Section 3]{lin}. These are catalogue questions
+\texttt{lin2017.1--3}. In particular, their explicit two-dimensional open-book
+example shows why taking just the three original geodesic segments does not
+give the geodesic hull. General geodesic triangles can have arbitrarily large
+dimension \cite{lin}.
+
+We treat the standard Euclidean open books used in statistical tree-space
+models \cite{hotz}. This is a restricted class, with one branching factor and
+an arbitrary-dimensional Euclidean spine. Takazawa and Sei already use
+sample-pair spine crossings for the product of a tripod and a line in their
+one-dimensional tree-density construction: they retain the maximum scalar
+spine crossing for the concave upper envelope
+\cite[Section 4.1]{takazawa}. We retain the entire compact spine hull.
+Our contribution is a uniform arbitrary-spine-
+dimension, arbitrary-page, arbitrary-sample theorem; a proof that subsequent
+crossings create no further spine generators; explicit finite iteration
+bounds; and the accompanying formalization and exact rational certificates.
+We make no priority claim for the one-dimensional-spine case.
+
+Lubiw, Maftuleac and Owen give linear-programming algorithms for hulls in
+single-vertex two-dimensional CAT(0) complexes \cite{lubiw}. Their setting
+allows more branching patterns but does not give the arbitrary-dimensional
+open-book formula proved here. The present result does not cover general
+two-dimensional BHV tree space, a product of two independently branching
+trees, or arbitrary CAT(0) cubical complexes. No general closure question is
+declared solved.
+
+\section{The concrete model}
+Let $d\geq0$ and $k\geq1$. Glue $k$ copies
+\[
+ H_i=\R^d\times\R_{\geq0}
+\]
+of a Euclidean half-space along their boundary hyperplanes. The resulting
+space is $B_{d,k}=\R^d\times T_k$, with the Euclidean product length metric.
+Write a point in page $i$ as $(x,r)_i$. All $(x,0)_i$ are the same spine point.
+The standard distance formula is
+\[
+ d_B((x,r)_i,(y,s)_j)^2=\|x-y\|^2+
+ \begin{cases}(r-s)^2&i=j,\\(r+s)^2&i\ne j.\end{cases}
+ \tag{1}
+\]
+For $i\ne j$ and $r,s>0$, unfold page $j$ to negative height. The straight
+segment crosses the spine at
+\[
+ c((x,r),(y,s))=
+ \left(\frac{s x+r y}{r+s},0\right).                         \tag{2}
+\]
+The book geodesic is the union of the two ordinary segments from the endpoints
+to this crossing. When an endpoint is on the spine, the geodesic is the ordinary
+segment in the other endpoint's page. If both are on the spine it is the spine
+segment. These standard open-book metric and geodesic descriptions are
+background, as in \cite{hotz}; the formalization uses their explicit coordinate
+segment rules, rather than constructing a new metric quotient.
+
+A family $C_i\subset H_i$ represents a geodesically convex subset precisely
+when each $C_i$ is ordinarily convex, all zero-height sections agree, and it
+contains (2) for every pair of its positive-height points on different pages.
+Indeed, a geodesic's spine crossing and its two page segments then belong to
+the family; necessity follows by considering those same geodesics.
+This criterion is the definition \texttt{BookConvex} in the code. It contains
+no finite-generation or closure hypothesis.
+
+Open books are orthant spaces: split each spine coordinate into its two signed
+rays and take the product with $T_k$. Restricting the spine to
+$\R^d_{\geq0}$ gives the orthant space whose compatibility complex is a simplex
+joined with $k$ isolated vertices. The restriction is convex, since the spine
+coordinates interpolate linearly along every geodesic. Thus the results also
+apply in this nonnegative-spine orthant model, including the familiar
+codimension-one local book geometry in tree space. Applying a local model
+requires that the relevant geodesics remain in that model.
+
+\section{The finite generator formula}
+Let the input be $m$ points $p_a=(x_a,r_a)_{i_a}$, $r_a\geq0$. Duplicates are
+allowed. Put
+\begin{align*}
+ S_i&=\{(x_a,r_a):i_a=i\}\cup\{(x_a,0):r_a=0\},\\
+ X&=\{c(p_a,p_b):i_a\ne i_b,\ r_a>0,\ r_b>0\},\\
+ Z&=\{(x_a,0):r_a=0\}\cup X,\\
+ G_i&=S_i\cup X,\qquad P_i=\conv(G_i).
+\end{align*}
+The sets are coordinate sets, so repeated generators are discarded. Crossings
+are symmetric; it suffices to enumerate unordered pairs in an implementation.
+The Lean cardinal bound uses ordered pairs for convenience.
+
+\begin{theorem}[Exact hull and spine formulas]\label{thm:formula}
+For every finite input in $B_{d,k}$,
+\[
+ \gconv\{p_a:a=1,\ldots,m\}\cap H_i=P_i,
+ \qquad
+ P_i\cap(\R^d\times\{0\})=\conv(Z).                    \tag{3}
+\]
+In particular, no limit operation or extra spine generator is necessary.
+\end{theorem}
+
+The following elementary identity is the main step. It is useful in arbitrary
+spine dimension and does not rely on ordering scalar spine coordinates.
+
+\begin{lemma}[Crossing a convex mixture]\label{lem:mix}
+Let $p=(x,r)$, $u=(z,t)$ and $q=(y,s)$, with $r,t\geq0$, $s>0$.
+If $a,b\geq0$ and $a+b=1$, then
+\[
+ c(ap+bu,q)=
+ \frac{a(r+s)}{ar+bt+s}\,c(p,q)+
+ \frac{b(t+s)}{ar+bt+s}\,c(u,q).                         \tag{4}
+\]
+The two coefficients are nonnegative and sum to one.
+\end{lemma}
+\begin{proof}
+Every denominator is positive. Substituting (2), the first coordinate on both
+sides is $[s(ax+bz)+(ar+bt)y]/(ar+bt+s)$, and both heights are zero.
+The coefficient sum is $[ar+bt+(a+b)s]/(ar+bt+s)=1$.
+\end{proof}
+
+\begin{lemma}[Lifting the crossing test]\label{lem:lift}
+Let $A,B\subset\R^d\times\R_{\geq0}$ and let $Q$ be convex.
+Suppose all zero-height points of $A\cup B$ belong to $Q$, and
+$c(p,q)\in Q$ whenever $p\in A,q\in B$ have positive height.
+Then $c(p,q)\in Q$ for all $p\in\conv(A)$ and
+$q\in\conv(B)$ with $q$ of positive height.
+\end{lemma}
+\begin{proof}
+For fixed positive-height $q$, (4) shows that
+\[
+ \{p:r_p\geq0,\ c(p,q)\in Q\}
+\]
+is convex. For a fixed positive-height generator $p\in A$, apply this
+observation to $B$ after interchanging the arguments of $c$.
+A zero-height generator $q$ causes no difficulty: $c(p,q)=q\in Q$.
+This gives the crossing property between positive-height generators of $A$
+and positive-height points of $\conv(B)$. A zero-height generator of $A$
+satisfies $c(p,q)=p\in Q$. Apply the observation a second time to $A$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:formula}]
+Every point in $Z$ lies in the geodesic hull: it is either an input point or a
+crossing of a geodesic between two inputs. Therefore each $P_i$ is contained
+in the hull, by ordinary convexity within a page.
+
+For the reverse inclusion, first observe that every generator has nonnegative
+height, and the zero-height generators of $G_i$ lie in $Z$. A convex
+combination of nonnegative heights is zero only if each point receiving
+positive weight has zero height. It follows that the zero-height section of
+$P_i$ is contained in $\conv(Z)$. The reverse inclusion holds because
+$Z\subseteq G_i$, so the sections of all $P_i$ agree.
+
+For $i\ne j$, the positive-height generators in $G_i$ and $G_j$ are original
+sample points on those pages. Their crossing belongs to $X\subseteq Z$.
+Apply Lemma~\ref{lem:lift} with $A=G_i$, $B=G_j$ and $Q=\conv(Z)$.
+Thus every required cross-page crossing of hull points belongs to the common
+spine section. The family $(P_i)$ is geodesically convex, contains all inputs,
+and hence contains their geodesic hull. This proves both equalities.
+\end{proof}
+
+\section{Finite termination and exact computation}
+Let $g(S)$ be the union of all geodesics with both endpoints in $S$, including
+constant geodesics. Define $g^0(S)=S$ and $g^{n+1}(S)=g(g^n(S))$.
+
+\begin{theorem}[Finite iteration bounds]\label{thm:depth}
+Each point in $P_i$ belongs to $g^{1+|G_i|}(S)$. Uniformly,
+\[
+ g^N(S)=\gconv(S),\qquad
+ N=\min\{d+3,\ 1+m+m^2\}.                              \tag{5}
+\]
+Every later iterate equals the same hull.
+\end{theorem}
+\begin{proof}
+All generators lie in $g(S)$. A Euclidean polytope with $r$ vertices already
+present in one page at stage $n$ is contained in stage $n+r$: induct on $r$,
+expressing the hull of an inserted point and a nonempty finite set as the
+union of segments from that point to the smaller hull. The empty and
+singleton cases are immediate. This conservative induction proves the first
+claim. Since $|S_i|\leq m$ and $|X|\leq m^2$, it also gives the second bound.
+
+By Carath\'eodory's theorem, a point of $P_i\subset\R^{d+1}$ lies in the
+ordinary convex hull of at most $d+2$ generators. Apply the same induction
+starting at stage one to obtain stage $d+3$. Both bounds hold, so their minimum
+does. Every iterate is contained in the geodesic hull, and that hull is fixed
+by $g$; thus equality persists.
+\end{proof}
+
+\begin{theorem}[Polyhedral description and membership]\label{thm:lp}
+Each page hull has at most $m+m^2$ listed generators, is compact and closed,
+and membership in it is equivalent to the finite linear system
+\[
+ w_z\geq0\quad(z\in G_i),\qquad
+ \sum_{z\in G_i}w_z=1,\qquad
+ \sum_{z\in G_i}w_z z=p.                               \tag{6}
+\]
+The common spine hull is a face of every nonempty page hull.
+The page hulls, together with their faces, form a finite polyhedral complex.
+Their union in the open book is compact and closed.
+\end{theorem}
+\begin{proof}
+The generator count was proved above. Equation (6) is the finite convex-hull
+membership theorem. A finite convex hull in finite-dimensional Euclidean
+space is compact. Its zero-height section is the exposed face minimizing
+height, and Theorem~\ref{thm:formula} identifies the same face in every page.
+Distinct pages meet only in the spine. Finite gluing therefore gives the
+stated complex and a compact hull.
+
+More concretely, embed the book in $\R^d\times\R^k$ by
+$(x,r)_i\mapsto(x,re_i)$. The formalization proves compactness and closedness
+of the finite union of embedded page hulls. This embedding has the same
+topology as the book length metric: (1) gives
+$\|u-v\|\leq d_B(u,v)\leq\sqrt2\|u-v\|$.
+The finite-generator representation and compactness claims are proved in
+Lean; the conventional face-complex terminology and the elementary metric
+identification above are interpretations of those coordinate statements.
+\end{proof}
+
+For rational inputs, all generators are rational and can be constructed in
+$O(m^2d)$ arithmetic operations. The denominator of a crossing is a sum of
+two input heights, so output bit lengths are polynomial in input bit length.
+Equation (6) has at most $m+m^2$ variables and $d+2$ equality rows. It is a
+polynomial-size exact LP representation, without enumerating polytope facets.
+We use the standard polynomial-time rational-LP result \cite{khachiyan} only
+as computational background; no general LP solver is formalized here.
+
+The accompanying script constructs these generators using rational arithmetic,
+exports the exact LP, and checks feasible barycentric certificates or
+infeasible Farkas certificates exactly. Its small reference membership solver
+enumerates candidate bases and is exponential in dimension; the polynomial
+algorithmic claim concerns solving (6) by a general rational LP algorithm,
+not that reference enumerator.
+
+\section{Example and boundary of the result}
+Take three pages, a two-dimensional spine, and
+\[
+ p_1=((0,0),1)_1,\quad p_2=((2,0),1)_2,\quad
+ p_3=((0,2),1)_3.
+\]
+The three spine generators are $(1,0,0)$, $(0,1,0)$ and $(1,1,0)$.
+Each page hull is the tetrahedron spanned by its one input point and this
+spine triangle. In particular, the geodesic triangle is three-dimensional,
+and taking only the original three geodesic segments misses its interior.
+This also illustrates why a scalar maximum-spine-height argument from the
+one-dimensional-spine case is inadequate in higher dimensions: the entire
+spine polytope must be retained.
+
+The proof uses that every cross-page geodesic meets a single common spine,
+and that the crossing is the projective average (2). There is no corresponding
+argument here for two separate branching factors or for geodesics that pass
+through several different singular faces. Extending finite closure to such
+spaces remains open in this package.
+
+\section{Formalization and reproducibility}
+The project is pinned to Lean and Mathlib \texttt{v4.37.0-rc1}.
+\texttt{Defs.lean} contains the sample, crossing, generator, convex-family,
+geodesic-hull and iteration definitions. The independent Palomar Challenge
+contains a synchronized copy of these definitions and imports no project
+proof module. Its Solution imports the proved library results.
+
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+Paper statement & Lean declaration\\
+\midrule
+Lemma~\ref{lem:mix} & \texttt{crossing\_mix}\\
+Lemma~\ref{lem:lift} & \texttt{crossing\_two\_hulls}\\
+Theorem~\ref{thm:formula} & \texttt{hull\_formula}, \texttt{spine\_formula}\\
+Theorem~\ref{thm:depth} & \texttt{local\_depth}, \texttt{finite\_termination},\\
+ & \texttt{dimension\_termination}\\
+Theorem~\ref{thm:lp} & \texttt{generator\_card\_bound}, \texttt{hull\_membership\_lp},\\
+ & \texttt{page\_hull\_compact}, \texttt{embedded\_hull\_closed}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The only admitted statements are the intended targets in the standalone
+Challenge file. Library and Solution files contain neither proof holes nor
+new axioms. This is a source-reviewed draft, not a kernel-verified result:
+Lean compilation, elaboration, axiom printing, and the Palomar comparator
+have not been run. Exact rational computational checks supplement the
+mathematical proof but do not replace kernel checking.
+
+\begin{thebibliography}{9}
+\bibitem{lin}
+B.~Lin, B.~Sturmfels, X.~Tang and R.~Yoshida,
+\emph{Convexity in tree spaces}, SIAM J. Discrete Math. 31 (2017), 2015--2038.
+\href{https://doi.org/10.1137/16M1079841}{doi:10.1137/16M1079841}.
+Primary preprint: \url{https://arxiv.org/abs/1510.08797}.
+\bibitem{takazawa}
+Y.~Takazawa and T.~Sei,
+\emph{Maximum likelihood estimation of log-concave densities on tree space},
+Statistics and Computing 34 (2024), 84.
+\href{https://doi.org/10.1007/s11222-024-10400-0}{doi:10.1007/s11222-024-10400-0}.
+\bibitem{lubiw}
+A.~Lubiw, D.~Maftuleac and M.~Owen,
+\emph{Shortest paths and convex hulls in 2D complexes with non-positive curvature},
+Computational Geometry 89 (2020), 101626.
+\href{https://doi.org/10.1016/j.comgeo.2020.101626}{doi:10.1016/j.comgeo.2020.101626}.
+\bibitem{hotz}
+T.~Hotz, S.~Huckemann, H.~Le, J.~S.~Marron, J.~C.~Mattingly,
+E.~Miller, J.~Nolen, M.~Owen, V.~Patrangenaru and S.~Skwerer,
+\emph{Sticky central limit theorems on open books},
+Ann. Appl. Probab. 23 (2013), 2238--2258.
+\href{https://doi.org/10.1214/12-AAP899}{doi:10.1214/12-AAP899}.
+\bibitem{khachiyan}
+L.~G.~Khachiyan, \emph{A polynomial algorithm in linear programming},
+Dokl. Akad. Nauk SSSR 244 (1979), 1093--1096.
+\url{https://www.mathnet.ru/eng/dan42319}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,13 @@
+# Source audit
+
+- Tandy J. Warnow, *Constructing phylogenetic trees efficiently using compatibility criteria*, NZ Journal of Botany 31(3), pp. 239–248 (1993), Discussion and open problems, pp. 245–246. The author asks for a guarantee, defined in the preceding paragraph as exact optimality or a factor of the optimum, for incremental taxon addition on tree-like data. The manuscript states guarantees for a precise minimum-change graft rule and explicit notions of tree-likeness. [Version of record](https://doi.org/10.1080/0028825X.1993.10419501) · [Author PDF](https://tandy.cs.illinois.edu/warnow-nzbotany.pdf)
+- The PAUP* manual p. 165 gives the fixed-step greedy placement rule and discusses its limitations. The PHYLIP documentation also discusses local rearrangements and tie behavior. The manuscript concerns best score over edge grafts, with ties allowed and topology preserved between arrivals. [PAUP* manual](https://phylosolutions.org/paup-documentation/paupmanual.pdf#page=187) · [PHYLIP documentation](https://csbf.stanford.edu/phylip/tree.html)
+- Imase and Waxman, SIAM J. Discrete Math. 4(3), pp. 369–384, give logarithmic guarantees and a lower bound for a dynamic Steiner model that preserves previously selected edges. The ancestor labels in the phylogenetic rule can be reassigned for each candidate, so this lower bound alone does not imply the proposed unbounded-ratio result. [Primary paper](https://doi.org/10.1137/0404033)
+- Alon, Chor, Pardi and Rapoport, IEEE/ACM TCBB 7(1), pp. 183–187, Sections I–III, show that the binary MP objective is minimum Steiner cost in the Hamming cube. They give an offline approximation approaching 1.55 by combining optimal small components. The Prim result here changes the order within the original graft-only heuristic. [Primary paper](https://doi.org/10.1109/TCBB.2008.13) · [Author manuscript](https://web.math.princeton.edu/~nalon/PDFS/acpr18.pdf)
+- Sridhar, Dhamdhere, Blelloch, Halperin, Ravi and Schwartz, IEEE/ACM TCBB 4(4), pp. 561–571, Sections 1 and 4, give a fixed-parameter method for optimal binary near-perfect reconstruction by excess mutations. Their bound concerns a different reconstruction algorithm. [Primary paper](https://doi.org/10.1109/TCBB.2007.1070) · [Author manuscript](https://www.contrib.andrew.cmu.edu/~ravi/tcbb07.pdf)
+
+Repository and open/closed PR checks found no earlier answer to
+this exact ID. PR #1291 concerns exact near-perfect reconstruction with
+bounded recurrent-state support. PR #1616 concerns improving a starting
+tree with TBR neighborhoods. Both differ from a guarantee for
+successive topology-preserving additions.

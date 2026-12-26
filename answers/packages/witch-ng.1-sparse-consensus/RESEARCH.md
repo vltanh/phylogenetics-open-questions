@@ -1,0 +1,7 @@
+# Sparse consensus
+
+Positive-coordinate induction gives endpoint attainment and the rectangle identity. Preferred selects the last maximizing row on the boundary column if one exists and the earliest maximizing row otherwise, breaking the latter tie by greatest column. The effective weight subtracts the dense northwest score from the extended candidate. The sparse labels equal the ordinary labels with these weights. The diagonal and positive up guards reproduce numeric traceback. Chain length controls the discrepancy on both competing chains.
+
+The union of the selected partial matchings has at most $k\min(n,m)$ cells. Even a single chain can have a distinct prefix optimum at each cell. Delaying all updates for a row prevents reuse of the same query residue. Removing a zero-weight key before column compression can change a traceback tie.
+
+All supplied columns participate in compression, including nonpositive keys. The support bound follows from the strict input matchings. The sparse updates are delayed until the whole row has been queried. Under gradual underflow and finite candidate sums a positive diagonal remains positive even when its increment is absorbed. The fixed-map comparison needs the same rounding. The upstream solver, the paired assignment check and independently built control agree on the recorded workloads. The largest ensemble shows little change in overall time and some paired slowdowns.

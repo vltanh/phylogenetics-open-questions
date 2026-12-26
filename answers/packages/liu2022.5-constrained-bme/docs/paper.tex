@@ -1,0 +1,123 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\BME}{\mathrm{BME}}
+\title{An efficient constrained BNNI search for ASTRID and hardness of exact optimization}
+\author{The-Anh Vu-Le}
+\date{Research draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A binary refinement of a prescribed unrooted backbone can be improved by applying balanced nearest-neighbor interchanges only at its added edges. This gives exactly the legal neighborhood, and the feasible graph is the Cartesian product of the nearest-neighbor graphs at the original vertices. A relative acceptance threshold gives a polynomial-time constrained local search. Finding a globally minimum balanced minimum-evolution refinement is NP-hard even for backbones of maximum degree four and distances obtained from an explicit list of complete unweighted binary gene trees. The reduction uses an integer representation lemma for average internode distances.
+\end{abstract}
+
+\section{Question and setting}
+Liu and Warnow~\cite[Section 7, p.~676]{liu} ask whether the FastME stage of ASTRID can efficiently enforce a user-defined constraint, including during nearest-neighbor interchange (NNI). This is catalogue question \texttt{liu2022.5}, repeated in Liu's dissertation~\cite[Chapter 4, p.~61]{thesis}.
+
+In the authors' definition a backbone $S$ is a possibly multifurcating unrooted tree on the entire taxon set $X$. The answer must be a binary tree $T$ on $X$ that displays every split of $S$. Assume $n=|X|\ge3$ and that degree-two vertices have been suppressed. Every run refines its input constraint, which may contain incorrect splits. Consistency under the multispecies coalescent uses the source's additional assumption that $S$ is a contraction of the true unrooted species tree.
+
+ASTRID~\cite{astrid} first estimates the average internode distances across gene trees, then uses FastME~\cite{fastme} with a balanced minimum evolution (BME) criterion. We use complete gene trees when specifying the input to the estimator and the hardness result. A nonnegative symmetric matrix $D$ with zero diagonal is enough for the constrained search itself. With $k_T(x,y)$ the number of internal vertices on the path between two leaves, the Pauplin objective is
+\[
+ B_D(T)=\sum_{x<y}D_{xy}2^{-k_T(x,y)}.
+\]
+The proof here uses standard BNNI updates~\cite{desper02,desper04}. Constrained ASTRAL~\cite{rabiee} uses the same backbone constraint and a quartet objective. NJst-J~\cite{liu} uses the same average internode distance with constrained neighbor joining. The taxonomic NJ method of Munch, Boomsma, Willerslev, and Nielsen~\cite{taxnj} is another constrained joining heuristic, and constNJ~\cite{constnj} bounds pairwise rSPR distances between different fitted trees. Neither joining objective or constraint gives the protected-edge BNNI algorithm below. The clade faces of Haws, Hodge, and Yoshida~\cite[Section 2.4]{haws} hold the topology inside specified disjoint clades fixed and vary the topology connecting them. Here the connecting topology can be fixed while the resolutions inside clades vary and interact. Fiorini and Joret~\cite{fiorini} prove metric BME hardness for unrestricted topologies. Our proof adds both the degree-four constraint and the explicit gene-list restriction.
+
+\section{Constrained nearest-neighbor interchanges}
+\begin{theorem}[Legal moves and feasible graph]\label{thm:graph}
+In a binary refinement $T$ of $S$, both NNIs centered on an added edge are legal. Neither NNI centered on an original internal edge of $S$ is legal. The feasible NNI graph is the Cartesian product, over internal vertices $v$ of $S$, of the unconstrained NNI graphs on the $d_S(v)$ incident ports. In particular it is connected and has $2\sum_v(d_S(v)-3)$ neighbors at every vertex.
+\end{theorem}
+\begin{proof}
+Each NNI replaces exactly its central split and preserves all other splits: locally the four nonempty sides $A,B,C,D$ are rearranged from $AB|CD$ to $AC|BD$ or $AD|BC$. The two new splits differ from the original. This proves the legality test. Contracting in $T$ all added edges gives the unique leaf-labeled tree displaying the resulting split system, namely $S$. Each contracted fiber has incident ports corresponding to the edges at one $v\in S$. Replacing its outside components by leaves gives a binary tree on these ports. Conversely, gluing arbitrary port trees by the edges of $S$ gives a refinement; the cut and glue operations are inverse. Every legal NNI stays inside one fiber and changes only that port tree by one NNI, and every such change is legal. This is the Cartesian product. For connectedness of each factor, take a target cherry and bring its leaves together by successive NNIs along their path; each interchange shortens the distance by one. Contract the cherry, repeat inductively, and lift the resulting path back without disturbing it. Each port tree has $d_S(v)-3$ internal edges and each gives two distinct moves.
+\end{proof}
+
+A feasible seed can be built in $O(n)$ operations by expanding each port star to a binary tree and maintaining a mark on the edges joining the expansions. Perform the standard FastME-style BNNI search and skip each marked center. If an incident marked edge is moved with a component, its mark travels with it. This adds a constant-time test for each candidate center and at most a constant number of mark operations per move, with no comparisons of whole split sets. An SPR step would need its own check and is not included.
+
+For a direct running-time bound, define $D_{AB}$ as the average of $D_{xy}$ over $x\in A,y\in B$, where each choice of leaf follows independently an equal split at each branching vertex from the attachment point within its branch. In an NNI these distributions stay the same. For the move $AB|CD\mapsto AC|BD$ the objective change is
+\begin{equation}\label{eq:delta}
+ \Delta=\tfrac14(D_{AC}+D_{BD}-D_{AB}-D_{CD}).
+\end{equation}
+Indeed a path between sides paired at a common endpoint contributes the two branch probabilities times $1/2$, while an opposite-side path uses $1/4$. Distances within a side and the remaining two between-side terms cancel. The other move exchanges $C,D$ in the new pairing. The formula is the balanced update of Desper and Gascuel~\cite{desper04}. Average distances between pairs of disjoint directed branches can be cached over at most $O(n^2)$ ordered branch pairs and computed by averaging over the two child branches until reaching leaves. Thus a complete legal sweep costs $O(n^2)$ arithmetic operations by direct memoization. A FastME-style optimized cache can use the same legality test and score updates as its unconstrained version.
+
+\begin{theorem}[Relative local search]\label{thm:relative}
+Let $0<\varepsilon<1$ and let the nonnegative input matrix contain at least one positive entry, with smallest positive entry $D_{\min}$ and largest entry $D_{\max}$. Starting from a feasible tree, accept any legal move with new score strictly below $(1-\varepsilon)$ times the current score, and stop when none exists. The output is feasible and every legal neighbor has score at least $(1-\varepsilon)$ times its score. The number of accepted moves is at most
+\[
+ \varepsilon^{-1}\bigl((n-2)\log 2+\log(nD_{\max}/(2D_{\min}))\bigr).
+\]
+The all-zero matrix returns the seed. For rational input and a rational tolerance this gives polynomial running time in the input size and $1/\varepsilon$.
+\end{theorem}
+\begin{proof}
+For fixed $x$, following a branch fairly from the first internal vertex reached from $x$ ends at $y\ne x$ with probability $2^{-k_T(x,y)}$, so these coefficients sum to one. Hence every score is at most $nD_{\max}/2$. A pair realizing $D_{\min}$ has at most $n-2$ internal path vertices, so every score is at least $2^{-(n-2)}D_{\min}>0$. After $t$ accepted moves the score is at most $(1-\varepsilon)^t nD_{\max}/2$. The lower bound and $(1-\varepsilon)^t\le e^{-\varepsilon t}$ give the result. Each rational tree score is a sum of input terms with dyadic factors of exponents $O(n)$. Their exact bit lengths and the logarithm of the positive entry ratio are polynomial in the input length. The branch averages and move tests can likewise be evaluated with exact rational arithmetic of polynomial bit length. The mark rule proves feasibility throughout.
+\end{proof}
+
+The search also admits any prescribed move cap if a fixed work budget is needed. The unrestricted number of strictly improving steps to reach an exact NNI local optimum has no polynomial bound in this analysis. An exact global search can enumerate $\prod_v(2d_S(v)-5)!!$ port-tree choices, so it is fixed-parameter tractable in $\sum_v(d_S(v)-3)$, including polynomial time for a fixed total number of missing splits. The score generally couples the choices at different ports, as the next section demonstrates.
+
+\begin{corollary}[MSC consistency with a consistent seed]\label{cor:msc}
+For complete independent true gene trees under the MSC on a positive-length binary species tree, use NJst-J with the given backbone as the seed. If the backbone is valid, the relative search is a statistically consistent constrained ASTRID estimator. The same conclusion holds with any fixed cap on the number of strictly improving moves.
+\end{corollary}
+\begin{proof}
+The source's NJst-J consistency result~\cite[Theorem 2]{liu} gives the correct starting topology with probability tending to one. Also the complete internode matrix converges componentwise to a positive-internal-edge additive matrix for the true unrooted species tree. The unweighted edge counts of Allman, Degnan, and Rhodes~\cite[Theorem 4.2]{star} differ from internode counts by one per pair, which leaves BME rankings unchanged. BME uniquely minimizes that limiting matrix at the true topology~\cite{desper04}. The number of candidate trees is finite and their scores are continuous in the matrix, so the true topology uniquely minimizes the empirical BME score with probability tending to one. The two high-probability events can be intersected without an independence assumption. On that intersection no accepted move leaves the true topology. This conclusion does not require a consistency claim for BNNI from arbitrary seeds.
+\end{proof}
+
+\section{Exact constrained BME is NP-hard at degree four}
+\begin{theorem}[Exact optimization from complete gene lists]\label{thm:hard}
+Deciding if a binary refinement of a prescribed backbone has BME score at most a given rational threshold is NP-complete even when all internal backbone degrees are three or four, and the distance input is the mean of an explicitly listed collection of complete unweighted binary gene trees, with repetitions allowed. In particular, maximum degree four alone does not make exact constrained BME polynomial unless $\mathrm{P}=\mathrm{NP}$.
+\end{theorem}
+\begin{proof}[Reduction to the internode-mean lemma below]
+Let $G$ be a simple MaxCut instance on $r\ge3$ vertices~\cite{maxcut}. Make a fixed binary backbone with $r$ designated leaves and enough dummy leaves that replacing each designated leaf by three new leaves yields $n=2^b\ge8$ leaves. Take the least such power of two at least $3r$. The backbone before replacement has $r+n-3r$ leaves. It can be made with diameter $O(\log n)$ by joining two recursively balanced rooted halves. At each designated leaf replace that vertex by a degree-four vertex with the previous backbone edge as its port and three incident actual leaves $a_i,b_i,c_i$. Resolving it pairs the port with exactly one actual leaf. This gives three states. The leaf paired with the port has a path weight $1/2$ to the port and the other two have weight $1/4$; these count local internal vertices only.
+
+For each graph edge $ij$, let $h_{ij}$ be the number of fixed backbone internal vertices on the path between the two block ports, excluding the blocks themselves. Set
+\[
+ D_{a_i a_j}=D_{b_i b_j}=2^{h_{ij}}.
+\]
+Let $W$ be the sum of these entries taken once per unordered pair and set $D_{a_i b_i}=M=4W+1$ for each $i$. Every other off-diagonal entry is zero. These integers are polynomially bounded because $h_{ij}=O(\log n)$. In the state where $c_i$ pairs with the port, $a_i,b_i$ are a cherry and their penalty is $M/2$. The other two states give penalty $M/4$. Changing from the former to either latter state reduces local penalty by $M/4$, leaves every other penalty unchanged, and can increase the total inter-block contribution by at most $W$. The change is a legal NNI. Hence no optimum uses the state with $c_i$ at the port.
+
+In the remaining two states, $a_i,b_i$ project to the port with probabilities $(1/2,1/4)$ or $(1/4,1/2)$. Along the fixed path, the coefficient $2^{-h_{ij}}$ cancels the assigned $2^{h_{ij}}$. When the states agree the edge $ij$ contributes $1/4+1/16=5/16$, and when they differ it contributes $1/8+1/8=1/4$. The full score is
+\begin{equation}\label{eq:maxcut}
+ \frac{rM}{4}+\frac{5|E(G)|-|\mathrm{Cut}|}{16}.
+\end{equation}
+Thus the minimum score encodes the maximum cut, with a threshold obtained from the requested cut size by the same formula. The construction also gives a metric hardness instance by adding a common off-diagonal constant at least $\max D$, which satisfies triangle inequalities and increases every candidate score by the same amount.
+
+Apply Lemma~\ref{lem:lift} to the constructed $D$. Its explicit gene list, polynomial in this instance size, has mean $c\mathbf1+\lambda D$ off the diagonal with $\lambda>0$. Every BME score is transformed to $cn/2+\lambda B_D(T)$ by the row-sum identity above, so the transformed threshold is computable exactly. Each binary tree certificate is checked by comparing splits and computing exact dyadic Pauplin weights and rational averages in polynomial time. This gives NP-completeness for the original, uncompressed input.
+\end{proof}
+
+\begin{lemma}[Integer perturbations of complete internode means]\label{lem:lift}
+Let $n=2^b\ge8$ and let $D$ be a symmetric integer off-diagonal vector, with $H=\max_{x<y}|D_{xy}|$. One can construct a nonempty list of $m$ complete unweighted binary gene trees of length polynomial in $n$ and $1+H$ whose mean internode matrix is $c\mathbf1+2(n-4)(n-5)D/m$ for some rational $c$. The list and $c$ can be computed in time polynomial in $n$ and $1+H$.
+\end{lemma}
+\begin{proof}
+Let $v(R)$ be the off-diagonal path distances of an unweighted gene tree $R$, with one subtracted from each pair to count internal vertices. We first express $2(n-4)(n-5)D$ as a signed integer combination of differences of two such vectors. Use $E_{ij}=E_{ji}$ for the vector supported on unordered pair $ij$. Three constructions suffice.
+
+\textit{Total.} For an unweighted tree the sum of its edge-path distances equals $\sum_e s_e(n-s_e)$, where $s_e$ is the leaf count on one side of $e$. Subtracting one from every pair does not affect differences. An NNI with four components of sizes $1,2,1,n-4$ replaces central side size $3$ by $2$ when the singleton sides become paired. The difference $H_0$ of the original and changed vectors has total $3(n-3)-2(n-2)=n-5$.
+
+\textit{Rows.} For any $i\ne j$, put $i$ in an end cherry of an unweighted caterpillar and $j$ at the next internal vertex. The paths from $i$ to the other leaves are one edge longer than those from $j$ except to the cherry partner of $i$, where the distance is one less. The mutual pair contributes equally. The row-sum difference is $(n-3)-1=n-4$. Swapping labels $i,j$ therefore gives a difference $H_{ij}$ with row-sum vector $(n-4)(e_i-e_j)$, where $e_i$ is the $i$th unit row vector.
+
+\textit{Zero-row terms.} In a four-leaf clade with two cherries at equal depths, switching the cherries from $ik,jl$ to $ij,kl$ gives a difference (first vector minus second) of
+\[
+ 2(E_{ij}+E_{kl}-E_{ik}-E_{jl}).
+\]
+All outside distances are unchanged because the four leaves have equal attachment depth.
+
+Set $s=\sum_{i<j}D_{ij}$ and $D_0=(n-5)D-s H_0$, so $D_0$ has total zero. Write $r_i$ for its row sums and fix a reference $q$. Then $D_1=(n-4)D_0-\sum_{i\ne q}r_iH_{iq}$ has zero row sums. To express $D_1$ in integral four-leaf terms, pick another reference $p\ne q$ and eliminate each entry $ij$ with $i,j\notin\{p,q\}$ by subtracting the corresponding multiple of $E_{ij}+E_{pq}-E_{ip}-E_{jq}$. Remaining entries in rows $i\notin\{p,q\}$ have the form $ip=A_i$ and $iq=-A_i$. The zero sums for rows $p,q$ then imply both $pq=0$ and $\sum_i A_i=0$. With $t$ a fixed leaf outside $\{p,q\}$, the remainder is $\sum_{i\notin\{p,q,t\}} A_i(E_{ip}+E_{tq}-E_{iq}-E_{tp})$. All coefficients have polynomial magnitude in $n$ and $1+H$: the total and row steps use sums of polynomially many entries bounded by $n$ times a current coefficient, and each elimination adds at most $O(n^2)$ updated terms to any single entry, with no change to a still-uneliminated non-reference pair. Clearing the factor of two in the four-leaf differences yields the stated signed integer representation with polynomially many terms.
+
+Identify the taxa with $\mathbb F_{2^b}$. The $n(n-1)$ permutations $x\mapsto ax+b$ with $a\ne0$ send any ordered pair of distinct taxa to all such ordered pairs exactly once. Thus relabeling any particular gene tree by all these permutations gives a list with constant component sum. For each term $z(v(R^+)-v(R^-))$ in the signed representation, reverse the two trees if $z<0$. Take $|z|$ copies of the relabeling list for the tree with negative sign. In each copy replace the identity-labeled negative tree by the corresponding positive tree. Its component sum now differs from a uniform vector by exactly the desired difference. Concatenating the lists gives $mc\mathbf1+2(n-4)(n-5)D$. An unchanged orbit can be included if the representation is empty. The field can be implemented by searching binary polynomials of degree $b$ for an irreducible one and testing all possible factors up to degree $b/2$, taking time polynomial in $n=2^b$. The orbit size, repetition counts and cost of listing the resulting trees are polynomial in $n$ and $1+H$. The MaxCut reduction uses polynomially bounded $H$, so it does not rely on exponentially many genes encoded by binary multiplicities.
+\end{proof}
+
+\begin{thebibliography}{15}
+\bibitem{liu} B. Liu and T. Warnow. Scalable species tree inference with external constraints. \emph{J. Comput. Biol.}, 29:664--678, 2022. \href{https://doi.org/10.1089/cmb.2021.0543}{doi:10.1089/cmb.2021.0543}.
+\bibitem{thesis} B. Liu. Efficient and scalable algorithms for phylogenomics and overlapping communities. PhD dissertation, University of Illinois Urbana-Champaign, 2024. \href{https://www.ideals.illinois.edu/items/132609}{Illinois IDEALS 132609}.
+\bibitem{astrid} P. Vachaspati and T. Warnow. ASTRID: accurate species trees from internode distances. \emph{BMC Genomics}, 16(Suppl 10):S3, 2015. \href{https://doi.org/10.1186/1471-2164-16-S10-S3}{doi:10.1186/1471-2164-16-S10-S3}.
+\bibitem{fastme} V. Lefort, R. Desper, and O. Gascuel. FastME 2.0: a comprehensive, accurate, and fast distance-based phylogeny inference program. \emph{Mol. Biol. Evol.}, 32:2798--2800, 2015. \href{https://doi.org/10.1093/molbev/msv150}{doi:10.1093/molbev/msv150}.
+\bibitem{desper02} R. Desper and O. Gascuel. Fast and accurate phylogeny reconstruction algorithms based on the minimum-evolution principle. \emph{J. Comput. Biol.}, 9:687--705, 2002. \href{https://doi.org/10.1089/106652702761034136}{doi:10.1089/106652702761034136}.
+\bibitem{desper04} R. Desper and O. Gascuel. Theoretical foundation of the balanced minimum evolution method of phylogenetic inference and its relationship to weighted least-squares tree fitting. \emph{Mol. Biol. Evol.}, 21:587--598, 2004. \href{https://doi.org/10.1093/molbev/msh049}{doi:10.1093/molbev/msh049}.
+\bibitem{rabiee} M. Rabiee and S. Mirarab. Forcing external constraints on tree inference using ASTRAL. \emph{BMC Genomics}, 21(Suppl 2):218, 2020. \href{https://doi.org/10.1186/s12864-020-6607-z}{doi:10.1186/s12864-020-6607-z}.
+\bibitem{taxnj} K. Munch, W. Boomsma, E. Willerslev, and R. Nielsen. Fast phylogenetic DNA barcoding. \emph{Phil. Trans. R. Soc. B}, 363:3997--4002, 2008. \href{https://doi.org/10.1098/rstb.2008.0169}{doi:10.1098/rstb.2008.0169}.
+\bibitem{constnj} F. A. Matsen. constNJ: an algorithm to reconstruct sets of phylogenetic trees satisfying pairwise topological constraints. \emph{J. Comput. Biol.}, 17:799--818, 2010. \href{https://doi.org/10.1089/cmb.2009.0201}{doi:10.1089/cmb.2009.0201}.
+\bibitem{haws} D. C. Haws, T. L. Hodge, and R. Yoshida. Optimality of the neighbor joining algorithm and faces of the balanced minimum evolution polytope. \emph{Bull. Math. Biol.}, 73:2627--2648, 2011. \href{https://doi.org/10.1007/s11538-011-9640-x}{doi:10.1007/s11538-011-9640-x}.
+\bibitem{fiorini} S. Fiorini and G. Joret. Approximating the balanced minimum evolution problem. \emph{Oper. Res. Lett.}, 40:31--35, 2012. \href{https://arxiv.org/abs/1104.1080}{arXiv:1104.1080}.
+\bibitem{star} E. S. Allman, J. H. Degnan, and J. A. Rhodes. Species tree inference from gene splits by unrooted STAR methods. \emph{IEEE/ACM Trans. Comput. Biol. Bioinform.}, 15:337--342, 2018. \href{https://arxiv.org/abs/1604.05364}{arXiv:1604.05364}.
+\bibitem{maxcut} M. R. Garey, D. S. Johnson, and L. Stockmeyer. Some simplified NP-complete graph problems. \emph{Theor. Comput. Sci.}, 1:237--267, 1976. \href{https://doi.org/10.1016/0304-3975(76)90059-1}{doi:10.1016/0304-3975(76)90059-1}.
+\end{thebibliography}
+\end{document}

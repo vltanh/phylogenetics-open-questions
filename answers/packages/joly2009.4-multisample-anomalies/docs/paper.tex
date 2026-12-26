@@ -1,0 +1,284 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\title{Unequal sampling creates three-species MDC anomalies}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Additional individuals need not improve minimum-deep-coalescence (MDC) species
+tree inference. For the rooted species tree $((A,B),C)$, one sample per species
+has a uniquely correct population optimum, whereas two samples from $A$ and one
+each from $B,C$ can have a uniquely incorrect optimum. We give its complete
+two-parameter phase diagram, a unique critical internal length, and an exact
+positive-length example with cost advantage $7/125$. A count reduction extends
+the construction to arbitrarily many $A$ samples and yields an exact evaluator.
+A separate extension note proves the complete threshold classification for
+sampling counts $(m,1,1)$ at every finite terminal length. The supplied Lean
+proof drafts certify generated finite-merger polynomials, the two-copy phase
+diagram, and arbitrary-count boundary and existence statements. They are
+source-reviewed and have not been compiled or kernel-checked.
+\end{abstract}
+
+\section{Question and conventions}
+Joly and Bruneau asked how sampling more than one sequence per species changes
+anomaly zones \cite{joly}. Their simulations use an unrooted-input gene-tree
+parsimony search, and their discussion also refers to the most-probable-gene-tree
+notion of anomaly. These are different questions once samples are repeated.
+We study a precise restricted version: ordinary \emph{rooted} MDC, applied to
+correctly known gene trees with unequal sampling counts $(m,1,1)$.
+
+For a candidate species cluster $D$, let $k_G(D)$ be the number of maximal
+gene-tree subtrees whose leaves belong to species in $D$. The MDC contribution
+of that cluster is $k_G(D)-1$, the standard extra-lineage formula
+\cite{than-nakhleh,than-rosenberg}. The three candidate rooted species trees
+are denoted $AB=((A,B),C)$, $BC=((B,C),A)$, and $AC=((A,C),B)$.
+Only their one proper internal cluster differs. If terminal-species terms are
+included in MDC, they add the same quantity to every candidate and cancel in
+all comparisons. We report the reduced costs after removing that common term.
+An anomaly here means that some incorrect candidate has strictly smaller
+expected MDC cost than the true tree.
+
+The true species tree is $AB$. Its terminal $A$ population has length $\tau$,
+and its internal $AB$ population has length $t$, in coalescent units. Set
+$a=e^{-\tau}$ and $x=e^{-t}$. Every unordered pair of lineages coalesces at rate
+one; the ancestral root population is unbounded. All main examples have
+$0<a,x<1$. Pendant lengths for the singly sampled species do not affect the
+gene-topology law. They may be chosen to make the species tree ultrametric.
+
+Than and Rosenberg's one-sample theory includes three-species consistency and
+four-lineage MDC anomaly formulas \cite{than-rosenberg}. Our two-copy reduction
+is closely related to that existing quartet calculation: the two $A$ copies
+enter the same terminal population instead of representing two species. We
+credit this antecedent. The arbitrary-count reduction and threshold
+classification are the further claims of this draft. The original question
+remains open for general sampling vectors, equal dense sampling, and the
+unrooted-input procedure.
+
+\section{An exact two-copy phase diagram}
+\begin{theorem}[Generated finite-merger scores]\label{thm:scores}
+With one sample per species, the reduced expected costs are
+\[
+ F_{AB}^{(1)}=\frac{2x}{3},\qquad
+ F_{BC}^{(1)}=F_{AC}^{(1)}=1-\frac{x}{3}.
+\]
+With two $A$ samples and one each from $B,C$, they are
+\begin{align*}
+ F_{AB}&=\frac{2x}{3}+a\left(\frac{x}{3}+\frac{x^3}{6}\right),\\
+ F_{BC}&=1-\frac{x}{3}+a\left(\frac{x}{6}-\frac{x^3}{18}\right),\\
+ F_{AC}&=1-\frac{x}{3}+a\left(\frac23-\frac{x}{6}\right).
+\end{align*}
+Consequently, writing $D(a,x)=F_{AB}-F_{BC}$,
+\begin{align}
+ D(a,x)&=x-1+\frac{ax(3+4x^2)}{18},\label{eq:gap}\\
+ F_{AC}-F_{AB}&=(1-x)\left(1+\frac{a(x^2+x+4)}6\right)>0.
+ \label{eq:third}
+\end{align}
+\end{theorem}
+
+\begin{proof}
+The following finite recursion computes the actual merger-history law used
+in the Lean definitions. With $k$ lineages available, let $\lambda_k=\binom{k}{2}$.
+For a specified sequence of $r$ pair mergers in a population of length $s$,
+followed by no further merger before leaving it, the weight is
+\[
+ W_{k,r}(e^{-s})=
+ \sum_{j=0}^r\frac{e^{-\lambda_{k-j}s}}
+ {\prod_{h=0,\,h\ne j}^r(\lambda_{k-h}-\lambda_{k-j})}.
+\]
+The rates are distinct. Integrating the successive exponential holding times
+gives this divided-difference formula; each specified pair has rate one.
+At the root, use the limit $e^{-s}=0$. Enumerate every allowed unordered pair,
+retain its binary merger tree, and sum its weight times $k_G(D)-1$.
+For the two-copy case, first evolve the two $A$ copies with parameter $a$,
+join $B$ and evolve with parameter $x$, then join $C$ in the root population.
+The finite coefficient calculations give the three displayed polynomials and
+normalization. The one-copy calculation omits the first population.
+The Lean certificate generates these expressions from the recursion rather
+than accepting a table of topology probabilities. Subtraction and factorization
+give \eqref{eq:gap}--\eqref{eq:third}.
+\end{proof}
+
+\begin{theorem}[Complete two-copy classification]\label{thm:phase}
+For $0<a,x<1$, the true tree is strictly anomalous exactly when
+\[
+ D(a,x)>0
+ \quad\Longleftrightarrow\quad
+ a>\frac{18(1-x)}{x(3+4x^2)}.
+\]
+If $D>0$, $BC$ is uniquely optimal. If $D<0$, $AB$ is uniquely optimal.
+If $D=0$, $AB$ and $BC$ tie and $AC$ has strictly larger cost.
+For every $a>0$ there is exactly one $x_*(a)\in(0,1)$ with $D(a,x_*)=0$;
+the anomaly side is $x>x_*(a)$. For fixed $x>0$, $D(a,x)$ strictly increases
+with $a$.
+\end{theorem}
+
+\begin{proof}
+Equation \eqref{eq:third} excludes $AC$, leaving precisely the sign of $D$.
+For $0\le u<v$,
+\[
+ D(a,v)-D(a,u)=(v-u)
+ \left[1+\frac a6+\frac{2a}{9}(v^2+uv+u^2)\right]>0.
+\]
+Moreover, $D(a,0)=-1$ and $D(a,1)=7a/18>0$. Continuity and strict monotonicity
+give the unique root and the stated side of the boundary. The dependence on
+$a$ follows from its positive coefficient $x(3+4x^2)/18$.
+In length coordinates, the critical length is $t_*=-\log x_*$: short internal
+branches are anomalous, while longer terminal branches reduce the contrast.
+\end{proof}
+
+\begin{corollary}[One extra sample reverses the optimum]\label{cor:witness}
+At $a=1/2$ and $x=9/10$, one-sample costs are $(3/5,7/10,7/10)$ in the order
+$(AB,BC,AC)$, while two-copy costs are
+\[
+ \left(\frac{3243}{4000},\frac{3019}{4000},\frac{23}{24}\right).
+\]
+Thus the uniquely incorrect two-copy optimum beats the true tree by $7/125$.
+The terminal and internal lengths are the strictly positive finite numbers
+$\log2$ and $\log(10/9)$.
+\end{corollary}
+\begin{proof}Substitute into Theorems~\ref{thm:scores}--\ref{thm:phase}.\end{proof}
+
+\section{Reduction for arbitrary sample counts}
+Let $K_n(t)$ be the Kingman lineage count started from $n$ lineages, and
+$H_j=\sum_{i=1}^j1/i$. At the end of $A$'s terminal branch, let
+$L=K_m(\tau)$. Conditional on $L=l$, put $n=l+1$ and $K=K_n(t)$.
+Contracting each pure-$A$ terminal subtree preserves every internal cluster
+cost. Three elementary observations then reduce the full gene-tree law to $K$.
+
+First, the maximal pure pieces of the complement of a single leaf are exactly
+the sibling subtrees along that leaf's root path. Hence their number equals
+its depth. In a Kingman tree on $N$ lineages a distinguished leaf has expected
+depth $2(H_N-1)$, because its current lineage participates in the next merger
+with probability $2/j$ when $j$ lineages remain.
+
+Second, conditional on reaching $k$ lineages from $n$, the probability that $B$
+is still singleton is
+$\prod_{j=k+1}^n(j-2)/j=k(k-1)/(n(n-1))$.
+The holding times depend only on lineage counts, so conditioning on the final
+count does not bias these pair choices. For $k\ge2$, a specified pair among
+$k+1$ root lineages is a cherry with probability $2/(3k)$.
+This follows from the recurrence
+$\binom N2q_N=1+\binom{N-2}2q_{N-1}$ and $q_3=1/3$.
+When $k=1$, the singleton event has probability zero.
+
+Third, the root contribution to the expected depths of $B$ and $C$ is equal,
+whereas $B$ has gained $2(H_n-\E H_K)$ expected mergers inside $AB$.
+These observations yield the exact reduced costs
+\begin{align}
+ F_{AB}^{(n)}&=2\E H_{K+1}-3,\nonumber\\
+ F_{BC}^{(n)}&=1-\frac{2(\E K-1)}{3n(n-1)},\label{eq:counts}\\
+ F_{AC}^{(n)}-F_{AB}^{(n)}&=2(H_n-\E H_K).\nonumber
+\end{align}
+Average over $L$ to recover the original sampling scheme. This is a
+genealogy-to-count derivation in ordinary mathematics. Lean proves the generic
+tree-complement identity and scalar recurrence certificates; it does not
+construct the random genealogy or formalize this entire expectation bridge.
+
+For an explicit finite count expression, write $\lambda_j=\binom j2$ and
+$p_{n,k}(z)=\sum_{j=k}^nc_{n,k,j}z^{\lambda_j}$. Start with $p_{1,1}=1$;
+set $p_{n,n}=z^{\lambda_n}$ and, for $k<n$,
+\[
+ c_{n,k,j}=\frac{\lambda_n}{\lambda_n-\lambda_j}c_{n-1,k,j}\quad(j<n),
+ \qquad c_{n,k,n}=-\sum_{j=k}^{n-1}c_{n,k,j}.
+\]
+This is the first-holding-time convolution recurrence. Define
+\begin{align*}
+ \phi_n(k)&=2H_{k+1}-4+\frac{2(k-1)}{3n(n-1)},\\
+ G_m(a,x)&=\sum_{l=1}^mp_{m,l}(a)
+                    \sum_{k=1}^{l+1}p_{l+1,k}(x)\phi_{l+1}(k).
+\end{align*}
+Thus \eqref{eq:counts} identifies $G_m$ with the true-minus-$BC$ MDC contrast.
+The Lean definition uses the same coefficient recursion, with zero terms at
+index zero retained harmlessly.
+
+\begin{theorem}[Arbitrary-count finite certificate]\label{thm:allm}
+Define $b_r=2H_{r+3}-4+2/(3(r+2))$ for $r\ge0$. Then $b_0=0$ and
+\[
+ b_{r+1}-b_r=
+ \frac{2(3r^2+14r+14)}{3(r+2)(r+3)(r+4)}>0.
+\]
+The finite count expression satisfies $G_{r+2}(1,1)=b_{r+1}>0$.
+For every $r\ge0$ there exist $0<a,x<1$ with $G_{r+2}(a,x)>0$.
+Moreover, any nonnegative finite mixture of the $b_r$ is strictly positive
+if some positive-weight term has $r>0$.
+\end{theorem}
+\begin{proof}
+The harmonic-number recurrence gives the displayed difference. Every
+off-diagonal transition row sums to zero at $z=1$, and each diagonal entry
+is one, so the double sum collapses to $b_{r+1}$. The expression
+$e\mapsto G_{r+2}(1-e,1-e)$ is a polynomial, is continuous, and is positive
+at zero. It remains positive for some $0<e<1$, giving $a=x=1-e$.
+Finally, the mixture consists of nonnegative terms with at least one positive
+term. These are the precise arbitrary-count statements supplied in Lean.
+\end{proof}
+
+The separate \href{../EXTENSIONS.md}{extension note} proves more: for every
+$m\ge2$ and every finite $\tau$, there is a unique positive internal threshold
+with exactly the three-way phase behavior of Theorem~\ref{thm:phase}. It uses
+the strictly negative pure-death generator derivative of
+$\E\phi_n(K_n(t))$. This full continuous-time threshold proof is outside the
+claimed Lean scope. The same count recurrence gives the supplied evaluator
+using $O(m^3)$ rational arithmetic operations and $O(m^2)$ working storage;
+bit complexity and stochastic-process equivalence are not Lean claims.
+
+\section{Formalization and checks}
+All implementation proof scripts are complete drafts, with no \texttt{sorry},
+additional axioms, or native-evaluation proofs. The independent Challenge has
+intentional proof holes. Lean/Mathlib are pinned at \texttt{v4.37.0-rc1}.
+\textbf{Compilation, kernel verification, runtime axiom auditing, Comparator
+and NanoDa have not been run.} The package is prepared for submission review.
+
+\begin{center}\small
+\begin{tabular}{p{.34\linewidth}p{.59\linewidth}}
+\toprule
+Manuscript statement & Lean declaration(s) \\
+\midrule
+Generated scores and contrasts & \texttt{generated\_polynomials}, \texttt{one\_sample\_scores}, \texttt{two\_sample\_scores}, \texttt{exact\_contrasts} \\
+Complete two-copy phase & \texttt{two\_sample\_anomaly\_iff}, \texttt{phase\_classification}, \texttt{threshold\_inequality}, \texttt{unique\_two\_copy\_threshold}, \texttt{gap\_increases\_with\_survival} \\
+One-copy and rational witness & \texttt{one\_sample\_consistent}, \texttt{rational\_witness} \\
+Tree/count identities & \texttt{complement\_is\_depth}, \texttt{root\_cherry\_recurrence}, \texttt{singleton\_survival\_step}, \texttt{state\_gap\_step\_positive} \\
+Theorem~\ref{thm:allm} & \texttt{boundary\_step}, \texttt{weighted\_boundary\_positive}, \texttt{general\_gap\_boundary}, \texttt{arbitrary\_samples\_anomalous} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+An independent exact Python oracle enumerates labeled gene trees directly,
+without using the moment formulas. It agrees with all three scores on
+36 parameter instances with $m=1,2,3,4$, covering 9,612 gene-topology entries.
+All 30 checked count kernels normalize symbolically; 150 exact evaluations
+are nonnegative and normalized. Exact threshold brackets were checked at
+$m=2,3,5,10$. These are reproducible supporting checks, not an exhaustive proof
+for arbitrary sample counts. All formal and probabilistic scope boundaries
+are retained in the README, metadata, and extension note.
+
+The-Anh Vu-Le directed the work. OpenAI Codex prepared the draft, formalization,
+and computations. No independent human review, author endorsement, exhaustive
+novelty assessment, or Palomar acceptance is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{joly} S. Joly and A. Bruneau.
+Measuring branch support in species trees obtained by gene tree parsimony.
+\emph{Systematic Biology} 58 (2009), 100--113.
+\href{https://doi.org/10.1093/sysbio/syp013}{doi:10.1093/sysbio/syp013}.
+\bibitem{than-nakhleh} C. Than and L. Nakhleh.
+Species tree inference by minimizing deep coalescences.
+\emph{PLoS Computational Biology} 5 (2009), e1000501.
+\href{https://doi.org/10.1371/journal.pcbi.1000501}{doi:10.1371/journal.pcbi.1000501}.
+\bibitem{than-rosenberg} C. V. Than and N. A. Rosenberg.
+Consistency properties of species tree inference by minimizing deep coalescences.
+\emph{Journal of Computational Biology} 18 (2011), 1--15.
+\href{https://doi.org/10.1089/cmb.2010.0102}{doi:10.1089/cmb.2010.0102}.
+\end{thebibliography}
+\end{document}

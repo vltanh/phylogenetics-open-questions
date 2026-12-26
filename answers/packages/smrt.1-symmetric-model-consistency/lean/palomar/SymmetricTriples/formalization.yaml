@@ -1,0 +1,151 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: v0.4
+project:
+  name: A boundary-complete likelihood criterion for symmetric rooted triples
+  description: >-
+    An observable unique pair-agreement maximum above the random baseline determines
+    every global equal-rates clock-triple ML optimum, for all alphabet sizes and
+    including parameter boundaries. Perturbation, finite-mixture, spectral, and
+    early-component certificates accompany the main theorem. This advances smrt.1
+    in the equal-rates fitted-model scope; GTR-fitted SMRT-ML remains open.
+  authors: [The-Anh Vu-Le]
+  responsible_maintainers: [The-Anh Vu-Le]
+  license: Apache-2.0
+classification:
+  arxiv: [q-bio.PE, math.ST]
+  msc2020: [92D15, 62F12, 68V15]
+sources:
+  - title: A boundary-complete likelihood criterion for symmetric rooted triples
+    authors: [The-Anh Vu-Le]
+    type: original-proof
+    location: docs/paper.pdf
+    relationship: other
+    note: >-
+      The manuscript in this package. All numbered deterministic results are mirrored
+      in the Lean draft. Its probability interpretation has the boundaries below.
+  - title: Fast and Consistent Estimation of Species Trees Using Supermatrix Rooted Triples
+    authors: [Michael DeGiorgio, James H. Degnan]
+    id: doi:10.1093/molbev/msp250
+    type: article
+    location: Molecular Biology and Evolution 27 (2010), 552-569
+    relationship: background
+    author_endorsement: not-contacted
+    note: Original smrt.1 question, CFN consistency, weak-law and assembly background.
+  - title: The Impact of Cross-Species Gene Flow on Species Tree Estimation
+    authors: [Xiyun Jiao, Tomas Flouri, Bruce Rannala, Ziheng Yang]
+    id: doi:10.1093/sysbio/syaa001
+    type: article
+    location: Systematic Biology 69 (2020), 830-847
+    relationship: background
+    author_endorsement: not-contacted
+    note: >-
+      Accepted-manuscript page 13 states the prior JC largest-count topology rule and
+      credits Yang 1994/2000. This package does not claim priority for that rule.
+  - title: "Maximum Likelihood Jukes-Cantor Triplets: Analytic Solutions"
+    authors: [Benny Chor, Michael D. Hendy, Sagi Snir]
+    id: doi:10.1093/molbev/msj069
+    type: article
+    location: Molecular Biology and Evolution 23 (2006), 626-632
+    relationship: background
+    author_endorsement: not-contacted
+    note: JC clock-triple parameterization and numerical branch optimization.
+  - title: Complexity of the simplest species tree problem
+    authors: [Tianqi Zhu, Ziheng Yang]
+    id: doi:10.1093/molbev/msab009
+    type: article
+    location: Molecular Biology and Evolution 38 (2021), 3993-4009
+    relationship: background
+    author_endorsement: not-contacted
+    note: Prior clocklike JC concatenation analysis, pooled largest-count rule, and saturation ties.
+  - title: A computation of maximum likelihood for 4-states-triplets under Jukes-Cantor and MC
+    authors: [Maria Emilia Alonso, Ernesto Alvarez]
+    id: arxiv:2601.15517
+    type: article
+    location: Maple Transactions 6(1) (2026), doi:10.5206/mt.v6i1.24152
+    relationship: background
+    author_endorsement: not-contacted
+    note: Numerical optimum uniqueness under specified inequalities, not claimed here.
+status:
+  scope: >-
+    The pinned build and sandboxed Comparator accepted all 15 targets with Lean and NanoDa.
+    Actual polynomial
+    likelihood, all global-maximizer topology classification and attainment, star and
+    zero-edge boundary arguments, perturbations, finite mixtures, kernel order,
+    stationary baseline, spectral and early-component certificates. The dependency audit
+    allowed only the listed standard dependencies across 159 local declarations.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Quot.sound, Classical.choice]
+automation:
+  methods:
+    - method: agent
+      models: [GPT-6 Astra Pro]
+      framework: OpenAI Codex
+      tool_setup: >-
+        A research agent worked in an isolated branch. The coordinating agent reviewed
+        the model and boundaries, independently checked Markov contractions, and
+        identified the early-component extension to unequal population sizes.
+        A second research agent independently reviewed the paper and key pinned
+        Mathlib signatures. The coordinating agent visually reviewed all seven PDF pages.
+      prompting_notes: >-
+        Prioritize longstanding concatenation questions, give the strongest rigorous
+        scoped results, match paper and Lean draft without compilation, and prepare
+        one Palomar package per question.
+  notes: >-
+    AI-assisted research draft. Source statements are mechanically compared, and
+    independent exact rational checks contract the hidden-state Markov model.
+    Local kernel verification follows the pinned toolchain.
+fidelity:
+  divergences: >-
+    The numbered new deterministic statements use the same definitions, hypotheses,
+    and proofs in Lean. The stochastic MSC construction, reversible-matrix spectral
+    theorem, coalescent sampling-consistency coupling, weak law, and rooted-triple
+    assembly belong to the separately labelled mathematical application, not to a
+    Lean probability-space formalization. The hidden-state finite-sum derivation of
+    the four factors is supplied in the paper and checked independently, not separately
+    formalized. GTR-fitted ML consistency is not claimed.
+review:
+  status: agent-reviewed
+  reviewers: [OpenAI Codex research agent, OpenAI Codex independent research agent, OpenAI Codex coordinating agent]
+  notes: >-
+    Mathematical model and boundary review; exact copied-definition and signature
+    synchronization, independent exact computations, and enforcing audit. The sandboxed
+    Comparator accepted all 15 targets with the default Lean kernel and NanoDa.
+alignment:
+  namespace: SymmetricTriplesChallenge
+  status: verified
+  statements:
+    - source: Theorem 1, global topology and attainment
+      lean: [SymmetricTriplesChallenge.maximum_topology, SymmetricTriplesChallenge.exists_maximum]
+      module: SymmetricTriples.Solution
+    - source: Lemma 2, positivity and resolved comparison
+      lean: [SymmetricTriplesChallenge.factors_positive, SymmetricTriplesChallenge.resolved_wrong_loses]
+      module: SymmetricTriples.Solution
+    - source: Lemma 3, interior-star derivative and improvement
+      lean: [SymmetricTriplesChallenge.balanced_score_derivative, SymmetricTriplesChallenge.interior_star_improves]
+      module: SymmetricTriples.Solution
+    - source: Lemma 4, saturated-star improvement
+      lean: SymmetricTriplesChallenge.saturated_improves
+      module: SymmetricTriples.Solution
+    - source: Real-weight log-maximizer version in Section 2
+      lean: SymmetricTriplesChallenge.log_maximum_topology
+      module: SymmetricTriples.Solution
+    - source: Proposition 5, perturbation
+      lean: SymmetricTriplesChallenge.pairwise_perturbation
+      module: SymmetricTriples.Solution
+    - source: Proposition 6, mixture closure
+      lean: SymmetricTriplesChallenge.mixture_favours
+      module: SymmetricTriples.Solution
+    - source: Lemma 7, kernel order and stationary baseline
+      lean: [SymmetricTriplesChallenge.pair_kernel_decreases, SymmetricTriplesChallenge.stationary_baseline]
+      module: SymmetricTriples.Solution
+    - source: Proposition 8, spectral agreement
+      lean: SymmetricTriplesChallenge.spectral_agreement_order
+      module: SymmetricTriples.Solution
+    - source: Corollary 9, spectral certificate
+      lean: SymmetricTriplesChallenge.spectral_certificate_favours
+      module: SymmetricTriples.Solution
+    - source: Proposition 10, early-component certificate
+      lean: SymmetricTriplesChallenge.early_component_favours
+      module: SymmetricTriples.Solution
+acknowledgements: Lean 4 and Mathlib; prior JC topology results retain their attribution.

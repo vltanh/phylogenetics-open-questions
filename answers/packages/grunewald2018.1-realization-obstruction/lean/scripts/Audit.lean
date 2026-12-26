@@ -1,0 +1,27 @@
+import TripletRealization.Main
+import TripletRealization.Solution
+
+#print axioms TripletRealization.certificate_twoConnected
+#print axioms TripletRealizationChallenge.certificate_twoConnected
+#print axioms TripletRealization.shape_count
+#print axioms TripletRealizationChallenge.shape_count
+#print axioms TripletRealization.no_cover_by_cardinality
+#print axioms TripletRealizationChallenge.no_cover_by_cardinality
+#print axioms TripletRealization.no_local_injection
+#print axioms TripletRealizationChallenge.no_local_injection
+#print axioms TripletRealization.hall_iff_pair_deleted
+#print axioms TripletRealizationChallenge.hall_iff_pair_deleted
+#print axioms TripletRealization.decomposition_count
+#print axioms TripletRealizationChallenge.decomposition_count
+#print axioms TripletRealization.necklace_count_gap
+#print axioms TripletRealizationChallenge.necklace_count_gap
+#print axioms TripletRealization.eight_vertex_obstruction
+#print axioms TripletRealizationChallenge.eight_vertex_obstruction
+#print axioms TripletRealization.repaired_count_obstruction
+#print axioms TripletRealizationChallenge.repaired_count_obstruction
+#print axioms TripletRealization.repaired_local_capacity
+#print axioms TripletRealizationChallenge.repaired_local_capacity
+#print axioms TripletRealization.repaired_no_realization
+#print axioms TripletRealizationChallenge.repaired_no_realization
+#print axioms TripletRealization.repaired_matching_obstruction
+#print axioms TripletRealizationChallenge.repaired_matching_obstruction

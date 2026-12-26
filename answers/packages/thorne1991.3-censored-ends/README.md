@@ -1,0 +1,17 @@
+# Likelihood with incomplete terminal sequence observation
+
+An observed terminal gap can arise from missing sequence data or a biological insertion or deletion. Use a complete evolutionary pair model for the biological histories and a separate observation channel for each output. A channel starts before the observed segment, skips each letter with probability $u$ and otherwise starts the segment by emitting that letter. It retains subsequent letters with probability $v$ until the first suppression, after which all remaining letters are suppressed. The report is a contiguous fragment or the empty string. With $u=0$ and $v=1$ the tape is completely observed. [Thorne, Kishino and Felsenstein, Future Directions, p. 124](https://pages.stat.wisc.edu/~larget/phylogeny/Thorne-Kishino-Felsenstein-JME-1991.pdf#page=11) · [Generative truncation in Kolbe and Eddy](https://doi.org/10.1093/bioinformatics/btp154)
+
+Write $K_i(x\mid U)$ for the channel on tape $i$. If $p_\theta(U,V)$ is the joint law of the complete strings, the likelihood of the observable pair is
+[
+  L(x,y)=\sum_{U,V}p_\theta(U,V)K_1(x\mid U)K_2(y\mid V).
+]
+Each channel has a normalized row on its possible reports. Summing the likelihood over both reports therefore gives one. For a protocol that admits only certain reports, divide by the probability of the recruitment event. For example, to condition on at least one nonempty report, divide by $1-L(\epsilon,\epsilon)$ when this probability is positive.
+
+## Silent transitions and prefix likelihoods
+
+Cross the finite evolutionary pair HMM with the two observation channels. Apply a channel only when its tape has a full letter. Transitions in the product either emit an observable column or are silent. Let $Q$ be the silent transition matrix on reachable states. Proper termination of the complete generator implies that the probability of $k$ consecutive silent transitions goes to zero in every reachable state. These probabilities are the row sums of $Q^k$. Nonnegativity bounds every entry by its row sum, and finiteness gives $Q^k\to0$. Thus the silent closure is $S=(I-Q)^{-1}=\sum_{k\ge0}Q^k$. [Finite HMM representation of TKF91, Holmes and Bruno](https://doi.org/10.1093/bioinformatics/17.9.803)
+
+At the empty prefix, apply the closure to the initial row. At each prefix, multiply the current row by any compatible visible emission matrix and then by $S$. At the full observed pair, multiply by the termination vector. A path is an initial silent block followed by visible emissions, each with its own silent suffix. Equivalently, work backwards and solve $X=QX+B$ at each prefix, where $B$ contains termination at the final prefix and contributions from compatible visible transitions to longer prefixes. The unique solution is $X=SB$. For fixed state space, the observed likelihood takes $O((m+1)(n+1))$ arithmetic operations.
+
+Lean proves observation-channel normalization for finite distributions, entrywise convergence from vanishing row tails, and existence of the two-sided silent inverse with its entrywise series. It also proves the unique solution for the backwards prefix equation. Properness of the biological model and the path interpretation of its composition are mathematical arguments. Rational examples compare the backwards implementation with direct crop marginals on finite paths and a geometric model with silent loops. [Lean proofs](lean/CensoredEnds/Main.lean) · [Exact enumeration](checks/verify.py)
