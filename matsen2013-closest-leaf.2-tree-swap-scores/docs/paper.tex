@@ -1,0 +1,324 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,enumitem}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\dist}{d}
+\newcommand{\hinge}[2]{[#1-#2]_+}
+\title{Complete one-swap scores for ADCL\\by tree separator aggregation}
+\author{The-Anh Vu-Le\thanks{Research direction by The-Anh Vu-Le; mathematical development,
+implementation, manuscript, and Lean draft by OpenAI ChatGPT agents (GPT-6 Astra Pro).
+No human peer review or original-author endorsement is claimed.}}
+\date{November 29, 2026\quad---\quad Partial result; uncompiled Lean draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+Matsen, Gallagher, and McCoy asked for faster algorithms exploiting tree geometry
+when minimizing average distance to a closest selected leaf (ADCL).
+We give an exact evaluator of every one-facility exchange on a weighted tree.
+The evaluator combines the classical gain, loss, and interaction decomposition with colored,
+batched truncated-distance sums. For $N$ tree vertices, $M\le N$ distinct demand
+vertices, $F$ available insertion vertices, and $k$ selected facilities, a complete
+pass uses
+$O(N\log N+(M+F)\log^2N+kF\log N)$ arithmetic/comparison operations and
+$O((N+M+F)\log N)$ working storage when rows are streamed.
+No pairwise distance matrix is required. Ties, zero edge lengths, internal demands,
+restricted facility sets, and the singleton boundary are supported.
+The numbered results below and the matching Lean draft certify the scoring
+identities and separator aggregation under an explicit structural certificate.
+The standard centroid construction, software implementation, and asymptotic
+runtime analysis are described separately and are not formally verified.
+The result accelerates a complete local-search pass, not convergence to a global optimum.
+\end{abstract}
+
+\section{Question, prior answers, and scope}
+The catalogue question \texttt{matsen2013-closest-leaf.2} asks for improved ADCL
+algorithms, including fewer exchange computations and more efficient mass
+reassignment \cite{matsen}. That broad research direction has already received
+substantial answers: Tamir's tree $p$-median algorithm and PARNAS provide exact
+global optimization \cite{tamir,parnas}. We do not present tree-median tractability
+as new. The 2013 paper itself already handles continuous mass through a
+quadratic refinement of leaf Voronoi regions; that observation is also not new here.
+
+Our narrower target is the complete PAM exchange table for a fixed selected set.
+Whitaker's fast interchange and Resende--Werneck's gain/loss/extra decomposition
+already remove the naive factor $k$ from a generic customer-by-candidate scan
+\cite{resende}. FastPAM gives related improvements \cite{fastpam}.
+Tree separator aggregation and sums of local effects are standard tools
+\cite{sole}. The present contribution is their explicit combination with
+owner-specific signed cones and shared offline query orders for weighted ADCL.
+The inspected sources did not supply this complete batched tree-swap evaluator;
+this is not a certification of literature priority.
+
+Repository history contained an earlier screening note that deferred this
+question pending a concrete comparison to PARNAS, but no proof, implementation,
+or package for this exact question. Existing work on the different question
+\texttt{matsen2013-closest-leaf.3} concerns local traps and is not reused as a new result.
+
+Let $S$ be a nonempty finite facility set and $U$ a finite demand set.
+For dissimilarities $d$ and weights $w_x$, write
+\[
+ C(S)=\sum_{x\in U}w_x\min_{s\in S}d(x,s),\qquad
+ S-m+f=(S\setminus\{m\})\cup\{f\}.
+\]
+For the application, $d$ is weighted tree distance and weights and edge lengths
+are nonnegative. The scoring identities are stronger: they hold for arbitrary
+real weights, and the first ones hold for any real dissimilarity table.
+Dividing by fixed positive total demand gives ADCL without changing exchange rankings.
+
+\section{Exact scoring, including ties}
+For $|S|\ge2$, choose distinct $a(x),b(x)\in S$ such that $a(x)$ is nearest and
+$b(x)$ is nearest among $S\setminus\{a(x)\}$. Put $r_1(x)=d(x,a(x))$ and
+$r_2(x)=d(x,b(x))$. Ties may be broken in any fixed way.
+
+\begin{theorem}[Nearest-pair and singleton boundaries]\label{thm:nearest}
+Nearest pairs exist for every finite $S$ with $|S|\ge2$. For such a pair,
+$\min_{s\in S}d(x,s)=r_1(x)$ and
+\[
+ \min_{s\in S-m+f}d(x,s)
+ =\min\bigl(\mathbf1_{a(x)=m}r_2(x)+\mathbf1_{a(x)\ne m}r_1(x),d(x,f)\bigr).
+\]
+For $S=\{m\}$ the exchange difference is
+$C(\{f\})-C(\{m\})=\sum_x w_x(d(x,f)-d(x,m))$.
+\end{theorem}
+\begin{proof}
+Minimize once over $S$ and once over $S\setminus\{a(x)\}$, both nonempty.
+If $m=a(x)$, the remaining set has nearest value $r_2(x)$; otherwise it still
+contains $a(x)$ and has nearest value $r_1(x)$. Inserting $f$ takes the smaller
+of this value and $d(x,f)$. This reasoning includes equal distances.
+The singleton identity follows by expanding its two finite sums.
+\end{proof}
+
+Define $h_r(t)=\max(0,r-t)$, and for a set of demands $A$ define
+$H_{A,r}(f)=\sum_{x\in A}w_xh_{r(x)}(d(x,f))$.
+Let $U_m=\{x\in U:a(x)=m\}$ and
+$R_m=\sum_{x\in U_m}w_x(r_2(x)-r_1(x))$.
+
+\begin{lemma}[Scalar hinge identity]\label{lem:hinge}
+For every $r,t\in\R$, $\min(r,t)=r-h_r(t)$.
+\end{lemma}
+\begin{proof}
+Split into $r\le t$ and $t\le r$ and expand the maximum.
+\end{proof}
+
+\begin{theorem}[Complete exchange formula]\label{thm:swap}
+For every nearest-pair family as above and every $m,f$,
+\begin{equation}\label{eq:swap}
+ C(S-m+f)-C(S)
+ =-H_{U,r_1}(f)+R_m-H_{U_m,r_2}(f)+H_{U_m,r_1}(f).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Use Theorem~\ref{thm:nearest} and Lemma~\ref{lem:hinge} at each demand.
+When $a(x)\ne m$ the difference is
+\[ -w_xh_{r_1(x)}(d(x,f)). \]
+When $a(x)=m$ it is
+$w_x(r_2(x)-r_1(x)-h_{r_2(x)}(d(x,f)))$.
+Adding and subtracting the owner contribution to $H_{U,r_1}$ gives
+\eqref{eq:swap}. This is the classical gain/loss/extra identity in hinge form.
+\end{proof}
+
+\section{A structural separator certificate}
+To state the formal scope precisely, let $E$ be finite, $\ell_e\in\R$, and
+$\sigma_e:V\to\{0,1\}$. Set
+\[
+ d(x,y)=\sum_{e\in E}\ell_e\mathbf1_{\sigma_e(x)\ne\sigma_e(y)}.
+\]
+On a tree, $\sigma_e$ records the two sides after deleting edge $e$.
+Say $c$ is \emph{cut-between} $x,y$ when for every cut, if $x,y$ have the
+same side, then $c$ has that side too.
+
+\begin{lemma}[Routing from cuts]\label{lem:route}
+If $c$ is cut-between $x,y$, then $d(x,y)=d(x,c)+d(c,y)$.
+\end{lemma}
+\begin{proof}
+For one cut, equal endpoint bits force the middle bit to agree with both.
+Unequal endpoint bits force the middle bit to agree with exactly one.
+The cut-crossing indicator therefore adds. Multiply by $\ell_e$ and sum.
+\end{proof}
+
+A \emph{separator certificate} consists of a finite ancestor list $A(y)$ for
+each vertex, hubs $c_z$, components $W_z$, and excluded sets $B_z(y)$, satisfying:
+\begin{enumerate}[nosep]
+ \item $B_z(y)\subseteq W_z$;
+ \item for every pair $x,y$ there is exactly one $z\in A(y)$ with
+       $x\in W_z\setminus B_z(y)$;
+ \item at that surviving index, $c_z$ is cut-between $x,y$.
+\end{enumerate}
+These are structural conditions on finite sets and Boolean cuts. No cone
+identity or desired exchange-score equality is a certificate assumption.
+Define
+\begin{align*}
+ K_{w,r}(y)=\sum_{z\in A(y)}\Bigl(&\sum_{x\in U\cap W_z}
+ w_xh_{r(x)-d(x,c_z)}(d(c_z,y))\\[-2pt]
+ &-\sum_{x\in U\cap B_z(y)}w_xh_{r(x)-d(x,c_z)}(d(c_z,y))\Bigr).
+\end{align*}
+
+\begin{theorem}[Certified cone aggregation]\label{thm:cones}
+For every separator certificate and arbitrary real $w,r$, $K_{w,r}(y)=H_{U,r}(y)$.
+\end{theorem}
+\begin{proof}
+Exchange the finite sums. For a fixed $x$, every index containing $x$ in its
+excluded set cancels, while indices not containing $x$ contribute zero.
+Exactly one index survives. Lemma~\ref{lem:route} turns its summand into
+$w_x\max(0,r(x)-d(x,y))$. Summing over $x$ proves the claim.
+\end{proof}
+
+\begin{lemma}[Threshold moments]\label{lem:moment}
+For any finite indexed family of real thresholds $t_i$, signed weights $u_i$, and real $q$,
+\[
+ \sum_i u_i\max(0,t_i-q)
+ =\sum_{i:t_i>q}u_it_i-q\sum_{i:t_i>q}u_i.
+\]
+\end{lemma}
+\begin{proof}
+Terms with $t_i\le q$ vanish; expand all other terms and distribute the sum.
+\end{proof}
+
+\begin{corollary}[Actual costs from the certificate]\label{cor:costs}
+Replace the three cone sums in \eqref{eq:swap} by $K$ with the corresponding
+weights and radii. For every separator certificate and nearest-pair family,
+the result equals the actual finite-set exchange-cost difference.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:cones} to the global weight function and to the
+owner-filtered weight function at each radius, then Theorem~\ref{thm:swap}.
+\end{proof}
+
+\begin{lemma}[Incidence budget]\label{lem:incidence}
+If each $x$ in a finite set $X$ has at most $h$ ancestors, then
+\[ \sum_{x\in X}|A(x)|\le |X|h. \]
+\end{lemma}
+\begin{proof}
+Sum the given pointwise cardinality inequalities.
+\end{proof}
+
+\section{Tree implementation and operation count}
+This section gives the standard finite-tree bridge and an engineering analysis;
+it is not an additional claim of Lean verification.
+Subdivide edges at atomic demand and permitted facility points, aggregate equal
+locations, and let $N$ denote the resulting number of vertices.
+Recursively remove a vertex whose deletion leaves components of size at most
+half. A centroid exists by walking from any vertex into a component larger
+than half until none remains: each move strictly decreases the size of the
+component into which one could next move. Computing subtree sizes finds one
+in linear time per recursion component. The depth is
+$h\le1+\lfloor\log_2N\rfloor$.
+
+At a centroid $c_z$, $W_z$ is its recursion component and $B_z(y)$ is the child
+component containing $y$, or empty when $y=c_z$. Ancestors are the centroids
+visited by $y$. Until the first separator of $x,y$, a whole-component term is
+canceled by the same-child term. At that separator exactly one term remains;
+below it $x$ is absent. The unique path passes through the separator, so its
+vertex is cut-between the endpoints. Thus these ordinary tree data instantiate
+the explicit certificate. The prototype constructs this hierarchy from an edge
+list; independent checks verify its formal interface using actual edge cuts.
+
+For a cone record $(x,r,w)$, store threshold $t=r-d(x,c_z)$ and weight $w$ in
+the whole table at each ancestor, and also in its child table if $x\ne c_z$.
+For every candidate $f$, pre-sort its query distances $q=d(c_z,f)$ in the
+corresponding whole and child tables. Sort source thresholds, sweep queries in
+increasing order, and maintain the two suffix moments in
+Lemma~\ref{lem:moment}. Excluded tables subtract from whole tables. Equality at
+a threshold contributes zero, so either consistent endpoint convention is safe.
+
+One global evaluation uses radius $r_1$. The row for owner $m$ uses just the
+signed records $(x,r_1,w_x)$ and $(x,r_2,-w_x)$ for $x\in U_m$; add $R_m$ and
+subtract the global evaluation. The owner classes partition the demand set.
+There are at most $6Mh$ stored source copies across all evaluations, and at most
+$2(k+1)Fh$ query visits. Shared query sorting costs $O(Fh\log(1+F))$ and all
+source sorting costs $O(Mh\log(1+M))$. Constructing the hierarchy and its
+ancestor distances costs $O(Nh)$. The first two distinct nearest facilities
+can be found by a two-label multisource Dijkstra traversal in $O(N\log N)$:
+a label dominated by two labels at an intermediate vertex cannot become one of
+the two best along a continuation through that vertex. A fixed vertex-ID order
+breaks equal-distance ties.
+
+Combining these bounds gives the abstract's complete-pass bound, with
+$\log N$ understood as $\log(2+N)$ at small orders. Arithmetic on rational
+numbers is exact, but its bit cost is additional. Raw duplicate demand records
+also incur their linear input-reading cost. For $k=1$, two rerooting passes
+compute all weighted distance sums in $O(N+M+F)$ operations; for $F=0$ there
+are no exchanges. Rows may be streamed using
+$O((N+M+F)\log N)$ working storage. Retaining the complete output adds $kF$
+entries. The rational prototype rebuilds the score tables for each fixed $S$.
+
+Generic fast interchange scans all $M$ customers for all $F$ candidates,
+using $O(MF)$ work after nearest-pair preprocessing. Our pass replaces that
+cross-product with tree preprocessing and a term within a logarithmic factor
+of the $kF$ output size. It is most useful when $k\ll M$.
+This comparison is about one complete pass, not an empirical speedup or a
+global-optimum guarantee. PARNAS solves the stronger global optimization task
+by a different dynamic program. No bound on the number of local-search passes
+is claimed, and the original 2013 per-medoid pivot policy may differ from a
+global best-swap policy; both can use the same score table.
+
+\section{Verification and remaining work}
+The exact Python checks compare every score with literal nearest-facility
+minima computed from an independent Floyd--Warshall distance oracle.
+They checked 42,273 swaps across 4,979 selected sets on 215 weighted trees,
+26,027 nearest-pair values, 14,524 routing pairs, 1,540 signed cone queries,
+and three boundary fixtures. All labeled tree topologies on two through five
+vertices and every selected subset are checked, using fixed rational weights;
+larger cases are deterministic samples. These finite checks supplement the
+proofs and do not establish their universal claims.
+
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.67\textwidth}@{}}
+\toprule
+Numbered paper result & Lean declarations in \texttt{TreeSwap} \\
+\midrule
+Theorem~\ref{thm:nearest} & \texttt{nearest\_pair\_exists}, \texttt{nearest\_pair\_cost},
+\texttt{nearest\_after\_swap}, \texttt{singleton\_change} \\
+Lemma~\ref{lem:hinge} & \texttt{min\_hinge} \\
+Theorem~\ref{thm:swap} & \texttt{swap\_delta\_formula} \\
+Lemma~\ref{lem:route} & \texttt{split\_distance\_routes} \\
+Theorem~\ref{thm:cones} & \texttt{separator\_cones} \\
+Lemma~\ref{lem:moment} & \texttt{threshold\_moments} \\
+Corollary~\ref{cor:costs} & \texttt{certified\_swap\_scores} \\
+Lemma~\ref{lem:incidence} & \texttt{incidence\_budget} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The Lean project is a source-reviewed draft and has not been compiled.
+No kernel check, executed axiom audit, Comparator/NanoDa run, Palomar registration,
+or external review is claimed. The independent Challenge copies the definitions
+and lists exactly the displayed targets; its intentional placeholders are not
+present in the proof library or Solution. The formal core assumes the stated
+structural certificate. Constructing one from an arbitrary tree, proving the
+two-label traversal and centroid depth bound in Lean, extracting the executable,
+and verifying operation counts remain formalization work. Empirical comparison
+with tree-specialized PAM and PARNAS, incremental maintenance between swaps,
+and a directly integrated continuous-mass evaluator remain research work.
+The original open-ended algorithmic question is therefore marked \textbf{Partial}.
+
+\begin{thebibliography}{9}\small
+\bibitem{matsen} F. A. Matsen IV, A. Gallagher, and C. O. McCoy.
+Minimizing the average distance to a closest leaf in a phylogenetic tree.
+\emph{Systematic Biology} 62 (2013), 824--836.
+\href{https://doi.org/10.1093/sysbio/syt044}{doi:10.1093/sysbio/syt044}.
+\bibitem{tamir} A. Tamir. An $O(pn^2)$ algorithm for the $p$-median and related
+problems on tree graphs. \emph{Operations Research Letters} 19 (1996), 59--64.
+\href{https://doi.org/10.1016/0167-6377(96)00021-1}{doi:10.1016/0167-6377(96)00021-1}.
+\bibitem{parnas} A. Markin et al. PARNAS: Objectively selecting the most
+representative taxa on a phylogeny. \emph{Systematic Biology} 72 (2023), 1052--1063.
+\href{https://doi.org/10.1093/sysbio/syad028}{doi:10.1093/sysbio/syad028}.
+\bibitem{resende} M. G. C. Resende and R. F. Werneck. A fast swap-based local
+search procedure for location problems. \emph{Annals of Operations Research}
+150 (2007), 205--230.
+\href{https://doi.org/10.1007/s10479-006-0154-0}{doi:10.1007/s10479-006-0154-0}.
+\bibitem{fastpam} E. Schubert and P. J. Rousseeuw. Fast and eager $k$-medoids
+clustering: $O(k)$ runtime improvement of the PAM, CLARA, and CLARANS algorithms.
+\emph{Information Systems} 101 (2021), 101804.
+\href{https://arxiv.org/abs/2008.05171}{arXiv:2008.05171}.
+\bibitem{sole} X. Lyu, T. Gagie, M. He, Y. Nekrich, and N. Zeh.
+Sum-of-local-effects data structures for separable graphs. COCOON 2023.
+\href{https://web.cs.dal.ca/~mhe/publications/cocoon23_localeffects.pdf}{Author manuscript}.
+\end{thebibliography}
+\end{document}
