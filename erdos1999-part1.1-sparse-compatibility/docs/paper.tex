@@ -1,0 +1,379 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\title{Optimal sequence length in a sparse CFN regime\\
+and a certificate for maximum compatibility}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{center}
+\textbf{Status: Partial for catalogue question erdos1999-part1.1.}\\
+\small Mathematical and Lean source drafts; Lean has not been compiled.
+\end{center}
+\begin{abstract}
+For iid categorical observations, suppose each of $m$ designated categories has
+mass at least $x$, whereas every undesignated category of interest has mass at
+most $y$. With $3\ell$ observations, the probability that some designated count
+is below three or some undesignated count is at least three is at most
+$3m(1-x)^\ell+\binom{3\ell}{3}y^2$. The bound is independent of the number of
+undesignated categories. Combined with Steel's existing CFN pattern bounds, it
+gives an $O(n\log n)$ upper bound for maximum compatibility on every binary
+$n$-taxon tree whose edge mutation probabilities lie in
+$[\alpha/n,\beta/n]$, for fixed $0<\alpha\le\beta$. The classical
+$\Omega(n\log n)$ lower bound matches this order. A simple strict-frequency
+test either certifies the unique global maximum-compatibility tree or abstains;
+it succeeds with probability $1-O(\log^3 n/n)$ in this regime. The general
+maximum-compatibility question remains only partially addressed.
+\end{abstract}
+
+\section{Question, scope, and prior work}
+
+Erd\H{o}s, Steel, Sz\'ekely, and Warnow \cite{essw} established a universal
+$\Omega(n\log n)$ sequence-length obstruction for maximum compatibility (MC)
+and asked for an upper bound immediately after Theorem~4. They also explicitly
+noted the inconsistency examples of Felsenstein \cite{felsenstein}. Consequently,
+a finite upper bound cannot hold uniformly over all CFN parameters. Here
+``recovery by MC'' means that the true tree is the \emph{unique} global MC
+optimum. This avoids relying on a favorable or oracle tie-breaking convention.
+
+Steel \cite{steel} supplied sufficient consistency conditions for arbitrary
+tree shapes. We use his existing pattern-mass estimates, not claim them as new.
+Our contribution is the quantitative finite-sample passage: replacing a union
+bound over exponentially many false splits by a collision estimate, and using
+the resulting frequency separation as an efficiently checked global-optimality
+certificate. The sparse regime below has bounded total mutation per site but
+allows a nonvanishing amount of homoplasy; it is not an infinite-sites model.
+
+The related mixture analysis of Scotland and Steel \cite{scotland} distinguishes
+perfect characters from completely random characters. The near-perfect-virus
+analysis of Wertheim, Steel, and Sanderson \cite{wertheim} concerns false positive
+rates for MP and ML, including a regime with decreasing total tree length and
+incomplete resolution. Neither supplies the all-shape, fully resolved sparse-CFN
+MC sequence bound proved here. Exact MC search algorithms \cite{day} address a
+different issue: worst-case computational optimization. The present certificate
+can abstain and does not solve arbitrary MC instances in polynomial time.
+
+The literature and repository audit is recorded separately in
+\texttt{LITERATURE.md}. No completeness claim is made for that search. The
+original broad question remains \textbf{Partial}; the particular upper bound
+below is an unrefereed claim with an uncompiled Lean draft.
+
+\section{The deterministic certificate}
+
+Fix a taxon set $X$, $|X|=n\ge4$. A binary column induces an unordered split of
+$X$, with complementary columns inducing the same split. Discard constant
+columns and splits with a singleton side when computing the \emph{variable}
+part of the MC score: their contribution is identical for every tree. Let $U$
+be the finite set of nontrivial splits and let $c(s)$ be the observed frequency
+of split $s$, including $c(s)=0$ for unobserved splits. A binary unrooted tree
+has exactly $m=n-3$ nontrivial splits. Its variable MC score is their total
+frequency.
+
+\begin{theorem}[Strict-frequency certificate]\label{thm:certificate}
+Let $U,S,R$ be finite sets, let $c:U\cup S\to\N$, and let $t\in\N$.
+Assume $R\subseteq U$, $|R|=|S|$, $R\ne S$, $c(s)\ge t$ for every $s\in S$,
+and $c(u)<t$ for every $u\in U\setminus S$. Then
+\[
+  \sum_{u\in R}c(u)<\sum_{s\in S}c(s).
+\]
+In particular, if the $n-3$ most frequent nontrivial splits are compatible and
+their minimum count strictly exceeds every other count, they determine the
+unique global maximum-compatibility tree.
+\end{theorem}
+\begin{proof}
+The two difference sets $R\setminus S$ and $S\setminus R$ have the same
+positive cardinality, say $r$. Their contributions are respectively below
+$rt$ and at least $rt$. The common terms cancel. For the tree application,
+use the standard split representation of an unrooted binary tree: a compatible
+family of $n-3$ nontrivial splits determines one binary tree. Every distinct
+binary tree supplies a different $m$-element subset of $U$. An unresolved
+tree can be refined; because all selected counts are positive, it cannot tie
+the accepted fully resolved tree.
+\end{proof}
+
+The following parameter-free procedure implements the certificate.
+\begin{enumerate}
+\item Canonically orient each observed split away from taxon $0$, and count
+      each distinct nontrivial split.
+\item Select the $m=n-3$ largest counts. If fewer than $m$ splits occur, or the
+      $m$th count ties the next count, return \emph{uncertified}. Unobserved
+      counts are zero.
+\item Check compatibility of the selected splits. If compatible, reconstruct
+      their unique binary tree and return it together with the minimum selected
+      and maximum excluded counts. Otherwise return \emph{uncertified}.
+\end{enumerate}
+Orienting away from one taxon converts compatibility to laminarity: for each
+pair of encoded sides $A,B$, the intersection is empty, $A$, or $B$.
+One may construct the resulting hierarchy by inclusion. A conservative
+implementation takes $O(nk+n^3)$ bit operations for $k$ columns, using a binary
+trie for counting, selection by counts, and explicit subset comparisons.
+The included Python reference uses integer bitsets and standard dictionaries;
+its dictionary operations have their usual expected-time interpretation.
+No model parameter is supplied to the procedure. Acceptance certifies optimality
+on arbitrary input; statistical correctness is a separate conclusion below.
+
+\section{A finite probability bound without an alphabet-size factor}
+
+Let $\mathcal A$ be an arbitrary finite alphabet, $p_a\ge0$, and
+$\sum_{a\in\mathcal A}p_a=1$. Let $G,B\subseteq\mathcal A$ denote designated
+good and bad categories. Extra categories are permitted and ignored. For
+$k=3\ell$ iid observations, let $N_a$ be the number of occurrences of $a$.
+Set
+\[
+ E=\{N_a\ge3\ \text{for all }a\in G\}
+   \cap\{N_a<3\ \text{for all }a\in B\}.
+\]
+Only sites are independent; in the phylogenetic application, leaf states within
+a site may have all the dependence imposed by the tree.
+
+\begin{lemma}[Finite product law]\label{lem:cylinder}
+For a set $J$ of sample coordinates and a subset $D\subseteq\mathcal A$,
+\[
+ \Prb(Z_i\in D\text{ for every }i\in J)
+   =\left(\sum_{a\in D}p_a\right)^{|J|}.
+\]
+\end{lemma}
+\begin{proof}
+Write the probability as a finite sum over all sample words of the product of
+their coordinate weights and indicators. Expanding a product of sums gives
+one factor $\sum_{a\in D}p_a$ for each constrained coordinate and one factor
+$\sum_a p_a=1$ for every other coordinate.
+\end{proof}
+
+\begin{lemma}[Bad triple collisions]\label{lem:collision}
+If $0\le y$ and $p_a\le y$ for all $a\in B$, then
+\[
+ \Prb(\exists a\in B:N_a\ge3)\le\binom{k}{3}y^2.
+\]
+\end{lemma}
+\begin{proof}
+A category with three occurrences appears on some three-element coordinate
+set. For one such set, Lemma~\ref{lem:cylinder} and a union bound give
+$\sum_{a\in B}p_a^3$. Moreover,
+\[
+ \sum_{a\in B}p_a^3
+ \le y^2\sum_{a\in B}p_a\le y^2.
+\]
+Summing over the $\binom{k}{3}$ coordinate sets proves the result. Replacing
+the last step by $|B|y^3$ would introduce the unnecessary large-alphabet factor.
+\end{proof}
+
+\begin{theorem}[Uniform finite-sample bound]\label{thm:finite}
+Suppose $x\le1$, $y\ge0$, $p_a\ge x$ for every $a\in G$, and $p_a\le y$ for
+every $a\in B$. For $k=3\ell$,
+\begin{equation}\label{eq:finite}
+ \Prb(E^c)\le3|G|(1-x)^\ell+\binom{3\ell}{3}y^2.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Partition the coordinates into three blocks of size $\ell$. If each good
+category occurs in every block, it occurs at least three times overall. For
+one category and one block, its absence probability is $(1-p_a)^\ell$, at
+most $(1-x)^\ell$. Union over the three blocks and good categories and add
+Lemma~\ref{lem:collision}. The bound remains valid at $\ell=0$.
+\end{proof}
+
+\begin{corollary}[Exponential form]\label{cor:exp}
+Under the hypotheses of Theorem~\ref{thm:finite},
+\[
+ \Prb(E^c)\le3|G|e^{-x\ell}+\binom{3\ell}{3}y^2.
+\]
+\end{corollary}
+\begin{proof}
+Use $1-x\le e^{-x}$ and $1-x\ge0$.
+\end{proof}
+
+\begin{theorem}[Explicit sparse-category bound]\label{thm:sparse}
+Let $n>0$ be an integer, $|G|\le n$, $0\le a\le n$, and $b\ge0$.
+Assume each good mass is at least $a/n$ and each bad mass is at most
+$b/n^2$. If
+\begin{equation}\label{eq:length}
+   \ell a\ge3n\log n,
+\end{equation}
+then
+\begin{equation}\label{eq:sparse}
+  \Prb(E^c)\le \frac{3}{n^2}
+       +\binom{3\ell}{3}\frac{b^2}{n^4}.
+\end{equation}
+For fixed $a>0,b$, choosing $\ell=\lceil 3n\log n/a\rceil$ makes the right
+side $O(\log^3 n/n)$.
+\end{theorem}
+\begin{proof}
+Equation~\eqref{eq:length} gives
+$e^{-(a/n)\ell}\le e^{-3\log n}=n^{-3}$. Apply
+Corollary~\ref{cor:exp} and $|G|\le n$. The concluding order estimate uses
+$\binom{k}{3}\le k^3/6$ and the stated choice of $\ell$.
+\end{proof}
+
+\section{Application to the CFN model}
+
+Let $T$ be an arbitrary binary unrooted tree on $n$ leaves, with independent
+edge flips of probabilities $0<p_e<1/2$ at each site and a uniform root state.
+Sites are iid. Write
+\[
+ \mu=\min_{e\text{ internal}}p_e,\qquad
+ u=\max_e p_e,\qquad \Lambda=\sum_e p_e.
+\]
+Good categories are the $n-3$ internal splits of $T$; bad categories are all
+other nontrivial splits. Constant and singleton patterns may be grouped into
+one extra category.
+
+\paragraph{Existing CFN input.}
+Steel's Theorem~1(B), including inequalities (3.12)--(3.14) in its proof,
+implies the following when $\mu\ge12u^2$: if $P_0$ denotes the probability of
+the all-zero character and $s$ is a false nontrivial split, its two complementary
+patterns have total probability at most
+\[
+  2P_0\,2(\mu+u)^2(1+\mu+u)
+  \le 2(\mu+u)^2(1+\mu+u).                 \tag{CFN}
+\]
+The factor two for complementary patterns matters. We use $2P_0\le1$ only at
+the last inequality. This is cited background, not a newly formalized tree
+probability theorem in this project.
+
+A single flip on an internal edge $e$ and no other flips generates its true
+split. Hence each true split has probability at least
+\[
+ p_e\prod_{f\ne e}(1-p_f)\ge
+ \mu\prod_f(1-p_f)\ge\mu e^{-2\Lambda},      \tag{T}
+\]
+where $\log(1-z)\ge-2z$ for $0\le z\le1/2$. Thus
+Theorem~\ref{thm:finite} applies with
+\[
+ x=\mu e^{-2\Lambda},\qquad
+ y=2(\mu+u)^2(1+\mu+u).
+\]
+This parameterized bound applies beyond the equal-order example below. It is
+useful when the true-split scale dominates the false-split collision scale.
+
+\paragraph{All shapes with edge probabilities of order $1/n$.}
+Fix $0<\alpha\le\beta$. Suppose
+\begin{equation}\label{eq:cfnregime}
+ \frac{\alpha}{n}\le p_e\le\frac{\beta}{n}
+ \quad\text{for every edge},\qquad
+ n\ge\max\{4,2\beta,12\beta^2/\alpha\}.
+\end{equation}
+There are $2n-3$ edges, so $\Lambda\le2\beta$ and $\mu\ge12u^2$.
+Equations (T) and (CFN) give
+\[
+  p_s\ge\frac{a}{n}\quad(s\in G),\qquad
+  p_s\le\frac{b}{n^2}\quad(s\in B),\qquad
+  a=\alpha e^{-4\beta},\quad b=16\beta^2.
+\]
+Indeed $\mu+u\le2\beta/n\le1$, yielding the displayed value of $b$.
+Choose
+\[
+  \ell=\left\lceil\frac{3n\log n}{\alpha e^{-4\beta}}\right\rceil,
+  \qquad k=3\ell.
+\]
+On event $E$, every true internal split occurs at least three times and every
+false nontrivial split at most twice. Therefore the $m$ largest counts are
+exactly the true splits, their gap is strict, and their compatibility is
+automatic. The algorithm accepts and returns $T$. Uniformly over every tree
+shape and every edge parameter choice satisfying~\eqref{eq:cfnregime},
+\[
+ \Prb(\text{algorithm does not return }T)
+ \le\frac3{n^2}+\binom{k}{3}\frac{256\beta^4}{n^4}
+ =O_{\alpha,\beta}(\log^3 n/n).
+\]
+For any fixed confidence $1-\delta$, this tends above $1-\delta$ for all
+sufficiently large $n$. The constants are deliberately conservative.
+
+The original $\Omega(n\log n)$ MC lower bound \cite[Theorem~4]{essw} shows
+order-optimality for unique MC recovery. That lower bound is cited, not claimed
+as new or reproved in Lean here. The statement is a sequence length that
+\emph{suffices}; the displayed three-collision bound need not improve
+monotonically for arbitrarily oversized input. The implemented top-count
+certificate itself has no fixed count-three cutoff.
+
+\section{What has and has not been established}
+
+The results settle a uniform, unrestricted-number-of-taxa sparse-CFN subcase
+of the original question. They also produce an efficiently checkable exact MC
+answer on the successful inputs. They do not establish an upper bound across
+all consistent CFN parameter choices, across fixed positive edge lower bounds,
+or for multistate maximum compatibility. Inconsistency forbids an unconditional
+model-uniform convergence theorem. General worst-case MC remains NP-hard.
+
+The exact asymptotic leading constant, confidence-optimal bounds, and wider
+rate-heterogeneous classes are unresolved. The implementation is a certifier
+with abstention. Its failure to accept gives no negative conclusion about the
+data or about the existence of a unique MC optimum.
+
+\section{Formal correspondence and verification}
+
+The formal sample space is the finite set
+$(\operatorname{Fin}3\times\operatorname{Fin}\ell)\to\mathcal A$.
+Its word weight is the product of the categorical masses; event probabilities
+are finite sums. The Lean files therefore prove the independence calculation
+inside the model, rather than assume the advertised probability bound.
+
+\begin{center}\small
+\begin{tabular}{p{0.34\linewidth}p{0.58\linewidth}}
+\toprule
+Paper result & Lean declaration \\
+\midrule
+Theorem~\ref{thm:certificate}, finite set inequality &
+\texttt{frequency\_certificate} \\
+Lemma~\ref{lem:cylinder} & \texttt{cylinder\_mass} \\
+Lemma~\ref{lem:collision} & \texttt{cubic\_mass\_bound},
+\texttt{repeated\_mass\_bound} \\
+Theorem~\ref{thm:finite} & \texttt{finite\_sample\_bound} \\
+Corollary~\ref{cor:exp} & \texttt{finite\_sample\_bound\_exp} \\
+Theorem~\ref{thm:sparse}, explicit inequality & \texttt{sparse\_sample\_bound} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The CFN pattern bounds, the split-to-tree representation theorem, the cited
+lower bound, and the asymptotic reading of the explicit finite inequality are
+not separate kernel-checked theorems in this project. These background and
+application boundaries are explicit in \texttt{ALIGNMENT.md}; no axiom asserts
+them inside Lean. The independent Palomar challenge uses exactly the finite
+theorem statements above. Only its deliberate challenge placeholders contain
+\texttt{sorry}; the proof modules and solution contain none.
+
+The draft was checked mathematically and against the pinned Mathlib source
+API. It was \textbf{not compiled}, so no Lean-kernel or comparator success is
+claimed. The standard-library Python checks enumerate all binary trees on
+four through seven leaves and check the accepted certificate against the
+global optimum, enumerate exact small finite laws, and enumerate all 512
+edge-flip assignments of one six-leaf CFN example. These checks support the
+implementation and catch finite mistakes; they do not replace the proof.
+
+\begin{thebibliography}{9}
+\bibitem{essw} P. L. Erd\H{o}s, M. A. Steel, L. A. Sz\'ekely, and T. J. Warnow.
+\emph{A few logs suffice to build (almost) all trees (I)}.
+Random Structures \& Algorithms 14 (1999), 153--184.
+\href{https://users.renyi.hu/~elp/Short/ErdosSSW-RSA99.pdf}{Author-hosted paper}.
+\bibitem{felsenstein} J. Felsenstein. \emph{Cases in which parsimony or
+compatibility methods will be positively misleading}.
+Systematic Zoology 27 (1978), 401--410.
+\href{https://doi.org/10.2307/2412923}{doi:10.2307/2412923}.
+\bibitem{steel} M. Steel. \emph{Sufficient conditions for two tree
+reconstruction techniques to succeed on sufficiently long sequences}.
+SIAM Journal on Discrete Mathematics 14 (2001), 36--48.
+\href{https://doi.org/10.1137/S0895480198343571}{doi:10.1137/S0895480198343571}.
+\bibitem{scotland} R. W. Scotland and M. Steel. \emph{Circumstances in which
+parsimony but not compatibility will be provably misleading}.
+Systematic Biology 64 (2015), 492--504.
+\href{https://doi.org/10.1093/sysbio/syv008}{doi:10.1093/sysbio/syv008}.
+\bibitem{wertheim} J. O. Wertheim, M. Steel, and M. J. Sanderson.
+\emph{Accuracy in near-perfect virus phylogenies}.
+Systematic Biology 71 (2022), 426--438 (online 2021).
+\href{https://doi.org/10.1093/sysbio/syab069}{doi:10.1093/sysbio/syab069}.
+\bibitem{day} W. H. E. Day and D. Sankoff. \emph{Computational complexity of
+inferring phylogenies by compatibility}. Systematic Zoology 35 (1986), 224--229.
+\href{https://doi.org/10.2307/2413434}{doi:10.2307/2413434}.
+\end{thebibliography}
+\end{document}
