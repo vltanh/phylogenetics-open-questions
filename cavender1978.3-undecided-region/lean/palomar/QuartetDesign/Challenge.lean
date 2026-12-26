@@ -1,0 +1,257 @@
+import Mathlib
+
+set_option autoImplicit false
+
+namespace QuartetDesignChallenge
+
+abbrev Params := Fin 5 → ℝ
+abbrev Outcome := Fin 4
+
+def Valid (p : Params) : Prop := ∀ i, 0 ≤ p i ∧ p i ≤ 1 / 2
+
+def mix (t x y : ℝ) : ℝ := (1 - t) * x + t * y
+
+def interp1 (a : ℝ) (f : Bool → ℝ) : ℝ := mix a (f false) (f true)
+def interp2 (a b : ℝ) (f : Bool → Bool → ℝ) : ℝ :=
+  mix a (interp1 b (f false)) (interp1 b (f true))
+def interp3 (a b c : ℝ) (f : Bool → Bool → Bool → ℝ) : ℝ :=
+  mix a (interp2 b c (f false)) (interp2 b c (f true))
+def interp4 (a b c d : ℝ) (f : Bool → Bool → Bool → Bool → ℝ) : ℝ :=
+  mix a (interp3 b c d (f false)) (interp3 b c d (f true))
+def interp5 (a b c d e : ℝ) (f : Bool → Bool → Bool → Bool → Bool → ℝ) : ℝ :=
+  mix a (interp4 b c d e (f false)) (interp4 b c d e (f true))
+
+/-- Complement-invariant parsimony observation on topology 12|34.
+    The first four bits are pendant flips and the fifth is the internal flip. -/
+def observe (a b c d e : Bool) : Outcome :=
+  let u := Bool.xor c e
+  let v := Bool.xor d e
+  if a = b ∧ u = v ∧ a ≠ u then 1
+  else if a = u ∧ b = v ∧ a ≠ b then 2
+  else if a = v ∧ b = u ∧ a ≠ b then 3
+  else 0
+
+def raw (p : Params) (f : Outcome → ℝ) : ℝ :=
+  interp5 (p 0) (p 1) (p 2) (p 3) (p 4)
+    (fun a b c d e => f (observe a b c d e))
+
+def fidelity (p : Params) (i : Fin 5) : ℝ := 1 - 2 * p i
+
+def prob1 (p : Params) : ℝ :=
+  let a := fidelity p 0; let b := fidelity p 1
+  let c := fidelity p 2; let d := fidelity p 3; let e := fidelity p 4
+  (1 + a*b + c*d - e*(a*c+a*d+b*c+b*d) + a*b*c*d) / 8
+
+def prob2 (p : Params) : ℝ :=
+  let a := fidelity p 0; let b := fidelity p 1
+  let c := fidelity p 2; let d := fidelity p 3; let e := fidelity p 4
+  (1 - a*b - c*d + e*(a*c-a*d-b*c+b*d) + a*b*c*d) / 8
+
+def prob3 (p : Params) : ℝ :=
+  let a := fidelity p 0; let b := fidelity p 1
+  let c := fidelity p 2; let d := fidelity p 3; let e := fidelity p 4
+  (1 - a*b - c*d + e*(-a*c+a*d+b*c-b*d) + a*b*c*d) / 8
+
+def prob0 (p : Params) : ℝ := 1 - prob1 p - prob2 p - prob3 p
+
+def expected (p : Params) (f : Outcome → ℝ) : ℝ :=
+  prob0 p * f 0 + prob1 p * f 1 + prob2 p * f 2 + prob3 p * f 3
+
+def corner (a b c d e : Bool) : Params :=
+  ![if a then 1/2 else 0, if b then 1/2 else 0,
+    if c then 1/2 else 0, if d then 1/2 else 0, if e then 1/2 else 0]
+
+def cornerValue (f : Outcome → ℝ) (a b c d e : Bool) : ℝ :=
+  expected (corner a b c d e) f
+
+def weightedDistance (p q : Params) : ℝ :=
+  (|p 0-q 0| + |p 1-q 1| + |p 2-q 2| + |p 3-q 3|)/2 + |p 4-q 4|
+
+def Close (p q : Params) (h : ℝ) : Prop := ∀ i, |p i-q i| ≤ h
+
+/-- Expectation of a terminal payoff for N independent columns. -/
+def sample : ℕ → Params → (List Outcome → ℝ) → ℝ
+  | 0, _, f => f []
+  | n+1, p, f => expected p (fun a => sample n p (fun xs => f (a::xs)))
+
+def twoSiteEvent (xs : List Outcome) : ℝ :=
+  match xs with
+  | [a,b] => if a ≠ 0 ∧ b ≠ 0 ∧ (a = 2 ∨ b = 2) then 1 else 0
+  | _ => 0
+
+def eventRisk (p : Params) : ℝ :=
+  prob2 p ^ 2 + 2 * prob2 p * (prob1 p + prob3 p)
+
+def witness : Params := ![0, 1/2, 0, 1/2, 1/3]
+def nearCorner (h : ℝ) : Params := ![h,h,h,h,1/2-h]
+def sharpCorner : Params := ![0,0,0,0,1/2]
+
+def Grid (m : ℕ) (p : Params) : Prop :=
+  ∀ i, ∃ k : ℤ, 0 ≤ k ∧ k ≤ (m : ℤ) ∧ p i = (k : ℝ)/(2*(m : ℝ))
+
+def rounded (m : ℕ) (p : Params) : Params :=
+  fun i => (round (2*(m : ℝ)*p i) : ℝ)/(2*(m : ℝ))
+
+def delta (n m : ℕ) : ℝ := 3*(n : ℝ)/(4*(m : ℝ))
+
+def decisionMass (q : Fin 3 → ℝ) : ℝ := q 0 + q 1 + q 2
+def wrong (q : Fin 3 → ℝ) (i : Fin 3) : ℝ := decisionMass q - q i
+
+def RuleValid {S : Type} (q : S → Fin 3 → ℝ) : Prop :=
+  ∀ s, (∀ i, 0 ≤ q s i) ∧ decisionMass (q s) ≤ 1
+
+def scaled {S : Type} (t : ℝ) (q : S → Fin 3 → ℝ) : S → Fin 3 → ℝ :=
+  fun s i => t * q s i
+
+def abstention {S : Type} [Fintype S] (w : S → ℝ) (q : S → Fin 3 → ℝ) : ℝ :=
+  ∑ s, w s * (1 - decisionMass (q s))
+
+def risk {S : Type} (n : ℕ) (encode : List Outcome → S)
+    (q : S → Fin 3 → ℝ) (i : Fin 3) (p : Params) : ℝ :=
+  sample n p (fun xs => wrong (q (encode xs)) i)
+
+/-- Move the base informative outcome 1 to the true topology's label i+1. -/
+def relabel (i : Fin 3) (a : Outcome) : Outcome :=
+  if i = 0 then a
+  else if i = 1 then (if a = 1 then 2 else if a = 2 then 1 else a)
+  else (if a = 1 then 3 else if a = 3 then 1 else a)
+
+def topologyRisk {S : Type} (n : ℕ) (encode : List Outcome → S)
+    (q : S → Fin 3 → ℝ) (i : Fin 3) (p : Params) : ℝ :=
+  risk n (fun xs => encode (xs.map (relabel i))) q i p
+
+def constantRule {S : Type} (a : ℝ) : S → Fin 3 → ℝ := fun _ _ => a/2
+
+
+theorem raw_formula (p : Params) (f : Outcome → ℝ) : raw p f = expected p f := by
+  sorry
+
+theorem corner_interpolation (p : Params) (f : Outcome → ℝ) :
+    expected p f = interp5 (2*p 0) (2*p 1) (2*p 2) (2*p 3) (2*p 4)
+      (cornerValue f) := by
+  sorry
+
+theorem one_site_corner_certificate (p : Params) (hp : Valid p)
+    (f : Outcome → ℝ) (L : ℝ)
+    (hc : ∀ a b c d e, expected (corner a b c d e) f ≤ L) :
+    expected p f ≤ L := by
+  sorry
+
+theorem quartet_facet (p : Params) (hp : Valid p) :
+    prob1 p + 2*prob2 p + prob3 p ≤ 1/2 := by
+  sorry
+
+theorem two_site_formula (p : Params) : sample 2 p twoSiteEvent = eventRisk p := by
+  sorry
+
+theorem two_site_other_wrong_topology (p : Params) :
+    sample 2 p (fun xs => twoSiteEvent (xs.map (relabel 2))) = eventRisk p := by
+  sorry
+
+theorem two_site_global_bound (p : Params) (hp : Valid p) : eventRisk p ≤ 1/12 := by
+  sorry
+
+theorem two_site_corner_bound (a b c d e : Bool) :
+    eventRisk (corner a b c d e) ≤ 5/64 := by
+  sorry
+
+theorem two_site_corner_attainment : eventRisk (corner false true false true true) = 5/64 := by
+  sorry
+
+theorem two_site_attainment :
+    Valid witness ∧ prob0 witness = 2/3 ∧ prob1 witness = 1/12 ∧
+      prob2 witness = 1/6 ∧ prob3 witness = 1/12 ∧ eventRisk witness = 1/12 := by
+  sorry
+
+theorem two_site_corner_failure :
+    eventRisk witness > 5/64 ∧ eventRisk witness / (5/64) = 16/15 := by
+  sorry
+
+theorem expected_lipschitz (p q : Params) (hp : Valid p) (hq : Valid q)
+    (f : Outcome → ℝ) (hf : ∀ i, 0 ≤ f i ∧ f i ≤ 1) :
+    |expected p f-expected q f| ≤ weightedDistance p q := by
+  sorry
+
+theorem sharp_lipschitz_witness (c : ℝ) (hc : c < 3) :
+    ∃ h : ℝ, 0 < h ∧ Valid (nearCorner h) ∧ Valid sharpCorner ∧
+      Close (nearCorner h) sharpCorner h ∧
+      c*h < prob1 sharpCorner-prob1 (nearCorner h) := by
+  sorry
+
+theorem sample_lipschitz (n : ℕ) (p q : Params) (hp : Valid p) (hq : Valid q)
+    (f : List Outcome → ℝ) (hf : ∀ xs, 0 ≤ f xs ∧ f xs ≤ 1) :
+    |sample n p f-sample n q f| ≤ (n : ℝ)*weightedDistance p q := by
+  sorry
+
+theorem sample_supnorm (n : ℕ) (p q : Params) (hp : Valid p) (hq : Valid q)
+    (h : ℝ) (hc : Close p q h) (f : List Outcome → ℝ)
+    (hf : ∀ xs, 0 ≤ f xs ∧ f xs ≤ 1) :
+    |sample n p f-sample n q f| ≤ 3*(n : ℝ)*h := by
+  sorry
+
+theorem rounded_grid (m : ℕ) (hm : 0 < m) (p : Params) (hp : Valid p) :
+    Grid m (rounded m p) ∧ Valid (rounded m p) ∧
+      Close p (rounded m p) (1/(4*(m : ℝ))) := by
+  sorry
+
+theorem grid_risk_extension (n m : ℕ) (hm : 0 < m)
+    (f : List Outcome → ℝ) (hf : ∀ xs, 0 ≤ f xs ∧ f xs ≤ 1)
+    (a : ℝ) (hg : ∀ q, Grid m q → Valid q → sample n q f ≤ a)
+    (p : Params) (hp : Valid p) : sample n p f ≤ a + delta n m := by
+  sorry
+
+theorem abstention_scaled {S : Type} [Fintype S] (w : S → ℝ)
+    (hsum : ∑ s, w s = 1) (q : S → Fin 3 → ℝ) (t : ℝ) :
+    abstention w (scaled t q) = 1-t+t*abstention w q := by
+  sorry
+
+theorem repaired_coverage {S : Type} (n m : ℕ) (hm : 0 < m)
+    (encode : List Outcome → S) (q : S → Fin 3 → ℝ) (hq : RuleValid q)
+    (a : ℝ) (ha : 0 < a)
+    (hg : ∀ i p, Grid m p → Valid p → topologyRisk n encode q i p ≤ a) :
+    RuleValid (scaled (a/(a+delta n m)) q) ∧
+      ∀ i p, Valid p → topologyRisk n encode (scaled (a/(a+delta n m)) q) i p ≤ a := by
+  sorry
+
+theorem grid_design_sandwich {S : Type} [Fintype S]
+    (n m : ℕ) (hm : 0 < m) (encode : List Outcome → S)
+    (w : S → ℝ) (hw : ∀ s, 0 ≤ w s) (hsum : ∑ s, w s = 1)
+    (a : ℝ) (ha : 0 < a) (q : S → Fin 3 → ℝ) (hq : RuleValid q)
+    (hg : ∀ i p, Grid m p → Valid p → topologyRisk n encode q i p ≤ a)
+    (hopt : ∀ r, RuleValid r →
+      (∀ i p, Grid m p → Valid p → topologyRisk n encode r i p ≤ a) →
+      abstention w q ≤ abstention w r) :
+    RuleValid (scaled (a/(a+delta n m)) q) ∧
+    (∀ i p, Valid p → topologyRisk n encode (scaled (a/(a+delta n m)) q) i p ≤ a) ∧
+    abstention w (scaled (a/(a+delta n m)) q) =
+      (delta n m+a*abstention w q)/(a+delta n m) ∧
+    (∀ r, RuleValid r → (∀ i p, Valid p → topologyRisk n encode r i p ≤ a) →
+      abstention w q ≤ abstention w r ∧
+      abstention w (scaled (a/(a+delta n m)) q) ≤
+        abstention w r+delta n m/(a+delta n m)) := by
+  sorry
+
+theorem grid_error_le_epsilon (n m : ℕ) (a eps : ℝ)
+    (ha : 0 < a) (heps : 0 < eps) (hm : 0 < m)
+    (hmesh : 3*(n : ℝ) ≤ 4*(m : ℝ)*a*eps) :
+    delta n m/(a+delta n m) ≤ eps := by
+  sorry
+
+theorem common_law_lower_bound (q : Fin 3 → ℝ) (a : ℝ)
+    (h : ∀ i, wrong q i ≤ a) : 1-3*a/2 ≤ 1-decisionMass q := by
+  sorry
+
+theorem minimax_lower_bound {S : Type} (n : ℕ) (encode : List Outcome → S)
+    (q : S → Fin 3 → ℝ) (a : ℝ)
+    (h : ∀ i p, Valid p → topologyRisk n encode q i p ≤ a) :
+    1-3*a/2 ≤ 1-decisionMass (q (encode (List.replicate n (0 : Outcome)))) := by
+  sorry
+
+theorem minimax_attainment {S : Type} (n : ℕ) (encode : List Outcome → S)
+    (a : ℝ) (ha : 0 ≤ a ∧ a ≤ 2/3) :
+    RuleValid (constantRule (S := S) a) ∧
+    (∀ i p, topologyRisk n encode (constantRule a) i p = a) ∧
+    (∀ s : S, 1-decisionMass (constantRule a s) = 1-3*a/2) := by
+  sorry
+
+end QuartetDesignChallenge
