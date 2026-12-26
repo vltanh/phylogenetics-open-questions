@@ -1,0 +1,359 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\PhiB}{\overline\Phi}
+\newcommand{\U}{\mathcal U}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\title{Sharp Gaussian calibration of three-point ultrametric tests\protect\\
+\large A finite convex-cell bound and an explicit covariance-aware statistic}
+\author{The-Anh Vu-Le\thanks{AI-assisted research draft prepared with GPT-6 Astra Pro and OpenAI Codex.
+No external mathematical review or publication-priority certification is claimed.}}
+\date{November 29, 2026\quad\textbf{Catalogue status: Partial}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Mitchell, Allman and Rhodes ask for distance-based tests that remain reliable near the star-tree
+singularity. For a Gaussian vector of three estimated distances with any known positive-definite
+covariance, we derive the exact likelihood-ratio statistic for the relaxed three-point locus.
+It is the square of a minimum standardized gap from the observed largest coordinate; no covariance
+inverse is needed. Its finite-parameter distribution is a sum of three bivariate normal tails.
+We prove that the $\chi^2_1$ upper tail is a sharp uniform bound, including at and arbitrarily close
+to the star. The argument applies more generally to every closed null set whose complement is a
+finite disjoint union of open convex cells. A confidence-set calibration has a finite nuisance
+grid with an explicit error bound. An executable routine computes an exact rational statistic
+and a rigorous rational enclosure of the uniform $p$-value. Arbitrary sequence-derived distance
+estimators, unknown covariance, and a uniform approximation theorem for those estimators remain open.
+\end{abstract}
+
+\section{Question, scope and attribution}
+Question \texttt{mitchell2019.3} asks for tests of the three-point ultrametric condition using
+the framework of \cite[Section~8]{MAR}. The two largest expected pairwise distances should coincide;
+choosing a putative outgroup from the same noisy data can invalidate a naive relative-rate argument.
+Gu and Li's distance framework and relative-rate tests are prior work \cite{GuLi}. The Gaussian
+distance-to-model approximation and the motivation near a singularity are due to \cite{MAR}.
+We make no novelty claim for either, for Gaussian isoperimetry \cite{Borell}, or for the
+confidence-set $p$-value principle \cite{BB}.
+
+Our exact experiment is
+\begin{equation}\label{eq:experiment}
+ D\sim N_3(\theta,\Sigma),\qquad \Sigma\text{ known and positive definite}.
+\end{equation}
+The covariance is that of the observed estimator, already including any sample-size factor.
+Define the relaxed three-point locus
+\[
+ \U=\{\theta\in\R^3:\max(\theta_1,\theta_2,\theta_3)
+                    \text{ is achieved at least twice}\}.
+\]
+The common height may be any real number. Physical nonnegative ultrametric distances form a
+subset: our test is valid on that subset, but our statistic is the likelihood ratio against
+$\U$, not against the additional positivity constraints. This distinction matters near a zero
+distance. For positive star heights away from that boundary, $\U$ is the relevant local locus.
+
+The Gaussian problem is resolved mathematically below. The original question remains
+\textbf{Partial}: a normal approximation for an arbitrary evolutionary-distance estimator is an
+extra assertion, and substituting an estimated covariance is not covered by the exact guarantee.
+Repository screening found the separate topology-frequency question \texttt{mitchell2019.2}
+already addressed in PR~55; it is not pursued here. Searches of all 286 available PRs, 307
+branches and the source/literature queries recorded in \texttt{SOURCES.md} found no earlier
+repository attempt on \texttt{mitchell2019.3}.
+
+\section{An exact statistic and its finite-parameter law}
+Put
+\[
+ s_{jk}^2=\Sigma_{jj}+\Sigma_{kk}-2\Sigma_{jk}>0,\qquad
+ R_j(d)=\min_{k\ne j}\frac{d_j-d_k}{s_{jk}},\qquad
+ R(d)=\max\{0,R_1(d),R_2(d),R_3(d)\}.
+\]
+If $j$ is an observed maximum, then $R(d)=R_j(d)\ge0$; the formula remains correct in a tie.
+
+\begin{lemma}[Polyhedral distance certificate]\label{lem:cell}
+Let $n_i$ be unit vectors in a real inner-product space, let $x$ satisfy
+$r\le b_i-\langle n_i,x\rangle$ for all $i$, and suppose $r\ge0$ and
+$r=b_j-\langle n_j,x\rangle$ for some $j$.
+Every point outside the open cell $\{z:\langle n_i,z\rangle<b_i\ \forall i\}$
+has distance at least $r$ from $x$. The point $x+r n_j$ has distance $r$, satisfies all the
+weak cell inequalities, and lies on its $j$th boundary hyperplane.
+\end{lemma}
+\begin{proof}
+If $\langle n_i,z\rangle\ge b_i$, then
+$r\le b_i-\langle n_i,x\rangle\le\langle n_i,z-x\rangle\le\norm{z-x}$.
+For the proposed point, Cauchy--Schwarz gives
+$\langle n_i,x+r n_j\rangle\le\langle n_i,x\rangle+r\le b_i$;
+equality holds for $i=j$, and its distance is $r$.
+\end{proof}
+
+\begin{theorem}[Profile statistic]\label{thm:statistic}
+In \eqref{eq:experiment}, twice the log-likelihood difference between unrestricted means and
+means in $\U$ is
+\begin{equation}\label{eq:statistic}
+ T(d)=\inf_{\eta\in\U}(d-\eta)^T\Sigma^{-1}(d-\eta)=R(d)^2.
+\end{equation}
+In particular, if $j$ is an observed maximum,
+$T(d)=\min_{k\ne j}(d_j-d_k)^2/s_{jk}^2$.
+\end{theorem}
+\begin{proof}
+Whiten by $\Sigma^{-1/2}$. The complement of the transformed null has three convex cells:
+coordinate $j$ is the unique largest original coordinate. The normal to the hyperplane
+$d_j=d_k$ has Euclidean norm $s_{jk}$ in whitened coordinates. Its normalized slack is
+$(d_j-d_k)/s_{jk}$. Lemma~\ref{lem:cell} gives a lower bound against every point outside
+the selected cell and an attaining boundary point. The boundary has a repeated largest
+coordinate and hence belongs to $\U$. If $d\in\U$, both sides of \eqref{eq:statistic} vanish.
+The Gaussian log likelihood supplies the first expression in \eqref{eq:statistic}.
+\end{proof}
+
+This proof also works for any number $m\ge2$ of Gaussian coordinates when the null says that
+the largest mean is repeated. That extension is a nonunique-maximum test, not the full
+ultrametric condition on an arbitrary taxon set.
+
+For an independent algebraic check, quotient out the common height with
+$x=d_1-d_3$, $y=d_2-d_3$. The null becomes the three rays
+$(-t,0),(0,-t),(t,t)$, $t\ge0$. If the contrast covariance is
+$V=\left(\begin{smallmatrix}a&b\\b&c\end{smallmatrix}\right)$ and $\Delta=ac-b^2>0$,
+write $Q(x,y)=(cx^2-2bxy+ay^2)/\Delta$. Completing the square gives
+\begin{align*}
+ Q(x+t,y)&=y^2/c+(c/\Delta)(t+x-by/c)^2,\\
+ Q(x,y+t)&=x^2/a+(a/\Delta)(t+y-bx/a)^2,\\
+ Q(x-t,y-t)&=(x-y)^2/(a+c-2b)\\
+ &\quad +(a+c-2b)/\Delta\,[t-((c-b)x+(a-b)y)/(a+c-2b)]^2.
+\end{align*}
+The constrained minimizers replace their unconstrained value by its maximum with zero.
+These are also literal Lean targets and provide an independent exact rational profile oracle.
+
+Let $\overline\Phi_2(u,v;\rho)$ be the probability that a standard bivariate normal with
+correlation $\rho$ has its two coordinates larger than $u,v$.
+
+\begin{theorem}[Exact finite-parameter tail]\label{thm:tail}
+For $r\ge0$, write $\{k,\ell\}=\{1,2,3\}\setminus\{j\}$ and
+\[
+ \rho_j=\frac{s_{jk}^2+s_{j\ell}^2-s_{k\ell}^2}{2s_{jk}s_{j\ell}}.
+\]
+Then $|\rho_j|<1$ and
+\begin{equation}\label{eq:tail}
+ \Pp_\theta\{R(D)>r\}=
+ \sum_{j=1}^3\overline\Phi_2\left(
+ r-\frac{\theta_j-\theta_k}{s_{jk}},
+ r-\frac{\theta_j-\theta_\ell}{s_{j\ell}};\rho_j\right).
+\end{equation}
+The formula includes a star mean without a limiting argument.
+\end{theorem}
+\begin{proof}
+$R(d)>r$ is the disjoint union, over $j$, of
+$d_j-d_k>r s_{jk}$ and $d_j-d_\ell>r s_{j\ell}$.
+Disjointness follows because two opposite coordinate differences cannot both exceed
+nonnegative thresholds. The variance identity
+$2\operatorname{Cov}(D_j-D_k,D_j-D_\ell)
+=s_{jk}^2+s_{j\ell}^2-s_{k\ell}^2$
+gives the displayed correlations. The two contrast vectors are independent as linear forms;
+positive definiteness makes their covariance positive definite, so $|\rho_j|<1$.
+The standard linear-image law for a Gaussian vector now gives \eqref{eq:tail}.
+\end{proof}
+
+\section{A sharp uniform bound through convex cells}
+The main calibration argument is not restricted to three rays.
+
+\begin{lemma}[Finite-cell transfer]\label{lem:transfer}
+Let $A_i$ be finitely many disjoint measurable events in a probability space, with
+$p_i=\Pp(A_i)\le1/2$. Let $g$ be convex on $[0,1/2]$, with $g(0)=0$ and $g(1/2)\ge0$.
+If events $E_i$ satisfy $\Pp(E_i)\le g(p_i)$, then
+$\Pp(\bigcup_i E_i)\le2g(1/2)$.
+\end{lemma}
+\begin{proof}
+The convex chord from $0$ to $1/2$ gives $g(p_i)\le2p_i g(1/2)$.
+Sum and use $\sum_i p_i\le1$. Independence of the events is not required.
+\end{proof}
+
+\begin{theorem}[Convex-cell Gaussian bound]\label{thm:general}
+Let $C\subset\R^d$ be closed, with complement a finite disjoint union of open convex sets.
+For every $\mu\in C$, every $r\ge0$, and $Z\sim N_d(0,I)$,
+\begin{equation}\label{eq:gaussianbound}
+ \Pp\{\dist(\mu+Z,C)>r\}\le2\Phi(-r).
+\end{equation}
+The result allows a positive-measure null and does not assert a necessary characterization
+of all sets satisfying \eqref{eq:gaussianbound}.
+\end{theorem}
+\begin{proof}
+Translate by $\mu$. Each complementary cell is convex and does not contain the origin.
+A separating hyperplane places it inside a halfspace whose Gaussian mass is at most $1/2$.
+Let its mass be $p_i$. The boundary of every cell lies in $C$: a point in another open
+cell could not be a limit point of the first. Consequently distance to $C$ inside a cell
+equals distance to that cell's complement.
+
+For $r>0$, Borell's erosion form of Gaussian isoperimetry
+\cite[Theorem~3.1, inequality~(3.2)]{Borell} bounds its inner $r$-erosion by
+$g_r(p_i)=\Phi(\Phi^{-1}(p_i)-r)$, taking $g_r(0)=0$.
+On $0<p<1$, differentiation gives
+\[
+ g_r'(p)=\exp\{r\Phi^{-1}(p)-r^2/2\}.
+\]
+This is increasing, hence $g_r$ is convex and extends continuously to zero.
+Also $g_r(1/2)=\Phi(-r)$. Apply Lemma~\ref{lem:transfer} to the eroded cells.
+For $r=0$ the assertion is the probability bound by one.
+\end{proof}
+
+\begin{corollary}[Sharp ultrametric calibration]\label{cor:uniform}
+For every positive-definite $\Sigma$ and $r\ge0$,
+\begin{equation}\label{eq:sharp}
+ \sup_{\theta\in\U}\Pp_\theta\{T(D)>r^2\}=2\Phi(-r).
+\end{equation}
+Thus $p_{\mathrm{unif}}(d)=2\Phi(-\sqrt{T(d)})$ is a valid $p$-value uniformly on $\U$.
+The $\chi^2_1$ critical value is the smallest possible single constant critical value for
+this statistic and size. It can be conservative at the star.
+\end{corollary}
+\begin{proof}
+The whitened null satisfies Theorem~\ref{thm:general}, proving the upper bound.
+For sharpness set $\theta=(-t,0,0)$ and couple $D=\theta+Z$ with $Z\sim N_3(0,\Sigma)$.
+For each fixed $Z$, once $t$ is large enough, the first observed coordinate is smallest
+and both standardized gaps to it exceed $|Z_2-Z_3|/s_{23}$.
+The explicit formula of Theorem~\ref{thm:statistic} is then exactly
+$R(D)=|Z_2-Z_3|/s_{23}$. This is an eventual equality, not only convergence in distribution.
+The right side has the absolute standard-normal law. Dominated convergence of tail
+indicators gives equality in the supremum for $r>0$, and $r=0$ follows because a finite
+union of hyperplanes has Gaussian mass zero.
+The same argument proves sharpness for repeated maxima of any $m\ge2$ coordinates.
+\end{proof}
+
+The sharpness uses arbitrarily long resolving gaps. It is not a statement that the star
+is least favorable. If one restricts the physical distances to a bounded region, the
+upper bound remains valid but the equality of the supremum need not remain true.
+
+\section{Optional adaptive calibration and numerical guarantees}
+The exact law \eqref{eq:tail} can be used when one is willing to calibrate a nuisance
+parameter. The confidence-set method here is an explicit specialization of Berger--Boos
+\cite{BB}, also discussed in \cite{MAR}.
+Set
+\[
+ A=\begin{pmatrix}1&0&-1\\0&1&-1\end{pmatrix},\quad V=A\Sigma A^T,\quad
+ v_i=-Ae_i,\quad \kappa_i=(v_i^TV^{-1}v_i)^{1/2},\quad
+ X_i=\frac{v_i^TV^{-1}AD}{\kappa_i}.
+\]
+If topology $i$ is true with gap $t\ge0$, then $X_i\sim N(\kappa_i t,1)$.
+For a fixed $\beta\in(0,1)$ and $z=\Phi^{-1}(1-\beta/2)$, take
+$I_i(D)=[\max(0,X_i-z),X_i+z]$, discarding an empty interval.
+The union of these candidate intervals contains the true topology and standardized gap
+with probability at least $1-\beta$; no multiple-topology correction is needed, since only
+the true topology's marginal coverage is used.
+
+\begin{proposition}[Finite confidence envelope]\label{prop:bb}
+Write $q_i(h,r)$ for \eqref{eq:tail} at mean $-(h/\kappa_i)e_i$ and threshold $r$.
+For each nonempty $I_i$, use a finite grid containing its endpoints with adjacent spacing
+at most $\delta$. If $q_i$ at each grid point is upper-bounded by $\widehat q_i$, then
+\[
+ p_{\mathrm{grid}}(D)=\min\left(1,\beta+
+ \max_{i,h\text{ on grid}}\widehat q_i(h,R(D))+
+ \frac{\delta}{2\sqrt{2\pi}}\right)
+\]
+is a valid $p$-value, provided the upper bounds are mathematically valid.
+For empty confidence sets the grid maximum is zero.
+\end{proposition}
+\begin{proof}
+Normal distributions with unit covariance and means separated by length $u$ have total
+variation $2\Phi(u/2)-1\le u/\sqrt{2\pi}$. Whitening the contrast experiment shows
+$|q_i(h,r)-q_i(h',r)|\le |h-h'|/\sqrt{2\pi}$, uniformly in $r$.
+A closest grid point is at distance at most $\delta/2$, proving the envelope bound.
+On the confidence-coverage event, that envelope bounds the true simple-null tail
+$p_\theta(D)$. For $\alpha\ge\beta$, rejection implies either failed coverage or
+$p_\theta(D)\le\alpha-\beta$, of total probability at most $\alpha$.
+For $\alpha<\beta$ rejection is impossible. No independence between coverage and the
+statistic has been assumed.
+\end{proof}
+
+One must choose a calibration rule in advance. In particular, taking the smaller of
+$p_{\mathrm{unif}}$ and $p_{\mathrm{grid}}$ is not justified by their separate guarantees.
+The adaptive option can itself be conservative; no uniform power dominance is asserted.
+
+Each bivariate tail is a one-dimensional monotone integral. With
+$u_0=\Phi(a)$ and $s=\sqrt{1-\rho^2}$,
+\[
+ \overline\Phi_2(a,b;\rho)=\int_{u_0}^1
+ \PhiB\!\left(\frac{b-\rho\Phi^{-1}(u)}s\right)\,du.
+\]
+The integrand is monotone, increasing for $\rho>0$ and decreasing for $\rho<0$.
+Equal-mesh lower and upper sums with $M$ cells differ by at most $1/M$.
+The sum of three tails therefore has bracket width at most $3/M$.
+The optional Python routine implements these bounds in floating point; this controls
+quadrature and nuisance gridding in the exact-special-function model, \emph{not} rounding
+errors of SciPy. The default uniform routine has the rigorous arithmetic described next.
+
+\section{Executable certificate and formal scope}
+For rational $d$ and $\Sigma$, Theorem~\ref{thm:statistic} makes $T(d)$ rational exactly.
+The default calculator obtains rational square-root enclosures by integer square roots.
+It bounds $\pi$ with the alternating series in Machin's identity
+$\pi=16\arctan(1/5)-4\arctan(1/239)$. Finally it integrates consecutive Taylor
+polynomials of $\exp(-x^2/2)$ to enclose $\Phi$. Taylor's integral remainder has the
+appropriate alternating sign for every nonnegative argument; the arithmetic is rational
+throughout, with outward rational rounding only. Rejection uses the \emph{upper} endpoint.
+For example, $d=(6,3,2)$ and $\Sigma=I$ give $T=9/2$ and
+$p_{\mathrm{unif}}\approx0.033894853524689274$.
+
+The accompanying Lean files are \textbf{source-reviewed, uncompiled proof drafts}.
+They contain no proof placeholders outside the independent Challenge. Their exact scope
+is the following; the ordinary probabilistic inputs are explicitly not silently encoded as
+proved Gaussian theorems.
+\begin{center}\small
+\begin{tabular}{p{.31\linewidth}p{.60\linewidth}}
+\toprule
+Paper argument & Lean target family and boundary\\
+\midrule
+Three-point/ray locus and score & \texttt{threePoint\_contrast}, \texttt{gapScore\_max1/2/3},
+\texttt{gapScore\_zero\_iff}, translation and nonnegativity.\\
+Lemma~\ref{lem:cell}, Theorem~\ref{thm:statistic} & \texttt{polyhedral\_boundary\_minimum}
+proves the actual inner-product-space witness and lower bound. Covariance completions
+and clamping are exact targets. Gaussian whitening and its identification with the stated
+likelihood are standard mathematical inputs, not an implemented matrix-square-root development.\\
+Theorem~\ref{thm:tail} & \texttt{gapScore\_tail\_partition} proves equality of the actual
+event probabilities under any probability measure. The normal linear-image law identifies
+the resulting three probabilities with bivariate normal tails; that distributional specialization
+is not mechanized.\\
+Lemma~\ref{lem:transfer}, Theorem~\ref{thm:general} & \texttt{convex\_halfmass} and
+\texttt{finite\_cell\_transfer} prove the finite-measure step. Borell's theorem, separating
+hyperplanes, and the displayed normal-CDF convexity calculation remain explicit background inputs.\\
+Corollary~\ref{cor:uniform} sharpness & \texttt{resolved\_gap\_limit} proves the actual
+pointwise statistic limit. The normal difference law and bounded-convergence transfer are
+standard mathematical inputs.\\
+Proposition~\ref{prop:bb} & \texttt{confidence\_interval\_contains},
+\texttt{finite\_grid\_envelope}, and \texttt{confidence\_envelope\_valid} prove the
+deterministic and measure assembly. Gaussian confidence coverage, total variation, and
+simple-tail validity are explicit inputs.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The exact arithmetic implementation is separately checked and is not extracted from Lean.
+Checks include 3,375 exact covariance-profile comparisons, 3,375 common-height shifts,
+162 permutations, 1,500 tail-event partitions, 176 constrained-minimizer cases, and
+39 normal-CDF enclosures compared with 100-digit values. Supplementary numerical checks
+cover 60 bivariate integrals and 180 null-tail values. These checks support the implementation;
+the proofs establish the unrestricted parameter statements.
+
+The next substantive task is a uniform approximation theorem for a specified evolutionary
+distance estimator with estimated covariance, including a quantitative neighborhood of the
+star. That task is not replaced by a simulation or by an unsupported plug-in assertion here.
+
+\begin{thebibliography}{9}
+\bibitem{MAR} J.~D. Mitchell, E.~S. Allman and J.~A. Rhodes.
+Hypothesis testing near singularities and boundaries.
+\emph{Electronic Journal of Statistics} 13 (2019), 2150--2193.
+\href{https://doi.org/10.1214/19-EJS1576}{doi:10.1214/19-EJS1576}.
+\bibitem{Borell} C. Borell. The Brunn--Minkowski inequality in Gauss space.
+\emph{Inventiones Mathematicae} 30 (1975), 207--216.
+\href{https://doi.org/10.1007/BF01425510}{doi:10.1007/BF01425510}.
+\bibitem{BB} R.~L. Berger and D.~D. Boos. P values maximized over a confidence set for the
+nuisance parameter. \emph{Journal of the American Statistical Association} 89 (1994), 1012--1016.
+\href{https://doi.org/10.1080/01621459.1994.10476836}{doi:10.1080/01621459.1994.10476836}.
+\bibitem{GuLi} X. Gu and W.-H. Li. Estimation of evolutionary distances under stationary and
+nonstationary models of nucleotide substitution. \emph{Proceedings of the National Academy
+of Sciences} 95 (1998), 5899--5905.
+\href{https://doi.org/10.1073/pnas.95.11.5899}{doi:10.1073/pnas.95.11.5899}.
+\end{thebibliography}
+\end{document}
