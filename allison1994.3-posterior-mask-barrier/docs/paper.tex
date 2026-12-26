@@ -1,0 +1,296 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\N}{\mathbb N}
+\title{A sharp posterior-mass barrier for alignment-table masking}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a fixed, proper three-phase pair hidden Markov model, two homopolymers of
+length $n$ have $n+1$ equiprobable offset alignments. An arbitrary subset of
+dynamic-programming cells that preserves $q$ complete histories must contain
+at least $q(q-1)/2$ paired-emission cells. This bound is attained for every
+$1\le q\le n+1$. Thus retaining any fixed positive posterior mass by deleting
+cells requires a quadratic number of cells, even when the mask is disconnected,
+data-dependent, or chosen with full knowledge of the posterior. We derive the
+posterior from raw transition and emission probabilities and give exact
+truncation-error and bounded-distortion extensions. This is a partial response
+to Allison and Wallace's windowing question: the example uses a constrained
+three-phase topology, not their implemented one-state model. It is not a
+running-time lower bound for unrestricted inference; a direct sampler is linear
+in its output size. The accompanying Lean sources are reviewed, uncompiled drafts.
+\end{abstract}
+
+\section{Question and scope}
+Allison and Wallace~\cite{aw94} proposed sampling from alignment posteriors.
+Their conclusion asks whether windowing could bring a quadratic table method
+close to linear time, while cautioning that repeats and transpositions could
+invalidate posterior concentration. Their algorithmic experiments use a
+one-state instruction model. Earlier finite-state work~\cite{awy92} already
+studied multiple-state alignment models and empirical windows around an optimum.
+Gibrat~\cite{gibrat18} later obtained random-walk-based band choices with
+$O(n^{3/2})$ work under a different long-read model. These sources establish
+both the motivation and the prior banding methodology.
+
+Here the contribution is an exact worst-case cell/mass tradeoff for a fixed
+finite-state model. It treats arbitrary masks, with no geometric band
+assumption. It neither resolves the original one-state case nor establishes
+hardness of general posterior evaluation or sampling. The finite-state model
+has structural zero transitions: it permits one contiguous paired block and
+terminal overhangs, but no internal gap inside that block. All DNA letters have
+positive single-letter probability and every ordered DNA pair has positive
+paired-emission probability. Biological adequacy and empirical frequency of
+this example are not asserted. A search of the sources listed here did not
+locate this exact tradeoff; priority and exhaustive novelty are not certified.
+
+\section{A fixed probabilistic source}
+Let the DNA alphabet have four symbols. There are three transient states
+$E,M,N$, followed by termination. State $E$ either emits one left letter and
+stays, with probability $r$, or moves silently to $M$, with probability $1-r$.
+State $M$ either emits a letter pair and stays, with probability $t$, or moves
+silently to $N$, with probability $1-t$. State $N$ either emits one right letter
+and stays, with probability $r$, or terminates, with probability $1-r$.
+The emitted single letter is uniform. The paired distribution assigns $1/8$
+to each equal pair and $1/24$ to each unequal pair, which sums to one.
+Fix
+\[
+ r=\tfrac12,\qquad t=\tfrac18.
+\]
+All three waiting lengths are geometrically distributed and almost surely
+finite, so this is a proper source independent of $n$. Observe $A^n,A^n$.
+Here $p=1/4$ is the single $A$ emission probability and $a=1/8$ is the $AA$
+emission probability.
+
+\begin{lemma}[Actual histories and weights]\label{lem:weights}
+Every history producing these strings has, for a unique $m\in\{0,\ldots,n\}$,
+the instruction word
+\[
+ H_m=E^{n-m}M^mN^{n-m}.
+\]
+Its raw probability is
+\[
+ w_m=(1-r)(rp)^{n-m}(1-t)(ta)^m(1-r)(rp)^{n-m}.
+\]
+If $ta=(rp)^2$, then $w_m=C_n=(1-r)^2(1-t)(rp)^{2n}$.
+For the fixed source, $C_n=(7/32)(1/8)^{2n}>0$ and
+\[
+ \Pr(H_m\mid A^n,A^n)=\frac1{n+1}.
+\]
+More generally, $ta=(rp)^2\rho$ implies $w_m=C_n\rho^m$.
+\end{lemma}
+\begin{proof}
+If the three phase lengths are $l,m,d$, then the two output lengths are
+$l+m$ and $m+d$. Both equal $n$ exactly when $m\le n$ and
+$l=d=n-m$. Counting paired instructions makes distinct values of $m$
+distinct words. Multiplying the three stopping factors and all loop-emission
+factors gives the displayed probability. Under calibration, the exponent of
+$rp$ is $2(n-m)+2m=2n$. In the general case the extra factor is $\rho^m$.
+For the fixed source $ta=1/64=(rp)^2$, and summing the $n+1$ positive equal
+weights gives the normalization.
+\end{proof}
+
+\section{The exact arbitrary-mask bound}
+A paired-emission cell is the $M$-state lattice position at the end of a paired
+step. Its coordinates are the numbers of letters consumed on the left and
+right. The positive-height cells used by $H_m$ are
+\[
+ D_m=\{(n-m+j+1,j+1):0\le j<m\}.
+\]
+The $M$-state entry cells at height zero and the two gap-state layers can be
+left completely available. This convention helps a mask and strengthens the
+lower bound. Suppressing further cells in any layer can only remove histories.
+For an arbitrary finite match mask $W$, write
+\[
+ R(W)=\{m\in\{0,\ldots,n\}:D_m\subseteq W\}.
+\]
+With the other cells available, precisely these histories survive. In
+particular $0\in R(W)$, since $D_0$ is empty. For a fully restricted table,
+write $S\subseteq R(W)$ for the histories that survive all its restrictions.
+
+\begin{lemma}[Disjoint diagonals]\label{lem:disjoint}
+Each $D_m$ has $m$ cells. If $m\ne k$ and $m,k\le n$, then
+$D_m\cap D_k=\varnothing$. Consequently, for every
+$S\subseteq\{0,\ldots,n\}$,
+\[
+ \left|\bigcup_{m\in S}D_m\right|=\sum_{m\in S}m.
+\]
+\end{lemma}
+\begin{proof}
+The second coordinate determines $j$. A cell of $D_m$ has first coordinate
+minus second coordinate $n-m$, so a common cell forces $m=k$.
+Cardinality is therefore additive over the disjoint diagonals.
+\end{proof}
+
+\begin{lemma}[The least sum of distinct indices]\label{lem:sum}
+For a finite set $S\subset\N$ of cardinality $q$,
+\[
+ \sum_{m\in S}m\ge T(q),\qquad
+ T(q)=\sum_{i=0}^{q-1}i,\qquad 2T(q)+q=q^2.
+\]
+\end{lemma}
+\begin{proof}
+Induct on $q$. For a nonempty set let $M$ be its largest member. Its $q$
+distinct nonnegative members lie in $\{0,\ldots,M\}$, so $M\ge q-1$.
+Delete $M$ and apply induction to the remaining $q-1$ members. This gives
+$T(q-1)+(q-1)=T(q)$. The displayed identity follows by induction from
+$T(q+1)=T(q)+q$.
+\end{proof}
+
+\begin{theorem}[Sharp cell/mass tradeoff]\label{thm:main}
+If a table mask preserves $q$ complete histories on the fixed source, it
+contains at least $T(q)=q(q-1)/2$ paired-emission cells. With gap layers
+unrestricted, its retained likelihood fraction is $q/(n+1)$.
+For every $1\le q\le n+1$, the mask
+\[
+ W_q=\bigcup_{m=0}^{q-1}D_m
+\]
+retains exactly $q$ histories and has exactly $T(q)$ paired-emission cells.
+Thus, to retain posterior mass at least $b\in(0,1]$, the smallest possible
+paired-emission budget is
+\[
+ T\bigl(\lceil b(n+1)\rceil\bigr).
+\]
+In particular a fixed positive $b$ requires quadratic, rather than
+near-linear, many such cells as $n$ grows.
+\end{theorem}
+\begin{proof}
+The surviving histories have an index set $S$ of size $q$, and their cells
+must all belong to $W$. Lemmas~\ref{lem:disjoint} and~\ref{lem:sum} give
+$|W|\ge\sum_{m\in S}m\ge T(q)$. Lemma~\ref{lem:weights} gives the mass formula.
+For $W_q$, the first $q$ histories survive. If $m\ge q$, then $m>0$ and its
+first paired cell belongs to $D_m$, which is disjoint from every included
+$D_k$. It cannot survive. The union cardinality is $T(q)$.
+The final budget follows by taking the smallest integer $q$ with
+$q/(n+1)\ge b$. The equivalent integer inequality
+$q^2\le 2|W|+q$ covers the quadratic statement without an asymptotic lemma.
+\end{proof}
+
+For example, with $n=1000$, retaining $95\%$ needs $q=951$ histories and
+at least $451725$ paired-emission cells. The two gap layers and all silent
+entry/exit cells require only linear additional space on the supported graph;
+this does not change the quadratic conclusion. This is a statement about
+explicit cell retention, not about memory needed by a compressed or
+recomputed algorithm.
+
+\section{Error and sensitivity}
+\begin{proposition}[Exact truncation error]\label{prop:tv}
+If $q>0$ of the $N=n+1$ equiprobable histories survive, renormalizing their
+posterior changes the distribution by total variation $1-q/N$. The relative
+likelihood loss is the same number.
+\end{proposition}
+\begin{proof}
+On the $q$ retained states the probability difference is $1/q-1/N$; on the
+other $N-q$ it is $1/N$. Half their absolute sum is
+\[
+ \tfrac12\{q|1/q-1/N|+(N-q)|1/N|\}=1-q/N.
+\]
+The likelihood claim follows directly from its retained fraction.
+\end{proof}
+
+\begin{proposition}[Bounded distortion]\label{prop:robust}
+Let the same history support have weights $w_m$ with $0<L\le w_m\le U$.
+If $S$ carries posterior mass at least $b\ge0$, then
+\[
+ bL(n+1)\le U|S|.
+\]
+Every mask retaining that set still requires at least $T(|S|)$ match cells.
+In particular a fixed upper bound on $U/L$ preserves the quadratic
+fixed-mass obstruction.
+\end{proposition}
+\begin{proof}
+The full weight is at least $L(n+1)$ and the selected weight is at most
+$U|S|$. Multiply the former bound by $b$ and use the coverage inequality.
+The cell argument is independent of the weights.
+\end{proof}
+
+\begin{proposition}[Geometric normalizer]\label{prop:geom}
+For every real $\rho$ and integer $q\ge0$, put
+$G_q(\rho)=\sum_{m=0}^{q-1}\rho^m$. Then
+\[
+ (1-\rho)G_q(\rho)=1-\rho^q.
+\]
+For $\rho\ge0$ and $q=n+1$, the normalizer is positive.
+\end{proposition}
+\begin{proof}
+The identity follows by induction from $G_{q+1}=G_q+\rho^q$.
+For positivity, its zeroth term is one and all other terms are nonnegative.
+\end{proof}
+Together with Lemma~\ref{lem:weights}, this gives an exact finite formula
+for departures from calibration. In particular bounded ratios of the
+geometric weights meet Proposition~\ref{prop:robust}; unrestricted fixed
+parameter perturbations need not have a bounded ratio as $n$ grows. No
+uniform obstruction for an open parameter region is asserted.
+
+\section{Computation and formal coverage}
+The independent Python checker evaluates the three-state lattice graph from
+primitive transitions, compares it with the raw path probabilities, and
+exhausts every match mask through $n=4$. It also examines all history subsets
+through $n=8$, computes literal half-L1 errors, and verifies geometric
+perturbations using rational arithmetic. It implements the minimizing mask.
+An exact sampler for the calibrated family simply draws a uniform integer
+$m\in\{0,\ldots,n\}$ and writes $H_m$; writing its two aligned strings costs
+$O(n)$ operations. This deliberate easy sampler prevents interpreting the
+cell lower bound as a general complexity lower bound. Its implementation is
+checked, not extracted from Lean.
+
+\begin{center}\small
+\begin{tabular}{p{.22\linewidth}p{.70\linewidth}}
+\toprule
+Paper result & Lean declarations in \texttt{PosteriorMask} \\
+\midrule
+Lemma~\ref{lem:weights} & \texttt{phase\_lengths}, \texttt{history\_pair\_count},
+\texttt{history\_injective}, \texttt{calibrated\_weight}, \texttt{geometric\_weight},
+\texttt{concrete\_weight}, \texttt{concrete\_posterior} \\
+Lemma~\ref{lem:disjoint} & \texttt{match\_cells\_card}, \texttt{match\_cells\_disjoint},
+\texttt{match\_union\_card} \\
+Lemma~\ref{lem:sum} & \texttt{sum\_ge\_triangular}, \texttt{triangular\_formula} \\
+Theorem~\ref{thm:main} & \texttt{retained\_set\_lower\_bound}, \texttt{mask\_lower\_bound},
+\texttt{sharp\_mask}, \texttt{mass\_and\_cells} \\
+Propositions~\ref{prop:tv}--\ref{prop:geom} & \texttt{conditioned\_tv\_exact},
+\texttt{robust\_mass\_count}, \texttt{geometric\_sum\_identity},
+\texttt{geometric\_sum\_positive} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Every numbered mathematical result has proof source in the listed modules.
+The real-valued TV identity is expressed in Lean by its two class counts,
+exactly as in the proof above. The main finite budget is expressed by its
+integer inequality and sharp masks; the ceiling/asymptotic wording is an
+arithmetic interpretation of those exact targets. Properness of the finite
+source uses the standard geometric waiting-time fact; no general stochastic
+process construction, algorithm-cost semantics, or Python refinement is
+claimed. The independent Palomar Challenge imports only Mathlib and carries
+the same definitions and signatures. Its Solution replays the proof sources.
+No library or Solution admissions are used. \textbf{Lean elaboration, kernel
+checking, runtime axiom inspection, Comparator and NanoDa have not been run.}
+The package is prepared for review and submission, not reported as accepted.
+
+The original one-state problem remains a useful next target. Uniform
+insertion/deletion bridges suggest a different $n^{3/2}$ cell lower bound,
+but transferring and formalizing that argument, especially with positive
+match transitions, is outside this draft. The attempted route and exact
+remaining obligations are recorded in the repository's checkpoint.
+
+\begin{thebibliography}{9}
+\bibitem{aw94} L. Allison and C. S. Wallace.
+The posterior probability distribution of alignments and its application to
+parameter estimation of evolutionary trees and to optimization of multiple
+alignments. \emph{Journal of Molecular Evolution} 39 (1994), 418--430.
+\href{https://doi.org/10.1007/BF00160274}{doi:10.1007/BF00160274}.
+Author text: \url{https://www.cantab.net/users/mmlist/ll/Publications/1994JME/}.
+\bibitem{awy92} L. Allison, C. S. Wallace and C. N. Yee.
+Finite-state models in the alignment of macromolecules.
+\emph{Journal of Molecular Evolution} 35 (1992), 77--89.
+\href{https://doi.org/10.1007/BF00160262}{doi:10.1007/BF00160262}.
+\bibitem{gibrat18} J.-F. Gibrat. A short note on dynamic programming in a band.
+\emph{BMC Bioinformatics} 19 (2018), 226.
+\href{https://doi.org/10.1186/s12859-018-2228-9}{doi:10.1186/s12859-018-2228-9}.
+\end{thebibliography}
+\end{document}
