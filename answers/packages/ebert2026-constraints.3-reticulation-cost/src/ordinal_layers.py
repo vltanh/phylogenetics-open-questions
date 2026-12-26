@@ -25,6 +25,24 @@ def costs(widths):
                  r, sum(w > 1 for w in widths))
 
 
+@dataclass(frozen=True)
+class CappedCosts:
+    reticulations: int
+    normal_extra_leaves: int
+    excess: int
+
+
+def capped_costs(widths, cap):
+    """Sharp costs with indegree at most cap and tree-childness."""
+    widths = tuple(widths)
+    unrestricted = costs(widths)
+    if type(cap) is not int or cap < 2:
+        raise ValueError('integer indegree cap at least two required')
+    merges = [(w + cap - 3) // (cap - 1) for w in widths]
+    return CappedCosts(sum(merges), sum(max(0, t - 1) for t in merges),
+                       unrestricted.unrestricted_excess)
+
+
 def marker_layers(widths):
     i = 1  # Label 0 is the focal leaf.
     blocks = []
@@ -35,7 +53,7 @@ def marker_layers(widths):
 
 
 def native_constraints(widths):
-    """Ebert--Hellmuth R,F rows, with identical meaning for all three F modes."""
+    """Ebert and Hellmuth R,F rows, with identical meaning for all three F modes."""
     widths = tuple(widths)
     costs(widths)
     layers = marker_layers(widths)
@@ -46,12 +64,12 @@ def native_constraints(widths):
     return required, forbidden
 
 
-def construct(widths, mode='binary-normal', extra_leaves=None):
+def construct(widths, mode='binary-normal', extra_leaves=None, cap=2):
     """Construct an optimum witness on the fixed leaf labels plus supplied extras."""
     widths = tuple(widths)
-    bound = costs(widths)
-    minimum_extra = bound.normal_extra_leaves if mode == 'binary-normal' else 0
-    if mode not in ('binary', 'binary-normal', 'nonbinary-normal'):
+    bound = capped_costs(widths, cap if mode == 'capped-normal' else 2)
+    minimum_extra = bound.normal_extra_leaves if mode in ('binary-normal', 'capped-normal') else 0
+    if mode not in ('binary', 'binary-normal', 'nonbinary-normal', 'capped-normal'):
         raise ValueError('invalid construction mode')
     if extra_leaves is None:
         extra_leaves = minimum_extra
@@ -79,15 +97,18 @@ def construct(widths, mode='binary-normal', extra_leaves=None):
             merge = node([continuation])
             continuation = node([node([a, merge]) for a in layer])
             continue
-        merges = [node([continuation])]
-        for _ in range(width - 2):
-            downstream = merges[-1]
-            if mode == 'binary-normal':
-                downstream = node([next_guard, downstream])
+        arity = cap if mode == 'capped-normal' else 2
+        groups = [layer[:arity]] + [layer[j:j + arity - 1]
+                                    for j in range(arity, width, arity - 1)]
+        target = {}
+        for j in reversed(range(len(groups))):
+            if j + 1 < len(groups) and mode != 'binary':
+                continuation = node([next_guard, continuation])
                 next_guard += 1
-            merges.append(node([downstream]))
-        merges.reverse()
-        outputs = [merges[0], *merges]
+            continuation = node([continuation])
+            for a in groups[j]:
+                target[a] = continuation
+        outputs = [target[a] for a in layer]
         terminals = [node([a, out]) for a, out in zip(layer, outputs)]
         continuation = terminals.pop()
         for terminal in reversed(terminals):
@@ -212,7 +233,7 @@ def merge_certificates(dag, widths):
     reports = []
     guards = set()
     merging_vertices = set()
-    binary_tree_child = dag.binary() and dag.tree_child()
+    tree_child = dag.tree_child()
     marker_labels = {a for layer in marker_layers(widths) for a in layer}
     for i, layer in enumerate(layers):
         if len(layer) == 1:
@@ -237,7 +258,7 @@ def merge_certificates(dag, widths):
         excess = sum(degree[v] - 1 for v in merge)
         assert excess == len(layer) - 1
         witnesses = {}
-        if binary_tree_child:
+        if tree_child:
             for v in merge - {topmost}:
                 t = v
                 while dag.graph[t]:
@@ -253,14 +274,17 @@ def merge_certificates(dag, widths):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('widths', nargs='+', type=int)
-    parser.add_argument('--mode', choices=('binary', 'binary-normal', 'nonbinary-normal'),
+    parser.add_argument('--mode', choices=('binary', 'binary-normal', 'nonbinary-normal', 'capped-normal'),
                         default='binary-normal')
     parser.add_argument('--extra-leaves', type=int)
+    parser.add_argument('--cap', type=int, default=2)
     args = parser.parse_args()
-    graph = construct(args.widths, args.mode, args.extra_leaves)
+    graph = construct(args.widths, args.mode, args.extra_leaves, args.cap)
     dag = Dag(graph)
     required, forbidden = native_constraints(args.widths)
-    print(json.dumps({'costs': costs(args.widths).__dict__, 'children': graph,
+    result = (capped_costs(args.widths, args.cap) if args.mode == 'capped-normal'
+              else costs(args.widths))
+    print(json.dumps({'costs': result.__dict__, 'children': graph,
                       'required': required, 'forbidden': forbidden,
                       'reticulations': dag.reticulation_vertices(),
                       'level': dag.level(), 'certificates': merge_certificates(dag, args.widths)}))

@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
+import general
 from ordinal_layers import Dag, construct, costs, merge_certificates, native_constraints
 
 
@@ -51,7 +52,7 @@ def verify_layouts():
         assert len([u for u, children in dag.graph.items() if not children]) == 1 + sum(widths) + oversupplied
         assert dag.tree_child() and dag.shortcut_free() and dag.binary()
         assert len(merge_certificates(dag, widths)) == sum(w > 1 for w in widths)
-    print(f'PASS: {len(profiles)} profiles, {4 * len(profiles)} network/certificate builds')
+    print('Ordinal cost and path certificates passed.')
 
 
 def canonical(graph):
@@ -121,9 +122,11 @@ def verify_small_obstruction():
     assert graph.binary() and graph.excess() == 2
     assert graph.layered_lcas((3,))
     assert not graph.tree_child()
-    print('PASS: all 117 four-leaf normal networks avoid the width-three native input')
+    print('The small normal network obstruction passed.')
 
 
 if __name__ == '__main__':
     verify_layouts()
     verify_small_obstruction()
+    general.run()
+    print('General cost, packing and compactness checks passed.')
