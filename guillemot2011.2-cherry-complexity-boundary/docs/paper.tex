@@ -1,0 +1,459 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\dd}{\delta}
+\newcommand{\dc}{\chi_{\!d}}
+\newcommand{\lca}{\operatorname{lca}}
+\newcommand{\dfvs}{\operatorname{dfvs}}
+\title{The complexity jump from one cherry to two\\in MUL-tree reconstruction}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study the smallest multilabeled rooted binary tree displaying a given set
+of rooted triplets. For a loopless digraph $D=(V,A)$ and a new anchor $z$,
+let $R_D=\{zu\mid v:(u,v)\in A\}$. We prove that its unrestricted minimum
+number of leaf duplications is $\max\{1,\dc(D)\}-1$, where $\dc$ is the
+dichromatic number. No taxon is protected against duplication. More
+precisely, every solution with $d$ duplications can be replaced without
+increasing $d$ by one that repeats only the anchor and has at most $d+1$
+cherries. The proof assigns each unique nonanchor taxon to a nearest anchor
+occurrence in lowest-common-ancestor depth, and places repeated nonanchor
+taxa in singleton color classes.
+
+Consequently, deciding whether one duplication suffices is NP-complete
+even when output trees have at most two cherries. In contrast, the
+one-cherry case reduces exactly to the classical minimum-duplication
+supersequence problem on ordered pairs and is fixed-parameter tractable
+in the duplication budget. We credit that string/feedback-vertex-set
+equivalence as background. The new contribution is the unrestricted
+common-anchor characterization and the resulting structural hardness
+boundary. Common-anchor instances also retain the general
+$N^{1-\varepsilon}$ inapproximability threshold. Actual-tree exhaustive
+checks and a complete, source-reviewed,
+uncompiled Lean proof draft accompany the paper.
+\end{abstract}
+
+\section{The problem and the boundary}
+
+A MUL tree is a rooted unordered tree whose leaves carry taxon labels,
+possibly with repetitions. We restrict every internal vertex to have two
+children. For a tree $T$ using every label of a specified finite set $L$,
+write $m_T(a)$ for the number of leaves labelled $a$, and put
+\[
+ \dd(T)=\sum_{a\in L}(m_T(a)-1)=|\operatorname{Leaves}(T)|-|L|.
+\]
+An input triplet $xy\mid z$ has three distinct labels. It is displayed
+when some leaves with these labels satisfy
+\[
+ \lca(x,y)\text{ is strictly below }\lca(x,z)=\lca(y,z).
+\]
+Each triplet may use different copies. A cherry is an internal vertex with
+two leaf children. Binary trees with one cherry are caterpillars.
+
+The catalogue question \texttt{guillemot2011.2} asks for useful structural
+restrictions of the smallest MUL tree from rooted triplets problem
+(SMRT). Guillemot, Jansson and Sung proved general one-duplication
+hardness and suggested further work on MUL-tree reconstruction
+\cite{gjs}. Their Proposition 1 uses the construction below with every
+nonanchor label protected; their Lemma 3 equates acyclic tree-partition
+size with dichromatic number minus one. We retain their triplet
+construction and remove the protection requirement.
+
+For a loopless digraph $D=(V,A)$ and $z\notin V$, define
+\begin{equation}\label{eq:reduction}
+ L=V\cup\{z\},\qquad R_D=\{zu\mid v:(u,v)\in A\}.
+\end{equation}
+An acyclic coloring partitions $V$ into classes inducing directed
+acyclic graphs. Let $\dc^+(D)=\max\{1,\dc(D)\}$; the positive convention
+only matters when $V$ is empty. Equivalently, a coloring is a map to a
+nonempty finite palette together with an integer rank that strictly
+decreases along every arc within a color class. Empty palette classes
+are permitted.
+
+\begin{theorem}\label{thm:anchor}
+For every finite loopless digraph $D$ and integer $k\ge0$, the following
+are equivalent:
+\begin{enumerate}
+\item There is a binary MUL tree displaying $R_D$ with at most $k$
+duplications, with no protected labels.
+\item $D$ has an acyclic coloring with at most $k+1$ colors.
+\item There is such a MUL tree with at most $k+1$ cherries in which
+every nonanchor label occurs exactly once.
+\end{enumerate}
+In particular, the unrestricted minimum duplication count for $R_D$ is
+$\dc^+(D)-1$.
+\end{theorem}
+
+\begin{theorem}\label{thm:boundary}
+For every fixed integer $c\ge2$, deciding whether an input triplet set
+has a binary MUL tree with at most $c$ cherries and at most one
+duplication is NP-complete. This remains true when all input triplets
+have the common-anchor form \eqref{eq:reduction}.
+
+For one-cherry output, SMRT is fixed-parameter tractable in the number
+of duplications, by the classical directed-feedback-vertex-set algorithm
+applied to the ordered-pair encoding in Section~\ref{sec:words}.
+\end{theorem}
+
+Thus a bound on the number of cherries alone does not provide a
+polynomial-time algorithm as soon as two cherries are allowed, unless
+$\mathrm P=\mathrm{NP}$. The joint parameter consisting of cherries
+and duplications is already hard at the fixed pair $(2,1)$.
+
+\begin{corollary}\label{cor:inapprox}
+For every fixed $0<\varepsilon\le1$, common-anchor SMRT on $N$ labels
+has no polynomial-time $N^{1-\varepsilon}$-approximation algorithm,
+unless $\mathrm P=\mathrm{NP}$. This concerns unrestricted output
+shape on the common-anchor input family, not a fixed cherry cap.
+\end{corollary}
+
+\section{A coloring certificate from an arbitrary MUL tree}
+
+For leaf occurrences $p,q$ in a rooted tree $T$, let
+\[
+ h(p,q)=\operatorname{depth}(\lca(p,q)),
+\]
+with root depth zero. Occurrences, rather than labels, are essential here.
+
+\begin{lemma}\label{lem:ultra}
+For leaf occurrences $p,q,r$,
+\[
+ h(p,q)=h(q,p),\qquad
+ h(p,r)\ge\min\{h(p,q),h(q,r)\}.
+\]
+\end{lemma}
+\begin{proof}
+Symmetry is immediate from the common ancestor definition. For the
+inequality, recurse at the root. If all three leaves lie in the same
+child subtree, apply the inequality there and add one to each depth.
+Otherwise at least one of $h(p,q),h(q,r)$ is zero, so the inequality
+follows from nonnegativity. This is also the recursive argument used
+in the Lean source on the binary-tree datatype.
+\end{proof}
+
+Suppose $T$ displays $R_D$. Let $H$ be its set of anchor occurrences,
+and let $U\subseteq V$ be the taxa occurring exactly once in $T$.
+For $u\in U$, write $p_u$ for its unique leaf and choose
+\[
+ a(u)\in\mathop{\rm argmax}_{a\in H}h(p_u,a).
+\]
+Any maximizing occurrence may be chosen, independently for each taxon.
+Color $u$ by $a(u)$ and assign rank $r(u)=h(p_u,a(u))$.
+
+\begin{lemma}\label{lem:nearest}
+If $(u,v)\in A$, $u,v\in U$, and $a(u)=a(v)$, then $r(u)>r(v)$.
+Consequently the nearest-anchor coloring is acyclic on $D[U]$.
+\end{lemma}
+\begin{proof}
+Since $zu\mid v$ is displayed and $u,v$ are unique, some anchor
+occurrence $b$ satisfies
+\[
+ h(p_u,b)>h(p_v,b)=h(p_u,p_v).
+\]
+Write $a=a(u)=a(v)$ and $s=h(p_u,b)$. Maximality gives
+$h(p_u,a)\ge s$. If $r(u)\le r(v)$, Lemma~\ref{lem:ultra} gives
+\[
+ h(p_u,p_v)\ge\min\{h(p_u,a),h(a,p_v)\}\ge s,
+\]
+contradicting the displayed-triplet inequality. Thus ranks strictly
+decrease along every monochromatic arc, excluding a directed cycle.
+\end{proof}
+
+\begin{theorem}\label{thm:palette}
+Every binary MUL tree $T$ displaying $R_D$ gives an acyclic coloring
+with at most $\dd(T)+1$ colors.
+\end{theorem}
+\begin{proof}
+Let $F=V\setminus U$ be the repeated nonanchor taxa. Use the anchor
+occurrences as palette colors for $U$ as in Lemma~\ref{lem:nearest},
+and give each member of $F$ its own additional color. The singleton
+classes are acyclic because $D$ is loopless. The palette size is
+\begin{align*}
+ |H|+|F|
+ &\le m_T(z)+\sum_{u\in V}(m_T(u)-1)\\
+ &=\dd(T)+1.
+\end{align*}
+The inequality uses $m_T(u)-1\ge1$ for each $u\in F$; all other
+summands are nonnegative. This proof allows duplications of arbitrary
+nonanchor taxa and arbitrary binary tree shapes.
+\end{proof}
+
+\section{Reconstruction and the normal form}
+
+\begin{lemma}\label{lem:reconstruct}
+An acyclic coloring of $D$ with a nonempty palette of size $q$ yields
+a binary tree displaying $R_D$ with exactly $q-1$ duplications,
+at most $q$ cherries, and one occurrence of every nonanchor taxon.
+\end{lemma}
+\begin{proof}
+For each color $i$, list its vertices in increasing order of a rank
+that strictly decreases along arcs. Attach this list, from shallow
+to deep, above a leaf labelled $z$. This produces a caterpillar arm
+$T_i$. An empty color class produces just the leaf $z$.
+Join all $q$ arms using any binary backbone; a caterpillar backbone
+is a convenient explicit choice.
+
+Consider an arc $u\to v$. If its endpoints have the same color,
+$r(v)<r(u)$, so the leaf $v$ is shallower than both $u$ and the
+terminal $z$ in that arm. Hence the arm displays $zu\mid v$.
+If their colors differ, use the anchor in the arm containing $u$.
+The leaves $z,u$ are in one backbone subtree and $v$ is in another,
+so the resulting tree again displays $zu\mid v$.
+
+There is one anchor per color and one occurrence of each vertex,
+giving $q-1$ duplications. Each nontrivial arm has one cherry.
+Joining two trees can create a new cherry only when both are single
+leaves; more generally, if $c_1,c_2$ are their cherry counts, the
+joined tree has at most $\max\{1,c_1+c_2\}$ cherries. Induction over
+the backbone gives the bound $q$.
+\end{proof}
+
+The arm construction is the leaf-class specialization of the earlier
+acyclic-tree-partition construction \cite[Proposition~1]{gjs}. It is
+included to specify the sharper cherry bound and to match the actual
+binary-tree reconstruction in the formal source.
+
+\begin{corollary}\label{cor:normal}
+Every solution $T$ for $R_D$ can be replaced by a solution $T'$ such that
+only $z$ repeats, $\dd(T')\le\dd(T)$, and $T'$ has at most
+$\dd(T)+1$ cherries.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:palette} and then Lemma~\ref{lem:reconstruct}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:anchor}]
+The implication from a tree to a coloring is
+Theorem~\ref{thm:palette}; reconstruction gives the converse with
+the stated shape and multiplicities. A finite loopless digraph always
+has a finite acyclic coloring, for example a separate color for every
+vertex, and the empty digraph uses one empty color. Therefore the
+minimum positive palette size exists. The equivalence for every
+budget identifies the minimum duplication count as that size minus
+one.
+\end{proof}
+
+\begin{lemma}\label{lem:approx}
+Let $q=\dc^+(D)$ and $\rho\ge1$. From a tree $T$ for $R_D$ with
+$\dd(T)\le\rho(q-1)$, one can extract in polynomial time an acyclic
+coloring with at most $\rho q$ colors.
+\end{lemma}
+\begin{proof}
+The construction in Theorem~\ref{thm:palette} examines leaf
+multiplicities and LCA depths and is polynomial in the input and
+output-tree size. Its palette has size
+\[
+ |H|+|F|\le\dd(T)+1\le\rho(q-1)+1\le\rho q.
+\]
+This also covers $q=1$, where a finite-ratio approximation must
+return a zero-duplication solution.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:inapprox}]
+The known acyclic-coloring inapproximability bound is
+$n^{1-\eta}$ for every fixed $0<\eta\le1$ \cite[Theorem~2(ii)]{gjs}.
+Here the reduction has $N=n+1$ labels. A hypothetical
+$N^{1-\varepsilon}$-approximation, followed by
+Lemma~\ref{lem:approx}, would approximate acyclic coloring within
+$(n+1)^{1-\varepsilon}$. For all sufficiently large $n$ this is at
+most $n^{1-\varepsilon/2}$; finitely many smaller orders can be
+solved by exhaustive search. Taking $\eta=\varepsilon/2$ gives the
+contradiction. The argument places no bound on the number of cherries
+of the approximate output.
+\end{proof}
+
+\section{The one-cherry comparison}\label{sec:words}
+
+A binary caterpillar is represented by a nonempty leaf word
+$w=w_1\cdots w_m$, read from shallow to deep. The last two leaves
+form the final cherry and may be interchanged. The one-leaf case is
+allowed as a harmless boundary convention.
+
+\begin{lemma}\label{lem:word}
+For distinct $x,y,z$, the caterpillar represented by $w$ displays
+$xy\mid z$ if and only if both $zx$ and $zy$ occur as subsequences
+of $w$. Its duplication count is
+$\sum_a(\operatorname{count}_w(a)-1)$ when every taxon occurs.
+\end{lemma}
+\begin{proof}
+Display is equivalent to an occurrence of $z$ earlier than occurrences
+of both $x$ and $y$. Two later positions bearing distinct labels
+ensure that the chosen $z$ is above the final cherry, so no special
+last-position exception is needed. If separate $z$ occurrences
+witness $zx$ and $zy$, the earlier of them witnesses both inequalities.
+The reverse implication is immediate. The word records every leaf
+occurrence once, which proves the cost identity.
+\end{proof}
+
+For an arbitrary triplet profile $R$, form the digraph $D_R$ with
+arcs $z\to x,z\to y$ for every $xy\mid z\in R$. Lemma~\ref{lem:word}
+is a cost-preserving identification with minimum-duplication
+supersequence on length-two strings. The equivalence of this string
+optimization with directed feedback vertex set is established
+background \cite{fhs,gjs}: the taxa occurring only once give an
+acyclic induced order; conversely, for a feedback set $F$ and a
+topological ordering $s$ of its complement, the word $F\,s\,F$
+realizes every required ordered pair. Hence
+\begin{equation}\label{eq:cat}
+ \min\{\dd(T):T\text{ a caterpillar displaying }R\}=\dfvs(D_R).
+\end{equation}
+In particular, an optimum exists with at most two copies per taxon.
+This optimization fact and its normal form are credited to the
+classical string reduction, not claimed as new here.
+
+The published directed-feedback-vertex-set algorithm has running time
+$4^k k!\,n^{O(1)}$ for budget $k$ \cite{chen}. It transfers directly
+through the encoding. A simple exact alternative enumerates all
+feedback sets and tests acyclicity, taking
+$O(2^n(n+|R|))$ time up to the initial input conversion. Fixed budget
+one needs only the empty set and the $n$ singleton deletion sets.
+
+This concerns leaf duplication while keeping every triplet. The
+earlier \textsc{MinCaterpillar} formulation deletes conflicting
+triplets and uses feedback \emph{arcs} \cite{bgj}; it is a different
+optimization. Whole-tree containment of input caterpillars likewise
+has different copy-consistency requirements \cite{ijw}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:boundary}]
+Two-color acyclic partition of a loopless digraph is NP-complete
+\cite[Theorem~2(i)]{gjs}. Map $D$ to \eqref{eq:reduction}; this
+uses $|V|+1$ labels and at most $|A|$ triplets. By
+Theorem~\ref{thm:anchor}, a two-coloring gives a solution with one
+duplication and at most two cherries, whereas any one-duplication
+solution, of any shape and repeating any taxon, gives a two-coloring.
+The same reduction works for every fixed cherry cap $c\ge2$.
+
+The decision problem belongs to NP: a feasible certificate has at
+most $|L|+1$ leaves. Its binary shape, labels, cherry count and
+displayed input triplets can all be verified in polynomial time.
+For the one-cherry comparison, binary one-cherry trees are precisely
+caterpillars, and \eqref{eq:cat} gives the claimed parameterized
+algorithm. The external complexity foundations are the cited
+two-coloring hardness and feedback-vertex-set algorithm.
+\end{proof}
+
+\section{Formal scope and independent checks}
+
+The accompanying Lean draft represents actual rooted binary trees by
+the constructors \texttt{leaf} and \texttt{fork}. Its occurrence type
+recursively distinguishes left and right leaves. LCA depth is zero
+across the two root subtrees and increases by one within either
+subtree. Triplet display quantifies three occurrences and uses the
+two LCA-depth conditions above. Multiplicities and cherries are
+computed recursively. Thus neither the common-anchor/coloring
+correspondence nor a global coloring certificate is assumed in the
+definitions.
+
+The formal acyclic coloring consists of a finite nonempty palette,
+a color map and a descending rank on monochromatic arcs. The usual
+equivalence with an acyclic partition follows by topologically
+ordering each finite DAG; this standard finite-DAG interpretation is
+explicit. The following table records the new formal targets.
+
+\begin{center}
+\small
+\begin{tabular}{p{0.43\textwidth}p{0.48\textwidth}}
+\toprule
+Mathematical statement & Lean declaration \\
+\midrule
+Theorem~\ref{thm:palette}: arbitrary-tree palette bound &
+\texttt{common\_anchor\_lower} \\
+Lemma~\ref{lem:reconstruct}: exact multiplicities and cherries &
+\texttt{common\_anchor\_upper} \\
+Theorem~\ref{thm:anchor}: all duplication budgets &
+\texttt{common\_anchor\_iff} \\
+Corollary~\ref{cor:normal}: anchor-only normal form &
+\texttt{anchor\_normal\_form} \\
+Theorem~\ref{thm:anchor}: attained minimum relation &
+\texttt{minimum\_values} \\
+Theorem~\ref{thm:boundary}: the exact reduction equivalence &
+\texttt{two\_cherry\_iff} \\
+Lemma~\ref{lem:approx}: real approximation-factor transfer &
+\texttt{approximation\_palette\_bound} \\
+Lemma~\ref{lem:word}: chain display and cost &
+\texttt{caterpillar\_pair\_encoding},\\
+& \texttt{caterpillar\_duplication\_encoding} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The source also proves the local one-cherry shape criterion. A separate
+arbitrary-tree-to-word isomorphism, the classical string/feedback-set
+optimization, NP-completeness definitions and the cited parameterized
+algorithm are not re-formalized. They are background for the algorithmic
+corollary. All newly claimed common-anchor and two-cherry reduction
+statements have complete proof source without theorem holes or added
+axioms. Only the isolated Palomar Challenge has intentional holes.
+The source has been reviewed but \emph{has not been compiled}: no
+Lean-kernel acceptance or Comparator execution is claimed.
+
+An independent checker uses literal binary trees, leaf paths and
+common-prefix LCA depths. It enumerates 4,830 occurrence-labelled binary
+tree candidates on an
+anchor and four nonanchor taxa, with zero or one duplication of any
+taxon, and checks all 4,096 loopless digraphs on the nonanchor taxa.
+Unrestricted and two-cherry one-duplication feasibility both agree
+with two-colorability in every case. The checker also verifies the
+nearest-anchor certificate on all 4,830 candidates and constructs a normal
+form for every digraph, including those needing three or four colors.
+
+A separate caterpillar audit enumerates 10,224 complete leaf words on
+four taxa, of lengths four through seven. It tests all 4,096 triplet
+profiles against literal LCA display and finds exact agreement with
+feedback-vertex-set optima. These finite checks exercise conventions
+and the implementation; the uniform proof is the argument above.
+
+\section{Scope of the answer}
+
+This resolves a structural boundary within the broad catalogue question,
+rather than classifying every tractable family of MUL trees. The
+common-anchor characterization holds for all finite instances. Its
+normal form shows that allowing arbitrary taxa to repeat does not
+improve the optimum on this family, and its two-cherry consequence
+rules out a natural attempt to extend the caterpillar algorithm.
+Other restrictions, including restrictions jointly on the input
+triplets and output shape, remain open research directions.
+
+\begin{thebibliography}{9}
+\bibitem{gjs}
+S. Guillemot, J. Jansson and W.-K. Sung.
+Computing a smallest multilabeled phylogenetic tree from rooted triplets.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+8(4) (2011), 1141--1147.
+\href{https://doi.org/10.1109/TCBB.2010.77}{doi:10.1109/TCBB.2010.77}.
+
+\bibitem{fhs}
+M. Fellows, M. Hallett and U. Stege.
+Analogs \& duals of the MAST problem for sequences \& trees.
+\emph{Journal of Algorithms} 49(1) (2003), 192--216.
+\href{https://doi.org/10.1016/S0196-6774(03)00081-6}{doi:10.1016/S0196-6774(03)00081-6}.
+
+\bibitem{chen}
+J. Chen, Y. Liu, S. Lu, B. O'Sullivan and I. Razgon.
+A fixed-parameter algorithm for the directed feedback vertex set problem.
+\emph{Journal of the ACM} 55(5) (2008), Article 21.
+\href{https://doi.org/10.1145/1411509.1411511}{doi:10.1145/1411509.1411511}.
+
+\bibitem{bgj}
+J. Byrka, S. Guillemot and J. Jansson.
+New results on optimizing rooted triplets consistency.
+\emph{Discrete Applied Mathematics} 158(11) (2010), 1136--1147.
+\href{https://doi.org/10.1016/j.dam.2010.03.004}{doi:10.1016/j.dam.2010.03.004}.
+
+\bibitem{ijw}
+L. van Iersel, M. Jones and M. Weller.
+When three trees go to war.
+\emph{Peer Community Journal} 4 (2024).
+\href{https://doi.org/10.24072/pcjournal.419}{doi:10.24072/pcjournal.419}.
+\end{thebibliography}
+\end{document}
