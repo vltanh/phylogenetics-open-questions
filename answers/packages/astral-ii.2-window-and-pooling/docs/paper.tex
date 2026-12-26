@@ -9,24 +9,23 @@
 \newcommand{\E}{\mathbb E}
 \title{Short windows and pooled gene alignments in quartet species-tree inference}
 \author{Formal Phylogenetics contributors}
-\date{December 3, 2026}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-We quantify two aspects of the tradeoff between
-short gene alignments and intralocus recombination.
-In the multispecies ancestral recombination graph
-with Jukes--Cantor mutation, a deterministic
-shrinking window around one anchor per independent
-locus yields consistent quartet summaries.
-Whole-locus four-point summaries can be inconsistent
-at the same parameters. In a finite two-segment
-model with fixed branch fidelities, we compute the
-local efficiency of splitting and pooling alignments
-at equal site budgets. Pooling can help when short
-gene alignments carry little topology information
-and unresolved calls are randomized. Splitting
-wins once there is sufficiently much information.
+Fix a species tree with intralocus recombination and clocklike
+Jukes--Cantor mutation. As site density grows, a shrinking window
+around one anchor per independent locus yields consistent quartet
+summaries, even at parameters where whole loci favor a wrong quartet.
+To compare uses of a fixed site budget, we study hard calls on
+equal segments with symmetric binary emissions. At branch fidelities
+\(1/2\) and independent segment topologies, local plurality accuracy
+favors pooling for lengths 1 to 6 and splitting for lengths 7 to 15.
+With probability \(\rho\) of copying a topology across a boundary,
+the latter comparisons reverse at unique thresholds in \((0,1/2)\).
+For every fixed \(\rho<1\), splitting wins for sufficiently long
+segments. These local comparisons can differ from the outcome in
+a single region and depend on how unresolved calls are handled.
 \end{abstract}
 
 \section{Source question and scope}
@@ -52,22 +51,21 @@ We then isolate the site-budget effect
 in a model with exact finite formulas.
 
 \section{An anchor in the recombination graph}
-Use four sampled taxa and independent
-loci under the model of
-Hill and Roch~\cite[\S1.3]{hill}.
+Take independent loci on a fixed binary ultrametric species tree
+with positive branch lengths and one lineage from each of four taxa,
+as in Hill and Roch~\cite[\S1.3]{hill}.
 The locus is \([0,1]\). In each population
 \(e\) recombination occurs at rate
 \(\rho_e\) per ancestral lineage per
 unit of time, with uniform breakpoint
 marks. There are \(k\) equally spaced
-sites in each independent locus.
+sites \(j/k\), \(0\le j<k\), in each independent locus.
 A positive common Jukes--Cantor mutation
 rate gives clocklike marginal gene
 trees. For each locus choose one
 deterministic coordinate \(x\in(0,1)\)
-and the same window at that coordinate
-with physical width \(w\) and \(L\)
-sites. The coordinate and window
+and an interval containing \(x\) of width \(w\)
+with \(L\ge1\) sites. Use the same choice at each locus. The coordinate and window
 do not depend on the sequences or
 the recombination graph.
 
@@ -87,7 +85,7 @@ coalescent length \(s>0\)
 \cite[\S4.1]{allman}.
 Let \(T_e(G_x)\) be ancestral
 lineage time in population \(e\)
-up to the MRCA of the four
+up to the most recent common ancestor (MRCA) of the four
 anchor lineages, and put
 \[
                          H=\E\sum_e\rho_e T_e(G_x).
@@ -105,7 +103,8 @@ by lineage number has finite mean.
 \begin{theorem}\label{thm:anchor}
 Infer one unrooted quartet per window
 using four-point on empirical mismatch
-fractions, with any tie rule.
+fractions, breaking ties locally by a fixed rule or by
+independent randomization.
 Let \(\xi(f,D)\) be the probability that
 the unrooted anchor gene quartet has
 internal length less than \(f\), or
@@ -133,22 +132,16 @@ consistent as \(m\to\infty\) for all
 sufficiently large fixed \(k\).
 \end{theorem}
 \begin{proof}
-Trace all lineages of the anchor
-position backwards. Before a
-location in the window takes a
-different parent from the anchor,
-some recombination incident on an
-anchor lineage must have a breakpoint
-inside the window. It must occur
-before the anchor MRCA. If no such
-marked event occurs, every site follows
-the same ancestral paths up to that MRCA
-and has the anchor gene tree.
+Trace the lineages at the anchor backwards to their MRCA. A window site can first diverge from an
+anchor path only at a recombination on that path with breakpoint
+inside the interval. In the absence of such marks up to the MRCA,
+all sites follow the anchor paths to that ancestor. A common stem
+above the MRCA has no effect on the stationary mutation law.
 The marked event intensity along
 each current anchor lineage in
 population \(e\) is \(w\rho_e\).
 Integrating up to the MRCA gives
-expected count \(wH\); the probability
+expected count \(wH\). The probability
 of any marked event is at most its
 expected count. This bound uses the
 unconditioned anchor MSC law.
@@ -156,23 +149,22 @@ In particular we do not posit an
 MSC law after conditioning on the
 lack of recombination.
 
-Let \(F(d)=\frac34(1-e^{-4d/3})\).
+Let \(\phi(d)=\frac34(1-e^{-4d/3})\), so that \(\phi'(d)=e^{-4d/3}\).
 On a clean window the true mismatch
-fractions are \(F\) of the clocklike
+fractions are \(\phi\) of the clocklike
 anchor tree distances. Applying
-\(F\) to an ultrametric is
+\(\phi\) to an ultrametric is
 equivalent to replacing each
 height \(h\) in the rooted tree
-by \(F(2h)/2\). The new tree has the
+by \(\phi(2h)/2\). The new tree has the
 same topology and every edge length
 is at least \(e^{-4D/3}\) times its
 original length on the event of
 diameter at most \(D\).
 This also holds after suppressing the
 root, because suppressed lengths add.
-Consequently the difference of the
-correct and either wrong four-point
-sum has magnitude at least
+If the original internal edge length is at least \(f\),
+either wrong four-point sum exceeds the correct one by at least
 \(2fe^{-4D/3}\).
 If all six empirical mismatch fractions
 are within \(fe^{-4D/3}/4\)
@@ -182,7 +174,7 @@ sites are independent, so a union
 bound with Hoeffding gives the last
 term of (1).
 
-An error event of probability
+An error event of probability at most
 \(\epsilon\) changes each topology
 probability by at most \(\epsilon\).
 Thus the true-minus-rival vote
@@ -208,26 +200,42 @@ The bound permits \(L\) of order
 \(\log k\) after fixing a useful
 metric tolerance \((f,D)\), and
 any diverging \(L=o(k)\) for
-consistency. Applied to the species
-tree and rates of Hill and Roch's
-Corollary 1, Theorem~\ref{thm:anchor}
-gives a crossover in preprocessing:
-the whole-locus four-point vote has
-the wrong limiting mode for all
-sufficiently large \(k\), while the
-anchor-window vote has the correct
-mode at those same parameters.
-The result uses the increasing site
-density of their model. A physical
-genome with one site per base does
-not supply arbitrarily many sites
-in an interval whose width tends to
-zero.
+consistency.
+
+\paragraph{Comparison on the same loci.}
+Hill and Roch~\cite[\S3, proof of Corollary 1]{hill} construct
+parameters for which whole-locus four-point favors a wrong quartet.
+The strict inequality in their limiting probabilities, used to
+obtain their equation (31), permits fixing the parameters before
+taking \(k\) large.
+For clarity, a tie for the minimum limiting four-point sum has
+probability zero. Conditional on the unmarked graph, its event times
+and the order of the uniform breakpoint marks, each interval between
+consecutive marks or endpoints has a fixed marginal genealogy.
+For a positive number of marks the widths have a density
+on their simplex, since the marks are independent uniforms
+before conditioning on their order. The limiting
+sums are weighted averages with these widths by
+\cite[Lemma 1]{hill}. For two candidate splits, equality of averages
+is a null hyperplane condition unless their sums agree in every
+interval. In that case the third split strictly wins throughout,
+by the ultrametric argument above. A graph without breakpoints
+has a unique winning split directly.
+Consequently for the same parameters and all sufficiently large
+\(k\), the true split loses to a rival on whole loci, but is the
+unique mode on the windows of Theorem~\ref{thm:anchor}.
+Increasing site density is essential to this comparison.
+At fixed density one cannot collect arbitrarily many sites in a
+shrinking interval.
 
 \paragraph{Full-tree summaries.}
-For fixed \(n\), apply NJ to the full
-anchor-window mismatch matrix.
-In (1) use the \(n\)-leaf anchor metric,
+For fixed \(n\ge4\) sampled taxa, apply neighbor joining (NJ)
+to the full window mismatch matrix, returning a binary tree
+and resolving ties locally as before.
+In (1) define \(H\) using the ancestral
+lineage time of all \(n\) anchor lineages
+up to their common ancestor. Use the
+\(n\)-leaf anchor metric in \(\xi(f,D)\),
 require every unrooted gene-tree edge
 to be at least \(f\), and replace 12
 by \(2\binom n2\).
@@ -262,12 +270,11 @@ The chance of never observing a
 gene estimate equal to the species
 topology is at most
 \((1-p_*+\epsilon)^m\).
-ASTRAL-II includes all input
-bipartitions in its dynamic
-programming search space
-\cite[\S3.2]{astralii}.
-The species tree is therefore eligible
-on the latter success event.
+Use ASTRAL-II's exact quartet-score optimization over its
+constrained space of binary topologies. That space permits all
+input bipartitions~\cite[\S3.2]{astralii}.
+Thus observing the species topology among the estimates
+makes it eligible.
 When every quartet mode is correct
 it is the unique maximizing topology,
 since any different tree disagrees
@@ -280,17 +287,16 @@ for sufficiently large fixed \(k\).
 
 \section{Equal-site-budget pooling}
 
-We now take a different, explicitly
-topology-based model. For each
+We isolate voting behavior in a model of topology labels. For each
 region, two independent gene quartet
 topologies \(G_1,G_2\) are drawn
 from the MSC quartet topology
 probabilities. The region has one
 breakpoint separating these segments.
 Each segment contains \(\ell\) sites.
-Conditional on its topology the
-segment evolves with fixed positive
-CFN branch lengths, all four
+Conditional on the topologies, all sites evolve independently
+under the symmetric binary Cavender--Farris--Neyman (CFN) model
+with stationary root and fixed positive branch lengths, all four
 pendant fidelities being the same
 and with a common internal fidelity.
 This gives symmetric
@@ -301,33 +307,35 @@ fixed mutation edge lengths replacing
 the random MSC times.
 
 At a site, record category \(j\)
-if its two-state pattern has the
-two pairs of equal states given by
-split \(j\), and category zero
+if the leaves on one side of split \(j\) share one state
+and those on the other side share the opposite state.
+Record category zero
 otherwise. Given gene topology
 \(i\), let \(\alpha>\beta>0\)
-be the probabilities of category
-\(i\) and of either other split;
-the remaining probability is
+be the probabilities of category \(i\) and of either
+other split. The remaining probability is
 \(1-\alpha-2\beta\).
 A category-zero pattern has the
 same probability under each gene
-topology, because the equal-edge
+topology, because the equal-pendant
 CFN law changes only the three
 two-pair families. Accordingly
 the fixed-length ML gene call is
 the largest informative count,
-with uniform random tie breaking.
+with uniform random tie breaking, independent across calls.
+A final plurality tie is resolved uniformly as well.
 We compare one hard call per
 segment to one hard call after
 combining the two segments.
-Both use exactly \(2M\ell\)
-sites over \(M\) independent regions.
+Both use exactly \(2M\ell\) sites over \(M\) independent
+regions. The pooled rule fits a single fixed-length tree to the
+combined sites even when the labels differ.
 
 Write
 \(p=(1+2\theta,1-\theta,1-\theta)/3\)
 when species topology 1 is correct,
-where \(\theta=1-e^{-s}\).
+where \(\theta=1-e^{-s}\). We include the limiting distributions
+at the species star \(\theta=0\) and at \(\theta=1\).
 Let \(A_j\) be the probability of
 a correct hard call from \(j\)
 sites with one fixed underlying
@@ -360,8 +368,10 @@ probability is exactly
  +(1-\zeta_\ell)p_j(1-p_j)+2\zeta_\ell p_kp_h .
  \tag{3}
 \]
-Differentiation at \(\theta=0\)
-gives the pooled response coefficient
+Define the response coefficient as the derivative of the true
+probability minus a rival probability at \(\theta=0\).
+By symmetry of the rivals, the coefficient is \(3/2\) times the
+derivative of the true probability. Thus (3) gives
 \[
             g_\ell=\frac23\gamma_{2\ell}
                          +\frac13-\zeta_\ell.       \tag{4}
@@ -395,10 +405,11 @@ is better for all sufficiently large
 \begin{proof}
 At \(\theta=0\) both vote laws
 are uniform over three categories.
-For \(N\) independent votes,
-the centered count vector after
-scaling by \(\sqrt{N/3}\) converges to
-the projection of an independent
+For \(N\) independent votes with category probabilities converging
+to this uniform law, the count vector centered at its own mean
+and divided
+by \(\sqrt{N/3}\) converges to
+the projection of a
 three-dimensional standard Gaussian
 onto the zero-sum subspace.
 This follows from the multinomial
@@ -415,9 +426,10 @@ coefficient of that experiment.
 This gives the limit for
 \(N=2M\) separate votes or
 \(N=M\) pooled votes.
-The limiting distributions have
-no ties, and \(F\) is strictly
-increasing.
+The limiting distributions have no ties. For any \(v<w\),
+the nonempty open set \(v<\max(Z_2,Z_3)-Z_1<w\)
+has positive probability by full support. Thus \(F\) is
+strictly increasing.
 
 Fidelities \(1/2\) give the four
 category probabilities
@@ -430,10 +442,20 @@ sign pattern has probability
 on the displayed split and
 \((1-2r^2+r^4)/16\) on either
 other split, with \(r=q=1/2\).
-The sign-flipped pattern has the
-same probability. The checks use
-integer count convolution starting
-at the zero vector. At each site
+Here \(r\) is the pendant fidelity and \(q\) the internal fidelity,
+with fidelity equal to one minus twice the flip probability.
+To see these expressions, expand the pattern indicator
+\(2^{-4}\prod_{i=1}^4 (1+x_i X_i)\) for prescribed signs \(x_i\)
+and random leaf signs \(X_i\). Odd moments vanish. Pair moments
+are the products of fidelities along paths, and the fourth moment
+is \(r^4\) since the internal edge occurs an even number of times.
+The sign-flipped pattern has the same probability.
+An equivalent calculation sums over both internal states, using
+transition probability $3/4$ for agreement and $1/4$ for a flip.
+This is the calculation in the Lean model.
+
+One can compute the winning probabilities by integer count
+convolution starting at the zero vector. At each site
 add either no count or one to a
 coordinate with weights
 \(93,17,9,9\) in the order determined
@@ -446,9 +468,38 @@ Computing \(\gamma_\ell\) and
 \(\zeta_\ell\) by this recurrence
 and comparing \(g_\ell^2\) with
 \(2\gamma_\ell^2\) proves the
-stated finite sign pattern; all
-coefficients in those comparisons
+stated finite sign pattern. All coefficients in those comparisons
 are positive.
+
+\emph{Exact coefficient evaluation.}
+An integer calculation avoids enumerating site sequences.
+For segments of lengths \(N,M'\) with underlying labels \(g,h'\),
+write \(n=N+M'\), \(K=2n+1\), and
+\(B=6(n+1)^2 128^n+1\).
+For the probability of calling \(k\), denote its rivals by \(i,j\).
+Let \(w_g(i)\) be 17 if \(g=i\) and 9 otherwise. Define
+\[
+ P_g(X)=93X^{K+1}+w_g(i)X^{K+2}+w_g(j)X^{2K+1}+w_g(k),
+ \qquad
+ U(X)=\sum_{u=1}^n X^u .
+\]
+In \(P_g(X)^N P_{h'}(X)^{M'}\) the exponent for a word
+with informative counts \(C_i,C_j,C_k\) is
+\(e+C_i-C_k+K(C_j-C_k)\), where \(e=(K+1)n\).
+Multiply by
+\[
+  6U(X)U(X^K)+3U(X)+3U(X^K)+2 .
+\]
+A term with additional exponent \(u+Kv\), \(0\le u,v\le n\),
+contributes to degree \(e\) exactly when \(C_i+u=C_k=C_j+v\),
+since \(-n\le C_i+u-C_k\le 2n<K\).
+It contributes six times the tie weight for \(k\), namely 6, 3 or
+2 according as neither, one or both rivals tie it.
+All coefficients are nonnegative and their sum is at most
+\(6(n+1)^2 128^n<B\). Evaluating the product at \(B\), taking
+the integer quotient by \(B^e\) and reducing modulo \(B\)
+therefore gives the coefficient exactly. Dividing by \(6\cdot128^n\)
+yields the winning probability.
 
 For large \(\ell\) a clean segment
 has correct call probability
@@ -463,8 +514,25 @@ than the third label's
 Thus \(\zeta_\ell\to0\), and
 \(g_\ell\to1\) but
 \(\sqrt2\gamma_\ell\to\sqrt2\).
+
+For the reference fidelities one has explicit bounds
+\[
+ 1-A_\ell\le 2(507/512)^\ell,\qquad
+ \zeta_\ell\le \bigl((507/512)(515/512)\bigr)^\ell .
+ \tag{5}
+\]
+Indeed if a rival \(i\) ties or beats the underlying label \(k\),
+then \(t^{C_i-C_k}\ge1\) at \(t=4/3\).
+Its expected multiplier per site is
+\((93+9+9t+17/t)/128=507/512\).
+Sum this bound over both rivals for the clean error.
+For the mixed call the absent label \(i\) must at least tie
+the first segment's label \(k\). In the second segment its
+expected multiplier is \((93+17+9t+9/t)/128=515/512\).
+Independence gives the product in (5), whose base is below one.
 \end{proof}
 
+\paragraph{Unresolved calls.}
 At \(\ell=1\) one can see the
 effect without convolution.
 Write \(v=\alpha+2\beta\)
@@ -491,7 +559,7 @@ both procedures have conditional
 response \(a\).
 The separate vote signal on the
 normal scale is proportional to
-\(\sqrt{2v}\,a\); the pooled
+\(\sqrt{2v}\,a\). The pooled
 signal is proportional to
 \(\sqrt{2v-v^2}\,a\).
 Indeed for a call that abstains
@@ -500,30 +568,140 @@ zero-sum covariance on the
 null is \(u/3\) times the
 identity, and the mean gap
 is multiplied by \(u\).
-Hence short uninformative gene
-alignments need not be supplied
-as randomly resolved trees.
+Here abstention corresponds to supplying an unresolved
+quartet, which ASTRAL-II omits from the score~\cite[\S3.3]{astralii}.
 
-The results delimit two regimes of
-the source comparison. The exact
-pooling calculations require fixed
-symmetric emissions and equally
-long independent c-genes. The
-anchor consistency guarantee uses
-independent loci and an increasing
-density of observed sites.
-The optimal window size for
-fixed-density data with random
-coalescent times, and whole-genome
-empirical performance of ASTRAL-II,
-remain open.
+\section{Dependence between segment topologies}
 
-\paragraph{Credits.}
-Siavash Mirarab and Tandy Warnow
-posed the question. The-Anh Vu-Le
-directed this work. OpenAI Codex
-(GPT-6.2) assisted with the
-manuscript, exact checks, and Lean draft.
+Use the same conditional emission law with independent uniform
+randomization of every hard-call tie, including all-zero counts.
+Within a region draw \(G_1\) from \(p\).
+With probability \(\rho\in[0,1]\), copy its topology to \(G_2\).
+Otherwise draw \(G_2\) independently from \(p\).
+The random choice to copy is independent of \(G_1\), and
+regions are independent. Thus both marginals are \(p\),
+but the total probability of equal labels is
+\(\rho+(1-\rho)\sum_i p_i^2\). This construction describes
+topology dependence only. The parameter \(\rho\) is distinct
+from the recombination rates \(\rho_e\) of Section 2.
+
+Write
+\[
+ a=\gamma_\ell,\qquad b=g_\ell,\qquad c=\gamma_{2\ell},\qquad
+ d_\rho=(1-\rho)b+\rho c,\qquad
+ J_\ell(\rho)=d_\rho^2(1+\rho a^2)-2a^2 .
+\]
+\begin{theorem}\label{thm:copy}
+With \(\theta=h/\sqrt M\), \(h>0\), separate and pooled votes
+have respective limiting plurality accuracies
+\[
+ F\left(\frac{\sqrt6\,h a}{\sqrt{1+\rho a^2}}\right),
+ \qquad F(\sqrt3\,h d_\rho).
+ \tag{6}
+\]
+For \(a,b,c\ge0\), pooling wins exactly when \(J_\ell(\rho)>0\),
+and splitting wins exactly when \(J_\ell(\rho)<0\).
+
+At pendant and internal fidelities \(1/2\) the following hold.
+\begin{itemize}
+\item For \(1\le\ell\le6\), pooling has higher limiting accuracy
+for every \(\rho\in[0,1]\).
+\item For \(7\le\ell\le15\) there is a unique threshold
+\(\rho_\ell\in(0,1/2)\). Splitting wins below it, the limiting
+accuracies coincide at it, and pooling wins above it.
+\item For fixed \(\rho<1\), splitting has higher limiting accuracy
+for all sufficiently large \(\ell\).
+\item For a single region, pooling has higher accuracy for every
+\(1\le\ell\le15\), \(0<\theta\le1\) and \(0\le\rho\le1\).
+\end{itemize}
+\end{theorem}
+\begin{proof}
+A clean call with response \(r\) has conditional probability
+\(R_r(g,i)=(1-r)/3+r\mathbf 1_{\{g=i\}}\)
+of voting \(i\) given label \(g\).
+For a pooled vote the conditional law is \(R_c\) on equal labels
+and assigns \((1-\zeta_\ell)/2\) to each present label and
+\(\zeta_\ell\) to the absent label on distinct labels.
+When the second topology is copied, the true-minus-rival
+pooled gap is \(c\theta\). If drawn independently, (3) gives
+\(b\theta+(c-b)\theta^2\). Averaging these cases gives the exact gap
+\[
+     \theta\bigl[d_\rho+(c-d_\rho)\theta\bigr].
+     \tag{7}
+\]
+In particular its product with \(\sqrt M\) tends to \(h d_\rho\)
+in the local regime.
+
+Each separate vote has marginal \(R_{\theta a}(1,\cdot)\).
+At \(\theta=0\), let \(I,J\) be the two separate votes in one region.
+Averaging \(R_a(g,i)R_a(g',j)\) over the label law yields
+\[
+ \Pp(I=i,J=j)=\frac{1-\rho a^2}{9}
+              +\frac{\rho a^2}{3}\mathbf 1_{\{i=j\}} .
+\]
+For \(\sum_i v_i=0\), \(v_I+v_J\) has mean zero and second moment
+\(2(1+\rho a^2)\sum_i v_i^2/3\).
+A pooled vote is uniform at the star and has contrast variance
+\(\sum_i v_i^2/3\).
+Apply the bounded triangular-array central limit argument of
+Theorem~\ref{thm:pool} to independent region contributions.
+The covariances converge to the star covariances by continuity.
+For separate votes the gap per region is \(2\theta a\)
+and the normalizing scale is \(\sqrt{2M(1+\rho a^2)/3}\).
+For pooled votes use (7) and \(\sqrt{M/3}\).
+This gives (6), and strict monotonicity of \(F\) gives the sign
+comparison by squaring the nonnegative arguments.
+
+For the reference fidelities the same integer calculation as in
+Theorem~\ref{thm:pool} gives, for every \(1\le\ell\le15\),
+\[
+       0<a<b\le c,\qquad
+       ((b+c)/2)^2(1+a^2/2)>2a^2 .
+\]
+Thus \(J_\ell(1/2)>0\). On \([0,\infty)\), \(d_\rho\)
+is positive and nondecreasing while \(1+\rho a^2\)
+is positive and strictly increasing. Hence \(J_\ell\) is
+strictly increasing. Its sign at zero is the independent
+comparison of Theorem~\ref{thm:pool}. Continuity gives the
+claimed threshold when that sign is negative.
+For long segments (5) gives \(a,b,c\to1\), so
+\(J_\ell(\rho)\to\rho-1<0\) for fixed \(\rho<1\).
+
+Finally, for \(M=1\), resolving the plurality of two votes
+uniformly is equivalent to choosing one of them uniformly.
+The probability of a correct separate decision is
+\((1+2\theta a)/3\). By (7) and symmetry of the rivals the pooled
+probability is \((1+2\theta[d_\rho+(c-d_\rho)\theta])/3\).
+The strict comparison follows from \(a<b\le d_\rho\le c\).
+\end{proof}
+
+\paragraph{Numerical brackets.}
+The table gives integers \(u_\ell\) with
+\(u_\ell < 1000\rho_\ell < u_\ell+1\).
+They follow by checking the signs at the rational endpoints
+using integer count convolution in \texttt{checks/verify.py}.
+In Lean the same endpoint inequalities follow by exact coefficient
+evaluation, and strict monotonicity places the root between them.
+\[
+\begin{array}{c|rrrrrrrrr}
+\ell & 7 & 8 & 9 & 10 & 11 & 12 & 13 & 14 & 15\\
+u_\ell & 43 & 142 & 211 & 263 & 305 & 338 & 366 & 389 & 409
+\end{array}
+\]
+For example, with \(\ell=10\) and \(\rho=1/4\) the separate vote
+has higher limiting accuracy in (6), yet the pooled vote is more
+accurate in a single region.
+
+\section{Scope}
+The anchor consistency guarantee uses independent loci and an
+increasing density of sites. The voting comparisons use equally long segments,
+known boundaries, fixed symmetric emissions and a specified treatment
+of ties. The copy experiment preserves marginal topology frequencies
+but omits correlations in coalescent times and variation in the
+number and location of breakpoints. Neither argument selects
+optimal windows at fixed site density. The empirical impact of
+these choices on ASTRAL-II with linked genealogies remains open.
+
 
 \begin{thebibliography}{9}
 \bibitem{astralii}
