@@ -2,94 +2,235 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs}
 \usepackage[hidelinks]{hyperref}
+\setcounter{MaxMatrixCols}{15}
 \newtheorem{theorem}{Theorem}
-\newtheorem{proposition}{Proposition}
+\newtheorem{proposition}[theorem]{Proposition}
 \DeclareMathOperator{\Var}{Var}
 \DeclareMathOperator{\Cov}{Cov}
 \title{Selective and simultaneous quartet tests for a data-dependent guide tree}
-\author{The-Anh Vu-Le \\ \small Research direction and drafting with OpenAI Codex}
-\date{December 2026 \quad Draft for \texttt{ectoblob.7}}
+\author{The-Anh Vu-Le}
+\date{December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-ECToBlob may estimate its guide tree and test its edges from the same
-gene trees. We show exact size inflation after selection in a five-taxon
-example. For four taxa, conditioning on the selected maximum-support
-guide gives exact multinomial and truncated-binomial tests for the star
-and specified-tree hypotheses. For a fixed candidate set on more taxa,
-we derive score-based selective Gaussian tests, with a plug-in limit under
-a whole-locus central limit theorem. A finite-sample simultaneous
-alternative applies to arbitrary guide selection without separate sets
-of loci. The reference calculation uses locus-level score differences
-and covariances with the target quartet contrasts.
+Choosing a guide from the same gene trees used to test it can inflate
+the conditional size of an exact quartet test. We exhibit this bias
+for an unrestricted five-taxon support maximizer and show that
+rejection conditional on a rare edge can be certain in a fixed
+candidate search. Under the multispecies coalescent on a species tree
+with a multifurcation, selection of a guide edge also inflates an
+exact star test. For any selection event on finite locus records,
+a decomposition of the star and specified-tree nulls gives a finite
+calibration criterion and conditional $p$-values. This construction
+permits arbitrary dependence within a locus and can use the
+likelihood-ratio statistic. A replacement bound avoids enumerating
+full trees when the observed score margin is large. We give direct
+multinomial tests for local guide selection, Gaussian tests for
+linear scores, and simultaneous protection for adaptive queries.
 \end{abstract}
 
 \section{Question and null hypotheses}
-Rhodes et al.~\cite[Section 10, pp.~25--26]{ecto} note that estimating
-the guide tree $T_0$ and quartet concordance factors from the same loci
-can change the distribution of a quartet test conditional on the choice
-of edge in $T_0$. They suggest split samples and ask for conditional
-post-selection $p$-values. We use their star and T1 nulls
-\cite[Section 5.2]{ecto}. If $p_s,p_j,p_k$ are the three quartet
-probabilities, the star null is $p_s=p_j=p_k=1/3$ and the T1 null
-for split $s$ is $p_s\geq p_j=p_k$. For a quartet observed at a
-random subset of loci, these are probabilities conditional on a resolved
-quartet being observed. Loci are independent and identically distributed
-throughout the finite-sample results. The different quartets at the same
-locus can be arbitrarily dependent.
+Rhodes et al.~\cite[Section 10, pp.~25\textendash{}26]{ecto} ask how to test the
+edges of a guide $T_0$ chosen from the loci used to estimate quartet
+concordance factors. In their ECToBlob algorithm, the displayed
+quartets determine which tests are used in a contraction.
+Independent sample splitting separates the guide from the counts,
+at a cost in both guide accuracy and test power. Here the retained
+sample space includes the selection event itself. A guarantee about
+the final topology in the large-sample limit would leave the
+conditional distribution of the input tests undetermined.
 
-Mitchell et al.~\cite{mitchell} treat unselected likelihood-ratio testing
-of the star and tree models, including asymptotics near the star boundary.
-Lee et al.~\cite[Theorem 5.2]{lee} give a scalar Gaussian pivot after
-polyhedral selection. Loftus and Taylor~\cite[Theorem 3.1]{loftus} give
-its radial counterpart for group tests. Here we express the selection
-region in terms of quartet support differences, use the two component
-nulls of T1, and give finite-sample quartet procedures. The simultaneous
-argument follows the general reduction of Berk et al.~\cite{berk}.
+For one quartet write $s,j,k$ for its splits and $p_s,p_j,p_k$ for
+their probabilities. The star null is $p_s=p_j=p_k=1/3$. The T1 null
+for split $s$ is $p_s\ge p_j=p_k$ \cite[Section 5.2]{ecto}. These are
+claims about the resolved records used by the test. If coverage or
+resolution varies, the nulls must hold conditional on usability.
+The connection to network cut edges requires biological assumptions
+such as those in \cite[Assumption 1 and Remark 5.2]{ecto}. A test of
+a quartet null by itself cannot identify a full-network edge.
 
-\section{Exact bias on five taxa}
-There are 15 binary unrooted guide trees on $\{0,1,2,3,4\}$.
-Represent each by its two cherries in lexicographic order and maximize
-the unweighted count of agreements over all five induced quartets.
-Resolve ties by choosing the first guide in lexicographic order of
-cherries. Independently at each of 12 loci draw one of three gene trees
-with probabilities $(2/3,1/6,1/6)$. Their respective cherry pairs are
+Loci are independent and, unless specified, identically distributed.
+Quartets at a single locus can be arbitrarily dependent. A conditional
+$p$-value for an event $E$ satisfies
+$\Pr\{p\le\alpha,E\}\le\alpha\Pr(E)$ for $0\le\alpha\le1$ under
+the null. We interpret this given $E$ whenever $\Pr(E)>0$.
+An event can fix the whole guide or only the presence of a
+particular edge. The null, statistic, and family tested must be
+specified on that event.
+
+Mitchell et al.~\cite{mitchell} study likelihood-ratio testing in
+trinomial tree models near boundaries and singularities. The finite
+method below calibrates a statistic by counting configurations
+within the selection event. For a fast Gaussian approximation we use
+the scalar truncation argument of Lee et al.~\cite[Theorem 5.2]{lee}
+and the radial argument of Loftus and Taylor~\cite[Theorem 3.1]{loftus}.
+For adaptive queries, we use the simultaneous inference principle of
+Berk et al.~\cite[Section 4]{berk}.
+
+\section{Selection bias on five taxa}
+Represent a binary unrooted tree by its two cherries. The guide
+maximizes the sum of agreements over loci and all five induced
+quartets. For the first example consider all 15 binary guides, with
+ties broken by lexicographic order of sorted cherry pairs. The target
+quartet is $0123$ and its splits in order are $01|23,02|13,03|12$.
+Given counts $(x,y,z)$ and a T1 null for $01|23$, the usual
+two-sided minor-equality tail is
 \[
-(01,34),\qquad (02,13),\qquad (03,24).
+ p_{\rm eq}=\Pr\{|2B-y-z|\ge |y-z|\},\qquad B\sim
+ \operatorname{Bin}(y+z,1/2).
 \]
-For quartet $0123$, these give splits $01|23$, $02|13$, $03|12$ in
-the displayed order. The T1 null for $01|23$ holds strictly in its
-order constraint. Conditional on a count $x$ for the first split,
-the exact unselected two-sided minor-count $p$-value is the probability
-of a contrast at least as large in absolute value under
-$\operatorname{Bin}(12-x,1/2)$.
+Under the null this conditions on the major count $x$, ignoring
+the guide. With $n=x+y+z$, let
+$p_{\rm ord}=\Pr\{\operatorname{Bin}(n,1/3)\le x\}$ and
+$p_{\rm T1}=\min(1,2p_{\rm eq},2p_{\rm ord})$.
 
-For counts $(x,y,z)$ on the three gene trees the mass, multiplied by
-$6^{12}$, is $\binom{12}{x,y,z}4^x$. Applying the guide rule to all 91
-count triples, the unconditional probability of rejecting the minor
-equality at nominal $0.05$ is $4875503/1088391168$. The guide with
-cherries $(01,24)$ has probability $19327/1417176$ and displays $01|23$
-on the target quartet. Conditional on that guide the rejection
-probability is $32/251\simeq 0.12749$. The full T1 test defined below
-has unconditional rejection probability $50807/11337408$ at nominal
-$0.10$ and the same conditional rejection probability $32/251$.
-For example, counts $(6,0,6)$ select this guide and give an unselected
-minor-count $p$-value of $1/32$ and T1 $p$-value of $1/16$.
-The accompanying replay computes the tree scores from all five induced
-quartets and verifies these rational probabilities.
-This example is an iid model on legitimate five-taxon gene trees.
-A realization of this particular three-atom law under a single
-network multispecies coalescent is not required by the calculation
-and is not asserted here.
+\begin{proposition}[Unrestricted support maximization]\label{prop:bias}
+Independently at each of 12 loci draw a tree from
+\[
+ (01,34),\quad (02,13),\quad (03,24)
+ \qquad\text{with probabilities } (2/3,1/6,1/6).
+\]
+Conditional on the guide $(01,24)$, the rejection probability of
+$p_{\rm eq}$ at $0.05$ and of $p_{\rm T1}$ at $0.10$ is $32/251$
+for each test.
+\end{proposition}
+\begin{proof}
+The gene trees induce the listed target splits in order. The weight
+of counts $(x,y,z)$ in units of $6^{-12}$ is
+$W=\binom{12}x\binom{12-x}y4^x$.
+For each guide, the score is the dot product of these counts with
+its agreement counts on the three trees. In guide order the rows are
+\[
+\begin{pmatrix}
+3&3&5&1&1&3&1&0&1&1&0&1&3&1&1\\
+0&1&1&5&3&3&0&1&1&1&3&1&1&3&1\\
+1&3&1&1&1&0&3&3&5&1&1&0&1&3&1
+\end{pmatrix}^{\!T}.
+\]
+The second guide wins if its score exceeds the first and weakly
+exceeds the rest. Sum $W$ over $0\le x\le12$, $0\le y\le12-x$
+satisfying these inequalities. The result is $29\,686\,272$.
+Adding the restriction
+$40\sum_{i=0}^{\min(y,z)}\binom{12-x}{i}\le2^{12-x}$
+gives $3\,784\,704$. On selection $x\ge z$ and $x\ge 2y-z$
+by comparison with the third and fourth rows respectively, so
+$x\ge4$ and $p_{\rm ord}>0.05$. Thus the two rejection events
+coincide on selection and their conditional mass is the stated ratio.
+\end{proof}
+
+The guide has probability $19327/1417176$. Unconditional rejection
+probabilities for the fixed target are $4875503/1088391168$ and
+$50807/11337408$, respectively. Counts $(6,0,6)$ select this guide
+and give $p_{\rm eq}=1/32$ and $p_{\rm T1}=1/16$.
+
+\begin{proposition}[Selection of a rare edge]\label{prop:rare}
+Use only candidates $G=(04,23)$ and $H=(03,24)$, with priority
+to $G$. Sample $n>0$ independent gene trees
+\[
+ (01,24),\quad (04,13),\quad (03,24)
+ \qquad\text{with probabilities } (3/5,1/5,1/5).
+\]
+Whenever the guide contains the edge separating $\{2,3\}$ from
+$\{0,1,4\}$, the ordinary minor tail satisfies
+$p_{\rm eq}\le49/(9n)$. Conditional rejection by either ordinary
+test is certain for all sufficiently large $n$ at any fixed
+positive level.
+\end{proposition}
+\begin{proof}
+The target again has the three splits in order and satisfies the
+strict T1 inequality. The edge occurs exactly when $G$ wins.
+Its agreement vector is $(1,3,0)$, versus $(3,1,5)$ for $H$.
+Thus selection implies $2y\ge2x+5z$ and
+$7(y-z)\ge3n$. The event has positive probability since all
+loci can have the second tree. Its probability tends to zero by
+the law of large numbers applied to the score difference, whose
+mean is negative. The binomial identity
+\[
+ \sum_{i=0}^m\binom mi (2i-m)^2=m2^m
+\]
+follows from the variance of a sum of $m$ independent fair signs,
+or from Pascal's recursion. With $m=y+z$ the ordinary tail is
+therefore at most $m/(3n/7)^2$, as claimed.
+\end{proof}
+
+For $n=12$, $\Pr(G)=1322282/244140625$ and
+$\Pr\{p_{\rm eq}\le0.05\mid G\}=486296/661141$.
+Both examples specify laws on actual gene trees. They illustrate
+the implications of quartet nulls without assuming the particular
+tree distributions arise from a network multispecies coalescent.
+At $n=12$ both conditional size inflations persist under small
+mixtures with a uniform tree law, by continuity and positive
+selection probabilities. Such mixtures have full support and
+preserve the strict T1 inequality.
+
+\subsection{Edge selection under the multispecies coalescent}
+
+Use a rooted species tree with the cherry $04$ attached to the root
+by a branch of length $t$ in coalescent units. Taxa $1,2,3$ attach
+directly to that root. Sample one lineage per species at each
+independent locus. Use the unrestricted guide search and priority
+order above. Let $E$ be the event that the guide has cherry $01$.
+This fixes an edge but leaves the other cherry unspecified.
+
+\begin{proposition}[Conditional inflation under a star null]\label{prop:msc}
+At four loci the target $0123$ is a true star. With $h=5e^t-4$,
+the ordinary exact star test based on the sum of squared counts at
+level $0.05$ has conditional rejection probability
+\[
+ \Pr(\text{reject}\mid E)=
+ \frac{243+216h+54h^2}{7011+5880h+510h^2}.
+\]
+This exceeds $0.05$ whenever $t\ge\log(8/5)$. At $t=\log 5$
+it equals $1059/13163$, about $0.08045$, compared with $1/27$
+unconditionally.
+\end{proposition}
+\begin{proof}
+The lineages of $0$ and $4$ fail to merge on their branch with
+probability $q=e^{-t}$. In that case exchangeability at the root
+gives all 15 unrooted binary trees equal probability, since all have
+the same unlabeled shape. Otherwise the root has four lineages
+and the three trees with cherry $04$ are equally likely.
+In units of $q/15$ each tree therefore has weight one except those
+with cherry $04$, whose weight is $1+5(1-q)/q=h$.
+Each target split has one of weight $h$ and four of weight one.
+Their combined probability $(h+4)q/15$ is $1/3$ for each split.
+Unanimity has probability $3/3^4=1/27$. The next dispersion level
+includes all permutations of counts $(3,1,0)$, so only unanimity
+rejects.
+
+For a reproducible count, index the trees from zero in guide order
+and put $M_{ij}$ equal to the number of quartets shared by trees
+$i,j$. For each $0\le a\le b\le c\le d<15$ put
+$S_i=M_{ia}+M_{ib}+M_{ic}+M_{id}$. Retain the tuple if
+$\max_{i<3}S_i\ge\max_{i\ge3} S_i$, since the first three guides are
+exactly the ones with cherry $01$. Add $4!/\prod_i m_i!$ for tuple
+multiplicities $m_i$ to the cell indexed by the number $k$ of
+entries in $\{9,10,11\}$, the trees with cherry $04$. Count a
+rejection when the target labels all agree. This gives
+\[
+\begin{array}{c|rrrrr}
+ k&0&1&2&3&4\\ \hline
+ E&7011&5880&510&0&0\\
+ E\text{ and rejection}&243&216&54&0&0
+\end{array}
+\]
+Multiplication by $h^k(q/15)^4$ and summation give the ratio.
+Twenty times the numerator minus the denominator equals
+$570(h-4)^2+3000(h-4)+729$, positive for $h\ge4$.
+\end{proof}
+
+The effect here concerns the star test after selecting a guide edge.
+The species tree has a multifurcation. This example does not require
+a nonzero internal edge on the target quartet.
 
 \section{An exact conditional test for a single quartet}
 Let $N=n$ be the number of usable loci for one quartet and $X=(X_0,X_1,X_2)$
-its count vector. For a four-taxon guide choose $g(X)$ as its largest count,
+its count vector. For a four-taxon guide choose $g(X)$ to index a largest count,
 with a fixed priority order for ties. Condition on $N=n$ and $g(X)=s$.
 Let $d_j$ be $1$ if $j$ has priority over $s$ and $0$ otherwise, and
 define $d_k$ likewise. For $X_s=r$, selection is equivalent to
 \begin{equation}\label{eq:window}
- n-r-r+d_k\leq X_j\leq r-d_j,
+ n-2r+d_k\leq X_j\leq r-d_j,
 \end{equation}
 in addition to $0\leq X_j\leq n-r$.
 Put $a_r$ equal to the probability of this interval under
@@ -114,14 +255,24 @@ Twice the smaller of the last two $p$-values, capped at one, is valid
 for the full T1 null conditional on selecting $s$.
 \end{theorem}
 \begin{proof}
-The exact discrete tail of an observed statistic under its own law is
-superuniform, with ties included in the tail. For the first two tests
+On a retained set of positive mass, let the tail at $x$ be
+the fraction of retained mass with statistic at least $T(x)$.
+If any points reject, choose one of smallest statistic among them.
+The tail there contains all rejecting mass and has conditional
+probability at most the level. This proves superuniformity,
+including ties. For the first two tests
 the restricted laws follow from the multinomial law and its binomial
 conditional. For the third, under T1, the selected $r$ distribution
-has mass proportional to \(\binom nr p_s^r(1-p_s)^{n-r}a_r\) on the
-same support. For $1/3\leq p_s<1$ its likelihood ratio relative to
+has mass proportional to \(\binom nr p_s^r(1-p_s)^{n-r}a_r\). For $1/3\leq p_s<1$ its likelihood ratio relative to
 the $p_s=1/3$ distribution increases with $r$. Hence its lower tail
-is stochastically bounded by the boundary lower tail. The endpoint
+is bounded by the boundary lower tail.
+Explicitly, write $f_r,g_r$ for actual and boundary weights.
+For $a\le t<b$, $f_a g_b\le g_a f_b$ follows from
+$((1-p_s)/3)^{b-a}\le(2p_s/3)^{b-a}$. Summing over those
+pairs gives the normalized tail inequality after cancellation.
+Apply the inclusive-tail bound at the boundary to its lower
+tail rejection set, an initial segment, then use this inequality
+under the actual parameter. The endpoint
 $p_s=1$ gives the maximal possible $r$. The union bound for the
 minimum of the two component tests gives the last claim.
 \end{proof}
@@ -131,7 +282,182 @@ weights for all three tests. Counts for distinct quartets of a larger
 guide are generally dependent, and restriction \eqref{eq:window}
 is specific to a guide selected by the target quartet's own counts.
 
-\section{Tests conditional on a maximum-support guide}
+\section{Conditional tests for any finite selection event}
+\label{sec:components}
+Let a locus record contain everything used to select the guide,
+including the full tree when available. For a specified quartet
+partition the finite alphabet of usable records into disjoint
+sets $A,B,C$, according to its splits $s,j,k$. Write $\Omega$ for
+their union. A data set is a word $x\in\Omega^n$. For missing or
+unresolved target quartets, condition on the set of usable sites
+and fix the full records at all other sites. Independence leaves
+a product law on the usable records, conditional on usability at
+each site. Include the fixed records when rerunning selection.
+One can also fix independent random seeds. The results in this
+section allow distinct laws at distinct sites, each satisfying
+the specified null.
+
+For $E\subseteq\Omega^n$, retaining a word can mean that a
+specified edge occurs in $T_0$, that the entire guide is fixed,
+or that a specified sequence of decisions led to the test.
+Candidate generation and tie handling form part of this event.
+For example, under a search that constructs its candidates from
+the input, recompute the candidate set on each hypothetical word.
+Freezing the candidates from the observed word can give a
+different event.
+
+\subsection{A finite criterion}
+A row is a triple $\{a,b,c\}$ with $a\in A,b\in B,c\in C$.
+For T1 also allow singletons $\{a\}$ with $a\in A$.
+A component $D$ is a Cartesian product of one allowed row per
+site. Its uniform distribution independently chooses one record
+per row.
+
+\begin{theorem}[Component criterion]\label{thm:criterion}
+For $R\subseteq E$, the inequality $\Pr(R)\le\alpha\Pr(E)$ holds
+for every product of independent locus laws satisfying the target
+null if and only if
+\[
+ |R\cap D|\le\alpha |E\cap D|
+ \quad\text{for every component }D .
+\]
+For a common, unknown iid law the component condition suffices.
+\end{theorem}
+\begin{proof}
+A uniform row law satisfies its null. For the converse, take a
+nonnegative mass function $q$ on records with totals $u,v,v$
+on $A,B,C$, respectively. Under T1, $u\ge v$, with $u=v$ under
+the star. When $v>0$, write $q$ as a sum of row indicators with
+coefficients
+\[
+ \lambda_{\{a\}}=(1-v/u)q(a),\qquad
+ \lambda_{\{a,b,c\}}=\frac{q(a)q(b)q(c)}{uv}.
+\]
+Indeed, summing triple coefficients through $a$ gives $q(a)v/u$,
+and summing through $b$ or $c$ gives its entire mass. The singleton
+coefficients vanish for a star. If $v=0$ the law is supported on
+$A$, with zero total mass under the star. The zero function admits
+all coefficients zero. The product expansion over loci expresses
+the word mass as a nonnegative sum of component indicators.
+Summing the criterion with these weights proves sufficiency
+even if some components never select the edge.
+\end{proof}
+
+\subsection{A selective tail}
+Fix a real statistic $T$ on full words, large under the alternative.
+For $x\in E$ define
+\begin{equation}\label{eq:component}
+ p_E(x)=
+ \max_{D\ni x}
+ \frac{|\{y\in E\cap D:T(y)\ge T(x)\}|}{|E\cap D|}.
+\end{equation}
+Use zero for the maximum over no components. Such an observation
+has zero probability under every null law. The alphabet must
+include every possible record under the design. Restricting to the
+empirical support can discard components of positive probability.
+
+\begin{theorem}[Selective calibration]\label{thm:conditional}
+For either null and every $E$, the tail \eqref{eq:component}
+satisfies $\Pr\{p_E(X)\le\alpha,E\}\le\alpha\Pr(E)$.
+\end{theorem}
+\begin{proof}
+Fix a component with nonempty retained set. Its own inclusive
+tail is superuniform under the uniform law on $E\cap D$ by the
+restricted-tail argument of Theorem~\ref{thm:local},
+and $p_E(x)$ dominates that tail at every retained point in
+this component. Thus the rejection set satisfies the component
+criterion, including vacuously on components with empty retained
+set. Theorem~\ref{thm:criterion} gives the assertion.
+\end{proof}
+
+The criterion is exact for the stated product class. The maximum
+in \eqref{eq:component} can be conservative and is not claimed
+to optimize power. When selection reveals the statistic completely,
+all compatible restricted tails equal one. For an edge with
+quartet family fixed by $E$, conditional Bonferroni combines
+the individual tests without independence across quartets.
+For example, specify $E$ as selection of a particular bipartition
+and use all quartets with two taxa on each side. If the tested
+family also depends on the guide's local resolution, condition on
+the needed resolution or account for all potentially tested
+quartets. Different targets may require fixing different missing
+records. Integrate each bound over those records before combining
+on the common event $E$.
+
+Write $(r,b,c)$ for the target counts, with $r$ for the specified
+split. The reference statistics are $r^2+b^2+c^2$ for a star and
+$\max(|b-c|,b+c-2r)$ for T1. One can instead order by the
+multinomial likelihood ratio. With $0^0=1$ the unrestricted
+maximum divided by the null maximum is
+\[
+ \begin{cases}
+ 3^n r^r b^b c^c/n^n,&\text{star, or T1 with }3r\le n,\\
+ 2^{b+c} b^b c^c/(b+c)^{b+c},&\text{T1 with }3r>n .
+ \end{cases}
+\]
+This follows by maximizing the T1 likelihood at
+$p_s=\max(1/3,r/n)$ for $n>0$. With no observations the ratio
+is one. The ratios compare exactly as rational numbers. For
+nonidentical locus laws the same ordering remains permissible
+irrespective of its interpretation as an iid likelihood ratio.
+
+\subsection{A bound from stable guide scores}
+Exact enumeration can require exponentially many words and
+components. A cheaper bound uses only the possible label words
+and a guarantee about the selection algorithm. Suppose every
+word obtained from $x$ by replacing up to $h$ full records
+remains in $E$. Let $F$ be a subset of the positions of split $s$
+in $x$, with $F=\varnothing$ under the star. Write $f=|F|$.
+A word of labels respecting $F$ has split $s$ at every position
+of $F$.
+
+\begin{proposition}[Replacement bound]\label{prop:ball}
+For a statistic of the label word, let $N_F$ count label words
+respecting $F$ whose statistic is at least the observed one.
+A conditionally valid upper bound on $p_E(x)$ is
+\[
+ \min\left(1,\max_F
+ \frac{N_F}{\displaystyle\sum_{i=0}^{\min(h,n-f)}
+                         \binom{n-f}{i}2^i}\right).
+\]
+For an additive score comparison $\sum_i d_j(x_i)$ with
+$|d_j|\le L_j$, a strict margin larger than $2hL_j$ preserves
+the comparison under all such replacements.
+\end{proposition}
+\begin{proof}
+Take the nonnegative row masses of Theorem~\ref{thm:criterion}.
+In a component containing $x$, the singleton sites form an
+allowed $F$. Each remaining site contains exactly one record
+of each label. Projection to labels thus maps the component
+bijectively onto the words respecting $F$ and preserves the
+number of changed positions. The numerator bounds the selected
+tail count from above. Choosing the changed free positions and
+one of the two different labels per position gives the
+denominator as a lower bound on the retained mass. Each
+replacement can decrease a comparison by at most $2L_j$.
+\end{proof}
+
+With a fixed family of unweighted quartet score guides, $L_j$
+can be the number of scored quartets on which the selected guide
+and competitor $j$ differ. Margins include contributions from
+fixed records. Ignore identical score profiles with fixed tie
+priority. Radius zero always works for the observed selection.
+For count-based $T$ and $m=n-f$ the numerator becomes
+\[
+ \sum_{\substack{a+b+c=m\\T(a+f,b,c)\ge T(x)}}
+ \binom ma\binom{m-a}b .
+\]
+It depends only on $f$. The star requires $O(n^2)$ count triples
+and T1 at most $O(n^3)$ across values of $f$, apart from integer
+arithmetic costs. For instance, if all six records equal a binary
+guide in a family of distinct quartet profiles, its comparison
+with any other guide has margin $6L_j$. Two replacements are
+safe. The star dispersion and likelihood ratio are maximal at
+unanimity, so the bound for each is $3/(1+12+60)=3/73$.
+A narrow margin can give a bound of one even when the exact
+selective tail is small.
+
+\section{Gaussian tests conditional on a score maximizer}
 Fix $K$ candidate guide trees and a finite list of quartets before
 observing the test loci. The list can be based on independent design
 data. Each guide has a vector $w_g$ of quartet weights, with one
@@ -202,8 +528,9 @@ sample covariance with one or two target contrasts. With $r$ distinct
 observed locus profiles, $Q$ scored quartets and $K$ candidates,
 building the score table takes $O(rQK)$ time. Given that table, each
 of the interval calculations costs $O(rK)$ time and $O(K)$ extra
-space. The implementation can ingest a finite family of candidates
-and realized locus profiles, including repeated and missing profiles.
+space by streaming through the profiles. The reference implementation
+stores target projections, taking $O(r+K)$ additional space. It
+accepts repeated and missing profiles.
 
 \begin{proposition}[Plug-in limit for whole loci]\label{prop:limit}
 Suppose $X_i$ are iid within each sample size, are uniformly bounded
@@ -218,9 +545,10 @@ Here a null is imposed for every sample size in the sequence.
 \end{proposition}
 \begin{proof}
 The bounded-array multivariate central limit theorem gives
-$Y-\sqrt m\mu$ a Gaussian limit with limiting mean shift and covariance
+$Y-\sqrt m\mu$ a Gaussian limit with the limiting mean shift and covariance
 $\Sigma$. Nonmaximizing candidates' score deficits diverge in probability
-on this scale; they leave the limiting comparison interval. Among the
+on this scale. Their constraints become inactive for bounded changes
+from the observed statistic. Among the
 remaining candidates the Gaussian limit has no ties, so guide indicators
 converge jointly with the contrast projections and the consistent
 sample covariance. At the selected observation all finitely many
@@ -259,9 +587,11 @@ $\sum_jv_j\leq1$ and unselected finite-sample $p$-value $p_j$.
 Reject a selected hypothesis only when $p_j/v_j\leq\alpha$. The
 probability of any true-null rejection is at most $\alpha$, for
 any data-dependent guide and subsequent data-dependent quartet
-queries or contractions. For a selected edge whose required
-constituent T1 nulls are all true, contraction based on any such
-rejection inherits this protection.
+queries or contractions. This protects an edge with true constituent T1 nulls when its
+contraction requires one of these rejections. Algorithm~7.1
+of \cite{ecto} can contract a minimizing edge without any
+rejection, so the bound concerns tests and any explicitly gated
+contractions.
 \end{proposition}
 \begin{proof}
 Every false rejection implies $p_j\leq\alpha v_j$ for a true null
@@ -271,53 +601,94 @@ works under arbitrary dependence, including reuse at many stages.
 
 For a fixed family of $Q$ quartets we use weights $1/(4Q)$ for the
 $Q$ stars and $3Q$ T1 hypotheses. This alternative supplies
-unconditional simultaneous protection. The Gaussian tests address
-conditional inference at the guide stage. Combining conditional
+unconditional simultaneous protection. The component tests address conditional inference after any
+specified selection event. The Gaussian tests condition on a guide. Combining conditional
 $p$-values over an edge via conditional Bonferroni is justified when
-the edge's quartet family is fixed by the guide; subsequent arbitrary
-data-dependent choice of quartets should use the finite simultaneous
-bound or explicitly account for further selection. Failure to reject
+the edge's quartet family is fixed by the guide. Later choices
+can be included in the event of Section~\ref{sec:components}
+or covered by the finite simultaneous bound. Failure to reject
 a star can still reflect inadequate power. We make no claim of
 finite-sample recovery of all true network splits.
 
-\section{Verification and scope}
-The reference checks enumerate 2,496 finite calibration cases at
-rational null probabilities and levels, replay the five-taxon bias
-example, and test truncation intervals against direct guide
-recomputation. From 30,000 Gaussian draws, 13,409 selected the target
-guide; at nominal $0.05$ the scalar and radial rejection rates were
-$0.05004$ and $0.04862$. The example with an exact score tie can have a
-zero-length Gaussian selection interval; the software retains the
-finite simultaneous tests even there.
+\section{Verification and limits}
+The reference checks enumerate local count distributions for
+$n=0,\ldots,12$ at rational T1 parameters and levels. They compute
+the five-taxon agreement matrix from the gene trees, compare it to
+the formal coefficient table, and replay the selection probabilities
+using integer arithmetic.
 
-The Gaussian claim is for fixed candidate families and selection by
-a linear score maximum. It does not describe the complete native
-ASTRAL candidate construction from the same input loci. The finite
-simultaneous procedure permits native or black-box guide selection.
-Power on empirical data, rare-selection limits, and the behavior of
-the original likelihood-ratio statistic conditional on the complete
-native search remain to be studied.
+For a direct test of edge conditioning, use the unrestricted
+five-taxon guide search with four loci, retaining the event that
+$\{0,1\}$ is a cherry. In the design alphabet let
+\[
+ A=\{(01,24),(01,34)\},\qquad
+ B=\{(02,13)\},\qquad C=\{(03,24)\}.
+\]
+At locus $i=1,\ldots,4$ assign unnormalized group weights
+$(u_i,1,1)$ and divide the major mass in proportions $i/6$ and
+$1-i/6$. Set $u_i=1$ for the star and $u_i=i+1$ for T1.
+This event admits different guides. Enumerating all words and
+compatible components gives the following results, both with the
+reference contrasts and with likelihood-ratio ordering.
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Null & $\Pr(E)$ & smallest $p_E$ & mass at minimum given $E$ \\
+\midrule
+Star & $539/1458$ & $1/33$ & $2/539$ \\
+T1 & $6077/7560$ & $3/10$ & $331/6077$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The check verifies calibration at every attained level and
+compares the replacement formula to word enumeration. These
+calculations use the stated design support. Larger support sets
+can increase the maximum in \eqref{eq:component}.
 
-\section*{Credit}
-John A. Rhodes, Elizabeth S. Allman, Cécile Ané, and Hector Baños posed
-the question. The-Anh Vu-Le directed the draft with OpenAI Codex
-assistance. The Lean draft records its unfinished proofs.
+A separate Gaussian replay checks scalar and radial truncation
+against guide comparisons. Among 30,000 simulated draws, 13,409
+selected the target guide. At nominal $0.05$ the scalar and radial
+rejection fractions were $0.05004$ and $0.04862$. In discrete
+data an exact score tie can give a selection interval of zero
+length. The software reports unavailable pivots for such
+intervals and uses a conservative value of one for singular
+contrast fits.
+
+The Lean proofs establish the finite component criterion,
+conditional calibration, label projection and replacement
+bound, the local tail and order inequalities, the score slice,
+the simultaneous union bound, and the arithmetic behind the
+bias examples. The manuscript gives the tree-to-score
+identifications, the counting formula for the replacement
+ball, the Gaussian laws and the plug-in limit. The proof map
+in \texttt{docs/FORMALIZATION.md} identifies the hypotheses and
+proof scope of each target.
+
+The finite component argument applies to any deterministic
+search on the supplied finite alphabet. Its computational cost
+can preclude direct use on large data. The score-margin and
+Gaussian methods require a fixed candidate family and cannot
+in general freeze a native ASTRAL search on the observed loci.
+The examples do not estimate power on empirical data, and the
+conditional guarantees do not imply network recovery or the
+validity of every rule for combining dependent $p$-values.
 
 \begin{thebibliography}{9}
+\raggedright
 \bibitem{ecto}
 J. A. Rhodes, E. S. Allman, C. Ané, and H. Baños.
 Statistical inference of the Tree of Blobs of a phylogenetic network
-from quartet concordance factors. bioRxiv (2026).
+from quartet concordance factors. bioRxiv, May 31, 2026.
 \href{https://doi.org/10.64898/2026.05.28.728501}{doi:10.64898/2026.05.28.728501}.
 \bibitem{mitchell}
 J. D. Mitchell, E. S. Allman, and J. A. Rhodes.
 Hypothesis testing near singularities and boundaries.
-\emph{Electron. J. Statist.} 13 (2019), 2150--2193.
+\emph{Electron. J. Statist.} 13 (2019), 2150\textendash{}2193.
 \href{https://doi.org/10.1214/19-EJS1576}{doi:10.1214/19-EJS1576}.
 \bibitem{lee}
 J. D. Lee, D. L. Sun, Y. Sun, and J. E. Taylor.
 Exact post-selection inference, with application to the lasso.
-\emph{Ann. Statist.} 44 (2016), 907--927.
+\emph{Ann. Statist.} 44 (2016), 907\textendash{}927.
 \href{https://doi.org/10.1214/15-AOS1371}{doi:10.1214/15-AOS1371}.
 \bibitem{loftus}
 J. R. Loftus and J. E. Taylor. Selective inference in regression
@@ -325,7 +696,7 @@ models with groups of variables. arXiv (2015).
 \href{https://arxiv.org/abs/1511.01478}{arXiv:1511.01478}.
 \bibitem{berk}
 R. Berk, L. Brown, A. Buja, K. Zhang, and L. Zhao.
-Valid post-selection inference. \emph{Ann. Statist.} 41 (2013), 802--837.
+Valid post-selection inference. \emph{Ann. Statist.} 41 (2013), 802\textendash{}837.
 \href{https://doi.org/10.1214/12-AOS1077}{doi:10.1214/12-AOS1077}.
 \end{thebibliography}
 \end{document}

@@ -1,9 +1,10 @@
-import Mathlib
+module
 
-open scoped BigOperators
-noncomputable section
+public import Mathlib
+
+@[expose] public noncomputable section
+
 namespace SelectiveQuartets
-local instance (p : Prop) : Decidable p := Classical.propDecidable p
 
 def priority (j guide : Fin 3) : ℕ := if j < guide then 1 else 0
 
@@ -44,5 +45,10 @@ def witnessWeight (x y : ℕ) : ℕ :=
 
 def equalityRejectsAtFivePercent (x y : ℕ) : Prop :=
   40 * (∑ k ∈ Finset.range (min y (12 - x - y) + 1), (12 - x).choose k) ≤ 2 ^ (12 - x)
+
+instance (x y : ℕ) : Decidable (witnessGuide x y) := by unfold witnessGuide; infer_instance
+instance (x y : ℕ) : Decidable (equalityRejectsAtFivePercent x y) := by
+  unfold equalityRejectsAtFivePercent
+  infer_instance
 
 end SelectiveQuartets

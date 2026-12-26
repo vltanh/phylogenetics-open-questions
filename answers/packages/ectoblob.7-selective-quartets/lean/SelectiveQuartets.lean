@@ -1,1 +1,3 @@
-import SelectiveQuartets.Main
+module
+
+public import SelectiveQuartets.Main

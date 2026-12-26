@@ -1,8 +1,11 @@
 """Exact finite selective calibration and a Gaussian covariance/pivot replay."""
 
 from fractions import Fraction as F
-from itertools import combinations
-from math import sqrt
+from itertools import combinations, product
+from math import sqrt, prod
+from functools import lru_cache
+import re
+import ast
 from pathlib import Path
 from random import Random
 import json
@@ -10,7 +13,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from selective_quartets import (analyze, categorical_counts, conditional_chi2, conditional_normal,
+from selective_quartets import (component_tail, split_stat, replacement_tail, guide_radius, likelihood_ratio,
+                                analyze, categorical_counts, conditional_chi2, conditional_normal,
                                 exact_multinomial, truncation, unconditional_pvalues, winner)
 
 
@@ -62,6 +66,9 @@ def witness():
     configurations = [guides[i]["splits"] for i in (2, 3, 8)]
     weights = [[sum(a == b for a, b in zip(g["splits"], row)) for row in configurations]
                for g in guides]
+    defs = (ROOT / "lean/SelectiveQuartets/Defs.lean").read_text()
+    matrix = re.search(r"def witnessCoefficients[^=]*=\s*(.*?)\n\ndef", defs, re.S)[1]
+    assert ast.literal_eval(matrix.replace("!", "")) == weights
     masses = {"all": 0, "selected": 0}
     rejection = {name: [0, 0] for name in ("equality_5pct", "t1_10pct")}
     for xs, coefficient in categorical_counts(12):
@@ -79,17 +86,180 @@ def witness():
     unconditional = {name: F(x, masses["all"]) for name, (x, _) in rejection.items()}
     conditional = {name: F(y, masses["selected"]) for name, (_, y) in rejection.items()}
     assert F(masses["selected"], masses["all"]) == F(19327, 1417176)
-    assert unconditional["equality_5pct"] < F(1, 20)
-    assert unconditional["t1_10pct"] < F(1, 10)
+    assert unconditional["equality_5pct"] == F(4875503, 1088391168)
+    assert unconditional["t1_10pct"] == F(50807, 11337408)
     assert conditional == {"equality_5pct": F(32, 251), "t1_10pct": F(32, 251)}
     case = {"target": 0, "guides": guides, "histories": [
         {"splits": configurations[0], "count": 6}, {"splits": configurations[2], "count": 6}]}
     expected_fixture = json.loads((ROOT / "examples/guide-selection.json").read_text())
     assert case == expected_fixture
+    assert masses == {"all": 6**12, "selected": 29686272}
+    assert rejection["equality_5pct"][1] == 3784704
     return {"selection_probability": str(F(masses["selected"], masses["all"])),
             "conditional": {k: str(v) for k, v in conditional.items()},
             "unconditional": {k: str(v) for k, v in unconditional.items()},
-            "witness": analyze(case)}
+            "witness": analyze(case, replacement=True)}
+
+
+def coalescent_edge():
+    """Ordered gene-tree samples from a species tree with the cherry 04."""
+    guides = five_taxon_trees()
+    selected = [0] * 5
+    rejected = [0] * 5
+    agreements = [[sum(a == b for a, b in zip(g["splits"], row["splits"]))
+                   for row in guides] for g in guides]
+    labels = [g["splits"][0] for g in guides]
+    paired = [int("(0, 4)" in g["name"]) for g in guides]
+    assert [i for i, g in enumerate(guides) if "(0, 1)" in g["name"]] == [0, 1, 2]
+    assert [i for i, x in enumerate(paired) if x] == [9, 10, 11]
+    formal = (ROOT / "lean/SelectiveQuartets/EdgeDefs.lean").read_text()
+    assert ast.literal_eval(re.search(r"def agreements[^=]*=\s*(.*?)\n\ndef", formal, re.S)[1]) == agreements
+    assert ast.literal_eval(re.search(r"def topology[^=]*=\s*(\[.*?\])", formal)[1]) == labels
+    tests = {xs: exact_multinomial(xs, 0)["star"] <= F(1, 20) for xs, _ in categorical_counts(4)}
+    assert all(test == (4 in xs) for xs, test in tests.items())
+    weights = [1 + 20*x for x in paired]
+    assert [sum(w for w, j in zip(weights, labels) if j == k) for k in range(3)] == [25]*3
+    total = unselected_rejections = 0
+    for word in product(range(len(guides)), repeat=4):
+        counts = tuple(sum(labels[i] == j for i in word) for j in range(3))
+        mass = prod(weights[i] for i in word)
+        total += mass
+        unselected_rejections += mass * tests[counts]
+        best = winner([sum(row[i] for i in word) for row in agreements])
+        if "(0, 1)" in guides[best]["name"]:
+            k = sum(paired[i] for i in word)
+            selected[k] += 1
+            rejected[k] += tests[counts]
+    assert total == 75**4 and F(unselected_rejections, total) == F(1, 27)
+    assert selected == [7011, 5880, 510, 0, 0]
+    assert rejected == [243, 216, 54, 0, 0]
+    retained, joint = (sum(c*21**k for k, c in enumerate(v)) for v in (selected, rejected))
+    assert F(joint, retained) == F(1059, 13163) > F(1, 20)
+    return {"selected": selected, "rejected": rejected, "selection_at_log5": str(F(retained, total)),
+            "conditional_at_log5": str(F(joint, retained)), "unconditional_at_log5": str(F(1, 27))}
+
+
+def rare_edge():
+    guides = five_taxon_trees()
+    configurations = [guides[i]["splits"] for i in (1, 10, 8)]
+    assert [x[0] for x in configurations] == [0, 1, 2]
+    assert "(2, 3)" in guides[11]["name"] and "(2, 3)" not in guides[8]["name"]
+    scores = [[sum(a == b for a, b in zip(guides[i]["splits"], row)) for row in configurations]
+              for i in (11, 8)]
+    assert scores == [[1, 3, 0], [3, 1, 5]]
+    output = {}
+    for n in (12, 60):
+        selected = rejected = 0
+        for counts, weight in categorical_counts(n):
+            best = winner([sum(u*v for u, v in zip(row, counts)) for row in scores])
+            if best != 0:
+                continue
+            x, y, z = counts
+            mass = weight * 3**x
+            assert 7*(y-z) >= 3*n
+            p = unconditional_pvalues(counts, 0)["equal_minors"]
+            assert p <= F(49, 9*n)
+            selected += mass
+            rejected += mass * (p <= F(1, 20))
+        conditional = F(rejected, selected)
+        output[str(n)] = {"edge_mass": str(F(selected, 5**n)),
+                          "conditional_equality_5pct": str(conditional)}
+        if n == 12:
+            assert conditional == F(486296, 661141)
+            assert selected == 1322282
+        else:
+            assert conditional == 1
+    return output
+
+
+def component_calibration():
+    guides = five_taxon_trees()
+    splits = [g["splits"] for g in guides]
+    groups = ((1, 2), (3,), (8,))
+    alphabet = sum(groups, ())
+    assert all(splits[g][0] == j for j, group in enumerate(groups) for g in group)
+    scores = [[sum(a == b for a, b in zip(s, t)) for t in splits] for s in splits]
+
+    @lru_cache(None)
+    def get_guide(word):
+        totals = [sum(scores[g][i] for g in word) for i in range(len(guides))]
+        return winner(totals), tuple(totals)
+
+    @lru_cache(None)
+    def counts(word):
+        return tuple(sum(g in group for g in word) for group in groups)
+
+    def edge(word):
+        return "(0, 1)" in guides[get_guide(word)[0]]["name"]
+
+    n = 4
+    retained = [x for x in product(alphabet, repeat=n) if edge(x)]
+    selected_guides = set(get_guide(x)[0] for x in retained)
+    assert len(selected_guides) > 1
+    out = {}
+    for star, likelihood in product((True, False), repeat=2):
+        def statistic(word):
+            score = likelihood_ratio if likelihood else split_stat
+            return score(counts(word), star)
+
+        def weight(i, g):
+            # The minor totals vary by locus for T1. Each is one for the star.
+            major = F(1) if star else F(i+2)
+            left = F(i+1, n+2)
+            return {1: major*left, 2: major*(1-left), 3: F(1), 8: F(1)}[g]
+
+        pairs = []
+        for x in retained:
+            p = component_tail(x, groups, edge, statistic, star=star)
+            w = prod(weight(i, g) for i, g in enumerate(x))
+            pairs.append((p, w))
+            g, totals = get_guide(x)
+            h = guide_radius(guides, totals, g, n)
+            assert p <= replacement_tail(counts(x), h, star=star, likelihood=likelihood)
+        mass = sum(w for _, w in pairs)
+        for level in set(p for p, _ in pairs):
+            assert sum(w for p, w in pairs if p <= level) <= level * mass
+        minimum = min(p for p, _ in pairs)
+        assert 0 < minimum < 1
+        key = ("star" if star else "t1") + ("_lr" if likelihood else "")
+        out[key] = {
+            "edge_probability": str(mass / prod(sum(weight(i, g) for g in alphabet)
+                                                 for i in range(n))),
+            "smallest_tail": str(minimum),
+            "attainment_given_edge": str(sum(w for p, w in pairs if p == minimum) / mass),
+        }
+    return out
+
+
+def replacement_checks():
+    guides = five_taxon_trees()
+    case = {"target": 0, "guides": guides, "histories": [{"count": 6, "splits": guides[2]["splits"]}]}
+    homogeneous = analyze(case, replacement=True)["replacement_selective"]
+    assert homogeneous == {"radius": 2, "star": "3/73", "t1": "1", "star_lr": "3/73", "t1_lr": "1"}
+    # Full five-taxon alternatives in the Hamming ball.
+    for a, b in product(guides, repeat=2):
+        totals = [sum(4*(u == v) + (u == r) + (u == s) for u, v, r, s in
+                      zip(g["splits"], guides[2]["splits"], a["splits"], b["splits"])) for g in guides]
+        assert winner(totals) == 2
+    missing = {"target": 0, "guides": guides + [guides[2]],
+               "histories": case["histories"] + [{"count": 2, "splits": [None]*5}]}
+    assert analyze(missing, replacement=True)["replacement_selective"] == homogeneous
+    for n in range(5):
+        for x, _ in categorical_counts(n):
+            for h in range(n+1):
+                for star, likelihood in product((False, True), repeat=2):
+                    score = likelihood_ratio if likelihood else split_stat
+                    worst = F(0)
+                    for f in range(1 if star else x[0]+1):
+                        origin = (0,)*(x[0]-f) + (1,)*x[1] + (2,)*x[2]
+                        tail = mass = 0
+                        for word in product(range(3), repeat=n-f):
+                            counts = (word.count(0)+f, word.count(1), word.count(2))
+                            tail += score(counts, star) >= score(x, star)
+                            mass += sum(a != b for a, b in zip(word, origin)) <= h
+                        worst = max(worst, F(tail, mass))
+                    assert replacement_tail(x, h, star=star, likelihood=likelihood) == min(1, worst)
+    return homogeneous
 
 
 def gaussian_replay():
@@ -137,5 +307,8 @@ def gaussian_replay():
 
 
 if __name__ == "__main__":
-    print(json.dumps({"finite_checks": finite_calibration(), "bias": witness(), "gaussian": gaussian_replay()},
+    print(json.dumps({"finite_checks": finite_calibration(), "bias": witness(), "rare_edge": rare_edge(),
+                      "coalescent_edge": coalescent_edge(),
+                      "components": component_calibration(), "replacement": replacement_checks(),
+                      "gaussian": gaussian_replay()},
                      indent=2, sort_keys=True))
