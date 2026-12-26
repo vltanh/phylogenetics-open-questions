@@ -46911,36 +46911,13 @@
    "text": "Study the bias from using the same genomic data both to estimate the starting tree T0 and to test its edges, and strategies to avoid it, such as post-selection p-values conditional on the selection of edges in T0 (selective inference).",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "Section 10 (Discussion), 'Further developments and caveats', p. 26",
-   "answer": "Consistency survives the double use of the data: the Lean formalization lean4-ectoblob proves that if $T_0$ depends on the gene trees in any way and is a resolution of the tree of blobs with probability tending to one, the output of ECToBlob is the tree of blobs with probability tending to one, and likewise with data splitting, the quartet counts coming from the last $m_2 \\to \\infty$ genes. This concerns consistency, not the validity of the p-values given $T_0$; the bias under selection by the MQS criterion is not treated there. A draft gives an exact five-taxon bias example, exact four-taxon conditional tests, Gaussian selective tests for a fixed guide family, and finite simultaneous protection after arbitrary guide selection under the quartet nulls.",
+   "answer": "The lean4-ectoblob consistency theorem allows a data-dependent starting tree when it resolves the tree of blobs with probability tending to one, including a split sample with a growing test portion. Using the guide-selection data for a quartet test can inflate conditional rejection. Under the multispecies coalescent on a tree with a multifurcation, selection of a guide edge raises the rejection probability of a nominal 5% star test from 1/27 to 1059/13163 in an explicit example. For star and T1 nulls, a finite component criterion yields valid conditional p-values after arbitrary guide or edge selection, including the full search for candidates. The test assumes independent finite locus records with the target null at each usable locus. Within-locus dependence is allowed. Exact enumeration can be exponential. Score margins give a conservative shortcut for a fixed family. Conditional validity for quartet hypotheses does not ensure recovery of the network.",
    "by": [
     {
-     "relation": "partial_answer",
-     "scope": "Shows that using the same gene trees to choose $T_0$ and to test its edges does not affect the consistency of ECToBlob, and that data splitting is consistent too. The size of the bias of the p-values given a $T_0$ chosen by the MQS criterion, and post-selection p-values, are not treated.",
-     "publication": "draft",
-     "check": "unchecked",
-     "works": [
-      {
-       "title": "Lean 4 formalization of ECToBlob",
-       "url": "https://github.com/formal-phylogenetics/lean4-ectoblob",
-       "authors": "The-Anh Vu-Le",
-       "year": "2026",
-       "shows": "Proves the consistency of ECToBlob with a starting tree that depends on the data and with data splitting, and an example of a conditional p-value that is not asymptotically uniform."
-      }
-     ],
-     "credits": [
-      {
-       "name": "The-Anh Vu-Le",
-       "role": "directed by",
-       "type": "human"
-      }
-     ],
-     "stages": {}
-    },
-    {
-     "relation": "partial_answer",
-     "scope": "Quantifies selection bias at a fixed true T1 quartet null, gives exact tests conditional on a four-taxon guide, and gives conditional asymptotics for a linearly scored fixed set of larger candidates. Finite unconditional simultaneous control applies to arbitrary guides under iid loci. The full conditional law for native ASTRAL search, rare selection, and empirical power comparisons remain open.",
+     "relation": "resolution",
+     "scope": "The test assumes independent finite locus records with the target null at each usable locus. Within-locus dependence is allowed. Exact enumeration can be exponential. Score margins give a conservative shortcut for a fixed family. Conditional validity for quartet hypotheses does not ensure recovery of the network.",
      "publication": "draft",
      "check": "checked",
      "works": [
@@ -46985,11 +46962,6 @@
        "name": "The-Anh Vu-Le",
        "role": "directed by",
        "type": "human"
-      },
-      {
-       "name": "OpenAI Codex",
-       "role": "by",
-       "type": "ai"
       }
      ],
      "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/ectoblob.7-selective-quartets",
@@ -47002,15 +46974,32 @@
          "name": "The-Anh Vu-Le",
          "role": "directed by",
          "type": "human"
-        },
-        {
-         "name": "OpenAI Codex",
-         "role": "by",
-         "type": "ai"
         }
        ],
        "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-25",
+          "note": "The original targets are preserved. Lean uses finite sets of full records, arbitrary statistics, independent product weights and site-specific star or T1 restrictions. It checks coalescent selection counts and the parameter inequality, score protection and the Gaussian comparison slice. The manuscript supplies the tree probability model, interpretation of the score table, Gaussian distribution argument and plug-in limit.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1817", "https://github.com/vltanh/phylogenetics-open-questions/blob/4ca412a8968fd767d66d0003d224b8171d7dba0b/answers/packages/ectoblob.7-selective-quartets/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/4ca412a8968fd767d66d0003d224b8171d7dba0b/answers/packages/ectoblob.7-selective-quartets/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/4ca412a8968fd767d66d0003d224b8171d7dba0b/answers/packages/ectoblob.7-selective-quartets/lean/SelectiveQuartets/EdgeDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/4ca412a8968fd767d66d0003d224b8171d7dba0b/answers/packages/ectoblob.7-selective-quartets/lean/SelectiveQuartets/ComponentDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/4ca412a8968fd767d66d0003d224b8171d7dba0b/answers/packages/ectoblob.7-selective-quartets/lean/palomar/SelectiveQuartets/Challenge.lean"],
+          "independent": false,
+          "earlier": false
+         }
+        ],
         "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-25",
+          "note": "A fresh build of the extracted archive with the pinned Lean toolchain and dependency revisions passed. The library and Solution pass collectAxioms with only propext, Classical.choice and Quot.sound permitted. Comparator accepted the local exports with Lean, NanoDa and verified con-ron. Only the separate Challenge contains placeholders. Archive SHA-256 320d7ed5cc9205ddd1101977d899434dd9076e599e573d10f758bbe27ffc5ccc.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1817", "https://github.com/vltanh/phylogenetics-open-questions/blob/4ca412a8968fd767d66d0003d224b8171d7dba0b/answers/packages/ectoblob.7-selective-quartets/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/4ca412a8968fd767d66d0003d224b8171d7dba0b/answers/packages/ectoblob.7-selective-quartets/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/4ca412a8968fd767d66d0003d224b8171d7dba0b/answers/packages/ectoblob.7-selective-quartets/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/4ca412a8968fd767d66d0003d224b8171d7dba0b/answers/packages/ectoblob.7-selective-quartets/lean/palomar/SelectiveQuartets/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/4ca412a8968fd767d66d0003d224b8171d7dba0b/answers/packages/ectoblob.7-selective-quartets/lean/palomar/SelectiveQuartets/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/4ca412a8968fd767d66d0003d224b8171d7dba0b/answers/packages/ectoblob.7-selective-quartets/checks/comparator.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/4ca412a8968fd767d66d0003d224b8171d7dba0b/answers/packages/ectoblob.7-selective-quartets/submission/SHA256SUMS"],
+          "independent": true,
+          "earlier": false
+         },
          {
           "outcome": "failed",
           "by": "Lean CI",
@@ -47019,7 +47008,7 @@
           "note": "The pinned Lake build succeeds. Lean found a dependency on sorryAx in selection_window, discrete_conditional_calibration, selected_order_monotone, score_slice_iff, witness_selection, witness_rejection, weighted_simultaneous.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1817", "https://github.com/vltanh/phylogenetics-open-questions/blob/a5b0c3bb25f9ce048aa41ecd6c3fde57e6ae3364/answers/packages/ectoblob.7-selective-quartets/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/a5b0c3bb25f9ce048aa41ecd6c3fde57e6ae3364/answers/packages/ectoblob.7-selective-quartets/lean/palomar/SelectiveQuartets/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/a5b0c3bb25f9ce048aa41ecd6c3fde57e6ae3364/answers/packages/ectoblob.7-selective-quartets/lean/palomar/SelectiveQuartets/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a5b0c3bb25f9ce048aa41ecd6c3fde57e6ae3364/answers/packages/ectoblob.7-selective-quartets/lean/SelectiveQuartets/Main.lean"],
           "independent": true,
-          "earlier": false
+          "earlier": true
          },
          {
           "outcome": "failed",
@@ -47031,6 +47020,18 @@
           "independent": true,
           "earlier": true
          }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-25",
+          "note": "Lean reduces conditional calibration to the product criterion and the discrete restricted-tail lemma. The Hamming argument projects a component onto split words and uses a lower bound on the selection event through safe replacements. The coalescent proof uses a base exceeding the total ordered samples to separate the coefficients, followed by a polynomial inequality. The signed score slices and unconditional simultaneous bound have separate hypotheses.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1817", "https://github.com/vltanh/phylogenetics-open-questions/blob/4ca412a8968fd767d66d0003d224b8171d7dba0b/answers/packages/ectoblob.7-selective-quartets/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/4ca412a8968fd767d66d0003d224b8171d7dba0b/answers/packages/ectoblob.7-selective-quartets/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/4ca412a8968fd767d66d0003d224b8171d7dba0b/answers/packages/ectoblob.7-selective-quartets/lean/SelectiveQuartets/Edge.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/4ca412a8968fd767d66d0003d224b8171d7dba0b/answers/packages/ectoblob.7-selective-quartets/lean/SelectiveQuartets/Components.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/4ca412a8968fd767d66d0003d224b8171d7dba0b/answers/packages/ectoblob.7-selective-quartets/lean/SelectiveQuartets/Ball.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/4ca412a8968fd767d66d0003d224b8171d7dba0b/answers/packages/ectoblob.7-selective-quartets/lean/SelectiveQuartets/Calibration.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/4ca412a8968fd767d66d0003d224b8171d7dba0b/answers/packages/ectoblob.7-selective-quartets/lean/palomar/SelectiveQuartets/Solution.lean"],
+          "independent": false,
+          "earlier": false
+         }
         ]
        }
       }
@@ -47041,11 +47042,21 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
+        "date": "2026-12-25",
+        "note": "Uniform rows with one record of each split, plus major-only rows under T1, generate every admissible site law by nonnegative mixtures. Expanding products gives the exact criterion. A compatible component contains the observed point, so the maximum dominates its inclusive tail even with ties. For the coalescent example the ordered-word enumeration reproduces the sorted-tuple coefficients, the star null and the conditional rejection fraction 1059/13163.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1817", "https://doi.org/10.64898/2026.05.28.728501", "https://github.com/vltanh/phylogenetics-open-questions/blob/4ca412a8968fd767d66d0003d224b8171d7dba0b/answers/packages/ectoblob.7-selective-quartets/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/4ca412a8968fd767d66d0003d224b8171d7dba0b/answers/packages/ectoblob.7-selective-quartets/selective_quartets.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/4ca412a8968fd767d66d0003d224b8171d7dba0b/answers/packages/ectoblob.7-selective-quartets/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/4ca412a8968fd767d66d0003d224b8171d7dba0b/answers/packages/ectoblob.7-selective-quartets/checks/results.json"],
+        "independent": false,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
         "date": "2026-12-12",
         "note": "The witness masses give 3784704/29686272 = 32/251 conditional rejection for minor equality. Conditioning on the winning count truncates the fair minor binomial to the priority window. The winning count itself has a monotone likelihood ratio above the boundary probability of one third. Under Gaussian scoring, fixing the residual and, for the radial test, the direction leaves a truncated scalar law. The plug-in proof uses positive limiting selection probability and strict competitive gaps almost surely.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1817", "https://doi.org/10.64898/2026.05.28.728501", "https://github.com/vltanh/phylogenetics-open-questions/blob/80016110af9259867e7f4b877ece34b5aaa4b734/answers/packages/ectoblob.7-selective-quartets/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/80016110af9259867e7f4b877ece34b5aaa4b734/answers/packages/ectoblob.7-selective-quartets/lean/SelectiveQuartets/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/80016110af9259867e7f4b877ece34b5aaa4b734/answers/packages/ectoblob.7-selective-quartets/lean/SelectiveQuartets/Main.lean"],
-        "independent": false,
-        "earlier": false
+        "independent": true,
+        "earlier": true
        }
       ],
       "fit": [
@@ -47053,14 +47064,47 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
+        "date": "2026-12-25",
+        "note": "Section 10 asks about bias from using the input twice and about edge-conditional p-values. The five-taxon examples distinguish conditioning on a guide from conditioning on an edge. The finite test covers data-dependent candidate searches when rerun on the full design alphabet. Missing records are conditioned on separately for each target. The method calibrates the specified quartet tests and does not assert unconditional recovery of every network split.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1817", "https://doi.org/10.64898/2026.05.28.728501", "https://github.com/vltanh/phylogenetics-open-questions/blob/4ca412a8968fd767d66d0003d224b8171d7dba0b/answers/packages/ectoblob.7-selective-quartets/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/4ca412a8968fd767d66d0003d224b8171d7dba0b/answers/packages/ectoblob.7-selective-quartets/README.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/4ca412a8968fd767d66d0003d224b8171d7dba0b/answers/packages/ectoblob.7-selective-quartets/checks/verify.py"],
+        "independent": false,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
         "date": "2026-12-12",
         "note": "Exact conditioning is specific to the four-taxon maximum-support rule. Larger conditional tests apply to a fixed linear family with whole-locus covariance. The simultaneous finite bound allows arbitrary selection from the predetermined universe and protects unconditionally. Native search conditioning and rare selection remain open.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1817", "https://doi.org/10.64898/2026.05.28.728501", "https://github.com/vltanh/phylogenetics-open-questions/blob/80016110af9259867e7f4b877ece34b5aaa4b734/answers/packages/ectoblob.7-selective-quartets/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/80016110af9259867e7f4b877ece34b5aaa4b734/answers/packages/ectoblob.7-selective-quartets/lean/SelectiveQuartets/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/80016110af9259867e7f4b877ece34b5aaa4b734/answers/packages/ectoblob.7-selective-quartets/lean/SelectiveQuartets/Main.lean"],
-        "independent": false,
-        "earlier": false
+        "independent": true,
+        "earlier": true
        }
       ]
      }
+    },
+    {
+     "relation": "partial_answer",
+     "scope": "Shows that using the same gene trees to choose $T_0$ and to test its edges does not affect the consistency of ECToBlob, and that data splitting is consistent too. The size of the bias of the p-values given a $T_0$ chosen by the MQS criterion, and post-selection p-values, are not treated.",
+     "publication": "draft",
+     "check": "unchecked",
+     "works": [
+      {
+       "title": "Lean 4 formalization of ECToBlob",
+       "url": "https://github.com/formal-phylogenetics/lean4-ectoblob",
+       "authors": "The-Anh Vu-Le",
+       "year": "2026",
+       "shows": "Proves the consistency of ECToBlob with a starting tree that depends on the data and with data splitting, and an example of a conditional p-value that is not asymptotically uniform."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "stages": {}
     }
    ]
   },
