@@ -1,0 +1,324 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Rnn}{\mathbb R_{\geq0}}
+\newcommand{\Ccal}{\mathcal C}
+\title{Rigidity of independent calibrations of circular quartet weights}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+QNet reconstructs an exact circular split-weight system from its quartet
+weights. We determine which independent coordinate calibrations preserve that
+model for every input. For a fixed circular order on any $n\geq5$ taxa, arbitrary
+zero-fixing maps from nonnegative weights to nonnegative weights preserve the
+circular quartet cone if and only if every supported coordinate uses the same
+linear scale. No continuity, measurability, or strict positivity is assumed.
+The cutoff is sharp: on four taxa every common zero-fixing nonlinear map
+preserves the cone. The proof uses explicit private quartets and paths of at
+most two overlaps between circular splits. It also gives a sharp classification
+of multiplicative confidence scaling. Confidence can instead enter a weighted
+residual objective: nonnegative residual weights, positive on private
+quartets, retain unique exact recovery. The broad weighting-design question
+\texttt{qnet.1} remains \textbf{Partial}; the classification in this paper is
+a \textbf{Claimed} result with an admission-free, uncompiled Lean draft.
+\end{abstract}
+
+\section{Question, scope, and main result}
+Gr\"unewald et al.\ introduced QNet and asked for improved ways to compute its
+input quartet weights \cite{qnet}. Its exact consistency theorem concerns
+quartet weights obtained by summing nonnegative split weights over the splits
+that display a quartet \cite{consistency}. This is a metric statement: the
+weights are compatible with one global split-weight vector, rather than merely
+supporting compatible quartet topologies.
+
+We study a concrete part of the weighting question. Suppose an input is already
+an exact circular quartet-weight system. Can one calibrate its coordinates
+independently, for example by confidence multiplication, saturation, or a power
+transform, and retain the same exact-model guarantee on every possible input?
+The answer is rigid, even when each coordinate is allowed its own function.
+
+Fix the order $0,1,\ldots,n-1$ around a circle. A nontrivial circular split is
+represented uniquely by its side avoiding taxon $0$:
+\[
+ S=[a,b]\mid(X\setminus[a,b]),\qquad
+ 1\leq a<b<n,\quad a>1\ \text{or}\ b<n-1.
+\]
+The last condition ensures that the complementary side also has at least two
+taxa. Write $\mathcal S_n$ for these splits. A quartet row is an ordered list
+$q=(i,j,k,l)$ of four distinct taxa, interpreted as $ij\mid kl$.
+Using ordered rows merely repeats each ordinary quartet eight times; the proof
+allows the calibration functions on repeated rows to differ initially.
+Define
+\[
+ A_{qS}=\begin{cases}1& S\text{ separates }\{i,j\}\text{ from }\{k,l\},\\
+ 0&\text{otherwise},\end{cases}\qquad
+ W_\lambda(q)=\sum_{S\in\mathcal S_n} A_{qS}\lambda_S,
+ \quad \lambda\in\Rnn^{\mathcal S_n}.
+\]
+The fixed-order circular quartet cone is
+$\Ccal_n=\{W_\lambda:\lambda\geq0\}$.
+A row is \emph{supported} if $A_{qS}=1$ for some $S$.
+An unsupported row vanishes on the entire cone.
+
+For each row choose an arbitrary function $F_q:\Rnn\to\Rnn$ with $F_q(0)=0$.
+Let $F(w)(q)=F_q(w(q))$. No regularity of these functions is assumed.
+
+\begin{theorem}[Calibration rigidity]\label{thm:main}
+If $n\geq5$, then
+\[
+ F(\Ccal_n)\subseteq\Ccal_n
+ \quad\Longleftrightarrow\quad
+ \exists c\geq0\ \forall q\text{ supported}\ \forall x\geq0,
+ \quad F_q(x)=cx.
+\]
+On unsupported rows there is no restriction beyond $F_q(0)=0$.
+\end{theorem}
+
+This theorem is uniform in the number of taxa and the number of nonzero splits.
+It permits $c=0$, which preserves the cone but discards all information.
+It concerns preservation of a specified circular-order model. It does not claim
+that every practical use of confidence weighting fails, nor that the QNet
+agglomeration heuristic must recover a wrong order whenever its input leaves
+this cone. It identifies exactly which independent recalibrations retain the
+original exact circular-weight premise for every input.
+
+The broad request in \texttt{qnet.1} includes deriving good weights directly from
+sequences and statistical models. We do not settle that request. In particular,
+this result supplies no new sequence estimator or empirical accuracy comparison.
+
+\section{Private quartets and explicit overlap paths}
+The private-row property was used in the published QNet consistency proof
+\cite[Section 6.2]{consistency}. We give the elementary interval proof because
+both it and the connectivity step are included in the Lean draft.
+
+\begin{lemma}[Private quartet]\label{lem:private}
+For $S=[a,b]\in\mathcal S_n$, put
+\[
+ q_S=ab\mid(a-1)(b+1\bmod n).
+\]
+Its taxa are distinct, and $A_{q_S,T}=1$ holds exactly when $T=S$.
+Consequently $W_\lambda(q_S)=\lambda_S$.
+\end{lemma}
+\begin{proof}
+If $b<n-1$, an interval containing $a,b$ but neither $a-1$ nor $b+1$ must start
+at $a$ and end at $b$. An interval containing $a-1,b+1$ necessarily contains
+$a,b$, so cannot display the reversed separation. If $b=n-1$, the fourth taxon
+is $0$. No representing interval contains $0$; the interval must contain $a,b$
+and exclude $a-1$, again forcing its endpoints. The split hypotheses give
+$a>1$ in this second case, so all four taxa remain distinct.
+\end{proof}
+
+Two splits \emph{overlap in a row} if both display some quartet. This phrase
+refers to their incidence supports, not to intersection of their taxon sides.
+
+\begin{lemma}[Uniform short overlap paths]\label{lem:paths}
+For $n\geq5$, every split is connected to $B=[1,2]$ by at most two quartet
+overlaps.
+\end{lemma}
+\begin{proof}
+Let $S=[a,b]$. If $a=1$, $S$ and $B$ both display $12\mid0(b+1)$.
+If $a\geq3$, both display $12\mid ab$.
+The remaining case is $a=2$. If $b<n-1$, let $T=[1,n-2]$.
+Then $S,T$ both display $2b\mid0(n-1)$, while $T,B$ both display
+$12\mid0(n-1)$. If $b=n-1$, let $T=[3,4]$.
+Then $S,T$ both display $34\mid01$, while $T,B$ both display $12\mid34$.
+All displayed taxa are distinct and all listed splits are nontrivial for
+$n\geq5$, including $n=5$.
+\end{proof}
+
+\section{Proof of rigidity}
+\begin{lemma}[Forced coefficient identity]\label{lem:identity}
+If $F(\Ccal_n)\subseteq\Ccal_n$, then for every $\lambda\geq0$ and every row $q$,
+\[
+ F_q(W_\lambda(q))
+ =\sum_{S\in\mathcal S_n}A_{qS}F_{q_S}(\lambda_S).
+\]
+If $A_{qS}=1$, then $F_q(x)=F_{q_S}(x)$ for every $x\geq0$.
+\end{lemma}
+\begin{proof}
+Write $F(W_\lambda)=W_\mu$. Evaluating at the private row $q_S$ gives
+$\mu_S=F_{q_S}(\lambda_S)$, proving the identity. Apply it with only
+$\lambda_S=x$ nonzero. Every other summand vanishes because its calibration
+fixes zero.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Suppose $F$ preserves the cone. Lemma~\ref{lem:identity} shows that private-row
+calibrations agree whenever their splits overlap. Lemma~\ref{lem:paths}
+therefore makes all private-row calibrations equal to
+$f=F_{q_B}$. Every supported row has the same calibration $f$.
+
+The distinct splits $B=[1,2]$ and $T=[1,n-2]$ both display
+$q=12\mid0(n-1)$. Give them weights $x,y\geq0$ and every other split weight
+zero. The forced coefficient identity yields
+$f(x+y)=f(x)+f(y)$. A nonnegative additive function on $\Rnn$ is linear:
+$f(x)=f(1)x$.
+
+For completeness, the exact argument for the last step is as follows.
+Additivity gives monotonicity and $f(r)=f(1)r$ for nonnegative rationals $r$.
+If $f(1)=0$, bound $x$ above by a natural number to obtain $f(x)=0$.
+If $f(1)>0$ and $f(x)>f(1)x$, choose a rational strictly between $x$ and
+$f(x)/f(1)$; monotonicity contradicts its known value. A rational strictly
+between $f(x)/f(1)$ and $x$ gives the reverse inequality. This argument uses no
+assumed continuity. It is also the argument of the Lean helper theorem
+\texttt{nnreal\_additive\_linear}.
+
+Conversely, suppose all supported rows use $F_q(x)=cx$. For every $\lambda$,
+take $\mu_S=c\lambda_S$. Linearity gives $W_\mu(q)=F_q(W_\lambda(q))$ on
+supported rows; both sides are zero on unsupported rows.
+\end{proof}
+
+Only inputs with one or two nonzero split weights are used to force the
+classification. This is a proof device, not a restriction of the theorem to
+networks of bounded size.
+
+\begin{corollary}[Multiplicative confidence factors]\label{cor:diag}
+For $n\geq5$ and numbers $d_q\geq0$, the map $w(q)\mapsto d_qw(q)$ preserves
+$\Ccal_n$ if and only if $d_q$ is a single constant on all supported rows.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:main} and evaluate the calibration functions at $x=1$.
+\end{proof}
+
+\begin{proposition}[Sharp four-taxon boundary]\label{prop:four}
+For $n=4$, every common function $f:\Rnn\to\Rnn$ with $f(0)=0$ preserves
+$\Ccal_4$ when applied to every row.
+\end{proposition}
+\begin{proof}
+There are two nontrivial splits compatible with the order, $[1,2]$ and $[2,3]$.
+Each supported row is displayed by exactly one of them. Replacing each split
+weight $\lambda_S$ by $f(\lambda_S)$ therefore gives the transformed profile.
+The Lean proof checks the finite four-taxon incidence fact with kernel
+reduction by \texttt{decide}, then proves the statement for arbitrary $f$ and
+arbitrary real weights.
+\end{proof}
+
+\begin{proposition}[Concrete nonlinear obstructions]\label{prop:examples}
+For every $n\geq5$, neither $f(x)=x^2$ nor $f(x)=x/(1+x)$ preserves $\Ccal_n$.
+\end{proposition}
+\begin{proof}
+Give $[1,2]$ and $[1,n-2]$ weight one each. Their private rows force transformed
+split weights $f(1)$, with all other split weights zero. On the common row
+$12\mid0(n-1)$, the forced weight is $2f(1)$, whereas the transformed input
+is $f(2)$. These are $2$ versus $4$ for squaring, and $1$ versus $2/3$ for
+saturation. The Lean proof expresses the same two equations through the
+classification theorem at inputs one and two.
+\end{proof}
+
+\section{Using confidence in residuals instead}
+The classification does not preclude using confidence information. It separates
+rescaling the observed values from weighting their discrepancies in a fit.
+The following exact-data fact gives a sufficient condition for the latter.
+It is an elementary consequence of private rows, not a new statistical optimality
+claim for weighted least squares.
+
+\begin{theorem}[Confidence-weighted exact recovery]\label{thm:loss}
+Let $\beta_q\geq0$ for every row, and assume $\beta_{q_S}>0$ for every private
+row. For a true split vector $\lambda\geq0$, define
+\[
+ L_\beta(\mu)=\sum_q\beta_q\bigl(W_\mu(q)-W_\lambda(q)\bigr)^2.
+\]
+For every $\mu\geq0$, $L_\beta(\mu)=0$ if and only if $\mu=\lambda$.
+Thus $\lambda$ is the unique global minimizer. Nonprivate rows may have zero
+confidence weights.
+\end{theorem}
+\begin{proof}
+The loss is a sum of nonnegative terms and vanishes at $\lambda$. If it
+vanishes at $\mu$, every term is zero. At the private row $q_S$, positivity
+of $\beta_{q_S}$ implies $(\mu_S-\lambda_S)^2=0$, hence $\mu_S=\lambda_S$.
+The reverse implication is immediate.
+\end{proof}
+
+For example, multiplying one observed quartet weight by a special confidence
+factor generally violates Corollary~\ref{cor:diag}. Giving that row a larger
+residual weight leaves the exact solution intact under Theorem~\ref{thm:loss}.
+This is a guarantee for exact circular inputs at a fixed order. Finite-sample
+risk, missing private rows, choosing an order under noise, and estimating the
+confidence weights remain separate problems.
+
+The private-row formula also supplies an exact membership certificate. Read
+$\lambda_S=w(q_S)$ and compare $W_\lambda$ with $w$. Equality certifies
+membership; any unequal row certifies nonmembership, because no other split
+vector can match all private rows. The routine \texttt{certify\_profile} in the
+independent checker implements this direct test using exact fractions.
+
+\section{Prior work, formal alignment, and status}
+QNet's construction \cite{qnet}, its circular consistency and private-row
+argument \cite{consistency}, and alternative sequence-derived quartet weights
+\cite{quartetnet} are prior work. Our new claim is the full zero-fixing
+coordinate-calibration classification and its uniform circular-overlap proof.
+The weighted-residual observation is included to make the restriction usable;
+we claim no new general theory of weighted least squares.
+
+The neighboring catalogue question \texttt{qnet.2} proposed adapting QNet to
+supertrees and supernetworks. SuperQ already did this, first in WABI 2008 and
+in its full 2013 paper \cite{superq}. We do not present that direction as open.
+The repository's earlier \texttt{kolbow2026.1} research screen had mentioned
+\texttt{qnet.1} and \texttt{qnet.2} but established no weighting theorem.
+The all-branch audit found no prior result on this calibration route. Searches
+of the original and follow-up literature did not locate this classification;
+specialist priority review remains pending.
+
+\begin{center}\small
+\begin{tabular}{p{0.37\linewidth}p{0.55\linewidth}}
+\toprule
+Paper statement & Lean declaration \\
+\midrule
+Theorem~\ref{thm:main} & \texttt{calibration\_rigidity} \\
+Lemma~\ref{lem:private} & \texttt{displays\_corner\_iff}, \texttt{profile\_corner} \\
+Lemma~\ref{lem:paths} & \texttt{overlap\_to\_base} \\
+Lemma~\ref{lem:identity} & \texttt{preservation\_identity}, \texttt{calibration\_on\_split} \\
+Nonnegative Cauchy step & \texttt{nnreal\_additive\_linear} \\
+Corollary~\ref{cor:diag} & \texttt{diagonal\_rigidity} \\
+Proposition~\ref{prop:four} & \texttt{uniform\_preserves\_four} \\
+Proposition~\ref{prop:examples} & \texttt{square\_fails}, \texttt{saturation\_fails} \\
+Theorem~\ref{thm:loss} & \texttt{weighted\_loss\_identifies}, \texttt{weighted\_loss\_minimizer} \\
+\bottomrule
+\end{tabular}
+\end{center}
+The Lean definitions are literal interval splits and distinct-taxon quartets.
+Private rows and uniform connectivity are proved, not postulated. Proof modules
+and the independent Palomar Solution have no admissions or custom axioms.
+The Challenge intentionally replaces target proofs by holes. Dependencies are
+pinned to Lean/Mathlib \texttt{v4.37.0-rc1}.
+
+\textbf{Validation boundary.} The source was reviewed and compared statement by
+statement; the independent set-based finite checks passed. Lean compilation,
+kernel axiom inspection, Comparator/NanoDa execution, and human expert review
+are pending. The package is prepared for Palomar submission; no external
+submission is asserted. The Python checker is not a verified refinement of the
+Lean implementation. Finite checks support the proof audit and do not prove the
+uniform statements.
+
+\paragraph{Credits.}
+The-Anh Vu-Le directed the task. OpenAI Codex generated the theorem, proof,
+Lean draft, exact checks, and manuscript, with separate agent review.
+No human line-by-line review or author endorsement is asserted.
+
+\begin{thebibliography}{9}
+\bibitem{qnet} S. Gr\"unewald, K. Forslund, A. Dress, and V. Moulton.
+QNet: An agglomerative method for the construction of phylogenetic networks
+from weighted quartets. \emph{Molecular Biology and Evolution} 24 (2007),
+532--538. \href{https://doi.org/10.1093/molbev/msl180}{doi:10.1093/molbev/msl180}.
+\bibitem{consistency} S. Gr\"unewald, V. Moulton, and A. Spillner.
+Consistency of the QNet algorithm for generating planar split networks from
+weighted quartets. \emph{Discrete Applied Mathematics} 157 (2009), 2325--2334.
+\href{https://doi.org/10.1016/j.dam.2008.06.038}{doi:10.1016/j.dam.2008.06.038}.
+\bibitem{quartetnet} J. Yang, S. Gr\"unewald, and X.-F. Wan.
+Quartet-Net: A quartet-based method to reconstruct phylogenetic networks.
+\emph{Molecular Biology and Evolution} 30 (2013), 1206--1217.
+\href{https://doi.org/10.1093/molbev/mst040}{doi:10.1093/molbev/mst040}.
+\bibitem{superq} S. Gr\"unewald, A. Spillner, S. Bastkowski,
+A. B\"ogershausen, and V. Moulton.
+SuperQ: Computing supernetworks from quartets. \emph{IEEE/ACM Transactions on
+Computational Biology and Bioinformatics} 10 (2013), 151--160.
+\href{https://doi.org/10.1109/TCBB.2013.8}{doi:10.1109/TCBB.2013.8}.
+\end{thebibliography}
+\end{document}

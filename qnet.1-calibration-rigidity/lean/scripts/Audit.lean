@@ -1,0 +1,16 @@
+import QuartetCalibration.Main
+
+#print axioms QuartetCalibration.displays_corner_iff
+#print axioms QuartetCalibration.profile_corner
+#print axioms QuartetCalibration.overlap_to_base
+#print axioms QuartetCalibration.nnreal_additive_linear
+#print axioms QuartetCalibration.preservation_identity
+#print axioms QuartetCalibration.calibration_on_split
+#print axioms QuartetCalibration.calibration_rigidity
+#print axioms QuartetCalibration.diagonal_rigidity
+#print axioms QuartetCalibration.uniform_preserves_four
+#print axioms QuartetCalibration.square_fails
+#print axioms QuartetCalibration.saturation_fails
+#print axioms QuartetCalibration.weighted_loss_identifies
+#print axioms QuartetCalibration.loss_nonneg
+#print axioms QuartetCalibration.weighted_loss_minimizer
