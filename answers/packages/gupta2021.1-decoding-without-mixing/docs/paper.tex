@@ -16,11 +16,14 @@ the pair errors of the weighted posterior decoder used in their study.
 Every optimum disagrees with the reference on at most twice
 the mean number of discrepant residues in the retained samples.
 The constant is sharp even if the observed graph lacks the reference
-path. In a reversible example the probability of exact decoding tends
-to one uniformly over the scalar mode history while the alignment
-distribution can remain far from stationary. A finite trace gives
-a per-variable effective sample size display of four and conditional
-decoding success above $0.99999$.
+path. In a reversible example exact decoding is equivalent to a
+strict majority at each block. We compute its probability for each
+scalar mode history and identify the least favorable history. The
+probability tends to one uniformly in the history for a fixed number
+of blocks, while the alignment
+distribution can remain far from stationary. With 120 observations
+and 900 blocks, a scalar trace gives a per-variable effective sample
+size display of four and conditional decoding success above $0.99999$.
 \end{abstract}
 
 \section{The question and the decoder}
@@ -166,15 +169,36 @@ stationary transition weight to $(z',A')$ is
 $\frac12\nu_z(A)P(z,z')\nu_{z'}(A')$, symmetric in the endpoints.
 
 \begin{theorem}\label{thm:separation}
-Fix $m\ge1$ distinct emission indices or choose them using the modes alone.
-Conditional on \emph{any} retained mode sequence, the matched alignment $B$ is feasible and every
-weighted decoder optimum has its columns with probability at least
+Retain the emissions at $m\ge1$ distinct indices, fixed in advance
+or chosen using the modes alone. Let $E$ be the event that $B$ is
+an optimum and every optimum has the bare columns of $B$. Then $E$
+holds if and only if each block has a strict majority of matches.
+
+For a retained sequence of modes $z=(z_1,\ldots,z_m)$, put $p_0=9/10$,
+$p_1=3/5$. Let $H_z(k)$ be the probability of at least $k$ matches
+at a given block, conditional on $z$. For $k\ge0$, a mode $a$ and
+the concatenation $az$, we have
 \[
- 1-b(4801/4900)^m \ \ge\ 1-b(49/50)^m
+ H_\varnothing(k)=\mathbf 1_{k=0},\qquad
+ H_{az}(k)=p_a H_z(\max\{k-1,0\})+(1-p_a)H_z(k).
+\]
+Put $q(z)=H_z(\lfloor m/2\rfloor+1)$. Then
+\[
+ \Pr(E\mid z)=q(z)^b\ge q(1^m)^b .
+\]
+For any $r\ge1$,
+\[
+ \Pr(E\mid z)\ge 1-b\prod_{j=1}^m
+   \left(\frac{p_{z_j}}{r}+(1-p_{z_j})r\right).
+\]
+In particular, uniformly in $z$,
+\[
+ \Pr(E\mid z)\ge 1-b(4801/4900)^m \ \ge\ 1-b(49/50)^m
  \ \ge\ 1-b\exp(-m/50).
 \]
-This applies in particular to the first $m$ emissions from either
-initial mode. In stationarity the integrated autocorrelation time
+For the first $m$ emissions from either initial mode,
+$\Pr(E)=\mathbb E[q(Z_1,\ldots,Z_m)^b]$ and the same uniform bound
+holds. In stationarity the integrated autocorrelation time
 of the scalar bit is $(1-\delta)/\delta$, giving asymptotic ESS
 $m\delta/(1-\delta)$ for $m$ consecutive observations. Starting from mode $0$, the total variation
 distance of the alignment law at step $m$ from stationarity is at least
@@ -184,21 +208,37 @@ distance of the alignment law at step $m$ from stationarity is at least
 \end{theorem}
 
 \begin{proof}
-Condition on the modes. For block $i$, multiply a running product
-starting at one by $49/60$ on a match and $60/49$ otherwise.
-The product is at least one if at most half the emissions match.
-At either mode, the expected multiplier is at most
+Any choice of block patterns, each observed in some retained
+sample at its block, yields a supported path. Each pattern begins
+and ends at the same prefixes as its counterpart in any other
+sample. A strict majority at each block makes $B$ available and
+Theorem~\ref{thm:cert} gives optimality and uniqueness in bare
+columns. Conversely, suppose $B$ is an optimum and block $i$ has
+match frequency $f\le1/2$. The split pattern was observed there.
+Every other matched column was observed because $B$ is feasible.
+Splitting just block $i$ therefore gives a supported path. It replaces
+score $2f$ by $2(1-f)$, giving another optimum with different bare
+columns if $f=1/2$ and contradicting optimality if $f<1/2$.
+
+Conditional on the retained modes, the match indicators are independent
+over blocks and times. Indeed, even if the mode trajectory determines
+the retained indices, the conditional product law given that trajectory
+depends only on the retained modes. Conditioning on the first indicator
+gives the recursion for $H$, and independence across blocks gives
+$q(z)^b$. Since $H_z$ is nonincreasing in $k$, the right side of the
+recursion is nondecreasing in $p_a$. Both coefficients are nonnegative,
+so induction on the history length gives the minimum at $1^m$.
+For consecutive observations, summing the joint law first over the
+emissions gives the stated expectation under the mode chain.
+
+For the match count $K$ at one block, $r^m/r^{2K}$ dominates the
+indicator of $2K\le m$. Its conditional expectation factors into the
+displayed product. A union bound over the blocks gives the result.
+For $r=60/49$ each factor is bounded by its value in mode $1$,
 \[
  (3/5)(49/60)+(2/5)(60/49)=4801/4900.
 \]
-Conditional independence bounds the expected product by
-$(4801/4900)^m$. The failure indicator for a strict majority in
-every block is at most the sum of the products. Under strict
-majorities every matched column occurs after its required prefix,
-so the full matched path is available. Theorem~\ref{thm:cert}
-then gives optimality and uniqueness in bare columns. The bound is
-uniform in the modes and hence survives averaging over any law on
-their histories. Finally $49/50\le\exp(-1/50)$.
+Finally $4801/4900\le49/50\le\exp(-1/50)$.
 
 The centered bit has its conditional mean multiplied by
 $1-2\delta$ per step, giving stationary lag-$k$ correlation
@@ -242,10 +282,11 @@ and rounded to the reporting precision. We analyze the formula in exact arithmet
 \begin{theorem}\label{thm:display}
 For $s\ge1$, use the binary mode sequence
 $0^{5s}1^{10s}0^{5s}$ of length $m=20s$ as the scalar input.
-Its per-column display is \texttt{Ne = 4}. Conditional on this
-sequence, if the corresponding alignments are all retained, the
-success probability in Theorem~\ref{thm:separation} is at least
-$1-b(4801/4900)^{20s}$.
+Its per-column display is \texttt{Ne = 4}. For consecutive emissions
+starting from mode $0$ at time zero, this sequence has probability
+$\delta^2(1-\delta)^{20s-2}$. Conditional on this sequence, if the
+corresponding alignments are all retained, the success probability in
+Theorem~\ref{thm:separation} is at least $1-b(143/200)^{10s}$.
 \end{theorem}
 
 \begin{proof}
@@ -266,13 +307,17 @@ that term. The time estimate is
 The numerators sum to $10s(4s-1)$ and each denominator is strictly
 between $16s$ and $20s$. Hence
 $4s<\widehat\tau<5s-1/4$, giving $4<m/\widehat\tau<5$.
-The mode sequence has positive probability. Its conditional
-emissions are the independent block laws used in
-Theorem~\ref{thm:separation}.
+Starting from mode $0$, the sequence requires two switches and
+$20s-2$ stays, which gives its positive probability. With $r=2$
+the respective factors in Theorem~\ref{thm:separation} are $13/20$
+and $11/10$. Each occurs $10s$ times. Their product is $143/200$.
 \end{proof}
 
-For example, with $s=45$ and $b=900$ the conditional success
-probability exceeds $0.99999$. The numeric input and the decoder
+For example, take $s=6$ and $b=900$. With 120 retained observations,
+$\widehat\tau\approx25.7791$ and $m/\widehat\tau\approx4.65494$.
+The conditional failure probability is at most
+$900(143/200)^{60}<10^{-5}$.
+For $s=45$ and the same $b$, the numeric input and the decoder
 each have 900 retained observations. Here $\widehat\tau\approx193.366$
 and $m/\widehat\tau\approx4.6544$. With an iteration counter
 followed by this sole analyzed numeric variable,
@@ -302,12 +347,14 @@ choices in the experimental results remains open.
 
 Lean models valid paths, the exact decoder and the pair sets,
 including both orientations of each pair. It proves the error bounds
-and sharpness, the majority argument, the conditional and Markov
-success bounds, stationary ESS, total variation and the finite
-lag, cutoff and time inequalities. The manuscript relates the
-formulas to the software, identifies the conditional law from the
-generative model and gives the limiting interpretation. The
-software uses floating-point calculations.
+and sharpness, the majority equivalence, the conditional product
+formula and recursion, the least favorable history and the Markov
+mixture identity for consecutive observations. It proves detailed
+balance, the success bounds, stationary ESS, total variation and
+the finite lag, cutoff and time inequalities. The manuscript
+relates the formulas to the software, interprets retention based on
+the modes and gives the limiting argument. The software uses
+floating-point calculations.
 
 \begin{thebibliography}{9}
 \raggedright

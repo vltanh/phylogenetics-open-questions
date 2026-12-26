@@ -199,4 +199,151 @@ theorem pulseESS (s : ℕ) (pos : 1 ≤ s) :
   sorry
 end
 
+section
+open Decoding
+theorem exactDecoderIff {b : ℕ} (blocks : 1 ≤ b) (bits : List (Fin b → Bool)) :
+    (let trace := bits.map asAlignment
+     let B := asAlignment (fun _ : Fin b => true)
+     IsDecoder (blockRows b) trace B ∧
+       ∀ A, IsDecoder (blockRows b) trace A → mismatch A B = 0) ↔
+      ∀ i : Fin b, bits.length < 2 * (bits.filter (fun z => z i)).length := by
+  sorry
+end
+
+section
+open Decoding
+theorem exactSuccess (b : ℕ) (zs : List Bool) (blocks : 1 ≤ b) :
+    mass (fixedTrace b zs) (fun bits =>
+      let trace := bits.map asAlignment
+      let B := asAlignment (fun _ : Fin b => true)
+      IsDecoder (blockRows b) trace B ∧
+      ∀ A, IsDecoder (blockRows b) trace A → mismatch A B = 0) =
+      (blockWin zs)^b := by
+  sorry
+end
+
+section
+open Decoding
+theorem blockWinTail (zs : List Bool) :
+    blockWin zs = blockTail zs (zs.length / 2 + 1) := by
+  sorry
+end
+
+section
+open Decoding
+theorem blockTailBase (k : ℕ) : blockTail [] k = if k = 0 then 1 else 0 := by
+  sorry
+end
+
+section
+open Decoding
+theorem blockTailStep (z : Bool) (zs : List Bool) (k : ℕ) :
+    blockTail (z :: zs) k = matchProb z * blockTail zs (k-1) +
+      (1-matchProb z) * blockTail zs k := by
+  sorry
+end
+
+section
+open Decoding
+theorem worstHistory (b : ℕ) (zs : List Bool) (blocks : 1 ≤ b) :
+    (blockWin (List.replicate zs.length true))^b ≤ mass (fixedTrace b zs) (fun bits =>
+      let trace := bits.map asAlignment
+      let B := asAlignment (fun _ : Fin b => true)
+      IsDecoder (blockRows b) trace B ∧
+      ∀ A, IsDecoder (blockRows b) trace A → mismatch A B = 0) := by
+  sorry
+end
+
+section
+open Decoding
+theorem historyTilt (b : ℕ) (zs : List Bool) (blocks : 1 ≤ b) (r : ℝ) (hr : 1 ≤ r) :
+    1 - (b:ℝ) * (zs.map (fun z => matchProb z/r + (1-matchProb z)*r)).prod ≤
+      mass (fixedTrace b zs) (fun bits =>
+        let trace := bits.map asAlignment
+        let B := asAlignment (fun _ : Fin b => true)
+        IsDecoder (blockRows b) trace B ∧
+        ∀ A, IsDecoder (blockRows b) trace A → mismatch A B = 0) := by
+  sorry
+end
+
+section
+open Decoding
+theorem traceMixture (b m : ℕ) (δ : ℝ) (start : Bool) (f : List (Fin b → Bool) → ℝ) :
+    mean (traceLaw b δ m start) f =
+      mean (modeHistory δ m start) (fun zs => mean (fixedTrace b zs) f) := by
+  sorry
+end
+
+section
+open Decoding
+theorem markovExact (b m : ℕ) (δ : ℝ) (start : Bool) (blocks : 1 ≤ b) :
+    mass (traceLaw b δ m start) (fun bits =>
+      let trace := bits.map asAlignment
+      let B := asAlignment (fun _ : Fin b => true)
+      IsDecoder (blockRows b) trace B ∧
+      ∀ A, IsDecoder (blockRows b) trace A → mismatch A B = 0) =
+      mean (modeHistory δ m start) (fun zs => blockWin zs ^ b) := by
+  sorry
+end
+
+section
+open Decoding
+theorem markovUniform (b m : ℕ) (δ : ℝ) (start : Bool) (blocks : 1 ≤ b)
+    (hδ : 0 ≤ δ) (h1 : δ ≤ 1) :
+    1 - (b : ℝ) * (4801/4900 : ℝ)^m ≤ mass (traceLaw b δ m start) (fun bits =>
+      let trace := bits.map asAlignment
+      let B := asAlignment (fun _ : Fin b => true)
+      IsDecoder (blockRows b) trace B ∧
+      ∀ A, IsDecoder (blockRows b) trace A → mismatch A B = 0) := by
+  sorry
+end
+
+section
+open Decoding
+theorem detailedBalance (b : ℕ) (δ : ℝ) (z y : Bool) (x u : Fin b → Bool) :
+    (1/2) * mass (blockLaw b z) (· = x) * mass (step δ z) (· = y) *
+      mass (blockLaw b y) (· = u) =
+    (1/2) * mass (blockLaw b y) (· = u) * mass (step δ y) (· = z) *
+      mass (blockLaw b z) (· = x) := by
+  sorry
+end
+
+section
+open Decoding
+theorem pulseModesIndex (s : ℕ) : (pulseModes s).length = 20*s ∧
+    ∀ i (h : i < (pulseModes s).length), (pulseModes s)[i] = pulse s i := by
+  sorry
+end
+
+section
+open Decoding
+theorem pulseProbability (s : ℕ) (δ : ℝ) (hs : 1 ≤ s) :
+    mass (modeHistory δ (20*s) false) (· = pulseModes s) = δ^2 * (1-δ)^(20*s-2) := by
+  sorry
+end
+
+section
+open Decoding
+theorem pulseSuccess (b s : ℕ) (blocks : 1 ≤ b) :
+    1 - (b:ℝ) * (143/200 : ℝ)^(10*s) ≤
+      mass (fixedTrace b (pulseModes s)) (fun bits =>
+        let trace := bits.map asAlignment
+        let B := asAlignment (fun _ : Fin b => true)
+        IsDecoder (blockRows b) trace B ∧
+        ∀ A, IsDecoder (blockRows b) trace A → mismatch A B = 0) := by
+  sorry
+end
+
+section
+open Decoding
+theorem finitePulseSuccess :
+    (99999/100000 : ℝ) <
+      mass (fixedTrace 900 (pulseModes 6)) (fun bits =>
+        let trace := bits.map asAlignment
+        let B := asAlignment (fun _ : Fin 900 => true)
+        IsDecoder (blockRows 900) trace B ∧
+        ∀ A, IsDecoder (blockRows 900) trace A → mismatch A B = 0) := by
+  sorry
+end
+
 end DecodingChallenge

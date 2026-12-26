@@ -1,5 +1,5 @@
 module
-public import Decoding.Model
+public import Decoding.Columns
 
 @[expose] public noncomputable section
 namespace Decoding.Blocks
@@ -77,11 +77,6 @@ lemma valid (z : Fin b → Bool) : WellFormed (blockRows b) (asAlignment z) := b
 
 private def paired (i : Fin b) : Finset (Fin 2 × Fin b) := {(0,i), (1,i)}
 
-private lemma all_matches :
-    asAlignment (fun _ : Fin b => true) = (List.finRange b).map paired := by
-  rw [expand, List.map_eq_flatMap]
-  rfl
-
 private lemma boundary (z : Fin b → Bool) (indices : List (Fin b)) :
     «prefix» (blockRows b) (indices.map paired) =
       «prefix» (blockRows b) (indices.flatMap (packet z)) := by
@@ -102,17 +97,58 @@ lemma matched_mem (z : Fin b → Bool) (i : Fin b) (h : z i = true) :
   rw [expand, List.mem_flatMap]
   exact ⟨i, List.mem_finRange i, by simp [packet, h]⟩
 
-lemma path (bits : List (Fin b → Bool)) (hit : ∀ i, ∃ z ∈ bits, z i = true) :
-    SupportedPath (blockRows b) (bits.map asAlignment) (asAlignment (fun _ => true)) := by
+private lemma locate (z : Fin b → Bool) (indices : List (Fin b))
+    (pre post : Alignment (Fin 2 × Fin b)) (c : Finset (Fin 2 × Fin b))
+    (eq : indices.flatMap (packet z) = pre ++ c :: post) :
+    ∃ i left right head tail, indices = left ++ i :: right ∧
+      pre = left.flatMap (packet z) ++ head ∧ packet z i = head ++ c :: tail := by
+  induction indices generalizing pre with
+  | nil => simp at eq
+  | cons i is ih =>
+    rw [List.flatMap_cons] at eq
+    rcases List.append_eq_append_iff.mp eq with ⟨xs,rfl,h⟩ | ⟨_ | ⟨d,ds⟩,h,h'⟩
+    · obtain ⟨j,l,r,a,t,rfl,rfl,e⟩ := ih xs h
+      exact ⟨j,i::l,r,a,t,by simp,by simp,e⟩
+    · simp only [List.append_nil] at h
+      simp only [List.nil_append] at h'
+      obtain ⟨j,l,r,a,t,rfl,ha,e⟩ := ih [] (by simpa using h'.symm)
+      exact ⟨j,i::l,r,a,t,by simp,by simp [h,← ha],e⟩
+    · rw [List.cons_append, List.cons.injEq] at h'
+      exact ⟨i,[],is,pre,ds,rfl,by simp,by rw [h,← h'.1]⟩
+
+/-- Block boundaries have the same prefix in each sampled path. -/
+lemma recombine (bits : List (Fin b → Bool)) (z : Fin b → Bool)
+    (hit : ∀ i, ∃ u ∈ bits, u i = z i) :
+    SupportedPath (blockRows b) (bits.map asAlignment) (asAlignment z) := by
   refine ⟨valid _, ?_⟩
   intro pre post c eq
-  rw [all_matches] at eq
-  obtain ⟨xs, ys, e, rfl, rest⟩ := List.map_eq_append_iff.mp eq
-  obtain ⟨i, zs, rfl, rfl, rfl⟩ := List.map_eq_cons_iff.mp rest
-  obtain ⟨z, hz, hi⟩ := hit i
-  refine ⟨asAlignment z, List.mem_map.mpr ⟨z, hz, rfl⟩, xs.flatMap (packet z),
-    zs.flatMap (packet z), ?_, boundary z xs⟩
-  rw [expand, e, List.flatMap_append, List.flatMap_cons]
-  simp [packet, paired, hi]
+  rw [expand] at eq
+  obtain ⟨i,l,r,a,t,hidx,hpre,hpacket⟩ := locate z _ _ _ _ eq
+  obtain ⟨u, hu, hi⟩ := hit i
+  refine ⟨asAlignment u, List.mem_map.mpr ⟨u,hu,rfl⟩,
+    l.flatMap (packet u) ++ a, t ++ r.flatMap (packet u), ?_, ?_⟩
+  · have e : packet u i = packet z i := by simp [packet,hi]
+    rw [expand, hidx, List.flatMap_append, List.flatMap_cons, e, hpacket]
+    simp
+  · rw [hpre]
+    have e := (boundary z l).symm.trans (boundary u l)
+    funext j
+    simp only [«prefix», List.map_append, List.sum_append]
+    exact congrArg (· + _) (congrFun e j)
+
+lemma path (bits : List (Fin b → Bool)) (hit : ∀ i, ∃ z ∈ bits, z i = true) :
+    SupportedPath (blockRows b) (bits.map asAlignment) (asAlignment (fun _ => true)) :=
+  recombine bits _ hit
+
+lemma column_bit (z : Fin b → Bool) (x : Fin 2 × Fin b) :
+    columnAt (asAlignment z) x =
+      if z x.2 then {(0,x.2), (1,x.2)} else {x} := by
+  apply atOfMem (valid z)
+  · rw [expand, List.mem_flatMap]
+    refine ⟨x.2,List.mem_finRange _,?_⟩
+    obtain ⟨r,i⟩ := x
+    fin_cases r <;> cases h : z i <;> simp [packet,h]
+  · obtain ⟨r,i⟩ := x
+    fin_cases r <;> cases z i <;> simp
 
 end Decoding.Blocks

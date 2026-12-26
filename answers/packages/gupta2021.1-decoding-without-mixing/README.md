@@ -2,9 +2,9 @@
 
 [Question](../../../questions/gupta2021.1.json) · [Paper](docs/paper.pdf) · [Source](docs/paper.tex) · [Proof map](docs/REPORT.md) · [Prior work](docs/PRIOR_WORK.md) · [Credits](docs/CREDITS.md)
 
-Every maximizer of the BAli-Phy 3.5.0 weighted column score differs from the reference at most twice as often as a retained sample does on average, measured by residue columns. The factor is sharp even if the reference path is absent. In a reversible block model, conditional on any scalar mode history of length $m$, exact decoding has probability at least $1-b(4801/4900)^m$ for $b$ blocks. A finite trace has per-variable ESS display 4 and conditional success above 0.99999.
+Every optimum of the BAli-Phy 3.5.0 weighted column score disagrees with the reference on at most twice the mean number of discrepant residues in the retained samples. The factor is sharp even if the reference path is unavailable. In a reversible block model, exact decoding by every optimum is equivalent to a strict match majority in every block. Conditional on the scalar history $z$, success has probability $q(z)^b$ for $b$ blocks with single-block majority probability $q(z)$. A trace of length 120 gives a per-variable ESS display of 4 and conditional success above 0.99999 for 900 blocks.
 
-Lean verifies the mechanism, including pair-error bounds, poor alignment mixing and the finite scalar calculation. The model does not determine the cause of the accuracy reported by Gupta, Zaharias and Warnow. Testing that attribution requires the retained traces.
+This mechanism separates scalar mixing, alignment mixing and accuracy of a decoded alignment. The reported summaries alone do not identify the cause of the accuracy observed by Gupta, Zaharias and Warnow. Testing that attribution requires the retained traces.
 
 ## Using the certificates
 
@@ -12,16 +12,18 @@ A high score relative to the sampled paths tightens the discrepancy bound. Local
 
 ## Verification
 
-Lean models the emitted graph on valid alignments, empirical scores, ordered pair incidences, finite path laws and scalar correlations. It proves the sharp factor, the conditional decoding bound for fixed mode sequences, unconditional Markov bounds, stationary ESS, transient total variation and the finite diagnostic inequalities. The paper interprets the software, conditional law, asymptotic regime and source measurements.
+Lean proves the sharp residue and pair discrepancy bounds, exact majority criterion, conditional success probability, worst history, Markov mixture, reversible balance, stationary scalar ESS, transient total variation and pulse bounds. The paper links the real-arithmetic model to the software and interprets selection based on modes, limiting regimes and study measurements.
 
 The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 From the package root use Python with PyYAML and the pinned Lean toolchain.
 
 ```sh
-python3 checks/verify.py
-python3 checks/package.py
+python3 -B checks/verify.py
+python3 -B checks/package.py
 (cd lean && lake exe cache get && lake build && lake env lean scripts/Audit.lean)
+python3 -B checks/comparator.py
+sha256sum --quiet -c MANIFEST.sha256
 ```
 
 The [exact checker](checks/verify.py) constructs emitted graphs, compares score and pair bounds for arbitrary candidates, tests a missing reference at equality, evaluates conditional majority probabilities and computes the diagnostic directly from scalar data.
