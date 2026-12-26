@@ -1,0 +1,171 @@
+import Mathlib
+
+namespace LikelihoodRefinement
+
+noncomputable section
+
+inductive Branch (X : Type) where
+  | tip (taxon : X)
+  | fork (left right : Branch X)
+
+open Branch
+
+structure Tree (X : Type) where
+  first : Branch X
+  second : Branch X
+  third : Branch X
+
+def branchLeaves {X : Type} : Branch X → List X
+  | tip a => [a]
+  | fork left right => branchLeaves left ++ branchLeaves right
+
+def leaves {X : Type} (T : Tree X) : List X :=
+  branchLeaves T.first ++ branchLeaves T.second ++ branchLeaves T.third
+
+def complete {X : Type} (T : Tree X) : Prop :=
+  (leaves T).Nodup ∧ ∀ x, x ∈ leaves T
+
+def branchEdges {X : Type} : Branch X → ℕ
+  | tip _ => 1
+  | fork left right => 1 + branchEdges left + branchEdges right
+
+def edges {X : Type} (T : Tree X) : ℕ :=
+  branchEdges T.first + branchEdges T.second + branchEdges T.third
+
+abbrev Column (X : Type) (r : ℕ) := X → Option (Fin r)
+abbrev Alignment (X : Type) (r l : ℕ) := Fin l → Column X r
+
+def allObservedSomewhere {X : Type} {r l : ℕ} (data : Alignment X r l) : Prop :=
+  ∀ j, ∃ x, (data j x).isSome = true
+
+def transition {r : ℕ} (q : ℝ) (parent child : Fin r) : ℝ :=
+  if parent = child then 1 - ((r : ℝ) - 1) * q else q
+
+def pruningBranch {X : Type} {r : ℕ} (q : ℕ → ℝ) (column : Column X r) :
+    Branch X → ℕ → Fin r → ℝ
+  | tip taxon, firstEdge, parent =>
+    match column taxon with
+    | none => 1
+    | some color => transition (q firstEdge) parent color
+  | fork left right, firstEdge, parent =>
+    ∑ color, transition (q firstEdge) parent color *
+      pruningBranch q column left (firstEdge + 1) color *
+      pruningBranch q column right (firstEdge + 1 + branchEdges left) color
+
+def normalizedSite {X : Type} {r : ℕ} (q : ℕ → ℝ) (T : Tree X)
+    (column : Column X r) : ℝ :=
+  ∑ color, pruningBranch q column T.first 0 color *
+    pruningBranch q column T.second (branchEdges T.first) color *
+    pruningBranch q column T.third (branchEdges T.first + branchEdges T.second) color
+
+def normalizedAlignment {X : Type} {r l : ℕ} (q : ℕ → ℝ) (T : Tree X)
+    (data : Alignment X r l) : ℝ :=
+  ∏ j, normalizedSite q T (data j)
+
+def normalizedPadded {X : Type} {r l : ℕ} (hr : 0 < r) (q : ℕ → ℝ) (T : Tree X)
+    (data : Alignment X r l) (padding : ℕ) : ℝ :=
+  normalizedAlignment q T data * normalizedSite q T (fun _ => some ⟨0, hr⟩) ^ padding
+
+def admissible (r edgeCount : ℕ) (q : ℕ → ℝ) : Prop :=
+  ∀ e < edgeCount, 0 ≤ q e ∧ q e ≤ 1 / (r : ℝ)
+
+def profileCost {X : Type} {r l : ℕ} (hr : 0 < r) (T : Tree X)
+    (data : Alignment X r l) (padding : ℕ) : ℝ :=
+  - Real.log (sSup {value | ∃ q, admissible r (edges T) q ∧
+    value = normalizedPadded hr q T data padding})
+
+def stateCost {r : ℕ} (a b : Fin r) : ℕ :=
+  if a = b then 0 else 1
+
+def minState {r : ℕ} (hr : 0 < r) (f : Fin r → ℕ) : ℕ :=
+  Finset.univ.inf' ⟨⟨0, hr⟩, Finset.mem_univ _⟩ f
+
+def branchCost {X : Type} {r : ℕ} (hr : 0 < r) (column : Column X r) :
+    Branch X → Fin r → ℕ
+  | tip taxon, parent =>
+    match column taxon with
+    | none => 0
+    | some color => stateCost parent color
+  | fork left right, parent =>
+    minState hr (fun color =>
+      stateCost parent color + branchCost hr column left color + branchCost hr column right color)
+
+def siteCost {X : Type} {r : ℕ} (hr : 0 < r) (T : Tree X) (column : Column X r) : ℕ :=
+  minState hr (fun color =>
+    branchCost hr column T.first color + branchCost hr column T.second color +
+      branchCost hr column T.third color)
+
+def parsimony {X : Type} {r l : ℕ} (hr : 0 < r) (T : Tree X)
+    (data : Alignment X r l) : ℕ :=
+  ∑ j, siteCost hr T (data j)
+
+def shortProbability (r B : ℕ) : ℝ :=
+  (8 * (r : ℝ) * B * (2 * (r : ℝ)) ^ B)⁻¹
+
+def scaleBase (r E l : ℕ) : ℕ := max (max E l) (max r 2)
+
+def paddingExponent (B : ℕ) : ℕ := 64 * (B + 1) ^ 2
+
+def paddingDeficit (D : ℕ) : ℝ :=
+  (6 + Real.log ((D : ℝ) + 1) / Real.log 2) / (D : ℝ)
+
+inductive Resolution where
+  | C
+  | A
+  | B
+deriving DecidableEq
+
+abbrev SpineTaxon (n : ℕ) := Sum (Fin n × Bool × Bool) Bool
+
+def port {n : ℕ} (i : Fin n) (side : Bool) : Branch (SpineTaxon n) :=
+  fork (tip (.inl (i, side, false))) (tip (.inl (i, side, true)))
+
+def spineTail {n : ℕ} (choice : Fin n → Resolution) : List (Fin n) → Branch (SpineTaxon n)
+  | [] => tip (.inr true)
+  | i :: remaining =>
+    let a := port i false
+    let b := port i true
+    let t := spineTail choice remaining
+    match choice i with
+    | .C => fork (fork a b) t
+    | .A => fork a (fork b t)
+    | .B => fork b (fork a t)
+
+def rootedSpine {n : ℕ} (choice : Fin n → Resolution) : Branch (SpineTaxon n) :=
+  fork (tip (.inr false)) (spineTail choice (List.finRange n))
+
+def endpointState (right : Bool) : Fin 2 :=
+  if right then 1 else 0
+
+def vertexColumn {n : ℕ} (active : Fin n) : Column (SpineTaxon n) 2
+  | .inr right => some (endpointState right)
+  | .inl (i, side, _) =>
+    if i = active then some (if side then 0 else 1) else none
+
+def edgeColumn {n : ℕ} (active : Fin n × Fin n) : Column (SpineTaxon n) 2
+  | .inr right => some (endpointState right)
+  | .inl (i, side, _) =>
+    if i = active.1 ∨ i = active.2 then some (if side then 1 else 0) else none
+
+def rootFreeCost {X : Type} {r : ℕ} (hr : 0 < r) (column : Column X r)
+    (T : Branch X) : ℕ :=
+  minState hr (branchCost hr column T)
+
+def sparseScore {n : ℕ} (G : Finset (Fin n × Fin n)) (choice : Fin n → Resolution) : ℕ :=
+  (∑ v, rootFreeCost (by decide) (vertexColumn v) (rootedSpine choice)) +
+  (∑ e ∈ G, rootFreeCost (by decide) (edgeColumn e) (rootedSpine choice))
+
+def sparseBaseline {n : ℕ} (G : Finset (Fin n × Fin n)) : ℕ :=
+  2 * n + 2 * G.card
+
+def selected {n : ℕ} (choice : Fin n → Resolution) : Finset (Fin n) :=
+  Finset.univ.filter (fun i => choice i = .B)
+
+def activeEdges {n : ℕ} (G : Finset (Fin n × Fin n)) (choice : Fin n → Resolution) :=
+  G.filter (fun e => choice e.1 ≠ .A ∧ choice e.2 ≠ .A)
+
+def independentIn {n : ℕ} (G : Finset (Fin n × Fin n)) (vertices : Finset (Fin n)) : Prop :=
+  ∀ e ∈ G, ¬ (e.1 ∈ vertices ∧ e.2 ∈ vertices)
+
+end
+end LikelihoodRefinement
