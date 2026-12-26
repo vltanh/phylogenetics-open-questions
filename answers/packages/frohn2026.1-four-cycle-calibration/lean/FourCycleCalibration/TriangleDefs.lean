@@ -1,6 +1,8 @@
-import FourCycleCalibration.ParityDefs
+module
 
-noncomputable section
+public import FourCycleCalibration.ParityDefs
+
+@[expose] public noncomputable section
 
 set_option autoImplicit false
 
@@ -8,7 +10,7 @@ namespace FourCycleCalibration
 
 /-- A triangle A-B-C with reticulation C, followed by the edge C-H and
     the cherry with leaves 2 and 3. The hidden root A is uniform. The
-    inheritance probability `g` selects B-C; its complement selects A-C.
+    inheritance probability `g` selects B-C. Its complement selects A-C.
     The four pendant fidelities are `p 0`, `p 1`, `p 2`, `p 3`. -/
 def triangleLaw (a b c e g : ℝ) (p : Leaf → ℝ)
     (s₀ s₁ s₂ s₃ : Bit) : ℝ :=
@@ -37,7 +39,7 @@ def triangleCorrelations (a b c e g : ℝ) (p : Leaf → ℝ) : Pair → ℝ :=
     p 0*e*p 3*triangleU a b c g, p 1*e*p 2*triangleV a b c g,
     p 1*e*p 3*triangleV a b c g, p 2*p 3]
 
-/-- Relabel old leaves (0,2,1,3) as new leaves (0,1,2,3). -/
+/-- Relabel leaves (0,2,1,3) as (0,1,2,3). -/
 def swapMiddleLaw (L : Bit → Bit → Bit → Bit → ℝ)
     (s₀ s₁ s₂ s₃ : Bit) : ℝ := L s₀ s₂ s₁ s₃
 

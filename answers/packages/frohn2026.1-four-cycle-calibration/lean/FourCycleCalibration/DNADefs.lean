@@ -1,6 +1,8 @@
-import FourCycleCalibration.Defs
+module
 
-noncomputable section
+public import FourCycleCalibration.Defs
+
+@[expose] public noncomputable section
 
 set_option autoImplicit false
 
@@ -9,7 +11,7 @@ namespace FourCycleCalibration
 /-- Four DNA states labelled by the two-bit group. -/
 abbrev DNABase := Bit × Bit
 
-/-- The three nontrivial binary characters; the last is bit parity. -/
+/-- The three nontrivial binary characters. The last is bit parity. -/
 def dnaProjection (j : Fin 3) (x : DNABase) : Bit :=
   ![x.1, x.2, if x.1 = x.2 then 0 else 1] j
 
@@ -36,7 +38,7 @@ def cfnDistance (ρ : ℝ) : ℝ := -Real.log ρ/2
 
 def jcDistance (h : ℝ) : ℝ := -(3/4 : ℝ)*Real.log (1-(4/3 : ℝ)*h)
 
-def jcLowerGap (x y z : ℝ) : ℝ :=
+def jcLowerGap (x y _z : ℝ) : ℝ :=
   (3/4 : ℝ)*(Real.log (max x y)-Real.log (min x y))
 
 def jcUpperGap (x y z : ℝ) : ℝ :=

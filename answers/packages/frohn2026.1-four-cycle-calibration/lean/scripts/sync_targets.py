@@ -103,6 +103,26 @@ TARGETS={
 'full_collision_alignment_likelihood':'k data',
 'two_label_success_bound':'μ hμ hsum f hne',
 'two_label_error_lower_bound':'μ hμ hsum f hne',
+'sign_multiplicative':'s t x y',
+'displayed_moment':'cut w r s',
+'representative_width':"cut w π hπ hπ' l hl hl' D hw hf hc",
+'mixed_bridge_zero':'a b c hab flip F U V hF',
+'mixed_endpoint':'a b c hab flip F L R T f g h hF hL',
+'triangle_signal':"a b c hab A B C hA hB hC g u hm hmx hxy hy hu hb hb' hc hc' hg hg'",
+'crossing_signal':'H u hH hHu hu',
+'cycle_signal':"a b c d g ha ha' hb hb' hc hc' hd hd' hg hg'",
+'triangle_budget':"l g₀ g b c j k L hl hl' hp hg hg' hj hk hb hc",
+'cycle_budget':"l u g₀ g x y z i j L hl hl' hu hp hg hL hx hy hz hz'",
+'shape_margin':'R Q gap hg p h',
+'empirical_log_bound':'Q E η he hv h i',
+'mixed_error':'a b c flip F G d h',
+'margin_identifies':"gap d hd hg S S' W W' hs hw p hp q",
+'reliable_width':"R P E p τ gap η ht hg hg' he hs hv hm herr q",
+'correct_prefix':"R P E p target reps hr decodes sound enough τ gap η ht hg hg' he hs hw hm herr",
+'all_moments_tail':'μ hk X P hm hi hp η he',
+'global_sequence':"μ hk X P hm hi hp R p target reps hr decodes sound enough τ gap η δ ht hg hg' he hs hd hk' hw hshape",
+'sufficient_sites':"k hk n τ gap δ ht hg hl hk'",
+'calibrated_sequence':"μ hk X P hm hi hp R p target reps hr decodes sound enough l u g₀ δ L D hl hlu hu hg hg' hd hd' hw hshape hsize",
 }
 source='\n'.join(p.read_text() for p in sorted((ROOT/'FourCycleCalibration').glob('*.lean')))
 names=re.findall(r'^theorem (\w+)\b',source,re.M)
@@ -121,9 +141,9 @@ for n in TARGETS:
  h=m.group(1)
  assert len(re.findall(r'^theorem\b',h,re.M))==1,n
  heads[n]=h
-base='\nset_option autoImplicit false\nopen FourCycleCalibration\n\nnamespace FourCycleCalibrationChallenge\n\n'
-challenge='import FourCycleCalibration.FullCollisionDefs\n\nnoncomputable section\n'+base+'\n\n'.join(heads[n]+' := by\n  sorry' for n in TARGETS)+'\n\nend FourCycleCalibrationChallenge\n'
-solution='import FourCycleCalibration.Main\n'+base+'\n\n'.join(heads[n]+' := by\n  exact FourCycleCalibration.'+n+(' '+TARGETS[n] if TARGETS[n] else '') for n in TARGETS)+'\n\nend FourCycleCalibrationChallenge\n'
+base='\nset_option autoImplicit false\nopen FourCycleCalibration Finset MeasureTheory ProbabilityTheory\n\nnamespace FourCycleCalibrationChallenge\n\n'
+challenge='module\n\npublic import FourCycleCalibration.GlobalDefs\n\n@[expose] public noncomputable section\n'+base+'\n\n'.join(heads[n]+' := by\n  sorry' for n in TARGETS)+'\n\nend FourCycleCalibrationChallenge\n'
+solution='module\n\npublic import FourCycleCalibration.Main\n\n@[expose] public noncomputable section\n'+base+'\n\n'.join(heads[n]+' := by\n  exact FourCycleCalibration.'+n+(' '+TARGETS[n] if TARGETS[n] else '') for n in TARGETS)+'\n\nend FourCycleCalibrationChallenge\n'
 for s in (challenge,solution):
  ns=re.findall(r'^theorem (\w+)\b',s,re.M)
  assert ns==list(TARGETS) and len(ns)==len(set(ns))==len(TARGETS)

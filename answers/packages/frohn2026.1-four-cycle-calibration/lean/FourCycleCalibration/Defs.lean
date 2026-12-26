@@ -1,6 +1,8 @@
-import Mathlib
+module
 
-noncomputable section
+public import Mathlib
+
+@[expose] public noncomputable section
 
 set_option autoImplicit false
 
@@ -50,7 +52,7 @@ def X (a b c d g : ℝ) : ℝ := g*a*c+(1-g)*a^2*b*d
 def Y (a b c d g : ℝ) : ℝ := g*a*b^2*c+(1-g)*b*d
 def Z (a b c d g : ℝ) : ℝ := g*a*b^2*c+(1-g)*a^2*b*d
 
-def lowerGap (x y z : ℝ) : ℝ := (Real.log (max x y)-Real.log (min x y))/2
+def lowerGap (x y _z : ℝ) : ℝ := (Real.log (max x y)-Real.log (min x y))/2
 def upperGap (x y z : ℝ) : ℝ := (Real.log (min x y)-Real.log z)/2
 
 inductive QuartetDecision where

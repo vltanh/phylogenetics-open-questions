@@ -52,15 +52,15 @@ def main():
     ch, so = declarations(challenge), declarations(solution)
     expected = [n.rsplit('.', 1)[1] for n in config['theorem_names']]
     assert list(ch) == expected == list(so)
-    challenge_imports = re.findall(r'^import\s+(\S+)', challenge, re.M)
+    challenge_imports = re.findall(r'^(?:public )?import\s+(\S+)', challenge, re.M)
     pure_modules = {lib + '.' + p.stem for p in (LEAN / lib).glob('*Defs.lean')}
     assert challenge_imports and set(challenge_imports) <= pure_modules
     for module in pure_modules:
         pure = uncomment((LEAN / Path(*module.split('.'))).with_suffix('.lean').read_text())
         assert not re.search(r'^\s*(?:theorem|lemma|axiom)\s', pure, re.M), module
-        imports = re.findall(r'^import\s+(\S+)', pure, re.M)
+        imports = re.findall(r'^(?:public )?import\s+(\S+)', pure, re.M)
         assert set(imports) <= pure_modules | {'Mathlib'}, (module, imports)
-    assert re.findall(r'^import\s+(\S+)', solution, re.M) == [lib + '.Main']
+    assert re.findall(r'^(?:public )?import\s+(\S+)', solution, re.M) == [lib + '.Main']
     assert not re.search(r'^\s*(?:theorem|lemma|axiom)\s',
                          uncomment((LEAN / lib / 'Defs.lean').read_text()), re.M)
 
@@ -116,6 +116,8 @@ def main():
 
     # Check local Markdown links. External links and in-document anchors are excluded.
     for path in ROOT.rglob('*.md'):
+        if '.lake' in path.parts:
+            continue
         for target in re.findall(r'\]\(([^\s)]+)\)', path.read_text()):
             if '://' in target or target.startswith('#') or target.startswith('mailto:'):
                 continue

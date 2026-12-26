@@ -1,34 +1,35 @@
-# Verification record
+# Verification
 
-## Mathematical review
+## Executable checks
 
-- The published Algorithm 2 image and PDF were independently checked against all three branches, including the incompatible three-profile tie case.
-- The positive rooted LSA realization was checked using a rational 2/3, 3/4 root split and an exact root-marginal identity.
-- Independent literal rooted-state enumeration confirmed the witness's full binary distribution, all six correlations and the wrong singleton output.
-- The complete positive four-cycle region and the infinite strict-failure family were independently checked algebraically.
-- The repair retains an inconclusive outcome and limits tree recovery to the actual-tree promise. No global network or ILS guarantee is claimed.
-- The mathematical review covers the extrema error estimates, logarithm comparisons, finite sums and DNA kernel identities.
+Run from the package directory with Python 3.11 or newer, PyYAML and jsonschema.
 
-## Exact executable checks
+```sh
+set -e
+python3 checks/verify.py
+python3 checks/verify_dna.py
+python3 checks/verify_collision.py
+python3 checks/verify_parity.py
+python3 checks/verify_full_collision.py
+python3 checks/verify_global.py
+python3 lean/scripts/sync_targets.py --check
+python3 checks/static_review.py
+```
 
-The exact rational checks pass. The scripts and their JSON outputs separate the finite examples from the general mathematical statements.
+The local scripts expand finite site laws, compare projected kernels and pair marginals, check the star factorization and permutation, and test calibrated inequalities. The scripts emit their results as JSON. The global test enumerates displayed trees and evaluates exact rational moments by summing over vertex states with a pruning recursion. Ordinary tree distances supply the expected profile.
 
-- `checks/verify.py` tests literal CFN laws, the symmetric phase classification, projection of the complete JC site law and deterministic perturbations.
-- `checks/verify_dna.py` tests K3 lumping, root pushforwards, JC pair kernels, character fidelities, composition, mixtures and mismatch probabilities.
-- `checks/verify_parity.py` tests fourth moments and perturbations of the pair and parity frequencies.
-- `checks/verify_collision.py` enumerates rooted laws, pair cells and displayed splits. The pairwise witnesses agree on every two-leaf marginal and disagree on the fourth moment.
-- `checks/verify_full_collision.py` tests the triangle factorization, positive-star construction, leaf exchange, direct rooted enumeration and finite alignment likelihoods.
+A rational grid checks the polynomial inequality behind the log-ratio bound, including unequal arc fidelities. A parallel-edge example allows an identity kernel on one incoming edge. The JC example uses the parameters of Theorem 10. All separate binary pairing scores vanish, and the mixed test distinguishes the true bridge under every relabeling. The K3P example includes occupied triangles on both sides of a bridge. For linked cycles the tests compare the recovered cluster hierarchy, circular orders and hybrid locations to the generating graph under K2P and K3P. A run with all nonrepresentative tables set to zero exercises completion before the scan reaches those tables. The alignment and conflicting-label cases test the estimator interface. These are finite examples. They provide no Monte Carlo estimate of the failure probability.
 
-The source checks validate the comparator inventory, target signatures, supporting lemmas, dependency pins and metadata schema. Challenge placeholders designate the independent targets.
+## Lean and Comparator
 
-## Exact formal boundary
+```sh
+cd lean
+lake exe cache get
+lake build
+lake env lean scripts/Audit.lean
+python3 ../checks/comparator.py
+```
 
-The proof sources cover the literal finite CFN law, its positive rooted realization identity, all pair correlations and products, source decision comparisons, deterministic repair bounds, conditional finite six/seven-event risk transfers, DNA kernel/distance identities, literal triangle laws, an exact pairwise-summary collision, fourth-moment separation, calibrated parity bounds, the exact star criterion, positive full-CFN-law collision family, finite alignment likelihood equality and finite common-law error lower bound.
+The last command requires a local Comparator installation. The pinned Lake build and local Comparator pass with Lean, NanoDa and verified Con-Ron. The audit imports all proof modules and the Solution with proof bodies visible. It applies `collectAxioms` to each declaration, including private and generated declarations. Only `propext`, `Classical.choice` and `Quot.sound` are permitted. The Challenge contains the target statements with intentional placeholders. The [proof map](docs/FORMALIZATION.md) documents the assumptions.
 
-The finite risk transfer takes coordinate tail inequalities as hypotheses. Hoeffding's theorem, arbitrary graph-indexed probability transport, common-subtree attachment, random-seed probability spaces, iid product normalization, asymptotic convergence, Python runtime and interpretation of the source's global claims lie outside the formalization.
-
-## Lean verification
-
-**AI reviewed and Lean verified.** The pinned Lake build passes. The transitive axiom audit of the library and Solution found no dependencies outside `propext`, `Classical.choice` and `Quot.sound`. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
-
-The catalogue answer remains **Partial**. Generic identifiability, unrestricted DNA models and reconstruction with incomplete lineage sorting require separate arguments.
+Rebuild the PDF with `cd docs && tectonic paper.tex`.

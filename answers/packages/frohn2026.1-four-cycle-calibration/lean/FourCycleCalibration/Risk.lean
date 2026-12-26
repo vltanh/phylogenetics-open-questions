@@ -1,9 +1,14 @@
-import FourCycleCalibration.Repair
+module
+
+public import FourCycleCalibration.Repair
+
+@[expose] public noncomputable section
 
 set_option autoImplicit false
 
 namespace FourCycleCalibration
 
+/-- `prop:risk` -/
 theorem finite_six_event_bound {Ω : Type*} [Fintype Ω]
     (μ : Ω → ℝ) (hμ : ∀ ω, 0 ≤ μ ω) (E : Ω → Prop) (F : Pair → Ω → Prop)
     (hcover : ∀ ω, E ω → ∃ i, F i ω) :
@@ -20,11 +25,11 @@ theorem finite_six_event_bound {Ω : Type*} [Fintype Ω]
   by_cases hE : E ω
   · obtain ⟨i,hi⟩ := hcover ω hE
     have h := Finset.single_le_sum hn (Finset.mem_univ i)
-    simpa only [if_pos hE,if_pos hi] using h
-  · simp only [if_neg hE]
+    simpa only [ite_eq_left hE,ite_eq_left hi] using h
+  · simp only [ite_eq_right hE]
     exact Finset.sum_nonneg hn
 
-/-- The six Hoeffding inequalities are explicit external premises, not hidden axioms. -/
+/-- `prop:risk` The six Hoeffding inequalities are explicit external premises. -/
 theorem concentration_transfer {Ω : Type*} [Fintype Ω]
     (μ : Ω → ℝ) (hμ : ∀ ω, 0 ≤ μ ω)
     (observed : Ω → Pair → ℝ) (population : Pair → ℝ)
@@ -39,7 +44,7 @@ theorem concentration_transfer {Ω : Type*} [Fintype Ω]
       η < |observed ω i-population i| := by
     intro ω hf
     by_contra hno
-    push_neg at hno
+    push Not at hno
     exact hgood ω hno hf
   calc
     finiteRisk μ Failure ≤ ∑ i : Pair,
@@ -47,6 +52,6 @@ theorem concentration_transfer {Ω : Type*} [Fintype Ω]
       finite_six_event_bound μ hμ Failure _ hcover
     _ ≤ ∑ i : Pair, 2*Real.exp (-2*k*η^2) :=
       Finset.sum_le_sum (fun i hi => hHoeffding i)
-    _ = 12*Real.exp (-2*k*η^2) := by norm_num [Fin.sum_univ_succ] <;> ring
+    _ = 12*Real.exp (-2*k*η^2) := by norm_num [Fin.sum_univ_succ]; ring
 
 end FourCycleCalibration

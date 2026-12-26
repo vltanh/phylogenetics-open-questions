@@ -1,9 +1,14 @@
-import FourCycleCalibration.Model
+module
+
+public import FourCycleCalibration.Model
+
+@[expose] public noncomputable section
 
 set_option autoImplicit false
 
 namespace FourCycleCalibration
 
+/-- `thm:phase` -/
 theorem gap_comparisons {x y z : ℝ} (hx : 0 < x) (hy : 0 < y) (hz : 0 < z) :
     (lowerGap x y z < upperGap x y z ↔ max x y*z < (min x y)^2) ∧
     (upperGap x y z < lowerGap x y z ↔ (min x y)^2 < max x y*z) ∧
@@ -57,6 +62,7 @@ theorem gap_comparisons {x y z : ℝ} (hx : 0 < x) (hy : 0 < y) (hz : 0 < z) :
     · have hh := h₂.mp hgt
       linarith
 
+/-- `thm:phase` -/
 theorem complete_cycle_region {x y z : ℝ}
     (hx : 0 < x) (hy : 0 < y) (hz : 0 < z) :
     lowerGap x y z < upperGap x y z ↔ y*z < x^2 ∧ x*z < y^2 := by
@@ -77,6 +83,7 @@ theorem complete_cycle_region {x y z : ℝ}
       exact ⟨by linarith,h⟩
     · exact fun h => h.2
 
+/-- `thm:phase` -/
 theorem sorted_distance_sums {x y z : ℝ}
     (hz : 0 < z) (hzx : z ≤ x) (hzy : z ≤ y) :
     -Real.log (max x y)/2 ≤ -Real.log (min x y)/2 ∧
@@ -89,6 +96,7 @@ theorem sorted_distance_sums {x y z : ℝ}
   have h₂ := (Real.log_le_log_iff hz hm).mpr (le_min hzx hzy)
   constructor <;> linarith
 
+/-- `thm:phase` -/
 theorem scale_invariant_region {x y z k : ℝ} (hk : 0 < k) :
     ((k*y)*(k*z) < (k*x)^2 ∧ (k*x)*(k*z) < (k*y)^2) ↔
       (y*z < x^2 ∧ x*z < y^2) := by
@@ -103,6 +111,7 @@ theorem scale_invariant_region {x y z k : ℝ} (hk : 0 < k) :
     rw [hi,hj,mul_lt_mul_iff_right₀ hk2]
   exact and_congr hx hy
 
+/-- `thm:failure` -/
 theorem symmetric_identities (q r g : ℝ) :
     X q q r r g = q*r*(g+(1-g)*q^2) ∧
     Y q q r r g = q*r*((1-g)+g*q^2) ∧
@@ -112,6 +121,7 @@ theorem symmetric_identities (q r g : ℝ) :
     Y q q r r g-X q q r r g = q*r*(1-2*g)*(1-q^2) := by
   refine ⟨?_,?_,?_,?_,?_⟩ <;> simp only [X, Y, Z, symmetricBoundary] <;> ring
 
+/-- `thm:failure` -/
 theorem symmetric_phase {q r g : ℝ}
     (hq : 0 < q) (hq' : q < 1) (hr : 0 < r)
     (hg : 0 < g) (hg' : g ≤ 1/2) :
@@ -166,6 +176,7 @@ theorem symmetric_phase {q r g : ℝ}
       rw [hh,mul_zero] at hid
       linarith
 
+/-- `thm:failure` -/
 theorem uniform_failure_family {q g : ℝ}
     (hq : 1/3 ≤ q) (hq' : q < 1) (hg : 0 < g) (hg' : g ≤ 1/8) :
     symmetricBoundary q g ≤ -31/576 := by
@@ -185,6 +196,7 @@ theorem uniform_failure_family {q g : ℝ}
   unfold symmetricBoundary
   linarith
 
+/-- `thm:failure` -/
 theorem exact_wrong_tree_witness :
     X (1/2) (1/2) (1/2) (1/2) (1/10) = 13/160 ∧
     Y (1/2) (1/2) (1/2) (1/2) (1/10) = 37/160 ∧
@@ -198,27 +210,31 @@ theorem exact_wrong_tree_witness :
       (by norm_num)
 
 
-
+/-- `thm:phase` -/
 theorem source_cycle_call {x y z : ℝ}
     (h : lowerGap x y z < upperGap x y z) :
     sourceDecision x y z = .cycle := by
   simp [sourceDecision,ne_of_lt h,not_lt_of_ge h.le]
 
+/-- `thm:phase` -/
 theorem source_tree_call {x y z : ℝ}
     (h : upperGap x y z < lowerGap x y z) (hxy : x < y) :
     sourceDecision x y z = .treeY := by
   simp [sourceDecision,ne_of_gt h,h,hxy]
 
+/-- `thm:phase` -/
 theorem source_treeX_call {x y z : ℝ}
     (h : upperGap x y z < lowerGap x y z) (hyx : y ≤ x) :
     sourceDecision x y z = .treeX := by
   simp [sourceDecision,ne_of_gt h,h,not_lt_of_ge hyx]
 
+/-- `thm:phase` -/
 theorem source_tie_call {x y z : ℝ}
     (h : lowerGap x y z = upperGap x y z) :
     sourceDecision x y z = .allThree := by
   simp [sourceDecision,h]
 
+/-- `thm:failure` -/
 theorem witness_algorithm_output :
     sourceDecision (13/160) (37/160) (10/160) = .treeY := by
   have h := exact_wrong_tree_witness

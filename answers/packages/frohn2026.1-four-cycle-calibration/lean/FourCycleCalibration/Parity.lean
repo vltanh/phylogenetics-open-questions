@@ -1,6 +1,10 @@
-import FourCycleCalibration.ParityDefs
-import FourCycleCalibration.Risk
-import FourCycleCalibration.Model
+module
+
+public import FourCycleCalibration.ParityDefs
+public import FourCycleCalibration.Risk
+public import FourCycleCalibration.Model
+
+@[expose] public noncomputable section
 
 set_option autoImplicit false
 set_option maxRecDepth 4000
@@ -9,37 +13,43 @@ set_option Elab.async false
 
 namespace FourCycleCalibration
 
+/-- `thm:parity` -/
 theorem fourth_probability_identity (L : Bit → Bit → Bit → Bit → ℝ)
     (hL : (∑ s₀ : Bit, ∑ s₁ : Bit, ∑ s₂ : Bit, ∑ s₃ : Bit,
       L s₀ s₁ s₂ s₃) = 1) : fourMoment L = 1-2*oddMass L := by
   norm_num [fourMoment, oddMass, siteSign, bitSign, Fin.sum_univ_succ] at *
   linarith
 
+/-- `thm:parity` -/
 theorem literal_fourth_formula (a b c d g : ℝ) (p : Leaf → ℝ) :
     fourMoment (mixtureLaw a b c d g p) = pendantFactor p*fourthCore a b c d g := by
   rw [observe_four_eq, observe_mixture]
-  norm_num [response, bitSign, cfnKernel, pendantFactor, fourthCore, Fin.sum_univ_two] <;> ring
+  norm_num [response, bitSign, cfnKernel, pendantFactor, fourthCore, Fin.sum_univ_two]; ring
 
+/-- `thm:parity` -/
 theorem fourth_gap_identities (a b c d g : ℝ) :
     fourthCore a b c d g-X a b c d g = (1-g)*b*d*(1-a^2) ∧
     fourthCore a b c d g-Y a b c d g = g*a*c*(1-b^2) ∧
     fourthCore a b c d g+Z a b c d g = X a b c d g+Y a b c d g := by
   refine ⟨?_,?_,?_⟩ <;> simp only [fourthCore, X, Y, Z] <;> ring
 
+/-- `thm:parity` -/
 theorem ordered_parity_gap {m x y z k : ℝ}
     (hk : 0 ≤ k) (hzx : z ≤ x) (hzy : z ≤ y) (hm : m+z=x+y) :
     parityScore (k*m) (k*x) (k*y) (k*z) = k*min (x-z) (y-z) := by
   have hm' : m = x+y-z := by linarith
   unfold parityScore maximum3
-  rw [max_eq_left (mul_le_mul_of_nonneg_left hzy hk)]
   rcases le_total x y with hxy | hyx
-  · rw [max_eq_right (mul_le_mul_of_nonneg_left hxy hk),
+  · rw [max_eq_left (mul_le_mul_of_nonneg_left hzy hk),
+      max_eq_right (mul_le_mul_of_nonneg_left hxy hk),
       min_eq_left (sub_le_sub_right hxy z), hm']
     ring
-  · rw [max_eq_left (mul_le_mul_of_nonneg_left hyx hk),
+  · rw [← max_assoc, max_eq_left (mul_le_mul_of_nonneg_left hyx hk),
+      max_eq_left (mul_le_mul_of_nonneg_left hzx hk),
       min_eq_right (sub_le_sub_right hyx z), hm']
     ring
 
+/-- `thm:parity` -/
 theorem sunlet_parity_gap {a b c d g k : ℝ}
     (ha : 0 < a) (ha' : a < 1) (hb : 0 < b) (hb' : b < 1)
     (hc : 0 < c) (hd : 0 < d) (hg : 0 < g) (hg' : g < 1) (hk : 0 < k) :
@@ -60,8 +70,8 @@ theorem sunlet_parity_gap {a b c d g k : ℝ}
   have hG : 0 < 1-g := sub_pos.mpr hg'
   exact mul_pos hk (lt_min (by positivity) (by positivity))
 
-/-- A matching quartet product is sufficient for the nonpositive null score;
-    the statement includes any position of that product and any ordering. -/
+/-- `thm:parity` A matching quartet product is sufficient for the nonpositive null score.
+    The statement includes any position of that product and any ordering. -/
 theorem matched_product_score_nonpositive {m x y z : ℝ}
     (hm : m=x ∨ m=y ∨ m=z) : parityScore m x y z ≤ 0 := by
   have hx : x ≤ maximum3 x y z := le_max_left _ _
@@ -70,12 +80,14 @@ theorem matched_product_score_nonpositive {m x y z : ℝ}
   unfold parityScore
   rcases hm with h | h | h <;> linarith
 
+/-- `thm:parity` -/
 theorem maximum_error {x y z X Y Z δ : ℝ}
     (hx : |x-X| ≤ δ) (hy : |y-Y| ≤ δ) (hz : |z-Z| ≤ δ) :
     |maximum3 x y z-maximum3 X Y Z| ≤ δ := by
   have hyz := (abs_max_sub_max_le_max y z Y Z).trans (max_le hy hz)
   exact (abs_max_sub_max_le_max x (max y z) X (max Y Z)).trans (max_le hx hyz)
 
+/-- `thm:parity` -/
 theorem parity_score_error {m M x y z X Y Z η : ℝ}
     (hm : |m-M| ≤ 2*η) (hx : |x-X| ≤ 4*η)
     (hy : |y-Y| ≤ 4*η) (hz : |z-Z| ≤ 4*η) :
@@ -90,6 +102,7 @@ theorem parity_score_error {m M x y z X Y Z η : ℝ}
     _ ≤ 2*η+4*η := add_le_add hm he
     _ = 6*η := by ring
 
+/-- `thm:parity` -/
 theorem parity_certificate {m M x y z X Y Z η : ℝ}
     (hm : |m-M| ≤ 2*η) (hx : |x-X| ≤ 4*η)
     (hy : |y-Y| ≤ 4*η) (hz : |z-Z| ≤ 4*η) :
@@ -107,6 +120,7 @@ theorem parity_certificate {m M x y z X Y Z η : ℝ}
   · intro h hc
     linarith
 
+/-- `prop:risk` -/
 theorem finite_index_event_bound {I Ω : Type*} [Fintype I] [Fintype Ω]
     (μ : Ω → ℝ) (hμ : ∀ ω, 0 ≤ μ ω) (E : Ω → Prop) (F : I → Ω → Prop)
     (hcover : ∀ ω, E ω → ∃ i, F i ω) :
@@ -123,11 +137,11 @@ theorem finite_index_event_bound {I Ω : Type*} [Fintype I] [Fintype Ω]
   by_cases hE : E ω
   · obtain ⟨i,hi⟩ := hcover ω hE
     have h := Finset.single_le_sum hn (Finset.mem_univ i)
-    simpa only [if_pos hE,if_pos hi] using h
-  · simp only [if_neg hE]
+    simpa only [ite_eq_left hE,ite_eq_left hi] using h
+  · simp only [ite_eq_right hE]
     exact Finset.sum_nonneg hn
 
-/-- The seventh observable is the odd-parity frequency. As in the six-event
+/-- `prop:risk` The seventh observable is the odd-parity frequency. As in the six-event
     theorem, the seven Hoeffding inequalities are explicit external premises. -/
 theorem parity_concentration_transfer {Ω : Type*} [Fintype Ω]
     (μ : Ω → ℝ) (hμ : ∀ ω, 0 ≤ μ ω)
@@ -143,7 +157,7 @@ theorem parity_concentration_transfer {Ω : Type*} [Fintype Ω]
       η < |observed ω i-population i| := by
     intro ω hf
     by_contra hno
-    push_neg at hno
+    push Not at hno
     exact hgood ω hno hf
   calc
     finiteRisk μ Failure ≤ ∑ i : Fin 7,
@@ -151,6 +165,6 @@ theorem parity_concentration_transfer {Ω : Type*} [Fintype Ω]
       finite_index_event_bound μ hμ Failure _ hcover
     _ ≤ ∑ i : Fin 7, 2*Real.exp (-2*k*η^2) :=
       Finset.sum_le_sum (fun i hi => hHoeffding i)
-    _ = 14*Real.exp (-2*k*η^2) := by norm_num [Fin.sum_univ_succ] <;> ring
+    _ = 14*Real.exp (-2*k*η^2) := by norm_num [Fin.sum_univ_succ]; ring
 
 end FourCycleCalibration

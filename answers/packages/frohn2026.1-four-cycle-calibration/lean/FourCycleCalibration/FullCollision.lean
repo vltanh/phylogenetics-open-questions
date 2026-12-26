@@ -1,5 +1,9 @@
-import FourCycleCalibration.FullCollisionDefs
-import FourCycleCalibration.Triangle
+module
+
+public import FourCycleCalibration.FullCollisionDefs
+public import FourCycleCalibration.Triangle
+
+@[expose] public noncomputable section
 
 set_option autoImplicit false
 set_option maxRecDepth 4000
@@ -8,10 +12,11 @@ set_option Elab.async false
 
 namespace FourCycleCalibration
 
+/-- `thm:fullcollision` -/
 theorem star_normalization (p : Leaf → ℝ) :
     (∑ s₀ : Bit, ∑ s₁ : Bit, ∑ s₂ : Bit, ∑ s₃ : Bit,
       quartetStarLaw p s₀ s₁ s₂ s₃) = 1 := by
-  norm_num [quartetStarLaw, cfnKernel, Fin.sum_univ_succ] <;> ring
+  norm_num [quartetStarLaw, cfnKernel, Fin.sum_univ_succ]; ring
 
 private theorem kernel_character (t : ℝ) (x y : Bit) :
     cfnKernel t x y = (1+t*bitSign x*bitSign y)/2 := by
@@ -28,7 +33,7 @@ private theorem cherry_sum (b c e g r s z m n : ℝ) (x y i j : Bit) :
   simp only [Fin.sum_univ_two, kernel_character, h₀, h₁]
   ring
 
-/-- Direct finite-state factorization of the triangle law. -/
+/-- `thm:fullcollision` Direct finite-state factorization of the triangle law. -/
 theorem triangle_star_difference (a b c e g : ℝ) (p : Leaf → ℝ)
     (s₀ s₁ s₂ s₃ : Bit) :
     triangleLaw a b c e g p s₀ s₁ s₂ s₃ -
@@ -43,6 +48,7 @@ theorem triangle_star_difference (a b c e g : ℝ) (p : Leaf → ℝ)
     Fin.sum_univ_two, kernel_character, h₀, h₁]
   ring
 
+/-- `thm:fullcollision` -/
 theorem triangle_star_criterion (a b c e g : ℝ) (p : Leaf → ℝ)
     (hp0 : 0 < p 0) (hp1 : 0 < p 1) (hp23 : 0 ≤ p 2*p 3) :
     triangleLaw a b c e g p = quartetStarLaw (triangleStarPendants a b c e g p) ↔
@@ -119,6 +125,7 @@ private theorem swapped_pendants_bounds (α : Leaf → ℝ)
   · exact hα 1
   · exact hα 3
 
+/-- `thm:fullcollision` -/
 theorem positive_star_parameter_bounds (α : Leaf → ℝ)
     (hα : ∀ i, 0 < α i ∧ α i < 1) (i : Fin 10) :
     0 < positiveStarParameters α i ∧ positiveStarParameters α i < 1 := by
@@ -140,6 +147,7 @@ theorem positive_star_parameter_bounds (α : Leaf → ℝ)
   · exact ⟨ht,ht'⟩
   · exact ⟨ht,ht'⟩
 
+/-- `thm:fullcollision` -/
 theorem positive_star_triangle_equals_star (α : Leaf → ℝ)
     (hα : ∀ i, 0 < α i ∧ α i < 1) :
     positiveStarTriangleLaw α = quartetStarLaw α := by
@@ -153,7 +161,7 @@ theorem positive_star_triangle_equals_star (α : Leaf → ℝ)
     calc
       t^2 = (positiveStarE t*triangleU (t^2) (positiveStarR t) (positiveStarR t) (1/2))*
           (positiveStarE t*triangleV (t^2) (positiveStarR t) (positiveStarR t) (1/2)) := by
-        rw [hU,hV] <;> ring
+        rw [hU,hV]; ring
       _ = _ := by ring
   have hp0 : 0 < p 0 := div_pos (hα 0).1 ht
   have hp1 : 0 < p 1 := div_pos (hα 1).1 ht
@@ -177,20 +185,23 @@ theorem positive_star_triangle_equals_star (α : Leaf → ℝ)
   rw [hpend] at h
   exact h
 
+/-- `thm:fullcollision` -/
 theorem star_law_swap_middle (α : Leaf → ℝ) :
     swapMiddleLaw (quartetStarLaw (swapMiddlePendants α)) = quartetStarLaw α := by
   funext s₀ s₁ s₂ s₃
   unfold swapMiddleLaw quartetStarLaw
   apply Finset.sum_congr rfl
   intro r _
-  norm_num [swapMiddlePendants] <;> ring <;> simp
+  norm_num [swapMiddlePendants]; ring_nf; simp
 
+/-- `thm:fullcollision` -/
 theorem positive_star_swapped_parameters (α : Leaf → ℝ)
     (hα : ∀ i, 0 < α i ∧ α i < 1) (i : Fin 10) :
     0 < positiveStarParameters (swapMiddlePendants α) i ∧
       positiveStarParameters (swapMiddlePendants α) i < 1 :=
   positive_star_parameter_bounds _ (swapped_pendants_bounds α hα) i
 
+/-- `thm:fullcollision` -/
 theorem positive_star_swapped_equals_star (α : Leaf → ℝ)
     (hα : ∀ i, 0 < α i ∧ α i < 1) :
     positiveStarSwappedLaw α = quartetStarLaw α := by
@@ -198,21 +209,25 @@ theorem positive_star_swapped_equals_star (α : Leaf → ℝ)
   rw [positive_star_triangle_equals_star _ (swapped_pendants_bounds α hα),
     star_law_swap_middle]
 
+/-- `thm:fullcollision` -/
 theorem positive_star_law_collision (α : Leaf → ℝ)
     (hα : ∀ i, 0 < α i ∧ α i < 1) :
     positiveStarTriangleLaw α = positiveStarSwappedLaw α := by
   rw [positive_star_triangle_equals_star α hα,positive_star_swapped_equals_star α hα]
 
+/-- `thm:fullcollision` -/
 theorem full_collision_parameters_positive (i : Fin 8) :
     0 < fullCollisionParameters i ∧ fullCollisionParameters i < 1 := by
   fin_cases i <;> norm_num [fullCollisionParameters]
 
+/-- `thm:fullcollision` -/
 theorem full_collision_equals_star : fullCollisionLaw = fullCollisionStarLaw := by
   funext s₀ s₁ s₂ s₃
   fin_cases s₀ <;> fin_cases s₁ <;> fin_cases s₂ <;> fin_cases s₃ <;>
     norm_num [fullCollisionLaw, fullCollisionStarLaw, fullCollisionPendants,
       triangleLaw, quartetStarLaw, cfnKernel, Fin.sum_univ_succ]
 
+/-- `thm:fullcollision` -/
 theorem full_collision_swap_equality : fullCollisionLaw = fullCollisionSwappedLaw := by
   have hswap : swapMiddleLaw fullCollisionStarLaw = fullCollisionStarLaw := by
     have h := star_law_swap_middle (fun _ => (1/10 : ℝ))
@@ -224,6 +239,7 @@ theorem full_collision_swap_equality : fullCollisionLaw = fullCollisionSwappedLa
   unfold fullCollisionSwappedLaw
   rw [full_collision_equals_star,hswap]
 
+/-- `thm:fullcollision` -/
 theorem full_collision_normalized :
     (∑ s₀ : Bit, ∑ s₁ : Bit, ∑ s₂ : Bit, ∑ s₃ : Bit,
       fullCollisionLaw s₀ s₁ s₂ s₃) = 1 ∧
@@ -232,6 +248,7 @@ theorem full_collision_normalized :
   rw [← full_collision_swap_equality,full_collision_equals_star]
   exact ⟨star_normalization _,star_normalization _⟩
 
+/-- `thm:fullcollision` -/
 theorem full_collision_positive (s₀ s₁ s₂ s₃ : Bit) :
     0 < fullCollisionLaw s₀ s₁ s₂ s₃ ∧
       0 < fullCollisionSwappedLaw s₀ s₁ s₂ s₃ := by
@@ -239,6 +256,7 @@ theorem full_collision_positive (s₀ s₁ s₂ s₃ : Bit) :
   fin_cases s₀ <;> fin_cases s₁ <;> fin_cases s₂ <;> fin_cases s₃ <;>
     norm_num [fullCollisionStarLaw, quartetStarLaw, cfnKernel, Fin.sum_univ_succ]
 
+/-- `thm:fullcollision` -/
 theorem no_positive_star_full_law_decoder {Y : Type*} (α : Leaf → ℝ)
     (hα : ∀ i, 0 < α i ∧ α i < 1)
     (f : (Bit → Bit → Bit → Bit → ℝ) → Y)
@@ -252,18 +270,20 @@ theorem no_positive_star_full_law_decoder {Y : Type*} (α : Leaf → ℝ)
     _ = f (positiveStarSwappedLaw α) := congrArg f (positive_star_law_collision α hα)
     _ = secondLabel := h₂
 
+/-- `thm:fullcollision` -/
 theorem positive_star_alignment_likelihood (α : Leaf → ℝ)
     (hα : ∀ i, 0 < α i ∧ α i < 1) (k : ℕ) (data : Fin k → Leaf → Bit) :
     alignmentLikelihood (positiveStarTriangleLaw α) data =
       alignmentLikelihood (positiveStarSwappedLaw α) data := by
   rw [positive_star_law_collision α hα]
 
+/-- `thm:fullcollision` -/
 theorem full_collision_alignment_likelihood (k : ℕ) (data : Fin k → Leaf → Bit) :
     alignmentLikelihood fullCollisionLaw data =
       alignmentLikelihood fullCollisionSwappedLaw data := by
   rw [full_collision_swap_equality]
 
-/-- For any finite common outcome law, distinct correct labels have disjoint
+/-- `thm:fullcollision` For any finite common outcome law, distinct correct labels have disjoint
     success events. This includes finite iid alignment spaces. -/
 theorem two_label_success_bound {Ω Y : Type*} [Fintype Ω]
     (μ : Ω → ℝ) (hμ : ∀ ω, 0 ≤ μ ω) (hsum : ∑ ω, μ ω = 1)
@@ -279,12 +299,13 @@ theorem two_label_success_bound {Ω Y : Type*} [Fintype Ω]
   · have h₂ : ¬ f ω = secondLabel := by
       intro h₂
       exact hne (h₁.symm.trans h₂)
-    simp only [if_pos h₁,if_neg h₂,add_zero,le_refl]
+    simp only [ite_eq_left h₁,ite_eq_right h₂,add_zero,le_refl]
   · by_cases h₂ : f ω = secondLabel
-    · simp only [if_neg h₁,if_pos h₂,zero_add,le_refl]
-    · simp only [if_neg h₁,if_neg h₂,add_zero]
+    · simp only [ite_eq_right h₁,ite_eq_left h₂,zero_add,le_refl]
+    · simp only [ite_eq_right h₁,ite_eq_right h₂,add_zero]
       exact hμ ω
 
+/-- `thm:fullcollision` -/
 theorem two_label_error_lower_bound {Ω Y : Type*} [Fintype Ω]
     (μ : Ω → ℝ) (hμ : ∀ ω, 0 ≤ μ ω) (hsum : ∑ ω, μ ω = 1)
     (f : Ω → Y) {firstLabel secondLabel : Y} (hne : firstLabel ≠ secondLabel) :

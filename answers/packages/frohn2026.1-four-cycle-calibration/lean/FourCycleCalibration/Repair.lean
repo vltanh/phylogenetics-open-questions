@@ -1,9 +1,14 @@
-import FourCycleCalibration.Phase
+module
+
+public import FourCycleCalibration.Phase
+
+@[expose] public noncomputable section
 
 set_option autoImplicit false
 
 namespace FourCycleCalibration
 
+/-- `lem:error` -/
 theorem bounded_product_error {a b A B η : ℝ}
     (hη : 0 ≤ η) (hb : |b| ≤ 1) (hA : |A| ≤ 1)
     (haA : |a-A| ≤ 2*η) (hbB : |b-B| ≤ 2*η) :
@@ -18,6 +23,7 @@ theorem bounded_product_error {a b A B η : ℝ}
       (mul_le_mul hA hbB (abs_nonneg _) (by norm_num))
     _ = 4*η := by ring
 
+/-- `lem:error` -/
 theorem correlation_error_from_hamming {h H η : ℝ} (he : |h-H| ≤ η) :
     |(1-2*h)-(1-2*H)| ≤ 2*η := by
   have hid : (1-2*h)-(1-2*H) = -2*(h-H) := by ring
@@ -25,6 +31,7 @@ theorem correlation_error_from_hamming {h H η : ℝ} (he : |h-H| ≤ η) :
   norm_num
   linarith
 
+/-- `lem:error` -/
 theorem pair_product_error {r R : Pair → ℝ} {η : ℝ}
     (hη : 0 ≤ η) (hr : ∀ i, |r i| ≤ 1) (hR : ∀ i, |R i| ≤ 1)
     (he : ∀ i, |r i-R i| ≤ 2*η) (i : Fin 3) :
@@ -34,12 +41,14 @@ theorem pair_product_error {r R : Pair → ℝ} {η : ℝ}
   · exact bounded_product_error hη (hr 3) (hR 2) (he 2) (he 3)
   · exact bounded_product_error hη (hr 4) (hR 1) (he 1) (he 4)
 
+/-- `lem:error` -/
 theorem minimum_error {x y z X Y Z δ : ℝ}
     (hx : |x-X| ≤ δ) (hy : |y-Y| ≤ δ) (hz : |z-Z| ≤ δ) :
     |minimum3 x y z-minimum3 X Y Z| ≤ δ := by
   have hyz := (abs_min_sub_min_le_max y z Y Z).trans (max_le hy hz)
   exact (abs_min_sub_min_le_max x (min y z) X (min Y Z)).trans (max_le hx hyz)
 
+/-- `lem:error` -/
 theorem middle_error {x y z X Y Z δ : ℝ}
     (hx : |x-X| ≤ δ) (hy : |y-Y| ≤ δ) (hz : |z-Z| ≤ δ) :
     |middle3 x y z-middle3 X Y Z| ≤ δ := by
@@ -49,6 +58,7 @@ theorem middle_error {x y z X Y Z δ : ℝ}
   exact (abs_max_sub_max_le_max (min x y) (min (max x y) z)
     (min X Y) (min (max X Y) Z)).trans (max_le hxy hmid)
 
+/-- `lem:error` -/
 theorem cycle_gap_error {x y z X Y Z δ : ℝ}
     (hx : |x-X| ≤ δ) (hy : |y-Y| ≤ δ) (hz : |z-Z| ≤ δ) :
     |cycleGap x y z-cycleGap X Y Z| ≤ 2*δ := by
@@ -65,6 +75,7 @@ theorem cycle_gap_error {x y z X Y Z δ : ℝ}
     _ ≤ δ+δ := add_le_add hmid hmin
     _ = 2*δ := by ring
 
+/-- `thm:repair` -/
 theorem ordered_cycle_gap {x y z : ℝ} (hzx : z ≤ x) (hzy : z ≤ y) :
     cycleGap x y z = min x y-z := by
   have hzM : z ≤ max x y := le_trans hzx (le_max_left _ _)
@@ -72,6 +83,7 @@ theorem ordered_cycle_gap {x y z : ℝ} (hzx : z ≤ x) (hzy : z ≤ y) :
   simp [cycleGap,middle3,minimum3,min_eq_right hzy,min_eq_right hzx,
     min_eq_right hzM,max_eq_left hzm]
 
+/-- `thm:repair` -/
 theorem scaled_cycle_gap {x y z k : ℝ}
     (hk : 0 ≤ k) (hzx : z ≤ x) (hzy : z ≤ y) :
     cycleGap (k*x) (k*y) (k*z) = k*min (x-z) (y-z) := by
@@ -85,6 +97,7 @@ theorem scaled_cycle_gap {x y z k : ℝ}
       min_eq_right (by linarith : y-z ≤ x-z)]
     ring
 
+/-- `thm:repair` -/
 theorem ordinary_tree_gap {k t : ℝ} (hk : 0 ≤ k) (ht : 0 ≤ t) (ht' : t ≤ 1) :
     cycleGap k (k*t^2) (k*t^2) = 0 := by
   have ht2 : t^2 ≤ 1 := by nlinarith
@@ -92,7 +105,7 @@ theorem ordinary_tree_gap {k t : ℝ} (hk : 0 ≤ k) (ht : 0 ≤ t) (ht' : t ≤
   rw [ordered_cycle_gap hkt (le_refl _),min_eq_right hkt]
   ring
 
-/-- Positive certification is safe; absence of the certificate is not a tree certificate. -/
+/-- `thm:repair` Positive certification is safe. Absence of the certificate is not a tree certificate. -/
 theorem repair_certificate {x y z X Y Z η : ℝ}
     (hx : |x-X| ≤ 4*η) (hy : |y-Y| ≤ 4*η) (hz : |z-Z| ≤ 4*η) :
     (cycleCertificate η x y z → 0 < cycleGap X Y Z) ∧
@@ -110,6 +123,7 @@ theorem repair_certificate {x y z X Y Z η : ℝ}
   · intro h hc
     linarith
 
+/-- `thm:repair` -/
 theorem repair_excluded_pair {x y z X Y Z η : ℝ}
     (hx : |x-X| ≤ 4*η) (hy : |y-Y| ≤ 4*η) (hz : |z-Z| ≤ 4*η)
     (hgap : 8*η < min X Y-Z) : z < x ∧ z < y := by
@@ -120,7 +134,7 @@ theorem repair_excluded_pair {x y z X Y Z η : ℝ}
   have hY := min_le_right X Y
   constructor <;> linarith
 
-/-- An observed certificate identifies its omitted pairing on the same error event. -/
+/-- `thm:repair` An observed certificate identifies its omitted pairing on the same error event. -/
 theorem repair_certified_pair {x y z X Y Z η : ℝ}
     (hx : |x-X| ≤ 4*η) (hy : |y-Y| ≤ 4*η) (hz : |z-Z| ≤ 4*η)
     (hgap : 8*η < min x y-z) : Z < X ∧ Z < Y := by
@@ -131,6 +145,7 @@ theorem repair_certified_pair {x y z X Y Z η : ℝ}
   have hy' := min_le_right x y
   constructor <;> linarith
 
+/-- `thm:repair` -/
 theorem repair_tree_split {x y z X Y Z η : ℝ}
     (hx : |x-X| ≤ 4*η) (hy : |y-Y| ≤ 4*η) (hz : |z-Z| ≤ 4*η)
     (hgap : 8*η < X-max Y Z) : y < x ∧ z < x := by

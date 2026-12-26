@@ -1,7 +1,11 @@
-import FourCycleCalibration.TriangleDefs
-import FourCycleCalibration.Model
-import FourCycleCalibration.DNA
-import FourCycleCalibration.Parity
+module
+
+public import FourCycleCalibration.TriangleDefs
+public import FourCycleCalibration.Model
+public import FourCycleCalibration.DNA
+public import FourCycleCalibration.Parity
+
+@[expose] public noncomputable section
 
 set_option autoImplicit false
 set_option maxRecDepth 4000
@@ -23,12 +27,14 @@ theorem observe_triangle (r s t v : Bool) (a b c e g : ℝ) (p : Leaf → ℝ) :
   rw [he]
   simp only [map_sum, observe_emit]
 
+/-- `thm:collision` -/
 theorem triangle_literal_normalization (a b c e g : ℝ) (p : Leaf → ℝ) :
     (∑ s₀ : Bit, ∑ s₁ : Bit, ∑ s₂ : Bit, ∑ s₃ : Bit,
       triangleLaw a b c e g p s₀ s₁ s₂ s₃) = 1 := by
   rw [observe_total_eq (triangleLaw a b c e g p), observe_triangle]
-  norm_num [response, cfnKernel, Fin.sum_univ_two] <;> ring
+  norm_num [response, cfnKernel, Fin.sum_univ_two]; ring
 
+/-- `thm:collision` -/
 theorem triangle_law_nonnegative {a b c e g : ℝ} (p : Leaf → ℝ)
     (ha : 0 ≤ a) (ha' : a ≤ 1) (hb : 0 ≤ b) (hb' : b ≤ 1)
     (hc : 0 ≤ c) (hc' : c ≤ 1) (he : 0 ≤ e) (he' : e ≤ 1)
@@ -54,6 +60,7 @@ theorem triangle_law_nonnegative {a b c e g : ℝ} (p : Leaf → ℝ)
   have hkP3 := kernel_nonnegative (hp 3).1 (hp 3).2 h s₃
   positivity
 
+/-- `thm:collision` -/
 theorem triangle_literal_correlations (a b c e g : ℝ) (p : Leaf → ℝ) (i : Pair) :
     lawCorrelation (triangleLaw a b c e g p) i = triangleCorrelations a b c e g p i := by
   unfold lawCorrelation
@@ -61,6 +68,7 @@ theorem triangle_literal_correlations (a b c e g : ℝ) (p : Leaf → ℝ) (i : 
   fin_cases i <;> norm_num [observePair, triangleCorrelations, triangleU, triangleV,
     observe_triangle, response, bitSign, cfnKernel, Fin.sum_univ_two] <;> ring
 
+/-- `thm:collision` -/
 theorem triangle_product_formulas (a b c e g : ℝ) (p : Leaf → ℝ) (i : Fin 3) :
     pairProducts (lawCorrelation (triangleLaw a b c e g p)) i =
       pendantFactor p * ![a,e^2*triangleU a b c g*triangleV a b c g,
@@ -69,12 +77,14 @@ theorem triangle_product_formulas (a b c e g : ℝ) (p : Leaf → ℝ) (i : Fin 
   simp_rw [triangle_literal_correlations]
   fin_cases i <;> norm_num [triangleCorrelations, pendantFactor] <;> ring
 
+/-- `thm:collision` -/
 theorem correlation_swap_middle (L : Bit → Bit → Bit → Bit → ℝ) (i : Pair) :
     lawCorrelation (swapMiddleLaw L) i = lawCorrelation L (swapMiddlePair i) := by
   fin_cases i <;>
     norm_num [lawCorrelation, swapMiddleLaw, swapMiddlePair, pairs, Fin.sum_univ_succ] <;>
     ring
 
+/-- `thm:collision` -/
 theorem triangle_witness_correlations (i : Pair) :
     triangleWitnessCorrelations i = collisionCorrelations i := by
   unfold triangleWitnessCorrelations triangleWitnessLaw
@@ -83,6 +93,7 @@ theorem triangle_witness_correlations (i : Pair) :
     norm_num [triangleCorrelations, triangleU, triangleV,
       triangleWitnessPendants, collisionCorrelations]
 
+/-- `thm:collision` -/
 theorem sunlet_witness_correlations (i : Pair) :
     sunletWitnessCorrelations i = collisionCorrelations i := by
   unfold sunletWitnessCorrelations sunletWitnessLaw
@@ -92,16 +103,19 @@ theorem sunlet_witness_correlations (i : Pair) :
   rw [literal_correlation_formulas]
   fin_cases i <;> norm_num [correlations, swapMiddlePair, collisionCorrelations]
 
+/-- `thm:collision` -/
 theorem pair_summary_collision : triangleWitnessCorrelations = sunletWitnessCorrelations := by
   funext i
   rw [triangle_witness_correlations, sunlet_witness_correlations]
 
+/-- `thm:collision` -/
 theorem collision_products (i : Fin 3) :
     pairProducts triangleWitnessCorrelations i = ![(1/19600 : ℝ),1/784,1/784] i := by
   unfold pairProducts
   simp_rw [triangle_witness_correlations]
   fin_cases i <;> norm_num [collisionCorrelations]
 
+/-- `thm:collision` -/
 theorem collision_parameters_positive (i : Fin 10) :
     0 < collisionParameters i ∧ collisionParameters i < 1 := by
   fin_cases i <;> norm_num [collisionParameters]
@@ -111,6 +125,7 @@ theorem cfnKernel_pos {t : ℝ} (x y : Bit) (ht0 : 0 ≤ t) (ht1 : t < 1) :
   unfold cfnKernel
   split <;> linarith
 
+/-- `thm:collision` -/
 theorem triangle_witness_law_positive (s₀ s₁ s₂ s₃ : Bit) :
     0 < triangleWitnessLaw s₀ s₁ s₂ s₃ := by
   unfold triangleWitnessLaw triangleLaw
@@ -133,6 +148,7 @@ theorem triangle_witness_law_positive (s₀ s₁ s₂ s₃ : Bit) :
   have hg : (0:ℝ) < 1 - 1/2 := by norm_num
   positivity
 
+/-- `thm:collision` -/
 theorem sunlet_witness_law_positive (s₀ s₁ s₂ s₃ : Bit) :
     0 < sunletWitnessLaw s₀ s₁ s₂ s₃ := by
   unfold sunletWitnessLaw swapMiddleLaw mixtureLaw tree1Law tree2Law
@@ -187,7 +203,7 @@ theorem marginal_of_moments (L : JointLaw) (r : Pair) (x y : Bit)
   rw [ht, hf, hf] at he
   fin_cases x <;> fin_cases y <;> norm_num [cfnKernel, bitSign] at * <;> linarith
 
-/-- The literal pair marginals agree at the collision. -/
+/-- `thm:collision` The literal pair marginals agree at the collision. -/
 theorem collision_pair_marginals (i : Pair) (x y : Bit) :
     lawPairMarginal triangleWitnessLaw i x y =
       (1/2 : ℝ)*cfnKernel (collisionCorrelations i) x y ∧
@@ -210,9 +226,9 @@ theorem collision_pair_marginals (i : Pair) (x y : Bit) :
     · intro j
       unfold sunletWitnessLaw
       rw [first_swap_middle, observe_first_eq]
-      fin_cases j <;> norm_num [observe_mixture, response, bitSign, cfnKernel, Fin.sum_univ_two] <;> ring
+      fin_cases j <;> norm_num [observe_mixture, response, bitSign, cfnKernel, Fin.sum_univ_two]
 
-/-- This excludes exact decoding from the population vector. It makes no
+/-- `thm:collision` This excludes exact decoding from the population vector. It makes no
     assertion about methods using the full site law or sampling fluctuations. -/
 theorem no_pair_summary_decoder {Y : Type*} (f : (Pair → ℝ) → Y)
     {triangleLabel cycleLabel : Y} (h : triangleLabel ≠ cycleLabel) :
@@ -225,25 +241,28 @@ theorem no_pair_summary_decoder {Y : Type*} (f : (Pair → ℝ) → Y)
     _ = f sunletWitnessCorrelations := congrArg f pair_summary_collision
     _ = cycleLabel := hc
 
-/-- The corresponding uniform-root JC pair kernels agree. The standard
+/-- `thm:collision` The corresponding uniform-root JC pair kernels agree. The standard
     path-composition and mixture bridge is `jc_kernel_composition` and
-    `jc_kernel_mixture`; no graph-indexed JC site law is defined here. -/
+    `jc_kernel_mixture`. -/
 theorem jc_pair_marginal_collision (i : Pair) (x y : DNABase) :
     (1/4 : ℝ)*jcKernel (triangleWitnessCorrelations i) x y =
       (1/4 : ℝ)*jcKernel (sunletWitnessCorrelations i) x y := by
   rw [triangle_witness_correlations, sunlet_witness_correlations]
 
+/-- `thm:collision` -/
 theorem triangle_fourth_moment (a b c e g : ℝ) (p : Leaf → ℝ) :
     fourMoment (triangleLaw a b c e g p) = pendantFactor p*a := by
   rw [observe_four_eq, observe_triangle]
-  norm_num [response, bitSign, cfnKernel, pendantFactor, Fin.sum_univ_two] <;> ring
+  norm_num [response, bitSign, cfnKernel, pendantFactor, Fin.sum_univ_two]; ring
 
+/-- `thm:collision` -/
 theorem triangle_fourth_is_cherry_product (a b c e g : ℝ) (p : Leaf → ℝ) :
     fourMoment (triangleLaw a b c e g p) =
       pairProducts (lawCorrelation (triangleLaw a b c e g p)) 0 := by
   rw [triangle_fourth_moment, triangle_product_formulas]
   norm_num
 
+/-- `thm:collision` -/
 theorem triangle_parity_score_nonpositive (a b c e g : ℝ) (p : Leaf → ℝ) :
     parityScore (fourMoment (triangleLaw a b c e g p))
       (pairProducts (lawCorrelation (triangleLaw a b c e g p)) 0)
@@ -252,10 +271,12 @@ theorem triangle_parity_score_nonpositive (a b c e g : ℝ) (p : Leaf → ℝ) :
   apply matched_product_score_nonpositive
   exact Or.inl (triangle_fourth_is_cherry_product a b c e g p)
 
+/-- `thm:collision` -/
 theorem fourth_swap_middle (L : Bit → Bit → Bit → Bit → ℝ) :
     fourMoment (swapMiddleLaw L) = fourMoment L := by
-  norm_num [fourMoment, siteSign, bitSign, swapMiddleLaw, Fin.sum_univ_succ] <;> ring
+  norm_num [fourMoment, siteSign, bitSign, swapMiddleLaw, Fin.sum_univ_succ]; ring
 
+/-- `thm:collision` -/
 theorem collision_fourth_moments :
     fourMoment triangleWitnessLaw = 1/19600 ∧ fourMoment sunletWitnessLaw = 1/400 := by
   constructor
@@ -266,7 +287,7 @@ theorem collision_fourth_moments :
     rw [fourth_swap_middle, literal_fourth_formula]
     norm_num [pendantFactor, fourthCore]
 
-/-- The collision concerns pair summaries; its full site laws are distinct. -/
+/-- `thm:collision` The collision concerns pair summaries. The full site laws are distinct. -/
 theorem collision_site_laws_differ : triangleWitnessLaw ≠ sunletWitnessLaw := by
   intro h
   have hm := congrArg fourMoment h

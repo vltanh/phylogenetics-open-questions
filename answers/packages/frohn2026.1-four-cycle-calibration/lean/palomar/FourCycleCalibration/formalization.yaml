@@ -1,10 +1,10 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
-  name: Population failure and calibration of the DC quartet classifier
-  description: Lean formalization of the CFN quartet decision region, a strict failure family, calibrated
-    pair-gap and fourth-moment certificates, triangle collisions, a finite error bound, conditional concentration
-    transfers and DNA kernel identities. The answer to frohn2026.1 is partial.
+  name: Sequence length for dyadic closure on level-1 networks under DNA substitution models
+  description: Finite-sample DNA character tests for a dyadic-closure scan, including mixed-character
+    separation at occupied triangles. Local CFN counterexamples distinguish errors of a distance-gap classifier
+    from full-law nonidentifiability.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -18,11 +18,11 @@ classification:
   - 92D15
   - 62F12
 sources:
-- title: Population failure and calibration of the DC quartet classifier
+- title: Sequence length for dyadic closure on level-1 networks under DNA substitution models
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  location: docs/paper.tex in this directory
+  location: docs/paper.tex in the package root
   relationship: other
   note: The manuscript gives the model assumptions and relates the formal statements to the classifier
     and network profiles.
@@ -38,7 +38,8 @@ sources:
   type: article
   location: Annals of Combinatorics (2026)
   relationship: background
-  note: Literal Algorithm 2 and Proposition 5.4 are audited; Discussion asks about DNA models.
+  note: The discussion asks for DNA substitution models. Theorems on dyadic closure and reduced graph
+    identification supply the graph assumptions of the prefix decoder.
   author_endorsement: not-contacted
 - title: Probability Inequalities for Sums of Bounded Random Variables
   authors:
@@ -47,7 +48,8 @@ sources:
   type: article
   location: Journal of the American Statistical Association 58 (1963), 13–30
   relationship: background
-  note: Six or seven concentration premises are external; only the finite union-bound transfers are formalized.
+  note: The local binary certificates take fixed-coordinate tail bounds as inputs. The global DNA bound
+    uses the Mathlib bounded-variable concentration theorem.
 - title: Statistical tests to identify appropriate types of nucleotide sequence recoding in molecular
     phylogenetics
   authors:
@@ -59,7 +61,7 @@ sources:
   type: article
   location: BMC Bioinformatics 15 (2014), S8
   relationship: background
-  note: Recoding and lumpability are established background; no novelty claim for binary lumping.
+  note: Background on nucleotide recoding and lumpability.
 - title: The Pfaffian Structure of CFN Phylogenetic Networks
   authors:
   - Joseph Cummings
@@ -69,10 +71,9 @@ sources:
   - Ikenna Nometa
   id: doi:10.1007/s00285-025-02330-w
   type: article
-  location: Journal of Mathematical Biology 92:21 (2026); online 24 December 2025
+  location: Journal of Mathematical Biology 92, article 21 (2026)
   relationship: background
-  note: Four-leaf Fourier identity is known background; see Examples 2.8/3.2 in arXiv:2312.07450v2. Re-verified
-    here for calibration, not claimed as novel.
+  note: Background on four-leaf Fourier identities for CFN sunlets.
 - title: Semialgebraic Conditions for Identifying Triangles in Phylogenetic Networks
   authors:
   - Bryan Currie
@@ -89,8 +90,7 @@ sources:
   type: article
   location: arXiv preprint (2026)
   relationship: background
-  note: Adjacent prior work on full-distribution JC triangle orientation; the present collision concerns
-    exact pairwise population summaries.
+  note: Results on orientation of JC triangles. The target of dyadic reconstruction suppresses triangles.
 - title: Phylogenetic Mixtures on a Single Tree Can Mimic a Tree of Another Topology
   authors:
   - Frederick A. Matsen
@@ -103,13 +103,10 @@ sources:
     positive single-triangle construction and its consequence for the source model.
 related_formalizations: []
 status:
-  scope: Lean verifies the finite CFN four-cycle and triangle laws, pairwise collision, triangle-star
-    criterion, positive-star ambiguity, finite alignment likelihood equality and common-law error bound.
-    The full-law obstruction is nongeneric and specific to CFN. The triangle and four-cycle have equal
-    pair marginals but distinct full laws. The certificates require structural promises and allow inconclusive
-    output. Coordinate concentration bounds are explicit premises. The paper explains graph profile reduction
-    and common-subtree extension. General DNA, incomplete lineage sorting and global reconstruction questions
-    remain open.
+  scope: The finite CFN laws, phase classification, calibrated local certificates and collision families
+    are formalized. For DNA, Lean derives the switched-tree sign moment, representative width bound, signal
+    gaps from quartet factorizations, deterministic prefix selection, simultaneous sign concentration,
+    and a sufficient sample size conditional on the decoder assumptions.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -119,34 +116,33 @@ status:
 automation:
   methods:
   - method: agent
-    framework: OpenAI Codex
+    framework: Lean 4 and Python
     tool_setup: Mathematical and source review, exact computational checks, pinned Lake build, transitive
       axiom audit and local Comparator with Lean, NanoDa and verified Con-Ron.
-    prompting_notes: Choose untouched quartet/quintet network questions, obtain useful results, and package
-      one question per directory and PR.
-  notes: The axiom audit covers the proof library and Solution. Local Comparator accepts the Solution
-    against the independent Challenge.
+    prompting_notes: Review mathematical statements against the source and check their correspondence
+      with Lean and executable examples.
+  notes: The all-module axiom audit covers the library and the Solution. The local Comparator checks the
+    Solution against the independent Challenge.
 fidelity:
-  divergences: A triangle and a four-cycle agree in their pair marginals while their full laws differ.
-    Relabelled triangles can agree in their full CFN laws. The latter has an exact scalar star criterion,
-    positive construction for every positive star, arbitrary finite alignment likelihood equality and
-    generic finite normalized two-label risk lower bound. Generic identifiability, JC full-law equality,
-    arbitrary graph attachment, random-seed probability spaces, iid normalization machinery, Hoeffding,
-    and Python execution/runtime are outside the formalized model. The ordinary finite-product probability
-    interpretation and displayed-tree graph reductions are explained in the paper. Known Fourier invariants,
-    lumpability and mixture mimicking are credited.
+  divergences: The manuscript derives the premises of Shape from the branching cases of a tree of blobs.
+    Lean takes Shape as input to global_sequence, with decoder soundness and representative sufficiency,
+    moment means and independence, and the representative lower bound. Separate lemmas handle displayed-tree
+    sign products, the representative bound and the local signal inequalities. Graph reduction, realization
+    of the measurement model, dyadic closure, common-subtree extension, randomized seed averaging, asymptotics
+    and Python execution are outside the formalization. The local binary risk transfer uses supplied coordinate
+    tails.
 review:
   status: AI reviewed and Lean verified
   reviewers:
-  - Independent automated mathematical and source review
-  notes: The review covers the classifier branches, finite-state expansions, strict failure family, structural
-    promises, parity certificates and positive-star construction. The build, axiom audit and local Comparator
-    checks pass. The formal risk transfer assumes coordinate tail bounds.
+  - Automated mathematical self-review
+  notes: Source and mathematical review cover the local classification and collisions, the mixed contrast
+    in both port orders, confidence calibration, the decoder assumptions and the scope of graph reconstruction.
+    Lean, the axiom audit and local Comparator pass.
 alignment:
   namespace: FourCycleCalibrationChallenge
   verification_status: Lean verified
   statements:
-  - source: 'Lemma 1: literal finite law and pair products'
+  - source: lem:model
     lean:
     - kernel_nonnegative
     - root_on_ab_identity
@@ -157,7 +153,7 @@ alignment:
     - product_gap_identities
     - positive_cycle_products
     - mixture_law_nonnegative
-  - source: 'Theorem 2: complete population phase classification'
+  - source: thm:phase
     lean:
     - gap_comparisons
     - complete_cycle_region
@@ -167,14 +163,14 @@ alignment:
     - source_tree_call
     - source_treeX_call
     - source_tie_call
-  - source: 'Theorem 3: strict-failure family and exact witness'
+  - source: thm:failure
     lean:
     - symmetric_identities
     - symmetric_phase
     - uniform_failure_family
     - exact_wrong_tree_witness
     - witness_algorithm_output
-  - source: 'Lemma 4: deterministic perturbation bounds'
+  - source: lem:error
     lean:
     - bounded_product_error
     - correlation_error_from_hamming
@@ -182,7 +178,7 @@ alignment:
     - minimum_error
     - middle_error
     - cycle_gap_error
-  - source: 'Theorem 5: calibrated local cycle certificate'
+  - source: thm:repair
     lean:
     - ordered_cycle_gap
     - scaled_cycle_gap
@@ -191,13 +187,13 @@ alignment:
     - repair_excluded_pair
     - repair_certified_pair
     - repair_tree_split
-  - source: 'Proposition 6: conditional finite six/seven-event risk transfers'
+  - source: prop:risk
     lean:
     - finite_six_event_bound
     - concentration_transfer
     - finite_index_event_bound
     - parity_concentration_transfer
-  - source: 'Proposition 7: binary lumping and JC distance identities'
+  - source: prop:dna
     lean:
     - k3_character_lumping
     - uniform_character_pushforward
@@ -210,7 +206,7 @@ alignment:
     - jc_distance_sum_products
     - jc_gap_scaling
     - jc_gap_comparisons
-  - source: 'Theorem 8: explicit positive pairwise collision and its exact-decoder obstruction'
+  - source: thm:collision
     lean:
     - triangle_literal_normalization
     - triangle_law_nonnegative
@@ -233,7 +229,7 @@ alignment:
     - fourth_swap_middle
     - collision_fourth_moments
     - collision_site_laws_differ
-  - source: 'Theorem 9: known Fourier identity and calibrated fourth-moment certificate'
+  - source: thm:parity
     lean:
     - fourth_probability_identity
     - literal_fourth_formula
@@ -244,8 +240,7 @@ alignment:
     - maximum_error
     - parity_score_error
     - parity_certificate
-  - source: 'Theorem 10: exact star criterion, positive-star full-CFN collision family, finite alignment
-      equality and common-law risk lower bound'
+  - source: thm:fullcollision
     lean:
     - star_normalization
     - triangle_star_difference
@@ -266,5 +261,35 @@ alignment:
     - full_collision_alignment_likelihood
     - two_label_success_bound
     - two_label_error_lower_bound
+  - source: lem:balanced
+    lean:
+    - sign_multiplicative
+    - displayed_moment
+    - representative_width
+  - source: lem:scores
+    lean:
+    - crossing_signal
+    - cycle_signal
+    - cycle_budget
+  - source: thm:mixed
+    lean:
+    - mixed_bridge_zero
+    - mixed_endpoint
+    - triangle_signal
+    - triangle_budget
+    - shape_margin
+  - source: lem:estimation
+    lean:
+    - empirical_log_bound
+    - mixed_error
+    - margin_identifies
+    - reliable_width
+  - source: thm:global
+    lean:
+    - correct_prefix
+    - all_moments_tail
+    - global_sequence
+    - sufficient_sites
+    - calibrated_sequence
 acknowledgements: Lean 4, Mathlib, the source authors, and established concentration and phylogenetic
   recoding literature.

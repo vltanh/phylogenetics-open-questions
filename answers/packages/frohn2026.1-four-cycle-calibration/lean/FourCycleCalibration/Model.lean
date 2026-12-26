@@ -1,6 +1,9 @@
-import FourCycleCalibration.ParityDefs
+module
 
-noncomputable section
+public import FourCycleCalibration.ParityDefs
+
+@[expose] public noncomputable section
+
 set_option autoImplicit false
 set_option maxHeartbeats 3000000
 
@@ -82,13 +85,14 @@ theorem observe_mixture (r s t v : Bool) (a b c d g : ℝ) (p : Leaf → ℝ) :
   rw [he]
   simp only [map_add, map_smul, map_sum, smul_eq_mul, observe_emit]
 
+/-- `lem:model` -/
 theorem kernel_nonnegative {t : ℝ} (ht : 0 ≤ t) (ht' : t ≤ 1) (x y : Bit) :
     0 ≤ cfnKernel t x y := by
   have hs : 0 ≤ 1-t := sub_nonneg.mpr ht'
   unfold cfnKernel
   split_ifs <;> positivity
 
-/-- Summing the uniform root inserted on AB gives the displayed-tree edge
+/-- `lem:model` Summing the uniform root inserted on AB gives the displayed-tree edge
 with fidelity `s*t`. This is the exact finite-state root-placement identity. -/
 theorem root_on_ab_identity (s t : ℝ) (x y : Bit) :
     (∑ r : Bit, (1/2 : ℝ)*cfnKernel s r x*cfnKernel t r y) =
@@ -96,12 +100,14 @@ theorem root_on_ab_identity (s t : ℝ) (x y : Bit) :
   fin_cases x <;> fin_cases y <;>
     norm_num [cfnKernel, Fin.sum_univ_succ] <;> ring
 
+/-- `lem:model` -/
 theorem literal_normalization (a b c d g : ℝ) (p : Leaf → ℝ) :
     (∑ s₀ : Bit, ∑ s₁ : Bit, ∑ s₂ : Bit, ∑ s₃ : Bit,
       mixtureLaw a b c d g p s₀ s₁ s₂ s₃) = 1 := by
   rw [observe_total_eq (mixtureLaw a b c d g p), observe_mixture]
-  norm_num [response, cfnKernel, Fin.sum_univ_two] <;> ring
+  norm_num [response, cfnKernel, Fin.sum_univ_two]; ring
 
+/-- `lem:model` -/
 theorem literal_correlation_formulas (a b c d g : ℝ) (p : Leaf → ℝ) (i : Pair) :
     literalCorrelation a b c d g p i = correlations a b c d g p i := by
   unfold literalCorrelation
@@ -109,6 +115,7 @@ theorem literal_correlation_formulas (a b c d g : ℝ) (p : Leaf → ℝ) (i : P
   fin_cases i <;> norm_num [observePair, correlations, observe_mixture, response, bitSign,
     cfnKernel, Fin.sum_univ_two] <;> ring
 
+/-- `lem:model` -/
 theorem literal_product_formulas (a b c d g : ℝ) (p : Leaf → ℝ) (i : Fin 3) :
     pairProducts (literalCorrelation a b c d g p) i =
       pendantFactor p * ![X a b c d g,Y a b c d g,Z a b c d g] i := by
@@ -116,7 +123,7 @@ theorem literal_product_formulas (a b c d g : ℝ) (p : Leaf → ℝ) (i : Fin 3
   simp_rw [literal_correlation_formulas]
   fin_cases i <;> norm_num [pairProducts, correlations, pendantFactor, X, Y, Z] <;> ring
 
-/-- At the ordinary displayed-tree endpoint, the two cross-split products
+/-- `lem:model` At the ordinary displayed-tree endpoint, the two cross-split products
 coincide. Suppressing A and D leaves internal fidelity `b`. -/
 theorem ordinary_tree_product_formula (a b c d : ℝ) (p : Leaf → ℝ) (i : Fin 3) :
     pairProducts (literalCorrelation a b c d 1 p) i =
@@ -124,11 +131,13 @@ theorem ordinary_tree_product_formula (a b c d : ℝ) (p : Leaf → ℝ) (i : Fi
   rw [literal_product_formulas]
   fin_cases i <;> norm_num [X,Y,Z] <;> ring
 
+/-- `lem:model` -/
 theorem product_gap_identities (a b c d g : ℝ) :
     X a b c d g-Z a b c d g = g*a*c*(1-b^2) ∧
     Y a b c d g-Z a b c d g = (1-g)*b*d*(1-a^2) := by
   constructor <;> simp only [X, Y, Z] <;> ring
 
+/-- `lem:model` -/
 theorem positive_cycle_products {a b c d g : ℝ}
     (ha : 0 < a) (ha' : a < 1) (hb : 0 < b) (hb' : b < 1)
     (hc : 0 < c) (hd : 0 < d) (hg : 0 < g) (hg' : g < 1) :
@@ -143,6 +152,7 @@ theorem positive_cycle_products {a b c d g : ℝ}
   have hy' : 0 < (1-g)*b*d*(1-a^2) := by positivity
   exact ⟨hz,by linarith,by linarith⟩
 
+/-- `lem:model` -/
 theorem mixture_law_nonnegative {a b c d g : ℝ} (p : Leaf → ℝ)
     (ha : 0 ≤ a) (ha' : a ≤ 1) (hb : 0 ≤ b) (hb' : b ≤ 1)
     (hc : 0 ≤ c) (hc' : c ≤ 1) (hd : 0 ≤ d) (hd' : d ≤ 1)

@@ -1,15 +1,7 @@
-# Research and verification status
+# Review scope
 
-| Item | Status | Scope |
-| --- | --- | --- |
-| Catalogue question `frohn2026.1` | **Partial** | General DNA-model, ILS and restricted-class global reconstruction guarantees remain open. |
-| Scoped mathematical results | **AI reviewed** | Population decision region for a positive CFN four-cycle, calibrated certificates, pairwise collision and positive full-CFN-law ambiguity. |
-| Lean proofs | **Verified** | The pinned Lake build and transitive axiom audit pass for the library and Solution. |
-| Exact checks | **Passed** | Finite CFN/DNA laws, positive rooted witnesses, pairwise marginals, star realizations, finite alignment likelihoods and deterministic perturbations. |
-| Local Comparator | **Passed** | The independent Challenge and Solution match under Lean, NanoDa and verified Con-Ron. |
+**AI reviewed and Lean verified.** The [manuscript](docs/paper.pdf) gives a global sequence-length guarantee for a calibrated dyadic-closure procedure under independent-site DNA substitution. It covers binary level-1 networks with positive nontrivial character fidelities and the stated ordinary-edge and inheritance bounds.
 
-The two collisions have different scopes. The triangle/four-cycle pair agrees only in its population pairwise summaries; its full site laws differ. The triangle/relabeled-triangle family agrees in its complete CFN site law and every finite iid alignment likelihood. Every positive quartet-star law has such positive triangle realizations with different quartet profiles. This gives an error lower bound of one half for at least one of two indistinguishable models under any finite normalized common outcome law.
+The [Lean theorem](lean/FourCycleCalibration/Sampling.lean) proves the statistical implication for a prefix decoder. Its inputs include the quartet factorization, representative widths, independence and expectations of sign measurements, and the dyadic decoder properties. The [proof map](docs/FORMALIZATION.md) separates these hypotheses from the supporting Lean results and the graph arguments.
 
-The full-law result is a nongeneric CFN obstruction. It does not establish generic nonidentifiability or a full-law collision for JC, K2P or K3P. Known Fourier identities, binary recoding and CFN mixture mimicking are credited to prior work.
-
-The certificates retain their structural promises and can return an inconclusive outcome. General graph attachment, probabilistic transport, iid normalization and the derivation of Hoeffding bounds lie outside the formalization.
+The local Comparator accepts the Solution with Lean, NanoDa and verified Con-Ron. The [verification instructions](VERIFICATION.md) describe the executable tests and the declaration audit. The implementation uses rational arithmetic for the finite examples and floating point for log contrasts.

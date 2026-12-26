@@ -5,22 +5,26 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newcommand{\Prb}{\mathbb P}
-\title{Population failure and margin calibration for the dyadic-closure quartet classifier}
+\title{Sequence length for dyadic closure on level-1 networks under DNA substitution models}
 \author{Research directed by The-Anh Vu-Le}
-\date{29 November 2026}
+\date{}
 \setlength{\emergencystretch}{2em}
 \begin{document}
 \maketitle
 \begin{abstract}
-Frohn et al. (2026) ask to extend their sequence-length analysis from CFN to DNA substitution models. Before transferring that analysis, we examine its local quartet classifier. We give its complete population decision region on an arbitrary positive CFN four-cycle, an exact positive-edge counterexample, and an infinite strict-failure family. The error persists under Jukes--Cantor corrected distances. A local repair uses the difference between the middle and smallest correlation products. An exact positive triangle and four-cycle have identical pairwise marginals but different quartet profiles, showing why that repair requires a structural promise. Adding the known fourth-order CFN invariant gives a calibrated certificate on the expanded tree/triangle/four-cycle class. Separately, two positive triangles with different singleton profiles have the same complete CFN site law, giving an exact nongeneric obstruction to universal profile recovery. Absence of either certificate remains inconclusive. We prove deterministic perturbation bounds and finite union-bound transfers conditional on six or seven standard Hoeffding premises. Standard binary character lumping explains the scope of fixed-projection DNA applications. The broad model-extension question remains \textbf{Partial}. Lean verifies the local population inequalities, collision laws and conditional error bounds. Global network reconstruction remains open.
+An exact positive four-cycle puts the distance-gap rule of Frohn et al.\ in its wrong-tree region under both CFN and Jukes–Cantor evolution. Furthermore, distinct positive CFN triangles realize the same full site law and different quartet splits. We give a dyadic-closure algorithm for Jukes–Cantor and the Kimura two- and three-parameter models. A contrast of mixed DNA characters separates false splits even when each binary projection gives a star law. For independent sites and independent inheritance, explicit edge and inheritance bounds yield a sufficient length of order $\ell^{-2D-2L+4}\log(n/\delta)$ for fixed upper fidelity and inheritance margins. Here $\ell$ bounds the character fidelities below, $L$ bounds cycle size, and $D$ measures the span of representative quartets. With probability at least $1-\delta$ the algorithm recovers the reduced network of Frohn et al., including the hybrid locations on cycles of length at least five. The guarantee allows multiple blobs, triangles and parallel edges.
 \end{abstract}
 
-\section{Source rule and the question being addressed}
-The discussion of Frohn et al.\ \cite{frohn} asks for extensions from CFN to JC, K2P, K3P, or possibly incomplete lineage sorting. Their Algorithm~2 (L1QPC), in the published PDF on p.~22, first orders the three four-point distance sums as
-\[ S_1\le S_2\le S_3,\qquad \Delta_1=S_2-S_1,\quad \Delta_2=S_3-S_2. \]
-It returns the cycle profile if $\Delta_1<\Delta_2$, the singleton tree profile corresponding to $S_1$ if $\Delta_1>\Delta_2$, and \emph{all three trivial profiles} if equality holds. The last case is an incompatible collection, not an unresolved quartet. The order and all three branches were checked against the published algorithm image and PDF, and the arXiv version.
+\section{The reconstruction problem}
+The discussion of Frohn et al.\ \cite{frohn} asks about extending the CFN sequence-length analysis to Jukes–Cantor (JC), Kimura two-parameter (K2P), Kimura three-parameter (K3P) or incomplete lineage sorting. We treat the substitution models with independent inheritance at each site. The network is binary and level~1, so its cycles are vertex-disjoint. A switching retains one incoming edge at each hybrid. A quartet profile records the set of unrooted splits displayed by the switchings on four specified leaves. A singleton is written $ab\mid cd$. The cyclic profile $(abcd)$ contains $ab\mid cd$ and $ad\mid bc$, omitting $ac\mid bd$. The target $\widetilde N$ in Proposition~2.5 of \cite{frohn} is semi-directed. Suppress the root and the cycles of length two or three, and forget the hybrid location in each four-cycle. Suppressing a cycle contracts it to a vertex and suppresses any resulting degree-two vertex.
 
-For CFN, the empirical distance is $-\tfrac12\log(1-2\widehat h_{ij})$, with $\widehat h_{ij}$ the observed Hamming proportion. We analyze the actual population limit under independent per-site inheritance choices. A population error cannot be removed by providing a longer alignment. Our primary claim concerns the local classifier and the fixed-quartet error assertion in Proposition~5.4 of the source. We do not infer a global asymptotic failure theorem merely by holding $n=4$ fixed.
+Theorem~\ref{thm:global} gives the DNA guarantee. It uses the dyadic inference rules of \cite{frohn} with a different quartet statistic and a scan ordered by empirical character moments. The local examples explain both choices. The full CFN collision of Theorem~\ref{thm:fullcollision} identifies a separate obstruction to a universal CFN bound. We do not model incomplete lineage sorting.
+
+\subsection{The distance rule}
+Their Algorithm~2 (L1QPC) on p.~22 orders the four-point distance sums as
+\[ S_1\le S_2\le S_3,\qquad \Delta_1=S_2-S_1,\quad \Delta_2=S_3-S_2. \]
+It returns a cycle excluding the pairing for $S_3$ if $\Delta_1<\Delta_2$, the singleton tree profile for $S_1$ if $\Delta_1>\Delta_2$, and all three singleton profiles on equality. The last case gives an incompatible collection.
+For CFN the empirical distance is $-\tfrac12\log(1-2\widehat h_{ij})$, with $\widehat h_{ij}$ the observed Hamming proportion.
 
 \section{A literal positive four-cycle model}
 Use the cycle $A-B-C-D-A$, with leaf $0,1,2,3$ attached respectively to $A,B,C,D$. Vertex $D$ is the reticulation. Its incoming edge $CD$ is chosen with probability $g$, and $AD$ with probability $1-g$. Let their edge fidelities, in cycle order, be
@@ -35,9 +39,9 @@ The binary kernel is $K_\theta(u,v)=(1+\theta)/2$ if $u=v$ and $(1-\theta)/2$ ot
  K_a(u_1,u_0)K_b(u_1,u_2)K_d(u_0,u_3)\prod_{i=0}^3K_{p_i}(u_i,s_i),\\
  L(s)&=gL_1(s)+(1-g)L_2(s).
 \end{align*}
-This is also a binary rooted LSA-network model: insert a root on $AB$, replace $a$ by two positive fidelities $s,t$ with $st=a$, and orient the two root branches toward $A,B$, then $B\to C\to D$ and $A\to D$. The root is the LSA because leaves at both $A$ and $B$ have distinct root branches. The exact identity
+To realize the model by a rooted binary network, insert a root on $AB$, replace $a$ by two positive fidelities $s,t$ with $st=a$, and orient the two root branches toward $A,B$, then $B\to C\to D$ and $A\to D$. The root is the lowest stable ancestor of the leaves because leaves at both $A$ and $B$ have distinct root branches. The exact identity
 \[\sum_{r=0}^1\tfrac12K_s(r,u)K_t(r,v)=\tfrac12K_{st}(v,u)\]
-recovers the displayed laws above after marginalizing the root. Thus rooting at $B$ in the calculation does not impose a nonbinary root on the generating network.
+recovers the displayed laws above after marginalizing the root.
 
 \begin{lemma}\label{lem:model}
 The law $L$ is nonnegative and normalized. Its six correlations $\rho_{ij}=1-2\Prb(s_i\ne s_j)$ are
@@ -59,7 +63,7 @@ The three correlation products for the pairings $01\mid23$, $03\mid12$, $02\mid1
 \]
 \end{lemma}
 \begin{proof}
-Each kernel has nonnegative entries and row sum one; the same is true of the tree laws and their convex mixture. Expanding the finite sums with sign $+1$ for equal leaf states and $-1$ for unequal states gives the six formulas. Multiplication gives $PX,PY,PZ$ and the two displayed differences. The Lean proof evaluates the constant binary character to normalize the law and sums out the root to obtain the root-marginal identity.
+Each kernel has nonnegative entries and row sum one. The tree laws and their convex mixture are therefore normalized and nonnegative. Expanding the finite sums with sign $+1$ for equal leaf states and $-1$ for unequal states gives the six formulas. Multiplication gives $PX,PY,PZ$ and the two displayed differences. The Lean proof evaluates the constant binary character to normalize the law and sums out the root to obtain the root-marginal identity.
 \end{proof}
 
 \section{Complete population decision region}
@@ -69,18 +73,18 @@ Because $Z<\min(X,Y)$, the largest four-point distance sum always corresponds to
 \]
 
 \begin{theorem}\label{thm:phase}
-On every positive four-cycle above, the literal L1QPC population decision is completely characterized as follows:
+On every positive four-cycle above, the literal L1QPC population decision satisfies the following trichotomy.
 \begin{enumerate}
 \item It returns the correct cycle profile exactly when
 \[ \boxed{\quad X^2>YZ\quad\text{and}\quad Y^2>XZ.\quad} \]
 Equivalently, $m^2>MZ$.
-\item If $m^2<MZ$, it returns a singleton tree profile: $03\mid12$ when $X<Y$, and $01\mid23$ when $Y<X$.
+\item If $m^2<MZ$, it returns a singleton tree profile, $03\mid12$ when $X<Y$, and $01\mid23$ when $Y<X$.
 \item If $m^2=MZ$, it inserts all three trivial profiles.
 \end{enumerate}
 The phase boundaries do not depend on the pendant fidelities.
 \end{theorem}
 \begin{proof}
-The logarithm is strictly increasing on positive numbers, so $\Delta_1<\Delta_2$ is equivalent to $MZ<m^2$; reversing the inequality or replacing it by equality gives the other branches. If $X\le Y$, the inequality is $YZ<X^2$, which also implies $XZ<Y^2$ because $Z>0$ and $X\le Y$. The other ordering is symmetric. A strict tree branch cannot have $X=Y$, since then $Z<X$ would give $MZ<m^2$. Multiplication of all three products by $P>0$ preserves every comparison. This establishes the actual algorithmic branches, including the equality case.
+The logarithm is strictly increasing on positive numbers, so $\Delta_1<\Delta_2$ is equivalent to $MZ<m^2$. Reversing the inequality or replacing it by equality gives the other branches. If $X\le Y$, the inequality is $YZ<X^2$, which also implies $XZ<Y^2$ because $Z>0$ and $X\le Y$. The other ordering is symmetric. A strict tree branch cannot have $X=Y$, since then $Z<X$ would give $MZ<m^2$. Multiplication of all three products by $P>0$ preserves every comparison. This establishes the actual algorithmic branches, including the equality case.
 \end{proof}
 
 \begin{theorem}\label{thm:failure}
@@ -97,7 +101,7 @@ An exact witness has every cycle and pendant fidelity $1/2$ and $g=1/10$. At wid
 so the source returns only $03\mid12$ although the true profile contains both $01\mid23$ and $03\mid12$.
 \end{theorem}
 \begin{proof}
-Direct substitution gives
+Substitution in Lemma~\ref{lem:model} gives
 \[
  X=qr\{g+(1-g)q^2\},\quad Y=qr\{(1-g)+gq^2\},\quad Z=q^3r,
 \]
@@ -114,12 +118,12 @@ At the witness, the six actual correlations, in order $01,02,03,12,13,23$, are
 \[
  (1/8,\ 1/16,\ 37/320,\ 1/8,\ 1/16,\ 13/320).
 \]
-The decision inequality is the exact integer comparison $13^2<37\cdot10$. The positive root split $s=2/3,t=3/4$ realizes $a=1/2$, so all rooted edges can also have strictly positive mutation. All ordering and decision inequalities at the witness are strict polynomial inequalities; they therefore persist in a neighborhood of its full parameter vector, including perturbations breaking $a=b$ or $c=d$. No equality or zero-length degeneracy causes the failure.
+The decision inequality is the exact integer comparison $13^2<37\cdot10$. The positive root split $s=2/3,t=3/4$ realizes $a=1/2$, so all rooted edges can also have strictly positive mutation. All ordering and decision inequalities at the witness are strict polynomial inequalities. They therefore persist in a neighborhood of its full parameter vector, including perturbations breaking $a=b$ or $c=d$. No equality or zero-length degeneracy causes the failure.
 \end{proof}
-The interval $0<g\le1/2$ loses no symmetric-family cases: interchange the two inheritance choices to replace $g$ by $1-g$. For $g\ge1/3$ in the displayed half-interval, $H>0$. For $g<1/3$, the exact threshold is equivalently $q^2<g^2/(1-3g+g^2)$ for a cycle call, with equality and reversal giving the other two cases.
+Exchanging the two choices replaces $g$ by $1-g$, so the interval $0<g\le1/2$ suffices. For $g\ge1/3$ in the displayed half-interval, $H>0$. For $g<1/3$, the exact threshold is equivalently $q^2<g^2/(1-3g+g^2)$ for a cycle call, with equality and reversal giving the other two cases.
 
 \section{A local repair with an explicit inconclusive outcome}
-The unique largest distance sum already distinguishes a positive four-cycle from an ordinary quartet tree at the population level. It is more convenient to work without logarithms. For any three real products $w_1,w_2,w_3$, let
+The unique largest distance sum distinguishes a positive four-cycle from an ordinary quartet tree at the population level. It is more convenient to work without logarithms. For any three real products $w_1,w_2,w_3$, let
 \[
  G(w)=\operatorname{middle}(w_1,w_2,w_3)-\min(w_1,w_2,w_3).
 \]
@@ -145,13 +149,13 @@ Minimum, maximum and middle order statistics are each Lipschitz with constant on
 \begin{theorem}\label{thm:repair}
 Under the local promise that the generating structure is an ordinary quartet tree or one positive four-cycle, use the rule
 \[
- \boxed{\quad G(\widehat w)>8\eta:\ \text{certify a cycle};
- \qquad G(\widehat w)\le8\eta:\ \text{inconclusive}.\quad}
+ \boxed{\quad G(\widehat w)>8\eta\ \Longrightarrow\ \text{certify a cycle}
+ \qquad G(\widehat w)\le8\eta\ \Longrightarrow\ \text{inconclusive}.\quad}
 \]
-On the error event of Lemma~\ref{lem:error}, no ordinary tree is certified as a cycle. Every positive certificate also identifies the excluded pairing through its unique smallest empirical product. Every positive four-cycle with true gap $G(w)>16\eta$ is certified. Independently of certification, its excluded pairing is recovered from the unique smallest empirical product whenever $G(w)>8\eta$. Conditional on the generating structure being an ordinary tree, its split is recovered from the largest empirical product whenever the true largest-minus-middle gap exceeds $8\eta$.
+On the accuracy event of Lemma~\ref{lem:error}, no ordinary tree is certified as a cycle. Every positive certificate also identifies the excluded pairing through its unique smallest empirical product. Every positive four-cycle with true gap $G(w)>16\eta$ is certified. Independently of certification, its excluded pairing is recovered from the unique smallest empirical product whenever $G(w)>8\eta$. Conditional on the generating structure being an ordinary tree, its split is recovered from the largest empirical product whenever the true largest-minus-middle gap exceeds $8\eta$.
 \end{theorem}
 \begin{proof}
-If the empirical gap exceeds $8\eta$, the true gap is positive. If the true gap exceeds $16\eta$, the empirical gap exceeds $8\eta$. A tree has true gap zero. For pairing recovery, the difference between two products changes by at most $8\eta$, so a strict ordering separated by more than that quantity persists in either direction. In particular, after labeling the observed minimum as $z$, an observed certificate gives $\min(x,y)-z>8\eta$, which forces both true competing products to exceed the true product at that same pairing. These are direct deterministic implications; they do not identify a tree from an inconclusive observation. In particular, a weakly inherited cycle can have an arbitrarily small minor gap while its top gap remains large.
+By Lemma~\ref{lem:error}, if the empirical gap exceeds $8\eta$, the true gap is positive. If the true gap exceeds $16\eta$, the empirical gap exceeds $8\eta$. A tree has true gap zero. For pairing recovery, the difference between two products changes by at most $8\eta$, so a strict ordering separated by more than that quantity persists in either direction. In particular, after labeling the observed minimum as $z$, an observed certificate gives $\min(x,y)-z>8\eta$, which forces both true competing products to exceed the true product at that same pairing. An inconclusive observation cannot identify a tree. In particular, a weakly inherited cycle can have an arbitrarily small minor gap while its top gap remains large.
 \end{proof}
 
 \begin{proposition}\label{prop:risk}
@@ -162,13 +166,13 @@ Let a finite outcome space have nonnegative masses $\mu$, and write $\Prb(E)=\su
 Then $\Prb(E)\le12e^{-2k\eta^2}$. With seven observables and seven corresponding premises, the same conclusion is $\Prb(E)\le14e^{-2k\eta^2}$. The six-observable version applies to each failure event excluded by Theorem~\ref{thm:repair} under its geometric hypotheses. The seventh observable used below is the frequency of odd four-leaf parity.
 \end{proposition}
 \begin{proof}
-Every outcome in $E$ lies in at least one coordinate-error event. Sum their nonnegative masses and use the assumed bounds. The Lean statements formalize this finite union-bound implication with six or seven tail inequalities as explicit assumptions; a generic finite-index union bound is also provided.
+Every outcome in $E$ lies in at least one coordinate-error event. Sum their nonnegative masses and use the assumed bounds. The tail inequalities in this proposition are explicit assumptions.
 \end{proof}
-For $k$ iid sites and a fixed pair, the mismatch indicators are bounded Bernoulli observations; Hoeffding's inequality \cite{hoeffding} supplies \eqref{eq:hoeffding-premise}. Pair errors need not be independent. Here $k\ge1$ is an integer and $0<\delta<1$ in the confidence application below. This use of Hoeffding is a cited external probabilistic theorem, not a new or kernel-checked result of this package. Choosing
+For $k$ iid sites and a fixed pair, the mismatch indicators are bounded Bernoulli observations. Hoeffding's inequality \cite{hoeffding} supplies \eqref{eq:hoeffding-premise}. Pair errors need not be independent. Here $k\ge1$ is an integer and $0<\delta<1$ in the confidence application below. Choosing
 \[
  \eta=\sqrt{\log(12/\delta)/(2k)}
 \]
-gives failure probability at most $\delta$ for the eligible conclusions. For example, cycle detection with fixed gap $g_*>0$ is sufficient when $k>128g_*^{-2}\log(12/\delta)$; conditional tree split recovery with top gap $v_*>0$ is sufficient when $k>32v_*^{-2}\log(12/\delta)$. These are local bounds. No short-quartet selection, multi-blob reduction, or global dyadic-closure reconstruction is proved here.
+gives failure probability at most $\delta$ for the eligible conclusions. For example, cycle detection with fixed gap $g_*>0$ is sufficient when $k>128g_*^{-2}\log(12/\delta)$. Conditional tree split recovery with top gap $v_*>0$ is sufficient when $k>32v_*^{-2}\log(12/\delta)$. These bounds concern a single quartet.
 
 \section{What transfers to DNA models}
 \begin{proposition}\label{prop:dna}
@@ -184,15 +188,15 @@ The uniform four-state root projects to a uniform binary root. For a JC kernel o
 Thus JC four-point gaps have the same strict order and equality cases as the corresponding CFN gaps, including the failure family of Theorem~\ref{thm:failure}.
 \end{proposition}
 \begin{proof}
-For each character, sum the four-state transition probabilities over the two destination states with a given binary image. The two sums depend only on the parent's binary image and give the displayed CFN kernel. There are two states in each root fiber. The finite identities include the parity character, not just the two coordinate projections. Substituting $w_0=(1+3\rho)/4$ and the other three weights $(1-\rho)/4$ yields the JC assertions. JC kernels compose by multiplication of fidelities and mix linearly in fidelity, so the path marginal on each displayed tree and the inherited mixture have the same correlation formulas as Lemma~\ref{lem:model}. The corrected distances and both gaps are multiplied by $3/2>0$.
+For each character, sum the four-state transition probabilities over the two destination states with a given binary image. The two sums depend only on the parent's binary image and give the displayed CFN kernel. There are two states in each root fiber. Substituting $w_0=(1+3\rho)/4$ and the other three weights $(1-\rho)/4$ yields the JC assertions. JC kernels compose by multiplication of fidelities and mix linearly in fidelity, so the path marginal on each displayed tree and the inherited mixture have the same correlation formulas as Lemma~\ref{lem:model}. The corrected distances and both gaps are multiplied by $3/2>0$.
 \end{proof}
-The edgewise lumping identity extends along any fixed displayed tree by summing hidden states, and commutes with the per-site inheritance mixture; these elementary probabilistic transport steps are stated here as model background. Lean verifies the finite kernel, root, composition, mixture and distance identities. General graph-indexed probability spaces lie outside this formalization. A fixed chosen character preserves the number of alignment columns and the inheritance parameter. For continuous-time K2P/K3P, or kernels with projected edge fidelities explicitly in $(0,1)$, the local CFN analysis applies to that character. A general discrete-time K3 matrix can have negative character fidelities, which is outside the positive-edge phase theorem.
+The edgewise lumping identity extends along any fixed displayed tree by summing hidden states, and commutes with the per-site inheritance mixture. Lean verifies the finite kernel, root, composition, mixture and distance identities. General graph-indexed probability spaces lie outside this formalization. A fixed chosen character preserves the number of alignment columns and the inheritance parameter. For continuous-time K2P/K3P, or kernels with projected edge fidelities explicitly in $(0,1)$, the local CFN analysis applies to that character. A general discrete-time K3 matrix can have negative character fidelities, which is outside the positive-edge phase theorem.
 
-The JC witness is already a submodel witness for K2P and K3P, so these larger classes cannot satisfy an unchanged universal guarantee for the literal source rule. This does not assert that every K2P/K3P correction formula equals the JC formula. For confidence calibration, choose the binary character before observing the data. A simultaneous search over all three characters needs a joint bound; the elementary union bound changes $12$ to $36$. We claim no novelty for binary recoding or strong lumpability itself; see, for example, the earlier lumpability study \cite{lumping}.
+JC is a submodel of K2P and K3P, so these larger classes cannot satisfy an unchanged universal guarantee for the literal source rule. This does not assert that every K2P/K3P correction formula equals the JC formula. For confidence calibration, choose the binary character before observing the data. Searching all projections simultaneously changes $12$ to $36$ by a union bound. For background on binary recoding and lumpability see \cite{lumping}.
 
 
 \section{A pairwise collision beyond the ordinary-tree promise}
-The promise in Theorem~\ref{thm:repair} cannot be replaced silently by the full positive level-1 class. Consider a triangle $A-B-C-A$ with reticulation $C$, followed by a single edge $C-H$ and the cherry $H\to\{2,3\}$. Leaves $0,1$ attach to $A,B$. Write $a,b,c$ for fidelities on $AB,BC,AC$, let $e$ be the fidelity on $CH$, and let $p_i$ be the four pendant fidelities. With probability $g$, the parent edge of $C$ is $BC$; otherwise it is $AC$. Put
+The promise in Theorem~\ref{thm:repair} cannot be replaced silently by the full positive level-1 class. Consider a triangle $A-B-C-A$ with reticulation $C$, followed by a single edge $C-H$ and the cherry $H\to\{2,3\}$. Leaves $0,1$ attach to $A,B$. Write $a,b,c$ for fidelities on $AB,BC,AC$, let $e$ be the fidelity on $CH$, and let $p_i$ be the four pendant fidelities. With probability $g$, the parent edge of $C$ is $BC$ and with probability $1-g$ it is $AC$. Put
 \[ U=gab+(1-g)c,\qquad V=gb+(1-g)ac. \]
 The literal law has the hidden-state summand
 \[
@@ -205,7 +209,7 @@ Sum over $u_0,u_1,u_2,h\in\{0,1\}$. For positive parameters this is a positive n
  (\rho_{01},\rho_{02},\rho_{03},\rho_{12},\rho_{13},\rho_{23})
  =(p_0p_1a,\ p_0ep_2U,\ p_0ep_3U,\ p_1ep_2V,\ p_1ep_3V,\ p_2p_3).
 \]
-Both choices of the parent of $C$ display the same quartet $01\mid23$: suppressing the intermediate vertices gives the cherry $2,3$ opposite leaves $0,1$. This is a tree quartet profile even though the generating network contains a triangle.
+Both choices of the parent of $C$ display the same quartet $01\mid23$ because suppressing the intermediate vertices gives the cherry $2,3$ opposite leaves $0,1$. This is a tree quartet profile even though the generating network contains a triangle.
 
 \begin{theorem}\label{thm:collision}
 There are two positive binary rooted level-1 CFN networks with different quartet profiles and exactly the same six population pairwise distributions. One has the triangle structure above with
@@ -217,27 +221,27 @@ The other is the four-cycle of Lemma~\ref{lem:model} with
 \[
  a=b=1/7,\quad c=d=7/25,\quad g=1/2,\quad p_i=1/2,
 \]
-followed by relabeling its old leaves $(0,2,1,3)$ as the new leaves $(0,1,2,3)$. Both have the exact correlation vector
+followed by relabeling its leaves $(0,2,1,3)$ as $(0,1,2,3)$. Both have the exact correlation vector
 \[
  \boxed{\quad(1/196,\ 1/28,\ 1/28,\ 1/28,\ 1/28,\ 1/100).\quad}
 \]
-The triangle profile is $\{01\mid23\}$; the four-cycle profile is $\{02\mid13,03\mid12\}$. Consequently no function of the exact population pairwise correlation vector can always recover the quartet profile throughout the full positive level-1 class. Their full four-leaf laws are different: their fourth sign moments are respectively $1/19600$ and $1/400$.
+The triangle profile is $\{01\mid23\}$. The four-cycle profile is $\{02\mid13,03\mid12\}$. Consequently no function of the exact population pairwise correlation vector can always recover the quartet profile throughout the full positive level-1 class. Their full four-leaf laws differ, with respective fourth sign moments $1/19600$ and $1/400$.
 \end{theorem}
 \begin{proof}
 Substitution in the literal correlation formulas gives the common vector. Every two-state pair marginal is the uniform-root kernel $\tfrac12K_{\rho_{ij}}$, as follows by expanding the two cell indicators in binary characters. Each first moment vanishes, leaving only the total mass and the pair correlation. For a binary rooted realization, split $AB$ into root fidelities $(1/12,1/12)$ in the triangle and $(1/2,2/7)$ in the four-cycle. The root-marginal identity from Lemma~\ref{lem:model} applies, and all rooted fidelities lie in $(0,1)$. The profile descriptions follow by deleting each possible parent edge and suppressing the resulting degree-two vertices. Relabeling the four-cycle maps its excluded pairing to $01\mid23$.
 
-Any decoder must assign the same answer to equal input vectors, whereas these two correct answers differ. The fourth sign moment is $\mathbb E[(-1)^{s_0+s_1+s_2+s_3}]$. Direct expansion gives $p_0p_1p_2p_3a$ for the triangle, and $P\{gac+(1-g)bd\}$ for the four-cycle. Relabeling does not change the fourfold product. At the witnesses these are $1/19600$ and $1/400$, proving the full laws differ.
+Any decoder must assign the same answer to equal input vectors, whereas these two correct answers differ. The fourth sign moment is $\mathbb E[(-1)^{s_0+s_1+s_2+s_3}]$. The fourth-moment calculation of Theorem~\ref{thm:parity} gives $p_0p_1p_2p_3a$ for the triangle, and $P\{gac+(1-g)bd\}$ for the four-cycle. Relabeling does not change the fourfold product. At the witnesses these are $1/19600$ and $1/400$, proving the full laws differ.
 \end{proof}
-The claim is specifically about exact pairwise population summaries. It does not assert equality of finite-sample pair-count distributions, equality of full sequence distributions, or impossibility for methods that use higher-order site patterns. The same numerical fidelities give equal uniform-root JC pair kernels, by composition and mixture of the JC kernels in Proposition~\ref{prop:dna}; arbitrary graph-indexed JC transport remains background rather than an additional formal model.
+The claim is specifically about exact pairwise population summaries. It does not assert equality of finite-sample pair-count distributions, equality of full sequence distributions, or impossibility for methods that use higher-order site patterns. The same numerical fidelities give equal uniform-root JC pair kernels, by composition and mixture of the JC kernels in Proposition~\ref{prop:dna}.
 
-Nonidentifiability and algebraic invariants for networks have a substantial literature. For example, Currie et al.\ \cite{currie} analyze full-distribution semialgebraic regions for three-leaf JC triangles. Our use of the explicit positive collision is to delimit the source's pairwise approach and the local promise needed above, not to claim the first general network nonidentifiability theorem.
+Nonidentifiability and algebraic invariants for networks have a substantial literature. For example, Currie et al.\ \cite{currie} analyze full-distribution semialgebraic regions for three-leaf JC triangles. The explicit positive collision delimits the pairwise approach.
 
 \section{A calibrated fourth-moment certificate}
 Let $M_4$ be the fourth sign moment and let $w_X,w_Y,w_Z$ be the three correlation products. Define
 \[
  T=M_4-\max(w_X,w_Y,w_Z).
 \]
-The identities below are known CFN Fourier relations: in particular the four-leaf sunlet relation is a special case of the Pfaffian description of Cummings et al.\ \cite{pfaffian}. We verify them directly from the literal finite laws to connect them with the calibration, rather than claim new invariants.
+The four-leaf sunlet relation is a special case of the Pfaffian description of Cummings et al.\ \cite{pfaffian}. We use a direct expansion for the finite-sample calibration.
 
 \begin{theorem}\label{thm:parity}
 For a positive four-cycle,
@@ -256,21 +260,21 @@ Suppose the six Hamming-frequency errors and the error in the frequency of odd f
 \]
 Under the local promise of an ordinary quartet tree, a triangle with a two-leaf hybrid-descendant cherry, or one positive four-cycle, the rule
 \[
- \widehat T>6\eta:\ \text{certify a four-cycle};\qquad
- \widehat T\le6\eta:\ \text{inconclusive}
+ \widehat T>6\eta\ \Longrightarrow\ \text{certify a four-cycle}\qquad
+ \widehat T\le6\eta\ \Longrightarrow\ \text{inconclusive}
 \]
-has no false positive on the error event. Every four-cycle with $T>12\eta$ is detected. The parity certificate alone does not certify a pairing. If also $G(\widehat w)>8\eta$, the unique smallest empirical product identifies the correct excluded pairing. Both certificates are guaranteed when $G(w)>16\eta$.
+has no false positive under these error bounds. Every four-cycle with $T>12\eta$ is detected. The parity certificate alone does not certify a pairing. If also $G(\widehat w)>8\eta$, the unique smallest empirical product identifies the correct excluded pairing. Both certificates are guaranteed when $G(w)>16\eta$.
 \end{theorem}
 \begin{proof}
-Expand the fourfold sign moment of the literal law. Subtracting $X$ or $Y$ from the pendant-free fourth moment gives the opposite positive product gap; adding $Z$ gives $X+Y$. The maximum subtracts to the smaller of the two gaps, proving the cycle formula. The ordinary-tree formula follows from the single displayed-tree endpoint; the triangle calculation gives $P a=\rho_{01}\rho_{23}$. Any one correlation product is at most their maximum.
+Expand the fourfold sign moment of the literal law. Using Lemma~\ref{lem:model}, subtracting $X$ or $Y$ from the pendant-free fourth moment gives the opposite positive product gap. Adding $Z$ gives $X+Y$. The maximum subtracts to the smaller of the two gaps, proving the cycle formula. The ordinary-tree formula follows from the single displayed-tree endpoint. The triangle calculation gives $P a=\rho_{01}\rho_{23}$. Any one correlation product is at most their maximum.
 
-Write $q_{\rm odd}$ for the odd-parity frequency. Since each sign product is $+1$ or $-1$, $M_4=1-2q_{\rm odd}$. Lean verifies this identity for every normalized binary four-site law. Hence the moment error is at most $2\eta$. The maximum of the three products changes by at most $4\eta$, so their difference changes by at most $6\eta$. The type-certificate and detection assertions follow immediately. With both observed certificates, Theorem~\ref{thm:repair}'s deterministic omitted-pair argument applies. Finally $T=G(w)>16\eta$ implies parity detection as well as the earlier pair certificate.
+Write $q_{\rm odd}$ for the odd-parity frequency. Since each sign product is $+1$ or $-1$, $M_4=1-2q_{\rm odd}$. Lean verifies this identity for every normalized binary four-site law. Hence the moment error is at most $2\eta$. By Lemma~\ref{lem:error}, the maximum of the three products changes by at most $4\eta$, so their difference changes by at most $6\eta$. The type-certificate and detection assertions follow immediately. With both observed certificates, Theorem~\ref{thm:repair}'s deterministic omitted-pair argument applies. Finally $T=G(w)>16\eta$ implies parity detection as well as the earlier pair certificate.
 \end{proof}
-Applying the seven-observable version of Proposition~\ref{prop:risk} gives the conditional risk bound $14e^{-2k\eta^2}$. For iid sites, Hoeffding supplies the seven tail premises; with $0<\delta<1$ and integer $k\ge1$, one may use $\eta=\sqrt{\log(14/\delta)/(2k)}$. At fixed cycle gap $g_*>0$, type detection is sufficient for $k>72g_*^{-2}\log(14/\delta)$; the two-certificate profile conclusion is sufficient for $k>128g_*^{-2}\log(14/\delta)$. These are applications of the cited concentration inequality. No classification of induced laws with several blobs is asserted.
+Applying the seven-observable version of Proposition~\ref{prop:risk} gives the conditional risk bound $14e^{-2k\eta^2}$. For iid sites, Hoeffding supplies the seven tail premises. With $0<\delta<1$ and integer $k\ge1$, one may use $\eta=\sqrt{\log(14/\delta)/(2k)}$. At fixed cycle gap $g_*>0$, type detection is sufficient for $k>72g_*^{-2}\log(14/\delta)$. The two-certificate profile conclusion is sufficient for $k>128g_*^{-2}\log(14/\delta)$. These are applications of the cited concentration inequality. The effect of additional blobs is analyzed in Section~\ref{sec:blobs}.
 
 
 \section{A separate full-CFN-law collision}
-The preceding triangle/four-cycle example concerns pairwise summaries only. There is also a distinct, nongeneric obstruction for the complete CFN site law. Exact mixture mimicking is established background: Matsen and Steel \cite{matsen} show that mixtures on one tree topology can reproduce another topology. Here the point is an explicit positive realization with the shared parameters of a single-reticulation network, directly inside the model being audited.
+The preceding triangle/four-cycle example concerns pairwise summaries only. There is also a distinct, nongeneric obstruction for the complete CFN site law. Matsen and Steel \cite{matsen} show that mixtures on one tree topology can reproduce another topology. Here the point is an explicit positive realization with the shared parameters of a single-reticulation network, within the independent-site CFN model.
 
 For a vector of star fidelities $t=(t_0,t_1,t_2,t_3)$, write
 \[
@@ -299,7 +303,7 @@ For a compact rational example in the triangle model of Theorem~\ref{thm:collisi
 \]
 Its full CFN law is exactly $S_{(1/10,1/10,1/10,1/10)}$. Relabeling its leaves by $(0,2,1,3)$ produces a second all-positive binary rooted level-1 network with the same full site law. Their quartet profiles are respectively $\{01\mid23\}$ and $\{02\mid13\}$.
 
-For every alignment length $k$, either pair of realizations assigns the same likelihood to every length-$k$ iid alignment. No decoder from the exact full CFN site law can assign the correct distinct profiles to both networks. For any finite normalized common outcome law, the two correct-label success masses of a deterministic decoder sum to at most one; hence the maximum of its two error masses is at least $1/2$.
+For every alignment length $k$, either pair of realizations assigns the same likelihood to every length-$k$ iid alignment. No decoder from the exact full CFN site law can assign the correct distinct profiles to both networks. For any finite normalized common outcome law, the two correct-label success masses of a deterministic decoder sum to at most one, so the maximum of its two error masses is at least $1/2$.
 \end{theorem}
 \begin{proof}
 Direct finite expansion yields the factorization
@@ -308,58 +312,201 @@ Direct finite expansion yields the factorization
  &=\frac{p_0p_1}{16}(a-e^2UV)(-1)^{s_0+s_1}\\
  &\hspace{1cm}\cdot\{1+p_2p_3(-1)^{s_2+s_3}\}.
 \end{align*}
-Sufficiency of the scalar criterion follows immediately. For necessity, evaluate at the all-zero pattern; the remaining factors are strictly positive under the stated assumptions.
+Sufficiency of the scalar criterion follows immediately. For necessity, evaluate at the all-zero pattern. The remaining factors are strictly positive under the stated assumptions.
 
 For the family construction, $\max(\alpha_0,\alpha_1)<t<1$ and $t>0$. Thus the first two pendant fidelities are strictly between zero and one. Positivity of $a,b,c,e$ is immediate. Both $b<1$ and $e<1$ reduce to $(1-t)^2>0$. Direct substitution gives $eU=eV=t$, hence $a=e^2UV$ and the induced star pendants are exactly $\alpha$. Permuting the pendants and leaves as stated preserves the same labeled star law.
 
-For the fixed rational example, $U=V=1/2$. Thus each pair correlation is $1/100$, and the fourth sign moment is $1/10000$, exactly as on the star with fidelities $1/10$. Uniform-root CFN laws are invariant under simultaneous flipping of all leaf states, so their odd Fourier moments vanish. The six pair moments, fourth moment, and total mass determine all sixteen site probabilities. The Lean proof sums the hidden states of the cherry and factors the pointwise difference between each triangle law and the star law. The equal-pendant star is invariant under the specified leaf exchange. Split $AB$ into two root edges of fidelity $1/8$; every generating edge and both inheritance probabilities remain strictly positive and nondegenerate. The different profiles follow from the displayed-tree reductions already described for the triangle.
+For the fixed rational example, $U=V=1/2$. Thus each pair correlation is $1/100$, and the fourth sign moment is $1/10000$, exactly as on the star with fidelities $1/10$. Uniform-root CFN laws are invariant under simultaneous flipping of all leaf states, so their odd Fourier moments vanish. The six pair moments, fourth moment, and total mass determine all sixteen site probabilities. The Lean proof sums the hidden states of the cherry and factors the pointwise difference between each triangle law and the star law. The equal-pendant star is invariant under the specified leaf exchange. Split $AB$ into two root edges of fidelity $1/8$. Every generating edge and both inheritance probabilities remain strictly positive and nondegenerate. The different profiles follow from the displayed-tree reductions already described for the triangle.
 
 Independence across sites makes an alignment probability the product of its site probabilities, so equality holds for every $k$ and every alignment. A function cannot assign two different labels to the same exact law. Under any finite normalized common mass function, the indicators of its two distinct-label success events sum pointwise to at most one. Summing proves the success bound and the $1/2$ error bound.
 \end{proof}
-The statistical consequence is equally direct. Under the common alignment law, the success events of a decoder for the two different profiles are disjoint. Their probabilities sum to at most one, so at every sample size at least one of the two error probabilities is at least $1/2$. Independent randomization does not remove this obstruction: condition on its seed and average the same inequality. Thus uniform consistency over the entire stated positive CFN class is impossible without an additional restriction or a weaker target. This is a nongeneric statement; it does not disprove generic identifiability. No JC full-law equality is asserted. In particular, a fixed binary projection alone cannot supply a universal full-class profile guarantee merely by retaining more columns, while unreduced DNA data may contain further information.
+The success events remain disjoint conditional on any independent random seed. Averaging therefore gives the same lower bound for randomized decoding. In particular, a fixed binary projection can discard information that determines the quartet profile in DNA.
 
-Equality of full laws also persists under a common conditional extension: if $L=L'$ and $Q(y\mid s)$ is the same conditional kernel, then $\sum_s L(s)Q(y\mid s)=\sum_s L'(s)Q(y\mid s)$. Replacing a leaf of both witnesses by the same positive binary subtree is such an extension. It gives examples with any number of leaves $n\ge4$, while a quartet containing one tip from the inserted subtree and the three retained leaves keeps the differing displayed split. This is a transparent graph-extension consequence; arbitrary graph attachment and conditional-kernel probability spaces are outside the formalized model. It is distinct from extrapolating the earlier fixed-quartet classifier counterexample to an $n\to\infty$ assertion.
+\paragraph{Arbitrarily large networks.}
+Replace the same leaf in both rational witnesses by an identical binary subtree with positive edge fidelities, for instance a caterpillar with edge fidelities $1/2$. This attaches a common conditional kernel $K$ to the old leaf state, so equality of the leaf laws persists by
+$\sum_s L(s)K(y\mid s)=\sum_s L'(s)K(y\mid s)$.
+A quartet containing any descendant of the graft and the other original leaves still has the differing split. Thus for every $n\ge4$ and any sequence length, one input incurs error at least $1/2$ for $\widetilde N$. Even with uniform positive edge and inheritance bounds, a universal $1-o(1)$ guarantee as in Theorem~5.5 of \cite{frohn} cannot hold for the independent-site CFN model on this class. At each $n$ one can take the length greater than both proposed bounds and select the worse input. This obstruction is nongeneric and makes no assertion about generic identifiability. The graph extension and the randomized-decoder argument use the pointwise equalities of Theorem~\ref{thm:fullcollision}.
 
+\paragraph{Conventions for hybrid edges.}
+Section~2.2 of \cite{frohn} distinguishes ordinary mutation probabilities from inheritance probabilities. In our positive-edge formulation a selected hybrid edge carries its own substitution kernel. The witnesses in Theorems~\ref{thm:failure}, \ref{thm:collision} and \ref{thm:fullcollision} use equal incoming fidelities at the hybrid. Composing that common kernel into the outgoing edge gives exactly the same laws with mutation-free parent selection and strictly positive mutation on ordinary edges. The DNA result below permits both conventions.
 
-\section{Assumption audit and scope of the obstruction}
-The source's inheritance probabilities range over $(0,1)$. Its auxiliary $s(e)$ is a finite function of fixed edge and inheritance parameters. For the semi-directed witness with all cycle fidelities $1/2$ and $g=1/10$, the first branch of its defining equation has left base value $1/9$; choosing $s=4$ gives $4/35=1/9+1/315$. The complementary inheritance choice uses the other branch, whose value grows without bound, so it also permits a finite $s$. In a rooted realization the root-edge extrema may change, but remain nondegenerate constants and the same existence argument applies.
+\paragraph{The local bound.}
+For the semi-directed four-cycle with cycle and pendant fidelities $1/2$ and $g=1/10$, the first branch of the defining equation~(2) for $s(e)$ in Section~5 of \cite{frohn} has base value $1/9$. At $s=4$ the rational function is $4/35=1/9+1/315$. The complementary choice uses the other branch, whose function grows without bound. More generally the first rational function is continuous from zero at $7/2$ to the limit one, while the second is continuous and unbounded above from $s=1$ with value $6/17$ there. Thus the auxiliary parameter can be finite for these fixed nondegenerate probabilities, including a rooted realization. This numerical comparison uses the positive-edge convention throughout. The right side of their inequality~(5) tends to zero as the sample grows. The strict wrong-tree region nevertheless makes the probability of local error tend to one by the law of large numbers, contradicting the proposed exponential decay in Proposition~5.4. For four taxa alone, the wrong singleton constitutes a complete profile table.
 
-Inequality~(5) of the source does not exclude fixed small inheritance probabilities: its right side tends to zero as the sequence length tends to infinity, for every fixed finite $s$ and positive fixed edge parameters. Thus $g=1/10$ eventually meets that proposed sequence-length condition. Proposition~5.4 claims a fixed-quartet failure bound decaying exponentially to zero. At the witness, the true population correlations instead lie in the strict wrong-tree region. Empirical correlations converge to them, so the literal local classifier returns that wrong singleton with probability tending to one. This consistency implication uses the elementary iid law of large numbers; the formalized results here are the exact population branch and deterministic margin statements, not an independent formalization of that limit theorem.
-
-On exactly four leaves there is only one quartet. Once its width is included, the incorrect singleton is already a complete tree profile; no additional quartet can repair it by closure. This explains the concrete output of the four-taxon procedure. It is separate from any claim about a family with $n\to\infty$.
-
-There is also a distinct population-distance issue in the source's Section~2.2. For two displayed path distances $D_1,D_2$, the corrected distance of a per-site mixture is
+The distance limit in \cite[Section~2.2]{frohn} poses a further difficulty. With switching distances $D_1,D_2$, per-site inheritance gives corrected population distance
 \[
- -\tfrac12\log\{g e^{-2D_1}+(1-g)e^{-2D_2}\},
+ -\tfrac12\log\{g e^{-2D_1}+(1-g)e^{-2D_2}\}.
 \]
-whereas the source uses $gD_1+(1-g)D_2$ in its convergence statement and subsequent local analysis. The expressions differ in general. The counterexample above uses the literal site law and actual Algorithm~2 output, so its validity does not depend on locating the precise downstream use of that separate error.
+This is strictly smaller than the arithmetic mixture $gD_1+(1-g)D_2$ when $D_1\ne D_2$ and $0<g<1$, by strict convexity of the exponential. Theorem~\ref{thm:failure} evaluates the rule on its actual limit.
 
-The broad catalogue question \texttt{frohn2026.1} remains \textbf{Partial}. The formal results cover the local failure region and calibrated certificates under the stated structural promises. Remaining work includes reconstruction guarantees on appropriately restricted or generic classes, local laws induced by multiple or suppressed blobs, confidence allocation over many quartets, and incomplete lineage sorting. Theorem~\ref{thm:collision} concerns pairwise summaries; the separate Theorem~\ref{thm:fullcollision} concerns complete CFN laws on a nongeneric positive family. Neither establishes a JC full-law obstruction.
+\section{DNA moments across a tree of blobs}\label{sec:blobs}
+Take $n\ge4$ and independent, identically distributed sites. At a site the root is uniform on $G=\mathbb Z_2^2$. Choices at different hybrids are mutually independent with each parental probability at least $g_0>0$, where $g_0\le1/2$. Independently sample edge increments with laws $w_e$ on $G$ and transmit the parent state plus the increment on each retained edge. Write
+\[
+ \chi_s(x)=(-1)^{s\cdot x},\qquad
+ \theta_e(s)=\sum_{x\in G} w_e(x)\chi_s(x).
+\]
+For $s\ne0$ assume $0<\ell\le\theta_e(s)\le u<1$ on ordinary edges and $\ell\le\theta_e(s)\le1$ on incoming hybrid edges. We measure these bounds on the semi-directed graph before suppressing short cycles. Root suppression composes the two kernels by convolution, multiplying their fidelities. For bounds on the rooted graph one may conservatively square the lower bound. JC has equal fidelities, K2P uses equal rates for the two transversions and K3P permits different rates. For continuous-time increment rates $r_{e,x}$ integrated along an edge,
+$\theta_e(s)=\exp(-2\sum_{x:s\cdot x=1}r_{e,x})$
+by independent Poisson counts of the flips. Thus the assumptions hold for finite positive rates and branch lengths, with identity kernels permitted on incoming hybrid edges. Edge parameters may vary across the network.
 
-\section{Implementation and formal correspondence}
-\texttt{code/calibrate.py} evaluates exact rational CFN laws or four aligned binary/DNA sequences. It reports the source decision and, given a rational $\eta$, the pair-gap and fourth-moment cycle certificates or inconclusive outcomes, with each structural promise stated separately. A fourth-moment type certificate reports a pairing only if the pair-gap certificate also succeeds. It never declares a tree from failure to certify. The fixed DNA partition defaults to AG/CT. The input must contain exactly four fully observed sequences of equal positive length.
+\begin{lemma}\label{lem:balanced}
+For each quartet in a specified local order, use its balanced moments
+\[
+ Q(s,t,z,w)=\mathbb E[\chi_s(X_1)\chi_t(X_2)\chi_z(X_3)\chi_w(X_4)],
+ \qquad s+t+z+w=0.
+\]
+Conditional on a switching, $Q$ is the product of $\theta_e(s_e)$ over retained edges, with $s_e$ the sum of characters on either side of the edge. Hence every $Q$ lies in $(0,1]$. If the minimal subtree connecting the quartet has at most $D$ edges in every switching, each moment is at least $\ell^D$.
+\end{lemma}
+\begin{proof}
+Multiplication of characters adds their indices, and addition of increments multiplies their signs. The root cancels by balance. Group the signs by edge and take expectations over independent increments. Off the spanning subtree the index is zero, and $\theta_e(0)=1$. Averaging the conditional bounds over switches proves the claim.
+\end{proof}
 
-The exact checkers independently verify literal CFN laws, the symmetric phase condition, the complete four-state JC projection of the witness, the triangle/four-cycle collision, fourth moments, deterministic perturbations, the positive-star realization family, and the complete CFN law collision. The Python implementation, external Hoeffding theorem, arbitrary graph transport, source-assumption interpretation, and asymptotic law-of-large-numbers implication are outside the Lean target boundary. The finite algebra, literal CFN site law, source branches, margin implications, conditional finite union bound, DNA kernel/distance identities, the explicit pair-summary collision, parity-margin implications, full CFN law equalities, finite alignment likelihood equalities, and the finite common-law error lower bound are within it. Graph profile identification is explained by the displayed-tree reductions in the text; the proof library does not define a general network-graph type.
+For a fixed quartet, contract every cycle to one vertex and take the minimal subtree on the specified leaves. A port is an attachment of an incident branch to a blob. A port is occupied if its branch contains a selected leaf. Ignore branches with no selected leaves. At an occupied port use the sum of all indices in that sector. The following description uses only the product in Lemma~\ref{lem:balanced}.
 
-\begin{center}\small
-\begin{tabular}{p{.22\linewidth}p{.68\linewidth}}
-\toprule
-Paper result & Lean declarations in \texttt{FourCycleCalibration}\\
-\midrule
-Lemma~\ref{lem:model} & \texttt{literal\_normalization}, \texttt{mixture\_law\_nonnegative}, \texttt{literal\_correlation\_formulas}, \texttt{literal\_product\_formulas}, \texttt{product\_gap\_identities}, \texttt{positive\_cycle\_products}, \texttt{root\_on\_ab\_identity}, \texttt{ordinary\_tree\_product\_formula}\\
-Theorem~\ref{thm:phase} & \texttt{gap\_comparisons}, \texttt{complete\_cycle\_region}, \texttt{sorted\_distance\_sums}, \texttt{scale\_invariant\_region}; literal branch calls in \texttt{source\_cycle\_call}, \texttt{source\_tree\_call}, \texttt{source\_treeX\_call}, \texttt{source\_tie\_call}\\
-Theorem~\ref{thm:failure} & \texttt{symmetric\_identities}, \texttt{symmetric\_phase}, \texttt{uniform\_failure\_family}, \texttt{exact\_wrong\_tree\_witness}, \texttt{witness\_algorithm\_output}\\
-Lemma~\ref{lem:error} & \texttt{correlation\_error\_from\_hamming}, \texttt{bounded\_product\_error}, \texttt{pair\_product\_error}, \texttt{minimum\_error}, \texttt{middle\_error}, \texttt{cycle\_gap\_error}\\
-Theorem~\ref{thm:repair} & \texttt{ordered\_cycle\_gap}, \texttt{scaled\_cycle\_gap}, \texttt{ordinary\_tree\_gap}, \texttt{repair\_certificate}, \texttt{repair\_excluded\_pair}, \texttt{repair\_certified\_pair}, \texttt{repair\_tree\_split}\\
-Proposition~\ref{prop:risk} & \texttt{finite\_six\_event\_bound}, \texttt{concentration\_transfer}, \texttt{finite\_index\_event\_bound}, \texttt{parity\_concentration\_transfer}; six or seven tail bounds are explicit assumptions\\
-Proposition~\ref{prop:dna} & Eleven targets in \texttt{DNA.lean}, from \texttt{k3\_character\_lumping} through \texttt{jc\_gap\_comparisons}\\
-Theorem~\ref{thm:collision} & All targets in \texttt{Triangle.lean}: literal law, correlation/product formulas, exact pair-cell collision, decoder obstruction, fourth-moment separation and distinct laws\\
-Theorem~\ref{thm:parity} & \texttt{fourth\_probability\_identity}, \texttt{literal\_fourth\_formula}, \texttt{fourth\_gap\_identities}, \texttt{ordered\_parity\_gap}, \texttt{sunlet\_parity\_gap}, \texttt{matched\_product\_score\_nonpositive}, \texttt{maximum\_error}, \texttt{parity\_score\_error}, \texttt{parity\_certificate}; triangle identity in \texttt{Triangle.lean}\\
-Theorem~\ref{thm:fullcollision} & Nineteen public targets in \texttt{FullCollision.lean}: exact star factorization/criterion, positive realization family, full-law equality, finite alignment likelihood equality, and normalized common-law success/error bounds\\
-\bottomrule
-\end{tabular}
-\end{center}
-The pinned Lake build and the transitive axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+\begin{itemize}
+\item At a cycle with unoccupied hybrid port, the two possible deletions give the same path through ordinary vertices after pruning. A cycle visited through two ports contributes a scalar function of the transmitted index. When the hybrid port is occupied this function averages the two possible path products. All such terms multiply independently across distinct cycles. This covers parallel edges as well.
+\item Four occupied ports in the same cycle give the only central branching blob. If the hybrid port is among them, the two choices yield different quartet trees. The result has the four-cycle formulas with arc fidelities given by products and with external branches giving independent pendant factors. If the hybrid port is absent, the ordinary path through the occupied vertices gives a deterministic quartet tree whose central path contains an ordinary edge.
+\item Otherwise there are two branching vertices of degree three after suppressing degree-two vertices of the spanning subtree. In every switching the same bridge pairing $AB\mid CD$ is displayed. At a branching vertex the ordinary case consists of a point or a deterministic three-port tree. The other case consists of a cycle with three occupied ports including its hybrid. Compress its arcs by products. The two ordinary ports have indices $i,j$, the hybrid index is $i+j$, and the arc between ordinary ports avoiding the hybrid has fidelity function $A$. Let $B,C$ denote the arcs from the second and first ordinary port respectively to the hybrid. The local factor is
+\begin{equation}\label{eq:triangle}
+ T(i,j)=g A_i B_{i+j}+(1-g)A_j C_{i+j}.
+\end{equation}
+Indeed choosing the second parent makes the ordinary arc transmit $i$, and choosing the first makes it transmit $j$. The hybrid port may face a leaf or the other branching vertex.
+\end{itemize}
+
+The cases exhaust the possibilities because after dropping unoccupied branches the excess degrees over two of internal branching vertices sum to two. Choosing a switching does not change the total index entering a port. Consequently each blob's contribution for fixed indices depends only on its own switch, which justifies multiplying these local averages. The ordinary arc in \eqref{eq:triangle} contains an ordinary edge. All three fidelity functions equal one at zero.
+
+In particular for a singleton profile, the log moment $F=\log Q$ has the form
+\begin{equation}\label{eq:side}
+ F(s,t,z,w)=L_1(s,t)+\log H_{s+t}+L_2(z,w),\qquad w=s+t+z .
+\end{equation}
+Here $H$ is the transfer along the connecting segment, $H_0=1$ and $H_\xi\le u$ for $\xi\ne0$, since the connector includes a genuine bridge or a positive ordinary arc. Each side contributes a sum of unary terms in its three port indices, with $\log T$ added precisely for an occupied triangle. All terms vanish on all-zero input. Set further unary connector factors on the two sides to zero in the ordinary case by including them in $H$.
+
+\section{Distinguishing quartet profiles}
+Let $L\ge2$ bound the number of edges on any one cycle, and put
+\[
+ \Lambda=g_0(1-g_0)\ell^{L-2}(1-u)^2 .
+\]
+Fix a nonzero index $\xi$. For each pairing $s$ let
+\[
+ S_s=\log M_4-\log \rho_{s_1}-\log \rho_{s_2},
+\]
+where $s_1,s_2$ are the two pairs, $\rho_{ij}$ uses $\xi$ at that pair and zero elsewhere, and $M_4=Q(\xi,\xi,\xi,\xi)$.
+
+\begin{lemma}\label{lem:scores}
+On a cycle omitting $o$, $S_s\ge\Lambda$ for every pairing and $S_o-S_s\ge\Lambda$ for $s\ne o$. On a bridge $b$, $S_b=0$. When both ends are ordinary, $S_s\ge1-u^2\ge\Lambda$ for $s\ne b$.
+\end{lemma}
+\begin{proof}
+For $0<x\le y\le1$, $\log y-\log x\ge y-x$. By Theorem~\ref{thm:parity}, for the cycle all scores cancel the common pendant factor. In the notation of Lemma~\ref{lem:model}, put $M=gac+(1-g)bd$. The gaps $M-X$, $M-Y$, $X-Z$, $Y-Z$ are each one of $gac(1-b^2)$ and $(1-g)bd(1-a^2)$. In either case the arc product uses at most $L-2$ edges since the other two arcs are nonempty, and $a,b\le u$ as both correspond to ordinary arcs. Each gap is at least $g_0\ell^{L-2}(1-u^2)\ge\Lambda$. Apply the log inequality to $M,X,Y,Z$. On a bridge, the indices on the connector are zero for the fourth moment and for both pairs of $b$. Equation~\eqref{eq:side} gives $S_b=0$ even with a triangle at each end. If both ends are ordinary each crossing product differs from the fourth moment by the multiplier $H_\xi^2$.
+\end{proof}
+
+To test a proposed bridge $AC\mid BD$, use each leaf order $(A,B,C,D)$ giving that proposal. Form
+\[
+ M(s,t)=\sum_{r\in G} F(s,t,s+r,t+r).
+\]
+Use both $W(i,j)=M(i,j)$ and $W(i,j)=M(i,i+j)$. For each permutation $\alpha,\beta,\gamma$ of the nonzero characters, use the contrast
+\begin{align*}
+ \Delta W={}&W(\alpha,\beta)+W(\beta,\alpha)+W(\gamma,\gamma)+W(0,0)\\
+ &-W(\alpha,\alpha)-W(\beta,\beta)-W(\gamma,0)-W(0,\gamma).
+\end{align*}
+It annihilates $f(i)+h(j)+k(i+j)$ for any functions $f,h,k$, by cancellation in each index.
+
+\begin{theorem}\label{thm:mixed}
+All contrasts for a true bridge vanish. If either endpoint of the true bridge is an occupied triangle, each false bridge has a contrast of magnitude at least $4\Lambda$.
+\end{theorem}
+\begin{proof}
+For a true proposal \eqref{eq:side} in the proposed order gives
+$F(s,t,s+r,t+r)=U(s,r)+V(t,r)$.
+Summing gives a function of $s$ plus a function of $t$. Both choices of $W$ therefore give zero contrasts.
+
+Suppose instead $AB\mid CD$ is the bridge and the triangle is at the $AB$ end. Give the leaves this order while keeping $AC\mid BD$ as the proposal. In \eqref{eq:side}, as $r$ varies, $z=s+r$ runs over $G$ and $w=z+s+t$. Thus
+\[
+ M(s,t)=4 L_1(s,t)+h(s+t)
+\]
+for some $h$, regardless of the other endpoint. If the connector is the hybrid port, use $W(i,j)=M(i,j)$. If one leaf port is hybrid, label that leaf $B$ (swapping $C,D$ along with $A,B$ when needed) and use $W(i,j)=M(i,i+j)$. The ordinary ports then have indices $i,j$ in either case, and $\Delta W=4\Delta\log T$.
+
+Choose $\gamma$ minimizing $A$ among nonzero indices, and order the rest so that $m=A_\gamma\le x=A_\alpha\le y=A_\beta\le u$. Put $b=B_\gamma,c=C_\gamma$ and $h=1-g$. Substitution in \eqref{eq:triangle} yields $\Delta\log T=\log P-\log R$ for
+\begin{align*}
+ P&=(gxb+hyc)(gyb+hxc)m,\\
+ R&=xy(gmb+hc)(gb+hmc),\\
+ R-P&=ghbc\{xy(1-m)^2-m(x-y)^2\}.
+\end{align*}
+For $0<m\le x\le y\le u<1$,
+\begin{align*}
+ xy(1-m)^2-m(x-y)^2
+ &\ge xy(1-x)^2-x(x-y)^2\\
+ &=xy(1-y)^2+x(1-y)(y^2-x^2)\\
+ &\ge xy(1-u)^2.
+\end{align*}
+The factor $gmb+hc$ is at most $\max(b,c)$, and $gb+hmc\le1$. Hence $0<P<R\le xy\max(b,c)$. Bounding the log ratio directly gives
+\[
+ \log R-\log P\ge\frac{R-P}{R}
+ \ge g(1-g)\min(b,c)(1-u)^2\ge\Lambda.
+\]
+For the last inequality, both arcs to the hybrid have at most $L-2$ edges and
+$g(1-g)-g_0(1-g_0)=(g-g_0)(1-g-g_0)\ge0$.
+The construction applies to either false pairing. Combined with Lemma~\ref{lem:scores}, it covers every false bridge.
+\end{proof}
+
+The contrast couples different characters on the same site. In the JC realization of the compact example in Theorem~\ref{thm:fullcollision}, every single-character score is zero. The mixed contrast still excludes both false bridges. No triangle orientation needs to be estimated.
+
+\section{Sequence length for dyadic closure}
+\paragraph{Computing a prefix.}
+Let $C_n=\binom n4$, $0<\delta<1$, and $k\ge1$. Estimate every balanced $Q$ on every quartet by averaging its sign product over sites. Write
+\[
+ \eta=\sqrt{\frac{2}{k}\log\frac{128 C_n}{\delta}},
+ \qquad v=\min_{s+t+z+w=0}\widehat Q(s,t,z,w)
+\]
+with a separate $v$ for each quartet. Process quartets by decreasing $v$, grouping ties. A quartet with $v\le2\eta$ is inconclusive. Otherwise compute the scores and contrasts using empirical log moments and put $d=\eta/(v-\eta)$. Use these tests.
+\begin{enumerate}
+\item Accept a cycle omitting $o$ if every $\widehat S_s>3d$ and $o$ uniquely maximizes $\widehat S$.
+\item Accept a bridge $b$ if $|\widehat S_b|\le3d$ and all its tested $|\Delta\widehat W|$ are at most $32d$.
+\end{enumerate}
+Require a unique accepted profile at every included quartet. Take dyadic closure by all labelings of R1 through R4 in \cite{frohn}, and stop at the first complete conflict-free table. Return the reduced network determined by that table. An unresolved included quartet, a contradiction, a failed reconstruction or exhaustion without completion gives failure. In particular, closure is applied to whole prefixes and the decoder reads the completed table. No edge parameters enter the tests.
+
+\begin{lemma}\label{lem:estimation}
+Suppose all balanced moments are estimated to absolute error at most $\eta$. For a quartet with $v>2\eta$ the score errors are at most $3d$ and the contrast errors are at most $32d$. If $16d<\Lambda$, exactly the correct profile passes.
+\end{lemma}
+\begin{proof}
+Both true and empirical moments are at least $v-\eta>0$. The log error is at most $d$ by the derivative bound for $\log$ on this interval. Each score uses three logs and each contrast uses eight sums of four logs. For a cycle, Lemma~\ref{lem:scores} leaves every score above $3d$ and preserves its unique maximum since $\Lambda>6d$. For a bridge the true pairing passes, blocking the cycle test. A false pairing has either a score at least $\Lambda$ or a contrast of magnitude at least $4\Lambda>64d$ by Theorem~\ref{thm:mixed}. In either case it fails the corresponding test.
+\end{proof}
+
+\paragraph{Representative quartets.}
+Suppress parallel two-cycles for this selection, retaining the original graph for probability bounds. These cycles do not affect any profile since either choice connects the same two ports. Use Definition~3.4 of \cite{frohn}. At each branching blob (including a single degree-three vertex), represent each incident sector by its leaf of least graph distance from the blob, breaking ties by least label. For each nontrivial cut edge, use the two neighboring sectors on either side of its port at each endpoint, giving four representatives. For a cycle with $r\ge4$ sectors ordered from the hybrid as $x_1,x_2,\ldots,x_r$, use each consecutive four among $x_2,\ldots,x_r$ and each consecutive three among them together with $x_1$. These representatives exist for $n\ge4$ since there is either a nontrivial cut edge or a branching blob of degree at least four. Let $D$ be the maximum number of edges in their spanning subtrees over all switchings of the original semi-directed network, counting paths before suppressing degree-two vertices. Put $\tau=\ell^D$.
+
+\begin{theorem}\label{thm:global}
+Under the DNA model above, the calibrated dyadic-closure scan returns $\widetilde N$ with probability at least $1-\delta$ if
+\[
+ k\ \ge\ \frac{648\log(128 C_n/\delta)}{\tau^2\Lambda^2}
+   =\frac{648\log(128 C_n/\delta)}
+   {g_0^2(1-g_0)^2\ell^{2D+2L-4}(1-u)^4}.
+\]
+\end{theorem}
+\begin{proof}
+For a balanced moment the independent sign products lie in $[-1,1]$, giving two-sided tail at most $2\exp(-k\eta^2/2)$ by Hoeffding's inequality \cite{hoeffding}. There are $4^3=64$ choices of the first three indices, with the last determined. A union bound across all entries and quartets gives simultaneous accuracy with failure probability at most $\delta$. Dependence within a site causes no problem.
+
+On this event every representative has $v\ge\tau-\eta$ by Lemma~\ref{lem:balanced}. Every quartet processed through the last representative satisfies this same inequality, regardless of the data-dependent ordering. The length bound implies $18\eta\le\tau\Lambda$. Since $0<\Lambda<1$, we obtain $v>2\eta$ and
+\[
+ d\le\frac{\eta}{\tau-2\eta}\le\frac{\Lambda}{18-2\Lambda}<\frac{\Lambda}{16} .
+\]
+Applying Lemma~\ref{lem:estimation} to the margins from Lemma~\ref{lem:scores} and Theorem~\ref{thm:mixed} establishes correctness throughout this prefix.
+
+Dyadic closure preserves truth by Proposition~3.1 and Lemmas~3.2 and~3.3 of \cite{frohn}. The prefix through the last representative completes by their Theorem~3.9. Any earlier complete table also consists entirely of true profiles. The table uniquely determines $\widetilde N$ by their Proposition~2.5, or by the construction below. Thus the first complete prefix succeeds on the simultaneous event.
+\end{proof}
+
+\paragraph{Recovering the reduced graph.}
+For clarity, the following polynomial procedure suffices. Contract the remaining cycles to obtain the tree of blobs. A split occurs in this tree precisely when all quartets with two leaves on either side give the corresponding singleton. The forward implication follows by cutting the edge. Conversely, take a proposed nontrivial split. If it crosses any tree edge split, one leaf from each of the four intersections witnesses failure. Otherwise the spanning subtrees of the two sides have no common edge. If disjoint they yield the proposed split along their connecting path. If they meet at a single vertex, the two sides partition its incident sectors, with at least two on each side. This vertex is a cycle blob. Choose two sectors from each side including the hybrid sector. The resulting cyclic profile witnesses failure.
+
+To enumerate the splits without searching arbitrary subsets, orient clusters away from leaf $0$. Include all singletons other than $0$ and the full complement of $0$. For each pair $a,b\ne0$, test the candidate cluster consisting of them and each $c\notin\{0,a,b\}$ for which the profile is not the singleton $ab\mid c0$. Every true internal cluster occurs. At its attachment vertex choose $a,b$ from the sectors neighboring the parent port, one from each. Leaves outside the cluster give the singleton by the cut edge. A leaf inside one of the chosen sectors pairs with its sector mate. For an inside leaf from a third sector, the local cyclic order places $a,b$ opposite one another, so their pairing cannot be the singleton even if pruning the hybrid port gives a path. The nested clusters with the inclusion parent recover the tree.
+
+At every vertex of degree at least four, select one leaf per sector. Any four sectors including the hybrid give a cycle and any others give a singleton. Two sectors are neighbors precisely if they never occur as an omitted pair. In fact a nonneighboring pair has another sector on each intervening arc. Choose one on each arc, using the hybrid if it is outside the pair, to witness the omission. This recovers the circular order up to reversal. For degree at least five the intersection of the cyclic four-sector sets is exactly the hybrid sector. These data reconstruct the required semi-directed cycles.
+
+\paragraph{Size regimes.}
+The bound is a sufficient length and can be conservative. At fixed $\ell,u,g_0$ with $\delta=n^{-c}$ for constant $c>0$, the regimes $D+L=O(1),O(\log\log n),O(\log n)$ give logarithmic, polylogarithmic and polynomial lengths respectively. For example, bounded cycle length and bounded stretches of parallel two-cycles give $D=O(\log n)$. In the blob tree with two-cycles suppressed, every internal vertex has at least two forward neighbors. A nearest leaf in any specified sector is therefore within $1+\lceil\log_2 n\rceil$ tree edges. Passing through a blob costs at most $L$ additional edges, so the chosen representative, which minimizes graph distance, has a path of length $O((L+1)\log n)$ from the blob. This path crosses at most that many blobs. A switching traverses each in at most $L$ edges, and the central blobs and cut edge cost at most $2L+1$. Restoring bounded parallel stretches multiplies these lengths by at most a constant. This proves the example for bounded $L$. For long cycles or arbitrarily many two-cycles, $D$ explicitly accounts for their cost.
+
+\section{Implementation and proof boundary}
+The reference implementation \texttt{code/dna\_dc.py} computes the signed moments, prefix tests, dyadic closure and graph encoding. Its tests use rational pruning on displayed trees, including a JC triangle with star projections, K3P triangles at both ends of a bridge and linked cycles under K2P and K3P. The linked-cycle test supplies only representatives with positive empirical minima to exercise early completion. Logarithms and comparisons in the code use floating point. The analysis assumes exact real arithmetic. The separate \texttt{code/calibrate.py} evaluates the local binary certificates.
+
+The Lean library \texttt{FourCycleCalibration} proves the finite CFN identities and collisions, the local conditional risk bounds, DNA character algebra, the displayed-tree moment formula and the representative lower bound. Theorems \texttt{mixed\_endpoint}, \texttt{triangle\_signal} and \texttt{shape\_margin} prove the contrast and separation statements from the quartet factorizations. Theorems \texttt{correct\_prefix}, \texttt{global\_sequence} and \texttt{sufficient\_sites} prove the scan and probability bounds. Theorem \texttt{calibrated\_sequence} combines these statements with $\tau,\Lambda$ and the displayed length threshold. Their inputs include the quartet factorization data, the representative lower bound, independence and expected signs, and soundness and representative sufficiency of the decoder. The translation from networks to these data, the graph and asymptotic arguments, dyadic closure results from \cite{frohn}, and code execution lie outside the formal proofs. The proof map in \texttt{docs/FORMALIZATION.md} lists the correspondence.
 
 \begin{thebibliography}{9}
 \bibitem{frohn} M.~Frohn, N.~Holtgrefe, L.~van Iersel, M.~Jones and S.~Kelk.

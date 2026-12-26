@@ -1,9 +1,11 @@
-import FourCycleCalibration.FullCollisionDefs
+module
 
-noncomputable section
+public import FourCycleCalibration.GlobalDefs
+
+@[expose] public noncomputable section
 
 set_option autoImplicit false
-open FourCycleCalibration
+open FourCycleCalibration Finset MeasureTheory ProbabilityTheory
 
 namespace FourCycleCalibrationChallenge
 
@@ -540,6 +542,180 @@ theorem two_label_error_lower_bound {Ω Y : Type*} [Fintype Ω]
     (f : Ω → Y) {firstLabel secondLabel : Y} (hne : firstLabel ≠ secondLabel) :
     (1/2 : ℝ) ≤ max (1-finiteRisk μ (fun ω => f ω = firstLabel))
       (1-finiteRisk μ (fun ω => f ω = secondLabel)) := by
+  sorry
+
+theorem sign_multiplicative (s t x y : DNABase) :
+    dnaSign (s+t) x = dnaSign s x * dnaSign t x ∧
+    dnaSign s (x+y) = dnaSign s x * dnaSign s y := by
+  sorry
+
+theorem displayed_moment {E : Type} [Fintype E] [DecidableEq E] (cut : E → Fin 4 → Bool)
+    (w : E → DNABase → ℝ) (r : DNABase) (s : Entry) :
+    (∑ z : E → DNABase, (∏ e, w e (z e)) * quartetSign s (descendants cut r z)) =
+      displayedMoment cut w s := by
+  sorry
+
+theorem representative_width {E W : Type} [Fintype E] [Fintype W]
+    (cut : W → E → Fin 4 → Bool) (w : E → DNABase → ℝ) (π : W → ℝ)
+    (hπ : ∀ z, 0 ≤ π z) (hπ' : ∑ z, π z = 1)
+    (l : ℝ) (hl : 0 < l) (hl' : l ≤ 1) (D : ℕ)
+    (hw : ∀ e, (∑ x, w e x) = 1)
+    (hf : ∀ e s, s ≠ 0 → l ≤ edgeMean (w e) s)
+    (hc : ∀ z s, (univ.filter fun e => active s (cut z e) ≠ 0).card ≤ D) :
+    l^D ≤ width (fun s => ∑ z, π z * displayedMoment (cut z) w s) := by
+  sorry
+
+theorem mixed_bridge_zero (a b c : DNABase) (hab : a+b=c) (flip : Bool)
+    (F : Sweep) (U V : DNABase → DNABase → ℝ)
+    (hF : ∀ s t r, F s t r = U s r + V t r) :
+    mixed a b c flip F = 0 := by
+  sorry
+
+theorem mixed_endpoint (a b c : DNABase) (hab : a+b=c) (flip : Bool)
+    (F : Sweep) (L R : DNABase → DNABase → ℝ)
+    (T : DNABase → DNABase → ℝ) (f g h : DNABase → ℝ)
+    (hF : ∀ s t r, F s t r = L s t + R (s+t) (s+r))
+    (hL : ∀ i j, L i (if flip then i+j else j) = T i j + f i + g j + h (i+j)) :
+    mixed a b c flip F = 4 * delta a b c T := by
+  sorry
+
+theorem triangle_signal (a b c : DNABase) (hab : a+b=c)
+    (A B C : DNABase → ℝ) (hA : A 0 = 1) (hB : B 0 = 1) (hC : C 0 = 1)
+    (g u : ℝ) (hm : 0 < A c) (hmx : A c ≤ A a) (hxy : A a ≤ A b)
+    (hy : A b ≤ u) (hu : u < 1) (hb : 0 < B c) (hb' : B c ≤ 1)
+    (hc : 0 < C c) (hc' : C c ≤ 1) (hg : 0 < g) (hg' : g < 1) :
+    g*(1-g)*min (B c) (C c)*(1-u)^2 ≤
+    -delta a b c (fun i j => Real.log (triangleFactor g A B C i j)) := by
+  sorry
+
+theorem crossing_signal (H u : ℝ) (hH : 0 < H) (hHu : H ≤ u) (hu : u < 1) :
+    1-u^2 ≤ Real.log 1 - Real.log (H^2) := by
+  sorry
+
+theorem cycle_signal (a b c d g : ℝ) (ha : 0 < a) (ha' : a < 1)
+    (hb : 0 < b) (hb' : b < 1) (hc : 0 < c) (hc' : c ≤ 1)
+    (hd : 0 < d) (hd' : d ≤ 1) (hg : 0 < g) (hg' : g < 1) :
+    ∀ gap : ℝ, gap ≤ min (g*a*c*(1-b^2)) ((1-g)*b*d*(1-a^2)) →
+    gap ≤ cycleResidual a b c d g (X a b c d g) ∧ gap ≤ cycleResidual a b c d g (Y a b c d g) ∧
+    cycleResidual a b c d g (X a b c d g) + gap ≤ cycleResidual a b c d g (Z a b c d g) ∧
+    cycleResidual a b c d g (Y a b c d g) + gap ≤ cycleResidual a b c d g (Z a b c d g) := by
+  sorry
+
+theorem triangle_budget (l g₀ g b c : ℝ) (j k L : ℕ)
+    (hl : 0 < l) (hl' : l ≤ 1) (hp : 0 < g₀)
+    (hg : g₀ ≤ g) (hg' : g₀ ≤ 1-g) (hj : j+2 ≤ L) (hk : k+2 ≤ L)
+    (hb : l^j ≤ b) (hc : l^k ≤ c) :
+    g₀*(1-g₀)*l^(L-2) ≤ g*(1-g)*min b c := by
+  sorry
+
+theorem cycle_budget (l u g₀ g x y z : ℝ) (i j L : ℕ)
+    (hl : 0 < l) (hl' : l ≤ 1) (hu : u < 1) (hp : 0 < g₀)
+    (hg : g₀ ≤ g) (hL : i+j+2 ≤ L)
+    (hx : l^i ≤ x) (hy : l^j ≤ y) (hz : 0 < z) (hz' : z ≤ u) :
+    g₀*(1-g₀)*l^(L-2)*(1-u)^2 ≤ g*x*y*(1-z^2) := by
+  sorry
+
+theorem shape_margin {J : Type} (R : Scan J) (Q : Entry → ℝ) (gap : ℝ) (hg : 0 < gap)
+    (p : Profile) (h : Shape R Q gap p) :
+    Margin gap p (singleScore R Q) (mixedScore R Q) := by
+  sorry
+
+theorem empirical_log_bound (Q E : Entry → ℝ) (η : ℝ)
+    (he : 0 < η) (hv : 2*η < width E) (h : ∀ i, |Q i - E i| ≤ η) (i : Entry) :
+    |Real.log (Q i) - Real.log (E i)| ≤ η / (width E - η) := by
+  sorry
+
+theorem mixed_error (a b c : DNABase) (flip : Bool) (F G : Sweep) (d : ℝ)
+    (h : ∀ i j r, |F i j r - G i j r| ≤ d) :
+    |mixed a b c flip F - mixed a b c flip G| ≤ 32*d := by
+  sorry
+
+theorem margin_identifies {J : Type} (gap d : ℝ) (hd : 0 ≤ d) (hg : 16*d < gap)
+    (S S' : Fin 3 → ℝ) (W W' : Fin 3 → J → ℝ)
+    (hs : ∀ i, |S i - S' i| ≤ 3*d) (hw : ∀ i j, |W i j - W' i j| ≤ 32*d)
+    (p : Profile) (hp : Margin gap p S W) (q : Profile) :
+    Accepts d q S' W' ↔ q = p := by
+  sorry
+
+theorem reliable_width {J : Type} (R : Scan J) (P E : Entry → ℝ) (p : Profile)
+    (τ gap η : ℝ) (ht : 0 < τ) (hg : 0 < gap) (hg' : gap < 1)
+    (he : 0 < η) (hs : 18*η ≤ τ*gap) (hv : τ-η ≤ width E)
+    (hm : Margin gap p (singleScore R P) (mixedScore R P))
+    (herr : ∀ e, |P e - E e| ≤ η) (q : Profile) : Predicts R η E q ↔ q = p := by
+  sorry
+
+theorem correct_prefix {I J N : Type} [Fintype I] (R : Scan J)
+    (P E : I → Entry → ℝ) (p : I → Profile) (target : N) (reps : Set I) (hr : reps.Nonempty)
+    (decodes : Set I → (I → Profile) → N → Prop)
+    (sound : ∀ A label x, (∀ i ∈ A, label i = p i) → decodes A label x → x = target)
+    (enough : ∀ A, reps ⊆ A → decodes A p target)
+    (τ gap η : ℝ) (ht : 0 < τ) (hg : 0 < gap) (hg' : gap < 1)
+    (he : 0 < η) (hs : 18*η ≤ τ*gap)
+    (hw : ∀ i ∈ reps, τ ≤ width (P i))
+    (hm : ∀ i, Margin gap (p i) (singleScore R (P i)) (mixedScore R (P i)))
+    (herr : ∀ i e, |P i e - E i e| ≤ η) :
+    (∃ v, FirstAt R η E decodes v target) ∧
+    ∀ v x, FirstAt R η E decodes v x → x = target := by
+  sorry
+
+theorem all_moments_tail {Ω I : Type} [MeasurableSpace Ω] [Fintype I] {k : ℕ}
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (hk : 0 < k)
+    (X : I → Fin k → Ω → (Fin 4 → DNABase)) (P : I → Entry → ℝ)
+    (hm : ∀ i e n, Measurable (fun ω => quartetSign e (X i n ω)))
+    (hi : ∀ i e, iIndepFun (fun n ω => quartetSign e (X i n ω)) μ)
+    (hp : ∀ i e n, (∫ ω, quartetSign e (X i n ω) ∂μ) = P i e)
+    (η : ℝ) (he : 0 < η) :
+    μ.real {ω | ∃ i e, η ≤ |P i e - observed X ω i e|} ≤
+      128 * (Fintype.card I : ℝ) * Real.exp (-2 * (k : ℝ) * (η / 2)^2) := by
+  sorry
+
+theorem global_sequence {Ω I J N : Type} [MeasurableSpace Ω] [Fintype I] {k : ℕ}
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (hk : 0 < k)
+    (X : I → Fin k → Ω → (Fin 4 → DNABase)) (P : I → Entry → ℝ)
+    (hm : ∀ i e n, Measurable (fun ω => quartetSign e (X i n ω)))
+    (hi : ∀ i e, iIndepFun (fun n ω => quartetSign e (X i n ω)) μ)
+    (hp : ∀ i e n, (∫ ω, quartetSign e (X i n ω) ∂μ) = P i e)
+    (R : Scan J) (p : I → Profile) (target : N) (reps : Set I) (hr : reps.Nonempty)
+    (decodes : Set I → (I → Profile) → N → Prop)
+    (sound : ∀ A label x, (∀ i ∈ A, label i = p i) → decodes A label x → x = target)
+    (enough : ∀ A, reps ⊆ A → decodes A p target)
+    (τ gap η δ : ℝ) (ht : 0 < τ) (hg : 0 < gap) (hg' : gap < 1)
+    (he : 0 < η) (hs : 18*η ≤ τ*gap) (hd : 0 < δ)
+    (hk' : 2 * Real.log (128 * (Fintype.card I : ℝ) / δ) ≤ (k : ℝ)*η^2)
+    (hw : ∀ i ∈ reps, τ ≤ width (P i))
+    (hshape : ∀ i, Shape R (P i) gap (p i)) :
+    μ.real {ω | ¬ ((∃ v, FirstAt R η (observed X ω) decodes v target) ∧
+      ∀ v x, FirstAt R η (observed X ω) decodes v x → x = target)} ≤ δ := by
+  sorry
+
+theorem sufficient_sites (k : ℕ) (hk : 0 < k) (n τ gap δ : ℝ)
+    (ht : 0 < τ) (hg : 0 < gap) (hl : 0 < Real.log (128*n/δ))
+    (hk' : 648 * Real.log (128*n/δ) / (τ^2 * gap^2) ≤ k) :
+    0 < Real.sqrt (2 * Real.log (128*n/δ) / k) ∧
+    18 * Real.sqrt (2 * Real.log (128*n/δ) / k) ≤ τ*gap ∧
+    2 * Real.log (128*n/δ) ≤ (k:ℝ) * (Real.sqrt (2 * Real.log (128*n/δ) / k))^2 := by
+  sorry
+
+theorem calibrated_sequence {Ω I J N : Type} [MeasurableSpace Ω] [Fintype I] {k : ℕ}
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (hk : 0 < k)
+    (X : I → Fin k → Ω → (Fin 4 → DNABase)) (P : I → Entry → ℝ)
+    (hm : ∀ i e n, Measurable (fun ω => quartetSign e (X i n ω)))
+    (hi : ∀ i e, iIndepFun (fun n ω => quartetSign e (X i n ω)) μ)
+    (hp : ∀ i e n, (∫ ω, quartetSign e (X i n ω) ∂μ) = P i e)
+    (R : Scan J) (p : I → Profile) (target : N) (reps : Set I) (hr : reps.Nonempty)
+    (decodes : Set I → (I → Profile) → N → Prop)
+    (sound : ∀ A label x, (∀ i ∈ A, label i = p i) → decodes A label x → x = target)
+    (enough : ∀ A, reps ⊆ A → decodes A p target)
+    (l u g₀ δ : ℝ) (L D : ℕ) (hl : 0 < l) (hlu : l ≤ u) (hu : u < 1)
+    (hg : 0 < g₀) (hg' : g₀ ≤ 1/2) (hd : 0 < δ) (hd' : δ < 1)
+    (hw : ∀ i ∈ reps, l^D ≤ width (P i))
+    (hshape : ∀ i, Shape R (P i) (g₀*(1-g₀)*l^(L-2)*(1-u)^2) (p i))
+    (hsize : 648 * Real.log (128 * (Fintype.card I : ℝ) / δ) /
+      ((l^D)^2 * (g₀*(1-g₀)*l^(L-2)*(1-u)^2)^2) ≤ k) :
+    μ.real {ω | ¬ ((∃ v, FirstAt R (Real.sqrt (2 * Real.log (128 * (Fintype.card I : ℝ) / δ) / k))
+        (observed X ω) decodes v target) ∧
+      ∀ v x, FirstAt R (Real.sqrt (2 * Real.log (128 * (Fintype.card I : ℝ) / δ) / k))
+        (observed X ω) decodes v x → x = target)} ≤ δ := by
   sorry
 
 end FourCycleCalibrationChallenge

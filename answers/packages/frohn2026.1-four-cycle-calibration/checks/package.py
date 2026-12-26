@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create a deterministic source/PDF archive; no verification claim is implied."""
+"""Create the deterministic archive of proofs, documents and checks."""
 from pathlib import Path
 import hashlib,json,zipfile
 root=Path(__file__).resolve().parents[1]
