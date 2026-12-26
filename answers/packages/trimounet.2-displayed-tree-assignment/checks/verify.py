@@ -8,7 +8,8 @@ from random import Random
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from assignment import compile_profiles, optimize, switch_support, switching
+import global_checks
+from assignment import compile_profiles, optimize, robust_support, switch_support, switching
 
 
 def network(layout):
@@ -90,9 +91,6 @@ def direct_signatures(parent, labels, queries):
 
 def exhaustive():
     rng = Random(18500)
-    comparisons = 0
-    marker_count = 0
-    switching_count = 0
     layouts = [make_layout(rng, [str(j) for j in range(rng.randint(4, 12))]) for _ in range(220)]
     layouts += [((['a'], ['b'], 'c'), ([], ['d'], ('e', 'f')))]
     for layout in layouts:
@@ -112,7 +110,6 @@ def exhaustive():
                 implied = profile.second if picked.get(profile.blob_choice, 0) else profile.first
                 assert signature == implied, (q, signature, implied, layout, choice)
             totals[choice] = sum(cost[q][displayed[q]] for q in cost)
-            comparisons += len(query)
         minima = {key for key, value in totals.items() if value == min(totals.values())}
         choices = set(product(*(reported.choices[v] for v in retics)))
         assert reported.score == min(totals.values())
@@ -121,9 +118,6 @@ def exhaustive():
             for b in (0, 1):
                 best_forced = min(loss for key, loss in totals.items() if key[i] == b)
                 assert reported.forced_extra_cost[v][b] == best_forced - reported.score
-        marker_count += len(query)
-        switching_count += len(totals)
-    return len(layouts), marker_count, switching_count, comparisons
 
 
 def invisible():
@@ -138,10 +132,10 @@ def multinomial(n, i, j, k):
 
 
 def held_out_evidence():
-    # Two simple nulls, each with one of the guiding types absent, and
-    # both labelled alternatives possible on the positive-gain example.
     scenarios = [(F(1, 5), F(3, 5), F(1, 5)),
                  (F(4, 5), F(1, 10), F(1, 10)),
+                 (F(1, 10), F(3, 5), F(3, 10)),
+                 (F(0), F(1), F(0)),
                  (F(2, 5), F(2, 5), F(1, 5))]
     levels = (F(1, 20), F(1, 10), F(1, 4))
     n = 20
@@ -157,15 +151,53 @@ def held_out_evidence():
                         prob += multinomial(n, i, j, k) * p[0] ** i * p[1] ** j * p[2] ** k
             probs.append(prob)
         powers.append(probs)
-    assert all(x <= a for null in powers[:2] for x, a in zip(null, levels))
+    assert all(x <= a for null in powers[:-1] for x, a in zip(null, levels))
+    assert powers[-1][1] > levels[1]
     assert switch_support(0, 0, 0) == 1
-    assert switch_support(20, 20, 0) == 1 / 2 ** 20
-    return [tuple(round(float(p), 5) for p in row) for row in powers]
+    assert switch_support(20, 20, 0) == F(1, 2 ** 20)
+
+
+def miscalls():
+    # For each true count vector, permit an adversary to relabel any one call.
+    n, d = 160, 32
+    null = miss = 0
+    denominator = 100**n
+    for i in range(n+1):
+        for j in range(n-i+1):
+            k = n-i-j
+            counts = (i, j, k)
+            margins = [min(i, j)-k]
+            for a in range(3):
+                if counts[a] == 0:
+                    continue
+                for b in range(3):
+                    v = list(counts)
+                    v[a] -= 1
+                    v[b] += 1
+                    margins.append(min(v[0], v[1])-v[2])
+            assert max(margins) - min(i, j) + k <= 2
+            assert min(i, j) - k - min(margins) <= 2
+            multiplicity = multinomial(n, i, j, k)
+            if max(margins) >= d+2:
+                null += multiplicity*20**(i+k)*60**j
+            if min(margins) < d+2:
+                miss += multiplicity*49**(i+j)*2**k
+    cutoff = robust_support(76, 42, 42, 1)
+    assert cutoff == 1
+    cutoff = robust_support(74, 60, 26, 1)
+    assert cutoff == (1 + F(d*d, 2*n*1024))**-1024
+    assert F(null, denominator) <= cutoff < F(1, 20)
+    r = n*F(47, 100) - 4 - d
+    upper = 2*(1 + r*r/(2*n*1024))**-1024
+    assert F(miss, denominator) <= upper < F(1, 50)
+    print("Worst miscall probabilities", float(F(null, denominator)),
+          float(F(miss, denominator)), "bounds", float(cutoff), float(upper))
 
 
 if __name__ == "__main__":
-    cases, markers, switches, cells = exhaustive()
+    exhaustive()
     invisible()
-    print(f"{cases} level-1 networks, {markers} markers, {switches} switchings, {cells} exact comparisons")
-    print("Every minimum switching and per-state forcing cost agrees with exhaustive search")
-    print(f"Exact test sizes and example power at three levels: {held_out_evidence()}")
+    held_out_evidence()
+    miscalls()
+    global_checks.run()
+    print("Local markers, triplet risks and whole-alignment assignments verified.")

@@ -203,3 +203,20 @@ def binomial_upper(success, other):
 def switch_support(left, right, third):
     """Intersection-union p-value for both guiding types exceeding the third."""
     return max(binomial_upper(left, third), binomial_upper(right, third))
+
+
+def robust_support(left, right, third, replacements):
+    """Conservative rational p-value for a fixed budget of triplet miscalls.
+
+    Both contrasts use the third resolution as reference. Independence
+    is required across the underlying uncorrupted loci.
+    """
+    if not all(isinstance(x, int) and x >= 0 for x in (left, right, third, replacements)):
+        raise ValueError("expected nonnegative integer counts and error budget")
+    n = left + right + third
+    if replacements > n:
+        raise ValueError("more replacements than calls")
+    margin = min(left, right) - third - 2*replacements
+    if margin <= 0:
+        return Fraction(1)
+    return (1 + Fraction(margin**2, 2*n*1024))**-1024
