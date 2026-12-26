@@ -1,0 +1,430 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,array,booktabs,longtable,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\UA}{\operatorname{UA}}
+\newcommand{\RA}{\operatorname{RA}}
+\newcommand{\F}{\mathcal F}
+\newcommand{\D}{\operatorname D}
+\newcommand{\C}{\operatorname C}
+\title{Uniform multistate Fitch reconstruction\\when every edge is short}
+\author{The-Anh Vu-Le}
+\date{29 November 2026\\\small Catalogue result: \textbf{Partial}\\
+\small Short-edge assertion: Claimed; Yule critical-ratio assertion: not resolved here\\
+\small Source-reviewed Lean proof draft, uncompiled}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Gascuel and Steel conjectured that a uniform short-edge bound for ancestral
+maximum parsimony extends from two states to every finite alphabet. We prove
+that on any finite rooted binary tree, with any finite alphabet and arbitrary
+edge-specific Markov transition matrices, if every conditional edge-change
+probability is at most $p\le 1/16$, then ordinary maximum parsimony with
+uniform tie breaking reconstructs the root state with probability at least
+\[
+  1-\min\{4p,\,p+52p^2\}.
+\]
+The correct-singleton probability is at least
+$1-\min\{4p,2p+43p^2\}$, which also bounds accuracy under every
+singleton-respecting tie rule. The probability that the Fitch set excludes
+the true state is at most $14p^2$. All estimates are uniform in tree shape,
+height, number of leaves, alphabet size, and root state. Two-leaf examples
+prove that the first-order error coefficients $1$ for uniform ties and $2$
+for unambiguous recovery are both optimal.
+For the symmetric Poisson model, the result gives a state-independent constant
+in the short-edge assertion of Conjecture~2.4: accuracy is at least
+$1-4\ell_+$ for $\ell_+\le1/16$, and at least $1-16\ell_+$ for all
+$\ell_+\ge0$. The critical-ratio assertion for Yule trees is not resolved here.
+The proof is a two-error invariant derived from literal Fitch set operations
+and finite probability laws; no symmetry or molecular clock is required.
+\end{abstract}
+
+\section{Statement and scope}
+
+Let $A$ be a finite nonempty alphabet. Let $T$ be a finite rooted tree in which
+every non-leaf vertex has exactly two children. Each directed edge $e=(v,w)$
+has a stochastic transition matrix $K_e$. Conditional on the state at $v$,
+the two descendant processes are independent; the child state is sampled from
+the corresponding row of $K_e$. The matrices may differ between edges, need
+not be symmetric, stationary, reversible, or irreducible, and may have zero
+entries. The leaf states are observed without error. Assume
+\begin{equation}\label{eq:edge}
+  \Prb(X_w\ne a\mid X_v=a)=1-K_e(a,a)\le p
+  \qquad\text{for every edge $e$ and every $a\in A$.}
+\end{equation}
+This is a bound on every conditional row, not only an average under a
+particular distribution of states.
+
+Fitch's algorithm assigns $\{X_v\}$ to a leaf and combines child sets by
+\begin{equation}\label{eq:fitch}
+  S*T=\begin{cases}S\cap T,&S\cap T\ne\varnothing,\\
+                   S\cup T,&S\cap T=\varnothing.
+       \end{cases}
+\end{equation}
+The root set consists of the states that can occur at the root in a
+minimum-change extension of the observed leaf character
+\cite{Fitch1971,Hartigan1973}. Write $\F_v$ for the set obtained from the
+subtree below $v$. For each possible state $a$ at $v$, define
+\[
+ D_v(a)=\Prb(\F_v\ne\{a\}\mid X_v=a),\qquad
+ C_v(a)=\Prb(a\notin\F_v\mid X_v=a).
+\]
+Thus $\UA_v(a)=1-D_v(a)$ is unambiguous accuracy. The usual reconstruction
+accuracy $\RA_v(a)$ chooses uniformly from $\F_v$; it is at least $\UA_v(a)$.
+All probabilities below are conditional on the specified true state.
+
+\begin{theorem}[Uniform short-edge reconstruction]\label{thm:main}
+Under \eqref{eq:edge}, if $0\le p\le1/16$, then for every vertex $v$ and
+every $a\in A$,
+\begin{align}
+ D_v(a)&\le\min\{4p,\,2p+43p^2\},\label{eq:D}\\
+ C_v(a)&\le14p^2.\label{eq:C}
+\end{align}
+For uniform tie breaking the sharper accuracy estimate is
+\begin{equation}\label{eq:ordinary}
+ \RA_v(a)\ge1-\min\{4p,\,p+52p^2\}.
+\end{equation}
+For any randomized or deterministic tie rule that returns $a$ whenever its
+input is $\{a\}$, accuracy is at least $1-\min\{4p,2p+43p^2\}$.
+\end{theorem}
+
+The assertion for every vertex follows by applying the root assertion to its
+descendant subtree. In particular no parameter depends on tree height or
+number of leaves. The algorithm needs neither the matrices nor their bounds:
+they enter only the guarantee.
+
+For the symmetric $r$-state Poisson model, normalize an edge length $\ell$ as
+the expected number of state changes on that edge. Its change probability is
+\begin{equation}\label{eq:poisson}
+ p_r(\ell)=\frac{r-1}{r}
+    \left(1-\exp\left[-\frac{r}{r-1}\ell\right]\right).
+\end{equation}
+This is the usual normalization used, for example, in
+\cite[Section~1.1]{Herbst2019}. Since $1-e^{-x}\le x$, we have
+$p_r(\ell)\le\ell$ for $r\ge2$ and $\ell\ge0$.
+
+\begin{corollary}[The short-edge assertion of Conjecture 2.4]\label{cor:poisson}
+For every $r\ge2$, every finite rooted binary tree, and the symmetric
+$r$-state Poisson model, let $\ell_+$ bound every edge length. If
+$0\le\ell_+\le1/16$, then
+\[
+ \RA\ge1-\min\{4\ell_+,\,\ell_++52\ell_+^2\},\qquad
+ \UA\ge1-\min\{4\ell_+,\,2\ell_++43\ell_+^2\}.
+\]
+For every $\ell_+\ge0$, $\RA\ge1-16\ell_+$.
+\end{corollary}
+\begin{proof}
+Equation~\eqref{eq:poisson} implies \eqref{eq:edge} with $p=\ell_+$.
+Apply Theorem~\ref{thm:main} in the short-edge range. Outside that range
+$1-16\ell_+\le0$, so the global statement follows from nonnegativity.
+\end{proof}
+
+The global constant is deliberately elementary; neither $16$ nor the
+short-edge threshold $1/16$ is asserted to be optimal. The first-order
+error coefficients have a different status.
+
+\begin{proposition}[Optimal first-order error coefficients]\label{prop:sharp}
+On a two-leaf tree whose two edges each change state with probability $p$
+conditional on the chosen root state, $D=2p-p^2$ and $\RA=1-p$.
+For every $c<2$ there are arbitrarily small positive $p$ and a binary
+symmetric model satisfying \eqref{eq:edge} for which $D>cp$. For every
+$c<1$ the analogous statement holds for ordinary error $1-\RA>cp$.
+\end{proposition}
+\begin{proof}
+The root Fitch set is $\{a\}$ precisely when both leaves are $a$.
+Conditional independence gives $\UA=(1-p)^2$. For any $c<2$, choose
+$0<p<\min\{2-c,1/16\}$. Then $2p-p^2>cp$.
+With uniform ties, exactly one unchanged leaf gives a correct estimate with
+probability $1/2$, and two changed leaves give none. Thus
+$\RA=(1-p)^2+p(1-p)=1-p$, proving the second assertion.
+\end{proof}
+The coefficients refer to the edge-change parameter $p$. No separate
+optimality claim in other rate or length normalizations is required.
+
+\section{The two-error invariant}
+
+The proof keeps track of both ambiguity and exclusion. Bounding only the
+failure of a correct singleton would lose the fact that an error excluding
+the true state needs two imperfect child messages.
+
+For real numbers define
+\begin{align*}
+ \tau_p(x)&=p+(1-p)x,\\
+ F(d_1,c_1,d_2,c_2)&=c_1(1-d_2)+(1-d_1)c_2+d_1d_2,\\
+ G(d_1,c_1,d_2,c_2)&=c_1d_2+d_1c_2-c_1c_2.
+\end{align*}
+
+\begin{lemma}[Transport through an edge]\label{lem:transport}
+Suppose $D_w(b)\le d\le1$ and $C_w(b)\le c\le1$ for every child state $b$.
+Viewed relative to any specified parent state $a$, the transported child
+message has errors at most $\tau_p(d)$ and $\tau_p(c)$, respectively.
+\end{lemma}
+\begin{proof}
+Put $q=1-K_e(a,a)\le p$. On the event that the edge retains $a$, the
+conditional errors are at most $d$ and $c$. On the complementary event each
+error is at most $1$. Thus the bounds are $q+(1-q)d$ and $q+(1-q)c$.
+Since $d,c\le1$, replacing $q$ by $p$ can only increase them.
+The bounds must hold for every child state; no symmetry of the row or of the
+descendant process has been used.
+\end{proof}
+
+\begin{lemma}[Fitch merge envelopes]\label{lem:merge}
+Let $S,T$ be independent random Fitch sets, measured relative to a fixed
+state $a$. Write $d_i=\Prb(S_i\ne\{a\})$ and
+$c_i=\Prb(a\notin S_i)$ for $S_1=S,S_2=T$. Then
+\[
+ \Prb(S*T\ne\{a\})\le F(d_1,c_1,d_2,c_2),\qquad
+ \Prb(a\notin S*T)\le G(d_1,c_1,d_2,c_2).
+\]
+Moreover, when $0\le c_i\le d_i\le1$, $d_i\le d$, $c_i\le c$, and
+$0\le c\le d\le1$, these bounds are at most
+\[
+ F(d,c,d,c)=2c(1-d)+d^2,\qquad
+ G(d,c,d,c)=2cd-c^2.
+\]
+\end{lemma}
+\begin{proof}
+Classify a set as $A$ if it is $\{a\}$, as $B$ if it contains $a$ and is not
+that singleton, and as $C$ if it excludes $a$. The probabilities are
+$1-d,d-c,c$. A merge can fail to be the correct singleton only in the
+disjoint cases $A\times C$, $C\times A$, or
+$(B\cup C)\times(B\cup C)$. Independence gives $F$.
+It can exclude $a$ only in $B\times C$, $C\times B$, or $C\times C$;
+their total probability is $G$. These are necessary conditions; the
+envelopes do not suppose that every such combination actually fails.
+
+For monotonicity, increasing the first coordinates from $(d_1,c_1)$ to
+$(d,c)$ changes $F$ by
+$(c-c_1)(1-d_2)+(d-d_1)(d_2-c_2)$, and changes $G$ by
+$(c-c_1)(d_2-c_2)+(d-d_1)c_2$. Both are nonnegative. Increasing the second
+coordinates similarly gives nonnegative differences, since $c\le d\le1$.
+\end{proof}
+
+\begin{theorem}[General invariant rectangle]\label{thm:barrier}
+Suppose $0\le p\le1$, $0\le c\le d\le1$, and
+\begin{align}
+  2y(1-x)+x^2&\le d,\label{eq:barrierD}\\
+  2xy-y^2&\le c,\label{eq:barrierC}
+\end{align}
+where $x=\tau_p(d)$ and $y=\tau_p(c)$. Under \eqref{eq:edge}, every subtree
+and every possible state at its root satisfy $D\le d$ and $C\le c$.
+\end{theorem}
+\begin{proof}
+Induct on the tree. A leaf has $D=C=0$. At an internal vertex, the induction
+hypothesis holds for every true state at each child. Lemma~\ref{lem:transport}
+bounds both transported messages by $(x,y)$. They are independent conditional
+on the current state. The transported bounds obey $0\le y\le x\le1$.
+Lemma~\ref{lem:merge} and \eqref{eq:barrierD}--\eqref{eq:barrierC} therefore
+give the desired bounds at the vertex.
+\end{proof}
+
+\begin{lemma}[An explicit uniform rectangle]\label{lem:rectangle}
+For $0\le p\le1/16$, the choices $d=4p$ and $c=14p^2$ satisfy the
+hypotheses of Theorem~\ref{thm:barrier}. For these choices,
+\[
+ 2y(1-x)+x^2\le2p+43p^2.
+\]
+\end{lemma}
+\begin{proof}
+The order constraints follow from $p\le1/16$. Set $q=1-16p\ge0$.
+Here $x=5p-4p^2$ and $y=p+14p^2-14p^3$. Direct polynomial identities give
+\begin{align*}
+ d-\{2y(1-x)+x^2\}
+  &=\frac{p}{4096}(7q^4+240q^3+2438q^2+5384q+123),\\
+ c-\{2xy-y^2\}
+  &=\frac{p^2}{16384}(49q^4+1820q^3+21126q^2+58588q+337).
+\end{align*}
+Every coefficient is positive. Finally,
+\[
+ 2p+43p^2-\{2y(1-x)+x^2\}
+   =p^3(200-268p+112p^2)\ge0.
+\]
+The last factor is positive throughout $[0,1/16]$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Theorems~\ref{thm:barrier} and Lemma~\ref{lem:rectangle} give
+$D\le4p$ and $C\le14p^2$. At a non-leaf root apply the same child bounds
+once more in Lemma~\ref{lem:merge}; the last inequality in
+Lemma~\ref{lem:rectangle} gives $D\le2p+43p^2$. A leaf satisfies that
+inequality directly. Any tie rule that respects singletons succeeds whenever
+the Fitch set is the correct singleton, proving the assertion for arbitrary
+ties. The uniform-tie improvement \eqref{eq:ordinary} follows from the next
+lemma and the already proved bound $D\le4p$.
+\end{proof}
+
+\begin{lemma}[Uniform ties preserve the optimal linear coefficient]\label{lem:ordinary}
+Under the hypotheses of Theorem~\ref{thm:main},
+$1-\RA\le p+52p^2$.
+\end{lemma}
+\begin{proof}
+For a set $S$ and a proposed true state $a$, give an exclusion weight
+\[
+ h_a(S)=\begin{cases}
+ 0,&a\in S,\\
+ 1/2,&a\notin S\text{ and }|S|=1,\\
+ 1,&a\notin S\text{ and }|S|\ne1.
+ \end{cases}
+\]
+Its expectation $H$ satisfies $0\le H\le C\le D$. If the actual child
+state is $b$, the pointwise inequality
+$h_a(S)\le(1+\mathbf1_{S\ne\{b\}})/2$ holds: a correct child singleton
+has weight at most $1/2$, and any other set has weight at most $1$.
+Consequently Lemma~\ref{lem:transport}'s conditioning argument improves the
+transported effective exclusion bound to
+\[
+ h=(1-p)c+\frac{p(1+d)}2.
+\]
+Indeed $c\le d\le1$ ensures $c\le(1+d)/2$, so replacing the actual edge
+change probability by $p$ is valid. Also
+$0\le h\le x=\tau_p(d)$, since
+$x-h=(1-p)(d-c)+p(1-d)/2\ge0$.
+
+For independent child sets, the ordinary uniform-tie error is at most
+$F(d_1,H_1,d_2,H_2)$. To see this pointwise, if neither child set is the
+correct singleton the right side is $1$. If one child is $\{a\}$ and the
+other includes $a$, the error is $0$. If the other excludes $a$ and is a
+singleton, the merge has two states and error $1/2$; for any other excluding
+set the error is at most $1$. These are exactly the weights $h_a$ above.
+Taking expectations and applying Lemma~\ref{lem:merge}'s monotonicity
+therefore gives error at most $F(x,h,x,h)$.
+
+Use the established values $d=4p,c=14p^2$. Direct expansion gives
+\[
+ F(x,h,x,h)=p+52p^2-224p^3+284p^4-112p^5\le p+52p^2,
+\]
+because the difference is $p^3(224-284p+112p^2)\ge0$ on $[0,1/16]$.
+A leaf has zero error, completing the proof.
+\end{proof}
+
+\section{Relation to previous results and remaining question}
+
+Gascuel and Steel~\cite[Proposition~2.1]{Gascuel2010} obtained a
+tree-uniform two-state bound in terms of the longest edge, using earlier
+two-state analysis of Steel and Sz\'ekely~\cite{SteelSzekely2007}. Their
+Conjecture~2.4 asked both for its $r$-state counterpart and for a multistate
+analogue of the Yule-tree critical ratio. Corollary~\ref{cor:poisson} proves
+the first assertion with a constant independent of $r$, and
+Theorem~\ref{thm:main} extends beyond symmetric models.
+
+Yang et al.~\cite{Yang2011} derived recurrences for multistate Fitch
+accuracy and studied balanced and comb-shaped trees. Herbst, Li and
+Steel~\cite{Herbst2019} proved other accuracy inequalities, including the
+multistate lower bound $1/r$, and a deterministic condition on the placement
+of changes that ensures correct root recovery. Those statements use different
+quantities from the maximum conditional change probability on an edge. In
+particular a sum of depth-discounted changes does not give this uniform
+bound simply by taking expectations on complete trees of growing height.
+
+Gascuel and Steel~\cite[Theorem~2]{Gascuel2020} proved root reconstruction
+consistency for general positive rate matrices on Yule trees of fixed height
+as the birth rate grows. Their sketch uses a two-state coupling and
+differential equations; these are credited prior results.
+The 2010 conjecture instead asks for a critical-ratio analogue of
+Theorem~2.3, which fixes $\lambda/\mu$ and lets $t\to\infty$.
+These are distinct limits. The full 2020 supplementary appendix was
+inaccessible, so complete prior-work and priority review remain necessary.
+The present explicit estimate concerns \emph{every fixed finite binary tree}
+and statewise bounds on heterogeneous discrete edge channels. No novelty
+claim is made for the Fitch recurrence, finite-law calculus, or elementary
+invariant method by themselves.
+
+The multistate Yule threshold, its limiting accuracy, and the corresponding
+critical-ratio statement of Conjecture~2.4 are not resolved here.
+A large Yule tree can have long edges even when its birth rate is high
+\cite[Proposition~2.2]{Gascuel2010}, so the short-edge argument cannot replace
+that analysis. The catalogue question remains \textbf{Partial}:
+the short-edge assertion is \textbf{Claimed}; the Yule critical-ratio assertion
+is not resolved here. Sharper finite-tree thresholds and constants are also
+not asserted.
+
+\section{Formal draft and independent checks}
+
+The Lean draft uses finite real-valued probability laws, literal stochastic
+matrices, and a recursive sampling construction. A leaf returns its observed
+singleton. At a fork, each channel samples its child state, the corresponding
+child Fitch law is sampled, the two messages are independent, and their Fitch
+merge is returned. The two errors are probabilities of the actual set events.
+There is no field in a model structure that assumes a desired accuracy bound.
+The symmetric-model predicate specifies every transition-matrix entry by
+\eqref{eq:poisson}; its conversion to the edge bound is proved.
+
+Every numbered result is represented by the source declarations below.
+The paper's arbitrary-size quantifiers match the finite but unbounded tree
+type; the draft is not restricted to a fixed alphabet or a computed set of
+examples. The first-order assertion in Proposition~\ref{prop:sharp} is
+represented by exact cherry formulas and counterexample constructions
+for every coefficient below $2$ for unambiguous error and below $1$ for
+ordinary error, with arbitrarily small positive $p$.
+Standard identification of the Fitch root set with optimal
+parsimony root states is cited background, not a new formal claim.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.59\textwidth}}
+\toprule
+Paper result & Lean declaration in namespace \texttt{ShortEdge}\\
+\midrule
+Theorem~\ref{thm:main} & \texttt{uniform\_errors}, \texttt{refined\_failure},
+\texttt{ordinary\_accuracy\_combined}, \texttt{arbitrary\_tie\_accuracy}\\
+Corollary~\ref{cor:poisson} & \texttt{poissonChange\_le\_length},
+\texttt{poisson\_ordinary\_accuracy}, \texttt{poisson\_global\_accuracy}\\
+Proposition~\ref{prop:sharp} & \texttt{cherry\_quadratic}, \texttt{coefficient\_two\_sharp},
+\texttt{cherry\_ordinary\_exact}, \texttt{coefficient\_one\_sharp}\\
+Lemma~\ref{lem:transport} & \texttt{transport\_error}, \texttt{transport\_exclusion}\\
+Lemma~\ref{lem:merge} & \texttt{merge\_failure\_bound},
+\texttt{merge\_exclusion\_bound}, \texttt{merge\_envelope}\\
+Theorem~\ref{thm:barrier} & \texttt{tree\_barrier}\\
+Lemma~\ref{lem:rectangle} & \texttt{barrier\_four}, \texttt{envelope\_refined}\\
+Lemma~\ref{lem:ordinary} & \texttt{ordinary\_accuracy\_refined}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The accompanying Python checks enumerate set pairs and exact finite channel
+models, verify the polynomial identities with rational arithmetic, and compare
+the direct leaf-history law with the recursive Fitch law. These checks are
+independent finite evidence and do not replace the uniform proof. The Lean
+source and independent Palomar Challenge/Solution statements are synchronized
+by script. Lean elaboration, compilation, kernel checking, axiom audit,
+Comparator, and NanoDa have \emph{not} been run. No human review or verified
+kernel result is claimed. The draft was developed with OpenAI ChatGPT,
+GPT-6 Astra Pro, with parallel agent review; responsibility for submission
+and subsequent scientific review remains with the named author.
+
+\begin{thebibliography}{9}
+\bibitem{Fitch1971} W. M. Fitch. Toward defining the course of evolution:
+minimum change for a specific tree topology. \emph{Systematic Zoology}
+20 (1971), 406--416. \href{https://doi.org/10.2307/2412116}{doi:10.2307/2412116}.
+\bibitem{Hartigan1973} J. A. Hartigan. Minimum mutation fits to a given tree.
+\emph{Biometrics} 29 (1973), 53--65.
+\href{https://doi.org/10.2307/2529676}{doi:10.2307/2529676}.
+\bibitem{Gascuel2010} O. Gascuel and M. Steel. Inferring ancestral sequences
+in taxon-rich phylogenies. \emph{Mathematical Biosciences} 227 (2010), 125--135.
+\href{https://doi.org/10.1016/j.mbs.2010.07.002}{doi:10.1016/j.mbs.2010.07.002}.
+\bibitem{SteelSzekely2007} M. A. Steel and L. A. Sz\'ekely. Teasing apart
+two trees. \emph{Combinatorics, Probability and Computing} 16 (2007), 903--922.
+\href{https://doi.org/10.1017/S0963548307008656}{doi:10.1017/S0963548307008656}.
+\bibitem{Yang2011} J. Yang, J. Li, L. Dong and S. Gr\"unewald. Analysis on the
+reconstruction accuracy of the Fitch method for inferring ancestral states.
+\emph{BMC Bioinformatics} 12 (2011), 18.
+\href{https://doi.org/10.1186/1471-2105-12-18}{doi:10.1186/1471-2105-12-18}.
+\bibitem{Herbst2019} L. Herbst, H. Li and M. Steel. Quantifying the accuracy
+of ancestral state prediction in a phylogenetic tree under maximum parsimony.
+\emph{Journal of Mathematical Biology} 78 (2019), 1953--1979.
+\href{https://doi.org/10.1007/s00285-019-01330-x}{doi:10.1007/s00285-019-01330-x}.
+\bibitem{Gascuel2020} O. Gascuel and M. Steel. A Darwinian uncertainty
+principle. \emph{Systematic Biology} 69 (2020), 521--529.
+\href{https://doi.org/10.1093/sysbio/syz054}{doi:10.1093/sysbio/syz054}.
+\newline Supplement: \url{https://doi.org/10.5061/dryad.6p55sp3}.
+\end{thebibliography}
+\end{document}
