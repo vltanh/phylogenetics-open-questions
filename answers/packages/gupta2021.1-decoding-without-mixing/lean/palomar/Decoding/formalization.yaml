@@ -1,80 +1,354 @@
-version: "v0.4"
-
+version: v0.4
 project:
-  name: "When a BAli-Phy alignment can be accurate before the chain mixes"
-  description: >-
-    Draft statements for deterministic trace-error bounds for weighted posterior
-    decoding and for exact decoding with low stationary scalar ESS and a transient
-    alignment marginal far from stationarity on a two-mode example.
-  authors: ["OpenAI Codex"]
+  name: When a BAli-Phy alignment can be accurate before the chain mixes
+  description: Every optimum of the BAli-Phy 3.5.0 weighted column score disagrees with the reference on at most
+    twice the mean number of discrepant residues in the retained samples. The factor is sharp even if the reference
+    path is unavailable. In a reversible block model, exact decoding by every optimum is equivalent to a strict
+    match majority in every block. Conditional on the scalar history $z$, success has probability $q(z)^b$ for $b$
+    blocks with single-block majority probability $q(z)$. A trace of length 120 gives a per-variable ESS display
+    of 4 and conditional success above 0.99999 for 900 blocks.
+  authors:
+  - Formal Phylogenetics project
   license: Apache-2.0
-  responsible_maintainers: ["The-Anh Vu-Le"]
-
+  responsible_maintainers:
+  - The-Anh Vu-Le
 classification:
-  arxiv: ["q-bio.PE", "stat.CO"]
-  msc2020: ["60J10", "62F15", "92D15"]
-
+  arxiv:
+  - q-bio.PE
+  - stat.CO
+  msc2020:
+  - 60J10
+  - 62F15
+  - 92D15
 sources:
-  - title: "When a BAli-Phy alignment can be accurate before the chain mixes"
-    authors: ["OpenAI Codex"]
-    type: original-proof
-    location: "docs/paper.pdf, Theorems 1 and 2"
-    relationship: other
-  - title: "Accurate large-scale phylogeny-aware alignment using BAli-Phy"
-    authors: ["Maya Gupta", "Paul Zaharias", "Tandy Warnow"]
-    type: article
-    id: "doi:10.1093/bioinformatics/btab555"
-    location: "Bioinformatics 37 (2021), pp. 4677–4683, Sections 3, 5–6"
-    relationship: background
-    author_endorsement: not-contacted
-
+- type: original-proof
+  title: When a BAli-Phy alignment can be accurate before the chain mixes
+  authors:
+  - Formal Phylogenetics project
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean proves the sharp residue and pair discrepancy bounds, exact majority criterion, conditional success
+    probability, worst history, Markov mixture, reversible balance, stationary scalar ESS, transient total variation
+    and pulse bounds. The paper links the real-arithmetic model to the software and interprets selection based on
+    modes, limiting regimes and study measurements.
+- title: Accurate large-scale phylogeny-aware alignment using BAli-Phy
+  authors:
+  - Maya Gupta
+  - Paul Zaharias
+  - Tandy Warnow
+  type: article
+  id: doi:10.1093/bioinformatics/btab555
+  location: Bioinformatics 37 (2021), pp. 4677–4683, Sections 3, 5–6
+  relationship: background
+  author_endorsement: not-contacted
+  note: Describes the measured errors, low ESS and the question about alignment accuracy before convergence.
 status:
-  scope: >-
-    Draft. Theorem 1 and the three assertions of Theorem 2 are stated.
-    Four library proofs remain unfinished. Lean and Comparator were deferred.
-  sorry_count: 4
+  scope: Lean proves the sharp residue and pair discrepancy bounds, exact majority criterion, conditional success
+    probability, worst history, Markov mixture, reversible balance, stationary scalar ESS, transient total variation
+    and pulse bounds. The paper links the real-arithmetic model to the software and interprets selection based on
+    modes, limiting regimes and study measurements.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
-
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  main_results:
+  - declaration: Decoding.majorityDecoder
+    file: lean/Decoding/Columns.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.modalCertificate
+    file: lean/Decoding/Modal.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.pairIncidences
+    file: lean/Decoding/Incidence.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.missingSharp
+    file: lean/Decoding/Tie.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.bareSharp
+    file: lean/Decoding/Bare.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.matchedPath
+    file: lean/Decoding/Matched.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.stationaryScalarESS
+    file: lean/Decoding/Modes.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.conditionalSuccess
+    file: lean/Decoding/BlockLaw.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.alignmentTVStrong
+    file: lean/Decoding/Variation.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.alignmentTV
+    file: lean/Decoding/Variation.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.scoreCertificate
+    file: lean/Decoding/Certificate.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.sharpTrace
+    file: lean/Decoding/Certificate.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.traceCertificate
+    file: lean/Decoding/Certificate.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.decoderGeometric
+    file: lean/Decoding/Certificate.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.decoderSuccess
+    file: lean/Decoding/Certificate.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.pulseLag
+    file: lean/Decoding/Correlation.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.pulseThreshold
+    file: lean/Decoding/Diagnostic.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.pulseZero
+    file: lean/Decoding/Diagnostic.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.pulseBounds
+    file: lean/Decoding/Diagnostic.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.pulseESS
+    file: lean/Decoding/Diagnostic.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.exactDecoderIff
+    file: lean/Decoding/Exact.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.exactSuccess
+    file: lean/Decoding/Exact.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.blockWinTail
+    file: lean/Decoding/BlockLaw.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.blockTailBase
+    file: lean/Decoding/BlockLaw.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.blockTailStep
+    file: lean/Decoding/BlockLaw.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.worstHistory
+    file: lean/Decoding/BlockLaw.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.historyTilt
+    file: lean/Decoding/BlockLaw.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.traceMixture
+    file: lean/Decoding/Histories.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.markovExact
+    file: lean/Decoding/Histories.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.markovUniform
+    file: lean/Decoding/Histories.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.detailedBalance
+    file: lean/Decoding/Histories.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.pulseModesIndex
+    file: lean/Decoding/BlockLaw.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.pulseProbability
+    file: lean/Decoding/Histories.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.pulseSuccess
+    file: lean/Decoding/BlockLaw.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
+  - declaration: Decoding.finitePulseSuccess
+    file: lean/Decoding/BlockLaw.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/Decoding/comparator.json
 automation:
   methods:
-    - method: agent
-      models: ["GPT-6"]
-      framework: "OpenAI Codex"
-      tool_setup: "One drafting agent investigated the source, derived the results, ran exact checks and prepared the draft using formalize-math-paper v4.8.1."
-      cost:
-        wall_time: "not tracked"
-        spend_usd: "not tracked"
-        hardware: "local machine"
-  notes: "The-Anh Vu-Le directed the research. See docs/CREDITS.md."
-
+  - method: agent
+    tool_setup: Lean, Mathlib, axiom collection, Comparator replay and exact finite probability calculations.
 fidelity:
-  divergences: >-
-    Each unordered pair is represented by two oriented incidences and counts are divided by two.
-    The two-mode example stores complete alignments as their block-match vectors.
-    The draft bridges and proofs are unfinished.
-
+  divergences: Lean proves the sharp residue and pair discrepancy bounds, exact majority criterion, conditional
+    success probability, worst history, Markov mixture, reversible balance, stationary scalar ESS, transient total
+    variation and pulse bounds. The paper links the real-arithmetic model to the software and interprets selection
+    based on modes, limiting regimes and study measurements.
 review:
-  status: self-assessed
-  reviewers: ["OpenAI Codex"]
-  notes: "The drafting agent checked the statements against the TeX. Lean was not run."
-
+  status: agent-reviewed
+  notes: The library and Solution pass the pinned Lake build and axiom audit. Comparator accepts the local exports
+    with the Lean kernel, NanoDa and verified con-ron. The proof map distinguishes the manuscript and computational
+    checks from the formal statements.
 alignment:
   namespace: DecodingChallenge
   statements:
-    - source: "Theorem 1, deterministic trace certificate"
-      lean: DecodingChallenge.traceCertificate
-      module: Decoding.Solution
-      status: stated
-    - source: "Theorem 2, correct decoding from either initial mode"
-      lean: DecodingChallenge.decoderSuccess
-      module: Decoding.Solution
-      status: stated
-    - source: "Theorem 2, autocorrelation time and stationary ESS"
-      lean: DecodingChallenge.stationaryScalarESS
-      module: Decoding.Solution
-      status: stated
-    - source: "Theorem 2, distance from the stationary alignment marginal"
-      lean: DecodingChallenge.alignmentTV
-      module: Decoding.Solution
-      status: stated
+  - lean: DecodingChallenge.majorityDecoder
+    source: Theorem 1
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.modalCertificate
+    source: Theorem 1
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.pairIncidences
+    source: Theorem 1
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.missingSharp
+    source: Theorem 1
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.bareSharp
+    source: Theorem 1
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.matchedPath
+    source: Theorem 2
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.stationaryScalarESS
+    source: Theorem 2
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.conditionalSuccess
+    source: Theorem 2
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.alignmentTVStrong
+    source: Theorem 2
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.alignmentTV
+    source: Theorem 2
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.scoreCertificate
+    source: Theorem 1
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.sharpTrace
+    source: Theorem 1
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.traceCertificate
+    source: Theorem 1
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.decoderGeometric
+    source: Theorem 2
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.decoderSuccess
+    source: Theorem 2
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.pulseLag
+    source: Theorem 3
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.pulseThreshold
+    source: Theorem 3
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.pulseZero
+    source: Theorem 3
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.pulseBounds
+    source: Theorem 3
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.pulseESS
+    source: Theorem 3
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.exactDecoderIff
+    source: Theorem 2
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.exactSuccess
+    source: Theorem 2
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.blockWinTail
+    source: Theorem 2
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.blockTailBase
+    source: Theorem 2
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.blockTailStep
+    source: Theorem 2
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.worstHistory
+    source: Theorem 2
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.historyTilt
+    source: Theorem 2
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.traceMixture
+    source: Theorem 2
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.markovExact
+    source: Theorem 2
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.markovUniform
+    source: Theorem 2
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.detailedBalance
+    source: Theorem 2
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.pulseModesIndex
+    source: Theorem 3
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.pulseProbability
+    source: Theorem 3
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.pulseSuccess
+    source: Theorem 3
+    module: Decoding.Solution
+    status: lean-verified
+  - lean: DecodingChallenge.finitePulseSuccess
+    source: Theorem 3
+    module: Decoding.Solution
+    status: lean-verified
+acknowledgements: Gupta, Zaharias and Warnow posed the question. The proofs use Lean and Mathlib.

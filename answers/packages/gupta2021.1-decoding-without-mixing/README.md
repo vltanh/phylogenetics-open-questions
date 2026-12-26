@@ -1,35 +1,31 @@
 # When a BAli-Phy alignment can be accurate before the chain mixes
 
-A [draft paper](docs/paper.pdf) for `gupta2021.1`, the question posed by
-Maya Gupta, Paul Zaharias and Tandy Warnow in §6 of their 2021 BAli-Phy
-study. The paper gives deterministic residue and sum-of-pairs error
-bounds for the v3.5.0 decoder. The bounds depend on the retained
-whole-column frequencies. A reversible two-mode chain produces exact
-decodes with high probability even while the scalar ESS is arbitrarily
-small and the alignment marginal is far from stationarity.
+[Question](../../../questions/gupta2021.1.json) · [Paper](docs/paper.pdf) · [Source](docs/paper.tex) · [Proof map](docs/REPORT.md) · [Prior work](docs/PRIOR_WORK.md) · [Credits](docs/CREDITS.md)
 
-The paper identifies a mechanism that can produce the reported pattern.
-How much it explains in the original runs remains open. The publisher's
-article, the pinned BAli-Phy C++ and Perl code, and the Illinois Data Bank
-listing were checked. The deposited per-iteration traces were unavailable
-for this analysis. [Source question](https://doi.org/10.1093/bioinformatics/btab555) ·
-[Decoder implementation](https://github.com/bredelings/BAli-Phy/blob/6e653866b86f388be2609fe5d6be0425f27e6dcd/src/tools/alignment-max.cc#L489-L507) ·
-[Study archive](https://databank.illinois.edu/datasets/IDB-7863273)
+Every optimum of the BAli-Phy 3.5.0 weighted column score disagrees with the reference on at most twice the mean number of discrepant residues in the retained samples. The factor is sharp even if the reference path is unavailable. In a reversible block model, exact decoding by every optimum is equivalent to a strict match majority in every block. Conditional on the scalar history $z$, success has probability $q(z)^b$ for $b$ blocks with single-block majority probability $q(z)$. A trace of length 120 gives a per-variable ESS display of 4 and conditional success above 0.99999 for 900 blocks.
 
-[TeX](docs/paper.tex) and [PDF](docs/paper.pdf) are included. Run
-`python checks/verify.py` to reproduce the 20,319 exhaustive small
-decoder/reference cases, the recombinant-path example, and the exact
-two-mode probability identities. The checks use rational arithmetic.
+This mechanism separates scalar mixing, alignment mixing and accuracy of a decoded alignment. The reported summaries alone do not identify the cause of the accuracy observed by Gupta, Zaharias and Warnow. Testing that attribution requires the retained traces.
 
-## Lean and Palomar
+## Using the certificates
 
-[Standalone source archive](submission.zip) contains the pinned Lake
-project, Challenge, Solution, Comparator, metadata, manuscript, and
-checks. The repository copy of the project is in [lean/](lean/).
-Lean compilation and Comparator were deferred. Four library proofs
-are open. See the [proof inventory](docs/REPORT.md).
+A high score relative to the sampled paths tightens the discrepancy bound. Local column widths limit the missing and extra pairs. The scalar example uses a finite binary trace and a conditional product law for its emissions. The stationary ESS formula describes a different diagnostic.
 
-OpenAI Codex developed the argument and prepared the manuscript, code,
-and checks under the research direction of The-Anh Vu-Le. The manuscript
-credits the authors of the question, the decoder and the earlier work.
-[Credits](docs/CREDITS.md)
+## Verification
+
+Lean proves the sharp residue and pair discrepancy bounds, exact majority criterion, conditional success probability, worst history, Markov mixture, reversible balance, stationary scalar ESS, transient total variation and pulse bounds. The paper links the real-arithmetic model to the software and interprets selection based on modes, limiting regimes and study measurements.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+
+From the package root use Python with PyYAML and the pinned Lean toolchain.
+
+```sh
+python3 -B checks/verify.py
+python3 -B checks/package.py
+(cd lean && lake exe cache get && lake build && lake env lean scripts/Audit.lean)
+python3 -B checks/comparator.py
+sha256sum --quiet -c MANIFEST.sha256
+```
+
+The [exact checker](checks/verify.py) constructs emitted graphs, compares score and pair bounds for arbitrary candidates, tests a missing reference at equality, evaluates conditional majority probabilities and computes the diagnostic directly from scalar data.
+
+[Lean guide](lean/README.md) · [Comparator](lean/palomar/Decoding/comparator.json) · [Lean archive](submission.zip)
