@@ -1,10 +1,16 @@
 version: v0.4
 project:
   name: Split-guided sparse quartet queries for SVDquest
-  description: Draft sparse adaptive and nonadaptive quartets in a split-constrained
-    search.
+  description: For $m$ allowed nontrivial splits on $n$ taxa, let $k=m-n+3$. If the target is feasible, a decreasing-size
+    scan recovers it from at most $k$ exact quartet probes in $O(mn)$ selection time. This budget is sharp in $k$.
+    A decision-tree recursion finds the minimum worst-case budget for the supplied constraints using at most $3^k$
+    nonempty candidate families. On a simulated 1,002-taxon JC69 scaffold with 1,024 sites, local witnesses reduced
+    mean error on disputed cherries from 23.6% to 6.0% at the same budget. With at most $e$ wrong answers and $z$
+    erasures, $k(e+1)+e+z$ adaptive probes suffice when $2e+z+1 \le n-3$. On the independent-cherry instances this
+    budget is exact, and a fixed list requires $k(2e+z+1)$ probes. Outside this range even the complete quartet
+    table can be ambiguous.
   authors:
-  - OpenAI Codex
+  - Formal Phylogenetics project
   license: Apache-2.0
   responsible_maintainers:
   - The-Anh Vu-Le
@@ -17,14 +23,19 @@ classification:
   - 68Q25
   - 60F10
 sources:
-- title: Split-guided sparse quartet queries for SVDquest
+- type: original-proof
+  title: Split-guided sparse quartet queries for SVDquest
   authors:
-  - OpenAI Codex
-  type: original-proof
-  location: docs/paper.pdf, Sections 1–3 and Theorems 1, 3 and 4
-  relationship: other
-- title: 'SVDquest: Improving SVDquartets species tree estimation using exact optimization
-    within a constrained search space'
+  - Formal Phylogenetics project
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean uses oriented nontrivial split systems. It proves quartet resolution, recovery and decision bounds
+    with exact and adversarial replies, the stack criterion, the pendant-triple construction and randomized lower
+    bound, survivor counts, score margins, locus concentration and confidence screening. Runtime accounting, scaffold
+    contraction, JC69 matrix estimates, software and simulation results are interpreted in the paper. The SVD application
+    assumes the population score gap.
+- title: 'SVDquest: Improving SVDquartets species tree estimation using exact optimization within a constrained
+    search space'
   authors:
   - Pranjal Vachaspati
   - Tandy Warnow
@@ -34,56 +45,438 @@ sources:
   relationship: background
   author_endorsement: not-contacted
 status:
-  scope: Draft. Six library proofs remain open. Lean and Comparator were deferred.
-  sorry_count: 6
+  scope: Lean uses oriented nontrivial split systems. It proves quartet resolution, recovery and decision bounds
+    with exact and adversarial replies, the stack criterion, the pendant-triple construction and randomized lower
+    bound, survivor counts, score margins, locus concentration and confidence screening. Runtime accounting, scaffold
+    contraction, JC69 matrix estimates, software and simulation results are interpreted in the paper. The SVD application
+    assumes the population score gap.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  main_results:
+  - declaration: SparseQuest.compatibleCard
+    file: lean/SparseQuest/Maximal.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.binaryMaximal
+    file: lean/SparseQuest/Maximal.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.cross_conflict
+    file: lean/SparseQuest/Cross.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.compatible_restrictions
+    file: lean/SparseQuest/Witness.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.anchorWitness
+    file: lean/SparseQuest/Witness.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.anchoredResolution
+    file: lean/SparseQuest/Resolution.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.totalResolution
+    file: lean/SparseQuest/Total.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.exactAdaptive
+    file: lean/SparseQuest/Adaptive.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.streamStack
+    file: lean/SparseQuest/Stream.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.streamConflict
+    file: lean/SparseQuest/Stream.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.streamTop
+    file: lean/SparseQuest/Stream.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.streamLoses
+    file: lean/SparseQuest/StreamRecovery.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.streamInvariant
+    file: lean/SparseQuest/StreamRecovery.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.streamExists
+    file: lean/SparseQuest/StreamRecovery.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.streamRecovery
+    file: lean/SparseQuest/StreamRecovery.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.transcriptCount
+    file: lean/SparseQuest/Lower.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.deterministicLower
+    file: lean/SparseQuest/Lower.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.randomizedLower
+    file: lean/SparseQuest/Lower.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.gadget
+    file: lean/SparseQuest/Gadget.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.transversalGap
+    file: lean/SparseQuest/Margin.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.transversalMargin
+    file: lean/SparseQuest/Margin.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.activeBound
+    file: lean/SparseQuest/Active.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.posteriorMembership
+    file: lean/SparseQuest/Posterior.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.posteriorBound
+    file: lean/SparseQuest/Posterior.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.feasibleBound
+    file: lean/SparseQuest/Ternary.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.ternaryBound
+    file: lean/SparseQuest/Ternary.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.depthZero
+    file: lean/SparseQuest/Minimax.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.minimaxStep
+    file: lean/SparseQuest/Minimax.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.informativeRoot
+    file: lean/SparseQuest/Minimax.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.firstError
+    file: lean/SparseQuest/Confidence.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.confidenceContains
+    file: lean/SparseQuest/Confidence.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.confidenceSingleton
+    file: lean/SparseQuest/Confidence.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.scoreLipschitz
+    file: lean/SparseQuest/Confidence.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.weightedHoeffding
+    file: lean/SparseQuest/Confidence.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.patternTail
+    file: lean/SparseQuest/Confidence.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.sitePath
+    file: lean/SparseQuest/Confidence.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.filterEquivalent
+    file: lean/SparseQuest/Screen.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.mandatoryCertified
+    file: lean/SparseQuest/Screen.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.manyWitnesses
+    file: lean/SparseQuest/Witness.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.faultProgress
+    file: lean/SparseQuest/Faults.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.faultBudget
+    file: lean/SparseQuest/Faults.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.faultRecovery
+    file: lean/SparseQuest/Faults.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.faultPlan
+    file: lean/SparseQuest/Faults.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.fixedFaultPlan
+    file: lean/SparseQuest/Faults.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.universalFaultPlan
+    file: lean/SparseQuest/Faults.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.adaptiveFaultLower
+    file: lean/SparseQuest/FaultLower.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.fixedFaultLower
+    file: lean/SparseQuest/FaultLower.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.sharedTable
+    file: lean/SparseQuest/FaultLower.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.adaptiveDistance
+    file: lean/SparseQuest/FaultLower.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.faultGadget
+    file: lean/SparseQuest/Gadget.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
+  - declaration: SparseQuest.sharpFaultPlans
+    file: lean/SparseQuest/Sharp.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SparseQuest/comparator.json
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6
-    framework: OpenAI Codex
-    tool_setup: Agent derived the mathematics and prepared a draft using formalize-math-paper
-      v4.8.1.
-    cost:
-      wall_time: not tracked
-      spend_usd: not tracked
-      hardware: local machine
+    tool_setup: Lean, Mathlib, independent kernel replay, exact query checks, finite alignment experiments and metadata
+      validation.
 fidelity:
-  divergences: A tree is represented by its oriented nontrivial split system. The
-    pendant-triple lower bound, operation counts and derivation of the score-error
-    concentration stay in the manuscript.
+  divergences: Lean uses oriented nontrivial split systems. It proves quartet resolution, recovery and decision
+    bounds with exact and adversarial replies, the stack criterion, the pendant-triple construction and randomized
+    lower bound, survivor counts, score margins, locus concentration and confidence screening. Runtime accounting,
+    scaffold contraction, JC69 matrix estimates, software and simulation results are interpreted in the paper. The
+    SVD application assumes the population score gap.
 review:
-  status: self-assessed
-  reviewers:
-  - OpenAI Codex
-  notes: The draft declarations were inspected against the manuscript. Lean compilation
-    was deferred.
+  status: agent-reviewed
+  notes: The axiom audit covers the library and Solution. The independent Challenge imports the model, decision,
+    witness and stream definitions.
 alignment:
   namespace: SparseQuestChallenge
   statements:
-  - source: Section 1, anchored split incompatibility witness
-    lean: SparseQuestChallenge.anchorWitness
+  - lean: SparseQuestChallenge.compatibleCard
+    source: Section 1
     module: SparseQuest.Solution
-    status: stated
-  - source: Theorem 1, maximality
-    lean: SparseQuestChallenge.binaryMaximal
+    status: lean-verified
+  - lean: SparseQuestChallenge.binaryMaximal
+    source: Section 1
     module: SparseQuest.Solution
-    status: stated
-  - source: Theorem 1, adaptive reconstruction
-    lean: SparseQuestChallenge.exactAdaptive
+    status: lean-verified
+  - lean: SparseQuestChallenge.cross_conflict
+    source: Section 1
     module: SparseQuest.Solution
-    status: stated
-  - source: Theorem 3, sampled score margin
-    lean: SparseQuestChallenge.transversalMargin
+    status: lean-verified
+  - lean: SparseQuestChallenge.compatible_restrictions
+    source: Section 1
     module: SparseQuest.Solution
-    status: stated
-  - source: Theorem 4, first-error union bound
-    lean: SparseQuestChallenge.firstError
+    status: lean-verified
+  - lean: SparseQuestChallenge.anchorWitness
+    source: Section 1
     module: SparseQuest.Solution
-    status: stated
-  - source: Section 3, population confidence set
-    lean: SparseQuestChallenge.confidenceContains
+    status: lean-verified
+  - lean: SparseQuestChallenge.anchoredResolution
+    source: Section 1
     module: SparseQuest.Solution
-    status: stated
+    status: lean-verified
+  - lean: SparseQuestChallenge.totalResolution
+    source: Section 1
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.exactAdaptive
+    source: Theorem 1
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.streamStack
+    source: Theorem 2
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.streamConflict
+    source: Theorem 2
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.streamTop
+    source: Theorem 2
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.streamLoses
+    source: Theorem 2
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.streamInvariant
+    source: Theorem 2
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.streamExists
+    source: Theorem 2
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.streamRecovery
+    source: Theorem 2
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.transcriptCount
+    source: Proposition 3
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.deterministicLower
+    source: Proposition 3
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.randomizedLower
+    source: Proposition 3
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.gadget
+    source: Proposition 3
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.transversalGap
+    source: Theorem 5
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.transversalMargin
+    source: Theorem 5
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.activeBound
+    source: Theorem 4
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.posteriorMembership
+    source: Theorem 4
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.posteriorBound
+    source: Theorem 4
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.feasibleBound
+    source: Theorem 4
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.ternaryBound
+    source: Theorem 4
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.depthZero
+    source: Theorem 4
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.minimaxStep
+    source: Theorem 4
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.informativeRoot
+    source: Theorem 4
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.firstError
+    source: Theorem 6 and Section 5
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.confidenceContains
+    source: Theorem 6 and Section 5
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.confidenceSingleton
+    source: Theorem 6 and Section 5
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.scoreLipschitz
+    source: Theorem 6 and Section 5
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.weightedHoeffding
+    source: Theorem 6 and Section 5
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.patternTail
+    source: Theorem 6 and Section 5
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.sitePath
+    source: Theorem 6 and Section 5
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.filterEquivalent
+    source: Section 5
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.mandatoryCertified
+    source: Section 5
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.manyWitnesses
+    source: Theorem 7
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.faultProgress
+    source: Theorem 7
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.faultBudget
+    source: Theorem 7
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.faultRecovery
+    source: Theorem 7
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.faultPlan
+    source: Theorem 7
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.fixedFaultPlan
+    source: Theorem 7
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.universalFaultPlan
+    source: Theorem 7
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.adaptiveFaultLower
+    source: Theorem 8
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.fixedFaultLower
+    source: Theorem 8
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.sharedTable
+    source: Theorem 8
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.adaptiveDistance
+    source: Theorem 8
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.faultGadget
+    source: Theorem 8
+    module: SparseQuest.Solution
+    status: lean-verified
+  - lean: SparseQuestChallenge.sharpFaultPlans
+    source: Theorem 8
+    module: SparseQuest.Solution
+    status: lean-verified
+acknowledgements: Lean, Mathlib and the authors of the phylogenetic methods cited in the manuscript.
