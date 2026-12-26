@@ -1,4 +1,4 @@
-// Exact enumeration for the weighted MFM pass lemma. See docs/paper.tex.
+// Exact enumeration for the weighted QFM pass lemma. See docs/paper.tex.
 // Build with: c++ -O3 -std=c++17 checks/exact.cpp -o /path/to/qfm-check
 #include <algorithm>
 #include <array>
@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <iostream>
+#include <numeric>
 #include <string>
 #include <utility>
 #include <vector>
@@ -27,8 +28,10 @@ std::vector<bool> treeCut;
 std::vector<Mask> clades;
 std::vector<Quartet> quartets;
 std::vector<Rank> ranks;
-std::vector<int> seenLocks;
-int passNumber;
+std::vector<Count> seenLocks;
+Count passNumber;
+bool unitRoot;
+bool allAnchors;
 std::vector<Mask> witness;
 Count assignments;
 Count localMaxima;
@@ -118,7 +121,56 @@ void listQuartets() {
     }
 }
 
-// Each quartet has the eight coefficients of Equation (1) in the paper.
+struct PairTerm {
+    int y, z;
+    Count sign;
+};
+
+std::vector<PairTerm> terms[19][19];
+
+void preparePairScores() {
+    for (auto& row : terms)
+        for (auto& entries : row)
+            entries.clear();
+    for (const auto& q : quartets) {
+        for (int d : q.taxa) {
+            for (int x : q.taxa) {
+                if (x == d) continue;
+                const Mask pair = (Mask{1} << d) | (Mask{1} << x);
+                Mask rest = q.fourierIndices[1] ^ pair;
+                int y = __builtin_ctz(rest);
+                int z = __builtin_ctz(rest & (rest - 1));
+                const bool displayed = q.fourierIndices[2] == pair || q.fourierIndices[3] == pair;
+                terms[d][x].push_back({y, z, displayed ? 1 : -1});
+            }
+        }
+    }
+}
+
+// Every nonunit descendant has a last dummy satisfying every inequality.
+bool passesLastCutTest() {
+    const Count total = std::accumulate(mass.begin(), mass.end(), Count{0});
+    if (total == leafCount) return true;
+    for (int d = 0; d < leafCount; ++d) {
+        if (mass[d] < 2) continue;
+        bool possible = true;
+        for (int x = 0; x < leafCount; ++x) {
+            if (x == d) continue;
+            Count signedPairs = 0;
+            for (const auto& term : terms[d][x])
+                signedPairs += term.sign * mass[term.y] * mass[term.z];
+            // Cancel m_d m_x and multiply both sides by two.
+            if (2 * signedPairs > (mass[d] - 1) * (total - mass[d] - mass[x])) {
+                possible = false;
+                break;
+            }
+        }
+        if (possible) return true;
+    }
+    return false;
+}
+
+// Each quartet contributes the Fourier coefficients in the paper.
 // Accumulate coefficients and evaluate the two Fourier polynomials together.
 void calculateRanks() {
     std::fill(ranks.begin(), ranks.end(), Rank{});
@@ -228,25 +280,30 @@ void checkAssignment(const std::string& shape) {
 
 void enumerateMasses(const std::string& shape, int at, int surplus) {
     if (at == leafCount - 1) {
+        if (!allAnchors && surplus >= mass[0]) return;
         mass[at] = 1 + surplus;
-        checkAssignment(shape);
+        if (!unitRoot || passesLastCutTest()) checkAssignment(shape);
         return;
     }
-    for (int add = 0; add <= surplus; ++add) {
+    // Designate a maximum-mass leaf as the anchor.
+    const int cap = (at == 0 || allAnchors) ? surplus : std::min(surplus, mass[0]-1);
+    for (int add = 0; add <= cap; ++add) {
         mass[at] = 1 + add;
         enumerateMasses(shape, at + 1, surplus - add);
     }
 }
 
 int main(int argc, char** argv) {
-    if (argc != 3) {
-        std::cerr << "Usage: qfm-check CURRENT_MIN TOTAL_MAX\n";
+    unitRoot = argc == 4 && std::string(argv[3]) == "--unit-root";
+    allAnchors = argc == 4 && std::string(argv[3]) == "--all-anchors";
+    if (argc != 3 && !unitRoot && !allAnchors) {
+        std::cerr << "Usage: qfm-check CURRENT_MIN TOTAL_MAX [--unit-root|--all-anchors]\n";
         return 2;
     }
     const int minSize = std::atoi(argv[1]);
     const int maxTotal = std::atoi(argv[2]);
-    if (minSize < 5 || minSize > maxTotal || maxTotal > 18) {
-        std::cerr << "Expected 5 <= CURRENT_MIN <= TOTAL_MAX <= 18.\n";
+    if (minSize < 5 || minSize > maxTotal || maxTotal > 19) {
+        std::cerr << "Expected 5 <= CURRENT_MIN <= TOTAL_MAX <= 19.\n";
         return 2;
     }
     const auto shapes = rootedShapes(maxTotal - 1);
@@ -267,7 +324,11 @@ int main(int argc, char** argv) {
             const Mask root = readClades(shape, position, nextLeaf);
             assert(root == allLeaves - 1 && position == shape.size() && nextLeaf == leafCount);
             listQuartets();
-            for (int surplus = 0; surplus <= maxTotal - leafCount; ++surplus) {
+            if (unitRoot) preparePairScores();
+            const int first = unitRoot ? maxTotal - leafCount : 0;
+            for (int surplus = first; surplus <= maxTotal - leafCount; ++surplus) {
+                // A unit-mass tree can always be anchored at a cherry.
+                if (!allAnchors && surplus == 0 && shape[1] != 'x') continue;
                 enumerateMasses(shape, 0, surplus);
             }
         }

@@ -1,19 +1,13 @@
 module
 
-public import QfmExact.Defs
+public import QfmExact.Example
+public import QfmExact.Finite
+public import QfmExact.Converse
+public import QfmExact.Reach
 
 @[expose] public section
 
 namespace QfmExact
-
-/-- Lemma 1. A nonedge cut cannot terminate a pass at the checked weighted bound. -/
-theorem every_weighted_pass_improves (tree : Tree) (mass : ℕ → ℕ)
-    (positive : PositiveMass tree.taxa mass) (bound : TotalMass tree.taxa mass ≤ 17)
-    (size : 5 ≤ tree.taxa.card) (start : Side) (moves : List ℕ)
-    (nonedge : start ∉ tree.splits) (pass : Pass (Input.ofTree tree mass) start moves) :
-    ∃ cut, IsPrefixCut start moves cut ∧
-      (Input.ofTree tree mass).score start < (Input.ofTree tree mass).score cut := by
-  sorry
 
 /-- Lemma 2. Contracting a true cut preserves the complete product multiplicities. -/
 theorem restriction_has_product_multiplicities (tree : Tree) (mass : ℕ → ℕ)
@@ -24,16 +18,18 @@ theorem restriction_has_product_multiplicities (tree : Tree) (mass : ℕ → ℕ
         (fun split => split.Nonempty ∧ split ≠ insert outside side) ∧
       ∀ q, ((Input.ofTree tree mass).restrict side outside).multiplicity q =
         (Input.ofTree child (childMass tree.taxa side mass outside)).multiplicity q := by
-  sorry
+  obtain ⟨u,ht,hs,h⟩ := contraction tree mass side outside edge fresh feasible.2.1
+  exact ⟨u,ht,hs,h.count⟩
 
-/-- Theorem 3. The output split system coincides with that of the input tree. -/
-theorem bounded_qfm_recovers (tree : Tree) (mass : ℕ → ℕ) (binary : 3 ≤ tree.taxa.card)
-    (positive : PositiveMass tree.taxa mass) (bound : TotalMass tree.taxa mass ≤ 17) :
-    Runs (Input.ofTree tree mass) tree.splits ∧
-      ∀ out, Runs (Input.ofTree tree mass) out → out = tree.splits := by
-  sorry
+theorem glue_restrictions (tree : Tree) (side : Side) (p q : ℕ) (edge : side ∈ tree.splits)
+    (hp : p ∈ tree.taxa \ side) (hq : q ∈ side) :
+    let restrictTo (X : Side) := (tree.splits.image (fun split => split ∩ X)).filter
+      (fun split => split.Nonempty ∧ split ≠ X)
+    lift side (tree.taxa \ side) p (restrictTo (insert p side)) ∪
+      lift (tree.taxa \ side) side q (restrictTo (insert q (tree.taxa \ side))) = tree.splits := by
+  exact glue_projected tree side p q edge hp hq
 
-/-- Example 4. Every eligible first transfer loses score, but all full passes
+/-- Single-transfer obstruction. Every eligible first transfer loses score, but all full passes
 attain a true maximum at a balanced edge cut. -/
 theorem caterpillar_pass_escapes :
     let input := Input.ofTree caterpillar (fun _ => 1)
@@ -45,6 +41,6 @@ theorem caterpillar_pass_escapes :
       (∃ cut, IsPrefixCut start moves cut ∧ input.score cut = 9) ∧
       ∀ cut, IsPrefixCut start moves cut → input.score cut ≤ 9 ∧
         (input.score cut = 9 → cut ∈ caterpillar.splits ∧ cut.card = 3)) := by
-  sorry
+  exact escape
 
 end QfmExact

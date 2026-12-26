@@ -157,9 +157,47 @@ def PositiveMass (taxa : Side) (mass : ℕ → ℕ) : Prop :=
 def TotalMass (taxa : Side) (mass : ℕ → ℕ) : ℕ :=
   taxa.sum mass
 
+/-- Total multiplicity on a support, with all resolutions pooled. -/
+def ProductSupports (i : Input) (m : ℕ → ℕ) : Prop :=
+  ∀ f : Side → ℕ, (i.quartets.map (fun p => p.2 * f p.1.support)).sum =
+    ∑ W ∈ i.taxa.powersetCard 4, W.prod m * f W
+
+/-- An arbitrary path of accepted cuts, with no edge or initialization requirement. -/
+inductive Descends : Input → (ℕ → ℕ) → Prop where
+  | root (t : Tree) : Descends (Input.ofTree t (fun _ => 1)) (fun _ => 1)
+  | child {i : Input} {m : ℕ → ℕ} {B S : Side} {d : ℕ}
+      (prior : Descends i m) (cut : Feasible i B) (fresh : d ∈ i.taxa \ B)
+      (terminal : Refines i S B ∨ Refines i S (i.taxa \ B)) :
+      Descends (i.restrict B d) (childMass i.taxa B m d)
+
+/-- Necessary inequalities on a child input, using only the child's data. -/
+def LastCutTest (i : Input) (m : ℕ → ℕ) : Prop :=
+  ∃ d ∈ i.taxa, 2 ≤ m d ∧ ∀ x ∈ i.taxa.erase d,
+    i.score {d,x} ≤ ((m x * (((i.taxa.erase d).erase x).sum m) * (m d).choose 2 : ℕ) : ℤ)
+
 def caterpillar : Tree :=
   ⟨0, .fork (.leaf 1) (.fork (.leaf 2) (.fork (.leaf 3) (.fork (.leaf 4) (.leaf 5)))),
     by decide⟩
+
+/-- The choice rule at a vertex of the locked-set graph. -/
+def Best (i : Input) (A L : Side) (x : ℕ) : Prop :=
+  Eligible i A L x ∧ ∀ y, Eligible i A L y → RankLE i (flip A y) (flip A x)
+
+/-- All maximal paths from a locked state exceed the score threshold within the budget.
+A terminal state below or at the threshold fails the test. -/
+def Screen (i : Input) (z : ℤ) (A L : Side) : ℕ → Prop
+  | 0 => False
+  | k+1 => (∃ x, Eligible i A L x) ∧
+      ∀ x, Best i A L x → z < i.score (flip A x) ∨ Screen i z (flip A x) (insert x L) k
+
+/-- Start the locked-set test at each feasible nonedge. -/
+def Checked (t : Tree) (m : ℕ → ℕ) : Prop :=
+  let i := Input.ofTree t m
+  ∀ A, Feasible i A → A ∉ t.splits → Screen i (i.score A) A ∅ t.taxa.card
+
+def ScreenBound (bound : ℕ) : Prop :=
+  ∀ t : Tree, ∀ m : ℕ → ℕ, PositiveMass t.taxa m → TotalMass t.taxa m ≤ bound →
+    5 ≤ t.taxa.card → Checked t m
 
 end QfmExact
 -- END SHARED DEFINITIONS
@@ -168,16 +206,18 @@ namespace QfmExactChallenge
 
 open QfmExact
 
-/-- Lemma 1. A nonedge cut cannot terminate a pass at the checked weighted bound. -/
-theorem every_weighted_pass_improves (tree : Tree) (mass : ℕ → ℕ)
-    (positive : PositiveMass tree.taxa mass) (bound : TotalMass tree.taxa mass ≤ 17)
-    (size : 5 ≤ tree.taxa.card) (start : Side) (moves : List ℕ)
-    (nonedge : start ∉ tree.splits) (pass : Pass (Input.ofTree tree mass) start moves) :
+theorem pass_screen_iff (i : Input) (A : Side) (feasible : Feasible i A) :
+    Screen i (i.score A) A ∅ i.taxa.card ↔ ∀ moves, Pass i A moves →
+      ∃ C, IsPrefixCut A moves C ∧ i.score A < i.score C := by
+  sorry
+
+theorem checked_improvement (tree : Tree) (mass : ℕ → ℕ) (checked : Checked tree mass)
+    (start : Side) (moves : List ℕ) (nonedge : start ∉ tree.splits)
+    (p : Pass (Input.ofTree tree mass) start moves) :
     ∃ cut, IsPrefixCut start moves cut ∧
       (Input.ofTree tree mass).score start < (Input.ofTree tree mass).score cut := by
   sorry
 
-/-- Lemma 2. Contracting a true cut preserves the complete product multiplicities. -/
 theorem restriction_has_product_multiplicities (tree : Tree) (mass : ℕ → ℕ)
     (side : Side) (outside : ℕ) (edge : side ∈ tree.splits)
     (feasible : Feasible (Input.ofTree tree mass) side) (fresh : outside ∈ tree.taxa \ side) :
@@ -188,15 +228,69 @@ theorem restriction_has_product_multiplicities (tree : Tree) (mass : ℕ → ℕ
         (Input.ofTree child (childMass tree.taxa side mass outside)).multiplicity q := by
   sorry
 
-/-- Theorem 3. The output split system coincides with that of the input tree. -/
-theorem bounded_qfm_recovers (tree : Tree) (mass : ℕ → ℕ) (binary : 3 ≤ tree.taxa.card)
-    (positive : PositiveMass tree.taxa mass) (bound : TotalMass tree.taxa mass ≤ 17) :
+theorem glue_restrictions (tree : Tree) (side : Side) (p q : ℕ) (edge : side ∈ tree.splits)
+    (hp : p ∈ tree.taxa \ side) (hq : q ∈ side) :
+    let restrictTo (X : Side) := (tree.splits.image (fun split => split ∩ X)).filter
+      (fun split => split.Nonempty ∧ split ≠ X)
+    lift side (tree.taxa \ side) p (restrictTo (insert p side)) ∪
+      lift (tree.taxa \ side) side q (restrictTo (insert q (tree.taxa \ side))) = tree.splits := by
+  sorry
+
+theorem local_recovery (tree : Tree) (mass : ℕ → ℕ) (binary : 3 ≤ tree.taxa.card)
+    (positive : PositiveMass tree.taxa mass)
+    (tests : ∀ t : Tree, ∀ m : ℕ → ℕ, PositiveMass t.taxa m →
+      TotalMass t.taxa m = TotalMass tree.taxa mass → t.taxa.card ≤ tree.taxa.card →
+      5 ≤ t.taxa.card → Checked t m) :
     Runs (Input.ofTree tree mass) tree.splits ∧
       ∀ out, Runs (Input.ofTree tree mass) out → out = tree.splits := by
   sorry
 
-/-- Example 4. Every eligible first transfer loses score, but all full passes
-attain a true maximum at a balanced edge cut. -/
+theorem screened_recovery (bound : ℕ) (screen : ScreenBound bound)
+    (tree : Tree) (mass : ℕ → ℕ) (binary : 3 ≤ tree.taxa.card)
+    (positive : PositiveMass tree.taxa mass) (small : TotalMass tree.taxa mass ≤ bound) :
+    Runs (Input.ofTree tree mass) tree.splits ∧
+      ∀ out, Runs (Input.ofTree tree mass) out → out = tree.splits := by
+  sorry
+
+theorem necessary_screen (tree : Tree) (mass : ℕ → ℕ) (size : 5 ≤ tree.taxa.card)
+    (positive : PositiveMass tree.taxa mass)
+    (correct : ∀ out, Runs (Input.ofTree tree mass) out → out = tree.splits) :
+    Checked tree mass := by
+  sorry
+
+theorem screen_characterizes_recovery (bound : ℕ) :
+    ScreenBound bound ↔ ∀ tree : Tree, ∀ mass : ℕ → ℕ,
+      3 ≤ tree.taxa.card → PositiveMass tree.taxa mass → TotalMass tree.taxa mass ≤ bound →
+      Runs (Input.ofTree tree mass) tree.splits ∧
+        ∀ out, Runs (Input.ofTree tree mass) out → out = tree.splits := by
+  sorry
+
+theorem five_gain (tree : Tree) (mass : ℕ → ℕ) (size : tree.taxa.card = 5)
+    (positive : PositiveMass tree.taxa mass) (start : Side)
+    (feasible : Feasible (Input.ofTree tree mass) start) (nonedge : start ∉ tree.splits) :
+    ∃ x, Eligible (Input.ofTree tree mass) start ∅ x ∧
+      (Input.ofTree tree mass).score start < (Input.ofTree tree mass).score (flip start x) := by
+  sorry
+
+theorem five_recovery (tree : Tree) (mass : ℕ → ℕ) (binary : 3 ≤ tree.taxa.card)
+    (small : tree.taxa.card ≤ 5) (positive : PositiveMass tree.taxa mass) :
+    Runs (Input.ofTree tree mass) tree.splits ∧
+      ∀ out, Runs (Input.ofTree tree mass) out → out = tree.splits := by
+  sorry
+
+theorem six_screen (tree : Tree) (size : tree.taxa.card = 6) :
+    Checked tree (fun _ => 1) := by
+  sorry
+
+theorem six_bound : ScreenBound 6 := by
+  sorry
+
+theorem six_recovery (tree : Tree) (mass : ℕ → ℕ) (binary : 3 ≤ tree.taxa.card)
+    (positive : PositiveMass tree.taxa mass) (bound : TotalMass tree.taxa mass ≤ 6) :
+    Runs (Input.ofTree tree mass) tree.splits ∧
+      ∀ out, Runs (Input.ofTree tree mass) out → out = tree.splits := by
+  sorry
+
 theorem caterpillar_pass_escapes :
     let input := Input.ofTree caterpillar (fun _ => 1)
     let start : Side := {0, 1, 4, 5}
@@ -207,6 +301,29 @@ theorem caterpillar_pass_escapes :
       (∃ cut, IsPrefixCut start moves cut ∧ input.score cut = 9) ∧
       ∀ cut, IsPrefixCut start moves cut → input.score cut ≤ 9 ∧
         (input.score cut = 9 → cut ∈ caterpillar.splits ∧ cut.card = 3)) := by
+  sorry
+
+theorem tree_supports (tree : Tree) (mass : ℕ → ℕ) :
+    ProductSupports (Input.ofTree tree mass) mass := by
+  sorry
+
+theorem arbitrary_supports (input : Input) (m : ℕ → ℕ)
+    (side : Side) (outside : ℕ) (sub : side ⊆ input.taxa) (fresh : outside ∉ side)
+    (prod : ProductSupports input m) :
+    ProductSupports (input.restrict side outside) (childMass input.taxa side m outside) := by
+  sorry
+
+theorem last_cut_obstruction (i : Input) (m : ℕ → ℕ) (path : Descends i m)
+    (large : 4 ≤ i.taxa.card) (weighted : ∃ x ∈ i.taxa, m x ≠ 1) :
+    LastCutTest i m := by
+  sorry
+
+theorem pruned_recovery (tree : Tree) (binary : 3 ≤ tree.taxa.card)
+    (tests : ∀ t : Tree, ∀ m : ℕ → ℕ, PositiveMass t.taxa m →
+      TotalMass t.taxa m = tree.taxa.card → 6 ≤ t.taxa.card →
+      ((∀ x ∈ t.taxa, m x = 1) ∨ LastCutTest (Input.ofTree t m) m) → Checked t m) :
+    Runs (Input.ofTree tree (fun _ => 1)) tree.splits ∧
+      ∀ out, Runs (Input.ofTree tree (fun _ => 1)) out → out = tree.splits := by
   sorry
 
 end QfmExactChallenge

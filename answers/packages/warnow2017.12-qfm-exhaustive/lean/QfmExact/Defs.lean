@@ -157,9 +157,47 @@ def PositiveMass (taxa : Side) (mass : ℕ → ℕ) : Prop :=
 def TotalMass (taxa : Side) (mass : ℕ → ℕ) : ℕ :=
   taxa.sum mass
 
+/-- Total multiplicity on a support, with all resolutions pooled. -/
+def ProductSupports (i : Input) (m : ℕ → ℕ) : Prop :=
+  ∀ f : Side → ℕ, (i.quartets.map (fun p => p.2 * f p.1.support)).sum =
+    ∑ W ∈ i.taxa.powersetCard 4, W.prod m * f W
+
+/-- An arbitrary path of accepted cuts, with no edge or initialization requirement. -/
+inductive Descends : Input → (ℕ → ℕ) → Prop where
+  | root (t : Tree) : Descends (Input.ofTree t (fun _ => 1)) (fun _ => 1)
+  | child {i : Input} {m : ℕ → ℕ} {B S : Side} {d : ℕ}
+      (prior : Descends i m) (cut : Feasible i B) (fresh : d ∈ i.taxa \ B)
+      (terminal : Refines i S B ∨ Refines i S (i.taxa \ B)) :
+      Descends (i.restrict B d) (childMass i.taxa B m d)
+
+/-- Necessary inequalities on a child input, using only the child's data. -/
+def LastCutTest (i : Input) (m : ℕ → ℕ) : Prop :=
+  ∃ d ∈ i.taxa, 2 ≤ m d ∧ ∀ x ∈ i.taxa.erase d,
+    i.score {d,x} ≤ ((m x * (((i.taxa.erase d).erase x).sum m) * (m d).choose 2 : ℕ) : ℤ)
+
 def caterpillar : Tree :=
   ⟨0, .fork (.leaf 1) (.fork (.leaf 2) (.fork (.leaf 3) (.fork (.leaf 4) (.leaf 5)))),
     by decide⟩
+
+/-- The choice rule at a vertex of the locked-set graph. -/
+def Best (i : Input) (A L : Side) (x : ℕ) : Prop :=
+  Eligible i A L x ∧ ∀ y, Eligible i A L y → RankLE i (flip A y) (flip A x)
+
+/-- All maximal paths from a locked state exceed the score threshold within the budget.
+A terminal state below or at the threshold fails the test. -/
+def Screen (i : Input) (z : ℤ) (A L : Side) : ℕ → Prop
+  | 0 => False
+  | k+1 => (∃ x, Eligible i A L x) ∧
+      ∀ x, Best i A L x → z < i.score (flip A x) ∨ Screen i z (flip A x) (insert x L) k
+
+/-- Start the locked-set test at each feasible nonedge. -/
+def Checked (t : Tree) (m : ℕ → ℕ) : Prop :=
+  let i := Input.ofTree t m
+  ∀ A, Feasible i A → A ∉ t.splits → Screen i (i.score A) A ∅ t.taxa.card
+
+def ScreenBound (bound : ℕ) : Prop :=
+  ∀ t : Tree, ∀ m : ℕ → ℕ, PositiveMass t.taxa m → TotalMass t.taxa m ≤ bound →
+    5 ≤ t.taxa.card → Checked t m
 
 end QfmExact
 -- END SHARED DEFINITIONS
