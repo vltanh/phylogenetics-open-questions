@@ -1,0 +1,335 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Sym}{\mathfrak S}
+\newcommand{\RF}{d_{\mathrm{RF}}}
+\newcommand{\prof}{\operatorname{prof}}
+\title{Exact conditional RF moments for phylogenetic networks}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{November 29, 2026\quad---\quad\textbf{Partial}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Moulton, Oldman and Wu asked for analytical means and variances of distances
+between level-1 phylogenetic networks. We give exact formulae for the full
+multiset Robinson--Foulds distance under uniform relative leaf relabelling,
+conditional on any two network shapes. The result applies to arbitrary finite
+rooted leaf-labelled directed acyclic graphs and retains every repeated
+cluster. A histogram of cluster sizes and multiplicity levels gives the mean;
+an ordered-pair histogram of four intersection cells gives the variance.
+The histograms are constructed separately for each network and reused across
+comparisons. No enumeration of the $n!$ leaf permutations is needed. We give
+a standard-library exact-rational implementation and source-reviewed,
+uncompiled Lean proof drafts. This is a partial answer to catalogue question
+\texttt{moulton2017.3}: the network topology is fixed under the null law;
+topology-changing network models and trinet moments remain open here.
+\end{abstract}
+
+\section{Question, conventions and result}
+
+Moulton, Oldman and Wu~\cite{mow} compared empirical distributions of trinet
+and Robinson--Foulds distances and requested analytical formulae for their
+means and variances. Their RF distance is the cardinality of the symmetric
+difference of the \emph{multisets} of vertex-induced clusters. We use exactly
+that convention, with no division by two. An implementation that uses half
+this distance must divide the mean by two and the variance by four. Repeated
+clusters cannot be discarded; Section~\ref{sec:examples} gives a level-1
+example where doing so changes both moments.
+
+The probability model is specified before the calculation. Let $X$ be a
+finite taxon set of size $n$. The input networks $N_1,N_2$ are fixed, and
+$\pi$ is uniform in the $n!$ permutations of $X$. We study
+$D(\pi)=\RF(N_1,\pi N_2)$, where $\pi N_2$ retains the same directed graph
+and changes its leaf labels. This is a conditional randomization law. It
+does not sample a new reticulation structure or assert that network shapes
+are equally probable. It is useful when the graph shapes are fixed observed
+objects and the null hypothesis randomizes their label correspondence.
+
+For a vertex $v$ of $N_i$, let $C_i(v)$ be the set of taxon labels reachable
+from $v$. Put
+\[
+ c_i(A)=\#\{v:C_i(v)=A\},\qquad M_i=\sum_{A\subseteq X}c_i(A)=|V(N_i)|.
+\]
+The proof works for arbitrary nonnegative integer multiplicity functions
+$c_i$, so binary degree, level, tree-child and time-consistency restrictions
+are unnecessary. On classes for which the cluster representation does not
+separate networks, RF remains the stated dissimilarity; we make no additional
+isomorphism claim.
+
+Use the \emph{threshold feature family}
+\[
+ F_i=\{(A,k):A\subseteq X,\ 0\leq k<c_i(A)\}.
+\]
+These are sets even when the original clusters form a multiset. The level
+$k$ is retained by every taxon permutation. Define
+\begin{align*}
+ H_i(k,a)&=\#\{(A,k)\in F_i:|A|=a\},\\
+ q(A,B)&=(|A\cap B|,|A\setminus B|,|B\setminus A|,
+                         |X\setminus(A\cup B)|),\\
+ G_i(k,\ell,q)&=\#\{((A,k),(B,\ell))\in F_i^2:q(A,B)=q\}.
+\end{align*}
+Pairs in $F_i^2$ are ordered and include equal features. For a nonnegative
+four-vector $q$ with sum $n$, write
+\[
+ p_n(a)=\frac{a!(n-a)!}{n!},\qquad
+ w_n(q)=\frac{\prod_{j=1}^4q_j!}{n!},
+\]
+and take sums only over keys present in an input histogram. In particular,
+all expressions below are finite.
+
+\begin{theorem}[Exact conditional moments]\label{thm:main}
+For arbitrary $c_1,c_2$, define
+\[
+ S_1=\sum_{k,a}H_1(k,a)H_2(k,a)p_n(a),\qquad
+ S_2=\sum_{k,\ell,q}G_1(k,\ell,q)G_2(k,\ell,q)w_n(q).
+\]
+Under the uniform permutation law,
+\[
+ \boxed{\E D=M_1+M_2-2S_1,\qquad
+        \Var(D)=4(S_2-S_1^2).}
+\]
+The same formula applies to actual network cluster multisets, including all
+root, leaf and repeated internal clusters.
+\end{theorem}
+
+This extends the calculation beyond level-1 networks while restricting the
+random law to fixed shapes. The elementary permutation counting and
+second-moment method are classical; the contribution here is their explicit
+multiplicity-preserving network formulation, separate reusable histograms,
+exact implementation and matching formal draft. Steel and Penny~\cite{sp}
+studied distributions of several tree metrics; we do not claim that
+randomization or the general second-moment method is new.
+
+\section{A direct proof}
+
+\begin{lemma}[Relabelling actual graph clusters]\label{lem:graph}
+For a finite directed graph, any specified taxon-to-vertex map, and any taxon
+permutation $\pi$, the cluster at every vertex of the relabelled graph is
+$\pi C(v)$. Consequently,
+$c_{\pi N}(A)=c_N(\pi^{-1}A)$.
+\end{lemma}
+\begin{proof}
+The graph edges and hence all directed paths are unchanged. A taxon $x$ is
+reachable from $v$ after relabelling exactly when the old taxon
+$\pi^{-1}x$ was reachable. This proves the cluster identity. Counting the
+vertices for which the identity equals $A$ proves the multiplicity identity.
+This argument does not require any graph-class recognition assumption.
+\end{proof}
+
+\begin{lemma}[Threshold representation]\label{lem:threshold}
+For any $\pi$, let
+\[
+ Z(\pi)=\sum_{(A,k)\in F_1}\sum_{(B,\ell)\in F_2}
+       {\bf1}\{k=\ell,\ A=\pi B\}.
+\]
+Then $|F_i|=M_i$ and
+\[
+ Z(\pi)=\sum_A\min\{c_1(A),c_2(\pi^{-1}A)\},\qquad
+ D(\pi)=M_1+M_2-2Z(\pi).
+\]
+\end{lemma}
+\begin{proof}
+A cluster with multiplicity $r$ contributes exactly the $r$ features
+$(A,0),\ldots,(A,r-1)$. For fixed $(A,k)$, at most one feature of $F_2$
+can match it: $(\pi^{-1}A,k)$. It is present precisely when
+$k<c_2(\pi^{-1}A)$. Thus a cluster contributes the minimum of the two
+multiplicities to $Z$. The identity
+$|r-s|=r+s-2\min\{r,s\}$, summed over all clusters, proves the distance
+formula. In particular, counting every equal pair of vertex clusters,
+which would multiply multiplicities, would also be incorrect.
+\end{proof}
+
+\begin{lemma}[Colour-fibre count]\label{lem:fibres}
+Let $f,g:X\to K$ be maps to any finite colour set $K$. The number of
+permutations satisfying $f(\pi x)=g(x)$ for every $x$ is zero unless
+$|f^{-1}(u)|=|g^{-1}(u)|$ for every colour $u$. If these equalities hold,
+the number is $\prod_{u\in K}|g^{-1}(u)|!$.
+\end{lemma}
+\begin{proof}
+Restrict such a permutation to each fibre. This gives an independent
+bijection $g^{-1}(u)\to f^{-1}(u)$ for every $u$. Conversely, the disjoint
+union of any such family of bijections is a permutation of $X$ with the
+required property. Unequal fibre sizes prevent any bijection. Equal sizes
+give $|g^{-1}(u)|!$ choices for each colour. This is also the explicit
+equivalence used in the Lean draft.
+\end{proof}
+
+For one subset, use the two membership colours. Lemma~\ref{lem:fibres}
+gives $\Pr(A=\pi B)=p_n(|A|)$ when $|A|=|B|$, and zero otherwise.
+For an ordered pair of subsets, use the four possible membership-bit pairs.
+It gives
+\[
+ \Pr(A=\pi C,\ B=\pi D)=
+ \begin{cases}
+ w_n(q(A,B)),&q(A,B)=q(C,D),\\
+ 0,&\text{otherwise}.
+ \end{cases}
+\]
+Empty cells, equal subsets, empty subsets and the full taxon set are
+included: $0!=1$, and the fibre equivalence remains valid.
+
+\begin{lemma}[Histogram contraction]\label{lem:hist}
+For finite sets $S,T$, key maps $f,g$ into any set, and a weight function $w$,
+\[
+ \sum_{x\in S}\sum_{y\in T}{\bf1}\{f(x)=g(y)\}w(f(x))
+ =\sum_u |f^{-1}(u)\cap S|\,|g^{-1}(u)\cap T|\,w(u).
+\]
+For the ordered-pair histogram of $F_i$, the number of nonempty keys is at
+most $M_i^2$.
+\end{lemma}
+\begin{proof}
+Partition the outer sum by its key. Within each fibre, exactly the
+$|g^{-1}(u)\cap T|$ elements with the same key contribute, all with weight
+$w(u)$. Every nonempty pair-histogram key has at least one preimage in
+$F_i^2$, whose cardinality is $M_i^2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Expand $Z$ as in Lemma~\ref{lem:threshold}. Linearity of the finite average,
+the two-colour probability and Lemma~\ref{lem:hist} give $\E Z=S_1$.
+Expand $Z^2$ using ordered feature pairs, including diagonal terms. The
+four-colour probability and the same histogram contraction give
+$\E Z^2=S_2$. No independence between cluster matches is assumed.
+Finally, $D=M_1+M_2-2Z$ implies the stated mean and variance. The actual
+network application follows from Lemma~\ref{lem:graph}.
+\end{proof}
+
+\section{Exact computation and reuse}
+
+The executable \texttt{checks/rf\_moments.py} accepts a finite simple rooted
+DAG with bijectively labelled sinks. It verifies acyclicity and the unique
+root, computes reachable-leaf bitsets in reverse topological order, and
+counts one cluster for each vertex. No tree or level restriction is
+imposed. The implementation has no third-party dependencies.
+
+Let $L=\lceil n/w\rceil$ machine words store a leaf bitset. Cluster extraction
+uses $O((|V|+|E|)L)$ word operations. A network with $M$ vertices has exactly
+$M$ threshold features. Its single-feature histogram takes $O(ML)$ work;
+its ordered-pair histogram requires at most $M^2$ entries and $O(M^2L)$
+word operations. The implementation computes the intersection bit count
+once per pair of distinct cluster masks and then increments its multiplicity
+level keys. Sparse dictionary accumulation gives the stated expected
+operation bound; deterministic comparison sorting adds a logarithmic
+factor. These bounds count finite-word bitset and dictionary operations;
+arbitrary-precision rational arithmetic is accounted for separately.
+Every factorial-ratio probability has denominator dividing $n!$.
+Consequently both raw moment sums can instead be accumulated as integer
+numerators over the common denominator $n!$. The reduced mean denominator
+divides $n!$, and the reduced variance denominator divides $(n!)^2$.
+Since $0\le Z\le\min(M_1,M_2)$, their numerators and denominators have
+$O(n\log(n+1)+\log(M_1+M_2+1))$ bits. This bounds the integer operand
+sizes; it does not treat arbitrary-precision multiplication as unit cost.
+
+The pair key may equivalently be written $(k,\ell,a,b,c)$, where
+$a=|A|$, $b=|B|$ and $c=|A\cap B|$. The four cells are
+$(c,a-c,b-c,n-a-b+c)$. The implementation evaluates the reciprocal
+factorial weight as
+\[
+ w_n(q)=\frac1{\binom na\binom ac\binom{n-a}{b-c}},
+\]
+using integer binomial coefficients and exact rational arithmetic. To
+compare two prepared networks, it joins their histogram keys and multiplies
+the counts. It does not loop over $F_1^2\times F_2^2$; that quartic expression
+is used only in the proof before contraction. Histograms can be cached for
+all pairwise comparisons in a collection.
+
+Both outputs are exact rational numbers. They are not a fitted Gaussian
+law or an exact tail probability. The \texttt{--scale} option scales the
+mean and observed distance linearly and the variance quadratically, covering
+the half-RF convention or any fixed normalizing constant.
+
+\section{Checked examples and verification}\label{sec:examples}
+
+Consider the binary level-1 network on $\{a,b,c\}$ with arcs
+\[
+ r\to v,\ r\to h,\ v\to h,\ v\to c,\ h\to u,\ u\to a,\ u\to b.
+\]
+Its cluster multiset contains $X$ twice, $\{a,b\}$ twice, and every
+singleton once. Under uniform relabelling of another copy, the duplicated
+two-taxon cluster agrees with probability $1/3$. Thus raw RF is $0$ with
+probability $1/3$ and $4$ with probability $2/3$, giving
+\[
+ \E D=\frac83,\qquad\Var(D)=\frac{32}{9}.
+\]
+Deduplicating clusters gives mean $4/3$ and variance $8/9$, illustrating the
+importance of the source's multiset convention. The literal graphs and
+exact CLI invocation are supplied in \path{checks/triangle.json}.
+
+Cluster sizes alone do not determine the variance. On four labels the
+families $\{12,34\}$ and $\{12,13\}$ have identical single-feature
+histograms. Relative to the first family, their means agree, but their
+variances are respectively $32/9$ and $8/9$. This is an example in the
+general cluster-multiset theorem; no level-1 graph realization is asserted
+for these two abbreviated families.
+
+The independent checker enumerates actual taxon permutations and compares
+the resulting literal multiset distances with the formula. It checks all
+pairs of multiplicity-$0,1,2$ families on at most two taxa, random nonlaminar
+families through seven taxa, and literal binary rooted DAGs. A separate DFS
+recomputes reachable-leaf clusters and checks graph relabelling. The
+recorded run covers 6,930 multiset pairs, 50,538 permutations and 35 literal
+network pairs. These computations are supporting evidence, not a proof of
+the unbounded statement.
+
+\section{Formal scope and remaining question}
+
+All numbered mathematical statements have source-reviewed Lean proof
+scripts using the same finite sums, threshold levels and colour-fibre
+bijections as the text. The finite sample space is the actual permutation
+type, not an assumed table of probabilities. The graph bridge uses literal
+reflexive-transitive reachability. The independent Palomar Challenge imports
+only Mathlib and copies the definitions and target statements verbatim.
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.64\linewidth}}
+\toprule
+Paper statement & Principal Lean declarations\\
+\midrule
+Theorem~\ref{thm:main} & \texttt{multiset\_RF\_mean}, \texttt{multiset\_RF\_variance},
+\texttt{firstMoment\_histogram}, \texttt{secondMoment\_histogram}\\
+Lemma~\ref{lem:graph} & \texttt{graphCluster\_relabel}, \texttt{graphMultiplicity\_relabel}\\
+Lemma~\ref{lem:threshold} & \texttt{card\_features}, \texttt{overlap\_features},
+\texttt{distance\_is\_multiset\_RF}\\
+Lemma~\ref{lem:fibres} & \texttt{fibresEquiv}, \texttt{colour\_preserving\_card},
+\texttt{average\_colour\_match}\\
+Lemma~\ref{lem:hist} & \texttt{histogram\_contraction}, \texttt{pair\_histogram\_support\_bound}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Lean compilation, kernel replay, executed axiom inspection, Comparator and
+NanoDa were not run. The scripts are proof drafts, not certified kernel
+results. The Python parser, executable equivalence and machine-cost analysis
+are outside Lean. The binomial implementation of the factorial coefficient
+is a direct algebraic identity; the formal targets use the factorial form.
+The examples are independently checked calculations outside the numbered
+formal theorem list. No Palomar submission or acceptance is claimed.
+
+The catalogue result remains \textbf{Partial}. The conditional RF problem
+above is treated for all taxon counts and levels. Analytical trinet moments,
+RF moments for topology-changing laws such as the source's generators,
+uniform distributions over network topologies, and general tail laws are
+not settled here. A bounded primary-source and repository search did not
+locate an earlier network formula retaining the threshold-level pair
+histogram, but historical novelty remains provisional. No original author
+endorsement or human mathematical review is claimed.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{mow} V.~Moulton, J.~Oldman and T.~Wu.
+ A cubic-time algorithm for computing the trinet distance between level-1 networks.
+ \emph{Information Processing Letters} 123 (2017), 36--41.
+ \href{https://doi.org/10.1016/j.ipl.2017.03.002}{doi:10.1016/j.ipl.2017.03.002}.
+ Author manuscript: \url{https://ueaeprints.uea.ac.uk/id/eprint/62948/1/Trinet_IPL_rev.pdf}.
+\bibitem{sp} M.~A. Steel and D.~Penny.
+ Distributions of tree comparison metrics---some new results.
+ \emph{Systematic Biology} 42 (1993), 126--141.
+ \href{https://doi.org/10.1093/sysbio/42.2.126}{doi:10.1093/sysbio/42.2.126}.
+\end{thebibliography}
+\end{document}
