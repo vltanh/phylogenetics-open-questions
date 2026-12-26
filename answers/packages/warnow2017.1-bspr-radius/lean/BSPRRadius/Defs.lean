@@ -44,5 +44,15 @@ def LocallyOptimal {Tree : Type*} (spr : Tree → Tree → Prop)
     (score : Tree → ℝ) (t : Tree) : Prop :=
   ∀ u, spr t u → score t ≤ score u
 
+/-- Guaranteed cancellation from an interior port in the two opposite moves. -/
+def cancellation (k : ℕ) : ℝ := (1/2 : ℝ)^((k+1)/2+3)
+
+/-- Error threshold using both directions of the sibling join, for k ≥ 4. -/
+def jointRadius (k : ℕ) : ℝ :=
+  primaryMass k / (2 * primaryMass k + secondaryMass k - cancellation k)
+
+/-- Uniform threshold for paths of length at most K, for K ≥ 4. -/
+def finiteRadius (K : ℕ) : ℝ := min (radius 3) (jointRadius K)
+
 end
 end BSPRRadius
