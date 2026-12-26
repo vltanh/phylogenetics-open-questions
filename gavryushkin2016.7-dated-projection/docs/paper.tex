@@ -1,0 +1,468 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{\mathcal T}
+\newcommand{\F}{\mathcal F}
+\newcommand{\E}{\mathcal E}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\lca}{\operatorname{lca}}
+\title{Exact projections and convex geometry\newline for dated phylogenetic time trees}
+\author{Research draft prepared under the direction of The-Anh Vu-Le\\
+\small Mathematical and Lean source review; compilation pending}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Gavryushkin and Drummond propose extending Euclidean $t$-space from
+contemporaneous tips to general time trees and sampled ancestors.
+We give an explicit extension using pendant lengths to encode dated labels.
+For arbitrary variable dates, a leaf-parent-time ray identity proves that the feasible
+space is closed and convex in the product of ordinary $t$-space and the
+Euclidean date orthant. Its intrinsic distance is exactly the product
+distance, and geodesics and means reduce to their ordinary $t$-space
+counterparts. For fixed sampling dates, raising each pairwise ancestral time
+to the maximum of that time and the two dates is a nonexpansive retraction
+and the unique metric projection. A supporting-tree certificate computes
+it and its exact distance in $O(n^2)$ operations, allowing topology changes.
+The chosen completion includes zero edges and coincident
+labelled marks. It uses expanded node-and-label coordinates, stated
+explicitly. General efficient Euclidean $t$-geodesic computation remains
+open, so the catalogue result is \textbf{Partial}.
+\end{abstract}
+
+\section{Model, question and scope}
+
+Let $X$ contain $n\ge2$ labels. Write $\T_X$ for unbounded Euclidean
+$t$-space: a ranked chamber has $d=n-1$ internal event coordinates
+$0\le t_1\le\cdots\le t_d$, with ordinary Euclidean lengths. Equal-time
+refinements are identified. Multifurcations and zero lengths are allowed.
+Write $d_t$ for the resulting intrinsic metric and
+$h_T(u,v)$ for the age of the most recent common ancestor of distinct
+labels, with $h_T(u,u)=0$. Thus $h_T$ is a nonnegative symmetric weak
+ultrametric. Ages increase into the past from one fixed external origin.
+
+For label dates $\ell=(\ell_u)_{u\in X}\in\R_+^X$, define
+\[
+ \F_\ell=\{T:h_T(u,v)\ge\max(\ell_u,\ell_v)\quad(u\ne v)\},
+ \qquad
+ \E=\{(T,\ell):\ell\ge0,\ T\in\F_\ell\}.                 \tag{1}
+\]
+The fixed-date metric is the intrinsic restriction of the chamber metric.
+For variable dates, start with the product length metric on
+$\T_X\times\R_+^X$ and take the intrinsic metric on $\E$.
+
+Here is the biological interpretation of this precise completion. Extend
+each sampled label down to time zero along a pendant edge. A sampled
+ancestor becomes a branching point with an artificial pendant label edge.
+Conversely, (1) permits trimming each pendant edge to its specified age.
+At equality its label is an ancestral mark; zero edges are contracted and
+unlabelled unary vertices suppressed. Ties may give coincident labelled
+marks or a mark at a multifurcation. These are retained as boundary points.
+Strict binary trees with distinct marks form the corresponding strata,
+which need not be closed under shortest paths. Distinct sampling dates
+exclude coincident marks but are not needed for the theorem.
+
+The variable-date convention counts the $d$ expanded internal event
+coordinates and the $n$ label dates. When an ancestral label and its
+attachment event move together, that age occurs in two coordinates, so
+their common velocity contributes twice its square. We do not identify
+this inherited metric with a convention that counts each reduced physical
+node once. The fixed-date slices do not have this moving-date distinction.
+We also do not impose $\min_u\ell_u=0$, an unnecessary constraint that
+would destroy convexity.
+
+The source explicitly proposes the extension to general time trees and
+sampled ancestors \cite{GD}; this is catalogue
+\texttt{gavryushkin2016.7}. Existing sampled-ancestor models \cite{SA},
+ranked heterochronous metrics \cite{KRP}, discrete time-tree algorithms
+\cite{DCT}, and pendant extension in ranked-tree applications \cite{BCG}
+are relevant prior work. Gavryushkin's 2016 presentation \cite{GSA} already
+announces sampled-ancestor coordinates and a ranked sampled-ancestor
+rearrangement graph, so the extension idea has a partial literature answer.
+Those sources do not supply the continuous metric projection and
+product-convexity formulas proved here. The supporting-tree spectral
+calibration is developed in repository PR~307 \cite{AG}; we include its
+needed proof rather than presenting that calibration as new to this question.
+The new contribution is the dated projection, its stability, and the full
+variable-date extension under the metric above. The general geodesic
+complexity question is preserved by an exact reduction, not solved here.
+
+\section{The dated retraction and its stability}
+
+Define $R_\ell(T)$ by
+\[
+ h_{R_\ell(T)}(u,v)=\max\{h_T(u,v),\ell_u,\ell_v\}\quad(u\ne v),
+ \qquad h_{R_\ell(T)}(u,u)=0.                              \tag{2}
+\]
+For a cutoff $s$, let $P_T(s)$ be the partition into ancestral components
+at time $s$, and let $A_\ell(s)$ consist of the active block
+$\{u:\ell_u\le s\}$ and singleton inactive labels. An empty active block
+is omitted. The meet of partitions takes all nonempty block intersections.
+
+\begin{theorem}[Retraction and joint stability]\label{thm:retraction}
+Formula (2) defines a continuous time tree in $\F_\ell$, fixes every tree
+already in $\F_\ell$, and satisfies
+\[
+ R_\ell R_m=R_{\max(\ell,m)},\qquad R_\ell^2=R_\ell,
+ \qquad P_{R_\ell(T)}(s)=P_T(s)\wedge A_\ell(s).            \tag{3}
+\]
+Furthermore,
+\[
+ d_t(R_\ell(T),R_m(S))^2
+       \le d_t(T,S)^2+\sum_{u\in X}(\ell_u-m_u)^2.          \tag{4}
+\]
+In particular $R_\ell$ is nonexpansive, and changing only the sampling
+dates changes its output by at most their Euclidean distance.
+\end{theorem}
+\begin{proof}
+For distinct $u,v$, the cutoff condition in (2) is exactly
+$h_T(u,v)\le s$, $\ell_u\le s$ and $\ell_v\le s$.
+This proves (3)'s partition identity; the partitions are nested and hence
+define a time tree. Equivalently, the maximum in (2) directly satisfies
+the ultrametric inequality, including repeated-label cases.
+Feasibility, the fixed-point property and the composition law follow
+immediately from maximum identities.
+
+To prove (4), fix a ranked input chamber and subdivide its product with
+date space by all comparisons among the $d$ event times and $n$ dates.
+On a region with strict event order, process these $2n-1$ source events.
+The active portion of a current input block is one output block, with
+inactive labels isolated. An input binary merger has at most two active
+portions and therefore creates at most one output merger. A single-label
+activation adds its label to at most one already active portion, again
+creating at most one output merger. Thus each of the $d$ output merger
+times copies a distinct source coordinate. The output ranked chamber and
+this partial coordinate selection are constant on the region.
+
+A partial selection of distinct Euclidean coordinates has operator norm
+at most one. This proves contraction on every such cell. The formulas
+agree on boundaries: the pairwise maximum (2) is continuous, and a tied
+binary refinement is suppressed in the quotient. The same bound follows
+there by taking limits. Subdivide a polygonal path in the product into
+these cells and add the length bounds. Taking infima of lengths proves
+(4), since the product distance is
+$\sqrt{d_t(T,S)^2+\|\ell-m\|_2^2}$. Equivalently, synchronize a
+constant-speed input path with the straight date path. This argument
+does not use nonpositive curvature.
+\end{proof}
+
+\section{A spectral certificate for an exact nearest point}
+
+For a spanning tree $G$ on $X$, write $\mathcal A_G(a)$ for the time tree
+formed by adding each edge $e$ at time $a_e$. Its pairwise heights are
+the maxima of the edge times on the unique $G$-paths. A tree $G$ supports
+$T$ if each canonical clade of $T$ induces a connected subtree.
+
+\begin{lemma}[Supporting-tree calibration]\label{lem:calibration}
+For every fixed $G$ there is a continuous injective matrix map $F_G$ on
+all of $\T_X$ such that
+\[
+ \|F_G(U)-F_G(T)\|_F\le d_t(U,T),\qquad
+ F_G(\mathcal A_G(a))=\diag a.                             \tag{5}
+\]
+It preserves lengths within each ranked chamber. If $G$ supports $T,S$,
+then $T=\mathcal A_G(h_T|_{E(G)})$, and their unique geodesic is the
+linear interpolation of their edge-time vectors. In particular,
+\[
+ d_t(T,S)^2=\sum_{e\in E(G)}(h_T(e)-h_S(e))^2.              \tag{6}
+\]
+\end{lemma}
+\begin{proof}
+In $V=\{x\in\R^X:\sum x_u=0\}$ declare the oriented edge differences
+$e_u-e_v$ of $G$ an orthonormal basis. For a partition $P$, let $W(P)$
+be the span of differences within its blocks. It has dimension
+$n-|P|$, and refinement corresponds exactly to subspace inclusion.
+For a complete partition flag, let $P_j$ be the orthogonal projectors
+onto its rank-$j$ subspaces, and set $Q_j=P_j-P_{j-1}$. Define
+$F_G(T)=\sum_j t_jQ_j$.
+
+The $Q_j$ are mutually Frobenius-orthonormal rank-one projectors, so
+this formula preserves Euclidean chamber lengths. Equal-time increments
+telescope, giving continuity on the glued space. The spectral subspace
+at eigenvalues at most $s$ recovers $W(P_T(s))$, so the map is injective.
+Every path's matrix image has at least its chord length, proving (5).
+For $\mathcal A_G(a)$, the threshold subspaces are coordinate subspaces,
+so its feature is $\diag a$. If $G$ supports $T$, its threshold forest
+has exactly the blocks of $P_T(s)$, proving its reconstruction.
+Linear edge-time interpolation lies in finitely many chambers and has
+the length of its diagonal chord. This attains the global lower bound.
+Equality in the Euclidean chord inequality and injectivity give uniqueness.
+\end{proof}
+
+Let $C_\ell$ be the date comb, with pairwise heights
+$\max(\ell_u,\ell_v)$. Ordering labels by date, with any tie-breaking,
+makes its clades prefixes. A supporting tree common to any $T$ and
+$C_\ell$ is obtained recursively: at each input node connect the least
+label of each child to the least of these representatives. The resulting
+tree supports every input clade. Orienting an added edge toward its
+smaller representative gives each nonminimal label one earlier parent,
+so every prefix is connected. This proves the required common support.
+
+Put
+\[
+ a_e=h_T(e),\qquad c_{\{u,v\}}=\max(\ell_u,\ell_v),
+ \qquad r_e=\max(a_e,c_e).                                \tag{7}
+\]
+Prefix connectedness implies that the maximum sampling date on the
+$G$-path from $u$ to $v$ is $\max(\ell_u,\ell_v)$. Thus path maxima
+give $R_\ell(T)=\mathcal A_G(r)$ exactly.
+
+\begin{theorem}[Unique projection with a remainder certificate]\label{thm:projection}
+For arbitrary $n$, dates and input $T$, the unique nearest point of
+$\F_\ell$ is $R_\ell(T)$. With (7), its exact squared distance is
+\[
+ d_t(T,R_\ell(T))^2=\sum_e(r_e-a_e)^2.                    \tag{8}
+\]
+Every $U\in\F_\ell$ satisfies the stronger inequality
+\[
+ d_t(T,U)^2\ge \sum_e(r_e-a_e)^2+
+       \|F_G(U)-\diag r\|_F^2.                            \tag{9}
+\]
+The projection, its supporting-tree certificate and (8) are computable
+in $O(n^2)$ elementary operations. Rational data give rational output
+heights and squared distance; the distance is one square root.
+\end{theorem}
+\begin{proof}
+Feasibility means $P_U(s)$ refines $P_{C_\ell}(s)$ for all $s$.
+Their orthogonal projectors satisfy $P_U(s)\preceq P_{C_\ell}(s)$
+in positive-semidefinite order. Choose a finite $H$ above all relevant
+heights. The spectral representation can be written
+\[
+ F_G(U)=HI-\int_0^H P_U(s)\,ds.
+\]
+It follows that $F_G(U)-F_G(C_\ell)$ is positive semidefinite.
+As $F_G(C_\ell)=\diag c$, every diagonal entry $B_{ee}$ of
+$B=F_G(U)$ is at least $c_e$.
+
+For real $z\ge c$ and $r=\max(a,c)$,
+\[
+ (z-a)^2\ge(r-a)^2+(z-r)^2,                               \tag{10}
+\]
+because the difference is $2(r-a)(z-r)\ge0$ (or zero if $r=a$).
+Apply this on the matrix diagonal and keep all off-diagonal squares.
+Then
+$\|B-\diag a\|_F^2\ge\sum_e(r_e-a_e)^2+
+\|B-\diag r\|_F^2$.
+Combining with (5) proves (9), while (6) gives attainment in (8).
+Equality at the minimum forces $F_G(U)=\diag r$; injectivity forces
+$U=R_\ell(T)$. No CAT(0) assumption is used for this projection proof.
+
+All pairwise MRCA times can be assigned once by traversing pairs of
+different child subtrees, in $O(n^2)$ operations. Sorting dates and
+constructing the supporting tree, clipping its $n-1$ coordinates, and
+reconstructing tied threshold components fit within that bound. The
+provided implementation uses exact rational arithmetic and includes a
+certificate of (7). The operation count has polynomial bit complexity
+for rational inputs; it is not a unit-cost claim about arbitrary real
+oracles.
+\end{proof}
+
+The projection can change topology. For the three-label input
+$((0,1)_2,2)_5$ and dates $(0,7,1)$, a supporting tree has edges
+$01,02$ with times $(2,5)$ and date thresholds $(7,1)$. The output
+is $((0,2)_5,1)_7$, label $1$ is an ancestral mark, and the exact
+projection distance is $5$. Merely raising each original internal
+node while keeping its clade would miss this nearest point.
+
+\section{All sampling schedules form a convex product subspace}
+
+Define the first ancestral time of a label by
+\[
+ f_u(T)=\min_{v\ne u}h_T(u,v).
+\]
+It is continuous and is the parent time of the expanded leaf.
+Condition (1) is equivalently $\ell_u\le f_u(T)$ for every $u$.
+Let $O$ be the all-zero tree and let $Z_u(c)$ be the collapsed
+caterpillar in which all labels other than $u$ merge at zero and $u$
+joins them at $c\ge0$.
+
+\begin{lemma}[Leaf ray and concavity]\label{lem:ray}
+The ray $c\mapsto Z_u(c)$ has unit speed, and for every $T$,
+\[
+ d_t(T,Z_u(c))^2=d_t(T,O)^2+c^2-2c f_u(T).                 \tag{11}
+\]
+Along the constant-speed geodesic $\gamma$ from $T$ to $S$,
+\[
+ f_u(\gamma(s))\ge(1-s)f_u(T)+s f_u(S)\quad(0\le s\le1).
+                                                                    \tag{12}
+\]
+\end{lemma}
+\begin{proof}
+The supporting-tree construction above, with $u$ last, supports both
+$T$ and $Z_u(c)$. The induced graph on all other labels is connected,
+so $u$ has degree one. Its sole edge has time $f_u(T)$: the smallest
+clade of $T$ containing $u$ and another label is connected, hence
+contains that edge and its neighbor. In the ray tree all other edge
+times are zero. Formula (6) proves (11), since
+$d_t(T,O)^2$ is the sum of all squared event times, including the
+multiplicities of equal-time refinements. The same formula proves unit
+speed of the ray.
+
+Use the CAT(0) squared-distance inequality established for $t$-space
+in \cite[Theorem 8 and its proof]{GD}:
+\[
+ d_t(\gamma(s),Z_u(c))^2\le
+ (1-s)d_t(T,Z_u(c))^2+s d_t(S,Z_u(c))^2-s(1-s)d_t(T,S)^2.
+\]
+Substitute (11). The $c^2$ terms cancel. The remaining inequality
+has the form $2c\delta\le K$ for every $c\ge0$, where
+$\delta=(1-s)f_u(T)+sf_u(S)-f_u(\gamma(s))$ and $K$ is
+independent of $c$. Therefore $\delta\le0$, proving (12).
+This is also the elementary computation that the ray's Busemann
+function is $-f_u$; no Busemann formalism is needed.
+\end{proof}
+
+The unbounded ray is legitimate. The source allows the height bound
+to be removed. Alternatively, clipping all internal times to $H$ is
+continuous and nonexpansive on each chamber, hence globally. It fixes
+the height-$H$ complex. Its inclusions into larger height complexes
+are therefore isometric; uniqueness of geodesics makes them convex.
+Their increasing union is CAT(0), since each finite geodesic triangle
+lies in one such complex. Finite height complexes are compact, and
+the largest event time is at most $d_t(T,O)$, so every bounded ball
+lies in a finite height complex. The union is therefore proper and
+complete. This also shows that any optional fixed
+upper height cap preserves the conclusions for its feasible subset.
+
+\begin{theorem}[Exact variable-date geometry]\label{thm:product}
+The space $\E$ is closed and geodesically convex in
+$\T_X\times\R_+^X$. In particular it is CAT(0). Its intrinsic metric is
+\[
+ d_\E((T,\ell),(S,m))^2=d_t(T,S)^2+\|\ell-m\|_2^2,         \tag{13}
+\]
+and its unique constant-speed geodesic is
+\[
+ s\longmapsto\bigl(\gamma(s),(1-s)\ell+sm\bigr).            \tag{14}
+\]
+Every fixed-date set $\F_\ell$ is closed and convex in $\T_X$,
+and its intrinsic distance equals $d_t$.
+\end{theorem}
+\begin{proof}
+Closedness follows from continuity of all $f_u$. For feasible endpoints,
+(12) gives
+$(1-s)\ell_u+sm_u\le(1-s)f_u(T)+sf_u(S)\le f_u(\gamma(s))$.
+The interpolated dates stay nonnegative, proving product convexity.
+The usual product geodesic and product distance therefore remain inside
+$\E$, giving (13)--(14). A closed convex subset of a CAT(0) space is
+CAT(0). Take $\ell=m$ for the fixed-date assertion.
+\end{proof}
+
+Once convexity is known, the standard CAT(0) projection inequality
+\cite[Proposition 2.6]{Sturm} also strengthens (9) to
+$d_t(T,U)^2\ge d_t(T,R_\ell(T))^2+d_t(R_\ell(T),U)^2$ for
+$U\in\F_\ell$. The explicit matrix certificate proves the projection
+before invoking that general consequence.
+
+\section{Computation and statistical consequences}
+
+\begin{corollary}[Exact reductions]\label{cor:reduction}
+Distance and geodesic computation in this variable-date extension is
+equivalent to ordinary Euclidean $t$-space computation: one ordinary
+solver call, together with $O(n)$ date arithmetic or affine output,
+suffices. Conversely the all-zero date slice is an isometric copy of
+ordinary $t$-space. For fixed dates, an ambient geodesic between feasible
+endpoints already stays feasible.
+
+For finite weighted samples in $\E$, with nonnegative weights and
+positive total weight, the
+Fr\'echet mean is $(\bar T,\bar\ell)$, where $\bar T$ is the ordinary
+$t$-space mean and $\bar\ell$ is the Euclidean weighted mean of the
+dates. This pair is feasible. In a fixed-date slice the ordinary
+time-tree mean is feasible as well.
+\end{corollary}
+\begin{proof}
+Equations (13)--(14) and the zero-date slice give the algorithmic
+reductions. In the ambient product the sum of squared distances separates
+into its tree and date objectives. Its unique mean has the displayed
+coordinates. A closed convex subset of a complete CAT(0) space contains
+the mean of every finite sample it contains: metric projection fixes
+the sample and cannot increase its distance objective. Hence this
+ambient mean belongs to $\E$. The same argument applies to $\F_\ell$.
+These are the standard CAT(0) statistical consequences \cite{Sturm}.
+\end{proof}
+
+No polynomial algorithm for arbitrary ordinary $t$-geodesics or means
+is asserted. Existing exact special cases transfer immediately.
+The fixed-date algorithm of Theorem~\ref{thm:projection} is a different
+task and is fully explicit. It is not asserted to be the projection
+onto all of $\E$, where a nearest point may also adjust its dates.
+
+\section{Prior-work audit and verification boundary}
+
+All-state repository searches for the exact question identifier,
+sampled ancestors, heterochronous trees and sampling dates found no
+prior PR addressing this question. Repository PR~307 supplies the
+credited apartment background; this directory addresses the distinct
+extension question. Primary-source searches covered the source paper's
+final version, sampled-ancestor models, the author's sampled-ancestor
+presentations, later ranked and discrete metrics, and the 2021
+time-tree thesis. The audit in \texttt{RESEARCH.md} distinguishes these
+from the present continuous geometry. No prior statement of the
+projection or product-convexity theorem was found. Publication priority
+remains subject to specialist review.
+
+The Lean draft proves the weak-ultrametric maximum construction,
+retraction algebra, cutoff and monotonicity identities, the exact
+partial-selector Euclidean inequality, finite-chain contraction,
+integrated diagonal order, the matrix Pythagorean certificate and its
+nearest-point consequence, and the scalar ray-to-concavity argument.
+The metric certificate explicitly receives the spectral chord bound,
+apartment attainment and feasible-diagonal inequalities established
+above. The independent geometric identification of partition chambers,
+the source-event selection construction, supporting-tree and spectral
+realization, the cited CAT(0) theorem, and the standard convex-subspace
+and barycenter consequences are explained on paper rather than
+implemented as a complete Lean tree-space library. The formal targets
+do not assert that those foundations have been implemented.
+
+Canonical proofs and the independent Solution replay have no intentional
+proof placeholders or added axioms; the independent Challenge contains
+the selected theorem placeholders. Source interfaces and copied
+definitions are checked literally. The scripts have \textbf{not been
+compiled, elaborated, or kernel checked}. Comparator, NanoDa,
+executable axiom audits, human specialist review and external Palomar
+submission remain pending. Exact rational checks independently compute
+ultrametric matrices and spectral projectors, test the certificate,
+and exercise boundary cases; finite checks do not establish the
+unrestricted theorem.
+
+\begin{thebibliography}{9}
+\bibitem{GD} A. Gavryushkin and A. J. Drummond.
+\emph{The space of ultrametric phylogenetic trees}.
+Journal of Theoretical Biology 403 (2016), 197--208.
+\href{https://doi.org/10.1016/j.jtbi.2016.05.001}{doi:10.1016/j.jtbi.2016.05.001}.
+Version audited: \href{https://arxiv.org/abs/1410.3544v5}{arXiv:1410.3544v5}.
+\bibitem{SA} A. Gavryushkina, D. Welch, T. Stadler and A. J. Drummond.
+\emph{Bayesian inference of sampled ancestor trees for epidemiology and fossil calibration}.
+PLoS Computational Biology 10 (2014), e1003919.
+\href{https://doi.org/10.1371/journal.pcbi.1003919}{doi:10.1371/journal.pcbi.1003919}.
+\bibitem{KRP} J. Kim, N. A. Rosenberg and J. A. Palacios.
+\emph{Distance metrics for ranked evolutionary trees}.
+PNAS 117 (2020), 28876--28886.
+\href{https://doi.org/10.1073/pnas.1922851117}{doi:10.1073/pnas.1922851117}.
+\bibitem{DCT} L. Collienne, K. Elmes, M. Fischer, D. Bryant and A. Gavryushkin.
+\emph{Discrete coalescent trees}. Journal of Mathematical Biology 83 (2021), 60.
+\href{https://doi.org/10.1007/s00285-021-01685-0}{doi:10.1007/s00285-021-01685-0}.
+\bibitem{BCG} L. Berling, L. Collienne and A. Gavryushkin.
+\emph{Estimating the mean in the space of ranked phylogenetic trees}.
+Bioinformatics 40 (2024), btae514. \href{https://doi.org/10.1093/bioinformatics/btae514}{doi:10.1093/bioinformatics/btae514}.
+\bibitem{GSA} A. Gavryushkin. \emph{The space of sampled ancestor trees}.
+GSA Annual Meeting (2016), Paper 289-7.
+\href{https://doi.org/10.1130/abs/2016AM-278339}{doi:10.1130/abs/2016AM-278339}.
+Conference abstract and indexed presentation, not a continuous projection theorem.
+\bibitem{AG} T.-A. Vu-Le, research direction; AI-assisted research draft.
+\emph{Exact Euclidean time-tree geodesics from spectral flag certificates}.
+Repository PR~307, \texttt{gavryushkin2016.4-apartment-geodesics} (2026).
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/307}{Repository draft; not a published theorem}.
+\bibitem{Sturm} K.-T. Sturm.
+\emph{Probability measures on metric spaces of nonpositive curvature}.
+Contemporary Mathematics 338 (2003), 357--390.
+\href{https://doi.org/10.1090/conm/338/06080}{doi:10.1090/conm/338/06080}.
+Proposition 2.6, Lemmas 3.6 and 3.9, and Sections 4--5.
+\end{thebibliography}
+\end{document}
