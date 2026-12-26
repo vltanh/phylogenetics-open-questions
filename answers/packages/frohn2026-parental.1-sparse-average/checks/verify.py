@@ -14,6 +14,7 @@ from binary_depth_one import (
     yule_histories,
 )
 from native_models import pps
+from estimates import height_checks, estimates
 
 
 def tree_shape(tree, vertex):
@@ -102,7 +103,21 @@ def sharp_example():
     assert abs(native.solve(True)-3) < 1e-8
 
 
+EXACT = {
+    ("Yule", 2): (F(1, 4), F(1, 2)),
+    ("Yule", 3): (F(1, 16), F(1, 8)),
+    ("Yule", 4): (F(1, 16), F(87, 440)),
+    ("Yule", 5): (F(469, 12160), F(1021, 7980)),
+    ("Ngesh", 3): (F(1, 16), F(1, 8)),
+    ("Ngesh", 4): (F(1, 16), F(109, 550)),
+    ("Ngesh", 5): (F(283211, 7551360), F(817687, 6607440)),
+}
+
+
 def main():
+    if not __debug__:
+        raise RuntimeError("Run without Python optimization so the checks execute.")
+    estimates(from_shape)
     for n in range(2, 8):
         totals = Counter()
         trees = yule_histories(n)
@@ -119,7 +134,9 @@ def main():
                 weights = {shape: F(num, len(histories)) for shape, num in shapes.items()}
             else:
                 weights = raw_birth_death_shapes(n)
+                height_checks(n, weights)
             native, mean, positive = exact_law(n, weights)
+            assert (mean, positive) == EXACT[model, n]
             print(f"{model} n={n}: E[relative LP deficit]={mean}, "
                   f"Pr[positive deficit]={positive}")
             count += native

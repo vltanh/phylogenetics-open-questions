@@ -1,45 +1,61 @@
-import SparsePPS.Defs
+module
 
-set_option autoImplicit false
+public import SparsePPS.Trial
+public import SparsePPS.Sharp
+public import SparsePPS.Optimum
+public import SparsePPS.Fitch
+
+open scoped Classical Topology
+
+@[expose] public noncomputable section
 
 namespace SparsePPS
 
-/-- Fractional and integer native programs have the same thresholds as the upper reduction. -/
-theorem exact_elimination (N : Network) (hN : Valid N) (integer : Bool) (c : ℚ) :
-    (∃ a, NativeFeasible N integer a ∧ NativeCost N a ≤ c) ↔
-    (∃ p, ReducedFeasible N integer p ∧ ReducedCost N p ≤ c) := by
-  sorry
+open Finset
 
-theorem half_integral_optimum (N : Network) (hN : Valid N) :
-    ∃ p, ReducedFeasible N false p ∧
-      (∀ v ∈ upper N, p v = 0 ∨ p v = (1/2 : ℚ) ∨ p v = 1) ∧
-      (∀ q, ReducedFeasible N false q → ReducedCost N p ≤ ReducedCost N q) := by
-  sorry
+private lemma min_vector {N : Network} (cost : (ℕ → ℚ) → ℚ)
+    (ext : ∀ p q : ℕ → ℚ, (∀ v ∈ upper N, p v = q v) → cost p = cost q) :
+    ∃ p, ReducedFeasible N true p ∧ ∀ q, ReducedFeasible N true q → cost p ≤ cost q := by
+  let vectors := Fintype.piFinset (fun _ : upper N => ({0,1} : Finset ℚ))
+  let candidates := vectors.filter fun q => ReducedFeasible N true (onUpper N q)
+  have fit (q : ℕ → ℚ) (hq : ReducedFeasible N true q) : (fun v : upper N => q v) ∈ candidates := by
+    refine mem_filter.mpr ⟨Fintype.mem_piFinset.mpr ?_, ?_⟩
+    · intro v
+      simpa only [mem_insert, mem_singleton] using (hq.1 v v.property).2.2 rfl
+    constructor
+    · intro v h
+      rw [restrict_upper N q h]
+      exact hq.1 _ h
+    intro v h hl
+    rw [restrict_upper N q h]
+    exact hq.2 _ h hl
+  have h : candidates.Nonempty := by
+    let q := fun v => if N.state v then (1 : ℚ) else 0
+    refine ⟨_, fit q ⟨?_, fun _ _ _ => rfl⟩⟩
+    intro v _
+    unfold q
+    split <;> norm_num
+  obtain ⟨p,hp,hmin⟩ := candidates.exists_min_image (fun y => cost (onUpper N y)) h
+  refine ⟨_, (mem_filter.mp hp).2, fun q hq => ?_⟩
+  exact (hmin _ (fit q hq)).trans_eq (ext _ _ (fun v hv => restrict_upper N q hv))
 
-theorem additive_bound (N : Network) (hN : Valid N) (f l i : ℚ)
-    (hF : FitchMinimum N f) (hL : NativeMinimum N false l) (hI : NativeMinimum N true i) :
-    f ≤ l ∧ l ≤ i ∧ i ≤ f + ((hybrids N).card : ℚ) := by
-  sorry
-
-theorem one_hybrid_sharp : NativeMinimum sharp false 2 ∧ NativeMinimum sharp true 3 := by
-  sorry
-
-/-- Conditional lost-leaf and reciprocal-score inequalities yield the two mean bounds. -/
-theorem average_transfer (prior : FiniteLaw) (draw : ℕ → FiniteLaw)
-    (height : ℕ → ℚ) (good : ℕ → ℕ → Bool) (i l a : ℕ → ℕ → ℚ)
-    (n r : ℚ) (hn : 0 < n) (hr : 0 ≤ r) (hh : ∀ t ∈ prior.support, 0 ≤ height t)
-    (hBad : ∀ t ∈ prior.support,
-      mean (draw t) (fun k => if good t k then 0 else 1) ≤ 80 * r * height t / n)
-    (hRec : ∀ t ∈ prior.support,
-      mean (draw t) (fun k => if good t k then (max 1 (i t k))⁻¹ else 0) ≤ 16 / n)
-    (hScore : ∀ t ∈ prior.support, ∀ k ∈ (draw t).support,
-      (i t k = 0 ∨ 1 ≤ i t k) ∧ 0 ≤ l t k ∧ l t k ≤ i t k ∧
-      i t k ≤ a t k ∧ a t k ≤ 2 * i t k ∧ i t k - l t k ≤ r ∧
-      a t k - i t k ≤ r * (8 * height t + 28)) :
-    mean prior (fun t => mean (draw t) (fun k => relative (i t k - l t k) (i t k))) ≤
-      (16 * r + 80 * r * mean prior height) / n ∧
-    mean prior (fun t => mean (draw t) (fun k => relative (a t k - i t k) (i t k))) ≤
-      (16 * r * (8 * mean prior height + 28) + 80 * r * mean prior height) / n := by
-  sorry
+theorem native_minima (N : Network) (hN : Valid N) :
+    ∃ f l i, FitchMinimum N f ∧ NativeMinimum N false l ∧ NativeMinimum N true i ∧
+      f ≤ l ∧ l ≤ i ∧ i ≤ f + ((hybrids N).card : ℚ) := by
+  have best {b : Bool} (p : ℕ → ℚ) (hp : ReducedFeasible N b p)
+      (hm : ∀ q, ReducedFeasible N b q → ReducedCost N p ≤ ReducedCost N q) :
+      NativeMinimum N b (ReducedCost N p) := by
+    exact ⟨⟨_, hN.lifted hp, hN.lift_cost hp⟩, fun a ha =>
+      (hm _ (project_valid ha)).trans (hN.lower_bound ha)⟩
+  obtain ⟨p,hp,hf⟩ := min_vector (N := N) (UpperCost N) (by
+    intro p q he
+    refine sum_congr rfl fun e h => ?_
+    obtain ⟨_,hu,hv⟩ := mem_filter.mp h
+    rw [he e.1 hu, he e.2 hv])
+  obtain ⟨u,hu,_,hl⟩ := half_integral_optimum N hN
+  obtain ⟨v,hv,hi⟩ := min_vector (N := N) (ReducedCost N) (fun _ _ => hN.cost_congr)
+  have hF : FitchMinimum N (UpperCost N p) := ⟨⟨_, hp, rfl⟩, hf⟩
+  exact ⟨_, _, _, hF, best _ hu hl, best _ hv hi, additive_bound N hN _ _ _ hF
+    (best _ hu hl) (best _ hv hi)⟩
 
 end SparsePPS
