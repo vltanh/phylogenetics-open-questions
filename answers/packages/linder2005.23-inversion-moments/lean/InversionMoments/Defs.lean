@@ -1,4 +1,10 @@
-import Mathlib
+module
+
+public import Mathlib
+
+open scoped Classical
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -43,5 +49,21 @@ def rowBound {L : ℕ} (M : Matrix (Fin L) (Fin L) ℝ) (B : ℝ) : Prop :=
   ∀ k : Fin L, (∑ l : Fin L, |M k l|) ≤ B
 
 def clippedLog (floor : ℝ) (z : ℂ) : ℝ := -Real.log (max floor ‖z‖)
+
+/-- Real cosine projection after subtracting half the zero-frequency datum.
+Coefficients beyond the known support are zero. -/
+def cosinePart (n L d : ℕ) (W : ℕ → ℝ) : ℝ :=
+  if d < L then
+    (∑ k ∈ Finset.range n, (W k - W 0 / 2) * Real.cos (d * angle n k)) / n
+  else 0
+
+def classEstimate (n L : ℕ) (W : ℕ → ℝ) (j : Fin L) : ℝ :=
+  cosinePart n L j.val W - cosinePart n L (j.val+2) W
+
+def totalEstimate (n L : ℕ) (W : ℕ → ℝ) : ℝ :=
+  cosinePart n L 0 W + cosinePart n L 1 W
+
+def logMeans {L : ℕ} (n : ℕ) (eta : Fin L → ℝ) (k : ℕ) : ℝ :=
+  -Real.log (expectedMoment (angle n k) eta)
 
 end InversionMoments

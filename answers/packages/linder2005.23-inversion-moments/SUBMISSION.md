@@ -1,5 +1,16 @@
-# Standalone source submission
+# Standalone source distribution
 
-This package pins Lean to `leanprover/lean4:v4.37.0-rc1` and Mathlib to `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. Transitive revisions are in the Lake manifest. Rebuild the deterministic bundle with `python -B checks/build_submission.py`.
+The [archive](submission.zip) contains the paper, program, finite checks, Lean library, benchmark and [payload manifest](MANIFEST.json). The [Lean toolchain](lean/lean-toolchain) and [dependency revisions](lean/lake-manifest.json) pin the build environment.
 
-Run `lake build InversionMoments Palomar` in `lean/`. The registered statements in `palomar/InversionMoments/comparator.json` use the namespace `InversionMomentsChallenge`. The Challenge lists the obligations. The Solution proves them using the definitions in `InversionMoments.Defs`.
+From the package root or an extracted copy, run the commands below.
+
+```sh
+python3 -B checks/verify.py
+python3 -B lean/scripts/sync.py --check
+(cd lean && lake build && lake env lean scripts/Audit.lean)
+python3 -B checks/comparator.py
+```
+
+The [Challenge](lean/palomar/InversionMoments/Challenge.lean) contains the benchmark placeholders. The [Solution](lean/palomar/InversionMoments/Solution.lean) uses the proof library. The [verification guide](docs/REPORT.md) describes the targets in the [Comparator configuration](lean/palomar/InversionMoments/comparator.json).
+
+Run `python3 -B checks/package.py` to compare the archive against the source. To regenerate the distribution and checksum lists from the source, use `python3 -B checks/build_submission.py`.

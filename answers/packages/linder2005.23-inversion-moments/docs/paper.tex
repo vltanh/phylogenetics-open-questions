@@ -2,24 +2,79 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,hyperref}
 \newtheorem{theorem}{Theorem}
-\newtheorem{lemma}{Lemma}
+\hypersetup{hidelinks}
+\setlength{\emergencystretch}{1em}
 \title{Length-specific evolutionary distances from signed inversion moments}
 \author{The-Anh Vu-Le (project direction)}
-\date{December 3, 2026}
+\date{December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-We estimate expected event counts of each inversion length from two circular signed orders without specifying the length probabilities. Signed position Fourier moments decay according to a triangular family of cosine polynomials. Inverting a small linear system yields length-specific additive tree distances. A finite bound for random errors treats the observed signs and positions as dependent within one chromosome. The method permits different inversion rates on each edge and is invariant under the circular representation of each observed order.
+We study signed circular permutations under inversions with uniform
+starts and unknown rates by length. The rates may vary from edge to
+edge of a tree. Negative logarithms of event probabilities give a
+weighted edit metric on reachable orders. Signed Fourier moments of
+the endpoint positions identify additive exposures for every inversion
+length. A direct cosine projection recovers the total exposure and
+each class without a matrix inverse. Its error depends on the average
+moment error and the zero-frequency error. A variance bound in terms
+of the expected sum of squared inversion lengths gives a finite
+four-point guarantee without assuming independence of markers or
+frequencies. In a sparse regime the minimum weighted edit cost
+itself, suitably normalized, converges in mean absolute error to an
+additive distance, yielding consistent tree recovery.
 \end{abstract}
 
-\section{Model and relation to weighted edits}
-Linder et al. \cite{source}, §1.6, ask how unequal event probabilities change edit scores and estimators of evolutionary distances. Their reference [58] estimates previously realized counts by generalizing approximate edit scenarios \cite{swenson}. Exact-IEBP models the change in breakpoint counts and directly proposes using inversion-length classes when starts of any fixed length are equiprobable \cite[§§6, 8]{ie}. Pinter and Skiena analyze sorting with additive length-weighted reversal costs \cite{ps}, while algebraic likelihood approaches combine all paths using weighted permutation models \cite{alg}. Here a projected set of moments identifies unknown length exposures and gives explicit finite tree-recovery conditions.
+\section{Model and weighted edits}
+Linder and Warnow \cite[author manuscript, \S1.6, p.~1-32]{source}
+ask about weighted edits and evolutionary distances when events
+of one type have unequal probabilities. Their example assigns
+different probabilities to short and long inversions. Their
+reference~[58] studies estimation of realized counts from approximate
+histories \cite{swenson}. Wang and Warnow \cite[\S\S6, 8]{ie} study
+inverting expected breakpoint distances and discuss grouping inversions
+of the same length in an equiprobable class. Pinter and Skiena
+\cite{ps} analyze sorting with additive length-weighted reversal costs.
+Algebraic likelihood methods combine paths in weighted permutation
+models \cite{alg}. Here the signed position moments estimate the
+length-specific path exposures jointly.
 
 Consider a rooted tree with a signed circular order of $n$ distinct markers at every vertex. Fix a latent coordinate system on the circle, with positions in $\mathbb Z/n$. On edge $e$, during time $t_e$, each start of a length-$\ell$ inversion rings at independent Poisson rate $\lambda_{e,\ell}\ge 0$. An inversion reverses the positions in the interval and toggles all signs. Allow lengths $1,\ldots,L$, with known $L$ and $n\ge 2L$. Rate vectors may vary across edges. Edges are conditionally independent given their parent orders. The observed representation of each endpoint may be rotated or read in reverse with every sign toggled.
 
-Write $\eta_{e,\ell}=t_e\lambda_{e,\ell}$ for the expected count per start, and $\tau_e=\sum_\ell\eta_{e,\ell}$. On a path $P$, write $\eta_{P,\ell}=\sum_{e\in P}\eta_{e,\ell}$ and $\tau_P=\sum_{e\in P}\tau_e$. The expected total number of events is $n\tau_P$. Time and rate have no distinct units in this observation model without a calibration.
+Write $\eta_{e,\ell}=t_e\lambda_{e,\ell}$ for the expected count per start, and $\tau_e=\sum_\ell\eta_{e,\ell}$. On a path $P$, write $\eta_{P,\ell}=\sum_{e\in P}\eta_{e,\ell}$ and $\tau_P=\sum_{e\in P}\tau_e$. The expected total number of events is $n\tau_P$. The model depends on time and rates through their products.
 
-On an edge with $\tau_e>0$, conditional on the number of events, the probability of any specific labelled event of length $\ell$ is $\eta_{e,\ell}/(n\tau_e)$. The negative logarithm is its model-derived edit cost; lengths with zero rate are excluded. At fixed event count, the most probable specified sequence minimizes the sum of these costs. Comparing different event counts also requires their Poisson probabilities. Endpoint likelihood sums over all feasible sequences of edits. These are different statistical targets from estimating the expected count.
+Fix a nonnegative class vector $\eta$ on an edge with
+$\tau=\sum_\ell\eta_\ell>0$. Conditional on the event count,
+successive labelled events are independent with probabilities
+$p(s,\ell)=\eta_\ell/(n\tau)$ by Poisson superposition. The costs
+$-\log p(s,\ell)$ exclude events with zero probability. For a
+specified history the sum of costs is the negative logarithm of
+the product of the mark probabilities. At a fixed count, minimizing
+cost maximizes conditional sequence probability. Comparing different
+counts under the model requires the Poisson probabilities as well.
+The endpoint likelihood sums over all histories producing the endpoint.
+
+On reachable pairs of coordinate orders, take the minimum cost over
+finite permitted histories, including the empty history. This minimum
+exists because every cost is at least $\log n>0$. A single feasible
+cost gives a finite length cutoff, and there are finitely many
+possible marks. Applying an interval reversal twice restores both
+positions and signs. Thus a history can be undone with the same
+cost, and concatenation gives the triangle inequality. The empty
+history has cost zero and each nonempty one costs at least $\log n$,
+so this defines a metric on each reachable component. For zero total
+rate only the empty history is permitted.
+
+For circular observations minimize over endpoint readings, assigning
+infinite distance if none are connected. The finite group of rotations
+and signed reflections acts by isometries, since conjugating an
+inversion changes only its start, preserving length and cost.
+The two histories in the triangle inequality can therefore be chosen
+with identical readings of the middle order, by applying a common
+isometry to the second history. This gives the quotient metric on
+connected reading classes. The cost uses a specified class distribution.
+Sections~2 through 5 estimate additive expected counts directly.
+Section~6 studies tree inference with the edit metric itself.
 
 \section{Signed position moments}
 
@@ -36,22 +91,33 @@ For the two endpoints of a tree path $P$,
 \[
  \mathbb E Z_\theta= \exp\left\{-\sum_{\ell=1}^L\eta_{P,\ell} A_\ell(\theta)\right\}.
 \]
-The $L$ expected values at distinct cosines in $[0,\pi]$ determine all $L$ exposures by solving a linear system on their negative logarithms. In particular $\mathbb E Z_0=e^{-2B_P}$.
+The $L$ latent expected values at frequencies with distinct cosines determine all $L$ exposures by solving a linear system on their negative logarithms. In particular $\mathbb E Z_0=e^{-2B_P}$.
 \end{theorem}
 \begin{proof}
-For a fixed marker, put $f_\theta=s\exp(i\theta p)$. Exactly $\ell$ of the $n$ starts of a length-$\ell$ event contain that marker. If it is the $j$th position counted from zero, its displacement is $\ell-1-2j$ modulo $n$, and its sign is toggled. The expected one-step change in $f_\theta$ under uniform starts is therefore $-A_\ell(\theta)f_\theta/n$; imaginary terms cancel in pairs. On each edge, conditional on the count $m_e$ of events, the eigenvalue of the step with random length is
+For a fixed marker, put $f_\theta=s\exp(i\theta p)$. Exactly $\ell$ of the $n$ starts of a length-$\ell$ event contain that marker. If it is the $j$th position counted from zero, its displacement is $\ell-1-2j$ modulo $n$, and its sign is toggled. The expected one-step change in $f_\theta$ under uniform starts is $-A_\ell(\theta)f_\theta/n$ since imaginary terms cancel in pairs. On each edge, conditional on the count $m_e$ of events, the eigenvalue of the step with random length is
 \[
- q_{e,\theta}=1-\frac{\sum_\ell \lambda_{e,\ell} A_\ell(\theta)}
-                          {n\sum_\ell \lambda_{e,\ell}},
+ q_{e,\theta}=1-\frac{\sum_\ell \eta_{e,\ell} A_\ell(\theta)}
+                          {n\sum_\ell \eta_{e,\ell}},
 \]
-taking $q_{e,\theta}=1$ on a zero-rate edge. Because $0\le A_\ell(\theta)\le 2\ell\le n$, $q_{e,\theta}\in[0,1]$. The Poisson generating function gives the exponential on each edge. Conditional on the common ancestral order, the two descendant histories are independent. Multiply the expectations of $f_\theta(Y)$ and $\overline{f_\theta(X)}$ along their two arms. The ancestor's factor is $|f_\theta|^2=1$. This also gives the conditional mean $\prod_{e\in P}q_{e,\theta}^{m_e}$ given the counts on the path.
+taking $q_{e,\theta}=1$ when $\tau_e=0$. Because $0\le A_\ell(\theta)\le 2\ell\le n$, $q_{e,\theta}\in[0,1]$. The same eigenvalue applies to $Z_\theta$ when either endpoint is
+updated, by linearity and the reality of the eigenvalue. Iterating
+for $m$ events gives the factor $q_{e,\theta}^m$. Mixing over
+$m\sim\mathrm{Poisson}(n\tau_e)$ gives
+$\exp(n\tau_e(q_{e,\theta}-1))$ on each edge. Conditional on the common ancestral order, the two descendant histories are independent. Multiply the expectations of $f_\theta(Y)$ and $\overline{f_\theta(X)}$ along their two arms. The ancestor's factor is $|f_\theta|^2=1$. This also gives the conditional mean $\prod_{e\in P}q_{e,\theta}^{m_e}$ given the counts on the path.
 
-Writing $x=\cos\theta$, the function $A_\ell$ is a polynomial of degree $\ell-1$. Its top term is twice the Chebyshev polynomial of degree $\ell-1$ if $\ell>1$, and $A_1=2$. The polynomials form a basis of polynomials of degree at most $L-1$. Evaluations at distinct cosines give an invertible matrix. For $L>1$, the discrete frequencies $k_j=\lfloor jn/(2(L-1))\rfloor$, $j=0,\ldots,L-1$, suffice. For $L=1$ use frequency zero.
+The recurrence $A_{\ell+2}=A_\ell+2+2\cos((\ell+1)\theta)$
+follows by removing the two end terms, with $A_0=0$.
+Writing $x=\cos\theta$, the function $A_\ell$ is a polynomial of degree $\ell-1$. Its top term is twice the Chebyshev polynomial of degree $\ell-1$ if $\ell>1$, and $A_1=2$. The polynomials form a basis of polynomials of degree at most $L-1$. Evaluations at distinct cosines give an invertible matrix. For $L>1$, the discrete frequencies $k_j=\lfloor jn/(2(L-1))\rfloor$, $j=0,\ldots,L-1$, suffice. Consecutive arguments of the floor differ by at least one, and
+the angles lie in $[0,\pi]$ where cosine is strictly decreasing.
+For $L=1$ use frequency zero.
 \end{proof}
 
-Independent rotations of the observed endpoints multiply $Z_\theta$ by a phase. Reversing both endpoints conjugates it up to a phase and does not affect its magnitude. Reversing exactly one endpoint changes the sign of $Z_0$. We align the orientations so the observed $Z_0$ is nonnegative, then use magnitudes. At zero, choose the relative orientation for which the least marker in a fixed label order has matching signs. Reversing a single endpoint negates both the sign sum and the sign product for that marker. Thus after alignment any change of representation gives only rotations or a simultaneous reversal, preserving all magnitudes. Whenever the latent $Z_0>0$, this procedure chooses the proper relative orientation. Fix a log floor $c>0$ and use $-\log\max(c,|Z_\theta|)$ as the observation at each frequency. Solve the system and clip estimated exposures at zero.
+Independent rotations of the observed endpoints multiply $Z_\theta$ by a phase. Reversing both endpoints conjugates it up to a phase and does not affect its magnitude. Reversing exactly one endpoint changes the sign of $Z_0$. We align the orientations so the observed $Z_0$ is nonnegative, then use magnitudes. If the sign sum is zero, choose the relative orientation for which the least marker in a fixed label order has matching signs. Reversing a single endpoint negates both the sign sum and the sign product for that marker. Thus after alignment any change of representation gives only rotations or a simultaneous reversal, preserving all magnitudes. Whenever the latent $Z_0>0$, this procedure chooses the proper relative orientation. Fix a log floor $c>0$ and use $-\log\max(c,|Z_\theta|)$ as the observation at each frequency. Solve the system and clip estimated exposures at zero.
+Theorem~\ref{thm:moments} concerns expectations before taking
+magnitudes or aligning orientations. In general the expected observed
+magnitude differs from the magnitude of the latent mean.
 
-\section{Finite-length accuracy and phylogeny}
+\section{A square system and finite-length accuracy}
 
 For $u>0$, write $\mu_e=n\tau_e$ and $x_e=2(\sqrt{\mu_e u}+u)$. For each leaf path $P$ put
 \[
@@ -62,13 +128,13 @@ For $u>0$, write $\mu_e=n\tau_e$ and $x_e=2(\sqrt{\mu_e u}+u)$. For each leaf pa
 Let $V$ be the design matrix with rows at the chosen frequencies and columns $A_\ell$.
 
 \begin{theorem}\label{thm:finite}
-Let $r$ be the number of leaves and $E$ the set of tree edges. With probability at least
-$1-(2|E|+4L\binom r2)e^{-u}$, all latent moments at the chosen frequencies deviate from their expectations by at most $\varepsilon_P$ on each path $P$. On this event, if $\varepsilon_P<e^{-2B_P}/2$ and the log floor $c\le e^{-2B_P}/2$, the orientation is aligned and
+Assume the chosen frequencies include zero and the columns of $V$ are independent. Let $r$ be the number of leaves and $E$ the set of tree edges. With probability at least
+$1-(2|E|+4L\binom r2)e^{-u}$, all edge counts satisfy $|m_e-\mu_e|\le x_e$ and all latent moments at the chosen frequencies deviate from their expectations by at most $\varepsilon_P$ on each path $P$. On this event, if $\varepsilon_P<e^{-2B_P}/2$ and the log floor $c\le e^{-2B_P}/2$, the orientation is aligned and
 \[
  \|\widehat{\eta}_P-\eta_P\|_\infty\le
  2e^{2B_P}\|V^{-1}\|_\infty\varepsilon_P .
 \]
-The realized event count on $P$, divided by $n$, differs from $\widehat\tau_P$ by at most $2L e^{2B_P}\|V^{-1}\|_\infty\varepsilon_P + \sum_{e\in P}x_e/n$.
+With $\widehat\tau_P=\sum_\ell\widehat\eta_{P,\ell}$, the realized event count on $P$, divided by $n$, differs from $\widehat\tau_P$ by at most $2L e^{2B_P}\|V^{-1}\|_\infty\varepsilon_P + \sum_{e\in P}x_e/n$.
 \end{theorem}
 \begin{proof}
 Independent Poisson counts $m_e$ satisfy $|m_e-\mu_e|\le x_e$ except with probability at most $2|E|e^{-u}$ by the Poisson Chernoff bound. Conditional on all path counts, the labelled events are independent across the two arms. A change of one marked interval affects the signs or positions of at most $2L$ markers, namely those present in the union of the old and new intervals just before the event. Common later position permutations and sign toggles cannot spread the changed labels to any others. Each affected normalized summand changes by at most $2/n$, so the bounded-differences constant per event for each real coordinate is at most $4L/n$. Applying McDiarmid's inequality to the real and imaginary parts gives
@@ -81,14 +147,311 @@ The zero-count case has no deviation.
 To compare the conditional and unconditional means, take independent replica counts $m'_e$. Since every $q_{e,\theta}$ is in $[0,1]$, telescoping products gives a difference at most $\sum_{e\in P}(1-q_{e,\theta})\mathbb E|m_e-m'_e|$. This is bounded by $2L\sum_{e\in P}(|m_e-\mu_e|+\sqrt{\mu_e})/n$. A union bound yields the displayed probability and errors. Because all means are at least $e^{-2B_P}$, the zero-frequency coordinate aligns the orientations. The magnitude differs from the positive mean by at most the complex deviation. The logarithm has derivative magnitude at most $2e^{2B_P}$ over the relevant interval. Multiplication by $V^{-1}$ gives the exposure error, and componentwise clipping cannot increase it. Summing the coordinates and using the Poisson count bound proves the final claim.
 \end{proof}
 
-Use $\widehat\tau_P=\sum_\ell\widehat\eta_{P,\ell}$ in neighbor joining. For a binary tree with positive expected lengths, Atteson's radius applies whenever the largest bound $2L e^{2B_P}\|V^{-1}\|_\infty\varepsilon_P$ is strictly below half the shortest edge length \cite{atteson}. Alternatively the four-point test under the same inequality using the shortest internal edge returns all resolved quartets. On an identified tree, each separate exposure matrix gives an edge exposure by the appropriate three-point or four-point linear formula. Their ratios on an edge recover the conditional weight vector of its nonzero event classes. For fixed $L$ the design matrices converge to an invertible matrix as $n$ grows, and for fixed bounded exposure and number of leaves, errors shrink as $O(n^{-1/2})$ at fixed confidence.
+\section{Direct inversion and a length-sensitive variance bound}
 
-\section{Scope and checks}
+Write $\theta_k=2\pi k/n$ for $0\le k<n$. For real data $W_k$ define
+\[
+ C_d(W)=
+ \begin{cases}
+ \displaystyle\frac1n\sum_{k=0}^{n-1}(W_k-W_0/2)\cos(d\theta_k),
+       &0\le d<L,\\
+ 0,    &d\ge L.
+ \end{cases}
+\]
+The truncation is part of the formula. For example, if $n=2L$,
+frequency $L+1$ aliases to $L-1$ and must not be evaluated as a
+new coefficient. Put
+\[
+ T(W)=C_0(W)+C_1(W),\qquad
+ U_\ell(W)=C_{\ell-1}(W)-C_{\ell+1}(W)\quad (1\le\ell\le L).
+\]
 
-The reference program uses two signed marker orders and the maximum inversion length. It requires no probabilities. It checks one- and two-step expectations by direct enumeration and estimates exposures in a synthetic quartet with different rate vectors and independent shifts and orientation choices. Exact endpoint distributions, position-specific rates, uncertain homology, other rearrangements and saturated paths with near-zero moments are beyond the demonstrated guarantee.
+\begin{theorem}\label{thm:inverse}
+Let $M_k=\mathbb E Z_{\theta_k}$ and $W_k^*=-\log M_k$. Then
+$U_\ell(W^*)=\eta_{P,\ell}$ and $T(W^*)=\tau_P$.
+For data from arbitrary readings of the endpoints, let $W_k$ be
+the negative log magnitude after alignment and flooring at
+$0<c\le e^{-2B_P}$. Suppose the latent errors satisfy
+\[
+ \frac1n\sum_{k=0}^{n-1}|Z_{\theta_k}-M_k|\le a,\qquad
+ |Z_0-M_0|\le b<e^{-2B_P}.
+\]
+Then $\widetilde\tau_P=\max(0,T(W))$ and
+$\widetilde\eta_{P,\ell}=\max(0,U_\ell(W))$ satisfy
+\[
+ \max\left\{|\widetilde\tau_P-\tau_P|,
+    \|\widetilde\eta_P-\eta_P\|_\infty\right\}
+ \le (2a+b/2)/c .
+\]
+\end{theorem}
+\begin{proof}
+The constant removed in $C_d(W^*)$ is $W_0^*/2=B_P$.
+The functions $A_\ell(\theta)-\ell$ are sums of the complex
+exponentials with frequencies $\ell-1,\ell-3,\ldots,1-\ell$,
+since the imaginary parts cancel. The average of
+$\exp(iu\theta_k)$ over $k$ vanishes for $0<|u|<n$ by the
+geometric sum. Multiplication by $\cos(d\theta_k)$ extracts the
+terms at $d$ and $-d$ with half weight each, including their common
+value for $d=0$. No alias can occur since $d+\ell-1<n$. Thus
+\[
+ C_d(W^*)=\sum_{\substack{\ell>d\\ \ell-d\text{ odd}}}\eta_{P,\ell}.
+\]
+Taking differences and summing the even and odd classes proves
+the identities, including when $L=1$.
+
+The zero-frequency error forces correct relative orientation.
+The observed magnitude in every coordinate therefore equals the
+latent magnitude. Since $M_k\ge c$, flooring this magnitude cannot
+increase its deviation from $M_k$. The logarithm is $1/c$-Lipschitz
+on $[c,\infty)$, so $|W_k-W_k^*|\le |Z_{\theta_k}-M_k|/c$.
+The constant subtraction contributes only to coefficient zero.
+Consequently $|C_d(W)-C_d(W^*)|\le a/c$ for $d>0$, and for
+$d=0$ the bound is $(a+b/2)/c$. Each estimate uses at most one
+zero coefficient. Clipping at zero preserves the resulting bound.
+The total is computed before clipping the individual classes.
+\end{proof}
+
+\begin{theorem}\label{thm:second}
+Let $Q_P=\sum_{\ell=1}^L\ell^2\eta_{P,\ell}$. For every frequency,
+\[
+ \mathbb E|Z_{\theta_k}-M_k|^2\le\frac{8Q_P}{n}.
+\]
+\end{theorem}
+\begin{proof}
+Fix the ancestral permutation. At either endpoint, a length-$\ell$
+event changes at most $\ell$ summands of modulus $1/n$, hence
+changes $Z$ by at most $2\ell/n$. This uses bijectivity of the
+marker positions. For an edge of positive total exposure $\tau$,
+put $\mu=n\tau$, $q=q_{e,\theta_k}$ and
+\[
+ b_e=\sum_\ell \frac{\eta_{e,\ell}}{\tau}
+            \left(\frac{2\ell}{n}\right)^2,\qquad
+ \mu b_e=\frac4n\sum_\ell\ell^2\eta_{e,\ell}.
+\]
+Start at any pair of orders with moment $z$. One event has
+conditional mean $qz$ by Theorem~\ref{thm:moments}, so
+$(1-q)^2|z|^2\le b_e$. Its conditional variance is bounded by the
+mean squared jump, at most $b_e$. Hence its second moment is at
+most $q^2|z|^2+b_e$. Repeating $m$ times gives the upper bound
+$q^{2m}|z|^2+m b_e$ because $q^2\le1$.
+
+Write $A=\exp(\mu(q-1))$ for the multiplier of the mean.
+After mixing over the Poisson count, the second moment is at most
+$\exp(\mu(q^2-1))|z|^2+\mu b_e$. The identity
+\[
+ \exp(\mu(q^2-1))-A^2
+ =\exp(\mu(q^2-1))\bigl(1-\exp(-\mu(1-q)^2)\bigr)
+ \le\mu(1-q)^2
+\]
+gives an upper bound $A^2|z|^2+2\mu b_e$. A zero-rate edge leaves
+the pair unchanged. Evolve one arm of the path from the common
+ancestor, then the other. The two arms are independent conditional
+on that ancestor, and $|z|=1$ at the start. Iterating the second
+moment bound gives the product of the squared mean multipliers
+plus at most $8Q_P/n$ since each multiplier lies in $[0,1]$.
+That product equals $M_k^2$ regardless of the ancestor. Subtracting
+it gives the claim.
+\end{proof}
+
+For simultaneous inference on paths $P$, select positive failure
+budgets $\alpha_P$ and positive $u_P$ with
+$16 Q_P\le n\alpha_P u_P^2$. With probability at least
+$1-\sum_P\alpha_P$, every path satisfies
+\[
+ |Z_0-M_0|^2+\frac1n\sum_k |Z_{\theta_k}-M_k|^2\le u_P^2.
+\]
+Indeed Theorem~\ref{thm:second} bounds the expectation on the left
+by $16Q_P/n$, so Markov's inequality and a union bound suffice.
+If $u_P<e^{-2B_P}$ and $0<c\le e^{-2B_P}$, the two errors
+$a,b$ in Theorem~\ref{thm:inverse} can be chosen with
+$a^2+b^2\le u_P^2$ by Cauchy--Schwarz. The resulting bound on
+both estimation errors is
+\[
+ R_P=\frac{\sqrt{17}}{2c}\,u_P.
+\]
+No union bound over the frequencies is needed. Theorem~\ref{thm:finite} has
+logarithmic confidence dependence and uses a matrix norm, while
+the projection estimate uses the squared lengths and a polynomial
+confidence factor. Either total estimate can be compared with
+the realized count divided by $n$ by adding
+$\sum_{e\in P}x_e/n$ to its error bound on the edge count event.
+
+\section{Tree inference and scope}
+Use either estimated total exposure as a pairwise distance. For an
+unrooted binary tree with positive edge totals, Atteson's radius
+\cite{atteson} applies to neighbor joining whenever the largest
+pairwise error bound is strictly below half the shortest edge.
+For the four-point test only positive internal edge totals are
+needed. For a quartet $ab\mid cd$ write $t$ for the length of its
+central path. Each cross sum exceeds $d_{ab}+d_{cd}$ by $2t$.
+If each distance has error at most $R$ with $2R<t$, the correct
+sum remains the unique minimum. Applying this to all quartets
+identifies the tree.
+
+On a known topology the same linear formulas recover each class
+exposure separately. Choose $a,b$ in the two branches on one side
+of an internal edge and $c,d$ in those on the other side. For the
+class distance $d$ the edge exposure equals
+$(d_{ac}+d_{bd}-d_{ab}-d_{cd})/2$. Its error is at most $2R$
+if each class distance has error at most $R$. The analogous pendant
+formula $(d_{ab}+d_{ac}-d_{bc})/2$, choosing $b,c$ from the other
+branches at the neighbor of $a$, has error at most $3R/2$.
+These formulas apply to the unrooted tree with a degree-two root
+suppressed, so edges merged at such a root give only their sum.
+For a positive edge total, normalizing the exact class exposures
+recovers its conditional distribution on lengths.
+
+\paragraph{Learning edit costs.}
+Write $\eta_\ell$ for the class exposures on such an edge,
+$\tau=\sum_\ell\eta_\ell$ and $B=\sum_\ell\ell\eta_\ell$.
+Suppose $|y_\ell-\eta_\ell|\le e$ for all $\ell$, as given by
+the preceding formulas. Fix a positive integer $K$ and put
+$z_\ell=\max(0,y_\ell)$ for $\ell\le K$, with $z_\ell=0$ otherwise.
+Write $S=\sum_\ell z_\ell$. Then
+\[
+ \sum_\ell|z_\ell-\eta_\ell|\le K e + B/(K+1)=:D
+\]
+since clipping cannot increase the error and each omitted length
+is at least $K+1$. If $D<\tau$, then $|\tau-S|\le D$ gives $S>0$.
+In this case
+\[
+ \sum_\ell\left|\frac{z_\ell}{S}-\frac{\eta_\ell}{\tau}\right|
+ \le \frac{|\tau-S|+\sum_\ell|z_\ell-\eta_\ell|}{\tau}
+ \le \frac{2D}{\tau}.
+\]
+This follows by inserting $z_\ell/\tau$ in each difference. For a
+length with true conditional probability at least $\rho>2D/\tau$,
+the corresponding per-start negative log cost has error at most
+$(2D/\tau)/(\rho-2D/\tau)$ by the mean value theorem. The common
+$\log n$ cancels. No such guarantee applies to arbitrarily rare
+edits or to the reachability relation under estimated probabilities.
+
+\paragraph{Consistency.}
+For fixed leaf count, bounded $B_P$ and a fixed positive floor
+below the minimum signal, the projection bound gives error
+$O(\sqrt{Q_P/n})$ at fixed confidence for $Q_P>0$.
+A zero-exposure path is deterministic. Since $Q_P\le L B_P$,
+the estimates are consistent even for $L=o(n)$ under this bounded
+signal condition. Uniformly positive internal edge totals then give
+consistent topology recovery. On edges whose total stays bounded
+away from zero, use $K=\lfloor(n/L)^{1/4}\rfloor$. The edge estimates
+have error $O(\sqrt{L/n})$ at fixed confidence, so $D$ tends to
+zero even when $L$ grows. The normalized length distributions converge
+in $\ell^1$ in probability, with any fallback distribution if $S=0$.
+With fixed $L$, bounded exposures
+and fixed tree size the square design converges to an invertible
+matrix and its bound is $O(n^{-1/2})$ at fixed confidence.
+
+The reference program checks the identities on synthetic signed
+permutations, including direct Poisson mixtures, tied orientations,
+a quartet with different edge profiles and exhaustive edit minima
+for short histories. The model requires
+distinct known labels and uniform starts within each length.
+Position-dependent rates, other rearrangements and inference with
+uncertain labels are outside these guarantees. The probability
+bounds are theoretical and depend on the true exposures. They can
+lose accuracy on paths with very small expected moments.
+
+
+\section{Inference with the weighted edit distance}
+
+The weighted minimum itself estimates additive path lengths in a
+sparse regime. Fix a scoring distribution $\pi$ with positive
+probability for every length $1,\ldots,L$. For example, one may take
+$\pi_\ell$ proportional to $2^{-\ell}$. Write $C=\max_\ell(-\log
+\pi_\ell)$ and $D_\pi$ for the minimum of Section~1 over all endpoint
+readings, with edit cost $\log n-\log\pi_\ell$. In the model with
+edge exposures $\eta_{e,\ell}=s_n\sigma_e\pi_\ell$, these are the
+negative log probabilities of the marked events. The bound below
+only uses the range of the costs.
+
+\begin{theorem}\label{thm:sparse}
+Let $m$ be Poisson of mean $\mu>0$. Conditional on $m$, draw the
+starts of $m$ inversions independently and uniformly around the circle.
+Allow any conditional distribution of their lengths given the starts
+and $m$. Generate the second endpoint by applying the inversions to a
+signed permutation, which may itself depend on the history. Then
+\[
+ \mathbb E\left|\frac{D_\pi}{\log n}-\mu\right|
+ \le \sqrt{\mu}+\frac{C\mu}{\log n}
+          +\frac{2L}{n}(2\mu^2+\mu).
+\]
+For fixed $L,\pi$ and $\sigma>0$, let $\mu=n s_n\sigma$ with
+$s_n>0$, $s_n\to0$ and $n s_n\to\infty$. Then
+$D_\pi/(n s_n\log n)\to\sigma$ in mean absolute error.
+\end{theorem}
+\begin{proof}
+Fix a realized history of length $m$. Call a start isolated if no
+other event starts within circular distance strictly less than $L$,
+counting repetitions as distance zero. Let $h$ be the number of
+nonisolated events. Suppose first that $2Lm\le n$. We claim that
+\[
+ (m-h)\log n\ \le\ D_\pi\ \le\ m(\log n+C).
+\]
+The realized history proves the upper bound. Consider an isolated
+event and the marker initially at its start. No other realized
+interval contains that position. The event takes the marker to the
+opposite end of its interval and changes its sign. No other interval
+contains the new position either, since intersecting intervals of
+length at most $L$ have starts at distance less than $L$. This marker
+therefore has opposite signs at the endpoints.
+
+Consider any candidate history between any readings of the endpoints.
+If the readings have the same orientation relative to their latent
+orders, all $m-h$ selected markers still have opposite endpoint signs.
+Each must be touched, and its first touch must cover its initial
+position. Rotation or reflection preserves the circular distances of
+these positions. No candidate interval can contain two of them, so
+there must be at least $m-h$ candidate edits. For opposite orientations
+the sign comparison is complemented at every marker. The realized
+history can change at most $Lm$ signs, so at least $n-Lm$ signs must
+differ in the candidate readings. This requires at least
+$(n-Lm)/L\ge m$ edits. The lower bound follows because every edit
+costs at least $\log n$.
+
+For all $m$, including $2Lm>n$, nonnegativity and the upper bound
+give
+\[
+ \left|D_\pi/\log n-m\right|
+ \le \frac{Cm}{\log n}+h+\frac{2Lm^2}{n}.
+\]
+Indeed in the dense case the last term alone bounds $m$. For any
+ordered pair of distinct event indices, the probability that the
+starts lie at distance less than $L$ is at most $2L/n$. Counting such
+pairs bounds $\mathbb E[h\mid m]$ by $2Lm(m-1)/n$. The Poisson law
+gives $\mathbb E[m(m-1)]=\mu^2$, $\mathbb E[m^2]=\mu^2+\mu$ and
+$\mathbb E|m-\mu|\le\sqrt{\mu}$. This proves the stated inequality.
+Dividing by $n s_n$ gives the upper bound
+\[
+ \frac{\sigma}{\sqrt{\mu}}+\frac{\sigma C}{\log n}
+          +2L(2\sigma^2 s_n+\sigma/n),
+\]
+which tends to zero.
+\end{proof}
+
+On a fixed tree with $\sigma_e>0$, join two leaves by undoing the
+events on one arm in reverse order, then applying the events on the
+other arm in forward order. Each marked reversal is its own inverse.
+Conditional on edge counts the reversed list still has independent
+uniform starts. The total count on the path is Poisson with mean
+$n s_n\sum_{e\in P}\sigma_e$. Conditioning on that total preserves
+the product-uniform start distribution because every allocation of
+the count to edges gives the same start law. Dependence between the
+first leaf and the realized history does not affect the deterministic
+argument.
+
+Thus the normalized weighted edit distances converge in probability
+to the additive distances with edge lengths $\sigma_e$. Markov's
+inequality and a union bound make the convergence simultaneous over
+all leaf pairs. Section~5 gives consistency of the quartet test and
+neighbor joining for the unrooted binary tree. Multiplication by a
+common positive factor does not affect the quartet comparisons.
+This use of the edit metric requires no inversion of Fourier moments.
+The guarantee concerns the optimal cost and gives no running-time
+bound for finding an optimal history.
 
 \begin{thebibliography}{9}
-\bibitem{source} C. R. Linder and T. Warnow An overview of phylogeny reconstruction. In \emph{Handbook of Computational Molecular Biology}, 2005, §1.6. \href{https://doi.org/10.1201/9781420036275.pt5}{DOI}.
+\bibitem{source} C. R. Linder and T. Warnow. An overview of phylogeny reconstruction. In \emph{Handbook of Computational Molecular Biology}, 2005, Chapter 19. \href{https://www.cs.rice.edu/~nakhleh/COMP571/Fall05/Phylogenetics/LinderWarnowTutorial.pdf}{Author manuscript}, \S1.6. \href{https://doi.org/10.1201/9781420036275.pt5}{DOI}.
 \bibitem{swenson} K. M. Swenson, M. Marron, J. V. Earnest-DeYoung and B. M. E. Moret. Approximating the true evolutionary distance between two genomes. ALENEX 2005, pp. 121--129. \href{https://www.cs.unm.edu/~moret/alenex05.pdf}{Author PDF}.
 \bibitem{ie} L.-S. Wang and T. Warnow. Reconstructing chromosomal evolution. SIAM J. Comput. 36(1):99--131, 2006. \href{https://doi.org/10.1137/S0097539701397229}{DOI}.
 \bibitem{ps} R. Y. Pinter and S. Skiena. Genomic sorting with length-weighted reversals. Genome Inform. 13:103--111, 2002. \href{https://doi.org/10.11234/gi1990.13.103}{DOI}.

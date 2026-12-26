@@ -1,93 +1,14 @@
-import InversionMoments
+module
 
-open scoped BigOperators
-open InversionMoments
+public import InversionMoments
+
+open scoped Classical
+
+public section
+
 namespace InversionMomentsChallenge
 
-private theorem offset_cases {n p s : ℕ} (hp : p < n) (hs : s < n) :
-    offset n p s = if s ≤ p then p - s else p + n - s := by
-  unfold offset
-  split_ifs with h
-  · rw [show p+n-s = (p-s)+n by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-  · exact Nat.mod_eq_of_lt (by omega)
-
-private theorem offset_invol {n p s : ℕ} (hp : p < n) (hs : s < n) :
-    offset n p (offset n p s) = s := by
-  rw [offset_cases hp (show offset n p s < n from Nat.mod_lt _ (by omega)),
-      offset_cases hp hs]
-  split_ifs <;> omega
-
-private noncomputable def wave (x : ℝ) : ℂ := Complex.exp ((x : ℂ) * Complex.I)
-
-private theorem wave_add (x y : ℝ) : wave (x+y) = wave x * wave y := by
-  simp [wave, add_mul, Complex.exp_add]
-
-private theorem wave_period {n : ℕ} (k j : ℕ) (hn : 0 < n) :
-    wave (angle n k * (n * (j : ℝ))) = 1 := by
-  have h : angle n k * (n * (j : ℝ)) = ((k * j : ℕ) : ℝ) * (2 * Real.pi) := by
-    unfold angle
-    push_cast
-    have h0 : (n : ℝ) ≠ 0 := by positivity
-    field_simp
-  rw [h, wave, Complex.ofReal_mul, Complex.ofReal_natCast, mul_assoc]
-  push_cast
-  simpa only [Nat.cast_mul] using Complex.exp_nat_mul_two_pi_mul_I (k*j)
-
-private theorem wave_mod {n : ℕ} (k a : ℕ) (hn : 0 < n) :
-    wave (angle n k * ((a % n : ℕ) : ℝ)) = wave (angle n k * a) := by
-  have h : (a : ℝ) = ((a % n : ℕ) : ℝ) + n * ((a / n : ℕ) : ℝ) := by
-    exact_mod_cast (Nat.mod_add_div a n).symm
-  conv => rhs; rw [h, mul_add, wave_add, wave_period k _ hn, mul_one]
-
-private def rotation (x : ℝ) (l j : ℕ) : ℝ := (l - 1 - 2 * (j : ℝ)) * x
-
-private theorem moved {n p s l : ℕ} (k : ℕ) (hp : p < n) (hs : s < n)
-    (hj : offset n p s < l) (b : Bool) :
-    factor (angle n k) (invertPosition n p s l) (invertSign n p s l b) =
-      -wave (rotation (angle n k) l (offset n p s)) * factor (angle n k) p b := by
-  let j := offset n p s
-  let x := angle n k
-  have h0 : 0 < n := by omega
-  have h1 : s + j = p ∨ s + j = p + n := by
-    unfold j; rw [offset_cases hp hs]; split_ifs <;> omega
-  have h2 : wave (x * ((s : ℝ) + j)) = wave (x * p) := by
-    rw [← Nat.cast_add]
-    rcases h1 with e | e
-    · rw [e]
-    · have ht := wave_period  k 1 h0
-      simp only [Nat.cast_one, mul_one] at ht
-      rw [e, Nat.cast_add, mul_add, wave_add, ht, mul_one]
-  have h3 : phase x ((s + l - 1 - j) % n) = wave (rotation x l j) * phase x p := by
-    change wave (angle n k * (((s + l - 1 - j) % n : ℕ) : ℝ)) = _ * wave (x * p)
-    rw [wave_mod k _ h0, Nat.cast_sub (show j ≤ s+l-1 by unfold j; omega),
-        Nat.cast_sub (by omega), Nat.cast_one, Nat.cast_add]
-    rw [show angle n k * (s + (l : ℝ) - 1 - j) =
-           rotation x l j + x * ((s : ℝ) + j) by unfold rotation x; ring, wave_add, h2]
-  unfold invertPosition invertSign
-  simp only [hj, ↓reduceIte]
-  cases b <;> simp [factor, show phase (angle n k) ((s + l - 1 - offset n p s) % n) =
-    wave (rotation (angle n k) l (offset n p s)) * phase (angle n k) p from h3]
-
-private theorem reflected (x : ℝ) (l : ℕ) :
-    ∑ j ∈ Finset.range l, wave (rotation x l j) =
-      ((∑ j ∈ Finset.range l, Real.cos (rotation x l j) : ℝ) : ℂ) := by
-  have h (j : ℕ) (hj : j ∈ Finset.range l) :
-      rotation x l (l - 1 - j) = -rotation x l j := by
-    have hl := Finset.mem_range.mp hj
-    unfold rotation
-    rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega), Nat.cast_one]
-    ring
-  have e := Finset.sum_range_reflect (fun i => wave (rotation x l i)) l
-  have g : ∑ j ∈ Finset.range l, (wave (rotation x l j) + wave (rotation x l (l-1-j))) =
-      2 * ((∑ j ∈ Finset.range l, Real.cos (rotation x l j) : ℝ) : ℂ) := by
-    rw [Complex.ofReal_sum, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun j hj => ?_
-    rw [h j hj]
-    simp only [wave, Complex.exp_mul_I, Complex.ofReal_neg, Complex.cos_neg,
-      Complex.sin_neg, Complex.ofReal_cos]
-    ring
-  rw [Finset.sum_add_distrib, e, ← two_mul] at g
-  exact mul_left_cancel₀ (by norm_num : (2:ℂ) ≠ 0) g
+open InversionMoments Filter Topology
 
 theorem interval_character_average (n k length p : ℕ) (sign : Bool)
     (hn : 0 < n) (hLength : 1 ≤ length ∧ 2 * length ≤ n) (hp : p < n) :
@@ -95,154 +16,19 @@ theorem interval_character_average (n k length p : ℕ) (sign : Bool)
       factor (angle n k) (invertPosition n p start length) (invertSign n p start length sign)) /
       (n : ℂ) =
     ((1 - kernel length (angle n k) / n : ℝ) : ℂ) * factor (angle n k) p sign := by
-  let x := angle n k
-  let f := factor x p sign
-  let delta := fun j => (1 + wave (rotation x length j)) * f
-  have per (s : ℕ) (hs : s ∈ Finset.range n) :
-      factor x (invertPosition n p s length) (invertSign n p s length sign) =
-        f - (if offset n p s < length then delta (offset n p s) else 0) := by
-    by_cases h : offset n p s < length
-    · simp only [h, ↓reduceIte]
-      rw [show factor x (invertPosition n p s length) (invertSign n p s length sign) =
-        -wave (rotation x length (offset n p s)) * f from moved k hp (Finset.mem_range.mp hs) h sign]
-      unfold delta
-      ring
-    · simp [invertPosition, invertSign, h, f]
-  have perm : ∑ s ∈ Finset.range n, (if offset n p s < length then delta (offset n p s) else 0) =
-      ∑ j ∈ Finset.range n, (if j < length then delta j else 0) := by
-    refine Finset.sum_bij' (fun s _ => offset n p s) (fun j _ => offset n p j)
-      (fun s _ => Finset.mem_range.mpr (Nat.mod_lt _ hn))
-      (fun j _ => Finset.mem_range.mpr (Nat.mod_lt _ hn))
-      (fun s h => offset_invol hp (Finset.mem_range.mp h))
-      (fun j h => offset_invol hp (Finset.mem_range.mp h)) (fun _ _ => rfl)
-  have cut : ∑ j ∈ Finset.range n, (if j < length then delta j else 0) =
-      ∑ j ∈ Finset.range length, delta j := by
-    rw [← Finset.sum_filter]
-    congr 1
-    ext i
-    simp only [Finset.mem_filter, Finset.mem_range]
-    omega
-  have total : ∑ j ∈ Finset.range length, delta j = (kernel length x : ℂ) * f := by
-    unfold delta
-    rw [← Finset.sum_mul, Finset.sum_add_distrib, reflected, Finset.sum_const, Finset.card_range]
-    simp [kernel, rotation]
-  rw [Finset.sum_congr rfl per, Finset.sum_sub_distrib, perm, cut, total,
-      Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-  push_cast
-  change ((n:ℂ) * f - (kernel length x : ℂ) * f) / n =
-    (1 - (kernel length x : ℂ) / n) * f
-  have hn0 : (n : ℂ) ≠ 0 := by exact_mod_cast hn.ne'
-  field_simp
+  exact InversionMoments.interval_character_average n k length p sign hn hLength hp
 
-private theorem kernel_step (n : ℕ) (x : ℝ) :
-    kernel (n+2) x = kernel n x + 2 + 2 * Real.cos ((n+1)*x) := by
-  unfold kernel
-  rw [Finset.sum_range_succ, Finset.sum_range_succ']
-  have inner : ∀ i : ℕ, ((n + 2 : ℕ) : ℝ) - 1 - 2 * ((i + 1 : ℕ) : ℝ) =
-      (n : ℝ) - 1 - 2 * i := by intro i; push_cast; ring
-  simp_rw [inner]
-  push_cast
-  rw [show ((n : ℝ) - 1 - 2 * n) * x = -((n+1) * x) by ring,
-    Real.cos_neg, show ((n : ℝ) + 2 - 1 - 2 * 0) * x = (n+1)*x by ring]
-  ring
-
-private theorem kernel_orthogonal {L : ℕ} (theta v : Fin L → ℝ)
-    (h : Matrix.vecMul v (design theta) = 0) :
-    ∀ n : ℕ, n < L → ∑ i, v i * Real.cos (n * theta i) = 0 := by
-  have hc (k : ℕ) (hk : k < L) : ∑ i, v i * kernel (k+1) (theta i) = 0 :=
-    congrFun h ⟨k,hk⟩
-  intro n hn
-  have hv : ∑ i, v i = 0 := by
-    have h1 := hc 0 (by omega)
-    have ht (x : ℝ) : kernel 1 x = 2 := by norm_num [kernel]
-    simp only [zero_add, ht, ← Finset.sum_mul] at h1
-    exact (mul_eq_zero.mp h1).resolve_right (by norm_num)
-  cases n with
-  | zero => simpa using hv
-  | succ k =>
-    have hp : ∑ i, v i * kernel k (theta i) = 0 := by
-      cases k with
-      | zero => simp [kernel]
-      | succ j => exact hc j (by omega)
-    have hh := hc (k+1) hn
-    simp_rw [kernel_step, mul_add, mul_left_comm (v _) 2] at hh
-    rw [Finset.sum_add_distrib, Finset.sum_add_distrib, hp, ← Finset.sum_mul,
-      hv, ← Finset.mul_sum] at hh
-    push_cast
-    linarith
-
-private theorem cos_shift (n : ℕ) (x : ℝ) :
-    Real.cos x * Real.cos (n * x) =
-      (Real.cos (((n+1 : ℕ) : ℝ)*x) + Real.cos (((if n = 0 then 1 else n-1 : ℕ) : ℝ)*x)) / 2 := by
-  cases n with
-  | zero => simp
-  | succ k =>
-    simp only [Nat.succ_ne_zero, ↓reduceIte, Nat.succ_sub_one, Nat.cast_succ]
-    rw [show ((k : ℝ)+1+1)*x = ((k : ℝ)+1)*x + x by ring, Real.cos_add]
-    have h := Real.cos_sub (((k : ℝ)+1)*x) x
-    rw [show ((k : ℝ)+1)*x-x = k*x by ring] at h
-    rw [h]
-    ring
-
-/-- Products of cosine differences isolate each evaluation point. -/
-private theorem isolate {L : ℕ} (theta v : Fin L → ℝ)
-    (hc : ∀ n : ℕ, n < L → ∑ i, v i * Real.cos (n * theta i) = 0)
-    (s : Finset (Fin L)) (n : ℕ) (hn : n + s.card < L) :
-    ∑ i, v i * (∏ j ∈ s, (Real.cos (theta i) - Real.cos (theta j))) *
-      Real.cos (n * theta i) = 0 := by
-  induction s using Finset.induction_on generalizing n with
-  | empty => simpa using hc n (by simpa using hn)
-  | @insert a s ha ih =>
-    rw [Finset.card_insert_of_notMem ha] at hn
-    let w := fun i => v i * ∏ j ∈ s, (Real.cos (theta i) - Real.cos (theta j))
-    have hw (m : ℕ) (hm : m + s.card < L) :
-        ∑ i, w i * Real.cos (m * theta i) = 0 := ih m hm
-    calc
-      _ = ∑ i, ((w i * Real.cos (((n+1 : ℕ) : ℝ) * theta i)
-          + w i * Real.cos (((if n = 0 then 1 else n-1 : ℕ) : ℝ) * theta i)) / 2 -
-          Real.cos (theta a) * (w i * Real.cos (n * theta i))) := by
-        refine Finset.sum_congr rfl fun i _ => ?_
-        rw [Finset.prod_insert ha, ← mul_add, mul_div_assoc, ← cos_shift]
-        unfold w
-        ring
-      _ = 0 := by
-        rw [Finset.sum_sub_distrib, ← Finset.sum_div, Finset.sum_add_distrib,
-          ← Finset.mul_sum, hw _ (by omega), hw _ (by split_ifs <;> omega), hw _ (by omega)]
-        ring
-
-/-- Distinct cosine values suffice for invertibility of the exposure design. -/
 theorem design_isUnit {L : ℕ} (theta : Fin L → ℝ)
     (hDistinct : Function.Injective (fun i => Real.cos (theta i))) :
     IsUnit (design theta) := by
-  apply Matrix.vecMul_injective_iff_isUnit.mp
-  intro u w he
-  have hv : Matrix.vecMul (u - w) (design theta) = 0 := by
-    rw [Matrix.sub_vecMul, sub_eq_zero]; exact he
-  apply sub_eq_zero.mp
-  ext i
-  let s := Finset.univ.erase i
-  have hs : 0 + s.card < L := by
-    have hi := i.isLt
-    simp [s, Finset.card_erase_of_mem]
-    omega
-  have hx := isolate theta (u - w) (kernel_orthogonal theta _ hv) s 0 hs
-  rw [Finset.sum_eq_single i] at hx
-  · simp only [Nat.cast_zero, zero_mul, Real.cos_zero, mul_one] at hx
-    exact (mul_eq_zero.mp hx).resolve_right (Finset.prod_ne_zero_iff.mpr fun j hj =>
-      sub_ne_zero.mpr fun eq => (Finset.mem_erase.mp hj).1 (hDistinct eq).symm)
-  · intro b _ hb
-    rw [Finset.prod_eq_zero (Finset.mem_erase.mpr ⟨hb, Finset.mem_univ b⟩ : b ∈ s)
-      (sub_self _), mul_zero, zero_mul]
-  · simp
+  exact InversionMoments.design_isUnit theta hDistinct
 
 theorem exposure_identifiable (L : ℕ) (theta : Fin L → ℝ)
     (hDistinct : Function.Injective (fun i => Real.cos (theta i)))
     (eta zeta : Fin L → ℝ)
     (hMoments : ∀ k, expectedMoment (theta k) eta = expectedMoment (theta k) zeta) :
     eta = zeta := by
-  apply Matrix.mulVec_injective_iff_isUnit.mpr (design_isUnit theta hDistinct)
-  ext k
-  exact neg_injective (Real.exp_injective (hMoments k))
+  exact InversionMoments.exposure_identifiable L theta hDistinct eta zeta hMoments
 
 theorem logarithmic_recovery_bound (L : ℕ) (theta : Fin L → ℝ) (eta : Fin L → ℝ)
     (hEta : ∀ i, 0 ≤ eta i) (inverse : Matrix (Fin L) (Fin L) ℝ)
@@ -255,68 +41,215 @@ theorem logarithmic_recovery_bound (L : ℕ) (theta : Fin L → ℝ) (eta : Fin 
     ∀ l : Fin L,
       |max 0 (∑ k : Fin L, inverse l k * clippedLog floor (observed k)) - eta l| ≤
         2 * Real.exp (2 * pathHeight eta) * B * epsilon := by
-  let R := Real.exp (2 * pathHeight eta)
-  let D := 2 * R * epsilon
-  have hr : 0 < R := Real.exp_pos _
-  have hd : 0 ≤ D := by unfold D; positivity
-  have hlog (x y : ℝ) (hx : 0 < x) (hy : Real.exp (-2 * pathHeight eta) / 2 ≤ y)
-      (hxy : x - y ≤ epsilon) : Real.log x - Real.log y ≤ D := by
-    have py : 0 < y := lt_of_lt_of_le (by positivity) hy
-    rw [← Real.log_div hx.ne' py.ne']
-    refine (Real.log_le_sub_one_of_pos (div_pos hx py)).trans ?_
-    rw [sub_le_iff_le_add, div_le_iff₀ py]
-    have hat : D * (Real.exp (-2 * pathHeight eta) / 2) = epsilon := by
-      unfold D R
-      rw [neg_mul,Real.exp_neg]
-      field_simp
-    linarith [mul_le_mul_of_nonneg_left hy hd]
-  have bound (k : Fin L) : |clippedLog floor (observed k) - intensity (theta k) eta| ≤ D := by
-    have hk (j : Fin L) : kernel (j.val + 1) (theta k) ≤ 2 * ((j.val + 1 : ℕ) : ℝ) := by
-      unfold kernel
-      have h := Finset.sum_le_sum (s := Finset.range (j.val + 1))
-        (fun i _ => Real.cos_le_one ((((j.val + 1 : ℕ) : ℝ) - 1 - 2 * (i : ℝ)) * theta k))
-      simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one] at h
-      linarith
-    have he : Real.exp (-2 * pathHeight eta) ≤ expectedMoment (theta k) eta := by
-      apply Real.exp_le_exp.mpr
-      rw [neg_mul, neg_le_neg_iff]
-      unfold intensity pathHeight
-      rw [Finset.mul_sum]
-      exact Finset.sum_le_sum fun j _ =>
-        (mul_le_mul_of_nonneg_right (hk j) (hEta j)).trans_eq (mul_assoc _ _ _)
-    have hp : 0 < expectedMoment (theta k) eta := Real.exp_pos _
-    have e := (abs_norm_sub_norm_le (observed k) (expectedMoment (theta k) eta : ℂ)).trans (hClose k)
-    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hp] at e
-    have hw : Real.exp (-2 * pathHeight eta) / 2 ≤ ‖observed k‖ := by linarith [abs_le.mp e |>.1]
-    have up := hlog _ _ (hFloor.1.trans_le (hFloor.2.trans hw)) (show
-      Real.exp (-2 * pathHeight eta) / 2 ≤ expectedMoment (theta k) eta by linarith)
-      (abs_le.mp e).2
-    have lo := hlog _ _ hp hw (by linarith [abs_le.mp e |>.1])
-    unfold expectedMoment at up lo
-    rw [Real.log_exp] at up lo
-    unfold clippedLog
-    rw [max_eq_right (hFloor.2.trans hw)]
-    exact abs_le.mpr ⟨by linarith, by linarith⟩
-  intro l
-  have recover : ∑ k, inverse l k * intensity (theta k) eta = eta l := by
-    change (inverse.mulVec ((design theta).mulVec eta)) l = _
-    rw [Matrix.mulVec_mulVec, hInv, Matrix.one_mulVec]
-  have hsum : |(∑ k, inverse l k * clippedLog floor (observed k)) - eta l| ≤
-      2 * Real.exp (2 * pathHeight eta) * B * epsilon := by
-    rw [← recover, ← Finset.sum_sub_distrib]
-    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-    calc
-      _ ≤ ∑ k, |inverse l k| * D := Finset.sum_le_sum fun k _ => by
-        rw [← mul_sub, abs_mul]
-        exact mul_le_mul_of_nonneg_left (bound k) (abs_nonneg _)
-      _ = (∑ k, |inverse l k|) * D := (Finset.sum_mul _ _ _).symm
-      _ ≤ B * D := mul_le_mul_of_nonneg_right (hB l) hd
-      _ = _ := by unfold D R; ring
-  rcases abs_le.mp hsum with ⟨low, high⟩
-  rw [abs_le]
-  constructor
-  · linarith [le_max_right (0:ℝ) (∑ k, inverse l k * clippedLog floor (observed k))]
-  · rw [sub_le_iff_le_add]
-    exact max_le (by linarith [hEta l]) (sub_le_iff_le_add.mp high)
+  exact InversionMoments.logarithmic_recovery_bound L theta eta hEta inverse hInv B epsilon floor hB hEpsilon hSmall hFloor observed hClose
+
+theorem inversion_involutive (n s l : ℕ) (hs : s < n) (hl : l ≤ n) (X : Order n) :
+    invert s l (invert s l X) = X := by
+  exact InversionMoments.inversion_involutive n s l hs hl X
+
+theorem order_preserved (n s l : ℕ) (hs : s < n) (hl : l ≤ n) (X : Order n) (hX : isOrder X) :
+    isOrder (invert s l X) := by
+  exact InversionMoments.order_preserved n s l hs hl X hX
+
+theorem event_normalized (n L : ℕ) (hn : 0 < n) (eta : Fin L → ℝ)
+    (h : ∀ j, 0 ≤ eta j) (p : 0 < exposure eta) :
+    (∀ e : Fin n × Fin L, 0 ≤ eventProbability eta e) ∧
+    ∑ e : Fin n × Fin L, eventProbability eta e = 1 := by
+  exact InversionMoments.event_normalized n L hn eta h p
+
+theorem cost_probability (n L : ℕ) (eta : Fin L → ℝ) (h : History n L) (p : permitted eta h) :
+    Real.exp (-editCost eta h) = sequenceWeight eta h := by
+  exact InversionMoments.cost_probability n L eta h p
+
+theorem cost_order (n L : ℕ) (eta : Fin L → ℝ) (h g : History n L)
+    (p : permitted eta h) (q : permitted eta g) :
+    editCost eta h ≤ editCost eta g ↔ sequenceWeight eta g ≤ sequenceWeight eta h := by
+  exact InversionMoments.cost_order n L eta h g p q
+
+theorem best_exists (n L : ℕ) (hn : 2 ≤ n) (eta : Fin L → ℝ) (h : ∀ j, 0 ≤ eta j)
+    (X Y : Order n) (reach : ∃ g : History n L, permitted eta g ∧ applyHistory X g = Y) :
+    ∃! d, bestCost eta X Y d := by
+  exact InversionMoments.best_exists n L hn eta h X Y reach
+
+theorem best_symmetric (n L : ℕ) (hl : L ≤ n) (eta : Fin L → ℝ)
+    (X Y : Order n) (d : ℝ) (b : bestCost eta X Y d) :
+    bestCost eta Y X d := by
+  exact InversionMoments.best_symmetric n L hl eta X Y d b
+
+theorem best_triangle (n L : ℕ) (eta : Fin L → ℝ) (X Y Z : Order n) (a b c : ℝ)
+    (p : bestCost eta X Y a) (q : bestCost eta Y Z b) (w : bestCost eta X Z c) :
+    c ≤ a+b := by
+  exact InversionMoments.best_triangle n L eta X Y Z a b c p q w
+
+theorem best_positive (n L : ℕ) (hn : 2 ≤ n) (eta : Fin L → ℝ)
+    (h : ∀ j, 0 ≤ eta j) (X Y : Order n) (d : ℝ)
+    (b : bestCost eta X Y d) :
+    0 ≤ d ∧ (d = 0 ↔ X = Y) := by
+  exact InversionMoments.best_positive n L hn eta h X Y d b
+
+theorem poisson_normalized (mu : ℝ) (h : 0 ≤ mu) :
+    (∀ m, 0 ≤ poissonMass mu m) ∧ HasSum (poissonMass mu) 1 := by
+  exact InversionMoments.poisson_normalized mu h
+
+theorem edge_mean (n L k : ℕ) (hn : 0 < n) (eta : Fin L → ℝ)
+    (heta : ∀ j, 0 ≤ eta j) (f : Order n → ℂ)
+    (hf : ∀ X, randomEvent eta f X = (rateFactor n k eta : ℂ) * f X) (X : Order n) :
+    HasSum (fun m : ℕ => (poissonMass (n * exposure eta) m : ℂ) * repeatEvents eta f m X)
+      ((expectedMoment (angle n k) eta : ℂ) * f X) := by
+  exact InversionMoments.edge_mean n L k hn eta heta f hf X
+
+theorem path_moment (n L k : ℕ) (hn : 0 < n) (hl : 2 * L ≤ n)
+    (left right : List (Fin L → ℝ)) (X : Order n)
+    (hLeft : ∀ eta ∈ left, ∀ j, 0 ≤ eta j)
+    (hRight : ∀ eta ∈ right, ∀ j, 0 ≤ eta j) :
+    pathMean k left right X = (expectedMoment (angle n k) (left.sum+right.sum) : ℂ) := by
+  exact InversionMoments.path_moment n L k hn hl left right X hLeft hRight
+
+theorem reading_invariant (n : ℕ) (a : Fin n) (k s t : ℕ) (b c : Bool) (X Y : Order n) :
+    magnitude a k (reading s b X) (reading t c Y) = magnitude a k X Y := by
+  exact InversionMoments.reading_invariant n a k s t b c X Y
+
+theorem orientation_good (n : ℕ) (a : Fin n) (X Y : Order n) (v : ℝ)
+    (h : ‖moment 0 X Y - (v : ℂ)‖ < v) :
+    aligned a X Y ∧ ∀ k s t : ℕ, ∀ b c : Bool,
+      magnitude a k (reading s b X) (reading t c Y) = ‖moment k X Y‖ := by
+  exact InversionMoments.orientation_good n a X Y v h
+
+theorem class_reconstruction (n L : ℕ) (hn : 2*L ≤ n) (eta : Fin L → ℝ) :
+    classEstimate n L (logMeans n eta) = eta := by
+  exact InversionMoments.class_reconstruction n L hn eta
+
+theorem total_reconstruction (n L : ℕ) (hn : 2*L ≤ n) (eta : Fin L → ℝ) :
+    totalEstimate n L (logMeans n eta) = ∑ i, eta i := by
+  exact InversionMoments.total_reconstruction n L hn eta
+
+theorem path_dft (n L : ℕ) (hn : 0 < n) (hl : 2 * L ≤ n)
+    (left right : List (Fin L → ℝ)) (X : Order n)
+    (hLeft : ∀ eta ∈ left, ∀ j, 0 ≤ eta j)
+    (hRight : ∀ eta ∈ right, ∀ j, 0 ≤ eta j) :
+    let W := fun k => -Real.log ‖pathMean k left right X‖
+    classEstimate n L W = left.sum + right.sum ∧
+      totalEstimate n L W = exposure (left.sum + right.sum) := by
+  exact InversionMoments.path_dft n L hn hl left right X hLeft hRight
+
+theorem projection_error (n L : ℕ) (hn : 2*L ≤ n) (eta : Fin L → ℝ)
+    (hEta : ∀ i, 0 ≤ eta i) (c : ℝ) (hc : 0 < c)
+    (hFloor : c ≤ Real.exp (-2 * pathHeight eta)) (z : ℕ → ℂ)
+    (a b : ℝ) (ha : 0 ≤ a)
+    (hAvg : (∑ k ∈ Finset.range n, ‖z k - (expectedMoment (angle n k) eta : ℂ)‖) ≤ n*a)
+    (hZero : ‖z 0 - (expectedMoment (angle n 0) eta : ℂ)‖ ≤ b) :
+    (∀ j : Fin L, |max 0 (classEstimate n L (fun k => clippedLog c (z k)) j) - eta j| ≤
+      (2*a + b/2)/c) ∧
+    |max 0 (totalEstimate n L (fun k => clippedLog c (z k))) - ∑ j, eta j| ≤
+      (2*a + b/2)/c := by
+  exact InversionMoments.projection_error n L hn eta hEta c hc hFloor z a b ha hAvg hZero
+
+theorem estimate_from_readings (n L : ℕ) (hn : 2*L ≤ n) (eta : Fin L → ℝ)
+    (hEta : ∀ i, 0 ≤ eta i) (floor : ℝ) (hc : 0 < floor)
+    (hFloor : floor ≤ Real.exp (-2 * pathHeight eta))
+    (X Y : Order n) (anchor : Fin n) (s t : ℕ) (revX revY : Bool)
+    (a b : ℝ) (ha : 0 ≤ a) (hb : b < Real.exp (-2 * pathHeight eta))
+    (hAvg : (∑ k ∈ Finset.range n,
+      ‖moment k X Y - (expectedMoment (angle n k) eta : ℂ)‖) ≤ n*a)
+    (hZero : ‖moment 0 X Y - (expectedMoment (angle n 0) eta : ℂ)‖ ≤ b) :
+    let W := fun k => -Real.log (max floor
+      (magnitude anchor k (reading s revX X) (reading t revY Y)))
+    (∀ j : Fin L, |max 0 (classEstimate n L W j) - eta j| ≤ (2*a+b/2)/floor) ∧
+    |max 0 (totalEstimate n L W) - exposure eta| ≤ (2*a+b/2)/floor := by
+  exact InversionMoments.estimate_from_readings n L hn eta hEta floor hc hFloor X Y anchor s t revX revY a b ha hb hAvg hZero
+
+theorem jump_bound (n k s l : ℕ) (hs : s<n) (X Y : Order n) (v : isOrder Y) :
+    ‖moment k X (invert s l Y) - moment k X Y‖ ≤ 2*l/n := by
+  exact InversionMoments.jump_bound n k s l hs X Y v
+
+theorem path_variance (n L k : ℕ) (hn : 0 < n) (hl : 2*L ≤ n)
+    (left right : List (Fin L → ℝ)) (X : Order n) (hX : isOrder X)
+    (hLeft : ∀ eta ∈ left, ∀ j, 0 ≤ eta j)
+    (hRight : ∀ eta ∈ right, ∀ j, 0 ≤ eta j) :
+    squaredMean k left right X - ‖pathMean k left right X‖^2 ≤
+      8 * squaredLengths (left.sum+right.sum) / n := by
+  exact InversionMoments.path_variance n L k hn hl left right X hX hLeft hRight
+
+theorem quartet_recovery (a b c d t ab ac ad bc bd cd err : ℝ) (ht : 2*err < t)
+    (hab : |ab-(a+b)| ≤ err) (hac : |ac-(a+c+t)| ≤ err)
+    (had : |ad-(a+d+t)| ≤ err) (hbc : |bc-(b+c+t)| ≤ err)
+    (hbd : |bd-(b+d+t)| ≤ err) (hcd : |cd-(c+d)| ≤ err) :
+    ab + cd < ac + bd ∧ ab + cd < ad + bc ∧
+      |((ac+bd)-(ab+cd))/2 - t| ≤ 2*err ∧
+      |((ab+ac)-bc)/2 - a| ≤ 3*err/2 := by
+  exact InversionMoments.quartet_recovery a b c d t ab ac ad bc bd cd err ht hab hac had hbc hbd hcd
+
+theorem exposure_edge_error (a b c d t ab ac bd cd err : ℝ)
+    (hab : |ab-(a+b)| ≤ err) (hac : |ac-(a+c+t)| ≤ err)
+    (hbd : |bd-(b+d+t)| ≤ err) (hcd : |cd-(c+d)| ≤ err) :
+    |((ac+bd)-(ab+cd))/2 - t| ≤ 2*err := by
+  exact InversionMoments.exposure_edge_error a b c d t ab ac bd cd err hab hac hbd hcd
+
+theorem length_probability_error (L K : ℕ) (eta estimate : Fin L → ℝ)
+    (hEta : ∀ i, 0 ≤ eta i) (err : ℝ) (he : 0 ≤ err)
+    (hEstimate : ∀ i, |estimate i - eta i| ≤ err)
+    (hMass : K * err + pathHeight eta / (K+1) < exposure eta) :
+    let z := fun i : Fin L => if i.val < K then max 0 (estimate i) else 0
+    0 < exposure z ∧
+    ∑ i, |z i / exposure z - eta i / exposure eta| ≤
+      2 * (K * err + pathHeight eta / (K+1)) / exposure eta := by
+  exact InversionMoments.length_probability_error L K eta estimate hEta err he hEstimate hMass
+
+theorem orbit_exists (n L : ℕ) (hn : 2 ≤ n) (eta : Fin L → ℝ)
+    (h : ∀ j, 0 ≤ eta j) (X Y : Order n)
+    (reach : ∃ g : History n L, permitted eta g ∧ joins X Y g) :
+    ∃! d, orbitBest eta X Y d := by
+  exact InversionMoments.orbit_exists n L hn eta h X Y reach
+
+theorem history_arms (n L : ℕ) (hl : L ≤ n) (X : Order n)
+    (left right : History n L) :
+    applyHistory (applyHistory X left) (left.reverse ++ right) = applyHistory X right := by
+  exact InversionMoments.history_arms n L hl X left right
+
+theorem isolated_lower (n L : ℕ) (hp : 0 < L) (hl : L ≤ n) (X : Order n)
+    (v : isOrder X) (h g : History n L) (hs : 2 * (h.length * L) ≤ n)
+    (r : joins X (applyHistory X h) g) :
+    h.length ≤ g.length + (crowded L (starts h)).card := by
+  exact InversionMoments.isolated_lower n L hp hl X v h g hs r
+
+theorem sparse_cost_bound (n L : ℕ) (hn : 2 ≤ n) (hp : 0 < L) (hl : L ≤ n)
+    (pi : Fin L → ℝ) (p : ∀ i, 0 < pi i) (hpi : exposure pi = 1)
+    (C : ℝ) (c : ∀ i, -Real.log (pi i) ≤ C) (X : Order n) (v : isOrder X)
+    (h : History n L) (hs : 2 * (h.length * L) ≤ n) :
+    ∃ d, orbitBest pi X (applyHistory X h) d ∧
+      ((h.length : ℝ) - (crowded L (starts h)).card) * Real.log n ≤ d ∧
+      d ≤ (h.length : ℝ) * (Real.log n + C) := by
+  exact InversionMoments.sparse_cost_bound n L hn hp hl pi p hpi C c X v h hs
+
+theorem conditional_crowds (n L m : ℕ) (hn : 0 < n) :
+    crowdMean n L m ≤ (m : ℝ) * ((m:ℝ)-1) * (2 * L / n) := by
+  exact InversionMoments.conditional_crowds n L m hn
+
+theorem sparse_risk (n L : ℕ) (hn : 2 ≤ n) (hp : 0 < L) (hl : L ≤ n)
+    (pi : Fin L → ℝ) (p : ∀ i, 0 < pi i) (hpi : exposure pi = 1)
+    (C : ℝ) (hc : 0 ≤ C) (c : ∀ i, -Real.log (pi i) ≤ C)
+    (mu : ℝ) (hm : 0 < mu)
+    (w d : (m : ℕ) → (Fin m → Fin n) → (Fin m → Fin L) → ℝ)
+    (wn : ∀ m x y, 0 ≤ w m x y) (ws : ∀ m x, ∑ y, w m x y = 1)
+    (hd : ∀ m x y, ∃ X, isOrder X ∧ orbitBest pi X (applyHistory X (marks x y)) (d m x y)) :
+    let terms := fun m => poissonMass mu m * errorByCount n L m mu (w m) (d m)
+    Summable terms ∧
+      ∑' m, terms m ≤ Real.sqrt mu + mu*C/Real.log n + (2*mu^2 + mu) * (2 * L / n) := by
+  exact InversionMoments.sparse_risk n L hn hp hl pi p hpi C hc c mu hm w d wn ws hd
+
+theorem sparse_limit (L : ℕ) (hp : 0 < L)
+    (pi : Fin L → ℝ) (p : ∀ i, 0 < pi i) (hpi : exposure pi = 1)
+    (C : ℝ) (hc : 0 ≤ C) (c : ∀ i, -Real.log (pi i) ≤ C)
+    (q : ℝ) (hq : 0 < q) (s : ℕ → ℝ) (hs : Tendsto s atTop (𝓝 0))
+    (hdense : Tendsto (fun n : ℕ => (n:ℝ)*s n) atTop atTop)
+    (w d : (n m : ℕ) → (Fin m → Fin n) → (Fin m → Fin L) → ℝ)
+    (wn : ∀ n m x y, 0 ≤ w n m x y) (ws : ∀ n m x, ∑ y, w n m x y = 1)
+    (hd : ∀ᶠ n in atTop, ∀ m x y, ∃ X, isOrder X ∧
+      orbitBest pi X (applyHistory X (marks x y)) (d n m x y)) :
+    Tendsto (fun n : ℕ =>
+      let mu := q*(n*s n)
+      (∑' m, poissonMass mu m * errorByCount n L m mu (w n m) (d n m)) /
+        (n*s n)) atTop (𝓝 0) := by
+  exact InversionMoments.sparse_limit L hp pi p hpi C hc c q hq s hs hdense w d wn ws hd
 
 end InversionMomentsChallenge
