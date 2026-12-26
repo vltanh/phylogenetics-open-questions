@@ -1,0 +1,249 @@
+version: v0.4
+project:
+  name: Quadratic quarnet reconstruction with counted queries and statistical recovery
+  description: An executable adaptive oracle protocol combines high-degree branch reduction, persistent-cut
+    compression, counted weak-stem expansion, and internal-edge amortization. Under explicit geometric
+    correctness contracts, its complete request trace has length at most 14 n^2. A strict-cut concordance-factor
+    decoder handles both ordinary and anomalous cuts. Reference-trace replay and concentration for
+    independent bounded observations give finite-sample reconstruction guarantees while allowing
+    all queries to reuse the same gene trees. The paper applies the interface to arbitrary-level
+    binary semi-directed networks using published geometric and standard-NMSC identifiability results.
+    A raw network model and these correspondence theorems remain outside the Lean development.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - math.CO
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 05C85
+  - 68Q25
+  - 92D15
+sources:
+- title: Quadratic quarnet-split reconstruction of trees of blobs
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: https://github.com/vltanh/phylogenetics-open-questions/tree/codex/blob-tree-certified-results/frohn2025.1-blob-query-complexity
+  relationship: other
+  note: The manuscript states the counted-protocol and statistical theorems proved by this project,
+    and explicitly separates their application to raw networks.
+- title: Reconstructing semi-directed level-1 networks using few quarnets
+  authors:
+  - Martin Frohn
+  - Niels Holtgrefe
+  - Leo van Iersel
+  - Mark Jones
+  - Steven Kelk
+  id: doi:10.1016/j.jcss.2025.103655
+  type: paper
+  location: Journal of Computer and System Sciences 152 (2025), 103655
+  relationship: background
+  note: Theorem 2 and Lemma 3 give side tests and insertion stems. Theorem 5 and Proposition 6 give
+    the prior cubic upper and quadratic lower bounds. These graph results are cited on paper, not
+    imported as Lean axioms.
+  author_endorsement: not-contacted
+- title: When are quarnets sufficient to reconstruct semi-directed phylogenetic networks?
+  authors:
+  - Katharina T. Huber
+  - Leo van Iersel
+  - Mark Jones
+  - Vincent Moulton
+  - Leonie Veenema-Nipius
+  id: doi:10.1007/s11538-025-01510-5
+  type: paper
+  location: Bulletin of Mathematical Biology 87 (2025), 136
+  relationship: background
+  note: Asks whether quadratic blob-tree reconstruction is possible.
+  author_endorsement: not-contacted
+- title: 'The tree of blobs of a species network: identifiability under the coalescent'
+  authors:
+  - Elizabeth S. Allman
+  - Hector Baños
+  - Jonathan D. Mitchell
+  - John A. Rhodes
+  id: doi:10.1007/s00285-022-01838-9
+  type: paper
+  location: Journal of Mathematical Biology 86 (2023), 10
+  relationship: background
+  note: Identifiability from concordance factors; the arbitrary inconsistent-table closure problem
+    in catalogue allman2023.5 is not claimed solved.
+  author_endorsement: not-contacted
+- title: 'TINNiK: inference of the tree of blobs of a species network under the coalescent model'
+  authors:
+  - Elizabeth S. Allman
+  - Hector Baños
+  - Jonathan D. Mitchell
+  - John A. Rhodes
+  id: doi:10.1186/s13015-024-00266-2
+  type: paper
+  location: Algorithms for Molecular Biology 19 (2024), 23
+  relationship: background
+  note: Definition 6 and Theorem 1 identify local quarnet splits by strictly cut CFs under generic
+    standard-NMSC parameters. The unequal coordinate may be the smallest. This cited model correspondence
+    is not re-proved in Lean.
+  author_endorsement: not-contacted
+- title: Probability inequalities for sums of bounded random variables
+  authors:
+  - Wassily Hoeffding
+  id: doi:10.1080/01621459.1963.10500830
+  type: paper
+  location: Journal of the American Statistical Association 58 (1963), 13–30
+  relationship: background
+  note: Concentration is derived in Lean from Mathlib sub-Gaussian bounds on independent observations
+    in [0,1], rather than assumed as an oracle-error bound.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Independent statements cover the original search interface, the actual counted search and
+    expansion programs, the complete 14 n^2 reconstruction trace bound, adaptive reference-trace
+    replay, real CF decoding stability, weighted error union bounds, statistical concentration,
+    and a capped estimator with an unconditional request budget and a finite-sample failure bound.
+    CI verified the complete package at proof commit c391969d42e4046359129734293a582b5cea9b12.
+    all 774 project declarations passed the axiom audit, and sandboxed Comparator checked all 23
+    Challenge/Solution statements and their definitions. Both Lean's kernel and independent NanoDa
+    accepted the exported solution. Exact package and implementation checks and the native counted-oracle
+    smoke test passed. Evidence is recorded at
+    https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46283163272/job/141409699685.
+    No raw-graph phylogenetic theorem is represented as fully formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI Codex
+    tool_setup: Parallel research agents; Lean kernel builds, all-declaration axiom audit, sandboxed
+      Comparator with NanoDa, exact-oracle implementation checks, and effectful counted-oracle smoke
+      test.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared workspace
+    prompting_notes: Choose tree-of-blobs questions from the catalogue, pursue algorithmic or characterization
+      results, formalize and prepare a research package.
+  spend_usd: not tracked
+  notes: AI-generated argument and manuscript under the maintainer's direction; not independently
+    reviewed by a human.
+fidelity:
+  divergences: The formal protocol and probability statements match their paper counterparts. Geometric
+    correctness, validity preservation, edge balance, and structural branch/test-list bounds are
+    explicit interface hypotheses. The complete execution cost is derived from actual query lists,
+    not an assumed per-insertion cost. A raw semi-directed graph model, the stem and side-test correspondence,
+    centroid existence, persistent-cut substitution, and construction of valid expansion plans and
+    graph updates remain paper arguments. The standard-NMSC identification of a CF's equality pattern
+    with the induced quarnet split is a cited model theorem. The probability model assumes independent
+    accurately observed gene trees, without independence between queries; sequence inference error
+    is not covered. Unknown-margin consistency and complete global B-quartet-table enumeration are
+    paper corollaries, not formalized limit or raw-graph theorems.
+review:
+  status: agent-reviewed
+  reviewers:
+  - OpenAI Codex research and statistical-scope review agent
+  - OpenAI Codex counted-reconstruction review agent
+  notes: Separate agents reviewed the counted protocol, statistical hypotheses, paper-to-source alignment,
+    local-CF versus global-B-quartet distinction, formalization boundaries, and the rendered manuscript.
+    CI independently checked the stated Lean results and all 23 submission statements. No independent
+    human review is claimed; the network instantiation of compression remains a paper-level argument.
+alignment:
+  namespace: BlobQueriesChallenge
+  statements:
+  - source: Tournament certificate
+    lean: BlobQueriesChallenge.tournament_certificate
+    module: BlobQueries.Solution
+    status: proved
+  - source: Cut forcing gives the response contract
+    lean: BlobQueriesChallenge.responsive_of_cut
+    module: BlobQueries.Solution
+    status: proved
+  - source: Exact compressed side test
+    lean: BlobQueriesChallenge.compressed_test_iff
+    module: BlobQueries.Solution
+    status: proved
+  - source: Three-quarter size contraction
+    lean: BlobQueriesChallenge.compressed_size_contraction
+    module: BlobQueries.Solution
+    status: proved
+  - source: Sound compressed local step
+    lean: BlobQueriesChallenge.compressed_localStep_sound
+    module: BlobQueries.Solution
+    status: proved
+  - source: Verified linear search
+    lean: BlobQueriesChallenge.linear_search
+    module: BlobQueries.Solution
+    status: proved
+  - source: Internal-edge ledger
+    lean: BlobQueriesChallenge.ledger_conservation
+    module: BlobQueries.Solution
+    status: proved
+  - source: Verified quadratic accounting
+    lean: BlobQueriesChallenge.quadratic_reconstruction_budget
+    module: BlobQueries.Solution
+    status: proved
+  - source: Counted linear search
+    lean: BlobQueriesChallenge.counted_linear_search
+    module: BlobQueries.Solution
+    status: proved
+  - source: Counted weak-stem expansion
+    lean: BlobQueriesChallenge.programExpansion_budget
+    module: BlobQueries.Solution
+    status: proved
+  - source: Complete counted reconstruction
+    lean: BlobQueriesChallenge.concrete_reconstruction_budget
+    module: BlobQueries.Solution
+    status: proved
+  - source: Adaptive reference-trace replay
+    lean: BlobQueriesChallenge.evalOracle_replay
+    module: BlobQueries.Solution
+    status: proved
+  - source: Strict-cut decoder stability
+    lean: BlobQueriesChallenge.thresholdCF_quarter_margin
+    module: BlobQueries.Solution
+    status: proved
+  - source: CF stability on the exact reference trace
+    lean: BlobQueriesChallenge.cf_program_replay
+    module: BlobQueries.Solution
+    status: proved
+  - source: Weighted reference-trace union bound
+    lean: BlobQueriesChallenge.oracle_failure_mass_le_product
+    module: BlobQueries.Solution
+    status: proved
+  - source: Two-sided concentration from independent bounded observations
+    lean: BlobQueriesChallenge.bounded_average_two_sided
+    module: BlobQueries.Solution
+    status: proved
+  - source: Three-coordinate CF concentration
+    lean: BlobQueriesChallenge.cf_uniform_concentration
+    module: BlobQueries.Solution
+    status: proved
+  - source: Adaptive finite-data reconstruction
+    lean: BlobQueriesChallenge.cf_reconstruction_failure_bound
+    module: BlobQueries.Solution
+    status: proved
+  - source: Quadratic finite-data reconstruction bound
+    lean: BlobQueriesChallenge.cf_reconstruction_quadratic_failure_bound
+    module: BlobQueries.Solution
+    status: proved
+  - source: Unconditional request-cap bound
+    lean: BlobQueriesChallenge.limitProgram_queries
+    module: BlobQueries.Solution
+    status: proved
+  - source: Exact execution preserved by a sufficient cap
+    lean: BlobQueriesChallenge.limitProgram_exact
+    module: BlobQueries.Solution
+    status: proved
+  - source: Cap exhaustion or wrong output has a reference-trace witness
+    lean: BlobQueriesChallenge.limitProgram_error_on_reference_trace
+    module: BlobQueries.Solution
+    status: proved
+  - source: Capped finite-data reconstruction with unconditional quadratic request budget
+    lean: BlobQueriesChallenge.cf_capped_reconstruction_bound
+    module: BlobQueries.Solution
+    status: proved
+acknowledgements: Lean 4, its standard library, and Mathlib.
