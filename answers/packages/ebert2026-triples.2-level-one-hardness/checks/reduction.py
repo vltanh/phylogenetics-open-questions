@@ -53,10 +53,10 @@ class Instance:
 
 
 def build_instance(n, clauses, style="level-one", degree=2):
-    if n < 1 or degree < 2 or style not in ("level-one", "tree"):
+    if n < 1 or degree < 2 or style not in ("level-one", "reduced", "tree", "fixed-level"):
         raise ValueError("Use n≥1, degree≥2, and a supported construction")
     constraints = boolean_constraints(n, clauses)
-    first = 4 if style == "level-one" else degree
+    first = degree if style == "tree" else 3 * degree + 1 if style == "fixed-level" else 4
     keys = tuple(range(1, n + 1)) + tuple(range(-n, 0))
     masters = {ref: i for i, ref in enumerate(keys, start=first)}
     next_tip = first + len(masters)
@@ -65,13 +65,34 @@ def build_instance(n, clauses, style="level-one", degree=2):
     labels = tuple(range(next_tip + 3 * len(occurrences)))
     forbidden, required = set(), set()
     a, b = 0, 1
-    if style == "level-one":
+    if style in ("level-one", "reduced"):
         d, s = 2, 3
         required.update((triple(s, a, b), triple(a, d, s)))
-        forbidden.update(sorted_triples(a, b, d))
+        forbidden.add(triple(a, d, b))
+        if style == "level-one":
+            forbidden.update(sorted_triples(a, b, d))
         for x in labels[first:]:
-            forbidden.update((triple(a, b, x), triple(a, d, x), triple(b, d, x),
-                              triple(d, x, a)))
+            forbidden.update((triple(a, d, x), triple(d, x, a)))
+            if style == "level-one":
+                forbidden.update((triple(a, b, x), triple(b, d, x)))
+    elif style == "fixed-level":
+        outgroup = 3 * degree
+        for i in range(degree):
+            for j in range(degree):
+                if i != j:
+                    for side in (0, 1):
+                        u, v = 3 * i + side, 3 * j + side
+                        required.add(triple(u, 3 * i + 2, v))
+                        for other in range(degree):
+                            required.add(triple(u, v, 3 * other + 1 - side))
+            for x in labels[first:]:
+                required.add(triple(3 * i, x, outgroup))
+                required.add(triple(3 * i + 2, x, outgroup))
+                forbidden.add(triple(3 * i + 2, x, 3 * i))
+        for x, y in combinations((a, b) + labels[first:], 2):
+            required.add(triple(x, y, outgroup))
+        for x in labels[first:]:
+            forbidden.update((triple(a, b, x), triple(a, 2, x)))
     else:
         for i, j in combinations(range(degree), 2):
             forbidden.update(triple(i, j, x) for x in labels if x not in (i, j))
@@ -136,6 +157,8 @@ class Network:
         return self._pair_lcas[key]
 
     def displays(self, x, y, z):
+        if len({x, y, z}) != 3:
+            return False
         xy, xz, yz = self.lca(x, y), self.lca(x, z), self.lca(y, z)
         return xy is not None and xz is not None and xz == yz and xy != xz and (
             xz in self.ancestors(xy)
@@ -156,22 +179,23 @@ def construct_witness(instance, assignment):
                for source in instance.constraints):
         raise ValueError("The supplied assignment violates a NAE clause")
     builder = Builder()
-    parts = [[], []]
+    parts = [[0], [1]]
+    for index in (1, 0, 2):
+        for constraint, tips in zip(instance.constraints, instance.occurrence_tips, strict=True):
+            parts[truth(constraint[index], assignment)].append(tips[index])
     for ref, master in instance.masters.items():
         parts[truth(ref, assignment)].append(master)
-    for constraint, tips in zip(instance.constraints, instance.occurrence_tips, strict=True):
-        groups = [[x for ref, x in zip(constraint, tips, strict=True)
-                   if truth(ref, assignment) == color] for color in (0, 1)]
-        for color, group in enumerate(groups):
-            if len(group) == 3:
-                x, y, z = group
-                parts[color].append(builder.parent(y, builder.parent(x, z)))
-            elif group:
-                parts[color].append(builder.join(group))
-    side = [builder.parent(color, builder.join(group)) if group else color
-            for color, group in enumerate(parts)]
+    side = [builder.join(group) for group in parts]
     if instance.style == "tree":
         root = builder.parent(*side, *range(2, instance.degree))
+    elif instance.style == "fixed-level":
+        forks = [[], []]
+        for i in range(instance.degree):
+            drop = builder.parent(3 * i + 2)
+            for bit in range(2):
+                forks[bit].append(builder.parent(3 * i + bit if i else side[bit], drop))
+        entry = builder.parent(*(builder.join(lane[::-1]) for lane in forks))
+        root = builder.parent(3 * instance.degree, entry)
     else:
         retic = builder.parent(2)
         pa = builder.parent(side[0], retic)
@@ -198,8 +222,9 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("variables", type=int)
     parser.add_argument("clauses", help="JSON list of positive NAE triples")
-    parser.add_argument("--style", choices=("level-one", "tree"), default="level-one")
-    parser.add_argument("--degree", type=int, default=2)
+    parser.add_argument("--style", choices=("level-one", "reduced", "tree", "fixed-level"), default="level-one")
+    parser.add_argument("--degree", type=int, default=2,
+                        help="Degree bound for trees or level bound for fixed-level")
     parser.add_argument("--assignment", help="Optional JSON Boolean assignment for a witness")
     args = parser.parse_args()
     instance = build_instance(args.variables, json.loads(args.clauses), args.style, args.degree)

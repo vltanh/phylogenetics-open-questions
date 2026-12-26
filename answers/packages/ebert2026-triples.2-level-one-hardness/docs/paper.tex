@@ -5,8 +5,8 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}{Lemma}
 
-\title{Required and forbidden LCA triples are NP-complete at level one}
-\author{Formal Phylogenetics research draft}
+\title{Required and forbidden LCA triples at bounded level}
+\author{The-Anh Vu-Le}
 \date{December 2026}
 
 \begin{document}
@@ -15,11 +15,11 @@
 \begin{abstract}
 Ebert, Lindeberg and Hellmuth ask whether their LCA-based consistency
 problem for required and forbidden rooted triples remains tractable on
-restricted network classes. We prove NP-completeness on level-one
-networks whose reticulations have indegree two and outdegree one, with
-or without a binary restriction on the tree vertices. The reduction
-uses just two required triples and has binary normal witnesses with
-one reticulation. We also prove a fixed-degree dichotomy at level
+restricted network classes. We prove NP-completeness on rooted
+cacti, including the semi-binary and binary level-one restrictions. The level-one reduction uses two required triples and has binary
+normal witnesses with one reticulation. For every fixed higher level
+we force a block of that rank, proving NP-completeness for bounded
+level, including binary normal networks. We also prove a fixed-degree dichotomy at level
 zero. Arbitrarily multifurcating trees admit the known polynomial
 algorithm, while for every fixed upper bound \(d\ge2\) on tree
 outdegree the problem is NP-complete with forbidden triples alone.
@@ -45,7 +45,7 @@ notion of tree display agrees with (T1) on trees.
 The level-one algorithms for embedded triples in Jansson and
 Sung~\cite[Sections 1 and 4]{jansson} assume dense required input.
 The mixed-triplet network hardness in He et al.~\cite[Theorem 3]{he}
-also uses embedding. Our input has two required triples and
+also uses embedding. Our level-one input has two required triples and
 the forbidden set is tested using (T1).
 
 Here a phylogenetic network is a finite simple rooted DAG with
@@ -53,10 +53,14 @@ no vertices of indegree at most one and outdegree one. Leaves
 are labelled. In the semi-binary version, every vertex of indegree
 larger than one has indegree two and outdegree one. The binary
 version additionally has two children at each nonleaf other
-than a reticulation. A level-one network has at most one
-reticulation in every undirected biconnected component. This
-agrees on semi-binary networks with a level bound defined by
-total indegree excess in each component. A normal network is
+than a reticulation. The level of a network here is the maximum cycle rank
+over its undirected biconnected components (blocks), taking zero for trees.
+In a block this rank equals the total excess of indegrees above one,
+counted within the block, since only its entry lacks a parent there.
+For reticulations of indegree two it counts the reticulations receiving
+arcs in the block. Counting vertices alone gives a different convention
+for unbounded indegrees. Level at most one is equivalent to the cactus
+property, since a nontrivial block of cycle rank one is a simple cycle. A normal network is
 tree-child (each nonleaf has a child of indegree one) and has no
 shortcut (arc whose endpoints are connected by a second directed path).
 
@@ -69,217 +73,351 @@ clause, NP-complete even with four occurrences per variable
 \]
 It forbids exactly \(x=y\ne z\). For each variable \(x\), introduce
 a second variable \(\bar x\) and impose
-\(C(x,\bar x,0)\) and \(C(x,\bar x,1)\); together these force opposite
+\(C(x,\bar x,0)\) and \(C(x,\bar x,1)\). Together these force opposite
 values. Replace a positive NAE clause on \(x,y,z\) by
 \(C(x,y,\bar z)\). This system, with constants allowed, is
 satisfiable exactly when the NAE instance is satisfiable.
 
-\section{Localizing the two choices in a level-one network}
+\section{Paths in a cactus}
 
-We use the rooted block--vertex incidence tree. Its nodes are
-the vertices and the blocks of the underlying graph, where a
-bridge is also a block. Incidences give an undirected tree
-rooted at the network root. Every nontrivial block of a
-semi-binary level-one network is a cycle oriented as two
-directed arms from an entry \(t\) to a reticulation \(r\).
-Indeed, every root path to a vertex within the block starts
-through its entry, and there is a directed path inside the
-block from \(t\) to each vertex. An excursion outside the block
-and back would either give an undirected alternative between
-different block vertices or revisit the same vertex.
-Each nonentry vertex thus has an incoming arc in the block,
-and the entry has none in the block. Since at most one
-reticulation can add one incoming arc, the number of block
-arcs is at most the number of vertices. Biconnectivity for
-a nontrivial block forces minimum undirected degree two.
-Equality gives a simple cycle, and the unique sink is its
-reticulation.
+The underlying undirected graph is a \emph{cactus} if two distinct simple
+cycles have at most one vertex in common. We identify cycles by edge sets.
 
-A leaf below a cycle block in the incidence tree has an
-attachment vertex in the cycle, where its incidence-tree path
-leaves the block. Say it is \emph{bottom} when this vertex is
-the reticulation \(r\), and otherwise it is a \emph{side} leaf on
-one of the two arms. Its side attachment is written \(p(x)\).
-Side attachments exclude the entry \(t\), since the incidence
-tree was oriented away from the block's entry. Leaves within
-one attachment group may be below several branches, or even
-below further blocks. For two different side attachments,
-the LCA is the higher attachment on one arm, or the entry \(t\)
-for opposite arms. A side leaf \(x\) and a bottom leaf have
-LCA \(p(x)\). Two leaves at one attachment have LCA at or below
-it; two bottom leaves have LCA properly below \(r\), since
-the reticulation has just one outgoing arc. These statements
-follow by the incidence-tree separation at each vertex and the
-two directed arms in the cycle. They also give pairwise
-uniqueness by descending to the least incidence-tree node
-containing the given pair. This agrees with the more general
-level-one unique LCA property in~\cite[Lemma 49]{hellmuth}.
-
-\begin{lemma}\label{lem:anchor}
-Let \(a,b,d,s\) be distinct labels in a semi-binary level-one
-network. Suppose that all three triples on \(\{a,b,d\}\) are
-forbidden and the two triples
-\[
-  sa\mid b,\qquad ad\mid s
-\tag{2}
-\]
-are required. Then there is a cycle block whose bottom group
-contains \(d\), and whose opposite arms contain \(a\) and \(b\).
-For any other leaf \(x\), if all three anchor-pair triples
-\(ab\mid x,ad\mid x,bd\mid x\) and \(dx\mid a\) are forbidden,
-then \(x\) is on one of those two arms.
+\begin{lemma}\label{lem:cactus}
+In a rooted cactus every vertex pair has a unique LCA.
+A rooted network with a single reticulation of indegree two is a cactus.
 \end{lemma}
 \begin{proof}
-Take the least common ancestor \(H\) of the four leaves in
-the rooted incidence tree. If \(H\) is a vertex \(v\) of the
-network, distinct outgoing branches of the incidence tree
-meet at \(v\), and every pair from different branches has
-LCA \(v\). The first required triple puts \(s,a\) in a common
-branch and the second puts \(a,d\) in that branch. Therefore
-\(b\) is in another branch. The first triple gives
-\(\operatorname{lca}(s,a)\prec v\), and the second gives
-\(\operatorname{lca}(a,d)\prec\operatorname{lca}(s,a)\).
-This displays \(ad\mid b\), a contradiction. Thus \(H\) is a
-block. It has more than one child in the incidence tree, so
-it is a cycle block.
+Write \(v\to^* w\) for reachability, allowing equality. Consider children
+\(i\ne j\) of \(t\) with a common descendant \(z\). Paths through \(i,j\)
+to \(z\), up to their first meeting, form a simple cycle containing both
+initial arcs. Every vertex of this cycle reaches \(z\). Every cycle
+containing \(t,i\) is this same cycle. Hence a child of \(t\) sharing
+a descendant with \(i\) must be \(i\) or \(j\). Also, on any route
+\(i\to^* p\to v\to^* x\) with \(j\to^* x\) and \(j\) unable to reach
+\(p\), the first meeting with a route from \(j\) is no earlier than
+\(v\). Thus \(v\to^* z\).
 
-First suppose that \(a,b,d\) are all side leaves in this
-block. If \(s\) is bottom, \(sa\mid b\) implies
-\(p(a)\prec p(b)=\operatorname{lca}(a,b)\), and \(ad\mid s\)
-implies \(\operatorname{lca}(a,d)\prec p(a)=p(d)\).
-As \(b\) attaches above \(a,d\), this displays \(ad\mid b\).
-If \(s\) is side and \(p(a)=p(s)\), then \(ad\mid s\) forces
-\(p(d)=p(a)\), since otherwise \(\operatorname{lca}(a,d)\)
-could not be below \(\operatorname{lca}(a,s)\). Now \(b\)
-has a different attachment from the other three (by the
-choice of \(H\)), and again \(ad\mid b\) is displayed.
-Finally if \(s\) is side and \(p(a)\ne p(s)\), let \(v\)
-be their LCA on the two-arm tree with the reticulation
-removed. By \(sa\mid b\), the attachment of \(b\) lies
-outside the subtree of this tree rooted at \(v\), and
-by \(ad\mid s\), the attachment of \(d\) lies inside.
-Thus \(\operatorname{lca}(a,b)=\operatorname{lca}(d,b)\)
-is above \(v\), and \(ad\mid b\) again follows.
+An exterior vertex \(w\) reaching a descendant of \(i\) must be comparable
+with \(t\). Otherwise choose a lowest common ancestor \(f\) of \(w,t\)
+and children leading to them. Neither child reaches both. Continuing
+the routes to the shared descendant, the route through \(t\to i\)
+cannot meet the other route before \(i\). This gives a cycle through
+\(t,i,f\), impossible since \(f\) is strictly above \(t\).
 
-Two bottom anchors and one side anchor would give a resolved
-triple on the three anchors. If all three anchors are
-bottom, \(s\) must be side by the choice of \(H\), and
-\(sa\mid b\) fails. Thus exactly one anchor is bottom.
-If \(a\) is bottom, \(s\) must be side since \(ad\mid s\)
-rules out two bottom leaves \(a,s\). Then \(sa\mid b\)
-requires \(p(s)\prec p(b)\) and \(ad\mid s\) requires
-\(p(d)\prec p(s)\). These attachments are ordered on one arm,
-and \(ad\mid b\) follows. If \(b\) is bottom, \(s\) is side
-because of \(sa\mid b\). This triple also requires
-\(\operatorname{lca}(s,a)\prec p(s)=p(a)\).
-For \(ad\mid s\) to hold, \(d\) must have the same attachment
-and \(\operatorname{lca}(a,d)\prec\operatorname{lca}(s,a)\).
-Again \(ad\mid b\) follows.
+To prove uniqueness, choose a lowest common ancestor \(p\) of any
+\(x,y\). If another common ancestor \(q\) were incomparable to \(p\),
+choose a lowest common ancestor \(t\) of \(p,q\) and children \(i,j\)
+leading to \(p,q\) respectively. Apply the first paragraph with \(z=y\)
+to the first step \(p\to v\) toward \(x\). The step exists since \(q\)
+does not reach \(p\). Then \(v\) reaches \(x,y\), a contradiction.
+This agrees with the leaf result of~\cite[Lemma 49]{hellmuth}.
 
-Consequently \(d\) is bottom. The requirement \(ad\mid s\)
-puts \(s\) above \(a\) on its arm, as it forces
-\(p(a)\prec p(s)=\operatorname{lca}(a,s)\). If \(b\) were
-on the same arm, \(sa\mid b\) would put it strictly above
-\(s\). This would display \(ad\mid b\). Thus \(a,b\)
-are on opposite arms.
+For the last assertion every simple cycle has a sink by acyclicity,
+so it uses both arcs entering the unique reticulation. If cycles differ,
+take a differing arc \(u\to v\) with \(v\) as low as possible.
+It is the only incoming arc at \(v\). All outgoing edges there agree
+between the cycles, and one is used in the cycle containing \(u\to v\).
+Degree two in each cycle forces the same incoming edge, a contradiction.
+\end{proof}
 
-For a leaf \(x\) outside the descendant part of \(H\) in
-the incidence tree, its LCA with either \(a\) or \(d\)
-is the same vertex at or above the entry \(t\). Indeed,
-its common ancestors with either anchor are precisely its
-common ancestors with \(t\), since every path into that
-part must pass through \(t\). This would display \(ad\mid x\).
-If \(x\) is bottom, then \(dx\mid a\) is displayed. The
-remaining leaves are on one of the two arms.
+\begin{lemma}\label{lem:anchor}
+In a rooted cactus require \(sa\mid b\) and \(ad\mid s\), and forbid
+\(ad\mid b\). At \(t=\operatorname{lca}(a,b)\) there are distinct children
+\(i,j\) such that only \(i\) reaches \(a\) and only \(j\) reaches \(b\).
+For any other label \(x\) forbid
+\[
+             ad\mid x,\qquad dx\mid a .
+\]
+Then exactly one child of \(t\) reaches \(x\), and it is \(i\) or \(j\).
+\end{lemma}
+\begin{proof}
+Let \(u=\operatorname{lca}(a,d)\) and \(w=\operatorname{lca}(b,d)\).
+The required triples give \(u\prec\operatorname{lca}(a,s)\prec t\).
+Thus \(w\) is at or below \(t\), and equality would display \(ad\mid b\).
+Choose children \(i,j\) leading to \(u,w\). Neither can reach both
+\(a,b\), so the children are distinct. Both reach \(d\). The cycle
+argument of Lemma~\ref{lem:cactus} excludes all further children from
+reaching any of \(a,b,d\).
+
+If \(t\) does not reach \(x\), the exterior property implies that the
+common ancestors of \(a,x\) and of \(d,x\) are precisely those of \(t,x\),
+displaying \(ad\mid x\). If \(t\) reaches \(x\) through neither \(i\)
+nor \(j\), the two cross LCAs equal \(t\), again impossible.
+
+Suppose both \(i,j\) reach \(x\). On the path from \(u\) to \(d\),
+the first step leads to a vertex reaching \(x\), by the cycle argument
+with \(z=x\) since \(j\) cannot reach \(u\). Thus
+\(\operatorname{lca}(d,x)\prec u\). Write \(p=\operatorname{lca}(a,x)\),
+at or below \(u\). The first step from \(p\) to \(x\) leads to a vertex
+reaching \(d\), this time with \(z=d\) since \(j\) cannot reach \(p\).
+Hence \(p\) reaches \(a,d\), so \(p=u\). This displays \(dx\mid a\).
+Only the stated choices remain.
 \end{proof}
 
 \section{Hardness at level one}
 
 \begin{theorem}\label{thm:hard}
-The required-and-forbidden LCA rooted-triple consistency
-problem is NP-complete for semi-binary level-one networks.
-It is NP-complete also when the solution must be binary
-level one, or binary normal with exactly one reticulation.
-The reduction uses two required triples.
+Required and forbidden LCA triple consistency is NP-complete on rooted
+cacti. It remains NP-complete for semi-binary level-one networks, for
+binary level-one networks and for binary normal networks with exactly
+one reticulation. Two required triples suffice.
 \end{theorem}
 \begin{proof}
-Take a Boolean instance as in~(1). Include four anchor
-labels \(a,b,d,s\), one master leaf \(m_v\) for every
-Boolean variable \(v\), and a fresh leaf for every
-occurrence in every Boolean constraint (including constant
-occurrences). Require exactly the two triples~(2), and
-forbid the three triples on \(a,b,d\). For every
-master or occurrence leaf \(x\), forbid \(ab\mid x\),
-\(ad\mid x\), \(bd\mid x\), and \(dx\mid a\).
+Use the anchors \(a,b,d,s\) of Lemma~\ref{lem:anchor}. For each Boolean
+variable \(v\), including each complement variable, introduce a master
+leaf \(m_v\). Introduce a fresh leaf for each occurrence in each
+constraint of~(1), including constants. Write \(O\) for all master and
+occurrence leaves. Use the tests of Lemma~\ref{lem:anchor} with \(x\)
+ranging through \(O\), and the following Boolean tests.
+For an occurrence \(x\) of \(v\), forbid \(ax\mid m_v\) and
+\(bx\mid m_v\). For an occurrence \(x\) of 0 forbid \(bx\mid a\),
+and for an occurrence of 1 forbid \(ax\mid b\).
+For each constraint with occurrence leaves \(x,y,z\) forbid \(xy\mid z\).
 
-Let \(x\) be an occurrence of variable \(v\). Forbid
-\(ax\mid m_v\) and \(bx\mid m_v\). For an occurrence \(x\)
-of 0 forbid \(bx\mid a\), and for an occurrence of 1 forbid
-\(ax\mid b\). For each Boolean constraint, let \(x,y,z\)
-be its three occurrence leaves and forbid \(xy\mid z\).
+The children of Lemma~\ref{lem:anchor} define colors 0 and 1 on
+\(O\cup\{a,b\}\), with \(a\) colored 0. For every same-color pair
+and every opposite-color outgroup the close LCA lies below \(t\) and
+both cross LCAs equal \(t\). Hence the occurrence tests force agreement
+with the masters and constants. The last test excludes the
+obstruction \(x=y\ne z\) at the color level. Thus any realization
+yields a satisfying assignment.
 
-In any satisfying semi-binary level-one network, by
-Lemma~\ref{lem:anchor} the arms of \(a,b\) define binary
-values 0 and 1, and every master or occurrence leaf is on
-one of these arms. If two such leaves are on the same arm,
-their LCA is below the entry. Their LCAs with a leaf on
-the other arm equal the entry. Consequently different
-arm values for a master and its occurrence violate one
-of the two equality forbiddens. The two possible pin
-forbiddens impose the corresponding constants. The
-forbidden clause triple excludes a same-arm pair with a
-third leaf on the opposite arm, as required by (1).
-The decoded values solve the Boolean instance.
+Conversely, give the leaves their prescribed colors. On each color
+build a binary caterpillar with the anchor splitting off first,
+followed by the middle occurrences of constraints, then all remaining
+leaves. Order ties arbitrarily. Both colors have masters by the
+complement constraints. For a displayed triple on a single side,
+the outgroup must occur no later than either member of the close
+pair. Consequently every tie to a master holds even for a same-side
+anchor, and in a monochromatic constraint \(y\) splits off before
+\(x,z\), excluding \(xy\mid z\). On split colors all tests follow
+from the assignment.
 
-Conversely, given satisfying Boolean values, build a
-network with entry \(t\), left arm \(t\to u\to p\to r\),
-right arm \(t\to q\to r\), bottom leaf \(d\) below \(r\),
-and sentinel leaf \(s\) at \(u\). At \(p\) attach
-the 0-subtree and at \(q\) the 1-subtree. In the
-0-subtree put \(a\) as a sister to all its master and
-occurrence leaves; in the 1-subtree put \(b\) similarly.
-For a clause with all three occurrences on one arm,
-group its occurrence leaves in their own subtree with
-topology \(xz\mid y\). Every occurrence belongs to
-only one clause, so these subtrees are disjoint and can
-be combined with the remaining leaves by any binary joins.
+Take left arm \(t\to u\to p\to r\), right arm \(t\to q\to r\),
+bottom arc \(r\to d\) and sentinel arc \(u\to s\). Attach the
+0-caterpillar at \(p\) and the 1-caterpillar at \(q\).
+The LCAs of \(a,b\), \(a,d\), \(b,d\) are \(t,p,q\) respectively.
+The LCA of \(s\) with \(a\) or \(d\) is \(u\). This gives the required
+triples and excludes all three resolutions on \(a,b,d\). Each \(x\)
+shares a caterpillar with one anchor strictly below its fork, with
+\(\operatorname{lca}(d,x)\) equal to that fork. Thus all auxiliary
+tests hold, even if one additionally forbids \(ab\mid x\) and
+\(bd\mid x\). The two parents of \(r\) are incomparable and each
+nonleaf has a child of indegree one. The witness is binary normal
+with exactly one reticulation, hence a cactus by Lemma~\ref{lem:cactus}.
+The construction has linear size
+in the Boolean instance measured in labels and triples.
 
-This realizes both required triples and the unresolved
-anchor triple. For a leaf \(x\) in the 0-subtree the pair
-\(a,x\) has LCA below \(p\). For the 1-subtree the
-corresponding statement holds for \(b,x\) below \(q\).
-Hence none of the forbidden anchor-pair or bottom
-triples for \(x\) is displayed. Occurrences equal their
-masters' arm values. If the anchor in an equality
-forbidden is on that arm, its two nonanchor tips are
-closer to each other; if it is on the opposite arm,
-they are again closer to each other. This satisfies all
-equalities, and the pins hold because of the two arms.
-A clause with split values satisfies its forbidden
-triple by (1), and a monochromatic clause satisfies it by
-the chosen local topology. The two parents of \(r\) are
-incomparable, and all nonleaves have a tree child, so
-the intended witness is binary normal with one reticulation.
-The input has linear size in the Boolean instance.
-
-For NP membership in the level-one versions, a cycle
-block has at least two distinct exit subtrees with leaves.
-The reticulation has one such exit, and one arm has a
-tree vertex between entry and reticulation since parallel
-arcs are prohibited. This arm vertex has an outgoing
-branch outside the block since its outdegree is at least
-two. These exits give distinct leaf-containing branches
-of the block node in the incidence tree. Thus the number
-of cycle blocks, equal to the number \(r\) of reticulations,
-is at most \(n-1\) for \(n\) leaves. If there are \(t'\) other
-nonleaves, including the root, indegree counting gives
-\(n+2r+t'-1\) arcs and outdegree counting gives at least
-\(2t'+r\). Therefore \(t'\le n+r-1\) and the certificate
-has \(O(n)\) vertices. Graph degree and block conditions
-and the LCA comparisons can be checked in polynomial
-time. The one-reticulation normal version has the same
-certificate size bound.
+For NP membership, use the rooted incidence tree of vertices and
+undirected blocks, including bridges. A cycle block has all its
+vertices reachable within the block from its entry, since an outside
+path between distinct block vertices would join the block. It has
+one sink and two directed arms. All incoming arcs at a reticulation
+belong to the same block, since any pair lies on a cycle by taking
+root paths through them and using the last common vertex before their
+endpoint. Hence every reticulation in a cactus has indegree two,
+and the number \(r\) of reticulations equals the number of cycle
+blocks. Each cycle has at least two leaf-containing exits. One is
+at the sink, which may itself be a leaf. An interior arm vertex
+exists by simplicity, has indegree one and has a further outgoing
+arc. The exits give distinct branches in the incidence tree, so
+\(r\le n-1\) for \(n\) leaves. With \(t'\) other nonleaves and
+\(r_i\) internal reticulations the number of arcs is
+\(n+t'+r+r_i-1\ge 2t'+r_i\). Thus \(t'\le n+r-1\).
+All graph restrictions and LCA tests can be checked in polynomial
+time by standard graph traversal and reachability.
 \end{proof}
+
+\section{Saturating a block at any fixed higher level}
+
+For \(k\ge2\) use markers \(a_i,b_i,d_i\) with \(0\le i<k\),
+an outgroup \(s\) and the Boolean leaves \(O\) of Theorem~\ref{thm:hard}.
+Put \(T=O\cup\{a_0,b_0\}\). For \(i\ne j\) and every \(\ell\) require
+\[
+ a_i a_j\mid b_\ell,\qquad b_i b_j\mid a_\ell,\qquad
+ a_i d_i\mid a_j,\qquad b_i d_i\mid b_j.
+ \tag{2}
+\]
+For distinct \(x,y\in T\) require \(xy\mid s\). For every \(i\)
+and \(x\in O\) require \(a_i x\mid s\) and \(d_i x\mid s\).
+These outgroup tests ensure the requisite pairwise LCAs exist.
+They impose no condition on the LCA of \(d_i,d_j\).
+For \(x\in O\) forbid
+\[
+ a_0 b_0\mid x,\qquad a_0 d_0\mid x,\qquad
+ d_i x\mid a_i\quad(0\le i< k).
+ \tag{3}
+\]
+
+For a block \(B\) entered through \(v\), every other vertex of
+the block is reached from \(v\) within it. All its incoming arcs
+belong to the block, since an outside detour between distinct
+block vertices is impossible by maximality. No arc of \(B\) enters
+\(v\), by acyclicity. Thus
+\[
+ |E(B)|-|V(B)|+1 =
+ \sum_{w\in V(B)\setminus\{v\}}\big(\operatorname{indeg}_G(w)-1\big).
+\]
+A reticulation at a cut vertex contributes only to its incoming
+block, even if it is the entry of a further block. A vertex reached
+from every vertex of a simple cycle receives both incident cycle
+edges. Conversely any two incoming arcs give such a cycle, using
+root paths through those arcs from the last common vertex before
+their endpoint. These convergence vertices, taken without repetition
+over the cycles of \(B\), are exactly the positive summands. Cycles
+sharing at least two vertices belong to the same block. Chaining
+these overlaps gives each nontrivial block since any two edges in
+a biconnected block lie on a common simple cycle. This gives the
+cycle test for level used in Lean.
+
+\begin{lemma}\label{lem:packed}
+The tests in~(2) force level at least \(k\). At level at most \(k\),
+all the preceding marker and outgroup tests together force a split
+of \(T\) into two colors separating \(a_0,b_0\) and displaying
+every same-color pair with opposite-color outgroup.
+\end{lemma}
+\begin{proof}
+Let \(p_i=\operatorname{lca}(a_i,d_i)\) and
+\(q_i=\operatorname{lca}(b_i,d_i)\). By~(2) all LCAs for pairs
+\(a_i,b_j\) equal a common \(t\), and for \(i\ne j\)
+\[
+ p_i\prec\operatorname{lca}(a_i,a_j)
+       =\operatorname{lca}(a_i,d_j)\prec t .
+\]
+Thus \(p_i\) cannot reach \(d_j\). Symmetric statements hold for
+\(q_i\). Choose a child \(\alpha_i\) of \(t\) reaching both
+\(p_i,p_0\), using the intermediate LCA above when \(i\ne0\).
+Likewise choose \(\beta_i\) reaching \(q_i,q_0\). No \(\alpha_i\)
+reaches any \(b_j\), and no \(\beta_i\) reaches any \(a_j\).
+Routes through \(\alpha_0,\beta_0\) to \(d_0\) give a cycle up
+to their first meeting. The arcs to \(\alpha_i,\beta_i\) all
+lie in this same block \(B\), by pairing each with the opposite
+initial arc at index zero in routes to \(d_0\).
+
+Take routes to \(d_i\) through \(\alpha_i,p_i\) and through
+\(\beta_i\). The second route cannot meet the first at or before
+\(p_i\), since then \(\beta_i\) would reach \(a_i\). Their first
+meeting \(r_i\) is a convergence vertex of \(B\) strictly below
+\(p_i\) and reaching \(d_i\). These \(r_i\) are distinct since
+\(p_i\) cannot reach \(d_j\) for \(j\ne i\). This proves the
+level lower bound. At level at most \(k\) they are the only
+convergence vertices of \(B\), each of indegree two. Reversing
+the roles of the sides forces \(r_i\prec q_i\), since only
+\(r_i\) among them can reach \(d_i\).
+
+Any vertex below \(\alpha_i\) or \(\beta_i\) and below no \(r_j\)
+is reached by just one child of \(t\). A second child would give
+a cycle in \(B\) converging at some \(r_j\) above or equal to the
+vertex. This uniqueness applies to all \(a_i,b_i\), since \(r_j\)
+is reached from both sides. Applied to \(a_0,b_0\), it identifies
+all \(\alpha_i\) as \(\alpha\) and all \(\beta_i\) as \(\beta\).
+Every parent of \(r_i\) lies below no \(r_j\), since \(r_j\) would
+reach \(d_i\), forcing \(j=i\) and a directed cycle. Paths from
+\(p_i,q_i\) give one such parent exclusively on each side, accounting
+for both incoming arcs. Thus no other child of \(t\) reaches \(d_i\).
+Indeed, a path from a third child would meet an \(\alpha\)-route
+to \(d_i\) first at \(r_i\), yet neither parent can lie on that
+third route or equal \(t\).
+
+No vertex incomparable with \(t\) reaches \(a_0\) or \(b_0\).
+As in Lemma~\ref{lem:cactus}, a route from such a vertex would form
+a cycle through \(t\) and one of \(\alpha,\beta\), with a convergence
+vertex reaching the marker. For \(x\in O\) outside the descendants
+of \(t\), the common ancestors of \(x,a_0\) and \(x,b_0\) are
+therefore the same and strictly above \(t\). This displays
+\(a_0 b_0\mid x\). For \(x\) below \(t\) through neither
+\(\alpha\) nor \(\beta\), its LCAs with \(a_0,d_0\) both equal
+\(t\), displaying \(a_0 d_0\mid x\).
+
+Finally suppose \(r_i\) reaches \(x\). Then
+\(u=\operatorname{lca}(a_i,x)\) is at or below \(p_i\). On a route
+through \(\alpha,p_i,u\) to \(x\), the first meeting with a route
+through \(\beta\) is strictly below \(u\), since \(\beta\) cannot
+reach \(a_i\). This convergence vertex must be \(r_i\), as \(p_i\)
+reaches no \(d_j\) with \(j\ne i\). Thus \(u\) reaches \(d_i\)
+and \(u=p_i\). Since the LCA of \(d_i,x\) is at or below \(r_i\),
+this displays \(d_i x\mid a_i\). Exclusions~(3) leave every
+\(x\in O\) below a unique child among \(\alpha,\beta\) and below
+no other child. The LCA comparisons on \(T\) give the asserted split.
+\end{proof}
+
+\begin{theorem}\label{thm:fixed}
+For every fixed \(k\ge2\), agreement under (T1) is NP-complete for
+rooted phylogenetic networks of level at most \(k\), including the
+semi-binary, binary and binary normal restrictions. Hardness
+holds even with binary normal positive witnesses of level exactly
+\(k\) and total indegree excess \(k\). In particular it holds for
+the corresponding exact-level restrictions, which are also in NP.
+\end{theorem}
+\begin{proof}
+Use the marker and outgroup tests together with the Boolean
+forbiddens of Theorem~\ref{thm:hard}, taking \(a_0,b_0\) as anchors.
+The input has \(O(k^3+k|O|+|O|^2)\) triples. By
+Lemma~\ref{lem:packed} the split decodes any realization of level
+at most \(k\).
+
+Given a satisfying assignment, make the root children \(s,t\).
+The children of \(t\) head two binary caterpillars on forks
+\(p_i\) and \(q_i\). In each, join forks 0 and 1 first and
+then successively attach each higher index as a sibling of the
+preceding subtree. At each index, both forks feed a common
+reticulation \(r_i\) with sole child \(d_i\). The other child
+of \(p_i,q_i\) is respectively \(a_i,b_i\), except at index zero
+where the corresponding ordered truth caterpillar replaces that leaf.
+All reticulation parents are incomparable in their pairs and each
+nonleaf has a child of indegree one. This binary normal network has
+total indegree excess \(k\), so every block has rank at most \(k\).
+
+The LCA of same-side markers of indices \(i\ne j\) is their join
+at \(\max(i,j)\), also the LCA of the marker at \(i\) with \(d_j\).
+Matching indices give the corresponding fork. Opposite markers meet
+at \(t\). Thus~(2) holds. Pairs in \(T\) have unique LCAs below
+the root, as do \(a_i,x\) and \(d_i,x\) for \(x\in O\).
+In particular \(d_i,x\) meet at the matching fork for \(i=0\)
+on the side of \(x\), and at the index-\(i\) join on that side
+otherwise. For \(i>0\) this excludes \(d_i x\mid a_i\), since
+the LCA of \(d_i,a_i\) is \(p_i\) and lies below or incomparable
+with that join. The exclusions for index zero and all Boolean tests
+hold as in Theorem~\ref{thm:hard}. Lemma~\ref{lem:packed} forces
+level exactly \(k\).
+
+For NP membership simplify any nontrivial block with just one
+nonentry vertex \(w\) through which all its descendant leaves are
+reached in the incidence tree. Here \(w\) can itself be a labelled
+leaf. Replace the block by the single arc from its entry to \(w\),
+deleting its other vertices. The deleted vertices have no further
+attachments and reach only leaves reached from \(w\). Thus none
+can be a lowest common ancestor of two leaves. Reachability on
+retained vertices is unchanged. Suppress any resulting indegree-one
+outdegree-one vertex and delete a unary root in favor of its child.
+These vertices likewise cannot be lowest common ancestors. There are
+no parallel arcs because the new connecting path consists of bridges.
+No other nontrivial block changes rank. Repeat until every nontrivial
+block has at least two leaf-containing branches. For an exact-level
+requirement preserve one chosen block of rank \(k\), even if it has
+only one exit.
+
+The reduced network on \(n\) leaves has at most \(n-1\) branching
+blocks and at most one preserved block, giving total excess
+\(e\le kn\), including any excess at labelled leaves. There are at
+most \(e\) reticulations. With the notation of
+Theorem~\ref{thm:hard}, the arc count is
+\(n+t'+e+r_i-1\ge 2t'+r_i\), giving \(t'\le n+e-1\).
+This polynomial certificate can be verified by checking degrees,
+reachability, blocks and pair LCAs. In the semi-binary and binary
+cases simplification preserves the class. A sole exit vertex is a
+reticulation since the block has a sink with at least two incoming
+arcs. It becomes unary and is suppressed. A binary entry of the
+block loses a child and is suppressed as well. In a binary normal
+network a sole exit is impossible, since following indegree-one
+children from the entry must exit elsewhere.
+\end{proof}
+
+The level bound is essential to the saturation argument. This
+reduction leaves the unrestricted binary question open. With
+unbounded indegree, counting reticulation vertices alone would
+also leave extra incoming arcs available at a convergence vertex.
 
 \section{Level zero and fixed tree outdegrees}
 
@@ -291,7 +429,9 @@ tree outdegree the problem on trees is solvable in polynomial
 time.
 \end{theorem}
 \begin{proof}
-Use the same Boolean instances, master leaves and occurrences.
+Use the Boolean tests, master leaves and occurrences of
+Theorem~\ref{thm:hard}. Trees have no cycles, so their pair
+LCAs exist by Lemma~\ref{lem:cactus}.
 Create \(d\) anchor leaves including \(a,b\), and forbid
 \(ij\mid x\) for every pair \(i,j\) of distinct anchors and
 every third leaf \(x\). If two anchors share a child of the
@@ -301,7 +441,7 @@ one per anchor. For every extra anchor \(h\) and Boolean
 label \(x\), forbid \(hx\mid a\). This bars any master or
 occurrence from an extra branch. Use the same equality,
 constant and clause forbiddens as above. Their implication
-on the two truth branches is identical.
+on the two truth branches is identical. For fixed \(d\) the number of triples is linear in the Boolean input size.
 
 A satisfying assignment yields a tree with root children
 the extra singleton anchors and the two truth subtrees
@@ -327,21 +467,13 @@ recurses. This gives time
 \(O(n|R|+n|F|\log n+n^2\log n)\).
 \end{proof}
 
-The level-one proof uses its single-reticulation blob
-structure. General binary networks or higher fixed levels
-are separate cases of the source question. The result
-concerns ordinary rooted triples in the ancestor-based
-sense.
-
-\paragraph{Reproducibility and credits.}
-The Python code builds the reductions and agreeing witnesses,
-and verifies the LCA conditions in small blob placements. The
-accompanying Lean draft contains unfinished theorem targets
-and has not been compiled. Patricia A. Ebert, Anna Lindeberg
-and Marc Hellmuth posed the question. The-Anh Vu-Le directed
-the research. OpenAI Codex (GPT-6.2) assisted with the source
-audit, reductions, manuscript, runnable checks and Lean
-drafting.
+\paragraph{Proof scope.}
+Lean checks the reduction equivalences from Boolean
+satisfiability through the graph constructions and converse implications.
+The polynomial bounds, block interpretation, NP-completeness of the
+source problem and unrestricted tree algorithm are mathematical or
+literature arguments. The executable checks construct witnesses and
+evaluate (T1) directly.
 
 \begin{thebibliography}{9}
 \raggedright
