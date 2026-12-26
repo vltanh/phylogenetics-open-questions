@@ -62,12 +62,15 @@ def attachment(splits, backbone, taxon):
         projected = split & backbone
         if projected:
             sides.setdefault(projected, set()).add(taxon in split)
-    return next(projected for projected, choices in sides.items() if len(choices) == 2)
+    edge, = (projected for projected, choices in sides.items() if len(choices) == 2)
+    return edge
 
 
 def candidate_splits(backbone, B, choices):
     """Enumerate the full split union via Theorem 1."""
     result = set()
+    twigs = set()
+    lift_count = 0
     for e in B:
         inside = set()
         optional = set()
@@ -82,7 +85,10 @@ def candidate_splits(backbone, B, choices):
             if e in allowed:
                 hanging.add(x)
         result.update(e | inside | a for a in subsets(optional))
-        result.update(a for a in subsets(hanging) if a)
+        lift_count += 2 ** len(optional)
+        twigs.update(a for a in subsets(hanging) if a)
+    result.update(twigs)
+    assert len(result) == lift_count + len(twigs)
     assert all(s & backbone in B or not s & backbone for s in result)
     return result
 
@@ -116,9 +122,10 @@ def check_case(base, extra, graph, samples):
                 assert valid == (splits <= X)
         assert X == set().union(*eligible)
         assert feasible_positions == set(product(*hulls))
-        if selected == hulls:
-            w = max(sum(e in P for P in selected) for e in B)
-            assert len(X) <= len(B) * (2 ** (w + 1) - 1)
+        overlaps = [sum(e in P for P in hulls) for e in B]
+        w = max(overlaps)
+        assert 2 ** w <= len(X) <= sum(2 ** (n + 1) - 1 for n in overlaps)
+        assert len(X) <= len(B) * (2 ** (w + 1) - 1)
 
 
 def check_projection(B_vertices, graph):
@@ -133,8 +140,12 @@ def check_projection(B_vertices, graph):
             T = graft(graph, f, x)
             d = attachment(tree_splits(T, S | {x}), S, x)
             inverse[d].add(f)
+        anchor = min(S)
+        oriented = dict(edge_sides(graph, C))
+        B = frozenset(oriented.values())
         for d, edges in inverse.items():
             assert edges
+            assert tested_edges(B, S, d, anchor) == {oriented[f] for f in edges}
             # Calculate the minimal S-subtree without the placement formula.
             path = {f for f in graph if side(graph, f) & S and S - side(graph, f)}
             direct = {f for f, split in edge_sides(graph, S) if split == d}
@@ -149,6 +160,124 @@ def check_projection(B_vertices, graph):
                         pulled_back.add(e)
                         boundary.update(set(e) - {v})
             assert edges == pulled_back
+
+
+def project(split, observed, anchor):
+    return observed - split if anchor in split else observed & split
+
+
+def tested_edges(B, S, d, anchor):
+    """Use only the two halfspace tests on oriented backbone sides."""
+    along_path = [e for e in B if project(e, S, anchor) == d]
+
+    def towards(z, e, f):
+        return f <= e if z in e else not f < e
+
+    return frozenset(f for f in B if all(
+        any(towards(z, e, f) for e in along_path) for z in d | {anchor}))
+
+
+def screen(pool, sources):
+    def allowed(split):
+        for leaves, splits in sources:
+            projected = project(split, leaves, min(leaves))
+            if projected and projected not in splits:
+                return False
+        return True
+
+    return frozenset(s for s in pool if allowed(s))
+
+
+def feasible(V, anchor, X):
+    """Evaluate the Boolean recurrence in order of increasing cluster size."""
+    marked = set()
+    for s in sorted(X, key=len):
+        if len(s) == 1 or any(u < s and s - u in marked for u in marked):
+            marked.add(s)
+    return V - {anchor} in marked
+
+
+def reachable(V, anchor, X):
+    """Mark productive clusters below the root using two size-ordered scans."""
+    root = V - {anchor}
+    ordered = sorted(X, key=len)
+    productive = set()
+    for s in ordered:
+        if len(s) == 1 or any(u < s and s - u in productive for u in productive):
+            productive.add(s)
+    if anchor not in V or len(V) < 3 or root not in productive:
+        return frozenset()
+    marked = {root}
+    for s in reversed(ordered):
+        if s in marked:
+            for u in productive:
+                if u < s and s - u in productive:
+                    marked.add(u)
+    return frozenset(marked)
+
+
+def prune(V, anchor, X):
+    def compatible(s):
+        return [t for t in X if s <= t or t <= s or not s & t]
+
+    result = reachable(V, anchor, X)
+    assert result == frozenset(s for s in X if feasible(V, anchor, compatible(s)))
+    return result
+
+
+def profile_pool(V, C, B, profile):
+    choices = {}
+    for x in V - C:
+        choices[x] = set(B)
+        for leaves, splits in profile:
+            S = C & leaves
+            if x not in leaves or len(S) < 3:
+                continue
+            for b in S:
+                observed = {project(s, S | {x}, b) for s in splits} - {frozenset()}
+                d = attachment(observed, S, x)
+                if d in {project(e, S, b) for e in B}:
+                    choices[x] &= tested_edges(B, S, d, b)
+        assert connected_hull(B, choices[x]) == choices[x]
+        if not choices[x]:
+            return frozenset()
+    X = candidate_splits(C, B, choices)
+    screened = screen(X, profile)
+    return prune(V, min(C), screened)
+
+
+def check_profiles():
+    """Compare anchored set operations with display tests on unrooted graphs."""
+    V = frozenset(range(6))
+    C = frozenset({1, 2, 3, 4})
+    labelled = trees(tuple(sorted(V)))
+    full = [tree_splits(t, V) for t in labelled]
+    pool = set().union(*full)
+    cases = [frozenset({0, 1, 2, 5}), frozenset({0, 1, 2, 3, 5}),
+             frozenset({0, 2, 3, 4, 5}), frozenset({1, 2, 3, 5})]
+    projections = {S: [tree_splits(t, S) for t in labelled] for S in [C, *cases]}
+    for B in set(projections[C]):
+        base = (C, B)
+        for S in cases:
+            for profile_splits in set(projections[S]):
+                for extra in ([], [(cases[1], projections[cases[1]][0])]):
+                    sources = [base, (S, profile_splits), *extra]
+                    allowed = screen(pool, sources)
+                    eligible = []
+                    for j, splits in enumerate(full):
+                        displayed = all(projections[L][j] == q for L, q in sources)
+                        assert (splits <= allowed) == displayed
+                        if displayed:
+                            eligible.append(splits)
+                    required = set().union(*eligible)
+                    assert feasible(V, 0, allowed) == bool(eligible)
+                    assert prune(V, 0, allowed) == required
+                    expected = {project(s, V, min(C)) for s in required}
+                    assert profile_pool(V, C, B, sources) == expected
+    for X in (set(), pool, {s for s in pool if len(s) != 2},
+              {s for s in pool if s != V - {0}}):
+        expected = set().union(*(T for T in full if T <= X))
+        assert prune(V, 0, X) == expected
 
 
 def check_optimum_padding():
@@ -207,6 +336,7 @@ if __name__ == "__main__":
         X = candidate_splits(frozenset(range(4)), B, {x: {internal} for x in extras})
         assert len([s for s in X if s & frozenset(range(4)) == internal]) == 2 ** w
 
+    check_profiles()
     check_optimum_padding()
     print(f"Checked {configurations} placement instances, restriction preimages, "
-          "the 2^w example and quartet padding.")
+          "the 2^w example, hard profiles, pruning and quartet padding.")

@@ -1,11 +1,24 @@
-# Allowed splits from connected placement sets on an incomplete backbone
+# Allowed splits for incomplete supertrees from local attachment constraints
 
-A partial answer to [warnow2018.3](../../../questions/warnow2018.3.json). The construction takes a binary backbone (B) on a subset of the taxa and a connected set of permitted backbone edges for each outside taxon. It enumerates the full splits of precisely the binary extensions satisfying the placement constraints. Two examples show how small the candidate set can be when placements are sparse across the backbone and why it can be exponential when many taxa can share one edge.
+A partial answer to [warnow2018.3](../../../questions/warnow2018.3.json) and its [related formulation](../../../questions/warnow2019.5.json). The [paper](docs/paper.pdf) and [TeX source](docs/paper.tex) describe a construction of allowed splits for constrained FastRFS and ASTRAL optimization.
 
-The [paper](docs/paper.pdf) and [TeX source](docs/paper.tex) also give exact worst-case obstructions for ASTRAL quartet scoring and FastRFS. These apply to unrestricted optima even with every quartet covered. The constrained scoring algorithm must receive the generated splits as its entire pool to optimize over precisely the specified backbone class. Learning the backbone, handling arbitrary conflicts as placement constraints, and benchmarking the resulting search remain open.
+A binary backbone on a subset $C$ of the taxa and connected attachment regions define a class of admissible binary extensions. If at most $w$ outside taxa can attach to any one edge, the class has an exact representation using at most $(2|C|-3)(2^{w+1}-1)$ full splits. The bound depends on local overlap. Compatible examples require exponentially many splits in $w$.
 
-Run the independent finite checks with `python checks/verify.py`. The script enumerates small binary extensions using graph grafting, compares their full split sets with the constructive rule, and checks the restriction preimages, the exponential example, and the quartet padding reduction. It uses only the Python standard library.
+When a nonempty collection of binary sources must be displayed, any member can serve as backbone. Single-taxon observations determine connected placement regions. Filtering the generated splits by whole source trees enforces joint constraints, and dynamic programming removes each split that occurs in no feasible tree. Marking productive clusters from the root prunes a nonempty filtered pool $Z$ in $O(|V|\,|Z|^2)$ time using $O(|V|\,|Z|)$ space. The resulting minimum pool is empty exactly when the hard sources are incompatible. The construction runs in $2^{O(w)}$ times a polynomial in the input size. Choosing a largest source bounds $w$ by the number of taxa that source omits.
 
-The Lean draft in `lean/` represents binary trees by compatible split systems oriented away from a common anchor. It uses the exact candidate predicate as a finite set. The manuscript and Python code give the efficient enumeration method. There are seven unfinished library proofs in `BackboneSplits/Main.lean`. The score domination lemma has a proof script. The Palomar Challenge has eight placeholders and the Solution delegates to the library. The NP-hardness reductions and runtime arguments are in the manuscript. Lean and Comparator compilation were deferred.
+Other sources can be used for scoring even when they conflict. The optimizer must use the generated splits as its entire search pool. The result gives no general approximation or recovery guarantee for conflicting data. The paper gives complexity barriers to retaining unrestricted optima and leaves empirical performance open.
 
-The standalone [Palomar source archive](submission.zip) includes the toolchain, immutable dependencies, Challenge, Solution, Comparator configuration, manuscript and finite checks. See [source review](RESEARCH.md) for the prior-work audit. Tandy Warnow posed the question. OpenAI Codex derived and drafted the result under The-Anh Vu-Le's direction.
+## Reproduction
+
+From this directory run the graph enumeration checks, then build and audit Lean.
+
+~~~sh
+python3 checks/verify.py
+cd lean
+lake build
+lake env lean scripts/Audit.lean
+~~~
+
+The [proof map](docs/FORMALIZATION.md) gives the scope of each result and the archive checks. The [proof statements](lean/BackboneSplits/Main.lean) use binary trees represented by laminar split families. They include the exact enumeration, counting bounds, hull obstruction, projection tests, joint constraints, feasibility recurrence and profile construction. The quartet padding argument includes formal coverage and optimum transfer. Complexity arguments, published background, graphical interpretation and the RF reduction are in the paper.
+
+The [source review](RESEARCH.md) places the construction in context. The [source archive](submission.zip) contains the pinned project and [comparator specification](lean/palomar/BackboneSplits/comparator.json). The Challenge provides statement placeholders. The Solution invokes the library proofs. Run `python3 scripts/sync_palomar.py` inside `lean/` to regenerate the wrappers and audit target lists from the library statements.
