@@ -4,6 +4,8 @@ The cases 0, 4 and 5 reuse the coordinate forms of research PR #1915,
 pinned at a5292337e7732a8789a155437e70c6f6c3b1f291.
 """
 
+from functools import cache
+
 import sympy as sp
 
 u = sp.symbols("u_1:16")
@@ -97,6 +99,7 @@ COORDINATES = {0: ('3*u_10 - 3*u_11 - 3*u_15 + 9*u_6 + 6*u_8 + 3*u_9',
      '-6*u_15 + 6*u_6',
      '15*u_15')}
 
+@cache
 def affine_coordinates(archive_index):
     return ([sp.sympify(expression) for expression in AFFINE[archive_index]],
             [sp.sympify(expression) for expression in COORDINATES[archive_index]])
