@@ -3,6 +3,7 @@
 from collections import defaultdict
 from fractions import Fraction as F
 from itertools import combinations, product
+from pathlib import Path
 
 EMISSION = (93, 17, 9, 9)
 OTHER_EMISSION = (93, 9, 17, 9)
@@ -50,37 +51,132 @@ def winning_probability(distribution, index, length):
     return F(weighted_wins, 6 * 128 ** length)
 
 
+def packed_probability(n, m, g, h, k):
+    """Extract the integer digit that counts ties in sixths."""
+    size = n + m
+    base = 6 * (size + 1)**2 * 128**size + 1
+    stride = 2 * size + 1
+    i, j = [s for s in range(3) if s != k]
+    wide = base**stride
+
+    def site(label):
+        weights = [17 if label == u else 9 for u in range(3)]
+        return (93 * base * wide + weights[i] * base**2 * wide
+                + weights[j] * base * wide**2 + weights[k])
+
+    u = base * (base**size - 1) // (base - 1)
+    v = wide * (wide**size - 1) // (wide - 1)
+    value = site(g)**n * site(h)**m * (6*u*v + 3*u + 3*v + 2)
+    digit = value // (base * wide)**size % base
+    return F(digit, 6 * 128**size)
+
+
+def channel(distribution, length):
+    assert sum(distribution.values()) == 128**length
+    probs = [winning_probability(distribution, i, length) for i in range(3)]
+    assert sum(probs) == 1
+    return probs
+
+
+def law_check(clean, long, mixed, theta, rho, a, b, c):
+    """Enumerate label pairs and vote pairs using the count-convolution channels."""
+    labels = range(3)
+    p = [(1 + 2*theta)/3, (1 - theta)/3, (1 - theta)/3]
+    pooled = [F(0)]*3
+    joint = defaultdict(F)
+    for g, h in product(labels, repeat=2):
+        mass = p[g] * ((1-rho)*p[h] + rho*(g == h))
+        for i in labels:
+            if g == h:
+                pooled[i] += mass * long[(i-g) % 3]
+            else:
+                pooled[i] += mass * mixed[0 if i in (g, h) else 2]
+            for j in labels:
+                joint[i, j] += mass * clean[(i-g) % 3] * clean[(j-h) % 3]
+
+    assert sum(pooled) == sum(joint.values()) == 1
+    d = (1-rho)*b + rho*c
+    assert pooled[0] - pooled[1] == theta*(d + (c-d)*theta)
+    assert pooled[1] == pooled[2]
+    separate = sum(q * ((i == 0) + (j == 0))/2 for (i, j), q in joint.items())
+    assert separate == (1 + 2*theta*a)/3
+    if theta > 0:
+        assert pooled[0] > separate
+    else:
+        for (i, j), q in joint.items():
+            assert q == (1-rho*a*a)/9 + (i == j)*rho*a*a/3
+        for v in [(1, -1, 0), (0, 1, -1), (1, 0, -1)]:
+            value = sum(q*(v[i] + v[j])**2 for (i, j), q in joint.items())
+            assert value == 2*(1+rho*a*a)*sum(x*x for x in v)/3
+
+
+def threshold(a, b, c, length):
+    def advantage(rho):
+        return ((1-rho)*b + rho*c)**2 * (1+rho*a*a) - 2*a*a
+
+    assert 0 < a < b <= c
+    assert advantage(F(1, 2)) > 0
+    if length <= 6:
+        assert advantage(0) > 0
+        return None
+    assert advantage(0) < 0
+    lo, hi = 0, 500
+    while hi - lo > 1:
+        mid = (lo+hi)//2
+        if advantage(F(mid, 1000)) > 0:
+            hi = mid
+        else:
+            lo = mid
+    assert advantage(F(lo, 1000)) < 0 < advantage(F(hi, 1000))
+    return lo
+
+
 def main():
+    if not __debug__:
+        raise RuntimeError("Run this script with assertions enabled.")
     site_pattern_check()
     clean = [{(0, 0, 0): 1}]
     for _ in range(30):
         clean.append(step(clean[-1], EMISSION))
 
-    pool_wins = []
-    split_wins = []
+    clean_laws = [channel(dist, length) for length, dist in enumerate(clean)]
+    for length, q in enumerate(clean_laws):
+        assert q[1] == q[2]
+        assert q[0] == packed_probability(length, 0, 0, 0, 0)
+        assert 1-q[0] <= 2*F(507, 512)**length
+
+    bounds = {}
     for length in range(1, 16):
         mixed = clean[length]
         for _ in range(length):
             mixed = step(mixed, OTHER_EMISSION)
-        assert sum(mixed.values()) == 128 ** (2 * length)
-        assert winning_probability(mixed, 0, 2 * length) == winning_probability(
-            mixed, 1, 2 * length)
-        zeta = winning_probability(mixed, 2, 2 * length)
-        gamma_short = (3 * winning_probability(clean[length], 0, length) - 1) / 2
-        gamma_long = (3 * winning_probability(clean[2 * length], 0, 2 * length) - 1) / 2
-        pool_response = (2 * gamma_long + 1) / 3 - zeta
-        assert min(pool_response, gamma_short) > 0
-        assert pool_response ** 2 != 2 * gamma_short ** 2
-        (pool_wins if pool_response ** 2 > 2 * gamma_short ** 2 else split_wins).append(length)
+        short, long = clean_laws[length], clean_laws[2*length]
+        mixed = channel(mixed, 2*length)
+        assert mixed[0] == mixed[1]
+        zeta = mixed[2]
+        assert zeta == packed_probability(length, length, 0, 1, 2)
+        assert zeta <= (F(507, 512)*F(515, 512))**length
+        a = (3*short[0]-1)/2
+        c = (3*long[0]-1)/2
+        b = (2*c+1)/3 - zeta
+
+        for theta, rho in product((F(0), F(1, 7), F(1)), (F(0), F(1, 2), F(1))):
+            law_check(short, long, mixed, theta, rho, a, b, c)
 
         if length == 1:
             v = F(35, 128)
-            assert pool_response == (2 - v) * gamma_short
-            assert 2 * v - v * v < 2 * v
+            assert b == (2-v)*a
+            assert 2*v - v*v < 2*v
 
-    assert pool_wins == list(range(1, 7))
-    assert split_wins == list(range(7, 16))
-    print("Verified the CFN emission law, 15 exact pooling comparisons, and the one-site tie reversal.")
+        t = threshold(a, b, c, length)
+        if t is not None:
+            bounds[length] = t
+
+    paper = (Path(__file__).resolve().parents[1] / "docs/paper.tex").read_text()
+    header = r"\ell & " + " & ".join(map(str, bounds)) + r"\\"
+    values = r"u_\ell & " + " & ".join(map(str, bounds.values()))
+    assert header + "\n" + values + "\n" in paper
+    print("Verified the emission law, vote probabilities, copy model, thresholds and tie reversal.")
 
 
 if __name__ == "__main__":

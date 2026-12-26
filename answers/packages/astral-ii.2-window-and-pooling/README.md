@@ -1,16 +1,23 @@
 # Short windows and pooled gene alignments in quartet species-tree inference
 
-This draft addresses `astral-ii.2` from Section 7, p. i52 of Mirarab and Warnow's ASTRAL-II paper. It proves finite error bounds for deterministic windows in the multispecies coalescent with recombination and an equal-site-budget comparison for a two-segment quartet model.
+This is a partial answer to [astral-ii.2](../../../questions/astral-ii.2.json), posed by [Mirarab and Warnow](https://doi.org/10.1093/bioinformatics/btv234) in Section 7, p. i52. The [paper](docs/paper.pdf) compares short windows with whole loci under recombination, then studies how to use an equal site budget when a boundary between segments is known.
 
-An increasing number of sites in a shrinking window gives a consistent ASTRAL-II pipeline under fixed clocklike Jukes–Cantor parameters and independent loci. In a separate fixed-CFN-emission model, exact checks compare the local plurality accuracy of pooling two segments against voting separately.
+In the recombination graph with clocklike Jukes–Cantor mutation, use one deterministic anchor per independent locus. Increasing site density permits shrinking the physical window while increasing the number of sites. For sufficiently dense sampling the resulting estimator is consistent as the number of loci grows. At some fixed parameter choices whole-locus four-point instead favors a wrong quartet.
 
-- [Manuscript PDF](docs/paper.pdf) and [TeX source](docs/paper.tex)
-- [Source audit](docs/SOURCES.md)
-- [Exact rational checks](checks/verify.py), run with `python checks/verify.py`
-- [Lean draft](lean/WindowPooling/Main.lean) and [standalone Palomar source archive](palomar-window-pooling.tar.gz)
+In a separate model with fixed branch fidelities of $1/2$, random resolution of ties and independent segment topologies, local plurality accuracy favors pooling for lengths 1 to 6 and separate votes for lengths 7 to 15. Allowing a segment to copy its neighbor's topology changes the comparison at a unique probability in $(0,1/2)$ for each length in the latter range. In a single region, pooling wins throughout the tested range. For any fixed copy probability below one, sufficiently long segments favor separate votes in the local limit.
 
-The Lean draft and Palomar challenge and solution state 13 unfinished obligations. They cover the finite vote formulas, inequalities and limiting response comparison. The recombination genealogy and the stochastic concentration and normal-limit arguments are in the manuscript. The archive contains the pinned Lean project, source files and Comparator metadata. Lean and Comparator compilation were deferred.
+The copy probability describes topology dependence. It does not estimate a recombination rate. Window selection at fixed site density and empirical ASTRAL-II accuracy under linked genealogies remain open.
 
-The window theorem assumes increasing site density and independent sampled loci. The exact pooling comparison uses independent segment topologies and fixed symmetric emissions. Window selection on actual alignments, and accuracy with dependent segment genealogies at fixed site density, remain open.
+## Reproduction
 
-Siavash Mirarab and Tandy Warnow posed the question. The-Anh Vu-Le directed the research. OpenAI Codex (GPT-6.2) assisted with the manuscript, exact calculations and Lean draft.
+Run the exact arithmetic checks from the package directory and the Lean build and audit from `lean/`.
+
+~~~sh
+sha256sum -c MANIFEST.sha256
+python3 checks/package.py
+python3 checks/verify.py
+(cd lean && lake build && lake env lean scripts/Audit.lean)
+python3 checks/comparator.py
+~~~
+
+The [standalone archive](palomar-window-pooling.tar.gz) contains the Lean project. The [proof map](docs/FORMALIZATION.md) distinguishes the verified [Lean statements](lean/WindowPooling/Main.lean) from the stochastic model and limit arguments in the [TeX source](docs/paper.tex). The [source guide](docs/SOURCES.md) identifies the external results. The [Comparator specification](lean/palomar/WindowPooling/comparator.json) pairs the Challenge statements with the Solution. The [audit](lean/scripts/Audit.lean) checks all library and Solution declarations.

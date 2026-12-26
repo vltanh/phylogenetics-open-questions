@@ -1,6 +1,9 @@
-import Mathlib
+module
+public import Mathlib
 
-/-! Finite exact votes and window-bound expressions for astral-ii.2. -/
+@[expose] public section
+
+
 
 open scoped BigOperators
 
