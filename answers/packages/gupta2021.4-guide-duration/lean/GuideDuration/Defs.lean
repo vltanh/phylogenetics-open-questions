@@ -4,7 +4,6 @@ public import Mathlib
 
 @[expose] public section
 
--- BEGIN SHARED DEFINITIONS
 namespace GuideDuration
 
 open scoped BigOperators
@@ -88,4 +87,3 @@ def GuidedRisk (common blocks : ℕ) (p : Law) : ℚ :=
       (pairs common (uniformAlignment blocks choice))
 
 end GuideDuration
--- END SHARED DEFINITIONS
