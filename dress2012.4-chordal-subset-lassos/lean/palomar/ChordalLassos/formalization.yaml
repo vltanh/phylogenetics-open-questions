@@ -1,0 +1,163 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Chordal subset lassos and tight shelling certificates
+  description: >-
+    Partial answer to dress2012.4. Claimed all-size equivalence of ordinary
+    coverage and triplet coverage for a fixed binary tree with chordal observed
+    cords; tight 2n-3-cord shelling extraction and four-point uniqueness.
+    The graph-independent tree branch interface and standard external bridges
+    are explicit. Source-reviewed draft; not compiled.
+  authors:
+  - OpenAI Codex (AI-assisted research and formalization draft)
+  license: Apache-2.0
+  responsible_maintainers: []
+classification:
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 05C05
+  - 05C85
+  - 92D15
+sources:
+- title: Chordal observation graphs characterize subset lassos and admit tight shelling certificates
+  authors:
+  - OpenAI Codex (AI-assisted draft)
+  type: original-proof
+  location: docs/paper.pdf
+  relationship: other
+  note: >-
+    Accompanying claimed research draft, Partial for the original unrestricted
+    question. New branch and shelling arguments are proved in the Lean source;
+    the interpretation as ordinary graph trees and metric reconstruction are
+    explicit background boundaries.
+- title: "'Lassoing' a phylogenetic tree I: basic properties, shellings, and covers"
+  authors:
+  - Andreas W. M. Dress
+  - Katharina T. Huber
+  - Mike Steel
+  id: doi:10.1007/s00285-011-0450-4
+  type: article
+  location: Journal of Mathematical Biology 65 (2012), 77-105
+  relationship: background
+  note: >-
+    Original subset-family question at p.105; Corollary 1 gives coverage
+    necessity, Theorem 1 gives the minimum dimension bound, and Theorem 6
+    gives shelling-to-strong-lasso. These are credited published results.
+  author_endorsement: not-contacted
+- title: Disk-covering, a fast-converging method for phylogenetic tree reconstruction
+  authors:
+  - Daniel H. Huson
+  - Scott M. Nettles
+  - Tandy J. Warnow
+  type: article
+  location: Journal of Computational Biology 6 (1999), 369-386
+  relationship: background
+  note: >-
+    Theorem 4 uses chordal graphs containing all short quartets, a stronger
+    observation requirement than the ordinary branch-pair cover condition here.
+  author_endorsement: not-contacted
+- title: Simple linear-time algorithms to test chordality of graphs, test acyclicity of hypergraphs, and selectively reduce acyclic hypergraphs
+  authors:
+  - Robert E. Tarjan
+  - Mihalis Yannakakis
+  id: doi:10.1137/0213035
+  type: article
+  location: SIAM Journal on Computing 13 (1984), 566-579
+  relationship: background
+  note: Standard maximum cardinality search; not a new chordal-recognition algorithm.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    Ten source-reviewed UNCOMPILED targets. The branch interface assumes only
+    pairwise strong compatibility and singleton leaf-parent existence after
+    restriction. Coverage transport, all-size triangle existence, displayed
+    quartet orientations, tight finite shelling closure with exact cardinality
+    and no reverse duplicates, and four-point uniqueness are proved from it.
+    The ordinary graph-tree interpretation, chordal characterization, full-metric
+    tree reconstruction, dimension lower bound, and Python refinement are not
+    formalized. The uniform quartet obstruction is hand-proved; its perturbation
+    cancellation identity is formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+  - declaration: ChordalLassos.chordal_cover_iff_triplet
+    file: ChordalLassos/Core.lean
+    sorry_count: 0
+    comparator_config: palomar/ChordalLassos/comparator.json
+  - declaration: ChordalLassos.tight_shelling
+    file: ChordalLassos/Shelling.lean
+    sorry_count: 0
+    comparator_config: palomar/ChordalLassos/comparator.json
+  - declaration: ChordalLassos.tight_distance_certificate
+    file: ChordalLassos/Metric.lean
+    sorry_count: 0
+    comparator_config: palomar/ChordalLassos/comparator.json
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI Codex
+    tool_setup: >-
+      Parallel repository/literature audit, independent mathematical and Lean
+      source review, exhaustive Python graph certificates, statement/schema
+      checks, deterministic archive replay, and PDF visual review. No Lean run.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: hosted workspace
+    prompting_notes: >-
+      Research untouched theoretical tree-characterization questions; prioritize
+      older tractable and useful results, strengthen results, and provide paper,
+      source-reviewed Lean draft, and Palomar package without compiling Lean.
+  spend_usd: not tracked
+  notes: >-
+    AI-assisted draft. Not human-peer-reviewed or kernel-verified. Cited authors
+    have not been contacted. The package has not been submitted to Palomar.
+fidelity:
+  divergences: >-
+    The new combinatorial core matches the paper's explicit branch formulation.
+    The graph-tree interpretation and standard metric/chordal bridges are hand
+    proofs or cited background. The formal shelling is a finite derivation;
+    the Python implementation returns a checked linear order. The uniform
+    nonchordal quartet graph family is hand-proved; only its general cancellation
+    identity is a formal target. Complexity and Python refinement are not Lean
+    theorems. Every boundary is listed in THEOREM_MAP.md and TREE_INTERFACE.md.
+review:
+  status: agent-reviewed; uncompiled
+  reviewers:
+  - Independent OpenAI Codex mathematical and source reviewer
+  notes: >-
+    Independent review checked coverage replacement, finite induction, quartet
+    orientation, exact count/no reverse duplicates, and both four-point
+    inequalities. Finite graph certificates and synchronization checks are
+    separate from elaboration. No kernel, axiom, Comparator, or NanoDa run.
+alignment:
+  namespace: ChordalLassosChallenge
+  status: source-reviewed draft; not elaborated
+  statements:
+  - source: Paper Lemma 2
+    lean: ChordalLassosChallenge.cover_erase
+    module: ChordalLassos.Solution
+    status: draft
+  - source: Paper Theorem 3, cover/triplet core
+    lean: ChordalLassosChallenge.chordal_cover_iff_triplet
+    module: ChordalLassos.Solution
+    status: draft
+  - source: Paper Theorem 4, constructive part
+    lean: ChordalLassosChallenge.tight_shelling
+    module: ChordalLassos.Solution
+    status: draft
+  - source: Paper Proposition 5
+    lean: ChordalLassosChallenge.quartet_value_forced
+    module: ChordalLassos.Solution
+    status: draft
+  - source: Paper Theorems 3-4, metric conclusion
+    lean: ChordalLassosChallenge.tight_distance_certificate
+    module: ChordalLassos.Solution
+    status: draft
+acknowledgements: >-
+  Lean 4, Mathlib, and the cited original authors. No author endorsement is implied.
