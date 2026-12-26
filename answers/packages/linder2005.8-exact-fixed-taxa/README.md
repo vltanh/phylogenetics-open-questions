@@ -1,5 +1,19 @@
-# Exact fixed-taxon likelihood
+# Exact likelihood maximization on a fixed number of taxa
 
-For a prescribed topology and fixed taxon and alphabet counts, exact likelihood maximization under the symmetric substitution model takes polynomial bit time in the binary site-pattern counts. For a JC quartet, 15 pattern classes suffice and the stationary equations on each of its 243 faces have degree at most 74. Exact algebraic likelihood comparisons resolve ties, so the algorithm can also determine whether the optimum is attained at finite lengths. For growing taxon count the rational-threshold decision problem belongs to the existential theory of the reals. Its exact complexity remains open.
+This is a partial answer to [linder2005.8](../../../questions/linder2005.8.json). For a prescribed tree with a fixed number of leaves, independent fully observed sites, a uniform root and symmetric substitution, exact likelihood maximization takes deterministic polynomial bit time. The alphabet size and site-pattern counts may be given in binary. The [paper](docs/paper.pdf) treats free branch parameters, including the four-leaf Jukes–Cantor case in the source.
 
-The [paper](docs/paper.pdf) gives the proof. Run `python -B checks/verify.py` for the rational quartet checks. The draft Lean declarations cover the score derivative, stationary necessity and the finite-attainment criterion conditional on representative coverage. Lean and Comparator execution are deferred.
+A threshold $a/b>0$ requires $a r^N\le b$, where $N$ is the total number of sites and $r$ the alphabet size. This gives an algorithm that can return a witness even when the supremum is unattained. To return the exact optimum in factored form, sample the stationary components on all faces of the closed parameter cube. Comparing these scores exactly distinguishes ties and decides attainment for finite or strictly positive finite lengths.
+
+For an unbounded number of leaves the decision problem belongs to the existential theory of the reals. The exact complexity for that regime remains open here.
+
+## Verification
+
+~~~sh
+python3 -B checks/verify.py
+(cd lean && lake build && lake env lean scripts/Audit.lean)
+python3 checks/comparator.py
+~~~
+
+The [proof map](docs/FORMALIZATION.md) identifies the [Lean statements](lean/FixedTaxonLikelihood/Main.lean) and the roles of the external sampling, logarithm and complexity results. The [source guide](docs/RESEARCH.md) gives primary references. See the [TeX](docs/paper.tex), [Comparator configuration](lean/palomar/FixedTaxonLikelihood/comparator.json) and [archive guide](SUBMISSION.md).
+
+The [quartet code](src/quartet.py) supports exact rational tests of the formulas and compressed calculations. The global algorithms in the paper rely on real algebraic sampling beyond these tests.

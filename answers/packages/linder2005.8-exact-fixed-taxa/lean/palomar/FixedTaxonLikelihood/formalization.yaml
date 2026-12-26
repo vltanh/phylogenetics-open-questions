@@ -1,59 +1,201 @@
 version: v0.4
 project:
   name: Exact likelihood maximization on a fixed number of taxa
-  description: Polynomial score equations on cube faces and exact sampled likelihood comparison.
-  authors: [The-Anh Vu-Le]
-  responsible_maintainers: [The-Anh Vu-Le]
+  description: For a prescribed tree on a fixed number of leaves, symmetric substitution likelihood with fully
+    observed sites has a deterministic polynomial-bit-time exact algorithm even for a binary-encoded alphabet
+    size and binary pattern counts. It gives algebraic maximizing attenuations on the closed cube, a factored
+    score and an attainment test for finite and strictly positive finite lengths. Rational thresholds admit a
+    direct witness algorithm. With an unbounded number of leaves, the threshold problem belongs to the existential
+    theory of the reals.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
   license: Apache-2.0
 classification:
-  arxiv: [math.OC, q-bio.PE]
-  msc2020: ["14P10", "68Q25", "92D15"]
+  arxiv:
+  - math.OC
+  - q-bio.PE
+  msc2020:
+  - 14P10
+  - 68Q25
+  - 92D15
 sources:
 - title: Exact likelihood maximization on a fixed number of taxa
-  authors: [The-Anh Vu-Le]
+  authors:
+  - The-Anh Vu-Le
   type: original-proof
-  relationship: other
-  location: docs/paper.pdf
-  note: Mathematical draft with AI assistance.
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean proves grouping and pruning identities, the length test, polynomial score and degree formulas, stationary
+    necessity, arc constancy, winner and attainment criteria under representative coverage, interval comparison
+    under log separation, quadratic gate semantics and the quartet examples. The paper supplies the tree encoding,
+    semialgebraic path and sampling results, logarithm and algebraic number bounds, formula size and bit complexity.
 - title: An Overview of Phylogeny Reconstruction
-  authors: [C. Randal Linder, Tandy Warnow]
-  type: article
+  authors:
+  - C. Randal Linder
+  - Tandy Warnow
+  type: book
   relationship: background
   id: doi:10.1201/9781420036275.pt5
-  location: Section 1.4.2, p. 1-23.
+  location: Authors' version, Section 1.4.2, pp. 1-22 and 1-23
   note: Source question.
+  author_endorsement: not-contacted
+- title: Algorithms in Real Algebraic Geometry
+  authors:
+  - S. Basu
+  - R. Pollack
+  - M.-F. Roy
+  type: book
+  location: Second edition, real algebraic sampling and roadmaps
+  id: doi:10.1007/3-540-33099-2
+  relationship: background
+  author_endorsement: not-contacted
+- title: 'Algorithms in real algebraic geometry: a survey'
+  authors:
+  - S. Basu
+  type: article
+  location: Theorem 3.6 and its sampling consequence
+  id: arXiv:1409.1534
+  relationship: background
+  author_endorsement: not-contacted
+- title: An explicit lower bound for a homogeneous rational linear form in the logarithms of algebraic numbers.
+    II
+  authors:
+  - E. M. Matveev
+  type: article
+  location: Corollary 2.3
+  id: doi:10.1070/IM2000v064n06ABEH000314
+  relationship: background
+  author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: Uncompiled draft. All three proofs are unfinished.
-  sorry_count: 3
+  scope: This resolves the fixed-taxon question for the symmetric model, including free-edge Jukes–Cantor on a
+    quartet. The classification of exact optimization for growing trees remains open. Lean proves grouping and
+    pruning identities, the length test, polynomial score and degree formulas, stationary necessity, arc constancy,
+    winner and attainment criteria under representative coverage, interval comparison under log separation, quadratic
+    gate semantics and the quartet examples. The paper supplies the tree encoding, semialgebraic path and sampling
+    results, logarithm and algebraic number bounds, formula size and bit complexity.
+  sorry_count: 0
   sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    models: [OpenAI Codex]
-    framework: Codex
-    tool_setup: Primary literature review, mathematical argument, exact rational checks and Lean statements.
+    tool_setup: Lean proofs, axiom audit, rational arithmetic tests and local Comparator checks.
 fidelity:
-  divergences: The Lean statements take rational polynomial pattern factors as input.
-    They state Equation (1), stationary necessity, and finite attainment conditional
-    on score coverage. The model polynomial construction, component constancy,
-    component sampling, log separation, bit complexity and existential-theory-of-the-reals
-    reduction remain in the paper.
+  divergences: Lean proves grouping and pruning identities, the length test, polynomial score and degree formulas,
+    stationary necessity, arc constancy, winner and attainment criteria under representative coverage, interval
+    comparison under log separation, quadratic gate semantics and the quartet examples. The paper supplies the
+    tree encoding, semialgebraic path and sampling results, logarithm and algebraic number bounds, formula size
+    and bit complexity.
 review:
-  status: self-assessed
-  notes: Exact quartet checks and static declaration comparison. Lean and Comparator deferred.
+  status: agent-reviewed
+  notes: Library and Solution passed the all-declaration axiom audit. Local Comparator accepted the proof targets
+    under Lean, NanoDa and verified con-ron. The proof map records the scope of the sampling and separation hypotheses.
 alignment:
   namespace: FixedTaxonLikelihoodChallenge
   statements:
-  - source: Equation (1), cleared score derivative at positive probabilities
+  - source: Lemma 1
+    lean: FixedTaxonLikelihoodChallenge.channel_compose
+    module: FixedTaxonLikelihood.Solution
+    status: lean-verified
+  - source: Lemma 1
+    lean: FixedTaxonLikelihoodChallenge.equality_key
+    module: FixedTaxonLikelihood.Solution
+    status: lean-verified
+  - source: Lemma 1
+    lean: FixedTaxonLikelihoodChallenge.packed_site
+    module: FixedTaxonLikelihood.Solution
+    status: lean-verified
+  - source: Lemma 1
+    lean: FixedTaxonLikelihoodChallenge.packed_likelihood
+    module: FixedTaxonLikelihood.Solution
+    status: lean-verified
+  - source: Lemma 1
+    lean: FixedTaxonLikelihoodChallenge.site_bounds
+    module: FixedTaxonLikelihood.Solution
+    status: lean-verified
+  - source: Lemma 1
+    lean: FixedTaxonLikelihoodChallenge.site_degree
+    module: FixedTaxonLikelihood.Solution
+    status: lean-verified
+  - source: Theorem 2
+    lean: FixedTaxonLikelihoodChallenge.site_upper
+    module: FixedTaxonLikelihood.Solution
+    status: lean-verified
+  - source: Theorem 2
+    lean: FixedTaxonLikelihoodChallenge.threshold_length
+    module: FixedTaxonLikelihood.Solution
+    status: lean-verified
+  - source: Theorem 2
+    lean: FixedTaxonLikelihoodChallenge.threshold_expansion
+    module: FixedTaxonLikelihood.Solution
+    status: lean-verified
+  - source: Lemma 3
     lean: FixedTaxonLikelihoodChallenge.cleared_log_derivative
     module: FixedTaxonLikelihood.Solution
-    status: draft
-  - source: Lemma 1, every cube maximizer lies on a positive stationary face
+    status: lean-verified
+  - source: Lemma 3
+    lean: FixedTaxonLikelihoodChallenge.score_polynomial
+    module: FixedTaxonLikelihood.Solution
+    status: lean-verified
+  - source: Lemma 3
     lean: FixedTaxonLikelihoodChallenge.cube_maximum_stationary
     module: FixedTaxonLikelihood.Solution
-    status: draft
-  - source: Theorem 1, finite-length attainment from sampled stationary scores
+    status: lean-verified
+  - source: Lemma 3
+    lean: FixedTaxonLikelihoodChallenge.stationary_constancy
+    module: FixedTaxonLikelihood.Solution
+    status: lean-verified
+  - source: Lemma 4
+    lean: FixedTaxonLikelihoodChallenge.compare_interval
+    module: FixedTaxonLikelihood.Solution
+    status: lean-verified
+  - source: Theorem 5
     lean: FixedTaxonLikelihoodChallenge.samples_capture_finite_attainment
     module: FixedTaxonLikelihood.Solution
-    status: draft
+    status: lean-verified
+  - source: Theorem 5
+    lean: FixedTaxonLikelihoodChallenge.interior_approximation
+    module: FixedTaxonLikelihood.Solution
+    status: lean-verified
+  - source: Theorem 5
+    lean: FixedTaxonLikelihoodChallenge.samples_maximize
+    module: FixedTaxonLikelihood.Solution
+    status: lean-verified
+  - source: Theorem 5
+    lean: FixedTaxonLikelihoodChallenge.strict_threshold
+    module: FixedTaxonLikelihood.Solution
+    status: lean-verified
+  - source: Theorem 5
+    lean: FixedTaxonLikelihoodChallenge.interval_winner
+    module: FixedTaxonLikelihood.Solution
+    status: lean-verified
+  - source: Theorem 5
+    lean: FixedTaxonLikelihoodChallenge.pruned_optimization
+    module: FixedTaxonLikelihood.Solution
+    status: lean-verified
+  - source: Theorem 6
+    lean: FixedTaxonLikelihoodChallenge.gates_correct
+    module: FixedTaxonLikelihood.Solution
+    status: lean-verified
+  - source: Theorem 6
+    lean: FixedTaxonLikelihoodChallenge.gate_threshold
+    module: FixedTaxonLikelihood.Solution
+    status: lean-verified
+  - source: Proposition 7
+    lean: FixedTaxonLikelihoodChallenge.face_value
+    module: FixedTaxonLikelihood.Solution
+    status: lean-verified
+  - source: Proposition 7
+    lean: FixedTaxonLikelihoodChallenge.face_optimum
+    module: FixedTaxonLikelihood.Solution
+    status: lean-verified
+  - source: Proposition 7
+    lean: FixedTaxonLikelihoodChallenge.uniform_optimum
+    module: FixedTaxonLikelihood.Solution
+    status: lean-verified
