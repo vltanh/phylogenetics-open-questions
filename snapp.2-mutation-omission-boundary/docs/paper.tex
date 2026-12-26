@@ -1,0 +1,204 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\title{When omitting mutation preserves species-tree information:\\three-allele equivalence and a sharp four-allele obstruction}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft; no independent human review}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Bryant et al. (2012) observed that suppressing mutation below the species-tree root did not noticeably impair topology recovery in their simulations. We give a partial theoretical explanation and a sharp limitation. Under symmetric binary mutation and a molecular clock, the pairwise mismatch hierarchy of a multispecies-coalescent model can be reproduced on the same species tree by changing the branch drift lengths and the symmetric beta distribution at the root. Complement symmetry then makes all three-allele marginals agree. Four alleles are sufficient to separate the models. On a four-species star, we characterize exactly which mutation-generated distributions, conditioned on being polymorphic, are representable by a mutation-free star. Strict separation from the closure of that family occurs for some terminal mutation lengths exactly when the ancestral spin variance exceeds $5/8$. An explicit example has singleton and doubleton pattern probabilities $397/10240$ and $163/10240$, violating a necessary mutation-free inequality. This does not settle consistency of the full, misspecified SNAPP likelihood on resolved species trees.
+\end{abstract}
+
+\section{Question, model, and scope}
+The catalogue question \texttt{snapp.2} records the request on p.~1927 of Bryant et al.\ \cite{bryant}: understand the theoretical and practical effects of excluding mutation along species-tree branches. Their no-branch-mutation model retains a mutation process in the ancestral root population. This is the population-tree model of Nielsen et al.\ \cite{nielsen} and RoyChoudhury et al.\ \cite{roy2008}; it is not a model with a fixed ancestral allele. Identifiability inside the mutation-free model is a different question, studied by RoyChoudhury \cite{roy2013}. Consistency results for symmetric binary rooted triples also predate this draft \cite{degiorgio}. We do not claim those background results as new.
+
+We consider neutral, panmictic species populations, no migration, contemporaneous sampling, and symmetric binary mutation at rate $\mu>0$ per lineage. Encode an allele by a spin $S\in\{-1,1\}$. The stationary root allele frequency is $X\sim\operatorname{Beta}(a,a)$, with spin frequency $Y=2X-1$. Write
+\[
+ r=\E Y^2=\frac1{2a+1},\qquad
+ \E Y^4=\frac{3r^2}{1+2r},\qquad 0<r<1.                 \tag{1}
+\]
+Odd moments vanish. All mutation-free models below retain a proper symmetric beta root unless a limiting model is explicitly mentioned.
+
+The finite algebraic results and their proofs are supplied as source-reviewed Lean drafts. They cover site-pattern reconstruction, mismatch reparameterization, the star laws, their exact obstruction, and the sharp threshold. The measure-theoretic construction of the Kingman coalescent, its sampling consistency, and its equivalence with the Wright--Fisher diffusion are background bridges, not formalized here. Section~\ref{sec:bridge} derives the moment bridge explicitly. No Lean compilation or Palomar kernel/comparator run has been performed.
+
+\section{Why three alleles can fail to detect omitted mutation}
+For a complement-symmetric law on three binary alleles, let $p_0,p_1,p_2,p_3$ denote the probabilities of one pattern in each of the pairs
+\[
+ 000/111,\quad 001/110,\quad 010/101,\quad 011/100.
+\]
+Thus $2\sum_i p_i=1$. Let $d_{ij}=\Pp(S_i\ne S_j)$.
+
+\begin{proposition}[Three-allele reconstruction]\label{prop:triple}
+The three pairwise mismatch probabilities determine the entire complement-symmetric three-allele law:
+\[
+ (p_0,p_1,p_2,p_3)=\frac14\bigl(2-d_{12}-d_{13}-d_{23},\,
+ d_{13}+d_{23}-d_{12},\,
+ d_{12}+d_{23}-d_{13},\,
+ d_{12}+d_{13}-d_{23}\bigr).                          \tag{2}
+\]
+In particular, two such laws with the same pairwise mismatches are equal.
+\end{proposition}
+\begin{proof}
+The three equations are $d_{12}=2(p_2+p_3)$, $d_{13}=2(p_1+p_3)$, and $d_{23}=2(p_1+p_2)$. Solve them and use normalization. These are exactly \texttt{triple\_reconstruction} and \texttt{triples\_equal\_of\_pairs}.
+\end{proof}
+
+\begin{proposition}[One common mismatch reparameterization]\label{prop:fit}
+Assign a mismatch level $h_v$ to every sampled population or internal vertex of a finite rooted species tree. Assume $0<h_v<1/2$ and $h_v\le h_{\operatorname{parent}(v)}$. In the mutation-free pair-survival model, set
+\[
+ s_{\operatorname{parent}(v),v}=\frac{h_v}{h_{\operatorname{parent}(v)}},
+ \qquad a'=\frac{h_{\mathrm{root}}}{1-2h_{\mathrm{root}}}.              \tag{3}
+\]
+These are admissible survival probabilities in $(0,1]$ and a proper beta shape. The probability of a mismatch for any pair whose common population begins at $v$ is exactly $h_v$. The same edge parameters work for every pair simultaneously. Equality of two normalized levels $h_v/Z=h_{\operatorname{parent}(v)}/Z$ with $Z>0$ forces that edge's survival to be one.
+\end{proposition}
+\begin{proof}
+A pair that coalesces below the root has identical alleles when there is no branch mutation. Otherwise its mismatch probability at a symmetric beta root is
+$2\E[X(1-X)]=a'/(2a'+1)=h_{\mathrm{root}}$.
+The no-coalescence probability is the product of edge survivals. Multiplication of (3) along the path telescopes to $h_v/h_{\mathrm{root}}$. Every edge is assigned once, so these fits are compatible. The final statement follows by cancelling $Z$. Lean proves the admissible edge fit, arbitrary finite path telescope, beta inversion, and equality cancellation in \texttt{survival\_fit}, \texttt{path\_fit}, \texttt{beta\_root\_fit}, and \texttt{equal\_pairs\_collapse\_edge}.
+\end{proof}
+An edge with survival $s$ can be assigned drift length $-\log s$. This is a coalescent length; it does not estimate the original physical time or population size.
+
+\subsection{The stochastic moment bridge}\label{sec:bridge}
+For two sampled alleles whose common-ancestor time is $T$, the symmetric mutation model gives
+\[
+ \Pp(S_i\ne S_j\mid T)=\frac{1-e^{-4\mu T}}2.             \tag{4}
+\]
+Under the molecular clock and sampling consistency of the multispecies coalescent, the distribution of $T$ depends on the first population in which the two lineages can meet, and its ancestral path. Thus (4) defines one $h_v$ per population. This remains true with multiple samples per species: a same-species pair begins at the present-day population.
+
+Compare a population $v$ with its parent. Conditional on surviving to the parent, its pair has the parent's subsequent coalescent law. Conditional on earlier coalescence, its time is no greater than the parent's starting time. Since the expression in (4) increases with $T$,
+\[
+ h_v=(1-s)h_{\mathrm{early}}+s h_{\mathrm{parent}},
+ \qquad h_{\mathrm{early}}\le h_{\mathrm{parent}},\quad 0\le s\le1.   \tag{5}
+\]
+Consequently $h_v\le h_{\mathrm{parent}}$; the finite inequality (5) is \texttt{mixture\_mismatch\_monotone}. With positive finite population sizes and a positive shared interval, this order is strict. Equation (4) also gives $0<h_v<1/2$ in the nondegenerate finite-parameter setting.
+
+Applying Proposition~\ref{prop:fit} to this hierarchy gives a mutation-free model with all the same pairwise mismatch probabilities. Both models are complement-symmetric. Proposition~\ref{prop:triple} therefore makes every marginal on at most three alleles agree, simultaneously, for any finite species tree. This is an observational equivalence of low-order marginals, not equality of the full $n$-allele laws. The elementary moment argument is included here; the underlying stochastic-process construction is the stated formalization boundary.
+
+The equality also survives conditioning a particular triple on its being polymorphic. Conditioning an $n$-allele site on being globally polymorphic and then marginalizing is a different operation, and is not covered by this triple argument.
+
+\section{Four alleles: an explicit star family}
+Take four distinct species diverging simultaneously at time $\tau>0$, with one sampled allele in each. Conditional on the root frequency $Y$, their mean spins are $cY$, where $c=e^{-2\mu\tau}$, and their spins are independent across the four descendant populations. The terminal populations may have any positive sizes: drift does not alter this conditional first moment. Put $t=c^2\in(0,1)$. The pair and fourth moments are
+\[
+ q=tr,\qquad u=\frac{3t^2r^2}{1+2r}.                    \tag{6}
+\]
+These formulas are exact for the finite-parameter star MSC. For example, if the root pair-coalescence rate is $\lambda$, then $r=\lambda/(\lambda+4\mu)$, so any $r\in(0,1)$ is attainable. Any $t\in(0,1)$ is attained by a finite positive $\tau$.
+
+Expand $2^{-4}\E\prod_{i=1}^4(1+s_i cY)$ for a specified spin pattern $(s_i)$ to obtain
+\begin{align}
+ p_0&=(1+6q+u)/16 &&\text{for each of the two constants},\notag\\
+ p_1&=(1-u)/16 &&\text{for each of the eight singleton/tripleton patterns},\notag\\
+ p_2&=(1-2q+u)/16 &&\text{for each of the six doubletons}.               \tag{7}
+\end{align}
+The masses satisfy $2p_0+8p_1+6p_2=1$ and $0<p_2<p_1$. Lean proves normalization and the latter strict inequalities. The checker independently integrates the finite polynomial using beta moments and checks all sixteen patterns, rather than merely substituting into (7).
+
+\begin{theorem}[An all-sites four-allele gap]\label{thm:four}
+The mutation-free star matching (6)'s pair moments must have root variance $q=tr$. Its fourth moment exceeds the true fourth moment by
+\[
+ \frac{3t^2r^2}{1+2tr}-\frac{3t^2r^2}{1+2r}
+ =\frac{6t^2r^3(1-t)}{(1+2tr)(1+2r)}>0.                 \tag{8}
+\]
+Thus all pair and triple marginals agree while the four-allele laws differ, for every $0<r,t<1$.
+\end{theorem}
+\begin{proof}
+The root-variance parameter is the pair moment of a mutation-free star. Substitute it into (1), subtract, and factor. Proposition~\ref{prop:triple} gives triple equality. This is \texttt{fourth\_moment\_gap} together with the earlier finite reconstruction result.
+\end{proof}
+
+\section{A complete boundary after polymorphic ascertainment}
+Deleting constant sites removes some information used in (8). It does not always remove the obstruction. All probabilities of the remaining patterns are divided by the same positive normalizer $Z=8p_1+6p_2$. Write $R=p_2/p_1$.
+
+\begin{theorem}[Exact conditional representability]\label{thm:conditional}
+For the star law (6)--(7), define
+\[
+ F(r,t)=(1+2r)(1-4tr)+9t^2r^2.                           \tag{9}
+\]
+The conditional law given polymorphism equals that of a proper symmetric beta-root mutation-free star if and only if $F(r,t)>0$. If this holds, its root variance is uniquely
+\[
+ s=\frac{1-R}{3R-1}\in(0,1).                            \tag{10}
+\]
+If $F=0$, equality is possible only as a boundary limit of conditional mutation-free laws; if $F<0$, even that boundary is excluded.
+\end{theorem}
+\begin{proof}
+A mutation-free star has $t=1$ and root variance $s\in(0,1)$. Substituting in (7) and cancelling the positive factor $1-s$ gives
+\[
+ R_0(s)=\frac{1+s}{1+3s},\qquad \frac12<R_0(s)<1.         \tag{11}
+\]
+This is one-to-one, with inverse (10). An exchangeable, complement-symmetric conditional four-allele law has eight probabilities $1/(8+6R)$ and six probabilities $R/(8+6R)$, so equality of $R$ is exactly equality of the conditional laws. Since $0<p_2<p_1$, $R<1$. Finally,
+\[
+ 2p_2-p_1=\frac{F(r,t)}{16(1+2r)}.                       \tag{12}
+\]
+Thus $R>1/2$ exactly when $F>0$. As $s\uparrow1$, (11) tends to $1/2$; no proper root reaches it. This proves the closure statement as a limit of conditional laws, even though the unconditional probability of polymorphism tends to zero. The finite interior result is \texttt{ascertained\_fit\_iff}; (11) and its inverse and uniqueness are separate Lean targets. For a fully finite closure certificate, given $\varepsilon>0$ choose $s=1/(1+\varepsilon)$. Then $0<s<1$ and
+\[
+0<R_0(s)-\tfrac12=\frac{\varepsilon}{2(\varepsilon+4)}<\varepsilon.
+\]
+Conversely, if $R<1/2$, every proper fit obeys $R_0(s)-R>1/2-R>0$. Both boundary claims have finite epsilon certificates in the Lean source.
+\end{proof}
+
+\begin{theorem}[Sharp ancestral-variance threshold]\label{thm:threshold}
+For fixed $r\in(0,1)$, there exists a terminal attenuation $t\in(0,1)$ with $F(r,t)<0$ if and only if $r>5/8$. One witness whenever $r>5/8$ is
+\[
+ t_* = \frac{2(1+2r)}{9r}.
+\]
+\end{theorem}
+\begin{proof}
+Complete the square:
+\[
+ 9F(r,t)=[9rt-2(1+2r)]^2+(1+2r)(5-8r).                \tag{13}
+\]
+If $r\le5/8$, both terms are nonnegative. If $r>5/8$, then $0<t_*<1$, the square vanishes, and the second term is negative. These are \texttt{obstruction\_completed\_square} and \texttt{sharp\_threshold}.
+\end{proof}
+
+\begin{proposition}[Exact separating example]\label{prop:witness}
+At $r=t=3/4$, one specified singleton pattern has probability $397/10240$, one specified doubleton has probability $163/10240$, and
+\[
+ p_1-2p_2=\frac{71}{10240}>0.                            \tag{14}
+\]
+Every proper symmetric beta-root mutation-free star satisfies $p_1\le2p_2$. The violation persists after constant sites are removed.
+\end{proposition}
+\begin{proof}
+Substitute in (6)--(7). In the mutation-free model,
+\[
+ 2p_2-p_1=\frac{(1-r)^2}{16(1+2r)}\ge0.                 \tag{15}
+\]
+Dividing both masses by any positive normalizer preserves the sign. These are \texttt{rational\_witness}, \texttt{neutral\_quartet\_inequality}, and \texttt{ascertainment\_preserves\_sign}.
+\end{proof}
+
+\paragraph{Model interpretation and graph boundary.} At the population-tree level this separating example is not repaired by selecting another symmetric mutation-free tree topology on the same four species. The true star's six mismatch probabilities, including their common ascertainment normalization, are equal. In any mutation-free tree, the pair-survival hierarchy from Proposition~\ref{prop:fit} implies that each interior edge separating a cherry from a more ancestral pair must have survival one. Suppressing such edges gives the star law, to which (15) applies. The Lean theorem \texttt{equal\_pairs\_collapse\_edge} verifies this cancellation for every supplied edge witness; existence of the cherry/ancestral-pair witnesses in a graph is a structural background bridge, not encoded as a graph theorem. Here a star is an allowed zero-interior-length limit; we make no unproved assertion about a quantitative separation for strictly resolved true species trees.
+
+\section{Implications and remaining work}
+The results isolate both a robustness mechanism and a diagnostic limitation. With symmetric binary mutation and a clock, omission can be absorbed into drift parameters at the pair/triple level. This is compatible with reliable rooted topology signal in low-order summaries. It is not evidence that the original population sizes or divergence times are recovered. On four alleles the full law can reject the mutation-free model, including after the constant patterns have been discarded. For the star family, Theorem~\ref{thm:conditional} completely characterizes that conditional obstruction and Theorem~\ref{thm:threshold} gives its sharp onset.
+
+What remains open here is the behavior of the misspecified full SNAPP estimator on general, strictly resolved trees. In particular, this draft does not prove that its best-fitting topology is correct or incorrect, provide posterior convergence rates, settle asymmetric mutation, or cover varying root distributions beyond the stated beta model. Arbitrary root-frequency laws can match more moments and must be treated separately. Ascertainment on a larger taxon set also requires separate analysis.
+
+\section{Proof correspondence and reproducibility}
+\small
+\begin{center}
+\begin{tabular}{p{0.27\textwidth}p{0.63\textwidth}}
+\toprule
+Paper result & Lean targets in \texttt{SnappBoundary.Main}\\
+\midrule
+Proposition~\ref{prop:triple} & \texttt{triple\_reconstruction}, \texttt{triples\_equal\_of\_pairs}\\
+Proposition~\ref{prop:fit}, (5) & \texttt{survival\_fit}, \texttt{path\_fit}, \texttt{beta\_root\_fit}, \texttt{equal\_pairs\_collapse\_edge}, \texttt{mixture\_mismatch\_monotone}\\
+(7) bounds and normalization & \texttt{quartet\_normalized}, \texttt{star\_mass\_bounds}\\
+Theorem~\ref{thm:four} & \texttt{fourth\_moment\_gap}\\
+Theorem~\ref{thm:conditional} & \texttt{ascertained\_fit\_iff}, \texttt{neutral\_ratio\_range}, \texttt{neutral\_ratio\_inverse}, \texttt{neutral\_ratio\_unique}, \texttt{obstruction\_identity}; \texttt{neutral\_ratio\_boundary\_gap}, \texttt{neutral\_ratio\_approaches\_boundary}, \texttt{neutral\_ratio\_separated\_below}\\
+Theorem~\ref{thm:threshold} & \texttt{obstruction\_completed\_square}, \texttt{sharp\_threshold}\\
+Proposition~\ref{prop:witness} & \texttt{rational\_witness}, \texttt{neutral\_quartet\_inequality}, \texttt{ascertainment\_preserves\_sign}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\normalsize
+Run \texttt{python checks/package.py} to regenerate the standalone Palomar Challenge/Solution and archive, then \texttt{python checks/verify.py}. The exact checker verifies 561 rational parameter configurations, all sixteen quartet patterns and all their one-, two-, and three-allele marginals. It is not a substitute for a Lean kernel check. The stochastic bridge, logarithmic realization of coalescent lengths, and graph-level existence of pair witnesses are explicitly outside the Lean algebraic core; the conditional boundary limit has an explicit Lean epsilon certificate.
+
+\begin{thebibliography}{9}
+\bibitem{bryant} D. Bryant, R. Bouckaert, J. Felsenstein, N. A. Rosenberg, and A. RoyChoudhury. Inferring species trees directly from biallelic genetic markers: bypassing gene trees in a full coalescent analysis. \emph{Molecular Biology and Evolution} 29 (2012), 1917--1932. \href{https://doi.org/10.1093/molbev/mss086}{doi:10.1093/molbev/mss086}.
+\bibitem{nielsen} R. Nielsen, J. L. Mountain, J. P. Huelsenbeck, and M. Slatkin. Maximum-likelihood estimation of population divergence times and population phylogeny in models without mutation. \emph{Evolution} 52 (1998), 669--677. \href{https://doi.org/10.1111/j.1558-5646.1998.tb03692.x}{doi:10.1111/j.1558-5646.1998.tb03692.x}.
+\bibitem{roy2008} A. RoyChoudhury, J. Felsenstein, and E. A. Thompson. A two-stage pruning algorithm for likelihood computation for a population tree. \emph{Genetics} 180 (2008), 1095--1105. \href{https://doi.org/10.1534/genetics.107.085753}{doi:10.1534/genetics.107.085753}.
+\bibitem{roy2013} A. RoyChoudhury. Identifiability of a coalescent-based population tree model. (2013). \href{https://arxiv.org/abs/1304.3691}{arXiv:1304.3691}.
+\bibitem{degiorgio} M. DeGiorgio and J. H. Degnan. Fast and consistent estimation of species trees using supermatrix rooted triples. \emph{Molecular Biology and Evolution} 27 (2010), 552--569. \href{https://doi.org/10.1093/molbev/msp250}{doi:10.1093/molbev/msp250}.
+\end{thebibliography}
+\end{document}
