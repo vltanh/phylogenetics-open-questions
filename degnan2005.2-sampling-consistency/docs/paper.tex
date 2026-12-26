@@ -1,0 +1,353 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\title{Three-lineage certificates for sampling-consistent similarity rates}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Degnan and Salter proposed allowing the probability of a coalescence to depend
+on lineage similarity. We identify a constraint on such extensions when the
+genealogy itself must remain a time-homogeneous binary-merger Markov chain
+under sampling. An explicit sum-of-squares identity shows that pairwise
+sampling consistency on three labels is decided by generator coefficients
+through order three, including all zero-rate boundary cases. For an arbitrary
+number of labels, the admissible initial pair-rate matrices are precisely
+disjoint unions of complete graphs with one positive rate per component.
+The third-order test is sharp: every positive triple of initial rates can
+match all second-order coefficients. We give exact obstruction certificates
+and a quadratic-time matrix recognizer. The Lean draft proves the finite
+generator identities, all-order coefficient equivalence, and kernel
+characterization; it has been source-reviewed but not compiled.
+\end{abstract}
+
+\section{Question and scope}
+Question \texttt{degnan2005.2} in the catalogue records the suggestion in
+Degnan--Salter's discussion \cite[p.~35]{DS}: change the relative
+probabilities of coalescing pairs according to a measure of similarity.
+Their proposed factor modification retains the lineage-count probabilities
+$p_{uv}(T)$. A model defined for one fixed sample can do this: retain the
+count-dependent holding rates and replace the distribution of the merging
+pair.
+
+Sampling consistency asks an additional question. If labels are removed
+from a simulated genealogy, does one obtain the same law as simulating
+the retained sample directly? Under the original holding-rate prescription,
+every two-label model has rate one, so even first-order consistency forces
+each pair's initial rate in every larger sample to be one. We consider the
+more permissive question in which two-label rates may also depend on
+similarity. The obstruction still persists.
+
+Our assumptions are finite state spaces, constant rates in time, only
+binary mergers, a singleton initial partition, and no hidden lineage marks.
+We do not assume exchangeability or consistency from arbitrary initial
+partitions. We characterize possible \emph{initial} pair rates; we do not
+claim uniqueness of all transition rates on larger samples.
+The results are a partial structural answer to the source question.
+They do not construct a general similarity-based multispecies likelihood.
+
+The relevant background is broader than the usual neutral coalescent.
+Pitman's classification assumes exchangeable merger mechanisms \cite{Pitman}.
+Dong--Gnedin--Pitman study consistency for uniform freeze-and-merge
+operators \cite{DGP}; those operators already treat blocks exchangeably.
+Johnston--Kyprianou--Rogers classify multitype exchangeable consistent
+coalescents and give a consistent nonexchangeable example with changing
+hidden types \cite[Example~2.2]{JKR}. Such marked processes are outside
+the state space used here. Our contribution is an explicit finite
+coefficient certificate, its sharp order, and its initial-kernel
+consequences without an exchangeability assumption. The literature search
+does not certify novelty.
+
+\section{A four-state generator and its exact certificate}
+Consider three labels $1,2,3$. From the singleton state, let the merger
+rates of $12,13,23$ be $a,b,c\geq0$. Following those first mergers, let the
+remaining rates be $x,y,z\geq0$, respectively.
+For the event that labels $1,2$ are still separate, collapse both states
+in which they have already merged to an absorbing state $D$. The remaining
+states are $S=1|2|3$, $L=13|2$, and $R=23|1$. The backward operator is
+\begin{align*}
+ (Qf)(S)&=a(f(D)-f(S))+b(f(L)-f(S))+c(f(R)-f(S)),\\
+ (Qf)(L)&=y(f(D)-f(L)),\\
+ (Qf)(R)&=z(f(D)-f(R)),\\
+ (Qf)(D)&=0.
+\end{align*}
+Let $u(S)=u(L)=u(R)=1$, $u(D)=0$, and put $J_k=(Q^ku)(S)$.
+The isolated pair has coefficients $(-a)^k$. Define
+\begin{align}
+ d_2&=a(a+b+c)-by-cz-a^2,\label{eq:d2}\\
+ d_3&=-a(a+b+c)^2+by(a+b+c+y)+cz(a+b+c+z)+a^3.\label{eq:d3}
+\end{align}
+All identities below are statements about this concrete finite operator.
+
+\begin{lemma}[Generator coefficients]\label{lem:jets}
+$J_1=-a$, $J_2=a^2+d_2$, and $J_3=-a^3+d_3$.
+\end{lemma}
+\begin{proof}
+Apply the displayed operator successively to $u$. Its values at $L,R,D$
+after $k$ applications are $(-y)^k,(-z)^k,0$, respectively; at $S$,
+the first three applications give the formulas.
+\end{proof}
+
+\begin{lemma}[Defect identity]\label{lem:square}
+For arbitrary real $a,b,c,y,z$,
+\[
+ d_3+(3a+b+c)d_2=b(y-a)^2+c(z-a)^2.
+\]
+\end{lemma}
+\begin{proof}
+Expand both sides and collect like terms.
+\end{proof}
+
+\begin{theorem}[Third-order certificate]\label{thm:pair}
+If $b,c\geq0$, the following are equivalent:
+\begin{gather*}
+ d_2=d_3=0;\\
+ (b=0\ \text{or}\ y=a)\ \text{and}\ (c=0\ \text{or}\ z=a);\\
+ J_k=(-a)^k\quad\text{for every }k\in\N.
+\end{gather*}
+There is no assumption that $b,c$ are positive.
+\end{theorem}
+\begin{proof}
+If both defects vanish, Lemma~\ref{lem:square} expresses zero as a sum of
+two nonnegative quantities. Each product is zero, giving the middle
+condition. Conversely, that condition makes both defects vanish by direct
+substitution.
+
+To obtain every coefficient, argue by induction on $k$. The claim holds at
+$k=0$. At the next step the operator gives
+\[
+ J_{k+1}=-aJ_k+b\bigl((-y)^k-J_k\bigr)+c\bigl((-z)^k-J_k\bigr).
+\]
+Each of the last two terms vanishes under the middle condition and the
+induction hypothesis. Thus $J_{k+1}=(-a)^{k+1}$. The all-order condition
+implies the second- and third-order conditions by Lemma~\ref{lem:jets}.
+\end{proof}
+
+\begin{corollary}[Direction of the first remaining defect]\label{cor:sign}
+If $b,c\geq0$ and $d_2=0$, then $d_3\geq0$.
+\end{corollary}
+\begin{proof}
+Use Lemma~\ref{lem:square}.
+\end{proof}
+
+\section{Complete three-label classification and sharpness}
+Write $C(a,b,c;x,y,z)$ for simultaneous second- and third-order agreement
+for all three observed pairs. Explicitly, the pair certificates use
+\[
+ (a,b,c;y,z),\qquad (b,a,c;x,z),\qquad (c,a,b;x,y).
+\]
+These are restrictions of the same five-state partition generator.
+
+\begin{theorem}[All boundary cases]\label{thm:triple}
+For $a,b,c\geq0$, $C(a,b,c;x,y,z)$ is equivalent to
+\begin{align*}
+ &[a=0\ \text{or}\ (x=b\ \text{and}\ b=c)]\\
+ {}\land{}&[b=0\ \text{or}\ (y=a\ \text{and}\ a=c)]\\
+ {}\land{}&[c=0\ \text{or}\ (z=a\ \text{and}\ a=b)].
+\end{align*}
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:pair} to the three displayed restrictions.
+If $a\neq0$, the latter two restrictions give $x=b$ and $x=c$;
+combine them. The cases of $b$ and $c$ are identical. Each implication
+reverses, giving the equivalence.
+\end{proof}
+
+\begin{corollary}[Positive rates]\label{cor:positive}
+If $a,b,c>0$, then $C(a,b,c;x,y,z)$ holds exactly when
+$a=b=c$ and $x=y=z=a$.
+\end{corollary}
+\begin{proof}
+Eliminate the zero alternatives in Theorem~\ref{thm:triple}.
+\end{proof}
+
+\begin{corollary}[Which initial triples extend?]\label{cor:extension}
+For $a,b,c\geq0$, there are nonnegative $x,y,z$ satisfying $C$ exactly when
+\begin{equation}\label{eq:initial}
+ (a=0\ \text{or}\ b=c)\land
+ (b=0\ \text{or}\ a=c)\land
+ (c=0\ \text{or}\ a=b).
+\end{equation}
+When this holds, $(x,y,z)=(b,a,a)$ is a valid choice.
+\end{corollary}
+\begin{proof}
+Necessity follows by discarding the post-merger equalities in
+Theorem~\ref{thm:triple}. The stated choice proves sufficiency.
+\end{proof}
+
+Thus initial rates are either all zero, exactly one is positive, or all
+three are equal and positive. With exactly one positive initial rate,
+the reachable post-merger rate is zero; rates from unreachable states
+are unrestricted. No case with exactly two positive initial rates passes.
+
+\begin{theorem}[Second-order matching is never enough]\label{thm:second}
+If $a,b,c$ are nonzero, simultaneous second-order agreement uniquely forces
+\[
+ x=\frac{bc}{a},\qquad y=\frac{ac}{b},\qquad z=\frac{ab}{c}.
+\]
+Conversely, these values give simultaneous second-order agreement.
+In particular, every positive initial triple admits nonnegative
+second-order calibration, whereas third-order calibration of a positive
+triple is possible only when $a=b=c$.
+\end{theorem}
+\begin{proof}
+The three second-order equations are
+$by+cz=a(b+c)$, $ax+cz=b(a+c)$, and $ax+by=c(a+b)$.
+Adding two equations and subtracting the third gives
+$ax=bc$, $by=ac$, and $cz=ab$. Division proves uniqueness; substitution
+proves existence. The final statement follows from positivity and
+Corollary~\ref{cor:positive}.
+\end{proof}
+
+\begin{example}[A strict cubic obstruction]\label{ex:cubic}
+Take $(a,b,c)=(1,1,2)$ and $(x,y,z)=(2,2,1/2)$.
+All three second-order defects are zero. For pair $12$, the third-order
+defect is $3/2$. Thus the order-three certificate cannot be replaced
+by an order-two certificate.
+\end{example}
+
+\section{An arbitrary number of labels}
+Let $q_{ij}=q_{ji}\geq0$ be a pair-rate matrix on any finite label set,
+with $q_{ii}=0$. Call it \emph{triple-compatible} when every ordered
+distinct triple $(i,j,k)$ admits the extension in
+Corollary~\ref{cor:extension}.
+
+\begin{theorem}[Initial-kernel characterization]\label{thm:kernel}
+The matrix is triple-compatible if and only if, for all distinct $i,j,k$,
+\begin{equation}\label{eq:row}
+ q_{ij}=0\quad\text{or}\quad q_{ik}=q_{jk}.
+\end{equation}
+Under this condition,
+$i\sim j$ defined by $i=j$ or $q_{ij}>0$ is an equivalence relation.
+Every nontrivial equivalence class induces a complete graph with a
+single positive edge rate. Between classes all rates are zero.
+\end{theorem}
+\begin{proof}
+Necessity of \eqref{eq:row} is the first clause of
+\eqref{eq:initial}. Conversely, apply \eqref{eq:row} to the three
+permutations $(i,j,k)$, $(i,k,j)$, and $(j,k,i)$ to obtain all three
+clauses.
+
+Reflexivity and symmetry of $\sim$ are immediate. If $i,j,k$ are
+distinct and $q_{ij},q_{jk}>0$, \eqref{eq:row} gives
+$q_{ik}=q_{jk}>0$, proving transitivity. Within a class, every edge
+is positive. For a triangle, applying \eqref{eq:row} twice makes all
+three edge rates equal. Edges sharing a vertex therefore have equal
+rates, including the trivial case in which they coincide. For disjoint
+edges, connect them through a vertex in the same complete graph.
+This proves equality of every edge rate in the class. Nonnegative
+rates between different classes cannot be positive and hence are zero.
+\end{proof}
+
+\paragraph{Interpretation using established Markov-chain facts.}
+For a finite generator, the transition semigroup is the entire matrix
+exponential $e^{tQ}$ \cite[Chapter~2]{Norris}; thus equality of all the
+coefficients proved above is precisely equality of pair survival
+functions. A time-homogeneous process on the two partitions of two
+labels is determined by that survival function.
+Consequently a family of pure binary partition-valued Markov chains
+that is consistent under restriction from singleton starts must have
+an initial kernel of the form in Theorem~\ref{thm:kernel}.
+Conversely, any such kernel is realized by independent constant-rate
+Kingman coalescents on its classes, whose sampling consistency is
+standard \cite{Kingman}. The rate attached to a singleton class is
+irrelevant. This identifies realizable initial kernels, and does not
+assert that every compatible family with that kernel must have this
+independent-component construction at all larger states.
+
+\section{Recognition, verification, and remaining work}
+The supplied exact-rational prototype \texttt{checks/recognize.py} finds
+a block or a three-label obstruction. Pick an unassigned label $r$ and
+take its positive neighbors together with $r$ as the proposed block.
+Check that every internal edge has the same positive rate and every
+edge to its complement has rate zero. Remove a successful block and
+repeat. Each matrix entry is inspected a bounded number of times,
+so the arithmetic operation count is $O(n^2)$; this does not bound
+bit complexity of arbitrary rational arithmetic. A failed internal
+test exposes a bad triple among the pivot, one anchor, and the failed
+edge's endpoints. A failed external test exposes an induced
+three-vertex path. An independent verifier checks the returned
+decomposition or triple. The prototype is not extracted from Lean.
+
+The independent checker uses the original five-state generator, rather
+than the four-state implementation in the proof. It checks all
+$4^6=4096$ six-rate choices from $\{0,1,2,3\}$; 125 positive rational
+second-order calibrations; and all 59,809 symmetric zero-diagonal
+matrices of orders one through five with entries in $\{0,1,2\}$.
+For compatible triples it also checks coefficients through order eight.
+All checks passed. Finite tests support implementation review and do
+not replace the uniform proofs.
+
+\paragraph{Formalization boundary.}
+The Lean draft encodes the four-state generator, its iterates, and the
+polynomial and kernel assertions exactly as in this paper. Fourteen
+independent Palomar targets cover every numbered assertion. The stochastic
+interpretation uses the cited finite-semigroup theorem and Kingman
+sampling consistency; these background results are not re-proved in
+this project. Nor is the running time of the Python prototype formalized.
+The draft contains no admitted solution proofs or added axioms.
+It has been source-reviewed, but Lean, Comparator, and NanoDa have
+\emph{not} been run. The package is prepared for subsequent checking.
+
+\begin{center}\small
+\begin{tabular}{p{0.26\linewidth}p{0.65\linewidth}}
+\toprule
+Paper & Lean declarations in \texttt{PairRates}\\
+\midrule
+Lemma 2.1 & \texttt{generator\_jets}\\
+Lemma 2.2 & \texttt{defect\_identity}\\
+Theorem 2.3 & \texttt{pair\_compatible\_iff}, \texttt{all\_orders\_iff}\\
+Corollary 2.4 & \texttt{third\_defect\_nonnegative}\\
+Theorem 3.1 & \texttt{triple\_compatible\_iff}\\
+Corollaries 3.2--3.3 & \texttt{positive\_rigidity}, \texttt{extension\_iff}\\
+Theorem 3.4 & \texttt{second\_order\_unique}, \texttt{second\_order\_calibration}\\
+Example 3.5 & \texttt{sharp\_order\_witness}\\
+Theorem 4.1 & \texttt{kernel\_characterization}, \texttt{component\_equivalence},
+\texttt{component\_edge\_uniform}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The original question remains open in broader forms: useful nonconstant
+similarity-based mechanisms may be defined for a fixed sample, may use
+time-dependent hazards, or may retain evolving lineage types. Determining
+their biological interpretation and evaluating their multispecies gene-tree
+probabilities are separate tasks. This certificate prevents treating a
+sample-dependent unmarked construction as a sampling-consistent model
+without justification.
+
+\begin{thebibliography}{9}\small
+\bibitem{DS}
+J.~H. Degnan and L.~A. Salter.
+Gene tree distributions under the coalescent process.
+\emph{Evolution} 59 (2005), 24--37.
+\href{https://doi.org/10.1111/j.0014-3820.2005.tb00891.x}{doi:10.1111/j.0014-3820.2005.tb00891.x}.
+\bibitem{Kingman}
+J.~F.~C. Kingman. The coalescent.
+\emph{Stochastic Processes and their Applications} 13 (1982), 235--248.
+\bibitem{Pitman}
+J. Pitman. Coalescents with multiple collisions.
+\emph{Annals of Probability} 27 (1999), 1870--1902.
+\url{https://www.stat.berkeley.edu/~pitman/495.pdf}.
+\bibitem{DGP}
+R. Dong, A. Gnedin, and J. Pitman.
+Exchangeable partitions derived from Markovian coalescents.
+\url{https://arxiv.org/abs/math/0603745}.
+\bibitem{JKR}
+S.~G.~G. Johnston, A. Kyprianou, and T. Rogers.
+Multitype $\Lambda$-coalescents.
+\url{https://arxiv.org/abs/2103.14638}.
+\bibitem{Norris}
+J.~R. Norris. \emph{Markov Chains}.
+Cambridge University Press, 1997.
+\url{https://www.statslab.cam.ac.uk/~jrn10/Markov/}.
+\end{thebibliography}
+\end{document}
