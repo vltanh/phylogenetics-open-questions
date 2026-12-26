@@ -1,11 +1,14 @@
-import Mathlib
+module
+
+public import Mathlib
 
 set_option autoImplicit false
+
+@[expose] public noncomputable section
 
 namespace SparsePPS
 
 open Classical
-noncomputable section
 
 structure Network where
   vertices : Finset ℕ
@@ -98,5 +101,4 @@ def mean (law : FiniteLaw) (f : ℕ → ℚ) : ℚ :=
 
 def relative (delta score : ℚ) : ℚ := if score = 0 then 0 else delta / score
 
-end
 end SparsePPS
